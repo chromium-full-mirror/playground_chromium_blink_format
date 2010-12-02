@@ -26,6 +26,7 @@
 #import <WebCore/GeolocationClient.h>
 
 namespace WebCore {
+class Geolocation;
 class GeolocationPosition;
 }
 
@@ -42,6 +43,9 @@ class WebGeolocationClient : public WebCore::GeolocationClient {
   void setEnableHighAccuracy(bool) {}
 
   WebCore::GeolocationPosition* lastPosition();
+
+  void requestPermission(WebCore::Geolocation*);
+  void cancelPermissionRequest(WebCore::Geolocation*){};
 
  private:
   WebView* m_webView;

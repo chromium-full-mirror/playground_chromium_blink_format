@@ -30,6 +30,7 @@
 #include <WebCore/GeolocationClient.h>
 
 namespace WebCore {
+class Geolocation;
 class GeolocationPosition;
 }
 
@@ -44,6 +45,9 @@ class WebGeolocationClient : public WebCore::GeolocationClient {
   virtual void stopUpdating();
   virtual void setEnableHighAccuracy(bool) {}
   virtual WebCore::GeolocationPosition* lastPosition();
+
+  virtual void requestPermission(WebCore::Geolocation*);
+  virtual void cancelPermissionRequest(WebCore::Geolocation*) {}
 
  private:
   COMPtr<WebView> m_webView;
