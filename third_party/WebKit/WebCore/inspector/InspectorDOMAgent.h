@@ -33,7 +33,6 @@
 #include "Document.h"
 #include "EventListener.h"
 #include "EventTarget.h"
-#include "InspectorCSSStore.h"
 #include "InspectorValues.h"
 #include "NodeList.h"
 #include "Timer.h"
@@ -86,9 +85,8 @@ class InspectorDOMAgent : public EventListener {
     virtual void didRemoveDOMNode(Node*) = 0;
   };
 
-  static PassRefPtr<InspectorDOMAgent> create(InspectorCSSStore* cssStore,
-                                              InspectorFrontend* frontend) {
-    return adoptRef(new InspectorDOMAgent(cssStore, frontend));
+  static PassRefPtr<InspectorDOMAgent> create(InspectorFrontend* frontend) {
+    return adoptRef(new InspectorDOMAgent(frontend));
   }
 
   static const InspectorDOMAgent* cast(const EventListener* listener) {
@@ -97,7 +95,7 @@ class InspectorDOMAgent : public EventListener {
                : 0;
   }
 
-  InspectorDOMAgent(InspectorCSSStore* cssStore, InspectorFrontend* frontend);
+  InspectorDOMAgent(InspectorFrontend* frontend);
   ~InspectorDOMAgent();
 
   void reset();
@@ -130,38 +128,6 @@ class InspectorDOMAgent : public EventListener {
                                 PassRefPtr<InspectorValue>* details);
   bool shouldBreakOnAttributeModification(Element* element,
                                           PassRefPtr<InspectorValue>* details);
-
-  // Methods called from the frontend for CSS styles inspection.
-  void getStyles(long nodeId, bool authorOnly, RefPtr<InspectorValue>* styles);
-  void getAllStyles(RefPtr<InspectorArray>* styles);
-  void getInlineStyle(long nodeId, RefPtr<InspectorValue>* styles);
-  void getComputedStyle(long nodeId, RefPtr<InspectorValue>* styles);
-  void getStyleSheet(long styleSheetId,
-                     RefPtr<InspectorObject>* styleSheetObject);
-  void getStyleSourceData(long styleId, RefPtr<InspectorObject>* dataObject);
-  void applyStyleText(long styleId,
-                      const String& styleText,
-                      const String& propertyName,
-                      bool* success,
-                      RefPtr<InspectorValue>* styleObject);
-  void setStyleText(long styleId, const String& cssText, bool* success);
-  void setStyleProperty(long styleId,
-                        const String& name,
-                        const String& value,
-                        bool* success);
-  void toggleStyleEnabled(long styleId,
-                          const String& propertyName,
-                          bool disabled,
-                          RefPtr<InspectorValue>* styleObject);
-  void setRuleSelector(long ruleId,
-                       const String& selector,
-                       long selectedNodeId,
-                       RefPtr<InspectorValue>* ruleObject,
-                       bool* selectorAffectsNode);
-  void addRule(const String& selector,
-               long selectedNodeId,
-               RefPtr<InspectorValue>* ruleObject,
-               bool* selectorAffectsNode);
 
   // Methods called from the InspectorController.
   void setDocument(Document* document);
@@ -207,12 +173,6 @@ class InspectorDOMAgent : public EventListener {
                                                     bool insertion);
   String createBreakpointId(long nodeId, long type);
 
-  PassRefPtr<InspectorObject> buildObjectForAttributeStyles(Element* element);
-  PassRefPtr<InspectorArray> buildArrayForCSSRules(Document* ownerDocument,
-                                                   CSSRuleList*);
-  PassRefPtr<InspectorArray> buildArrayForPseudoElements(Element* element,
-                                                         bool authorOnly);
-
   PassRefPtr<InspectorObject> buildObjectForNode(Node* node,
                                                  int depth,
                                                  NodeToIdMap* nodesMap);
@@ -238,31 +198,15 @@ class InspectorDOMAgent : public EventListener {
   bool isWhitespace(Node* node);
 
   Document* mainFrameDocument() const;
-  InspectorCSSStore* cssStore() { return m_cssStore; }
 
   void onMatchJobsTimer(Timer<InspectorDOMAgent>*);
   void reportNodesAsSearchResults(ListHashSet<Node*>& resultCollector);
 
-  PassRefPtr<InspectorObject> buildObjectForStyle(CSSStyleDeclaration*,
-                                                  bool bind);
-  void populateObjectWithStyleProperties(CSSStyleDeclaration*,
-                                         InspectorObject* result);
-  PassRefPtr<InspectorObject> buildObjectForRule(Document* ownerDocument,
-                                                 CSSStyleRule*);
-  PassRefPtr<InspectorObject> buildObjectForStyleSheet(Document* ownerDocument,
-                                                       CSSStyleSheet*);
-  Vector<String> longhandProperties(CSSStyleDeclaration*,
-                                    const String& shorthandProperty);
-  String shorthandValue(CSSStyleDeclaration*, const String& shorthandProperty);
-  String shorthandPriority(CSSStyleDeclaration*,
-                           const String& shorthandProperty);
-  bool ruleAffectsNode(CSSStyleRule*, Node*);
   Node* nodeForPath(const String& path);
   PassRefPtr<InspectorArray> toArray(const Vector<String>& data);
 
   void discardBindings();
 
-  InspectorCSSStore* m_cssStore;
   InspectorFrontend* m_frontend;
   DOMListener* m_domListener;
   NodeToIdMap m_documentNodeToIdMap;
