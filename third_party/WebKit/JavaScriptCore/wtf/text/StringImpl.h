@@ -56,6 +56,7 @@ namespace WTF {
 
 struct CStringTranslator;
 struct HashAndCharactersTranslator;
+struct HashAndUTF8CharactersTranslator;
 struct UCharBufferTranslator;
 
 enum TextCaseSensitivity { TextCaseSensitive, TextCaseInsensitive };
@@ -69,6 +70,7 @@ class StringImpl : public StringImplBase {
   friend struct JSC::IdentifierUCharBufferTranslator;
   friend struct WTF::CStringTranslator;
   friend struct WTF::HashAndCharactersTranslator;
+  friend struct WTF::HashAndUTF8CharactersTranslator;
   friend struct WTF::UCharBufferTranslator;
   friend class AtomicStringImpl;
 

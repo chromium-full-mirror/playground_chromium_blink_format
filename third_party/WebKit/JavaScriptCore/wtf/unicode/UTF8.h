@@ -75,7 +75,17 @@ ConversionResult convertUTF16ToUTF8(const UChar** sourceStart,
                                     char** targetStart,
                                     char* targetEnd,
                                     bool strict = true);
-}
-}
+
+unsigned calculateStringHashFromUTF8(const char* data,
+                                     const char* dataEnd,
+                                     unsigned& utf16Length);
+
+bool equalUTF16WithUTF8(const UChar* a,
+                        const UChar* aEnd,
+                        const char* b,
+                        const char* bEnd);
+
+}  // namespace Unicode
+}  // namespace WTF
 
 #endif  // WTF_UTF8_h
