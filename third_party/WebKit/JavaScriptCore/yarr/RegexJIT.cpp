@@ -31,7 +31,6 @@
 #include "LinkBuffer.h"
 #include "MacroAssembler.h"
 #include "RegexCompiler.h"
-#include "RegexInterpreter.h"  // temporary, remove when fallback is removed.
 
 #if ENABLE(YARR_JIT)
 
@@ -1622,9 +1621,8 @@ class RegexGenerator : private MacroAssembler {
           patchBuffer.locationOf(m_backtrackRecords[i].backtrackLocation));
 
     jitObject.set(patchBuffer.finalizeCode());
+    jitObject.setFallBack(m_shouldFallBack);
   }
-
-  bool shouldFallBack() { return m_shouldFallBack; }
 
  private:
   RegexPattern& m_pattern;
@@ -1632,27 +1630,11 @@ class RegexGenerator : private MacroAssembler {
   Vector<AlternativeBacktrackRecord> m_backtrackRecords;
 };
 
-void jitCompileRegex(JSGlobalData* globalData,
-                     RegexCodeBlock& jitObject,
-                     const UString& patternString,
-                     unsigned& numSubpatterns,
-                     const char*& error,
-                     BumpPointerAllocator* allocator,
-                     bool ignoreCase,
-                     bool multiline) {
-  RegexPattern pattern(ignoreCase, multiline);
-  if ((error = compileRegex(patternString, pattern)))
-    return;
-  numSubpatterns = pattern.m_numSubpatterns;
-
-  if (!pattern.m_containsBackreferences && globalData->canUseJIT()) {
-    RegexGenerator generator(pattern);
-    generator.compile(globalData, jitObject);
-    if (!generator.shouldFallBack())
-      return;
-  }
-
-  jitObject.setFallback(byteCompileRegex(pattern, allocator));
+void jitCompileRegex(RegexPattern& pattern,
+                     JSGlobalData* globalData,
+                     RegexCodeBlock& jitObject) {
+  RegexGenerator generator(pattern);
+  generator.compile(globalData, jitObject);
 }
 }
 }

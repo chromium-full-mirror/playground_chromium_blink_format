@@ -347,12 +347,6 @@ struct BytecodePattern : FastAllocBase {
   Vector<CharacterClass*> m_userCharacterClasses;
 };
 
-PassOwnPtr<BytecodePattern> byteCompileRegex(const UString& pattern,
-                                             unsigned& numSubpatterns,
-                                             const char*& error,
-                                             BumpPointerAllocator*,
-                                             bool ignoreCase = false,
-                                             bool multiline = false);
 PassOwnPtr<BytecodePattern> byteCompileRegex(RegexPattern& pattern,
                                              BumpPointerAllocator*);
 int interpretRegex(BytecodePattern* v_regex,
