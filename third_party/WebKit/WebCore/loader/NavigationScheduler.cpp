@@ -80,6 +80,9 @@ class ScheduledNavigation : public Noncopyable {
   bool isLocationChange() const { return m_isLocationChange; }
   bool wasUserGesture() const { return m_wasUserGesture; }
 
+ protected:
+  void clearUserGesture() { m_wasUserGesture = false; }
+
  private:
   double m_delay;
   bool m_lockHistory;
@@ -152,7 +155,9 @@ class ScheduledRedirect : public ScheduledURLNavigation {
                                lockHistory,
                                lockBackForwardList,
                                false,
-                               false) {}
+                               false) {
+    clearUserGesture();
+  }
 
   virtual bool shouldStartTimer(Frame* frame) {
     return frame->loader()->allAncestorsAreComplete();
