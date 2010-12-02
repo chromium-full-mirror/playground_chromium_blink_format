@@ -25,7 +25,6 @@
 #if ENABLE(SVG_FONTS)
 #include "SVGTextPositioningElement.h"
 #include "SVGURIReference.h"
-#include <wtf/text/AtomicString.h>
 
 namespace WebCore {
 
@@ -51,12 +50,10 @@ class SVGAltGlyphElement : public SVGTextPositioningElement,
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
   virtual bool childShouldCreateRenderer(Node*) const;
 
+  // Animated property declarations
+
   // SVGURIReference
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGAltGlyphElement,
-                                       XLinkNames::hrefAttr,
-                                       String,
-                                       Href,
-                                       href)
+  DECLARE_ANIMATED_STRING(Href, href)
 };
 
 }  // namespace WebCore

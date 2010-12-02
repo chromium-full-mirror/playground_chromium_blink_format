@@ -44,6 +44,10 @@ DEFINE_ANIMATED_LENGTH(SVGForeignObjectElement,
                        SVGNames::heightAttr,
                        Height,
                        height)
+DEFINE_ANIMATED_STRING(SVGForeignObjectElement,
+                       XLinkNames::hrefAttr,
+                       Href,
+                       href)
 
 inline SVGForeignObjectElement::SVGForeignObjectElement(
     const QualifiedName& tagName,

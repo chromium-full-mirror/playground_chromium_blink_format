@@ -22,7 +22,7 @@
 #define SVGFEMergeNodeElement_h
 
 #if ENABLE(SVG) && ENABLE(FILTERS)
-#include "SVGAnimatedPropertyMacros.h"
+#include "SVGAnimatedString.h"
 #include "SVGElement.h"
 
 namespace WebCore {
@@ -39,11 +39,8 @@ class SVGFEMergeNodeElement : public SVGElement {
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual void synchronizeProperty(const QualifiedName&);
 
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGFEMergeNodeElement,
-                                       SVGNames::inAttr,
-                                       String,
-                                       In1,
-                                       in1)
+  // Animated property declarations
+  DECLARE_ANIMATED_STRING(In1, in1)
 };
 
 }  // namespace WebCore

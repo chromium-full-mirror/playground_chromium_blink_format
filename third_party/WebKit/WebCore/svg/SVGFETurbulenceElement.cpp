@@ -40,6 +40,14 @@ DEFINE_ANIMATED_NUMBER_MULTIPLE_WRAPPERS(SVGFETurbulenceElement,
                                          BaseFrequencyY,
                                          baseFrequencyY)
 DEFINE_ANIMATED_NUMBER(SVGFETurbulenceElement, SVGNames::seedAttr, Seed, seed)
+DEFINE_ANIMATED_ENUMERATION(SVGFETurbulenceElement,
+                            SVGNames::stitchTilesAttr,
+                            StitchTiles,
+                            stitchTiles)
+DEFINE_ANIMATED_ENUMERATION(SVGFETurbulenceElement,
+                            SVGNames::typeAttr,
+                            Type,
+                            type)
 
 inline SVGFETurbulenceElement::SVGFETurbulenceElement(
     const QualifiedName& tagName,

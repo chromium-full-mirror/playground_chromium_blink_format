@@ -51,6 +51,10 @@ DEFINE_ANIMATED_LENGTH(SVGFilterPrimitiveStandardAttributes,
                        SVGNames::heightAttr,
                        Height,
                        height)
+DEFINE_ANIMATED_STRING(SVGFilterPrimitiveStandardAttributes,
+                       SVGNames::resultAttr,
+                       Result,
+                       result)
 
 SVGFilterPrimitiveStandardAttributes::SVGFilterPrimitiveStandardAttributes(
     const QualifiedName& tagName,

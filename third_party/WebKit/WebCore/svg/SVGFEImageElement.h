@@ -57,6 +57,7 @@ class SVGFEImageElement : public SVGFilterPrimitiveStandardAttributes,
 
   void requestImageResource();
 
+  // Animated property declarations
   DECLARE_ANIMATED_PROPERTY_NEW(SVGFEImageElement,
                                 SVGNames::preserveAspectRatioAttr,
                                 SVGPreserveAspectRatio,
@@ -64,11 +65,7 @@ class SVGFEImageElement : public SVGFilterPrimitiveStandardAttributes,
                                 preserveAspectRatio)
 
   // SVGURIReference
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGFEImageElement,
-                                       XLinkNames::hrefAttr,
-                                       String,
-                                       Href,
-                                       href)
+  DECLARE_ANIMATED_STRING(Href, href)
 
   // SVGExternalResourcesRequired
   DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGFEImageElement,

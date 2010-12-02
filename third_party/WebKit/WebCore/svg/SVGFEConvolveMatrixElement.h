@@ -22,6 +22,7 @@
 
 #if ENABLE(SVG) && ENABLE(FILTERS)
 #include "FEConvolveMatrix.h"
+#include "SVGAnimatedEnumeration.h"
 #include "SVGAnimatedNumber.h"
 #include "SVGAnimatedNumberList.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
@@ -49,11 +50,7 @@ class SVGFEConvolveMatrixElement : public SVGFilterPrimitiveStandardAttributes {
   static const AtomicString& kernelUnitLengthYIdentifier();
 
   // Animated property declarations
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGFEConvolveMatrixElement,
-                                       SVGNames::inAttr,
-                                       String,
-                                       In1,
-                                       in1)
+  DECLARE_ANIMATED_STRING(In1, in1)
   DECLARE_ANIMATED_STATIC_PROPERTY_MULTIPLE_WRAPPERS_NEW(
       SVGFEConvolveMatrixElement,
       SVGNames::orderAttr,
@@ -81,11 +78,7 @@ class SVGFEConvolveMatrixElement : public SVGFilterPrimitiveStandardAttributes {
                                        long,
                                        TargetY,
                                        targetY)
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGFEConvolveMatrixElement,
-                                       SVGNames::operatorAttr,
-                                       int,
-                                       EdgeMode,
-                                       edgeMode)
+  DECLARE_ANIMATED_ENUMERATION(EdgeMode, edgeMode)
   DECLARE_ANIMATED_NUMBER(KernelUnitLengthX, kernelUnitLengthX)
   DECLARE_ANIMATED_NUMBER(KernelUnitLengthY, kernelUnitLengthY)
   DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGFEConvolveMatrixElement,

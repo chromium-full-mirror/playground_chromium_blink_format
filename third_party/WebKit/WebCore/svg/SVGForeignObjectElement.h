@@ -59,11 +59,7 @@ class SVGForeignObjectElement : public SVGStyledTransformableElement,
   DECLARE_ANIMATED_LENGTH(Height, height)
 
   // SVGURIReference
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGForeignObjectElement,
-                                       XLinkNames::hrefAttr,
-                                       String,
-                                       Href,
-                                       href)
+  DECLARE_ANIMATED_STRING(Href, href)
 
   // SVGExternalResourcesRequired
   DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGForeignObjectElement,

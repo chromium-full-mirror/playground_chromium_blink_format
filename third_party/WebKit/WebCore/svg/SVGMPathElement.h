@@ -21,7 +21,7 @@
 #define SVGMPathElement_h
 
 #if ENABLE(SVG)
-#include "SVGAnimatedPropertyMacros.h"
+#include "SVGAnimatedString.h"
 #include "SVGExternalResourcesRequired.h"
 #include "SVGURIReference.h"
 
@@ -43,12 +43,10 @@ class SVGMPathElement : public SVGElement,
   virtual void parseMappedAttribute(Attribute*);
   virtual void synchronizeProperty(const QualifiedName&);
 
+  // Animated property declarations
+
   // SVGURIReference
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGMPathElement,
-                                       XLinkNames::hrefAttr,
-                                       String,
-                                       Href,
-                                       href)
+  DECLARE_ANIMATED_STRING(Href, href)
 
   // SVGExternalResourcesRequired
   DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGMPathElement,

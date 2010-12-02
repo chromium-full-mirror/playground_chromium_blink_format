@@ -23,7 +23,6 @@
 #define SVGAElement_h
 
 #if ENABLE(SVG)
-#include "SVGAnimatedPropertyMacros.h"
 #include "SVGExternalResourcesRequired.h"
 #include "SVGLangSpace.h"
 #include "SVGStyledTransformableElement.h"
@@ -63,24 +62,17 @@ class SVGAElement : public SVGStyledTransformableElement,
 
   virtual bool childShouldCreateRenderer(Node*) const;
 
-  // This defines a non-virtual "String& target() const" method before, that
-  // would clash with "virtual String target() const"
-  // in Element. That's why it's now named "String& svgTarget() const", to avoid
-  // the clash. The CodeGenerators take care
+  // Animated property declarations
+
+  // This declaration used to define a non-virtual "String& target() const"
+  // method, that clashes with "virtual String Element::target() const".
+  // That's why it has been renamed to "svgTarget", the CodeGenerators take care
   // of calling svgTargetAnimated() instead of targetAnimated(), see
   // CodeGenerator.pm.
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGAElement,
-                                       SVGNames::targetAttr,
-                                       String,
-                                       SVGTarget,
-                                       svgTarget)
+  DECLARE_ANIMATED_STRING(SVGTarget, svgTarget)
 
   // SVGURIReference
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGAElement,
-                                       XLinkNames::hrefAttr,
-                                       String,
-                                       Href,
-                                       href)
+  DECLARE_ANIMATED_STRING(Href, href)
 
   // SVGExternalResourcesRequired
   DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGAElement,
@@ -93,5 +85,4 @@ class SVGAElement : public SVGStyledTransformableElement,
 }  // namespace WebCore
 
 #endif  // ENABLE(SVG)
-
 #endif  // SVGAElement_h

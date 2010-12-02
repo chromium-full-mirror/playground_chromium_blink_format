@@ -47,6 +47,15 @@ DEFINE_ANIMATED_LENGTH(SVGMarkerElement,
                        SVGNames::markerHeightAttr,
                        MarkerHeight,
                        markerHeight)
+DEFINE_ANIMATED_ENUMERATION(SVGMarkerElement,
+                            SVGNames::markerUnitsAttr,
+                            MarkerUnits,
+                            markerUnits)
+DEFINE_ANIMATED_ENUMERATION_MULTIPLE_WRAPPERS(SVGMarkerElement,
+                                              SVGNames::orientAttr,
+                                              orientTypeIdentifier(),
+                                              OrientType,
+                                              orientType)
 
 inline SVGMarkerElement::SVGMarkerElement(const QualifiedName& tagName,
                                           Document* document)

@@ -34,6 +34,12 @@
 
 namespace WebCore {
 
+// Animated property definitions
+DEFINE_ANIMATED_ENUMERATION(SVGClipPathElement,
+                            SVGNames::clipPathUnitsAttr,
+                            ClipPathUnits,
+                            clipPathUnits)
+
 inline SVGClipPathElement::SVGClipPathElement(const QualifiedName& tagName,
                                               Document* document)
     : SVGStyledTransformableElement(tagName, document),

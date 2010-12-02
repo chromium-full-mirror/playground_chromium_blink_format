@@ -47,6 +47,12 @@
 
 namespace WebCore {
 
+// Animated property definitions
+DEFINE_ANIMATED_STRING(SVGStyledElement,
+                       HTMLNames::classAttr,
+                       ClassName,
+                       className)
+
 using namespace SVGNames;
 
 void mapAttributeToCSSProperty(

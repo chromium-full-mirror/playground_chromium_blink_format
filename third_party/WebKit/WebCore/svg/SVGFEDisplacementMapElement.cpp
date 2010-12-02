@@ -27,6 +27,16 @@
 namespace WebCore {
 
 // Animated property definitions
+DEFINE_ANIMATED_STRING(SVGFEDisplacementMapElement, SVGNames::inAttr, In1, in1)
+DEFINE_ANIMATED_STRING(SVGFEDisplacementMapElement, SVGNames::in2Attr, In2, in2)
+DEFINE_ANIMATED_ENUMERATION(SVGFEDisplacementMapElement,
+                            SVGNames::xChannelSelectorAttr,
+                            XChannelSelector,
+                            xChannelSelector)
+DEFINE_ANIMATED_ENUMERATION(SVGFEDisplacementMapElement,
+                            SVGNames::yChannelSelectorAttr,
+                            YChannelSelector,
+                            yChannelSelector)
 DEFINE_ANIMATED_NUMBER(SVGFEDisplacementMapElement,
                        SVGNames::scaleAttr,
                        Scale,

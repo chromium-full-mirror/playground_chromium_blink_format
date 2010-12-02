@@ -44,12 +44,10 @@ class SVGTRefElement : public SVGTextPositioningElement,
 
   void updateReferencedText();
 
+  // Animated property declarations
+
   // SVGURIReference
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGTRefElement,
-                                       XLinkNames::hrefAttr,
-                                       String,
-                                       Href,
-                                       href)
+  DECLARE_ANIMATED_STRING(Href, href)
 };
 
 }  // namespace WebCore

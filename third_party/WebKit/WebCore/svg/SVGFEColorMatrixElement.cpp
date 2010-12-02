@@ -25,11 +25,15 @@
 
 #include "Attribute.h"
 #include "SVGNames.h"
-#include "SVGNumberList.h"
 
 namespace WebCore {
 
 // Animated property definitions
+DEFINE_ANIMATED_STRING(SVGFEColorMatrixElement, SVGNames::inAttr, In1, in1)
+DEFINE_ANIMATED_ENUMERATION(SVGFEColorMatrixElement,
+                            SVGNames::typeAttr,
+                            Type,
+                            type)
 DEFINE_ANIMATED_NUMBER_LIST(SVGFEColorMatrixElement,
                             SVGNames::valuesAttr,
                             Values,
