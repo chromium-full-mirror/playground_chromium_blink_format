@@ -1918,7 +1918,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static EBoxSizing initialBoxSizing() { return CONTENT_BOX; }
   static StyleReflection* initialBoxReflect() { return 0; }
   static int initialMarqueeLoopCount() { return -1; }
-  static int initialMarqueeSpeed() { return 85; }
+  static unsigned initialMarqueeSpeed() { return 85; }
   static Length initialMarqueeIncrement() { return Length(6, Fixed); }
   static EMarqueeBehavior initialMarqueeBehavior() { return MSCROLL; }
   static EMarqueeDirection initialMarqueeDirection() { return MAUTO; }
