@@ -224,7 +224,8 @@ void WKPreferencesSetFontSmoothingLevel(WKPreferencesRef preferencesRef,
 
 WKFontSmoothingLevel WKPreferencesGetFontSmoothingLevel(
     WKPreferencesRef preferencesRef) {
-  return toAPI(toImpl(preferencesRef)->fontSmoothingLevel());
+  return toAPI(static_cast<FontSmoothingLevel>(
+      toImpl(preferencesRef)->fontSmoothingLevel()));
 }
 
 void WKPreferencesSetAcceleratedCompositingEnabled(
