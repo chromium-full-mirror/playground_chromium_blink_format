@@ -523,12 +523,11 @@ void FrameView::calculateScrollbarModesForLayout(ScrollbarMode& hMode,
       }
     } else if (rootRenderer) {
 #if ENABLE(SVG)
-      if (!documentElement->isSVGElement()) {
+      if (!documentElement->isSVGElement())
         applyOverflowToViewport(rootRenderer, hMode, vMode);
 #else
       applyOverflowToViewport(rootRenderer, hMode, vMode);
 #endif
-      }
     }
   }
 }
