@@ -140,7 +140,7 @@ void PluginProxy::paint(GraphicsContext* graphicsContext,
   IntRect dirtyRectInPluginCoordinates = dirtyRect;
   dirtyRectInPluginCoordinates.move(-m_frameRect.x(), -m_frameRect.y());
 
-  m_backingStore->paint(*graphicsContext, m_frameRect.location(),
+  m_backingStore->paint(*graphicsContext, dirtyRect.location(),
                         dirtyRectInPluginCoordinates);
 
   if (m_waitingForPaintInResponseToUpdate) {
@@ -503,7 +503,8 @@ void PluginProxy::update(const IntRect& paintedRect) {
     OwnPtr<GraphicsContext> graphicsContext =
         m_backingStore->createGraphicsContext();
 
-    m_pluginBackingStore->paint(*graphicsContext, IntPoint(),
+    m_pluginBackingStore->paint(*graphicsContext,
+                                paintedRectPluginCoordinates.location(),
                                 paintedRectPluginCoordinates);
   }
 
