@@ -419,6 +419,8 @@ void WKWindowSetScaledFrame(NSWindow* window,
 
 #if !defined(BUILDING_ON_TIGER) && !defined(BUILDING_ON_LEOPARD)
 void WKSyncSurfaceToView(NSView* view);
+
+void WKEnableSettingCursorWhenInBackground(void);
 #endif
 
 #if defined(BUILDING_ON_TIGER) || defined(BUILDING_ON_LEOPARD) || \
