@@ -279,6 +279,7 @@ bool TestController::resetStateToConsistentValues() {
       preferences, kWKFontSmoothingLevelNoSubpixelAntiAliasing);
   WKPreferencesSetXSSAuditorEnabled(preferences, false);
   WKPreferencesSetDeveloperExtrasEnabled(preferences, true);
+  WKPreferencesSetJavaScriptCanOpenWindowsAutomatically(preferences, true);
 
   static WKStringRef standardFontFamily =
       WKStringCreateWithUTF8CString("Times");
