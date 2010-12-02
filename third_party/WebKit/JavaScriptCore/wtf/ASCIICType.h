@@ -234,10 +234,11 @@ inline wchar_t toASCIILower(wchar_t c) {
 inline int toASCIILower(int c) {
   return c | ((c >= 'A' && c <= 'Z') << 5);
 }
-inline int toASCIILower(unsigned c) {
+inline unsigned toASCIILower(unsigned c) {
   return c | ((c >= 'A' && c <= 'Z') << 5);
 }
 
+// FIXME: Why do these need static_cast?
 inline char toASCIIUpper(char c) {
   return static_cast<char>(c & ~((c >= 'a' && c <= 'z') << 5));
 }
@@ -252,8 +253,8 @@ inline wchar_t toASCIIUpper(wchar_t c) {
 inline int toASCIIUpper(int c) {
   return static_cast<int>(c & ~((c >= 'a' && c <= 'z') << 5));
 }
-inline int toASCIIUpper(unsigned c) {
-  return static_cast<int>(c & ~((c >= 'a' && c <= 'z') << 5));
+inline unsigned toASCIIUpper(unsigned c) {
+  return static_cast<unsigned>(c & ~((c >= 'a' && c <= 'z') << 5));
 }
 
 inline int toASCIIHexValue(char c) {
