@@ -121,15 +121,18 @@ static bool isNodeTypeName(const String& name) {
   return nodeTypeNames.contains(name);
 }
 
-/* Returns whether the last parsed token matches the [32] Operator rule
- * (check http://www.w3.org/TR/xpath#exprlex). Necessary to disambiguate
- * the tokens.
- */
-bool Parser::isOperatorContext() const {
-  if (m_nextPos == 0)
-    return false;
-
+// Returns whether the current token can possibly be a binary operator, given
+// the previous token. Necessary to disambiguate some of the operators
+// (* (multiply), div, and, or, mod) in the [32] Operator rule
+// (check http://www.w3.org/TR/xpath#exprlex).
+bool Parser::isBinaryOperatorContext() const {
   switch (m_lastTokenType) {
+    case 0:
+    case '@':
+    case AXISNAME:
+    case '(':
+    case '[':
+    case ',':
     case AND:
     case OR:
     case MULOP:
@@ -140,10 +143,6 @@ bool Parser::isOperatorContext() const {
     case MINUS:
     case EQOP:
     case RELOP:
-    case '@':
-    case AXISNAME:
-    case '(':
-    case '[':
       return false;
     default:
       return true;
@@ -330,7 +329,7 @@ Token Parser::nextTokenInternal() {
         return makeTokenAndAdvance(RELOP, EqTestOp::OP_GE, 2);
       return makeTokenAndAdvance(RELOP, EqTestOp::OP_GT);
     case '*':
-      if (isOperatorContext())
+      if (isBinaryOperatorContext())
         return makeTokenAndAdvance(MULOP, NumericOp::OP_Mul);
       ++m_nextPos;
       return Token(NAMETEST, "*");
@@ -349,7 +348,7 @@ Token Parser::nextTokenInternal() {
 
   skipWS();
   // If we're in an operator context, check for any operator names
-  if (isOperatorContext()) {
+  if (isBinaryOperatorContext()) {
     if (name == "and")  //### hash?
       return Token(AND);
     if (name == "or")
