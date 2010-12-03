@@ -29,6 +29,8 @@
 
 namespace WebCore {
 
+class AuthenticationClient;
+
 class AuthenticationChallenge : public AuthenticationChallengeBase {
  public:
   AuthenticationChallenge() {}
@@ -43,6 +45,10 @@ class AuthenticationChallenge : public AuthenticationChallengeBase {
                                     previousFailureCount,
                                     response,
                                     error) {}
+
+  AuthenticationClient* authenticationClient() const {
+    return 0;
+  }  // FIXME: Implement!
 };
 }
 

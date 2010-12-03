@@ -116,6 +116,17 @@ typedef void (*WKPageDidRunInsecureContentForFrameCallback)(
     WKFrameRef frame,
     WKTypeRef userData,
     const void* clientInfo);
+typedef bool (*WKPageCanAuthenticateAgainstProtectionSpaceInFrameCallback)(
+    WKPageRef page,
+    WKFrameRef frame,
+    WKProtectionSpaceRef protectionSpace,
+    const void* clientInfo);
+typedef void (*WKPageDidReceiveAuthenticationChallengeInFrameCallback)(
+    WKPageRef page,
+    WKFrameRef frame,
+    WKAuthenticationChallengeRef authenticationChallenge,
+    WKAuthenticationDecisionListenerRef listener,
+    const void* clientInfo);
 
 // Progress Client
 typedef void (*WKPageDidStartProgressCallback)(WKPageRef page,
@@ -159,6 +170,10 @@ struct WKPageLoaderClient {
   WKPageDidDisplayInsecureContentForFrameCallback
       didDisplayInsecureContentForFrame;
   WKPageDidRunInsecureContentForFrameCallback didRunInsecureContentForFrame;
+  WKPageCanAuthenticateAgainstProtectionSpaceInFrameCallback
+      canAuthenticateAgainstProtectionSpaceInFrame;
+  WKPageDidReceiveAuthenticationChallengeInFrameCallback
+      didReceiveAuthenticationChallengeInFrame;
 
   // FIXME: Move to progress client.
   WKPageDidStartProgressCallback didStartProgress;

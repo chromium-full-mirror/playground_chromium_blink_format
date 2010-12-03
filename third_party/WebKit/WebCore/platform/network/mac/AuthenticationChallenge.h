@@ -57,6 +57,7 @@ class AuthenticationChallenge : public AuthenticationChallengeBase {
   void setAuthenticationClient(AuthenticationClient*);  // Changes sender to one
                                                         // that invokes client
                                                         // methods.
+  AuthenticationClient* authenticationClient() const;
 
  private:
   friend class AuthenticationChallengeBase;
