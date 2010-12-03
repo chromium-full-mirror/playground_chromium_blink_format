@@ -595,8 +595,8 @@ void Font::drawTextUsingSVGFont(GraphicsContext* context,
     runWalker.walk(run, isVerticalText, language, from, to);
 
     RenderSVGResourceMode resourceMode =
-        context->textDrawingMode() == cTextStroke ? ApplyToStrokeMode
-                                                  : ApplyToFillMode;
+        context->textDrawingMode() == TextModeStroke ? ApplyToStrokeMode
+                                                     : ApplyToFillMode;
 
     unsigned numGlyphs = data.glyphIdentifiers.size();
     unsigned fallbackCharacterIndex = 0;

@@ -35,7 +35,7 @@ namespace WebCore {
 
 struct GraphicsContextState {
   GraphicsContextState()
-      : textDrawingMode(cTextFill),
+      : textDrawingMode(TextModeFill),
         strokeStyle(SolidStroke),
         strokeThickness(0),
         strokeColor(Color::black),
@@ -54,7 +54,7 @@ struct GraphicsContextState {
   {
   }
 
-  int textDrawingMode;
+  TextDrawingModeFlags textDrawingMode;
 
   StrokeStyle strokeStyle;
   float strokeThickness;

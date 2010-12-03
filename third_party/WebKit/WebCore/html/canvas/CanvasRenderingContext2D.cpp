@@ -1982,7 +1982,7 @@ void CanvasRenderingContext2D::drawTextInternal(const String& text,
       maskImageContext->setStrokeThickness(c->strokeThickness());
     }
 
-    maskImageContext->setTextDrawingMode(fill ? cTextFill : cTextStroke);
+    maskImageContext->setTextDrawingMode(fill ? TextModeFill : TextModeStroke);
     maskImageContext->translate(-maskRect.x(), -maskRect.y());
 
     maskImageContext->drawBidiText(font, textRun, location);
@@ -1997,7 +1997,7 @@ void CanvasRenderingContext2D::drawTextInternal(const String& text,
   }
 #endif
 
-  c->setTextDrawingMode(fill ? cTextFill : cTextStroke);
+  c->setTextDrawingMode(fill ? TextModeFill : TextModeStroke);
 
 #if PLATFORM(QT)
   // We always use complex text shaping since it can't be turned off for

@@ -224,7 +224,7 @@ static void drawGlyphsShadow(GraphicsContext* graphicsContext,
   ContextShadow* shadow = graphicsContext->contextShadow();
   ASSERT(shadow);
 
-  if (!(graphicsContext->textDrawingMode() & cTextFill) ||
+  if (!(graphicsContext->textDrawingMode() & TextModeFill) ||
       shadow->m_type == ContextShadow::NoShadow)
     return;
 
@@ -316,7 +316,7 @@ void Font::drawComplexText(GraphicsContext* context,
 
   pango_cairo_show_layout_line(cr, layoutLine);
 
-  if (context->textDrawingMode() & cTextStroke) {
+  if (context->textDrawingMode() & TextModeStroke) {
     Color strokeColor = context->strokeColor();
     strokeColor.getRGBA(red, green, blue, alpha);
     cairo_set_source_rgba(cr, red, green, blue, alpha);

@@ -77,7 +77,7 @@ static void drawGlyphsShadow(GraphicsContext* graphicsContext,
   ContextShadow* shadow = graphicsContext->contextShadow();
   ASSERT(shadow);
 
-  if (!(graphicsContext->textDrawingMode() & cTextFill) ||
+  if (!(graphicsContext->textDrawingMode() & TextModeFill) ||
       shadow->m_type == ContextShadow::NoShadow)
     return;
 
@@ -127,7 +127,7 @@ void Font::drawGlyphs(GraphicsContext* context,
 
   cairo_save(cr);
   prepareContextForGlyphDrawing(cr, font, point);
-  if (context->textDrawingMode() & cTextFill) {
+  if (context->textDrawingMode() & TextModeFill) {
     if (context->fillGradient()) {
       cairo_set_source(cr, context->fillGradient()->platformGradient());
       if (context->getAlpha() < 1.0f) {
@@ -159,7 +159,7 @@ void Font::drawGlyphs(GraphicsContext* context,
   // twice the size of the width of the text we will not ask cairo to stroke
   // the text as even one single stroke would cover the full wdth of the text.
   //  See https://bugs.webkit.org/show_bug.cgi?id=33759.
-  if (context->textDrawingMode() & cTextStroke &&
+  if (context->textDrawingMode() & TextModeStroke &&
       context->strokeThickness() < 2 * offset) {
     if (context->strokeGradient()) {
       cairo_set_source(cr, context->strokeGradient()->platformGradient());

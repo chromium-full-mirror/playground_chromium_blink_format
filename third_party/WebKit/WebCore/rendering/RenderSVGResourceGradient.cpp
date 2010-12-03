@@ -241,8 +241,8 @@ bool RenderSVGResourceGradient::applyResource(RenderObject* object,
     }
 #endif
 
-    context->setTextDrawingMode(resourceMode & ApplyToFillMode ? cTextFill
-                                                               : cTextStroke);
+    context->setTextDrawingMode(
+        resourceMode & ApplyToFillMode ? TextModeFill : TextModeStroke);
   }
 
   const SVGRenderStyle* svgStyle = style->svgStyle();

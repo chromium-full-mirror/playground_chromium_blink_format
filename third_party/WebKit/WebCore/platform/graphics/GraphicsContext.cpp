@@ -568,11 +568,11 @@ void GraphicsContext::clipToImageBuffer(ImageBuffer* buffer,
   buffer->clip(this, rect);
 }
 
-int GraphicsContext::textDrawingMode() {
+TextDrawingModeFlags GraphicsContext::textDrawingMode() const {
   return m_common->state.textDrawingMode;
 }
 
-void GraphicsContext::setTextDrawingMode(int mode) {
+void GraphicsContext::setTextDrawingMode(TextDrawingModeFlags mode) {
   m_common->state.textDrawingMode = mode;
   if (paintingDisabled())
     return;
@@ -599,7 +599,7 @@ void GraphicsContext::setPlatformStrokePattern(Pattern*) {}
 // Implement this if you want to go ahead and push the drawing mode into your
 // native context
 // immediately.
-void GraphicsContext::setPlatformTextDrawingMode(int mode) {}
+void GraphicsContext::setPlatformTextDrawingMode(TextDrawingModeFlags mode) {}
 #endif
 
 #if !PLATFORM(QT) && !PLATFORM(CAIRO) && !PLATFORM(SKIA) && \
