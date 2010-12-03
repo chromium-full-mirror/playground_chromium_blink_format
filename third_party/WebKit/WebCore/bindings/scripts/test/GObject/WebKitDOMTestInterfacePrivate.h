@@ -29,7 +29,7 @@ WebKitDOMTestInterface* wrapTestInterface(WebCore::TestInterface* coreObject);
 
 WebCore::TestInterface* core(WebKitDOMTestInterface* request);
 
-gpointer kit(WebCore::TestInterface* node);
+WebKitDOMTestInterface* kit(WebCore::TestInterface* node);
 
 }  // namespace WebKit
 

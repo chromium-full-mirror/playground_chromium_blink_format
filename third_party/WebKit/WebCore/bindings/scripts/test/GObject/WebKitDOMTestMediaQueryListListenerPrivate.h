@@ -31,7 +31,8 @@ WebKitDOMTestMediaQueryListListener* wrapTestMediaQueryListListener(
 WebCore::TestMediaQueryListListener* core(
     WebKitDOMTestMediaQueryListListener* request);
 
-gpointer kit(WebCore::TestMediaQueryListListener* node);
+WebKitDOMTestMediaQueryListListener* kit(
+    WebCore::TestMediaQueryListListener* node);
 
 }  // namespace WebKit
 

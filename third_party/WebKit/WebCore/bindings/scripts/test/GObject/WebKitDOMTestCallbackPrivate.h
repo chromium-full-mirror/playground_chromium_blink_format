@@ -29,7 +29,7 @@ WebKitDOMTestCallback* wrapTestCallback(WebCore::TestCallback* coreObject);
 
 WebCore::TestCallback* core(WebKitDOMTestCallback* request);
 
-gpointer kit(WebCore::TestCallback* node);
+WebKitDOMTestCallback* kit(WebCore::TestCallback* node);
 
 }  // namespace WebKit
 
