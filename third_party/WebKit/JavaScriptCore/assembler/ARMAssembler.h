@@ -238,6 +238,7 @@ class ARMAssembler {
     JmpDst() : m_offset(-1), m_used(false) {}
 
     bool isUsed() const { return m_used; }
+    bool isSet() const { return (m_offset != -1); }
     void used() { m_used = true; }
 
    private:

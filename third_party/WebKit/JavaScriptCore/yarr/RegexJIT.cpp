@@ -304,6 +304,20 @@ class RegexGenerator : private MacroAssembler {
     jump(Address(stackPointerRegister, frameLocation * sizeof(void*)));
   }
 
+  struct IndirectJumpEntry {
+    IndirectJumpEntry(int32_t stackOffset) : m_stackOffset(stackOffset) {}
+
+    IndirectJumpEntry(int32_t stackOffset, Jump jump)
+        : m_stackOffset(stackOffset) {
+      addJump(jump);
+    }
+
+    void addJump(Jump jump) { m_relJumps.append(jump); }
+
+    int32_t m_stackOffset;
+    JumpList m_relJumps;
+  };
+
   struct AlternativeBacktrackRecord {
     DataLabelPtr dataLabel;
     Label backtrackLocation;
@@ -312,18 +326,403 @@ class RegexGenerator : private MacroAssembler {
         : dataLabel(dataLabel), backtrackLocation(backtrackLocation) {}
   };
 
+  struct ParenthesesTail;
+  struct TermGenerationState;
+
+  struct GenerationState {
+    typedef HashMap<int,
+                    IndirectJumpEntry*,
+                    WTF::IntHash<uint32_t>,
+                    UnsignedWithZeroKeyHashTraits<uint32_t>>
+        IndirectJumpHashMap;
+
+    GenerationState() {}
+
+    void addIndirectJumpEntry(int32_t stackOffset, Jump jump) {
+      IndirectJumpHashMap::iterator result =
+          m_indirectJumpMap.find(stackOffset);
+
+      ASSERT(stackOffset >= 0);
+
+      uint32_t offset = static_cast<uint32_t>(stackOffset);
+
+      if (result == m_indirectJumpMap.end())
+        m_indirectJumpMap.add(offset, new IndirectJumpEntry(stackOffset, jump));
+      else
+        result->second->addJump(jump);
+    }
+
+    void addIndirectJumpEntry(int32_t stackOffset, JumpList jumps) {
+      JumpList::JumpVector jumpVector = jumps.jumps();
+      size_t size = jumpVector.size();
+      for (size_t i = 0; i < size; ++i)
+        addIndirectJumpEntry(stackOffset, jumpVector[i]);
+
+      jumps.empty();
+    }
+
+    void emitIndirectJumpTable(MacroAssembler* masm) {
+      for (IndirectJumpHashMap::iterator iter = m_indirectJumpMap.begin();
+           iter != m_indirectJumpMap.end(); ++iter) {
+        IndirectJumpEntry* indJumpEntry = iter->second;
+        indJumpEntry->m_relJumps.link(masm);
+        masm->jump(Address(stackPointerRegister, indJumpEntry->m_stackOffset));
+        delete indJumpEntry;
+      }
+    }
+
+    ParenthesesTail* addParenthesesTail(PatternTerm& term) {
+      ParenthesesTail* parenthesesTail = new ParenthesesTail(term);
+      m_parenTails.append(parenthesesTail);
+      m_parenTailsForIteration.append(parenthesesTail);
+
+      return parenthesesTail;
+    }
+
+    void emitParenthesesTail(RegexGenerator* generator) {
+      unsigned vectorSize = m_parenTails.size();
+
+      // Emit in reverse order so parentTail N can fall through to N-1
+      for (unsigned index = vectorSize; index > 0; --index) {
+        JumpList jumpsToNext;
+        m_parenTails[index - 1].get()->generateCode(generator, jumpsToNext,
+                                                    index > 1);
+        if (index > 1)
+          jumpsToNext.linkTo(generator->label(), generator);
+        else
+          addJumpsToNextInteration(jumpsToNext);
+      }
+      m_parenTails.clear();
+    }
+
+    void addJumpToNextInteration(Jump jump) {
+      m_jumpsToNextInteration.append(jump);
+    }
+
+    void addJumpsToNextInteration(JumpList jumps) {
+      m_jumpsToNextInteration.append(jumps);
+    }
+
+    void addDataLabelToNextIteration(DataLabelPtr dataLabel) {
+      m_dataPtrsToNextIteration.append(dataLabel);
+    }
+
+    void linkToNextIteration(Label label) {
+      m_nextIteration = label;
+
+      for (unsigned i = 0; i < m_dataPtrsToNextIteration.size(); ++i)
+        m_backtrackRecords.append(AlternativeBacktrackRecord(
+            m_dataPtrsToNextIteration[i], m_nextIteration));
+
+      m_dataPtrsToNextIteration.clear();
+
+      for (unsigned i = 0; i < m_parenTailsForIteration.size(); ++i)
+        m_parenTailsForIteration[i]->setNextIteration(m_nextIteration);
+
+      m_parenTailsForIteration.clear();
+    }
+
+    void linkToNextIteration(RegexGenerator* generator) {
+      m_jumpsToNextInteration.linkTo(m_nextIteration, generator);
+    }
+
+    Vector<AlternativeBacktrackRecord> m_backtrackRecords;
+    IndirectJumpHashMap m_indirectJumpMap;
+    Label m_nextIteration;
+    Vector<OwnPtr<ParenthesesTail>> m_parenTails;
+    JumpList m_jumpsToNextInteration;
+    Vector<DataLabelPtr> m_dataPtrsToNextIteration;
+    Vector<ParenthesesTail*> m_parenTailsForIteration;
+  };
+
+  struct BacktrackDestination {
+    typedef enum {
+      NoBacktrack,
+      BacktrackLabel,
+      BacktrackStackOffset,
+      BacktrackJumpList,
+      BacktrackLinked
+    } BacktrackType;
+
+    BacktrackDestination()
+        : m_backtrackType(NoBacktrack),
+          m_backtrackToLabel(0),
+          m_subDataLabelPtr(0),
+          m_nextBacktrack(0),
+          m_backtrackSourceLabel(0),
+          m_backtrackSourceJumps(0) {}
+
+    BacktrackDestination(int32_t stackOffset)
+        : m_backtrackType(BacktrackStackOffset),
+          m_backtrackStackOffset(stackOffset),
+          m_backtrackToLabel(0),
+          m_subDataLabelPtr(0),
+          m_nextBacktrack(0),
+          m_backtrackSourceLabel(0),
+          m_backtrackSourceJumps(0) {}
+
+    BacktrackDestination(Label label)
+        : m_backtrackType(BacktrackLabel),
+          m_backtrackLabel(label),
+          m_backtrackToLabel(0),
+          m_subDataLabelPtr(0),
+          m_nextBacktrack(0),
+          m_backtrackSourceLabel(0),
+          m_backtrackSourceJumps(0) {}
+
+    void clear() {
+      m_backtrackType = NoBacktrack;
+      clearDataLabel();
+      m_nextBacktrack = 0;
+    }
+
+    void clearDataLabel() { m_dataLabelPtr = DataLabelPtr(); }
+
+    bool hasDestination() { return (m_backtrackType != NoBacktrack); }
+
+    bool isStackOffset() { return (m_backtrackType == BacktrackStackOffset); }
+
+    bool isLabel() { return (m_backtrackType == BacktrackLabel); }
+
+    bool isJumpList() { return (m_backtrackType == BacktrackJumpList); }
+
+    bool hasDataLabel() { return m_dataLabelPtr.isSet(); }
+
+    void copyTarget(BacktrackDestination& rhs, bool copyDataLabel = true) {
+      m_backtrackType = rhs.m_backtrackType;
+      if (m_backtrackType == BacktrackStackOffset)
+        m_backtrackStackOffset = rhs.m_backtrackStackOffset;
+      else if (m_backtrackType == BacktrackLabel)
+        m_backtrackLabel = rhs.m_backtrackLabel;
+      if (copyDataLabel)
+        m_dataLabelPtr = rhs.m_dataLabelPtr;
+      m_backtrackSourceJumps = rhs.m_backtrackSourceJumps;
+      m_backtrackSourceLabel = rhs.m_backtrackSourceLabel;
+    }
+
+    void copyTo(BacktrackDestination& lhs) {
+      lhs.m_backtrackType = m_backtrackType;
+      if (m_backtrackType == BacktrackStackOffset)
+        lhs.m_backtrackStackOffset = m_backtrackStackOffset;
+      else if (m_backtrackType == BacktrackLabel)
+        lhs.m_backtrackLabel = m_backtrackLabel;
+      lhs.m_backtrackSourceJumps = m_backtrackSourceJumps;
+      lhs.m_backtrackSourceLabel = m_backtrackSourceLabel;
+      lhs.m_dataLabelPtr = m_dataLabelPtr;
+      lhs.m_backTrackJumps = m_backTrackJumps;
+    }
+
+    void addBacktrackJump(Jump jump) { m_backTrackJumps.append(jump); }
+
+    void setStackOffset(int32_t stackOffset) {
+      m_backtrackType = BacktrackStackOffset;
+      m_backtrackStackOffset = stackOffset;
+    }
+
+    void setLabel(Label label) {
+      m_backtrackType = BacktrackLabel;
+      m_backtrackLabel = label;
+    }
+
+    void setNextBacktrackLabel(Label label) {
+      if (m_nextBacktrack)
+        m_nextBacktrack->setLabel(label);
+    }
+
+    void setBacktrackToLabel(Label* backtrackToLabel) {
+      m_backtrackToLabel = backtrackToLabel;
+    }
+
+    void setBacktrackJumpList(JumpList* jumpList) {
+      m_backtrackType = BacktrackJumpList;
+      m_backtrackSourceJumps = jumpList;
+    }
+
+    void setBacktrackSourceLabel(Label* backtrackSourceLabel) {
+      m_backtrackSourceLabel = backtrackSourceLabel;
+    }
+
+    void setDataLabel(DataLabelPtr dp) {
+      if (m_subDataLabelPtr) {
+        *m_subDataLabelPtr = dp;
+        m_subDataLabelPtr = 0;
+      } else
+        m_dataLabelPtr = dp;
+    }
+
+    void setSubDataLabelPtr(DataLabelPtr* subDataLabelPtr) {
+      m_subDataLabelPtr = subDataLabelPtr;
+    }
+
+    void linkToNextBacktrack(BacktrackDestination* nextBacktrack) {
+      m_nextBacktrack = nextBacktrack;
+    }
+
+    int32_t getStackOffset() {
+      ASSERT(m_backtrackType == BacktrackStackOffset);
+      return m_backtrackStackOffset;
+    }
+
+    Label getLabel() {
+      ASSERT(m_backtrackType == BacktrackLabel);
+      return m_backtrackLabel;
+    }
+
+    JumpList& getBacktrackJumps() { return m_backTrackJumps; }
+
+    DataLabelPtr& getDataLabel() { return m_dataLabelPtr; }
+
+    void jumpToBacktrack(MacroAssembler* masm) {
+      if (isJumpList()) {
+        if (m_backtrackSourceLabel && (m_backtrackSourceLabel->isSet()))
+          masm->jump().linkTo(*m_backtrackSourceLabel, masm);
+        else
+          m_backtrackSourceJumps->append(masm->jump());
+      } else if (isStackOffset())
+        masm->jump(Address(stackPointerRegister, m_backtrackStackOffset));
+      else if (isLabel())
+        masm->jump().linkTo(m_backtrackLabel, masm);
+      else
+        m_backTrackJumps.append(masm->jump());
+    }
+
+    void jumpToBacktrack(RegexGenerator* generator, Jump jump) {
+      if (isJumpList()) {
+        if (m_backtrackSourceLabel && (m_backtrackSourceLabel->isSet()))
+          jump.linkTo(*m_backtrackSourceLabel, generator);
+        else
+          m_backtrackSourceJumps->append(jump);
+      } else if (isStackOffset())
+        generator->m_expressionState.addIndirectJumpEntry(getStackOffset(),
+                                                          jump);
+      else if (isLabel())
+        jump.linkTo(getLabel(), generator);
+      else
+        m_backTrackJumps.append(jump);
+    }
+
+    void jumpToBacktrack(RegexGenerator* generator, JumpList& jumps) {
+      if (isJumpList()) {
+        if (m_backtrackSourceLabel && (m_backtrackSourceLabel->isSet()))
+          jumps.linkTo(*m_backtrackSourceLabel, generator);
+        else
+          m_backtrackSourceJumps->append(jumps);
+      } else if (isStackOffset())
+        generator->m_expressionState.addIndirectJumpEntry(getStackOffset(),
+                                                          jumps);
+      else if (isLabel())
+        jumps.linkTo(getLabel(), generator);
+      else
+        m_backTrackJumps.append(jumps);
+    }
+
+    bool linkDataLabelToHereIfExists(RegexGenerator* generator) {
+      if (hasDataLabel()) {
+        generator->m_expressionState.m_backtrackRecords.append(
+            AlternativeBacktrackRecord(getDataLabel(), generator->label()));
+        clearDataLabel();
+        return true;
+      }
+
+      return false;
+    }
+
+    bool plantJumpToBacktrackIfExists(RegexGenerator* generator) {
+      if (isJumpList()) {
+        if (m_backtrackSourceLabel && (m_backtrackSourceLabel->isSet()))
+          generator->jump(*m_backtrackSourceLabel);
+        else
+          m_backtrackSourceJumps->append(generator->jump());
+
+        return true;
+      }
+
+      if (isStackOffset()) {
+        generator->jump(Address(stackPointerRegister, getStackOffset()));
+        return true;
+      }
+
+      if (isLabel()) {
+        generator->jump(getLabel());
+        if (hasDataLabel()) {
+          generator->m_expressionState.m_backtrackRecords.append(
+              AlternativeBacktrackRecord(getDataLabel(), getLabel()));
+          clearDataLabel();
+        }
+        return true;
+      }
+
+      return false;
+    }
+
+    void linkAlternativeBacktracks(RegexGenerator* generator,
+                                   bool nextIteration = false) {
+      Label hereLabel = generator->label();
+
+      if (m_backtrackToLabel) {
+        *m_backtrackToLabel = hereLabel;
+        m_backtrackToLabel = 0;
+      }
+
+      m_backTrackJumps.link(generator);
+
+      if (nextIteration)
+        generator->m_expressionState.linkToNextIteration(hereLabel);
+
+      if (hasDataLabel()) {
+        generator->m_expressionState.m_backtrackRecords.append(
+            AlternativeBacktrackRecord(getDataLabel(), hereLabel));
+        // data label cleared as a result of the clear() below
+      }
+
+      clear();
+    }
+
+    void linkAlternativeBacktracksTo(RegexGenerator* generator,
+                                     Label label,
+                                     bool nextIteration = false) {
+      m_backTrackJumps.linkTo(label, generator);
+
+      if (nextIteration)
+        generator->m_expressionState.linkToNextIteration(label);
+
+      if (hasDataLabel()) {
+        generator->m_expressionState.m_backtrackRecords.append(
+            AlternativeBacktrackRecord(getDataLabel(), label));
+        clearDataLabel();
+      }
+    }
+
+   private:
+    BacktrackType m_backtrackType;
+    int32_t m_backtrackStackOffset;
+    Label m_backtrackLabel;
+    DataLabelPtr m_dataLabelPtr;
+    Label* m_backtrackToLabel;
+    DataLabelPtr* m_subDataLabelPtr;
+    BacktrackDestination* m_nextBacktrack;
+    Label* m_backtrackSourceLabel;
+    JumpList* m_backtrackSourceJumps;
+    JumpList m_backTrackJumps;
+  };
+
   struct TermGenerationState {
     TermGenerationState(PatternDisjunction* disjunction, unsigned checkedTotal)
-        : disjunction(disjunction), checkedTotal(checkedTotal) {}
+        : disjunction(disjunction),
+          checkedTotal(checkedTotal),
+          m_linkedBacktrack(0) {}
 
     void resetAlternative() {
-      isBackTrackGenerated = false;
+      m_backtrack.clear();
       alt = 0;
     }
     bool alternativeValid() { return alt < disjunction->m_alternatives.size(); }
     void nextAlternative() { ++alt; }
     PatternAlternative* alternative() {
       return disjunction->m_alternatives[alt];
+    }
+    bool isLastAlternative() {
+      return (alt + 1) == disjunction->m_alternatives.size();
     }
 
     void resetTerm() {
@@ -363,43 +762,91 @@ class RegexGenerator : private MacroAssembler {
 
     int inputOffset() { return term().inputPosition - checkedTotal; }
 
-    void jumpToBacktrack(Jump jump, MacroAssembler* masm) {
-      if (isBackTrackGenerated)
-        jump.linkTo(backtrackLabel, masm);
-      else
-        backTrackJumps.append(jump);
+    void clearBacktrack() {
+      m_backtrack.clear();
+      m_linkedBacktrack = 0;
     }
-    void jumpToBacktrack(JumpList& jumps, MacroAssembler* masm) {
-      if (isBackTrackGenerated)
-        jumps.linkTo(backtrackLabel, masm);
-      else
-        backTrackJumps.append(jumps);
+
+    void jumpToBacktrack(MacroAssembler* masm) {
+      m_backtrack.jumpToBacktrack(masm);
     }
-    bool plantJumpToBacktrackIfExists(MacroAssembler* masm) {
-      if (isBackTrackGenerated) {
-        masm->jump(backtrackLabel);
+
+    void jumpToBacktrack(RegexGenerator* generator, Jump jump) {
+      m_backtrack.jumpToBacktrack(generator, jump);
+    }
+
+    void jumpToBacktrack(RegexGenerator* generator, JumpList& jumps) {
+      m_backtrack.jumpToBacktrack(generator, jumps);
+    }
+
+    bool plantJumpToBacktrackIfExists(RegexGenerator* generator) {
+      return m_backtrack.plantJumpToBacktrackIfExists(generator);
+    }
+
+    bool linkDataLabelToBacktrackIfExists(RegexGenerator* generator) {
+      if ((m_backtrack.isLabel()) && (m_backtrack.hasDataLabel())) {
+        generator->m_expressionState.m_backtrackRecords.append(
+            AlternativeBacktrackRecord(m_backtrack.getDataLabel(),
+                                       m_backtrack.getLabel()));
+        m_backtrack.clearDataLabel();
         return true;
       }
+
       return false;
     }
-    void addBacktrackJump(Jump jump) { backTrackJumps.append(jump); }
-    void setBacktrackGenerated(Label label) {
-      isBackTrackGenerated = true;
-      backtrackLabel = label;
+
+    void addBacktrackJump(Jump jump) { m_backtrack.addBacktrackJump(jump); }
+
+    void setBacktrackDataLabel(DataLabelPtr dp) {
+      m_backtrack.setDataLabel(dp);
     }
-    void linkAlternativeBacktracks(MacroAssembler* masm) {
-      isBackTrackGenerated = false;
-      backTrackJumps.link(masm);
+
+    void setBackTrackStackOffset(int32_t stackOffset) {
+      m_backtrack.setStackOffset(stackOffset);
     }
-    void linkAlternativeBacktracksTo(Label label, MacroAssembler* masm) {
-      isBackTrackGenerated = false;
-      backTrackJumps.linkTo(label, masm);
+
+    void setBacktrackLabel(Label label) { m_backtrack.setLabel(label); }
+
+    void linkAlternativeBacktracks(RegexGenerator* generator,
+                                   bool nextIteration = false) {
+      m_backtrack.linkAlternativeBacktracks(generator, nextIteration);
+      m_linkedBacktrack = 0;
     }
-    void propagateBacktrackingFrom(TermGenerationState& nestedParenthesesState,
-                                   MacroAssembler* masm) {
-      jumpToBacktrack(nestedParenthesesState.backTrackJumps, masm);
-      if (nestedParenthesesState.isBackTrackGenerated)
-        setBacktrackGenerated(nestedParenthesesState.backtrackLabel);
+
+    void linkAlternativeBacktracksTo(RegexGenerator* generator,
+                                     Label label,
+                                     bool nextIteration = false) {
+      m_backtrack.linkAlternativeBacktracksTo(generator, label, nextIteration);
+    }
+
+    void setBacktrackLink(BacktrackDestination* linkedBacktrack) {
+      m_linkedBacktrack = linkedBacktrack;
+    }
+
+    void chainBacktracks(BacktrackDestination* followonBacktrack) {
+      if (m_linkedBacktrack)
+        m_linkedBacktrack->linkToNextBacktrack(followonBacktrack);
+    }
+
+    void chainBacktrackJumps(JumpList* jumpList) {
+      if (m_linkedBacktrack && !(m_linkedBacktrack->hasDestination()))
+        m_linkedBacktrack->setBacktrackJumpList(jumpList);
+    }
+
+    BacktrackDestination& getBacktrackDestination() { return m_backtrack; }
+
+    void propagateBacktrackingFrom(RegexGenerator* generator,
+                                   BacktrackDestination& backtrack,
+                                   bool doJump = true) {
+      if (doJump)
+        m_backtrack.jumpToBacktrack(generator, backtrack.getBacktrackJumps());
+      if (backtrack.hasDestination()) {
+        if (m_backtrack.hasDataLabel())
+          generator->m_expressionState.addDataLabelToNextIteration(
+              m_backtrack.getDataLabel());
+
+        m_backtrack.copyTarget(backtrack, doJump);
+      }
     }
 
     PatternDisjunction* disjunction;
@@ -408,9 +855,122 @@ class RegexGenerator : private MacroAssembler {
    private:
     unsigned alt;
     unsigned t;
-    JumpList backTrackJumps;
-    Label backtrackLabel;
-    bool isBackTrackGenerated;
+    BacktrackDestination m_backtrack;
+    BacktrackDestination* m_linkedBacktrack;
+  };
+
+  struct ParenthesesTail {
+    ParenthesesTail(PatternTerm& term) : m_term(term) {}
+
+    void processBacktracks(RegexGenerator* generator,
+                           TermGenerationState& state,
+                           TermGenerationState& parenthesesState,
+                           Label nonGreedyTryParentheses,
+                           Label fallThrough) {
+      m_nonGreedyTryParentheses = nonGreedyTryParentheses;
+      m_fallThrough = fallThrough;
+
+      parenthesesState.getBacktrackDestination().copyTo(m_parenBacktrack);
+      state.chainBacktracks(&m_backtrack);
+      BacktrackDestination& stateBacktrack = state.getBacktrackDestination();
+      stateBacktrack.copyTo(m_backtrack);
+      stateBacktrack.setBacktrackToLabel(&m_backtrackToLabel);
+      state.setBacktrackLink(&m_backtrack);
+      stateBacktrack.setSubDataLabelPtr(&m_dataAfterLabelPtr);
+
+      m_doDirectBacktrack = m_parenBacktrack.hasDestination();
+
+      if ((m_term.quantityType == QuantifierGreedy) ||
+          (m_term.quantityType == QuantifierNonGreedy))
+        m_doDirectBacktrack = false;
+
+      if (m_doDirectBacktrack)
+        state.propagateBacktrackingFrom(generator, m_parenBacktrack, false);
+      else {
+        stateBacktrack.setBacktrackJumpList(&m_pattBacktrackJumps);
+        stateBacktrack.setBacktrackSourceLabel(&m_backtrackFromAfterParens);
+      }
+
+      parenthesesState.chainBacktrackJumps(&m_pattBacktrackJumps);
+    }
+
+    void setNextIteration(Label nextIteration) {
+      if (!m_backtrackToLabel.isSet())
+        m_backtrackToLabel = nextIteration;
+    }
+
+    void addAfterParenJump(Jump jump) { m_pattBacktrackJumps.append(jump); }
+
+    void generateCode(RegexGenerator* generator,
+                      JumpList& jumpsToNext,
+                      bool nextBacktrackFallThrough) {
+      const RegisterID indexTemporary = regT0;
+      unsigned parenthesesFrameLocation = m_term.frameLocation;
+
+      if (!m_backtrack.hasDestination()) {
+        if (m_backtrackToLabel.isSet()) {
+          m_backtrack.setLabel(m_backtrackToLabel);
+          nextBacktrackFallThrough = false;
+        } else
+          m_backtrack.setBacktrackJumpList(&jumpsToNext);
+      } else
+        nextBacktrackFallThrough = false;
+
+      // A failure AFTER the parens jumps here - Backtrack to this paren
+      m_backtrackFromAfterParens = generator->label();
+
+      if (m_dataAfterLabelPtr.isSet())
+        generator->m_expressionState.m_backtrackRecords.append(
+            AlternativeBacktrackRecord(m_dataAfterLabelPtr,
+                                       m_backtrackFromAfterParens));
+
+      m_pattBacktrackJumps.link(generator);
+
+      if (m_term.quantityType == QuantifierGreedy) {
+        // If this is -1 we have now tested with both with and without the
+        // parens.
+        generator->loadFromFrame(parenthesesFrameLocation, indexTemporary);
+        m_backtrack.jumpToBacktrack(
+            generator, generator->branch32(Equal, indexTemporary, Imm32(-1)));
+      } else if (m_term.quantityType == QuantifierNonGreedy) {
+        // If this is -1 we have now tested with both with and without the
+        // parens.
+        generator->loadFromFrame(parenthesesFrameLocation, indexTemporary);
+        generator->branch32(Equal, indexTemporary, Imm32(-1))
+            .linkTo(m_nonGreedyTryParentheses, generator);
+      }
+
+      if (!m_doDirectBacktrack)
+        m_parenBacktrack.plantJumpToBacktrackIfExists(generator);
+
+      // A failure WITHIN the parens jumps here
+      m_parenBacktrack.linkAlternativeBacktracks(generator);
+
+      if (m_term.capture())
+        generator->store32(
+            Imm32(-1), Address(output, (m_term.parentheses.subpatternId << 1) *
+                                           sizeof(int)));
+
+      if (m_term.quantityType == QuantifierGreedy) {
+        generator->storeToFrame(Imm32(-1), parenthesesFrameLocation);
+        generator->jump().linkTo(m_fallThrough, generator);
+      } else if (!nextBacktrackFallThrough)
+        m_backtrack.jumpToBacktrack(generator);
+
+      if (!m_doDirectBacktrack)
+        m_backtrack.setNextBacktrackLabel(m_backtrackFromAfterParens);
+    }
+
+    PatternTerm& m_term;
+    Label m_nonGreedyTryParentheses;
+    Label m_fallThrough;
+    Label m_backtrackToLabel;
+    Label m_backtrackFromAfterParens;
+    DataLabelPtr m_dataAfterLabelPtr;
+    JumpList m_pattBacktrackJumps;
+    BacktrackDestination m_parenBacktrack;
+    BacktrackDestination m_backtrack;
+    bool m_doDirectBacktrack;
   };
 
   void generateAssertionBOL(TermGenerationState& state) {
@@ -426,16 +986,16 @@ class RegexGenerator : private MacroAssembler {
       readCharacter(state.inputOffset() - 1, character);
       matchCharacterClass(character, matchDest,
                           m_pattern.newlineCharacterClass());
-      state.jumpToBacktrack(jump(), this);
+      state.jumpToBacktrack(this);
 
       matchDest.link(this);
     } else {
       // Erk, really should poison out these alternatives early. :-/
       if (term.inputPosition)
-        state.jumpToBacktrack(jump(), this);
+        state.jumpToBacktrack(this);
       else
         state.jumpToBacktrack(
-            branch32(NotEqual, index, Imm32(state.checkedTotal)), this);
+            this, branch32(NotEqual, index, Imm32(state.checkedTotal)));
     }
   }
 
@@ -452,15 +1012,15 @@ class RegexGenerator : private MacroAssembler {
       readCharacter(state.inputOffset(), character);
       matchCharacterClass(character, matchDest,
                           m_pattern.newlineCharacterClass());
-      state.jumpToBacktrack(jump(), this);
+      state.jumpToBacktrack(this);
 
       matchDest.link(this);
     } else {
       if (term.inputPosition == state.checkedTotal)
-        state.jumpToBacktrack(notAtEndOfInput(), this);
+        state.jumpToBacktrack(this, notAtEndOfInput());
       // Erk, really should poison out these alternatives early. :-/
       else
-        state.jumpToBacktrack(jump(), this);
+        state.jumpToBacktrack(this);
     }
   }
 
@@ -496,7 +1056,7 @@ class RegexGenerator : private MacroAssembler {
     // We fall through to here if the last character was not a wordchar.
     JumpList nonWordCharThenWordChar;
     JumpList nonWordCharThenNonWordChar;
-    if (term.invertOrCapture) {
+    if (term.invert()) {
       matchAssertionWordchar(state, nonWordCharThenNonWordChar,
                              nonWordCharThenWordChar);
       nonWordCharThenWordChar.append(jump());
@@ -505,13 +1065,13 @@ class RegexGenerator : private MacroAssembler {
                              nonWordCharThenNonWordChar);
       nonWordCharThenNonWordChar.append(jump());
     }
-    state.jumpToBacktrack(nonWordCharThenNonWordChar, this);
+    state.jumpToBacktrack(this, nonWordCharThenNonWordChar);
 
     // We jump here if the last character was a wordchar.
     matchDest.link(this);
     JumpList wordCharThenWordChar;
     JumpList wordCharThenNonWordChar;
-    if (term.invertOrCapture) {
+    if (term.invert()) {
       matchAssertionWordchar(state, wordCharThenNonWordChar,
                              wordCharThenWordChar);
       wordCharThenWordChar.append(jump());
@@ -521,7 +1081,7 @@ class RegexGenerator : private MacroAssembler {
       // This can fall-though!
     }
 
-    state.jumpToBacktrack(wordCharThenWordChar, this);
+    state.jumpToBacktrack(this, wordCharThenWordChar);
 
     nonWordCharThenWordChar.link(this);
     wordCharThenNonWordChar.link(this);
@@ -535,11 +1095,11 @@ class RegexGenerator : private MacroAssembler {
       readCharacter(state.inputOffset(), character);
       or32(Imm32(32), character);
       state.jumpToBacktrack(
-          branch32(NotEqual, character, Imm32(Unicode::toLower(ch))), this);
+          this, branch32(NotEqual, character, Imm32(Unicode::toLower(ch))));
     } else {
       ASSERT(!m_pattern.m_ignoreCase ||
              (Unicode::toLower(ch) == Unicode::toUpper(ch)));
-      state.jumpToBacktrack(jumpIfCharNotEquals(ch, state.inputOffset()), this);
+      state.jumpToBacktrack(this, jumpIfCharNotEquals(ch, state.inputOffset()));
     }
   }
 
@@ -564,15 +1124,14 @@ class RegexGenerator : private MacroAssembler {
                     state.inputOffset() * sizeof(UChar)),
           character);
       or32(Imm32(mask), character);
-      state.jumpToBacktrack(branch32(NotEqual, character, Imm32(chPair | mask)),
-                            this);
+      state.jumpToBacktrack(
+          this, branch32(NotEqual, character, Imm32(chPair | mask)));
     } else
       state.jumpToBacktrack(
-          branch32WithUnalignedHalfWords(
-              NotEqual, BaseIndex(input, index, TimesTwo,
-                                  state.inputOffset() * sizeof(UChar)),
-              Imm32(chPair)),
-          this);
+          this, branch32WithUnalignedHalfWords(
+                    NotEqual, BaseIndex(input, index, TimesTwo,
+                                        state.inputOffset() * sizeof(UChar)),
+                    Imm32(chPair)));
   }
 
   void generatePatternCharacterFixed(TermGenerationState& state) {
@@ -592,17 +1151,16 @@ class RegexGenerator : private MacroAssembler {
           character);
       or32(Imm32(32), character);
       state.jumpToBacktrack(
-          branch32(NotEqual, character, Imm32(Unicode::toLower(ch))), this);
+          this, branch32(NotEqual, character, Imm32(Unicode::toLower(ch))));
     } else {
       ASSERT(!m_pattern.m_ignoreCase ||
              (Unicode::toLower(ch) == Unicode::toUpper(ch)));
       state.jumpToBacktrack(
-          branch16(NotEqual,
-                   BaseIndex(input, countRegister, TimesTwo,
-                             (state.inputOffset() + term.quantityCount) *
-                                 sizeof(UChar)),
-                   Imm32(ch)),
-          this);
+          this, branch16(NotEqual,
+                         BaseIndex(input, countRegister, TimesTwo,
+                                   (state.inputOffset() + term.quantityCount) *
+                                       sizeof(UChar)),
+                         Imm32(ch)));
     }
     add32(Imm32(1), countRegister);
     branch32(NotEqual, countRegister, index).linkTo(loop, this);
@@ -641,7 +1199,7 @@ class RegexGenerator : private MacroAssembler {
 
     Label backtrackBegin(this);
     loadFromFrame(term.frameLocation, countRegister);
-    state.jumpToBacktrack(branchTest32(Zero, countRegister), this);
+    state.jumpToBacktrack(this, branchTest32(Zero, countRegister));
     sub32(Imm32(1), countRegister);
     sub32(Imm32(1), index);
 
@@ -649,7 +1207,7 @@ class RegexGenerator : private MacroAssembler {
 
     storeToFrame(countRegister, term.frameLocation);
 
-    state.setBacktrackGenerated(backtrackBegin);
+    state.setBacktrackLabel(backtrackBegin);
   }
 
   void generatePatternCharacterNonGreedy(TermGenerationState& state) {
@@ -664,7 +1222,7 @@ class RegexGenerator : private MacroAssembler {
 
     Label hardFail(this);
     sub32(countRegister, index);
-    state.jumpToBacktrack(jump(), this);
+    state.jumpToBacktrack(this);
 
     Label backtrackBegin(this);
     loadFromFrame(term.frameLocation, countRegister);
@@ -689,7 +1247,7 @@ class RegexGenerator : private MacroAssembler {
     firstTimeDoNothing.link(this);
     storeToFrame(countRegister, term.frameLocation);
 
-    state.setBacktrackGenerated(backtrackBegin);
+    state.setBacktrackLabel(backtrackBegin);
   }
 
   void generateCharacterClassSingle(TermGenerationState& state) {
@@ -700,10 +1258,10 @@ class RegexGenerator : private MacroAssembler {
     readCharacter(state.inputOffset(), character);
     matchCharacterClass(character, matchDest, term.characterClass);
 
-    if (term.invertOrCapture)
-      state.jumpToBacktrack(matchDest, this);
+    if (term.invert())
+      state.jumpToBacktrack(this, matchDest);
     else {
-      state.jumpToBacktrack(jump(), this);
+      state.jumpToBacktrack(this);
       matchDest.link(this);
     }
   }
@@ -724,10 +1282,10 @@ class RegexGenerator : private MacroAssembler {
         character);
     matchCharacterClass(character, matchDest, term.characterClass);
 
-    if (term.invertOrCapture)
-      state.jumpToBacktrack(matchDest, this);
+    if (term.invert())
+      state.jumpToBacktrack(this, matchDest);
     else {
-      state.jumpToBacktrack(jump(), this);
+      state.jumpToBacktrack(this);
       matchDest.link(this);
     }
 
@@ -746,7 +1304,7 @@ class RegexGenerator : private MacroAssembler {
     Label loop(this);
     failures.append(atEndOfInput());
 
-    if (term.invertOrCapture) {
+    if (term.invert()) {
       readCharacter(state.inputOffset(), character);
       matchCharacterClass(character, failures, term.characterClass);
     } else {
@@ -768,7 +1326,7 @@ class RegexGenerator : private MacroAssembler {
 
     Label backtrackBegin(this);
     loadFromFrame(term.frameLocation, countRegister);
-    state.jumpToBacktrack(branchTest32(Zero, countRegister), this);
+    state.jumpToBacktrack(this, branchTest32(Zero, countRegister));
     sub32(Imm32(1), countRegister);
     sub32(Imm32(1), index);
 
@@ -776,7 +1334,7 @@ class RegexGenerator : private MacroAssembler {
 
     storeToFrame(countRegister, term.frameLocation);
 
-    state.setBacktrackGenerated(backtrackBegin);
+    state.setBacktrackLabel(backtrackBegin);
   }
 
   void generateCharacterClassNonGreedy(TermGenerationState& state) {
@@ -790,7 +1348,7 @@ class RegexGenerator : private MacroAssembler {
 
     Label hardFail(this);
     sub32(countRegister, index);
-    state.jumpToBacktrack(jump(), this);
+    state.jumpToBacktrack(this);
 
     Label backtrackBegin(this);
     loadFromFrame(term.frameLocation, countRegister);
@@ -802,7 +1360,7 @@ class RegexGenerator : private MacroAssembler {
     readCharacter(state.inputOffset(), character);
     matchCharacterClass(character, matchDest, term.characterClass);
 
-    if (term.invertOrCapture)
+    if (term.invert())
       matchDest.linkTo(hardFail, this);
     else {
       jump(hardFail);
@@ -815,7 +1373,7 @@ class RegexGenerator : private MacroAssembler {
     firstTimeDoNothing.link(this);
     storeToFrame(countRegister, term.frameLocation);
 
-    state.setBacktrackGenerated(backtrackBegin);
+    state.setBacktrackLabel(backtrackBegin);
   }
 
   void generateParenthesesDisjunction(PatternTerm& parenthesesTerm,
@@ -857,9 +1415,9 @@ class RegexGenerator : private MacroAssembler {
 
         skip.link(this);
 
-        state.setBacktrackGenerated(backtrackBegin);
+        state.setBacktrackLabel(backtrackBegin);
 
-        state.jumpToBacktrack(jumpIfNoAvailableInput(countToCheck), this);
+        state.jumpToBacktrack(this, jumpIfNoAvailableInput(countToCheck));
         state.checkedTotal += countToCheck;
       }
 
@@ -869,6 +1427,7 @@ class RegexGenerator : private MacroAssembler {
       state.checkedTotal -= countToCheck;
     } else {
       JumpList successes;
+      bool propogateBacktrack = false;
 
       for (state.resetAlternative(); state.alternativeValid();
            state.nextAlternative()) {
@@ -888,40 +1447,36 @@ class RegexGenerator : private MacroAssembler {
         // Matched an alternative.
         DataLabelPtr dataLabel =
             storeToFrameWithPatch(alternativeFrameLocation);
-        successes.append(jump());
+
+        if (!state.isLastAlternative() || countToCheck)
+          successes.append(jump());
 
         // Alternative did not match.
-        Label backtrackLocation(this);
 
-        // Can we backtrack the alternative? - if so, do so.  If not, just fall
-        // through to the next one.
-        state.plantJumpToBacktrackIfExists(this);
+        state.setBacktrackDataLabel(dataLabel);
 
-        state.linkAlternativeBacktracks(this);
+        // Do we have a backtrack destination?
+        //    if so, link the data label to it.
+        state.linkDataLabelToBacktrackIfExists(this);
+
+        if (!state.isLastAlternative() || countToCheck)
+          state.linkAlternativeBacktracks(this);
 
         if (countToCheck) {
           sub32(Imm32(countToCheck), index);
           state.checkedTotal -= countToCheck;
-        }
-
-        m_backtrackRecords.append(
-            AlternativeBacktrackRecord(dataLabel, backtrackLocation));
+        } else if (state.isLastAlternative())
+          propogateBacktrack = true;
       }
       // We fall through to here when the last alternative fails.
       // Add a backtrack out of here for the parenthese handling code to link
       // up.
-      state.addBacktrackJump(jump());
+      if (!propogateBacktrack)
+        state.addBacktrackJump(jump());
 
-      // Generate a trampoline for the parens code to backtrack to, to retry the
+      // Save address on stack for the parens code to backtrack to, to retry the
       // next alternative.
-      state.setBacktrackGenerated(label());
-      loadFromFrameAndJump(alternativeFrameLocation);
-
-      // FIXME: both of the above hooks are a little inefficient, in that you
-      // may end up trampolining here, just to trampoline back out to the
-      // parentheses code, or vice versa.  We can probably eliminate a jump
-      // by restructuring, but coding this way for now for simplicity during
-      // development.
+      state.setBackTrackStackOffset(alternativeFrameLocation * sizeof(void*));
 
       successes.link(this);
     }
@@ -945,17 +1500,18 @@ class RegexGenerator : private MacroAssembler {
 
     // optimized case - no capture & no quantifier can be handled in a
     // light-weight manner.
-    if (!term.invertOrCapture && (term.quantityType == QuantifierFixedCount)) {
+    if (!term.capture() && (term.quantityType == QuantifierFixedCount)) {
       TermGenerationState parenthesesState(disjunction, state.checkedTotal);
       generateParenthesesDisjunction(state.term(), parenthesesState,
                                      alternativeFrameLocation);
       // this expects that any backtracks back out of the parentheses will be in
       // the
-      // parenthesesState's backTrackJumps vector, and that if they need
+      // parenthesesState's m_backTrackJumps vector, and that if they need
       // backtracking
       // they will have set an entry point on the parenthesesState's
-      // backtrackLabel.
-      state.propagateBacktrackingFrom(parenthesesState, this);
+      // m_backtrackLabel.
+      state.propagateBacktrackingFrom(
+          this, parenthesesState.getBacktrackDestination());
     } else {
       Jump nonGreedySkipParentheses;
       Label nonGreedyTryParentheses;
@@ -969,7 +1525,7 @@ class RegexGenerator : private MacroAssembler {
       }
 
       // store the match start index
-      if (term.invertOrCapture) {
+      if (term.capture()) {
         int inputOffset = state.inputOffset() - preCheckedCount;
         if (inputOffset) {
           move(index, indexTemporary);
@@ -982,53 +1538,22 @@ class RegexGenerator : private MacroAssembler {
                                              sizeof(int)));
       }
 
+      ParenthesesTail* parenthesesTail =
+          m_expressionState.addParenthesesTail(term);
+
       // generate the body of the parentheses
       TermGenerationState parenthesesState(disjunction, state.checkedTotal);
       generateParenthesesDisjunction(state.term(), parenthesesState,
                                      alternativeFrameLocation);
 
-      Jump success =
-          (term.quantityType == QuantifierFixedCount)
-              ? jump()
-              : branch32(NotEqual, index,
-                         Address(stackPointerRegister,
-                                 (parenthesesFrameLocation * sizeof(void*))));
-
-      // A failure AFTER the parens jumps here
-      Label backtrackFromAfterParens(this);
-
-      if (term.quantityType == QuantifierGreedy) {
-        // If this is -1 we have now tested with both with and without the
-        // parens.
-        loadFromFrame(parenthesesFrameLocation, indexTemporary);
-        state.jumpToBacktrack(branch32(Equal, indexTemporary, Imm32(-1)), this);
-      } else if (term.quantityType == QuantifierNonGreedy) {
-        // If this is -1 we have now tested without the parens, now test with.
-        loadFromFrame(parenthesesFrameLocation, indexTemporary);
-        branch32(Equal, indexTemporary, Imm32(-1))
-            .linkTo(nonGreedyTryParentheses, this);
-      }
-
-      parenthesesState.plantJumpToBacktrackIfExists(this);
-      // A failure WITHIN the parens jumps here
-      parenthesesState.linkAlternativeBacktracks(this);
-      if (term.invertOrCapture)
-        store32(Imm32(-1),
-                Address(output,
-                        (term.parentheses.subpatternId << 1) * sizeof(int)));
-
-      if (term.quantityType == QuantifierGreedy)
-        storeToFrame(Imm32(-1), parenthesesFrameLocation);
-      else
-        state.jumpToBacktrack(jump(), this);
-
-      state.setBacktrackGenerated(backtrackFromAfterParens);
-      if (term.quantityType == QuantifierNonGreedy)
-        nonGreedySkipParentheses.link(this);
-      success.link(this);
+      // For non-fixed counts, backtrack if we didn't match anything.
+      if (term.quantityType != QuantifierFixedCount)
+        parenthesesTail->addAfterParenJump(branch32(
+            Equal, index, Address(stackPointerRegister,
+                                  (parenthesesFrameLocation * sizeof(void*)))));
 
       // store the match end index
-      if (term.invertOrCapture) {
+      if (term.capture()) {
         int inputOffset = state.inputOffset();
         if (inputOffset) {
           move(index, indexTemporary);
@@ -1041,6 +1566,14 @@ class RegexGenerator : private MacroAssembler {
                   Address(output, ((term.parentheses.subpatternId << 1) + 1) *
                                       sizeof(int)));
       }
+
+      parenthesesTail->processBacktracks(this, state, parenthesesState,
+                                         nonGreedyTryParentheses, label());
+
+      parenthesesState.getBacktrackDestination().clear();
+
+      if (term.quantityType == QuantifierNonGreedy)
+        nonGreedySkipParentheses.link(this);
     }
   }
 
@@ -1090,6 +1623,7 @@ class RegexGenerator : private MacroAssembler {
       parenthesesState.plantJumpToBacktrackIfExists(this);
 
       parenthesesState.linkAlternativeBacktracks(this);
+
       // We get here if the alternative fails to match - fall through to the
       // next iteration, or out of the loop.
 
@@ -1117,7 +1651,7 @@ class RegexGenerator : private MacroAssembler {
 
     int countCheckedAfterAssertion = state.checkedTotal - term.inputPosition;
 
-    if (term.invertOrCapture) {
+    if (term.invert()) {
       // Inverted case
       storeToFrame(index, parenthesesFrameLocation);
 
@@ -1130,10 +1664,11 @@ class RegexGenerator : private MacroAssembler {
                                      alternativeFrameLocation);
       // Success! - which means - Fail!
       loadFromFrame(parenthesesFrameLocation, index);
-      state.jumpToBacktrack(jump(), this);
+      state.jumpToBacktrack(this);
 
       // And fail means success.
       parenthesesState.linkAlternativeBacktracks(this);
+
       loadFromFrame(parenthesesFrameLocation, index);
 
       state.checkedTotal += countCheckedAfterAssertion;
@@ -1153,8 +1688,9 @@ class RegexGenerator : private MacroAssembler {
       Jump success = jump();
 
       parenthesesState.linkAlternativeBacktracks(this);
+
       loadFromFrame(parenthesesFrameLocation, index);
-      state.jumpToBacktrack(jump(), this);
+      state.jumpToBacktrack(this);
 
       success.link(this);
 
@@ -1308,6 +1844,8 @@ class RegexGenerator : private MacroAssembler {
       generateReturn();
 
       state.nextAlternative();
+      if (alternative->onceThrough() && state.alternativeValid())
+        state.clearBacktrack();
 
       // if there are any more alternatives, plant the check for input before
       // looping.
@@ -1316,7 +1854,7 @@ class RegexGenerator : private MacroAssembler {
         if (!setRepeatAlternativeLabels && !nextAlternative->onceThrough()) {
           // We have handled non-repeating alternatives, jump to next iteration
           // and loop over repeating alternatives.
-          state.jumpToBacktrack(jump(), this);
+          state.jumpToBacktrack(this);
 
           countToCheckForFirstAlternative = nextAlternative->m_minimumSize;
 
@@ -1364,6 +1902,7 @@ class RegexGenerator : private MacroAssembler {
 
             // If we get here, then the last input checked passed.
             state.linkAlternativeBacktracks(this);
+
             // No need to check if we can run the next alternative, since it is
             // shorter -
             // just update index.
@@ -1389,6 +1928,7 @@ class RegexGenerator : private MacroAssembler {
             // The next alternative is longer than the current one; check the
             // difference.
             state.linkAlternativeBacktracks(this);
+
             notEnoughInputForPreviousAlternative.append(
                 jumpIfNoAvailableInput(countToCheckForNextAlternative -
                                        countCheckedForCurrentAlternative));
@@ -1418,7 +1958,8 @@ class RegexGenerator : private MacroAssembler {
       // If there are no alternatives that need repeating (all are marked
       // 'onceThrough') then just link
       // the match failures to this point, and fall through to the return below.
-      state.linkAlternativeBacktracks(this);
+      state.linkAlternativeBacktracks(this, true);
+
       notEnoughInputForPreviousAlternative.link(this);
     } else {
       // How much more input need there be to be able to retry from the first
@@ -1449,15 +1990,16 @@ class RegexGenerator : private MacroAssembler {
       // last alternative.
       if (incrementForNextIter > 0)  // We need to check for more input anyway,
                                      // fall through to the checking below.
-        state.linkAlternativeBacktracks(this);
+        state.linkAlternativeBacktracks(this, true);
       else if (m_pattern.m_body->m_hasFixedSize &&
                !incrementForNextIter)  // No need to update anything, link these
                                        // backtracks straight to the to pof the
                                        // loop!
-        state.linkAlternativeBacktracksTo(firstAlternativeInputChecked, this);
+        state.linkAlternativeBacktracksTo(this, firstAlternativeInputChecked,
+                                          true);
       else {  // no need to check the input, but we do have some bookkeeping to
               // do first.
-        state.linkAlternativeBacktracks(this);
+        state.linkAlternativeBacktracks(this, true);
 
         // Where necessary update our preserved start position.
         if (!m_pattern.m_body->m_hasFixedSize) {
@@ -1533,6 +2075,10 @@ class RegexGenerator : private MacroAssembler {
     move(Imm32(-1), returnRegister);
 
     generateReturn();
+
+    m_expressionState.emitParenthesesTail(this);
+    m_expressionState.emitIndirectJumpTable(this);
+    m_expressionState.linkToNextIteration(this);
   }
 
   void generateEnter() {
@@ -1615,10 +2161,11 @@ class RegexGenerator : private MacroAssembler {
     LinkBuffer patchBuffer(
         this, globalData->executableAllocator.poolForSize(size()), 0);
 
-    for (unsigned i = 0; i < m_backtrackRecords.size(); ++i)
+    for (unsigned i = 0; i < m_expressionState.m_backtrackRecords.size(); ++i)
       patchBuffer.patch(
-          m_backtrackRecords[i].dataLabel,
-          patchBuffer.locationOf(m_backtrackRecords[i].backtrackLocation));
+          m_expressionState.m_backtrackRecords[i].dataLabel,
+          patchBuffer.locationOf(
+              m_expressionState.m_backtrackRecords[i].backtrackLocation));
 
     jitObject.set(patchBuffer.finalizeCode());
     jitObject.setFallBack(m_shouldFallBack);
@@ -1627,7 +2174,7 @@ class RegexGenerator : private MacroAssembler {
  private:
   RegexPattern& m_pattern;
   bool m_shouldFallBack;
-  Vector<AlternativeBacktrackRecord> m_backtrackRecords;
+  GenerationState m_expressionState;
 };
 
 void jitCompileRegex(RegexPattern& pattern,

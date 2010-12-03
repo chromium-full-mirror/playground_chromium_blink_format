@@ -98,7 +98,8 @@ struct PatternTerm {
     TypeParenthesesSubpattern,
     TypeParentheticalAssertion,
   } type;
-  bool invertOrCapture;
+  bool m_capture : 1;
+  bool m_invert : 1;
   union {
     UChar patternCharacter;
     CharacterClass* characterClass;
@@ -116,14 +117,19 @@ struct PatternTerm {
   int inputPosition;
   unsigned frameLocation;
 
-  PatternTerm(UChar ch) : type(PatternTerm::TypePatternCharacter) {
+  PatternTerm(UChar ch)
+      : type(PatternTerm::TypePatternCharacter),
+        m_capture(false),
+        m_invert(false) {
     patternCharacter = ch;
     quantityType = QuantifierFixedCount;
     quantityCount = 1;
   }
 
   PatternTerm(CharacterClass* charClass, bool invert)
-      : type(PatternTerm::TypeCharacterClass), invertOrCapture(invert) {
+      : type(PatternTerm::TypeCharacterClass),
+        m_capture(false),
+        m_invert(invert) {
     characterClass = charClass;
     quantityType = QuantifierFixedCount;
     quantityCount = 1;
@@ -132,8 +138,9 @@ struct PatternTerm {
   PatternTerm(Type type,
               unsigned subpatternId,
               PatternDisjunction* disjunction,
-              bool invertOrCapture)
-      : type(type), invertOrCapture(invertOrCapture) {
+              bool capture = false,
+              bool invert = false)
+      : type(type), m_capture(capture), m_invert(invert) {
     parentheses.disjunction = disjunction;
     parentheses.subpatternId = subpatternId;
     parentheses.isCopy = false;
@@ -143,13 +150,13 @@ struct PatternTerm {
   }
 
   PatternTerm(Type type, bool invert = false)
-      : type(type), invertOrCapture(invert) {
+      : type(type), m_capture(false), m_invert(invert) {
     quantityType = QuantifierFixedCount;
     quantityCount = 1;
   }
 
   PatternTerm(unsigned spatternId)
-      : type(TypeBackReference), invertOrCapture(false) {
+      : type(TypeBackReference), m_capture(false), m_invert(false) {
     backReferenceSubpatternId = spatternId;
     quantityType = QuantifierFixedCount;
     quantityCount = 1;
@@ -167,9 +174,9 @@ struct PatternTerm {
     return PatternTerm(TypeAssertionWordBoundary, invert);
   }
 
-  bool invert() { return invertOrCapture; }
+  bool invert() { return m_invert; }
 
-  bool capture() { return invertOrCapture; }
+  bool capture() { return m_capture; }
 
   void quantify(unsigned count, QuantifierType type) {
     quantityCount = count;

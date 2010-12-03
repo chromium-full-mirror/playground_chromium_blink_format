@@ -89,7 +89,6 @@ struct ByteTerm {
     TypeParentheticalAssertionEnd,
     TypeCheckInput,
   } type;
-  bool invertOrCapture;
   union {
     struct {
       union {
@@ -116,6 +115,8 @@ struct ByteTerm {
     unsigned checkInputCount;
   };
   unsigned frameLocation;
+  bool m_capture : 1;
+  bool m_invert : 1;
   int inputPosition;
 
   ByteTerm(UChar ch,
@@ -123,7 +124,7 @@ struct ByteTerm {
            unsigned frameLocation,
            unsigned quantityCount,
            QuantifierType quantityType)
-      : frameLocation(frameLocation) {
+      : frameLocation(frameLocation), m_capture(false), m_invert(false) {
     switch (quantityType) {
       case QuantifierFixedCount:
         type = (quantityCount == 1) ? ByteTerm::TypePatternCharacterOnce
@@ -149,7 +150,7 @@ struct ByteTerm {
            unsigned frameLocation,
            unsigned quantityCount,
            QuantifierType quantityType)
-      : frameLocation(frameLocation) {
+      : frameLocation(frameLocation), m_capture(false), m_invert(false) {
     switch (quantityType) {
       case QuantifierFixedCount:
         type = (quantityCount == 1) ? ByteTerm::TypePatternCasedCharacterOnce
@@ -171,7 +172,7 @@ struct ByteTerm {
   }
 
   ByteTerm(CharacterClass* characterClass, bool invert, int inputPos)
-      : type(ByteTerm::TypeCharacterClass), invertOrCapture(invert) {
+      : type(ByteTerm::TypeCharacterClass), m_capture(false), m_invert(invert) {
     atom.characterClass = characterClass;
     atom.quantityType = QuantifierFixedCount;
     atom.quantityCount = 1;
@@ -181,9 +182,9 @@ struct ByteTerm {
   ByteTerm(Type type,
            unsigned subpatternId,
            ByteDisjunction* parenthesesInfo,
-           bool invertOrCapture,
+           bool capture,
            int inputPos)
-      : type(type), invertOrCapture(invertOrCapture) {
+      : type(type), m_capture(capture), m_invert(false) {
     atom.subpatternId = subpatternId;
     atom.parenthesesDisjunction = parenthesesInfo;
     atom.quantityType = QuantifierFixedCount;
@@ -192,13 +193,17 @@ struct ByteTerm {
   }
 
   ByteTerm(Type type, bool invert = false)
-      : type(type), invertOrCapture(invert) {
+      : type(type), m_capture(false), m_invert(invert) {
     atom.quantityType = QuantifierFixedCount;
     atom.quantityCount = 1;
   }
 
-  ByteTerm(Type type, unsigned subpatternId, bool invertOrCapture, int inputPos)
-      : type(type), invertOrCapture(invertOrCapture) {
+  ByteTerm(Type type,
+           unsigned subpatternId,
+           bool capture,
+           bool invert,
+           int inputPos)
+      : type(type), m_capture(capture), m_invert(invert) {
     atom.subpatternId = subpatternId;
     atom.quantityType = QuantifierFixedCount;
     atom.quantityCount = 1;
@@ -230,7 +235,7 @@ struct ByteTerm {
   }
 
   static ByteTerm BackReference(unsigned subpatternId, int inputPos) {
-    return ByteTerm(TypeBackReference, subpatternId, false, inputPos);
+    return ByteTerm(TypeBackReference, subpatternId, false, false, inputPos);
   }
 
   static ByteTerm BodyAlternativeBegin(bool onceThrough) {
@@ -285,9 +290,9 @@ struct ByteTerm {
 
   static ByteTerm SubpatternEnd() { return ByteTerm(TypeSubpatternEnd); }
 
-  bool invert() { return invertOrCapture; }
+  bool invert() { return m_invert; }
 
-  bool capture() { return invertOrCapture; }
+  bool capture() { return m_capture; }
 };
 
 class ByteDisjunction : public FastAllocBase {
