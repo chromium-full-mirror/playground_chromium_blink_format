@@ -44,7 +44,6 @@ class EventContext {
 
   Node* node() const;
   EventTarget* target() const;
-  void defaultEventHandler(Event*) const;
   void handleLocalEvents(Event*) const;
 
  private:
