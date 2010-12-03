@@ -656,7 +656,7 @@ class EmptyEditorClient : public EditorClient, public Noncopyable {
                                    const String&,
                                    const Vector<String>&,
                                    Editor*) {}
-  virtual void dismissCorrectionPanel(CorrectionWasRejectedOrNot) {}
+  virtual void dismissCorrectionPanel(ReasonForDismissingCorrectionPanel) {}
   virtual bool isShowingCorrectionPanel() { return false; }
 #endif
   virtual void updateSpellingUIWithGrammarString(const String&,

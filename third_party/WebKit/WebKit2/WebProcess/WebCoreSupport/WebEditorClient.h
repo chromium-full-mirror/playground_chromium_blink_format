@@ -167,7 +167,8 @@ class WebEditorClient : public WebCore::EditorClient {
       const String& replacementString,
       const Vector<String>& alternativeReplacementStrings,
       WebCore::Editor*);
-  virtual void dismissCorrectionPanel(WebCore::CorrectionWasRejectedOrNot);
+  virtual void dismissCorrectionPanel(
+      WebCore::ReasonForDismissingCorrectionPanel);
   virtual bool isShowingCorrectionPanel();
 #endif
   WebPage* m_page;
