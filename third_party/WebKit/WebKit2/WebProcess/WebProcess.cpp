@@ -165,6 +165,11 @@ void WebProcess::initializeWebProcess(
     setDomainRelaxationForbiddenForURLScheme(
         parameters.urlSchemesForWhichDomainRelaxationIsForbidden[i]);
 
+  if (parameters.clearResourceCaches)
+    clearResourceCaches();
+  if (parameters.clearApplicationCache)
+    clearApplicationCache();
+
 #if USE(ACCELERATED_COMPOSITING) && PLATFORM(MAC)
   m_compositingRenderServerPort = parameters.acceleratedCompositingPort.port();
 #endif
