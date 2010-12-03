@@ -38,4 +38,6 @@ DefaultGCActivityCallback::DefaultGCActivityCallback(Heap* heap) {}
 DefaultGCActivityCallback::~DefaultGCActivityCallback() {}
 
 void DefaultGCActivityCallback::operator()() {}
+
+void DefaultGCActivityCallback::synchronize() {}
 }
