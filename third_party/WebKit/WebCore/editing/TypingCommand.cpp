@@ -98,6 +98,8 @@ void TypingCommand::deleteKeyPressed(Document* document,
   EditCommand* lastEditCommand = frame->editor()->lastEditCommand();
   if (granularity == CharacterGranularity &&
       isOpenForMoreTypingCommand(lastEditCommand)) {
+    updateSelectionIfDifferentFromCurrentSelection(
+        static_cast<TypingCommand*>(lastEditCommand), frame);
     static_cast<TypingCommand*>(lastEditCommand)
         ->deleteKeyPressed(granularity, killRing);
     return;
@@ -123,6 +125,8 @@ void TypingCommand::forwardDeleteKeyPressed(Document* document,
   EditCommand* lastEditCommand = frame->editor()->lastEditCommand();
   if (granularity == CharacterGranularity &&
       isOpenForMoreTypingCommand(lastEditCommand)) {
+    updateSelectionIfDifferentFromCurrentSelection(
+        static_cast<TypingCommand*>(lastEditCommand), frame);
     static_cast<TypingCommand*>(lastEditCommand)
         ->forwardDeleteKeyPressed(granularity, killRing);
     return;
@@ -132,6 +136,18 @@ void TypingCommand::forwardDeleteKeyPressed(Document* document,
       document, ForwardDeleteKey, "", false, granularity, killRing);
   typingCommand->setSmartDelete(smartDelete);
   typingCommand->apply();
+}
+
+void TypingCommand::updateSelectionIfDifferentFromCurrentSelection(
+    TypingCommand* typingCommand,
+    Frame* frame) {
+  ASSERT(frame);
+  VisibleSelection currentSelection = frame->selection()->selection();
+  if (currentSelection == typingCommand->endingSelection())
+    return;
+
+  typingCommand->setStartingSelection(currentSelection);
+  typingCommand->setEndingSelection(currentSelection);
 }
 
 void TypingCommand::insertText(Document* document,
@@ -147,6 +163,8 @@ void TypingCommand::insertText(Document* document,
              selectInsertedText, insertedTextIsComposition);
 }
 
+// FIXME: We shouldn't need to take selectionForInsertion. It should be
+// identical to SelectionController's current selection.
 void TypingCommand::insertText(Document* document,
                                const String& text,
                                const VisibleSelection& selectionForInsertion,
@@ -193,15 +211,11 @@ void TypingCommand::insertText(Document* document,
   if (isOpenForMoreTypingCommand(lastEditCommand.get())) {
     TypingCommand* lastTypingCommand =
         static_cast<TypingCommand*>(lastEditCommand.get());
-    if (changeSelection) {
+    if (lastTypingCommand->endingSelection() != selectionForInsertion) {
       lastTypingCommand->setStartingSelection(selectionForInsertion);
       lastTypingCommand->setEndingSelection(selectionForInsertion);
     }
     lastTypingCommand->insertText(newText, selectInsertedText);
-    if (changeSelection) {
-      lastTypingCommand->setEndingSelection(currentSelection);
-      frame->selection()->setSelection(currentSelection);
-    }
     return;
   }
 
@@ -414,6 +428,10 @@ void TypingCommand::insertTextRunWithoutNewlines(const String& text,
   if (!command) {
     command = InsertTextCommand::create(document());
     applyCommandToComposite(command);
+  }
+  if (endingSelection() != command->endingSelection()) {
+    command->setStartingSelection(endingSelection());
+    command->setEndingSelection(endingSelection());
   }
   command->input(text, selectInsertedText);
   typingAddedToOpenCommand(InsertText);
