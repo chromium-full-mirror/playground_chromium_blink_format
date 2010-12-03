@@ -48,6 +48,10 @@ DEFINE_ANIMATED_STRING(SVGForeignObjectElement,
                        XLinkNames::hrefAttr,
                        Href,
                        href)
+DEFINE_ANIMATED_BOOLEAN(SVGForeignObjectElement,
+                        SVGNames::externalResourcesRequiredAttr,
+                        ExternalResourcesRequired,
+                        externalResourcesRequired)
 
 inline SVGForeignObjectElement::SVGForeignObjectElement(
     const QualifiedName& tagName,

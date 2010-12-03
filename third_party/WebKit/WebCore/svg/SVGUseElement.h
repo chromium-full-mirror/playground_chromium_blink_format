@@ -23,8 +23,8 @@
 #define SVGUseElement_h
 
 #if ENABLE(SVG)
+#include "SVGAnimatedBoolean.h"
 #include "SVGAnimatedLength.h"
-#include "SVGAnimatedPropertyMacros.h"
 #include "SVGExternalResourcesRequired.h"
 #include "SVGLangSpace.h"
 #include "SVGStyledTransformableElement.h"
@@ -125,11 +125,7 @@ class SVGUseElement : public SVGStyledTransformableElement,
   DECLARE_ANIMATED_STRING(Href, href)
 
   // SVGExternalResourcesRequired
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGUseElement,
-                                       SVGNames::externalResourcesRequiredAttr,
-                                       bool,
-                                       ExternalResourcesRequired,
-                                       externalResourcesRequired)
+  DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
 
   bool m_updatesBlocked;
   bool m_isPendingResource;

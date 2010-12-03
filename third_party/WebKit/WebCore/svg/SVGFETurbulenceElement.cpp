@@ -39,6 +39,10 @@ DEFINE_ANIMATED_NUMBER_MULTIPLE_WRAPPERS(SVGFETurbulenceElement,
                                          baseFrequencyYIdentifier(),
                                          BaseFrequencyY,
                                          baseFrequencyY)
+DEFINE_ANIMATED_INTEGER(SVGFETurbulenceElement,
+                        SVGNames::numOctavesAttr,
+                        NumOctaves,
+                        numOctaves)
 DEFINE_ANIMATED_NUMBER(SVGFETurbulenceElement, SVGNames::seedAttr, Seed, seed)
 DEFINE_ANIMATED_ENUMERATION(SVGFETurbulenceElement,
                             SVGNames::stitchTilesAttr,

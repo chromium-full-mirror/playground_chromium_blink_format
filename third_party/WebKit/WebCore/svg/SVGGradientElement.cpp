@@ -52,6 +52,10 @@ DEFINE_ANIMATED_TRANSFORM_LIST(SVGGradientElement,
                                GradientTransform,
                                gradientTransform)
 DEFINE_ANIMATED_STRING(SVGGradientElement, XLinkNames::hrefAttr, Href, href)
+DEFINE_ANIMATED_BOOLEAN(SVGGradientElement,
+                        SVGNames::externalResourcesRequiredAttr,
+                        ExternalResourcesRequired,
+                        externalResourcesRequired)
 
 SVGGradientElement::SVGGradientElement(const QualifiedName& tagName,
                                        Document* document)

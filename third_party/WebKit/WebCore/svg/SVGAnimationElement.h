@@ -23,13 +23,14 @@
 
 #ifndef SVGAnimationElement_h
 #define SVGAnimationElement_h
+
 #if ENABLE(SVG_ANIMATION)
 #include "ElementTimeControl.h"
 #include "Path.h"
 #include "SMILTime.h"
-#include "SVGAnimatedPropertyMacros.h"
-#include "SVGSMILElement.h"
+#include "SVGAnimatedBoolean.h"
 #include "SVGExternalResourcesRequired.h"
+#include "SVGSMILElement.h"
 #include "SVGStringList.h"
 #include "SVGTests.h"
 #include "UnitBezier.h"
@@ -134,12 +135,10 @@ class SVGAnimationElement : public SVGSMILElement,
   float calculatePercentForSpline(float percent, unsigned splineIndex) const;
   unsigned calculateKeyTimesIndex(float percent) const;
 
+  // Animated property declarations
+
   // SVGExternalResourcesRequired
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGAnimationElement,
-                                       SVGNames::externalResourcesRequiredAttr,
-                                       bool,
-                                       ExternalResourcesRequired,
-                                       externalResourcesRequired)
+  DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
 
   bool m_animationValid;
 

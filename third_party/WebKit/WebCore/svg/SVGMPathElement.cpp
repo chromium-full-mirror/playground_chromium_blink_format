@@ -29,6 +29,10 @@ namespace WebCore {
 
 // Animated property definitions
 DEFINE_ANIMATED_STRING(SVGMPathElement, XLinkNames::hrefAttr, Href, href)
+DEFINE_ANIMATED_BOOLEAN(SVGMPathElement,
+                        SVGNames::externalResourcesRequiredAttr,
+                        ExternalResourcesRequired,
+                        externalResourcesRequired)
 
 inline SVGMPathElement::SVGMPathElement(const QualifiedName& tagName,
                                         Document* document)

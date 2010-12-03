@@ -42,6 +42,10 @@ DEFINE_ANIMATED_ENUMERATION(SVGTextContentElement,
                             SVGNames::lengthAdjustAttr,
                             LengthAdjust,
                             lengthAdjust)
+DEFINE_ANIMATED_BOOLEAN(SVGTextContentElement,
+                        SVGNames::externalResourcesRequiredAttr,
+                        ExternalResourcesRequired,
+                        externalResourcesRequired)
 
 SVGTextContentElement::SVGTextContentElement(const QualifiedName& tagName,
                                              Document* document)

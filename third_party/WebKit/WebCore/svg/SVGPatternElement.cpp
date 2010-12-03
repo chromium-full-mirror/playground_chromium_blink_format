@@ -61,6 +61,15 @@ DEFINE_ANIMATED_TRANSFORM_LIST(SVGPatternElement,
                                PatternTransform,
                                patternTransform)
 DEFINE_ANIMATED_STRING(SVGPatternElement, XLinkNames::hrefAttr, Href, href)
+DEFINE_ANIMATED_BOOLEAN(SVGPatternElement,
+                        SVGNames::externalResourcesRequiredAttr,
+                        ExternalResourcesRequired,
+                        externalResourcesRequired)
+DEFINE_ANIMATED_RECT(SVGPatternElement, SVGNames::viewBoxAttr, ViewBox, viewBox)
+DEFINE_ANIMATED_PRESERVEASPECTRATIO(SVGPatternElement,
+                                    SVGNames::preserveAspectRatioAttr,
+                                    PreserveAspectRatio,
+                                    preserveAspectRatio)
 
 inline SVGPatternElement::SVGPatternElement(const QualifiedName& tagName,
                                             Document* document)

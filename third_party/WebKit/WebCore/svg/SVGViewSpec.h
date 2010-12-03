@@ -21,19 +21,15 @@
 #define SVGViewSpec_h
 
 #if ENABLE(SVG)
-#include "SVGAnimatedPropertyMacros.h"
-#include "SVGElement.h"
+#include "SVGAnimatedPreserveAspectRatio.h"
+#include "SVGAnimatedRect.h"
 #include "SVGFitToViewBox.h"
-#include "SVGPreserveAspectRatio.h"
-#include "SVGRect.h"
+#include "SVGTransformList.h"
 #include "SVGZoomAndPan.h"
-
-#include <wtf/RefPtr.h>
 
 namespace WebCore {
 
 class SVGElement;
-class SVGTransformList;
 
 class SVGViewSpec : public SVGFitToViewBox,
                     public SVGZoomAndPan,
@@ -61,17 +57,11 @@ class SVGViewSpec : public SVGFitToViewBox,
  private:
   SVGElement* m_contextElement;
 
+  // Animated property declarations
+
   // SVGFitToViewBox
-  DECLARE_ANIMATED_PROPERTY_NEW(SVGViewSpec,
-                                SVGNames::viewBoxAttr,
-                                FloatRect,
-                                ViewBox,
-                                viewBox)
-  DECLARE_ANIMATED_PROPERTY_NEW(SVGViewSpec,
-                                SVGNames::preserveAspectRatioAttr,
-                                SVGPreserveAspectRatio,
-                                PreserveAspectRatio,
-                                preserveAspectRatio)
+  DECLARE_ANIMATED_RECT(ViewBox, viewBox)
+  DECLARE_ANIMATED_PRESERVEASPECTRATIO(PreserveAspectRatio, preserveAspectRatio)
 
   SVGTransformList m_transform;
   String m_viewTargetString;

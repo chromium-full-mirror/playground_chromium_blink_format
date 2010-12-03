@@ -22,7 +22,7 @@
 #define SVGGElement_h
 
 #if ENABLE(SVG)
-#include "SVGAnimatedPropertyMacros.h"
+#include "SVGAnimatedBoolean.h"
 #include "SVGExternalResourcesRequired.h"
 #include "SVGLangSpace.h"
 #include "SVGStyledTransformableElement.h"
@@ -53,12 +53,10 @@ class SVGGElement : public SVGStyledTransformableElement,
 
   virtual bool rendererIsNeeded(RenderStyle*);
 
+  // Animated property declarations
+
   // SVGExternalResourcesRequired
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGGElement,
-                                       SVGNames::externalResourcesRequiredAttr,
-                                       bool,
-                                       ExternalResourcesRequired,
-                                       externalResourcesRequired)
+  DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
 };
 
 }  // namespace WebCore

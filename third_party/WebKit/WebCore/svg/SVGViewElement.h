@@ -22,11 +22,11 @@
 #define SVGViewElement_h
 
 #if ENABLE(SVG)
-#include "SVGAnimatedPropertyMacros.h"
+#include "SVGAnimatedBoolean.h"
+#include "SVGAnimatedPreserveAspectRatio.h"
+#include "SVGAnimatedRect.h"
 #include "SVGExternalResourcesRequired.h"
 #include "SVGFitToViewBox.h"
-#include "SVGPreserveAspectRatio.h"
-#include "SVGRect.h"
 #include "SVGStringList.h"
 #include "SVGStyledElement.h"
 #include "SVGZoomAndPan.h"
@@ -50,24 +50,14 @@ class SVGViewElement : public SVGStyledElement,
 
   virtual bool rendererIsNeeded(RenderStyle*) { return false; }
 
+  // Animated property declarations
+
   // SVGExternalResourcesRequired
-  DECLARE_ANIMATED_STATIC_PROPERTY_NEW(SVGViewElement,
-                                       SVGNames::externalResourcesRequiredAttr,
-                                       bool,
-                                       ExternalResourcesRequired,
-                                       externalResourcesRequired)
+  DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
 
   // SVGFitToViewBox
-  DECLARE_ANIMATED_PROPERTY_NEW(SVGViewElement,
-                                SVGNames::viewBoxAttr,
-                                FloatRect,
-                                ViewBox,
-                                viewBox)
-  DECLARE_ANIMATED_PROPERTY_NEW(SVGViewElement,
-                                SVGNames::preserveAspectRatioAttr,
-                                SVGPreserveAspectRatio,
-                                PreserveAspectRatio,
-                                preserveAspectRatio)
+  DECLARE_ANIMATED_RECT(ViewBox, viewBox)
+  DECLARE_ANIMATED_PRESERVEASPECTRATIO(PreserveAspectRatio, preserveAspectRatio)
 
   SVGStringList m_viewTarget;
 };
