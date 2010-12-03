@@ -55,8 +55,10 @@ namespace WebKit {
                     true) macro(JavaScriptCanOpenWindowsAutomatically,         \
                                 javaScriptCanOpenWindowsAutomatically, Bool,   \
                                 bool, true)                                    \
-                  macro(NeedsSiteSpecificQuirks, needsSiteSpecificQuirks,      \
-                        Bool, bool, false)                                     \
+                  macro(HyperlinkAuditingEnabled, hyperlinkAuditingEnabled,    \
+                        Bool, bool, true) macro(NeedsSiteSpecificQuirks,       \
+                                                needsSiteSpecificQuirks, Bool, \
+                                                bool, false)                   \
                       macro(AcceleratedCompositingEnabled,                     \
                             acceleratedCompositingEnabled, Bool, bool, true)   \
                           macro(CompositingBordersVisible,                     \

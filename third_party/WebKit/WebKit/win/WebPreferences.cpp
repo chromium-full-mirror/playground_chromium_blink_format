@@ -365,7 +365,7 @@ void WebPreferences::initializeDefaultSettings() {
                        kCFBooleanFalse);
   CFDictionaryAddValue(defaults,
                        CFSTR(WebKitHyperlinkAuditingEnabledPreferenceKey),
-                       kCFBooleanFalse);
+                       kCFBooleanTrue);
 
   defaultSettings = defaults;
 }

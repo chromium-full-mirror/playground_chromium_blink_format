@@ -96,6 +96,13 @@ WK_EXPORT void WKPreferencesSetJavaScriptCanOpenWindowsAutomatically(
 WK_EXPORT bool WKPreferencesGetJavaScriptCanOpenWindowsAutomatically(
     WKPreferencesRef preferences);
 
+// Defaults to true.
+WK_EXPORT void WKPreferencesSetHyperlinkAuditingEnabled(
+    WKPreferencesRef preferences,
+    bool hyperlinkAuditingEnabled);
+WK_EXPORT bool WKPreferencesGetHyperlinkAuditingEnabled(
+    WKPreferencesRef preferences);
+
 WK_EXPORT void WKPreferencesSetStandardFontFamily(
     WKPreferencesRef preferencesRef,
     WKStringRef family);
