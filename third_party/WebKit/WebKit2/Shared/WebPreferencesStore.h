@@ -89,15 +89,15 @@ namespace WebKit {
 
 #else
 
-#define FOR_EACH_WEBKIT_STRING_PREFERENCE(macro)                               \
-  macro(StandardFontFamily, standardFontFamily, String, String, "Times")       \
-      macro(CursiveFontFamily, cursiveFontFamily, String, String,              \
-            "Apple Chancery") macro(FantasyFontFamily, fantasyFontFamily,      \
-                                    String, String, "Papyrus")                 \
-          macro(FixedFontFamily, fixedFontFamily, String, String, "Courier")   \
-              macro(SansSerifFontFamily, sansSerifFontFamily, String, String,  \
-                    "Courier") macro(SerifFontFamily, serifFontFamily, String, \
-                                     String, "Times")
+#define FOR_EACH_WEBKIT_STRING_PREFERENCE(macro)                              \
+  macro(StandardFontFamily, standardFontFamily, String, String, "Times")      \
+      macro(CursiveFontFamily, cursiveFontFamily, String, String,             \
+            "Apple Chancery") macro(FantasyFontFamily, fantasyFontFamily,     \
+                                    String, String, "Papyrus")                \
+          macro(FixedFontFamily, fixedFontFamily, String, String, "Courier")  \
+              macro(SansSerifFontFamily, sansSerifFontFamily, String, String, \
+                    "Helvetica") macro(SerifFontFamily, serifFontFamily,      \
+                                       String, String, "Times")
 
 #endif
 
