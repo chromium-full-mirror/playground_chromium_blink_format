@@ -31,6 +31,7 @@
 #import "WebLayer.h"
 
 @interface WebTiledLayer : CATiledLayer {
+  WebCore::GraphicsLayer* m_layerOwner;
 }
 
 // implements WebLayerAdditions

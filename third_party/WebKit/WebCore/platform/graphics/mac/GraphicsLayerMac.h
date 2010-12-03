@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2009 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,40 +23,35 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef GraphicsLayerCA_h
-#define GraphicsLayerCA_h
+#ifndef GraphicsLayerMac_h
+#define GraphicsLayerMac_h
 
 #if USE(ACCELERATED_COMPOSITING)
 
 #include "GraphicsLayer.h"
-#include "Image.h"
-#include "PlatformCAAnimation.h"
+#include "WebLayer.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/RetainPtr.h>
 #include <wtf/text/StringHash.h>
 
+@class CABasicAnimation;
+@class CAKeyframeAnimation;
+@class CAMediaTimingFunction;
+@class CAPropertyAnimation;
+@class WebAnimationDelegate;
+
 namespace WebCore {
 
-class PlatformCALayer;
-
-class GraphicsLayerCA : public GraphicsLayer {
+class GraphicsLayerMac : public GraphicsLayer {
  public:
-  // The width and height of a single tile in a tiled layer. Should be large
-  // enough to
-  // avoid lots of small tiles (and therefore lots of drawing callbacks), but
-  // small enough
-  // to keep the overall tile cost low.
-  static const int kTiledLayerTileSize = 512;
-
-  GraphicsLayerCA(GraphicsLayerClient*);
-  virtual ~GraphicsLayerCA();
-
-  virtual void animationStarted(CFTimeInterval beginTime);
+  GraphicsLayerMac(GraphicsLayerClient*);
+  virtual ~GraphicsLayerMac();
 
   virtual void setName(const String&);
 
-  virtual PlatformLayer* platformLayer() const;
+  // for hosting this GraphicsLayer in a native layer hierarchy
+  virtual NativeLayer nativeLayer() const;
 
   virtual bool setChildren(const Vector<GraphicsLayer*>&);
   virtual void addChild(GraphicsLayer*);
@@ -114,6 +109,8 @@ class GraphicsLayerCA : public GraphicsLayer {
 
   virtual bool hasContentsLayer() const { return m_contentsLayer; }
 
+  virtual PlatformLayer* platformLayer() const;
+
   virtual void setDebugBackgroundColor(const Color&);
   virtual void setDebugBorder(const Color&, float borderWidth);
 
@@ -124,18 +121,21 @@ class GraphicsLayerCA : public GraphicsLayer {
   virtual void syncCompositingState();
   virtual void syncCompositingStateForThisLayerOnly();
 
+  // Should only be called by animationDidStart: callback
+  void animationDidStart(CAAnimation*);
+
  protected:
   virtual void setOpacityInternal(float);
 
  private:
   void updateOpacityOnLayer();
 
-  PlatformCALayer* primaryLayer() const {
+  CALayer* primaryLayer() const {
     return m_structuralLayer.get() ? m_structuralLayer.get() : m_layer.get();
   }
-  PlatformCALayer* hostLayerForSublayers() const;
-  PlatformCALayer* layerForSuperlayer() const;
-  PlatformCALayer* animatedLayer(AnimatedPropertyID) const;
+  CALayer* hostLayerForSublayers() const;
+  CALayer* layerForSuperlayer() const;
+  CALayer* animatedLayer(AnimatedPropertyID) const;
 
   typedef String CloneID;  // Identifier for a given clone, based on
                            // original/replica branching down the tree.
@@ -143,7 +143,7 @@ class GraphicsLayerCA : public GraphicsLayer {
     return cloneID[0U] & 1;
   }
 
-  typedef HashMap<CloneID, RefPtr<PlatformCALayer>> LayerMap;
+  typedef HashMap<CloneID, RetainPtr<CALayer>> LayerMap;
   LayerMap* primaryLayerClones() const {
     return m_structuralLayer.get() ? m_structuralLayerClones.get()
                                    : m_layerClones.get();
@@ -161,34 +161,34 @@ class GraphicsLayerCA : public GraphicsLayer {
                                               const IntSize& boxSize);
 
   // Return autoreleased animation (use RetainPtr?)
-  PassRefPtr<PlatformCAAnimation> createBasicAnimation(const Animation*,
-                                                       AnimatedPropertyID,
-                                                       bool additive);
-  PassRefPtr<PlatformCAAnimation> createKeyframeAnimation(const Animation*,
-                                                          AnimatedPropertyID,
-                                                          bool additive);
-  void setupAnimation(PlatformCAAnimation*, const Animation*, bool additive);
+  CABasicAnimation* createBasicAnimation(const Animation*,
+                                         AnimatedPropertyID,
+                                         bool additive);
+  CAKeyframeAnimation* createKeyframeAnimation(const Animation*,
+                                               AnimatedPropertyID,
+                                               bool additive);
+  void setupAnimation(CAPropertyAnimation*, const Animation*, bool additive);
 
-  const TimingFunction* timingFunctionForAnimationValue(const AnimationValue*,
-                                                        const Animation*);
+  CAMediaTimingFunction* timingFunctionForAnimationValue(const AnimationValue*,
+                                                         const Animation*);
 
   bool setAnimationEndpoints(const KeyframeValueList&,
                              const Animation*,
-                             PlatformCAAnimation*);
+                             CABasicAnimation*);
   bool setAnimationKeyframes(const KeyframeValueList&,
                              const Animation*,
-                             PlatformCAAnimation*);
+                             CAKeyframeAnimation*);
 
   bool setTransformAnimationEndpoints(const KeyframeValueList&,
                                       const Animation*,
-                                      PlatformCAAnimation*,
+                                      CABasicAnimation*,
                                       int functionIndex,
                                       TransformOperation::OperationType,
                                       bool isMatrixAnimation,
                                       const IntSize& boxSize);
   bool setTransformAnimationKeyframes(const KeyframeValueList&,
                                       const Animation*,
-                                      PlatformCAAnimation*,
+                                      CAKeyframeAnimation*,
                                       int functionIndex,
                                       TransformOperation::OperationType,
                                       bool isMatrixAnimation,
@@ -209,8 +209,8 @@ class GraphicsLayerCA : public GraphicsLayer {
   CompositingCoordinatesOrientation defaultContentsOrientation() const;
   void updateContentsTransform();
 
-  void setupContentsLayer(PlatformCALayer*);
-  PlatformCALayer* contentsLayer() const { return m_contentsLayer.get(); }
+  void setupContentsLayer(CALayer*);
+  CALayer* contentsLayer() const { return m_contentsLayer.get(); }
 
   virtual void setReplicatedByLayer(GraphicsLayer*);
 
@@ -257,24 +257,21 @@ class GraphicsLayerCA : public GraphicsLayer {
     Vector<ReplicaBranchType> m_replicaBranches;
     size_t m_replicaDepth;
   };
-  PassRefPtr<PlatformCALayer> replicatedLayerRoot(ReplicaState&);
+  CALayer* replicatedLayerRoot(ReplicaState&);
 
   enum CloneLevel { RootCloneLevel, IntermediateCloneLevel };
-  PassRefPtr<PlatformCALayer> fetchCloneLayers(GraphicsLayer* replicaRoot,
-                                               ReplicaState&,
-                                               CloneLevel);
+  CALayer* fetchCloneLayers(GraphicsLayer* replicaRoot,
+                            ReplicaState&,
+                            CloneLevel);
 
-  PassRefPtr<PlatformCALayer> cloneLayer(PlatformCALayer*, CloneLevel);
-  PassRefPtr<PlatformCALayer> findOrMakeClone(CloneID,
-                                              PlatformCALayer*,
-                                              LayerMap*,
-                                              CloneLevel);
+  CALayer* cloneLayer(CALayer*, CloneLevel);
+  CALayer* findOrMakeClone(CloneID, CALayer*, LayerMap*, CloneLevel);
 
-  void ensureCloneLayers(CloneID cloneID,
-                         RefPtr<PlatformCALayer>& primaryLayer,
-                         RefPtr<PlatformCALayer>& structuralLayer,
-                         RefPtr<PlatformCALayer>& contentsLayer,
-                         CloneLevel cloneLevel);
+  void ensureCloneLayers(CloneID index,
+                         CALayer*& primaryLayer,
+                         CALayer*& structuralLayer,
+                         CALayer*& contentsLayer,
+                         CloneLevel);
 
   bool hasCloneLayers() const { return m_layerClones; }
   void removeCloneLayers();
@@ -316,11 +313,11 @@ class GraphicsLayerCA : public GraphicsLayer {
   void ensureStructuralLayer(StructuralLayerPurpose);
   StructuralLayerPurpose structuralLayerPurpose() const;
 
-  void setAnimationOnLayer(PlatformCAAnimation*,
-                           AnimatedPropertyID,
-                           const String& animationName,
-                           int index,
-                           double timeOffset);
+  void setCAAnimationOnLayer(CAPropertyAnimation*,
+                             AnimatedPropertyID,
+                             const String& animationName,
+                             int index,
+                             double timeOffset);
   bool removeCAAnimationFromLayer(AnimatedPropertyID,
                                   const String& animationName,
                                   int index);
@@ -332,12 +329,12 @@ class GraphicsLayerCA : public GraphicsLayer {
   enum MoveOrCopy { Move, Copy };
   static void moveOrCopyLayerAnimation(MoveOrCopy,
                                        const String& animationIdentifier,
-                                       PlatformCALayer* fromLayer,
-                                       PlatformCALayer* toLayer);
+                                       CALayer* fromLayer,
+                                       CALayer* toLayer);
   void moveOrCopyAnimationsForProperty(MoveOrCopy,
                                        AnimatedPropertyID,
-                                       PlatformCALayer* fromLayer,
-                                       PlatformCALayer* toLayer);
+                                       CALayer* fromLayer,
+                                       CALayer* toLayer);
 
   enum LayerChange {
     NoChange = 0,
@@ -372,12 +369,12 @@ class GraphicsLayerCA : public GraphicsLayer {
 
   void repaintLayerDirtyRects();
 
-  RefPtr<PlatformCALayer> m_layer;            // The main layer
-  RefPtr<PlatformCALayer> m_structuralLayer;  // A layer used for structural
-                                              // reasons, like preserves-3d or
-                                              // replica-flattening. Is the
-                                              // parent of m_layer.
-  RefPtr<PlatformCALayer>
+  RetainPtr<WebLayer> m_layer;           // The main layer
+  RetainPtr<CALayer> m_structuralLayer;  // A layer used for structural reasons,
+                                         // like preserves-3d or
+                                         // replica-flattening. Is the parent of
+                                         // m_layer.
+  RetainPtr<CALayer>
       m_contentsLayer;  // A layer used for inner content, like image and video
 
   // References to clones of our layers, for replicated layers.
@@ -395,6 +392,8 @@ class GraphicsLayerCA : public GraphicsLayer {
   ContentsLayerPurpose m_contentsLayerPurpose;
   bool m_contentsLayerHasBackgroundColor : 1;
 
+  RetainPtr<WebAnimationDelegate> m_animationDelegate;
+
   RetainPtr<CGImageRef> m_uncorrectedContentsImage;
   RetainPtr<CGImageRef> m_pendingContentsImage;
 
@@ -403,7 +402,7 @@ class GraphicsLayerCA : public GraphicsLayer {
   // a single transition or keyframe animation, so index is used to distinguish
   // these.
   struct LayerPropertyAnimation {
-    LayerPropertyAnimation(PassRefPtr<PlatformCAAnimation> caAnimation,
+    LayerPropertyAnimation(CAPropertyAnimation* caAnimation,
                            const String& animationName,
                            AnimatedPropertyID property,
                            int index,
@@ -414,7 +413,7 @@ class GraphicsLayerCA : public GraphicsLayer {
           m_index(index),
           m_timeOffset(timeOffset) {}
 
-    RefPtr<PlatformCAAnimation> m_animation;
+    RetainPtr<CAPropertyAnimation*> m_animation;
     String m_name;
     AnimatedPropertyID m_property;
     int m_index;
@@ -448,4 +447,4 @@ class GraphicsLayerCA : public GraphicsLayer {
 
 #endif  // USE(ACCELERATED_COMPOSITING)
 
-#endif  // GraphicsLayerCA_h
+#endif  // GraphicsLayerMac_h
