@@ -95,7 +95,7 @@ unsigned Shader::loadProgram(GraphicsContext3D* context,
   context->attachShader(program, vertexShader);
   context->attachShader(program, fragmentShader);
   context->linkProgram(program);
-  int linkStatus;
+  int linkStatus = 0;
   context->getProgramiv(program, GraphicsContext3D::LINK_STATUS, &linkStatus);
   if (!linkStatus)
     context->deleteProgram(program);
