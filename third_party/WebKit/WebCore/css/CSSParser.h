@@ -197,6 +197,8 @@ class CSSParser {
                               RefPtr<CSSValue>&,
                               RefPtr<CSSValue>&);
 
+  bool parseTextEmphasisStyle(bool important);
+
   int yyparse();
 
   CSSSelector* createFloatingSelector();

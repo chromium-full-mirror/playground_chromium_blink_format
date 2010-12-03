@@ -1013,6 +1013,18 @@ class RenderStyle : public RefCounted<RenderStyle> {
                 .isEmpty();
   }
 
+  TextEmphasisFill textEmphasisFill() const {
+    return static_cast<TextEmphasisFill>(rareInheritedData->textEmphasisFill);
+  }
+  TextEmphasisMark textEmphasisMark() const;
+  const AtomicString& textEmphasisCustomMark() const {
+    return rareInheritedData->textEmphasisCustomMark;
+  }
+  TextEmphasisPosition textEmphasisPosition() const {
+    return static_cast<TextEmphasisPosition>(
+        rareInheritedData->textEmphasisPosition);
+  }
+
   // Return true if any transform related property (currently transform,
   // transformStyle3D or perspective)
   // indicates that we are transforming
@@ -1672,6 +1684,21 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setTextCombine(TextCombine v) {
     SET_VAR(rareNonInheritedData, m_textCombine, v);
   }
+  void setTextEmphasisColor(const Color& c) {
+    SET_VAR(rareInheritedData, textEmphasisColor, c)
+  }
+  void setTextEmphasisFill(TextEmphasisFill fill) {
+    SET_VAR(rareInheritedData, textEmphasisFill, fill);
+  }
+  void setTextEmphasisMark(TextEmphasisMark mark) {
+    SET_VAR(rareInheritedData, textEmphasisMark, mark);
+  }
+  void setTextEmphasisCustomMark(const AtomicString& mark) {
+    SET_VAR(rareInheritedData, textEmphasisCustomMark, mark);
+  }
+  void setTextEmphasisPosition(TextEmphasisPosition position) {
+    SET_VAR(rareInheritedData, textEmphasisPosition, position);
+  }
   // End CSS3 Setters
 
   // Apple-specific property setters
@@ -1966,6 +1993,19 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static Length initialPerspectiveOriginX() { return Length(50.0, Percent); }
   static Length initialPerspectiveOriginY() { return Length(50.0, Percent); }
   static Color initialBackgroundColor() { return Color::transparent; }
+  static Color initialTextEmphasisColor() { return TextEmphasisFillFilled; }
+  static TextEmphasisFill initialTextEmphasisFill() {
+    return TextEmphasisFillFilled;
+  }
+  static TextEmphasisMark initialTextEmphasisMark() {
+    return TextEmphasisMarkNone;
+  }
+  static const AtomicString& initialTextEmphasisCustomMark() {
+    return nullAtom;
+  }
+  static TextEmphasisPosition initialTextEmphasisPosition() {
+    return TextEmphasisPositionOver;
+  }
 
   // Keep these at the end.
   static LineClampValue initialLineClamp() { return LineClampValue(); }
@@ -2019,6 +2059,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return rareNonInheritedData->m_multiCol->m_rule.color();
   }
   const Color& outlineColor() const { return m_background->outline().color(); }
+  const Color& textEmphasisColor() const {
+    return rareInheritedData->textEmphasisColor;
+  }
   const Color& textFillColor() const {
     return rareInheritedData->textFillColor;
   }

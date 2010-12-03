@@ -46,13 +46,17 @@ StyleRareInheritedData::StyleRareInheritedData()
       userSelect(RenderStyle::initialUserSelect()),
       colorSpace(ColorSpaceDeviceRGB),
       speak(SpeakNormal),
-      hyphens(HyphensManual) {}
+      hyphens(HyphensManual),
+      textEmphasisFill(TextEmphasisFillFilled),
+      textEmphasisMark(TextEmphasisMarkNone),
+      textEmphasisPosition(TextEmphasisPositionOver) {}
 
 StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
     : RefCounted<StyleRareInheritedData>(),
       textStrokeColor(o.textStrokeColor),
       textStrokeWidth(o.textStrokeWidth),
       textFillColor(o.textFillColor),
+      textEmphasisColor(o.textEmphasisColor),
       textShadow(o.textShadow ? new ShadowData(*o.textShadow) : 0),
       highlight(o.highlight),
       cursorData(o.cursorData),
@@ -72,8 +76,12 @@ StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
       colorSpace(o.colorSpace),
       speak(o.speak),
       hyphens(o.hyphens),
+      textEmphasisFill(o.textEmphasisFill),
+      textEmphasisMark(o.textEmphasisMark),
+      textEmphasisPosition(o.textEmphasisPosition),
       hyphenationString(o.hyphenationString),
-      hyphenationLocale(o.hyphenationLocale) {}
+      hyphenationLocale(o.hyphenationLocale),
+      textEmphasisCustomMark(o.textEmphasisCustomMark) {}
 
 StyleRareInheritedData::~StyleRareInheritedData() {
   delete textShadow;
@@ -90,7 +98,8 @@ static bool cursorDataEquivalent(const CursorList* c1, const CursorList* c2) {
 bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
   return textStrokeColor == o.textStrokeColor &&
          textStrokeWidth == o.textStrokeWidth &&
-         textFillColor == o.textFillColor && shadowDataEquivalent(o) &&
+         textFillColor == o.textFillColor &&
+         textEmphasisColor == o.textEmphasisColor && shadowDataEquivalent(o) &&
          highlight == o.highlight &&
          cursorDataEquivalent(cursorData.get(), o.cursorData.get()) &&
          indent == o.indent && m_effectiveZoom == o.m_effectiveZoom &&
@@ -101,8 +110,12 @@ bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
          textSizeAdjust == o.textSizeAdjust && resize == o.resize &&
          userSelect == o.userSelect && colorSpace == o.colorSpace &&
          speak == o.speak && hyphens == o.hyphens &&
+         textEmphasisFill == o.textEmphasisFill &&
+         textEmphasisMark == o.textEmphasisMark &&
+         textEmphasisPosition == o.textEmphasisPosition &&
          hyphenationString == o.hyphenationString &&
-         hyphenationLocale == o.hyphenationLocale;
+         hyphenationLocale == o.hyphenationLocale &&
+         textEmphasisCustomMark == o.textEmphasisCustomMark;
 }
 
 bool StyleRareInheritedData::shadowDataEquivalent(

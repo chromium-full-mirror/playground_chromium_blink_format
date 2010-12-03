@@ -60,6 +60,7 @@ class StyleRareInheritedData : public RefCounted<StyleRareInheritedData> {
   Color textStrokeColor;
   float textStrokeWidth;
   Color textFillColor;
+  Color textEmphasisColor;
 
   ShadowData*
       textShadow;  // Our text shadow information for shadowed text drawing.
@@ -74,21 +75,26 @@ class StyleRareInheritedData : public RefCounted<StyleRareInheritedData> {
   short widows;
   short orphans;
 
-  unsigned textSecurity : 2;    // ETextSecurity
-  unsigned userModify : 2;      // EUserModify (editing)
-  unsigned wordBreak : 2;       // EWordBreak
-  unsigned wordWrap : 1;        // EWordWrap
-  unsigned nbspMode : 1;        // ENBSPMode
-  unsigned khtmlLineBreak : 1;  // EKHTMLLineBreak
-  bool textSizeAdjust : 1;      // An Apple extension.
-  unsigned resize : 2;          // EResize
-  unsigned userSelect : 1;      // EUserSelect
-  unsigned colorSpace : 1;      // ColorSpace
-  unsigned speak : 3;           // ESpeak
-  unsigned hyphens : 2;         // Hyphens
+  unsigned textSecurity : 2;          // ETextSecurity
+  unsigned userModify : 2;            // EUserModify (editing)
+  unsigned wordBreak : 2;             // EWordBreak
+  unsigned wordWrap : 1;              // EWordWrap
+  unsigned nbspMode : 1;              // ENBSPMode
+  unsigned khtmlLineBreak : 1;        // EKHTMLLineBreak
+  bool textSizeAdjust : 1;            // An Apple extension.
+  unsigned resize : 2;                // EResize
+  unsigned userSelect : 1;            // EUserSelect
+  unsigned colorSpace : 1;            // ColorSpace
+  unsigned speak : 3;                 // ESpeak
+  unsigned hyphens : 2;               // Hyphens
+  unsigned textEmphasisFill : 1;      // TextEmphasisFill
+  unsigned textEmphasisMark : 3;      // TextEmphasisMark
+  unsigned textEmphasisPosition : 1;  // TextEmphasisPosition
 
   AtomicString hyphenationString;
   AtomicString hyphenationLocale;
+
+  AtomicString textEmphasisCustomMark;
 
  private:
   StyleRareInheritedData();
