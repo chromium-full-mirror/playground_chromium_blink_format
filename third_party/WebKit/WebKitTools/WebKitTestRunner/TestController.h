@@ -110,6 +110,7 @@ class TestController {
   OwnPtr<PlatformWebView> m_mainWebView;
   WKRetainPtr<WKContextRef> m_context;
   WKRetainPtr<WKPageNamespaceRef> m_pageNamespace;
+  WKRetainPtr<WKPageGroupRef> m_pageGroup;
 
   enum State { Initial, Resetting, RunningTest };
   State m_state;

@@ -46,7 +46,8 @@ static void registerWindowClass() {
   RegisterClassExW(&wndClass);
 }
 
-PlatformWebView::PlatformWebView(WKPageNamespaceRef namespaceRef) {
+PlatformWebView::PlatformWebView(WKPageNamespaceRef namespaceRef,
+                                 WKPageGroupRef pageGroupRef) {
   registerWindowClass();
 
   RECT viewRect = {0, 0, 800, 600};
@@ -54,7 +55,7 @@ PlatformWebView::PlatformWebView(WKPageNamespaceRef namespaceRef) {
                              WS_OVERLAPPEDWINDOW, 0 /*XOFFSET*/, 0 /*YOFFSET*/,
                              viewRect.right, viewRect.bottom, 0, 0,
                              GetModuleHandle(0), 0);
-  m_view = WKViewCreate(viewRect, namespaceRef, 0 /*pageGroupRef*/, m_window);
+  m_view = WKViewCreate(viewRect, namespaceRef, pageGroupRef, m_window);
 }
 
 PlatformWebView::~PlatformWebView() {

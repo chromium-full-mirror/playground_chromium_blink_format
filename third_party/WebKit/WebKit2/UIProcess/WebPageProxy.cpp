@@ -111,9 +111,13 @@ WebPageProxy::WebPageProxy(WebPageNamespace* pageNamespace,
 #ifndef NDEBUG
   webPageProxyCounter.increment();
 #endif
+
+  m_pageGroup->addPage(this);
 }
 
 WebPageProxy::~WebPageProxy() {
+  m_pageGroup->removePage(this);
+
 #ifndef NDEBUG
   webPageProxyCounter.decrement();
 #endif
@@ -671,10 +675,10 @@ void WebPageProxy::preferencesDidChange() {
 
   // FIXME: It probably makes more sense to send individual preference changes.
   // However, WebKitTestRunner depends on getting a preference change
-  // notification even if nothing changed in UI process, so that overrides get
-  // removed.
+  // notification
+  // even if nothing changed in UI process, so that overrides get removed.
   process()->send(Messages::WebPage::PreferencesDidChange(
-                      pageNamespace()->context()->preferences()->store()),
+                      pageGroup()->preferences()->store()),
                   m_pageID);
 }
 
@@ -1581,8 +1585,8 @@ WebPageCreationParameters WebPageProxy::creationParameters(
     const IntSize& size) const {
   WebPageCreationParameters parameters;
   parameters.viewSize = size;
-  parameters.store = pageNamespace()->context()->preferences()->store();
   parameters.drawingAreaInfo = m_drawingArea->info();
+  parameters.store = m_pageGroup->preferences()->store();
   parameters.pageGroupData = m_pageGroup->data();
 
 #if PLATFORM(WIN)

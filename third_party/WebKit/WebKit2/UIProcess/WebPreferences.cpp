@@ -25,19 +25,13 @@
 
 #include "WebPreferences.h"
 
-#include "WebContext.h"
+#include "WebPageGroup.h"
 
 namespace WebKit {
 
-WebPreferences* WebPreferences::shared() {
-  static WebPreferences* sharedPreferences = WebPreferences::create().leakRef();
-  return sharedPreferences;
+WebPreferences::WebPreferences() {
+  platformInitializeStore();
 }
-
-WebPreferences::WebPreferences() {}
-
-WebPreferences::WebPreferences(WebPreferences* preferences)
-    : m_store(preferences->m_store) {}
 
 WebPreferences::WebPreferences(const String& identifier)
     : m_identifier(identifier) {
@@ -46,17 +40,17 @@ WebPreferences::WebPreferences(const String& identifier)
 
 WebPreferences::~WebPreferences() {}
 
-void WebPreferences::addContext(WebContext* context) {
-  m_contexts.add(context);
+void WebPreferences::addPageGroup(WebPageGroup* pageGroup) {
+  m_pageGroups.add(pageGroup);
 }
 
-void WebPreferences::removeContext(WebContext* context) {
-  m_contexts.remove(context);
+void WebPreferences::removePageGroup(WebPageGroup* pageGroup) {
+  m_pageGroups.remove(pageGroup);
 }
 
 void WebPreferences::update() {
-  for (HashSet<WebContext *>::iterator it = m_contexts.begin(),
-                                       end = m_contexts.end();
+  for (HashSet<WebPageGroup *>::iterator it = m_pageGroups.begin(),
+                                         end = m_pageGroups.end();
        it != end; ++it)
     (*it)->preferencesDidChange();
 }
