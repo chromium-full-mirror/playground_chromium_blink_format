@@ -27,6 +27,7 @@
 #define APIShims_h
 
 #include "CallFrame.h"
+#include "GCActivityCallback.h"
 #include "JSLock.h"
 #include <wtf/WTFThreadData.h>
 
@@ -40,6 +41,7 @@ class APIEntryShimWithoutLock {
             globalData->identifierTable)) {
     if (registerThread)
       globalData->heap.registerThread();
+    m_globalData->heap.activityCallback()->synchronize();
     m_globalData->timeoutChecker.start();
   }
 
@@ -78,6 +80,7 @@ class APICallbackShim {
   }
 
   ~APICallbackShim() {
+    m_globalData->heap.activityCallback()->synchronize();
     wtfThreadData().setCurrentIdentifierTable(m_globalData->identifierTable);
   }
 

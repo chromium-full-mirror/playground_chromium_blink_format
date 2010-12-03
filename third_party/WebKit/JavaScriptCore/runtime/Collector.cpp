@@ -1227,4 +1227,8 @@ void Heap::setActivityCallback(
   m_activityCallback = activityCallback;
 }
 
+GCActivityCallback* Heap::activityCallback() {
+  return m_activityCallback.get();
+}
+
 }  // namespace JSC
