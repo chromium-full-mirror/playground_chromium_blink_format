@@ -70,18 +70,11 @@ class WebIDBObjectStore {
                    WebExceptionCode&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
-  // FIXME: Remove after roll.
-  virtual void remove(const WebIDBKey& key,
-                      WebIDBCallbacks* callbacks,
-                      const WebIDBTransaction& transaction,
-                      WebExceptionCode& ec) {
-    deleteFunction(key, callbacks, transaction, ec);
-  }
   virtual void deleteFunction(const WebIDBKey& key,
                               WebIDBCallbacks* callbacks,
                               const WebIDBTransaction& transaction,
                               WebExceptionCode& ec) {
-    remove(key, callbacks, transaction, ec);
+    WEBKIT_ASSERT_NOT_REACHED();
   }
   virtual WebIDBIndex* createIndex(const WebString& name,
                                    const WebString& keyPath,
