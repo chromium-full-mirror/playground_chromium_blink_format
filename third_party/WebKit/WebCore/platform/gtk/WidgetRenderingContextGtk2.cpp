@@ -92,9 +92,9 @@ WidgetRenderingContext::WidgetRenderingContext(GraphicsContext* graphicsContext,
   // rendering, just
   // paint directly to the target drawable. This will not render CSS rotational
   // transforms properly.
-  if (!theme->m_themePartsHaveRGBAColormap && graphicsContext->gdkDrawable()) {
+  if (!theme->m_themePartsHaveRGBAColormap && graphicsContext->gdkWindow()) {
     m_paintRect = graphicsContext->getCTM().mapRect(targetRect);
-    m_target = graphicsContext->gdkDrawable();
+    m_target = graphicsContext->gdkWindow();
     return;
   }
 
@@ -140,7 +140,7 @@ WidgetRenderingContext::~WidgetRenderingContext() {
   // We do not need to blit back to the target in the fallback case. See above.
   RenderThemeGtk* theme =
       static_cast<RenderThemeGtk*>(RenderTheme::defaultTheme().get());
-  if (!theme->m_themePartsHaveRGBAColormap && m_graphicsContext->gdkDrawable())
+  if (!theme->m_themePartsHaveRGBAColormap && m_graphicsContext->gdkWindow())
     return;
 
   // Don't paint the results back if there was an error.
