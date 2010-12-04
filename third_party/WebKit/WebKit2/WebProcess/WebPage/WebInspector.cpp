@@ -72,6 +72,11 @@ void WebInspector::didLoadInspectorPage() {
       Messages::WebInspectorProxy::DidLoadInspectorPage(), m_page->pageID());
 }
 
+void WebInspector::didClose() {
+  WebProcess::shared().connection()->send(
+      Messages::WebInspectorProxy::DidClose(), m_page->pageID());
+}
+
 // Called by WebInspector messages
 void WebInspector::show() {
   m_page->corePage()->inspectorController()->show();
