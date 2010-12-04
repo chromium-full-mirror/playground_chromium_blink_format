@@ -27,10 +27,12 @@
 #include "CachedResourceClient.h"
 #include "CachedResourceHandle.h"
 #include "HTMLElement.h"
+#include "Timer.h"
 
 namespace WebCore {
 
 class CachedCSSStyleSheet;
+class CachedResource;
 class KURL;
 
 class HTMLLinkElement : public HTMLElement, public CachedResourceClient {
@@ -82,6 +84,9 @@ class HTMLLinkElement : public HTMLElement, public CachedResourceClient {
  private:
   virtual void parseMappedAttribute(Attribute*);
 
+#if ENABLE(LINK_PREFETCH)
+  void onloadTimerFired(Timer<HTMLLinkElement>*);
+#endif
   void process();
   static void processCallback(Node*);
 
@@ -93,6 +98,9 @@ class HTMLLinkElement : public HTMLElement, public CachedResourceClient {
                                 const KURL& baseURL,
                                 const String& charset,
                                 const CachedCSSStyleSheet* sheet);
+#if ENABLE(LINK_PREFETCH)
+  virtual void notifyFinished(CachedResource*);
+#endif
   virtual bool sheetLoaded();
 
   bool isAlternate() const {
@@ -118,6 +126,10 @@ class HTMLLinkElement : public HTMLElement, public CachedResourceClient {
 
   CachedResourceHandle<CachedCSSStyleSheet> m_cachedSheet;
   RefPtr<CSSStyleSheet> m_sheet;
+#if ENABLE(LINK_PREFETCH)
+  CachedResourceHandle<CachedResource> m_cachedLinkPrefetch;
+  Timer<HTMLLinkElement> m_onloadTimer;
+#endif
   KURL m_url;
   String m_type;
   String m_media;
