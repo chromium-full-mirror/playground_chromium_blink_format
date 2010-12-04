@@ -87,6 +87,11 @@ typedef void (*WKPageDidFailLoadWithErrorForFrameCallback)(
     WKErrorRef error,
     WKTypeRef userData,
     const void* clientInfo);
+typedef void (*WKPageDidChangeLocationWithinPageForFrameCallback)(
+    WKPageRef page,
+    WKFrameRef frame,
+    WKTypeRef userData,
+    const void* clientInfo);
 typedef void (*WKPageDidReceiveTitleForFrameCallback)(WKPageRef page,
                                                       WKStringRef title,
                                                       WKFrameRef frame,
@@ -162,6 +167,8 @@ struct WKPageLoaderClient {
   WKPageDidFinishDocumentLoadForFrameCallback didFinishDocumentLoadForFrame;
   WKPageDidFinishLoadForFrameCallback didFinishLoadForFrame;
   WKPageDidFailLoadWithErrorForFrameCallback didFailLoadWithErrorForFrame;
+  WKPageDidChangeLocationWithinPageForFrameCallback
+      didChangeLocationWithinPageForFrame;
   WKPageDidReceiveTitleForFrameCallback didReceiveTitleForFrame;
   WKPageDidFirstLayoutForFrameCallback didFirstLayoutForFrame;
   WKPageDidFirstVisuallyNonEmptyLayoutForFrameCallback

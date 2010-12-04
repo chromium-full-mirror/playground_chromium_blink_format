@@ -107,6 +107,16 @@ void WebLoaderClient::didFailLoadWithErrorForFrame(WebPageProxy* page,
                                         toAPI(userData), m_client.clientInfo);
 }
 
+void WebLoaderClient::didChangeLocationWithinPageForFrame(WebPageProxy* page,
+                                                          WebFrameProxy* frame,
+                                                          APIObject* userData) {
+  if (!m_client.didChangeLocationWithinPageForFrame)
+    return;
+
+  m_client.didChangeLocationWithinPageForFrame(
+      toAPI(page), toAPI(frame), toAPI(userData), m_client.clientInfo);
+}
+
 void WebLoaderClient::didReceiveTitleForFrame(WebPageProxy* page,
                                               const String& title,
                                               WebFrameProxy* frame,

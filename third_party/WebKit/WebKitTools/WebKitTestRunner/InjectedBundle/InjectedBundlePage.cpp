@@ -194,6 +194,7 @@ InjectedBundlePage::InjectedBundlePage(WKBundlePageRef page)
       didFinishDocumentLoadForFrame,
       didFinishLoadForFrame,
       didFailLoadWithErrorForFrame,
+      didChangeLocationWithinPageForFrame,
       didReceiveTitleForFrame,
       0,
       0,
@@ -203,7 +204,6 @@ InjectedBundlePage::InjectedBundlePage(WKBundlePageRef page)
       didClearWindowForFrame,
       didCancelClientRedirectForFrame,
       willPerformClientRedirectForFrame,
-      didChangeLocationWithinPageForFrame,
       didHandleOnloadEventsForFrame};
   WKBundlePageSetLoaderClient(m_page, &loaderClient);
 
@@ -356,6 +356,7 @@ void InjectedBundlePage::willPerformClientRedirectForFrame(
 void InjectedBundlePage::didChangeLocationWithinPageForFrame(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
+    WKTypeRef*,
     const void* clientInfo) {
   static_cast<InjectedBundlePage*>(const_cast<void*>(clientInfo))
       ->didChangeLocationWithinPageForFrame(frame);

@@ -130,6 +130,19 @@ void InjectedBundlePageLoaderClient::didFailLoadWithErrorForFrame(
   userData = adoptRef(toImpl(userDataToPass));
 }
 
+void InjectedBundlePageLoaderClient::didChangeLocationWithinPageForFrame(
+    WebPage* page,
+    WebFrame* frame,
+    RefPtr<APIObject>& userData) {
+  if (!m_client.didChangeLocationWithinPageForFrame)
+    return;
+
+  WKTypeRef userDataToPass = 0;
+  m_client.didChangeLocationWithinPageForFrame(
+      toAPI(page), toAPI(frame), &userDataToPass, m_client.clientInfo);
+  userData = adoptRef(toImpl(userDataToPass));
+}
+
 void InjectedBundlePageLoaderClient::didReceiveTitleForFrame(
     WebPage* page,
     const String& title,
@@ -184,6 +197,32 @@ void InjectedBundlePageLoaderClient::didRemoveFrameFromHierarchy(
   userData = adoptRef(toImpl(userDataToPass));
 }
 
+void InjectedBundlePageLoaderClient::didDisplayInsecureContentForFrame(
+    WebPage* page,
+    WebFrame* frame,
+    RefPtr<APIObject>& userData) {
+  if (!m_client.didDisplayInsecureContentForFrame)
+    return;
+
+  WKTypeRef userDataToPass = 0;
+  m_client.didDisplayInsecureContentForFrame(
+      toAPI(page), toAPI(frame), &userDataToPass, m_client.clientInfo);
+  userData = adoptRef(toImpl(userDataToPass));
+}
+
+void InjectedBundlePageLoaderClient::didRunInsecureContentForFrame(
+    WebPage* page,
+    WebFrame* frame,
+    RefPtr<APIObject>& userData) {
+  if (!m_client.didRunInsecureContentForFrame)
+    return;
+
+  WKTypeRef userDataToPass = 0;
+  m_client.didRunInsecureContentForFrame(toAPI(page), toAPI(frame),
+                                         &userDataToPass, m_client.clientInfo);
+  userData = adoptRef(toImpl(userDataToPass));
+}
+
 void InjectedBundlePageLoaderClient::didClearWindowObjectForFrame(
     WebPage* page,
     WebFrame* frame,
@@ -221,16 +260,6 @@ void InjectedBundlePageLoaderClient::willPerformClientRedirectForFrame(
                                              m_client.clientInfo);
 }
 
-void InjectedBundlePageLoaderClient::didChangeLocationWithinPageForFrame(
-    WebPage* page,
-    WebFrame* frame) {
-  if (!m_client.didChangeLocationWithinPageForFrame)
-    return;
-
-  m_client.didChangeLocationWithinPageForFrame(toAPI(page), toAPI(frame),
-                                               m_client.clientInfo);
-}
-
 void InjectedBundlePageLoaderClient::didHandleOnloadEventsForFrame(
     WebPage* page,
     WebFrame* frame) {
@@ -239,32 +268,6 @@ void InjectedBundlePageLoaderClient::didHandleOnloadEventsForFrame(
 
   m_client.didHandleOnloadEventsForFrame(toAPI(page), toAPI(frame),
                                          m_client.clientInfo);
-}
-
-void InjectedBundlePageLoaderClient::didDisplayInsecureContentForFrame(
-    WebPage* page,
-    WebFrame* frame,
-    RefPtr<APIObject>& userData) {
-  if (!m_client.didDisplayInsecureContentForFrame)
-    return;
-
-  WKTypeRef userDataToPass = 0;
-  m_client.didDisplayInsecureContentForFrame(
-      toAPI(page), toAPI(frame), &userDataToPass, m_client.clientInfo);
-  userData = adoptRef(toImpl(userDataToPass));
-}
-
-void InjectedBundlePageLoaderClient::didRunInsecureContentForFrame(
-    WebPage* page,
-    WebFrame* frame,
-    RefPtr<APIObject>& userData) {
-  if (!m_client.didRunInsecureContentForFrame)
-    return;
-
-  WKTypeRef userDataToPass = 0;
-  m_client.didRunInsecureContentForFrame(toAPI(page), toAPI(frame),
-                                         &userDataToPass, m_client.clientInfo);
-  userData = adoptRef(toImpl(userDataToPass));
 }
 
 }  // namespace WebKit

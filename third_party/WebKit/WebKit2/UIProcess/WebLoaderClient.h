@@ -62,6 +62,9 @@ class WebLoaderClient : public APIClient<WKPageLoaderClient> {
                                     WebFrameProxy*,
                                     const WebCore::ResourceError&,
                                     APIObject*);
+  void didChangeLocationWithinPageForFrame(WebPageProxy*,
+                                           WebFrameProxy*,
+                                           APIObject*);
   void didReceiveTitleForFrame(WebPageProxy*,
                                const String&,
                                WebFrameProxy*,

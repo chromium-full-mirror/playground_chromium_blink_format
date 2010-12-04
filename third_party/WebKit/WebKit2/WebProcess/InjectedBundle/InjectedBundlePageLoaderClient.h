@@ -65,6 +65,9 @@ class InjectedBundlePageLoaderClient
                                     WebFrame*,
                                     const WebCore::ResourceError&,
                                     RefPtr<APIObject>& userData);
+  void didChangeLocationWithinPageForFrame(WebPage*,
+                                           WebFrame*,
+                                           RefPtr<APIObject>& userData);
   void didReceiveTitleForFrame(WebPage*,
                                const String&,
                                WebFrame*,
@@ -76,6 +79,12 @@ class InjectedBundlePageLoaderClient
   void didRemoveFrameFromHierarchy(WebPage*,
                                    WebFrame*,
                                    RefPtr<APIObject>& userData);
+  void didDisplayInsecureContentForFrame(WebPage*,
+                                         WebFrame*,
+                                         RefPtr<APIObject>& userData);
+  void didRunInsecureContentForFrame(WebPage*,
+                                     WebFrame*,
+                                     RefPtr<APIObject>& userData);
 
   void didClearWindowObjectForFrame(WebPage*,
                                     WebFrame*,
@@ -86,14 +95,7 @@ class InjectedBundlePageLoaderClient
                                          const String& url,
                                          double delay,
                                          double date);
-  void didChangeLocationWithinPageForFrame(WebPage*, WebFrame*);
   void didHandleOnloadEventsForFrame(WebPage*, WebFrame*);
-  void didDisplayInsecureContentForFrame(WebPage*,
-                                         WebFrame*,
-                                         RefPtr<APIObject>& userData);
-  void didRunInsecureContentForFrame(WebPage*,
-                                     WebFrame*,
-                                     RefPtr<APIObject>& userData);
 };
 
 }  // namespace WebKit

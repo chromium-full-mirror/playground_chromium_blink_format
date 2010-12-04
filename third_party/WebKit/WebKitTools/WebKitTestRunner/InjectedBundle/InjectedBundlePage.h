@@ -100,6 +100,7 @@ class InjectedBundlePage {
                                                 const void*);
   static void didChangeLocationWithinPageForFrame(WKBundlePageRef,
                                                   WKBundleFrameRef,
+                                                  WKTypeRef*,
                                                   const void*);
   static void didHandleOnloadEventsForFrame(WKBundlePageRef,
                                             WKBundleFrameRef,
