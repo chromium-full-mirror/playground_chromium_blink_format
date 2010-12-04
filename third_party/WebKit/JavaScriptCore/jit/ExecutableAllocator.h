@@ -131,7 +131,12 @@ class ExecutablePool : public RefCounted<ExecutablePool> {
     return poolAllocate(n);
   }
 
-  void returnLastBytes(size_t count) { m_freePtr -= count; }
+  void tryShrink(void* allocation, size_t oldSize, size_t newSize) {
+    if (static_cast<char*>(allocation) + oldSize != m_freePtr)
+      return;
+    m_freePtr = static_cast<char*>(allocation) +
+                roundUpAllocationSize(newSize, sizeof(void*));
+  }
 
   ~ExecutablePool() {
     AllocationList::iterator end = m_pools.end();
