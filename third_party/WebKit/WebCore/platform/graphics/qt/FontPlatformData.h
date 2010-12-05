@@ -37,7 +37,7 @@ class FontPlatformDataPrivate : public Noncopyable {
  public:
   FontPlatformDataPrivate()
       : refCount(1),
-        size(font.pointSizeF()),
+        size(font.pixelSize()),
         bold(font.bold()),
         oblique(false) {}
   FontPlatformDataPrivate(const float size, const bool bold, const bool oblique)
@@ -45,7 +45,7 @@ class FontPlatformDataPrivate : public Noncopyable {
   FontPlatformDataPrivate(const QFont& font)
       : refCount(1),
         font(font),
-        size(font.pointSizeF()),
+        size(font.pixelSize()),
         bold(font.bold()),
         oblique(false) {}
   unsigned refCount;
@@ -135,8 +135,12 @@ class FontPlatformData : public FastAllocBase {
   }
   int pixelSize() const {
     Q_ASSERT(m_data != reinterpret_cast<FontPlatformDataPrivate*>(-1));
-    if (m_data)
+    if (m_data) {
+      // WebKit allows font size zero but QFont does not.
+      if (!m_data->size)
+        return m_data->size;
       return m_data->font.pixelSize();
+    }
     return 0;
   }
 
