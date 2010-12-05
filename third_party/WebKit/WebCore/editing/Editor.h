@@ -404,6 +404,11 @@ class Editor {
                                FindOptions,
                                unsigned limit,
                                bool markMatches);
+  unsigned countMatchesForText(const String&,
+                               Range*,
+                               FindOptions,
+                               unsigned limit,
+                               bool markMatches);
   bool markedTextMatchesAreHighlighted() const;
   void setMarkedTextMatchesAreHighlighted(bool);
 

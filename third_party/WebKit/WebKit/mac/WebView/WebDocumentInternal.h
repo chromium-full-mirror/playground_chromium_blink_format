@@ -63,6 +63,7 @@
 - (void)setMarkedTextMatchesAreHighlighted:(BOOL)newValue;
 - (BOOL)markedTextMatchesAreHighlighted;
 - (WebNSUInteger)countMatchesForText:(NSString*)string
+                          inDOMRange:(DOMRange*)range
                              options:(WebFindOptions)options
                                limit:(WebNSUInteger)limit
                          markMatches:(BOOL)markMatches;

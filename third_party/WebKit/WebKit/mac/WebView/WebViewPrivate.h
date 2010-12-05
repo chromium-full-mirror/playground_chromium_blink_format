@@ -199,6 +199,12 @@ typedef NSUInteger WebFindOptions;
                            highlight:(BOOL)highlight
                                limit:(WebNSUInteger)limit
                          markMatches:(BOOL)markMatches;
+- (WebNSUInteger)countMatchesForText:(NSString*)string
+                          inDOMRange:(DOMRange*)range
+                             options:(WebFindOptions)options
+                           highlight:(BOOL)highlight
+                               limit:(WebNSUInteger)limit
+                         markMatches:(BOOL)markMatches;
 - (void)unmarkAllTextMatches;
 - (NSArray*)rectsForTextMatches;
 
