@@ -45,8 +45,12 @@ class SVGTransformListPropertyTearOff
   }
 
   PassRefPtr<SVGPropertyTearOff<SVGTransform>> createSVGTransformFromMatrix(
-      SVGPropertyTearOff<SVGMatrix>* matrix) {
-    ASSERT(matrix);
+      SVGPropertyTearOff<SVGMatrix>* matrix,
+      ExceptionCode& ec) {
+    if (!matrix) {
+      ec = TYPE_MISMATCH_ERR;
+      return 0;
+    }
     SVGTransformList& values = m_animatedProperty->values();
     return SVGPropertyTearOff<SVGTransform>::create(
         values.createSVGTransformFromMatrix(matrix->propertyReference()));
