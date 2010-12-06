@@ -40,9 +40,17 @@ class AccessibilitySlider : public AccessibilityRenderObject {
   static PassRefPtr<AccessibilitySlider> create(RenderObject*);
   virtual ~AccessibilitySlider() {}
 
-  virtual AccessibilityRole roleValue() const { return SliderRole; }
+ protected:
+  AccessibilitySlider(RenderObject*);
 
+ private:
+  HTMLInputElement* element() const;
+  virtual bool accessibilityIsIgnored() const;
+  virtual AccessibilityObject* doAccessibilityHitTest(const IntPoint&) const;
+
+  virtual AccessibilityRole roleValue() const { return SliderRole; }
   virtual bool isSlider() const { return true; }
+  virtual bool isInputSlider() const { return true; }
 
   virtual const AccessibilityChildrenVector& children();
   virtual void addChildren();
@@ -55,13 +63,6 @@ class AccessibilitySlider : public AccessibilityRenderObject {
   virtual float maxValueForRange() const;
   virtual float minValueForRange() const;
   virtual AccessibilityOrientation orientation() const;
-
- protected:
-  AccessibilitySlider(RenderObject*);
-
- private:
-  HTMLInputElement* element() const;
-  virtual bool accessibilityIsIgnored() const;
 };
 
 class AccessibilitySliderThumb : public AccessibilityObject {

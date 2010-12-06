@@ -891,7 +891,7 @@ const AtomicString& AccessibilityObject::getAttribute(
     return nullAtom;
 
   Element* element = static_cast<Element*>(elementNode);
-  return element->getAttribute(attribute);
+  return element->fastGetAttribute(attribute);
 }
 
 // Lacking concrete evidence of orientation, horizontal means width > height.
