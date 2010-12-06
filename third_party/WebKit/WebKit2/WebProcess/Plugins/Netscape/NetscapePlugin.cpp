@@ -68,7 +68,8 @@ NetscapePlugin::NetscapePlugin(PassRefPtr<NetscapePluginModule> pluginModule)
       m_nullEventTimer(RunLoop::main(),
                        this,
                        &NetscapePlugin::nullEventTimerFired),
-      m_npCGContext()
+      m_npCGContext(),
+      m_isWindowActive(false)
 #endif
 #endif
 {
