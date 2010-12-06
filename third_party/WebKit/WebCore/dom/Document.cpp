@@ -450,6 +450,7 @@ Document::Document(Frame* frame,
   m_ignoreAutofocus = false;
 
   m_frame = frame;
+  m_documentLoader = frame ? frame->loader()->activeDocumentLoader() : 0;
 
   if (frame || !url.isEmpty())
     setURL(url);
@@ -2101,9 +2102,8 @@ void Document::close() {
   Frame* frame = this->frame();
   if (frame) {
     // This code calls implicitClose() if all loading has completed.
-    FrameLoader* frameLoader = frame->loader();
-    frameLoader->writer()->endIfNotLoadingMainResource();
-    frameLoader->checkCompleted();
+    loader()->writer()->endIfNotLoadingMainResource();
+    frame->loader()->checkCompleted();
   } else {
     // Because we have no frame, we don't know if all loading has completed,
     // so we just call implicitClose() immediately. FIXME: This might fire
@@ -3802,8 +3802,7 @@ String Document::lastModified() const {
   bool foundDate = false;
   if (m_frame) {
     String httpLastModified =
-        m_frame->loader()->documentLoader()->response().httpHeaderField(
-            "Last-Modified");
+        m_documentLoader->response().httpHeaderField("Last-Modified");
     if (!httpLastModified.isEmpty()) {
       date.setMillisecondsSinceEpochForDateTime(parseDate(httpLastModified));
       foundDate = true;
@@ -4312,8 +4311,7 @@ void Document::finishedParsing() {
       return;
 
     if (InspectorController* controller = page()->inspectorController())
-      controller->mainResourceFiredDOMContentEvent(
-          f->loader()->documentLoader(), url());
+      controller->mainResourceFiredDOMContentEvent(m_documentLoader, url());
 #endif
   }
 }
@@ -4512,8 +4510,7 @@ void Document::initSecurityContext() {
     // load local resources.  See https://bugs.webkit.org/show_bug.cgi?id=16756
     // and https://bugs.webkit.org/show_bug.cgi?id=19760 for further
     // discussion.
-    DocumentLoader* documentLoader = m_frame->loader()->documentLoader();
-    if (documentLoader && documentLoader->substituteData().isValid())
+    if (m_documentLoader->substituteData().isValid())
       securityOrigin()->grantLoadLocalResources();
   }
 
@@ -4593,8 +4590,7 @@ void Document::updateURLForPushOrReplaceState(const KURL& url) {
   // FIXME: Eliminate this redundancy.
   setURL(url);
   f->loader()->setURL(url);
-  f->loader()->documentLoader()->replaceRequestURLForSameDocumentNavigation(
-      url);
+  m_documentLoader->replaceRequestURLForSameDocumentNavigation(url);
 }
 
 void Document::statePopped(SerializedScriptValue* stateObject) {
