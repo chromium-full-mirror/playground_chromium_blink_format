@@ -66,7 +66,6 @@ class BackingStore : public RefCounted<BackingStore> {
 
   // Create a graphics context that can be used to paint into the backing store.
   PassOwnPtr<WebCore::GraphicsContext> createGraphicsContext();
-  PassOwnPtr<WebCore::GraphicsContext> createFlippedGraphicsContext();
 
   // Paint the backing store into the given context.
   void paint(WebCore::GraphicsContext&,

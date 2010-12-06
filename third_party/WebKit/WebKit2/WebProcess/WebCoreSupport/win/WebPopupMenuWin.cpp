@@ -84,9 +84,9 @@ void WebPopupMenu::setUpPlatformData(PlatformPopupMenuData& data) {
       BackingStore::createSharable(data.m_backingStoreSize);
 
   OwnPtr<GraphicsContext> notSelectedBackingStoreContext =
-      data.m_notSelectedBackingStore->createFlippedGraphicsContext();
+      data.m_notSelectedBackingStore->createGraphicsContext();
   OwnPtr<GraphicsContext> selectedBackingStoreContext =
-      data.m_selectedBackingStore->createFlippedGraphicsContext();
+      data.m_selectedBackingStore->createGraphicsContext();
 
   Color activeOptionBackgroundColor =
       RenderTheme::defaultTheme()->activeListBoxSelectionBackgroundColor();
