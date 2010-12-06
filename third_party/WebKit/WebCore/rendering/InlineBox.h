@@ -251,6 +251,8 @@ class InlineBox {
     return isHorizontal() ? logicalHeight() : logicalWidth();
   }
 
+  IntRect frameRect() const { return IntRect(x(), y(), width(), height()); }
+
   // The logicalLeft position is the left edge of the line box in a horizontal
   // line and the top edge in a vertical line.
   int logicalLeft() const { return isHorizontal() ? m_x : m_y; }

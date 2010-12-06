@@ -714,9 +714,9 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
       RootInlineBox* box = startLine;
       while (box) {
         repaintLogicalTop =
-            min(repaintLogicalTop, beforeSideVisibleOverflowForLine(box));
+            min(repaintLogicalTop, beforeSideVisualOverflowForLine(box));
         repaintLogicalBottom =
-            max(repaintLogicalBottom, afterSideVisibleOverflowForLine(box));
+            max(repaintLogicalBottom, afterSideVisualOverflowForLine(box));
         RootInlineBox* next = box->nextRootBox();
         box->deleteLine(arena);
         box = next;
@@ -894,6 +894,11 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
             }
 #endif
 
+            // Compute our overflow now.
+            lineBox->computeOverflow(lineBox->lineTop(), lineBox->lineBottom(),
+                                     document()->inNoQuirksMode(),
+                                     textBoxDataMap);
+
 #if PLATFORM(MAC)
             // Highlight acts as an overflow inflation.
             if (style()->highlight() != nullAtom)
@@ -908,9 +913,9 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
           lineBox->setLineBreakInfo(end.obj, end.pos, resolver.status());
           if (useRepaintBounds) {
             repaintLogicalTop = min(repaintLogicalTop,
-                                    beforeSideVisibleOverflowForLine(lineBox));
-            repaintLogicalBottom = max(
-                repaintLogicalBottom, afterSideVisibleOverflowForLine(lineBox));
+                                    beforeSideVisualOverflowForLine(lineBox));
+            repaintLogicalBottom = max(repaintLogicalBottom,
+                                       afterSideVisualOverflowForLine(lineBox));
           }
 
           if (paginated) {
@@ -924,7 +929,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
                                      // so no need to update repaintTop.
                 repaintLogicalBottom =
                     max(repaintLogicalBottom,
-                        afterSideVisibleOverflowForLine(lineBox));
+                        afterSideVisualOverflowForLine(lineBox));
 
               if (availableLogicalWidthForLine(oldLogicalHeight + adjustment,
                                                firstLine) != oldLineWidth) {
@@ -987,10 +992,10 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
           if (delta) {
             repaintLogicalTop =
                 min(repaintLogicalTop,
-                    beforeSideVisibleOverflowForLine(line) + min(delta, 0));
+                    beforeSideVisualOverflowForLine(line) + min(delta, 0));
             repaintLogicalBottom =
                 max(repaintLogicalBottom,
-                    afterSideVisibleOverflowForLine(line) + max(delta, 0));
+                    afterSideVisualOverflowForLine(line) + max(delta, 0));
             line->adjustPosition(0, delta);
           }
           if (Vector<RenderBox*>* cleanLineFloats = line->floatsPtr()) {
@@ -1011,9 +1016,9 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
         RenderArena* arena = renderArena();
         while (line) {
           repaintLogicalTop =
-              min(repaintLogicalTop, beforeSideVisibleOverflowForLine(line));
+              min(repaintLogicalTop, beforeSideVisualOverflowForLine(line));
           repaintLogicalBottom =
-              max(repaintLogicalBottom, afterSideVisibleOverflowForLine(line));
+              max(repaintLogicalBottom, afterSideVisualOverflowForLine(line));
           RootInlineBox* next = line->nextRootBox();
           line->deleteLine(arena);
           line = next;
@@ -1029,7 +1034,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
       // include the padding incorrectly. -dwh
       if (checkForFloatsFromLastLine) {
         int bottomVisualOverflow =
-            afterSideVisibleOverflowForLine(lastRootBox());
+            afterSideVisualOverflowForLine(lastRootBox());
         int bottomLayoutOverflow =
             afterSideLayoutOverflowForLine(lastRootBox());
         TrailingFloatsRootInlineBox* trailingFloatsLineBox =
@@ -1040,9 +1045,12 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
         VerticalPositionCache verticalPositionCache;
         trailingFloatsLineBox->alignBoxesInBlockDirection(
             logicalHeight(), textBoxDataMap, verticalPositionCache);
-        trailingFloatsLineBox->setBlockDirectionOverflowPositions(
-            logicalHeight(), bottomLayoutOverflow, logicalHeight(),
-            bottomVisualOverflow);
+        IntRect logicalLayoutOverflow(0, logicalHeight(), 1,
+                                      bottomLayoutOverflow);
+        IntRect logicalVisualOverflow(0, logicalHeight(), 1,
+                                      bottomVisualOverflow);
+        trailingFloatsLineBox->setOverflowFromLogicalRects(
+            logicalLayoutOverflow, logicalVisualOverflow);
         trailingFloatsLineBox->setBlockLogicalHeight(logicalHeight());
       }
       if (lastFloat) {
@@ -1138,10 +1146,10 @@ RootInlineBox* RenderBlock::determineStartPosition(
             useRepaintBounds = true;
 
           repaintLogicalTop =
-              min(repaintLogicalTop, beforeSideVisibleOverflowForLine(curr) +
+              min(repaintLogicalTop, beforeSideVisualOverflowForLine(curr) +
                                          min(paginationDelta, 0));
           repaintLogicalBottom =
-              max(repaintLogicalBottom, afterSideVisibleOverflowForLine(curr) +
+              max(repaintLogicalBottom, afterSideVisualOverflowForLine(curr) +
                                             max(paginationDelta, 0));
           curr->adjustPosition(0, paginationDelta);
         }
@@ -1391,9 +1399,9 @@ bool RenderBlock::matchedEndLine(const InlineBidiResolver& resolver,
       RenderArena* arena = renderArena();
       while (boxToDelete && boxToDelete != result) {
         repaintLogicalTop = min(repaintLogicalTop,
-                                beforeSideVisibleOverflowForLine(boxToDelete));
-        repaintLogicalBottom = max(
-            repaintLogicalBottom, afterSideVisibleOverflowForLine(boxToDelete));
+                                beforeSideVisualOverflowForLine(boxToDelete));
+        repaintLogicalBottom = max(repaintLogicalBottom,
+                                   afterSideVisualOverflowForLine(boxToDelete));
         RootInlineBox* next = boxToDelete->nextRootBox();
         boxToDelete->deleteLine(arena);
         boxToDelete = next;
@@ -2430,31 +2438,38 @@ end:
 }
 
 void RenderBlock::addOverflowFromInlineChildren() {
+  int endPadding = hasOverflowClip() ? paddingEnd() : 0;
+  // FIXME: Need to find another way to do this, since scrollbars could show
+  // when we don't want them to.
+  if (hasOverflowClip() && !endPadding && node() &&
+      node()->isContentEditable() && node() == node()->rootEditableElement() &&
+      style()->isLeftToRightDirection())
+    endPadding = 1;
   for (RootInlineBox* curr = firstRootBox(); curr; curr = curr->nextRootBox()) {
-    addLayoutOverflow(curr->layoutOverflowRect());
+    addLayoutOverflow(curr->paddedLayoutOverflowRect(endPadding));
     if (!hasOverflowClip())
       addVisualOverflow(curr->visualOverflowRect());
   }
 }
 
-int RenderBlock::beforeSideVisibleOverflowForLine(RootInlineBox* line) const {
+int RenderBlock::beforeSideVisualOverflowForLine(RootInlineBox* line) const {
   // Overflow is in the block's coordinate space, which means it isn't purely
   // physical.  For flipped blocks (rl and bt),
   // we continue to use top and left overflow even though physically it's bottom
   // and right.
   if (style()->isHorizontalWritingMode())
-    return line->topVisibleOverflow();
-  return line->leftVisibleOverflow();
+    return line->topVisualOverflow();
+  return line->leftVisualOverflow();
 }
 
-int RenderBlock::afterSideVisibleOverflowForLine(RootInlineBox* line) const {
+int RenderBlock::afterSideVisualOverflowForLine(RootInlineBox* line) const {
   // Overflow is in the block's coordinate space, which means it isn't purely
   // physical.  For flipped blocks (rl and bt),
   // we continue to use bottom and right overflow even though physically it's
   // top and left.
   if (style()->isHorizontalWritingMode())
-    return line->bottomVisibleOverflow();
-  return line->rightVisibleOverflow();
+    return line->bottomVisualOverflow();
+  return line->rightVisualOverflow();
 }
 
 int RenderBlock::beforeSideLayoutOverflowForLine(RootInlineBox* line) const {

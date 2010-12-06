@@ -241,6 +241,8 @@ class RenderTable : public RenderBlock {
 
   virtual IntRect overflowClipRect(int tx, int ty);
 
+  virtual void addOverflowFromChildren();
+
   void subtractCaptionRect(IntRect&) const;
 
   void recalcSections() const;

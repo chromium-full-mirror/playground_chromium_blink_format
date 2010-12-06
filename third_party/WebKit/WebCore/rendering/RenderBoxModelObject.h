@@ -48,6 +48,11 @@ class RenderBoxModelObject : public RenderObject {
   IntSize relativePositionOffset() const {
     return IntSize(relativePositionOffsetX(), relativePositionOffsetY());
   }
+  IntSize relativePositionLogicalOffset() const {
+    return style()->isHorizontalWritingMode()
+               ? relativePositionOffset()
+               : relativePositionOffset().transposedSize();
+  }
 
   // IE extensions. Used to calculate offsetWidth/Height.  Overridden by inlines
   // (RenderFlow)

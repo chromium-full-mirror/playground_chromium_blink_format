@@ -111,9 +111,6 @@ class RenderBox : public RenderBoxModelObject {
   IntRect frameRect() const { return m_frameRect; }
   void setFrameRect(const IntRect& rect) { m_frameRect = rect; }
 
-  IntRect transformedFrameRect() const;
-  IntRect applyLayerTransformToRect(const IntRect&) const;
-
   IntRect borderBoxRect() const { return IntRect(0, 0, width(), height()); }
   virtual IntRect borderBoundingBox() const { return borderBoxRect(); }
 
@@ -139,46 +136,22 @@ class RenderBox : public RenderBoxModelObject {
   RenderBox* nextSiblingBox() const;
   RenderBox* parentBox() const;
 
-  IntRect visibleOverflowRect() const {
-    return hasOverflowClip() ? visualOverflowRect()
-                             : (m_overflow ? m_overflow->visibleOverflowRect()
-                                           : borderBoxRect());
-  }
-  int topVisibleOverflow() const {
-    return hasOverflowClip()
-               ? topVisualOverflow()
-               : std::min(topLayoutOverflow(), topVisualOverflow());
-  }
-  int bottomVisibleOverflow() const {
-    return hasOverflowClip()
-               ? bottomVisualOverflow()
-               : std::max(bottomLayoutOverflow(), bottomVisualOverflow());
-  }
-  int leftVisibleOverflow() const {
-    return hasOverflowClip()
-               ? leftVisualOverflow()
-               : std::min(leftLayoutOverflow(), leftVisualOverflow());
-  }
-  int rightVisibleOverflow() const {
-    return hasOverflowClip()
-               ? rightVisualOverflow()
-               : std::max(rightLayoutOverflow(), rightVisualOverflow());
-  }
-
   IntRect layoutOverflowRect() const {
-    return m_overflow ? m_overflow->layoutOverflowRect() : borderBoxRect();
+    return m_overflow ? m_overflow->layoutOverflowRect() : clientBoxRect();
   }
   int topLayoutOverflow() const {
-    return m_overflow ? m_overflow->topLayoutOverflow() : 0;
+    return m_overflow ? m_overflow->topLayoutOverflow() : borderTop();
   }
   int bottomLayoutOverflow() const {
-    return m_overflow ? m_overflow->bottomLayoutOverflow() : height();
+    return m_overflow ? m_overflow->bottomLayoutOverflow()
+                      : borderTop() + clientHeight();
   }
   int leftLayoutOverflow() const {
-    return m_overflow ? m_overflow->leftLayoutOverflow() : 0;
+    return m_overflow ? m_overflow->leftLayoutOverflow() : borderLeft();
   }
   int rightLayoutOverflow() const {
-    return m_overflow ? m_overflow->rightLayoutOverflow() : width();
+    return m_overflow ? m_overflow->rightLayoutOverflow()
+                      : borderLeft() + clientWidth();
   }
   int logicalLeftLayoutOverflow() const {
     return style()->isHorizontalWritingMode() ? leftLayoutOverflow()
@@ -261,6 +234,13 @@ class RenderBox : public RenderBoxModelObject {
   int clientTop() const { return borderTop(); }
   int clientWidth() const;
   int clientHeight() const;
+  int clientLogicalBottom() const {
+    return style()->isHorizontalWritingMode() ? clientTop() + clientHeight()
+                                              : clientLeft() + clientWidth();
+  }
+  IntRect clientBoxRect() const {
+    return IntRect(clientLeft(), clientTop(), clientWidth(), clientHeight());
+  }
 
   // scrollWidth/scrollHeight will be the same as clientWidth/clientHeight
   // unless the
@@ -372,20 +352,6 @@ class RenderBox : public RenderBoxModelObject {
     m_inlineBoxWrapper = boxWrapper;
   }
   void deleteLineBoxWrapper();
-
-  enum ApplyTransform { IncludeTransform, ExcludeTransform };
-  virtual int topmostPosition(bool includeOverflowInterior = true,
-                              bool includeSelf = true,
-                              ApplyTransform = IncludeTransform) const;
-  virtual int lowestPosition(bool includeOverflowInterior = true,
-                             bool includeSelf = true,
-                             ApplyTransform = IncludeTransform) const;
-  virtual int rightmostPosition(bool includeOverflowInterior = true,
-                                bool includeSelf = true,
-                                ApplyTransform = IncludeTransform) const;
-  virtual int leftmostPosition(bool includeOverflowInterior = true,
-                               bool includeSelf = true,
-                               ApplyTransform = IncludeTransform) const;
 
   virtual IntRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer);
@@ -565,6 +531,11 @@ class RenderBox : public RenderBoxModelObject {
   IntSize flipForWritingMode(const IntSize&) const;
   void flipForWritingMode(IntRect&) const;
   IntSize locationOffsetIncludingFlipping() const;
+
+  IntRect logicalVisualOverflowRectForPropagation(RenderStyle*) const;
+  IntRect visualOverflowRectForPropagation(RenderStyle*) const;
+  IntRect logicalLayoutOverflowRectForPropagation(RenderStyle*) const;
+  IntRect layoutOverflowRectForPropagation(RenderStyle*) const;
 
  protected:
   virtual void styleWillChange(StyleDifference, const RenderStyle* newStyle);

@@ -430,13 +430,10 @@ void FrameView::adjustViewSize() {
   if (!root)
     return;
 
-  IntSize size =
-      IntSize(root->rightLayoutOverflow() - root->leftLayoutOverflow(),
-              root->bottomLayoutOverflow() - root->topLayoutOverflow());
+  IntSize size = IntSize(root->docWidth(), root->docHeight());
 
-  ScrollView::setScrollOrigin(
-      IntPoint(-root->leftLayoutOverflow(), -root->topLayoutOverflow()),
-      size == contentsSize());
+  ScrollView::setScrollOrigin(IntPoint(-root->docLeft(), -root->docTop()),
+                              size == contentsSize());
 
   setContentsSize(size);
 }
@@ -2261,16 +2258,16 @@ void FrameView::forceLayoutForPagination(
     // FIXME: We are assuming a shrink-to-fit printing implementation.  A
     // cropping
     // implementation should not do this!
-    int rightmostPos = root->rightmostPosition();
-    if (rightmostPos > pageSize.width()) {
-      pageW = std::min<int>(rightmostPos,
+    int docWidth = root->docWidth();
+    if (docWidth > pageSize.width()) {
+      pageW = std::min<int>(docWidth,
                             ceilf(pageSize.width() * maximumShrinkFactor));
       if (pageSize.height())
         root->setPageHeight(pageW / pageSize.width() * pageSize.height());
       root->setWidth(pageW);
       root->setNeedsLayoutAndPrefWidthsRecalc();
       forceLayout();
-      int docHeight = root->bottomLayoutOverflow();
+      int docHeight = root->docHeight();
       root->clearLayoutOverflow();
       root->addLayoutOverflow(IntRect(
           0, 0, pageW,
