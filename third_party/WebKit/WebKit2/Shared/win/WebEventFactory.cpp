@@ -462,6 +462,7 @@ WebKeyboardEvent WebEventFactory::createWebKeyboardEvent(HWND hwnd,
   String keyIdentifier = keyIdentifierFromEvent(wparam, type);
   int windowsVirtualKeyCode = static_cast<int>(wparam);
   int nativeVirtualKeyCode = static_cast<int>(wparam);
+  int macCharCode = 0;
   bool autoRepeat = HIWORD(lparam) & KF_REPEAT;
   bool isKeypad = isKeypadEvent(wparam, lparam, type);
   bool isSystemKey = isSystemKeyEvent(message);
@@ -472,8 +473,8 @@ WebKeyboardEvent WebEventFactory::createWebKeyboardEvent(HWND hwnd,
 
   return WebKeyboardEvent(type, text, unmodifiedText, keyIdentifier,
                           windowsVirtualKeyCode, nativeVirtualKeyCode,
-                          autoRepeat, isKeypad, isSystemKey, modifiers,
-                          timestamp);
+                          macCharCode, autoRepeat, isKeypad, isSystemKey,
+                          modifiers, timestamp);
 }
 
 }  // namespace WebKit

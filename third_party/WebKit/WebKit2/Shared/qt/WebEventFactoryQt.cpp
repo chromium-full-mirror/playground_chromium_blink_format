@@ -163,13 +163,14 @@ WebKeyboardEvent WebEventFactory::createWebKeyboardEvent(QKeyEvent* event) {
   const String keyIdentifier = keyIdentifierForQtKeyCode(event->key());
   int windowsVirtualKeyCode = windowsKeyCodeForKeyEvent(event->key(), isKeypad);
   int nativeVirtualKeyCode = event->nativeVirtualKey();
+  int macCharCode = 0;
   WebEvent::Modifiers modifiers = modifiersForEvent(event->modifiers());
   double timestamp = WTF::currentTime();
 
   return WebKeyboardEvent(type, text, unmodifiedText, keyIdentifier,
                           windowsVirtualKeyCode, nativeVirtualKeyCode,
-                          isAutoRepeat, isKeypad, isSystemKey, modifiers,
-                          timestamp);
+                          macCharCode, isAutoRepeat, isKeypad, isSystemKey,
+                          modifiers, timestamp);
 }
 
 #if ENABLE(TOUCH_EVENTS)
