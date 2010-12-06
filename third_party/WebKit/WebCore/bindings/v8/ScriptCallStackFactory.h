@@ -46,8 +46,7 @@ const v8::StackTrace::StackTraceOptions stackTraceOptions =
         v8::StackTrace::kScriptNameOrSourceURL |
         v8::StackTrace::kFunctionName);
 
-PassRefPtr<ScriptCallStack> createScriptCallStack(v8::Local<v8::Context>,
-                                                  v8::Handle<v8::StackTrace>,
+PassRefPtr<ScriptCallStack> createScriptCallStack(v8::Handle<v8::StackTrace>,
                                                   size_t maxStackSize);
 PassRefPtr<ScriptCallStack> createScriptCallStack(size_t maxStackSize);
 PassRefPtr<ScriptArguments> createScriptArguments(

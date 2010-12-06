@@ -112,9 +112,8 @@ void V8ConsoleMessage::handler(v8::Handle<v8::Message> message,
   RefPtr<ScriptCallStack> callStack;
   // Currently stack trace is only collected when inspector is open.
   if (!stackTrace.IsEmpty() && stackTrace->GetFrameCount() > 0) {
-    v8::Local<v8::Context> context = v8::Context::GetEntered();
     callStack = createScriptCallStack(
-        context, stackTrace, ScriptCallStack::maxCallStackSizeToCapture);
+        stackTrace, ScriptCallStack::maxCallStackSizeToCapture);
   }
 
   v8::Handle<v8::Value> resourceName = message->GetScriptResourceName();
