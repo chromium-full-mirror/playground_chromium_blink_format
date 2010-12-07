@@ -926,8 +926,8 @@ bool RenderThemeGtk::paintMediaSliderTrack(RenderObject* o,
       rangeRect = trackRect;
       rangeRect.setWidth(width);
     } else {
-      rangeRect.setLocation(
-          IntPoint((start * totalWidth) / mediaDuration, trackRect.y()));
+      rangeRect.setLocation(IntPoint(
+          trackRect.x() + start / mediaDuration * totalWidth, trackRect.y()));
       rangeRect.setSize(IntSize(width, trackRect.height()));
     }
 

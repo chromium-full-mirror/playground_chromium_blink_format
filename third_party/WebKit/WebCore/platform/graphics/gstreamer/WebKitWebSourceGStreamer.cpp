@@ -121,6 +121,7 @@ static void webKitWebSrcGetProperty(GObject* object,
                                     GParamSpec* pspec);
 static GstStateChangeReturn webKitWebSrcChangeState(GstElement* element,
                                                     GstStateChange transition);
+static gboolean webKitWebSrcQuery(GstPad* pad, GstQuery* query);
 
 static void webKitWebSrcNeedDataCb(GstAppSrc* appsrc,
                                    guint length,
@@ -221,6 +222,7 @@ static void webkit_web_src_init(WebKitWebSrc* src, WebKitWebSrcClass* gKlass) {
   priv->srcpad = gst_ghost_pad_new_no_target_from_template("src", padTemplate);
 
   gst_element_add_pad(GST_ELEMENT(src), priv->srcpad);
+  gst_pad_set_query_function(priv->srcpad, webKitWebSrcQuery);
 
   priv->appsrc = GST_APP_SRC(gst_element_factory_make("appsrc", 0));
   if (!priv->appsrc) {
@@ -478,6 +480,35 @@ static GstStateChangeReturn webKitWebSrcChangeState(GstElement* element,
   }
 
   return ret;
+}
+
+static gboolean webKitWebSrcQuery(GstPad* pad, GstQuery* query) {
+  WebKitWebSrc* src = WEBKIT_WEB_SRC(gst_pad_get_parent(pad));
+  gboolean result = FALSE;
+
+  switch (GST_QUERY_TYPE(query)) {
+    case GST_QUERY_DURATION: {
+      GstFormat format;
+
+      gst_query_parse_duration(query, &format, NULL);
+
+      GST_DEBUG_OBJECT(src, "duration query in format %s",
+                       gst_format_get_name(format));
+      if ((format == GST_FORMAT_BYTES) && (src->priv->size > 0)) {
+        gst_query_set_duration(query, format, src->priv->size);
+        result = TRUE;
+      }
+      break;
+    }
+    default:
+      break;
+  }
+
+  if (!result)
+    result = gst_pad_query_default(pad, query);
+
+  gst_object_unref(src);
+  return result;
 }
 
 // uri handler interface
