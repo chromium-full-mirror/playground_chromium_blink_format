@@ -44,13 +44,14 @@ namespace WebKit {
           OfflineWebApplicationCacheEnabled,                                   \
           offlineWebApplicationCacheEnabled, Bool, bool,                       \
           false) macro(LocalStorageEnabled, localStorageEnabled, Bool, bool,   \
-                       true) macro(XSSAuditorEnabled, xssAuditorEnabled, Bool, \
-                                   bool, true) macro(FrameFlatteningEnabled,   \
-                                                     frameFlatteningEnabled,   \
-                                                     Bool, bool, false)        \
-          macro(DeveloperExtrasEnabled, developerExtrasEnabled, Bool, bool,    \
-                false) macro(PrivateBrowsingEnabled, privateBrowsingEnabled,   \
-                             Bool, bool, false)                                \
+                       true) macro(DatabasesEnabled, databasesEnabled, Bool,   \
+                                   bool, true)                                 \
+          macro(XSSAuditorEnabled, xssAuditorEnabled, Bool, bool, true) macro( \
+              FrameFlatteningEnabled, frameFlatteningEnabled, Bool, bool,      \
+              false) macro(DeveloperExtrasEnabled, developerExtrasEnabled,     \
+                           Bool, bool, false) macro(PrivateBrowsingEnabled,    \
+                                                    privateBrowsingEnabled,    \
+                                                    Bool, bool, false)         \
               macro(TextAreasAreResizable, textAreasAreResizable, Bool, bool,  \
                     true) macro(JavaScriptCanOpenWindowsAutomatically,         \
                                 javaScriptCanOpenWindowsAutomatically, Bool,   \
