@@ -74,6 +74,9 @@ bool PluginControllerProxy::initialize(const Plugin::Parameters& parameters) {
 
   m_plugin =
       NetscapePlugin::create(PluginProcess::shared().netscapePluginModule());
+  if (!m_plugin)
+    return false;
+
   if (!m_plugin->initialize(this, parameters)) {
     m_plugin = 0;
     return false;
