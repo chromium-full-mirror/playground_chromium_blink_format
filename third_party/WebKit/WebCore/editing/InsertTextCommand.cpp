@@ -205,7 +205,7 @@ void InsertTextCommand::input(const String& text, bool selectInsertedText) {
     typingStyle->prepareToApplyAt(endPosition,
                                   EditingStyle::PreserveWritingDirection);
     if (!typingStyle->isEmpty())
-      applyStyle(typingStyle->style());
+      applyStyle(typingStyle.get());
   }
 
   if (!selectInsertedText)

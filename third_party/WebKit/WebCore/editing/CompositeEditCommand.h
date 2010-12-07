@@ -33,6 +33,7 @@
 namespace WebCore {
 
 class CSSStyleDeclaration;
+class EditingStyle;
 class HTMLElement;
 class StyledElement;
 class Text;
@@ -54,9 +55,8 @@ class CompositeEditCommand : public EditCommand {
   //
   void appendNode(PassRefPtr<Node>, PassRefPtr<Element> parent);
   void applyCommandToComposite(PassRefPtr<EditCommand>);
-  void applyStyle(CSSStyleDeclaration*,
-                  EditAction = EditActionChangeAttributes);
-  void applyStyle(CSSStyleDeclaration*,
+  void applyStyle(const EditingStyle*, EditAction = EditActionChangeAttributes);
+  void applyStyle(const EditingStyle*,
                   const Position& start,
                   const Position& end,
                   EditAction = EditActionChangeAttributes);

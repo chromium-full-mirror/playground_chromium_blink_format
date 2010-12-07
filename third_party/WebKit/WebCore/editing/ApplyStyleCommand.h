@@ -32,6 +32,7 @@
 namespace WebCore {
 
 class CSSPrimitiveValue;
+class EditingStyle;
 class HTMLElement;
 class StyleChange;
 
@@ -46,14 +47,14 @@ class ApplyStyleCommand : public CompositeEditCommand {
 
   static PassRefPtr<ApplyStyleCommand> create(
       Document* document,
-      CSSStyleDeclaration* style,
+      const EditingStyle* style,
       EditAction action = EditActionChangeAttributes,
       EPropertyLevel level = PropertyDefault) {
     return adoptRef(new ApplyStyleCommand(document, style, action, level));
   }
   static PassRefPtr<ApplyStyleCommand> create(
       Document* document,
-      CSSStyleDeclaration* style,
+      const EditingStyle* style,
       const Position& start,
       const Position& end,
       EditAction action = EditActionChangeAttributes,
@@ -69,7 +70,7 @@ class ApplyStyleCommand : public CompositeEditCommand {
   }
   static PassRefPtr<ApplyStyleCommand> create(
       Document* document,
-      CSSStyleDeclaration* style,
+      const EditingStyle* style,
       IsInlineElementToRemoveFunction isInlineElementToRemoveFunction,
       EditAction action = EditActionChangeAttributes) {
     return adoptRef(new ApplyStyleCommand(
@@ -77,26 +78,21 @@ class ApplyStyleCommand : public CompositeEditCommand {
   }
 
  private:
+  ApplyStyleCommand(Document*, const EditingStyle*, EditAction, EPropertyLevel);
   ApplyStyleCommand(Document*,
-                    CSSStyleDeclaration*,
-                    EditAction,
-                    EPropertyLevel);
-  ApplyStyleCommand(Document*,
-                    CSSStyleDeclaration*,
+                    const EditingStyle*,
                     const Position& start,
                     const Position& end,
                     EditAction,
                     EPropertyLevel);
   ApplyStyleCommand(PassRefPtr<Element>, bool removeOnly, EditAction);
   ApplyStyleCommand(Document*,
-                    CSSStyleDeclaration*,
+                    const EditingStyle*,
                     bool (*isInlineElementToRemove)(const Element*),
                     EditAction);
 
   virtual void doApply();
   virtual EditAction editingAction() const;
-
-  CSSMutableStyleDeclaration* style() const { return m_style.get(); }
 
   // style-removal helpers
   bool isStyledInlineElementToRemove(Element*) const;
@@ -180,7 +176,7 @@ class ApplyStyleCommand : public CompositeEditCommand {
   Position startPosition();
   Position endPosition();
 
-  RefPtr<CSSMutableStyleDeclaration> m_style;
+  RefPtr<EditingStyle> m_style;
   EditAction m_editingAction;
   EPropertyLevel m_propertyLevel;
   Position m_start;

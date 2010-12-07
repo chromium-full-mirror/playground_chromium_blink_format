@@ -85,7 +85,7 @@ void RemoveFormatCommand::doApply() {
   RefPtr<EditingStyle> defaultStyle = EditingStyle::create(root);
 
   applyCommandToComposite(ApplyStyleCommand::create(
-      document(), defaultStyle->style(), isElementForRemoveFormatCommand,
+      document(), defaultStyle.get(), isElementForRemoveFormatCommand,
       editingAction()));
 }
 }
