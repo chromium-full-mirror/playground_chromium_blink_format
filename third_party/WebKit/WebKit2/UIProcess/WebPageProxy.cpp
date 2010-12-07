@@ -896,8 +896,9 @@ void WebPageProxy::didFailLoadForFrame(uint64_t frameID,
                                               userData.get());
 }
 
-void WebPageProxy::didChangeLocationWithinPageForFrame(
+void WebPageProxy::didSameDocumentNavigationForFrame(
     uint64_t frameID,
+    uint32_t opaqueSameDocumentNavigationType,
     const String& url,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
@@ -907,10 +908,12 @@ void WebPageProxy::didChangeLocationWithinPageForFrame(
     return;
 
   WebFrameProxy* frame = process()->webFrame(frameID);
-  frame->didChangeURLWithoutNavigation(url);
+  frame->didSameDocumentNavigation(url);
 
-  m_loaderClient.didChangeLocationWithinPageForFrame(this, frame,
-                                                     userData.get());
+  m_loaderClient.didSameDocumentNavigationForFrame(
+      this, frame,
+      static_cast<SameDocumentNavigationType>(opaqueSameDocumentNavigationType),
+      userData.get());
 }
 
 void WebPageProxy::didReceiveTitleForFrame(

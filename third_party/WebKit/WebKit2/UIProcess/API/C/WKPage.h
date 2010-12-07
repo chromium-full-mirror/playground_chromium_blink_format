@@ -31,6 +31,7 @@
 #include <WebKit2/WKFindOptions.h>
 #include <WebKit2/WKGeometry.h>
 #include <WebKit2/WKNativeEvent.h>
+#include <WebKit2/WKPageLoadTypes.h>
 
 #ifndef __cplusplus
 #include <stdbool.h>
@@ -39,16 +40,6 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-enum {
-  kWKFrameNavigationTypeLinkClicked = 0,
-  kWKFrameNavigationTypeFormSubmitted = 1,
-  kWKFrameNavigationTypeBackForward = 2,
-  kWKFrameNavigationTypeReload = 3,
-  kWKFrameNavigationTypeFormResubmitted = 4,
-  kWKFrameNavigationTypeOther = 5
-};
-typedef uint32_t WKFrameNavigationType;
 
 // FrameLoad Client
 typedef void (*WKPageDidStartProvisionalLoadForFrameCallback)(
@@ -87,9 +78,10 @@ typedef void (*WKPageDidFailLoadWithErrorForFrameCallback)(
     WKErrorRef error,
     WKTypeRef userData,
     const void* clientInfo);
-typedef void (*WKPageDidChangeLocationWithinPageForFrameCallback)(
+typedef void (*WKPageDidSameDocumentNavigationForFrameCallback)(
     WKPageRef page,
     WKFrameRef frame,
+    WKSameDocumentNavigationType type,
     WKTypeRef userData,
     const void* clientInfo);
 typedef void (*WKPageDidReceiveTitleForFrameCallback)(WKPageRef page,
@@ -167,8 +159,8 @@ struct WKPageLoaderClient {
   WKPageDidFinishDocumentLoadForFrameCallback didFinishDocumentLoadForFrame;
   WKPageDidFinishLoadForFrameCallback didFinishLoadForFrame;
   WKPageDidFailLoadWithErrorForFrameCallback didFailLoadWithErrorForFrame;
-  WKPageDidChangeLocationWithinPageForFrameCallback
-      didChangeLocationWithinPageForFrame;
+  WKPageDidSameDocumentNavigationForFrameCallback
+      didSameDocumentNavigationForFrame;
   WKPageDidReceiveTitleForFrameCallback didReceiveTitleForFrame;
   WKPageDidFirstLayoutForFrameCallback didFirstLayoutForFrame;
   WKPageDidFirstVisuallyNonEmptyLayoutForFrameCallback

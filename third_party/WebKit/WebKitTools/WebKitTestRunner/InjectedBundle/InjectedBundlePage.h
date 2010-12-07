@@ -98,10 +98,11 @@ class InjectedBundlePage {
                                                 double delay,
                                                 double date,
                                                 const void*);
-  static void didChangeLocationWithinPageForFrame(WKBundlePageRef,
-                                                  WKBundleFrameRef,
-                                                  WKTypeRef*,
-                                                  const void*);
+  static void didSameDocumentNavigationForFrame(WKBundlePageRef,
+                                                WKBundleFrameRef,
+                                                WKSameDocumentNavigationType,
+                                                WKTypeRef*,
+                                                const void*);
   static void didHandleOnloadEventsForFrame(WKBundlePageRef,
                                             WKBundleFrameRef,
                                             const void*);
@@ -126,7 +127,8 @@ class InjectedBundlePage {
                                          WKURLRef url,
                                          double delay,
                                          double date);
-  void didChangeLocationWithinPageForFrame(WKBundleFrameRef);
+  void didSameDocumentNavigationForFrame(WKBundleFrameRef,
+                                         WKSameDocumentNavigationType);
   void didFinishDocumentLoadForFrame(WKBundleFrameRef);
   void didHandleOnloadEventsForFrame(WKBundleFrameRef);
   void didDisplayInsecureContentForFrame(WKBundleFrameRef);

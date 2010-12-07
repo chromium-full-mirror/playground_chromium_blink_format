@@ -324,9 +324,10 @@ class WebPageProxy : public APIObject {
   void didFailLoadForFrame(uint64_t frameID,
                            const WebCore::ResourceError&,
                            CoreIPC::ArgumentDecoder*);
-  void didChangeLocationWithinPageForFrame(uint64_t frameID,
-                                           const String&,
-                                           CoreIPC::ArgumentDecoder*);
+  void didSameDocumentNavigationForFrame(uint64_t frameID,
+                                         uint32_t sameDocumentNavigationType,
+                                         const String&,
+                                         CoreIPC::ArgumentDecoder*);
   void didReceiveTitleForFrame(uint64_t frameID,
                                const String&,
                                CoreIPC::ArgumentDecoder*);

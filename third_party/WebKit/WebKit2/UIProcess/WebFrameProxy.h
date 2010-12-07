@@ -99,7 +99,7 @@ class WebFrameProxy : public APIObject {
   void didCommitLoad();
   void didFinishLoad();
   void didFailLoad();
-  void didChangeURLWithoutNavigation(
+  void didSameDocumentNavigation(
       const String&);  // eg. anchor navigation, session state change.
   void didReceiveTitle(const String&);
 

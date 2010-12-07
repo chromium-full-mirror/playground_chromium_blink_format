@@ -27,6 +27,7 @@
 #define WebLoaderClient_h
 
 #include "APIClient.h"
+#include "SameDocumentNavigationType.h"
 #include "WKPage.h"
 #include <wtf/Forward.h>
 
@@ -62,9 +63,10 @@ class WebLoaderClient : public APIClient<WKPageLoaderClient> {
                                     WebFrameProxy*,
                                     const WebCore::ResourceError&,
                                     APIObject*);
-  void didChangeLocationWithinPageForFrame(WebPageProxy*,
-                                           WebFrameProxy*,
-                                           APIObject*);
+  void didSameDocumentNavigationForFrame(WebPageProxy*,
+                                         WebFrameProxy*,
+                                         SameDocumentNavigationType,
+                                         APIObject*);
   void didReceiveTitleForFrame(WebPageProxy*,
                                const String&,
                                WebFrameProxy*,

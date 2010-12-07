@@ -43,10 +43,12 @@ static void didFinishLoadForFrame(WKPageRef,
 }
 
 static bool didChangeLocationWithinPage;
-static void didChangeLocationWithinPageForFrame(WKPageRef,
-                                                WKFrameRef,
-                                                WKTypeRef,
-                                                const void*) {
+static void didSameDocumentNavigationForFrame(WKPageRef,
+                                              WKFrameRef,
+                                              WKSameDocumentNavigationType type,
+                                              WKTypeRef,
+                                              const void*) {
+  TEST_ASSERT(type == kWKSameDocumentNavigationAnchorNavigation);
   didChangeLocationWithinPage = true;
 }
 
@@ -60,8 +62,8 @@ TEST(WebKit2, PageLoadDidChangeLocationWithinPageForFrame) {
   WKPageLoaderClient loaderClient;
   memset(&loaderClient, 0, sizeof(loaderClient));
   loaderClient.didFinishLoadForFrame = didFinishLoadForFrame;
-  loaderClient.didChangeLocationWithinPageForFrame =
-      didChangeLocationWithinPageForFrame;
+  loaderClient.didSameDocumentNavigationForFrame =
+      didSameDocumentNavigationForFrame;
   WKPageSetPageLoaderClient(webView.page(), &loaderClient);
 
   WKRetainPtr<WKURLRef> url(
