@@ -94,7 +94,8 @@ Frame* BindingDOMWindow<Binding>::createWindow(
   request.setHTTPReferrer(referrer);
   FrameLoader::addHTTPOriginIfNeeded(request,
                                      enteredFrame->loader()->outgoingOrigin());
-  FrameLoadRequest frameRequest(request, frameName);
+  FrameLoadRequest frameRequest(callingFrame->document()->securityOrigin(),
+                                request, frameName);
 
   // FIXME: It's much better for client API if a new window starts with a URL,
   // here where we know what URL we are going to open. Unfortunately, this
