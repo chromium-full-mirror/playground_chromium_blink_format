@@ -1854,12 +1854,14 @@ void InspectorController::drawElementTitle(GraphicsContext& context,
 }
 
 void InspectorController::openInInspectedWindow(const String& url) {
-  ResourceRequest request;
-  FrameLoadRequest frameRequest(request, "_blank");
-  bool created;
   Frame* mainFrame = m_inspectedPage->mainFrame();
+
+  FrameLoadRequest request(mainFrame->document()->securityOrigin(),
+                           ResourceRequest(), "_blank");
+
+  bool created;
   WindowFeatures windowFeatures;
-  Frame* newFrame = WebCore::createWindow(mainFrame, mainFrame, frameRequest,
+  Frame* newFrame = WebCore::createWindow(mainFrame, mainFrame, request,
                                           windowFeatures, created);
   if (!newFrame)
     return;
@@ -1867,7 +1869,8 @@ void InspectorController::openInInspectedWindow(const String& url) {
   UserGestureIndicator indicator(DefinitelyProcessingUserGesture);
   newFrame->loader()->setOpener(mainFrame);
   newFrame->page()->setOpenedByDOM();
-  newFrame->loader()->changeLocation(newFrame->loader()->completeURL(url), "",
+  newFrame->loader()->changeLocation(mainFrame->document()->securityOrigin(),
+                                     newFrame->loader()->completeURL(url), "",
                                      false, false);
 }
 

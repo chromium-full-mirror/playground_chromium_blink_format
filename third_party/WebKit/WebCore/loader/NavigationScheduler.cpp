@@ -93,8 +93,9 @@ class ScheduledNavigation : public Noncopyable {
 };
 
 class ScheduledURLNavigation : public ScheduledNavigation {
- public:
+ protected:
   ScheduledURLNavigation(double delay,
+                         PassRefPtr<SecurityOrigin> securityOrigin,
                          const String& url,
                          const String& referrer,
                          bool lockHistory,
@@ -106,6 +107,7 @@ class ScheduledURLNavigation : public ScheduledNavigation {
                             lockBackForwardList,
                             duringLoad,
                             isLocationChange),
+        m_securityOrigin(securityOrigin),
         m_url(url),
         m_referrer(referrer),
         m_haveToldClient(false) {}
@@ -114,9 +116,9 @@ class ScheduledURLNavigation : public ScheduledNavigation {
     UserGestureIndicator gestureIndicator(
         wasUserGesture() ? DefinitelyProcessingUserGesture
                          : DefinitelyNotProcessingUserGesture);
-    frame->loader()->changeLocation(KURL(ParsedURLString, m_url), m_referrer,
-                                    lockHistory(), lockBackForwardList(),
-                                    false);
+    frame->loader()->changeLocation(
+        m_securityOrigin, KURL(ParsedURLString, m_url), m_referrer,
+        lockHistory(), lockBackForwardList(), false);
   }
 
   virtual void didStartTimer(Frame* frame, Timer<NavigationScheduler>* timer) {
@@ -134,10 +136,12 @@ class ScheduledURLNavigation : public ScheduledNavigation {
     frame->loader()->clientRedirectCancelledOrFinished(newLoadInProgress);
   }
 
+  SecurityOrigin* securityOrigin() const { return m_securityOrigin.get(); }
   String url() const { return m_url; }
   String referrer() const { return m_referrer; }
 
  private:
+  RefPtr<SecurityOrigin> m_securityOrigin;
   String m_url;
   String m_referrer;
   bool m_haveToldClient;
@@ -146,10 +150,12 @@ class ScheduledURLNavigation : public ScheduledNavigation {
 class ScheduledRedirect : public ScheduledURLNavigation {
  public:
   ScheduledRedirect(double delay,
+                    PassRefPtr<SecurityOrigin> securityOrigin,
                     const String& url,
                     bool lockHistory,
                     bool lockBackForwardList)
       : ScheduledURLNavigation(delay,
+                               securityOrigin,
                                url,
                                String(),
                                lockHistory,
@@ -166,12 +172,14 @@ class ScheduledRedirect : public ScheduledURLNavigation {
 
 class ScheduledLocationChange : public ScheduledURLNavigation {
  public:
-  ScheduledLocationChange(const String& url,
+  ScheduledLocationChange(PassRefPtr<SecurityOrigin> securityOrigin,
+                          const String& url,
                           const String& referrer,
                           bool lockHistory,
                           bool lockBackForwardList,
                           bool duringLoad)
       : ScheduledURLNavigation(0.0,
+                               securityOrigin,
                                url,
                                referrer,
                                lockHistory,
@@ -182,14 +190,24 @@ class ScheduledLocationChange : public ScheduledURLNavigation {
 
 class ScheduledRefresh : public ScheduledURLNavigation {
  public:
-  ScheduledRefresh(const String& url, const String& referrer)
-      : ScheduledURLNavigation(0.0, url, referrer, true, true, false, true) {}
+  ScheduledRefresh(PassRefPtr<SecurityOrigin> securityOrigin,
+                   const String& url,
+                   const String& referrer)
+      : ScheduledURLNavigation(0.0,
+                               securityOrigin,
+                               url,
+                               referrer,
+                               true,
+                               true,
+                               false,
+                               true) {}
 
   virtual void fire(Frame* frame) {
     UserGestureIndicator gestureIndicator(
         wasUserGesture() ? DefinitelyProcessingUserGesture
                          : DefinitelyNotProcessingUserGesture);
-    frame->loader()->changeLocation(KURL(ParsedURLString, url()), referrer(),
+    frame->loader()->changeLocation(securityOrigin(),
+                                    KURL(ParsedURLString, url()), referrer(),
                                     lockHistory(), lockBackForwardList(), true);
   }
 };
@@ -251,10 +269,11 @@ class ScheduledFormSubmission : public ScheduledNavigation {
     // avoid this by targeting
     // without leaving a time window. If we fail the check just silently drop
     // the form submission.
-    if (!m_submission->state()->sourceFrame()->loader()->shouldAllowNavigation(
-            frame))
+    Frame* requestingFrame = m_submission->state()->sourceFrame();
+    if (!requestingFrame->loader()->shouldAllowNavigation(frame))
       return;
-    FrameLoadRequest frameRequest;
+    FrameLoadRequest frameRequest(
+        requestingFrame->document()->securityOrigin());
     m_submission->populateFrameLoadRequest(frameRequest);
     frame->loader()->loadFrameRequest(
         frameRequest, lockHistory(), lockBackForwardList(),
@@ -309,7 +328,8 @@ void NavigationScheduler::scheduleRedirect(double delay, const String& url) {
 
   // We want a new back/forward list item if the refresh timeout is > 1 second.
   if (!m_redirect || delay <= m_redirect->delay())
-    schedule(adoptPtr(new ScheduledRedirect(delay, url, true, delay <= 1)));
+    schedule(adoptPtr(new ScheduledRedirect(
+        delay, m_frame->document()->securityOrigin(), url, true, delay <= 1)));
 }
 
 bool NavigationScheduler::mustLockBackForwardList(Frame* targetFrame) {
@@ -337,10 +357,12 @@ bool NavigationScheduler::mustLockBackForwardList(Frame* targetFrame) {
   return false;
 }
 
-void NavigationScheduler::scheduleLocationChange(const String& url,
-                                                 const String& referrer,
-                                                 bool lockHistory,
-                                                 bool lockBackForwardList) {
+void NavigationScheduler::scheduleLocationChange(
+    PassRefPtr<SecurityOrigin> securityOrigin,
+    const String& url,
+    const String& referrer,
+    bool lockHistory,
+    bool lockBackForwardList) {
   if (!m_frame->page())
     return;
   if (url.isEmpty())
@@ -356,8 +378,8 @@ void NavigationScheduler::scheduleLocationChange(const String& url,
   KURL parsedURL(ParsedURLString, url);
   if (parsedURL.hasFragmentIdentifier() &&
       equalIgnoringFragmentIdentifier(loader->url(), parsedURL)) {
-    loader->changeLocation(loader->completeURL(url), referrer, lockHistory,
-                           lockBackForwardList);
+    loader->changeLocation(securityOrigin, loader->completeURL(url), referrer,
+                           lockHistory, lockBackForwardList);
     return;
   }
 
@@ -365,8 +387,9 @@ void NavigationScheduler::scheduleLocationChange(const String& url,
   // This may happen when a frame changes the location of another frame.
   bool duringLoad = !loader->stateMachine()->committedFirstRealDocumentLoad();
 
-  schedule(adoptPtr(new ScheduledLocationChange(
-      url, referrer, lockHistory, lockBackForwardList, duringLoad)));
+  schedule(adoptPtr(
+      new ScheduledLocationChange(securityOrigin, url, referrer, lockHistory,
+                                  lockBackForwardList, duringLoad)));
 }
 
 void NavigationScheduler::scheduleFormSubmission(
@@ -404,8 +427,9 @@ void NavigationScheduler::scheduleRefresh() {
   if (url.isEmpty())
     return;
 
-  schedule(adoptPtr(new ScheduledRefresh(
-      url.string(), m_frame->loader()->outgoingReferrer())));
+  schedule(adoptPtr(
+      new ScheduledRefresh(m_frame->document()->securityOrigin(), url.string(),
+                           m_frame->loader()->outgoingReferrer())));
 }
 
 void NavigationScheduler::scheduleHistoryNavigation(int steps) {

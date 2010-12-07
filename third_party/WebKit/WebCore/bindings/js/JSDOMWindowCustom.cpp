@@ -594,9 +594,10 @@ void JSDOMWindow::setLocation(ExecState* exec, JSValue value) {
     return;
 
   if (!protocolIsJavaScript(url) || allowsAccessFrom(exec)) {
-    // We want a new history item if this JS was called via a user gesture
+    // We want a new history item if this JS was called via a user gesture.
     frame->navigationScheduler()->scheduleLocationChange(
-        url, lexicalFrame->loader()->outgoingReferrer(),
+        lexicalFrame->document()->securityOrigin(), url,
+        lexicalFrame->loader()->outgoingReferrer(),
         !lexicalFrame->script()->anyPageIsProcessingUserGesture(), false);
   }
 }
@@ -745,12 +746,13 @@ static Frame* createWindow(ExecState* exec,
   ResourceRequest request;
 
   // For whatever reason, Firefox uses the dynamicGlobalObject to determine
-  // the outgoingReferrer.  We replicate that behavior here.
+  // the outgoingReferrer. We replicate that behavior here.
   String referrer = dynamicFrame->loader()->outgoingReferrer();
   request.setHTTPReferrer(referrer);
   FrameLoader::addHTTPOriginIfNeeded(request,
                                      dynamicFrame->loader()->outgoingOrigin());
-  FrameLoadRequest frameRequest(request, frameName);
+  FrameLoadRequest frameRequest(lexicalFrame->document()->securityOrigin(),
+                                request, frameName);
 
   // FIXME: It's much better for client API if a new window starts with a URL,
   // here where we
@@ -790,11 +792,14 @@ static Frame* createWindow(ExecState* exec,
     KURL completedURL =
         url.isEmpty() ? KURL(ParsedURLString, "") : completeURL(exec, url);
     if (created)
-      newFrame->loader()->changeLocation(completedURL, referrer, false, false);
+      newFrame->loader()->changeLocation(
+          lexicalFrame->document()->securityOrigin(), completedURL, referrer,
+          false, false);
     else if (!url.isEmpty())
       newFrame->navigationScheduler()->scheduleLocationChange(
-          completedURL.string(), referrer,
-          !lexicalFrame->script()->anyPageIsProcessingUserGesture(), false);
+          lexicalFrame->document()->securityOrigin(), completedURL.string(),
+          referrer, !lexicalFrame->script()->anyPageIsProcessingUserGesture(),
+          false);
   }
 
   return newFrame;
@@ -862,12 +867,11 @@ JSValue JSDOMWindow::open(ExecState* exec) {
         (!protocolIsJavaScript(completedURL) ||
          (targetedWindow && targetedWindow->allowsAccessFrom(exec)))) {
       // For whatever reason, Firefox uses the dynamicGlobalObject to
-      // determine the outgoingReferrer.  We replicate that behavior
-      // here.
+      // determine the outgoing referrer. We replicate that behavior here.
       String referrer = dynamicFrame->loader()->outgoingReferrer();
 
       frame->navigationScheduler()->scheduleLocationChange(
-          completedURL, referrer,
+          lexicalFrame->document()->securityOrigin(), completedURL, referrer,
           !lexicalFrame->script()->anyPageIsProcessingUserGesture(), false);
     }
     return toJS(exec, frame->domWindow());

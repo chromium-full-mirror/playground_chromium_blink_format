@@ -135,11 +135,12 @@ void ContextMenuController::showContextMenu(Event* event) {
 
 static void openNewWindow(const KURL& urlToLoad, Frame* frame) {
   if (Page* oldPage = frame->page()) {
+    FrameLoadRequest request(
+        frame->document()->securityOrigin(),
+        ResourceRequest(urlToLoad, frame->loader()->outgoingReferrer()));
     WindowFeatures features;
     if (Page* newPage = oldPage->chrome()->createWindow(
-            frame, FrameLoadRequest(ResourceRequest(
-                       urlToLoad, frame->loader()->outgoingReferrer())),
-            features, NavigationAction()))
+            frame, request, features, NavigationAction()))
       newPage->chrome()->show();
   }
 }
@@ -277,8 +278,10 @@ void ContextMenuController::contextMenuItemSelected(ContextMenuItem* item) {
     case ContextMenuItemTagOpenLink:
       if (Frame* targetFrame = result.targetFrame())
         targetFrame->loader()->loadFrameRequest(
-            FrameLoadRequest(ResourceRequest(
-                result.absoluteLinkURL(), frame->loader()->outgoingReferrer())),
+            FrameLoadRequest(
+                frame->document()->securityOrigin(),
+                ResourceRequest(result.absoluteLinkURL(),
+                                frame->loader()->outgoingReferrer())),
             false, false, 0, 0, SendReferrer);
       else
         openNewWindow(result.absoluteLinkURL(), frame);

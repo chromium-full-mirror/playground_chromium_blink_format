@@ -44,9 +44,10 @@ namespace WebCore {
 class FormState;
 class FormSubmission;
 class Frame;
+class ScheduledNavigation;
+class SecurityOrigin;
 
 struct FrameLoadRequest;
-class ScheduledNavigation;
 
 class NavigationScheduler : public Noncopyable {
  public:
@@ -57,7 +58,8 @@ class NavigationScheduler : public Noncopyable {
   bool locationChangePending();
 
   void scheduleRedirect(double delay, const String& url);
-  void scheduleLocationChange(const String& url,
+  void scheduleLocationChange(PassRefPtr<SecurityOrigin>,
+                              const String& url,
                               const String& referrer,
                               bool lockHistory = true,
                               bool lockBackForwardList = true);

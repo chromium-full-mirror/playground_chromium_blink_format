@@ -124,11 +124,15 @@ Frame* BindingDOMWindow<Binding>::createWindow(
       BindingSecurity<Binding>::canAccessFrame(state, newFrame, true)) {
     KURL completedUrl =
         url.isEmpty() ? KURL(ParsedURLString, "") : completeURL(state, url);
-    if (created)
-      newFrame->loader()->changeLocation(completedUrl, referrer, false, false);
-    else if (!url.isEmpty())
+    if (created) {
+      newFrame->loader()->changeLocation(
+          callingFrame->document()->securityOrigin(), completedUrl, referrer,
+          false, false);
+    } else if (!url.isEmpty()) {
       newFrame->navigationScheduler()->scheduleLocationChange(
-          completedUrl.string(), referrer, false, false);
+          callingFrame->document()->securityOrigin(), completedUrl.string(),
+          referrer, false, false);
+    }
   }
 
   return newFrame;
@@ -196,7 +200,8 @@ WebCore::DOMWindow* BindingDOMWindow<Binding>::open(
       String referrer = firstFrame->loader()->outgoingReferrer();
 
       frame->navigationScheduler()->scheduleLocationChange(
-          completedUrl, referrer, false, false);
+          activeFrame->document()->securityOrigin(), completedUrl, referrer,
+          false, false);
     }
     return frame->domWindow();
   }

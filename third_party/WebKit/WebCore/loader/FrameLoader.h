@@ -244,7 +244,8 @@ class FrameLoader : public Noncopyable {
 
   void setDefersLoading(bool);
 
-  void changeLocation(const KURL&,
+  void changeLocation(PassRefPtr<SecurityOrigin>,
+                      const KURL&,
                       const String& referrer,
                       bool lockHistory = true,
                       bool lockBackForwardList = true,
@@ -459,8 +460,7 @@ class FrameLoader : public Noncopyable {
 
   void dispatchDidCommitLoad();
 
-  void urlSelected(const ResourceRequest&,
-                   const String& target,
+  void urlSelected(const FrameLoadRequest&,
                    PassRefPtr<Event>,
                    bool lockHistory,
                    bool lockBackForwardList,

@@ -57,7 +57,8 @@ void BindingFrame<Binding>::navigateIfAllowed(State<Binding>* state,
     return;
   if (!protocolIsJavaScript(url) || state->allowsAccessFromFrame(frame))
     frame->navigationScheduler()->scheduleLocationChange(
-        url.string(), activeFrame->loader()->outgoingReferrer(), lockHistory,
+        activeFrame->document()->securityOrigin(), url.string(),
+        activeFrame->loader()->outgoingReferrer(), lockHistory,
         lockBackForwardList);
 }
 

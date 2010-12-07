@@ -348,8 +348,8 @@ void WebPluginContainerImpl::loadFrameRequest(const WebURLRequest& request,
     WebDataSourceImpl::setNextPluginLoadObserver(observer);
   }
 
-  FrameLoadRequest frameRequest(request.toResourceRequest());
-  frameRequest.setFrameName(target);
+  FrameLoadRequest frameRequest(frame->document()->securityOrigin(),
+                                request.toResourceRequest(), target);
 
   frame->loader()->loadFrameRequest(frameRequest,
                                     false,  // lock history

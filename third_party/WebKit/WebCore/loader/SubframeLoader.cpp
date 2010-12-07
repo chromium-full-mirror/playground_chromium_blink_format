@@ -266,7 +266,8 @@ Frame* SubframeLoader::loadOrRedirectSubframe(
   Frame* frame = ownerElement->contentFrame();
   if (frame)
     frame->navigationScheduler()->scheduleLocationChange(
-        url.string(), m_frame->loader()->outgoingReferrer(), lockHistory,
+        m_frame->document()->securityOrigin(), url.string(),
+        m_frame->loader()->outgoingReferrer(), lockHistory,
         lockBackForwardList);
   else
     frame = loadSubframe(ownerElement, url, frameName,
