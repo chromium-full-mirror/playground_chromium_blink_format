@@ -184,6 +184,13 @@ inline int isfinite(double x) {
   return _finite(x);
 }
 
+// MSVC's math.h does not currently supply log2.
+inline bool log2(double num) {
+  // This constant is roughly M_LN2, which is not provided by default on
+  // Windows.
+  return log(num) / 0.693147180559945309417232121458176568;
+}
+
 // Work around a bug in Win, where atan2(+-infinity, +-infinity) yields NaN
 // instead of specific values.
 inline double wtf_atan2(double x, double y) {
