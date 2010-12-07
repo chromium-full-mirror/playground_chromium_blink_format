@@ -276,6 +276,7 @@ void IndentOutdentCommand::formatSelection(
 void IndentOutdentCommand::formatRange(
     const Position& start,
     const Position& end,
+    const Position&,
     RefPtr<Element>& blockquoteForNextIndent) {
   if (tryIndentingAsListItem(start, end))
     blockquoteForNextIndent = 0;

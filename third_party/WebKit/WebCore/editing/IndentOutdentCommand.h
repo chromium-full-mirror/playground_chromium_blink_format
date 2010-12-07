@@ -57,8 +57,9 @@ class IndentOutdentCommand : public ApplyBlockElementCommand {
 
   void formatSelection(const VisiblePosition& startOfSelection,
                        const VisiblePosition& endOfSelection);
-  void formatRange(const Position&,
-                   const Position&,
+  void formatRange(const Position& start,
+                   const Position& end,
+                   const Position& endOfSelection,
                    RefPtr<Element>& blockquoteForNextIndent);
 
   EIndentType m_typeOfAction;

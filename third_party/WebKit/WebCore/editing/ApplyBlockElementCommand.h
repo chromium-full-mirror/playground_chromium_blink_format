@@ -51,7 +51,8 @@ class ApplyBlockElementCommand : public CompositeEditCommand {
  private:
   virtual void doApply();
   virtual void formatRange(const Position& start,
-                           const Position&,
+                           const Position& end,
+                           const Position& endOfSelection,
                            RefPtr<Element>&) = 0;
   void rangeForParagraphSplittingTextNodesIfNeeded(const VisiblePosition&,
                                                    Position&,
@@ -63,6 +64,7 @@ class ApplyBlockElementCommand : public CompositeEditCommand {
   QualifiedName m_tagName;
   AtomicString m_className;
   AtomicString m_inlineStyle;
+  Position m_endOfLastParagraph;
 };
 }
 
