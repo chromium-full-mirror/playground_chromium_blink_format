@@ -577,7 +577,7 @@ void FrameLoaderClientQt::finishedLoading(DocumentLoader* loader) {
     // to
     // match the behavior on the Mac.
     if (m_hasRepresentation)
-      loader->writer()->setEncoding("", false);
+      loader->frameLoader()->writer()->setEncoding("", false);
     return;
   }
   if (m_pluginView->isPluginView())

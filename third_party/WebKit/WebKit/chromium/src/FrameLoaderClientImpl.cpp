@@ -1061,7 +1061,7 @@ void FrameLoaderClientImpl::finishedLoading(DocumentLoader* dl) {
     // to
     // match the behavior on the Mac.
     if (m_hasRepresentation)
-      dl->writer()->setEncoding("", false);
+      dl->frameLoader()->writer()->setEncoding("", false);
   }
 }
 
