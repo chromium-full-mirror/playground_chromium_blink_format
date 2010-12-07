@@ -34,6 +34,7 @@
 namespace WebCore {
 
 class Event;
+class FormAssociatedElement;
 class FormData;
 class HTMLFormControlElement;
 class HTMLImageElement;
@@ -65,8 +66,8 @@ class HTMLFormElement : public HTMLElement {
 
   // FIXME: Should rename these two functions to say "form control"
   // or "form-associated element" instead of "form element".
-  void registerFormElement(HTMLFormControlElement*);
-  void removeFormElement(HTMLFormControlElement*);
+  void registerFormElement(FormAssociatedElement*);
+  void removeFormElement(FormAssociatedElement*);
   void registerImgElement(HTMLImageElement*);
   void removeImgElement(HTMLImageElement*);
 
@@ -111,7 +112,7 @@ class HTMLFormElement : public HTMLElement {
 
   CheckedRadioButtons& checkedRadioButtons() { return m_checkedRadioButtons; }
 
-  const Vector<HTMLFormControlElement*>& associatedElements() const {
+  const Vector<FormAssociatedElement*>& associatedElements() const {
     return m_associatedElements;
   }
 
@@ -138,13 +139,13 @@ class HTMLFormElement : public HTMLElement {
               bool processingUserGesture,
               FormSubmissionTrigger);
 
-  unsigned formElementIndexWithFormAttribute(HTMLFormControlElement*);
-  unsigned formElementIndex(HTMLFormControlElement*);
+  unsigned formElementIndexWithFormAttribute(Element*);
+  unsigned formElementIndex(FormAssociatedElement*);
   // Returns true if the submission should be proceeded.
   bool validateInteractively(Event*);
   // Validates each of the controls, and stores controls of which 'invalid'
   // event was not canceled to the specified vector.
-  void collectUnhandledInvalidControls(Vector<RefPtr<HTMLFormControlElement>>&);
+  void collectUnhandledInvalidControls(Vector<RefPtr<FormAssociatedElement>>&);
 
   friend class HTMLFormCollection;
 
@@ -159,7 +160,7 @@ class HTMLFormElement : public HTMLElement {
 
   unsigned m_associatedElementsBeforeIndex;
   unsigned m_associatedElementsAfterIndex;
-  Vector<HTMLFormControlElement*> m_associatedElements;
+  Vector<FormAssociatedElement*> m_associatedElements;
   Vector<HTMLImageElement*> m_imageElements;
 
   bool m_wasUserSubmitted;

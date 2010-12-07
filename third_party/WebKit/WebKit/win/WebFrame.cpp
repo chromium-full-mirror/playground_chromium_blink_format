@@ -1096,11 +1096,14 @@ HRESULT WebFrame::elementWithName(BSTR name,
 
   HTMLFormElement* formElement = formElementFromDOMElement(form);
   if (formElement) {
-    const Vector<HTMLFormControlElement*>& elements =
+    const Vector<FormAssociatedElement*>& elements =
         formElement->associatedElements();
     AtomicString targetName((UChar*)name, SysStringLen(name));
     for (unsigned int i = 0; i < elements.size(); i++) {
-      HTMLFormControlElement* elt = elements[i];
+      if (!elements[i]->isFormControlElement())
+        continue;
+      HTMLFormControlElement* elt =
+          static_cast<HTMLFormControlElement*>(elements[i]);
       // Skip option elements, other duds
       if (elt->name() == targetName) {
         *element = DOMElement::createInstance(elt);
@@ -1330,11 +1333,12 @@ HRESULT WebFrame::controlsInForm(IDOMElement* form,
     return E_FAIL;
 
   *cControls = 0;
-  const Vector<HTMLFormControlElement*>& elements =
+  const Vector<FormAssociatedElement*>& elements =
       formElement->associatedElements();
   for (int i = 0; i < count; i++) {
     if (elements.at(i)->isEnumeratable()) {  // Skip option elements, other duds
-      controls[*cControls] = DOMElement::createInstance(elements.at(i));
+      controls[*cControls] =
+          DOMElement::createInstance(toHTMLElement(elements.at(i)));
       (*cControls)++;
     }
   }

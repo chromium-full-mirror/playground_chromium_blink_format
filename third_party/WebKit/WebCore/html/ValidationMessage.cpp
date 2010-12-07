@@ -36,7 +36,7 @@
 namespace WebCore {
 
 ALWAYS_INLINE ValidationMessage::ValidationMessage(
-    HTMLFormControlElement* element)
+    FormAssociatedElement* element)
     : m_element(element) {}
 
 ValidationMessage::~ValidationMessage() {
@@ -44,7 +44,7 @@ ValidationMessage::~ValidationMessage() {
 }
 
 PassOwnPtr<ValidationMessage> ValidationMessage::create(
-    HTMLFormControlElement* element) {
+    FormAssociatedElement* element) {
   return adoptPtr(new ValidationMessage(element));
 }
 
