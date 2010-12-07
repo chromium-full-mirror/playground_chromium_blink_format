@@ -947,6 +947,7 @@ static void addShorthandProperties() {
       CSSPropertyBorderBottom,
       CSSPropertyBorderLeft,
       CSSPropertyBorderColor,
+      CSSPropertyBorderRadius,
       CSSPropertyBorderWidth,
       CSSPropertyBorder,
       CSSPropertyBorderSpacing,
