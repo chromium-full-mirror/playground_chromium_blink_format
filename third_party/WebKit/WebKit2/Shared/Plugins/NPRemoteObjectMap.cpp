@@ -47,7 +47,7 @@ PassRefPtr<NPRemoteObjectMap> NPRemoteObjectMap::create(
 }
 
 NPRemoteObjectMap::NPRemoteObjectMap(CoreIPC::Connection* connection)
-    : m_connection(connection) {}
+    : m_connection(connection), m_isInvalidating(false) {}
 
 NPRemoteObjectMap::~NPRemoteObjectMap() {
   ASSERT(m_npObjectProxies.isEmpty());
@@ -184,6 +184,10 @@ NPVariant NPRemoteObjectMap::npVariantDataToNPVariant(
 }
 
 void NPRemoteObjectMap::invalidate() {
+  ASSERT(!m_isInvalidating);
+
+  m_isInvalidating = true;
+
   Vector<NPObjectMessageReceiver*> messageReceivers;
   copyValuesToVector(m_registeredNPObjects, messageReceivers);
 
@@ -197,6 +201,8 @@ void NPRemoteObjectMap::invalidate() {
        it != end; ++it)
     NPObjectProxy::toNPObjectProxy(*it)->invalidate();
   m_npObjectProxies.clear();
+
+  m_isInvalidating = false;
 }
 
 CoreIPC::SyncReplyMode NPRemoteObjectMap::didReceiveSyncMessage(
