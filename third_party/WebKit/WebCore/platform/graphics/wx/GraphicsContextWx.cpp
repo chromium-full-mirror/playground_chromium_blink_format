@@ -105,10 +105,10 @@ GraphicsContextPlatformPrivate::GraphicsContextPlatformPrivate()
 
 GraphicsContextPlatformPrivate::~GraphicsContextPlatformPrivate() {}
 
-GraphicsContext::GraphicsContext(PlatformGraphicsContext* context)
-    : m_common(createGraphicsContextPrivate()),
-      m_data(new GraphicsContextPlatformPrivate) {
+void GraphicsContext::platformInit(PlatformGraphicsContext* context) {
+  m_data = new GraphicsContextPlatformPrivate;
   setPaintingDisabled(!context);
+
   if (context) {
     // Make sure the context starts in sync with our state.
     setPlatformFillColor(fillColor(), ColorSpaceDeviceRGB);
@@ -121,8 +121,7 @@ GraphicsContext::GraphicsContext(PlatformGraphicsContext* context)
 #endif
 }
 
-GraphicsContext::~GraphicsContext() {
-  destroyGraphicsContextPrivate(m_common);
+void GraphicsContext::platformDestroy() {
   delete m_data;
 }
 

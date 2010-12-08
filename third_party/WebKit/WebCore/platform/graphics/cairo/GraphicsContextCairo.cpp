@@ -41,7 +41,6 @@
 #include "FloatRect.h"
 #include "Font.h"
 #include "GraphicsContextPlatformPrivateCairo.h"
-#include "GraphicsContextPrivate.h"
 #include "OwnPtrCairo.h"
 #include "IntRect.h"
 #include "NotImplemented.h"
@@ -69,47 +68,47 @@ using namespace std;
 
 namespace WebCore {
 
-static inline void setPlatformFill(GraphicsContext* context,
-                                   cairo_t* cr,
-                                   GraphicsContextPrivate* gcp) {
+static inline void setPlatformFill(GraphicsContext* context, cairo_t* cr) {
   cairo_pattern_t* pattern = 0;
   cairo_save(cr);
-  if (gcp->state.fillPattern) {
+
+  const GraphicsContextState& state = context->state();
+  if (state.fillPattern) {
     AffineTransform affine;
-    pattern = gcp->state.fillPattern->createPlatformPattern(affine);
+    pattern = state.fillPattern->createPlatformPattern(affine);
     cairo_set_source(cr, pattern);
-  } else if (gcp->state.fillGradient)
-    cairo_set_source(cr, gcp->state.fillGradient->platformGradient());
+  } else if (state.fillGradient)
+    cairo_set_source(cr, state.fillGradient->platformGradient());
   else
     setSourceRGBAFromColor(cr, context->fillColor());
   cairo_clip_preserve(cr);
-  cairo_paint_with_alpha(cr, gcp->state.globalAlpha);
+  cairo_paint_with_alpha(cr, state.globalAlpha);
   cairo_restore(cr);
   if (pattern)
     cairo_pattern_destroy(pattern);
 }
 
-static inline void setPlatformStroke(GraphicsContext* context,
-                                     cairo_t* cr,
-                                     GraphicsContextPrivate* gcp) {
+static inline void setPlatformStroke(GraphicsContext* context, cairo_t* cr) {
   cairo_pattern_t* pattern = 0;
   cairo_save(cr);
-  if (gcp->state.strokePattern) {
+
+  const GraphicsContextState& state = context->state();
+  if (state.strokePattern) {
     AffineTransform affine;
-    pattern = gcp->state.strokePattern->createPlatformPattern(affine);
+    pattern = state.strokePattern->createPlatformPattern(affine);
     cairo_set_source(cr, pattern);
-  } else if (gcp->state.strokeGradient)
-    cairo_set_source(cr, gcp->state.strokeGradient->platformGradient());
+  } else if (state.strokeGradient)
+    cairo_set_source(cr, state.strokeGradient->platformGradient());
   else {
     Color strokeColor = colorWithOverrideAlpha(
         context->strokeColor().rgb(),
-        context->strokeColor().alpha() / 255.f * gcp->state.globalAlpha);
+        context->strokeColor().alpha() / 255.f * state.globalAlpha);
     setSourceRGBAFromColor(cr, strokeColor);
   }
-  if (gcp->state.globalAlpha < 1.0f &&
-      (gcp->state.strokePattern || gcp->state.strokeGradient)) {
+  if (state.globalAlpha < 1.0f &&
+      (state.strokePattern || state.strokeGradient)) {
     cairo_push_group(cr);
-    cairo_paint_with_alpha(cr, gcp->state.globalAlpha);
+    cairo_paint_with_alpha(cr, state.globalAlpha);
     cairo_pop_group_to_source(cr);
   }
   cairo_stroke_preserve(cr);
@@ -140,7 +139,6 @@ static void addConvexPolygonToContext(cairo_t* context,
 enum PathDrawingStyle { Fill = 1, Stroke = 2, FillAndStroke = Fill + Stroke };
 
 static inline void drawPathShadow(GraphicsContext* context,
-                                  GraphicsContextPrivate* contextPrivate,
                                   PathDrawingStyle drawingStyle) {
   ContextShadow* shadow = context->contextShadow();
   ASSERT(shadow);
@@ -177,43 +175,39 @@ static inline void drawPathShadow(GraphicsContext* context,
   cairo_append_path(shadowContext, path.get());
 
   if (drawingStyle & Fill)
-    setPlatformFill(context, shadowContext, contextPrivate);
+    setPlatformFill(context, shadowContext);
   if (drawingStyle & Stroke)
-    setPlatformStroke(context, shadowContext, contextPrivate);
+    setPlatformStroke(context, shadowContext);
 
   shadow->endShadowLayer(cairoContext);
 }
 
 static void fillCurrentCairoPath(GraphicsContext* context,
-                                 GraphicsContextPrivate* gcp,
                                  cairo_t* cairoContext) {
   cairo_set_fill_rule(cairoContext, context->fillRule() == RULE_EVENODD
                                         ? CAIRO_FILL_RULE_EVEN_ODD
                                         : CAIRO_FILL_RULE_WINDING);
-  drawPathShadow(context, gcp, Fill);
+  drawPathShadow(context, Fill);
 
-  setPlatformFill(context, cairoContext, gcp);
+  setPlatformFill(context, cairoContext);
   cairo_new_path(cairoContext);
 }
 
 static void strokeCurrentCairoPath(GraphicsContext* context,
-                                   GraphicsContextPrivate* gcp,
                                    cairo_t* cairoContext) {
-  drawPathShadow(context, gcp, Stroke);
-  setPlatformStroke(context, cairoContext, gcp);
+  drawPathShadow(context, Stroke);
+  setPlatformStroke(context, cairoContext);
   cairo_new_path(cairoContext);
 }
 
-GraphicsContext::GraphicsContext(PlatformGraphicsContext* cr)
-    : m_common(createGraphicsContextPrivate()),
-      m_data(new GraphicsContextPlatformPrivate) {
+void GraphicsContext::platformInit(PlatformGraphicsContext* cr) {
+  m_data = new GraphicsContextPlatformPrivate;
   m_data->cr = cairo_reference(cr);
   m_data->syncContext(cr);
   setPaintingDisabled(!cr);
 }
 
-GraphicsContext::~GraphicsContext() {
-  destroyGraphicsContextPrivate(m_common);
+void GraphicsContext::platformDestroy() {
   delete m_data;
 }
 
@@ -549,7 +543,7 @@ void GraphicsContext::fillPath(const Path& path) {
 
   cairo_t* cr = m_data->cr;
   setPathOnCairoContext(cr, path.platformPath()->context());
-  fillCurrentCairoPath(this, m_common, cr);
+  fillCurrentCairoPath(this, cr);
 }
 
 void GraphicsContext::strokePath(const Path& path) {
@@ -558,7 +552,7 @@ void GraphicsContext::strokePath(const Path& path) {
 
   cairo_t* cr = m_data->cr;
   setPathOnCairoContext(cr, path.platformPath()->context());
-  strokeCurrentCairoPath(this, m_common, cr);
+  strokeCurrentCairoPath(this, cr);
 }
 
 void GraphicsContext::fillRect(const FloatRect& rect) {
@@ -568,7 +562,7 @@ void GraphicsContext::fillRect(const FloatRect& rect) {
   cairo_t* cr = m_data->cr;
   cairo_save(cr);
   cairo_rectangle(cr, rect.x(), rect.y(), rect.width(), rect.height());
-  fillCurrentCairoPath(this, m_common, cr);
+  fillCurrentCairoPath(this, cr);
   cairo_restore(cr);
 }
 
@@ -880,11 +874,11 @@ void GraphicsContext::setPlatformShadow(FloatSize const& size,
                                         ColorSpace) {
   // Cairo doesn't support shadows natively, they are drawn manually in the
   // draw* functions
-  if (m_common->state.shadowsIgnoreTransforms) {
+  if (m_state.shadowsIgnoreTransforms) {
     // Meaning that this graphics context is associated with a
     // CanvasRenderingContext
     // We flip the height since CG and HTML5 Canvas have opposite Y axis
-    m_common->state.shadowOffset = FloatSize(size.width(), -size.height());
+    m_state.shadowOffset = FloatSize(size.width(), -size.height());
     m_data->shadow =
         ContextShadow(color, blur, FloatSize(size.width(), -size.height()));
   } else
@@ -943,7 +937,7 @@ void GraphicsContext::strokeRect(const FloatRect& rect, float width) {
   cairo_save(cr);
   cairo_rectangle(cr, rect.x(), rect.y(), rect.width(), rect.height());
   cairo_set_line_width(cr, width);
-  strokeCurrentCairoPath(this, m_common, cr);
+  strokeCurrentCairoPath(this, cr);
   cairo_restore(cr);
 }
 
@@ -997,11 +991,11 @@ void GraphicsContext::setMiterLimit(float miter) {
 }
 
 void GraphicsContext::setAlpha(float alpha) {
-  m_common->state.globalAlpha = alpha;
+  m_state.globalAlpha = alpha;
 }
 
 float GraphicsContext::getAlpha() {
-  return m_common->state.globalAlpha;
+  return m_state.globalAlpha;
 }
 
 void GraphicsContext::setCompositeOperation(CompositeOperator op) {

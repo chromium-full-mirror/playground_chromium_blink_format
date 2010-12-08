@@ -31,7 +31,6 @@
 #include "AffineTransform.h"
 #include "FloatConversion.h"
 #include "GraphicsContextPlatformPrivateCG.h"
-#include "GraphicsContextPrivate.h"
 #include "ImageBuffer.h"
 #include "KURL.h"
 #include "Path.h"
@@ -112,9 +111,8 @@ CGColorSpaceRef linearRGBColorSpaceRef() {
 #endif
 }
 
-GraphicsContext::GraphicsContext(CGContextRef cgContext)
-    : m_common(createGraphicsContextPrivate()),
-      m_data(new GraphicsContextPlatformPrivate(cgContext)) {
+void GraphicsContext::platformInit(CGContextRef cgContext) {
+  m_data = new GraphicsContextPlatformPrivate(cgContext);
   setPaintingDisabled(!cgContext);
   if (cgContext) {
     // Make sure the context starts in sync with our state.
@@ -123,8 +121,7 @@ GraphicsContext::GraphicsContext(CGContextRef cgContext)
   }
 }
 
-GraphicsContext::~GraphicsContext() {
-  destroyGraphicsContextPrivate(m_common);
+void GraphicsContext::platformDestroy() {
   delete m_data;
 }
 
@@ -471,7 +468,7 @@ void GraphicsContext::applyStrokePattern() {
   CGContextRef cgContext = platformContext();
 
   RetainPtr<CGPatternRef> platformPattern(
-      AdoptCF, m_common->state.strokePattern->createPlatformPattern(getCTM()));
+      AdoptCF, m_state.strokePattern->createPlatformPattern(getCTM()));
   if (!platformPattern)
     return;
 
@@ -487,7 +484,7 @@ void GraphicsContext::applyFillPattern() {
   CGContextRef cgContext = platformContext();
 
   RetainPtr<CGPatternRef> platformPattern(
-      AdoptCF, m_common->state.fillPattern->createPlatformPattern(getCTM()));
+      AdoptCF, m_state.fillPattern->createPlatformPattern(getCTM()));
   if (!platformPattern)
     return;
 
@@ -533,7 +530,7 @@ void GraphicsContext::drawPath(const Path& path) {
     return;
 
   CGContextRef context = platformContext();
-  const GraphicsContextState& state = m_common->state;
+  const GraphicsContextState& state = m_state;
 
   if (state.fillGradient || state.strokeGradient) {
     // We don't have any optimized way to fill & stroke a path using gradients
@@ -573,20 +570,19 @@ void GraphicsContext::fillPath(const Path& path) {
   CGContextBeginPath(context);
   CGContextAddPath(context, path.platformPath());
 
-  if (m_common->state.fillGradient) {
+  if (m_state.fillGradient) {
     CGContextSaveGState(context);
     if (fillRule() == RULE_EVENODD)
       CGContextEOClip(context);
     else
       CGContextClip(context);
-    CGContextConcatCTM(context,
-                       m_common->state.fillGradient->gradientSpaceTransform());
-    m_common->state.fillGradient->paint(this);
+    CGContextConcatCTM(context, m_state.fillGradient->gradientSpaceTransform());
+    m_state.fillGradient->paint(this);
     CGContextRestoreGState(context);
     return;
   }
 
-  if (m_common->state.fillPattern)
+  if (m_state.fillPattern)
     applyFillPattern();
   fillPathWithFillRule(context, fillRule());
 }
@@ -600,18 +596,18 @@ void GraphicsContext::strokePath(const Path& path) {
   CGContextBeginPath(context);
   CGContextAddPath(context, path.platformPath());
 
-  if (m_common->state.strokeGradient) {
+  if (m_state.strokeGradient) {
     CGContextSaveGState(context);
     CGContextReplacePathWithStrokedPath(context);
     CGContextClip(context);
-    CGContextConcatCTM(
-        context, m_common->state.strokeGradient->gradientSpaceTransform());
-    m_common->state.strokeGradient->paint(this);
+    CGContextConcatCTM(context,
+                       m_state.strokeGradient->gradientSpaceTransform());
+    m_state.strokeGradient->paint(this);
     CGContextRestoreGState(context);
     return;
   }
 
-  if (m_common->state.strokePattern)
+  if (m_state.strokePattern)
     applyStrokePattern();
   CGContextStrokePath(context);
 }
@@ -622,17 +618,16 @@ void GraphicsContext::fillRect(const FloatRect& rect) {
 
   CGContextRef context = platformContext();
 
-  if (m_common->state.fillGradient) {
+  if (m_state.fillGradient) {
     CGContextSaveGState(context);
     CGContextClipToRect(context, rect);
-    CGContextConcatCTM(context,
-                       m_common->state.fillGradient->gradientSpaceTransform());
-    m_common->state.fillGradient->paint(this);
+    CGContextConcatCTM(context, m_state.fillGradient->gradientSpaceTransform());
+    m_state.fillGradient->paint(this);
     CGContextRestoreGState(context);
     return;
   }
 
-  if (m_common->state.fillPattern)
+  if (m_state.fillPattern)
     applyFillPattern();
   CGContextFillRect(context, rect);
 }
@@ -768,7 +763,7 @@ void GraphicsContext::setPlatformShadow(const FloatSize& offset,
   CGFloat blurRadius = blur;
   CGContextRef context = platformContext();
 
-  if (!m_common->state.shadowsIgnoreTransforms) {
+  if (!m_state.shadowsIgnoreTransforms) {
     CGAffineTransform userToBaseCTM = wkGetUserToBaseCTM(context);
 
     CGFloat A =
@@ -847,18 +842,18 @@ void GraphicsContext::strokeRect(const FloatRect& r, float lineWidth) {
 
   CGContextRef context = platformContext();
 
-  if (m_common->state.strokeGradient) {
+  if (m_state.strokeGradient) {
     CGContextSaveGState(context);
     setStrokeThickness(lineWidth);
     CGContextAddRect(context, r);
     CGContextReplacePathWithStrokedPath(context);
     CGContextClip(context);
-    m_common->state.strokeGradient->paint(this);
+    m_state.strokeGradient->paint(this);
     CGContextRestoreGState(context);
     return;
   }
 
-  if (m_common->state.strokePattern)
+  if (m_state.strokePattern)
     applyStrokePattern();
   CGContextStrokeRectWithWidth(context, r, lineWidth);
 }

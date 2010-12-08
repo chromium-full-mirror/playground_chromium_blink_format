@@ -28,7 +28,6 @@
 #include "GDIExtras.h"
 #include "GlyphBuffer.h"
 #include "Gradient.h"
-#include "GraphicsContextPrivate.h"
 #include "NotImplemented.h"
 #include "Path.h"
 #include "PlatformPathWinCE.h"
@@ -605,12 +604,11 @@ class ScopeDCProvider : Noncopyable {
   unsigned m_key;
 };
 
-GraphicsContext::GraphicsContext(PlatformGraphicsContext* dc)
-    : m_common(createGraphicsContextPrivate()),
-      m_data(new GraphicsContextPlatformPrivate(dc)) {}
+void GraphicsContext::platformInit(PlatformGraphicsContext* dc) {
+  m_data = new GraphicsContextPlatformPrivate(dc);
+}
 
-GraphicsContext::~GraphicsContext() {
-  destroyGraphicsContextPrivate(m_common);
+void GraphicsContext::platformDestroy() {
   delete m_data;
 }
 
@@ -1346,8 +1344,8 @@ Color gradientAverageColor(const Gradient* gradient) {
 }
 
 void GraphicsContext::fillPath(const Path& path) {
-  Color c = m_common->state.fillGradient
-                ? gradientAverageColor(m_common->state.fillGradient.get())
+  Color c = m_state.fillGradient
+                ? gradientAverageColor(m_state.fillGradient.get())
                 : fillColor();
 
   if (!c.alpha() || !m_data->m_opacity)
@@ -1516,8 +1514,8 @@ AffineTransform GraphicsContext::getCTM() const {
 void GraphicsContext::fillRect(const FloatRect& rect) {
   savePlatformState();
 
-  if (m_common->state.fillGradient)
-    fillRect(rect, m_common->state.fillGradient.get());
+  if (m_state.fillGradient)
+    fillRect(rect, m_state.fillGradient.get());
   else
     fillRect(rect, fillColor(), ColorSpaceDeviceRGB);
 
