@@ -915,6 +915,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::needsSiteSpecificQuirksKey()));
   settings->setJavaScriptCanOpenWindowsAutomatically(store.getBoolValueForKey(
       WebPreferencesKey::javaScriptCanOpenWindowsAutomaticallyKey()));
+  settings->setForceFTPDirectoryListings(store.getBoolValueForKey(
+      WebPreferencesKey::forceFTPDirectoryListingsKey()));
   settings->setMinimumFontSize(
       store.getUInt32ValueForKey(WebPreferencesKey::minimumFontSizeKey()));
   settings->setMinimumLogicalFontSize(store.getUInt32ValueForKey(

@@ -66,7 +66,10 @@ namespace WebKit {
                                 compositingBordersVisible, Bool, bool, false)  \
                               macro(CompositingRepaintCountersVisible,         \
                                     compositingRepaintCountersVisible, Bool,   \
-                                    bool, false)
+                                    bool, false)                               \
+                                  macro(ForceFTPDirectoryListings,             \
+                                        forceFTPDirectoryListings, Bool, bool, \
+                                        false)
 
 #define FOR_EACH_WEBKIT_UINT32_PREFERENCE(macro)                               \
   macro(FontSmoothingLevel, fontSmoothingLevel, UInt32, uint32_t,              \
@@ -107,7 +110,8 @@ namespace WebKit {
 #define FOR_EACH_WEBKIT_STRING_PREFERENCE(macro)                          \
   FOR_EACH_WEBKIT_FONT_FAMILY_PREFERENCE(macro)                           \
   macro(DefaultTextEncodingName, defaultTextEncodingName, String, String, \
-        "ISO-8859-1")
+        "ISO-8859-1") macro(FTPDirectoryTemplatePath,                     \
+                            ftpDirectoryTemplatePath, String, String, "")
 
 #define FOR_EACH_WEBKIT_PREFERENCE(macro)  \
   FOR_EACH_WEBKIT_BOOL_PREFERENCE(macro)   \
