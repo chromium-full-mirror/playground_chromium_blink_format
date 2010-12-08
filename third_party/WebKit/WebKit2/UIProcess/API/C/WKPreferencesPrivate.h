@@ -82,7 +82,7 @@ WK_EXPORT void WKPreferencesSetFTPDirectoryTemplatePath(
     WKPreferencesRef preferences,
     WKStringRef path);
 WK_EXPORT WKStringRef
-WKPreferencesGetFTPDirectoryTemplatePath(WKPreferencesRef preferences);
+WKPreferencesCopyFTPDirectoryTemplatePath(WKPreferencesRef preferences);
 
 #ifdef __cplusplus
 }

@@ -343,7 +343,7 @@ void WKPreferencesSetFTPDirectoryTemplatePath(WKPreferencesRef preferencesRef,
   toImpl(preferencesRef)->setFTPDirectoryTemplatePath(toWTFString(pathRef));
 }
 
-WKStringRef WKPreferencesGetFTPDirectoryTemplatePath(
+WKStringRef WKPreferencesCopyFTPDirectoryTemplatePath(
     WKPreferencesRef preferencesRef) {
   return toCopiedAPI(toImpl(preferencesRef)->ftpDirectoryTemplatePath());
 }
