@@ -40,9 +40,7 @@
 #include "TranslateTransformOperation.h"
 #include <QuartzCore/QuartzCore.h>
 #include <limits.h>
-#include <objc/objc-auto.h>
 #include <wtf/CurrentTime.h>
-#include <wtf/UnusedParam.h>
 #include <wtf/text/StringConcatenate.h>
 
 using namespace std;
@@ -2206,10 +2204,7 @@ void GraphicsLayerCA::updateContentsTransform() {
     CGAffineTransform contentsTransform = CGAffineTransformMakeScale(1, -1);
     contentsTransform = CGAffineTransformTranslate(
         contentsTransform, 0, -m_layer->bounds().size().height());
-    TransformationMatrix transform3D(
-        contentsTransform.a, contentsTransform.b, contentsTransform.c,
-        contentsTransform.d, contentsTransform.tx, contentsTransform.ty);
-    m_layer->setContentsTransform(TransformationMatrix(transform3D));
+    m_layer->setContentsTransform(TransformationMatrix(contentsTransform));
   }
 #endif
 }
@@ -2269,8 +2264,8 @@ void GraphicsLayerCA::ensureCloneLayers(
     RefPtr<PlatformCALayer>& structuralLayer,
     RefPtr<PlatformCALayer>& contentsLayer,
     CloneLevel cloneLevel) {
-  structuralLayer = nil;
-  contentsLayer = nil;
+  structuralLayer = 0;
+  contentsLayer = 0;
 
   if (!m_layerClones)
     m_layerClones = new LayerMap;
@@ -2341,7 +2336,7 @@ PassRefPtr<PlatformCALayer> GraphicsLayerCA::fetchCloneLayers(
     // We are a replica being asked for clones of our layers.
     RefPtr<PlatformCALayer> replicaRoot = replicatedLayerRoot(replicaState);
     if (!replicaRoot)
-      return nil;
+      return 0;
 
     if (structuralLayer) {
       structuralLayer->insertSublayer(replicaRoot.get(), 0);
