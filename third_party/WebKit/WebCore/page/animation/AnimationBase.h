@@ -31,6 +31,7 @@
 
 #include "RenderStyleConstants.h"
 #include <wtf/HashMap.h>
+#include <wtf/HashSet.h>
 #include <wtf/text/AtomicString.h>
 
 namespace WebCore {
@@ -211,6 +212,8 @@ class AnimationBase : public RefCounted<AnimationBase> {
 #if USE(ACCELERATED_COMPOSITING)
   static bool animationOfPropertyIsAccelerated(int prop);
 #endif
+
+  static HashSet<int> animatableShorthandsAffectingProperty(int property);
 
  protected:
   virtual void overrideAnimations() {}
