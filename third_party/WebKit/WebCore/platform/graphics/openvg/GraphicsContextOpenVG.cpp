@@ -21,6 +21,7 @@
 #include "GraphicsContext.h"
 
 #include "AffineTransform.h"
+#include "GraphicsContextPrivate.h"
 #include "KURL.h"
 #include "NotImplemented.h"
 #include "PainterOpenVG.h"
@@ -46,12 +47,14 @@ class GraphicsContextPlatformPrivate : public PainterOpenVG {
       : PainterOpenVG(surface) {}
 };
 
-void GraphicsContext::platformInit(SurfaceOpenVG* surface) {
-  m_data = surface ? new GraphicsContextPlatformPrivate(surface) : 0;
+GraphicsContext::GraphicsContext(SurfaceOpenVG* surface)
+    : m_common(createGraphicsContextPrivate()),
+      m_data(surface ? new GraphicsContextPlatformPrivate(surface) : 0) {
   setPaintingDisabled(!surface);
 }
 
-void GraphicsContext::platformDestroy() {
+GraphicsContext::~GraphicsContext() {
+  destroyGraphicsContextPrivate(m_common);
   delete m_data;
 }
 
@@ -131,14 +134,14 @@ void GraphicsContext::fillPath(const Path& path) {
   if (paintingDisabled())
     return;
 
-  m_data->drawPath(path, VG_FILL_PATH, m_state.fillRule);
+  m_data->drawPath(path, VG_FILL_PATH, m_common->state.fillRule);
 }
 
 void GraphicsContext::strokePath(const Path& path) {
   if (paintingDisabled())
     return;
 
-  m_data->drawPath(path, VG_STROKE_PATH, m_state.fillRule);
+  m_data->drawPath(path, VG_STROKE_PATH, m_common->state.fillRule);
 }
 
 void GraphicsContext::fillRect(const FloatRect& rect) {
@@ -363,7 +366,8 @@ void GraphicsContext::clip(const Path& path) {
   if (paintingDisabled())
     return;
 
-  m_data->clipPath(path, PainterOpenVG::IntersectClip, m_state.fillRule);
+  m_data->clipPath(path, PainterOpenVG::IntersectClip,
+                   m_common->state.fillRule);
 }
 
 void GraphicsContext::canvasClip(const Path& path) {
@@ -374,7 +378,7 @@ void GraphicsContext::clipOut(const Path& path) {
   if (paintingDisabled())
     return;
 
-  m_data->clipPath(path, PainterOpenVG::SubtractClip, m_state.fillRule);
+  m_data->clipPath(path, PainterOpenVG::SubtractClip, m_common->state.fillRule);
 }
 
 void GraphicsContext::scale(const FloatSize& scaleFactors) {
@@ -404,7 +408,7 @@ void GraphicsContext::clipOut(const IntRect& rect) {
 
   Path path;
   path.addRect(rect);
-  m_data->clipPath(path, PainterOpenVG::SubtractClip, m_state.fillRule);
+  m_data->clipPath(path, PainterOpenVG::SubtractClip, m_common->state.fillRule);
 }
 
 void GraphicsContext::clipToImageBuffer(const FloatRect& rect,
@@ -428,7 +432,8 @@ void GraphicsContext::addInnerRoundedRectClip(const IntRect& rect,
                             rect.width() - (thickness * 2),
                             rect.height() - (thickness * 2)));
 
-  m_data->clipPath(path, PainterOpenVG::IntersectClip, m_state.fillRule);
+  m_data->clipPath(path, PainterOpenVG::IntersectClip,
+                   m_common->state.fillRule);
 }
 
 void GraphicsContext::concatCTM(const AffineTransform& transformation) {

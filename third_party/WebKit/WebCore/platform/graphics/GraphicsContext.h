@@ -30,11 +30,9 @@
 #include "ColorSpace.h"
 #include "DashArray.h"
 #include "FloatRect.h"
-#include "Gradient.h"
 #include "Image.h"
 #include "IntRect.h"
 #include "Path.h"
-#include "Pattern.h"
 #include "TextDirection.h"
 #include <wtf/Noncopyable.h>
 #include <wtf/PassOwnPtr.h>
@@ -119,9 +117,12 @@ class AffineTransform;
 class DrawingBuffer;
 class Font;
 class Generator;
+class Gradient;
 class GraphicsContextPlatformPrivate;
+class GraphicsContextPrivate;
 class ImageBuffer;
 class KURL;
+class Pattern;
 class SharedGraphicsContext3D;
 class TextRun;
 
@@ -141,58 +142,6 @@ enum InterpolationQuality {
   InterpolationLow,
   InterpolationMedium,
   InterpolationHigh
-};
-
-struct GraphicsContextState {
-  GraphicsContextState()
-      : strokeThickness(0),
-        shadowBlur(0)
-#if PLATFORM(CAIRO)
-        ,
-        globalAlpha(1)
-#endif
-        ,
-        textDrawingMode(TextModeFill),
-        strokeColor(Color::black),
-        fillColor(Color::black),
-        strokeStyle(SolidStroke),
-        fillRule(RULE_NONZERO),
-        strokeColorSpace(ColorSpaceDeviceRGB),
-        fillColorSpace(ColorSpaceDeviceRGB),
-        shouldAntialias(true),
-        paintingDisabled(false),
-        shadowsIgnoreTransforms(false) {
-  }
-
-  RefPtr<Gradient> strokeGradient;
-  RefPtr<Pattern> strokePattern;
-
-  RefPtr<Gradient> fillGradient;
-  RefPtr<Pattern> fillPattern;
-
-  FloatSize shadowOffset;
-
-  float strokeThickness;
-  float shadowBlur;
-
-#if PLATFORM(CAIRO)
-  float globalAlpha;
-#endif
-  TextDrawingModeFlags textDrawingMode;
-
-  Color strokeColor;
-  Color fillColor;
-  Color shadowColor;
-
-  StrokeStyle strokeStyle;
-  WindRule fillRule;
-
-  ColorSpace strokeColorSpace;
-  ColorSpace fillColorSpace;
-
-  bool shouldAntialias;
-  bool paintingDisabled;
-  bool shadowsIgnoreTransforms;
 };
 
 class GraphicsContext : public Noncopyable {
@@ -234,8 +183,6 @@ class GraphicsContext : public Noncopyable {
 
   void setShouldAntialias(bool);
   bool shouldAntialias() const;
-
-  const GraphicsContextState& state() const;
 
 #if PLATFORM(CG)
   void applyStrokePattern();
@@ -507,7 +454,7 @@ class GraphicsContext : public Noncopyable {
                        int width,
                        int height);
 #elif PLATFORM(WIN)
-  void platformInit(HDC, bool hasAlpha = false);
+  GraphicsContext(HDC, bool hasAlpha = false);  // FIXME: To be removed.
   bool inTransparencyLayer() const;
   HDC getWindowsContext(const IntRect&,
                         bool supportAlphaBlend = true,
@@ -605,9 +552,6 @@ class GraphicsContext : public Noncopyable {
       const IntRect&);  // Hints that a portion of the backing store is dirty.
 
  private:
-  void platformInit(PlatformGraphicsContext*);
-  void platformDestroy();
-
   void savePlatformState();
   void restorePlatformState();
 
@@ -637,11 +581,12 @@ class GraphicsContext : public Noncopyable {
                                           float strokeWidth,
                                           const StrokeStyle&);
 
-  GraphicsContextPlatformPrivate* m_data;
+  static GraphicsContextPrivate* createGraphicsContextPrivate();
+  static void destroyGraphicsContextPrivate(GraphicsContextPrivate*);
 
-  GraphicsContextState m_state;
-  Vector<GraphicsContextState> m_stack;
-  bool m_updatingControlTints;
+  GraphicsContextPrivate* m_common;
+  GraphicsContextPlatformPrivate*
+      m_data;  // Deprecated; m_commmon can just be downcasted. To be removed.
 };
 
 }  // namespace WebCore
