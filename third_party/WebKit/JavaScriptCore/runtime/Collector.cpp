@@ -691,7 +691,6 @@ void Heap::markConservatively(MarkStack& markStack, void* start, void* end) {
         if (m_heap.collectorBlock(block) != blockAddr)
           continue;
         markStack.append(reinterpret_cast<JSCell*>(xAsBits));
-        markStack.drain();
       }
     }
   }
@@ -703,6 +702,7 @@ Heap::markCurrentThreadConservativelyInternal(MarkStack& markStack) {
   void* stackPointer = &dummy;
   void* stackBase = currentThreadStackBase();
   markConservatively(markStack, stackPointer, stackBase);
+  markStack.drain();
 }
 
 #if COMPILER(GCC)
@@ -868,9 +868,11 @@ void Heap::markOtherThreadConservatively(MarkStack& markStack, Thread* thread) {
   markConservatively(
       markStack, static_cast<void*>(&regs),
       static_cast<void*>(reinterpret_cast<char*>(&regs) + regSize));
+  markStack.drain();
 
   void* stackPointer = otherThreadStackPointer(regs);
   markConservatively(markStack, stackPointer, thread->stackBase);
+  markStack.drain();
 
   resumeThread(thread->platformThread);
 }
