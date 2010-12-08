@@ -1303,6 +1303,17 @@ int InlineTextBox::offsetForPosition(int lineOffset,
   if (isLineBreak())
     return 0;
 
+  int leftOffset = isLeftToRightDirection() ? 0 : m_len;
+  int rightOffset = isLeftToRightDirection() ? m_len : 0;
+  if (renderer()->containingBlock()->style()->isLeftToRightDirection() !=
+      isLeftToRightDirection())
+    swap(leftOffset, rightOffset);
+
+  if (lineOffset - logicalLeft() > logicalWidth())
+    return rightOffset;
+  if (lineOffset - logicalLeft() < 0)
+    return leftOffset;
+
   RenderText* text = toRenderText(renderer());
   RenderStyle* style = text->style(m_firstLine);
   const Font* f = &style->font();
