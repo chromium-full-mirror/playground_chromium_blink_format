@@ -41,8 +41,7 @@ ContextMenuItem* ContextMenu::itemWithId(int id) {
   return new ContextMenuItem(ActionType, s_itemActions.get(id), "");
 }
 
-ContextMenu::ContextMenu(const HitTestResult& result)
-    : m_hitTestResult(result) {
+ContextMenu::ContextMenu() {
   m_platformDescription = new wxMenu(0);
 }
 
@@ -54,8 +53,6 @@ ContextMenu::~ContextMenu() {
 void ContextMenu::appendItem(ContextMenuItem& item) {
   if (!m_platformDescription)
     return;
-
-  checkOrEnableIfNeeded(item);
 
   PlatformMenuItemDescription itemDescription =
       item.releasePlatformDescription();

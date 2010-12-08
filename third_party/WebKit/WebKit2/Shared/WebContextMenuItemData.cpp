@@ -77,8 +77,6 @@ WebContextMenuItemData::WebContextMenuItemData(WebCore::ContextMenuItem& item,
     m_submenu = kitItems(coreSubmenu, menu);
   }
 
-  menu->checkOrEnableIfNeeded(item);
-
   m_enabled = item.enabled();
   m_checked = item.checked();
 }
