@@ -50,6 +50,9 @@ class HTMLSelectElement : public HTMLFormControlElementWithState,
                                       bool fireOnChangeNow = false,
                                       bool allowMultipleSelection = false);
 
+  // For ValidityState
+  bool valueMissing() const;
+
   unsigned length() const;
 
   virtual int size() const { return m_data.size(); }
@@ -152,7 +155,12 @@ class HTMLSelectElement : public HTMLFormControlElementWithState,
 
   virtual void insertedIntoTree(bool);
 
-  virtual bool isOptionalFormControl() const { return true; }
+  virtual bool isOptionalFormControl() const {
+    return !isRequiredFormControl();
+  }
+  virtual bool isRequiredFormControl() const;
+
+  bool hasPlaceholderLabelOption() const;
 
   SelectElementData m_data;
   CollectionCache m_collectionInfo;
