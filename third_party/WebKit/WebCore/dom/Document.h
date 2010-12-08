@@ -756,6 +756,7 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   void attachNodeIterator(NodeIterator*);
   void detachNodeIterator(NodeIterator*);
+  void moveNodeIteratorsToNewDocument(Node*, Document*);
 
   void attachRange(Range*);
   void detachRange(Range*);
