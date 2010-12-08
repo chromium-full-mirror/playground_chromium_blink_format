@@ -50,6 +50,8 @@ class HTMLProgressElement : public HTMLFormControlElement {
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
 
   virtual void parseMappedAttribute(Attribute*);
+
+  virtual void attach();
 };
 
 }  // namespace
