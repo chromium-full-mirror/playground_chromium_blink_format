@@ -53,15 +53,13 @@ class ConsoleMessage : public Noncopyable {
                  MessageLevel,
                  const String& m,
                  unsigned li,
-                 const String& u,
-                 unsigned g);
+                 const String& u);
   ConsoleMessage(MessageSource,
                  MessageType,
                  MessageLevel,
                  const String& m,
                  PassRefPtr<ScriptArguments>,
-                 PassRefPtr<ScriptCallStack>,
-                 unsigned g);
+                 PassRefPtr<ScriptCallStack>);
 
   void addToFrontend(InspectorFrontend*, InjectedScriptHost*);
   void updateRepeatCountInConsole(InspectorFrontend* frontend);
@@ -80,7 +78,6 @@ class ConsoleMessage : public Noncopyable {
   RefPtr<ScriptCallStack> m_callStack;
   unsigned m_line;
   String m_url;
-  unsigned m_groupLevel;
   unsigned m_repeatCount;
 };
 
