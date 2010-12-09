@@ -3248,7 +3248,7 @@ static void webkit_web_view_update_settings(WebKitWebView* webView) {
       javaScriptCanAccessClipboard, enableOfflineWebAppCache,
       enableUniversalAccessFromFileURI, enableFileAccessFromFileURI,
       enableDOMPaste, tabKeyCyclesThroughElements, enableSiteSpecificQuirks,
-      usePageCache, enableJavaApplet, enableHyperlinkAuditing;
+      usePageCache, enableJavaApplet, enableHyperlinkAuditing, enableFullscreen;
 
   WebKitEditingBehavior editingBehavior;
 
@@ -3280,7 +3280,7 @@ static void webkit_web_view_update_settings(WebKitWebView* webView) {
       "enable-site-specific-quirks", &enableSiteSpecificQuirks,
       "enable-page-cache", &usePageCache, "enable-java-applet",
       &enableJavaApplet, "enable-hyperlink-auditing", &enableHyperlinkAuditing,
-      NULL);
+      "enable-fullscreen", &enableFullscreen, NULL);
 
   settings->setDefaultTextEncodingName(defaultEncoding);
   settings->setCursiveFontFamily(cursiveFontFamily);
@@ -3318,7 +3318,9 @@ static void webkit_web_view_update_settings(WebKitWebView* webView) {
   settings->setUsesPageCache(usePageCache);
   settings->setJavaEnabled(enableJavaApplet);
   settings->setHyperlinkAuditingEnabled(enableHyperlinkAuditing);
-
+#if ENABLE(FULLSCREEN_API)
+  settings->setFullScreenEnabled(enableFullscreen);
+#endif
   Page* page = core(webView);
   if (page)
     page->setTabKeyCyclesThroughElements(tabKeyCyclesThroughElements);
