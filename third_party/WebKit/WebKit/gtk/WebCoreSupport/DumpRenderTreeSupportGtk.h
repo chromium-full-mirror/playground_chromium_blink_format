@@ -104,6 +104,7 @@ class DumpRenderTreeSupportGtk {
                                         const gchar* destinationHost,
                                         bool allowDestinationSubdomains);
   static void resetOriginAccessWhiteLists();
+  static unsigned int workerThreadCount();
 
  private:
   static bool s_drtRun;
