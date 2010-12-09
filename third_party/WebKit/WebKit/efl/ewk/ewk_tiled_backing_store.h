@@ -126,6 +126,9 @@ EAPI Eina_Bool ewk_tiled_backing_store_zoom_weak_set(Evas_Object* o,
 EAPI void ewk_tiled_backing_store_fix_offsets(Evas_Object* o,
                                               Evas_Coord w,
                                               Evas_Coord h);
+EAPI void ewk_tiled_backing_store_zoom_weak_smooth_scale_set(
+    Evas_Object* o,
+    Eina_Bool smooth_scale);
 EAPI Eina_Bool ewk_tiled_backing_store_update(Evas_Object* o,
                                               const Eina_Rectangle* update);
 EAPI void ewk_tiled_backing_store_updates_process_pre_set(
