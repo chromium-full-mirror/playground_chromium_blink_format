@@ -26,6 +26,7 @@
 
 #include "AlignedMemoryAllocator.h"
 #include "GCHandle.h"
+#include "JSValue.h"
 #include <stddef.h>
 #include <string.h>
 #include <wtf/Bitmap.h>
@@ -142,6 +143,9 @@ class Heap : public Noncopyable {
 
   void markConservatively(MarkStack&, void* start, void* end);
 
+  void pushTempSortVector(WTF::Vector<ValueStringPair>*);
+  void popTempSortVector(WTF::Vector<ValueStringPair>*);
+
   HashSet<MarkedArgumentBuffer*>& markListSet() {
     if (!m_markListSet)
       m_markListSet = new HashSet<MarkedArgumentBuffer*>;
@@ -180,6 +184,7 @@ class Heap : public Noncopyable {
 
   void markRoots();
   void markProtectedObjects(MarkStack&);
+  void markTempSortVectors(MarkStack&);
   void markCurrentThreadConservatively(MarkStack&);
   void markCurrentThreadConservativelyInternal(MarkStack&);
   void markOtherThreadConservatively(MarkStack&, Thread*);
@@ -194,6 +199,7 @@ class Heap : public Noncopyable {
 
   ProtectCountSet m_protectedValues;
   WTF::Vector<AlignedMemory<WeakGCHandlePool::poolSize>> m_weakGCHandlePools;
+  WTF::Vector<WTF::Vector<ValueStringPair>*> m_tempSortingVectors;
 
   HashSet<MarkedArgumentBuffer*>* m_markListSet;
 

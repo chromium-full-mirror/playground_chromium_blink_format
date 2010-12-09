@@ -712,6 +712,7 @@ inline bool JSValue::isNull() const {
 }
 #endif  // USE(JSVALUE32_64)
 
+typedef std::pair<JSValue, UString> ValueStringPair;
 }  // namespace JSC
 
 #endif  // JSValue_h
