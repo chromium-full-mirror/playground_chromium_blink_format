@@ -247,6 +247,12 @@ JSC::JSValue jsTestObjReflectedIntegralAttr(JSC::ExecState*,
 void setJSTestObjReflectedIntegralAttr(JSC::ExecState*,
                                        JSC::JSObject*,
                                        JSC::JSValue);
+JSC::JSValue jsTestObjReflectedUnsignedIntegralAttr(JSC::ExecState*,
+                                                    JSC::JSValue,
+                                                    const JSC::Identifier&);
+void setJSTestObjReflectedUnsignedIntegralAttr(JSC::ExecState*,
+                                               JSC::JSObject*,
+                                               JSC::JSValue);
 JSC::JSValue jsTestObjReflectedBooleanAttr(JSC::ExecState*,
                                            JSC::JSValue,
                                            const JSC::Identifier&);

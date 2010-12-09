@@ -55,7 +55,7 @@ ASSERT_CLASS_FITS_IN_CELL(JSTestObj);
 #define THUNK_GENERATOR(generator)
 #endif
 
-static const HashTableValue JSTestObjTableValues[36] = {
+static const HashTableValue JSTestObjTableValues[37] = {
     {"readOnlyIntAttr", DontDelete | ReadOnly,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjReadOnlyIntAttr),
@@ -105,6 +105,10 @@ static const HashTableValue JSTestObjTableValues[36] = {
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjReflectedIntegralAttr),
      (intptr_t)setJSTestObjReflectedIntegralAttr THUNK_GENERATOR(0)},
+    {"reflectedUnsignedIntegralAttr", DontDelete,
+     (intptr_t) static_cast<PropertySlot::GetValueFunc>(
+         jsTestObjReflectedUnsignedIntegralAttr),
+     (intptr_t)setJSTestObjReflectedUnsignedIntegralAttr THUNK_GENERATOR(0)},
     {"reflectedBooleanAttr", DontDelete,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestObjReflectedBooleanAttr),
@@ -712,6 +716,18 @@ JSValue jsTestObjReflectedIntegralAttr(ExecState* exec,
   return result;
 }
 
+JSValue jsTestObjReflectedUnsignedIntegralAttr(ExecState* exec,
+                                               JSValue slotBase,
+                                               const Identifier&) {
+  JSTestObj* castedThis = static_cast<JSTestObj*>(asObject(slotBase));
+  UNUSED_PARAM(exec);
+  TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  JSValue result = jsNumber(
+      std::max(0, imp->getIntegralAttribute(
+                      WebCore::HTMLNames::reflectedunsignedintegralattrAttr)));
+  return result;
+}
+
 JSValue jsTestObjReflectedBooleanAttr(ExecState* exec,
                                       JSValue slotBase,
                                       const Identifier&) {
@@ -1022,6 +1038,16 @@ void setJSTestObjReflectedIntegralAttr(ExecState* exec,
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
   imp->setIntegralAttribute(WebCore::HTMLNames::reflectedintegralattrAttr,
                             value.toInt32(exec));
+}
+
+void setJSTestObjReflectedUnsignedIntegralAttr(ExecState* exec,
+                                               JSObject* thisObject,
+                                               JSValue value) {
+  JSTestObj* castedThis = static_cast<JSTestObj*>(thisObject);
+  TestObj* imp = static_cast<TestObj*>(castedThis->impl());
+  imp->setUnsignedIntegralAttribute(
+      WebCore::HTMLNames::reflectedunsignedintegralattrAttr,
+      value.toUInt32(exec));
 }
 
 void setJSTestObjReflectedBooleanAttr(ExecState* exec,

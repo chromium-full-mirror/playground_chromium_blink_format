@@ -247,6 +247,24 @@ void WebDOMTestObj::setReflectedIntegralAttr(int newReflectedIntegralAttr) {
                                newReflectedIntegralAttr);
 }
 
+unsigned WebDOMTestObj::reflectedUnsignedIntegralAttr() const {
+  if (!impl())
+    return unsigned();
+
+  return impl()->getUnsignedIntegralAttribute(
+      WebCore::HTMLNames::reflectedunsignedintegralattrAttr);
+}
+
+void WebDOMTestObj::setReflectedUnsignedIntegralAttr(
+    unsigned newReflectedUnsignedIntegralAttr) {
+  if (!impl())
+    return;
+
+  impl()->setUnsignedIntegralAttribute(
+      WebCore::HTMLNames::reflectedunsignedintegralattrAttr,
+      newReflectedUnsignedIntegralAttr);
+}
+
 bool WebDOMTestObj::reflectedBooleanAttr() const {
   if (!impl())
     return false;
