@@ -3405,7 +3405,7 @@ void Document::moveNodeIteratorsToNewDocument(Node* node,
       nodeIteratorsList.end();
   for (HashSet<NodeIterator*>::const_iterator it = nodeIteratorsList.begin();
        it != nodeIteratorsEnd; ++it) {
-    if ((*it)->referenceNode() == node) {
+    if ((*it)->root() == node) {
       detachNodeIterator(*it);
       newDocument->attachNodeIterator(*it);
     }
