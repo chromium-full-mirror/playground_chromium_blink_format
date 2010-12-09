@@ -69,7 +69,8 @@ namespace WebKit {
                                     bool, false)                               \
                                   macro(ForceFTPDirectoryListings,             \
                                         forceFTPDirectoryListings, Bool, bool, \
-                                        false)
+                                        false) macro(TabsToLinks, tabsToLinks, \
+                                                     Bool, bool, false)
 
 #define FOR_EACH_WEBKIT_UINT32_PREFERENCE(macro)                               \
   macro(FontSmoothingLevel, fontSmoothingLevel, UInt32, uint32_t,              \

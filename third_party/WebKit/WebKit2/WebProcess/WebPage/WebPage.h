@@ -130,6 +130,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void show();
   String userAgent() const;
   WebCore::IntRect windowResizerRect() const;
+  bool tabsToLinks() const { return m_tabToLinks; }
 
   WebEditCommand* webEditCommand(uint64_t);
   void addWebEditCommand(uint64_t, WebEditCommand*);
@@ -365,6 +366,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   bool m_isInRedo;
   bool m_isClosed;
+
+  bool m_tabToLinks;
 
 #if PLATFORM(MAC)
   // Whether the containing window is visible or not.
