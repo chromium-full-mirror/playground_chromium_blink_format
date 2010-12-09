@@ -64,7 +64,8 @@ bool WebTouchEvent::decode(CoreIPC::ArgumentDecoder* decoder,
 }
 
 bool WebTouchEvent::isTouchEventType(Type type) {
-  return type == TouchStart || type == TouchMove || type == TouchEnd;
+  return type == TouchStart || type == TouchMove || type == TouchEnd ||
+         type == TouchCancel;
 }
 
 }  // namespace WebKit
