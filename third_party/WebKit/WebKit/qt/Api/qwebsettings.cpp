@@ -48,7 +48,6 @@
 #include <QSharedData>
 #include <QUrl>
 #include <QFileInfo>
-#include <QStyle>
 
 #include "NetworkStateNotifier.h"
 
@@ -103,12 +102,6 @@ static WebGraphicHash* graphics() {
                  QPixmap(QLatin1String(":webkit/resources/deleteButton.png")));
     hash->insert(QWebSettings::InputSpeechButtonGraphic,
                  QPixmap(QLatin1String(":webkit/resources/inputSpeech.png")));
-    hash->insert(
-        QWebSettings::SearchCancelButtonGraphic,
-        QApplication::style()->standardPixmap(QStyle::SP_DialogCloseButton));
-    hash->insert(
-        QWebSettings::SearchCancelButtonPressedGraphic,
-        QApplication::style()->standardPixmap(QStyle::SP_DialogCloseButton));
   }
 
   return hash;
@@ -432,12 +425,6 @@ QWebSettings* QWebSettings::globalSettings() {
    text areas.
     \value DeleteButtonGraphic The graphic shown for the
    WebKit-Editing-Delete-Button in Deletion UI.
-    \value InputSpeechButtonGraphic The graphic shown in input fields that
-   support speech recognition.
-    \value SearchCancelButtonGraphic The graphic shown for clearing the text in
-   a search field.
-    \value SearchCancelButtonPressedGraphic The graphic shown when
-   SearchCancelButtonGraphic is pressed.
 */
 
 /*!
