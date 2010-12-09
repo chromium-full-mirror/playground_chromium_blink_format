@@ -448,8 +448,9 @@ void updateFocusCandidateIfNeeded(FocusDirection direction,
 
   // Ignore iframes that don't have a src attribute
   if (candidate.visibleNode->isFrameOwnerElement() &&
-      !static_cast<HTMLFrameOwnerElement*>(candidate.visibleNode)
-           ->contentFrame())
+      (!static_cast<HTMLFrameOwnerElement*>(candidate.visibleNode)
+            ->contentFrame() ||
+       candidate.rect.isEmpty()))
     return;
 
   // Ignore off screen child nodes of containers that do not scroll
