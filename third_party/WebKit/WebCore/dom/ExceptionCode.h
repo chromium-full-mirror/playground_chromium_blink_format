@@ -89,6 +89,10 @@ enum ExceptionType {
   ,
   FileExceptionType
 #endif
+#if ENABLE(INDEXED_DATABASE)
+  ,
+  IDBDatabaseExceptionType
+#endif
 };
 
 struct ExceptionCodeDescription {
