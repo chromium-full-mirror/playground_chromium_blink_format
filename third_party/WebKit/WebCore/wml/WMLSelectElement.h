@@ -116,6 +116,8 @@ class WMLSelectElement : public WMLFormControlElement, public SelectElement {
   String optionIndicesToValueString() const;
   String optionIndicesToString() const;
 
+  virtual void updateValidity() {}
+
   String name() const;
   String value() const;
   String iname() const;

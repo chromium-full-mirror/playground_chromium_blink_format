@@ -70,6 +70,8 @@ class SelectElement {
                                  bool shift,
                                  bool fireOnChangeNow = true) = 0;
 
+  virtual void updateValidity() = 0;
+
  protected:
   virtual ~SelectElement() {}
 
