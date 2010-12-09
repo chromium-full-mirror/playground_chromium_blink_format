@@ -52,6 +52,8 @@
 #include "ResourceError.h"
 #include "ResourceRequest.h"
 #include "ResourceResponse.h"
+#include "ScriptCallStack.h"
+#include "ScriptCallStackFactory.h"
 #include "SharedBuffer.h"
 #include "TextEncoding.h"
 #include "WebSocketHandshakeRequest.h"
@@ -312,8 +314,15 @@ void InspectorResourceAgent::identifierForInitialRequest(
     const KURL& url,
     DocumentLoader* loader) {
   RefPtr<InspectorObject> loaderObject = buildObjectForDocumentLoader(loader);
+  RefPtr<ScriptCallStack> callStack =
+      createScriptCallStack(ScriptCallStack::maxCallStackSizeToCapture, true);
+  RefPtr<InspectorValue> callStackValue;
+  if (callStack)
+    callStackValue = callStack->buildInspectorObject();
+  else
+    callStackValue = InspectorValue::null();
   m_frontend->identifierForInitialRequest(identifier, url.string(),
-                                          loaderObject);
+                                          loaderObject, callStackValue);
 }
 
 void InspectorResourceAgent::willSendRequest(
