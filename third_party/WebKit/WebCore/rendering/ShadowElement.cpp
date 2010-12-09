@@ -73,7 +73,7 @@ PassRefPtr<ShadowBlockElement> ShadowBlockElement::createForPart(
 }
 
 void ShadowBlockElement::initAsPart(PseudoId pseudoId) {
-  RenderObject* parentRenderer = shadowParent()->renderer();
+  RenderObject* parentRenderer = shadowHost()->renderer();
   RefPtr<RenderStyle> styleForPart =
       createStyleForPart(parentRenderer, pseudoId);
   setRenderer(

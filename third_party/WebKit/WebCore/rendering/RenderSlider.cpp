@@ -102,7 +102,7 @@ void SliderThumbElement::defaultEventHandler(Event* event) {
 
         m_inDragMode = true;
         document()->frame()->eventHandler()->setCapturingMouseEventsNode(
-            shadowParent());
+            shadowHost());
         event->setDefaultHandled();
         return;
       }

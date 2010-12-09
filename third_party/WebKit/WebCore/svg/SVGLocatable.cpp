@@ -99,8 +99,7 @@ AffineTransform SVGLocatable::computeCTM(
     if (currentElement == stopAtElement)
       break;
 
-    current = current->isShadowNode() ? current->shadowParentNode()
-                                      : current->parentNode();
+    current = current->parentOrHostNode();
   }
 
   return ctm;

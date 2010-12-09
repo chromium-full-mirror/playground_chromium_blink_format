@@ -535,7 +535,7 @@ void SVGUseElement::buildShadowAndInstanceTree(
     if (parent->isShadowNode())
       return;
 
-    parent = parent->parentNode();
+    parent = parent->parentNodeGuaranteedHostFree();
   }
 
   SVGElement* target = 0;
