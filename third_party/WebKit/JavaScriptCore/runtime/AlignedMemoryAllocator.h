@@ -136,7 +136,7 @@ class AlignedMemoryAllocator {
 template <size_t blockSize>
 AlignedMemoryAllocator<blockSize>::AlignedMemoryAllocator()
     : m_reservation(PageReservation::reserve(reservationSize + blockSize,
-                                             PageAllocation::JSGCHeapPages)),
+                                             OSAllocator::JSGCHeapPages)),
       m_nextFree(0) {
   // check that blockSize and reservationSize are powers of two
   ASSERT(!(blockSize & (blockSize - 1)));
