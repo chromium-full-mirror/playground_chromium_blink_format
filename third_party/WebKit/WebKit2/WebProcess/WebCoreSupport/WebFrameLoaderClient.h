@@ -40,6 +40,10 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
 
   WebFrame* webFrame() const { return m_frame; }
 
+  bool frameHasCustomRepresentation() const {
+    return m_frameHasCustomRepresentation;
+  }
+
  private:
   virtual void frameLoaderDestroyed();
 
@@ -297,6 +301,7 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
   WebFrame* m_frame;
   RefPtr<PluginView> m_pluginView;
   bool m_hasSentResponseToPluginView;
+  bool m_frameHasCustomRepresentation;
 };
 
 uint32_t modifiersForNavigationAction(const WebCore::NavigationAction&);

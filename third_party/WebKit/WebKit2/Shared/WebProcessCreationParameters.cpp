@@ -47,6 +47,7 @@ void WebProcessCreationParameters::encode(
   encoder->encode(urlSchemesRegistererdAsEmptyDocument);
   encoder->encode(urlSchemesRegisteredAsSecure);
   encoder->encode(urlSchemesForWhichDomainRelaxationIsForbidden);
+  encoder->encode(mimeTypesWithCustomRepresentation);
   encoder->encode(static_cast<uint32_t>(cacheModel));
   encoder->encode(shouldTrackVisitedLinks);
   encoder->encode(languageCode);
@@ -74,6 +75,8 @@ bool WebProcessCreationParameters::decode(
     return false;
   if (!decoder->decode(
           parameters.urlSchemesForWhichDomainRelaxationIsForbidden))
+    return false;
+  if (!decoder->decode(parameters.mimeTypesWithCustomRepresentation))
     return false;
 
   uint32_t cacheModel;

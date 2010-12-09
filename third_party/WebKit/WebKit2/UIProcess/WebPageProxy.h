@@ -316,6 +316,7 @@ class WebPageProxy : public APIObject {
                                       CoreIPC::ArgumentDecoder*);
   void didCommitLoadForFrame(uint64_t frameID,
                              const String& mimeType,
+                             bool frameHasCustomRepresentation,
                              const PlatformCertificateInfo&,
                              CoreIPC::ArgumentDecoder*);
   void didFinishDocumentLoadForFrame(uint64_t frameID,
@@ -484,6 +485,9 @@ class WebPageProxy : public APIObject {
       uint64_t frameID,
       const WebCore::AuthenticationChallenge&,
       uint64_t challengeID);
+
+  void didFinishLoadingDataForCustomRepresentation(
+      const CoreIPC::DataReference& data);
 
   PageClient* m_pageClient;
   WebLoaderClient m_loaderClient;
