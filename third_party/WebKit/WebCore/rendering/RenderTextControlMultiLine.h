@@ -64,6 +64,7 @@ class RenderTextControlMultiLine : public RenderTextControl {
       const RenderStyle* startStyle) const;
   virtual int textBlockInsetLeft() const;
   virtual int textBlockInsetRight() const;
+  virtual int textBlockInsetTop() const;
 };
 
 inline RenderTextControlMultiLine* toRenderTextControlMultiLine(
