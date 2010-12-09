@@ -85,12 +85,12 @@ bool WKFrameCanShowMIMEType(WKFrameRef frameRef, WKStringRef mimeTypeRef) {
   return toImpl(frameRef)->canShowMIMEType(toWTFString(mimeTypeRef));
 }
 
-bool WKFrameIsDiplayingStandaloneImageDocument(WKFrameRef frameRef) {
-  return toImpl(frameRef)->isDiplayingStandaloneImageDocument();
+bool WKFrameIsDisplayingStandaloneImageDocument(WKFrameRef frameRef) {
+  return toImpl(frameRef)->isDisplayingStandaloneImageDocument();
 }
 
-bool WKFrameIsDiplayingMarkupDocument(WKFrameRef frameRef) {
-  return toImpl(frameRef)->isDiplayingMarkupDocument();
+bool WKFrameIsDisplayingMarkupDocument(WKFrameRef frameRef) {
+  return toImpl(frameRef)->isDisplayingMarkupDocument();
 }
 
 bool WKFrameIsFrameSet(WKFrameRef frameRef) {
