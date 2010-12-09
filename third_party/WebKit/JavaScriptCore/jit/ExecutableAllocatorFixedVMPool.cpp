@@ -131,8 +131,7 @@ class FixedVMPoolAllocator {
   }
 
   void reuse(void* position, size_t size) {
-    bool okay = m_allocation.commit(position, size);
-    ASSERT_UNUSED(okay, okay);
+    m_allocation.commit(position, size);
     addToCommittedByteCount(static_cast<long>(size));
   }
 
@@ -295,7 +294,7 @@ class FixedVMPoolAllocator {
   FixedVMPoolAllocator(size_t commonSize, size_t totalHeapSize)
       : m_commonSize(commonSize), m_countFreedSinceLastCoalesce(0) {
     m_allocation =
-        PageReservation::reserve(totalHeapSize, PageAllocation::JSJITCodePages,
+        PageReservation::reserve(totalHeapSize, OSAllocator::JSJITCodePages,
                                  EXECUTABLE_POOL_WRITABLE, true);
 
     if (!!m_allocation)
