@@ -336,7 +336,7 @@ class RegexGenerator : private MacroAssembler {
                     UnsignedWithZeroKeyHashTraits<uint32_t>>
         IndirectJumpHashMap;
 
-    GenerationState() {}
+    GenerationState() : m_parenNestingLevel(0) {}
 
     void addIndirectJumpEntry(int32_t stackOffset, Jump jump) {
       IndirectJumpHashMap::iterator result =
@@ -371,8 +371,13 @@ class RegexGenerator : private MacroAssembler {
       }
     }
 
+    void incrementParenNestingLevel() { ++m_parenNestingLevel; }
+
+    void decrementParenNestingLevel() { --m_parenNestingLevel; }
+
     ParenthesesTail* addParenthesesTail(PatternTerm& term) {
-      ParenthesesTail* parenthesesTail = new ParenthesesTail(term);
+      ParenthesesTail* parenthesesTail =
+          new ParenthesesTail(term, m_parenNestingLevel);
       m_parenTails.append(parenthesesTail);
       m_parenTailsForIteration.append(parenthesesTail);
 
@@ -381,12 +386,13 @@ class RegexGenerator : private MacroAssembler {
 
     void emitParenthesesTail(RegexGenerator* generator) {
       unsigned vectorSize = m_parenTails.size();
+      bool priorBacktrackFallThrough = false;
 
       // Emit in reverse order so parentTail N can fall through to N-1
       for (unsigned index = vectorSize; index > 0; --index) {
         JumpList jumpsToNext;
-        m_parenTails[index - 1].get()->generateCode(generator, jumpsToNext,
-                                                    index > 1);
+        priorBacktrackFallThrough = m_parenTails[index - 1].get()->generateCode(
+            generator, jumpsToNext, priorBacktrackFallThrough, index > 1);
         if (index > 1)
           jumpsToNext.linkTo(generator->label(), generator);
         else
@@ -426,6 +432,7 @@ class RegexGenerator : private MacroAssembler {
       m_jumpsToNextInteration.linkTo(m_nextIteration, generator);
     }
 
+    int m_parenNestingLevel;
     Vector<AlternativeBacktrackRecord> m_backtrackRecords;
     IndirectJumpHashMap m_indirectJumpMap;
     Label m_nextIteration;
@@ -861,7 +868,8 @@ class RegexGenerator : private MacroAssembler {
   };
 
   struct ParenthesesTail {
-    ParenthesesTail(PatternTerm& term) : m_term(term) {}
+    ParenthesesTail(PatternTerm& term, int nestingLevel)
+        : m_term(term), m_nestingLevel(nestingLevel) {}
 
     void processBacktracks(RegexGenerator* generator,
                            TermGenerationState& state,
@@ -896,17 +904,32 @@ class RegexGenerator : private MacroAssembler {
     }
 
     void setNextIteration(Label nextIteration) {
-      if (!m_backtrackToLabel.isSet())
+      if (!m_nestingLevel && !m_backtrackToLabel.isSet())
         m_backtrackToLabel = nextIteration;
     }
 
     void addAfterParenJump(Jump jump) { m_pattBacktrackJumps.append(jump); }
 
-    void generateCode(RegexGenerator* generator,
+    bool generateCode(RegexGenerator* generator,
                       JumpList& jumpsToNext,
+                      bool priorBackTrackFallThrough,
                       bool nextBacktrackFallThrough) {
       const RegisterID indexTemporary = regT0;
       unsigned parenthesesFrameLocation = m_term.frameLocation;
+      Jump fromPriorBacktrack;
+      bool needJumpForPriorParenTail = false;
+
+      if (priorBackTrackFallThrough &&
+          ((m_term.quantityType == QuantifierGreedy) ||
+           (m_term.quantityType == QuantifierNonGreedy) ||
+           (!m_doDirectBacktrack && m_parenBacktrack.hasDestination()))) {
+        // If the prior paren tail code assumed that it could fall through,
+        // but we need to generate after paren backtrack code, then provide
+        // a jump around that code for the prior paren tail code.
+        // A regular expressing like ((xxx)...)? needs this.
+        fromPriorBacktrack = generator->jump();
+        needJumpForPriorParenTail = true;
+      }
 
       if (!m_backtrack.hasDestination()) {
         if (m_backtrackToLabel.isSet()) {
@@ -945,6 +968,8 @@ class RegexGenerator : private MacroAssembler {
         m_parenBacktrack.plantJumpToBacktrackIfExists(generator);
 
       // A failure WITHIN the parens jumps here
+      if (needJumpForPriorParenTail)
+        fromPriorBacktrack.link(generator);
       m_parenBacktrack.linkAlternativeBacktracks(generator);
 
       if (m_term.capture())
@@ -955,14 +980,18 @@ class RegexGenerator : private MacroAssembler {
       if (m_term.quantityType == QuantifierGreedy) {
         generator->storeToFrame(Imm32(-1), parenthesesFrameLocation);
         generator->jump().linkTo(m_fallThrough, generator);
+        nextBacktrackFallThrough = false;
       } else if (!nextBacktrackFallThrough)
         m_backtrack.jumpToBacktrack(generator);
 
       if (!m_doDirectBacktrack)
         m_backtrack.setNextBacktrackLabel(m_backtrackFromAfterParens);
+
+      return nextBacktrackFallThrough;
     }
 
     PatternTerm& m_term;
+    int m_nestingLevel;
     Label m_nonGreedyTryParentheses;
     Label m_fallThrough;
     Label m_backtrackToLabel;
@@ -1542,6 +1571,8 @@ class RegexGenerator : private MacroAssembler {
       ParenthesesTail* parenthesesTail =
           m_expressionState.addParenthesesTail(term);
 
+      m_expressionState.incrementParenNestingLevel();
+
       // generate the body of the parentheses
       TermGenerationState parenthesesState(disjunction, state.checkedTotal);
       generateParenthesesDisjunction(state.term(), parenthesesState,
@@ -1567,6 +1598,8 @@ class RegexGenerator : private MacroAssembler {
                   Address(output, ((term.parentheses.subpatternId << 1) + 1) *
                                       sizeof(int)));
       }
+
+      m_expressionState.decrementParenNestingLevel();
 
       parenthesesTail->processBacktracks(this, state, parenthesesState,
                                          nonGreedyTryParentheses, label());
