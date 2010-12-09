@@ -84,11 +84,9 @@ class WebLoaderClient : public APIClient<WKPageLoaderClient> {
   bool canAuthenticateAgainstProtectionSpaceInFrame(WebPageProxy*,
                                                     WebFrameProxy*,
                                                     WebProtectionSpace*);
-  void didReceiveAuthenticationChallengeInFrame(
-      WebPageProxy*,
-      WebFrameProxy*,
-      AuthenticationChallengeProxy*,
-      AuthenticationDecisionListener*);
+  void didReceiveAuthenticationChallengeInFrame(WebPageProxy*,
+                                                WebFrameProxy*,
+                                                AuthenticationChallengeProxy*);
 
   void didStartProgress(WebPageProxy*);
   void didChangeProgress(WebPageProxy*);

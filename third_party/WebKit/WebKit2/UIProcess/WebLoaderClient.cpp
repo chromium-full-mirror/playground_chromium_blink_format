@@ -197,14 +197,13 @@ bool WebLoaderClient::canAuthenticateAgainstProtectionSpaceInFrame(
 void WebLoaderClient::didReceiveAuthenticationChallengeInFrame(
     WebPageProxy* page,
     WebFrameProxy* frame,
-    AuthenticationChallengeProxy* authenticationChallenge,
-    AuthenticationDecisionListener* listener) {
+    AuthenticationChallengeProxy* authenticationChallenge) {
   if (!m_client.didReceiveAuthenticationChallengeInFrame)
     return;
 
   m_client.didReceiveAuthenticationChallengeInFrame(
       toAPI(page), toAPI(frame), toAPI(authenticationChallenge),
-      toAPI(listener), m_client.clientInfo);
+      m_client.clientInfo);
 }
 
 void WebLoaderClient::didStartProgress(WebPageProxy* page) {

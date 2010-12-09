@@ -122,7 +122,6 @@ typedef void (*WKPageDidReceiveAuthenticationChallengeInFrameCallback)(
     WKPageRef page,
     WKFrameRef frame,
     WKAuthenticationChallengeRef authenticationChallenge,
-    WKAuthenticationDecisionListenerRef listener,
     const void* clientInfo);
 
 // Progress Client

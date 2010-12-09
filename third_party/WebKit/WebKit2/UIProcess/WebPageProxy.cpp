@@ -1655,8 +1655,7 @@ void WebPageProxy::didReceiveAuthenticationChallenge(
       AuthenticationChallengeProxy::create(coreChallenge, challengeID, this);
 
   m_loaderClient.didReceiveAuthenticationChallengeInFrame(
-      this, frame, authenticationChallenge.get(),
-      authenticationChallenge->listener());
+      this, frame, authenticationChallenge.get());
 }
 
 void WebPageProxy::exceededDatabaseQuota(uint64_t frameID,

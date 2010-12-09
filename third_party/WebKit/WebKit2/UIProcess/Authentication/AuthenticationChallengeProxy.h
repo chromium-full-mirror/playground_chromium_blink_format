@@ -41,6 +41,7 @@ namespace WebKit {
 class AuthenticationDecisionListener;
 class WebCredential;
 class WebPageProxy;
+class WebProtectionSpace;
 
 class AuthenticationChallengeProxy : public APIObject {
  public:
@@ -60,6 +61,11 @@ class AuthenticationChallengeProxy : public APIObject {
   void cancel();
 
   AuthenticationDecisionListener* listener() const { return m_listener.get(); }
+  WebCredential* proposedCredential() const;
+  WebProtectionSpace* protectionSpace() const;
+  int previousFailureCount() const {
+    return m_coreAuthenticationChallenge.previousFailureCount();
+  }
 
  private:
   AuthenticationChallengeProxy(const WebCore::AuthenticationChallenge&,
@@ -72,6 +78,8 @@ class AuthenticationChallengeProxy : public APIObject {
   uint64_t m_challengeID;
   RefPtr<WebPageProxy> m_page;
   RefPtr<AuthenticationDecisionListener> m_listener;
+  mutable RefPtr<WebCredential> m_webCredential;
+  mutable RefPtr<WebProtectionSpace> m_webProtectionSpace;
 };
 
 }  // namespace WebKit
