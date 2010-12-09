@@ -37,6 +37,7 @@ class Node;
 namespace WebKit {
 
 class InjectedBundleScriptWorld;
+class WebFrame;
 
 class InjectedBundleNodeHandle : public APIObject {
  public:
@@ -56,7 +57,11 @@ class InjectedBundleNodeHandle : public APIObject {
   void setHTMLInputElementValueForUser(const String&);
   bool isHTMLInputElementAutofilled() const;
   void setHTMLInputElementAutofilled(bool);
-  PassRefPtr<InjectedBundleNodeHandle> copyHTMLTableCellElementCellAbove();
+  PassRefPtr<InjectedBundleNodeHandle> htmlTableCellElementCellAbove();
+
+  PassRefPtr<WebFrame> documentFrame();
+  PassRefPtr<WebFrame> htmlFrameElementContentFrame();
+  PassRefPtr<WebFrame> htmlIFrameElementContentFrame();
 
  private:
   static PassRefPtr<InjectedBundleNodeHandle> create(WebCore::Node*);
