@@ -212,6 +212,9 @@ class QWEBKIT_EXPORT QWebFrame : public QObject {
   void print(QPrinter* printer) const;
 #endif
 
+ private Q_SLOTS:
+  void orientationChanged();
+
  Q_SIGNALS:
   void javaScriptWindowObjectCleared();
 
