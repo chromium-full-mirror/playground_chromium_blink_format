@@ -21,6 +21,7 @@
 #define DumpRenderTreeSupportGtk_h
 
 #include "JSStringRef.h"
+#include <webkit/webkitdefines.h>
 
 #include <atk/atk.h>
 #include <glib.h>
@@ -47,6 +48,9 @@ class DumpRenderTreeSupportGtk {
                                   unsigned bottom,
                                   unsigned left,
                                   bool ignoreClipping);
+  static void dumpConfigurationForViewport(WebKitWebView* webView,
+                                           gint availableWidth,
+                                           gint availableHeight);
 
   // FIXME: Move these to webkitwebframe.h once their API has been discussed.
   static GSList* getFrameChildren(WebKitWebFrame* frame);
