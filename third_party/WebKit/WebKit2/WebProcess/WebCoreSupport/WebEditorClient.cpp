@@ -175,6 +175,7 @@ void WebEditorClient::respondToChangedContents() {
   notImplemented();
 }
 
+#if !PLATFORM(MAC)
 void WebEditorClient::respondToChangedSelection() {
   static const String WebViewDidChangeSelectionNotification =
       "WebViewDidChangeSelectionNotification";
@@ -188,6 +189,7 @@ void WebEditorClient::respondToChangedSelection() {
       frame->selection()->isInPasswordField(),
       frame->editor()->hasComposition()));
 }
+#endif
 
 void WebEditorClient::didEndEditing() {
   static const String WebViewDidEndEditingNotification =

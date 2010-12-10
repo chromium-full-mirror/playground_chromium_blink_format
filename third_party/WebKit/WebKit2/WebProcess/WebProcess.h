@@ -150,6 +150,10 @@ class WebProcess : ChildProcess {
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
+  CoreIPC::SyncReplyMode didReceiveSyncMessage(CoreIPC::Connection*,
+                                               CoreIPC::MessageID,
+                                               CoreIPC::ArgumentDecoder*,
+                                               CoreIPC::ArgumentEncoder*);
   void didClose(CoreIPC::Connection*);
   void didReceiveInvalidMessage(CoreIPC::Connection*, CoreIPC::MessageID);
 

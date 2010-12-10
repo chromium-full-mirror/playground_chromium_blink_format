@@ -72,6 +72,11 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
   bool send(E messageID, uint64_t destinationID, const T& arguments);
   template <typename T>
   bool send(const T& message, uint64_t destinationID);
+  template <typename U>
+  bool sendSync(const U& message,
+                const typename U::Reply& reply,
+                uint64_t destinationID,
+                double timeout);
 
   CoreIPC::Connection* connection() const {
     ASSERT(m_connection);
@@ -194,6 +199,14 @@ bool WebProcessProxy::send(const T& message, uint64_t destinationID) {
 
   return sendMessage(CoreIPC::MessageID(T::messageID),
                      argumentEncoder.release());
+}
+
+template <typename U>
+bool WebProcessProxy::sendSync(const U& message,
+                               const typename U::Reply& reply,
+                               uint64_t destinationID,
+                               double timeout = 1) {
+  return m_connection->sendSync(message, reply, destinationID, timeout);
 }
 
 }  // namespace WebKit

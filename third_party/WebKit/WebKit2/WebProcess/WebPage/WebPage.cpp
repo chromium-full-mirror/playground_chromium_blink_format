@@ -1190,6 +1190,14 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
   didReceiveWebPageMessage(connection, messageID, arguments);
 }
 
+CoreIPC::SyncReplyMode WebPage::didReceiveSyncMessage(
+    CoreIPC::Connection* connection,
+    CoreIPC::MessageID messageID,
+    CoreIPC::ArgumentDecoder* arguments,
+    CoreIPC::ArgumentEncoder* reply) {
+  return didReceiveSyncWebPageMessage(connection, messageID, arguments, reply);
+}
+
 InjectedBundleBackForwardList* WebPage::backForwardList() {
   if (!m_backForwardList)
     m_backForwardList = InjectedBundleBackForwardList::create(this);
