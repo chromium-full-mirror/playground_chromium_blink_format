@@ -891,11 +891,11 @@ static void webkit_web_settings_finalize(GObject* object) {
   G_OBJECT_CLASS(webkit_web_settings_parent_class)->finalize(object);
 }
 
-static void getAvilableDictionariesCallback(const char* const languageTag,
-                                            const char* const,
-                                            const char* const,
-                                            const char* const,
-                                            void* data) {
+static void getAvailableDictionariesCallback(const char* const languageTag,
+                                             const char* const,
+                                             const char* const,
+                                             const char* const,
+                                             void* data) {
   Vector<CString>* dicts = static_cast<Vector<CString>*>(data);
 
   dicts->append(languageTag);
@@ -1021,7 +1021,7 @@ static void webkit_web_settings_set_property(GObject* object,
         } else {
           // No dictionaries selected, we get one from the list
           Vector<CString> allDictionaries;
-          enchant_broker_list_dicts(broker, getAvilableDictionariesCallback,
+          enchant_broker_list_dicts(broker, getAvailableDictionariesCallback,
                                     &allDictionaries);
           if (!allDictionaries.isEmpty()) {
             dict =
