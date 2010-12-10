@@ -574,8 +574,11 @@ bool LayoutTestController::isCommandEnabled(JSStringRef name) {
   return result;
 }
 
-void LayoutTestController::setCacheModel(int) {
-  // FIXME: implement
+void LayoutTestController::setCacheModel(int cacheModel) {
+  if (!cacheModel)  // WebCacheModelDocumentViewer
+    webkit_set_cache_model(WEBKIT_CACHE_MODEL_DOCUMENT_VIEWER);
+  else
+    webkit_set_cache_model(WEBKIT_CACHE_MODEL_WEB_BROWSER);
 }
 
 void LayoutTestController::setPersistentUserStyleSheetLocation(
