@@ -280,6 +280,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                           uint64_t& location,
                                           uint64_t& length);
 #endif
+  void dummy(bool&);
 
  private:
   WebPage(uint64_t pageID, const WebPageCreationParameters&);
