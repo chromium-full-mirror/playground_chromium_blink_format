@@ -111,6 +111,8 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
   static void setEditingBehavior(QWebPage* page,
                                  const QString& editingBehavior);
 
+  static void clearAllApplicationCaches();
+
   static void whiteListAccessFromOrigin(const QString& sourceOrigin,
                                         const QString& destinationProtocol,
                                         const QString& destinationHost,

@@ -51,6 +51,7 @@ class QWEBKIT_EXPORT QWebSecurityOrigin {
   qint64 databaseQuota() const;
 
   void setDatabaseQuota(qint64 quota);
+  void setApplicationCacheQuota(qint64 quota);
 
   QList<QWebDatabase> databases() const;
 
