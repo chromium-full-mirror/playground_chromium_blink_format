@@ -40,7 +40,7 @@ class SQLiteStatement;
 class IDBKey : public ThreadSafeShared<IDBKey> {
  public:
   static PassRefPtr<IDBKey> create() { return adoptRef(new IDBKey()); }
-  static PassRefPtr<IDBKey> create(int32_t number) {
+  static PassRefPtr<IDBKey> create(double number) {
     return adoptRef(new IDBKey(number));
   }
   static PassRefPtr<IDBKey> create(const String& string) {
@@ -62,7 +62,7 @@ class IDBKey : public ThreadSafeShared<IDBKey> {
     return m_string;
   }
 
-  int32_t number() const {
+  double number() const {
     ASSERT(m_type == NumberType);
     return m_number;
   }
@@ -83,12 +83,12 @@ class IDBKey : public ThreadSafeShared<IDBKey> {
 
  private:
   IDBKey();
-  explicit IDBKey(int32_t);
+  explicit IDBKey(double);
   explicit IDBKey(const String&);
 
   Type m_type;
   String m_string;
-  int32_t m_number;
+  double m_number;
 };
 }
 
