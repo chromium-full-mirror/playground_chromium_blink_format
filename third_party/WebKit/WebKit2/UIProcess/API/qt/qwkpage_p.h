@@ -36,7 +36,7 @@ class QWKPreferences;
 
 class QWKPagePrivate : WebKit::PageClient {
  public:
-  QWKPagePrivate(QWKPage*, WKPageNamespaceRef);
+  QWKPagePrivate(QWKPage*, QWKContext*);
   ~QWKPagePrivate();
 
   static QWKPagePrivate* get(QWKPage* page) { return page->d; }
@@ -97,6 +97,7 @@ class QWKPagePrivate : WebKit::PageClient {
 
   QWKPage* q;
 
+  QWKContext* context;
   QWKHistory* history;
 
   QAction* actions[QWKPage::WebActionCount];

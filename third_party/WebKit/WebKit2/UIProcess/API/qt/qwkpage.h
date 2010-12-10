@@ -10,9 +10,9 @@
 #include <QUrl>
 #include <WebKit2/WKBase.h>
 #include <WebKit2/WKPage.h>
-#include <WebKit2/WKPageNamespace.h>
 
 class QCursor;
+class QWKContext;
 class QWKGraphicsWidget;
 class QWKPreferences;
 class QWKPagePrivate;
@@ -67,7 +67,7 @@ class QWEBKIT_EXPORT QWKPage : public QObject {
     friend class QWKPage;
   };
 
-  QWKPage(WKPageNamespaceRef);
+  QWKPage(QWKContext*);
   virtual ~QWKPage();
 
   WKPageRef pageRef() const;
@@ -104,6 +104,7 @@ class QWEBKIT_EXPORT QWKPage : public QObject {
   void setPageAndTextZoomFactors(qreal pageZoomFactor, qreal textZoomFactor);
 
   QWKHistory* history() const;
+  QWKContext* context() const;
 
   void findZoomableAreaForPoint(const QPoint&);
 

@@ -29,7 +29,6 @@
 #include "BrowserView.h"
 
 #include <QGraphicsScene>
-#include "WKContext.h"
 
 static QWKPage* createNewPage(QWKPage* page) {
   return page;
@@ -37,13 +36,8 @@ static QWKPage* createNewPage(QWKPage* page) {
 
 BrowserView::BrowserView(QGraphicsWKView::BackingStoreType backingStoreType,
                          QWidget* parent)
-    : QGraphicsView(parent),
-      m_item(0),
-      m_context(WKContextGetSharedProcessContext()) {
-  WKRetainPtr<WKPageNamespaceRef> pageNamespace(
-      AdoptWK, WKPageNamespaceCreate(m_context.get()));
-
-  m_item = new QGraphicsWKView(pageNamespace.get(), backingStoreType, 0);
+    : QGraphicsView(parent), m_item(0), m_context(new QWKContext(this)) {
+  m_item = new QGraphicsWKView(m_context, backingStoreType, 0);
   setScene(new QGraphicsScene(this));
   scene()->addItem(m_item);
 
