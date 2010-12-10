@@ -31,10 +31,11 @@
 
 #if WEBKIT_IMPLEMENTATION
 #include <wtf/PassRefPtr.h>
+#endif
+
 namespace WebCore {
 class GeolocationError;
 }
-#endif
 
 namespace WebKit {
 
