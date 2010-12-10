@@ -490,7 +490,7 @@ void FrameLoader::stopLoading(UnloadEventPolicy unloadEventPolicy,
 
     if (CachedResourceLoader* cachedResourceLoader =
             doc->cachedResourceLoader())
-      cache()->loader()->cancelRequests(cachedResourceLoader);
+      cachedResourceLoader->cancelRequests();
 
 #if ENABLE(DATABASE)
     if (databasePolicy == DatabasePolicyStop)

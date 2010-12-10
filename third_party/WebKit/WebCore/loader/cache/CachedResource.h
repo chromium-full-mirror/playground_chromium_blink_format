@@ -43,8 +43,8 @@ class CachedResourceHandleBase;
 class CachedResourceLoader;
 class Frame;
 class InspectorResource;
+class Loader;
 class PurgeableBuffer;
-class Request;
 
 // A resource that is held in the cache. Classes who want to use this object
 // should derive
@@ -169,7 +169,7 @@ class CachedResource : public Noncopyable {
   }
   bool inLiveDecodedResourcesList() { return m_inLiveDecodedResourcesList; }
 
-  void setRequest(Request*);
+  void setRequest(Loader*);
 
   SharedBuffer* data() const {
     ASSERT(!m_purgeableData);
@@ -250,7 +250,7 @@ class CachedResource : public Noncopyable {
 
   String m_url;
   String m_accept;
-  Request* m_request;
+  Loader* m_request;
 
   ResourceResponse m_response;
   double m_responseTimestamp;

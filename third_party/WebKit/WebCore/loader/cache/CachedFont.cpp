@@ -35,6 +35,7 @@
 
 #include "CachedResourceClient.h"
 #include "CachedResourceClientWalker.h"
+#include "CachedResourceLoader.h"
 #include "FontPlatformData.h"
 #include "MemoryCache.h"
 #include "SharedBuffer.h"
@@ -96,7 +97,7 @@ void CachedFont::data(PassRefPtr<SharedBuffer> data, bool allDataReceived) {
 void CachedFont::beginLoadIfNeeded(CachedResourceLoader* dl) {
   if (!m_loadInitiated) {
     m_loadInitiated = true;
-    cache()->loader()->load(dl, this, false);
+    dl->load(this, false);
   }
 }
 
