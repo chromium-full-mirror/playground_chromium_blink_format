@@ -42,9 +42,13 @@ WebFrameProxy::WebFrameProxy(WebPageProxy* page, uint64_t frameID)
     : m_page(page),
       m_loadState(LoadStateFinished),
       m_isFrameSet(false),
-      m_frameID(frameID) {}
+      m_frameID(frameID) {
+  WebContext::statistics().wkFrameCount++;
+}
 
-WebFrameProxy::~WebFrameProxy() {}
+WebFrameProxy::~WebFrameProxy() {
+  WebContext::statistics().wkFrameCount--;
+}
 
 void WebFrameProxy::disconnect() {
   m_page = 0;

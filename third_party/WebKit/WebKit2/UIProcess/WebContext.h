@@ -100,7 +100,6 @@ class WebContext : public APIObject {
 
   void populateVisitedLinks();
 
-  void getStatistics(WKContextStatistics* statistics);
   void setAdditionalPluginsDirectory(const String&);
 
   PluginInfoStore* pluginInfoStore() { return &m_pluginInfoStore; }
@@ -140,6 +139,13 @@ class WebContext : public APIObject {
   WebDatabaseManagerProxy* databaseManagerProxy() const {
     return m_databaseManagerProxy.get();
   }
+
+  struct Statistics {
+    unsigned wkViewCount;
+    unsigned wkPageCount;
+    unsigned wkFrameCount;
+  };
+  static Statistics& statistics();
 
  private:
   WebContext(ProcessModel, const String& injectedBundlePath);

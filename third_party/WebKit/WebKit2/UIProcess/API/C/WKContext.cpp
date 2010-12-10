@@ -93,9 +93,12 @@ void WKContextPostMessageToInjectedBundle(WKContextRef contextRef,
                                     toImpl(messageBodyRef));
 }
 
-void WKContextGetStatistics(WKContextRef contextRef,
-                            WKContextStatistics* statistics) {
-  toImpl(contextRef)->getStatistics(statistics);
+void WKContextGetGlobalStatistics(WKContextStatistics* statistics) {
+  const WebContext::Statistics& webContextStatistics = WebContext::statistics();
+
+  statistics->wkViewCount = webContextStatistics.wkViewCount;
+  statistics->wkPageCount = webContextStatistics.wkPageCount;
+  statistics->wkFrameCount = webContextStatistics.wkViewCount;
 }
 
 void WKContextAddVisitedLink(WKContextRef contextRef, WKStringRef visitedURL) {

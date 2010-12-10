@@ -110,10 +110,14 @@ WebPageProxy::WebPageProxy(WebPageNamespace* pageNamespace,
   webPageProxyCounter.increment();
 #endif
 
+  WebContext::statistics().wkPageCount++;
+
   m_pageGroup->addPage(this);
 }
 
 WebPageProxy::~WebPageProxy() {
+  WebContext::statistics().wkPageCount--;
+
   m_pageGroup->removePage(this);
 
 #ifndef NDEBUG
@@ -736,10 +740,6 @@ void WebPageProxy::setResizesToContentsUsingLayoutSize(
       m_pageID);
 }
 #endif
-
-void WebPageProxy::getStatistics(WKContextStatistics* statistics) {
-  statistics->numberOfWKFrames += process()->frameCountInPage(this);
-}
 
 void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
                                      CoreIPC::MessageID messageID,

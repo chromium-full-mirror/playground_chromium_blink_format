@@ -340,15 +340,10 @@ void WebContext::populateVisitedLinks() {
   m_historyClient.populateVisitedLinks(this);
 }
 
-void WebContext::getStatistics(WKContextStatistics* statistics) {
-  memset(statistics, 0, sizeof(WKContextStatistics));
+WebContext::Statistics& WebContext::statistics() {
+  static Statistics statistics = Statistics();
 
-  statistics->numberOfWKPageNamespaces = m_pageNamespaces.size();
-
-  for (HashSet<WebPageNamespace *>::iterator it = m_pageNamespaces.begin(),
-                                             end = m_pageNamespaces.end();
-       it != end; ++it)
-    (*it)->getStatistics(statistics);
+  return statistics;
 }
 
 void WebContext::setAdditionalPluginsDirectory(const String& directory) {
