@@ -665,8 +665,9 @@ PassRefPtr<WebPopupMenuProxy> WebView::createPopupMenuProxy() {
   return WebPopupMenuProxyWin::create(this);
 }
 
-PassRefPtr<WebContextMenuProxy> WebView::createContextMenuProxy(WebPageProxy*) {
-  return WebContextMenuProxyWin::create();
+PassRefPtr<WebContextMenuProxy> WebView::createContextMenuProxy(
+    WebPageProxy* page) {
+  return WebContextMenuProxyWin::create(m_window, page);
 }
 
 void WebView::setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut) {
