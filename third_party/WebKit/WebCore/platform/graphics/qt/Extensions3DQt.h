@@ -36,6 +36,7 @@ class Extensions3DQt : public Extensions3D {
 
   // Extensions3D methods.
   virtual bool supports(const String&);
+  virtual void ensureEnabled(const String&);
   virtual int getGraphicsResetStatusARB();
 
  private:
