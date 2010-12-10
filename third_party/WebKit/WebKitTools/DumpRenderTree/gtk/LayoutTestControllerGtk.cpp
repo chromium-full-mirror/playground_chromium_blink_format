@@ -836,9 +836,9 @@ void LayoutTestController::setEditingBehavior(const char* editingBehavior) {
 
 void LayoutTestController::abortModal() {}
 
-bool LayoutTestController::hasSpellingMarker(int, int) {
-  // FIXME: Implement this.
-  return false;
+bool LayoutTestController::hasSpellingMarker(int from, int length) {
+  return DumpRenderTreeSupportGtk::webkitWebFrameSelectionHasSpellingMarker(
+      mainFrame, from, length);
 }
 
 void LayoutTestController::dumpConfigurationForViewport(int availableWidth,

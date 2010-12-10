@@ -120,6 +120,9 @@ class DumpRenderTreeSupportGtk {
                                         bool allowDestinationSubdomains);
   static void resetOriginAccessWhiteLists();
   static unsigned int workerThreadCount();
+  static bool webkitWebFrameSelectionHasSpellingMarker(WebKitWebFrame*,
+                                                       gint from,
+                                                       gint length);
 
  private:
   static bool s_drtRun;
