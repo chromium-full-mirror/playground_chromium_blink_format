@@ -1342,14 +1342,13 @@ bool WebView::handleContextMenuEvent(WPARAM wParam, LPARAM lParam) {
 
   if (hasCustomMenus)
     m_uiDelegate->trackCustomPopupMenu(
-        (IWebView*)this, (OLE_HANDLE)(ULONG64)coreMenu->platformDescription(),
-        &point);
+        (IWebView*)this, (OLE_HANDLE)(ULONG64)coreMenu->nativeMenu(), &point);
   else {
     // Surprisingly, TPM_RIGHTBUTTON means that items are selectable with either
     // the right OR left mouse button
     UINT flags = TPM_RIGHTBUTTON | TPM_TOPALIGN | TPM_VERPOSANIMATION |
                  TPM_HORIZONTAL | TPM_LEFTALIGN | TPM_HORPOSANIMATION;
-    ::TrackPopupMenuEx(coreMenu->platformDescription(), flags, point.x, point.y,
+    ::TrackPopupMenuEx(coreMenu->nativeMenu(), flags, point.x, point.y,
                        m_viewWindow, 0);
   }
 
@@ -1424,13 +1423,12 @@ void WebView::performContextMenuAction(WPARAM wParam,
   ContextMenu* menu = m_page->contextMenuController()->contextMenu();
   ASSERT(menu);
 
-  ContextMenuItem* item =
-      byPosition ? menu->itemAtIndex((unsigned)wParam, (HMENU)lParam)
-                 : menu->itemWithAction((ContextMenuAction)wParam);
+  ContextMenuItem* item = byPosition
+                              ? menu->itemAtIndex((unsigned)wParam)
+                              : menu->itemWithAction((ContextMenuAction)wParam);
   if (!item)
     return;
   m_page->contextMenuController()->contextMenuItemSelected(item);
-  delete item;
 }
 
 bool WebView::handleMouseEvent(UINT message, WPARAM wParam, LPARAM lParam) {
