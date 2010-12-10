@@ -41,7 +41,8 @@ ContextMenuItem::ContextMenuItem(ContextMenuItemType type,
       m_title(title),
       m_enabled(true),
       m_checked(false) {
-  setSubMenu(subMenu);
+  if (subMenu)
+    setSubMenu(subMenu);
 }
 
 ContextMenuItem::ContextMenuItem(ContextMenuItemType type,
