@@ -140,6 +140,8 @@ bool Connection::sendOutgoingMessage(MessageID messageID,
     return false;
   }
 
+  m_socket->flush();
+
   return true;
 }
 
