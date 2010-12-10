@@ -21,15 +21,14 @@
 
 #include "WebFrameNetworkingContext.h"
 
+#include "WebProcess.h"
 #include <QNetworkAccessManager>
 #include <QObject>
 
 namespace WebCore {
 
 WebFrameNetworkingContext::WebFrameNetworkingContext(Frame* frame)
-    : FrameNetworkingContext(frame),
-      m_originatingObject(0),
-      m_networkAccessManager(new QNetworkAccessManager) {}
+    : FrameNetworkingContext(frame), m_originatingObject(0) {}
 
 PassRefPtr<WebFrameNetworkingContext> WebFrameNetworkingContext::create(
     Frame* frame) {
@@ -41,6 +40,6 @@ QObject* WebFrameNetworkingContext::originatingObject() const {
 }
 
 QNetworkAccessManager* WebFrameNetworkingContext::networkAccessManager() const {
-  return m_networkAccessManager;
+  return WebKit::WebProcess::shared().networkAccessManager();
 }
 }
