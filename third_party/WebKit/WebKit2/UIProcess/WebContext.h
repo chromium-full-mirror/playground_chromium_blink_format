@@ -47,6 +47,7 @@ struct WKContextStatistics;
 namespace WebKit {
 
 class DownloadProxy;
+class WebDatabaseManagerProxy;
 class WebPageGroup;
 class WebPageNamespace;
 class WebPageProxy;
@@ -136,6 +137,10 @@ class WebContext : public APIObject {
 
   static HashSet<String, CaseFoldingHash> pdfAndPostScriptMIMETypes();
 
+  WebDatabaseManagerProxy* databaseManagerProxy() const {
+    return m_databaseManagerProxy.get();
+  }
+
  private:
   WebContext(ProcessModel, const String& injectedBundlePath);
 
@@ -213,6 +218,8 @@ class WebContext : public APIObject {
 
   bool m_clearResourceCachesForNewWebProcess;
   bool m_clearApplicationCacheForNewWebProcess;
+
+  RefPtr<WebDatabaseManagerProxy> m_databaseManagerProxy;
 
 #if PLATFORM(WIN)
   bool m_shouldPaintNativeControls;

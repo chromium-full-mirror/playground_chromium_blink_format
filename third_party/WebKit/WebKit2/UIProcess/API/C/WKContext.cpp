@@ -140,3 +140,7 @@ void WKContextClearResourceCaches(WKContextRef contextRef) {
 void WKContextClearApplicationCache(WKContextRef contextRef) {
   toImpl(contextRef)->clearApplicationCache();
 }
+
+WKDatabaseManagerRef WKContextGetDatabaseManager(WKContextRef contextRef) {
+  return toAPI(toImpl(contextRef)->databaseManagerProxy());
+}

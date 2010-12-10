@@ -62,6 +62,7 @@ class APIObject : public RefCounted<APIObject> {
     TypeBackForwardList,
     TypeBackForwardListItem,
     TypeContext,
+    TypeDatabaseManager,
     TypeDownload,
     TypeFormSubmissionListener,
     TypeFrame,
