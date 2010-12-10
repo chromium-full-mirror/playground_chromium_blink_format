@@ -23,6 +23,7 @@
 
 #include <QNetworkRequest>
 #include <QNetworkAccessManager>
+#include <QNetworkReply>
 
 #include "FormData.h"
 
@@ -34,6 +35,7 @@ QT_END_NAMESPACE
 namespace WebCore {
 
 class ResourceHandle;
+class QtNetworkReplyThreadSafeProxy;
 
 class QNetworkReplyHandler : public QObject {
   Q_OBJECT
@@ -41,13 +43,12 @@ class QNetworkReplyHandler : public QObject {
   enum LoadMode { LoadNormal, LoadDeferred, LoadResuming };
 
   QNetworkReplyHandler(ResourceHandle* handle, LoadMode);
+  ~QNetworkReplyHandler();
   void setLoadMode(LoadMode);
-
-  QNetworkReply* reply() const { return m_reply; }
 
   void abort();
 
-  QNetworkReply* release();
+  QtNetworkReplyThreadSafeProxy* release();
 
  signals:
   void processQueuedItems();
@@ -55,7 +56,7 @@ class QNetworkReplyHandler : public QObject {
  private slots:
   void finish();
   void sendResponseIfNeeded();
-  void forwardData();
+  void forwardData(const QByteArray& data);
   void sendQueuedItems();
   void uploadProgress(qint64 bytesSent, qint64 bytesTotal);
 
@@ -64,7 +65,7 @@ class QNetworkReplyHandler : public QObject {
   void resetState();
   String httpMethod() const;
 
-  QNetworkReply* m_reply;
+  QtNetworkReplyThreadSafeProxy* m_reply;
   ResourceHandle* m_resourceHandle;
   bool m_redirected;
   bool m_responseSent;
@@ -79,6 +80,7 @@ class QNetworkReplyHandler : public QObject {
   bool m_shouldSendResponse;
   bool m_shouldForwardData;
   int m_redirectionTries;
+  QByteArray m_bufferedData;
 };
 
 // Self destructing QIODevice for FormData
@@ -89,7 +91,7 @@ class QNetworkReplyHandler : public QObject {
 class FormDataIODevice : public QIODevice {
   Q_OBJECT
  public:
-  FormDataIODevice(FormData*);
+  FormDataIODevice(FormData*, QObject* parent = 0);
   ~FormDataIODevice();
 
   bool isSequential() const;
