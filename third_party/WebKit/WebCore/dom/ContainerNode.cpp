@@ -1042,15 +1042,15 @@ static void dispatchChildInsertionEvents(Node* child) {
 
   if (c->parentNode() &&
       document->hasListenerType(Document::DOMNODEINSERTED_LISTENER))
-    c->dispatchScopedEvent(MutationEvent::create(
-        eventNames().DOMNodeInsertedEvent, true, c->parentNode()));
+    c->dispatchEvent(MutationEvent::create(eventNames().DOMNodeInsertedEvent,
+                                           true, c->parentNode()));
 
   // dispatch the DOMNodeInsertedIntoDocument event to all descendants
   if (c->inDocument() &&
       document->hasListenerType(
           Document::DOMNODEINSERTEDINTODOCUMENT_LISTENER)) {
     for (; c; c = c->traverseNextNode(child))
-      c->dispatchScopedEvent(MutationEvent::create(
+      c->dispatchEvent(MutationEvent::create(
           eventNames().DOMNodeInsertedIntoDocumentEvent, false));
   }
 }
@@ -1068,15 +1068,15 @@ static void dispatchChildRemovalEvents(Node* child) {
   // dispatch pre-removal mutation events
   if (c->parentNode() &&
       document->hasListenerType(Document::DOMNODEREMOVED_LISTENER))
-    c->dispatchScopedEvent(MutationEvent::create(
-        eventNames().DOMNodeRemovedEvent, true, c->parentNode()));
+    c->dispatchEvent(MutationEvent::create(eventNames().DOMNodeRemovedEvent,
+                                           true, c->parentNode()));
 
   // dispatch the DOMNodeRemovedFromDocument event to all descendants
   if (c->inDocument() &&
       document->hasListenerType(
           Document::DOMNODEREMOVEDFROMDOCUMENT_LISTENER)) {
     for (; c; c = c->traverseNextNode(child))
-      c->dispatchScopedEvent(MutationEvent::create(
+      c->dispatchEvent(MutationEvent::create(
           eventNames().DOMNodeRemovedFromDocumentEvent, false));
   }
 }
