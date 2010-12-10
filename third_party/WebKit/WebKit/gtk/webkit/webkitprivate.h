@@ -82,11 +82,6 @@ namespace WebKit {
 class DocumentLoader;
 class PasteboardHelperGtk;
 
-WebKitWebView* getViewFromFrame(WebKitWebFrame*);
-
-WebCore::Frame* core(WebKitWebFrame*);
-WebKitWebFrame* kit(WebCore::Frame*);
-
 WebCore::HistoryItem* core(WebKitWebHistoryItem*);
 WebKitWebHistoryItem* kit(PassRefPtr<WebCore::HistoryItem>);
 
@@ -123,21 +118,6 @@ GSettings* inspectorGSettings();
   ((GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_NAME | \
                  G_PARAM_STATIC_NICK | G_PARAM_STATIC_BLURB))
 
-#define WEBKIT_WEB_FRAME_GET_PRIVATE(obj)                    \
-  (G_TYPE_INSTANCE_GET_PRIVATE((obj), WEBKIT_TYPE_WEB_FRAME, \
-                               WebKitWebFramePrivate))
-typedef struct _WebKitWebFramePrivate WebKitWebFramePrivate;
-struct _WebKitWebFramePrivate {
-  WebCore::Frame* coreFrame;
-  WebKitWebView* webView;
-
-  gchar* name;
-  gchar* title;
-  gchar* uri;
-  WebKitLoadStatus loadStatus;
-  WebKitSecurityOrigin* origin;
-};
-
 #define WEBKIT_SECURITY_ORIGIN_GET_PRIVATE(obj)                    \
   (G_TYPE_INSTANCE_GET_PRIVATE((obj), WEBKIT_TYPE_SECURITY_ORIGIN, \
                                WebKitSecurityOriginPrivate))
@@ -170,8 +150,6 @@ struct _WebKitViewportAttributesPrivate {
 };
 
 WTF::String webkitUserAgent();
-
-void webkit_web_frame_core_frame_gone(WebKitWebFrame*);
 
 // WebKitWebHistoryItem private
 WebKitWebHistoryItem* webkit_web_history_item_new_with_core_item(
@@ -253,10 +231,6 @@ WebKitGeolocationPolicyDecision* webkit_geolocation_policy_decision_new(
 // FIXME: move this to webkitnetworkrequest.h once the API is agreed upon.
 WEBKIT_API SoupMessage* webkit_network_request_get_message(
     WebKitNetworkRequest* request);
-
-// FIXME: move this functionality into a 'WebKitWebDataSource' once implemented
-WEBKIT_API gchar* webkit_web_frame_get_response_mime_type(
-    WebKitWebFrame* frame);
 
 // FIXME: Move these to webkitwebframe.h once their API has been discussed.
 
