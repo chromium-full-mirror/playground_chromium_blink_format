@@ -1619,30 +1619,30 @@ void DOMWindow::revokeObjectURL(const String& blobURLString) {
 #endif
 
 void DOMWindow::setLocation(const String& location,
-                            Frame* activeFrame,
-                            Frame* firstFrame) {
+                            DOMWindow* activeWindow,
+                            DOMWindow* firstWindow) {
+  Frame* activeFrame = activeWindow->frame();
   if (!activeFrame)
     return;
-  if (!firstFrame)
+  if (!activeFrame->loader()->shouldAllowNavigation(m_frame))
     return;
 
+  Frame* firstFrame = firstWindow->frame();
+  if (!firstFrame)
+    return;
   KURL locationURL = firstFrame->loader()->completeURL(location);
   if (locationURL.isNull())
     return;
 
-  if (!activeFrame->loader()->shouldAllowNavigation(m_frame))
-    return;
-
   if (protocolIsJavaScript(locationURL)) {
     // FIXME: Is there some way to eliminate the need for a separate
-    // "activeFrame != m_frame" check?
+    // "activeWindow != this" check?
     // FIXME: The name canAccess seems to be a roundabout way to ask "can
     // execute script".
     // Can we name the SecurityOrigin function better to make this more clear?
-    if (activeFrame != m_frame &&
-        !activeFrame->domWindow()->securityOrigin()->canAccess(
-            securityOrigin())) {
-      printErrorMessage(crossDomainAccessErrorMessage(activeFrame));
+    if (activeWindow != this &&
+        !activeWindow->securityOrigin()->canAccess(securityOrigin())) {
+      printErrorMessage(crossDomainAccessErrorMessage(activeWindow));
       return;
     }
   }
@@ -1670,9 +1670,9 @@ void DOMWindow::printErrorMessage(const String& message) {
                         message, 1, String());
 }
 
-String DOMWindow::crossDomainAccessErrorMessage(Frame* activeFrame) {
-  const KURL& activeFrameURL = activeFrame->domWindow()->url();
-  if (activeFrameURL.isNull())
+String DOMWindow::crossDomainAccessErrorMessage(DOMWindow* activeWindow) {
+  const KURL& activeWindowURL = activeWindow->url();
+  if (activeWindowURL.isNull())
     return String();
 
   // FIXME: This error message should contain more specifics of why the same
@@ -1682,7 +1682,7 @@ String DOMWindow::crossDomainAccessErrorMessage(Frame* activeFrame) {
   // Should remove them.
   return makeString("Unsafe JavaScript attempt to access frame with URL ",
                     m_url.string(), " from frame with URL ",
-                    activeFrameURL.string(),
+                    activeWindowURL.string(),
                     ". Domains, protocols and ports must match.\n");
 }
 

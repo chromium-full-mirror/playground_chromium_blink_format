@@ -149,8 +149,8 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   Location* location() const;
 
   void setLocation(const String& location,
-                   Frame* activeFrame,
-                   Frame* firstFrame);
+                   DOMWindow* activeWindow,
+                   DOMWindow* firstWindow);
 
   DOMSelection* getSelection();
 
@@ -259,7 +259,7 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   Console* console() const;
 
   void printErrorMessage(const String&);
-  String crossDomainAccessErrorMessage(Frame* activeFrame);
+  String crossDomainAccessErrorMessage(DOMWindow* activeWindow);
 
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
   DOMApplicationCache* applicationCache() const;
