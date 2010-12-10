@@ -70,7 +70,8 @@ SkXfermode::Mode WebCoreCompositeToSkiaComposite(CompositeOperator op) {
   }
 
   SkDEBUGF(
-      ("GraphicsContext::setCompositeOperation uknown CompositeOperator %d\n",
+      ("GraphicsContext::setPlatformCompositeOperation unknown "
+       "CompositeOperator %d\n",
        op));
   return SkXfermode::kSrcOver_Mode;  // fall-back
 }
