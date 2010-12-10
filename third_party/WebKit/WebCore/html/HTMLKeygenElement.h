@@ -41,6 +41,7 @@ class HTMLKeygenElement : public HTMLSelectElement {
   virtual void parseMappedAttribute(Attribute*);
   virtual bool appendFormData(FormDataList&, bool);
 
+  virtual bool willValidate() const { return false; }
   virtual bool isOptionalFormControl() const { return false; }
 
   AtomicString m_challenge;
