@@ -57,14 +57,12 @@ GraphicsContextPlatformPrivate::GraphicsContextPlatformPrivate(BView* view)
 
 GraphicsContextPlatformPrivate::~GraphicsContextPlatformPrivate() {}
 
-GraphicsContext::GraphicsContext(PlatformGraphicsContext* context)
-    : m_common(createGraphicsContextPrivate()),
-      m_data(new GraphicsContextPlatformPrivate(context)) {
+void GraphicsContext::platformInit(PlatformGraphicsContext* context) {
+  m_data = new GraphicsContextPlatformPrivate(context);
   setPaintingDisabled(!context);
 }
 
-GraphicsContext::~GraphicsContext() {
-  destroyGraphicsContextPrivate(m_common);
+void GraphicsContext::platformDestroy() {
   delete m_data;
 }
 
