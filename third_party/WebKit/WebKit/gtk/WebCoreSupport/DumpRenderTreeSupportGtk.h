@@ -77,7 +77,9 @@ class DumpRenderTreeSupportGtk {
                                                  int marginRight,
                                                  int marginBottom,
                                                  int marginLeft);
-  static void addUserStyleSheet(WebKitWebFrame*, const char* sourceCode);
+  static void addUserStyleSheet(WebKitWebFrame*,
+                                const char* sourceCode,
+                                bool allFrames);
   static guint getPendingUnloadEventCount(WebKitWebFrame*);
   static bool pauseAnimation(WebKitWebFrame*,
                              const char* name,
