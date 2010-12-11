@@ -71,6 +71,8 @@ class HTMLTreeBuilder : public Noncopyable {
   }
   ~HTMLTreeBuilder();
 
+  bool isParsingFragment() const { return !!m_fragmentContext.fragment(); }
+
   void detach();
 
   void setPaused(bool paused) { m_isPaused = paused; }
@@ -129,8 +131,6 @@ class HTMLTreeBuilder : public Noncopyable {
                   Element* contextElement,
                   FragmentScriptingPermission,
                   bool usePreHTML5ParserQuirks);
-
-  bool isParsingFragment() const { return !!m_fragmentContext.fragment(); }
 
   void processToken(AtomicHTMLToken&);
 
