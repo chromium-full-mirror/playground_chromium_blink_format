@@ -96,7 +96,7 @@ const AtomicString& AccessibilitySlider::getAttribute(
   return element()->getAttribute(attribute);
 }
 
-AccessibilityObject* AccessibilitySlider::doAccessibilityHitTest(
+AccessibilityObject* AccessibilitySlider::elementAccessibilityHitTest(
     const IntPoint& point) const {
   if (m_children.size()) {
     ASSERT(m_children.size() == 1);

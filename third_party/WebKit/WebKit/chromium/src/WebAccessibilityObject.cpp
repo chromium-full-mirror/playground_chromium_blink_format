@@ -344,7 +344,7 @@ WebAccessibilityObject WebAccessibilityObject::hitTest(
   IntPoint contentsPoint =
       m_private->documentFrameView()->windowToContents(point);
   RefPtr<AccessibilityObject> hit =
-      m_private->doAccessibilityHitTest(contentsPoint);
+      m_private->accessibilityHitTest(contentsPoint);
 
   if (hit.get())
     return WebAccessibilityObject(hit);

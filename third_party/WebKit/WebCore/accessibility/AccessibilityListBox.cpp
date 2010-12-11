@@ -164,7 +164,7 @@ bool AccessibilityListBox::accessibilityIsIgnored() const {
   return false;
 }
 
-AccessibilityObject* AccessibilityListBox::doAccessibilityHitTest(
+AccessibilityObject* AccessibilityListBox::elementAccessibilityHitTest(
     const IntPoint& point) const {
   // the internal HTMLSelectElement methods for returning a listbox option at a
   // point
