@@ -747,8 +747,8 @@ void LayoutTestController::setMockDeviceOrientation(bool canProvideAlpha,
                                                     double beta,
                                                     bool canProvideGamma,
                                                     double gamma) {
-  // FIXME: Implement for DeviceOrientation layout tests.
-  // See https://bugs.webkit.org/show_bug.cgi?id=30335.
+  DumpRenderTreeSupportQt::setMockDeviceOrientation(
+      canProvideAlpha, alpha, canProvideBeta, beta, canProvideGamma, gamma);
 }
 
 void LayoutTestController::setGeolocationPermission(bool allow) {

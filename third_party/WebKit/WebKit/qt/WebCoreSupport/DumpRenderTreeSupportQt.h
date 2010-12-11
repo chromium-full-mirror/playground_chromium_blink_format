@@ -124,6 +124,15 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
       bool allowDestinationSubdomains);
   static void resetOriginAccessWhiteLists();
 
+  static void activeMockDeviceOrientationClient(bool b);
+  static void removeMockDeviceOrientation();
+  static void setMockDeviceOrientation(bool canProvideAlpha,
+                                       double alpha,
+                                       bool canProvideBeta,
+                                       double beta,
+                                       bool canProvideGamma,
+                                       double gamma);
+
   static void setMockGeolocationPosition(double latitude,
                                          double longitude,
                                          double accuracy);
