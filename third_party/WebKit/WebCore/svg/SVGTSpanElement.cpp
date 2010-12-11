@@ -39,23 +39,34 @@ PassRefPtr<SVGTSpanElement> SVGTSpanElement::create(
   return adoptRef(new SVGTSpanElement(tagName, document));
 }
 
+RenderObject* SVGTSpanElement::createRenderer(RenderArena* arena,
+                                              RenderStyle*) {
+  return new (arena) RenderSVGTSpan(this);
+}
+
 bool SVGTSpanElement::childShouldCreateRenderer(Node* child) const {
-  if (child->isTextNode()
+  if (child->isTextNode() || child->hasTagName(SVGNames::aTag)
 #if ENABLE(SVG_FONTS)
       || child->hasTagName(SVGNames::altGlyphTag)
 #endif
-      || child->hasTagName(SVGNames::tspanTag) ||
-      child->hasTagName(SVGNames::trefTag) ||
-      child->hasTagName(SVGNames::aTag) ||
-      child->hasTagName(SVGNames::textPathTag))
+      || child->hasTagName(SVGNames::trefTag) ||
+      child->hasTagName(SVGNames::tspanTag))
     return true;
 
   return false;
 }
 
-RenderObject* SVGTSpanElement::createRenderer(RenderArena* arena,
-                                              RenderStyle*) {
-  return new (arena) RenderSVGTSpan(this);
+bool SVGTSpanElement::rendererIsNeeded(RenderStyle* style) {
+  if (parentNode() && (parentNode()->hasTagName(SVGNames::aTag)
+#if ENABLE(SVG_FONTS)
+                       || parentNode()->hasTagName(SVGNames::altGlyphTag)
+#endif
+                       || parentNode()->hasTagName(SVGNames::textTag) ||
+                       parentNode()->hasTagName(SVGNames::textPathTag) ||
+                       parentNode()->hasTagName(SVGNames::tspanTag)))
+    return StyledElement::rendererIsNeeded(style);
+
+  return false;
 }
 }
 
