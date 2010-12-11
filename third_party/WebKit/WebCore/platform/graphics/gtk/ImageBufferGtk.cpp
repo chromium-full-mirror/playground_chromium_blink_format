@@ -71,8 +71,7 @@ String ImageBuffer::toDataURL(const String& mimeType,
 
   Vector<char> out;
   base64Encode(reinterpret_cast<const char*>(buffer.get()), bufferSize, out);
-  out.append('\0');
 
-  return makeString("data:", mimeType, ";base64,", out.data());
+  return makeString("data:", mimeType, ";base64,", out);
 }
 }
