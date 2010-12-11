@@ -41,7 +41,8 @@ static const int separatorPadding = 4;
 static const int separatorHeight = 1;
 static const int popupWindowBorderWidth = 1;
 
-void WebPopupMenu::setUpPlatformData(PlatformPopupMenuData& data) {
+void WebPopupMenu::setUpPlatformData(const WebCore::IntRect& pageCoordinates,
+                                     PlatformPopupMenuData& data) {
   int itemCount = m_popupClient->listSize();
 
   data.m_clientPaddingLeft = m_popupClient->clientPaddingLeft();
@@ -68,7 +69,7 @@ void WebPopupMenu::setUpPlatformData(PlatformPopupMenuData& data) {
         popupWidth, itemFont.width(TextRun(text.characters(), text.length())));
   }
 
-  // FIXME: popupWidth should probably take into account monitor constraits as
+  // FIXME: popupWidth should probably take into account monitor constraints as
   // is done with WebPopupMenuProxyWin::calculatePositionAndSize.
 
   popupWidth += max(0, data.m_clientPaddingRight - data.m_clientInsetRight) +
@@ -76,8 +77,15 @@ void WebPopupMenu::setUpPlatformData(PlatformPopupMenuData& data) {
   popupWidth += 2 * popupWindowBorderWidth;
   data.m_popupWidth = popupWidth;
 
+  // The backing stores should be drawn at least as wide as the control on the
+  // page to match the width of the popup window we'll create.
+  int backingStoreWidth =
+      max(pageCoordinates.width() - m_popupClient->clientInsetLeft() -
+              m_popupClient->clientInsetRight(),
+          popupWidth);
+
   data.m_backingStoreSize =
-      IntSize(data.m_popupWidth, (itemCount * data.m_itemHeight));
+      IntSize(backingStoreWidth, (itemCount * data.m_itemHeight));
   data.m_notSelectedBackingStore =
       BackingStore::createSharable(data.m_backingStoreSize);
   data.m_selectedBackingStore =
@@ -102,7 +110,7 @@ void WebPopupMenu::setUpPlatformData(PlatformPopupMenuData& data) {
     Color optionBackgroundColor = itemStyle.backgroundColor();
     Color optionTextColor = itemStyle.foregroundColor();
 
-    IntRect itemRect(0, y, data.m_popupWidth, data.m_itemHeight);
+    IntRect itemRect(0, y, backingStoreWidth, data.m_itemHeight);
 
     // Draw the background for this menu item
     if (itemStyle.isVisible()) {
