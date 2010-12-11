@@ -387,9 +387,10 @@ void term_source(j_decompress_ptr jd) {
   src->decoder->decoder()->jpegComplete();
 }
 
-JPEGImageDecoder::JPEGImageDecoder(bool premultiplyAlpha,
-                                   bool ignoreGammaAndColorProfile)
-    : ImageDecoder(premultiplyAlpha, ignoreGammaAndColorProfile) {}
+JPEGImageDecoder::JPEGImageDecoder(
+    ImageSource::AlphaOption alphaOption,
+    ImageSource::GammaAndColorProfileOption gammaAndColorProfileOption)
+    : ImageDecoder(alphaOption, gammaAndColorProfileOption) {}
 
 JPEGImageDecoder::~JPEGImageDecoder() {}
 

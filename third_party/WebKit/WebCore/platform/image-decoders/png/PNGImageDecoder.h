@@ -36,7 +36,8 @@ class PNGImageReader;
 // This class decodes the PNG image format.
 class PNGImageDecoder : public ImageDecoder {
  public:
-  PNGImageDecoder(bool premultiplyAlpha, bool ignoreGammaAndColorProfile);
+  PNGImageDecoder(ImageSource::AlphaOption,
+                  ImageSource::GammaAndColorProfileOption);
   virtual ~PNGImageDecoder();
 
   // ImageDecoder

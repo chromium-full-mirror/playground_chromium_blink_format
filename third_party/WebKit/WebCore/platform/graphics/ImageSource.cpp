@@ -41,10 +41,12 @@ namespace WebCore {
 unsigned ImageSource::s_maxPixelsPerDecodedImage = 1024 * 1024;
 #endif
 
-ImageSource::ImageSource(bool premultiplyAlpha, bool ignoreGammaAndColorProfile)
+ImageSource::ImageSource(
+    ImageSource::AlphaOption alphaOption,
+    ImageSource::GammaAndColorProfileOption gammaAndColorProfileOption)
     : m_decoder(0),
-      m_premultiplyAlpha(premultiplyAlpha),
-      m_ignoreGammaAndColorProfile(ignoreGammaAndColorProfile) {}
+      m_alphaOption(alphaOption),
+      m_gammaAndColorProfileOption(gammaAndColorProfileOption) {}
 
 ImageSource::~ImageSource() {
   clear(true);
@@ -79,7 +81,7 @@ void ImageSource::setData(SharedBuffer* data, bool allDataReceived) {
   // made.
   if (!m_decoder) {
     m_decoder = static_cast<NativeImageSourcePtr>(ImageDecoder::create(
-        *data, m_premultiplyAlpha, m_ignoreGammaAndColorProfile));
+        *data, m_alphaOption, m_gammaAndColorProfileOption));
 #if ENABLE(IMAGE_DECODER_DOWN_SAMPLING)
     if (m_decoder && s_maxPixelsPerDecodedImage)
       m_decoder->setMaxNumPixels(s_maxPixelsPerDecodedImage);
