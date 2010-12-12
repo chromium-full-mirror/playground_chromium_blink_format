@@ -54,7 +54,7 @@ static const char uuidVersionRequired = '4';
 static const int uuidVersionIdentifierIndex = 14;
 
 String createCanonicalUUIDString() {
-#if PLATFORM(QT)
+#if PLATFORM(QT) && !defined(QT_NO_QUUID_STRING)
   QUuid uuid = QUuid::createUuid();
   String canonicalUuidStr =
       uuid.toString()
