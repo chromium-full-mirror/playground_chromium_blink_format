@@ -47,7 +47,7 @@ class WebView : public APIObject,
                                     WebContext* context,
                                     WebPageGroup* pageGroup,
                                     HWND parentWindow) {
-    return adoptRef(new WebView(rect, context, pageGroup, parentWindow, false));
+    return adoptRef(new WebView(rect, context, pageGroup, parentWindow));
   }
   ~WebView();
 
