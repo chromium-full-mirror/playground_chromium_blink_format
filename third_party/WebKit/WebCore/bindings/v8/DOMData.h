@@ -58,6 +58,7 @@ class DOMData : public Noncopyable {
 
   template <typename T>
   static void removeObjectsFromWrapperMap(
+      DOMDataStore* store,
       AbstractWeakReferenceMap<T, v8::Object>& domMap);
 
   ThreadIdentifier owningThread() const { return m_owningThread; }
@@ -69,7 +70,8 @@ class DOMData : public Noncopyable {
   class WrapperMapObjectRemover
       : public WeakReferenceMap<T, v8::Object>::Visitor {
    public:
-    virtual void visitDOMWrapper(T* domObject,
+    virtual void visitDOMWrapper(DOMDataStore* store,
+                                 T* domObject,
                                  v8::Persistent<v8::Object> v8Object) {
       WrapperTypeInfo* type = V8DOMWrapper::domWrapperType(v8Object);
       derefObject(type, domObject);
@@ -110,9 +112,10 @@ void DOMData::handleWeakObject(DOMDataStore::DOMWrapperMapType mapType,
 
 template <typename T>
 void DOMData::removeObjectsFromWrapperMap(
+    DOMDataStore* store,
     AbstractWeakReferenceMap<T, v8::Object>& domMap) {
   WrapperMapObjectRemover<T> remover;
-  domMap.visit(&remover);
+  domMap.visit(store, &remover);
   domMap.clear();
 }
 
