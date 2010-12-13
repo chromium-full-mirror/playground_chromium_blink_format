@@ -1905,6 +1905,8 @@ void CanvasRenderingContext2D::drawTextInternal(const String& text,
     return;
   if (!state().m_invertibleCTM)
     return;
+  if (!isfinite(x) | !isfinite(y))
+    return;
 
   const Font& font = accessFont();
 
