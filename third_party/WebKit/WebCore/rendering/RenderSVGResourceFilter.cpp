@@ -327,7 +327,7 @@ void RenderSVGResourceFilter::postApplyResource(RenderObject* object,
           filterData->sourceGraphicBuffer.release());
       lastEffect->apply();
 #if !PLATFORM(CG)
-      ImageBuffer* resultImage = lastEffect->resultImage();
+      ImageBuffer* resultImage = lastEffect->asImageBuffer();
       if (resultImage)
         resultImage->transformColorSpace(ColorSpaceLinearRGB,
                                          ColorSpaceDeviceRGB);
@@ -335,7 +335,7 @@ void RenderSVGResourceFilter::postApplyResource(RenderObject* object,
       filterData->builded = true;
     }
 
-    ImageBuffer* resultImage = lastEffect->resultImage();
+    ImageBuffer* resultImage = lastEffect->asImageBuffer();
     if (resultImage) {
       context->concatCTM(filterData->shearFreeAbsoluteTransform.inverse());
 
