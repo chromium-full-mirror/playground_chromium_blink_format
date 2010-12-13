@@ -312,7 +312,7 @@ void InspectorDebuggerAgent::didParseSource(const String& sourceID,
           sourceID, breakpointIt->second, lineNumber, &actualLineNumber);
       if (!success)
         continue;
-      m_frontend->breakpointRestored(sourceID, url, actualLineNumber,
+      m_frontend->restoredBreakpoint(sourceID, url, actualLineNumber,
                                      breakpointIt->second.enabled,
                                      breakpointIt->second.condition);
       String breakpointId = formatBreakpointId(sourceID, actualLineNumber);
