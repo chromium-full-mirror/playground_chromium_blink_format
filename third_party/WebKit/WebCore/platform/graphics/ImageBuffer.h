@@ -63,8 +63,8 @@ class ImageBuffer : public Noncopyable {
       ColorSpace colorSpace = ColorSpaceDeviceRGB,
       RenderingMode renderingMode = Unaccelerated) {
     bool success = false;
-    OwnPtr<ImageBuffer> buf(new ImageBuffer(
-        size, colorSpace, renderingMode == Accelerated, success));
+    OwnPtr<ImageBuffer> buf(
+        new ImageBuffer(size, colorSpace, renderingMode, success));
     if (success)
       return buf.release();
     return 0;
@@ -140,7 +140,7 @@ class ImageBuffer : public Noncopyable {
   // so that create() knows when it should return failure.
   ImageBuffer(const IntSize&,
               ColorSpace colorSpace,
-              bool accelerateRendering,
+              RenderingMode renderingMode,
               bool& success);
 };
 
