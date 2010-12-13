@@ -537,6 +537,11 @@ class RegexGenerator : private MacroAssembler {
         m_nextBacktrack->setLabel(label);
     }
 
+    void copyBacktrackToLabel(BacktrackDestination& rhs) {
+      if (rhs.m_backtrackToLabel)
+        m_backtrackToLabel = rhs.m_backtrackToLabel;
+    }
+
     void setBacktrackToLabel(Label* backtrackToLabel) {
       if (!m_backtrackToLabel)
         m_backtrackToLabel = backtrackToLabel;
@@ -1564,6 +1569,8 @@ class RegexGenerator : private MacroAssembler {
     // optimized case - no capture & no quantifier can be handled in a
     // light-weight manner.
     if (!term.capture() && (term.quantityType == QuantifierFixedCount)) {
+      m_expressionState.incrementParenNestingLevel();
+
       TermGenerationState parenthesesState(disjunction, state.checkedTotal);
       generateParenthesesDisjunction(state.term(), parenthesesState,
                                      alternativeFrameLocation);
@@ -1573,8 +1580,13 @@ class RegexGenerator : private MacroAssembler {
       // backtracking
       // they will have set an entry point on the parenthesesState's
       // m_backtrackLabel.
-      state.propagateBacktrackingFrom(
-          this, parenthesesState.getBacktrackDestination());
+      BacktrackDestination& parenthesesBacktrack =
+          parenthesesState.getBacktrackDestination();
+      state.propagateBacktrackingFrom(this, parenthesesBacktrack);
+      state.getBacktrackDestination().copyBacktrackToLabel(
+          parenthesesBacktrack);
+
+      m_expressionState.decrementParenNestingLevel();
     } else {
       Jump nonGreedySkipParentheses;
       Label nonGreedyTryParentheses;
