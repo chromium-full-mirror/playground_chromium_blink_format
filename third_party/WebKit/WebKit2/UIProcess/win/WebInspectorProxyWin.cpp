@@ -162,8 +162,7 @@ WebPageProxy* WebInspectorProxy::platformCreateInspectorPage() {
 
   RECT emptyRect = {0};
   m_inspectorView = WebView::createForAssociatedPage(emptyRect, m_page,
-                                                     inspectorPageGroup(), 0)
-                        .leakRef();
+                                                     inspectorPageGroup(), 0);
 
   return m_inspectorView->page();
 }
