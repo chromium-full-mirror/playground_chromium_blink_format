@@ -43,7 +43,7 @@ namespace Yarr {
 #define RegexStackSpaceForBackTrackInfoParenthesesOnce \
   1  // Only for !fixed quantifiers.
 #define RegexStackSpaceForBackTrackInfoParenthesesTerminal 1
-#define RegexStackSpaceForBackTrackInfoParentheses 4
+#define RegexStackSpaceForBackTrackInfoParentheses 2
 
 struct PatternDisjunction;
 

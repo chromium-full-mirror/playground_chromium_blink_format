@@ -69,8 +69,6 @@ class Interpreter {
   struct BackTrackInfoParentheses {
     uintptr_t matchAmount;
     ParenthesesDisjunctionContext* lastContext;
-    uintptr_t prevBegin;
-    uintptr_t prevEnd;
   };
 
   static inline void appendParenthesesDisjunctionContext(
@@ -871,12 +869,7 @@ class Interpreter {
     BackTrackInfoParentheses* backTrack =
         reinterpret_cast<BackTrackInfoParentheses*>(context->frame +
                                                     term.frameLocation);
-
-    unsigned subpatternId = term.atom.subpatternId;
     ByteDisjunction* disjunctionBody = term.atom.parenthesesDisjunction;
-
-    backTrack->prevBegin = output[(subpatternId << 1)];
-    backTrack->prevEnd = output[(subpatternId << 1) + 1];
 
     backTrack->matchAmount = 0;
     backTrack->lastContext = 0;
@@ -970,13 +963,6 @@ class Interpreter {
     BackTrackInfoParentheses* backTrack =
         reinterpret_cast<BackTrackInfoParentheses*>(context->frame +
                                                     term.frameLocation);
-
-    if (term.capture()) {
-      unsigned subpatternId = term.atom.subpatternId;
-      output[(subpatternId << 1)] = backTrack->prevBegin;
-      output[(subpatternId << 1) + 1] = backTrack->prevEnd;
-    }
-
     ByteDisjunction* disjunctionBody = term.atom.parenthesesDisjunction;
 
     switch (term.atom.quantityType) {
