@@ -49,7 +49,8 @@ void reportWMLError(Document* doc, WMLErrorCode error) {
       return;
 
     parser->handleError(XMLDocumentParser::fatal, errorMessage.latin1().data(),
-                        parser->lineNumber(), parser->columnNumber());
+                        parser->textPosition().m_line.zeroBasedInt(),
+                        parser->textPosition().m_column.zeroBasedInt());
   } else {
     Frame* frame = doc->frame();
     if (!frame)
