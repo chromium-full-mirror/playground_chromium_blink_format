@@ -41,6 +41,7 @@
 #include "EventNames.h"
 #include "Logging.h"
 #include "MessageEvent.h"
+#include "ScriptCallStack.h"
 #include "ScriptExecutionContext.h"
 #include "ThreadableWebSocketChannel.h"
 #include "WebSocketChannel.h"
@@ -113,7 +114,7 @@ void WebSocket::connect(const KURL& url,
     scriptExecutionContext()->addMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         "Invalid url for WebSocket " + url.string(), 0,
-        scriptExecutionContext()->securityOrigin()->toString());
+        scriptExecutionContext()->securityOrigin()->toString(), 0);
     m_state = CLOSED;
     ec = SYNTAX_ERR;
     return;
@@ -123,7 +124,7 @@ void WebSocket::connect(const KURL& url,
     scriptExecutionContext()->addMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         "Wrong url scheme for WebSocket " + url.string(), 0,
-        scriptExecutionContext()->securityOrigin()->toString());
+        scriptExecutionContext()->securityOrigin()->toString(), 0);
     m_state = CLOSED;
     ec = SYNTAX_ERR;
     return;
@@ -132,7 +133,7 @@ void WebSocket::connect(const KURL& url,
     scriptExecutionContext()->addMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         "URL has fragment component " + url.string(), 0,
-        scriptExecutionContext()->securityOrigin()->toString());
+        scriptExecutionContext()->securityOrigin()->toString(), 0);
     m_state = CLOSED;
     ec = SYNTAX_ERR;
     return;
@@ -142,7 +143,7 @@ void WebSocket::connect(const KURL& url,
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         "Wrong protocol for WebSocket '" + encodeProtocolString(m_protocol) +
             "'",
-        0, scriptExecutionContext()->securityOrigin()->toString());
+        0, scriptExecutionContext()->securityOrigin()->toString(), 0);
     m_state = CLOSED;
     ec = SYNTAX_ERR;
     return;
@@ -151,7 +152,7 @@ void WebSocket::connect(const KURL& url,
     scriptExecutionContext()->addMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         makeString("WebSocket port ", String::number(url.port()), " blocked"),
-        0, scriptExecutionContext()->securityOrigin()->toString());
+        0, scriptExecutionContext()->securityOrigin()->toString(), 0);
     m_state = CLOSED;
     ec = SECURITY_ERR;
     return;
