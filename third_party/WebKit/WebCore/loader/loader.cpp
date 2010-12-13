@@ -65,28 +65,6 @@ static ResourceRequest::TargetType cachedResourceTypeToTargetType(
   return ResourceRequest::TargetIsSubresource;
 }
 
-static ResourceLoadScheduler::Priority determinePriority(
-    const CachedResource* resource) {
-  switch (resource->type()) {
-    case CachedResource::CSSStyleSheet:
-#if ENABLE(XSLT)
-    case CachedResource::XSLStyleSheet:
-#endif
-      return ResourceLoadScheduler::High;
-    case CachedResource::Script:
-    case CachedResource::FontResource:
-      return ResourceLoadScheduler::Medium;
-    case CachedResource::ImageResource:
-      return ResourceLoadScheduler::Low;
-#if ENABLE(LINK_PREFETCH)
-    case CachedResource::LinkPrefetch:
-      return ResourceLoadScheduler::VeryLow;
-#endif
-  }
-  ASSERT_NOT_REACHED();
-  return ResourceLoadScheduler::Low;
-}
-
 Loader::Loader(CachedResourceLoader* cachedResourceLoader,
                CachedResource* resource,
                bool incremental)
@@ -141,11 +119,12 @@ PassRefPtr<Loader> Loader::load(CachedResourceLoader* cachedResourceLoader,
     resourceRequest.setHTTPHeaderField("X-Purpose", "prefetch");
 #endif
 
+  ResourceLoadPriority priority = resource->loadPriority();
+
   RefPtr<SubresourceLoader> loader =
       resourceLoadScheduler()->scheduleSubresourceLoad(
           cachedResourceLoader->document()->frame(), request.get(),
-          resourceRequest, determinePriority(resource), securityCheck,
-          sendResourceLoadCallbacks);
+          resourceRequest, priority, securityCheck, sendResourceLoadCallbacks);
   if (!loader || loader->reachedTerminalState()) {
     // FIXME: What if resources in other frames were waiting for this
     // revalidation?

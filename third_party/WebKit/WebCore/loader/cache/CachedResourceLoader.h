@@ -30,6 +30,7 @@
 #include "CachedResource.h"
 #include "CachedResourceHandle.h"
 #include "CachePolicy.h"
+#include "ResourceLoadPriority.h"
 #include "loader.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
@@ -59,8 +60,10 @@ class CachedResourceLoader : public Noncopyable {
   ~CachedResourceLoader();
 
   CachedImage* requestImage(const String& url);
-  CachedCSSStyleSheet* requestCSSStyleSheet(const String& url,
-                                            const String& charset);
+  CachedCSSStyleSheet* requestCSSStyleSheet(
+      const String& url,
+      const String& charset,
+      ResourceLoadPriority priority = ResourceLoadPriorityUnresolved);
   CachedCSSStyleSheet* requestUserCSSStyleSheet(const String& url,
                                                 const String& charset);
   CachedScript* requestScript(const String& url, const String& charset);
@@ -122,10 +125,12 @@ class CachedResourceLoader : public Noncopyable {
   void printPreloadStats();
 
  private:
-  CachedResource* requestResource(CachedResource::Type,
-                                  const String& url,
-                                  const String& charset,
-                                  bool isPreload = false);
+  CachedResource* requestResource(
+      CachedResource::Type,
+      const String& url,
+      const String& charset,
+      ResourceLoadPriority priority = ResourceLoadPriorityUnresolved,
+      bool isPreload = false);
   void requestPreload(CachedResource::Type,
                       const String& url,
                       const String& charset);

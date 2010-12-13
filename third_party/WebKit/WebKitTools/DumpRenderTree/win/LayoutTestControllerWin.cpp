@@ -1458,3 +1458,7 @@ void LayoutTestController::dumpConfigurationForViewport(
     int /*availableHeight*/) {
   // FIXME: Implement this.
 }
+
+void LayoutTestController::setSerializeHTTPLoads(bool) {
+  // FIXME: Implement.
+}

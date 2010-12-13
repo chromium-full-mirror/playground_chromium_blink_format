@@ -25,6 +25,7 @@
 
 #include "FrameLoaderTypes.h"
 #include "PlatformString.h"
+#include "ResourceLoadPriority.h"
 #include "Timer.h"
 #include <wtf/Deque.h>
 #include <wtf/HashMap.h>
@@ -47,19 +48,11 @@ class ResourceLoadScheduler : public Noncopyable {
  public:
   friend ResourceLoadScheduler* resourceLoadScheduler();
 
-  enum Priority {
-    VeryLow,
-    Low,
-    Medium,
-    High,
-    LowestPriority = VeryLow,
-    HighestPriority = High
-  };
   PassRefPtr<SubresourceLoader> scheduleSubresourceLoad(
       Frame*,
       SubresourceLoaderClient*,
       const ResourceRequest&,
-      Priority = Low,
+      ResourceLoadPriority = ResourceLoadPriorityLow,
       SecurityCheckPolicy = DoSecurityCheck,
       bool sendResourceLoadCallbacks = true,
       bool shouldContentSniff = true);
@@ -71,15 +64,19 @@ class ResourceLoadScheduler : public Noncopyable {
   void remove(ResourceLoader*);
   void crossOriginRedirectReceived(ResourceLoader*, const KURL& redirectURL);
 
-  void servePendingRequests(Priority minimumPriority = VeryLow);
+  void servePendingRequests(
+      ResourceLoadPriority minimumPriority = ResourceLoadPriorityVeryLow);
   void suspendPendingRequests();
   void resumePendingRequests();
+
+  bool isSerialLoadingEnabled() const { return m_isSerialLoadingEnabled; }
+  void setSerialLoadingEnabled(bool b) { m_isSerialLoadingEnabled = b; }
 
  private:
   ResourceLoadScheduler();
   ~ResourceLoadScheduler();
 
-  void scheduleLoad(ResourceLoader*, Priority);
+  void scheduleLoad(ResourceLoader*, ResourceLoadPriority);
   void scheduleServePendingRequests();
   void requestTimerFired(Timer<ResourceLoadScheduler>*);
 
@@ -89,21 +86,20 @@ class ResourceLoadScheduler : public Noncopyable {
     ~HostInformation();
 
     const String& name() const { return m_name; }
-    void schedule(ResourceLoader*, Priority = VeryLow);
+    void schedule(ResourceLoader*,
+                  ResourceLoadPriority = ResourceLoadPriorityVeryLow);
     void addLoadInProgress(ResourceLoader*);
     void remove(ResourceLoader*);
     bool hasRequests() const;
-    bool limitRequests() const {
-      return m_requestsLoading.size() >= m_maxRequestsInFlight;
-    }
+    bool limitRequests() const;
 
     typedef Deque<RefPtr<ResourceLoader>> RequestQueue;
-    RequestQueue& requestsPending(Priority priority) {
+    RequestQueue& requestsPending(ResourceLoadPriority priority) {
       return m_requestsPending[priority];
     }
 
    private:
-    RequestQueue m_requestsPending[HighestPriority + 1];
+    RequestQueue m_requestsPending[ResourceLoadPriorityHighest + 1];
     typedef HashSet<RefPtr<ResourceLoader>> RequestMap;
     RequestMap m_requestsLoading;
     const String m_name;
@@ -113,7 +109,7 @@ class ResourceLoadScheduler : public Noncopyable {
   enum CreateHostPolicy { CreateIfNotFound, FindOnly };
 
   HostInformation* hostForURL(const KURL&, CreateHostPolicy = FindOnly);
-  void servePendingRequests(HostInformation*, Priority);
+  void servePendingRequests(HostInformation*, ResourceLoadPriority);
 
   typedef HashMap<String, HostInformation*, StringHash> HostMap;
   HostMap m_hosts;
@@ -122,6 +118,7 @@ class ResourceLoadScheduler : public Noncopyable {
   Timer<ResourceLoadScheduler> m_requestTimer;
 
   bool m_isSuspendingPendingRequests;
+  bool m_isSerialLoadingEnabled;
 };
 
 ResourceLoadScheduler* resourceLoadScheduler();

@@ -129,6 +129,7 @@ class MemoryCache : public Noncopyable {
                                   CachedResource::Type,
                                   const KURL& url,
                                   const String& charset,
+                                  ResourceLoadPriority,
                                   bool isPreload = false,
                                   bool forHistory = false);
 

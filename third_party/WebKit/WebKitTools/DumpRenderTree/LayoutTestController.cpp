@@ -2735,6 +2735,20 @@ static JSValueRef setEditingBehaviorCallback(JSContextRef context,
   return JSValueMakeUndefined(context);
 }
 
+static JSValueRef setSerializeHTTPLoadsCallback(JSContextRef context,
+                                                JSObjectRef,
+                                                JSObjectRef,
+                                                size_t argumentCount,
+                                                const JSValueRef arguments[],
+                                                JSValueRef* exception) {
+  bool serialize = true;
+  if (argumentCount == 1)
+    serialize = JSValueToBoolean(context, arguments[0]);
+
+  LayoutTestController::setSerializeHTTPLoads(serialize);
+  return JSValueMakeUndefined(context);
+}
+
 // Static Values
 
 static JSValueRef getGlobalFlagCallback(JSContextRef context,
@@ -3079,6 +3093,8 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setSelectTrailingWhitespaceEnabled",
        setSelectTrailingWhitespaceEnabledCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"setSerializeHTTPLoads", setSerializeHTTPLoadsCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setSmartInsertDeleteEnabled", setSmartInsertDeleteEnabledCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},

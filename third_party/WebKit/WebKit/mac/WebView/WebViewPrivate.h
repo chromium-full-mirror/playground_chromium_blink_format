@@ -637,6 +637,9 @@ _removeOriginAccessWhitelistEntryWithSourceOrigin:(NSString*)sourceOrigin
                                   world:(WebScriptWorld*)world;
 + (void)_removeAllUserContentFromGroup:(NSString*)groupName;
 
+// SPI for DumpRenderTree
++ (void)_setLoadResourcesSerially:(BOOL)serialize;
+
 /*!
     @method cssAnimationsSuspended
     @abstract Returns whether or not CSS Animations are suspended.
