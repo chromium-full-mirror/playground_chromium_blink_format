@@ -669,6 +669,7 @@ class EmptyEditorClient : public EditorClient, public Noncopyable {
                                  Vector<String>&) {}
   virtual void willSetInputMethodState() {}
   virtual void setInputMethodState(bool) {}
+  virtual void requestCheckingOfString(SpellChecker*, int, const String&) {}
 };
 
 #if ENABLE(CONTEXT_MENUS)

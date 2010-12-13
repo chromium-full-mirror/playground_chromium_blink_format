@@ -2227,6 +2227,23 @@ static JSValueRef setStopProvisionalFrameLoadsCallback(
   return JSValueMakeUndefined(context);
 }
 
+static JSValueRef setAsynchronousSpellCheckingEnabledCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  if (argumentCount < 1)
+    return JSValueMakeUndefined(context);
+
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  controller->setAsynchronousSpellCheckingEnabled(
+      JSValueToBoolean(context, arguments[0]));
+  return JSValueMakeUndefined(context);
+}
+
 static JSValueRef showWebInspectorCallback(JSContextRef context,
                                            JSObjectRef function,
                                            JSObjectRef thisObject,
@@ -3097,6 +3114,9 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        setJavaScriptCanAccessClipboardCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setXSSAuditorEnabled", setXSSAuditorEnabledCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"setAsynchronousSpellCheckingEnabled",
+       setAsynchronousSpellCheckingEnabledCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"showWebInspector", showWebInspectorCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},

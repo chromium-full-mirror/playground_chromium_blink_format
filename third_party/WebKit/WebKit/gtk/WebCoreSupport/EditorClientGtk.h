@@ -153,6 +153,9 @@ class EditorClient : public WebCore::EditorClient {
                                  WTF::Vector<WTF::String>& guesses);
   virtual void willSetInputMethodState();
   virtual void setInputMethodState(bool enabled);
+  virtual void requestCheckingOfString(WebCore::SpellChecker*,
+                                       int,
+                                       const WTF::String&) {}
 
  private:
   WebKitWebView* m_webView;

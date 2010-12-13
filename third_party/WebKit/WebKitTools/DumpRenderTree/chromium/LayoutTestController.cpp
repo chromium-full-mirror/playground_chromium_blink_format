@@ -222,6 +222,8 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindMethod("setWindowIsKey", &LayoutTestController::setWindowIsKey);
   bindMethod("setXSSAuditorEnabled",
              &LayoutTestController::setXSSAuditorEnabled);
+  bindMethod("setAsynchronousSpellCheckingEnabled",
+             &LayoutTestController::setAsynchronousSpellCheckingEnabled);
   bindMethod("showWebInspector", &LayoutTestController::showWebInspector);
   bindMethod("simulateDesktopNotificationClick",
              &LayoutTestController::simulateDesktopNotificationClick);
@@ -685,6 +687,12 @@ void LayoutTestController::setAlwaysAcceptCookies(
   if (arguments.size() > 0)
     webkit_support::SetAcceptAllCookies(cppVariantToBool(arguments[0]));
   result->setNull();
+}
+
+void LayoutTestController::setAsynchronousSpellCheckingEnabled(
+    const CppArgumentList&,
+    CppVariant*) {
+  // FIXME: Implement this.
 }
 
 void LayoutTestController::showWebInspector(const CppArgumentList&,

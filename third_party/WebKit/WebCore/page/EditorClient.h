@@ -66,6 +66,7 @@ class HTMLElement;
 class KeyboardEvent;
 class Node;
 class Range;
+class SpellChecker;
 class VisibleSelection;
 class VisiblePosition;
 
@@ -236,6 +237,7 @@ class EditorClient {
                                  Vector<String>& guesses) = 0;
   virtual void willSetInputMethodState() = 0;
   virtual void setInputMethodState(bool enabled) = 0;
+  virtual void requestCheckingOfString(SpellChecker*, int, const String&) = 0;
 };
 }
 

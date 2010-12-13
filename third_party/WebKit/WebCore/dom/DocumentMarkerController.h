@@ -83,6 +83,10 @@ class DocumentMarkerController : public Noncopyable {
   Vector<IntRect> renderedRectsForMarkers(
       DocumentMarker::MarkerType = DocumentMarker::AllMarkers);
 
+#ifndef NDEBUG
+  void showMarkers() const;
+#endif
+
  private:
   typedef std::pair<Vector<DocumentMarker>, Vector<IntRect>>
       MarkerMapVectorPair;
@@ -94,5 +98,9 @@ class DocumentMarkerController : public Noncopyable {
 };
 
 }  // namespace WebCore
+
+#ifndef NDEBUG
+void showDocumentMarkers(const WebCore::DocumentMarkerController*);
+#endif
 
 #endif  // DocumentMarkerController_h

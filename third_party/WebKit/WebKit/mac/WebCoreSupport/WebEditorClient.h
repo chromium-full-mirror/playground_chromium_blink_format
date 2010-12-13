@@ -158,6 +158,9 @@ class WebEditorClient : public WebCore::EditorClient {
                                  WTF::Vector<WTF::String>& guesses);
   virtual void willSetInputMethodState();
   virtual void setInputMethodState(bool enabled);
+  virtual void requestCheckingOfString(WebCore::SpellChecker*,
+                                       int,
+                                       const WTF::String&);
 #if !defined(BUILDING_ON_TIGER) && !defined(BUILDING_ON_LEOPARD) && \
     !defined(BUILDING_ON_SNOW_LEOPARD)
   virtual void showCorrectionPanel(
