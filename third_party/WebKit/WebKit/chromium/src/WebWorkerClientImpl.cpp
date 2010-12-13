@@ -41,7 +41,6 @@
 #include "MessageEvent.h"
 #include "MessagePort.h"
 #include "MessagePortChannel.h"
-#include "ScriptCallStack.h"
 #include "ScriptExecutionContext.h"
 #include "Worker.h"
 #include "WorkerContext.h"
@@ -234,7 +233,7 @@ void WebWorkerClientImpl::postExceptionToWorkerObject(
       ErrorEvent::create(errorMessage, sourceURL, lineNumber));
   if (unhandled)
     m_scriptExecutionContext->reportException(errorMessage, lineNumber,
-                                              sourceURL, 0);
+                                              sourceURL);
 }
 
 void WebWorkerClientImpl::postConsoleMessageToWorkerObject(
@@ -256,7 +255,7 @@ void WebWorkerClientImpl::postConsoleMessageToWorkerObject(
                                        static_cast<MessageType>(messageType),
                                        static_cast<MessageLevel>(messageLevel),
                                        String(message), lineNumber,
-                                       String(sourceURL), 0);
+                                       String(sourceURL));
 }
 
 void WebWorkerClientImpl::postConsoleMessageToWorkerObject(
@@ -355,7 +354,7 @@ void WebWorkerClientImpl::postExceptionToWorkerObjectTask(
         ErrorEvent::create(errorMessage, sourceURL, lineNumber));
   if (!handled)
     thisPtr->m_scriptExecutionContext->reportException(errorMessage, lineNumber,
-                                                       sourceURL, 0);
+                                                       sourceURL);
 }
 
 void WebWorkerClientImpl::postConsoleMessageToWorkerObjectTask(
@@ -370,8 +369,7 @@ void WebWorkerClientImpl::postConsoleMessageToWorkerObjectTask(
   thisPtr->m_scriptExecutionContext->addMessage(
       static_cast<MessageSource>(sourceId),
       static_cast<MessageType>(messageType),
-      static_cast<MessageLevel>(messageLevel), message, lineNumber, sourceURL,
-      0);
+      static_cast<MessageLevel>(messageLevel), message, lineNumber, sourceURL);
 }
 
 void WebWorkerClientImpl::confirmMessageFromWorkerObjectTask(

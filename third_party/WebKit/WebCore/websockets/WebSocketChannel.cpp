@@ -41,7 +41,6 @@
 #include "Page.h"
 #include "PlatformString.h"
 #include "ProgressTracker.h"
-#include "ScriptCallStack.h"
 #include "ScriptExecutionContext.h"
 #include "SocketStreamError.h"
 #include "SocketStreamHandle.h"
@@ -153,7 +152,7 @@ void WebSocketChannel::didOpen(SocketStreamHandle* handle) {
   if (!handle->send(handshakeMessage.data(), handshakeMessage.length())) {
     m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
                           "Error sending handshake message.", 0,
-                          m_handshake.clientOrigin(), 0);
+                          m_handshake.clientOrigin());
     handle->close();
   }
 }
@@ -245,7 +244,7 @@ bool WebSocketChannel::appendToBuffer(const char* data, size_t len) {
       makeString("WebSocket frame (at ",
                  String::number(static_cast<unsigned long>(newBufferSize)),
                  " bytes) is too long."),
-      0, m_handshake.clientOrigin(), 0);
+      0, m_handshake.clientOrigin());
   return false;
 }
 

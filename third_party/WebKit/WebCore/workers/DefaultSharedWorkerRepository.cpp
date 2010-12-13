@@ -42,7 +42,6 @@
 #include "MessagePort.h"
 #include "NotImplemented.h"
 #include "PlatformString.h"
-#include "ScriptCallStack.h"
 #include "SecurityOrigin.h"
 #include "SecurityOriginHash.h"
 #include "SharedWorker.h"
@@ -192,7 +191,7 @@ static void postExceptionTask(ScriptExecutionContext* context,
                               const String& errorMessage,
                               int lineNumber,
                               const String& sourceURL) {
-  context->reportException(errorMessage, lineNumber, sourceURL, 0);
+  context->reportException(errorMessage, lineNumber, sourceURL);
 }
 
 void SharedWorkerProxy::postExceptionToWorkerObject(const String& errorMessage,
@@ -212,7 +211,7 @@ static void postConsoleMessageTask(ScriptExecutionContext* document,
                                    const String& message,
                                    unsigned lineNumber,
                                    const String& sourceURL) {
-  document->addMessage(source, type, level, message, lineNumber, sourceURL, 0);
+  document->addMessage(source, type, level, message, lineNumber, sourceURL);
 }
 
 void SharedWorkerProxy::postConsoleMessageToWorkerObject(
