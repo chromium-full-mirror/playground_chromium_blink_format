@@ -118,6 +118,7 @@ class PluginProxy : public Plugin {
       const WebCore::IntRect& windowFrameInScreenCoordinates,
       const WebCore::IntRect& viewFrameInWindowCoordinates);
   virtual void windowVisibilityChanged(bool);
+  virtual uint64_t pluginComplexTextInputIdentifier() const;
 #endif
 
   virtual void privateBrowsingStateChanged(bool);
@@ -148,6 +149,9 @@ class PluginProxy : public Plugin {
   void cancelStreamLoad(uint64_t streamID);
   void cancelManualStreamLoad();
   void setStatusbarText(const String& statusbarText);
+#if PLATFORM(MAC)
+  void setComplexTextInputEnabled(bool);
+#endif
 
   RefPtr<PluginProcessConnection> m_connection;
   uint64_t m_pluginInstanceID;

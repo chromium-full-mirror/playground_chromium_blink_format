@@ -191,6 +191,8 @@ class NetscapePlugin : public Plugin {
       const WebCore::IntRect& windowFrameInScreenCoordinates,
       const WebCore::IntRect& viewFrameInWindowCoordinates);
   virtual void windowVisibilityChanged(bool);
+
+  virtual uint64_t pluginComplexTextInputIdentifier() const;
 #endif
 
   virtual void privateBrowsingStateChanged(bool);
