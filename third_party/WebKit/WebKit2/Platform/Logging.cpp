@@ -31,7 +31,7 @@ WTFLogChannel LogSessionState = {0x00000001, "WebKit2LogLevel",
                                  WTFLogChannelOff};
 WTFLogChannel LogContextMenu = {0x00000002, "WebKit2LogLevel",
                                 WTFLogChannelOff};
-WTFLogChannel LogTextInput = {0x00000003, "WebKit2LogLevel", WTFLogChannelOff};
+WTFLogChannel LogTextInput = {0x00000004, "WebKit2LogLevel", WTFLogChannelOff};
 
 static inline void initializeLogChannel(WTFLogChannel* channel) {
   // FIXME: This is a build fix.  Each platform will need to define their own
