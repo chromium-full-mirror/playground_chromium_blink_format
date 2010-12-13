@@ -285,6 +285,9 @@ class FrameView : public ScrollView {
                                       const IntRect& clipRect);
   virtual void scrollContentsSlowPath(const IntRect& updateRect);
 
+  virtual bool isVerticalDocument() const;
+  virtual bool isFlippedDocument() const;
+
  private:
   FrameView(Frame*);
 

@@ -77,6 +77,10 @@ class RenderListBox : public RenderBlock, private ScrollbarClient {
                       ScrollGranularity,
                       float multiplier = 1,
                       Node** stopNode = 0);
+  virtual bool logicalScroll(ScrollLogicalDirection,
+                             ScrollGranularity,
+                             float multiplier = 1,
+                             Node** stopNode = 0);
 
   virtual void computePreferredLogicalWidths();
   virtual int baselinePosition(

@@ -144,10 +144,16 @@ class EventHandler : public Noncopyable {
   bool scrollOverflow(ScrollDirection,
                       ScrollGranularity,
                       Node* startingNode = 0);
+  bool logicalScrollOverflow(ScrollLogicalDirection,
+                             ScrollGranularity,
+                             Node* startingNode = 0);
 
   bool scrollRecursively(ScrollDirection,
                          ScrollGranularity,
                          Node* startingNode = 0);
+  bool logicalScrollRecursively(ScrollLogicalDirection,
+                                ScrollGranularity,
+                                Node* startingNode = 0);
 
 #if ENABLE(DRAG_SUPPORT)
   bool shouldDragAutoNode(Node*,

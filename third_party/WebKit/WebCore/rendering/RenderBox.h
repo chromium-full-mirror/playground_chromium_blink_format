@@ -428,6 +428,10 @@ class RenderBox : public RenderBoxModelObject {
                       ScrollGranularity,
                       float multiplier = 1,
                       Node** stopNode = 0);
+  virtual bool logicalScroll(ScrollLogicalDirection,
+                             ScrollGranularity,
+                             float multiplier = 1,
+                             Node** stopNode = 0);
   bool canBeScrolledAndHasScrollableArea() const;
   virtual bool canBeProgramaticallyScrolled(bool) const;
   virtual void autoscroll();

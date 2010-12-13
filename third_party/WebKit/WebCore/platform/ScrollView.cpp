@@ -372,6 +372,13 @@ bool ScrollView::scroll(ScrollDirection direction,
   return false;
 }
 
+bool ScrollView::logicalScroll(ScrollLogicalDirection direction,
+                               ScrollGranularity granularity) {
+  return scroll(
+      logicalToPhysical(direction, isVerticalDocument(), isFlippedDocument()),
+      granularity);
+}
+
 void ScrollView::windowResizerRectChanged() {
   if (platformWidget())
     return;

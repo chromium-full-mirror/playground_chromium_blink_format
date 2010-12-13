@@ -98,6 +98,10 @@ class RenderTextControlSingleLine : public RenderTextControl,
                       ScrollGranularity,
                       float multiplier = 1,
                       Node** stopNode = 0);
+  virtual bool logicalScroll(ScrollLogicalDirection,
+                             ScrollGranularity,
+                             float multiplier = 1,
+                             Node** stopNode = 0);
 
   int textBlockWidth() const;
   virtual float getAvgCharWidth(AtomicString family);
