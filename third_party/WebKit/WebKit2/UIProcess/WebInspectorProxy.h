@@ -133,6 +133,11 @@ class WebInspectorProxy : public APIObject {
                             WPARAM,
                             LPARAM,
                             bool& handled);
+  LRESULT onSetFocusEvent(HWND hWnd,
+                          UINT message,
+                          WPARAM,
+                          LPARAM,
+                          bool& handled);
   LRESULT onCloseEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
 #endif
 

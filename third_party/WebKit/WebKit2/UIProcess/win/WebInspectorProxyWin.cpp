@@ -99,6 +99,9 @@ LRESULT WebInspectorProxy::wndProc(HWND hWnd,
     case WM_GETMINMAXINFO:
       lResult = onMinMaxInfoEvent(hWnd, message, wParam, lParam, handled);
       break;
+    case WM_SETFOCUS:
+      lResult = onSetFocusEvent(hWnd, message, wParam, lParam, handled);
+      break;
     case WM_CLOSE:
       lResult = onCloseEvent(hWnd, message, wParam, lParam, handled);
       break;
@@ -119,6 +122,16 @@ LRESULT WebInspectorProxy::onSizeEvent(HWND, UINT, WPARAM, LPARAM, bool&) {
 
   ::SetWindowPos(m_inspectorView->window(), 0, rect.left, rect.top,
                  rect.right - rect.left, rect.bottom - rect.top, SWP_NOZORDER);
+
+  return 0;
+}
+
+LRESULT WebInspectorProxy::onSetFocusEvent(HWND,
+                                           UINT,
+                                           WPARAM,
+                                           LPARAM lParam,
+                                           bool&) {
+  ::SetFocus(m_inspectorView->window());
 
   return 0;
 }
