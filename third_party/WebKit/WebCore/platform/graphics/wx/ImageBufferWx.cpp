@@ -37,6 +37,7 @@ ImageBufferData::ImageBufferData(const IntSize&) {}
 
 ImageBuffer::ImageBuffer(const IntSize&,
                          ColorSpace imageColorSpace,
+                         bool,
                          bool& success)
     : m_data(IntSize()) {
   notImplemented();

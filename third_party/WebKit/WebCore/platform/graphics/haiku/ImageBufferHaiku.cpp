@@ -68,6 +68,7 @@ ImageBufferData::~ImageBufferData() {
 
 ImageBuffer::ImageBuffer(const IntSize& size,
                          ImageColorSpace imageColorSpace,
+                         bool,
                          bool& success)
     : m_data(size), m_size(size) {
   m_context.set(new GraphicsContext(&m_data.m_view));
