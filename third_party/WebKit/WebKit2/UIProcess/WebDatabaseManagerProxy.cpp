@@ -42,9 +42,7 @@ PassRefPtr<WebDatabaseManagerProxy> WebDatabaseManagerProxy::create(
 WebDatabaseManagerProxy::WebDatabaseManagerProxy(WebContext* webContext)
     : m_webContext(webContext) {}
 
-WebDatabaseManagerProxy::~WebDatabaseManagerProxy() {
-  ASSERT(!m_webContext);
-}
+WebDatabaseManagerProxy::~WebDatabaseManagerProxy() {}
 
 void WebDatabaseManagerProxy::invalidate() {
   invalidateCallbackMap(m_databaseOriginsCallbacks);
