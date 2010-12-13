@@ -49,18 +49,6 @@ class WebView : public APIObject,
                                     HWND parentWindow) {
     return adoptRef(new WebView(rect, context, pageGroup, parentWindow, false));
   }
-  static PassRefPtr<WebView> createUsingSharedProcess(RECT rect,
-                                                      WebContext* context,
-                                                      WebPageGroup* pageGroup,
-                                                      HWND parentWindow) {
-    return adoptRef(new WebView(rect, context, pageGroup, parentWindow, true));
-  }
-  static PassRefPtr<WebView> createForAssociatedPage(RECT rect,
-                                                     WebPageProxy* page,
-                                                     WebPageGroup* pageGroup,
-                                                     HWND parentWindow) {
-    return adoptRef(new WebView(rect, page, pageGroup, parentWindow));
-  }
   ~WebView();
 
   RECT rect() const { return m_rect; }
@@ -74,114 +62,88 @@ class WebView : public APIObject,
   WebPageProxy* page() const { return m_page.get(); }
 
  private:
-  WebView(RECT,
-          WebContext*,
-          WebPageGroup*,
-          HWND parentWindow,
-          bool usingSharedProcess);
-  WebView(RECT, WebPageProxy*, WebPageGroup*, HWND parentWindow);
+    WebView(RECT, WebContext*, WebPageGroup*, HWND parentWindow;
 
-  void initialize(WebPageNamespace*, WebPageGroup*, HWND parentWindow);
+    void initialize(WebPageNamespace*, WebPageGroup*, HWND parentWindow);
 
-  virtual Type type() const { return TypeView; }
+    virtual Type type() const {
+    return TypeView; }
 
-  static bool registerWebViewWindowClass();
-  static LRESULT CALLBACK WebViewWndProc(HWND, UINT, WPARAM, LPARAM);
-  LRESULT wndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
+    static bool registerWebViewWindowClass();
+    static LRESULT CALLBACK WebViewWndProc(HWND, UINT, WPARAM, LPARAM);
+    LRESULT wndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
 
-  LRESULT onMouseEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
-  LRESULT onWheelEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
-  LRESULT onKeyEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
-  LRESULT onPaintEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
-  LRESULT onPrintClientEvent(HWND hWnd,
-                             UINT message,
-                             WPARAM,
-                             LPARAM,
-                             bool& handled);
-  LRESULT onSizeEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
-  LRESULT onWindowPositionChangedEvent(HWND hWnd,
-                                       UINT message,
-                                       WPARAM,
-                                       LPARAM,
-                                       bool& handled);
-  LRESULT onSetFocusEvent(HWND hWnd,
-                          UINT message,
-                          WPARAM,
-                          LPARAM,
-                          bool& handled);
-  LRESULT onKillFocusEvent(HWND hWnd,
-                           UINT message,
-                           WPARAM,
-                           LPARAM,
-                           bool& handled);
-  LRESULT onTimerEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
-  LRESULT onShowWindowEvent(HWND hWnd,
-                            UINT message,
-                            WPARAM,
-                            LPARAM,
-                            bool& handled);
-  LRESULT onSetCursor(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
+    LRESULT onMouseEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
+    LRESULT onWheelEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
+    LRESULT onKeyEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
+    LRESULT onPaintEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
+    LRESULT onPrintClientEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
+    LRESULT onSizeEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
+    LRESULT onWindowPositionChangedEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
+    LRESULT onSetFocusEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
+    LRESULT onKillFocusEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
+    LRESULT onTimerEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
+    LRESULT onShowWindowEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
+    LRESULT onSetCursor(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
 
-  bool isActive();
-  void updateActiveState();
-  void updateActiveStateSoon();
+    bool isActive();
+    void updateActiveState();
+    void updateActiveStateSoon();
 
-  void initializeToolTipWindow();
+    void initializeToolTipWindow();
 
-  void startTrackingMouseLeave();
-  void stopTrackingMouseLeave();
+    void startTrackingMouseLeave();
+    void stopTrackingMouseLeave();
 
-  void close();
+    void close();
 
-  void updateNativeCursor();
+    void updateNativeCursor();
 
-  // PageClient
-  virtual void processDidCrash();
-  virtual void didRelaunchProcess();
-  virtual void takeFocus(bool direction);
-  virtual void toolTipChanged(const WTF::String&, const WTF::String&);
-  virtual void setCursor(const WebCore::Cursor&);
-  virtual void setViewportArguments(const WebCore::ViewportArguments&);
-  virtual void registerEditCommand(PassRefPtr<WebEditCommandProxy>,
-                                   WebPageProxy::UndoOrRedo);
-  virtual void clearAllEditCommands();
-  virtual void setEditCommandState(const WTF::String&, bool, int);
-  virtual WebCore::FloatRect convertToDeviceSpace(const WebCore::FloatRect&);
-  virtual WebCore::FloatRect convertToUserSpace(const WebCore::FloatRect&);
-  virtual void didNotHandleKeyEvent(const NativeWebKeyboardEvent&);
-  virtual void selectionChanged(bool, bool, bool, bool);
-  virtual PassRefPtr<WebPopupMenuProxy> createPopupMenuProxy();
-  virtual PassRefPtr<WebContextMenuProxy> createContextMenuProxy(WebPageProxy*);
-  virtual void setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut);
+    // PageClient
+    virtual void processDidCrash();
+    virtual void didRelaunchProcess();
+    virtual void takeFocus(bool direction);
+    virtual void toolTipChanged(const WTF::String&, const WTF::String&);
+    virtual void setCursor(const WebCore::Cursor&);
+    virtual void setViewportArguments(const WebCore::ViewportArguments&);
+    virtual void registerEditCommand(PassRefPtr<WebEditCommandProxy>, WebPageProxy::UndoOrRedo);
+    virtual void clearAllEditCommands();
+    virtual void setEditCommandState(const WTF::String&, bool, int);
+    virtual WebCore::FloatRect convertToDeviceSpace(const WebCore::FloatRect&);
+    virtual WebCore::FloatRect convertToUserSpace(const WebCore::FloatRect&);
+    virtual void didNotHandleKeyEvent(const NativeWebKeyboardEvent&);
+    virtual void selectionChanged(bool, bool, bool, bool);
+    virtual PassRefPtr<WebPopupMenuProxy> createPopupMenuProxy();
+    virtual PassRefPtr<WebContextMenuProxy> createContextMenuProxy(WebPageProxy*);
+    virtual void setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut);
 
 #if USE(ACCELERATED_COMPOSITING)
-  virtual void pageDidEnterAcceleratedCompositing();
-  virtual void pageDidLeaveAcceleratedCompositing();
-  void switchToDrawingAreaTypeIfNecessary(DrawingAreaInfo::Type);
+    virtual void pageDidEnterAcceleratedCompositing();
+    virtual void pageDidLeaveAcceleratedCompositing();
+    void switchToDrawingAreaTypeIfNecessary(DrawingAreaInfo::Type);
 #endif
 
-  void didCommitLoadForMainFrame(bool useCustomRepresentation);
-  void didFinishLoadingDataForCustomRepresentation(
-      const CoreIPC::DataReference&);
+    void didCommitLoadForMainFrame(bool useCustomRepresentation);
+    void didFinishLoadingDataForCustomRepresentation(const CoreIPC::DataReference&);
 
-  virtual HWND nativeWindow();
+    virtual HWND nativeWindow();
 
-  // WebCore::WindowMessageListener
-  virtual void windowReceivedMessage(HWND, UINT message, WPARAM, LPARAM);
+    // WebCore::WindowMessageListener
+    virtual void windowReceivedMessage(HWND, UINT message, WPARAM, LPARAM);
 
-  RECT m_rect;
-  HWND m_window;
-  HWND m_topLevelParentWindow;
-  HWND m_toolTipWindow;
+    RECT m_rect;
+    HWND m_window;
+    HWND m_topLevelParentWindow;
+    HWND m_toolTipWindow;
 
-  HCURSOR m_lastCursorSet;
-  HCURSOR m_webCoreCursor;
-  HCURSOR m_overrideCursor;
+    HCURSOR m_lastCursorSet;
+    HCURSOR m_webCoreCursor;
+    HCURSOR m_overrideCursor;
 
-  bool m_trackingMouseLeave;
-  bool m_isBeingDestroyed;
+    bool m_trackingMouseLeave;
+    bool m_isBeingDestroyed;
 
-  RefPtr<WebPageProxy> m_page;
+    RefPtr<WebPageProxy> m_page;
 };
 
 }  // namespace WebKit
