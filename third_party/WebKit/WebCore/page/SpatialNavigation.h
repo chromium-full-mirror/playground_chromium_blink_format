@@ -132,21 +132,19 @@ struct FocusCandidate {
   bool isOffscreenAfterScrolling;
 };
 
+bool hasOffscreenRect(Node*, FocusDirection direction = FocusDirectionNone);
 bool scrollInDirection(Frame*, FocusDirection);
 bool scrollInDirection(Node* container, FocusDirection);
-bool hasOffscreenRect(Node*, FocusDirection direction = FocusDirectionNone);
-bool isScrollableContainerNode(const Node*);
-bool isNodeDeepDescendantOfDocument(Node*, Document*);
-Node* scrollableEnclosingBoxOrParentFrameForNodeInDirection(FocusDirection,
-                                                            Node* node);
 bool canScrollInDirection(FocusDirection, const Node* container);
 bool canScrollInDirection(FocusDirection, const Frame*);
-IntRect nodeRectInAbsoluteCoordinates(Node*, bool ignoreBorder = false);
-IntRect frameRectInAbsoluteCoordinates(Frame*);
+bool canBeScrolledIntoView(FocusDirection, const FocusCandidate&);
 void distanceDataForNode(FocusDirection,
                          FocusCandidate& current,
                          FocusCandidate& candidate);
-bool canBeScrolledIntoView(FocusDirection, const FocusCandidate&);
+Node* scrollableEnclosingBoxOrParentFrameForNodeInDirection(FocusDirection,
+                                                            Node*);
+IntRect nodeRectInAbsoluteCoordinates(Node*, bool ignoreBorder = false);
+IntRect frameRectInAbsoluteCoordinates(Frame*);
 IntRect virtualRectForDirection(FocusDirection,
                                 const IntRect& startingRect,
                                 int width = 0);

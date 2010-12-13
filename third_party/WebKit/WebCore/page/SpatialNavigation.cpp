@@ -61,15 +61,15 @@ static bool areRectsMoreThanFullScreenApart(FocusDirection direction,
                                             const IntSize& viewSize);
 static bool isRectInDirection(FocusDirection, const IntRect&, const IntRect&);
 static void deflateIfOverlapped(IntRect&, IntRect&);
-static IntRect rectToAbsoluteCoordinates(Frame* initialFrame,
-                                         const IntRect& rect);
+static IntRect rectToAbsoluteCoordinates(Frame* initialFrame, const IntRect&);
 static void entryAndExitPointsForDirection(FocusDirection direction,
                                            const IntRect& startingRect,
                                            const IntRect& potentialRect,
                                            IntPoint& exitPoint,
                                            IntPoint& entryPoint);
+static bool isScrollableContainerNode(const Node*);
 
-FocusCandidate::FocusCandidate(Node* n, FocusDirection direction)
+FocusCandidate::FocusCandidate(Node* node, FocusDirection direction)
     : visibleNode(0),
       focusableNode(0),
       enclosingScrollableBox(0),
@@ -79,8 +79,9 @@ FocusCandidate::FocusCandidate(Node* n, FocusDirection direction)
       parentAlignment(None),
       isOffscreen(true),
       isOffscreenAfterScrolling(true) {
-  if (n->hasTagName(HTMLNames::areaTag)) {
-    HTMLAreaElement* area = static_cast<HTMLAreaElement*>(n);
+  ASSERT(node);
+  if (node->hasTagName(HTMLNames::areaTag)) {
+    HTMLAreaElement* area = static_cast<HTMLAreaElement*>(node);
     HTMLImageElement* image = area->imageElement();
     if (!image || !image->renderer())
       return;
@@ -88,14 +89,14 @@ FocusCandidate::FocusCandidate(Node* n, FocusDirection direction)
     visibleNode = image;
     rect = virtualRectForAreaElementAndDirection(direction, area);
   } else {
-    if (!n->renderer())
+    if (!node->renderer())
       return;
 
-    visibleNode = n;
-    rect = nodeRectInAbsoluteCoordinates(n, true /* ignore border */);
+    visibleNode = node;
+    rect = nodeRectInAbsoluteCoordinates(node, true /* ignore border */);
   }
 
-  focusableNode = n;
+  focusableNode = node;
   isOffscreen = hasOffscreenRect(visibleNode);
   isOffscreenAfterScrolling = hasOffscreenRect(visibleNode, direction);
 }
@@ -764,6 +765,8 @@ IntRect virtualRectForDirection(FocusDirection direction,
 
 IntRect virtualRectForAreaElementAndDirection(FocusDirection direction,
                                               HTMLAreaElement* area) {
+  ASSERT(area);
+  ASSERT(area->imageElement());
   // Area elements tend to overlap more than other focusable elements. We
   // flatten the rect of the area elements
   // to minimize the effect of overlapping areas.
