@@ -81,11 +81,12 @@ class ScriptExecutionContext::PendingException : public Noncopyable {
 };
 
 ScriptExecutionContext::ScriptExecutionContext()
+    : m_inDispatchErrorEvent(false)
 #if ENABLE(DATABASE)
-    : m_hasOpenDatabases(false)
-#endif
       ,
-      m_inDispatchErrorEvent(false) {
+      m_hasOpenDatabases(false)
+#endif
+{
 }
 
 ScriptExecutionContext::~ScriptExecutionContext() {
