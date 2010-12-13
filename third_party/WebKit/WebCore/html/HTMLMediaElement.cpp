@@ -2100,7 +2100,7 @@ bool HTMLMediaElement::endedPlayback() const {
   // attribute specified,
   float now = currentTime();
   if (m_playbackRate > 0)
-    return now >= dur && !loop();
+    return dur > 0 && now >= dur && !loop();
 
   // or the current playback position is the earliest possible position and the
   // direction
