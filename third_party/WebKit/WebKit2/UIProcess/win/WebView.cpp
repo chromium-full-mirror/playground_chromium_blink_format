@@ -188,7 +188,29 @@ bool WebView::registerWebViewWindowClass() {
 }
 
 WebView::WebView(RECT rect,
-                 WebPageNamespace* pageNamespace,
+                 WebContext* context,
+                 WebPageGroup* pageGroup,
+                 HWND parentWindow,
+                 bool usingSharedProcess)
+    : m_rect(rect),
+      m_topLevelParentWindow(0),
+      m_toolTipWindow(0),
+      m_lastCursorSet(0),
+      m_webCoreCursor(0),
+      m_overrideCursor(0),
+      m_trackingMouseLeave(false),
+      m_isBeingDestroyed(false) {
+  RefPtr<WebPageNamespace> pageNamespace;
+  if (usingSharedProcess)
+    pageNamespace = context->sharedPageNamespace();
+  else
+    pageNamespace = context->createPageNamespace();
+
+  initialize(pageNamespace.get(), pageGroup, parentWindow);
+}
+
+WebView::WebView(RECT rect,
+                 WebPageProxy* page,
                  WebPageGroup* pageGroup,
                  HWND parentWindow)
     : m_rect(rect),
@@ -199,6 +221,12 @@ WebView::WebView(RECT rect,
       m_overrideCursor(0),
       m_trackingMouseLeave(false),
       m_isBeingDestroyed(false) {
+  initialize(page->pageNamespace(), pageGroup, parentWindow);
+}
+
+void WebView::initialize(WebPageNamespace* pageNamespace,
+                         WebPageGroup* pageGroup,
+                         HWND parentWindow) {
   registerWebViewWindowClass();
 
   m_page = pageNamespace->createWebPage(pageGroup);
@@ -207,12 +235,12 @@ WebView::WebView(RECT rect,
 
   m_window = ::CreateWindowEx(
       0, kWebKit2WebViewWindowClassName, 0,
-      WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, rect.top, rect.left,
-      rect.right - rect.left, rect.bottom - rect.top,
+      WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, m_rect.top, m_rect.left,
+      m_rect.right - m_rect.left, m_rect.bottom - m_rect.top,
       parentWindow ? parentWindow : HWND_MESSAGE, 0, instanceHandle(), this);
   ASSERT(::IsWindow(m_window));
 
-  m_page->initializeWebPage(IntRect(rect).size());
+  m_page->initializeWebPage(IntRect(m_rect).size());
 
   ::ShowWindow(m_window, SW_SHOW);
 

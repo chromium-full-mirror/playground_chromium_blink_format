@@ -35,11 +35,29 @@ WKTypeID WKViewGetTypeID() {
 }
 
 WKViewRef WKViewCreate(RECT rect,
-                       WKPageNamespaceRef pageNamespaceRef,
+                       WKContextRef contextRef,
                        WKPageGroupRef pageGroupRef,
                        HWND parentWindow) {
-  RefPtr<WebView> view = WebView::create(rect, toImpl(pageNamespaceRef),
+  RefPtr<WebView> view = WebView::create(rect, toImpl(contextRef),
                                          toImpl(pageGroupRef), parentWindow);
+  return toAPI(view.release().releaseRef());
+}
+
+WKViewRef WKViewCreateUsingSharedProcess(RECT rect,
+                                         WKContextRef contextRef,
+                                         WKPageGroupRef pageGroupRef,
+                                         HWND parentWindow) {
+  RefPtr<WebView> view = WebView::createUsingSharedProcess(
+      rect, toImpl(contextRef), toImpl(pageGroupRef), parentWindow);
+  return toAPI(view.release().releaseRef());
+}
+
+WKViewRef WKViewCreateForAssociatedPage(RECT rect,
+                                        WKPageRef pageRef,
+                                        WKPageGroupRef pageGroupRef,
+                                        HWND parentWindow) {
+  RefPtr<WebView> view = WebView::createForAssociatedPage(
+      rect, toImpl(pageRef), toImpl(pageGroupRef), parentWindow);
   return toAPI(view.release().releaseRef());
 }
 

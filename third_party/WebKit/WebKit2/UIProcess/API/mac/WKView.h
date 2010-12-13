@@ -33,18 +33,28 @@ WK_EXPORT
   WKViewData* _data;
 }
 
+- (id)initWithFrame:(NSRect)frame contextRef:(WKContextRef)contextRef;
 - (id)initWithFrame:(NSRect)frame
-    pageNamespaceRef:(WKPageNamespaceRef)pageNamespaceRef;
+         contextRef:(WKContextRef)contextRef
+       pageGroupRef:(WKPageGroupRef)pageGroupRef;
+
 - (id)initWithFrame:(NSRect)frame
-    pageNamespaceRef:(WKPageNamespaceRef)pageNamespaceRef
-        pageGroupRef:(WKPageGroupRef)pageGroupRef;
+            contextRef:(WKContextRef)contextRef
+    usingSharedProcess:(BOOL)usingSharedProcess;
+- (id)initWithFrame:(NSRect)frame
+            contextRef:(WKContextRef)contextRef
+          pageGroupRef:(WKPageGroupRef)pageGroupRef
+    usingSharedProcess:(BOOL)usingSharedProcess;
+;
 
-- (WKPageRef)pageRef;
+- (id)initWithFrame:(NSRect)frame forAssociatedPageRef:(WKPageRef)pageRef;
+- (id)initWithFrame:(NSRect)frame
+    forAssociatedPageRef:(WKPageRef)pageRef
+            pageGroupRef:(WKPageGroupRef)pageGroupRef;
 
-- (void)setDrawsBackground:(BOOL)flag;
-- (BOOL)drawsBackground;
+@property(readonly) WKPageRef pageRef;
 
-- (void)setDrawsTransparentBackground:(BOOL)flag;
-- (BOOL)drawsTransparentBackground;
+@property BOOL drawsBackground;
+@property BOOL drawsTransparentBackground;
 
 @end

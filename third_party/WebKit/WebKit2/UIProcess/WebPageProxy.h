@@ -71,8 +71,6 @@ struct ViewportArguments;
 struct WindowFeatures;
 }
 
-struct WKContextStatistics;
-
 namespace WebKit {
 
 class DrawingAreaProxy;
@@ -274,6 +272,7 @@ class WebPageProxy : public APIObject {
 
   WebProcessProxy* process() const;
   WebPageNamespace* pageNamespace() const { return m_pageNamespace.get(); }
+  WebContext* context() const;
 
   WebPageGroup* pageGroup() const { return m_pageGroup.get(); }
 
