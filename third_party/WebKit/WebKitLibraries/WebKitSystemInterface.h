@@ -205,6 +205,12 @@ CTTypesetterRef WKCreateCTTypesetterWithUniCharProviderAndOptions(
     void (*dispose)(const UniChar* chars, void*),
     void*,
     CFDictionaryRef options);
+
+CGContextRef WKIOSurfaceContextCreate(IOSurfaceRef,
+                                      unsigned width,
+                                      unsigned height,
+                                      CGColorSpaceRef);
+CGImageRef WKIOSurfaceContextCreateImage(CGContextRef context);
 #endif
 
 #ifndef __LP64__
@@ -433,6 +439,10 @@ CFDictionaryRef WKNSURLResponseCreateSerializableRepresentation(
 NSURLResponse* WKNSURLResponseFromSerializableRepresentation(
     CFDictionaryRef representation,
     CFTypeRef tokenNull);
+
+#ifndef __LP64__
+ScriptCode WKGetScriptCodeFromCurrentKeyboardInputSource(void);
+#endif
 
 #endif
 
