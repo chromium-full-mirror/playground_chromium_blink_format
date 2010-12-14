@@ -127,7 +127,7 @@ void RenderTableRow::layout() {
     if (child->isTableCell()) {
       RenderTableCell* cell = toRenderTableCell(child);
       if (!cell->needsLayout() && paginated &&
-          view()->layoutState()->m_pageHeight &&
+          view()->layoutState()->pageLogicalHeight() &&
           view()->layoutState()->pageY(cell->y()) != cell->pageY())
         cell->setChildNeedsLayout(true, false);
 

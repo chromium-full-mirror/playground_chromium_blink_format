@@ -80,7 +80,7 @@ class RenderBlock : public RenderBox {
   virtual void addChild(RenderObject* newChild, RenderObject* beforeChild = 0);
   virtual void removeChild(RenderObject*);
 
-  virtual void layoutBlock(bool relayoutChildren, int pageHeight = 0);
+  virtual void layoutBlock(bool relayoutChildren, int pageLogicalHeight = 0);
 
   void insertPositionedObject(RenderBox*);
   void removePositionedObject(RenderBox*);
@@ -825,8 +825,8 @@ class RenderBlock : public RenderBox {
   void offsetForContents(int& tx, int& ty) const;
 
   void calcColumnWidth();
-  bool layoutColumns(bool hasSpecifiedPageHeight,
-                     int pageHeight,
+  bool layoutColumns(bool hasSpecifiedPageLogicalHeight,
+                     int pageLogicalHeight,
                      LayoutStateMaintainer&);
   void makeChildrenAnonymousColumnBlocks(RenderObject* beforeChild,
                                          RenderBlock* newBlockBox,

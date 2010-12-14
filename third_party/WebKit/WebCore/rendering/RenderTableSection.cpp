@@ -660,7 +660,7 @@ int RenderTableSection::layoutRows(int toAdd) {
           intrinsicPaddingAfter != oldIntrinsicPaddingAfter)
         cell->setNeedsLayout(true, false);
 
-      if (!cell->needsLayout() && view()->layoutState()->m_pageHeight &&
+      if (!cell->needsLayout() && view()->layoutState()->pageLogicalHeight() &&
           view()->layoutState()->pageY(cell->y()) != cell->pageY())
         cell->setChildNeedsLayout(true, false);
 
@@ -668,7 +668,8 @@ int RenderTableSection::layoutRows(int toAdd) {
 
       // FIXME: Make pagination work with vertical tables.
       if (style()->isHorizontalWritingMode() &&
-          view()->layoutState()->m_pageHeight && cell->height() != rHeight)
+          view()->layoutState()->pageLogicalHeight() &&
+          cell->height() != rHeight)
         cell->setHeight(rHeight);  // FIXME: Pagination might have made us
                                    // change size.  For now just shrink or grow
                                    // the cell to fit without doing a relayout.
