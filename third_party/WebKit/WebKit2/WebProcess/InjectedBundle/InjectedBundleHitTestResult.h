@@ -56,6 +56,9 @@ class InjectedBundleHitTestResult : public APIObject {
   String absoluteLinkURL() const;
   String absoluteMediaURL() const;
 
+  String linkLabel() const;
+  String linkTitle() const;
+
   WebCore::IntRect imageRect() const;
 
   bool isSelected() const;
