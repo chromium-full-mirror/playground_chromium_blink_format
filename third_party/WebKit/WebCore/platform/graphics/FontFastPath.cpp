@@ -79,7 +79,7 @@ GlyphData Font::glyphDataForCharacter(UChar32 c,
         if (data.fontData) {
           if (data.fontData->platformData().orientation() == Vertical &&
               data.fontData->orientation() == Horizontal &&
-              Font::isCJKIdeograph(c)) {
+              Font::isCJKIdeographOrSymbol(c)) {
             const SimpleFontData* ideographFontData =
                 data.fontData->brokenIdeographFontData();
             GlyphPageTreeNode* ideographNode =
