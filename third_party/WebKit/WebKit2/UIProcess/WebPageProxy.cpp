@@ -1399,8 +1399,8 @@ void WebPageProxy::backForwardForwardListCount(int32_t& count) {
   count = m_backForwardList->forwardListCount();
 }
 
-// Selection change support
 #if PLATFORM(MAC)
+// Selection change support
 void WebPageProxy::didSelectionChange(bool isNone,
                                       bool isContentEditable,
                                       bool isPasswordField,
@@ -1410,6 +1410,19 @@ void WebPageProxy::didSelectionChange(bool isNone,
   m_pageClient->selectionChanged(isNone, isContentEditable, isPasswordField,
                                  hasComposition, location, length);
 }
+
+// Complex text input support for plug-ins.
+void WebPageProxy::sendComplexTextInputToPlugin(
+    uint64_t pluginComplexTextInputIdentifier,
+    const String& textInput) {
+  if (!isValid())
+    return;
+
+  process()->send(Messages::WebPage::SendComplexTextInputToPlugin(
+                      pluginComplexTextInputIdentifier, textInput),
+                  m_pageID);
+}
+
 #else
 void WebPageProxy::didSelectionChange(bool isNone,
                                       bool isContentEditable,
