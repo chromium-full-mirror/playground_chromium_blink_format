@@ -75,7 +75,7 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
   bool sendSync(const U& message,
                 const typename U::Reply& reply,
                 uint64_t destinationID,
-                double timeout);
+                double timeout = 1);
 
   CoreIPC::Connection* connection() const {
     ASSERT(m_connection);
@@ -199,7 +199,7 @@ template <typename U>
 bool WebProcessProxy::sendSync(const U& message,
                                const typename U::Reply& reply,
                                uint64_t destinationID,
-                               double timeout = 1) {
+                               double timeout) {
   return m_connection->sendSync(message, reply, destinationID, timeout);
 }
 
