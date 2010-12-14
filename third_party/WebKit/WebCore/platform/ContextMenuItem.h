@@ -42,6 +42,7 @@ class NSMenuItem;
 #elif PLATFORM(WIN)
 typedef struct tagMENUITEMINFOW MENUITEMINFO;
 #elif PLATFORM(GTK)
+#include <GRefPtr.h>
 typedef struct _GtkMenuItem GtkMenuItem;
 #elif PLATFORM(QT)
 #include <QAction>
@@ -184,21 +185,7 @@ struct PlatformMenuItemDescription {
   bool enabled;
 };
 #elif PLATFORM(GTK)
-struct PlatformMenuItemDescription {
-  PlatformMenuItemDescription()
-      : type(ActionType),
-        action(ContextMenuItemTagNoAction),
-        subMenu(0),
-        checked(false),
-        enabled(true) {}
-
-  ContextMenuItemType type;
-  ContextMenuAction action;
-  String title;
-  GtkMenu* subMenu;
-  bool checked;
-  bool enabled;
-};
+typedef GtkMenuItem* PlatformMenuItemDescription;
 #elif PLATFORM(WX)
 struct PlatformMenuItemDescription {
   PlatformMenuItemDescription()
@@ -307,10 +294,6 @@ class ContextMenuItem : public FastAllocBase {
                   bool checked,
                   Vector<ContextMenuItem>& submenuItems);
 
-#if PLATFORM(GTK)
-  ContextMenuItem(GtkMenuItem*);
-#endif
-
   PlatformMenuItemDescription releasePlatformDescription();
 
   String title() const;
@@ -319,12 +302,7 @@ class ContextMenuItem : public FastAllocBase {
   PlatformMenuDescription platformSubMenu() const;
   void setSubMenu(Vector<ContextMenuItem>&);
 
-// FIXME: Do we need a keyboard accelerator here?
-#if PLATFORM(GTK)
-  static GtkMenuItem* createNativeMenuItem(const PlatformMenuItemDescription&);
-#endif
 #endif  // USE(CROSS_PLATFORM_CONTEXT_MENUS)
-
  private:
 #if USE(CROSS_PLATFORM_CONTEXT_MENUS)
   String m_title;
@@ -336,6 +314,8 @@ class ContextMenuItem : public FastAllocBase {
 #else
 #if PLATFORM(MAC)
   RetainPtr<NSMenuItem> m_platformDescription;
+#elif PLATFORM(GTK)
+  PlatformRefPtr<GtkMenuItem> m_platformDescription;
 #else
   PlatformMenuItemDescription m_platformDescription;
 #endif
