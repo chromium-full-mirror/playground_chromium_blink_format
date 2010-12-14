@@ -237,6 +237,14 @@ inline static PassRefPtr<CSSPrimitiveValue> zoomAdjustedNumberValue(
                                    CSSPrimitiveValue::CSS_NUMBER);
 }
 
+static PassRefPtr<CSSValue> zoomAdjustedPixelValueForLength(
+    const Length& length,
+    const RenderStyle* style) {
+  if (length.isFixed())
+    return zoomAdjustedPixelValue(length.value(), style);
+  return CSSPrimitiveValue::create(length);
+}
+
 static PassRefPtr<CSSValue> valueForReflection(
     const StyleReflection* reflection,
     const RenderStyle* style) {
@@ -1099,7 +1107,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       if (renderer)
         return zoomAdjustedPixelValue(sizingBox(renderer).height(),
                                       style.get());
-      return CSSPrimitiveValue::create(style->height());
+      return zoomAdjustedPixelValueForLength(style->height(), style.get());
     case CSSPropertyWebkitHighlight:
       if (style->highlight() == nullAtom)
         return CSSPrimitiveValue::createIdentifier(CSSValueNone);
@@ -1373,7 +1381,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWidth:
       if (renderer)
         return zoomAdjustedPixelValue(sizingBox(renderer).width(), style.get());
-      return CSSPrimitiveValue::create(style->width());
+      return zoomAdjustedPixelValueForLength(style->width(), style.get());
     case CSSPropertyWordBreak:
       return CSSPrimitiveValue::create(style->wordBreak());
     case CSSPropertyWordSpacing:
@@ -1568,8 +1576,10 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
             style->perspectiveOriginY().calcMinValue(box.height()),
             style.get()));
       } else {
-        list->append(CSSPrimitiveValue::create(style->perspectiveOriginX()));
-        list->append(CSSPrimitiveValue::create(style->perspectiveOriginY()));
+        list->append(zoomAdjustedPixelValueForLength(
+            style->perspectiveOriginX(), style.get()));
+        list->append(zoomAdjustedPixelValueForLength(
+            style->perspectiveOriginY(), style.get()));
       }
       return list.release();
     }
@@ -1623,8 +1633,10 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
           list->append(
               zoomAdjustedPixelValue(style->transformOriginZ(), style.get()));
       } else {
-        list->append(CSSPrimitiveValue::create(style->transformOriginX()));
-        list->append(CSSPrimitiveValue::create(style->transformOriginY()));
+        list->append(zoomAdjustedPixelValueForLength(style->transformOriginX(),
+                                                     style.get()));
+        list->append(zoomAdjustedPixelValueForLength(style->transformOriginY(),
+                                                     style.get()));
         if (style->transformOriginZ() != 0)
           list->append(
               zoomAdjustedPixelValue(style->transformOriginZ(), style.get()));
