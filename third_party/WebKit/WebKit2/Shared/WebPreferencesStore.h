@@ -70,7 +70,10 @@ namespace WebKit {
                                   macro(ForceFTPDirectoryListings,             \
                                         forceFTPDirectoryListings, Bool, bool, \
                                         false) macro(TabsToLinks, tabsToLinks, \
-                                                     Bool, bool, false)
+                                                     Bool, bool, false)        \
+                                      macro(DNSPrefetchingEnabled,             \
+                                            dnsPrefetchingEnabled, Bool, bool, \
+                                            false)
 
 #define FOR_EACH_WEBKIT_UINT32_PREFERENCE(macro)                               \
   macro(FontSmoothingLevel, fontSmoothingLevel, UInt32, uint32_t,              \

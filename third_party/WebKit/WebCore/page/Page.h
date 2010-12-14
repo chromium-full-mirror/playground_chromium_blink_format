@@ -280,6 +280,7 @@ class Page : public Noncopyable {
   void userStyleSheetLocationChanged();
   const String& userStyleSheet() const;
 
+  void dnsPrefetchingStateChanged();
   void privateBrowsingStateChanged();
 
   void didStartPlugin(HaltablePlugin*);

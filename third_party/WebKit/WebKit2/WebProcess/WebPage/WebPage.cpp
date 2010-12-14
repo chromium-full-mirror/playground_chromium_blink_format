@@ -978,6 +978,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getUInt32ValueForKey(WebPreferencesKey::defaultFontSizeKey()));
   settings->setDefaultFixedFontSize(
       store.getUInt32ValueForKey(WebPreferencesKey::defaultFixedFontSizeKey()));
+  settings->setDNSPrefetchingEnabled(
+      store.getBoolValueForKey(WebPreferencesKey::dnsPrefetchingEnabledKey()));
 
 #if PLATFORM(WIN)
   // Temporarily turn off accelerated compositing until we have a good solution

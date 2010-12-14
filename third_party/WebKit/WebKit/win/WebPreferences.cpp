@@ -359,7 +359,7 @@ void WebPreferences::initializeDefaultSettings() {
 
   CFDictionaryAddValue(defaults,
                        CFSTR(WebKitDNSPrefetchingEnabledPreferenceKey),
-                       kCFBooleanTrue);
+                       kCFBooleanFalse);
 
   CFDictionaryAddValue(defaults, CFSTR(WebKitMemoryInfoEnabledPreferenceKey),
                        kCFBooleanFalse);

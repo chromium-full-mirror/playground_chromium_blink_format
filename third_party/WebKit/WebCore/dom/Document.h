@@ -1216,6 +1216,8 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   bool mayCauseFlashOfUnstyledContent() const;
 
+  void initDNSPrefetch();
+
  protected:
   Document(Frame*,
            const KURL& url,
@@ -1285,8 +1287,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
                                            // loss for direct calls.
   virtual KURL virtualCompleteURL(const String&)
       const;  // Same as completeURL() for the same reason as above.
-
-  void initDNSPrefetch();
 
   String encoding() const;
 
