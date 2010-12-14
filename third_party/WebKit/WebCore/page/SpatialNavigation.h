@@ -143,7 +143,7 @@ bool canScrollInDirection(FocusDirection, const Node* container);
 bool canScrollInDirection(FocusDirection, const Frame*);
 bool canBeScrolledIntoView(FocusDirection, const FocusCandidate&);
 void distanceDataForNode(FocusDirection,
-                         FocusCandidate& current,
+                         const FocusCandidate& current,
                          FocusCandidate& candidate);
 Node* scrollableEnclosingBoxOrParentFrameForNodeInDirection(FocusDirection,
                                                             Node*);

@@ -649,7 +649,7 @@ void entryAndExitPointsForDirection(FocusDirection direction,
 }
 
 void distanceDataForNode(FocusDirection direction,
-                         FocusCandidate& current,
+                         const FocusCandidate& current,
                          FocusCandidate& candidate) {
   if (candidate.isNull())
     return;
