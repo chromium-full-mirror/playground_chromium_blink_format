@@ -41,7 +41,6 @@
 #include "FrameTree.h"
 #include "FrameView.h"
 #include "HTMLAreaElement.h"
-#include "HTMLFrameOwnerElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLNames.h"
 #include "HitTestResult.h"
@@ -443,9 +442,8 @@ static void updateFocusCandidateIfNeeded(FocusDirection direction,
     return;
 
   // Ignore iframes that don't have a src attribute
-  if (candidate.visibleNode->isFrameOwnerElement() &&
-      (!static_cast<HTMLFrameOwnerElement*>(candidate.visibleNode)
-            ->contentFrame() ||
+  if (frameOwnerElement(candidate) &&
+      (!frameOwnerElement(candidate)->contentFrame() ||
        candidate.rect.isEmpty()))
     return;
 
@@ -557,9 +555,8 @@ bool FocusController::advanceFocusDirectionallyInContainer(
     // Return false will cause a re-try, skipping this container.
     return false;
   }
-  if (focusCandidate.visibleNode->isFrameOwnerElement()) {
-    HTMLFrameOwnerElement* frameElement =
-        static_cast<HTMLFrameOwnerElement*>(focusCandidate.visibleNode);
+
+  if (HTMLFrameOwnerElement* frameElement = frameOwnerElement(focusCandidate)) {
     // If we have an iframe without the src attribute, it will not have a
     // contentFrame().
     // We ASSERT here to make sure that
