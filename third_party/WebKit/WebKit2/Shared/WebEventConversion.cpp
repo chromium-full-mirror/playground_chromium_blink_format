@@ -176,6 +176,9 @@ class WebKit2PlatformTouchPoint : public WebCore::PlatformTouchPoint {
       case WebPlatformTouchPoint::TouchStationary:
         m_state = PlatformTouchPoint::TouchStationary;
         break;
+      case WebPlatformTouchPoint::TouchCancelled:
+        m_state = PlatformTouchPoint::TouchCancelled;
+        break;
       default:
         ASSERT_NOT_REACHED();
     }
@@ -197,6 +200,9 @@ class WebKit2PlatformTouchEvent : public WebCore::PlatformTouchEvent {
         break;
       case WebEvent::TouchEnd:
         m_type = WebCore::TouchEnd;
+        break;
+      case WebEvent::TouchCancel:
+        m_type = WebCore::TouchCancel;
         break;
       default:
         ASSERT_NOT_REACHED();
