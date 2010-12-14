@@ -22,7 +22,7 @@
 */
 
 #include "config.h"
-#include "loader.h"
+#include "CachedResourceRequest.h"
 
 #include "MemoryCache.h"
 #include "CachedImage.h"
@@ -65,9 +65,10 @@ static ResourceRequest::TargetType cachedResourceTypeToTargetType(
   return ResourceRequest::TargetIsSubresource;
 }
 
-Loader::Loader(CachedResourceLoader* cachedResourceLoader,
-               CachedResource* resource,
-               bool incremental)
+CachedResourceRequest::CachedResourceRequest(
+    CachedResourceLoader* cachedResourceLoader,
+    CachedResource* resource,
+    bool incremental)
     : m_cachedResourceLoader(cachedResourceLoader),
       m_resource(resource),
       m_incremental(incremental),
@@ -76,17 +77,18 @@ Loader::Loader(CachedResourceLoader* cachedResourceLoader,
   m_resource->setRequest(this);
 }
 
-Loader::~Loader() {
+CachedResourceRequest::~CachedResourceRequest() {
   m_resource->setRequest(0);
 }
 
-PassRefPtr<Loader> Loader::load(CachedResourceLoader* cachedResourceLoader,
-                                CachedResource* resource,
-                                bool incremental,
-                                SecurityCheckPolicy securityCheck,
-                                bool sendResourceLoadCallbacks) {
-  RefPtr<Loader> request =
-      adoptRef(new Loader(cachedResourceLoader, resource, incremental));
+PassRefPtr<CachedResourceRequest> CachedResourceRequest::load(
+    CachedResourceLoader* cachedResourceLoader,
+    CachedResource* resource,
+    bool incremental,
+    SecurityCheckPolicy securityCheck,
+    bool sendResourceLoadCallbacks) {
+  RefPtr<CachedResourceRequest> request = adoptRef(
+      new CachedResourceRequest(cachedResourceLoader, resource, incremental));
 
   ResourceRequest resourceRequest(resource->url());
   resourceRequest.setTargetType(
@@ -142,13 +144,13 @@ PassRefPtr<Loader> Loader::load(CachedResourceLoader* cachedResourceLoader,
   return request.release();
 }
 
-void Loader::willSendRequest(SubresourceLoader*,
-                             ResourceRequest&,
-                             const ResourceResponse&) {
+void CachedResourceRequest::willSendRequest(SubresourceLoader*,
+                                            ResourceRequest&,
+                                            const ResourceResponse&) {
   m_resource->setRequestedFromNetworkingLayer();
 }
 
-void Loader::didFinishLoading(SubresourceLoader* loader) {
+void CachedResourceRequest::didFinishLoading(SubresourceLoader* loader) {
   if (m_finishing)
     return;
 
@@ -175,13 +177,13 @@ void Loader::didFinishLoading(SubresourceLoader* loader) {
   m_cachedResourceLoader->loadDone(this);
 }
 
-void Loader::didFail(SubresourceLoader*, const ResourceError&) {
+void CachedResourceRequest::didFail(SubresourceLoader*, const ResourceError&) {
   if (!m_loader)
     return;
   didFail();
 }
 
-void Loader::didFail(bool cancelled) {
+void CachedResourceRequest::didFail(bool cancelled) {
   if (m_finishing)
     return;
 
@@ -211,8 +213,9 @@ void Loader::didFail(bool cancelled) {
   m_cachedResourceLoader->loadDone(this);
 }
 
-void Loader::didReceiveResponse(SubresourceLoader* loader,
-                                const ResourceResponse& response) {
+void CachedResourceRequest::didReceiveResponse(
+    SubresourceLoader* loader,
+    const ResourceResponse& response) {
   ASSERT(loader == m_loader.get());
   if (m_resource->isCacheValidator()) {
     if (response.httpStatusCode() == 304) {
@@ -259,9 +262,9 @@ void Loader::didReceiveResponse(SubresourceLoader* loader,
   }
 }
 
-void Loader::didReceiveData(SubresourceLoader* loader,
-                            const char* data,
-                            int size) {
+void CachedResourceRequest::didReceiveData(SubresourceLoader* loader,
+                                           const char* data,
+                                           int size) {
   ASSERT(loader == m_loader.get());
   ASSERT(!m_resource->isCacheValidator());
 
@@ -286,9 +289,9 @@ void Loader::didReceiveData(SubresourceLoader* loader,
     m_resource->data(loader->resourceData(), false);
 }
 
-void Loader::didReceiveCachedMetadata(SubresourceLoader*,
-                                      const char* data,
-                                      int size) {
+void CachedResourceRequest::didReceiveCachedMetadata(SubresourceLoader*,
+                                                     const char* data,
+                                                     int size) {
   ASSERT(!m_resource->isCacheValidator());
   m_resource->setSerializedCachedMetadata(data, size);
 }

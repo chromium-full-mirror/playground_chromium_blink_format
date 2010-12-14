@@ -34,7 +34,6 @@
 #include "HTTPParsers.h"
 #include "TextResourceDecoder.h"
 #include "SharedBuffer.h"
-#include "loader.h"
 #include <wtf/Vector.h>
 
 namespace WebCore {
