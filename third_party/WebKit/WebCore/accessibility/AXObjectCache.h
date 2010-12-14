@@ -136,6 +136,7 @@ class AXObjectCache : public Noncopyable {
     AXRowCountChanged,
     AXRowCollapsed,
     AXRowExpanded,
+    AXInvalidStatusChanged,
   };
 
   void postNotification(RenderObject*,

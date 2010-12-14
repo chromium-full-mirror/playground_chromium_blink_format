@@ -97,6 +97,7 @@ void AXObjectCache::postPlatformNotification(AccessibilityObject* obj,
     case AXSelectedChildrenChanged:
     case AXSelectedTextChanged:
     case AXValueChanged:
+    case AXInvalidStatusChanged:
       break;
   }
 
