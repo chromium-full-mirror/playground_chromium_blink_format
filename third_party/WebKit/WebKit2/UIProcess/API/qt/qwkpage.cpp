@@ -56,7 +56,7 @@ using namespace WebCore;
 QWKPagePrivate::QWKPagePrivate(QWKPage* qq, QWKContext* c)
     : q(qq), context(c), preferences(0), createNewPageFn(0) {
   memset(actions, 0, sizeof(actions));
-  page = context->d->pageNamespace->createWebPage(0);
+  page = context->d->context->createWebPage(0);
   page->setPageClient(this);
   history = QWKHistoryPrivate::createHistory(page->backForwardList());
 }

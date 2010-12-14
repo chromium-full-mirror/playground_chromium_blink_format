@@ -71,7 +71,6 @@ class APIObject : public RefCounted<APIObject> {
     TypeNavigationData,
     TypePage,
     TypePageGroup,
-    TypePageNamespace,
     TypePreferences,
 
     // Bundle types

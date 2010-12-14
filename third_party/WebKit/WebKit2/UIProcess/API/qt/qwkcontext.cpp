@@ -43,13 +43,11 @@ QWKContextPrivate::~QWKContextPrivate() {}
 QWKContext::QWKContext(QObject* parent)
     : QObject(parent), d(new QWKContextPrivate(this)) {
   d->context = WebContext::create(String());
-  d->pageNamespace = d->context->sharedPageNamespace();
 }
 
 QWKContext::QWKContext(WKContextRef contextRef, QObject* parent)
     : QObject(parent), d(new QWKContextPrivate(this)) {
   d->context = toImpl(contextRef);
-  d->pageNamespace = d->context->sharedPageNamespace();
 }
 
 QWKContext::~QWKContext() {

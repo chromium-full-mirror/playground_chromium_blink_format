@@ -86,7 +86,6 @@ class WebEditCommandProxy;
 class WebKeyboardEvent;
 class WebMouseEvent;
 class WebPageGroup;
-class WebPageNamespace;
 class WebPopupMenuProxy;
 class WebProcessProxy;
 class WebURLRequest;
@@ -105,7 +104,7 @@ class WebPageProxy : public APIObject {
  public:
   static const Type APIType = TypePage;
 
-  static PassRefPtr<WebPageProxy> create(WebPageNamespace*,
+  static PassRefPtr<WebPageProxy> create(WebContext*,
                                          WebPageGroup*,
                                          uint64_t pageID);
 
@@ -271,8 +270,7 @@ class WebPageProxy : public APIObject {
   void registerEditCommand(PassRefPtr<WebEditCommandProxy>, UndoOrRedo);
 
   WebProcessProxy* process() const;
-  WebPageNamespace* pageNamespace() const { return m_pageNamespace.get(); }
-  WebContext* context() const;
+  WebContext* context() const { return m_context.get(); }
 
   WebPageGroup* pageGroup() const { return m_pageGroup.get(); }
 
@@ -296,7 +294,7 @@ class WebPageProxy : public APIObject {
 #endif
 
  private:
-  WebPageProxy(WebPageNamespace*, WebPageGroup*, uint64_t pageID);
+  WebPageProxy(WebContext*, WebPageGroup*, uint64_t pageID);
 
   virtual Type type() const { return APIType; }
 
@@ -518,7 +516,7 @@ class WebPageProxy : public APIObject {
   WebPageContextMenuClient m_contextMenuClient;
 
   OwnPtr<DrawingAreaProxy> m_drawingArea;
-  RefPtr<WebPageNamespace> m_pageNamespace;
+  RefPtr<WebContext> m_context;
   RefPtr<WebPageGroup> m_pageGroup;
   RefPtr<WebFrameProxy> m_mainFrame;
   RefPtr<WebFrameProxy> m_focusedFrame;
