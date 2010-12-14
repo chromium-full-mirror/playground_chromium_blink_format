@@ -1810,7 +1810,8 @@ void WebPageProxy::didFinishLoadingDataForCustomRepresentation(
 void WebPageProxy::setComplexTextInputEnabled(
     uint64_t pluginComplexTextInputIdentifier,
     bool complexTextInputEnabled) {
-  // FIXME: Call the page client.
+  m_pageClient->setComplexTextInputEnabled(pluginComplexTextInputIdentifier,
+                                           complexTextInputEnabled);
 }
 #endif
 
