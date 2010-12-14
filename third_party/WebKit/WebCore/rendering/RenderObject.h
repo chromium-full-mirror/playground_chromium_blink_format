@@ -152,7 +152,6 @@ class RenderObject : public CachedResourceClient {
   // can contain a mixture of boxes and other object types, these functions need
   // to be in the base class.
   RenderLayer* enclosingLayer() const;
-  RenderLayer* enclosingSelfPaintingLayer() const;
   void addLayers(RenderLayer* parentLayer, RenderObject* newObject);
   void removeLayers(RenderLayer* parentLayer);
   void moveLayers(RenderLayer* oldParent, RenderLayer* newParent);
