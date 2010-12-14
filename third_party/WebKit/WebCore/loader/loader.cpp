@@ -116,7 +116,7 @@ PassRefPtr<Loader> Loader::load(CachedResourceLoader* cachedResourceLoader,
 
 #if ENABLE(LINK_PREFETCH)
   if (resource->type() == CachedResource::LinkPrefetch)
-    resourceRequest.setHTTPHeaderField("X-Purpose", "prefetch");
+    resourceRequest.setHTTPHeaderField("Purpose", "prefetch");
 #endif
 
   ResourceLoadPriority priority = resource->loadPriority();
