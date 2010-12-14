@@ -133,7 +133,7 @@ void StorageAreaProxy::storageEvent(const String& key,
       ExceptionCode ec = 0;
       Storage* storage = frames[i]->domWindow()->sessionStorage(ec);
       if (!ec)
-        frames[i]->document()->enqueueEvent(StorageEvent::create(
+        frames[i]->document()->enqueueWindowEvent(StorageEvent::create(
             eventNames().storageEvent, key, oldValue, newValue,
             sourceFrame->document()->url(), storage));
     }
@@ -154,7 +154,7 @@ void StorageAreaProxy::storageEvent(const String& key,
       ExceptionCode ec = 0;
       Storage* storage = frames[i]->domWindow()->localStorage(ec);
       if (!ec)
-        frames[i]->document()->enqueueEvent(StorageEvent::create(
+        frames[i]->document()->enqueueWindowEvent(StorageEvent::create(
             eventNames().storageEvent, key, oldValue, newValue,
             sourceFrame->document()->url(), storage));
     }
