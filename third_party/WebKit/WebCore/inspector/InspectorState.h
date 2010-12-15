@@ -55,6 +55,7 @@ class InspectorState {
     pauseOnExceptionsState,
     consoleMessagesEnabled,
     userInitiatedProfiling,
+    stickyBreakpoints,
     lastPropertyId
   };
 
@@ -68,6 +69,7 @@ class InspectorState {
   bool getBoolean(InspectorPropertyId propertyId);
   String getString(InspectorPropertyId propertyId);
   long getLong(InspectorPropertyId propertyId);
+  PassRefPtr<InspectorObject> getObject(InspectorPropertyId id);
 
   void setBoolean(InspectorPropertyId propertyId, bool value) {
     setValue(propertyId, InspectorBasicValue::create(value),
@@ -80,6 +82,8 @@ class InspectorState {
     setValue(propertyId, InspectorBasicValue::create((double)value),
              String::number(value));
   }
+  void setObject(InspectorPropertyId propertyId,
+                 PassRefPtr<InspectorObject> value);
 
  private:
   void updateCookie();
@@ -110,6 +114,9 @@ class InspectorState {
                     long value,
                     const String& frontendAlias,
                     const String& preferenceName);
+  void registerObject(InspectorPropertyId propertyId,
+                      const String& frontendAlias,
+                      const String& preferenceName);
 
   InspectorClient* m_client;
 };
