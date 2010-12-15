@@ -50,7 +50,7 @@ class SQLStatement : public ThreadSafeShared<SQLStatement> {
                                          const Vector<SQLValue>&,
                                          PassRefPtr<SQLStatementCallback>,
                                          PassRefPtr<SQLStatementErrorCallback>,
-                                         bool readOnly);
+                                         int permissions);
 
   bool execute(Database*);
   bool lastExecutionFailedDueToQuota() const;
@@ -70,7 +70,7 @@ class SQLStatement : public ThreadSafeShared<SQLStatement> {
                const Vector<SQLValue>& arguments,
                PassRefPtr<SQLStatementCallback>,
                PassRefPtr<SQLStatementErrorCallback>,
-               bool readOnly);
+               int permissions);
 
   void setFailureDueToQuota();
   void clearFailureDueToQuota();
@@ -83,7 +83,7 @@ class SQLStatement : public ThreadSafeShared<SQLStatement> {
   RefPtr<SQLError> m_error;
   RefPtr<SQLResultSet> m_resultSet;
 
-  bool m_readOnly;
+  int m_permissions;
 };
 
 }  // namespace WebCore

@@ -135,7 +135,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
       ExceptionCode&);
 
   // Not implemented yet.
-  virtual bool isDatabaseReadOnly() const { return false; }
+  virtual bool allowDatabaseAccess() const { return true; }
   // Not implemented for real yet.
   virtual void databaseExceededQuota(const String&);
 #endif
