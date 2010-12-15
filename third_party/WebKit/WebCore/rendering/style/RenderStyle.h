@@ -1024,6 +1024,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<TextEmphasisPosition>(
         rareInheritedData->textEmphasisPosition);
   }
+  const AtomicString& textEmphasisMarkString() const;
 
   // Return true if any transform related property (currently transform,
   // transformStyle3D or perspective)
