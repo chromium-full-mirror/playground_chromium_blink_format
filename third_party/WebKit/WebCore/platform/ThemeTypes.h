@@ -96,12 +96,12 @@ enum ControlPart {
   SearchFieldResultsButtonPart,
   SearchFieldCancelButtonPart,
   TextFieldPart,
-  CapsLockIndicatorPart,
   RelevancyLevelIndicatorPart,
   ContinuousCapacityLevelIndicatorPart,
   DiscreteCapacityLevelIndicatorPart,
   RatingLevelIndicatorPart,
-  TextAreaPart
+  TextAreaPart,
+  CapsLockIndicatorPart
 };
 
 enum SelectionPart { SelectionBackground, SelectionForeground };
