@@ -290,7 +290,7 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren,
   updateLayerTransform();
 
   if (view()->layoutState()->pageLogicalHeight())
-    setPageY(view()->layoutState()->pageY(y()));
+    setPageLogicalOffset(view()->layoutState()->pageLogicalOffset(y()));
 
   // Update our scrollbars if we're overflow:auto/scroll/hidden now that we know
   // if

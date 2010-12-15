@@ -1424,7 +1424,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren, int pageLogicalHeight) {
   statePusher.pop();
 
   if (view()->layoutState()->m_pageLogicalHeight)
-    setPageY(view()->layoutState()->pageY(y()));
+    setPageLogicalOffset(view()->layoutState()->pageLogicalOffset(y()));
 
   updateLayerTransform();
 
@@ -2476,7 +2476,7 @@ void RenderBlock::markForPaginationRelayoutIfNeeded() {
 
   if (view()->layoutState()->pageLogicalHeightChanged() ||
       (view()->layoutState()->pageLogicalHeight() &&
-       view()->layoutState()->pageY(y()) != pageY()))
+       view()->layoutState()->pageLogicalOffset(y()) != pageLogicalOffset()))
     setChildNeedsLayout(true, false);
 }
 
@@ -5027,8 +5027,8 @@ bool RenderBlock::layoutColumns(bool hasSpecifiedPageLogicalHeight,
       if (!pageLogicalHeight) {
         int distanceBetweenBreaks =
             max(colInfo->maximumDistanceBetweenForcedBreaks(),
-                view()->layoutState()->pageY(borderTop() + paddingTop() +
-                                             contentHeight()) -
+                view()->layoutState()->pageLogicalOffset(
+                    borderTop() + paddingTop() + contentHeight()) -
                     colInfo->forcedBreakOffset());
         columnHeight =
             max(colInfo->minimumColumnHeight(), distanceBetweenBreaks);
@@ -6382,13 +6382,13 @@ void RenderBlock::setPaginationStrut(int strut) {
   m_rareData->m_paginationStrut = strut;
 }
 
-void RenderBlock::setPageY(int y) {
+void RenderBlock::setPageLogicalOffset(int logicalOffset) {
   if (!m_rareData) {
-    if (!y)
+    if (!logicalOffset)
       return;
     m_rareData = new RenderBlockRareData(this);
   }
-  m_rareData->m_pageY = y;
+  m_rareData->m_pageLogicalOffset = logicalOffset;
 }
 
 void RenderBlock::absoluteRects(Vector<IntRect>& rects, int tx, int ty) {
