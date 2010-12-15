@@ -1006,6 +1006,7 @@ void RenderBox::paintFillLayer(const PaintInfo& paintInfo,
                          backgroundObject);
 }
 
+#if USE(ACCELERATED_COMPOSITING)
 static bool layersUseImage(WrappedImagePtr image, const FillLayer* layers) {
   for (const FillLayer* curLayer = layers; curLayer;
        curLayer = curLayer->next()) {
@@ -1015,6 +1016,7 @@ static bool layersUseImage(WrappedImagePtr image, const FillLayer* layers) {
 
   return false;
 }
+#endif
 
 void RenderBox::imageChanged(WrappedImagePtr image, const IntRect*) {
   if (!parent())
