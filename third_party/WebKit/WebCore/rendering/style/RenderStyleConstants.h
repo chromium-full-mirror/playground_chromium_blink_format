@@ -207,7 +207,7 @@ enum WritingMode {
   BottomToTopWritingMode
 };
 
-enum TextCombine { TextCombineNone, TextCombineCluster, TextCombineUpright };
+enum TextCombine { TextCombineNone, TextCombineHorizontal };
 
 enum EFillAttachment {
   ScrollBackgroundAttachment,
