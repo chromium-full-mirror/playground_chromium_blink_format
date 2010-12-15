@@ -134,8 +134,10 @@ class MemoryCache : public Noncopyable {
                                   bool forHistory = false);
 
   CachedCSSStyleSheet* requestUserCSSStyleSheet(CachedResourceLoader*,
-                                                const String& url,
+                                                const KURL& url,
                                                 const String& charset);
+
+  static KURL removeFragmentIdentifierIfNeeded(const KURL& originalURL);
 
   void revalidateResource(CachedResource*, CachedResourceLoader*);
   void revalidationSucceeded(CachedResource* revalidatingResource,
@@ -187,7 +189,7 @@ class MemoryCache : public Noncopyable {
   void addCachedResourceLoader(CachedResourceLoader*);
   void removeCachedResourceLoader(CachedResourceLoader*);
 
-  CachedResource* resourceForURL(const String&);
+  CachedResource* resourceForURL(const KURL&);
 
   // Calls to put the cached resource into and out of LRU lists.
   void insertInLRUList(CachedResource*);

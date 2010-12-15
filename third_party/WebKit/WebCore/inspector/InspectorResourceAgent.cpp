@@ -137,11 +137,10 @@ PassRefPtr<SharedBuffer> InspectorResourceAgent::resourceData(
 
 CachedResource* InspectorResourceAgent::cachedResource(Frame* frame,
                                                        const KURL& url) {
-  const String& urlString = url.string();
   CachedResource* cachedResource =
-      frame->document()->cachedResourceLoader()->cachedResource(urlString);
+      frame->document()->cachedResourceLoader()->cachedResource(url);
   if (!cachedResource)
-    cachedResource = cache()->resourceForURL(urlString);
+    cachedResource = cache()->resourceForURL(url);
   return cachedResource;
 }
 
