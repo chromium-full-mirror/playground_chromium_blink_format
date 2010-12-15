@@ -1626,11 +1626,11 @@ void CanvasRenderingContext2D::didDraw(const FloatRect& r, unsigned options) {
 #endif
 #if ENABLE(ACCELERATED_2D_CANVAS) && USE(ACCELERATED_COMPOSITING)
   // If we are drawing to hardware and we have a composited layer, just call
-  // rendererContentChanged().
+  // contentChanged().
   RenderBox* renderBox = canvas()->renderBox();
   if (isAccelerated() && renderBox && renderBox->hasLayer() &&
       renderBox->layer()->hasAcceleratedCompositing())
-    renderBox->layer()->rendererContentChanged();
+    renderBox->layer()->contentChanged(RenderLayer::CanvasChanged);
   else
 #endif
     canvas()->didDraw(dirtyRect);

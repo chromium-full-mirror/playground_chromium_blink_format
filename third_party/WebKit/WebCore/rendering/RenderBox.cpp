@@ -1006,6 +1006,16 @@ void RenderBox::paintFillLayer(const PaintInfo& paintInfo,
                          backgroundObject);
 }
 
+static bool layersUseImage(WrappedImagePtr image, const FillLayer* layers) {
+  for (const FillLayer* curLayer = layers; curLayer;
+       curLayer = curLayer->next()) {
+    if (curLayer->image() && image == curLayer->image()->data())
+      return true;
+  }
+
+  return false;
+}
+
 void RenderBox::imageChanged(WrappedImagePtr image, const IntRect*) {
   if (!parent())
     return;
@@ -1022,6 +1032,12 @@ void RenderBox::imageChanged(WrappedImagePtr image, const IntRect*) {
       repaintLayerRectsForImage(image, style()->backgroundLayers(), true);
   if (!didFullRepaint)
     repaintLayerRectsForImage(image, style()->maskLayers(), false);
+
+#if USE(ACCELERATED_COMPOSITING)
+  if (hasLayer() && layer()->hasCompositedMask() &&
+      layersUseImage(image, style()->maskLayers()))
+    layer()->contentChanged(RenderLayer::MaskImageChanged);
+#endif
 }
 
 bool RenderBox::repaintLayerRectsForImage(WrappedImagePtr image,
