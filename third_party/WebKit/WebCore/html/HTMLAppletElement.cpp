@@ -30,6 +30,7 @@
 #include "RenderApplet.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
+#include "Widget.h"
 
 namespace WebCore {
 
@@ -133,6 +134,16 @@ RenderObject* HTMLAppletElement::createRenderer(RenderArena*,
   }
 
   return RenderObject::createObject(this, style);
+}
+
+void HTMLAppletElement::defaultEventHandler(Event* event) {
+  RenderObject* r = renderer();
+  if (!r || !r->isWidget())
+    return;
+  Widget* widget = toRenderWidget(r)->widget();
+  if (!widget)
+    return;
+  widget->handleEvent(event);
 }
 
 RenderWidget* HTMLAppletElement::renderWidgetForJSBindings() const {

@@ -40,6 +40,8 @@ class HTMLAppletElement : public HTMLPlugInElement {
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
   virtual void finishParsingChildren();
 
+  virtual void defaultEventHandler(Event*);
+
   virtual RenderWidget* renderWidgetForJSBindings() const;
 
   void setupApplet() const;
