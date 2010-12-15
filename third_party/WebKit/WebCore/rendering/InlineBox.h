@@ -150,6 +150,8 @@ class InlineBox {
                            int tx,
                            int ty);
 
+  InlineBox* next() const { return m_next; }
+
   // Overloaded new operator.
   void* operator new(size_t, RenderArena*) throw();
 
@@ -193,11 +195,7 @@ class InlineBox {
   }
 
   bool isConstructed() { return m_constructed; }
-  virtual void setConstructed() {
-    m_constructed = true;
-    if (m_next)
-      m_next->setConstructed();
-  }
+  virtual void setConstructed() { m_constructed = true; }
 
   void setExtracted(bool b = true) { m_extracted = b; }
 
