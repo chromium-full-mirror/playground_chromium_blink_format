@@ -315,6 +315,12 @@ typedef unsigned long long (*WKPageExceededDatabaseQuotaCallback)(
     unsigned long long currentUsage,
     unsigned long long expectedUsage,
     const void* clientInfo);
+typedef void (*WKPageRunOpenPanelCallback)(
+    WKPageRef page,
+    WKFrameRef frame,
+    WKOpenPanelParametersRef parameters,
+    WKOpenPanelResultListenerRef listener,
+    const void* clientInfo);
 
 struct WKPageUIClient {
   int version;
@@ -342,6 +348,7 @@ struct WKPageUIClient {
   WKPageDidDrawCallback didDraw;
   WKPageDidScrollCallback pageDidScroll;
   WKPageExceededDatabaseQuotaCallback exceededDatabaseQuota;
+  WKPageRunOpenPanelCallback runOpenPanel;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 

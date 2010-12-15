@@ -78,6 +78,7 @@ class NativeWebKeyboardEvent;
 class PageClient;
 class PlatformCertificateInfo;
 class StringPairVector;
+class WebOpenPanelResultListenerProxy;
 class WebBackForwardList;
 class WebBackForwardListItem;
 class WebContextMenuProxy;
@@ -295,7 +296,12 @@ class WebPageProxy : public APIObject {
   void setResizesToContentsUsingLayoutSize(const WebCore::IntSize&);
 #endif
 
+  // Called by the WebContextMenuProxy.
   void contextMenuItemSelected(const WebContextMenuItemData&);
+
+  // Called by the WebOpenPanelResultListenerProxy.
+  void didChooseFilesForOpenPanel(const Vector<String>&);
+  void didCancelForOpenPanel();
 
   WebPageCreationParameters creationParameters(const WebCore::IntSize&) const;
 
@@ -422,6 +428,8 @@ class WebPageProxy : public APIObject {
                                    bool& shouldClose);
   void didChangeViewportData(const WebCore::ViewportArguments&);
   void pageDidScroll();
+  void runOpenPanel(uint64_t frameID, const WebOpenPanelParameters::Data&);
+
 #if ENABLE(TILED_BACKING_STORE)
   void pageDidRequestScroll(const WebCore::IntSize&);
 #endif
@@ -554,6 +562,7 @@ class WebPageProxy : public APIObject {
 
   RefPtr<WebPopupMenuProxy> m_activePopupMenu;
   RefPtr<WebContextMenuProxy> m_activeContextMenu;
+  RefPtr<WebOpenPanelResultListenerProxy> m_openPanelResultListener;
 
   double m_estimatedProgress;
 

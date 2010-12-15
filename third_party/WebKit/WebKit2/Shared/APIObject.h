@@ -69,6 +69,8 @@ class APIObject : public RefCounted<APIObject> {
     TypeFramePolicyListener,
     TypeInspector,
     TypeNavigationData,
+    TypeOpenPanelParameters,
+    TypeOpenPanelResultListener,
     TypePage,
     TypePageGroup,
     TypePreferences,
