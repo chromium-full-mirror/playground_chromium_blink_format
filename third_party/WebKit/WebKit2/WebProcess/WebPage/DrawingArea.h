@@ -64,6 +64,8 @@ class DrawingArea : public RefCounted<DrawingArea> {
   virtual void setNeedsDisplay(const WebCore::IntRect&) = 0;
   virtual void display() = 0;
 
+  virtual void pageBackgroundTransparencyChanged() {}
+
   virtual void onPageClose() {}
 
 #if USE(ACCELERATED_COMPOSITING)
