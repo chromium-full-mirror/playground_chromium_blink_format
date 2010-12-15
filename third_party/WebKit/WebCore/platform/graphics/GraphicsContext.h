@@ -161,6 +161,7 @@ struct GraphicsContextState {
         fillColorSpace(ColorSpaceDeviceRGB),
         compositeOperator(CompositeSourceOver),
         shouldAntialias(true),
+        shouldSmoothFonts(true),
         paintingDisabled(false),
         shadowsIgnoreTransforms(false) {
   }
@@ -193,9 +194,10 @@ struct GraphicsContextState {
 
   CompositeOperator compositeOperator;
 
-  bool shouldAntialias;
-  bool paintingDisabled;
-  bool shadowsIgnoreTransforms;
+  bool shouldAntialias : 1;
+  bool shouldSmoothFonts : 1;
+  bool paintingDisabled : 1;
+  bool shadowsIgnoreTransforms : 1;
 };
 
 class GraphicsContext : public Noncopyable {
@@ -237,6 +239,9 @@ class GraphicsContext : public Noncopyable {
 
   void setShouldAntialias(bool);
   bool shouldAntialias() const;
+
+  void setShouldSmoothFonts(bool);
+  bool shouldSmoothFonts() const;
 
   const GraphicsContextState& state() const;
 
@@ -632,7 +637,8 @@ class GraphicsContext : public Noncopyable {
   void setPlatformFillGradient(Gradient*);
   void setPlatformFillPattern(Pattern*);
 
-  void setPlatformShouldAntialias(bool b);
+  void setPlatformShouldAntialias(bool);
+  void setPlatformShouldSmoothFonts(bool);
 
   void setPlatformShadow(const FloatSize&,
                          float blur,
