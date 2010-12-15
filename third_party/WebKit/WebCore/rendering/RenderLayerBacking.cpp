@@ -1237,25 +1237,25 @@ bool RenderLayerBacking::startAnimation(double timeOffset,
           new FloatAnimationValue(key, keyframeStyle->opacity(), tf));
   }
 
-  bool didAnimateTransform = !hasTransform;
-  bool didAnimateOpacity = !hasOpacity;
+  bool didAnimateTransform = false;
+  bool didAnimateOpacity = false;
 
   if (hasTransform &&
       m_graphicsLayer->addAnimation(
           transformVector, toRenderBox(renderer())->borderBoxRect().size(),
-          anim, keyframes.animationName(), timeOffset))
+          anim, keyframes.animationName(), timeOffset)) {
     didAnimateTransform = true;
+    compositor()->didStartAcceleratedAnimation(CSSPropertyWebkitTransform);
+  }
 
   if (hasOpacity &&
       m_graphicsLayer->addAnimation(opacityVector, IntSize(), anim,
-                                    keyframes.animationName(), timeOffset))
+                                    keyframes.animationName(), timeOffset)) {
     didAnimateOpacity = true;
+    compositor()->didStartAcceleratedAnimation(CSSPropertyOpacity);
+  }
 
-  bool runningAcceleratedAnimation = didAnimateTransform && didAnimateOpacity;
-  if (runningAcceleratedAnimation)
-    compositor()->didStartAcceleratedAnimation();
-
-  return runningAcceleratedAnimation;
+  return didAnimateTransform || didAnimateOpacity;
 }
 
 void RenderLayerBacking::animationPaused(double timeOffset,
@@ -1271,7 +1271,8 @@ bool RenderLayerBacking::startTransition(double timeOffset,
                                          int property,
                                          const RenderStyle* fromStyle,
                                          const RenderStyle* toStyle) {
-  bool didAnimate = false;
+  bool didAnimateOpacity = false;
+  bool didAnimateTransform = false;
   ASSERT(property != cAnimateAll);
 
   if (property == (int)CSSPropertyOpacity) {
@@ -1293,7 +1294,7 @@ bool RenderLayerBacking::startTransition(double timeOffset,
         // To ensure that the correct opacity is visible when the animation
         // ends, also set the final opacity.
         updateLayerOpacity(toStyle);
-        didAnimate = true;
+        didAnimateOpacity = true;
       }
     }
   }
@@ -1316,15 +1317,18 @@ bool RenderLayerBacking::startTransition(double timeOffset,
         // To ensure that the correct transform is visible when the animation
         // ends, also set the final opacity.
         updateLayerTransform(toStyle);
-        didAnimate = true;
+        didAnimateTransform = true;
       }
     }
   }
 
-  if (didAnimate)
-    compositor()->didStartAcceleratedAnimation();
+  if (didAnimateOpacity)
+    compositor()->didStartAcceleratedAnimation(CSSPropertyOpacity);
 
-  return didAnimate;
+  if (didAnimateTransform)
+    compositor()->didStartAcceleratedAnimation(CSSPropertyWebkitTransform);
+
+  return didAnimateOpacity || didAnimateTransform;
 }
 
 void RenderLayerBacking::transitionPaused(double timeOffset, int property) {
