@@ -313,6 +313,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                 const WebCore::KURL& baseURL,
                 const WebCore::KURL& failingURL);
 
+  bool platformHasLocalDataForURL(const WebCore::KURL&);
+
   // Actions
   void tryClose();
   void loadURL(const String&,

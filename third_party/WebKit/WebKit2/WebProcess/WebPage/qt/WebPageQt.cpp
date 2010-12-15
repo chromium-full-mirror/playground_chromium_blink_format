@@ -282,7 +282,7 @@ bool WebPage::performDefaultBehaviorForKeyEvent(
   return true;
 }
 
-bool WebPage::hasLocalDataForURL(const WebCore::KURL&) {
+bool WebPage::platformHasLocalDataForURL(const WebCore::KURL&) {
   // FIXME: Implement
   return false;
 }
