@@ -222,19 +222,15 @@ class RenderThemeGtk : public RenderTheme {
 #endif
 
  private:
-  /*
-   * hold the state
-   */
   GtkWidget* gtkButton() const;
   GtkWidget* gtkEntry() const;
   GtkWidget* gtkTreeView() const;
+  GtkWidget* gtkVScale() const;
+  GtkWidget* gtkHScale() const;
+  GtkWidget* gtkContainer() const;
 
-  /*
-   * unmapped GdkWindow having a container. This is holding all
-   * our fake widgets
-   */
-  GtkContainer* gtkContainer() const;
-
+  void setupWidgetAndAddToContainer(GtkWidget*, GtkWidget*) const;
+  GtkStateType getGtkStateType(RenderObject* object);
   bool paintRenderObject(GtkThemeWidgetType,
                          RenderObject*,
                          GraphicsContext*,
@@ -249,10 +245,12 @@ class RenderThemeGtk : public RenderTheme {
   GtkStateType gtkIconState(RenderObject*);
 
   mutable GtkWidget* m_gtkWindow;
-  mutable GtkContainer* m_gtkContainer;
+  mutable GtkWidget* m_gtkContainer;
   mutable GtkWidget* m_gtkButton;
   mutable GtkWidget* m_gtkEntry;
   mutable GtkWidget* m_gtkTreeView;
+  mutable GtkWidget* m_gtkVScale;
+  mutable GtkWidget* m_gtkHScale;
 
   mutable Color m_panelColor;
   mutable Color m_sliderColor;
