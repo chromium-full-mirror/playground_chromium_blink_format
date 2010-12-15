@@ -123,4 +123,6 @@ bool NetscapePluginModule::getPluginInfo(const String& pluginPath,
   return true;
 }
 
+void NetscapePluginModule::determineQuirks() {}
+
 }  // namespace WebKit
