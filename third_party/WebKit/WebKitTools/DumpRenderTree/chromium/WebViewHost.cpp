@@ -609,8 +609,6 @@ WebDeviceOrientationClient* WebViewHost::deviceOrientationClient() {
 // WebWidgetClient -----------------------------------------------------------
 
 void WebViewHost::didInvalidateRect(const WebRect& rect) {
-  if (m_isPainting)
-    LOG_ERROR("unexpected invalidation while painting");
   updatePaintRect(rect);
 }
 
