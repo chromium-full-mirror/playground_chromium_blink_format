@@ -1009,6 +1009,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getBoolValueForKey(WebPreferencesKey::databasesEnabledKey()));
 #endif
 
+  settings->setUsesPageCache(true);
+
   platformPreferencesDidChange(store);
 }
 

@@ -1163,8 +1163,9 @@ void WebFrameLoaderClient::dispatchDidBecomeFrameset(bool value) {
 }
 
 bool WebFrameLoaderClient::canCachePage() const {
-  notImplemented();
-  return false;
+  // We cannot cache frames that have custom representations because they are
+  // rendered in the UIProcess.
+  return !m_frameHasCustomRepresentation;
 }
 
 void WebFrameLoaderClient::download(ResourceHandle* handle,
@@ -1348,8 +1349,7 @@ bool WebFrameLoaderClient::shouldCacheResponse(DocumentLoader*,
                                                const ResourceResponse&,
                                                const unsigned char* data,
                                                unsigned long long length) {
-  notImplemented();
-  return false;
+  return true;
 }
 
 #endif
