@@ -216,23 +216,6 @@ struct PlatformMenuItemDescription {
   bool checked;
   bool enabled;
 };
-#elif PLATFORM(EFL)
-struct PlatformMenuItemDescription {
-  PlatformMenuItemDescription()
-      : type(ActionType),
-        action(ContextMenuItemTagNoAction),
-        title(""),
-        subMenu(0),
-        checked(false),
-        enabled(true) {}
-  ContextMenuItemType type;
-  ContextMenuAction action;
-  String title;
-  ContextMenu* subMenu;
-  bool checked;
-  bool enabled;
-};
-#else
 typedef void* PlatformMenuItemDescription;
 #endif
 
@@ -267,6 +250,8 @@ class ContextMenuItem : public FastAllocBase {
 #if USE(CROSS_PLATFORM_CONTEXT_MENUS)
 #if PLATFORM(WIN)
   typedef MENUITEMINFO NativeItem;
+#elif PLATFORM(EFL)
+  typedef void* NativeItem;
 #endif
   ContextMenuItem(ContextMenuAction,
                   const String&,
