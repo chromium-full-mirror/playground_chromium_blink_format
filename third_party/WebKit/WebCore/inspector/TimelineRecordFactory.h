@@ -90,7 +90,8 @@ class TimelineRecordFactory {
 
   static PassRefPtr<InspectorObject> createResourceFinishData(
       unsigned long identifier,
-      bool didFail);
+      bool didFail,
+      double finishTime);
 
   static PassRefPtr<InspectorObject> createPaintData(const IntRect&);
 

@@ -161,10 +161,13 @@ TimelineRecordFactory::createResourceReceiveResponseData(
 
 PassRefPtr<InspectorObject> TimelineRecordFactory::createResourceFinishData(
     unsigned long identifier,
-    bool didFail) {
+    bool didFail,
+    double finishTime) {
   RefPtr<InspectorObject> data = InspectorObject::create();
   data->setNumber("identifier", identifier);
   data->setBoolean("didFail", didFail);
+  if (finishTime)
+    data->setNumber("networkTime", finishTime);
   return data.release();
 }
 
