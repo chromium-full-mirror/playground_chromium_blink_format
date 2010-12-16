@@ -83,5 +83,6 @@ void WidgetRenderingContext::gtkPaintSlider(const IntRect& rect,
                    shadowType, widget, detail, paintRect.x, paintRect.y,
                    paintRect.width, paintRect.height, orientation);
 }
+}
 
 #endif  // !GTK_API_VERSION_2
