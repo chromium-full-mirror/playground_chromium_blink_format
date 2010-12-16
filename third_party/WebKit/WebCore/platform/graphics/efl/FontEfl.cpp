@@ -43,6 +43,15 @@ void Font::drawComplexText(GraphicsContext*,
   notImplemented();
 }
 
+void Font::drawEmphasisMarksForComplexText(GraphicsContext* /* context */,
+                                           const TextRun& /* run */,
+                                           const AtomicString& /* mark */,
+                                           const FloatPoint& /* point */,
+                                           int /* from */,
+                                           int /* to */) const {
+  notImplemented();
+}
+
 bool Font::canReturnFallbackFontsForComplexText() {
   return false;
 }

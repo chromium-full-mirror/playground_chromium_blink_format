@@ -53,7 +53,8 @@ class ComplexTextController {
   ComplexTextController(const Font*,
                         const TextRun&,
                         bool mayUseNaturalWritingDirection = false,
-                        HashSet<const SimpleFontData*>* fallbackFonts = 0);
+                        HashSet<const SimpleFontData*>* fallbackFonts = 0,
+                        bool forTextEmphasis = false);
 
   // Advance and emit glyphs up to the specified character.
   void advance(unsigned to, GlyphBuffer* = 0);
@@ -208,6 +209,7 @@ class ComplexTextController {
   const Font& m_font;
   const TextRun& m_run;
   bool m_mayUseNaturalWritingDirection;
+  bool m_forTextEmphasis;
 
   Vector<UChar, 256> m_smallCapsBuffer;
 

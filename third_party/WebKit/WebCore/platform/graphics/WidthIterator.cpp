@@ -44,7 +44,8 @@ static const uint8_t hiraganaKatakanaVoicingMarksCombiningClass = 8;
 WidthIterator::WidthIterator(const Font* font,
                              const TextRun& run,
                              HashSet<const SimpleFontData*>* fallbackFonts,
-                             bool accountForGlyphBounds)
+                             bool accountForGlyphBounds,
+                             bool forTextEmphasis)
     : m_font(font),
       m_run(run),
       m_end(run.length()),
@@ -56,7 +57,8 @@ WidthIterator::WidthIterator(const Font* font,
       m_maxGlyphBoundingBoxY(numeric_limits<float>::min()),
       m_minGlyphBoundingBoxY(numeric_limits<float>::max()),
       m_firstGlyphOverflow(0),
-      m_lastGlyphOverflow(0) {
+      m_lastGlyphOverflow(0),
+      m_forTextEmphasis(forTextEmphasis) {
   // If the padding is non-zero, count the number of spaces in the run
   // and divide that by the padding for per space addition.
   m_padding = m_run.padding();
@@ -216,6 +218,9 @@ void WidthIterator::advance(int offset, GlyphBuffer* glyphBuffer) {
       if (!currentCharacter)
         m_firstGlyphOverflow = max<float>(0, -bounds.x());
     }
+
+    if (m_forTextEmphasis && !Font::canReceiveTextEmphasis(c))
+      glyph = 0;
 
     // Advance past the character we just dealt with.
     cp += clusterLength;

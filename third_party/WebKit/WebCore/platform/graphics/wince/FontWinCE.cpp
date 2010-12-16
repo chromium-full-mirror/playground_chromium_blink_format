@@ -244,6 +244,15 @@ void Font::drawComplexText(GraphicsContext* context,
   }
 }
 
+void Font::drawEmphasisMarksForComplexText(GraphicsContext* /* context */,
+                                           const TextRun& /* run */,
+                                           const AtomicString& /* mark */,
+                                           const FloatPoint& /* point */,
+                                           int /* from */,
+                                           int /* to */) const {
+  notImplemented();
+}
+
 float Font::floatWidthForComplexText(
     const TextRun& run,
     HashSet<const SimpleFontData*>* fallbackFonts,

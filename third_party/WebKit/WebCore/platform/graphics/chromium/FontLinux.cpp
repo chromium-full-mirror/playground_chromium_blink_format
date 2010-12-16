@@ -391,10 +391,9 @@ bool TextRunWalker::nextScriptRun() {
                                   m_run.characters(), m_run.length(),
                                   &m_indexOfNextScriptRun))
       return false;
-    m_currentFontData = m_font
-                            ->glyphDataForCharacter(
-                                m_item.string[m_item.item.pos], false, false)
-                            .fontData;
+    m_currentFontData =
+        m_font->glyphDataForCharacter(m_item.string[m_item.item.pos], false)
+            .fontData;
   } else {
     if (!hb_utf16_script_run_next(&m_numCodePoints, &m_item.item,
                                   m_run.characters(), m_run.length(),
@@ -408,16 +407,15 @@ bool TextRunWalker::nextScriptRun() {
     // in the harfbuzz data structures to e.g. pick the correct script's shaper.
     // So we allow that to run first, then do a second pass over the range it
     // found and take the largest subregion that stays within a single font.
-    m_currentFontData = m_font
-                            ->glyphDataForCharacter(
-                                m_item.string[m_item.item.pos], false, false)
-                            .fontData;
+    m_currentFontData =
+        m_font->glyphDataForCharacter(m_item.string[m_item.item.pos], false)
+            .fontData;
     unsigned endOfRun;
     for (endOfRun = 1; endOfRun < m_item.item.length; ++endOfRun) {
       const SimpleFontData* nextFontData =
           m_font
               ->glyphDataForCharacter(m_item.string[m_item.item.pos + endOfRun],
-                                      false, false)
+                                      false)
               .fontData;
       if (nextFontData != m_currentFontData)
         break;
@@ -443,8 +441,7 @@ float TextRunWalker::widthOfFullRun() {
 
 void TextRunWalker::setupFontForScriptRun() {
   const FontData* fontData =
-      m_font
-          ->glyphDataForCharacter(m_item.string[m_item.item.pos], false, false)
+      m_font->glyphDataForCharacter(m_item.string[m_item.item.pos], false)
           .fontData;
   const FontPlatformData& platformData =
       fontData->fontDataForCharacter(' ')->platformData();
@@ -724,6 +721,15 @@ void Font::drawComplexText(GraphicsContext* gc,
                            walker.xPositions(), point.y(), strokePaint);
     }
   }
+}
+
+void Font::drawEmphasisMarksForComplexText(GraphicsContext* /* context */,
+                                           const TextRun& /* run */,
+                                           const AtomicString& /* mark */,
+                                           const FloatPoint& /* point */,
+                                           int /* from */,
+                                           int /* to */) const {
+  notImplemented();
 }
 
 float Font::floatWidthForComplexText(
