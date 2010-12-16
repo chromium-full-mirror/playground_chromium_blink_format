@@ -1337,9 +1337,8 @@ jobject WebFrameLoaderClient::javaApplet(NSView*) {
 NSCachedURLResponse* WebFrameLoaderClient::willCacheResponse(
     DocumentLoader*,
     unsigned long identifier,
-    NSCachedURLResponse*) const {
-  notImplemented();
-  return 0;
+    NSCachedURLResponse* response) const {
+  return response;
 }
 
 #endif
