@@ -975,8 +975,9 @@ FloatPoint RenderLayerBacking::contentsToGraphicsLayerCoordinates(
 
 bool RenderLayerBacking::paintingGoesToWindow() const {
   if (m_owningLayer->isRootLayer())
-    return compositor()->rootLayerAttachment() !=
-           RenderLayerCompositor::RootLayerAttachedViaEnclosingIframe;
+    return !m_owningLayer->hasTransform() &&
+           (compositor()->rootLayerAttachment() !=
+            RenderLayerCompositor::RootLayerAttachedViaEnclosingIframe);
 
   return false;
 }
