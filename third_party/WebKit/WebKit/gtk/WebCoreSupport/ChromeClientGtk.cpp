@@ -408,6 +408,8 @@ void ChromeClient::scroll(const IntSize& delta,
   gdk_window_invalidate_region(window, invalidRegion, FALSE);
   cairo_region_destroy(invalidRegion);
 #endif
+
+  gdk_window_process_updates(window, TRUE);
 }
 
 // FIXME: this does not take into account the WM decorations
