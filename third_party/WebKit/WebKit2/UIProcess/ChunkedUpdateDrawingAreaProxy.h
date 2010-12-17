@@ -82,6 +82,8 @@ class ChunkedUpdateDrawingAreaProxy : public DrawingAreaProxy {
   void didSetSize(UpdateChunk*);
   void update(UpdateChunk*);
 
+  void sendSetSize();
+
 #if USE(ACCELERATED_COMPOSITING)
   virtual void attachCompositingContext(uint32_t) {}
   virtual void detachCompositingContext() {}
@@ -90,8 +92,6 @@ class ChunkedUpdateDrawingAreaProxy : public DrawingAreaProxy {
   bool m_isWaitingForDidSetFrameNotification;
   bool m_isVisible;
   bool m_forceRepaintWhenResumingPainting;
-
-  WebCore::IntSize m_lastSetViewSize;
 
 #if PLATFORM(MAC)
   // BackingStore
