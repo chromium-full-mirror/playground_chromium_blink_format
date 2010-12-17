@@ -499,6 +499,9 @@ void AnimationControllerPrivate::removeFromStartTimeResponseWaitList(
     }
     prevAnimation = animation;
   }
+
+  if (!m_startTimeResponseWaiters)
+    m_waitingForStartTimeResponse = false;
 }
 
 void AnimationControllerPrivate::startTimeResponse(double time) {
