@@ -220,12 +220,15 @@ class InlineFlowBox : public InlineBox {
                                   bool& setLineTop,
                                   int& lineTopIncludingMargins,
                                   int& lineBottomIncludingMargins,
-                                  bool& containsRuby,
+                                  bool& hasAnnotationsBefore,
+                                  bool& hasAnnotationsAfter,
                                   FontBaseline);
   void flipLinesInBlockDirection(int lineTop, int lineBottom);
   bool requiresIdeographicBaseline(
       const GlyphOverflowAndFallbackFontsMap&) const;
-  int computeBlockDirectionRubyAdjustment(int allowedPosition) const;
+
+  int computeOverAnnotationAdjustment(int allowedPosition) const;
+  int computeUnderAnnotationAdjustment(int allowedPosition) const;
 
   void computeOverflow(int lineTop,
                        int lineBottom,
