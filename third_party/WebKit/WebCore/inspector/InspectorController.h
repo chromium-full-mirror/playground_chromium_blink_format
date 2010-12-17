@@ -51,6 +51,7 @@ class Document;
 class DocumentLoader;
 class FloatRect;
 class GraphicsContext;
+class HTTPHeaderMap;
 class HitTestResult;
 class InjectedScript;
 class InjectedScriptHost;
@@ -199,6 +200,8 @@ class InspectorController : public Noncopyable {
                                          const String& sendURL,
                                          unsigned sendLineNumber);
   void scriptImported(unsigned long identifier, const String& sourceString);
+
+  void setExtraHeaders(PassRefPtr<InspectorObject>);
 
   void ensureSettingsLoaded();
 
@@ -457,6 +460,7 @@ class InspectorController : public Noncopyable {
   bool m_stickyBreakpointsRestored;
 
   OwnPtr<InspectorProfilerAgent> m_profilerAgent;
+  OwnPtr<HTTPHeaderMap> m_extraHeaders;
 #endif
 #if ENABLE(WORKERS)
   typedef HashMap<intptr_t, RefPtr<InspectorWorkerResource>> WorkersMap;
