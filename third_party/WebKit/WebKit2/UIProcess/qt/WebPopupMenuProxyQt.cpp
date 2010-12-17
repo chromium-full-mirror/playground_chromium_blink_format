@@ -32,15 +32,14 @@ using namespace WebCore;
 
 namespace WebKit {
 
-WebPopupMenuProxyQt::WebPopupMenuProxyQt() {}
+WebPopupMenuProxyQt::WebPopupMenuProxyQt() : WebPopupMenuProxy(0) {}
 
 WebPopupMenuProxyQt::~WebPopupMenuProxyQt() {}
 
 void WebPopupMenuProxyQt::showPopupMenu(const IntRect& rect,
                                         const Vector<WebPopupItem>& items,
                                         const PlatformPopupMenuData&,
-                                        int32_t selectedIndex,
-                                        int32_t& newSelectedIndex) {}
+                                        int32_t selectedIndex) {}
 
 void WebPopupMenuProxyQt::hidePopupMenu() {}
 

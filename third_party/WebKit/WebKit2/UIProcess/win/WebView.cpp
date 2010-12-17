@@ -997,8 +997,9 @@ void WebView::didNotHandleKeyEvent(const NativeWebKeyboardEvent& event) {
                    event.nativeEvent()->wParam, event.nativeEvent()->lParam);
 }
 
-PassRefPtr<WebPopupMenuProxy> WebView::createPopupMenuProxy() {
-  return WebPopupMenuProxyWin::create(this);
+PassRefPtr<WebPopupMenuProxy> WebView::createPopupMenuProxy(
+    WebPageProxy* page) {
+  return WebPopupMenuProxyWin::create(this, page);
 }
 
 PassRefPtr<WebContextMenuProxy> WebView::createContextMenuProxy(

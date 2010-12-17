@@ -64,7 +64,8 @@ class QWKPagePrivate : WebKit::PageClient {
   virtual WebCore::FloatRect convertToUserSpace(const WebCore::FloatRect&);
   virtual void didNotHandleKeyEvent(const WebKit::NativeWebKeyboardEvent&);
   virtual void selectionChanged(bool, bool, bool, bool);
-  virtual PassRefPtr<WebKit::WebPopupMenuProxy> createPopupMenuProxy();
+  virtual PassRefPtr<WebKit::WebPopupMenuProxy> createPopupMenuProxy(
+      WebKit::WebPageProxy*);
   virtual PassRefPtr<WebKit::WebContextMenuProxy> createContextMenuProxy(
       WebKit::WebPageProxy*);
 

@@ -162,8 +162,10 @@ bool WebPopupMenuProxyWin::registerWindowClass() {
   return !!::RegisterClassEx(&wcex);
 }
 
-WebPopupMenuProxyWin::WebPopupMenuProxyWin(WebView* webView)
-    : m_webView(webView),
+WebPopupMenuProxyWin::WebPopupMenuProxyWin(WebView* webView,
+                                           WebPopupMenuProxy::Client* client)
+    : WebPopupMenuProxy(client),
+      m_webView(webView),
       m_newSelectedIndex(0),
       m_popup(0),
       m_DC(0),
@@ -190,8 +192,7 @@ WebPopupMenuProxyWin::~WebPopupMenuProxyWin() {
 void WebPopupMenuProxyWin::showPopupMenu(const IntRect& rect,
                                          const Vector<WebPopupItem>& items,
                                          const PlatformPopupMenuData& data,
-                                         int32_t selectedIndex,
-                                         int32_t& newSelectedIndex) {
+                                         int32_t selectedIndex) {
   m_items = items;
   m_data = data;
   m_newSelectedIndex = selectedIndex;
@@ -332,7 +333,7 @@ void WebPopupMenuProxyWin::showPopupMenu(const IntRect& rect,
   m_showPopup = false;
   ::ShowWindow(m_popup, SW_HIDE);
 
-  newSelectedIndex = m_newSelectedIndex;
+  m_client->valueChangedForPopupMenu(this, m_newSelectedIndex);
 }
 
 void WebPopupMenuProxyWin::hidePopupMenu() {
@@ -907,11 +908,8 @@ bool WebPopupMenuProxyWin::setFocusedIndex(int i, bool hotTracking) {
 
   m_focusedIndex = i;
 
-  // FIXME: If we are not hotTracking, we need to send a message back to the
-  // WebProcess to
-  // call the popupMenuClient's setTextFromItem function of this index.  This
-  // will update
-  // the currently displayed item at the top of the list.
+  if (!hotTracking)
+    m_client->setTextFromItemForPopupMenu(this, i);
 
   if (!scrollToRevealSelection())
     ::UpdateWindow(m_popup);
