@@ -222,7 +222,9 @@ class Geolocation : public RefCounted<Geolocation>
 
   enum { Unknown, InProgress, Yes, No } m_allowGeolocation;
 
+#if ENABLE(GEOLOCATION)
   PositionCacheWrapper m_positionCache;
+#endif
   GeoNotifierSet m_requestsAwaitingCachedPosition;
 };
 
