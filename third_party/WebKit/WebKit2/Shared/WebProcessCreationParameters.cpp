@@ -30,7 +30,8 @@
 namespace WebKit {
 
 WebProcessCreationParameters::WebProcessCreationParameters()
-    : shouldTrackVisitedLinks(false)
+    : shouldTrackVisitedLinks(false),
+      shouldAlwaysUseComplexTextCodePath(false)
 #if PLATFORM(MAC)
       ,
       nsURLCacheMemoryCapacity(0),
@@ -53,6 +54,7 @@ void WebProcessCreationParameters::encode(
   encoder->encode(mimeTypesWithCustomRepresentation);
   encoder->encodeEnum(cacheModel);
   encoder->encode(shouldTrackVisitedLinks);
+  encoder->encode(shouldAlwaysUseComplexTextCodePath);
   encoder->encode(languageCode);
 #if PLATFORM(MAC)
   encoder->encode(nsURLCachePath);
@@ -85,6 +87,8 @@ bool WebProcessCreationParameters::decode(
   if (!decoder->decodeEnum(parameters.cacheModel))
     return false;
   if (!decoder->decode(parameters.shouldTrackVisitedLinks))
+    return false;
+  if (!decoder->decode(parameters.shouldAlwaysUseComplexTextCodePath))
     return false;
   if (!decoder->decode(parameters.languageCode))
     return false;

@@ -84,6 +84,7 @@ WebContext::WebContext(ProcessModel processModel,
       m_defaultPageGroup(WebPageGroup::create()),
       m_injectedBundlePath(injectedBundlePath),
       m_visitedLinkProvider(this),
+      m_alwaysUsesComplexTextCodePath(false),
       m_cacheModel(CacheModelDocumentViewer),
       m_clearResourceCachesForNewWebProcess(false),
       m_clearApplicationCacheForNewWebProcess(false),
@@ -177,6 +178,9 @@ void WebContext::ensureWebProcess() {
                parameters.urlSchemesRegisteredAsSecure);
   copyToVector(m_schemesToSetDomainRelaxationForbiddenFor,
                parameters.urlSchemesForWhichDomainRelaxationIsForbidden);
+
+  parameters.shouldAlwaysUseComplexTextCodePath =
+      m_alwaysUsesComplexTextCodePath;
 
   // Add any platform specific parameters
   platformInitializeWebProcess(parameters);
@@ -337,6 +341,17 @@ void WebContext::setAdditionalPluginsDirectory(const String& directory) {
   directories.append(directory);
 
   m_pluginInfoStore.setAdditionalPluginsDirectories(directories);
+}
+
+void WebContext::setAlwaysUsesComplexTextCodePath(bool alwaysUseComplexText) {
+  m_alwaysUsesComplexTextCodePath = alwaysUseComplexText;
+
+  if (!hasValidProcess())
+    return;
+
+  m_process->send(Messages::WebProcess::SetAlwaysUsesComplexTextCodePath(
+                      alwaysUseComplexText),
+                  0);
 }
 
 void WebContext::registerURLSchemeAsEmptyDocument(const String& urlScheme) {

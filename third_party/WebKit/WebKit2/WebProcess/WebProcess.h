@@ -119,6 +119,7 @@ class WebProcess : ChildProcess {
   void registerURLSchemeAsEmptyDocument(const String&);
   void registerURLSchemeAsSecure(const String&) const;
   void setDomainRelaxationForbiddenForURLScheme(const String&) const;
+  void setAlwaysUsesComplexTextCodePath(bool);
   void languageChanged(const String&) const;
 #if PLATFORM(WIN)
   void setShouldPaintNativeControls(bool);
