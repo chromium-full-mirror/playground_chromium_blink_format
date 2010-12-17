@@ -157,6 +157,8 @@ class Chrome : public HostWindow {
 
   void dispatchViewportDataDidChange(const ViewportArguments&) const;
 
+  bool requiresFullscreenForVideoPlayback();
+
 #if PLATFORM(MAC)
   void focusNSView(NSView*);
 #endif
