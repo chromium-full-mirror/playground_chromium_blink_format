@@ -68,16 +68,16 @@ TiledDrawingAreaProxy::TiledDrawingAreaProxy(PlatformWebView* webView,
 
 TiledDrawingAreaProxy::~TiledDrawingAreaProxy() {}
 
-void TiledDrawingAreaProxy::setSize(const IntSize& viewSize) {
+void TiledDrawingAreaProxy::sizeDidChange() {
   WebPageProxy* page = this->page();
   if (!page || !page->isValid())
     return;
 
-  if (viewSize.isEmpty())
+  if (m_size.isEmpty())
     return;
 
-  m_viewSize = viewSize;
-  m_lastSetViewSize = viewSize;
+  m_viewSize = m_size;
+  m_lastSetViewSize = m_size;
 
   if (m_isWaitingForDidSetFrameNotification)
     return;
@@ -85,7 +85,7 @@ void TiledDrawingAreaProxy::setSize(const IntSize& viewSize) {
 
   page->process()->responsivenessTimer()->start();
   page->process()->send(DrawingAreaMessage::SetSize, page->pageID(),
-                        CoreIPC::In(viewSize));
+                        CoreIPC::In(m_size));
 }
 
 void TiledDrawingAreaProxy::setPageIsVisible(bool isVisible) {

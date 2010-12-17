@@ -74,7 +74,7 @@ class LayerBackedDrawingAreaProxy : public DrawingAreaProxy {
                                      CoreIPC::ArgumentEncoder*);
 
   virtual void paint(const WebCore::IntRect&, PlatformDrawingContext);
-  virtual void setSize(const WebCore::IntSize&);
+  virtual void sizeDidChange();
   virtual void setPageIsVisible(bool isVisible);
 
   virtual void attachCompositingContext(uint32_t contextID);

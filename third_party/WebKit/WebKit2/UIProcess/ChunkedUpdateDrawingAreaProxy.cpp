@@ -76,17 +76,15 @@ void ChunkedUpdateDrawingAreaProxy::paint(const IntRect& rect,
   platformPaint(rect, context);
 }
 
-void ChunkedUpdateDrawingAreaProxy::setSize(const IntSize& viewSize) {
-  DrawingAreaProxy::setSize(viewSize);
-
+void ChunkedUpdateDrawingAreaProxy::sizeDidChange() {
   WebPageProxy* page = this->page();
   if (!page->isValid())
     return;
 
-  if (viewSize.isEmpty())
+  if (m_size.isEmpty())
     return;
 
-  m_lastSetViewSize = viewSize;
+  m_lastSetViewSize = m_size;
 
   if (m_isWaitingForDidSetFrameNotification)
     return;
@@ -94,7 +92,7 @@ void ChunkedUpdateDrawingAreaProxy::setSize(const IntSize& viewSize) {
 
   page->process()->responsivenessTimer()->start();
   page->process()->send(DrawingAreaMessage::SetSize, page->pageID(),
-                        CoreIPC::In(info().identifier, viewSize));
+                        CoreIPC::In(info().identifier, m_size));
 }
 
 void ChunkedUpdateDrawingAreaProxy::setPageIsVisible(bool isVisible) {

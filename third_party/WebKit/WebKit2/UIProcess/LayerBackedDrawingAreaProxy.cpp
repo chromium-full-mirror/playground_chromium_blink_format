@@ -59,17 +59,15 @@ void LayerBackedDrawingAreaProxy::paint(const IntRect& rect,
                                         PlatformDrawingContext context) {}
 #endif
 
-void LayerBackedDrawingAreaProxy::setSize(const IntSize& viewSize) {
-  DrawingAreaProxy::setSize(viewSize);
-
+void LayerBackedDrawingAreaProxy::sizeDidChange() {
   WebPageProxy* page = this->page();
   if (!page->isValid())
     return;
 
-  if (viewSize.isEmpty())
+  if (m_size.isEmpty())
     return;
 
-  m_lastSetViewSize = viewSize;
+  m_lastSetViewSize = m_size;
 
   platformSetSize();
 
@@ -80,7 +78,7 @@ void LayerBackedDrawingAreaProxy::setSize(const IntSize& viewSize) {
 
   page->process()->responsivenessTimer()->start();
   page->process()->send(DrawingAreaMessage::SetSize, page->pageID(),
-                        CoreIPC::In(info().identifier, viewSize));
+                        CoreIPC::In(info().identifier, m_size));
 }
 
 #if !PLATFORM(MAC) && !PLATFORM(WIN)

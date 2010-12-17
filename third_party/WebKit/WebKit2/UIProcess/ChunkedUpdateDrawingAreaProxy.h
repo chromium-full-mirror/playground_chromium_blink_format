@@ -72,7 +72,7 @@ class ChunkedUpdateDrawingAreaProxy : public DrawingAreaProxy {
                                  CoreIPC::MessageID,
                                  CoreIPC::ArgumentDecoder*);
   virtual void paint(const WebCore::IntRect&, PlatformDrawingContext);
-  virtual void setSize(const WebCore::IntSize&);
+  virtual void sizeDidChange();
   virtual void setPageIsVisible(bool isVisible);
 
   void ensureBackingStore();
