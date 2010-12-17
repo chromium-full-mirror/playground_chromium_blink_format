@@ -348,6 +348,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void goToBackForwardItem(uint64_t);
   void setActive(bool);
   void setFocused(bool);
+  void setInitialFocus(bool);
   void setWindowResizerSize(const WebCore::IntSize&);
   void setIsInWindow(bool);
   void mouseEvent(const WebMouseEvent&);
