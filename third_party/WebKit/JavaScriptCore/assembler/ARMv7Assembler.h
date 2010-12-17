@@ -310,7 +310,7 @@ class ARMThumbImmediate {
     }
 
     if ((bytes.byte1 == bytes.byte3) && !(bytes.byte0 | bytes.byte2)) {
-      encoding.immediate = bytes.byte0;
+      encoding.immediate = bytes.byte1;
       encoding.pattern = 2;
       return ARMThumbImmediate(TypeEncoded, encoding);
     }
