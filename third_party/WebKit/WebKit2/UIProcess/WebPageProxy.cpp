@@ -110,7 +110,8 @@ WebPageProxy::WebPageProxy(WebContext* context,
       m_syncMimeTypePolicyAction(PolicyUse),
       m_syncMimeTypePolicyDownloadID(0),
       m_processingWheelEvent(false),
-      m_pageID(pageID) {
+      m_pageID(pageID),
+      m_mainFrameHasCustomRepresentation(false) {
 #ifndef NDEBUG
   webPageProxyCounter.increment();
 #endif
@@ -675,6 +676,22 @@ void WebPageProxy::setCustomUserAgent(const String& customUserAgent) {
   setUserAgent(m_customUserAgent);
 }
 
+bool WebPageProxy::supportsTextEncoding() const {
+  return !m_mainFrameHasCustomRepresentation && m_mainFrame &&
+         !m_mainFrame->isDisplayingStandaloneImageDocument();
+}
+
+void WebPageProxy::setCustomTextEncodingName(const String& encodingName) {
+  if (m_customTextEncodingName == encodingName)
+    return;
+  m_customTextEncodingName = encodingName;
+
+  if (!isValid())
+    return;
+  process()->send(Messages::WebPage::SetCustomTextEncodingName(encodingName),
+                  m_pageID);
+}
+
 void WebPageProxy::terminateProcess() {
   if (!isValid())
     return;
@@ -979,8 +996,10 @@ void WebPageProxy::didCommitLoadForFrame(
   frame->setCertificateInfo(WebCertificateInfo::create(certificateInfo));
   frame->didCommitLoad();
 
-  if (frame->isMainFrame())
+  if (frame->isMainFrame()) {
+    m_mainFrameHasCustomRepresentation = frameHasCustomRepresentation;
     m_pageClient->didCommitLoadForMainFrame(frameHasCustomRepresentation);
+  }
 
   m_loaderClient.didCommitLoadForFrame(this, frame, userData.get());
 }

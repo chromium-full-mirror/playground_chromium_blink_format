@@ -376,6 +376,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                 uint32_t policyAction,
                                 uint64_t downloadID);
   void setUserAgent(const String&);
+  void setCustomTextEncodingName(const String&);
 
 #if PLATFORM(MAC)
   void setWindowIsVisible(bool windowIsVisible);
