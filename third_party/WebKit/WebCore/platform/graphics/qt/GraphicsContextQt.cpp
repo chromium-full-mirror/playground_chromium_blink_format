@@ -231,8 +231,7 @@ GraphicsContextPlatformPrivate::GraphicsContextPlatformPrivate(
   antiAliasingForRectsAndLines =
       painter->testRenderHint(QPainter::Antialiasing);
 
-  painter->setRenderHints(
-      QPainter::Antialiasing | QPainter::SmoothPixmapTransform, true);
+  painter->setRenderHint(QPainter::Antialiasing, true);
 }
 
 GraphicsContextPlatformPrivate::~GraphicsContextPlatformPrivate() {
