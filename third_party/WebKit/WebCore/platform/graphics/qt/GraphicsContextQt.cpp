@@ -194,6 +194,7 @@ class GraphicsContextPlatformPrivate : public Noncopyable {
   QBrush solidColor;
 
   InterpolationQuality imageInterpolationQuality;
+  bool initialSmoothPixmapTransformHint;
 
   ContextShadow shadow;
   QStack<ContextShadow> shadowStack;
@@ -222,6 +223,7 @@ GraphicsContextPlatformPrivate::GraphicsContextPlatformPrivate(
       layerCount(0),
       solidColor(initialSolidColor),
       imageInterpolationQuality(InterpolationDefault),
+      initialSmoothPixmapTransformHint(false),
       painter(p),
       platformContextIsOwned(false) {
   if (!painter)
@@ -230,6 +232,10 @@ GraphicsContextPlatformPrivate::GraphicsContextPlatformPrivate(
   // Use the default the QPainter was constructed with.
   antiAliasingForRectsAndLines =
       painter->testRenderHint(QPainter::Antialiasing);
+
+  // Used for default image interpolation quality.
+  initialSmoothPixmapTransformHint =
+      painter->testRenderHint(QPainter::SmoothPixmapTransform);
 
   painter->setRenderHint(QPainter::Antialiasing, true);
 }
@@ -1419,12 +1425,16 @@ void GraphicsContext::setImageInterpolationQuality(
       m_data->p()->setRenderHint(QPainter::SmoothPixmapTransform, false);
       break;
 
-    case InterpolationDefault:
     case InterpolationMedium:
     case InterpolationHigh:
-    default:
       // use the filter
       m_data->p()->setRenderHint(QPainter::SmoothPixmapTransform, true);
+      break;
+
+    case InterpolationDefault:
+    default:
+      m_data->p()->setRenderHint(QPainter::SmoothPixmapTransform,
+                                 m_data->initialSmoothPixmapTransformHint);
       break;
   };
 }
