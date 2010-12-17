@@ -27,8 +27,9 @@
 
 namespace WebKit {
 
-DrawingAreaProxy::DrawingAreaProxy(DrawingAreaInfo::Type type)
-    : m_info(type, nextIdentifier()) {}
+DrawingAreaProxy::DrawingAreaProxy(DrawingAreaInfo::Type type,
+                                   WebPageProxy* webPageProxy)
+    : m_info(type, nextIdentifier()), m_webPageProxy(webPageProxy) {}
 
 DrawingAreaProxy::~DrawingAreaProxy() {}
 

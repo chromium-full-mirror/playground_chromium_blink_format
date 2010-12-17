@@ -39,13 +39,15 @@ using namespace WebCore;
 namespace WebKit {
 
 PassOwnPtr<LayerBackedDrawingAreaProxy> LayerBackedDrawingAreaProxy::create(
-    PlatformWebView* webView) {
-  return adoptPtr(new LayerBackedDrawingAreaProxy(webView));
+    PlatformWebView* webView,
+    WebPageProxy* webPageProxy) {
+  return adoptPtr(new LayerBackedDrawingAreaProxy(webView, webPageProxy));
 }
 
 LayerBackedDrawingAreaProxy::LayerBackedDrawingAreaProxy(
-    PlatformWebView* webView)
-    : DrawingAreaProxy(DrawingAreaInfo::LayerBacked),
+    PlatformWebView* webView,
+    WebPageProxy* webPageProxy)
+    : DrawingAreaProxy(DrawingAreaInfo::LayerBacked, webPageProxy),
       m_isWaitingForDidSetFrameNotification(false),
       m_isVisible(true),
       m_webView(webView) {}
