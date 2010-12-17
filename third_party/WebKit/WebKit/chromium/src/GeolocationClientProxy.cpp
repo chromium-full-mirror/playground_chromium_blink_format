@@ -50,7 +50,8 @@ void GeolocationClientProxy::setController(
 }
 
 void GeolocationClientProxy::geolocationDestroyed() {
-  m_client->geolocationDestroyed();
+  if (m_client)
+    m_client->geolocationDestroyed();
 }
 
 void GeolocationClientProxy::startUpdating() {
