@@ -54,7 +54,6 @@
 #include "TransparencyLayer.h"
 
 #include <QBrush>
-#include <QDebug>
 #include <QGradient>
 #include <QPaintDevice>
 #include <QPaintEngine>
@@ -506,24 +505,8 @@ void GraphicsContext::fillPath(const Path& path) {
 
   if (m_data->hasShadow()) {
     ContextShadow* shadow = contextShadow();
-    if (shadow->m_type != ContextShadow::BlurShadow && !m_state.fillPattern &&
-        !m_state.fillGradient) {
-      QPointF offset = shadow->offset();
-      const QTransform& transform = p->transform();
-      if (transform.isScaling()) {
-        // If scaling is required, find the new coord for shadow origin,
-        // so that the relative offset to its shape is kept.
-        QPointF translatedOffset(offset.x() / transform.m11(),
-                                 offset.y() / transform.m22());
-        platformPath.translate(translatedOffset);
-        p->fillPath(platformPath, QColor(shadow->m_color));
-        platformPath.translate(-translatedOffset);
-      } else {
-        p->translate(offset);
-        p->fillPath(platformPath, QColor(shadow->m_color));
-        p->translate(-offset);
-      }
-    } else {
+    if (shadow->mustUseContextShadow(p) || m_state.fillPattern ||
+        m_state.fillGradient) {
       QPainter* shadowPainter =
           shadow->beginShadowLayer(p, platformPath.controlPointRect());
       if (shadowPainter) {
@@ -531,6 +514,11 @@ void GraphicsContext::fillPath(const Path& path) {
         shadowPainter->fillPath(platformPath, QColor(m_data->shadow.m_color));
         shadow->endShadowLayer(p);
       }
+    } else {
+      QPointF offset = shadow->offset();
+      p->translate(offset);
+      p->fillPath(platformPath, QColor(shadow->m_color));
+      p->translate(-offset);
     }
   }
   if (m_state.fillPattern) {
@@ -556,27 +544,8 @@ void GraphicsContext::strokePath(const Path& path) {
 
   if (m_data->hasShadow()) {
     ContextShadow* shadow = contextShadow();
-
-    if (shadow->m_type != ContextShadow::BlurShadow && !m_state.strokePattern &&
-        !m_state.strokeGradient) {
-      QPen shadowPen(pen);
-      shadowPen.setColor(m_data->shadow.m_color);
-      QPointF offset = shadow->offset();
-      const QTransform& transform = p->transform();
-      if (transform.isScaling()) {
-        // If scaling is required, find the new coord for shadow origin,
-        // so that the relative offset to its shape is kept.
-        QPointF translatedOffset(offset.x() / transform.m11(),
-                                 offset.y() / transform.m22());
-        platformPath.translate(translatedOffset);
-        p->strokePath(platformPath, shadowPen);
-        platformPath.translate(-translatedOffset);
-      } else {
-        p->translate(offset);
-        p->strokePath(platformPath, shadowPen);
-        p->translate(-offset);
-      }
-    } else {
+    if (shadow->mustUseContextShadow(p) || m_state.strokePattern ||
+        m_state.strokeGradient) {
       FloatRect boundingRect = platformPath.controlPointRect();
       boundingRect.inflate(pen.miterLimit() + pen.widthF());
       QPainter* shadowPainter = shadow->beginShadowLayer(p, boundingRect);
@@ -586,6 +555,13 @@ void GraphicsContext::strokePath(const Path& path) {
         shadowPainter->strokePath(platformPath, pen);
         shadow->endShadowLayer(p);
       }
+    } else {
+      QPen shadowPen(pen);
+      shadowPen.setColor(m_data->shadow.m_color);
+      QPointF offset = shadow->offset();
+      p->translate(offset);
+      p->strokePath(platformPath, shadowPen);
+      p->translate(-offset);
     }
   }
 
@@ -720,7 +696,7 @@ void GraphicsContext::fillRect(const FloatRect& rect) {
     p->fillRect(normalizedRect, brush);
   } else {
     if (m_data->hasShadow()) {
-      if (shadow->m_type == ContextShadow::BlurShadow) {
+      if (shadow->mustUseContextShadow(p)) {
         QPainter* shadowPainter = shadow->beginShadowLayer(p, normalizedRect);
         if (shadowPainter) {
           shadowPainter->setOpacity(
@@ -729,20 +705,13 @@ void GraphicsContext::fillRect(const FloatRect& rect) {
           shadow->endShadowLayer(p);
         }
       } else {
-        // Solid rectangle fill with no blur shadow can be done faster
-        // without using the shadow layer at all.
+        // Solid rectangle fill with no blur shadow or transformations applied
+        // can be done
+        // faster without using the shadow layer at all.
         QColor shadowColor = shadow->m_color;
         shadowColor.setAlphaF(shadowColor.alphaF() *
                               p->brush().color().alphaF());
-        const QTransform& transform = p->transform();
-        if (transform.isScaling()) {
-          p->fillRect(
-              normalizedRect.translated(
-                  static_cast<qreal>(shadow->offset().x()) / transform.m11(),
-                  static_cast<qreal>(shadow->offset().y() / transform.m22())),
-              shadowColor);
-        } else
-          p->fillRect(normalizedRect.translated(shadow->offset()), shadowColor);
+        p->fillRect(normalizedRect.translated(shadow->offset()), shadowColor);
       }
     }
 
@@ -762,18 +731,15 @@ void GraphicsContext::fillRect(const FloatRect& rect,
 
   if (m_data->hasShadow()) {
     ContextShadow* shadow = contextShadow();
-
-    if (shadow->m_type != ContextShadow::BlurShadow) {
-      // We do not need any layer for simple shadow.
-      p->fillRect(normalizedRect.translated(shadow->offset()), shadow->m_color);
-    } else {
+    if (shadow->mustUseContextShadow(p)) {
       QPainter* shadowPainter = shadow->beginShadowLayer(p, normalizedRect);
       if (shadowPainter) {
         shadowPainter->setCompositionMode(QPainter::CompositionMode_Source);
         shadowPainter->fillRect(normalizedRect, shadow->m_color);
         shadow->endShadowLayer(p);
       }
-    }
+    } else
+      p->fillRect(normalizedRect.translated(shadow->offset()), shadow->m_color);
   }
 
   p->fillRect(normalizedRect, m_data->solidColor);
@@ -794,13 +760,7 @@ void GraphicsContext::fillRoundedRect(const IntRect& rect,
   QPainter* p = m_data->p();
   if (m_data->hasShadow()) {
     ContextShadow* shadow = contextShadow();
-
-    if (shadow->m_type != ContextShadow::BlurShadow) {
-      // We do not need any layer for simple shadow.
-      p->translate(m_data->shadow.offset());
-      p->fillPath(path.platformPath(), QColor(m_data->shadow.m_color));
-      p->translate(-m_data->shadow.offset());
-    } else {
+    if (shadow->mustUseContextShadow(p)) {
       QPainter* shadowPainter = shadow->beginShadowLayer(p, rect);
       if (shadowPainter) {
         shadowPainter->setCompositionMode(QPainter::CompositionMode_Source);
@@ -808,6 +768,10 @@ void GraphicsContext::fillRoundedRect(const IntRect& rect,
                                 QColor(m_data->shadow.m_color));
         shadow->endShadowLayer(p);
       }
+    } else {
+      p->translate(m_data->shadow.offset());
+      p->fillPath(path.platformPath(), QColor(m_data->shadow.m_color));
+      p->translate(-m_data->shadow.offset());
     }
   }
   p->fillPath(path.platformPath(), QColor(color));
@@ -998,10 +962,11 @@ void GraphicsContext::setPlatformShadow(const FloatSize& size,
     m_state.shadowOffset = FloatSize(size.width(), -size.height());
     m_data->shadow =
         ContextShadow(color, blur, FloatSize(size.width(), -size.height()));
-  } else {
+  } else
     m_data->shadow =
         ContextShadow(color, blur, FloatSize(size.width(), size.height()));
-  }
+
+  m_data->shadow.setShadowsIgnoreTransforms(m_state.shadowsIgnoreTransforms);
 }
 
 void GraphicsContext::clearPlatformShadow() {

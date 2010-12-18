@@ -81,7 +81,7 @@ static void drawGlyphsShadow(GraphicsContext* graphicsContext,
       shadow->m_type == ContextShadow::NoShadow)
     return;
 
-  if (shadow->m_type == ContextShadow::SolidShadow) {
+  if (!shadow->mustUseContextShadow(context)) {
     // Optimize non-blurry shadows, by just drawing text without the
     // ContextShadow.
     cairo_save(context);

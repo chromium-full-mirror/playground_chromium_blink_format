@@ -884,6 +884,8 @@ void GraphicsContext::setPlatformShadow(FloatSize const& size,
   } else
     m_data->shadow =
         ContextShadow(color, blur, FloatSize(size.width(), size.height()));
+
+  m_data->shadow.setShadowsIgnoreTransforms(m_state.shadowsIgnoreTransforms);
 }
 
 ContextShadow* GraphicsContext::contextShadow() {
