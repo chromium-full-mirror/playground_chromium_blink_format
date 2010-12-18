@@ -478,9 +478,10 @@ class RegexGenerator : private MacroAssembler {
           m_backtrackSourceLabel(0),
           m_backtrackSourceJumps(0) {}
 
-    void clear() {
+    void clear(bool doDataLabelClear = true) {
       m_backtrackType = NoBacktrack;
-      clearDataLabel();
+      if (doDataLabelClear)
+        clearDataLabel();
       m_nextBacktrack = 0;
     }
 
@@ -787,7 +788,7 @@ class RegexGenerator : private MacroAssembler {
     int inputOffset() { return term().inputPosition - checkedTotal; }
 
     void clearBacktrack() {
-      m_backtrack.clear();
+      m_backtrack.clear(false);
       m_linkedBacktrack = 0;
     }
 
