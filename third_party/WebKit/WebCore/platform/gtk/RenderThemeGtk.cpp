@@ -303,6 +303,7 @@ bool RenderThemeGtk::paintRenderObject(GtkThemeWidgetType type,
       !isEnabled(renderObject) || isReadOnlyControl(renderObject);
   widgetState.isDefault = false;
   widgetState.canDefault = false;
+  widgetState.depressed = false;
 
   WidgetRenderingContext widgetContext(context, rect);
   return !widgetContext.paintMozillaWidget(
