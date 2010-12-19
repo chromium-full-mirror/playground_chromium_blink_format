@@ -38,7 +38,6 @@ class RenderSVGResourceContainer : public RenderSVGHiddenContainer,
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
   virtual bool isSVGResourceContainer() const { return true; }
-  virtual bool drawsContents() { return false; }
   virtual RenderSVGResourceContainer* toRenderSVGResourceContainer() {
     return this;
   }

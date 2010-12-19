@@ -91,14 +91,6 @@ void SVGImageBufferTools::renderSubtreeToImageBuffer(
   PaintInfo info(image->context(), PaintInfo::infiniteRect(),
                  PaintPhaseForeground, 0, 0, 0);
 
-  RenderSVGContainer* svgContainer = 0;
-  if (item && item->isSVGContainer() && !item->isSVGViewportContainer())
-    svgContainer = toRenderSVGContainer(item);
-
-  bool drawsContents = svgContainer ? svgContainer->drawsContents() : false;
-  if (svgContainer && !drawsContents)
-    svgContainer->setDrawsContents(true);
-
   AffineTransform& contentTransformation = currentContentTransformation();
   AffineTransform savedContentTransformation = contentTransformation;
   contentTransformation.multiply(subtreeContentTransformation);
@@ -107,9 +99,6 @@ void SVGImageBufferTools::renderSubtreeToImageBuffer(
   item->paint(info, 0, 0);
 
   contentTransformation = savedContentTransformation;
-
-  if (svgContainer && !drawsContents)
-    svgContainer->setDrawsContents(false);
 }
 
 void SVGImageBufferTools::clipToImageBuffer(
