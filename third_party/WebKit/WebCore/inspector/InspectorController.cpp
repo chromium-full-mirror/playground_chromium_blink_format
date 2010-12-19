@@ -645,7 +645,7 @@ void InspectorController::populateScriptObjects() {
        it != domStorageEnd; ++it)
     it->second->bind(m_frontend.get());
 #endif
-#if ENABLE(WORKERS)
+#if ENABLE(JAVASCRIPT_DEBUGGER) && ENABLE(WORKERS)
   WorkersMap::iterator workersEnd = m_workers.end();
   for (WorkersMap::iterator it = m_workers.begin(); it != workersEnd; ++it) {
     InspectorWorkerResource* worker = it->second.get();
@@ -1027,6 +1027,7 @@ void InspectorController::postWorkerNotificationToFrontend(
     InspectorController::WorkerAction action) {
   if (!m_frontend)
     return;
+#if ENABLE(JAVASCRIPT_DEBUGGER)
   switch (action) {
     case InspectorController::WorkerCreated:
       m_frontend->didCreateWorker(worker.id(), worker.url(),
@@ -1036,6 +1037,7 @@ void InspectorController::postWorkerNotificationToFrontend(
       m_frontend->didDestroyWorker(worker.id());
       break;
   }
+#endif
 }
 
 void InspectorController::didCreateWorker(intptr_t id,
