@@ -172,8 +172,8 @@ inline RegisterFile::RegisterFile(size_t capacity, size_t maxGlobals)
       m_start(0),
       m_end(0),
       m_max(0) {
-  ASSERT(maxGlobals && PageAllocation::isPageAligned(maxGlobals));
-  ASSERT(capacity && PageAllocation::isPageAligned(capacity));
+  ASSERT(maxGlobals && isPageAligned(maxGlobals));
+  ASSERT(capacity && isPageAligned(capacity));
 
   size_t bufferLength = (capacity + maxGlobals) * sizeof(Register);
   m_reservation =
