@@ -83,6 +83,7 @@ class WebProcessConnection : public RefCounted<WebProcessConnection>,
                     const Plugin::Parameters&,
                     const String& userAgent,
                     bool isPrivateBrowsingEnabled,
+                    bool isAcceleratedCompositingEnabled,
                     bool& result,
                     uint32_t& remoteLayerClientID);
   void destroyPlugin(uint64_t pluginInstanceID);

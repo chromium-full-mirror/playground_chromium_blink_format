@@ -97,7 +97,8 @@ bool PluginProxy::initialize(PluginController* pluginController,
   if (!m_connection->connection()->sendSync(
           Messages::WebProcessConnection::CreatePlugin(
               m_pluginInstanceID, parameters, pluginController->userAgent(),
-              pluginController->isPrivateBrowsingEnabled()),
+              pluginController->isPrivateBrowsingEnabled(),
+              pluginController->isAcceleratedCompositingEnabled()),
           Messages::WebProcessConnection::CreatePlugin::Reply(
               result, remoteLayerClientID),
           0) ||

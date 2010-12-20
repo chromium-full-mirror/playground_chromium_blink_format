@@ -58,7 +58,8 @@ class PluginControllerProxy : PluginController {
       WebProcessConnection* connection,
       uint64_t pluginInstanceID,
       const String& userAgent,
-      bool isPrivateBrowsingEnabled);
+      bool isPrivateBrowsingEnabled,
+      bool isAcceleratedCompositingEnabled);
   ~PluginControllerProxy();
 
   uint64_t pluginInstanceID() const { return m_pluginInstanceID; }
@@ -83,7 +84,8 @@ class PluginControllerProxy : PluginController {
   PluginControllerProxy(WebProcessConnection* connection,
                         uint64_t pluginInstanceID,
                         const String& userAgent,
-                        bool isPrivateBrowsingEnabled);
+                        bool isPrivateBrowsingEnabled,
+                        bool isAcceleratedCompositingEnabled);
 
   void startPaintTimer();
   void paint();
@@ -178,6 +180,7 @@ class PluginControllerProxy : PluginController {
 
   String m_userAgent;
   bool m_isPrivateBrowsingEnabled;
+  bool m_isAcceleratedCompositingEnabled;
 
   RefPtr<Plugin> m_plugin;
 

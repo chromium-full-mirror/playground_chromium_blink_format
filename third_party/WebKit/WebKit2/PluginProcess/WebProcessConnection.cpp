@@ -161,11 +161,13 @@ void WebProcessConnection::createPlugin(uint64_t pluginInstanceID,
                                         const Plugin::Parameters& parameters,
                                         const String& userAgent,
                                         bool isPrivateBrowsingEnabled,
+                                        bool isAcceleratedCompositingEnabled,
                                         bool& result,
                                         uint32_t& remoteLayerClientID) {
   OwnPtr<PluginControllerProxy> pluginControllerProxy =
       PluginControllerProxy::create(this, pluginInstanceID, userAgent,
-                                    isPrivateBrowsingEnabled);
+                                    isPrivateBrowsingEnabled,
+                                    isAcceleratedCompositingEnabled);
 
   PluginControllerProxy* pluginControllerProxyPtr = pluginControllerProxy.get();
 
