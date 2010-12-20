@@ -39,7 +39,7 @@ namespace WebCore {
 class IDBDatabaseBackendImpl;
 class IDBIndexBackendImpl;
 class IDBKeyRange;
-class IDBObjectStoreBackendImpl;
+class IDBObjectStoreBackendInterface;
 class IDBSQLiteDatabase;
 class IDBTransactionBackendInterface;
 class SQLiteDatabase;
@@ -54,10 +54,11 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
       IDBCursor::Direction direction,
       PassOwnPtr<SQLiteStatement> query,
       bool isSerializedScriptValueCursor,
-      IDBTransactionBackendInterface* transaction) {
-    return adoptRef(
-        new IDBCursorBackendImpl(database, keyRange, direction, query,
-                                 isSerializedScriptValueCursor, transaction));
+      IDBTransactionBackendInterface* transaction,
+      IDBObjectStoreBackendInterface* objectStore) {
+    return adoptRef(new IDBCursorBackendImpl(
+        database, keyRange, direction, query, isSerializedScriptValueCursor,
+        transaction, objectStore));
   }
   virtual ~IDBCursorBackendImpl();
 
@@ -70,7 +71,7 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
   virtual void continueFunction(PassRefPtr<IDBKey>,
                                 PassRefPtr<IDBCallbacks>,
                                 ExceptionCode&);
-  virtual void remove(PassRefPtr<IDBCallbacks>, ExceptionCode&);
+  virtual void deleteFunction(PassRefPtr<IDBCallbacks>, ExceptionCode&);
 
  private:
   IDBCursorBackendImpl(IDBSQLiteDatabase*,
@@ -78,7 +79,8 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
                        IDBCursor::Direction,
                        PassOwnPtr<SQLiteStatement> query,
                        bool isSerializedScriptValueCursor,
-                       IDBTransactionBackendInterface*);
+                       IDBTransactionBackendInterface*,
+                       IDBObjectStoreBackendInterface*);
 
   void loadCurrentRow();
   SQLiteDatabase& database() const;
@@ -91,9 +93,6 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
                                        PassRefPtr<IDBCursorBackendImpl>,
                                        PassRefPtr<IDBKey>,
                                        PassRefPtr<IDBCallbacks>);
-  static void removeInternal(ScriptExecutionContext*,
-                             PassRefPtr<IDBCursorBackendImpl>,
-                             PassRefPtr<IDBCallbacks>);
 
   static const int64_t InvalidId = -1;
 
@@ -106,12 +105,13 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
   int64_t m_currentId;
   RefPtr<IDBKey> m_currentKey;
 
-  // Only one of these will ever be used for each instance. Which depends on
-  // m_isSerializedScriptValueCursor.
+  // m_isSerializedScriptValueCursor will only be available for object cursors.
   RefPtr<SerializedScriptValue> m_currentSerializedScriptValue;
+  // FIXME: make the primary key available via script for all types of cursors.
   RefPtr<IDBKey> m_currentIDBKeyValue;
 
   RefPtr<IDBTransactionBackendInterface> m_transaction;
+  RefPtr<IDBObjectStoreBackendInterface> m_objectStore;
 };
 
 }  // namespace WebCore

@@ -52,7 +52,7 @@ class IDBCursorBackendProxy : public IDBCursorBackendInterface {
   virtual void continueFunction(PassRefPtr<IDBKey>,
                                 PassRefPtr<IDBCallbacks>,
                                 ExceptionCode&);
-  virtual void remove(PassRefPtr<IDBCallbacks>, ExceptionCode&);
+  virtual void deleteFunction(PassRefPtr<IDBCallbacks>, ExceptionCode&);
 
  private:
   IDBCursorBackendProxy(PassOwnPtr<WebKit::WebIDBCursor>);

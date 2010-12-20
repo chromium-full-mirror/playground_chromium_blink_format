@@ -78,15 +78,13 @@ void IDBIndexBackendImpl::openCursorInternal(
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<IDBTransactionBackendInterface> transaction) {
   // Several files depend on this order of selects.
-  String sql =
-      String(
-          "SELECT IndexData.id, IndexData.keyString, IndexData.keyDate, "
-          "IndexData.keyNumber, ") +
-      (objectCursor ? "ObjectStoreData.value " : "ObjectStoreData.keyString, "
-                                                 "ObjectStoreData.keyDate, "
-                                                 "ObjectStoreData.keyNumber ") +
-      "FROM IndexData INNER JOIN ObjectStoreData ON "
-      "IndexData.objectStoreDataId = ObjectStoreData.id WHERE ";
+  String sql = String(
+                   "SELECT IndexData.id, IndexData.keyString, "
+                   "IndexData.keyDate, IndexData.keyNumber, ") +
+               ("ObjectStoreData.value, ObjectStoreData.keyString, "
+                "ObjectStoreData.keyDate, ObjectStoreData.keyNumber ") +
+               "FROM IndexData INNER JOIN ObjectStoreData ON "
+               "IndexData.objectStoreDataId = ObjectStoreData.id WHERE ";
 
   bool lowerBound = range && range->lower();
   bool upperBound = range && range->upper();
@@ -127,9 +125,14 @@ void IDBIndexBackendImpl::openCursorInternal(
     return;
   }
 
+  ExceptionCode ec = 0;
+  RefPtr<IDBObjectStoreBackendInterface> objectStore =
+      transaction->objectStore(index->m_storeName, ec);
+  ASSERT(objectStore && !ec);
+
   RefPtr<IDBCursorBackendInterface> cursor = IDBCursorBackendImpl::create(
       index->m_database.get(), range, direction, query.release(), objectCursor,
-      transaction.get());
+      transaction.get(), objectStore.get());
   callbacks->onSuccess(cursor.release());
 }
 

@@ -53,7 +53,7 @@ class WebIDBCursorImpl : public WebIDBCursor {
   virtual void continueFunction(const WebIDBKey&,
                                 WebIDBCallbacks*,
                                 WebExceptionCode&);
-  virtual void remove(WebIDBCallbacks*, WebExceptionCode&);
+  virtual void deleteFunction(WebIDBCallbacks*, WebExceptionCode&);
 
  private:
   WTF::RefPtr<WebCore::IDBCursorBackendInterface> m_idbCursorBackend;

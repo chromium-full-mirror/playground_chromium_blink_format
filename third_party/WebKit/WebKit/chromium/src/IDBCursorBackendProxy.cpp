@@ -81,9 +81,9 @@ void IDBCursorBackendProxy::continueFunction(PassRefPtr<IDBKey> key,
   m_idbCursor->continueFunction(key, new WebIDBCallbacksImpl(callbacks), ec);
 }
 
-void IDBCursorBackendProxy::remove(PassRefPtr<IDBCallbacks> callbacks,
-                                   ExceptionCode& ec) {
-  m_idbCursor->remove(new WebIDBCallbacksImpl(callbacks), ec);
+void IDBCursorBackendProxy::deleteFunction(PassRefPtr<IDBCallbacks> callbacks,
+                                           ExceptionCode& ec) {
+  m_idbCursor->deleteFunction(new WebIDBCallbacksImpl(callbacks), ec);
 }
 
 }  // namespace WebCore

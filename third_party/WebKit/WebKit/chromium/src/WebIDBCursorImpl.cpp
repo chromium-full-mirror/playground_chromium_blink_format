@@ -78,9 +78,9 @@ void WebIDBCursorImpl::continueFunction(const WebIDBKey& key,
       key, IDBCallbacksProxy::create(callbacks), ec);
 }
 
-void WebIDBCursorImpl::remove(WebIDBCallbacks* callbacks,
-                              WebExceptionCode& ec) {
-  m_idbCursorBackend->remove(IDBCallbacksProxy::create(callbacks), ec);
+void WebIDBCursorImpl::deleteFunction(WebIDBCallbacks* callbacks,
+                                      WebExceptionCode& ec) {
+  m_idbCursorBackend->deleteFunction(IDBCallbacksProxy::create(callbacks), ec);
 }
 
 }  // namespace WebCore
