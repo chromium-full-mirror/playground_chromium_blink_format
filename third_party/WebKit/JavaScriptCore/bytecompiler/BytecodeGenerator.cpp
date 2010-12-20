@@ -234,7 +234,7 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
       m_lastOpcodePosition(0)
 #endif
       ,
-      m_emitNodeDepth(0),
+      m_stack(m_globalData->stack()),
       m_usesExceptions(false),
       m_regeneratingForExceptionInfo(false),
       m_codeBlockBeingRegeneratedFrom(0) {
@@ -349,7 +349,7 @@ BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
       m_lastOpcodePosition(0)
 #endif
       ,
-      m_emitNodeDepth(0),
+      m_stack(m_globalData->stack()),
       m_usesExceptions(false),
       m_regeneratingForExceptionInfo(false),
       m_codeBlockBeingRegeneratedFrom(0) {
@@ -535,7 +535,7 @@ BytecodeGenerator::BytecodeGenerator(EvalNode* evalNode,
       m_lastOpcodePosition(0)
 #endif
       ,
-      m_emitNodeDepth(0),
+      m_stack(m_globalData->stack()),
       m_usesExceptions(false),
       m_regeneratingForExceptionInfo(false),
       m_codeBlockBeingRegeneratedFrom(0) {

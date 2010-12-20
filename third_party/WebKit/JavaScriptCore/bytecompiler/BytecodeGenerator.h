@@ -228,13 +228,8 @@ class BytecodeGenerator : public FastAllocBase {
     ASSERT(!dst || dst == ignoredResult() || !dst->isTemporary() ||
            dst->refCount());
     addLineInfo(n->lineNo());
-
-    if (m_emitNodeDepth >= s_maxEmitNodeDepth)
-      return emitThrowExpressionTooDeepException();
-    ++m_emitNodeDepth;
-    RegisterID* r = n->emitBytecode(*this, dst);
-    --m_emitNodeDepth;
-    return r;
+    return m_stack.recursionCheck() ? n->emitBytecode(*this, dst)
+                                    : emitThrowExpressionTooDeepException();
   }
 
   RegisterID* emitNode(Node* n) { return emitNode(0, n); }
@@ -244,14 +239,11 @@ class BytecodeGenerator : public FastAllocBase {
                                   Label* falseTarget,
                                   bool fallThroughMeansTrue) {
     addLineInfo(n->lineNo());
-    if (m_emitNodeDepth >= s_maxEmitNodeDepth) {
+    if (m_stack.recursionCheck())
+      n->emitBytecodeInConditionContext(*this, trueTarget, falseTarget,
+                                        fallThroughMeansTrue);
+    else
       emitThrowExpressionTooDeepException();
-      return;
-    }
-    ++m_emitNodeDepth;
-    n->emitBytecodeInConditionContext(*this, trueTarget, falseTarget,
-                                      fallThroughMeansTrue);
-    --m_emitNodeDepth;
   }
 
   void emitExpressionInfo(unsigned divot,
@@ -729,13 +721,11 @@ class BytecodeGenerator : public FastAllocBase {
   size_t m_lastOpcodePosition;
 #endif
 
-  unsigned m_emitNodeDepth;
+  StackBounds m_stack;
 
   bool m_usesExceptions;
   bool m_regeneratingForExceptionInfo;
   CodeBlock* m_codeBlockBeingRegeneratedFrom;
-
-  static const unsigned s_maxEmitNodeDepth = 5000;
 };
 }
 
