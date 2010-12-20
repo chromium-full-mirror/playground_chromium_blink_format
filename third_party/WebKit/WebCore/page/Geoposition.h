@@ -33,8 +33,6 @@
 
 namespace WebCore {
 
-typedef int ExceptionCode;
-
 class Geoposition : public RefCounted<Geoposition> {
  public:
   static PassRefPtr<Geoposition> create(PassRefPtr<Coordinates> coordinates,
@@ -42,12 +40,18 @@ class Geoposition : public RefCounted<Geoposition> {
     return adoptRef(new Geoposition(coordinates, timestamp));
   }
 
+  PassRefPtr<Geoposition> threadSafeCopy() const {
+    return Geoposition::create(m_coordinates->threadSafeCopy(), m_timestamp);
+  }
+
   DOMTimeStamp timestamp() const { return m_timestamp; }
   Coordinates* coords() const { return m_coordinates.get(); }
 
  private:
   Geoposition(PassRefPtr<Coordinates> coordinates, DOMTimeStamp timestamp)
-      : m_coordinates(coordinates), m_timestamp(timestamp) {}
+      : m_coordinates(coordinates), m_timestamp(timestamp) {
+    ASSERT(m_coordinates);
+  }
 
   RefPtr<Coordinates> m_coordinates;
   DOMTimeStamp m_timestamp;
