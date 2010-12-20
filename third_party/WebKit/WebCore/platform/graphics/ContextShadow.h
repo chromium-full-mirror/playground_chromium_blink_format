@@ -138,6 +138,7 @@ class ContextShadow {
                                          // correctly clipped.
   bool m_shadowsIgnoreTransforms;
 
+  void adjustBlurDistance(const PlatformContext);
   void blurLayerImage(unsigned char*, const IntSize& imageSize, int stride);
   IntRect calculateLayerBoundingRect(const PlatformContext,
                                      const FloatRect& layerArea,
