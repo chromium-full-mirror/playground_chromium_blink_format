@@ -166,6 +166,9 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       exclusiveThread(0)
 #endif
 {
+  if (globalDataType == Default)
+    m_stack = wtfThreadData().stack();
+
 #if PLATFORM(MAC)
   startProfilerServerIfNeeded();
 #endif

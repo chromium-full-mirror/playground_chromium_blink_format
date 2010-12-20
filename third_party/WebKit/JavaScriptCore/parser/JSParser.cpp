@@ -96,9 +96,6 @@ namespace JSC {
 
 COMPILE_ASSERT(LastUntaggedToken < 64, LessThan64UntaggedTokens);
 
-// This matches v8
-static const ptrdiff_t kMaxParserStackUsage = 128 * sizeof(void*) * 1024;
-
 class JSParser {
  public:
   JSParser(Lexer*,
@@ -269,17 +266,13 @@ class JSParser {
     return allowAutomaticSemicolon();
   }
 
-  bool canRecurse() {
-    char sample = 0;
-    ASSERT(m_endAddress);
-    return &sample > m_endAddress;
-  }
+  bool canRecurse() { return m_stack.recursionCheck(); }
 
   int lastTokenEnd() const { return m_lastTokenEnd; }
 
   ParserArena m_arena;
   Lexer* m_lexer;
-  char* m_endAddress;
+  StackBounds m_stack;
   bool m_error;
   JSGlobalData* m_globalData;
   JSToken m_token;
@@ -564,7 +557,7 @@ JSParser::JSParser(Lexer* lexer,
                    bool isFunction,
                    SourceProvider* provider)
     : m_lexer(lexer),
-      m_endAddress(0),
+      m_stack(globalData->stack()),
       m_error(false),
       m_globalData(globalData),
       m_allowsIn(true),
@@ -577,8 +570,6 @@ JSParser::JSParser(Lexer* lexer,
       m_statementDepth(0),
       m_nonTrivialExpressionCount(0),
       m_lastIdentifier(0) {
-  m_endAddress =
-      wtfThreadData().approximatedStackStart() - kMaxParserStackUsage;
   ScopeRef scope = pushScope();
   if (isFunction)
     scope->setIsFunction();

@@ -43,9 +43,8 @@ WTFThreadData::WTFThreadData()
       m_defaultIdentifierTable(new JSC::IdentifierTable()),
       m_currentIdentifierTable(m_defaultIdentifierTable)
 #endif
-{
-  char sample = 0;
-  m_approximatedStackStart = &sample;
+      ,
+      m_stackBounds(StackBounds::currentThreadStackBounds()) {
 }
 
 WTFThreadData::~WTFThreadData() {

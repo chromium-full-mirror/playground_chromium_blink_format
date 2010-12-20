@@ -46,6 +46,7 @@
 #include <wtf/HashMap.h>
 #include <wtf/RefCounted.h>
 #include <wtf/ThreadSpecific.h>
+#include <wtf/WTFThreadData.h>
 #if ENABLE(REGEXP_TRACING)
 #include <wtf/ListHashSet.h>
 #endif
@@ -175,6 +176,11 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 #else
   bool canUseJIT() { return m_canUseJIT; }
 #endif
+
+  const StackBounds& stack() {
+    return (globalDataType == Default) ? m_stack : wtfThreadData().stack();
+  }
+
   Lexer* lexer;
   Parser* parser;
   Interpreter* interpreter;
@@ -248,6 +254,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 #if ENABLE(JIT) && ENABLE(INTERPRETER)
   bool m_canUseJIT;
 #endif
+  StackBounds m_stack;
 };
 
 }  // namespace JSC

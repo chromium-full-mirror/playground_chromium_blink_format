@@ -30,6 +30,7 @@
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/Noncopyable.h>
+#include <wtf/StackBounds.h>
 #include <wtf/text/StringHash.h>
 
 // This was ENABLE(WORKERS) in WebCore, but this is not defined when compiling
@@ -112,7 +113,7 @@ class WTFThreadData : public Noncopyable {
   }
 #endif
 
-  char* approximatedStackStart() const { return m_approximatedStackStart; }
+  const StackBounds& stack() const { return m_stackBounds; }
 
  private:
   AtomicStringTable* m_atomicStringTable;
@@ -131,7 +132,7 @@ class WTFThreadData : public Noncopyable {
   friend WTFThreadData& wtfThreadData();
   friend class AtomicStringTable;
 
-  char* m_approximatedStackStart;
+  StackBounds m_stackBounds;
 };
 
 inline WTFThreadData& wtfThreadData() {
