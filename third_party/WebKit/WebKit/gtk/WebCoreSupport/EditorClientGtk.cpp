@@ -203,7 +203,7 @@ static void deleteFromCursorCallback(GtkWidget* widget,
 static const char* const gtkMoveCommands[][4] = {
     {"MoveBackward", "MoveForward", "MoveBackwardAndModifySelection",
      "MoveForwardAndModifySelection"},  // Forward/backward grapheme
-    {"MoveBackward", "MoveForward", "MoveBackwardAndModifySelection",
+    {"MoveLeft", "MoveRight", "MoveBackwardAndModifySelection",
      "MoveForwardAndModifySelection"},  // Left/right grapheme
     {"MoveWordBackward", "MoveWordForward",
      "MoveWordBackwardAndModifySelection",
@@ -243,15 +243,6 @@ static void moveCursorCallback(GtkWidget* widget,
   const char* rawCommand = gtkMoveCommands[step][direction];
   if (!rawCommand)
     return;
-
-  if (isSpatialNavigationEnabled(
-          core(client->webView())->focusController()->focusedOrMainFrame()) &&
-      step == 1) {
-    if (direction == 1)
-      rawCommand = "MoveRight";
-    else if (!direction)
-      rawCommand = "MoveLeft";
-  }
 
   for (int i = 0; i < abs(count); i++)
     client->addPendingEditorCommand(rawCommand);
