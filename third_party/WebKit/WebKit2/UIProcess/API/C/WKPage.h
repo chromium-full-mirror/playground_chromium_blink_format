@@ -321,6 +321,11 @@ typedef void (*WKPageMouseDidMoveOverElementCallback)(
     WKEventModifiers modifiers,
     WKTypeRef userData,
     const void* clientInfo);
+typedef void (*WKPageMissingPluginButtonClickedCallback)(
+    WKPageRef page,
+    WKStringRef mimeType,
+    WKStringRef url,
+    const void* clientInfo);
 typedef void (*WKPageDidNotHandleKeyEventCallback)(WKPageRef page,
                                                    WKNativeEventPtr event,
                                                    const void* clientInfo);
@@ -384,6 +389,7 @@ struct WKPageUIClient {
   WKPageRunJavaScriptPromptCallback runJavaScriptPrompt;
   WKPageSetStatusTextCallback setStatusText;
   WKPageMouseDidMoveOverElementCallback mouseDidMoveOverElement;
+  WKPageMissingPluginButtonClickedCallback missingPluginButtonClicked;
   WKPageDidNotHandleKeyEventCallback didNotHandleKeyEvent;
   WKPageGetToolbarsAreVisibleCallback toolbarsAreVisible;
   WKPageSetToolbarsAreVisibleCallback setToolbarsAreVisible;

@@ -132,6 +132,9 @@ class WebChromeClient : public WebCore::ChromeClient {
       const;  // Currently only Mac has a non empty implementation.
   // End methods used by HostWindow.
 
+  virtual bool shouldMissingPluginMessageBeButton() const;
+  virtual void missingPluginButtonClicked(WebCore::Element*) const;
+
   virtual void scrollbarsModeDidChange() const;
   virtual void mouseDidMoveOverElement(const WebCore::HitTestResult&,
                                        unsigned modifierFlags);

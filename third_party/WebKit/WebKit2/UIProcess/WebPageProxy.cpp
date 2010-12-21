@@ -1393,6 +1393,11 @@ void WebPageProxy::mouseDidMoveOverElement(
   m_uiClient.mouseDidMoveOverElement(this, modifiers, userData.get());
 }
 
+void WebPageProxy::missingPluginButtonClicked(const String& mimeType,
+                                              const String& url) {
+  m_uiClient.missingPluginButtonClicked(this, mimeType, url);
+}
+
 void WebPageProxy::setToolbarsAreVisible(bool toolbarsAreVisible) {
   m_uiClient.setToolbarsAreVisible(this, toolbarsAreVisible);
 }

@@ -454,6 +454,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                            String& result);
   void setStatusText(const String&);
   void mouseDidMoveOverElement(uint32_t modifiers, CoreIPC::ArgumentDecoder*);
+  void missingPluginButtonClicked(const String& mimeType, const String& url);
   void setToolbarsAreVisible(bool toolbarsAreVisible);
   void getToolbarsAreVisible(bool& toolbarsAreVisible);
   void setMenuBarIsVisible(bool menuBarIsVisible);

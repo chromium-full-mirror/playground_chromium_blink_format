@@ -144,6 +144,16 @@ void WebUIClient::mouseDidMoveOverElement(WebPageProxy* page,
                                    toAPI(userData), m_client.clientInfo);
 }
 
+void WebUIClient::missingPluginButtonClicked(WebPageProxy* page,
+                                             const String& mimeType,
+                                             const String& url) {
+  if (!m_client.missingPluginButtonClicked)
+    return;
+
+  m_client.missingPluginButtonClicked(toAPI(page), toAPI(mimeType.impl()),
+                                      toAPI(url.impl()), m_client.clientInfo);
+}
+
 void WebUIClient::didNotHandleKeyEvent(WebPageProxy* page,
                                        const NativeWebKeyboardEvent& event) {
   if (!m_client.didNotHandleKeyEvent)
