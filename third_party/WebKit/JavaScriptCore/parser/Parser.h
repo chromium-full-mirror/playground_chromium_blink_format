@@ -70,7 +70,7 @@ class Parser : public Noncopyable {
   ParserArena& arena() { return m_arena; }
 
  private:
-  void parse(JSGlobalObject* lexicalGlobalObject,
+  void parse(JSGlobalData*,
              FunctionParameters*,
              JSParserStrictness strictness,
              JSParserMode mode,
@@ -108,7 +108,7 @@ PassRefPtr<ParsedNode> Parser::parse(JSGlobalObject* lexicalGlobalObject,
   m_source = &source;
   if (ParsedNode::scopeIsFunction)
     lexicalGlobalObject->globalData().lexer->setIsReparsing();
-  parse(lexicalGlobalObject, parameters, strictness,
+  parse(&lexicalGlobalObject->globalData(), parameters, strictness,
         ParsedNode::isFunctionNode ? JSParseFunctionCode : JSParseProgramCode,
         &errLine, &errMsg);
 

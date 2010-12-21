@@ -104,7 +104,7 @@ class JSParser {
            bool isStrictContext,
            bool isFunction,
            SourceProvider*);
-  bool parseProgram(JSGlobalObject*);
+  bool parseProgram();
 
  private:
   struct AllowInOverride {
@@ -358,13 +358,6 @@ class JSParser {
       m_writtenVariables.add(ident->impl());
     }
 
-    bool deleteProperty(const Identifier* ident) {
-      if (m_declaredVariables.contains(ident->impl()))
-        return false;
-      m_deletedVariables.add(ident->impl());
-      return true;
-    }
-
     void preventNewDecls() { m_allowsNewDecls = false; }
     bool allowsNewDecls() const { return m_allowsNewDecls; }
 
@@ -407,18 +400,7 @@ class JSParser {
           m_writtenVariables.add(*ptr);
         }
       }
-      if (nestedScope->m_deletedVariables.size()) {
-        IdentifierSet::iterator end = nestedScope->m_deletedVariables.end();
-        for (IdentifierSet::iterator ptr =
-                 nestedScope->m_deletedVariables.begin();
-             ptr != end; ++ptr) {
-          if (nestedScope->m_declaredVariables.contains(*ptr))
-            return false;
-          if (m_declaredVariables.contains(*ptr))
-            return false;
-          m_deletedVariables.add(*ptr);
-        }
-      }
+
       return true;
     }
 
@@ -429,17 +411,6 @@ class JSParser {
         if (!m_declaredVariables.contains(*ptr))
           writtenVariables.add(*ptr);
       }
-    }
-
-    bool getDeletedVariables(IdentifierSet& deletedVariables) {
-      IdentifierSet::iterator end = m_deletedVariables.end();
-      for (IdentifierSet::iterator ptr = m_deletedVariables.begin(); ptr != end;
-           ++ptr) {
-        if (m_declaredVariables.contains(*ptr))
-          return false;
-      }
-      deletedVariables.swap(m_deletedVariables);
-      return true;
     }
 
     void getCapturedVariables(IdentifierSet& capturedVariables) {
@@ -474,7 +445,6 @@ class JSParser {
     IdentifierSet m_usedVariables;
     IdentifierSet m_closedVariables;
     IdentifierSet m_writtenVariables;
-    IdentifierSet m_deletedVariables;
   };
 
   typedef Vector<Scope, 10> ScopeStack;
@@ -529,25 +499,18 @@ class JSParser {
       m_scopeStack.last().declareWrite(ident);
   }
 
-  bool deleteProperty(const Identifier* ident) {
-    if (!m_syntaxAlreadyValidated)
-      return m_scopeStack.last().deleteProperty(ident);
-    return true;
-  }
-
   ScopeStack m_scopeStack;
 };
 
-int jsParse(JSGlobalObject* lexicalGlobalObject,
+int jsParse(JSGlobalData* globalData,
             FunctionParameters* parameters,
             JSParserStrictness strictness,
             JSParserMode parserMode,
             const SourceCode* source) {
-  JSParser parser(lexicalGlobalObject->globalData().lexer,
-                  &lexicalGlobalObject->globalData(), parameters,
+  JSParser parser(globalData->lexer, globalData, parameters,
                   strictness == JSParseStrict,
                   parserMode == JSParseFunctionCode, source->provider());
-  return parser.parseProgram(lexicalGlobalObject);
+  return parser.parseProgram();
 }
 
 JSParser::JSParser(Lexer* lexer,
@@ -583,7 +546,7 @@ JSParser::JSParser(Lexer* lexer,
   m_lexer->setLastLineNumber(tokenLine());
 }
 
-bool JSParser::parseProgram(JSGlobalObject* lexicalGlobalObject) {
+bool JSParser::parseProgram() {
   ASTBuilder context(m_globalData, m_lexer);
   if (m_lexer->isReparsing())
     m_statementDepth--;
@@ -592,18 +555,6 @@ bool JSParser::parseProgram(JSGlobalObject* lexicalGlobalObject) {
       parseSourceElements<CheckForStrictMode>(context);
   if (!sourceElements || !consume(EOFTOK))
     return true;
-  if (!m_syntaxAlreadyValidated) {
-    IdentifierSet deletedVariables;
-    if (!scope->getDeletedVariables(deletedVariables))
-      return true;
-    IdentifierSet::const_iterator end = deletedVariables.end();
-    SymbolTable& globalEnvRecord = lexicalGlobalObject->symbolTable();
-    for (IdentifierSet::const_iterator ptr = deletedVariables.begin();
-         ptr != end; ++ptr) {
-      if (!globalEnvRecord.get(*ptr).isNull())
-        return true;
-    }
-  }
   IdentifierSet capturedVariables;
   scope->getCapturedVariables(capturedVariables);
   m_globalData->parser->didFinishParsing(
@@ -2120,8 +2071,7 @@ TreeExpression JSParser::parseUnaryExpression(TreeBuilder& context) {
         expr = context.createVoid(expr);
         break;
       case DELETETOKEN:
-        if (strictMode() && context.isResolve(expr))
-          failIfFalse(deleteProperty(m_lastIdentifier));
+        failIfTrueIfStrict(context.isResolve(expr));
         expr = context.makeDeleteNode(
             expr, context.unaryTokenStackLastStart(tokenStackDepth), end, end);
         break;

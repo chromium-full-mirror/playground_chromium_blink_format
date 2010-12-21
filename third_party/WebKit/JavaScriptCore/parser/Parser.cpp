@@ -29,13 +29,13 @@
 
 namespace JSC {
 
-void Parser::parse(JSGlobalObject* lexicalGlobalObject,
+void Parser::parse(JSGlobalData* globalData,
                    FunctionParameters* parameters,
                    JSParserStrictness strictness,
                    JSParserMode mode,
                    int* errLine,
                    UString* errMsg) {
-  ASSERT(lexicalGlobalObject);
+  ASSERT(globalData);
   m_sourceElements = 0;
 
   int defaultErrLine;
@@ -49,11 +49,10 @@ void Parser::parse(JSGlobalObject* lexicalGlobalObject,
   *errLine = -1;
   *errMsg = UString();
 
-  Lexer& lexer = *lexicalGlobalObject->globalData().lexer;
+  Lexer& lexer = *globalData->lexer;
   lexer.setCode(*m_source, m_arena);
 
-  int parseError =
-      jsParse(lexicalGlobalObject, parameters, strictness, mode, m_source);
+  int parseError = jsParse(globalData, parameters, strictness, mode, m_source);
   int lineNumber = lexer.lineNumber();
   bool lexError = lexer.sawError();
   lexer.clear();
