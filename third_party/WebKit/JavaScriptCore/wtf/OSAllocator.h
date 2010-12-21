@@ -51,7 +51,7 @@ class OSAllocator {
                                   bool executable = false);
   static void releaseDecommitted(void*, size_t);
 
-  // These methods are symmetric; tehy commit or decommit a region of VM
+  // These methods are symmetric; they commit or decommit a region of VM
   // (uncommitted VM should
   // never be accessed, since the OS may not have attached physical memory for
   // these regions).
