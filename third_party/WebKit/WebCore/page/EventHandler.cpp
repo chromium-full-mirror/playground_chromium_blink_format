@@ -1477,7 +1477,7 @@ bool EventHandler::handleMousePressEvent(const PlatformMouseEvent& mouseEvent) {
     // we'd like to EventHandler::handleMousePressEvent to pass the event to the
     // widget and thus the
     // event target node can't still be the shadow node.
-    if (mev.targetNode()->isShadowNode() &&
+    if (mev.targetNode()->isShadowRoot() &&
         mev.targetNode()->shadowParentNode()->hasTagName(inputTag)) {
       HitTestRequest request(HitTestRequest::ReadOnly | HitTestRequest::Active);
       mev = m_frame->document()->prepareMouseEvent(request, documentPoint,
@@ -2104,7 +2104,7 @@ bool EventHandler::dispatchMouseEvent(const AtomicString& eventType,
         // will set a selection inside it, which will call
         // setFocuseNodeIfNeeded.
         ExceptionCode ec = 0;
-        Node* n = node->isShadowNode() ? node->shadowParentNode() : node;
+        Node* n = node->isShadowRoot() ? node->shadowParentNode() : node;
         if (m_frame->selection()->isRange() &&
             m_frame->selection()->toNormalizedRange()->compareNode(n, ec) ==
                 Range::NODE_INSIDE &&

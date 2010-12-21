@@ -816,7 +816,7 @@ inline void CSSStyleSelector::initForStyleResolve(Element* e,
   m_parentNode = e ? e->parentNode() : 0;
 
 #if ENABLE(SVG)
-  if (!m_parentNode && e && e->isSVGElement() && e->isShadowNode())
+  if (!m_parentNode && e && e->isSVGElement() && e->isShadowRoot())
     m_parentNode = e->shadowParentNode();
 #endif
 
@@ -2106,7 +2106,7 @@ CSSStyleSelector::SelectorChecker::checkSelector(
   // Spec: CSS2 selectors cannot be applied to the (conceptually) cloned DOM
   // tree
   // because its contents are not part of the formal document structure.
-  if (e->isSVGElement() && e->isShadowNode())
+  if (e->isSVGElement() && e->isShadowRoot())
     return SelectorFailsCompletely;
 #endif
 

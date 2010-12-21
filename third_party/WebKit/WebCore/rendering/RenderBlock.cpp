@@ -5769,7 +5769,7 @@ bool RenderBlock::hasLineIfEmpty() const {
   if (node()->isContentEditable() && node()->rootEditableElement() == node())
     return true;
 
-  if (node()->isShadowNode() &&
+  if (node()->isShadowRoot() &&
       (node()->shadowParentNode()->hasTagName(inputTag)))
     return true;
 

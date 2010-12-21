@@ -84,7 +84,7 @@ String SVGStyledElement::title() const {
   // find the right title.
   Node* parent = const_cast<SVGStyledElement*>(this);
   while (parent) {
-    if (!parent->isShadowNode()) {
+    if (!parent->isShadowRoot()) {
       parent = parent->parentNodeGuaranteedHostFree();
       continue;
     }

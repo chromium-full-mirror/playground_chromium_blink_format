@@ -532,7 +532,7 @@ void SVGUseElement::buildShadowAndInstanceTree(
   // The will be expanded soon anyway - see expandUseElementsInShadowTree().
   ContainerNode* parent = parentNode();
   while (parent) {
-    if (parent->isShadowNode())
+    if (parent->isShadowRoot())
       return;
 
     parent = parent->parentNodeGuaranteedHostFree();
