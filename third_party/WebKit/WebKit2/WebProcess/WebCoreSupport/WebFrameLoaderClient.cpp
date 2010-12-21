@@ -133,16 +133,26 @@ void WebFrameLoaderClient::detachedFromParent3() {
 void WebFrameLoaderClient::assignIdentifierToInitialRequest(
     unsigned long identifier,
     DocumentLoader*,
-    const ResourceRequest&) {
-  notImplemented();
+    const ResourceRequest& request) {
+  WebPage* webPage = m_frame->page();
+  if (!webPage)
+    return;
+
+  webPage->send(Messages::WebPageProxy::DidInitiateLoadForResource(
+      m_frame->frameID(), identifier, request));
 }
 
 void WebFrameLoaderClient::dispatchWillSendRequest(
     DocumentLoader*,
     unsigned long identifier,
-    ResourceRequest&,
+    ResourceRequest& request,
     const ResourceResponse& redirectResponse) {
-  notImplemented();
+  WebPage* webPage = m_frame->page();
+  if (!webPage)
+    return;
+
+  webPage->send(Messages::WebPageProxy::DidSendRequestForResource(
+      m_frame->frameID(), identifier, request, redirectResponse));
 }
 
 bool WebFrameLoaderClient::shouldUseCredentialStorage(
@@ -201,28 +211,49 @@ bool WebFrameLoaderClient::canAuthenticateAgainstProtectionSpace(
 }
 #endif
 
-void WebFrameLoaderClient::dispatchDidReceiveResponse(DocumentLoader*,
-                                                      unsigned long identifier,
-                                                      const ResourceResponse&) {
-  notImplemented();
+void WebFrameLoaderClient::dispatchDidReceiveResponse(
+    DocumentLoader*,
+    unsigned long identifier,
+    const ResourceResponse& response) {
+  WebPage* webPage = m_frame->page();
+  if (!webPage)
+    return;
+
+  webPage->send(Messages::WebPageProxy::DidReceiveResponseForResource(
+      m_frame->frameID(), identifier, response));
 }
 
 void WebFrameLoaderClient::dispatchDidReceiveContentLength(
     DocumentLoader*,
     unsigned long identifier,
     int lengthReceived) {
-  notImplemented();
+  WebPage* webPage = m_frame->page();
+  if (!webPage)
+    return;
+
+  webPage->send(Messages::WebPageProxy::DidReceiveContentLengthForResource(
+      m_frame->frameID(), identifier, lengthReceived));
 }
 
 void WebFrameLoaderClient::dispatchDidFinishLoading(DocumentLoader*,
                                                     unsigned long identifier) {
-  notImplemented();
+  WebPage* webPage = m_frame->page();
+  if (!webPage)
+    return;
+
+  webPage->send(Messages::WebPageProxy::DidFinishLoadForResource(
+      m_frame->frameID(), identifier));
 }
 
 void WebFrameLoaderClient::dispatchDidFailLoading(DocumentLoader*,
                                                   unsigned long identifier,
-                                                  const ResourceError&) {
-  notImplemented();
+                                                  const ResourceError& error) {
+  WebPage* webPage = m_frame->page();
+  if (!webPage)
+    return;
+
+  webPage->send(Messages::WebPageProxy::DidFailLoadForResource(
+      m_frame->frameID(), identifier, error));
 }
 
 bool WebFrameLoaderClient::dispatchDidLoadResourceFromMemoryCache(
