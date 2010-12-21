@@ -321,6 +321,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void findZoomableAreaForPoint(const WebCore::IntPoint&);
 #endif
 
+  void unmarkAllMisspellings();
+  void unmarkAllBadGrammar();
+
  private:
   WebPageProxy(WebContext*, WebPageGroup*, uint64_t pageID);
 

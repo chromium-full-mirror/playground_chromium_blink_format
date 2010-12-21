@@ -406,6 +406,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void didChooseFilesForOpenPanel(const Vector<String>&);
   void didCancelForOpenPanel();
 
+  void unmarkAllMisspellings();
+  void unmarkAllBadGrammar();
+
 #if ENABLE(CONTEXT_MENUS)
   void didSelectItemFromActiveContextMenu(const WebContextMenuItemData&);
 #endif
