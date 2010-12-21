@@ -78,10 +78,4 @@ void WeakGCHandlePool::free(WeakGCHandle* handle) {
   m_entries[0].setNextInFreeList(handle - m_entries);
   --m_entriesSize;
 }
-
-void* WeakGCHandlePool::operator new(
-    size_t,
-    AlignedMemory<WeakGCHandlePool::poolSize>& allocation) {
-  return allocation.base();
-}
 }

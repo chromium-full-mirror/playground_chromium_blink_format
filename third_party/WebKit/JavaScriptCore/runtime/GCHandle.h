@@ -26,7 +26,7 @@
 #ifndef GCHandle_h
 #define GCHandle_h
 
-#include "AlignedMemoryAllocator.h"
+#include <wtf/Assertions.h>
 
 namespace JSC {
 
@@ -87,8 +87,6 @@ class WeakGCHandlePool {
   static const size_t numPoolEntries =
       (poolSize - sizeof(Heap*) - 3 * sizeof(unsigned)) / sizeof(WeakGCHandle);
 
-  typedef AlignedMemoryAllocator<WeakGCHandlePool::poolSize> Allocator;
-
   WeakGCHandlePool();
 
   WeakGCHandle* allocate(JSCell* cell);
@@ -100,8 +98,6 @@ class WeakGCHandlePool {
   }
 
   void update();
-
-  void* operator new(size_t, AlignedMemory<WeakGCHandlePool::poolSize>&);
 
  private:
   Heap* m_heap;

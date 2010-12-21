@@ -90,7 +90,7 @@ class MarkStack : Noncopyable {
     return OSAllocator::reserveAndCommit(size);
   }
   static void releaseStack(void* addr, size_t size) {
-    OSAllocator::release(addr, size);
+    OSAllocator::decommitAndRelease(addr, size);
   }
 
   static void initializePagesize();

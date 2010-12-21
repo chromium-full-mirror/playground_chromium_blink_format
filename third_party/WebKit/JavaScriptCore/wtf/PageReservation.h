@@ -69,7 +69,15 @@ namespace WTF {
 
 class PageReservation : private PageBlock {
  public:
-  PageReservation() {}
+  PageReservation()
+      : m_writable(false),
+        m_executable(false)
+#ifndef NDEBUG
+        ,
+        m_committed(0)
+#endif
+  {
+  }
 
   using PageBlock::operator bool;
   using PageBlock::base;
@@ -79,6 +87,7 @@ class PageReservation : private PageBlock {
     ASSERT(*this);
     ASSERT(isPageAligned(start));
     ASSERT(isPageAligned(size));
+    ASSERT(contains(start, size));
 
 #ifndef NDEBUG
     m_committed += size;
@@ -90,6 +99,7 @@ class PageReservation : private PageBlock {
     ASSERT(*this);
     ASSERT(isPageAligned(start));
     ASSERT(isPageAligned(size));
+    ASSERT(contains(start, size));
 
 #ifndef NDEBUG
     m_committed -= size;
@@ -104,41 +114,41 @@ class PageReservation : private PageBlock {
       bool executable = false) {
     ASSERT(isPageAligned(size));
     return PageReservation(
-        OSAllocator::reserve(size, usage, writable, executable), size, writable,
-        executable);
+        OSAllocator::reserveUncommitted(size, usage, writable, executable),
+        size, writable, executable);
   }
 
   void deallocate() {
     ASSERT(!m_committed);
-    ASSERT(*this);
 
-    // Zero these before calling release; if this is *inside* allocation,
-    // we won't be able to clear then after the call to OSAllocator::release.
-    void* base = m_base;
-    size_t size = m_size;
-    m_base = 0;
-    m_size = 0;
+    // Clear base & size before calling release; if this is *inside* allocation
+    // then we won't be able to clear then after deallocating the memory.
+    PageReservation tmp;
+    std::swap(tmp, *this);
 
-    OSAllocator::release(base, size);
+    ASSERT(tmp);
+    ASSERT(!*this);
+
+    OSAllocator::releaseDecommitted(tmp.base(), tmp.size());
   }
 
  private:
   PageReservation(void* base, size_t size, bool writable, bool executable)
-      : PageBlock(base, size)
+      : PageBlock(base, size),
+        m_writable(writable),
+        m_executable(executable)
 #ifndef NDEBUG
         ,
         m_committed(0)
 #endif
-        ,
-        m_writable(writable),
-        m_executable(executable) {
+  {
   }
 
+  bool m_writable;
+  bool m_executable;
 #ifndef NDEBUG
   size_t m_committed;
 #endif
-  bool m_writable;
-  bool m_executable;
 };
 }
 
