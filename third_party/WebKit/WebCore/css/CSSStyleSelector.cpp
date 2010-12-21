@@ -7594,10 +7594,12 @@ bool CSSStyleSelector::createTransformOperations(
         double d = static_cast<CSSPrimitiveValue*>(
                        transformValue->itemWithoutBoundsCheck(3))
                        ->getDoubleValue();
-        double e = static_cast<CSSPrimitiveValue*>(
+        double e = zoomFactor *
+                   static_cast<CSSPrimitiveValue*>(
                        transformValue->itemWithoutBoundsCheck(4))
                        ->getDoubleValue();
-        double f = static_cast<CSSPrimitiveValue*>(
+        double f = zoomFactor *
+                   static_cast<CSSPrimitiveValue*>(
                        transformValue->itemWithoutBoundsCheck(5))
                        ->getDoubleValue();
         operations.operations().append(
