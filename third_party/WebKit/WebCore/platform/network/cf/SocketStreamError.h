@@ -40,6 +40,10 @@ class SocketStreamError : public SocketStreamErrorBase {
   SocketStreamError() {}
   explicit SocketStreamError(int errorCode)
       : SocketStreamErrorBase(errorCode) {}
+  SocketStreamError(int errorCode,
+                    const String& failingURL,
+                    const String& localizedDescription)
+      : SocketStreamErrorBase(errorCode, failingURL, localizedDescription) {}
 };
 
 }  // namespace WebCore
