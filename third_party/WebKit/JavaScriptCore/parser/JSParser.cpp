@@ -230,8 +230,7 @@ class JSParser {
   template <class TreeBuilder>
   ALWAYS_INLINE TreeFunctionBody parseFunctionBody(TreeBuilder&);
   template <class TreeBuilder>
-  ALWAYS_INLINE TreeFormalParameterList
-  parseFormalParameters(TreeBuilder&, bool& usesArguments);
+  ALWAYS_INLINE TreeFormalParameterList parseFormalParameters(TreeBuilder&);
   template <class TreeBuilder>
   ALWAYS_INLINE TreeExpression
   parseVarDeclarationList(TreeBuilder&,
@@ -300,6 +299,7 @@ class JSParser {
   struct Scope {
     Scope(JSGlobalData* globalData, bool isFunction, bool strictMode)
         : m_globalData(globalData),
+          m_shadowsArguments(false),
           m_usesEval(false),
           m_needsFullActivation(false),
           m_allowsNewDecls(true),
@@ -362,11 +362,13 @@ class JSParser {
     bool allowsNewDecls() const { return m_allowsNewDecls; }
 
     bool declareParameter(const Identifier* ident) {
+      bool isArguments = m_globalData->propertyNames->arguments == *ident;
       bool isValidStrictMode =
           m_declaredVariables.add(ident->ustring().impl()).second &&
-          m_globalData->propertyNames->eval != *ident &&
-          m_globalData->propertyNames->arguments != *ident;
+          m_globalData->propertyNames->eval != *ident && !isArguments;
       m_isValidStrictMode = m_isValidStrictMode && isValidStrictMode;
+      if (isArguments)
+        m_shadowsArguments = true;
       return isValidStrictMode;
     }
 
@@ -428,9 +430,11 @@ class JSParser {
     void setStrictMode() { m_strictMode = true; }
     bool strictMode() const { return m_strictMode; }
     bool isValidStrictMode() const { return m_isValidStrictMode; }
+    bool shadowsArguments() const { return m_shadowsArguments; }
 
    private:
     JSGlobalData* m_globalData;
+    bool m_shadowsArguments : 1;
     bool m_usesEval : 1;
     bool m_needsFullActivation : 1;
     bool m_allowsNewDecls : 1;
@@ -557,10 +561,15 @@ bool JSParser::parseProgram() {
     return true;
   IdentifierSet capturedVariables;
   scope->getCapturedVariables(capturedVariables);
+  CodeFeatures features = context.features();
+  if (scope->strictMode())
+    features |= StrictModeFeature;
+  if (scope->shadowsArguments())
+    features |= ShadowsArgumentsFeature;
+
   m_globalData->parser->didFinishParsing(
       sourceElements, context.varDeclarations(), context.funcDeclarations(),
-      context.features() | (scope->strictMode() ? StrictModeFeature : 0),
-      m_lastLine, context.numConstants(), capturedVariables);
+      features, m_lastLine, context.numConstants(), capturedVariables);
   return false;
 }
 
@@ -1177,11 +1186,8 @@ TreeStatement JSParser::parseStatement(TreeBuilder& context,
 }
 
 template <class TreeBuilder>
-TreeFormalParameterList JSParser::parseFormalParameters(TreeBuilder& context,
-                                                        bool& usesArguments) {
+TreeFormalParameterList JSParser::parseFormalParameters(TreeBuilder& context) {
   matchOrFail(IDENT);
-  usesArguments =
-      m_globalData->propertyNames->arguments == *m_token.m_data.ident;
   failIfFalseIfStrict(declareParameter(m_token.m_data.ident));
   TreeFormalParameterList list =
       context.createFormalParameterList(*m_token.m_data.ident);
@@ -1191,12 +1197,8 @@ TreeFormalParameterList JSParser::parseFormalParameters(TreeBuilder& context,
     next();
     matchOrFail(IDENT);
     const Identifier* ident = m_token.m_data.ident;
-    usesArguments |=
-        m_globalData->propertyNames->arguments == *m_token.m_data.ident;
     failIfFalseIfStrict(declareParameter(ident));
     next();
-    usesArguments =
-        usesArguments || m_globalData->propertyNames->arguments == *ident;
     tail = context.createFormalParameterList(tail, *ident);
   }
   return list;
@@ -1233,9 +1235,8 @@ bool JSParser::parseFunctionInfo(TreeBuilder& context,
   } else if (requirements == FunctionNeedsName)
     return false;
   consumeOrFail(OPENPAREN);
-  bool usesArguments = false;
   if (!match(CLOSEPAREN)) {
-    parameters = parseFormalParameters(context, usesArguments);
+    parameters = parseFormalParameters(context);
     failIfFalse(parameters);
   }
   consumeOrFail(CLOSEPAREN);
@@ -1247,8 +1248,6 @@ bool JSParser::parseFunctionInfo(TreeBuilder& context,
 
   body = parseFunctionBody(context);
   failIfFalse(body);
-  if (usesArguments)
-    context.setUsesArguments(body);
   if (functionScope->strictMode() && name) {
     failIfTrue(m_globalData->propertyNames->arguments == *name);
     failIfTrue(m_globalData->propertyNames->eval == *name);
