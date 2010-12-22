@@ -674,13 +674,10 @@ void WebGLRenderingContext::copyTexImage2D(unsigned long target,
   WebGLTexture* tex = validateTextureBinding(target, true);
   if (!tex)
     return;
-  if (!isGLES2Compliant()) {
-    if (m_framebufferBinding && m_framebufferBinding->object() &&
-        !isTexInternalFormatColorBufferCombinationValid(
-            internalformat, m_framebufferBinding->getColorBufferFormat())) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
-      return;
-    }
+  if (!isTexInternalFormatColorBufferCombinationValid(
+          internalformat, getBoundFramebufferColorFormat())) {
+    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    return;
   }
   if (!isGLES2NPOTStrict() && level && WebGLTexture::isNPOT(width, height)) {
     m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
@@ -714,14 +711,10 @@ void WebGLRenderingContext::copyTexSubImage2D(unsigned long target,
   WebGLTexture* tex = validateTextureBinding(target, true);
   if (!tex)
     return;
-  if (!isGLES2Compliant()) {
-    if (m_framebufferBinding && m_framebufferBinding->object() &&
-        !isTexInternalFormatColorBufferCombinationValid(
-            tex->getInternalFormat(level),
-            m_framebufferBinding->getColorBufferFormat())) {
-      m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
-      return;
-    }
+  if (!isTexInternalFormatColorBufferCombinationValid(
+          tex->getInternalFormat(level), getBoundFramebufferColorFormat())) {
+    m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
+    return;
   }
   if (m_framebufferBinding &&
       !m_framebufferBinding->onAccess(!isResourceSafe())) {
@@ -3930,6 +3923,14 @@ bool WebGLRenderingContext::isTexInternalFormatColorBufferCombinationValid(
       return true;
   }
   return false;
+}
+
+unsigned long WebGLRenderingContext::getBoundFramebufferColorFormat() {
+  if (m_framebufferBinding && m_framebufferBinding->object())
+    return m_framebufferBinding->getColorBufferFormat();
+  if (m_attributes.alpha)
+    return GraphicsContext3D::RGBA;
+  return GraphicsContext3D::RGB;
 }
 
 WebGLTexture* WebGLRenderingContext::validateTextureBinding(
