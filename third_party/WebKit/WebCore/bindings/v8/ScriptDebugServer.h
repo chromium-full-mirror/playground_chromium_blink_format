@@ -55,12 +55,11 @@ class ScriptDebugServer : public Noncopyable {
   void addListener(ScriptDebugListener*, Page*);
   void removeListener(ScriptDebugListener*, Page*);
 
-  String setBreakpoint(const String& sourceID,
-                       unsigned lineNumber,
-                       const String& condition,
-                       bool enabled,
-                       unsigned* actualLineNumber);
-  void removeBreakpoint(const String& breakpointId);
+  bool setBreakpoint(const String& sourceID,
+                     ScriptBreakpoint breakpoint,
+                     unsigned lineNumber,
+                     unsigned* actualLineNumber);
+  void removeBreakpoint(const String& sourceID, unsigned lineNumber);
   void clearBreakpoints();
   void setBreakpointsActivated(bool activated);
   void activateBreakpoints() { setBreakpointsActivated(true); }

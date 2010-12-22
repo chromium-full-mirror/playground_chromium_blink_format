@@ -31,12 +31,12 @@
 #define InspectorDebuggerAgent_h
 
 #if ENABLE(JAVASCRIPT_DEBUGGER) && ENABLE(INSPECTOR)
+#include "ScriptBreakpoint.h"
 #include "ScriptDebugListener.h"
 #include "ScriptState.h"
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
 #include <wtf/PassOwnPtr.h>
-#include <wtf/Vector.h>
 #include <wtf/text/StringHash.h>
 
 namespace WebCore {
@@ -62,17 +62,13 @@ class InspectorDebuggerAgent : public ScriptDebugListener, public Noncopyable {
 
   void activateBreakpoints();
   void deactivateBreakpoints();
-  void setStickyBreakpoint(const String& url,
-                           unsigned lineNumber,
-                           const String& condition,
-                           bool enabled);
   void setBreakpoint(const String& sourceID,
                      unsigned lineNumber,
-                     const String& condition,
                      bool enabled,
-                     String* breakpointId,
+                     const String& condition,
+                     bool* success,
                      unsigned int* actualLineNumber);
-  void removeBreakpoint(const String& breakpointId);
+  void removeBreakpoint(const String& sourceID, unsigned lineNumber);
 
   void editScriptSource(const String& sourceID,
                         const String& newContent,
@@ -96,10 +92,15 @@ class InspectorDebuggerAgent : public ScriptDebugListener, public Noncopyable {
 
   void clearForPageNavigation();
 
+  static String md5Base16(const String& string);
+
  private:
   InspectorDebuggerAgent(InspectorController*, InspectorFrontend*);
 
   PassRefPtr<InspectorValue> currentCallFrames();
+
+  void loadBreakpoints();
+  void saveBreakpoints();
 
   virtual void didParseSource(const String& sourceID,
                               const String& url,
@@ -114,20 +115,15 @@ class InspectorDebuggerAgent : public ScriptDebugListener, public Noncopyable {
   virtual void didPause(ScriptState*);
   virtual void didContinue();
 
-  void restoreBreakpoint(const String& sourceID,
-                         unsigned lineNumber,
-                         const String& condition,
-                         bool enabled);
-
   InspectorController* m_inspectorController;
   InspectorFrontend* m_frontend;
   ScriptState* m_pausedScriptState;
+  HashMap<String, String> m_sourceIDToURL;
   HashMap<String, String> m_scriptIDToContent;
-  typedef HashMap<String, Vector<String>> URLToSourceIDsMap;
-  URLToSourceIDsMap m_urlToSourceIDs;
-  typedef std::pair<String, bool> Breakpoint;
-  typedef HashMap<unsigned, Breakpoint> ScriptBreakpoints;
-  HashMap<String, ScriptBreakpoints> m_stickyBreakpoints;
+  HashMap<String, SourceBreakpoints> m_stickyBreakpoints;
+  HashMap<String, unsigned> m_breakpointsMapping;
+  bool m_breakpointsLoaded;
+  static InspectorDebuggerAgent* s_debuggerAgentOnBreakpoint;
   RefPtr<InspectorObject> m_breakProgramDetails;
   bool m_javaScriptPauseScheduled;
 };
