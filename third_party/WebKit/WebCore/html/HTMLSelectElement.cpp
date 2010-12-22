@@ -354,6 +354,7 @@ void HTMLSelectElement::childrenChanged(bool changedByParser,
                                         Node* afterChange,
                                         int childCountDelta) {
   setRecalcListItems();
+  setNeedsValidityCheck();
   HTMLFormControlElementWithState::childrenChanged(
       changedByParser, beforeChange, afterChange, childCountDelta);
 
