@@ -75,10 +75,18 @@ SharedGraphicsContext3D::SharedGraphicsContext3D(
     PassOwnPtr<SolidFillShader> solidFillShader,
     PassOwnPtr<TexShader> texShader)
     : m_context(context),
+      m_bgraSupported(false),
       m_quadVertices(0),
       m_solidFillShader(solidFillShader),
       m_texShader(texShader) {
   allContexts()->add(this);
+  Extensions3D* extensions = m_context->getExtensions();
+  m_bgraSupported = extensions->supports("GL_EXT_texture_format_BGRA8888") &&
+                    extensions->supports("GL_EXT_read_format_bgra");
+  if (m_bgraSupported) {
+    extensions->ensureEnabled("GL_EXT_texture_format_BGRA8888");
+    extensions->ensureEnabled("GL_EXT_read_format_bgra");
+  }
 }
 
 SharedGraphicsContext3D::~SharedGraphicsContext3D() {
@@ -203,9 +211,7 @@ void SharedGraphicsContext3D::readPixels(long x,
 }
 
 bool SharedGraphicsContext3D::supportsBGRA() {
-  return m_context->getExtensions()->supports(
-             "GL_EXT_texture_format_BGRA8888") &&
-         m_context->getExtensions()->supports("GL_EXT_read_format_bgra");
+  return m_bgraSupported;
 }
 
 Texture* SharedGraphicsContext3D::createTexture(NativeImagePtr ptr,

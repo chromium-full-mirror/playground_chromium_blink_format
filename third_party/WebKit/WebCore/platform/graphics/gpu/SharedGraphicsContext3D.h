@@ -161,6 +161,7 @@ class SharedGraphicsContext3D : public RefCounted<SharedGraphicsContext3D> {
   void removeTextureFor(NativeImagePtr);
 
   RefPtr<GraphicsContext3D> m_context;
+  bool m_bgraSupported;
 
   unsigned m_quadVertices;
 
