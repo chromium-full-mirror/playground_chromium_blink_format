@@ -159,6 +159,7 @@ struct GraphicsContextState {
         fillRule(RULE_NONZERO),
         strokeColorSpace(ColorSpaceDeviceRGB),
         fillColorSpace(ColorSpaceDeviceRGB),
+        shadowColorSpace(ColorSpaceDeviceRGB),
         compositeOperator(CompositeSourceOver),
         shouldAntialias(true),
         shouldSmoothFonts(true),
@@ -191,6 +192,7 @@ struct GraphicsContextState {
 
   ColorSpace strokeColorSpace;
   ColorSpace fillColorSpace;
+  ColorSpace shadowColorSpace;
 
   CompositeOperator compositeOperator;
 
@@ -427,7 +429,7 @@ class GraphicsContext : public Noncopyable {
   void endTransparencyLayer();
 
   void setShadow(const FloatSize&, float blur, const Color&, ColorSpace);
-  bool getShadow(FloatSize&, float&, Color&) const;
+  bool getShadow(FloatSize&, float&, Color&, ColorSpace&) const;
   void clearShadow();
 
   void drawFocusRing(const Vector<IntRect>&,
