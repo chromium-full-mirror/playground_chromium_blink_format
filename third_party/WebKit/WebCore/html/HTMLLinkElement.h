@@ -119,6 +119,10 @@ class HTMLLinkElement : public HTMLElement, public CachedResourceClient {
 
   virtual void finishParsingChildren();
 
+  enum PendingSheetType { None, NonBlocking, Blocking };
+  void addPendingSheet(PendingSheetType);
+  void removePendingSheet();
+
  private:
   HTMLLinkElement(const QualifiedName&, Document*, bool createdByParser);
 
@@ -137,6 +141,8 @@ class HTMLLinkElement : public HTMLElement, public CachedResourceClient {
   RelAttribute m_relAttribute;
   bool m_loading;
   bool m_createdByParser;
+
+  PendingSheetType m_pendingSheetType;
 };
 
 }  // namespace
