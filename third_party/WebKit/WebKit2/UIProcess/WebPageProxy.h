@@ -28,7 +28,6 @@
 
 #include "APIObject.h"
 #include "DrawingAreaProxy.h"
-#include "GenericCallback.h"
 #include "SharedMemory.h"
 #include "WKBase.h"
 #include "WebContextMenuItemData.h"
@@ -265,6 +264,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
       PassRefPtr<RenderTreeExternalRepresentationCallback>);
   void getSourceForFrame(WebFrameProxy*, PassRefPtr<FrameSourceCallback>);
   void getContentsAsString(PassRefPtr<ContentsAsStringCallback>);
+  void getWebArchiveOfFrame(WebFrameProxy*, PassRefPtr<WebArchiveCallback>);
 
   void receivedPolicyDecision(WebCore::PolicyAction,
                               WebFrameProxy*,
@@ -544,6 +544,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void didRunJavaScriptInMainFrame(const String&, uint64_t);
   void didGetRenderTreeExternalRepresentation(const String&, uint64_t);
   void didGetSourceForFrame(const String&, uint64_t);
+  void didGetWebArchiveOfFrame(const CoreIPC::DataReference&, uint64_t);
 
   void focusedFrameChanged(uint64_t frameID);
 
@@ -601,6 +602,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
       m_renderTreeExternalRepresentationCallbacks;
   HashMap<uint64_t, RefPtr<ScriptReturnValueCallback>>
       m_scriptReturnValueCallbacks;
+  HashMap<uint64_t, RefPtr<WebArchiveCallback>> m_webArchiveCallbacks;
 
   HashSet<WebEditCommandProxy*> m_editCommandSet;
 
