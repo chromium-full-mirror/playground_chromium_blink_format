@@ -86,12 +86,10 @@ class WebFrameProxy : public APIObject {
   }
   const String& unreachableURL() const { return m_unreachableURL; }
 
-  void setMIMEType(const String& mimeType) { m_MIMEType = mimeType; }
   const String& mimeType() const { return m_MIMEType; }
 
   const String& title() const { return m_title; }
 
-  void setCertificateInfo(PassRefPtr<WebCertificateInfo>);
   WebCertificateInfo* certificateInfo() const {
     return m_certificateInfo.get();
   }
@@ -107,7 +105,7 @@ class WebFrameProxy : public APIObject {
   void didStartProvisionalLoad(const String& url);
   void didReceiveServerRedirectForProvisionalLoad(const String& url);
   void didFailProvisionalLoad();
-  void didCommitLoad();
+  void didCommitLoad(const String& contentType, const PlatformCertificateInfo&);
   void didFinishLoad();
   void didFailLoad();
   void didSameDocumentNavigation(
