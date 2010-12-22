@@ -84,7 +84,7 @@ void Debugger::recompileAllJSFunctions(JSGlobalData* globalData) {
 
     ExecState* exec =
         function->scope().globalObject()->JSGlobalObject::globalExec();
-    executable->recompile(exec);
+    executable->discardCode();
     if (function->scope().globalObject()->debugger() == this)
       sourceProviders.add(executable->source().provider(), exec);
   }

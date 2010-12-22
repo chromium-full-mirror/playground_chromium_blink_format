@@ -358,7 +358,7 @@ class FunctionExecutable : public ScriptExecutable {
   UString paramString() const;
   SharedSymbolTable* symbolTable() const { return m_symbolTable; }
 
-  void recompile(ExecState*);
+  void discardCode();
   void markAggregate(MarkStack&);
   static PassRefPtr<FunctionExecutable> fromGlobalCode(const Identifier&,
                                                        ExecState*,
