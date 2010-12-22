@@ -43,10 +43,10 @@ PassRefPtr<FilterEffect> SVGFEMergeElement::build(
     Filter* filter) {
   RefPtr<FilterEffect> effect = FEMerge::create(filter);
   FilterEffectVector& mergeInputs = effect->inputEffects();
-  for (Node* n = firstChild(); n != 0; n = n->nextSibling()) {
-    if (n->hasTagName(SVGNames::feMergeNodeTag)) {
+  for (Node* node = firstChild(); node; node = node->nextSibling()) {
+    if (node->hasTagName(SVGNames::feMergeNodeTag)) {
       FilterEffect* mergeEffect = filterBuilder->getEffectById(
-          static_cast<SVGFEMergeNodeElement*>(n)->in1());
+          static_cast<SVGFEMergeNodeElement*>(node)->in1());
       if (!mergeEffect)
         return 0;
       mergeInputs.append(mergeEffect);

@@ -42,7 +42,7 @@ bool parseArcFlag(const UChar*& ptr, const UChar* end, bool& flag);
 // SVG allows several different whitespace characters:
 // http://www.w3.org/TR/SVG/paths.html#PathDataBNF
 inline bool isWhitespace(const UChar& c) {
-  return (c == ' ' || c == '\t' || c == '\n' || c == '\r');
+  return c == ' ' || c == '\t' || c == '\n' || c == '\r';
 }
 
 inline bool skipOptionalSpaces(const UChar*& ptr, const UChar* end) {

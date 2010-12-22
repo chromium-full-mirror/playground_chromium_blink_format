@@ -23,11 +23,11 @@
 #define SVGGlyphElement_h
 
 #if ENABLE(SVG_FONTS)
+#include "Path.h"
 #include "SVGStyledElement.h"
-#include <wtf/Forward.h>
 
 #include <limits>
-#include "Path.h"
+#include <wtf/Forward.h>
 
 namespace WebCore {
 

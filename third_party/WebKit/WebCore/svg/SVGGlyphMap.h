@@ -52,7 +52,7 @@ class SVGGlyphMap {
     GlyphMapLayer* currentLayer = &m_rootLayer;
 
     RefPtr<GlyphMapNode> node;
-    for (size_t i = 0; i < len; i++) {
+    for (size_t i = 0; i < len; ++i) {
       UChar curChar = string[i];
       node = currentLayer->get(curChar);
       if (!node) {
@@ -78,7 +78,7 @@ class SVGGlyphMap {
   void get(const String& string, Vector<SVGGlyphIdentifier>& glyphs) {
     GlyphMapLayer* currentLayer = &m_rootLayer;
 
-    for (size_t i = 0; i < string.length(); i++) {
+    for (size_t i = 0; i < string.length(); ++i) {
       UChar curChar = string[i];
       RefPtr<GlyphMapNode> node = currentLayer->get(curChar);
       if (!node)

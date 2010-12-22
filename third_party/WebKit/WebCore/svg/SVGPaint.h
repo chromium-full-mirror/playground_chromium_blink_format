@@ -22,9 +22,8 @@
 #ifndef SVGPaint_h
 #define SVGPaint_h
 #if ENABLE(SVG)
-
-#include "SVGColor.h"
 #include "PlatformString.h"
+#include "SVGColor.h"
 
 namespace WebCore {
 
