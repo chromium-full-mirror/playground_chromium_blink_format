@@ -61,8 +61,4 @@ void DocumentParser::detach() {
   m_state = DetachedState;
   m_document = 0;
 }
-
-void DocumentParser::suspendParsing() {}
-
-void DocumentParser::resumeParsing() {}
 };

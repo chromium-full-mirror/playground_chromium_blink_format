@@ -104,10 +104,6 @@ class DocumentParser : public RefCounted<DocumentParser> {
     return m_documentWasLoadedAsPartOfNavigation;
   }
 
-  // FIXME: The names are not very accurate :(
-  virtual void suspendParsing();
-  virtual void resumeParsing();
-
  protected:
   DocumentParser(Document*);
 
