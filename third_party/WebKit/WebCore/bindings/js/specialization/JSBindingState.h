@@ -51,8 +51,8 @@ class State<JSBinding> : public State<GenericBinding> {
 
   virtual ~State() {}
 
-  Frame* getActiveFrame();
-  Frame* getFirstFrame();
+  Frame* activeFrame();
+  Frame* firstFrame();
 
   bool processingUserGesture();
 
