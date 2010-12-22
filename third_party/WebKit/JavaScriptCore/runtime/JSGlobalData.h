@@ -167,6 +167,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 
 #if ENABLE(ASSEMBLER)
   ExecutableAllocator executableAllocator;
+  ExecutableAllocator regexAllocator;
 #endif
 
 #if !ENABLE(JIT)
