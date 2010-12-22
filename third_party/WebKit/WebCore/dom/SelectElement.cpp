@@ -191,6 +191,7 @@ void SelectElement::updateListBoxSelection(SelectElementData& data,
       optionElement->setSelectedState(cachedStateForActiveSelection[i]);
   }
 
+  toSelectElement(element)->updateValidity();
   scrollToSelection(data, element);
 }
 
