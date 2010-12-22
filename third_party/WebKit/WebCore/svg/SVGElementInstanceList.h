@@ -22,8 +22,8 @@
 
 #if ENABLE(SVG)
 
-#include <wtf/RefCounted.h>
 #include "SVGElementInstance.h"
+#include <wtf/RefCounted.h>
 
 namespace WebCore {
 

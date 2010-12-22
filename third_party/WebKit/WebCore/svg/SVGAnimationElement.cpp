@@ -75,7 +75,7 @@ static void parseKeyTimes(const String& parse,
       goto fail;
     if (verifyOrder) {
       if (!n) {
-        if (time != 0)
+        if (time)
           goto fail;
       } else if (time < result.last())
         goto fail;
@@ -463,7 +463,7 @@ void SVGAnimationElement::currentValuesForValuesAnimation(
 
   unsigned keyTimesCount = m_keyTimes.size();
   ASSERT(!keyTimesCount || valuesCount == keyTimesCount);
-  ASSERT(!keyTimesCount || (keyTimesCount > 1 && m_keyTimes[0] == 0));
+  ASSERT(!keyTimesCount || (keyTimesCount > 1 && !m_keyTimes[0]));
 
   unsigned index = calculateKeyTimesIndex(percent);
   if (calcMode == CalcModeDiscrete) {
