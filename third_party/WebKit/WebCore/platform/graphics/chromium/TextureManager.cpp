@@ -169,9 +169,9 @@ unsigned TextureManager::requestTexture(TextureToken token,
                                GraphicsContext3D::TEXTURE_WRAP_T,
                                GraphicsContext3D::CLAMP_TO_EDGE));
   GLC(m_context.get(),
-      m_context->texImage2D(GraphicsContext3D::TEXTURE_2D, 0, format,
-                            size.width(), size.height(), 0, format,
-                            GraphicsContext3D::UNSIGNED_BYTE, 0));
+      m_context->texImage2DResourceSafe(
+          GraphicsContext3D::TEXTURE_2D, 0, format, size.width(), size.height(),
+          0, format, GraphicsContext3D::UNSIGNED_BYTE));
   TextureInfo info;
   info.size = size;
   info.format = format;

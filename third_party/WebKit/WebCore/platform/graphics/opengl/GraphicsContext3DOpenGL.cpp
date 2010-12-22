@@ -1403,8 +1403,11 @@ int GraphicsContext3D::texImage2D(unsigned target,
                                   unsigned format,
                                   unsigned type,
                                   void* pixels) {
+  if (width && height && !pixels) {
+    synthesizeGLError(INVALID_VALUE);
+    return 1;
+  }
   makeContextCurrent();
-
   unsigned openGLInternalFormat = internalformat;
   if (type == GL_FLOAT) {
     if (format == GL_RGBA)

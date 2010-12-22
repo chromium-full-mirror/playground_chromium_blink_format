@@ -315,10 +315,10 @@ void VideoLayerChromium::allocateTexture(GraphicsContext3D* context,
                                          const IntSize& dimensions,
                                          unsigned textureFormat) {
   GLC(context, context->bindTexture(GraphicsContext3D::TEXTURE_2D, textureId));
-  GLC(context,
-      context->texImage2D(GraphicsContext3D::TEXTURE_2D, 0, textureFormat,
-                          dimensions.width(), dimensions.height(), 0,
-                          textureFormat, GraphicsContext3D::UNSIGNED_BYTE, 0));
+  GLC(context, context->texImage2DResourceSafe(
+                   GraphicsContext3D::TEXTURE_2D, 0, textureFormat,
+                   dimensions.width(), dimensions.height(), 0, textureFormat,
+                   GraphicsContext3D::UNSIGNED_BYTE));
 }
 
 void VideoLayerChromium::updateTexture(GraphicsContext3D* context,

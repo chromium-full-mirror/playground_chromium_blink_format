@@ -170,6 +170,11 @@ int SharedGraphicsContext3D::texImage2D(unsigned target,
                                         unsigned format,
                                         unsigned type,
                                         void* pixels) {
+  if (!pixels) {
+    m_context->texImage2DResourceSafe(target, level, internalformat, width,
+                                      height, border, format, type);
+    return 0;
+  }
   return m_context->texImage2D(target, level, internalformat, width, height,
                                border, format, type, pixels);
 }
