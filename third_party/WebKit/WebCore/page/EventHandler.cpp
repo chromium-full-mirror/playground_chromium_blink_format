@@ -2629,21 +2629,21 @@ void EventHandler::handleKeyboardSelectionMovement(KeyboardEvent* event) {
     m_frame->selection()->modify(
         (isShifted) ? SelectionController::AlterationExtend
                     : SelectionController::AlterationMove,
-        SelectionController::DirectionBackward,
-        (isCommanded) ? DocumentBoundary : LineGranularity, true);
+        DirectionBackward, (isCommanded) ? DocumentBoundary : LineGranularity,
+        true);
     event->setDefaultHandled();
   } else if (key == "Down") {
     m_frame->selection()->modify(
         (isShifted) ? SelectionController::AlterationExtend
                     : SelectionController::AlterationMove,
-        SelectionController::DirectionForward,
-        (isCommanded) ? DocumentBoundary : LineGranularity, true);
+        DirectionForward, (isCommanded) ? DocumentBoundary : LineGranularity,
+        true);
     event->setDefaultHandled();
   } else if (key == "Left") {
     m_frame->selection()->modify(
         (isShifted) ? SelectionController::AlterationExtend
                     : SelectionController::AlterationMove,
-        SelectionController::DirectionLeft,
+        DirectionLeft,
         (isCommanded) ? LineBoundary : (isOptioned) ? WordGranularity
                                                     : CharacterGranularity,
         true);
@@ -2652,7 +2652,7 @@ void EventHandler::handleKeyboardSelectionMovement(KeyboardEvent* event) {
     m_frame->selection()->modify(
         (isShifted) ? SelectionController::AlterationExtend
                     : SelectionController::AlterationMove,
-        SelectionController::DirectionRight,
+        DirectionRight,
         (isCommanded) ? LineBoundary : (isOptioned) ? WordGranularity
                                                     : CharacterGranularity,
         true);

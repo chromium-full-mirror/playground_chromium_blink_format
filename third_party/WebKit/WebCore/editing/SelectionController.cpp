@@ -293,7 +293,7 @@ void SelectionController::setIsDirectional(bool isDirectional) {
 }
 
 void SelectionController::willBeModified(EAlteration alter,
-                                         EDirection direction) {
+                                         SelectionDirection direction) {
   if (alter != AlterationExtend)
     return;
 
@@ -681,7 +681,7 @@ static bool isBoundary(TextGranularity granularity) {
 }
 
 bool SelectionController::modify(EAlteration alter,
-                                 EDirection direction,
+                                 SelectionDirection direction,
                                  TextGranularity granularity,
                                  bool userTriggered) {
   if (userTriggered) {

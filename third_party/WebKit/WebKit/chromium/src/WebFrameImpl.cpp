@@ -1066,10 +1066,10 @@ bool WebFrameImpl::executeCommand(const WebString& name) {
   // support.
   if (command == "DeleteToEndOfParagraph") {
     Editor* editor = frame()->editor();
-    if (!editor->deleteWithDirection(SelectionController::DirectionForward,
-                                     ParagraphBoundary, true, false)) {
-      editor->deleteWithDirection(SelectionController::DirectionForward,
-                                  CharacterGranularity, true, false);
+    if (!editor->deleteWithDirection(DirectionForward, ParagraphBoundary, true,
+                                     false)) {
+      editor->deleteWithDirection(DirectionForward, CharacterGranularity, true,
+                                  false);
     }
   } else if (command == "Indent")
     frame()->editor()->indent();

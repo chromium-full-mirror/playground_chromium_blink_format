@@ -164,8 +164,7 @@ _createSubframeWithOwnerElement:(WebCore::HTMLFrameOwnerElement*)ownerElement
 - (DOMRange*)
 _rangeByAlteringCurrentSelection:
     (WebCore::SelectionController::EAlteration)alteration
-                       direction:
-                           (WebCore::SelectionController::EDirection)direction
+                       direction:(WebCore::SelectionDirection)direction
                      granularity:(WebCore::TextGranularity)granularity;
 - (NSRange)_convertToNSRange:(WebCore::Range*)range;
 - (DOMRange*)_convertNSRangeToDOMRange:(NSRange)range;

@@ -393,8 +393,8 @@ static bool executeDeleteBackward(Frame* frame,
                                   Event*,
                                   EditorCommandSource,
                                   const String&) {
-  frame->editor()->deleteWithDirection(SelectionController::DirectionBackward,
-                                       CharacterGranularity, false, true);
+  frame->editor()->deleteWithDirection(DirectionBackward, CharacterGranularity,
+                                       false, true);
   return true;
 }
 
@@ -406,8 +406,8 @@ static bool executeDeleteBackwardByDecomposingPreviousCharacter(
   LOG_ERROR(
       "DeleteBackwardByDecomposingPreviousCharacter is not implemented, doing "
       "DeleteBackward instead");
-  frame->editor()->deleteWithDirection(SelectionController::DirectionBackward,
-                                       CharacterGranularity, false, true);
+  frame->editor()->deleteWithDirection(DirectionBackward, CharacterGranularity,
+                                       false, true);
   return true;
 }
 
@@ -415,8 +415,8 @@ static bool executeDeleteForward(Frame* frame,
                                  Event*,
                                  EditorCommandSource,
                                  const String&) {
-  frame->editor()->deleteWithDirection(SelectionController::DirectionForward,
-                                       CharacterGranularity, false, true);
+  frame->editor()->deleteWithDirection(DirectionForward, CharacterGranularity,
+                                       false, true);
   return true;
 }
 
@@ -424,8 +424,8 @@ static bool executeDeleteToBeginningOfLine(Frame* frame,
                                            Event*,
                                            EditorCommandSource,
                                            const String&) {
-  frame->editor()->deleteWithDirection(SelectionController::DirectionBackward,
-                                       LineBoundary, true, false);
+  frame->editor()->deleteWithDirection(DirectionBackward, LineBoundary, true,
+                                       false);
   return true;
 }
 
@@ -433,8 +433,8 @@ static bool executeDeleteToBeginningOfParagraph(Frame* frame,
                                                 Event*,
                                                 EditorCommandSource,
                                                 const String&) {
-  frame->editor()->deleteWithDirection(SelectionController::DirectionBackward,
-                                       ParagraphBoundary, true, false);
+  frame->editor()->deleteWithDirection(DirectionBackward, ParagraphBoundary,
+                                       true, false);
   return true;
 }
 
@@ -445,8 +445,8 @@ static bool executeDeleteToEndOfLine(Frame* frame,
   // Despite its name, this command should delete the newline at the end of
   // a paragraph if you are at the end of a paragraph (like
   // DeleteToEndOfParagraph).
-  frame->editor()->deleteWithDirection(SelectionController::DirectionForward,
-                                       LineBoundary, true, false);
+  frame->editor()->deleteWithDirection(DirectionForward, LineBoundary, true,
+                                       false);
   return true;
 }
 
@@ -456,8 +456,8 @@ static bool executeDeleteToEndOfParagraph(Frame* frame,
                                           const String&) {
   // Despite its name, this command should delete the newline at the end of
   // a paragraph if you are at the end of a paragraph.
-  frame->editor()->deleteWithDirection(SelectionController::DirectionForward,
-                                       ParagraphBoundary, true, false);
+  frame->editor()->deleteWithDirection(DirectionForward, ParagraphBoundary,
+                                       true, false);
   return true;
 }
 
@@ -485,8 +485,8 @@ static bool executeDeleteWordBackward(Frame* frame,
                                       Event*,
                                       EditorCommandSource,
                                       const String&) {
-  frame->editor()->deleteWithDirection(SelectionController::DirectionBackward,
-                                       WordGranularity, true, false);
+  frame->editor()->deleteWithDirection(DirectionBackward, WordGranularity, true,
+                                       false);
   return true;
 }
 
@@ -494,8 +494,8 @@ static bool executeDeleteWordForward(Frame* frame,
                                      Event*,
                                      EditorCommandSource,
                                      const String&) {
-  frame->editor()->deleteWithDirection(SelectionController::DirectionForward,
-                                       WordGranularity, true, false);
+  frame->editor()->deleteWithDirection(DirectionForward, WordGranularity, true,
+                                       false);
   return true;
 }
 
@@ -567,9 +567,8 @@ static bool executeForwardDelete(Frame* frame,
                                  const String&) {
   switch (source) {
     case CommandFromMenuOrKeyBinding:
-      frame->editor()->deleteWithDirection(
-          SelectionController::DirectionForward, CharacterGranularity, false,
-          true);
+      frame->editor()->deleteWithDirection(DirectionForward,
+                                           CharacterGranularity, false, true);
       return true;
     case CommandFromDOM:
     case CommandFromDOMWithUserInterface:
@@ -794,8 +793,7 @@ static bool executeMoveBackward(Frame* frame,
                                 EditorCommandSource,
                                 const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionBackward,
-                             CharacterGranularity, true);
+                             DirectionBackward, CharacterGranularity, true);
   return true;
 }
 
@@ -804,8 +802,7 @@ static bool executeMoveBackwardAndModifySelection(Frame* frame,
                                                   EditorCommandSource,
                                                   const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionBackward,
-                             CharacterGranularity, true);
+                             DirectionBackward, CharacterGranularity, true);
   return true;
 }
 
@@ -814,8 +811,7 @@ static bool executeMoveDown(Frame* frame,
                             EditorCommandSource,
                             const String&) {
   return frame->selection()->modify(SelectionController::AlterationMove,
-                                    SelectionController::DirectionForward,
-                                    LineGranularity, true);
+                                    DirectionForward, LineGranularity, true);
 }
 
 static bool executeMoveDownAndModifySelection(Frame* frame,
@@ -823,8 +819,7 @@ static bool executeMoveDownAndModifySelection(Frame* frame,
                                               EditorCommandSource,
                                               const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionForward,
-                             LineGranularity, true);
+                             DirectionForward, LineGranularity, true);
   return true;
 }
 
@@ -833,8 +828,7 @@ static bool executeMoveForward(Frame* frame,
                                EditorCommandSource,
                                const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionForward,
-                             CharacterGranularity, true);
+                             DirectionForward, CharacterGranularity, true);
   return true;
 }
 
@@ -843,8 +837,7 @@ static bool executeMoveForwardAndModifySelection(Frame* frame,
                                                  EditorCommandSource,
                                                  const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionForward,
-                             CharacterGranularity, true);
+                             DirectionForward, CharacterGranularity, true);
   return true;
 }
 
@@ -853,8 +846,7 @@ static bool executeMoveLeft(Frame* frame,
                             EditorCommandSource,
                             const String&) {
   return frame->selection()->modify(SelectionController::AlterationMove,
-                                    SelectionController::DirectionLeft,
-                                    CharacterGranularity, true);
+                                    DirectionLeft, CharacterGranularity, true);
 }
 
 static bool executeMoveLeftAndModifySelection(Frame* frame,
@@ -862,8 +854,7 @@ static bool executeMoveLeftAndModifySelection(Frame* frame,
                                               EditorCommandSource,
                                               const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionLeft,
-                             CharacterGranularity, true);
+                             DirectionLeft, CharacterGranularity, true);
   return true;
 }
 
@@ -920,8 +911,7 @@ static bool executeMoveRight(Frame* frame,
                              EditorCommandSource,
                              const String&) {
   return frame->selection()->modify(SelectionController::AlterationMove,
-                                    SelectionController::DirectionRight,
-                                    CharacterGranularity, true);
+                                    DirectionRight, CharacterGranularity, true);
 }
 
 static bool executeMoveRightAndModifySelection(Frame* frame,
@@ -929,8 +919,7 @@ static bool executeMoveRightAndModifySelection(Frame* frame,
                                                EditorCommandSource,
                                                const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionRight,
-                             CharacterGranularity, true);
+                             DirectionRight, CharacterGranularity, true);
   return true;
 }
 
@@ -939,8 +928,7 @@ static bool executeMoveToBeginningOfDocument(Frame* frame,
                                              EditorCommandSource,
                                              const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionBackward,
-                             DocumentBoundary, true);
+                             DirectionBackward, DocumentBoundary, true);
   return true;
 }
 
@@ -950,8 +938,7 @@ static bool executeMoveToBeginningOfDocumentAndModifySelection(
     EditorCommandSource,
     const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionBackward,
-                             DocumentBoundary, true);
+                             DirectionBackward, DocumentBoundary, true);
   return true;
 }
 
@@ -960,8 +947,7 @@ static bool executeMoveToBeginningOfLine(Frame* frame,
                                          EditorCommandSource,
                                          const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionBackward,
-                             LineBoundary, true);
+                             DirectionBackward, LineBoundary, true);
   return true;
 }
 
@@ -970,8 +956,7 @@ static bool executeMoveToBeginningOfLineAndModifySelection(Frame* frame,
                                                            EditorCommandSource,
                                                            const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionBackward,
-                             LineBoundary, true);
+                             DirectionBackward, LineBoundary, true);
   return true;
 }
 
@@ -980,8 +965,7 @@ static bool executeMoveToBeginningOfParagraph(Frame* frame,
                                               EditorCommandSource,
                                               const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionBackward,
-                             ParagraphBoundary, true);
+                             DirectionBackward, ParagraphBoundary, true);
   return true;
 }
 
@@ -991,8 +975,7 @@ static bool executeMoveToBeginningOfParagraphAndModifySelection(
     EditorCommandSource,
     const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionBackward,
-                             ParagraphBoundary, true);
+                             DirectionBackward, ParagraphBoundary, true);
   return true;
 }
 
@@ -1001,8 +984,7 @@ static bool executeMoveToBeginningOfSentence(Frame* frame,
                                              EditorCommandSource,
                                              const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionBackward,
-                             SentenceBoundary, true);
+                             DirectionBackward, SentenceBoundary, true);
   return true;
 }
 
@@ -1012,8 +994,7 @@ static bool executeMoveToBeginningOfSentenceAndModifySelection(
     EditorCommandSource,
     const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionBackward,
-                             SentenceBoundary, true);
+                             DirectionBackward, SentenceBoundary, true);
   return true;
 }
 
@@ -1022,8 +1003,7 @@ static bool executeMoveToEndOfDocument(Frame* frame,
                                        EditorCommandSource,
                                        const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionForward,
-                             DocumentBoundary, true);
+                             DirectionForward, DocumentBoundary, true);
   return true;
 }
 
@@ -1032,8 +1012,7 @@ static bool executeMoveToEndOfDocumentAndModifySelection(Frame* frame,
                                                          EditorCommandSource,
                                                          const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionForward,
-                             DocumentBoundary, true);
+                             DirectionForward, DocumentBoundary, true);
   return true;
 }
 
@@ -1042,8 +1021,7 @@ static bool executeMoveToEndOfSentence(Frame* frame,
                                        EditorCommandSource,
                                        const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionForward,
-                             SentenceBoundary, true);
+                             DirectionForward, SentenceBoundary, true);
   return true;
 }
 
@@ -1052,8 +1030,7 @@ static bool executeMoveToEndOfSentenceAndModifySelection(Frame* frame,
                                                          EditorCommandSource,
                                                          const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionForward,
-                             SentenceBoundary, true);
+                             DirectionForward, SentenceBoundary, true);
   return true;
 }
 
@@ -1062,8 +1039,7 @@ static bool executeMoveToEndOfLine(Frame* frame,
                                    EditorCommandSource,
                                    const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionForward,
-                             LineBoundary, true);
+                             DirectionForward, LineBoundary, true);
   return true;
 }
 
@@ -1072,8 +1048,7 @@ static bool executeMoveToEndOfLineAndModifySelection(Frame* frame,
                                                      EditorCommandSource,
                                                      const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionForward,
-                             LineBoundary, true);
+                             DirectionForward, LineBoundary, true);
   return true;
 }
 
@@ -1082,8 +1057,7 @@ static bool executeMoveToEndOfParagraph(Frame* frame,
                                         EditorCommandSource,
                                         const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionForward,
-                             ParagraphBoundary, true);
+                             DirectionForward, ParagraphBoundary, true);
   return true;
 }
 
@@ -1092,8 +1066,7 @@ static bool executeMoveToEndOfParagraphAndModifySelection(Frame* frame,
                                                           EditorCommandSource,
                                                           const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionForward,
-                             ParagraphBoundary, true);
+                             DirectionForward, ParagraphBoundary, true);
   return true;
 }
 
@@ -1102,8 +1075,7 @@ static bool executeMoveParagraphBackwardAndModifySelection(Frame* frame,
                                                            EditorCommandSource,
                                                            const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionBackward,
-                             ParagraphGranularity, true);
+                             DirectionBackward, ParagraphGranularity, true);
   return true;
 }
 
@@ -1112,8 +1084,7 @@ static bool executeMoveParagraphForwardAndModifySelection(Frame* frame,
                                                           EditorCommandSource,
                                                           const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionForward,
-                             ParagraphGranularity, true);
+                             DirectionForward, ParagraphGranularity, true);
   return true;
 }
 
@@ -1122,8 +1093,7 @@ static bool executeMoveUp(Frame* frame,
                           EditorCommandSource,
                           const String&) {
   return frame->selection()->modify(SelectionController::AlterationMove,
-                                    SelectionController::DirectionBackward,
-                                    LineGranularity, true);
+                                    DirectionBackward, LineGranularity, true);
 }
 
 static bool executeMoveUpAndModifySelection(Frame* frame,
@@ -1131,8 +1101,7 @@ static bool executeMoveUpAndModifySelection(Frame* frame,
                                             EditorCommandSource,
                                             const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionBackward,
-                             LineGranularity, true);
+                             DirectionBackward, LineGranularity, true);
   return true;
 }
 
@@ -1141,8 +1110,7 @@ static bool executeMoveWordBackward(Frame* frame,
                                     EditorCommandSource,
                                     const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionBackward,
-                             WordGranularity, true);
+                             DirectionBackward, WordGranularity, true);
   return true;
 }
 
@@ -1151,8 +1119,7 @@ static bool executeMoveWordBackwardAndModifySelection(Frame* frame,
                                                       EditorCommandSource,
                                                       const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionBackward,
-                             WordGranularity, true);
+                             DirectionBackward, WordGranularity, true);
   return true;
 }
 
@@ -1161,8 +1128,7 @@ static bool executeMoveWordForward(Frame* frame,
                                    EditorCommandSource,
                                    const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionForward,
-                             WordGranularity, true);
+                             DirectionForward, WordGranularity, true);
   return true;
 }
 
@@ -1171,8 +1137,7 @@ static bool executeMoveWordForwardAndModifySelection(Frame* frame,
                                                      EditorCommandSource,
                                                      const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionForward,
-                             WordGranularity, true);
+                             DirectionForward, WordGranularity, true);
   return true;
 }
 
@@ -1180,8 +1145,7 @@ static bool executeMoveWordLeft(Frame* frame,
                                 Event*,
                                 EditorCommandSource,
                                 const String&) {
-  frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionLeft,
+  frame->selection()->modify(SelectionController::AlterationMove, DirectionLeft,
                              WordGranularity, true);
   return true;
 }
@@ -1191,8 +1155,7 @@ static bool executeMoveWordLeftAndModifySelection(Frame* frame,
                                                   EditorCommandSource,
                                                   const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionLeft,
-                             WordGranularity, true);
+                             DirectionLeft, WordGranularity, true);
   return true;
 }
 
@@ -1201,8 +1164,7 @@ static bool executeMoveWordRight(Frame* frame,
                                  EditorCommandSource,
                                  const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionRight,
-                             WordGranularity, true);
+                             DirectionRight, WordGranularity, true);
   return true;
 }
 
@@ -1211,8 +1173,7 @@ static bool executeMoveWordRightAndModifySelection(Frame* frame,
                                                    EditorCommandSource,
                                                    const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionRight,
-                             WordGranularity, true);
+                             DirectionRight, WordGranularity, true);
   return true;
 }
 
@@ -1220,9 +1181,8 @@ static bool executeMoveToLeftEndOfLine(Frame* frame,
                                        Event*,
                                        EditorCommandSource,
                                        const String&) {
-  frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionLeft, LineBoundary,
-                             true);
+  frame->selection()->modify(SelectionController::AlterationMove, DirectionLeft,
+                             LineBoundary, true);
   return true;
 }
 
@@ -1231,8 +1191,7 @@ static bool executeMoveToLeftEndOfLineAndModifySelection(Frame* frame,
                                                          EditorCommandSource,
                                                          const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionLeft, LineBoundary,
-                             true);
+                             DirectionLeft, LineBoundary, true);
   return true;
 }
 
@@ -1241,8 +1200,7 @@ static bool executeMoveToRightEndOfLine(Frame* frame,
                                         EditorCommandSource,
                                         const String&) {
   frame->selection()->modify(SelectionController::AlterationMove,
-                             SelectionController::DirectionRight, LineBoundary,
-                             true);
+                             DirectionRight, LineBoundary, true);
   return true;
 }
 
@@ -1251,8 +1209,7 @@ static bool executeMoveToRightEndOfLineAndModifySelection(Frame* frame,
                                                           EditorCommandSource,
                                                           const String&) {
   frame->selection()->modify(SelectionController::AlterationExtend,
-                             SelectionController::DirectionRight, LineBoundary,
-                             true);
+                             DirectionRight, LineBoundary, true);
   return true;
 }
 

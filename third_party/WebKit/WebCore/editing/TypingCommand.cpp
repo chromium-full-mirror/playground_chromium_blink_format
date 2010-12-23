@@ -509,13 +509,12 @@ void TypingCommand::deleteKeyPressed(TextGranularity granularity,
 
       SelectionController selection;
       selection.setSelection(endingSelection());
-      selection.modify(SelectionController::AlterationExtend,
-                       SelectionController::DirectionBackward, granularity);
+      selection.modify(SelectionController::AlterationExtend, DirectionBackward,
+                       granularity);
       if (killRing && selection.isCaret() &&
           granularity != CharacterGranularity)
         selection.modify(SelectionController::AlterationExtend,
-                         SelectionController::DirectionBackward,
-                         CharacterGranularity);
+                         DirectionBackward, CharacterGranularity);
 
       if (endingSelection().visibleStart().previous(true).isNull()) {
         // When the caret is at the start of the editable area in an empty list
@@ -549,7 +548,7 @@ void TypingCommand::deleteKeyPressed(TextGranularity granularity,
         // Extend the selection backward into the last cell, then deletion will
         // handle the move.
         selection.modify(SelectionController::AlterationExtend,
-                         SelectionController::DirectionBackward, granularity);
+                         DirectionBackward, granularity);
         // If the caret is just after a table, select the table and don't delete
         // anything.
       } else if (Node* table = isFirstPositionAfterTable(visibleStart)) {
@@ -640,13 +639,12 @@ void TypingCommand::forwardDeleteKeyPressed(TextGranularity granularity,
       // root editable element or at the start of a document.
       SelectionController selection;
       selection.setSelection(endingSelection());
-      selection.modify(SelectionController::AlterationExtend,
-                       SelectionController::DirectionForward, granularity);
+      selection.modify(SelectionController::AlterationExtend, DirectionForward,
+                       granularity);
       if (killRing && selection.isCaret() &&
           granularity != CharacterGranularity)
         selection.modify(SelectionController::AlterationExtend,
-                         SelectionController::DirectionForward,
-                         CharacterGranularity);
+                         DirectionForward, CharacterGranularity);
 
       Position downstreamEnd = endingSelection().end().downstream();
       VisiblePosition visibleEnd = endingSelection().visibleEnd();
@@ -668,8 +666,7 @@ void TypingCommand::forwardDeleteKeyPressed(TextGranularity granularity,
       if (granularity == ParagraphBoundary && selection.selection().isCaret() &&
           isEndOfParagraph(selection.selection().visibleEnd()))
         selection.modify(SelectionController::AlterationExtend,
-                         SelectionController::DirectionForward,
-                         CharacterGranularity);
+                         DirectionForward, CharacterGranularity);
 
       selectionToDelete = selection.selection();
       if (!startingSelection().isRange() ||

@@ -54,12 +54,6 @@ enum DirectionalityPolicy {
 class SelectionController : public Noncopyable {
  public:
   enum EAlteration { AlterationMove, AlterationExtend };
-  enum EDirection {
-    DirectionForward,
-    DirectionBackward,
-    DirectionRight,
-    DirectionLeft
-  };
   enum CursorAlignOnScroll {
     AlignCursorOnScrollIfNeeded,
     AlignCursorOnScrollAlways
@@ -121,7 +115,7 @@ class SelectionController : public Noncopyable {
   EAffinity affinity() const { return m_selection.affinity(); }
 
   bool modify(EAlteration,
-              EDirection,
+              SelectionDirection,
               TextGranularity,
               bool userTriggered = false);
   bool modify(EAlteration,
@@ -156,7 +150,7 @@ class SelectionController : public Noncopyable {
   void setCaretRectNeedsUpdate(bool flag = true);
 
   void setIsDirectional(bool);
-  void willBeModified(EAlteration, EDirection);
+  void willBeModified(EAlteration, SelectionDirection);
 
   bool isNone() const { return m_selection.isNone(); }
   bool isCaret() const { return m_selection.isCaret(); }

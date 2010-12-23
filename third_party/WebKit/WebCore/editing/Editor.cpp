@@ -313,7 +313,7 @@ bool Editor::isSelectTrailingWhitespaceEnabled() {
   return client() && client()->isSelectTrailingWhitespaceEnabled();
 }
 
-bool Editor::deleteWithDirection(SelectionController::EDirection direction,
+bool Editor::deleteWithDirection(SelectionDirection direction,
                                  TextGranularity granularity,
                                  bool killRing,
                                  bool isTypingAction) {
@@ -333,13 +333,13 @@ bool Editor::deleteWithDirection(SelectionController::EDirection direction,
     }
   } else {
     switch (direction) {
-      case SelectionController::DirectionForward:
-      case SelectionController::DirectionRight:
+      case DirectionForward:
+      case DirectionRight:
         TypingCommand::forwardDeleteKeyPressed(
             m_frame->document(), canSmartCopyOrDelete(), granularity, killRing);
         break;
-      case SelectionController::DirectionBackward:
-      case SelectionController::DirectionLeft:
+      case DirectionBackward:
+      case DirectionLeft:
         TypingCommand::deleteKeyPressed(
             m_frame->document(), canSmartCopyOrDelete(), granularity, killRing);
         break;
@@ -2284,8 +2284,7 @@ void Editor::markMisspellingsAfterTypingToWord(
     // Reset the charet one character further.
     frame()->selection()->moveTo(frame()->selection()->end());
     frame()->selection()->modify(SelectionController::AlterationMove,
-                                 SelectionController::DirectionForward,
-                                 CharacterGranularity);
+                                 DirectionForward, CharacterGranularity);
   }
 
   if (!isGrammarCheckingEnabled())
@@ -2644,15 +2643,13 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
       m_frame->selection()->moveTo(selectionRange->endPosition(), DOWNSTREAM);
       if (adjustSelectionForParagraphBoundaries)
         m_frame->selection()->modify(SelectionController::AlterationMove,
-                                     SelectionController::DirectionForward,
-                                     CharacterGranularity);
+                                     DirectionForward, CharacterGranularity);
     } else {
       // If this fails for any reason, the fallback is to go one position beyond
       // the last replacement
       m_frame->selection()->moveTo(m_frame->selection()->end());
       m_frame->selection()->modify(SelectionController::AlterationMove,
-                                   SelectionController::DirectionForward,
-                                   CharacterGranularity);
+                                   DirectionForward, CharacterGranularity);
     }
   }
 }
