@@ -28,6 +28,7 @@
 #include "config.h"
 #include "InputType.h"
 
+#include "BeforeTextInsertedEvent.h"
 #include "ButtonInputType.h"
 #include "CheckboxInputType.h"
 #include "ColorInputType.h"
@@ -262,30 +263,32 @@ String InputType::valueMissingText() const {
   return validationMessageValueMissingText();
 }
 
-bool InputType::handleClickEvent(MouseEvent*) {
-  return false;
+void InputType::handleClickEvent(MouseEvent*) {}
+
+void InputType::handleDOMActivateEvent(Event*) {}
+
+void InputType::handleKeydownEvent(KeyboardEvent*) {}
+
+void InputType::handleKeypressEvent(KeyboardEvent*) {}
+
+void InputType::handleKeyupEvent(KeyboardEvent*) {}
+
+void InputType::handleBeforeTextInsertedEvent(BeforeTextInsertedEvent* event) {
+  element()->handleBeforeTextInsertedEvent(event);
 }
 
-bool InputType::handleDOMActivateEvent(Event*) {
-  return false;
-}
+void InputType::handleWheelEvent(WheelEvent*) {}
 
-bool InputType::handleKeydownEvent(KeyboardEvent*) {
-  return false;
-}
-
-bool InputType::handleKeypressEvent(KeyboardEvent*) {
-  return false;
-}
-
-bool InputType::handleKeyupEvent(KeyboardEvent*) {
-  return false;
-}
+void InputType::forwardEvent(Event*) {}
 
 bool InputType::shouldSubmitImplicitly(Event* event) {
   return event->isKeyboardEvent() &&
          event->type() == eventNames().keypressEvent &&
          static_cast<KeyboardEvent*>(event)->charCode() == '\r';
+}
+
+PassRefPtr<HTMLFormElement> InputType::formForSubmission() const {
+  return element()->form();
 }
 
 RenderObject* InputType::createRenderer(RenderArena*,

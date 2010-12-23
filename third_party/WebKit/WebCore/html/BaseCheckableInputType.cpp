@@ -57,7 +57,7 @@ bool BaseCheckableInputType::appendFormData(FormDataList& encoding,
   return true;
 }
 
-bool BaseCheckableInputType::handleKeydownEvent(KeyboardEvent* event) {
+void BaseCheckableInputType::handleKeydownEvent(KeyboardEvent* event) {
   const String& key = event->keyIdentifier();
   if (key == "U+0020") {
     element()->setActive(true, true);
@@ -65,16 +65,13 @@ bool BaseCheckableInputType::handleKeydownEvent(KeyboardEvent* event) {
     // and the caller will only dispatch a keypress if we don't call
     // setDefaultHandled().
   }
-  return false;
 }
 
-bool BaseCheckableInputType::handleKeypressEvent(KeyboardEvent* event) {
+void BaseCheckableInputType::handleKeypressEvent(KeyboardEvent* event) {
   if (event->charCode() == ' ') {
     // Prevent scrolling down the page.
     event->setDefaultHandled();
-    return true;
   }
-  return false;
 }
 
 }  // namespace WebCore
