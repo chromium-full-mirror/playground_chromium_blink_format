@@ -104,7 +104,8 @@ AtomicStringKeyedMRUCache<RetainPtr<CFLocaleRef>>::createValueForNullKey() {
                    false, kCFAllocatorNull));
   RetainPtr<CFLocaleRef> locale(
       AdoptCF, CFLocaleCreate(kCFAllocatorDefault, cfLocaleIdentifier.get()));
-  return locale;
+
+  return CFStringIsHyphenationAvailableForLocale(locale.get()) ? locale : 0;
 }
 
 template <>
