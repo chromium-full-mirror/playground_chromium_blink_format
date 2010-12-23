@@ -113,6 +113,7 @@ WebPageProxy::WebPageProxy(WebContext* context,
       m_syncMimeTypePolicyAction(PolicyUse),
       m_syncMimeTypePolicyDownloadID(0),
       m_processingWheelEvent(false),
+      m_processingMouseMoveEvent(false),
       m_pageID(pageID),
       m_mainFrameHasCustomRepresentation(false) {
 #ifndef NDEBUG
@@ -561,6 +562,15 @@ void WebPageProxy::handleMouseEvent(const WebMouseEvent& event) {
   // should not indicate interaction.
   if (event.type() != WebEvent::MouseMove)
     process()->responsivenessTimer()->start();
+  else {
+    if (m_processingMouseMoveEvent) {
+      m_nextMouseMoveEvent = adoptPtr(new WebMouseEvent(event));
+      return;
+    }
+
+    m_processingMouseMoveEvent = true;
+  }
+
   process()->send(Messages::WebPage::MouseEvent(event), m_pageID);
 }
 
@@ -1894,6 +1904,12 @@ void WebPageProxy::didReceiveEvent(uint32_t opaqueType, bool handled) {
 
   switch (type) {
     case WebEvent::MouseMove:
+      m_processingMouseMoveEvent = false;
+      if (m_nextMouseMoveEvent) {
+        handleMouseEvent(*m_nextMouseMoveEvent);
+        m_nextWheelEvent = nullptr;
+      }
+      break;
     case WebEvent::MouseDown:
     case WebEvent::MouseUp:
       break;
@@ -1902,7 +1918,7 @@ void WebPageProxy::didReceiveEvent(uint32_t opaqueType, bool handled) {
       m_processingWheelEvent = false;
       if (m_nextWheelEvent) {
         handleWheelEvent(*m_nextWheelEvent);
-        m_nextWheelEvent.clear();
+        m_nextWheelEvent = nullptr;
       }
       break;
     }
