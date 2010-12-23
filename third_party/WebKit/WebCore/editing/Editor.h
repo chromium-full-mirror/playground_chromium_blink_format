@@ -186,9 +186,9 @@ class Editor {
   class Command {
    public:
     Command();
-    Command(PassRefPtr<Frame>,
-            const EditorInternalCommand*,
-            EditorCommandSource);
+    Command(const EditorInternalCommand*,
+            EditorCommandSource,
+            PassRefPtr<Frame>);
 
     bool execute(const String& parameter = String(),
                  Event* triggeringEvent = 0) const;
@@ -203,13 +203,15 @@ class Editor {
     bool isTextInsertion() const;
 
    private:
-    RefPtr<Frame> m_frame;
     const EditorInternalCommand* m_command;
     EditorCommandSource m_source;
+    RefPtr<Frame> m_frame;
   };
-  Command command(
-      const String& commandName);  // Default is CommandFromMenuOrKeyBinding.
+  Command command(const String& commandName);  // Command source is
+                                               // CommandFromMenuOrKeyBinding.
   Command command(const String& commandName, EditorCommandSource);
+  static bool commandIsSupportedFromMenuOrKeyBinding(
+      const String& commandName);  // Works without a frame.
 
   bool insertText(const String&, Event* triggeringEvent);
   bool insertTextWithoutSendingTextEvent(const String&,

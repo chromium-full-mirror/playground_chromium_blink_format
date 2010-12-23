@@ -66,7 +66,7 @@ using namespace HTMLNames;
 class EditorInternalCommand {
  public:
   bool (*execute)(Frame*, Event*, EditorCommandSource, const String&);
-  bool (*isSupported)(Frame*, EditorCommandSource);
+  bool (*isSupportedFromDOM)(Frame*);
   bool (*isEnabled)(Frame*, Event*, EditorCommandSource);
   TriState (*state)(Frame*, Event*);
   String (*value)(Frame*, Event*);
@@ -1494,51 +1494,25 @@ static bool executeCancelOperation(Frame* frame,
 
 // Supported functions
 
-static bool supported(Frame*, EditorCommandSource) {
+static bool supported(Frame*) {
   return true;
 }
 
-static bool supportedFromMenuOrKeyBinding(Frame*, EditorCommandSource source) {
-  return source == CommandFromMenuOrKeyBinding;
-}
-
-static bool supportedCopyCut(Frame* frame, EditorCommandSource source) {
-  switch (source) {
-    case CommandFromMenuOrKeyBinding:
-      return true;
-    case CommandFromDOM:
-    case CommandFromDOMWithUserInterface: {
-      Settings* settings = frame ? frame->settings() : 0;
-      return settings && settings->javaScriptCanAccessClipboard();
-    }
-  }
-  ASSERT_NOT_REACHED();
+static bool supportedFromMenuOrKeyBinding(Frame*) {
   return false;
 }
 
-static bool supportedPaste(Frame* frame, EditorCommandSource source) {
-  switch (source) {
-    case CommandFromMenuOrKeyBinding:
-      return true;
-    case CommandFromDOM:
-    case CommandFromDOMWithUserInterface: {
-      Settings* settings = frame ? frame->settings() : 0;
-      return settings && (settings->javaScriptCanAccessClipboard()
-                              ? settings->isDOMPasteAllowed()
-                              : 0);
-    }
-  }
-  ASSERT_NOT_REACHED();
-  return false;
+static bool supportedCopyCut(Frame* frame) {
+  Settings* settings = frame ? frame->settings() : 0;
+  return settings && settings->javaScriptCanAccessClipboard();
 }
 
-#if SUPPORT_AUTOCORRECTION_PANEL
-static bool supportedDismissCorrectionPanel(Frame* frame,
-                                            EditorCommandSource source) {
-  return supportedFromMenuOrKeyBinding(frame, source) &&
-         frame->editor()->isShowingCorrectionPanel();
+static bool supportedPaste(Frame* frame) {
+  Settings* settings = frame ? frame->settings() : 0;
+  return settings && (settings->javaScriptCanAccessClipboard()
+                          ? settings->isDOMPasteAllowed()
+                          : 0);
 }
-#endif
 
 // Enabled functions
 
@@ -1673,6 +1647,13 @@ static bool enabledTakeFindStringFromSelection(Frame* frame,
 static bool enabledUndo(Frame* frame, Event*, EditorCommandSource) {
   return frame->editor()->canUndo();
 }
+
+#if SUPPORT_AUTOCORRECTION_PANEL
+static bool enabledDismissCorrectionPanel(Frame* frame,
+                                          EditorCommandSource source) {
+  return frame->editor()->isShowingCorrectionPanel();
+}
+#endif
 
 // State functions
 
@@ -2222,12 +2203,6 @@ static const CommandMap& createCommandMap() {
      {executeSwapWithMark, supportedFromMenuOrKeyBinding,
       enabledVisibleSelectionAndMark, stateNone, valueNull, notTextInsertion,
       doNotAllowExecutionWhenDisabled}},
-#if PLATFORM(MAC)
-    {"TakeFindStringFromSelection",
-     {executeTakeFindStringFromSelection, supportedFromMenuOrKeyBinding,
-      enabledTakeFindStringFromSelection, stateNone, valueNull,
-      notTextInsertion, doNotAllowExecutionWhenDisabled}},
-#endif
     {"ToggleBold",
      {executeToggleBold, supportedFromMenuOrKeyBinding,
       enabledInRichlyEditableText, stateBold, valueNull, notTextInsertion,
@@ -2266,10 +2241,18 @@ static const CommandMap& createCommandMap() {
      {executeYankAndSelect, supportedFromMenuOrKeyBinding,
       enabledInEditableText, stateNone, valueNull, notTextInsertion,
       doNotAllowExecutionWhenDisabled}},
+
+#if PLATFORM(MAC)
+    {"TakeFindStringFromSelection",
+     {executeTakeFindStringFromSelection, supportedFromMenuOrKeyBinding,
+      enabledTakeFindStringFromSelection, stateNone, valueNull,
+      notTextInsertion, doNotAllowExecutionWhenDisabled}},
+#endif
+
 #if SUPPORT_AUTOCORRECTION_PANEL
     {"CancelOperation",
-     {executeCancelOperation, supportedDismissCorrectionPanel,
-      enabledInEditableText, stateNone, valueNull, notTextInsertion,
+     {executeCancelOperation, supportedFromMenuOrKeyBinding,
+      enabledDismissCorrectionPanel, stateNone, valueNull, notTextInsertion,
       doNotAllowExecutionWhenDisabled}},
 #endif
   };
@@ -2333,29 +2316,36 @@ static const CommandMap& createCommandMap() {
   return commandMap;
 }
 
+static const EditorInternalCommand* internalCommand(const String& commandName) {
+  static const CommandMap& commandMap = createCommandMap();
+  return commandMap.get(commandName);
+}
+
 Editor::Command Editor::command(const String& commandName) {
-  return command(commandName, CommandFromMenuOrKeyBinding);
+  return Command(internalCommand(commandName), CommandFromMenuOrKeyBinding,
+                 m_frame);
 }
 
 Editor::Command Editor::command(const String& commandName,
                                 EditorCommandSource source) {
-  if (commandName.isEmpty())
-    return Command();
-
-  static const CommandMap& commandMap = createCommandMap();
-  const EditorInternalCommand* internalCommand = commandMap.get(commandName);
-  return internalCommand ? Command(m_frame, internalCommand, source)
-                         : Command();
+  return Command(internalCommand(commandName), source, m_frame);
 }
 
-Editor::Command::Command() : m_command(0), m_source() {}
+bool Editor::commandIsSupportedFromMenuOrKeyBinding(const String& commandName) {
+  return internalCommand(commandName);
+}
 
-Editor::Command::Command(PassRefPtr<Frame> frame,
-                         const EditorInternalCommand* command,
-                         EditorCommandSource source)
-    : m_frame(frame), m_command(command), m_source(source) {
-  ASSERT(m_frame);
-  ASSERT(m_command);
+Editor::Command::Command() : m_command(0) {}
+
+Editor::Command::Command(const EditorInternalCommand* command,
+                         EditorCommandSource source,
+                         PassRefPtr<Frame> frame)
+    : m_command(command), m_source(source), m_frame(command ? frame : 0) {
+  // Use separate assertions so we can tell which bad thing happened.
+  if (!command)
+    ASSERT(!m_frame);
+  else
+    ASSERT(m_frame);
 }
 
 bool Editor::Command::execute(const String& parameter,
@@ -2376,7 +2366,17 @@ bool Editor::Command::execute(Event* triggeringEvent) const {
 }
 
 bool Editor::Command::isSupported() const {
-  return m_command && m_command->isSupported(m_frame.get(), m_source);
+  if (!m_command)
+    return false;
+  switch (m_source) {
+    case CommandFromMenuOrKeyBinding:
+      return true;
+    case CommandFromDOM:
+    case CommandFromDOMWithUserInterface:
+      return m_command->isSupportedFromDOM(m_frame.get());
+  }
+  ASSERT_NOT_REACHED();
+  return false;
 }
 
 bool Editor::Command::isEnabled(Event* triggeringEvent) const {
