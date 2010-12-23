@@ -366,6 +366,7 @@ bool decode(ArgumentDecoder* decoder, RetainPtr<CFNumberRef>& result) {
   if (!neededBufferSize || dataReference.size() != neededBufferSize)
     return false;
 
+  ASSERT(dataReference.data());
   CFNumberRef number = CFNumberCreate(0, numberType, dataReference.data());
   result.adoptCF(number);
 
@@ -406,8 +407,7 @@ bool decode(ArgumentDecoder* decoder, RetainPtr<CFStringRef>& result) {
     return false;
 
   CFStringRef string = CFStringCreateWithBytes(
-      0, dataReference.isEmpty() ? 0 : dataReference.data(),
-      dataReference.size(), encoding, false);
+      0, dataReference.data(), dataReference.size(), encoding, false);
   if (!string)
     return false;
 
