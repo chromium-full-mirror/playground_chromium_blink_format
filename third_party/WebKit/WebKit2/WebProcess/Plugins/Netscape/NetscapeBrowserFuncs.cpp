@@ -669,12 +669,14 @@ static void NPN_SetException(NPObject*, const NPUTF8* message) {
   NetscapePlugin::setException(message);
 }
 
-static void NPN_PushPopupsEnabledState(NPP instance, NPBool enabled) {
-  notImplemented();
+static void NPN_PushPopupsEnabledState(NPP npp, NPBool enabled) {
+  RefPtr<NetscapePlugin> plugin = NetscapePlugin::fromNPP(npp);
+  plugin->pushPopupsEnabledState(enabled);
 }
 
-static void NPN_PopPopupsEnabledState(NPP instance) {
-  notImplemented();
+static void NPN_PopPopupsEnabledState(NPP npp) {
+  RefPtr<NetscapePlugin> plugin = NetscapePlugin::fromNPP(npp);
+  plugin->popPopupsEnabledState();
 }
 
 static bool NPN_Enumerate(NPP,

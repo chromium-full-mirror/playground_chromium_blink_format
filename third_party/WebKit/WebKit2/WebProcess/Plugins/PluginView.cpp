@@ -741,8 +741,13 @@ void PluginView::performJavaScriptURLRequest(URLRequest* request) {
   // grab references to the plug-in here.
   RefPtr<Plugin> plugin = m_plugin;
 
+  bool oldAllowPopups = frame->script()->allowPopupsFromPlugin();
+  frame->script()->setAllowPopupsFromPlugin(request->allowPopups());
+
   ScriptValue result =
       m_pluginElement->document()->frame()->script()->executeScript(jsString);
+
+  frame->script()->setAllowPopupsFromPlugin(oldAllowPopups);
 
   // Check if evaluating the JavaScript destroyed the plug-in.
   if (!plugin->controller())
