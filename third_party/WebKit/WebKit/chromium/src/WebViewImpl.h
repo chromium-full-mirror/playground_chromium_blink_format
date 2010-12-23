@@ -373,7 +373,6 @@ class WebViewImpl : public WebView, public RefCounted<WebViewImpl> {
 
 #if USE(ACCELERATED_COMPOSITING)
   void setIsAcceleratedCompositingActive(bool);
-  void updateRootLayerContents(const WebCore::IntRect&);
   void doComposite();
   void doPixelReadbackToCanvas(WebCanvas*, const WebCore::IntRect&);
   void reallocateRenderer();
@@ -505,7 +504,6 @@ class WebViewImpl : public WebView, public RefCounted<WebViewImpl> {
   RefPtr<WebCore::Node> m_mouseCaptureNode;
 
 #if USE(ACCELERATED_COMPOSITING)
-  WebCore::IntRect m_rootLayerDirtyRect;
   WebCore::IntRect m_rootLayerScrollDamage;
   RefPtr<WebCore::LayerRendererChromium> m_layerRenderer;
   bool m_isAcceleratedCompositingActive;
