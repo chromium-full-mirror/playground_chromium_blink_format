@@ -308,8 +308,7 @@ void WKPageRunJavaScriptInMainFrame(WKPageRef pageRef,
                                     void* context,
                                     WKPageRunJavaScriptFunction callback) {
   toImpl(pageRef)->runJavaScriptInMainFrame(
-      toImpl(scriptRef)->string(),
-      ScriptReturnValueCallback::create(context, callback));
+      toImpl(scriptRef)->string(), StringCallback::create(context, callback));
 }
 
 #ifdef __BLOCKS__
@@ -334,7 +333,7 @@ void WKPageRenderTreeExternalRepresentation(
     void* context,
     WKPageRenderTreeExternalRepresentationFunction callback) {
   toImpl(pageRef)->getRenderTreeExternalRepresentation(
-      RenderTreeExternalRepresentationCallback::create(context, callback));
+      StringCallback::create(context, callback));
 }
 
 #ifdef __BLOCKS__
@@ -361,8 +360,8 @@ void WKPageGetSourceForFrame(WKPageRef pageRef,
                              WKFrameRef frameRef,
                              void* context,
                              WKPageGetSourceForFrameFunction callback) {
-  toImpl(pageRef)->getSourceForFrame(
-      toImpl(frameRef), FrameSourceCallback::create(context, callback));
+  toImpl(pageRef)->getSourceForFrame(toImpl(frameRef),
+                                     StringCallback::create(context, callback));
 }
 
 #ifdef __BLOCKS__
@@ -386,7 +385,7 @@ void WKPageGetContentsAsString(WKPageRef pageRef,
                                void* context,
                                WKPageGetContentsAsStringFunction callback) {
   toImpl(pageRef)->getContentsAsString(
-      ContentsAsStringCallback::create(context, callback));
+      StringCallback::create(context, callback));
 }
 
 #ifdef __BLOCKS__
