@@ -174,6 +174,7 @@ static inline ShadowData* blendFunc(const AnimationBase* anim,
                         blendFunc(anim, from->blur(), to->blur(), progress),
                         blendFunc(anim, from->spread(), to->spread(), progress),
                         blendFunc(anim, from->style(), to->style(), progress),
+                        from->isWebkitBoxShadow(),
                         blendFunc(anim, from->color(), to->color(), progress));
 }
 
@@ -413,7 +414,9 @@ class PropertyWrapperShadow : public PropertyWrapperBase {
                      double progress) const {
     const ShadowData* shadowA = (a->*m_getter)();
     const ShadowData* shadowB = (b->*m_getter)();
-    ShadowData defaultShadowData(0, 0, 0, 0, Normal, Color::transparent);
+    ShadowData defaultShadowData(0, 0, 0, 0, Normal,
+                                 property() == CSSPropertyWebkitBoxShadow,
+                                 Color::transparent);
 
     ShadowData* newShadowData = 0;
     ShadowData* lastShadow = 0;
@@ -886,6 +889,9 @@ void AnimationBase::ensurePropertyMap() {
         CSSPropertyOutlineColor, &RenderStyle::outlineColor,
         &RenderStyle::setOutlineColor));
 
+    gPropertyWrappers->append(
+        new PropertyWrapperShadow(CSSPropertyBoxShadow, &RenderStyle::boxShadow,
+                                  &RenderStyle::setBoxShadow));
     gPropertyWrappers->append(new PropertyWrapperShadow(
         CSSPropertyWebkitBoxShadow, &RenderStyle::boxShadow,
         &RenderStyle::setBoxShadow));

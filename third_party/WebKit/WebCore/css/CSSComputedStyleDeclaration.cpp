@@ -65,21 +65,21 @@ static const int computedProperties[] = {
     CSSPropertyBorderRightStyle, CSSPropertyBorderRightWidth,
     CSSPropertyBorderTopColor, CSSPropertyBorderTopLeftRadius,
     CSSPropertyBorderTopRightRadius, CSSPropertyBorderTopStyle,
-    CSSPropertyBorderTopWidth, CSSPropertyBottom, CSSPropertyBoxSizing,
-    CSSPropertyCaptionSide, CSSPropertyClear, CSSPropertyClip, CSSPropertyColor,
-    CSSPropertyCursor, CSSPropertyDirection, CSSPropertyDisplay,
-    CSSPropertyEmptyCells, CSSPropertyFloat, CSSPropertyFontFamily,
-    CSSPropertyFontSize, CSSPropertyFontStyle, CSSPropertyFontVariant,
-    CSSPropertyFontWeight, CSSPropertyHeight, CSSPropertyLeft,
-    CSSPropertyLetterSpacing, CSSPropertyLineHeight, CSSPropertyListStyleImage,
-    CSSPropertyListStylePosition, CSSPropertyListStyleType,
-    CSSPropertyMarginBottom, CSSPropertyMarginLeft, CSSPropertyMarginRight,
-    CSSPropertyMarginTop, CSSPropertyMaxHeight, CSSPropertyMaxWidth,
-    CSSPropertyMinHeight, CSSPropertyMinWidth, CSSPropertyOpacity,
-    CSSPropertyOrphans, CSSPropertyOutlineColor, CSSPropertyOutlineStyle,
-    CSSPropertyOutlineWidth, CSSPropertyOverflowX, CSSPropertyOverflowY,
-    CSSPropertyPaddingBottom, CSSPropertyPaddingLeft, CSSPropertyPaddingRight,
-    CSSPropertyPaddingTop, CSSPropertyPageBreakAfter,
+    CSSPropertyBorderTopWidth, CSSPropertyBottom, CSSPropertyBoxShadow,
+    CSSPropertyBoxSizing, CSSPropertyCaptionSide, CSSPropertyClear,
+    CSSPropertyClip, CSSPropertyColor, CSSPropertyCursor, CSSPropertyDirection,
+    CSSPropertyDisplay, CSSPropertyEmptyCells, CSSPropertyFloat,
+    CSSPropertyFontFamily, CSSPropertyFontSize, CSSPropertyFontStyle,
+    CSSPropertyFontVariant, CSSPropertyFontWeight, CSSPropertyHeight,
+    CSSPropertyLeft, CSSPropertyLetterSpacing, CSSPropertyLineHeight,
+    CSSPropertyListStyleImage, CSSPropertyListStylePosition,
+    CSSPropertyListStyleType, CSSPropertyMarginBottom, CSSPropertyMarginLeft,
+    CSSPropertyMarginRight, CSSPropertyMarginTop, CSSPropertyMaxHeight,
+    CSSPropertyMaxWidth, CSSPropertyMinHeight, CSSPropertyMinWidth,
+    CSSPropertyOpacity, CSSPropertyOrphans, CSSPropertyOutlineColor,
+    CSSPropertyOutlineStyle, CSSPropertyOutlineWidth, CSSPropertyOverflowX,
+    CSSPropertyOverflowY, CSSPropertyPaddingBottom, CSSPropertyPaddingLeft,
+    CSSPropertyPaddingRight, CSSPropertyPaddingTop, CSSPropertyPageBreakAfter,
     CSSPropertyPageBreakBefore, CSSPropertyPageBreakInside,
     CSSPropertyPointerEvents, CSSPropertyPosition, CSSPropertyResize,
     CSSPropertyRight, CSSPropertySpeak, CSSPropertyTableLayout,
@@ -988,6 +988,7 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     }
     case CSSPropertyWebkitBoxReflect:
       return valueForReflection(style->boxReflect(), style.get());
+    case CSSPropertyBoxShadow:
     case CSSPropertyWebkitBoxShadow:
       return valueForShadow(style->boxShadow(), propertyID, style.get());
     case CSSPropertyCaptionSide:
