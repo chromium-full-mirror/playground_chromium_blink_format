@@ -59,6 +59,7 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
  public:
   typedef HashMap<uint64_t, RefPtr<WebPageProxy>> WebPageProxyMap;
   typedef WebPageProxyMap::const_iterator::Values pages_const_iterator;
+  typedef HashMap<uint64_t, RefPtr<WebFrameProxy>> WebFrameProxyMap;
   typedef HashMap<uint64_t, RefPtr<WebBackForwardListItem>>
       WebBackForwardListItemMap;
 
@@ -107,6 +108,7 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
   bool canSendMessage() const { return isValid() || isLaunching(); }
 
   WebFrameProxy* webFrame(uint64_t) const;
+  bool canCreateFrame(uint64_t frameID) const;
   void frameCreated(uint64_t, WebFrameProxy*);
   void didDestroyFrame(uint64_t);
   void disconnectFramesFromPage(WebPageProxy*);  // Including main frame.
@@ -169,9 +171,8 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
   WebContext* m_context;
 
   WebPageProxyMap m_pageMap;
+  WebFrameProxyMap m_frameMap;
   WebBackForwardListItemMap m_backForwardListItemMap;
-
-  HashMap<uint64_t, RefPtr<WebFrameProxy>> m_frameMap;
 };
 
 template <typename E, typename T>

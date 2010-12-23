@@ -57,6 +57,15 @@ class MessageID;
 
 enum SyncReplyMode { AutomaticReply, ManualReply };
 
+#define MESSAGE_CHECK_BASE(assertion, connection)              \
+  do                                                           \
+    if (!(assertion)) {                                        \
+      ASSERT(assertion);                                       \
+      (connection)->markCurrentlyDispatchedMessageAsInvalid(); \
+      return;                                                  \
+    }                                                          \
+  while (0)
+
 class Connection : public ThreadSafeShared<Connection> {
  public:
   class MessageReceiver {
@@ -115,6 +124,7 @@ class Connection : public ThreadSafeShared<Connection> {
 
   bool open();
   void invalidate();
+  void markCurrentlyDispatchedMessageAsInvalid();
 
   // FIXME: This variant of send is deprecated, all clients should move to the
   // overload that takes a message.
@@ -216,6 +226,9 @@ class Connection : public ThreadSafeShared<Connection> {
   bool m_isConnected;
   WorkQueue m_connectionQueue;
   RunLoop* m_clientRunLoop;
+
+  uint32_t m_inDispatchMessageCount;
+  bool m_didReceiveInvalidMessage;
 
   // Incoming messages.
   typedef Message<ArgumentDecoder> IncomingMessage;
