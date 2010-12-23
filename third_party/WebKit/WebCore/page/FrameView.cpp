@@ -2141,13 +2141,6 @@ void FrameView::paintContents(GraphicsContext* p, const IntRect& rect) {
   }
 #endif
 
-  ASSERT(!m_isPainting);
-
-  m_isPainting = true;
-
-  // m_nodeToDraw is used to draw only one element (and its descendants)
-  RenderObject* eltRenderer = m_nodeToDraw ? m_nodeToDraw->renderer() : 0;
-
   PaintBehavior oldPaintBehavior = m_paintBehavior;
   if (m_paintBehavior == PaintBehaviorNormal)
     document->markers()->invalidateRenderedRectsForMarkersInRect(rect);
@@ -2155,11 +2148,26 @@ void FrameView::paintContents(GraphicsContext* p, const IntRect& rect) {
   if (document->printing())
     m_paintBehavior |= PaintBehaviorFlattenCompositingLayers;
 
+  bool flatteningPaint =
+      m_paintBehavior & PaintBehaviorFlattenCompositingLayers;
+  bool isRootFrame = !document->ownerElement();
+  if (flatteningPaint && isRootFrame)
+    notifyWidgetsInAllFrames(WillPaintFlattened);
+
+  ASSERT(!m_isPainting);
+  m_isPainting = true;
+
+  // m_nodeToDraw is used to draw only one element (and its descendants)
+  RenderObject* eltRenderer = m_nodeToDraw ? m_nodeToDraw->renderer() : 0;
+
   contentRenderer->layer()->paint(p, rect, m_paintBehavior, eltRenderer);
 
-  m_paintBehavior = oldPaintBehavior;
-
   m_isPainting = false;
+
+  if (flatteningPaint && isRootFrame)
+    notifyWidgetsInAllFrames(DidPaintFlattened);
+
+  m_paintBehavior = oldPaintBehavior;
   m_lastPaintTime = currentTime();
 
 #if ENABLE(DASHBOARD_SUPPORT)
@@ -2490,6 +2498,14 @@ bool FrameView::isFlippedDocument() const {
   if (!renderView)
     return false;
   return renderView->style()->isFlippedBlocksWritingMode();
+}
+
+void FrameView::notifyWidgetsInAllFrames(WidgetNotification notification) {
+  for (Frame* frame = m_frame.get(); frame;
+       frame = frame->tree()->traverseNext(m_frame.get())) {
+    if (RenderView* root = frame->contentRenderer())
+      root->notifyWidgets(notification);
+  }
 }
 
 }  // namespace WebCore

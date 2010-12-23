@@ -113,6 +113,8 @@ class RenderView : public RenderBlock {
   void addWidget(RenderWidget*);
   void removeWidget(RenderWidget*);
 
+  void notifyWidgets(WidgetNotification);
+
   // layoutDelta is used transiently during layout to store how far an object
   // has moved from its
   // last layout location, in order to repaint correctly.
@@ -239,6 +241,9 @@ class RenderView : public RenderBlock {
     m_layoutState = state->m_next;
     state->destroy(renderArena());
   }
+
+  size_t getRetainedWidgets(Vector<RenderWidget*>&);
+  void releaseWidgets(Vector<RenderWidget*>&);
 
   friend class LayoutStateMaintainer;
 

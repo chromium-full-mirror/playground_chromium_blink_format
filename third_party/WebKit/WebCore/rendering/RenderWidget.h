@@ -24,10 +24,9 @@
 
 #include "OverlapTestRequestClient.h"
 #include "RenderReplaced.h"
+#include "Widget.h"
 
 namespace WebCore {
-
-class Widget;
 
 class RenderWidget : public RenderReplaced, private OverlapTestRequestClient {
  public:
@@ -43,6 +42,8 @@ class RenderWidget : public RenderReplaced, private OverlapTestRequestClient {
   IntRect windowClipRect() const;
 
   void showSubstituteImage(PassRefPtr<Image>);
+
+  void notifyWidget(WidgetNotification);
 
   static void suspendWidgetHierarchyUpdates();
   static void resumeWidgetHierarchyUpdates();

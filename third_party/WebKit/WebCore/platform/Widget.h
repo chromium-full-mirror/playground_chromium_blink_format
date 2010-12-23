@@ -110,6 +110,8 @@ class PlatformMouseEvent;
 class ScrollView;
 class WidgetPrivate;
 
+enum WidgetNotification { WillPaintFlattened, DidPaintFlattened };
+
 // The Widget class serves as a base class for three kinds of objects:
 // (1) Scrollable areas (ScrollView)
 // (2) Scrollbars (Scrollbar)
@@ -200,6 +202,8 @@ class Widget : public RefCounted<Widget> {
   ScrollView* root() const;
 
   virtual void handleEvent(Event*) {}
+
+  virtual void notifyWidget(WidgetNotification) {}
 
   // It is important for cross-platform code to realize that Mac has flipped
   // coordinates.  Therefore any code
