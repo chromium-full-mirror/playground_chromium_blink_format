@@ -162,6 +162,18 @@ PassRefPtr<WebKitCSSMatrix> WebKitCSSMatrix::rotateAxisAngle(
       TransformationMatrix(m_matrix).rotate3d(x, y, z, angle));
 }
 
+PassRefPtr<WebKitCSSMatrix> WebKitCSSMatrix::skewX(double angle) const {
+  if (isnan(angle))
+    angle = 0;
+  return WebKitCSSMatrix::create(TransformationMatrix(m_matrix).skewX(angle));
+}
+
+PassRefPtr<WebKitCSSMatrix> WebKitCSSMatrix::skewY(double angle) const {
+  if (isnan(angle))
+    angle = 0;
+  return WebKitCSSMatrix::create(TransformationMatrix(m_matrix).skewY(angle));
+}
+
 String WebKitCSSMatrix::toString() const {
   // FIXME - Need to ensure valid CSS floating point values
   // (https://bugs.webkit.org/show_bug.cgi?id=20674)
