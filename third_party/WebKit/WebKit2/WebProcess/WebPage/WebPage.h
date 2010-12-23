@@ -277,6 +277,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
     return m_sandboxExtensionTracker;
   }
 
+  static void getLocationAndLengthFromRange(WebCore::Range*,
+                                            uint64_t& location,
+                                            uint64_t& length);
+
 #if PLATFORM(MAC)
   void sendComplexTextInputToPlugin(uint64_t pluginComplexTextInputIdentifier,
                                     const String& textInput);
@@ -286,10 +290,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void firstRectForCharacterRange(uint64_t location,
                                   uint64_t length,
                                   WebCore::IntRect& resultRect);
-  static void convertRangeToPlatformRange(WebCore::Frame* frame,
-                                          WebCore::Range* range,
-                                          uint64_t& location,
-                                          uint64_t& length);
 #elif PLATFORM(WIN)
   void confirmComposition(const String& compositionString);
   void setComposition(
