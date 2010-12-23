@@ -343,7 +343,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
       CoreIPC::ArgumentEncoder*);
 
   void didCreateMainFrame(uint64_t frameID);
-  void didCreateSubFrame(uint64_t frameID);
+  void didCreateSubframe(uint64_t frameID, uint64_t parentFrameID);
+  void didSaveFrameToPageCache(uint64_t frameID);
+  void didRestoreFrameFromPageCache(uint64_t frameID, uint64_t parentFrameID);
 
   void didStartProvisionalLoadForFrame(
       uint64_t frameID,

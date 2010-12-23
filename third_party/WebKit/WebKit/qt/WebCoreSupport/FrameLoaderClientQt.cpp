@@ -300,6 +300,10 @@ void FrameLoaderClientQt::transitionToCommittedForNewPage() {
       IntRect(IntPoint::zero(), currentVisibleContentSize));
 }
 
+void FrameLoaderClientQt::didSaveToPageCache() {}
+
+void FrameLoaderClientQt::didRestoreFromPageCache() {}
+
 void FrameLoaderClientQt::dispatchDidBecomeFrameset(bool) {}
 
 void FrameLoaderClientQt::makeRepresentation(DocumentLoader*) {

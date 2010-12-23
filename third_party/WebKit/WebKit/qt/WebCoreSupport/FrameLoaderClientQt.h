@@ -232,6 +232,9 @@ class FrameLoaderClientQt : public QObject, public FrameLoaderClient {
   virtual void transitionToCommittedFromCachedFrame(WebCore::CachedFrame*);
   virtual void transitionToCommittedForNewPage();
 
+  virtual void didSaveToPageCache();
+  virtual void didRestoreFromPageCache();
+
   virtual void dispatchDidBecomeFrameset(bool);
 
   virtual bool canCachePage() const;

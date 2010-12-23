@@ -786,6 +786,10 @@ void WebFrameLoaderClient::transitionToCommittedForNewPage() {
                    IntSize(), false);
 }
 
+void WebFrameLoaderClient::didSaveToPageCache() {}
+
+void WebFrameLoaderClient::didRestoreFromPageCache() {}
+
 void WebFrameLoaderClient::dispatchDidBecomeFrameset(bool) {}
 
 bool WebFrameLoaderClient::canCachePage() const {

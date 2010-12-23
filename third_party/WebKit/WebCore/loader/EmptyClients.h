@@ -426,6 +426,9 @@ class EmptyFrameLoaderClient : public FrameLoaderClient, public Noncopyable {
   virtual void transitionToCommittedFromCachedFrame(CachedFrame*) {}
   virtual void transitionToCommittedForNewPage() {}
 
+  virtual void didSaveToPageCache() {}
+  virtual void didRestoreFromPageCache() {}
+
   virtual void dispatchDidBecomeFrameset(bool) {}
 
   virtual void updateGlobalHistory() {}

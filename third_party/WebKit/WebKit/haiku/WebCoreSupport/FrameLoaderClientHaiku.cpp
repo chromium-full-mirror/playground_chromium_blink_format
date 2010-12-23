@@ -811,6 +811,10 @@ void FrameLoaderClientHaiku::transitionToCommittedForNewPage() {
                                        owner->scrollingMode());
 }
 
+void FrameLoaderClientHaiku::didSaveToPageCache() {}
+
+void FrameLoaderClientHaiku::didRestoreFromPageCache() {}
+
 void FrameLoaderClientHaiku::dispatchDidBecomeFrameset(bool) {}
 
 }  // namespace WebCore
