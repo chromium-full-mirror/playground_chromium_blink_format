@@ -194,7 +194,7 @@ void InspectorCSSAgent::getStylesForNode2(long nodeId,
       element,
       true);  // Support the viewing of :visited information in computed style.
   RefPtr<InspectorStyle> computedInspectorStyle =
-      InspectorStyle::create(InspectorCSSId(), computedStyleInfo.get(), 0);
+      InspectorStyle::create(InspectorCSSId(), computedStyleInfo, 0);
   resultObject->setObject("computedStyle",
                           computedInspectorStyle->buildObjectForStyle());
 
@@ -275,7 +275,7 @@ void InspectorCSSAgent::getComputedStyleForNode2(
   RefPtr<CSSComputedStyleDeclaration> computedStyleInfo =
       computedStyle(element, true);
   RefPtr<InspectorStyle> inspectorStyle =
-      InspectorStyle::create(InspectorCSSId(), computedStyleInfo.get(), 0);
+      InspectorStyle::create(InspectorCSSId(), computedStyleInfo, 0);
   *style = inspectorStyle->buildObjectForStyle();
 }
 
