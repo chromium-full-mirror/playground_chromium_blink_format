@@ -69,7 +69,8 @@ class CharacterData : public Node {
   virtual bool offsetInCharacters() const;
   void setDataAndUpdate(PassRefPtr<StringImpl>,
                         unsigned offsetOfReplacedData,
-                        unsigned lengthOfReplacedData);
+                        unsigned oldLength,
+                        unsigned newLength);
   void updateRenderer(unsigned offsetOfReplacedData,
                       unsigned lengthOfReplacedData);
   void checkCharDataOperation(unsigned offset, ExceptionCode&);
