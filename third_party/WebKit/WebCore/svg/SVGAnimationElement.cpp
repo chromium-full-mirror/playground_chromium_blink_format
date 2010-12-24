@@ -340,7 +340,8 @@ void SVGAnimationElement::setTargetAttributeAnimatedValue(const String& value) {
   for (HashSet<SVGElementInstance*>::const_iterator it = instances.begin();
        it != end; ++it) {
     SVGElement* shadowTreeElement = (*it)->shadowTreeElement();
-    ASSERT(shadowTreeElement);
+    if (!shadowTreeElement)
+      continue;
     if (isCSS)
       shadowTreeElement->style()->setProperty(attributeName, value, "", ec);
     else
