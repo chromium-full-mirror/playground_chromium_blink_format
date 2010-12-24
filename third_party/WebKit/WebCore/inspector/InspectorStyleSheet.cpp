@@ -140,6 +140,8 @@ InspectorStyle::InspectorStyle(const InspectorCSSId& styleId,
   ASSERT(m_style);
 }
 
+InspectorStyle::~InspectorStyle() {}
+
 PassRefPtr<InspectorObject> InspectorStyle::buildObjectForStyle() const {
   RefPtr<InspectorObject> result = InspectorObject::create();
   if (!m_styleId.isEmpty())

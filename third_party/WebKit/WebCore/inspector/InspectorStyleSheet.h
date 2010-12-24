@@ -118,6 +118,7 @@ class InspectorStyle : public RefCounted<InspectorStyle> {
       const InspectorCSSId& styleId,
       PassRefPtr<CSSStyleDeclaration> style,
       InspectorStyleSheet* parentStyleSheet);
+  virtual ~InspectorStyle();
 
   CSSStyleDeclaration* cssStyle() const { return m_style.get(); }
   PassRefPtr<InspectorObject> buildObjectForStyle() const;
