@@ -133,6 +133,10 @@ class ChromeClientEfl : public ChromeClient {
   virtual void showContextMenu() {}
 #endif
 
+#if ENABLE(TOUCH_EVENTS)
+  virtual void needTouchEvents(bool) {}
+#endif
+
   virtual void runOpenPanel(Frame*, PassRefPtr<FileChooser>);
   virtual void chooseIconForFiles(const Vector<String>&, FileChooser*);
   virtual void formStateDidChange(const Node*);
