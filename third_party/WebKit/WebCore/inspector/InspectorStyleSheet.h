@@ -260,6 +260,7 @@ class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
   InspectorStyleSheetForInlineStyle(const String& id,
                                     Element* element,
                                     const String& origin);
+  void didModifyElementAttribute();
   virtual bool text(String* result) const;
   virtual CSSStyleDeclaration* styleForId(const InspectorCSSId& id) const {
     ASSERT_UNUSED(id, !id.ordinal());
@@ -289,6 +290,9 @@ class InspectorStyleSheetForInlineStyle : public InspectorStyleSheet {
   Element* m_element;
   RefPtr<CSSRuleSourceData> m_ruleSourceData;
   RefPtr<InspectorStyle> m_inspectorStyle;
+
+  // Contains "style" attribute value and should always be up-to-date.
+  String m_styleText;
 };
 
 #endif
