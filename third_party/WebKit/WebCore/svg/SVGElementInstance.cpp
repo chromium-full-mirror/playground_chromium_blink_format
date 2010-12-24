@@ -101,7 +101,8 @@ void SVGElementInstance::invalidateAllInstancesOfElement(SVGElement* element) {
   for (HashSet<SVGElementInstance*>::const_iterator it = set.begin(); it != end;
        ++it) {
     ASSERT((*it)->correspondingElement() == element);
-    (*it)->correspondingUseElement()->invalidateShadowTree();
+    if (SVGUseElement* element = (*it)->correspondingUseElement())
+      element->invalidateShadowTree();
   }
 
   // Be sure to rebuild use trees, if needed

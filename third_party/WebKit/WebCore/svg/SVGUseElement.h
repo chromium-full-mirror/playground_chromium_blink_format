@@ -78,6 +78,7 @@ class SVGUseElement : public SVGStyledTransformableElement,
   friend class RenderSVGShadowTreeRootContainer;
   bool isPendingResource() const { return m_isPendingResource; }
   void buildShadowAndInstanceTree(SVGShadowTreeRootElement*);
+  void detachInstance();
 
   virtual bool selfHasRelativeLengths() const;
 
