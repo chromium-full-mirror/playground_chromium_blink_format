@@ -993,7 +993,8 @@ bool CSSStyleSelector::SelectorChecker::checkSelector(CSSSelector* sel,
 
 static const unsigned cStyleSearchThreshold = 10;
 
-Node* CSSStyleSelector::locateCousinList(Element* parent, unsigned depth) {
+Node* CSSStyleSelector::locateCousinList(Element* parent,
+                                         unsigned depth) const {
   if (parent && parent->isStyledElement()) {
     StyledElement* p = static_cast<StyledElement*>(parent);
     if (!p->inlineStyleDecl() && !p->hasID()) {
@@ -1021,7 +1022,7 @@ Node* CSSStyleSelector::locateCousinList(Element* parent, unsigned depth) {
   return 0;
 }
 
-bool CSSStyleSelector::canShareStyleWithElement(Node* n) {
+bool CSSStyleSelector::canShareStyleWithElement(Node* n) const {
   if (n->isStyledElement()) {
     StyledElement* s = static_cast<StyledElement*>(n);
     RenderStyle* style = s->renderStyle();
@@ -1118,7 +1119,7 @@ bool CSSStyleSelector::canShareStyleWithElement(Node* n) {
   return false;
 }
 
-ALWAYS_INLINE RenderStyle* CSSStyleSelector::locateSharedStyle() {
+ALWAYS_INLINE RenderStyle* CSSStyleSelector::locateSharedStyle() const {
   if (m_styledElement && !m_styledElement->inlineStyleDecl() &&
       !m_styledElement->hasID() &&
       !m_styledElement->document()->usesSiblingRules()) {
@@ -2350,6 +2351,7 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
     bool isSubSelector,
     RenderStyle* elementStyle,
     RenderStyle* elementParentStyle) const {
+  ASSERT(e);
   if (!e)
     return false;
 
@@ -6449,13 +6451,13 @@ bool CSSStyleSelector::pageSizeFromName(CSSPrimitiveValue* pageSizeName,
   return true;
 }
 
-Length CSSStyleSelector::mmLength(double mm) {
+Length CSSStyleSelector::mmLength(double mm) const {
   return Length(CSSPrimitiveValue::create(mm, CSSPrimitiveValue::CSS_MM)
                     ->computeLengthIntForLength(style(), m_rootElementStyle),
                 Fixed);
 }
 
-Length CSSStyleSelector::inchLength(double inch) {
+Length CSSStyleSelector::inchLength(double inch) const {
   return Length(CSSPrimitiveValue::create(inch, CSSPrimitiveValue::CSS_IN)
                     ->computeLengthIntForLength(style(), m_rootElementStyle),
                 Fixed);
@@ -7254,7 +7256,7 @@ static Color colorForCSSValue(int cssValueId) {
 }
 
 Color CSSStyleSelector::getColorFromPrimitiveValue(
-    CSSPrimitiveValue* primitiveValue) {
+    CSSPrimitiveValue* primitiveValue) const {
   Color col;
   int ident = primitiveValue->getIdent();
   if (ident) {
@@ -7277,7 +7279,8 @@ Color CSSStyleSelector::getColorFromPrimitiveValue(
   return col;
 }
 
-bool CSSStyleSelector::hasSelectorForAttribute(const AtomicString& attrname) {
+bool CSSStyleSelector::hasSelectorForAttribute(
+    const AtomicString& attrname) const {
   return m_selectorAttrs.contains(attrname.impl());
 }
 
