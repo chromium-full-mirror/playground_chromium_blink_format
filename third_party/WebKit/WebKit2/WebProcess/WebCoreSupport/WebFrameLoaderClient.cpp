@@ -158,7 +158,7 @@ void WebFrameLoaderClient::dispatchWillSendRequest(
 bool WebFrameLoaderClient::shouldUseCredentialStorage(
     DocumentLoader*,
     unsigned long identifier) {
-  return true;
+  return false;
 }
 
 void WebFrameLoaderClient::dispatchDidReceiveAuthenticationChallenge(
