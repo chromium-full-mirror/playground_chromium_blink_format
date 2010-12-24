@@ -85,6 +85,8 @@ class RenderThemeGtk : public RenderTheme {
 
 #if ENABLE(VIDEO)
   virtual String extraMediaControlsStyleSheet();
+  virtual String formatMediaControlsCurrentTime(float currentTime,
+                                                float duration) const;
 #endif
 
   void getIndicatorMetrics(ControlPart,
@@ -206,6 +208,9 @@ class RenderThemeGtk : public RenderTheme {
                                      const PaintInfo&,
                                      const IntRect&);
   virtual bool paintMediaSliderThumb(RenderObject*,
+                                     const PaintInfo&,
+                                     const IntRect&);
+  virtual bool paintMediaCurrentTime(RenderObject*,
                                      const PaintInfo&,
                                      const IntRect&);
 #endif

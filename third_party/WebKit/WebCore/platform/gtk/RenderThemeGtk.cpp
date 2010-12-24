@@ -1079,6 +1079,21 @@ bool RenderThemeGtk::paintMediaSliderThumb(RenderObject* o,
                                      m_sliderThumbColor, ColorSpaceDeviceRGB);
   return false;
 }
+
+String RenderThemeGtk::formatMediaControlsCurrentTime(float currentTime,
+                                                      float duration) const {
+  return formatMediaControlsTime(currentTime) + " / " +
+         formatMediaControlsTime(duration);
+}
+
+bool RenderThemeGtk::paintMediaCurrentTime(RenderObject* renderObject,
+                                           const PaintInfo& paintInfo,
+                                           const IntRect& rect) {
+  GraphicsContext* context = paintInfo.context;
+
+  context->fillRect(FloatRect(rect), m_panelColor, ColorSpaceDeviceRGB);
+  return false;
+}
 #endif
 
 #if ENABLE(PROGRESS_TAG)
