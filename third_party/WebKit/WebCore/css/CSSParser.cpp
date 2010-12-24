@@ -4853,6 +4853,7 @@ bool CSSParser::parseBorderRadius(int propId, bool important) {
   if (num > 9)
     return false;
 
+  ShorthandScope scope(this, propId);
   RefPtr<CSSPrimitiveValue> radii[2][4];
 
   unsigned indexAfterSlash = 0;
@@ -4899,6 +4900,7 @@ bool CSSParser::parseBorderRadius(int propId, bool important) {
   } else
     completeBorderRadii(radii[1]);
 
+  m_implicitShorthand = true;
   addProperty(CSSPropertyBorderTopLeftRadius,
               CSSPrimitiveValue::create(
                   Pair::create(radii[0][0].release(), radii[1][0].release())),
@@ -4915,6 +4917,7 @@ bool CSSParser::parseBorderRadius(int propId, bool important) {
               CSSPrimitiveValue::create(
                   Pair::create(radii[0][3].release(), radii[1][3].release())),
               important);
+  m_implicitShorthand = false;
   return true;
 }
 
