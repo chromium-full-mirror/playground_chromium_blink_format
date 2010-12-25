@@ -39,41 +39,56 @@ namespace WebKit {
 #define FOR_EACH_WEBKIT_BOOL_PREFERENCE(macro)                                 \
   macro(JavaScriptEnabled, javaScriptEnabled, Bool, bool, true) macro(         \
       LoadsImagesAutomatically, loadsImagesAutomatically, Bool, bool,          \
-      true) macro(PluginsEnabled, pluginsEnabled, Bool, bool, true)            \
-      macro(JavaEnabled, javaEnabled, Bool, bool, true) macro(                 \
-          OfflineWebApplicationCacheEnabled,                                   \
-          offlineWebApplicationCacheEnabled, Bool, bool,                       \
-          false) macro(LocalStorageEnabled, localStorageEnabled, Bool, bool,   \
-                       true) macro(DatabasesEnabled, databasesEnabled, Bool,   \
-                                   bool, true)                                 \
-          macro(XSSAuditorEnabled, xssAuditorEnabled, Bool, bool, true) macro( \
-              FrameFlatteningEnabled, frameFlatteningEnabled, Bool, bool,      \
-              false) macro(DeveloperExtrasEnabled, developerExtrasEnabled,     \
-                           Bool, bool, false) macro(PrivateBrowsingEnabled,    \
-                                                    privateBrowsingEnabled,    \
+      true) macro(PluginsEnabled, pluginsEnabled, Bool, bool,                  \
+                  true) macro(JavaEnabled, javaEnabled, Bool, bool,            \
+                              true) macro(OfflineWebApplicationCacheEnabled,   \
+                                          offlineWebApplicationCacheEnabled,   \
+                                          Bool, bool,                          \
+                                          false) macro(LocalStorageEnabled,    \
+                                                       localStorageEnabled,    \
+                                                       Bool, bool, true)       \
+      macro(DatabasesEnabled, databasesEnabled, Bool, bool, true) macro(       \
+          XSSAuditorEnabled, xssAuditorEnabled, Bool, bool,                    \
+          true) macro(FrameFlatteningEnabled, frameFlatteningEnabled, Bool,    \
+                      bool, false) macro(DeveloperExtrasEnabled,               \
+                                         developerExtrasEnabled, Bool, bool,   \
+                                         false) macro(PrivateBrowsingEnabled,  \
+                                                      privateBrowsingEnabled,  \
+                                                      Bool, bool, false)       \
+          macro(TextAreasAreResizable, textAreasAreResizable, Bool, bool,      \
+                true) macro(JavaScriptCanOpenWindowsAutomatically,             \
+                            javaScriptCanOpenWindowsAutomatically, Bool, bool, \
+                            true) macro(HyperlinkAuditingEnabled,              \
+                                        hyperlinkAuditingEnabled, Bool, bool,  \
+                                        true) macro(NeedsSiteSpecificQuirks,   \
+                                                    needsSiteSpecificQuirks,   \
                                                     Bool, bool, false)         \
-              macro(TextAreasAreResizable, textAreasAreResizable, Bool, bool,  \
-                    true) macro(JavaScriptCanOpenWindowsAutomatically,         \
-                                javaScriptCanOpenWindowsAutomatically, Bool,   \
-                                bool, true)                                    \
-                  macro(HyperlinkAuditingEnabled, hyperlinkAuditingEnabled,    \
-                        Bool, bool, true) macro(NeedsSiteSpecificQuirks,       \
-                                                needsSiteSpecificQuirks, Bool, \
-                                                bool, false)                   \
-                      macro(AcceleratedCompositingEnabled,                     \
-                            acceleratedCompositingEnabled, Bool, bool, true)   \
-                          macro(CompositingBordersVisible,                     \
+              macro(AcceleratedCompositingEnabled,                             \
+                    acceleratedCompositingEnabled, Bool, bool,                 \
+                    true) macro(CompositingBordersVisible,                     \
                                 compositingBordersVisible, Bool, bool, false)  \
-                              macro(CompositingRepaintCountersVisible,         \
-                                    compositingRepaintCountersVisible, Bool,   \
-                                    bool, false)                               \
-                                  macro(ForceFTPDirectoryListings,             \
-                                        forceFTPDirectoryListings, Bool, bool, \
-                                        false) macro(TabsToLinks, tabsToLinks, \
-                                                     Bool, bool, false)        \
-                                      macro(DNSPrefetchingEnabled,             \
-                                            dnsPrefetchingEnabled, Bool, bool, \
-                                            false)
+                  macro(CompositingRepaintCountersVisible,                     \
+                        compositingRepaintCountersVisible, Bool, bool,         \
+                        false) macro(ForceFTPDirectoryListings,                \
+                                     forceFTPDirectoryListings, Bool, bool,    \
+                                     false) macro(TabsToLinks, tabsToLinks,    \
+                                                  Bool, bool, false)           \
+                      macro(DNSPrefetchingEnabled, dnsPrefetchingEnabled,      \
+                            Bool, bool, false)                                 \
+                          macro(WebArchiveDebugModeEnabled,                    \
+                                webArchiveDebugModeEnabled, Bool, bool,        \
+                                false) macro(LocalFileContentSniffingEnabled,  \
+                                             localFileContentSniffingEnabled,  \
+                                             Bool, bool, false)                \
+                              macro(UsesPageCache, usesPageCache, Bool, bool,  \
+                                    true) macro(AuthorAndUserStylesEnabled,    \
+                                                authorAndUserStylesEnabled,    \
+                                                Bool, bool, true)              \
+                                  macro(PaginateDuringLayoutEnabled,           \
+                                        paginateDuringLayoutEnabled, Bool,     \
+                                        bool, false)                           \
+                                      macro(DOMPasteAllowed, domPasteAllowed,  \
+                                            Bool, bool, false)
 
 #define FOR_EACH_WEBKIT_UINT32_PREFERENCE(macro)                               \
   macro(FontSmoothingLevel, fontSmoothingLevel, UInt32, uint32_t,              \

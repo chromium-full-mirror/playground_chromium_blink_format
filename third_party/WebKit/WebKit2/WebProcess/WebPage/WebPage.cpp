@@ -1063,6 +1063,21 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::javaScriptCanOpenWindowsAutomaticallyKey()));
   settings->setForceFTPDirectoryListings(store.getBoolValueForKey(
       WebPreferencesKey::forceFTPDirectoryListingsKey()));
+  settings->setDNSPrefetchingEnabled(
+      store.getBoolValueForKey(WebPreferencesKey::dnsPrefetchingEnabledKey()));
+  settings->setWebArchiveDebugModeEnabled(store.getBoolValueForKey(
+      WebPreferencesKey::webArchiveDebugModeEnabledKey()));
+  settings->setLocalFileContentSniffingEnabled(store.getBoolValueForKey(
+      WebPreferencesKey::localFileContentSniffingEnabledKey()));
+  settings->setUsesPageCache(
+      store.getBoolValueForKey(WebPreferencesKey::usesPageCacheKey()));
+  settings->setAuthorAndUserStylesEnabled(store.getBoolValueForKey(
+      WebPreferencesKey::authorAndUserStylesEnabledKey()));
+  settings->setPaginateDuringLayoutEnabled(store.getBoolValueForKey(
+      WebPreferencesKey::paginateDuringLayoutEnabledKey()));
+  settings->setDOMPasteAllowed(
+      store.getBoolValueForKey(WebPreferencesKey::domPasteAllowedKey()));
+
   settings->setMinimumFontSize(
       store.getUInt32ValueForKey(WebPreferencesKey::minimumFontSizeKey()));
   settings->setMinimumLogicalFontSize(store.getUInt32ValueForKey(
@@ -1071,8 +1086,6 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getUInt32ValueForKey(WebPreferencesKey::defaultFontSizeKey()));
   settings->setDefaultFixedFontSize(
       store.getUInt32ValueForKey(WebPreferencesKey::defaultFixedFontSizeKey()));
-  settings->setDNSPrefetchingEnabled(
-      store.getBoolValueForKey(WebPreferencesKey::dnsPrefetchingEnabledKey()));
 
 #if PLATFORM(WIN)
   // Temporarily turn off accelerated compositing until we have a good solution
@@ -1091,8 +1104,6 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
   AbstractDatabase::setIsAvailable(
       store.getBoolValueForKey(WebPreferencesKey::databasesEnabledKey()));
 #endif
-
-  settings->setUsesPageCache(true);
 
   platformPreferencesDidChange(store);
 }
