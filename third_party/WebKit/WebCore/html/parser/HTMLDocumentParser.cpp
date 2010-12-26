@@ -83,7 +83,7 @@ HTMLDocumentParser::HTMLDocumentParser(HTMLDocument* document,
     : ScriptableDocumentParser(document),
       m_tokenizer(HTMLTokenizer::create(usePreHTML5ParserQuirks(document))),
       m_scriptRunner(HTMLScriptRunner::create(document, this)),
-      m_treeBuilder(HTMLTreeBuilder::create(m_tokenizer.get(),
+      m_treeBuilder(HTMLTreeBuilder::create(this,
                                             document,
                                             reportErrors,
                                             usePreHTML5ParserQuirks(document))),
@@ -101,7 +101,7 @@ HTMLDocumentParser::HTMLDocumentParser(
       m_tokenizer(
           HTMLTokenizer::create(usePreHTML5ParserQuirks(fragment->document()))),
       m_treeBuilder(HTMLTreeBuilder::create(
-          m_tokenizer.get(),
+          this,
           fragment,
           contextElement,
           scriptingPermission,
@@ -406,12 +406,12 @@ int HTMLDocumentParser::lineNumber() const {
 }
 
 TextPosition0 HTMLDocumentParser::textPosition() const {
-  int lineZeroBased = m_tokenizer->lineNumber();
-  int columnOneBased = m_tokenizer->columnNumber();
+  const SegmentedString& currentString = m_input.current();
+  WTF::ZeroBasedNumber line = currentString.currentLine();
+  WTF::ZeroBasedNumber column = currentString.currentColumn();
+  ASSERT(m_tokenizer->lineNumber() == line.zeroBasedInt());
 
-  return TextPosition0(WTF::ZeroBasedNumber::fromZeroBasedInt(lineZeroBased),
-                       WTF::OneBasedNumber::fromOneBasedInt(columnOneBased)
-                           .convertToZeroBased());
+  return TextPosition0(line, column);
 }
 
 bool HTMLDocumentParser::isWaitingForScripts() const {
