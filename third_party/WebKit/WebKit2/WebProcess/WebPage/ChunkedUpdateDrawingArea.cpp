@@ -49,20 +49,6 @@ ChunkedUpdateDrawingArea::ChunkedUpdateDrawingArea(
 
 ChunkedUpdateDrawingArea::~ChunkedUpdateDrawingArea() {}
 
-void ChunkedUpdateDrawingArea::invalidateWindow(const IntRect& rect,
-                                                bool immediate) {}
-
-void ChunkedUpdateDrawingArea::invalidateContentsAndWindow(const IntRect& rect,
-                                                           bool immediate) {
-  setNeedsDisplay(rect);
-}
-
-void ChunkedUpdateDrawingArea::invalidateContentsForSlowScroll(
-    const IntRect& rect,
-    bool immediate) {
-  setNeedsDisplay(rect);
-}
-
 void ChunkedUpdateDrawingArea::scroll(const IntSize& scrollDelta,
                                       const IntRect& rectToScroll,
                                       const IntRect& clipRect) {
