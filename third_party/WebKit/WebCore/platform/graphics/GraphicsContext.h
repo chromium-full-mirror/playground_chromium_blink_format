@@ -214,7 +214,7 @@ class GraphicsContext : public Noncopyable {
   float strokeThickness() const;
   void setStrokeThickness(float);
   StrokeStyle strokeStyle() const;
-  void setStrokeStyle(const StrokeStyle& style);
+  void setStrokeStyle(StrokeStyle);
   Color strokeColor() const;
   ColorSpace strokeColorSpace() const;
   void setStrokeColor(const Color&, ColorSpace);
@@ -637,7 +637,7 @@ class GraphicsContext : public Noncopyable {
   void setPlatformFont(const Font& font);
 
   void setPlatformStrokeColor(const Color&, ColorSpace);
-  void setPlatformStrokeStyle(const StrokeStyle&);
+  void setPlatformStrokeStyle(StrokeStyle);
   void setPlatformStrokeThickness(float);
   void setPlatformStrokeGradient(Gradient*);
   void setPlatformStrokePattern(Pattern*);
@@ -660,7 +660,7 @@ class GraphicsContext : public Noncopyable {
   static void adjustLineToPixelBoundaries(FloatPoint& p1,
                                           FloatPoint& p2,
                                           float strokeWidth,
-                                          const StrokeStyle&);
+                                          StrokeStyle);
 
   GraphicsContextPlatformPrivate* m_data;
 
