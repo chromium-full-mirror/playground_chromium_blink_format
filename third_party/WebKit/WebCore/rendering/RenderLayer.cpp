@@ -2832,7 +2832,6 @@ void RenderLayer::paintPaginatedChildLayer(
     OverlapTestRequestMap* overlapTestRequests,
     PaintLayerFlags paintFlags) {
   // We need to do multiple passes, breaking up our child layer into strips.
-  ASSERT(!renderer()->isPositioned());
   Vector<RenderLayer*> columnLayers;
   RenderLayer* ancestorLayer =
       isNormalFlowOnly() ? parent() : stackingContext();
@@ -3411,7 +3410,6 @@ RenderLayer* RenderLayer::hitTestPaginatedChildLayer(
     const IntPoint& hitTestPoint,
     const HitTestingTransformState* transformState,
     double* zOffset) {
-  ASSERT(!renderer()->isPositioned());
   Vector<RenderLayer*> columnLayers;
   RenderLayer* ancestorLayer =
       isNormalFlowOnly() ? parent() : stackingContext();
