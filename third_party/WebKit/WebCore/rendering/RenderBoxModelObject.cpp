@@ -2082,9 +2082,14 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
         IntSize bottomLeftToClipOut = bottomLeft;
         IntSize bottomRightToClipOut = bottomRight;
 
+        IntSize topLeftToFill = topLeft;
+        IntSize topRightToFill = topRight;
+        IntSize bottomLeftToFill = bottomLeft;
+        IntSize bottomRightToFill = bottomRight;
         if (shadowSpread < 0)
-          uniformlyExpandBorderRadii(shadowSpread, topLeft, topRight,
-                                     bottomLeft, bottomRight);
+          uniformlyExpandBorderRadii(shadowSpread, topLeftToFill,
+                                     topRightToFill, bottomLeftToFill,
+                                     bottomRightToFill);
 
         // If the box is opaque, it is unnecessary to clip it out. However,
         // doing so saves time
@@ -2102,8 +2107,9 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
           context->clipOutRoundedRect(rectToClipOut, topLeftToClipOut,
                                       topRightToClipOut, bottomLeftToClipOut,
                                       bottomRightToClipOut);
-        context->fillRoundedRect(fillRect, topLeft, topRight, bottomLeft,
-                                 bottomRight, Color::black, s->colorSpace());
+        context->fillRoundedRect(fillRect, topLeftToFill, topRightToFill,
+                                 bottomLeftToFill, bottomRightToFill,
+                                 Color::black, s->colorSpace());
       } else {
         IntRect rectToClipOut = rect;
 
