@@ -104,10 +104,12 @@ class RetainPtr {
   RetainPtr& operator=(PtrType);
   template <typename U>
   RetainPtr& operator=(U*);
+#if !HAVE(NULLPTR)
   RetainPtr& operator=(std::nullptr_t) {
     clear();
     return *this;
   }
+#endif
 
   void adoptCF(PtrType);
   void adoptNS(PtrType);
