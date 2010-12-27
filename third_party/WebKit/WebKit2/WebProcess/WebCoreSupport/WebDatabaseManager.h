@@ -27,6 +27,7 @@
 #define WebDatabaseManager_h
 
 #include "Arguments.h"
+#include <WebCore/DatabaseTrackerClient.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/text/WTFString.h>
 
@@ -38,7 +39,7 @@ class MessageID;
 
 namespace WebKit {
 
-class WebDatabaseManager {
+class WebDatabaseManager : public WebCore::DatabaseTrackerClient {
   WTF_MAKE_NONCOPYABLE(WebDatabaseManager);
 
  public:
@@ -50,6 +51,7 @@ class WebDatabaseManager {
 
  private:
   WebDatabaseManager();
+  virtual ~WebDatabaseManager();
 
   // Implemented in generated WebDatabaseManagerMessageReceiver.cpp
   void didReceiveWebDatabaseManagerMessage(CoreIPC::Connection*,
@@ -64,6 +66,11 @@ class WebDatabaseManager {
   void deleteAllDatabases() const;
   void setQuotaForOrigin(const String& originIdentifier,
                          unsigned long long quota) const;
+
+  // WebCore::DatabaseTrackerClient
+  virtual void dispatchDidModifyOrigin(WebCore::SecurityOrigin*);
+  virtual void dispatchDidModifyDatabase(WebCore::SecurityOrigin*,
+                                         const String& databaseIdentifier);
 
   String databaseDirectory() const;
 };
