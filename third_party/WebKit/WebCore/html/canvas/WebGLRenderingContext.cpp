@@ -663,8 +663,8 @@ void WebGLRenderingContext::copyTexImage2D(unsigned long target,
                                            unsigned long internalformat,
                                            long x,
                                            long y,
-                                           unsigned long width,
-                                           unsigned long height,
+                                           long width,
+                                           long height,
                                            long border) {
   if (isContextLost())
     return;
@@ -705,12 +705,14 @@ void WebGLRenderingContext::copyTexSubImage2D(unsigned long target,
                                               long yoffset,
                                               long x,
                                               long y,
-                                              unsigned long width,
-                                              unsigned long height) {
+                                              long width,
+                                              long height) {
   if (isContextLost())
     return;
   WebGLTexture* tex = validateTextureBinding(target, true);
   if (!tex)
+    return;
+  if (!validateSize(xoffset, yoffset) || !validateSize(width, height))
     return;
   if (!isTexInternalFormatColorBufferCombinationValid(
           tex->getInternalFormat(level), getBoundFramebufferColorFormat())) {
@@ -2513,8 +2515,8 @@ void WebGLRenderingContext::releaseShaderCompiler() {
 
 void WebGLRenderingContext::renderbufferStorage(unsigned long target,
                                                 unsigned long internalformat,
-                                                unsigned long width,
-                                                unsigned long height) {
+                                                long width,
+                                                long height) {
   if (isContextLost())
     return;
   if (target != GraphicsContext3D::RENDERBUFFER) {
@@ -2525,6 +2527,8 @@ void WebGLRenderingContext::renderbufferStorage(unsigned long target,
     m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
     return;
   }
+  if (!validateSize(width, height))
+    return;
   switch (internalformat) {
     case GraphicsContext3D::DEPTH_COMPONENT16:
     case GraphicsContext3D::RGBA4:
@@ -2558,11 +2562,10 @@ void WebGLRenderingContext::sampleCoverage(double value, bool invert) {
   cleanupAfterGraphicsCall(false);
 }
 
-void WebGLRenderingContext::scissor(long x,
-                                    long y,
-                                    unsigned long width,
-                                    unsigned long height) {
+void WebGLRenderingContext::scissor(long x, long y, long width, long height) {
   if (isContextLost())
+    return;
+  if (!validateSize(width, height))
     return;
   m_context->scissor(x, y, width, height);
   cleanupAfterGraphicsCall(false);
@@ -2658,8 +2661,8 @@ void WebGLRenderingContext::stencilOpSeparate(unsigned long face,
 void WebGLRenderingContext::texImage2DBase(unsigned target,
                                            unsigned level,
                                            unsigned internalformat,
-                                           unsigned width,
-                                           unsigned height,
+                                           int width,
+                                           int height,
                                            unsigned border,
                                            unsigned format,
                                            unsigned type,
@@ -2721,8 +2724,8 @@ void WebGLRenderingContext::texImage2DImpl(unsigned target,
 void WebGLRenderingContext::texImage2D(unsigned target,
                                        unsigned level,
                                        unsigned internalformat,
-                                       unsigned width,
-                                       unsigned height,
+                                       int width,
+                                       int height,
                                        unsigned border,
                                        unsigned format,
                                        unsigned type,
@@ -2906,10 +2909,10 @@ void WebGLRenderingContext::texParameteri(unsigned target,
 
 void WebGLRenderingContext::texSubImage2DBase(unsigned target,
                                               unsigned level,
-                                              unsigned xoffset,
-                                              unsigned yoffset,
-                                              unsigned width,
-                                              unsigned height,
+                                              int xoffset,
+                                              int yoffset,
+                                              int width,
+                                              int height,
                                               unsigned format,
                                               unsigned type,
                                               void* pixels,
@@ -2922,6 +2925,8 @@ void WebGLRenderingContext::texSubImage2DBase(unsigned target,
     return;
   if (!validateTextureBinding(target, true))
     return;
+  if (!validateSize(xoffset, yoffset) || !validateSize(width, height))
+    return;
   m_context->texSubImage2D(target, level, xoffset, yoffset, width, height,
                            format, type, pixels);
   cleanupAfterGraphicsCall(false);
@@ -2929,8 +2934,8 @@ void WebGLRenderingContext::texSubImage2DBase(unsigned target,
 
 void WebGLRenderingContext::texSubImage2DImpl(unsigned target,
                                               unsigned level,
-                                              unsigned xoffset,
-                                              unsigned yoffset,
+                                              int xoffset,
+                                              int yoffset,
                                               unsigned format,
                                               unsigned type,
                                               Image* image,
@@ -2953,10 +2958,10 @@ void WebGLRenderingContext::texSubImage2DImpl(unsigned target,
 
 void WebGLRenderingContext::texSubImage2D(unsigned target,
                                           unsigned level,
-                                          unsigned xoffset,
-                                          unsigned yoffset,
-                                          unsigned width,
-                                          unsigned height,
+                                          int xoffset,
+                                          int yoffset,
+                                          int width,
+                                          int height,
                                           unsigned format,
                                           unsigned type,
                                           ArrayBufferView* pixels,
@@ -2986,8 +2991,8 @@ void WebGLRenderingContext::texSubImage2D(unsigned target,
 
 void WebGLRenderingContext::texSubImage2D(unsigned target,
                                           unsigned level,
-                                          unsigned xoffset,
-                                          unsigned yoffset,
+                                          int xoffset,
+                                          int yoffset,
                                           unsigned format,
                                           unsigned type,
                                           ImageData* pixels,
@@ -3007,8 +3012,8 @@ void WebGLRenderingContext::texSubImage2D(unsigned target,
 
 void WebGLRenderingContext::texSubImage2D(unsigned target,
                                           unsigned level,
-                                          unsigned xoffset,
-                                          unsigned yoffset,
+                                          int xoffset,
+                                          int yoffset,
                                           unsigned format,
                                           unsigned type,
                                           HTMLImageElement* image,
@@ -3028,8 +3033,8 @@ void WebGLRenderingContext::texSubImage2D(unsigned target,
 
 void WebGLRenderingContext::texSubImage2D(unsigned target,
                                           unsigned level,
-                                          unsigned xoffset,
-                                          unsigned yoffset,
+                                          int xoffset,
+                                          int yoffset,
                                           unsigned format,
                                           unsigned type,
                                           HTMLCanvasElement* canvas,
@@ -3049,8 +3054,8 @@ void WebGLRenderingContext::texSubImage2D(unsigned target,
 
 void WebGLRenderingContext::texSubImage2D(unsigned target,
                                           unsigned level,
-                                          unsigned xoffset,
-                                          unsigned yoffset,
+                                          int xoffset,
+                                          int yoffset,
                                           unsigned format,
                                           unsigned type,
                                           HTMLVideoElement* video,
@@ -3629,10 +3634,7 @@ void WebGLRenderingContext::vertexAttribPointer(unsigned long index,
   cleanupAfterGraphicsCall(false);
 }
 
-void WebGLRenderingContext::viewport(long x,
-                                     long y,
-                                     unsigned long width,
-                                     unsigned long height) {
+void WebGLRenderingContext::viewport(long x, long y, long width, long height) {
   if (isContextLost())
     return;
   if (isnan(x))
@@ -3643,6 +3645,8 @@ void WebGLRenderingContext::viewport(long x,
     width = 100;
   if (isnan(height))
     height = 100;
+  if (!validateSize(width, height))
+    return;
   m_context->viewport(x, y, width, height);
   cleanupAfterGraphicsCall(false);
 }
@@ -3968,6 +3972,14 @@ WebGLTexture* WebGLRenderingContext::validateTextureBinding(
   if (!tex)
     m_context->synthesizeGLError(GraphicsContext3D::INVALID_OPERATION);
   return tex;
+}
+
+bool WebGLRenderingContext::validateSize(long x, long y) {
+  if (x < 0 || y < 0) {
+    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    return false;
+  }
+  return true;
 }
 
 bool WebGLRenderingContext::validateTexFuncFormatAndType(unsigned long format,
