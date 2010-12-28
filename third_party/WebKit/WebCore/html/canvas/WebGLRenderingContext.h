@@ -795,6 +795,12 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   // Helper function to get the bound framebuffer's color buffer format.
   unsigned long getBoundFramebufferColorFormat();
 
+  // Helper function to get the bound framebuffer's width.
+  int getBoundFramebufferWidth();
+
+  // Helper function to get the bound framebuffer's height.
+  int getBoundFramebufferHeight();
+
   // Helper function to check if size is non-negative.
   // Generate GL error and return false for negative inputs; otherwise, return
   // true.

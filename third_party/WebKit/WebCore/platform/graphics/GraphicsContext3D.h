@@ -907,6 +907,8 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   // determine this.
   Extensions3D* getExtensions();
 
+  IntSize getInternalFramebufferSize();
+
  private:
   GraphicsContext3D(Attributes attrs,
                     HostWindow* hostWindow,
