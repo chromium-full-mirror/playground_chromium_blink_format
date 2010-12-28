@@ -286,8 +286,8 @@ Frame* SubframeLoader::loadSubframe(HTMLFrameOwnerElement* ownerElement,
       ownerElement->hasTagName(iframeTag)) {
     HTMLFrameElementBase* o = static_cast<HTMLFrameElementBase*>(ownerElement);
     allowsScrolling = o->scrollingMode() != ScrollbarAlwaysOff;
-    marginWidth = o->getMarginWidth();
-    marginHeight = o->getMarginHeight();
+    marginWidth = o->marginWidth();
+    marginHeight = o->marginHeight();
   }
 
   if (!ownerElement->document()->securityOrigin()->canDisplay(url)) {
