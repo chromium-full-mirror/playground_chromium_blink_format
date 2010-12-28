@@ -256,7 +256,6 @@ class Element : public ContainerNode {
 
   Node* shadowRoot();
   void setShadowRoot(PassRefPtr<Node>);
-  void clearShadowRoot();
 
   RenderStyle* computedStyle(PseudoId = NOPSEUDO);
 
@@ -432,6 +431,7 @@ class Element : public ContainerNode {
   ElementRareData* ensureRareData();
 
   SpellcheckAttributeState spellcheckAttributeState() const;
+  void removeShadowRoot();
 
  private:
   mutable RefPtr<NamedNodeMap> m_attributeMap;

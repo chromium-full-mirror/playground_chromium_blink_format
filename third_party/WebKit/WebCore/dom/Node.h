@@ -231,6 +231,9 @@ class Node : public EventTarget,
   // Use when it's guaranteed to that shadowParentNode is 0.
   ContainerNode* parentNodeGuaranteedHostFree() const;
 
+  Element* shadowHost() const;
+  void setShadowHost(Element*);
+
   // Returns the enclosing event parent node (or self) that, when clicked, would
   // trigger a navigation.
   Node* enclosingLinkEventParentOrSelf();
@@ -732,9 +735,6 @@ class Node : public EventTarget,
 
   NodeRareData* rareData() const;
   NodeRareData* ensureRareData();
-
-  Element* shadowHost() const;
-  void setShadowHost(Element*);
 
  private:
 #if USE(JSC)
