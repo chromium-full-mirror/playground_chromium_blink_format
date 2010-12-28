@@ -228,7 +228,7 @@ void WKPageSetPageAndTextZoomFactors(WKPageRef pageRef,
 }
 
 void WKPageScaleWebView(WKPageRef pageRef, double scale, WKPoint origin) {
-  toImpl(pageRef)->scaleWebView(scale, toImpl(origin));
+  toImpl(pageRef)->scaleWebView(scale, toIntPoint(origin));
 }
 
 double WKPageGetViewScaleFactor(WKPageRef pageRef) {

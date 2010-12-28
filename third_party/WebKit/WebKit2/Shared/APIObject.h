@@ -44,6 +44,7 @@ class APIObject : public RefCounted<APIObject> {
     TypeData,
     TypeDictionary,
     TypeError,
+    TypeImage,
     TypeProtectionSpace,
     TypeSecurityOrigin,
     TypeSerializedScriptValue,
