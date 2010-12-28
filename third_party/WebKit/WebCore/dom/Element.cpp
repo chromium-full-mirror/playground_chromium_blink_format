@@ -1144,10 +1144,10 @@ bool Element::childTypeAllowed(NodeType type) {
     case CDATA_SECTION_NODE:
     case ENTITY_REFERENCE_NODE:
       return true;
-      break;
     default:
-      return false;
+      break;
   }
+  return false;
 }
 
 static void checkForSiblingStyleChanges(Element* e,
