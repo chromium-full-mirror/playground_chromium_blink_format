@@ -66,7 +66,7 @@ static void entryAndExitPointsForDirection(FocusDirection direction,
                                            const IntRect& potentialRect,
                                            IntPoint& exitPoint,
                                            IntPoint& entryPoint);
-static bool isScrollableContainerNode(const Node*);
+static bool isScrollableNode(const Node*);
 
 FocusCandidate::FocusCandidate(Node* node, FocusDirection direction)
     : visibleNode(0),
@@ -79,6 +79,8 @@ FocusCandidate::FocusCandidate(Node* node, FocusDirection direction)
       isOffscreen(true),
       isOffscreenAfterScrolling(true) {
   ASSERT(node);
+  ASSERT(node->isElementNode());
+
   if (node->hasTagName(HTMLNames::areaTag)) {
     HTMLAreaElement* area = static_cast<HTMLAreaElement*>(node);
     HTMLImageElement* image = area->imageElement();
@@ -86,7 +88,7 @@ FocusCandidate::FocusCandidate(Node* node, FocusDirection direction)
       return;
 
     visibleNode = image;
-    rect = virtualRectForAreaElementAndDirection(direction, area);
+    rect = virtualRectForAreaElementAndDirection(area, direction);
   } else {
     if (!node->renderer())
       return;
@@ -359,7 +361,7 @@ bool hasOffscreenRect(Node* node, FocusDirection direction) {
 bool scrollInDirection(Frame* frame, FocusDirection direction) {
   ASSERT(frame);
 
-  if (frame && canScrollInDirection(direction, frame->document())) {
+  if (frame && canScrollInDirection(frame->document(), direction)) {
     int dx = 0;
     int dy = 0;
     switch (direction) {
@@ -395,7 +397,7 @@ bool scrollInDirection(Node* container, FocusDirection direction) {
   if (!container->renderBox())
     return false;
 
-  if (canScrollInDirection(direction, container)) {
+  if (canScrollInDirection(container, direction)) {
     int dx = 0;
     int dy = 0;
     switch (direction) {
@@ -453,15 +455,16 @@ static void deflateIfOverlapped(IntRect& a, IntRect& b) {
     b.inflate(deflateFactor);
 }
 
-bool isScrollableContainerNode(const Node* node) {
+bool isScrollableNode(const Node* node) {
+  ASSERT(!node->isDocumentNode());
+
   if (!node)
     return false;
 
-  if (RenderObject* renderer = node->renderer()) {
-    return (renderer->isBox() &&
-            toRenderBox(renderer)->canBeScrolledAndHasScrollableArea() &&
-            node->hasChildNodes() && !node->isDocumentNode());
-  }
+  if (RenderObject* renderer = node->renderer())
+    return renderer->isBox() &&
+           toRenderBox(renderer)->canBeScrolledAndHasScrollableArea() &&
+           node->hasChildNodes();
 
   return false;
 }
@@ -477,19 +480,19 @@ Node* scrollableEnclosingBoxOrParentFrameForNodeInDirection(
           static_cast<Document*>(parent)->document()->frame()->ownerElement();
     else
       parent = parent->parentNode();
-  } while (parent && !canScrollInDirection(direction, parent) &&
+  } while (parent && !canScrollInDirection(parent, direction) &&
            !parent->isDocumentNode());
 
   return parent;
 }
 
-bool canScrollInDirection(FocusDirection direction, const Node* container) {
+bool canScrollInDirection(const Node* container, FocusDirection direction) {
   ASSERT(container);
   if (container->isDocumentNode())
     return canScrollInDirection(
-        direction, static_cast<const Document*>(container)->frame());
+        static_cast<const Document*>(container)->frame(), direction);
 
-  if (!isScrollableContainerNode(container))
+  if (!isScrollableNode(container))
     return false;
 
   switch (direction) {
@@ -515,7 +518,7 @@ bool canScrollInDirection(FocusDirection direction, const Node* container) {
   }
 }
 
-bool canScrollInDirection(FocusDirection direction, const Frame* frame) {
+bool canScrollInDirection(const Frame* frame, FocusDirection direction) {
   if (!frame->view())
     return false;
   ScrollbarMode verticalMode;
@@ -728,7 +731,7 @@ bool canBeScrolledIntoView(FocusDirection direction,
         return false;
     }
     if (parentNode == candidate.enclosingScrollableBox)
-      return canScrollInDirection(direction, parentNode);
+      return canScrollInDirection(parentNode, direction);
   }
   return true;
 }
@@ -764,8 +767,8 @@ IntRect virtualRectForDirection(FocusDirection direction,
   return virtualStartingRect;
 }
 
-IntRect virtualRectForAreaElementAndDirection(FocusDirection direction,
-                                              HTMLAreaElement* area) {
+IntRect virtualRectForAreaElementAndDirection(HTMLAreaElement* area,
+                                              FocusDirection direction) {
   ASSERT(area);
   ASSERT(area->imageElement());
   // Area elements tend to overlap more than other focusable elements. We
