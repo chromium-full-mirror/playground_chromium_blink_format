@@ -314,6 +314,10 @@ class Font {
   }
 
   FontSelector* fontSelector() const;
+  bool loadingCustomFonts() const {
+    return m_fontList && m_fontList->loadingCustomFonts();
+  }
+
   static bool treatAsSpace(UChar c) {
     return c == ' ' || c == '\t' || c == '\n' || c == noBreakSpace;
   }
