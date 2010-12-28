@@ -98,8 +98,7 @@ ScriptSourceCode HTMLScriptRunner::sourceFromPendingScript(
   }
   errorOccurred = false;
   return ScriptSourceCode(script.element()->textContent(),
-                          documentURLForScriptExecution(m_document),
-                          script.startingPosition());
+                          documentURLForScriptExecution(m_document));
 }
 
 bool HTMLScriptRunner::isPendingScriptReady(const PendingScript& script) {
