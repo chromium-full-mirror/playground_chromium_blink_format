@@ -39,9 +39,9 @@ void ContextMenuClientWinCE::contextMenuDestroyed() {
   delete this;
 }
 
-PlatformMenuDescription ContextMenuClientWinCE::getCustomMenuFromDefaultItems(
-    ContextMenu* menu) {
-  return menu->releasePlatformDescription();
+PassOwnPtr<ContextMenu> ContextMenuClientWinCE::customizeMenu(
+    PassOwnPtr<ContextMenu> menu) {
+  return menu;
 }
 
 void ContextMenuClientWinCE::contextMenuItemSelected(ContextMenuItem*,

@@ -37,8 +37,8 @@ class ContextMenuClientWinCE : public WebCore::ContextMenuClient {
 
   virtual void contextMenuDestroyed();
 
-  virtual WebCore::PlatformMenuDescription getCustomMenuFromDefaultItems(
-      WebCore::ContextMenu*);
+  virtual PassOwnPtr<WebCore::ContextMenu> customizeMenu(
+      PassOwnPtr<WebCore::ContextMenu>);
   virtual void contextMenuItemSelected(WebCore::ContextMenuItem*,
                                        const WebCore::ContextMenu*);
 
