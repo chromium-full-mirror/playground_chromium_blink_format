@@ -25,7 +25,7 @@
  */
 
 #include "config.h"
-#include "GraphicsContext.h"
+#include "GraphicsContextCG.h"
 
 #include "AffineTransform.h"
 #include "Path.h"
@@ -40,7 +40,6 @@ namespace WebCore {
 
 static CGContextRef CGContextWithHDC(HDC hdc, bool hasAlpha) {
   HBITMAP bitmap = static_cast<HBITMAP>(GetCurrentObject(hdc, OBJ_BITMAP));
-  CGColorSpaceRef deviceRGB = CGColorSpaceCreateDeviceRGB();
   BITMAP info;
 
   GetObject(bitmap, sizeof(info), &info);
@@ -49,10 +48,9 @@ static CGContextRef CGContextWithHDC(HDC hdc, bool hasAlpha) {
   CGBitmapInfo bitmapInfo =
       kCGBitmapByteOrder32Little |
       (hasAlpha ? kCGImageAlphaPremultipliedFirst : kCGImageAlphaNoneSkipFirst);
-  CGContextRef context =
-      CGBitmapContextCreate(info.bmBits, info.bmWidth, info.bmHeight, 8,
-                            info.bmWidthBytes, deviceRGB, bitmapInfo);
-  CGColorSpaceRelease(deviceRGB);
+  CGContextRef context = CGBitmapContextCreate(
+      info.bmBits, info.bmWidth, info.bmHeight, 8, info.bmWidthBytes,
+      deviceRGBColorSpaceRef(), bitmapInfo);
 
   // Flip coords
   CGContextTranslateCTM(context, 0, info.bmHeight);
@@ -106,13 +104,12 @@ void GraphicsContext::releaseWindowsContext(HDC hdc,
   GetObject(bitmap, sizeof(info), &info);
   ASSERT(info.bmBitsPixel == 32);
 
-  CGColorSpaceRef deviceRGB = CGColorSpaceCreateDeviceRGB();
   CGContextRef bitmapContext = CGBitmapContextCreate(
-      info.bmBits, info.bmWidth, info.bmHeight, 8, info.bmWidthBytes, deviceRGB,
+      info.bmBits, info.bmWidth, info.bmHeight, 8, info.bmWidthBytes,
+      deviceRGBColorSpaceRef(),
       kCGBitmapByteOrder32Little |
           (supportAlphaBlend ? kCGImageAlphaPremultipliedFirst
                              : kCGImageAlphaNoneSkipFirst));
-  CGColorSpaceRelease(deviceRGB);
 
   CGImageRef image = CGBitmapContextCreateImage(bitmapContext);
   CGContextDrawImage(m_data->m_cgContext.get(), dstRect, image);
@@ -126,7 +123,6 @@ void GraphicsContext::releaseWindowsContext(HDC hdc,
 
 void GraphicsContext::drawWindowsBitmap(WindowsBitmap* image,
                                         const IntPoint& point) {
-  RetainPtr<CGColorSpaceRef> deviceRGB(AdoptCF, CGColorSpaceCreateDeviceRGB());
   // FIXME: Creating CFData is non-optimal, but needed to avoid crashing when
   // printing.  Ideally we should
   // make a custom CGDataProvider that controls the WindowsBitmap lifetime.  see
@@ -139,7 +135,7 @@ void GraphicsContext::drawWindowsBitmap(WindowsBitmap* image,
   RetainPtr<CGImageRef> cgImage(
       AdoptCF,
       CGImageCreate(image->size().width(), image->size().height(), 8, 32,
-                    image->bytesPerRow(), deviceRGB.get(),
+                    image->bytesPerRow(), deviceRGBColorSpaceRef(),
                     kCGBitmapByteOrder32Little | kCGImageAlphaFirst,
                     dataProvider.get(), 0, true, kCGRenderingIntentDefault));
   CGContextDrawImage(m_data->m_cgContext.get(),

@@ -110,10 +110,9 @@ void BitmapImage::checkForSolidColor() {
   // 1x1 image.
   if (image && CGImageGetWidth(image) == 1 && CGImageGetHeight(image) == 1) {
     unsigned char pixel[4];  // RGBA
-    static CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
     RetainPtr<CGContextRef> bmap(
         AdoptCF, CGBitmapContextCreate(
-                     pixel, 1, 1, 8, sizeof(pixel), space,
+                     pixel, 1, 1, 8, sizeof(pixel), deviceRGBColorSpaceRef(),
                      kCGImageAlphaPremultipliedLast | kCGBitmapByteOrder32Big));
     if (!bmap)
       return;

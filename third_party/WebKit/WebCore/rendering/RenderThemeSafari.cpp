@@ -31,7 +31,7 @@
 #include "Element.h"
 #include "Frame.h"
 #include "FrameView.h"
-#include "GraphicsContext.h"
+#include "GraphicsContextCG.h"
 #include "HTMLInputElement.h"
 #include "HTMLMediaElement.h"
 #include "HTMLNames.h"
@@ -803,7 +803,7 @@ void RenderThemeSafari::paintMenuListButtonGradients(RenderObject* o,
 
   int radius = topLeftRadius.width();
 
-  RetainPtr<CGColorSpaceRef> cspace(AdoptCF, CGColorSpaceCreateDeviceRGB());
+  CGColorSpaceRef cspace = deviceRGBColorSpaceRef();
 
   FloatRect topGradient(r.x(), r.y(), r.width(), r.height() / 2.0f);
   struct CGFunctionCallbacks topCallbacks = {0, TopGradientInterpolate, NULL};
@@ -811,7 +811,7 @@ void RenderThemeSafari::paintMenuListButtonGradients(RenderObject* o,
       AdoptCF, CGFunctionCreate(NULL, 1, NULL, 4, NULL, &topCallbacks));
   RetainPtr<CGShadingRef> topShading(
       AdoptCF, CGShadingCreateAxial(
-                   cspace.get(), CGPointMake(topGradient.x(), topGradient.y()),
+                   cspace, CGPointMake(topGradient.x(), topGradient.y()),
                    CGPointMake(topGradient.x(), topGradient.bottom()),
                    topFunction.get(), false, false));
 
@@ -822,27 +822,26 @@ void RenderThemeSafari::paintMenuListButtonGradients(RenderObject* o,
   RetainPtr<CGFunctionRef> bottomFunction(
       AdoptCF, CGFunctionCreate(NULL, 1, NULL, 4, NULL, &bottomCallbacks));
   RetainPtr<CGShadingRef> bottomShading(
-      AdoptCF,
-      CGShadingCreateAxial(
-          cspace.get(), CGPointMake(bottomGradient.x(), bottomGradient.y()),
-          CGPointMake(bottomGradient.x(), bottomGradient.bottom()),
-          bottomFunction.get(), false, false));
+      AdoptCF, CGShadingCreateAxial(
+                   cspace, CGPointMake(bottomGradient.x(), bottomGradient.y()),
+                   CGPointMake(bottomGradient.x(), bottomGradient.bottom()),
+                   bottomFunction.get(), false, false));
 
   struct CGFunctionCallbacks mainCallbacks = {0, MainGradientInterpolate, NULL};
   RetainPtr<CGFunctionRef> mainFunction(
       AdoptCF, CGFunctionCreate(NULL, 1, NULL, 4, NULL, &mainCallbacks));
   RetainPtr<CGShadingRef> mainShading(
-      AdoptCF, CGShadingCreateAxial(cspace.get(), CGPointMake(r.x(), r.y()),
+      AdoptCF, CGShadingCreateAxial(cspace, CGPointMake(r.x(), r.y()),
                                     CGPointMake(r.x(), r.bottom()),
                                     mainFunction.get(), false, false));
 
   RetainPtr<CGShadingRef> leftShading(
-      AdoptCF, CGShadingCreateAxial(cspace.get(), CGPointMake(r.x(), r.y()),
+      AdoptCF, CGShadingCreateAxial(cspace, CGPointMake(r.x(), r.y()),
                                     CGPointMake(r.x() + radius, r.y()),
                                     mainFunction.get(), false, false));
 
   RetainPtr<CGShadingRef> rightShading(
-      AdoptCF, CGShadingCreateAxial(cspace.get(), CGPointMake(r.right(), r.y()),
+      AdoptCF, CGShadingCreateAxial(cspace, CGPointMake(r.right(), r.y()),
                                     CGPointMake(r.right() - radius, r.y()),
                                     mainFunction.get(), false, false));
   paintInfo.context->save();
@@ -1053,7 +1052,7 @@ bool RenderThemeSafari::paintSliderTrack(RenderObject* o,
   }
 
   CGContextRef context = paintInfo.context->platformContext();
-  RetainPtr<CGColorSpaceRef> cspace(AdoptCF, CGColorSpaceCreateDeviceRGB());
+  CGColorSpaceRef cspace = deviceRGBColorSpaceRef();
 
   paintInfo.context->save();
   CGContextClipToRect(context, bounds);
@@ -1064,13 +1063,13 @@ bool RenderThemeSafari::paintSliderTrack(RenderObject* o,
       AdoptCF, CGFunctionCreate(NULL, 1, NULL, 4, NULL, &mainCallbacks));
   RetainPtr<CGShadingRef> mainShading;
   if (o->style()->appearance() == SliderVerticalPart)
-    mainShading.adoptCF(CGShadingCreateAxial(
-        cspace.get(), CGPointMake(bounds.x(), bounds.bottom()),
-        CGPointMake(bounds.right(), bounds.bottom()), mainFunction.get(), false,
-        false));
+    mainShading.adoptCF(
+        CGShadingCreateAxial(cspace, CGPointMake(bounds.x(), bounds.bottom()),
+                             CGPointMake(bounds.right(), bounds.bottom()),
+                             mainFunction.get(), false, false));
   else
     mainShading.adoptCF(
-        CGShadingCreateAxial(cspace.get(), CGPointMake(bounds.x(), bounds.y()),
+        CGShadingCreateAxial(cspace, CGPointMake(bounds.x(), bounds.y()),
                              CGPointMake(bounds.x(), bounds.bottom()),
                              mainFunction.get(), false, false));
 
