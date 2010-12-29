@@ -302,6 +302,8 @@ PseudoId CSSSelector::pseudoId(PseudoType type) {
     case PseudoFirstPage:
     case PseudoLeftPage:
     case PseudoRightPage:
+    case PseudoInRange:
+    case PseudoOutOfRange:
       return NOPSEUDO;
     case PseudoNotParsed:
       ASSERT_NOT_REACHED();
@@ -472,6 +474,8 @@ nameToPseudoTypeMap() {
   DEFINE_STATIC_LOCAL(AtomicString, fullScreenDocument,
                       ("-webkit-full-screen-document"));
 #endif
+  DEFINE_STATIC_LOCAL(AtomicString, inRange, ("in-range"));
+  DEFINE_STATIC_LOCAL(AtomicString, outOfRange, ("out-of-range"));
 
   static HashMap<AtomicStringImpl*, CSSSelector::PseudoType>* nameToPseudoType =
       0;
@@ -638,6 +642,8 @@ nameToPseudoTypeMap() {
     nameToPseudoType->set(fullScreenDocument.impl(),
                           CSSSelector::PseudoFullScreenDocument);
 #endif
+    nameToPseudoType->set(inRange.impl(), CSSSelector::PseudoInRange);
+    nameToPseudoType->set(outOfRange.impl(), CSSSelector::PseudoOutOfRange);
   }
   return nameToPseudoType;
 }
@@ -772,6 +778,8 @@ void CSSSelector::extractPseudoType() const {
     case PseudoFullScreen:
     case PseudoFullScreenDocument:
 #endif
+    case PseudoInRange:
+    case PseudoOutOfRange:
       break;
     case PseudoFirstPage:
     case PseudoLeftPage:

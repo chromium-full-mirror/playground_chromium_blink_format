@@ -1467,6 +1467,16 @@ bool HTMLInputElement::hasUnacceptableValue() const {
          !isAcceptableValue(toRenderTextControl(renderer())->text());
 }
 
+bool HTMLInputElement::isInRange() const {
+  return m_inputType->supportsRangeLimitation() && !rangeUnderflow(value()) &&
+         !rangeOverflow(value());
+}
+
+bool HTMLInputElement::isOutOfRange() const {
+  return m_inputType->supportsRangeLimitation() &&
+         (rangeUnderflow(value()) || rangeOverflow(value()));
+}
+
 bool HTMLInputElement::needsActivationCallback() {
   return deprecatedInputType() == PASSWORD || m_autocomplete == Off;
 }

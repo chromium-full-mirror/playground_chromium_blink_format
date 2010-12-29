@@ -103,6 +103,10 @@ bool NumberInputType::rangeOverflow(const String& value) const {
   return isfinite(doubleValue) && doubleValue > maximum();
 }
 
+bool NumberInputType::supportsRangeLimitation() const {
+  return true;
+}
+
 double NumberInputType::minimum() const {
   return parseToDouble(element()->fastGetAttribute(minAttr),
                        numberDefaultMinimum);

@@ -217,6 +217,8 @@ class CSSSelector : public Noncopyable {
     PseudoFullScreen,
     PseudoFullScreenDocument,
 #endif
+    PseudoInRange,
+    PseudoOutOfRange,
   };
 
   enum MarginBoxType {
