@@ -314,10 +314,6 @@ class Font {
   }
 
   FontSelector* fontSelector() const;
-  bool loadingCustomFonts() const {
-    return m_fontList && m_fontList->loadingCustomFonts();
-  }
-
   static bool treatAsSpace(UChar c) {
     return c == ' ' || c == '\t' || c == '\n' || c == noBreakSpace;
   }
@@ -348,6 +344,10 @@ class Font {
   bool needsTranscoding() const { return m_needsTranscoding; }
 
  private:
+  bool loadingCustomFonts() const {
+    return m_fontList && m_fontList->loadingCustomFonts();
+  }
+
   FontDescription m_fontDescription;
   mutable RefPtr<FontFallbackList> m_fontList;
   short m_letterSpacing;
