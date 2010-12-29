@@ -998,8 +998,6 @@ void WebFrameImpl::setMarkedText(const WebString& text,
                                  unsigned length) {
   Editor* editor = frame()->editor();
 
-  editor->confirmComposition(text);
-
   Vector<CompositionUnderline> decorations;
   editor->setComposition(text, decorations, location, length);
 }
