@@ -43,7 +43,10 @@ class QWEBKIT_EXPORT QWKPreferences {
     OfflineWebApplicationCacheEnabled,
     LocalStorageEnabled,
     XSSAuditingEnabled,
-    FrameFlatteningEnabled
+    FrameFlatteningEnabled,
+    PrivateBrowsingEnabled,
+    DeveloperExtrasEnabled,
+    DnsPrefetchEnabled
   };
 
   static QWKPreferences* sharedPreferences();
