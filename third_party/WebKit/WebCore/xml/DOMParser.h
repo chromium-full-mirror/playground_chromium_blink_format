@@ -22,15 +22,17 @@
 
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
-#include "Document.h"
+#include <wtf/RefPtr.h>
 
 namespace WebCore {
+
+class Document;
 
 class DOMParser : public RefCounted<DOMParser> {
  public:
   static PassRefPtr<DOMParser> create() { return adoptRef(new DOMParser); }
 
-  PassRefPtr<Document> parseFromString(const String& str,
+  PassRefPtr<Document> parseFromString(const String&,
                                        const String& contentType);
 
  private:
