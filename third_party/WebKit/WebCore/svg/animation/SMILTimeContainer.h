@@ -99,5 +99,5 @@ class SMILTimeContainer : public RefCounted<SMILTimeContainer> {
 };
 }
 
-#endif
-#endif
+#endif  // ENABLE(SVG)
+#endif  // SMILTimeContainer_h

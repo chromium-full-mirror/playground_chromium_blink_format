@@ -54,7 +54,7 @@
 // EmptyFrameLoaderClient is what
 // causes this (removing that definition fixes the warnings), but it isn't clear
 // why.
-#include "EmptyClients.h"
+#include "EmptyClients.h"  // NOLINT
 
 namespace WebCore {
 

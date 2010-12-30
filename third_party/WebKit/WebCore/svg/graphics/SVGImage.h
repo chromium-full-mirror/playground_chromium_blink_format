@@ -79,5 +79,4 @@ class SVGImage : public Image {
 }
 
 #endif  // ENABLE(SVG)
-
-#endif
+#endif  // SVGImage_h

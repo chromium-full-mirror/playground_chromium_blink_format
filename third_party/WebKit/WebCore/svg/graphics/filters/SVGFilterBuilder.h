@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2008 Alex Mathews <possessedpenguinbob@gmail.com>
+ * Copyright (C) 2009 Dirk Schulze <krit@webkit.org>
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -19,8 +20,6 @@
 
 #ifndef SVGFilterBuilder_h
 #define SVGFilterBuilder_h
-
-#include "config.h"
 
 #if ENABLE(SVG) && ENABLE(FILTERS)
 #include "FilterEffect.h"
@@ -80,4 +79,4 @@ class SVGFilterBuilder : public RefCounted<SVGFilterBuilder> {
 }  // namespace WebCore
 
 #endif  // ENABLE(SVG) && ENABLE(FILTERS)
-#endif
+#endif  // SVGFilterBuilder_h

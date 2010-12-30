@@ -26,9 +26,9 @@
 #ifndef SVGSMILElement_h
 #define SVGSMILElement_h
 #if ENABLE(SVG_ANIMATION)
-
-#include "SVGElement.h"
 #include "SMILTime.h"
+#include "SVGElement.h"
+
 #include <wtf/HashMap.h>
 
 namespace WebCore {
@@ -42,7 +42,7 @@ class SVGSMILElement : public SVGElement {
   SVGSMILElement(const QualifiedName&, Document*);
   virtual ~SVGSMILElement();
 
-  static bool isSMILElement(Node* node);
+  static bool isSMILElement(Node*);
 
   virtual void parseMappedAttribute(Attribute*);
   virtual void attributeChanged(Attribute*, bool preserveDecls);
@@ -58,9 +58,11 @@ class SVGSMILElement : public SVGElement {
   void beginByLinkActivation();
 
   enum Restart { RestartAlways, RestartWhenNotActive, RestartNever };
+
   Restart restart() const;
 
   enum FillMode { FillRemove, FillFreeze };
+
   FillMode fill() const;
 
   String xlinkHref() const;
@@ -96,8 +98,8 @@ class SVGSMILElement : public SVGElement {
   virtual void applyResultsToTarget() = 0;
 
  protected:
-  void addBeginTime(SMILTime time);
-  void addEndTime(SMILTime time);
+  void addBeginTime(SMILTime);
+  void addEndTime(SMILTime);
 
  private:
   virtual void startedActiveInterval() = 0;
@@ -107,7 +109,8 @@ class SVGSMILElement : public SVGElement {
   virtual void endedActiveInterval() = 0;
 
   enum BeginOrEnd { Begin, End };
-  SMILTime findInstanceTime(BeginOrEnd beginOrEnd,
+
+  SMILTime findInstanceTime(BeginOrEnd,
                             SMILTime minimumTime,
                             bool equalsMinimumOK) const;
   void resolveFirstInterval();
@@ -127,8 +130,9 @@ class SVGSMILElement : public SVGElement {
   // for example <animate begin="otherElement.begin + 8s; button.click" ... />
   struct Condition {
     enum Type { EventBase, Syncbase, AccessKey };
+
     Condition(Type,
-              BeginOrEnd beginOrEnd,
+              BeginOrEnd,
               const String& baseID,
               const String& name,
               SMILTime offset,
@@ -154,6 +158,7 @@ class SVGSMILElement : public SVGElement {
 
   // Syncbase timing
   enum NewOrExistingInterval { NewInterval, ExistingInterval };
+
   void notifyDependentsIntervalChanged(NewOrExistingInterval);
   void createInstanceTimesFromSyncbase(SVGSMILElement* syncbase,
                                        NewOrExistingInterval);
@@ -161,6 +166,7 @@ class SVGSMILElement : public SVGElement {
   void removeTimeDependent(SVGSMILElement*);
 
   enum ActiveState { Inactive, Active, Frozen };
+
   ActiveState determineActiveState(SMILTime elapsed) const;
   float calculateAnimationPercentAndRepeat(SMILTime elapsed,
                                            unsigned& repeat) const;
@@ -204,5 +210,5 @@ class SVGSMILElement : public SVGElement {
 };
 }
 
-#endif
-#endif
+#endif  // ENABLE(SVG)
+#endif  // SVGSMILElement_h

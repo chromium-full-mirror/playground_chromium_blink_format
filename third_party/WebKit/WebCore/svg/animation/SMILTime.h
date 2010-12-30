@@ -61,6 +61,9 @@ class SMILTime {
 inline bool operator==(const SMILTime& a, const SMILTime& b) {
   return a.isFinite() && a.value() == b.value();
 }
+inline bool operator!(const SMILTime& a) {
+  return !a.isFinite() || !a.value();
+}
 inline bool operator!=(const SMILTime& a, const SMILTime& b) {
   return !operator==(a, b);
 }
@@ -84,5 +87,5 @@ SMILTime operator-(const SMILTime&, const SMILTime&);
 SMILTime operator*(const SMILTime&, const SMILTime&);
 }
 
-#endif
-#endif
+#endif  // ENABLE(SVG)
+#endif  // SMILTime_h
