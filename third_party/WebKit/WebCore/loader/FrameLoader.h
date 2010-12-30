@@ -443,7 +443,10 @@ class FrameLoader : public Noncopyable {
   void continueFragmentScrollAfterNavigationPolicy(const ResourceRequest&,
                                                    bool shouldContinue);
 
-  bool shouldScrollToAnchor(bool isFormSubmission, FrameLoadType, const KURL&);
+  bool shouldScrollToAnchor(bool isFormSubmission,
+                            const String& httpMethod,
+                            FrameLoadType,
+                            const KURL&);
 
   void checkLoadCompleteForThisFrame();
 
