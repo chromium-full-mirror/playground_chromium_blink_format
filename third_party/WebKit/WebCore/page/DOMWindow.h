@@ -68,6 +68,11 @@ struct WindowFeatures;
 
 typedef int ExceptionCode;
 
+enum SetLocationLocking {
+  LockHistoryBasedOnGestureState,
+  LockHistoryAndBackForwardList
+};
+
 class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
  public:
   static PassRefPtr<DOMWindow> create(Frame* frame) {
@@ -127,7 +132,8 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   Location* location() const;
   void setLocation(const String& location,
                    DOMWindow* activeWindow,
-                   DOMWindow* firstWindow);
+                   DOMWindow* firstWindow,
+                   SetLocationLocking = LockHistoryBasedOnGestureState);
 
   DOMSelection* getSelection();
 

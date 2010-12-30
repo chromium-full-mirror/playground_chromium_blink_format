@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008 Apple Inc. All rights reserved.
+ * Copyright (C) 2008, 2010 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -35,8 +35,11 @@
 
 namespace WebCore {
 
+class DOMWindow;
 class Frame;
 class KURL;
+
+typedef int ExceptionCode;
 
 class Location : public RefCounted<Location> {
  public:
@@ -47,15 +50,35 @@ class Location : public RefCounted<Location> {
   Frame* frame() const { return m_frame; }
   void disconnectFrame();
 
+  void setHref(const String&, DOMWindow* activeWindow, DOMWindow* firstWindow);
   String href() const;
 
-  // URI decomposition attributes
+  void assign(const String&, DOMWindow* activeWindow, DOMWindow* firstWindow);
+  void replace(const String&, DOMWindow* activeWindow, DOMWindow* firstWindow);
+  void reload(DOMWindow* activeWindow);
+
+  void setProtocol(const String&,
+                   DOMWindow* activeWindow,
+                   DOMWindow* firstWindow,
+                   ExceptionCode&);
   String protocol() const;
+  void setHost(const String&, DOMWindow* activeWindow, DOMWindow* firstWindow);
   String host() const;
+  void setHostname(const String&,
+                   DOMWindow* activeWindow,
+                   DOMWindow* firstWindow);
   String hostname() const;
+  void setPort(const String&, DOMWindow* activeWindow, DOMWindow* firstWindow);
   String port() const;
+  void setPathname(const String&,
+                   DOMWindow* activeWindow,
+                   DOMWindow* firstWindow);
   String pathname() const;
+  void setSearch(const String&,
+                 DOMWindow* activeWindow,
+                 DOMWindow* firstWindow);
   String search() const;
+  void setHash(const String&, DOMWindow* activeWindow, DOMWindow* firstWindow);
   String hash() const;
   String origin() const;
 

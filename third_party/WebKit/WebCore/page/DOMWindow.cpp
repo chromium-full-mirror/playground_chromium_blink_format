@@ -1610,7 +1610,8 @@ void DOMWindow::revokeObjectURL(const String& blobURLString) {
 
 void DOMWindow::setLocation(const String& urlString,
                             DOMWindow* activeWindow,
-                            DOMWindow* firstWindow) {
+                            DOMWindow* firstWindow,
+                            SetLocationLocking locking) {
   Frame* activeFrame = activeWindow->frame();
   if (!activeFrame)
     return;
@@ -1633,7 +1634,9 @@ void DOMWindow::setLocation(const String& urlString,
   m_frame->navigationScheduler()->scheduleLocationChange(
       activeFrame->document()->securityOrigin(), completedURL,
       activeFrame->loader()->outgoingReferrer(),
-      !activeFrame->script()->anyPageIsProcessingUserGesture(), false);
+      locking != LockHistoryBasedOnGestureState ||
+          !activeFrame->script()->anyPageIsProcessingUserGesture(),
+      locking != LockHistoryBasedOnGestureState);
 }
 
 void DOMWindow::printErrorMessage(const String& message) {
