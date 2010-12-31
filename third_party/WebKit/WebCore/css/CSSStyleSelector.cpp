@@ -1359,10 +1359,10 @@ PassRefPtr<RenderStyle> CSSStyleSelector::styleForElement(
   if (!loadedMediaStyleSheet &&
       (e->hasTagName(videoTag) || e->hasTagName(audioTag))) {
     loadedMediaStyleSheet = true;
-    String mediaRules =
-        String(mediaControlsUserAgentStyleSheet,
-               sizeof(mediaControlsUserAgentStyleSheet)) +
-        RenderTheme::defaultTheme()->extraMediaControlsStyleSheet();
+    String mediaRules = String(mediaControlsUserAgentStyleSheet,
+                               sizeof(mediaControlsUserAgentStyleSheet)) +
+                        RenderTheme::themeForPage(e->document()->page())
+                            ->extraMediaControlsStyleSheet();
     CSSStyleSheet* mediaControlsSheet = parseUASheet(mediaRules);
     defaultStyle->addRulesFromSheet(mediaControlsSheet, screenEval());
     defaultPrintStyle->addRulesFromSheet(mediaControlsSheet, printEval());
