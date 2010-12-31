@@ -248,6 +248,7 @@ class RenderThemeGtk : public RenderTheme {
                         const char* iconName);
 #endif
   GtkStateType gtkIconState(RenderObject*);
+  static void setTextInputBorders(RenderStyle*);
 
   mutable GtkWidget* m_gtkWindow;
   mutable GtkWidget* m_gtkContainer;
