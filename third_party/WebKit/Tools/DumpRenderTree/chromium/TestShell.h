@@ -181,7 +181,6 @@ class TestShell {
     m_dumpWhenFinished = dumpWhenFinished;
   }
 
-  WebViewHost* createWebView();
   WebViewHost* createNewWindow(const WebKit::WebURL&);
   void closeWindow(WebViewHost*);
   void closeRemainingWindows();
@@ -198,6 +197,9 @@ class TestShell {
   static const int virtualWindowBorder = 3;
 
  private:
+  WebViewHost* createNewWindow(const WebKit::WebURL&,
+                               DRTDevToolsAgent* devToolsAgent);
+  void createMainWindow();
   void createDRTDevToolsClient(DRTDevToolsAgent*);
 
   void resetWebSettings(WebKit::WebView&);
