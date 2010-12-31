@@ -585,19 +585,10 @@ v8::Local<v8::Object> V8DOMWindowShell::createWrapperFromCacheSlowCase(
 }
 
 void V8DOMWindowShell::setLocation(DOMWindow* window,
-                                   const String& relativeURL) {
-  Frame* frame = window->frame();
-  if (!frame)
-    return;
-
-  KURL url = completeURL(relativeURL);
-  if (url.isNull())
-    return;
-
-  if (!shouldAllowNavigation(frame))
-    return;
-
-  navigateIfAllowed(frame, url, false, false);
+                                   const String& locationString) {
+  State<V8Binding>* state = V8BindingState::Only();
+  window->setLocation(locationString, state->activeWindow(),
+                      state->firstWindow());
 }
 
 }  // WebCore

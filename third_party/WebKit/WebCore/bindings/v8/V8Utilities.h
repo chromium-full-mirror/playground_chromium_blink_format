@@ -60,10 +60,6 @@ void transferHiddenDependency(v8::Handle<v8::Object>,
 bool processingUserGesture();
 bool shouldAllowNavigation(Frame*);
 KURL completeURL(const String& relativeURL);
-void navigateIfAllowed(Frame*,
-                       const KURL&,
-                       bool lockHistory,
-                       bool lockBackForwardList);
 
 ScriptExecutionContext* getScriptExecutionContext();
 
