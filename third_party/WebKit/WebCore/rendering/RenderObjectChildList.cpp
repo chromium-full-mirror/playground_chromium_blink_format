@@ -193,7 +193,6 @@ void RenderObjectChildList::appendChildNode(RenderObject* owner,
       owner->dirtyLinesFromChangedChild(newChild);
   }
 
-  RenderCounter::rendererSubtreeAttached(newChild);
   newChild->setNeedsLayoutAndPrefWidthsRecalc();  // Goes up the containing
                                                   // block hierarchy.
   if (!owner->normalChildNeedsLayout())
@@ -263,7 +262,6 @@ void RenderObjectChildList::insertChildNode(RenderObject* owner,
       owner->dirtyLinesFromChangedChild(child);
   }
 
-  RenderCounter::rendererSubtreeAttached(child);
   child->setNeedsLayoutAndPrefWidthsRecalc();
   if (!owner->normalChildNeedsLayout())
     owner->setChildNeedsLayout(true);  // We may supply the static position for
