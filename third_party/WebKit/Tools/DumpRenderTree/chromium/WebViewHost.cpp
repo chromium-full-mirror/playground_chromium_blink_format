@@ -404,12 +404,8 @@ bool WebViewHost::handleCurrentKeyboardEvent() {
 void WebViewHost::spellCheck(const WebString& text,
                              int& misspelledOffset,
                              int& misspelledLength) {
-// Check the spelling of the given text.
-#if OS(MAC_OS_X)
-  // FIXME: rebaseline layout-test results of Windows and Linux so we
-  // can enable this mock spellchecker on them.
+  // Check the spelling of the given text.
   m_spellcheck.spellCheckWord(text, &misspelledOffset, &misspelledLength);
-#endif
 }
 
 WebString WebViewHost::autoCorrectWord(const WebString&) {
