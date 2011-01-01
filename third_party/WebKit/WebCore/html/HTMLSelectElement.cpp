@@ -205,16 +205,21 @@ void HTMLSelectElement::add(HTMLElement* element,
   setNeedsValidityCheck();
 }
 
-void HTMLSelectElement::remove(int index) {
-  int listIndex = optionToListIndex(index);
+void HTMLSelectElement::remove(int optionIndex) {
+  int listIndex = optionToListIndex(optionIndex);
   if (listIndex < 0)
     return;
 
-  Element* item = listItems()[listIndex];
-  ASSERT(item->parentNode());
   ExceptionCode ec;
-  item->parentNode()->removeChild(item, ec);
-  setNeedsValidityCheck();
+  listItems()[listIndex]->remove(ec);
+}
+
+void HTMLSelectElement::remove(HTMLOptionElement* option) {
+  if (option->ownerSelectElement() != this)
+    return;
+
+  ExceptionCode ec;
+  option->remove(ec);
 }
 
 String HTMLSelectElement::value() {

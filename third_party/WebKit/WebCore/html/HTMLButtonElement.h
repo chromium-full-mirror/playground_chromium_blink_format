@@ -64,7 +64,7 @@ class HTMLButtonElement : public HTMLFormControlElement {
   virtual bool recalcWillValidate() const;
 
   Type m_type;
-  bool m_activeSubmit;
+  bool m_isActivatedSubmit;
 };
 
 }  // namespace
