@@ -34,6 +34,7 @@
 #include "Image.h"
 #include "IntSize.h"
 #include "ImageBufferData.h"
+#include <wtf/ByteArray.h>
 #include <wtf/Forward.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -83,13 +84,15 @@ class ImageBuffer : public Noncopyable {
   PassRefPtr<Image> copyImage()
       const;  // Return a new image that is a copy of the buffer.
 
-  PassRefPtr<ImageData> getUnmultipliedImageData(const IntRect&) const;
-  PassRefPtr<ImageData> getPremultipliedImageData(const IntRect&) const;
+  PassRefPtr<ByteArray> getUnmultipliedImageData(const IntRect&) const;
+  PassRefPtr<ByteArray> getPremultipliedImageData(const IntRect&) const;
 
-  void putUnmultipliedImageData(ImageData*,
+  void putUnmultipliedImageData(ByteArray*,
+                                const IntSize& sourceSize,
                                 const IntRect& sourceRect,
                                 const IntPoint& destPoint);
-  void putPremultipliedImageData(ImageData*,
+  void putPremultipliedImageData(ByteArray*,
+                                 const IntSize& sourceSize,
                                  const IntRect& sourceRect,
                                  const IntPoint& destPoint);
 

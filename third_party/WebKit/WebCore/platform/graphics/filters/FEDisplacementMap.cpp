@@ -28,7 +28,8 @@
 
 #include "Filter.h"
 #include "GraphicsContext.h"
-#include "ImageData.h"
+
+#include <wtf/ByteArray.h>
 
 namespace WebCore {
 
@@ -90,23 +91,19 @@ void FEDisplacementMap::apply() {
       m_yChannelSelector == CHANNEL_UNKNOWN)
     return;
 
-  ImageData* resultImage = createPremultipliedImageResult();
-  if (!resultImage)
+  ByteArray* dstPixelArray = createPremultipliedImageResult();
+  if (!dstPixelArray)
     return;
 
   IntRect effectADrawingRect =
       requestedRegionOfInputImageData(in->absolutePaintRect());
-  RefPtr<ImageData> srcImageDataA =
+  RefPtr<ByteArray> srcPixelArrayA =
       in->asPremultipliedImage(effectADrawingRect);
-  ByteArray* srcPixelArrayA = srcImageDataA->data()->data();
 
   IntRect effectBDrawingRect =
       requestedRegionOfInputImageData(in2->absolutePaintRect());
-  RefPtr<ImageData> srcImageDataB =
+  RefPtr<ByteArray> srcPixelArrayB =
       in2->asUnmultipliedImage(effectBDrawingRect);
-  ByteArray* srcPixelArrayB = srcImageDataB->data()->data();
-
-  ByteArray* dstPixelArray = resultImage->data()->data();
 
   ASSERT(srcPixelArrayA->length() == srcPixelArrayB->length());
 

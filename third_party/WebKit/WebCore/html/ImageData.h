@@ -30,6 +30,7 @@
 #define ImageData_h
 
 #include "CanvasPixelArray.h"
+#include <wtf/ByteArray.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
 
@@ -38,6 +39,9 @@ namespace WebCore {
 class ImageData : public RefCounted<ImageData> {
  public:
   static PassRefPtr<ImageData> create(unsigned width, unsigned height);
+  static PassRefPtr<ImageData> create(unsigned width,
+                                      unsigned height,
+                                      PassRefPtr<ByteArray>);
 
   unsigned width() const { return m_width; }
   unsigned height() const { return m_height; }
@@ -45,6 +49,8 @@ class ImageData : public RefCounted<ImageData> {
 
  private:
   ImageData(unsigned width, unsigned height);
+  ImageData(unsigned width, unsigned height, PassRefPtr<ByteArray>);
+
   unsigned m_width;
   unsigned m_height;
   RefPtr<CanvasPixelArray> m_data;

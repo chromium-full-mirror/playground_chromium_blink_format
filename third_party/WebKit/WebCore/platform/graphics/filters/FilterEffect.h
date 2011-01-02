@@ -55,10 +55,10 @@ class FilterEffect : public RefCounted<FilterEffect> {
            m_premultipliedImageResult;
   }
   ImageBuffer* asImageBuffer();
-  PassRefPtr<ImageData> asUnmultipliedImage(const IntRect&);
-  PassRefPtr<ImageData> asPremultipliedImage(const IntRect&);
-  void copyUnmultipliedImage(ImageData* destination, const IntRect&);
-  void copyPremultipliedImage(ImageData* destination, const IntRect&);
+  PassRefPtr<ByteArray> asUnmultipliedImage(const IntRect&);
+  PassRefPtr<ByteArray> asPremultipliedImage(const IntRect&);
+  void copyUnmultipliedImage(ByteArray* destination, const IntRect&);
+  void copyPremultipliedImage(ByteArray* destination, const IntRect&);
 
   FilterEffectVector& inputEffects() { return m_inputEffects; }
   FilterEffect* inputEffect(unsigned) const;
@@ -127,13 +127,13 @@ class FilterEffect : public RefCounted<FilterEffect> {
   FilterEffect(Filter*);
 
   ImageBuffer* createImageBufferResult();
-  ImageData* createUnmultipliedImageResult();
-  ImageData* createPremultipliedImageResult();
+  ByteArray* createUnmultipliedImageResult();
+  ByteArray* createPremultipliedImageResult();
 
  private:
   OwnPtr<ImageBuffer> m_imageBufferResult;
-  RefPtr<ImageData> m_unmultipliedImageResult;
-  RefPtr<ImageData> m_premultipliedImageResult;
+  RefPtr<ByteArray> m_unmultipliedImageResult;
+  RefPtr<ByteArray> m_premultipliedImageResult;
   FilterEffectVector m_inputEffects;
 
   bool m_alphaImage;
@@ -147,8 +147,8 @@ class FilterEffect : public RefCounted<FilterEffect> {
   Filter* m_filter;
 
  private:
-  inline void copyImageBytes(ImageData* source,
-                             ImageData* destination,
+  inline void copyImageBytes(ByteArray* source,
+                             ByteArray* destination,
                              const IntRect&);
 
   // The following member variables are SVG specific and will move to

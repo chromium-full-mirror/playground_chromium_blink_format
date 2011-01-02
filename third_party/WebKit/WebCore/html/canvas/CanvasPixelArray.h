@@ -40,9 +40,10 @@ namespace WebCore {
 class CanvasPixelArray : public RefCounted<CanvasPixelArray> {
  public:
   static PassRefPtr<CanvasPixelArray> create(unsigned length);
+  static PassRefPtr<CanvasPixelArray> create(PassRefPtr<ByteArray>);
 
-  WTF::ByteArray* data() { return m_data.get(); }
-  const WTF::ByteArray* data() const { return m_data.get(); }
+  ByteArray* data() { return m_data.get(); }
+  const ByteArray* data() const { return m_data.get(); }
   unsigned length() const { return m_data->length(); }
 
   void set(unsigned index, double value) { m_data->set(index, value); }
@@ -57,7 +58,9 @@ class CanvasPixelArray : public RefCounted<CanvasPixelArray> {
 
  private:
   CanvasPixelArray(unsigned length);
-  RefPtr<WTF::ByteArray> m_data;
+  CanvasPixelArray(PassRefPtr<ByteArray>);
+
+  RefPtr<ByteArray> m_data;
 };
 
 }  // namespace WebCore

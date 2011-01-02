@@ -32,7 +32,6 @@
 #include "BitmapImage.h"
 #include "GraphicsContext.h"
 #include "GraphicsContextCG.h"
-#include "ImageData.h"
 #include "MIMETypeRegistry.h"
 #include <ApplicationServices/ApplicationServices.h>
 #include <wtf/Assertions.h>
@@ -278,17 +277,17 @@ void ImageBuffer::clip(GraphicsContext* context, const FloatRect& rect) const {
 }
 
 template <Multiply multiplied>
-PassRefPtr<ImageData> getImageData(const IntRect& rect,
+PassRefPtr<ByteArray> getImageData(const IntRect& rect,
                                    const ImageBufferData& imageData,
                                    const IntSize& size,
                                    bool accelerateRendering) {
-  PassRefPtr<ImageData> result = ImageData::create(rect.width(), rect.height());
-  unsigned char* data = result->data()->data()->data();
+  RefPtr<ByteArray> result =
+      ByteArray::create(rect.width() * rect.height() * 4);
+  unsigned char* data = result->data();
 
-  if (rect.x() < 0 || rect.y() < 0 ||
-      (rect.x() + rect.width()) > size.width() ||
-      (rect.y() + rect.height()) > size.height())
-    memset(data, 0, result->data()->length());
+  if (rect.x() < 0 || rect.y() < 0 || rect.right() > size.width() ||
+      rect.bottom() > size.height())
+    memset(data, 0, result->length());
 
   int originx = rect.x();
   int destx = 0;
@@ -296,7 +295,7 @@ PassRefPtr<ImageData> getImageData(const IntRect& rect,
     destx = -originx;
     originx = 0;
   }
-  int endx = rect.x() + rect.width();
+  int endx = rect.right();
   if (endx > size.width())
     endx = size.width();
   int numColumns = endx - originx;
@@ -307,7 +306,7 @@ PassRefPtr<ImageData> getImageData(const IntRect& rect,
     desty = -originy;
     originy = 0;
   }
-  int endy = rect.y() + rect.height();
+  int endy = rect.bottom();
   if (endy > size.height())
     endy = size.height();
   int numRows = endy - originy;
@@ -372,10 +371,10 @@ PassRefPtr<ImageData> getImageData(const IntRect& rect,
 #endif
   }
 
-  return result;
+  return result.release();
 }
 
-PassRefPtr<ImageData> ImageBuffer::getUnmultipliedImageData(
+PassRefPtr<ByteArray> ImageBuffer::getUnmultipliedImageData(
     const IntRect& rect) const {
   if (m_accelerateRendering)
     CGContextFlush(context()->platformContext());
@@ -383,7 +382,7 @@ PassRefPtr<ImageData> ImageBuffer::getUnmultipliedImageData(
                                     m_accelerateRendering);
 }
 
-PassRefPtr<ImageData> ImageBuffer::getPremultipliedImageData(
+PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
     const IntRect& rect) const {
   if (m_accelerateRendering)
     CGContextFlush(context()->platformContext());
@@ -392,7 +391,8 @@ PassRefPtr<ImageData> ImageBuffer::getPremultipliedImageData(
 }
 
 template <Multiply multiplied>
-void putImageData(ImageData*& source,
+void putImageData(ByteArray*& source,
+                  const IntSize& sourceSize,
                   const IntRect& sourceRect,
                   const IntPoint& destPoint,
                   ImageBufferData& imageData,
@@ -424,9 +424,9 @@ void putImageData(ImageData*& source,
   ASSERT(endy <= size.height());
   int numRows = endy - desty;
 
-  unsigned srcBytesPerRow = 4 * source->width();
+  unsigned srcBytesPerRow = 4 * sourceSize.width();
   unsigned char* srcRows =
-      source->data()->data()->data() + originy * srcBytesPerRow + originx * 4;
+      source->data() + originy * srcBytesPerRow + originx * 4;
   unsigned destBytesPerRow;
   unsigned char* destRows;
 
@@ -484,22 +484,24 @@ void putImageData(ImageData*& source,
   }
 }
 
-void ImageBuffer::putUnmultipliedImageData(ImageData* source,
+void ImageBuffer::putUnmultipliedImageData(ByteArray* source,
+                                           const IntSize& sourceSize,
                                            const IntRect& sourceRect,
                                            const IntPoint& destPoint) {
   if (m_accelerateRendering)
     CGContextFlush(context()->platformContext());
-  putImageData<Unmultiplied>(source, sourceRect, destPoint, m_data, m_size,
-                             m_accelerateRendering);
+  putImageData<Unmultiplied>(source, sourceSize, sourceRect, destPoint, m_data,
+                             m_size, m_accelerateRendering);
 }
 
-void ImageBuffer::putPremultipliedImageData(ImageData* source,
+void ImageBuffer::putPremultipliedImageData(ByteArray* source,
+                                            const IntSize& sourceSize,
                                             const IntRect& sourceRect,
                                             const IntPoint& destPoint) {
   if (m_accelerateRendering)
     CGContextFlush(context()->platformContext());
-  putImageData<Premultiplied>(source, sourceRect, destPoint, m_data, m_size,
-                              m_accelerateRendering);
+  putImageData<Premultiplied>(source, sourceSize, sourceRect, destPoint, m_data,
+                              m_size, m_accelerateRendering);
 }
 
 static inline CFStringRef jpegUTI() {

@@ -51,25 +51,27 @@ GraphicsContext* ImageBuffer::context() const {
   return 0;
 }
 
-PassRefPtr<ImageData> ImageBuffer::getUnmultipliedImageData(
+PassRefPtr<ByteArray> ImageBuffer::getUnmultipliedImageData(
     const IntRect& rect) const {
   notImplemented();
   return 0;
 }
 
-PassRefPtr<ImageData> ImageBuffer::getPremultipliedImageData(
+PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
     const IntRect& rect) const {
   notImplemented();
   return 0;
 }
 
-void ImageBuffer::putUnmultipliedImageData(ImageData* source,
+void ImageBuffer::putUnmultipliedImageData(ByteArray* source,
+                                           const IntSize& sourceSize,
                                            const IntRect& sourceRect,
                                            const IntPoint& destPoint) {
   notImplemented();
 }
 
-void ImageBuffer::putPremultipliedImageData(ImageData* source,
+void ImageBuffer::putPremultipliedImageData(ByteArray* source,
+                                            const IntSize& sourceSize,
                                             const IntRect& sourceRect,
                                             const IntPoint& destPoint) {
   notImplemented();

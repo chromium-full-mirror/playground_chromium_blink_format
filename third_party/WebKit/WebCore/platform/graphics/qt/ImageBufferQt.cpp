@@ -183,16 +183,16 @@ void ImageBuffer::platformTransformColorSpace(const Vector<int>& lookUpTable) {
 }
 
 template <Multiply multiplied>
-PassRefPtr<ImageData> getImageData(const IntRect& rect,
+PassRefPtr<ByteArray> getImageData(const IntRect& rect,
                                    const ImageBufferData& imageData,
                                    const IntSize& size) {
-  PassRefPtr<ImageData> result = ImageData::create(rect.width(), rect.height());
-  unsigned char* data = result->data()->data()->data();
+  RefPtr<ByteArray> result =
+      ByteArray::create(rect.width() * rect.height() * 4);
+  unsigned char* data = result->data();
 
-  if (rect.x() < 0 || rect.y() < 0 ||
-      (rect.x() + rect.width()) > size.width() ||
-      (rect.y() + rect.height()) > size.height())
-    memset(data, 0, result->data()->length());
+  if (rect.x() < 0 || rect.y() < 0 || rect.right() > size.width() ||
+      rect.bottom() > size.height())
+    memset(data, 0, result->length());
 
   int originx = rect.x();
   int destx = 0;
@@ -200,7 +200,7 @@ PassRefPtr<ImageData> getImageData(const IntRect& rect,
     destx = -originx;
     originx = 0;
   }
-  int endx = rect.x() + rect.width();
+  int endx = rect.right();
   if (endx > size.width())
     endx = size.width();
   int numColumns = endx - originx;
@@ -211,7 +211,7 @@ PassRefPtr<ImageData> getImageData(const IntRect& rect,
     desty = -originy;
     originy = 0;
   }
-  int endy = rect.y() + rect.height();
+  int endy = rect.bottom();
   if (endy > size.height())
     endy = size.height();
   int numRows = endy - originy;
@@ -267,15 +267,15 @@ PassRefPtr<ImageData> getImageData(const IntRect& rect,
     }
   }
 
-  return result;
+  return result.release();
 }
 
-PassRefPtr<ImageData> ImageBuffer::getUnmultipliedImageData(
+PassRefPtr<ByteArray> ImageBuffer::getUnmultipliedImageData(
     const IntRect& rect) const {
   return getImageData<Unmultiplied>(rect, m_data, m_size);
 }
 
-PassRefPtr<ImageData> ImageBuffer::getPremultipliedImageData(
+PassRefPtr<ByteArray> ImageBuffer::getPremultipliedImageData(
     const IntRect& rect) const {
   return getImageData<Premultiplied>(rect, m_data, m_size);
 }
@@ -296,7 +296,8 @@ static inline unsigned int premultiplyABGRtoARGB(unsigned int x) {
 }
 
 template <Multiply multiplied>
-void putImageData(ImageData*& source,
+void putImageData(ByteArray*& source,
+                  const IntSize& sourceSize,
                   const IntRect& sourceRect,
                   const IntPoint& destPoint,
                   ImageBufferData& data,
@@ -327,7 +328,7 @@ void putImageData(ImageData*& source,
   ASSERT(endy <= size.height());
   int numRows = endy - desty;
 
-  unsigned srcBytesPerRow = 4 * source->width();
+  unsigned srcBytesPerRow = 4 * sourceSize.width();
 
   // NOTE: For unmultiplied input data, we do the premultiplication below.
   QImage image(numColumns, numRows, QImage::Format_ARGB32_Premultiplied);
@@ -335,7 +336,7 @@ void putImageData(ImageData*& source,
   const int bytesPerLine = image.bytesPerLine();
 
   const quint32* srcScanLine = reinterpret_cast_ptr<const quint32*>(
-      source->data()->data()->data() + originy * srcBytesPerRow + originx * 4);
+      source->data() + originy * srcBytesPerRow + originx * 4);
 
   if (multiplied == Unmultiplied) {
     for (int y = 0; y < numRows; ++y) {
@@ -346,7 +347,7 @@ void putImageData(ImageData*& source,
         quint32 pixel = srcScanLine[x];
         destScanLine[x] = premultiplyABGRtoARGB(pixel);
       }
-      srcScanLine += source->width();
+      srcScanLine += sourceSize.width();
     }
   } else {
     for (int y = 0; y < numRows; ++y) {
@@ -358,7 +359,7 @@ void putImageData(ImageData*& source,
         destScanLine[x] = ((pixel << 16) & 0xff0000) | ((pixel >> 16) & 0xff) |
                           (pixel & 0xff00ff00);
       }
-      srcScanLine += source->width();
+      srcScanLine += sourceSize.width();
     }
   }
 
@@ -383,16 +384,20 @@ void putImageData(ImageData*& source,
     data.m_painter->restore();
 }
 
-void ImageBuffer::putUnmultipliedImageData(ImageData* source,
+void ImageBuffer::putUnmultipliedImageData(ByteArray* source,
+                                           const IntSize& sourceSize,
                                            const IntRect& sourceRect,
                                            const IntPoint& destPoint) {
-  putImageData<Unmultiplied>(source, sourceRect, destPoint, m_data, m_size);
+  putImageData<Unmultiplied>(source, sourceSize, sourceRect, destPoint, m_data,
+                             m_size);
 }
 
-void ImageBuffer::putPremultipliedImageData(ImageData* source,
+void ImageBuffer::putPremultipliedImageData(ByteArray* source,
+                                            const IntSize& sourceSize,
                                             const IntRect& sourceRect,
                                             const IntPoint& destPoint) {
-  putImageData<Premultiplied>(source, sourceRect, destPoint, m_data, m_size);
+  putImageData<Premultiplied>(source, sourceSize, sourceRect, destPoint, m_data,
+                              m_size);
 }
 
 // We get a mimeType here but QImageWriter does not support mimetypes but

@@ -1719,7 +1719,8 @@ PassRefPtr<ImageData> CanvasRenderingContext2D::getImageData(
   ImageBuffer* buffer = canvas()->buffer();
   if (!buffer)
     return createEmptyImageData(scaledRect.size());
-  return buffer->getUnmultipliedImageData(scaledRect);
+  return ImageData::create(scaledRect.width(), scaledRect.height(),
+                           buffer->getUnmultipliedImageData(scaledRect));
 }
 
 void CanvasRenderingContext2D::putImageData(ImageData* data,
@@ -1776,7 +1777,9 @@ void CanvasRenderingContext2D::putImageData(ImageData* data,
   IntRect sourceRect(destRect);
   sourceRect.move(-destOffset);
 
-  buffer->putUnmultipliedImageData(data, sourceRect, IntPoint(destOffset));
+  buffer->putUnmultipliedImageData(data->data()->data(),
+                                   IntSize(data->width(), data->height()),
+                                   sourceRect, IntPoint(destOffset));
   didDraw(destRect,
           CanvasDidDrawApplyNone);  // ignore transform, shadow and clip
 }
