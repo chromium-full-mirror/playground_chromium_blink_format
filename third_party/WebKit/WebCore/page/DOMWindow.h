@@ -141,7 +141,7 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
 
   void focus();
   void blur();
-  void close();
+  void close(ScriptExecutionContext* = 0);
   void print();
   void stop();
 
