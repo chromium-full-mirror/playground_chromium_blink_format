@@ -34,6 +34,7 @@
 namespace WebCore {
 
 class Frame;
+class ScriptExecutionContext;
 class SerializedScriptValue;
 typedef int ExceptionCode;
 
@@ -50,6 +51,10 @@ class History : public RefCounted<History> {
   void back();
   void forward();
   void go(int distance);
+
+  void back(ScriptExecutionContext*);
+  void forward(ScriptExecutionContext*);
+  void go(ScriptExecutionContext*, int distance);
 
   enum StateObjectType { StateObjectPush, StateObjectReplace };
   void stateObjectAdded(PassRefPtr<SerializedScriptValue>,
