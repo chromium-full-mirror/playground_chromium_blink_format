@@ -266,7 +266,7 @@ int RootInlineBox::alignBoxesInBlockDirection(
 
   computeLogicalBoxHeights(maxPositionTop, maxPositionBottom, maxAscent,
                            maxDescent, setMaxAscent, setMaxDescent,
-                           noQuirksMode, textBoxDataMap, m_baselineType,
+                           noQuirksMode, textBoxDataMap, baselineType(),
                            verticalPositionCache);
 
   if (maxAscent + maxDescent < max(maxPositionTop, maxPositionBottom))
@@ -284,7 +284,7 @@ int RootInlineBox::alignBoxesInBlockDirection(
   placeBoxesInBlockDirection(
       heightOfBlock, maxHeight, maxAscent, noQuirksMode, lineTop, lineBottom,
       setLineTop, lineTopIncludingMargins, lineBottomIncludingMargins,
-      hasAnnotationsBefore, hasAnnotationsAfter, m_baselineType);
+      hasAnnotationsBefore, hasAnnotationsAfter, baselineType());
   m_hasAnnotationsBefore = hasAnnotationsBefore;
   m_hasAnnotationsAfter = hasAnnotationsAfter;
   setLineTopBottomPositions(lineTop, lineBottom);
