@@ -288,6 +288,11 @@ String WebPlatformStrategies::contextMenuItemTagPaste() {
                                      "Paste context menu item");
 }
 
+String WebPlatformStrategies::contextMenuItemTagSelectAll() {
+  return QCoreApplication::translate("QWebPage", "Select All",
+                                     "Select All context menu item");
+}
+
 String WebPlatformStrategies::contextMenuItemTagNoGuessesFound() {
   return QCoreApplication::translate("QWebPage", "No Guesses Found",
                                      "No Guesses Found context menu item");

@@ -157,6 +157,14 @@ String contextMenuItemTagPaste() {
       ->contextMenuItemTagPaste();
 }
 
+#if PLATFORM(QT)
+String contextMenuItemTagSelectAll() {
+  return platformStrategies()
+      ->localizationStrategy()
+      ->contextMenuItemTagSelectAll();
+}
+#endif
+
 String contextMenuItemTagNoGuessesFound() {
   return platformStrategies()
       ->localizationStrategy()
