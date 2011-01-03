@@ -440,8 +440,8 @@ struct ArgumentCoder<WebCore::DatabaseDetails> {
                      WebCore::DatabaseDetails& details) {
     String name;
     String displayName;
-    unsigned long long expectedUsage;
-    unsigned long long currentUsage;
+    uint64_t expectedUsage;
+    uint64_t currentUsage;
     if (!decoder->decode(
             CoreIPC::Out(name, displayName, expectedUsage, currentUsage)))
       return false;
