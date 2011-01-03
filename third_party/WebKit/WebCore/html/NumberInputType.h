@@ -65,6 +65,13 @@ class NumberInputType : public TextFieldInputType {
                                                 unsigned*) const;
   virtual String serialize(double) const;
   virtual double acceptableError(double) const;
+  virtual void handleBlurEvent();
+  virtual bool isAcceptableValue(const String&);
+  virtual String sanitizeValue(const String&);
+  virtual bool hasUnacceptableValue();
+  virtual bool shouldRespectSpeechAttribute();
+  virtual bool isNumberField() const;
+  virtual bool hasSpinButton();
 };
 
 }  // namespace WebCore

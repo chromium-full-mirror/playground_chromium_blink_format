@@ -45,6 +45,7 @@ class EmailInputType : public BaseTextInputType {
   virtual bool typeMismatchFor(const String&) const;
   virtual bool typeMismatch() const;
   virtual String typeMismatchText() const;
+  virtual bool isEmailField() const;
 };
 
 }  // namespace WebCore

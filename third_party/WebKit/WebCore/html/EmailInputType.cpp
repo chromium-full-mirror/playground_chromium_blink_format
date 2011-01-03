@@ -82,4 +82,8 @@ String EmailInputType::typeMismatchText() const {
              : validationMessageTypeMismatchForEmailText();
 }
 
+bool EmailInputType::isEmailField() const {
+  return true;
+}
+
 }  // namespace WebCore
