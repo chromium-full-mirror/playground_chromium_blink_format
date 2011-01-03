@@ -276,6 +276,12 @@ void RenderThemeGtk::adjustMenuListButtonStyle(CSSStyleSelector* selector,
   adjustMenuListStyle(selector, style, e);
 }
 
+bool RenderThemeGtk::paintMenuListButton(RenderObject* object,
+                                         const PaintInfo& info,
+                                         const IntRect& rect) {
+  return paintMenuList(object, info, rect);
+}
+
 void RenderThemeGtk::adjustTextFieldStyle(CSSStyleSelector* selector,
                                           RenderStyle* style,
                                           Element* e) const {
