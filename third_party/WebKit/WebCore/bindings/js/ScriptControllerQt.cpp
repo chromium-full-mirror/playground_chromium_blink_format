@@ -53,11 +53,16 @@ ScriptController::createScriptInstanceForWidget(WebCore::Widget* widget) {
     return pluginView->bindingInstance();
   }
 
-  QWidget* platformWidget = widget->platformWidget();
-  if (!platformWidget)
+  QObject* object = widget->bindingObject();
+
+  if (!object)
+    object = widget->platformWidget();
+
+  if (!object)
     return 0;
-  return JSC::Bindings::QtInstance::getQtInstance(
-      platformWidget, bindingRootObject(), QScriptEngine::QtOwnership);
+
+  return JSC::Bindings::QtInstance::getQtInstance(object, bindingRootObject(),
+                                                  QScriptEngine::QtOwnership);
 }
 }
 // vim: ts=4 sw=4 et

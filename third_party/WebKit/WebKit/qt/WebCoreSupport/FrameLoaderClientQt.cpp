@@ -1467,7 +1467,9 @@ class QtPluginGraphicsWidget : public Widget {
 
  private:
   QtPluginGraphicsWidget(QGraphicsWidget* w = 0)
-      : Widget(0), graphicsWidget(w) {}
+      : Widget(0), graphicsWidget(w) {
+    setBindingObject(graphicsWidget);
+  }
 
   QGraphicsWidget* graphicsWidget;
 };
