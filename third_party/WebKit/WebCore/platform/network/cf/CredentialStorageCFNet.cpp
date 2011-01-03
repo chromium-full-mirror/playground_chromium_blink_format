@@ -26,6 +26,8 @@
 #include "config.h"
 #include "CredentialStorage.h"
 
+#if USE(CFNETWORK)
+
 #include "AuthenticationCF.h"
 #include "Credential.h"
 #include "ProtectionSpace.h"
@@ -45,3 +47,5 @@ Credential CredentialStorage::getFromPersistentStorage(
 }
 
 }  // namespace WebCore
+
+#endif  // USE(CFNETWORK)

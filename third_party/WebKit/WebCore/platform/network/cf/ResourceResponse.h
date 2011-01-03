@@ -26,6 +26,8 @@
 #ifndef ResourceResponse_h
 #define ResourceResponse_h
 
+#if USE(CFNETWORK)
+
 #include "ResourceResponseBase.h"
 #include <wtf/RetainPtr.h>
 
@@ -93,5 +95,7 @@ struct CrossThreadResourceResponseData
     : public CrossThreadResourceResponseDataBase {};
 
 }  // namespace WebCore
+
+#endif  // USE(CFNETWORK)
 
 #endif  // ResourceResponse_h

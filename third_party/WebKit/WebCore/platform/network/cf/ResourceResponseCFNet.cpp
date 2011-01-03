@@ -26,6 +26,8 @@
 #include "config.h"
 #include "ResourceResponse.h"
 
+#if USE(CFNETWORK)
+
 #include "HTTPParsers.h"
 #include "MIMETypeRegistry.h"
 #include <CFNetwork/CFURLResponsePriv.h>
@@ -117,4 +119,7 @@ bool ResourceResponse::platformCompare(const ResourceResponse& a,
                                        const ResourceResponse& b) {
   return CFEqual(a.cfURLResponse(), b.cfURLResponse());
 }
-}
+
+}  // namespace WebCore
+
+#endif  // USE(CFNETWORK)

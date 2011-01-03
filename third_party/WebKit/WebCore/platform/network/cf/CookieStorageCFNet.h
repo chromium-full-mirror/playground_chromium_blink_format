@@ -26,6 +26,8 @@
 #ifndef CookieStorageCFNet_h
 #define CookieStorageCFNet_h
 
+#if USE(CFNETWORK)
+
 typedef struct OpaqueCFHTTPCookieStorage* CFHTTPCookieStorageRef;
 
 namespace WebCore {
@@ -35,5 +37,7 @@ CFHTTPCookieStorageRef currentCookieStorage();
 // Needed for WebKit1 API only.
 void setCurrentCookieStorage(CFHTTPCookieStorageRef cookieStorage);
 }
+
+#endif  // USE(CFNETWORK)
 
 #endif  // CookieStorageCFNet_h

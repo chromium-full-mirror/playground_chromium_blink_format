@@ -26,6 +26,8 @@
 #ifndef AuthenticationCF_h
 #define AuthenticationCF_h
 
+#if USE(CFNETWORK)
+
 #include <CFNetwork/CFURLCredentialPriv.h>
 
 typedef struct _CFURLAuthChallenge* CFURLAuthChallengeRef;
@@ -45,4 +47,6 @@ Credential core(CFURLCredentialRef);
 ProtectionSpace core(CFURLProtectionSpaceRef);
 }
 
-#endif
+#endif  // USE(CFNETWORK)
+
+#endif  // AuthenticationCF_h
