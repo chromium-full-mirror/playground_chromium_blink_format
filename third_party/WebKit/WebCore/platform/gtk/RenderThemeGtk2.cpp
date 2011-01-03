@@ -50,12 +50,14 @@ namespace WebCore {
 // RenderThemeGtk.h.
 extern GtkTextDirection gtkTextDirection(TextDirection);
 
+#if ENABLE(VIDEO)
 void RenderThemeGtk::initMediaColors() {
   GtkStyle* style = gtk_widget_get_style(GTK_WIDGET(gtkContainer()));
   m_panelColor = style->bg[GTK_STATE_NORMAL];
   m_sliderColor = style->bg[GTK_STATE_ACTIVE];
   m_sliderThumbColor = style->bg[GTK_STATE_SELECTED];
 }
+#endif
 
 GtkStateType RenderThemeGtk::getGtkStateType(RenderObject* object) {
   if (!isEnabled(object) || isReadOnlyControl(object))
