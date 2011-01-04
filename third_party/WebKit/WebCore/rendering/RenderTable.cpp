@@ -182,6 +182,8 @@ void RenderTable::addChild(RenderObject* child, RenderObject* beforeChild) {
          lastBox->style()->display() != TABLE_COLUMN_GROUP)
     lastBox = lastBox->parent();
   if (lastBox && lastBox->isAnonymous() && !isAfterContent(lastBox)) {
+    if (beforeChild == lastBox)
+      beforeChild = lastBox->firstChild();
     lastBox->addChild(child, beforeChild);
     return;
   }
