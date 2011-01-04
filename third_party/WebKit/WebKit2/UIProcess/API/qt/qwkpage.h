@@ -123,6 +123,7 @@ class QWEBKIT_EXPORT QWKPage : public QObject {
   Q_SIGNAL void windowCloseRequested();
   Q_SIGNAL void zoomableAreaFound(const QRect&);
   Q_SIGNAL void focusNextPrevChild(bool);
+  Q_SIGNAL void showContextMenu(QMenu*);
 
  protected:
   void timerEvent(QTimerEvent*);

@@ -90,6 +90,9 @@ class QWEBKIT_EXPORT QGraphicsWKView : public QGraphicsWidget {
   virtual void focusInEvent(QFocusEvent*);
   virtual void focusOutEvent(QFocusEvent*);
 
+ private Q_SLOTS:
+  void showContextMenu(QMenu*);
+
  private:
   Q_PRIVATE_SLOT(d, void onScaleChanged());
 

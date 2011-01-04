@@ -123,7 +123,7 @@ PassRefPtr<WebPopupMenuProxy> QWKPagePrivate::createPopupMenuProxy(
 
 PassRefPtr<WebContextMenuProxy> QWKPagePrivate::createContextMenuProxy(
     WebPageProxy*) {
-  return WebContextMenuProxyQt::create();
+  return WebContextMenuProxyQt::create(q);
 }
 
 void QWKPagePrivate::setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut) {

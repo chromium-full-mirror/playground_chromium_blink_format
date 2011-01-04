@@ -63,9 +63,13 @@ PlatformMenuDescription ContextMenu::releasePlatformDescription() {
   return PlatformMenuDescription();
 }
 
-Vector<ContextMenuItem> contextMenuItemVector(PlatformMenuDescription) {
-  // FIXME - Implement
-  return Vector<ContextMenuItem>();
+Vector<ContextMenuItem> contextMenuItemVector(
+    const QList<ContextMenuItem>* items) {
+  int itemCount = items->size();
+  Vector<ContextMenuItem> menuItemVector(itemCount);
+  for (int i = 0; i < itemCount; ++i)
+    menuItemVector.append(items->at(i));
+  return menuItemVector;
 }
 
 PlatformMenuDescription platformMenuDescription(
