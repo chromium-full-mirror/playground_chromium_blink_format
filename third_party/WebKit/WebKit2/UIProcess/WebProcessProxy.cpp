@@ -186,7 +186,8 @@ void WebProcessProxy::addBackForwardItem(
   if (result.second) {
     // New item.
     result.first->second = WebBackForwardListItem::create(
-        originalURL, url, title, backForwardData, itemID);
+        originalURL, url, title, backForwardData.data(), backForwardData.size(),
+        itemID);
     return;
   }
 

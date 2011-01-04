@@ -42,10 +42,11 @@ class WebBackForwardListItem : public APIObject {
       const String& originalURL,
       const String& url,
       const String& title,
-      const Vector<uint8_t>& backForwardData,
+      const uint8_t* backForwardData,
+      size_t backForwardDataSize,
       uint64_t itemID) {
-    return adoptRef(new WebBackForwardListItem(originalURL, url, title,
-                                               backForwardData, itemID));
+    return adoptRef(new WebBackForwardListItem(
+        originalURL, url, title, backForwardData, backForwardDataSize, itemID));
   }
 
   virtual ~WebBackForwardListItem();
@@ -72,7 +73,8 @@ class WebBackForwardListItem : public APIObject {
   WebBackForwardListItem(const String& originalURL,
                          const String& url,
                          const String& title,
-                         const Vector<uint8_t>& backForwardData,
+                         const uint8_t* backForwardData,
+                         size_t backForwardDataSize,
                          uint64_t itemID);
 
   virtual Type type() const { return APIType; }
