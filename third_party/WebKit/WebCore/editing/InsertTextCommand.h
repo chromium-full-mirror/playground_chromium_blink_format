@@ -42,7 +42,6 @@ class InsertTextCommand : public CompositeEditCommand {
   InsertTextCommand(Document*);
 
   void deleteCharacter();
-  unsigned charactersAdded() const { return m_charactersAdded; }
 
   virtual void doApply();
   virtual bool isInsertTextCommand() const;
@@ -51,8 +50,6 @@ class InsertTextCommand : public CompositeEditCommand {
   Position insertTab(const Position&);
 
   bool performTrivialReplace(const String&, bool selectInsertedText);
-
-  unsigned m_charactersAdded;
 
   friend class TypingCommand;
 };
