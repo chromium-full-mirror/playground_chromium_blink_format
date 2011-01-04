@@ -244,8 +244,7 @@ FrameLoaderClient::createDocumentLoader(const WebCore::ResourceRequest& request,
   RefPtr<WebKit::DocumentLoader> loader =
       WebKit::DocumentLoader::create(request, substituteData);
 
-  PlatformRefPtr<WebKitWebDataSource> webDataSource(
-      adoptPlatformRef(kitNew(loader.get())));
+  GRefPtr<WebKitWebDataSource> webDataSource(adoptGRef(kitNew(loader.get())));
   loader->setDataSource(webDataSource.get());
 
   return loader.release();
@@ -322,21 +321,20 @@ void FrameLoaderClient::dispatchWillSendRequest(
     unsigned long identifier,
     ResourceRequest& request,
     const ResourceResponse& redirectResponse) {
-  PlatformRefPtr<WebKitNetworkResponse> networkResponse(0);
+  GRefPtr<WebKitNetworkResponse> networkResponse(0);
 
   // We are adding one more resource to the load, or maybe we are
   // just redirecting a load.
   if (redirectResponse.isNull())
     static_cast<WebKit::DocumentLoader*>(loader)->increaseLoadCount(identifier);
   else
-    networkResponse = adoptPlatformRef(kitNew(redirectResponse));
+    networkResponse = adoptGRef(kitNew(redirectResponse));
 
   WebKitWebView* webView = getViewFromFrame(m_frame);
   GOwnPtr<gchar> identifierString(toString(identifier));
   WebKitWebResource* webResource =
       webkit_web_view_get_resource(webView, identifierString.get());
-  PlatformRefPtr<WebKitNetworkRequest> networkRequest(
-      adoptPlatformRef(kitNew(request)));
+  GRefPtr<WebKitNetworkRequest> networkRequest(adoptGRef(kitNew(request)));
 
   if (!redirectResponse.isNull()) {
     // This is a redirect, so we need to update the WebResource's knowledge
@@ -442,8 +440,7 @@ void FrameLoaderClient::dispatchDecidePolicyForMIMEType(
   }
 
   WebKitWebView* page = getViewFromFrame(m_frame);
-  PlatformRefPtr<WebKitNetworkRequest> request(
-      adoptPlatformRef(kitNew(resourceRequest)));
+  GRefPtr<WebKitNetworkRequest> request(adoptGRef(kitNew(resourceRequest)));
 
   WebKitWebPolicyDecision* policyDecision =
       webkit_web_policy_decision_new(m_frame, policyFunction);
@@ -459,8 +456,8 @@ void FrameLoaderClient::dispatchDecidePolicyForMIMEType(
   if (isHandled)
     return;
 
-  PlatformRefPtr<WebKitNetworkResponse> networkResponse(
-      adoptPlatformRef(webkit_web_frame_get_network_response(m_frame)));
+  GRefPtr<WebKitNetworkResponse> networkResponse(
+      adoptGRef(webkit_web_frame_get_network_response(m_frame)));
   if (networkResponse) {
     ResourceResponse response = core(networkResponse.get());
     if (response.isAttachment()) {
@@ -531,11 +528,10 @@ void FrameLoaderClient::dispatchDecidePolicyForNewWindowAction(
   m_policyDecision = policyDecision;
 
   WebKitWebView* webView = getViewFromFrame(m_frame);
-  PlatformRefPtr<WebKitNetworkRequest> request(
-      adoptPlatformRef(webkit_network_request_new(
-          resourceRequest.url().string().utf8().data())));
-  PlatformRefPtr<WebKitWebNavigationAction> navigationAction(
-      adoptPlatformRef(getNavigationAction(action, frameName.utf8().data())));
+  GRefPtr<WebKitNetworkRequest> request(adoptGRef(webkit_network_request_new(
+      resourceRequest.url().string().utf8().data())));
+  GRefPtr<WebKitWebNavigationAction> navigationAction(
+      adoptGRef(getNavigationAction(action, frameName.utf8().data())));
   gboolean isHandled = false;
 
   g_signal_emit_by_name(webView, "new-window-policy-decision-requested",
@@ -563,8 +559,7 @@ void FrameLoaderClient::dispatchDecidePolicyForNavigationAction(
   }
 
   WebKitWebView* webView = getViewFromFrame(m_frame);
-  PlatformRefPtr<WebKitNetworkRequest> request(
-      adoptPlatformRef(kitNew(resourceRequest)));
+  GRefPtr<WebKitNetworkRequest> request(adoptGRef(kitNew(resourceRequest)));
   WebKitNavigationResponse response;
   /*
    * We still support the deprecated navigation-requested signal, if the
@@ -587,8 +582,8 @@ void FrameLoaderClient::dispatchDecidePolicyForNavigationAction(
     g_object_unref(m_policyDecision);
   m_policyDecision = policyDecision;
 
-  PlatformRefPtr<WebKitWebNavigationAction> navigationAction(
-      adoptPlatformRef(getNavigationAction(action, 0)));
+  GRefPtr<WebKitWebNavigationAction> navigationAction(
+      adoptGRef(getNavigationAction(action, 0)));
   gboolean isHandled = false;
   g_signal_emit_by_name(webView, "navigation-policy-decision-requested",
                         m_frame, request.get(), navigationAction.get(),
@@ -613,8 +608,8 @@ PassRefPtr<Widget> FrameLoaderClient::createPlugin(
   CString mimeTypeString = mimeType.utf8();
 
   ASSERT(paramNames.size() == paramValues.size());
-  PlatformRefPtr<GHashTable> hash = adoptPlatformRef(
-      g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free));
+  GRefPtr<GHashTable> hash =
+      adoptGRef(g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free));
   for (unsigned i = 0; i < paramNames.size(); ++i) {
     g_hash_table_insert(hash.get(), g_strdup(paramNames[i].utf8().data()),
                         g_strdup(paramValues[i].utf8().data()));
@@ -1216,8 +1211,7 @@ void FrameLoaderClient::download(ResourceHandle* handle,
                                  const ResourceRequest& request,
                                  const ResourceRequest&,
                                  const ResourceResponse& response) {
-  PlatformRefPtr<WebKitNetworkRequest> networkRequest(
-      adoptPlatformRef(kitNew(request)));
+  GRefPtr<WebKitNetworkRequest> networkRequest(adoptGRef(kitNew(request)));
   WebKitWebView* view = getViewFromFrame(m_frame);
 
   webkit_web_view_request_download(view, networkRequest.get(), response,
@@ -1313,8 +1307,7 @@ void FrameLoaderClient::setMainDocumentError(WebCore::DocumentLoader*,
 }
 
 void FrameLoaderClient::startDownload(const ResourceRequest& request) {
-  PlatformRefPtr<WebKitNetworkRequest> networkRequest(
-      adoptPlatformRef(kitNew(request)));
+  GRefPtr<WebKitNetworkRequest> networkRequest(adoptGRef(kitNew(request)));
   WebKitWebView* view = getViewFromFrame(m_frame);
 
   webkit_web_view_request_download(view, networkRequest.get());
@@ -1356,7 +1349,7 @@ static void postCommitFrameViewSetup(WebKitWebFrame* frame,
                   "valid");
 
   if (priv->currentMenu) {
-    PlatformRefPtr<GtkMenu> menu(priv->currentMenu);
+    GRefPtr<GtkMenu> menu(priv->currentMenu);
     priv->currentMenu.clear();
     gtk_menu_popdown(menu.get());
   }

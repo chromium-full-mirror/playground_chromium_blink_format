@@ -89,7 +89,7 @@ typedef RefPtr<SharedCursor> PlatformCursor;
 #elif PLATFORM(MAC)
 typedef NSCursor* PlatformCursor;
 #elif PLATFORM(GTK)
-typedef PlatformRefPtr<GdkCursor> PlatformCursor;
+typedef GRefPtr<GdkCursor> PlatformCursor;
 #elif PLATFORM(EFL)
 typedef const char* PlatformCursor;
 #elif PLATFORM(QT) && !defined(QT_NO_CURSOR)

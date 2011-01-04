@@ -46,8 +46,7 @@ String ImageBuffer::toDataURL(const String& mimeType,
       type != "bmp")
     return "data:,";
 
-  PlatformRefPtr<GdkPixbuf> pixbuf =
-      cairoImageSurfaceToGdkPixbuf(m_data.m_surface);
+  GRefPtr<GdkPixbuf> pixbuf = cairoImageSurfaceToGdkPixbuf(m_data.m_surface);
   if (!pixbuf)
     return "data:,";
 

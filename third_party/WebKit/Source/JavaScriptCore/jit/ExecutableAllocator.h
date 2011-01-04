@@ -292,7 +292,7 @@ class ExecutableAllocator {
   }
 #elif PLATFORM(BREWMP)
   static void cacheFlush(void* code, size_t size) {
-    PlatformRefPtr<IMemCache1> memCache =
+    RefPtr<IMemCache1> memCache =
         createRefPtrInstance<IMemCache1>(AEECLSID_MemCache1);
     IMemCache1_ClearCache(memCache.get(), reinterpret_cast<uint32>(code), size,
                           MEMSPACE_CACHE_FLUSH, MEMSPACE_DATACACHE);

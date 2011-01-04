@@ -434,14 +434,14 @@ TextCodecGtk::~TextCodecGtk() {}
 void TextCodecGtk::createIConvDecoder() const {
   ASSERT(!m_iconvDecoder);
 
-  m_iconvDecoder = adoptPlatformRef(
+  m_iconvDecoder = adoptGRef(
       g_charset_converter_new(internalEncodingName, m_encoding.name(), 0));
 }
 
 void TextCodecGtk::createIConvEncoder() const {
   ASSERT(!m_iconvEncoder);
 
-  m_iconvEncoder = adoptPlatformRef(
+  m_iconvEncoder = adoptGRef(
       g_charset_converter_new(m_encoding.name(), internalEncodingName, 0));
 }
 

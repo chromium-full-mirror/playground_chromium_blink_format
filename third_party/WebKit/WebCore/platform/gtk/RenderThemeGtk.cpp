@@ -69,8 +69,7 @@ void RenderThemeGtk::initMediaButtons() {
   if (iconsInitialized)
     return;
 
-  PlatformRefPtr<GtkIconFactory> iconFactory =
-      adoptPlatformRef(gtk_icon_factory_new());
+  GRefPtr<GtkIconFactory> iconFactory = adoptGRef(gtk_icon_factory_new());
   GtkIconSource* iconSource = gtk_icon_source_new();
   const char* icons[] = {"audio-volume-high", "audio-volume-muted"};
 
@@ -343,7 +342,7 @@ bool RenderThemeGtk::paintSearchFieldResultsDecoration(
     RenderObject* renderObject,
     const PaintInfo& paintInfo,
     const IntRect& rect) {
-  PlatformRefPtr<GdkPixbuf> icon =
+  GRefPtr<GdkPixbuf> icon =
       getStockIcon(GTK_TYPE_ENTRY, GTK_STOCK_FIND,
                    gtkTextDirection(renderObject->style()->direction()),
                    gtkIconState(renderObject), GTK_ICON_SIZE_MENU);
@@ -368,7 +367,7 @@ void RenderThemeGtk::adjustSearchFieldCancelButtonStyle(
 bool RenderThemeGtk::paintSearchFieldCancelButton(RenderObject* renderObject,
                                                   const PaintInfo& paintInfo,
                                                   const IntRect& rect) {
-  PlatformRefPtr<GdkPixbuf> icon =
+  GRefPtr<GdkPixbuf> icon =
       getStockIcon(GTK_TYPE_ENTRY, GTK_STOCK_CLEAR,
                    gtkTextDirection(renderObject->style()->direction()),
                    gtkIconState(renderObject), GTK_ICON_SIZE_MENU);
@@ -477,7 +476,7 @@ bool RenderThemeGtk::paintMediaButton(RenderObject* renderObject,
                                       GraphicsContext* context,
                                       const IntRect& rect,
                                       const char* iconName) {
-  PlatformRefPtr<GdkPixbuf> icon = getStockIcon(
+  GRefPtr<GdkPixbuf> icon = getStockIcon(
       GTK_TYPE_CONTAINER, iconName,
       gtkTextDirection(renderObject->style()->direction()),
       gtkIconState(renderObject), getMediaButtonIconSize(m_mediaIconSize));

@@ -27,27 +27,27 @@
 namespace WTF {
 
 template <>
-GtkTargetList* refPlatformPtr(GtkTargetList* ptr) {
+GtkTargetList* refGPtr(GtkTargetList* ptr) {
   if (ptr)
     gtk_target_list_ref(ptr);
   return ptr;
 }
 
 template <>
-void derefPlatformPtr(GtkTargetList* ptr) {
+void derefGPtr(GtkTargetList* ptr) {
   if (ptr)
     gtk_target_list_unref(ptr);
 }
 
 template <>
-GdkCursor* refPlatformPtr(GdkCursor* ptr) {
+GdkCursor* refGPtr(GdkCursor* ptr) {
   if (ptr)
     gdk_cursor_ref(ptr);
   return ptr;
 }
 
 template <>
-void derefPlatformPtr(GdkCursor* ptr) {
+void derefGPtr(GdkCursor* ptr) {
   if (ptr)
     gdk_cursor_unref(ptr);
 }

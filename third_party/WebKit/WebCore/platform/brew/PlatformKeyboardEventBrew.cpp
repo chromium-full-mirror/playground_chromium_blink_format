@@ -223,7 +223,7 @@ PlatformKeyboardEvent::PlatformKeyboardEvent(AEEEvent event,
                                   ? windowsKeyCodeForKeyEvent(code)
                                   : 0) {
   if ((m_type == Char) && modifiers) {
-    PlatformRefPtr<IKeysMapping> keysMapping =
+    RefPtr<IKeysMapping> keysMapping =
         createRefPtrInstance<IKeysMapping>(AEECLSID_KeysMapping);
     int result = IKeysMapping_GetMapping(keysMapping.get(), code, modifiers,
                                          reinterpret_cast<AECHAR*>(&code));
