@@ -29,10 +29,8 @@
 #ifndef ContextShadow_h
 #define ContextShadow_h
 
-#include "AffineTransform.h"
 #include "Color.h"
 #include "FloatRect.h"
-#include "GraphicsContext.h"
 #include "IntRect.h"
 #include "RefCounted.h"
 
@@ -47,6 +45,9 @@ QT_END_NAMESPACE
 #endif
 
 namespace WebCore {
+
+class AffineTransform;
+class GraphicsContext;
 
 #if PLATFORM(CAIRO)
 typedef cairo_surface_t* PlatformImage;
@@ -78,7 +79,7 @@ class ContextShadow {
   ContextShadow();
   ContextShadow(const Color&, float radius, const FloatSize& offset);
 
-  bool mustUseContextShadow(PlatformContext);
+  bool mustUseContextShadow(GraphicsContext*);
   void clear();
 
   // The pair beginShadowLayer and endShadowLayer creates a temporary image
@@ -103,10 +104,10 @@ class ContextShadow {
   // original context. If blur radius is specified, the shadow will be
   // filtered first.
 
-  PlatformContext beginShadowLayer(PlatformContext, const FloatRect& layerArea);
-  void endShadowLayer(PlatformContext);
+  PlatformContext beginShadowLayer(GraphicsContext*,
+                                   const FloatRect& layerArea);
+  void endShadowLayer(GraphicsContext*);
   static void purgeScratchBuffer();
-  static AffineTransform getTransformationMatrixFromContext(PlatformContext);
 
   void setShadowsIgnoreTransforms(bool enable) {
     m_shadowsIgnoreTransforms = enable;
@@ -140,14 +141,14 @@ class ContextShadow {
                                          // correctly clipped.
   bool m_shadowsIgnoreTransforms;
 
-  void adjustBlurDistance(const PlatformContext);
+  void adjustBlurDistance(GraphicsContext*);
   void blurLayerImage(unsigned char*, const IntSize& imageSize, int stride);
-  IntRect calculateLayerBoundingRect(const PlatformContext,
+  IntRect calculateLayerBoundingRect(GraphicsContext*,
                                      const FloatRect& layerArea,
                                      const IntRect& clipRect);
 
 #if PLATFORM(CAIRO)
-  void drawRectShadowWithoutTiling(PlatformContext context,
+  void drawRectShadowWithoutTiling(GraphicsContext*,
                                    const IntRect& shadowRect,
                                    const IntSize& topLeftRadius,
                                    const IntSize& topRightRadius,

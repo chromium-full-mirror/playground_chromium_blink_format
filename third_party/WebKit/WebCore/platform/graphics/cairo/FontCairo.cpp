@@ -81,7 +81,7 @@ static void drawGlyphsShadow(GraphicsContext* graphicsContext,
       shadow->m_type == ContextShadow::NoShadow)
     return;
 
-  if (!shadow->mustUseContextShadow(context)) {
+  if (!shadow->mustUseContextShadow(graphicsContext)) {
     // Optimize non-blurry shadows, by just drawing text without the
     // ContextShadow.
     cairo_save(context);
@@ -99,11 +99,12 @@ static void drawGlyphsShadow(GraphicsContext* graphicsContext,
                                   numGlyphs, &extents);
   FloatRect fontExtentsRect(point.x(), point.y() - extents.height,
                             extents.width, extents.height);
-  cairo_t* shadowContext = shadow->beginShadowLayer(context, fontExtentsRect);
+  cairo_t* shadowContext =
+      shadow->beginShadowLayer(graphicsContext, fontExtentsRect);
   if (shadowContext) {
     prepareContextForGlyphDrawing(shadowContext, font, point);
     drawGlyphsToContext(shadowContext, font, glyphs, numGlyphs);
-    shadow->endShadowLayer(context);
+    shadow->endShadowLayer(graphicsContext);
   }
 }
 
