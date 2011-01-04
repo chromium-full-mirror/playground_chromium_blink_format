@@ -148,6 +148,7 @@ class TestWebWidget : public WebWidget {
     return true;
   }
   virtual bool confirmComposition() { return true; }
+  virtual bool confirmComposition(const WebString& text) { return true; }
   virtual WebTextInputType textInputType() {
     return WebKit::WebTextInputTypeNone;
   }
