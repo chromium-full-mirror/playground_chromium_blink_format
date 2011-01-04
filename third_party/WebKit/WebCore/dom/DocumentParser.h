@@ -104,6 +104,10 @@ class DocumentParser : public RefCounted<DocumentParser> {
     return m_documentWasLoadedAsPartOfNavigation;
   }
 
+  // FIXME: The names are not very accurate :(
+  virtual void suspendScheduledTasks();
+  virtual void resumeScheduledTasks();
+
  protected:
   DocumentParser(Document*);
 
