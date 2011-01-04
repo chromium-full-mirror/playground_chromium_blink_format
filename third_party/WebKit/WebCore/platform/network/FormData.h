@@ -35,7 +35,7 @@ class TextEncoding;
 class FormDataElement {
  public:
   FormDataElement() : m_type(data) {}
-  explicit FormDataElement(const Vector<uint8_t>& array)
+  explicit FormDataElement(const Vector<char>& array)
       : m_type(data), m_data(array) {}
 
 #if ENABLE(BLOB)
@@ -67,7 +67,7 @@ class FormDataElement {
     encodedBlob
 #endif
   } m_type;
-  Vector<uint8_t> m_data;
+  Vector<char> m_data;
   String m_filename;
 #if ENABLE(BLOB)
   long long m_fileStart;
@@ -110,7 +110,7 @@ class FormData : public RefCounted<FormData> {
   static PassRefPtr<FormData> create();
   static PassRefPtr<FormData> create(const void*, size_t);
   static PassRefPtr<FormData> create(const CString&);
-  static PassRefPtr<FormData> create(const Vector<uint8_t>&);
+  static PassRefPtr<FormData> create(const Vector<char>&);
   static PassRefPtr<FormData> create(const FormDataList&, const TextEncoding&);
   static PassRefPtr<FormData> createMultiPart(const FormDataList&,
                                               const TextEncoding&,
@@ -133,8 +133,8 @@ class FormData : public RefCounted<FormData> {
   void appendBlob(const KURL& blobURL);
 #endif
 
-  void flatten(Vector<uint8_t>&) const;  // omits files
-  String flattenToString() const;        // omits files
+  void flatten(Vector<char>&) const;  // omits files
+  String flattenToString() const;     // omits files
 
   bool isEmpty() const { return m_elements.isEmpty(); }
   const Vector<FormDataElement>& elements() const { return m_elements; }
