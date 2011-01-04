@@ -43,12 +43,15 @@ class Element;
 // lifetime in order to guarantee that the data buffer will not be purged.
 class PendingScript : public CachedResourceClient {
  public:
-  PendingScript() : m_watchingForLoad(false) {}
+  PendingScript()
+      : m_watchingForLoad(false),
+        m_startingPosition(TextPosition1::belowRangePosition()) {}
 
   PendingScript(const PendingScript& other)
       : CachedResourceClient(other),
         m_watchingForLoad(other.m_watchingForLoad),
-        m_element(other.m_element) {
+        m_element(other.m_element),
+        m_startingPosition(other.m_startingPosition) {
     setCachedScript(other.cachedScript());
   }
 
@@ -60,9 +63,15 @@ class PendingScript : public CachedResourceClient {
 
     m_watchingForLoad = other.m_watchingForLoad;
     m_element = other.m_element;
+    m_startingPosition = other.m_startingPosition;
     setCachedScript(other.cachedScript());
 
     return *this;
+  }
+
+  TextPosition1 startingPosition() const { return m_startingPosition; }
+  void setStartingPosition(const TextPosition1& position) {
+    m_startingPosition = position;
   }
 
   bool watchingForLoad() const { return m_watchingForLoad; }
@@ -80,6 +89,7 @@ class PendingScript : public CachedResourceClient {
  private:
   bool m_watchingForLoad;
   RefPtr<Element> m_element;
+  TextPosition1 m_startingPosition;  // Only used for inline script tags.
   CachedResourceHandle<CachedScript> m_cachedScript;
 };
 }
