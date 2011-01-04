@@ -111,12 +111,7 @@ class RenderThemeGtk : public RenderTheme {
                                  Element*) const;
   virtual bool paintButton(RenderObject*, const PaintInfo&, const IntRect&);
 
-  virtual void adjustTextFieldStyle(CSSStyleSelector*,
-                                    RenderStyle*,
-                                    Element*) const;
   virtual bool paintTextField(RenderObject*, const PaintInfo&, const IntRect&);
-
-  void adjustTextAreaStyle(CSSStyleSelector*, RenderStyle*, Element*) const;
   virtual bool paintTextArea(RenderObject*, const PaintInfo&, const IntRect&);
 
   int popupInternalPaddingLeft(RenderStyle*) const;
