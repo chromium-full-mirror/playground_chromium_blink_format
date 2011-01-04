@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2006, 2008 Apple Inc. All rights reserved.
+ * Copyright (C) 2006, 2008, 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -90,6 +90,13 @@ class HistoryItem : public RefCounted<HistoryItem> {
   ~HistoryItem();
 
   PassRefPtr<HistoryItem> copy() const;
+
+  void encodeBackForwardTree(Encoder*) const;
+  static PassRefPtr<HistoryItem> decodeBackForwardTree(
+      const String& urlString,
+      const String& title,
+      const String& originalURLString,
+      Decoder*);
 
   const String& originalURLString() const;
   const String& urlString() const;
@@ -244,6 +251,13 @@ class HistoryItem : public RefCounted<HistoryItem> {
 
   HistoryItem* findTargetItem();
 
+  void encodeBackForwardTreeNode(Encoder*) const;
+  static PassRefPtr<HistoryItem> decodeBackForwardTreeNode(
+      const String& urlString,
+      const String& title,
+      const String& originalURLString,
+      Decoder*);
+
   /* When adding new member variables to this class, please notify the Qt team.
    * qt/HistoryItemQt.cpp contains code to serialize history items.
    */
@@ -272,11 +286,11 @@ class HistoryItem : public RefCounted<HistoryItem> {
 
   OwnPtr<Vector<String>> m_redirectURLs;
 
-  long long m_itemSequenceNumber;
+  int64_t m_itemSequenceNumber;
 
   // Support for HTML5 History
   RefPtr<SerializedScriptValue> m_stateObject;
-  long long m_documentSequenceNumber;
+  int64_t m_documentSequenceNumber;
 
   // info used to repost form data
   RefPtr<FormData> m_formData;
