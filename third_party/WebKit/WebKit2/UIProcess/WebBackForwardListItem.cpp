@@ -34,10 +34,15 @@ WebBackForwardListItem::WebBackForwardListItem(const String& originalURL,
                                                size_t backForwardDataSize,
                                                uint64_t itemID)
     : m_originalURL(originalURL), m_url(url), m_title(title), m_itemID(itemID) {
-  m_backForwardData.reserveCapacity(backForwardDataSize);
-  m_backForwardData.append(backForwardData, backForwardDataSize);
+  setBackForwardData(backForwardData, backForwardDataSize);
 }
 
 WebBackForwardListItem::~WebBackForwardListItem() {}
+
+void WebBackForwardListItem::setBackForwardData(const uint8_t* data,
+                                                size_t size) {
+  m_backForwardData.reserveCapacity(size);
+  m_backForwardData.append(data, size);
+}
 
 }  // namespace WebKit

@@ -127,7 +127,7 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
                           const String& originalURLString,
                           const String& urlString,
                           const String& title,
-                          const Vector<uint8_t>& encodedData);
+                          const CoreIPC::DataReference& backForwardData);
 
 #if ENABLE(PLUGIN_PROCESS)
   void getPluginProcessConnection(const String& pluginPath,
