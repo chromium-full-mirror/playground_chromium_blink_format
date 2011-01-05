@@ -27,12 +27,18 @@
 #ifndef ResourceRequest_h
 #define ResourceRequest_h
 
-#if USE(CFNETWORK)
-
 #include "ResourceRequestBase.h"
 
 #include <wtf/RetainPtr.h>
+#if USE(CFNETWORK)
 typedef const struct _CFURLRequest* CFURLRequestRef;
+#else
+#ifdef __OBJC__
+@class NSURLRequest;
+#else
+class NSURLRequest;
+#endif
+#endif
 
 namespace WebCore {
 
@@ -54,10 +60,18 @@ class ResourceRequest : public ResourceRequestBase {
 
   ResourceRequest() : ResourceRequestBase(KURL(), UseProtocolCachePolicy) {}
 
+#if USE(CFNETWORK)
   ResourceRequest(CFURLRequestRef cfRequest)
       : ResourceRequestBase(), m_cfRequest(cfRequest) {}
 
   CFURLRequestRef cfURLRequest() const;
+#else
+  ResourceRequest(NSURLRequest* nsRequest)
+      : ResourceRequestBase(), m_nsRequest(nsRequest) {}
+
+  void applyWebArchiveHackForMail();
+  NSURLRequest* nsURLRequest() const;
+#endif
 
  private:
   friend class ResourceRequestBase;
@@ -71,14 +85,16 @@ class ResourceRequest : public ResourceRequestBase {
   }
   void doPlatformAdopt(PassOwnPtr<CrossThreadResourceRequestData>) {}
 
+#if USE(CFNETWORK)
   RetainPtr<CFURLRequestRef> m_cfRequest;
+#else
+  RetainPtr<NSURLRequest> m_nsRequest;
+#endif
 };
 
 struct CrossThreadResourceRequestData
     : public CrossThreadResourceRequestDataBase {};
 
 }  // namespace WebCore
-
-#endif  // USE(CFNETWORK)
 
 #endif  // ResourceRequest_h

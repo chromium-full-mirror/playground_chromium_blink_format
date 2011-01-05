@@ -26,12 +26,18 @@
 #ifndef ResourceError_h
 #define ResourceError_h
 
-#if USE(CFNETWORK)
-
 #include "ResourceErrorBase.h"
 
 #include <wtf/RetainPtr.h>
+#if USE(CFNETWORK)
 #include <CoreFoundation/CFStream.h>
+#else
+#ifdef __OBJC__
+@class NSError;
+#else
+class NSError;
+#endif
+#endif
 
 namespace WebCore {
 
@@ -46,6 +52,7 @@ class ResourceError : public ResourceErrorBase {
       : ResourceErrorBase(domain, errorCode, failingURL, localizedDescription),
         m_dataIsUpToDate(true) {}
 
+#if USE(CFNETWORK)
   ResourceError(CFStreamError error);
 
   ResourceError(CFErrorRef error)
@@ -55,6 +62,14 @@ class ResourceError : public ResourceErrorBase {
 
   operator CFErrorRef() const;
   operator CFStreamError() const;
+#else
+  ResourceError(NSError* error)
+      : m_dataIsUpToDate(false), m_platformError(error) {
+    m_isNull = !error;
+  }
+
+  operator NSError*() const;
+#endif
 
  private:
   friend class ResourceErrorBase;
@@ -63,11 +78,13 @@ class ResourceError : public ResourceErrorBase {
   static bool platformCompare(const ResourceError& a, const ResourceError& b);
 
   bool m_dataIsUpToDate;
+#if USE(CFNETWORK)
   mutable RetainPtr<CFErrorRef> m_platformError;
+#else
+  mutable RetainPtr<NSError> m_platformError;
+#endif
 };
 
 }  // namespace WebCore
-
-#endif  // USE(CFNETWORK)
 
 #endif  // ResourceError_h
