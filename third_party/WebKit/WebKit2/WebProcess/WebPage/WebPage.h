@@ -443,6 +443,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void didChooseFilesForOpenPanel(const Vector<String>&);
   void didCancelForOpenPanel();
 
+  void advanceToNextMisspelling();
   void unmarkAllMisspellings();
   void unmarkAllBadGrammar();
 
