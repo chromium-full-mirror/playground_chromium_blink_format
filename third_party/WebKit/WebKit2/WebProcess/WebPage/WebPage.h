@@ -333,6 +333,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   bool isSpeaking();
   void speak(const String&);
   void stopSpeaking();
+
+  bool isSmartInsertDeleteEnabled() const {
+    return m_isSmartInsertDeleteEnabled;
+  }
 #endif
 
   void replaceSelectionWithText(WebCore::Frame*, const String&);
@@ -453,6 +457,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void uppercaseWord();
   void lowercaseWord();
   void capitalizeWord();
+
+  void setSmartInsertDeleteEnabled(bool isSmartInsertDeleteEnabled) {
+    m_isSmartInsertDeleteEnabled = isSmartInsertDeleteEnabled;
+  }
 #endif
 
 #if ENABLE(CONTEXT_MENUS)
@@ -481,6 +489,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 #if PLATFORM(MAC)
   // Whether the containing window is visible or not.
   bool m_windowIsVisible;
+
+  // Whether smart insert/delete is enabled or not.
+  bool m_isSmartInsertDeleteEnabled;
 
   // The frame of the containing window in screen coordinates.
   WebCore::IntRect m_windowFrameInScreenCoordinates;
