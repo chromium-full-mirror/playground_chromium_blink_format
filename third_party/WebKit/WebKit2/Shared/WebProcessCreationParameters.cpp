@@ -58,6 +58,7 @@ void WebProcessCreationParameters::encode(
   encoder->encode(languageCode);
   encoder->encode(textCheckerState);
 #if PLATFORM(MAC)
+  encoder->encode(presenterApplicationPid);
   encoder->encode(nsURLCachePath);
   encoder->encode(nsURLCacheMemoryCapacity);
   encoder->encode(nsURLCacheDiskCapacity);
@@ -97,6 +98,8 @@ bool WebProcessCreationParameters::decode(
     return false;
 
 #if PLATFORM(MAC)
+  if (!decoder->decode(parameters.presenterApplicationPid))
+    return false;
   if (!decoder->decode(parameters.nsURLCachePath))
     return false;
   if (!decoder->decode(parameters.nsURLCacheMemoryCapacity))

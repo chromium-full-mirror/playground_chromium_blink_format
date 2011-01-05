@@ -1349,9 +1349,11 @@ void WebPage::setWindowIsVisible(bool windowIsVisible) {
 
 void WebPage::windowAndViewFramesChanged(
     const WebCore::IntRect& windowFrameInScreenCoordinates,
-    const WebCore::IntRect& viewFrameInWindowCoordinates) {
+    const WebCore::IntRect& viewFrameInWindowCoordinates,
+    const WebCore::IntPoint& accessibilityViewCoordinates) {
   m_windowFrameInScreenCoordinates = windowFrameInScreenCoordinates;
   m_viewFrameInWindowCoordinates = viewFrameInWindowCoordinates;
+  m_accessibilityPosition = accessibilityViewCoordinates;
 
   // Tell all our plug-in views that the window and view frames have changed.
   for (HashSet<PluginView *>::const_iterator it = m_pluginViews.begin(),

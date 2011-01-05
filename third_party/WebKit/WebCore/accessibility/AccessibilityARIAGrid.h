@@ -56,7 +56,7 @@ class AccessibilityARIAGrid : public AccessibilityTable {
   // ARIA treegrids and grids support selected rows.
   virtual bool supportsSelectedRows() { return true; }
 
-  void addChild(AccessibilityObject* object,
+  void addChild(AccessibilityObject*,
                 HashSet<AccessibilityObject*>& appendedRows,
                 unsigned& columnCount);
 };

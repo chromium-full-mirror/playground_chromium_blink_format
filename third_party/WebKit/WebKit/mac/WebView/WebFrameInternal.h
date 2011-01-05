@@ -159,8 +159,6 @@ _createSubframeWithOwnerElement:(WebCore::HTMLFrameOwnerElement*)ownerElement
 - (NSRect)_firstRectForDOMRange:(DOMRange*)range;
 - (void)_scrollDOMRangeToVisible:(DOMRange*)range;
 
-- (id)_accessibilityTree;
-
 - (DOMRange*)
 _rangeByAlteringCurrentSelection:
     (WebCore::SelectionController::EAlteration)alteration

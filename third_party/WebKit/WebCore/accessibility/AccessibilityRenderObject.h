@@ -127,7 +127,6 @@ class AccessibilityRenderObject : public AccessibilityObject {
   virtual int layoutCount() const;
   virtual double estimatedLoadingProgress() const;
 
-  virtual AccessibilityObject* focusedUIElement() const;
   virtual AccessibilityObject* firstChild() const;
   virtual AccessibilityObject* lastChild() const;
   virtual AccessibilityObject* previousSibling() const;
@@ -147,8 +146,6 @@ class AccessibilityRenderObject : public AccessibilityObject {
   virtual bool isPresentationalChildOfAriaRole() const;
   virtual bool ariaRoleHasPresentationalChildren() const;
   void updateAccessibilityRole();
-
-  virtual AXObjectCache* axObjectCache() const;
 
   // Should be called on the root accessibility object to kick off a hit test.
   virtual AccessibilityObject* accessibilityHitTest(const IntPoint&) const;
@@ -296,8 +293,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   AccessibilityObject* internalLinkElement() const;
   AccessibilityObject* accessibilityImageMapHitTest(HTMLAreaElement*,
                                                     const IntPoint&) const;
-  AccessibilityObject* accessibilityParentForImageMap(
-      HTMLMapElement* map) const;
+  AccessibilityObject* accessibilityParentForImageMap(HTMLMapElement*) const;
   bool renderObjectIsObservable(RenderObject*) const;
   RenderObject* renderParentObject() const;
 
@@ -308,7 +304,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
 
   String accessibilityDescriptionForElements(Vector<Element*>& elements) const;
   void elementsFromAttribute(Vector<Element*>& elements,
-                             const QualifiedName& name) const;
+                             const QualifiedName&) const;
   String ariaAccessibilityDescription() const;
 
   virtual ESpeak speakProperty() const;

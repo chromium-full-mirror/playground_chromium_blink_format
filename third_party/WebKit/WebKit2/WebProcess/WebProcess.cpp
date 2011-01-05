@@ -190,6 +190,10 @@ void WebProcess::initializeWebProcess(
   if (parameters.clearApplicationCache)
     clearApplicationCache();
 
+#if PLATFORM(MAC)
+  m_presenterApplicationPid = parameters.presenterApplicationPid;
+#endif
+
   if (parameters.shouldAlwaysUseComplexTextCodePath)
     setAlwaysUsesComplexTextCodePath(true);
 }

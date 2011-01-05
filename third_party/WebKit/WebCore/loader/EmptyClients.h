@@ -507,6 +507,7 @@ class EmptyFrameLoaderClient : public FrameLoaderClient, public Noncopyable {
 #endif
 
 #if PLATFORM(MAC)
+  virtual RemoteAXObjectRef accessibilityRemoteObject() { return 0; }
   virtual NSCachedURLResponse* willCacheResponse(
       DocumentLoader*,
       unsigned long,

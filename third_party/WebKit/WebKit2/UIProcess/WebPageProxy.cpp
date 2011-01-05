@@ -489,13 +489,15 @@ void WebPageProxy::updateWindowIsVisible(bool windowIsVisible) {
 
 void WebPageProxy::windowAndViewFramesChanged(
     const IntRect& windowFrameInScreenCoordinates,
-    const IntRect& viewFrameInWindowCoordinates) {
+    const IntRect& viewFrameInWindowCoordinates,
+    const IntPoint& accessibilityViewCoordinates) {
   if (!isValid())
     return;
 
   process()->send(
       Messages::WebPage::WindowAndViewFramesChanged(
-          windowFrameInScreenCoordinates, viewFrameInWindowCoordinates),
+          windowFrameInScreenCoordinates, viewFrameInWindowCoordinates,
+          accessibilityViewCoordinates),
       m_pageID);
 }
 
@@ -1265,6 +1267,13 @@ void WebPageProxy::didRunInsecureContentForFrame(
   m_loaderClient.didRunInsecureContentForFrame(this, frame, userData.get());
 }
 
+void WebPageProxy::didReceiveAccessibilityPageToken(
+    const CoreIPC::DataReference& data) {
+#if PLATFORM(MAC)
+  m_pageClient->accessibilityChildTokenReceived(data);
+#endif
+}
+
 void WebPageProxy::frameDidBecomeFrameSet(uint64_t frameID, bool value) {
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
@@ -1964,6 +1973,17 @@ void WebPageProxy::stringCallback(const String& resultString,
 
   callback->performCallbackWithReturnValue(resultString.impl());
 }
+
+#if PLATFORM(MAC)
+void WebPageProxy::sendAccessibilityPresenterToken(
+    const CoreIPC::DataReference& token) {
+  if (!isValid())
+    return;
+
+  process()->send(Messages::WebPage::SendAccessibilityPresenterToken(token),
+                  m_pageID);
+}
+#endif
 
 void WebPageProxy::focusedFrameChanged(uint64_t frameID) {
   if (!frameID) {

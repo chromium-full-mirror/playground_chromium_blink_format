@@ -184,7 +184,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void updateWindowIsVisible(bool windowIsVisible);
   void windowAndViewFramesChanged(
       const WebCore::IntRect& windowFrameInScreenCoordinates,
-      const WebCore::IntRect& viewFrameInWindowCoordinates);
+      const WebCore::IntRect& viewFrameInWindowCoordinates,
+      const WebCore::IntPoint& accessibilityViewCoordinates);
   void getMarkedRange(uint64_t& location, uint64_t& length);
   uint64_t characterIndexForPoint(const WebCore::IntPoint);
   WebCore::IntRect firstRectForCharacterRange(uint64_t, uint64_t);
@@ -247,6 +248,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   void scaleWebView(double scale, const WebCore::IntPoint& origin);
   double viewScaleFactor() const { return m_viewScaleFactor; }
+#if PLATFORM(MAC)
+  void sendAccessibilityPresenterToken(const CoreIPC::DataReference&);
+#endif
 
   // Find.
   void findString(const String&, FindOptions, unsigned maxMatchCount);
@@ -388,6 +392,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void didStartProgress();
   void didChangeProgress(double);
   void didFinishProgress();
+  void didReceiveAccessibilityPageToken(const CoreIPC::DataReference&);
 
   void decidePolicyForNavigationAction(uint64_t frameID,
                                        uint32_t navigationType,
