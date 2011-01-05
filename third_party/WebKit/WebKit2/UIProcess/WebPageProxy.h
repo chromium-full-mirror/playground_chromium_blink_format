@@ -114,6 +114,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   WebFrameProxy* mainFrame() const { return m_mainFrame.get(); }
   WebFrameProxy* focusedFrame() const { return m_focusedFrame.get(); }
+  WebFrameProxy* frameSetLargestFrame() const {
+    return m_frameSetLargestFrame.get();
+  }
 
   DrawingAreaProxy* drawingArea() { return m_drawingArea.get(); }
   void setDrawingArea(PassOwnPtr<DrawingAreaProxy>);
@@ -568,6 +571,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void stringCallback(const String&, uint64_t);
 
   void focusedFrameChanged(uint64_t frameID);
+  void frameSetLargestFrameChanged(uint64_t frameID);
 
 #if USE(ACCELERATED_COMPOSITING)
   void didChangeAcceleratedCompositing(bool compositing, DrawingAreaInfo&);
@@ -606,6 +610,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   RefPtr<WebPageGroup> m_pageGroup;
   RefPtr<WebFrameProxy> m_mainFrame;
   RefPtr<WebFrameProxy> m_focusedFrame;
+  RefPtr<WebFrameProxy> m_frameSetLargestFrame;
 
   String m_userAgent;
   String m_applicationNameForUserAgent;
