@@ -104,7 +104,7 @@ inline bool SandboxExtension::invalidate() {
 inline bool SandboxExtension::consume() {
   return true;
 }
-inline void SandboxExtension::consumePermanently() {
+inline bool SandboxExtension::consumePermanently() {
   return true;
 }
 #endif
