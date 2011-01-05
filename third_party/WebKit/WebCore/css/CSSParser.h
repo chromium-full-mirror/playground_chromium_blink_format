@@ -188,8 +188,8 @@ class CSSParser {
   bool parseCanvas(RefPtr<CSSValue>&);
 
   bool parseDeprecatedGradient(RefPtr<CSSValue>&);
-  bool parseLinearGradient(RefPtr<CSSValue>&);
-  bool parseRadialGradient(RefPtr<CSSValue>&);
+  bool parseLinearGradient(RefPtr<CSSValue>&, CSSGradientRepeat repeating);
+  bool parseRadialGradient(RefPtr<CSSValue>&, CSSGradientRepeat repeating);
 
   PassRefPtr<CSSValueList> parseTransform();
   bool parseTransformOrigin(int propId,

@@ -37,6 +37,7 @@ class FloatPoint;
 class Gradient;
 
 enum CSSGradientType { CSSLinearGradient, CSSRadialGradient };
+enum CSSGradientRepeat { NonRepeating, Repeating };
 
 struct CSSGradientColorStop {
   RefPtr<CSSPrimitiveValue> m_position;  // percentage or length
@@ -61,15 +62,22 @@ class CSSGradientValue : public CSSImageGeneratorValue {
   virtual bool isLinearGradient() const { return false; }
   virtual bool isRadialGradient() const { return false; }
 
+  bool isRepeating() const { return m_repeating; }
+
   bool deprecatedType() const {
     return m_deprecatedType;
   }  // came from -webkit-gradient
 
  protected:
-  CSSGradientValue(bool deprecatedType = false)
-      : m_stopsSorted(false), m_deprecatedType(deprecatedType) {}
+  CSSGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
+      : m_stopsSorted(false),
+        m_deprecatedType(deprecatedType),
+        m_repeating(repeat == Repeating) {}
 
-  void addStops(Gradient*, RenderObject*, RenderStyle* rootStyle);
+  void addStops(Gradient*,
+                RenderObject*,
+                RenderStyle* rootStyle,
+                float maxLengthForRepeat = 0);
 
   // Create the gradient for a given size.
   virtual PassRefPtr<Gradient> createGradient(RenderObject*,
@@ -93,13 +101,15 @@ class CSSGradientValue : public CSSImageGeneratorValue {
   Vector<CSSGradientColorStop> m_stops;
   bool m_stopsSorted;
   bool m_deprecatedType;  // -webkit-gradient()
+  bool m_repeating;
 };
 
 class CSSLinearGradientValue : public CSSGradientValue {
  public:
   static PassRefPtr<CSSLinearGradientValue> create(
+      CSSGradientRepeat repeat,
       bool deprecatedType = false) {
-    return adoptRef(new CSSLinearGradientValue(deprecatedType));
+    return adoptRef(new CSSLinearGradientValue(repeat, deprecatedType));
   }
 
   void setAngle(PassRefPtr<CSSPrimitiveValue> val) { m_angle = val; }
@@ -107,8 +117,8 @@ class CSSLinearGradientValue : public CSSGradientValue {
   virtual String cssText() const;
 
  private:
-  CSSLinearGradientValue(bool deprecatedType = false)
-      : CSSGradientValue(deprecatedType) {}
+  CSSLinearGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
+      : CSSGradientValue(repeat, deprecatedType) {}
 
   virtual bool isLinearGradient() const { return true; }
 
@@ -121,8 +131,9 @@ class CSSLinearGradientValue : public CSSGradientValue {
 class CSSRadialGradientValue : public CSSGradientValue {
  public:
   static PassRefPtr<CSSRadialGradientValue> create(
+      CSSGradientRepeat repeat,
       bool deprecatedType = false) {
-    return adoptRef(new CSSRadialGradientValue(deprecatedType));
+    return adoptRef(new CSSRadialGradientValue(repeat, deprecatedType));
   }
 
   virtual String cssText() const;
@@ -147,8 +158,8 @@ class CSSRadialGradientValue : public CSSGradientValue {
   }
 
  private:
-  CSSRadialGradientValue(bool deprecatedType = false)
-      : CSSGradientValue(deprecatedType) {}
+  CSSRadialGradientValue(CSSGradientRepeat repeat, bool deprecatedType = false)
+      : CSSGradientValue(repeat, deprecatedType) {}
 
   virtual bool isRadialGradient() const { return true; }
 
