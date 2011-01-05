@@ -47,6 +47,11 @@ class PendingScript : public CachedResourceClient {
       : m_watchingForLoad(false),
         m_startingPosition(TextPosition1::belowRangePosition()) {}
 
+  PendingScript(Element* element, CachedScript* cachedScript)
+      : m_watchingForLoad(false), m_element(element) {
+    setCachedScript(cachedScript);
+  }
+
   PendingScript(const PendingScript& other)
       : CachedResourceClient(other),
         m_watchingForLoad(other.m_watchingForLoad),
@@ -78,7 +83,7 @@ class PendingScript : public CachedResourceClient {
   void setWatchingForLoad(bool b) { m_watchingForLoad = b; }
 
   Element* element() const { return m_element.get(); }
-  void adoptElement(Element* element) { m_element = element; }
+  void setElement(Element* element) { m_element = element; }
   PassRefPtr<Element> releaseElementAndClear();
 
   CachedScript* cachedScript() const;

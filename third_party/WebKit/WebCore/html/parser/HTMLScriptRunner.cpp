@@ -265,7 +265,7 @@ bool HTMLScriptRunner::requestPendingScript(PendingScript& pendingScript,
   // FIXME: We need to resolve the url relative to the element.
   if (!script->dispatchBeforeLoadEvent(srcValue))
     return false;
-  pendingScript.adoptElement(script);
+  pendingScript.setElement(script);
   // This should correctly return 0 for empty or invalid srcValues.
   CachedScript* cachedScript =
       m_document->cachedResourceLoader()->requestScript(
@@ -311,7 +311,7 @@ void HTMLScriptRunner::runScript(Element* script,
       // and writes an inline script. Since write is blocking we have to execute
       // the
       // written script immediately, ignoring the pending sheets.
-      m_parsingBlockingScript.adoptElement(script);
+      m_parsingBlockingScript.setElement(script);
       m_parsingBlockingScript.setStartingPosition(scriptStartPosition);
     } else {
       ASSERT(isExecutingScript());
