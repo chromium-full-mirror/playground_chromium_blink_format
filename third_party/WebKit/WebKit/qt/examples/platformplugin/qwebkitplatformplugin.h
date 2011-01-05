@@ -80,8 +80,12 @@ class QWebNotificationPresenter : public QObject {
   void notificationClicked();
 };
 
-class QWebHapticFeedbackPlayer {
+class QWebHapticFeedbackPlayer : public QObject {
+  Q_OBJECT
  public:
+  QWebHapticFeedbackPlayer() {}
+  virtual ~QWebHapticFeedbackPlayer() {}
+
   enum HapticStrength { None, Weak, Medium, Strong };
 
   enum HapticEvent { Press, Release };
@@ -116,7 +120,9 @@ class QWebKitPlatformPlugin {
   virtual QObject* createExtension(Extension extension) const = 0;
 };
 
+QT_BEGIN_NAMESPACE
 Q_DECLARE_INTERFACE(QWebKitPlatformPlugin,
                     "com.nokia.Qt.WebKit.PlatformPlugin/1.6");
+QT_END_NAMESPACE
 
 #endif  // QWEBKITPLATFORMPLUGIN_H
