@@ -326,7 +326,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void findZoomableAreaForPoint(const WebCore::IntPoint&);
 #endif
 
-  void advanceToNextMisspelling();
+  void advanceToNextMisspelling(bool startBeforeSelection);
+  void changeSpellingToWord(const String& word);
   void unmarkAllMisspellings();
   void unmarkAllBadGrammar();
 
@@ -557,6 +558,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void getGuessesForWord(const String& word,
                          const String& context,
                          Vector<String>& guesses);
+  void learnWord(const String& word);
+  void ignoreWord(const String& word);
 
   void takeFocus(bool direction);
   void setToolTip(const String&);
@@ -675,6 +678,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   int64_t m_spellDocumentTag;
   bool m_hasSpellDocumentTag;
+  unsigned m_pendingLearnOrIgnoreWordMessageCount;
 
   bool m_mainFrameHasCustomRepresentation;
 };

@@ -375,12 +375,12 @@ void WebEditorClient::textWillBeDeletedInTextField(Element* element) {
       WKInputFieldActionTypeInsertDelete, webFrame);
 }
 
-void WebEditorClient::ignoreWordInSpellDocument(const String&) {
-  notImplemented();
+void WebEditorClient::ignoreWordInSpellDocument(const String& word) {
+  m_page->send(Messages::WebPageProxy::IgnoreWord(word));
 }
 
-void WebEditorClient::learnWord(const String&) {
-  notImplemented();
+void WebEditorClient::learnWord(const String& word) {
+  m_page->send(Messages::WebPageProxy::LearnWord(word));
 }
 
 void WebEditorClient::checkSpellingOfString(const UChar*, int, int*, int*) {
