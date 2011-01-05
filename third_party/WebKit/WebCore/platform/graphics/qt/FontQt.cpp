@@ -468,6 +468,11 @@ bool Font::canReturnFallbackFontsForComplexText() {
   return false;
 }
 
+bool Font::primaryFontHasGlyphForCharacter(UChar32) const {
+  notImplemented();
+  return true;
+}
+
 QFont Font::font() const {
   QFont f = primaryFont()->getQtFont();
   if (m_letterSpacing != 0)
