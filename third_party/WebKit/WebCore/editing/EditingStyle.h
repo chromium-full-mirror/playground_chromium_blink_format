@@ -50,6 +50,7 @@ class EditingStyle : public RefCounted<EditingStyle> {
     PreserveWritingDirection,
     DoNotPreserveWritingDirection
   };
+  static float NoFontDelta;
 
   static PassRefPtr<EditingStyle> create() {
     return adoptRef(new EditingStyle());
@@ -85,6 +86,9 @@ class EditingStyle : public RefCounted<EditingStyle> {
       const Position&,
       ShouldPreserveWritingDirection = DoNotPreserveWritingDirection);
 
+  float fontSizeDelta() const { return m_fontSizeDelta; }
+  bool hasFontSizeDelta() const { return m_fontSizeDelta != NoFontDelta; }
+
  private:
   EditingStyle();
   EditingStyle(Node*);
@@ -94,9 +98,11 @@ class EditingStyle : public RefCounted<EditingStyle> {
   void removeTextFillAndStrokeColorsIfNeeded(RenderStyle*);
   void replaceFontSizeByKeywordIfPossible(RenderStyle*,
                                           CSSComputedStyleDeclaration*);
+  void extractFontSizeDelta();
 
   RefPtr<CSSMutableStyleDeclaration> m_mutableStyle;
   bool m_shouldUseFixedDefaultFontSize;
+  float m_fontSizeDelta;
 };
 
 PassRefPtr<EditingStyle> editingStyleIncludingTypingStyle(const Position&);

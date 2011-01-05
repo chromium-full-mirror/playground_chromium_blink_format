@@ -569,7 +569,7 @@ void ApplyStyleCommand::doApply() {
         RefPtr<CSSMutableStyleDeclaration> style =
             m_style->style() ? m_style->style()
                              : CSSMutableStyleDeclaration::create();
-        applyRelativeFontStyleChange(style.get());
+        applyRelativeFontStyleChange(m_style.get());
         applyInlineStyle(style.get());
       }
       break;
@@ -659,34 +659,10 @@ void ApplyStyleCommand::applyBlockStyle(CSSMutableStyleDeclaration* style) {
     updateStartEnd(startRange->startPosition(), endRange->startPosition());
 }
 
-#define NoFontDelta (0.0f)
-#define MinimumFontSize (0.1f)
+void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style) {
+  static const float MinimumFontSize = 0.1f;
 
-void ApplyStyleCommand::applyRelativeFontStyleChange(
-    CSSMutableStyleDeclaration* style) {
-  RefPtr<CSSValue> value = style->getPropertyCSSValue(CSSPropertyFontSize);
-  if (value) {
-    // Explicit font size overrides any delta.
-    style->removeProperty(CSSPropertyWebkitFontSizeDelta);
-    return;
-  }
-
-  // Get the adjustment amount out of the style.
-  value = style->getPropertyCSSValue(CSSPropertyWebkitFontSizeDelta);
-  if (!value)
-    return;
-  float adjustment = NoFontDelta;
-  if (value->cssValueType() == CSSValue::CSS_PRIMITIVE_VALUE) {
-    CSSPrimitiveValue* primitiveValue =
-        static_cast<CSSPrimitiveValue*>(value.get());
-    if (primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_PX) {
-      // Only PX handled now. If we handle more types in the future, perhaps
-      // a switch statement here would be more appropriate.
-      adjustment = primitiveValue->getFloatValue();
-    }
-  }
-  style->removeProperty(CSSPropertyWebkitFontSizeDelta);
-  if (adjustment == NoFontDelta)
+  if (!style || !style->hasFontSizeDelta())
     return;
 
   Position start = startPosition();
@@ -780,8 +756,8 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(
 
     CSSMutableStyleDeclaration* inlineStyleDecl = element->getInlineStyleDecl();
     float currentFontSize = computedFontSize(node);
-    float desiredFontSize =
-        max(MinimumFontSize, startingFontSizes.get(node) + adjustment);
+    float desiredFontSize = max(
+        MinimumFontSize, startingFontSizes.get(node) + style->fontSizeDelta());
     RefPtr<CSSValue> value =
         inlineStyleDecl->getPropertyCSSValue(CSSPropertyFontSize);
     if (value) {
@@ -807,9 +783,6 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(
   for (size_t i = 0; i < size; ++i)
     removeNodePreservingChildren(unstyledSpans[i].get());
 }
-
-#undef NoFontDelta
-#undef MinimumFontSize
 
 static Node* dummySpanAncestorForNode(const Node* node) {
   while (node && !isStyleSpan(node))

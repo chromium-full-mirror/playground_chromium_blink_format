@@ -136,7 +136,7 @@ class ApplyStyleCommand : public CompositeEditCommand {
 
   // style-application helpers
   void applyBlockStyle(CSSMutableStyleDeclaration*);
-  void applyRelativeFontStyleChange(CSSMutableStyleDeclaration*);
+  void applyRelativeFontStyleChange(EditingStyle*);
   void applyInlineStyle(CSSMutableStyleDeclaration*);
   void fixRangeAndApplyInlineStyle(CSSMutableStyleDeclaration*,
                                    const Position& start,
