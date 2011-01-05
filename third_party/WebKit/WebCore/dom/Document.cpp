@@ -2944,10 +2944,10 @@ void Document::removePendingSheet() {
            elapsedTime(), m_pendingStylesheets);
 #endif
 
-  styleSelectorChanged(RecalcStyleImmediately);
-
   if (m_pendingStylesheets)
     return;
+
+  styleSelectorChanged(RecalcStyleImmediately);
 
   ScriptableDocumentParser* parser = scriptableDocumentParser();
   if (parser)
