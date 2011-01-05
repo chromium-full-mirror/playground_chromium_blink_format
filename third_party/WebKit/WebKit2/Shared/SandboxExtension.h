@@ -73,6 +73,7 @@ class SandboxExtension : public RefCounted<SandboxExtension> {
 
   bool invalidate();
   bool consume();
+  bool consumePermanently();
 
  private:
   explicit SandboxExtension(const Handle&);
@@ -101,6 +102,9 @@ inline bool SandboxExtension::invalidate() {
   return true;
 }
 inline bool SandboxExtension::consume() {
+  return true;
+}
+inline void SandboxExtension::consumePermanently() {
   return true;
 }
 #endif
