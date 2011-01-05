@@ -321,7 +321,8 @@ static String keyIdentifierFromEvent(WPARAM wparam, WebEvent::Type type) {
 WebMouseEvent WebEventFactory::createWebMouseEvent(HWND hWnd,
                                                    UINT message,
                                                    WPARAM wParam,
-                                                   LPARAM lParam) {
+                                                   LPARAM lParam,
+                                                   bool didActivateWebView) {
   WebEvent::Type type;
   WebMouseEvent::Button button = WebMouseEvent::NoButton;
   switch (message) {
@@ -391,7 +392,7 @@ WebMouseEvent WebEventFactory::createWebMouseEvent(HWND hWnd,
   WebEvent::Modifiers modifiers = modifiersForEvent(wParam);
 
   return WebMouseEvent(type, button, position, globalPosition, 0, 0, 0,
-                       clickCount, modifiers, timestamp);
+                       clickCount, modifiers, timestamp, didActivateWebView);
 }
 
 WebWheelEvent WebEventFactory::createWebWheelEvent(HWND hWnd,

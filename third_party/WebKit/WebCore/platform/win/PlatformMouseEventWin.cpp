@@ -78,7 +78,7 @@ PlatformMouseEvent::PlatformMouseEvent(HWND hWnd,
                                        UINT message,
                                        WPARAM wParam,
                                        LPARAM lParam,
-                                       bool activatedWebView)
+                                       bool didActivateWebView)
     : m_position(positionForEvent(hWnd, lParam)),
       m_globalPosition(globalPositionForEvent(hWnd, lParam)),
       m_clickCount(0),
@@ -87,7 +87,7 @@ PlatformMouseEvent::PlatformMouseEvent(HWND hWnd,
       m_altKey(GetKeyState(VK_MENU) & HIGH_BIT_MASK_SHORT),
       m_metaKey(m_altKey)  // FIXME: We'll have to test other browsers
       ,
-      m_activatedWebView(activatedWebView),
+      m_didActivateWebView(didActivateWebView),
       m_eventType(messageToEventType(message)),
       m_modifierFlags(wParam) {
   m_timestamp = ::GetTickCount() * 0.001;  // GetTickCount returns milliseconds
