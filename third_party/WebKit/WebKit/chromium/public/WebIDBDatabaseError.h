@@ -44,13 +44,12 @@ class WebIDBDatabaseError {
  public:
   ~WebIDBDatabaseError() { reset(); }
 
-  WEBKIT_API WebIDBDatabaseError(unsigned short code,
-                                 const WebString& message) {
+  WebIDBDatabaseError(unsigned short code, const WebString& message) {
     assign(code, message);
   }
-  WEBKIT_API WebIDBDatabaseError(const WebIDBDatabaseError& e) { assign(e); }
-  WEBKIT_API WebIDBDatabaseError& operator=(const WebIDBDatabaseError& e) {
-    assign(e);
+  WebIDBDatabaseError(const WebIDBDatabaseError& error) { assign(error); }
+  WebIDBDatabaseError& operator=(const WebIDBDatabaseError& error) {
+    assign(error);
     return *this;
   }
 
