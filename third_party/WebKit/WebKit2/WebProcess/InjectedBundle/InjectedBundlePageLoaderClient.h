@@ -88,6 +88,8 @@ class InjectedBundlePageLoaderClient
                                      WebFrame*,
                                      RefPtr<APIObject>& userData);
 
+  bool shouldLoadResourceForFrame(WebPage*, WebFrame*, const String&);
+
   void didClearWindowObjectForFrame(WebPage*,
                                     WebFrame*,
                                     WebCore::DOMWrapperWorld*);

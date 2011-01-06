@@ -204,7 +204,8 @@ InjectedBundlePage::InjectedBundlePage(WKBundlePageRef page)
       didClearWindowForFrame,
       didCancelClientRedirectForFrame,
       willPerformClientRedirectForFrame,
-      didHandleOnloadEventsForFrame};
+      didHandleOnloadEventsForFrame,
+      shouldLoadResourceForFrame};
   WKBundlePageSetLoaderClient(m_page, &loaderClient);
 
   WKBundlePageUIClient uiClient = {
@@ -385,6 +386,14 @@ void InjectedBundlePage::didRunInsecureContentForFrame(WKBundlePageRef page,
                                                        const void* clientInfo) {
   static_cast<InjectedBundlePage*>(const_cast<void*>(clientInfo))
       ->didRunInsecureContentForFrame(frame);
+}
+
+bool InjectedBundlePage::shouldLoadResourceForFrame(WKBundlePageRef page,
+                                                    WKBundleFrameRef frame,
+                                                    WKURLRef,
+                                                    const void* clientInfo) {
+  return static_cast<InjectedBundlePage*>(const_cast<void*>(clientInfo))
+      ->shouldLoadResourceForFrame(frame);
 }
 
 void InjectedBundlePage::didStartProvisionalLoadForFrame(
@@ -636,6 +645,10 @@ void InjectedBundlePage::didDisplayInsecureContentForFrame(
     WKBundleFrameRef frame) {}
 
 void InjectedBundlePage::didRunInsecureContentForFrame(WKBundleFrameRef frame) {
+}
+
+bool InjectedBundlePage::shouldLoadResourceForFrame(WKBundleFrameRef frame) {
+  return true;
 }
 
 // UI Client Callbacks

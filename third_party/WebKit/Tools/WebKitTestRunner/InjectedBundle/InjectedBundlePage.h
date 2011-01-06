@@ -114,6 +114,10 @@ class InjectedBundlePage {
                                             WKBundleFrameRef,
                                             WKTypeRef*,
                                             const void*);
+  static bool shouldLoadResourceForFrame(WKBundlePageRef,
+                                         WKBundleFrameRef,
+                                         WKURLRef,
+                                         const void*);
   void didStartProvisionalLoadForFrame(WKBundleFrameRef);
   void didReceiveServerRedirectForProvisionalLoadForFrame(WKBundleFrameRef);
   void didFailProvisionalLoadWithErrorForFrame(WKBundleFrameRef, WKErrorRef);
@@ -133,6 +137,7 @@ class InjectedBundlePage {
   void didHandleOnloadEventsForFrame(WKBundleFrameRef);
   void didDisplayInsecureContentForFrame(WKBundleFrameRef);
   void didRunInsecureContentForFrame(WKBundleFrameRef);
+  bool shouldLoadResourceForFrame(WKBundleFrameRef);
 
   // UI Client
   static void willAddMessageToConsole(WKBundlePageRef,
