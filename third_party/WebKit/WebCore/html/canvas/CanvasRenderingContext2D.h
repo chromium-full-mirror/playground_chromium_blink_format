@@ -316,7 +316,7 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
                                           const String& repetitionType,
                                           ExceptionCode&);
 
-  PassRefPtr<ImageData> createImageData(PassRefPtr<ImageData> imageData,
+  PassRefPtr<ImageData> createImageData(PassRefPtr<ImageData>,
                                         ExceptionCode&) const;
   PassRefPtr<ImageData> createImageData(float width,
                                         float height,
