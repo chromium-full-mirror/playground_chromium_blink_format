@@ -198,8 +198,6 @@ class GraphicsContextPlatformPrivate : public Noncopyable {
   ContextShadow shadow;
   QStack<ContextShadow> shadowStack;
 
-  bool hasShadow() const { return shadow.m_type != ContextShadow::NoShadow; }
-
   QRectF clipBoundingRect() const {
 #if QT_VERSION >= QT_VERSION_CHECK(4, 8, 0)
     return p()->clipBoundingRect();
@@ -450,7 +448,7 @@ void GraphicsContext::drawConvexPolygon(size_t npoints,
   const bool antiAlias = p->testRenderHint(QPainter::Antialiasing);
   p->setRenderHint(QPainter::Antialiasing, shouldAntialias);
 
-  if (m_data->hasShadow()) {
+  if (hasShadow()) {
     p->save();
     p->translate(m_data->shadow.offset());
     if (p->brush().style() != Qt::NoBrush)
@@ -503,7 +501,7 @@ void GraphicsContext::fillPath(const Path& path) {
   QPainterPath platformPath = path.platformPath();
   platformPath.setFillRule(toQtFillRule(fillRule()));
 
-  if (m_data->hasShadow()) {
+  if (hasShadow()) {
     ContextShadow* shadow = contextShadow();
     if (shadow->mustUseContextShadow(this) || m_state.fillPattern ||
         m_state.fillGradient) {
@@ -542,7 +540,7 @@ void GraphicsContext::strokePath(const Path& path) {
   QPainterPath platformPath = path.platformPath();
   platformPath.setFillRule(toQtFillRule(fillRule()));
 
-  if (m_data->hasShadow()) {
+  if (hasShadow()) {
     ContextShadow* shadow = contextShadow();
     if (shadow->mustUseContextShadow(this) || m_state.strokePattern ||
         m_state.strokeGradient) {
@@ -671,8 +669,7 @@ void GraphicsContext::fillRect(const FloatRect& rect) {
     QPixmap* image =
         m_state.fillPattern->tileImage()->nativeImageForCurrentFrame();
     QPainter* shadowPainter =
-        m_data->hasShadow() ? shadow->beginShadowLayer(this, normalizedRect)
-                            : 0;
+        hasShadow() ? shadow->beginShadowLayer(this, normalizedRect) : 0;
     if (shadowPainter) {
       drawRepeatPattern(shadowPainter, image, normalizedRect,
                         m_state.fillPattern->repeatX(),
@@ -687,8 +684,7 @@ void GraphicsContext::fillRect(const FloatRect& rect) {
     QBrush brush(*m_state.fillGradient->platformGradient());
     brush.setTransform(m_state.fillGradient->gradientSpaceTransform());
     QPainter* shadowPainter =
-        m_data->hasShadow() ? shadow->beginShadowLayer(this, normalizedRect)
-                            : 0;
+        hasShadow() ? shadow->beginShadowLayer(this, normalizedRect) : 0;
     if (shadowPainter) {
       shadowPainter->fillRect(normalizedRect, brush);
       shadowPainter->setCompositionMode(QPainter::CompositionMode_SourceIn);
@@ -697,7 +693,7 @@ void GraphicsContext::fillRect(const FloatRect& rect) {
     }
     p->fillRect(normalizedRect, brush);
   } else {
-    if (m_data->hasShadow()) {
+    if (hasShadow()) {
       if (shadow->mustUseContextShadow(this)) {
         QPainter* shadowPainter =
             shadow->beginShadowLayer(this, normalizedRect);
@@ -732,7 +728,7 @@ void GraphicsContext::fillRect(const FloatRect& rect,
   QPainter* p = m_data->p();
   QRectF normalizedRect = rect.normalized();
 
-  if (m_data->hasShadow()) {
+  if (hasShadow()) {
     ContextShadow* shadow = contextShadow();
     if (shadow->mustUseContextShadow(this)) {
       QPainter* shadowPainter = shadow->beginShadowLayer(this, normalizedRect);
@@ -761,7 +757,7 @@ void GraphicsContext::fillRoundedRect(const IntRect& rect,
   Path path;
   path.addRoundedRect(rect, topLeft, topRight, bottomLeft, bottomRight);
   QPainter* p = m_data->p();
-  if (m_data->hasShadow()) {
+  if (hasShadow()) {
     ContextShadow* shadow = contextShadow();
     if (shadow->mustUseContextShadow(this)) {
       QPainter* shadowPainter = shadow->beginShadowLayer(this, rect);

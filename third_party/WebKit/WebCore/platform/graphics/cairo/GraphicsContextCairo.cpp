@@ -572,7 +572,7 @@ void GraphicsContext::fillRect(const FloatRect& rect,
   if (paintingDisabled())
     return;
 
-  if (m_data->hasShadow())
+  if (hasShadow())
     m_data->shadow.drawRectShadow(this, enclosingIntRect(rect));
 
   if (color.alpha())
@@ -1090,7 +1090,7 @@ void GraphicsContext::fillRoundedRect(const IntRect& r,
   if (paintingDisabled())
     return;
 
-  if (m_data->hasShadow())
+  if (hasShadow())
     m_data->shadow.drawRectShadow(this, r, topLeft, topRight, bottomLeft,
                                   bottomRight);
 
