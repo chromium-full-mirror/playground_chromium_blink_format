@@ -411,6 +411,7 @@ String quoteCSSString(const String&);
 String quoteCSSStringIfNeeded(const String&);
 String quoteCSSURLIfNeeded(const String&);
 
+bool isValidNthToken(const CSSParserString&);
 }  // namespace WebCore
 
 #endif  // CSSParser_h
