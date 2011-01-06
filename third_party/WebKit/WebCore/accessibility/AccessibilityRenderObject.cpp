@@ -2072,13 +2072,6 @@ bool AccessibilityRenderObject::isVisited() const {
          m_renderer->style()->insideLink() == InsideVisitedLink;
 }
 
-bool AccessibilityRenderObject::isExpanded() const {
-  if (equalIgnoringCase(getAttribute(aria_expandedAttr), "true"))
-    return true;
-
-  return false;
-}
-
 void AccessibilityRenderObject::setElementAttributeValue(
     const QualifiedName& attributeName,
     bool value) {
