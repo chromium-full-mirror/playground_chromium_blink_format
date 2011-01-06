@@ -342,7 +342,7 @@ bool AnimationControllerPrivate::pauseTransitionAtTime(RenderObject* renderer,
 
 double AnimationControllerPrivate::beginAnimationUpdateTime() {
   if (m_beginAnimationUpdateTime == cBeginAnimationUpdateTimeNotSet)
-    m_beginAnimationUpdateTime = currentTime();
+    m_beginAnimationUpdateTime = m_frame->currentAnimationTime();
   return m_beginAnimationUpdateTime;
 }
 

@@ -92,6 +92,7 @@ class WebViewImpl : public WebView, public RefCounted<WebViewImpl> {
   virtual void close();
   virtual WebSize size() { return m_size; }
   virtual void resize(const WebSize&);
+  virtual void clearCurrentAnimationTime();
   virtual void layout();
   virtual void paint(WebCanvas*, const WebRect&);
   virtual void themeChanged();

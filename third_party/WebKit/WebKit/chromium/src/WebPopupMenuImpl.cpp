@@ -139,6 +139,8 @@ void WebPopupMenuImpl::resize(const WebSize& newSize) {
   }
 }
 
+void WebPopupMenuImpl::clearCurrentAnimationTime() {}
+
 void WebPopupMenuImpl::layout() {}
 
 void WebPopupMenuImpl::paint(WebCanvas* canvas, const WebRect& rect) {

@@ -118,6 +118,8 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
 
   void transferChildFrameToNewDocument();
 
+  double currentAnimationTime();
+
   // ======== All public functions below this point are candidates to move out
   // of Frame into another class. ========
 

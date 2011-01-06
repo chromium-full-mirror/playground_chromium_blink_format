@@ -27,6 +27,7 @@
 #ifndef DOMWindow_h
 #define DOMWindow_h
 
+#include "DOMTimeStamp.h"
 #include "KURL.h"
 #include "MessagePort.h"
 #include "SecurityOrigin.h"
@@ -278,6 +279,9 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   void clearTimeout(int timeoutId);
   int setInterval(PassOwnPtr<ScheduledAction>, int timeout, ExceptionCode&);
   void clearInterval(int timeoutId);
+
+  // WebKit animation extensions
+  DOMTimeStamp webkitAnimationTime();
 
   // Events
   // EventTarget API
