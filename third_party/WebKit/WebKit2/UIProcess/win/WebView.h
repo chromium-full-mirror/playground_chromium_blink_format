@@ -50,8 +50,6 @@ class WebView : public APIObject,
   }
   ~WebView();
 
-  RECT rect() const { return m_rect; }
-
   HWND window() const { return m_window; }
   void setParentWindow(HWND);
   void windowAncestryDidChange();
@@ -165,7 +163,6 @@ class WebView : public APIObject,
   // WebCore::WindowMessageListener
   virtual void windowReceivedMessage(HWND, UINT message, WPARAM, LPARAM);
 
-  RECT m_rect;
   HWND m_window;
   HWND m_topLevelParentWindow;
   HWND m_toolTipWindow;
