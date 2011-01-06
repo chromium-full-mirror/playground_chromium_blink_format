@@ -127,6 +127,7 @@ class WebView : public APIObject,
 
   void close();
 
+  HCURSOR cursorToShow() const;
   void updateNativeCursor();
 
   // PageClient
