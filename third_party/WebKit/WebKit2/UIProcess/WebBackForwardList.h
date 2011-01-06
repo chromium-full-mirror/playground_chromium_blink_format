@@ -54,6 +54,7 @@ class WebBackForwardList : public APIObject {
   static PassRefPtr<WebBackForwardList> create(WebPageProxy* page) {
     return adoptRef(new WebBackForwardList(page));
   }
+  void pageClosed();
 
   virtual ~WebBackForwardList();
 

@@ -402,6 +402,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void restoreSession(const SessionState&);
 
+  void didRemoveBackForwardItem(uint64_t);
+
   void setDrawsBackground(bool);
   void setDrawsTransparentBackground(bool);
 

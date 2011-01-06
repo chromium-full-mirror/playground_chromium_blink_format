@@ -275,6 +275,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                               WebFrameProxy*,
                               uint64_t listenerID);
 
+  void backForwardRemovedItem(uint64_t itemID);
+
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);

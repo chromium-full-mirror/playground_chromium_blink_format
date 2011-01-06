@@ -40,6 +40,7 @@ class WebBackForwardListProxy : public WebCore::BackForwardList {
   }
 
   static WebCore::HistoryItem* itemForID(uint64_t);
+  static void removeItem(uint64_t itemID);
 
   void clear();
 
