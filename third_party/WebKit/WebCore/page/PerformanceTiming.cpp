@@ -39,6 +39,7 @@
 #include "Frame.h"
 #include "ResourceLoadTiming.h"
 #include "ResourceResponse.h"
+#include <wtf/CurrentTime.h>
 
 namespace WebCore {
 
@@ -58,6 +59,9 @@ static double getPossiblySkewedTimeInKnownRange(double skewedTime,
   // that eliminates the skew.
   if (skewedTime <= lowerBound)
     return lowerBound;
+
+  if (upperBound <= 0.0)
+    upperBound = currentTime();
 
   if (skewedTime >= upperBound)
     return upperBound;
@@ -355,8 +359,7 @@ unsigned long long PerformanceTiming::resourceLoadTimeRelativeToAbsolute(
   // check them for skew because they may be from another thread/process.
   double baseTime = getPossiblySkewedTimeInKnownRange(
       resourceTiming->requestTime, documentTiming->fetchStart,
-      documentTiming->responseEnd -
-          (resourceTiming->receiveHeadersEnd / 1000.0));
+      documentTiming->responseEnd);
   return toIntegerMilliseconds(baseTime) + relativeSeconds;
 }
 
