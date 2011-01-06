@@ -76,6 +76,8 @@ class WebContext : public APIObject {
 
   const String& injectedBundlePath() const { return m_injectedBundlePath; }
 
+  void download(WebPageProxy* initiatingPage, const WebCore::ResourceRequest&);
+
   void setInjectedBundleInitializationUserData(PassRefPtr<APIObject> userData) {
     m_injectedBundleInitializationUserData = userData;
   }
