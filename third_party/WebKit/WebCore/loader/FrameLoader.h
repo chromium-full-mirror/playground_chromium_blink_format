@@ -599,6 +599,8 @@ class FrameLoader : public Noncopyable {
   SandboxFlags m_forcedSandboxFlags;
 
   RefPtr<FrameNetworkingContext> m_networkingContext;
+
+  KURL m_previousUrl;
 };
 
 // This function is called by createWindow() in JSDOMWindowBase.cpp, for

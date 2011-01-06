@@ -434,12 +434,11 @@ void FrameLoader::stopLoading(UnloadEventPolicy unloadEventPolicy,
             // while dispatching the event, so protect it to prevent writing the
             // end
             // time into freed memory.
-            if (RefPtr<DocumentLoader> documentLoader =
-                    m_provisionalDocumentLoader) {
+            RefPtr<DocumentLoader> documentLoader = m_provisionalDocumentLoader;
+            if (documentLoader && !documentLoader->timing()->unloadEventStart &&
+                !documentLoader->timing()->unloadEventEnd) {
               DocumentLoadTiming* timing = documentLoader->timing();
               ASSERT(timing->navigationStart);
-              ASSERT(!timing->unloadEventStart);
-              ASSERT(!timing->unloadEventEnd);
               m_frame->domWindow()->dispatchTimedEvent(
                   unloadEvent, m_frame->domWindow()->document(),
                   &timing->unloadEventStart, &timing->unloadEventEnd);
@@ -1595,6 +1594,9 @@ void FrameLoader::loadWithDocumentLoader(DocumentLoader* loader,
   if (m_pageDismissalEventBeingDispatched)
     return;
 
+  if (m_frame->document())
+    m_previousUrl = m_frame->document()->url();
+
   policyChecker()->setLoadType(type);
   RefPtr<FormState> formState = prpFormState;
   bool isFormSubmission = formState;
@@ -2033,6 +2035,15 @@ void FrameLoader::commitProvisionalLoad() {
     m_client->makeRepresentation(pdl.get());
 
   transitionToCommitted(cachedPage);
+
+  if (pdl) {
+    // Check if the destination page is allowed to access the previous page's
+    // timing information.
+    RefPtr<SecurityOrigin> securityOrigin =
+        SecurityOrigin::create(pdl->request().url());
+    m_documentLoader->timing()->hasSameOriginAsPreviousDocument =
+        securityOrigin->canRequest(m_previousUrl);
+  }
 
   // Call clientRedirectCancelledOrFinished() here so that the frame load
   // delegate is notified that the redirect's

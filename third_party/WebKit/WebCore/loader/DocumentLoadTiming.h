@@ -39,7 +39,9 @@ struct DocumentLoadTiming {
         fetchStart(0.0),
         responseEnd(0.0),
         loadEventStart(0.0),
-        loadEventEnd(0.0) {}
+        loadEventEnd(0.0),
+        hasCrossOriginRedirect(false),
+        hasSameOriginAsPreviousDocument(false) {}
 
   double navigationStart;
   double unloadEventStart;
@@ -51,6 +53,8 @@ struct DocumentLoadTiming {
   double responseEnd;
   double loadEventStart;
   double loadEventEnd;
+  bool hasCrossOriginRedirect;
+  bool hasSameOriginAsPreviousDocument;
 };
 }
 

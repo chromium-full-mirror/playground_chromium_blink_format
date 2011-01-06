@@ -181,6 +181,14 @@ void MainResourceLoader::willSendRequest(
   ASSERT(documentLoader()->timing()->fetchStart);
   if (!redirectResponse.isNull()) {
     DocumentLoadTiming* documentLoadTiming = documentLoader()->timing();
+
+    // Check if the redirected url is allowed to access the redirecting url's
+    // timing information.
+    RefPtr<SecurityOrigin> securityOrigin =
+        SecurityOrigin::create(newRequest.url());
+    if (!securityOrigin->canRequest(redirectResponse.url()))
+      documentLoadTiming->hasCrossOriginRedirect = true;
+
     documentLoadTiming->redirectCount++;
     if (!documentLoadTiming->redirectStart)
       documentLoadTiming->redirectStart = documentLoadTiming->fetchStart;
