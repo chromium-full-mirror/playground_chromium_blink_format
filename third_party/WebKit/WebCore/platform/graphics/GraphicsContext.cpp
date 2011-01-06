@@ -136,6 +136,12 @@ void GraphicsContext::clearShadow() {
   clearPlatformShadow();
 }
 
+bool GraphicsContext::hasShadow() const {
+  return m_state.shadowColor.isValid() && m_state.shadowColor.alpha() &&
+         (m_state.shadowBlur || m_state.shadowOffset.width() ||
+          m_state.shadowOffset.height());
+}
+
 bool GraphicsContext::getShadow(FloatSize& offset,
                                 float& blur,
                                 Color& color,
@@ -145,8 +151,7 @@ bool GraphicsContext::getShadow(FloatSize& offset,
   color = m_state.shadowColor;
   colorSpace = m_state.shadowColorSpace;
 
-  return color.isValid() && color.alpha() &&
-         (blur || offset.width() || offset.height());
+  return hasShadow();
 }
 
 float GraphicsContext::strokeThickness() const {

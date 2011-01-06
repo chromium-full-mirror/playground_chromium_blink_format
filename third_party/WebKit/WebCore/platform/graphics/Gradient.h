@@ -35,6 +35,10 @@
 #include <wtf/PassRefPtr.h>
 #include <wtf/Vector.h>
 
+#if PLATFORM(WIN)
+#include <CoreGraphics/CoreGraphics.h>
+#endif
+
 #if PLATFORM(CG)
 
 #define USE_CG_SHADING \
@@ -149,6 +153,7 @@ class Gradient : public Generator {
       const AffineTransform& gradientSpaceTransformation);
 
 #if PLATFORM(CG)
+  void paint(CGContextRef);
   void paint(GraphicsContext*);
 #endif
  private:
