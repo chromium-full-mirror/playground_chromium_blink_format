@@ -58,7 +58,11 @@ void NetscapePlugin::platformPaint(GraphicsContext* context,
 }
 
 NPEvent toNP(const WebMouseEvent& event) {
+#if OS(SYMBIAN)
+  NPEvent npEvent = QEvent(QEvent::None);
+#else
   NPEvent npEvent = NPEvent();
+#endif
 
   notImplemented();
 
