@@ -30,10 +30,18 @@
 
 namespace WebCore {
 
-DOMMimeType::DOMMimeType(PassRefPtr<PluginData> pluginData, unsigned index)
-    : m_pluginData(pluginData), m_index(index) {}
+DOMMimeType::DOMMimeType(PassRefPtr<PluginData> pluginData,
+                         Frame* frame,
+                         unsigned index)
+    : m_pluginData(pluginData), m_frame(frame), m_index(index) {
+  if (m_frame)
+    m_frame->addDestructionObserver(this);
+}
 
-DOMMimeType::~DOMMimeType() {}
+DOMMimeType::~DOMMimeType() {
+  if (m_frame)
+    m_frame->removeDestructionObserver(this);
+}
 
 const String& DOMMimeType::type() const {
   return mimeClassInfo().type;
@@ -56,13 +64,12 @@ const String& DOMMimeType::description() const {
 }
 
 PassRefPtr<DOMPlugin> DOMMimeType::enabledPlugin() const {
-  const Page* p = m_pluginData->page();
-  if (!p ||
-      !p->mainFrame()->loader()->subframeLoader()->allowPlugins(
+  if (!m_frame || !m_frame->page() ||
+      !m_frame->page()->mainFrame()->loader()->subframeLoader()->allowPlugins(
           NotAboutToInstantiatePlugin))
     return 0;
 
-  return DOMPlugin::create(m_pluginData.get(),
+  return DOMPlugin::create(m_pluginData.get(), m_frame,
                            m_pluginData->mimePluginIndices()[m_index]);
 }
 

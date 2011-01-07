@@ -26,10 +26,16 @@
 
 namespace WebCore {
 
-DOMPlugin::DOMPlugin(PluginData* pluginData, unsigned index)
-    : m_pluginData(pluginData), m_index(index) {}
+DOMPlugin::DOMPlugin(PluginData* pluginData, Frame* frame, unsigned index)
+    : m_pluginData(pluginData), m_frame(frame), m_index(index) {
+  if (m_frame)
+    m_frame->addDestructionObserver(this);
+}
 
-DOMPlugin::~DOMPlugin() {}
+DOMPlugin::~DOMPlugin() {
+  if (m_frame)
+    m_frame->removeDestructionObserver(this);
+}
 
 String DOMPlugin::name() const {
   return pluginInfo().name;
@@ -56,7 +62,7 @@ PassRefPtr<DOMMimeType> DOMPlugin::item(unsigned index) {
   const Vector<MimeClassInfo>& mimes = m_pluginData->mimes();
   for (unsigned i = 0; i < mimes.size(); ++i) {
     if (mimes[i] == mime && m_pluginData->mimePluginIndices()[i] == m_index)
-      return DOMMimeType::create(m_pluginData.get(), i).get();
+      return DOMMimeType::create(m_pluginData.get(), m_frame, i).get();
   }
   return 0;
 }
@@ -73,7 +79,7 @@ PassRefPtr<DOMMimeType> DOMPlugin::namedItem(const AtomicString& propertyName) {
   const Vector<MimeClassInfo>& mimes = m_pluginData->mimes();
   for (unsigned i = 0; i < mimes.size(); ++i)
     if (mimes[i].type == propertyName)
-      return DOMMimeType::create(m_pluginData.get(), i).get();
+      return DOMMimeType::create(m_pluginData.get(), m_frame, i).get();
   return 0;
 }
 
