@@ -133,6 +133,6 @@ HRESULT WebScriptWorld::scriptWorldForGlobalContext(
 }
 
 HRESULT WebScriptWorld::unregisterWorld() {
-  m_world->unregisterWorld();
+  m_world->clearWrappers();
   return S_OK;
 }
