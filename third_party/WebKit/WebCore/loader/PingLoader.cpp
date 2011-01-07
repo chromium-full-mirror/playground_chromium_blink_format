@@ -34,6 +34,9 @@
 
 #include "FormData.h"
 #include "Frame.h"
+#include "FrameLoaderClient.h"
+#include "Page.h"
+#include "ProgressTracker.h"
 #include "ResourceHandle.h"
 #include "SecurityOrigin.h"
 #include <wtf/OwnPtr.h>
@@ -94,6 +97,11 @@ void PingLoader::sendPing(Frame* frame,
 
 PingLoader::PingLoader(Frame* frame, const ResourceRequest& request)
     : m_timeout(this, &PingLoader::timeout) {
+  unsigned long identifier =
+      frame->page()->progress()->createUniqueIdentifier();
+  m_shouldUseCredentialStorage =
+      frame->loader()->client()->shouldUseCredentialStorage(
+          frame->loader()->activeDocumentLoader(), identifier);
   m_handle = ResourceHandle::create(frame->loader()->networkingContext(),
                                     request, this, false, false);
 
