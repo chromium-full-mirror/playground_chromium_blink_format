@@ -32,8 +32,6 @@
 #include "WebCoreArgumentCoders.h"
 #include "WebPage.h"
 #include "WebProcess.h"
-#include <WebCore/AnimationTimeController.h>
-#include <WebCore/Page.h>
 
 using namespace WebCore;
 
@@ -95,8 +93,6 @@ void ChunkedUpdateDrawingArea::display() {
                                           m_webPage->pageID(),
                                           CoreIPC::In(updateChunk));
 
-  m_webPage->corePage()->animationTime()->clearCurrentAnimationTime();
-
   m_isWaitingForUpdate = true;
   m_displayTimer.stop();
 }
@@ -152,7 +148,6 @@ void ChunkedUpdateDrawingArea::setSize(const IntSize& viewSize) {
   WebProcess::shared().connection()->send(
       DrawingAreaProxyLegacyMessage::DidSetSize, m_webPage->pageID(),
       CoreIPC::In(updateChunk));
-  m_webPage->corePage()->animationTime()->clearCurrentAnimationTime();
 }
 
 void ChunkedUpdateDrawingArea::suspendPainting() {

@@ -40,7 +40,6 @@ class Debugger;
 
 namespace WebCore {
 
-class AnimationTimeController;
 class BackForwardController;
 class BackForwardList;
 class Chrome;
@@ -208,9 +207,6 @@ class Page : public Noncopyable {
   ProgressTracker* progress() const { return m_progress.get(); }
   BackForwardController* backForward() const {
     return m_backForwardController.get();
-  }
-  AnimationTimeController* animationTime() const {
-    return m_animationTimeController.get();
   }
 
   enum ViewMode {
@@ -386,7 +382,6 @@ class Page : public Noncopyable {
   OwnPtr<ProgressTracker> m_progress;
 
   OwnPtr<BackForwardController> m_backForwardController;
-  OwnPtr<AnimationTimeController> m_animationTimeController;
   RefPtr<Frame> m_mainFrame;
 
   RefPtr<HistoryItem> m_globalHistoryItem;
@@ -439,8 +434,6 @@ class Page : public Noncopyable {
 #if ENABLE(NOTIFICATIONS)
   NotificationPresenter* m_notificationPresenter;
 #endif
-
-  double m_currentAnimationTime;
 
   ViewMode m_viewMode;
 
