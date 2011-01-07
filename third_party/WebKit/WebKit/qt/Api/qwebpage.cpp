@@ -2829,7 +2829,7 @@ bool QWebPage::hasSelection() const {
 
     By default, this property contains an empty string.
 
-    \sa selectionChanged()
+    \sa selectionChanged(), selectedHtml()
 */
 QString QWebPage::selectedText() const {
   d->createMainFrame();
@@ -2838,6 +2838,24 @@ QString QWebPage::selectedText() const {
       VisibleSelection::NoSelection)
     return QString();
   return frame->editor()->selectedText();
+}
+
+/*!
+    \since 4.8
+    \property QWebPage::selectedHtml
+    \brief the HTML currently selected
+
+    By default, this property contains an empty string.
+
+    \sa selectionChanged(), selectedText()
+*/
+QString QWebPage::selectedHtml() const {
+  d->createMainFrame();
+  return d->page->focusController()
+      ->focusedOrMainFrame()
+      ->editor()
+      ->selectedRange()
+      ->toHTML();
 }
 
 #ifndef QT_NO_ACTION
