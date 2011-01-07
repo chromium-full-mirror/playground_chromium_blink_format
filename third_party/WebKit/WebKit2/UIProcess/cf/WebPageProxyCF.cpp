@@ -25,6 +25,7 @@
 
 #include "WebPageProxy.h"
 
+#include "DataReference.h"
 #include "Logging.h"
 #include "SessionState.h"
 #include "WebBackForwardList.h"
@@ -153,6 +154,11 @@ void WebPageProxy::restoreFromSessionStateData(WebData* webData) {
         "Failed to restore back/forward list from SessionHistoryDictionary");
     return;
   }
+
+  const BackForwardListItemVector& entries = m_backForwardList->entries();
+  size_t size = entries.size();
+  for (size_t i = 0; i < size; ++i)
+    process()->registerNewWebBackForwardListItem(entries[i].get());
 
   process()->send(
       Messages::WebPage::RestoreSession(SessionState(

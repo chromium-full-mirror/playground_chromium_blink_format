@@ -116,6 +116,8 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
 
   void updateTextCheckerState();
 
+  void registerNewWebBackForwardListItem(WebBackForwardListItem*);
+
  private:
   explicit WebProcessProxy(WebContext*);
 
