@@ -450,10 +450,10 @@ void WebGLRenderingContext::bindTexture(unsigned long target,
   cleanupAfterGraphicsCall(false);
 }
 
-void WebGLRenderingContext::blendColor(double red,
-                                       double green,
-                                       double blue,
-                                       double alpha) {
+void WebGLRenderingContext::blendColor(float red,
+                                       float green,
+                                       float blue,
+                                       float alpha) {
   if (isContextLost())
     return;
   m_context->blendColor(red, green, blue, alpha);
@@ -650,7 +650,7 @@ void WebGLRenderingContext::clear(unsigned long mask) {
   cleanupAfterGraphicsCall(true);
 }
 
-void WebGLRenderingContext::clearColor(double r, double g, double b, double a) {
+void WebGLRenderingContext::clearColor(float r, float g, float b, float a) {
   if (isContextLost())
     return;
   if (isnan(r))
@@ -665,7 +665,7 @@ void WebGLRenderingContext::clearColor(double r, double g, double b, double a) {
   cleanupAfterGraphicsCall(false);
 }
 
-void WebGLRenderingContext::clearDepth(double depth) {
+void WebGLRenderingContext::clearDepth(float depth) {
   if (isContextLost())
     return;
   m_context->clearDepth(depth);
@@ -940,7 +940,7 @@ void WebGLRenderingContext::depthMask(bool flag) {
   cleanupAfterGraphicsCall(false);
 }
 
-void WebGLRenderingContext::depthRange(double zNear, double zFar) {
+void WebGLRenderingContext::depthRange(float zNear, float zFar) {
   if (isContextLost())
     return;
   if (zNear > zFar) {
@@ -2407,7 +2407,7 @@ bool WebGLRenderingContext::isTexture(WebGLTexture* texture) {
   return m_context->isTexture(texture->object());
 }
 
-void WebGLRenderingContext::lineWidth(double width) {
+void WebGLRenderingContext::lineWidth(float width) {
   if (isContextLost())
     return;
   m_context->lineWidth((float)width);
@@ -2478,7 +2478,7 @@ void WebGLRenderingContext::pixelStorei(unsigned long pname, long param) {
   }
 }
 
-void WebGLRenderingContext::polygonOffset(double factor, double units) {
+void WebGLRenderingContext::polygonOffset(float factor, float units) {
   if (isContextLost())
     return;
   m_context->polygonOffset((float)factor, (float)units);
@@ -2627,7 +2627,7 @@ void WebGLRenderingContext::renderbufferStorage(unsigned long target,
   }
 }
 
-void WebGLRenderingContext::sampleCoverage(double value, bool invert) {
+void WebGLRenderingContext::sampleCoverage(float value, bool invert) {
   if (isContextLost())
     return;
   m_context->sampleCoverage((float)value, invert);
