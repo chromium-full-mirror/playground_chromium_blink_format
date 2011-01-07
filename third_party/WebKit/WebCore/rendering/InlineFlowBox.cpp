@@ -756,17 +756,18 @@ void InlineFlowBox::placeBoxesInBlockDirection(int top,
           boxHeight -= (topRubyBaseLeading + bottomRubyBaseLeading);
         }
       }
-      if (curr->isInlineTextBox() &&
-          curr->renderer()->style(m_firstLine)->textEmphasisMark() !=
-              TextEmphasisMarkNone) {
-        bool emphasisMarkIsOver =
-            curr->renderer()->style(m_firstLine)->textEmphasisPosition() ==
-            TextEmphasisPositionOver;
-        if (emphasisMarkIsOver !=
-            curr->renderer()->style(m_firstLine)->isFlippedLinesWritingMode())
-          hasAnnotationsBefore = true;
-        else
-          hasAnnotationsAfter = true;
+      if (curr->isInlineTextBox()) {
+        TextEmphasisPosition emphasisMarkPosition;
+        if (static_cast<InlineTextBox*>(curr)->getEmphasisMarkPosition(
+                curr->renderer()->style(m_firstLine), emphasisMarkPosition)) {
+          bool emphasisMarkIsOver =
+              emphasisMarkPosition == TextEmphasisPositionOver;
+          if (emphasisMarkIsOver !=
+              curr->renderer()->style(m_firstLine)->isFlippedLinesWritingMode())
+            hasAnnotationsBefore = true;
+          else
+            hasAnnotationsAfter = true;
+        }
       }
 
       if (!setLineTop) {
@@ -890,10 +891,12 @@ void InlineFlowBox::addTextBoxVisualOverflow(
   int leftGlyphOverflow = -strokeOverflow - leftGlyphEdge;
   int rightGlyphOverflow = strokeOverflow + rightGlyphEdge;
 
-  if (style->textEmphasisMark() != TextEmphasisMarkNone) {
+  TextEmphasisPosition emphasisMarkPosition;
+  if (style->textEmphasisMark() != TextEmphasisMarkNone &&
+      textBox->getEmphasisMarkPosition(style, emphasisMarkPosition)) {
     int emphasisMarkHeight =
         style->font().emphasisMarkHeight(style->textEmphasisMarkString());
-    if ((style->textEmphasisPosition() == TextEmphasisPositionOver) ==
+    if ((emphasisMarkPosition == TextEmphasisPositionOver) ==
         (!style->isFlippedLinesWritingMode()))
       topGlyphOverflow = min(topGlyphOverflow, -emphasisMarkHeight);
     else
@@ -1583,8 +1586,11 @@ int InlineFlowBox::computeOverAnnotationAdjustment(int allowedPosition) const {
 
     if (curr->isInlineTextBox()) {
       RenderStyle* style = curr->renderer()->style(m_firstLine);
+      TextEmphasisPosition emphasisMarkPosition;
       if (style->textEmphasisMark() != TextEmphasisMarkNone &&
-          style->textEmphasisPosition() == TextEmphasisPositionOver) {
+          static_cast<InlineTextBox*>(curr)->getEmphasisMarkPosition(
+              style, emphasisMarkPosition) &&
+          emphasisMarkPosition == TextEmphasisPositionOver) {
         if (!style->isFlippedLinesWritingMode()) {
           int topOfEmphasisMark =
               curr->logicalTop() -

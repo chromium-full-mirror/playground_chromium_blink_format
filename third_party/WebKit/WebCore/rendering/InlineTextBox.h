@@ -78,6 +78,8 @@ class InlineTextBox : public InlineBox {
   virtual int baselinePosition(FontBaseline) const;
   virtual int lineHeight() const;
 
+  bool getEmphasisMarkPosition(RenderStyle*, TextEmphasisPosition&) const;
+
  private:
   int selectionTop();
   int selectionBottom();
