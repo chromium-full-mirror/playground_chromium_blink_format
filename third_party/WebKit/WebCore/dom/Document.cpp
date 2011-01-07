@@ -4926,8 +4926,7 @@ void Document::webkitWillExitFullScreenForElement(Element*) {
   recalcStyle(Force);
 }
 
-void Document::webkitDidExitFullScreenForElement(Element* element) {
-  ASSERT(element);
+void Document::webkitDidExitFullScreenForElement(Element*) {
   m_isFullScreen = false;
   m_areKeysEnabledInFullScreen = false;
 
