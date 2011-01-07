@@ -308,7 +308,7 @@ class RenderLayer : public ScrollbarClient {
   // of image changed).
   // Allows updates of layer content without repainting.
   enum ContentChangeType{ImageChanged, MaskImageChanged, CanvasChanged,
-                         VideoChanged};
+                         VideoChanged, FullScreenChanged};
   void contentChanged(ContentChangeType);
 #endif
 

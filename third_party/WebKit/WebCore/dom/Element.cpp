@@ -544,6 +544,13 @@ PassRefPtr<ClientRect> Element::getBoundingClientRect() const {
   return ClientRect::create(result);
 }
 
+IntRect Element::screenRect() const {
+  if (!renderer())
+    return IntRect();
+  return renderer()->view()->frameView()->contentsToScreen(
+      renderer()->absoluteBoundingBoxRect());
+}
+
 static inline bool shouldIgnoreAttributeCase(const Element* e) {
   return e && e->document()->isHTMLDocument() && e->isHTMLElement();
 }

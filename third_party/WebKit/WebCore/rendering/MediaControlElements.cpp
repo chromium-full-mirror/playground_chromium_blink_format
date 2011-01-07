@@ -822,7 +822,7 @@ void MediaControlFullscreenButtonElement::defaultEventHandler(Event* event) {
     // video implementation without requiring them to implement their own full
     // screen behavior.
     if (document()->settings() && document()->settings()->fullScreenEnabled()) {
-      if (document()->webkitFullScreen() &&
+      if (document()->webkitIsFullScreen() &&
           document()->webkitCurrentFullScreenElement() == mediaElement())
         document()->webkitCancelFullScreen();
       else

@@ -637,7 +637,7 @@ static void loadFullDefaultStyle() {
 
 #if ENABLE(FULLSCREEN_API)
 static void loadFullScreenRulesIfNeeded(Document* document) {
-  if (!document->webkitFullScreen())
+  if (!document->webkitIsFullScreen())
     return;
   // Full-screen rules.
   String fullscreenRules =
@@ -2965,7 +2965,7 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
         // child browsing
         // context's Document is in the fullscreen state has the 'full-screen'
         // pseudoclass applied.
-        if (!e->document()->webkitFullScreen())
+        if (!e->document()->webkitIsFullScreen())
           return false;
         if (e != e->document()->webkitCurrentFullScreenElement())
           return false;
@@ -2973,10 +2973,8 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
       case CSSSelector::PseudoFullScreenDocument:
         // While a Document is in the fullscreen state, the
         // 'full-screen-document' pseudoclass applies
-        // to the root element of that Document.
-        if (!e->document()->webkitFullScreen())
-          return false;
-        if (e != e->document()->documentElement())
+        // to all elements of that Document.
+        if (!e->document()->webkitIsFullScreen())
           return false;
         return true;
 #endif

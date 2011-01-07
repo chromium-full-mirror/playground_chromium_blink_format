@@ -150,6 +150,22 @@ static bool layerOrAncestorIsTransformed(RenderLayer* layer) {
   return false;
 }
 
+#if ENABLE(FULLSCREEN_API)
+static bool layerOrAncestorIsFullScreen(RenderLayer* layer) {
+  // Don't traverse through the render layer tree if we do not yet have a full
+  // screen renderer.
+  if (!layer->renderer()->document()->fullScreenRenderer())
+    return false;
+
+  for (RenderLayer* curr = layer; curr; curr = curr->parent()) {
+    if (curr->renderer()->isRenderFullScreen())
+      return true;
+  }
+
+  return false;
+}
+#endif
+
 void RenderLayerBacking::updateCompositedBounds() {
   IntRect layerBounds =
       compositor()->calculateCompositedBounds(m_owningLayer, m_owningLayer);
@@ -158,9 +174,16 @@ void RenderLayerBacking::updateCompositedBounds() {
   // If this or an ancestor is transformed, we can't currently compute the
   // correct rect to intersect with.
   // We'd need RenderObject::convertContainerToLocalQuad(), which doesn't yet
-  // exist.
+  // exist.  If this
+  // is a fullscreen renderer, don't clip to the viewport, as the renderer will
+  // be asked to
+  // display outside of the viewport bounds.
   if (compositor()->compositingConsultsOverlap() &&
-      !layerOrAncestorIsTransformed(m_owningLayer)) {
+      !layerOrAncestorIsTransformed(m_owningLayer)
+#if ENABLE(FULLSCREEN_API)
+      && !layerOrAncestorIsFullScreen(m_owningLayer)
+#endif
+          ) {
     RenderView* view = m_owningLayer->renderer()->view();
     RenderLayer* rootLayer = view->layer();
 
