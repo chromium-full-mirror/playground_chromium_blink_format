@@ -680,8 +680,8 @@ GtkWidget* RenderThemeGtk::gtkHScale() const {
   return m_gtkHScale;
 }
 
-GtkWidget* RenderThemeGtk::gtkScrollbar() {
-  return moz_gtk_get_scrollbar_widget();
+GtkStyleContext* RenderThemeGtk::gtkScrollbarStyle() {
+  return getStyleContext(GTK_TYPE_SCROLLBAR);
 }
 
 }  // namespace WebCore
