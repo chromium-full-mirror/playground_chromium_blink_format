@@ -54,15 +54,15 @@ ChunkedUpdateDrawingAreaProxy::ChunkedUpdateDrawingAreaProxy(
 
 ChunkedUpdateDrawingAreaProxy::~ChunkedUpdateDrawingAreaProxy() {}
 
-void ChunkedUpdateDrawingAreaProxy::paint(const IntRect& rect,
+bool ChunkedUpdateDrawingAreaProxy::paint(const IntRect& rect,
                                           PlatformDrawingContext context) {
   if (m_isWaitingForDidSetFrameNotification) {
     WebPageProxy* page = this->page();
     if (!page->isValid())
-      return;
+      return false;
 
     if (page->process()->isLaunching())
-      return;
+      return false;
 
     OwnPtr<CoreIPC::ArgumentDecoder> arguments =
         page->process()->connection()->waitFor(
@@ -74,7 +74,7 @@ void ChunkedUpdateDrawingAreaProxy::paint(const IntRect& rect,
           arguments.get());
   }
 
-  platformPaint(rect, context);
+  return platformPaint(rect, context);
 }
 
 void ChunkedUpdateDrawingAreaProxy::sizeDidChange() {

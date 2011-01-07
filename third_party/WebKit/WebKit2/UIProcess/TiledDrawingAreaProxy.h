@@ -125,7 +125,7 @@ class TiledDrawingAreaProxy : public DrawingAreaProxy {
                                      CoreIPC::MessageID,
                                      CoreIPC::ArgumentDecoder*,
                                      CoreIPC::ArgumentEncoder&);
-  virtual void paint(const WebCore::IntRect&, PlatformDrawingContext);
+  virtual bool paint(const WebCore::IntRect&, PlatformDrawingContext);
   virtual void sizeDidChange();
   virtual void setPageIsVisible(bool isVisible);
 

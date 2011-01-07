@@ -49,8 +49,10 @@ void LayerBackedDrawingAreaProxy::attachCompositingContext(uint32_t contextID) {
 
 void LayerBackedDrawingAreaProxy::detachCompositingContext() {}
 
-void LayerBackedDrawingAreaProxy::paint(const IntRect&,
-                                        PlatformDrawingContext) {}
+bool LayerBackedDrawingAreaProxy::paint(const IntRect&,
+                                        PlatformDrawingContext) {
+  return false;
+}
 
 }  // namespace WebKit
 
