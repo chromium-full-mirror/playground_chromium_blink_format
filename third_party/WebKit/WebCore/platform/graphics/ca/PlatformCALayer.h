@@ -29,8 +29,8 @@
 #if USE(ACCELERATED_COMPOSITING)
 
 #include "GraphicsContext.h"
+#include "GraphicsLayerCA.h"
 #include "PlatformCAAnimation.h"
-#include "PlatformCALayerClient.h"
 #include "PlatformString.h"
 #include <wtf/HashMap.h>
 #include <wtf/PassRefPtr.h>
@@ -47,29 +47,36 @@ typedef Vector<RefPtr<PlatformCALayer>> PlatformCALayerList;
 
 class PlatformCALayer : public RefCounted<PlatformCALayer> {
  public:
-  // LayerTypeRootLayer is used on some platforms. It has no backing store, so
-  // setNeedsDisplay
-  // should not call CACFLayerSetNeedsDisplay, but rather just notify the
-  // renderer that it
-  // has changed and should be re-rendered.
+  // TiledLayer used in GraphicsLayer has constant settings:
+  //      cTiledLayerTileSize = 512
+  //      setTileSize:(cTiledLayerTileSize, cTiledLayerTileSize)
+  //      setLevelsOfDetail:1
+  //      setLevelsOfDetailBias:0
+  //      setContentsGravity:@"bottomLeft"
+  //
+  // TiledLayer also has drawing functions like WebLayer
+  //
+  // WebLayer is a CALayer with drawing functions specific to WebKit
+  //
+  // Layer and TransformLayer are used as is
+
   enum LayerType {
     LayerTypeLayer,
     LayerTypeWebLayer,
     LayerTypeTransformLayer,
     LayerTypeWebTiledLayer,
-    LayerTypeRootLayer,
     LayerTypeCustom
   };
   enum FilterType { Linear, Nearest, Trilinear };
 
-  static PassRefPtr<PlatformCALayer> create(LayerType, PlatformCALayerClient*);
+  static PassRefPtr<PlatformCALayer> create(LayerType, GraphicsLayerCA*);
 
   // This function passes the layer as a void* rather than a PlatformLayer
   // because PlatformLayer
   // is defined differently for Obj C and C++. This allows callers from both
   // languages.
   static PassRefPtr<PlatformCALayer> create(void* platformLayer,
-                                            PlatformCALayerClient*);
+                                            GraphicsLayerCA*);
 
   ~PlatformCALayer();
 
@@ -81,26 +88,17 @@ class PlatformCALayer : public RefCounted<PlatformCALayer> {
 
   PlatformLayer* platformLayer() const;
 
-  PlatformCALayer* rootLayer() const;
-
   static bool isValueFunctionSupported();
 
-  PlatformCALayerClient* owner() const { return m_owner; }
-  void setOwner(PlatformCALayerClient*);
+  GraphicsLayerCA* owner() const { return m_owner; }
+  void setOwner(GraphicsLayerCA* owner);
 
   void animationStarted(CFTimeInterval beginTime) {
     if (m_owner)
-      m_owner->platformCALayerAnimationStarted(beginTime);
+      m_owner->animationStarted(beginTime);
   }
 
-  // Layout support
-  void setNeedsLayout();
-
   void setNeedsDisplay(const FloatRect* dirtyRect = 0);
-
-  // This tells the layer tree to commit changes and perform a render, without
-  // do a setNeedsDisplay on any layer.
-  void setNeedsCommit();
 
   void setContentsChanged();
 
@@ -117,7 +115,6 @@ class PlatformCALayer : public RefCounted<PlatformCALayer> {
 
   // This method removes the sublayers from the source and reparents them to the
   // current layer.
-  // Any sublayers previously in the current layer are removed.
   void adoptSublayers(PlatformCALayer* source);
 
   void addAnimationForKey(const String& key, PlatformCAAnimation* animation);
@@ -166,8 +163,8 @@ class PlatformCALayer : public RefCounted<PlatformCALayer> {
   bool acceleratesDrawing() const;
   void setAcceleratesDrawing(bool);
 
-  CFTypeRef contents() const;
-  void setContents(CFTypeRef);
+  void* contents() const;
+  void setContents(void*);
 
   FloatRect contentsRect() const;
   void setContentsRect(const FloatRect&);
@@ -199,23 +196,15 @@ class PlatformCALayer : public RefCounted<PlatformCALayer> {
   CFTimeInterval timeOffset() const;
   void setTimeOffset(CFTimeInterval);
 
-#if PLATFORM(WIN) && !defined(NDEBUG)
-  void printTree() const;
-#endif
-
  protected:
-  PlatformCALayer(LayerType, PlatformLayer*, PlatformCALayerClient*);
+  PlatformCALayer(LayerType, PlatformLayer*, GraphicsLayerCA*);
 
  private:
-  PlatformCALayerClient* m_owner;
+  GraphicsLayerCA* m_owner;
   LayerType m_layerType;
 
 #if PLATFORM(MAC) || PLATFORM(WIN)
   RetainPtr<PlatformLayer> m_layer;
-#endif
-
-#if PLATFORM(WIN)
-  HashMap<String, RefPtr<PlatformCAAnimation>> m_animations;
 #endif
 
 #if PLATFORM(MAC)

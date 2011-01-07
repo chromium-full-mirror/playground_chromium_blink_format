@@ -53,7 +53,10 @@ typedef CALayer PlatformLayer;
 typedef void* PlatformLayer;
 #endif
 #elif PLATFORM(WIN)
-typedef struct _CACFLayer PlatformLayer;
+namespace WebCore {
+class WKCACFLayer;
+typedef WKCACFLayer PlatformLayer;
+}
 #elif PLATFORM(QT)
 #if USE(TEXTURE_MAPPER)
 namespace WebCore {
@@ -333,7 +336,7 @@ class GraphicsLayer {
   void paintGraphicsLayerContents(GraphicsContext&, const IntRect& clip);
   // Callback from the underlying graphics system when the layer has been
   // displayed
-  virtual void layerDidDisplay(PlatformLayer*) {}
+  virtual void didDisplay(PlatformLayer*) {}
 
   // For hosting this GraphicsLayer in a native layer hierarchy.
   virtual PlatformLayer* platformLayer() const { return 0; }
@@ -360,10 +363,10 @@ class GraphicsLayer {
     return m_contentsOrientation;
   }
 
-  bool showDebugBorders() const {
+  bool showDebugBorders() {
     return m_client ? m_client->showDebugBorders() : false;
   }
-  bool showRepaintCounter() const {
+  bool showRepaintCounter() {
     return m_client ? m_client->showRepaintCounter() : false;
   }
 
