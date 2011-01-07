@@ -43,7 +43,7 @@ namespace WebCore {
 
 namespace {
 
-unsigned bytesPerComponent(unsigned type) {
+unsigned int bytesPerComponent(GC3Denum type) {
   switch (type) {
     case GraphicsContext3D::UNSIGNED_BYTE:
       return 1;
@@ -58,7 +58,7 @@ unsigned bytesPerComponent(unsigned type) {
   }
 }
 
-unsigned componentsPerPixel(unsigned format, unsigned type) {
+unsigned int componentsPerPixel(GC3Denum format, GC3Denum type) {
   switch (type) {
     case GraphicsContext3D::UNSIGNED_SHORT_5_6_5:
     case GraphicsContext3D::UNSIGNED_SHORT_4_4_4_4:
@@ -85,11 +85,11 @@ unsigned componentsPerPixel(unsigned format, unsigned type) {
 
 // This function should only be called if width and height is non-zero and
 // format/type are valid.  Return 0 if overflow happens.
-size_t imageSizeInBytes(unsigned width,
-                        unsigned height,
-                        unsigned format,
-                        unsigned type) {
-  ASSERT(width && height);
+unsigned int imageSizeInBytes(GC3Dsizei width,
+                              GC3Dsizei height,
+                              GC3Denum format,
+                              GC3Denum type) {
+  ASSERT(width > 0 && height > 0);
   CheckedInt<uint32_t> checkedWidth(width);
   CheckedInt<uint32_t> checkedHeight(height);
   CheckedInt<uint32_t> checkedBytesPerPixel(bytesPerComponent(type) *
@@ -116,34 +116,37 @@ PassRefPtr<DrawingBuffer> GraphicsContext3D::createDrawingBuffer(
   return DrawingBuffer::create(this, size);
 }
 
-bool GraphicsContext3D::texImage2DResourceSafe(unsigned target,
-                                               unsigned level,
-                                               unsigned internalformat,
-                                               unsigned width,
-                                               unsigned height,
-                                               unsigned border,
-                                               unsigned format,
-                                               unsigned type) {
+bool GraphicsContext3D::texImage2DResourceSafe(GC3Denum target,
+                                               GC3Dint level,
+                                               GC3Denum internalformat,
+                                               GC3Dsizei width,
+                                               GC3Dsizei height,
+                                               GC3Dint border,
+                                               GC3Denum format,
+                                               GC3Denum type) {
   OwnArrayPtr<unsigned char> zero;
-  if (width && height) {
-    size_t size = imageSizeInBytes(width, height, format, type);
+  if (width > 0 && height > 0) {
+    unsigned int size = imageSizeInBytes(width, height, format, type);
     if (!size) {
       synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
       return false;
     }
     zero = adoptArrayPtr(new unsigned char[size]);
+    if (!zero.get()) {
+      synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+      return false;
+    }
     memset(zero.get(), 0, size);
   }
-  texImage2D(target, level, internalformat, width, height, border, format, type,
-             zero.get());
-  return true;
+  return texImage2D(target, level, internalformat, width, height, border,
+                    format, type, zero.get());
 }
 
 bool GraphicsContext3D::computeFormatAndTypeParameters(
-    unsigned int format,
-    unsigned int type,
-    unsigned long* componentsPerPixel,
-    unsigned long* bytesPerComponent) {
+    GC3Denum format,
+    GC3Denum type,
+    unsigned int* componentsPerPixel,
+    unsigned int* bytesPerComponent) {
   switch (format) {
     case GraphicsContext3D::ALPHA:
       *componentsPerPixel = 1;
@@ -183,8 +186,8 @@ bool GraphicsContext3D::computeFormatAndTypeParameters(
 }
 
 bool GraphicsContext3D::extractImageData(Image* image,
-                                         unsigned int format,
-                                         unsigned int type,
+                                         GC3Denum format,
+                                         GC3Denum type,
                                          bool flipY,
                                          bool premultiplyAlpha,
                                          bool ignoreGammaAndColorProfile,
@@ -195,7 +198,7 @@ bool GraphicsContext3D::extractImageData(Image* image,
                     ignoreGammaAndColorProfile, data))
     return false;
   if (flipY) {
-    unsigned long componentsPerPixel, bytesPerComponent;
+    unsigned int componentsPerPixel, bytesPerComponent;
     if (!computeFormatAndTypeParameters(format, type, &componentsPerPixel,
                                         &bytesPerComponent))
       return false;
@@ -208,8 +211,8 @@ bool GraphicsContext3D::extractImageData(Image* image,
 }
 
 bool GraphicsContext3D::extractImageData(ImageData* imageData,
-                                         unsigned int format,
-                                         unsigned int type,
+                                         GC3Denum format,
+                                         GC3Denum type,
                                          bool flipY,
                                          bool premultiplyAlpha,
                                          Vector<uint8_t>& data) {
@@ -225,7 +228,7 @@ bool GraphicsContext3D::extractImageData(ImageData* imageData,
                   data.data()))
     return false;
   if (flipY) {
-    unsigned long componentsPerPixel, bytesPerComponent;
+    unsigned int componentsPerPixel, bytesPerComponent;
     if (!computeFormatAndTypeParameters(format, type, &componentsPerPixel,
                                         &bytesPerComponent))
       return false;
@@ -239,8 +242,8 @@ bool GraphicsContext3D::extractImageData(ImageData* imageData,
 
 bool GraphicsContext3D::extractTextureData(unsigned int width,
                                            unsigned int height,
-                                           unsigned int format,
-                                           unsigned int type,
+                                           GC3Denum format,
+                                           GC3Denum type,
                                            unsigned int unpackAlignment,
                                            bool flipY,
                                            bool premultiplyAlpha,
@@ -305,11 +308,11 @@ bool GraphicsContext3D::extractTextureData(unsigned int width,
   }
 
   // Resize the output buffer.
-  unsigned long componentsPerPixel, bytesPerComponent;
+  unsigned int componentsPerPixel, bytesPerComponent;
   if (!computeFormatAndTypeParameters(format, type, &componentsPerPixel,
                                       &bytesPerComponent))
     return false;
-  unsigned long bytesPerPixel = componentsPerPixel * bytesPerComponent;
+  unsigned int bytesPerPixel = componentsPerPixel * bytesPerComponent;
   data.resize(width * height * bytesPerPixel);
 
   if (!packPixels(static_cast<const uint8_t*>(pixels), sourceDataFormat, width,

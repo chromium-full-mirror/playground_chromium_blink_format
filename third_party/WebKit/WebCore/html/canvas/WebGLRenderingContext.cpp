@@ -2500,7 +2500,7 @@ void WebGLRenderingContext::readPixels(long x,
     return;
   }
   // Validate input parameters.
-  unsigned long componentsPerPixel, bytesPerComponent;
+  unsigned int componentsPerPixel, bytesPerComponent;
   if (!m_context->computeFormatAndTypeParameters(
           format, type, &componentsPerPixel, &bytesPerComponent)) {
     m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
@@ -4267,7 +4267,7 @@ bool WebGLRenderingContext::validateTexFuncData(long width,
       ASSERT_NOT_REACHED();
   }
 
-  unsigned long componentsPerPixel, bytesPerComponent;
+  unsigned int componentsPerPixel, bytesPerComponent;
   if (!m_context->computeFormatAndTypeParameters(
           format, type, &componentsPerPixel, &bytesPerComponent)) {
     m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
