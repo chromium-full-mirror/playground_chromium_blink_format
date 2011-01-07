@@ -843,12 +843,13 @@ void WebChromeClient::setLastSetCursorToCurrentCursor() {
 void WebChromeClient::attachRootGraphicsLayer(Frame* frame,
                                               GraphicsLayer* graphicsLayer) {
   m_webView->setRootChildLayer(
-      graphicsLayer ? static_cast<WKCACFLayer*>(graphicsLayer->platformLayer())
-                    : 0);
+      graphicsLayer
+          ? PlatformCALayer::platformCALayer(graphicsLayer->platformLayer())
+          : 0);
 }
 
 void WebChromeClient::scheduleCompositingLayerSync() {
-  m_webView->setRootLayerNeedsDisplay();
+  m_webView->setRootLayerNeedsDisplay(true);
 }
 
 #endif

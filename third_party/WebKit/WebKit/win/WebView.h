@@ -40,7 +40,7 @@
 #include <wtf/RefPtr.h>
 
 #if USE(ACCELERATED_COMPOSITING)
-#include <WebCore/WKCACFLayer.h>
+#include <WebCore/PlatformCALayer.h>
 #include <WebCore/WKCACFLayerRenderer.h>
 #endif
 
@@ -963,11 +963,11 @@ class WebView : public IWebView,
   void downloadURL(const WebCore::KURL&);
 
 #if USE(ACCELERATED_COMPOSITING)
-  void setRootLayerNeedsDisplay() {
+  void setRootLayerNeedsDisplay(bool sync = false) {
     if (m_layerRenderer)
-      m_layerRenderer->setNeedsDisplay();
+      m_layerRenderer->setNeedsDisplay(sync);
   }
-  void setRootChildLayer(WebCore::WKCACFLayer* layer);
+  void setRootChildLayer(WebCore::PlatformCALayer*);
 #endif
 
   void enterFullscreenForNode(WebCore::Node*);
@@ -1012,6 +1012,8 @@ class WebView : public IWebView,
 #if USE(ACCELERATED_COMPOSITING)
   // WKCACFLayerRendererClient
   virtual bool shouldRender() const;
+  virtual void animationsStarted(CFTimeInterval);
+  virtual void syncCompositingState();
 #endif
 
  protected:
