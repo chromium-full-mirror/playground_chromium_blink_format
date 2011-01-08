@@ -1049,6 +1049,12 @@ void WebView::didCommitLoadForMainFrame(bool useCustomRepresentation) {}
 void WebView::didFinishLoadingDataForCustomRepresentation(
     const CoreIPC::DataReference&) {}
 
+double WebView::customRepresentationZoomFactor() {
+  return 1;
+}
+
+void WebView::setCustomRepresentationZoomFactor(double) {}
+
 void WebView::setIsInWindow(bool isInWindow) {
   m_page->setIsInWindow(isInWindow);
 }

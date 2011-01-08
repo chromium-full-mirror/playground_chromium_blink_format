@@ -93,6 +93,9 @@ class PageClientImpl : public PageClient {
   virtual void didFinishLoadingDataForCustomRepresentation(
       const CoreIPC::DataReference&);
 
+  virtual double customRepresentationZoomFactor();
+  virtual void setCustomRepresentationZoomFactor(double);
+
   WKView* m_wkView;
   RetainPtr<WebEditorUndoTargetObjC> m_undoTarget;
 };

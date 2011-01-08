@@ -52,7 +52,9 @@ class PDFViewController {
   void setPDFDocumentData(const String& mimeType,
                           const CoreIPC::DataReference&);
 
-  static Class pdfDocumentClass();
+  double zoomFactor() const;
+  void setZoomFactor(double);
+
   static Class pdfPreviewViewClass();
 
   NSPrintOperation* makePrintOperation(NSPrintInfo*);
@@ -60,6 +62,7 @@ class PDFViewController {
  private:
   explicit PDFViewController(WKView* wkView);
 
+  static Class pdfDocumentClass();
   static NSBundle* pdfKitBundle();
 
   WKView* m_wkView;
