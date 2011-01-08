@@ -160,3 +160,12 @@ void WKContextClearApplicationCache(WKContextRef contextRef) {
 WKDatabaseManagerRef WKContextGetDatabaseManager(WKContextRef contextRef) {
   return toAPI(toImpl(contextRef)->databaseManagerProxy());
 }
+
+void WKContextStartMemorySampler(WKContextRef contextRef,
+                                 WKDoubleRef interval) {
+  toImpl(contextRef)->startMemorySampler(toImpl(interval)->value());
+}
+
+void WKContextStopMemorySampler(WKContextRef contextRef) {
+  toImpl(contextRef)->stopMemorySampler();
+}

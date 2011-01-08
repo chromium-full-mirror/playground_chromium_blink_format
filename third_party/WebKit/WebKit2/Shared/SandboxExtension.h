@@ -30,6 +30,7 @@
 #include <wtf/Noncopyable.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
+#include <wtf/text/WTFString.h>
 
 #if ENABLE(WEB_PROCESS_SANDBOX)
 typedef struct __WKSandboxExtension* WKSandboxExtensionRef;
@@ -69,6 +70,9 @@ class SandboxExtension : public RefCounted<SandboxExtension> {
 
   static PassRefPtr<SandboxExtension> create(const Handle&);
   static void createHandle(const String& path, Type type, Handle&);
+  static String createHandleForTemporaryFile(const String& prefix,
+                                             Type type,
+                                             Handle&);
   ~SandboxExtension();
 
   bool invalidate();
@@ -97,6 +101,12 @@ inline PassRefPtr<SandboxExtension> SandboxExtension::create(const Handle&) {
 inline void SandboxExtension::createHandle(const String& path,
                                            Type type,
                                            Handle&) {}
+inline String SandboxExtension::createHandleForTemporaryFile(
+    const String& prefix,
+    Type type,
+    Handle&) {
+  return String();
+}
 inline SandboxExtension::~SandboxExtension() {}
 inline bool SandboxExtension::invalidate() {
   return true;

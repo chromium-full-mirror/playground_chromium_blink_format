@@ -123,6 +123,9 @@ class WebContext : public APIObject {
   void clearResourceCaches();
   void clearApplicationCache();
 
+  void startMemorySampler(const double interval);
+  void stopMemorySampler();
+
 #if PLATFORM(WIN)
   void setShouldPaintNativeControls(bool);
 #endif
@@ -222,6 +225,9 @@ class WebContext : public APIObject {
 
   bool m_clearResourceCachesForNewWebProcess;
   bool m_clearApplicationCacheForNewWebProcess;
+
+  bool m_memorySamplerEnabled;
+  double m_memorySamplerInterval;
 
   RefPtr<WebDatabaseManagerProxy> m_databaseManagerProxy;
 
