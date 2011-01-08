@@ -792,8 +792,8 @@ static WebThemeEngine::Part WebThemePart(ChromiumBridge::ThemePart part) {
       return WebThemeEngine::PartScrollbarHorizontalThumb;
     case ChromiumBridge::PartScrollbarVerticalThumb:
       return WebThemeEngine::PartScrollbarVerticalThumb;
-    case ChromiumBridge::PartScrollbarHoriztonalTrack:
-      return WebThemeEngine::PartScrollbarHoriztonalTrack;
+    case ChromiumBridge::PartScrollbarHorizontalTrack:
+      return WebThemeEngine::PartScrollbarHorizontalTrack;
     case ChromiumBridge::PartScrollbarVerticalTrack:
       return WebThemeEngine::PartScrollbarVerticalTrack;
   }
@@ -822,7 +822,7 @@ static void GetWebThemeExtraParams(
     ChromiumBridge::ThemePaintState state,
     const ChromiumBridge::ThemePaintExtraParams* extraParams,
     WebThemeEngine::ExtraParams* webThemeExtraParams) {
-  if (part == ChromiumBridge::PartScrollbarHoriztonalTrack ||
+  if (part == ChromiumBridge::PartScrollbarHorizontalTrack ||
       part == ChromiumBridge::PartScrollbarVerticalTrack) {
     webThemeExtraParams->scrollbarTrack.trackX =
         extraParams->scrollbarTrack.trackX;

@@ -348,7 +348,7 @@ class ChromiumBridge {
     PartScrollbarUpArrow,
     PartScrollbarHorizontalThumb,
     PartScrollbarVerticalThumb,
-    PartScrollbarHoriztonalTrack,
+    PartScrollbarHorizontalTrack,
     PartScrollbarVerticalTrack,
   };
 

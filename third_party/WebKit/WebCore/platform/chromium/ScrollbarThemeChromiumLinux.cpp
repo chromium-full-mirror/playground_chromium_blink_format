@@ -65,7 +65,7 @@ void ScrollbarThemeChromiumLinux::paintTrackPiece(GraphicsContext* gc,
   extraParams.scrollbarTrack.trackHeight = alignRect.height();
   ChromiumBridge::paintThemePart(
       gc, scrollbar->orientation() == HorizontalScrollbar
-              ? ChromiumBridge::PartScrollbarHoriztonalTrack
+              ? ChromiumBridge::PartScrollbarHorizontalTrack
               : ChromiumBridge::PartScrollbarVerticalTrack,
       state, rect, &extraParams);
 }
