@@ -54,6 +54,7 @@ class AuthenticationChallenge;
 class CachedFrameBase;
 class CachedPage;
 class CachedResource;
+class Chrome;
 class DOMWrapperWorld;
 class Document;
 class DocumentLoader;
@@ -431,6 +432,8 @@ class FrameLoader : public Noncopyable {
       const ResourceRequest&,
       PassRefPtr<FormState>,
       bool shouldContinue);
+
+  bool fireBeforeUnloadEvent(Chrome*);
 
   void continueLoadAfterNavigationPolicy(const ResourceRequest&,
                                          PassRefPtr<FormState>,
