@@ -284,6 +284,11 @@ void TestController::initialize(int argc, const char* argv[]) {
 bool TestController::resetStateToConsistentValues() {
   m_state = Resetting;
 
+  WKRetainPtr<WKStringRef> messageName(AdoptWK,
+                                       WKStringCreateWithUTF8CString("Reset"));
+  WKContextPostMessageToInjectedBundle(TestController::shared().context(),
+                                       messageName.get(), 0);
+
   // FIXME: This function should also ensure that there is only one page open.
 
   // Reset preferences

@@ -127,6 +127,9 @@ void InjectedBundle::didReceiveMessage(WKStringRef messageName,
 
     beginTesting();
     return;
+  } else if (WKStringIsEqualToUTF8CString(messageName, "Reset")) {
+    m_state = Idle;
+    return;
   }
 
   WKRetainPtr<WKStringRef> errorMessageName(
