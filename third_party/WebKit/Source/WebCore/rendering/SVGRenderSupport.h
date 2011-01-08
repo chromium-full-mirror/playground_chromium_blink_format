@@ -1,7 +1,7 @@
 /**
  * Copyright (C) 2007 Rob Buis <buis@kde.org>
- *           (C) 2007 Nikolas Zimmermann <zimmermann@kde.org>
- *           (C) 2007 Eric Seidel <eric@webkit.org>
+ * Copyright (C) 2007 Nikolas Zimmermann <zimmermann@kde.org>
+ * Copyright (C) 2007 Eric Seidel <eric@webkit.org>
  * Copyright (C) 2009 Google, Inc.  All rights reserved.
  * Copyright (C) Research In Motion Limited 2010. All rights reserved.
  *
@@ -19,7 +19,6 @@
  * along with this library; see the file COPYING.LIB.  If not, write to
  * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
  * Boston, MA 02110-1301, USA.
- *
  */
 
 #ifndef SVGRenderSupport_h
@@ -71,7 +70,7 @@ class SVGRenderSupport {
   static bool paintInfoIntersectsRepaintRect(
       const FloatRect& localRepaintRect,
       const AffineTransform& localTransform,
-      const PaintInfo& paintInfo);
+      const PaintInfo&);
 
   // Important functions used by nearly all SVG renderers centralizing
   // coordinate transformations / repaint rect calculations
@@ -94,7 +93,7 @@ class SVGRenderSupport {
                                         const RenderObject*);
 
   // FIXME: These methods do not belong here.
-  static const RenderSVGRoot* findTreeRootObject(const RenderObject* start);
+  static const RenderSVGRoot* findTreeRootObject(const RenderObject*);
 
  private:
   // This class is not constructable.
