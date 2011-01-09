@@ -32,13 +32,12 @@
 #include "Editor.h"
 #include "Frame.h"
 #include "Image.h"
-#include "markup.h"
 #include "RenderImage.h"
-
-#include <qdebug.h>
-#include <qclipboard.h>
-#include <qmimedata.h>
+#include "markup.h"
 #include <qapplication.h>
+#include <qclipboard.h>
+#include <qdebug.h>
+#include <qmimedata.h>
 #include <qurl.h>
 
 #define methodDebug() qDebug() << "PasteboardQt: " << __FUNCTION__;
@@ -143,14 +142,14 @@ void Pasteboard::writePlainText(const String& text) {
 #endif
 }
 
-void Pasteboard::writeURL(const KURL& _url, const String&, Frame*) {
-  ASSERT(!_url.isEmpty());
+void Pasteboard::writeURL(const KURL& url, const String&, Frame*) {
+  ASSERT(!url.isEmpty());
 
 #ifndef QT_NO_CLIPBOARD
   QMimeData* md = new QMimeData;
-  QString url = _url.string();
-  md->setText(url);
-  md->setUrls(QList<QUrl>() << QUrl(url));
+  QString urlString = url.string();
+  md->setText(urlString);
+  md->setUrls(QList<QUrl>() << url);
   QApplication::clipboard()->setMimeData(
       md, m_selectionMode ? QClipboard::Selection : QClipboard::Clipboard);
 #endif
