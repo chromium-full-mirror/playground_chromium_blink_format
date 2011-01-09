@@ -109,7 +109,7 @@ String cookieRequestHeaderFieldValue(const Document* document,
 }
 
 bool cookiesEnabled(const Document* document) {
-  return !!networkAccessManager(document);
+  return !!networkAccessManager(document)->cookieJar();
 }
 
 bool getRawCookies(const Document*, const KURL&, Vector<Cookie>& rawCookies) {
