@@ -26,6 +26,7 @@
 #define AuthenticationChallenge_h
 
 #include "AuthenticationChallengeBase.h"
+#include "AuthenticationClient.h"
 
 namespace WebCore {
 
@@ -43,6 +44,12 @@ class AuthenticationChallenge : public AuthenticationChallengeBase {
                                     previousFailureCount,
                                     response,
                                     error) {}
+
+  AuthenticationClient* authenticationClient() const {
+    return m_authenticationClient.get();
+  }
+
+  RefPtr<AuthenticationClient> m_authenticationClient;
 };
 }
 

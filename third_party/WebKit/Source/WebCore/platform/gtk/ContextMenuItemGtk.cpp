@@ -1,6 +1,7 @@
 /*
  *  Copyright (C) 2007 Holger Hans Peter Freyther
  *  Copyright (C) 2010 Igalia S.L
+ * Portions Copyright (c) 2010 Motorola Mobility, Inc.  All rights reserved.
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -155,6 +156,24 @@ ContextMenuItem::ContextMenuItem(ContextMenuItemType type,
     setSubMenu(subMenu);
 }
 
+ContextMenuItem::ContextMenuItem(ContextMenuItemType,
+                                 ContextMenuAction,
+                                 const String&,
+                                 bool,
+                                 bool) {
+  // FIXME: Implement with WebKit2 ContextMenu changes.
+  notImplemented();
+}
+
+ContextMenuItem::ContextMenuItem(ContextMenuAction,
+                                 const String&,
+                                 bool,
+                                 bool,
+                                 Vector<ContextMenuItem>&) {
+  // FIXME: Implement with WebKit2 ContextMenu changes.
+  notImplemented();
+}
+
 ContextMenuItem::~ContextMenuItem() {}
 
 PlatformMenuItemDescription ContextMenuItem::releasePlatformDescription() {
@@ -214,6 +233,18 @@ void ContextMenuItem::setChecked(bool shouldCheck) {
       GTK_ACTIVATABLE(m_platformDescription.get()));
   if (action && GTK_IS_TOGGLE_ACTION(action))
     gtk_toggle_action_set_active(GTK_TOGGLE_ACTION(action), shouldCheck);
+}
+
+bool ContextMenuItem::checked() const {
+  // FIXME: Implement with WebKit2 ContextMenu changes.
+  notImplemented();
+  return false;
+}
+
+bool ContextMenuItem::enabled() const {
+  // FIXME: Implement with WebKit2 ContextMenu changes.
+  notImplemented();
+  return false;
 }
 
 void ContextMenuItem::setEnabled(bool shouldEnable) {
