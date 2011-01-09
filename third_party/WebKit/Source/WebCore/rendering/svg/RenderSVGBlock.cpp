@@ -57,7 +57,7 @@ void RenderSVGBlock::updateBoxModelInfoFromStyle() {
   //
   // If we want to support overflow rules for <foreignObject> we can choose
   // between two solutions:
-  // a) make RenderForeignObject require layers and SVG layer aware
+  // a) make RenderSVGForeignObject require layers and SVG layer aware
   // b) reactor overflow logic out of RenderLayer (as suggested by dhyatt),
   // which is a large task
   //
