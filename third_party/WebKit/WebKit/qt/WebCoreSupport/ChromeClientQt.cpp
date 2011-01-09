@@ -172,10 +172,7 @@ Page* ChromeClientQt::createWindow(Frame*,
 
   // A call to QWebPage::mainFrame() implicitly creates the main frame.
   // Make sure it exists, as WebCore expects it when returning from this call.
-  QWebFrame* mainFrame = newPage->mainFrame();
-
-  if (!request.isEmpty())
-    mainFrame->load(request.resourceRequest().url());
+  newPage->mainFrame();
   return newPage->d->page;
 }
 
