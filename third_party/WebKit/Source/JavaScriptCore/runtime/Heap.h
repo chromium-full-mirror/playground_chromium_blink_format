@@ -21,8 +21,8 @@
  *
  */
 
-#ifndef Collector_h
-#define Collector_h
+#ifndef Heap_h
+#define Heap_h
 
 #include "GCHandle.h"
 #include "JSValue.h"
@@ -313,4 +313,4 @@ inline WeakGCHandlePool* Heap::weakGCHandlePool(size_t index) {
 }
 }  // namespace JSC
 
-#endif /* Collector_h */
+#endif /* Heap_h */
