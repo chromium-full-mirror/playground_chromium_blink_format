@@ -46,6 +46,7 @@ namespace WebKit {
 
 class DownloadProxy;
 class WebDatabaseManagerProxy;
+class WebGeolocationManagerProxy;
 class WebPageGroup;
 class WebPageProxy;
 struct WebProcessCreationParameters;
@@ -140,6 +141,9 @@ class WebContext : public APIObject {
   WebDatabaseManagerProxy* databaseManagerProxy() const {
     return m_databaseManagerProxy.get();
   }
+  WebGeolocationManagerProxy* geolocationManagerProxy() const {
+    return m_geolocationManagerProxy.get();
+  }
 
   struct Statistics {
     unsigned wkViewCount;
@@ -230,6 +234,7 @@ class WebContext : public APIObject {
   double m_memorySamplerInterval;
 
   RefPtr<WebDatabaseManagerProxy> m_databaseManagerProxy;
+  RefPtr<WebGeolocationManagerProxy> m_geolocationManagerProxy;
 
 #if PLATFORM(WIN)
   bool m_shouldPaintNativeControls;

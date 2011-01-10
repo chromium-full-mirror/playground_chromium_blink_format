@@ -68,6 +68,8 @@ class APIObject : public RefCounted<APIObject> {
     TypeFormSubmissionListener,
     TypeFrame,
     TypeFramePolicyListener,
+    TypeGeolocationPosition,
+    TypeGeolocationManager,
     TypeInspector,
     TypeNavigationData,
     TypeOpenPanelParameters,

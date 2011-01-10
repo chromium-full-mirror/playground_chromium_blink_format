@@ -230,7 +230,8 @@ void WebProcessProxy::didReceiveMessage(CoreIPC::Connection* connection,
   if (messageID.is<CoreIPC::MessageClassWebContext>() ||
       messageID.is<CoreIPC::MessageClassWebContextLegacy>() ||
       messageID.is<CoreIPC::MessageClassDownloadProxy>() ||
-      messageID.is<CoreIPC::MessageClassWebDatabaseManagerProxy>()) {
+      messageID.is<CoreIPC::MessageClassWebDatabaseManagerProxy>() ||
+      messageID.is<CoreIPC::MessageClassWebGeolocationManagerProxy>()) {
     m_context->didReceiveMessage(connection, messageID, arguments);
     return;
   }
