@@ -25,9 +25,9 @@
  */
 
 #include "config.h"
+#include "YarrPattern.h"
 
-#include "RegexInterpreter.h"
-#include "RegexPattern.h"
+#include "YarrInterpreter.h"
 #include <wtf/Vector.h>
 
 using namespace WTF;
@@ -353,19 +353,27 @@ struct BeginCharHelper {
   bool m_isCaseInsensitive;
 };
 
-class RegexPatternConstructor {
+class YarrPatternConstructor {
  public:
-  RegexPatternConstructor(RegexPattern& pattern)
+  YarrPatternConstructor(YarrPattern& pattern)
       : m_pattern(pattern),
         m_characterClassConstructor(pattern.m_ignoreCase),
         m_beginCharHelper(&pattern.m_beginChars, pattern.m_ignoreCase),
-        m_invertParentheticalAssertion(false) {}
+        m_invertParentheticalAssertion(false) {
+    m_pattern.m_body = new PatternDisjunction();
+    m_alternative = m_pattern.m_body->addNewAlternative();
+    m_pattern.m_disjunctions.append(m_pattern.m_body);
+  }
 
-  ~RegexPatternConstructor() {}
+  ~YarrPatternConstructor() {}
 
   void reset() {
     m_pattern.reset();
     m_characterClassConstructor.reset();
+
+    m_pattern.m_body = new PatternDisjunction();
+    m_alternative = m_pattern.m_body->addNewAlternative();
+    m_pattern.m_disjunctions.append(m_pattern.m_body);
   }
 
   void assertionBOL() {
@@ -632,12 +640,6 @@ class RegexPatternConstructor {
     m_alternative = m_alternative->m_parent->addNewAlternative();
   }
 
-  void regexBegin() {
-    m_pattern.m_body = new PatternDisjunction();
-    m_alternative = m_pattern.m_body->addNewAlternative();
-    m_pattern.m_disjunctions.append(m_pattern.m_body);
-  }
-
   unsigned setupAlternativeOffsets(PatternAlternative* alternative,
                                    unsigned currentCallFrameSize,
                                    unsigned initialInputPosition) {
@@ -657,7 +659,7 @@ class RegexPatternConstructor {
         case PatternTerm::TypeBackReference:
           term.inputPosition = currentInputPosition;
           term.frameLocation = currentCallFrameSize;
-          currentCallFrameSize += RegexStackSpaceForBackTrackInfoBackReference;
+          currentCallFrameSize += YarrStackSpaceForBackTrackInfoBackReference;
           alternative->m_hasFixedSize = false;
           break;
 
@@ -669,7 +671,7 @@ class RegexPatternConstructor {
           if (term.quantityType != QuantifierFixedCount) {
             term.frameLocation = currentCallFrameSize;
             currentCallFrameSize +=
-                RegexStackSpaceForBackTrackInfoPatternCharacter;
+                YarrStackSpaceForBackTrackInfoPatternCharacter;
             alternative->m_hasFixedSize = false;
           } else
             currentInputPosition += term.quantityCount;
@@ -680,7 +682,7 @@ class RegexPatternConstructor {
           if (term.quantityType != QuantifierFixedCount) {
             term.frameLocation = currentCallFrameSize;
             currentCallFrameSize +=
-                RegexStackSpaceForBackTrackInfoCharacterClass;
+                YarrStackSpaceForBackTrackInfoCharacterClass;
             alternative->m_hasFixedSize = false;
           } else
             currentInputPosition += term.quantityCount;
@@ -693,7 +695,7 @@ class RegexPatternConstructor {
           if (term.quantityCount == 1 && !term.parentheses.isCopy) {
             if (term.quantityType != QuantifierFixedCount)
               currentCallFrameSize +=
-                  RegexStackSpaceForBackTrackInfoParenthesesOnce;
+                  YarrStackSpaceForBackTrackInfoParenthesesOnce;
             currentCallFrameSize = setupDisjunctionOffsets(
                 term.parentheses.disjunction, currentCallFrameSize,
                 currentInputPosition);
@@ -704,7 +706,7 @@ class RegexPatternConstructor {
             term.inputPosition = currentInputPosition;
           } else if (term.parentheses.isTerminal) {
             currentCallFrameSize +=
-                RegexStackSpaceForBackTrackInfoParenthesesTerminal;
+                YarrStackSpaceForBackTrackInfoParenthesesTerminal;
             currentCallFrameSize = setupDisjunctionOffsets(
                 term.parentheses.disjunction, currentCallFrameSize,
                 currentInputPosition);
@@ -713,7 +715,7 @@ class RegexPatternConstructor {
             term.inputPosition = currentInputPosition;
             setupDisjunctionOffsets(term.parentheses.disjunction, 0,
                                     currentInputPosition);
-            currentCallFrameSize += RegexStackSpaceForBackTrackInfoParentheses;
+            currentCallFrameSize += YarrStackSpaceForBackTrackInfoParentheses;
           }
           // Fixed count of 1 could be accepted, if they have a fixed size *AND*
           // if all alternatives are of the same length.
@@ -726,7 +728,7 @@ class RegexPatternConstructor {
           currentCallFrameSize = setupDisjunctionOffsets(
               term.parentheses.disjunction,
               currentCallFrameSize +
-                  RegexStackSpaceForBackTrackInfoParentheticalAssertion,
+                  YarrStackSpaceForBackTrackInfoParentheticalAssertion,
               currentInputPosition);
           break;
       }
@@ -741,7 +743,7 @@ class RegexPatternConstructor {
                                    unsigned initialInputPosition) {
     if ((disjunction != m_pattern.m_body) &&
         (disjunction->m_alternatives.size() > 1))
-      initialCallFrameSize += RegexStackSpaceForBackTrackInfoAlternative;
+      initialCallFrameSize += YarrStackSpaceForBackTrackInfoAlternative;
 
     unsigned minimumInputSize = UINT_MAX;
     unsigned maximumCallFrameSize = 0;
@@ -996,7 +998,7 @@ class RegexPatternConstructor {
   }
 
  private:
-  RegexPattern& m_pattern;
+  YarrPattern& m_pattern;
   PatternAlternative* m_alternative;
   CharacterClassConstructor m_characterClassConstructor;
   BeginCharHelper m_beginCharHelper;
@@ -1004,11 +1006,9 @@ class RegexPatternConstructor {
   bool m_invertParentheticalAssertion;
 };
 
-static const char* compileRegex(const UString& patternString,
-                                RegexPattern& pattern) {
-  RegexPatternConstructor constructor(pattern);
+static const char* compile(const UString& patternString, YarrPattern& pattern) {
+  YarrPatternConstructor constructor(pattern);
 
-  constructor.regexBegin();
   if (const char* error = parse(constructor, patternString))
     return error;
 
@@ -1022,7 +1022,6 @@ static const char* compileRegex(const UString& patternString,
     unsigned numSubpatterns = pattern.m_numSubpatterns;
 
     constructor.reset();
-    constructor.regexBegin();
 #if !ASSERT_DISABLED
     const char* error =
 #endif
@@ -1041,10 +1040,10 @@ static const char* compileRegex(const UString& patternString,
   return 0;
 };
 
-RegexPattern::RegexPattern(const UString& pattern,
-                           bool ignoreCase,
-                           bool multiline,
-                           const char** error)
+YarrPattern::YarrPattern(const UString& pattern,
+                         bool ignoreCase,
+                         bool multiline,
+                         const char** error)
     : m_ignoreCase(ignoreCase),
       m_multiline(multiline),
       m_containsBackreferences(false),
@@ -1059,7 +1058,7 @@ RegexPattern::RegexPattern(const UString& pattern,
       nondigitsCached(0),
       nonspacesCached(0),
       nonwordcharCached(0) {
-  *error = compileRegex(pattern, *this);
+  *error = compile(pattern, *this);
 }
 }
 }

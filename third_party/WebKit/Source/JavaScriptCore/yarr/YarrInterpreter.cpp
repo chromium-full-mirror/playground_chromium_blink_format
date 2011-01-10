@@ -25,9 +25,9 @@
  */
 
 #include "config.h"
-#include "RegexInterpreter.h"
+#include "YarrInterpreter.h"
 
-#include "RegexPattern.h"
+#include "YarrPattern.h"
 #include <wtf/BumpPointerAllocator.h>
 
 #ifndef NDEBUG
@@ -1522,7 +1522,7 @@ class ByteCompiler {
   };
 
  public:
-  ByteCompiler(RegexPattern& pattern) : m_pattern(pattern) {
+  ByteCompiler(YarrPattern& pattern) : m_pattern(pattern) {
     m_currentAlternativeIndex = 0;
   }
 
@@ -2020,7 +2020,7 @@ class ByteCompiler {
                     term.parentheses.disjunction->m_minimumSize;
               else
                 alternativeFrameLocation +=
-                    RegexStackSpaceForBackTrackInfoParenthesesOnce;
+                    YarrStackSpaceForBackTrackInfoParenthesesOnce;
               unsigned delegateEndInputOffset =
                   term.inputPosition - currentCountAlreadyChecked;
               atomParenthesesOnceBegin(
@@ -2040,7 +2040,7 @@ class ByteCompiler {
                   delegateEndInputOffset - disjunctionAlreadyCheckedCount,
                   term.frameLocation,
                   term.frameLocation +
-                      RegexStackSpaceForBackTrackInfoParenthesesOnce);
+                      YarrStackSpaceForBackTrackInfoParenthesesOnce);
               emitDisjunction(term.parentheses.disjunction,
                               currentCountAlreadyChecked,
                               disjunctionAlreadyCheckedCount);
@@ -2067,7 +2067,7 @@ class ByteCompiler {
           case PatternTerm::TypeParentheticalAssertion: {
             unsigned alternativeFrameLocation =
                 term.frameLocation +
-                RegexStackSpaceForBackTrackInfoParentheticalAssertion;
+                YarrStackSpaceForBackTrackInfoParentheticalAssertion;
 
             ASSERT(currentCountAlreadyChecked >= (unsigned)term.inputPosition);
             int positiveInputOffset =
@@ -2089,53 +2089,53 @@ class ByteCompiler {
   }
 
  private:
-  RegexPattern& m_pattern;
+  YarrPattern& m_pattern;
   OwnPtr<ByteDisjunction> m_bodyDisjunction;
   unsigned m_currentAlternativeIndex;
   Vector<ParenthesesStackEntry> m_parenthesesStack;
   Vector<ByteDisjunction*> m_allParenthesesInfo;
 };
 
-PassOwnPtr<BytecodePattern> byteCompileRegex(RegexPattern& pattern,
-                                             BumpPointerAllocator* allocator) {
+PassOwnPtr<BytecodePattern> byteCompile(YarrPattern& pattern,
+                                        BumpPointerAllocator* allocator) {
   return ByteCompiler(pattern).compile(allocator);
 }
 
-int interpretRegex(BytecodePattern* regex,
-                   const UChar* input,
-                   unsigned start,
-                   unsigned length,
-                   int* output) {
-  return Interpreter(regex, output, input, start, length).interpret();
+int interpret(BytecodePattern* bytecode,
+              const UChar* input,
+              unsigned start,
+              unsigned length,
+              int* output) {
+  return Interpreter(bytecode, output, input, start, length).interpret();
 }
 
 COMPILE_ASSERT(sizeof(Interpreter::BackTrackInfoPatternCharacter) ==
-                   (RegexStackSpaceForBackTrackInfoPatternCharacter *
+                   (YarrStackSpaceForBackTrackInfoPatternCharacter *
                     sizeof(uintptr_t)),
-               CheckRegexStackSpaceForBackTrackInfoPatternCharacter);
+               CheckYarrStackSpaceForBackTrackInfoPatternCharacter);
 COMPILE_ASSERT(sizeof(Interpreter::BackTrackInfoCharacterClass) ==
-                   (RegexStackSpaceForBackTrackInfoCharacterClass *
+                   (YarrStackSpaceForBackTrackInfoCharacterClass *
                     sizeof(uintptr_t)),
-               CheckRegexStackSpaceForBackTrackInfoCharacterClass);
+               CheckYarrStackSpaceForBackTrackInfoCharacterClass);
 COMPILE_ASSERT(sizeof(Interpreter::BackTrackInfoBackReference) ==
-                   (RegexStackSpaceForBackTrackInfoBackReference *
+                   (YarrStackSpaceForBackTrackInfoBackReference *
                     sizeof(uintptr_t)),
-               CheckRegexStackSpaceForBackTrackInfoBackReference);
+               CheckYarrStackSpaceForBackTrackInfoBackReference);
 COMPILE_ASSERT(sizeof(Interpreter::BackTrackInfoAlternative) ==
-                   (RegexStackSpaceForBackTrackInfoAlternative *
+                   (YarrStackSpaceForBackTrackInfoAlternative *
                     sizeof(uintptr_t)),
-               CheckRegexStackSpaceForBackTrackInfoAlternative);
+               CheckYarrStackSpaceForBackTrackInfoAlternative);
 COMPILE_ASSERT(sizeof(Interpreter::BackTrackInfoParentheticalAssertion) ==
-                   (RegexStackSpaceForBackTrackInfoParentheticalAssertion *
+                   (YarrStackSpaceForBackTrackInfoParentheticalAssertion *
                     sizeof(uintptr_t)),
-               CheckRegexStackSpaceForBackTrackInfoParentheticalAssertion);
+               CheckYarrStackSpaceForBackTrackInfoParentheticalAssertion);
 COMPILE_ASSERT(sizeof(Interpreter::BackTrackInfoParenthesesOnce) ==
-                   (RegexStackSpaceForBackTrackInfoParenthesesOnce *
+                   (YarrStackSpaceForBackTrackInfoParenthesesOnce *
                     sizeof(uintptr_t)),
-               CheckRegexStackSpaceForBackTrackInfoParenthesesOnce);
+               CheckYarrStackSpaceForBackTrackInfoParenthesesOnce);
 COMPILE_ASSERT(sizeof(Interpreter::BackTrackInfoParentheses) ==
-                   (RegexStackSpaceForBackTrackInfoParentheses *
+                   (YarrStackSpaceForBackTrackInfoParentheses *
                     sizeof(uintptr_t)),
-               CheckRegexStackSpaceForBackTrackInfoParentheses);
+               CheckYarrStackSpaceForBackTrackInfoParentheses);
 }
 }
