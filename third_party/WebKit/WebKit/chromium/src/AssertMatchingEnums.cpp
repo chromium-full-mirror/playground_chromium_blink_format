@@ -547,12 +547,10 @@ COMPILE_ASSERT_MATCHING_ENUM(WebFileErrorTypeMismatch,
 COMPILE_ASSERT_MATCHING_ENUM(WebFileErrorPathExists,
                              FileError::PATH_EXISTS_ERR);
 
-#if ENABLE(CLIENT_BASED_GEOLOCATION)
 COMPILE_ASSERT_MATCHING_ENUM(WebGeolocationError::ErrorPermissionDenied,
                              GeolocationError::PermissionDenied);
 COMPILE_ASSERT_MATCHING_ENUM(WebGeolocationError::ErrorPositionUnavailable,
                              GeolocationError::PositionUnavailable);
-#endif
 
 #if OS(DARWIN)
 COMPILE_ASSERT_MATCHING_ENUM(WebThemeEngine::StateDisabled,
