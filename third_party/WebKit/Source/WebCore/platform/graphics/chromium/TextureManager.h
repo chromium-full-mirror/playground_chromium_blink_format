@@ -59,6 +59,7 @@ class TextureManager : public Noncopyable {
 
   void protectTexture(TextureToken);
   void unprotectTexture(TextureToken);
+  bool isProtected(TextureToken);
 
  private:
   TextureManager(GraphicsContext3D*,
