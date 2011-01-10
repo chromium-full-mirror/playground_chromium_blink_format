@@ -1361,6 +1361,12 @@ void WebViewHost::setAddressBarURL(const WebURL&) {
 
 // Painting functions ---------------------------------------------------------
 
+class WebViewHostPaintTask : public MethodTask<WebViewHost> {
+ public:
+  WebViewHostPaintTask(WebViewHost* object) : MethodTask<WebViewHost>(object) {}
+  virtual void runIfValid() { m_object->paintInvalidatedRegion(); }
+};
+
 void WebViewHost::updatePaintRect(const WebRect& rect) {
   // m_paintRect = m_paintRect U rect
   if (rect.isEmpty())
@@ -1374,6 +1380,8 @@ void WebViewHost::updatePaintRect(const WebRect& rect) {
   int right = max(m_paintRect.x + m_paintRect.width, rect.x + rect.width);
   int bottom = max(m_paintRect.y + m_paintRect.height, rect.y + rect.height);
   m_paintRect = WebRect(left, top, right - left, bottom - top);
+
+  postDelayedTask(new WebViewHostPaintTask(this), 0);
 }
 
 void WebViewHost::paintRect(const WebRect& rect) {
