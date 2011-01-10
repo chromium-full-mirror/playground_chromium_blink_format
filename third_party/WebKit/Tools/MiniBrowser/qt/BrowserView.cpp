@@ -30,10 +30,6 @@
 
 #include <QGraphicsScene>
 
-static QWKPage* createNewPage(QWKPage* page) {
-  return page;
-}
-
 BrowserView::BrowserView(QGraphicsWKView::BackingStoreType backingStoreType,
                          QWidget* parent)
     : QGraphicsView(parent), m_item(0), m_context(new QWKContext(this)) {
@@ -47,7 +43,6 @@ BrowserView::BrowserView(QGraphicsWKView::BackingStoreType backingStoreType,
 
   connect(m_item, SIGNAL(titleChanged(QString)), this,
           SLOT(setWindowTitle(QString)));
-  m_item->page()->setCreateNewPageFunction(createNewPage);
 }
 
 void BrowserView::resizeEvent(QResizeEvent* event) {
