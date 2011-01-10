@@ -133,8 +133,12 @@ JSObject* createErrorForInvalidGlobalAssignment(ExecState* exec,
                   propertyName, "'"));
 }
 
+JSObject* createOutOfMemoryError(JSGlobalObject* globalObject) {
+  return createError(globalObject, "Out of memory");
+}
+
 JSObject* throwOutOfMemoryError(ExecState* exec) {
-  return throwError(exec, createError(exec, "Out of memory"));
+  return throwError(exec, createOutOfMemoryError(exec->lexicalGlobalObject()));
 }
 
 JSObject* throwStackOverflowError(ExecState* exec) {

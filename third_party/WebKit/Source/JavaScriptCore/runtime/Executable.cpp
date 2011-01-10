@@ -115,7 +115,11 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
   OwnPtr<BytecodeGenerator> generator(adoptPtr(new BytecodeGenerator(
       evalNode.get(), scopeChain, m_evalCodeBlock->symbolTable(),
       m_evalCodeBlock.get())));
-  generator->generate();
+  if ((exception = generator->generate())) {
+    m_evalCodeBlock.clear();
+    evalNode->destroyData();
+    return exception;
+  }
 
   evalNode->destroyData();
 
@@ -171,7 +175,11 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
   OwnPtr<BytecodeGenerator> generator(adoptPtr(new BytecodeGenerator(
       programNode.get(), scopeChain, &globalObject->symbolTable(),
       m_programCodeBlock.get())));
-  generator->generate();
+  if ((exception = generator->generate())) {
+    m_programCodeBlock.clear();
+    programNode->destroyData();
+    return exception;
+  }
 
   programNode->destroyData();
 
@@ -217,7 +225,12 @@ JSObject* FunctionExecutable::compileForCallInternal(
   OwnPtr<BytecodeGenerator> generator(adoptPtr(new BytecodeGenerator(
       body.get(), scopeChain, m_codeBlockForCall->symbolTable(),
       m_codeBlockForCall.get())));
-  generator->generate();
+  if ((exception = generator->generate())) {
+    m_codeBlockForCall.clear();
+    body->destroyData();
+    return exception;
+  }
+
   m_numParametersForCall = m_codeBlockForCall->m_numParameters;
   ASSERT(m_numParametersForCall);
   m_numCapturedVariables = m_codeBlockForCall->m_numCapturedVars;
@@ -268,7 +281,12 @@ JSObject* FunctionExecutable::compileForConstructInternal(
   OwnPtr<BytecodeGenerator> generator(adoptPtr(new BytecodeGenerator(
       body.get(), scopeChain, m_codeBlockForConstruct->symbolTable(),
       m_codeBlockForConstruct.get())));
-  generator->generate();
+  if ((exception = generator->generate())) {
+    m_codeBlockForConstruct.clear();
+    body->destroyData();
+    return exception;
+  }
+
   m_numParametersForConstruct = m_codeBlockForConstruct->m_numParameters;
   ASSERT(m_numParametersForConstruct);
   m_numCapturedVariables = m_codeBlockForConstruct->m_numCapturedVars;

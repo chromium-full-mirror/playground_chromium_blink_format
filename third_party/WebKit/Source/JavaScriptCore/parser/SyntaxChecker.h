@@ -26,6 +26,8 @@
 #ifndef SyntaxChecker_h
 #define SyntaxChecker_h
 
+#include "YarrSyntaxChecker.h"
+
 namespace JSC {
 class SyntaxChecker {
  public:
@@ -147,8 +149,10 @@ class SyntaxChecker {
                                  int) {
     return DotExpr;
   }
-  ExpressionType createRegex(const Identifier&, const Identifier&, int) {
-    return RegExpExpr;
+  ExpressionType createRegExp(const Identifier& pattern,
+                              const Identifier&,
+                              int) {
+    return Yarr::checkSyntax(pattern.ustring()) ? 0 : RegExpExpr;
   }
   ExpressionType createNewExpr(ExpressionType, int, int, int, int) {
     return NewExpr;

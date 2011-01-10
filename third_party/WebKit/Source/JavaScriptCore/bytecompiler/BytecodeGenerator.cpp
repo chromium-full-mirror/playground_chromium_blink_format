@@ -143,7 +143,7 @@ bool BytecodeGenerator::dumpsGeneratedCode() {
 #endif
 }
 
-void BytecodeGenerator::generate() {
+JSObject* BytecodeGenerator::generate() {
   m_codeBlock->setThisRegister(m_thisRegister.index());
 
   m_scopeNode->emitBytecode(*this);
@@ -161,6 +161,10 @@ void BytecodeGenerator::generate() {
     symbolTable().clear();
 
   m_codeBlock->shrinkToFit();
+
+  if (m_expressionTooDeep)
+    return createOutOfMemoryError(m_scopeChain->globalObject());
+  return 0;
 }
 
 bool BytecodeGenerator::addVar(const Identifier& ident,
@@ -237,7 +241,8 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
       m_stack(m_globalData->stack()),
       m_usesExceptions(false),
       m_regeneratingForExceptionInfo(false),
-      m_codeBlockBeingRegeneratedFrom(0) {
+      m_codeBlockBeingRegeneratedFrom(0),
+      m_expressionTooDeep(false) {
   if (m_shouldEmitDebugHooks)
     m_codeBlock->setNeedsFullScopeChain(true);
 
@@ -352,7 +357,8 @@ BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
       m_stack(m_globalData->stack()),
       m_usesExceptions(false),
       m_regeneratingForExceptionInfo(false),
-      m_codeBlockBeingRegeneratedFrom(0) {
+      m_codeBlockBeingRegeneratedFrom(0),
+      m_expressionTooDeep(false) {
   if (m_shouldEmitDebugHooks)
     m_codeBlock->setNeedsFullScopeChain(true);
 
@@ -538,7 +544,8 @@ BytecodeGenerator::BytecodeGenerator(EvalNode* evalNode,
       m_stack(m_globalData->stack()),
       m_usesExceptions(false),
       m_regeneratingForExceptionInfo(false),
-      m_codeBlockBeingRegeneratedFrom(0) {
+      m_codeBlockBeingRegeneratedFrom(0),
+      m_expressionTooDeep(false) {
   if (m_shouldEmitDebugHooks || m_baseScopeDepth)
     m_codeBlock->setNeedsFullScopeChain(true);
 
@@ -2204,12 +2211,6 @@ void BytecodeGenerator::emitThrowReferenceError(const UString& message) {
       addConstantValue(jsString(globalData(), message))->index());
 }
 
-void BytecodeGenerator::emitThrowSyntaxError(const UString& message) {
-  emitOpcode(op_throw_syntax_error);
-  instructions().append(
-      addConstantValue(jsString(globalData(), message))->index());
-}
-
 PassRefPtr<Label> BytecodeGenerator::emitJumpSubroutine(RegisterID* retAddrDst,
                                                         Label* finally) {
   size_t begin = instructions().size();
@@ -2395,8 +2396,7 @@ RegisterID* BytecodeGenerator::emitThrowExpressionTooDeepException() {
   // that from an arbitrary node. However, calling emitExpressionInfo without
   // any useful data
   // is still good enough to get us an accurate line number.
-  emitExpressionInfo(0, 0, 0);
-  emitThrowSyntaxError("Expression too deep");
+  m_expressionTooDeep = true;
   return newTemporary();
 }
 
