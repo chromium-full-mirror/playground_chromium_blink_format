@@ -116,7 +116,6 @@ class WebView : public APIObject,
   LRESULT onIMERequestCharPosition(IMECHARPOSITION*);
   LRESULT onIMERequestReconvertString(RECONVERTSTRING*);
 
-  bool isActive();
   void updateActiveState();
   void updateActiveStateSoon();
 
@@ -131,6 +130,11 @@ class WebView : public APIObject,
   void updateNativeCursor();
 
   // PageClient
+  virtual WebCore::IntSize viewSize();
+  virtual bool isViewWindowActive();
+  virtual bool isViewFocused();
+  virtual bool isViewVisible();
+  virtual bool isViewInWindow();
   virtual void processDidCrash();
   virtual void didRelaunchProcess();
   virtual void takeFocus(bool direction);
@@ -174,6 +178,8 @@ class WebView : public APIObject,
   HCURSOR m_webCoreCursor;
   HCURSOR m_overrideCursor;
 
+  bool m_isInWindow;
+  bool m_isVisible;
   bool m_wasActivatedByMouseEvent;
   bool m_trackingMouseLeave;
   bool m_isBeingDestroyed;

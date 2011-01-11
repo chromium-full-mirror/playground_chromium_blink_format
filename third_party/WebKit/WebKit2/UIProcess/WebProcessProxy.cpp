@@ -139,13 +139,14 @@ WebPageProxy* WebProcessProxy::webPage(uint64_t pageID) const {
   return m_pageMap.get(pageID).get();
 }
 
-WebPageProxy* WebProcessProxy::createWebPage(WebContext* context,
+WebPageProxy* WebProcessProxy::createWebPage(PageClient* pageClient,
+                                             WebContext* context,
                                              WebPageGroup* pageGroup) {
   ASSERT(context->process() == this);
 
   unsigned pageID = generatePageID();
   RefPtr<WebPageProxy> webPage =
-      WebPageProxy::create(context, pageGroup, pageID);
+      WebPageProxy::create(pageClient, context, pageGroup, pageID);
   m_pageMap.set(pageID, webPage);
   return webPage.get();
 }
