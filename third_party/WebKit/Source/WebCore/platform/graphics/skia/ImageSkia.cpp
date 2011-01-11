@@ -326,7 +326,7 @@ static void TransformDimensions(const SkMatrix& matrix,
 }
 
 // A helper method for translating negative width and height values.
-static FloatRect normalizeRect(const FloatRect& rect) {
+FloatRect normalizeRect(const FloatRect& rect) {
   FloatRect norm = rect;
   if (norm.width() < 0) {
     norm.setX(norm.x() + norm.width());
