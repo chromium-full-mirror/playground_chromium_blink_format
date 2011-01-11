@@ -503,7 +503,6 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck) {
   privateCompileSlowCases();
 
   Label arityCheck;
-  Call callArityCheck;
   if (m_codeBlock->codeType() == FunctionCode) {
     registerFileCheck.link(this);
     m_bytecodeOffset = 0;
@@ -520,8 +519,11 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck) {
     branch32(Equal, regT1, Imm32(m_codeBlock->m_numParameters))
         .linkTo(beginLabel, this);
     restoreArgumentReference();
-    callArityCheck = call();
-    move(regT0, callFrameRegister);
+
+    JITStubCall(this, m_codeBlock->m_isConstructor ? cti_op_construct_arityCheck
+                                                   : cti_op_call_arityCheck)
+        .call(callFrameRegister);
+
     jump(beginLabel);
   }
 
@@ -633,13 +635,8 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck) {
             .callReturnLocation;
   }
 
-  if (m_codeBlock->codeType() == FunctionCode && functionEntryArityCheck) {
-    patchBuffer.link(
-        callArityCheck,
-        FunctionPtr(m_codeBlock->m_isConstructor ? cti_op_construct_arityCheck
-                                                 : cti_op_call_arityCheck));
+  if (m_codeBlock->codeType() == FunctionCode && functionEntryArityCheck)
     *functionEntryArityCheck = patchBuffer.locationOf(arityCheck);
-  }
 
   return patchBuffer.finalizeCode();
 }

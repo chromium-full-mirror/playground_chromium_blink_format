@@ -1515,7 +1515,7 @@ DEFINE_STUB_FUNCTION(void*, register_file_check) {
     ExceptionHandler handler =
         jitThrow(stackFrame.globalData, oldCallFrame,
                  createStackOverflowError(oldCallFrame),
-                 ReturnAddressPtr(oldCallFrame->returnPC()));
+                 ReturnAddressPtr(callFrame->returnPC()));
     STUB_SET_RETURN_ADDRESS(handler.catchRoutine);
     callFrame = handler.callFrame;
   }
