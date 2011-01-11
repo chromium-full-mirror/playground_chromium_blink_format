@@ -148,6 +148,10 @@ void ResourceLoadNotifier::dispatchWillSendRequest(
     page->inspectorController()->willSendRequest(identifier, request,
                                                  redirectResponse);
 #endif
+
+  // Report WebTiming for all frames.
+  if (loader && !request.isNull() && request.url() == loader->requestURL())
+    request.setReportLoadTiming(true);
 }
 
 void ResourceLoadNotifier::dispatchDidReceiveResponse(
