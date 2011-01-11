@@ -43,7 +43,7 @@ PassRefPtr<ShareableBitmap> ShareableBitmap::create(
   return adoptRef(new ShareableBitmap(size, data));
 }
 
-PassRefPtr<ShareableBitmap> ShareableBitmap::createSharable(
+PassRefPtr<ShareableBitmap> ShareableBitmap::createShareable(
     const IntSize& size) {
   size_t numBytes = numBytesForSize(size);
 
