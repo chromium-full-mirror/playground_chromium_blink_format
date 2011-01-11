@@ -28,12 +28,16 @@
 #if ENABLE(CLIENT_BASED_GEOLOCATION)
 
 #include "WebGeolocationManager.h"
+#include "WebPage.h"
 #include "WebProcess.h"
+#include <WebCore/Geolocation.h>
 #include <WebCore/GeolocationPosition.h>
 
 using namespace WebCore;
 
 namespace WebKit {
+
+WebGeolocationClient::~WebGeolocationClient() {}
 
 void WebGeolocationClient::geolocationDestroyed() {
   WebProcess::shared().geolocationManager().unregisterWebPage(m_page);
@@ -55,12 +59,14 @@ GeolocationPosition* WebGeolocationClient::lastPosition() {
   return 0;
 }
 
-void WebGeolocationClient::requestPermission(Geolocation*) {
-  // FIXME: Implement this.
+void WebGeolocationClient::requestPermission(Geolocation* geolocation) {
+  m_page->geolocationPermissionRequestManager().startRequestForGeolocation(
+      geolocation);
 }
 
-void WebGeolocationClient::cancelPermissionRequest(Geolocation*) {
-  // FIXME: Implement this.
+void WebGeolocationClient::cancelPermissionRequest(Geolocation* geolocation) {
+  m_page->geolocationPermissionRequestManager().cancelRequestForGeolocation(
+      geolocation);
 }
 
 }  // namespace WebKit
