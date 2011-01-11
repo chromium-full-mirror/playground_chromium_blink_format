@@ -49,7 +49,7 @@ class RenderMathMLFraction : public RenderMathMLBlock {
   virtual void layout();
 
  private:
-  float m_lineThickness;
+  double m_lineThickness;
 };
 }
 
