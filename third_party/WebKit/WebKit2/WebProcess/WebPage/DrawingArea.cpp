@@ -27,6 +27,11 @@
 
 // Subclasses
 #include "ChunkedUpdateDrawingArea.h"
+
+#ifdef __APPLE__
+#include "DrawingAreaImpl.h"
+#endif
+
 #if USE(ACCELERATED_COMPOSITING)
 #include "LayerBackedDrawingArea.h"
 #endif
@@ -47,8 +52,11 @@ PassRefPtr<DrawingArea> DrawingArea::create(
       break;
 
     case DrawingAreaInfo::Impl:
+#ifdef __APPLE__
+      return DrawingAreaImpl::create(identifier, webPage);
+#else
       return 0;
-
+#endif
     case DrawingAreaInfo::ChunkedUpdate:
       return adoptRef(new ChunkedUpdateDrawingArea(identifier, webPage));
 
