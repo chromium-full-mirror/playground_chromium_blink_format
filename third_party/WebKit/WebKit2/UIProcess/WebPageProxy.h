@@ -187,6 +187,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   typedef unsigned ViewStateFlags;
   void viewStateDidChange(ViewStateFlags flags);
 
+  WebCore::IntSize viewSize() const;
+
   void executeEditCommand(const String& commandName);
   void validateMenuItem(const String& commandName);
 

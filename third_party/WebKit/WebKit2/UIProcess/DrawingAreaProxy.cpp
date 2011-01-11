@@ -25,13 +25,17 @@
 
 #include "DrawingAreaProxy.h"
 
+#include "WebPageProxy.h"
+
 using namespace WebCore;
 
 namespace WebKit {
 
 DrawingAreaProxy::DrawingAreaProxy(DrawingAreaInfo::Type type,
                                    WebPageProxy* webPageProxy)
-    : m_info(type, nextIdentifier()), m_webPageProxy(webPageProxy) {}
+    : m_info(type, nextIdentifier()),
+      m_webPageProxy(webPageProxy),
+      m_size(webPageProxy->viewSize()) {}
 
 DrawingAreaProxy::~DrawingAreaProxy() {}
 
