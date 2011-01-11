@@ -48,6 +48,7 @@ class CSSSelectorList : public Noncopyable {
   }
 
   bool selectorsNeedNamespaceResolution();
+  bool hasUnknownPseudoElements() const;
 
  private:
   void deleteSelectors();

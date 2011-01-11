@@ -1582,7 +1582,8 @@ PassRefPtr<Element> Node::querySelector(const String& selectors,
   CSSSelectorList querySelectorList;
   p.parseSelector(selectors, document(), querySelectorList);
 
-  if (!querySelectorList.first()) {
+  if (!querySelectorList.first() ||
+      querySelectorList.hasUnknownPseudoElements()) {
     ec = SYNTAX_ERR;
     return 0;
   }
@@ -1634,7 +1635,8 @@ PassRefPtr<NodeList> Node::querySelectorAll(const String& selectors,
   CSSSelectorList querySelectorList;
   p.parseSelector(selectors, document(), querySelectorList);
 
-  if (!querySelectorList.first()) {
+  if (!querySelectorList.first() ||
+      querySelectorList.hasUnknownPseudoElements()) {
     ec = SYNTAX_ERR;
     return 0;
   }

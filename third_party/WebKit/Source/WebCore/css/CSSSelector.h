@@ -105,7 +105,8 @@ class CSSSelector : public Noncopyable {
     Child,
     DirectAdjacent,
     IndirectAdjacent,
-    SubSelector
+    SubSelector,
+    ShadowDescendant
   };
 
   enum PseudoType {
@@ -173,7 +174,6 @@ class CSSSelector : public Noncopyable {
     PseudoNoButton,
     PseudoSelection,
     PseudoFileUploadButton,
-    PseudoSliderThumb,
     PseudoSearchCancelButton,
     PseudoSearchDecoration,
     PseudoSearchResultsDecoration,
@@ -281,6 +281,7 @@ class CSSSelector : public Noncopyable {
       extractPseudoType();
     return m_match == PseudoElement;
   }
+  bool isUnknownPseudoElement() const;
 
   Relation relation() const { return static_cast<Relation>(m_relation); }
 
@@ -344,6 +345,10 @@ class CSSSelector : public Noncopyable {
   mutable AtomicString m_value;
   QualifiedName m_tag;
 };
+
+inline bool CSSSelector::isUnknownPseudoElement() const {
+  return m_match == PseudoElement && m_pseudoType == PseudoUnknown;
+}
 
 }  // namespace WebCore
 
