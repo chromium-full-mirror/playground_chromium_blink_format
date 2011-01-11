@@ -553,7 +553,7 @@ LRESULT WebView::onShowWindowEvent(HWND hWnd,
   // our window?
   if (!lParam) {
     m_isVisible = wParam;
-    m_page->viewStateDidChange(WebPageProxy::IsViewVisible);
+    m_page->viewStateDidChange(WebPageProxy::ViewIsVisible);
 
     handled = true;
   }
