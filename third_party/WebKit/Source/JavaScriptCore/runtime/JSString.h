@@ -319,11 +319,15 @@ class JS_EXPORTCLASS JSString : public JSCell {
 
   ~JSString() {
     ASSERT(vptr() == JSGlobalData::jsStringVPtr);
-    for (unsigned i = 0; i < m_fiberCount; ++i)
-      RopeImpl::deref(m_other.m_fibers[i]);
-
-    if (!m_fiberCount && m_other.m_finalizerCallback)
-      m_other.m_finalizerCallback(this, m_other.m_finalizerContext);
+    if (!m_fiberCount) {
+      if (m_other.m_finalizerCallback)
+        m_other.m_finalizerCallback(this, m_other.m_finalizerContext);
+    } else {
+      unsigned i = 0;
+      do
+        RopeImpl::deref(m_other.m_fibers[i]);
+      while (++i < m_fiberCount);
+    }
   }
 
   const UString& value(ExecState* exec) const {
