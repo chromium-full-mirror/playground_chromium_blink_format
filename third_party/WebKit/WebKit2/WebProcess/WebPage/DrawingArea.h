@@ -50,6 +50,12 @@ class DrawingArea : public RefCounted<DrawingArea> {
                                         WebPage*);
   virtual ~DrawingArea();
 
+#ifdef __APPLE__
+  void didReceiveDrawingAreaMessage(CoreIPC::Connection*,
+                                    CoreIPC::MessageID,
+                                    CoreIPC::ArgumentDecoder*);
+#endif
+
   virtual void setNeedsDisplay(const WebCore::IntRect&) = 0;
   virtual void scroll(const WebCore::IntSize& scrollDelta,
                       const WebCore::IntRect& rectToScroll,
@@ -78,6 +84,11 @@ class DrawingArea : public RefCounted<DrawingArea> {
 
   DrawingAreaInfo m_info;
   WebPage* m_webPage;
+
+ private:
+  // CoreIPC message handlers.
+  // FIXME: These should be pure virtual.
+  virtual void setSize(const WebCore::IntSize&) {}
 };
 
 }  // namespace WebKit

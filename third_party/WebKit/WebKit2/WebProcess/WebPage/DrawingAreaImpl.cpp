@@ -45,7 +45,7 @@ DrawingAreaImpl::DrawingAreaImpl(DrawingAreaInfo::Identifier identifier,
                                  WebPage* webPage)
     : DrawingArea(DrawingAreaInfo::Impl, identifier, webPage) {}
 
-void DrawingAreaImpl::setNeedsDisplay(const IntRect&) {}
+void DrawingAreaImpl::setNeedsDisplay(const IntRect& rect) {}
 
 void DrawingAreaImpl::scroll(const IntSize& scrollDelta,
                              const IntRect& rectToScroll,
@@ -64,5 +64,7 @@ void DrawingAreaImpl::syncCompositingLayers() {}
 void DrawingAreaImpl::didReceiveMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID,
                                         CoreIPC::ArgumentDecoder*) {}
+
+void DrawingAreaImpl::setSize(const IntSize& size) {}
 
 }  // namespace WebKit
