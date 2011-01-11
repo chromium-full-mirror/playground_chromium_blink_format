@@ -37,6 +37,7 @@
 #include "PluginProxy.h"
 #include "PluginView.h"
 #include "SessionState.h"
+#include "ShareableBitmap.h"
 #include "WebBackForwardList.h"
 #include "WebBackForwardListItem.h"
 #include "WebBackForwardListProxy.h"
@@ -622,7 +623,7 @@ PassRefPtr<WebImage> WebPage::snapshotInViewCoordinates(const IntRect& rect,
 
   RefPtr<WebImage> snapshot = WebImage::create(rect.size(), options);
   OwnPtr<WebCore::GraphicsContext> graphicsContext =
-      snapshot->backingStore()->createGraphicsContext();
+      snapshot->bitmap()->createGraphicsContext();
 
   graphicsContext->save();
   graphicsContext->translate(-rect.x(), -rect.y());
@@ -649,7 +650,7 @@ PassRefPtr<WebImage> WebPage::snapshotInDocumentCoordinates(
 
   RefPtr<WebImage> snapshot = WebImage::create(rect.size(), options);
   OwnPtr<WebCore::GraphicsContext> graphicsContext =
-      snapshot->backingStore()->createGraphicsContext();
+      snapshot->bitmap()->createGraphicsContext();
 
   graphicsContext->save();
   graphicsContext->translate(-rect.x(), -rect.y());

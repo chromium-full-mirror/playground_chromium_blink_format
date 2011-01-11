@@ -47,7 +47,7 @@ class DataReference;
 
 namespace WebKit {
 
-class BackingStore;
+class ShareableBitmap;
 class WebProcessConnection;
 
 class PluginControllerProxy : PluginController {
@@ -212,7 +212,7 @@ class PluginControllerProxy : PluginController {
 #endif
 
   // The backing store that this plug-in draws into.
-  RefPtr<BackingStore> m_backingStore;
+  RefPtr<ShareableBitmap> m_backingStore;
 };
 
 }  // namespace WebKit
