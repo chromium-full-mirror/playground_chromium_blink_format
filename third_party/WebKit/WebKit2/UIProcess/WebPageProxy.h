@@ -140,7 +140,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void relaunch();
 
   void initializeWebPage();
-  void reinitializeWebPage(const WebCore::IntSize&);
 
   void close();
   bool tryClose();
