@@ -223,9 +223,21 @@ void InspectorController::getInspectorState(RefPtr<InspectorObject>* state) {
 void InspectorController::restoreInspectorStateFromCookie(
     const String& inspectorStateCookie) {
   m_state->restoreFromInspectorCookie(inspectorStateCookie);
+
+  String injectedScriptSource =
+      m_state->getString(InspectorState::injectedScriptSource);
+  if (!injectedScriptSource.isEmpty())
+    injectedScriptHost()->setInjectedScriptSource(injectedScriptSource);
+
+  if (!m_frontend)
+    connectFrontend();
+
   if (m_state->getBoolean(InspectorState::timelineProfilerEnabled))
     startTimelineProfiler();
+
 #if ENABLE(JAVASCRIPT_DEBUGGER)
+  restoreDebugger();
+  restoreProfiler(ProfilerRestoreResetAgent);
   if (m_state->getBoolean(InspectorState::userInitiatedProfiling))
     startUserInitiatedProfiling();
 #endif
@@ -510,12 +522,6 @@ void InspectorController::connectFrontend() {
   if (!InspectorInstrumentation::hasFrontends())
     ScriptController::setCaptureCallStackForUncaughtExceptions(true);
   InspectorInstrumentation::frontendCreated();
-}
-
-void InspectorController::reuseFrontend() {
-  connectFrontend();
-  restoreDebugger();
-  restoreProfiler(ProfilerRestoreResetAgent);
 }
 
 void InspectorController::show() {
@@ -1482,6 +1488,7 @@ bool InspectorController::hasXHRBreakpoint(const String& url,
 
 void InspectorController::setInjectedScriptSource(const String& source) {
   injectedScriptHost()->setInjectedScriptSource(source);
+  m_state->setString(InspectorState::injectedScriptSource, source);
 }
 
 void InspectorController::dispatchOnInjectedScript(
