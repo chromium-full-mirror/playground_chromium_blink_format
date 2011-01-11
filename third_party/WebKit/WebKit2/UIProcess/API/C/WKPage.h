@@ -377,12 +377,6 @@ typedef void (*WKPageRunOpenPanelCallback)(
     WKOpenPanelParametersRef parameters,
     WKOpenPanelResultListenerRef listener,
     const void* clientInfo);
-typedef void (*WKPageDecidePolicyForGeolocationPermissionRequestCallback)(
-    WKPageRef page,
-    WKFrameRef frame,
-    WKSecurityOriginRef origin,
-    WKGeolocationPermissionRequestRef permissionRequest,
-    const void* clientInfo);
 
 struct WKPageUIClient {
   int version;
@@ -412,8 +406,6 @@ struct WKPageUIClient {
   WKPageDidScrollCallback pageDidScroll;
   WKPageExceededDatabaseQuotaCallback exceededDatabaseQuota;
   WKPageRunOpenPanelCallback runOpenPanel;
-  WKPageDecidePolicyForGeolocationPermissionRequestCallback
-      decidePolicyForGeolocationPermissionRequest;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 

@@ -29,7 +29,6 @@
 #include "APIObject.h"
 #include "ContextMenuState.h"
 #include "DrawingAreaProxy.h"
-#include "GeolocationPermissionRequestManagerProxy.h"
 #include "SelectionState.h"
 #include "SharedMemory.h"
 #include "WKBase.h"
@@ -503,6 +502,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void didChangeViewportData(const WebCore::ViewportArguments&);
   void pageDidScroll();
   void runOpenPanel(uint64_t frameID, const WebOpenPanelParameters::Data&);
+
+#if ENABLE(TILED_BACKING_STORE)
+  void pageDidRequestScroll(const WebCore::IntSize&);
+#endif
   void exceededDatabaseQuota(uint64_t frameID,
                              const String& originIdentifier,
                              const String& databaseName,
@@ -511,14 +514,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                              uint64_t currentUsage,
                              uint64_t expectedUsage,
                              uint64_t& newQuota);
-  void requestGeolocationPermissionForFrame(uint64_t geolocationID,
-                                            uint64_t frameID,
-                                            String originIdentifier);
-
-#if ENABLE(TILED_BACKING_STORE)
-  void pageDidRequestScroll(const WebCore::IntSize&);
-#endif
-
 #if PLATFORM(QT)
   void didChangeContentsSize(const WebCore::IntSize&);
   void didFindZoomableArea(const WebCore::IntRect&);
@@ -661,8 +656,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   RefPtr<WebContextMenuProxy> m_activeContextMenu;
   ContextMenuState m_activeContextMenuState;
   RefPtr<WebOpenPanelResultListenerProxy> m_openPanelResultListener;
-  GeolocationPermissionRequestManagerProxy
-      m_geolocationPermissionRequestManager;
 
   double m_estimatedProgress;
 
