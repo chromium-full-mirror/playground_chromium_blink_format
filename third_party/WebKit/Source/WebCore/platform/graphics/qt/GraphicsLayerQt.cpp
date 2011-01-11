@@ -1430,6 +1430,7 @@ static inline qreal applyTimingFunction(const TimingFunction* timingFunction,
 
 // Helper functions to safely get a value out of WebCore's AnimationValue*.
 
+#ifndef QT_NO_ANIMATION
 static void webkitAnimationToQtAnimationValue(
     const AnimationValue* animationValue,
     TransformOperations& transformOperations) {
@@ -1451,7 +1452,6 @@ static void webkitAnimationToQtAnimationValue(
           : 0;
 }
 
-#ifndef QT_NO_ANIMATION
 // We put a bit of the functionality in a base class to allow casting and to
 // save some code size.
 
