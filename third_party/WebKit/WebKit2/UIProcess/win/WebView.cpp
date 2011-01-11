@@ -275,6 +275,8 @@ WebView::WebView(RECT rect,
   registerWebViewWindowClass();
 
   m_page = context->createWebPage(this, pageGroup);
+  m_page->setDrawingArea(
+      ChunkedUpdateDrawingAreaProxy::create(this, m_page.get()));
 
   m_window = ::CreateWindowEx(
       0, kWebKit2WebViewWindowClassName, 0,
@@ -659,15 +661,6 @@ void WebView::close() {
 }
 
 // PageClient
-
-PassOwnPtr<DrawingAreaProxy> WebView::createDrawingAreaProxy() {
-  return ChunkedUpdateDrawingAreaProxy::create(this, m_page.get());
-}
-
-void WebView::setViewNeedsDisplay(const WebCore::IntRect& rect) {
-  RECT r = rect;
-  ::InvalidateRect(m_window, &r, false);
-}
 
 WebCore::IntSize WebView::viewSize() {
   RECT clientRect;

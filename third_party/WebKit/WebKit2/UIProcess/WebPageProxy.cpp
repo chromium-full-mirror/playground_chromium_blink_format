@@ -217,7 +217,6 @@ void WebPageProxy::initializeWebPage() {
     return;
   }
 
-  m_drawingArea = m_pageClient->createDrawingAreaProxy();
   ASSERT(m_drawingArea);
 
   process()->send(
@@ -228,7 +227,6 @@ void WebPageProxy::reinitializeWebPage(const WebCore::IntSize& size) {
   if (!isValid())
     return;
 
-  m_drawingArea = m_pageClient->createDrawingAreaProxy();
   ASSERT(m_drawingArea);
 
   process()->send(
