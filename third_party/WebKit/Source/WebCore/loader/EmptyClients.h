@@ -612,6 +612,8 @@ class EmptyEditorClient : public EditorClient, public Noncopyable {
     return 0;
   };
   virtual void setInsertionPasteboard(NSPasteboard*){};
+  virtual NSURL* canonicalizeURL(NSURL*) { return 0; }
+  virtual NSURL* canonicalizeURLString(NSString*) { return 0; }
 #ifdef BUILDING_ON_TIGER
   virtual NSArray* pasteboardTypesForSelection(Frame*) { return 0; }
 #endif

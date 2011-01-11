@@ -49,7 +49,7 @@ bool DragData::containsPlainText() const {
   return false;
 }
 
-String DragData::asPlainText() const {
+String DragData::asPlainText(Frame*) const {
   return String();
 }
 
@@ -61,16 +61,21 @@ bool DragData::containsCompatibleContent() const {
   return false;
 }
 
-bool DragData::containsURL(FilenameConversionPolicy filenamePolicy) const {
+bool DragData::containsURL(Frame*,
+                           FilenameConversionPolicy filenamePolicy) const {
   return false;
 }
 
-String DragData::asURL(FilenameConversionPolicy filenamePolicy,
+String DragData::asURL(Frame*,
+                       FilenameConversionPolicy filenamePolicy,
                        String* title) const {
   return String();
 }
 
-PassRefPtr<DocumentFragment> DragData::asFragment(Document*) const {
+PassRefPtr<DocumentFragment> DragData::asFragment(Frame*,
+                                                  PassRefPtr<Range>,
+                                                  bool,
+                                                  bool&) const {
   return 0;
 }
 }
