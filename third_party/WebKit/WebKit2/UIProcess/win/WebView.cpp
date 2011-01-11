@@ -283,7 +283,7 @@ WebView::WebView(RECT rect,
       parentWindow ? parentWindow : HWND_MESSAGE, 0, instanceHandle(), this);
   ASSERT(::IsWindow(m_window));
 
-  m_page->initializeWebPage(IntRect(rect).size());
+  m_page->initializeWebPage();
 
   ::ShowWindow(m_window, SW_SHOW);
 
