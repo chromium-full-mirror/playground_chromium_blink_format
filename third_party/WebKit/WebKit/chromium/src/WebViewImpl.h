@@ -212,6 +212,8 @@ class WebViewImpl : public WebView, public RefCounted<WebViewImpl> {
 
   WebViewClient* client() { return m_client; }
 
+  WebAutoFillClient* autoFillClient() { return m_autoFillClient; }
+
   // Returns the page object associated with this view. This may be null when
   // the page is shutting down, but will be valid at all other times.
   WebCore::Page* page() const { return m_page.get(); }
@@ -339,7 +341,7 @@ class WebViewImpl : public WebView, public RefCounted<WebViewImpl> {
 
   enum DragAction { DragEnter, DragOver };
 
-  WebViewImpl(WebViewClient* client, WebDevToolsAgentClient* devToolsClient);
+  WebViewImpl(WebViewClient*, WebDevToolsAgentClient*, WebAutoFillClient*);
   ~WebViewImpl();
 
   // Returns true if the event was actually processed.
@@ -380,6 +382,7 @@ class WebViewImpl : public WebView, public RefCounted<WebViewImpl> {
 #endif
 
   WebViewClient* m_client;
+  WebAutoFillClient* m_autoFillClient;
 
   BackForwardListClientImpl m_backForwardListClientImpl;
   ChromeClientImpl m_chromeClientImpl;

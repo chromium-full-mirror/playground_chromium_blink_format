@@ -37,6 +37,7 @@
 #include "FrameView.h"
 #include "HTMLInputElement.h"
 #include "RenderTheme.h"
+#include "WebAutoFillClient.h"
 #include "WebNode.h"
 #include "WebString.h"
 #include "WebVector.h"
@@ -122,7 +123,7 @@ void AutoFillPopupMenuClient::valueChanged(unsigned listIndex,
 
   ASSERT(listIndex < m_names.size());
 
-  webView->client()->didAcceptAutoFillSuggestion(
+  webView->autoFillClient()->didAcceptAutoFillSuggestion(
       WebNode(getTextField()), m_names[listIndex], m_labels[listIndex],
       m_uniqueIDs[listIndex], listIndex);
 }
@@ -139,7 +140,7 @@ void AutoFillPopupMenuClient::selectionChanged(unsigned listIndex,
 
   ASSERT(listIndex < m_names.size());
 
-  webView->client()->didSelectAutoFillSuggestion(
+  webView->autoFillClient()->didSelectAutoFillSuggestion(
       WebNode(getTextField()), m_names[listIndex], m_labels[listIndex],
       m_uniqueIDs[listIndex]);
 }
@@ -147,7 +148,8 @@ void AutoFillPopupMenuClient::selectionChanged(unsigned listIndex,
 void AutoFillPopupMenuClient::selectionCleared() {
   WebViewImpl* webView = getWebView();
   if (webView)
-    webView->client()->didClearAutoFillSelection(WebNode(getTextField()));
+    webView->autoFillClient()->didClearAutoFillSelection(
+        WebNode(getTextField()));
 }
 
 String AutoFillPopupMenuClient::itemText(unsigned listIndex) const {
@@ -198,7 +200,7 @@ void AutoFillPopupMenuClient::popupDidHide() {
     return;
 
   webView->autoFillPopupDidHide();
-  webView->client()->didClearAutoFillSelection(WebNode(getTextField()));
+  webView->autoFillClient()->didClearAutoFillSelection(WebNode(getTextField()));
 }
 
 bool AutoFillPopupMenuClient::itemIsSeparator(unsigned listIndex) const {
