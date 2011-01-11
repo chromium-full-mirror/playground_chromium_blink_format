@@ -129,8 +129,6 @@ void RenderMenuList::styleDidChange(StyleDifference diff,
                      // style.
     adjustInnerStyle();
 
-  setReplaced(isInline());
-
   bool fontChanged = !oldStyle || oldStyle->font() != style()->font();
   if (fontChanged)
     updateOptionsWidth();

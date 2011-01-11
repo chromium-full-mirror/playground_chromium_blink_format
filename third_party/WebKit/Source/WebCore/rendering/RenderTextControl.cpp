@@ -103,8 +103,6 @@ void RenderTextControl::styleDidChange(StyleDifference diff,
     textBlockRenderer->style()->setWidth(Length());
     setInnerTextStyle(textBlockStyle);
   }
-
-  setReplaced(isInline());
 }
 
 void RenderTextControl::setInnerTextStyle(PassRefPtr<RenderStyle> style) {

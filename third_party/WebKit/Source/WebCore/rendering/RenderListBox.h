@@ -115,8 +115,6 @@ class RenderListBox : public RenderBlock, private ScrollbarClient {
                            int ty,
                            HitTestAction);
 
-  virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
-
   // ScrollbarClient interface.
   virtual int scrollSize(ScrollbarOrientation orientation) const;
   virtual void setScrollOffsetFromAnimation(const IntPoint&);

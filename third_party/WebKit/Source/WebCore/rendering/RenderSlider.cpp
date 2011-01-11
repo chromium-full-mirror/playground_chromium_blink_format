@@ -113,8 +113,6 @@ void RenderSlider::styleDidChange(StyleDifference diff,
 
   if (m_thumb)
     m_thumb->renderer()->setStyle(createThumbStyle(style()));
-
-  setReplaced(isInline());
 }
 
 PassRefPtr<RenderStyle> RenderSlider::createThumbStyle(

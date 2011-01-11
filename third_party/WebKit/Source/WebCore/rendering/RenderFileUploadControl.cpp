@@ -72,8 +72,6 @@ void RenderFileUploadControl::styleDidChange(StyleDifference diff,
   RenderBlock::styleDidChange(diff, oldStyle);
   if (m_button)
     m_button->renderer()->setStyle(createButtonStyle(style()));
-
-  setReplaced(isInline());
 }
 
 void RenderFileUploadControl::valueChanged() {
