@@ -38,6 +38,8 @@ class WebGeolocationClient : public WebCore::GeolocationClient {
  public:
   WebGeolocationClient(WebPage* page) : m_page(page) {}
 
+  virtual ~WebGeolocationClient();
+
  private:
   virtual void geolocationDestroyed();
 

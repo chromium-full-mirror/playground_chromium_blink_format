@@ -29,11 +29,16 @@
 #include "MessageID.h"
 #include "WebGeolocationPosition.h"
 #include <wtf/HashSet.h>
+#include <wtf/HashMap.h>
 #include <wtf/Noncopyable.h>
 
 namespace CoreIPC {
 class ArgumentDecoder;
 class Connection;
+}
+
+namespace WebCore {
+class Geolocation;
 }
 
 namespace WebKit {
@@ -50,6 +55,8 @@ class WebGeolocationManager {
 
   void registerWebPage(WebPage*);
   void unregisterWebPage(WebPage*);
+
+  void requestPermission(WebCore::Geolocation*);
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,

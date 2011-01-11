@@ -42,6 +42,7 @@ struct WindowFeatures;
 namespace WebKit {
 
 class APIObject;
+class GeolocationPermissionRequestProxy;
 class NativeWebKeyboardEvent;
 class WebFrameProxy;
 class WebPageProxy;
@@ -104,6 +105,11 @@ class WebUIClient : public APIClient<WKPageUIClient> {
                     WebFrameProxy*,
                     const WebOpenPanelParameters::Data&,
                     WebOpenPanelResultListenerProxy*);
+  bool decidePolicyForGeolocationPermissionRequest(
+      WebPageProxy*,
+      WebFrameProxy*,
+      WebSecurityOrigin*,
+      GeolocationPermissionRequestProxy*);
 };
 
 }  // namespace WebKit
