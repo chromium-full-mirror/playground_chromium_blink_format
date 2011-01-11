@@ -53,6 +53,12 @@ class DrawingAreaProxy {
 
   virtual ~DrawingAreaProxy();
 
+#ifdef __APPLE__
+  void didReceiveDrawingAreaProxyMessage(CoreIPC::Connection*,
+                                         CoreIPC::MessageID,
+                                         CoreIPC::ArgumentDecoder*);
+#endif
+
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
                                  CoreIPC::ArgumentDecoder*) = 0;
@@ -86,6 +92,11 @@ class DrawingAreaProxy {
   WebPageProxy* m_webPageProxy;
 
   WebCore::IntSize m_size;
+
+ private:
+  // CoreIPC message handlers.
+  // FIXME: These should be pure virtual.
+  virtual void didSetSize() {}
 };
 
 }  // namespace WebKit

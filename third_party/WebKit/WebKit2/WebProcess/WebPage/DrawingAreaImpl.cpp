@@ -25,6 +25,9 @@
 
 #include "DrawingAreaImpl.h"
 
+#include "DrawingAreaProxyMessages.h"
+#include "WebPage.h"
+
 #ifndef __APPLE__
 #error "This drawing area is not ready for use by other ports yet."
 #endif
@@ -65,6 +68,10 @@ void DrawingAreaImpl::didReceiveMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID,
                                         CoreIPC::ArgumentDecoder*) {}
 
-void DrawingAreaImpl::setSize(const IntSize& size) {}
+void DrawingAreaImpl::setSize(const IntSize& size) {
+  // FIXME: Actually do something.
+
+  m_webPage->send(Messages::DrawingAreaProxy::DidSetSize());
+}
 
 }  // namespace WebKit
