@@ -154,6 +154,7 @@ class InspectorDOMAgent : public EventListener {
   void removeDOMBreakpoint(long nodeId, long type);
 
  private:
+  void startListeningFrameDocument(Node* frameOwnerNode);
   void startListening(Document* document);
   void stopListening(Document* document);
 
