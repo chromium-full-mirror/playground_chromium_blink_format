@@ -37,7 +37,9 @@ PassOwnPtr<BackingStore> BackingStore::create(const IntSize& size) {
   return adoptPtr(new BackingStore(size));
 }
 
-BackingStore::BackingStore(const IntSize& size) : m_size(size) {}
+BackingStore::BackingStore(const IntSize& size) : m_size(size) {
+  ASSERT(!m_size.isEmpty());
+}
 
 BackingStore::~BackingStore() {}
 
