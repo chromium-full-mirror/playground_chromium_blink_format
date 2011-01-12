@@ -106,6 +106,7 @@ void RenderThemeGtk::platformInit() {}
 
 RenderThemeGtk::~RenderThemeGtk() {}
 
+#if ENABLE(VIDEO)
 void RenderThemeGtk::initMediaColors() {
   GdkRGBA color;
   GtkStyleContext* containerContext = getStyleContext(GTK_TYPE_CONTAINER);
@@ -120,6 +121,7 @@ void RenderThemeGtk::initMediaColors() {
                                          GTK_STATE_FLAG_SELECTED, &color);
   m_sliderThumbColor = color;
 }
+#endif
 
 static void adjustRectForFocus(GtkStyleContext* context, IntRect& rect) {
   gint focusWidth, focusPad;
