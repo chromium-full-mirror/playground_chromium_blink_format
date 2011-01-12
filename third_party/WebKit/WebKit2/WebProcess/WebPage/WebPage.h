@@ -347,6 +347,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void replaceSelectionWithText(WebCore::Frame*, const String&);
 
+  bool mainFrameHasCustomRepresentation() const;
+
  private:
   WebPage(uint64_t pageID, const WebPageCreationParameters&);
 

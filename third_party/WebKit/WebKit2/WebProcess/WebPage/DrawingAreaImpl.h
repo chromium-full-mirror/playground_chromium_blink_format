@@ -32,6 +32,8 @@
 
 namespace WebKit {
 
+struct UpdateInfo;
+
 class DrawingAreaImpl : public DrawingArea {
  public:
   static PassRefPtr<DrawingAreaImpl> create(DrawingAreaInfo::Identifier,
@@ -60,6 +62,7 @@ class DrawingAreaImpl : public DrawingArea {
 
   void scheduleDisplay();
   void display();
+  void display(UpdateInfo&);
 
   Region m_dirtyRegion;
 
