@@ -85,7 +85,9 @@ class QWEBKIT_EXPORT QWebSettings {
     DefaultFrameIconGraphic,
     TextAreaSizeGripCornerGraphic,
     DeleteButtonGraphic,
-    InputSpeechButtonGraphic
+    InputSpeechButtonGraphic,
+    SearchCancelButtonGraphic,
+    SearchCancelButtonPressedGraphic
   };
   enum FontSize {
     MinimumFontSize,
