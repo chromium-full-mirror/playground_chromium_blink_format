@@ -66,6 +66,9 @@ class DrawingBuffer : public RefCounted<DrawingBuffer> {
   // to prevent invalid accesses to the resources.
   void clear();
 
+  // Create the depth/stencil and multisample buffers, if needed.
+  void createSecondaryBuffers();
+
   // Copies the multisample color buffer to the normal color buffer and leaves
   // m_fbo bound
   void commit(long x = 0, long y = 0, long width = -1, long height = -1);
@@ -100,7 +103,10 @@ class DrawingBuffer : public RefCounted<DrawingBuffer> {
  private:
   static PassRefPtr<DrawingBuffer> create(GraphicsContext3D*, const IntSize&);
 
-  DrawingBuffer(GraphicsContext3D*, const IntSize&);
+  DrawingBuffer(GraphicsContext3D*,
+                const IntSize&,
+                bool multisampleExtensionSupported,
+                bool packedDepthStencilExtensionSupported);
 
   // Platform specific function called after reset() so each platform can do
   // extra work if needed
@@ -109,6 +115,7 @@ class DrawingBuffer : public RefCounted<DrawingBuffer> {
   RefPtr<GraphicsContext3D> m_context;
   IntSize m_size;
   bool m_multisampleExtensionSupported;
+  bool m_packedDepthStencilExtensionSupported;
   Platform3DObject m_fbo;
   Platform3DObject m_colorBuffer;
   Platform3DObject m_depthStencilBuffer;
