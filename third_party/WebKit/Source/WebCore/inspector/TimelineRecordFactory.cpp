@@ -137,13 +137,11 @@ TimelineRecordFactory::createScheduleResourceRequestData(const String& url) {
 PassRefPtr<InspectorObject>
 TimelineRecordFactory::createResourceSendRequestData(
     unsigned long identifier,
-    bool isMainResource,
     const ResourceRequest& request) {
   RefPtr<InspectorObject> data = InspectorObject::create();
   data->setNumber("identifier", identifier);
   data->setString("url", request.url().string());
   data->setString("requestMethod", request.httpMethod());
-  data->setBoolean("isMainResource", isMainResource);
   return data.release();
 }
 

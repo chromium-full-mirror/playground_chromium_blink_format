@@ -105,6 +105,7 @@ class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
 
  private:
   WebCore::InspectorController* inspectorController();
+  WebCore::Frame* mainFrame();
 
   int m_hostId;
   WebDevToolsAgentClient* m_client;

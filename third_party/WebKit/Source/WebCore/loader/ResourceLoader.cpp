@@ -417,11 +417,7 @@ void ResourceLoader::didReceiveResponse(ResourceHandle*,
           this, response))
     return;
 #endif
-  InspectorInstrumentationCookie cookie =
-      InspectorInstrumentation::willReceiveResourceResponse(
-          m_frame.get(), identifier(), response);
   didReceiveResponse(response);
-  InspectorInstrumentation::didReceiveResourceResponse(cookie);
 }
 
 void ResourceLoader::didReceiveData(ResourceHandle*,

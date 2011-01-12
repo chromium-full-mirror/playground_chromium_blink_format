@@ -82,7 +82,8 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
 
   void identifierForInitialRequest(unsigned long identifier,
                                    const KURL&,
-                                   DocumentLoader*);
+                                   DocumentLoader*,
+                                   bool isMainResource);
   void willSendRequest(unsigned long identifier,
                        ResourceRequest&,
                        const ResourceResponse& redirectResponse);

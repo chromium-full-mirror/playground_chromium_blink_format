@@ -38,6 +38,7 @@
 #include "InspectorController.h"
 #include "InspectorFrontend.h"
 #include "InspectorValues.h"
+#include "NetworkStateNotifier.h"
 #include "Page.h"
 #include "ResourceResponse.h"
 
@@ -48,18 +49,15 @@ InspectorApplicationCacheAgent::InspectorApplicationCacheAgent(
     InspectorFrontend* frontend)
     : m_inspectorController(inspectorController), m_frontend(frontend) {}
 
-void InspectorApplicationCacheAgent::didReceiveManifestResponse(
-    unsigned long identifier,
-    const ResourceResponse& response) {
-  m_inspectorController->didReceiveResponse(identifier, 0, response);
-}
-
 void InspectorApplicationCacheAgent::updateApplicationCacheStatus(
-    ApplicationCacheHost::Status status) {
+    Frame* frame) {
+  ApplicationCacheHost::Status status =
+      frame->loader()->documentLoader()->applicationCacheHost()->status();
   m_frontend->updateApplicationCacheStatus(status);
 }
 
-void InspectorApplicationCacheAgent::updateNetworkState(bool isNowOnline) {
+void InspectorApplicationCacheAgent::networkStateChanged() {
+  bool isNowOnline = networkStateNotifier().onLine();
   m_frontend->updateNetworkState(isNowOnline);
 }
 

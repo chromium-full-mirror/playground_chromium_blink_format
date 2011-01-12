@@ -36,7 +36,7 @@
 #include "Frame.h"
 #include "FrameLoader.h"
 #include "FrameLoaderClient.h"
-#include "InspectorController.h"
+#include "InspectorInstrumentation.h"
 #include "Page.h"
 #include "ProgressTracker.h"
 #include "ResourceLoader.h"
@@ -107,10 +107,8 @@ void ResourceLoadNotifier::didFailToLoad(ResourceLoader* loader,
     m_frame->loader()->client()->dispatchDidFailLoading(
         loader->documentLoader(), loader->identifier(), error);
 
-#if ENABLE(INSPECTOR)
-  if (Page* page = m_frame->page())
-    page->inspectorController()->didFailLoading(loader->identifier(), error);
-#endif
+  InspectorInstrumentation::didFailLoading(m_frame, loader->identifier(),
+                                           error);
 }
 
 void ResourceLoadNotifier::assignIdentifierToInitialRequest(
@@ -120,11 +118,8 @@ void ResourceLoadNotifier::assignIdentifierToInitialRequest(
   m_frame->loader()->client()->assignIdentifierToInitialRequest(
       identifier, loader, request);
 
-#if ENABLE(INSPECTOR)
-  if (Page* page = m_frame->page())
-    page->inspectorController()->identifierForInitialRequest(identifier, loader,
-                                                             request);
-#endif
+  InspectorInstrumentation::identifierForInitialRequest(m_frame, identifier,
+                                                        loader, request);
 }
 
 void ResourceLoadNotifier::dispatchWillSendRequest(
@@ -143,11 +138,8 @@ void ResourceLoadNotifier::dispatchWillSendRequest(
   if (!request.isNull() && oldRequestURL != request.url().string().impl())
     m_frame->loader()->documentLoader()->didTellClientAboutLoad(request.url());
 
-#if ENABLE(INSPECTOR)
-  if (Page* page = m_frame->page())
-    page->inspectorController()->willSendRequest(identifier, request,
-                                                 redirectResponse);
-#endif
+  InspectorInstrumentation::willSendRequest(m_frame, identifier, request,
+                                            redirectResponse);
 
   // Report WebTiming for all frames.
   if (loader && !request.isNull() && request.url() == loader->requestURL())
@@ -158,13 +150,13 @@ void ResourceLoadNotifier::dispatchDidReceiveResponse(
     DocumentLoader* loader,
     unsigned long identifier,
     const ResourceResponse& r) {
+  InspectorInstrumentationCookie cookie =
+      InspectorInstrumentation::willReceiveResourceResponse(m_frame, identifier,
+                                                            r);
   m_frame->loader()->client()->dispatchDidReceiveResponse(loader, identifier,
                                                           r);
-
-#if ENABLE(INSPECTOR)
-  if (Page* page = m_frame->page())
-    page->inspectorController()->didReceiveResponse(identifier, loader, r);
-#endif
+  InspectorInstrumentation::didReceiveResourceResponse(cookie, identifier,
+                                                       loader, r);
 }
 
 void ResourceLoadNotifier::dispatchDidReceiveContentLength(
@@ -174,10 +166,8 @@ void ResourceLoadNotifier::dispatchDidReceiveContentLength(
   m_frame->loader()->client()->dispatchDidReceiveContentLength(
       loader, identifier, length);
 
-#if ENABLE(INSPECTOR)
-  if (Page* page = m_frame->page())
-    page->inspectorController()->didReceiveContentLength(identifier, length);
-#endif
+  InspectorInstrumentation::didReceiveContentLength(m_frame, identifier,
+                                                    length);
 }
 
 void ResourceLoadNotifier::dispatchDidFinishLoading(DocumentLoader* loader,
@@ -185,10 +175,7 @@ void ResourceLoadNotifier::dispatchDidFinishLoading(DocumentLoader* loader,
                                                     double finishTime) {
   m_frame->loader()->client()->dispatchDidFinishLoading(loader, identifier);
 
-#if ENABLE(INSPECTOR)
-  if (Page* page = m_frame->page())
-    page->inspectorController()->didFinishLoading(identifier, finishTime);
-#endif
+  InspectorInstrumentation::didFinishLoading(m_frame, identifier, finishTime);
 }
 
 void ResourceLoadNotifier::dispatchTransferLoadingResourceFromPage(

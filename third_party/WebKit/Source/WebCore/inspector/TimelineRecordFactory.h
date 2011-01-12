@@ -75,7 +75,6 @@ class TimelineRecordFactory {
 
   static PassRefPtr<InspectorObject> createResourceSendRequestData(
       unsigned long identifier,
-      bool isMainResource,
       const ResourceRequest&);
 
   static PassRefPtr<InspectorObject> createScheduleResourceRequestData(

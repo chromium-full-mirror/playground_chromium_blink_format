@@ -37,7 +37,7 @@
 #include "ActiveDOMObject.h"
 #include "CrossThreadTask.h"
 #include "Document.h"
-#include "InspectorController.h"
+#include "InspectorInstrumentation.h"
 #include "MessageEvent.h"
 #include "MessagePort.h"
 #include "NotImplemented.h"
@@ -346,12 +346,9 @@ void SharedWorkerScriptLoader::notifyFinished() {
     m_worker->dispatchEvent(
         Event::create(eventNames().errorEvent, false, true));
   else {
-#if ENABLE(INSPECTOR)
-    if (InspectorController* inspector =
-            m_worker->scriptExecutionContext()->inspectorController())
-      inspector->scriptImported(m_scriptLoader->identifier(),
-                                m_scriptLoader->script());
-#endif
+    InspectorInstrumentation::scriptImported(m_worker->scriptExecutionContext(),
+                                             m_scriptLoader->identifier(),
+                                             m_scriptLoader->script());
     DefaultSharedWorkerRepository::instance().workerScriptLoaded(
         *m_proxy,
         m_worker->scriptExecutionContext()->userAgent(m_scriptLoader->url()),
