@@ -1504,10 +1504,11 @@ PassRefPtr<Widget> FrameLoaderClientQt::createPlugin(
   QString urlStr(url.string());
   QUrl qurl = urlStr;
 
+  QObject* object = 0;
+
   if (mimeType == "application/x-qt-plugin" ||
       mimeType == "application/x-qt-styled-widget") {
-    QObject* object =
-        m_webFrame->page()->createPlugin(classid, qurl, params, values);
+    object = m_webFrame->page()->createPlugin(classid, qurl, params, values);
 #ifndef QT_NO_STYLE_STYLESHEET
     QWidget* widget = qobject_cast<QWidget*>(object);
     if (widget && mimeType == "application/x-qt-styled-widget") {
@@ -1527,50 +1528,51 @@ PassRefPtr<Widget> FrameLoaderClientQt::createPlugin(
       widget->setStyleSheet(styleSheet);
     }
 #endif  // QT_NO_STYLE_STYLESHEET
+  }
 
-    if (!object) {
-      QWebPluginFactory* factory = m_webFrame->page()->pluginFactory();
-      if (factory)
-        object = factory->create(mimeType, qurl, params, values);
+  if (!object) {
+    QWebPluginFactory* factory = m_webFrame->page()->pluginFactory();
+    if (factory)
+      object = factory->create(mimeType, qurl, params, values);
+  }
+
+  if (object) {
+    QWidget* widget = qobject_cast<QWidget*>(object);
+    if (widget) {
+      QWidget* parentWidget = 0;
+      if (m_webFrame->page()->d->client)
+        parentWidget = qobject_cast<QWidget*>(
+            m_webFrame->page()->d->client->pluginParent());
+      if (parentWidget)  // don't reparent to nothing (i.e. keep whatever parent
+                         // QWebPage::createPlugin() chose.
+        widget->setParent(parentWidget);
+      widget->hide();
+      RefPtr<QtPluginWidget> w = adoptRef(new QtPluginWidget());
+      w->setPlatformWidget(widget);
+      // Make sure it's invisible until properly placed into the layout
+      w->setFrameRect(IntRect(0, 0, 0, 0));
+      return w;
     }
 
-    if (object) {
-      if (QWidget* widget = qobject_cast<QWidget*>(object)) {
-        QWidget* parentWidget = 0;
-        if (m_webFrame->page()->d->client)
-          parentWidget = qobject_cast<QWidget*>(
-              m_webFrame->page()->d->client->pluginParent());
-        if (parentWidget)  // don't reparent to nothing (i.e. keep whatever
-                           // parent QWebPage::createPlugin() chose.
-          widget->setParent(parentWidget);
-        widget->hide();
-        RefPtr<QtPluginWidget> w = adoptRef(new QtPluginWidget());
-        w->setPlatformWidget(widget);
-        // Make sure it's invisible until properly placed into the layout
-        w->setFrameRect(IntRect(0, 0, 0, 0));
-        return w;
-      }
-
-      if (QGraphicsWidget* graphicsWidget =
-              qobject_cast<QGraphicsWidget*>(object)) {
-        QGraphicsObject* parentWidget = 0;
-        if (m_webFrame->page()->d->client)
-          parentWidget = qobject_cast<QGraphicsObject*>(
-              m_webFrame->page()->d->client->pluginParent());
-        graphicsWidget->hide();
-        if (parentWidget)  // don't reparent to nothing (i.e. keep whatever
-                           // parent QWebPage::createPlugin() chose.
-          graphicsWidget->setParentItem(parentWidget);
-        RefPtr<QtPluginGraphicsWidget> w =
-            QtPluginGraphicsWidget::create(graphicsWidget);
-        // Make sure it's invisible until properly placed into the layout
-        w->setFrameRect(IntRect(0, 0, 0, 0));
-        return w;
-      }
-
-      // FIXME: make things work for widgetless plugins as well
-      delete object;
+    QGraphicsWidget* graphicsWidget = qobject_cast<QGraphicsWidget*>(object);
+    if (graphicsWidget) {
+      QGraphicsObject* parentWidget = 0;
+      if (m_webFrame->page()->d->client)
+        parentWidget = qobject_cast<QGraphicsObject*>(
+            m_webFrame->page()->d->client->pluginParent());
+      graphicsWidget->hide();
+      if (parentWidget)  // don't reparent to nothing (i.e. keep whatever parent
+                         // QWebPage::createPlugin() chose.
+        graphicsWidget->setParentItem(parentWidget);
+      RefPtr<QtPluginGraphicsWidget> w =
+          QtPluginGraphicsWidget::create(graphicsWidget);
+      // Make sure it's invisible until properly placed into the layout
+      w->setFrameRect(IntRect(0, 0, 0, 0));
+      return w;
     }
+
+    // FIXME: make things work for widgetless plugins as well
+    delete object;
   }
 #if ENABLE(NETSCAPE_PLUGIN_API)
   else {  // NPAPI Plugins
