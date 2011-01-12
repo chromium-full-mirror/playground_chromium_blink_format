@@ -190,6 +190,9 @@ class CSSParser {
   bool parseDeprecatedGradient(RefPtr<CSSValue>&);
   bool parseLinearGradient(RefPtr<CSSValue>&, CSSGradientRepeat repeating);
   bool parseRadialGradient(RefPtr<CSSValue>&, CSSGradientRepeat repeating);
+  bool parseGradientColorStops(CSSParserValueList*,
+                               CSSGradientValue*,
+                               bool expectComma);
 
   PassRefPtr<CSSValueList> parseTransform();
   bool parseTransformOrigin(int propId,
