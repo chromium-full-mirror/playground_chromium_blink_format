@@ -26,12 +26,15 @@
 #include "DrawingAreaProxyImpl.h"
 
 #include "DrawingAreaMessages.h"
+#include "UpdateInfo.h"
 #include "WebPageProxy.h"
 #include "WebProcessProxy.h"
 
 #ifndef __APPLE__
 #error "This drawing area is not ready for use by other ports yet."
 #endif
+
+using namespace WebCore;
 
 namespace WebKit {
 
@@ -44,6 +47,14 @@ DrawingAreaProxyImpl::DrawingAreaProxyImpl(WebPageProxy* webPageProxy)
     : DrawingAreaProxy(DrawingAreaInfo::Impl, webPageProxy) {}
 
 DrawingAreaProxyImpl::~DrawingAreaProxyImpl() {}
+
+void DrawingAreaProxyImpl::paint(BackingStore::PlatformGraphicsContext context,
+                                 const IntRect& rect) {
+  if (!m_backingStore)
+    return;
+
+  m_backingStore->paint(context, rect);
+}
 
 void DrawingAreaProxyImpl::didReceiveMessage(CoreIPC::Connection*,
                                              CoreIPC::MessageID,
@@ -80,14 +91,24 @@ void DrawingAreaProxyImpl::detachCompositingContext() {
   ASSERT_NOT_REACHED();
 }
 
-void DrawingAreaProxyImpl::update(const UpdateInfo&) {
-  // FIXME: Incorporate the update.
+void DrawingAreaProxyImpl::update(const UpdateInfo& updateInfo) {
+  // FIXME: Handle the case where the view is hidden.
 
+  incorporateUpdate(updateInfo);
   m_webPageProxy->process()->send(Messages::DrawingArea::DidUpdate(),
                                   m_webPageProxy->pageID());
 }
 
 void DrawingAreaProxyImpl::didSetSize() {}
+
+void DrawingAreaProxyImpl::incorporateUpdate(const UpdateInfo& updateInfo) {
+  // FIXME: Check for the update bounds being empty here.
+
+  if (!m_backingStore)
+    m_backingStore = BackingStore::create(m_webPageProxy, updateInfo.viewSize);
+
+  m_backingStore->incorporateUpdate(updateInfo);
+}
 
 void DrawingAreaProxyImpl::sendSetSize() {
   if (!m_webPageProxy->isValid())
