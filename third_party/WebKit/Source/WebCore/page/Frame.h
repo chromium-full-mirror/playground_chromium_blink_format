@@ -237,6 +237,8 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
                                  UserScriptInjectionTime);
   void lifeSupportTimerFired(Timer<Frame>*);
 
+  void updateContentsScale(float);
+
   HashSet<FrameDestructionObserver*> m_destructionObservers;
 
   Page* m_page;

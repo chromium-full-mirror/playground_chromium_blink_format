@@ -711,6 +711,8 @@ class RenderLayer : public ScrollbarClient {
   }
 #endif
 
+  void updateContentsScale(float);
+
  private:
   friend class RenderLayerBacking;
   friend class RenderLayerCompositor;

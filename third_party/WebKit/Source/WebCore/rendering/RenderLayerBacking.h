@@ -163,6 +163,8 @@ class RenderLayerBacking : public GraphicsLayerClient, public Noncopyable {
   // For informative purposes only.
   CompositingLayerType compositingLayerType() const;
 
+  void updateContentsScale(float);
+
  private:
   void createGraphicsLayer();
   void destroyGraphicsLayer();

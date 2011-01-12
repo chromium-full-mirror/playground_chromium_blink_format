@@ -338,6 +338,13 @@ class GraphicsLayer {
   // For hosting this GraphicsLayer in a native layer hierarchy.
   virtual PlatformLayer* platformLayer() const { return 0; }
 
+  // Change the scale at which the contents are rendered. Note that
+  // contentsScale may not return
+  // the same value passed to setContentsScale(), because of clamping and
+  // hysteresis.
+  virtual float contentsScale() const = 0;
+  virtual void setContentsScale(float) = 0;
+
   void dumpLayer(TextStream&,
                  int indent = 0,
                  LayerTreeAsTextBehavior = LayerTreeAsTextBehaviorNormal) const;
