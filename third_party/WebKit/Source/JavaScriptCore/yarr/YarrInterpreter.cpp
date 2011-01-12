@@ -27,7 +27,7 @@
 #include "config.h"
 #include "YarrInterpreter.h"
 
-#include "YarrPattern.h"
+#include "Yarr.h"
 #include <wtf/BumpPointerAllocator.h>
 
 #ifndef NDEBUG
