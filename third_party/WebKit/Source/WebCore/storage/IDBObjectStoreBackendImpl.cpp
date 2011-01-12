@@ -211,6 +211,11 @@ void IDBObjectStoreBackendImpl::put(
     PassRefPtr<IDBCallbacks> prpCallbacks,
     IDBTransactionBackendInterface* transactionPtr,
     ExceptionCode& ec) {
+  if (transactionPtr->mode() == IDBTransaction::READ_ONLY) {
+    ec = IDBDatabaseException::READ_ONLY_ERR;
+    return;
+  }
+
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<SerializedScriptValue> value = prpValue;
   RefPtr<IDBKey> key = prpKey;
@@ -353,9 +358,15 @@ void IDBObjectStoreBackendImpl::deleteFunction(
     PassRefPtr<IDBCallbacks> prpCallbacks,
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
+  if (transaction->mode() == IDBTransaction::READ_ONLY) {
+    ec = IDBDatabaseException::READ_ONLY_ERR;
+    return;
+  }
+
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBKey> key = prpKey;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
+
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBObjectStoreBackendImpl::deleteInternal,
                              objectStore, key, callbacks)))
@@ -489,6 +500,11 @@ void IDBObjectStoreBackendImpl::deleteIndex(
     const String& name,
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
+  if (transaction->mode() != IDBTransaction::VERSION_CHANGE) {
+    ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+    return;
+  }
+
   RefPtr<IDBIndexBackendImpl> index = m_indexes.get(name);
   if (!index) {
     ec = IDBDatabaseException::NOT_FOUND_ERR;
