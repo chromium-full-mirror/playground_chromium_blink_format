@@ -161,7 +161,7 @@ void WebPageProxy::restoreFromSessionStateData(WebData* webData) {
     process()->registerNewWebBackForwardListItem(entries[i].get());
 
   process()->send(
-      Messages::WebPage::RestoreSession(SessionState(
+      Messages::WebPage::RestoreSessionAndNavigateToCurrentItem(SessionState(
           m_backForwardList->entries(), m_backForwardList->currentIndex())),
       m_pageID);
 }

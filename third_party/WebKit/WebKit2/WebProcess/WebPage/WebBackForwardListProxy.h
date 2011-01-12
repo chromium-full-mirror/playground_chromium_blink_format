@@ -44,6 +44,7 @@ class WebBackForwardListProxy : public WebCore::BackForwardList {
 
   static void addItemFromUIProcess(uint64_t itemID,
                                    PassRefPtr<WebCore::HistoryItem>);
+  static void setHighestItemIDFromUIProcess(uint64_t itemID);
 
   void clear();
 

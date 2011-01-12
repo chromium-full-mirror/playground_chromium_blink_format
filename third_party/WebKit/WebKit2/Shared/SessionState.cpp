@@ -51,6 +51,12 @@ SessionState::SessionState(const BackForwardListItemVector& list,
                            uint32_t currentIndex)
     : m_list(list), m_currentIndex(currentIndex) {}
 
+bool SessionState::isEmpty() const {
+  // Because this might change later, callers should use this instead of
+  // calling list().isEmpty() directly themselves.
+  return m_list.isEmpty();
+}
+
 void SessionState::encode(CoreIPC::ArgumentEncoder* encoder) const {
   encoder->encode(m_list);
   encoder->encode(m_currentIndex);

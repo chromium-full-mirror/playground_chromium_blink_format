@@ -73,6 +73,8 @@ class WebBackForwardListItem : public APIObject {
   void encode(CoreIPC::ArgumentEncoder&) const;
   static PassRefPtr<WebBackForwardListItem> decode(CoreIPC::ArgumentDecoder&);
 
+  static uint64_t highedUsedItemID();
+
  private:
   WebBackForwardListItem(const String& originalURL,
                          const String& url,

@@ -137,7 +137,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void initializePolicyClient(const WKPagePolicyClient*);
   void initializeResourceLoadClient(const WKPageResourceLoadClient*);
   void initializeUIClient(const WKPageUIClient*);
-  void relaunch();
 
   void initializeWebPage();
 
@@ -515,6 +514,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void requestGeolocationPermissionForFrame(uint64_t geolocationID,
                                             uint64_t frameID,
                                             String originIdentifier);
+
+  void reattachToWebProcess();
+  void reattachToWebProcessWithItem(WebBackForwardListItem*);
 
 #if ENABLE(TILED_BACKING_STORE)
   void pageDidRequestScroll(const WebCore::IntSize&);
