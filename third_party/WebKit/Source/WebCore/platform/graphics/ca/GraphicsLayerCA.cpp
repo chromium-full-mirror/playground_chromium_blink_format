@@ -2128,7 +2128,7 @@ float GraphicsLayerCA::clampedContentsScaleForScale(float scale) const {
 
   // Avoid very slight scale changes that would be doing extra work for no
   // benefit
-  const float maxAllowableDelta = 0.05;
+  const float maxAllowableDelta = 0.05f;
 
   // Clamp
   float result = max(minScale, min(scale, maxScale));
