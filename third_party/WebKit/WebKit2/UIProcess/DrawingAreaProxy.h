@@ -36,6 +36,7 @@ class QPainter;
 namespace WebKit {
 
 class WebPageProxy;
+struct UpdateInfo;
 
 #if PLATFORM(MAC)
 typedef CGContextRef PlatformDrawingContext;
@@ -96,6 +97,7 @@ class DrawingAreaProxy {
  private:
   // CoreIPC message handlers.
   // FIXME: These should be pure virtual.
+  virtual void update(const UpdateInfo&) {}
   virtual void didSetSize() {}
 };
 

@@ -59,6 +59,7 @@ class DrawingAreaImpl : public DrawingArea {
 
   // CoreIPC message handlers.
   virtual void setSize(const WebCore::IntSize&);
+  virtual void didUpdate();
 
   void scheduleDisplay();
   void display();
