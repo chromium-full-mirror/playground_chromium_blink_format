@@ -98,8 +98,6 @@ PassRefPtr<Document> XSLTProcessor::createDocumentFromSource(
     frame->setDocument(result);
   }
 
-  result->open();
-
   RefPtr<TextResourceDecoder> decoder =
       TextResourceDecoder::create(sourceMIMEType);
   decoder->setEncoding(
@@ -107,8 +105,7 @@ PassRefPtr<Document> XSLTProcessor::createDocumentFromSource(
       TextResourceDecoder::EncodingFromXMLHeader);
   result->setDecoder(decoder.release());
 
-  result->write(documentSource);
-  result->close();
+  result->setContent(documentSource);
 
   return result.release();
 }

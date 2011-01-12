@@ -33,12 +33,8 @@ PassRefPtr<Document> DOMParser::parseFromString(const String& str,
 
   RefPtr<Document> doc =
       DOMImplementation::createDocument(contentType, 0, KURL(), false);
-
-  doc->open();
-  doc->write(str);
-  doc->finishParsing();
-  doc->close();
-
+  doc->setContent(str);
   return doc.release();
 }
-}
+
+}  // namespace WebCore
