@@ -262,23 +262,23 @@ void TestController::initialize(int argc, const char* argv[]) {
       0,  // didCommitLoadForFrame
       0,  // didFinishDocumentLoadForFrame
       didFinishLoadForFrame,
-      0,  // didFailLoadWithErrorForFrame
-      0,  // didSameDocumentNavigationForFrame
-      0,  // didReceiveTitleForFrame
-      0,  // didFirstLayoutForFrame
-      0,  // didFirstVisuallyNonEmptyLayoutForFrame
-      0,  // didRemoveFrameFromHierarchy
-      0,  // didDisplayInsecureContentForFrame
-      0,  // didRunInsecureContentForFrame
-      0,  // canAuthenticateAgainstProtectionSpaceInFrame
-      0,  // didReceiveAuthenticationChallengeInFrame
-      0,  // didStartProgress
-      0,  // didChangeProgress
-      0,  // didFinishProgress
-      0,  // didBecomeUnresponsive
-      0,  // didBecomeResponsive
-      0,  // processDidExit
-      0   // didChangeBackForwardList
+      0,                // didFailLoadWithErrorForFrame
+      0,                // didSameDocumentNavigationForFrame
+      0,                // didReceiveTitleForFrame
+      0,                // didFirstLayoutForFrame
+      0,                // didFirstVisuallyNonEmptyLayoutForFrame
+      0,                // didRemoveFrameFromHierarchy
+      0,                // didDisplayInsecureContentForFrame
+      0,                // didRunInsecureContentForFrame
+      0,                // canAuthenticateAgainstProtectionSpaceInFrame
+      0,                // didReceiveAuthenticationChallengeInFrame
+      0,                // didStartProgress
+      0,                // didChangeProgress
+      0,                // didFinishProgress
+      0,                // didBecomeUnresponsive
+      0,                // didBecomeResponsive
+      processDidCrash,  // processDidCrash
+      0                 // didChangeBackForwardList
   };
   WKPageSetPageLoaderClient(m_mainWebView->page(), &pageLoaderClient);
 }
@@ -421,6 +421,11 @@ void TestController::didFinishLoadForFrame(WKPageRef page,
       ->didFinishLoadForFrame(page, frame);
 }
 
+void TestController::processDidCrash(WKPageRef page, const void* clientInfo) {
+  static_cast<TestController*>(const_cast<void*>(clientInfo))
+      ->processDidCrash(page);
+}
+
 void TestController::didFinishLoadForFrame(WKPageRef page, WKFrameRef frame) {
   if (m_state != Resetting)
     return;
@@ -434,6 +439,11 @@ void TestController::didFinishLoadForFrame(WKPageRef page, WKFrameRef frame) {
 
   m_doneResetting = true;
   shared().notifyDone();
+}
+
+void TestController::processDidCrash(WKPageRef page) {
+  fputs("#CRASHED - WebProcess\n", stderr);
+  fflush(stderr);
 }
 
 }  // namespace WTR

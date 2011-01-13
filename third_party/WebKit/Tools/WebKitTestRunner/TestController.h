@@ -96,6 +96,9 @@ class TestController {
                                     const void*);
   void didFinishLoadForFrame(WKPageRef page, WKFrameRef frame);
 
+  static void processDidCrash(WKPageRef, const void* clientInfo);
+  void processDidCrash(WKPageRef);
+
   OwnPtr<TestInvocation> m_currentInvocation;
 
   bool m_dumpPixels;
