@@ -79,6 +79,17 @@ enum PlatformWheelEventGranularity {
   ScrollByPixelWheelEvent
 };
 
+#if PLATFORM(MAC)
+enum PlatformWheelEventPhase {
+  PlatformWheelEventPhaseNone = 0,
+  PlatformWheelEventPhaseBegan = 1 << 1,
+  PlatformWheelEventPhaseStationary = 1 << 2,
+  PlatformWheelEventPhaseChanged = 1 << 3,
+  PlatformWheelEventPhaseEnded = 1 << 4,
+  PlatformWheelEventPhaseCancelled = 1 << 5,
+};
+#endif
+
 class PlatformWheelEvent {
  public:
   PlatformWheelEvent()
@@ -91,7 +102,13 @@ class PlatformWheelEvent {
         m_shiftKey(false),
         m_ctrlKey(false),
         m_altKey(false),
-        m_metaKey(false) {}
+        m_metaKey(false)
+#if PLATFORM(MAC)
+        ,
+        m_phase(PlatformWheelEventPhaseNone)
+#endif
+  {
+  }
 
   const IntPoint& pos() const {
     return m_position;
@@ -138,8 +155,12 @@ class PlatformWheelEvent {
   PlatformWheelEvent(const Evas_Event_Mouse_Wheel*);
 #endif
 
-#if PLATFORM(MAC) && defined(__OBJC__)
+#if PLATFORM(MAC)
+#if defined(__OBJC__)
   PlatformWheelEvent(NSEvent*, NSView* windowView);
+#endif
+
+  PlatformWheelEventPhase phase() const { return m_phase; }
 #endif
 
 #if PLATFORM(QT)
@@ -174,6 +195,9 @@ class PlatformWheelEvent {
   bool m_ctrlKey;
   bool m_altKey;
   bool m_metaKey;
+#if PLATFORM(MAC)
+  PlatformWheelEventPhase m_phase;
+#endif
 };
 
 }  // namespace WebCore
