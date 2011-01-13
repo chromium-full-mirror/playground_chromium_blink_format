@@ -46,6 +46,7 @@ namespace WebCore {
 
 class Blob;
 class DOMFileSystemSync;
+class DOMURL;
 class Database;
 class DatabaseCallback;
 class DatabaseSync;
@@ -143,8 +144,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
   virtual bool isJSExecutionTerminated() const;
 
 #if ENABLE(BLOB)
-  String createObjectURL(Blob*);
-  void revokeObjectURL(const String&);
+  DOMURL* webkitURL() const;
 #endif
 
 #if ENABLE(FILE_SYSTEM)
@@ -215,6 +215,9 @@ class WorkerContext : public RefCounted<WorkerContext>,
 
 #if ENABLE_NOTIFICATIONS
   mutable RefPtr<NotificationCenter> m_notifications;
+#endif
+#if ENABLE(BLOB)
+  mutable RefPtr<DOMURL> m_domURL;
 #endif
   bool m_closing;
   bool m_reportingException;
