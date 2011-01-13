@@ -33,25 +33,19 @@ using namespace WebCore;
 namespace WebKit {
 
 void WebDragClient::willPerformDragDestinationAction(DragDestinationAction,
-                                                     DragData*) {
-  notImplemented();
-}
+                                                     DragData*) {}
 
 void WebDragClient::willPerformDragSourceAction(DragSourceAction,
                                                 const IntPoint&,
-                                                Clipboard*) {
-  notImplemented();
-}
+                                                Clipboard*) {}
 
 DragDestinationAction WebDragClient::actionMaskForDrag(DragData*) {
-  notImplemented();
-  return DragDestinationActionNone;
+  return DragDestinationActionAny;
 }
 
 DragSourceAction WebDragClient::dragSourceActionMaskForPoint(
     const IntPoint& windowPoint) {
-  notImplemented();
-  return DragSourceActionNone;
+  return DragSourceActionAny;
 }
 
 void WebDragClient::startDrag(DragImageRef,
@@ -59,9 +53,7 @@ void WebDragClient::startDrag(DragImageRef,
                               const IntPoint&,
                               Clipboard*,
                               Frame*,
-                              bool) {
-  notImplemented();
-}
+                              bool) {}
 
 DragImageRef WebDragClient::createDragImageForLink(KURL&,
                                                    const String&,

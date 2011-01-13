@@ -145,9 +145,10 @@ static PassRefPtr<DocumentFragment> documentFragmentFromDragData(
   return 0;
 }
 
-bool DragController::dragIsMove(SelectionController* selection) {
+bool DragController::dragIsMove(SelectionController* selection,
+                                DragData* dragData) {
   return m_documentUnderMouse == m_dragInitiator &&
-         selection->isContentEditable() && !isCopyKeyDown();
+         selection->isContentEditable() && !isCopyKeyDown(dragData);
 }
 
 // FIXME: This method is poorly named.  We're just clearing the selection from
@@ -357,8 +358,9 @@ bool DragController::tryDocumentDrag(DragData* dragData,
     }
 
     Frame* innerFrame = element->document()->frame();
-    operation = dragIsMove(innerFrame->selection()) ? DragOperationMove
-                                                    : DragOperationCopy;
+    operation = dragIsMove(innerFrame->selection(), dragData)
+                    ? DragOperationMove
+                    : DragOperationCopy;
     return true;
   }
   // If we're not over an editable region, make sure we're clearing any prior
@@ -485,7 +487,7 @@ bool DragController::concludeEditDrag(DragData* dragData) {
   CachedResourceLoader* cachedResourceLoader =
       range->ownerDocument()->cachedResourceLoader();
   cachedResourceLoader->setAllowStaleResources(true);
-  if (dragIsMove(innerFrame->selection()) ||
+  if (dragIsMove(innerFrame->selection(), dragData) ||
       dragCaret.isContentRichlyEditable()) {
     bool chosePlainText = false;
     RefPtr<DocumentFragment> fragment = documentFragmentFromDragData(
@@ -499,7 +501,7 @@ bool DragController::concludeEditDrag(DragData* dragData) {
 
     m_client->willPerformDragDestinationAction(DragDestinationActionEdit,
                                                dragData);
-    if (dragIsMove(innerFrame->selection())) {
+    if (dragIsMove(innerFrame->selection(), dragData)) {
       // NSTextView behavior is to always smart delete on moving a selection,
       // but only to smart insert if the selection granularity is word
       // granularity.

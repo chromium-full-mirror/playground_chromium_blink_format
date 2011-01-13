@@ -33,11 +33,24 @@ namespace WebCore {
 DragData::DragData(DragDataRef data,
                    const IntPoint& clientPosition,
                    const IntPoint& globalPosition,
-                   DragOperation sourceOperationMask)
+                   DragOperation sourceOperationMask,
+                   DragApplicationFlags flags)
     : m_clientPosition(clientPosition),
       m_globalPosition(globalPosition),
       m_platformDragData(data),
-      m_draggingSourceOperationMask(sourceOperationMask) {}
+      m_draggingSourceOperationMask(sourceOperationMask),
+      m_applicationFlags(flags) {}
+
+DragData::DragData(const String&,
+                   const IntPoint& clientPosition,
+                   const IntPoint& globalPosition,
+                   DragOperation sourceOperationMask,
+                   DragApplicationFlags flags)
+    : m_clientPosition(clientPosition),
+      m_globalPosition(globalPosition),
+      m_platformDragData(0),
+      m_draggingSourceOperationMask(sourceOperationMask),
+      m_applicationFlags(flags) {}
 #endif
 
 }  // namespace WebCore

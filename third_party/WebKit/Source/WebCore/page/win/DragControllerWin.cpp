@@ -52,7 +52,7 @@ DragOperation DragController::dragOperation(DragData* dragData) {
                                                         : DragOperationNone;
 }
 
-bool DragController::isCopyKeyDown() {
+bool DragController::isCopyKeyDown(DragData*) {
   return ::GetAsyncKeyState(VK_CONTROL);
 }
 
