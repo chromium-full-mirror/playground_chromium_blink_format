@@ -160,6 +160,7 @@ class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
   virtual WebString selectionAsMarkup() const;
   virtual bool selectWordAroundCaret();
   virtual int printBegin(const WebSize& pageSize,
+                         const WebNode& constrainToNode,
                          int printerDPI,
                          bool* useBrowserOverlays);
   virtual float printPage(int pageToPrint, WebCanvas*);
