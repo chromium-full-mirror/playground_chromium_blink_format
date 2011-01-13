@@ -3897,7 +3897,6 @@ bool RenderLayer::hasCompositedMask() const {
 
 bool RenderLayer::paintsWithTransform(PaintBehavior paintBehavior) const {
 #if USE(ACCELERATED_COMPOSITING)
-  ASSERT(backing());
   bool paintsToWindow = !isComposited() || backing()->paintingGoesToWindow();
 #else
   bool paintsToWindow = true;
