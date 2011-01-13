@@ -741,6 +741,21 @@ bool Node::hasNonEmptyBoundingBox() const {
   return false;
 }
 
+void Node::setDocumentRecursively(Document* document) {
+  // FIXME: To match Gecko, we should do this for nodes that are already in the
+  // document as well.
+  if (this->document() == document || this->inDocument())
+    return;
+
+  for (Node* node = this; node; node = node->traverseNextNode(this)) {
+    node->setDocument(document);
+    if (!node->isElementNode())
+      continue;
+    if (Node* shadow = toElement(node)->shadowRoot())
+      shadow->setDocumentRecursively(document);
+  }
+}
+
 inline void Node::setStyleChange(StyleChangeType changeType) {
   m_nodeFlags = (m_nodeFlags & ~StyleChangeMask) | changeType;
 }
@@ -1137,15 +1152,6 @@ static void checkAcceptChild(Node* newParent,
   }
 }
 
-static void transferOwnerDocument(Document* newDocument, Node* root) {
-  // FIXME: To match Gecko, we should do this for nodes that are already in the
-  // document as well.
-  if (root->document() != newDocument && !root->inDocument()) {
-    for (Node* node = root; node; node = node->traverseNextNode(root))
-      node->setDocument(newDocument);
-  }
-}
-
 void Node::checkReplaceChild(Node* newChild,
                              Node* oldChild,
                              ExceptionCode& ec) {
@@ -1158,7 +1164,7 @@ void Node::checkReplaceChild(Node* newChild,
     return;
   }
 
-  transferOwnerDocument(document(), newChild);
+  newChild->setDocumentRecursively(document());
 }
 
 void Node::checkAddChild(Node* newChild, ExceptionCode& ec) {
@@ -1171,7 +1177,7 @@ void Node::checkAddChild(Node* newChild, ExceptionCode& ec) {
     return;
   }
 
-  transferOwnerDocument(document(), newChild);
+  newChild->setDocumentRecursively(document());
 }
 
 bool Node::isDescendantOf(const Node* other) const {

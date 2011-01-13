@@ -739,6 +739,7 @@ class Node : public EventTarget,
   void markCachedNodeListsSlow(JSC::MarkStack&, JSC::JSGlobalData&);
 #endif
 
+  void setDocumentRecursively(Document*);
   void setStyleChange(StyleChangeType);
 
   // Used to share code between lazyAttach and setNeedsStyleRecalc.
