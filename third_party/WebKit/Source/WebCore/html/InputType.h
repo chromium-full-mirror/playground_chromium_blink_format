@@ -175,11 +175,6 @@ class InputType : public Noncopyable {
   virtual void accessKeyAction(bool sendToAnyElement);
   virtual bool canBeSuccessfulSubmitButton();
 
-  // Shadow tree handling
-
-  virtual void createShadowSubtree();
-  void destroyShadowSubtree();
-
   // Miscellaneous functions
 
   virtual bool rendererIsNeeded();
