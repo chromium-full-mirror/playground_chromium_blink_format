@@ -46,7 +46,7 @@ class BMPImageDecoder : public ImageDecoder {
   virtual String filenameExtension() const { return "bmp"; }
   virtual void setData(SharedBuffer*, bool allDataReceived);
   virtual bool isSizeAvailable();
-  virtual RGBA32Buffer* frameBufferAtIndex(size_t index);
+  virtual ImageFrame* frameBufferAtIndex(size_t index);
   // CAUTION: setFailed() deletes |m_reader|.  Be careful to avoid
   // accessing deleted memory, especially when calling this from inside
   // BMPImageReader!
