@@ -65,6 +65,8 @@ class DrawingAreaImpl : public DrawingArea {
   void display(UpdateInfo&);
 
   Region m_dirtyRegion;
+  WebCore::IntRect m_scrollRect;
+  WebCore::IntSize m_scrollDelta;
 
   // Whether we're waiting for a DidUpdate message. Used for throttling paints
   // so that the
