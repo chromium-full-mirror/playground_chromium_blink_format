@@ -665,6 +665,9 @@ _removeOriginAccessWhitelistEntryWithSourceOrigin:(NSString*)sourceOrigin
 - (void)_setUseFixedLayout:(BOOL)fixed;
 - (void)_setFixedLayoutSize:(NSSize)size;
 
+- (BOOL)_useFixedLayout;
+- (NSSize)_fixedLayoutSize;
+
 // Deprecated. Use the methods in pending public above instead.
 - (WebNSUInteger)markAllMatchesForText:(NSString*)string
                          caseSensitive:(BOOL)caseFlag
