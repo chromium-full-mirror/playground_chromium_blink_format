@@ -56,7 +56,6 @@ class InspectorState {
     consoleMessagesEnabled,
     userInitiatedProfiling,
     stickyBreakpoints,
-    injectedScriptSource,
     lastPropertyId
   };
 

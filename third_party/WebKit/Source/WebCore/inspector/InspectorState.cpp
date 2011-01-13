@@ -54,7 +54,6 @@ InspectorState::InspectorState(InspectorClient* client) : m_client(client) {
   registerBoolean(userInitiatedProfiling, false, "userInitiatedProfiling",
                   String());
   registerObject(stickyBreakpoints, String(), String());
-  registerString(injectedScriptSource, String(), String(), String());
 }
 
 void InspectorState::restoreFromInspectorCookie(const String& json) {
