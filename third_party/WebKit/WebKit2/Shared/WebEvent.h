@@ -203,7 +203,9 @@ class WebWheelEvent : public WebEvent {
   Granularity granularity() const {
     return static_cast<Granularity>(m_granularity);
   }
+#if PLATFORM(MAC)
   Phase phase() const { return static_cast<Phase>(m_phase); }
+#endif
 
   void encode(CoreIPC::ArgumentEncoder*) const;
   static bool decode(CoreIPC::ArgumentDecoder*, WebWheelEvent&);
