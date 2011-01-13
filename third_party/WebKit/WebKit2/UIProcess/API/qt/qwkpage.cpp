@@ -95,7 +95,6 @@ QWKPagePrivate::~QWKPagePrivate() {
 }
 
 void QWKPagePrivate::init(QGraphicsItem* view,
-                          const QSize& viewportSize,
                           PassOwnPtr<DrawingAreaProxy> proxy) {
   this->view = view;
   page->setDrawingArea(proxy);
