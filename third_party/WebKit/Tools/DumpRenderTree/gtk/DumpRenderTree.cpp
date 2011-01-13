@@ -443,7 +443,7 @@ static void resetDefaultsToConsistentValues() {
       "monospace-font-family", "Courier", "serif-font-family", "Times",
       "sans-serif-font-family", "Helvetica", "cursive-font-family", "cursive",
       "fantasy-font-family", "fantasy", "default-font-size", 16,
-      "default-monospace-font-size", 13, "minimum-font-size", 1,
+      "default-monospace-font-size", 13, "minimum-font-size", 0,
       "enable-caret-browsing", FALSE, "enable-page-cache", FALSE,
       "auto-resize-window", TRUE, "enable-java-applet", FALSE, "enable-plugins",
       TRUE, "enable-hyperlink-auditing", FALSE, "editing-behavior",
