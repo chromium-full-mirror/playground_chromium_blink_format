@@ -532,11 +532,11 @@ void PlatformCALayer::setTimeOffset(CFTimeInterval value) {
   setNeedsCommit();
 }
 
-float contentsScale() const {
+float PlatformCALayer::contentsScale() const {
   return 1;
 }
 
-void setContentsScale(float) {}
+void PlatformCALayer::setContentsScale(float) {}
 
 #ifndef NDEBUG
 static void printIndent(int indent) {
