@@ -28,6 +28,9 @@
 
 #include <QObject>
 #include <QUrl>
+#if defined(ENABLE_VIDEO) && ENABLE_VIDEO
+#include <QMediaPlayer>
+#endif
 
 class QWebSelectData {
  public:
@@ -105,6 +108,23 @@ class QWebTouchModifier : public QObject {
   virtual unsigned hitTestPaddingForTouch(const PaddingDirection) const = 0;
 };
 
+#if defined(ENABLE_VIDEO) && ENABLE_VIDEO
+class QWebFullScreenVideoHandler : public QObject {
+  Q_OBJECT
+ public:
+  QWebFullScreenVideoHandler() {}
+  virtual ~QWebFullScreenVideoHandler() {}
+  virtual bool requiresFullScreenForVideoPlayback() const = 0;
+
+ Q_SIGNALS:
+  void fullScreenClosed();
+
+ public Q_SLOTS:
+  virtual void enterFullScreen(QMediaPlayer*) = 0;
+  virtual void exitFullScreen() = 0;
+};
+#endif
+
 class QWebKitPlatformPlugin {
  public:
   virtual ~QWebKitPlatformPlugin() {}
@@ -113,7 +133,8 @@ class QWebKitPlatformPlugin {
     MultipleSelections,
     Notifications,
     Haptics,
-    TouchInteraction
+    TouchInteraction,
+    FullScreenVideoPlayer
   };
 
   virtual bool supportsExtension(Extension extension) const = 0;
@@ -122,7 +143,7 @@ class QWebKitPlatformPlugin {
 
 QT_BEGIN_NAMESPACE
 Q_DECLARE_INTERFACE(QWebKitPlatformPlugin,
-                    "com.nokia.Qt.WebKit.PlatformPlugin/1.6");
+                    "com.nokia.Qt.WebKit.PlatformPlugin/1.7");
 QT_END_NAMESPACE
 
 #endif  // QWEBKITPLATFORMPLUGIN_H

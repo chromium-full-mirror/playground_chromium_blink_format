@@ -76,18 +76,36 @@
 #include <qtooltip.h>
 #include <wtf/OwnPtr.h>
 
+#if ENABLE(VIDEO)
+#include "FullScreenVideoQt.h"
+#include "HTMLMediaElement.h"
+#include "HTMLNames.h"
+#include "HTMLVideoElement.h"
+#include "MediaPlayerPrivateQt.h"
+#endif
+
 namespace WebCore {
 
 bool ChromeClientQt::dumpVisitedLinksCallbacks = false;
 
 ChromeClientQt::ChromeClientQt(QWebPage* webPage)
-    : m_webPage(webPage), m_eventLoop(0) {
+    : m_webPage(webPage),
+      m_eventLoop(0)
+#if ENABLE(VIDEO)
+      ,
+      m_fullScreenVideo(0)
+#endif
+{
   toolBarsVisible = statusBarVisible = menuBarVisible = true;
 }
 
 ChromeClientQt::~ChromeClientQt() {
   if (m_eventLoop)
     m_eventLoop->exit();
+
+#if ENABLE(VIDEO)
+  delete m_fullScreenVideo;
+#endif
 }
 
 void ChromeClientQt::setWindowRect(const FloatRect& rect) {
@@ -630,6 +648,49 @@ IntRect ChromeClientQt::visibleRectForTiledBackingStore() const {
 
   return enclosingIntRect(
       FloatRect(platformPageClient()->graphicsItemVisibleRect()));
+}
+#endif
+
+#if ENABLE(VIDEO)
+FullScreenVideoQt* ChromeClientQt::fullScreenVideo() {
+  if (!m_fullScreenVideo)
+    m_fullScreenVideo = new FullScreenVideoQt(this);
+  return m_fullScreenVideo;
+}
+
+bool ChromeClientQt::supportsFullscreenForNode(const Node* node) {
+  ASSERT(node);
+  return node->hasTagName(HTMLNames::videoTag) && fullScreenVideo()->isValid();
+}
+
+bool ChromeClientQt::requiresFullscreenForVideoPlayback() {
+  return fullScreenVideo()->requiresFullScreenForVideoPlayback();
+}
+
+void ChromeClientQt::enterFullscreenForNode(Node* node) {
+  ASSERT(node && node->hasTagName(HTMLNames::videoTag));
+
+  HTMLVideoElement* videoElement = static_cast<HTMLVideoElement*>(node);
+  PlatformMedia platformMedia = videoElement->platformMedia();
+
+  ASSERT(platformMedia.type == PlatformMedia::QtMediaPlayerType);
+  if (platformMedia.type != PlatformMedia::QtMediaPlayerType)
+    return;
+
+  fullScreenVideo()->enterFullScreenForNode(node);
+}
+
+void ChromeClientQt::exitFullscreenForNode(Node* node) {
+  ASSERT(node && node->hasTagName(HTMLNames::videoTag));
+
+  HTMLVideoElement* videoElement = static_cast<HTMLVideoElement*>(node);
+  PlatformMedia platformMedia = videoElement->platformMedia();
+
+  ASSERT(platformMedia.type == PlatformMedia::QtMediaPlayerType);
+  if (platformMedia.type != PlatformMedia::QtMediaPlayerType)
+    return;
+
+  fullScreenVideo()->exitFullScreenForNode(node);
 }
 #endif
 

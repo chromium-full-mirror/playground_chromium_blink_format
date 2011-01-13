@@ -50,6 +50,7 @@ class Page;
 struct FrameLoadRequest;
 class QtAbstractWebPopup;
 struct ViewportArguments;
+class FullScreenVideoQt;
 
 class ChromeClientQt : public ChromeClient {
  public:
@@ -176,6 +177,14 @@ class ChromeClientQt : public ChromeClient {
   virtual void needTouchEvents(bool) {}
 #endif
 
+#if ENABLE(VIDEO)
+  virtual bool supportsFullscreenForNode(const Node*);
+  virtual void enterFullscreenForNode(Node*);
+  virtual void exitFullscreenForNode(Node*);
+  virtual bool requiresFullscreenForVideoPlayback();
+  FullScreenVideoQt* fullScreenVideo();
+#endif
+
   virtual void runOpenPanel(Frame*, PassRefPtr<FileChooser>);
   virtual void chooseIconForFiles(const Vector<String>&, FileChooser*);
 
@@ -209,6 +218,10 @@ class ChromeClientQt : public ChromeClient {
   bool statusBarVisible;
   bool menuBarVisible;
   QEventLoop* m_eventLoop;
+
+#if ENABLE(VIDEO)
+  FullScreenVideoQt* m_fullScreenVideo;
+#endif
 
   static bool dumpVisitedLinksCallbacks;
 
