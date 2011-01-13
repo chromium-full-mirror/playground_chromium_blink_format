@@ -109,7 +109,7 @@ void ApplyBlockElementCommand::formatSelection(
     RefPtr<Element> placeholder = createBreakElement(document());
     appendNode(placeholder, blockquote);
     setEndingSelection(
-        VisibleSelection(Position(placeholder.get(), 0), DOWNSTREAM));
+        VisibleSelection(positionBeforeNode(placeholder.get()), DOWNSTREAM));
     return;
   }
 
