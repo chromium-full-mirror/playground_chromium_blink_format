@@ -463,6 +463,10 @@ void WebPageProxy::setDrawsTransparentBackground(
                     m_pageID);
 }
 
+void WebPageProxy::setViewNeedsDisplay(const IntRect& rect) {
+  m_pageClient->setViewNeedsDisplay(rect);
+}
+
 void WebPageProxy::viewStateDidChange(ViewStateFlags flags) {
   if (!isValid())
     return;
@@ -2285,6 +2289,8 @@ void WebPageProxy::processDidCrash() {
     m_urlAtProcessExit = m_mainFrame->url();
 
   m_mainFrame = 0;
+
+  m_drawingArea = nullptr;
 
 #if ENABLE(INSPECTOR)
   if (m_inspector) {

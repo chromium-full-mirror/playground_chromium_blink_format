@@ -176,6 +176,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void setInitialFocus(bool);
   void setWindowResizerSize(const WebCore::IntSize&);
 
+  void setViewNeedsDisplay(const WebCore::IntRect&);
+
   enum {
     ViewWindowIsActive = 1 << 0,
     ViewIsFocused = 1 << 1,
