@@ -1490,7 +1490,8 @@ class TCMalloc_PageHeap {
   dispatch_source_t m_scavengeTimer;
   bool m_scavengingSuspended;
 #elif OS(WINDOWS)
-  HANDLE m_scavengeQueueTimer;
+  static void CALLBACK scavengerTimerFired(void*,
+                                           BOOLEAN) HANDLE m_scavengeQueueTimer;
 #else
   static NO_RETURN_WITH_VALUE void* runScavengerThread(void*);
   NO_RETURN void scavengerThread();
@@ -1577,7 +1578,8 @@ ALWAYS_INLINE void TCMalloc_PageHeap::suspendScavenger() {
 
 #elif OS(WINDOWS)
 
-static void CALLBACK scavengerTimerFired(void* context, BOOLEAN) {
+static void CALLBACK TCMalloc_PageHeap::scavengerTimerFired(void* context,
+                                                            BOOLEAN) {
   static_cast<TCMalloc_PageHeap*>(context)->periodicScavenge();
 }
 
