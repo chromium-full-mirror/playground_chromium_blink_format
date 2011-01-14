@@ -58,6 +58,7 @@ class RenderBlock : public RenderBox {
   RenderObjectChildList* children() { return &m_children; }
 
   virtual void destroy();
+  bool beingDestroyed() const { return m_beingDestroyed; }
 
   // These two functions are overridden for inline-block.
   virtual int lineHeight(bool firstLine,
@@ -1046,7 +1047,8 @@ class RenderBlock : public RenderBox {
                                   // <div>Hello<br>world.</div> will have two
                                   // total lines for the <div>.
 
-  mutable int m_lineHeight;
+  mutable int m_lineHeight : 31;
+  bool m_beingDestroyed : 1;
 
   // RenderRubyBase objects need to be able to split and merge, moving their
   // children around
