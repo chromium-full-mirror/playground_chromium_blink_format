@@ -562,6 +562,30 @@ void FrameView::updateCompositingLayers() {
 #endif
 }
 
+void FrameView::syncCompositingStateForThisFrame() {
+  RenderView* view = m_frame->contentRenderer();
+  GraphicsLayer* rootLayer = view ? view->compositor()->rootPlatformLayer() : 0;
+  if (!rootLayer)
+    return;
+
+  rootLayer->syncCompositingState();
+
+#if ENABLE(FULLSCREEN_API)
+  // The fullScreenRenderer's graphicsLayer  has been re-parented, and the above
+  // recursive syncCompositingState
+  // call will not cause the subtree under it to repaint.  Explicitly call the
+  // syncCompositingState on
+  // the fullScreenRenderer's graphicsLayer here:
+  Document* document = m_frame->document();
+  if (isDocumentRunningFullScreenAnimation(document)) {
+    RenderLayerBacking* backing =
+        document->fullScreenRenderer()->layer()->backing();
+    if (GraphicsLayer* fullScreenLayer = backing->graphicsLayer())
+      fullScreenLayer->syncCompositingState();
+  }
+#endif
+}
+
 void FrameView::setNeedsOneShotDrawingSynchronization() {
   Page* page = frame() ? frame()->page() : 0;
   if (page)
@@ -650,24 +674,7 @@ bool FrameView::syncCompositingStateRecursive() {
   if (needsLayout())
     return false;
 
-  if (GraphicsLayer* rootLayer =
-          contentRenderer->compositor()->rootPlatformLayer())
-    rootLayer->syncCompositingState();
-
-#if ENABLE(FULLSCREEN_API)
-  // The fullScreenRenderer's graphicsLayer  has been re-parented, and the above
-  // recursive syncCompositingState
-  // call will not cause the subtree under it to repaint.  Explicitly call the
-  // syncCompositingState on
-  // the fullScreenRenderer's graphicsLayer here:
-  Document* document = m_frame->document();
-  if (isDocumentRunningFullScreenAnimation(document)) {
-    RenderLayerBacking* backing =
-        document->fullScreenRenderer()->layer()->backing();
-    if (GraphicsLayer* fullScreenLayer = backing->graphicsLayer())
-      fullScreenLayer->syncCompositingState();
-  }
-#endif
+  syncCompositingStateForThisFrame();
 
   bool allSubframesSynced = true;
   const HashSet<RefPtr<Widget>>* viewChildren = children();
@@ -2172,24 +2179,8 @@ void FrameView::paintContents(GraphicsContext* p, const IntRect& rect) {
     return;
 
 #if USE(ACCELERATED_COMPOSITING)
-  if (!p->paintingDisabled()) {
-    if (GraphicsLayer* rootLayer =
-            contentRenderer->compositor()->rootPlatformLayer())
-      rootLayer->syncCompositingState();
-#if ENABLE(FULLSCREEN_API)
-    // The fullScreenRenderer's graphicsLayer  has been re-parented, and the
-    // above recursive syncCompositingState
-    // call will not cause the subtree under it to repaint.  Explicitly call the
-    // syncCompositingState on
-    // the fullScreenRenderer's graphicsLayer here:
-    if (isDocumentRunningFullScreenAnimation(document)) {
-      RenderLayerBacking* backing =
-          document->fullScreenRenderer()->layer()->backing();
-      if (GraphicsLayer* fullScreenLayer = backing->graphicsLayer())
-        fullScreenLayer->syncCompositingState();
-    }
-#endif
-  }
+  if (!p->paintingDisabled())
+    syncCompositingStateForThisFrame();
 #endif
 
   PaintBehavior oldPaintBehavior = m_paintBehavior;
