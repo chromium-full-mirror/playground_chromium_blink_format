@@ -116,7 +116,7 @@ class InjectedBundlePage {
                                             const void*);
   static bool shouldLoadResourceForFrame(WKBundlePageRef,
                                          WKBundleFrameRef,
-                                         WKURLRef,
+                                         WKStringRef,
                                          const void*);
   void didStartProvisionalLoadForFrame(WKBundleFrameRef);
   void didReceiveServerRedirectForProvisionalLoadForFrame(WKBundleFrameRef);

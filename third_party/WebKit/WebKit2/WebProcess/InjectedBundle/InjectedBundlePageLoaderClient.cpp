@@ -228,12 +228,12 @@ void InjectedBundlePageLoaderClient::didRunInsecureContentForFrame(
 bool InjectedBundlePageLoaderClient::shouldLoadResourceForFrame(
     WebPage* page,
     WebFrame* frame,
-    const String& subResourceURL) {
+    const String& resourceURL) {
   if (!m_client.shouldLoadResourceForFrame)
     return true;
 
   return m_client.shouldLoadResourceForFrame(toAPI(page), toAPI(frame),
-                                             toURLRef(subResourceURL.impl()),
+                                             toAPI(resourceURL.impl()),
                                              m_client.clientInfo);
 }
 
