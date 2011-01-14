@@ -130,6 +130,10 @@ class HistoryItem : public RefCounted<HistoryItem> {
   const IntPoint& scrollPoint() const;
   void setScrollPoint(const IntPoint&);
   void clearScrollPoint();
+
+  float pageScaleFactor() const;
+  void setPageScaleFactor(float);
+
   const Vector<String>& documentState() const;
   void setDocumentState(const Vector<String>&);
   void clearDocumentState();
@@ -274,6 +278,7 @@ class HistoryItem : public RefCounted<HistoryItem> {
   bool m_lastVisitWasHTTPNonGet;
 
   IntPoint m_scrollPoint;
+  float m_pageScaleFactor;
   Vector<String> m_documentState;
 
   HistoryItemVector m_children;
