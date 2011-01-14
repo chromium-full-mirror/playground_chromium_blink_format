@@ -1350,7 +1350,10 @@ void Node::createRendererIfNeeded() {
   }
 #endif
 
-  if (parentRenderer && parentRenderer->canHaveChildren() &&
+  // FIXME: Ignoreing canHaveChildren() in a case of isShadowRoot() might be
+  // wrong.
+  // See https://bugs.webkit.org/show_bug.cgi?id=52423
+  if (parentRenderer && (parentRenderer->canHaveChildren() || isShadowRoot()) &&
       parent->childShouldCreateRenderer(this)) {
     RefPtr<RenderStyle> style = styleForRenderer();
     if (rendererIsNeeded(style.get())) {

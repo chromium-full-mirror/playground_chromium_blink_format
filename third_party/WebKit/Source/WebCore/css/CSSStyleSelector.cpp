@@ -1039,6 +1039,7 @@ bool CSSStyleSelector::canShareStyleWithElement(Node* n) const {
         (s->hovered() == m_element->hovered()) &&
         (s->active() == m_element->active()) &&
         (s->focused() == m_element->focused()) &&
+        (s->shadowPseudoId() == m_element->shadowPseudoId()) &&
         (s != s->document()->cssTarget() &&
          m_element != m_element->document()->cssTarget()) &&
         (s->fastGetAttribute(typeAttr) ==
