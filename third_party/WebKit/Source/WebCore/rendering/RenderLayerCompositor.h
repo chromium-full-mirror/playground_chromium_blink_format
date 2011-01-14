@@ -93,7 +93,11 @@ class RenderLayerCompositor : public GraphicsLayerClient {
     return m_compositingConsultsOverlap;
   }
 
-  void scheduleSync();
+  // GraphicsLayers buffer state, which gets pushed to the underlying platform
+  // layers
+  // at specific times.
+  void scheduleLayerFlush();
+  void flushPendingLayerChanges();
 
   // Rebuild the tree of compositing layers
   void updateCompositingLayers(
@@ -214,7 +218,9 @@ class RenderLayerCompositor : public GraphicsLayerClient {
  private:
   // GraphicsLayerClient Implementation
   virtual void notifyAnimationStarted(const GraphicsLayer*, double) {}
-  virtual void notifySyncRequired(const GraphicsLayer*) { scheduleSync(); }
+  virtual void notifySyncRequired(const GraphicsLayer*) {
+    scheduleLayerFlush();
+  }
   virtual void paintContents(const GraphicsLayer*,
                              GraphicsContext&,
                              GraphicsLayerPaintingPhase,
