@@ -104,7 +104,8 @@ class InspectorDebuggerAgent : public ScriptDebugListener, public Noncopyable {
   virtual void didParseSource(const String& sourceID,
                               const String& url,
                               const String& data,
-                              int firstLine,
+                              int lineOffset,
+                              int columnOffset,
                               ScriptWorldType);
   virtual void failedToParseSource(const String& url,
                                    const String& data,

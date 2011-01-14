@@ -472,6 +472,7 @@ void ScriptDebugServer::dispatchDidParseSource(ScriptDebugListener* listener,
       toWebCoreStringWithNullOrUndefinedCheck(
           object->Get(v8::String::New("source"))),
       object->Get(v8::String::New("lineOffset"))->ToInteger()->Value(),
+      object->Get(v8::String::New("columnOffset"))->ToInteger()->Value(),
       static_cast<ScriptWorldType>(
           object->Get(v8::String::New("scriptWorldType"))->Int32Value()));
 }

@@ -49,7 +49,7 @@ class ScriptSourceCode {
       : m_provider(StringSourceProvider::create(
             source,
             url.isNull() ? String() : url.string())),
-        m_code(m_provider, startPosition.m_line.oneBasedInt()),
+        m_code(m_provider, startPosition),
         m_url(url) {}
 
   ScriptSourceCode(CachedScript* cs)

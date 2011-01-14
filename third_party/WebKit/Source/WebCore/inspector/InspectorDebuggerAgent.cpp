@@ -216,10 +216,12 @@ PassRefPtr<InspectorValue> InspectorDebuggerAgent::currentCallFrames() {
 void InspectorDebuggerAgent::didParseSource(const String& sourceID,
                                             const String& url,
                                             const String& data,
-                                            int firstLine,
+                                            int lineOffset,
+                                            int columnOffset,
                                             ScriptWorldType worldType) {
   // Don't send script content to the front end until it's really needed.
-  m_frontend->parsedScriptSource(sourceID, url, "", firstLine, worldType);
+  m_frontend->parsedScriptSource(sourceID, url, lineOffset, columnOffset,
+                                 worldType);
 
   m_scriptIDToContent.set(sourceID, data);
 

@@ -46,7 +46,8 @@ class ScriptDebugListener {
   virtual void didParseSource(const String& sourceID,
                               const String& url,
                               const String& data,
-                              int firstLine,
+                              int lineOffset,
+                              int columnOffset,
                               ScriptWorldType) = 0;
   virtual void failedToParseSource(const String& url,
                                    const String& data,
