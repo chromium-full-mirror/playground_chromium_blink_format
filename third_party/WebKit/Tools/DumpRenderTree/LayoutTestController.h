@@ -31,6 +31,7 @@
 
 #include <JavaScriptCore/JSObjectRef.h>
 #include <JavaScriptCore/JSRetainPtr.h>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -49,6 +50,8 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
                         JSValueRef* exception);
 
   void addDisallowedURL(JSStringRef url);
+  void addURLToRedirect(std::string origin, std::string destination);
+  const std::string& redirectionDestinationForURL(std::string);
   void clearAllApplicationCaches();
   void clearAllDatabases();
   void clearBackForwardList();
@@ -513,6 +516,8 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
 
   // origins which have been granted desktop notification access
   std::vector<JSStringRef> m_desktopNotificationAllowedOrigins;
+
+  std::map<std::string, std::string> m_URLsToRedirect;
 
   static JSClassRef getJSClass();
   static JSStaticValue* staticValues();
