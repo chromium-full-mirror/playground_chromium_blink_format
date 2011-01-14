@@ -91,6 +91,8 @@ ConsoleMessage::ConsoleMessage(MessageSource s,
       m_repeatCount(1),
       m_requestId(identifier) {}
 
+ConsoleMessage::~ConsoleMessage() {}
+
 void ConsoleMessage::addToFrontend(InspectorFrontend* frontend,
                                    InjectedScriptHost* injectedScriptHost) {
   RefPtr<InspectorObject> jsonObj = InspectorObject::create();

@@ -66,6 +66,7 @@ class ConsoleMessage : public Noncopyable {
                  const String& m,
                  const String& responseUrl,
                  unsigned long identifier);
+  ~ConsoleMessage();
 
   void addToFrontend(InspectorFrontend*, InjectedScriptHost*);
   void updateRepeatCountInConsole(InspectorFrontend* frontend);

@@ -33,6 +33,7 @@
 #if ENABLE(JAVASCRIPT_DEBUGGER) && ENABLE(INSPECTOR)
 
 #include "Console.h"
+#include "InspectorConsoleAgent.h"
 #include "InspectorController.h"
 #include "InspectorFrontend.h"
 #include "InspectorValues.h"
@@ -94,9 +95,9 @@ void InspectorProfilerAgent::addProfileFinishedMessageToConsole(
   String message = makeString("Profile \"webkit-profile://", CPUProfileType,
                               '/', encodeWithURLEscapeSequences(title), '#',
                               String::number(profile->uid()), "\" finished.");
-  m_inspectorController->addMessageToConsole(JSMessageSource, LogMessageType,
-                                             LogMessageLevel, message,
-                                             lineNumber, sourceURL);
+  m_inspectorController->consoleAgent()->addMessageToConsole(
+      JSMessageSource, LogMessageType, LogMessageLevel, message, lineNumber,
+      sourceURL);
 }
 
 void InspectorProfilerAgent::addStartProfilingMessageToConsole(
@@ -106,9 +107,9 @@ void InspectorProfilerAgent::addStartProfilingMessageToConsole(
   String message =
       makeString("Profile \"webkit-profile://", CPUProfileType, '/',
                  encodeWithURLEscapeSequences(title), "#0\" started.");
-  m_inspectorController->addMessageToConsole(JSMessageSource, LogMessageType,
-                                             LogMessageLevel, message,
-                                             lineNumber, sourceURL);
+  m_inspectorController->consoleAgent()->addMessageToConsole(
+      JSMessageSource, LogMessageType, LogMessageLevel, message, lineNumber,
+      sourceURL);
 }
 
 PassRefPtr<InspectorObject> InspectorProfilerAgent::createProfileHeader(
