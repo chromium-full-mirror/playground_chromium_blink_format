@@ -1552,7 +1552,7 @@ void TCMalloc_PageHeap::initializeScavenger() {
   dispatch_source_set_event_handler(m_scavengeTimer, ^{
     periodicScavenge();
   });
-  m_scavengingSuspended = false;
+  m_scavengingSuspended = true;
 }
 
 ALWAYS_INLINE bool TCMalloc_PageHeap::isScavengerSuspended() {
