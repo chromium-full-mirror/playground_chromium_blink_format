@@ -392,7 +392,7 @@ inline InputFieldSpeechButtonElement::InputFieldSpeechButtonElement(
 
 InputFieldSpeechButtonElement::~InputFieldSpeechButtonElement() {
   SpeechInput* speech = speechInput();
-  if (speech) {  // Could be null when page is unloading.
+  if (speech && m_listenerId) {  // Could be null when page is unloading.
     if (m_state != Idle)
       speech->cancelRecognition(m_listenerId);
     speech->unregisterListener(m_listenerId);
@@ -428,6 +428,7 @@ void InputFieldSpeechButtonElement::defaultEventHandler(Event* event) {
     // finish our work
     // here, we take a temporary reference.
     RefPtr<HTMLInputElement> holdRef(input);
+    RefPtr<InputFieldSpeechButtonElement> holdRefButton(this);
     input->focus();
     input->select();
     event->setDefaultHandled();
@@ -498,10 +499,17 @@ void InputFieldSpeechButtonElement::setRecognitionResult(
   // finish our work
   // here, we take a temporary reference.
   RefPtr<HTMLInputElement> holdRef(input);
+  RefPtr<InputFieldSpeechButtonElement> holdRefButton(this);
   input->setValue(results.isEmpty() ? "" : results[0]->utterance());
   input->dispatchEvent(
       SpeechInputEvent::create(eventNames().webkitspeechchangeEvent, results));
-  renderer()->repaint();
+
+  // Check before accessing the renderer as the above event could have
+  // potentially turned off
+  // speech in the input element, hence removing this button and renderer from
+  // the hierarchy.
+  if (renderer())
+    renderer()->repaint();
 }
 
 void InputFieldSpeechButtonElement::detach() {
@@ -510,8 +518,12 @@ void InputFieldSpeechButtonElement::detach() {
       frame->eventHandler()->setCapturingMouseEventsNode(0);
   }
 
-  if (m_state != Idle)
-    speechInput()->cancelRecognition(m_listenerId);
+  if (m_listenerId) {
+    if (m_state != Idle)
+      speechInput()->cancelRecognition(m_listenerId);
+    speechInput()->unregisterListener(m_listenerId);
+    m_listenerId = 0;
+  }
 
   TextControlInnerElement::detach();
 }
