@@ -112,6 +112,7 @@ class PlatformLayerProxyQWidget : public PlatformLayerProxyQt {
   QWidget* m_widget;
 };
 
+#if !defined(QT_NO_GRAPHICSVIEW)
 class PlatformLayerProxyQGraphicsObject : public PlatformLayerProxyQt {
  public:
   PlatformLayerProxyQGraphicsObject(QWebFrame* frame,
@@ -144,6 +145,7 @@ class PlatformLayerProxyQGraphicsObject : public PlatformLayerProxyQt {
  private:
   QGraphicsItem* m_graphicsItem;
 };
+#endif  // QT_NO_GRAPHICSVIEW
 
 void PageClientQWidget::setRootGraphicsLayer(
     TextureMapperPlatformLayer* layer) {
@@ -235,6 +237,7 @@ QRectF PageClientQWidget::windowRect() const {
   return QRectF(view->window()->geometry());
 }
 
+#if !defined(QT_NO_GRAPHICSVIEW)
 PageClientQGraphicsWidget::~PageClientQGraphicsWidget() {
   delete overlay;
 #if USE(ACCELERATED_COMPOSITING)
@@ -450,5 +453,6 @@ QRectF PageClientQGraphicsWidget::windowRect() const {
   // independent of the view.
   return view->scene()->sceneRect();
 }
+#endif  // QT_NO_GRAPHICSVIEW
 
 }  // namespace WebCore

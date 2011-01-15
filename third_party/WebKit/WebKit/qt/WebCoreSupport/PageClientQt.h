@@ -109,6 +109,7 @@ class PageClientQWidget : public QWebPageClient {
 #endif
 };
 
+#if !defined(QT_NO_GRAPHICSVIEW)
 // the overlay is here for one reason only: to have the scroll-bars and other
 // extra UI elements appear on top of any QGraphicsItems created by CSS
 // compositing layers
@@ -237,5 +238,6 @@ class PageClientQGraphicsWidget : public QWebPageClient {
   // the scrollbar)
   enum { RootGraphicsLayerZValue, OverlayZValue };
 };
+#endif  // QT_NO_GRAPHICSVIEW
 }
 #endif  // PageClientQt

@@ -26,6 +26,8 @@
 #include "GraphicsLayer.h"
 #include "GraphicsLayerClient.h"
 
+#if !defined(QT_NO_GRAPHICSVIEW)
+
 namespace WebCore {
 
 class GraphicsLayerQtImpl;
@@ -96,4 +98,5 @@ class GraphicsLayerQt : public GraphicsLayer {
   OwnPtr<GraphicsLayerQtImpl> m_impl;
 };
 }
+#endif
 #endif  // GraphicsLayerQt_h

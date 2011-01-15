@@ -1431,6 +1431,7 @@ class QtPluginWidget : public Widget {
   }
 };
 
+#if !defined(QT_NO_GRAPHICSVIEW)
 class QtPluginGraphicsWidget : public Widget {
  public:
   static RefPtr<QtPluginGraphicsWidget> create(QGraphicsWidget* w = 0) {
@@ -1473,6 +1474,7 @@ class QtPluginGraphicsWidget : public Widget {
 
   QGraphicsWidget* graphicsWidget;
 };
+#endif  // QT_NO_GRAPHICSVIEW
 
 PassRefPtr<Widget> FrameLoaderClientQt::createPlugin(
     const IntSize& pluginSize,
@@ -1554,6 +1556,7 @@ PassRefPtr<Widget> FrameLoaderClientQt::createPlugin(
       return w;
     }
 
+#if !defined(QT_NO_GRAPHICSVIEW)
     QGraphicsWidget* graphicsWidget = qobject_cast<QGraphicsWidget*>(object);
     if (graphicsWidget) {
       QGraphicsObject* parentWidget = 0;
@@ -1570,6 +1573,7 @@ PassRefPtr<Widget> FrameLoaderClientQt::createPlugin(
       w->setFrameRect(IntRect(0, 0, 0, 0));
       return w;
     }
+#endif  // QT_NO_GRAPHICSVIEW
 
     // FIXME: make things work for widgetless plugins as well
     delete object;
