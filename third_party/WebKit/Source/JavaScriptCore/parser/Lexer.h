@@ -57,6 +57,7 @@ class Lexer : public Noncopyable {
                   JSTokenInfo* llocp,
                   LexType,
                   bool strictMode);
+  bool nextTokenIsColon();
   int lineNumber() const { return m_lineNumber; }
   void setLastLineNumber(int lastLineNumber) {
     m_lastLineNumber = lastLineNumber;
@@ -74,6 +75,7 @@ class Lexer : public Noncopyable {
   void clear();
   int currentOffset() { return m_code - m_codeStart; }
   void setOffset(int offset) {
+    m_error = 0;
     m_code = m_codeStart + offset;
     m_current = *m_code;
   }
