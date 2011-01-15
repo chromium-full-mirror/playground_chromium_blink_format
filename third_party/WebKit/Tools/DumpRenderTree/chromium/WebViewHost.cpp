@@ -218,6 +218,7 @@ static string textAffinityDescription(WebTextAffinity affinity) {
 // WebViewClient -------------------------------------------------------------
 
 WebView* WebViewHost::createView(WebFrame*,
+                                 const WebURLRequest&,
                                  const WebWindowFeatures&,
                                  const WebString&) {
   if (!layoutTestController()->canOpenWindows())

@@ -114,6 +114,7 @@ class WebViewHost : public WebKit::WebViewClient,
 
   // WebKit::WebViewClient
   virtual WebKit::WebView* createView(WebKit::WebFrame*,
+                                      const WebKit::WebURLRequest&,
                                       const WebKit::WebWindowFeatures&,
                                       const WebKit::WebString&);
   virtual WebKit::WebWidget* createPopupMenu(WebKit::WebPopupType);
