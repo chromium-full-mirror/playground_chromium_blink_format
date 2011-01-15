@@ -1596,7 +1596,7 @@ ALWAYS_INLINE void TCMalloc_PageHeap::scheduleScavenger() {
   // Windows will fire the timer event even when the function is already
   // running.
   ASSERT(IsHeld(pageheap_lock));
-  CreateTimerQueueTimer(&m_scavengeQueueTimer, 0, scavengerTimerFired, 0,
+  CreateTimerQueueTimer(&m_scavengeQueueTimer, 0, scavengerTimerFired, this,
                         kScavengeDelayInSeconds * 1000, 0, WT_EXECUTEONLYONCE);
 }
 
