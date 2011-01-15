@@ -660,7 +660,7 @@ PassRefPtr<LegacyWebArchive> LegacyWebArchive::create(
         }
 
         CachedResource* cachedResource =
-            cache()->resourceForURL(subresourceURL);
+            memoryCache()->resourceForURL(subresourceURL);
         if (cachedResource) {
           resource =
               ArchiveResource::create(cachedResource->data(), subresourceURL,

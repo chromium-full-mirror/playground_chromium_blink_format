@@ -52,7 +52,7 @@ static const float cTargetPrunePercentage =
            // pruning again.
 static const double cDefaultDecodedDataDeletionInterval = 0;
 
-MemoryCache* cache() {
+MemoryCache* memoryCache() {
   static MemoryCache* staticCache = new MemoryCache;
   return staticCache;
 }

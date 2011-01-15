@@ -95,7 +95,8 @@ HRESULT STDMETHODCALLTYPE WebCache::statistics(
   if (!s)
     return S_OK;
 
-  WebCore::MemoryCache::Statistics stat = WebCore::cache()->getStatistics();
+  WebCore::MemoryCache::Statistics stat =
+      WebCore::memoryCache()->getStatistics();
 
   static CFStringRef imagesKey = CFSTR("images");
   static CFStringRef stylesheetsKey = CFSTR("style sheets");
@@ -210,10 +211,10 @@ HRESULT STDMETHODCALLTYPE WebCache::statistics(
 }
 
 HRESULT STDMETHODCALLTYPE WebCache::empty(void) {
-  if (WebCore::cache()->disabled())
+  if (WebCore::memoryCache()->disabled())
     return S_OK;
-  WebCore::cache()->setDisabled(true);
-  WebCore::cache()->setDisabled(false);
+  WebCore::memoryCache()->setDisabled(true);
+  WebCore::memoryCache()->setDisabled(false);
 
   // Empty the application cache.
   WebCore::cacheStorage().empty();
@@ -226,7 +227,7 @@ HRESULT STDMETHODCALLTYPE WebCache::empty(void) {
 
 HRESULT STDMETHODCALLTYPE WebCache::setDisabled(
     /* [in] */ BOOL disabled) {
-  WebCore::cache()->setDisabled(!!disabled);
+  WebCore::memoryCache()->setDisabled(!!disabled);
   return S_OK;
 }
 
@@ -234,6 +235,6 @@ HRESULT STDMETHODCALLTYPE WebCache::disabled(
     /* [out][retval] */ BOOL* disabled) {
   if (!disabled)
     return E_POINTER;
-  *disabled = WebCore::cache()->disabled();
+  *disabled = WebCore::memoryCache()->disabled();
   return S_OK;
 }

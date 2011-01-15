@@ -140,7 +140,7 @@ CachedResource* InspectorResourceAgent::cachedResource(Frame* frame,
   CachedResource* cachedResource =
       frame->document()->cachedResourceLoader()->cachedResource(url);
   if (!cachedResource)
-    cachedResource = cache()->resourceForURL(url);
+    cachedResource = memoryCache()->resourceForURL(url);
   return cachedResource;
 }
 
