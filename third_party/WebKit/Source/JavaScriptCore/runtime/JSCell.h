@@ -64,6 +64,7 @@ class JSCell {
   friend class JSAPIValueWrapper;
   friend class JSZombie;
   friend class JSGlobalData;
+  friend class MarkedSpace;
 
  private:
   explicit JSCell(Structure*);
@@ -351,7 +352,7 @@ inline Heap* Heap::heap(JSValue v) {
 }
 
 inline Heap* Heap::heap(JSCell* c) {
-  return cellBlock(c)->heap;
+  return MarkedSpace::cellBlock(c)->heap;
 }
 
 #if ENABLE(JSC_ZOMBIES)
