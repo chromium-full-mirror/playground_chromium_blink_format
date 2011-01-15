@@ -302,9 +302,9 @@ void CompositeEditCommand::inputText(const String& text,
                                      bool selectInsertedText) {
   unsigned offset = 0;
   unsigned length = text.length();
-  RefPtr<Range> startRange =
-      Range::create(document(), Position(document()->documentElement(), 0),
-                    endingSelection().start());
+  RefPtr<Range> startRange = Range::create(
+      document(), firstPositionInNode(document()->documentElement()),
+      endingSelection().start());
   unsigned startIndex = TextIterator::rangeLength(startRange.get());
   size_t newline;
   do {
@@ -422,8 +422,9 @@ static inline bool isWhitespace(UChar c) {
 // FIXME: Doesn't go into text nodes that contribute adjacent text (siblings,
 // cousins, etc).
 void CompositeEditCommand::rebalanceWhitespaceAt(const Position& position) {
-  Node* node = position.node();
-  if (!node || !node->isTextNode())
+  Node* node = position.containerNode();
+  if (position.anchorType() != Position::PositionIsOffsetInAnchor || !node ||
+      !node->isTextNode())
     return;
   Text* textNode = static_cast<Text*>(node);
 
@@ -459,9 +460,11 @@ void CompositeEditCommand::rebalanceWhitespaceAt(const Position& position) {
   int length = downstream - upstream + 1;
   ASSERT(length > 0);
 
-  VisiblePosition visibleUpstreamPos(Position(position.node(), upstream));
+  VisiblePosition visibleUpstreamPos(Position(
+      position.containerNode(), upstream, Position::PositionIsOffsetInAnchor));
   VisiblePosition visibleDownstreamPos(
-      Position(position.node(), downstream + 1));
+      Position(position.containerNode(), downstream + 1,
+               Position::PositionIsOffsetInAnchor));
 
   String string = text.substring(upstream, length);
   String rebalancedString = stringWithRebalancedWhitespace(
@@ -779,7 +782,7 @@ CompositeEditCommand::moveParagraphContentsToNewBlockIfNecessary(
       visibleParagraphEnd.deepEquivalent().node()->hasTagName(brTag);
 
   moveParagraphs(visibleParagraphStart, visibleParagraphEnd,
-                 VisiblePosition(Position(newBlock.get(), 0)));
+                 VisiblePosition(firstPositionInNode(newBlock.get())));
 
   if (newBlock->lastChild() && newBlock->lastChild()->hasTagName(brTag) &&
       !endWasBr)
@@ -1092,9 +1095,9 @@ void CompositeEditCommand::moveParagraphs(
     updateLayout();
   }
 
-  RefPtr<Range> startToDestinationRange(
-      Range::create(document(), Position(document(), 0),
-                    rangeCompliantEquivalent(destination.deepEquivalent())));
+  RefPtr<Range> startToDestinationRange(Range::create(
+      document(), firstPositionInNode(document()->documentElement()),
+      rangeCompliantEquivalent(destination.deepEquivalent())));
   destinationIndex =
       TextIterator::rangeLength(startToDestinationRange.get(), true);
 
@@ -1200,7 +1203,8 @@ bool CompositeEditCommand::breakOutOfEmptyListItem() {
   }
 
   appendBlockPlaceholder(newBlock);
-  setEndingSelection(VisibleSelection(Position(newBlock.get(), 0), DOWNSTREAM));
+  setEndingSelection(
+      VisibleSelection(firstPositionInNode(newBlock.get()), DOWNSTREAM));
 
   style->prepareToApplyAt(endingSelection().start());
   if (!style->isEmpty())
@@ -1237,7 +1241,7 @@ bool CompositeEditCommand::breakOutOfEmptyMailBlockquotedParagraph() {
   // br
   // to hold the caret before the highest blockquote.
   insertNodeBefore(br, highestBlockquote);
-  VisiblePosition atBR(Position(br.get(), 0));
+  VisiblePosition atBR(positionBeforeNode(br.get()));
   // If the br we inserted collapsed, for example
   // foo<br><blockquote>...</blockquote>, insert
   // a second one.
@@ -1359,9 +1363,10 @@ PassRefPtr<Node> CompositeEditCommand::splitTreeToNode(Node* start,
        node = node->parentNode()) {
     if (!node->parentNode()->isElementNode())
       break;
-    VisiblePosition positionInParent(Position(node->parentNode(), 0),
+    VisiblePosition positionInParent(firstPositionInNode(node->parentNode()),
                                      DOWNSTREAM);
-    VisiblePosition positionInNode(Position(node, 0), DOWNSTREAM);
+    VisiblePosition positionInNode(firstPositionInOrBeforeNode(node.get()),
+                                   DOWNSTREAM);
     if (positionInParent != positionInNode)
       applyCommandToComposite(SplitElementCommand::create(
           static_cast<Element*>(node->parentNode()), node));

@@ -174,7 +174,7 @@ static HTMLElement* enclosingDeletableElement(
     return 0;
 
   Node* element =
-      enclosingNodeOfType(Position(container, 0), &isDeletableElement);
+      enclosingNodeOfType(firstPositionInNode(container), &isDeletableElement);
   if (!element)
     return 0;
 
