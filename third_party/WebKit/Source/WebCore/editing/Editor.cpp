@@ -3393,7 +3393,10 @@ void Editor::changeSelectionAfterCommand(const VisibleSelection& newSelection,
 }
 
 String Editor::selectedText() const {
-  return plainText(m_frame->selection()->toNormalizedRange().get());
+  // We remove '\0' characters because they are not visibly rendered to the
+  // user.
+  return plainText(m_frame->selection()->toNormalizedRange().get())
+      .replace(0, "");
 }
 
 IntRect Editor::firstRectForRange(Range* range) const {
