@@ -73,6 +73,13 @@ class ASTBuilder {
     m_scopes.append(Scope(globalData));
   }
 
+  struct BinaryExprContext {
+    BinaryExprContext(ASTBuilder&) {}
+  };
+  struct UnaryExprContext {
+    UnaryExprContext(ASTBuilder&) {}
+  };
+
   typedef SyntaxChecker FunctionBodyBuilder;
 
   typedef ExpressionNode* Expression;
