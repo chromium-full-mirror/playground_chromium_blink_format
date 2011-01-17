@@ -79,7 +79,7 @@ class RenderWidget : public RenderReplaced, private OverlapTestRequestClient {
                            HitTestAction);
   virtual void setOverlapTestResult(bool);
 
-  bool setWidgetGeometry(const IntRect&);
+  bool setWidgetGeometry(const IntRect&, const IntSize&);
 
   RefPtr<Widget> m_widget;
   RefPtr<Image> m_substituteImage;
