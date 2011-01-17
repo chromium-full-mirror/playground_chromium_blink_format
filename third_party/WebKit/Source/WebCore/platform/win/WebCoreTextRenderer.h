@@ -23,6 +23,9 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#ifndef WebCoreTextRenderer_h
+#define WebCoreTextRenderer_h
+
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -54,3 +57,5 @@ void WebCoreSetAlwaysUsesComplexTextCodePath(bool);
 bool WebCoreAlwaysUsesComplexTextCodePath();
 
 }  // namespace WebCore
+
+#endif  // WebCoreTextRenderer_h

@@ -24,6 +24,9 @@
  *
  */
 
+#ifndef CrossOriginAccessControl_h
+#define CrossOriginAccessControl_h
+
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -45,3 +48,5 @@ bool passesAccessControlCheck(const ResourceResponse&,
                               String& errorDescription);
 
 }  // namespace WebCore
+
+#endif  // CrossOriginAccessControl_h

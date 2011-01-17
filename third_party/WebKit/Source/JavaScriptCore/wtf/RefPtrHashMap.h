@@ -18,6 +18,9 @@
  *
  */
 
+#ifndef RefPtrHashMap_h
+#define RefPtrHashMap_h
+
 namespace WTF {
 
 // This specialization is a direct copy of HashMap, with overloaded functions
@@ -344,3 +347,5 @@ HashMap<RefPtr<T>, U, V, W, MappedTraits>::take(RawKeyType key) {
 }
 
 }  // namespace WTF
+
+#endif  // RefPtrHashMap_h

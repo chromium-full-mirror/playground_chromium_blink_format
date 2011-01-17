@@ -27,7 +27,7 @@
  */
 
 #ifndef WebKitStatistics_h
-#define WebkitStatistics_h
+#define WebKitStatistics_h
 
 #include "WebKit.h"
 
@@ -72,4 +72,4 @@ class WebKitStatistics : public IWebKitStatistics {
   ULONG m_refCount;
 };
 
-#endif
+#endif  // WebKitStatistics_h

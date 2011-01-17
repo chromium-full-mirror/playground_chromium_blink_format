@@ -23,6 +23,9 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#ifndef InjectedBundleNodeHandle_h
+#define InjectedBundleNodeHandle_h
+
 #include "APIObject.h"
 #include <JavaScriptCore/JSBase.h>
 #include <wtf/Forward.h>
@@ -73,3 +76,5 @@ class InjectedBundleNodeHandle : public APIObject {
 };
 
 }  // namespace WebKit
+
+#endif  // InjectedBundleNodeHandle_h
