@@ -267,6 +267,15 @@ bool PageCache::canCachePageContainingThisFrame(Frame* frame) {
 
   return frame->loader()->documentLoader() &&
          frame->loader()->documentLoader()->mainDocumentError().isNull()
+         // Do not cache error pages (these can be recognized as pages with
+         // substitute data or unreachable URLs).
+         &&
+         !(frame->loader()->documentLoader()->substituteData().isValid() &&
+           !frame->loader()
+                ->documentLoader()
+                ->substituteData()
+                .failingURL()
+                .isEmpty())
          // FIXME: If we ever change this so that frames with plug-ins will be
          // cached,
          // we need to make sure that we don't cache frames that have
