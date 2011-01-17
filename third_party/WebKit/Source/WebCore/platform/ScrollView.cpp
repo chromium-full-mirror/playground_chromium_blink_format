@@ -71,7 +71,6 @@ void ScrollView::addChild(PassRefPtr<Widget> prpChild) {
     platformAddChild(child);
 }
 
-#if !PLATFORM(GTK)
 void ScrollView::removeChild(Widget* child) {
   ASSERT(child->parent() == this);
   child->setParent(0);
@@ -79,7 +78,6 @@ void ScrollView::removeChild(Widget* child) {
   if (child->platformWidget())
     platformRemoveChild(child);
 }
-#endif
 
 void ScrollView::setHasHorizontalScrollbar(bool hasBar) {
   if (hasBar && avoidScrollbarCreation())
@@ -1110,15 +1108,15 @@ void ScrollView::setScrollOrigin(const IntPoint& origin, bool updatePosition) {
     updateScrollbars(scrollOffset());
 }
 
-void ScrollView::platformInit() {}
-
 #if !PLATFORM(WX) && !PLATFORM(GTK) && !PLATFORM(EFL)
+
+void ScrollView::platformInit() {}
 
 void ScrollView::platformDestroy() {}
 
 #endif
 
-#if !PLATFORM(WX) && !PLATFORM(QT) && !PLATFORM(MAC)
+#if !PLATFORM(WX) && !PLATFORM(GTK) && !PLATFORM(QT) && !PLATFORM(MAC)
 
 void ScrollView::platformAddChild(Widget*) {}
 
