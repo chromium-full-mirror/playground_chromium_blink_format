@@ -38,28 +38,51 @@ class PrintContext {
   PrintContext(Frame*);
   ~PrintContext();
 
-  int pageCount() const;
-  const IntRect& pageRect(int pageNumber) const;
-  const Vector<IntRect>& pageRects() const { return m_pageRects; }
+  Frame* frame() const { return m_frame; }
 
+  // Break up a page into rects without relayout.
+  // FIXME: This means that CSS page breaks won't be on page boundary if the
+  // size is different than what was passed to begin(). That's probably not
+  // always desirable.
+  // FIXME: Header and footer height should be applied before layout, not after.
+  // FIXME: The printRect argument is only used to determine page aspect ratio,
+  // it would be better to pass a FloatSize with page dimensions instead.
   void computePageRects(const FloatRect& printRect,
                         float headerHeight,
                         float footerHeight,
                         float userScaleFactor,
-                        float& outPageHeight);
-  void computePageRectsWithPageSize(const FloatSize& pageSizeInPixels,
-                                    bool allowHorizontalMultiPages);
+                        float& outPageHeight,
+                        bool allowHorizontalTiling = false);
 
-  // TODO: eliminate width param
+  // Deprecated. Page size computation is already in this class, clients
+  // shouldn't be copying it.
+  void computePageRectsWithPageSize(const FloatSize& pageSizeInPixels,
+                                    bool allowHorizontalTiling);
+
+  // These are only valid after page rects are computed.
+  size_t pageCount() const;
+  const IntRect& pageRect(size_t pageNumber) const;
+  const Vector<IntRect>& pageRects() const { return m_pageRects; }
+
+  float computeAutomaticScaleFactor(float availablePaperWidth);
+
+  // Enter print mode, updating layout for new page size.
+  // This function can be called multiple times to apply new print options
+  // without going back to screen mode.
   void begin(float width, float height = 0);
 
-  // TODO: eliminate width param
+  // FIXME: eliminate width argument.
   void spoolPage(GraphicsContext& ctx, int pageNumber, float width);
 
+  void spoolRect(GraphicsContext& ctx, const IntRect&);
+
+  // Return to screen mode.
   void end();
 
   // Used by layout tests.
-  static int pageNumberForElement(Element*, const FloatSize& pageSizeInPixels);
+  static int pageNumberForElement(
+      Element*,
+      const FloatSize& pageSizeInPixels);  // Returns -1 if page isn't found.
   static String pageProperty(Frame* frame,
                              const char* propertyName,
                              int pageNumber);
@@ -87,7 +110,7 @@ class PrintContext {
 
  private:
   void computePageRectsWithPageSizeInternal(const FloatSize& pageSizeInPixels,
-                                            bool allowHorizontalMultiPages);
+                                            bool allowHorizontalTiling);
 
   // Used to prevent misuses of begin() and end() (e.g., call end without
   // begin).
