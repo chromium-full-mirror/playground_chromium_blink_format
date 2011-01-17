@@ -49,6 +49,10 @@ class UpdateInfo {
   // The size of the web view.
   WebCore::IntSize viewSize;
 
+  // The rect and delta to be scrolled.
+  WebCore::IntRect scrollRect;
+  WebCore::IntSize scrollDelta;
+
   // The bounds of the update rects.
   WebCore::IntRect updateRectBounds;
 
