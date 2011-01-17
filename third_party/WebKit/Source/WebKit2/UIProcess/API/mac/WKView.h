@@ -40,7 +40,7 @@ WK_EXPORT
 
 - (NSPrintOperation*)printOperationWithPrintInfo:(NSPrintInfo*)printInfo
                                         forFrame:(WKFrameRef)frameRef;
-- (BOOL)canPrintHeadersAndFooters;
+- (BOOL)canChangeFrameLayout:(WKFrameRef)frameRef;
 
 @property(readonly) WKPageRef pageRef;
 
