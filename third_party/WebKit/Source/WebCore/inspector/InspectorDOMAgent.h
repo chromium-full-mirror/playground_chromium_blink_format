@@ -130,7 +130,7 @@ class InspectorDOMAgent : public EventListener {
   bool shouldBreakOnAttributeModification(Element* element,
                                           PassRefPtr<InspectorObject> details);
 
-  // Methods called from the InspectorController.
+  // Methods called from the InspectorInstrumentation.
   void setDocument(Document* document);
   void releaseDanglingNodes();
 

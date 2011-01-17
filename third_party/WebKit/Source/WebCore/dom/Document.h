@@ -93,7 +93,6 @@ class HTMLInputElement;
 class HTMLMapElement;
 class HitTestRequest;
 class HitTestResult;
-class InspectorController;
 class IntPoint;
 class DOMWrapperWorld;
 class JSNode;
@@ -557,9 +556,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   Frame* frame() const { return m_frame; }  // can be NULL
   Page* page() const;                       // can be NULL
   Settings* settings() const;               // can be NULL
-#if ENABLE(INSPECTOR)
-  virtual InspectorController* inspectorController() const;  // can be NULL
-#endif
 
   PassRefPtr<Range> createRange();
 

@@ -36,7 +36,7 @@
 #include "DatabaseThread.h"
 #include "DatabaseTracker.h"
 #include "Document.h"
-#include "InspectorController.h"
+#include "InspectorInstrumentation.h"
 #include "Logging.h"
 #include "NotImplemented.h"
 #include "Page.h"
@@ -116,14 +116,10 @@ PassRefPtr<Database> Database::openDatabase(
                                                 displayName, estimatedSize);
 
   context->setHasOpenDatabases();
-#if ENABLE(INSPECTOR)
-  if (context->isDocument()) {
-    Document* document = static_cast<Document*>(context);
-    if (Page* page = document->page())
-      page->inspectorController()->didOpenDatabase(
-          database, context->securityOrigin()->host(), name, expectedVersion);
-  }
-#endif
+
+  InspectorInstrumentation::didOpenDatabase(context, database.get(),
+                                            context->securityOrigin()->host(),
+                                            name, expectedVersion);
 
   // If it's a new database and a creation callback was provided, reset the
   // expected

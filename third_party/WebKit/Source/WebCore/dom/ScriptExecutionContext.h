@@ -57,9 +57,6 @@ class FileThread;
 #endif
 class MessagePort;
 class SecurityOrigin;
-#if ENABLE(INSPECTOR)
-class InspectorController;
-#endif
 
 class ScriptExecutionContext {
  public:
@@ -87,9 +84,6 @@ class ScriptExecutionContext {
   virtual String userAgent(const KURL&) const = 0;
 
   SecurityOrigin* securityOrigin() const { return m_securityOrigin.get(); }
-#if ENABLE(INSPECTOR)
-  virtual InspectorController* inspectorController() const { return 0; }
-#endif
 
   virtual void reportException(const String& errorMessage,
                                int lineNumber,

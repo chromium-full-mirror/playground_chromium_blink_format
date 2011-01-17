@@ -46,6 +46,7 @@ namespace WebCore {
 class CachedResource;
 class CharacterData;
 class Database;
+class DOMWrapperWorld;
 class Document;
 class DocumentLoader;
 class FloatRect;
@@ -152,15 +153,14 @@ class InspectorController : public Noncopyable {
 
   bool searchingForNodeInPage() const;
   void mouseDidMoveOverElement(const HitTestResult&, unsigned modifierFlags);
-  void handleMousePress();
+  bool handleMousePress();
 
   void setInspectorFrontendClient(PassOwnPtr<InspectorFrontendClient> client);
   bool hasInspectorFrontendClient() const { return m_inspectorFrontendClient; }
 
-  void inspectedWindowScriptObjectCleared(Frame*);
+  void didClearWindowObjectInWorld(Frame*, DOMWrapperWorld*);
 
   void didCommitLoad(DocumentLoader*);
-  void frameDetachedFromParent(Frame*);
 
   void setExtraHeaders(PassRefPtr<InspectorObject>);
 
@@ -221,8 +221,6 @@ class InspectorController : public Noncopyable {
                         const IntRect& boundingBox,
                         const FloatRect& overlayRect,
                         WebCore::Settings*) const;
-
-  void markTimeline(const String& message);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   void addProfile(PassRefPtr<ScriptProfile>,

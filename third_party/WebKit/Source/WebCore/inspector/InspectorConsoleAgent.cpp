@@ -39,6 +39,7 @@
 #include "ResourceError.h"
 #include "ResourceResponse.h"
 #include "ScriptArguments.h"
+#include "ScriptCallFrame.h"
 #include "ScriptCallStack.h"
 #include <wtf/CurrentTime.h>
 #include <wtf/OwnPtr.h>
@@ -126,8 +127,7 @@ void InspectorConsoleAgent::startTiming(const String& title) {
 }
 
 void InspectorConsoleAgent::stopTiming(const String& title,
-                                       unsigned lineNumber,
-                                       const String& sourceName) {
+                                       PassRefPtr<ScriptCallStack> callStack) {
   // Follow Firebug's behavior of requiring a title that is not null or
   // undefined for timing functions
   if (title.isNull())
@@ -142,15 +142,21 @@ void InspectorConsoleAgent::stopTiming(const String& title,
 
   double elapsed = currentTime() * 1000 - startTime;
   String message = title + String::format(": %.0fms", elapsed);
+  const ScriptCallFrame& lastCaller = callStack->at(0);
   addMessageToConsole(JSMessageSource, LogMessageType, LogMessageLevel, message,
-                      lineNumber, sourceName);
+                      lastCaller.lineNumber(), lastCaller.sourceURL());
 }
 
-void InspectorConsoleAgent::count(const String& title,
-                                  unsigned lineNumber,
-                                  const String& sourceID) {
-  String identifier =
-      makeString(title, '@', sourceID, ':', String::number(lineNumber));
+void InspectorConsoleAgent::count(PassRefPtr<ScriptArguments> arguments,
+                                  PassRefPtr<ScriptCallStack> callStack) {
+  const ScriptCallFrame& lastCaller = callStack->at(0);
+  // Follow Firebug's behavior of counting with null and undefined title in
+  // the same bucket as no argument
+  String title;
+  arguments->getFirstArgumentAsString(title);
+  String identifier = makeString(title, '@', lastCaller.sourceURL(), ':',
+                                 String::number(lastCaller.lineNumber()));
+
   HashMap<String, unsigned>::iterator it = m_counts.find(identifier);
   int count;
   if (it == m_counts.end())
@@ -164,7 +170,7 @@ void InspectorConsoleAgent::count(const String& title,
 
   String message = makeString(title, ": ", String::number(count));
   addMessageToConsole(JSMessageSource, LogMessageType, LogMessageLevel, message,
-                      lineNumber, sourceID);
+                      lastCaller.lineNumber(), lastCaller.sourceURL());
 }
 
 void InspectorConsoleAgent::resourceRetrievedByXMLHttpRequest(
