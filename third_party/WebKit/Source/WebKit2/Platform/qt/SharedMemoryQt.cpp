@@ -133,6 +133,9 @@ PassRefPtr<SharedMemory> SharedMemory::create(const Handle& handle,
 }
 
 SharedMemory::~SharedMemory() {
+  if (CleanupHandler::instance()->hasStartedDeleting())
+    return;
+
   CleanupHandler::instance()->unmark(m_impl);
   delete m_impl;
 }

@@ -46,10 +46,12 @@ class CleanupHandler : private QObject {
   void markForCleanup(QObject* object) { m_objects.append(object); }
 
   void unmark(QObject* object) {
-    if (m_inDeleteObjects)
+    if (m_hasStartedDeleting)
       return;
     m_objects.removeOne(object);
   }
+
+  bool hasStartedDeleting() const { return m_hasStartedDeleting; }
 
  private slots:
   void deleteObjects();
@@ -61,7 +63,7 @@ class CleanupHandler : private QObject {
   CleanupHandler();
 
   QList<QObject*> m_objects;
-  bool m_inDeleteObjects;
+  bool m_hasStartedDeleting;
 };
 
 }  // namespace WebKit
