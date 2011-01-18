@@ -139,7 +139,7 @@ void WKPopupMenu(NSMenu*,
                  NSView*,
                  int selectedItem,
                  NSFont*);
-
+void WKPopupContextMenu(NSMenu* menu, NSPoint screenLocation);
 void WKSendUserChangeNotifications(void);
 #ifndef __LP64__
 BOOL WKConvertNSEventToCarbonEvent(EventRecord* carbonEvent,
