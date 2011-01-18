@@ -238,6 +238,7 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
                                     unsigned bottom,
                                     unsigned left,
                                     bool ignoreClipping);
+  static QString responseMimeType(QWebFrame*);
 };
 
 #endif
