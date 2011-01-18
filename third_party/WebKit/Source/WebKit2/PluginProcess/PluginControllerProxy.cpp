@@ -449,6 +449,9 @@ void PluginControllerProxy::handleKeyboardEvent(
 }
 
 void PluginControllerProxy::paintEntirePlugin() {
+  if (m_frameRect.isEmpty())
+    return;
+
   m_dirtyRect = m_frameRect;
   paint();
 }
