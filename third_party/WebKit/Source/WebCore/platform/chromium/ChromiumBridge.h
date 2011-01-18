@@ -425,9 +425,6 @@ class ChromiumBridge {
   static LinkHash visitedLinkHash(const KURL& base,
                                   const AtomicString& attributeURL);
   static bool isLinkVisited(LinkHash);
-
-  // Widget -------------------------------------------------------------
-  static void widgetSetCursor(Widget*, const Cursor&);
 };
 
 }  // namespace WebCore
