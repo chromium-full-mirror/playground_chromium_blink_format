@@ -156,7 +156,7 @@ void IndentOutdentCommand::outdentParagraph() {
 
   // The selection is inside a blockquote i.e. enclosingNode is a blockquote
   VisiblePosition positionInEnclosingBlock =
-      VisiblePosition(Position(enclosingNode, 0));
+      VisiblePosition(firstPositionInNode(enclosingNode));
   // If the blockquote is inline, the start of the enclosing block coincides
   // with
   // positionInEnclosingBlock.
@@ -165,7 +165,7 @@ void IndentOutdentCommand::outdentParagraph() {
           ? positionInEnclosingBlock
           : startOfBlock(positionInEnclosingBlock);
   VisiblePosition lastPositionInEnclosingBlock =
-      VisiblePosition(Position(enclosingNode, enclosingNode->childNodeCount()));
+      VisiblePosition(lastPositionInNode(enclosingNode));
   VisiblePosition endOfEnclosingBlock =
       endOfBlock(lastPositionInEnclosingBlock);
   if (visibleStartOfParagraph == startOfEnclosingBlock &&
@@ -223,7 +223,7 @@ void IndentOutdentCommand::outdentParagraph() {
   insertNodeBefore(placeholder, splitBlockquoteNode);
   moveParagraph(startOfParagraph(visibleStartOfParagraph),
                 endOfParagraph(visibleEndOfParagraph),
-                VisiblePosition(Position(placeholder.get(), 0)), true);
+                positionBeforeNode(placeholder.get()), true);
 }
 
 // FIXME: We should merge this function with

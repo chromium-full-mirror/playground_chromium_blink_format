@@ -246,7 +246,9 @@ void InsertListCommand::doApplyForSingleParagraph(bool forceCreateList,
       insertNodeBefore(newList, listNode);
 
       Node* firstChildInList = enclosingListChild(
-          VisiblePosition(Position(listNode, 0)).deepEquivalent().node(),
+          VisiblePosition(firstPositionInNode(listNode.get()))
+              .deepEquivalent()
+              .node(),
           listNode.get());
       Node* outerBlock =
           firstChildInList->isBlockFlow() ? firstChildInList : listNode.get();
@@ -356,7 +358,7 @@ void InsertListCommand::unlistifyParagraph(const VisiblePosition& originalStart,
     insertNodeAfter(nodeToInsert, listNode);
 
   VisiblePosition insertionPoint =
-      VisiblePosition(Position(placeholder.get(), 0));
+      VisiblePosition(positionBeforeNode(placeholder.get()));
   moveParagraphs(start, end, insertionPoint, true);
 }
 
@@ -404,7 +406,7 @@ PassRefPtr<HTMLElement> InsertListCommand::listifyParagraph(
   if (previousList)
     appendNode(listItemElement, previousList);
   else if (nextList)
-    insertNodeAt(listItemElement, Position(nextList, 0));
+    insertNodeAt(listItemElement, positionBeforeNode(nextList));
   else {
     // Create the list.
     listElement = createHTMLElement(document(), listTag);
@@ -415,7 +417,7 @@ PassRefPtr<HTMLElement> InsertListCommand::listifyParagraph(
       // by a br or a '\n', will invalidate start and end.  Insert
       // a placeholder and then recompute start and end.
       RefPtr<Node> placeholder = insertBlockPlaceholder(start.deepEquivalent());
-      start = VisiblePosition(Position(placeholder.get(), 0));
+      start = positionBeforeNode(placeholder.get());
       end = start;
     }
 
@@ -439,8 +441,7 @@ PassRefPtr<HTMLElement> InsertListCommand::listifyParagraph(
       start = startOfParagraph(originalStart);
   }
 
-  moveParagraph(start, end, VisiblePosition(Position(placeholder.get(), 0)),
-                true);
+  moveParagraph(start, end, positionBeforeNode(placeholder.get()), true);
 
   if (listElement)
     return mergeWithNeighboringLists(listElement);
