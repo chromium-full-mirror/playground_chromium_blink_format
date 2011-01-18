@@ -565,7 +565,7 @@ void RenderBoxModelObject::paintFillLayerExtended(
     context->save();
 
     RoundedIntRect border = style()->getRoundedBorderFor(borderRect);
-    border.excludeLogicalEdges(box->isHorizontal(), !includeLeftEdge,
+    border.excludeLogicalEdges(box && box->isHorizontal(), !includeLeftEdge,
                                !includeRightEdge);
     context->addRoundedRectClip(border);
     clippedToBorderRadius = true;
