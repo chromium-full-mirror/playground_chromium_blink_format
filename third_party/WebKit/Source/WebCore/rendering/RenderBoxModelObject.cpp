@@ -564,28 +564,10 @@ void RenderBoxModelObject::paintFillLayerExtended(
 
     context->save();
 
-    IntSize topLeft, topRight, bottomLeft, bottomRight;
-    style()->getBorderRadiiForRect(borderRect, topLeft, topRight, bottomLeft,
-                                   bottomRight);
-
-    if (!includeLeftEdge) {
-      topLeft = IntSize();
-      if (box->isHorizontal())
-        bottomLeft = IntSize();
-      else
-        topRight = IntSize();
-    }
-
-    if (!includeRightEdge) {
-      if (box->isHorizontal())
-        topRight = IntSize();
-      else
-        bottomLeft = IntSize();
-      bottomRight = IntSize();
-    }
-
-    context->addRoundedRectClip(borderRect, topLeft, topRight, bottomLeft,
-                                bottomRight);
+    RoundedIntRect border = style()->getRoundedBorderFor(borderRect);
+    border.excludeLogicalEdges(box->isHorizontal(), !includeLeftEdge,
+                               !includeRightEdge);
+    context->addRoundedRectClip(border);
     clippedToBorderRadius = true;
   }
 
@@ -1162,15 +1144,13 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
   bool renderBottom = bottomStyle > BHIDDEN && !bottomTransparent &&
                       (horizontal || includeLogicalRightEdge);
 
-  bool renderRadii = false;
   Path roundedPath;
-  IntSize topLeft, topRight, bottomLeft, bottomRight;
-  IntRect borderRect(tx, ty, w, h);
+  RoundedIntRect border(tx, ty, w, h);
 
   if (style->hasBorderRadius()) {
-    IntSize topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius;
-    style->getBorderRadiiForRect(borderRect, topLeftRadius, topRightRadius,
-                                 bottomLeftRadius, bottomRightRadius);
+    border.includeLogicalEdges(
+        style->getRoundedBorderFor(border.rect()).radii(), horizontal,
+        includeLogicalLeftEdge, includeLogicalRightEdge);
 
     int leftWidth =
         (!horizontal || includeLogicalLeftEdge) ? style->borderLeftWidth() : 0;
@@ -1183,58 +1163,27 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
                           ? style->borderBottomWidth()
                           : 0;
 
-    IntRect innerBorderRect = borderInnerRect(borderRect, topWidth, bottomWidth,
-                                              leftWidth, rightWidth);
-    IntSize innerTopLeftRadius, innerTopRightRadius, innerBottomLeftRadius,
-        innerBottomRightRadius;
+    RoundedIntRect inner(borderInnerRect(border.rect(), topWidth, bottomWidth,
+                                         leftWidth, rightWidth));
+    inner.includeLogicalEdges(
+        style
+            ->getRoundedInnerBorderWithBorderWidths(
+                inner.rect(), topWidth, bottomWidth, leftWidth, rightWidth)
+            .radii(),
+        horizontal, includeLogicalLeftEdge, includeLogicalRightEdge);
 
-    style->getInnerBorderRadiiForRectWithBorderWidths(
-        innerBorderRect, topWidth, bottomWidth, leftWidth, rightWidth,
-        innerTopLeftRadius, innerTopRightRadius, innerBottomLeftRadius,
-        innerBottomRightRadius);
-
-    IntSize innerTopLeft, innerTopRight, innerBottomLeft, innerBottomRight;
-
-    if (includeLogicalLeftEdge) {
-      topLeft = topLeftRadius;
-      innerTopLeft = innerTopLeftRadius;
-      if (horizontal) {
-        bottomLeft = bottomLeftRadius;
-        innerBottomLeft = innerBottomLeftRadius;
-      } else {
-        topRight = topRightRadius;
-        innerTopRight = innerTopRightRadius;
-      }
-    }
-
-    if (includeLogicalRightEdge) {
-      if (horizontal) {
-        topRight = topRightRadius;
-        innerTopRight = innerTopRightRadius;
-      } else {
-        bottomLeft = bottomLeftRadius;
-        innerBottomLeft = innerBottomLeftRadius;
-      }
-      bottomRight = bottomRightRadius;
-      innerBottomRight = innerBottomRightRadius;
-    }
-
-    renderRadii = !topLeft.isZero() || !topRight.isZero() ||
-                  !bottomLeft.isZero() || !bottomRight.isZero();
-
-    if (renderRadii) {
+    if (border.isRounded()) {
       // Clip to the inner and outer radii rects.
       graphicsContext->save();
-      graphicsContext->addRoundedRectClip(borderRect, topLeft, topRight,
-                                          bottomLeft, bottomRight);
-      graphicsContext->clipOutRoundedRect(innerBorderRect, innerTopLeft,
-                                          innerTopRight, innerBottomLeft,
-                                          innerBottomRight);
-      roundedPath.addRoundedRect(borderRect, topLeft, topRight, bottomLeft,
-                                 bottomRight);
+      graphicsContext->addRoundedRectClip(border);
+      graphicsContext->clipOutRoundedRect(inner);
+      roundedPath.addRoundedRect(
+          border.rect(), border.radii().topLeft(), border.radii().topRight(),
+          border.radii().bottomLeft(), border.radii().bottomRight());
     }
   }
 
+  bool renderRadii = border.isRounded();
   bool upperLeftBorderStylesMatch =
       renderLeft && (topStyle == leftStyle) && (topColor == leftColor);
   bool upperRightBorderStylesMatch =
@@ -1252,20 +1201,19 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
     int x = tx;
     int x2 = tx + w;
 
-    if (renderRadii &&
-        borderWillArcInnerEdge(topLeft, topRight, style->borderLeftWidth(),
-                               style->borderRightWidth(),
-                               style->borderTopWidth())) {
+    if (renderRadii && borderWillArcInnerEdge(
+                           border.radii().topLeft(), border.radii().topRight(),
+                           style->borderLeftWidth(), style->borderRightWidth(),
+                           style->borderTopWidth())) {
       graphicsContext->save();
-      clipBorderSidePolygon(graphicsContext, borderRect, topLeft, topRight,
-                            bottomLeft, bottomRight, BSTop,
+      clipBorderSidePolygon(graphicsContext, border, BSTop,
                             upperLeftBorderStylesMatch,
                             upperRightBorderStylesMatch, style,
                             includeLogicalLeftEdge, includeLogicalRightEdge);
       float thickness =
           max(max(style->borderTopWidth(), style->borderLeftWidth()),
               style->borderRightWidth());
-      drawBoxSideFromPath(graphicsContext, borderRect, roundedPath,
+      drawBoxSideFromPath(graphicsContext, border.rect(), roundedPath,
                           style->borderTopWidth(), thickness, BSTop, style,
                           topColor, topStyle);
       graphicsContext->restore();
@@ -1291,20 +1239,20 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
     int x = tx;
     int x2 = tx + w;
 
-    if (renderRadii && borderWillArcInnerEdge(bottomLeft, bottomRight,
+    if (renderRadii && borderWillArcInnerEdge(border.radii().bottomLeft(),
+                                              border.radii().bottomRight(),
                                               style->borderLeftWidth(),
                                               style->borderRightWidth(),
                                               style->borderBottomWidth())) {
       graphicsContext->save();
-      clipBorderSidePolygon(graphicsContext, borderRect, topLeft, topRight,
-                            bottomLeft, bottomRight, BSBottom,
+      clipBorderSidePolygon(graphicsContext, border, BSBottom,
                             lowerLeftBorderStylesMatch,
                             lowerRightBorderStylesMatch, style,
                             includeLogicalLeftEdge, includeLogicalRightEdge);
       float thickness =
           max(max(style->borderBottomWidth(), style->borderLeftWidth()),
               style->borderRightWidth());
-      drawBoxSideFromPath(graphicsContext, borderRect, roundedPath,
+      drawBoxSideFromPath(graphicsContext, border.rect(), roundedPath,
                           style->borderBottomWidth(), thickness, BSBottom,
                           style, bottomColor, bottomStyle);
       graphicsContext->restore();
@@ -1334,18 +1282,18 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
     int y2 = ty + h;
 
     if (renderRadii && borderWillArcInnerEdge(
-                           bottomLeft, topLeft, style->borderBottomWidth(),
+                           border.radii().bottomLeft(),
+                           border.radii().topLeft(), style->borderBottomWidth(),
                            style->borderTopWidth(), style->borderLeftWidth())) {
       graphicsContext->save();
-      clipBorderSidePolygon(graphicsContext, borderRect, topLeft, topRight,
-                            bottomLeft, bottomRight, BSLeft,
+      clipBorderSidePolygon(graphicsContext, border, BSLeft,
                             upperLeftBorderStylesMatch,
                             lowerLeftBorderStylesMatch, style,
                             includeLogicalLeftEdge, includeLogicalRightEdge);
       float thickness =
           max(max(style->borderLeftWidth(), style->borderTopWidth()),
               style->borderBottomWidth());
-      drawBoxSideFromPath(graphicsContext, borderRect, roundedPath,
+      drawBoxSideFromPath(graphicsContext, border.rect(), roundedPath,
                           style->borderLeftWidth(), thickness, BSLeft, style,
                           leftColor, leftStyle);
       graphicsContext->restore();
@@ -1369,20 +1317,20 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
   }
 
   if (renderRight) {
-    if (renderRadii && borderWillArcInnerEdge(bottomRight, topRight,
+    if (renderRadii && borderWillArcInnerEdge(border.radii().bottomRight(),
+                                              border.radii().topRight(),
                                               style->borderBottomWidth(),
                                               style->borderTopWidth(),
                                               style->borderRightWidth())) {
       graphicsContext->save();
-      clipBorderSidePolygon(graphicsContext, borderRect, topLeft, topRight,
-                            bottomLeft, bottomRight, BSRight,
+      clipBorderSidePolygon(graphicsContext, border, BSRight,
                             upperRightBorderStylesMatch,
                             lowerRightBorderStylesMatch, style,
                             includeLogicalLeftEdge, includeLogicalRightEdge);
       float thickness =
           max(max(style->borderRightWidth(), style->borderTopWidth()),
               style->borderBottomWidth());
-      drawBoxSideFromPath(graphicsContext, borderRect, roundedPath,
+      drawBoxSideFromPath(graphicsContext, border.rect(), roundedPath,
                           style->borderRightWidth(), thickness, BSRight, style,
                           rightColor, rightStyle);
       graphicsContext->restore();
@@ -1457,45 +1405,20 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
   bool renderBottom = bottomStyle > BHIDDEN && !bottomTransparent &&
                       (horizontal || includeLogicalRightEdge);
 
-  bool renderRadii = false;
-  IntSize topLeft, topRight, bottomLeft, bottomRight;
-
+  RoundedIntRect border(tx, ty, w, h);
   if (style->hasBorderRadius()) {
-    IntRect borderRect = IntRect(tx, ty, w, h);
-
-    IntSize topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius;
-    style->getBorderRadiiForRect(borderRect, topLeftRadius, topRightRadius,
-                                 bottomLeftRadius, bottomRightRadius);
-
-    if (includeLogicalLeftEdge) {
-      topLeft = topLeftRadius;
-      if (horizontal)
-        bottomLeft = bottomLeftRadius;
-      else
-        topRight = topRightRadius;
-    }
-
-    if (includeLogicalRightEdge) {
-      if (horizontal)
-        topRight = topRightRadius;
-      else
-        bottomLeft = bottomLeftRadius;
-      bottomRight = bottomRightRadius;
-    }
-
-    renderRadii = !topLeft.isZero() || !topRight.isZero() ||
-                  !bottomLeft.isZero() || !bottomRight.isZero();
-
-    if (renderRadii) {
-      // Clip to the rounded rectangle.
+    border.includeLogicalEdges(
+        style->getRoundedBorderFor(border.rect()).radii(), horizontal,
+        includeLogicalLeftEdge, includeLogicalRightEdge);
+    if (border.isRounded()) {
       graphicsContext->save();
-      graphicsContext->addRoundedRectClip(borderRect, topLeft, topRight,
-                                          bottomLeft, bottomRight);
+      graphicsContext->addRoundedRectClip(border);
     }
   }
 
   int firstAngleStart, secondAngleStart, firstAngleSpan, secondAngleSpan;
   float thickness;
+  bool renderRadii = border.isRounded();
   bool upperLeftBorderStylesMatch =
       renderLeft && (topStyle == leftStyle) && (topColor == leftColor);
   bool upperRightBorderStylesMatch =
@@ -1510,14 +1433,14 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
       renderRight && (bottomStyle == rightStyle) && (bottomColor == rightColor);
 
   if (renderTop) {
-    bool ignore_left =
-        (renderRadii && topLeft.width() > 0) ||
+    bool ignoreLeft =
+        (renderRadii && border.radii().topLeft().width() > 0) ||
         (topColor == leftColor && topTransparent == leftTransparent &&
          topStyle >= OUTSET && (leftStyle == DOTTED || leftStyle == DASHED ||
                                 leftStyle == SOLID || leftStyle == OUTSET));
 
-    bool ignore_right =
-        (renderRadii && topRight.width() > 0) ||
+    bool ignoreRight =
+        (renderRadii && border.radii().topRight().width() > 0) ||
         (topColor == rightColor && topTransparent == rightTransparent &&
          topStyle >= OUTSET && (rightStyle == DOTTED || rightStyle == DASHED ||
                                 rightStyle == SOLID || rightStyle == INSET));
@@ -1525,14 +1448,14 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
     int x = tx;
     int x2 = tx + w;
     if (renderRadii) {
-      x += topLeft.width();
-      x2 -= topRight.width();
+      x += border.radii().topLeft().width();
+      x2 -= border.radii().topRight().width();
     }
 
     drawLineForBoxSide(graphicsContext, x, ty, x2, ty + style->borderTopWidth(),
                        BSTop, topColor, topStyle,
-                       ignore_left ? 0 : style->borderLeftWidth(),
-                       ignore_right ? 0 : style->borderRightWidth());
+                       ignoreLeft ? 0 : style->borderLeftWidth(),
+                       ignoreRight ? 0 : style->borderRightWidth());
 
     if (renderRadii) {
       int leftY = ty;
@@ -1544,18 +1467,19 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
       // with the arc-drawing function.
       thickness = style->borderTopWidth() * 2;
 
-      if (topLeft.width()) {
+      if (border.radii().topLeft().width()) {
         int leftX = tx;
         // The inner clip clips inside the arc. This is especially important for
         // 1px borders.
         bool applyLeftInnerClip =
-            (style->borderLeftWidth() < topLeft.width()) &&
-            (style->borderTopWidth() < topLeft.height()) &&
+            (style->borderLeftWidth() < border.radii().topLeft().width()) &&
+            (style->borderTopWidth() < border.radii().topLeft().height()) &&
             (topStyle != DOUBLE || style->borderTopWidth() > 6);
         if (applyLeftInnerClip) {
           graphicsContext->save();
           graphicsContext->addInnerRoundedRectClip(
-              IntRect(leftX, leftY, topLeft.width() * 2, topLeft.height() * 2),
+              IntRect(leftX, leftY, border.radii().topLeft().width() * 2,
+                      border.radii().topLeft().height() * 2),
               style->borderTopWidth());
         }
 
@@ -1563,24 +1487,24 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
         firstAngleSpan = upperLeftBorderStylesMatch ? 90 : 45;
 
         // Draw upper left arc
-        drawArcForBoxSide(graphicsContext, leftX, leftY, thickness, topLeft,
-                          firstAngleStart, firstAngleSpan, BSTop, topColor,
-                          topStyle, true);
+        drawArcForBoxSide(graphicsContext, leftX, leftY, thickness,
+                          border.radii().topLeft(), firstAngleStart,
+                          firstAngleSpan, BSTop, topColor, topStyle, true);
         if (applyLeftInnerClip)
           graphicsContext->restore();
       }
 
-      if (topRight.width()) {
-        int rightX = tx + w - topRight.width() * 2;
+      if (border.radii().topRight().width()) {
+        int rightX = tx + w - border.radii().topRight().width() * 2;
         bool applyRightInnerClip =
-            (style->borderRightWidth() < topRight.width()) &&
-            (style->borderTopWidth() < topRight.height()) &&
+            (style->borderRightWidth() < border.radii().topRight().width()) &&
+            (style->borderTopWidth() < border.radii().topRight().height()) &&
             (topStyle != DOUBLE || style->borderTopWidth() > 6);
         if (applyRightInnerClip) {
           graphicsContext->save();
           graphicsContext->addInnerRoundedRectClip(
-              IntRect(rightX, leftY, topRight.width() * 2,
-                      topRight.height() * 2),
+              IntRect(rightX, leftY, border.radii().topRight().width() * 2,
+                      border.radii().topRight().height() * 2),
               style->borderTopWidth());
         }
 
@@ -1593,9 +1517,9 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
         }
 
         // Draw upper right arc
-        drawArcForBoxSide(graphicsContext, rightX, leftY, thickness, topRight,
-                          secondAngleStart, secondAngleSpan, BSTop, topColor,
-                          topStyle, false);
+        drawArcForBoxSide(graphicsContext, rightX, leftY, thickness,
+                          border.radii().topRight(), secondAngleStart,
+                          secondAngleSpan, BSTop, topColor, topStyle, false);
         if (applyRightInnerClip)
           graphicsContext->restore();
       }
@@ -1603,14 +1527,14 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
   }
 
   if (renderBottom) {
-    bool ignore_left =
-        (renderRadii && bottomLeft.width() > 0) ||
+    bool ignoreLeft =
+        (renderRadii && border.radii().bottomLeft().width() > 0) ||
         (bottomColor == leftColor && bottomTransparent == leftTransparent &&
          bottomStyle >= OUTSET && (leftStyle == DOTTED || leftStyle == DASHED ||
                                    leftStyle == SOLID || leftStyle == OUTSET));
 
-    bool ignore_right =
-        (renderRadii && bottomRight.width() > 0) ||
+    bool ignoreRight =
+        (renderRadii && border.radii().bottomRight().width() > 0) ||
         (bottomColor == rightColor && bottomTransparent == rightTransparent &&
          bottomStyle >= OUTSET &&
          (rightStyle == DOTTED || rightStyle == DASHED || rightStyle == SOLID ||
@@ -1619,30 +1543,31 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
     int x = tx;
     int x2 = tx + w;
     if (renderRadii) {
-      x += bottomLeft.width();
-      x2 -= bottomRight.width();
+      x += border.radii().bottomLeft().width();
+      x2 -= border.radii().bottomRight().width();
     }
 
     drawLineForBoxSide(graphicsContext, x, ty + h - style->borderBottomWidth(),
                        x2, ty + h, BSBottom, bottomColor, bottomStyle,
-                       ignore_left ? 0 : style->borderLeftWidth(),
-                       ignore_right ? 0 : style->borderRightWidth());
+                       ignoreLeft ? 0 : style->borderLeftWidth(),
+                       ignoreRight ? 0 : style->borderRightWidth());
 
     if (renderRadii) {
       thickness = style->borderBottomWidth() * 2;
 
-      if (bottomLeft.width()) {
+      if (border.radii().bottomLeft().width()) {
         int leftX = tx;
-        int leftY = ty + h - bottomLeft.height() * 2;
+        int leftY = ty + h - border.radii().bottomLeft().height() * 2;
         bool applyLeftInnerClip =
-            (style->borderLeftWidth() < bottomLeft.width()) &&
-            (style->borderBottomWidth() < bottomLeft.height()) &&
+            (style->borderLeftWidth() < border.radii().bottomLeft().width()) &&
+            (style->borderBottomWidth() <
+             border.radii().bottomLeft().height()) &&
             (bottomStyle != DOUBLE || style->borderBottomWidth() > 6);
         if (applyLeftInnerClip) {
           graphicsContext->save();
           graphicsContext->addInnerRoundedRectClip(
-              IntRect(leftX, leftY, bottomLeft.width() * 2,
-                      bottomLeft.height() * 2),
+              IntRect(leftX, leftY, border.radii().bottomLeft().width() * 2,
+                      border.radii().bottomLeft().height() * 2),
               style->borderBottomWidth());
         }
 
@@ -1655,25 +1580,28 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
         }
 
         // Draw lower left arc
-        drawArcForBoxSide(graphicsContext, leftX, leftY, thickness, bottomLeft,
-                          firstAngleStart, firstAngleSpan, BSBottom,
-                          bottomColor, bottomStyle, true);
+        drawArcForBoxSide(graphicsContext, leftX, leftY, thickness,
+                          border.radii().bottomLeft(), firstAngleStart,
+                          firstAngleSpan, BSBottom, bottomColor, bottomStyle,
+                          true);
         if (applyLeftInnerClip)
           graphicsContext->restore();
       }
 
-      if (bottomRight.width()) {
-        int rightY = ty + h - bottomRight.height() * 2;
-        int rightX = tx + w - bottomRight.width() * 2;
+      if (border.radii().bottomRight().width()) {
+        int rightY = ty + h - border.radii().bottomRight().height() * 2;
+        int rightX = tx + w - border.radii().bottomRight().width() * 2;
         bool applyRightInnerClip =
-            (style->borderRightWidth() < bottomRight.width()) &&
-            (style->borderBottomWidth() < bottomRight.height()) &&
+            (style->borderRightWidth() <
+             border.radii().bottomRight().width()) &&
+            (style->borderBottomWidth() <
+             border.radii().bottomRight().height()) &&
             (bottomStyle != DOUBLE || style->borderBottomWidth() > 6);
         if (applyRightInnerClip) {
           graphicsContext->save();
           graphicsContext->addInnerRoundedRectClip(
-              IntRect(rightX, rightY, bottomRight.width() * 2,
-                      bottomRight.height() * 2),
+              IntRect(rightX, rightY, border.radii().bottomRight().width() * 2,
+                      border.radii().bottomRight().height() * 2),
               style->borderBottomWidth());
         }
 
@@ -1682,8 +1610,9 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
 
         // Draw lower right arc
         drawArcForBoxSide(graphicsContext, rightX, rightY, thickness,
-                          bottomRight, secondAngleStart, secondAngleSpan,
-                          BSBottom, bottomColor, bottomStyle, false);
+                          border.radii().bottomRight(), secondAngleStart,
+                          secondAngleSpan, BSBottom, bottomColor, bottomStyle,
+                          false);
         if (applyRightInnerClip)
           graphicsContext->restore();
       }
@@ -1691,14 +1620,14 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
   }
 
   if (renderLeft) {
-    bool ignore_top =
-        (renderRadii && topLeft.height() > 0) ||
+    bool ignoreTop =
+        (renderRadii && border.radii().topLeft().height() > 0) ||
         (topColor == leftColor && topTransparent == leftTransparent &&
          leftStyle >= OUTSET && (topStyle == DOTTED || topStyle == DASHED ||
                                  topStyle == SOLID || topStyle == OUTSET));
 
-    bool ignore_bottom =
-        (renderRadii && bottomLeft.height() > 0) ||
+    bool ignoreBottom =
+        (renderRadii && border.radii().bottomLeft().height() > 0) ||
         (bottomColor == leftColor && bottomTransparent == leftTransparent &&
          leftStyle >= OUTSET &&
          (bottomStyle == DOTTED || bottomStyle == DASHED ||
@@ -1707,30 +1636,31 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
     int y = ty;
     int y2 = ty + h;
     if (renderRadii) {
-      y += topLeft.height();
-      y2 -= bottomLeft.height();
+      y += border.radii().topLeft().height();
+      y2 -= border.radii().bottomLeft().height();
     }
 
     drawLineForBoxSide(graphicsContext, tx, y, tx + style->borderLeftWidth(),
                        y2, BSLeft, leftColor, leftStyle,
-                       ignore_top ? 0 : style->borderTopWidth(),
-                       ignore_bottom ? 0 : style->borderBottomWidth());
+                       ignoreTop ? 0 : style->borderTopWidth(),
+                       ignoreBottom ? 0 : style->borderBottomWidth());
 
     if (renderRadii &&
         (!upperLeftBorderStylesMatch || !lowerLeftBorderStylesMatch)) {
       int topX = tx;
       thickness = style->borderLeftWidth() * 2;
 
-      if (!upperLeftBorderStylesMatch && topLeft.width()) {
+      if (!upperLeftBorderStylesMatch && border.radii().topLeft().width()) {
         int topY = ty;
         bool applyTopInnerClip =
-            (style->borderLeftWidth() < topLeft.width()) &&
-            (style->borderTopWidth() < topLeft.height()) &&
+            (style->borderLeftWidth() < border.radii().topLeft().width()) &&
+            (style->borderTopWidth() < border.radii().topLeft().height()) &&
             (leftStyle != DOUBLE || style->borderLeftWidth() > 6);
         if (applyTopInnerClip) {
           graphicsContext->save();
           graphicsContext->addInnerRoundedRectClip(
-              IntRect(topX, topY, topLeft.width() * 2, topLeft.height() * 2),
+              IntRect(topX, topY, border.radii().topLeft().width() * 2,
+                      border.radii().topLeft().height() * 2),
               style->borderLeftWidth());
         }
 
@@ -1738,24 +1668,25 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
         firstAngleSpan = 45;
 
         // Draw top left arc
-        drawArcForBoxSide(graphicsContext, topX, topY, thickness, topLeft,
-                          firstAngleStart, firstAngleSpan, BSLeft, leftColor,
-                          leftStyle, true);
+        drawArcForBoxSide(graphicsContext, topX, topY, thickness,
+                          border.radii().topLeft(), firstAngleStart,
+                          firstAngleSpan, BSLeft, leftColor, leftStyle, true);
         if (applyTopInnerClip)
           graphicsContext->restore();
       }
 
-      if (!lowerLeftBorderStylesMatch && bottomLeft.width()) {
-        int bottomY = ty + h - bottomLeft.height() * 2;
+      if (!lowerLeftBorderStylesMatch && border.radii().bottomLeft().width()) {
+        int bottomY = ty + h - border.radii().bottomLeft().height() * 2;
         bool applyBottomInnerClip =
-            (style->borderLeftWidth() < bottomLeft.width()) &&
-            (style->borderBottomWidth() < bottomLeft.height()) &&
+            (style->borderLeftWidth() < border.radii().bottomLeft().width()) &&
+            (style->borderBottomWidth() <
+             border.radii().bottomLeft().height()) &&
             (leftStyle != DOUBLE || style->borderLeftWidth() > 6);
         if (applyBottomInnerClip) {
           graphicsContext->save();
           graphicsContext->addInnerRoundedRectClip(
-              IntRect(topX, bottomY, bottomLeft.width() * 2,
-                      bottomLeft.height() * 2),
+              IntRect(topX, bottomY, border.radii().bottomLeft().width() * 2,
+                      border.radii().bottomLeft().height() * 2),
               style->borderLeftWidth());
         }
 
@@ -1763,9 +1694,9 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
         secondAngleSpan = 45;
 
         // Draw bottom left arc
-        drawArcForBoxSide(graphicsContext, topX, bottomY, thickness, bottomLeft,
-                          secondAngleStart, secondAngleSpan, BSLeft, leftColor,
-                          leftStyle, false);
+        drawArcForBoxSide(graphicsContext, topX, bottomY, thickness,
+                          border.radii().bottomLeft(), secondAngleStart,
+                          secondAngleSpan, BSLeft, leftColor, leftStyle, false);
         if (applyBottomInnerClip)
           graphicsContext->restore();
       }
@@ -1773,47 +1704,49 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
   }
 
   if (renderRight) {
-    bool ignore_top =
-        (renderRadii && topRight.height() > 0) ||
+    bool ignoreTop =
+        (renderRadii && border.radii().topRight().height() > 0) ||
         ((topColor == rightColor) && (topTransparent == rightTransparent) &&
          (rightStyle >= DOTTED || rightStyle == INSET) &&
          (topStyle == DOTTED || topStyle == DASHED || topStyle == SOLID ||
           topStyle == OUTSET));
 
-    bool ignore_bottom = (renderRadii && bottomRight.height() > 0) ||
-                         ((bottomColor == rightColor) &&
-                          (bottomTransparent == rightTransparent) &&
-                          (rightStyle >= DOTTED || rightStyle == INSET) &&
-                          (bottomStyle == DOTTED || bottomStyle == DASHED ||
-                           bottomStyle == SOLID || bottomStyle == INSET));
+    bool ignoreBottom =
+        (renderRadii && border.radii().bottomRight().height() > 0) ||
+        ((bottomColor == rightColor) &&
+         (bottomTransparent == rightTransparent) &&
+         (rightStyle >= DOTTED || rightStyle == INSET) &&
+         (bottomStyle == DOTTED || bottomStyle == DASHED ||
+          bottomStyle == SOLID || bottomStyle == INSET));
 
     int y = ty;
     int y2 = ty + h;
     if (renderRadii) {
-      y += topRight.height();
-      y2 -= bottomRight.height();
+      y += border.radii().topRight().height();
+      y2 -= border.radii().bottomRight().height();
     }
 
     drawLineForBoxSide(graphicsContext, tx + w - style->borderRightWidth(), y,
                        tx + w, y2, BSRight, rightColor, rightStyle,
-                       ignore_top ? 0 : style->borderTopWidth(),
-                       ignore_bottom ? 0 : style->borderBottomWidth());
+                       ignoreTop ? 0 : style->borderTopWidth(),
+                       ignoreBottom ? 0 : style->borderBottomWidth());
 
     if (renderRadii &&
         (!upperRightBorderStylesMatch || !lowerRightBorderStylesMatch)) {
       thickness = style->borderRightWidth() * 2;
 
-      if (!upperRightBorderStylesMatch && topRight.width()) {
-        int topX = tx + w - topRight.width() * 2;
+      if (!upperRightBorderStylesMatch && border.radii().topRight().width()) {
+        int topX = tx + w - border.radii().topRight().width() * 2;
         int topY = ty;
         bool applyTopInnerClip =
-            (style->borderRightWidth() < topRight.width()) &&
-            (style->borderTopWidth() < topRight.height()) &&
+            (style->borderRightWidth() < border.radii().topRight().width()) &&
+            (style->borderTopWidth() < border.radii().topRight().height()) &&
             (rightStyle != DOUBLE || style->borderRightWidth() > 6);
         if (applyTopInnerClip) {
           graphicsContext->save();
           graphicsContext->addInnerRoundedRectClip(
-              IntRect(topX, topY, topRight.width() * 2, topRight.height() * 2),
+              IntRect(topX, topY, border.radii().topRight().width() * 2,
+                      border.radii().topRight().height() * 2),
               style->borderRightWidth());
         }
 
@@ -1821,25 +1754,30 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
         firstAngleSpan = 45;
 
         // Draw top right arc
-        drawArcForBoxSide(graphicsContext, topX, topY, thickness, topRight,
-                          firstAngleStart, firstAngleSpan, BSRight, rightColor,
-                          rightStyle, true);
+        drawArcForBoxSide(graphicsContext, topX, topY, thickness,
+                          border.radii().topRight(), firstAngleStart,
+                          firstAngleSpan, BSRight, rightColor, rightStyle,
+                          true);
         if (applyTopInnerClip)
           graphicsContext->restore();
       }
 
-      if (!lowerRightBorderStylesMatch && bottomRight.width()) {
-        int bottomX = tx + w - bottomRight.width() * 2;
-        int bottomY = ty + h - bottomRight.height() * 2;
+      if (!lowerRightBorderStylesMatch &&
+          border.radii().bottomRight().width()) {
+        int bottomX = tx + w - border.radii().bottomRight().width() * 2;
+        int bottomY = ty + h - border.radii().bottomRight().height() * 2;
         bool applyBottomInnerClip =
-            (style->borderRightWidth() < bottomRight.width()) &&
-            (style->borderBottomWidth() < bottomRight.height()) &&
+            (style->borderRightWidth() <
+             border.radii().bottomRight().width()) &&
+            (style->borderBottomWidth() <
+             border.radii().bottomRight().height()) &&
             (rightStyle != DOUBLE || style->borderRightWidth() > 6);
         if (applyBottomInnerClip) {
           graphicsContext->save();
           graphicsContext->addInnerRoundedRectClip(
-              IntRect(bottomX, bottomY, bottomRight.width() * 2,
-                      bottomRight.height() * 2),
+              IntRect(bottomX, bottomY,
+                      border.radii().bottomRight().width() * 2,
+                      border.radii().bottomRight().height() * 2),
               style->borderRightWidth());
         }
 
@@ -1848,8 +1786,9 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
 
         // Draw bottom right arc
         drawArcForBoxSide(graphicsContext, bottomX, bottomY, thickness,
-                          bottomRight, secondAngleStart, secondAngleSpan,
-                          BSRight, rightColor, rightStyle, false);
+                          border.radii().bottomRight(), secondAngleStart,
+                          secondAngleSpan, BSRight, rightColor, rightStyle,
+                          false);
         if (applyBottomInnerClip)
           graphicsContext->restore();
       }
@@ -1863,11 +1802,7 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
 
 void RenderBoxModelObject::clipBorderSidePolygon(
     GraphicsContext* graphicsContext,
-    const IntRect& box,
-    const IntSize& topLeft,
-    const IntSize& topRight,
-    const IntSize& bottomLeft,
-    const IntSize& bottomRight,
+    const RoundedIntRect& border,
     const BoxSide side,
     bool firstEdgeMatches,
     bool secondEdgeMatches,
@@ -1875,10 +1810,10 @@ void RenderBoxModelObject::clipBorderSidePolygon(
     bool includeLogicalLeftEdge,
     bool includeLogicalRightEdge) {
   FloatPoint quad[4];
-  int tx = box.x();
-  int ty = box.y();
-  int w = box.width();
-  int h = box.height();
+  int tx = border.rect().x();
+  int ty = border.rect().y();
+  int w = border.rect().width();
+  int h = border.rect().height();
 
   bool horizontal = style->isHorizontalWritingMode();
   int leftWidth =
@@ -1897,34 +1832,42 @@ void RenderBoxModelObject::clipBorderSidePolygon(
   switch (side) {
     case BSTop:
       quad[0] = FloatPoint(tx, ty);
-      quad[1] = FloatPoint(tx + max(topLeft.width(), leftWidth),
-                           ty + max(topLeft.height(), topWidth));
-      quad[2] = FloatPoint(tx + w - max(topRight.width(), rightWidth),
-                           ty + max(topRight.height(), topWidth));
+      quad[1] =
+          FloatPoint(tx + max(border.radii().topLeft().width(), leftWidth),
+                     ty + max(border.radii().topLeft().height(), topWidth));
+      quad[2] = FloatPoint(
+          tx + w - max(border.radii().topRight().width(), rightWidth),
+          ty + max(border.radii().topRight().height(), topWidth));
       quad[3] = FloatPoint(tx + w, ty);
       break;
     case BSLeft:
       quad[0] = FloatPoint(tx, ty);
-      quad[1] = FloatPoint(tx + max(topLeft.width(), leftWidth),
-                           ty + max(topLeft.height(), topWidth));
-      quad[2] = FloatPoint(tx + max(bottomLeft.width(), leftWidth),
-                           ty + h - max(bottomLeft.height(), bottomWidth));
+      quad[1] =
+          FloatPoint(tx + max(border.radii().topLeft().width(), leftWidth),
+                     ty + max(border.radii().topLeft().height(), topWidth));
+      quad[2] = FloatPoint(
+          tx + max(border.radii().bottomLeft().width(), leftWidth),
+          ty + h - max(border.radii().bottomLeft().height(), bottomWidth));
       quad[3] = FloatPoint(tx, ty + h);
       break;
     case BSBottom:
       quad[0] = FloatPoint(tx, ty + h);
-      quad[1] = FloatPoint(tx + max(bottomLeft.width(), leftWidth),
-                           ty + h - max(bottomLeft.height(), bottomWidth));
-      quad[2] = FloatPoint(tx + w - max(bottomRight.width(), rightWidth),
-                           ty + h - max(bottomRight.height(), bottomWidth));
+      quad[1] = FloatPoint(
+          tx + max(border.radii().bottomLeft().width(), leftWidth),
+          ty + h - max(border.radii().bottomLeft().height(), bottomWidth));
+      quad[2] = FloatPoint(
+          tx + w - max(border.radii().bottomRight().width(), rightWidth),
+          ty + h - max(border.radii().bottomRight().height(), bottomWidth));
       quad[3] = FloatPoint(tx + w, ty + h);
       break;
     case BSRight:
       quad[0] = FloatPoint(tx + w, ty);
-      quad[1] = FloatPoint(tx + w - max(topRight.width(), rightWidth),
-                           ty + max(topRight.height(), topWidth));
-      quad[2] = FloatPoint(tx + w - max(bottomRight.width(), rightWidth),
-                           ty + h - max(bottomRight.height(), bottomWidth));
+      quad[1] = FloatPoint(
+          tx + w - max(border.radii().topRight().width(), rightWidth),
+          ty + max(border.radii().topRight().height(), topWidth));
+      quad[2] = FloatPoint(
+          tx + w - max(border.radii().bottomRight().width(), rightWidth),
+          ty + h - max(border.radii().bottomRight().height(), bottomWidth));
       quad[3] = FloatPoint(tx + w, ty + h);
       break;
     default:
@@ -1958,21 +1901,6 @@ void RenderBoxModelObject::clipBorderSidePolygon(
   graphicsContext->clipConvexPolygon(4, secondQuad, !secondEdgeMatches);
 }
 
-static inline void uniformlyExpandBorderRadii(int delta,
-                                              IntSize& topLeft,
-                                              IntSize& topRight,
-                                              IntSize& bottomLeft,
-                                              IntSize& bottomRight) {
-  topLeft.expand(delta, delta);
-  topLeft.clampNegativeToZero();
-  topRight.expand(delta, delta);
-  topRight.clampNegativeToZero();
-  bottomLeft.expand(delta, delta);
-  bottomLeft.clampNegativeToZero();
-  bottomRight.expand(delta, delta);
-  bottomRight.clampNegativeToZero();
-}
-
 void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
                                           int tx,
                                           int ty,
@@ -1988,69 +1916,31 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
   if (context->paintingDisabled())
     return;
 
-  IntRect rect(tx, ty, w, h);
-  IntSize topLeft;
-  IntSize topRight;
-  IntSize bottomLeft;
-  IntSize bottomRight;
-
+  RoundedIntRect border(tx, ty, w, h);
   bool hasBorderRadius = s->hasBorderRadius();
   bool isHorizontal = s->isHorizontalWritingMode();
   if (hasBorderRadius && (includeLogicalLeftEdge || includeLogicalRightEdge)) {
-    IntSize topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius;
-    s->getBorderRadiiForRect(rect, topLeftRadius, topRightRadius,
-                             bottomLeftRadius, bottomRightRadius);
-
-    if (includeLogicalLeftEdge) {
-      if (shadowStyle == Inset) {
-        topLeftRadius.expand(-borderLeft(), -borderTop());
-        topLeftRadius.clampNegativeToZero();
-        if (isHorizontal) {
-          bottomLeftRadius.expand(-borderLeft(), -borderBottom());
-          bottomLeftRadius.clampNegativeToZero();
-        } else {
-          topRightRadius.expand(-borderRight(), -borderTop());
-          topRightRadius.clampNegativeToZero();
-        }
-      }
-      topLeft = topLeftRadius;
-      if (isHorizontal)
-        bottomLeft = bottomLeftRadius;
-      else
-        topRight = topRightRadius;
-    }
-    if (includeLogicalRightEdge) {
-      if (shadowStyle == Inset) {
-        if (isHorizontal) {
-          topRightRadius.expand(-borderRight(), -borderTop());
-          topRightRadius.clampNegativeToZero();
-        } else {
-          bottomLeftRadius.expand(-borderLeft(), -borderBottom());
-          bottomLeftRadius.clampNegativeToZero();
-        }
-        bottomRightRadius.expand(-borderRight(), -borderBottom());
-        bottomRightRadius.clampNegativeToZero();
-      }
-      if (isHorizontal)
-        topRight = topRightRadius;
-      else
-        bottomLeft = bottomLeftRadius;
-      bottomRight = bottomRightRadius;
-    }
+    border = (shadowStyle == Inset)
+                 ? s->getRoundedInnerBorderWithBorderWidths(
+                       border.rect(), borderTop(), borderBottom(), borderLeft(),
+                       borderRight())
+                 : s->getRoundedBorderFor(border.rect());
+    border.includeLogicalEdges(border.radii(), isHorizontal,
+                               includeLogicalLeftEdge, includeLogicalRightEdge);
   }
 
-  if (shadowStyle == Inset) {
-    rect.move(includeLogicalLeftEdge || !isHorizontal ? borderLeft() : 0,
-              includeLogicalLeftEdge || isHorizontal ? borderTop() : 0);
-    rect.setWidth(
-        rect.width() -
-        ((includeLogicalLeftEdge || !isHorizontal) ? borderLeft() : 0) -
-        ((includeLogicalRightEdge || !isHorizontal) ? borderRight() : 0));
-    rect.setHeight(
-        rect.height() -
-        ((includeLogicalLeftEdge || isHorizontal) ? borderTop() : 0) -
-        ((includeLogicalRightEdge || isHorizontal) ? borderBottom() : 0));
-  }
+  if (shadowStyle == Inset)
+    border.setRect(IntRect(
+        border.rect().x() +
+            (includeLogicalLeftEdge || !isHorizontal ? borderLeft() : 0),
+        border.rect().y() +
+            (includeLogicalLeftEdge || isHorizontal ? borderTop() : 0),
+        border.rect().width() -
+            ((includeLogicalLeftEdge || !isHorizontal) ? borderLeft() : 0) -
+            ((includeLogicalRightEdge || !isHorizontal) ? borderRight() : 0),
+        border.rect().height() -
+            ((includeLogicalLeftEdge || isHorizontal) ? borderTop() : 0) -
+            ((includeLogicalRightEdge || isHorizontal) ? borderBottom() : 0)));
 
   bool hasOpaqueBackground =
       s->visitedDependentColor(CSSPropertyBackgroundColor).isValid() &&
@@ -2066,12 +1956,12 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
     const Color& shadowColor = shadow->color();
 
     if (shadow->style() == Normal) {
-      IntRect fillRect(rect);
+      RoundedIntRect fillRect = border;
       fillRect.inflate(shadowSpread);
       if (fillRect.isEmpty())
         continue;
 
-      IntRect shadowRect(rect);
+      IntRect shadowRect(border.rect());
       shadowRect.inflate(shadowBlur + shadowSpread);
       shadowRect.move(shadowOffset);
 
@@ -2090,20 +1980,7 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
       context->setShadow(shadowOffset, shadowBlur, shadowColor,
                          s->colorSpace());
       if (hasBorderRadius) {
-        IntRect rectToClipOut = rect;
-        IntSize topLeftToClipOut = topLeft;
-        IntSize topRightToClipOut = topRight;
-        IntSize bottomLeftToClipOut = bottomLeft;
-        IntSize bottomRightToClipOut = bottomRight;
-
-        IntSize topLeftToFill = topLeft;
-        IntSize topRightToFill = topRight;
-        IntSize bottomLeftToFill = bottomLeft;
-        IntSize bottomRightToFill = bottomRight;
-        if (shadowSpread < 0)
-          uniformlyExpandBorderRadii(shadowSpread, topLeftToFill,
-                                     topRightToFill, bottomLeftToFill,
-                                     bottomRightToFill);
+        RoundedIntRect rectToClipOut = border;
 
         // If the box is opaque, it is unnecessary to clip it out. However,
         // doing so saves time
@@ -2112,20 +1989,17 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
         // corners. Those are avoided by insetting the clipping path by one
         // pixel.
         if (hasOpaqueBackground) {
-          rectToClipOut.inflate(-1);
-          uniformlyExpandBorderRadii(-1, topLeftToClipOut, topRightToClipOut,
-                                     bottomLeftToClipOut, bottomRightToClipOut);
+          rectToClipOut.inflateWithRadii(-1);
         }
 
         if (!rectToClipOut.isEmpty())
-          context->clipOutRoundedRect(rectToClipOut, topLeftToClipOut,
-                                      topRightToClipOut, bottomLeftToClipOut,
-                                      bottomRightToClipOut);
-        context->fillRoundedRect(fillRect, topLeftToFill, topRightToFill,
-                                 bottomLeftToFill, bottomRightToFill,
-                                 Color::black, s->colorSpace());
+          context->clipOutRoundedRect(rectToClipOut);
+
+        if (shadowSpread < 0)
+          fillRect.expandRadii(shadowSpread);
+        context->fillRoundedRect(fillRect, Color::black, s->colorSpace());
       } else {
-        IntRect rectToClipOut = rect;
+        IntRect rectToClipOut = border.rect();
 
         // If the box is opaque, it is unnecessary to clip it out. However,
         // doing so saves time
@@ -2145,21 +2019,20 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
 
         if (!rectToClipOut.isEmpty())
           context->clipOut(rectToClipOut);
-        context->fillRect(fillRect, Color::black, s->colorSpace());
+        context->fillRect(fillRect.rect(), Color::black, s->colorSpace());
       }
 
       context->restore();
     } else {
       // Inset shadow.
-      IntRect holeRect(rect);
+      IntRect holeRect(border.rect());
       holeRect.inflate(-shadowSpread);
 
       if (holeRect.isEmpty()) {
         if (hasBorderRadius)
-          context->fillRoundedRect(rect, topLeft, topRight, bottomLeft,
-                                   bottomRight, shadowColor, s->colorSpace());
+          context->fillRoundedRect(border, shadowColor, s->colorSpace());
         else
-          context->fillRect(rect, shadowColor, s->colorSpace());
+          context->fillRect(border.rect(), shadowColor, s->colorSpace());
         continue;
       }
 
@@ -2186,7 +2059,7 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
       Color fillColor(shadowColor.red(), shadowColor.green(),
                       shadowColor.blue(), 255);
 
-      IntRect outerRect(rect);
+      IntRect outerRect(border.rect());
       outerRect.inflateX(w - 2 * shadowSpread);
       outerRect.inflateY(h - 2 * shadowSpread);
 
@@ -2194,11 +2067,13 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
 
       Path path;
       if (hasBorderRadius) {
-        path.addRoundedRect(rect, topLeft, topRight, bottomLeft, bottomRight);
+        path.addRoundedRect(
+            border.rect(), border.radii().topLeft(), border.radii().topRight(),
+            border.radii().bottomLeft(), border.radii().bottomRight());
         context->clip(path);
         path.clear();
       } else
-        context->clip(rect);
+        context->clip(border.rect());
 
       IntSize extraOffset(2 * w + max(0, shadowOffset.width()) + shadowBlur -
                               2 * shadowSpread + 1,
@@ -2210,10 +2085,10 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
 
       if (hasBorderRadius) {
         if (shadowSpread > 0)
-          uniformlyExpandBorderRadii(-shadowSpread, topLeft, topRight,
-                                     bottomLeft, bottomRight);
-        path.addRoundedRect(holeRect, topLeft, topRight, bottomLeft,
-                            bottomRight);
+          border.shrinkRadii(shadowSpread);
+        path.addRoundedRect(
+            holeRect, border.radii().topLeft(), border.radii().topRight(),
+            border.radii().bottomLeft(), border.radii().bottomRight());
       } else
         path.addRect(holeRect);
 
