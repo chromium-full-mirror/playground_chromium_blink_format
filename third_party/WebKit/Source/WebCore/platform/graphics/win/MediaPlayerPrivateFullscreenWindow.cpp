@@ -82,6 +82,10 @@ void MediaPlayerPrivateFullscreenWindow::createWindow(HWND parentHwnd) {
                     WebCore::instanceHandle(), this);
   ASSERT(IsWindow(m_hwnd));
 
+#if USE(ACCELERATED_COMPOSITING)
+  m_layerRenderer->setHostWindow(m_hwnd);
+#endif
+
   ::SetFocus(m_hwnd);
 }
 
@@ -145,17 +149,10 @@ LRESULT MediaPlayerPrivateFullscreenWindow::wndProc(HWND hWnd,
   switch (message) {
     case WM_CREATE:
       m_hwnd = hWnd;
-#if USE(ACCELERATED_COMPOSITING)
-      m_layerRenderer->setHostWindow(m_hwnd);
-      m_layerRenderer->createRenderer();
-      if (m_rootChild)
-        m_layerRenderer->setNeedsDisplay();
-#endif
       break;
     case WM_DESTROY:
       m_hwnd = 0;
 #if USE(ACCELERATED_COMPOSITING)
-      m_layerRenderer->destroyRenderer();
       m_layerRenderer->setHostWindow(0);
 #endif
       break;
@@ -173,7 +170,8 @@ LRESULT MediaPlayerPrivateFullscreenWindow::wndProc(HWND hWnd,
     } break;
     case WM_PAINT:
 #if USE(ACCELERATED_COMPOSITING)
-      m_layerRenderer->renderSoon();
+      m_layerRenderer->paint();
+      ::ValidateRect(m_hwnd, 0);
 #endif
       break;
   }
