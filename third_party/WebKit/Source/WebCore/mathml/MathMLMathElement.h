@@ -40,6 +40,7 @@ class MathMLMathElement : public MathMLInlineContainerElement {
  private:
   MathMLMathElement(const QualifiedName& tagName, Document*);
 
+  virtual void insertedIntoDocument();
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
 };
 }
