@@ -113,7 +113,9 @@ static void networkStateChanged() {
     for (Frame* frame = (*it)->mainFrame(); frame;
          frame = frame->tree()->traverseNext())
       frames.append(frame);
+#if ENABLE(INSPECTOR)
     InspectorInstrumentation::networkStateChanged(*it);
+#endif
   }
 
   AtomicString eventName = networkStateNotifier().onLine()
