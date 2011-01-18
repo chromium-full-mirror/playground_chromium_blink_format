@@ -50,7 +50,7 @@ ChunkedUpdateDrawingArea::ChunkedUpdateDrawingArea(
 ChunkedUpdateDrawingArea::~ChunkedUpdateDrawingArea() {}
 
 void ChunkedUpdateDrawingArea::scroll(const IntRect& scrollRect,
-                                      const IntSize& scrollDelta) {
+                                      const IntSize& scrollOffset) {
   // FIXME: Do something much smarter.
   setNeedsDisplay(scrollRect);
 }

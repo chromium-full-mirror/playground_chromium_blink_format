@@ -46,7 +46,7 @@ class DrawingAreaImpl : public DrawingArea {
   // DrawingArea
   virtual void setNeedsDisplay(const WebCore::IntRect&);
   virtual void scroll(const WebCore::IntRect& scrollRect,
-                      const WebCore::IntSize& scrollDelta);
+                      const WebCore::IntSize& scrollOffset);
   virtual void attachCompositingContext();
   virtual void detachCompositingContext();
   virtual void setRootCompositingLayer(WebCore::GraphicsLayer*);
@@ -66,7 +66,7 @@ class DrawingAreaImpl : public DrawingArea {
 
   Region m_dirtyRegion;
   WebCore::IntRect m_scrollRect;
-  WebCore::IntSize m_scrollDelta;
+  WebCore::IntSize m_scrollOffset;
 
   // Whether we're waiting for a DidUpdate message. Used for throttling paints
   // so that the

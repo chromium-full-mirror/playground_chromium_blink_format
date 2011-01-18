@@ -61,7 +61,7 @@ class BackingStore {
   explicit BackingStore(const WebCore::IntSize&);
 
   void scroll(const WebCore::IntRect& scrollRect,
-              const WebCore::IntSize& scrollDelta);
+              const WebCore::IntSize& scrollOffset);
 
   WebCore::IntSize m_size;
 

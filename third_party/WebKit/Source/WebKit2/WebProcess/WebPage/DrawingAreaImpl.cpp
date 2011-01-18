@@ -65,7 +65,7 @@ void DrawingAreaImpl::setNeedsDisplay(const IntRect& rect) {
 }
 
 void DrawingAreaImpl::scroll(const IntRect& scrollRect,
-                             const IntSize& scrollDelta) {
+                             const IntSize& scrollOffset) {
   if (!m_scrollRect.isEmpty() && scrollRect != m_scrollRect) {
     unsigned scrollArea = scrollRect.width() * scrollRect.height();
     unsigned currentScrollArea = m_scrollRect.width() * m_scrollRect.height();
@@ -82,7 +82,7 @@ void DrawingAreaImpl::scroll(const IntRect& scrollRect,
     // instead.
     setNeedsDisplay(m_scrollRect);
     m_scrollRect = IntRect();
-    m_scrollDelta = IntSize();
+    m_scrollOffset = IntSize();
   }
 
   // Get the part of the dirty region that is in the scroll rect.
@@ -94,7 +94,7 @@ void DrawingAreaImpl::scroll(const IntRect& scrollRect,
 
     // Move the dirty parts.
     Region movedDirtyRegionInScrollRect =
-        intersect(translate(dirtyRegionInScrollRect, scrollDelta), scrollRect);
+        intersect(translate(dirtyRegionInScrollRect, scrollOffset), scrollRect);
 
     // And add them back.
     m_dirtyRegion.unite(movedDirtyRegionInScrollRect);
@@ -102,12 +102,12 @@ void DrawingAreaImpl::scroll(const IntRect& scrollRect,
 
   // Compute the scroll repaint region.
   Region scrollRepaintRegion =
-      subtract(scrollRect, translate(scrollRect, scrollDelta));
+      subtract(scrollRect, translate(scrollRect, scrollOffset));
 
   m_dirtyRegion.unite(scrollRepaintRegion);
 
   m_scrollRect = scrollRect;
-  m_scrollDelta += scrollDelta;
+  m_scrollOffset += scrollOffset;
 }
 
 void DrawingAreaImpl::attachCompositingContext() {}
@@ -205,11 +205,11 @@ void DrawingAreaImpl::display(UpdateInfo& updateInfo) {
   }
 
   updateInfo.scrollRect = m_scrollRect;
-  updateInfo.scrollDelta = m_scrollDelta;
+  updateInfo.scrollOffset = m_scrollOffset;
 
   m_dirtyRegion = Region();
   m_scrollRect = IntRect();
-  m_scrollDelta = IntSize();
+  m_scrollOffset = IntSize();
 
   RefPtr<ShareableBitmap> bitmap =
       ShareableBitmap::createShareable(bounds.size());
