@@ -133,6 +133,12 @@ class ScriptDebugServer : JSC::Debugger, public Noncopyable {
                                    int errorLine,
                                    const String& errorMessage);
 
+  void createCallFrameAndPauseIfNeeded(const JSC::DebuggerCallFrame&,
+                                       intptr_t sourceID,
+                                       int lineNumber);
+  void updateCallFrameAndPauseIfNeeded(const JSC::DebuggerCallFrame&,
+                                       intptr_t sourceID,
+                                       int lineNumber);
   void pauseIfNeeded(Page*);
 
   virtual void detach(JSC::JSGlobalObject*);

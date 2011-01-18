@@ -33,6 +33,7 @@
 #include <wtf/Forward.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
+#include <wtf/text/TextPosition.h>
 
 namespace WebCore {
 
@@ -42,9 +43,9 @@ class JavaScriptCallFrame : public RefCounted<JavaScriptCallFrame> {
       const JSC::DebuggerCallFrame& debuggerCallFrame,
       PassRefPtr<JavaScriptCallFrame> caller,
       intptr_t sourceID,
-      int line) {
-    return adoptRef(
-        new JavaScriptCallFrame(debuggerCallFrame, caller, sourceID, line));
+      const TextPosition1& textPosition) {
+    return adoptRef(new JavaScriptCallFrame(debuggerCallFrame, caller, sourceID,
+                                            textPosition));
   }
 
   void invalidate() {
@@ -57,12 +58,14 @@ class JavaScriptCallFrame : public RefCounted<JavaScriptCallFrame> {
   JavaScriptCallFrame* caller();
 
   intptr_t sourceID() const { return m_sourceID; }
-  int line() const { return m_line; }
+  int line() const { return m_textPosition.m_line.oneBasedInt(); }
+  int column() const { return m_textPosition.m_column.oneBasedInt(); }
+
   void update(const JSC::DebuggerCallFrame& debuggerCallFrame,
               intptr_t sourceID,
-              int line) {
+              const TextPosition1& textPosition) {
     m_debuggerCallFrame = debuggerCallFrame;
-    m_line = line;
+    m_textPosition = textPosition;
     m_sourceID = sourceID;
     m_isValid = true;
   }
@@ -80,12 +83,12 @@ class JavaScriptCallFrame : public RefCounted<JavaScriptCallFrame> {
   JavaScriptCallFrame(const JSC::DebuggerCallFrame&,
                       PassRefPtr<JavaScriptCallFrame> caller,
                       intptr_t sourceID,
-                      int line);
+                      const TextPosition1&);
 
   JSC::DebuggerCallFrame m_debuggerCallFrame;
   RefPtr<JavaScriptCallFrame> m_caller;
   intptr_t m_sourceID;
-  int m_line;
+  TextPosition1 m_textPosition;
   bool m_isValid;
 };
 
