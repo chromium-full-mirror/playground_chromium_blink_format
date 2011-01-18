@@ -60,6 +60,7 @@ class NetscapePlugin : public Plugin {
                       double& destX,
                       double& destY,
                       NPCoordinateSpace destSpace);
+  NPError popUpContextMenu(NPMenu*);
 
 #ifndef NP_NO_CARBON
   WindowRef windowRef() const;
@@ -239,6 +240,8 @@ class NetscapePlugin : public Plugin {
   NPDrawingModel m_drawingModel;
   NPEventModel m_eventModel;
   RetainPtr<PlatformLayer> m_pluginLayer;
+
+  NPCocoaEvent* m_currentMouseEvent;
 
   bool m_pluginHasFocus;
   bool m_windowHasFocus;

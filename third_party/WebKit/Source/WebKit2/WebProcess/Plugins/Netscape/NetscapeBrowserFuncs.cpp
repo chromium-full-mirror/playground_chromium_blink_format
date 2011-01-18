@@ -808,9 +808,10 @@ static void NPN_UnscheduleTimer(NPP instance, uint32_t timerID) {
 }
 
 #if PLATFORM(MAC)
-static NPError NPN_PopUpContextMenu(NPP instance, NPMenu* menu) {
-  notImplemented();
-  return NPERR_GENERIC_ERROR;
+static NPError NPN_PopUpContextMenu(NPP npp, NPMenu* menu) {
+  RefPtr<NetscapePlugin> plugin = NetscapePlugin::fromNPP(npp);
+
+  return plugin->popUpContextMenu(menu);
 }
 
 static NPBool NPN_ConvertPoint(NPP npp,
