@@ -120,7 +120,6 @@ class Generator;
 class GraphicsContextPlatformPrivate;
 class ImageBuffer;
 class IntRect;
-class RoundedIntRect;
 class KURL;
 class SharedGraphicsContext3D;
 class TextRun;
@@ -288,7 +287,6 @@ class GraphicsContext : public Noncopyable {
                        const IntSize& bottomRight,
                        const Color&,
                        ColorSpace);
-  void fillRoundedRect(const RoundedIntRect&, const Color&, ColorSpace);
 
   void clearRect(const FloatRect&);
 
@@ -367,10 +365,18 @@ class GraphicsContext : public Noncopyable {
   InterpolationQuality imageInterpolationQuality() const;
 
   void clip(const FloatRect&);
-  void addRoundedRectClip(const RoundedIntRect&);
+  void addRoundedRectClip(const IntRect&,
+                          const IntSize& topLeft,
+                          const IntSize& topRight,
+                          const IntSize& bottomLeft,
+                          const IntSize& bottomRight);
   void addInnerRoundedRectClip(const IntRect&, int thickness);
   void clipOut(const IntRect&);
-  void clipOutRoundedRect(const RoundedIntRect&);
+  void clipOutRoundedRect(const IntRect&,
+                          const IntSize& topLeft,
+                          const IntSize& topRight,
+                          const IntSize& bottomLeft,
+                          const IntSize& bottomRight);
   void clipPath(const Path&, WindRule);
   void clipConvexPolygon(size_t numPoints,
                          const FloatPoint*,

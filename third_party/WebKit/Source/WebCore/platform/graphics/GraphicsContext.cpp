@@ -31,7 +31,6 @@
 #include "Generator.h"
 #include "ImageBuffer.h"
 #include "IntRect.h"
-#include "RoundedIntRect.h"
 
 using namespace std;
 
@@ -575,25 +574,29 @@ void GraphicsContext::drawImageBuffer(ImageBuffer* image,
     image->draw(this, styleColorSpace, dest, src, op, useLowQualityScale);
 }
 
-void GraphicsContext::addRoundedRectClip(const RoundedIntRect& rect) {
+void GraphicsContext::addRoundedRectClip(const IntRect& rect,
+                                         const IntSize& topLeft,
+                                         const IntSize& topRight,
+                                         const IntSize& bottomLeft,
+                                         const IntSize& bottomRight) {
   if (paintingDisabled())
     return;
 
   Path path;
-  path.addRoundedRect(rect.rect(), rect.radii().topLeft(),
-                      rect.radii().topRight(), rect.radii().bottomLeft(),
-                      rect.radii().bottomRight());
+  path.addRoundedRect(rect, topLeft, topRight, bottomLeft, bottomRight);
   clip(path);
 }
 
-void GraphicsContext::clipOutRoundedRect(const RoundedIntRect& rect) {
+void GraphicsContext::clipOutRoundedRect(const IntRect& rect,
+                                         const IntSize& topLeft,
+                                         const IntSize& topRight,
+                                         const IntSize& bottomLeft,
+                                         const IntSize& bottomRight) {
   if (paintingDisabled())
     return;
 
   Path path;
-  path.addRoundedRect(rect.rect(), rect.radii().topLeft(),
-                      rect.radii().topRight(), rect.radii().bottomLeft(),
-                      rect.radii().bottomRight());
+  path.addRoundedRect(rect, topLeft, topRight, bottomLeft, bottomRight);
   clipOut(path);
 }
 
@@ -619,14 +622,6 @@ void GraphicsContext::fillRect(const FloatRect& rect, Generator& generator) {
   if (paintingDisabled())
     return;
   generator.fill(this, rect);
-}
-
-void GraphicsContext::fillRoundedRect(const RoundedIntRect& rect,
-                                      const Color& color,
-                                      ColorSpace colorSpace) {
-  fillRoundedRect(rect.rect(), rect.radii().topLeft(), rect.radii().topRight(),
-                  rect.radii().bottomLeft(), rect.radii().bottomRight(), color,
-                  colorSpace);
 }
 
 void GraphicsContext::setCompositeOperation(
