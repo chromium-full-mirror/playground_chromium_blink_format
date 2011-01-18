@@ -101,6 +101,8 @@ class PageClientImpl : public PageClient {
       uint64_t pluginComplexTextInputIdentifier,
       bool complexTextInputEnabled);
 
+  virtual CGContextRef containingWindowGraphicsContext();
+
   virtual void didCommitLoadForMainFrame(bool useCustomRepresentation);
   virtual void didFinishLoadingDataForCustomRepresentation(
       const CoreIPC::DataReference&);
