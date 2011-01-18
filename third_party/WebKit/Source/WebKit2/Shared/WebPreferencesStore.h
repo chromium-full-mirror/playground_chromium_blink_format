@@ -88,7 +88,10 @@ namespace WebKit {
                                         paginateDuringLayoutEnabled, Bool,     \
                                         bool, false)                           \
                                       macro(DOMPasteAllowed, domPasteAllowed,  \
-                                            Bool, bool, false)
+                                            Bool, bool, false)                 \
+                                          macro(ShouldPrintBackgrounds,        \
+                                                shouldPrintBackgrounds, Bool,  \
+                                                bool, false)
 
 #define FOR_EACH_WEBKIT_DOUBLE_PREFERENCE(macro) \
   macro(PDFScaleFactor, pdfScaleFactor, Double, double, 0)

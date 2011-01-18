@@ -72,6 +72,7 @@ namespace WebCore {
 class GraphicsContext;
 class KeyboardEvent;
 class Page;
+class PrintContext;
 class ResourceRequest;
 class SharedBuffer;
 }
@@ -95,7 +96,7 @@ class WebOpenPanelResultListener;
 class WebPageGroupProxy;
 class WebPopupMenu;
 class WebWheelEvent;
-
+struct PrintInfo;
 struct WebPageCreationParameters;
 struct WebPreferencesStore;
 
@@ -356,6 +357,18 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                    const WTF::String& dragStorageName,
                                    uint32_t flags);
 
+  void beginPrinting(uint64_t frameID, const PrintInfo&);
+  void endPrinting();
+  void computePagesForPrinting(uint64_t frameID,
+                               const PrintInfo&,
+                               Vector<WebCore::IntRect>& resultPageRects,
+                               double& resultTotalScaleFactorForPrinting);
+#if PLATFORM(MAC)
+  void drawRectToPDF(uint64_t frameID,
+                     const WebCore::IntRect&,
+                     Vector<uint8_t>& pdfData);
+#endif
+
   bool mainFrameHasCustomRepresentation() const;
 
  private:
@@ -560,6 +573,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   RefPtr<WebContextMenu> m_contextMenu;
   RefPtr<WebOpenPanelResultListener> m_activeOpenPanelResultListener;
   GeolocationPermissionRequestManager m_geolocationPermissionRequestManager;
+
+  OwnPtr<WebCore::PrintContext> m_printContext;
 
   SandboxExtensionTracker m_sandboxExtensionTracker;
   uint64_t m_pageID;

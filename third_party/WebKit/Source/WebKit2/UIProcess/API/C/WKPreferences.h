@@ -207,6 +207,13 @@ WK_EXPORT void WKPreferencesSetAuthorAndUserStylesEnabled(
 WK_EXPORT bool WKPreferencesGetAuthorAndUserStylesEnabled(
     WKPreferencesRef preferences);
 
+// Defaults to false.
+WK_EXPORT void WKPreferencesSetShouldPrintBackgrounds(
+    WKPreferencesRef preferences,
+    bool shouldPrintBackgrounds);
+WK_EXPORT bool WKPreferencesGetShouldPrintBackgrounds(
+    WKPreferencesRef preferences);
+
 #ifdef __cplusplus
 }
 #endif
