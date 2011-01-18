@@ -188,10 +188,6 @@ void InspectorDebuggerAgent::setPauseOnExceptionsState(long pauseState,
   *newState = ScriptDebugServer::shared().pauseOnExceptionsState();
 }
 
-long InspectorDebuggerAgent::pauseOnExceptionsState() {
-  return ScriptDebugServer::shared().pauseOnExceptionsState();
-}
-
 void InspectorDebuggerAgent::clearForPageNavigation() {
   m_scriptIDToContent.clear();
   m_urlToSourceIDs.clear();

@@ -92,7 +92,6 @@ class InspectorDebuggerAgent : public ScriptDebugListener, public Noncopyable {
   void stepOut();
 
   void setPauseOnExceptionsState(long pauseState, long* newState);
-  long pauseOnExceptionsState();
 
   void clearForPageNavigation();
 
