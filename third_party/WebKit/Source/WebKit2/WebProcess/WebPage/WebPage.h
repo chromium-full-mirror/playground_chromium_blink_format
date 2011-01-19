@@ -439,6 +439,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void getContentsAsString(uint64_t callbackID);
   void getMainResourceDataOfFrame(uint64_t frameID, uint64_t callbackID);
+  void getResourceDataFromFrame(uint64_t frameID,
+                                const String& resourceURL,
+                                uint64_t callbackID);
   void getRenderTreeExternalRepresentation(uint64_t callbackID);
   void getSelectionOrContentsAsString(uint64_t callbackID);
   void getSourceForFrame(uint64_t frameID, uint64_t callbackID);

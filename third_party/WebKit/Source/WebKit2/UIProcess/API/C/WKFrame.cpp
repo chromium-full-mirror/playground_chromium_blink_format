@@ -110,26 +110,40 @@ bool WKFrameIsFrameSet(WKFrameRef frameRef) {
 }
 
 void WKFrameGetMainResourceData(WKFrameRef frameRef,
-                                WKFrameGetMainResourceDataFunction callback,
+                                WKFrameGetResourceDataFunction callback,
                                 void* context) {
   toImpl(frameRef)->getMainResourceData(
       DataCallback::create(context, callback));
 }
 
+void WKFrameGetResourceData(WKFrameRef frameRef,
+                            WKURLRef resourceURL,
+                            WKFrameGetResourceDataFunction callback,
+                            void* context) {
+  toImpl(frameRef)->getResourceData(toImpl(resourceURL),
+                                    DataCallback::create(context, callback));
+}
+
 #ifdef __BLOCKS__
-static void callGetMainResourceDataBlockAndDispose(WKDataRef data,
-                                                   WKErrorRef error,
-                                                   void* context) {
-  WKFrameGetMainResourceDataBlock block =
-      (WKFrameGetMainResourceDataBlock)context;
+static void callGetResourceDataBlockAndDispose(WKDataRef data,
+                                               WKErrorRef error,
+                                               void* context) {
+  WKFrameGetResourceDataBlock block = (WKFrameGetResourceDataBlock)context;
   block(data, error);
   Block_release(block);
 }
 
 void WKFrameGetMainResourceData_b(WKFrameRef frameRef,
-                                  WKFrameGetMainResourceDataBlock block) {
-  WKFrameGetMainResourceData(frameRef, callGetMainResourceDataBlockAndDispose,
+                                  WKFrameGetResourceDataBlock block) {
+  WKFrameGetMainResourceData(frameRef, callGetResourceDataBlockAndDispose,
                              Block_copy(block));
+}
+
+void WKFrameGetResourceData_b(WKFrameRef frameRef,
+                              WKURLRef resourceURL,
+                              WKFrameGetResourceDataBlock block) {
+  WKFrameGetResourceData(frameRef, resourceURL,
+                         callGetResourceDataBlockAndDispose, Block_copy(block));
 }
 #endif
 
