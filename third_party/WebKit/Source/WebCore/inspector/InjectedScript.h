@@ -53,7 +53,7 @@ class InjectedScript {
   void evaluate(const String& expression,
                 const String& objectGroup,
                 RefPtr<InspectorValue>* result);
-  void evaluateInCallFrame(long callFrame,
+  void evaluateOnCallFrame(PassRefPtr<InspectorObject> callFrameId,
                            const String& expression,
                            const String& objectGroup,
                            RefPtr<InspectorValue>* result);
@@ -62,8 +62,11 @@ class InjectedScript {
                       RefPtr<InspectorValue>* result);
   void getCompletions(const String& expression,
                       bool includeInspectorCommandLineAPI,
-                      long callFrameId,
                       RefPtr<InspectorValue>* result);
+  void getCompletionsOnCallFrame(PassRefPtr<InspectorObject> callFrameId,
+                                 const String& expression,
+                                 bool includeInspectorCommandLineAPI,
+                                 RefPtr<InspectorValue>* result);
   void getProperties(PassRefPtr<InspectorObject> objectId,
                      bool ignoreHasOwnProperty,
                      bool abbreviate,

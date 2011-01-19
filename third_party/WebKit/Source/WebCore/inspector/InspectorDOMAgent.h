@@ -32,6 +32,8 @@
 
 #include "EventListener.h"
 #include "EventTarget.h"
+#include "InjectedScript.h"
+#include "InjectedScriptHost.h"
 #include "InspectorValues.h"
 #include "NodeList.h"
 #include "Timer.h"
@@ -86,8 +88,10 @@ class InspectorDOMAgent : public EventListener {
     virtual void didModifyDOMAttr(Element*) = 0;
   };
 
-  static PassRefPtr<InspectorDOMAgent> create(InspectorFrontend* frontend) {
-    return adoptRef(new InspectorDOMAgent(frontend));
+  static PassRefPtr<InspectorDOMAgent> create(
+      InjectedScriptHost* injectedScriptHost,
+      InspectorFrontend* frontend) {
+    return adoptRef(new InspectorDOMAgent(injectedScriptHost, frontend));
   }
 
   static const InspectorDOMAgent* cast(const EventListener* listener) {
@@ -96,7 +100,7 @@ class InspectorDOMAgent : public EventListener {
                : 0;
   }
 
-  InspectorDOMAgent(InspectorFrontend* frontend);
+  InspectorDOMAgent(InjectedScriptHost*, InspectorFrontend*);
   ~InspectorDOMAgent();
 
   void reset();
@@ -122,16 +126,16 @@ class InspectorDOMAgent : public EventListener {
   void performSearch(const String& whitespaceTrimmedQuery,
                      bool runSynchronously);
   void searchCanceled();
-  bool shouldBreakOnNodeInsertion(Node* node,
-                                  Node* parent,
-                                  PassRefPtr<InspectorObject> details);
-  bool shouldBreakOnNodeRemoval(Node* node,
-                                PassRefPtr<InspectorObject> details);
-  bool shouldBreakOnAttributeModification(Element* element,
-                                          PassRefPtr<InspectorObject> details);
+  void resolveNode(long nodeId, RefPtr<InspectorValue>* result);
+  void getNodeProperties(long nodeId,
+                         PassRefPtr<InspectorArray> propertiesArray,
+                         RefPtr<InspectorValue>* result);
+  void getNodePrototypes(long nodeId, RefPtr<InspectorValue>* result);
+  void pushNodeToFrontend(PassRefPtr<InspectorObject> objectId,
+                          RefPtr<InspectorValue>* result);
 
   // Methods called from the InspectorInstrumentation.
-  void setDocument(Document* document);
+  void setDocument(Document*);
   void releaseDanglingNodes();
 
   void didInsertDOMNode(Node*);
@@ -140,7 +144,7 @@ class InspectorDOMAgent : public EventListener {
   void characterDataModified(CharacterData*);
 
   Node* nodeForId(long nodeId);
-  long pushNodePathToFrontend(Node* node);
+  long pushNodePathToFrontend(Node*);
   void pushChildNodesToFrontend(long nodeId);
   void pushNodeByPathToFrontend(const String& path, long* nodeId);
   long inspectedNode(unsigned long num);
@@ -148,7 +152,7 @@ class InspectorDOMAgent : public EventListener {
   const ListHashSet<RefPtr<Document>>& documents() { return m_documents; }
   void setDOMListener(DOMListener*);
 
-  String documentURLString(Document* document) const;
+  String documentURLString(Document*) const;
 
   // We represent embedded doms as a part of the same hierarchy. Hence we treat
   // children of frame owners differently.
@@ -163,37 +167,37 @@ class InspectorDOMAgent : public EventListener {
 
  private:
   void startListeningFrameDocument(Node* frameOwnerNode);
-  void startListening(Document* document);
-  void stopListening(Document* document);
+  void startListening(Document*);
+  void stopListening(Document*);
 
-  virtual void handleEvent(ScriptExecutionContext*, Event* event);
+  virtual void handleEvent(ScriptExecutionContext*, Event*);
 
   // Node-related methods.
   typedef HashMap<RefPtr<Node>, long> NodeToIdMap;
-  long bind(Node* node, NodeToIdMap* nodesMap);
-  void unbind(Node* node, NodeToIdMap* nodesMap);
+  long bind(Node*, NodeToIdMap*);
+  void unbind(Node*, NodeToIdMap*);
 
   bool pushDocumentToFrontend();
 
-  bool hasBreakpoint(Node* node, long type);
+  bool hasBreakpoint(Node*, long type);
   void updateSubtreeBreakpoints(Node* root, uint32_t rootMask, bool value);
   void descriptionForDOMEvent(Node* target,
                               long breakpointType,
                               bool insertion,
                               PassRefPtr<InspectorObject> description);
 
-  PassRefPtr<InspectorObject> buildObjectForNode(Node* node,
+  PassRefPtr<InspectorObject> buildObjectForNode(Node*,
                                                  int depth,
-                                                 NodeToIdMap* nodesMap);
-  PassRefPtr<InspectorArray> buildArrayForElementAttributes(Element* element);
+                                                 NodeToIdMap*);
+  PassRefPtr<InspectorArray> buildArrayForElementAttributes(Element*);
   PassRefPtr<InspectorArray> buildArrayForContainerChildren(
       Node* container,
       int depth,
       NodeToIdMap* nodesMap);
   PassRefPtr<InspectorObject> buildObjectForEventListener(
-      const RegisteredEventListener& registeredEventListener,
+      const RegisteredEventListener&,
       const AtomicString& eventType,
-      Node* node);
+      Node*);
 
   Document* mainFrameDocument() const;
 
@@ -205,6 +209,9 @@ class InspectorDOMAgent : public EventListener {
 
   void discardBindings();
 
+  InjectedScript injectedScriptForNodeId(long nodeId);
+
+  InjectedScriptHost* m_injectedScriptHost;
   InspectorFrontend* m_frontend;
   DOMListener* m_domListener;
   NodeToIdMap m_documentNodeToIdMap;
@@ -221,7 +228,7 @@ class InspectorDOMAgent : public EventListener {
   Vector<long> m_inspectedNodes;
 };
 
-#endif
+#endif  // ENABLE(INSPECTOR)
 
 }  // namespace WebCore
 
