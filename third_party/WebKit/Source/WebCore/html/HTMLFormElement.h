@@ -120,6 +120,9 @@ class HTMLFormElement : public HTMLElement {
     return m_associatedElements;
   }
 
+  void dispatchFormInput();
+  void dispatchFormChange();
+
  private:
   HTMLFormElement(const QualifiedName&, Document*);
 
@@ -152,6 +155,8 @@ class HTMLFormElement : public HTMLElement {
   // Validates each of the controls, and stores controls of which 'invalid'
   // event was not canceled to the specified vector.
   void collectUnhandledInvalidControls(Vector<RefPtr<FormAssociatedElement>>&);
+
+  void broadcastFormEvent(const AtomicString&);
 
   friend class HTMLFormCollection;
 

@@ -94,6 +94,9 @@ class HTMLElement : public StyledElement {
 
   HTMLFormElement* findFormAncestor() const;
 
+  virtual void dispatchChangeEvents();
+  virtual void dispatchInputEvents();
+
  protected:
   HTMLElement(const QualifiedName& tagName, Document*);
 
@@ -112,6 +115,8 @@ class HTMLElement : public StyledElement {
 
   Node* insertAdjacent(const String& where, Node* newChild, ExceptionCode&);
   PassRefPtr<DocumentFragment> textToFragment(const String&, ExceptionCode&);
+
+  HTMLFormElement* shadowAncestorOwnerForm();
 };
 
 inline HTMLElement::HTMLElement(const QualifiedName& tagName,
