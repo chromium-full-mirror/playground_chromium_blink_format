@@ -54,7 +54,7 @@ class WebScriptDebugger : public JSC::Debugger {
   void initGlobalCallFrame(const JSC::DebuggerCallFrame&);
 
   virtual void sourceParsed(JSC::ExecState*,
-                            const JSC::SourceCode&,
+                            JSC::SourceProvider*,
                             int errorLine,
                             const JSC::UString& errorMsg);
   virtual void callEvent(const JSC::DebuggerCallFrame&,

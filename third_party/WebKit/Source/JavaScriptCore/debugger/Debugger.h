@@ -32,7 +32,7 @@ class ExecState;
 class JSGlobalData;
 class JSGlobalObject;
 class JSValue;
-class SourceCode;
+class SourceProvider;
 class UString;
 
 class Debugger {
@@ -43,7 +43,7 @@ class Debugger {
   virtual void detach(JSGlobalObject*);
 
   virtual void sourceParsed(ExecState*,
-                            const SourceCode&,
+                            SourceProvider*,
                             int errorLineNumber,
                             const UString& errorMessage) = 0;
   virtual void exception(const DebuggerCallFrame&,

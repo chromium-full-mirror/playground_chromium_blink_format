@@ -126,10 +126,10 @@ class ScriptDebugServer : JSC::Debugger, public Noncopyable {
   void dispatchDidPause(ScriptDebugListener*);
   void dispatchDidContinue(ScriptDebugListener*);
   void dispatchDidParseSource(const ListenerSet& listeners,
-                              const JSC::SourceCode& source,
+                              JSC::SourceProvider*,
                               enum ScriptWorldType);
   void dispatchFailedToParseSource(const ListenerSet& listeners,
-                                   const JSC::SourceCode& source,
+                                   JSC::SourceProvider*,
                                    int errorLine,
                                    const String& errorMessage);
 
@@ -144,7 +144,7 @@ class ScriptDebugServer : JSC::Debugger, public Noncopyable {
   virtual void detach(JSC::JSGlobalObject*);
 
   virtual void sourceParsed(JSC::ExecState*,
-                            const JSC::SourceCode&,
+                            JSC::SourceProvider*,
                             int errorLine,
                             const JSC::UString& errorMsg);
   virtual void callEvent(const JSC::DebuggerCallFrame&,
