@@ -52,6 +52,7 @@
 #include "RenderTheme.h"
 #include "RenderView.h"
 #include "Scrollbar.h"
+#include "ScrollbarTheme.h"
 #include "SelectElement.h"
 #include "SelectionController.h"
 #include "NodeRenderStyle.h"
@@ -585,7 +586,9 @@ int RenderListBox::itemHeight() const {
 }
 
 int RenderListBox::verticalScrollbarWidth() const {
-  return m_vBar ? m_vBar->width() : 0;
+  return m_vBar && !ScrollbarTheme::nativeTheme()->usesOverlayScrollbars()
+             ? m_vBar->width()
+             : 0;
 }
 
 // FIXME: We ignore padding in the vertical direction as far as these values are

@@ -58,6 +58,7 @@ class ScrollbarTheme : public Noncopyable {
   }
 
   virtual bool supportsControlTints() const { return false; }
+  virtual bool usesOverlayScrollbars() const { return false; }
 
   virtual void themeChanged() {}
 
