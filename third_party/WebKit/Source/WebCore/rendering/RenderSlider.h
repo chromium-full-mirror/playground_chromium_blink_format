@@ -34,7 +34,6 @@ class RenderSlider : public RenderBlock {
   RenderSlider(HTMLInputElement*);
   virtual ~RenderSlider();
 
-  void forwardEvent(Event*);
   bool inDragMode() const;
   IntRect thumbRect();
 
@@ -54,20 +53,8 @@ class RenderSlider : public RenderBlock {
   // SliderThumbElement and accessing sliderThumbElement should not be necessary
   // in this class.
   SliderThumbElement* sliderThumbElement() const;
-  bool mouseEventIsInThumb(MouseEvent*);
-  FloatPoint mouseEventOffsetToThumb(MouseEvent*);
-
-  void setValueForPosition(int position);
-  void setPositionFromValue();
-  int positionForOffset(const IntPoint&);
-
-  int currentPosition();
 
   virtual bool requiresForcedStyleRecalcPropagation() const { return true; }
-
-  int trackSize();
-
-  friend class SliderThumbElement;
 };
 
 inline RenderSlider* toRenderSlider(RenderObject* object) {

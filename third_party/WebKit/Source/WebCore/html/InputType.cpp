@@ -271,6 +271,8 @@ String InputType::valueMissingText() const {
 
 void InputType::handleClickEvent(MouseEvent*) {}
 
+void InputType::handleMouseDownEvent(MouseEvent*) {}
+
 void InputType::handleDOMActivateEvent(Event*) {}
 
 void InputType::handleKeydownEvent(KeyboardEvent*) {}

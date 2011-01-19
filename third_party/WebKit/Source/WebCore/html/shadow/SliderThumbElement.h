@@ -50,6 +50,7 @@ class SliderThumbElement : public HTMLDivElement {
 
   bool inDragMode() const { return m_inDragMode; }
 
+  void dragFrom(const IntPoint&);
   virtual void defaultEventHandler(Event*);
   virtual void detach();
   virtual AtomicString shadowPseudoId() const;
@@ -57,6 +58,9 @@ class SliderThumbElement : public HTMLDivElement {
  private:
   SliderThumbElement(Document*);
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
+  void startDragging();
+  void stopDragging();
+  void setPosition(const IntPoint&);
 
   FloatPoint m_offsetToThumb;
   bool m_inDragMode;
