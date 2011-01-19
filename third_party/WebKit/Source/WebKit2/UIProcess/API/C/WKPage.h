@@ -383,6 +383,20 @@ typedef void (*WKPageDecidePolicyForGeolocationPermissionRequestCallback)(
     WKSecurityOriginRef origin,
     WKGeolocationPermissionRequestRef permissionRequest,
     const void* clientInfo);
+typedef float (*WKPageHeaderHeight)(WKPageRef page,
+                                    WKFrameRef frame,
+                                    const void* clientInfo);
+typedef float (*WKPageFooterHeight)(WKPageRef page,
+                                    WKFrameRef frame,
+                                    const void* clientInfo);
+typedef void (*WKPageDrawHeader)(WKPageRef page,
+                                 WKFrameRef frame,
+                                 WKRect rect,
+                                 const void* clientInfo);
+typedef void (*WKPageDrawFooter)(WKPageRef page,
+                                 WKFrameRef frame,
+                                 WKRect rect,
+                                 const void* clientInfo);
 
 struct WKPageUIClient {
   int version;
@@ -414,6 +428,10 @@ struct WKPageUIClient {
   WKPageRunOpenPanelCallback runOpenPanel;
   WKPageDecidePolicyForGeolocationPermissionRequestCallback
       decidePolicyForGeolocationPermissionRequest;
+  WKPageHeaderHeight headerHeight;
+  WKPageFooterHeight footerHeight;
+  WKPageDrawHeader drawHeader;
+  WKPageDrawFooter drawFooter;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 
