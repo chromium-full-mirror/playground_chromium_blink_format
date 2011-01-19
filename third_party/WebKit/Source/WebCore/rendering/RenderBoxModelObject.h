@@ -210,15 +210,11 @@ class RenderBoxModelObject : public RenderObject {
   IntSize calculateFillTileSize(const FillLayer*, IntSize scaledSize) const;
 
   void clipBorderSidePolygon(GraphicsContext*,
-                             const IntRect&,
-                             const IntSize& topLeft,
-                             const IntSize& topRight,
-                             const IntSize& bottomLeft,
-                             const IntSize& bottomRight,
-                             const BoxSide side,
+                             const RoundedIntRect& border,
+                             const BoxSide,
                              bool firstEdgeMatches,
                              bool secondEdgeMatches,
-                             const RenderStyle* style,
+                             const RenderStyle*,
                              bool includeLogicalLeftEdge,
                              bool includeLogicalRightEdge);
 
