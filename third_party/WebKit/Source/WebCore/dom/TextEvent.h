@@ -28,26 +28,18 @@
 #define TextEvent_h
 
 #include "DocumentFragment.h"
+#include "TextEventInputType.h"
 #include "UIEvent.h"
 
 namespace WebCore {
 
 class TextEvent : public UIEvent {
  public:
-  enum InputType {
-    InputTypeKeyboard,   // any newline characters in the text are line breaks
-                         // only, not paragraph separators.
-    InputTypeLineBreak,  // any tab characters in the text are backtabs.
-    InputTypeBackTab,
-    InputTypePaste,
-    InputTypeDrop,
-  };
-
-  static InputType selectInputType(bool isLineBreak, bool isBackTab);
   static PassRefPtr<TextEvent> create();
-  static PassRefPtr<TextEvent> create(PassRefPtr<AbstractView> view,
-                                      const String& data,
-                                      InputType = InputTypeKeyboard);
+  static PassRefPtr<TextEvent> create(
+      PassRefPtr<AbstractView>,
+      const String& data,
+      TextEventInputType = TextEventInputKeyboard);
   static PassRefPtr<TextEvent> createForPlainTextPaste(
       PassRefPtr<AbstractView> view,
       const String& data,
@@ -72,10 +64,10 @@ class TextEvent : public UIEvent {
 
   virtual bool isTextEvent() const;
 
-  bool isLineBreak() const { return m_inputType == InputTypeLineBreak; }
-  bool isBackTab() const { return m_inputType == InputTypeBackTab; }
-  bool isPaste() const { return m_inputType == InputTypePaste; }
-  bool isDrop() const { return m_inputType == InputTypeDrop; }
+  bool isLineBreak() const { return m_inputType == TextEventInputLineBreak; }
+  bool isBackTab() const { return m_inputType == TextEventInputBackTab; }
+  bool isPaste() const { return m_inputType == TextEventInputPaste; }
+  bool isDrop() const { return m_inputType == TextEventInputDrop; }
 
   bool shouldSmartReplace() const { return m_shouldSmartReplace; }
   bool shouldMatchStyle() const { return m_shouldMatchStyle; }
@@ -86,14 +78,14 @@ class TextEvent : public UIEvent {
 
   TextEvent(PassRefPtr<AbstractView>,
             const String& data,
-            InputType = InputTypeKeyboard);
+            TextEventInputType = TextEventInputKeyboard);
   TextEvent(PassRefPtr<AbstractView>,
             const String& data,
             PassRefPtr<DocumentFragment>,
             bool shouldSmartReplace,
             bool shouldMatchStyle);
 
-  InputType m_inputType;
+  TextEventInputType m_inputType;
   String m_data;
 
   RefPtr<DocumentFragment> m_pastingFragment;

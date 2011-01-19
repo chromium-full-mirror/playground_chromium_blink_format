@@ -2931,15 +2931,13 @@ cleanupDrag:
 
 bool EventHandler::handleTextInputEvent(const String& text,
                                         Event* underlyingEvent,
-                                        bool isLineBreak,
-                                        bool isBackTab) {
+                                        TextEventInputType inputType) {
   // Platforms should differentiate real commands like selectAll from text input
   // in disguise (like insertNewline),
   // and avoid dispatching text input events from keydown default handlers.
   ASSERT(!underlyingEvent || !underlyingEvent->isKeyboardEvent() ||
          static_cast<KeyboardEvent*>(underlyingEvent)->type() ==
              eventNames().keypressEvent);
-  ASSERT(!(isLineBreak && isBackTab));
 
   if (!m_frame)
     return false;
@@ -2956,8 +2954,7 @@ bool EventHandler::handleTextInputEvent(const String& text,
     view->resetDeferredRepaintDelay();
 
   RefPtr<TextEvent> event =
-      TextEvent::create(m_frame->domWindow(), text,
-                        TextEvent::selectInputType(isLineBreak, isBackTab));
+      TextEvent::create(m_frame->domWindow(), text, inputType);
   event->setUnderlyingEvent(underlyingEvent);
 
   ExceptionCode ec;

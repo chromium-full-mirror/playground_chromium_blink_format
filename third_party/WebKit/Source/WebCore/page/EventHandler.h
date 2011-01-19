@@ -31,6 +31,7 @@
 #include "HitTestRequest.h"
 #include "PlatformMouseEvent.h"
 #include "ScrollTypes.h"
+#include "TextEventInputType.h"
 #include "Timer.h"
 #include <wtf/Forward.h>
 #include <wtf/RefPtr.h>
@@ -196,8 +197,7 @@ class EventHandler : public Noncopyable {
 
   bool handleTextInputEvent(const String& text,
                             Event* underlyingEvent = 0,
-                            bool isLineBreak = false,
-                            bool isBackTab = false);
+                            TextEventInputType = TextEventInputKeyboard);
   void defaultTextInputEventHandler(TextEvent*);
 
 #if ENABLE(DRAG_SUPPORT)

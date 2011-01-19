@@ -31,22 +31,13 @@
 
 namespace WebCore {
 
-TextEvent::InputType TextEvent::selectInputType(bool isLineBreak,
-                                                bool isBackTab) {
-  if (isLineBreak)
-    return TextEvent::InputTypeLineBreak;
-  if (isBackTab)
-    return TextEvent::InputTypeBackTab;
-  return TextEvent::InputTypeKeyboard;
-}
-
 PassRefPtr<TextEvent> TextEvent::create() {
   return adoptRef(new TextEvent);
 }
 
 PassRefPtr<TextEvent> TextEvent::create(PassRefPtr<AbstractView> view,
                                         const String& data,
-                                        TextEvent::InputType inputType) {
+                                        TextEventInputType inputType) {
   return adoptRef(new TextEvent(view, data, inputType));
 }
 
@@ -68,17 +59,17 @@ PassRefPtr<TextEvent> TextEvent::createForFragmentPaste(
 
 PassRefPtr<TextEvent> TextEvent::createForDrop(PassRefPtr<AbstractView> view,
                                                const String& data) {
-  return adoptRef(new TextEvent(view, data, TextEvent::InputTypeDrop));
+  return adoptRef(new TextEvent(view, data, TextEventInputDrop));
 }
 
 TextEvent::TextEvent()
-    : m_inputType(TextEvent::InputTypeKeyboard),
+    : m_inputType(TextEventInputKeyboard),
       m_shouldSmartReplace(false),
       m_shouldMatchStyle(false) {}
 
 TextEvent::TextEvent(PassRefPtr<AbstractView> view,
                      const String& data,
-                     InputType inputType)
+                     TextEventInputType inputType)
     : UIEvent(eventNames().textInputEvent, true, true, view, 0),
       m_inputType(inputType),
       m_data(data),
@@ -92,7 +83,7 @@ TextEvent::TextEvent(PassRefPtr<AbstractView> view,
                      bool shouldSmartReplace,
                      bool shouldMatchStyle)
     : UIEvent(eventNames().textInputEvent, true, true, view, 0),
-      m_inputType(TextEvent::InputTypePaste),
+      m_inputType(TextEventInputPaste),
       m_data(data),
       m_pastingFragment(pastingFragment),
       m_shouldSmartReplace(shouldSmartReplace),

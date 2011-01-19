@@ -607,7 +607,7 @@ static bool executeInsertBacktab(Frame* frame,
                                  const String&) {
   return targetFrame(frame, event)
       ->eventHandler()
-      ->handleTextInputEvent("\t", event, false, true);
+      ->handleTextInputEvent("\t", event, TextEventInputBackTab);
 }
 
 static bool executeInsertHorizontalRule(Frame* frame,
@@ -647,7 +647,7 @@ static bool executeInsertLineBreak(Frame* frame,
     case CommandFromMenuOrKeyBinding:
       return targetFrame(frame, event)
           ->eventHandler()
-          ->handleTextInputEvent("\n", event, true);
+          ->handleTextInputEvent("\n", event, TextEventInputLineBreak);
     case CommandFromDOM:
     case CommandFromDOMWithUserInterface:
       // Doesn't scroll to make the selection visible, or modify the kill ring.
@@ -668,7 +668,9 @@ static bool executeInsertNewline(Frame* frame,
                                  const String&) {
   Frame* targetFrame = WebCore::targetFrame(frame, event);
   return targetFrame->eventHandler()->handleTextInputEvent(
-      "\n", event, !targetFrame->editor()->canEditRichly());
+      "\n", event, targetFrame->editor()->canEditRichly()
+                       ? TextEventInputKeyboard
+                       : TextEventInputLineBreak);
 }
 
 static bool executeInsertNewlineInQuotedContent(Frame* frame,
@@ -702,7 +704,7 @@ static bool executeInsertTab(Frame* frame,
                              const String&) {
   return targetFrame(frame, event)
       ->eventHandler()
-      ->handleTextInputEvent("\t", event, false, false);
+      ->handleTextInputEvent("\t", event);
 }
 
 static bool executeInsertText(Frame* frame,
