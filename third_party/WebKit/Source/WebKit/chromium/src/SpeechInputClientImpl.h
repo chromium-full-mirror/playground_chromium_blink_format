@@ -40,6 +40,7 @@
 #include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
+class SecurityOrigin;
 class SpeechInputListener;
 }
 
@@ -59,7 +60,8 @@ class SpeechInputClientImpl : public WebCore::SpeechInputClient,
   bool startRecognition(int requestId,
                         const WebCore::IntRect& elementRect,
                         const AtomicString& language,
-                        const String& grammar);
+                        const String& grammar,
+                        WebCore::SecurityOrigin*);
   void stopRecording(int);
   void cancelRecognition(int);
 

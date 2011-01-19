@@ -61,7 +61,8 @@ class WebSpeechInputControllerMockImpl : public WebCore::SpeechInputListener,
   bool startRecognition(int requestId,
                         const WebRect& elementRect,
                         const WebString& language,
-                        const WebString& grammar);
+                        const WebString& grammar,
+                        const WebSecurityOrigin&);
   void cancelRecognition(int requestId);
   void stopRecording(int requestId);
 

@@ -35,8 +35,8 @@
 
 namespace WebKit {
 
-class WebString;
 struct WebRect;
+class WebSecurityOrigin;
 class WebString;
 
 // Provides an embedder API called by WebKit.
@@ -47,6 +47,14 @@ class WebSpeechInputController {
   // runs to the limit or stopRecording is called. Progress indications and the
   // recognized
   // text are returned via the listener interface.
+  virtual bool startRecognition(int requestId,
+                                const WebRect& elementRect,
+                                const WebString& language,
+                                const WebString& grammar,
+                                const WebSecurityOrigin& origin) {
+    return startRecognition(requestId, elementRect, language, grammar);
+  }
+  // TODO(satish): Remove this once chromium has rolled past the above change.
   virtual bool startRecognition(int requestId,
                                 const WebRect& elementRect,
                                 const WebString& language,

@@ -33,6 +33,7 @@
 
 #if ENABLE(INPUT_SPEECH)
 
+#include "SecurityOrigin.h"
 #include "SpeechInputListener.h"
 
 namespace WebCore {
@@ -50,7 +51,8 @@ void SpeechInputClientMock::setListener(SpeechInputListener* listener) {
 bool SpeechInputClientMock::startRecognition(int requestId,
                                              const IntRect& elementRect,
                                              const AtomicString& language,
-                                             const String& grammar) {
+                                             const String& grammar,
+                                             SecurityOrigin* origin) {
   if (m_timer.isActive())
     return false;
   m_requestId = requestId;

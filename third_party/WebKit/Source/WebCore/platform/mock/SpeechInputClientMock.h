@@ -59,7 +59,8 @@ class SpeechInputClientMock : public SpeechInputClient {
   bool startRecognition(int requestId,
                         const IntRect& elementRect,
                         const AtomicString& language,
-                        const String& grammar);
+                        const String& grammar,
+                        SecurityOrigin*);
   void stopRecording(int);
   void cancelRecognition(int);
 

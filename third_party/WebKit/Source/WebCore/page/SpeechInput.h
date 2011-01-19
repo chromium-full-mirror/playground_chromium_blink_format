@@ -41,6 +41,7 @@
 namespace WebCore {
 
 class IntRect;
+class SecurityOrigin;
 class SpeechInputClient;
 class SpeechInputListener;
 
@@ -69,7 +70,8 @@ class SpeechInput : public Noncopyable, public SpeechInputListener {
   bool startRecognition(int listenerId,
                         const IntRect& elementRect,
                         const AtomicString& language,
-                        const String& grammar);
+                        const String& grammar,
+                        SecurityOrigin*);
   void stopRecording(int);
   void cancelRecognition(int);
 
