@@ -579,7 +579,7 @@ void String::split(const String& separator,
 }
 
 void String::split(const String& separator, Vector<String>& result) const {
-  return split(separator, false, result);
+  split(separator, false, result);
 }
 
 void String::split(UChar separator,
@@ -599,7 +599,7 @@ void String::split(UChar separator,
 }
 
 void String::split(UChar separator, Vector<String>& result) const {
-  return split(String(&separator, 1), false, result);
+  split(String(&separator, 1), false, result);
 }
 
 CString String::ascii() const {
