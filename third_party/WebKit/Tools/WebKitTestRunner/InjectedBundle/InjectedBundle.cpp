@@ -44,7 +44,8 @@ InjectedBundle& InjectedBundle::shared() {
   return shared;
 }
 
-InjectedBundle::InjectedBundle() : m_bundle(0), m_state(Idle) {}
+InjectedBundle::InjectedBundle()
+    : m_bundle(0), m_topLoadingFrame(0), m_state(Idle) {}
 
 void InjectedBundle::didCreatePage(WKBundleRef bundle,
                                    WKBundlePageRef page,
@@ -160,6 +161,7 @@ void InjectedBundle::done() {
   m_state = Stopping;
 
   page()->stopLoading();
+  setTopLoadingFrame(0);
 
   WKRetainPtr<WKStringRef> doneMessageName(
       AdoptWK, WKStringCreateWithUTF8CString("Done"));
