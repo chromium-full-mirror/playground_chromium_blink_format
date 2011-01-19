@@ -44,7 +44,8 @@ PassOwnPtr<DrawingAreaProxyImpl> DrawingAreaProxyImpl::create(
 }
 
 DrawingAreaProxyImpl::DrawingAreaProxyImpl(WebPageProxy* webPageProxy)
-    : DrawingAreaProxy(DrawingAreaInfo::Impl, webPageProxy) {}
+    : DrawingAreaProxy(DrawingAreaInfo::Impl, webPageProxy),
+      m_isWaitingForDidSetSize(false) {}
 
 DrawingAreaProxyImpl::~DrawingAreaProxyImpl() {}
 
@@ -99,7 +100,14 @@ void DrawingAreaProxyImpl::update(const UpdateInfo& updateInfo) {
                                   m_webPageProxy->pageID());
 }
 
-void DrawingAreaProxyImpl::didSetSize() {}
+void DrawingAreaProxyImpl::didSetSize() {
+  ASSERT(m_isWaitingForDidSetSize);
+  m_isWaitingForDidSetSize = false;
+
+  // FIXME: Send a new SetSize message if needed.
+
+  m_backingStore = nullptr;
+}
 
 void DrawingAreaProxyImpl::incorporateUpdate(const UpdateInfo& updateInfo) {
   // FIXME: Check for the update bounds being empty here.
@@ -125,6 +133,10 @@ void DrawingAreaProxyImpl::sendSetSize() {
   if (!m_webPageProxy->isValid())
     return;
 
+  if (m_isWaitingForDidSetSize)
+    return;
+
+  m_isWaitingForDidSetSize = true;
   m_webPageProxy->process()->send(Messages::DrawingArea::SetSize(m_size),
                                   m_webPageProxy->pageID());
 }
