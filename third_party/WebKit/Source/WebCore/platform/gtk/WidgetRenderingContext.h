@@ -53,6 +53,16 @@ class WidgetRenderingContext {
                       GtkShadowType,
                       const gchar*,
                       GtkOrientation);
+  void gtkPaintCheck(const IntRect&,
+                     GtkWidget*,
+                     GtkStateType,
+                     GtkShadowType,
+                     const gchar*);
+  void gtkPaintOption(const IntRect&,
+                      GtkWidget*,
+                      GtkStateType,
+                      GtkShadowType,
+                      const gchar*);
 
  private:
   GraphicsContext* m_graphicsContext;
