@@ -199,9 +199,7 @@ class GraphicsContextPlatformPrivate
 
   void rotate(float radians) { m_transform.rotate(rad2deg(radians)); }
 
-  void concatCTM(const AffineTransform& transform) {
-    m_transform = transform * m_transform;
-  }
+  void concatCTM(const AffineTransform& transform) { m_transform *= transform; }
 
   IntRect mapRect(const IntRect& rect) const {
     return m_transform.mapRect(rect);

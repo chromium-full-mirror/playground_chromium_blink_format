@@ -460,7 +460,6 @@ AffineTransform HTMLCanvasElement::baseTransform() const {
   if (size.width() && size.height())
     transform.scaleNonUniform(size.width() / unscaledSize.width(),
                               size.height() / unscaledSize.height());
-  transform.multiply(m_imageBuffer->baseTransform());
-  return transform;
+  return m_imageBuffer->baseTransform() * transform;
 }
 }

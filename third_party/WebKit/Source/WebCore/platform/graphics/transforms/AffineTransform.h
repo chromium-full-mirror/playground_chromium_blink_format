@@ -95,8 +95,7 @@ class AffineTransform : public FastAllocBase {
 
   void makeIdentity();
 
-  AffineTransform& multiply(const AffineTransform&);
-  AffineTransform& multLeft(const AffineTransform&);
+  AffineTransform& multiply(const AffineTransform& other);
   AffineTransform& scale(double);
   AffineTransform& scale(double sx, double sy);
   AffineTransform& scaleNonUniform(double sx, double sy);
@@ -146,15 +145,12 @@ class AffineTransform : public FastAllocBase {
   }
 
   // *this = *this * t (i.e., a multRight)
-  AffineTransform& operator*=(const AffineTransform& t) {
-    *this = *this * t;
-    return *this;
-  }
+  AffineTransform& operator*=(const AffineTransform& t) { return multiply(t); }
 
   // result = *this * t (i.e., a multRight)
   AffineTransform operator*(const AffineTransform& t) const {
-    AffineTransform result = t;
-    result.multLeft(*this);
+    AffineTransform result = *this;
+    result *= t;
     return result;
   }
 

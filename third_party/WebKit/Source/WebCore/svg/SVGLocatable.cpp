@@ -91,9 +91,11 @@ AffineTransform SVGLocatable::computeCTM(
   while (current && current->isSVGElement()) {
     SVGElement* currentElement = static_cast<SVGElement*>(current);
     if (currentElement->isStyled())
+      // note that this modifies the AffineTransform returned by
+      // localCoordinateSpaceTransform(mode) too.
       ctm = static_cast<SVGStyledElement*>(currentElement)
                 ->localCoordinateSpaceTransform(mode)
-                .multLeft(ctm);
+                .multiply(ctm);
 
     // For getCTM() computation, stop at the nearest viewport element
     if (currentElement == stopAtElement)
@@ -119,7 +121,7 @@ AffineTransform SVGLocatable::getTransformToElement(
       ec = SVGException::SVG_MATRIX_NOT_INVERTABLE;
       return ctm;
     }
-    ctm *= targetCTM.inverse();
+    ctm = targetCTM.inverse() * ctm;
   }
 
   return ctm;

@@ -347,7 +347,7 @@ void SVGTextLayoutEngine::finalizeTransformMatrices(
       if (transform.isIdentity())
         transform = textBoxTransformation;
       else
-        transform.multiply(textBoxTransformation);
+        transform = textBoxTransformation * transform;
     }
   }
 

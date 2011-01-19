@@ -155,7 +155,7 @@ bool RenderSVGResourcePattern::applyResource(RenderObject* object,
 
     AffineTransform patternTransform = m_attributes.patternTransform();
     if (!patternTransform.isIdentity())
-      patternData->transform.multiply(patternTransform);
+      patternData->transform = patternTransform * patternData->transform;
 
     patternData->pattern->setPatternSpaceTransform(patternData->transform);
   }

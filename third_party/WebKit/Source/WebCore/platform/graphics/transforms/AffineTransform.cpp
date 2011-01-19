@@ -166,11 +166,9 @@ AffineTransform AffineTransform::inverse() const {
   return result;
 }
 
+// Multiplies this AffineTransform by the provided AffineTransform - i.e.
+// this = this * other;
 AffineTransform& AffineTransform::multiply(const AffineTransform& other) {
-  return (*this) *= other;
-}
-
-AffineTransform& AffineTransform::multLeft(const AffineTransform& other) {
   AffineTransform trans;
 
   trans.m_transform[0] = other.m_transform[0] * m_transform[0] +
@@ -197,7 +195,7 @@ AffineTransform& AffineTransform::rotate(double a) {
   double sinAngle = sin(a);
   AffineTransform rot(cosAngle, sinAngle, -sinAngle, cosAngle, 0, 0);
 
-  multLeft(rot);
+  multiply(rot);
   return *this;
 }
 
