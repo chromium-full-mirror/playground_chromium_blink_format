@@ -149,11 +149,13 @@ void DOMDataStore::weakActiveDOMObjectCallback(
                             domObject);
 }
 
-void DOMDataStore::weakNodeCallback(v8::Persistent<v8::Value> v8Object,
+void DOMDataStore::weakNodeCallback(v8::Persistent<v8::Value> value,
                                     void* domObject) {
   ASSERT(WTF::isMainThread());
 
   Node* node = static_cast<Node*>(domObject);
+  // Node wrappers must be JS objects.
+  v8::Persistent<v8::Object> v8Object = v8::Persistent<v8::Object>::Cast(value);
 
   WTF::MutexLocker locker(DOMDataStore::allStoresMutex());
   DOMDataList& list = DOMDataStore::allStores();
@@ -176,7 +178,7 @@ void DOMDataStore::weakNodeCallback(v8::Persistent<v8::Value> v8Object,
 
 bool DOMDataStore::IntrusiveDOMWrapperMap::removeIfPresent(
     Node* obj,
-    v8::Persistent<v8::Data> value) {
+    v8::Persistent<v8::Object> value) {
   ASSERT(obj);
   v8::Persistent<v8::Object>* entry = obj->wrapper();
   if (!entry)
