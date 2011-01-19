@@ -66,6 +66,13 @@ static String formatLocalizedString(String format, ...) {
                                                     arguments));
   va_end(arguments);
   return result.get();
+#elif PLATFORM(QT)
+  va_list arguments;
+  va_start(arguments, format);
+  QString result;
+  result.vsprintf(format.latin1().data(), arguments);
+  va_end(arguments);
+  return result;
 #else
   notImplemented();
   return format;
