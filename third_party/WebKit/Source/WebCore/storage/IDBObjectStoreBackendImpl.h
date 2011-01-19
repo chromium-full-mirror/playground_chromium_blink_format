@@ -120,6 +120,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
 
   void loadIndexes();
   SQLiteDatabase& sqliteDatabase() const;
+  PassRefPtr<IDBKey> genAutoIncrementKey();
 
   static void getInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBObjectStoreBackendImpl>,
@@ -168,6 +169,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
 
   typedef HashMap<String, RefPtr<IDBIndexBackendImpl>> IndexMap;
   IndexMap m_indexes;
+  int m_autoIncrementNumber;
 };
 
 }  // namespace WebCore
