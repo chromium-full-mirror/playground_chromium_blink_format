@@ -168,7 +168,7 @@ class SegmentedString {
       m_currentLine += newLineFlag;
       if (newLineFlag)
         m_numberOfCharactersConsumedPriorToCurrentLine =
-            numberOfCharactersConsumed();
+            numberOfCharactersConsumed() + 1;
       --m_currentString.m_length;
       m_currentChar = ++m_currentString.m_current;
       return;

@@ -240,8 +240,10 @@ void SegmentedString::advanceSlowCase(int& lineNumber) {
         m_currentString.doNotExcludeLineNumbers()) {
       ++lineNumber;
       ++m_currentLine;
+      // Plus 1 because numberOfCharactersConsumed value hasn't incremented yet;
+      // it does with m_length decrement below.
       m_numberOfCharactersConsumedPriorToCurrentLine =
-          numberOfCharactersConsumed();
+          numberOfCharactersConsumed() + 1;
     }
     if (--m_currentString.m_length == 0)
       advanceSubstring();
