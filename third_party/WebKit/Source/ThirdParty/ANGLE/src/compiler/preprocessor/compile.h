@@ -23,7 +23,7 @@ Except as expressly stated in this notice, no other rights or licenses
 express or implied, are granted by NVIDIA herein, including but not
 limited to any patent rights that may be infringed by your derivative
 works or by other works in which the NVIDIA Software may be
-incorporated. No hardware is licensed hereunder. 
+incorporated. No hardware is licensed hereunder.
 
 THE NVIDIA SOFTWARE IS BEING PROVIDED ON AN "AS IS" BASIS, WITHOUT
 WARRANTIES OR CONDITIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED,
@@ -50,50 +50,55 @@ NVIDIA HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 int InitCPPStruct(void);
 
-typedef struct Options_Rec{
-    const char *profileString;
-    int ErrorMode;
-    int Quiet;
-	
-    // Debug The Compiler options:
-    int DumpAtomTable;
+typedef struct Options_Rec {
+  const char* profileString;
+  int ErrorMode;
+  int Quiet;
+
+  // Debug The Compiler options:
+  int DumpAtomTable;
 } Options;
 
 struct CPPStruct_Rec {
-    // Public members
-    SourceLoc *pLastSourceLoc;  // Set at the start of each statement by the tree walkers
-    Options options;            // Compile options and parameters
+  // Public members
+  SourceLoc*
+      pLastSourceLoc;  // Set at the start of each statement by the tree walkers
+  Options options;     // Compile options and parameters
 
-    // Private members
-    SourceLoc lastSourceLoc;
+  // Private members
+  SourceLoc lastSourceLoc;
 
-    // Scanner data:
+  // Scanner data:
 
-    SourceLoc *tokenLoc;        // Source location of most recent token seen by the scanner
-    int mostRecentToken;        // Most recent token seen by the scanner
-    InputSrc *currentInput;
-    int previous_token;
-    int pastFirstStatement;     // used to make sure that #version is the first statement seen in the file, if present
-    
-	void *pC;                   // storing the parseContext of the compile object in cpp.  
-     
-    // Private members:
-    SourceLoc ltokenLoc;
-	int ifdepth;                //current #if-#else-#endif nesting in the cpp.c file (pre-processor)    
-    int elsedepth[64];          //Keep a track of #if depth..Max allowed is 64.   
-    int elsetracker;            //#if-#else and #endif constructs...Counter.
-    const char *ErrMsg;
-    int CompileError;           //Indicate compile error when #error, #else,#elif mismatch.
+  SourceLoc*
+      tokenLoc;  // Source location of most recent token seen by the scanner
+  int mostRecentToken;  // Most recent token seen by the scanner
+  InputSrc* currentInput;
+  int previous_token;
+  int pastFirstStatement;  // used to make sure that #version is the first
+                           // statement seen in the file, if present
 
-    //
-    // Globals used to communicate between PaParseStrings() and yy_input()and 
-    // also across the files.(gen_glslang.cpp and scanner.c)
-    //
-    int    PaWhichStr;            // which string we're parsing
-    int*   PaStrLen;              // array of lengths of the PaArgv strings
-    int    PaArgc;                // count of strings in the array
-    char** PaArgv;                // our array of strings to parse    
-    unsigned int tokensBeforeEOF : 1;
+  void* pC;  // storing the parseContext of the compile object in cpp.
+
+  // Private members:
+  SourceLoc ltokenLoc;
+  int ifdepth;  // current #if-#else-#endif nesting in the cpp.c file
+                // (pre-processor)
+  int elsedepth[64];  // Keep a track of #if depth..Max allowed is 64.
+  int elsetracker;    //#if-#else and #endif constructs...Counter.
+  const char* ErrMsg;
+  int CompileError;  // Indicate compile error when #error, #else,#elif
+                     // mismatch.
+
+  //
+  // Globals used to communicate between PaParseStrings() and yy_input()and
+  // also across the files.(gen_glslang.cpp and scanner.c)
+  //
+  int PaWhichStr;             // which string we're parsing
+  const int* PaStrLen;        // array of lengths of the PaArgv strings
+  int PaArgc;                 // count of strings in the array
+  const char* const* PaArgv;  // our array of strings to parse
+  unsigned int tokensBeforeEOF : 1;
 };
 
-#endif // !defined(__COMPILE_H)
+#endif  // !defined(__COMPILE_H)

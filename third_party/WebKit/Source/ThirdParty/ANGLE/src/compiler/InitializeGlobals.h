@@ -12,4 +12,4 @@ void FreeGlobalPools();
 bool InitializePoolIndex();
 void FreePoolIndex();
 
-#endif // __INITIALIZE_GLOBALS_INCLUDED_
+#endif  // __INITIALIZE_GLOBALS_INCLUDED_

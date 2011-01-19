@@ -23,7 +23,7 @@ Except as expressly stated in this notice, no other rights or licenses
 express or implied, are granted by NVIDIA herein, including but not
 limited to any patent rights that may be infringed by your derivative
 works or by other works in which the NVIDIA Software may be
-incorporated. No hardware is licensed hereunder. 
+incorporated. No hardware is licensed hereunder.
 
 THE NVIDIA SOFTWARE IS BEING PROVIDED ON AN "AS IS" BASIS, WITHOUT
 WARRANTIES OR CONDITIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED,
@@ -50,9 +50,7 @@ NVIDIA HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "compiler/preprocessor/memory.h"
 
-typedef enum symbolkind {
-   MACRO_S
-} symbolkind;
+typedef enum symbolkind { MACRO_S } symbolkind;
 
 // Typedefs for things defined here in "symbols.h":
 
@@ -60,53 +58,50 @@ typedef struct Scope_Rec Scope;
 typedef struct Symbol_Rec Symbol;
 
 typedef struct SymbolList_Rec {
-    struct SymbolList_Rec *next;
-    Symbol *symb;
+  struct SymbolList_Rec* next;
+  Symbol* symb;
 } SymbolList;
 
 struct Scope_Rec {
-    Scope *next, *prev;     // doubly-linked list of all scopes
-    Scope *parent;
-    Scope *funScope;        // Points to base scope of enclosing function
-    MemoryPool *pool;       // pool used for allocation in this scope
-    Symbol *symbols;
-    
-	int level;              // 0 = super globals, 1 = globals, etc.
+  Scope *next, *prev;  // doubly-linked list of all scopes
+  Scope* parent;
+  Scope* funScope;   // Points to base scope of enclosing function
+  MemoryPool* pool;  // pool used for allocation in this scope
+  Symbol* symbols;
 
-    // Only used at global scope (level 1):
-    SymbolList *programs;   // List of programs for this compilation.
+  int level;  // 0 = super globals, 1 = globals, etc.
+
+  // Only used at global scope (level 1):
+  SymbolList* programs;  // List of programs for this compilation.
 };
-
 
 // Symbol table is a simple binary tree.
 
-#include "compiler/preprocessor/cpp.h"        // to get MacroSymbol def
+#include "compiler/preprocessor/cpp.h"  // to get MacroSymbol def
 
 struct Symbol_Rec {
-    Symbol *left, *right;
-    Symbol *next;
-    int name;       // Name atom
-    SourceLoc loc;
-    symbolkind kind;
-    union {
-        MacroSymbol mac;
-    } details;
+  Symbol *left, *right;
+  Symbol* next;
+  int name;  // Name atom
+  SourceLoc loc;
+  symbolkind kind;
+  union {
+    MacroSymbol mac;
+  } details;
 };
 
-extern Scope *CurrentScope;
-extern Scope *GlobalScope;
-extern Scope *ScopeList;
+extern Scope* CurrentScope;
+extern Scope* GlobalScope;
+extern Scope* ScopeList;
 
-Scope *NewScopeInPool(MemoryPool *);
-#define NewScope()      NewScopeInPool(CurrentScope->pool)
-void PushScope(Scope *fScope);
-Scope *PopScope(void);
-Symbol *NewSymbol(SourceLoc *loc, Scope *fScope, int name, symbolkind kind);
-Symbol *AddSymbol(SourceLoc *loc, Scope *fScope, int atom, symbolkind kind);
-Symbol *LookUpLocalSymbol(Scope *fScope, int atom);
-Symbol *LookUpSymbol(Scope *fScope, int atom);
-void CPPErrorToInfoLog(char *);
+Scope* NewScopeInPool(MemoryPool*);
+#define NewScope() NewScopeInPool(CurrentScope->pool)
+void PushScope(Scope* fScope);
+Scope* PopScope(void);
+Symbol* NewSymbol(SourceLoc* loc, Scope* fScope, int name, symbolkind kind);
+Symbol* AddSymbol(SourceLoc* loc, Scope* fScope, int atom, symbolkind kind);
+Symbol* LookUpLocalSymbol(Scope* fScope, int atom);
+Symbol* LookUpSymbol(Scope* fScope, int atom);
+void CPPErrorToInfoLog(char*);
 
-
-#endif // !defined(__SYMBOLS_H)
-
+#endif  // !defined(__SYMBOLS_H)

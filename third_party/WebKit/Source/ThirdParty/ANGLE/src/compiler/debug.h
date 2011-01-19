@@ -13,41 +13,44 @@
 
 #ifdef _DEBUG
 #define TRACE_ENABLED  // define to enable debug message tracing
-#endif  // _DEBUG
+#endif                 // _DEBUG
 
 // Outputs text to the debug log
 #ifdef TRACE_ENABLED
 
-#ifdef  __cplusplus
+#ifdef __cplusplus
 extern "C" {
 #endif  // __cplusplus
 void Trace(const char* format, ...);
-#ifdef  __cplusplus
+#ifdef __cplusplus
 }
 #endif  // __cplusplus
 
-#else   // TRACE_ENABLED
+#else  // TRACE_ENABLED
 
 #define Trace(...) ((void)0)
 
 #endif  // TRACE_ENABLED
 
 // A macro asserting a condition and outputting failures to the debug log
-#define ASSERT(expression) do { \
-    if(!(expression)) \
-        Trace("Assert failed: %s(%d): "#expression"\n", __FUNCTION__, __LINE__); \
-    assert(expression); \
-} while(0)
+#define ASSERT(expression)                                            \
+  do {                                                                \
+    if (!(expression))                                                \
+      Trace("Assert failed: %s(%d): " #expression "\n", __FUNCTION__, \
+            __LINE__);                                                \
+    assert(expression);                                               \
+  } while (0)
 
-#define UNIMPLEMENTED() do { \
+#define UNIMPLEMENTED()                                               \
+  do {                                                                \
     Trace("Unimplemented invoked: %s(%d)\n", __FUNCTION__, __LINE__); \
-    assert(false); \
-} while(0)
+    assert(false);                                                    \
+  } while (0)
 
-#define UNREACHABLE() do { \
+#define UNREACHABLE()                                               \
+  do {                                                              \
     Trace("Unreachable reached: %s(%d)\n", __FUNCTION__, __LINE__); \
-    assert(false); \
-} while(0)
+    assert(false);                                                  \
+  } while (0)
 
-#endif   // COMPILER_DEBUG_H_
-
+#endif  // COMPILER_DEBUG_H_

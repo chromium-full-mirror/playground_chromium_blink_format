@@ -17,20 +17,20 @@ static const int kTraceBufferLen = 1024;
 
 #ifdef TRACE_ENABLED
 extern "C" {
-void Trace(const char *format, ...) {
-    if (!format) return;
+void Trace(const char* format, ...) {
+  if (!format)
+    return;
 
-    TParseContext* parseContext = GetGlobalParseContext();
-    if (parseContext) {
-        char buf[kTraceBufferLen];
-        va_list args;
-        va_start(args, format);
-        vsnprintf(buf, kTraceBufferLen, format, args);
-        va_end(args);
+  TParseContext* parseContext = GetGlobalParseContext();
+  if (parseContext) {
+    char buf[kTraceBufferLen];
+    va_list args;
+    va_start(args, format);
+    vsnprintf(buf, kTraceBufferLen, format, args);
+    va_end(args);
 
-        parseContext->infoSink.debug << buf;
-    }
+    parseContext->infoSink.debug << buf;
+  }
 }
 }  // extern "C"
 #endif  // TRACE_ENABLED
-

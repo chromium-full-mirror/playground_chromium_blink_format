@@ -7,19 +7,20 @@
 #include "compiler/intermediate.h"
 
 class TAliveTraverser : public TIntermTraverser {
-public:
-    TAliveTraverser(TQualifier q) : TIntermTraverser(true, false, false, true), found(false), qualifier(q)
-    {
-    }
+ public:
+  TAliveTraverser(TQualifier q)
+      : TIntermTraverser(true, false, false, true),
+        found(false),
+        qualifier(q) {}
 
-	bool wasFound() { return found; }
+  bool wasFound() { return found; }
 
-protected:
-    bool found;
-    TQualifier qualifier;
+ protected:
+  bool found;
+  TQualifier qualifier;
 
-    void visitSymbol(TIntermSymbol*);
-    bool visitSelection(Visit, TIntermSelection*);
+  void visitSymbol(TIntermSymbol*);
+  bool visitSelection(Visit, TIntermSelection*);
 };
 
 //
@@ -30,29 +31,26 @@ protected:
 // ?? It does not do this well yet, this is just a place holder
 // that simply determines if it was reference at all, anywhere.
 //
-bool QualifierWritten(TIntermNode* node, TQualifier qualifier)
-{
-    TAliveTraverser it(qualifier);
+bool QualifierWritten(TIntermNode* node, TQualifier qualifier) {
+  TAliveTraverser it(qualifier);
 
-    if (node)
-        node->traverse(&it);
+  if (node)
+    node->traverse(&it);
 
-    return it.wasFound();
+  return it.wasFound();
 }
 
-void TAliveTraverser::visitSymbol(TIntermSymbol* node)
-{
-    //
-    // If it's what we're looking for, record it.
-    //
-    if (node->getQualifier() == qualifier)
-        found = true;
+void TAliveTraverser::visitSymbol(TIntermSymbol* node) {
+  //
+  // If it's what we're looking for, record it.
+  //
+  if (node->getQualifier() == qualifier)
+    found = true;
 }
 
-bool TAliveTraverser::visitSelection(Visit preVisit, TIntermSelection* node)
-{
-    if (wasFound())
-        return false;
+bool TAliveTraverser::visitSelection(Visit preVisit, TIntermSelection* node) {
+  if (wasFound())
+    return false;
 
-    return true;
+  return true;
 }

@@ -11,67 +11,56 @@
 // Code to recursively delete the intermediate tree.
 //
 
-class RemoveTree : public TIntermTraverser
-{
-public:
-	RemoveTree() : TIntermTraverser(false, false, true)
-	{
-	}
+class RemoveTree : public TIntermTraverser {
+ public:
+  RemoveTree() : TIntermTraverser(false, false, true) {}
 
-protected:
-	void visitSymbol(TIntermSymbol*);
-	void visitConstantUnion(TIntermConstantUnion*);
-	bool visitBinary(Visit visit, TIntermBinary*);
-	bool visitUnary(Visit visit, TIntermUnary*);
-	bool visitSelection(Visit visit, TIntermSelection*);
-	bool visitAggregate(Visit visit, TIntermAggregate*);
+ protected:
+  void visitSymbol(TIntermSymbol*);
+  void visitConstantUnion(TIntermConstantUnion*);
+  bool visitBinary(Visit visit, TIntermBinary*);
+  bool visitUnary(Visit visit, TIntermUnary*);
+  bool visitSelection(Visit visit, TIntermSelection*);
+  bool visitAggregate(Visit visit, TIntermAggregate*);
 };
 
-void RemoveTree::visitSymbol(TIntermSymbol* node)
-{
-	delete node;
+void RemoveTree::visitSymbol(TIntermSymbol* node) {
+  delete node;
 }
 
-bool RemoveTree::visitBinary(Visit visit, TIntermBinary* node)
-{
-	delete node;
+bool RemoveTree::visitBinary(Visit visit, TIntermBinary* node) {
+  delete node;
 
-	return true;
+  return true;
 }
 
-bool RemoveTree::visitUnary(Visit visit, TIntermUnary* node)
-{
-    delete node;
+bool RemoveTree::visitUnary(Visit visit, TIntermUnary* node) {
+  delete node;
 
-	return true;
+  return true;
 }
 
-bool RemoveTree::visitAggregate(Visit visit, TIntermAggregate* node)
-{
-	delete node;
+bool RemoveTree::visitAggregate(Visit visit, TIntermAggregate* node) {
+  delete node;
 
-	return true;
+  return true;
 }
 
-bool RemoveTree::visitSelection(Visit visit, TIntermSelection* node)
-{
-	delete node;
+bool RemoveTree::visitSelection(Visit visit, TIntermSelection* node) {
+  delete node;
 
-	return true;
+  return true;
 }
 
-void RemoveTree::visitConstantUnion(TIntermConstantUnion* node)
-{
-	delete node;
+void RemoveTree::visitConstantUnion(TIntermConstantUnion* node) {
+  delete node;
 }
 
 //
 // Entry point.
 //
-void RemoveAllTreeNodes(TIntermNode* root)
-{
-    RemoveTree it;
+void RemoveAllTreeNodes(TIntermNode* root) {
+  RemoveTree it;
 
-    root->traverse(&it);
+  root->traverse(&it);
 }
-

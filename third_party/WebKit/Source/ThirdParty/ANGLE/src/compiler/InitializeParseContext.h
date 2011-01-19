@@ -13,4 +13,4 @@ bool FreeParseContextIndex();
 bool InitializeGlobalParseContext();
 bool FreeParseContext();
 
-#endif // __INITIALIZE_PARSE_CONTEXT_INCLUDED_
+#endif  // __INITIALIZE_PARSE_CONTEXT_INCLUDED_

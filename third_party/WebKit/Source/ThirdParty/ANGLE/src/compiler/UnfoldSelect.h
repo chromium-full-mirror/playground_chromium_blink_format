@@ -3,6 +3,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 //
+// UnfoldSelect is an AST traverser to output the select operator ?: as if-else
+// statements
+//
 
 #ifndef COMPILER_UNFOLDSELECT_H_
 #define COMPILER_UNFOLDSELECT_H_
@@ -10,26 +13,24 @@
 #include "compiler/intermediate.h"
 #include "compiler/ParseHelper.h"
 
-namespace sh
-{
+namespace sh {
 class OutputHLSL;
 
-class UnfoldSelect : public TIntermTraverser
-{
-  public:
-    UnfoldSelect(TParseContext &context, OutputHLSL *outputHLSL);
+class UnfoldSelect : public TIntermTraverser {
+ public:
+  UnfoldSelect(TParseContext& context, OutputHLSL* outputHLSL);
 
-    void traverse(TIntermNode *node);
-    bool visitSelection(Visit visit, TIntermSelection *node);
+  void traverse(TIntermNode* node);
+  bool visitSelection(Visit visit, TIntermSelection* node);
 
-    int getTemporaryIndex();
+  int getTemporaryIndex();
 
-  protected:
-    TParseContext &mContext;
-    OutputHLSL *const mOutputHLSL;
+ protected:
+  TParseContext& mContext;
+  OutputHLSL* const mOutputHLSL;
 
-    int mTemporaryIndex;
+  int mTemporaryIndex;
 };
 }
 
-#endif   // COMPILER_UNFOLDSELECT_H_
+#endif  // COMPILER_UNFOLDSELECT_H_

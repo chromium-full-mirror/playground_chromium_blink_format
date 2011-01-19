@@ -12,5 +12,4 @@ bool DetachProcess();
 bool InitThread();
 bool DetachThread();
 
-#endif // __INITIALIZEDLL_H
-
+#endif  // __INITIALIZEDLL_H

@@ -23,7 +23,7 @@ Except as expressly stated in this notice, no other rights or licenses
 express or implied, are granted by NVIDIA herein, including but not
 limited to any patent rights that may be infringed by your derivative
 works or by other works in which the NVIDIA Software may be
-incorporated. No hardware is licensed hereunder. 
+incorporated. No hardware is licensed hereunder.
 
 THE NVIDIA SOFTWARE IS BEING PROVIDED ON AN "AS IS" BASIS, WITHOUT
 WARRANTIES OR CONDITIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED,
@@ -50,14 +50,14 @@ NVIDIA HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 typedef struct AtomTable_Rec AtomTable;
 
-extern AtomTable *atable;
+extern AtomTable* atable;
 
-int InitAtomTable(AtomTable *atable, int htsize);
-void FreeAtomTable(AtomTable *atable);
-int AddAtom(AtomTable *atable, const char *s);
-void PrintAtomTable(AtomTable *atable);
-int LookUpAddString(AtomTable *atable, const char *s);
-const char *GetAtomString(AtomTable *atable, int atom);
-int GetReversedAtom(AtomTable *atable, int atom);
-char* GetStringOfAtom(AtomTable *atable, int atom);
-#endif // !defined(__ATOM_H)
+int InitAtomTable(AtomTable* atable, int htsize);
+void FreeAtomTable(AtomTable* atable);
+int AddAtom(AtomTable* atable, const char* s);
+void PrintAtomTable(AtomTable* atable);
+int LookUpAddString(AtomTable* atable, const char* s);
+const char* GetAtomString(AtomTable* atable, int atom);
+int GetReversedAtom(AtomTable* atable, int atom);
+char* GetStringOfAtom(AtomTable* atable, int atom);
+#endif  // !defined(__ATOM_H)

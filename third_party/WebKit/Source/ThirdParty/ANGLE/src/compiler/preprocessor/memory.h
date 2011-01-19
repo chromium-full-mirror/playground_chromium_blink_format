@@ -23,7 +23,7 @@ Except as expressly stated in this notice, no other rights or licenses
 express or implied, are granted by NVIDIA herein, including but not
 limited to any patent rights that may be infringed by your derivative
 works or by other works in which the NVIDIA Software may be
-incorporated. No hardware is licensed hereunder. 
+incorporated. No hardware is licensed hereunder.
 
 THE NVIDIA SOFTWARE IS BEING PROVIDED ON AN "AS IS" BASIS, WITHOUT
 WARRANTIES OR CONDITIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED,
@@ -47,10 +47,13 @@ NVIDIA HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 typedef struct MemoryPool_rec MemoryPool;
 
-extern MemoryPool *mem_CreatePool(size_t chunksize, unsigned int align);
-extern void mem_FreePool(MemoryPool *);
-extern void *mem_Alloc(MemoryPool *p, size_t size);
-extern void *mem_Realloc(MemoryPool *p, void *old, size_t oldsize, size_t newsize);
-extern int mem_AddCleanup(MemoryPool *p, void (*fn)(void *), void *arg);
+extern MemoryPool* mem_CreatePool(size_t chunksize, unsigned int align);
+extern void mem_FreePool(MemoryPool*);
+extern void* mem_Alloc(MemoryPool* p, size_t size);
+extern void* mem_Realloc(MemoryPool* p,
+                         void* old,
+                         size_t oldsize,
+                         size_t newsize);
+extern int mem_AddCleanup(MemoryPool* p, void (*fn)(void*), void* arg);
 
 #endif /* __MEMORY_H */

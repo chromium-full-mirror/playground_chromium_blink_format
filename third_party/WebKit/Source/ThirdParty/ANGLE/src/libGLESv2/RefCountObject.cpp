@@ -18,7 +18,9 @@ RefCountObject::RefCountObject(GLuint id) {
   mRefCount = 0;
 }
 
-RefCountObject::~RefCountObject() {}
+RefCountObject::~RefCountObject() {
+  ASSERT(mRefCount == 0);
+}
 
 void RefCountObject::addRef() const {
   mRefCount++;

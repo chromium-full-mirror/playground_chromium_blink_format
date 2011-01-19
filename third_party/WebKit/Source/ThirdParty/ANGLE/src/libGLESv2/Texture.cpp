@@ -10,6 +10,8 @@
 
 #include "libGLESv2/Texture.h"
 
+#include <d3dx9tex.h>
+
 #include <algorithm>
 
 #include "common/debug.h"
@@ -41,6 +43,7 @@ Texture::Texture(GLuint id) : RefCountObject(id) {
   mDirtyMetaData = true;
   mDirty = true;
   mIsRenderable = false;
+  mType = GL_UNSIGNED_BYTE;
   mBaseTexture = NULL;
 }
 
@@ -145,23 +148,58 @@ GLuint Texture::getHeight() const {
   return mHeight;
 }
 
+bool Texture::isFloatingPoint() const {
+  return (mType == GL_FLOAT || mType == GL_HALF_FLOAT_OES);
+}
+
+bool Texture::isRenderableFormat() const {
+  D3DFORMAT format = getD3DFormat();
+
+  switch (format) {
+    case D3DFMT_L8:
+    case D3DFMT_A8L8:
+    case D3DFMT_DXT1:
+      return false;
+    case D3DFMT_A8R8G8B8:
+    case D3DFMT_X8R8G8B8:
+    case D3DFMT_A16B16G16R16F:
+    case D3DFMT_A32B32G32R32F:
+      return true;
+    default:
+      UNREACHABLE();
+  }
+
+  return false;
+}
+
 // Selects an internal Direct3D 9 format for storing an Image
-D3DFORMAT Texture::selectFormat(GLenum format) {
+D3DFORMAT Texture::selectFormat(GLenum format, GLenum type) {
   if (format == GL_COMPRESSED_RGB_S3TC_DXT1_EXT ||
       format == GL_COMPRESSED_RGBA_S3TC_DXT1_EXT) {
     return D3DFMT_DXT1;
-  } else {
+  } else if (type == GL_FLOAT) {
+    return D3DFMT_A32B32G32R32F;
+  } else if (type == GL_HALF_FLOAT_OES) {
+    return D3DFMT_A16B16G16R16F;
+  } else if (type == GL_UNSIGNED_BYTE) {
+    if (format == GL_LUMINANCE && getContext()->supportsLuminanceTextures()) {
+      return D3DFMT_L8;
+    } else if (format == GL_LUMINANCE_ALPHA &&
+               getContext()->supportsLuminanceAlphaTextures()) {
+      return D3DFMT_A8L8;
+    } else if (format == GL_RGB) {
+      return D3DFMT_X8R8G8B8;
+    }
+
     return D3DFMT_A8R8G8B8;
   }
-}
 
-int Texture::imagePitch(const Image& img) const {
-  return img.width * 4;
+  return D3DFMT_A8R8G8B8;
 }
 
 // Store the pixel rectangle designated by xoffset,yoffset,width,height with
 // pixels stored as format/type at input
-// into the BGRA8 pixel rectangle at output with outputPitch bytes in between
+// into the target pixel rectangle at output with outputPitch bytes in between
 // each line.
 void Texture::loadImageData(GLint xoffset,
                             GLint yoffset,
@@ -172,70 +210,128 @@ void Texture::loadImageData(GLint xoffset,
                             GLint unpackAlignment,
                             const void* input,
                             size_t outputPitch,
-                            void* output) const {
+                            void* output,
+                            D3DSURFACE_DESC* description) const {
   GLsizei inputPitch = ComputePitch(width, format, type, unpackAlignment);
 
-  switch (format) {
-    case GL_ALPHA:
-      loadAlphaImageData(xoffset, yoffset, width, height, inputPitch, input,
-                         outputPitch, output);
-      break;
-
-    case GL_LUMINANCE:
-      loadLuminanceImageData(xoffset, yoffset, width, height, inputPitch, input,
+  switch (type) {
+    case GL_UNSIGNED_BYTE:
+      switch (format) {
+        case GL_ALPHA:
+          loadAlphaImageData(xoffset, yoffset, width, height, inputPitch, input,
                              outputPitch, output);
-      break;
-
-    case GL_LUMINANCE_ALPHA:
-      loadLuminanceAlphaImageData(xoffset, yoffset, width, height, inputPitch,
-                                  input, outputPitch, output);
-      break;
-
-    case GL_RGB:
-      switch (type) {
-        case GL_UNSIGNED_BYTE:
+          break;
+        case GL_LUMINANCE:
+          loadLuminanceImageData(xoffset, yoffset, width, height, inputPitch,
+                                 input, outputPitch, output,
+                                 description->Format == D3DFMT_L8);
+          break;
+        case GL_LUMINANCE_ALPHA:
+          loadLuminanceAlphaImageData(xoffset, yoffset, width, height,
+                                      inputPitch, input, outputPitch, output,
+                                      description->Format == D3DFMT_A8L8);
+          break;
+        case GL_RGB:
           loadRGBUByteImageData(xoffset, yoffset, width, height, inputPitch,
                                 input, outputPitch, output);
           break;
-
-        case GL_UNSIGNED_SHORT_5_6_5:
-          loadRGB565ImageData(xoffset, yoffset, width, height, inputPitch,
-                              input, outputPitch, output);
-          break;
-
-        default:
-          UNREACHABLE();
-      }
-      break;
-
-    case GL_RGBA:
-      switch (type) {
-        case GL_UNSIGNED_BYTE:
+        case GL_RGBA:
           loadRGBAUByteImageData(xoffset, yoffset, width, height, inputPitch,
                                  input, outputPitch, output);
           break;
-
-        case GL_UNSIGNED_SHORT_4_4_4_4:
-          loadRGBA4444ImageData(xoffset, yoffset, width, height, inputPitch,
-                                input, outputPitch, output);
+        case GL_BGRA_EXT:
+          loadBGRAImageData(xoffset, yoffset, width, height, inputPitch, input,
+                            outputPitch, output);
           break;
-
-        case GL_UNSIGNED_SHORT_5_5_5_1:
-          loadRGBA5551ImageData(xoffset, yoffset, width, height, inputPitch,
-                                input, outputPitch, output);
-          break;
-
         default:
           UNREACHABLE();
       }
       break;
-    case GL_BGRA_EXT:
-      switch (type) {
-        case GL_UNSIGNED_BYTE:
-          loadBGRAImageData(xoffset, yoffset, width, height, inputPitch, input,
-                            outputPitch, output);
+    case GL_UNSIGNED_SHORT_5_6_5:
+      switch (format) {
+        case GL_RGB:
+          loadRGB565ImageData(xoffset, yoffset, width, height, inputPitch,
+                              input, outputPitch, output);
           break;
-
+        default:
+          UNREACHABLE();
+      }
+      break;
+    case GL_UNSIGNED_SHORT_4_4_4_4:
+      switch (format) {
+        case GL_RGBA:
+          loadRGBA4444ImageData(xoffset, yoffset, width, height, inputPitch,
+                                input, outputPitch, output);
+          break;
+        default:
+          UNREACHABLE();
+      }
+      break;
+    case GL_UNSIGNED_SHORT_5_5_5_1:
+      switch (format) {
+        case GL_RGBA:
+          loadRGBA5551ImageData(xoffset, yoffset, width, height, inputPitch,
+                                input, outputPitch, output);
+          break;
+        default:
+          UNREACHABLE();
+      }
+      break;
+    case GL_FLOAT:
+      switch (format) {
+        // float textures are converted to RGBA, not BGRA, as they're stored
+        // that way in D3D
+        case GL_ALPHA:
+          loadAlphaFloatImageData(xoffset, yoffset, width, height, inputPitch,
+                                  input, outputPitch, output);
+          break;
+        case GL_LUMINANCE:
+          loadLuminanceFloatImageData(xoffset, yoffset, width, height,
+                                      inputPitch, input, outputPitch, output);
+          break;
+        case GL_LUMINANCE_ALPHA:
+          loadLuminanceAlphaFloatImageData(xoffset, yoffset, width, height,
+                                           inputPitch, input, outputPitch,
+                                           output);
+          break;
+        case GL_RGB:
+          loadRGBFloatImageData(xoffset, yoffset, width, height, inputPitch,
+                                input, outputPitch, output);
+          break;
+        case GL_RGBA:
+          loadRGBAFloatImageData(xoffset, yoffset, width, height, inputPitch,
+                                 input, outputPitch, output);
+          break;
+        default:
+          UNREACHABLE();
+      }
+      break;
+    case GL_HALF_FLOAT_OES:
+      switch (format) {
+        // float textures are converted to RGBA, not BGRA, as they're stored
+        // that way in D3D
+        case GL_ALPHA:
+          loadAlphaHalfFloatImageData(xoffset, yoffset, width, height,
+                                      inputPitch, input, outputPitch, output);
+          break;
+        case GL_LUMINANCE:
+          loadLuminanceHalfFloatImageData(xoffset, yoffset, width, height,
+                                          inputPitch, input, outputPitch,
+                                          output);
+          break;
+        case GL_LUMINANCE_ALPHA:
+          loadLuminanceAlphaHalfFloatImageData(xoffset, yoffset, width, height,
+                                               inputPitch, input, outputPitch,
+                                               output);
+          break;
+        case GL_RGB:
+          loadRGBHalfFloatImageData(xoffset, yoffset, width, height, inputPitch,
+                                    input, outputPitch, output);
+          break;
+        case GL_RGBA:
+          loadRGBAHalfFloatImageData(xoffset, yoffset, width, height,
+                                     inputPitch, input, outputPitch, output);
+          break;
         default:
           UNREACHABLE();
       }
@@ -269,6 +365,57 @@ void Texture::loadAlphaImageData(GLint xoffset,
   }
 }
 
+void Texture::loadAlphaFloatImageData(GLint xoffset,
+                                      GLint yoffset,
+                                      GLsizei width,
+                                      GLsizei height,
+                                      size_t inputPitch,
+                                      const void* input,
+                                      size_t outputPitch,
+                                      void* output) const {
+  const float* source = NULL;
+  float* dest = NULL;
+
+  for (int y = 0; y < height; y++) {
+    source = reinterpret_cast<const float*>(
+        static_cast<const unsigned char*>(input) + y * inputPitch);
+    dest = reinterpret_cast<float*>(static_cast<unsigned char*>(output) +
+                                    (y + yoffset) * outputPitch + xoffset * 16);
+    for (int x = 0; x < width; x++) {
+      dest[4 * x + 0] = 0;
+      dest[4 * x + 1] = 0;
+      dest[4 * x + 2] = 0;
+      dest[4 * x + 3] = source[x];
+    }
+  }
+}
+
+void Texture::loadAlphaHalfFloatImageData(GLint xoffset,
+                                          GLint yoffset,
+                                          GLsizei width,
+                                          GLsizei height,
+                                          size_t inputPitch,
+                                          const void* input,
+                                          size_t outputPitch,
+                                          void* output) const {
+  const unsigned short* source = NULL;
+  unsigned short* dest = NULL;
+
+  for (int y = 0; y < height; y++) {
+    source = reinterpret_cast<const unsigned short*>(
+        static_cast<const unsigned char*>(input) + y * inputPitch);
+    dest = reinterpret_cast<unsigned short*>(
+        static_cast<unsigned char*>(output) + (y + yoffset) * outputPitch +
+        xoffset * 8);
+    for (int x = 0; x < width; x++) {
+      dest[4 * x + 0] = 0;
+      dest[4 * x + 1] = 0;
+      dest[4 * x + 2] = 0;
+      dest[4 * x + 3] = source[x];
+    }
+  }
+}
+
 void Texture::loadLuminanceImageData(GLint xoffset,
                                      GLint yoffset,
                                      GLsizei width,
@@ -276,19 +423,80 @@ void Texture::loadLuminanceImageData(GLint xoffset,
                                      size_t inputPitch,
                                      const void* input,
                                      size_t outputPitch,
-                                     void* output) const {
+                                     void* output,
+                                     bool native) const {
+  const int destBytesPerPixel = native ? 1 : 4;
   const unsigned char* source = NULL;
   unsigned char* dest = NULL;
 
   for (int y = 0; y < height; y++) {
     source = static_cast<const unsigned char*>(input) + y * inputPitch;
     dest = static_cast<unsigned char*>(output) + (y + yoffset) * outputPitch +
-           xoffset * 4;
+           xoffset * destBytesPerPixel;
+
+    if (!native)  // BGRA8 destination format
+    {
+      for (int x = 0; x < width; x++) {
+        dest[4 * x + 0] = source[x];
+        dest[4 * x + 1] = source[x];
+        dest[4 * x + 2] = source[x];
+        dest[4 * x + 3] = 0xFF;
+      }
+    } else  // L8 destination format
+    {
+      memcpy(dest, source, width);
+    }
+  }
+}
+
+void Texture::loadLuminanceFloatImageData(GLint xoffset,
+                                          GLint yoffset,
+                                          GLsizei width,
+                                          GLsizei height,
+                                          size_t inputPitch,
+                                          const void* input,
+                                          size_t outputPitch,
+                                          void* output) const {
+  const float* source = NULL;
+  float* dest = NULL;
+
+  for (int y = 0; y < height; y++) {
+    source = reinterpret_cast<const float*>(
+        static_cast<const unsigned char*>(input) + y * inputPitch);
+    dest = reinterpret_cast<float*>(static_cast<unsigned char*>(output) +
+                                    (y + yoffset) * outputPitch + xoffset * 16);
     for (int x = 0; x < width; x++) {
       dest[4 * x + 0] = source[x];
       dest[4 * x + 1] = source[x];
       dest[4 * x + 2] = source[x];
-      dest[4 * x + 3] = 0xFF;
+      dest[4 * x + 3] = 1.0f;
+    }
+  }
+}
+
+void Texture::loadLuminanceHalfFloatImageData(GLint xoffset,
+                                              GLint yoffset,
+                                              GLsizei width,
+                                              GLsizei height,
+                                              size_t inputPitch,
+                                              const void* input,
+                                              size_t outputPitch,
+                                              void* output) const {
+  const unsigned short* source = NULL;
+  unsigned short* dest = NULL;
+
+  for (int y = 0; y < height; y++) {
+    source = reinterpret_cast<const unsigned short*>(
+        static_cast<const unsigned char*>(input) + y * inputPitch);
+    dest = reinterpret_cast<unsigned short*>(
+        static_cast<unsigned char*>(output) + (y + yoffset) * outputPitch +
+        xoffset * 8);
+    for (int x = 0; x < width; x++) {
+      dest[4 * x + 0] = source[x];
+      dest[4 * x + 1] = source[x];
+      dest[4 * x + 2] = source[x];
+      dest[4 * x + 3] = 0x3C00;  // SEEEEEMMMMMMMMMM, S = 0, E = 15, M = 0:
+                                 // 16bit flpt representation of 1
     }
   }
 }
@@ -300,14 +508,73 @@ void Texture::loadLuminanceAlphaImageData(GLint xoffset,
                                           size_t inputPitch,
                                           const void* input,
                                           size_t outputPitch,
-                                          void* output) const {
+                                          void* output,
+                                          bool native) const {
+  const int destBytesPerPixel = native ? 2 : 4;
   const unsigned char* source = NULL;
   unsigned char* dest = NULL;
 
   for (int y = 0; y < height; y++) {
     source = static_cast<const unsigned char*>(input) + y * inputPitch;
     dest = static_cast<unsigned char*>(output) + (y + yoffset) * outputPitch +
-           xoffset * 4;
+           xoffset * destBytesPerPixel;
+
+    if (!native)  // BGRA8 destination format
+    {
+      for (int x = 0; x < width; x++) {
+        dest[4 * x + 0] = source[2 * x + 0];
+        dest[4 * x + 1] = source[2 * x + 0];
+        dest[4 * x + 2] = source[2 * x + 0];
+        dest[4 * x + 3] = source[2 * x + 1];
+      }
+    } else {
+      memcpy(dest, source, width * 2);
+    }
+  }
+}
+
+void Texture::loadLuminanceAlphaFloatImageData(GLint xoffset,
+                                               GLint yoffset,
+                                               GLsizei width,
+                                               GLsizei height,
+                                               size_t inputPitch,
+                                               const void* input,
+                                               size_t outputPitch,
+                                               void* output) const {
+  const float* source = NULL;
+  float* dest = NULL;
+
+  for (int y = 0; y < height; y++) {
+    source = reinterpret_cast<const float*>(
+        static_cast<const unsigned char*>(input) + y * inputPitch);
+    dest = reinterpret_cast<float*>(static_cast<unsigned char*>(output) +
+                                    (y + yoffset) * outputPitch + xoffset * 16);
+    for (int x = 0; x < width; x++) {
+      dest[4 * x + 0] = source[2 * x + 0];
+      dest[4 * x + 1] = source[2 * x + 0];
+      dest[4 * x + 2] = source[2 * x + 0];
+      dest[4 * x + 3] = source[2 * x + 1];
+    }
+  }
+}
+
+void Texture::loadLuminanceAlphaHalfFloatImageData(GLint xoffset,
+                                                   GLint yoffset,
+                                                   GLsizei width,
+                                                   GLsizei height,
+                                                   size_t inputPitch,
+                                                   const void* input,
+                                                   size_t outputPitch,
+                                                   void* output) const {
+  const unsigned short* source = NULL;
+  unsigned short* dest = NULL;
+
+  for (int y = 0; y < height; y++) {
+    source = reinterpret_cast<const unsigned short*>(
+        static_cast<const unsigned char*>(input) + y * inputPitch);
+    dest = reinterpret_cast<unsigned short*>(
+        static_cast<unsigned char*>(output) + (y + yoffset) * outputPitch +
+        xoffset * 8);
     for (int x = 0; x < width; x++) {
       dest[4 * x + 0] = source[2 * x + 0];
       dest[4 * x + 1] = source[2 * x + 0];
@@ -363,6 +630,58 @@ void Texture::loadRGB565ImageData(GLint xoffset,
       dest[4 * x + 1] = ((rgba & 0x07E0) >> 3) | ((rgba & 0x07E0) >> 9);
       dest[4 * x + 2] = ((rgba & 0xF800) >> 8) | ((rgba & 0xF800) >> 13);
       dest[4 * x + 3] = 0xFF;
+    }
+  }
+}
+
+void Texture::loadRGBFloatImageData(GLint xoffset,
+                                    GLint yoffset,
+                                    GLsizei width,
+                                    GLsizei height,
+                                    size_t inputPitch,
+                                    const void* input,
+                                    size_t outputPitch,
+                                    void* output) const {
+  const float* source = NULL;
+  float* dest = NULL;
+
+  for (int y = 0; y < height; y++) {
+    source = reinterpret_cast<const float*>(
+        static_cast<const unsigned char*>(input) + y * inputPitch);
+    dest = reinterpret_cast<float*>(static_cast<unsigned char*>(output) +
+                                    (y + yoffset) * outputPitch + xoffset * 16);
+    for (int x = 0; x < width; x++) {
+      dest[4 * x + 0] = source[x * 3 + 0];
+      dest[4 * x + 1] = source[x * 3 + 1];
+      dest[4 * x + 2] = source[x * 3 + 2];
+      dest[4 * x + 3] = 1.0f;
+    }
+  }
+}
+
+void Texture::loadRGBHalfFloatImageData(GLint xoffset,
+                                        GLint yoffset,
+                                        GLsizei width,
+                                        GLsizei height,
+                                        size_t inputPitch,
+                                        const void* input,
+                                        size_t outputPitch,
+                                        void* output) const {
+  const unsigned short* source = NULL;
+  unsigned short* dest = NULL;
+
+  for (int y = 0; y < height; y++) {
+    source = reinterpret_cast<const unsigned short*>(
+        static_cast<const unsigned char*>(input) + y * inputPitch);
+    dest = reinterpret_cast<unsigned short*>(
+        static_cast<unsigned char*>(output) + (y + yoffset) * outputPitch +
+        xoffset * 8);
+    for (int x = 0; x < width; x++) {
+      dest[4 * x + 0] = source[x * 3 + 0];
+      dest[4 * x + 1] = source[x * 3 + 1];
+      dest[4 * x + 2] = source[x * 3 + 2];
+      dest[4 * x + 3] = 0x3C00;  // SEEEEEMMMMMMMMMM, S = 0, E = 15, M = 0:
+                                 // 16bit flpt representation of 1
     }
   }
 }
@@ -443,6 +762,45 @@ void Texture::loadRGBA5551ImageData(GLint xoffset,
   }
 }
 
+void Texture::loadRGBAFloatImageData(GLint xoffset,
+                                     GLint yoffset,
+                                     GLsizei width,
+                                     GLsizei height,
+                                     size_t inputPitch,
+                                     const void* input,
+                                     size_t outputPitch,
+                                     void* output) const {
+  const float* source = NULL;
+  float* dest = NULL;
+
+  for (int y = 0; y < height; y++) {
+    source = reinterpret_cast<const float*>(
+        static_cast<const unsigned char*>(input) + y * inputPitch);
+    dest = reinterpret_cast<float*>(static_cast<unsigned char*>(output) +
+                                    (y + yoffset) * outputPitch + xoffset * 16);
+    memcpy(dest, source, width * 16);
+  }
+}
+
+void Texture::loadRGBAHalfFloatImageData(GLint xoffset,
+                                         GLint yoffset,
+                                         GLsizei width,
+                                         GLsizei height,
+                                         size_t inputPitch,
+                                         const void* input,
+                                         size_t outputPitch,
+                                         void* output) const {
+  const unsigned char* source = NULL;
+  unsigned char* dest = NULL;
+
+  for (int y = 0; y < height; y++) {
+    source = static_cast<const unsigned char*>(input) + y * inputPitch;
+    dest = static_cast<unsigned char*>(output) + (y + yoffset) * outputPitch +
+           xoffset * 8;
+    memcpy(dest, source, width * 8);
+  }
+}
+
 void Texture::loadBGRAImageData(GLint xoffset,
                                 GLint yoffset,
                                 GLsizei width,
@@ -465,6 +823,7 @@ void Texture::loadBGRAImageData(GLint xoffset,
 void Texture::createSurface(GLsizei width,
                             GLsizei height,
                             GLenum format,
+                            GLenum type,
                             Image* img) {
   IDirect3DTexture9* newTexture = NULL;
   IDirect3DSurface9* newSurface = NULL;
@@ -489,7 +848,7 @@ void Texture::createSurface(GLsizei width,
 
     HRESULT result = getDevice()->CreateTexture(
         requestWidth, requestHeight, levelToFetch + 1, NULL,
-        selectFormat(format), D3DPOOL_SYSTEMMEM, &newTexture, NULL);
+        selectFormat(format, type), D3DPOOL_SYSTEMMEM, &newTexture, NULL);
 
     if (FAILED(result)) {
       ASSERT(result == D3DERR_OUTOFVIDEOMEMORY || result == E_OUTOFMEMORY);
@@ -516,9 +875,12 @@ void Texture::setImage(GLsizei width,
                        GLint unpackAlignment,
                        const void* pixels,
                        Image* img) {
-  createSurface(width, height, format, img);
+  createSurface(width, height, format, type, img);
 
   if (pixels != NULL && img->surface != NULL) {
+    D3DSURFACE_DESC description;
+    img->surface->GetDesc(&description);
+
     D3DLOCKED_RECT locked;
     HRESULT result = img->surface->LockRect(&locked, NULL, 0);
 
@@ -526,7 +888,7 @@ void Texture::setImage(GLsizei width,
 
     if (SUCCEEDED(result)) {
       loadImageData(0, 0, width, height, format, type, unpackAlignment, pixels,
-                    locked.Pitch, locked.pBits);
+                    locked.Pitch, locked.pBits, &description);
       img->surface->UnlockRect();
     }
 
@@ -542,7 +904,7 @@ void Texture::setCompressedImage(GLsizei width,
                                  GLsizei imageSize,
                                  const void* pixels,
                                  Image* img) {
-  createSurface(width, height, format, img);
+  createSurface(width, height, format, GL_UNSIGNED_BYTE, img);
 
   if (pixels != NULL && img->surface != NULL) {
     D3DLOCKED_RECT locked;
@@ -575,18 +937,29 @@ bool Texture::subImage(GLint xoffset,
     return false;
   }
 
-  D3DLOCKED_RECT locked;
-  HRESULT result = img->surface->LockRect(&locked, NULL, 0);
-
-  ASSERT(SUCCEEDED(result));
-
-  if (SUCCEEDED(result)) {
-    loadImageData(xoffset, yoffset, width, height, format, type,
-                  unpackAlignment, pixels, locked.Pitch, locked.pBits);
-    img->surface->UnlockRect();
+  if (!img->surface) {
+    createSurface(img->width, img->height, format, type, img);
   }
 
-  img->dirty = true;
+  if (pixels != NULL && img->surface != NULL) {
+    D3DSURFACE_DESC description;
+    img->surface->GetDesc(&description);
+
+    D3DLOCKED_RECT locked;
+    HRESULT result = img->surface->LockRect(&locked, NULL, 0);
+
+    ASSERT(SUCCEEDED(result));
+
+    if (SUCCEEDED(result)) {
+      loadImageData(xoffset, yoffset, width, height, format, type,
+                    unpackAlignment, pixels, locked.Pitch, locked.pBits,
+                    &description);
+      img->surface->UnlockRect();
+    }
+
+    img->dirty = true;
+  }
+
   return true;
 }
 
@@ -608,29 +981,198 @@ bool Texture::subImageCompressed(GLint xoffset,
     return false;
   }
 
-  RECT updateRegion;
-  updateRegion.left = xoffset;
-  updateRegion.right = xoffset + width;
-  updateRegion.bottom = yoffset + height;
-  updateRegion.top = yoffset;
-
-  D3DLOCKED_RECT locked;
-  HRESULT result = img->surface->LockRect(&locked, &updateRegion, 0);
-
-  ASSERT(SUCCEEDED(result));
-
-  if (SUCCEEDED(result)) {
-    GLsizei inputPitch = ComputeCompressedPitch(width, format);
-    int rows = imageSize / inputPitch;
-    for (int i = 0; i < rows; ++i) {
-      memcpy((void*)((BYTE*)locked.pBits + i * locked.Pitch),
-             (void*)((BYTE*)pixels + i * inputPitch), inputPitch);
-    }
-    img->surface->UnlockRect();
+  if (!img->surface) {
+    createSurface(img->width, img->height, format, GL_UNSIGNED_BYTE, img);
   }
 
-  img->dirty = true;
+  if (pixels != NULL && img->surface != NULL) {
+    RECT updateRegion;
+    updateRegion.left = xoffset;
+    updateRegion.right = xoffset + width;
+    updateRegion.bottom = yoffset + height;
+    updateRegion.top = yoffset;
+
+    D3DLOCKED_RECT locked;
+    HRESULT result = img->surface->LockRect(&locked, &updateRegion, 0);
+
+    ASSERT(SUCCEEDED(result));
+
+    if (SUCCEEDED(result)) {
+      GLsizei inputPitch = ComputeCompressedPitch(width, format);
+      int rows = imageSize / inputPitch;
+      for (int i = 0; i < rows; ++i) {
+        memcpy((void*)((BYTE*)locked.pBits + i * locked.Pitch),
+               (void*)((BYTE*)pixels + i * inputPitch), inputPitch);
+      }
+      img->surface->UnlockRect();
+    }
+
+    img->dirty = true;
+  }
+
   return true;
+}
+
+// This implements glCopyTex[Sub]Image2D for non-renderable internal texture
+// formats
+void Texture::copyNonRenderable(Image* image,
+                                GLenum internalFormat,
+                                GLint xoffset,
+                                GLint yoffset,
+                                GLint x,
+                                GLint y,
+                                GLsizei width,
+                                GLsizei height,
+                                IDirect3DSurface9* renderTarget) {
+  IDirect3DDevice9* device = getDevice();
+  IDirect3DSurface9* surface = NULL;
+  D3DSURFACE_DESC description;
+  renderTarget->GetDesc(&description);
+
+  HRESULT result = device->CreateOffscreenPlainSurface(
+      description.Width, description.Height, description.Format,
+      D3DPOOL_SYSTEMMEM, &surface, NULL);
+
+  if (!SUCCEEDED(result)) {
+    ERR("Could not create matching destination surface.");
+    return error(GL_OUT_OF_MEMORY);
+  }
+
+  result = device->GetRenderTargetData(renderTarget, surface);
+
+  if (!SUCCEEDED(result)) {
+    ERR("GetRenderTargetData unexpectedly failed.");
+    surface->Release();
+    return error(GL_OUT_OF_MEMORY);
+  }
+
+  D3DLOCKED_RECT sourceLock = {0};
+  RECT sourceRect = {x, y, x + width, y + height};
+  result = surface->LockRect(&sourceLock, &sourceRect, 0);
+
+  if (FAILED(result)) {
+    ERR("Failed to lock the source surface (rectangle might be invalid).");
+    surface->UnlockRect();
+    surface->Release();
+    return error(GL_OUT_OF_MEMORY);
+  }
+
+  if (!image->surface) {
+    createSurface(width, height, internalFormat, mType, image);
+  }
+
+  if (image->surface == NULL) {
+    ERR("Failed to create an image surface.");
+    surface->UnlockRect();
+    surface->Release();
+    return error(GL_OUT_OF_MEMORY);
+  }
+
+  D3DLOCKED_RECT destLock = {0};
+  RECT destRect = {xoffset, yoffset, xoffset + width, yoffset + height};
+  result = image->surface->LockRect(&destLock, &destRect, 0);
+
+  if (FAILED(result)) {
+    ERR("Failed to lock the destination surface (rectangle might be invalid).");
+    surface->UnlockRect();
+    surface->Release();
+    return error(GL_OUT_OF_MEMORY);
+  }
+
+  if (destLock.pBits && sourceLock.pBits) {
+    unsigned char* source = (unsigned char*)sourceLock.pBits;
+    unsigned char* dest = (unsigned char*)destLock.pBits;
+
+    switch (description.Format) {
+      case D3DFMT_X8R8G8B8:
+      case D3DFMT_A8R8G8B8:
+        switch (getD3DFormat()) {
+          case D3DFMT_L8:
+            for (int y = 0; y < height; y++) {
+              for (int x = 0; x < width; x++) {
+                dest[x] = source[x * 4 + 2];
+              }
+
+              source += sourceLock.Pitch;
+              dest += destLock.Pitch;
+            }
+            break;
+          case D3DFMT_A8L8:
+            for (int y = 0; y < height; y++) {
+              for (int x = 0; x < width; x++) {
+                dest[x * 2 + 0] = source[x * 4 + 2];
+                dest[x * 2 + 1] = source[x * 4 + 3];
+              }
+
+              source += sourceLock.Pitch;
+              dest += destLock.Pitch;
+            }
+            break;
+          default:
+            UNREACHABLE();
+        }
+        break;
+      case D3DFMT_R5G6B5:
+        switch (getD3DFormat()) {
+          case D3DFMT_L8:
+            for (int y = 0; y < height; y++) {
+              for (int x = 0; x < width; x++) {
+                unsigned char red = source[x * 2 + 1] & 0xF8;
+                dest[x] = red | (red >> 5);
+              }
+
+              source += sourceLock.Pitch;
+              dest += destLock.Pitch;
+            }
+            break;
+          default:
+            UNREACHABLE();
+        }
+        break;
+      case D3DFMT_A1R5G5B5:
+        switch (getD3DFormat()) {
+          case D3DFMT_L8:
+            for (int y = 0; y < height; y++) {
+              for (int x = 0; x < width; x++) {
+                unsigned char red = source[x * 2 + 1] & 0x7C;
+                dest[x] = (red << 1) | (red >> 4);
+              }
+
+              source += sourceLock.Pitch;
+              dest += destLock.Pitch;
+            }
+            break;
+          case D3DFMT_A8L8:
+            for (int y = 0; y < height; y++) {
+              for (int x = 0; x < width; x++) {
+                unsigned char red = source[x * 2 + 1] & 0x7C;
+                dest[x * 2 + 0] = (red << 1) | (red >> 4);
+                dest[x * 2 + 1] = (signed char)source[x * 2 + 1] >> 7;
+              }
+
+              source += sourceLock.Pitch;
+              dest += destLock.Pitch;
+            }
+            break;
+          default:
+            UNREACHABLE();
+        }
+        break;
+      default:
+        UNREACHABLE();
+    }
+
+    image->dirty = true;
+    mDirtyMetaData = true;
+  }
+
+  image->surface->UnlockRect();
+  surface->UnlockRect();
+  surface->Release();
+}
+
+D3DFORMAT Texture::getD3DFormat() const {
+  return selectFormat(getFormat(), mType);
 }
 
 IDirect3DBaseTexture9* Texture::getTexture() {
@@ -705,13 +1247,16 @@ int Texture::levelCount() const {
   return mBaseTexture ? mBaseTexture->GetLevelCount() : 0;
 }
 
+bool Texture::isRenderable() const {
+  return mIsRenderable;
+}
+
 Texture2D::Texture2D(GLuint id) : Texture(id) {
   mTexture = NULL;
-  mColorbufferProxy = NULL;
 }
 
 Texture2D::~Texture2D() {
-  delete mColorbufferProxy;
+  mColorbufferProxy.set(NULL);
 
   if (mTexture) {
     mTexture->Release();
@@ -734,14 +1279,15 @@ GLenum Texture2D::getFormat() const {
 // Call this when a particular level of the texture must be defined with a
 // specific format, width and height.
 //
-// Returns true if the existing texture was unsuitable had to be destroyed. If
-// so, it will also set
+// Returns true if the existing texture was unsuitable and had to be destroyed.
+// If so, it will also set
 // a new height and width for the texture by working backwards from the given
 // width and height.
 bool Texture2D::redefineTexture(GLint level,
                                 GLenum internalFormat,
                                 GLsizei width,
-                                GLsizei height) {
+                                GLsizei height,
+                                GLenum type) {
   bool widthOkay = (mWidth >> level == width);
   bool heightOkay = (mHeight >> level == height);
 
@@ -749,7 +1295,10 @@ bool Texture2D::redefineTexture(GLint level,
                    (widthOkay && mHeight >> level == 0 && height == 1) ||
                    (heightOkay && mWidth >> level == 0 && width == 1));
 
-  bool textureOkay = (sizeOkay && internalFormat == mImageArray[0].format);
+  bool typeOkay = (type == mType);
+
+  bool textureOkay =
+      (sizeOkay && typeOkay && internalFormat == mImageArray[0].format);
 
   if (!textureOkay) {
     TRACE("Redefining 2D texture (%d, 0x%04X, %d, %d => 0x%04X, %d, %d).",
@@ -758,7 +1307,7 @@ bool Texture2D::redefineTexture(GLint level,
 
     // Purge all the levels and the texture.
 
-    for (int i = 0; i < MAX_TEXTURE_LEVELS; i++) {
+    for (int i = 0; i < IMPLEMENTATION_MAX_TEXTURE_LEVELS; i++) {
       if (mImageArray[i].surface != NULL) {
         mImageArray[i].dirty = false;
 
@@ -776,6 +1325,7 @@ bool Texture2D::redefineTexture(GLint level,
     mWidth = width << level;
     mHeight = height << level;
     mImageArray[0].format = internalFormat;
+    mType = type;
   }
 
   return !textureOkay;
@@ -789,7 +1339,7 @@ void Texture2D::setImage(GLint level,
                          GLenum type,
                          GLint unpackAlignment,
                          const void* pixels) {
-  redefineTexture(level, internalFormat, width, height);
+  redefineTexture(level, internalFormat, width, height, type);
 
   Texture::setImage(width, height, format, type, unpackAlignment, pixels,
                     &mImageArray[level]);
@@ -801,7 +1351,7 @@ void Texture2D::setCompressedImage(GLint level,
                                    GLsizei height,
                                    GLsizei imageSize,
                                    const void* pixels) {
-  redefineTexture(level, internalFormat, width, height);
+  redefineTexture(level, internalFormat, width, height, GL_UNSIGNED_BYTE);
 
   Texture::setCompressedImage(width, height, internalFormat, imageSize, pixels,
                               &mImageArray[level]);
@@ -880,26 +1430,40 @@ void Texture2D::copyImage(GLint level,
                           GLsizei width,
                           GLsizei height,
                           RenderbufferStorage* source) {
-  if (redefineTexture(level, internalFormat, width, height)) {
-    convertToRenderTarget();
-    pushTexture(mTexture, true);
-  } else {
-    needRenderTarget();
+  IDirect3DSurface9* renderTarget = source->getRenderTarget();
+
+  if (!renderTarget) {
+    ERR("Failed to retrieve the render target.");
+    return error(GL_OUT_OF_MEMORY);
   }
 
-  if (width != 0 && height != 0 && level < levelCount()) {
-    RECT sourceRect;
-    sourceRect.left = x;
-    sourceRect.right = x + width;
-    sourceRect.top = y;
-    sourceRect.bottom = y + height;
+  bool redefined = redefineTexture(level, internalFormat, width, height, mType);
 
-    IDirect3DSurface9* dest;
-    HRESULT hr = mTexture->GetSurfaceLevel(level, &dest);
+  if (!isRenderableFormat()) {
+    copyNonRenderable(&mImageArray[level], internalFormat, 0, 0, x, y, width,
+                      height, renderTarget);
+  } else {
+    if (redefined) {
+      convertToRenderTarget();
+      pushTexture(mTexture, true);
+    } else {
+      needRenderTarget();
+    }
 
-    getBlitter()->formatConvert(source->getRenderTarget(), sourceRect,
-                                internalFormat, 0, 0, dest);
-    dest->Release();
+    if (width != 0 && height != 0 && level < levelCount()) {
+      RECT sourceRect;
+      sourceRect.left = x;
+      sourceRect.right = x + width;
+      sourceRect.top = y;
+      sourceRect.bottom = y + height;
+
+      IDirect3DSurface9* dest;
+      HRESULT hr = mTexture->GetSurfaceLevel(level, &dest);
+
+      getBlitter()->formatConvert(source->getRenderTarget(), sourceRect,
+                                  internalFormat, 0, 0, dest);
+      dest->Release();
+    }
   }
 
   mImageArray[level].width = width;
@@ -907,7 +1471,8 @@ void Texture2D::copyImage(GLint level,
   mImageArray[level].format = internalFormat;
 }
 
-void Texture2D::copySubImage(GLint level,
+void Texture2D::copySubImage(GLenum target,
+                             GLint level,
                              GLint xoffset,
                              GLint yoffset,
                              GLint x,
@@ -920,27 +1485,43 @@ void Texture2D::copySubImage(GLint level,
     return error(GL_INVALID_VALUE);
   }
 
-  if (redefineTexture(0, mImageArray[0].format, mImageArray[0].width,
-                      mImageArray[0].height)) {
-    convertToRenderTarget();
-    pushTexture(mTexture, true);
-  } else {
-    needRenderTarget();
+  IDirect3DSurface9* renderTarget = source->getRenderTarget();
+
+  if (!renderTarget) {
+    ERR("Failed to retrieve the render target.");
+    return error(GL_OUT_OF_MEMORY);
   }
 
-  if (level < levelCount()) {
-    RECT sourceRect;
-    sourceRect.left = x;
-    sourceRect.right = x + width;
-    sourceRect.top = y;
-    sourceRect.bottom = y + height;
+  bool redefined =
+      redefineTexture(0, mImageArray[0].format, mImageArray[0].width,
+                      mImageArray[0].height, mType);
 
-    IDirect3DSurface9* dest;
-    HRESULT hr = mTexture->GetSurfaceLevel(level, &dest);
+  if (!isRenderableFormat()) {
+    copyNonRenderable(&mImageArray[level], getFormat(), xoffset, yoffset, x, y,
+                      width, height, renderTarget);
+  } else {
+    if (redefined) {
+      convertToRenderTarget();
+      pushTexture(mTexture, true);
+    } else {
+      needRenderTarget();
+    }
 
-    getBlitter()->formatConvert(source->getRenderTarget(), sourceRect,
-                                mImageArray[0].format, xoffset, yoffset, dest);
-    dest->Release();
+    if (level < levelCount()) {
+      RECT sourceRect;
+      sourceRect.left = x;
+      sourceRect.right = x + width;
+      sourceRect.top = y;
+      sourceRect.bottom = y + height;
+
+      IDirect3DSurface9* dest;
+      HRESULT hr = mTexture->GetSurfaceLevel(level, &dest);
+
+      getBlitter()->formatConvert(source->getRenderTarget(), sourceRect,
+                                  mImageArray[0].format, xoffset, yoffset,
+                                  dest);
+      dest->Release();
+    }
   }
 }
 
@@ -969,6 +1550,15 @@ bool Texture2D::isComplete() const {
       break;
     default:
       UNREACHABLE();
+  }
+
+  if ((getFormat() == GL_FLOAT && !getContext()->supportsFloatLinearFilter()) ||
+      (getFormat() == GL_HALF_FLOAT_OES &&
+       !getContext()->supportsHalfFloatLinearFilter())) {
+    if (mMagFilter != GL_NEAREST ||
+        (mMinFilter != GL_NEAREST && mMinFilter != GL_NEAREST_MIPMAP_NEAREST)) {
+      return false;
+    }
   }
 
   if ((getWrapS() != GL_CLAMP_TO_EDGE && !isPow2(width)) ||
@@ -1011,7 +1601,7 @@ IDirect3DBaseTexture9* Texture2D::createTexture() {
   IDirect3DTexture9* texture;
 
   IDirect3DDevice9* device = getDevice();
-  D3DFORMAT format = selectFormat(mImageArray[0].format);
+  D3DFORMAT format = selectFormat(mImageArray[0].format, mType);
 
   HRESULT result =
       device->CreateTexture(mWidth, mHeight, creationLevels(mWidth, mHeight, 0),
@@ -1059,7 +1649,7 @@ IDirect3DBaseTexture9* Texture2D::convertToRenderTarget() {
   if (mWidth != 0 && mHeight != 0) {
     egl::Display* display = getDisplay();
     IDirect3DDevice9* device = getDevice();
-    D3DFORMAT format = selectFormat(mImageArray[0].format);
+    D3DFORMAT format = selectFormat(mImageArray[0].format, mType);
 
     HRESULT result = device->CreateTexture(
         mWidth, mHeight, creationLevels(mWidth, mHeight, 0),
@@ -1155,23 +1745,46 @@ void Texture2D::generateMipmaps() {
     mImageArray[i].height = std::max(mImageArray[0].height >> i, 1);
   }
 
-  needRenderTarget();
-
-  for (unsigned int i = 1; i <= q; i++) {
-    IDirect3DSurface9* upper = NULL;
-    IDirect3DSurface9* lower = NULL;
-
-    mTexture->GetSurfaceLevel(i - 1, &upper);
-    mTexture->GetSurfaceLevel(i, &lower);
-
-    if (upper != NULL && lower != NULL) {
-      getBlitter()->boxFilter(upper, lower);
+  if (isRenderable()) {
+    if (mTexture == NULL) {
+      ERR(" failed because mTexture was null.");
+      return;
     }
 
-    if (upper != NULL)
-      upper->Release();
-    if (lower != NULL)
-      lower->Release();
+    for (unsigned int i = 1; i <= q; i++) {
+      IDirect3DSurface9* upper = NULL;
+      IDirect3DSurface9* lower = NULL;
+
+      mTexture->GetSurfaceLevel(i - 1, &upper);
+      mTexture->GetSurfaceLevel(i, &lower);
+
+      if (upper != NULL && lower != NULL) {
+        getBlitter()->boxFilter(upper, lower);
+      }
+
+      if (upper != NULL)
+        upper->Release();
+      if (lower != NULL)
+        lower->Release();
+    }
+  } else {
+    for (unsigned int i = 1; i <= q; i++) {
+      createSurface(mImageArray[i].width, mImageArray[i].height,
+                    mImageArray[i].format, mType, &mImageArray[i]);
+      if (mImageArray[i].surface == NULL) {
+        return error(GL_OUT_OF_MEMORY);
+      }
+
+      if (FAILED(D3DXLoadSurfaceFromSurface(mImageArray[i].surface, NULL, NULL,
+                                            mImageArray[i - 1].surface, NULL,
+                                            NULL, D3DX_FILTER_BOX, 0))) {
+        ERR(" failed to load filter %d to %d.", i - 1, i);
+      }
+
+      mImageArray[i].dirty = true;
+    }
+
+    mDirtyMetaData = true;
   }
 }
 
@@ -1180,19 +1793,22 @@ Renderbuffer* Texture2D::getColorbuffer(GLenum target) {
     return error(GL_INVALID_OPERATION, (Renderbuffer*)NULL);
   }
 
-  if (mColorbufferProxy == NULL) {
-    mColorbufferProxy =
-        new Renderbuffer(id(), new TextureColorbufferProxy(this, target));
-    mColorbufferProxy->addRef();
+  if (mColorbufferProxy.get() == NULL) {
+    mColorbufferProxy.set(
+        new Renderbuffer(id(), new TextureColorbufferProxy(this, target)));
   }
 
-  return mColorbufferProxy;
+  return mColorbufferProxy.get();
 }
 
 IDirect3DSurface9* Texture2D::getRenderTarget(GLenum target) {
   ASSERT(target == GL_TEXTURE_2D);
 
   needRenderTarget();
+
+  if (mTexture == NULL) {
+    return NULL;
+  }
 
   IDirect3DSurface9* renderTarget = NULL;
   mTexture->GetSurfaceLevel(0, &renderTarget);
@@ -1202,15 +1818,11 @@ IDirect3DSurface9* Texture2D::getRenderTarget(GLenum target) {
 
 TextureCubeMap::TextureCubeMap(GLuint id) : Texture(id) {
   mTexture = NULL;
-
-  for (int i = 0; i < 6; i++) {
-    mFaceProxies[i] = NULL;
-  }
 }
 
 TextureCubeMap::~TextureCubeMap() {
   for (int i = 0; i < 6; i++) {
-    delete mFaceProxies[i];
+    mFaceProxies[i].set(NULL);
   }
 
   if (mTexture) {
@@ -1350,7 +1962,7 @@ void TextureCubeMap::commitRect(GLenum faceTarget,
   }
 }
 
-void TextureCubeMap::subImage(GLenum face,
+void TextureCubeMap::subImage(GLenum target,
                               GLint level,
                               GLint xoffset,
                               GLint yoffset,
@@ -1362,12 +1974,12 @@ void TextureCubeMap::subImage(GLenum face,
                               const void* pixels) {
   if (Texture::subImage(xoffset, yoffset, width, height, format, type,
                         unpackAlignment, pixels,
-                        &mImageArray[faceIndex(face)][level])) {
-    commitRect(face, level, xoffset, yoffset, width, height);
+                        &mImageArray[faceIndex(target)][level])) {
+    commitRect(target, level, xoffset, yoffset, width, height);
   }
 }
 
-void TextureCubeMap::subImageCompressed(GLenum face,
+void TextureCubeMap::subImageCompressed(GLenum target,
                                         GLint level,
                                         GLint xoffset,
                                         GLint yoffset,
@@ -1378,8 +1990,8 @@ void TextureCubeMap::subImageCompressed(GLenum face,
                                         const void* pixels) {
   if (Texture::subImageCompressed(xoffset, yoffset, width, height, format,
                                   imageSize, pixels,
-                                  &mImageArray[faceIndex(face)][level])) {
-    commitRect(face, level, xoffset, yoffset, width, height);
+                                  &mImageArray[faceIndex(target)][level])) {
+    commitRect(target, level, xoffset, yoffset, width, height);
   }
 }
 
@@ -1412,6 +2024,15 @@ bool TextureCubeMap::isComplete() const {
   for (int face = 0; face < 6; face++) {
     if (mImageArray[face][0].width != size ||
         mImageArray[face][0].height != size) {
+      return false;
+    }
+  }
+
+  if ((getFormat() == GL_FLOAT && !getContext()->supportsFloatLinearFilter()) ||
+      (getFormat() == GL_HALF_FLOAT_OES &&
+       !getContext()->supportsHalfFloatLinearFilter())) {
+    if (mMagFilter != GL_NEAREST ||
+        (mMinFilter != GL_NEAREST && mMinFilter != GL_NEAREST_MIPMAP_NEAREST)) {
       return false;
     }
   }
@@ -1451,7 +2072,7 @@ bool TextureCubeMap::isCompressed() const {
 // an existing one
 IDirect3DBaseTexture9* TextureCubeMap::createTexture() {
   IDirect3DDevice9* device = getDevice();
-  D3DFORMAT format = selectFormat(mImageArray[0][0].format);
+  D3DFORMAT format = selectFormat(mImageArray[0][0].format, mType);
 
   IDirect3DCubeTexture9* texture;
 
@@ -1503,7 +2124,7 @@ IDirect3DBaseTexture9* TextureCubeMap::convertToRenderTarget() {
   if (mWidth != 0) {
     egl::Display* display = getDisplay();
     IDirect3DDevice9* device = getDevice();
-    D3DFORMAT format = selectFormat(mImageArray[0][0].format);
+    D3DFORMAT format = selectFormat(mImageArray[0][0].format, mType);
 
     HRESULT result = device->CreateCubeTexture(
         mWidth, creationLevels(mWidth, 0), D3DUSAGE_RENDERTARGET, format,
@@ -1638,7 +2259,7 @@ bool TextureCubeMap::redefineTexture(GLint level,
           width);
 
     // Purge all the levels and the texture.
-    for (int i = 0; i < MAX_TEXTURE_LEVELS; i++) {
+    for (int i = 0; i < IMPLEMENTATION_MAX_TEXTURE_LEVELS; i++) {
       for (int f = 0; f < 6; f++) {
         if (mImageArray[f][i].surface != NULL) {
           mImageArray[f][i].dirty = false;
@@ -1666,7 +2287,7 @@ bool TextureCubeMap::redefineTexture(GLint level,
   return !textureOkay;
 }
 
-void TextureCubeMap::copyImage(GLenum face,
+void TextureCubeMap::copyImage(GLenum target,
                                GLint level,
                                GLenum internalFormat,
                                GLint x,
@@ -1674,29 +2295,42 @@ void TextureCubeMap::copyImage(GLenum face,
                                GLsizei width,
                                GLsizei height,
                                RenderbufferStorage* source) {
-  unsigned int faceindex = faceIndex(face);
+  IDirect3DSurface9* renderTarget = source->getRenderTarget();
 
-  if (redefineTexture(level, internalFormat, width)) {
-    convertToRenderTarget();
-    pushTexture(mTexture, true);
-  } else {
-    needRenderTarget();
+  if (!renderTarget) {
+    ERR("Failed to retrieve the render target.");
+    return error(GL_OUT_OF_MEMORY);
   }
 
-  ASSERT(width == height);
+  unsigned int faceindex = faceIndex(target);
+  bool redefined = redefineTexture(level, internalFormat, width);
 
-  if (width > 0 && level < levelCount()) {
-    RECT sourceRect;
-    sourceRect.left = x;
-    sourceRect.right = x + width;
-    sourceRect.top = y;
-    sourceRect.bottom = y + height;
+  if (!isRenderableFormat()) {
+    copyNonRenderable(&mImageArray[faceindex][level], internalFormat, 0, 0, x,
+                      y, width, height, renderTarget);
+  } else {
+    if (redefined) {
+      convertToRenderTarget();
+      pushTexture(mTexture, true);
+    } else {
+      needRenderTarget();
+    }
 
-    IDirect3DSurface9* dest = getCubeMapSurface(face, level);
+    ASSERT(width == height);
 
-    getBlitter()->formatConvert(source->getRenderTarget(), sourceRect,
-                                internalFormat, 0, 0, dest);
-    dest->Release();
+    if (width > 0 && level < levelCount()) {
+      RECT sourceRect;
+      sourceRect.left = x;
+      sourceRect.right = x + width;
+      sourceRect.top = y;
+      sourceRect.bottom = y + height;
+
+      IDirect3DSurface9* dest = getCubeMapSurface(target, level);
+
+      getBlitter()->formatConvert(source->getRenderTarget(), sourceRect,
+                                  internalFormat, 0, 0, dest);
+      dest->Release();
+    }
   }
 
   mImageArray[faceindex][level].width = width;
@@ -1732,7 +2366,7 @@ IDirect3DSurface9* TextureCubeMap::getCubeMapSurface(
   return (SUCCEEDED(hr)) ? surface : NULL;
 }
 
-void TextureCubeMap::copySubImage(GLenum face,
+void TextureCubeMap::copySubImage(GLenum target,
                                   GLint level,
                                   GLint xoffset,
                                   GLint yoffset,
@@ -1741,32 +2375,48 @@ void TextureCubeMap::copySubImage(GLenum face,
                                   GLsizei width,
                                   GLsizei height,
                                   RenderbufferStorage* source) {
-  GLsizei size = mImageArray[faceIndex(face)][level].width;
+  GLsizei size = mImageArray[faceIndex(target)][level].width;
 
   if (xoffset + width > size || yoffset + height > size) {
     return error(GL_INVALID_VALUE);
   }
 
-  if (redefineTexture(0, mImageArray[0][0].format, mImageArray[0][0].width)) {
-    convertToRenderTarget();
-    pushTexture(mTexture, true);
-  } else {
-    needRenderTarget();
+  IDirect3DSurface9* renderTarget = source->getRenderTarget();
+
+  if (!renderTarget) {
+    ERR("Failed to retrieve the render target.");
+    return error(GL_OUT_OF_MEMORY);
   }
 
-  if (level < levelCount()) {
-    RECT sourceRect;
-    sourceRect.left = x;
-    sourceRect.right = x + width;
-    sourceRect.top = y;
-    sourceRect.bottom = y + height;
+  unsigned int faceindex = faceIndex(target);
+  bool redefined =
+      redefineTexture(0, mImageArray[0][0].format, mImageArray[0][0].width);
 
-    IDirect3DSurface9* dest = getCubeMapSurface(face, level);
+  if (!isRenderableFormat()) {
+    copyNonRenderable(&mImageArray[faceindex][level], getFormat(), 0, 0, x, y,
+                      width, height, renderTarget);
+  } else {
+    if (redefined) {
+      convertToRenderTarget();
+      pushTexture(mTexture, true);
+    } else {
+      needRenderTarget();
+    }
 
-    getBlitter()->formatConvert(source->getRenderTarget(), sourceRect,
-                                mImageArray[0][0].format, xoffset, yoffset,
-                                dest);
-    dest->Release();
+    if (level < levelCount()) {
+      RECT sourceRect;
+      sourceRect.left = x;
+      sourceRect.right = x + width;
+      sourceRect.top = y;
+      sourceRect.bottom = y + height;
+
+      IDirect3DSurface9* dest = getCubeMapSurface(target, level);
+
+      getBlitter()->formatConvert(source->getRenderTarget(), sourceRect,
+                                  mImageArray[0][0].format, xoffset, yoffset,
+                                  dest);
+      dest->Release();
+    }
   }
 }
 
@@ -1808,22 +2458,47 @@ void TextureCubeMap::generateMipmaps() {
     }
   }
 
-  needRenderTarget();
-
-  for (unsigned int f = 0; f < 6; f++) {
-    for (unsigned int i = 1; i <= q; i++) {
-      IDirect3DSurface9* upper = getCubeMapSurface(f, i - 1);
-      IDirect3DSurface9* lower = getCubeMapSurface(f, i);
-
-      if (upper != NULL && lower != NULL) {
-        getBlitter()->boxFilter(upper, lower);
-      }
-
-      if (upper != NULL)
-        upper->Release();
-      if (lower != NULL)
-        lower->Release();
+  if (isRenderable()) {
+    if (mTexture == NULL) {
+      return;
     }
+
+    for (unsigned int f = 0; f < 6; f++) {
+      for (unsigned int i = 1; i <= q; i++) {
+        IDirect3DSurface9* upper = getCubeMapSurface(f, i - 1);
+        IDirect3DSurface9* lower = getCubeMapSurface(f, i);
+
+        if (upper != NULL && lower != NULL) {
+          getBlitter()->boxFilter(upper, lower);
+        }
+
+        if (upper != NULL)
+          upper->Release();
+        if (lower != NULL)
+          lower->Release();
+      }
+    }
+  } else {
+    for (unsigned int f = 0; f < 6; f++) {
+      for (unsigned int i = 1; i <= q; i++) {
+        createSurface(mImageArray[f][i].width, mImageArray[f][i].height,
+                      mImageArray[f][i].format, mType, &mImageArray[f][i]);
+        if (mImageArray[f][i].surface == NULL) {
+          return error(GL_OUT_OF_MEMORY);
+        }
+
+        if (FAILED(
+                D3DXLoadSurfaceFromSurface(mImageArray[f][i].surface, NULL,
+                                           NULL, mImageArray[f][i - 1].surface,
+                                           NULL, NULL, D3DX_FILTER_BOX, 0))) {
+          ERR(" failed to load filter %d to %d.", i - 1, i);
+        }
+
+        mImageArray[f][i].dirty = true;
+      }
+    }
+
+    mDirtyMetaData = true;
   }
 }
 
@@ -1834,19 +2509,22 @@ Renderbuffer* TextureCubeMap::getColorbuffer(GLenum target) {
 
   unsigned int face = faceIndex(target);
 
-  if (mFaceProxies[face] == NULL) {
-    mFaceProxies[face] =
-        new Renderbuffer(id(), new TextureColorbufferProxy(this, target));
-    mFaceProxies[face]->addRef();
+  if (mFaceProxies[face].get() == NULL) {
+    mFaceProxies[face].set(
+        new Renderbuffer(id(), new TextureColorbufferProxy(this, target)));
   }
 
-  return mFaceProxies[face];
+  return mFaceProxies[face].get();
 }
 
 IDirect3DSurface9* TextureCubeMap::getRenderTarget(GLenum target) {
   ASSERT(IsCubemapTextureTarget(target));
 
   needRenderTarget();
+
+  if (mTexture == NULL) {
+    return NULL;
+  }
 
   IDirect3DSurface9* renderTarget = NULL;
   mTexture->GetCubeMapSurface(static_cast<D3DCUBEMAP_FACES>(faceIndex(target)),
@@ -1857,8 +2535,8 @@ IDirect3DSurface9* TextureCubeMap::getRenderTarget(GLenum target) {
 
 Texture::TextureColorbufferProxy::TextureColorbufferProxy(Texture* texture,
                                                           GLenum target)
-    : Colorbuffer(NULL), mTexture(texture), mTarget(target) {
-  ASSERT(target == GL_TEXTURE_2D || IsCubemapTextureTarget(target));
+    : Colorbuffer(texture), mTexture(texture), mTarget(target) {
+  ASSERT(IsTextureTarget(target));
 }
 
 void Texture::TextureColorbufferProxy::addRef() const {
@@ -1888,5 +2566,9 @@ int Texture::TextureColorbufferProxy::getHeight() const {
 
 GLenum Texture::TextureColorbufferProxy::getFormat() const {
   return mTexture->getFormat();
+}
+
+bool Texture::TextureColorbufferProxy::isFloatingPoint() const {
+  return mTexture->isFloatingPoint();
 }
 }

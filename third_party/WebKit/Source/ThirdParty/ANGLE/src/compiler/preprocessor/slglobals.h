@@ -23,7 +23,7 @@ Except as expressly stated in this notice, no other rights or licenses
 express or implied, are granted by NVIDIA herein, including but not
 limited to any patent rights that may be infringed by your derivative
 works or by other works in which the NVIDIA Software may be
-incorporated. No hardware is licensed hereunder. 
+incorporated. No hardware is licensed hereunder.
 
 THE NVIDIA SOFTWARE IS BEING PROVIDED ON AN "AS IS" BASIS, WITHOUT
 WARRANTIES OR CONDITIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED,
@@ -50,14 +50,14 @@ NVIDIA HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 typedef struct CPPStruct_Rec CPPStruct;
 
-extern CPPStruct *cpp;
+extern CPPStruct* cpp;
 
-#undef  CPPC_DEBUG_THE_COMPILER
+#undef CPPC_DEBUG_THE_COMPILER
 #if defined(_DEBUG)
 #define CPPC_DEBUG_THE_COMPILER 1
 #endif
 
-#undef  CPPC_ENABLE_TOOLS
+#undef CPPC_ENABLE_TOOLS
 #define CPPC_ENABLE_TOOLS 1
 
 #include "compiler/preprocessor/memory.h"
@@ -75,8 +75,4 @@ extern CPPStruct *cpp;
 #define NULL 0
 #endif
 
-#endif // !(defined(__SLGLOBALS_H)
-
-
-    
-
+#endif  // !(defined(__SLGLOBALS_H)

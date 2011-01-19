@@ -23,7 +23,7 @@ Except as expressly stated in this notice, no other rights or licenses
 express or implied, are granted by NVIDIA herein, including but not
 limited to any patent rights that may be infringed by your derivative
 works or by other works in which the NVIDIA Software may be
-incorporated. No hardware is licensed hereunder. 
+incorporated. No hardware is licensed hereunder.
 
 THE NVIDIA SOFTWARE IS BEING PROVIDED ON AN "AS IS" BASIS, WITHOUT
 WARRANTIES OR CONDITIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED,
@@ -55,35 +55,34 @@ NVIDIA HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 typedef struct TokenBlock_Rec TokenBlock;
 
 typedef struct TokenStream_Rec {
-    struct TokenStream_Rec *next;
-    char *name;
-    TokenBlock *head;
-    TokenBlock *current;
+  struct TokenStream_Rec* next;
+  char* name;
+  TokenBlock* head;
+  TokenBlock* current;
 } TokenStream;
 
 struct TokenBlock_Rec {
-    TokenBlock *next;
-    int current;
-    int count;
-    int max;
-    unsigned char *data;
+  TokenBlock* next;
+  int current;
+  int count;
+  int max;
+  unsigned char* data;
 };
 
 extern TokenStream stdlib_cpp_stream;
 
-
-TokenStream *NewTokenStream(const char *name, MemoryPool *pool);
-void DeleteTokenStream(TokenStream *pTok); 
-void RecordToken(TokenStream *pTok, int token, yystypepp * yylvalpp);
-void RewindTokenStream(TokenStream *pTok);
-int ReadToken(TokenStream *pTok, yystypepp * yylvalpp);
-int ReadFromTokenStream(TokenStream *pTok, int name, int (*final)(CPPStruct *));
-void UngetToken(int, yystypepp * yylvalpp);
+TokenStream* NewTokenStream(const char* name, MemoryPool* pool);
+void DeleteTokenStream(TokenStream* pTok);
+void RecordToken(TokenStream* pTok, int token, yystypepp* yylvalpp);
+void RewindTokenStream(TokenStream* pTok);
+int ReadToken(TokenStream* pTok, yystypepp* yylvalpp);
+int ReadFromTokenStream(TokenStream* pTok, int name, int (* final)(CPPStruct*));
+void UngetToken(int, yystypepp* yylvalpp);
 
 #if defined(CPPC_ENABLE_TOOLS)
 
-void DumpTokenStream(FILE *, TokenStream *, yystypepp * yylvalpp);
+void DumpTokenStream(FILE*, TokenStream*, yystypepp* yylvalpp);
 
-#endif // defined(CPPC_ENABLE_TOOLS)
+#endif  // defined(CPPC_ENABLE_TOOLS)
 
-#endif // !defined(__TOKENS_H)
+#endif  // !defined(__TOKENS_H)

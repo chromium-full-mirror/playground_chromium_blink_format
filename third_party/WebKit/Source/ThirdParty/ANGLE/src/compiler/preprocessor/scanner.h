@@ -23,7 +23,7 @@ Except as expressly stated in this notice, no other rights or licenses
 express or implied, are granted by NVIDIA herein, including but not
 limited to any patent rights that may be infringed by your derivative
 works or by other works in which the NVIDIA Software may be
-incorporated. No hardware is licensed hereunder. 
+incorporated. No hardware is licensed hereunder.
 
 THE NVIDIA SOFTWARE IS BEING PROVIDED ON AN "AS IS" BASIS, WITHOUT
 WARRANTIES OR CONDITIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED,
@@ -48,38 +48,36 @@ NVIDIA HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #if !defined(__SCANNER_H)
 #define __SCANNER_H 1
 
-#define MAX_SYMBOL_NAME_LEN 128
-#define MAX_STRING_LEN 512
+// These lengths do not include the NULL terminator.
+#define MAX_SYMBOL_NAME_LEN 127
+#define MAX_STRING_LEN 511
 
 #include "compiler/preprocessor/parser.h"
 
 // Not really atom table stuff but needed first...
 
-typedef struct SourceLoc_Rec {
-    unsigned short file, line;
-} SourceLoc;
-
-int yyparse (void);
+typedef struct SourceLoc_Rec { unsigned short file, line; } SourceLoc;
 
 int yylex_CPP(char* buf, int maxSize);
 
 typedef struct InputSrc {
-    struct InputSrc	*prev;
-    int			(*scan)(struct InputSrc *, yystypepp *);
-    int			(*getch)(struct InputSrc *, yystypepp *);
-    void		(*ungetch)(struct InputSrc *, int, yystypepp *);
-    int			name;  /* atom */
-    int			line;
+  struct InputSrc* prev;
+  int (*scan)(struct InputSrc*, yystypepp*);
+  int (*getch)(struct InputSrc*, yystypepp*);
+  void (*ungetch)(struct InputSrc*, int, yystypepp*);
+  int name; /* atom */
+  int line;
 } InputSrc;
 
-int InitScanner(CPPStruct *cpp);   // Intialise the cpp scanner. 
-int ScanFromString(char *);      // Start scanning the input from the string mentioned.
-int check_EOF(int);              // check if we hit a EOF abruptly 
-void CPPErrorToInfoLog(char *);   // sticking the msg,line into the Shader's.Info.log
+int InitScanner(CPPStruct* cpp);  // Intialise the cpp scanner.
+int ScanFromString(
+    const char*);    // Start scanning the input from the string mentioned.
+int check_EOF(int);  // check if we hit a EOF abruptly
+void CPPErrorToInfoLog(
+    char*);  // sticking the msg,line into the Shader's.Info.log
 void SetLineNumber(int);
 void SetStringNumber(int);
 void IncLineNumber(void);
 void DecLineNumber(void);
-int FreeScanner(void);                 // Free the cpp scanner
-#endif // !(defined(__SCANNER_H)
-
+int FreeScanner(void);  // Free the cpp scanner
+#endif                  // !(defined(__SCANNER_H)

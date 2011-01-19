@@ -11,15 +11,13 @@
 // compile object used by higher level code.  It returns
 // a subclass of TCompiler.
 //
-TCompiler* ConstructCompiler(EShLanguage language, EShSpec spec)
-{
-    return new TranslatorHLSL(language, spec);
+TCompiler* ConstructCompiler(ShShaderType type, ShShaderSpec spec) {
+  return new TranslatorHLSL(type, spec);
 }
 
 //
 // Delete the compiler made by ConstructCompiler
 //
-void DeleteCompiler(TCompiler* compiler)
-{
-    delete compiler;
+void DeleteCompiler(TCompiler* compiler) {
+  delete compiler;
 }

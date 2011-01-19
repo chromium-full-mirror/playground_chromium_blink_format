@@ -10,9 +10,11 @@
 #include "compiler/ShHandle.h"
 
 class TranslatorHLSL : public TCompiler {
-public:
-    TranslatorHLSL(EShLanguage lang, EShSpec spec);
-    virtual bool compile(TIntermNode* root);
+ public:
+  TranslatorHLSL(ShShaderType type, ShShaderSpec spec);
+
+ protected:
+  virtual void translate(TIntermNode* root);
 };
 
 #endif  // COMPILER_TRANSLATORHLSL_H_

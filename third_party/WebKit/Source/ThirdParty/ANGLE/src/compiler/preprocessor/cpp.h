@@ -23,7 +23,7 @@ Except as expressly stated in this notice, no other rights or licenses
 express or implied, are granted by NVIDIA herein, including but not
 limited to any patent rights that may be infringed by your derivative
 works or by other works in which the NVIDIA Software may be
-incorporated. No hardware is licensed hereunder. 
+incorporated. No hardware is licensed hereunder.
 
 THE NVIDIA SOFTWARE IS BEING PROVIDED ON AN "AS IS" BASIS, WITHOUT
 WARRANTIES OR CONDITIONS OF ANY KIND, EITHER EXPRESS OR IMPLIED,
@@ -53,34 +53,35 @@ NVIDIA HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 int InitCPP(void);
 int FinalCPP(void);
-int  readCPPline(yystypepp * yylvalpp);
-int MacroExpand(int atom, yystypepp * yylvalpp);
+int readCPPline(yystypepp* yylvalpp);
+int MacroExpand(int atom, yystypepp* yylvalpp);
 int ChkCorrectElseNesting(void);
 
 typedef struct MacroSymbol {
-    int argc;
-    int *args;
-    TokenStream *body;
-    unsigned busy:1;
-    unsigned undef:1;
+  int argc;
+  int* args;
+  TokenStream* body;
+  unsigned busy : 1;
+  unsigned undef : 1;
 } MacroSymbol;
 
-void FreeMacro(MacroSymbol *);
-void PredefineIntMacro(const char *name, int value);
+void FreeMacro(MacroSymbol*);
+void PredefineIntMacro(const char* name, int value);
 
-void  CPPDebugLogMsg(const char *msg);      // Prints information into debug log
-void  CPPShInfoLogMsg(const char*);         // Store cpp Err Msg into Sh.Info.Log
-void  CPPWarningToInfoLog(const char *msg); // Prints warning messages into info log
-void  HandlePragma(const char**, int numTokens);  // #pragma directive container.
-void  ResetTString(void);                   // #error Message as TString.
-void  CPPErrorToInfoLog(char*);             // Stick all cpp errors into Sh.Info.log   .
-void  StoreStr(char*);                      // Store the TString in Parse Context.
-void  SetLineNumber(int);                   // Set line number.  
-void  SetStringNumber(int);                 // Set string number.    
-int   GetLineNumber(void);                  // Get the current String Number. 
-int   GetStringNumber(void);                // Get the current String Number. 
-const char* GetStrfromTStr(void);           // Convert TString to String.  
-void  updateExtensionBehavior(const char* extName, const char* behavior);
-int   FreeCPP(void);
+void CPPDebugLogMsg(const char* msg);  // Prints information into debug log
+void CPPShInfoLogMsg(const char*);     // Store cpp Err Msg into Sh.Info.Log
+void CPPWarningToInfoLog(
+    const char* msg);  // Prints warning messages into info log
+void HandlePragma(const char**, int numTokens);  // #pragma directive container.
+void ResetTString(void);                         // #error Message as TString.
+void CPPErrorToInfoLog(char*);     // Stick all cpp errors into Sh.Info.log   .
+void StoreStr(char*);              // Store the TString in Parse Context.
+void SetLineNumber(int);           // Set line number.
+void SetStringNumber(int);         // Set string number.
+int GetLineNumber(void);           // Get the current String Number.
+int GetStringNumber(void);         // Get the current String Number.
+const char* GetStrfromTStr(void);  // Convert TString to String.
+void updateExtensionBehavior(const char* extName, const char* behavior);
+int FreeCPP(void);
 
-#endif // !(defined(__CPP_H)
+#endif  // !(defined(__CPP_H)
