@@ -157,7 +157,7 @@ void CompositeEditCommand::insertNodeAt(PassRefPtr<Node> insertChild,
   ASSERT(isEditablePosition(editingPosition));
   // For editing positions like [table, 0], insert before the table,
   // likewise for replaced elements, brs, etc.
-  Position p = rangeCompliantEquivalent(editingPosition);
+  Position p = editingPosition.parentAnchoredEquivalent();
   Node* refChild = p.node();
   int offset = p.deprecatedEditingOffset();
 
@@ -1000,8 +1000,8 @@ void CompositeEditCommand::moveParagraphs(
       if (startInParagraph) {
         RefPtr<Range> startRange = Range::create(
             document(),
-            rangeCompliantEquivalent(startOfParagraphToMove.deepEquivalent()),
-            rangeCompliantEquivalent(visibleStart.deepEquivalent()));
+            startOfParagraphToMove.deepEquivalent().parentAnchoredEquivalent(),
+            visibleStart.deepEquivalent().parentAnchoredEquivalent());
         startIndex = TextIterator::rangeLength(startRange.get(), true);
       }
 
@@ -1009,8 +1009,8 @@ void CompositeEditCommand::moveParagraphs(
       if (endInParagraph) {
         RefPtr<Range> endRange = Range::create(
             document(),
-            rangeCompliantEquivalent(startOfParagraphToMove.deepEquivalent()),
-            rangeCompliantEquivalent(visibleEnd.deepEquivalent()));
+            startOfParagraphToMove.deepEquivalent().parentAnchoredEquivalent(),
+            visibleEnd.deepEquivalent().parentAnchoredEquivalent());
         endIndex = TextIterator::rangeLength(endRange.get(), true);
       }
     }
@@ -1028,8 +1028,8 @@ void CompositeEditCommand::moveParagraphs(
 
   // start and end can't be used directly to create a Range; they are "editing
   // positions"
-  Position startRangeCompliant = rangeCompliantEquivalent(start);
-  Position endRangeCompliant = rangeCompliantEquivalent(end);
+  Position startRangeCompliant = start.parentAnchoredEquivalent();
+  Position endRangeCompliant = end.parentAnchoredEquivalent();
   RefPtr<Range> range = Range::create(
       document(), startRangeCompliant.node(),
       startRangeCompliant.deprecatedEditingOffset(), endRangeCompliant.node(),
@@ -1097,7 +1097,7 @@ void CompositeEditCommand::moveParagraphs(
 
   RefPtr<Range> startToDestinationRange(Range::create(
       document(), firstPositionInNode(document()->documentElement()),
-      rangeCompliantEquivalent(destination.deepEquivalent())));
+      destination.deepEquivalent().parentAnchoredEquivalent()));
   destinationIndex =
       TextIterator::rangeLength(startToDestinationRange.get(), true);
 

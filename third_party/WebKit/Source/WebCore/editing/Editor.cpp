@@ -676,8 +676,8 @@ WritingDirection Editor::textDirectionForSelection(
     end = m_frame->selection()->selection().end().upstream();
 
     Node* pastLast =
-        Range::create(m_frame->document(), rangeCompliantEquivalent(position),
-                      rangeCompliantEquivalent(end))
+        Range::create(m_frame->document(), position.parentAnchoredEquivalent(),
+                      end.parentAnchoredEquivalent())
             ->pastLastNode();
     for (Node* n = node; n && n != pastLast; n = n->traverseNextNode()) {
       if (!n->isStyledElement())
@@ -1869,7 +1869,7 @@ void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
     if (position.isNull())
       return;
 
-    Position rangeCompliantPosition = rangeCompliantEquivalent(position);
+    Position rangeCompliantPosition = position.parentAnchoredEquivalent();
     spellingSearchRange->setStart(
         rangeCompliantPosition.node(),
         rangeCompliantPosition.deprecatedEditingOffset(), ec);

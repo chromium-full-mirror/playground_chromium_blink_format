@@ -108,8 +108,8 @@ void VisibleSelection::setExtent(const VisiblePosition& visiblePosition) {
 PassRefPtr<Range> VisibleSelection::firstRange() const {
   if (isNone())
     return 0;
-  Position start = rangeCompliantEquivalent(m_start);
-  Position end = rangeCompliantEquivalent(m_end);
+  Position start = m_start.parentAnchoredEquivalent();
+  Position end = m_end.parentAnchoredEquivalent();
   return Range::create(start.node()->document(), start, end);
 }
 
@@ -134,7 +134,7 @@ PassRefPtr<Range> VisibleSelection::toNormalizedRange() const {
     // the conventions of text editors tested, which make style determinations
     // based
     // on the character before the caret, if any.
-    s = rangeCompliantEquivalent(m_start.upstream());
+    s = m_start.upstream().parentAnchoredEquivalent();
     e = s;
   } else {
     // If the selection is a range, select the minimum range that encompasses
@@ -164,8 +164,8 @@ PassRefPtr<Range> VisibleSelection::toNormalizedRange() const {
       s = e;
       e = tmp;
     }
-    s = rangeCompliantEquivalent(s);
-    e = rangeCompliantEquivalent(e);
+    s = s.parentAnchoredEquivalent();
+    e = e.parentAnchoredEquivalent();
   }
 
   // VisibleSelections are supposed to always be valid.  This constructor will
@@ -197,7 +197,7 @@ static PassRefPtr<Range> makeSearchRange(const Position& pos) {
   RefPtr<Range> searchRange(Range::create(d));
   ExceptionCode ec = 0;
 
-  Position start(rangeCompliantEquivalent(pos));
+  Position start(pos.parentAnchoredEquivalent());
   searchRange->selectNodeContents(boundary, ec);
   searchRange->setStart(start.node(), start.deprecatedEditingOffset(), ec);
 

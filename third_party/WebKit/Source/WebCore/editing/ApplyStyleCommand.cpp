@@ -615,10 +615,10 @@ void ApplyStyleCommand::applyBlockStyle(CSSMutableStyleDeclaration* style) {
   Node* scope = highestAncestor(visibleStart.deepEquivalent().node());
   RefPtr<Range> startRange =
       Range::create(document(), firstPositionInNode(scope),
-                    rangeCompliantEquivalent(visibleStart.deepEquivalent()));
+                    visibleStart.deepEquivalent().parentAnchoredEquivalent());
   RefPtr<Range> endRange =
       Range::create(document(), firstPositionInNode(scope),
-                    rangeCompliantEquivalent(visibleEnd.deepEquivalent()));
+                    visibleEnd.deepEquivalent().parentAnchoredEquivalent());
   int startIndex = TextIterator::rangeLength(startRange.get(), true);
   int endIndex = TextIterator::rangeLength(endRange.get(), true);
 
