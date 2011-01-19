@@ -204,15 +204,6 @@ PassRefPtr<Widget> SubframeLoader::loadMediaPlayerProxyPlugin(
 
   return widget ? widget.release() : 0;
 }
-
-void FrameLoader::hideMediaPlayerProxyPlugin(Widget* widget) {
-  m_client->hideMediaPlayerProxyPlugin(widget);
-}
-
-void FrameLoader::showMediaPlayerProxyPlugin(Widget* widget) {
-  m_client->showMediaPlayerProxyPlugin(widget);
-}
-
 #endif  // ENABLE(PLUGIN_PROXY_FOR_VIDEO)
 
 PassRefPtr<Widget> SubframeLoader::createJavaAppletWidget(
