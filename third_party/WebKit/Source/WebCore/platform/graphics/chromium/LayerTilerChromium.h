@@ -29,6 +29,7 @@
 #if USE(ACCELERATED_COMPOSITING)
 
 #include "LayerChromium.h"
+#include "LayerTexture.h"
 #include <wtf/OwnArrayPtr.h>
 
 namespace WebCore {
@@ -63,13 +64,11 @@ class LayerTilerChromium : public Noncopyable {
   LayerTilerChromium(LayerRendererChromium* layerRenderer,
                      const IntSize& tileSize);
 
-  class Tile {
+  class Tile : public Noncopyable {
    public:
-    explicit Tile(unsigned int textureId) : m_textureId(textureId) {}
-    ~Tile();
+    explicit Tile(PassOwnPtr<LayerTexture> tex) : m_tex(tex) {}
 
-    unsigned int textureId() const { return m_textureId; }
-    unsigned int releaseTextureId();
+    LayerTexture* texture() { return m_tex.get(); }
 
     bool dirty() const { return !m_dirtyLayerRect.isEmpty(); }
     void clearDirty() { m_dirtyLayerRect = IntRect(); }
@@ -78,7 +77,7 @@ class LayerTilerChromium : public Noncopyable {
     IntRect m_dirtyLayerRect;
 
    private:
-    unsigned int m_textureId;
+    OwnPtr<LayerTexture> m_tex;
   };
 
   void resizeLayer(const IntSize& size);
@@ -112,6 +111,8 @@ class LayerTilerChromium : public Noncopyable {
   IntSize m_layerTileSize;
   IntRect m_lastUpdateLayerRect;
   IntPoint m_layerPosition;
+
+  bool m_skipsDraw;
 
   // Logical 2D array of tiles (dimensions of m_layerTileSize)
   Vector<OwnPtr<Tile>> m_tiles;
