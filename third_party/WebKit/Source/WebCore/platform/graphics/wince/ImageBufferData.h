@@ -20,12 +20,15 @@
 #ifndef ImageBufferData_h
 #define ImageBufferData_h
 
+#include "SharedBitmap.h"
+
 namespace WebCore {
 
 class IntSize;
+
 class ImageBufferData {
  public:
-  ImageBufferData(const IntSize& size);
+  ImageBufferData(const IntSize&);
   RefPtr<SharedBitmap> m_bitmap;
 };
 
