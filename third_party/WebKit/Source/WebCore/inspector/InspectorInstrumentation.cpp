@@ -100,7 +100,7 @@ void InspectorInstrumentation::willInsertDOMNodeImpl(
     Node* parent) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorController->m_browserDebuggerAgent.get())
+          inspectorController->browserDebuggerAgent())
     browserDebuggerAgent->willInsertDOMNode(node, parent);
 #endif
 }
@@ -108,11 +108,11 @@ void InspectorInstrumentation::willInsertDOMNodeImpl(
 void InspectorInstrumentation::didInsertDOMNodeImpl(
     InspectorController* inspectorController,
     Node* node) {
-  if (InspectorDOMAgent* domAgent = inspectorController->m_domAgent.get())
+  if (InspectorDOMAgent* domAgent = inspectorController->domAgent())
     domAgent->didInsertDOMNode(node);
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorController->m_browserDebuggerAgent.get())
+          inspectorController->browserDebuggerAgent())
     browserDebuggerAgent->didInsertDOMNode(node);
 #endif
 }
@@ -122,7 +122,7 @@ void InspectorInstrumentation::willRemoveDOMNodeImpl(
     Node* node) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorController->m_browserDebuggerAgent.get())
+          inspectorController->browserDebuggerAgent())
     browserDebuggerAgent->willRemoveDOMNode(node);
 #endif
 }
@@ -132,10 +132,10 @@ void InspectorInstrumentation::didRemoveDOMNodeImpl(
     Node* node) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorController->m_browserDebuggerAgent.get())
+          inspectorController->browserDebuggerAgent())
     browserDebuggerAgent->didRemoveDOMNode(node);
 #endif
-  if (InspectorDOMAgent* domAgent = inspectorController->m_domAgent.get())
+  if (InspectorDOMAgent* domAgent = inspectorController->domAgent())
     domAgent->didRemoveDOMNode(node);
 }
 
@@ -144,7 +144,7 @@ void InspectorInstrumentation::willModifyDOMAttrImpl(
     Element* element) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorController->m_browserDebuggerAgent.get())
+          inspectorController->browserDebuggerAgent())
     browserDebuggerAgent->willModifyDOMAttr(element);
 #endif
 }
@@ -152,7 +152,7 @@ void InspectorInstrumentation::willModifyDOMAttrImpl(
 void InspectorInstrumentation::didModifyDOMAttrImpl(
     InspectorController* inspectorController,
     Element* element) {
-  if (InspectorDOMAgent* domAgent = inspectorController->m_domAgent.get())
+  if (InspectorDOMAgent* domAgent = inspectorController->domAgent())
     domAgent->didModifyDOMAttr(element);
 }
 
@@ -171,7 +171,7 @@ bool InspectorInstrumentation::handleMousePressImpl(
 void InspectorInstrumentation::characterDataModifiedImpl(
     InspectorController* inspectorController,
     CharacterData* characterData) {
-  if (InspectorDOMAgent* domAgent = inspectorController->m_domAgent.get())
+  if (InspectorDOMAgent* domAgent = inspectorController->domAgent())
     domAgent->characterDataModified(characterData);
 }
 
@@ -180,7 +180,7 @@ void InspectorInstrumentation::willSendXMLHttpRequestImpl(
     const String& url) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorController->m_browserDebuggerAgent.get())
+          inspectorController->browserDebuggerAgent())
     browserDebuggerAgent->willSendXMLHttpRequest(url);
 #endif
 }
@@ -520,7 +520,7 @@ void InspectorInstrumentation::didReceiveResourceResponseImpl(
   InspectorController* ic = cookie.first;
   if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
     resourceAgent->didReceiveResponse(identifier, loader, response);
-  ic->m_consoleAgent->didReceiveResponse(identifier, response);
+  ic->consoleAgent()->didReceiveResponse(identifier, response);
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
     timelineAgent->didReceiveResourceResponse();
 }
@@ -545,7 +545,7 @@ void InspectorInstrumentation::didFinishLoadingImpl(InspectorController* ic,
 void InspectorInstrumentation::didFailLoadingImpl(InspectorController* ic,
                                                   unsigned long identifier,
                                                   const ResourceError& error) {
-  ic->m_consoleAgent->didFailLoading(identifier, error);
+  ic->consoleAgent()->didFailLoading(identifier, error);
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(ic))
     timelineAgent->didFinishLoadingResource(identifier, true, 0);
   if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
@@ -559,7 +559,7 @@ void InspectorInstrumentation::resourceRetrievedByXMLHttpRequestImpl(
     const String& url,
     const String& sendURL,
     unsigned sendLineNumber) {
-  ic->m_consoleAgent->resourceRetrievedByXMLHttpRequest(url, sendURL,
+  ic->consoleAgent()->resourceRetrievedByXMLHttpRequest(url, sendURL,
                                                         sendLineNumber);
   if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
     resourceAgent->setInitialContent(identifier, sourceString, "XHR");
@@ -685,7 +685,7 @@ void InspectorInstrumentation::addStartProfilingMessageToConsoleImpl(
     unsigned lineNumber,
     const String& sourceURL) {
   if (InspectorProfilerAgent* profilerAgent =
-          inspectorController->m_profilerAgent.get())
+          inspectorController->profilerAgent())
     profilerAgent->addStartProfilingMessageToConsole(title, lineNumber,
                                                      sourceURL);
 }
@@ -788,7 +788,7 @@ void InspectorInstrumentation::pauseOnNativeEventIfNeeded(
     bool synchronous) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorController->m_browserDebuggerAgent.get())
+          inspectorController->browserDebuggerAgent())
     browserDebuggerAgent->pauseOnNativeEventIfNeeded(categoryType, eventName,
                                                      synchronous);
 #endif
@@ -798,14 +798,14 @@ void InspectorInstrumentation::cancelPauseOnNativeEvent(
     InspectorController* inspectorController) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDebuggerAgent* debuggerAgent =
-          inspectorController->m_debuggerAgent.get())
+          inspectorController->debuggerAgent())
     debuggerAgent->cancelPauseOnNextStatement();
 #endif
 }
 
 InspectorTimelineAgent* InspectorInstrumentation::retrieveTimelineAgent(
     InspectorController* inspectorController) {
-  return inspectorController->m_timelineAgent.get();
+  return inspectorController->timelineAgent();
 }
 
 InspectorTimelineAgent* InspectorInstrumentation::retrieveTimelineAgent(
@@ -818,7 +818,7 @@ InspectorTimelineAgent* InspectorInstrumentation::retrieveTimelineAgent(
 
 InspectorResourceAgent* InspectorInstrumentation::retrieveResourceAgent(
     InspectorController* ic) {
-  return ic->m_resourceAgent.get();
+  return ic->resourceAgent();
 }
 
 }  // namespace WebCore
