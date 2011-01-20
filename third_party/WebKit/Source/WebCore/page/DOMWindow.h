@@ -64,6 +64,10 @@ class Storage;
 class StyleMedia;
 class WebKitPoint;
 
+#if ENABLE(REQUEST_ANIMATION_FRAME)
+class RequestAnimationFrameCallback;
+#endif
+
 struct WindowFeatures;
 
 typedef int ExceptionCode;
@@ -278,6 +282,13 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   void clearTimeout(int timeoutId);
   int setInterval(PassOwnPtr<ScheduledAction>, int timeout, ExceptionCode&);
   void clearInterval(int timeoutId);
+
+// WebKit animation extensions
+#if ENABLE(REQUEST_ANIMATION_FRAME)
+  int webkitRequestAnimationFrame(PassRefPtr<RequestAnimationFrameCallback>,
+                                  Element*);
+  void webkitCancelRequestAnimationFrame(int id);
+#endif
 
   // Events
   // EventTarget API

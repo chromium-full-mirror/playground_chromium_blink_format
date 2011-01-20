@@ -139,6 +139,8 @@ void WebPopupMenuImpl::resize(const WebSize& newSize) {
   }
 }
 
+void WebPopupMenuImpl::animate() {}
+
 void WebPopupMenuImpl::layout() {}
 
 void WebPopupMenuImpl::paint(WebCanvas* canvas, const WebRect& rect) {
@@ -269,6 +271,8 @@ void WebPopupMenuImpl::invalidateContentsForSlowScroll(
     bool immediate) {
   invalidateContentsAndWindow(updateRect, immediate);
 }
+
+void WebPopupMenuImpl::scheduleAnimation() {}
 
 void WebPopupMenuImpl::scroll(const IntSize& scrollDelta,
                               const IntRect& scrollRect,

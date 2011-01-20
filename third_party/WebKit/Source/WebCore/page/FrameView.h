@@ -64,6 +64,9 @@ class FrameView : public ScrollView {
 
   virtual void invalidateRect(const IntRect&);
   virtual void setFrameRect(const IntRect&);
+#if ENABLE(REQUEST_ANIMATION_FRAME)
+  void scheduleAnimation();
+#endif
 
   Frame* frame() const { return m_frame.get(); }
   void clearFrame();
@@ -98,6 +101,10 @@ class FrameView : public ScrollView {
   void setNeedsLayout();
 
   bool needsFullRepaint() const { return m_doFullRepaint; }
+
+#if ENABLE(REQUEST_ANIMATION_FRAME)
+  void serviceScriptedAnimations();
+#endif
 
 #if USE(ACCELERATED_COMPOSITING)
   void updateCompositingLayers();
