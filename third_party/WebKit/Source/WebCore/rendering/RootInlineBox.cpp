@@ -299,6 +299,8 @@ int RootInlineBox::alignBoxesInBlockDirection(
     heightOfBlock += annotationsAdjustment;
   }
 
+  maxHeight = max(0, maxHeight);
+
   // Detect integer overflow.
   if (heightOfBlock > numeric_limits<int>::max() - maxHeight)
     return numeric_limits<int>::max();
