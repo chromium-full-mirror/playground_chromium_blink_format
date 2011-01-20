@@ -239,10 +239,7 @@ class RenderLayer : public ScrollbarClient {
   int scrollXOffset() const { return m_scrollX + m_scrollOrigin.x(); }
   int scrollYOffset() const { return m_scrollY + m_scrollOrigin.y(); }
 
-  void scrollToOffset(int x,
-                      int y,
-                      bool updateScrollbars = true,
-                      bool repaint = true);
+  void scrollToOffset(int x, int y);
   void scrollToXOffset(int x) {
     scrollToOffset(x, m_scrollY + m_scrollOrigin.y());
   }
@@ -634,8 +631,8 @@ class RenderLayer : public ScrollbarClient {
 
   // ScrollBarClient interface
   virtual int scrollSize(ScrollbarOrientation orientation) const;
-  virtual void setScrollOffsetFromAnimation(const IntPoint&);
-  virtual void valueChanged(Scrollbar*);
+  virtual void setScrollOffset(const IntPoint&);
+  virtual int scrollPosition(Scrollbar*) const;
   virtual void invalidateScrollbarRect(Scrollbar*, const IntRect&);
   virtual bool isActive() const;
   virtual bool scrollbarCornerPresent() const;
@@ -647,6 +644,10 @@ class RenderLayer : public ScrollbarClient {
                                                         const IntPoint&) const;
   virtual IntPoint convertFromContainingViewToScrollbar(const Scrollbar*,
                                                         const IntPoint&) const;
+
+  // NOTE: This should only be called by the overriden setScrollOffset from
+  // ScrollbarClient.
+  void scrollTo(int x, int y);
 
   IntSize scrollbarOffset(const Scrollbar*) const;
 

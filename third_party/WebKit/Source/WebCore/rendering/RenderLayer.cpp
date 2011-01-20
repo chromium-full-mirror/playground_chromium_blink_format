@@ -1378,10 +1378,11 @@ void RenderLayer::scrollByRecursively(int xDelta, int yDelta) {
   }
 }
 
-void RenderLayer::scrollToOffset(int x,
-                                 int y,
-                                 bool updateScrollbars,
-                                 bool repaint) {
+void RenderLayer::scrollToOffset(int x, int y) {
+  ScrollbarClient::scrollToOffsetWithoutAnimation(IntPoint(x, y));
+}
+
+void RenderLayer::scrollTo(int x, int y) {
   RenderBox* box = renderBox();
   if (!box)
     return;
@@ -1396,7 +1397,11 @@ void RenderLayer::scrollToOffset(int x,
     // computed if they need
     // to be (for overflow:hidden blocks).
     int maxX = scrollWidth() - box->clientWidth();
+    if (maxX < 0)
+      maxX = 0;
     int maxY = scrollHeight() - box->clientHeight();
+    if (maxY < 0)
+      maxY = 0;
 
     if (x > maxX)
       x = maxX;
@@ -1474,15 +1479,8 @@ void RenderLayer::scrollToOffset(int x,
   }
 
   // Just schedule a full repaint of our object.
-  if (view && repaint)
+  if (view)
     renderer()->repaintUsingContainer(repaintContainer, rectForRepaint);
-
-  if (updateScrollbars) {
-    if (m_hBar)
-      m_hBar->setValue(scrollXOffset(), Scrollbar::NotFromScrollAnimator);
-    if (m_vBar)
-      m_vBar->setValue(m_scrollY, Scrollbar::NotFromScrollAnimator);
-  }
 
   // Schedule the scroll DOM event.
   renderer()->node()->document()->eventQueue()->enqueueScrollEvent(
@@ -1802,34 +1800,16 @@ int RenderLayer::scrollSize(ScrollbarOrientation orientation) const {
   return scrollbar ? (scrollbar->totalSize() - scrollbar->visibleSize()) : 0;
 }
 
-void RenderLayer::setScrollOffsetFromAnimation(const IntPoint& offset) {
-  if (m_hBar)
-    m_hBar->setValue(offset.x(), Scrollbar::FromScrollAnimator);
-  if (m_vBar)
-    m_vBar->setValue(offset.y(), Scrollbar::FromScrollAnimator);
+void RenderLayer::setScrollOffset(const IntPoint& offset) {
+  scrollTo(offset.x(), offset.y());
 }
 
-void RenderLayer::valueChanged(Scrollbar*) {
-  // Update scroll position from scrollbars.
-
-  bool needUpdate = false;
-  int newX = scrollXOffset();
-  int newY = m_scrollY;
-
-  if (m_hBar) {
-    newX = m_hBar->value();
-    if (newX != scrollXOffset())
-      needUpdate = true;
-  }
-
-  if (m_vBar) {
-    newY = m_vBar->value();
-    if (newY != m_scrollY)
-      needUpdate = true;
-  }
-
-  if (needUpdate)
-    scrollToOffset(newX, newY, false);
+int RenderLayer::scrollPosition(Scrollbar* scrollbar) const {
+  if (scrollbar->orientation() == HorizontalScrollbar)
+    return scrollXOffset();
+  if (scrollbar->orientation() == VerticalScrollbar)
+    return m_scrollY;
+  return 0;
 }
 
 bool RenderLayer::isActive() const {
@@ -2298,13 +2278,6 @@ void RenderLayer::updateScrollInfoAfterLayout() {
             1);
     m_hBar->setSteps(Scrollbar::pixelsPerLineStep(), pageStep);
     m_hBar->setProportion(clientWidth, m_scrollWidth);
-    // Explicitly set the horizontal scroll value.  This ensures that when a
-    // right-to-left scrollable area's width (or content width) changes, the
-    // top right corner of the content doesn't shift with respect to the top
-    // right corner of the area. Conceptually, right-to-left areas have
-    // their origin at the top-right, but RenderLayer is top-left oriented,
-    // so this is needed to keep everything working.
-    m_hBar->setValue(scrollXOffset(), Scrollbar::NotFromScrollAnimator);
   }
   if (m_vBar) {
     int clientHeight = box->clientHeight();
@@ -2314,17 +2287,9 @@ void RenderLayer::updateScrollInfoAfterLayout() {
             1);
     m_vBar->setSteps(Scrollbar::pixelsPerLineStep(), pageStep);
     m_vBar->setProportion(clientHeight, m_scrollHeight);
-    // Explicitly set the vertical scroll value.  This ensures that when a
-    // right-to-left vertical writing-mode scrollable area's height (or content
-    // height) changes, the
-    // bottom right corner of the content doesn't shift with respect to the
-    // bottom
-    // right corner of the area. Conceptually, right-to-left vertical
-    // writing-mode areas have
-    // their origin at the bottom-right, but RenderLayer is top-left oriented,
-    // so this is needed to keep everything working.
-    m_vBar->setValue(scrollYOffset(), Scrollbar::NotFromScrollAnimator);
   }
+
+  scrollToOffset(scrollXOffset(), scrollYOffset());
 
   if (renderer()->node() &&
       renderer()->document()->hasListenerType(
@@ -2501,15 +2466,7 @@ bool RenderLayer::hitTestOverflowControls(HitTestResult& result,
 bool RenderLayer::scroll(ScrollDirection direction,
                          ScrollGranularity granularity,
                          float multiplier) {
-  bool didHorizontalScroll = false;
-  bool didVerticalScroll = false;
-
-  if (m_hBar)
-    didHorizontalScroll = m_hBar->scroll(direction, granularity, multiplier);
-  if (m_vBar)
-    didVerticalScroll = m_vBar->scroll(direction, granularity, multiplier);
-
-  return (didHorizontalScroll || didVerticalScroll);
+  return ScrollbarClient::scroll(direction, granularity, multiplier);
 }
 
 void RenderLayer::paint(GraphicsContext* p,

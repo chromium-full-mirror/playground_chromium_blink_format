@@ -47,7 +47,7 @@ class ScrollAnimatorWin : public ScrollAnimator {
                       ScrollGranularity,
                       float step,
                       float multiplier);
-  virtual void setScrollPositionAndStopAnimation(ScrollbarOrientation, float);
+  virtual void scrollToOffsetWithoutAnimation(const FloatPoint&);
 
  private:
   struct PerAxisData {
@@ -71,8 +71,9 @@ class ScrollAnimatorWin : public ScrollAnimator {
   PerAxisData m_horizontalData;
   PerAxisData m_verticalData;
 };
-}
+
+}  // namespace WebCore
 
 #endif  // ENABLE(SMOOTH_SCROLLING)
 
-#endif
+#endif  // ScrollAnimatorWin_h

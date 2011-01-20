@@ -57,6 +57,9 @@ class Scrollbar : public Widget {
       ScrollbarOrientation orientation,
       ScrollbarControlSize size);
 
+  // Called by the ScrollbarClient when the scroll offset changes.
+  void offsetDidChange();
+
   static int pixelsPerLineStep() { return 40; }
   static float minFractionToStepWhenPaging() { return 0.875f; }
   static int maxOverlapBetweenPages();
@@ -85,11 +88,8 @@ class Scrollbar : public Widget {
   virtual void setPressedPart(ScrollbarPart);
 
   void setSteps(int lineStep, int pageStep, int pixelsPerStep = 1);
-  bool setValue(int, ScrollSource source);
   void setProportion(int visibleSize, int totalSize);
   void setPressedPos(int p) { m_pressedPos = p; }
-
-  bool scroll(ScrollDirection, ScrollGranularity, float multiplier = 1);
 
   virtual void paint(GraphicsContext*, const IntRect& damageRect);
 
@@ -184,9 +184,8 @@ class Scrollbar : public Widget {
  private:
   virtual bool isScrollbar() const { return true; }
   virtual AXObjectCache* axObjectCache() const;
-
-  bool setCurrentPos(float pos, ScrollSource source);
 };
-}
 
-#endif
+}  // namespace WebCore
+
+#endif  // Scrollbar_h

@@ -89,9 +89,12 @@ void AccessibilityScrollbar::setValue(float value) {
   if (!m_scrollbar)
     return;
 
-  float newValue = value * m_scrollbar->maximum();
+  if (!m_scrollbar->client())
+    return;
 
-  m_scrollbar->setValue(newValue, Scrollbar::NotFromScrollAnimator);
+  float newValue = value * m_scrollbar->maximum();
+  m_scrollbar->client()->scrollToOffsetWithoutAnimation(
+      m_scrollbar->orientation(), newValue);
 }
 
 }  // namespace WebCore

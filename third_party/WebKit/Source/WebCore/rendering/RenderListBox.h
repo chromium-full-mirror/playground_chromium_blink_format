@@ -117,8 +117,8 @@ class RenderListBox : public RenderBlock, private ScrollbarClient {
 
   // ScrollbarClient interface.
   virtual int scrollSize(ScrollbarOrientation orientation) const;
-  virtual void setScrollOffsetFromAnimation(const IntPoint&);
-  virtual void valueChanged(Scrollbar*);
+  virtual int scrollPosition(Scrollbar*) const;
+  virtual void setScrollOffset(const IntPoint&);
   virtual void invalidateScrollbarRect(Scrollbar*, const IntRect&);
   virtual bool isActive() const;
   virtual bool scrollbarCornerPresent() const {
@@ -133,6 +133,11 @@ class RenderListBox : public RenderBlock, private ScrollbarClient {
                                                         const IntPoint&) const;
   virtual IntPoint convertFromContainingViewToScrollbar(const Scrollbar*,
                                                         const IntPoint&) const;
+  virtual Scrollbar* verticalScrollbar() const { return m_vBar.get(); }
+
+  // NOTE: This should only be called by the overriden setScrollOffset from
+  // ScrollbarClient.
+  void scrollTo(int newOffset);
 
   void setHasVerticalScrollbar(bool hasScrollbar);
   PassRefPtr<Scrollbar> createScrollbar();

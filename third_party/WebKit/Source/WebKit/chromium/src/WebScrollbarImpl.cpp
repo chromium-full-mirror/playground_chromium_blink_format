@@ -61,7 +61,7 @@ int WebScrollbar::defaultThickness() {
 
 WebScrollbarImpl::WebScrollbarImpl(WebScrollbarClient* client,
                                    Orientation orientation)
-    : m_client(client) {
+    : m_client(client), m_scrollOffset(0) {
   m_scrollbar = Scrollbar::createNativeScrollbar(
       static_cast<ScrollbarClient*>(this),
       static_cast<ScrollbarOrientation>(orientation), RegularScrollbar);
@@ -89,11 +89,12 @@ void WebScrollbarImpl::setLocation(const WebRect& rect) {
 }
 
 int WebScrollbarImpl::value() const {
-  return m_scrollbar->value();
+  return m_scrollOffset;
 }
 
 void WebScrollbarImpl::setValue(int position) {
-  m_scrollbar->setValue(position, Scrollbar::NotFromScrollAnimator);
+  WebCore::ScrollbarClient::scrollToOffsetWithoutAnimation(
+      m_scrollbar->orientation(), position);
 }
 
 void WebScrollbarImpl::setDocumentSize(int size) {
@@ -113,8 +114,9 @@ void WebScrollbarImpl::scroll(ScrollDirection direction,
     dir = horizontal ? ScrollRight : ScrollDown;
   else
     dir = horizontal ? ScrollLeft : ScrollUp;
-  m_scrollbar->scroll(dir, static_cast<WebCore::ScrollGranularity>(granularity),
-                      multiplier);
+
+  WebCore::ScrollbarClient::scroll(
+      dir, static_cast<WebCore::ScrollGranularity>(granularity), multiplier);
 }
 
 void WebScrollbarImpl::paint(WebCanvas* canvas, const WebRect& rect) {
@@ -224,10 +226,11 @@ bool WebScrollbarImpl::onMouseWheel(const WebInputEvent& event) {
       if (negative)
         delta *= -1;
     }
-    m_scrollbar->scroll((m_scrollbar->orientation() == HorizontalScrollbar)
-                            ? WebCore::ScrollLeft
-                            : WebCore::ScrollUp,
-                        WebCore::ScrollByPixel, delta);
+    WebCore::ScrollbarClient::scroll(
+        (m_scrollbar->orientation() == HorizontalScrollbar)
+            ? WebCore::ScrollLeft
+            : WebCore::ScrollUp,
+        WebCore::ScrollByPixel, delta);
     return true;
   }
 
@@ -268,7 +271,7 @@ bool WebScrollbarImpl::onKeyDown(const WebInputEvent& event) {
                                        &scrollGranularity)) {
     // Will return false if scroll direction wasn't compatible with this
     // scrollbar.
-    return m_scrollbar->scroll(scrollDirection, scrollGranularity);
+    return WebCore::ScrollbarClient::scroll(scrollDirection, scrollGranularity);
   }
   return false;
 }
@@ -280,15 +283,16 @@ int WebScrollbarImpl::scrollSize(
              : 0;
 }
 
-void WebScrollbarImpl::setScrollOffsetFromAnimation(
-    const WebCore::IntPoint& offset) {
-  m_scrollbar->setValue((m_scrollbar->orientation() == HorizontalScrollbar)
-                            ? offset.x()
-                            : offset.y(),
-                        Scrollbar::FromScrollAnimator);
+int WebScrollbarImpl::scrollPosition(WebCore::Scrollbar*) const {
+  return m_scrollOffset;
 }
 
-void WebScrollbarImpl::valueChanged(WebCore::Scrollbar*) {
+void WebScrollbarImpl::setScrollOffset(const WebCore::IntPoint& offset) {
+  if (m_scrollbar->orientation() == HorizontalScrollbar)
+    m_scrollOffset = offset.x();
+  else
+    m_scrollOffset = offset.y();
+
   m_client->valueChanged(this);
 }
 

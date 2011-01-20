@@ -40,7 +40,8 @@ using namespace WebCore;
 // WebScrollBar
 // ---------------------------------------------------------------------
 
-WebScrollBar::WebScrollBar() : m_refCount(0), m_containingWindow(0) {
+WebScrollBar::WebScrollBar()
+    : m_refCount(0), m_containingWindow(0), m_currentPosition(0) {
   gClassCount++;
   gClassNameCount.add("WebScrollBar");
 }
@@ -134,7 +135,7 @@ HRESULT STDMETHODCALLTYPE WebScrollBar::setRect(
 
 HRESULT STDMETHODCALLTYPE WebScrollBar::setValue(
     /* [in] */ int value) {
-  m_scrollBar->setValue(value, Scrollbar::NotFromScrollAnimator);
+  m_currentPosition = value;
   return S_OK;
 }
 
@@ -142,7 +143,7 @@ HRESULT STDMETHODCALLTYPE WebScrollBar::value(
     /* [retval][out] */ int* value) {
   if (!value)
     return E_POINTER;
-  *value = m_scrollBar->value();
+  *value = m_currentPosition;
   return S_OK;
 }
 
@@ -234,7 +235,8 @@ HRESULT STDMETHODCALLTYPE WebScrollBar::scroll(WebScrollDirection direction,
                                                float multiplier) {
   ScrollDirection webCoreScrollDirection = (ScrollDirection)direction;
   ScrollGranularity webCoreGranularity = (ScrollGranularity)granularity;
-  m_scrollBar->scroll(webCoreScrollDirection, webCoreGranularity, multiplier);
+  ScrollbarClient::scroll(webCoreScrollDirection, webCoreGranularity,
+                          multiplier);
   return S_OK;
 }
 
@@ -245,18 +247,14 @@ int WebScrollBar::scrollSize(ScrollbarOrientation orientation) const {
              : 0;
 }
 
-void WebScrollBar::setScrollOffsetFromAnimation(const IntPoint& offset) {
-  m_scrollBar->setValue((m_scrollBar->orientation() == HorizontalScrollbar)
-                            ? offset.x()
-                            : offset.y(),
-                        Scrollbar::FromScrollAnimator);
+int WebScrollBar::scrollPosition(Scrollbar*) const {
+  return m_currentPosition;
 }
 
-void WebScrollBar::valueChanged(Scrollbar* scrollBar) {
-  if (m_scrollBar != scrollBar) {
-    ASSERT(false);  // shouldn't happen
-    return;
-  }
+void WebScrollBar::setScrollOffset(const IntPoint& offset) {
+  m_currentPosition = (m_scrollBar->orientation() == HorizontalScrollbar)
+                          ? offset.x()
+                          : offset.y();
   m_delegate->valueChanged(this);
 }
 
