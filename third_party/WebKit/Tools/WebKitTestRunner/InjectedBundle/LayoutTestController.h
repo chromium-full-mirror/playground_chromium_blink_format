@@ -28,6 +28,7 @@
 
 #include "JSWrappable.h"
 #include <JavaScriptCore/JSRetainPtr.h>
+#include <WebKit2/WKBundleScriptWorld.h>
 #include <string>
 #include <wtf/PassRefPtr.h>
 
@@ -140,6 +141,11 @@ class LayoutTestController : public JSWrappable {
   bool shouldCloseExtraWindowsAfterRunningTest() const {
     return m_shouldCloseExtraWindows;
   }
+
+  void evaluateScriptInIsolatedWorld(JSContextRef,
+                                     unsigned worldID,
+                                     JSStringRef script);
+  static unsigned worldIDForWorld(WKBundleScriptWorldRef);
 
  private:
   static const double waitToDumpWatchdogTimerInterval;

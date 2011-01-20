@@ -98,6 +98,8 @@ class WebFrame : public APIObject {
   JSGlobalContextRef jsContext();
   JSGlobalContextRef jsContextForWorld(InjectedBundleScriptWorld*);
 
+  static WebFrame* frameForContext(JSContextRef);
+
   JSValueRef jsWrapperForWorld(InjectedBundleNodeHandle*,
                                InjectedBundleScriptWorld*);
   JSValueRef jsWrapperForWorld(InjectedBundleRangeHandle*,
