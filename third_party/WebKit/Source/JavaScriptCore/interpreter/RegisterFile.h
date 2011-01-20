@@ -139,9 +139,6 @@ class RegisterFile : public Noncopyable {
 
   Register* lastGlobal() const { return m_start - m_numGlobals; }
 
-  void markGlobals(MarkStack& markStack, Heap* heap) {
-    heap->markConservatively(markStack, lastGlobal(), m_start);
-  }
   void markCallFrames(MarkStack& markStack, Heap* heap) {
     heap->markConservatively(markStack, m_start, m_end);
   }
