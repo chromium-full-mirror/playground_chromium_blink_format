@@ -70,6 +70,8 @@ class InspectorRuntimeAgent : public Noncopyable {
                         const String& propertyName,
                         const String& expression,
                         RefPtr<InspectorValue>* result);
+  void releaseWrapperObjectGroup(long injectedScriptId,
+                                 const String& objectGroup);
 
  private:
   InspectorRuntimeAgent(InjectedScriptHost*);
