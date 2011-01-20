@@ -31,7 +31,7 @@
 #include "config.h"
 #include "SSLKeyGenerator.h"
 
-#include "PlatformBridge.h"
+#include "ChromiumBridge.h"
 #include "PlatformString.h"
 
 namespace WebCore {
@@ -49,7 +49,7 @@ void getSupportedKeySizes(Vector<String>& sizes) {
 String signedPublicKeyAndChallengeString(unsigned keySizeIndex,
                                          const String& challengeString,
                                          const KURL& url) {
-  return PlatformBridge::signedPublicKeyAndChallengeString(
+  return ChromiumBridge::signedPublicKeyAndChallengeString(
       keySizeIndex, challengeString, url);
 }
 

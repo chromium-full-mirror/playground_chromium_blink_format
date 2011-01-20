@@ -31,7 +31,7 @@
 #include "config.h"
 #include "SQLiteFileSystem.h"
 
-#include "PlatformBridge.h"
+#include "ChromiumBridge.h"
 #include <sqlite3.h>
 
 #include <errno.h>
@@ -1022,12 +1022,12 @@ static int chromiumOpen(sqlite3_vfs* vfs,
   }
 
   if (fd < 0) {
-    fd = PlatformBridge::databaseOpenFile(fileName, desiredFlags);
+    fd = ChromiumBridge::databaseOpenFile(fileName, desiredFlags);
     if ((fd < 0) && (desiredFlags & SQLITE_OPEN_READWRITE)) {
       int newFlags =
           (desiredFlags & ~(SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE)) |
           SQLITE_OPEN_READONLY;
-      fd = PlatformBridge::databaseOpenFile(fileName, newFlags);
+      fd = ChromiumBridge::databaseOpenFile(fileName, newFlags);
     }
   }
   if (fd < 0) {
@@ -1058,7 +1058,7 @@ static int chromiumOpen(sqlite3_vfs* vfs,
 // syncDir - determines if the directory to which this file belongs
 //           should be synched after the file is deleted.
 static int chromiumDelete(sqlite3_vfs*, const char* fileName, int syncDir) {
-  return PlatformBridge::databaseDeleteFile(fileName, syncDir);
+  return ChromiumBridge::databaseDeleteFile(fileName, syncDir);
 }
 
 // Check the existance and status of the given file.
@@ -1072,7 +1072,7 @@ static int chromiumAccess(sqlite3_vfs*,
                           int flag,
                           int* res) {
   int attr =
-      static_cast<int>(PlatformBridge::databaseGetFileAttributes(fileName));
+      static_cast<int>(ChromiumBridge::databaseGetFileAttributes(fileName));
   if (attr < 0) {
     *res = 0;
     return SQLITE_OK;

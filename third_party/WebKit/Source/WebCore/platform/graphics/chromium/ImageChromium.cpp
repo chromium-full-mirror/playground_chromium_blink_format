@@ -31,14 +31,14 @@
 #include "config.h"
 #include "Image.h"
 
-#include "PlatformBridge.h"
+#include "ChromiumBridge.h"
 
 namespace WebCore {
 
 // Other Image methods are implemented in ImageSkia.cpp
 
 PassRefPtr<Image> Image::loadPlatformResource(const char* name) {
-  return PlatformBridge::loadPlatformImageResource(name);
+  return ChromiumBridge::loadPlatformImageResource(name);
 }
 
 }  // namespace WebCore

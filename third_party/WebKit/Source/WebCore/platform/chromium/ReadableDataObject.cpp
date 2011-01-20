@@ -31,10 +31,10 @@
 #include "config.h"
 #include "ReadableDataObject.h"
 
+#include "ChromiumBridge.h"
 #include "ClipboardMimeTypes.h"
 #include "Pasteboard.h"
 #include "PasteboardPrivate.h"
-#include "PlatformBridge.h"
 
 namespace WebCore {
 
@@ -77,19 +77,19 @@ String ReadableDataObject::getData(const String& type, bool& succeeded) const {
           Pasteboard::generalPasteboard()->isSelectionMode()
               ? PasteboardPrivate::SelectionBuffer
               : PasteboardPrivate::StandardBuffer;
-      data = PlatformBridge::clipboardReadPlainText(buffer);
+      data = ChromiumBridge::clipboardReadPlainText(buffer);
     } else if (type == mimeTypeTextHTML) {
       PasteboardPrivate::ClipboardBuffer buffer =
           Pasteboard::generalPasteboard()->isSelectionMode()
               ? PasteboardPrivate::SelectionBuffer
               : PasteboardPrivate::StandardBuffer;
       KURL ignoredSourceURL;
-      PlatformBridge::clipboardReadHTML(buffer, &data, &ignoredSourceURL);
+      ChromiumBridge::clipboardReadHTML(buffer, &data, &ignoredSourceURL);
     }
     succeeded = !data.isEmpty();
     return data;
   }
-  succeeded = PlatformBridge::clipboardReadData(
+  succeeded = ChromiumBridge::clipboardReadData(
       clipboardBuffer(m_clipboardType), type, data, ignoredMetadata);
   return data;
 }
@@ -97,7 +97,7 @@ String ReadableDataObject::getData(const String& type, bool& succeeded) const {
 String ReadableDataObject::urlTitle() const {
   String ignoredData;
   String urlTitle;
-  PlatformBridge::clipboardReadData(clipboardBuffer(m_clipboardType),
+  ChromiumBridge::clipboardReadData(clipboardBuffer(m_clipboardType),
                                     mimeTypeTextURIList, ignoredData, urlTitle);
   return urlTitle;
 }
@@ -105,7 +105,7 @@ String ReadableDataObject::urlTitle() const {
 KURL ReadableDataObject::htmlBaseUrl() const {
   String ignoredData;
   String htmlBaseUrl;
-  PlatformBridge::clipboardReadData(clipboardBuffer(m_clipboardType),
+  ChromiumBridge::clipboardReadData(clipboardBuffer(m_clipboardType),
                                     mimeTypeTextHTML, ignoredData, htmlBaseUrl);
   return KURL(ParsedURLString, htmlBaseUrl);
 }
@@ -116,7 +116,7 @@ bool ReadableDataObject::containsFilenames() const {
 }
 
 Vector<String> ReadableDataObject::filenames() const {
-  return PlatformBridge::clipboardReadFilenames(
+  return ChromiumBridge::clipboardReadFilenames(
       clipboardBuffer(m_clipboardType));
 }
 
@@ -124,7 +124,7 @@ void ReadableDataObject::ensureTypeCacheInitialized() const {
   if (m_isTypeCacheInitialized)
     return;
 
-  m_types = PlatformBridge::clipboardReadAvailableTypes(
+  m_types = ChromiumBridge::clipboardReadAvailableTypes(
       clipboardBuffer(m_clipboardType), &m_containsFilenames);
   m_isTypeCacheInitialized = true;
 }

@@ -31,7 +31,7 @@
 #include "config.h"
 #include "SQLiteFileSystem.h"
 
-#include "PlatformBridge.h"
+#include "ChromiumBridge.h"
 #include <sqlite3.h>
 #include <windows.h>
 
@@ -58,7 +58,7 @@ int chromiumOpen(sqlite3_vfs*,
                  sqlite3_file* id,
                  int desiredFlags,
                  int* usedFlags) {
-  HANDLE h = PlatformBridge::databaseOpenFile(fileName, desiredFlags);
+  HANDLE h = ChromiumBridge::databaseOpenFile(fileName, desiredFlags);
   if (h == INVALID_HANDLE_VALUE) {
     if (desiredFlags & SQLITE_OPEN_READWRITE) {
       int newFlags =
@@ -85,7 +85,7 @@ int chromiumOpen(sqlite3_vfs*,
 // syncDir - determines if the directory to which this file belongs
 //           should be synched after the file is deleted.
 int chromiumDelete(sqlite3_vfs*, const char* fileName, int) {
-  return PlatformBridge::databaseDeleteFile(fileName);
+  return ChromiumBridge::databaseDeleteFile(fileName);
 }
 
 // Check the existance and status of the given file.
@@ -95,7 +95,7 @@ int chromiumDelete(sqlite3_vfs*, const char* fileName, int) {
 // flag - the type of test to make on this file.
 // res - the result.
 int chromiumAccess(sqlite3_vfs*, const char* fileName, int flag, int* res) {
-  DWORD attr = PlatformBridge::databaseGetFileAttributes(fileName);
+  DWORD attr = ChromiumBridge::databaseGetFileAttributes(fileName);
   switch (flag) {
     case SQLITE_ACCESS_READ:
     case SQLITE_ACCESS_EXISTS:

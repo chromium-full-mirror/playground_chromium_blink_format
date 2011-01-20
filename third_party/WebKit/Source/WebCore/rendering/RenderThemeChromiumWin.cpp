@@ -30,6 +30,7 @@
 #include <vssym32.h>
 
 #include "CSSValueKeywords.h"
+#include "ChromiumBridge.h"
 #include "CurrentTime.h"
 #include "FontSelector.h"
 #include "FontUtilsChromiumWin.h"
@@ -38,7 +39,6 @@
 #include "HTMLNames.h"
 #include "MediaControlElements.h"
 #include "PaintInfo.h"
-#include "PlatformBridge.h"
 #include "RenderBox.h"
 #include "RenderProgress.h"
 #include "RenderSlider.h"
@@ -231,21 +231,21 @@ bool RenderThemeChromiumWin::supportsFocusRing(const RenderStyle* style) const {
 }
 
 Color RenderThemeChromiumWin::platformActiveSelectionBackgroundColor() const {
-  if (PlatformBridge::layoutTestMode())
+  if (ChromiumBridge::layoutTestMode())
     return Color(0x00, 0x00, 0xff);  // Royal blue.
   COLORREF color = GetSysColor(COLOR_HIGHLIGHT);
   return Color(GetRValue(color), GetGValue(color), GetBValue(color), 0xff);
 }
 
 Color RenderThemeChromiumWin::platformInactiveSelectionBackgroundColor() const {
-  if (PlatformBridge::layoutTestMode())
+  if (ChromiumBridge::layoutTestMode())
     return Color(0x99, 0x99, 0x99);  // Medium gray.
   COLORREF color = GetSysColor(COLOR_GRAYTEXT);
   return Color(GetRValue(color), GetGValue(color), GetBValue(color), 0xff);
 }
 
 Color RenderThemeChromiumWin::platformActiveSelectionForegroundColor() const {
-  if (PlatformBridge::layoutTestMode())
+  if (ChromiumBridge::layoutTestMode())
     return Color(0xff, 0xff, 0xcc);  // Pale yellow.
   COLORREF color = GetSysColor(COLOR_HIGHLIGHTTEXT);
   return Color(GetRValue(color), GetGValue(color), GetBValue(color), 0xff);
@@ -393,7 +393,7 @@ static int cssValueIdToSysColorIndex(int cssValueId) {
 
 Color RenderThemeChromiumWin::systemColor(int cssValueId) const {
   int sysColorIndex = cssValueIdToSysColorIndex(cssValueId);
-  if (PlatformBridge::layoutTestMode() || (sysColorIndex == -1))
+  if (ChromiumBridge::layoutTestMode() || (sysColorIndex == -1))
     return RenderTheme::systemColor(cssValueId);
 
   COLORREF color = GetSysColor(sysColorIndex);
@@ -431,7 +431,7 @@ bool RenderThemeChromiumWin::paintButton(RenderObject* o,
   const ThemeData& themeData = getThemeData(o);
 
   ThemePainter painter(i.context, r);
-  PlatformBridge::paintButton(painter.context(), themeData.m_part,
+  ChromiumBridge::paintButton(painter.context(), themeData.m_part,
                               themeData.m_state, themeData.m_classicState,
                               painter.drawRect());
   return false;
@@ -449,7 +449,7 @@ bool RenderThemeChromiumWin::paintSliderTrack(RenderObject* o,
   const ThemeData& themeData = getThemeData(o);
 
   ThemePainter painter(i.context, r);
-  PlatformBridge::paintTrackbar(painter.context(), themeData.m_part,
+  ChromiumBridge::paintTrackbar(painter.context(), themeData.m_part,
                                 themeData.m_state, themeData.m_classicState,
                                 painter.drawRect());
   return false;
@@ -462,7 +462,7 @@ bool RenderThemeChromiumWin::paintSliderThumb(RenderObject* o,
 }
 
 static int menuListButtonWidth() {
-  static int width = PlatformBridge::layoutTestMode()
+  static int width = ChromiumBridge::layoutTestMode()
                          ? kStandardMenuListButtonWidth
                          : GetSystemMetrics(SM_CXVSCROLL);
   return width;
@@ -515,7 +515,7 @@ bool RenderThemeChromiumWin::paintMenuList(RenderObject* o,
 
   // Get the correct theme data for a textfield and paint the menu.
   ThemePainter painter(i.context, rect);
-  PlatformBridge::paintMenuList(painter.context(), CP_DROPDOWNBUTTON,
+  ChromiumBridge::paintMenuList(painter.context(), CP_DROPDOWNBUTTON,
                                 determineState(o), determineClassicState(o),
                                 painter.drawRect());
   return false;
@@ -686,7 +686,7 @@ bool RenderThemeChromiumWin::paintTextFieldInternal(RenderObject* o,
                                                     const IntRect& r,
                                                     bool drawEdges) {
   // Fallback to white if the specified color object is invalid.
-  // (Note PlatformBridge::paintTextField duplicates this check).
+  // (Note ChromiumBridge::paintTextField duplicates this check).
   Color backgroundColor(Color::white);
   if (o->style()->visitedDependentColor(CSSPropertyBackgroundColor).isValid())
     backgroundColor =
@@ -712,7 +712,7 @@ bool RenderThemeChromiumWin::paintTextFieldInternal(RenderObject* o,
   {
     const ThemeData& themeData = getThemeData(o);
     ThemePainter painter(i.context, r);
-    PlatformBridge::paintTextField(painter.context(), themeData.m_part,
+    ChromiumBridge::paintTextField(painter.context(), themeData.m_part,
                                    themeData.m_state, themeData.m_classicState,
                                    painter.drawRect(), backgroundColor,
                                    fillContentArea, drawEdges);
@@ -739,14 +739,14 @@ bool RenderThemeChromiumWin::paintInnerSpinButton(RenderObject* object,
   half.setHeight(rect.height() / 2);
   const ThemeData& upThemeData = getThemeData(object, SpinButtonUp);
   ThemePainter upPainter(info.context, half);
-  PlatformBridge::paintSpinButton(
+  ChromiumBridge::paintSpinButton(
       upPainter.context(), upThemeData.m_part, upThemeData.m_state,
       upThemeData.m_classicState, upPainter.drawRect());
 
   half.setY(rect.y() + rect.height() / 2);
   const ThemeData& downThemeData = getThemeData(object, SpinButtonDown);
   ThemePainter downPainter(info.context, half);
-  PlatformBridge::paintSpinButton(
+  ChromiumBridge::paintSpinButton(
       downPainter.context(), downThemeData.m_part, downThemeData.m_state,
       downThemeData.m_classicState, downPainter.drawRect());
   return false;
@@ -794,7 +794,7 @@ bool RenderThemeChromiumWin::paintProgressBar(RenderObject* o,
           ? WTF::currentTime() - renderProgress->animationStartTime()
           : 0;
   ThemePainter painter(i.context, r);
-  PlatformBridge::paintProgressBar(painter.context(), r, valueRect,
+  ChromiumBridge::paintProgressBar(painter.context(), r, valueRect,
                                    renderProgress->isDeterminate(),
                                    animatedSeconds);
   return false;
