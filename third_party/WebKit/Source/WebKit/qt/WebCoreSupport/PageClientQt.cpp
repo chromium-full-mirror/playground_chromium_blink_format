@@ -166,7 +166,7 @@ void PageClientQWidget::markForSync(bool scheduleSync) {
 void PageClientQWidget::syncLayers(Timer<PageClientQWidget>*) {
   QWebFramePrivate::core(page->mainFrame())
       ->view()
-      ->syncCompositingStateRecursive();
+      ->syncCompositingStateIncludingSubframes();
 }
 #endif
 
@@ -304,7 +304,7 @@ void PageClientQGraphicsWidget::syncLayers() {
   if (shouldSync) {
     QWebFramePrivate::core(page->mainFrame())
         ->view()
-        ->syncCompositingStateRecursive();
+        ->syncCompositingStateIncludingSubframes();
     shouldSync = false;
   }
 }
@@ -328,7 +328,7 @@ void PageClientQGraphicsWidget::setRootGraphicsLayer(QGraphicsObject* layer) {
     view->scene()->removeItem(rootGraphicsLayer.data());
     QWebFramePrivate::core(page->mainFrame())
         ->view()
-        ->syncCompositingStateRecursive();
+        ->syncCompositingStateIncludingSubframes();
   }
 
   rootGraphicsLayer = layer;

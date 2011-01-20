@@ -108,7 +108,7 @@ class FrameView : public ScrollView {
 
 #if USE(ACCELERATED_COMPOSITING)
   void updateCompositingLayers();
-  void syncCompositingStateForThisFrame();
+  bool syncCompositingStateForThisFrame();
 
   // Called when changes to the GraphicsLayer hierarchy have to be synchronized
   // with
@@ -125,7 +125,7 @@ class FrameView : public ScrollView {
   // Only used with accelerated compositing, but outside the #ifdef to make
   // linkage easier.
   // Returns true if the sync was completed.
-  bool syncCompositingStateRecursive();
+  bool syncCompositingStateIncludingSubframes();
 
   // Returns true when a paint with the PaintBehaviorFlattenCompositingLayers
   // flag set gives
