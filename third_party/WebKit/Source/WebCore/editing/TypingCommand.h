@@ -42,12 +42,6 @@ class TypingCommand : public CompositeEditCommand {
     InsertParagraphSeparatorInQuotedContent
   };
 
-  enum TextCompositionType {
-    TextCompositionNone,
-    TextCompositionUpdate,
-    TextCompositionConfirm
-  };
-
   static void deleteSelection(Document*, bool smartDelete = false);
   static void deleteKeyPressed(Document*,
                                bool smartDelete = false,
@@ -60,12 +54,12 @@ class TypingCommand : public CompositeEditCommand {
   static void insertText(Document*,
                          const String&,
                          bool selectInsertedText = false,
-                         TextCompositionType = TextCompositionNone);
+                         bool insertedTextIsComposition = false);
   static void insertText(Document*,
                          const String&,
                          const VisibleSelection&,
                          bool selectInsertedText = false,
-                         TextCompositionType = TextCompositionNone);
+                         bool insertedTextIsComposition = false);
   static void insertLineBreak(Document*);
   static void insertParagraphSeparator(Document*);
   static void insertParagraphSeparatorInQuotedContent(Document*);
@@ -84,9 +78,6 @@ class TypingCommand : public CompositeEditCommand {
   void deleteKeyPressed(TextGranularity, bool killRing);
   void forwardDeleteKeyPressed(TextGranularity, bool killRing);
   void deleteSelection(bool smartDelete);
-  void setCompositionType(TextCompositionType type) {
-    m_compositionType = type;
-  }
 
  private:
   static PassRefPtr<TypingCommand> create(
@@ -96,19 +87,8 @@ class TypingCommand : public CompositeEditCommand {
       bool selectInsertedText = false,
       TextGranularity granularity = CharacterGranularity,
       bool killRing = false) {
-    return adoptRef(new TypingCommand(document, command, text,
-                                      selectInsertedText, granularity,
-                                      TextCompositionNone, killRing));
-  }
-
-  static PassRefPtr<TypingCommand> create(Document* document,
-                                          ETypingCommand command,
-                                          const String& text,
-                                          bool selectInsertedText,
-                                          TextCompositionType compositionType) {
-    return adoptRef(new TypingCommand(document, command, text,
-                                      selectInsertedText, CharacterGranularity,
-                                      compositionType, false));
+    return adoptRef(new TypingCommand(
+        document, command, text, selectInsertedText, granularity, killRing));
   }
 
   TypingCommand(Document*,
@@ -116,7 +96,6 @@ class TypingCommand : public CompositeEditCommand {
                 const String& text,
                 bool selectInsertedText,
                 TextGranularity,
-                TextCompositionType,
                 bool killRing);
 
   bool smartDelete() const { return m_smartDelete; }
@@ -141,7 +120,6 @@ class TypingCommand : public CompositeEditCommand {
   bool m_selectInsertedText;
   bool m_smartDelete;
   TextGranularity m_granularity;
-  TextCompositionType m_compositionType;
   bool m_killRing;
   bool m_preservesTypingStyle;
 

@@ -214,10 +214,9 @@ class Editor {
       const String& commandName);  // Works without a frame.
 
   bool insertText(const String&, Event* triggeringEvent);
-  bool insertTextForConfirmedComposition(const String& text);
   bool insertTextWithoutSendingTextEvent(const String&,
                                          bool selectInsertedText,
-                                         TextEvent* triggeringEvent);
+                                         Event* triggeringEvent);
   bool insertLineBreak();
   bool insertParagraphSeparator();
 
