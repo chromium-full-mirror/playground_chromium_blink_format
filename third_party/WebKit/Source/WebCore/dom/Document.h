@@ -148,6 +148,10 @@ class Touch;
 class TouchList;
 #endif
 
+#if ENABLE(REQUEST_ANIMATION_FRAME)
+class RequestAnimationFrameCallback;
+#endif
+
 typedef int ExceptionCode;
 
 class FormElementKey {
@@ -1222,6 +1226,13 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   const DocumentTiming* timing() const { return &m_documentTiming; }
 
+#if ENABLE(REQUEST_ANIMATION_FRAME)
+  int webkitRequestAnimationFrame(PassRefPtr<RequestAnimationFrameCallback>,
+                                  Element*);
+  void webkitCancelRequestAnimationFrame(int id);
+  void serviceScriptedAnimations();
+#endif
+
   bool mayCauseFlashOfUnstyledContent() const;
 
   virtual EventTarget* errorEventTarget();
@@ -1582,6 +1593,13 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   DocumentTiming m_documentTiming;
   RefPtr<MediaQueryMatcher> m_mediaQueryMatcher;
+
+#if ENABLE(REQUEST_ANIMATION_FRAME)
+  typedef Vector<RefPtr<RequestAnimationFrameCallback>>
+      RequestAnimationFrameCallbackList;
+  OwnPtr<RequestAnimationFrameCallbackList> m_requestAnimationFrameCallbacks;
+  int m_nextRequestAnimationFrameCallbackId;
+#endif
 };
 
 inline bool Document::DocumentOrderedMap::contains(AtomicStringImpl* id) const {
