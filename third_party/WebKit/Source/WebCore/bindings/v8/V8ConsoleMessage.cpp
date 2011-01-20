@@ -51,7 +51,15 @@ V8ConsoleMessage::V8ConsoleMessage(const String& string,
     : m_string(string), m_sourceID(sourceID), m_lineNumber(lineNumber) {}
 
 void V8ConsoleMessage::dispatchNow(Page* page) {
-  dispatchNow(page, 0);
+  ASSERT(page);
+
+  // Process any delayed messages to make sure that messages
+  // appear in the right order in the console.
+  processDelayed();
+
+  Console* console = page->mainFrame()->domWindow()->console();
+  console->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
+                      m_string, m_lineNumber, m_sourceID);
 }
 
 void V8ConsoleMessage::dispatchLater() {
@@ -100,8 +108,8 @@ void V8ConsoleMessage::handler(v8::Handle<v8::Message> message,
   Frame* frame = V8Proxy::retrieveFrameForEnteredContext();
   if (!frame)
     return;
-  Page* page = frame->page();
-  if (!page)
+  Document* document = frame->document();
+  if (!document)
     return;
 
   v8::Handle<v8::String> errorMessageString = message->Get();
@@ -119,24 +127,8 @@ void V8ConsoleMessage::handler(v8::Handle<v8::Message> message,
   bool useURL = resourceName.IsEmpty() || !resourceName->IsString();
   String resourceNameString =
       useURL ? frame->document()->url() : toWebCoreString(resourceName);
-  V8ConsoleMessage consoleMessage(errorMessage, resourceNameString,
-                                  message->GetLineNumber());
-  consoleMessage.dispatchNow(page, callStack);
-}
-
-void V8ConsoleMessage::dispatchNow(Page* page,
-                                   PassRefPtr<ScriptCallStack> callStack) {
-  ASSERT(page);
-
-  // Process any delayed messages to make sure that messages
-  // appear in the right order in the console.
-  processDelayed();
-
-  Console* console = page->mainFrame()->domWindow()->console();
-  MessageType messageType =
-      callStack ? UncaughtExceptionMessageType : LogMessageType;
-  console->addMessage(JSMessageSource, messageType, ErrorMessageLevel, m_string,
-                      m_lineNumber, m_sourceID, callStack);
+  document->reportException(errorMessage, message->GetLineNumber(),
+                            resourceNameString, callStack);
 }
 
 }  // namespace WebCore

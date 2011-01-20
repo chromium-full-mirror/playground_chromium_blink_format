@@ -47,6 +47,7 @@
 #include "KURL.h"
 #include "MessagePort.h"
 #include "NotImplemented.h"
+#include "ScriptCallStack.h"
 #include "ScriptSourceCode.h"
 #include "ScriptValue.h"
 #include "SecurityOrigin.h"
@@ -103,8 +104,7 @@ WorkerContext::WorkerContext(const KURL& url,
       m_userAgent(userAgent),
       m_script(new WorkerScriptController(this)),
       m_thread(thread),
-      m_closing(false),
-      m_reportingException(false) {
+      m_closing(false) {
   setSecurityOrigin(SecurityOrigin::create(url));
 }
 
@@ -254,23 +254,16 @@ void WorkerContext::importScripts(const Vector<String>& urls,
   }
 }
 
-void WorkerContext::reportException(const String& errorMessage,
-                                    int lineNumber,
-                                    const String& sourceURL) {
-  bool errorHandled = false;
-  if (!m_reportingException) {
-    if (onerror()) {
-      m_reportingException = true;
-      RefPtr<ErrorEvent> errorEvent(
-          ErrorEvent::create(errorMessage, sourceURL, lineNumber));
-      onerror()->handleEvent(this, errorEvent.get());
-      errorHandled = errorEvent->defaultPrevented();
-      m_reportingException = false;
-    }
-  }
-  if (!errorHandled)
-    thread()->workerReportingProxy().postExceptionToWorkerObject(
-        errorMessage, lineNumber, sourceURL);
+EventTarget* WorkerContext::errorEventTarget() {
+  return this;
+}
+
+void WorkerContext::logExceptionToConsole(const String& errorMessage,
+                                          int lineNumber,
+                                          const String& sourceURL,
+                                          PassRefPtr<ScriptCallStack>) {
+  thread()->workerReportingProxy().postExceptionToWorkerObject(
+      errorMessage, lineNumber, sourceURL);
 }
 
 void WorkerContext::addMessage(MessageSource source,
@@ -278,7 +271,8 @@ void WorkerContext::addMessage(MessageSource source,
                                MessageLevel level,
                                const String& message,
                                unsigned lineNumber,
-                               const String& sourceURL) {
+                               const String& sourceURL,
+                               PassRefPtr<ScriptCallStack>) {
   thread()->workerReportingProxy().postConsoleMessageToWorkerObject(
       source, type, level, message, lineNumber, sourceURL);
 }

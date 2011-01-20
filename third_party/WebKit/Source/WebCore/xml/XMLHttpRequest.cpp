@@ -39,6 +39,7 @@
 #include "InspectorInstrumentation.h"
 #include "ResourceError.h"
 #include "ResourceRequest.h"
+#include "ScriptCallStack.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
 #include "SharedBuffer.h"
@@ -831,7 +832,7 @@ static void reportUnsafeUsage(ScriptExecutionContext* context,
   // We should pass additional parameters so we can tell the console where the
   // mistake occurred.
   context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
-                      message, 1, String());
+                      message, 1, String(), 0);
 }
 
 void XMLHttpRequest::setRequestHeader(const AtomicString& name,

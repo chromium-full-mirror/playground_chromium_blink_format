@@ -59,7 +59,6 @@ class V8EventListener : public V8AbstractEventListener {
 
   v8::Local<v8::Function> getListenerFunction(ScriptExecutionContext*);
 
- private:
   virtual v8::Local<v8::Value> callListenerFunction(
       ScriptExecutionContext*,
       v8::Handle<v8::Value> jsEvent,

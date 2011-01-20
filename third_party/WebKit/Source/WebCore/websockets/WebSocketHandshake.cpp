@@ -42,6 +42,7 @@
 #include "HTTPHeaderMap.h"
 #include "KURL.h"
 #include "Logging.h"
+#include "ScriptCallStack.h"
 #include "ScriptExecutionContext.h"
 #include "SecurityOrigin.h"
 
@@ -311,7 +312,7 @@ int WebSocketHandshake::readServerHandshake(const char* header, size_t len) {
     m_context->addMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         makeString("Unexpected response code: ", String::number(statusCode)), 0,
-        clientOrigin());
+        clientOrigin(), 0);
     return len;
   }
   m_mode = Normal;
@@ -441,7 +442,7 @@ int WebSocketHandshake::readStatusLine(const char* header,
       // does, so we'll just treat this as an error.
       m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
                             "Status line contains embedded null", 0,
-                            clientOrigin());
+                            clientOrigin(), 0);
       return p + 1 - header;
     } else if (*p == '\n')
       break;
@@ -452,7 +453,7 @@ int WebSocketHandshake::readStatusLine(const char* header,
   const char* end = p + 1;
   if (end - header > maximumLength) {
     m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
-                          "Status line is too long", 0, clientOrigin());
+                          "Status line is too long", 0, clientOrigin(), 0);
     return maximumLength;
   }
   int lineLength = end - header;
@@ -461,7 +462,7 @@ int WebSocketHandshake::readStatusLine(const char* header,
     m_context->addMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         "No response code found: " + trimConsoleMessage(header, lineLength - 1),
-        0, clientOrigin());
+        0, clientOrigin(), 0);
     return lineLength;
   }
 
@@ -469,7 +470,7 @@ int WebSocketHandshake::readStatusLine(const char* header,
   if (*(end - 2) != '\r') {
     m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
                           "Status line does not end with CRLF", 0,
-                          clientOrigin());
+                          clientOrigin(), 0);
     return lineLength;
   }
 
@@ -481,7 +482,7 @@ int WebSocketHandshake::readStatusLine(const char* header,
     if (statusCodeString[i] < '0' || statusCodeString[i] > '9') {
       m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
                             "Invalid status code: " + statusCodeString, 0,
-                            clientOrigin());
+                            clientOrigin(), 0);
       return lineLength;
     }
 
@@ -512,21 +513,21 @@ const char* WebSocketHandshake::readHTTPHeaders(const char* start,
             m_context->addMessage(
                 JSMessageSource, LogMessageType, ErrorMessageLevel,
                 "CR doesn't follow LF at " + trimConsoleMessage(p, end - p), 0,
-                clientOrigin());
+                clientOrigin(), 0);
             return 0;
           }
           m_context->addMessage(
               JSMessageSource, LogMessageType, ErrorMessageLevel,
               "Unexpected CR in name at " +
                   trimConsoleMessage(name.data(), name.size()),
-              0, clientOrigin());
+              0, clientOrigin(), 0);
           return 0;
         case '\n':
           m_context->addMessage(
               JSMessageSource, LogMessageType, ErrorMessageLevel,
               "Unexpected LF in name at " +
                   trimConsoleMessage(name.data(), name.size()),
-              0, clientOrigin());
+              0, clientOrigin(), 0);
           return 0;
         case ':':
           break;
@@ -552,7 +553,7 @@ const char* WebSocketHandshake::readHTTPHeaders(const char* start,
               JSMessageSource, LogMessageType, ErrorMessageLevel,
               "Unexpected LF in value at " +
                   trimConsoleMessage(value.data(), value.size()),
-              0, clientOrigin());
+              0, clientOrigin(), 0);
           return 0;
         default:
           value.append(*p);
@@ -566,7 +567,7 @@ const char* WebSocketHandshake::readHTTPHeaders(const char* start,
       m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
                             "CR doesn't follow LF after value at " +
                                 trimConsoleMessage(p, end - p),
-                            0, clientOrigin());
+                            0, clientOrigin(), 0);
       return 0;
     }
     AtomicString nameStr(String::fromUTF8(name.data(), name.size()));
@@ -574,13 +575,13 @@ const char* WebSocketHandshake::readHTTPHeaders(const char* start,
     if (nameStr.isNull()) {
       m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
                             "invalid UTF-8 sequence in header name", 0,
-                            clientOrigin());
+                            clientOrigin(), 0);
       return 0;
     }
     if (valueStr.isNull()) {
       m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
                             "invalid UTF-8 sequence in header value", 0,
-                            clientOrigin());
+                            clientOrigin(), 0);
       return 0;
     }
     LOG(Network, "name=%s value=%s", nameStr.string().utf8().data(),
@@ -606,14 +607,14 @@ bool WebSocketHandshake::checkResponseHeaders() {
     m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
                           "Error during WebSocket handshake: "
                           "'sec-websocket-origin' header is missing",
-                          0, clientOrigin());
+                          0, clientOrigin(), 0);
     return false;
   }
   if (m_wsLocation.isNull()) {
     m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
                           "Error during WebSocket handshake: "
                           "'sec-websocket-location' header is missing",
-                          0, clientOrigin());
+                          0, clientOrigin(), 0);
     return false;
   }
 
@@ -622,7 +623,7 @@ bool WebSocketHandshake::checkResponseHeaders() {
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         "Error during WebSocket handshake: origin mismatch: " + clientOrigin() +
             " != " + m_wsOrigin,
-        0, clientOrigin());
+        0, clientOrigin(), 0);
     return false;
   }
   if (clientLocation() != m_wsLocation) {
@@ -630,7 +631,7 @@ bool WebSocketHandshake::checkResponseHeaders() {
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         "Error during WebSocket handshake: location mismatch: " +
             clientLocation() + " != " + m_wsLocation,
-        0, clientOrigin());
+        0, clientOrigin(), 0);
     return false;
   }
   if (!m_clientProtocol.isEmpty() && m_clientProtocol != m_wsProtocol) {
@@ -638,7 +639,7 @@ bool WebSocketHandshake::checkResponseHeaders() {
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         "Error during WebSocket handshake: protocol mismatch: " +
             m_clientProtocol + " != " + m_wsProtocol,
-        0, clientOrigin());
+        0, clientOrigin(), 0);
     return false;
   }
   return true;
