@@ -50,6 +50,7 @@ class InspectorState {
     consoleMessagesEnabled,
     userInitiatedProfiling,
     stickyBreakpoints,
+    resourceAgentEnabled,
     lastPropertyId
   };
 

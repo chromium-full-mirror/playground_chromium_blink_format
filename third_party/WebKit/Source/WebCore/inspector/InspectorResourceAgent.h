@@ -49,8 +49,9 @@ class Document;
 class DocumentLoader;
 class Frame;
 class InspectorArray;
-class InspectorObject;
 class InspectorFrontend;
+class InspectorObject;
+class InspectorState;
 class KURL;
 class Page;
 class ResourceError;
@@ -65,11 +66,14 @@ class WebSocketHandshakeResponse;
 
 class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
  public:
-  static PassRefPtr<InspectorResourceAgent> create(
-      Page* page,
-      InspectorFrontend* frontend) {
-    return adoptRef(new InspectorResourceAgent(page, frontend));
+  static PassRefPtr<InspectorResourceAgent>
+  create(Page* page, InspectorState* state, InspectorFrontend* frontend) {
+    return adoptRef(new InspectorResourceAgent(page, state, frontend));
   }
+
+  static PassRefPtr<InspectorResourceAgent> restore(Page*,
+                                                    InspectorState*,
+                                                    InspectorFrontend*);
 
   static bool resourceContent(Frame*, const KURL&, String* result);
   static bool resourceContentBase64(Frame*, const KURL&, String* result);
@@ -119,9 +123,12 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
                        String* content);
 
  private:
-  InspectorResourceAgent(Page* page, InspectorFrontend* frontend);
+  InspectorResourceAgent(Page* page,
+                         InspectorState*,
+                         InspectorFrontend* frontend);
 
   Page* m_page;
+  InspectorState* m_state;
   InspectorFrontend* m_frontend;
 };
 
