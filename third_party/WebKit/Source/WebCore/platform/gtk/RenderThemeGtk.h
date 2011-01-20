@@ -243,18 +243,23 @@ class RenderThemeGtk : public RenderTheme {
 
  private:
   void platformInit();
-#if ENABLE(VIDEO)
-  bool paintMediaButton(RenderObject*,
-                        GraphicsContext*,
-                        const IntRect&,
-                        const char* iconName);
-#endif
   static void setTextInputBorders(RenderStyle*);
   GRefPtr<GdkPixbuf> getStockIcon(GType,
                                   const char* iconName,
                                   gint direction,
                                   gint state,
                                   gint iconSize);
+
+#if ENABLE(VIDEO)
+  bool paintMediaButton(RenderObject*,
+                        GraphicsContext*,
+                        const IntRect&,
+                        const char* iconName);
+#endif
+
+#if ENABLE(PROGRESS_TAG)
+  static IntRect calculateProgressRect(RenderObject*, const IntRect&);
+#endif
 
   mutable Color m_panelColor;
   mutable Color m_sliderColor;
@@ -280,6 +285,7 @@ class RenderThemeGtk : public RenderTheme {
   GtkWidget* gtkContainer() const;
   GtkWidget* gtkRadioButton() const;
   GtkWidget* gtkCheckButton() const;
+  GtkWidget* gtkProgressBar() const;
 
   mutable GtkWidget* m_gtkWindow;
   mutable GtkWidget* m_gtkContainer;
@@ -290,6 +296,7 @@ class RenderThemeGtk : public RenderTheme {
   mutable GtkWidget* m_gtkHScale;
   mutable GtkWidget* m_gtkRadioButton;
   mutable GtkWidget* m_gtkCheckButton;
+  mutable GtkWidget* m_gtkProgressBar;
 
   bool m_themePartsHaveRGBAColormap;
   friend class WidgetRenderingContext;
