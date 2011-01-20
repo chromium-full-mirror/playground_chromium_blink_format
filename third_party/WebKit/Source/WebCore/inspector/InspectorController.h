@@ -296,6 +296,9 @@ class InspectorController : public Noncopyable {
   void setInspectorAttachedHeight(long height);
   long inspectorAttachedHeight() const;
 
+  InspectorState* state() { return m_state.get(); }
+  InspectorSettings* settings() { return m_settings.get(); }
+
  private:
   friend class InspectorBackend;
   friend class InspectorBackendDispatcher;
@@ -306,8 +309,6 @@ class InspectorController : public Noncopyable {
   void willSendRequest(ResourceRequest&);
 
   void ensureSettingsLoaded();
-
-  void getInspectorState(RefPtr<InspectorObject>* state);
 
   void populateScriptObjects();
   void pushDataCollectedOffline();
@@ -323,7 +324,6 @@ class InspectorController : public Noncopyable {
   // Following are used from InspectorBackend and internally.
   void setSearchingForNode(bool enabled, bool* newState);
 
-  void setMonitoringXHREnabled(bool enabled, bool* newState);
   void releaseFrontendLifetimeAgents();
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
