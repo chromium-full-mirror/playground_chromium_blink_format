@@ -676,7 +676,9 @@ void PlatformContextSkia::applyAntiAliasedClipPaths(
 bool PlatformContextSkia::canAccelerate() const {
   return !m_state->m_fillShader  // Can't accelerate with a fill gradient or
                                  // pattern.
-         && !m_state->m_looper;  // Can't accelerate with a shadow.
+         && !m_state->m_looper   // Can't accelerate with a shadow.
+         && !m_state->m_canvasClipApplied;  // Can't accelerate with a clip to
+                                            // path applied.
 }
 
 bool PlatformContextSkia::canvasClipApplied() const {
@@ -817,7 +819,7 @@ void PlatformContextSkia::uploadSoftwareToHardware(CompositeOperator op) const {
   AffineTransform identity;
   gpuCanvas()->drawTexturedRect(m_uploadTexture.get(), m_softwareDirtyRect,
                                 m_softwareDirtyRect, identity, 1.0,
-                                ColorSpaceDeviceRGB, op, false);
+                                ColorSpaceDeviceRGB, op);
   // Clear out the region of the software canvas we just uploaded.
   m_canvas->save();
   m_canvas->resetMatrix();
