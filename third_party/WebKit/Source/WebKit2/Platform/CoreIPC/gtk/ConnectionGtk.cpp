@@ -42,7 +42,7 @@ static int readBytesFromSocket(int fileDescriptor,
                                uint8_t* ptr,
                                size_t length) {
   ASSERT(fileDescriptor > 0);
-  ASSERT(buffer);
+  ASSERT(ptr);
   ASSERT(length > 0);
 
   ssize_t numberOfBytesRead = 0;
@@ -72,7 +72,7 @@ static bool writeBytesToSocket(int fileDescriptor,
                                uint8_t* ptr,
                                size_t length) {
   ASSERT(fileDescriptor > 0);
-  ASSERT(buffer);
+  ASSERT(ptr);
   ASSERT(length > 0);
 
   ssize_t numberOfBytesWritten = 0;
