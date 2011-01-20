@@ -52,6 +52,7 @@ TypingCommand::TypingCommand(Document* document,
                              const String& textToInsert,
                              bool selectInsertedText,
                              TextGranularity granularity,
+                             TextCompositionType compositionType,
                              bool killRing)
     : CompositeEditCommand(document),
       m_commandType(commandType),
@@ -60,6 +61,7 @@ TypingCommand::TypingCommand(Document* document,
       m_selectInsertedText(selectInsertedText),
       m_smartDelete(false),
       m_granularity(granularity),
+      m_compositionType(compositionType),
       m_killRing(killRing),
       m_openedByBackwardDelete(false) {
   updatePreservesTypingStyle(m_commandType);
@@ -153,14 +155,14 @@ void TypingCommand::updateSelectionIfDifferentFromCurrentSelection(
 void TypingCommand::insertText(Document* document,
                                const String& text,
                                bool selectInsertedText,
-                               bool insertedTextIsComposition) {
+                               TextCompositionType composition) {
   ASSERT(document);
 
   Frame* frame = document->frame();
   ASSERT(frame);
 
   insertText(document, text, frame->selection()->selection(),
-             selectInsertedText, insertedTextIsComposition);
+             selectInsertedText, composition);
 }
 
 // FIXME: We shouldn't need to take selectionForInsertion. It should be
@@ -169,7 +171,7 @@ void TypingCommand::insertText(Document* document,
                                const String& text,
                                const VisibleSelection& selectionForInsertion,
                                bool selectInsertedText,
-                               bool insertedTextIsComposition) {
+                               TextCompositionType compositionType) {
 #if REMOVE_MARKERS_UPON_EDITING
   if (!text.isEmpty())
     document->frame()
@@ -189,7 +191,7 @@ void TypingCommand::insertText(Document* document,
   Node* startNode = selectionForInsertion.start().node();
 
   if (startNode && startNode->rootEditableElement() &&
-      !insertedTextIsComposition) {
+      compositionType != TextCompositionUpdate) {
     // Send BeforeTextInsertedEvent. The event handler will update text if
     // necessary.
     ExceptionCode ec = 0;
@@ -215,12 +217,14 @@ void TypingCommand::insertText(Document* document,
       lastTypingCommand->setStartingSelection(selectionForInsertion);
       lastTypingCommand->setEndingSelection(selectionForInsertion);
     }
+
+    lastTypingCommand->setCompositionType(compositionType);
     lastTypingCommand->insertText(newText, selectInsertedText);
     return;
   }
 
-  RefPtr<TypingCommand> cmd =
-      TypingCommand::create(document, InsertText, newText, selectInsertedText);
+  RefPtr<TypingCommand> cmd = TypingCommand::create(
+      document, InsertText, newText, selectInsertedText, compositionType);
   if (changeSelection) {
     cmd->setStartingSelection(selectionForInsertion);
     cmd->setEndingSelection(selectionForInsertion);
@@ -433,7 +437,10 @@ void TypingCommand::insertTextRunWithoutNewlines(const String& text,
     command->setStartingSelection(endingSelection());
     command->setEndingSelection(endingSelection());
   }
-  command->input(text, selectInsertedText);
+  command->input(text, selectInsertedText,
+                 m_compositionType == TextCompositionNone
+                     ? InsertTextCommand::RebalanceLeadingAndTrailingWhitespaces
+                     : InsertTextCommand::RebalanceAllWhitespaces);
   typingAddedToOpenCommand(InsertText);
 }
 
