@@ -1064,6 +1064,12 @@ SerializedScriptValue* SerializedScriptValue::nullValue() {
   return nullValue.get();
 }
 
+SerializedScriptValue* SerializedScriptValue::undefinedValue() {
+  DEFINE_STATIC_LOCAL(RefPtr<SerializedScriptValue>, undefinedValue,
+                      (SerializedScriptValue::create(v8::Undefined())));
+  return undefinedValue.get();
+}
+
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::release() {
   RefPtr<SerializedScriptValue> result =
       adoptRef(new SerializedScriptValue(m_data, WireData));

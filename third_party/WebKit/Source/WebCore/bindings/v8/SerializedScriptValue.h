@@ -57,6 +57,7 @@ class SerializedScriptValue : public ThreadSafeShared<SerializedScriptValue> {
   static PassRefPtr<SerializedScriptValue> create();
 
   static SerializedScriptValue* nullValue();
+  static SerializedScriptValue* undefinedValue();
 
   PassRefPtr<SerializedScriptValue> release();
 
