@@ -91,6 +91,9 @@ class HistoryItem : public RefCounted<HistoryItem> {
 
   PassRefPtr<HistoryItem> copy() const;
 
+  // Resets the HistoryItem to its initial state, as returned by create().
+  void reset();
+
   void encodeBackForwardTree(Encoder&) const;
   static PassRefPtr<HistoryItem> decodeBackForwardTree(
       const String& urlString,
@@ -291,11 +294,19 @@ class HistoryItem : public RefCounted<HistoryItem> {
 
   OwnPtr<Vector<String>> m_redirectURLs;
 
+  // If two HistoryItems have the same item sequence number, then they are
+  // clones of one another.  Traversing history from one such HistoryItem to
+  // another is a no-op.  HistoryItem clones are created for parent and
+  // sibling frames when only a subframe navigates.
   int64_t m_itemSequenceNumber;
+
+  // If two HistoryItems have the same document sequence number, then they
+  // refer to the same instance of a document.  Traversing history from one
+  // such HistoryItem to another preserves the document.
+  int64_t m_documentSequenceNumber;
 
   // Support for HTML5 History
   RefPtr<SerializedScriptValue> m_stateObject;
-  int64_t m_documentSequenceNumber;
 
   // info used to repost form data
   RefPtr<FormData> m_formData;

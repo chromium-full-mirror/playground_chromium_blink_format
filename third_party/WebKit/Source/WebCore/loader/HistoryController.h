@@ -89,7 +89,8 @@ class HistoryController : public Noncopyable {
                     const String& url);
 
  private:
-  PassRefPtr<HistoryItem> createItem(bool useOriginal);
+  void initializeItem(HistoryItem*);
+  PassRefPtr<HistoryItem> createItem();
   PassRefPtr<HistoryItem> createItemTree(Frame* targetFrame, bool clipAtTarget);
 
   void recursiveSetProvisionalItem(HistoryItem*, HistoryItem*, FrameLoadType);
@@ -98,6 +99,7 @@ class HistoryController : public Noncopyable {
   bool itemsAreClones(HistoryItem*, HistoryItem*) const;
   bool currentFramesMatchItem(HistoryItem*) const;
   void updateBackForwardListClippedAtTarget(bool doClip);
+  void updateCurrentItem();
 
   Frame* m_frame;
 
