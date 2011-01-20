@@ -210,7 +210,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   JSGlobalObject* head;
   JSGlobalObject* dynamicGlobalObject;
 
-  HashSet<JSObject*> arrayVisitedElements;
+  HashSet<JSObject*> stringRecursionCheckVisitedObjects;
 
   Stringifier* firstStringifierToMark;
 
