@@ -200,6 +200,7 @@ JSValue jsTestInterfaceConstructor(ExecState* exec,
       static_cast<JSTestInterface*>(asObject(slotBase));
   return JSTestInterface::getConstructor(exec, domObject->globalObject());
 }
+
 JSValue JSTestInterface::getConstructor(ExecState* exec,
                                         JSGlobalObject* globalObject) {
   return getDOMConstructor<JSTestInterfaceConstructor>(

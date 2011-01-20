@@ -40,6 +40,7 @@ class JSTestCallback : public TestCallback, public ActiveDOMCallback {
   virtual ~JSTestCallback();
 
   // Functions
+  virtual bool callbackWithNoParam();
   virtual bool callbackWithClass1Param(Class1* class1Param);
   virtual bool callbackWithClass2Param(Class2* class2Param,
                                        const String& strArg);

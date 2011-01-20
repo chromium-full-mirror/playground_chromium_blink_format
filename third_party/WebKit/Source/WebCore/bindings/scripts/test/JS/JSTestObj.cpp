@@ -945,6 +945,7 @@ JSValue jsTestObjConstructor(ExecState* exec,
   JSTestObj* domObject = static_cast<JSTestObj*>(asObject(slotBase));
   return JSTestObj::getConstructor(exec, domObject->globalObject());
 }
+
 void JSTestObj::put(ExecState* exec,
                     const Identifier& propertyName,
                     JSValue value,

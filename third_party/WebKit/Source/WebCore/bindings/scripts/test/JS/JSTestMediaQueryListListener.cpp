@@ -217,6 +217,7 @@ JSValue jsTestMediaQueryListListenerConstructor(ExecState* exec,
   return JSTestMediaQueryListListener::getConstructor(
       exec, domObject->globalObject());
 }
+
 JSValue JSTestMediaQueryListListener::getConstructor(
     ExecState* exec,
     JSGlobalObject* globalObject) {
