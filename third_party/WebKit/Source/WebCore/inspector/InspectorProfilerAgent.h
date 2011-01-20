@@ -76,6 +76,7 @@ class InspectorProfilerAgent : public Noncopyable {
   }
   void removeProfile(const String& type, unsigned uid);
   void resetState();
+  void resetFrontendProfiles();
   void setFrontend(InspectorFrontend* frontend) { m_frontend = frontend; }
   void startUserInitiatedProfiling();
   void stopUserInitiatedProfiling(bool ignoreProfile = false);

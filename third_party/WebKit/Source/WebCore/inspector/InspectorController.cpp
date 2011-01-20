@@ -589,7 +589,7 @@ void InspectorController::restoreProfiler(ProfilerRestoreAction action) {
       m_settings->getBoolean(InspectorSettings::ProfilerAlwaysEnabled))
     enableProfiler();
   if (action == ProfilerRestoreResetAgent)
-    m_profilerAgent->resetState();
+    m_profilerAgent->resetFrontendProfiles();
 #endif
 }
 
