@@ -83,7 +83,10 @@ class KURL;
 // would see slightly
 // more memory use due to this.
 
-class MemoryCache : public Noncopyable {
+class MemoryCache {
+  WTF_MAKE_NONCOPYABLE(MemoryCache);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   friend MemoryCache* memoryCache();
 

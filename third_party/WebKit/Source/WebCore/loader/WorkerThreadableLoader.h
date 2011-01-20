@@ -55,6 +55,8 @@ struct CrossThreadResourceRequestData;
 
 class WorkerThreadableLoader : public RefCounted<WorkerThreadableLoader>,
                                public ThreadableLoader {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static void loadResourceSynchronously(WorkerContext*,
                                         const ResourceRequest&,

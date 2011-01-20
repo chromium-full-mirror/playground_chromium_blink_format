@@ -64,7 +64,10 @@ typedef HashMap<const RenderBoxModelObject*, RenderBoxModelObject*>
     ContinuationMap;
 static ContinuationMap* continuationMap = 0;
 
-class ImageQualityController : public Noncopyable {
+class ImageQualityController {
+  WTF_MAKE_NONCOPYABLE(ImageQualityController);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   ImageQualityController();
   bool shouldPaintAtLowQuality(GraphicsContext*,

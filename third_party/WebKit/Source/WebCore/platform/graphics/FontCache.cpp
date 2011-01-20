@@ -50,7 +50,10 @@ FontCache* fontCache() {
 
 FontCache::FontCache() {}
 
-struct FontPlatformDataCacheKey : FastAllocBase {
+struct FontPlatformDataCacheKey {
+  WTF_MAKE_FAST_ALLOCATED;
+
+ public:
   FontPlatformDataCacheKey(
       const AtomicString& family = AtomicString(),
       unsigned size = 0,

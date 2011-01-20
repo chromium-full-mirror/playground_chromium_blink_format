@@ -42,7 +42,9 @@ class TilePaintInterface {
   virtual void paint(GraphicsContext& context, const IntRect& contentRect) = 0;
 };
 
-class LayerTilerChromium : public Noncopyable {
+class LayerTilerChromium {
+  WTF_MAKE_NONCOPYABLE(LayerTilerChromium);
+
  public:
   static PassOwnPtr<LayerTilerChromium> create(
       LayerRendererChromium* layerRenderer,
@@ -64,7 +66,9 @@ class LayerTilerChromium : public Noncopyable {
   LayerTilerChromium(LayerRendererChromium* layerRenderer,
                      const IntSize& tileSize);
 
-  class Tile : public Noncopyable {
+  class Tile {
+    WTF_MAKE_NONCOPYABLE(Tile);
+
    public:
     explicit Tile(PassOwnPtr<LayerTexture> tex) : m_tex(tex) {}
 

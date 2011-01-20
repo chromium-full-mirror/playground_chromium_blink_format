@@ -35,7 +35,9 @@ void adopted(TreeShared<T>*);
 #endif
 
 template <typename T>
-class TreeShared : public Noncopyable {
+class TreeShared {
+  WTF_MAKE_NONCOPYABLE(TreeShared);
+
  public:
   TreeShared()
       : m_refCount(1),

@@ -132,7 +132,9 @@ class SamplingTool {
   friend class HostCallRecord;
 
 #if ENABLE(OPCODE_SAMPLING)
-  class CallRecord : public Noncopyable {
+  class CallRecord {
+    WTF_MAKE_NONCOPYABLE(CallRecord);
+
    public:
     CallRecord(SamplingTool* samplingTool)
         : m_samplingTool(samplingTool),
@@ -157,7 +159,9 @@ class SamplingTool {
     }
   };
 #else
-  class CallRecord : public Noncopyable {
+  class CallRecord {
+    WTF_MAKE_NONCOPYABLE(CallRecord);
+
    public:
     CallRecord(SamplingTool*) {}
   };

@@ -48,7 +48,9 @@ typedef std::pair<JSValue, UString> ValueStringPair;
 
 enum OperationInProgress { NoOperation, Allocation, Collection };
 
-class Heap : public Noncopyable {
+class Heap {
+  WTF_MAKE_NONCOPYABLE(Heap);
+
  public:
   void destroy();
 

@@ -33,7 +33,9 @@
 namespace WTF {
 
 template <typename T>
-class Locker : public Noncopyable {
+class Locker {
+  WTF_MAKE_NONCOPYABLE(Locker);
+
  public:
   Locker(T& lockable) : m_lockable(lockable) { m_lockable.lock(); }
   ~Locker() { m_lockable.unlock(); }

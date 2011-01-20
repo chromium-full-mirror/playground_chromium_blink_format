@@ -64,7 +64,9 @@ class ProcessMessagesSoonTask : public ScriptExecutionContext::Task {
   }
 };
 
-class ScriptExecutionContext::PendingException : public Noncopyable {
+class ScriptExecutionContext::PendingException {
+  WTF_MAKE_NONCOPYABLE(PendingException);
+
  public:
   PendingException(const String& errorMessage,
                    int lineNumber,

@@ -38,8 +38,11 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-class CSSSelectorBag : public Noncopyable {
+class CSSSelectorBag {
+  WTF_MAKE_NONCOPYABLE(CSSSelectorBag);
+
  public:
+  CSSSelectorBag() {}
   ~CSSSelectorBag() { ASSERT(isEmpty()); }
 
   bool isEmpty() const { return m_stack.isEmpty(); }

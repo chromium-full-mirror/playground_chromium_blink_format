@@ -54,6 +54,8 @@ class EventSource : public RefCounted<EventSource>,
                     public EventTarget,
                     private ThreadableLoaderClient,
                     public ActiveDOMObject {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static PassRefPtr<EventSource> create(const String& url,
                                         ScriptExecutionContext*,

@@ -31,9 +31,9 @@ namespace WebCore {
 
 class SVGElement;
 
-class SVGViewSpec : public SVGFitToViewBox,
-                    public SVGZoomAndPan,
-                    public Noncopyable {
+class SVGViewSpec : public SVGFitToViewBox, public SVGZoomAndPan {
+  WTF_MAKE_NONCOPYABLE(SVGViewSpec);
+
  public:
   SVGViewSpec(SVGElement*);
 

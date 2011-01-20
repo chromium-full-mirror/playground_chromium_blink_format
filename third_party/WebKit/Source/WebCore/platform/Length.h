@@ -43,7 +43,10 @@ enum LengthType {
   MinIntrinsic
 };
 
-struct Length : FastAllocBase {
+struct Length {
+  WTF_MAKE_FAST_ALLOCATED;
+
+ public:
   Length() : m_value(0) {}
 
   Length(LengthType t) : m_value(t) {}

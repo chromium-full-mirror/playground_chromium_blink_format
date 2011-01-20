@@ -39,7 +39,7 @@ template <typename T>
 PassOwnArrayPtr<T> adoptArrayPtr(T*);
 
 template <typename T>
-class OwnArrayPtr : public Noncopyable {
+class OwnArrayPtr {
  public:
   typedef T* PtrType;
 

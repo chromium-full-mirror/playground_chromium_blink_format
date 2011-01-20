@@ -399,7 +399,9 @@ class NetscapePluginInstanceProxy
                        mach_msg_type_number_t valuesLength,
                        JSC::MarkedArgumentBuffer& result);
 
-  class LocalObjectMap : Noncopyable {
+  class LocalObjectMap {
+    WTF_MAKE_NONCOPYABLE(LocalObjectMap);
+
    public:
     LocalObjectMap();
     ~LocalObjectMap();

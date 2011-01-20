@@ -51,7 +51,10 @@ class HTMLDocument;
 class Node;
 class HTMLDocumentParser;
 
-class HTMLTreeBuilder : public Noncopyable {
+class HTMLTreeBuilder {
+  WTF_MAKE_NONCOPYABLE(HTMLTreeBuilder);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static PassOwnPtr<HTMLTreeBuilder> create(HTMLDocumentParser* parser,
                                             HTMLDocument* document,
@@ -219,7 +222,9 @@ class HTMLTreeBuilder : public Noncopyable {
   void processForeignContentUsingInBodyModeAndResetMode(AtomicHTMLToken& token);
   void resetForeignInsertionMode();
 
-  class FragmentParsingContext : public Noncopyable {
+  class FragmentParsingContext {
+    WTF_MAKE_NONCOPYABLE(FragmentParsingContext);
+
    public:
     FragmentParsingContext();
     FragmentParsingContext(DocumentFragment*,

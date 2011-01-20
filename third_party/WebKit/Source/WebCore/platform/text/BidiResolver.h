@@ -134,7 +134,9 @@ struct BidiCharacterRun {
 };
 
 template <class Iterator, class Run>
-class BidiResolver : public Noncopyable {
+class BidiResolver {
+  WTF_MAKE_NONCOPYABLE(BidiResolver);
+
  public:
   BidiResolver()
       : m_direction(WTF::Unicode::OtherNeutral),

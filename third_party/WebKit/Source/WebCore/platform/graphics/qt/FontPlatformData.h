@@ -33,7 +33,10 @@
 
 namespace WebCore {
 
-class FontPlatformDataPrivate : public Noncopyable {
+class FontPlatformDataPrivate {
+  WTF_MAKE_NONCOPYABLE(FontPlatformDataPrivate);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   FontPlatformDataPrivate()
       : refCount(1),
@@ -55,8 +58,11 @@ class FontPlatformDataPrivate : public Noncopyable {
   bool oblique : 1;
 };
 
-class FontPlatformData : public FastAllocBase {
+class FontPlatformData {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
+  FontPlatformData() {}
   FontPlatformData(float size, bool bold, bool oblique);
   FontPlatformData(const FontPlatformData&);
   FontPlatformData(const FontDescription&,

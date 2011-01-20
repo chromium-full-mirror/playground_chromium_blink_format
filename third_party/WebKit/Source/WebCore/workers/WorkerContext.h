@@ -172,7 +172,9 @@ class WorkerContext : public RefCounted<WorkerContext>,
 
   // An observer interface to be notified when the worker thread is getting
   // stopped.
-  class Observer : public Noncopyable {
+  class Observer {
+    WTF_MAKE_NONCOPYABLE(Observer);
+
    public:
     Observer(WorkerContext*);
     virtual ~Observer();

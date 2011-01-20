@@ -51,6 +51,8 @@ class WebSocketChannelClient;
 class WebSocketChannel : public RefCounted<WebSocketChannel>,
                          public SocketStreamHandleClient,
                          public ThreadableWebSocketChannel {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static PassRefPtr<WebSocketChannel> create(ScriptExecutionContext* context,
                                              WebSocketChannelClient* client,

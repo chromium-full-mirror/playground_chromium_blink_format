@@ -303,7 +303,9 @@ inline const RenderView* toRenderView(const RenderObject* object) {
 void toRenderView(const RenderView*);
 
 // Stack-based class to assist with LayoutState push/pop
-class LayoutStateMaintainer : public Noncopyable {
+class LayoutStateMaintainer {
+  WTF_MAKE_NONCOPYABLE(LayoutStateMaintainer);
+
  public:
   // ctor to push now
   LayoutStateMaintainer(RenderView* view,

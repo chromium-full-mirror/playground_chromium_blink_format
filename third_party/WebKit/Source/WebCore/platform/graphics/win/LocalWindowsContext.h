@@ -31,7 +31,9 @@
 
 namespace WebCore {
 
-class LocalWindowsContext : public Noncopyable {
+class LocalWindowsContext {
+  WTF_MAKE_NONCOPYABLE(LocalWindowsContext);
+
  public:
   LocalWindowsContext(GraphicsContext* graphicsContext,
                       const IntRect& rect,

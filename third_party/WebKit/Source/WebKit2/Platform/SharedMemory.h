@@ -49,7 +49,9 @@ class SharedMemory : public RefCounted<SharedMemory> {
  public:
   enum Protection { ReadOnly, ReadWrite };
 
-  class Handle : Noncopyable {
+  class Handle {
+    WTF_MAKE_NONCOPYABLE(Handle);
+
    public:
     Handle();
     ~Handle();

@@ -53,7 +53,9 @@ class PurgeableBuffer;
 // data has arrived.
 // This class also does the actual communication with the loader to obtain the
 // resource from the network.
-class CachedResource : public Noncopyable {
+class CachedResource {
+  WTF_MAKE_NONCOPYABLE(CachedResource);
+  WTF_MAKE_FAST_ALLOCATED;
   friend class MemoryCache;
   friend class InspectorResource;
 

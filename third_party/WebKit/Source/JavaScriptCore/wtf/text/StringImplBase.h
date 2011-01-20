@@ -26,12 +26,14 @@
 #ifndef StringImplBase_h
 #define StringImplBase_h
 
-#include <wtf/Noncopyable.h>
 #include <wtf/unicode/Unicode.h>
 
 namespace WTF {
 
-class StringImplBase : public Noncopyable {
+class StringImplBase {
+  WTF_MAKE_NONCOPYABLE(StringImplBase);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   bool isStringImpl() {
     return (m_refCountAndFlags & s_refCountInvalidForStringImpl) !=
@@ -47,12 +49,6 @@ class StringImplBase : public Noncopyable {
     BufferSubstring,
     BufferShared,
   };
-
-  using Noncopyable::operator new;
-  void* operator new(size_t, void* inPlace) {
-    ASSERT(inPlace);
-    return inPlace;
-  }
 
   // For SmallStringStorage, which allocates an array and uses an in-place new.
   StringImplBase() {}

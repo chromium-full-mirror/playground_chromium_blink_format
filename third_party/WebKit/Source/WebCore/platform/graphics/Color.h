@@ -86,7 +86,9 @@ inline int alphaChannel(RGBA32 color) {
   return (color >> 24) & 0xFF;
 }
 
-class Color : public FastAllocBase {
+class Color {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   Color() : m_color(0), m_valid(false) {}
   Color(RGBA32 col) : m_color(col), m_valid(true) {}

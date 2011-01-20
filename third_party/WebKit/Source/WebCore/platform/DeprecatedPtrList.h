@@ -35,7 +35,9 @@ template <class T>
 class DeprecatedPtrListIterator;
 
 template <class T>
-class DeprecatedPtrList : public FastAllocBase {
+class DeprecatedPtrList {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   DeprecatedPtrList() : impl(deleteFunc), del_item(false) {}
   ~DeprecatedPtrList() { impl.clear(del_item); }

@@ -51,7 +51,9 @@ class ResourceRequest;
 struct CrossThreadResourceRequestData;
 
 // Do not use this type directly.  Use ResourceRequest instead.
-class ResourceRequestBase : public FastAllocBase {
+class ResourceRequestBase {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   // The type of this ResourceRequest, based on how the resource will be used.
   enum TargetType {
@@ -236,7 +238,12 @@ inline bool operator!=(ResourceRequest& a, const ResourceRequest& b) {
   return !(a == b);
 }
 
-struct CrossThreadResourceRequestDataBase : Noncopyable {
+struct CrossThreadResourceRequestDataBase {
+  WTF_MAKE_NONCOPYABLE(CrossThreadResourceRequestDataBase);
+  WTF_MAKE_FAST_ALLOCATED;
+
+ public:
+  CrossThreadResourceRequestDataBase() {}
   KURL m_url;
 
   ResourceRequestCachePolicy m_cachePolicy;

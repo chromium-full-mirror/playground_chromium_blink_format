@@ -38,7 +38,9 @@ namespace WebCore {
 class FloatRect;
 class IntRect;
 
-class TilingData : public Noncopyable {
+class TilingData {
+  WTF_MAKE_NONCOPYABLE(TilingData);
+
  public:
   TilingData(int maxTextureSize,
              int totalSizeX,

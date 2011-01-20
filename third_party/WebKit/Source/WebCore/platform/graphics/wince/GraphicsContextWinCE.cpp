@@ -441,7 +441,9 @@ static void rotateBitmap(SharedBitmap* destBmp,
     _rotateBitmap<unsigned, false>(destBmp, sourceBmp, transform);
 }
 
-class TransparentLayerDC : Noncopyable {
+class TransparentLayerDC {
+  WTF_MAKE_NONCOPYABLE(TransparentLayerDC);
+
  public:
   TransparentLayerDC(GraphicsContextPlatformPrivate* data,
                      IntRect& origRect,
@@ -583,7 +585,9 @@ void TransparentLayerDC::fillAlphaChannel() {
   }
 }
 
-class ScopeDCProvider : Noncopyable {
+class ScopeDCProvider {
+  WTF_MAKE_NONCOPYABLE(ScopeDCProvider);
+
  public:
   explicit ScopeDCProvider(GraphicsContextPlatformPrivate* data)
       : m_data(data) {

@@ -62,7 +62,9 @@ struct ListHashSetNodeHashFunctions;
 template <typename ValueArg,
           size_t inlineCapacity = 256,
           typename HashArg = typename DefaultHash<ValueArg>::Hash>
-class ListHashSet : public FastAllocBase {
+class ListHashSet {
+  WTF_MAKE_FAST_ALLOCATED;
+
  private:
   typedef ListHashSetNode<ValueArg, inlineCapacity> Node;
   typedef ListHashSetNodeAllocator<ValueArg, inlineCapacity> NodeAllocator;

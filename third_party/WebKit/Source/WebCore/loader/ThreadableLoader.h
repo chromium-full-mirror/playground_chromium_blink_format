@@ -69,7 +69,9 @@ struct ThreadableLoaderOptions {
 
 // Useful for doing loader operations from any thread (not threadsafe,
 // just able to run on threads other than the main thread).
-class ThreadableLoader : public Noncopyable {
+class ThreadableLoader {
+  WTF_MAKE_NONCOPYABLE(ThreadableLoader);
+
  public:
   static void loadResourceSynchronously(ScriptExecutionContext*,
                                         const ResourceRequest&,
@@ -85,6 +87,7 @@ class ThreadableLoader : public Noncopyable {
   void deref() { derefThreadableLoader(); }
 
  protected:
+  ThreadableLoader() {}
   virtual ~ThreadableLoader() {}
   virtual void refThreadableLoader() = 0;
   virtual void derefThreadableLoader() = 0;

@@ -112,6 +112,8 @@ typedef HashMap<RefPtr<StringImpl>,
 
 class SharedSymbolTable : public SymbolTable,
                           public RefCounted<SharedSymbolTable> {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static PassRefPtr<SharedSymbolTable> create() {
     return adoptRef(new SharedSymbolTable);

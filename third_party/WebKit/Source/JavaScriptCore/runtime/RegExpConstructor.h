@@ -32,7 +32,10 @@ class RegExp;
 class RegExpPrototype;
 struct RegExpConstructorPrivate;
 
-struct RegExpConstructorPrivate : FastAllocBase {
+struct RegExpConstructorPrivate {
+  WTF_MAKE_FAST_ALLOCATED;
+
+ public:
   // Global search cache / settings
   RegExpConstructorPrivate()
       : lastNumSubPatterns(0), multiline(false), lastOvectorIndex(0) {}

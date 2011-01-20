@@ -41,7 +41,10 @@ namespace WebCore {
 // synchronization.
 // String arguments are also supposed to be deeply copied by the caller when
 // necessary.
-class OriginUsageRecord : public Noncopyable {
+class OriginUsageRecord {
+  WTF_MAKE_NONCOPYABLE(OriginUsageRecord);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   OriginUsageRecord();
 

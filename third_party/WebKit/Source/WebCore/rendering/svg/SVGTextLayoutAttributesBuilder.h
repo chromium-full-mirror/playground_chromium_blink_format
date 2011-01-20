@@ -43,7 +43,9 @@ class RenderSVGText;
 // information.
 // The second layout phase is carried out by SVGTextLayoutEngine.
 
-class SVGTextLayoutAttributesBuilder : public Noncopyable {
+class SVGTextLayoutAttributesBuilder {
+  WTF_MAKE_NONCOPYABLE(SVGTextLayoutAttributesBuilder);
+
  public:
   SVGTextLayoutAttributesBuilder();
   void buildLayoutAttributesForTextSubtree(RenderSVGText*);

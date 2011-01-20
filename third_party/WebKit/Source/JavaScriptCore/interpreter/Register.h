@@ -31,7 +31,6 @@
 
 #include "JSValue.h"
 #include <wtf/Assertions.h>
-#include <wtf/FastAllocBase.h>
 #include <wtf/VectorTraits.h>
 
 namespace JSC {
@@ -47,7 +46,9 @@ struct Instruction;
 
 typedef ExecState CallFrame;
 
-class Register : public WTF::FastAllocBase {
+class Register {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   Register();
 

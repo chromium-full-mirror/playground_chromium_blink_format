@@ -223,7 +223,9 @@ struct PlatformMenuItemDescription {
 typedef void* PlatformMenuItemDescription;
 #endif
 
-class ContextMenuItem : public FastAllocBase {
+class ContextMenuItem {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   ContextMenuItem(ContextMenuItemType,
                   ContextMenuAction,

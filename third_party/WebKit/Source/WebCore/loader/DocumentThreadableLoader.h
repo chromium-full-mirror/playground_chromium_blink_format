@@ -49,6 +49,8 @@ class ThreadableLoaderClient;
 class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
                                  public ThreadableLoader,
                                  private SubresourceLoaderClient {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static void loadResourceSynchronously(Document*,
                                         const ResourceRequest&,

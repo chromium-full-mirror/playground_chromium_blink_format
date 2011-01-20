@@ -62,6 +62,8 @@ class Notification : public RefCounted<Notification>,
                      public ActiveDOMObject,
                      public ThreadableLoaderClient,
                      public EventTarget {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static PassRefPtr<Notification> create(
       const KURL& url,

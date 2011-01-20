@@ -4765,7 +4765,11 @@ void Document::addMessage(MessageSource source,
                                   sourceURL, callStack);
 }
 
-struct PerformTaskContext : Noncopyable {
+struct PerformTaskContext {
+  WTF_MAKE_NONCOPYABLE(PerformTaskContext);
+  WTF_MAKE_FAST_ALLOCATED;
+
+ public:
   PerformTaskContext(PassRefPtr<DocumentWeakReference> documentReference,
                      PassOwnPtr<ScriptExecutionContext::Task> task)
       : documentReference(documentReference), task(task) {}

@@ -31,7 +31,6 @@
 #ifndef ThreadIdentifierDataPthreads_h
 #define ThreadIdentifierDataPthreads_h
 
-#include <wtf/Noncopyable.h>
 #include <wtf/Threading.h>
 
 namespace WTF {
@@ -40,7 +39,9 @@ namespace WTF {
 // pthreads-specific 2-pass destruction to reliably remove
 // ThreadIdentifier from threadMap. It assumes regular ThreadSpecific types
 // don't use multiple-pass destruction.
-class ThreadIdentifierData : public Noncopyable {
+class ThreadIdentifierData {
+  WTF_MAKE_NONCOPYABLE(ThreadIdentifierData);
+
  public:
   ~ThreadIdentifierData();
 

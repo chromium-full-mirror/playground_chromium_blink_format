@@ -57,7 +57,9 @@ namespace WTF {
 // jointly
 // owned by the original instance and all copies.
 template <class T>
-class CrossThreadRefCounted : public Noncopyable {
+class CrossThreadRefCounted {
+  WTF_MAKE_NONCOPYABLE(CrossThreadRefCounted);
+
  public:
   static PassRefPtr<CrossThreadRefCounted<T>> create(T* data) {
     return adoptRef(new CrossThreadRefCounted<T>(data, 0));

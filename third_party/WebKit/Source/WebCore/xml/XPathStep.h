@@ -39,7 +39,10 @@ namespace XPath {
 
 class Predicate;
 
-class Step : public ParseNode, public Noncopyable {
+class Step : public ParseNode {
+  WTF_MAKE_NONCOPYABLE(Step);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   enum Axis {
     AncestorAxis,
@@ -57,7 +60,9 @@ class Step : public ParseNode, public Noncopyable {
     SelfAxis
   };
 
-  class NodeTest : public FastAllocBase {
+  class NodeTest {
+    WTF_MAKE_FAST_ALLOCATED;
+
    public:
     enum Kind {
       TextNodeTest,

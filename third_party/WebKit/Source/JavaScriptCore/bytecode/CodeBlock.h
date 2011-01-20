@@ -226,7 +226,8 @@ inline ArrayType* binaryChop(ArrayType* array, size_t size, KeyType key) {
 }
 #endif
 
-class CodeBlock : public FastAllocBase {
+class CodeBlock {
+  WTF_MAKE_FAST_ALLOCATED;
   friend class JIT;
 
  protected:
@@ -683,7 +684,10 @@ class CodeBlock : public FastAllocBase {
 
   SymbolTable* m_symbolTable;
 
-  struct RareData : FastAllocBase {
+  struct RareData {
+    WTF_MAKE_FAST_ALLOCATED;
+
+   public:
     Vector<HandlerInfo> m_exceptionHandlers;
 
     // Rare Constants
@@ -704,6 +708,9 @@ class CodeBlock : public FastAllocBase {
     Vector<CallReturnOffsetToBytecodeOffset> m_callReturnIndexVector;
 #endif
   };
+#if PLATFORM(WIN)
+  friend void WTF::deleteOwnedPtr<RareData>(RareData*);
+#endif
   OwnPtr<RareData> m_rareData;
 };
 

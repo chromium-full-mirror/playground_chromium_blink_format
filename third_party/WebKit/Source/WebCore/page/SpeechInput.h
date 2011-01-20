@@ -36,7 +36,6 @@
 #include "SpeechInputListener.h"
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
-#include <wtf/Noncopyable.h>
 
 namespace WebCore {
 
@@ -51,7 +50,9 @@ class SpeechInputListener;
 // activate speech
 // recognition and methods for the speech recognition engine to return back the
 // results.
-class SpeechInput : public Noncopyable, public SpeechInputListener {
+class SpeechInput : public SpeechInputListener {
+  WTF_MAKE_NONCOPYABLE(SpeechInput);
+
  public:
   SpeechInput(SpeechInputClient*);
   virtual ~SpeechInput();

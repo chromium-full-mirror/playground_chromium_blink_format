@@ -41,7 +41,9 @@ typedef unsigned short Glyph;
 const float cGlyphSizeUnknown = -1;
 
 template <class T>
-class GlyphMetricsMap : public Noncopyable {
+class GlyphMetricsMap {
+  WTF_MAKE_NONCOPYABLE(GlyphMetricsMap);
+
  public:
   GlyphMetricsMap() : m_filledPrimaryPage(false) {}
   ~GlyphMetricsMap() {

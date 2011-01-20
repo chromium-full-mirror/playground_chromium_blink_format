@@ -518,7 +518,9 @@ inline JSArray* constructArray(ExecState* exec, const ArgList& values) {
       JSArray(exec->lexicalGlobalObject()->arrayStructure(), values);
 }
 
-class DynamicGlobalObjectScope : public Noncopyable {
+class DynamicGlobalObjectScope {
+  WTF_MAKE_NONCOPYABLE(DynamicGlobalObjectScope);
+
  public:
   DynamicGlobalObjectScope(CallFrame* callFrame,
                            JSGlobalObject* dynamicGlobalObject);

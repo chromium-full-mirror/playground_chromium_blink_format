@@ -366,7 +366,9 @@ using namespace HTMLNames;
     return;                                                 \
   }
 
-class CSSRuleData : public Noncopyable {
+class CSSRuleData {
+  WTF_MAKE_NONCOPYABLE(CSSRuleData);
+
  public:
   CSSRuleData(unsigned pos,
               CSSStyleRule* r,
@@ -391,7 +393,9 @@ class CSSRuleData : public Noncopyable {
   CSSRuleData* m_next;
 };
 
-class CSSRuleDataList : public Noncopyable {
+class CSSRuleDataList {
+  WTF_MAKE_NONCOPYABLE(CSSRuleDataList);
+
  public:
   CSSRuleDataList(unsigned pos, CSSStyleRule* rule, CSSSelector* sel)
       : m_first(new CSSRuleData(pos, rule, sel)), m_last(m_first) {}
@@ -419,7 +423,9 @@ class CSSRuleDataList : public Noncopyable {
   CSSRuleData* m_last;
 };
 
-class CSSRuleSet : public Noncopyable {
+class CSSRuleSet {
+  WTF_MAKE_NONCOPYABLE(CSSRuleSet);
+
  public:
   CSSRuleSet();
   ~CSSRuleSet();

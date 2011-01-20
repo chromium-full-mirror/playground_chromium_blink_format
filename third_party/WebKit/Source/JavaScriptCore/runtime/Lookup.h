@@ -54,7 +54,9 @@ struct HashTableValue {
 typedef PropertySlot::GetValueFunc GetFunction;
 typedef void (*PutFunction)(ExecState*, JSObject* baseObject, JSValue value);
 
-class HashEntry : public FastAllocBase {
+class HashEntry {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   void initialize(StringImpl* key,
                   unsigned char attributes,

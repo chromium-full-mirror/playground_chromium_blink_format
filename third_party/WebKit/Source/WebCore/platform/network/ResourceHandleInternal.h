@@ -80,7 +80,10 @@ class NSURLConnection;
 namespace WebCore {
 class ResourceHandleClient;
 
-class ResourceHandleInternal : public Noncopyable {
+class ResourceHandleInternal {
+  WTF_MAKE_NONCOPYABLE(ResourceHandleInternal);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   ResourceHandleInternal(ResourceHandle* loader,
                          const ResourceRequest& request,

@@ -153,7 +153,10 @@ class MediaPlayerClient {
 #endif
 };
 
-class MediaPlayer : public Noncopyable {
+class MediaPlayer {
+  WTF_MAKE_NONCOPYABLE(MediaPlayer);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static PassOwnPtr<MediaPlayer> create(MediaPlayerClient* client) {
     return adoptPtr(new MediaPlayer(client));

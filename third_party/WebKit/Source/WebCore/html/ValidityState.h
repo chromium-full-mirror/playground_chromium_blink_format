@@ -29,7 +29,10 @@
 
 namespace WebCore {
 
-class ValidityState : public Noncopyable {
+class ValidityState {
+  WTF_MAKE_NONCOPYABLE(ValidityState);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static PassOwnPtr<ValidityState> create(FormAssociatedElement* control) {
     return adoptPtr(new ValidityState(control));

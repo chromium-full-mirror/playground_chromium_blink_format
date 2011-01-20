@@ -240,8 +240,12 @@ class EmptyChromeClient : public ChromeClient {
 #endif
 };
 
-class EmptyFrameLoaderClient : public FrameLoaderClient, public Noncopyable {
+class EmptyFrameLoaderClient : public FrameLoaderClient {
+  WTF_MAKE_NONCOPYABLE(EmptyFrameLoaderClient);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
+  EmptyFrameLoaderClient() {}
   virtual ~EmptyFrameLoaderClient() {}
   virtual void frameLoaderDestroyed() {}
 
@@ -530,8 +534,12 @@ class EmptyFrameLoaderClient : public FrameLoaderClient, public Noncopyable {
   }
 };
 
-class EmptyEditorClient : public EditorClient, public Noncopyable {
+class EmptyEditorClient : public EditorClient {
+  WTF_MAKE_NONCOPYABLE(EmptyEditorClient);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
+  EmptyEditorClient() {}
   virtual ~EmptyEditorClient() {}
   virtual void pageDestroyed() {}
 
@@ -679,8 +687,12 @@ class EmptyEditorClient : public EditorClient, public Noncopyable {
 };
 
 #if ENABLE(CONTEXT_MENUS)
-class EmptyContextMenuClient : public ContextMenuClient, public Noncopyable {
+class EmptyContextMenuClient : public ContextMenuClient {
+  WTF_MAKE_NONCOPYABLE(EmptyContextMenuClient);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
+  EmptyContextMenuClient() {}
   virtual ~EmptyContextMenuClient() {}
   virtual void contextMenuDestroyed() {}
 
@@ -710,8 +722,12 @@ class EmptyContextMenuClient : public ContextMenuClient, public Noncopyable {
 #endif  // ENABLE(CONTEXT_MENUS)
 
 #if ENABLE(DRAG_SUPPORT)
-class EmptyDragClient : public DragClient, public Noncopyable {
+class EmptyDragClient : public DragClient {
+  WTF_MAKE_NONCOPYABLE(EmptyDragClient);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
+  EmptyDragClient() {}
   virtual ~EmptyDragClient() {}
   virtual void willPerformDragDestinationAction(DragDestinationAction,
                                                 DragData*) {}
@@ -737,8 +753,12 @@ class EmptyDragClient : public DragClient, public Noncopyable {
 };
 #endif  // ENABLE(DRAG_SUPPORT)
 
-class EmptyInspectorClient : public InspectorClient, public Noncopyable {
+class EmptyInspectorClient : public InspectorClient {
+  WTF_MAKE_NONCOPYABLE(EmptyInspectorClient);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
+  EmptyInspectorClient() {}
   virtual ~EmptyInspectorClient() {}
 
   virtual void inspectorDestroyed() {}

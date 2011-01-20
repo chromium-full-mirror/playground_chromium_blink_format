@@ -70,7 +70,10 @@ class StyledElement;
 class WebKitCSSKeyframeRule;
 class WebKitCSSKeyframesRule;
 
-class MediaQueryResult : public Noncopyable {
+class MediaQueryResult {
+  WTF_MAKE_NONCOPYABLE(MediaQueryResult);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   MediaQueryResult(const MediaQueryExp& expr, bool result)
       : m_expression(expr), m_result(result) {}
@@ -81,7 +84,10 @@ class MediaQueryResult : public Noncopyable {
 
 // This class selects a RenderStyle for a given element based on a collection of
 // stylesheets.
-class CSSStyleSelector : public Noncopyable {
+class CSSStyleSelector {
+  WTF_MAKE_NONCOPYABLE(CSSStyleSelector);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   CSSStyleSelector(Document*,
                    StyleSheetList* authorSheets,
@@ -283,7 +289,9 @@ class CSSStyleSelector : public Noncopyable {
  public:
   static RenderStyle* styleNotYetAvailable() { return s_styleNotYetAvailable; }
 
-  class SelectorChecker : public Noncopyable {
+  class SelectorChecker {
+    WTF_MAKE_NONCOPYABLE(SelectorChecker);
+
    public:
     SelectorChecker(Document*, bool strictParsing);
 

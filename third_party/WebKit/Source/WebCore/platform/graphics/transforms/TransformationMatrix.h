@@ -65,7 +65,9 @@ class FloatPoint3D;
 class FloatRect;
 class FloatQuad;
 
-class TransformationMatrix : public FastAllocBase {
+class TransformationMatrix {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   typedef double Matrix4[4][4];
 

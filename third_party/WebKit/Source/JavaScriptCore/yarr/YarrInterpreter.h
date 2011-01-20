@@ -278,7 +278,9 @@ struct ByteTerm {
   bool capture() { return m_capture; }
 };
 
-class ByteDisjunction : public FastAllocBase {
+class ByteDisjunction {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   ByteDisjunction(unsigned numSubpatterns, unsigned frameSize)
       : m_numSubpatterns(numSubpatterns), m_frameSize(frameSize) {}
@@ -288,7 +290,10 @@ class ByteDisjunction : public FastAllocBase {
   unsigned m_frameSize;
 };
 
-struct BytecodePattern : FastAllocBase {
+struct BytecodePattern {
+  WTF_MAKE_FAST_ALLOCATED;
+
+ public:
   BytecodePattern(PassOwnPtr<ByteDisjunction> body,
                   Vector<ByteDisjunction*> allParenthesesInfo,
                   YarrPattern& pattern,

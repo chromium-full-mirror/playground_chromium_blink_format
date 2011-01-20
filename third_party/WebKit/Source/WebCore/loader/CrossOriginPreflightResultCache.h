@@ -38,7 +38,10 @@ namespace WebCore {
 class HTTPHeaderMap;
 class ResourceResponse;
 
-class CrossOriginPreflightResultCacheItem : public Noncopyable {
+class CrossOriginPreflightResultCacheItem {
+  WTF_MAKE_NONCOPYABLE(CrossOriginPreflightResultCacheItem);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   CrossOriginPreflightResultCacheItem(bool credentials)
       : m_absoluteExpiryTime(0), m_credentials(credentials) {}
@@ -65,7 +68,10 @@ class CrossOriginPreflightResultCacheItem : public Noncopyable {
   HeadersSet m_headers;
 };
 
-class CrossOriginPreflightResultCache : public Noncopyable {
+class CrossOriginPreflightResultCache {
+  WTF_MAKE_NONCOPYABLE(CrossOriginPreflightResultCache);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static CrossOriginPreflightResultCache& shared();
 

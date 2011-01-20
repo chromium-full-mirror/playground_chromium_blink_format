@@ -56,8 +56,9 @@ template <typename T,
           typename HashArg,
           typename KeyTraitsArg,
           typename MappedTraitsArg>
-class HashMap<RefPtr<T>, MappedArg, HashArg, KeyTraitsArg, MappedTraitsArg>
-    : public FastAllocBase {
+class HashMap<RefPtr<T>, MappedArg, HashArg, KeyTraitsArg, MappedTraitsArg> {
+  WTF_MAKE_FAST_ALLOCATED;
+
  private:
   typedef KeyTraitsArg KeyTraits;
   typedef MappedTraitsArg MappedTraits;

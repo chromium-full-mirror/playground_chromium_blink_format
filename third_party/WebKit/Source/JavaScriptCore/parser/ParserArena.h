@@ -34,7 +34,9 @@ namespace JSC {
 class ParserArenaDeletable;
 class ParserArenaRefCounted;
 
-class IdentifierArena : public FastAllocBase {
+class IdentifierArena {
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   ALWAYS_INLINE const Identifier& makeIdentifier(JSGlobalData*,
                                                  const UChar* characters,
@@ -64,7 +66,9 @@ inline const Identifier& IdentifierArena::makeNumericIdentifier(
   return m_identifiers.last();
 }
 
-class ParserArena : Noncopyable {
+class ParserArena {
+  WTF_MAKE_NONCOPYABLE(ParserArena);
+
  public:
   ParserArena();
   ~ParserArena();

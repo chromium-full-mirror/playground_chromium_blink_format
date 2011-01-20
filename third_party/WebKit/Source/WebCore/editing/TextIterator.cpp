@@ -65,7 +65,9 @@ using namespace HTMLNames;
 // although some
 // matches inside a word are permitted if TreatMedialCapitalAsWordStart is
 // specified as well.
-class SearchBuffer : public Noncopyable {
+class SearchBuffer {
+  WTF_MAKE_NONCOPYABLE(SearchBuffer);
+
  public:
   SearchBuffer(const String& target, FindOptions);
   ~SearchBuffer();

@@ -27,7 +27,6 @@
 #define ChildProcess_h
 
 #include "Connection.h"
-#include <wtf/Noncopyable.h>
 
 namespace WebKit {
 
