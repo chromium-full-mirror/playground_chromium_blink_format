@@ -135,6 +135,8 @@ class Connection : public ThreadSafeShared<Connection> {
                 const typename T::Reply& reply,
                 uint64_t destinationID,
                 double timeout = NoTimeout);
+  template <typename T>
+  bool waitForAndDispatchImmediately(uint64_t destinationID, double timeout);
 
   PassOwnPtr<ArgumentEncoder> createSyncMessageArgumentEncoder(
       uint64_t destinationID,
@@ -346,6 +348,19 @@ bool Connection::sendSync(const T& message,
 
   // Decode the reply.
   return replyDecoder->decode(const_cast<typename T::Reply&>(reply));
+}
+
+template <typename T>
+bool Connection::waitForAndDispatchImmediately(uint64_t destinationID,
+                                               double timeout) {
+  OwnPtr<ArgumentDecoder> decoder =
+      waitForMessage(MessageID(T::messageID), destinationID, timeout);
+  if (!decoder)
+    return false;
+
+  ASSERT(decoder->destinationID() == destinationID);
+  m_client->didReceiveMessage(this, MessageID(T::messageID), decoder.get());
+  return true;
 }
 
 // These three member functions are all deprecated.
