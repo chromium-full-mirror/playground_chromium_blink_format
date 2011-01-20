@@ -100,6 +100,7 @@ class ASTBuilder {
 
   static const bool CreatesAST = true;
   static const bool NeedsFreeVariableInfo = true;
+  static const bool CanUseFunctionCache = true;
 
   ExpressionNode* makeBinaryNode(int token,
                                  std::pair<ExpressionNode*, BinaryOpInfo>,
