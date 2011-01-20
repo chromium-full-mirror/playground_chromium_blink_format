@@ -252,7 +252,7 @@ bool RenderSVGResourcePattern::buildTileImageTransform(
     return false;
 
   AffineTransform viewBoxCTM = patternElement->viewBoxToViewTransform(
-      patternElement->viewBox(), patternElement->preserveAspectRatio(),
+      attributes.viewBox(), patternElement->preserveAspectRatio(),
       patternBoundaries.width(), patternBoundaries.height());
 
   // Apply viewBox/objectBoundingBox transformations.
