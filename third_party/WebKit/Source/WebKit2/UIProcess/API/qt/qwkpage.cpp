@@ -83,7 +83,12 @@ static WebCore::ContextMenuAction contextMenuActionForWebAction(
 }
 
 QWKPagePrivate::QWKPagePrivate(QWKPage* qq, QWKContext* c)
-    : q(qq), view(0), context(c), preferences(0), createNewPageFn(0) {
+    : q(qq),
+      view(0),
+      context(c),
+      preferences(0),
+      createNewPageFn(0),
+      backingStoreType(QGraphicsWKView::Simple) {
   memset(actions, 0, sizeof(actions));
   page = context->d->context->createWebPage(this, 0);
   history = QWKHistoryPrivate::createHistory(page->backForwardList());
@@ -95,9 +100,9 @@ QWKPagePrivate::~QWKPagePrivate() {
 }
 
 void QWKPagePrivate::init(QGraphicsItem* view,
-                          PassOwnPtr<DrawingAreaProxy> proxy) {
+                          QGraphicsWKView::BackingStoreType backingStoreType) {
   this->view = view;
-  page->setDrawingArea(proxy);
+  this->backingStoreType = backingStoreType;
   page->initializeWebPage();
 }
 
@@ -121,7 +126,7 @@ PassOwnPtr<DrawingAreaProxy> QWKPagePrivate::createDrawingAreaProxy() {
   QGraphicsWKView* wkView = static_cast<QGraphicsWKView*>(view);
 
 #if ENABLE(TILED_BACKING_STORE)
-  if (page->drawingArea()->info().type == DrawingAreaInfo::Tiled)
+  if (backingStoreType == QGraphicsWKView::Tiled)
     return TiledDrawingAreaProxy::create(wkView, page.get());
 #endif
   return ChunkedUpdateDrawingAreaProxy::create(wkView, page.get());
@@ -339,6 +344,12 @@ void QWKPagePrivate::touchEvent(QTouchEvent* event) {
 #else
   event->ignore();
 #endif
+}
+
+void QWKPagePrivate::didRelaunchProcess() {
+  QGraphicsWKView* wkView = static_cast<QGraphicsWKView*>(view);
+  if (wkView)
+    q->setViewportSize(wkView->size().toSize());
 }
 
 QWKPage::QWKPage(QWKContext* context) : d(new QWKPagePrivate(this, context)) {
