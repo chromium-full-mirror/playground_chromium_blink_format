@@ -56,6 +56,13 @@ class WebDragClient : public WebCore::DragClient {
                                                        const String& label,
                                                        WebCore::Frame*);
 
+#if PLATFORM(MAC)
+  virtual void declareAndWriteDragImage(NSPasteboard*,
+                                        DOMElement*,
+                                        NSURL*,
+                                        NSString*,
+                                        WebCore::Frame*);
+#endif
   virtual void dragControllerDestroyed();
 
   WebPage* m_page;

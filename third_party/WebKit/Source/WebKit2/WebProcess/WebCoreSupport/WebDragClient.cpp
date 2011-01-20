@@ -48,6 +48,7 @@ DragSourceAction WebDragClient::dragSourceActionMaskForPoint(
   return DragSourceActionAny;
 }
 
+#if !PLATFORM(MAC)
 void WebDragClient::startDrag(DragImageRef,
                               const IntPoint&,
                               const IntPoint&,
@@ -61,6 +62,7 @@ DragImageRef WebDragClient::createDragImageForLink(KURL&,
   notImplemented();
   return 0;
 }
+#endif
 
 void WebDragClient::dragControllerDestroyed() {
   delete this;

@@ -356,6 +356,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                    uint64_t draggingSourceOperationMask,
                                    const WTF::String& dragStorageName,
                                    uint32_t flags);
+  void dragEnded(WebCore::IntPoint clientPosition,
+                 WebCore::IntPoint globalPosition,
+                 uint64_t operation);
 
   void beginPrinting(uint64_t frameID, const PrintInfo&);
   void endPrinting();

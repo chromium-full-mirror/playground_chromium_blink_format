@@ -69,5 +69,8 @@ class FindIndicator;
     (const CoreIPC::DataReference&)dataReference;
 - (double)_customRepresentationZoomFactor;
 - (void)_setCustomRepresentationZoomFactor:(double)zoomFactor;
+- (void)_setDragImage:(NSImage*)image
+                   at:(NSPoint)clientPoint
+             linkDrag:(BOOL)linkDrag;
 
 @end
