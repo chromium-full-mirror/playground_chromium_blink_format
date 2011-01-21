@@ -32,8 +32,8 @@
 #include "IntRect.h"
 #include "Page.h"
 #include "PlatformMouseEvent.h"
+#include "ScrollableArea.h"
 #include "Scrollbar.h"
-#include "ScrollbarClient.h"
 #include "ScrollbarThemeWin.h"
 #include "Settings.h"
 #include "SoftLinking.h"
@@ -245,7 +245,7 @@ void ScrollbarThemeSafari::paintTrackBackground(
                            ? NSSmallControlSize
                            : NSRegularControlSize;
   ThemeControlState state = 0;
-  if (scrollbar->client()->isActive())
+  if (scrollbar->scrollableArea()->isActive())
     state |= ActiveState;
   if (hasButtons(scrollbar))
     state |= EnabledState;
@@ -265,7 +265,7 @@ void ScrollbarThemeSafari::paintButton(GraphicsContext* graphicsContext,
                            ? NSSmallControlSize
                            : NSRegularControlSize;
   ThemeControlState state = 0;
-  if (scrollbar->client()->isActive())
+  if (scrollbar->scrollableArea()->isActive())
     state |= ActiveState;
   if (hasButtons(scrollbar))
     state |= EnabledState;
@@ -292,7 +292,7 @@ void ScrollbarThemeSafari::paintThumb(GraphicsContext* graphicsContext,
                            ? NSSmallControlSize
                            : NSRegularControlSize;
   ThemeControlState state = 0;
-  if (scrollbar->client()->isActive())
+  if (scrollbar->scrollableArea()->isActive())
     state |= ActiveState;
   if (hasThumb(scrollbar))
     state |= EnabledState;

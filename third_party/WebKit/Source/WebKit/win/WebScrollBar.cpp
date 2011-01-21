@@ -235,12 +235,13 @@ HRESULT STDMETHODCALLTYPE WebScrollBar::scroll(WebScrollDirection direction,
                                                float multiplier) {
   ScrollDirection webCoreScrollDirection = (ScrollDirection)direction;
   ScrollGranularity webCoreGranularity = (ScrollGranularity)granularity;
-  ScrollbarClient::scroll(webCoreScrollDirection, webCoreGranularity,
-                          multiplier);
+  ScrollableArea::scroll(webCoreScrollDirection, webCoreGranularity,
+                         multiplier);
   return S_OK;
 }
 
-// ScrollbarClient -------------------------------------------------------
+// ScrollableArea -------------------------------------------------------
+
 int WebScrollBar::scrollSize(ScrollbarOrientation orientation) const {
   return (orientation == m_scrollBar->orientation())
              ? (m_scrollBar->totalSize() - m_scrollBar->visibleSize())

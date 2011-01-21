@@ -107,7 +107,7 @@ class RenderMenuList : public RenderFlexibleBox, private PopupMenuClient {
   virtual void selectionCleared() {}
   virtual FontSelector* fontSelector() const;
   virtual HostWindow* hostWindow() const;
-  virtual PassRefPtr<Scrollbar> createScrollbar(ScrollbarClient*,
+  virtual PassRefPtr<Scrollbar> createScrollbar(ScrollableArea*,
                                                 ScrollbarOrientation,
                                                 ScrollbarControlSize);
 

@@ -32,11 +32,11 @@
 #define RenderListBox_h
 
 #include "RenderBlock.h"
-#include "ScrollbarClient.h"
+#include "ScrollableArea.h"
 
 namespace WebCore {
 
-class RenderListBox : public RenderBlock, private ScrollbarClient {
+class RenderListBox : public RenderBlock, private ScrollableArea {
  public:
   RenderListBox(Element*);
   virtual ~RenderListBox();
@@ -115,7 +115,7 @@ class RenderListBox : public RenderBlock, private ScrollbarClient {
                            int ty,
                            HitTestAction);
 
-  // ScrollbarClient interface.
+  // ScrollableArea interface.
   virtual int scrollSize(ScrollbarOrientation orientation) const;
   virtual int scrollPosition(Scrollbar*) const;
   virtual void setScrollOffset(const IntPoint&);
@@ -136,7 +136,7 @@ class RenderListBox : public RenderBlock, private ScrollbarClient {
   virtual Scrollbar* verticalScrollbar() const { return m_vBar.get(); }
 
   // NOTE: This should only be called by the overriden setScrollOffset from
-  // ScrollbarClient.
+  // ScrollableArea.
   void scrollTo(int newOffset);
 
   void setHasVerticalScrollbar(bool hasScrollbar);

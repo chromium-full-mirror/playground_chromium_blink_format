@@ -1101,7 +1101,7 @@ void QWebFrame::setScrollBarValue(Qt::Orientation orientation, int value) {
       value = 0;
     else if (value > scrollBarMaximum(orientation))
       value = scrollBarMaximum(orientation);
-    sb->client()->scrollToOffsetWithoutAnimation(
+    sb->scrollableArea()->scrollToOffsetWithoutAnimation(
         orientation == Qt::Horizontal ? HorizontalScrollbar : VerticalScrollbar,
         value);
   }

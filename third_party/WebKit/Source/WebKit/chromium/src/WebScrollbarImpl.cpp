@@ -63,7 +63,7 @@ WebScrollbarImpl::WebScrollbarImpl(WebScrollbarClient* client,
                                    Orientation orientation)
     : m_client(client), m_scrollOffset(0) {
   m_scrollbar = Scrollbar::createNativeScrollbar(
-      static_cast<ScrollbarClient*>(this),
+      static_cast<ScrollableArea*>(this),
       static_cast<ScrollbarOrientation>(orientation), RegularScrollbar);
 }
 
@@ -115,7 +115,7 @@ void WebScrollbarImpl::scroll(ScrollDirection direction,
   else
     dir = horizontal ? ScrollLeft : ScrollUp;
 
-  WebCore::ScrollbarClient::scroll(
+  WebCore::ScrollableArea::scroll(
       dir, static_cast<WebCore::ScrollGranularity>(granularity), multiplier);
 }
 
@@ -226,7 +226,7 @@ bool WebScrollbarImpl::onMouseWheel(const WebInputEvent& event) {
       if (negative)
         delta *= -1;
     }
-    WebCore::ScrollbarClient::scroll(
+    WebCore::ScrollableArea::scroll(
         (m_scrollbar->orientation() == HorizontalScrollbar)
             ? WebCore::ScrollLeft
             : WebCore::ScrollUp,
@@ -271,7 +271,7 @@ bool WebScrollbarImpl::onKeyDown(const WebInputEvent& event) {
                                        &scrollGranularity)) {
     // Will return false if scroll direction wasn't compatible with this
     // scrollbar.
-    return WebCore::ScrollbarClient::scroll(scrollDirection, scrollGranularity);
+    return WebCore::ScrollableArea::scroll(scrollDirection, scrollGranularity);
   }
   return false;
 }

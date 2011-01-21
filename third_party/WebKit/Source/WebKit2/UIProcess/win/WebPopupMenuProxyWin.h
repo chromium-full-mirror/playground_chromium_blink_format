@@ -30,7 +30,7 @@
 #include "WebPopupItem.h"
 #include "WebPopupMenuProxy.h"
 #include <WebCore/Scrollbar.h>
-#include <WebCore/ScrollbarClient.h>
+#include <WebCore/ScrollableArea.h>
 
 typedef struct HWND__* HWND;
 typedef struct HDC__* HDC;
@@ -41,7 +41,7 @@ namespace WebKit {
 class WebView;
 
 class WebPopupMenuProxyWin : public WebPopupMenuProxy,
-                             private WebCore::ScrollbarClient {
+                             private WebCore::ScrollableArea {
  public:
   static PassRefPtr<WebPopupMenuProxyWin> create(
       WebView* webView,
@@ -63,8 +63,8 @@ class WebPopupMenuProxyWin : public WebPopupMenuProxy,
 
   WebCore::Scrollbar* scrollbar() const { return m_scrollbar.get(); }
 
-  // ScrollBarClient
-  virtual int scrollSize(WebCore::ScrollbarOrientation orientation) const;
+  // ScrollableArea
+  virtual int scrollSize(WebCore::ScrollbarOrientation) const;
   virtual int scrollPosition(WebCore::Scrollbar*) const;
   virtual void setScrollOffset(const WebCore::IntPoint&);
   virtual void invalidateScrollbarRect(WebCore::Scrollbar*,
@@ -76,7 +76,7 @@ class WebPopupMenuProxyWin : public WebPopupMenuProxy,
   }
 
   // NOTE: This should only be called by the overriden setScrollOffset from
-  // ScrollbarClient.
+  // ScrollableArea.
   void scrollTo(int offset);
 
   static bool registerWindowClass();

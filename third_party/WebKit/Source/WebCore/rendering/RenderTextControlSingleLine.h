@@ -158,7 +158,7 @@ class RenderTextControlSingleLine : public RenderTextControl,
   virtual void setTextFromItem(unsigned listIndex);
   virtual FontSelector* fontSelector() const;
   virtual HostWindow* hostWindow() const;
-  virtual PassRefPtr<Scrollbar> createScrollbar(ScrollbarClient*,
+  virtual PassRefPtr<Scrollbar> createScrollbar(ScrollableArea*,
                                                 ScrollbarOrientation,
                                                 ScrollbarControlSize);
 

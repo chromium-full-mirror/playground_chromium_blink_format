@@ -3190,7 +3190,7 @@ bool CSSStyleSelector::SelectorChecker::checkScrollbarPseudoClass(
       return false;
     }
     case CSSSelector::PseudoCornerPresent:
-      return scrollbar->client()->scrollbarCornerPresent();
+      return scrollbar->scrollableArea()->scrollbarCornerPresent();
     default:
       return false;
   }

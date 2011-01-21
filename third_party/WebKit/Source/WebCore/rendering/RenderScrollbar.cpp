@@ -35,19 +35,19 @@
 namespace WebCore {
 
 PassRefPtr<Scrollbar> RenderScrollbar::createCustomScrollbar(
-    ScrollbarClient* client,
+    ScrollableArea* scrollableArea,
     ScrollbarOrientation orientation,
     RenderBox* renderer,
     Frame* owningFrame) {
   return adoptRef(
-      new RenderScrollbar(client, orientation, renderer, owningFrame));
+      new RenderScrollbar(scrollableArea, orientation, renderer, owningFrame));
 }
 
-RenderScrollbar::RenderScrollbar(ScrollbarClient* client,
+RenderScrollbar::RenderScrollbar(ScrollableArea* scrollableArea,
                                  ScrollbarOrientation orientation,
                                  RenderBox* renderer,
                                  Frame* owningFrame)
-    : Scrollbar(client,
+    : Scrollbar(scrollableArea,
                 orientation,
                 RegularScrollbar,
                 RenderScrollbarTheme::renderScrollbarTheme()),
