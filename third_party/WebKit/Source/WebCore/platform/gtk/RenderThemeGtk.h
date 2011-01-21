@@ -241,6 +241,10 @@ class RenderThemeGtk : public RenderTheme {
                                 const IntRect&);
 #endif
 
+  virtual bool paintCapsLockIndicator(RenderObject*,
+                                      const PaintInfo&,
+                                      const IntRect&);
+
  private:
   void platformInit();
   static void setTextInputBorders(RenderStyle*);
