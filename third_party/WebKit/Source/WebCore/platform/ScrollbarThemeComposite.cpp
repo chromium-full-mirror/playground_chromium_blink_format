@@ -111,7 +111,7 @@ bool ScrollbarThemeComposite::paint(Scrollbar* scrollbar,
       float value =
           scrollbar->currentPos() / static_cast<float>(scrollbar->maximum());
       ScrollbarControlState s = 0;
-      if (scrollbar->client()->isActive())
+      if (scrollbar->scrollableArea()->isActive())
         s |= ActiveScrollbarState;
       if (scrollbar->enabled())
         s |= EnabledScrollbarState;
