@@ -34,7 +34,7 @@
 namespace JSC {
 
 class Heap;
-class MarkStack;
+class ConservativeSet;
 
 class MachineStackMarker {
   WTF_MAKE_NONCOPYABLE(MachineStackMarker);
@@ -43,7 +43,7 @@ class MachineStackMarker {
   MachineStackMarker(Heap*);
   ~MachineStackMarker();
 
-  void markMachineStackConservatively(MarkStack&);
+  void markMachineStackConservatively(ConservativeSet&);
 
 #if ENABLE(JSC_MULTIPLE_THREADS)
   void makeUsableFromMultipleThreads();
@@ -52,8 +52,8 @@ class MachineStackMarker {
 #endif
 
  private:
-  void markCurrentThreadConservatively(MarkStack&);
-  void markCurrentThreadConservativelyInternal(MarkStack&);
+  void markCurrentThreadConservatively(ConservativeSet&);
+  void markCurrentThreadConservativelyInternal(ConservativeSet&);
 
 #if ENABLE(JSC_MULTIPLE_THREADS)
   class Thread;
@@ -61,7 +61,7 @@ class MachineStackMarker {
   static void unregisterThread(void*);
 
   void unregisterThread();
-  void markOtherThreadConservatively(MarkStack&, Thread*);
+  void markOtherThreadConservatively(ConservativeSet&, Thread*);
 #endif
 
   Heap* m_heap;

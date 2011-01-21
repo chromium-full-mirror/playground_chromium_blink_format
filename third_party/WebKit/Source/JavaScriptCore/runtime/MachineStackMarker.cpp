@@ -191,10 +191,10 @@ void MachineStackMarker::unregisterThread() {
 #endif
 
 void NEVER_INLINE MachineStackMarker::markCurrentThreadConservativelyInternal(
-    MarkStack& markStack) {
-  m_heap->markConservatively(markStack, m_heap->globalData()->stack().current(),
+    ConservativeSet& conservativeSet) {
+  m_heap->markConservatively(conservativeSet,
+                             m_heap->globalData()->stack().current(),
                              m_heap->globalData()->stack().origin());
-  markStack.drain();
 }
 
 #if COMPILER(GCC)
@@ -203,7 +203,8 @@ void NEVER_INLINE MachineStackMarker::markCurrentThreadConservativelyInternal(
 #define REGISTER_BUFFER_ALIGNMENT
 #endif
 
-void MachineStackMarker::markCurrentThreadConservatively(MarkStack& markStack) {
+void MachineStackMarker::markCurrentThreadConservatively(
+    ConservativeSet& conservativeSet) {
   // setjmp forces volatile registers onto the stack
   jmp_buf registers REGISTER_BUFFER_ALIGNMENT;
 #if COMPILER(MSVC)
@@ -215,7 +216,7 @@ void MachineStackMarker::markCurrentThreadConservatively(MarkStack& markStack) {
 #pragma warning(pop)
 #endif
 
-  markCurrentThreadConservativelyInternal(markStack);
+  markCurrentThreadConservativelyInternal(conservativeSet);
 }
 
 #if ENABLE(JSC_MULTIPLE_THREADS)
@@ -350,8 +351,9 @@ static inline void* otherThreadStackPointer(
 #endif
 }
 
-void MachineStackMarker::markOtherThreadConservatively(MarkStack& markStack,
-                                                       Thread* thread) {
+void MachineStackMarker::markOtherThreadConservatively(
+    ConservativeSet& conservativeSet,
+    Thread* thread) {
   suspendThread(thread->platformThread);
 
   PlatformThreadRegisters regs;
@@ -359,21 +361,20 @@ void MachineStackMarker::markOtherThreadConservatively(MarkStack& markStack,
 
   // mark the thread's registers
   m_heap->markConservatively(
-      markStack, static_cast<void*>(&regs),
+      conservativeSet, static_cast<void*>(&regs),
       static_cast<void*>(reinterpret_cast<char*>(&regs) + regSize));
-  markStack.drain();
 
   void* stackPointer = otherThreadStackPointer(regs);
-  m_heap->markConservatively(markStack, stackPointer, thread->stackBase);
-  markStack.drain();
+  m_heap->markConservatively(conservativeSet, stackPointer, thread->stackBase);
 
   resumeThread(thread->platformThread);
 }
 
 #endif
 
-void MachineStackMarker::markMachineStackConservatively(MarkStack& markStack) {
-  markCurrentThreadConservatively(markStack);
+void MachineStackMarker::markMachineStackConservatively(
+    ConservativeSet& conservativeSet) {
+  markCurrentThreadConservatively(conservativeSet);
 
 #if ENABLE(JSC_MULTIPLE_THREADS)
 
@@ -392,7 +393,7 @@ void MachineStackMarker::markMachineStackConservatively(MarkStack& markStack) {
     // and since this is a shared heap, they are real locks.
     for (Thread* thread = m_registeredThreads; thread; thread = thread->next) {
       if (!pthread_equal(thread->posixThread, pthread_self()))
-        markOtherThreadConservatively(markStack, thread);
+        markOtherThreadConservatively(conservativeSet, thread);
     }
 #ifndef NDEBUG
     fastMallocAllow();

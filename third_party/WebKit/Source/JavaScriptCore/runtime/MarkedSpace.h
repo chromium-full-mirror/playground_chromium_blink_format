@@ -57,8 +57,6 @@ struct CollectorHeap {
   size_t numBlocks;
   size_t usedBlocks;
 
-  bool didShrink;
-
   CollectorBlock* collectorBlock(size_t index) const {
     return static_cast<CollectorBlock*>(blocks[index].base());
   }
@@ -89,7 +87,7 @@ class MarkedSpace {
 
   WeakGCHandle* addWeakGCHandle(JSCell*);
 
-  void markConservatively(MarkStack&, void* start, void* end);
+  void markConservatively(ConservativeSet&, void* start, void* end);
 
   static bool isNumber(JSCell*);
 
@@ -116,8 +114,6 @@ class MarkedSpace {
   void addToStatistics(Statistics&) const;
 
   void markRoots();
-
-  bool didShrink() { return m_heap.didShrink; }
 
  private:
   CollectorHeap m_heap;
