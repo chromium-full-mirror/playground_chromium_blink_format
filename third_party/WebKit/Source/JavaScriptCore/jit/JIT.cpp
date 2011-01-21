@@ -47,10 +47,6 @@ JSC::MacroAssemblerX86Common::SSE2CheckState
 #include "ResultType.h"
 #include "SamplingTool.h"
 
-#ifndef NDEBUG
-#include <stdio.h>
-#endif
-
 using namespace std;
 
 namespace JSC {
