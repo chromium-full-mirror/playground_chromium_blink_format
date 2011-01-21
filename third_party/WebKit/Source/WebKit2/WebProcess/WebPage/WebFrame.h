@@ -121,6 +121,7 @@ class WebFrame : public APIObject {
   bool allowsFollowingLink(const WebCore::KURL&) const;
 
   String provisionalURL() const;
+  String suggestedFilenameForResourceWithURL(const WebCore::KURL&) const;
 
   // Simple listener class used by plug-ins to know when frames finish or fail
   // loading.
