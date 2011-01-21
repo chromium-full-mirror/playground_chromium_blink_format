@@ -37,6 +37,7 @@ class WebGLExtension : public RefCounted<WebGLExtension> {
   enum ExtensionName {
     WebKitLoseContextName,
     OESTextureFloatName,
+    OESStandardDerivativesName,
   };
 
   virtual ~WebGLExtension();

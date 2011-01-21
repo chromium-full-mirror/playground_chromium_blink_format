@@ -43,7 +43,8 @@ class ANGLEWebKitBridge {
   ANGLEWebKitBridge();
   ~ANGLEWebKitBridge();
 
-  void setResources(ShBuiltInResources resources) { m_resources = resources; }
+  ShBuiltInResources getResources() { return m_resources; }
+  void setResources(ShBuiltInResources);
 
   bool validateShaderSource(const char* shaderSource,
                             ANGLEShaderType shaderType,
@@ -51,6 +52,8 @@ class ANGLEWebKitBridge {
                             String& shaderValidationLog);
 
  private:
+  void cleanupCompilers();
+
   bool builtCompilers;
 
   ShHandle m_fragmentCompiler;

@@ -1014,6 +1014,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   } ShaderSourceEntry;
   HashMap<Platform3DObject, ShaderSourceEntry> m_shaderSourceMap;
 
+  friend class Extensions3DOpenGL;
   ANGLEWebKitBridge m_compiler;
 
   OwnPtr<Extensions3DOpenGL> m_extensions;
