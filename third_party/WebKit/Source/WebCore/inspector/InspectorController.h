@@ -131,6 +131,7 @@ class InspectorController {
   bool enabled() const;
 
   Page* inspectedPage() const { return m_inspectedPage; }
+  KURL inspectedURL() const;
   void reloadPage();
 
   void restoreInspectorStateFromCookie(const String& inspectorCookie);
@@ -274,7 +275,7 @@ class InspectorController {
   bool debuggerEnabled() const { return m_debuggerAgent; }
   void resume();
 
-  void setStickyBreakpoints(PassRefPtr<InspectorObject> breakpoints);
+  void setAllBrowserBreakpoints(PassRefPtr<InspectorObject>);
 #endif
 
   // Generic code called from custom implementations.
@@ -319,8 +320,6 @@ class InspectorController {
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   void toggleRecordButton(bool);
-  void restoreStickyBreakpoints();
-  void restoreStickyBreakpoint(PassRefPtr<InspectorObject> breakpoint);
 #endif
 
   PassRefPtr<InspectorObject> buildObjectForCookie(const Cookie&);

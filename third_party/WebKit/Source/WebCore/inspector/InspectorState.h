@@ -49,7 +49,7 @@ class InspectorState {
     searchingForNode,
     consoleMessagesEnabled,
     userInitiatedProfiling,
-    stickyBreakpoints,
+    browserBreakpoints,
     resourceAgentEnabled,
     lastPropertyId
   };
