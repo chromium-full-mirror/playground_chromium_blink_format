@@ -90,6 +90,8 @@ void InspectorProfilerAgent::addProfileFinishedMessageToConsole(
     PassRefPtr<ScriptProfile> prpProfile,
     unsigned lineNumber,
     const String& sourceURL) {
+  if (!m_frontend)
+    return;
   RefPtr<ScriptProfile> profile = prpProfile;
   String title = profile->title();
   String message = makeString("Profile \"webkit-profile://", CPUProfileType,
@@ -104,6 +106,8 @@ void InspectorProfilerAgent::addStartProfilingMessageToConsole(
     const String& title,
     unsigned lineNumber,
     const String& sourceURL) {
+  if (!m_frontend)
+    return;
   String message =
       makeString("Profile \"webkit-profile://", CPUProfileType, '/',
                  encodeWithURLEscapeSequences(title), "#0\" started.");
