@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2010, 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -40,6 +40,8 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+typedef void (*WKPageCallback)(WKPageRef page, const void* clientInfo);
 
 // FrameLoad Client
 typedef void (*WKPageDidStartProvisionalLoadForFrameCallback)(
@@ -124,28 +126,6 @@ typedef void (*WKPageDidReceiveAuthenticationChallengeInFrameCallback)(
     WKAuthenticationChallengeRef authenticationChallenge,
     const void* clientInfo);
 
-// Progress Client
-typedef void (*WKPageDidStartProgressCallback)(WKPageRef page,
-                                               const void* clientInfo);
-typedef void (*WKPageDidChangeProgressCallback)(WKPageRef page,
-                                                const void* clientInfo);
-typedef void (*WKPageDidFinishProgressCallback)(WKPageRef page,
-                                                const void* clientInfo);
-
-// WebProcess Client
-// FIXME: These three functions should not be part of this client.
-typedef void (*WKPageProcessDidBecomeUnresponsiveCallback)(
-    WKPageRef page,
-    const void* clientInfo);
-typedef void (*WKPageProcessDidBecomeResponsiveCallback)(
-    WKPageRef page,
-    const void* clientInfo);
-typedef void (*WKPageProcessDidCrashCallback)(WKPageRef page,
-                                              const void* clientInfo);
-
-typedef void (*WKPageDidChangeBackForwardListCallback)(WKPageRef page,
-                                                       const void* clientInfo);
-
 struct WKPageLoaderClient {
   int version;
   const void* clientInfo;
@@ -174,16 +154,16 @@ struct WKPageLoaderClient {
       didReceiveAuthenticationChallengeInFrame;
 
   // FIXME: Move to progress client.
-  WKPageDidStartProgressCallback didStartProgress;
-  WKPageDidChangeProgressCallback didChangeProgress;
-  WKPageDidFinishProgressCallback didFinishProgress;
+  WKPageCallback didStartProgress;
+  WKPageCallback didChangeProgress;
+  WKPageCallback didFinishProgress;
 
   // FIXME: These three functions should not be part of this client.
-  WKPageProcessDidBecomeUnresponsiveCallback processDidBecomeUnresponsive;
-  WKPageProcessDidBecomeResponsiveCallback processDidBecomeResponsive;
-  WKPageProcessDidCrashCallback processDidCrash;
+  WKPageCallback processDidBecomeUnresponsive;
+  WKPageCallback processDidBecomeResponsive;
+  WKPageCallback processDidCrash;
 
-  WKPageDidChangeBackForwardListCallback didChangeBackForwardList;
+  WKPageCallback didChangeBackForwardList;
 };
 typedef struct WKPageLoaderClient WKPageLoaderClient;
 
@@ -297,8 +277,6 @@ typedef WKPageRef (*WKPageCreateNewPageCallback)(WKPageRef page,
                                                  WKEventModifiers modifiers,
                                                  WKEventMouseButton mouseButton,
                                                  const void* clientInfo);
-typedef void (*WKPageShowPageCallback)(WKPageRef page, const void* clientInfo);
-typedef void (*WKPageCloseCallback)(WKPageRef page, const void* clientInfo);
 typedef void (*WKPageRunJavaScriptAlertCallback)(WKPageRef page,
                                                  WKStringRef alertText,
                                                  WKFrameRef frame,
@@ -359,8 +337,6 @@ typedef bool (*WKPageRunBeforeUnloadConfirmPanelCallback)(
     WKStringRef message,
     WKFrameRef frame,
     const void* clientInfo);
-typedef void (*WKPageDidDrawCallback)(WKPageRef page, const void* clientInfo);
-typedef void (*WKPageDidScrollCallback)(WKPageRef page, const void* clientInfo);
 typedef unsigned long long (*WKPageExceededDatabaseQuotaCallback)(
     WKPageRef page,
     WKFrameRef frame,
@@ -405,8 +381,8 @@ struct WKPageUIClient {
   int version;
   const void* clientInfo;
   WKPageCreateNewPageCallback createNewPage;
-  WKPageShowPageCallback showPage;
-  WKPageCloseCallback close;
+  WKPageCallback showPage;
+  WKPageCallback close;
   WKPageRunJavaScriptAlertCallback runJavaScriptAlert;
   WKPageRunJavaScriptConfirmCallback runJavaScriptConfirm;
   WKPageRunJavaScriptPromptCallback runJavaScriptPrompt;
@@ -425,8 +401,8 @@ struct WKPageUIClient {
   WKPageGetWindowFrameCallback getWindowFrame;
   WKPageSetWindowFrameCallback setWindowFrame;
   WKPageRunBeforeUnloadConfirmPanelCallback runBeforeUnloadConfirmPanel;
-  WKPageDidDrawCallback didDraw;
-  WKPageDidScrollCallback pageDidScroll;
+  WKPageCallback didDraw;
+  WKPageCallback pageDidScroll;
   WKPageExceededDatabaseQuotaCallback exceededDatabaseQuota;
   WKPageRunOpenPanelCallback runOpenPanel;
   WKPageDecidePolicyForGeolocationPermissionRequestCallback
@@ -436,6 +412,7 @@ struct WKPageUIClient {
   WKPageDrawHeaderCallback drawHeader;
   WKPageDrawFooterCallback drawFooter;
   WKPagePrintFrameCallback printFrame;
+  WKPageCallback runModal;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 

@@ -106,17 +106,21 @@ static bool runBeforeUnloadConfirmPanel(WKPageRef page,
   return true;
 }
 
+void TestController::runModal(WKPageRef page, const void* clientInfo) {
+  runModal(static_cast<PlatformWebView*>(const_cast<void*>(clientInfo)));
+}
+
 static void closeOtherPage(WKPageRef page, const void* clientInfo) {
   WKPageClose(page);
   const PlatformWebView* view = static_cast<const PlatformWebView*>(clientInfo);
   delete view;
 }
 
-static WKPageRef createOtherPage(WKPageRef oldPage,
-                                 WKDictionaryRef,
-                                 WKEventModifiers,
-                                 WKEventMouseButton,
-                                 const void*) {
+WKPageRef TestController::createOtherPage(WKPageRef oldPage,
+                                          WKDictionaryRef,
+                                          WKEventModifiers,
+                                          WKEventMouseButton,
+                                          const void*) {
   PlatformWebView* view = new PlatformWebView(WKPageGetContext(oldPage),
                                               WKPageGetPageGroup(oldPage));
   WKPageRef newPage = view->page();
@@ -157,6 +161,7 @@ static WKPageRef createOtherPage(WKPageRef oldPage,
       0,  // drawHeader
       0,  // drawFooter
       0,  // printFrame
+      runModal,
   };
   WKPageSetPageUIClient(newPage, &otherPageUIClient);
 
@@ -268,6 +273,7 @@ void TestController::initialize(int argc, const char* argv[]) {
       0,  // drawHeader
       0,  // drawFooter
       0,  // printFrame
+      0,  // runModal
   };
   WKPageSetPageUIClient(m_mainWebView->page(), &pageUIClient);
 
