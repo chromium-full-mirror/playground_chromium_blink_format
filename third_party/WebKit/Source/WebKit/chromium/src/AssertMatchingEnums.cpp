@@ -80,7 +80,7 @@
 #include <wtf/text/StringImpl.h>
 
 #if OS(DARWIN)
-#include "ChromiumBridge.h"
+#include "PlatformBridge.h"
 #include "mac/WebThemeEngine.h"
 #endif
 
@@ -554,26 +554,26 @@ COMPILE_ASSERT_MATCHING_ENUM(WebGeolocationError::ErrorPositionUnavailable,
 
 #if OS(DARWIN)
 COMPILE_ASSERT_MATCHING_ENUM(WebThemeEngine::StateDisabled,
-                             ChromiumBridge::StateDisabled);
+                             PlatformBridge::StateDisabled);
 COMPILE_ASSERT_MATCHING_ENUM(WebThemeEngine::StateInactive,
-                             ChromiumBridge::StateInactive);
+                             PlatformBridge::StateInactive);
 COMPILE_ASSERT_MATCHING_ENUM(WebThemeEngine::StateActive,
-                             ChromiumBridge::StateActive);
+                             PlatformBridge::StateActive);
 COMPILE_ASSERT_MATCHING_ENUM(WebThemeEngine::StatePressed,
-                             ChromiumBridge::StatePressed);
+                             PlatformBridge::StatePressed);
 
 COMPILE_ASSERT_MATCHING_ENUM(WebThemeEngine::SizeRegular,
-                             ChromiumBridge::SizeRegular);
+                             PlatformBridge::SizeRegular);
 COMPILE_ASSERT_MATCHING_ENUM(WebThemeEngine::SizeSmall,
-                             ChromiumBridge::SizeSmall);
+                             PlatformBridge::SizeSmall);
 
 COMPILE_ASSERT_MATCHING_ENUM(WebThemeEngine::ScrollbarOrientationHorizontal,
-                             ChromiumBridge::ScrollbarOrientationHorizontal);
+                             PlatformBridge::ScrollbarOrientationHorizontal);
 COMPILE_ASSERT_MATCHING_ENUM(WebThemeEngine::ScrollbarOrientationVertical,
-                             ChromiumBridge::ScrollbarOrientationVertical);
+                             PlatformBridge::ScrollbarOrientationVertical);
 
 COMPILE_ASSERT_MATCHING_ENUM(WebThemeEngine::ScrollbarParentScrollView,
-                             ChromiumBridge::ScrollbarParentScrollView);
+                             PlatformBridge::ScrollbarParentScrollView);
 COMPILE_ASSERT_MATCHING_ENUM(WebThemeEngine::ScrollbarParentRenderLayer,
-                             ChromiumBridge::ScrollbarParentRenderLayer);
+                             PlatformBridge::ScrollbarParentRenderLayer);
 #endif

@@ -30,8 +30,8 @@
 #include <windows.h>
 #include <vsstyle.h>
 
-#include "ChromiumBridge.h"
 #include "GraphicsContext.h"
+#include "PlatformBridge.h"
 #include "PlatformContextSkia.h"
 #include "PlatformMouseEvent.h"
 #include "Scrollbar.h"
@@ -60,7 +60,7 @@ int ScrollbarThemeChromiumWin::scrollbarThickness(
     ScrollbarControlSize controlSize) {
   static int thickness;
   if (!thickness) {
-    if (ChromiumBridge::layoutTestMode())
+    if (PlatformBridge::layoutTestMode())
       return kMacScrollbarSize[controlSize];
     thickness = GetSystemMetrics(SM_CXVSCROLL);
   }
@@ -105,7 +105,7 @@ void ScrollbarThemeChromiumWin::paintTrackPiece(GraphicsContext* gc,
   IntRect alignRect = trackRect(scrollbar, false);
 
   // Draw the track area before/after the thumb on the scroll bar.
-  ChromiumBridge::paintScrollbarTrack(
+  PlatformBridge::paintScrollbarTrack(
       gc, partId, getThemeState(scrollbar, partType),
       getClassicThemeState(scrollbar, partType), rect, alignRect);
 }
@@ -123,7 +123,7 @@ void ScrollbarThemeChromiumWin::paintButton(GraphicsContext* gc,
     partId = horz ? DFCS_SCROLLRIGHT : DFCS_SCROLLDOWN;
 
   // Draw the thumb (the box you drag in the scroll bar to scroll).
-  ChromiumBridge::paintScrollbarArrow(
+  PlatformBridge::paintScrollbarArrow(
       gc, getThemeArrowState(scrollbar, part),
       partId | getClassicThemeState(scrollbar, part), rect);
 }
@@ -134,13 +134,13 @@ void ScrollbarThemeChromiumWin::paintThumb(GraphicsContext* gc,
   bool horz = scrollbar->orientation() == HorizontalScrollbar;
 
   // Draw the thumb (the box you drag in the scroll bar to scroll).
-  ChromiumBridge::paintScrollbarThumb(
+  PlatformBridge::paintScrollbarThumb(
       gc, horz ? SBP_THUMBBTNHORZ : SBP_THUMBBTNVERT,
       getThemeState(scrollbar, ThumbPart),
       getClassicThemeState(scrollbar, ThumbPart), rect);
 
   // Draw the gripper (the three little lines on the thumb).
-  ChromiumBridge::paintScrollbarThumb(
+  PlatformBridge::paintScrollbarThumb(
       gc, horz ? SBP_GRIPPERHORZ : SBP_GRIPPERVERT,
       getThemeState(scrollbar, ThumbPart),
       getClassicThemeState(scrollbar, ThumbPart), rect);
@@ -264,7 +264,7 @@ IntSize ScrollbarThemeChromiumWin::buttonSize(Scrollbar* scrollbar) {
   // preserving this hack avoids having to rebaseline pixel tests.
   const int kLayoutTestModeGirth = 17;
   int girth =
-      ChromiumBridge::layoutTestMode() ? kLayoutTestModeGirth : thickness;
+      PlatformBridge::layoutTestMode() ? kLayoutTestModeGirth : thickness;
 
   if (scrollbar->orientation() == HorizontalScrollbar) {
     int width = scrollbar->width() < 2 * girth ? scrollbar->width() / 2 : girth;
