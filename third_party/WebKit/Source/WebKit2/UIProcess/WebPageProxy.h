@@ -559,6 +559,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void didChangeViewportData(const WebCore::ViewportArguments&);
   void pageDidScroll();
   void runOpenPanel(uint64_t frameID, const WebOpenPanelParameters::Data&);
+  void printFrame(uint64_t frameID);
   void exceededDatabaseQuota(uint64_t frameID,
                              const String& originIdentifier,
                              const String& databaseName,

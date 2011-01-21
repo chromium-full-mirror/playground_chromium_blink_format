@@ -414,7 +414,8 @@ QWKPage::QWKPage(QWKContext* context) : d(new QWKPagePrivate(this, context)) {
       0, /* headerHeight */
       0, /* footerHeight */
       0, /* drawHeader */
-      0  /* drawFooter */
+      0, /* drawFooter */
+      0  /* printFrame */
   };
   WKPageSetPageUIClient(pageRef(), &uiClient);
 }
