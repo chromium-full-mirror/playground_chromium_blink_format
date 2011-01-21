@@ -220,6 +220,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   }
 
   void stopLoading();
+  void stopLoadingFrame(uint64_t frameID);
   void setDefersLoading(bool deferLoading);
 
 #if USE(ACCELERATED_COMPOSITING)

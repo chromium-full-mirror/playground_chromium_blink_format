@@ -87,6 +87,8 @@ class WebFrameProxy : public APIObject {
 
   LoadState loadState() const { return m_loadState; }
 
+  void stopLoading() const;
+
   const String& url() const { return m_url; }
   const String& provisionalURL() const { return m_provisionalURL; }
 
