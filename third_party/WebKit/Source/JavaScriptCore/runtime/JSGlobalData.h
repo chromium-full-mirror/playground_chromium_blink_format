@@ -35,7 +35,6 @@
 #include "ExecutableAllocator.h"
 #include "JITStubs.h"
 #include "JSValue.h"
-#include "MarkStack.h"
 #include "NumericStrings.h"
 #include "SmallStrings.h"
 #include "Terminator.h"
@@ -213,8 +212,6 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   HashSet<JSObject*> stringRecursionCheckVisitedObjects;
 
   Stringifier* firstStringifierToMark;
-
-  MarkStack markStack;
 
   double cachedUTCOffset;
   DSTOffsetCache dstOffsetCache;
