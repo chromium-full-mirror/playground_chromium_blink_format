@@ -259,7 +259,12 @@ class InspectorController {
                         WebCore::Settings*) const;
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
+  void addProfile(PassRefPtr<ScriptProfile>,
+                  unsigned lineNumber,
+                  const String& sourceURL);
   bool isRecordingUserInitiatedProfile() const;
+  String getCurrentUserInitiatedProfileName(
+      bool incrementProfileNumber = false);
   void startProfiling() { startUserInitiatedProfiling(); }
   void startUserInitiatedProfiling();
   void stopProfiling() { stopUserInitiatedProfiling(); }
