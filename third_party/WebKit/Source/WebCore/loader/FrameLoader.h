@@ -150,7 +150,8 @@ class FrameLoader {
   bool canHandleRequest(const ResourceRequest&);
 
   // Also not cool.
-  void stopAllLoaders(DatabasePolicy = DatabasePolicyStop);
+  void stopAllLoaders(DatabasePolicy = DatabasePolicyStop,
+                      ClearProvisionalItemPolicy = ShouldClearProvisionalItem);
   void stopForUserCancel(bool deferCheckLoadComplete = false);
 
   bool isLoadingMainResource() const { return m_isLoadingMainResource; }
@@ -414,7 +415,7 @@ class FrameLoader {
                                bool cookiePolicyURLFromRequest);
 
   // Also not cool.
-  void stopLoadingSubframes();
+  void stopLoadingSubframes(DatabasePolicy, ClearProvisionalItemPolicy);
 
   void clearProvisionalLoad();
   void markLoadComplete();

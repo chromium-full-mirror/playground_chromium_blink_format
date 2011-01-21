@@ -84,6 +84,11 @@ enum DatabasePolicy {
   DatabasePolicyContinue
 };
 
+enum ClearProvisionalItemPolicy {
+  ShouldClearProvisionalItem,
+  ShouldNotClearProvisionalItem
+};
+
 enum ObjectContentType {
   ObjectContentNone,
   ObjectContentImage,
