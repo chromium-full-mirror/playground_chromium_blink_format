@@ -46,7 +46,7 @@ void JSInt8Array::indexSetter(JSC::ExecState* exec,
 JSC::JSValue toJS(JSC::ExecState* exec,
                   JSDOMGlobalObject* globalObject,
                   Int8Array* object) {
-  return getDOMObjectWrapper<JSInt8Array>(exec, globalObject, object);
+  return toJSArrayBufferView<JSInt8Array>(exec, globalObject, object);
 }
 
 JSC::JSValue JSInt8Array::set(JSC::ExecState* exec) {
