@@ -52,6 +52,8 @@ class BackingStore {
                                          WebPageProxy*);
   ~BackingStore();
 
+  const WebCore::IntSize& size() const { return m_size; }
+
 #if PLATFORM(MAC)
   typedef CGContextRef PlatformGraphicsContext;
 #endif
