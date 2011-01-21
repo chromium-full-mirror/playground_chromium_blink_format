@@ -847,7 +847,7 @@ void WebChromeClient::attachRootGraphicsLayer(Frame* frame,
 }
 
 void WebChromeClient::scheduleCompositingLayerSync() {
-  m_webView->scheduleCompositingLayerSync();
+  m_webView->flushPendingGraphicsLayerChangesSoon();
 }
 
 #endif

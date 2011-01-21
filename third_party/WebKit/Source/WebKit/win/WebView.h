@@ -964,7 +964,7 @@ class WebView : public IWebView,
   void downloadURL(const WebCore::KURL&);
 
 #if USE(ACCELERATED_COMPOSITING)
-  void scheduleCompositingLayerSync();
+  void flushPendingGraphicsLayerChangesSoon();
   void setRootChildLayer(WebCore::GraphicsLayer*);
 #endif
 
@@ -1021,7 +1021,7 @@ class WebView : public IWebView,
 
   // WKCACFLayerRendererClient
   virtual bool shouldRender() const;
-  virtual void syncCompositingState();
+  virtual void flushPendingGraphicsLayerChanges();
 #endif
 
  protected:
