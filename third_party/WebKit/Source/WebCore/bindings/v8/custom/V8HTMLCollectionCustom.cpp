@@ -59,8 +59,11 @@ static v8::Handle<v8::Value> getItem(HTMLCollection* collection,
                                      v8::Handle<v8::Value> argument) {
   v8::Local<v8::Uint32> index = argument->ToArrayIndex();
   if (index.IsEmpty()) {
+    v8::Local<v8::String> asString = argument->ToString();
+    if (asString.IsEmpty())
+      return v8::Handle<v8::Value>();
     v8::Handle<v8::Value> result =
-        getNamedItems(collection, toWebCoreString(argument->ToString()));
+        getNamedItems(collection, toWebCoreString(asString));
 
     if (result.IsEmpty())
       return v8::Undefined();
