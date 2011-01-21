@@ -154,6 +154,7 @@ class TransformAnimationValue : public AnimationValue {
 // which can be inferred from the property.
 class KeyframeValueList {
   WTF_MAKE_NONCOPYABLE(KeyframeValueList);
+  WTF_MAKE_FAST_ALLOCATED;
 
  public:
   KeyframeValueList(AnimatedPropertyID property) : m_property(property) {}
@@ -177,6 +178,9 @@ class KeyframeValueList {
 // which may have associated transformation and animations.
 
 class GraphicsLayer {
+  WTF_MAKE_NONCOPYABLE(GraphicsLayer);
+  WTF_MAKE_FAST_ALLOCATED;
+
  public:
   static PassOwnPtr<GraphicsLayer> create(GraphicsLayerClient*);
 
