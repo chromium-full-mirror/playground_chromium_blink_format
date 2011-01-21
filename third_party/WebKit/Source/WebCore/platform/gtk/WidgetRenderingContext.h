@@ -73,6 +73,13 @@ class WidgetRenderingContext {
                       GtkStateType,
                       GtkShadowType,
                       const gchar*);
+  void gtkPaintArrow(const IntRect&,
+                     GtkWidget*,
+                     GtkStateType,
+                     GtkShadowType,
+                     int arrowDirection,
+                     const gchar*);
+  void gtkPaintVLine(const IntRect&, GtkWidget*, GtkStateType, const gchar*);
 
  private:
   GraphicsContext* m_graphicsContext;

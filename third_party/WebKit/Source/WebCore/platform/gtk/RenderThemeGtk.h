@@ -253,6 +253,7 @@ class RenderThemeGtk : public RenderTheme {
                                   gint direction,
                                   gint state,
                                   gint iconSize);
+  static double getScreenDPI();
 
 #if ENABLE(VIDEO)
   bool paintMediaButton(RenderObject*,
@@ -280,7 +281,16 @@ class RenderThemeGtk : public RenderTheme {
                          GraphicsContext*,
                          const IntRect&,
                          int flags = 0);
+  void refreshComboBoxChildren() const;
+  void getComboBoxPadding(RenderStyle*,
+                          int& left,
+                          int& top,
+                          int& right,
+                          int& bottom) const;
+  int getComboBoxSeparatorWidth() const;
+  int comboBoxArrowSize(RenderStyle*) const;
   GtkThemeParts m_themeParts;
+
   GtkWidget* gtkButton() const;
   GtkWidget* gtkEntry() const;
   GtkWidget* gtkTreeView() const;
@@ -290,6 +300,10 @@ class RenderThemeGtk : public RenderTheme {
   GtkWidget* gtkRadioButton() const;
   GtkWidget* gtkCheckButton() const;
   GtkWidget* gtkProgressBar() const;
+  GtkWidget* gtkComboBox() const;
+  GtkWidget* gtkComboBoxButton() const;
+  GtkWidget* gtkComboBoxArrow() const;
+  GtkWidget* gtkComboBoxSeparator() const;
 
   mutable GtkWidget* m_gtkWindow;
   mutable GtkWidget* m_gtkContainer;
@@ -301,7 +315,10 @@ class RenderThemeGtk : public RenderTheme {
   mutable GtkWidget* m_gtkRadioButton;
   mutable GtkWidget* m_gtkCheckButton;
   mutable GtkWidget* m_gtkProgressBar;
-
+  mutable GtkWidget* m_gtkComboBox;
+  mutable GtkWidget* m_gtkComboBoxButton;
+  mutable GtkWidget* m_gtkComboBoxArrow;
+  mutable GtkWidget* m_gtkComboBoxSeparator;
   bool m_themePartsHaveRGBAColormap;
   friend class WidgetRenderingContext;
 #endif
