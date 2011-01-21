@@ -125,6 +125,10 @@ class WebFrameClient {
     return enabledPerSettings;
   }
 
+  // Notifies the client that continuous spell checking has been enabled or
+  // disabled.
+  virtual void didToggleContinuousSpellChecking(WebFrame*) {}
+
   // Load commands -------------------------------------------------------
 
   // The client should handle the navigation externally.
