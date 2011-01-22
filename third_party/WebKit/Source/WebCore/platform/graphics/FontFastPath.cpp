@@ -272,7 +272,7 @@ int Font::emphasisMarkAscent(const AtomicString& mark) const {
   if (!markFontData)
     return 0;
 
-  return markFontData->ascent();
+  return markFontData->fontMetrics().ascent();
 }
 
 int Font::emphasisMarkDescent(const AtomicString& mark) const {
@@ -285,7 +285,7 @@ int Font::emphasisMarkDescent(const AtomicString& mark) const {
   if (!markFontData)
     return 0;
 
-  return markFontData->descent();
+  return markFontData->fontMetrics().descent();
 }
 
 int Font::emphasisMarkHeight(const AtomicString& mark) const {
@@ -298,7 +298,7 @@ int Font::emphasisMarkHeight(const AtomicString& mark) const {
   if (!markFontData)
     return 0;
 
-  return markFontData->height();
+  return markFontData->fontMetrics().height();
 }
 
 float Font::getGlyphsAndAdvancesForSimpleText(
@@ -462,10 +462,12 @@ float Font::floatWidthForSimpleText(
   it.advance(run.length(), glyphBuffer);
 
   if (glyphOverflow) {
-    glyphOverflow->top = max<int>(glyphOverflow->top,
-                                  ceilf(-it.minGlyphBoundingBoxY()) - ascent());
-    glyphOverflow->bottom = max<int>(
-        glyphOverflow->bottom, ceilf(it.maxGlyphBoundingBoxY()) - descent());
+    glyphOverflow->top =
+        max<int>(glyphOverflow->top,
+                 ceilf(-it.minGlyphBoundingBoxY()) - fontMetrics().ascent());
+    glyphOverflow->bottom =
+        max<int>(glyphOverflow->bottom,
+                 ceilf(it.maxGlyphBoundingBoxY()) - fontMetrics().descent());
     glyphOverflow->left = ceilf(it.firstGlyphOverflow());
     glyphOverflow->right = ceilf(it.lastGlyphOverflow());
   }

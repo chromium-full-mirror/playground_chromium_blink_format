@@ -49,7 +49,8 @@ void WebPopupMenu::setUpPlatformData(const WebCore::IntRect& pageCoordinates,
   data.m_clientPaddingRight = m_popupClient->clientPaddingRight();
   data.m_clientInsetLeft = m_popupClient->clientInsetLeft();
   data.m_clientInsetRight = m_popupClient->clientInsetRight();
-  data.m_itemHeight = m_popupClient->menuStyle().font().height() + 1;
+  data.m_itemHeight =
+      m_popupClient->menuStyle().font().fontMetrics().height() + 1;
 
   int popupWidth = 0;
   for (size_t i = 0; i < itemCount; ++i) {
@@ -161,8 +162,8 @@ void WebPopupMenu::setUpPlatformData(const WebCore::IntRect& pageCoordinates,
       if (RenderTheme::defaultTheme()->popupOptionSupportsTextIndent() &&
           itemStyle.textDirection() == LTR)
         textX += itemStyle.textIndent().calcMinValue(itemRect.width());
-      int textY = itemRect.y() + itemFont.ascent() +
-                  (itemRect.height() - itemFont.height()) / 2;
+      int textY = itemRect.y() + itemFont.fontMetrics().ascent() +
+                  (itemRect.height() - itemFont.fontMetrics().height()) / 2;
 
       notSelectedBackingStoreContext->drawBidiText(itemFont, textRun,
                                                    IntPoint(textX, textY));

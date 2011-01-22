@@ -5847,9 +5847,11 @@ int RenderBlock::baselinePosition(FontBaseline baselineType,
                                        linePositionMode);
   }
 
-  const Font& f = style(firstLine)->font();
-  return f.ascent(baselineType) +
-         (lineHeight(firstLine, direction, linePositionMode) - f.height()) / 2;
+  const FontMetrics& fontMetrics = style(firstLine)->fontMetrics();
+  return fontMetrics.ascent(baselineType) +
+         (lineHeight(firstLine, direction, linePositionMode) -
+          fontMetrics.height()) /
+             2;
 }
 
 int RenderBlock::firstLineBoxBaseline() const {
@@ -5859,7 +5861,7 @@ int RenderBlock::firstLineBoxBaseline() const {
   if (childrenInline()) {
     if (firstLineBox())
       return firstLineBox()->logicalTop() +
-             style(true)->font().ascent(firstRootBox()->baselineType());
+             style(true)->fontMetrics().ascent(firstRootBox()->baselineType());
     else
       return -1;
   } else {
@@ -5886,10 +5888,10 @@ int RenderBlock::lastLineBoxBaseline() const {
 
   if (childrenInline()) {
     if (!firstLineBox() && hasLineIfEmpty()) {
-      const Font& f = firstLineStyle()->font();
-      return f.ascent() +
+      const FontMetrics& fontMetrics = firstLineStyle()->fontMetrics();
+      return fontMetrics.ascent() +
              (lineHeight(true, lineDirection, PositionOfInteriorLineBoxes) -
-              f.height()) /
+              fontMetrics.height()) /
                  2 +
              (lineDirection == HorizontalLine ? borderTop() + paddingTop()
                                               : borderRight() + paddingRight());
@@ -5897,7 +5899,7 @@ int RenderBlock::lastLineBoxBaseline() const {
     if (lastLineBox())
       return lastLineBox()->logicalTop() +
              style(lastLineBox() == firstLineBox())
-                 ->font()
+                 ->fontMetrics()
                  .ascent(lastRootBox()->baselineType());
     return -1;
   } else {
@@ -5913,10 +5915,10 @@ int RenderBlock::lastLineBoxBaseline() const {
       }
     }
     if (!haveNormalFlowChild && hasLineIfEmpty()) {
-      const Font& f = firstLineStyle()->font();
-      return f.ascent() +
+      const FontMetrics& fontMetrics = firstLineStyle()->fontMetrics();
+      return fontMetrics.ascent() +
              (lineHeight(true, lineDirection, PositionOfInteriorLineBoxes) -
-              f.height()) /
+              fontMetrics.height()) /
                  2 +
              (lineDirection == HorizontalLine ? borderTop() + paddingTop()
                                               : borderRight() + paddingRight());

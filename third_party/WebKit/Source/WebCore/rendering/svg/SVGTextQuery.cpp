@@ -501,7 +501,7 @@ static inline void calculateGlyphBoundaries(SVGTextQuery::Data* queryData,
                                             FloatRect& extent) {
   extent.setLocation(FloatPoint(
       fragment.x,
-      fragment.y - queryData->textRenderer->style()->font().ascent()));
+      fragment.y - queryData->textRenderer->style()->fontMetrics().ascent()));
 
   if (startPosition) {
     SVGTextMetrics metrics = SVGTextMetrics::measureCharacterRange(

@@ -1274,9 +1274,11 @@ static int baselinePositionForAccessibilityRenderObject(
   // is not the
   // baseline of the underlying RenderObject, but of the
   // AccessibilityRenderObject.
-  const Font& f = renderObject->firstLineStyle()->font();
-  return f.ascent() +
-         (renderObject->firstLineStyle()->computedLineHeight() - f.height()) /
+  const FontMetrics& fontMetrics =
+      renderObject->firstLineStyle()->fontMetrics();
+  return fontMetrics.ascent() +
+         (renderObject->firstLineStyle()->computedLineHeight() -
+          fontMetrics.height()) /
              2;
 }
 

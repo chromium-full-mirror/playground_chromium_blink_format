@@ -698,7 +698,7 @@ void RenderTextControl::paintPlaceholder(PaintInfo& paintInfo, int tx, int ty) {
   if (textRenderer) {
     IntPoint textPoint;
     textPoint.setY(ty + textBlockInsetTop() +
-                   placeholderStyle->font().ascent());
+                   placeholderStyle->fontMetrics().ascent());
     if (placeholderStyle->isLeftToRightDirection())
       textPoint.setX(tx + textBlockInsetLeft());
     else

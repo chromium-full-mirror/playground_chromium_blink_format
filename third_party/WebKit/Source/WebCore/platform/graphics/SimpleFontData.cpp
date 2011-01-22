@@ -52,7 +52,6 @@ SimpleFontData::SimpleFontData(const FontPlatformData& platformData,
                                bool isLoading)
     : m_maxCharWidth(-1),
       m_avgCharWidth(-1),
-      m_unitsPerEm(defaultUnitsPerEm),
       m_orientation(platformData.orientation()),
       m_platformData(platformData),
       m_treatAsFixedPitch(false),
@@ -77,17 +76,22 @@ SimpleFontData::SimpleFontData(PassOwnPtr<SVGFontData> svgFontData,
       m_isLoading(false),
       m_isBrokenIdeographFont(false) {
   SVGFontFaceElement* svgFontFaceElement = m_svgFontData->svgFontFaceElement();
-  m_unitsPerEm = svgFontFaceElement->unitsPerEm();
+  unsigned unitsPerEm = svgFontFaceElement->unitsPerEm();
 
-  double scale = size;
-  if (m_unitsPerEm)
-    scale /= m_unitsPerEm;
+  float scale = size;
+  if (unitsPerEm)
+    scale /= unitsPerEm;
 
-  m_ascent = static_cast<int>(svgFontFaceElement->ascent() * scale);
-  m_descent = static_cast<int>(svgFontFaceElement->descent() * scale);
-  m_xHeight = static_cast<int>(svgFontFaceElement->xHeight() * scale);
-  m_lineGap = 0.1f * size;
-  m_lineSpacing = m_ascent + m_descent + m_lineGap;
+  // FIXME: Use floating-point metrics, now that they're exposed!
+  int xHeight = static_cast<int>(svgFontFaceElement->xHeight() * scale);
+  int ascent = static_cast<int>(svgFontFaceElement->ascent() * scale);
+  int descent = static_cast<int>(svgFontFaceElement->descent() * scale);
+  int lineGap = static_cast<int>(0.1f * size);
+  m_fontMetrics.setUnitsPerEm(unitsPerEm);
+  m_fontMetrics.setAscent(ascent);
+  m_fontMetrics.setDescent(descent);
+  m_fontMetrics.setLineGap(lineGap);
+  m_fontMetrics.setXHeight(xHeight);
 
   SVGFontElement* associatedFontElement =
       svgFontFaceElement->associatedFontElement();
@@ -97,7 +101,7 @@ SimpleFontData::SimpleFontData(PassOwnPtr<SVGFontData> svgFontData,
                                                       spaceGlyphs);
   m_spaceWidth =
       spaceGlyphs.isEmpty()
-          ? m_xHeight
+          ? xHeight
           : static_cast<float>(spaceGlyphs.first().horizontalAdvanceX * scale);
 
   Vector<SVGGlyphIdentifier> numeralZeroGlyphs;
@@ -113,7 +117,7 @@ SimpleFontData::SimpleFontData(PassOwnPtr<SVGFontData> svgFontData,
   associatedFontElement->getGlyphIdentifiersForString(String("W", 1),
                                                       letterWGlyphs);
   m_maxCharWidth = letterWGlyphs.isEmpty()
-                       ? m_ascent
+                       ? ascent
                        : static_cast<float>(
                              letterWGlyphs.first().horizontalAdvanceX * scale);
 
@@ -145,10 +149,11 @@ void SimpleFontData::initCharWidths() {
 
   // If we can't retrieve the width of a '0', fall back to the x height.
   if (m_avgCharWidth <= 0.f)
-    m_avgCharWidth = m_xHeight;
+    m_avgCharWidth = m_fontMetrics.xHeight();
 
+  // FIXME: Use floating-point metrics, now that they're exposed!
   if (m_maxCharWidth <= 0.f)
-    m_maxCharWidth = max<float>(m_avgCharWidth, m_ascent);
+    m_maxCharWidth = max<float>(m_avgCharWidth, m_fontMetrics.ascent());
 }
 
 void SimpleFontData::platformGlyphInit() {

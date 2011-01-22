@@ -568,8 +568,8 @@ void InlineTextBox::paint(PaintInfo& paintInfo, int tx, int ty) {
   IntPoint boxOrigin = locationIncludingFlipping();
   boxOrigin.move(tx, ty);
   IntRect boxRect(boxOrigin, IntSize(logicalWidth(), logicalHeight()));
-  IntPoint textOrigin =
-      IntPoint(boxOrigin.x(), boxOrigin.y() + styleToUse->font().ascent());
+  IntPoint textOrigin = IntPoint(
+      boxOrigin.x(), boxOrigin.y() + styleToUse->fontMetrics().ascent());
 
   if (!isHorizontal()) {
     context->save();
@@ -736,10 +736,11 @@ void InlineTextBox::paint(PaintInfo& paintInfo, int tx, int ty) {
   const AtomicString& emphasisMark =
       hasTextEmphasis ? styleToUse->textEmphasisMarkString() : nullAtom;
   if (!emphasisMark.isEmpty())
-    emphasisMarkOffset =
-        emphasisMarkPosition == TextEmphasisPositionOver
-            ? -font.ascent() - font.emphasisMarkDescent(emphasisMark)
-            : font.descent() + font.emphasisMarkAscent(emphasisMark);
+    emphasisMarkOffset = emphasisMarkPosition == TextEmphasisPositionOver
+                             ? -font.fontMetrics().ascent() -
+                                   font.emphasisMarkDescent(emphasisMark)
+                             : font.fontMetrics().descent() +
+                                   font.emphasisMarkAscent(emphasisMark);
 
   if (!paintSelectedTextOnly) {
     // For stroked painting, we have to change the text drawing mode.  It's
@@ -1007,7 +1008,7 @@ void InlineTextBox::paintDecoration(GraphicsContext* context,
                         (!(deco & LINE_THROUGH) || linethrough.alpha() == 255);
 
   RenderStyle* styleToUse = renderer()->style(m_firstLine);
-  int baseline = styleToUse->font().ascent();
+  int baseline = styleToUse->fontMetrics().ascent();
 
   bool setClip = false;
   int extraOffset = 0;
@@ -1165,7 +1166,7 @@ void InlineTextBox::paintSpellingOrGrammarMarker(GraphicsContext* pt,
   // larger fonts that's not so good so
   // we pin to two pixels under the baseline.
   int lineThickness = cMisspellingLineThickness;
-  int baseline = renderer()->style(m_firstLine)->font().ascent();
+  int baseline = renderer()->style(m_firstLine)->fontMetrics().ascent();
   int descent = logicalHeight() - baseline;
   int underlineOffset;
   if (descent <= (2 + lineThickness)) {
@@ -1368,7 +1369,7 @@ void InlineTextBox::paintCompositionUnderline(
   // All other marked text underlines are 1px thick.
   // If there's not enough space the underline will touch or overlap characters.
   int lineThickness = 1;
-  int baseline = renderer()->style(m_firstLine)->font().ascent();
+  int baseline = renderer()->style(m_firstLine)->fontMetrics().ascent();
   if (underline.thick && logicalHeight() - baseline >= 2)
     lineThickness = 2;
 

@@ -418,7 +418,7 @@ double CSSPrimitiveValue::computeLengthDouble(RenderStyle* style,
       // specifiedSize and not use
       // our actual constructed rendering font.
       applyZoomMultiplier = false;
-      factor = style->font().xHeight();
+      factor = style->fontMetrics().xHeight();
       break;
     case CSS_REMS:
       applyZoomMultiplier = false;

@@ -90,7 +90,7 @@ FloatRect SVGInlineTextBox::selectionRectForTextFragment(
   ASSERT(startPosition < endPosition);
 
   const Font& font = style->font();
-  FloatPoint textOrigin(fragment.x, fragment.y - font.ascent());
+  FloatPoint textOrigin(fragment.x, fragment.y - font.fontMetrics().ascent());
   return font.selectionRectForText(constructTextRun(style, fragment),
                                    textOrigin, fragment.height, startPosition,
                                    endPosition);
@@ -452,17 +452,17 @@ bool SVGInlineTextBox::mapStartEndPositionsIntoFragmentCoordinates(
 }
 
 static inline float positionOffsetForDecoration(ETextDecoration decoration,
-                                                const Font& font,
+                                                const FontMetrics& fontMetrics,
                                                 float thickness) {
   // FIXME: For SVG Fonts we need to use the attributes defined in the
   // <font-face> if specified.
   // Compatible with Batik/Opera.
   if (decoration == UNDERLINE)
-    return font.ascent() + thickness * 1.5f;
+    return fontMetrics.ascent() + thickness * 1.5f;
   if (decoration == OVERLINE)
     return thickness;
   if (decoration == LINE_THROUGH)
-    return font.ascent() * 5.0f / 8.0f;
+    return fontMetrics.ascent() * 5.0f / 8.0f;
 
   ASSERT_NOT_REACHED();
   return 0.0f;
@@ -538,6 +538,7 @@ void SVGInlineTextBox::paintDecorationWithStyle(
   ASSERT(decorationStyle);
 
   const Font& font = decorationStyle->font();
+  const FontMetrics& fontMetrics = font.fontMetrics();
 
   // The initial y value refers to overline position.
   float thickness = thicknessForDecoration(decoration, font);
@@ -545,8 +546,8 @@ void SVGInlineTextBox::paintDecorationWithStyle(
   if (fragment.width <= 0 && thickness <= 0)
     return;
 
-  float y = fragment.y - font.ascent() +
-            positionOffsetForDecoration(decoration, font, thickness);
+  float y = fragment.y - fontMetrics.ascent() +
+            positionOffsetForDecoration(decoration, fontMetrics, thickness);
 
   Path path;
   path.addRect(FloatRect(fragment.x, y, fragment.width, thickness));
@@ -570,7 +571,7 @@ void SVGInlineTextBox::paintTextWithShadows(GraphicsContext* context,
 
   FloatPoint textOrigin(fragment.x, fragment.y);
   FloatRect shadowRect(
-      FloatPoint(textOrigin.x(), textOrigin.y() - font.ascent()),
+      FloatPoint(textOrigin.x(), textOrigin.y() - font.fontMetrics().ascent()),
       FloatSize(fragment.width, fragment.height));
 
   do {
@@ -660,7 +661,7 @@ IntRect SVGInlineTextBox::calculateBoundaries() const {
   ASSERT(style);
 
   int baseline = baselinePosition(AlphabeticBaseline);
-  int heightDifference = baseline - style->font().ascent();
+  int heightDifference = baseline - style->fontMetrics().ascent();
 
   unsigned textFragmentsSize = m_textFragments.size();
   for (unsigned i = 0; i < textFragmentsSize; ++i) {

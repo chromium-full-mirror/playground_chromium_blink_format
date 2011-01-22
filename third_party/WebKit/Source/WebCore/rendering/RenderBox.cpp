@@ -3357,7 +3357,7 @@ IntRect RenderBox::localCaretRect(InlineBox* box,
   // giant tall-as-window insertion point
   //
   // FIXME: ignoring :first-line, missing good reason to take care of
-  int fontHeight = style()->font().height();
+  int fontHeight = style()->fontMetrics().height();
   if (fontHeight > rect.height() || (!isReplaced() && !isTable()))
     rect.setHeight(fontHeight);
 

@@ -441,7 +441,7 @@ float SVGLength::convertValueFromUserUnitsToEXS(float value,
   // coords-units-03-b.svg
   // if this causes problems in real world cases maybe it would be best to
   // remove this
-  float xHeight = ceilf(style->font().xHeight());
+  float xHeight = ceilf(style->fontMetrics().xHeight());
   if (!xHeight) {
     ec = NOT_SUPPORTED_ERR;
     return 0;
@@ -463,7 +463,7 @@ float SVGLength::convertValueFromEXSToUserUnits(float value,
   // coords-units-03-b.svg
   // if this causes problems in real world cases maybe it would be best to
   // remove this
-  return value * ceilf(style->font().xHeight());
+  return value * ceilf(style->fontMetrics().xHeight());
 }
 
 SVGLength SVGLength::fromCSSPrimitiveValue(CSSPrimitiveValue* value) {

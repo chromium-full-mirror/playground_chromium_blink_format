@@ -560,6 +560,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 
   const Font& font() const { return inherited->font; }
+  const FontMetrics& fontMetrics() const {
+    return inherited->font.fontMetrics();
+  }
   const FontDescription& fontDescription() const {
     return inherited->font.fontDescription();
   }
@@ -594,7 +597,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     // Negative value means the line height is not set.  Use the font's built-in
     // spacing.
     if (lh.isNegative())
-      return font().lineSpacing();
+      return fontMetrics().lineSpacing();
 
     if (lh.isPercent())
       return lh.calcMinValue(fontSize());
