@@ -70,7 +70,7 @@
 
 namespace WebCore {
 
-QPainter::CompositionMode GraphicsContext::toQtCompositionMode(
+static inline QPainter::CompositionMode toQtCompositionMode(
     CompositeOperator op) {
   switch (op) {
     case CompositeClear:

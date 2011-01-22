@@ -597,7 +597,6 @@ class GraphicsContext {
                                      qreal opacity,
                                      QPixmap& alphaMask);
   void takeOwnershipOfPlatformContext();
-  static QPainter::CompositionMode toQtCompositionMode(CompositeOperator op);
 #endif
 
 #if PLATFORM(QT) || PLATFORM(CAIRO)
