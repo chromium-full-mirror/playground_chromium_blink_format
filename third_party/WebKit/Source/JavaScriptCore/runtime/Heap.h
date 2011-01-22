@@ -34,15 +34,16 @@
 
 namespace JSC {
 
-class JSValue;
-class UString;
 class GCActivityCallback;
 class JSCell;
 class JSGlobalData;
 class JSValue;
+class JSValue;
 class LiveObjectIterator;
-class MarkedArgumentBuffer;
 class MarkStack;
+class MarkedArgumentBuffer;
+class RegisterFile;
+class UString;
 class WeakGCHandlePool;
 
 typedef std::pair<JSValue, UString> ValueStringPair;
@@ -90,9 +91,9 @@ class Heap {
   static bool checkMarkCell(const JSCell*);
   static void markCell(JSCell*);
 
-  WeakGCHandle* addWeakGCHandle(JSCell*);
+  bool contains(void*);
 
-  void markConservatively(ConservativeSet&, void* start, void* end);
+  WeakGCHandle* addWeakGCHandle(JSCell*);
 
   void pushTempSortVector(WTF::Vector<ValueStringPair>*);
   void popTempSortVector(WTF::Vector<ValueStringPair>*);
@@ -126,6 +127,8 @@ class Heap {
   void updateWeakGCHandles();
   WeakGCHandlePool* weakGCHandlePool(size_t index);
 
+  RegisterFile& registerFile();
+
   MarkedSpace m_markedSpace;
   OperationInProgress m_operationInProgress;
 
@@ -155,6 +158,10 @@ inline bool Heap::checkMarkCell(const JSCell* cell) {
 
 inline void Heap::markCell(JSCell* cell) {
   MarkedSpace::markCell(cell);
+}
+
+inline bool Heap::contains(void* p) {
+  return m_markedSpace.contains(p);
 }
 
 inline void Heap::reportExtraMemoryCost(size_t cost) {
