@@ -91,6 +91,7 @@ SimpleFontData::SimpleFontData(PassOwnPtr<SVGFontData> svgFontData,
   m_fontMetrics.setAscent(ascent);
   m_fontMetrics.setDescent(descent);
   m_fontMetrics.setLineGap(lineGap);
+  m_fontMetrics.setLineSpacing(ascent + descent + lineGap);
   m_fontMetrics.setXHeight(xHeight);
 
   SVGFontElement* associatedFontElement =

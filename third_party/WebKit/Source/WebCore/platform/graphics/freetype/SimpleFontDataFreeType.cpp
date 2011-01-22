@@ -61,6 +61,8 @@ void SimpleFontData::platformInit() {
   float lineSpacing = font_extents.height;
   if (lineSpacing < font_extents.ascent + font_extents.descent)
     lineSpacing = font_extents.ascent + font_extents.descent;
+
+  m_fontMetrics.setLineSpacing(lroundf(lineSpacing));
   m_fontMetrics.setLineGap(lineSpacing - font_extents.ascent -
                            font_extents.descent);
 
