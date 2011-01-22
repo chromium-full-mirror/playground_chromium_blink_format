@@ -352,7 +352,7 @@ inline Heap* Heap::heap(JSValue v) {
 }
 
 inline Heap* Heap::heap(JSCell* c) {
-  return MarkedSpace::cellBlock(c)->heap;
+  return MarkedSpace::heap(c);
 }
 
 #if ENABLE(JSC_ZOMBIES)
