@@ -1123,8 +1123,8 @@ bool FrameView::scrollContentsFastPath(const IntSize& scrollDelta,
       continue;
     IntRect updateRect = renderBox->layer()->repaintRectIncludingDescendants();
     updateRect = contentsToWindow(updateRect);
-
-    updateRect.intersect(rectToScroll);
+    if (clipsRepaints())
+      updateRect.intersect(rectToScroll);
     if (!updateRect.isEmpty()) {
       if (subRectToUpdate.size() >= fixedObjectThreshold) {
         updateInvalidatedSubRect = false;
@@ -1146,7 +1146,8 @@ bool FrameView::scrollContentsFastPath(const IntSize& scrollDelta,
       IntRect scrolledRect = updateRect;
       scrolledRect.move(scrollDelta);
       updateRect.unite(scrolledRect);
-      updateRect.intersect(rectToScroll);
+      if (clipsRepaints())
+        updateRect.intersect(rectToScroll);
       hostWindow()->invalidateContentsAndWindow(updateRect, false);
     }
     return true;
