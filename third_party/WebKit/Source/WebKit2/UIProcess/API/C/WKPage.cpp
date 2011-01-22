@@ -428,3 +428,9 @@ void WKPageGetContentsAsString_b(WKPageRef pageRef,
                             callContentsAsStringBlockBlockAndDispose);
 }
 #endif
+
+void WKPageForceRepaint(WKPageRef pageRef,
+                        void* context,
+                        WKPageForceRepaintFunction callback) {
+  toImpl(pageRef)->forceRepaint(VoidCallback::create(context, callback));
+}

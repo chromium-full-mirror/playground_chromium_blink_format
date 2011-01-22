@@ -1055,6 +1055,19 @@ void WebPageProxy::getWebArchiveOfFrame(WebFrameProxy* frame,
       m_pageID);
 }
 
+void WebPageProxy::forceRepaint(PassRefPtr<VoidCallback> prpCallback) {
+  RefPtr<VoidCallback> callback = prpCallback;
+
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
+  uint64_t callbackID = callback->callbackID();
+  m_voidCallbacks.set(callbackID, callback.get());
+  process()->send(Messages::WebPage::ForceRepaint(callbackID), m_pageID);
+}
+
 void WebPageProxy::preferencesDidChange() {
   if (!isValid())
     return;
@@ -2283,6 +2296,16 @@ void WebPageProxy::didReceiveEvent(uint32_t opaqueType, bool handled) {
   }
 }
 
+void WebPageProxy::voidCallback(uint64_t callbackID) {
+  RefPtr<VoidCallback> callback = m_voidCallbacks.take(callbackID);
+  if (!callback) {
+    // FIXME: Log error or assert.
+    return;
+  }
+
+  callback->performCallback();
+}
+
 void WebPageProxy::dataCallback(const CoreIPC::DataReference& dataReference,
                                 uint64_t callbackID) {
   RefPtr<DataCallback> callback = m_dataCallbacks.take(callbackID);
@@ -2390,6 +2413,7 @@ void WebPageProxy::processDidCrash() {
 
   m_toolTip = String();
 
+  invalidateCallbackMap(m_voidCallbacks);
   invalidateCallbackMap(m_dataCallbacks);
   invalidateCallbackMap(m_stringCallbacks);
 

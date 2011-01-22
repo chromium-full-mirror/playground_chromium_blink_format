@@ -43,6 +43,7 @@ class ChunkedUpdateDrawingArea : public DrawingArea {
   virtual void scroll(const WebCore::IntRect& scrollRect,
                       const WebCore::IntSize& scrollOffset);
   virtual void display();
+  virtual void forceRepaint();
 
 #if USE(ACCELERATED_COMPOSITING)
   virtual void attachCompositingContext() {}

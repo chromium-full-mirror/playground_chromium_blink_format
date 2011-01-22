@@ -622,6 +622,11 @@ WK_EXPORT void WKPageGetContentsAsString_b(
     WKPageGetContentsAsStringBlock block);
 #endif
 
+typedef void (*WKPageForceRepaintFunction)(WKErrorRef, void*);
+WK_EXPORT void WKPageForceRepaint(WKPageRef page,
+                                  void* context,
+                                  WKPageForceRepaintFunction function);
+
 #ifdef __cplusplus
 }
 #endif

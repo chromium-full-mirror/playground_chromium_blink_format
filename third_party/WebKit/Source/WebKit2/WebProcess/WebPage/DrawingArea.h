@@ -61,8 +61,8 @@ class DrawingArea : public RefCounted<DrawingArea> {
                       const WebCore::IntSize& scrollOffset) = 0;
 
   virtual void pageBackgroundTransparencyChanged() {}
-
   virtual void onPageClose() {}
+  virtual void forceRepaint() {}
 
 #if USE(ACCELERATED_COMPOSITING)
   virtual void attachCompositingContext() = 0;

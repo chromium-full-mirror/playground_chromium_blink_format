@@ -299,6 +299,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void getSourceForFrame(WebFrameProxy*, PassRefPtr<StringCallback>);
   void getWebArchiveOfFrame(WebFrameProxy*, PassRefPtr<DataCallback>);
   void runJavaScriptInMainFrame(const String&, PassRefPtr<StringCallback>);
+  void forceRepaint(PassRefPtr<VoidCallback>);
 
   float headerHeight(WebFrameProxy*);
   float footerHeight(WebFrameProxy*);
@@ -659,6 +660,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   void didReceiveEvent(uint32_t opaqueType, bool handled);
 
+  void voidCallback(uint64_t);
   void dataCallback(const CoreIPC::DataReference&, uint64_t);
   void stringCallback(const String&, uint64_t);
 
@@ -713,6 +715,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   RefPtr<WebInspectorProxy> m_inspector;
 #endif
 
+  HashMap<uint64_t, RefPtr<VoidCallback>> m_voidCallbacks;
   HashMap<uint64_t, RefPtr<DataCallback>> m_dataCallbacks;
   HashMap<uint64_t, RefPtr<StringCallback>> m_stringCallbacks;
 
