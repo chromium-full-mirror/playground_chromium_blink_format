@@ -841,5 +841,10 @@ QVariantList LayoutTestController::nodesFromRect(const QWebElement& document,
                                                 bottom, left, ignoreClipping);
 }
 
+void LayoutTestController::addURLToRedirect(const QString& origin,
+                                            const QString& destination) {
+  DumpRenderTreeSupportQt::addURLToRedirect(origin, destination);
+}
+
 const unsigned LayoutTestController::maxViewWidth = 800;
 const unsigned LayoutTestController::maxViewHeight = 600;

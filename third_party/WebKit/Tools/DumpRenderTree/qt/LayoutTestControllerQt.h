@@ -273,6 +273,8 @@ class LayoutTestController : public QObject {
                              unsigned left,
                              bool ignoreClipping);
 
+  void addURLToRedirect(const QString& origin, const QString& destination);
+
   /*
       Policy values: 'on', 'auto' or 'off'.
       Orientation values: 'vertical' or 'horizontal'.
