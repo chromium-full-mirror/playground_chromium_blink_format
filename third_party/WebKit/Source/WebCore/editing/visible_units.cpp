@@ -585,7 +585,7 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
     while (n && startBlock == enclosingNodeWithNonInlineRenderer(n))
       n = previousLeafWithSameEditability(n);
     while (n) {
-      if (highestEditableRoot(Position(n, 0)) != highestRoot)
+      if (highestEditableRoot(firstPositionInOrBeforeNode(n)) != highestRoot)
         break;
       Position pos(n, caretMinOffset(n));
       if (pos.isCandidate()) {
@@ -618,7 +618,7 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
                                  ->renderer();
     Node* node = renderer->node();
     if (node && editingIgnoresContent(node))
-      return Position(node->parentNode(), node->nodeIndex());
+      return positionInParentBeforeNode(node);
     return renderer->positionForPoint(
         IntPoint(x - absPos.x(), root->lineTop()));
   }
@@ -699,7 +699,7 @@ VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
     while (n && startBlock == enclosingNodeWithNonInlineRenderer(n))
       n = nextLeafWithSameEditability(n);
     while (n) {
-      if (highestEditableRoot(Position(n, 0)) != highestRoot)
+      if (highestEditableRoot(firstPositionInOrBeforeNode(n)) != highestRoot)
         break;
       Position pos(n, caretMinOffset(n));
       if (pos.isCandidate()) {
@@ -728,7 +728,7 @@ VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
                                  ->renderer();
     Node* node = renderer->node();
     if (node && editingIgnoresContent(node))
-      return Position(node->parentNode(), node->nodeIndex());
+      return positionInParentBeforeNode(node);
     return renderer->positionForPoint(
         IntPoint(x - absPos.x(), root->lineTop()));
   }
@@ -986,8 +986,8 @@ VisiblePosition startOfBlock(const VisiblePosition& c) {
   Node* startNode = p.node();
   if (!startNode)
     return VisiblePosition();
-  return VisiblePosition(Position(startNode->enclosingBlockFlowElement(), 0),
-                         DOWNSTREAM);
+  return VisiblePosition(
+      firstPositionInNode(startNode->enclosingBlockFlowElement()), DOWNSTREAM);
 }
 
 VisiblePosition endOfBlock(const VisiblePosition& c) {

@@ -559,7 +559,7 @@ void VisibleSelection::adjustSelectionToAvoidCrossingEditingBoundaries() {
       Position p = nextVisuallyDistinctCandidate(m_start);
       Node* shadowAncestor = startRoot ? startRoot->shadowAncestorNode() : 0;
       if (p.isNull() && startRoot && (shadowAncestor != startRoot))
-        p = Position(shadowAncestor, 0);
+        p = positionBeforeNode(shadowAncestor);
       while (p.isNotNull() &&
              !(lowestEditableAncestor(p.node()) == baseEditableAncestor &&
                !isEditablePosition(p))) {
@@ -568,7 +568,7 @@ void VisibleSelection::adjustSelectionToAvoidCrossingEditingBoundaries() {
         p = isAtomicNode(p.node()) ? positionInParentAfterNode(p.node())
                                    : nextVisuallyDistinctCandidate(p);
         if (p.isNull() && (shadowAncestor != root))
-          p = Position(shadowAncestor, 0);
+          p = positionBeforeNode(shadowAncestor);
       }
       VisiblePosition next(p);
 
