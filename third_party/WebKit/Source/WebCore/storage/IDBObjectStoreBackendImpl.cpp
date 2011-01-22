@@ -131,7 +131,7 @@ void IDBObjectStoreBackendImpl::getInternal(
   ASSERT((key->type() == IDBKey::NumberType) != query.isColumnNull(2));
 
   callbacks->onSuccess(
-      SerializedScriptValue::createFromWire(query.getColumnText(3)));
+      SerializedScriptValue::createFromWire(query.getColumnBlobAsString(3)));
   ASSERT(query.step() != SQLResultRow);
 }
 
@@ -162,7 +162,7 @@ static bool putObjectStoreData(SQLiteDatabase& db,
   if (query.prepare() != SQLResultOk)
     return false;
   key->bindWithNulls(query, 1);
-  query.bindText(4, value->toWireString());
+  query.bindBlob(4, value->toWireString());
   if (dataRowId != IDBDatabaseBackendImpl::InvalidId)
     query.bindInt64(5, dataRowId);
   else
