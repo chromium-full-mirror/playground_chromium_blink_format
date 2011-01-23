@@ -100,7 +100,6 @@ bool InspectorResourceAgent::resourceContent(Frame* frame,
 bool InspectorResourceAgent::resourceContentBase64(Frame* frame,
                                                    const KURL& url,
                                                    String* result) {
-  Vector<char> out;
   String textEncodingName;
   RefPtr<SharedBuffer> data =
       InspectorResourceAgent::resourceData(frame, url, &textEncodingName);
@@ -109,8 +108,7 @@ bool InspectorResourceAgent::resourceContentBase64(Frame* frame,
     return false;
   }
 
-  base64Encode(data->buffer(), out);
-  *result = String(out.data(), out.size());
+  *result = base64Encode(data->buffer());
   return true;
 }
 

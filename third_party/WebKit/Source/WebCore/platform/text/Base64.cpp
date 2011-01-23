@@ -52,8 +52,10 @@ static const char base64DecMap[128] = {
     0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30,
     0x31, 0x32, 0x33, 0x00, 0x00, 0x00, 0x00, 0x00};
 
-void base64Encode(const Vector<char>& in, Vector<char>& out, bool insertLFs) {
-  base64Encode(in.data(), in.size(), out, insertLFs);
+String base64Encode(const char* data, unsigned length, bool insertLFs) {
+  Vector<char> result;
+  base64Encode(data, length, result, insertLFs);
+  return String(result.data(), result.size());
 }
 
 void base64Encode(const char* data,

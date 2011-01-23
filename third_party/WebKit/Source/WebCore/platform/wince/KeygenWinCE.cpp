@@ -95,10 +95,7 @@ String WebCore::signedPublicKeyAndChallengeString(unsigned index,
             reinterpret_cast<LPBYTE>(binary.data()), &dwEncodedLength))
       break;
 
-    Vector<char> base64;
-    base64Encode(binary, base64);
-    keyString = String(base64.data(), base64.size());
-
+    keyString = base64Encode(binary);
   } while (0);
 
   if (pPubInfo)
