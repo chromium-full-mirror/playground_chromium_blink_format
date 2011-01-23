@@ -42,7 +42,7 @@
 
 namespace WebCore {
 class InjectedScriptHost;
-class InspectorController;
+class InspectorAgent;
 class InspectorFrontend;
 class InspectorObject;
 class InspectorValue;
@@ -58,7 +58,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  static PassOwnPtr<InspectorDebuggerAgent> create(InspectorController*,
+  static PassOwnPtr<InspectorDebuggerAgent> create(InspectorAgent*,
                                                    InspectorFrontend*);
   virtual ~InspectorDebuggerAgent();
 
@@ -106,7 +106,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void clearForPageNavigation();
 
  private:
-  InspectorDebuggerAgent(InspectorController*, InspectorFrontend*);
+  InspectorDebuggerAgent(InspectorAgent*, InspectorFrontend*);
 
   PassRefPtr<InspectorValue> currentCallFrames();
 
@@ -129,7 +129,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                          const String& condition,
                          bool enabled);
 
-  InspectorController* m_inspectorController;
+  InspectorAgent* m_inspectorAgent;
   InspectorFrontend* m_frontend;
   ScriptState* m_pausedScriptState;
   HashMap<String, String> m_scriptIDToContent;

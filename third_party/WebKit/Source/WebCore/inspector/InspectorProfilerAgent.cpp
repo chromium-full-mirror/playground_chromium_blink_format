@@ -33,8 +33,8 @@
 #if ENABLE(JAVASCRIPT_DEBUGGER) && ENABLE(INSPECTOR)
 
 #include "Console.h"
+#include "InspectorAgent.h"
 #include "InspectorConsoleAgent.h"
-#include "InspectorController.h"
 #include "InspectorFrontend.h"
 #include "InspectorValues.h"
 #include "KURL.h"
@@ -58,15 +58,14 @@ static const char* const CPUProfileType = "CPU";
 static const char* const HeapProfileType = "HEAP";
 
 PassOwnPtr<InspectorProfilerAgent> InspectorProfilerAgent::create(
-    InspectorController* inspectorController) {
+    InspectorAgent* inspectorAgent) {
   OwnPtr<InspectorProfilerAgent> agent =
-      adoptPtr(new InspectorProfilerAgent(inspectorController));
+      adoptPtr(new InspectorProfilerAgent(inspectorAgent));
   return agent.release();
 }
 
-InspectorProfilerAgent::InspectorProfilerAgent(
-    InspectorController* inspectorController)
-    : m_inspectorController(inspectorController),
+InspectorProfilerAgent::InspectorProfilerAgent(InspectorAgent* inspectorAgent)
+    : m_inspectorAgent(inspectorAgent),
       m_frontend(0),
       m_enabled(ScriptProfiler::isProfilerAlwaysEnabled()),
       m_recordingUserInitiatedProfile(false),
@@ -97,7 +96,7 @@ void InspectorProfilerAgent::addProfileFinishedMessageToConsole(
   String message = makeString("Profile \"webkit-profile://", CPUProfileType,
                               '/', encodeWithURLEscapeSequences(title), '#',
                               String::number(profile->uid()), "\" finished.");
-  m_inspectorController->consoleAgent()->addMessageToConsole(
+  m_inspectorAgent->consoleAgent()->addMessageToConsole(
       JSMessageSource, LogMessageType, LogMessageLevel, message, lineNumber,
       sourceURL);
 }
@@ -111,7 +110,7 @@ void InspectorProfilerAgent::addStartProfilingMessageToConsole(
   String message =
       makeString("Profile \"webkit-profile://", CPUProfileType, '/',
                  encodeWithURLEscapeSequences(title), "#0\" started.");
-  m_inspectorController->consoleAgent()->addMessageToConsole(
+  m_inspectorAgent->consoleAgent()->addMessageToConsole(
       JSMessageSource, LogMessageType, LogMessageLevel, message, lineNumber,
       sourceURL);
 }
@@ -250,7 +249,7 @@ void InspectorProfilerAgent::startUserInitiatedProfiling() {
   String title = getCurrentUserInitiatedProfileName(true);
 #if USE(JSC)
   JSC::ExecState* scriptState =
-      toJSDOMWindow(m_inspectorController->inspectedPage()->mainFrame(),
+      toJSDOMWindow(m_inspectorAgent->inspectedPage()->mainFrame(),
                     debuggerWorld())
           ->globalExec();
 #else
@@ -268,7 +267,7 @@ void InspectorProfilerAgent::stopUserInitiatedProfiling(bool ignoreProfile) {
   String title = getCurrentUserInitiatedProfileName();
 #if USE(JSC)
   JSC::ExecState* scriptState =
-      toJSDOMWindow(m_inspectorController->inspectedPage()->mainFrame(),
+      toJSDOMWindow(m_inspectorAgent->inspectedPage()->mainFrame(),
                     debuggerWorld())
           ->globalExec();
 #else

@@ -35,7 +35,7 @@
 #if ENABLE(INSPECTOR) && ENABLE(JAVASCRIPT_DEBUGGER)
 
 #include "HTMLElement.h"
-#include "InspectorController.h"
+#include "InspectorAgent.h"
 #include "InspectorDOMAgent.h"
 #include "InspectorDebuggerAgent.h"
 #include "InspectorState.h"
@@ -61,9 +61,8 @@ const int domBreakpointDerivedTypeShift = 16;
 namespace WebCore {
 
 InspectorBrowserDebuggerAgent::InspectorBrowserDebuggerAgent(
-    InspectorController* inspectorController)
-    : m_inspectorController(inspectorController),
-      m_hasXHRBreakpointWithEmptyURL(false) {}
+    InspectorAgent* inspectorAgent)
+    : m_inspectorAgent(inspectorAgent), m_hasXHRBreakpointWithEmptyURL(false) {}
 
 InspectorBrowserDebuggerAgent::~InspectorBrowserDebuggerAgent() {}
 
@@ -73,8 +72,7 @@ void InspectorBrowserDebuggerAgent::inspectedURLChanged(const KURL& url) {
   m_hasXHRBreakpointWithEmptyURL = false;
 
   RefPtr<InspectorObject> allBreakpoints =
-      m_inspectorController->state()->getObject(
-          InspectorState::browserBreakpoints);
+      m_inspectorAgent->state()->getObject(InspectorState::browserBreakpoints);
   KURL urlCopy = url;
   urlCopy.removeFragmentIdentifier();
   RefPtr<InspectorArray> breakpoints = allBreakpoints->getArray(urlCopy);
@@ -110,7 +108,7 @@ void InspectorBrowserDebuggerAgent::restoreStickyBreakpoint(
       return;
     setEventListenerBreakpoint(eventName);
   } else if (type == javaScriptBreakpointType &&
-             m_inspectorController->debuggerAgent()) {
+             m_inspectorAgent->debuggerAgent()) {
     String url;
     if (!condition->getString("url", &url))
       return;
@@ -120,7 +118,7 @@ void InspectorBrowserDebuggerAgent::restoreStickyBreakpoint(
     String javaScriptCondition;
     if (!condition->getString("condition", &javaScriptCondition))
       return;
-    m_inspectorController->debuggerAgent()->setStickyBreakpoint(
+    m_inspectorAgent->debuggerAgent()->setStickyBreakpoint(
         url, static_cast<unsigned>(lineNumber), javaScriptCondition, enabled);
   } else if (type == xhrBreakpointType) {
     if (!enabled)
@@ -176,7 +174,7 @@ void InspectorBrowserDebuggerAgent::didRemoveDOMNode(Node* node) {
 }
 
 void InspectorBrowserDebuggerAgent::setDOMBreakpoint(long nodeId, long type) {
-  Node* node = m_inspectorController->domAgent()->nodeForId(nodeId);
+  Node* node = m_inspectorAgent->domAgent()->nodeForId(nodeId);
   if (!node)
     return;
 
@@ -191,7 +189,7 @@ void InspectorBrowserDebuggerAgent::setDOMBreakpoint(long nodeId, long type) {
 
 void InspectorBrowserDebuggerAgent::removeDOMBreakpoint(long nodeId,
                                                         long type) {
-  Node* node = m_inspectorController->domAgent()->nodeForId(nodeId);
+  Node* node = m_inspectorAgent->domAgent()->nodeForId(nodeId);
   if (!node)
     return;
 
@@ -211,8 +209,7 @@ void InspectorBrowserDebuggerAgent::removeDOMBreakpoint(long nodeId,
 }
 
 void InspectorBrowserDebuggerAgent::willInsertDOMNode(Node*, Node* parent) {
-  InspectorDebuggerAgent* debuggerAgent =
-      m_inspectorController->debuggerAgent();
+  InspectorDebuggerAgent* debuggerAgent = m_inspectorAgent->debuggerAgent();
   if (!debuggerAgent)
     return;
 
@@ -226,8 +223,7 @@ void InspectorBrowserDebuggerAgent::willInsertDOMNode(Node*, Node* parent) {
 }
 
 void InspectorBrowserDebuggerAgent::willRemoveDOMNode(Node* node) {
-  InspectorDebuggerAgent* debuggerAgent =
-      m_inspectorController->debuggerAgent();
+  InspectorDebuggerAgent* debuggerAgent = m_inspectorAgent->debuggerAgent();
   if (!debuggerAgent)
     return;
 
@@ -248,8 +244,7 @@ void InspectorBrowserDebuggerAgent::willRemoveDOMNode(Node* node) {
 }
 
 void InspectorBrowserDebuggerAgent::willModifyDOMAttr(Element* element) {
-  InspectorDebuggerAgent* debuggerAgent =
-      m_inspectorController->debuggerAgent();
+  InspectorDebuggerAgent* debuggerAgent = m_inspectorAgent->debuggerAgent();
   if (!debuggerAgent)
     return;
 
@@ -275,7 +270,7 @@ void InspectorBrowserDebuggerAgent::descriptionForDOMEvent(
     // the node that owns a breakpoint.
     // Target node may be unknown to frontend, so we need to push it first.
     long targetNodeId =
-        m_inspectorController->domAgent()->pushNodePathToFrontend(target);
+        m_inspectorAgent->domAgent()->pushNodePathToFrontend(target);
     ASSERT(targetNodeId);
     description->setNumber("targetNodeId", targetNodeId);
 
@@ -293,8 +288,7 @@ void InspectorBrowserDebuggerAgent::descriptionForDOMEvent(
   }
 
   long breakpointOwnerNodeId =
-      m_inspectorController->domAgent()->pushNodePathToFrontend(
-          breakpointOwner);
+      m_inspectorAgent->domAgent()->pushNodePathToFrontend(breakpointOwner);
   ASSERT(breakpointOwnerNodeId);
   description->setNumber("nodeId", breakpointOwnerNodeId);
   description->setNumber("type", breakpointType);
@@ -330,8 +324,7 @@ void InspectorBrowserDebuggerAgent::pauseOnNativeEventIfNeeded(
     const String& categoryType,
     const String& eventName,
     bool synchronous) {
-  InspectorDebuggerAgent* debuggerAgent =
-      m_inspectorController->debuggerAgent();
+  InspectorDebuggerAgent* debuggerAgent = m_inspectorAgent->debuggerAgent();
   if (!debuggerAgent)
     return;
 
@@ -366,8 +359,7 @@ void InspectorBrowserDebuggerAgent::removeXHRBreakpoint(const String& url) {
 }
 
 void InspectorBrowserDebuggerAgent::willSendXMLHttpRequest(const String& url) {
-  InspectorDebuggerAgent* debuggerAgent =
-      m_inspectorController->debuggerAgent();
+  InspectorDebuggerAgent* debuggerAgent = m_inspectorAgent->debuggerAgent();
   if (!debuggerAgent)
     return;
 

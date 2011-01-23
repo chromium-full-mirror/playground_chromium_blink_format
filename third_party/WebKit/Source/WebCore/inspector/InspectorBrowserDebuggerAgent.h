@@ -44,7 +44,7 @@
 namespace WebCore {
 
 class Element;
-class InspectorController;
+class InspectorAgent;
 class InspectorObject;
 class KURL;
 class Node;
@@ -54,8 +54,8 @@ class InspectorBrowserDebuggerAgent {
 
  public:
   static PassOwnPtr<InspectorBrowserDebuggerAgent> create(
-      InspectorController* inspectorController) {
-    return adoptPtr(new InspectorBrowserDebuggerAgent(inspectorController));
+      InspectorAgent* inspectorAgent) {
+    return adoptPtr(new InspectorBrowserDebuggerAgent(inspectorAgent));
   }
 
   virtual ~InspectorBrowserDebuggerAgent();
@@ -82,7 +82,7 @@ class InspectorBrowserDebuggerAgent {
                                   bool synchronous);
 
  private:
-  InspectorBrowserDebuggerAgent(InspectorController*);
+  InspectorBrowserDebuggerAgent(InspectorAgent*);
 
   void restoreStickyBreakpoint(PassRefPtr<InspectorObject> breakpoint);
 
@@ -94,7 +94,7 @@ class InspectorBrowserDebuggerAgent {
   bool hasBreakpoint(Node*, long type);
   void discardBindings();
 
-  InspectorController* m_inspectorController;
+  InspectorAgent* m_inspectorAgent;
   HashMap<Node*, uint32_t> m_domBreakpoints;
   HashSet<String> m_eventListenerBreakpoints;
   HashSet<String> m_XHRBreakpoints;

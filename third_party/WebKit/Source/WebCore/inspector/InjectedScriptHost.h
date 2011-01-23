@@ -31,7 +31,7 @@
 #define InjectedScriptHost_h
 
 #include "Console.h"
-#include "InspectorController.h"
+#include "InspectorAgent.h"
 #include "PlatformString.h"
 #include "ScriptState.h"
 
@@ -51,9 +51,8 @@ class Storage;
 
 class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
  public:
-  static PassRefPtr<InjectedScriptHost> create(
-      InspectorController* inspectorController) {
-    return adoptRef(new InjectedScriptHost(inspectorController));
+  static PassRefPtr<InjectedScriptHost> create(InspectorAgent* inspectorAgent) {
+    return adoptRef(new InjectedScriptHost(inspectorAgent));
   }
 
   ~InjectedScriptHost();
@@ -63,8 +62,8 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
                       PassRefPtr<InspectorArray> argumentsArray,
                       RefPtr<InspectorValue>* result);
 
-  InspectorController* inspectorController() { return m_inspectorController; }
-  void disconnectController() { m_inspectorController = 0; }
+  InspectorAgent* inspectorAgent() { return m_inspectorAgent; }
+  void disconnectController() { m_inspectorAgent = 0; }
 
   void clearConsoleMessages();
 
@@ -98,7 +97,7 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
   static bool canAccessInspectedWindow(ScriptState*);
 
  private:
-  InjectedScriptHost(InspectorController* inspectorController);
+  InjectedScriptHost(InspectorAgent*);
   InspectorDOMAgent* inspectorDOMAgent();
   InspectorFrontend* frontend();
   String injectedScriptSource();
@@ -107,7 +106,7 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
                                     long id);
   void discardInjectedScript(ScriptState*);
 
-  InspectorController* m_inspectorController;
+  InspectorAgent* m_inspectorAgent;
   long m_nextInjectedScriptId;
   long m_lastWorkerId;
   typedef HashMap<long, InjectedScript> IdToInjectedScriptMap;
