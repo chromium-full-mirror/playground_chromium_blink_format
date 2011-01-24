@@ -39,8 +39,14 @@
 #include <QPainterPath>
 #include <QTransform>
 #include <QString>
-#include <wtf/MathExtras.h>
 #include <wtf/OwnPtr.h>
+
+#define _USE_MATH_DEFINES
+#include <math.h>
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 
 namespace WebCore {
 
@@ -250,6 +256,7 @@ void Path::closeSubpath() {
   m_path.closeSubpath();
 }
 
+#define DEGREES(t) ((t)*180.0 / M_PI)
 void Path::addArc(const FloatPoint& p,
                   float r,
                   float sar,
@@ -268,8 +275,8 @@ void Path::addArc(const FloatPoint& p,
   anticlockwise = !anticlockwise;
   // end hack
 
-  float sa = rad2deg(sar);
-  float ea = rad2deg(ear);
+  float sa = DEGREES(sar);
+  float ea = DEGREES(ear);
 
   double span = 0;
 
