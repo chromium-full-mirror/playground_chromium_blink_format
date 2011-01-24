@@ -78,7 +78,12 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
   }
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext* context,
                                     ExceptionCode& ec) {
-    return openCursor(context, OptionsObject(), ec);
+    return openCursor(context, 0, ec);
+  }
+  PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext* context,
+                                    PassRefPtr<IDBKeyRange> keyRange,
+                                    ExceptionCode& ec) {
+    return openCursor(context, keyRange, IDBCursor::NEXT, ec);
   }
 
   PassRefPtr<IDBRequest> get(ScriptExecutionContext*,
@@ -104,7 +109,8 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
   void deleteIndex(const String& name, ExceptionCode&);
 
   PassRefPtr<IDBRequest> openCursor(ScriptExecutionContext*,
-                                    const OptionsObject&,
+                                    PassRefPtr<IDBKeyRange>,
+                                    unsigned short direction,
                                     ExceptionCode&);
 
  private:

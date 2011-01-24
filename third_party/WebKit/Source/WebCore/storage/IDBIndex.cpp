@@ -50,13 +50,9 @@ IDBIndex::IDBIndex(PassRefPtr<IDBIndexBackendInterface> backend,
 IDBIndex::~IDBIndex() {}
 
 PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
-                                            const OptionsObject& options,
+                                            PassRefPtr<IDBKeyRange> keyRange,
+                                            unsigned short direction,
                                             ExceptionCode& ec) {
-  RefPtr<IDBKeyRange> keyRange = options.getKeyKeyRange("range");
-
-  // Converted to an unsigned short.
-  int32_t direction = defaultDirection;
-  options.getKeyInt32("direction", direction);
   if (direction != IDBCursor::NEXT &&
       direction != IDBCursor::NEXT_NO_DUPLICATE &&
       direction != IDBCursor::PREV &&
@@ -76,13 +72,9 @@ PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
 }
 
 PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
-                                               const OptionsObject& options,
+                                               PassRefPtr<IDBKeyRange> keyRange,
+                                               unsigned short direction,
                                                ExceptionCode& ec) {
-  RefPtr<IDBKeyRange> keyRange = options.getKeyKeyRange("range");
-
-  // Converted to an unsigned short.
-  int32_t direction = defaultDirection;
-  options.getKeyInt32("direction", direction);
   if (direction != IDBCursor::NEXT &&
       direction != IDBCursor::NEXT_NO_DUPLICATE &&
       direction != IDBCursor::PREV &&

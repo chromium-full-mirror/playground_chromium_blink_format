@@ -145,13 +145,9 @@ void IDBObjectStore::deleteIndex(const String& name, ExceptionCode& ec) {
 
 PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
     ScriptExecutionContext* context,
-    const OptionsObject& options,
+    PassRefPtr<IDBKeyRange> range,
+    unsigned short direction,
     ExceptionCode& ec) {
-  RefPtr<IDBKeyRange> range = options.getKeyKeyRange("range");
-
-  // Converted to an unsigned short.
-  int32_t direction = defaultDirection;
-  options.getKeyInt32("direction", direction);
   if (direction != IDBCursor::NEXT &&
       direction != IDBCursor::NEXT_NO_DUPLICATE &&
       direction != IDBCursor::PREV &&
