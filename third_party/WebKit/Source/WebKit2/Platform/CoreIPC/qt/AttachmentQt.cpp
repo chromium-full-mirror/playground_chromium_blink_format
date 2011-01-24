@@ -1,7 +1,6 @@
 /*
  * Copyright (C) 2010 Apple Inc. All rights reserved.
  * Copyright (C) 2010 Nokia Corporation and/or its subsidiary(-ies)
- * Copyright (C) 2010 University of Szeged
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -25,76 +24,24 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef MappedMemoryPool_h
-#define MappedMemoryPool_h
+#include "Attachment.h"
+#if PLATFORM(QT)
+#include <unistd.h>
+#include <errno.h>
+#endif
 
-#include <QFile>
-#include <QObject>
-#include <wtf/StdLibExtras.h>
-#include <wtf/Vector.h>
+namespace CoreIPC {
 
-namespace WebKit {
+Attachment::Attachment(int fileDescriptor, size_t size)
+    : m_type(MappedMemory), m_fileDescriptor(fileDescriptor), m_size(size) {
+  ASSERT(m_fileDescriptor);
+  ASSERT(m_size);
+}
 
-class MappedMemoryPool;
+void Attachment::dispose() {
+  if (m_fileDescriptor != -1)
+    while (close(m_fileDescriptor) == -1 && (errno == EINTR)) {
+    }
+}
 
-struct MappedMemory {
-  QString mappedFileName() const {
-    ASSERT(file);
-    ASSERT(mappedBytes);
-    return fileName;
-  }
-
-  void markFree() {
-    ASSERT(mappedBytes);
-    dataPtr->isFree = true;
-  }
-
-  uchar* data() const {
-    ASSERT(mappedBytes);
-    return dataPtr->bytes;
-  }
-
- private:
-  friend class MappedMemoryPool;
-
-  MappedMemory() : file(0), mappedBytes(0), dataSize(0) {}
-
-  void markUsed() { dataPtr->isFree = false; }
-
-  size_t mapSize() const { return dataSize + sizeof(Data); }
-  bool isFree() const { return dataPtr->isFree; }
-
-  struct Data {
-    uint32_t isFree;  // keep bytes aligned
-    uchar bytes[];
-  };
-
-  QFile* file;
-  QString fileName;
-  union {
-    uchar* mappedBytes;
-    Data* dataPtr;
-  };
-  size_t dataSize;
-};
-
-class MappedMemoryPool : QObject {
-  Q_OBJECT
- public:
-  static MappedMemoryPool* instance();
-
-  MappedMemory* mapMemory(size_t size);
-  MappedMemory* mapFile(QString fileName, size_t size);
-
- private:
-  MappedMemoryPool() {}
-  ~MappedMemoryPool();
-
-  static MappedMemoryPool* theInstance;
-
-  Vector<MappedMemory> m_pool;
-};
-
-}  // namespace WebKit
-
-#endif  // MappedMemoryPool_h
+}  // namespace CoreIPC

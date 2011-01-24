@@ -357,6 +357,9 @@ void WebProcessProxy::didFinishLaunching(
       connectionIdentifier, this, RunLoop::main());
 #if PLATFORM(MAC)
   m_connection->setShouldCloseConnectionOnMachExceptions();
+#elif PLATFORM(QT)
+  m_connection->setShouldCloseConnectionOnProcessTermination(
+      processIdentifier());
 #endif
 
   m_connection->open();

@@ -44,9 +44,8 @@
 #elif PLATFORM(WIN)
 #include <string>
 #elif PLATFORM(QT)
-#include <QString>
-class QLocalServer;
-class QLocalSocket;
+class QSocketNotifier;
+#include "PlatformProcessIdentifier.h"
 #endif
 
 class RunLoop;
@@ -105,7 +104,7 @@ class Connection : public ThreadSafeShared<Connection> {
   static bool createServerAndClientIdentifiers(Identifier& serverIdentifier,
                                                Identifier& clientIdentifier);
 #elif PLATFORM(QT)
-  typedef const QString Identifier;
+  typedef int Identifier;
 #elif PLATFORM(GTK)
   typedef int Identifier;
 #endif
@@ -120,6 +119,9 @@ class Connection : public ThreadSafeShared<Connection> {
 
 #if PLATFORM(MAC)
   void setShouldCloseConnectionOnMachExceptions();
+#elif PLATFORM(QT)
+  void setShouldCloseConnectionOnProcessTermination(
+      WebKit::PlatformProcessIdentifier);
 #endif
 
   bool open();
@@ -304,8 +306,8 @@ class Connection : public ThreadSafeShared<Connection> {
 
   Vector<uint8_t> m_readBuffer;
   size_t m_currentMessageSize;
-  QLocalSocket* m_socket;
-  QString m_serverName;
+  QSocketNotifier* m_socketNotifier;
+  int m_socketDescriptor;
 #elif PLATFORM(GTK)
   void readEventHandler();
   void processCompletedMessage();
