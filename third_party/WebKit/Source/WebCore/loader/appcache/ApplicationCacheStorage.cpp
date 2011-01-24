@@ -81,7 +81,7 @@ static unsigned urlHostHash(const KURL& url) {
   unsigned hostStart = url.hostStart();
   unsigned hostEnd = url.hostEnd();
 
-  return AlreadyHashed::avoidDeletedValue(StringImpl::computeHash(
+  return AlreadyHashed::avoidDeletedValue(WTF::StringHasher::createHash(
       url.string().characters() + hostStart, hostEnd - hostStart));
 }
 

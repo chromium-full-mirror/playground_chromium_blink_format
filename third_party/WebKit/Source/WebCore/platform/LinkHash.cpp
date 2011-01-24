@@ -202,7 +202,8 @@ static inline bool needsTrailingSlash(const UChar* characters,
 
 static ALWAYS_INLINE LinkHash visitedLinkHashInline(const UChar* url,
                                                     unsigned length) {
-  return AlreadyHashed::avoidDeletedValue(StringImpl::computeHash(url, length));
+  return AlreadyHashed::avoidDeletedValue(
+      WTF::StringHasher::createHash(url, length));
 }
 
 LinkHash visitedLinkHash(const UChar* url, unsigned length) {
