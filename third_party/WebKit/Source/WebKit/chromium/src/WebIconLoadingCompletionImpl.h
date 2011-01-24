@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, 2009 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -28,21 +28,30 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "Icon.h"
+#ifndef WebIconLoadingCompletionImpl_h
+#define WebIconLoadingCompletionImpl_h
 
-#include "GraphicsContext.h"
-#include "NotImplemented.h"
-#include "PlatformString.h"
+#include "FileChooser.h"
+#include "WebData.h"
+#include "WebIconLoadingCompletion.h"
+#include <wtf/PassRefPtr.h>
 
-namespace WebCore {
+using WebKit::WebIconLoadingCompletion;
+using WebKit::WebData;
 
-Icon::Icon(const PlatformIcon& icon) : m_icon(icon) {}
+namespace WebKit {
 
-Icon::~Icon() {}
+class WebIconLoadingCompletionImpl : public WebIconLoadingCompletion {
+ public:
+  WebIconLoadingCompletionImpl(WebCore::FileChooser*);
+  virtual void didLoadIcon(const WebData&);
 
-void Icon::paint(GraphicsContext*, const IntRect&) {
-  notImplemented();
-}
+ private:
+  ~WebIconLoadingCompletionImpl();
 
-}  // namespace WebCore
+  RefPtr<WebCore::FileChooser> m_fileChooser;
+};
+
+}  // namespace WebKit
+
+#endif

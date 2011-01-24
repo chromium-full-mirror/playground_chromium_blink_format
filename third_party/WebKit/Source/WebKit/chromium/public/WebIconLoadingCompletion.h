@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -28,18 +28,26 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "Icon.h"
+#ifndef WebIconLoadingCompletion_h
+#define WebIconLoadingCompletion_h
 
-#include "PassRefPtr.h"
+namespace WebKit {
 
-// FIXME: These are temporary stubs, we need real implementations which
-// may come in the form of IconChromium.cpp.  The Windows Chromium
-// implementation is currently in IconWin.cpp.
+class WebData;
+class WebString;
 
-namespace WebCore {
+// Gets called back when WebViewClient finished loading an icon.
+class WebIconLoadingCompletion {
+ public:
+  // Called with the loaded icon data, which is an image data stream
+  // WebCore can decode, such as PNG. A null WebData means a failure of
+  // loading. The callback instance is destroyed when this method is called.
+  virtual void didLoadIcon(const WebData&) = 0;
 
-Icon::~Icon() {}
+ protected:
+  virtual ~WebIconLoadingCompletion() {}
+};
 
-void Icon::paint(GraphicsContext*, const IntRect&) {}
-}
+}  // namespace WebKit
+
+#endif

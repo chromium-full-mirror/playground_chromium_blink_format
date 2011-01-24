@@ -70,6 +70,7 @@
 #include "WebFileChooserCompletionImpl.h"
 #include "WebFrameClient.h"
 #include "WebFrameImpl.h"
+#include "WebIconLoadingCompletionImpl.h"
 #include "WebInputEvent.h"
 #include "WebKit.h"
 #include "WebNode.h"
@@ -619,9 +620,14 @@ void ChromeClientImpl::runOpenPanel(Frame* frame,
   chooserCompletion->didChooseFile(WebVector<WebString>());
 }
 
-void ChromeClientImpl::chooseIconForFiles(const Vector<WTF::String>&,
-                                          WebCore::FileChooser*) {
-  notImplemented();
+void ChromeClientImpl::chooseIconForFiles(const Vector<String>& filenames,
+                                          FileChooser* fileChooser) {
+  if (!m_webView->client())
+    return;
+  WebIconLoadingCompletionImpl* iconCompletion =
+      new WebIconLoadingCompletionImpl(fileChooser);
+  if (!m_webView->client()->queryIconForFiles(filenames, iconCompletion))
+    iconCompletion->didLoadIcon(WebData());
 }
 
 void ChromeClientImpl::popupOpened(PopupContainer* popupContainer,

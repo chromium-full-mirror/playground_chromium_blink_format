@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, 2009, Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -29,33 +29,29 @@
  */
 
 #include "config.h"
+#include "WebIconLoadingCompletionImpl.h"
+
+#include "BitmapImage.h"
 #include "Icon.h"
+#include "SharedBuffer.h"
 
-#include <windows.h>
-#include <shellapi.h>
+using namespace WebCore;
 
-#include "GraphicsContext.h"
-#include "PlatformContextSkia.h"
-#include "PlatformString.h"
-#include "SkiaUtils.h"
+namespace WebKit {
 
-namespace WebCore {
+WebIconLoadingCompletionImpl::WebIconLoadingCompletionImpl(FileChooser* chooser)
+    : m_fileChooser(chooser) {}
 
-Icon::Icon(const PlatformIcon& icon) : m_icon(icon) {}
+WebIconLoadingCompletionImpl::~WebIconLoadingCompletionImpl() {}
 
-Icon::~Icon() {
-  if (m_icon)
-    DestroyIcon(m_icon);
+void WebIconLoadingCompletionImpl::didLoadIcon(const WebData& iconData) {
+  if (!iconData.isEmpty()) {
+    RefPtr<Image> image = BitmapImage::create();
+    image->setData(iconData, true);
+    m_fileChooser->iconLoaded(Icon::create(image));
+  }
+  // This object is no longer needed.
+  delete this;
 }
 
-void Icon::paint(GraphicsContext* context, const IntRect& rect) {
-  if (context->paintingDisabled())
-    return;
-
-  HDC hdc = context->platformContext()->canvas()->beginPlatformPaint();
-  DrawIconEx(hdc, rect.x(), rect.y(), m_icon, rect.width(), rect.height(), 0, 0,
-             DI_NORMAL);
-  context->platformContext()->canvas()->endPlatformPaint();
-}
-
-}  // namespace WebCore
+}  // namespace WebKit
