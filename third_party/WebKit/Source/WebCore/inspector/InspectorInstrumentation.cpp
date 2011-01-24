@@ -618,8 +618,8 @@ void InspectorInstrumentation::addMessageToConsoleImpl(
     MessageType type,
     MessageLevel level,
     const String& message,
-    ScriptArguments* arguments,
-    ScriptCallStack* callStack) {
+    PassRefPtr<ScriptArguments> arguments,
+    PassRefPtr<ScriptCallStack> callStack) {
   inspectorAgent->consoleAgent()->addMessageToConsole(
       source, type, level, message, arguments, callStack);
 }
@@ -636,9 +636,10 @@ void InspectorInstrumentation::addMessageToConsoleImpl(
       source, type, level, message, lineNumber, sourceID);
 }
 
-void InspectorInstrumentation::consoleCountImpl(InspectorAgent* inspectorAgent,
-                                                ScriptArguments* arguments,
-                                                ScriptCallStack* stack) {
+void InspectorInstrumentation::consoleCountImpl(
+    InspectorAgent* inspectorAgent,
+    PassRefPtr<ScriptArguments> arguments,
+    PassRefPtr<ScriptCallStack> stack) {
   inspectorAgent->consoleAgent()->count(arguments, stack);
 }
 
@@ -651,13 +652,13 @@ void InspectorInstrumentation::startConsoleTimingImpl(
 void InspectorInstrumentation::stopConsoleTimingImpl(
     InspectorAgent* inspectorAgent,
     const String& title,
-    ScriptCallStack* stack) {
+    PassRefPtr<ScriptCallStack> stack) {
   inspectorAgent->consoleAgent()->stopTiming(title, stack);
 }
 
 void InspectorInstrumentation::consoleMarkTimelineImpl(
     InspectorAgent* inspectorAgent,
-    ScriptArguments* arguments) {
+    PassRefPtr<ScriptArguments> arguments) {
   if (InspectorTimelineAgent* timelineAgent =
           retrieveTimelineAgent(inspectorAgent)) {
     String message;
@@ -677,9 +678,10 @@ void InspectorInstrumentation::addStartProfilingMessageToConsoleImpl(
                                                      sourceURL);
 }
 
-void InspectorInstrumentation::addProfileImpl(InspectorAgent* inspectorAgent,
-                                              RefPtr<ScriptProfile> profile,
-                                              ScriptCallStack* callStack) {
+void InspectorInstrumentation::addProfileImpl(
+    InspectorAgent* inspectorAgent,
+    RefPtr<ScriptProfile> profile,
+    PassRefPtr<ScriptCallStack> callStack) {
   if (InspectorProfilerAgent* profilerAgent = inspectorAgent->profilerAgent()) {
     const ScriptCallFrame& lastCaller = callStack->at(0);
     profilerAgent->addProfile(profile, lastCaller.lineNumber(),
@@ -712,7 +714,7 @@ String InspectorInstrumentation::getCurrentUserInitiatedProfileNameImpl(
 #if ENABLE(DATABASE)
 void InspectorInstrumentation::didOpenDatabaseImpl(
     InspectorAgent* inspectorAgent,
-    Database* database,
+    PassRefPtr<Database> database,
     const String& domain,
     const String& name,
     const String& version) {

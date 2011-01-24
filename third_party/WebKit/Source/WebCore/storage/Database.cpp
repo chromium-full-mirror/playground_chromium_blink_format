@@ -36,7 +36,7 @@
 #include "DatabaseThread.h"
 #include "DatabaseTracker.h"
 #include "Document.h"
-#include "InspectorInstrumentation.h"
+#include "InspectorDatabaseInstrumentation.h"
 #include "Logging.h"
 #include "NotImplemented.h"
 #include "Page.h"
@@ -117,7 +117,7 @@ PassRefPtr<Database> Database::openDatabase(
 
   context->setHasOpenDatabases();
 
-  InspectorInstrumentation::didOpenDatabase(context, database.get(),
+  InspectorInstrumentation::didOpenDatabase(context, database,
                                             context->securityOrigin()->host(),
                                             name, expectedVersion);
 
