@@ -39,6 +39,9 @@ inline FileChooser::FileChooser(FileChooserClient* client,
                                 const Vector<String>& initialFilenames)
     : m_client(client), m_isInitializing(true) {
   m_filenames = initialFilenames;
+}
+
+void FileChooser::initialize() {
   loadIcon();
   m_isInitializing = false;
 }
@@ -46,7 +49,10 @@ inline FileChooser::FileChooser(FileChooserClient* client,
 PassRefPtr<FileChooser> FileChooser::create(
     FileChooserClient* client,
     const Vector<String>& initialFilenames) {
-  return adoptRef(new FileChooser(client, initialFilenames));
+  RefPtr<FileChooser> chooser(
+      adoptRef(new FileChooser(client, initialFilenames)));
+  chooser->initialize();
+  return chooser;
 }
 
 FileChooser::~FileChooser() {}
