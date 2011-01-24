@@ -102,8 +102,6 @@ class ScriptDebugServer : JSC::Debugger {
 
   JavaScriptCallFrame* currentCallFrame();
 
-  void pageCreated(Page*);
-
   bool isDebuggerAlwaysEnabled();
 
  private:
