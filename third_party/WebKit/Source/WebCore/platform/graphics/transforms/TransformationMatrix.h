@@ -265,12 +265,7 @@ class TransformationMatrix {
   void setF(double f) { m_matrix[3][1] = f; }
 
   // this = this * mat
-  TransformationMatrix& multiply(const TransformationMatrix& t) {
-    return *this *= t;
-  }
-
-  // this = mat * this
-  TransformationMatrix& multLeft(const TransformationMatrix& mat);
+  TransformationMatrix& multiply(const TransformationMatrix&);
 
   TransformationMatrix& scale(double);
   TransformationMatrix& scaleNonUniform(double sx, double sy);
@@ -357,16 +352,15 @@ class TransformationMatrix {
     return !(*this == other);
   }
 
-  // *this = *this * t (i.e., a multRight)
+  // *this = *this * t
   TransformationMatrix& operator*=(const TransformationMatrix& t) {
-    *this = *this * t;
-    return *this;
+    return multiply(t);
   }
 
-  // result = *this * t (i.e., a multRight)
+  // result = *this * t
   TransformationMatrix operator*(const TransformationMatrix& t) const {
-    TransformationMatrix result = t;
-    result.multLeft(*this);
+    TransformationMatrix result = *this;
+    result.multiply(t);
     return result;
   }
 

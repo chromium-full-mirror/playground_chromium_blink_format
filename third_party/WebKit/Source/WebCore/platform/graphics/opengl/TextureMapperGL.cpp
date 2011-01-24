@@ -445,8 +445,8 @@ void TextureMapperGL::drawTexture(const BitmapTexture& texture,
 
   TransformationMatrix matrix =
       TransformationMatrix(data().projectionMatrix)
-          .multLeft(modelViewMatrix)
-          .multLeft(TransformationMatrix(targetRect.width(), 0, 0, 0, 0,
+          .multiply(modelViewMatrix)
+          .multiply(TransformationMatrix(targetRect.width(), 0, 0, 0, 0,
                                          targetRect.height(), 0, 0, 0, 0, 1, 0,
                                          targetRect.x(), targetRect.y(), 0, 1));
 
@@ -699,8 +699,8 @@ void TextureMapperGL::paintToTarget(const BitmapTexture& aSurface,
   // Create the model-view-projection matrix to display on screen.
   TransformationMatrix matrix =
       createProjectionMatrix(surfaceSize, true)
-          .multLeft(transform)
-          .multLeft(TransformationMatrix(surface.m_actualSize.width(), 0, 0, 0,
+          .multiply(transform)
+          .multiply(TransformationMatrix(surface.m_actualSize.width(), 0, 0, 0,
                                          0, surface.m_actualSize.height(), 0, 0,
                                          0, 0, 1, 0, surface.offset().x(),
                                          surface.offset().y(), 0, 1));

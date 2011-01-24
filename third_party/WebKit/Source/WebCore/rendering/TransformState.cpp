@@ -63,9 +63,10 @@ void TransformState::applyTransform(
   // transform
   if (m_accumulatedTransform) {
     if (m_direction == ApplyTransformDirection)
-      m_accumulatedTransform->multiply(transformFromContainer);
+      m_accumulatedTransform.set(new TransformationMatrix(
+          transformFromContainer * *m_accumulatedTransform));
     else
-      m_accumulatedTransform->multLeft(transformFromContainer);
+      m_accumulatedTransform->multiply(transformFromContainer);
   } else if (accumulate == AccumulateTransform) {
     // Make one if we started to accumulate
     m_accumulatedTransform.set(
@@ -144,7 +145,7 @@ void HitTestingTransformState::translate(int x,
 void HitTestingTransformState::applyTransform(
     const TransformationMatrix& transformFromContainer,
     TransformAccumulation accumulate) {
-  m_accumulatedTransform.multLeft(transformFromContainer);
+  m_accumulatedTransform.multiply(transformFromContainer);
   if (accumulate == FlattenTransform)
     flattenWithTransform(m_accumulatedTransform);
 

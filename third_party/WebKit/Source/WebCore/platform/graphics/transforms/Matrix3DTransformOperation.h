@@ -56,7 +56,7 @@ class Matrix3DTransformOperation : public TransformOperation {
   }
 
   virtual bool apply(TransformationMatrix& transform, const IntSize&) const {
-    transform.multLeft(TransformationMatrix(m_matrix));
+    transform.multiply(TransformationMatrix(m_matrix));
     return false;
   }
 

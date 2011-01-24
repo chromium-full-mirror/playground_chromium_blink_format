@@ -2190,7 +2190,7 @@ void RenderObject::getTransformFromContainer(
   RenderLayer* layer;
   if (hasLayer() && (layer = toRenderBoxModelObject(this)->layer()) &&
       layer->transform())
-    transform.multLeft(layer->currentTransform());
+    transform.multiply(layer->currentTransform());
 
 #if ENABLE(3D_RENDERING)
   if (containerObject && containerObject->hasLayer() &&
@@ -2205,7 +2205,7 @@ void RenderObject::getTransformFromContainer(
 
     transform.translateRight3d(-perspectiveOrigin.x(), -perspectiveOrigin.y(),
                                0);
-    transform.multiply(perspectiveMatrix);
+    transform = perspectiveMatrix * transform;
     transform.translateRight3d(perspectiveOrigin.x(), perspectiveOrigin.y(), 0);
   }
 #else

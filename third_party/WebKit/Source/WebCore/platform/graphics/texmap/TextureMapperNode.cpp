@@ -326,7 +326,7 @@ void TextureMapperNode::computeLocalTransform() {
       TransformationMatrix()
           .translate3d(originX + m_state.pos.x(), originY + m_state.pos.y(),
                        m_state.anchorPoint.z())
-          .multLeft(m_state.transform)
+          .multiply(m_state.transform)
           .translate3d(-originX, -originY, -m_state.anchorPoint.z());
   m_transforms.localDirty = false;
 }
@@ -360,7 +360,7 @@ void TextureMapperNode::computeReplicaTransform() {
   if (m_layerType != TransparencyLayer) {
     m_transforms.replica =
         TransformationMatrix(m_transforms.target)
-            .multLeft(m_state.replicaLayer->m_transforms.local);
+            .multiply(m_state.replicaLayer->m_transforms.local);
     return;
   }
 
@@ -368,7 +368,7 @@ void TextureMapperNode::computeReplicaTransform() {
   const float originY = m_transforms.target.m42();
   m_transforms.replica = TransformationMatrix()
                              .translate(originX, originY)
-                             .multLeft(m_state.replicaLayer->m_transforms.local)
+                             .multiply(m_state.replicaLayer->m_transforms.local)
                              .translate(-originX, -originY);
 }
 
@@ -386,7 +386,7 @@ void TextureMapperNode::computeTransformations() {
   m_transforms.target =
       TransformationMatrix(parent ? parent->m_transforms.forDescendants
                                   : TransformationMatrix())
-          .multLeft(m_transforms.local);
+          .multiply(m_transforms.local);
   m_transforms.forDescendants =
       (m_layerType == ClipLayer ? TransformationMatrix() : m_transforms.target);
 
@@ -424,10 +424,10 @@ void TextureMapperNode::computeTransformations() {
     m_transforms.perspective =
         TransformationMatrix()
             .translate(centerPoint.x(), centerPoint.y())
-            .multLeft(m_state.childrenTransform)
+            .multiply(m_state.childrenTransform)
             .translate(-centerPoint.x(), -centerPoint.y());
   m_transforms.perspectiveDirty = false;
-  m_transforms.forDescendants.multLeft(m_transforms.perspective);
+  m_transforms.forDescendants.multiply(m_transforms.perspective);
 }
 
 void TextureMapperNode::uploadTextureFromContent(TextureMapper* textureMapper,
