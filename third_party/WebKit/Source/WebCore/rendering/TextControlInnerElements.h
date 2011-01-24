@@ -48,8 +48,6 @@ class TextControlInnerElement : public HTMLDivElement {
 
  private:
   virtual bool isMouseFocusable() const { return false; }
-
-  RefPtr<HTMLElement> m_shadowParent;
 };
 
 class TextControlInnerTextElement : public TextControlInnerElement {

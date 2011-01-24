@@ -80,7 +80,7 @@ VisiblePosition RenderTextControlInnerBlock::positionForPoint(
 
 TextControlInnerElement::TextControlInnerElement(Document* document,
                                                  HTMLElement* shadowParent)
-    : HTMLDivElement(divTag, document), m_shadowParent(shadowParent) {
+    : HTMLDivElement(divTag, document) {
   setShadowHost(shadowParent);
 }
 
