@@ -114,6 +114,11 @@ void DrawingAreaImpl::scroll(const IntRect& scrollRect,
   m_scrollOffset += scrollOffset;
 }
 
+void DrawingAreaImpl::forceRepaint() {
+  m_isWaitingForDidUpdate = false;
+  display();
+}
+
 void DrawingAreaImpl::attachCompositingContext() {}
 
 void DrawingAreaImpl::detachCompositingContext() {}
