@@ -260,10 +260,10 @@ class InspectorInstrumentation {
 
 #if ENABLE(INSPECTOR)
   static void bindInspectorAgent(Page* page, InspectorAgent* inspectorAgent) {
-    s_inspectorAgents.set(page, inspectorAgent);
+    inspectorAgents().set(page, inspectorAgent);
   }
   static void unbindInspectorAgent(Page* page) {
-    s_inspectorAgents.remove(page);
+    inspectorAgents().remove(page);
   }
   static void frontendCreated() { s_frontendCounter += 1; }
   static void frontendDeleted() { s_frontendCounter -= 1; }
@@ -502,7 +502,7 @@ class InspectorInstrumentation {
       const InspectorInstrumentationCookie&);
   static InspectorResourceAgent* retrieveResourceAgent(InspectorAgent*);
 
-  static HashMap<Page*, InspectorAgent*> s_inspectorAgents;
+  static HashMap<Page*, InspectorAgent*>& inspectorAgents();
   static int s_frontendCounter;
 #endif
 };
@@ -1280,7 +1280,7 @@ inline InspectorAgent* InspectorInstrumentation::inspectorAgentForPage(
     Page* page) {
   if (!page)
     return 0;
-  return s_inspectorAgents.get(page);
+  return inspectorAgents().get(page);
 }
 
 inline InspectorAgent*
