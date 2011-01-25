@@ -1520,7 +1520,7 @@ bool EventHandler::handleMouseDoubleClickEvent(
                          m_clickCount, mouseEvent, false);
 
   bool swallowClickEvent =
-      mouseEvent.button() == LeftButton && mev.targetNode() == m_clickNode &&
+      mouseEvent.button() != RightButton && mev.targetNode() == m_clickNode &&
       dispatchMouseEvent(eventNames().clickEvent, mev.targetNode(), true,
                          m_clickCount, mouseEvent, true);
 
@@ -1746,7 +1746,7 @@ bool EventHandler::handleMouseReleaseEvent(
                          m_clickCount, mouseEvent, false);
 
   bool swallowClickEvent =
-      m_clickCount > 0 && mouseEvent.button() == LeftButton &&
+      m_clickCount > 0 && mouseEvent.button() != RightButton &&
       mev.targetNode() == m_clickNode &&
       dispatchMouseEvent(eventNames().clickEvent, mev.targetNode(), true,
                          m_clickCount, mouseEvent, true);
