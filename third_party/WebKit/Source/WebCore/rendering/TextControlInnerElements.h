@@ -101,6 +101,7 @@ class SpinButtonElement : public TextControlInnerElement {
  private:
   SpinButtonElement(HTMLElement*);
 
+  virtual void detach();
   virtual bool isSpinButtonElement() const { return true; }
   // FIXME: shadowAncestorNode() should be const.
   virtual bool isEnabledFormControl() const {
