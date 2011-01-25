@@ -54,15 +54,15 @@ WebGLGetInfo::WebGLGetInfo(const bool* value, int size)
 
 WebGLGetInfo::WebGLGetInfo(float value) : m_type(kTypeFloat), m_float(value) {}
 
-WebGLGetInfo::WebGLGetInfo(long value) : m_type(kTypeLong), m_long(value) {}
+WebGLGetInfo::WebGLGetInfo(int value) : m_type(kTypeInt), m_int(value) {}
 
 WebGLGetInfo::WebGLGetInfo() : m_type(kTypeNull) {}
 
 WebGLGetInfo::WebGLGetInfo(const String& value)
     : m_type(kTypeString), m_string(value) {}
 
-WebGLGetInfo::WebGLGetInfo(unsigned long value)
-    : m_type(kTypeUnsignedLong), m_unsignedLong(value) {}
+WebGLGetInfo::WebGLGetInfo(unsigned int value)
+    : m_type(kTypeUnsignedInt), m_unsignedInt(value) {}
 
 WebGLGetInfo::WebGLGetInfo(PassRefPtr<WebGLBuffer> value)
     : m_type(kTypeWebGLBuffer), m_webglBuffer(value) {}
@@ -109,9 +109,9 @@ float WebGLGetInfo::getFloat() const {
   return m_float;
 }
 
-long WebGLGetInfo::getLong() const {
-  ASSERT(getType() == kTypeLong);
-  return m_long;
+int WebGLGetInfo::getInt() const {
+  ASSERT(getType() == kTypeInt);
+  return m_int;
 }
 
 const String& WebGLGetInfo::getString() const {
@@ -119,9 +119,9 @@ const String& WebGLGetInfo::getString() const {
   return m_string;
 }
 
-unsigned long WebGLGetInfo::getUnsignedLong() const {
-  ASSERT(getType() == kTypeUnsignedLong);
-  return m_unsignedLong;
+unsigned int WebGLGetInfo::getUnsignedInt() const {
+  ASSERT(getType() == kTypeUnsignedInt);
+  return m_unsignedInt;
 }
 
 PassRefPtr<WebGLBuffer> WebGLGetInfo::getWebGLBuffer() const {

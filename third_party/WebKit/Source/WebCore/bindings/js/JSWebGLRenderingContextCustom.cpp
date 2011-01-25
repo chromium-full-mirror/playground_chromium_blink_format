@@ -90,14 +90,14 @@ static JSValue toJS(ExecState* exec,
     }
     case WebGLGetInfo::kTypeFloat:
       return jsNumber(info.getFloat());
-    case WebGLGetInfo::kTypeLong:
-      return jsNumber(info.getLong());
+    case WebGLGetInfo::kTypeInt:
+      return jsNumber(info.getInt());
     case WebGLGetInfo::kTypeNull:
       return jsNull();
     case WebGLGetInfo::kTypeString:
       return jsString(exec, info.getString());
-    case WebGLGetInfo::kTypeUnsignedLong:
-      return jsNumber(info.getUnsignedLong());
+    case WebGLGetInfo::kTypeUnsignedInt:
+      return jsNumber(info.getUnsignedInt());
     case WebGLGetInfo::kTypeWebGLBuffer:
       return toJS(exec, globalObject, info.getWebGLBuffer());
     case WebGLGetInfo::kTypeWebGLFloatArray:
