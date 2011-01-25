@@ -337,7 +337,7 @@ static unsigned previousWordPositionBoundary(
 
 VisiblePosition previousWordPosition(const VisiblePosition& c) {
   VisiblePosition prev = previousBoundary(c, previousWordPositionBoundary);
-  return c.honorEditableBoundaryAtOrAfter(prev);
+  return c.honorEditableBoundaryAtOrBefore(prev);
 }
 
 static unsigned nextWordPositionBoundary(
@@ -358,7 +358,7 @@ static unsigned nextWordPositionBoundary(
 
 VisiblePosition nextWordPosition(const VisiblePosition& c) {
   VisiblePosition next = nextBoundary(c, nextWordPositionBoundary);
-  return c.honorEditableBoundaryAtOrBefore(next);
+  return c.honorEditableBoundaryAtOrAfter(next);
 }
 
 // ---------
@@ -440,7 +440,7 @@ static VisiblePosition startPositionForLine(const VisiblePosition& c) {
 VisiblePosition startOfLine(const VisiblePosition& c) {
   VisiblePosition visPos = startPositionForLine(c);
 
-  return c.honorEditableBoundaryAtOrAfter(visPos);
+  return c.honorEditableBoundaryAtOrBefore(visPos);
 }
 
 static VisiblePosition endPositionForLine(const VisiblePosition& c) {
@@ -511,7 +511,7 @@ VisiblePosition endOfLine(const VisiblePosition& c) {
     visPos = endPositionForLine(visPos);
   }
 
-  return c.honorEditableBoundaryAtOrBefore(visPos);
+  return c.honorEditableBoundaryAtOrAfter(visPos);
 }
 
 bool inSameLine(const VisiblePosition& a, const VisiblePosition& b) {
@@ -789,7 +789,7 @@ static unsigned previousSentencePositionBoundary(
 
 VisiblePosition previousSentencePosition(const VisiblePosition& c) {
   VisiblePosition prev = previousBoundary(c, previousSentencePositionBoundary);
-  return c.honorEditableBoundaryAtOrAfter(prev);
+  return c.honorEditableBoundaryAtOrBefore(prev);
 }
 
 static unsigned nextSentencePositionBoundary(const UChar* characters,
@@ -806,7 +806,7 @@ static unsigned nextSentencePositionBoundary(const UChar* characters,
 
 VisiblePosition nextSentencePosition(const VisiblePosition& c) {
   VisiblePosition next = nextBoundary(c, nextSentencePositionBoundary);
-  return c.honorEditableBoundaryAtOrBefore(next);
+  return c.honorEditableBoundaryAtOrAfter(next);
 }
 
 VisiblePosition startOfParagraph(
@@ -1202,7 +1202,7 @@ VisiblePosition logicalStartOfLine(const VisiblePosition& c) {
   // Please refer to https://bugs.webkit.org/show_bug.cgi?id=49107 for detail.
   VisiblePosition visPos = logicalStartPositionForLine(c);
 
-  return c.honorEditableBoundaryAtOrAfter(visPos);
+  return c.honorEditableBoundaryAtOrBefore(visPos);
 }
 
 static VisiblePosition logicalEndPositionForLine(const VisiblePosition& c) {
@@ -1262,7 +1262,7 @@ VisiblePosition logicalEndOfLine(const VisiblePosition& c) {
   if (!inSameLogicalLine(c, visPos))
     visPos = visPos.previous();
 
-  return c.honorEditableBoundaryAtOrBefore(visPos);
+  return c.honorEditableBoundaryAtOrAfter(visPos);
 }
 
 VisiblePosition leftBoundaryOfLine(const VisiblePosition& c,
