@@ -58,7 +58,8 @@ DrawingAreaImpl::DrawingAreaImpl(WebPage* webPage,
       m_isPaintingSuspended(!parameters.isVisible),
       m_displayTimer(WebProcess::shared().runLoop(),
                      this,
-                     &DrawingAreaImpl::display) {}
+                     &DrawingAreaImpl::display),
+      m_layerTreeHost(webPage) {}
 
 void DrawingAreaImpl::setNeedsDisplay(const IntRect& rect) {
   if (rect.isEmpty())
@@ -123,7 +124,12 @@ void DrawingAreaImpl::attachCompositingContext() {}
 
 void DrawingAreaImpl::detachCompositingContext() {}
 
-void DrawingAreaImpl::setRootCompositingLayer(WebCore::GraphicsLayer*) {}
+void DrawingAreaImpl::setRootCompositingLayer(GraphicsLayer* graphicsLayer) {
+  if (graphicsLayer)
+    m_layerTreeHost.attachRootCompositingLayer(graphicsLayer);
+  else
+    m_layerTreeHost.detachRootCompositingLayer();
+}
 
 void DrawingAreaImpl::scheduleCompositingLayerSync() {}
 
