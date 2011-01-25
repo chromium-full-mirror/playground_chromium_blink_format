@@ -40,6 +40,7 @@ InspectorState::InspectorState(InspectorClient* client) : m_client(client) {
   registerBoolean(userInitiatedProfiling, false);
   registerBoolean(timelineProfilerEnabled, false);
   registerBoolean(searchingForNode, false);
+  registerObject(javaScriptBreakpoints);
   registerObject(browserBreakpoints);
   registerBoolean(consoleMessagesEnabled, false);
   registerBoolean(monitoringXHR, false);

@@ -49,6 +49,7 @@ class InspectorState {
     searchingForNode,
     consoleMessagesEnabled,
     userInitiatedProfiling,
+    javaScriptBreakpoints,
     browserBreakpoints,
     resourceAgentEnabled,
     lastPropertyId

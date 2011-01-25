@@ -65,6 +65,9 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
 
   static bool isDebuggerAlwaysEnabled();
 
+  void setAllJavaScriptBreakpoints(PassRefPtr<InspectorObject>);
+  void inspectedURLChanged(const String& url);
+
   // Part of the protocol.
   void activateBreakpoints();
   void deactivateBreakpoints();
@@ -99,8 +102,6 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                                  bool includeInspectorCommandLineAPI,
                                  RefPtr<InspectorValue>* result);
 
-  void clearForPageNavigation();
-
  private:
   InspectorDebuggerAgent(InspectorAgent*, InspectorFrontend*);
 
@@ -120,6 +121,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   virtual void didPause(ScriptState*);
   virtual void didContinue();
 
+  void restoreBreakpoints(const String& inspectedURL);
   void restoreBreakpoint(const String& sourceID, const ScriptBreakpoint&);
 
   typedef HashMap<String, Vector<String>> URLToSourceIDsMap;
@@ -135,6 +137,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   InspectedURLToBreakpointsMap m_stickyBreakpoints;
   RefPtr<InspectorObject> m_breakProgramDetails;
   bool m_javaScriptPauseScheduled;
+  bool m_breakpointsRestored;
 };
 
 }  // namespace WebCore
