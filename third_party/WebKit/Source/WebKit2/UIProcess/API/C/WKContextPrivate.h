@@ -63,6 +63,13 @@ WK_EXPORT void WKContextSetDomainRelaxationForbiddenForURLScheme(
     WKContextRef context,
     WKStringRef urlScheme);
 
+// FIXME: This function is only effective if called before the Web process is
+// launched. But
+// we should really change this setting to be on WebPreferences and changeable
+// at runtime.
+WK_EXPORT void WKContextSetDatabaseDirectory(WKContextRef context,
+                                             WKStringRef databaseDirectory);
+
 #ifdef __cplusplus
 }
 #endif

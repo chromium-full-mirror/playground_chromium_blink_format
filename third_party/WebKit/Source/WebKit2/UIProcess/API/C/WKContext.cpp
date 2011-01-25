@@ -174,3 +174,8 @@ void WKContextStartMemorySampler(WKContextRef contextRef,
 void WKContextStopMemorySampler(WKContextRef contextRef) {
   toImpl(contextRef)->stopMemorySampler();
 }
+
+void WKContextSetDatabaseDirectory(WKContextRef contextRef,
+                                   WKStringRef databaseDirectory) {
+  toImpl(contextRef)->setDatabaseDirectory(toImpl(databaseDirectory)->string());
+}

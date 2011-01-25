@@ -44,6 +44,7 @@ class WebDatabaseManager : public WebCore::DatabaseTrackerClient {
 
  public:
   static WebDatabaseManager& shared();
+  static void initialize(const String& databaseDirectory);
 
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
@@ -71,8 +72,6 @@ class WebDatabaseManager : public WebCore::DatabaseTrackerClient {
   virtual void dispatchDidModifyOrigin(WebCore::SecurityOrigin*);
   virtual void dispatchDidModifyDatabase(WebCore::SecurityOrigin*,
                                          const String& databaseIdentifier);
-
-  String databaseDirectory() const;
 };
 
 }  // namespace WebKit

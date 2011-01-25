@@ -52,4 +52,9 @@ void WebContext::platformInitializeWebProcess(
   parameters.shouldPaintNativeControls = m_shouldPaintNativeControls;
 }
 
+String WebContext::platformDefaultDatabaseDirectory() const {
+  return WebCore::pathByAppendingComponent(
+      WebCore::localUserSpecificStorageDirectory(), "Databases");
+}
+
 }  // namespace WebKit
