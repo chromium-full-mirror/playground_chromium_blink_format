@@ -50,7 +50,7 @@ class CSSStyleRule : public CSSRule {
   // Not part of the CSSOM
   virtual bool parseString(const String&, bool = false);
 
-  void adoptSelectorVector(Vector<CSSSelector*>& selectors) {
+  void adoptSelectorVector(Vector<OwnPtr<CSSParserSelector>>& selectors) {
     m_selectorList.adoptSelectorVector(selectors);
   }
   void setDeclaration(PassRefPtr<CSSMutableStyleDeclaration>);

@@ -212,8 +212,8 @@ class CSSParser {
 
   int yyparse();
 
-  CSSSelector* createFloatingSelector();
-  CSSSelector* sinkFloatingSelector(CSSSelector*);
+  CSSParserSelector* createFloatingSelector();
+  PassOwnPtr<CSSParserSelector> sinkFloatingSelector(CSSParserSelector*);
 
   CSSParserValueList* createFloatingValueList();
   CSSParserValueList* sinkFloatingValueList(CSSParserValueList*);
@@ -230,9 +230,9 @@ class CSSParser {
   WebKitCSSKeyframesRule* createKeyframesRule();
   CSSRule* createMediaRule(MediaList*, CSSRuleList*);
   CSSRuleList* createRuleList();
-  CSSRule* createStyleRule(Vector<CSSSelector*>* selectors);
+  CSSRule* createStyleRule(Vector<OwnPtr<CSSParserSelector>>* selectors);
   CSSRule* createFontFaceRule();
-  CSSRule* createPageRule(CSSSelector* pageSelector);
+  CSSRule* createPageRule(PassOwnPtr<CSSParserSelector> pageSelector);
   CSSRule* createMarginAtRule(CSSSelector::MarginBoxType marginBox);
   void startDeclarationsForMarginBox();
   void endDeclarationsForMarginBox();
@@ -254,11 +254,11 @@ class CSSParser {
   void addNamespace(const AtomicString& prefix, const AtomicString& uri);
   void updateSpecifiersWithElementName(const AtomicString& namespacePrefix,
                                        const AtomicString& elementName,
-                                       CSSSelector*);
+                                       CSSParserSelector*);
 
   void invalidBlockHit();
 
-  Vector<CSSSelector*>* reusableSelectorVector() {
+  Vector<OwnPtr<CSSParserSelector>>* reusableSelectorVector() {
     return &m_reusableSelectorVector;
   }
 
@@ -360,7 +360,7 @@ class CSSParser {
 
   Vector<RefPtr<StyleBase>> m_parsedStyleObjects;
   Vector<RefPtr<CSSRuleList>> m_parsedRuleLists;
-  HashSet<CSSSelector*> m_floatingSelectors;
+  HashSet<CSSParserSelector*> m_floatingSelectors;
   HashSet<CSSParserValueList*> m_floatingValueLists;
   HashSet<CSSParserFunction*> m_floatingFunctions;
 
@@ -368,7 +368,7 @@ class CSSParser {
   OwnPtr<MediaQueryExp> m_floatingMediaQueryExp;
   OwnPtr<Vector<OwnPtr<MediaQueryExp>>> m_floatingMediaQueryExpList;
 
-  Vector<CSSSelector*> m_reusableSelectorVector;
+  Vector<OwnPtr<CSSParserSelector>> m_reusableSelectorVector;
 
   // defines units allowed for a certain property, used in parseUnit
   enum Units {

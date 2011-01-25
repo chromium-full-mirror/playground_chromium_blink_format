@@ -34,10 +34,8 @@ class CSSSelectorList;
 
 class CSSPageRule : public CSSStyleRule {
  public:
-  static PassRefPtr<CSSPageRule> create(CSSStyleSheet* parent,
-                                        CSSSelector* selector,
-                                        int sourceLine) {
-    return adoptRef(new CSSPageRule(parent, selector, sourceLine));
+  static PassRefPtr<CSSPageRule> create(CSSStyleSheet* parent, int sourceLine) {
+    return adoptRef(new CSSPageRule(parent, sourceLine));
   }
 
   virtual ~CSSPageRule();
@@ -45,7 +43,7 @@ class CSSPageRule : public CSSStyleRule {
   virtual String selectorText() const;
 
  private:
-  CSSPageRule(CSSStyleSheet* parent, CSSSelector* selector, int sourceLine);
+  CSSPageRule(CSSStyleSheet* parent, int sourceLine);
 
   virtual bool isPageRule() { return true; }
 

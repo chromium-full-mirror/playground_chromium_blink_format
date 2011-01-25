@@ -27,14 +27,8 @@
 
 namespace WebCore {
 
-CSSPageRule::CSSPageRule(CSSStyleSheet* parent,
-                         CSSSelector* selector,
-                         int sourceLine)
-    : CSSStyleRule(parent, sourceLine) {
-  Vector<CSSSelector*> selectors;
-  selectors.append(selector);
-  adoptSelectorVector(selectors);
-}
+CSSPageRule::CSSPageRule(CSSStyleSheet* parent, int sourceLine)
+    : CSSStyleRule(parent, sourceLine) {}
 
 CSSPageRule::~CSSPageRule() {}
 
