@@ -25,7 +25,7 @@
 
 #include "config.h"
 
-#if ENABLE(3D_CANVAS)
+#if ENABLE(WEBGL)
 
 #include "OESTextureFloat.h"
 
@@ -45,4 +45,4 @@ PassRefPtr<OESTextureFloat> OESTextureFloat::create() {
 
 }  // namespace WebCore
 
-#endif  // ENABLE(3D_CANVAS)
+#endif  // ENABLE(WEBGL)

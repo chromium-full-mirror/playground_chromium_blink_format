@@ -66,7 +66,7 @@ class RealtimeAnalyserNode : public AudioNode {
     return m_analyser.smoothingTimeConstant();
   }
 
-#if ENABLE(3D_CANVAS)
+#if ENABLE(WEBGL)
   void getFloatFrequencyData(Float32Array* array) {
     m_analyser.getFloatFrequencyData(array);
   }

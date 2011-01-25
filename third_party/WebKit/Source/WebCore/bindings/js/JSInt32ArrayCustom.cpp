@@ -25,7 +25,7 @@
 
 #include "config.h"
 
-#if ENABLE(3D_CANVAS) || ENABLE(BLOB)
+#if ENABLE(WEBGL) || ENABLE(BLOB)
 
 #include "JSInt32Array.h"
 
@@ -66,4 +66,4 @@ JSInt32ArrayConstructor::constructJSInt32Array(ExecState* exec) {
 
 }  // namespace WebCore
 
-#endif  // ENABLE(3D_CANVAS) || ENABLE(BLOB)
+#endif  // ENABLE(WEBGL) || ENABLE(BLOB)
