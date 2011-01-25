@@ -62,13 +62,16 @@ class WebInspectorClient : public WebCore::InspectorClient {
 
   virtual bool sendMessageToFrontend(const WTF::String&);
 
+  bool inspectorStartsAttached();
+  void setInspectorStartsAttached(bool);
+
+  void releaseFrontendPage();
+
   void updateHighlight();
   void frontendClosing() {
     m_frontendHwnd = 0;
     releaseFrontendPage();
   }
-
-  void releaseFrontendPage();
 
  private:
   ~WebInspectorClient();

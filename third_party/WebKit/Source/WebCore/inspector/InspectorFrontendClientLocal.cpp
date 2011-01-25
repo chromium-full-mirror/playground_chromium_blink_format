@@ -38,6 +38,7 @@
 #include "Frame.h"
 #include "FrameView.h"
 #include "InspectorBackendDispatcher.h"
+#include "InspectorClient.h"
 #include "InspectorController.h"
 #include "InspectorFrontendHost.h"
 #include "Page.h"
@@ -47,6 +48,7 @@
 
 namespace WebCore {
 
+static const char* inspectorAttachedHeightSetting = "inspectorAttachedHeight";
 static const unsigned defaultAttachedHeight = 300;
 static const float minimumAttachedHeight = 250.0f;
 static const float maximumAttachedHeightRatio = 0.75f;
@@ -111,7 +113,8 @@ void InspectorFrontendClientLocal::changeAttachedWindowHeight(unsigned height) {
                              ->visibleHeight();
   unsigned attachedHeight =
       constrainedAttachedWindowHeight(height, totalHeight);
-  m_inspectorController->setInspectorAttachedHeight(attachedHeight);
+  m_inspectorController->inspectorClient()->storeSetting(
+      inspectorAttachedHeightSetting, String::number(attachedHeight));
   setAttachedWindowHeight(attachedHeight);
 }
 
@@ -138,10 +141,11 @@ void InspectorFrontendClientLocal::restoreAttachedWindowHeight() {
                                      ->mainFrame()
                                      ->view()
                                      ->visibleHeight();
-  int attachedHeight = m_inspectorController->inspectorAttachedHeight();
-  bool success = true;
+  String value;
+  m_inspectorController->inspectorClient()->populateSetting(
+      inspectorAttachedHeightSetting, &value);
   unsigned preferredHeight =
-      success ? static_cast<unsigned>(attachedHeight) : defaultAttachedHeight;
+      value.isEmpty() ? defaultAttachedHeight : value.toUInt();
 
   // This call might not go through (if the window starts out detached), but if
   // the window is initially created attached,
