@@ -70,16 +70,16 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   virtual bool isAccelerated() const { return true; }
   virtual bool paintsIntoCanvasBuffer() const;
 
-  void activeTexture(GC3Denum texture, ExceptionCode& ec);
-  void attachShader(WebGLProgram*, WebGLShader*, ExceptionCode& ec);
+  void activeTexture(GC3Denum texture, ExceptionCode&);
+  void attachShader(WebGLProgram*, WebGLShader*, ExceptionCode&);
   void bindAttribLocation(WebGLProgram*,
                           GC3Duint index,
                           const String& name,
-                          ExceptionCode& ec);
-  void bindBuffer(GC3Denum target, WebGLBuffer*, ExceptionCode& ec);
-  void bindFramebuffer(GC3Denum target, WebGLFramebuffer*, ExceptionCode& ec);
-  void bindRenderbuffer(GC3Denum target, WebGLRenderbuffer*, ExceptionCode& ec);
-  void bindTexture(GC3Denum target, WebGLTexture*, ExceptionCode& ec);
+                          ExceptionCode&);
+  void bindBuffer(GC3Denum target, WebGLBuffer*, ExceptionCode&);
+  void bindFramebuffer(GC3Denum target, WebGLFramebuffer*, ExceptionCode&);
+  void bindRenderbuffer(GC3Denum target, WebGLRenderbuffer*, ExceptionCode&);
+  void bindTexture(GC3Denum target, WebGLTexture*, ExceptionCode&);
   void blendColor(GC3Dfloat red,
                   GC3Dfloat green,
                   GC3Dfloat blue,
@@ -125,7 +125,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                  GC3Dboolean green,
                  GC3Dboolean blue,
                  GC3Dboolean alpha);
-  void compileShader(WebGLShader*, ExceptionCode& ec);
+  void compileShader(WebGLShader*, ExceptionCode&);
 
   // void compressedTexImage2D(GC3Denum target, GC3Dint level, GC3Denum
   // internalformat, GC3Dsizei width, GC3Dsizei height, GC3Dint border,
@@ -191,13 +191,13 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                                GC3Denum attachment,
                                GC3Denum renderbuffertarget,
                                WebGLRenderbuffer*,
-                               ExceptionCode& ec);
+                               ExceptionCode&);
   void framebufferTexture2D(GC3Denum target,
                             GC3Denum attachment,
                             GC3Denum textarget,
                             WebGLTexture*,
                             GC3Dint level,
-                            ExceptionCode& ec);
+                            ExceptionCode&);
   void frontFace(GC3Denum mode);
   void generateMipmap(GC3Denum target);
 
@@ -223,14 +223,12 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   WebGLGetInfo getProgramParameter(WebGLProgram*,
                                    GC3Denum pname,
                                    ExceptionCode&);
-  String getProgramInfoLog(WebGLProgram*, ExceptionCode& ec);
+  String getProgramInfoLog(WebGLProgram*, ExceptionCode&);
   WebGLGetInfo getRenderbufferParameter(GC3Denum target,
                                         GC3Denum pname,
                                         ExceptionCode&);
-  WebGLGetInfo getShaderParameter(WebGLShader*,
-                                  GC3Denum pname,
-                                  ExceptionCode& ec);
-  String getShaderInfoLog(WebGLShader*, ExceptionCode& ec);
+  WebGLGetInfo getShaderParameter(WebGLShader*, GC3Denum pname, ExceptionCode&);
+  String getShaderInfoLog(WebGLShader*, ExceptionCode&);
 
   // TBD
   // void glGetShaderPrecisionFormat (GC3Denum shadertype, GC3Denum
@@ -299,35 +297,35 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                   GC3Dint border,
                   GC3Denum format,
                   GC3Denum type,
-                  ArrayBufferView* pixels,
+                  ArrayBufferView*,
                   ExceptionCode&);
   void texImage2D(GC3Denum target,
                   GC3Dint level,
                   GC3Denum internalformat,
                   GC3Denum format,
                   GC3Denum type,
-                  ImageData* pixels,
+                  ImageData*,
                   ExceptionCode&);
   void texImage2D(GC3Denum target,
                   GC3Dint level,
                   GC3Denum internalformat,
                   GC3Denum format,
                   GC3Denum type,
-                  HTMLImageElement* image,
+                  HTMLImageElement*,
                   ExceptionCode&);
   void texImage2D(GC3Denum target,
                   GC3Dint level,
                   GC3Denum internalformat,
                   GC3Denum format,
                   GC3Denum type,
-                  HTMLCanvasElement* canvas,
+                  HTMLCanvasElement*,
                   ExceptionCode&);
   void texImage2D(GC3Denum target,
                   GC3Dint level,
                   GC3Denum internalformat,
                   GC3Denum format,
                   GC3Denum type,
-                  HTMLVideoElement* video,
+                  HTMLVideoElement*,
                   ExceptionCode&);
 
   void texParameterf(GC3Denum target, GC3Denum pname, GC3Dfloat param);
@@ -341,7 +339,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                      GC3Dsizei height,
                      GC3Denum format,
                      GC3Denum type,
-                     ArrayBufferView* pixels,
+                     ArrayBufferView*,
                      ExceptionCode&);
   void texSubImage2D(GC3Denum target,
                      GC3Dint level,
@@ -349,7 +347,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                      GC3Dint yoffset,
                      GC3Denum format,
                      GC3Denum type,
-                     ImageData* pixels,
+                     ImageData*,
                      ExceptionCode&);
   void texSubImage2D(GC3Denum target,
                      GC3Dint level,
@@ -357,7 +355,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                      GC3Dint yoffset,
                      GC3Denum format,
                      GC3Denum type,
-                     HTMLImageElement* image,
+                     HTMLImageElement*,
                      ExceptionCode&);
   void texSubImage2D(GC3Denum target,
                      GC3Dint level,
@@ -365,7 +363,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                      GC3Dint yoffset,
                      GC3Denum format,
                      GC3Denum type,
-                     HTMLCanvasElement* canvas,
+                     HTMLCanvasElement*,
                      ExceptionCode&);
   void texSubImage2D(GC3Denum target,
                      GC3Dint level,
@@ -373,7 +371,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                      GC3Dint yoffset,
                      GC3Denum format,
                      GC3Denum type,
-                     HTMLVideoElement* video,
+                     HTMLVideoElement*,
                      ExceptionCode&);
 
   void uniform1f(const WebGLUniformLocation* location,
@@ -604,9 +602,9 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   // bound to a buffer.
   bool validateRenderingState(int numElements);
 
-  bool validateWebGLObject(WebGLObject* object);
+  bool validateWebGLObject(WebGLObject*);
 
-  PassRefPtr<Image> videoFrameToImage(HTMLVideoElement* video);
+  PassRefPtr<Image> videoFrameToImage(HTMLVideoElement*);
 
   RefPtr<GraphicsContext3D> m_context;
 
@@ -731,13 +729,13 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   RefPtr<WebKitLoseContext> m_webkitLoseContext;
 
   // Helpers for getParameter and others
-  WebGLGetInfo getBooleanParameter(GC3Denum pname);
-  WebGLGetInfo getBooleanArrayParameter(GC3Denum pname);
-  WebGLGetInfo getFloatParameter(GC3Denum pname);
-  WebGLGetInfo getIntParameter(GC3Denum pname);
-  WebGLGetInfo getUnsignedIntParameter(GC3Denum pname);
-  WebGLGetInfo getWebGLFloatArrayParameter(GC3Denum pname);
-  WebGLGetInfo getWebGLIntArrayParameter(GC3Denum pname);
+  WebGLGetInfo getBooleanParameter(GC3Denum);
+  WebGLGetInfo getBooleanArrayParameter(GC3Denum);
+  WebGLGetInfo getFloatParameter(GC3Denum);
+  WebGLGetInfo getIntParameter(GC3Denum);
+  WebGLGetInfo getUnsignedIntParameter(GC3Denum);
+  WebGLGetInfo getWebGLFloatArrayParameter(GC3Denum);
+  WebGLGetInfo getWebGLIntArrayParameter(GC3Denum);
 
   void texImage2DBase(GC3Denum target,
                       GC3Dint level,
@@ -754,7 +752,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                       GC3Denum internalformat,
                       GC3Denum format,
                       GC3Denum type,
-                      Image* image,
+                      Image*,
                       bool flipY,
                       bool premultiplyAlpha,
                       ExceptionCode&);
@@ -863,7 +861,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
 
   // Helper function to print warnings to console. Currently
   // used only to warn about use of obsolete functions.
-  void printWarningToConsole(const String& message);
+  void printWarningToConsole(const String&);
 
   // Helper function to validate input parameters for framebuffer functions.
   // Generate GL error if parameters are illegal.
@@ -879,23 +877,23 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   bool validateCapability(GC3Denum);
 
   // Helper function to validate input parameters for uniform functions.
-  bool validateUniformParameters(const WebGLUniformLocation* location,
-                                 Float32Array* v,
+  bool validateUniformParameters(const WebGLUniformLocation*,
+                                 Float32Array*,
                                  GC3Dsizei mod);
-  bool validateUniformParameters(const WebGLUniformLocation* location,
-                                 Int32Array* v,
+  bool validateUniformParameters(const WebGLUniformLocation*,
+                                 Int32Array*,
                                  GC3Dsizei mod);
-  bool validateUniformParameters(const WebGLUniformLocation* location,
-                                 void* v,
+  bool validateUniformParameters(const WebGLUniformLocation*,
+                                 void*,
                                  GC3Dsizei size,
                                  GC3Dsizei mod);
-  bool validateUniformMatrixParameters(const WebGLUniformLocation* location,
+  bool validateUniformMatrixParameters(const WebGLUniformLocation*,
                                        GC3Dboolean transpose,
-                                       Float32Array* v,
+                                       Float32Array*,
                                        GC3Dsizei mod);
-  bool validateUniformMatrixParameters(const WebGLUniformLocation* location,
+  bool validateUniformMatrixParameters(const WebGLUniformLocation*,
                                        GC3Dboolean transpose,
-                                       void* v,
+                                       void*,
                                        GC3Dsizei size,
                                        GC3Dsizei mod);
 
@@ -906,15 +904,15 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   // Helper functions for vertexAttribNf{v}.
   void vertexAttribfImpl(GC3Duint index,
                          GC3Dsizei expectedSize,
-                         GC3Dfloat v0,
-                         GC3Dfloat v1,
-                         GC3Dfloat v2,
-                         GC3Dfloat v3);
+                         GC3Dfloat,
+                         GC3Dfloat,
+                         GC3Dfloat,
+                         GC3Dfloat);
   void vertexAttribfvImpl(GC3Duint index,
-                          Float32Array* v,
+                          Float32Array*,
                           GC3Dsizei expectedSize);
   void vertexAttribfvImpl(GC3Duint index,
-                          GC3Dfloat* v,
+                          GC3Dfloat*,
                           GC3Dsizei size,
                           GC3Dsizei expectedSize);
 
