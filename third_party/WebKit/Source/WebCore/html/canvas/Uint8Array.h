@@ -41,10 +41,15 @@ class Uint8Array : public IntegralTypedArrayBase<unsigned char> {
                                        unsigned byteOffset,
                                        unsigned length);
 
-#if !COMPILER(RVCT)
-  using TypedArrayBase<unsigned char>::set;
-  using IntegralTypedArrayBase<unsigned char>::set;
-#endif
+  // Can’t use "using" here due to a bug in the RVCT compiler.
+  void set(TypedArrayBase<unsigned char>* array,
+           unsigned offset,
+           ExceptionCode& ec) {
+    return TypedArrayBase<unsigned char>::set(array, offset, ec);
+  }
+  void set(unsigned index, double value) {
+    return IntegralTypedArrayBase<unsigned char>::set(index, value);
+  }
 
   PassRefPtr<Uint8Array> slice(int start) const;
   PassRefPtr<Uint8Array> slice(int start, int end) const;
