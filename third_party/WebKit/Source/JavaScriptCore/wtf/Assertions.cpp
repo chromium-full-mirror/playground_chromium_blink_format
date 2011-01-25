@@ -105,7 +105,8 @@ static void vprintf_stderr_common(const char* format, va_list args) {
     free(buffer);
     CFRelease(str);
     CFRelease(cfFormat);
-  } else
+    return;
+  }
 #elif PLATFORM(BREWMP)
   // When str is 0, the return value is the number of bytes needed
   // to accept the result including null termination.
@@ -151,7 +152,7 @@ static void vprintf_stderr_common(const char* format, va_list args) {
   }
 #endif
 #if OS(SYMBIAN)
-    vfprintf(stdout, format, args);
+  vfprintf(stdout, format, args);
 #else
   vfprintf(stderr, format, args);
 #endif
