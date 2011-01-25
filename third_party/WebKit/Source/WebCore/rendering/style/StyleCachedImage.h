@@ -54,7 +54,7 @@ class StyleCachedImage : public StyleImage {
   virtual void setImageContainerSize(const IntSize&);
   virtual void addClient(RenderObject*);
   virtual void removeClient(RenderObject*);
-  virtual Image* image(RenderObject*, const IntSize&) const;
+  virtual PassRefPtr<Image> image(RenderObject*, const IntSize&) const;
 
  private:
   StyleCachedImage(CachedImage* image) : m_image(image) {}

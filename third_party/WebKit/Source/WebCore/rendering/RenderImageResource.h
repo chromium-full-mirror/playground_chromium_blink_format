@@ -29,6 +29,7 @@
 
 #include "CachedImage.h"
 #include "CachedResourceHandle.h"
+#include "Image.h"
 #include "StyleImage.h"
 
 namespace WebCore {
@@ -55,7 +56,8 @@ class RenderImageResource {
 
   void resetAnimation();
 
-  virtual Image* image(int /* width */ = 0, int /* height */ = 0) {
+  virtual PassRefPtr<Image> image(int /* width */ = 0,
+                                  int /* height */ = 0) const {
     return m_cachedImage ? m_cachedImage->image() : nullImage();
   }
   virtual bool errorOccurred() const {

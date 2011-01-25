@@ -738,11 +738,12 @@ void RenderBoxModelObject::paintFillLayerExtended(
           op == CompositeSourceOver ? bgLayer->composite() : op;
       RenderObject* clientForBackgroundImage =
           backgroundObject ? backgroundObject : this;
-      Image* image = bg->image(clientForBackgroundImage, tileSize);
+      RefPtr<Image> image = bg->image(clientForBackgroundImage, tileSize);
       bool useLowQualityScaling =
-          shouldPaintAtLowQuality(context, image, bgLayer, tileSize);
-      context->drawTiledImage(image, style()->colorSpace(), destRect, phase,
-                              tileSize, compositeOp, useLowQualityScaling);
+          shouldPaintAtLowQuality(context, image.get(), bgLayer, tileSize);
+      context->drawTiledImage(image.get(), style()->colorSpace(), destRect,
+                              phase, tileSize, compositeOp,
+                              useLowQualityScaling);
     }
   }
 
@@ -992,7 +993,7 @@ bool RenderBoxModelObject::paintNinePieceImage(
                     (imageHeight - topSlice - bottomSlice) > 0 &&
                     (h - topWidth - bottomWidth) > 0;
 
-  Image* image = styleImage->image(this, imageSize);
+  RefPtr<Image> image = styleImage->image(this, imageSize);
   ColorSpace colorSpace = style->colorSpace();
 
   if (drawLeft) {
@@ -1002,7 +1003,7 @@ bool RenderBoxModelObject::paintNinePieceImage(
     // The rect to use from within the image is obtained from our slice, and is
     // (0, 0, leftSlice, topSlice)
     if (drawTop)
-      graphicsContext->drawImage(image, colorSpace,
+      graphicsContext->drawImage(image.get(), colorSpace,
                                  IntRect(tx, ty, leftWidth, topWidth),
                                  IntRect(0, 0, leftSlice, topSlice), op);
 
@@ -1012,14 +1013,14 @@ bool RenderBoxModelObject::paintNinePieceImage(
     // leftSlice, botomSlice)
     if (drawBottom)
       graphicsContext->drawImage(
-          image, colorSpace,
+          image.get(), colorSpace,
           IntRect(tx, ty + h - bottomWidth, leftWidth, bottomWidth),
           IntRect(0, imageHeight - bottomSlice, leftSlice, bottomSlice), op);
 
     // Paint the left edge.
     // Have to scale and tile into the border rect.
     graphicsContext->drawTiledImage(
-        image, colorSpace,
+        image.get(), colorSpace,
         IntRect(tx, ty + topWidth, leftWidth, h - topWidth - bottomWidth),
         IntRect(0, topSlice, leftSlice, imageHeight - topSlice - bottomSlice),
         Image::StretchTile, (Image::TileRule)vRule, op);
@@ -1033,7 +1034,7 @@ bool RenderBoxModelObject::paintNinePieceImage(
     // (imageWidth - rightSlice, 0, rightSlice, topSlice)
     if (drawTop)
       graphicsContext->drawImage(
-          image, colorSpace,
+          image.get(), colorSpace,
           IntRect(tx + w - rightWidth, ty, rightWidth, topWidth),
           IntRect(imageWidth - rightSlice, 0, rightSlice, topSlice), op);
 
@@ -1043,16 +1044,18 @@ bool RenderBoxModelObject::paintNinePieceImage(
     // imageHeight - bottomSlice, rightSlice, bottomSlice)
     if (drawBottom)
       graphicsContext->drawImage(
-          image, colorSpace, IntRect(tx + w - rightWidth, ty + h - bottomWidth,
-                                     rightWidth, bottomWidth),
+          image.get(), colorSpace,
+          IntRect(tx + w - rightWidth, ty + h - bottomWidth, rightWidth,
+                  bottomWidth),
           IntRect(imageWidth - rightSlice, imageHeight - bottomSlice,
                   rightSlice, bottomSlice),
           op);
 
     // Paint the right edge.
     graphicsContext->drawTiledImage(
-        image, colorSpace, IntRect(tx + w - rightWidth, ty + topWidth,
-                                   rightWidth, h - topWidth - bottomWidth),
+        image.get(), colorSpace,
+        IntRect(tx + w - rightWidth, ty + topWidth, rightWidth,
+                h - topWidth - bottomWidth),
         IntRect(imageWidth - rightSlice, topSlice, rightSlice,
                 imageHeight - topSlice - bottomSlice),
         Image::StretchTile, (Image::TileRule)vRule, op);
@@ -1061,7 +1064,7 @@ bool RenderBoxModelObject::paintNinePieceImage(
   // Paint the top edge.
   if (drawTop)
     graphicsContext->drawTiledImage(
-        image, colorSpace,
+        image.get(), colorSpace,
         IntRect(tx + leftWidth, ty, w - leftWidth - rightWidth, topWidth),
         IntRect(leftSlice, 0, imageWidth - rightSlice - leftSlice, topSlice),
         (Image::TileRule)hRule, Image::StretchTile, op);
@@ -1069,8 +1072,9 @@ bool RenderBoxModelObject::paintNinePieceImage(
   // Paint the bottom edge.
   if (drawBottom)
     graphicsContext->drawTiledImage(
-        image, colorSpace, IntRect(tx + leftWidth, ty + h - bottomWidth,
-                                   w - leftWidth - rightWidth, bottomWidth),
+        image.get(), colorSpace,
+        IntRect(tx + leftWidth, ty + h - bottomWidth,
+                w - leftWidth - rightWidth, bottomWidth),
         IntRect(leftSlice, imageHeight - bottomSlice,
                 imageWidth - rightSlice - leftSlice, bottomSlice),
         (Image::TileRule)hRule, Image::StretchTile, op);
@@ -1078,7 +1082,7 @@ bool RenderBoxModelObject::paintNinePieceImage(
   // Paint the middle.
   if (drawMiddle)
     graphicsContext->drawTiledImage(
-        image, colorSpace,
+        image.get(), colorSpace,
         IntRect(tx + leftWidth, ty + topWidth, w - leftWidth - rightWidth,
                 h - topWidth - bottomWidth),
         IntRect(leftSlice, topSlice, imageWidth - rightSlice - leftSlice,
