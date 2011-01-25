@@ -192,6 +192,7 @@ class WebWheelEvent : public WebEvent {
                 const WebCore::FloatSize& wheelTicks,
                 Granularity,
                 Phase,
+                bool hasPreciseScrollingDeltas,
                 Modifiers,
                 double timestamp);
 #endif
@@ -205,6 +206,7 @@ class WebWheelEvent : public WebEvent {
   }
 #if PLATFORM(MAC)
   Phase phase() const { return static_cast<Phase>(m_phase); }
+  bool hasPreciseScrollingDeltas() const { return m_hasPreciseScrollingDeltas; }
 #endif
 
   void encode(CoreIPC::ArgumentEncoder*) const;
@@ -220,6 +222,7 @@ class WebWheelEvent : public WebEvent {
   uint32_t m_granularity;  // Granularity
 #if PLATFORM(MAC)
   uint32_t m_phase;  // Phase
+  bool m_hasPreciseScrollingDeltas;
 #endif
 };
 

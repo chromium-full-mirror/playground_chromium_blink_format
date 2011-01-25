@@ -105,6 +105,7 @@ class PlatformWheelEvent {
         m_metaKey(false)
 #if PLATFORM(MAC)
         ,
+        m_hasPreciseScrollingDeltas(false),
         m_phase(PlatformWheelEventPhaseNone)
 #endif
   {
@@ -161,6 +162,7 @@ class PlatformWheelEvent {
 #endif
 
   PlatformWheelEventPhase phase() const { return m_phase; }
+  bool hasPreciseScrollingDeltas() const { return m_hasPreciseScrollingDeltas; }
 #endif
 
 #if PLATFORM(QT)
@@ -196,6 +198,7 @@ class PlatformWheelEvent {
   bool m_altKey;
   bool m_metaKey;
 #if PLATFORM(MAC)
+  bool m_hasPreciseScrollingDeltas;
   PlatformWheelEventPhase m_phase;
 #endif
 };

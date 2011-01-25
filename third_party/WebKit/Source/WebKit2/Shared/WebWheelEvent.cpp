@@ -57,6 +57,7 @@ WebWheelEvent::WebWheelEvent(Type type,
                              const FloatSize& wheelTicks,
                              Granularity granularity,
                              Phase phase,
+                             bool hasPreciseScrollingDeltas,
                              Modifiers modifiers,
                              double timestamp)
     : WebEvent(type, modifiers, timestamp),
@@ -65,7 +66,8 @@ WebWheelEvent::WebWheelEvent(Type type,
       m_delta(delta),
       m_wheelTicks(wheelTicks),
       m_granularity(granularity),
-      m_phase(phase) {
+      m_phase(phase),
+      m_hasPreciseScrollingDeltas(hasPreciseScrollingDeltas) {
   ASSERT(isWheelEventType(type));
 }
 #endif
