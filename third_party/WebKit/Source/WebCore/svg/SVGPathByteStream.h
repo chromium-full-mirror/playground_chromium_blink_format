@@ -52,6 +52,10 @@ class SVGPathByteStream {
     return adoptPtr(new SVGPathByteStream);
   }
 
+  PassOwnPtr<SVGPathByteStream> copy() {
+    return adoptPtr(new SVGPathByteStream(m_data));
+  }
+
   typedef Vector<unsigned char> Data;
   typedef Data::const_iterator DataIterator;
 
@@ -63,6 +67,8 @@ class SVGPathByteStream {
 
  private:
   SVGPathByteStream() {}
+  SVGPathByteStream(Data& data) : m_data(data) {}
+
   Data m_data;
 };
 
