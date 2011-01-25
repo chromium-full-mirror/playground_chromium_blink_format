@@ -484,7 +484,7 @@ bool TypingCommand::makeEditableRootEmpty() {
     removeNode(child);
 
   addBlockPlaceholderIfNeeded(root);
-  setEndingSelection(VisibleSelection(Position(root, 0), DOWNSTREAM));
+  setEndingSelection(VisibleSelection(firstPositionInNode(root), DOWNSTREAM));
 
   return true;
 }
@@ -560,7 +560,7 @@ void TypingCommand::deleteKeyPressed(TextGranularity granularity,
         // anything.
       } else if (Node* table = isFirstPositionAfterTable(visibleStart)) {
         setEndingSelection(VisibleSelection(
-            Position(table, 0), endingSelection().start(), DOWNSTREAM));
+            positionAfterNode(table), endingSelection().start(), DOWNSTREAM));
         typingAddedToOpenCommand(DeleteKey);
         return;
       }
@@ -698,7 +698,8 @@ void TypingCommand::forwardDeleteKeyPressed(TextGranularity granularity,
           else
             extraCharacters = selectionToDelete.end().deprecatedEditingOffset();
           extent = Position(extent.node(),
-                            extent.deprecatedEditingOffset() + extraCharacters);
+                            extent.deprecatedEditingOffset() + extraCharacters,
+                            Position::PositionIsOffsetInAnchor);
         }
         selectionAfterUndo.setWithoutValidation(startingSelection().start(),
                                                 extent);

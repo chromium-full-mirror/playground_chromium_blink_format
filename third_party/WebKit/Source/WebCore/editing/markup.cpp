@@ -210,7 +210,8 @@ void StyledMarkupAccumulator::appendText(Vector<UChar>& out, Text* text) {
     return;
   }
 
-  bool useRenderedText = !enclosingNodeWithTag(Position(text, 0), selectTag);
+  bool useRenderedText =
+      !enclosingNodeWithTag(firstPositionInNode(text), selectTag);
   String content = useRenderedText ? renderedText(text, m_range)
                                    : stringValueForRange(text, m_range);
   Vector<UChar> buffer;
@@ -376,7 +377,8 @@ Node* StyledMarkupAccumulator::serializeNodes(Node* startNode, Node* pastEnd) {
       // Don't write out empty block containers that aren't fully selected.
       continue;
 
-    if (!n->renderer() && !enclosingNodeWithTag(Position(n, 0), selectTag)) {
+    if (!n->renderer() &&
+        !enclosingNodeWithTag(firstPositionInOrBeforeNode(n), selectTag)) {
       next = n->traverseNextSibling();
       // Don't skip over pastEnd.
       if (pastEnd && pastEnd->isDescendantOf(n))
@@ -559,7 +561,7 @@ static Node* highestAncestorToWrapMarkup(
       specialCommonAncestor ? specialCommonAncestor : commonAncestor;
   if (checkAncestor->renderer()) {
     Node* newSpecialCommonAncestor = highestEnclosingNodeOfType(
-        Position(checkAncestor, 0), &isElementPresentational);
+        firstPositionInNode(checkAncestor), &isElementPresentational);
     if (newSpecialCommonAncestor)
       specialCommonAncestor = newSpecialCommonAncestor;
   }
@@ -576,9 +578,8 @@ static Node* highestAncestorToWrapMarkup(
     specialCommonAncestor = commonAncestor;
 
   if (Node* enclosingAnchor = enclosingNodeWithTag(
-          Position(
-              specialCommonAncestor ? specialCommonAncestor : commonAncestor,
-              0),
+          firstPositionInNode(specialCommonAncestor ? specialCommonAncestor
+                                                    : commonAncestor),
           aTag))
     specialCommonAncestor = enclosingAnchor;
 
@@ -664,7 +665,8 @@ String createMarkup(const Range* range,
     }
   }
 
-  Node* body = enclosingNodeWithTag(Position(commonAncestor, 0), bodyTag);
+  Node* body =
+      enclosingNodeWithTag(firstPositionInNode(commonAncestor), bodyTag);
   Node* fullySelectedRoot = 0;
   // FIXME: Do this for all fully selected blocks, not just the body.
   if (body && areRangesEqual(VisibleSelection::selectionFromContentsOfNode(body)
