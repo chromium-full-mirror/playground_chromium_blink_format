@@ -62,6 +62,8 @@ class NetscapePlugin : public Plugin {
                       NPCoordinateSpace destSpace);
   NPError popUpContextMenu(NPMenu*);
 
+  mach_port_t compositingRenderServerPort();
+
 #ifndef NP_NO_CARBON
   WindowRef windowRef() const;
   bool isWindowActive() const { return m_windowHasFocus; }

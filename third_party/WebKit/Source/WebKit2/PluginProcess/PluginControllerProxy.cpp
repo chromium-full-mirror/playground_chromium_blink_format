@@ -284,6 +284,10 @@ void PluginControllerProxy::setComplexTextInputEnabled(
       m_pluginInstanceID);
 }
 
+mach_port_t PluginControllerProxy::compositingRenderServerPort() {
+  return PluginProcess::shared().compositingRenderServerPort();
+}
+
 String PluginControllerProxy::proxiesForURL(const String& urlString) {
   String proxyString;
 
