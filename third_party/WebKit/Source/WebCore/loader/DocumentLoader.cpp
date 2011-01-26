@@ -165,9 +165,9 @@ void DocumentLoader::setRequest(const ResourceRequest& req) {
   m_request = req;
 
   // Only send webView:didReceiveServerRedirectForProvisionalLoadForFrame: if
-  // URL changed.
+  // URL changed (and is non-null).
   // Also, don't send it when replacing unreachable URLs with alternate content.
-  if (!handlingUnreachableURL && oldURL != req.url())
+  if (!handlingUnreachableURL && !req.url().isNull() && oldURL != req.url())
     frameLoader()->didReceiveServerRedirectForProvisionalLoadForFrame();
 }
 
