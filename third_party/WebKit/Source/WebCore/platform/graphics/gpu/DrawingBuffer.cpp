@@ -43,10 +43,12 @@ PassRefPtr<DrawingBuffer> DrawingBuffer::create(GraphicsContext3D* context,
   Extensions3D* extensions = context->getExtensions();
   bool multisampleSupported =
       extensions->supports("GL_ANGLE_framebuffer_blit") &&
-      extensions->supports("GL_ANGLE_framebuffer_multisample");
+      extensions->supports("GL_ANGLE_framebuffer_multisample") &&
+      extensions->supports("GL_OES_rgb8_rgba8");
   if (multisampleSupported) {
     extensions->ensureEnabled("GL_ANGLE_framebuffer_blit");
     extensions->ensureEnabled("GL_ANGLE_framebuffer_multisample");
+    extensions->ensureEnabled("GL_OES_rgb8_rgba8");
   }
   bool packedDepthStencilSupported =
       extensions->supports("GL_OES_packed_depth_stencil");
@@ -182,13 +184,15 @@ void DrawingBuffer::reset(const IntSize& newSize) {
 
   const GraphicsContext3D::Attributes& attributes =
       m_context->getContextAttributes();
-  unsigned long internalColorFormat, colorFormat;
+  unsigned long internalColorFormat, colorFormat, internalRenderbufferFormat;
   if (attributes.alpha) {
     internalColorFormat = GraphicsContext3D::RGBA;
     colorFormat = GraphicsContext3D::RGBA;
+    internalRenderbufferFormat = Extensions3D::RGBA8_OES;
   } else {
     internalColorFormat = GraphicsContext3D::RGB;
     colorFormat = GraphicsContext3D::RGB;
+    internalRenderbufferFormat = Extensions3D::RGB8_OES;
   }
 
   // resize multisample FBO
@@ -204,8 +208,8 @@ void DrawingBuffer::reset(const IntSize& newSize) {
     m_context->bindRenderbuffer(GraphicsContext3D::RENDERBUFFER,
                                 m_multisampleColorBuffer);
     m_context->getExtensions()->renderbufferStorageMultisample(
-        GraphicsContext3D::RENDERBUFFER, sampleCount, internalColorFormat,
-        m_size.width(), m_size.height());
+        GraphicsContext3D::RENDERBUFFER, sampleCount,
+        internalRenderbufferFormat, m_size.width(), m_size.height());
     m_context->framebufferRenderbuffer(
         GraphicsContext3D::FRAMEBUFFER, GraphicsContext3D::COLOR_ATTACHMENT0,
         GraphicsContext3D::RENDERBUFFER, m_multisampleColorBuffer);
@@ -229,7 +233,8 @@ void DrawingBuffer::reset(const IntSize& newSize) {
       GraphicsContext3D::FRAMEBUFFER, GraphicsContext3D::COLOR_ATTACHMENT0,
       GraphicsContext3D::TEXTURE_2D, m_colorBuffer, 0);
   m_context->bindTexture(GraphicsContext3D::TEXTURE_2D, 0);
-  resizeDepthStencil(0);
+  if (!multisample())
+    resizeDepthStencil(0);
   if (m_context->checkFramebufferStatus(GraphicsContext3D::FRAMEBUFFER) !=
       GraphicsContext3D::FRAMEBUFFER_COMPLETE) {
     // Cleanup

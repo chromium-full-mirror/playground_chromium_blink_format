@@ -55,12 +55,12 @@ class Extensions3DChromium : public Extensions3D {
                                long dstX1,
                                long dstY1,
                                unsigned long mask,
-                               unsigned long filter) {}
+                               unsigned long filter);
   virtual void renderbufferStorageMultisample(unsigned long target,
                                               unsigned long samples,
                                               unsigned long internalformat,
                                               unsigned long width,
-                                              unsigned long height) {}
+                                              unsigned long height);
 
   enum {
     // GL_CHROMIUM_map_sub (enums inherited from GL_ARB_vertex_buffer_object)
