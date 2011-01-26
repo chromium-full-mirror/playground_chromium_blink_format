@@ -131,7 +131,9 @@ void DrawingAreaImpl::setRootCompositingLayer(GraphicsLayer* graphicsLayer) {
     m_layerTreeHost.detachRootCompositingLayer();
 }
 
-void DrawingAreaImpl::scheduleCompositingLayerSync() {}
+void DrawingAreaImpl::scheduleCompositingLayerSync() {
+  m_layerTreeHost.scheduleLayerFlush();
+}
 
 void DrawingAreaImpl::syncCompositingLayers() {}
 

@@ -40,7 +40,9 @@ namespace WebKit {
 
 LayerTreeHost::LayerTreeHost(WebPage* webPage) : m_webPage(webPage) {}
 
-LayerTreeHost::~LayerTreeHost() {}
+LayerTreeHost::~LayerTreeHost() {
+  platformInvalidate();
+}
 
 void LayerTreeHost::attachRootCompositingLayer(GraphicsLayer* graphicsLayer) {
   // FIXME: Implement.
@@ -50,7 +52,7 @@ void LayerTreeHost::detachRootCompositingLayer() {
   // FIXME: Implement.
 }
 
-bool LayerTreeHost::syncCompositingLayers() {
+bool LayerTreeHost::flushPendingLayerChanges() {
   return m_webPage->corePage()
       ->mainFrame()
       ->view()
