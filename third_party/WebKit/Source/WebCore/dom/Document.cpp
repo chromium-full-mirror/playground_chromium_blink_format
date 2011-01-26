@@ -5053,7 +5053,7 @@ void Document::webkitCancelRequestAnimationFrame(int id) {
   }
 }
 
-void Document::serviceScriptedAnimations() {
+void Document::serviceScriptedAnimations(DOMTimeStamp time) {
   if (!m_requestAnimationFrameCallbacks)
     return;
   // We want to run the callback for all elements in the document that have
@@ -5090,7 +5090,7 @@ void Document::serviceScriptedAnimations() {
       if (!callback->m_firedOrCancelled &&
           (!callback->m_element || callback->m_element->renderer())) {
         callback->m_firedOrCancelled = true;
-        callback->handleEvent();
+        callback->handleEvent(time);
         firedCallback = true;
         callbacks.remove(i);
         break;

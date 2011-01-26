@@ -34,6 +34,7 @@
 #include "CollectionType.h"
 #include "Color.h"
 #include "ContainerNode.h"
+#include "DOMTimeStamp.h"
 #include "DocumentTiming.h"
 #include "QualifiedName.h"
 #include "ScriptExecutionContext.h"
@@ -1230,7 +1231,7 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   int webkitRequestAnimationFrame(PassRefPtr<RequestAnimationFrameCallback>,
                                   Element*);
   void webkitCancelRequestAnimationFrame(int id);
-  void serviceScriptedAnimations();
+  void serviceScriptedAnimations(DOMTimeStamp);
 #endif
 
   bool mayCauseFlashOfUnstyledContent() const;
