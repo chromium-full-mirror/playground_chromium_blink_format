@@ -177,9 +177,11 @@ class MediaControlInputElement : public HTMLInputElement {
   HTMLMediaElement* mediaElement() const { return m_mediaElement; }
 
  protected:
-  MediaControlInputElement(HTMLMediaElement*, MediaControlElementType);
+  MediaControlInputElement(HTMLMediaElement*, PseudoId);
 
   void setDisplayType(MediaControlElementType);
+
+  PseudoId pseudoStyleId() const { return m_pseudoStyleId; }
 
  private:
   virtual void attach();
@@ -192,6 +194,7 @@ class MediaControlInputElement : public HTMLInputElement {
   virtual void updateDisplayType() {}
 
   HTMLMediaElement* m_mediaElement;
+  PseudoId m_pseudoStyleId;
   MediaControlElementType m_displayType;
 };
 
@@ -199,30 +202,16 @@ class MediaControlInputElement : public HTMLInputElement {
 
 class MediaControlMuteButtonElement : public MediaControlInputElement {
  public:
-  static PassRefPtr<MediaControlMuteButtonElement> create(HTMLMediaElement*);
+  enum ButtonLocation { Controller, VolumeSlider };
+  static PassRefPtr<MediaControlMuteButtonElement> create(HTMLMediaElement*,
+                                                          ButtonLocation);
 
   virtual void defaultEventHandler(Event*);
 
- protected:
-  MediaControlMuteButtonElement(HTMLMediaElement*, MediaControlElementType);
-
  private:
+  MediaControlMuteButtonElement(HTMLMediaElement*, ButtonLocation);
+
   virtual void updateDisplayType();
-  virtual AtomicString shadowPseudoId() const;
-};
-
-// ----------------------------
-
-class MediaControlVolumeSliderMuteButtonElement
-    : public MediaControlMuteButtonElement {
- public:
-  static PassRefPtr<MediaControlVolumeSliderMuteButtonElement> create(
-      HTMLMediaElement*);
-
- private:
-  MediaControlVolumeSliderMuteButtonElement(HTMLMediaElement*);
-
-  virtual AtomicString shadowPseudoId() const;
 };
 
 // ----------------------------
@@ -237,20 +226,21 @@ class MediaControlPlayButtonElement : public MediaControlInputElement {
   MediaControlPlayButtonElement(HTMLMediaElement*);
 
   virtual void updateDisplayType();
-  virtual AtomicString shadowPseudoId() const;
 };
 
 // ----------------------------
 
 class MediaControlSeekButtonElement : public MediaControlInputElement {
  public:
+  static PassRefPtr<MediaControlSeekButtonElement> create(HTMLMediaElement*,
+                                                          PseudoId);
+
   virtual void defaultEventHandler(Event*);
 
- protected:
-  MediaControlSeekButtonElement(HTMLMediaElement*, MediaControlElementType);
-
  private:
-  virtual bool isForwardButton() const = 0;
+  MediaControlSeekButtonElement(HTMLMediaElement*, PseudoId);
+
+  bool isForwardButton() const;
 
   virtual void detach();
   void seekTimerFired(Timer<MediaControlSeekButtonElement>*);
@@ -258,35 +248,6 @@ class MediaControlSeekButtonElement : public MediaControlInputElement {
   bool m_seeking;
   bool m_capturing;
   Timer<MediaControlSeekButtonElement> m_seekTimer;
-};
-
-// ----------------------------
-
-class MediaControlSeekForwardButtonElement
-    : public MediaControlSeekButtonElement {
- public:
-  static PassRefPtr<MediaControlSeekForwardButtonElement> create(
-      HTMLMediaElement*);
-
- private:
-  MediaControlSeekForwardButtonElement(HTMLMediaElement*);
-
-  virtual bool isForwardButton() const { return true; }
-  virtual AtomicString shadowPseudoId() const;
-};
-
-// ----------------------------
-
-class MediaControlSeekBackButtonElement : public MediaControlSeekButtonElement {
- public:
-  static PassRefPtr<MediaControlSeekBackButtonElement> create(
-      HTMLMediaElement*);
-
- private:
-  MediaControlSeekBackButtonElement(HTMLMediaElement*);
-
-  virtual bool isForwardButton() const { return false; }
-  virtual AtomicString shadowPseudoId() const;
 };
 
 // ----------------------------
@@ -299,8 +260,6 @@ class MediaControlRewindButtonElement : public MediaControlInputElement {
 
  private:
   MediaControlRewindButtonElement(HTMLMediaElement*);
-
-  virtual AtomicString shadowPseudoId() const;
 };
 
 // ----------------------------
@@ -315,8 +274,6 @@ class MediaControlReturnToRealtimeButtonElement
 
  private:
   MediaControlReturnToRealtimeButtonElement(HTMLMediaElement*);
-
-  virtual AtomicString shadowPseudoId() const;
 };
 
 // ----------------------------
@@ -333,7 +290,6 @@ class MediaControlToggleClosedCaptionsButtonElement
   MediaControlToggleClosedCaptionsButtonElement(HTMLMediaElement*);
 
   virtual void updateDisplayType();
-  virtual AtomicString shadowPseudoId() const;
 };
 
 // ----------------------------
@@ -347,8 +303,6 @@ class MediaControlTimelineElement : public MediaControlInputElement {
 
  private:
   MediaControlTimelineElement(HTMLMediaElement*);
-
-  virtual AtomicString shadowPseudoId() const;
 };
 
 // ----------------------------
@@ -362,8 +316,6 @@ class MediaControlVolumeSliderElement : public MediaControlInputElement {
 
  private:
   MediaControlVolumeSliderElement(HTMLMediaElement*);
-
-  virtual AtomicString shadowPseudoId() const;
 };
 
 // ----------------------------
@@ -377,8 +329,6 @@ class MediaControlFullscreenButtonElement : public MediaControlInputElement {
 
  private:
   MediaControlFullscreenButtonElement(HTMLMediaElement*);
-
-  virtual AtomicString shadowPseudoId() const;
 };
 
 // ----------------------------
