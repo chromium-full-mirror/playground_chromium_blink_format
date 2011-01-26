@@ -101,7 +101,7 @@ class CSSStyleSheet : public StyleSheet {
 
   virtual void checkLoaded();
 
-  Document* document() { return m_document; }
+  Document* document();
 
   const String& charset() const { return m_charset; }
 
@@ -139,7 +139,6 @@ class CSSStyleSheet : public StyleSheet {
   virtual bool isCSSStyleSheet() const { return true; }
   virtual String type() const { return "text/css"; }
 
-  Document* m_document;
   OwnPtr<CSSNamespace> m_namespaces;
   String m_charset;
   bool m_loadCompleted : 1;
