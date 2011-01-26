@@ -43,9 +43,15 @@ class DOMURL : public RefCounted<DOMURL> {
       ScriptExecutionContext* scriptExecutionContext) {
     return adoptRef(new DOMURL(scriptExecutionContext));
   }
+  ~DOMURL();
 
   String createObjectURL(Blob*);
   void revokeObjectURL(const String&);
+
+  void contextDestroyed();
+  ScriptExecutionContext* scriptExecutionContext() const {
+    return m_scriptExecutionContext;
+  }
 
  private:
   explicit DOMURL(ScriptExecutionContext*);
