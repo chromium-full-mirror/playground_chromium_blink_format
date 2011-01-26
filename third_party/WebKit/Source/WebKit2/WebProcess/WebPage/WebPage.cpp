@@ -1302,6 +1302,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::compositingBordersVisibleKey()));
   settings->setShowRepaintCounter(store.getBoolValueForKey(
       WebPreferencesKey::compositingRepaintCountersVisibleKey()));
+  settings->setWebGLEnabled(
+      store.getBoolValueForKey(WebPreferencesKey::webGLEnabledKey()));
 
 #if ENABLE(DATABASE)
   AbstractDatabase::setIsAvailable(
