@@ -705,6 +705,8 @@ bool WebView::isViewInWindow() {
   return m_isInWindow;
 }
 
+void WebView::pageClosed() {}
+
 void WebView::processDidCrash() {
   updateNativeCursor();
   ::InvalidateRect(m_window, 0, TRUE);
