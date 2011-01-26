@@ -742,7 +742,7 @@ void RenderTextControlSingleLine::updateFromElement() {
       // being overwritten with the DOM value.
       if (!static_cast<HTMLInputElement*>(node())
                ->formControlValueMatchesRenderer())
-        setInnerTextValue(inputElement()->value());
+        setInnerTextValue(inputElement()->visibleValue());
     }
   }
 

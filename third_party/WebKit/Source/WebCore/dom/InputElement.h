@@ -60,6 +60,8 @@ class InputElement {
   virtual String value() const = 0;
   virtual void setValue(const String&, bool sendChangeEvent = false) = 0;
   virtual void setValueForUser(const String&) = 0;
+  // The value which is drawn by a renderer.
+  virtual String visibleValue() const = 0;
 
   // Returns true if the specified string can be set as the value of
   // InputElement.
