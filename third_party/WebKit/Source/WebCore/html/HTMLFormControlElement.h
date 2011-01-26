@@ -184,14 +184,13 @@ class HTMLFormControlElementWithState : public HTMLFormControlElement {
                                   HTMLFormElement*);
 
   virtual bool autoComplete() const;
-
+  virtual void finishParsingChildren();
   virtual void willMoveToNewOwnerDocument();
   virtual void didMoveToNewOwnerDocument();
   virtual void defaultEventHandler(Event*);
 
  private:
   virtual bool shouldSaveAndRestoreFormControlState() const;
-  virtual void finishParsingChildren();
 };
 
 // FIXME: Give this class its own header file.

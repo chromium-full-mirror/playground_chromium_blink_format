@@ -115,6 +115,6 @@ PassRefPtr<ShadowInputElement> ShadowInputElement::create(
 }
 
 ShadowInputElement::ShadowInputElement(HTMLElement* shadowParent)
-    : ShadowElement<HTMLInputElement>(inputTag, shadowParent) {}
+    : ShadowElement<HTMLInputElement>(inputTag, shadowParent, 0, false) {}
 
 }  // namespace WebCore

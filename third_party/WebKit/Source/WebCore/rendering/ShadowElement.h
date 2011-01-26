@@ -42,6 +42,14 @@ class ShadowElement : public BaseElement {
     BaseElement::setShadowHost(shadowParent);
   }
 
+  ShadowElement(const QualifiedName& name,
+                HTMLElement* shadowParent,
+                HTMLFormElement* form,
+                bool createdByParser)
+      : BaseElement(name, shadowParent->document(), form, createdByParser) {
+    BaseElement::setShadowHost(shadowParent);
+  }
+
  public:
   virtual void detach();
 };

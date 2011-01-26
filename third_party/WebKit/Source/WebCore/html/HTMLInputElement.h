@@ -40,7 +40,8 @@ class HTMLInputElement : public HTMLTextFormControlElement,
  public:
   static PassRefPtr<HTMLInputElement> create(const QualifiedName&,
                                              Document*,
-                                             HTMLFormElement*);
+                                             HTMLFormElement*,
+                                             bool createdByParser);
   virtual ~HTMLInputElement();
 
   DEFINE_ATTRIBUTE_EVENT_LISTENER(webkitspeechchange);
@@ -211,7 +212,10 @@ class HTMLInputElement : public HTMLTextFormControlElement,
   void updateCheckedRadioButtons();
 
  protected:
-  HTMLInputElement(const QualifiedName&, Document*, HTMLFormElement* = 0);
+  HTMLInputElement(const QualifiedName&,
+                   Document*,
+                   HTMLFormElement*,
+                   bool createdByParser);
 
   virtual void defaultEventHandler(Event*);
 
@@ -255,6 +259,7 @@ class HTMLInputElement : public HTMLTextFormControlElement,
   virtual bool mapToEntry(const QualifiedName& attrName,
                           MappedAttributeEntry& result) const;
   virtual void parseMappedAttribute(Attribute*);
+  virtual void finishParsingChildren();
 
   virtual void copyNonAttributeProperties(const Element* source);
 
@@ -333,6 +338,8 @@ class HTMLInputElement : public HTMLTextFormControlElement,
 #if ENABLE(DATALIST)
   bool m_hasNonEmptyList : 1;
 #endif
+  bool m_stateRestored : 1;
+  bool m_parsingInProgress : 1;
   OwnPtr<InputType> m_inputType;
 };
 
