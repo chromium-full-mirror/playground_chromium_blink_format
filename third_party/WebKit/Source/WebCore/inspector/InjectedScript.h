@@ -52,20 +52,22 @@ class InjectedScript {
 
   void evaluate(const String& expression,
                 const String& objectGroup,
+                bool includeCommandLineAPI,
                 RefPtr<InspectorValue>* result);
   void evaluateOnCallFrame(PassRefPtr<InspectorObject> callFrameId,
                            const String& expression,
                            const String& objectGroup,
+                           bool includeCommandLineAPI,
                            RefPtr<InspectorValue>* result);
   void evaluateOnSelf(const String& functionBody,
                       PassRefPtr<InspectorArray> argumentsArray,
                       RefPtr<InspectorValue>* result);
   void getCompletions(const String& expression,
-                      bool includeInspectorCommandLineAPI,
+                      bool includeCommandLineAPI,
                       RefPtr<InspectorValue>* result);
   void getCompletionsOnCallFrame(PassRefPtr<InspectorObject> callFrameId,
                                  const String& expression,
-                                 bool includeInspectorCommandLineAPI,
+                                 bool includeCommandLineAPI,
                                  RefPtr<InspectorValue>* result);
   void getProperties(PassRefPtr<InspectorObject> objectId,
                      bool ignoreHasOwnProperty,

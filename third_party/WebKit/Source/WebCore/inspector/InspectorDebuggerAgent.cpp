@@ -265,26 +265,27 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
     PassRefPtr<InspectorObject> callFrameId,
     const String& expression,
     const String& objectGroup,
+    bool includeCommandLineAPI,
     RefPtr<InspectorValue>* result) {
   InjectedScript injectedScript =
       m_inspectorAgent->injectedScriptHost()->injectedScriptForObjectId(
           callFrameId.get());
   if (!injectedScript.hasNoValue())
     injectedScript.evaluateOnCallFrame(callFrameId, expression, objectGroup,
-                                       result);
+                                       includeCommandLineAPI, result);
 }
 
 void InspectorDebuggerAgent::getCompletionsOnCallFrame(
     PassRefPtr<InspectorObject> callFrameId,
     const String& expression,
-    bool includeInspectorCommandLineAPI,
+    bool includeCommandLineAPI,
     RefPtr<InspectorValue>* result) {
   InjectedScript injectedScript =
       m_inspectorAgent->injectedScriptHost()->injectedScriptForObjectId(
           callFrameId.get());
   if (!injectedScript.hasNoValue())
-    injectedScript.getCompletionsOnCallFrame(
-        callFrameId, expression, includeInspectorCommandLineAPI, result);
+    injectedScript.getCompletionsOnCallFrame(callFrameId, expression,
+                                             includeCommandLineAPI, result);
 }
 
 PassRefPtr<InspectorValue> InspectorDebuggerAgent::currentCallFrames() {

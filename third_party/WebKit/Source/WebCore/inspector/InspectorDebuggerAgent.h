@@ -96,10 +96,11 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void evaluateOnCallFrame(PassRefPtr<InspectorObject> callFrameId,
                            const String& expression,
                            const String& objectGroup,
+                           bool includeCommandLineAPI,
                            RefPtr<InspectorValue>* result);
   void getCompletionsOnCallFrame(PassRefPtr<InspectorObject> callFrameId,
                                  const String& expression,
-                                 bool includeInspectorCommandLineAPI,
+                                 bool includeCommandLineAPI,
                                  RefPtr<InspectorValue>* result);
 
  private:

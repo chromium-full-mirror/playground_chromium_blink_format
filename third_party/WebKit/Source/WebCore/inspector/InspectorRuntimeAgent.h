@@ -60,9 +60,10 @@ class InspectorRuntimeAgent {
   // Part of the protocol.
   void evaluate(const String& expression,
                 const String& objectGroup,
+                bool includeCommandLineAPI,
                 RefPtr<InspectorValue>* result);
   void getCompletions(const String& expression,
-                      bool includeInspectorCommandLineAPI,
+                      bool includeCommandLineAPI,
                       RefPtr<InspectorValue>* result);
   void getProperties(PassRefPtr<InspectorObject> objectId,
                      bool ignoreHasOwnProperty,
