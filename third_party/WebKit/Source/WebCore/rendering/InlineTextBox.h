@@ -87,7 +87,7 @@ class InlineTextBox : public InlineBox {
 
  public:
   virtual IntRect calculateBoundaries() const {
-    return IntRect(x(), y(), logicalWidth(), logicalHeight());
+    return IntRect(x(), y(), width(), height());
   }
 
   virtual IntRect selectionRect(int absx, int absy, int startPos, int endPos);

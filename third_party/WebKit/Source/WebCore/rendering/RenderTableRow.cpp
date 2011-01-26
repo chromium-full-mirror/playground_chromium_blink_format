@@ -131,7 +131,7 @@ void RenderTableRow::layout() {
       RenderTableCell* cell = toRenderTableCell(child);
       if (!cell->needsLayout() && paginated &&
           view()->layoutState()->pageLogicalHeight() &&
-          view()->layoutState()->pageLogicalOffset(cell->y()) !=
+          view()->layoutState()->pageLogicalOffset(cell->logicalTop()) !=
               cell->pageLogicalOffset())
         cell->setChildNeedsLayout(true, false);
 

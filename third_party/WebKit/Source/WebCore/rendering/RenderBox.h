@@ -237,8 +237,9 @@ class RenderBox : public RenderBoxModelObject {
   int clientWidth() const;
   int clientHeight() const;
   int clientLogicalBottom() const {
-    return style()->isHorizontalWritingMode() ? clientTop() + clientHeight()
-                                              : clientLeft() + clientWidth();
+    return borderBefore() + (style()->isHorizontalWritingMode()
+                                 ? clientHeight()
+                                 : clientWidth());
   }
   IntRect clientBoxRect() const {
     return IntRect(clientLeft(), clientTop(), clientWidth(), clientHeight());
@@ -536,6 +537,7 @@ class RenderBox : public RenderBoxModelObject {
                                                // writing modes, x for vertical
                                                // writing modes).
   IntPoint flipForWritingMode(const IntPoint&) const;
+  IntPoint flipForWritingModeIncludingColumns(const IntPoint&) const;
   IntSize flipForWritingMode(const IntSize&) const;
   void flipForWritingMode(IntRect&) const;
   IntSize locationOffsetIncludingFlipping() const;

@@ -925,7 +925,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
             if (adjustment) {
               int oldLineWidth =
                   availableLogicalWidthForLine(oldLogicalHeight, firstLine);
-              lineBox->adjustPosition(0, adjustment);
+              lineBox->adjustBlockDirectionPosition(adjustment);
               if (useRepaintBounds)  // This can only be a positive adjustment,
                                      // so no need to update repaintTop.
                 repaintLogicalBottom =
@@ -997,7 +997,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
             repaintLogicalBottom =
                 max(repaintLogicalBottom,
                     afterSideVisualOverflowForLine(line) + max(delta, 0));
-            line->adjustPosition(0, delta);
+            line->adjustBlockDirectionPosition(delta);
           }
           if (Vector<RenderBox*>* cleanLineFloats = line->floatsPtr()) {
             Vector<RenderBox*>::iterator end = cleanLineFloats->end();
@@ -1155,7 +1155,7 @@ RootInlineBox* RenderBlock::determineStartPosition(
           repaintLogicalBottom =
               max(repaintLogicalBottom, afterSideVisualOverflowForLine(curr) +
                                             max(paginationDelta, 0));
-          curr->adjustPosition(0, paginationDelta);
+          curr->adjustBlockDirectionPosition(paginationDelta);
         }
       }
 

@@ -664,7 +664,7 @@ int RenderTableSection::layoutRows(int toAdd) {
         cell->setNeedsLayout(true, false);
 
       if (!cell->needsLayout() && view()->layoutState()->pageLogicalHeight() &&
-          view()->layoutState()->pageLogicalOffset(cell->y()) !=
+          view()->layoutState()->pageLogicalOffset(cell->logicalTop()) !=
               cell->pageLogicalOffset())
         cell->setChildNeedsLayout(true, false);
 

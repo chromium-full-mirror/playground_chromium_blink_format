@@ -365,8 +365,12 @@ void RenderText::absoluteQuads(Vector<FloatQuad>& quads,
     IntRect ellipsisRect = (option == ClipToEllipsis)
                                ? ellipsisRectForBox(box, 0, textLength())
                                : IntRect();
-    if (!ellipsisRect.isEmpty())
-      boundaries.setWidth(ellipsisRect.right() - boundaries.x());
+    if (!ellipsisRect.isEmpty()) {
+      if (style()->isHorizontalWritingMode())
+        boundaries.setWidth(ellipsisRect.right() - boundaries.x());
+      else
+        boundaries.setHeight(ellipsisRect.bottom() - boundaries.y());
+    }
     quads.append(localToAbsoluteQuad(FloatRect(boundaries)));
   }
 }
@@ -401,8 +405,13 @@ void RenderText::absoluteQuadsForRange(Vector<FloatQuad>& quads,
       IntRect r(box->calculateBoundaries());
       if (useSelectionHeight) {
         IntRect selectionRect = box->selectionRect(0, 0, start, end);
-        r.setHeight(selectionRect.height());
-        r.setY(selectionRect.y());
+        if (box->isHorizontal()) {
+          r.setHeight(selectionRect.height());
+          r.setY(selectionRect.y());
+        } else {
+          r.setWidth(selectionRect.width());
+          r.setX(selectionRect.x());
+        }
       }
       quads.append(localToAbsoluteQuad(FloatRect(r)));
     } else {
@@ -412,8 +421,13 @@ void RenderText::absoluteQuadsForRange(Vector<FloatQuad>& quads,
         if (!useSelectionHeight) {
           // change the height and y position because selectionRect uses
           // selection-specific values
-          r.setHeight(box->logicalHeight());
-          r.setY(box->y());
+          if (box->isHorizontal()) {
+            r.setHeight(box->logicalHeight());
+            r.setY(box->y());
+          } else {
+            r.setWidth(box->logicalHeight());
+            r.setX(box->x());
+          }
         }
         quads.append(localToAbsoluteQuad(FloatRect(r)));
       }

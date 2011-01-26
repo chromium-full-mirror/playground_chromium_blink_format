@@ -80,7 +80,7 @@ class LayoutState {
   // text).
   int pageLogicalOffset(int childLogicalOffset) const;
 
-  void addForcedColumnBreak(int childY);
+  void addForcedColumnBreak(int childLogicalOffset);
 
   bool pageLogicalHeight() const { return m_pageLogicalHeight; }
   bool pageLogicalHeightChanged() const { return m_pageLogicalHeightChanged; }

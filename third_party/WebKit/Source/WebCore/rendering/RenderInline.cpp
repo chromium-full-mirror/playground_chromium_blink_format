@@ -852,6 +852,12 @@ void RenderInline::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
   if (!o)
     return;
 
+  IntPoint centerPoint = roundedIntPoint(transformState.mappedPoint());
+  if (o->isBox() && o->style()->isFlippedBlocksWritingMode())
+    transformState.move(toRenderBox(o)->flipForWritingModeIncludingColumns(
+                            roundedIntPoint(transformState.mappedPoint())) -
+                        centerPoint);
+
   IntSize containerOffset =
       offsetFromContainer(o, roundedIntPoint(transformState.mappedPoint()));
 

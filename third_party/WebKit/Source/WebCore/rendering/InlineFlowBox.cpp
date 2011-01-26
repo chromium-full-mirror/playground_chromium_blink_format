@@ -696,7 +696,7 @@ void InlineFlowBox::placeBoxesInBlockDirection(int top,
     }
 
     int newLogicalTop = curr->logicalTop();
-    int newLogicalTopIncludingMargins;
+    int newLogicalTopIncludingMargins = newLogicalTop;
     int boxHeight = curr->logicalHeight();
     int boxHeightIncludingMargins = boxHeight;
 
