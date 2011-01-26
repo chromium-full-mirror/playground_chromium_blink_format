@@ -50,12 +50,14 @@ ComplexTextController::ComplexTextRun::ComplexTextRun(
     const SimpleFontData* fontData,
     const UChar* characters,
     unsigned stringLocation,
-    size_t stringLength)
+    size_t stringLength,
+    CFRange runRange)
     : m_coreTextRun(ctRun),
       m_fontData(fontData),
       m_characters(characters),
       m_stringLocation(stringLocation),
       m_stringLength(stringLength),
+      m_indexEnd(runRange.location + runRange.length),
       m_isMonotonic(true) {
   m_glyphCount = CTRunGetGlyphCount(m_coreTextRun.get());
   m_coreTextIndices = CTRunGetStringIndicesPtr(m_coreTextRun.get());
@@ -212,8 +214,9 @@ void ComplexTextController::collectComplexTextRunsForCharactersCoreText(
   for (CFIndex r = 0; r < runCount; r++) {
     CTRunRef ctRun = static_cast<CTRunRef>(CFArrayGetValueAtIndex(runArray, r));
     ASSERT(CFGetTypeID(ctRun) == CTRunGetTypeID());
-    m_complexTextRuns.append(
-        ComplexTextRun::create(ctRun, fontData, cp, stringLocation, length));
+    CFRange runRange = CTRunGetStringRange(ctRun);
+    m_complexTextRuns.append(ComplexTextRun::create(
+        ctRun, fontData, cp, stringLocation, length, runRange));
   }
 }
 

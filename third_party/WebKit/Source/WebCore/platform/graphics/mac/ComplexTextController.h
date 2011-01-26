@@ -83,9 +83,10 @@ class ComplexTextController {
                                              const SimpleFontData* fontData,
                                              const UChar* characters,
                                              unsigned stringLocation,
-                                             size_t stringLength) {
-      return adoptRef(new ComplexTextRun(ctRun, fontData, characters,
-                                         stringLocation, stringLength));
+                                             size_t stringLength,
+                                             CFRange runRange) {
+      return adoptRef(new ComplexTextRun(
+          ctRun, fontData, characters, stringLocation, stringLength, runRange));
     }
 #endif
 #if USE(ATSUI)
@@ -116,6 +117,7 @@ class ComplexTextController {
     unsigned stringLocation() const { return m_stringLocation; }
     size_t stringLength() const { return m_stringLength; }
     ALWAYS_INLINE CFIndex indexAt(size_t i) const;
+    CFIndex indexEnd() const { return m_indexEnd; }
     CFIndex endOffsetAt(size_t i) const {
       ASSERT(!m_isMonotonic);
       return m_glyphEndOffsets[i];
@@ -131,7 +133,8 @@ class ComplexTextController {
                    const SimpleFontData*,
                    const UChar* characters,
                    unsigned stringLocation,
-                   size_t stringLength);
+                   size_t stringLength,
+                   CFRange runRange);
     void createTextRunFromFontDataCoreText(bool ltr);
 #endif
 #if USE(ATSUI)
@@ -176,6 +179,7 @@ class ComplexTextController {
 #if USE(ATSUI)
     Vector<CFIndex, 64> m_atsuiIndices;
 #endif
+    CFIndex m_indexEnd;
     Vector<CFIndex, 64> m_glyphEndOffsets;
     Vector<CGGlyph, 64> m_glyphsVector;
     const CGGlyph* m_glyphs;
