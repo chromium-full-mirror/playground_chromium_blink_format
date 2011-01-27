@@ -98,6 +98,9 @@ TextRunComponent::TextRunComponent(const UChar* start,
                 parentTextRun.allowTabs(),
                 0,
                 0,
+                parentTextRun.allowsTrailingExpansion()
+                    ? TextRun::AllowTrailingExpansion
+                    : TextRun::ForbidTrailingExpansion,
                 parentTextRun.rtl(),
                 parentTextRun.directionalOverride(),
                 parentTextRun.applyRunRounding(),
