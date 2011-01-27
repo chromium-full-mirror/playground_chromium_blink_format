@@ -121,7 +121,7 @@ static int generateComponents(TextRunComponents* components,
                               const TextRun& run) {
   int letterSpacing = font.letterSpacing();
   int wordSpacing = font.wordSpacing();
-  int padding = run.padding();
+  int padding = run.expansion();
   int numSpaces = 0;
   if (padding) {
     for (int i = 0; i < run.length(); i++)
@@ -366,6 +366,10 @@ FloatRect Font::selectionRectForComplexText(const TextRun& run,
 }
 
 bool Font::canReturnFallbackFontsForComplexText() {
+  return false;
+}
+
+bool Font::canExpandAroundIdeographsInComplexText() {
   return false;
 }
 

@@ -574,8 +574,9 @@ float RenderTextControl::getAvgCharWidth(AtomicString family) {
     return roundf(style()->font().primaryFont()->avgCharWidth());
 
   const UChar ch = '0';
-  return style()->font().floatWidth(
-      TextRun(&ch, 1, false, 0, 0, false, false, false));
+  return style()->font().floatWidth(TextRun(&ch, 1, false, 0, 0,
+                                            TextRun::AllowTrailingExpansion,
+                                            false, false, false));
 }
 
 float RenderTextControl::scaleEmToUnits(int x) const {
@@ -689,8 +690,9 @@ void RenderTextControl::paintPlaceholder(PaintInfo& paintInfo, int tx, int ty) {
 
   String placeholderText =
       static_cast<HTMLTextFormControlElement*>(node())->strippedPlaceholder();
-  TextRun textRun(placeholderText.characters(), placeholderText.length(), 0, 0,
-                  0, !placeholderStyle->isLeftToRightDirection(),
+  TextRun textRun(placeholderText.characters(), placeholderText.length(), false,
+                  0, 0, TextRun::AllowTrailingExpansion,
+                  !placeholderStyle->isLeftToRightDirection(),
                   placeholderStyle->unicodeBidi() == Override, false, false);
 
   RenderBox* textRenderer =

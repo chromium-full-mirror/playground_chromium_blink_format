@@ -54,6 +54,10 @@ bool Font::canReturnFallbackFontsForComplexText() {
   return false;
 }
 
+bool Font::canExpandAroundIdeographsInComplexText() {
+  return false;
+}
+
 static bool isCanvasMultiLayered(SkCanvas* canvas) {
   SkCanvas::LayerIter layerIterator(canvas, false);
   layerIterator.next();
@@ -207,7 +211,7 @@ void Font::drawComplexText(GraphicsContext* gc,
   ComplexTextController controller(run, point.x(), this);
   controller.setWordSpacingAdjustment(wordSpacing());
   controller.setLetterSpacingAdjustment(letterSpacing());
-  controller.setPadding(run.padding());
+  controller.setPadding(run.expansion());
 
   if (run.rtl()) {
     // FIXME: this causes us to shape the text twice -- once to compute the
@@ -220,7 +224,7 @@ void Font::drawComplexText(GraphicsContext* gc,
     // We need to set the padding again because ComplexTextController layout
     // consumed the value.
     // Fixing the above problem would help here too.
-    controller.setPadding(run.padding());
+    controller.setPadding(run.expansion());
   }
 
   while (controller.nextScriptRun()) {
@@ -256,7 +260,7 @@ float Font::floatWidthForComplexText(
   ComplexTextController controller(run, 0, this);
   controller.setWordSpacingAdjustment(wordSpacing());
   controller.setLetterSpacingAdjustment(letterSpacing());
-  controller.setPadding(run.padding());
+  controller.setPadding(run.expansion());
   return controller.widthOfFullRun();
 }
 
@@ -298,11 +302,11 @@ int Font::offsetForPositionForComplexText(const TextRun& run,
   ComplexTextController controller(run, 0, this);
   controller.setWordSpacingAdjustment(wordSpacing());
   controller.setLetterSpacingAdjustment(letterSpacing());
-  controller.setPadding(run.padding());
+  controller.setPadding(run.expansion());
   if (run.rtl()) {
     // See FIXME in drawComplexText.
     controller.reset(controller.widthOfFullRun());
-    controller.setPadding(run.padding());
+    controller.setPadding(run.expansion());
   }
 
   unsigned basePosition = 0;
@@ -352,11 +356,11 @@ FloatRect Font::selectionRectForComplexText(const TextRun& run,
   ComplexTextController controller(run, 0, this);
   controller.setWordSpacingAdjustment(wordSpacing());
   controller.setLetterSpacingAdjustment(letterSpacing());
-  controller.setPadding(run.padding());
+  controller.setPadding(run.expansion());
   if (run.rtl()) {
     // See FIXME in drawComplexText.
     controller.reset(controller.widthOfFullRun());
-    controller.setPadding(run.padding());
+    controller.setPadding(run.expansion());
   }
 
   // Iterate through the script runs in logical order, searching for the run

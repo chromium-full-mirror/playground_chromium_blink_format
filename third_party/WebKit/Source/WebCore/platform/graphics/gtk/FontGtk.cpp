@@ -218,6 +218,10 @@ bool Font::canReturnFallbackFontsForComplexText() {
   return false;
 }
 
+bool Font::canExpandAroundIdeographsInComplexText() {
+  return false;
+}
+
 static void drawGlyphsShadow(GraphicsContext* graphicsContext,
                              cairo_t* context,
                              const FloatPoint& point,
