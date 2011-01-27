@@ -37,6 +37,7 @@
 namespace WebCore {
 
 class FloatPoint;
+class PlatformWheelEvent;
 class ScrollableArea;
 
 class ScrollAnimator {
@@ -55,6 +56,8 @@ class ScrollAnimator {
                       float multiplier);
 
   virtual void scrollToOffsetWithoutAnimation(const FloatPoint&);
+
+  virtual void handleWheelEvent(PlatformWheelEvent&);
 
   FloatPoint currentPosition() const;
 
