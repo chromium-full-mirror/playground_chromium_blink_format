@@ -369,12 +369,15 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void endPrinting();
   void computePagesForPrinting(uint64_t frameID,
                                const PrintInfo&,
-                               Vector<WebCore::IntRect>& resultPageRects,
-                               double& resultTotalScaleFactorForPrinting);
+                               uint64_t callbackID);
 #if PLATFORM(MAC)
   void drawRectToPDF(uint64_t frameID,
                      const WebCore::IntRect&,
-                     Vector<uint8_t>& pdfData);
+                     uint64_t callbackID);
+  void drawPagesToPDF(uint64_t frameID,
+                      uint32_t first,
+                      uint32_t count,
+                      uint64_t callbackID);
 #endif
 
   bool mainFrameHasCustomRepresentation() const;
