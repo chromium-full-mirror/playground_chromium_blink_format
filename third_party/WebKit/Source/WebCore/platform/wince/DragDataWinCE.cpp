@@ -32,6 +32,10 @@ bool DragData::containsURL(Frame*,
   return false;
 }
 
+const DragDataMap& DragData::dragDataMap() {
+  return m_dragDataMap;
+}
+
 String DragData::asURL(Frame*,
                        FilenameConversionPolicy filenamePolicy,
                        String* title) const {
