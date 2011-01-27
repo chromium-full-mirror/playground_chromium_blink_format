@@ -2299,8 +2299,12 @@ WebGLGetInfo WebGLRenderingContext::getShaderParameter(WebGLShader* shader,
       m_context->getShaderiv(objectOrZero(shader), pname, &value);
       return WebGLGetInfo(static_cast<unsigned int>(value));
     case GraphicsContext3D::INFO_LOG_LENGTH:
-    case GraphicsContext3D::SHADER_SOURCE_LENGTH:
       m_context->getShaderiv(objectOrZero(shader), pname, &value);
+      return WebGLGetInfo(value);
+    case GraphicsContext3D::SHADER_SOURCE_LENGTH:
+      value = static_cast<GC3Dint>(shader->getSource().length());
+      if (value > 0)
+        value++;  // Includes the null termination character.
       return WebGLGetInfo(value);
     default:
       m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
@@ -2326,8 +2330,7 @@ String WebGLRenderingContext::getShaderSource(WebGLShader* shader,
     return String();
   if (!validateWebGLObject(shader))
     return "";
-  WebGLStateRestorer(this, false);
-  return m_context->getShaderSource(objectOrZero(shader));
+  return shader->getSource();
 }
 
 Vector<String> WebGLRenderingContext::getSupportedExtensions() {
@@ -2934,6 +2937,7 @@ void WebGLRenderingContext::shaderSource(WebGLShader* shader,
   String stringWithoutComments = StripComments(string).result();
   if (!validateString(stringWithoutComments))
     return;
+  shader->setSource(string);
   m_context->shaderSource(objectOrZero(shader), stringWithoutComments);
   cleanupAfterGraphicsCall(false);
 }
