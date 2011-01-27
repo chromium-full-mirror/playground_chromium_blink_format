@@ -951,9 +951,9 @@ void ScrollView::calculateOverhangAreasForPainting(
   }
 }
 
-void ScrollView::paintOverhangAreas(GraphicsContext*,
-                                    const IntRect&,
-                                    const IntRect&) {
+void ScrollView::paintOverhangAreas(GraphicsContext* context,
+                                    const IntRect& horizontalOverhangRect,
+                                    const IntRect& verticalOverhangRect) {
   // FIXME: This should be checking the dirty rect.
 
   context->setFillColor(Color::white, ColorSpaceDeviceRGB);
