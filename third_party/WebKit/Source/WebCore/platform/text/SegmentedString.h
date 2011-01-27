@@ -209,13 +209,16 @@ class SegmentedString {
   bool escaped() const { return m_pushedChar1; }
 
   int numberOfCharactersConsumed() const {
-    // We don't currently handle the case when there are pushed character.
-    ASSERT(!m_pushedChar1);
+    int numberOfPushedCharacters = 0;
+    if (m_pushedChar1) {
+      ++numberOfPushedCharacters;
+      if (m_pushedChar2)
+        ++numberOfPushedCharacters;
+    }
     return m_numberOfCharactersConsumedPriorToCurrentString +
-           m_currentString.numberOfCharactersConsumed();
+           m_currentString.numberOfCharactersConsumed() -
+           numberOfPushedCharacters;
   }
-
-  int numberOfCharactersConsumedSlow() const;
 
   String toString() const;
 
