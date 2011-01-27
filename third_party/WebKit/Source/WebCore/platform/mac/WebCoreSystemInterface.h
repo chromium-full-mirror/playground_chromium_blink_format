@@ -266,6 +266,10 @@ extern void (*wkScrollbarPainterPaint)(WKScrollbarPainterRef,
                                        double value,
                                        CGFloat proportion,
                                        CGRect frameRect);
+extern int (*wkScrollbarThickness)(int controlSize);
+extern int (*wkScrollbarMinimumThumbLength)(WKScrollbarPainterRef);
+extern int (*wkScrollbarMinimumTotalLengthNeededForThumb)(
+    WKScrollbarPainterRef);
 #endif
 }
 
