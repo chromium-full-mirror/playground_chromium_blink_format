@@ -121,7 +121,7 @@ void IDBIndexBackendImpl::openCursorInternal(
   query->bindInt64(indexColumn, index->id());
 
   if (query->step() != SQLResultRow) {
-    callbacks->onSuccess();
+    callbacks->onSuccess(SerializedScriptValue::nullValue());
     return;
   }
 

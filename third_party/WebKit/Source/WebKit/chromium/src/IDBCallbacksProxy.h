@@ -49,7 +49,6 @@ class IDBCallbacksProxy : public IDBCallbacks {
   virtual ~IDBCallbacksProxy();
 
   virtual void onError(PassRefPtr<IDBDatabaseError>);
-  virtual void onSuccess();  // For "null".
   virtual void onSuccess(PassRefPtr<IDBCursorBackendInterface>);
   virtual void onSuccess(PassRefPtr<IDBDatabaseBackendInterface>);
   virtual void onSuccess(PassRefPtr<IDBIndexBackendInterface>);
