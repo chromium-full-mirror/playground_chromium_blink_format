@@ -224,6 +224,15 @@ class ScrollView : public Widget, public ScrollableArea {
   int contentsHeight() const { return contentsSize().height(); }
   virtual void setContentsSize(const IntSize&);
 
+  // Functions for controlling if you can scroll past the end of the document.
+  bool constrainsScrollingToContentEdge() const {
+    return m_constrainsScrollingToContentEdge;
+  }
+  void setConstrainsScrollingToContentEdge(
+      bool constrainsScrollingToContentEdge) {
+    m_constrainsScrollingToContentEdge = constrainsScrollingToContentEdge;
+  }
+
   // Functions for querying the current scrolled position (both as a point, a
   // size, or as individual X and Y values).
   IntPoint scrollPosition() const { return visibleContentRect().location(); }
@@ -431,6 +440,8 @@ class ScrollView : public Widget, public ScrollableArea {
   bool m_clipsRepaints;
   bool m_delegatesScrolling;
 
+  bool m_constrainsScrollingToContentEdge;
+
   // There are 8 possible combinations of writing mode and direction.  Scroll
   // origin will be non-zero in the x or y axis
   // if there is any reversed direction or writing-mode.  The combinations are:
@@ -455,6 +466,12 @@ class ScrollView : public Widget, public ScrollableArea {
   // Called when the scroll position within this view changes.  FrameView
   // overrides this to generate repaint invalidations.
   virtual void repaintFixedElementsAfterScrolling() {}
+
+  void calculateOverhangAreasForPainting(IntRect& horizontalOverhangRect,
+                                         IntRect& verticalOverhangRect);
+  void paintOverhangAreas(GraphicsContext*,
+                          const IntRect& horizontalOverhangArea,
+                          const IntRect& verticalOverhangArea);
 
   void platformInit();
   void platformDestroy();

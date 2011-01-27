@@ -37,6 +37,8 @@
 #include "ScrollableArea.h"
 #include "Settings.h"
 
+using namespace std;
+
 namespace WebCore {
 
 #if PLATFORM(WIN)
@@ -285,11 +287,21 @@ void ScrollbarThemeComposite::splitTrack(Scrollbar* scrollbar,
   }
 }
 
+// Returns the size represented by track taking into account scrolling past
+// the end of the document.
+static float usedTotalSize(Scrollbar* scrollbar) {
+  float overhangAtStart = -scrollbar->currentPos();
+  float overhangAtEnd = scrollbar->currentPos() + scrollbar->visibleSize() -
+                        scrollbar->totalSize();
+  float overhang = max(0.0f, max(overhangAtStart, overhangAtEnd));
+  return scrollbar->totalSize() + overhang;
+}
+
 int ScrollbarThemeComposite::thumbPosition(Scrollbar* scrollbar) {
   if (scrollbar->enabled())
-    return scrollbar->currentPos() *
+    return max(0.0f, scrollbar->currentPos()) *
            (trackLength(scrollbar) - thumbLength(scrollbar)) /
-           scrollbar->maximum();
+           (usedTotalSize(scrollbar) - scrollbar->visibleSize());
   return 0;
 }
 
@@ -297,7 +309,7 @@ int ScrollbarThemeComposite::thumbLength(Scrollbar* scrollbar) {
   if (!scrollbar->enabled())
     return 0;
 
-  float proportion = (float)scrollbar->visibleSize() / scrollbar->totalSize();
+  float proportion = scrollbar->visibleSize() / usedTotalSize(scrollbar);
   int trackLen = trackLength(scrollbar);
   int length = proportion * trackLen;
   length = max(length, minimumThumbLength(scrollbar));
