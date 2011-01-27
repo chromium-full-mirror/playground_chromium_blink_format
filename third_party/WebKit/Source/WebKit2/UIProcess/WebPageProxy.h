@@ -324,7 +324,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   // Drag and drop support.
   void performDragControllerAction(DragControllerAction,
                                    WebCore::DragData*,
-                                   const String&);
+                                   const String& = String());
   void didPerformDragControllerAction(uint64_t resultOperation);
   void dragEnded(const WebCore::IntPoint& clientPosition,
                  const WebCore::IntPoint& globalPosition,
