@@ -433,6 +433,7 @@ void InspectorInstrumentation::identifierForInitialRequestImpl(
     const ResourceRequest& request) {
   if (!ic->enabled())
     return;
+  ic->ensureSettingsLoaded();
 
   if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
     resourceAgent->identifierForInitialRequest(identifier, request.url(),
@@ -464,6 +465,7 @@ void InspectorInstrumentation::didLoadResourceFromMemoryCacheImpl(
     const CachedResource* cachedResource) {
   if (!ic->enabled())
     return;
+  ic->ensureSettingsLoaded();
   if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
     resourceAgent->didLoadResourceFromMemoryCache(loader, cachedResource);
 }

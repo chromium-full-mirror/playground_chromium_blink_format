@@ -93,4 +93,8 @@ PassRefPtr<ScriptHeapSnapshot> ScriptProfiler::takeHeapSnapshot(
   return snapshot ? ScriptHeapSnapshot::create(snapshot) : 0;
 }
 
+bool ScriptProfiler::isProfilerAlwaysEnabled() {
+  return true;
+}
+
 }  // namespace WebCore

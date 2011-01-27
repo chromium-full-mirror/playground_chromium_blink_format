@@ -55,6 +55,7 @@ class ScriptProfiler {
       HeapSnapshotProgress*) {
     return 0;
   }
+  static bool isProfilerAlwaysEnabled();
 };
 
 }  // namespace WebCore

@@ -63,6 +63,8 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                                                    InspectorFrontend*);
   virtual ~InspectorDebuggerAgent();
 
+  static bool isDebuggerAlwaysEnabled();
+
   void setAllJavaScriptBreakpoints(PassRefPtr<InspectorObject>);
   void inspectedURLChanged(const String& url);
 
