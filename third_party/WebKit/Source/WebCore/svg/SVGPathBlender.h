@@ -26,6 +26,8 @@
 
 namespace WebCore {
 
+enum FloatBlendMode { BlendHorizontal, BlendVertical };
+
 class SVGPathBlender {
   WTF_MAKE_NONCOPYABLE(SVGPathBlender);
   WTF_MAKE_FAST_ALLOCATED;
@@ -50,14 +52,21 @@ class SVGPathBlender {
   bool blendCurveToQuadraticSmoothSegment();
   bool blendArcToSegment();
 
-  float blendAnimatedFloat(float, float);
-  FloatPoint blendAnimatedFloatPoint(FloatPoint&, FloatPoint&);
+  float blendAnimatedDimensonalFloat(float, float, FloatBlendMode);
+  FloatPoint blendAnimatedFloatPoint(const FloatPoint& from,
+                                     const FloatPoint& to);
 
   SVGPathSource* m_fromSource;
   SVGPathSource* m_toSource;
   SVGPathConsumer* m_consumer;
-  PathCoordinateMode m_mode;
+
+  FloatPoint m_fromCurrentPoint;
+  FloatPoint m_toCurrentPoint;
+
+  PathCoordinateMode m_fromMode;
+  PathCoordinateMode m_toMode;
   float m_progress;
+  bool m_isInFirstHalfOfAnimation;
 };
 
 }  // namespace WebCore
