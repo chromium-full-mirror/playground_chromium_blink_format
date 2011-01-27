@@ -113,10 +113,6 @@ void ScriptDebugServer::removeListener(ScriptDebugListener* listener,
   didRemoveListener(page);
 }
 
-bool ScriptDebugServer::isDebuggerAlwaysEnabled() {
-  return false;
-}
-
 bool ScriptDebugServer::hasListenersInterestedInPage(Page* page) {
   ASSERT_ARG(page, page);
 
