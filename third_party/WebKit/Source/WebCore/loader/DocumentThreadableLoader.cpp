@@ -175,6 +175,8 @@ void DocumentThreadableLoader::makeCrossOriginAccessRequestWithPreflight(
                                         String::adopt(headerBuffer));
   }
 
+  preflightRequest.setPriority(request.priority());
+
   loadRequest(preflightRequest, DoSecurityCheck);
 }
 

@@ -122,6 +122,7 @@ PassRefPtr<CachedResourceRequest> CachedResourceRequest::load(
 #endif
 
   ResourceLoadPriority priority = resource->loadPriority();
+  resourceRequest.setPriority(priority);
 
   RefPtr<SubresourceLoader> loader =
       resourceLoadScheduler()->scheduleSubresourceLoad(

@@ -29,8 +29,9 @@
 #define ResourceRequestBase_h
 
 #include "FormData.h"
-#include "KURL.h"
 #include "HTTPHeaderMap.h"
+#include "KURL.h"
+#include "ResourceLoadPriority.h"
 
 #include <wtf/OwnPtr.h>
 
@@ -146,6 +147,9 @@ class ResourceRequestBase {
   bool allowCookies() const;
   void setAllowCookies(bool allowCookies);
 
+  ResourceLoadPriority priority() const;
+  void setPriority(ResourceLoadPriority);
+
   bool isConditional() const;
 
   // Whether the associated ResourceHandleClient needs to be notified of
@@ -183,6 +187,7 @@ class ResourceRequestBase {
         m_reportUploadProgress(false),
         m_reportLoadTiming(false),
         m_reportRawHeaders(false),
+        m_priority(ResourceLoadPriorityLow),
         m_targetType(TargetIsSubresource) {}
 
   ResourceRequestBase(const KURL& url, ResourceRequestCachePolicy policy)
@@ -196,6 +201,7 @@ class ResourceRequestBase {
         m_reportUploadProgress(false),
         m_reportLoadTiming(false),
         m_reportRawHeaders(false),
+        m_priority(ResourceLoadPriorityLow),
         m_targetType(TargetIsSubresource) {}
 
   void updatePlatformRequest() const;
@@ -222,6 +228,7 @@ class ResourceRequestBase {
   bool m_reportUploadProgress;
   bool m_reportLoadTiming;
   bool m_reportRawHeaders;
+  ResourceLoadPriority m_priority;
   TargetType m_targetType;
 
  private:
@@ -255,10 +262,23 @@ struct CrossThreadResourceRequestDataBase {
   Vector<String> m_responseContentDispositionEncodingFallbackArray;
   RefPtr<FormData> m_httpBody;
   bool m_allowCookies;
+  ResourceLoadPriority m_priority;
   ResourceRequestBase::TargetType m_targetType;
 };
 
 unsigned initializeMaximumHTTPConnectionCountPerHost();
+
+#if PLATFORM(CF)
+bool isHTTPPipeliningEnabled();
+bool shouldForceHTTPPipeliningPriorityHigh();
+#else
+inline bool isHTTPPipeliningEnabled() {
+  return false;
+}
+inline bool shouldForceHTTPPipeliningPriorityHigh() {
+  return false;
+}
+#endif
 
 }  // namespace WebCore
 

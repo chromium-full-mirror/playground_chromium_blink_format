@@ -412,6 +412,8 @@ void WKSetCAAnimationValueFunction(CAPropertyAnimation*, NSString* function);
 
 unsigned WKInitializeMaximumHTTPConnectionCountPerHost(
     unsigned preferredConnectionCount);
+int WKGetHTTPPipeliningPriority(NSURLRequest*);
+void WKSetHTTPPipeliningPriority(NSMutableURLRequest*, int priority);
 
 void WKSetCONNECTProxyForStream(CFReadStreamRef,
                                 CFStringRef proxyHost,
@@ -483,6 +485,15 @@ const char* WKSandboxExtensionGetSerializedFormat(
 WKSandboxExtensionRef WKSandboxExtensionCreateFromSerializedFormat(
     const char* serializationFormat,
     size_t length);
+
+typedef struct __WKScrollbarPainter* WKScrollbarPainterRef;
+WKScrollbarPainterRef WKMakeScrollbarPainter(int controlSize,
+                                             bool isHorizontal);
+void WKScrollbarPainterPaint(WKScrollbarPainterRef,
+                             bool enabled,
+                             double value,
+                             CGFloat proportion,
+                             CGRect frameRect);
 
 #endif
 

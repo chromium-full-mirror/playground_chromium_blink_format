@@ -184,6 +184,8 @@ extern void (*wkSignalCFReadStreamError)(CFReadStreamRef stream,
 extern void (*wkSignalCFReadStreamHasBytes)(CFReadStreamRef stream);
 extern unsigned (*wkInitializeMaximumHTTPConnectionCountPerHost)(
     unsigned preferredConnectionCount);
+extern int (*wkGetHTTPPipeliningPriority)(NSURLRequest*);
+extern void (*wkSetHTTPPipeliningPriority)(NSMutableURLRequest*, int priority);
 extern void (*wkSetCONNECTProxyForStream)(CFReadStreamRef,
                                           CFStringRef proxyHost,
                                           CFNumberRef proxyPort);
