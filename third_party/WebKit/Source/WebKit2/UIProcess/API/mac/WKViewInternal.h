@@ -74,4 +74,5 @@ class FindIndicator;
                    at:(NSPoint)clientPoint
              linkDrag:(BOOL)linkDrag;
 
+- (void)_setDrawingAreaSize:(NSSize)size;
 @end
