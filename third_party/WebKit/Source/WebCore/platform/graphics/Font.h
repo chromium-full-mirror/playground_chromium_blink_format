@@ -29,6 +29,7 @@
 #include "FontDescription.h"
 #include "FontFallbackList.h"
 #include "SimpleFontData.h"
+#include "TextDirection.h"
 #include "TypesettingFeatures.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
@@ -178,6 +179,7 @@ class Font {
 
   static unsigned expansionOpportunityCount(const UChar*,
                                             size_t length,
+                                            TextDirection,
                                             bool& isAfterExpansion);
 
 #if PLATFORM(QT)

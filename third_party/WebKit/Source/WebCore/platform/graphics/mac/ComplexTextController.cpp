@@ -90,7 +90,7 @@ ComplexTextController::ComplexTextController(
   else {
     bool isAfterExpansion = true;
     unsigned expansionOpportunityCount = Font::expansionOpportunityCount(
-        m_run.characters(), m_end, isAfterExpansion);
+        m_run.characters(), m_end, m_run.ltr() ? LTR : RTL, isAfterExpansion);
     if (isAfterExpansion && !m_run.allowsTrailingExpansion())
       expansionOpportunityCount--;
 

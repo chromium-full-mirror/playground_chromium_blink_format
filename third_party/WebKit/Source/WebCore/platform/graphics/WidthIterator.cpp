@@ -70,7 +70,7 @@ WidthIterator::WidthIterator(const Font* font,
   else {
     bool isAfterExpansion = true;
     unsigned expansionOpportunityCount = Font::expansionOpportunityCount(
-        m_run.characters(), m_end, isAfterExpansion);
+        m_run.characters(), m_end, m_run.ltr() ? LTR : RTL, isAfterExpansion);
     if (isAfterExpansion && !m_run.allowsTrailingExpansion())
       expansionOpportunityCount--;
 
@@ -198,8 +198,10 @@ void WidthIterator::advance(int offset, GlyphBuffer* glyphBuffer) {
         // Distribute the run's total expansion evenly over all expansion
         // opportunities in the run.
         if (m_expansion && (m_run.allowsTrailingExpansion() ||
-                            currentCharacter + clusterLength <
-                                static_cast<size_t>(m_run.length()))) {
+                            (m_run.ltr() &&
+                             currentCharacter + clusterLength <
+                                 static_cast<size_t>(m_run.length())) ||
+                            (m_run.rtl() && currentCharacter))) {
           float previousExpansion = m_expansion;
           if (!treatAsSpace && !m_isAfterExpansion) {
             // Take the expansion opportunity before this ideograph.

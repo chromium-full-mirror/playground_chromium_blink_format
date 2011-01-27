@@ -367,7 +367,7 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
       if (textAlign == JUSTIFY && r != trailingSpaceRun) {
         unsigned opportunitiesInRun = Font::expansionOpportunityCount(
             rt->characters() + r->m_start, r->m_stop - r->m_start,
-            isAfterExpansion);
+            r->m_box->direction(), isAfterExpansion);
         expansionOpportunities.append(opportunitiesInRun);
         expansionOpportunityCount += opportunitiesInRun;
       }
