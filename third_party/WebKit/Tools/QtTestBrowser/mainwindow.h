@@ -59,6 +59,9 @@ class MainWindow : public QMainWindow {
   void openLocation();
   void changeLocation();
 
+ protected:
+  QString addressUrl() const;
+
  private:
   void buildUI();
 
