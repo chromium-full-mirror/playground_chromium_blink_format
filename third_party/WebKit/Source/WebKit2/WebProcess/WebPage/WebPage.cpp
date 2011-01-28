@@ -1298,6 +1298,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::paginateDuringLayoutEnabledKey()));
   settings->setDOMPasteAllowed(
       store.getBoolValueForKey(WebPreferencesKey::domPasteAllowedKey()));
+  settings->setJavaScriptCanAccessClipboard(store.getBoolValueForKey(
+      WebPreferencesKey::javaScriptCanAccessClipboardKey()));
   settings->setShouldPrintBackgrounds(
       store.getBoolValueForKey(WebPreferencesKey::shouldPrintBackgroundsKey()));
 

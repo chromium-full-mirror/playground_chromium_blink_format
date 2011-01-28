@@ -214,6 +214,13 @@ WK_EXPORT void WKPreferencesSetShouldPrintBackgrounds(
 WK_EXPORT bool WKPreferencesGetShouldPrintBackgrounds(
     WKPreferencesRef preferences);
 
+// Defaults to false.
+WK_EXPORT void WKPreferencesSetJavaScriptCanAccessClipboard(
+    WKPreferencesRef preferencesRef,
+    bool enabled);
+WK_EXPORT bool WKPreferencesGetJavaScriptCanAccessClipboard(
+    WKPreferencesRef preferencesRef);
+
 #ifdef __cplusplus
 }
 #endif
