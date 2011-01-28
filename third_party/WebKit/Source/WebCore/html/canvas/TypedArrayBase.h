@@ -95,7 +95,7 @@ class TypedArrayBase : public ArrayBufferView {
   }
 
   template <class Subclass>
-  PassRefPtr<Subclass> sliceImpl(int start, int end) const {
+  PassRefPtr<Subclass> subsetImpl(int start, int end) const {
     unsigned offset, length;
     calculateOffsetAndLength(start, end, m_length, &offset, &length);
     clampOffsetAndNumElements<T>(buffer(), m_byteOffset, &offset, &length);

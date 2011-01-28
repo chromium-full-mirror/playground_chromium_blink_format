@@ -51,8 +51,8 @@ class Int8Array : public IntegralTypedArrayBase<signed char> {
     return IntegralTypedArrayBase<signed char>::set(index, value);
   }
 
-  PassRefPtr<Int8Array> slice(int start) const;
-  PassRefPtr<Int8Array> slice(int start, int end) const;
+  PassRefPtr<Int8Array> subset(int start) const;
+  PassRefPtr<Int8Array> subset(int start, int end) const;
 
  private:
   Int8Array(PassRefPtr<ArrayBuffer> buffer,

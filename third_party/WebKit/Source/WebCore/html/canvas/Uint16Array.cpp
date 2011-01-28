@@ -53,12 +53,12 @@ Uint16Array::Uint16Array(PassRefPtr<ArrayBuffer> buffer,
                          unsigned length)
     : IntegralTypedArrayBase<unsigned short>(buffer, byteOffset, length) {}
 
-PassRefPtr<Uint16Array> Uint16Array::slice(int start) const {
-  return slice(start, length());
+PassRefPtr<Uint16Array> Uint16Array::subset(int start) const {
+  return subset(start, length());
 }
 
-PassRefPtr<Uint16Array> Uint16Array::slice(int start, int end) const {
-  return sliceImpl<Uint16Array>(start, end);
+PassRefPtr<Uint16Array> Uint16Array::subset(int start, int end) const {
+  return subsetImpl<Uint16Array>(start, end);
 }
 }
 

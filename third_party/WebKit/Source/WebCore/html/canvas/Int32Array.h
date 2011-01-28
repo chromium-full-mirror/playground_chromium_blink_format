@@ -47,8 +47,8 @@ class Int32Array : public IntegralTypedArrayBase<int> {
     return IntegralTypedArrayBase<int>::set(index, value);
   }
 
-  PassRefPtr<Int32Array> slice(int start) const;
-  PassRefPtr<Int32Array> slice(int start, int end) const;
+  PassRefPtr<Int32Array> subset(int start) const;
+  PassRefPtr<Int32Array> subset(int start, int end) const;
 
  private:
   Int32Array(PassRefPtr<ArrayBuffer> buffer,
