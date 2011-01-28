@@ -45,13 +45,13 @@ void WebSelectElement::setValue(const WebString& value) {
   unwrap<HTMLSelectElement>()->setValue(value);
 }
 
-WebString WebSelectElement::value() {
-  return unwrap<HTMLSelectElement>()->value();
+WebString WebSelectElement::value() const {
+  return constUnwrap<HTMLSelectElement>()->value();
 }
 
-WebVector<WebElement> WebSelectElement::listItems() {
+WebVector<WebElement> WebSelectElement::listItems() const {
   const Vector<Element*>& sourceItems =
-      unwrap<HTMLSelectElement>()->listItems();
+      constUnwrap<HTMLSelectElement>()->listItems();
   WebVector<WebElement> items(sourceItems.size());
   for (size_t i = 0; i < sourceItems.size(); ++i)
     items[i] = WebElement(static_cast<HTMLElement*>(sourceItems[i]));
