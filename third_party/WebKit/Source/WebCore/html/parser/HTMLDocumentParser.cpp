@@ -88,6 +88,7 @@ HTMLDocumentParser::HTMLDocumentParser(HTMLDocument* document,
                                             reportErrors,
                                             usePreHTML5ParserQuirks(document))),
       m_parserScheduler(HTMLParserScheduler::create(this)),
+      m_xssFilter(this),
       m_endWasDelayed(false),
       m_writeNestingLevel(0) {}
 
@@ -106,6 +107,7 @@ HTMLDocumentParser::HTMLDocumentParser(
           contextElement,
           scriptingPermission,
           usePreHTML5ParserQuirks(fragment->document()))),
+      m_xssFilter(this),
       m_endWasDelayed(false),
       m_writeNestingLevel(0) {
   bool reportErrors =
@@ -241,6 +243,8 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode) {
     if (!m_tokenizer->nextToken(m_input.current(), m_token))
       break;
     m_sourceTracker.end(m_input, m_token);
+
+    m_xssFilter.filterToken(m_token);
 
     m_treeBuilder->constructTreeFromToken(m_token);
     m_token.clear();
@@ -402,6 +406,10 @@ bool HTMLDocumentParser::inScriptExecution() const {
   if (!m_scriptRunner)
     return false;
   return m_scriptRunner->isExecutingScript();
+}
+
+String HTMLDocumentParser::sourceForToken(const HTMLToken& token) {
+  return m_sourceTracker.sourceForToken(token);
 }
 
 int HTMLDocumentParser::lineNumber() const {

@@ -35,6 +35,7 @@
 #include "ScriptableDocumentParser.h"
 #include "SegmentedString.h"
 #include "Timer.h"
+#include "XSSFilter.h"
 #include <wtf/OwnPtr.h>
 
 namespace WebCore {
@@ -82,6 +83,7 @@ class HTMLDocumentParser : public ScriptableDocumentParser,
   static bool usePreHTML5ParserQuirks(Document*);
 
   HTMLTokenizer* tokenizer() const { return m_tokenizer.get(); }
+  String sourceForToken(const HTMLToken&);
 
   virtual TextPosition0 textPosition() const;
   virtual void suspendScheduledTasks();
@@ -158,6 +160,7 @@ class HTMLDocumentParser : public ScriptableDocumentParser,
   OwnPtr<HTMLPreloadScanner> m_preloadScanner;
   OwnPtr<HTMLParserScheduler> m_parserScheduler;
   HTMLSourceTracker m_sourceTracker;
+  XSSFilter m_xssFilter;
 
   bool m_endWasDelayed;
   unsigned m_writeNestingLevel;
