@@ -65,12 +65,8 @@ class CSSFontFaceSource : public CachedResourceClient {
   void pruneTable();
 
 #if ENABLE(SVG_FONTS)
-  SVGFontFaceElement* svgFontFaceElement() const {
-    return m_svgFontFaceElement;
-  }
-  void setSVGFontFaceElement(SVGFontFaceElement* element) {
-    m_svgFontFaceElement = element;
-  }
+  SVGFontFaceElement* svgFontFaceElement() const;
+  void setSVGFontFaceElement(PassRefPtr<SVGFontFaceElement>);
   bool isSVGFontFaceSource() const;
 #endif
 
@@ -83,7 +79,7 @@ class CSSFontFaceSource : public CachedResourceClient {
       m_fontDataTable;  // The hash key is composed of size synthetic styles.
 
 #if ENABLE(SVG_FONTS)
-  SVGFontFaceElement* m_svgFontFaceElement;
+  RefPtr<SVGFontFaceElement> m_svgFontFaceElement;
   RefPtr<SVGFontElement> m_externalSVGFontElement;
 #endif
 };
