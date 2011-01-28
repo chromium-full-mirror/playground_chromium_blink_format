@@ -40,7 +40,8 @@
 namespace WebCore {
 
 ScrollableArea::ScrollableArea()
-    : m_scrollAnimator(ScrollAnimator::create(this)) {}
+    : m_scrollAnimator(ScrollAnimator::create(this)),
+      m_constrainsScrollingToContentEdge(true) {}
 
 ScrollableArea::~ScrollableArea() {}
 
@@ -108,6 +109,13 @@ void ScrollableArea::scrollToYOffsetWithoutAnimation(float y) {
 void ScrollableArea::handleWheelEvent(PlatformWheelEvent& wheelEvent) {
   m_scrollAnimator->handleWheelEvent(wheelEvent);
 }
+
+#if ENABLE(GESTURE_EVENTS)
+void ScrollableArea::handleGestureEvent(
+    const PlatformGestureEvent& gestureEvent) {
+  m_scrollAnimator->handleGestureEvent(gestureEvent);
+}
+#endif
 
 void ScrollableArea::setScrollOffsetFromAnimation(const IntPoint& offset) {
   // Tell the derived class to scroll its contents.
