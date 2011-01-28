@@ -230,8 +230,6 @@ class CSSPrimitiveValue : public CSSValue {
 
   virtual bool isQuirkValue() { return false; }
 
-  virtual CSSParserValue parserValue() const;
-
   virtual void addSubresourceStyleURLs(ListHashSet<KURL>&,
                                        const CSSStyleSheet*);
 
