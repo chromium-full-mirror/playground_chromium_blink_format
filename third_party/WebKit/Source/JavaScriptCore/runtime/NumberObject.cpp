@@ -41,7 +41,7 @@ JSValue NumberObject::getJSNumber() {
 NumberObject* constructNumber(ExecState* exec, JSValue number) {
   NumberObject* object = new (exec)
       NumberObject(exec->lexicalGlobalObject()->numberObjectStructure());
-  object->setInternalValue(number);
+  object->setInternalValue(exec->globalData(), number);
   return object;
 }
 

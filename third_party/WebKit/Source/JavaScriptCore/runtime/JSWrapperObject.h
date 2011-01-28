@@ -33,8 +33,8 @@ class JSWrapperObject : public JSObject {
   explicit JSWrapperObject(NonNullPassRefPtr<Structure>);
 
  public:
-  JSValue internalValue() const { return m_internalValue; }
-  void setInternalValue(JSValue);
+  JSValue internalValue() const { return m_internalValue.get(); }
+  void setInternalValue(JSGlobalData&, JSValue);
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
@@ -47,7 +47,7 @@ class JSWrapperObject : public JSObject {
  private:
   virtual void markChildren(MarkStack&);
 
-  JSValue m_internalValue;
+  WriteBarrier<Unknown> m_internalValue;
 };
 
 inline JSWrapperObject::JSWrapperObject(NonNullPassRefPtr<Structure> structure)
@@ -55,10 +55,11 @@ inline JSWrapperObject::JSWrapperObject(NonNullPassRefPtr<Structure> structure)
   putAnonymousValue(0, jsNull());
 }
 
-inline void JSWrapperObject::setInternalValue(JSValue value) {
+inline void JSWrapperObject::setInternalValue(JSGlobalData& globalData,
+                                              JSValue value) {
   ASSERT(value);
   ASSERT(!value.isObject());
-  m_internalValue = value;
+  m_internalValue.set(globalData, this, value);
   putAnonymousValue(0, value);
 }
 

@@ -49,12 +49,13 @@ ArrayConstructor::ArrayConstructor(ExecState* exec,
           structure,
           Identifier(exec, arrayPrototype->classInfo()->className)) {
   // ECMA 15.4.3.1 Array.prototype
-  putDirectWithoutTransition(exec->propertyNames().prototype, arrayPrototype,
+  putDirectWithoutTransition(exec->globalData(),
+                             exec->propertyNames().prototype, arrayPrototype,
                              DontEnum | DontDelete | ReadOnly);
 
   // no. of arguments for constructor
-  putDirectWithoutTransition(exec->propertyNames().length, jsNumber(1),
-                             ReadOnly | DontEnum | DontDelete);
+  putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,
+                             jsNumber(1), ReadOnly | DontEnum | DontDelete);
 
   // ES5
   putDirectFunctionWithoutTransition(
@@ -79,8 +80,8 @@ static inline JSObject* constructArrayWithSizeQuirk(ExecState* exec,
   }
 
   // otherwise the array is constructed with the arguments in it
-  return new (exec)
-      JSArray(exec->lexicalGlobalObject()->arrayStructure(), args);
+  return new (exec) JSArray(
+      exec->globalData(), exec->lexicalGlobalObject()->arrayStructure(), args);
 }
 
 static EncodedJSValue JSC_HOST_CALL

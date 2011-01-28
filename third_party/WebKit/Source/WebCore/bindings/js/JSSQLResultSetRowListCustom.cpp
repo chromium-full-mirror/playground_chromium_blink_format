@@ -74,6 +74,7 @@ JSValue JSSQLResultSetRowList::item(ExecState* exec) {
     }
 
     object->putDirect(
+        exec->globalData(),
         Identifier(exec, stringToUString(m_impl->columnNames()[i])), jsValue,
         DontDelete | ReadOnly);
   }
