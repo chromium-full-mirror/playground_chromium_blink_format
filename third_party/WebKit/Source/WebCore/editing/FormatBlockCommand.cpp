@@ -70,6 +70,9 @@ void FormatBlockCommand::formatRange(const Position& start,
   RefPtr<Range> range = Range::create(document(), start, endOfSelection);
   Element* refNode = enclosingBlockFlowElement(end);
   Element* root = editableRootForPosition(start);
+  // Root is null for elements with contenteditable=false.
+  if (!root)
+    return;
   if (isElementForFormatBlock(refNode->tagQName()) &&
       start == startOfBlock(start) &&
       (end == endOfBlock(end) ||
