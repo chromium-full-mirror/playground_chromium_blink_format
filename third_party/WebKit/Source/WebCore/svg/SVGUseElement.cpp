@@ -774,6 +774,8 @@ void SVGUseElement::buildInstanceTree(SVGElement* target,
     // Enter recursion, appending new instance tree nodes to the "instance"
     // object.
     buildInstanceTree(element, instancePtr, foundProblem);
+    if (foundProblem)
+      return;
   }
 
   if (!targetHasUseTag || !newTarget)
