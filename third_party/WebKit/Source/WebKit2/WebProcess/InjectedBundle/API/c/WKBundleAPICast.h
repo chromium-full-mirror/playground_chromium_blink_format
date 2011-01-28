@@ -36,7 +36,7 @@
 #include <WebCore/UserScriptTypes.h>
 
 namespace WebCore {
-    class CSSStyleDeclaration;
+class CSSStyleDeclaration;
 }
 
 namespace WebKit {
@@ -54,7 +54,8 @@ class WebInspector;
 class WebPage;
 class WebPageGroupProxy;
 
-WK_ADD_API_MAPPING(WKBundleBackForwardListItemRef, InjectedBundleBackForwardListItem)
+WK_ADD_API_MAPPING(WKBundleBackForwardListItemRef,
+                   InjectedBundleBackForwardListItem)
 WK_ADD_API_MAPPING(WKBundleBackForwardListRef, InjectedBundleBackForwardList)
 WK_ADD_API_MAPPING(WKBundleCSSStyleDeclarationRef, WebCore::CSSStyleDeclaration)
 WK_ADD_API_MAPPING(WKBundleFrameRef, WebFrame)
@@ -68,63 +69,61 @@ WK_ADD_API_MAPPING(WKBundleRangeHandleRef, InjectedBundleRangeHandle)
 WK_ADD_API_MAPPING(WKBundleRef, InjectedBundle)
 WK_ADD_API_MAPPING(WKBundleScriptWorldRef, InjectedBundleScriptWorld)
 
-inline WKInsertActionType toAPI(WebCore::EditorInsertAction action)
-{
-    switch (action) {
+inline WKInsertActionType toAPI(WebCore::EditorInsertAction action) {
+  switch (action) {
     case WebCore::EditorInsertActionTyped:
-        return kWKInsertActionTyped;
-        break;
+      return kWKInsertActionTyped;
+      break;
     case WebCore::EditorInsertActionPasted:
-        return kWKInsertActionPasted;
-        break;
+      return kWKInsertActionPasted;
+      break;
     case WebCore::EditorInsertActionDropped:
-        return kWKInsertActionDropped;
-        break;
-    }
-    ASSERT_NOT_REACHED();
-    return kWKInsertActionTyped;
+      return kWKInsertActionDropped;
+      break;
+  }
+  ASSERT_NOT_REACHED();
+  return kWKInsertActionTyped;
 }
 
-inline WKAffinityType toAPI(WebCore::EAffinity affinity)
-{
-    switch (affinity) {
+inline WKAffinityType toAPI(WebCore::EAffinity affinity) {
+  switch (affinity) {
     case WebCore::UPSTREAM:
-        return kWKAffinityUpstream;
-        break;
+      return kWKAffinityUpstream;
+      break;
     case WebCore::DOWNSTREAM:
-        return kWKAffinityDownstream;
-        break;
-    }
-    ASSERT_NOT_REACHED();
-    return kWKAffinityUpstream;
+      return kWKAffinityDownstream;
+      break;
+  }
+  ASSERT_NOT_REACHED();
+  return kWKAffinityUpstream;
 }
 
-inline WebCore::UserScriptInjectionTime toUserScriptInjectionTime(WKUserScriptInjectionTime wkInjectedTime)
-{
-    switch (wkInjectedTime) {
+inline WebCore::UserScriptInjectionTime toUserScriptInjectionTime(
+    WKUserScriptInjectionTime wkInjectedTime) {
+  switch (wkInjectedTime) {
     case kWKInjectAtDocumentStart:
-        return WebCore::InjectAtDocumentStart;
+      return WebCore::InjectAtDocumentStart;
     case kWKInjectAtDocumentEnd:
-        return WebCore::InjectAtDocumentEnd;
-    }
+      return WebCore::InjectAtDocumentEnd;
+  }
 
-    ASSERT_NOT_REACHED();
-    return WebCore::InjectAtDocumentStart;
+  ASSERT_NOT_REACHED();
+  return WebCore::InjectAtDocumentStart;
 }
 
-inline WebCore::UserContentInjectedFrames toUserContentInjectedFrames(WKUserContentInjectedFrames wkInjectedFrames)
-{
-    switch (wkInjectedFrames) {
+inline WebCore::UserContentInjectedFrames toUserContentInjectedFrames(
+    WKUserContentInjectedFrames wkInjectedFrames) {
+  switch (wkInjectedFrames) {
     case kWKInjectInAllFrames:
-        return WebCore::InjectInAllFrames;
+      return WebCore::InjectInAllFrames;
     case kWKInjectInTopFrameOnly:
-        return WebCore::InjectInTopFrameOnly;
-    }
+      return WebCore::InjectInTopFrameOnly;
+  }
 
-    ASSERT_NOT_REACHED();
-    return WebCore::InjectInAllFrames;
+  ASSERT_NOT_REACHED();
+  return WebCore::InjectInAllFrames;
 }
 
-} // namespace WebKit
+}  // namespace WebKit
 
-#endif // WKBundleAPICast_h
+#endif  // WKBundleAPICast_h

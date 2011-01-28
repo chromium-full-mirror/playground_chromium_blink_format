@@ -39,156 +39,152 @@
 
 using namespace WebKit;
 
-WKTypeID WKBundlePageGetTypeID()
-{
-    return toAPI(WebPage::APIType);
+WKTypeID WKBundlePageGetTypeID() {
+  return toAPI(WebPage::APIType);
 }
 
-void WKBundlePageSetContextMenuClient(WKBundlePageRef pageRef, WKBundlePageContextMenuClient* wkClient)
-{
-    if (wkClient && wkClient->version)
-        return;
-    toImpl(pageRef)->initializeInjectedBundleContextMenuClient(wkClient);
+void WKBundlePageSetContextMenuClient(WKBundlePageRef pageRef,
+                                      WKBundlePageContextMenuClient* wkClient) {
+  if (wkClient && wkClient->version)
+    return;
+  toImpl(pageRef)->initializeInjectedBundleContextMenuClient(wkClient);
 }
 
-void WKBundlePageSetEditorClient(WKBundlePageRef pageRef, WKBundlePageEditorClient* wkClient)
-{
-    if (wkClient && wkClient->version)
-        return;
-    toImpl(pageRef)->initializeInjectedBundleEditorClient(wkClient);
+void WKBundlePageSetEditorClient(WKBundlePageRef pageRef,
+                                 WKBundlePageEditorClient* wkClient) {
+  if (wkClient && wkClient->version)
+    return;
+  toImpl(pageRef)->initializeInjectedBundleEditorClient(wkClient);
 }
 
-void WKBundlePageSetFormClient(WKBundlePageRef pageRef, WKBundlePageFormClient* wkClient)
-{
-    if (wkClient && wkClient->version)
-        return;
-    toImpl(pageRef)->initializeInjectedBundleFormClient(wkClient);
+void WKBundlePageSetFormClient(WKBundlePageRef pageRef,
+                               WKBundlePageFormClient* wkClient) {
+  if (wkClient && wkClient->version)
+    return;
+  toImpl(pageRef)->initializeInjectedBundleFormClient(wkClient);
 }
 
-void WKBundlePageSetLoaderClient(WKBundlePageRef pageRef, WKBundlePageLoaderClient* wkClient)
-{
-    if (wkClient && wkClient->version)
-        return;
-    toImpl(pageRef)->initializeInjectedBundleLoaderClient(wkClient);
+void WKBundlePageSetLoaderClient(WKBundlePageRef pageRef,
+                                 WKBundlePageLoaderClient* wkClient) {
+  if (wkClient && wkClient->version)
+    return;
+  toImpl(pageRef)->initializeInjectedBundleLoaderClient(wkClient);
 }
 
-void WKBundlePageSetUIClient(WKBundlePageRef pageRef, WKBundlePageUIClient* wkClient)
-{
-    if (wkClient && wkClient->version)
-        return;
-    toImpl(pageRef)->initializeInjectedBundleUIClient(wkClient);
+void WKBundlePageSetUIClient(WKBundlePageRef pageRef,
+                             WKBundlePageUIClient* wkClient) {
+  if (wkClient && wkClient->version)
+    return;
+  toImpl(pageRef)->initializeInjectedBundleUIClient(wkClient);
 }
 
-WKBundlePageGroupRef WKBundlePageGetPageGroup(WKBundlePageRef pageRef)
-{
-    return toAPI(toImpl(pageRef)->pageGroup());
+WKBundlePageGroupRef WKBundlePageGetPageGroup(WKBundlePageRef pageRef) {
+  return toAPI(toImpl(pageRef)->pageGroup());
 }
 
-WKBundleFrameRef WKBundlePageGetMainFrame(WKBundlePageRef pageRef)
-{
-    return toAPI(toImpl(pageRef)->mainFrame());
+WKBundleFrameRef WKBundlePageGetMainFrame(WKBundlePageRef pageRef) {
+  return toAPI(toImpl(pageRef)->mainFrame());
 }
 
-void WKBundlePageStopLoading(WKBundlePageRef pageRef)
-{
-    toImpl(pageRef)->stopLoading();
+void WKBundlePageStopLoading(WKBundlePageRef pageRef) {
+  toImpl(pageRef)->stopLoading();
 }
 
-void WKBundlePageSetDefersLoading(WKBundlePageRef pageRef, bool defersLoading)
-{
-    toImpl(pageRef)->setDefersLoading(defersLoading);
+void WKBundlePageSetDefersLoading(WKBundlePageRef pageRef, bool defersLoading) {
+  toImpl(pageRef)->setDefersLoading(defersLoading);
 }
 
-WKStringRef WKBundlePageCopyRenderTreeExternalRepresentation(WKBundlePageRef pageRef)
-{
-    return toCopiedAPI(toImpl(pageRef)->renderTreeExternalRepresentation());
+WKStringRef WKBundlePageCopyRenderTreeExternalRepresentation(
+    WKBundlePageRef pageRef) {
+  return toCopiedAPI(toImpl(pageRef)->renderTreeExternalRepresentation());
 }
 
-void WKBundlePageExecuteEditingCommand(WKBundlePageRef pageRef, WKStringRef name, WKStringRef argument)
-{
-    toImpl(pageRef)->executeEditingCommand(toImpl(name)->string(), toImpl(argument)->string());
+void WKBundlePageExecuteEditingCommand(WKBundlePageRef pageRef,
+                                       WKStringRef name,
+                                       WKStringRef argument) {
+  toImpl(pageRef)->executeEditingCommand(toImpl(name)->string(),
+                                         toImpl(argument)->string());
 }
 
-bool WKBundlePageIsEditingCommandEnabled(WKBundlePageRef pageRef, WKStringRef name)
-{
-    return toImpl(pageRef)->isEditingCommandEnabled(toImpl(name)->string());
+bool WKBundlePageIsEditingCommandEnabled(WKBundlePageRef pageRef,
+                                         WKStringRef name) {
+  return toImpl(pageRef)->isEditingCommandEnabled(toImpl(name)->string());
 }
 
-void WKBundlePageClearMainFrameName(WKBundlePageRef pageRef)
-{
-    toImpl(pageRef)->clearMainFrameName();
+void WKBundlePageClearMainFrameName(WKBundlePageRef pageRef) {
+  toImpl(pageRef)->clearMainFrameName();
 }
 
-void WKBundlePageClose(WKBundlePageRef pageRef)
-{
-    toImpl(pageRef)->sendClose();
+void WKBundlePageClose(WKBundlePageRef pageRef) {
+  toImpl(pageRef)->sendClose();
 }
 
-double WKBundlePageGetTextZoomFactor(WKBundlePageRef pageRef)
-{
-    return toImpl(pageRef)->textZoomFactor();
+double WKBundlePageGetTextZoomFactor(WKBundlePageRef pageRef) {
+  return toImpl(pageRef)->textZoomFactor();
 }
 
-void WKBundlePageSetTextZoomFactor(WKBundlePageRef pageRef, double zoomFactor)
-{
-    toImpl(pageRef)->setTextZoomFactor(zoomFactor);
+void WKBundlePageSetTextZoomFactor(WKBundlePageRef pageRef, double zoomFactor) {
+  toImpl(pageRef)->setTextZoomFactor(zoomFactor);
 }
 
-double WKBundlePageGetPageZoomFactor(WKBundlePageRef pageRef)
-{
-    return toImpl(pageRef)->pageZoomFactor();
+double WKBundlePageGetPageZoomFactor(WKBundlePageRef pageRef) {
+  return toImpl(pageRef)->pageZoomFactor();
 }
 
-void WKBundlePageSetPageZoomFactor(WKBundlePageRef pageRef, double zoomFactor)
-{
-    toImpl(pageRef)->setPageZoomFactor(zoomFactor);
+void WKBundlePageSetPageZoomFactor(WKBundlePageRef pageRef, double zoomFactor) {
+  toImpl(pageRef)->setPageZoomFactor(zoomFactor);
 }
 
-WKBundleBackForwardListRef WKBundlePageGetBackForwardList(WKBundlePageRef pageRef)
-{
-    return toAPI(toImpl(pageRef)->backForwardList());
+WKBundleBackForwardListRef WKBundlePageGetBackForwardList(
+    WKBundlePageRef pageRef) {
+  return toAPI(toImpl(pageRef)->backForwardList());
 }
 
-void WKBundlePageInstallPageOverlay(WKBundlePageRef pageRef, WKBundlePageOverlayRef pageOverlayRef)
-{
-    toImpl(pageRef)->installPageOverlay(toImpl(pageOverlayRef));
+void WKBundlePageInstallPageOverlay(WKBundlePageRef pageRef,
+                                    WKBundlePageOverlayRef pageOverlayRef) {
+  toImpl(pageRef)->installPageOverlay(toImpl(pageOverlayRef));
 }
 
-void WKBundlePageUninstallPageOverlay(WKBundlePageRef pageRef, WKBundlePageOverlayRef pageOverlayRef)
-{
-    toImpl(pageRef)->uninstallPageOverlay(toImpl(pageOverlayRef));
+void WKBundlePageUninstallPageOverlay(WKBundlePageRef pageRef,
+                                      WKBundlePageOverlayRef pageOverlayRef) {
+  toImpl(pageRef)->uninstallPageOverlay(toImpl(pageOverlayRef));
 }
 
-bool WKBundlePageHasLocalDataForURL(WKBundlePageRef pageRef, WKURLRef urlRef)
-{
-    return toImpl(pageRef)->hasLocalDataForURL(WebCore::KURL(WebCore::KURL(), toImpl(urlRef)->string()));
+bool WKBundlePageHasLocalDataForURL(WKBundlePageRef pageRef, WKURLRef urlRef) {
+  return toImpl(pageRef)->hasLocalDataForURL(
+      WebCore::KURL(WebCore::KURL(), toImpl(urlRef)->string()));
 }
 
-bool WKBundlePageCanHandleRequest(WKURLRequestRef requestRef)
-{
-    return WebPage::canHandleRequest(toImpl(requestRef)->resourceRequest());
+bool WKBundlePageCanHandleRequest(WKURLRequestRef requestRef) {
+  return WebPage::canHandleRequest(toImpl(requestRef)->resourceRequest());
 }
 
-bool WKBundlePageFindString(WKBundlePageRef pageRef, WKStringRef target, WKFindOptions findOptions)
-{
-    return toImpl(pageRef)->findStringFromInjectedBundle(toImpl(target)->string(), toFindOptions(findOptions));
+bool WKBundlePageFindString(WKBundlePageRef pageRef,
+                            WKStringRef target,
+                            WKFindOptions findOptions) {
+  return toImpl(pageRef)->findStringFromInjectedBundle(
+      toImpl(target)->string(), toFindOptions(findOptions));
 }
 
-WKImageRef WKBundlePageCreateSnapshotInViewCoordinates(WKBundlePageRef pageRef, WKRect rect, WKImageOptions options)
-{
-    RefPtr<WebImage> webImage = toImpl(pageRef)->snapshotInViewCoordinates(toIntRect(rect), toImageOptions(options));
-    return toAPI(webImage.release().leakRef());
+WKImageRef WKBundlePageCreateSnapshotInViewCoordinates(WKBundlePageRef pageRef,
+                                                       WKRect rect,
+                                                       WKImageOptions options) {
+  RefPtr<WebImage> webImage = toImpl(pageRef)->snapshotInViewCoordinates(
+      toIntRect(rect), toImageOptions(options));
+  return toAPI(webImage.release().leakRef());
 }
 
-WKImageRef WKBundlePageCreateSnapshotInDocumentCoordinates(WKBundlePageRef pageRef, WKRect rect, WKImageOptions options)
-{
-    RefPtr<WebImage> webImage = toImpl(pageRef)->snapshotInDocumentCoordinates(toIntRect(rect), toImageOptions(options));
-    return toAPI(webImage.release().leakRef());
+WKImageRef WKBundlePageCreateSnapshotInDocumentCoordinates(
+    WKBundlePageRef pageRef,
+    WKRect rect,
+    WKImageOptions options) {
+  RefPtr<WebImage> webImage = toImpl(pageRef)->snapshotInDocumentCoordinates(
+      toIntRect(rect), toImageOptions(options));
+  return toAPI(webImage.release().leakRef());
 }
 
 #if defined(ENABLE_INSPECTOR) && ENABLE_INSPECTOR
-WKBundleInspectorRef WKBundlePageGetInspector(WKBundlePageRef pageRef)
-{
-    return toAPI(toImpl(pageRef)->inspector());
+WKBundleInspectorRef WKBundlePageGetInspector(WKBundlePageRef pageRef) {
+  return toAPI(toImpl(pageRef)->inspector());
 }
 #endif

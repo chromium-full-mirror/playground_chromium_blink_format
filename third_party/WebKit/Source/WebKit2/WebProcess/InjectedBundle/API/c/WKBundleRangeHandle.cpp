@@ -32,7 +32,6 @@
 
 using namespace WebKit;
 
-WKTypeID WKBundleRangeHandleGetTypeID()
-{
-    return toAPI(InjectedBundleRangeHandle::APIType);
+WKTypeID WKBundleRangeHandleGetTypeID() {
+  return toAPI(InjectedBundleRangeHandle::APIType);
 }

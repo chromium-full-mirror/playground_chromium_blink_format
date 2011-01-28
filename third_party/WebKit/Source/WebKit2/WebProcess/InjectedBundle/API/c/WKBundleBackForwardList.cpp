@@ -32,27 +32,26 @@
 
 using namespace WebKit;
 
-WKTypeID WKBundleBackForwardListGetTypeID()
-{
-    return toAPI(InjectedBundleBackForwardList::APIType);
+WKTypeID WKBundleBackForwardListGetTypeID() {
+  return toAPI(InjectedBundleBackForwardList::APIType);
 }
 
-WKBundleBackForwardListItemRef WKBundleBackForwardListCopyItemAtIndex(WKBundleBackForwardListRef listRef, int index)
-{
-    return toAPI(toImpl(listRef)->itemAtIndex(index).leakRef());
+WKBundleBackForwardListItemRef WKBundleBackForwardListCopyItemAtIndex(
+    WKBundleBackForwardListRef listRef,
+    int index) {
+  return toAPI(toImpl(listRef)->itemAtIndex(index).leakRef());
 }
 
-unsigned WKBundleBackForwardListGetBackListCount(WKBundleBackForwardListRef listRef)
-{
-    return toImpl(listRef)->backListCount();
+unsigned WKBundleBackForwardListGetBackListCount(
+    WKBundleBackForwardListRef listRef) {
+  return toImpl(listRef)->backListCount();
 }
 
-unsigned WKBundleBackForwardListGetForwardListCount(WKBundleBackForwardListRef listRef)
-{
-    return toImpl(listRef)->forwardListCount();
+unsigned WKBundleBackForwardListGetForwardListCount(
+    WKBundleBackForwardListRef listRef) {
+  return toImpl(listRef)->forwardListCount();
 }
 
-void WKBundleBackForwardListClear(WKBundleBackForwardListRef listRef)
-{
-    return toImpl(listRef)->clear();
+void WKBundleBackForwardListClear(WKBundleBackForwardListRef listRef) {
+  return toImpl(listRef)->clear();
 }

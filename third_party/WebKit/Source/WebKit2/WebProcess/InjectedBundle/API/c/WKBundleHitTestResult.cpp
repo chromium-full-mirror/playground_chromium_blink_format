@@ -33,58 +33,58 @@
 
 using namespace WebKit;
 
-WKTypeID WKBundleHitTestResultGetTypeID()
-{
-    return toAPI(InjectedBundleHitTestResult::APIType);
+WKTypeID WKBundleHitTestResultGetTypeID() {
+  return toAPI(InjectedBundleHitTestResult::APIType);
 }
 
-WKBundleNodeHandleRef WKBundleHitTestResultGetNodeHandle(WKBundleHitTestResultRef hitTestResultRef)
-{
-    RefPtr<InjectedBundleNodeHandle> nodeHandle = toImpl(hitTestResultRef)->nodeHandle();
-    return toAPI(nodeHandle.get());
+WKBundleNodeHandleRef WKBundleHitTestResultGetNodeHandle(
+    WKBundleHitTestResultRef hitTestResultRef) {
+  RefPtr<InjectedBundleNodeHandle> nodeHandle =
+      toImpl(hitTestResultRef)->nodeHandle();
+  return toAPI(nodeHandle.get());
 }
 
-WKBundleFrameRef WKBundleHitTestResultGetFrame(WKBundleHitTestResultRef hitTestResultRef)
-{
-    return toAPI(toImpl(hitTestResultRef)->frame());
+WKBundleFrameRef WKBundleHitTestResultGetFrame(
+    WKBundleHitTestResultRef hitTestResultRef) {
+  return toAPI(toImpl(hitTestResultRef)->frame());
 }
 
-WKBundleFrameRef WKBundleHitTestResultGetTargetFrame(WKBundleHitTestResultRef hitTestResultRef)
-{
-    return toAPI(toImpl(hitTestResultRef)->targetFrame());
+WKBundleFrameRef WKBundleHitTestResultGetTargetFrame(
+    WKBundleHitTestResultRef hitTestResultRef) {
+  return toAPI(toImpl(hitTestResultRef)->targetFrame());
 }
 
-WKURLRef WKBundleHitTestResultCopyAbsoluteImageURL(WKBundleHitTestResultRef hitTestResultRef)
-{
-    return toCopiedURLAPI(toImpl(hitTestResultRef)->absoluteImageURL());
+WKURLRef WKBundleHitTestResultCopyAbsoluteImageURL(
+    WKBundleHitTestResultRef hitTestResultRef) {
+  return toCopiedURLAPI(toImpl(hitTestResultRef)->absoluteImageURL());
 }
 
-WKURLRef WKBundleHitTestResultCopyAbsoluteLinkURL(WKBundleHitTestResultRef hitTestResultRef)
-{
-    return toCopiedURLAPI(toImpl(hitTestResultRef)->absoluteLinkURL());
+WKURLRef WKBundleHitTestResultCopyAbsoluteLinkURL(
+    WKBundleHitTestResultRef hitTestResultRef) {
+  return toCopiedURLAPI(toImpl(hitTestResultRef)->absoluteLinkURL());
 }
 
-WKURLRef WKBundleHitTestResultCopyAbsoluteMediaURL(WKBundleHitTestResultRef hitTestResultRef)
-{
-    return toCopiedURLAPI(toImpl(hitTestResultRef)->absoluteMediaURL());
+WKURLRef WKBundleHitTestResultCopyAbsoluteMediaURL(
+    WKBundleHitTestResultRef hitTestResultRef) {
+  return toCopiedURLAPI(toImpl(hitTestResultRef)->absoluteMediaURL());
 }
 
-WKRect WKBundleHitTestResultGetImageRect(WKBundleHitTestResultRef hitTestResultRef)
-{
-    return toAPI(toImpl(hitTestResultRef)->imageRect());
+WKRect WKBundleHitTestResultGetImageRect(
+    WKBundleHitTestResultRef hitTestResultRef) {
+  return toAPI(toImpl(hitTestResultRef)->imageRect());
 }
 
-bool WKBundleHitTestResultGetIsSelected(WKBundleHitTestResultRef hitTestResultRef)
-{
-    return toImpl(hitTestResultRef)->isSelected();
+bool WKBundleHitTestResultGetIsSelected(
+    WKBundleHitTestResultRef hitTestResultRef) {
+  return toImpl(hitTestResultRef)->isSelected();
 }
 
-WKStringRef WKBundleHitTestResultCopyLinkLabel(WKBundleHitTestResultRef hitTestResultRef)
-{
-    return toCopiedAPI(toImpl(hitTestResultRef)->linkLabel());
+WKStringRef WKBundleHitTestResultCopyLinkLabel(
+    WKBundleHitTestResultRef hitTestResultRef) {
+  return toCopiedAPI(toImpl(hitTestResultRef)->linkLabel());
 }
 
-WKStringRef WKBundleHitTestResultCopyLinkTitle(WKBundleHitTestResultRef hitTestResultRef)
-{
-    return toCopiedAPI(toImpl(hitTestResultRef)->linkTitle());
+WKStringRef WKBundleHitTestResultCopyLinkTitle(
+    WKBundleHitTestResultRef hitTestResultRef) {
+  return toCopiedAPI(toImpl(hitTestResultRef)->linkTitle());
 }

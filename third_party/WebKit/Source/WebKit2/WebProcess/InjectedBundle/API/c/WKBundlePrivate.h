@@ -36,35 +36,72 @@
 extern "C" {
 #endif
 
-WK_EXPORT void WKBundleSetShouldTrackVisitedLinks(WKBundleRef bundle, bool shouldTrackVisitedLinks);
+WK_EXPORT void WKBundleSetShouldTrackVisitedLinks(WKBundleRef bundle,
+                                                  bool shouldTrackVisitedLinks);
 WK_EXPORT void WKBundleRemoveAllVisitedLinks(WKBundleRef bundle);
 WK_EXPORT void WKBundleActivateMacFontAscentHack(WKBundleRef bundle);
 WK_EXPORT void WKBundleGarbageCollectJavaScriptObjects(WKBundleRef bundle);
-WK_EXPORT void WKBundleGarbageCollectJavaScriptObjectsOnAlternateThreadForDebugging(WKBundleRef bundle, bool waitUntilDone);
+WK_EXPORT void
+WKBundleGarbageCollectJavaScriptObjectsOnAlternateThreadForDebugging(
+    WKBundleRef bundle,
+    bool waitUntilDone);
 WK_EXPORT size_t WKBundleGetJavaScriptObjectsCount(WKBundleRef bundle);
 
 enum WKUserScriptInjectionTime {
-    kWKInjectAtDocumentStart,
-    kWKInjectAtDocumentEnd
+  kWKInjectAtDocumentStart,
+  kWKInjectAtDocumentEnd
 };
 typedef enum WKUserScriptInjectionTime WKUserScriptInjectionTime;
 
 enum WKUserContentInjectedFrames {
-    kWKInjectInAllFrames,
-    kWKInjectInTopFrameOnly
+  kWKInjectInAllFrames,
+  kWKInjectInTopFrameOnly
 };
 typedef enum WKUserContentInjectedFrames WKUserContentInjectedFrames;
 
-WK_EXPORT void WKBundleAddUserScript(WKBundleRef bundle, WKBundlePageGroupRef pageGroup, WKBundleScriptWorldRef scriptWorld, WKStringRef source, WKURLRef url, WKArrayRef whitelist, WKArrayRef blacklist, WKUserScriptInjectionTime injectionTime, WKUserContentInjectedFrames injectedFrames);
-WK_EXPORT void WKBundleAddUserStyleSheet(WKBundleRef bundle, WKBundlePageGroupRef pageGroup, WKBundleScriptWorldRef scriptWorld, WKStringRef source, WKURLRef url, WKArrayRef whitelist, WKArrayRef blacklist, WKUserContentInjectedFrames injectedFrames);
-WK_EXPORT void WKBundleRemoveUserScript(WKBundleRef bundle, WKBundlePageGroupRef pageGroup, WKBundleScriptWorldRef scriptWorld, WKURLRef url);
-WK_EXPORT void WKBundleRemoveUserStyleSheet(WKBundleRef bundle, WKBundlePageGroupRef pageGroup, WKBundleScriptWorldRef scriptWorld, WKURLRef url);
-WK_EXPORT void WKBundleRemoveUserScripts(WKBundleRef bundle, WKBundlePageGroupRef pageGroup, WKBundleScriptWorldRef scriptWorld);
-WK_EXPORT void WKBundleRemoveUserStyleSheets(WKBundleRef bundle, WKBundlePageGroupRef pageGroup, WKBundleScriptWorldRef scriptWorld);
-WK_EXPORT void WKBundleRemoveAllUserContent(WKBundleRef bundle, WKBundlePageGroupRef pageGroup);
+WK_EXPORT void WKBundleAddUserScript(
+    WKBundleRef bundle,
+    WKBundlePageGroupRef pageGroup,
+    WKBundleScriptWorldRef scriptWorld,
+    WKStringRef source,
+    WKURLRef url,
+    WKArrayRef whitelist,
+    WKArrayRef blacklist,
+    WKUserScriptInjectionTime injectionTime,
+    WKUserContentInjectedFrames injectedFrames);
+WK_EXPORT void WKBundleAddUserStyleSheet(
+    WKBundleRef bundle,
+    WKBundlePageGroupRef pageGroup,
+    WKBundleScriptWorldRef scriptWorld,
+    WKStringRef source,
+    WKURLRef url,
+    WKArrayRef whitelist,
+    WKArrayRef blacklist,
+    WKUserContentInjectedFrames injectedFrames);
+WK_EXPORT void WKBundleRemoveUserScript(WKBundleRef bundle,
+                                        WKBundlePageGroupRef pageGroup,
+                                        WKBundleScriptWorldRef scriptWorld,
+                                        WKURLRef url);
+WK_EXPORT void WKBundleRemoveUserStyleSheet(WKBundleRef bundle,
+                                            WKBundlePageGroupRef pageGroup,
+                                            WKBundleScriptWorldRef scriptWorld,
+                                            WKURLRef url);
+WK_EXPORT void WKBundleRemoveUserScripts(WKBundleRef bundle,
+                                         WKBundlePageGroupRef pageGroup,
+                                         WKBundleScriptWorldRef scriptWorld);
+WK_EXPORT void WKBundleRemoveUserStyleSheets(
+    WKBundleRef bundle,
+    WKBundlePageGroupRef pageGroup,
+    WKBundleScriptWorldRef scriptWorld);
+WK_EXPORT void WKBundleRemoveAllUserContent(WKBundleRef bundle,
+                                            WKBundlePageGroupRef pageGroup);
 
-// Will make WebProcess ignore this preference until a preferences change notification, only for WebKitTestRunner use.
-WK_EXPORT void WKBundleOverrideXSSAuditorEnabledForTestRunner(WKBundleRef bundle, WKBundlePageGroupRef pageGroup, bool enabled);
+// Will make WebProcess ignore this preference until a preferences change
+// notification, only for WebKitTestRunner use.
+WK_EXPORT void WKBundleOverrideXSSAuditorEnabledForTestRunner(
+    WKBundleRef bundle,
+    WKBundlePageGroupRef pageGroup,
+    bool enabled);
 
 #ifdef __cplusplus
 }

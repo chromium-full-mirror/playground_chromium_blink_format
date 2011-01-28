@@ -49,6 +49,8 @@ class InjectedBundleScriptWorld : public APIObject {
 
   WebCore::DOMWrapperWorld* coreWorld() const;
 
+  void clearWrappers();
+
  private:
   InjectedBundleScriptWorld(PassRefPtr<WebCore::DOMWrapperWorld>);
 

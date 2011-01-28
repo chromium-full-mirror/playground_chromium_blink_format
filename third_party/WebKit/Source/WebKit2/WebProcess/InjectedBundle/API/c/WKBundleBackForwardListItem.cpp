@@ -32,43 +32,42 @@
 
 using namespace WebKit;
 
-WKTypeID WKBundleBackForwardListItemGetTypeID()
-{
-    return toAPI(InjectedBundleBackForwardListItem::APIType);
+WKTypeID WKBundleBackForwardListItemGetTypeID() {
+  return toAPI(InjectedBundleBackForwardListItem::APIType);
 }
 
-bool WKBundleBackForwardListItemIsSame(WKBundleBackForwardListItemRef itemRef1, WKBundleBackForwardListItemRef itemRef2)
-{
-    return toImpl(itemRef1)->item() == toImpl(itemRef2)->item();
+bool WKBundleBackForwardListItemIsSame(
+    WKBundleBackForwardListItemRef itemRef1,
+    WKBundleBackForwardListItemRef itemRef2) {
+  return toImpl(itemRef1)->item() == toImpl(itemRef2)->item();
 }
 
-WKURLRef WKBundleBackForwardListItemCopyOriginalURL(WKBundleBackForwardListItemRef itemRef)
-{
-    return toCopiedURLAPI(toImpl(itemRef)->originalURL());
+WKURLRef WKBundleBackForwardListItemCopyOriginalURL(
+    WKBundleBackForwardListItemRef itemRef) {
+  return toCopiedURLAPI(toImpl(itemRef)->originalURL());
 }
 
-WKURLRef WKBundleBackForwardListItemCopyURL(WKBundleBackForwardListItemRef itemRef)
-{
-    return toCopiedURLAPI(toImpl(itemRef)->url());
+WKURLRef WKBundleBackForwardListItemCopyURL(
+    WKBundleBackForwardListItemRef itemRef) {
+  return toCopiedURLAPI(toImpl(itemRef)->url());
 }
 
-WKStringRef WKBundleBackForwardListItemCopyTitle(WKBundleBackForwardListItemRef itemRef)
-{
-    return toCopiedAPI(toImpl(itemRef)->title());
+WKStringRef WKBundleBackForwardListItemCopyTitle(
+    WKBundleBackForwardListItemRef itemRef) {
+  return toCopiedAPI(toImpl(itemRef)->title());
 }
 
-WKStringRef WKBundleBackForwardListItemCopyTarget(WKBundleBackForwardListItemRef itemRef)
-{
-    return toCopiedAPI(toImpl(itemRef)->target());
+WKStringRef WKBundleBackForwardListItemCopyTarget(
+    WKBundleBackForwardListItemRef itemRef) {
+  return toCopiedAPI(toImpl(itemRef)->target());
 }
 
-bool WKBundleBackForwardListItemIsTargetItem(WKBundleBackForwardListItemRef itemRef)
-{
-    return toImpl(itemRef)->isTargetItem();
+bool WKBundleBackForwardListItemIsTargetItem(
+    WKBundleBackForwardListItemRef itemRef) {
+  return toImpl(itemRef)->isTargetItem();
 }
 
-WKArrayRef WKBundleBackForwardListItemCopyChildren(WKBundleBackForwardListItemRef itemRef)
-{
-    return toAPI(toImpl(itemRef)->children().leakRef());
+WKArrayRef WKBundleBackForwardListItemCopyChildren(
+    WKBundleBackForwardListItemRef itemRef) {
+  return toAPI(toImpl(itemRef)->children().leakRef());
 }
-

@@ -36,198 +36,194 @@
 using namespace WebCore;
 using namespace WebKit;
 
-WKTypeID WKBundleFrameGetTypeID()
-{
-    return toAPI(WebFrame::APIType);
+WKTypeID WKBundleFrameGetTypeID() {
+  return toAPI(WebFrame::APIType);
 }
 
-bool WKBundleFrameIsMainFrame(WKBundleFrameRef frameRef)
-{
-    return toImpl(frameRef)->isMainFrame();
+bool WKBundleFrameIsMainFrame(WKBundleFrameRef frameRef) {
+  return toImpl(frameRef)->isMainFrame();
 }
 
-WKURLRef WKBundleFrameCopyURL(WKBundleFrameRef frameRef)
-{
-    return toCopiedURLAPI(toImpl(frameRef)->url());
+WKURLRef WKBundleFrameCopyURL(WKBundleFrameRef frameRef) {
+  return toCopiedURLAPI(toImpl(frameRef)->url());
 }
 
-WKURLRef WKBundleFrameCopyProvisionalURL(WKBundleFrameRef frameRef)
-{
-    return toCopiedURLAPI(toImpl(frameRef)->provisionalURL());
+WKURLRef WKBundleFrameCopyProvisionalURL(WKBundleFrameRef frameRef) {
+  return toCopiedURLAPI(toImpl(frameRef)->provisionalURL());
 }
 
-WKFrameLoadState WKBundleFrameGetFrameLoadState(WKBundleFrameRef frameRef)
-{
-    Frame* coreFrame = toImpl(frameRef)->coreFrame();
-    if (!coreFrame)
-        return kWKFrameLoadStateFinished;
-
-    FrameLoader* loader = coreFrame->loader();
-    if (!loader)
-        return kWKFrameLoadStateFinished;
-
-    switch (loader->state()) {
-    case FrameStateProvisional:
-        return kWKFrameLoadStateProvisional;
-    case FrameStateCommittedPage:
-        return kWKFrameLoadStateCommitted;
-    case FrameStateComplete:
-        return kWKFrameLoadStateFinished;
-    }
-
-    ASSERT_NOT_REACHED();
+WKFrameLoadState WKBundleFrameGetFrameLoadState(WKBundleFrameRef frameRef) {
+  Frame* coreFrame = toImpl(frameRef)->coreFrame();
+  if (!coreFrame)
     return kWKFrameLoadStateFinished;
+
+  FrameLoader* loader = coreFrame->loader();
+  if (!loader)
+    return kWKFrameLoadStateFinished;
+
+  switch (loader->state()) {
+    case FrameStateProvisional:
+      return kWKFrameLoadStateProvisional;
+    case FrameStateCommittedPage:
+      return kWKFrameLoadStateCommitted;
+    case FrameStateComplete:
+      return kWKFrameLoadStateFinished;
+  }
+
+  ASSERT_NOT_REACHED();
+  return kWKFrameLoadStateFinished;
 }
 
-WKArrayRef WKBundleFrameCopyChildFrames(WKBundleFrameRef frameRef)
-{
-    return toAPI(toImpl(frameRef)->childFrames().releaseRef());    
+WKArrayRef WKBundleFrameCopyChildFrames(WKBundleFrameRef frameRef) {
+  return toAPI(toImpl(frameRef)->childFrames().releaseRef());
 }
 
-unsigned WKBundleFrameGetNumberOfActiveAnimations(WKBundleFrameRef frameRef)
-{
-    return toImpl(frameRef)->numberOfActiveAnimations();
+unsigned WKBundleFrameGetNumberOfActiveAnimations(WKBundleFrameRef frameRef) {
+  return toImpl(frameRef)->numberOfActiveAnimations();
 }
 
-bool WKBundleFramePauseAnimationOnElementWithId(WKBundleFrameRef frameRef, WKStringRef name, WKStringRef elementID, double time)
-{
-    return toImpl(frameRef)->pauseAnimationOnElementWithId(toImpl(name)->string(), toImpl(elementID)->string(), time);
+bool WKBundleFramePauseAnimationOnElementWithId(WKBundleFrameRef frameRef,
+                                                WKStringRef name,
+                                                WKStringRef elementID,
+                                                double time) {
+  return toImpl(frameRef)->pauseAnimationOnElementWithId(
+      toImpl(name)->string(), toImpl(elementID)->string(), time);
 }
 
-void WKBundleFrameSuspendAnimations(WKBundleFrameRef frameRef)
-{
-    toImpl(frameRef)->suspendAnimations();
+void WKBundleFrameSuspendAnimations(WKBundleFrameRef frameRef) {
+  toImpl(frameRef)->suspendAnimations();
 }
 
-void WKBundleFrameResumeAnimations(WKBundleFrameRef frameRef)
-{
-    toImpl(frameRef)->resumeAnimations();
+void WKBundleFrameResumeAnimations(WKBundleFrameRef frameRef) {
+  toImpl(frameRef)->resumeAnimations();
 }
 
-JSGlobalContextRef WKBundleFrameGetJavaScriptContext(WKBundleFrameRef frameRef)
-{
-    return toImpl(frameRef)->jsContext();
+JSGlobalContextRef WKBundleFrameGetJavaScriptContext(
+    WKBundleFrameRef frameRef) {
+  return toImpl(frameRef)->jsContext();
 }
 
-WKBundleFrameRef WKBundleFrameForJavaScriptContext(JSContextRef context)
-{
-    return toAPI(WebFrame::frameForContext(context));
+WKBundleFrameRef WKBundleFrameForJavaScriptContext(JSContextRef context) {
+  return toAPI(WebFrame::frameForContext(context));
 }
 
-JSGlobalContextRef WKBundleFrameGetJavaScriptContextForWorld(WKBundleFrameRef frameRef, WKBundleScriptWorldRef worldRef)
-{
-    return toImpl(frameRef)->jsContextForWorld(toImpl(worldRef));
+JSGlobalContextRef WKBundleFrameGetJavaScriptContextForWorld(
+    WKBundleFrameRef frameRef,
+    WKBundleScriptWorldRef worldRef) {
+  return toImpl(frameRef)->jsContextForWorld(toImpl(worldRef));
 }
 
-JSValueRef WKBundleFrameGetJavaScriptWrapperForNodeForWorld(WKBundleFrameRef frameRef, WKBundleNodeHandleRef nodeHandleRef, WKBundleScriptWorldRef worldRef)
-{
-    return toImpl(frameRef)->jsWrapperForWorld(toImpl(nodeHandleRef), toImpl(worldRef));
+JSValueRef WKBundleFrameGetJavaScriptWrapperForNodeForWorld(
+    WKBundleFrameRef frameRef,
+    WKBundleNodeHandleRef nodeHandleRef,
+    WKBundleScriptWorldRef worldRef) {
+  return toImpl(frameRef)->jsWrapperForWorld(toImpl(nodeHandleRef),
+                                             toImpl(worldRef));
 }
 
-JSValueRef WKBundleFrameGetJavaScriptWrapperForRangeForWorld(WKBundleFrameRef frameRef, WKBundleRangeHandleRef rangeHandleRef, WKBundleScriptWorldRef worldRef)
-{
-    return toImpl(frameRef)->jsWrapperForWorld(toImpl(rangeHandleRef), toImpl(worldRef));
+JSValueRef WKBundleFrameGetJavaScriptWrapperForRangeForWorld(
+    WKBundleFrameRef frameRef,
+    WKBundleRangeHandleRef rangeHandleRef,
+    WKBundleScriptWorldRef worldRef) {
+  return toImpl(frameRef)->jsWrapperForWorld(toImpl(rangeHandleRef),
+                                             toImpl(worldRef));
 }
 
-WKStringRef WKBundleFrameCopyName(WKBundleFrameRef frameRef)
-{
-    return toCopiedAPI(toImpl(frameRef)->name());
+WKStringRef WKBundleFrameCopyName(WKBundleFrameRef frameRef) {
+  return toCopiedAPI(toImpl(frameRef)->name());
 }
 
-JSValueRef WKBundleFrameGetComputedStyleIncludingVisitedInfo(WKBundleFrameRef frameRef, JSObjectRef element)
-{
-    return toImpl(frameRef)->computedStyleIncludingVisitedInfo(element);
+JSValueRef WKBundleFrameGetComputedStyleIncludingVisitedInfo(
+    WKBundleFrameRef frameRef,
+    JSObjectRef element) {
+  return toImpl(frameRef)->computedStyleIncludingVisitedInfo(element);
 }
 
-WKStringRef WKBundleFrameCopyCounterValue(WKBundleFrameRef frameRef, JSObjectRef element)
-{
-    return toCopiedAPI(toImpl(frameRef)->counterValue(element));
+WKStringRef WKBundleFrameCopyCounterValue(WKBundleFrameRef frameRef,
+                                          JSObjectRef element) {
+  return toCopiedAPI(toImpl(frameRef)->counterValue(element));
 }
 
-WKStringRef WKBundleFrameCopyMarkerText(WKBundleFrameRef frameRef, JSObjectRef element)
-{
-    return toCopiedAPI(toImpl(frameRef)->markerText(element));
+WKStringRef WKBundleFrameCopyMarkerText(WKBundleFrameRef frameRef,
+                                        JSObjectRef element) {
+  return toCopiedAPI(toImpl(frameRef)->markerText(element));
 }
 
-WKStringRef WKBundleFrameCopyInnerText(WKBundleFrameRef frameRef)
-{
-    return toCopiedAPI(toImpl(frameRef)->innerText());
+WKStringRef WKBundleFrameCopyInnerText(WKBundleFrameRef frameRef) {
+  return toCopiedAPI(toImpl(frameRef)->innerText());
 }
 
-unsigned WKBundleFrameGetPendingUnloadCount(WKBundleFrameRef frameRef)
-{
-    return toImpl(frameRef)->pendingUnloadCount();
+unsigned WKBundleFrameGetPendingUnloadCount(WKBundleFrameRef frameRef) {
+  return toImpl(frameRef)->pendingUnloadCount();
 }
 
-WKBundlePageRef WKBundleFrameGetPage(WKBundleFrameRef frameRef)
-{
-    return toAPI(toImpl(frameRef)->page());
+WKBundlePageRef WKBundleFrameGetPage(WKBundleFrameRef frameRef) {
+  return toAPI(toImpl(frameRef)->page());
 }
 
-WKStringRef WKBundleFrameCopyLayerTreeAsText(WKBundleFrameRef frameRef)
-{
-    return toCopiedAPI(toImpl(frameRef)->layerTreeAsText());
+WKStringRef WKBundleFrameCopyLayerTreeAsText(WKBundleFrameRef frameRef) {
+  return toCopiedAPI(toImpl(frameRef)->layerTreeAsText());
 }
 
-bool WKBundleFrameAllowsFollowingLink(WKBundleFrameRef frameRef, WKURLRef urlRef)
-{
-    return toImpl(frameRef)->allowsFollowingLink(WebCore::KURL(WebCore::KURL(), toImpl(urlRef)->string()));
+bool WKBundleFrameAllowsFollowingLink(WKBundleFrameRef frameRef,
+                                      WKURLRef urlRef) {
+  return toImpl(frameRef)->allowsFollowingLink(
+      WebCore::KURL(WebCore::KURL(), toImpl(urlRef)->string()));
 }
 
-WKRect WKBundleFrameGetContentBounds(WKBundleFrameRef frameRef)
-{
-    WKRect contentBounds = { { 0, 0 }, { 0, 0 } };
-    
-    Frame* coreFrame = toImpl(frameRef)->coreFrame();
-    if (!coreFrame)
-        return contentBounds;
-    
-    FrameView* view = coreFrame->view();
-    if (!view)
-        return contentBounds;
-    
-    contentBounds.size.width = view->contentsWidth();
-    contentBounds.size.height = view->contentsHeight();
-    
+WKRect WKBundleFrameGetContentBounds(WKBundleFrameRef frameRef) {
+  WKRect contentBounds = {{0, 0}, {0, 0}};
+
+  Frame* coreFrame = toImpl(frameRef)->coreFrame();
+  if (!coreFrame)
     return contentBounds;
+
+  FrameView* view = coreFrame->view();
+  if (!view)
+    return contentBounds;
+
+  contentBounds.size.width = view->contentsWidth();
+  contentBounds.size.height = view->contentsHeight();
+
+  return contentBounds;
 }
 
-WKRect WKBundleFrameGetVisibleContentBounds(WKBundleFrameRef frameRef)
-{
-    WKRect visibleContentBounds = { { 0, 0 }, { 0, 0 } };
-    
-    Frame* coreFrame = toImpl(frameRef)->coreFrame();
-    if (!coreFrame)
-        return visibleContentBounds;
-    
-    FrameView* view = coreFrame->view();
-    if (!view)
-        return visibleContentBounds;
-    
-    FloatRect bounds = view->visibleContentRect(true);
+WKRect WKBundleFrameGetVisibleContentBounds(WKBundleFrameRef frameRef) {
+  WKRect visibleContentBounds = {{0, 0}, {0, 0}};
 
-    visibleContentBounds.size.width = bounds.width();
-    visibleContentBounds.size.height = bounds.height();
-    
+  Frame* coreFrame = toImpl(frameRef)->coreFrame();
+  if (!coreFrame)
     return visibleContentBounds;
+
+  FrameView* view = coreFrame->view();
+  if (!view)
+    return visibleContentBounds;
+
+  FloatRect bounds = view->visibleContentRect(true);
+
+  visibleContentBounds.size.width = bounds.width();
+  visibleContentBounds.size.height = bounds.height();
+
+  return visibleContentBounds;
 }
 
-WK_EXPORT WKSize WKBundleFrameGetScrollOffset(WKBundleFrameRef frameRef)
-{
-    WKSize scrollOffset = { 0, 0 };
-    
-    Frame* coreFrame = toImpl(frameRef)->coreFrame();
-    if (!coreFrame)
-        return scrollOffset;
-    
-    FrameView* view = coreFrame->view();
-    if (!view)
-        return scrollOffset;
-    
-    return toAPI(view->scrollOffset());
+WK_EXPORT WKSize WKBundleFrameGetScrollOffset(WKBundleFrameRef frameRef) {
+  WKSize scrollOffset = {0, 0};
+
+  Frame* coreFrame = toImpl(frameRef)->coreFrame();
+  if (!coreFrame)
+    return scrollOffset;
+
+  FrameView* view = coreFrame->view();
+  if (!view)
+    return scrollOffset;
+
+  return toAPI(view->scrollOffset());
 }
 
-WKStringRef WKBundleFrameCopySuggestedFilenameForResourceWithURL(WKBundleFrameRef frameRef, WKURLRef urlRef)
-{
-    return toCopiedAPI(toImpl(frameRef)->suggestedFilenameForResourceWithURL(WebCore::KURL(WebCore::KURL(), toImpl(urlRef)->string())));
+WKStringRef WKBundleFrameCopySuggestedFilenameForResourceWithURL(
+    WKBundleFrameRef frameRef,
+    WKURLRef urlRef) {
+  return toCopiedAPI(toImpl(frameRef)->suggestedFilenameForResourceWithURL(
+      WebCore::KURL(WebCore::KURL(), toImpl(urlRef)->string())));
 }

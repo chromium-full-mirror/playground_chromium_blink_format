@@ -32,18 +32,19 @@
 
 using namespace WebKit;
 
-WKTypeID WKBundleScriptWorldGetTypeID()
-{
-    return toAPI(InjectedBundleScriptWorld::APIType);
+WKTypeID WKBundleScriptWorldGetTypeID() {
+  return toAPI(InjectedBundleScriptWorld::APIType);
 }
 
-WKBundleScriptWorldRef WKBundleScriptWorldCreateWorld()
-{
-    RefPtr<InjectedBundleScriptWorld> world = InjectedBundleScriptWorld::create();
-    return toAPI(world.release().releaseRef());
+WKBundleScriptWorldRef WKBundleScriptWorldCreateWorld() {
+  RefPtr<InjectedBundleScriptWorld> world = InjectedBundleScriptWorld::create();
+  return toAPI(world.release().releaseRef());
 }
 
-WKBundleScriptWorldRef WKBundleScriptWorldNormalWorld()
-{
-    return toAPI(InjectedBundleScriptWorld::normalWorld());
+WKBundleScriptWorldRef WKBundleScriptWorldNormalWorld() {
+  return toAPI(InjectedBundleScriptWorld::normalWorld());
+}
+
+void WKBundleScriptWorldClearWrappers(WKBundleScriptWorldRef scriptWorldRef) {
+  toImpl(scriptWorldRef)->clearWrappers();
 }

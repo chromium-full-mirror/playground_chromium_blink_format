@@ -33,102 +33,136 @@
 
 using namespace WebKit;
 
-WKTypeID WKBundleGetTypeID()
-{
-    return toAPI(InjectedBundle::APIType);
+WKTypeID WKBundleGetTypeID() {
+  return toAPI(InjectedBundle::APIType);
 }
 
-void WKBundleSetClient(WKBundleRef bundleRef, WKBundleClient * wkClient)
-{
-    if (wkClient && wkClient->version)
-        return;
-    toImpl(bundleRef)->initializeClient(wkClient);
+void WKBundleSetClient(WKBundleRef bundleRef, WKBundleClient* wkClient) {
+  if (wkClient && wkClient->version)
+    return;
+  toImpl(bundleRef)->initializeClient(wkClient);
 }
 
-void WKBundlePostMessage(WKBundleRef bundleRef, WKStringRef messageNameRef, WKTypeRef messageBodyRef)
-{
-    toImpl(bundleRef)->postMessage(toImpl(messageNameRef)->string(), toImpl(messageBodyRef));
+void WKBundlePostMessage(WKBundleRef bundleRef,
+                         WKStringRef messageNameRef,
+                         WKTypeRef messageBodyRef) {
+  toImpl(bundleRef)->postMessage(toImpl(messageNameRef)->string(),
+                                 toImpl(messageBodyRef));
 }
 
-void WKBundlePostSynchronousMessage(WKBundleRef bundleRef, WKStringRef messageNameRef, WKTypeRef messageBodyRef, WKTypeRef* returnDataRef)
-{
-    RefPtr<APIObject> returnData;
-    toImpl(bundleRef)->postSynchronousMessage(toImpl(messageNameRef)->string(), toImpl(messageBodyRef), returnData);
-    if (returnDataRef)
-        *returnDataRef = toAPI(returnData.release().leakRef());
+void WKBundlePostSynchronousMessage(WKBundleRef bundleRef,
+                                    WKStringRef messageNameRef,
+                                    WKTypeRef messageBodyRef,
+                                    WKTypeRef* returnDataRef) {
+  RefPtr<APIObject> returnData;
+  toImpl(bundleRef)->postSynchronousMessage(toImpl(messageNameRef)->string(),
+                                            toImpl(messageBodyRef), returnData);
+  if (returnDataRef)
+    *returnDataRef = toAPI(returnData.release().leakRef());
 }
 
-void WKBundleSetShouldTrackVisitedLinks(WKBundleRef bundleRef, bool shouldTrackVisitedLinks)
-{
-    toImpl(bundleRef)->setShouldTrackVisitedLinks(shouldTrackVisitedLinks);
+void WKBundleSetShouldTrackVisitedLinks(WKBundleRef bundleRef,
+                                        bool shouldTrackVisitedLinks) {
+  toImpl(bundleRef)->setShouldTrackVisitedLinks(shouldTrackVisitedLinks);
 }
 
-void WKBundleRemoveAllVisitedLinks(WKBundleRef bundleRef)
-{
-    toImpl(bundleRef)->removeAllVisitedLinks();
+void WKBundleRemoveAllVisitedLinks(WKBundleRef bundleRef) {
+  toImpl(bundleRef)->removeAllVisitedLinks();
 }
 
-void WKBundleActivateMacFontAscentHack(WKBundleRef bundleRef)
-{
-    toImpl(bundleRef)->activateMacFontAscentHack();
+void WKBundleActivateMacFontAscentHack(WKBundleRef bundleRef) {
+  toImpl(bundleRef)->activateMacFontAscentHack();
 }
 
-void WKBundleGarbageCollectJavaScriptObjects(WKBundleRef bundleRef)
-{
-    toImpl(bundleRef)->garbageCollectJavaScriptObjects();
+void WKBundleGarbageCollectJavaScriptObjects(WKBundleRef bundleRef) {
+  toImpl(bundleRef)->garbageCollectJavaScriptObjects();
 }
 
-void WKBundleGarbageCollectJavaScriptObjectsOnAlternateThreadForDebugging(WKBundleRef bundleRef, bool waitUntilDone)
-{
-    toImpl(bundleRef)->garbageCollectJavaScriptObjectsOnAlternateThreadForDebugging(waitUntilDone);
+void WKBundleGarbageCollectJavaScriptObjectsOnAlternateThreadForDebugging(
+    WKBundleRef bundleRef,
+    bool waitUntilDone) {
+  toImpl(bundleRef)
+      ->garbageCollectJavaScriptObjectsOnAlternateThreadForDebugging(
+          waitUntilDone);
 }
 
-size_t WKBundleGetJavaScriptObjectsCount(WKBundleRef bundleRef)
-{
-    return toImpl(bundleRef)->javaScriptObjectsCount();
+size_t WKBundleGetJavaScriptObjectsCount(WKBundleRef bundleRef) {
+  return toImpl(bundleRef)->javaScriptObjectsCount();
 }
 
-void WKBundleAddUserScript(WKBundleRef bundleRef, WKBundlePageGroupRef pageGroupRef, WKBundleScriptWorldRef scriptWorldRef, WKStringRef sourceRef, WKURLRef urlRef, WKArrayRef whitelistRef, WKArrayRef blacklistRef, WKUserScriptInjectionTime injectionTimeRef, WKUserContentInjectedFrames injectedFramesRef)
-{
-    toImpl(bundleRef)->addUserScript(toImpl(pageGroupRef), toImpl(scriptWorldRef), toWTFString(sourceRef), toWTFString(urlRef), toImpl(whitelistRef), toImpl(blacklistRef), toUserScriptInjectionTime(injectionTimeRef), toUserContentInjectedFrames(injectedFramesRef));
+void WKBundleAddUserScript(WKBundleRef bundleRef,
+                           WKBundlePageGroupRef pageGroupRef,
+                           WKBundleScriptWorldRef scriptWorldRef,
+                           WKStringRef sourceRef,
+                           WKURLRef urlRef,
+                           WKArrayRef whitelistRef,
+                           WKArrayRef blacklistRef,
+                           WKUserScriptInjectionTime injectionTimeRef,
+                           WKUserContentInjectedFrames injectedFramesRef) {
+  toImpl(bundleRef)->addUserScript(
+      toImpl(pageGroupRef), toImpl(scriptWorldRef), toWTFString(sourceRef),
+      toWTFString(urlRef), toImpl(whitelistRef), toImpl(blacklistRef),
+      toUserScriptInjectionTime(injectionTimeRef),
+      toUserContentInjectedFrames(injectedFramesRef));
 }
 
-void WKBundleAddUserStyleSheet(WKBundleRef bundleRef, WKBundlePageGroupRef pageGroupRef, WKBundleScriptWorldRef scriptWorldRef, WKStringRef sourceRef, WKURLRef urlRef, WKArrayRef whitelistRef, WKArrayRef blacklistRef, WKUserContentInjectedFrames injectedFramesRef)
-{
-    toImpl(bundleRef)->addUserStyleSheet(toImpl(pageGroupRef), toImpl(scriptWorldRef), toWTFString(sourceRef), toWTFString(urlRef), toImpl(whitelistRef), toImpl(blacklistRef), toUserContentInjectedFrames(injectedFramesRef));
+void WKBundleAddUserStyleSheet(WKBundleRef bundleRef,
+                               WKBundlePageGroupRef pageGroupRef,
+                               WKBundleScriptWorldRef scriptWorldRef,
+                               WKStringRef sourceRef,
+                               WKURLRef urlRef,
+                               WKArrayRef whitelistRef,
+                               WKArrayRef blacklistRef,
+                               WKUserContentInjectedFrames injectedFramesRef) {
+  toImpl(bundleRef)->addUserStyleSheet(
+      toImpl(pageGroupRef), toImpl(scriptWorldRef), toWTFString(sourceRef),
+      toWTFString(urlRef), toImpl(whitelistRef), toImpl(blacklistRef),
+      toUserContentInjectedFrames(injectedFramesRef));
 }
 
-void WKBundleRemoveUserScript(WKBundleRef bundleRef, WKBundlePageGroupRef pageGroupRef, WKBundleScriptWorldRef scriptWorldRef, WKURLRef urlRef)
-{
-    toImpl(bundleRef)->removeUserScript(toImpl(pageGroupRef), toImpl(scriptWorldRef), toWTFString(urlRef));
+void WKBundleRemoveUserScript(WKBundleRef bundleRef,
+                              WKBundlePageGroupRef pageGroupRef,
+                              WKBundleScriptWorldRef scriptWorldRef,
+                              WKURLRef urlRef) {
+  toImpl(bundleRef)->removeUserScript(
+      toImpl(pageGroupRef), toImpl(scriptWorldRef), toWTFString(urlRef));
 }
 
-void WKBundleRemoveUserStyleSheet(WKBundleRef bundleRef, WKBundlePageGroupRef pageGroupRef, WKBundleScriptWorldRef scriptWorldRef, WKURLRef urlRef)
-{
-    toImpl(bundleRef)->removeUserStyleSheet(toImpl(pageGroupRef), toImpl(scriptWorldRef), toWTFString(urlRef));
+void WKBundleRemoveUserStyleSheet(WKBundleRef bundleRef,
+                                  WKBundlePageGroupRef pageGroupRef,
+                                  WKBundleScriptWorldRef scriptWorldRef,
+                                  WKURLRef urlRef) {
+  toImpl(bundleRef)->removeUserStyleSheet(
+      toImpl(pageGroupRef), toImpl(scriptWorldRef), toWTFString(urlRef));
 }
 
-void WKBundleRemoveUserScripts(WKBundleRef bundleRef, WKBundlePageGroupRef pageGroupRef, WKBundleScriptWorldRef scriptWorldRef)
-{
-    toImpl(bundleRef)->removeUserScripts(toImpl(pageGroupRef), toImpl(scriptWorldRef));
+void WKBundleRemoveUserScripts(WKBundleRef bundleRef,
+                               WKBundlePageGroupRef pageGroupRef,
+                               WKBundleScriptWorldRef scriptWorldRef) {
+  toImpl(bundleRef)->removeUserScripts(toImpl(pageGroupRef),
+                                       toImpl(scriptWorldRef));
 }
 
-void WKBundleRemoveUserStyleSheets(WKBundleRef bundleRef, WKBundlePageGroupRef pageGroupRef, WKBundleScriptWorldRef scriptWorldRef)
-{
-    toImpl(bundleRef)->removeUserStyleSheets(toImpl(pageGroupRef), toImpl(scriptWorldRef));
+void WKBundleRemoveUserStyleSheets(WKBundleRef bundleRef,
+                                   WKBundlePageGroupRef pageGroupRef,
+                                   WKBundleScriptWorldRef scriptWorldRef) {
+  toImpl(bundleRef)->removeUserStyleSheets(toImpl(pageGroupRef),
+                                           toImpl(scriptWorldRef));
 }
 
-void WKBundleRemoveAllUserContent(WKBundleRef bundleRef, WKBundlePageGroupRef pageGroupRef)
-{
-    toImpl(bundleRef)->removeAllUserContent(toImpl(pageGroupRef));
+void WKBundleRemoveAllUserContent(WKBundleRef bundleRef,
+                                  WKBundlePageGroupRef pageGroupRef) {
+  toImpl(bundleRef)->removeAllUserContent(toImpl(pageGroupRef));
 }
 
-void WKBundleOverrideXSSAuditorEnabledForTestRunner(WKBundleRef bundleRef, WKBundlePageGroupRef pageGroupRef, bool enabled)
-{
-    toImpl(bundleRef)->overrideXSSAuditorEnabledForTestRunner(toImpl(pageGroupRef), enabled);
+void WKBundleOverrideXSSAuditorEnabledForTestRunner(
+    WKBundleRef bundleRef,
+    WKBundlePageGroupRef pageGroupRef,
+    bool enabled) {
+  toImpl(bundleRef)->overrideXSSAuditorEnabledForTestRunner(
+      toImpl(pageGroupRef), enabled);
 }
 
-void WKBundleReportException(JSContextRef context, JSValueRef exception)
-{
-    InjectedBundle::reportException(context, exception);
+void WKBundleReportException(JSContextRef context, JSValueRef exception) {
+  InjectedBundle::reportException(context, exception);
 }

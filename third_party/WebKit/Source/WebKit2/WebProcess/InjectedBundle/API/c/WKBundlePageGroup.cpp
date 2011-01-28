@@ -32,12 +32,11 @@
 
 using namespace WebKit;
 
-WKTypeID WKBundlePageGroupGetTypeID()
-{
-    return toAPI(WebPageGroupProxy::APIType);
+WKTypeID WKBundlePageGroupGetTypeID() {
+  return toAPI(WebPageGroupProxy::APIType);
 }
 
-WKStringRef WKBundlePageGroupCopyIdentifier(WKBundlePageGroupRef bundlePageGroup)
-{
-    return toCopiedAPI(toImpl(bundlePageGroup)->identifier());
+WKStringRef WKBundlePageGroupCopyIdentifier(
+    WKBundlePageGroupRef bundlePageGroup) {
+  return toCopiedAPI(toImpl(bundlePageGroup)->identifier());
 }

@@ -34,62 +34,67 @@
 
 using namespace WebKit;
 
-WKTypeID WKBundleNodeHandleGetTypeID()
-{
-    return toAPI(InjectedBundleNodeHandle::APIType);
+WKTypeID WKBundleNodeHandleGetTypeID() {
+  return toAPI(InjectedBundleNodeHandle::APIType);
 }
 
-WKBundleNodeHandleRef WKBundleNodeHandleCreate(JSContextRef contextRef, JSObjectRef objectRef)
-{
-    RefPtr<InjectedBundleNodeHandle> nodeHandle = InjectedBundleNodeHandle::getOrCreate(contextRef, objectRef);
-    return toAPI(nodeHandle.release().releaseRef());
+WKBundleNodeHandleRef WKBundleNodeHandleCreate(JSContextRef contextRef,
+                                               JSObjectRef objectRef) {
+  RefPtr<InjectedBundleNodeHandle> nodeHandle =
+      InjectedBundleNodeHandle::getOrCreate(contextRef, objectRef);
+  return toAPI(nodeHandle.release().releaseRef());
 }
 
-WKRect WKBundleNodeHandleGetElementBounds(WKBundleNodeHandleRef nodeHandleRef)
-{
-    return toAPI(toImpl(nodeHandleRef)->elementBounds());
+WKRect WKBundleNodeHandleGetElementBounds(WKBundleNodeHandleRef nodeHandleRef) {
+  return toAPI(toImpl(nodeHandleRef)->elementBounds());
 }
 
-WKRect WKBundleNodeHandleGetRenderRect(WKBundleNodeHandleRef nodeHandleRef, bool* isReplaced)
-{
-    return toAPI(toImpl(nodeHandleRef)->renderRect(isReplaced));
+WKRect WKBundleNodeHandleGetRenderRect(WKBundleNodeHandleRef nodeHandleRef,
+                                       bool* isReplaced) {
+  return toAPI(toImpl(nodeHandleRef)->renderRect(isReplaced));
 }
 
-void WKBundleNodeHandleSetHTMLInputElementValueForUser(WKBundleNodeHandleRef htmlInputElementHandleRef, WKStringRef valueRef)
-{
-    toImpl(htmlInputElementHandleRef)->setHTMLInputElementValueForUser(toWTFString(valueRef));
+void WKBundleNodeHandleSetHTMLInputElementValueForUser(
+    WKBundleNodeHandleRef htmlInputElementHandleRef,
+    WKStringRef valueRef) {
+  toImpl(htmlInputElementHandleRef)
+      ->setHTMLInputElementValueForUser(toWTFString(valueRef));
 }
 
-bool WKBundleNodeHandleGetHTMLInputElementAutofilled(WKBundleNodeHandleRef htmlInputElementHandleRef)
-{
-    return toImpl(htmlInputElementHandleRef)->isHTMLInputElementAutofilled();
+bool WKBundleNodeHandleGetHTMLInputElementAutofilled(
+    WKBundleNodeHandleRef htmlInputElementHandleRef) {
+  return toImpl(htmlInputElementHandleRef)->isHTMLInputElementAutofilled();
 }
 
-void WKBundleNodeHandleSetHTMLInputElementAutofilled(WKBundleNodeHandleRef htmlInputElementHandleRef, bool filled)
-{
-    toImpl(htmlInputElementHandleRef)->setHTMLInputElementAutofilled(filled);
+void WKBundleNodeHandleSetHTMLInputElementAutofilled(
+    WKBundleNodeHandleRef htmlInputElementHandleRef,
+    bool filled) {
+  toImpl(htmlInputElementHandleRef)->setHTMLInputElementAutofilled(filled);
 }
 
-WKBundleNodeHandleRef WKBundleNodeHandleCopyHTMLTableCellElementCellAbove(WKBundleNodeHandleRef htmlTableCellElementHandleRef)
-{
-    RefPtr<InjectedBundleNodeHandle> nodeHandle = toImpl(htmlTableCellElementHandleRef)->htmlTableCellElementCellAbove();
-    return toAPI(nodeHandle.release().releaseRef());
+WKBundleNodeHandleRef WKBundleNodeHandleCopyHTMLTableCellElementCellAbove(
+    WKBundleNodeHandleRef htmlTableCellElementHandleRef) {
+  RefPtr<InjectedBundleNodeHandle> nodeHandle =
+      toImpl(htmlTableCellElementHandleRef)->htmlTableCellElementCellAbove();
+  return toAPI(nodeHandle.release().releaseRef());
 }
 
-WKBundleFrameRef WKBundleNodeHandleCopyDocumentFrame(WKBundleNodeHandleRef documentHandleRef)
-{
-    RefPtr<WebFrame> frame = toImpl(documentHandleRef)->documentFrame();
-    return toAPI(frame.release().releaseRef());
+WKBundleFrameRef WKBundleNodeHandleCopyDocumentFrame(
+    WKBundleNodeHandleRef documentHandleRef) {
+  RefPtr<WebFrame> frame = toImpl(documentHandleRef)->documentFrame();
+  return toAPI(frame.release().releaseRef());
 }
 
-WKBundleFrameRef WKBundleNodeHandleCopyHTMLFrameElementContentFrame(WKBundleNodeHandleRef htmlFrameElementHandleRef)
-{
-    RefPtr<WebFrame> frame = toImpl(htmlFrameElementHandleRef)->htmlFrameElementContentFrame();
-    return toAPI(frame.release().releaseRef());
+WKBundleFrameRef WKBundleNodeHandleCopyHTMLFrameElementContentFrame(
+    WKBundleNodeHandleRef htmlFrameElementHandleRef) {
+  RefPtr<WebFrame> frame =
+      toImpl(htmlFrameElementHandleRef)->htmlFrameElementContentFrame();
+  return toAPI(frame.release().releaseRef());
 }
 
-WKBundleFrameRef WKBundleNodeHandleCopyHTMLIFrameElementContentFrame(WKBundleNodeHandleRef htmlIFrameElementHandleRef)
-{
-    RefPtr<WebFrame> frame = toImpl(htmlIFrameElementHandleRef)->htmlIFrameElementContentFrame();
-    return toAPI(frame.release().releaseRef());
+WKBundleFrameRef WKBundleNodeHandleCopyHTMLIFrameElementContentFrame(
+    WKBundleNodeHandleRef htmlIFrameElementHandleRef) {
+  RefPtr<WebFrame> frame =
+      toImpl(htmlIFrameElementHandleRef)->htmlIFrameElementContentFrame();
+  return toAPI(frame.release().releaseRef());
 }

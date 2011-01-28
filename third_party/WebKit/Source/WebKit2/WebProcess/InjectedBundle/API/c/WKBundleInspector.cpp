@@ -35,32 +35,31 @@
 using namespace WebCore;
 using namespace WebKit;
 
-WKTypeID WKBundleInspectorGetTypeID()
-{
-    return toAPI(WebInspector::APIType);
+WKTypeID WKBundleInspectorGetTypeID() {
+  return toAPI(WebInspector::APIType);
 }
 
-void WKBundleInspectorShow(WKBundleInspectorRef inspectorRef)
-{
-    return toImpl(inspectorRef)->show();
+void WKBundleInspectorShow(WKBundleInspectorRef inspectorRef) {
+  return toImpl(inspectorRef)->show();
 }
 
-void WKBundleInspectorClose(WKBundleInspectorRef inspectorRef)
-{
-    return toImpl(inspectorRef)->close();
+void WKBundleInspectorClose(WKBundleInspectorRef inspectorRef) {
+  return toImpl(inspectorRef)->close();
 }
 
-void WKBundleInspectorEvaluateScriptForTest(WKBundleInspectorRef inspectorRef, long callID, WKStringRef script)
-{
-    return toImpl(inspectorRef)->evaluateScriptForTest(callID, toImpl(script)->string());
+void WKBundleInspectorEvaluateScriptForTest(WKBundleInspectorRef inspectorRef,
+                                            long callID,
+                                            WKStringRef script) {
+  return toImpl(inspectorRef)
+      ->evaluateScriptForTest(callID, toImpl(script)->string());
 }
 
-void WKBundleInspectorSetPageProfilingEnabled(WKBundleInspectorRef inspectorRef, bool enabled)
-{
-    if (enabled)
-        toImpl(inspectorRef)->startPageProfiling();
-    else
-        toImpl(inspectorRef)->stopPageProfiling();
+void WKBundleInspectorSetPageProfilingEnabled(WKBundleInspectorRef inspectorRef,
+                                              bool enabled) {
+  if (enabled)
+    toImpl(inspectorRef)->startPageProfiling();
+  else
+    toImpl(inspectorRef)->stopPageProfiling();
 }
 
-#endif // ENABLE(INSPECTOR)
+#endif  // ENABLE(INSPECTOR)
