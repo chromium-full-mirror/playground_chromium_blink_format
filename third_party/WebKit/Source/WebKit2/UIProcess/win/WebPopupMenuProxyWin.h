@@ -51,6 +51,7 @@ class WebPopupMenuProxyWin : public WebPopupMenuProxy,
   ~WebPopupMenuProxyWin();
 
   virtual void showPopupMenu(const WebCore::IntRect&,
+                             WebCore::TextDirection,
                              const Vector<WebPopupItem>&,
                              const PlatformPopupMenuData&,
                              int32_t selectedIndex);

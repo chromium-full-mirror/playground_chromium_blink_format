@@ -1998,6 +1998,7 @@ void WebPageProxy::setTextFromItemForPopupMenu(WebPopupMenuProxy*,
 }
 
 void WebPageProxy::showPopupMenu(const IntRect& rect,
+                                 uint64_t textDirection,
                                  const Vector<WebPopupItem>& items,
                                  int32_t selectedIndex,
                                  const PlatformPopupMenuData& data) {
@@ -2012,7 +2013,9 @@ void WebPageProxy::showPopupMenu(const IntRect& rect,
   process()->responsivenessTimer()->stop();
 #endif
 
-  m_activePopupMenu->showPopupMenu(rect, items, data, selectedIndex);
+  m_activePopupMenu->showPopupMenu(rect,
+                                   static_cast<TextDirection>(textDirection),
+                                   items, data, selectedIndex);
   m_activePopupMenu = 0;
 }
 

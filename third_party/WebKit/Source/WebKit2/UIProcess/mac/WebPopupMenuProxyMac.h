@@ -51,6 +51,7 @@ class WebPopupMenuProxyMac : public WebPopupMenuProxy {
   ~WebPopupMenuProxyMac();
 
   virtual void showPopupMenu(const WebCore::IntRect&,
+                             WebCore::TextDirection,
                              const Vector<WebPopupItem>&,
                              const PlatformPopupMenuData&,
                              int32_t selectedIndex);
@@ -59,7 +60,7 @@ class WebPopupMenuProxyMac : public WebPopupMenuProxy {
  private:
   WebPopupMenuProxyMac(WKView*, WebPopupMenuProxy::Client* client);
 
-  void populate(const Vector<WebPopupItem>&);
+  void populate(const Vector<WebPopupItem>&, WebCore::TextDirection);
 
   RetainPtr<NSPopUpButtonCell> m_popup;
   WKView* m_webView;

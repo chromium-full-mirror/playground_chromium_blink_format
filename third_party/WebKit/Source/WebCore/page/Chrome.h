@@ -171,6 +171,7 @@ class Chrome : public HostWindow {
 #endif
 
   bool selectItemWritingDirectionIsNatural();
+  bool selectItemAlignmentFollowsMenuWritingDirection();
   PassRefPtr<PopupMenu> createPopupMenu(PopupMenuClient*) const;
   PassRefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient*) const;
 

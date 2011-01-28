@@ -213,6 +213,7 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual PassOwnPtr<WebCore::HTMLParserQuirks> createHTMLParserQuirks();
 
   virtual bool selectItemWritingDirectionIsNatural();
+  virtual bool selectItemAlignmentFollowsMenuWritingDirection();
   virtual PassRefPtr<WebCore::PopupMenu> createPopupMenu(
       WebCore::PopupMenuClient*) const;
   virtual PassRefPtr<WebCore::SearchPopupMenu> createSearchPopupMenu(

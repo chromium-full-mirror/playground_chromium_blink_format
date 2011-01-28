@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2010, 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,6 +26,7 @@
 #ifndef WebPopupMenuProxy_h
 #define WebPopupMenuProxy_h
 
+#include <WebCore/TextDirection.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
@@ -55,6 +56,7 @@ class WebPopupMenuProxy : public RefCounted<WebPopupMenuProxy> {
   virtual ~WebPopupMenuProxy() {}
 
   virtual void showPopupMenu(const WebCore::IntRect& rect,
+                             WebCore::TextDirection,
                              const Vector<WebPopupItem>& items,
                              const PlatformPopupMenuData&,
                              int32_t selectedIndex) = 0;

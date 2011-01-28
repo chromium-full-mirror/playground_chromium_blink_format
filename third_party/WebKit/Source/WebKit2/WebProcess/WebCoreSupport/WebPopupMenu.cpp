@@ -77,11 +77,13 @@ Vector<WebPopupItem> WebPopupMenu::populateItems() {
       // FIXME: Add support for styling the font.
       // FIXME: Add support for styling the foreground and background colors.
       // FIXME: Find a way to customize text color when an item is highlighted.
-      items.append(WebPopupItem(WebPopupItem::Item, m_popupClient->itemText(i),
-                                m_popupClient->itemToolTip(i),
-                                m_popupClient->itemAccessibilityText(i),
-                                m_popupClient->itemIsEnabled(i),
-                                m_popupClient->itemIsLabel(i)));
+      PopupMenuStyle itemStyle = m_popupClient->itemStyle(i);
+      items.append(WebPopupItem(
+          WebPopupItem::Item, m_popupClient->itemText(i),
+          itemStyle.textDirection(), itemStyle.hasTextDirectionOverride(),
+          m_popupClient->itemToolTip(i),
+          m_popupClient->itemAccessibilityText(i),
+          m_popupClient->itemIsEnabled(i), m_popupClient->itemIsLabel(i)));
     }
   }
 
@@ -106,8 +108,9 @@ void WebPopupMenu::show(const IntRect& rect, FrameView* view, int index) {
   setUpPlatformData(pageCoordinates, platformData);
 
   WebProcess::shared().connection()->send(
-      Messages::WebPageProxy::ShowPopupMenu(pageCoordinates, items, index,
-                                            platformData),
+      Messages::WebPageProxy::ShowPopupMenu(
+          pageCoordinates, m_popupClient->menuStyle().textDirection(), items,
+          index, platformData),
       m_page->pageID());
 }
 

@@ -26,6 +26,7 @@
 #ifndef WebPopupItem_h
 #define WebPopupItem_h
 
+#include <WebCore/TextDirection.h>
 #include <wtf/text/WTFString.h>
 
 namespace CoreIPC {
@@ -42,6 +43,8 @@ struct WebPopupItem {
   WebPopupItem(Type);
   WebPopupItem(Type,
                const String& text,
+               WebCore::TextDirection,
+               bool hasTextDirectionOverride,
                const String& toolTip,
                const String& accessibilityText,
                bool isEnabled,
@@ -52,6 +55,8 @@ struct WebPopupItem {
 
   Type m_type;
   String m_text;
+  WebCore::TextDirection m_textDirection;
+  bool m_hasTextDirectionOverride;
   String m_toolTip;
   String m_accessibilityText;
   bool m_isEnabled;

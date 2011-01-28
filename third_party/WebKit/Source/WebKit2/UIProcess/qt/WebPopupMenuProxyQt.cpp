@@ -38,6 +38,7 @@ WebPopupMenuProxyQt::WebPopupMenuProxyQt() : WebPopupMenuProxy(0) {}
 WebPopupMenuProxyQt::~WebPopupMenuProxyQt() {}
 
 void WebPopupMenuProxyQt::showPopupMenu(const IntRect& rect,
+                                        WebCore::TextDirection,
                                         const Vector<WebPopupItem>& items,
                                         const PlatformPopupMenuData&,
                                         int32_t selectedIndex) {}
