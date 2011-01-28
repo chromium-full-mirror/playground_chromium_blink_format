@@ -2109,7 +2109,7 @@ void FrameView::updateControlTints() {
 
   // Optimize the common case where we bring a window to the front while it's
   // still empty.
-  if (!m_frame || m_frame->loader()->url().isEmpty())
+  if (!m_frame || m_frame->document()->url().isEmpty())
     return;
 
   if ((m_frame->contentRenderer() &&

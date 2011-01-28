@@ -228,13 +228,13 @@ class ScheduledHistoryNavigation : public ScheduledNavigation {
         wasUserGesture() ? DefinitelyProcessingUserGesture
                          : DefinitelyNotProcessingUserGesture);
 
-    FrameLoader* loader = frame->loader();
     if (!m_historySteps) {
       // Special case for go(0) from a frame -> reload only the frame
       // To follow Firefox and IE's behavior, history reload can only navigate
       // the self frame.
-      loader->urlSelected(loader->url(), "_self", 0, lockHistory(),
-                          lockBackForwardList(), SendReferrer);
+      frame->loader()->urlSelected(frame->document()->url(), "_self", 0,
+                                   lockHistory(), lockBackForwardList(),
+                                   SendReferrer);
       return;
     }
     // go(i!=0) from a frame navigates into the history of the frame only,
@@ -393,7 +393,7 @@ void NavigationScheduler::scheduleLocationChange(
   // fragment part, we don't need to schedule the location change.
   KURL parsedURL(ParsedURLString, url);
   if (parsedURL.hasFragmentIdentifier() &&
-      equalIgnoringFragmentIdentifier(loader->url(), parsedURL)) {
+      equalIgnoringFragmentIdentifier(m_frame->document()->url(), parsedURL)) {
     loader->changeLocation(securityOrigin, loader->completeURL(url), referrer,
                            lockHistory, lockBackForwardList);
     return;
@@ -439,7 +439,7 @@ void NavigationScheduler::scheduleFormSubmission(
 void NavigationScheduler::scheduleRefresh() {
   if (!shouldScheduleNavigation())
     return;
-  const KURL& url = m_frame->loader()->url();
+  const KURL& url = m_frame->document()->url();
   if (url.isEmpty())
     return;
 

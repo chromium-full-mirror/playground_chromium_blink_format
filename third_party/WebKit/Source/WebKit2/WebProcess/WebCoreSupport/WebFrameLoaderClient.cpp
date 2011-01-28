@@ -349,7 +349,7 @@ void WebFrameLoaderClient::dispatchDidChangeLocationWithinPage() {
   // Notify the UIProcess.
   webPage->send(Messages::WebPageProxy::DidSameDocumentNavigationForFrame(
       m_frame->frameID(), SameDocumentNavigationAnchorNavigation,
-      m_frame->coreFrame()->loader()->url().string(),
+      m_frame->coreFrame()->document()->url().string(),
       InjectedBundleUserMessageEncoder(userData.get())));
 }
 
@@ -367,7 +367,7 @@ void WebFrameLoaderClient::dispatchDidPushStateWithinPage() {
   // Notify the UIProcess.
   webPage->send(Messages::WebPageProxy::DidSameDocumentNavigationForFrame(
       m_frame->frameID(), SameDocumentNavigationSessionStatePush,
-      m_frame->coreFrame()->loader()->url().string(),
+      m_frame->coreFrame()->document()->url().string(),
       InjectedBundleUserMessageEncoder(userData.get())));
 }
 
@@ -385,7 +385,7 @@ void WebFrameLoaderClient::dispatchDidReplaceStateWithinPage() {
   // Notify the UIProcess.
   webPage->send(Messages::WebPageProxy::DidSameDocumentNavigationForFrame(
       m_frame->frameID(), SameDocumentNavigationSessionStateReplace,
-      m_frame->coreFrame()->loader()->url().string(),
+      m_frame->coreFrame()->document()->url().string(),
       InjectedBundleUserMessageEncoder(userData.get())));
 }
 
@@ -403,7 +403,7 @@ void WebFrameLoaderClient::dispatchDidPopStateWithinPage() {
   // Notify the UIProcess.
   webPage->send(Messages::WebPageProxy::DidSameDocumentNavigationForFrame(
       m_frame->frameID(), SameDocumentNavigationSessionStatePop,
-      m_frame->coreFrame()->loader()->url().string(),
+      m_frame->coreFrame()->document()->url().string(),
       InjectedBundleUserMessageEncoder(userData.get())));
 }
 

@@ -312,7 +312,6 @@ class FrameLoader {
 
   void frameDetached();
 
-  const KURL& url() const;
   void setOutgoingReferrer(const KURL&);
 
   void loadDone();
