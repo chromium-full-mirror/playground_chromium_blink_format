@@ -28,6 +28,8 @@
 
 namespace CoreIPC {
 
+#if !PLATFORM(WIN)
+
 BinarySemaphore::BinarySemaphore() : m_isSet(false) {}
 
 BinarySemaphore::~BinarySemaphore() {}
@@ -53,5 +55,7 @@ bool BinarySemaphore::wait(double absoluteTime) {
   m_isSet = false;
   return true;
 }
+
+#endif  // !PLATFORM(WIN)
 
 }  // namespace CoreIPC
