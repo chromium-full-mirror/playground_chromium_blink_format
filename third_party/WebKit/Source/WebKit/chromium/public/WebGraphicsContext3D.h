@@ -74,6 +74,11 @@ class WebGraphicsContext3D : public WebNonCopyable {
     bool canRecoverFromContextLoss;
   };
 
+  class WebGraphicsContextLostCallback {
+   public:
+    virtual void onContextLost() = 0;
+  };
+
   // This destructor needs to be public so that using classes can destroy
   // instances if initialization fails.
   virtual ~WebGraphicsContext3D() {}
@@ -484,6 +489,9 @@ class WebGraphicsContext3D : public WebNonCopyable {
   virtual void deleteRenderbuffer(unsigned) = 0;
   virtual void deleteShader(unsigned) = 0;
   virtual void deleteTexture(unsigned) = 0;
+
+  virtual void setContextLostCallback(
+      WebGraphicsContextLostCallback* callback) {}
 };
 
 }  // namespace WebKit
