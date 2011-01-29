@@ -48,6 +48,7 @@
 #include <WebCore/AuthenticationCF.h>
 #include <WebCore/BString.h>
 #include <WebCore/CredentialStorage.h>
+#include <WebCore/DownloadBundle.h>
 #include <WebCore/LoaderRunLoopCF.h>
 #include <WebCore/ResourceError.h>
 #include <WebCore/ResourceHandle.h>
@@ -256,7 +257,7 @@ HRESULT STDMETHODCALLTYPE WebDownload::initToResumeWithBundle(
       String(bundlePath, SysStringLen(bundlePath)).ascii().data());
 
   RetainPtr<CFDataRef> resumeData(
-      AdoptCF, extractResumeDataFromBundle(
+      AdoptCF, DownloadBundle::extractResumeData(
                    String(bundlePath, SysStringLen(bundlePath))));
 
   if (!resumeData)
@@ -303,9 +304,10 @@ HRESULT STDMETHODCALLTYPE WebDownload::initToResumeWithBundle(
   // file destination
   // Failing that, we clear m_destination and will ask the delegate later once
   // the download starts
-  if (m_bundlePath.endsWith(bundleExtension(), false)) {
+  if (m_bundlePath.endsWith(DownloadBundle::fileExtension(), false)) {
     m_destination = m_bundlePath.threadsafeCopy();
-    m_destination.truncate(m_destination.length() - bundleExtension().length());
+    m_destination.truncate(m_destination.length() -
+                           DownloadBundle::fileExtension().length());
   } else
     m_destination = String();
 
@@ -362,14 +364,14 @@ HRESULT STDMETHODCALLTYPE WebDownload::cancelForResume() {
   CFURLDownloadSetDeletesUponFailure(m_download.get(), false);
   CFURLDownloadCancel(m_download.get());
 
-  resumeData = CFURLDownloadCopyResumeData(m_download.get());
+  resumeData.adoptCF(CFURLDownloadCopyResumeData(m_download.get()));
   if (!resumeData) {
     LOG(Download,
         "WebDownload - Unable to create resume data for download (%p)", this);
     goto exit;
   }
 
-  appendResumeDataToBundle(resumeData.get(), m_bundlePath);
+  DownloadBundle::appendResumeData(resumeData.get(), m_bundlePath);
 
 exit:
   m_download = 0;
@@ -400,7 +402,7 @@ HRESULT STDMETHODCALLTYPE WebDownload::setDestination(
     return E_FAIL;
 
   m_destination = String(path, SysStringLen(path));
-  m_bundlePath = m_destination + bundleExtension();
+  m_bundlePath = m_destination + DownloadBundle::fileExtension();
 
   CFURLRef pathURL = MarshallingHelpers::PathStringToFileCFURLRef(m_bundlePath);
   CFURLDownloadSetDestination(m_download.get(), pathURL, !!allowOverwrite);
