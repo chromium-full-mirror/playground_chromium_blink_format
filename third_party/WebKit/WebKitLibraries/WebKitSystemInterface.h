@@ -386,6 +386,15 @@ uint32_t WKCARemoteLayerClientGetClientId(WKCARemoteLayerClientRef);
 void WKCARemoteLayerClientSetLayer(WKCARemoteLayerClientRef, CALayer*);
 CALayer* WKCARemoteLayerClientGetLayer(WKCARemoteLayerClientRef);
 
+@class CARenderer;
+
+void WKCARendererAddChangeNotificationObserver(CARenderer*,
+                                               void (*callback)(void*),
+                                               void* context);
+void WKCARendererRemoveChangeNotificationObserver(CARenderer*,
+                                                  void (*callback)(void*),
+                                                  void* context);
+
 typedef struct __WKWindowBounceAnimationContext*
     WKWindowBounceAnimationContextRef;
 
@@ -494,6 +503,9 @@ void WKScrollbarPainterPaint(WKScrollbarPainterRef,
                              double value,
                              CGFloat proportion,
                              CGRect frameRect);
+int WKScrollbarThickness(int controlSize);
+int WKScrollbarMinimumThumbLength(WKScrollbarPainterRef);
+int WKScrollbarMinimumTotalLengthNeededForThumb(WKScrollbarPainterRef);
 
 #endif
 
