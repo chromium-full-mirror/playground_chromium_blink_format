@@ -37,14 +37,14 @@ JSNodeFilterCondition::JSNodeFilterCondition(JSValue filter)
     : m_filter(filter) {}
 
 void JSNodeFilterCondition::markAggregate(MarkStack& markStack) {
-  markStack.append(&m_filter);
+  markStack.append(m_filter);
 }
 
 short JSNodeFilterCondition::acceptNode(JSC::ExecState* exec,
                                         Node* filterNode) const {
   JSLock lock(SilenceAssertionsOnly);
 
-  if (!m_filter->isObject())
+  if (!m_filter.isObject())
     return NodeFilter::FILTER_ACCEPT;
 
   // The exec argument here should only be null if this was called from a
@@ -57,11 +57,11 @@ short JSNodeFilterCondition::acceptNode(JSC::ExecState* exec,
   if (!exec)
     return NodeFilter::FILTER_REJECT;
 
-  JSValue function = m_filter.get();
+  JSValue function = m_filter;
   CallData callData;
   CallType callType = getCallData(function, callData);
   if (callType == CallTypeNone) {
-    function = m_filter->get(exec, Identifier(exec, "acceptNode"));
+    function = m_filter.get(exec, Identifier(exec, "acceptNode"));
     callType = getCallData(function, callData);
     if (callType == CallTypeNone) {
       throwError(
@@ -82,7 +82,7 @@ short JSNodeFilterCondition::acceptNode(JSC::ExecState* exec,
     return NodeFilter::FILTER_REJECT;
 
   JSValue result =
-      JSC::call(exec, function, callType, callData, m_filter.get(), args);
+      JSC::call(exec, function, callType, callData, m_filter, args);
   if (exec->hadException())
     return NodeFilter::FILTER_REJECT;
 

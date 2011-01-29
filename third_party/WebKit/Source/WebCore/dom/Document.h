@@ -1072,7 +1072,7 @@ class Document : public ContainerNode, public ScriptExecutionContext {
                                             // thread asynchronously.
 
 #if USE(JSC)
-  typedef JSC::WeakGCMap<WebCore::Node*, JSNode> JSWrapperCache;
+  typedef JSC::WeakGCMap<WebCore::Node*, JSNode*> JSWrapperCache;
   typedef HashMap<DOMWrapperWorld*, JSWrapperCache*> JSWrapperCacheMap;
   JSWrapperCacheMap& wrapperCacheMap() { return m_wrapperCacheMap; }
   JSWrapperCache* getWrapperCache(DOMWrapperWorld* world);

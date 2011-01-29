@@ -39,9 +39,7 @@ class GlobalEvalFunction : public PrototypeFunction {
                      const Identifier&,
                      NativeFunction,
                      JSGlobalObject* expectedThisObject);
-  JSGlobalObject* cachedGlobalObject() const {
-    return m_cachedGlobalObject.get();
-  }
+  JSGlobalObject* cachedGlobalObject() const { return m_cachedGlobalObject; }
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
@@ -56,7 +54,7 @@ class GlobalEvalFunction : public PrototypeFunction {
  private:
   virtual void markChildren(MarkStack&);
 
-  WriteBarrier<JSGlobalObject> m_cachedGlobalObject;
+  JSGlobalObject* m_cachedGlobalObject;
 };
 
 }  // namespace JSC

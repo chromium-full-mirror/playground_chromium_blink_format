@@ -139,8 +139,8 @@ StringPrototype::StringPrototype(ExecState* exec,
     : StringObject(exec, structure) {
   putAnonymousValue(0, globalObject);
   // The constructor will be added later, after StringConstructor has been built
-  putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,
-                             jsNumber(0), DontDelete | ReadOnly | DontEnum);
+  putDirectWithoutTransition(exec->propertyNames().length, jsNumber(0),
+                             DontDelete | ReadOnly | DontEnum);
 }
 
 bool StringPrototype::getOwnPropertySlot(ExecState* exec,

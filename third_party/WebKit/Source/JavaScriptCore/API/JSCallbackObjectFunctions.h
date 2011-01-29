@@ -260,7 +260,7 @@ void JSCallbackObject<Base>::put(ExecState* exec,
               staticFunctions->get(propertyName.impl())) {
         if (entry->attributes & kJSPropertyAttributeReadOnly)
           return;
-        JSCallbackObject<Base>::putDirect(exec->globalData(), propertyName,
+        JSCallbackObject<Base>::putDirect(propertyName,
                                           value);  // put as override property
         return;
       }
@@ -625,8 +625,7 @@ JSValue JSCallbackObject<Base>::staticFunctionGetter(
           JSObject* o = new (exec) JSCallbackFunction(
               exec, asGlobalObject(thisObj->getAnonymousValue(0)),
               callAsFunction, propertyName);
-          thisObj->putDirect(exec->globalData(), propertyName, o,
-                             entry->attributes);
+          thisObj->putDirect(propertyName, o, entry->attributes);
           return o;
         }
       }

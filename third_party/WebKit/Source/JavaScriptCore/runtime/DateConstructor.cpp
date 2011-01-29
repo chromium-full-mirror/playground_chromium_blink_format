@@ -68,8 +68,7 @@ DateConstructor::DateConstructor(ExecState* exec,
           globalObject,
           structure,
           Identifier(exec, datePrototype->classInfo()->className)) {
-  putDirectWithoutTransition(exec->globalData(),
-                             exec->propertyNames().prototype, datePrototype,
+  putDirectWithoutTransition(exec->propertyNames().prototype, datePrototype,
                              DontEnum | DontDelete | ReadOnly);
 
   putDirectFunctionWithoutTransition(
@@ -88,8 +87,8 @@ DateConstructor::DateConstructor(ExecState* exec,
                 exec->propertyNames().now, dateNow),
       DontEnum);
 
-  putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,
-                             jsNumber(7), ReadOnly | DontEnum | DontDelete);
+  putDirectWithoutTransition(exec->propertyNames().length, jsNumber(7),
+                             ReadOnly | DontEnum | DontDelete);
 }
 
 // ECMA 15.9.3

@@ -41,13 +41,13 @@ GlobalEvalFunction::GlobalEvalFunction(ExecState* exec,
                                        NativeFunction function,
                                        JSGlobalObject* cachedGlobalObject)
     : PrototypeFunction(exec, globalObject, structure, len, name, function),
-      m_cachedGlobalObject(exec->globalData(), this, cachedGlobalObject) {
+      m_cachedGlobalObject(cachedGlobalObject) {
   ASSERT_ARG(cachedGlobalObject, cachedGlobalObject);
 }
 
 void GlobalEvalFunction::markChildren(MarkStack& markStack) {
   PrototypeFunction::markChildren(markStack);
-  markStack.append(&m_cachedGlobalObject);
+  markStack.append(m_cachedGlobalObject);
 }
 
 }  // namespace JSC

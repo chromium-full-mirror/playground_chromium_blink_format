@@ -32,7 +32,7 @@ class JSAPIValueWrapper : public JSCell {
   friend JSValue jsAPIValueWrapper(ExecState*, JSValue);
 
  public:
-  JSValue value() const { return m_value.get(); }
+  JSValue value() const { return m_value; }
 
   virtual bool isAPIValueWrapper() const { return true; }
 
@@ -45,12 +45,11 @@ class JSAPIValueWrapper : public JSCell {
 
  private:
   JSAPIValueWrapper(ExecState* exec, JSValue value)
-      : JSCell(exec->globalData().apiWrapperStructure.get()) {
-    m_value.set(exec->globalData(), this, value);
+      : JSCell(exec->globalData().apiWrapperStructure.get()), m_value(value) {
     ASSERT(!value.isCell());
   }
 
-  WriteBarrier<Unknown> m_value;
+  JSValue m_value;
 };
 
 inline JSValue jsAPIValueWrapper(ExecState* exec, JSValue value) {

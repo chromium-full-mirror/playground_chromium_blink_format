@@ -60,8 +60,7 @@ StringConstructor::StringConstructor(ExecState* exec,
           structure,
           Identifier(exec, stringPrototype->classInfo()->className)) {
   // ECMA 15.5.3.1 String.prototype
-  putDirectWithoutTransition(exec->globalData(),
-                             exec->propertyNames().prototype, stringPrototype,
+  putDirectWithoutTransition(exec->propertyNames().prototype, stringPrototype,
                              ReadOnly | DontEnum | DontDelete);
 
 // ECMA 15.5.3.2 fromCharCode()
@@ -81,8 +80,8 @@ StringConstructor::StringConstructor(ExecState* exec,
       DontEnum);
 #endif
   // no. of arguments for constructor
-  putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,
-                             jsNumber(1), ReadOnly | DontEnum | DontDelete);
+  putDirectWithoutTransition(exec->propertyNames().length, jsNumber(1),
+                             ReadOnly | DontEnum | DontDelete);
 }
 
 // ECMA 15.5.2

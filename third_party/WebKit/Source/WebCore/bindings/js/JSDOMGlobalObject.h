@@ -40,8 +40,7 @@ class ScriptExecutionContext;
 
 typedef HashMap<const JSC::ClassInfo*, RefPtr<JSC::Structure>>
     JSDOMStructureMap;
-typedef HashMap<const JSC::ClassInfo*, JSC::WriteBarrier<JSC::JSObject>>
-    JSDOMConstructorMap;
+typedef HashMap<const JSC::ClassInfo*, JSC::JSObject*> JSDOMConstructorMap;
 
 class JSDOMGlobalObject : public JSC::JSGlobalObject {
   typedef JSC::JSGlobalObject Base;
@@ -80,14 +79,17 @@ class JSDOMGlobalObject : public JSC::JSGlobalObject {
       : public JSC::JSGlobalObject::JSGlobalObjectData {
     JSDOMGlobalObjectData(DOMWrapperWorld* world,
                           Destructor destructor = destroyJSDOMGlobalObjectData)
-        : JSGlobalObjectData(destructor), evt(0), m_world(world) {}
+        : JSGlobalObjectData(destructor),
+          evt(0),
+          m_world(world),
+          m_injectedScript(0) {}
 
     JSDOMStructureMap structures;
     JSDOMConstructorMap constructors;
 
     Event* evt;
     RefPtr<DOMWrapperWorld> m_world;
-    JSC::WriteBarrier<JSObject> m_injectedScript;
+    JSObject* m_injectedScript;
   };
 
  private:
@@ -102,15 +104,12 @@ template <class ConstructorClass>
 inline JSC::JSObject* getDOMConstructor(JSC::ExecState* exec,
                                         const JSDOMGlobalObject* globalObject) {
   if (JSC::JSObject* constructor =
-          globalObject->constructors().get(&ConstructorClass::s_info).get())
+          globalObject->constructors().get(&ConstructorClass::s_info))
     return constructor;
   JSC::JSObject* constructor = new (exec)
       ConstructorClass(exec, const_cast<JSDOMGlobalObject*>(globalObject));
   ASSERT(!globalObject->constructors().contains(&ConstructorClass::s_info));
-  JSC::WriteBarrier<JSC::JSObject> temp;
-  globalObject->constructors()
-      .add(&ConstructorClass::s_info, temp)
-      .first->second.set(exec->globalData(), globalObject, constructor);
+  globalObject->constructors().set(&ConstructorClass::s_info, constructor);
   return constructor;
 }
 

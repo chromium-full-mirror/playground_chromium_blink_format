@@ -76,13 +76,12 @@ NumberConstructor::NumberConstructor(ExecState* exec,
                        structure,
                        Identifier(exec, numberPrototype->info.className)) {
   // Number.Prototype
-  putDirectWithoutTransition(exec->globalData(),
-                             exec->propertyNames().prototype, numberPrototype,
+  putDirectWithoutTransition(exec->propertyNames().prototype, numberPrototype,
                              DontEnum | DontDelete | ReadOnly);
 
   // no. of arguments for constructor
-  putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,
-                             jsNumber(1), ReadOnly | DontEnum | DontDelete);
+  putDirectWithoutTransition(exec->propertyNames().length, jsNumber(1),
+                             ReadOnly | DontEnum | DontDelete);
 }
 
 bool NumberConstructor::getOwnPropertySlot(ExecState* exec,
@@ -136,7 +135,7 @@ constructWithNumberConstructor(ExecState* exec) {
   NumberObject* object = new (exec)
       NumberObject(exec->lexicalGlobalObject()->numberObjectStructure());
   double n = exec->argumentCount() ? exec->argument(0).toNumber(exec) : 0;
-  object->setInternalValue(exec->globalData(), jsNumber(n));
+  object->setInternalValue(jsNumber(n));
   return JSValue::encode(object);
 }
 

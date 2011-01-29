@@ -552,7 +552,7 @@ void JSDOMWindow::setLocation(ExecState* exec, JSValue value) {
       if (settings->usesDashboardBackwardCompatibilityMode() &&
           !activeFrame->tree()->parent()) {
         if (allowsAccessFrom(exec))
-          putDirect(exec->globalData(), Identifier(exec, "location"), value);
+          putDirect(Identifier(exec, "location"), value);
         return;
       }
     }
@@ -738,8 +738,7 @@ inline void DialogHandler::dialogCreated(DOMWindow* dialog) {
   m_globalObject =
       toJSDOMWindow(dialog->frame(), normalWorld(m_exec->globalData()));
   if (JSValue dialogArguments = m_exec->argument(1))
-    m_globalObject->putDirect(m_exec->globalData(),
-                              Identifier(m_exec, "dialogArguments"),
+    m_globalObject->putDirect(Identifier(m_exec, "dialogArguments"),
                               dialogArguments);
 }
 

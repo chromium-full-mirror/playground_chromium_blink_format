@@ -76,7 +76,7 @@ class ExecState : private Register {
   // any time soon.
 
   void clearException() { globalData().exception = JSValue(); }
-  JSValue exception() const { return globalData().exception.get(); }
+  JSValue exception() const { return globalData().exception; }
   bool hadException() const { return globalData().exception; }
 
   const CommonIdentifiers& propertyNames() const {

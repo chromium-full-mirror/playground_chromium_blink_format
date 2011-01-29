@@ -117,13 +117,12 @@ RegExpConstructor::RegExpConstructor(ExecState* exec,
                        Identifier(exec, "RegExp")),
       d(adoptPtr(new RegExpConstructorPrivate)) {
   // ECMA 15.10.5.1 RegExp.prototype
-  putDirectWithoutTransition(exec->globalData(),
-                             exec->propertyNames().prototype, regExpPrototype,
+  putDirectWithoutTransition(exec->propertyNames().prototype, regExpPrototype,
                              DontEnum | DontDelete | ReadOnly);
 
   // no. of arguments for constructor
-  putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,
-                             jsNumber(2), ReadOnly | DontDelete | DontEnum);
+  putDirectWithoutTransition(exec->propertyNames().length, jsNumber(2),
+                             ReadOnly | DontDelete | DontEnum);
 }
 
 RegExpMatchesArray::RegExpMatchesArray(ExecState* exec,
