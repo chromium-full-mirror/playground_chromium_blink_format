@@ -1972,12 +1972,13 @@ void WebPageProxy::didCountStringMatches(const String& string,
 }
 
 void WebPageProxy::setFindIndicator(
-    const FloatRect& selectionRect,
-    const Vector<FloatRect>& textRects,
+    const FloatRect& selectionRectInWindowCoordinates,
+    const Vector<FloatRect>& textRectsInSelectionRectCoordinates,
     const SharedMemory::Handle& contentImageHandle,
     bool fadeOut) {
-  RefPtr<FindIndicator> findIndicator =
-      FindIndicator::create(selectionRect, textRects, contentImageHandle);
+  RefPtr<FindIndicator> findIndicator = FindIndicator::create(
+      selectionRectInWindowCoordinates, textRectsInSelectionRectCoordinates,
+      contentImageHandle);
   m_pageClient->setFindIndicator(findIndicator.release(), fadeOut);
 }
 

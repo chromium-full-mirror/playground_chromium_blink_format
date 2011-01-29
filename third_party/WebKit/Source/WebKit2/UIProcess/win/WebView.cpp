@@ -30,8 +30,9 @@
 #include "FindIndicator.h"
 #include "LayerBackedDrawingAreaProxy.h"
 #include "Logging.h"
-#include "RunLoop.h"
 #include "NativeWebKeyboardEvent.h"
+#include "RunLoop.h"
+#include "WKAPICast.h"
 #include "WebContext.h"
 #include "WebContextMenuProxyWin.h"
 #include "WebEditCommandProxy.h"
@@ -39,8 +40,10 @@
 #include "WebPageProxy.h"
 #include "WebPopupMenuProxyWin.h"
 #include <Commctrl.h>
+#include <WebCore/BitmapInfo.h>
 #include <WebCore/Cursor.h>
 #include <WebCore/FloatRect.h>
+#include <WebCore/GraphicsContextCG.h>
 #include <WebCore/IntRect.h>
 #include <WebCore/SoftLinking.h>
 #include <WebCore/WebCoreInstanceHandle.h>
@@ -272,7 +275,9 @@ WebView::WebView(RECT rect,
       m_isVisible(false),
       m_wasActivatedByMouseEvent(false),
       m_isBeingDestroyed(false),
-      m_inIMEComposition(0) {
+      m_inIMEComposition(0),
+      m_findIndicatorCallback(0),
+      m_findIndicatorCallbackContext(0) {
   registerWebViewWindowClass();
 
   m_page = context->createWebPage(this, pageGroup);
@@ -1077,8 +1082,57 @@ PassRefPtr<WebContextMenuProxy> WebView::createContextMenuProxy(
   return WebContextMenuProxyWin::create(m_window, page);
 }
 
-void WebView::setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut) {
-  // FIXME: Implement.
+void WebView::setFindIndicator(PassRefPtr<FindIndicator> findIndicator,
+                               bool fadeOut) {
+  if (!m_findIndicatorCallback)
+    return;
+
+  HBITMAP hbmp = 0;
+  ShareableBitmap* contentImage = findIndicator->contentImage();
+
+  if (contentImage) {
+    // Render the contentImage to an HBITMAP.
+    void* bits;
+    HDC hdc = ::CreateCompatibleDC(0);
+    int width = contentImage->bounds().width();
+    int height = contentImage->bounds().height();
+    BitmapInfo bitmapInfo = BitmapInfo::create(contentImage->size());
+
+    hbmp = CreateDIBSection(0, &bitmapInfo, DIB_RGB_COLORS,
+                            static_cast<void**>(&bits), 0, 0);
+    HBITMAP hbmpOld = static_cast<HBITMAP>(SelectObject(hdc, hbmp));
+    RetainPtr<CGContextRef> context(
+        AdoptCF,
+        CGBitmapContextCreate(
+            bits, width, height, 8, width * sizeof(RGBQUAD),
+            deviceRGBColorSpaceRef(),
+            kCGBitmapByteOrder32Little | kCGImageAlphaPremultipliedFirst));
+
+    GraphicsContext graphicsContext(context.get());
+    contentImage->paint(graphicsContext, IntPoint(), contentImage->bounds());
+
+    ::SelectObject(hdc, hbmpOld);
+    ::DeleteDC(hdc);
+  }
+
+  IntRect selectionRect(findIndicator->selectionRectInWindowCoordinates());
+
+  // The callback is responsible for calling ::DeleteObject(hbmp).
+  (*m_findIndicatorCallback)(toAPI(this), hbmp, selectionRect, fadeOut,
+                             m_findIndicatorCallbackContext);
+}
+
+void WebView::setFindIndicatorCallback(WKViewFindIndicatorCallback callback,
+                                       void* context) {
+  m_findIndicatorCallback = callback;
+  m_findIndicatorCallbackContext = context;
+}
+
+WKViewFindIndicatorCallback WebView::getFindIndicatorCallback(void** context) {
+  if (context)
+    *context = m_findIndicatorCallbackContext;
+
+  return m_findIndicatorCallback;
 }
 
 void WebView::didCommitLoadForMainFrame(bool useCustomRepresentation) {}
