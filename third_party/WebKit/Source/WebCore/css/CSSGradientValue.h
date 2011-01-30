@@ -90,6 +90,8 @@ class CSSGradientValue : public CSSImageGeneratorValue {
                              RenderStyle* rootStyle,
                              const IntSize&);
 
+  bool isCacheable() const;
+
   // Points. Some of these may be null for linear gradients.
   RefPtr<CSSPrimitiveValue> m_firstX;
   RefPtr<CSSPrimitiveValue> m_firstY;
