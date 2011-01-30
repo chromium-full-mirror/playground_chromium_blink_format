@@ -48,8 +48,6 @@ const size_t BLOCK_SIZE = 64 * 1024;  // 64k
 const size_t BLOCK_SIZE = 256 * 1024;  // 256k
 #endif
 
-typedef HashCountedSet<JSCell*> ProtectCountSet;
-
 struct CollectorHeap {
   size_t nextBlock;
   size_t nextCell;
@@ -74,7 +72,7 @@ class MarkedSpace {
   static void markCell(JSCell*);
 
   MarkedSpace(JSGlobalData*);
-  void destroy(ProtectCountSet&);
+  void destroy();
 
   JSGlobalData* globalData() { return m_globalData; }
 
