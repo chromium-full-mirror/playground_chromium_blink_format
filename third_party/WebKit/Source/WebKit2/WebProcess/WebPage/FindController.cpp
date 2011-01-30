@@ -166,6 +166,9 @@ bool FindController::updateFindIndicator(Frame* selectedFrame,
   // Create a backing store and paint the find indicator text into it.
   RefPtr<ShareableBitmap> findIndicatorTextBackingStore =
       ShareableBitmap::createShareable(selectionRectInWindowCoordinates.size());
+  if (!findIndicatorTextBackingStore)
+    return false;
+
   OwnPtr<GraphicsContext> graphicsContext =
       findIndicatorTextBackingStore->createGraphicsContext();
 
