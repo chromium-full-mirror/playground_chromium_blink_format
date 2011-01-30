@@ -627,6 +627,8 @@ WK_EXPORT void WKPageForceRepaint(WKPageRef page,
                                   void* context,
                                   WKPageForceRepaintFunction function);
 
+WK_EXPORT WKURLRef WKPageCopyPendingAPIRequestURL(WKPageRef page);
+
 #ifdef __cplusplus
 }
 #endif

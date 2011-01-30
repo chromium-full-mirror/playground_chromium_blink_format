@@ -258,7 +258,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void setCustomTextEncodingName(const String&);
   String customTextEncodingName() const { return m_customTextEncodingName; }
 
-  double estimatedProgress() const { return m_estimatedProgress; }
+  double estimatedProgress() const;
 
   void terminateProcess();
 
@@ -422,6 +422,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                       uint32_t count,
                       PassRefPtr<DataCallback>);
 #endif
+
+  const String& pendingAPIRequestURL() const { return m_pendingAPIRequestURL; }
 
  private:
   WebPageProxy(PageClient*, WebContext*, WebPageGroup*, uint64_t pageID);
@@ -707,6 +709,11 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   static String standardUserAgent(const String& applicationName = String());
 
+  void clearPendingAPIRequestURL() { m_pendingAPIRequestURL = String(); }
+  void setPendingAPIRequestURL(const String& pendingAPIRequestURL) {
+    m_pendingAPIRequestURL = pendingAPIRequestURL;
+  }
+
   PageClient* m_pageClient;
   WebLoaderClient m_loaderClient;
   WebPolicyClient m_policyClient;
@@ -808,6 +815,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   bool m_mainFrameHasCustomRepresentation;
   WebCore::DragOperation m_currentDragOperation;
+
+  String m_pendingAPIRequestURL;
 };
 
 }  // namespace WebKit

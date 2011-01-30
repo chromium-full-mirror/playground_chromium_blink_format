@@ -435,3 +435,9 @@ void WKPageForceRepaint(WKPageRef pageRef,
                         WKPageForceRepaintFunction callback) {
   toImpl(pageRef)->forceRepaint(VoidCallback::create(context, callback));
 }
+
+WK_EXPORT WKURLRef WKPageCopyPendingAPIRequestURL(WKPageRef pageRef) {
+  if (toImpl(pageRef)->pendingAPIRequestURL().isNull())
+    return 0;
+  return toCopiedURLAPI(toImpl(pageRef)->pendingAPIRequestURL());
+}
