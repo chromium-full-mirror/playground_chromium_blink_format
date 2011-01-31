@@ -193,6 +193,7 @@ class CSSSelector {
 #endif
     PseudoInnerSpinButton,
     PseudoOuterSpinButton,
+    PseudoProgressBarValue,
     PseudoLeftPage,
     PseudoRightPage,
     PseudoFirstPage,
