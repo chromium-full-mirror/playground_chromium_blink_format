@@ -51,9 +51,10 @@ JSValue toJS(ExecState* exec,
   DEFINE_STATIC_LOCAL(RefPtr<Structure>, cpaStructure,
                       (JSByteArray::createStructure(jsNull())));
   static const ClassInfo cpaClassInfo = {"CanvasPixelArray", 0, 0, 0};
-  wrapper->putDirect(dataName, new (exec) JSByteArray(exec, cpaStructure,
-                                                      imageData->data()->data(),
-                                                      &cpaClassInfo),
+  wrapper->putDirect(exec->globalData(), dataName,
+                     new (exec)
+                         JSByteArray(exec, cpaStructure,
+                                     imageData->data()->data(), &cpaClassInfo),
                      DontDelete | ReadOnly);
   exec->heap()->reportExtraMemoryCost(imageData->data()->length());
 

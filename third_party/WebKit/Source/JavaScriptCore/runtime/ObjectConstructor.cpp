@@ -57,12 +57,13 @@ ObjectConstructor::ObjectConstructor(ExecState* exec,
                        structure,
                        Identifier(exec, "Object")) {
   // ECMA 15.2.3.1
-  putDirectWithoutTransition(exec->propertyNames().prototype, objectPrototype,
+  putDirectWithoutTransition(exec->globalData(),
+                             exec->propertyNames().prototype, objectPrototype,
                              DontEnum | DontDelete | ReadOnly);
 
   // no. of arguments for constructor
-  putDirectWithoutTransition(exec->propertyNames().length, jsNumber(1),
-                             ReadOnly | DontEnum | DontDelete);
+  putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,
+                             jsNumber(1), ReadOnly | DontEnum | DontDelete);
 
   putDirectFunctionWithoutTransition(
       exec, new (exec) NativeFunctionWrapper(
@@ -169,22 +170,22 @@ objectConstructorGetOwnPropertyDescriptor(ExecState* exec) {
   JSObject* description = constructEmptyObject(exec);
   if (!descriptor.isAccessorDescriptor()) {
     description->putDirect(
-        exec->propertyNames().value,
+        exec->globalData(), exec->propertyNames().value,
         descriptor.value() ? descriptor.value() : jsUndefined(), 0);
-    description->putDirect(exec->propertyNames().writable,
+    description->putDirect(exec->globalData(), exec->propertyNames().writable,
                            jsBoolean(descriptor.writable()), 0);
   } else {
     description->putDirect(
-        exec->propertyNames().get,
+        exec->globalData(), exec->propertyNames().get,
         descriptor.getter() ? descriptor.getter() : jsUndefined(), 0);
     description->putDirect(
-        exec->propertyNames().set,
+        exec->globalData(), exec->propertyNames().set,
         descriptor.setter() ? descriptor.setter() : jsUndefined(), 0);
   }
 
-  description->putDirect(exec->propertyNames().enumerable,
+  description->putDirect(exec->globalData(), exec->propertyNames().enumerable,
                          jsBoolean(descriptor.enumerable()), 0);
-  description->putDirect(exec->propertyNames().configurable,
+  description->putDirect(exec->globalData(), exec->propertyNames().configurable,
                          jsBoolean(descriptor.configurable()), 0);
 
   return JSValue::encode(description);

@@ -239,7 +239,7 @@ class CodeBlock {
             SymbolTable* symbolTable,
             bool isConstructor);
 
-  JSGlobalObject* m_globalObject;
+  DeprecatedPtr<JSGlobalObject> m_globalObject;
 
  public:
   virtual ~CodeBlock();
@@ -541,7 +541,7 @@ class CodeBlock {
     return m_rareData->m_regexps[index].get();
   }
 
-  JSGlobalObject* globalObject() { return m_globalObject; }
+  JSGlobalObject* globalObject() { return m_globalObject.get(); }
 
   // Jump Tables
 

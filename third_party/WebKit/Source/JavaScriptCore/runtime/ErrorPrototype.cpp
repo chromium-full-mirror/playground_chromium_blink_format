@@ -44,7 +44,7 @@ ErrorPrototype::ErrorPrototype(ExecState* exec,
     : ErrorInstance(&exec->globalData(), structure) {
   // The constructor will be added later in ErrorConstructor's constructor
 
-  putDirectWithoutTransition(exec->propertyNames().name,
+  putDirectWithoutTransition(exec->globalData(), exec->propertyNames().name,
                              jsNontrivialString(exec, "Error"), DontEnum);
   putDirectFunctionWithoutTransition(
       exec, new (exec) NativeFunctionWrapper(
