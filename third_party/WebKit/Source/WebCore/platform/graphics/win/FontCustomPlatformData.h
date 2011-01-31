@@ -23,6 +23,7 @@
 
 #include "FontOrientation.h"
 #include "FontRenderingMode.h"
+#include "FontWidthVariant.h"
 #include "PlatformString.h"
 #include <wtf/Forward.h>
 #include <wtf/Noncopyable.h>
@@ -47,6 +48,7 @@ struct FontCustomPlatformData {
                                     bool bold,
                                     bool italic,
                                     FontOrientation = Horizontal,
+                                    FontWidthVariant = RegularWidth,
                                     FontRenderingMode = NormalRenderingMode);
 
   static bool supportsFormat(const String&);

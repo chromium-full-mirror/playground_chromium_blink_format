@@ -42,8 +42,10 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(
     bool bold,
     bool italic,
     FontOrientation orientation,
+    FontWidthVariant widthVariant,
     FontRenderingMode) {
-  return FontPlatformData(m_cgFont, size, bold, italic, orientation);
+  return FontPlatformData(m_cgFont, size, bold, italic, orientation,
+                          widthVariant);
 }
 
 FontCustomPlatformData* createFontCustomPlatformData(SharedBuffer* buffer) {

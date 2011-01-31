@@ -25,6 +25,7 @@
 #define FontPlatformData_h
 
 #include "FontOrientation.h"
+#include "FontWidthVariant.h"
 #include <wtf/text/StringImpl.h>
 
 #ifdef __OBJC__
@@ -63,11 +64,13 @@ class FontPlatformData {
   FontPlatformData(float size,
                    bool syntheticBold,
                    bool syntheticOblique,
-                   FontOrientation orientation = Horizontal)
+                   FontOrientation orientation = Horizontal,
+                   FontWidthVariant widthVariant = RegularWidth)
       : m_syntheticBold(syntheticBold),
         m_syntheticOblique(syntheticOblique),
         m_orientation(orientation),
         m_size(size),
+        m_widthVariant(widthVariant),
         m_font(0)
 #ifdef BUILDING_ON_TIGER
         ,
@@ -77,21 +80,24 @@ class FontPlatformData {
         m_isColorBitmapFont(false) {
   }
 
-  FontPlatformData(NSFont* nsFont,
+  FontPlatformData(NSFont*,
                    float size,
                    bool syntheticBold = false,
                    bool syntheticOblique = false,
-                   FontOrientation = Horizontal);
+                   FontOrientation = Horizontal,
+                   FontWidthVariant = RegularWidth);
 
   FontPlatformData(CGFontRef cgFont,
                    float size,
                    bool syntheticBold,
                    bool syntheticOblique,
-                   FontOrientation orientation)
+                   FontOrientation orientation,
+                   FontWidthVariant widthVariant)
       : m_syntheticBold(syntheticBold),
         m_syntheticOblique(syntheticOblique),
         m_orientation(orientation),
         m_size(size),
+        m_widthVariant(widthVariant),
         m_font(0),
         m_cgFont(cgFont),
         m_isColorBitmapFont(false) {}
@@ -110,6 +116,7 @@ class FontPlatformData {
   bool syntheticBold() const { return m_syntheticBold; }
   bool syntheticOblique() const { return m_syntheticOblique; }
   FontOrientation orientation() const { return m_orientation; }
+  FontWidthVariant widthVariant() const { return m_widthVariant; }
 
   bool m_syntheticBold;
   bool m_syntheticOblique;
@@ -117,11 +124,13 @@ class FontPlatformData {
 
   float m_size;
 
+  FontWidthVariant m_widthVariant;
+
   unsigned hash() const {
     ASSERT(m_font != 0 || m_cgFont == 0);
-    uintptr_t hashCodes[2] = {(uintptr_t)m_font, m_orientation << 2 |
-                                                     m_syntheticBold << 1 |
-                                                     m_syntheticOblique};
+    uintptr_t hashCodes[3] = {
+        (uintptr_t)m_font, m_widthVariant,
+        m_orientation << 2 | m_syntheticBold << 1 | m_syntheticOblique};
     return WTF::StringHasher::createBlobHash<sizeof(hashCodes)>(hashCodes);
   }
 
@@ -131,7 +140,8 @@ class FontPlatformData {
     return m_font == other.m_font && m_syntheticBold == other.m_syntheticBold &&
            m_syntheticOblique == other.m_syntheticOblique &&
            m_cgFont == other.m_cgFont && m_size == other.m_size &&
-           m_orientation == other.m_orientation;
+           m_orientation == other.m_orientation &&
+           m_widthVariant == other.m_widthVariant;
   }
 
   NSFont* font() const { return m_font; }

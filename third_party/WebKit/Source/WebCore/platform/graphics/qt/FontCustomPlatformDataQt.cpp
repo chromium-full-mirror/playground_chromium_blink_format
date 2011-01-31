@@ -38,6 +38,7 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(int size,
                                                           bool bold,
                                                           bool italic,
                                                           FontOrientation,
+                                                          FontWidthVariant,
                                                           FontRenderingMode) {
   QFont font;
   font.setFamily(QFontDatabase::applicationFontFamilies(m_handle)[0]);

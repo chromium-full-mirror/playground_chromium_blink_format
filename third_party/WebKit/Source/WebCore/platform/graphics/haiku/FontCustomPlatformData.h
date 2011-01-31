@@ -23,6 +23,7 @@
 
 #include "FontOrientation.h"
 #include "FontRenderingMode.h"
+#include "FontWidthVariant.h"
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -43,6 +44,7 @@ struct FontCustomPlatformData {
                                     bool bold,
                                     bool italic,
                                     FontOrientation = Horizontal,
+                                    FontWidthVariant = RegularWidth,
                                     FontRenderingMode = NormalRenderingMode);
 };
 

@@ -104,6 +104,7 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(
     bool bold,
     bool italic,
     FontOrientation,
+    FontWidthVariant,
     FontRenderingMode renderingMode) {
   ASSERT(m_fontReference);
   ASSERT(T2embedLibrary());

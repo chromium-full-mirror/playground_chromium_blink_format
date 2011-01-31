@@ -1046,6 +1046,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   TextCombine textCombine() const {
     return static_cast<TextCombine>(rareNonInheritedData->m_textCombine);
   }
+  bool hasTextCombine() const { return textCombine() != TextCombineNone; }
   // End CSS3 Getters
 
   // Apple-specific property getter methods

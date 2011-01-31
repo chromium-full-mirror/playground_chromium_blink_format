@@ -43,7 +43,8 @@ struct FontCustomPlatformData {
   FontPlatformData fontPlatformData(int size,
                                     bool bold,
                                     bool italic,
-                                    FontOrientation = Horizontal);
+                                    FontOrientation = Horizontal,
+                                    FontWidthVariant = RegularWidth);
 
   static bool supportsFormat(const String&);
 

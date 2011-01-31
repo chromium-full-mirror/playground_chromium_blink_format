@@ -69,6 +69,7 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(
     bool bold,
     bool italic,
     FontOrientation orientation,
+    FontWidthVariant,
     FontRenderingMode mode) {
 #if OS(WINDOWS)
   ASSERT(m_fontReference);
