@@ -642,6 +642,8 @@ NEVER_INLINE bool Interpreter::unwindCallFrame(CallFrame*& callFrame,
     }
     while (!scopeChain->object->inherits(&JSActivation::info))
       scopeChain = scopeChain->pop();
+
+    callFrame->setScopeChain(scopeChain);
     JSActivation* activation = asActivation(scopeChain->object.get());
     activation->copyRegisters();
     if (JSValue arguments = callFrame
