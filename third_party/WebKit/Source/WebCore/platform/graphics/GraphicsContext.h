@@ -304,6 +304,10 @@ class GraphicsContext {
                        const Color&,
                        ColorSpace);
   void fillRoundedRect(const RoundedIntRect&, const Color&, ColorSpace);
+  void fillRectWithRoundedHole(const IntRect&,
+                               const RoundedIntRect& roundedHoleRect,
+                               const Color&,
+                               ColorSpace);
 
   void clearRect(const FloatRect&);
 
