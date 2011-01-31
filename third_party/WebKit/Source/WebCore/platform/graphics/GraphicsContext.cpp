@@ -651,6 +651,7 @@ void GraphicsContext::fillRoundedRect(const RoundedIntRect& rect,
                   colorSpace);
 }
 
+#if !PLATFORM(CG)
 void GraphicsContext::fillRectWithRoundedHole(
     const IntRect& rect,
     const RoundedIntRect& roundedHoleRect,
@@ -683,6 +684,7 @@ void GraphicsContext::fillRectWithRoundedHole(
   setFillRule(oldFillRule);
   setFillColor(oldFillColor, oldFillColorSpace);
 }
+#endif
 
 void GraphicsContext::setCompositeOperation(
     CompositeOperator compositeOperation) {

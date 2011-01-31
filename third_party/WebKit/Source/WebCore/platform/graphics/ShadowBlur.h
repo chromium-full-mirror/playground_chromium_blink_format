@@ -54,6 +54,10 @@ class ShadowBlur {
   void drawRectShadow(GraphicsContext*,
                       const FloatRect&,
                       const RoundedIntRect::Radii&);
+  void drawInsetShadow(GraphicsContext*,
+                       const FloatRect&,
+                       const FloatRect& holeRect,
+                       const RoundedIntRect::Radii& holeRadii);
 
  private:
   GraphicsContext* beginShadowLayer(GraphicsContext*,
