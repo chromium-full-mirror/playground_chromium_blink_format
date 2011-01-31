@@ -72,7 +72,7 @@ JSValue QtClass::fallbackObject(ExecState* exec,
           .toAscii();
 
   // First see if we have a cache hit
-  JSObject* val = qtinst->m_methods.value(name);
+  JSObject* val = qtinst->m_methods.value(name).get();
   if (val)
     return val;
 

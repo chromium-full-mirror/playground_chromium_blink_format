@@ -72,10 +72,10 @@ JSFunction::JSFunction(ExecState* exec,
     : Base(globalObject, structure),
       m_executable(thunk),
       m_scopeChain(globalObject->globalScopeChain()) {
-  putDirect(exec->globalData().propertyNames->name,
+  putDirect(exec->globalData(), exec->globalData().propertyNames->name,
             jsString(exec, name.isNull() ? "" : name.ustring()),
             DontDelete | ReadOnly | DontEnum);
-  putDirect(exec->propertyNames().length, jsNumber(length),
+  putDirect(exec->globalData(), exec->propertyNames().length, jsNumber(length),
             DontDelete | ReadOnly | DontEnum);
 }
 #endif
@@ -93,11 +93,11 @@ JSFunction::JSFunction(ExecState* exec,
 #endif
       ,
       m_scopeChain(globalObject->globalScopeChain()) {
-  putDirect(exec->globalData().propertyNames->name,
+  putDirect(exec->globalData(), exec->globalData().propertyNames->name,
             jsString(exec, name.isNull() ? "" : name.ustring()),
             DontDelete | ReadOnly | DontEnum);
 #if ENABLE(JIT)
-  putDirect(exec->propertyNames().length, jsNumber(length),
+  putDirect(exec->globalData(), exec->propertyNames().length, jsNumber(length),
             DontDelete | ReadOnly | DontEnum);
 #else
   UNUSED_PARAM(length);
@@ -115,7 +115,7 @@ JSFunction::JSFunction(ExecState* exec,
       m_scopeChain(scopeChainNode) {
   const Identifier& name =
       static_cast<FunctionExecutable*>(m_executable.get())->name();
-  putDirect(exec->globalData().propertyNames->name,
+  putDirect(exec->globalData(), exec->globalData().propertyNames->name,
             jsString(exec, name.isNull() ? "" : name.ustring()),
             DontDelete | ReadOnly | DontEnum);
 }
@@ -233,8 +233,9 @@ bool JSFunction::getOwnPropertySlot(ExecState* exec,
     if (!location) {
       JSObject* prototype =
           new (exec) JSObject(scope().globalObject()->emptyObjectStructure());
-      prototype->putDirect(exec->propertyNames().constructor, this, DontEnum);
-      putDirect(exec->propertyNames().prototype, prototype,
+      prototype->putDirect(exec->globalData(),
+                           exec->propertyNames().constructor, this, DontEnum);
+      putDirect(exec->globalData(), exec->propertyNames().prototype, prototype,
                 DontDelete | DontEnum);
       location = getDirectLocation(propertyName);
     }

@@ -41,7 +41,7 @@ JSImageConstructor::JSImageConstructor(ExecState* exec,
     : DOMConstructorWithDocument(
           JSImageConstructor::createStructure(globalObject->objectPrototype()),
           globalObject) {
-  putDirect(exec->propertyNames().prototype,
+  putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSHTMLImageElementPrototype::self(exec, globalObject), None);
 }
 

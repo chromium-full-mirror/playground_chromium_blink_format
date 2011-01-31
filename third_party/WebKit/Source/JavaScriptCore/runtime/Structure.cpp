@@ -271,7 +271,7 @@ Structure::Structure(JSValue prototype,
   m_transitions.m_singleTransition = 0;
 
   ASSERT(m_prototype);
-  ASSERT(m_prototype.isObject() || m_prototype.isNull());
+  ASSERT(m_prototype->isObject() || m_prototype->isNull());
 
 #ifndef NDEBUG
 #if ENABLE(JSC_MULTIPLE_THREADS)
@@ -520,7 +520,7 @@ PassRefPtr<Structure> Structure::addPropertyTransition(
   }
 
   RefPtr<Structure> transition =
-      create(structure->m_prototype, structure->typeInfo(),
+      create(structure->m_prototype.get(), structure->typeInfo(),
              structure->anonymousSlotCount());
 
   transition->m_cachedPrototypeChain = structure->m_cachedPrototypeChain;
@@ -663,7 +663,7 @@ PassRefPtr<Structure> Structure::toDictionaryTransition(Structure* structure,
   ASSERT(!structure->isUncacheableDictionary());
 
   RefPtr<Structure> transition =
-      create(structure->m_prototype, structure->typeInfo(),
+      create(structure->m_prototype.get(), structure->typeInfo(),
              structure->anonymousSlotCount());
   transition->m_dictionaryKind = kind;
   transition->m_propertyStorageCapacity = structure->m_propertyStorageCapacity;
@@ -692,7 +692,9 @@ PassRefPtr<Structure> Structure::toUncacheableDictionaryTransition(
   return toDictionaryTransition(structure, UncachedDictionaryKind);
 }
 
-PassRefPtr<Structure> Structure::flattenDictionaryStructure(JSObject* object) {
+PassRefPtr<Structure> Structure::flattenDictionaryStructure(
+    JSGlobalData& globalData,
+    JSObject* object) {
   ASSERT(isDictionary());
   if (isUncacheableDictionary()) {
     ASSERT(m_propertyTable);
@@ -724,7 +726,7 @@ PassRefPtr<Structure> Structure::flattenDictionaryStructure(JSObject* object) {
 
     // Copy the original property values into their final locations
     for (unsigned i = 0; i < propertyCount; i++)
-      object->putDirectOffset(anonymousSlotCount + i, values[i]);
+      object->putDirectOffset(globalData, anonymousSlotCount + i, values[i]);
 
     if (m_propertyTable->deletedOffsets) {
       delete m_propertyTable->deletedOffsets;

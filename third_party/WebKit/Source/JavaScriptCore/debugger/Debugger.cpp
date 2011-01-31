@@ -113,7 +113,7 @@ JSValue evaluateInGlobalCallFrame(const UString& script,
   JSValue result = globalData.interpreter->execute(
       eval.get(), globalCallFrame, globalObject, globalCallFrame->scopeChain());
   if (globalData.exception) {
-    exception = globalData.exception;
+    exception = globalData.exception.get();
     globalData.exception = JSValue();
   }
   ASSERT(result);

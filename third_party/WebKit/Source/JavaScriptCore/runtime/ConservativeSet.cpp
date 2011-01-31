@@ -35,7 +35,7 @@ inline bool isPointerAligned(void* p) {
 void ConservativeSet::grow() {
   size_t newCapacity =
       m_capacity == inlineCapacity ? nonInlineCapacity : m_capacity * 2;
-  JSCell** newSet = static_cast<JSCell**>(
+  DeprecatedPtr<JSCell>* newSet = static_cast<DeprecatedPtr<JSCell>*>(
       OSAllocator::reserveAndCommit(newCapacity * sizeof(JSCell*)));
   memcpy(newSet, m_set, m_size * sizeof(JSCell*));
   if (m_set != m_inlineSet)

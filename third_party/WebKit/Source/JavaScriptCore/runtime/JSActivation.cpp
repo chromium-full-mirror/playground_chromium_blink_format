@@ -60,12 +60,12 @@ void JSActivation::markChildren(MarkStack& markStack) {
   size_t numParametersMinusThis = d()->functionExecutable->parameterCount();
 
   size_t count = numParametersMinusThis;
-  markStack.appendValues(registerArray, count);
+  markStack.deprecatedAppendValues(registerArray, count);
 
   size_t numVars = d()->functionExecutable->capturedVariableCount();
 
   // Skip the call frame, which sits between the parameters and vars.
-  markStack.appendValues(
+  markStack.deprecatedAppendValues(
       registerArray + count + RegisterFile::CallFrameHeaderSize, numVars,
       MayContainNullValues);
 }
@@ -155,7 +155,7 @@ bool JSActivation::getOwnPropertySlot(ExecState* exec,
   return false;
 }
 
-void JSActivation::put(ExecState*,
+void JSActivation::put(ExecState* exec,
                        const Identifier& propertyName,
                        JSValue value,
                        PutPropertySlot& slot) {
@@ -168,7 +168,7 @@ void JSActivation::put(ExecState*,
   // properties are non-standard extensions that other implementations do not
   // expose in the activation object.
   ASSERT(!hasGetterSetterProperties());
-  putDirect(propertyName, value, 0, true, slot);
+  putDirect(exec->globalData(), propertyName, value, 0, true, slot);
 }
 
 // FIXME: Make this function honor ReadOnly (const) and DontEnum

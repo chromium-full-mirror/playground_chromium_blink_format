@@ -44,7 +44,7 @@ BooleanPrototype::BooleanPrototype(ExecState* exec,
                                    NonNullPassRefPtr<Structure> structure,
                                    Structure* prototypeFunctionStructure)
     : BooleanObject(structure) {
-  setInternalValue(jsBoolean(false));
+  setInternalValue(exec->globalData(), jsBoolean(false));
 
   putDirectFunctionWithoutTransition(
       exec, new (exec) NativeFunctionWrapper(

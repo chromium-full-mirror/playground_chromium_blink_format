@@ -28,7 +28,7 @@
 
 namespace JSC {
 
-typedef HashMap<unsigned, JSValue> SparseArrayValueMap;
+typedef HashMap<unsigned, WriteBarrier<Unknown>> SparseArrayValueMap;
 
 // This struct holds the actual data values of an array.  A JSArray object
 // points to it's contained ArrayStorage
@@ -52,7 +52,7 @@ struct ArrayStorage {
 #if CHECK_ARRAY_CONSISTENCY
   bool m_inCompactInitialization;
 #endif
-  JSValue m_vector[1];
+  WriteBarrier<Unknown> m_vector[1];
 };
 
 // The CreateCompact creation mode is used for fast construction of arrays
@@ -77,7 +77,9 @@ class JSArray : public JSObject {
   JSArray(NonNullPassRefPtr<Structure>,
           unsigned initialLength,
           ArrayCreationMode);
-  JSArray(NonNullPassRefPtr<Structure>, const ArgList& initialValues);
+  JSArray(JSGlobalData&,
+          NonNullPassRefPtr<Structure>,
+          const ArgList& initialValues);
   virtual ~JSArray();
 
   virtual bool getOwnPropertySlot(ExecState*,
@@ -117,30 +119,30 @@ class JSArray : public JSObject {
   }
   JSValue getIndex(unsigned i) {
     ASSERT(canGetIndex(i));
-    return m_storage->m_vector[i];
+    return m_storage->m_vector[i].get();
   }
 
   bool canSetIndex(unsigned i) { return i < m_vectorLength; }
-  void setIndex(unsigned i, JSValue v) {
+  void setIndex(JSGlobalData& globalData, unsigned i, JSValue v) {
     ASSERT(canSetIndex(i));
 
-    JSValue& x = m_storage->m_vector[i];
+    WriteBarrier<Unknown>& x = m_storage->m_vector[i];
     if (!x) {
       ArrayStorage* storage = m_storage;
       ++storage->m_numValuesInVector;
       if (i >= storage->m_length)
         storage->m_length = i + 1;
     }
-    x = v;
+    x.set(globalData, this, v);
   }
 
-  void uncheckedSetIndex(unsigned i, JSValue v) {
+  void uncheckedSetIndex(JSGlobalData& globalData, unsigned i, JSValue v) {
     ASSERT(canSetIndex(i));
     ArrayStorage* storage = m_storage;
 #if CHECK_ARRAY_CONSISTENCY
     ASSERT(storage->m_inCompactInitialization);
 #endif
-    storage->m_vector[i] = v;
+    storage->m_vector[i].set(globalData, this, v);
   }
 
   void fillArgList(ExecState*, MarkedArgumentBuffer&);
@@ -228,7 +230,7 @@ inline void JSArray::markChildrenDirect(MarkStack& markStack) {
   if (SparseArrayValueMap* map = storage->m_sparseValueMap) {
     SparseArrayValueMap::iterator end = map->end();
     for (SparseArrayValueMap::iterator it = map->begin(); it != end; ++it)
-      markStack.append(it->second);
+      markStack.append(&it->second);
   }
 }
 

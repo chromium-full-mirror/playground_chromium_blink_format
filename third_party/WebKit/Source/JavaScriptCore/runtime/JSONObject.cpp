@@ -84,12 +84,13 @@ class Stringifier {
    public:
     Holder(JSObject*);
 
-    JSObject* object() const { return m_object; }
+    JSObject* object() const { return m_object.get(); }
+    DeprecatedPtr<JSObject>* objectSlot() { return &m_object; }
 
     bool appendNextProperty(Stringifier&, UStringBuilder&);
 
    private:
-    JSObject* const m_object;
+    DeprecatedPtr<JSObject> m_object;
     const bool m_isArray;
     bool m_isJSArray;
     unsigned m_index;
@@ -262,7 +263,7 @@ void Stringifier::markAggregate(MarkStack& markStack) {
        stringifier = stringifier->m_nextStringifierToMark) {
     size_t size = m_holderStack.size();
     for (size_t i = 0; i < size; ++i)
-      markStack.append(m_holderStack[i].object());
+      markStack.append(m_holderStack[i].objectSlot());
   }
 }
 
@@ -273,7 +274,8 @@ JSValue Stringifier::stringify(JSValue value) {
 
   PropertyNameForFunctionCall emptyPropertyName(
       m_exec->globalData().propertyNames->emptyIdentifier);
-  object->putDirect(m_exec->globalData().propertyNames->emptyIdentifier, value);
+  object->putDirect(m_exec->globalData(),
+                    m_exec->globalData().propertyNames->emptyIdentifier, value);
 
   UStringBuilder result;
   if (appendStringifiedValue(result, value, object, emptyPropertyName) !=
@@ -518,7 +520,7 @@ bool Stringifier::Holder::appendNextProperty(Stringifier& stringifier,
   // First time through, initialize.
   if (!m_index) {
     if (m_isArray) {
-      m_isJSArray = isJSArray(&exec->globalData(), m_object);
+      m_isJSArray = isJSArray(&exec->globalData(), m_object.get());
       m_size = m_object->get(exec, exec->globalData().propertyNames->length)
                    .toUInt32(exec);
       builder.append('[');
@@ -552,10 +554,10 @@ bool Stringifier::Holder::appendNextProperty(Stringifier& stringifier,
   if (m_isArray) {
     // Get the value.
     JSValue value;
-    if (m_isJSArray && asArray(m_object)->canGetIndex(index))
-      value = asArray(m_object)->getIndex(index);
+    if (m_isJSArray && asArray(m_object.get())->canGetIndex(index))
+      value = asArray(m_object.get())->getIndex(index);
     else {
-      PropertySlot slot(m_object);
+      PropertySlot slot(m_object.get());
       if (!m_object->getOwnPropertySlot(exec, index, slot))
         slot.setUndefined();
       if (exec->hadException())
@@ -569,11 +571,11 @@ bool Stringifier::Holder::appendNextProperty(Stringifier& stringifier,
     stringifier.startNewLine(builder);
 
     // Append the stringified value.
-    stringifyResult =
-        stringifier.appendStringifiedValue(builder, value, m_object, index);
+    stringifyResult = stringifier.appendStringifiedValue(builder, value,
+                                                         m_object.get(), index);
   } else {
     // Get the value.
-    PropertySlot slot(m_object);
+    PropertySlot slot(m_object.get());
     Identifier& propertyName = m_propertyNames->propertyNameVector()[index];
     if (!m_object->getOwnPropertySlot(exec, propertyName, slot))
       return true;
@@ -596,7 +598,7 @@ bool Stringifier::Holder::appendNextProperty(Stringifier& stringifier,
 
     // Append the stringified value.
     stringifyResult = stringifier.appendStringifiedValue(
-        builder, value, m_object, propertyName);
+        builder, value, m_object.get(), propertyName);
   }
 
   // From this point on, no access to the this pointer or to any members,
@@ -670,13 +672,14 @@ class Walker {
   JSValue callReviver(JSObject* thisObj, JSValue property, JSValue unfiltered) {
     JSValue args[] = {property, unfiltered};
     ArgList argList(args, 2);
-    return call(m_exec, m_function, m_callType, m_callData, thisObj, argList);
+    return call(m_exec, m_function.get(), m_callType, m_callData, thisObj,
+                argList);
   }
 
   friend class Holder;
 
   ExecState* m_exec;
-  JSObject* m_function;
+  DeprecatedPtr<JSObject> m_function;
   CallType m_callType;
   CallData m_callData;
 };
@@ -768,7 +771,8 @@ NEVER_INLINE JSValue Walker::walk(JSValue unfiltered) {
         else {
           if (isJSArray(&m_exec->globalData(), array) &&
               array->canSetIndex(indexStack.last()))
-            array->setIndex(indexStack.last(), filteredValue);
+            array->setIndex(m_exec->globalData(), indexStack.last(),
+                            filteredValue);
           else
             array->put(m_exec, indexStack.last(), filteredValue);
         }

@@ -40,9 +40,9 @@ JSOptionConstructor::JSOptionConstructor(ExecState* exec,
     : DOMConstructorWithDocument(
           JSOptionConstructor::createStructure(globalObject->objectPrototype()),
           globalObject) {
-  putDirect(exec->propertyNames().prototype,
+  putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSHTMLOptionElementPrototype::self(exec, globalObject), None);
-  putDirect(exec->propertyNames().length, jsNumber(4),
+  putDirect(exec->globalData(), exec->propertyNames().length, jsNumber(4),
             ReadOnly | DontDelete | DontEnum);
 }
 
