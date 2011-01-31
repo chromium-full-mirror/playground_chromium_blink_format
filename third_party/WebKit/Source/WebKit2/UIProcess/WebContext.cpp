@@ -52,6 +52,9 @@
 #include <wtf/RefCountedLeakCounter.h>
 #endif
 
+#define MESSAGE_CHECK(assertion) \
+  MESSAGE_CHECK_BASE(assertion, process()->connection())
+
 using namespace WebCore;
 
 namespace WebKit {
@@ -334,7 +337,8 @@ void WebContext::didNavigateWithNavigationData(
     const WebNavigationDataStore& store,
     uint64_t frameID) {
   WebFrameProxy* frame = m_process->webFrame(frameID);
-  if (!frame || !frame->page())
+  MESSAGE_CHECK(frame);
+  if (!frame->page())
     return;
 
   m_historyClient.didNavigateWithNavigationData(this, frame->page(), store,
@@ -346,7 +350,8 @@ void WebContext::didPerformClientRedirect(uint64_t pageID,
                                           const String& destinationURLString,
                                           uint64_t frameID) {
   WebFrameProxy* frame = m_process->webFrame(frameID);
-  if (!frame || !frame->page())
+  MESSAGE_CHECK(frame);
+  if (!frame->page())
     return;
 
   m_historyClient.didPerformClientRedirect(this, frame->page(), sourceURLString,
@@ -358,7 +363,8 @@ void WebContext::didPerformServerRedirect(uint64_t pageID,
                                           const String& destinationURLString,
                                           uint64_t frameID) {
   WebFrameProxy* frame = m_process->webFrame(frameID);
-  if (!frame || !frame->page())
+  MESSAGE_CHECK(frame);
+  if (!frame->page())
     return;
 
   m_historyClient.didPerformServerRedirect(this, frame->page(), sourceURLString,
@@ -370,7 +376,8 @@ void WebContext::didUpdateHistoryTitle(uint64_t pageID,
                                        const String& url,
                                        uint64_t frameID) {
   WebFrameProxy* frame = m_process->webFrame(frameID);
-  if (!frame || !frame->page())
+  MESSAGE_CHECK(frame);
+  if (!frame->page())
     return;
 
   m_historyClient.didUpdateHistoryTitle(this, frame->page(), title, url, frame);
