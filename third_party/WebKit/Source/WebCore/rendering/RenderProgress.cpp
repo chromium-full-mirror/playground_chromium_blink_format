@@ -45,23 +45,13 @@ RenderProgress::RenderProgress(HTMLProgressElement* element)
       m_animating(false),
       m_animationTimer(this, &RenderProgress::animationTimerFired) {}
 
-RenderProgress::~RenderProgress() {
-  if (m_valuePart)
-    m_valuePart->detach();
-}
+RenderProgress::~RenderProgress() {}
 
 void RenderProgress::updateFromElement() {
-  if (!m_valuePart) {
-    m_valuePart = ShadowBlockElement::createForPart(
-        static_cast<HTMLElement*>(node()), PROGRESS_BAR_VALUE);
-    if (m_valuePart->renderer())
-      addChild(m_valuePart->renderer());
-  }
-
   if (shouldHaveParts())
     style()->setAppearance(NoControlPart);
-  else if (m_valuePart->renderer())
-    m_valuePart->renderer()->style()->setVisibility(HIDDEN);
+  else if (valuePart()->renderer())
+    valuePart()->renderer()->style()->setVisibility(HIDDEN);
 
   HTMLProgressElement* element = progressElement();
   if (m_position == element->position())
@@ -97,14 +87,15 @@ void RenderProgress::paint(PaintInfo& paintInfo, int tx, int ty) {
 }
 
 void RenderProgress::layoutParts() {
-  m_valuePart->layoutAsPart(valuePartRect());
+  valuePart()->layoutAsPart(valuePartRect());
   updateAnimationState();
 }
 
 bool RenderProgress::shouldHaveParts() const {
   if (!style()->hasAppearance())
     return true;
-  if (ShadowBlockElement::partShouldHaveStyle(this, PROGRESS_BAR_VALUE))
+  if (!(valuePart()->renderer() &&
+        valuePart()->renderer()->style()->hasAppearance()))
     return true;
   return false;
 }
@@ -140,6 +131,10 @@ IntRect RenderProgress::valuePartRect() const {
 
 HTMLProgressElement* RenderProgress::progressElement() const {
   return static_cast<HTMLProgressElement*>(node());
+}
+
+ShadowBlockElement* RenderProgress::valuePart() const {
+  return progressElement()->valuePart();
 }
 
 }  // namespace WebCore
