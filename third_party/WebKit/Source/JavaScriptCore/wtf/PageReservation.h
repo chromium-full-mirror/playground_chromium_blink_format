@@ -69,15 +69,7 @@ namespace WTF {
 
 class PageReservation : private PageBlock {
  public:
-  PageReservation()
-      : m_writable(false),
-        m_executable(false)
-#ifndef NDEBUG
-        ,
-        m_committed(0)
-#endif
-  {
-  }
+  PageReservation() : m_committed(0), m_writable(false), m_executable(false) {}
 
   using PageBlock::base;
   using PageBlock::size;
@@ -98,9 +90,7 @@ class PageReservation : private PageBlock {
     ASSERT(isPageAligned(size));
     ASSERT(contains(start, size));
 
-#ifndef NDEBUG
     m_committed += size;
-#endif
     OSAllocator::commit(start, size, m_writable, m_executable);
   }
 
@@ -110,11 +100,11 @@ class PageReservation : private PageBlock {
     ASSERT(isPageAligned(size));
     ASSERT(contains(start, size));
 
-#ifndef NDEBUG
     m_committed -= size;
-#endif
     OSAllocator::decommit(start, size);
   }
+
+  size_t committed() { return m_committed; }
 
   static PageReservation reserve(
       size_t size,
@@ -144,20 +134,13 @@ class PageReservation : private PageBlock {
  private:
   PageReservation(void* base, size_t size, bool writable, bool executable)
       : PageBlock(base, size),
+        m_committed(0),
         m_writable(writable),
-        m_executable(executable)
-#ifndef NDEBUG
-        ,
-        m_committed(0)
-#endif
-  {
-  }
+        m_executable(executable) {}
 
+  size_t m_committed;
   bool m_writable;
   bool m_executable;
-#ifndef NDEBUG
-  size_t m_committed;
-#endif
 };
 }
 
