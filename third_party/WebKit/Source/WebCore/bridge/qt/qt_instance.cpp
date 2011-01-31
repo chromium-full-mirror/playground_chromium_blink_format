@@ -160,13 +160,14 @@ void QtInstance::put(JSObject* object,
 }
 
 void QtInstance::removeCachedMethod(JSObject* method) {
-  if (m_defaultMethod == method)
+  if (m_defaultMethod.get() == method)
     m_defaultMethod.clear();
 
-  for (QHash<QByteArray, JSObject *>::Iterator it = m_methods.begin(),
-                                               end = m_methods.end();
+  for (QHash<QByteArray, DeprecatedPtr<JSObject>>::Iterator
+           it = m_methods.begin(),
+           end = m_methods.end();
        it != end; ++it)
-    if (it.value() == method) {
+    if (it.value().get() == method) {
       m_methods.erase(it);
       return;
     }
@@ -199,7 +200,7 @@ RuntimeObject* QtInstance::newRuntimeObject(ExecState* exec) {
 void QtInstance::markAggregate(MarkStack& markStack) {
   if (m_defaultMethod)
     markStack.append(&m_defaultMethod);
-  foreach (DeprecatedPtr<JSObject>& val, m_methods.values()) {
+  foreach (DeprecatedPtr<JSObject> val, m_methods.values()) {
     if (val)
       markStack.append(&val);
   }
