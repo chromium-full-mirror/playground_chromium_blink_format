@@ -2023,8 +2023,13 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
       shadowOffset -= extraOffset;
       fillRect.move(extraOffset);
 
-      context->setShadow(shadowOffset, shadowBlur, shadowColor,
-                         s->colorSpace());
+      if (shadow->isWebkitBoxShadow())
+        context->setLegacyShadow(shadowOffset, shadowBlur, shadowColor,
+                                 s->colorSpace());
+      else
+        context->setShadow(shadowOffset, shadowBlur, shadowColor,
+                           s->colorSpace());
+
       if (hasBorderRadius) {
         RoundedIntRect rectToClipOut = border;
 
@@ -2043,6 +2048,7 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
 
         if (shadowSpread < 0)
           fillRect.expandRadii(shadowSpread);
+
         context->fillRoundedRect(fillRect, Color::black, s->colorSpace());
       } else {
         IntRect rectToClipOut = border.rect();
@@ -2140,8 +2146,14 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
 
       context->setFillRule(RULE_EVENODD);
       context->setFillColor(fillColor, s->colorSpace());
-      context->setShadow(shadowOffset, shadowBlur, shadowColor,
-                         s->colorSpace());
+
+      if (shadow->isWebkitBoxShadow())
+        context->setLegacyShadow(shadowOffset, shadowBlur, shadowColor,
+                                 s->colorSpace());
+      else
+        context->setShadow(shadowOffset, shadowBlur, shadowColor,
+                           s->colorSpace());
+
       context->fillPath(path);
 
       context->restore();

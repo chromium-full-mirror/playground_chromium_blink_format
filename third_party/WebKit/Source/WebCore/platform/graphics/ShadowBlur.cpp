@@ -262,6 +262,8 @@ void ShadowBlur::adjustBlurDistance(GraphicsContext* context) {
 IntRect ShadowBlur::calculateLayerBoundingRect(GraphicsContext* context,
                                                const FloatRect& shadowedRect,
                                                const IntRect& clipRect) {
+  const float roundedRadius = ceilf(m_blurRadius);
+
   // Calculate the destination of the blurred and/or transformed layer.
   FloatRect layerFloatRect;
   float inflation = 0;
@@ -280,8 +282,8 @@ IntRect ShadowBlur::calculateLayerBoundingRect(GraphicsContext* context,
   // We expand the area by the blur radius to give extra space for the blur
   // transition.
   if (m_type == BlurShadow) {
-    layerFloatRect.inflate(m_blurRadius);
-    inflation += m_blurRadius;
+    layerFloatRect.inflate(roundedRadius);
+    inflation += roundedRadius;
   }
 
   FloatRect unclippedLayerRect = layerFloatRect;
@@ -295,14 +297,14 @@ IntRect ShadowBlur::calculateLayerBoundingRect(GraphicsContext* context,
     // Pixels at the edges can be affected by pixels outside the buffer,
     // so intersect with the clip inflated by the blur.
     if (m_type == BlurShadow)
-      inflatedClip.inflate(m_blurRadius);
+      inflatedClip.inflate(roundedRadius);
 
     layerFloatRect.intersect(inflatedClip);
   }
 
   const int frameSize = inflation * 2;
-  m_sourceRect = IntRect(0, 0, shadowedRect.width() + frameSize,
-                         shadowedRect.height() + frameSize);
+  m_sourceRect = FloatRect(0, 0, shadowedRect.width() + frameSize,
+                           shadowedRect.height() + frameSize);
   m_layerOrigin = FloatPoint(layerFloatRect.x(), layerFloatRect.y());
   m_layerSize = layerFloatRect.size();
 
@@ -392,8 +394,10 @@ void ShadowBlur::drawRectShadow(GraphicsContext* graphicsContext,
     return;
   }
 
-  int templateSideLength = 1;
-  float twiceRadius = m_blurRadius * 2;
+  const float roundedRadius = ceilf(m_blurRadius);
+  const float twiceRadius = roundedRadius * 2;
+
+  const int templateSideLength = 1;
 
   // Find the extra space needed from the curve of the corners.
   int extraWidthFromCornerRadii =
@@ -418,8 +422,8 @@ void ShadowBlur::drawRectShadow(GraphicsContext* graphicsContext,
 
   // Determine dimensions of shadow rect.
   FloatRect shadowRect = shadowedRect;
-  shadowRect.inflate(m_blurRadius);  // FIXME: duplicating code with
-                                     // calculateLayerBoundingRect.
+  shadowRect.inflate(roundedRadius);  // FIXME: duplicating code with
+                                      // calculateLayerBoundingRect.
 
   // Reduce the size of what we have to draw with the clip area.
   calculateLayerBoundingRect(graphicsContext, shadowedRect,
@@ -495,14 +499,15 @@ void ShadowBlur::drawRectShadowWithTiling(GraphicsContext* graphicsContext,
                                           const RoundedIntRect::Radii& radii,
                                           float alpha,
                                           const IntSize& shadowTemplateSize) {
-  float twiceRadius = m_blurRadius * 2;
+  const float roundedRadius = ceilf(m_blurRadius);
+  const float twiceRadius = roundedRadius * 2;
 
   // Size of the tiling side.
-  int templateSideLength = 1;
+  const int templateSideLength = 1;
 
   FloatRect shadowRect = shadowedRect;
-  shadowRect.inflate(m_blurRadius);  // FIXME: duplicating code with
-                                     // calculateLayerBoundingRect.
+  shadowRect.inflate(roundedRadius);  // FIXME: duplicating code with
+                                      // calculateLayerBoundingRect.
 
   shadowRect.move(m_offset.width(), m_offset.height());
 
@@ -516,9 +521,9 @@ void ShadowBlur::drawRectShadowWithTiling(GraphicsContext* graphicsContext,
       FloatRect(0, 0, shadowTemplateSize.width(), shadowTemplateSize.height()));
 
   // Draw the rectangle.
-  IntRect templateRect = IntRect(m_blurRadius, m_blurRadius,
-                                 shadowTemplateSize.width() - twiceRadius,
-                                 shadowTemplateSize.height() - twiceRadius);
+  FloatRect templateRect = FloatRect(roundedRadius, roundedRadius,
+                                     shadowTemplateSize.width() - twiceRadius,
+                                     shadowTemplateSize.height() - twiceRadius);
   Path path;
   path.addRoundedRect(templateRect, radii.topLeft(), radii.topRight(),
                       radii.bottomLeft(), radii.bottomRight());
@@ -571,7 +576,7 @@ void ShadowBlur::drawRectShadowWithTiling(GraphicsContext* graphicsContext,
   FloatRect destRect = tileRect;
   destRect.move(shadowRect.x(), shadowRect.y());
   destRect.setWidth(shadowRect.width() - radii.topLeft().width() -
-                    radii.topRight().width() - m_blurRadius * 4);
+                    radii.topRight().width() - roundedRadius * 4);
   graphicsContext->drawImageBuffer(m_layerImage, ColorSpaceDeviceRGB, destRect,
                                    tileRect);
 
@@ -584,7 +589,7 @@ void ShadowBlur::drawRectShadowWithTiling(GraphicsContext* graphicsContext,
                                     shadowedRect.height() -
                                     shadowTemplateSize.height());
   destRect.setWidth(shadowRect.width() - radii.bottomLeft().width() -
-                    radii.bottomRight().width() - m_blurRadius * 4);
+                    radii.bottomRight().width() - roundedRadius * 4);
   graphicsContext->drawImageBuffer(m_layerImage, ColorSpaceDeviceRGB, destRect,
                                    tileRect);
 
@@ -597,7 +602,7 @@ void ShadowBlur::drawRectShadowWithTiling(GraphicsContext* graphicsContext,
                     shadowTemplateSize.width(),
                 shadowRect.y());
   destRect.setHeight(shadowRect.height() - radii.topRight().height() -
-                     radii.bottomRight().height() - m_blurRadius * 4);
+                     radii.bottomRight().height() - roundedRadius * 4);
   graphicsContext->drawImageBuffer(m_layerImage, ColorSpaceDeviceRGB, destRect,
                                    tileRect);
 
@@ -607,7 +612,7 @@ void ShadowBlur::drawRectShadowWithTiling(GraphicsContext* graphicsContext,
   destRect = tileRect;
   destRect.move(shadowRect.x(), shadowRect.y());
   destRect.setHeight(shadowRect.height() - radii.topLeft().height() -
-                     radii.bottomLeft().height() - m_blurRadius * 4);
+                     radii.bottomLeft().height() - roundedRadius * 4);
   graphicsContext->drawImageBuffer(m_layerImage, ColorSpaceDeviceRGB, destRect,
                                    tileRect);
 
