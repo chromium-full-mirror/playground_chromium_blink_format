@@ -21,7 +21,6 @@
 #ifndef ScopeChain_h
 #define ScopeChain_h
 
-#include "WriteBarrier.h"
 #include <wtf/FastAllocBase.h>
 
 namespace JSC {
@@ -58,6 +57,7 @@ class ScopeChainNode {
   // contents in debug builds.
   ~ScopeChainNode() {
     next = 0;
+    object = 0;
     globalData = 0;
     globalObject = 0;
     globalThis = 0;
@@ -65,7 +65,7 @@ class ScopeChainNode {
 #endif
 
   ScopeChainNode* next;
-  DeprecatedPtr<JSObject> object;
+  JSObject* object;
   JSGlobalData* globalData;
   JSGlobalObject* globalObject;
   JSObject* globalThis;
@@ -137,8 +137,8 @@ class ScopeChainIterator {
  public:
   ScopeChainIterator(const ScopeChainNode* node) : m_node(node) {}
 
-  DeprecatedPtr<JSObject> const& operator*() const { return m_node->object; }
-  DeprecatedPtr<JSObject> const* operator->() const { return &(operator*()); }
+  JSObject* const& operator*() const { return m_node->object; }
+  JSObject* const* operator->() const { return &(operator*()); }
 
   ScopeChainIterator& operator++() {
     m_node = m_node->next;
@@ -199,7 +199,7 @@ class ScopeChain {
 
   ScopeChainNode* node() const { return m_node; }
 
-  JSObject* top() const { return m_node->object.get(); }
+  JSObject* top() const { return m_node->object; }
 
   ScopeChainIterator begin() const { return m_node->begin(); }
   ScopeChainIterator end() const { return m_node->end(); }

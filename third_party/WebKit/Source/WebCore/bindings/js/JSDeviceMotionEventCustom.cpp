@@ -119,15 +119,15 @@ static JSObject* createAccelerationObject(
     const DeviceMotionData::Acceleration* acceleration,
     ExecState* exec) {
   JSObject* object = constructEmptyObject(exec);
-  object->putDirect(
-      exec->globalData(), Identifier(exec, "x"),
-      acceleration->canProvideX() ? jsNumber(acceleration->x()) : jsNull());
-  object->putDirect(
-      exec->globalData(), Identifier(exec, "y"),
-      acceleration->canProvideY() ? jsNumber(acceleration->y()) : jsNull());
-  object->putDirect(
-      exec->globalData(), Identifier(exec, "z"),
-      acceleration->canProvideZ() ? jsNumber(acceleration->z()) : jsNull());
+  object->putDirect(Identifier(exec, "x"), acceleration->canProvideX()
+                                               ? jsNumber(acceleration->x())
+                                               : jsNull());
+  object->putDirect(Identifier(exec, "y"), acceleration->canProvideY()
+                                               ? jsNumber(acceleration->y())
+                                               : jsNull());
+  object->putDirect(Identifier(exec, "z"), acceleration->canProvideZ()
+                                               ? jsNumber(acceleration->z())
+                                               : jsNull());
   return object;
 }
 
@@ -135,15 +135,15 @@ static JSObject* createRotationRateObject(
     const DeviceMotionData::RotationRate* rotationRate,
     ExecState* exec) {
   JSObject* object = constructEmptyObject(exec);
-  object->putDirect(exec->globalData(), Identifier(exec, "alpha"),
+  object->putDirect(Identifier(exec, "alpha"),
                     rotationRate->canProvideAlpha()
                         ? jsNumber(rotationRate->alpha())
                         : jsNull());
-  object->putDirect(exec->globalData(), Identifier(exec, "beta"),
+  object->putDirect(Identifier(exec, "beta"),
                     rotationRate->canProvideBeta()
                         ? jsNumber(rotationRate->beta())
                         : jsNull());
-  object->putDirect(exec->globalData(), Identifier(exec, "gamma"),
+  object->putDirect(Identifier(exec, "gamma"),
                     rotationRate->canProvideGamma()
                         ? jsNumber(rotationRate->gamma())
                         : jsNull());

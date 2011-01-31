@@ -120,8 +120,8 @@ JSObjectRef JSObjectMakeConstructor(
       exec->lexicalGlobalObject(),
       exec->lexicalGlobalObject()->callbackConstructorStructure(), jsClass,
       callAsConstructor);
-  constructor->putDirect(exec->globalData(), exec->propertyNames().prototype,
-                         jsPrototype, DontEnum | DontDelete | ReadOnly);
+  constructor->putDirect(exec->propertyNames().prototype, jsPrototype,
+                         DontEnum | DontDelete | ReadOnly);
   return toRef(constructor);
 }
 
@@ -440,12 +440,12 @@ bool JSObjectSetPrivateProperty(JSContextRef ctx,
   Identifier name(propertyName->identifier(&exec->globalData()));
   if (jsObject->inherits(&JSCallbackObject<JSGlobalObject>::info)) {
     static_cast<JSCallbackObject<JSGlobalObject>*>(jsObject)
-        ->setPrivateProperty(exec->globalData(), name, jsValue);
+        ->setPrivateProperty(name, jsValue);
     return true;
   }
   if (jsObject->inherits(&JSCallbackObject<JSObjectWithGlobalObject>::info)) {
     static_cast<JSCallbackObject<JSObjectWithGlobalObject>*>(jsObject)
-        ->setPrivateProperty(exec->globalData(), name, jsValue);
+        ->setPrivateProperty(name, jsValue);
     return true;
   }
   return false;

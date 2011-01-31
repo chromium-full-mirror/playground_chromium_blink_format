@@ -47,8 +47,8 @@ FunctionPrototype::FunctionPrototype(ExecState* exec,
                        globalObject,
                        structure,
                        exec->propertyNames().nullIdentifier) {
-  putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,
-                             jsNumber(0), DontDelete | ReadOnly | DontEnum);
+  putDirectWithoutTransition(exec->propertyNames().length, jsNumber(0),
+                             DontDelete | ReadOnly | DontEnum);
 }
 
 void FunctionPrototype::addFunctionProperties(

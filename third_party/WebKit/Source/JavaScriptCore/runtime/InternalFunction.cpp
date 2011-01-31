@@ -45,7 +45,7 @@ InternalFunction::InternalFunction(JSGlobalData* globalData,
                                    NonNullPassRefPtr<Structure> structure,
                                    const Identifier& name)
     : JSObjectWithGlobalObject(globalObject, structure) {
-  putDirect(*globalData, globalData->propertyNames->name,
+  putDirect(globalData->propertyNames->name,
             jsString(globalData, name.isNull() ? "" : name.ustring()),
             DontDelete | ReadOnly | DontEnum);
 }

@@ -70,7 +70,7 @@ class StringObject : public JSWrapperObject {
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | OverridesMarkChildren |
       OverridesGetPropertyNames | JSWrapperObject::StructureFlags;
-  StringObject(JSGlobalData&, NonNullPassRefPtr<Structure>, JSString*);
+  StringObject(NonNullPassRefPtr<Structure>, JSString*);
 };
 
 StringObject* asStringObject(JSValue);

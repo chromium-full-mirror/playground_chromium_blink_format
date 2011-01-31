@@ -124,8 +124,8 @@ class QtRuntimeMetaMethodData : public QtRuntimeMethodData {
   QByteArray m_signature;
   bool m_allowPrivate;
   int m_index;
-  WriteBarrier<QtRuntimeConnectionMethod> m_connect;
-  WriteBarrier<QtRuntimeConnectionMethod> m_disconnect;
+  QtRuntimeConnectionMethod* m_connect;
+  QtRuntimeConnectionMethod* m_disconnect;
 };
 
 class QtRuntimeConnectionMethodData : public QtRuntimeMethodData {

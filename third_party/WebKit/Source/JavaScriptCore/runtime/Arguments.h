@@ -39,7 +39,7 @@ struct ArgumentsData {
 
  public:
   ArgumentsData() {}
-  WriteBarrier<JSActivation> activation;
+  JSActivation* activation;
 
   unsigned numParameters;
   ptrdiff_t firstParameterIndex;
@@ -52,7 +52,7 @@ struct ArgumentsData {
   OwnArrayPtr<bool> deletedArguments;
   Register extraArgumentsFixedBuffer[4];
 
-  WriteBarrier<JSFunction> callee;
+  JSFunction* callee;
   bool overrodeLength : 1;
   bool overrodeCallee : 1;
   bool overrodeCaller : 1;
@@ -86,8 +86,8 @@ class Arguments : public JSObject {
   void copyToRegisters(ExecState* exec, Register* buffer, uint32_t maxSize);
   void copyRegisters();
   bool isTornOff() const { return d->registerArray; }
-  void setActivation(JSGlobalData& globalData, JSActivation* activation) {
-    d->activation.set(globalData, this, activation);
+  void setActivation(JSActivation* activation) {
+    d->activation = activation;
     d->registers = &activation->registerAt(0);
   }
 
@@ -181,6 +181,7 @@ inline Arguments::Arguments(CallFrame* callFrame)
   d->firstParameterIndex = firstParameterIndex;
   d->numArguments = numArguments;
 
+  d->activation = 0;
   d->registers = callFrame->registers();
 
   Register* extraArguments;
@@ -199,7 +200,7 @@ inline Arguments::Arguments(CallFrame* callFrame)
 
   d->extraArguments = extraArguments;
 
-  d->callee.set(callFrame->globalData(), this, callee);
+  d->callee = callee;
   d->overrodeLength = false;
   d->overrodeCallee = false;
   d->overrodeCaller = false;
@@ -217,6 +218,7 @@ inline Arguments::Arguments(CallFrame* callFrame, NoParametersType)
 
   d->numParameters = 0;
   d->numArguments = numArguments;
+  d->activation = 0;
 
   Register* extraArguments;
   if (numArguments > sizeof(d->extraArgumentsFixedBuffer) / sizeof(Register))
@@ -231,7 +233,7 @@ inline Arguments::Arguments(CallFrame* callFrame, NoParametersType)
 
   d->extraArguments = extraArguments;
 
-  d->callee.set(callFrame->globalData(), this, asFunction(callFrame->callee()));
+  d->callee = asFunction(callFrame->callee());
   d->overrodeLength = false;
   d->overrodeCallee = false;
   d->overrodeCaller = false;

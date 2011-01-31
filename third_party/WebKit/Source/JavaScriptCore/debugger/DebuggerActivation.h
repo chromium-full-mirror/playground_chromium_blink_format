@@ -34,7 +34,7 @@ class JSActivation;
 
 class DebuggerActivation : public JSObject {
  public:
-  DebuggerActivation(JSGlobalData&, JSObject*);
+  DebuggerActivation(JSObject*);
 
   virtual void markChildren(MarkStack&);
   virtual UString className() const;
@@ -79,7 +79,7 @@ class DebuggerActivation : public JSObject {
                                          JSObject::StructureFlags;
 
  private:
-  WriteBarrier<JSActivation> m_activation;
+  JSActivation* m_activation;
 };
 
 }  // namespace JSC

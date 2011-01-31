@@ -92,7 +92,7 @@ class RootObject : public RefCounted<RootObject> {
   ProtectedPtr<JSGlobalObject> m_globalObject;
 
   ProtectCountSet m_protectCountSet;
-  WeakGCMap<RuntimeObject*, RuntimeObject>
+  WeakGCMap<RuntimeObject*, RuntimeObject*>
       m_runtimeObjects;  // Really need a WeakGCSet, but this will do.
 
   HashSet<InvalidationCallback*> m_invalidationCallbacks;

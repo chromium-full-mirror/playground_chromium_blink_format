@@ -38,21 +38,19 @@ BooleanConstructor::BooleanConstructor(ExecState* exec,
           globalObject,
           structure,
           Identifier(exec, booleanPrototype->classInfo()->className)) {
-  putDirectWithoutTransition(exec->globalData(),
-                             exec->propertyNames().prototype, booleanPrototype,
+  putDirectWithoutTransition(exec->propertyNames().prototype, booleanPrototype,
                              DontEnum | DontDelete | ReadOnly);
 
   // no. of arguments for constructor
-  putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,
-                             jsNumber(1), ReadOnly | DontDelete | DontEnum);
+  putDirectWithoutTransition(exec->propertyNames().length, jsNumber(1),
+                             ReadOnly | DontDelete | DontEnum);
 }
 
 // ECMA 15.6.2
 JSObject* constructBoolean(ExecState* exec, const ArgList& args) {
   BooleanObject* obj = new (exec)
       BooleanObject(exec->lexicalGlobalObject()->booleanObjectStructure());
-  obj->setInternalValue(exec->globalData(),
-                        jsBoolean(args.at(0).toBoolean(exec)));
+  obj->setInternalValue(jsBoolean(args.at(0).toBoolean(exec)));
   return obj;
 }
 
@@ -82,7 +80,7 @@ JSObject* constructBooleanFromImmediateBoolean(ExecState* exec,
                                                JSValue immediateBooleanValue) {
   BooleanObject* obj = new (exec)
       BooleanObject(exec->lexicalGlobalObject()->booleanObjectStructure());
-  obj->setInternalValue(exec->globalData(), immediateBooleanValue);
+  obj->setInternalValue(immediateBooleanValue);
   return obj;
 }
 

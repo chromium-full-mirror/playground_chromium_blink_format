@@ -59,8 +59,7 @@ bool ScriptGlobalObject::set(ScriptState* scriptState,
                              const char* name,
                              const ScriptObject& value) {
   JSLock lock(SilenceAssertionsOnly);
-  scriptState->lexicalGlobalObject()->putDirect(scriptState->globalData(),
-                                                Identifier(scriptState, name),
+  scriptState->lexicalGlobalObject()->putDirect(Identifier(scriptState, name),
                                                 value.jsObject());
   return handleException(scriptState);
 }
@@ -72,8 +71,7 @@ bool ScriptGlobalObject::set(ScriptState* scriptState,
   JSLock lock(SilenceAssertionsOnly);
   JSDOMGlobalObject* globalObject =
       static_cast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
-  globalObject->putDirect(scriptState->globalData(),
-                          Identifier(scriptState, name),
+  globalObject->putDirect(Identifier(scriptState, name),
                           toJS(scriptState, globalObject, value));
   return handleException(scriptState);
 }
@@ -84,8 +82,7 @@ bool ScriptGlobalObject::set(ScriptState* scriptState,
   JSLock lock(SilenceAssertionsOnly);
   JSDOMGlobalObject* globalObject =
       static_cast<JSDOMGlobalObject*>(scriptState->lexicalGlobalObject());
-  globalObject->putDirect(scriptState->globalData(),
-                          Identifier(scriptState, name),
+  globalObject->putDirect(Identifier(scriptState, name),
                           toJS(scriptState, globalObject, value));
   return handleException(scriptState);
 }

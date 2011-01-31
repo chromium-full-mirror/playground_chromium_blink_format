@@ -48,13 +48,12 @@ FunctionConstructor::FunctionConstructor(ExecState* exec,
           globalObject,
           structure,
           Identifier(exec, functionPrototype->classInfo()->className)) {
-  putDirectWithoutTransition(exec->globalData(),
-                             exec->propertyNames().prototype, functionPrototype,
+  putDirectWithoutTransition(exec->propertyNames().prototype, functionPrototype,
                              DontEnum | DontDelete | ReadOnly);
 
   // Number of arguments for constructor
-  putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,
-                             jsNumber(1), ReadOnly | DontDelete | DontEnum);
+  putDirectWithoutTransition(exec->propertyNames().length, jsNumber(1),
+                             ReadOnly | DontDelete | DontEnum);
 }
 
 static EncodedJSValue JSC_HOST_CALL

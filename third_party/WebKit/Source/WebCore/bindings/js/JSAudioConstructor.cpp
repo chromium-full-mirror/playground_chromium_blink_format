@@ -44,9 +44,9 @@ JSAudioConstructor::JSAudioConstructor(ExecState* exec,
     : DOMConstructorWithDocument(
           JSAudioConstructor::createStructure(globalObject->objectPrototype()),
           globalObject) {
-  putDirect(exec->globalData(), exec->propertyNames().prototype,
+  putDirect(exec->propertyNames().prototype,
             JSHTMLAudioElementPrototype::self(exec, globalObject), None);
-  putDirect(exec->globalData(), exec->propertyNames().length, jsNumber(1),
+  putDirect(exec->propertyNames().length, jsNumber(1),
             ReadOnly | DontDelete | DontEnum);
 }
 

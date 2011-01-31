@@ -91,7 +91,7 @@ class JSPropertyNameIterator : public JSCell {
   RefPtr<StructureChain> m_cachedPrototypeChain;
   uint32_t m_numCacheableSlots;
   uint32_t m_jsStringsSize;
-  OwnArrayPtr<WriteBarrier<Unknown>> m_jsStrings;
+  OwnArrayPtr<JSValue> m_jsStrings;
 };
 
 inline void Structure::setEnumerationCache(
