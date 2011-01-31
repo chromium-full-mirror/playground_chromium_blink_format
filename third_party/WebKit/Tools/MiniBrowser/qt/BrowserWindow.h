@@ -61,6 +61,7 @@ class BrowserWindow : public QMainWindow {
   void zoomOut();
   void resetZoom();
   void toggleZoomTextOnly(bool on);
+  void screenshot();
 
   void showUserAgentDialog();
 
