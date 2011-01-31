@@ -380,6 +380,8 @@ class GraphicsContext {
                          bool antialias = true);
   void clipToImageBuffer(ImageBuffer*, const FloatRect&);
 
+  IntRect clipBounds() const;
+
   TextDrawingModeFlags textDrawingMode() const;
   void setTextDrawingMode(TextDrawingModeFlags);
 
@@ -453,7 +455,7 @@ class GraphicsContext {
 
   // This clip function is used only by <canvas> code. It allows
   // implementations to handle clipping on the canvas differently since
-  // the disipline is different.
+  // the discipline is different.
   void canvasClip(const Path&);
   void clipOut(const Path&);
 
