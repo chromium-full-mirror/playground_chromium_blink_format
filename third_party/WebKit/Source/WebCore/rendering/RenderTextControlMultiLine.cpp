@@ -37,7 +37,7 @@ RenderTextControlMultiLine::RenderTextControlMultiLine(Node* node,
     : RenderTextControl(node, placeholderVisible) {}
 
 RenderTextControlMultiLine::~RenderTextControlMultiLine() {
-  if (node())
+  if (node() && node()->inDocument())
     static_cast<HTMLTextAreaElement*>(node())->rendererWillBeDestroyed();
 }
 
