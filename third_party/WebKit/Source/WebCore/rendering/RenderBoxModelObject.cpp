@@ -1963,17 +1963,6 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
   RoundedIntRect border(tx, ty, w, h);
   bool hasBorderRadius = s->hasBorderRadius();
   bool isHorizontal = s->isHorizontalWritingMode();
-  if (hasBorderRadius && (includeLogicalLeftEdge || includeLogicalRightEdge)) {
-    RoundedIntRect::Radii radii =
-        ((shadowStyle == Inset)
-             ? s->getRoundedInnerBorderWithBorderWidths(
-                   border.rect(), borderTop(), borderBottom(), borderLeft(),
-                   borderRight())
-             : s->getRoundedBorderFor(border.rect()))
-            .radii();
-    border.includeLogicalEdges(radii, isHorizontal, includeLogicalLeftEdge,
-                               includeLogicalRightEdge);
-  }
 
   if (shadowStyle == Inset)
     border.setRect(IntRect(
@@ -1987,6 +1976,18 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
         border.rect().height() -
             ((includeLogicalLeftEdge || isHorizontal) ? borderTop() : 0) -
             ((includeLogicalRightEdge || isHorizontal) ? borderBottom() : 0)));
+
+  if (hasBorderRadius && (includeLogicalLeftEdge || includeLogicalRightEdge)) {
+    RoundedIntRect::Radii radii =
+        ((shadowStyle == Inset)
+             ? s->getRoundedInnerBorderWithBorderWidths(
+                   border.rect(), borderTop(), borderBottom(), borderLeft(),
+                   borderRight())
+             : s->getRoundedBorderFor(border.rect()))
+            .radii();
+    border.includeLogicalEdges(radii, isHorizontal, includeLogicalLeftEdge,
+                               includeLogicalRightEdge);
+  }
 
   bool hasOpaqueBackground =
       s->visitedDependentColor(CSSPropertyBackgroundColor).isValid() &&
