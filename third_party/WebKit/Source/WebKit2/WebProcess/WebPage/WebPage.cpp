@@ -1915,8 +1915,8 @@ void WebPage::computePagesForPrinting(uint64_t frameID,
   if (m_printContext) {
     resultPageRects = m_printContext->pageRects();
     resultTotalScaleFactorForPrinting =
-        m_printContext->computeAutomaticScaleFactor(
-            printInfo.availablePaperWidth) *
+        m_printContext->computeAutomaticScaleFactor(FloatSize(
+            printInfo.availablePaperWidth, printInfo.availablePaperHeight)) *
         printInfo.pageSetupScaleFactor;
   }
 
