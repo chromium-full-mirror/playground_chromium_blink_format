@@ -50,7 +50,6 @@ class BrowserView : public QGraphicsView {
 
  private:
   QGraphicsWKView* m_item;
-  QWKContext* m_context;
 };
 
 #endif
