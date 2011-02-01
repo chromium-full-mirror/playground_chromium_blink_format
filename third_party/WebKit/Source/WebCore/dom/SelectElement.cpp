@@ -342,10 +342,13 @@ void SelectElement::setSelectedIndex(SelectElementData& data,
                                      bool deselect,
                                      bool fireOnChangeNow,
                                      bool userDrivenChange) {
-  const Vector<Element*>& items = data.listItems(element);
-  int listIndex = optionToListIndex(data, element, optionIndex);
+  if (optionIndex == -1 && !deselect && !data.multiple())
+    optionIndex = nextSelectableListIndex(data, element, -1);
   if (!data.multiple())
     deselect = true;
+
+  const Vector<Element*>& items = data.listItems(element);
+  int listIndex = optionToListIndex(data, element, optionIndex);
 
   Element* excludeElement = 0;
   if (OptionElement* optionElement =
