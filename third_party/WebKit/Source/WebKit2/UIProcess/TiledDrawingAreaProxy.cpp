@@ -463,9 +463,9 @@ void TiledDrawingAreaProxy::createTiles() {
   unsigned requiredTileCount = 0;
   bool hasVisibleCheckers = false;
   TiledDrawingAreaTile::Coordinate topLeft =
-      tileCoordinateForPoint(dirtyRect.location());
+      tileCoordinateForPoint(visibleRect.location());
   TiledDrawingAreaTile::Coordinate bottomRight =
-      tileCoordinateForPoint(IntPoint(dirtyRect.maxX(), dirtyRect.maxY()));
+      tileCoordinateForPoint(IntPoint(visibleRect.maxX(), visibleRect.maxY()));
   for (unsigned yCoordinate = topLeft.y(); yCoordinate < bottomRight.y();
        ++yCoordinate) {
     for (unsigned xCoordinate = topLeft.x(); xCoordinate < bottomRight.x();
