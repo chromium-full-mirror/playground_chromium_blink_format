@@ -427,7 +427,7 @@ Document::Document(Frame* frame,
 #endif
       ,
       m_usingGeolocation(false),
-      m_eventQueue(EventQueue::create(this))
+      m_eventQueue(adoptPtr(new EventQueue))
 #if ENABLE(WML)
       ,
       m_containsWMLContent(false)

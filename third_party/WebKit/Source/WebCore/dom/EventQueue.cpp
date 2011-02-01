@@ -28,36 +28,21 @@
 #include "EventQueue.h"
 
 #include "DOMWindow.h"
+#include "Document.h"
 #include "Event.h"
 #include "EventNames.h"
-#include "ScriptExecutionContext.h"
-#include "SuspendableTimer.h"
 
 namespace WebCore {
 
-class EventQueueTimer : public SuspendableTimer {
-  WTF_MAKE_NONCOPYABLE(EventQueueTimer);
-
- public:
-  EventQueueTimer(EventQueue* eventQueue, ScriptExecutionContext* context)
-      : SuspendableTimer(context), m_eventQueue(eventQueue) {}
-
- private:
-  virtual void fired() { m_eventQueue->pendingEventTimerFired(); }
-  EventQueue* m_eventQueue;
-};
-
-EventQueue::EventQueue(ScriptExecutionContext* context)
-    : m_pendingEventTimer(adoptPtr(new EventQueueTimer(this, context))) {}
-
-EventQueue::~EventQueue() {}
+EventQueue::EventQueue()
+    : m_pendingEventTimer(this, &EventQueue::pendingEventTimerFired) {}
 
 void EventQueue::enqueueEvent(PassRefPtr<Event> event) {
   ASSERT(event->target()->toNode() || event->target()->toDOMWindow());
   m_queuedEvents.append(event);
 
-  if (!m_pendingEventTimer->isActive())
-    m_pendingEventTimer->startOneShot(0);
+  if (!m_pendingEventTimer.isActive())
+    m_pendingEventTimer.startOneShot(0);
 }
 
 void EventQueue::enqueueScrollEvent(PassRefPtr<Node> target,
@@ -74,8 +59,8 @@ void EventQueue::enqueueScrollEvent(PassRefPtr<Node> target,
   enqueueEvent(scrollEvent.release());
 }
 
-void EventQueue::pendingEventTimerFired() {
-  ASSERT(!m_pendingEventTimer->isActive());
+void EventQueue::pendingEventTimerFired(Timer<EventQueue>*) {
+  ASSERT(!m_pendingEventTimer.isActive());
 
   Vector<RefPtr<Event>> queuedEvents;
   queuedEvents.swap(m_queuedEvents);
