@@ -80,7 +80,8 @@ void setUpStaticFunctionSlot(ExecState* exec,
   ASSERT(thisObj->getAnonymousValue(0).isCell() &&
          asObject(thisObj->getAnonymousValue(0).asCell())->isGlobalObject());
   ASSERT(entry->attributes() & Function);
-  JSValue* location = thisObj->getDirectLocation(propertyName);
+  WriteBarrierBase<Unknown>* location =
+      thisObj->getDirectLocation(propertyName);
 
   if (!location) {
     NativeFunctionWrapper* function;
@@ -104,7 +105,7 @@ void setUpStaticFunctionSlot(ExecState* exec,
     location = thisObj->getDirectLocation(propertyName);
   }
 
-  slot.setValueSlot(thisObj, location, thisObj->offsetForLocation(location));
+  slot.setValue(thisObj, location->get(), thisObj->offsetForLocation(location));
 }
 
 }  // namespace JSC

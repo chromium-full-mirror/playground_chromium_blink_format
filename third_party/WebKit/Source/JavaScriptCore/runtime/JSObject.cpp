@@ -602,9 +602,10 @@ void JSObject::putDirectFunctionWithoutTransition(ExecState* exec,
                                      function, attr);
 }
 
-NEVER_INLINE void JSObject::fillGetterPropertySlot(PropertySlot& slot,
-                                                   JSValue* location) {
-  if (JSObject* getterFunction = asGetterSetter(*location)->getter()) {
+NEVER_INLINE void JSObject::fillGetterPropertySlot(
+    PropertySlot& slot,
+    WriteBarrierBase<Unknown>* location) {
+  if (JSObject* getterFunction = asGetterSetter(location->get())->getter()) {
     if (!structure()->isDictionary())
       slot.setCacheableGetterSlot(this, getterFunction,
                                   offsetForLocation(location));

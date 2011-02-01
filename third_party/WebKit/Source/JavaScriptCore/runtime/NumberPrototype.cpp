@@ -50,7 +50,7 @@ NumberPrototype::NumberPrototype(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  NonNullPassRefPtr<Structure> structure,
                                  Structure* prototypeFunctionStructure)
-    : NumberObject(structure) {
+    : NumberObject(exec->globalData(), structure) {
   setInternalValue(exec->globalData(), jsNumber(0));
 
   // The constructor will be added later, after NumberConstructor has been

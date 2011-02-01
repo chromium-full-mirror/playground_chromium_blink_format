@@ -228,7 +228,7 @@ bool JSFunction::getOwnPropertySlot(ExecState* exec,
     return Base::getOwnPropertySlot(exec, propertyName, slot);
 
   if (propertyName == exec->propertyNames().prototype) {
-    JSValue* location = getDirectLocation(propertyName);
+    WriteBarrierBase<Unknown>* location = getDirectLocation(propertyName);
 
     if (!location) {
       JSObject* prototype =
@@ -240,7 +240,7 @@ bool JSFunction::getOwnPropertySlot(ExecState* exec,
       location = getDirectLocation(propertyName);
     }
 
-    slot.setValueSlot(this, location, offsetForLocation(location));
+    slot.setValue(this, location->get(), offsetForLocation(location));
   }
 
   if (propertyName == exec->propertyNames().arguments) {

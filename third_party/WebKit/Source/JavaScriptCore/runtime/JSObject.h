@@ -202,21 +202,21 @@ class JSObject : public JSCell {
     return offset != WTF::notFound ? getDirectOffset(offset) : JSValue();
   }
 
-  JSValue* getDirectLocation(const Identifier& propertyName) {
+  WriteBarrierBase<Unknown>* getDirectLocation(const Identifier& propertyName) {
     size_t offset = m_structure->get(propertyName);
     return offset != WTF::notFound ? locationForOffset(offset) : 0;
   }
 
-  JSValue* getDirectLocation(const Identifier& propertyName,
-                             unsigned& attributes) {
+  WriteBarrierBase<Unknown>* getDirectLocation(const Identifier& propertyName,
+                                               unsigned& attributes) {
     JSCell* specificFunction;
     size_t offset =
         m_structure->get(propertyName, attributes, specificFunction);
     return offset != WTF::notFound ? locationForOffset(offset) : 0;
   }
 
-  size_t offsetForLocation(JSValue* location) const {
-    return location - reinterpret_cast<const JSValue*>(propertyStorage());
+  size_t offsetForLocation(WriteBarrierBase<Unknown>* location) const {
+    return location - propertyStorage();
   }
 
   void transitionTo(Structure*);
@@ -285,7 +285,8 @@ class JSObject : public JSCell {
     propertyStorage()[offset].setUndefined();
   }
 
-  void fillGetterPropertySlot(PropertySlot&, JSValue* location);
+  void fillGetterPropertySlot(PropertySlot&,
+                              WriteBarrierBase<Unknown>* location);
 
   virtual void defineGetter(ExecState*,
                             const Identifier& propertyName,
@@ -329,17 +330,27 @@ class JSObject : public JSCell {
     m_structure->flattenDictionaryStructure(globalData, this);
   }
 
-  void putAnonymousValue(unsigned index, JSValue value) {
+  void putAnonymousValue(JSGlobalData& globalData,
+                         unsigned index,
+                         JSValue value) {
     ASSERT(index < m_structure->anonymousSlotCount());
-    *locationForOffset(index) = value;
+    locationForOffset(index)->set(globalData, this, value);
+  }
+  void clearAnonymousValue(unsigned index) {
+    ASSERT(index < m_structure->anonymousSlotCount());
+    locationForOffset(index)->clear();
   }
   JSValue getAnonymousValue(unsigned index) const {
     ASSERT(index < m_structure->anonymousSlotCount());
-    return *locationForOffset(index);
+    return locationForOffset(index)->get();
   }
 
  protected:
   static const unsigned StructureFlags = 0;
+
+  void putThisToAnonymousValue(unsigned index) {
+    locationForOffset(index)->setWithoutWriteBarrier(this);
+  }
 
  private:
   // Nobody should ever ask any of these questions on something already known to
@@ -359,12 +370,12 @@ class JSObject : public JSCell {
     return (isUsingInlineStorage() ? m_inlineStorage : m_externalStorage);
   }
 
-  const JSValue* locationForOffset(size_t offset) const {
-    return reinterpret_cast<const JSValue*>(&propertyStorage()[offset]);
+  const WriteBarrierBase<Unknown>* locationForOffset(size_t offset) const {
+    return &propertyStorage()[offset];
   }
 
-  JSValue* locationForOffset(size_t offset) {
-    return reinterpret_cast<JSValue*>(&propertyStorage()[offset]);
+  WriteBarrierBase<Unknown>* locationForOffset(size_t offset) {
+    return &propertyStorage()[offset];
   }
 
   bool putDirectInternal(JSGlobalData&,
@@ -481,12 +492,11 @@ ALWAYS_INLINE bool JSObject::inlineGetOwnPropertySlot(
     ExecState* exec,
     const Identifier& propertyName,
     PropertySlot& slot) {
-  if (JSValue* location = getDirectLocation(propertyName)) {
-    if (m_structure->hasGetterSetterProperties() &&
-        location[0].isGetterSetter())
+  if (WriteBarrierBase<Unknown>* location = getDirectLocation(propertyName)) {
+    if (m_structure->hasGetterSetterProperties() && location->isGetterSetter())
       fillGetterPropertySlot(slot, location);
     else
-      slot.setValueSlot(this, location, offsetForLocation(location));
+      slot.setValue(this, location->get(), offsetForLocation(location));
     return true;
   }
 

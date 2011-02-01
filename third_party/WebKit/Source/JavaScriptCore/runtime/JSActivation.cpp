@@ -143,8 +143,8 @@ bool JSActivation::getOwnPropertySlot(ExecState* exec,
   if (symbolTableGet(propertyName, slot))
     return true;
 
-  if (JSValue* location = getDirectLocation(propertyName)) {
-    slot.setValueSlot(location);
+  if (WriteBarrierBase<Unknown>* location = getDirectLocation(propertyName)) {
+    slot.setValue(location->get());
     return true;
   }
 

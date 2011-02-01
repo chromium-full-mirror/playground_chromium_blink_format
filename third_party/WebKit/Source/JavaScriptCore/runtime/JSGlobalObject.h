@@ -147,7 +147,7 @@ class JSGlobalObject : public JSVariableObject {
                          new JSGlobalObjectData(destroyJSGlobalObjectData)) {
     COMPILE_ASSERT(JSGlobalObject::AnonymousSlotCount == 1,
                    JSGlobalObject_has_only_a_single_slot);
-    putAnonymousValue(0, this);
+    putThisToAnonymousValue(0);
     init(this);
   }
 
@@ -156,7 +156,7 @@ class JSGlobalObject : public JSVariableObject {
                          new JSGlobalObjectData(destroyJSGlobalObjectData)) {
     COMPILE_ASSERT(JSGlobalObject::AnonymousSlotCount == 1,
                    JSGlobalObject_has_only_a_single_slot);
-    putAnonymousValue(0, this);
+    putThisToAnonymousValue(0);
     init(this);
   }
 
@@ -167,7 +167,7 @@ class JSGlobalObject : public JSVariableObject {
       : JSVariableObject(structure, data) {
     COMPILE_ASSERT(JSGlobalObject::AnonymousSlotCount == 1,
                    JSGlobalObject_has_only_a_single_slot);
-    putAnonymousValue(0, this);
+    putThisToAnonymousValue(0);
     init(thisValue);
   }
 
