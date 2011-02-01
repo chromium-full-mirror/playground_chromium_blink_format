@@ -61,8 +61,11 @@ class RenderObjectChildList {
 
   void updateBeforeAfterContent(RenderObject* owner,
                                 PseudoId type,
-                                RenderObject* styledObject = 0);
-  void invalidateCounters(RenderObject* owner, const AtomicString& identifier);
+                                const RenderObject* styledObject = 0);
+  RenderObject* beforePseudoElementRenderer(const RenderObject* owner) const;
+  RenderObject* afterPseudoElementRenderer(const RenderObject* owner) const;
+  void invalidateCounters(const RenderObject* owner,
+                          const AtomicString& identifier);
 
  private:
   RenderObject* m_firstChild;
