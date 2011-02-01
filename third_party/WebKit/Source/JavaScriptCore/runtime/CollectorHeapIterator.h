@@ -134,10 +134,7 @@ inline DeadObjectIterator& DeadObjectIterator::operator++() {
 inline ObjectIterator::ObjectIterator(CollectorHeap& heap,
                                       size_t startBlock,
                                       size_t startCell)
-    : CollectorHeapIterator(heap, startBlock, startCell) {
-  if (isValid())
-    ++(*this);
-}
+    : CollectorHeapIterator(heap, startBlock, startCell) {}
 
 inline ObjectIterator& ObjectIterator::operator++() {
   advance();
