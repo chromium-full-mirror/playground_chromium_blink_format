@@ -263,7 +263,7 @@ static IntPoint centerRectVerticallyInParentInputElement(RenderObject* object,
       object->node()
           ->shadowAncestorNode();  // Get the renderer of <input> element.
   if (!input->renderer()->isBox())
-    return rect.topLeft();
+    return rect.location();
 
   // If possible center the y-coordinate of the rect vertically in the parent
   // input element.

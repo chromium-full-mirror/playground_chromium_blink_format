@@ -1623,8 +1623,7 @@ IntRect RenderLayer::getRectToExpose(const IntRect& visibleRect,
   // right
   // than the visibleRect, and not bigger than the visible area, then align with
   // the right.
-  if (scrollX == alignToClosestEdge &&
-      exposeRect.right() > visibleRect.right() &&
+  if (scrollX == alignToClosestEdge && exposeRect.maxX() > visibleRect.maxX() &&
       exposeRect.width() < visibleRect.width())
     scrollX = alignRight;
 
@@ -1633,7 +1632,7 @@ IntRect RenderLayer::getRectToExpose(const IntRect& visibleRect,
   if (scrollX == noScroll)
     x = visibleRect.x();
   else if (scrollX == alignRight)
-    x = exposeRect.right() - visibleRect.width();
+    x = exposeRect.maxX() - visibleRect.width();
   else if (scrollX == alignCenter)
     x = exposeRect.x() + (exposeRect.width() - visibleRect.width()) / 2;
   else
@@ -1662,8 +1661,7 @@ IntRect RenderLayer::getRectToExpose(const IntRect& visibleRect,
   // down
   // than the visibleRect, and not bigger than the visible area, then align with
   // the bottom.
-  if (scrollY == alignToClosestEdge &&
-      exposeRect.bottom() > visibleRect.bottom() &&
+  if (scrollY == alignToClosestEdge && exposeRect.maxY() > visibleRect.maxY() &&
       exposeRect.height() < visibleRect.height())
     scrollY = alignBottom;
 
@@ -1672,7 +1670,7 @@ IntRect RenderLayer::getRectToExpose(const IntRect& visibleRect,
   if (scrollY == noScroll)
     y = visibleRect.y();
   else if (scrollY == alignBottom)
-    y = exposeRect.bottom() - visibleRect.height();
+    y = exposeRect.maxY() - visibleRect.height();
   else if (scrollY == alignCenter)
     y = exposeRect.y() + (exposeRect.height() - visibleRect.height()) / 2;
   else
@@ -1837,9 +1835,9 @@ static IntRect cornerRect(const RenderLayer* layer, const IntRect& bounds) {
     horizontalThickness = layer->verticalScrollbar()->width();
     verticalThickness = layer->horizontalScrollbar()->height();
   }
-  return IntRect(bounds.right() - horizontalThickness -
+  return IntRect(bounds.maxX() - horizontalThickness -
                      layer->renderer()->style()->borderRightWidth(),
-                 bounds.bottom() - verticalThickness -
+                 bounds.maxY() - verticalThickness -
                      layer->renderer()->style()->borderBottomWidth(),
                  horizontalThickness, verticalThickness);
 }
@@ -2071,7 +2069,7 @@ void RenderLayer::positionOverflowControls(int tx, int ty) {
                     borderBox.height());
   if (m_vBar)
     m_vBar->setFrameRect(
-        IntRect(absBounds.right() - box->borderRight() - m_vBar->width(),
+        IntRect(absBounds.maxX() - box->borderRight() - m_vBar->width(),
                 absBounds.y() + box->borderTop(), m_vBar->width(),
                 absBounds.height() - (box->borderTop() + box->borderBottom()) -
                     scrollCorner.height()));
@@ -2079,7 +2077,7 @@ void RenderLayer::positionOverflowControls(int tx, int ty) {
   if (m_hBar)
     m_hBar->setFrameRect(
         IntRect(absBounds.x() + box->borderLeft(),
-                absBounds.bottom() - box->borderBottom() - m_hBar->height(),
+                absBounds.maxY() - box->borderBottom() - m_hBar->height(),
                 absBounds.width() - (box->borderLeft() + box->borderRight()) -
                     scrollCorner.width(),
                 m_hBar->height()));
@@ -2113,7 +2111,7 @@ int RenderLayer::overflowBottom() const {
   RenderBox* box = renderBox();
   IntRect overflowRect(box->layoutOverflowRect());
   box->flipForWritingMode(overflowRect);
-  return overflowRect.bottom();
+  return overflowRect.maxY();
 }
 
 int RenderLayer::overflowLeft() const {
@@ -2127,7 +2125,7 @@ int RenderLayer::overflowRight() const {
   RenderBox* box = renderBox();
   IntRect overflowRect(box->layoutOverflowRect());
   box->flipForWritingMode(overflowRect);
-  return overflowRect.right();
+  return overflowRect.maxX();
 }
 
 void RenderLayer::computeScrollDimensions(bool* needHBar, bool* needVBar) {
@@ -2383,8 +2381,8 @@ void RenderLayer::paintResizer(GraphicsContext* context,
   // Paint the resizer control.
   DEFINE_STATIC_LOCAL(RefPtr<Image>, resizeCornerImage,
                       (Image::loadPlatformResource("textAreaResizeCorner")));
-  IntPoint imagePoint(absRect.right() - resizeCornerImage->width(),
-                      absRect.bottom() - resizeCornerImage->height());
+  IntPoint imagePoint(absRect.maxX() - resizeCornerImage->width(),
+                      absRect.maxY() - resizeCornerImage->height());
   context->drawImage(resizeCornerImage.get(), box->style()->colorSpace(),
                      imagePoint);
 

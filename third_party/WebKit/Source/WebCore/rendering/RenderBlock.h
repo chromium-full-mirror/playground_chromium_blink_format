@@ -542,7 +542,7 @@ class RenderBlock : public RenderBox {
     }
     int right() const {
       ASSERT(isPlaced());
-      return m_frameRect.right();
+      return m_frameRect.maxX();
     }
     int top() const {
       ASSERT(isPlaced());
@@ -550,7 +550,7 @@ class RenderBlock : public RenderBox {
     }
     int bottom() const {
       ASSERT(isPlaced());
-      return m_frameRect.bottom();
+      return m_frameRect.maxY();
     }
     int width() const { return m_frameRect.width(); }
     int height() const { return m_frameRect.height(); }

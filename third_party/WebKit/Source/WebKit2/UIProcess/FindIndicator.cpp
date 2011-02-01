@@ -179,7 +179,7 @@ void FindIndicator::draw(GraphicsContext& graphicsContext,
     graphicsContext.clip(pathWithRoundedRect(innerPathRect, cornerRadius));
     RefPtr<Gradient> gradient =
         Gradient::create(FloatPoint(innerPathRect.x(), innerPathRect.y()),
-                         FloatPoint(innerPathRect.x(), innerPathRect.bottom()));
+                         FloatPoint(innerPathRect.x(), innerPathRect.maxY()));
     gradient->addColorStop(0, gradientLightColor());
     gradient->addColorStop(1, gradientDarkColor());
     graphicsContext.setFillGradient(gradient);

@@ -845,7 +845,7 @@ void InlineFlowBox::addBoxShadowVisualOverflow(IntRect& logicalVisualOverflow) {
   int logicalTopVisualOverflow =
       min(logicalTop() + boxShadowLogicalTop, logicalVisualOverflow.y());
   int logicalBottomVisualOverflow = max(
-      logicalBottom() + boxShadowLogicalBottom, logicalVisualOverflow.bottom());
+      logicalBottom() + boxShadowLogicalBottom, logicalVisualOverflow.maxY());
 
   int boxShadowLogicalLeft;
   int boxShadowLogicalRight;
@@ -856,8 +856,8 @@ void InlineFlowBox::addBoxShadowVisualOverflow(IntRect& logicalVisualOverflow) {
 
   int logicalLeftVisualOverflow =
       min(logicalLeft() + boxShadowLogicalLeft, logicalVisualOverflow.x());
-  int logicalRightVisualOverflow = max(logicalRight() + boxShadowLogicalRight,
-                                       logicalVisualOverflow.right());
+  int logicalRightVisualOverflow =
+      max(logicalRight() + boxShadowLogicalRight, logicalVisualOverflow.maxX());
 
   logicalVisualOverflow =
       IntRect(logicalLeftVisualOverflow, logicalTopVisualOverflow,
@@ -935,13 +935,13 @@ void InlineFlowBox::addTextBoxVisualOverflow(
           logicalVisualOverflow.y());
   int logicalBottomVisualOverflow =
       max(textBox->logicalBottom() + childOverflowLogicalBottom,
-          logicalVisualOverflow.bottom());
+          logicalVisualOverflow.maxY());
   int logicalLeftVisualOverflow =
       min(textBox->logicalLeft() + childOverflowLogicalLeft,
           logicalVisualOverflow.x());
   int logicalRightVisualOverflow =
       max(textBox->logicalRight() + childOverflowLogicalRight,
-          logicalVisualOverflow.right());
+          logicalVisualOverflow.maxX());
 
   logicalVisualOverflow =
       IntRect(logicalLeftVisualOverflow, logicalTopVisualOverflow,

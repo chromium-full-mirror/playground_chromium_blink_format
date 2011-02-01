@@ -87,9 +87,10 @@ void RenderFrameSet::paintColumnBorder(const PaintInfo& paintInfo,
   // with a little
   // bit of the fill color showing through.
   if (borderRect.width() >= 3) {
-    context->fillRect(IntRect(borderRect.topLeft(), IntSize(1, height())),
+    context->fillRect(IntRect(borderRect.location(), IntSize(1, height())),
                       borderStartEdgeColor(), colorSpace);
-    context->fillRect(IntRect(borderRect.topRight(), IntSize(1, height())),
+    context->fillRect(IntRect(IntPoint(borderRect.maxX() - 1, borderRect.y()),
+                              IntSize(1, height())),
                       borderEndEdgeColor(), colorSpace);
   }
 }
@@ -115,9 +116,10 @@ void RenderFrameSet::paintRowBorder(const PaintInfo& paintInfo,
   // with a little
   // bit of the fill color showing through.
   if (borderRect.height() >= 3) {
-    context->fillRect(IntRect(borderRect.topLeft(), IntSize(width(), 1)),
+    context->fillRect(IntRect(borderRect.location(), IntSize(width(), 1)),
                       borderStartEdgeColor(), colorSpace);
-    context->fillRect(IntRect(borderRect.bottomLeft(), IntSize(width(), 1)),
+    context->fillRect(IntRect(IntPoint(borderRect.x(), borderRect.maxY() - 1),
+                              IntSize(width(), 1)),
                       borderEndEdgeColor(), colorSpace);
   }
 }

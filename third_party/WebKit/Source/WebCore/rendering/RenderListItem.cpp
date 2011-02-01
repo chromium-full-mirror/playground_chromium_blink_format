@@ -311,7 +311,7 @@ void RenderListItem::positionListMarker() {
         IntRect newLogicalVisualOverflowRect = box->logicalVisualOverflowRect();
         IntRect newLogicalLayoutOverflowRect = box->logicalLayoutOverflowRect();
         if (markerLogicalLeft + m_marker->logicalWidth() >
-                newLogicalVisualOverflowRect.right() &&
+                newLogicalVisualOverflowRect.maxX() &&
             !hitSelfPaintingLayer) {
           newLogicalVisualOverflowRect.setWidth(
               markerLogicalLeft + m_marker->logicalWidth() -
@@ -320,7 +320,7 @@ void RenderListItem::positionListMarker() {
             adjustOverflow = true;
         }
         if (markerLogicalLeft + m_marker->logicalWidth() >
-            newLogicalLayoutOverflowRect.right()) {
+            newLogicalLayoutOverflowRect.maxX()) {
           newLogicalLayoutOverflowRect.setWidth(
               markerLogicalLeft + m_marker->logicalWidth() -
               box->logicalLeftLayoutOverflow());

@@ -174,7 +174,7 @@ IntRect InlineTextBox::selectionRect(int tx, int ty, int startPos, int endPos) {
   int logicalWidth = r.width();
   if (r.x() > m_logicalWidth)
     logicalWidth = 0;
-  else if (r.right() > m_logicalWidth)
+  else if (r.maxX() > m_logicalWidth)
     logicalWidth = m_logicalWidth - r.x();
 
   IntPoint topPoint = isHorizontal() ? IntPoint(tx + m_x + r.x(), ty + selTop)
@@ -516,8 +516,7 @@ void InlineTextBox::paint(PaintInfo& paintInfo, int tx, int ty) {
   int logicalExtent =
       logicalWidth() + logicalLeftOverflow + logicalRightOverflow;
 
-  int paintEnd =
-      isHorizontal() ? paintInfo.rect.right() : paintInfo.rect.bottom();
+  int paintEnd = isHorizontal() ? paintInfo.rect.maxX() : paintInfo.rect.maxY();
   int paintStart = isHorizontal() ? paintInfo.rect.x() : paintInfo.rect.y();
 
   if (logicalStart >= paintEnd || logicalStart + logicalExtent <= paintStart)
@@ -578,9 +577,9 @@ void InlineTextBox::paint(PaintInfo& paintInfo, int tx, int ty) {
       !isHorizontal() && (!combinedText || !combinedText->isCombined());
   if (shouldRotate) {
     context->save();
-    context->translate(boxRect.x(), boxRect.bottom());
+    context->translate(boxRect.x(), boxRect.maxY());
     context->rotate(static_cast<float>(deg2rad(90.)));
-    context->translate(-boxRect.x(), -boxRect.bottom());
+    context->translate(-boxRect.x(), -boxRect.maxY());
   }
 
   // Determine whether or not we have composition underlines to draw.
@@ -1477,7 +1476,7 @@ int InlineTextBox::positionForOffset(int offset) const {
                          trailingExpansionBehavior(), !isLeftToRightDirection(),
                          m_dirOverride),
                  IntPoint(logicalLeft(), 0), 0, from, to))
-      .right();
+      .maxX();
 }
 
 bool InlineTextBox::containsCaretOffset(int offset) const {

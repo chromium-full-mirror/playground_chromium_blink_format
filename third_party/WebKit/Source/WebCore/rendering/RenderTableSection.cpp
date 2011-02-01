@@ -1045,9 +1045,9 @@ void RenderTableSection::paintObject(PaintInfo& paintInfo, int tx, int ty) {
   localRepaintRect.move(-tx, -ty);
   if (style()->isFlippedBlocksWritingMode()) {
     if (style()->isHorizontalWritingMode())
-      localRepaintRect.setY(height() - localRepaintRect.bottom());
+      localRepaintRect.setY(height() - localRepaintRect.maxY());
     else
-      localRepaintRect.setX(width() - localRepaintRect.right());
+      localRepaintRect.setX(width() - localRepaintRect.maxX());
   }
 
   // If some cell overflows, just paint all of them.
@@ -1066,10 +1066,9 @@ void RenderTableSection::paintObject(PaintInfo& paintInfo, int tx, int ty) {
         (startrow > 0 && (m_rowPos[startrow] > before)))
       --startrow;
 
-    int after =
-        (style()->isHorizontalWritingMode() ? localRepaintRect.bottom()
-                                            : localRepaintRect.right()) +
-        os;
+    int after = (style()->isHorizontalWritingMode() ? localRepaintRect.maxY()
+                                                    : localRepaintRect.maxX()) +
+                os;
     endrow = std::lower_bound(m_rowPos.begin(), m_rowPos.end(), after) -
              m_rowPos.begin();
     if (endrow == m_rowPos.size())
@@ -1093,8 +1092,8 @@ void RenderTableSection::paintObject(PaintInfo& paintInfo, int tx, int ty) {
         (startcol > 0 && (columnPos[startcol] > start)))
       --startcol;
 
-    int end = (style()->isHorizontalWritingMode() ? localRepaintRect.right()
-                                                  : localRepaintRect.bottom()) +
+    int end = (style()->isHorizontalWritingMode() ? localRepaintRect.maxX()
+                                                  : localRepaintRect.maxY()) +
               os;
     endcol = std::lower_bound(columnPos.begin(), columnPos.end(), end) -
              columnPos.begin();

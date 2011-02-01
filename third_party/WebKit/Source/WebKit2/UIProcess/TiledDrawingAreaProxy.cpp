@@ -254,17 +254,17 @@ void TiledDrawingAreaProxy::invalidate(const IntRect& contentsDirtyRect) {
   IntRect dirtyRect(mapFromContents(contentsDirtyRect));
 
   TiledDrawingAreaTile::Coordinate topLeft =
-      tileCoordinateForPoint(dirtyRect.topLeft());
+      tileCoordinateForPoint(dirtyRect.location());
   TiledDrawingAreaTile::Coordinate bottomRight =
-      tileCoordinateForPoint(dirtyRect.bottomRight());
+      tileCoordinateForPoint(IntPoint(dirtyRect.maxX(), dirtyRect.maxY()));
 
   IntRect coverRect = calculateCoverRect(m_previousVisibleRect);
 
   Vector<TiledDrawingAreaTile::Coordinate> tilesToRemove;
 
-  for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
+  for (unsigned yCoordinate = topLeft.y(); yCoordinate < bottomRight.y();
        ++yCoordinate) {
-    for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
+    for (unsigned xCoordinate = topLeft.x(); xCoordinate < bottomRight.x();
          ++xCoordinate) {
       RefPtr<TiledDrawingAreaTile> currentTile =
           tileAt(TiledDrawingAreaTile::Coordinate(xCoordinate, yCoordinate));
@@ -358,13 +358,13 @@ bool TiledDrawingAreaProxy::paint(const IntRect& rect,
   IntRect dirtyRect = mapFromContents(rect);
 
   TiledDrawingAreaTile::Coordinate topLeft =
-      tileCoordinateForPoint(dirtyRect.topLeft());
+      tileCoordinateForPoint(dirtyRect.location());
   TiledDrawingAreaTile::Coordinate bottomRight =
-      tileCoordinateForPoint(dirtyRect.bottomRight());
+      tileCoordinateForPoint(IntPoint(dirtyRect.maxX(), dirtyRect.maxY()));
 
-  for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
+  for (unsigned yCoordinate = topLeft.y(); yCoordinate < bottomRight.y();
        ++yCoordinate) {
-    for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
+    for (unsigned xCoordinate = topLeft.x(); xCoordinate < bottomRight.x();
          ++xCoordinate) {
       TiledDrawingAreaTile::Coordinate currentCoordinate(xCoordinate,
                                                          yCoordinate);
@@ -463,12 +463,12 @@ void TiledDrawingAreaProxy::createTiles() {
   unsigned requiredTileCount = 0;
   bool hasVisibleCheckers = false;
   TiledDrawingAreaTile::Coordinate topLeft =
-      tileCoordinateForPoint(coverRect.topLeft());
+      tileCoordinateForPoint(dirtyRect.location());
   TiledDrawingAreaTile::Coordinate bottomRight =
-      tileCoordinateForPoint(coverRect.bottomRight());
-  for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
+      tileCoordinateForPoint(IntPoint(dirtyRect.maxX(), dirtyRect.maxY()));
+  for (unsigned yCoordinate = topLeft.y(); yCoordinate < bottomRight.y();
        ++yCoordinate) {
-    for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
+    for (unsigned xCoordinate = topLeft.x(); xCoordinate < bottomRight.x();
          ++xCoordinate) {
       TiledDrawingAreaTile::Coordinate currentCoordinate(xCoordinate,
                                                          yCoordinate);

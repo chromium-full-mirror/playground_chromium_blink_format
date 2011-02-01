@@ -93,6 +93,8 @@ class FloatRect {
 
   float x() const { return m_location.x(); }
   float y() const { return m_location.y(); }
+  float maxX() const { return x() + width(); }
+  float maxY() const { return y() + height(); }
   float width() const { return m_size.width(); }
   float height() const { return m_size.height(); }
 
@@ -126,7 +128,7 @@ class FloatRect {
   // is really checking for containment of 1x1 rect, but that doesn't make sense
   // with floats.
   bool contains(float px, float py) const {
-    return px >= x() && px <= right() && py >= y() && py <= bottom();
+    return px >= x() && px <= maxX() && py >= y() && py <= maxY();
   }
   bool contains(const FloatPoint& point) const {
     return contains(point.x(), point.y());

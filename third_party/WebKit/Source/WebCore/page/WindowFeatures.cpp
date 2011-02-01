@@ -200,10 +200,10 @@ WindowFeatures::WindowFeatures(const String& dialogFeaturesString,
       450);  // default here came from frame size of dialog in MacIE
 
   x = floatFeature(features, "dialogleft", screenAvailableRect.x(),
-                   screenAvailableRect.right() - width, -1);
+                   screenAvailableRect.maxX() - width, -1);
   xSet = x > 0;
   y = floatFeature(features, "dialogtop", screenAvailableRect.y(),
-                   screenAvailableRect.bottom() - height, -1);
+                   screenAvailableRect.maxY() - height, -1);
   ySet = y > 0;
 
   if (boolFeature(features, "center", true)) {
