@@ -26,6 +26,8 @@
 
 namespace WebCore {
 
+class ShadowBlockElement;
+
 class HTMLProgressElement : public HTMLFormControlElement {
  public:
   static PassRefPtr<HTMLProgressElement> create(const QualifiedName&,
@@ -40,6 +42,8 @@ class HTMLProgressElement : public HTMLFormControlElement {
 
   double position() const;
 
+  ShadowBlockElement* valuePart();
+
  private:
   HTMLProgressElement(const QualifiedName&, Document*, HTMLFormElement*);
 
@@ -52,6 +56,9 @@ class HTMLProgressElement : public HTMLFormControlElement {
   virtual void parseMappedAttribute(Attribute*);
 
   virtual void attach();
+
+  void didElementStateChange();
+  void createShadowSubtreeIfNeeded();
 };
 
 }  // namespace
