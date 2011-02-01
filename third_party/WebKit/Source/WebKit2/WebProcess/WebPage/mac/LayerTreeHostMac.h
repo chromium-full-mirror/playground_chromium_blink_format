@@ -46,6 +46,7 @@ class LayerTreeHostMac : public LayerTreeHost {
       CFRunLoopActivity,
       void*);
   void flushPendingLayerChangesRunLoopObserverCallback();
+  bool flushPendingLayerChanges();
 
   RetainPtr<CFRunLoopObserverRef> m_flushPendingLayerChangesRunLoopObserver;
 };
