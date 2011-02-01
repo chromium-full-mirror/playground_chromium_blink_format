@@ -1276,6 +1276,38 @@ static bool executeRemoveFormat(Frame* frame,
   return true;
 }
 
+static bool executeScrollPageBackward(Frame* frame,
+                                      Event*,
+                                      EditorCommandSource,
+                                      const String&) {
+  return frame->eventHandler()->logicalScrollRecursively(
+      ScrollBlockDirectionBackward, ScrollByPage);
+}
+
+static bool executeScrollPageForward(Frame* frame,
+                                     Event*,
+                                     EditorCommandSource,
+                                     const String&) {
+  return frame->eventHandler()->logicalScrollRecursively(
+      ScrollBlockDirectionForward, ScrollByPage);
+}
+
+static bool executeScrollToBeginningOfDocument(Frame* frame,
+                                               Event*,
+                                               EditorCommandSource,
+                                               const String&) {
+  return frame->eventHandler()->logicalScrollRecursively(
+      ScrollBlockDirectionBackward, ScrollByDocument);
+}
+
+static bool executeScrollToEndOfDocument(Frame* frame,
+                                         Event*,
+                                         EditorCommandSource,
+                                         const String&) {
+  return frame->eventHandler()->logicalScrollRecursively(
+      ScrollBlockDirectionForward, ScrollByDocument);
+}
+
 static bool executeSelectAll(Frame* frame,
                              Event*,
                              EditorCommandSource,
@@ -2165,6 +2197,19 @@ static const CommandMap& createCommandMap() {
     {"RemoveFormat",
      {executeRemoveFormat, supported, enabledRangeInEditableText, stateNone,
       valueNull, notTextInsertion, doNotAllowExecutionWhenDisabled}},
+    {"ScrollPageBackward",
+     {executeScrollPageBackward, supportedFromMenuOrKeyBinding, enabled,
+      stateNone, valueNull, notTextInsertion, doNotAllowExecutionWhenDisabled}},
+    {"ScrollPageForward",
+     {executeScrollPageForward, supportedFromMenuOrKeyBinding, enabled,
+      stateNone, valueNull, notTextInsertion, doNotAllowExecutionWhenDisabled}},
+    {"ScrollToBeginningOfDocument",
+     {executeScrollToBeginningOfDocument, supportedFromMenuOrKeyBinding,
+      enabled, stateNone, valueNull, notTextInsertion,
+      doNotAllowExecutionWhenDisabled}},
+    {"ScrollToEndOfDocument",
+     {executeScrollToEndOfDocument, supportedFromMenuOrKeyBinding, enabled,
+      stateNone, valueNull, notTextInsertion, doNotAllowExecutionWhenDisabled}},
     {"SelectAll",
      {executeSelectAll, supported, enabled, stateNone, valueNull,
       notTextInsertion, doNotAllowExecutionWhenDisabled}},
