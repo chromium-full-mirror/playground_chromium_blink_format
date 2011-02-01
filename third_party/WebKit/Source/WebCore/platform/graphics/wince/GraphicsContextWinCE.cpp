@@ -520,7 +520,7 @@ TransparentLayerDC::TransparentLayerDC(GraphicsContextPlatformPrivate* data,
       m_rotation.m_postShiftY -= m_origRect.y();
 
       FloatPoint topLeft = m_data->m_transform.mapPoint(
-          FloatPoint(rectBeforeTransform->topLeft()));
+          FloatPoint(rectBeforeTransform->location()));
       FloatPoint topRight(rectBeforeTransform->right() - 1,
                           rectBeforeTransform->y());
       topRight = m_data->m_transform.mapPoint(topRight);
