@@ -240,7 +240,7 @@ void TiledBackingStore::createTiles() {
   unsigned requiredTileCount = 0;
   Tile::Coordinate topLeft = tileCoordinateForPoint(coverRect.location());
   Tile::Coordinate bottomRight =
-      tileCoordinateForPoint(IntPoint(coverRect.maxX(), dirtyRect.maxY()));
+      tileCoordinateForPoint(IntPoint(coverRect.maxX(), coverRect.maxY()));
   for (unsigned yCoordinate = topLeft.y(); yCoordinate < bottomRight.y();
        ++yCoordinate) {
     for (unsigned xCoordinate = topLeft.x(); xCoordinate < bottomRight.x();
