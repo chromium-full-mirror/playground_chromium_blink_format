@@ -181,6 +181,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   }
   void setDrawsTransparentBackground(bool);
 
+  void viewWillStartLiveResize();
+  void viewWillEndLiveResize();
+
   void setInitialFocus(bool);
   void setWindowResizerSize(const WebCore::IntSize&);
 

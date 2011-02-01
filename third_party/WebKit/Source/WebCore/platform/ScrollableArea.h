@@ -65,6 +65,8 @@ class ScrollableArea {
     m_constrainsScrollingToContentEdge = constrainsScrollingToContentEdge;
   }
 
+  ScrollAnimator* scrollAnimator() const { return m_scrollAnimator.get(); }
+
   virtual int scrollSize(ScrollbarOrientation) const = 0;
   virtual int scrollPosition(Scrollbar*) const = 0;
   virtual void invalidateScrollbarRect(Scrollbar*, const IntRect&) = 0;
@@ -133,11 +135,16 @@ class ScrollableArea {
     ASSERT_NOT_REACHED();
     return IntSize();
   }
-
   virtual IntSize overhangAmount() const {
     ASSERT_NOT_REACHED();
     return IntSize();
   }
+
+  virtual IntPoint currentMousePosition() const { return IntPoint(); }
+
+  virtual bool inLiveResize() const { return m_inLiveResize; }
+  virtual void willStartLiveResize();
+  virtual void willEndLiveResize();
 
  private:
   // NOTE: Only called from the ScrollAnimator.
@@ -146,6 +153,8 @@ class ScrollableArea {
 
   OwnPtr<ScrollAnimator> m_scrollAnimator;
   bool m_constrainsScrollingToContentEdge;
+
+  bool m_inLiveResize;
 };
 
 }  // namespace WebCore

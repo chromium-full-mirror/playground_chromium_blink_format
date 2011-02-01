@@ -41,7 +41,8 @@ namespace WebCore {
 
 ScrollableArea::ScrollableArea()
     : m_scrollAnimator(ScrollAnimator::create(this)),
-      m_constrainsScrollingToContentEdge(true) {}
+      m_constrainsScrollingToContentEdge(true),
+      m_inLiveResize(false) {}
 
 ScrollableArea::~ScrollableArea() {}
 
@@ -126,6 +127,20 @@ void ScrollableArea::setScrollOffsetFromAnimation(const IntPoint& offset) {
     horizontalScrollbar->offsetDidChange();
   if (Scrollbar* verticalScrollbar = this->verticalScrollbar())
     verticalScrollbar->offsetDidChange();
+}
+
+void ScrollableArea::willStartLiveResize() {
+  if (m_inLiveResize)
+    return;
+  m_inLiveResize = true;
+  scrollAnimator()->willStartLiveResize();
+}
+
+void ScrollableArea::willEndLiveResize() {
+  if (!m_inLiveResize)
+    return;
+  m_inLiveResize = false;
+  scrollAnimator()->willEndLiveResize();
 }
 
 }  // namespace WebCore
