@@ -1141,20 +1141,23 @@ void ScrollView::removePanScrollIcon() {
       true /*immediate*/);
 }
 
-void ScrollView::setScrollOrigin(const IntPoint& origin, bool updatePosition) {
+void ScrollView::setScrollOrigin(const IntPoint& origin,
+                                 bool updatePositionAtAll,
+                                 bool updatePositionSynchronously) {
   if (m_scrollOrigin == origin)
     return;
 
   m_scrollOrigin = origin;
 
   if (platformWidget()) {
-    platformSetScrollOrigin(origin, updatePosition);
+    platformSetScrollOrigin(origin, updatePositionAtAll,
+                            updatePositionSynchronously);
     return;
   }
 
   // Update if the scroll origin changes, since our position will be different
   // if the content size did not change.
-  if (updatePosition)
+  if (updatePositionAtAll && updatePositionSynchronously)
     updateScrollbars(scrollOffset());
 }
 
@@ -1178,8 +1181,9 @@ void ScrollView::platformRemoveChild(Widget*) {}
 
 void ScrollView::platformSetScrollbarsSuppressed(bool) {}
 
-void ScrollView::platformSetScrollOrigin(const IntPoint&, bool updatePosition) {
-}
+void ScrollView::platformSetScrollOrigin(const IntPoint&,
+                                         bool updatePositionAtAll,
+                                         bool updatePositionSynchronously) {}
 
 #endif
 
