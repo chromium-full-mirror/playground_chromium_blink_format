@@ -93,6 +93,12 @@ class WebInputElement : public WebFormControlElement {
 #endif
 };
 
+WEBKIT_API WebInputElement* toWebInputElement(WebElement*);
+
+inline const WebInputElement* toWebInputElement(const WebElement* element) {
+  return toWebInputElement(const_cast<WebElement*>(element));
+}
+
 }  // namespace WebKit
 
 #endif
