@@ -88,12 +88,13 @@ void SVGFilterPrimitiveStandardAttributes::parseMappedAttribute(
     return SVGStyledElement::parseMappedAttribute(attr);
 }
 
-void SVGFilterPrimitiveStandardAttributes::setFilterEffectAttribute(
+bool SVGFilterPrimitiveStandardAttributes::setFilterEffectAttribute(
     FilterEffect*,
     const QualifiedName&) {
   // When all filters support this method, it will be changed to a pure virtual
   // method.
   ASSERT_NOT_REACHED();
+  return false;
 }
 
 void SVGFilterPrimitiveStandardAttributes::svgAttributeChanged(

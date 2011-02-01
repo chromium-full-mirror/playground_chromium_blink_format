@@ -68,6 +68,17 @@ class LightSource : public RefCounted<LightSource> {
   // standard
   virtual void updatePaintingData(PaintingData&, int x, int y, float z) = 0;
 
+  bool setAzimuth(float);
+  bool setElevation(float);
+  bool setX(float);
+  bool setY(float);
+  bool setZ(float);
+  bool setPointsAtX(float);
+  bool setPointsAtY(float);
+  bool setPointsAtZ(float);
+  bool setSpecularExponent(float);
+  bool setLimitingConeAngle(float);
+
  private:
   LightType m_type;
 };

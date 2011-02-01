@@ -35,6 +35,9 @@ class PointLightSource : public LightSource {
   }
 
   const FloatPoint3D& position() const { return m_position; }
+  bool setX(float);
+  bool setY(float);
+  bool setZ(float);
 
   virtual void initPaintingData(PaintingData&);
   virtual void updatePaintingData(PaintingData&, int x, int y, float z);
