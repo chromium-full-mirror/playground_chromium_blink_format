@@ -15,8 +15,7 @@
  *
  *  You should have received a copy of the GNU Lesser General Public
  *  License along with this library; if not, write to the Free Software
- *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301
- * USA
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
 #include "config.h"
@@ -33,86 +32,94 @@ namespace WebCore {
 static bool cookiesInitialized;
 static SoupCookieJar* cookieJar;
 
-SoupCookieJar* defaultCookieJar() {
-  if (!cookiesInitialized) {
+SoupCookieJar* defaultCookieJar()
+{
+    if (!cookiesInitialized) {
+        cookiesInitialized = true;
+
+        cookieJar = soup_cookie_jar_new();
+        soup_cookie_jar_set_accept_policy(cookieJar, SOUP_COOKIE_JAR_ACCEPT_NO_THIRD_PARTY);
+    }
+
+    return cookieJar;
+}
+
+void setDefaultCookieJar(SoupCookieJar* jar)
+{
     cookiesInitialized = true;
 
-    cookieJar = soup_cookie_jar_new();
-    soup_cookie_jar_set_accept_policy(cookieJar,
-                                      SOUP_COOKIE_JAR_ACCEPT_NO_THIRD_PARTY);
-  }
+    if (cookieJar)
+        g_object_unref(cookieJar);
 
-  return cookieJar;
+    cookieJar = jar;
+
+    if (cookieJar)
+        g_object_ref(cookieJar);
 }
 
-void setDefaultCookieJar(SoupCookieJar* jar) {
-  cookiesInitialized = true;
+void setCookies(Document* document, const KURL& url, const String& value)
+{
+    SoupCookieJar* jar = defaultCookieJar();
+    if (!jar)
+        return;
 
-  if (cookieJar)
-    g_object_unref(cookieJar);
+    GOwnPtr<SoupURI> origin(soup_uri_new(url.string().utf8().data()));
 
-  cookieJar = jar;
+    GOwnPtr<SoupURI> firstParty(soup_uri_new(document->firstPartyForCookies().string().utf8().data()));
 
-  if (cookieJar)
-    g_object_ref(cookieJar);
+    soup_cookie_jar_set_cookie_with_first_party(jar,
+                                                origin.get(),
+                                                firstParty.get(),
+                                                value.utf8().data());
 }
 
-void setCookies(Document* document, const KURL& url, const String& value) {
-  SoupCookieJar* jar = defaultCookieJar();
-  if (!jar)
-    return;
+String cookies(const Document* /*document*/, const KURL& url)
+{
+    SoupCookieJar* jar = defaultCookieJar();
+    if (!jar)
+        return String();
 
-  GOwnPtr<SoupURI> origin(soup_uri_new(url.string().utf8().data()));
+    SoupURI* uri = soup_uri_new(url.string().utf8().data());
+    char* cookies = soup_cookie_jar_get_cookies(jar, uri, FALSE);
+    soup_uri_free(uri);
 
-  GOwnPtr<SoupURI> firstParty(
-      soup_uri_new(document->firstPartyForCookies().string().utf8().data()));
+    String result(String::fromUTF8(cookies));
+    g_free(cookies);
 
-  soup_cookie_jar_set_cookie_with_first_party(
-      jar, origin.get(), firstParty.get(), value.utf8().data());
+    return result;
 }
 
-String cookies(const Document* /*document*/, const KURL& url) {
-  SoupCookieJar* jar = defaultCookieJar();
-  if (!jar)
-    return String();
+String cookieRequestHeaderFieldValue(const Document* /*document*/, const KURL& url)
+{
+    SoupCookieJar* jar = defaultCookieJar();
+    if (!jar)
+        return String();
 
-  SoupURI* uri = soup_uri_new(url.string().utf8().data());
-  char* cookies = soup_cookie_jar_get_cookies(jar, uri, FALSE);
-  soup_uri_free(uri);
+    SoupURI* uri = soup_uri_new(url.string().utf8().data());
+    char* cookies = soup_cookie_jar_get_cookies(jar, uri, TRUE);
+    soup_uri_free(uri);
 
-  String result(String::fromUTF8(cookies));
-  g_free(cookies);
+    String result(String::fromUTF8(cookies));
+    g_free(cookies);
 
-  return result;
+    return result;
 }
 
-String cookieRequestHeaderFieldValue(const Document* /*document*/,
-                                     const KURL& url) {
-  SoupCookieJar* jar = defaultCookieJar();
-  if (!jar)
-    return String();
-
-  SoupURI* uri = soup_uri_new(url.string().utf8().data());
-  char* cookies = soup_cookie_jar_get_cookies(jar, uri, TRUE);
-  soup_uri_free(uri);
-
-  String result(String::fromUTF8(cookies));
-  g_free(cookies);
-
-  return result;
+bool cookiesEnabled(const Document* /*document*/)
+{
+    return defaultCookieJar();
 }
 
-bool cookiesEnabled(const Document* /*document*/) {
-  return defaultCookieJar();
+bool getRawCookies(const Document*, const KURL&, Vector<Cookie>& rawCookies)
+{
+    // FIXME: Not yet implemented
+    rawCookies.clear();
+    return false; // return true when implemented
 }
 
-bool getRawCookies(const Document*, const KURL&, Vector<Cookie>& rawCookies) {
-  // FIXME: Not yet implemented
-  rawCookies.clear();
-  return false;  // return true when implemented
+void deleteCookie(const Document*, const KURL&, const String&)
+{
+    // FIXME: Not yet implemented
 }
 
-void deleteCookie(const Document*, const KURL&, const String&) {
-  // FIXME: Not yet implemented
-}
 }

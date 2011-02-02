@@ -30,9 +30,10 @@
 
 namespace WebCore {
 
-Vector<ProxyServer> proxyServersForURL(const KURL&, const NetworkingContext*) {
-  // FIXME: Implement.
-  return Vector<ProxyServer>();
+Vector<ProxyServer> proxyServersForURL(const KURL&, const NetworkingContext*)
+{
+    // FIXME: Implement.
+    return Vector<ProxyServer>();
 }
 
-}  // namespace WebCore
+} // namespace WebCore

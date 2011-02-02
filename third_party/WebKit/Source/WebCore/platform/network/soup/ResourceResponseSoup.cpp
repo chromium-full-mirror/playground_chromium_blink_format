@@ -32,56 +32,52 @@ using namespace std;
 
 namespace WebCore {
 
-SoupMessage* ResourceResponse::toSoupMessage() const {
-  // This GET here is just because SoupMessage wants it, we dn't really know.
-  SoupMessage* soupMessage =
-      soup_message_new("GET", url().string().utf8().data());
-  if (!soupMessage)
-    return 0;
+SoupMessage* ResourceResponse::toSoupMessage() const
+{
+    // This GET here is just because SoupMessage wants it, we dn't really know.
+    SoupMessage* soupMessage = soup_message_new("GET", url().string().utf8().data());
+    if (!soupMessage)
+        return 0;
 
-  soupMessage->status_code = httpStatusCode();
+    soupMessage->status_code = httpStatusCode();
 
-  const HTTPHeaderMap& headers = httpHeaderFields();
-  SoupMessageHeaders* soupHeaders = soupMessage->response_headers;
-  if (!headers.isEmpty()) {
-    HTTPHeaderMap::const_iterator end = headers.end();
-    for (HTTPHeaderMap::const_iterator it = headers.begin(); it != end; ++it)
-      soup_message_headers_append(soupHeaders, it->first.string().utf8().data(),
-                                  it->second.utf8().data());
-  }
+    const HTTPHeaderMap& headers = httpHeaderFields();
+    SoupMessageHeaders* soupHeaders = soupMessage->response_headers;
+    if (!headers.isEmpty()) {
+        HTTPHeaderMap::const_iterator end = headers.end();
+        for (HTTPHeaderMap::const_iterator it = headers.begin(); it != end; ++it)
+            soup_message_headers_append(soupHeaders, it->first.string().utf8().data(), it->second.utf8().data());
+    }
 
-  soup_message_set_flags(soupMessage, m_soupFlags);
+    soup_message_set_flags(soupMessage, m_soupFlags);
 
-  // Body data is not in the message.
-  return soupMessage;
+    // Body data is not in the message.
+    return soupMessage;
 }
 
-void ResourceResponse::updateFromSoupMessage(SoupMessage* soupMessage) {
-  m_url = soupURIToKURL(soup_message_get_uri(soupMessage));
+void ResourceResponse::updateFromSoupMessage(SoupMessage* soupMessage)
+{
+    m_url = soupURIToKURL(soup_message_get_uri(soupMessage));
 
-  m_httpStatusCode = soupMessage->status_code;
+    m_httpStatusCode = soupMessage->status_code;
 
-  SoupMessageHeadersIter headersIter;
-  const char* headerName;
-  const char* headerValue;
+    SoupMessageHeadersIter headersIter;
+    const char* headerName;
+    const char* headerValue;
 
-  soup_message_headers_iter_init(&headersIter, soupMessage->response_headers);
-  while (
-      soup_message_headers_iter_next(&headersIter, &headerName, &headerValue))
-    m_httpHeaderFields.set(String::fromUTF8(headerName),
-                           String::fromUTF8(headerValue));
+    soup_message_headers_iter_init(&headersIter, soupMessage->response_headers);
+    while (soup_message_headers_iter_next(&headersIter, &headerName, &headerValue))
+        m_httpHeaderFields.set(String::fromUTF8(headerName), String::fromUTF8(headerValue));
 
-  m_soupFlags = soup_message_get_flags(soupMessage);
+    m_soupFlags = soup_message_get_flags(soupMessage);
 
-  String contentType = soup_message_headers_get_one(
-      soupMessage->response_headers, "Content-Type");
-  setMimeType(extractMIMETypeFromMediaType(contentType));
+    String contentType = soup_message_headers_get_one(soupMessage->response_headers, "Content-Type");
+    setMimeType(extractMIMETypeFromMediaType(contentType));
 
-  setTextEncodingName(extractCharsetFromMediaType(contentType));
-  setExpectedContentLength(
-      soup_message_headers_get_content_length(soupMessage->response_headers));
-  setHTTPStatusText(soupMessage->reason_phrase);
-  setSuggestedFilename(filenameFromHTTPContentDisposition(
-      httpHeaderField("Content-Disposition")));
+    setTextEncodingName(extractCharsetFromMediaType(contentType));
+    setExpectedContentLength(soup_message_headers_get_content_length(soupMessage->response_headers));
+    setHTTPStatusText(soupMessage->reason_phrase);
+    setSuggestedFilename(filenameFromHTTPContentDisposition(httpHeaderField("Content-Disposition")));
 }
+
 }

@@ -33,51 +33,45 @@
 namespace WebCore {
 
 class ResourceResponse : public ResourceResponseBase {
- public:
-  ResourceResponse()
-      : ResourceResponseBase(), m_soupFlags(static_cast<SoupMessageFlags>(0)) {}
+public:
+    ResourceResponse()
+        : ResourceResponseBase()
+        , m_soupFlags(static_cast<SoupMessageFlags>(0))
+    {
+    }
 
-  ResourceResponse(const KURL& url,
-                   const String& mimeType,
-                   long long expectedLength,
-                   const String& textEncodingName,
-                   const String& filename)
-      : ResourceResponseBase(url,
-                             mimeType,
-                             expectedLength,
-                             textEncodingName,
-                             filename) {}
+    ResourceResponse(const KURL& url, const String& mimeType, long long expectedLength, const String& textEncodingName, const String& filename)
+        : ResourceResponseBase(url, mimeType, expectedLength, textEncodingName, filename)
+    {
+    }
 
-  ResourceResponse(SoupMessage* soupMessage)
-      : ResourceResponseBase(), m_soupFlags(static_cast<SoupMessageFlags>(0)) {
-    updateFromSoupMessage(soupMessage);
-  }
+    ResourceResponse(SoupMessage* soupMessage)
+        : ResourceResponseBase()
+        , m_soupFlags(static_cast<SoupMessageFlags>(0))
+    {
+        updateFromSoupMessage(soupMessage);
+    }
 
-  SoupMessage* toSoupMessage() const;
-  void updateFromSoupMessage(SoupMessage* soupMessage);
+    SoupMessage* toSoupMessage() const;
+    void updateFromSoupMessage(SoupMessage* soupMessage);
 
-  SoupMessageFlags soupMessageFlags() const { return m_soupFlags; }
-  void setSoupMessageFlags(SoupMessageFlags soupFlags) {
-    m_soupFlags = soupFlags;
-  }
+    SoupMessageFlags soupMessageFlags() const { return m_soupFlags; }
+    void setSoupMessageFlags(SoupMessageFlags soupFlags) { m_soupFlags = soupFlags; }
 
- private:
-  friend class ResourceResponseBase;
+private:
+    friend class ResourceResponseBase;
 
-  SoupMessageFlags m_soupFlags;
+    SoupMessageFlags m_soupFlags;
 
-  void doUpdateResourceResponse() {}
+    void doUpdateResourceResponse() { }
 
-  PassOwnPtr<CrossThreadResourceResponseData> doPlatformCopyData(
-      PassOwnPtr<CrossThreadResourceResponseData> data) const {
-    return data;
-  }
-  void doPlatformAdopt(PassOwnPtr<CrossThreadResourceResponseData>) {}
+    PassOwnPtr<CrossThreadResourceResponseData> doPlatformCopyData(PassOwnPtr<CrossThreadResourceResponseData> data) const { return data; }
+    void doPlatformAdopt(PassOwnPtr<CrossThreadResourceResponseData>) { }
 };
 
-struct CrossThreadResourceResponseData
-    : public CrossThreadResourceResponseDataBase {};
+struct CrossThreadResourceResponseData : public CrossThreadResourceResponseDataBase {
+};
 
-}  // namespace WebCore
+} // namespace WebCore
 
-#endif  // ResourceResponse_h
+#endif // ResourceResponse_h

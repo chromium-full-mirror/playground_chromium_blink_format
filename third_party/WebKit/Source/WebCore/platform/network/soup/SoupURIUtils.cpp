@@ -13,8 +13,7 @@
  *
  *  You should have received a copy of the GNU Lesser General Public
  *  License along with this library; if not, write to the Free Software
- *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301
- * USA
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
 #include "config.h"
@@ -30,14 +29,16 @@ namespace WebCore {
 // soup_uri_to_string, and thus the requests are not properly
 // built. Fixing soup_uri_to_string is a no-no as the maintainer does
 // not want to break compatibility with previous implementations
-KURL soupURIToKURL(SoupURI* soupURI) {
-  GOwnPtr<gchar> urlString(soup_uri_to_string(soupURI, FALSE));
-  KURL url(KURL(), String::fromUTF8(urlString.get()));
+KURL soupURIToKURL(SoupURI* soupURI)
+{
+    GOwnPtr<gchar> urlString(soup_uri_to_string(soupURI, FALSE));
+    KURL url(KURL(), String::fromUTF8(urlString.get()));
 
-  if (!soupURI->password)
+    if (!soupURI->password)
+        return url;
+
+    url.setPass(String::fromUTF8(soupURI->password));
     return url;
-
-  url.setPass(String::fromUTF8(soupURI->password));
-  return url;
 }
+
 }

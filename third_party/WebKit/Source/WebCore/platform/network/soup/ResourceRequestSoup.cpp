@@ -34,90 +34,88 @@ using namespace std;
 
 namespace WebCore {
 
-void ResourceRequest::updateSoupMessage(SoupMessage* soupMessage) const {
-  g_object_set(soupMessage, SOUP_MESSAGE_METHOD, httpMethod().utf8().data(),
-               NULL);
+void ResourceRequest::updateSoupMessage(SoupMessage* soupMessage) const
+{
+    g_object_set(soupMessage, SOUP_MESSAGE_METHOD, httpMethod().utf8().data(), NULL);
 
-  const HTTPHeaderMap& headers = httpHeaderFields();
-  SoupMessageHeaders* soupHeaders = soupMessage->request_headers;
-  if (!headers.isEmpty()) {
-    HTTPHeaderMap::const_iterator end = headers.end();
-    for (HTTPHeaderMap::const_iterator it = headers.begin(); it != end; ++it)
-      soup_message_headers_append(soupHeaders, it->first.string().utf8().data(),
-                                  it->second.utf8().data());
-  }
+    const HTTPHeaderMap& headers = httpHeaderFields();
+    SoupMessageHeaders* soupHeaders = soupMessage->request_headers;
+    if (!headers.isEmpty()) {
+        HTTPHeaderMap::const_iterator end = headers.end();
+        for (HTTPHeaderMap::const_iterator it = headers.begin(); it != end; ++it)
+            soup_message_headers_append(soupHeaders, it->first.string().utf8().data(), it->second.utf8().data());
+    }
 
-  String firstPartyString = firstPartyForCookies().string();
-  if (!firstPartyString.isEmpty()) {
-    GOwnPtr<SoupURI> firstParty(soup_uri_new(firstPartyString.utf8().data()));
-    soup_message_set_first_party(soupMessage, firstParty.get());
-  }
+    String firstPartyString = firstPartyForCookies().string();
+    if (!firstPartyString.isEmpty()) {
+        GOwnPtr<SoupURI> firstParty(soup_uri_new(firstPartyString.utf8().data()));
+        soup_message_set_first_party(soupMessage, firstParty.get());
+    }
 
-  soup_message_set_flags(soupMessage, m_soupFlags);
+    soup_message_set_flags(soupMessage, m_soupFlags);
 }
 
-SoupMessage* ResourceRequest::toSoupMessage() const {
-  SoupMessage* soupMessage = soup_message_new(httpMethod().utf8().data(),
-                                              url().string().utf8().data());
-  if (!soupMessage)
-    return 0;
+SoupMessage* ResourceRequest::toSoupMessage() const
+{
+    SoupMessage* soupMessage = soup_message_new(httpMethod().utf8().data(), url().string().utf8().data());
+    if (!soupMessage)
+        return 0;
 
-  const HTTPHeaderMap& headers = httpHeaderFields();
-  SoupMessageHeaders* soupHeaders = soupMessage->request_headers;
-  if (!headers.isEmpty()) {
-    HTTPHeaderMap::const_iterator end = headers.end();
-    for (HTTPHeaderMap::const_iterator it = headers.begin(); it != end; ++it)
-      soup_message_headers_append(soupHeaders, it->first.string().utf8().data(),
-                                  it->second.utf8().data());
-  }
+    const HTTPHeaderMap& headers = httpHeaderFields();
+    SoupMessageHeaders* soupHeaders = soupMessage->request_headers;
+    if (!headers.isEmpty()) {
+        HTTPHeaderMap::const_iterator end = headers.end();
+        for (HTTPHeaderMap::const_iterator it = headers.begin(); it != end; ++it)
+            soup_message_headers_append(soupHeaders, it->first.string().utf8().data(), it->second.utf8().data());
+    }
 
-  String firstPartyString = firstPartyForCookies().string();
-  if (!firstPartyString.isEmpty()) {
-    GOwnPtr<SoupURI> firstParty(soup_uri_new(firstPartyString.utf8().data()));
-    soup_message_set_first_party(soupMessage, firstParty.get());
-  }
+    String firstPartyString = firstPartyForCookies().string();
+    if (!firstPartyString.isEmpty()) {
+        GOwnPtr<SoupURI> firstParty(soup_uri_new(firstPartyString.utf8().data()));
+        soup_message_set_first_party(soupMessage, firstParty.get());
+    }
 
-  soup_message_set_flags(soupMessage, m_soupFlags);
+    soup_message_set_flags(soupMessage, m_soupFlags);
 
-  // Body data is only handled at ResourceHandleSoup::startHttp for
-  // now; this is because this may not be a good place to go
-  // openning and mmapping files. We should maybe revisit this.
-  return soupMessage;
+    // Body data is only handled at ResourceHandleSoup::startHttp for
+    // now; this is because this may not be a good place to go
+    // openning and mmapping files. We should maybe revisit this.
+    return soupMessage;
 }
 
-void ResourceRequest::updateFromSoupMessage(SoupMessage* soupMessage) {
-  m_url = soupURIToKURL(soup_message_get_uri(soupMessage));
+void ResourceRequest::updateFromSoupMessage(SoupMessage* soupMessage)
+{
+    m_url = soupURIToKURL(soup_message_get_uri(soupMessage));
 
-  m_httpMethod = String::fromUTF8(soupMessage->method);
+    m_httpMethod = String::fromUTF8(soupMessage->method);
 
-  SoupMessageHeadersIter headersIter;
-  const char* headerName;
-  const char* headerValue;
+    SoupMessageHeadersIter headersIter;
+    const char* headerName;
+    const char* headerValue;
 
-  soup_message_headers_iter_init(&headersIter, soupMessage->request_headers);
-  while (
-      soup_message_headers_iter_next(&headersIter, &headerName, &headerValue))
-    m_httpHeaderFields.set(String::fromUTF8(headerName),
-                           String::fromUTF8(headerValue));
+    soup_message_headers_iter_init(&headersIter, soupMessage->request_headers);
+    while (soup_message_headers_iter_next(&headersIter, &headerName, &headerValue))
+        m_httpHeaderFields.set(String::fromUTF8(headerName), String::fromUTF8(headerValue));
 
-  if (soupMessage->request_body->data)
-    m_httpBody = FormData::create(soupMessage->request_body->data,
-                                  soupMessage->request_body->length);
+    if (soupMessage->request_body->data)
+        m_httpBody = FormData::create(soupMessage->request_body->data, soupMessage->request_body->length);
 
-  SoupURI* firstParty = soup_message_get_first_party(soupMessage);
-  if (firstParty)
-    m_firstPartyForCookies = soupURIToKURL(firstParty);
+    SoupURI* firstParty = soup_message_get_first_party(soupMessage);
+    if (firstParty)
+        m_firstPartyForCookies = soupURIToKURL(firstParty);
 
-  m_soupFlags = soup_message_get_flags(soupMessage);
+    m_soupFlags = soup_message_get_flags(soupMessage);
 
-  // FIXME: m_allowCookies should probably be handled here and on
-  // doUpdatePlatformRequest somehow.
+    // FIXME: m_allowCookies should probably be handled here and on
+    // doUpdatePlatformRequest somehow.
 }
 
-unsigned initializeMaximumHTTPConnectionCountPerHost() {
-  // Soup has its own queue control; it wants to have all requests
-  // given to it, so that it is able to look ahead, and schedule
-  // them in a good way.
-  return 10000;
+unsigned initializeMaximumHTTPConnectionCountPerHost()
+{
+    // Soup has its own queue control; it wants to have all requests
+    // given to it, so that it is able to look ahead, and schedule
+    // them in a good way.
+    return 10000;
 }
+
 }

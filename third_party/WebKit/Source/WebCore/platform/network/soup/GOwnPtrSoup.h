@@ -26,8 +26,8 @@ typedef struct _SoupURI SoupURI;
 
 namespace WTF {
 
-template <>
-void freeOwnedGPtr<SoupURI>(SoupURI* ptr);
+template<> void freeOwnedGPtr<SoupURI>(SoupURI* ptr);
+
 }
 
 #endif

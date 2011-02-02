@@ -31,26 +31,21 @@
 namespace WebCore {
 
 class AuthenticationChallenge : public AuthenticationChallengeBase {
- public:
-  AuthenticationChallenge() {}
+public:
+    AuthenticationChallenge()
+    {
+    }
 
-  AuthenticationChallenge(const ProtectionSpace& protectionSpace,
-                          const Credential& proposedCredential,
-                          unsigned previousFailureCount,
-                          const ResourceResponse& response,
-                          const ResourceError& error)
-      : AuthenticationChallengeBase(protectionSpace,
-                                    proposedCredential,
-                                    previousFailureCount,
-                                    response,
-                                    error) {}
+    AuthenticationChallenge(const ProtectionSpace& protectionSpace, const Credential& proposedCredential, unsigned previousFailureCount, const ResourceResponse& response, const ResourceError& error)
+        : AuthenticationChallengeBase(protectionSpace, proposedCredential, previousFailureCount, response, error)
+    {
+    }
 
-  AuthenticationClient* authenticationClient() const {
-    return m_authenticationClient.get();
-  }
+    AuthenticationClient* authenticationClient() const { return m_authenticationClient.get(); }
 
-  RefPtr<AuthenticationClient> m_authenticationClient;
+    RefPtr<AuthenticationClient> m_authenticationClient;
 };
+
 }
 
 #endif
