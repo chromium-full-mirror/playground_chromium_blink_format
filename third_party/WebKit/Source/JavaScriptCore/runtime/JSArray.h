@@ -235,7 +235,7 @@ inline void JSArray::markChildrenDirect(MarkStack& markStack) {
 }
 
 inline void MarkStack::markChildren(JSCell* cell) {
-  ASSERT(Heap::isCellMarked(cell));
+  ASSERT(Heap::isMarked(cell));
   if (!cell->structure()->typeInfo().overridesMarkChildren()) {
 #ifdef NDEBUG
     asObject(cell)->markChildrenDirect(*this);
@@ -275,7 +275,7 @@ inline void MarkStack::drain() {
 
       JSCell* cell;
       if (!value || !value.isCell() ||
-          Heap::checkMarkCell(cell = value.asCell())) {
+          Heap::testAndSetMarked(cell = value.asCell())) {
         if (current.m_values == end) {
           m_markSets.removeLast();
           continue;

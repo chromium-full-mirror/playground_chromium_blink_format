@@ -59,9 +59,9 @@ class Heap {
   static Heap* heap(JSValue);  // 0 for immediate values
   static Heap* heap(JSCell*);
 
-  static bool isCellMarked(const JSCell*);
-  static bool checkMarkCell(const JSCell*);
-  static void markCell(JSCell*);
+  static bool isMarked(const JSCell*);
+  static bool testAndSetMarked(const JSCell*);
+  static void setMarked(JSCell*);
 
   Heap(JSGlobalData*);
   ~Heap();
@@ -150,16 +150,16 @@ class Heap {
   size_t m_extraCost;
 };
 
-inline bool Heap::isCellMarked(const JSCell* cell) {
-  return MarkedSpace::isCellMarked(cell);
+inline bool Heap::isMarked(const JSCell* cell) {
+  return MarkedSpace::isMarked(cell);
 }
 
-inline bool Heap::checkMarkCell(const JSCell* cell) {
-  return MarkedSpace::checkMarkCell(cell);
+inline bool Heap::testAndSetMarked(const JSCell* cell) {
+  return MarkedSpace::testAndSetMarked(cell);
 }
 
-inline void Heap::markCell(JSCell* cell) {
-  MarkedSpace::markCell(cell);
+inline void Heap::setMarked(JSCell* cell) {
+  MarkedSpace::setMarked(cell);
 }
 
 inline bool Heap::contains(void* p) {

@@ -343,7 +343,7 @@ void MarkStack::append(WriteBarrierBase<T>* slot) {
 ALWAYS_INLINE void MarkStack::internalAppend(JSCell* cell) {
   ASSERT(!m_isCheckingForDefaultMarkViolation);
   ASSERT(cell);
-  if (Heap::checkMarkCell(cell))
+  if (Heap::testAndSetMarked(cell))
     return;
   if (cell->structure()->typeInfo().type() >= CompoundType)
     m_values.append(cell);
