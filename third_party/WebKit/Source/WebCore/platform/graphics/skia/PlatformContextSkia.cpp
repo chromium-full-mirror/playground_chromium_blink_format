@@ -259,8 +259,7 @@ void PlatformContextSkia::beginLayerClippedToImage(
   // create the resulting image.
   m_state->m_clip = rect;
   SkRect bounds = {SkFloatToScalar(rect.x()), SkFloatToScalar(rect.y()),
-                   SkFloatToScalar(rect.right()),
-                   SkFloatToScalar(rect.bottom())};
+                   SkFloatToScalar(rect.maxX()), SkFloatToScalar(rect.maxY())};
 
   canvas()->clipRect(bounds);
   canvas()->saveLayerAlpha(

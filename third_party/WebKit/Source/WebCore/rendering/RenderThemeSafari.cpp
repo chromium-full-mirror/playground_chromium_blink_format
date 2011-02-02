@@ -806,7 +806,7 @@ void RenderThemeSafari::paintMenuListButtonGradients(RenderObject* o,
   RetainPtr<CGShadingRef> topShading(
       AdoptCF, CGShadingCreateAxial(
                    cspace, CGPointMake(topGradient.x(), topGradient.y()),
-                   CGPointMake(topGradient.x(), topGradient.bottom()),
+                   CGPointMake(topGradient.x(), topGradient.maxY()),
                    topFunction.get(), false, false));
 
   FloatRect bottomGradient(r.x() + radius, r.y() + r.height() / 2.0f,
@@ -818,7 +818,7 @@ void RenderThemeSafari::paintMenuListButtonGradients(RenderObject* o,
   RetainPtr<CGShadingRef> bottomShading(
       AdoptCF, CGShadingCreateAxial(
                    cspace, CGPointMake(bottomGradient.x(), bottomGradient.y()),
-                   CGPointMake(bottomGradient.x(), bottomGradient.bottom()),
+                   CGPointMake(bottomGradient.x(), bottomGradient.maxY()),
                    bottomFunction.get(), false, false));
 
   struct CGFunctionCallbacks mainCallbacks = {0, MainGradientInterpolate, NULL};
@@ -826,7 +826,7 @@ void RenderThemeSafari::paintMenuListButtonGradients(RenderObject* o,
       AdoptCF, CGFunctionCreate(NULL, 1, NULL, 4, NULL, &mainCallbacks));
   RetainPtr<CGShadingRef> mainShading(
       AdoptCF, CGShadingCreateAxial(cspace, CGPointMake(r.x(), r.y()),
-                                    CGPointMake(r.x(), r.bottom()),
+                                    CGPointMake(r.x(), r.maxY()),
                                     mainFunction.get(), false, false));
 
   RetainPtr<CGShadingRef> leftShading(
@@ -835,8 +835,8 @@ void RenderThemeSafari::paintMenuListButtonGradients(RenderObject* o,
                                     mainFunction.get(), false, false));
 
   RetainPtr<CGShadingRef> rightShading(
-      AdoptCF, CGShadingCreateAxial(cspace, CGPointMake(r.right(), r.y()),
-                                    CGPointMake(r.right() - radius, r.y()),
+      AdoptCF, CGShadingCreateAxial(cspace, CGPointMake(r.maxX(), r.y()),
+                                    CGPointMake(r.maxX() - radius, r.y()),
                                     mainFunction.get(), false, false));
   paintInfo.context->save();
   CGContextClipToRect(context, bound.rect());
@@ -891,7 +891,7 @@ bool RenderThemeSafari::paintMenuListButton(RenderObject* o,
   float centerY = bounds.y() + bounds.height() / 2.0f;
   float arrowHeight = baseArrowHeight * fontScale;
   float arrowWidth = baseArrowWidth * fontScale;
-  float leftEdge = bounds.right() - arrowPaddingRight - arrowWidth;
+  float leftEdge = bounds.maxX() - arrowPaddingRight - arrowWidth;
 
   if (bounds.width() < arrowWidth + arrowPaddingLeft)
     return false;
@@ -924,12 +924,12 @@ bool RenderThemeSafari::paintMenuListButton(RenderObject* o,
   paintInfo.context->setStrokeStyle(SolidStroke);
   paintInfo.context->setStrokeColor(leftSeparatorColor, ColorSpaceDeviceRGB);
   paintInfo.context->drawLine(IntPoint(leftEdgeOfSeparator, bounds.y()),
-                              IntPoint(leftEdgeOfSeparator, bounds.bottom()));
+                              IntPoint(leftEdgeOfSeparator, bounds.maxY()));
 
   paintInfo.context->setStrokeColor(rightSeparatorColor, ColorSpaceDeviceRGB);
   paintInfo.context->drawLine(
       IntPoint(leftEdgeOfSeparator + separatorSpace, bounds.y()),
-      IntPoint(leftEdgeOfSeparator + separatorSpace, bounds.bottom()));
+      IntPoint(leftEdgeOfSeparator + separatorSpace, bounds.maxY()));
 
   paintInfo.context->restore();
   return false;
@@ -1056,13 +1056,13 @@ bool RenderThemeSafari::paintSliderTrack(RenderObject* o,
   RetainPtr<CGShadingRef> mainShading;
   if (o->style()->appearance() == SliderVerticalPart)
     mainShading.adoptCF(CGShadingCreateAxial(
-        cspace, CGPointMake(bounds.rect().x(), bounds.rect().bottom()),
-        CGPointMake(bounds.rect().right(), bounds.rect().bottom()),
+        cspace, CGPointMake(bounds.rect().x(), bounds.rect().maxY()),
+        CGPointMake(bounds.rect().maxX(), bounds.rect().maxY()),
         mainFunction.get(), false, false));
   else
     mainShading.adoptCF(CGShadingCreateAxial(
         cspace, CGPointMake(bounds.rect().x(), bounds.rect().y()),
-        CGPointMake(bounds.rect().x(), bounds.rect().bottom()),
+        CGPointMake(bounds.rect().x(), bounds.rect().maxY()),
         mainFunction.get(), false, false));
 
   paintInfo.context->addRoundedRectClip(bounds);

@@ -39,7 +39,7 @@ FloatRect::FloatRect(const SkRect& r)
     : m_location(r.fLeft, r.fTop), m_size(r.width(), r.height()) {}
 
 FloatRect::operator SkRect() const {
-  SkRect rect = {x(), y(), right(), bottom()};
+  SkRect rect = {x(), y(), maxX(), maxY()};
   return rect;
 }
 

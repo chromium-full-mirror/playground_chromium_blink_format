@@ -457,8 +457,8 @@ void PluginView::updatePluginWidget() {
       rgn = ::CreateRectRgn(0, 0, 0, 0);
       ::SetWindowRgn(platformPluginWidget(), rgn, FALSE);
     } else {
-      rgn = ::CreateRectRgn(m_clipRect.x(), m_clipRect.y(), m_clipRect.right(),
-                            m_clipRect.bottom());
+      rgn = ::CreateRectRgn(m_clipRect.x(), m_clipRect.y(), m_clipRect.maxX(),
+                            m_clipRect.maxY());
       ::SetWindowRgn(platformPluginWidget(), rgn, TRUE);
     }
 
@@ -467,8 +467,8 @@ void PluginView::updatePluginWidget() {
                    m_windowRect.width(), m_windowRect.height(), TRUE);
 
     if (clipToZeroRect) {
-      rgn = ::CreateRectRgn(m_clipRect.x(), m_clipRect.y(), m_clipRect.right(),
-                            m_clipRect.bottom());
+      rgn = ::CreateRectRgn(m_clipRect.x(), m_clipRect.y(), m_clipRect.maxX(),
+                            m_clipRect.maxY());
       ::SetWindowRgn(platformPluginWidget(), rgn, TRUE);
     }
 
@@ -921,7 +921,7 @@ bool PluginView::platformGetValue(NPNVariable variable,
 
 void PluginView::invalidateRect(const IntRect& rect) {
   if (m_isWindowed) {
-    RECT invalidRect = {rect.x(), rect.y(), rect.right(), rect.bottom()};
+    RECT invalidRect = {rect.x(), rect.y(), rect.maxX(), rect.maxY()};
     ::InvalidateRect(platformPluginWidget(), &invalidRect, false);
     return;
   }
@@ -939,7 +939,7 @@ void PluginView::invalidateRect(NPRect* rect) {
             rect->bottom - rect->top);
 
   if (m_isWindowed) {
-    RECT invalidRect = {r.x(), r.y(), r.right(), r.bottom()};
+    RECT invalidRect = {r.x(), r.y(), r.maxX(), r.maxY()};
     InvalidateRect(platformPluginWidget(), &invalidRect, FALSE);
   } else {
     if (m_plugin->quirks().contains(PluginQuirkThrottleInvalidate)) {

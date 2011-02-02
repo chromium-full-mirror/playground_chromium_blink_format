@@ -36,7 +36,7 @@ IntRect::IntRect(const RECT& r)
       m_size(IntSize(r.right - r.left, r.bottom - r.top)) {}
 
 IntRect::operator RECT() const {
-  RECT rect = {x(), y(), right(), bottom()};
+  RECT rect = {x(), y(), maxX(), maxY()};
   return rect;
 }
 }
