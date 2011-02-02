@@ -43,10 +43,7 @@ class CSSProperty;
 class CSSFontFace;
 class CSSFontFaceRule;
 class CSSImageValue;
-class CSSRuleData;
-class CSSRuleDataList;
 class CSSRuleList;
-class CSSRuleSet;
 class CSSSelector;
 class CSSStyleRule;
 class CSSStyleSheet;
@@ -62,6 +59,8 @@ class KeyframeList;
 class KeyframeValue;
 class MediaQueryEvaluator;
 class Node;
+class RuleData;
+class RuleSet;
 class Settings;
 class StyleImage;
 class StyleSheet;
@@ -242,14 +241,14 @@ class CSSStyleSelector {
                          RenderStyle* parentStyle,
                          Element*);
 
-  void addMatchedRule(CSSRuleData* rule) { m_matchedRules.append(rule); }
+  void addMatchedRule(const RuleData* rule) { m_matchedRules.append(rule); }
   void addMatchedDeclaration(CSSMutableStyleDeclaration* decl);
 
-  void matchRules(CSSRuleSet*,
+  void matchRules(RuleSet*,
                   int& firstRuleIndex,
                   int& lastRuleIndex,
                   bool includeEmptyRules);
-  void matchRulesForList(CSSRuleDataList*,
+  void matchRulesForList(const Vector<RuleData>*,
                          int& firstRuleIndex,
                          int& lastRuleIndex,
                          bool includeEmptyRules);
@@ -258,11 +257,11 @@ class CSSStyleSelector {
   template <bool firstPass>
   void applyDeclarations(bool important, int startIndex, int endIndex);
 
-  void matchPageRules(CSSRuleSet*,
+  void matchPageRules(RuleSet*,
                       bool isLeftPage,
                       bool isFirstPage,
                       const String& pageName);
-  void matchPageRulesForList(CSSRuleDataList*,
+  void matchPageRulesForList(const Vector<RuleData>*,
                              bool isLeftPage,
                              bool isFirstPage,
                              const String& pageName);
@@ -271,10 +270,10 @@ class CSSStyleSelector {
   bool isFirstPage(int pageIndex) const;
   String pageName(int pageIndex) const;
 
-  OwnPtr<CSSRuleSet> m_authorStyle;
-  OwnPtr<CSSRuleSet> m_userStyle;
+  OwnPtr<RuleSet> m_authorStyle;
+  OwnPtr<RuleSet> m_userStyle;
 
-  OwnPtr<CSSRuleSet> m_siblingRules;
+  OwnPtr<RuleSet> m_siblingRules;
   HashSet<AtomicStringImpl*> m_idsInRules;
 
   bool m_hasUAAppearance;
@@ -388,7 +387,7 @@ class CSSStyleSelector {
   // A buffer used to hold the set of matched rules for an element, and a
   // temporary buffer used for
   // merge sorting.
-  Vector<CSSRuleData*, 32> m_matchedRules;
+  Vector<const RuleData*, 32> m_matchedRules;
 
   RefPtr<CSSRuleList> m_ruleList;
 
