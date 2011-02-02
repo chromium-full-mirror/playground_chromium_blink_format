@@ -240,6 +240,7 @@ class CodeBlock {
             bool isConstructor);
 
   DeprecatedPtr<JSGlobalObject> m_globalObject;
+  Heap* m_heap;
 
  public:
   virtual ~CodeBlock();
@@ -731,15 +732,10 @@ class GlobalCodeBlock : public CodeBlock {
                   sourceOffset,
                   &m_unsharedSymbolTable,
                   false) {
-    m_globalObject->codeBlocks().add(this);
+    m_heap->codeBlocks().add(this);
   }
 
-  ~GlobalCodeBlock() {
-    if (m_globalObject)
-      m_globalObject->codeBlocks().remove(this);
-  }
-
-  void clearGlobalObject() { m_globalObject = 0; }
+  ~GlobalCodeBlock() { m_heap->codeBlocks().remove(this); }
 
  private:
   SymbolTable m_unsharedSymbolTable;

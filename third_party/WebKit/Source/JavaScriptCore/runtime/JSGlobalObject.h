@@ -134,7 +134,6 @@ class JSGlobalObject : public JSVariableObject {
 
     RefPtr<JSGlobalData> globalData;
 
-    HashSet<GlobalCodeBlock*> codeBlocks;
     WeakMapSet weakMaps;
     WeakRandom weakRandom;
   };
@@ -195,10 +194,6 @@ class JSGlobalObject : public JSVariableObject {
                             const Identifier& propertyName,
                             JSObject* setterFunc,
                             unsigned attributes);
-
-  // Linked list of all global objects that use the same JSGlobalData.
-  JSGlobalObject*& head() { return d()->globalData->head; }
-  JSGlobalObject* next() { return d()->next; }
 
   // The following accessors return pristine values, even if a script
   // replaces the global object's associated property.
@@ -313,8 +308,6 @@ class JSGlobalObject : public JSVariableObject {
   virtual bool allowsAccessFrom(const JSGlobalObject*) const { return true; }
 
   virtual bool isDynamicScope(bool& requiresDynamicChecks) const;
-
-  HashSet<GlobalCodeBlock*>& codeBlocks() { return d()->codeBlocks; }
 
   void copyGlobalsFrom(RegisterFile&);
   void copyGlobalsTo(RegisterFile&);

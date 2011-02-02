@@ -68,6 +68,8 @@ class WeakGCMap {
   // mark bit is not set. This is used, among other things, to retrieve values
   // during the GC mark phase, which begins by clearing all mark bits.
 
+  size_t uncheckedSize() { return m_map.size(); }
+
   MappedType* uncheckedGet(const KeyType& key) const {
     return m_map.get(key).get();
   }

@@ -39,6 +39,7 @@
 #include "SmallStrings.h"
 #include "Terminator.h"
 #include "TimeoutChecker.h"
+#include "WeakGCMap.h"
 #include "WeakRandom.h"
 #include <wtf/BumpPointerAllocator.h>
 #include <wtf/Forward.h>
@@ -73,6 +74,9 @@ class RegExp;
 
 struct HashTable;
 struct Instruction;
+
+typedef WeakGCMap<JSGlobalObject*, JSGlobalObject>
+    GlobalObjectMap;  // FIXME: Would be nice to use a WeakGCSet here.
 
 struct DSTOffsetCache {
   DSTOffsetCache() { reset(); }
@@ -206,7 +210,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 
   HashMap<OpaqueJSClass*, OpaqueJSClassContextData*> opaqueJSClassData;
 
-  JSGlobalObject* head;
+  GlobalObjectMap globalObjects;
   JSGlobalObject* dynamicGlobalObject;
 
   HashSet<JSObject*> stringRecursionCheckVisitedObjects;
