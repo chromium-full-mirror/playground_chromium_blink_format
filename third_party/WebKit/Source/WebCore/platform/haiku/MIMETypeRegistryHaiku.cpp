@@ -31,6 +31,8 @@
 
 #include "PlatformString.h"
 #include <MimeType.h>
+#include <wtf/Assertions.h>
+#include <wtf/MainThread.h>
 #include <wtf/text/CString.h>
 
 namespace WebCore {
@@ -59,6 +61,8 @@ static const ExtensionMap extensionMap[] = {{"bmp", "image/bmp"},
                                             {0, 0}};
 
 String MIMETypeRegistry::getMIMETypeForExtension(const String& ext) {
+  ASSERT(isMainThread());
+
   String str = ext.lower();
 
   // Try WebCore built-in types.

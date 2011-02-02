@@ -28,6 +28,9 @@
 #include "config.h"
 #include "MIMETypeRegistry.h"
 
+#include <wtf/Assertions.h>
+#include <wtf/MainThread.h>
+
 namespace WebCore {
 
 struct ExtensionMap {
@@ -56,6 +59,8 @@ static const ExtensionMap extensionMap[] = {{"bmp", "image/bmp"},
                                             {0, 0}};
 
 String MIMETypeRegistry::getMIMETypeForExtension(const String& ext) {
+  ASSERT(isMainThread());
+
   String s = ext.lower();
   const ExtensionMap* e = extensionMap;
   while (e->extension) {
