@@ -581,7 +581,7 @@ bool RenderThemeGtk::paintMenuList(RenderObject* renderObject,
     cairo_clip(cairoContext);
     gtk_render_line(separatorStyleContext, cairoContext, separatorPosition.x(),
                     separatorPosition.y(), separatorPosition.x(),
-                    innerRect.bottom());
+                    innerRect.maxY());
     cairo_restore(cairoContext);
   }
 
