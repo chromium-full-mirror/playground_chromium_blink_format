@@ -50,7 +50,7 @@ class HTMLEmbedElement : public HTMLPlugInImageElement {
 
   virtual RenderWidget* renderWidgetForJSBindings() const;
 
-  virtual void updateWidget(bool onlyCreateNonNetscapePlugins);
+  virtual void updateWidget(PluginCreationOption);
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 

@@ -172,7 +172,7 @@ class HTMLMediaElement : public HTMLElement,
                             Vector<String>& values);
   virtual void finishParsingChildren();
   void createMediaPlayerProxy();
-  void updateWidget(bool onlyCreateNonNetscapePlugins);
+  void updateWidget(PluginCreationOption);
 #endif
 
   bool hasSingleSecurityOrigin() const {

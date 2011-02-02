@@ -170,7 +170,7 @@ void HTMLPlugInImageElement::updateWidgetIfNecessary() {
       renderEmbeddedObject()->pluginCrashedOrWasMissing())
     return;
 
-  updateWidget(true);
+  updateWidget(CreateOnlyNonNetscapePlugins);
 }
 
 void HTMLPlugInImageElement::finishParsingChildren() {
