@@ -169,7 +169,7 @@ void GIFImageDecoder::clearFrameBufferCache(size_t clearBeforeFrame) {
           (i->disposalMethod() == ImageFrame::DisposeOverwritePrevious));
        --i) {
     if ((i->status() == ImageFrame::FrameComplete) && (i != end))
-      i->clear();
+      i->clearPixelData();
   }
 
   // Now |i| holds the last frame we need to preserve; clear prior frames.
@@ -177,7 +177,7 @@ void GIFImageDecoder::clearFrameBufferCache(size_t clearBeforeFrame) {
        ++j) {
     ASSERT(j->status() != ImageFrame::FramePartial);
     if (j->status() != ImageFrame::FrameEmpty)
-      j->clear();
+      j->clearPixelData();
   }
 }
 
@@ -286,7 +286,7 @@ bool GIFImageDecoder::frameComplete(
   if (!m_currentBufferSawAlpha) {
     // The whole frame was non-transparent, so it's possible that the entire
     // resulting buffer was non-transparent, and we can setHasAlpha(false).
-    if (buffer.rect().contains(IntRect(IntPoint(), scaledSize())))
+    if (buffer.originalFrameRect().contains(IntRect(IntPoint(), scaledSize())))
       buffer.setHasAlpha(false);
     else if (frameIndex) {
       // Tricky case.  This frame does not have alpha only if everywhere
@@ -312,7 +312,8 @@ bool GIFImageDecoder::frameComplete(
       // rect, we know the current frame has no alpha.
       if ((prevBuffer->disposalMethod() ==
            ImageFrame::DisposeOverwriteBgcolor) &&
-          !prevBuffer->hasAlpha() && buffer.rect().contains(prevBuffer->rect()))
+          !prevBuffer->hasAlpha() &&
+          buffer.originalFrameRect().contains(prevBuffer->originalFrameRect()))
         buffer.setHasAlpha(false);
     }
   }
@@ -360,7 +361,7 @@ bool GIFImageDecoder::initFrameBuffer(unsigned frameIndex) {
   int right = lowerBoundScaledX(frameRect.maxX(), left);
   int top = upperBoundScaledY(frameRect.y());
   int bottom = lowerBoundScaledY(frameRect.maxY(), top);
-  buffer->setRect(IntRect(left, top, right - left, bottom - top));
+  buffer->setOriginalFrameRect(IntRect(left, top, right - left, bottom - top));
 
   if (!frameIndex) {
     // This is the first frame, so we're not relying on any previous data.
@@ -391,7 +392,7 @@ bool GIFImageDecoder::initFrameBuffer(unsigned frameIndex) {
     } else {
       // We want to clear the previous frame to transparent, without
       // affecting pixels in the image outside of the frame.
-      const IntRect& prevRect = prevBuffer->rect();
+      const IntRect& prevRect = prevBuffer->originalFrameRect();
       const IntSize& bufferSize = scaledSize();
       if (!frameIndex || prevRect.contains(IntRect(IntPoint(), scaledSize()))) {
         // Clearing the first frame, or a frame the size of the whole

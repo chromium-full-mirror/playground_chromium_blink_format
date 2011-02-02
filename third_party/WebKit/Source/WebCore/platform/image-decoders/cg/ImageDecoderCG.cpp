@@ -74,7 +74,7 @@ bool ImageFrame::setSize(int newWidth, int newHeight) {
       CFDataGetMutableBytePtr(m_backingStore.get()));
   m_size = IntSize(newWidth, newHeight);
 
-  zeroFill();
+  zeroFillPixelData();
   return true;
 }
 
