@@ -259,11 +259,6 @@ class HistoryItem : public RefCounted<HistoryItem> {
   HistoryItem* findTargetItem();
 
   void encodeBackForwardTreeNode(Encoder&) const;
-  static PassRefPtr<HistoryItem> decodeBackForwardTreeNode(
-      const String& urlString,
-      const String& title,
-      const String& originalURLString,
-      Decoder&);
 
   /* When adding new member variables to this class, please notify the Qt team.
    * qt/HistoryItemQt.cpp contains code to serialize history items.
