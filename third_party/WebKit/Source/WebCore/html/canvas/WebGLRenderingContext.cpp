@@ -721,6 +721,10 @@ void WebGLRenderingContext::bufferData(GC3Denum target,
   WebGLBuffer* buffer = validateBufferDataParameters(target, usage);
   if (!buffer)
     return;
+  if (size < 0) {
+    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    return;
+  }
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
     if (!buffer->associateBufferData(size)) {
       m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
@@ -793,6 +797,10 @@ void WebGLRenderingContext::bufferSubData(GC3Denum target,
       validateBufferDataParameters(target, GraphicsContext3D::STATIC_DRAW);
   if (!buffer)
     return;
+  if (offset < 0) {
+    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    return;
+  }
   if (!data)
     return;
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
@@ -817,6 +825,10 @@ void WebGLRenderingContext::bufferSubData(GC3Denum target,
       validateBufferDataParameters(target, GraphicsContext3D::STATIC_DRAW);
   if (!buffer)
     return;
+  if (offset < 0) {
+    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    return;
+  }
   if (!data)
     return;
   if (!isErrorGeneratedOnOutOfBoundsAccesses()) {
