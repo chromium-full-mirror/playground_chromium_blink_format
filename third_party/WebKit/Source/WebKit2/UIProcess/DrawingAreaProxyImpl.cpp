@@ -147,12 +147,12 @@ void DrawingAreaProxyImpl::didSetSize(const UpdateInfo& updateInfo) {
 }
 
 void DrawingAreaProxyImpl::enterAcceleratedCompositingMode(
-    const LayerTreeContext& context) {
-  // FIXME: Implement.
+    const LayerTreeContext& layerTreeContext) {
+  m_webPageProxy->enterAcceleratedCompositingMode(layerTreeContext);
 }
 
 void DrawingAreaProxyImpl::exitAcceleratedCompositingMode() {
-  // FIXME: Implement.
+  m_webPageProxy->exitAcceleratedCompositingMode();
 }
 
 void DrawingAreaProxyImpl::incorporateUpdate(const UpdateInfo& updateInfo) {
