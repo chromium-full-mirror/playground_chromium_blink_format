@@ -195,6 +195,9 @@ class WebView : public APIObject,
   virtual void setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut);
 
 #if USE(ACCELERATED_COMPOSITING)
+  virtual void enterAcceleratedCompositingMode(const LayerTreeContext&);
+  virtual void exitAcceleratedCompositingMode();
+
   virtual void pageDidEnterAcceleratedCompositing();
   virtual void pageDidLeaveAcceleratedCompositing();
   void switchToDrawingAreaTypeIfNecessary(DrawingAreaInfo::Type);
