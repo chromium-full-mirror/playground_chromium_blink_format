@@ -1020,7 +1020,7 @@ void WebViewImpl::doPixelReadbackToCanvas(WebCanvas* canvas,
   notImplemented();
 #endif
   // Compute rect to sample from inverted GPU buffer.
-  IntRect invertRect(rect.x(), bitmapHeight - rect.bottom(), rect.width(),
+  IntRect invertRect(rect.x(), bitmapHeight - rect.maxY(), rect.width(),
                      rect.height());
 
   OwnPtr<ImageBuffer> imageBuffer(ImageBuffer::create(rect.size()));
