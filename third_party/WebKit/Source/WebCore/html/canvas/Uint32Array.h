@@ -51,8 +51,8 @@ class Uint32Array : public IntegralTypedArrayBase<unsigned int> {
     return IntegralTypedArrayBase<unsigned int>::set(index, value);
   }
 
-  PassRefPtr<Uint32Array> subset(int start) const;
-  PassRefPtr<Uint32Array> subset(int start, int end) const;
+  PassRefPtr<Uint32Array> subarray(int start) const;
+  PassRefPtr<Uint32Array> subarray(int start, int end) const;
 
  private:
   Uint32Array(PassRefPtr<ArrayBuffer> buffer,

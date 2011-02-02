@@ -52,12 +52,12 @@ Int8Array::Int8Array(PassRefPtr<ArrayBuffer> buffer,
                      unsigned length)
     : IntegralTypedArrayBase<signed char>(buffer, byteOffset, length) {}
 
-PassRefPtr<Int8Array> Int8Array::subset(int start) const {
-  return subset(start, length());
+PassRefPtr<Int8Array> Int8Array::subarray(int start) const {
+  return subarray(start, length());
 }
 
-PassRefPtr<Int8Array> Int8Array::subset(int start, int end) const {
-  return subsetImpl<Int8Array>(start, end);
+PassRefPtr<Int8Array> Int8Array::subarray(int start, int end) const {
+  return subarrayImpl<Int8Array>(start, end);
 }
 }
 

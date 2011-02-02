@@ -53,12 +53,12 @@ Float32Array::Float32Array(PassRefPtr<ArrayBuffer> buffer,
                            unsigned length)
     : TypedArrayBase<float>(buffer, byteOffset, length) {}
 
-PassRefPtr<Float32Array> Float32Array::subset(int start) const {
-  return subset(start, length());
+PassRefPtr<Float32Array> Float32Array::subarray(int start) const {
+  return subarray(start, length());
 }
 
-PassRefPtr<Float32Array> Float32Array::subset(int start, int end) const {
-  return subsetImpl<Float32Array>(start, end);
+PassRefPtr<Float32Array> Float32Array::subarray(int start, int end) const {
+  return subarrayImpl<Float32Array>(start, end);
 }
 }
 

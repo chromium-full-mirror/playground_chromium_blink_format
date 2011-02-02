@@ -51,8 +51,8 @@ class Uint16Array : public IntegralTypedArrayBase<unsigned short> {
     return IntegralTypedArrayBase<unsigned short>::set(index, value);
   }
 
-  PassRefPtr<Uint16Array> subset(int start) const;
-  PassRefPtr<Uint16Array> subset(int start, int end) const;
+  PassRefPtr<Uint16Array> subarray(int start) const;
+  PassRefPtr<Uint16Array> subarray(int start, int end) const;
 
  private:
   Uint16Array(PassRefPtr<ArrayBuffer> buffer,

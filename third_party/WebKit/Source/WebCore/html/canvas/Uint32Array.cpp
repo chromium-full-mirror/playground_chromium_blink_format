@@ -53,12 +53,12 @@ Uint32Array::Uint32Array(PassRefPtr<ArrayBuffer> buffer,
                          unsigned length)
     : IntegralTypedArrayBase<unsigned int>(buffer, byteOffset, length) {}
 
-PassRefPtr<Uint32Array> Uint32Array::subset(int start) const {
-  return subset(start, length());
+PassRefPtr<Uint32Array> Uint32Array::subarray(int start) const {
+  return subarray(start, length());
 }
 
-PassRefPtr<Uint32Array> Uint32Array::subset(int start, int end) const {
-  return subsetImpl<Uint32Array>(start, end);
+PassRefPtr<Uint32Array> Uint32Array::subarray(int start, int end) const {
+  return subarrayImpl<Uint32Array>(start, end);
 }
 }
 
