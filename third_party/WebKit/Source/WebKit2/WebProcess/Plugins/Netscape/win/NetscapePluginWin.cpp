@@ -127,8 +127,8 @@ void NetscapePlugin::platformGeometryDidChange() {
   OwnPtr<HRGN> clipRegion =
       adoptPtr(::CreateRectRgn(clipRectInPluginWindowCoordinates.x(),
                                clipRectInPluginWindowCoordinates.y(),
-                               clipRectInPluginWindowCoordinates.right(),
-                               clipRectInPluginWindowCoordinates.bottom()));
+                               clipRectInPluginWindowCoordinates.maxX(),
+                               clipRectInPluginWindowCoordinates.maxY()));
   setWindowRegion(m_window, clipRegion.release(), Redraw);
 
   // FIXME: We should only update the size here and let the UI process update
