@@ -318,6 +318,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void drawHeader(WebFrameProxy*, const WebCore::FloatRect&);
   void drawFooter(WebFrameProxy*, const WebCore::FloatRect&);
 
+#if PLATFORM(MAC)
+  void setAutodisplay(bool);
+#endif
+
   void receivedPolicyDecision(WebCore::PolicyAction,
                               WebFrameProxy*,
                               uint64_t listenerID);

@@ -108,6 +108,7 @@ class PageClientImpl : public PageClient {
   virtual void setComplexTextInputEnabled(
       uint64_t pluginComplexTextInputIdentifier,
       bool complexTextInputEnabled);
+  virtual void setAutodisplay(bool);
 
   virtual CGContextRef containingWindowGraphicsContext();
 
