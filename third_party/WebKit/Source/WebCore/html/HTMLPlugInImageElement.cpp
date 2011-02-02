@@ -170,8 +170,6 @@ void HTMLPlugInImageElement::updateWidgetIfNecessary() {
       renderEmbeddedObject()->pluginCrashedOrWasMissing())
     return;
 
-  // True indicates that this code path should only create non-netscape plugins
-  // (no clue why).
   updateWidget(true);
 }
 
