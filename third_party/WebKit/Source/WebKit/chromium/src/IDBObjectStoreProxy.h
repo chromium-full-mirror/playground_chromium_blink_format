@@ -55,7 +55,7 @@ class IDBObjectStoreProxy : public IDBObjectStoreBackendInterface {
                    ExceptionCode&);
   virtual void put(PassRefPtr<SerializedScriptValue>,
                    PassRefPtr<IDBKey>,
-                   bool addOnly,
+                   PutMode,
                    PassRefPtr<IDBCallbacks>,
                    IDBTransactionBackendInterface*,
                    ExceptionCode&);

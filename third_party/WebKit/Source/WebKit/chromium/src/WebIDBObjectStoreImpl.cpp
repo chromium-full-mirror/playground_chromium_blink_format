@@ -70,12 +70,14 @@ void WebIDBObjectStoreImpl::get(const WebIDBKey& key,
 
 void WebIDBObjectStoreImpl::put(const WebSerializedScriptValue& value,
                                 const WebIDBKey& key,
-                                bool addOnly,
+                                PutMode putMode,
                                 WebIDBCallbacks* callbacks,
                                 const WebIDBTransaction& transaction,
                                 WebExceptionCode& ec) {
-  m_objectStore->put(value, key, addOnly, IDBCallbacksProxy::create(callbacks),
-                     transaction.getIDBTransactionBackendInterface(), ec);
+  m_objectStore->put(
+      value, key, static_cast<IDBObjectStoreBackendInterface::PutMode>(putMode),
+      IDBCallbacksProxy::create(callbacks),
+      transaction.getIDBTransactionBackendInterface(), ec);
 }
 
 void WebIDBObjectStoreImpl::deleteFunction(const WebIDBKey& key,

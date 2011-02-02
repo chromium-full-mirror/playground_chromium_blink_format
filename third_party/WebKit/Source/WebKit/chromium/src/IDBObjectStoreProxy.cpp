@@ -81,7 +81,7 @@ void IDBObjectStoreProxy::get(PassRefPtr<IDBKey> key,
 
 void IDBObjectStoreProxy::put(PassRefPtr<SerializedScriptValue> value,
                               PassRefPtr<IDBKey> key,
-                              bool addOnly,
+                              PutMode putMode,
                               PassRefPtr<IDBCallbacks> callbacks,
                               IDBTransactionBackendInterface* transaction,
                               ExceptionCode& ec) {
@@ -90,9 +90,10 @@ void IDBObjectStoreProxy::put(PassRefPtr<SerializedScriptValue> value,
   // all implementations of IDB interfaces are proxy objects.
   IDBTransactionBackendProxy* transactionProxy =
       static_cast<IDBTransactionBackendProxy*>(transaction);
-  m_webIDBObjectStore->put(value, key, addOnly,
-                           new WebIDBCallbacksImpl(callbacks),
-                           *transactionProxy->getWebIDBTransaction(), ec);
+  m_webIDBObjectStore->put(
+      value, key, static_cast<WebKit::WebIDBObjectStore::PutMode>(putMode),
+      new WebIDBCallbacksImpl(callbacks),
+      *transactionProxy->getWebIDBTransaction(), ec);
 }
 
 void IDBObjectStoreProxy::deleteFunction(
