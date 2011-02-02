@@ -65,6 +65,8 @@ DEFINE_STATIC_GETTER(CFStringRef,
 CFDictionaryRef WebBackForwardList::createCFDictionaryRepresentation(
     WebPageProxy::WebPageProxySessionStateFilterCallback filter,
     void* context) const {
+  ASSERT(m_current == NoCurrentItemIndex || m_current < m_entries.size());
+
   RetainPtr<CFNumberRef> currentIndex(
       AdoptCF, CFNumberCreate(0, kCFNumberIntType, &m_current));
   RetainPtr<CFMutableArrayRef> entries(
@@ -200,6 +202,9 @@ bool WebBackForwardList::restoreFromCFDictionaryRepresentation(
 
   m_current = currentIndex;
   m_entries = newEntries;
+
+  ASSERT(m_current == NoCurrentItemIndex || m_current < m_entries.size());
+
   return true;
 }
 

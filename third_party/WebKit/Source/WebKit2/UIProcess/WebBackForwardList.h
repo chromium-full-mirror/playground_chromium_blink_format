@@ -85,6 +85,8 @@ class WebBackForwardList : public APIObject {
 #endif
 
  private:
+  static const unsigned NoCurrentItemIndex = UINT_MAX;
+
   WebBackForwardList(WebPageProxy*);
 
   virtual Type type() const { return APIType; }
