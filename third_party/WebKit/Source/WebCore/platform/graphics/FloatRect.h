@@ -105,11 +105,6 @@ class FloatRect {
 
   bool isEmpty() const { return m_size.isEmpty(); }
 
-  float left() const { return x(); }
-  float right() const { return x() + width(); }
-  float top() const { return y(); }
-  float bottom() const { return y() + height(); }
-
   FloatPoint center() const {
     return FloatPoint(x() + width() / 2, y() + height() / 2);
   }
