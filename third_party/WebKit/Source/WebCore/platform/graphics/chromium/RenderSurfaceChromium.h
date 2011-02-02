@@ -57,6 +57,11 @@ class RenderSurfaceChromium {
   }
   IntRect contentRect() const { return m_contentRect; }
 
+  // Returns the rect that encloses the RenderSurface including any reflection.
+  FloatRect drawableContentRect() const;
+
+  TransformationMatrix drawTransform() const { return m_drawTransform; }
+
   // Stores values that are shared between instances of this class that are
   // associated with the same LayerRendererChromium (and hence the same GL
   // context).
@@ -97,6 +102,8 @@ class RenderSurfaceChromium {
 
  private:
   LayerRendererChromium* layerRenderer();
+  void drawSurface(LayerChromium* maskLayer,
+                   const TransformationMatrix& drawTransform);
 
   LayerChromium* m_owningLayer;
   LayerChromium* m_maskLayer;
@@ -106,6 +113,7 @@ class RenderSurfaceChromium {
   OwnPtr<LayerTexture> m_contentsTexture;
   float m_drawOpacity;
   TransformationMatrix m_drawTransform;
+  TransformationMatrix m_replicaDrawTransform;
   TransformationMatrix m_originTransform;
   IntRect m_scissorRect;
   Vector<LayerChromium*> m_layerList;

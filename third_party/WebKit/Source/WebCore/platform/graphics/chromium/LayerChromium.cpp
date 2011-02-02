@@ -170,7 +170,8 @@ LayerChromium::LayerChromium(GraphicsLayerChromium* owner)
       m_needsDisplayOnBoundsChange(false),
       m_drawDepth(0),
       m_layerRenderer(0),
-      m_renderSurface(0) {}
+      m_renderSurface(0),
+      m_replicaLayer(0) {}
 
 LayerChromium::~LayerChromium() {
   // Our superlayer should be holding a reference to us so there should be no
