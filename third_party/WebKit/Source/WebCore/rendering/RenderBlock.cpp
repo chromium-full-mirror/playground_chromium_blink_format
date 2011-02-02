@@ -1599,8 +1599,8 @@ void RenderBlock::addOverflowFromFloats() {
   for (; (r = it.current()); ++it) {
     if (r->m_isDescendant)
       addOverflowFromChild(r->m_renderer,
-                           IntSize(leftForFloatIncludingMargin(r),
-                                   topForFloatIncludingMargin(r)));
+                           IntSize(xPositionForFloatIncludingMargin(r),
+                                   yPositionForFloatIncludingMargin(r)));
   }
   return;
 }
@@ -2926,9 +2926,9 @@ IntPoint RenderBlock::flipFloatForWritingMode(const FloatingObject* child,
   if (style()->isHorizontalWritingMode())
     return IntPoint(point.x(), point.y() + height() -
                                    child->renderer()->height() -
-                                   2 * topForFloatIncludingMargin(child));
+                                   2 * yPositionForFloatIncludingMargin(child));
   return IntPoint(point.x() + width() - child->width() -
-                      2 * leftForFloatIncludingMargin(child),
+                      2 * xPositionForFloatIncludingMargin(child),
                   point.y());
 }
 
@@ -2948,8 +2948,10 @@ void RenderBlock::paintFloats(PaintInfo& paintInfo,
       currentPaintInfo.phase =
           preservePhase ? paintInfo.phase : PaintPhaseBlockBackground;
       IntPoint childPoint = flipFloatForWritingMode(
-          r, IntPoint(tx + leftForFloatIncludingMargin(r) - r->m_renderer->x(),
-                      ty + topForFloatIncludingMargin(r) - r->m_renderer->y()));
+          r,
+          IntPoint(
+              tx + xPositionForFloatIncludingMargin(r) - r->m_renderer->x(),
+              ty + yPositionForFloatIncludingMargin(r) - r->m_renderer->y()));
       r->m_renderer->paint(currentPaintInfo, childPoint.x(), childPoint.y());
       if (!preservePhase) {
         currentPaintInfo.phase = PaintPhaseChildBlockBackgrounds;
@@ -3221,8 +3223,8 @@ GapRects RenderBlock::selectionGaps(RenderBlock* rootBlock,
            it.current(); ++it) {
         FloatingObject* r = it.current();
         IntRect floatBox = IntRect(
-            offsetFromRootBlock.width() + leftForFloatIncludingMargin(r),
-            offsetFromRootBlock.height() + topForFloatIncludingMargin(r),
+            offsetFromRootBlock.width() + xPositionForFloatIncludingMargin(r),
+            offsetFromRootBlock.height() + yPositionForFloatIncludingMargin(r),
             r->m_renderer->width(), r->m_renderer->height());
         rootBlock->flipForWritingMode(floatBox);
         floatBox.move(rootBlockPhysicalPosition.x(),
@@ -4281,7 +4283,7 @@ int RenderBlock::addOverhangingFloats(RenderBlock* child,
         int topOffset = style()->isHorizontalWritingMode() ? logicalTopOffset
                                                            : logicalLeftOffset;
         FloatingObject* floatingObj = new FloatingObject(
-            r->type(), IntRect(r->left() - leftOffset, r->top() - topOffset,
+            r->type(), IntRect(r->x() - leftOffset, r->y() - topOffset,
                                r->width(), r->height()));
         floatingObj->m_renderer = r->m_renderer;
 
@@ -4328,9 +4330,9 @@ int RenderBlock::addOverhangingFloats(RenderBlock* child,
       // need to go ahead and add its overflow in to the
       // child now.
       if (r->m_isDescendant)
-        child->addOverflowFromChild(r->m_renderer,
-                                    IntSize(leftForFloatIncludingMargin(r),
-                                            topForFloatIncludingMargin(r)));
+        child->addOverflowFromChild(
+            r->m_renderer, IntSize(xPositionForFloatIncludingMargin(r),
+                                   yPositionForFloatIncludingMargin(r)));
     }
   }
   return lowestFloatLogicalBottom;
@@ -4368,7 +4370,7 @@ void RenderBlock::addIntrudingFloats(RenderBlock* prev,
                                                            : logicalLeftOffset;
 
         FloatingObject* floatingObj = new FloatingObject(
-            r->type(), IntRect(r->left() - leftOffset, r->top() - topOffset,
+            r->type(), IntRect(r->x() - leftOffset, r->y() - topOffset,
                                r->width(), r->height()));
 
         // Applying the child's margin makes no sense in the case where the
@@ -4382,9 +4384,9 @@ void RenderBlock::addIntrudingFloats(RenderBlock* prev,
         // will get applied twice.
         if (prev != parent()) {
           if (style()->isHorizontalWritingMode())
-            floatingObj->setLeft(floatingObj->left() + prev->marginLeft());
+            floatingObj->setX(floatingObj->x() + prev->marginLeft());
           else
-            floatingObj->setTop(floatingObj->top() + prev->marginTop());
+            floatingObj->setY(floatingObj->y() + prev->marginTop());
         }
 
         floatingObj->m_shouldPaint = false;  // We are not in the direct
@@ -4612,9 +4614,9 @@ bool RenderBlock::hitTestFloats(const HitTestRequest& request,
   for (it.toLast(); (floatingObject = it.current()); --it) {
     if (floatingObject->m_shouldPaint &&
         !floatingObject->m_renderer->hasSelfPaintingLayer()) {
-      int xOffset = leftForFloatIncludingMargin(floatingObject) -
+      int xOffset = xPositionForFloatIncludingMargin(floatingObject) -
                     floatingObject->m_renderer->x();
-      int yOffset = topForFloatIncludingMargin(floatingObject) -
+      int yOffset = yPositionForFloatIncludingMargin(floatingObject) -
                     floatingObject->m_renderer->y();
       IntPoint childPoint = flipFloatForWritingMode(
           floatingObject, IntPoint(tx + xOffset, ty + yOffset));
@@ -6464,7 +6466,8 @@ void RenderBlock::adjustForBorderFit(int x, int& left, int& right) const {
       for (; (r = it.current()); ++it) {
         // Only examine the object if our m_shouldPaint flag is set.
         if (r->m_shouldPaint) {
-          int floatLeft = leftForFloatIncludingMargin(r) - r->m_renderer->x();
+          int floatLeft =
+              xPositionForFloatIncludingMargin(r) - r->m_renderer->x();
           int floatRight = floatLeft + r->m_renderer->width();
           left = min(left, floatLeft);
           right = max(right, floatRight);
