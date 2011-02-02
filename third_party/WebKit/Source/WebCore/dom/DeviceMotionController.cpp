@@ -52,7 +52,7 @@ void DeviceMotionController::timerFired(Timer<DeviceMotionController>* timer) {
   RefPtr<DeviceMotionEvent> event = DeviceMotionEvent::create(
       eventNames().devicemotionEvent, deviceMotionData.get());
 
-  Vector<DOMWindow*> listenersVector;
+  Vector<RefPtr<DOMWindow>> listenersVector;
   copyToVector(m_newListeners, listenersVector);
   m_newListeners.clear();
   for (size_t i = 0; i < listenersVector.size(); ++i)
@@ -96,7 +96,7 @@ void DeviceMotionController::didChangeDeviceMotion(
     DeviceMotionData* deviceMotionData) {
   RefPtr<DeviceMotionEvent> event = DeviceMotionEvent::create(
       eventNames().devicemotionEvent, deviceMotionData);
-  Vector<DOMWindow*> listenersVector;
+  Vector<RefPtr<DOMWindow>> listenersVector;
   copyToVector(m_listeners, listenersVector);
   for (size_t i = 0; i < listenersVector.size(); ++i)
     listenersVector[i]->dispatchEvent(event);
