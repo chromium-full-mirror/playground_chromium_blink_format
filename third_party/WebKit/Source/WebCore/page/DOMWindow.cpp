@@ -1559,7 +1559,6 @@ void DOMWindow::dispatchTimedEvent(PassRefPtr<Event> event,
   *startTime = currentTime();
   dispatchEvent(event, target);
   *endTime = currentTime();
-  ASSERT(*endTime >= *startTime);
 }
 
 void DOMWindow::removeAllEventListeners() {
