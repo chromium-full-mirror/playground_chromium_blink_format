@@ -119,7 +119,7 @@ int RenderMarquee::computePosition(EMarqueeDirection dir,
     bool ltr = s->isLeftToRightDirection();
     int clientWidth = box->clientWidth();
     int contentWidth =
-        ltr ? box->rightLayoutOverflow() : box->leftLayoutOverflow();
+        ltr ? box->maxXLayoutOverflow() : box->minXLayoutOverflow();
     if (ltr)
       contentWidth += (box->paddingRight() - box->borderLeft());
     else {
@@ -141,7 +141,7 @@ int RenderMarquee::computePosition(EMarqueeDirection dir,
     }
   } else {
     int contentHeight =
-        box->bottomLayoutOverflow() - box->borderTop() + box->paddingBottom();
+        box->maxYLayoutOverflow() - box->borderTop() + box->paddingBottom();
     int clientHeight = box->clientHeight();
     if (dir == MUP) {
       if (stopAtContentEdge)

@@ -258,8 +258,8 @@ void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
       // for embedded views inside AppKit.  AppKit is incapable of paginating
       // vertical
       // text pages, so we don't have to deal with vertical lines at all here.
-      int topForPaginationCheck = curr->topVisualOverflow();
-      int bottomForPaginationCheck = curr->bottomVisualOverflow();
+      int topForPaginationCheck = curr->minYVisualOverflow();
+      int bottomForPaginationCheck = curr->maxYVisualOverflow();
       if (!curr->parent()) {
         // We're a root box.  Use lineTop and lineBottom as well here.
         topForPaginationCheck =
@@ -273,7 +273,7 @@ void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
           if (RootInlineBox* nextRootBox = curr->root()->nextRootBox())
             bottomForPaginationCheck = min(
                 bottomForPaginationCheck,
-                min(nextRootBox->topVisualOverflow(), nextRootBox->lineTop()));
+                min(nextRootBox->minYVisualOverflow(), nextRootBox->lineTop()));
         }
         if (ty + bottomForPaginationCheck > v->printRect().maxY()) {
           if (ty + topForPaginationCheck < v->truncatedAt())

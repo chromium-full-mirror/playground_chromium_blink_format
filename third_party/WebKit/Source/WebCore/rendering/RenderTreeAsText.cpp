@@ -659,12 +659,11 @@ static void writeLayers(TextStream& ts,
   IntRect paintDirtyRect(paintRect);
   if (rootLayer == l) {
     paintDirtyRect.setWidth(max(paintDirtyRect.width(),
-                                rootLayer->renderBox()->rightLayoutOverflow()));
-    paintDirtyRect.setHeight(
-        max(paintDirtyRect.height(),
-            rootLayer->renderBox()->bottomLayoutOverflow()));
-    l->setWidth(max(l->width(), l->renderBox()->rightLayoutOverflow()));
-    l->setHeight(max(l->height(), l->renderBox()->bottomLayoutOverflow()));
+                                rootLayer->renderBox()->maxXLayoutOverflow()));
+    paintDirtyRect.setHeight(max(paintDirtyRect.height(),
+                                 rootLayer->renderBox()->maxYLayoutOverflow()));
+    l->setWidth(max(l->width(), l->renderBox()->maxXLayoutOverflow()));
+    l->setHeight(max(l->height(), l->renderBox()->maxYLayoutOverflow()));
   }
 
   // Calculate the clip rects we should use.

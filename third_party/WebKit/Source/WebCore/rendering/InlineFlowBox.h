@@ -255,46 +255,47 @@ class InlineFlowBox : public InlineBox {
   void setHasBadChildList();
 
   // Line visual and layout overflow are in the coordinate space of the block.
-  // This means that - unlike other unprefixed uses of the words
-  // top/right/bottom/left in the code - these aren't purely physical
-  // directions.  For horizontal-tb and vertical-lr they will match physical
-  // directions, but for horizontal-bt and vertical-rl, the top/bottom and
-  // left/right respectively are inverted when compared to
-  // their physical counterparts.
-  int topLayoutOverflow() const {
-    return m_overflow ? m_overflow->topLayoutOverflow() : m_y;
+  // This means that they aren't purely physical directions.
+  // For horizontal-tb and vertical-lr they will match physical directions, but
+  // for horizontal-bt and vertical-rl, the top/bottom and left/right
+  // respectively are flipped when compared to their physical counterparts.  For
+  // example minX is on the left in vertical-lr, but it is on the right in
+  // vertical-rl.
+  int minYLayoutOverflow() const {
+    return m_overflow ? m_overflow->minYLayoutOverflow() : m_y;
   }
-  int bottomLayoutOverflow() const {
-    return m_overflow ? m_overflow->bottomLayoutOverflow() : m_y + height();
+  int maxYLayoutOverflow() const {
+    return m_overflow ? m_overflow->maxYLayoutOverflow() : m_y + height();
   }
-  int leftLayoutOverflow() const {
-    return m_overflow ? m_overflow->leftLayoutOverflow() : m_x;
+  int minXLayoutOverflow() const {
+    return m_overflow ? m_overflow->minXLayoutOverflow() : m_x;
   }
-  int rightLayoutOverflow() const {
-    return m_overflow ? m_overflow->rightLayoutOverflow() : m_x + width();
+  int maxXLayoutOverflow() const {
+    return m_overflow ? m_overflow->maxXLayoutOverflow() : m_x + width();
   }
   IntRect layoutOverflowRect() const {
     return m_overflow ? m_overflow->layoutOverflowRect()
                       : IntRect(m_x, m_y, width(), height());
   }
   int logicalLeftLayoutOverflow() const {
-    return renderer()->style()->isHorizontalWritingMode() ? leftLayoutOverflow()
-                                                          : topLayoutOverflow();
+    return renderer()->style()->isHorizontalWritingMode()
+               ? minXLayoutOverflow()
+               : minYLayoutOverflow();
   }
   int logicalRightLayoutOverflow() const {
     return renderer()->style()->isHorizontalWritingMode()
-               ? rightLayoutOverflow()
-               : bottomLayoutOverflow();
+               ? maxXLayoutOverflow()
+               : maxYLayoutOverflow();
   }
   int logicalTopLayoutOverflow() const {
     return renderer()->style()->isHorizontalWritingMode()
-               ? topVisualOverflow()
-               : leftVisualOverflow();
+               ? minYVisualOverflow()
+               : minXVisualOverflow();
   }
   int logicalBottomLayoutOverflow() const {
     return renderer()->style()->isHorizontalWritingMode()
-               ? bottomLayoutOverflow()
-               : rightLayoutOverflow();
+               ? maxYLayoutOverflow()
+               : maxXLayoutOverflow();
   }
   IntRect logicalLayoutOverflowRect() const {
     IntRect result = layoutOverflowRect();
@@ -303,40 +304,41 @@ class InlineFlowBox : public InlineBox {
     return result;
   }
 
-  int topVisualOverflow() const {
-    return m_overflow ? m_overflow->topVisualOverflow() : m_y;
+  int minYVisualOverflow() const {
+    return m_overflow ? m_overflow->minYVisualOverflow() : m_y;
   }
-  int bottomVisualOverflow() const {
-    return m_overflow ? m_overflow->bottomVisualOverflow() : m_y + height();
+  int maxYVisualOverflow() const {
+    return m_overflow ? m_overflow->maxYVisualOverflow() : m_y + height();
   }
-  int leftVisualOverflow() const {
-    return m_overflow ? m_overflow->leftVisualOverflow() : m_x;
+  int minXVisualOverflow() const {
+    return m_overflow ? m_overflow->minXVisualOverflow() : m_x;
   }
-  int rightVisualOverflow() const {
-    return m_overflow ? m_overflow->rightVisualOverflow() : m_x + width();
+  int maxXVisualOverflow() const {
+    return m_overflow ? m_overflow->maxXVisualOverflow() : m_x + width();
   }
   IntRect visualOverflowRect() const {
     return m_overflow ? m_overflow->visualOverflowRect()
                       : IntRect(m_x, m_y, width(), height());
   }
   int logicalLeftVisualOverflow() const {
-    return renderer()->style()->isHorizontalWritingMode() ? leftVisualOverflow()
-                                                          : topVisualOverflow();
+    return renderer()->style()->isHorizontalWritingMode()
+               ? minXVisualOverflow()
+               : minYVisualOverflow();
   }
   int logicalRightVisualOverflow() const {
     return renderer()->style()->isHorizontalWritingMode()
-               ? rightVisualOverflow()
-               : bottomVisualOverflow();
+               ? maxXVisualOverflow()
+               : maxYVisualOverflow();
   }
   int logicalTopVisualOverflow() const {
     return renderer()->style()->isHorizontalWritingMode()
-               ? topVisualOverflow()
-               : leftVisualOverflow();
+               ? minYVisualOverflow()
+               : minXVisualOverflow();
   }
   int logicalBottomVisualOverflow() const {
     return renderer()->style()->isHorizontalWritingMode()
-               ? bottomVisualOverflow()
-               : rightVisualOverflow();
+               ? maxYVisualOverflow()
+               : maxXVisualOverflow();
   }
   IntRect logicalVisualOverflowRect() const {
     IntRect result = visualOverflowRect();
