@@ -84,7 +84,7 @@ DragImageRef Frame::nodeImage(Node* node) {
     return 0;
   buffer->context()->translate(-paintingRect.x(), -paintingRect.y());
   buffer->context()->clip(
-      FloatRect(0, 0, paintingRect.right(), paintingRect.bottom()));
+      FloatRect(0, 0, paintingRect.maxX(), paintingRect.maxY()));
 
   m_view->paintContents(buffer->context(), paintingRect);
 
@@ -107,7 +107,7 @@ DragImageRef Frame::dragImageForSelection() {
     return 0;
   buffer->context()->translate(-paintingRect.x(), -paintingRect.y());
   buffer->context()->clip(
-      FloatRect(0, 0, paintingRect.right(), paintingRect.bottom()));
+      FloatRect(0, 0, paintingRect.maxX(), paintingRect.maxY()));
 
   m_view->paintContents(buffer->context(), paintingRect);
 
