@@ -497,3 +497,7 @@ bool LayoutTestController::findString(JSContextRef context,
   // FIXME: Implement
   return false;
 }
+
+void LayoutTestController::setSerializeHTTPLoads(bool) {
+  // FIXME: Implement.
+}
