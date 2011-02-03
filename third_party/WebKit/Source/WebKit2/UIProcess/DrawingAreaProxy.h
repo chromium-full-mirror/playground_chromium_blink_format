@@ -106,7 +106,9 @@ class DrawingAreaProxy {
   // CoreIPC message handlers.
   // FIXME: These should be pure virtual.
   virtual void update(uint64_t sequenceNumber, const UpdateInfo&) {}
-  virtual void didSetSize(uint64_t sequenceNumber, const UpdateInfo&) {}
+  virtual void didSetSize(uint64_t sequenceNumber,
+                          const UpdateInfo&,
+                          const LayerTreeContext&) {}
 #if USE(ACCELERATED_COMPOSITING)
   virtual void enterAcceleratedCompositingMode(uint64_t sequenceNumber,
                                                const LayerTreeContext&) {}

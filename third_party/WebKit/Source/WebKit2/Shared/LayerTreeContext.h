@@ -49,6 +49,12 @@ class LayerTreeContext {
   uint32_t contextID;
 #endif
 };
+
+bool operator==(const LayerTreeContext&, const LayerTreeContext&);
+
+inline bool operator!=(const LayerTreeContext& a, const LayerTreeContext& b) {
+  return !(a == b);
+}
 };
 
 #endif  // USE(ACCELERATED_COMPOSITING)
