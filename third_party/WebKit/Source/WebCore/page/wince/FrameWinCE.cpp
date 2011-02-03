@@ -81,7 +81,7 @@ void computePageRectsForFrame(Frame* frame,
 
   float ratio = (float)printRect.height() / (float)printRect.width();
 
-  float pageWidth = (float)root->rightLayoutOverflow();
+  float pageWidth = (float)root->maxXLayoutOverflow();
   float pageHeight = pageWidth * ratio;
   outPageHeight =
       (int)pageHeight;  // this is the height of the page adjusted by margins
