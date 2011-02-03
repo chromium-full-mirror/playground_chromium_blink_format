@@ -120,7 +120,7 @@ class DataView : public ArrayBufferView {
 
   template <typename T>
   inline bool beyondRange(unsigned byteOffset) const {
-    return byteOffset + sizeof(T) > m_byteLength;
+    return byteOffset >= m_byteLength || byteOffset + sizeof(T) > m_byteLength;
   }
 
   template <typename T>
