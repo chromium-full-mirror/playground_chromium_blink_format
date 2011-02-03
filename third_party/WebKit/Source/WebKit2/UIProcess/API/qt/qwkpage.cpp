@@ -434,7 +434,8 @@ QWKPage::QWKPage(QWKContext* context) : d(new QWKPagePrivate(this, context)) {
       0, /* drawHeader */
       0, /* drawFooter */
       0, /* printFrame */
-      0  /* runModal */
+      0, /* runModal */
+      0  /* didCompleteRubberBandForMainFrame */
   };
   WKPageSetPageUIClient(pageRef(), &uiClient);
 }
