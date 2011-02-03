@@ -599,6 +599,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                             uint64_t frameID,
                                             String originIdentifier);
   void runModal() { m_uiClient.runModal(this); }
+  void didCompleteRubberBandForMainFrame(const WebCore::IntSize&);
 
   void reattachToWebProcess();
   void reattachToWebProcessWithItem(WebBackForwardListItem*);

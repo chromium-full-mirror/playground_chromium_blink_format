@@ -65,6 +65,10 @@ class ScrollableArea {
     m_constrainsScrollingToContentEdge = constrainsScrollingToContentEdge;
   }
 
+  bool inLiveResize() const { return m_inLiveResize; }
+  void willStartLiveResize();
+  void willEndLiveResize();
+
   ScrollAnimator* scrollAnimator() const { return m_scrollAnimator.get(); }
 
   virtual int scrollSize(ScrollbarOrientation) const = 0;
@@ -117,7 +121,6 @@ class ScrollableArea {
     ASSERT_NOT_REACHED();
     return IntPoint();
   }
-
   virtual IntRect visibleContentRect(bool = false) const {
     ASSERT_NOT_REACHED();
     return IntRect();
@@ -130,7 +133,6 @@ class ScrollableArea {
     ASSERT_NOT_REACHED();
     return 0;
   }
-
   virtual IntSize contentsSize() const {
     ASSERT_NOT_REACHED();
     return IntSize();
@@ -139,12 +141,10 @@ class ScrollableArea {
     ASSERT_NOT_REACHED();
     return IntSize();
   }
-
   virtual IntPoint currentMousePosition() const { return IntPoint(); }
-
-  virtual bool inLiveResize() const { return m_inLiveResize; }
-  virtual void willStartLiveResize();
-  virtual void willEndLiveResize();
+  virtual void didCompleteRubberBand(const IntSize&) const {
+    ASSERT_NOT_REACHED();
+  }
 
  private:
   // NOTE: Only called from the ScrollAnimator.
