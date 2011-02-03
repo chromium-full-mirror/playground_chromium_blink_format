@@ -38,6 +38,7 @@
 #include "InspectorValues.h"
 #include "PlatformString.h"
 #include "ScriptDebugServer.h"
+#include <wtf/text/StringConcatenate.h>
 
 namespace WebCore {
 
@@ -60,8 +61,7 @@ InspectorDebuggerAgent::InspectorDebuggerAgent(InspectorAgent* inspectorAgent,
     : m_inspectorAgent(inspectorAgent),
       m_frontend(frontend),
       m_pausedScriptState(0),
-      m_javaScriptPauseScheduled(false),
-      m_breakpointsRestored(false) {}
+      m_javaScriptPauseScheduled(false) {}
 
 InspectorDebuggerAgent::~InspectorDebuggerAgent() {
   ScriptDebugServer::shared().removeListener(this,
@@ -77,121 +77,149 @@ void InspectorDebuggerAgent::deactivateBreakpoints() {
   ScriptDebugServer::shared().deactivateBreakpoints();
 }
 
-void InspectorDebuggerAgent::setAllJavaScriptBreakpoints(
-    PassRefPtr<InspectorObject> breakpoints) {
-  m_inspectorAgent->state()->setObject(InspectorState::javaScriptBreakpoints,
-                                       breakpoints);
-  if (!m_breakpointsRestored) {
-    restoreBreakpoints(m_inspectorAgent->inspectedURLWithoutFragment());
-    m_breakpointsRestored = true;
-  }
+void InspectorDebuggerAgent::inspectedURLChanged(const String&) {
+  m_scripts.clear();
+  m_breakpointIdToDebugServerBreakpointIds.clear();
 }
 
-void InspectorDebuggerAgent::inspectedURLChanged(const String& url) {
-  m_scriptIDToContent.clear();
-  m_urlToSourceIDs.clear();
-  restoreBreakpoints(url);
-}
-
-void InspectorDebuggerAgent::restoreBreakpoints(const String& inspectedURL) {
-  m_stickyBreakpoints.clear();
-
-  RefPtr<InspectorObject> allBreakpoints = m_inspectorAgent->state()->getObject(
-      InspectorState::javaScriptBreakpoints);
-  RefPtr<InspectorArray> breakpoints = allBreakpoints->getArray(inspectedURL);
-  if (!breakpoints)
-    return;
-  for (unsigned i = 0; i < breakpoints->length(); ++i) {
-    RefPtr<InspectorObject> breakpoint = breakpoints->get(i)->asObject();
-    if (!breakpoint)
-      continue;
-    String url;
-    if (!breakpoint->getString("url", &url))
-      continue;
-    double lineNumber;
-    if (!breakpoint->getNumber("lineNumber", &lineNumber))
-      continue;
-    double columnNumber;
-    if (!breakpoint->getNumber("columnNumber", &columnNumber))
-      return;
-    String condition;
-    if (!breakpoint->getString("condition", &condition))
-      continue;
-    bool enabled;
-    if (!breakpoint->getBoolean("enabled", &enabled))
-      continue;
-    ScriptBreakpoint scriptBreakpoint((long)lineNumber, (long)columnNumber,
-                                      condition, enabled);
-    setStickyBreakpoint(url, scriptBreakpoint);
-  }
-}
-
-void InspectorDebuggerAgent::setStickyBreakpoint(
+void InspectorDebuggerAgent::setJavaScriptBreakpoint(
     const String& url,
-    const ScriptBreakpoint& breakpoint) {
-  InspectedURLToBreakpointsMap::iterator it = m_stickyBreakpoints.find(url);
-  if (it == m_stickyBreakpoints.end())
-    it = m_stickyBreakpoints.set(url, LocationToBreakpointMap()).first;
-  it->second.set(Location(breakpoint.lineNumber, breakpoint.columnNumber),
-                 breakpoint);
-
-  URLToSourceIDsMap::iterator urlToSourceIDsIterator =
-      m_urlToSourceIDs.find(url);
-  if (urlToSourceIDsIterator == m_urlToSourceIDs.end())
+    int lineNumber,
+    int columnNumber,
+    const String& condition,
+    bool enabled,
+    String* outBreakpointId,
+    RefPtr<InspectorArray>* locations) {
+  String breakpointId = makeString(url, ":", String::number(lineNumber), ":",
+                                   String::number(columnNumber));
+  RefPtr<InspectorObject> breakpointsCookie =
+      m_inspectorAgent->state()->getObject(
+          InspectorState::javaScriptBreakpoints);
+  if (breakpointsCookie->find(breakpointId) != breakpointsCookie->end())
     return;
-  const Vector<String>& sourceIDs = urlToSourceIDsIterator->second;
-  for (size_t i = 0; i < sourceIDs.size(); ++i)
-    restoreBreakpoint(sourceIDs[i], breakpoint);
+  RefPtr<InspectorObject> breakpointObject = InspectorObject::create();
+  breakpointObject->setString("url", url);
+  breakpointObject->setNumber("lineNumber", lineNumber);
+  breakpointObject->setNumber("columnNumber", columnNumber);
+  breakpointObject->setString("condition", condition);
+  breakpointObject->setBoolean("enabled", enabled);
+  breakpointsCookie->setObject(breakpointId, breakpointObject);
+  m_inspectorAgent->state()->setObject(InspectorState::javaScriptBreakpoints,
+                                       breakpointsCookie);
+
+  ScriptBreakpoint breakpoint(lineNumber, columnNumber, condition, enabled);
+  for (ScriptsMap::iterator it = m_scripts.begin(); it != m_scripts.end();
+       ++it) {
+    if (it->second.url != url)
+      continue;
+    int actualLineNumber = 0, actualColumnNumber = 0;
+    if (!resolveBreakpoint(breakpointId, it->first, breakpoint,
+                           &actualLineNumber, &actualColumnNumber))
+      continue;
+    RefPtr<InspectorObject> location = InspectorObject::create();
+    location->setString("sourceID", it->first);
+    location->setNumber("lineNumber", actualLineNumber);
+    location->setNumber("columnNumber", actualColumnNumber);
+    locations->get()->pushObject(location);
+  }
+  *outBreakpointId = breakpointId;
 }
 
-void InspectorDebuggerAgent::setBreakpoint(
-    PassRefPtr<InspectorObject> breakpoint,
-    String* breakpointId,
-    long* actualLineNumber,
-    long* actualColumnNumber) {
-  String sourceID;
-  if (!breakpoint->getString("sourceID", &sourceID))
+void InspectorDebuggerAgent::setJavaScriptBreakpointBySourceId(
+    const String& sourceId,
+    int lineNumber,
+    int columnNumber,
+    const String& condition,
+    bool enabled,
+    String* outBreakpointId,
+    int* actualLineNumber,
+    int* actualColumnNumber) {
+  String breakpointId = makeString(sourceId, ":", String::number(lineNumber),
+                                   ":", String::number(columnNumber));
+  if (m_breakpointIdToDebugServerBreakpointIds.find(breakpointId) !=
+      m_breakpointIdToDebugServerBreakpointIds.end())
     return;
-  double lineNumber;
-  if (!breakpoint->getNumber("lineNumber", &lineNumber))
+  ScriptBreakpoint breakpoint(lineNumber, columnNumber, condition, enabled);
+  if (!resolveBreakpoint(breakpointId, sourceId, breakpoint, actualLineNumber,
+                         actualColumnNumber))
     return;
-  double columnNumber;
-  if (!breakpoint->getNumber("columnNumber", &columnNumber))
-    return;
-  String condition;
-  if (!breakpoint->getString("condition", &condition))
-    return;
-  bool enabled;
-  if (!breakpoint->getBoolean("enabled", &enabled))
-    return;
-  ScriptBreakpoint scriptBreakpoint((long)lineNumber, (long)columnNumber,
-                                    condition, enabled);
-  *breakpointId = ScriptDebugServer::shared().setBreakpoint(
-      sourceID, scriptBreakpoint, actualLineNumber, actualColumnNumber);
+  *outBreakpointId = breakpointId;
 }
 
-void InspectorDebuggerAgent::removeBreakpoint(const String& breakpointId) {
-  ScriptDebugServer::shared().removeBreakpoint(breakpointId);
+void InspectorDebuggerAgent::removeJavaScriptBreakpoint(
+    const String& breakpointId) {
+  RefPtr<InspectorObject> breakpointsCookie =
+      m_inspectorAgent->state()->getObject(
+          InspectorState::javaScriptBreakpoints);
+  breakpointsCookie->remove(breakpointId);
+  m_inspectorAgent->state()->setObject(InspectorState::javaScriptBreakpoints,
+                                       breakpointsCookie);
+
+  BreakpointIdToDebugServerBreakpointIdsMap::iterator
+      debugServerBreakpointIdsIterator =
+          m_breakpointIdToDebugServerBreakpointIds.find(breakpointId);
+  if (debugServerBreakpointIdsIterator ==
+      m_breakpointIdToDebugServerBreakpointIds.end())
+    return;
+  for (size_t i = 0; i < debugServerBreakpointIdsIterator->second.size(); ++i)
+    ScriptDebugServer::shared().removeBreakpoint(
+        debugServerBreakpointIdsIterator->second[i]);
+  m_breakpointIdToDebugServerBreakpointIds.remove(
+      debugServerBreakpointIdsIterator);
 }
 
-void InspectorDebuggerAgent::restoreBreakpoint(
-    const String& sourceID,
-    const ScriptBreakpoint& breakpoint) {
-  long actualLineNumber = 0, actualColumnNumber = 0;
-  String breakpointId = ScriptDebugServer::shared().setBreakpoint(
-      sourceID, breakpoint, &actualLineNumber, &actualColumnNumber);
-  if (breakpointId.isEmpty())
-    return;
-  RefPtr<InspectorObject> breakpointData = InspectorObject::create();
-  breakpointData->setString("id", breakpointId);
-  breakpointData->setString("sourceID", sourceID);
-  breakpointData->setNumber("lineNumber", actualLineNumber);
-  breakpointData->setNumber("columnNumber", actualColumnNumber);
-  breakpointData->setString("condition", breakpoint.condition);
-  breakpointData->setBoolean("enabled", breakpoint.enabled);
-  breakpointData->setNumber("originalLineNumber", breakpoint.lineNumber);
-  breakpointData->setNumber("originalColumnNumber", breakpoint.columnNumber);
-  m_frontend->breakpointResolved(breakpointId, breakpointData);
+void InspectorDebuggerAgent::continueToLocation(const String& sourceId,
+                                                int lineNumber,
+                                                int columnNumber) {
+  if (!m_continueToLocationBreakpointId.isEmpty()) {
+    ScriptDebugServer::shared().removeBreakpoint(
+        m_continueToLocationBreakpointId);
+    m_continueToLocationBreakpointId = "";
+  }
+  ScriptBreakpoint breakpoint(lineNumber, columnNumber, "", true);
+  m_continueToLocationBreakpointId = ScriptDebugServer::shared().setBreakpoint(
+      sourceId, breakpoint, &lineNumber, &columnNumber);
+  resume();
+}
+
+bool InspectorDebuggerAgent::resolveBreakpoint(
+    const String& breakpointId,
+    const String& sourceId,
+    const ScriptBreakpoint& breakpoint,
+    int* actualLineNumber,
+    int* actualColumnNumber) {
+  ScriptsMap::iterator scriptIterator = m_scripts.find(sourceId);
+  if (scriptIterator == m_scripts.end())
+    return false;
+  Script& script = scriptIterator->second;
+  if (breakpoint.lineNumber < script.lineOffset)
+    return false;
+  if (!script.linesCount) {
+    script.linesCount = 1;
+    for (size_t i = 0; i < script.data.length(); ++i) {
+      if (script.data[i] == '\n')
+        script.linesCount += 1;
+    }
+  }
+  if (breakpoint.lineNumber >= script.lineOffset + script.linesCount)
+    return false;
+
+  String debugServerBreakpointId = ScriptDebugServer::shared().setBreakpoint(
+      sourceId, breakpoint, actualLineNumber, actualColumnNumber);
+  if (debugServerBreakpointId.isEmpty())
+    return false;
+
+  BreakpointIdToDebugServerBreakpointIdsMap::iterator
+      debugServerBreakpointIdsIterator =
+          m_breakpointIdToDebugServerBreakpointIds.find(breakpointId);
+  if (debugServerBreakpointIdsIterator ==
+      m_breakpointIdToDebugServerBreakpointIds.end())
+    debugServerBreakpointIdsIterator = m_breakpointIdToDebugServerBreakpointIds
+                                           .set(breakpointId, Vector<String>())
+                                           .first;
+  debugServerBreakpointIdsIterator->second.append(debugServerBreakpointId);
+
+  return true;
 }
 
 void InspectorDebuggerAgent::editScriptSource(
@@ -207,7 +235,7 @@ void InspectorDebuggerAgent::editScriptSource(
 
 void InspectorDebuggerAgent::getScriptSource(const String& sourceID,
                                              String* scriptSource) {
-  *scriptSource = m_scriptIDToContent.get(sourceID);
+  *scriptSource = m_scripts.get(sourceID).data;
 }
 
 void InspectorDebuggerAgent::schedulePauseOnNextStatement(
@@ -309,27 +337,32 @@ void InspectorDebuggerAgent::didParseSource(const String& sourceID,
   m_frontend->parsedScriptSource(sourceID, url, lineOffset, columnOffset,
                                  data.length(), worldType);
 
-  m_scriptIDToContent.set(sourceID, data);
+  m_scripts.set(sourceID, Script(url, data, lineOffset, columnOffset));
 
   if (url.isEmpty())
     return;
 
-  URLToSourceIDsMap::iterator urlToSourceIDsIterator =
-      m_urlToSourceIDs.find(url);
-  if (urlToSourceIDsIterator == m_urlToSourceIDs.end())
-    urlToSourceIDsIterator = m_urlToSourceIDs.set(url, Vector<String>()).first;
-  urlToSourceIDsIterator->second.append(sourceID);
-
-  InspectedURLToBreakpointsMap::iterator stickyBreakpointsIterator =
-      m_stickyBreakpoints.find(url);
-  if (stickyBreakpointsIterator == m_stickyBreakpoints.end())
-    return;
-
-  const LocationToBreakpointMap& breakpoints =
-      stickyBreakpointsIterator->second;
-  for (LocationToBreakpointMap::const_iterator it = breakpoints.begin();
-       it != breakpoints.end(); ++it)
-    restoreBreakpoint(sourceID, it->second);
+  RefPtr<InspectorObject> breakpointsCookie =
+      m_inspectorAgent->state()->getObject(
+          InspectorState::javaScriptBreakpoints);
+  for (InspectorObject::iterator it = breakpointsCookie->begin();
+       it != breakpointsCookie->end(); ++it) {
+    RefPtr<InspectorObject> breakpointObject = it->second->asObject();
+    String breakpointURL;
+    breakpointObject->getString("url", &breakpointURL);
+    if (breakpointURL != url)
+      continue;
+    ScriptBreakpoint breakpoint;
+    breakpointObject->getNumber("lineNumber", &breakpoint.lineNumber);
+    breakpointObject->getNumber("columnNumber", &breakpoint.columnNumber);
+    breakpointObject->getString("condition", &breakpoint.condition);
+    breakpointObject->getBoolean("enabled", &breakpoint.enabled);
+    int actualLineNumber = 0, actualColumnNumber = 0;
+    if (resolveBreakpoint(it->first, sourceID, breakpoint, &actualLineNumber,
+                          &actualColumnNumber))
+      m_frontend->breakpointResolved(it->first, sourceID, actualLineNumber,
+                                     actualColumnNumber);
+  }
 }
 
 void InspectorDebuggerAgent::failedToParseSource(const String& url,
@@ -351,6 +384,12 @@ void InspectorDebuggerAgent::didPause(ScriptState* scriptState) {
 
   m_frontend->pausedScript(m_breakProgramDetails);
   m_javaScriptPauseScheduled = false;
+
+  if (!m_continueToLocationBreakpointId.isEmpty()) {
+    ScriptDebugServer::shared().removeBreakpoint(
+        m_continueToLocationBreakpointId);
+    m_continueToLocationBreakpointId = "";
+  }
 }
 
 void InspectorDebuggerAgent::didContinue() {

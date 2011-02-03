@@ -68,8 +68,8 @@ class ScriptDebugServer : JSC::Debugger {
 
   String setBreakpoint(const String& sourceID,
                        const ScriptBreakpoint&,
-                       long* actualLineNumber,
-                       long* actualColumnNumber);
+                       int* actualLineNumber,
+                       int* actualColumnNumber);
   void removeBreakpoint(const String& breakpointId);
   void clearBreakpoints();
   void setBreakpointsActivated(bool activated);
