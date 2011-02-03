@@ -231,7 +231,7 @@ void WebView::paint(HDC hDC, const IntRect& clipRect) {
     return;
 
   OwnPtr<HRGN> clipRgn(CreateRectRgn(clipRect.x(), clipRect.y(),
-                                     clipRect.right(), clipRect.bottom()));
+                                     clipRect.maxX(), clipRect.maxY()));
   SelectClipRgn(hDC, clipRgn.get());
 
   frameView->updateLayoutAndStyleIfNeededRecursive();

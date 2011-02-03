@@ -533,7 +533,7 @@ void SharedBitmap::drawPattern(HDC hdc,
   trRect = tf.mapRect(visibleDstRect);
   RECT dstRectWin = {
       stableRound(trRect.x()), stableRound(trRect.y()),
-      stableRound(trRect.right()), stableRound(trRect.bottom()),
+      stableRound(trRect.maxX()), stableRound(trRect.maxY()),
   };
   if (dstRectWin.right <= dstRectWin.left ||
       dstRectWin.bottom <= dstRectWin.top)
@@ -549,8 +549,8 @@ void SharedBitmap::drawPattern(HDC hdc,
 
   RECT srcRectWin = {
       0, 0,
-      stableRound(visibleDstRect.right()) - stableRound(visibleDstRect.x()),
-      stableRound(visibleDstRect.bottom()) - stableRound(visibleDstRect.y())};
+      stableRound(visibleDstRect.maxX()) - stableRound(visibleDstRect.x()),
+      stableRound(visibleDstRect.maxY()) - stableRound(visibleDstRect.y())};
   if (srcRectWin.right <= 0 || srcRectWin.bottom <= 0)
     return;
 
