@@ -188,6 +188,11 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual bool paintCustomScrollCorner(WebCore::GraphicsContext*,
                                        const WebCore::FloatRect&);
 
+  virtual bool paintCustomOverhangArea(WebCore::GraphicsContext*,
+                                       const WebCore::IntRect&,
+                                       const WebCore::IntRect&,
+                                       const WebCore::IntRect&);
+
   // This is an asynchronous call. The ChromeClient can display UI asking the
   // user for permission
   // to use Geolococation. The ChromeClient must call

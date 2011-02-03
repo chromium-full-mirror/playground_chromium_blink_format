@@ -919,7 +919,8 @@ void ScrollView::paint(GraphicsContext* context, const IntRect& rect) {
                                     verticalOverhangRect);
 
   if (!horizontalOverhangRect.isEmpty() || !verticalOverhangRect.isEmpty())
-    paintOverhangAreas(context, horizontalOverhangRect, verticalOverhangRect);
+    paintOverhangAreas(context, horizontalOverhangRect, verticalOverhangRect,
+                       rect);
 
   // Now paint the scrollbars.
   if (!m_scrollbarsSuppressed &&
@@ -981,7 +982,8 @@ void ScrollView::calculateOverhangAreasForPainting(
 
 void ScrollView::paintOverhangAreas(GraphicsContext* context,
                                     const IntRect& horizontalOverhangRect,
-                                    const IntRect& verticalOverhangRect) {
+                                    const IntRect& verticalOverhangRect,
+                                    const IntRect&) {
   // FIXME: This should be checking the dirty rect.
 
   context->setFillColor(Color::white, ColorSpaceDeviceRGB);

@@ -239,6 +239,11 @@ class ChromeClient {
                                     ScrollbarControlPartMask);
   virtual bool paintCustomScrollCorner(GraphicsContext*, const FloatRect&);
 
+  virtual bool paintCustomOverhangArea(GraphicsContext*,
+                                       const IntRect&,
+                                       const IntRect&,
+                                       const IntRect&);
+
   // FIXME: Remove once all ports are using client-based geolocation.
   // https://bugs.webkit.org/show_bug.cgi?id=40373
   // For client-based geolocation, these two methods have moved to

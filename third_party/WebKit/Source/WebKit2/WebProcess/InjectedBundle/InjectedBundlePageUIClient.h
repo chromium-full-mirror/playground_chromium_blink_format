@@ -32,7 +32,9 @@
 #include <wtf/Forward.h>
 
 namespace WebCore {
+class GraphicsContext;
 class HitTestResult;
+class IntRect;
 }
 
 namespace WebKit {
@@ -58,6 +60,13 @@ class InjectedBundlePageUIClient : public APIClient<WKBundlePageUIClient> {
                                WebEvent::Modifiers,
                                RefPtr<APIObject>& userData);
   void pageDidScroll(WebPage*);
+
+  bool shouldPaintCustomOverhangArea();
+  void paintCustomOverhangArea(WebPage*,
+                               WebCore::GraphicsContext*,
+                               const WebCore::IntRect&,
+                               const WebCore::IntRect&,
+                               const WebCore::IntRect&);
 };
 
 }  // namespace WebKit
