@@ -152,7 +152,7 @@ void ShadowBlur::blurLayerImage(unsigned char* imageData,
     // further than m_blurRadius,
     // so we apply a fudge factor to bring the radius down slightly.
     float stdDev = m_blurRadius / 2;
-    const float fudgeFactor = 0.88;
+    const float fudgeFactor = 0.88f;
     diameter = max(2, static_cast<int>(floorf(
                           stdDev * gaussianKernelFactor * fudgeFactor + 0.5f)));
   }
