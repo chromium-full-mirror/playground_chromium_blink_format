@@ -43,6 +43,7 @@ class XSSFilter {
 
  private:
   enum State {
+    Uninitialized,
     Initial,
     AfterScriptStartTag,
   };
