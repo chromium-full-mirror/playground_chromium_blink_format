@@ -43,18 +43,13 @@ PassOwnPtr<BackingStore> BackingStore::create(const IntSize& size,
 }
 
 BackingStore::BackingStore(const IntSize& size, WebPageProxy* webPageProxy)
-    : m_size(size), m_webPageProxy(webPageProxy), m_latestUpdateTimestamp(0) {
+    : m_size(size), m_webPageProxy(webPageProxy) {
   ASSERT(!m_size.isEmpty());
 }
 
 BackingStore::~BackingStore() {}
 
 void BackingStore::incorporateUpdate(const UpdateInfo& updateInfo) {
-  if (updateInfo.timestamp < m_latestUpdateTimestamp) {
-    // The update is too old, discard it.
-    return;
-  }
-
   ASSERT(m_size == updateInfo.viewSize);
 
   RefPtr<ShareableBitmap> bitmap = ShareableBitmap::create(
@@ -63,8 +58,6 @@ void BackingStore::incorporateUpdate(const UpdateInfo& updateInfo) {
     return;
 
   incorporateUpdate(bitmap.get(), updateInfo);
-
-  m_latestUpdateTimestamp = updateInfo.timestamp;
 }
 
 }  // namespace WebKit
