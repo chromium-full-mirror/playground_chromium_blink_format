@@ -45,6 +45,7 @@ class LayerTreeHostMac : public LayerTreeHost, WebCore::GraphicsLayerClient {
   explicit LayerTreeHostMac(WebPage*, WebCore::GraphicsLayer*);
 
   // LayerTreeHost.
+  virtual const LayerTreeContext& layerTreeContext();
   virtual void scheduleLayerFlush();
   virtual void invalidate();
 

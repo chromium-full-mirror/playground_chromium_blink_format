@@ -64,6 +64,9 @@ class DrawingAreaImpl : public DrawingArea {
   virtual void suspendPainting();
   virtual void resumePainting();
 
+  void enterAcceleratedCompositingMode(WebCore::GraphicsLayer*);
+  void exitAcceleratedCompositingMode();
+
   void scheduleDisplay();
   void display();
   void display(UpdateInfo&);
@@ -71,6 +74,9 @@ class DrawingAreaImpl : public DrawingArea {
   Region m_dirtyRegion;
   WebCore::IntRect m_scrollRect;
   WebCore::IntSize m_scrollOffset;
+
+  // Whether we're currently processing a setSize message.
+  bool m_inSetSize;
 
   // Whether we're waiting for a DidUpdate message. Used for throttling paints
   // so that the
