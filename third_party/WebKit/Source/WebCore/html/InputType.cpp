@@ -363,6 +363,8 @@ void InputType::altAttributeChanged() {}
 
 void InputType::srcAttributeChanged() {}
 
+void InputType::valueChanged() {}
+
 void InputType::willMoveToNewOwnerDocument() {}
 
 bool InputType::shouldRespectAlignAttribute() {
