@@ -26,6 +26,7 @@
 #include "CSSFontSelector.h"
 #include "GraphicsContext.h"
 #include "RenderObject.h"
+#include "RenderSVGInlineText.h"
 #include "RenderSVGResourceSolidColor.h"
 #include "SVGAltGlyphElement.h"
 #include "SVGFontData.h"
@@ -298,10 +299,12 @@ struct SVGTextRunWalker {
     bool haveAltGlyph = false;
     SVGGlyphIdentifier altGlyphIdentifier;
     if (RenderObject* renderObject = run.referencingRenderObject()) {
-      if (renderObject->node() &&
-          renderObject->node()->hasTagName(SVGNames::altGlyphTag)) {
+      RenderObject* parentRenderer = renderObject->parent();
+      ASSERT(parentRenderer);
+      if (parentRenderer->node() &&
+          parentRenderer->node()->hasTagName(SVGNames::altGlyphTag)) {
         SVGGlyphElement* glyphElement =
-            static_cast<SVGAltGlyphElement*>(renderObject->node())
+            static_cast<SVGAltGlyphElement*>(parentRenderer->node())
                 ->glyphElement();
         if (glyphElement) {
           haveAltGlyph = true;
@@ -470,9 +473,13 @@ static float floatWidthOfSubStringUsingSVGFont(const Font* font,
     // TODO: language matching & svg glyphs should be possible for HTML text,
     // too.
     if (RenderObject* renderObject = run.referencingRenderObject()) {
-      isVerticalText = isVerticalWritingMode(renderObject->style()->svgStyle());
+      RenderObject* parentRenderer = renderObject->parent();
+      ASSERT(parentRenderer);
+      isVerticalText =
+          isVerticalWritingMode(parentRenderer->style()->svgStyle());
 
-      if (SVGElement* element = static_cast<SVGElement*>(renderObject->node()))
+      if (SVGElement* element =
+              static_cast<SVGElement*>(parentRenderer->node()))
         language = element->getAttribute(XMLNames::langAttr);
     }
 
@@ -573,12 +580,19 @@ void Font::drawTextUsingSVGFont(GraphicsContext* context,
 
     // TODO: language matching & svg glyphs should be possible for HTML text,
     // too.
-    if (run.referencingRenderObject()) {
-      isVerticalText = isVerticalWritingMode(
-          run.referencingRenderObject()->style()->svgStyle());
+    RenderObject* referencingRenderObject = run.referencingRenderObject();
+    RenderObject* referencingRenderObjectParent =
+        referencingRenderObject ? referencingRenderObject->parent() : 0;
+    RenderStyle* referencingRenderObjectParentStyle = 0;
+    if (referencingRenderObject) {
+      ASSERT(referencingRenderObjectParent);
+      referencingRenderObjectParentStyle =
+          referencingRenderObjectParent->style();
 
+      isVerticalText =
+          isVerticalWritingMode(referencingRenderObjectParentStyle->svgStyle());
       if (SVGElement* element =
-              static_cast<SVGElement*>(run.referencingRenderObject()->node()))
+              static_cast<SVGElement*>(referencingRenderObjectParent->node()))
         language = element->getAttribute(XMLNames::langAttr);
     }
 
@@ -624,14 +638,19 @@ void Font::drawTextUsingSVGFont(GraphicsContext* context,
           Path glyphPath = identifier.pathData;
           glyphPath.transform(glyphPathTransform);
 
-          RenderStyle* style = run.referencingRenderObject()
-                                   ? run.referencingRenderObject()->style()
-                                   : 0;
           if (activePaintingResource->applyResource(
-                  run.referencingRenderObject(), style, context, resourceMode))
+                  referencingRenderObjectParent,
+                  referencingRenderObjectParentStyle, context, resourceMode)) {
+            if (referencingRenderObject) {
+              RenderSVGInlineText* textRenderer =
+                  toRenderSVGInlineText(referencingRenderObject);
+              context->setStrokeThickness(context->strokeThickness() *
+                                          textRenderer->scalingFactor());
+            }
             activePaintingResource->postApplyResource(
-                run.referencingRenderObject(), context, resourceMode,
+                referencingRenderObjectParent, context, resourceMode,
                 &glyphPath);
+          }
 
           context->restore();
         }

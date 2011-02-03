@@ -25,7 +25,6 @@
 
 namespace WebCore {
 
-class Font;
 class RenderSVGInlineText;
 class TextRun;
 
@@ -62,7 +61,7 @@ class SVGTextMetrics {
 
  private:
   SVGTextMetrics();
-  SVGTextMetrics(const Font&,
+  SVGTextMetrics(RenderSVGInlineText*,
                  const TextRun&,
                  unsigned position,
                  unsigned textLength);

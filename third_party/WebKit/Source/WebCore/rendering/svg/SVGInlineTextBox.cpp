@@ -30,6 +30,7 @@
 #include "RenderSVGInlineText.h"
 #include "RenderSVGResource.h"
 #include "RenderSVGResourceSolidColor.h"
+#include "SVGImageBufferTools.h"
 #include "SVGRootInlineBox.h"
 #include "TextRun.h"
 
@@ -57,8 +58,12 @@ int SVGInlineTextBox::offsetForPositionInFragment(
     const SVGTextFragment& fragment,
     float position,
     bool includePartialGlyphs) const {
-  RenderText* textRenderer = this->textRenderer();
+  RenderSVGInlineText* textRenderer =
+      toRenderSVGInlineText(this->textRenderer());
   ASSERT(textRenderer);
+
+  float scalingFactor = textRenderer->scalingFactor();
+  ASSERT(scalingFactor);
 
   RenderStyle* style = textRenderer->style();
   ASSERT(style);
@@ -72,8 +77,8 @@ int SVGInlineTextBox::offsetForPositionInFragment(
         narrowPrecisionToFloat(fragment.transform.xScale()));
 
   return fragment.positionListOffset - start() +
-         style->font().offsetForPosition(textRun, position,
-                                         includePartialGlyphs);
+         textRenderer->scaledFont().offsetForPosition(
+             textRun, position * scalingFactor, includePartialGlyphs);
 }
 
 int SVGInlineTextBox::positionForOffset(int) const {
@@ -88,12 +93,31 @@ FloatRect SVGInlineTextBox::selectionRectForTextFragment(
     int endPosition,
     RenderStyle* style) {
   ASSERT(startPosition < endPosition);
+  ASSERT(style);
 
-  const Font& font = style->font();
-  FloatPoint textOrigin(fragment.x, fragment.y - font.fontMetrics().ascent());
-  return font.selectionRectForText(constructTextRun(style, fragment),
-                                   textOrigin, fragment.height, startPosition,
-                                   endPosition);
+  RenderSVGInlineText* textRenderer =
+      toRenderSVGInlineText(this->textRenderer());
+  ASSERT(textRenderer);
+
+  float scalingFactor = textRenderer->scalingFactor();
+  ASSERT(scalingFactor);
+
+  const Font& scaledFont = textRenderer->scaledFont();
+  const FontMetrics& scaledFontMetrics = scaledFont.fontMetrics();
+  FloatPoint textOrigin(fragment.x, fragment.y);
+  if (scalingFactor != 1)
+    textOrigin.scale(scalingFactor, scalingFactor);
+
+  textOrigin.move(0, -scaledFontMetrics.floatAscent());
+
+  FloatRect selectionRect = scaledFont.selectionRectForText(
+      constructTextRun(style, fragment), textOrigin,
+      fragment.height * scalingFactor, startPosition, endPosition);
+  if (scalingFactor == 1)
+    return selectionRect;
+
+  selectionRect.scale(1 / scalingFactor);
+  return selectionRect;
 }
 
 IntRect SVGInlineTextBox::selectionRect(int,
@@ -137,6 +161,13 @@ IntRect SVGInlineTextBox::selectionRect(int,
   return enclosingIntRect(selectionRect);
 }
 
+static inline bool textShouldBePainted(RenderSVGInlineText* textRenderer) {
+  // Font::pixelSize(), returns FontDescription::computedPixelSize(), which
+  // returns "int(x + 0.5)".
+  // If the absolute font size on screen is below x=0.5, don't render anything.
+  return textRenderer->scaledFont().pixelSize();
+}
+
 void SVGInlineTextBox::paintSelectionBackground(PaintInfo& paintInfo) {
   ASSERT(paintInfo.shouldPaintWithinRoot(renderer()));
   ASSERT(paintInfo.phase == PaintPhaseForeground ||
@@ -158,6 +189,12 @@ void SVGInlineTextBox::paintSelectionBackground(PaintInfo& paintInfo) {
 
   Color backgroundColor = renderer()->selectionBackgroundColor();
   if (!backgroundColor.isValid() || !backgroundColor.alpha())
+    return;
+
+  RenderSVGInlineText* textRenderer =
+      toRenderSVGInlineText(this->textRenderer());
+  ASSERT(textRenderer);
+  if (!textShouldBePainted(textRenderer))
     return;
 
   RenderStyle* style = parentRenderer->style();
@@ -241,6 +278,12 @@ void SVGInlineTextBox::paint(PaintInfo& paintInfo, int, int) {
   if (!hasSelection && paintSelectedTextOnly)
     return;
 
+  RenderSVGInlineText* textRenderer =
+      toRenderSVGInlineText(this->textRenderer());
+  ASSERT(textRenderer);
+  if (!textShouldBePainted(textRenderer))
+    return;
+
   RenderStyle* style = parentRenderer->style();
   ASSERT(style);
 
@@ -311,8 +354,10 @@ void SVGInlineTextBox::paint(PaintInfo& paintInfo, int, int) {
 }
 
 bool SVGInlineTextBox::acquirePaintingResource(GraphicsContext*& context,
+                                               float scalingFactor,
                                                RenderObject* renderer,
                                                RenderStyle* style) {
+  ASSERT(scalingFactor);
   ASSERT(renderer);
   ASSERT(style);
   ASSERT(m_paintingResourceMode != ApplyToDefaultMode);
@@ -345,6 +390,9 @@ bool SVGInlineTextBox::acquirePaintingResource(GraphicsContext*& context,
     }
   }
 
+  if (scalingFactor != 1 && m_paintingResourceMode & ApplyToStrokeMode)
+    context->setStrokeThickness(context->strokeThickness() * scalingFactor);
+
   return true;
 }
 
@@ -362,10 +410,11 @@ void SVGInlineTextBox::releasePaintingResource(GraphicsContext*& context,
 
 bool SVGInlineTextBox::prepareGraphicsContextForTextPainting(
     GraphicsContext*& context,
+    float scalingFactor,
     TextRun& textRun,
     RenderStyle* style) {
-  bool acquiredResource =
-      acquirePaintingResource(context, parent()->renderer(), style);
+  bool acquiredResource = acquirePaintingResource(context, scalingFactor,
+                                                  parent()->renderer(), style);
 
 #if ENABLE(SVG_FONTS)
   // SVG Fonts need access to the painting resource used to draw the current
@@ -408,10 +457,7 @@ TextRun SVGInlineTextBox::constructTextRun(
       m_dirOverride || style->visuallyOrdered() /* directionalOverride */);
 
 #if ENABLE(SVG_FONTS)
-  RenderObject* parentRenderer = parent()->renderer();
-  ASSERT(parentRenderer);
-
-  run.setReferencingRenderObject(parentRenderer);
+  run.setReferencingRenderObject(text);
 #endif
 
   // Disable any word/character rounding.
@@ -458,11 +504,11 @@ static inline float positionOffsetForDecoration(ETextDecoration decoration,
   // <font-face> if specified.
   // Compatible with Batik/Opera.
   if (decoration == UNDERLINE)
-    return fontMetrics.ascent() + thickness * 1.5f;
+    return fontMetrics.floatAscent() + thickness * 1.5f;
   if (decoration == OVERLINE)
     return thickness;
   if (decoration == LINE_THROUGH)
-    return fontMetrics.ascent() * 5.0f / 8.0f;
+    return fontMetrics.floatAscent() * 5 / 8.0f;
 
   ASSERT_NOT_REACHED();
   return 0.0f;
@@ -537,24 +583,38 @@ void SVGInlineTextBox::paintDecorationWithStyle(
   RenderStyle* decorationStyle = decorationRenderer->style();
   ASSERT(decorationStyle);
 
-  const Font& font = decorationStyle->font();
-  const FontMetrics& fontMetrics = font.fontMetrics();
+  float scalingFactor = 1;
+  Font scaledFont;
+  RenderSVGInlineText::computeNewScaledFontForStyle(
+      decorationRenderer, decorationStyle, scalingFactor, scaledFont);
+  ASSERT(scalingFactor);
 
   // The initial y value refers to overline position.
-  float thickness = thicknessForDecoration(decoration, font);
+  float thickness = thicknessForDecoration(decoration, scaledFont);
 
   if (fragment.width <= 0 && thickness <= 0)
     return;
 
-  float y = fragment.y - fontMetrics.ascent() +
-            positionOffsetForDecoration(decoration, fontMetrics, thickness);
-
-  Path path;
-  path.addRect(FloatRect(fragment.x, y, fragment.width, thickness));
+  FloatPoint decorationOrigin(fragment.x, fragment.y);
+  float width = fragment.width;
+  const FontMetrics& scaledFontMetrics = scaledFont.fontMetrics();
 
   context->save();
+  if (scalingFactor != 1) {
+    width *= scalingFactor;
+    decorationOrigin.scale(scalingFactor, scalingFactor);
+    context->scale(FloatSize(1 / scalingFactor, 1 / scalingFactor));
+  }
 
-  if (acquirePaintingResource(context, decorationRenderer, decorationStyle))
+  decorationOrigin.move(0, -scaledFontMetrics.floatAscent() +
+                               positionOffsetForDecoration(
+                                   decoration, scaledFontMetrics, thickness));
+
+  Path path;
+  path.addRect(FloatRect(decorationOrigin, FloatSize(width, thickness)));
+
+  if (acquirePaintingResource(context, scalingFactor, decorationRenderer,
+                              decorationStyle))
     releasePaintingResource(context, &path);
 
   context->restore();
@@ -566,16 +626,32 @@ void SVGInlineTextBox::paintTextWithShadows(GraphicsContext* context,
                                             const SVGTextFragment& fragment,
                                             int startPosition,
                                             int endPosition) {
-  const Font& font = style->font();
+  RenderSVGInlineText* textRenderer =
+      toRenderSVGInlineText(this->textRenderer());
+  ASSERT(textRenderer);
+
+  float scalingFactor = textRenderer->scalingFactor();
+  ASSERT(scalingFactor);
+
+  const Font& scaledFont = textRenderer->scaledFont();
   const ShadowData* shadow = style->textShadow();
 
   FloatPoint textOrigin(fragment.x, fragment.y);
+  FloatSize textSize(fragment.width, fragment.height);
+
+  if (scalingFactor != 1) {
+    textOrigin.scale(scalingFactor, scalingFactor);
+    textSize.scale(scalingFactor);
+  }
+
   FloatRect shadowRect(
-      FloatPoint(textOrigin.x(), textOrigin.y() - font.fontMetrics().ascent()),
-      FloatSize(fragment.width, fragment.height));
+      FloatPoint(textOrigin.x(),
+                 textOrigin.y() - scaledFont.fontMetrics().floatAscent()),
+      textSize);
 
   do {
-    if (!prepareGraphicsContextForTextPainting(context, textRun, style))
+    if (!prepareGraphicsContextForTextPainting(context, scalingFactor, textRun,
+                                               style))
       break;
 
     FloatSize extraOffset;
@@ -584,8 +660,15 @@ void SVGInlineTextBox::paintTextWithShadows(GraphicsContext* context,
           context, shadow, shadowRect, false /* stroked */, true /* opaque */,
           true /* horizontal */);
 
-    font.drawText(context, textRun, textOrigin + extraOffset, startPosition,
-                  endPosition);
+    if (scalingFactor != 1)
+      context->scale(FloatSize(1 / scalingFactor, 1 / scalingFactor));
+
+    scaledFont.drawText(context, textRun, textOrigin + extraOffset,
+                        startPosition, endPosition);
+
+    if (scalingFactor != 1)
+      context->scale(FloatSize(scalingFactor, scalingFactor));
+
     restoreGraphicsContextAfterTextPainting(context, textRun);
 
     if (!shadow)
@@ -654,20 +737,21 @@ void SVGInlineTextBox::paintText(GraphicsContext* context,
 IntRect SVGInlineTextBox::calculateBoundaries() const {
   FloatRect textRect;
 
-  RenderText* textRenderer = this->textRenderer();
+  RenderSVGInlineText* textRenderer =
+      toRenderSVGInlineText(this->textRenderer());
   ASSERT(textRenderer);
 
-  RenderStyle* style = textRenderer->style();
-  ASSERT(style);
+  float scalingFactor = textRenderer->scalingFactor();
+  ASSERT(scalingFactor);
 
-  int baseline = baselinePosition(AlphabeticBaseline);
-  int heightDifference = baseline - style->fontMetrics().ascent();
+  float baseline =
+      textRenderer->scaledFont().fontMetrics().floatAscent() / scalingFactor;
 
   unsigned textFragmentsSize = m_textFragments.size();
   for (unsigned i = 0; i < textFragmentsSize; ++i) {
     const SVGTextFragment& fragment = m_textFragments.at(i);
     FloatRect fragmentRect(fragment.x, fragment.y - baseline, fragment.width,
-                           fragment.height + heightDifference);
+                           fragment.height);
 
     if (!fragment.transform.isIdentity())
       fragmentRect = fragment.transform.mapRect(fragmentRect);

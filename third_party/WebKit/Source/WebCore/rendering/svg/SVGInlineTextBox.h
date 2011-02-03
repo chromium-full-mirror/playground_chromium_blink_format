@@ -80,10 +80,14 @@ class SVGInlineTextBox : public InlineTextBox {
  private:
   TextRun constructTextRun(RenderStyle*, const SVGTextFragment&) const;
 
-  bool acquirePaintingResource(GraphicsContext*&, RenderObject*, RenderStyle*);
+  bool acquirePaintingResource(GraphicsContext*&,
+                               float scalingFactor,
+                               RenderObject*,
+                               RenderStyle*);
   void releasePaintingResource(GraphicsContext*&, const Path*);
 
   bool prepareGraphicsContextForTextPainting(GraphicsContext*&,
+                                             float scalingFactor,
                                              TextRun&,
                                              RenderStyle*);
   void restoreGraphicsContextAfterTextPainting(GraphicsContext*&, TextRun&);

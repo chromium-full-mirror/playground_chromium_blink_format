@@ -44,6 +44,14 @@ class RenderSVGInlineText : public RenderText {
     m_attributes = attributes;
   }
 
+  float scalingFactor() const { return m_scalingFactor; }
+  const Font& scaledFont() const { return m_scaledFont; }
+  void updateScaledFont();
+  static void computeNewScaledFontForStyle(RenderObject*,
+                                           const RenderStyle*,
+                                           float& scalingFactor,
+                                           Font& scaledFont);
+
  private:
   virtual const char* renderName() const { return "RenderSVGInlineText"; }
 
@@ -63,6 +71,8 @@ class RenderSVGInlineText : public RenderText {
   virtual IntRect linesBoundingBox() const;
   virtual InlineTextBox* createTextBox();
 
+  float m_scalingFactor;
+  Font m_scaledFont;
   SVGTextLayoutAttributes m_attributes;
 };
 
