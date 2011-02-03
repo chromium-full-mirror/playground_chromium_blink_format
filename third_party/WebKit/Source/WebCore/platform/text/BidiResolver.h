@@ -170,7 +170,7 @@ class BidiResolver {
   MidpointState<Iterator>& midpointState() { return m_midpointState; }
 
   void embed(WTF::Unicode::Direction);
-  void commitExplicitEmbedding();
+  bool commitExplicitEmbedding();
 
   void createBidiRunsForLine(const Iterator& end,
                              bool visualOrder = false,
@@ -413,7 +413,7 @@ void BidiResolver<Iterator, Run>::raiseExplicitEmbeddingLevel(
 }
 
 template <class Iterator, class Run>
-void BidiResolver<Iterator, Run>::commitExplicitEmbedding() {
+bool BidiResolver<Iterator, Run>::commitExplicitEmbedding() {
   using namespace WTF::Unicode;
 
   unsigned char fromLevel = context()->level();
@@ -458,6 +458,8 @@ void BidiResolver<Iterator, Run>::commitExplicitEmbedding() {
   setContext(toContext);
 
   m_currentExplicitEmbeddingSequence.clear();
+
+  return fromLevel != toLevel;
 }
 
 template <class Iterator, class Run>
@@ -912,8 +914,8 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(const Iterator& end,
 
     increment();
     if (!m_currentExplicitEmbeddingSequence.isEmpty()) {
-      commitExplicitEmbedding();
-      if (pastEnd) {
+      bool committed = commitExplicitEmbedding();
+      if (committed && pastEnd) {
         current = end;
         m_status = stateAtEnd.m_status;
         sor = stateAtEnd.sor;
