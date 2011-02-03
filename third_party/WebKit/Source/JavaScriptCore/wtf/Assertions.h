@@ -162,6 +162,7 @@ void WTFReportArgumentAssertionFailure(const char* file,
                                        const char* function,
                                        const char* argName,
                                        const char* assertion);
+void WTFReportBacktrace();
 void WTFReportFatalError(const char* file,
                          int line,
                          const char* function,
@@ -212,10 +213,22 @@ void WTFLogVerbose(const char* file,
 #else
 #define CRASH()                                                      \
   do {                                                               \
+    WTFReportBacktrace();                                            \
     *(int*)(uintptr_t)0xbbadbeef = 0;                                \
     ((void (*)())0)(); /* More reliable, but doesn't say BBADBEEF */ \
   } while (false)
 #endif
+#endif
+
+/* BACKTRACE
+
+  Print a backtrace to the same location as ASSERT messages.
+*/
+#ifndef BACKTRACE
+#define BACKTRACE()       \
+  do {                    \
+    WTFReportBacktrace(); \
+  } while (false)
 #endif
 
 /* ASSERT, ASSERT_NOT_REACHED, ASSERT_UNUSED
