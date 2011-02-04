@@ -190,7 +190,7 @@ class Interpreter {
 
     int readChecked(int position) {
       ASSERT(position < 0);
-      ASSERT((unsigned)-position <= pos);
+      ASSERT(static_cast<unsigned>(-position) <= pos);
       unsigned p = pos + position;
       ASSERT(p < length);
       return input[p];
@@ -220,8 +220,8 @@ class Interpreter {
       if ((pos + count) <= length) {
         pos += count;
         return true;
-      } else
-        return false;
+      }
+      return false;
     }
 
     void uncheckInput(int count) { pos -= count; }
@@ -323,10 +323,10 @@ class Interpreter {
              (pattern->m_multiline &&
               testCharacterClass(pattern->newlineCharacterClass,
                                  input.readChecked(term.inputPosition)));
-    else
-      return (input.atEnd()) ||
-             (pattern->m_multiline &&
-              testCharacterClass(pattern->newlineCharacterClass, input.read()));
+
+    return (input.atEnd()) ||
+           (pattern->m_multiline &&
+            testCharacterClass(pattern->newlineCharacterClass, input.read()));
   }
 
   bool matchAssertionWordBoundary(ByteTerm& term) {
@@ -577,8 +577,8 @@ class Interpreter {
             tryConsumeBackReference(matchBegin, matchEnd, term.inputPosition)) {
           ++backTrack->matchAmount;
           return true;
-        } else
-          input.setPos(backTrack->begin);
+        }
+        input.setPos(backTrack->begin);
         break;
     }
 
@@ -2069,7 +2069,8 @@ class ByteCompiler {
                 term.frameLocation +
                 YarrStackSpaceForBackTrackInfoParentheticalAssertion;
 
-            ASSERT(currentCountAlreadyChecked >= (unsigned)term.inputPosition);
+            ASSERT(currentCountAlreadyChecked >=
+                   static_cast<unsigned>(term.inputPosition));
             int positiveInputOffset =
                 currentCountAlreadyChecked - term.inputPosition;
 
