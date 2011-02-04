@@ -28,6 +28,7 @@
 
 #include "HTMLToken.h"
 #include "HTTPParsers.h"
+#include "SuffixTree.h"
 
 namespace WebCore {
 
@@ -78,6 +79,7 @@ class XSSFilter {
 
   String m_decodedURL;
   String m_decodedHTTPBody;
+  OwnPtr<SuffixTree<ASCIICodebook>> m_decodedHTTPBodySuffixTree;
 
   State m_state;
   String m_cachedSnippet;
