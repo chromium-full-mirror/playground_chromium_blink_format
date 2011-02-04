@@ -119,6 +119,7 @@ markerTypesForAutocorrection() {
   if (markerTypesForAutoCorrection.isEmpty()) {
     markerTypesForAutoCorrection.append(DocumentMarker::Replacement);
     markerTypesForAutoCorrection.append(DocumentMarker::CorrectionIndicator);
+    markerTypesForAutoCorrection.append(DocumentMarker::SpellCheckingExemption);
   }
   return markerTypesForAutoCorrection;
 }
@@ -126,8 +127,10 @@ markerTypesForAutocorrection() {
 static const Vector<DocumentMarker::MarkerType>& markerTypesForReplacement() {
   DEFINE_STATIC_LOCAL(Vector<DocumentMarker::MarkerType>,
                       markerTypesForReplacement, ());
-  if (markerTypesForReplacement.isEmpty())
+  if (markerTypesForReplacement.isEmpty()) {
     markerTypesForReplacement.append(DocumentMarker::Replacement);
+    markerTypesForReplacement.append(DocumentMarker::SpellCheckingExemption);
+  }
   return markerTypesForReplacement;
 }
 
@@ -524,19 +527,12 @@ bool Editor::shouldShowDeleteInterface(HTMLElement* element) const {
 }
 
 void Editor::respondToChangedSelection(const VisibleSelection& oldSelection) {
-#if SUPPORT_AUTOCORRECTION_PANEL
-  VisibleSelection currentSelection(frame()->selection()->selection());
-  if (currentSelection != oldSelection) {
-    stopCorrectionPanelTimer();
-    dismissCorrectionPanel(ReasonForDismissingCorrectionPanelIgnored);
-  }
-#endif  // SUPPORT_AUTOCORRECTION_PANEL
-
   if (client())
     client()->respondToChangedSelection();
   m_deleteButtonController->respondToChangedSelection(oldSelection);
 
 #if SUPPORT_AUTOCORRECTION_PANEL
+  VisibleSelection currentSelection(frame()->selection()->selection());
   // When user moves caret to the end of autocorrected word and pauses, we show
   // the panel
   // containing the original pre-correction word so that user can quickly revert
@@ -1166,8 +1162,18 @@ void Editor::appliedEditing(PassRefPtr<EditCommand> cmd) {
   m_frame->document()->updateLayout();
 
   dispatchEditableContentChangedEvents(*cmd);
-
   VisibleSelection newSelection(cmd->endingSelection());
+
+#if SUPPORT_AUTOCORRECTION_PANEL
+  // Check to see if the command introduced paragraph separator. If it did, we
+  // remove existing autocorrection underlines. This is in consistency with the
+  // behavior in AppKit.
+  if (cmd->isTopLevelCommand() &&
+      !inSameParagraph(cmd->startingSelection().start(), newSelection.end()))
+    m_frame->document()->markers()->removeMarkers(
+        DocumentMarker::CorrectionIndicator);
+#endif
+
   // Don't clear the typing style with this selection change.  We do those
   // things elsewhere if necessary.
   changeSelectionAfterCommand(newSelection, false, false);
@@ -1267,6 +1273,9 @@ bool Editor::insertTextWithoutSendingTextEvent(const String& text,
   if (!shouldInsertText(text, range.get(), EditorInsertActionTyped))
     return true;
 
+  if (text == " " || text == "\t")
+    applyAutocorrectionBeforeTypingIfAppropriate();
+
   // Get the selection to use for the event that triggered this insertText.
   // If the event handler changed the selection, we may want to use a different
   // selection
@@ -1304,6 +1313,8 @@ bool Editor::insertLineBreak() {
                         EditorInsertActionTyped))
     return true;
 
+  applyAutocorrectionBeforeTypingIfAppropriate();
+
   TypingCommand::insertLineBreak(m_frame->document());
   revealSelectionAfterEditingOperation();
   return true;
@@ -1319,6 +1330,8 @@ bool Editor::insertParagraphSeparator() {
   if (!shouldInsertText("\n", m_frame->selection()->toNormalizedRange().get(),
                         EditorInsertActionTyped))
     return true;
+
+  applyAutocorrectionBeforeTypingIfAppropriate();
 
   TypingCommand::insertParagraphSeparator(m_frame->document());
   revealSelectionAfterEditingOperation();
@@ -2384,6 +2397,9 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
     TextCheckingOptions textCheckingOptions,
     Range* spellingRange,
     Range* grammarRange) {
+  // There shouldn't be pending autocorrection at this moment.
+  ASSERT(!m_correctionPanelInfo.rangeToBeReplaced);
+
   bool shouldMarkSpelling = textCheckingOptions & MarkSpelling;
   bool shouldMarkGrammar = textCheckingOptions & MarkGrammar;
   bool shouldPerformReplacement = textCheckingOptions & PerformReplacement;
@@ -2499,6 +2515,11 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
       ASSERT(resultLength > 0 && resultLocation >= 0);
       RefPtr<Range> misspellingRange =
           spellingParagraph.subrange(resultLocation, resultLength);
+#if SUPPORT_AUTOCORRECTION_PANEL
+      if (m_frame->document()->markers()->hasMarkers(
+              misspellingRange.get(), DocumentMarker::SpellCheckingExemption))
+        continue;
+#endif  // SUPPORT_AUTOCORRECTION_PANEL
       misspellingRange->startContainer(ec)->document()->markers()->addMarker(
           misspellingRange.get(), DocumentMarker::Spelling);
     } else if (shouldMarkGrammar && result->type == TextCheckingTypeGrammar &&
@@ -2638,6 +2659,8 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
               replacedRange->startContainer()->document()->markers()->addMarker(
                   replacedRange.get(), DocumentMarker::CorrectionIndicator,
                   replacedString);
+              replacedRange->startContainer()->document()->markers()->addMarker(
+                  replacedRange.get(), DocumentMarker::SpellCheckingExemption);
             }
           }
         }
@@ -2740,8 +2763,10 @@ void Editor::correctionPanelTimerFired(Timer<Editor>*) {
       Vector<String> suggestions;
       client()->getGuessesForWord(m_correctionPanelInfo.replacedString,
                                   paragraphText, suggestions);
-      if (suggestions.isEmpty())
+      if (suggestions.isEmpty()) {
+        m_correctionPanelInfo.rangeToBeReplaced.clear();
         break;
+      }
       String topSuggestion = suggestions.first();
       suggestions.remove(0);
       m_correctionPanelInfo.isActive = true;
@@ -2927,77 +2952,12 @@ void Editor::removeSpellAndCorrectionMarkersFromWordsToBeEdited(
   RefPtr<Range> wordRange =
       Range::create(document, startOfFirstWord.deepEquivalent(),
                     endOfLastWord.deepEquivalent());
-  RefPtr<Range> rangeOfFirstWord =
-      Range::create(document, startOfFirstWord.deepEquivalent(),
-                    endOfFirstWord.deepEquivalent());
-  RefPtr<Range> rangeOfLastWord =
-      Range::create(document, startOfLastWord.deepEquivalent(),
-                    endOfLastWord.deepEquivalent());
 
-  typedef pair<RefPtr<Range>, DocumentMarker::MarkerType> RangeMarkerPair;
-  // It's probably unsafe to remove marker while iterating a vector of markers.
-  // So we store the markers and ranges that we want to remove temporarily. Then
-  // remove them at the end of function.
-  // To avoid allocation on the heap, Give markersToRemove a small inline
-  // capacity
-  Vector<RangeMarkerPair, 16> markersToRemove;
-  for (TextIterator textIterator(wordRange.get()); !textIterator.atEnd();
-       textIterator.advance()) {
-    Node* node = textIterator.node();
-    if (!node)
-      continue;
-    if (node == startOfFirstWord.deepEquivalent().containerNode() ||
-        node == endOfLastWord.deepEquivalent().containerNode()) {
-      // First word and last word can belong to the same node
-      bool processFirstWord =
-          node == startOfFirstWord.deepEquivalent().containerNode() &&
-          document->markers()->hasMarkers(
-              rangeOfFirstWord.get(),
-              DocumentMarker::Spelling | DocumentMarker::CorrectionIndicator);
-      bool processLastWord =
-          node == endOfLastWord.deepEquivalent().containerNode() &&
-          document->markers()->hasMarkers(
-              rangeOfLastWord.get(),
-              DocumentMarker::Spelling | DocumentMarker::CorrectionIndicator);
-      // Take note on the markers whose range overlaps with the range of the
-      // first word or the last word.
-      Vector<DocumentMarker> markers =
-          document->markers()->markersForNode(node);
-      for (size_t i = 0; i < markers.size(); ++i) {
-        DocumentMarker marker = markers[i];
-        if (processFirstWord &&
-            static_cast<int>(marker.endOffset) >
-                startOfFirstWord.deepEquivalent().offsetInContainerNode() &&
-            (marker.type == DocumentMarker::Spelling ||
-             marker.type == DocumentMarker::CorrectionIndicator)) {
-          RefPtr<Range> markerRange = Range::create(
-              document, node, marker.startOffset, node, marker.endOffset);
-          markersToRemove.append(std::make_pair(markerRange, marker.type));
-        }
-        if (processLastWord &&
-            static_cast<int>(marker.startOffset) <=
-                endOfLastWord.deepEquivalent().offsetInContainerNode() &&
-            (marker.type == DocumentMarker::Spelling ||
-             marker.type == DocumentMarker::CorrectionIndicator)) {
-          RefPtr<Range> markerRange = Range::create(
-              document, node, marker.startOffset, node, marker.endOffset);
-          markersToRemove.append(std::make_pair(markerRange, marker.type));
-        }
-      }
-    } else {
-      document->markers()->removeMarkers(node, DocumentMarker::Spelling);
-      document->markers()->removeMarkers(node,
-                                         DocumentMarker::CorrectionIndicator);
-    }
-  }
-
-  // Actually remove the markers.
-  Vector<RangeMarkerPair>::const_iterator pairEnd = markersToRemove.end();
-  for (Vector<RangeMarkerPair>::const_iterator pairIterator =
-           markersToRemove.begin();
-       pairIterator != pairEnd; ++pairIterator)
-    document->markers()->removeMarkers(pairIterator->first.get(),
-                                       pairIterator->second);
+  document->markers()->removeMarkers(
+      wordRange.get(),
+      DocumentMarker::Spelling | DocumentMarker::CorrectionIndicator |
+          DocumentMarker::SpellCheckingExemption,
+      DocumentMarkerController::RemovePartiallyOverlappingMarker);
 }
 
 void Editor::applyCorrectionPanelInfo(
@@ -3049,7 +3009,6 @@ void Editor::applyCorrectionPanelInfo(
   // the replacement took place.
   int correctionStartOffsetInParagraph =
       TextIterator::rangeLength(correctionStartOffsetInParagraphAsRange.get());
-  Position caretPosition = m_frame->selection()->selection().end();
 
   // Clone the range, since the caller of this method may want to keep the
   // original range around.
@@ -3060,12 +3019,8 @@ void Editor::applyCorrectionPanelInfo(
     m_frame->selection()->setSelection(selectionToReplace);
     replaceSelectionWithText(m_correctionPanelInfo.replacementString, false,
                              false);
-    caretPosition.moveToOffset(
-        caretPosition.offsetInContainerNode() +
-        m_correctionPanelInfo.replacementString.length() -
-        m_correctionPanelInfo.replacedString.length());
     setEnd(paragraphRangeContainingCorrection.get(),
-           endOfParagraph(caretPosition));
+           m_frame->selection()->selection().start());
     RefPtr<Range> replacementRange = TextIterator::subrange(
         paragraphRangeContainingCorrection.get(),
         correctionStartOffsetInParagraph,
@@ -3073,11 +3028,37 @@ void Editor::applyCorrectionPanelInfo(
     DocumentMarkerController* markers =
         replacementRange->startContainer()->document()->markers();
     size_t size = markerTypesToAdd.size();
-    for (size_t i = 0; i < size; ++i)
-      markers->addMarker(replacementRange.get(), markerTypesToAdd[i],
-                         m_correctionPanelInfo.replacementString);
-    m_frame->selection()->moveTo(caretPosition, false);
+    for (size_t i = 0; i < size; ++i) {
+      if (m_correctionPanelInfo.panelType ==
+          CorrectionPanelInfo::PanelTypeReversion)
+        markers->addMarker(replacementRange.get(), markerTypesToAdd[i]);
+      else
+        markers->addMarker(replacementRange.get(), markerTypesToAdd[i],
+                           m_correctionPanelInfo.replacedString);
+    }
   }
+}
+
+void Editor::applyAutocorrectionBeforeTypingIfAppropriate() {
+  if (!m_correctionPanelInfo.rangeToBeReplaced ||
+      !m_correctionPanelInfo.isActive)
+    return;
+
+  if (m_correctionPanelInfo.panelType !=
+      CorrectionPanelInfo::PanelTypeCorrection)
+    return;
+
+  Position caretPosition = m_frame->selection()->selection().start();
+
+  // Pending correction should always be where caret is. But in case this is not
+  // always true, we still want to dismiss the panel without accepting the
+  // correction.
+  ASSERT(m_correctionPanelInfo.rangeToBeReplaced->endPosition() ==
+         caretPosition);
+  dismissCorrectionPanel(
+      m_correctionPanelInfo.rangeToBeReplaced->endPosition() == caretPosition
+          ? ReasonForDismissingCorrectionPanelAccepted
+          : ReasonForDismissingCorrectionPanelIgnored);
 }
 
 PassRefPtr<Range> Editor::rangeForPoint(const IntPoint& windowPoint) {
@@ -3359,16 +3340,6 @@ void Editor::changeSelectionAfterCommand(const VisibleSelection& newSelection,
   // If the new selection is orphaned, then don't update the selection.
   if (newSelection.start().isOrphan() || newSelection.end().isOrphan())
     return;
-
-#if SUPPORT_AUTOCORRECTION_PANEL
-  // Check to see if the command introduced paragraph separator. If it did, we
-  // remove existing autocorrection underlines.
-  // This is in consistency with the behavior in AppKit
-  if (!inSameParagraph(m_frame->selection()->selection().visibleStart(),
-                       newSelection.visibleEnd()))
-    m_frame->document()->markers()->removeMarkers(
-        DocumentMarker::CorrectionIndicator);
-#endif
 
   // If there is no selection change, don't bother sending
   // shouldChangeSelection, but still call setSelection,
@@ -3859,6 +3830,16 @@ void Editor::setMarkedTextMatchesAreHighlighted(bool flag) {
 
 void Editor::respondToChangedSelection(const VisibleSelection& oldSelection,
                                        bool closeTyping) {
+#if SUPPORT_AUTOCORRECTION_PANEL
+  // Make sure there's no pending autocorrection before we call
+  // markMisspellingsAndBadGrammar() below.
+  VisibleSelection currentSelection(frame()->selection()->selection());
+  if (currentSelection != oldSelection) {
+    stopCorrectionPanelTimer();
+    dismissCorrectionPanel(ReasonForDismissingCorrectionPanelIgnored);
+  }
+#endif  // SUPPORT_AUTOCORRECTION_PANEL
+
   bool isContinuousSpellCheckingEnabled =
       this->isContinuousSpellCheckingEnabled();
   bool isContinuousGrammarCheckingEnabled =

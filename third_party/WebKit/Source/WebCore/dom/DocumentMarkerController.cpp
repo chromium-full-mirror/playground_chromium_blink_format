@@ -64,21 +64,20 @@ void DocumentMarkerController::addMarker(Range* range,
 
 void DocumentMarkerController::removeMarkers(
     Range* range,
-    DocumentMarker::MarkerType markerType) {
+    DocumentMarker::MarkerTypes markerTypes,
+    RemovePartiallyOverlappingMarkerOrNot
+        shouldRemovePartiallyOverlappingMarker) {
   if (m_markers.isEmpty())
     return;
 
-  ExceptionCode ec = 0;
-  Node* startContainer = range->startContainer(ec);
-  Node* endContainer = range->endContainer(ec);
-
-  Node* pastLastNode = range->pastLastNode();
-  for (Node* node = range->firstNode(); node != pastLastNode;
-       node = node->traverseNextNode()) {
-    int startOffset = node == startContainer ? range->startOffset(ec) : 0;
-    int endOffset = node == endContainer ? range->endOffset(ec) : INT_MAX;
-    int length = endOffset - startOffset;
-    removeMarkers(node, startOffset, length, markerType);
+  for (TextIterator markedText(range); !markedText.atEnd();
+       markedText.advance()) {
+    RefPtr<Range> textPiece = markedText.range();
+    int startOffset = textPiece->startOffset();
+    int endOffset = textPiece->endOffset();
+    removeMarkers(textPiece->startContainer(), startOffset,
+                  endOffset - startOffset, markerTypes,
+                  shouldRemovePartiallyOverlappingMarker);
   }
 }
 
@@ -209,7 +208,9 @@ void DocumentMarkerController::removeMarkers(
     Node* node,
     unsigned startOffset,
     int length,
-    DocumentMarker::MarkerType markerType) {
+    DocumentMarker::MarkerTypes markerTypes,
+    RemovePartiallyOverlappingMarkerOrNot
+        shouldRemovePartiallyOverlappingMarker) {
   if (length <= 0)
     return;
 
@@ -231,9 +232,7 @@ void DocumentMarkerController::removeMarkers(
       break;
 
     // skip marker that is wrong type or before target
-    if (marker.endOffset < startOffset ||
-        (marker.type != markerType &&
-         markerType != DocumentMarker::AllMarkers)) {
+    if (marker.endOffset <= startOffset || !(marker.type & markerTypes)) {
       i++;
       continue;
     }
@@ -244,6 +243,10 @@ void DocumentMarkerController::removeMarkers(
     // pitch the old marker and any associated rect
     markers.remove(i);
     rects.remove(i);
+
+    if (shouldRemovePartiallyOverlappingMarker)
+      // Stop here. Don't add resulting slices back.
+      continue;
 
     // add either of the resulting slices that are left after removing target
     if (startOffset > marker.startOffset) {
@@ -351,21 +354,21 @@ Vector<IntRect> DocumentMarkerController::renderedRectsForMarkers(
 
 void DocumentMarkerController::removeMarkers(
     Node* node,
-    DocumentMarker::MarkerType markerType) {
+    DocumentMarker::MarkerTypes markerTypes) {
   MarkerMap::iterator iterator = m_markers.find(node);
   if (iterator != m_markers.end())
-    removeMarkersFromMarkerMapVectorPair(node, iterator->second, markerType);
+    removeMarkersFromMarkerMapVectorPair(node, iterator->second, markerTypes);
 }
 
 void DocumentMarkerController::removeMarkers(
-    DocumentMarker::MarkerType markerType) {
+    DocumentMarker::MarkerTypes markerTypes) {
   // outer loop: process each markered node in the document
   MarkerMap markerMapCopy = m_markers;
   MarkerMap::iterator end = markerMapCopy.end();
   for (MarkerMap::iterator i = markerMapCopy.begin(); i != end; ++i) {
     Node* node = i->first.get();
     MarkerMapVectorPair* vectorPair = i->second;
-    removeMarkersFromMarkerMapVectorPair(node, vectorPair, markerType);
+    removeMarkersFromMarkerMapVectorPair(node, vectorPair, markerTypes);
   }
 }
 
@@ -373,8 +376,8 @@ void DocumentMarkerController::removeMarkers(
 void DocumentMarkerController::removeMarkersFromMarkerMapVectorPair(
     Node* node,
     MarkerMapVectorPair* vectorPair,
-    DocumentMarker::MarkerType markerType) {
-  if (markerType == DocumentMarker::AllMarkers) {
+    DocumentMarker::MarkerTypes markerTypes) {
+  if (!~(markerTypes & DocumentMarker::AllMarkers)) {
     delete vectorPair;
     m_markers.remove(node);
     if (RenderObject* renderer = node->renderer())
@@ -388,7 +391,7 @@ void DocumentMarkerController::removeMarkersFromMarkerMapVectorPair(
       DocumentMarker marker = markers[i];
 
       // skip nodes that are not of the specified type
-      if (marker.type != markerType) {
+      if (!(marker.type & markerTypes)) {
         ++i;
         continue;
       }
@@ -615,7 +618,6 @@ bool DocumentMarkerController::hasMarkers(
   }
   return false;
 }
-
 #ifndef NDEBUG
 void DocumentMarkerController::showMarkers() const {
   fprintf(stderr, "%d nodes have markers:\n", m_markers.size());

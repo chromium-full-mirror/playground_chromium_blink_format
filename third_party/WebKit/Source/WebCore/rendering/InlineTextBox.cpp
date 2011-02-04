@@ -1295,9 +1295,7 @@ void InlineTextBox::paintDocumentMarkers(GraphicsContext* pt,
     switch (marker.type) {
       case DocumentMarker::Grammar:
       case DocumentMarker::Spelling:
-      case DocumentMarker::Replacement:
       case DocumentMarker::CorrectionIndicator:
-      case DocumentMarker::RejectedCorrection:
         if (background)
           continue;
         break;
@@ -1305,9 +1303,8 @@ void InlineTextBox::paintDocumentMarkers(GraphicsContext* pt,
         if (!background)
           continue;
         break;
-
       default:
-        ASSERT_NOT_REACHED();
+        continue;
     }
 
     if (marker.endOffset <= start())
@@ -1335,9 +1332,6 @@ void InlineTextBox::paintDocumentMarkers(GraphicsContext* pt,
       case DocumentMarker::CorrectionIndicator:
         computeRectForReplacementMarker(marker, style, font);
         paintSpellingOrGrammarMarker(pt, boxOrigin, marker, style, font, false);
-        break;
-      case DocumentMarker::Replacement:
-      case DocumentMarker::RejectedCorrection:
         break;
       default:
         ASSERT_NOT_REACHED();

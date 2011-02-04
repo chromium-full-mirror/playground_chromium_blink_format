@@ -61,15 +61,30 @@ class DocumentMarkerController {
                    DocumentMarker::MarkerType = DocumentMarker::AllMarkers);
   bool hasMarkers(Range*,
                   DocumentMarker::MarkerTypes = DocumentMarker::AllMarkers);
+
+  // When a marker partially overlaps with range, if
+  // removePartiallyOverlappingMarkers is true, we completely
+  // remove the marker. If the argument is false, we will adjust the span of the
+  // marker so that it retains
+  // the portion that is outside of the range.
+  enum RemovePartiallyOverlappingMarkerOrNot {
+    DoNotRemovePartiallyOverlappingMarker,
+    RemovePartiallyOverlappingMarker
+  };
   void removeMarkers(Range*,
-                     DocumentMarker::MarkerType = DocumentMarker::AllMarkers);
+                     DocumentMarker::MarkerTypes = DocumentMarker::AllMarkers,
+                     RemovePartiallyOverlappingMarkerOrNot =
+                         DoNotRemovePartiallyOverlappingMarker);
   void removeMarkers(Node*,
                      unsigned startOffset,
                      int length,
-                     DocumentMarker::MarkerType = DocumentMarker::AllMarkers);
-  void removeMarkers(DocumentMarker::MarkerType = DocumentMarker::AllMarkers);
+                     DocumentMarker::MarkerTypes = DocumentMarker::AllMarkers,
+                     RemovePartiallyOverlappingMarkerOrNot =
+                         DoNotRemovePartiallyOverlappingMarker);
+
+  void removeMarkers(DocumentMarker::MarkerTypes = DocumentMarker::AllMarkers);
   void removeMarkers(Node*,
-                     DocumentMarker::MarkerType = DocumentMarker::AllMarkers);
+                     DocumentMarker::MarkerTypes = DocumentMarker::AllMarkers);
   void repaintMarkers(DocumentMarker::MarkerType = DocumentMarker::AllMarkers);
   void setRenderedRectForMarker(Node*, const DocumentMarker&, const IntRect&);
   void invalidateRenderedRectsForMarkersInRect(const IntRect&);
@@ -98,7 +113,7 @@ class DocumentMarkerController {
   MarkerMap m_markers;
   void removeMarkersFromMarkerMapVectorPair(Node*,
                                             MarkerMapVectorPair*,
-                                            DocumentMarker::MarkerType);
+                                            DocumentMarker::MarkerTypes);
 };
 
 }  // namespace WebCore
