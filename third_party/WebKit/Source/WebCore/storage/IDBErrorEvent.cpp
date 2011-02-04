@@ -44,7 +44,7 @@ PassRefPtr<IDBErrorEvent> IDBErrorEvent::create(PassRefPtr<IDBAny> source,
 
 IDBErrorEvent::IDBErrorEvent(PassRefPtr<IDBAny> source,
                              const IDBDatabaseError& error)
-    : IDBEvent(eventNames().errorEvent, source),
+    : IDBEvent(eventNames().errorEvent, source, true),
       m_code(error.code()),
       m_message(error.message()) {}
 
