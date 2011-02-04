@@ -49,6 +49,13 @@ class LayerTreeHostMac : public LayerTreeHost, WebCore::GraphicsLayerClient {
   virtual void scheduleLayerFlush();
   virtual void invalidate();
 
+  virtual void setNonCompositedContentsNeedDisplayInRect(
+      const WebCore::IntRect&);
+  virtual void scrollNonCompositedContents(
+      const WebCore::IntRect& scrollRect,
+      const WebCore::IntSize& scrollOffset);
+  virtual void sizeDidChange(const WebCore::IntSize& newSize);
+
   // GraphicsLayerClient
   virtual void notifyAnimationStarted(const WebCore::GraphicsLayer*,
                                       double time);
@@ -75,6 +82,9 @@ class LayerTreeHostMac : public LayerTreeHost, WebCore::GraphicsLayerClient {
 
   // The root layer.
   OwnPtr<WebCore::GraphicsLayer> m_rootLayer;
+
+  // The layer which contains all non-composited content.
+  OwnPtr<WebCore::GraphicsLayer> m_nonCompositedContentLayer;
 
   RetainPtr<WKCARemoteLayerClientRef> m_remoteLayerClient;
   RetainPtr<CFRunLoopObserverRef> m_flushPendingLayerChangesRunLoopObserver;
