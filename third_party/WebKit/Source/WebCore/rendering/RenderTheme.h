@@ -233,6 +233,8 @@ class RenderTheme : public RefCounted<RenderTheme> {
   virtual bool supportsMeter(ControlPart, bool isHorizontal) const;
 #endif
 
+  virtual bool shouldShowPlaceholderWhenFocused() const { return false; }
+
  protected:
   // The platform selection color.
   virtual Color platformActiveSelectionBackgroundColor() const;

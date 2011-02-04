@@ -294,6 +294,7 @@ void HTMLTextAreaElement::updateValue() const {
       true);
   notifyFormStateChanged(this);
   m_isDirty = true;
+  const_cast<HTMLTextAreaElement*>(this)->updatePlaceholderVisibility(false);
 }
 
 String HTMLTextAreaElement::value() const {

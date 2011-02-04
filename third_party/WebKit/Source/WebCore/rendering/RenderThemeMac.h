@@ -253,6 +253,8 @@ class RenderThemeMac : public RenderTheme {
                                                     const IntSize&) const;
 #endif
 
+  virtual bool shouldShowPlaceholderWhenFocused() const;
+
  private:
   IntRect inflateRect(const IntRect&,
                       const IntSize&,
