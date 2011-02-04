@@ -34,6 +34,8 @@ class Frame;
 class Geolocation;
 class PluginData;
 
+typedef int ExceptionCode;
+
 class Navigator : public NavigatorBase, public RefCounted<Navigator> {
  public:
   static PassRefPtr<Navigator> create(Frame* frame) {
@@ -60,6 +62,13 @@ class Navigator : public NavigatorBase, public RefCounted<Navigator> {
 #if ENABLE(DOM_STORAGE)
   // Relinquishes the storage lock, if one exists.
   void getStorageUpdates();
+#endif
+
+#if ENABLE(REGISTER_PROTOCOL_HANDLER)
+  void registerProtocolHandler(const String& scheme,
+                               const String& url,
+                               const String& title,
+                               ExceptionCode&);
 #endif
 
  private:

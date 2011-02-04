@@ -140,6 +140,13 @@ class Chrome : public HostWindow {
   void setStatusbarText(Frame*, const String&);
   bool shouldInterruptJavaScript();
 
+#if ENABLE(REGISTER_PROTOCOL_HANDLER)
+  void registerProtocolHandler(const String& scheme,
+                               const String& baseURL,
+                               const String& url,
+                               const String& title);
+#endif
+
   IntRect windowResizerRect() const;
 
   void mouseDidMoveOverElement(const HitTestResult&, unsigned modifierFlags);
