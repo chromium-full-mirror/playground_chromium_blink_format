@@ -86,8 +86,14 @@ void SVGDocumentExtensions::startAnimations() {
 // global timer
 // starting animations for a document will do this "latching"
 #if ENABLE(SVG_ANIMATION)
-  HashSet<SVGSVGElement*>::iterator end = m_timeContainers.end();
-  for (HashSet<SVGSVGElement*>::iterator itr = m_timeContainers.begin();
+  // FIXME: We hold a ref pointers to prevent a shadow tree from getting removed
+  // out from underneath us.
+  // In the future we should refactor the use-element to avoid this. See
+  // https://webkit.org/b/53704
+  Vector<RefPtr<SVGSVGElement>> timeContainers;
+  timeContainers.appendRange(m_timeContainers.begin(), m_timeContainers.end());
+  Vector<RefPtr<SVGSVGElement>>::iterator end = timeContainers.end();
+  for (Vector<RefPtr<SVGSVGElement>>::iterator itr = timeContainers.begin();
        itr != end; ++itr)
     (*itr)->timeContainer()->begin();
 #endif
