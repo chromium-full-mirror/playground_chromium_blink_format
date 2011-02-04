@@ -26,8 +26,6 @@
 
 namespace WebCore {
 
-class ShadowBlockElement;
-
 class HTMLProgressElement : public HTMLFormControlElement {
  public:
   static PassRefPtr<HTMLProgressElement> create(const QualifiedName&,
@@ -41,8 +39,6 @@ class HTMLProgressElement : public HTMLFormControlElement {
   void setMax(double, ExceptionCode&);
 
   double position() const;
-
-  ShadowBlockElement* valuePart();
 
  private:
   HTMLProgressElement(const QualifiedName&, Document*, HTMLFormElement*);
