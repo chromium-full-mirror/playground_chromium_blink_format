@@ -38,7 +38,6 @@
 #include "Frame.h"
 #include "FrameView.h"
 #include "InspectorBackendDispatcher.h"
-#include "InspectorClient.h"
 #include "InspectorController.h"
 #include "InspectorFrontendHost.h"
 #include "Page.h"
@@ -53,12 +52,21 @@ static const unsigned defaultAttachedHeight = 300;
 static const float minimumAttachedHeight = 250.0f;
 static const float maximumAttachedHeightRatio = 0.75f;
 
+String InspectorFrontendClientLocal::Settings::getProperty(const String&) {
+  return String();
+}
+
+void InspectorFrontendClientLocal::Settings::setProperty(const String&,
+                                                         const String&) {}
+
 InspectorFrontendClientLocal::InspectorFrontendClientLocal(
     InspectorController* inspectorController,
-    Page* frontendPage)
+    Page* frontendPage,
+    PassOwnPtr<Settings> settings)
     : m_inspectorController(inspectorController),
       m_frontendPage(frontendPage),
-      m_frontendScriptState(0) {}
+      m_frontendScriptState(0),
+      m_settings(settings) {}
 
 InspectorFrontendClientLocal::~InspectorFrontendClientLocal() {
   if (m_frontendHost)
@@ -113,8 +121,8 @@ void InspectorFrontendClientLocal::changeAttachedWindowHeight(unsigned height) {
                              ->visibleHeight();
   unsigned attachedHeight =
       constrainedAttachedWindowHeight(height, totalHeight);
-  m_inspectorController->inspectorClient()->storeSetting(
-      inspectorAttachedHeightSetting, String::number(attachedHeight));
+  m_settings->setProperty(inspectorAttachedHeightSetting,
+                          String::number(attachedHeight));
   setAttachedWindowHeight(attachedHeight);
 }
 
@@ -141,9 +149,7 @@ void InspectorFrontendClientLocal::restoreAttachedWindowHeight() {
                                      ->mainFrame()
                                      ->view()
                                      ->visibleHeight();
-  String value;
-  m_inspectorController->inspectorClient()->populateSetting(
-      inspectorAttachedHeightSetting, &value);
+  String value = m_settings->getProperty(inspectorAttachedHeightSetting);
   unsigned preferredHeight =
       value.isEmpty() ? defaultAttachedHeight : value.toUInt();
 

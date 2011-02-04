@@ -34,6 +34,7 @@
 #include <WebCore/InspectorFrontendClientLocal.h>
 #include <WebCore/PlatformString.h>
 #include <WebCore/WindowMessageListener.h>
+#include <wtf/Forward.h>
 #include <wtf/OwnPtr.h>
 #include <windows.h>
 
@@ -57,9 +58,6 @@ class WebInspectorClient : public WebCore::InspectorClient {
   virtual void highlight(WebCore::Node*);
   virtual void hideHighlight();
 
-  virtual void populateSetting(const WTF::String& key, WTF::String* value);
-  virtual void storeSetting(const WTF::String& key, const WTF::String& value);
-
   virtual bool sendMessageToFrontend(const WTF::String&);
 
   bool inspectorStartsAttached();
@@ -75,6 +73,8 @@ class WebInspectorClient : public WebCore::InspectorClient {
 
  private:
   ~WebInspectorClient();
+  WTF::PassOwnPtr<WebCore::InspectorFrontendClientLocal::Settings>
+  createFrontendSettings();
 
   WebView* m_inspectedWebView;
   WebCore::Page* m_frontendPage;
@@ -92,7 +92,8 @@ class WebInspectorFrontendClient : public WebCore::InspectorFrontendClientLocal,
                              HWND frontendHwnd,
                              const COMPtr<WebView>& frotnendWebView,
                              HWND frontendWebViewHwnd,
-                             WebInspectorClient* inspectorClient);
+                             WebInspectorClient*,
+                             WTF::PassOwnPtr<Settings>);
 
   virtual void frontendLoaded();
 

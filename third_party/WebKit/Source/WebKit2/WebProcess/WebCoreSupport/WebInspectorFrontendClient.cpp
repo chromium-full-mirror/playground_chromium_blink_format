@@ -43,7 +43,8 @@ namespace WebKit {
 WebInspectorFrontendClient::WebInspectorFrontendClient(WebPage* page,
                                                        WebPage* inspectorPage)
     : InspectorFrontendClientLocal(page->corePage()->inspectorController(),
-                                   inspectorPage->corePage()),
+                                   inspectorPage->corePage(),
+                                   new Settings()),
       m_page(page) {}
 
 void WebInspectorFrontendClient::frontendLoaded() {

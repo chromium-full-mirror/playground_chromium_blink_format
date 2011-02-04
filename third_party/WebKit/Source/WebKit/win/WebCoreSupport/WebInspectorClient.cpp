@@ -179,7 +179,7 @@ void WebInspectorClient::openInspectorFrontend(
   m_frontendPage = core(frontendWebView.get());
   WebInspectorFrontendClient* frontendClient = new WebInspectorFrontendClient(
       m_inspectedWebView, m_inspectedWebViewHwnd, frontendHwnd, frontendWebView,
-      frontendWebViewHwnd, this);
+      frontendWebViewHwnd, this, createFrontendSettings());
   m_frontendPage->inspectorController()->setInspectorFrontendClient(
       frontendClient);
   m_frontendHwnd = frontendHwnd;
@@ -216,10 +216,12 @@ WebInspectorFrontendClient::WebInspectorFrontendClient(
     HWND frontendHwnd,
     const COMPtr<WebView>& frontendWebView,
     HWND frontendWebViewHwnd,
-    WebInspectorClient* inspectorClient)
+    WebInspectorClient* inspectorClient,
+    PassOwnPtr<Settings> settings)
     : InspectorFrontendClientLocal(
           inspectedWebView->page()->inspectorController(),
-          core(frontendWebView.get())),
+          core(frontendWebView.get()),
+          settings),
       m_inspectedWebView(inspectedWebView),
       m_inspectedWebViewHwnd(inspectedWebViewHwnd),
       m_inspectorClient(inspectorClient),
