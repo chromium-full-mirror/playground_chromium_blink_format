@@ -112,7 +112,8 @@ class DrawingAreaProxy {
 #if USE(ACCELERATED_COMPOSITING)
   virtual void enterAcceleratedCompositingMode(uint64_t sequenceNumber,
                                                const LayerTreeContext&) {}
-  virtual void exitAcceleratedCompositingMode(uint64_t sequenceNumber) {}
+  virtual void exitAcceleratedCompositingMode(uint64_t sequenceNumber,
+                                              const UpdateInfo&) {}
 #endif
 };
 

@@ -190,11 +190,14 @@ void DrawingAreaProxyImpl::enterAcceleratedCompositingMode(
 }
 
 void DrawingAreaProxyImpl::exitAcceleratedCompositingMode(
-    uint64_t sequenceNumber) {
+    uint64_t sequenceNumber,
+    const UpdateInfo& updateInfo) {
   if (sequenceNumber < m_lastDidSetSizeSequenceNumber)
     return;
 
   exitAcceleratedCompositingMode();
+
+  incorporateUpdate(updateInfo);
 }
 
 void DrawingAreaProxyImpl::incorporateUpdate(const UpdateInfo& updateInfo) {
