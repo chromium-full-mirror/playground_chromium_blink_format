@@ -52,7 +52,11 @@ DrawingAreaProxyImpl::DrawingAreaProxyImpl(WebPageProxy* webPageProxy)
       m_isWaitingForDidSetSize(false),
       m_lastDidSetSizeSequenceNumber(0) {}
 
-DrawingAreaProxyImpl::~DrawingAreaProxyImpl() {}
+DrawingAreaProxyImpl::~DrawingAreaProxyImpl() {
+  // Make sure to exit accelerated compositing mode.
+  if (isInAcceleratedCompositingMode())
+    exitAcceleratedCompositingMode();
+}
 
 void DrawingAreaProxyImpl::paint(BackingStore::PlatformGraphicsContext context,
                                  const IntRect& rect,
