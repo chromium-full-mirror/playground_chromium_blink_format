@@ -64,7 +64,6 @@ class WebIDBDatabaseImpl : public WebIDBDatabase {
                           WebExceptionCode&);
   virtual WebIDBTransaction* transaction(const WebDOMStringList& names,
                                          unsigned short mode,
-                                         unsigned long timeout,
                                          WebExceptionCode&);
   virtual void close();
 

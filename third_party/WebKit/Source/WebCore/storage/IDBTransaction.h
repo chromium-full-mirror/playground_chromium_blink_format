@@ -64,12 +64,10 @@ class IDBTransaction : public IDBTransactionCallbacks,
 
   DEFINE_ATTRIBUTE_EVENT_LISTENER(abort);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(complete);
-  DEFINE_ATTRIBUTE_EVENT_LISTENER(timeout);
 
   // IDBTransactionCallbacks
   virtual void onAbort();
   virtual void onComplete();
-  virtual void onTimeout();
 
   // EventTarget
   virtual IDBTransaction* toIDBTransaction() { return this; }
@@ -95,7 +93,6 @@ class IDBTransaction : public IDBTransactionCallbacks,
 
   void onAbortTimerFired(Timer<IDBTransaction>*);
   void onCompleteTimerFired(Timer<IDBTransaction>*);
-  void onTimeoutTimerFired(Timer<IDBTransaction>*);
 
   EventTargetData m_eventTargetData;
   RefPtr<IDBTransactionBackendInterface> m_backend;
@@ -104,7 +101,6 @@ class IDBTransaction : public IDBTransactionCallbacks,
 
   Timer<IDBTransaction> m_onAbortTimer;
   Timer<IDBTransaction> m_onCompleteTimer;
-  Timer<IDBTransaction> m_onTimeoutTimer;
   RefPtr<IDBTransaction>
       m_selfRef;  // This is set to us iff there's an event pending.
 };

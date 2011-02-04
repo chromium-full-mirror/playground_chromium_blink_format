@@ -41,9 +41,6 @@
 
 namespace WebCore {
 
-// FIXME: We need to spec this differently.
-const unsigned long defaultTimeout = 0;  // Infinite.
-
 IDBDatabase::IDBDatabase(PassRefPtr<IDBDatabaseBackendInterface> backend)
     : m_backend(backend), m_noNewTransactions(false) {
   // We pass a reference of this object before it can be adopted.
@@ -105,7 +102,6 @@ PassRefPtr<IDBTransaction> IDBDatabase::transaction(
     ScriptExecutionContext* context,
     PassRefPtr<DOMStringList> prpStoreNames,
     unsigned short mode,
-    unsigned long timeout,
     ExceptionCode& ec) {
   RefPtr<DOMStringList> storeNames = prpStoreNames;
   if (!storeNames)
@@ -130,7 +126,7 @@ PassRefPtr<IDBTransaction> IDBDatabase::transaction(
   // Also note that each backend object corresponds to exactly one
   // IDBTransaction object.
   RefPtr<IDBTransactionBackendInterface> transactionBackend =
-      m_backend->transaction(storeNames.get(), mode, timeout, ec);
+      m_backend->transaction(storeNames.get(), mode, ec);
   if (!transactionBackend) {
     ASSERT(ec);
     return 0;

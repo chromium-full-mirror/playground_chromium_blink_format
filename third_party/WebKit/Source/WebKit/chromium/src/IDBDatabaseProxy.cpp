@@ -105,11 +105,10 @@ void IDBDatabaseProxy::setVersion(const String& version,
 PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseProxy::transaction(
     DOMStringList* storeNames,
     unsigned short mode,
-    unsigned long timeout,
     ExceptionCode& ec) {
   WebKit::WebDOMStringList names(storeNames);
   WebKit::WebIDBTransaction* transaction =
-      m_webIDBDatabase->transaction(names, mode, timeout, ec);
+      m_webIDBDatabase->transaction(names, mode, ec);
   if (!transaction) {
     ASSERT(ec);
     return 0;

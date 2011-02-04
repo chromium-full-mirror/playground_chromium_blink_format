@@ -75,16 +75,9 @@ class IDBDatabase : public RefCounted<IDBDatabase> {
                                          ExceptionCode& ec) {
     return transaction(context, storeNames, IDBTransaction::READ_ONLY, ec);
   }
-  PassRefPtr<IDBTransaction> transaction(ScriptExecutionContext* context,
-                                         PassRefPtr<DOMStringList> storeNames,
-                                         unsigned short mode,
-                                         ExceptionCode& ec) {
-    return transaction(context, storeNames, mode, 0, ec);
-  }
   PassRefPtr<IDBTransaction> transaction(ScriptExecutionContext*,
                                          PassRefPtr<DOMStringList>,
                                          unsigned short mode,
-                                         unsigned long timeout,
                                          ExceptionCode&);
 
   PassRefPtr<IDBObjectStore> createObjectStore(const String& name,

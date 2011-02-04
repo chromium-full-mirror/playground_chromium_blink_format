@@ -255,8 +255,8 @@ void IDBDatabaseBackendImpl::setVersion(const String& version,
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<DOMStringList> objectStoreNames = DOMStringList::create();
   RefPtr<IDBTransactionBackendInterface> transaction =
-      IDBTransactionBackendImpl::create(
-          objectStoreNames.get(), IDBTransaction::VERSION_CHANGE, 0, this);
+      IDBTransactionBackendImpl::create(objectStoreNames.get(),
+                                        IDBTransaction::VERSION_CHANGE, this);
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBDatabaseBackendImpl::setVersionInternal,
                              database, version, callbacks, transaction),
@@ -290,7 +290,6 @@ void IDBDatabaseBackendImpl::setVersionInternal(
 PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseBackendImpl::transaction(
     DOMStringList* objectStoreNames,
     unsigned short mode,
-    unsigned long timeout,
     ExceptionCode& ec) {
   for (size_t i = 0; i < objectStoreNames->length(); ++i) {
     if (!m_objectStores.contains(objectStoreNames->item(i))) {
@@ -300,8 +299,7 @@ PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseBackendImpl::transaction(
   }
 
   // FIXME: Return not allowed err if close has been called.
-  return IDBTransactionBackendImpl::create(objectStoreNames, mode, timeout,
-                                           this);
+  return IDBTransactionBackendImpl::create(objectStoreNames, mode, this);
 }
 
 void IDBDatabaseBackendImpl::close() {

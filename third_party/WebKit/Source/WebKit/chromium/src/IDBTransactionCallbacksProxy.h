@@ -50,7 +50,6 @@ class IDBTransactionCallbacksProxy : public IDBTransactionCallbacks {
 
   virtual void onAbort();
   virtual void onComplete();
-  virtual void onTimeout();
 
  private:
   IDBTransactionCallbacksProxy(PassOwnPtr<WebKit::WebIDBTransactionCallbacks>);

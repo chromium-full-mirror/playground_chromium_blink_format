@@ -45,7 +45,6 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   static PassRefPtr<IDBTransactionBackendImpl> create(
       DOMStringList* objectStores,
       unsigned short mode,
-      unsigned long timeout,
       IDBDatabaseBackendImpl*);
   virtual ~IDBTransactionBackendImpl();
 
@@ -66,7 +65,6 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
  private:
   IDBTransactionBackendImpl(DOMStringList* objectStores,
                             unsigned short mode,
-                            unsigned long timeout,
                             IDBDatabaseBackendImpl*);
 
   enum State {
@@ -84,7 +82,6 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
 
   RefPtr<DOMStringList> m_objectStoreNames;
   unsigned short m_mode;
-  unsigned long m_timeout;
 
   State m_state;
   RefPtr<IDBTransactionCallbacks> m_callbacks;

@@ -72,7 +72,6 @@ class IDBDatabaseBackendInterface
   virtual PassRefPtr<IDBTransactionBackendInterface> transaction(
       DOMStringList* storeNames,
       unsigned short mode,
-      unsigned long timeout,
       ExceptionCode&) = 0;
   virtual void close() = 0;
 };

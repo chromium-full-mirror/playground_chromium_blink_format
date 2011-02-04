@@ -92,11 +92,10 @@ void WebIDBDatabaseImpl::setVersion(const WebString& version,
 WebIDBTransaction* WebIDBDatabaseImpl::transaction(
     const WebDOMStringList& names,
     unsigned short mode,
-    unsigned long timeout,
     WebExceptionCode& ec) {
   RefPtr<DOMStringList> nameList = PassRefPtr<DOMStringList>(names);
   RefPtr<IDBTransactionBackendInterface> transaction =
-      m_databaseBackend->transaction(nameList.get(), mode, timeout, ec);
+      m_databaseBackend->transaction(nameList.get(), mode, ec);
   if (!transaction) {
     ASSERT(ec);
     return 0;

@@ -61,11 +61,8 @@ class IDBDatabaseProxy : public IDBDatabaseBackendInterface {
   virtual void setVersion(const String& version,
                           PassRefPtr<IDBCallbacks>,
                           ExceptionCode&);
-  virtual PassRefPtr<IDBTransactionBackendInterface> transaction(
-      DOMStringList* storeNames,
-      unsigned short mode,
-      unsigned long timeout,
-      ExceptionCode&);
+  virtual PassRefPtr<IDBTransactionBackendInterface>
+  transaction(DOMStringList* storeNames, unsigned short mode, ExceptionCode&);
   virtual void close();
 
  private:
