@@ -226,6 +226,7 @@ typedef void (*WKPageDidInitiateLoadForResourceCallback)(
     WKFrameRef frame,
     uint64_t resourceIdentifier,
     WKURLRequestRef request,
+    bool pageIsProvisionallyLoading,
     const void* clientInfo);
 typedef void (*WKPageDidSendRequestForResourceCallback)(
     WKPageRef page,

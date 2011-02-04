@@ -537,7 +537,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   // Resource load client
   void didInitiateLoadForResource(uint64_t frameID,
                                   uint64_t resourceIdentifier,
-                                  const WebCore::ResourceRequest&);
+                                  const WebCore::ResourceRequest&,
+                                  bool pageIsProvisionallyLoading);
   void didSendRequestForResource(
       uint64_t frameID,
       uint64_t resourceIdentifier,

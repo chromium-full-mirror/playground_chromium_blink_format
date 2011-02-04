@@ -134,14 +134,18 @@ void WebFrameLoaderClient::detachedFromParent3() {
 
 void WebFrameLoaderClient::assignIdentifierToInitialRequest(
     unsigned long identifier,
-    DocumentLoader*,
+    DocumentLoader* loader,
     const ResourceRequest& request) {
   WebPage* webPage = m_frame->page();
   if (!webPage)
     return;
 
+  bool pageIsProvisionallyLoading = false;
+  if (FrameLoader* frameLoader = loader->frameLoader())
+    pageIsProvisionallyLoading =
+        frameLoader->provisionalDocumentLoader() == loader;
   webPage->send(Messages::WebPageProxy::DidInitiateLoadForResource(
-      m_frame->frameID(), identifier, request));
+      m_frame->frameID(), identifier, request, pageIsProvisionallyLoading));
 }
 
 void WebFrameLoaderClient::dispatchWillSendRequest(

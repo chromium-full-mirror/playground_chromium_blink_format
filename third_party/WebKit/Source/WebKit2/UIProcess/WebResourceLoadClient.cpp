@@ -38,14 +38,15 @@ void WebResourceLoadClient::didInitiateLoadForResource(
     WebPageProxy* page,
     WebFrameProxy* frame,
     uint64_t resourceIdentifier,
-    const ResourceRequest& resourceRequest) {
+    const ResourceRequest& resourceRequest,
+    bool pageIsProvisionallyLoading) {
   if (!m_client.didInitiateLoadForResource)
     return;
 
   RefPtr<WebURLRequest> request = WebURLRequest::create(resourceRequest);
   return m_client.didInitiateLoadForResource(
       toAPI(page), toAPI(frame), resourceIdentifier, toAPI(request.get()),
-      m_client.clientInfo);
+      pageIsProvisionallyLoading, m_client.clientInfo);
 }
 
 void WebResourceLoadClient::didSendRequestForResource(

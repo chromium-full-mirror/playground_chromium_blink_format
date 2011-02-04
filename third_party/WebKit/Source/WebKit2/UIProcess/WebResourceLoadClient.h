@@ -46,7 +46,8 @@ class WebResourceLoadClient : public APIClient<WKPageResourceLoadClient> {
   void didInitiateLoadForResource(WebPageProxy*,
                                   WebFrameProxy*,
                                   uint64_t resourceIdentifier,
-                                  const WebCore::ResourceRequest&);
+                                  const WebCore::ResourceRequest&,
+                                  bool pageIsProvisionallyLoading);
   void didSendRequestForResource(WebPageProxy*,
                                  WebFrameProxy*,
                                  uint64_t resourceIdentifier,
