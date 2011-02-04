@@ -81,10 +81,7 @@ static const PopupContainerSettings dropDownSettings = {
     true,   // setTextOnIndexChange
     true,   // acceptOnAbandon
     false,  // loopSelectionNavigation
-    false,  // restrictWidthOfListBox
-    // display item text in its first strong directional character's
-    // directionality.
-    PopupContainerSettings::FirstStrongDirectionalCharacterDirection,
+    false   // restrictWidthOfListBox
 };
 
 // This class uses WebCore code to paint and handle events for a drop-down list
@@ -969,15 +966,10 @@ void PopupListBox::paintRow(GraphicsContext* gc,
   }
 
   // Prepare the directionality to draw text.
-  bool rtl = false;
-  if (m_settings.itemTextDirectionalityHint ==
-      PopupContainerSettings::DOMElementDirection)
-    rtl = style.textDirection() == RTL;
-  else if (m_settings.itemTextDirectionalityHint ==
-           PopupContainerSettings::FirstStrongDirectionalCharacterDirection)
-    rtl = itemText.defaultWritingDirection() == WTF::Unicode::RightToLeft;
+  bool rtl = style.textDirection() == RTL;
   TextRun textRun(itemText.characters(), itemText.length(), false, 0, 0,
-                  TextRun::AllowTrailingExpansion, rtl);
+                  TextRun::AllowTrailingExpansion, rtl,
+                  style.hasTextDirectionOverride());
   // If the text is right-to-left, make it right-aligned by adjusting its
   // beginning position.
   if (rightAligned)
@@ -1009,7 +1001,8 @@ void PopupListBox::paintRow(GraphicsContext* gc,
   if (itemLabel.isEmpty())
     return;
   TextRun labelTextRun(itemLabel.characters(), itemLabel.length(), false, 0, 0,
-                       TextRun::AllowTrailingExpansion, rtl);
+                       TextRun::AllowTrailingExpansion, rtl,
+                       style.hasTextDirectionOverride());
   if (rightAligned)
     textX = max(0, m_popupClient->clientPaddingLeft() -
                        m_popupClient->clientInsetLeft());
