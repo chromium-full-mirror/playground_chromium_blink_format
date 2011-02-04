@@ -220,7 +220,7 @@ class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
   void paintWithContext(WebCore::GraphicsContext&, const WebRect&);
   void createFrameView();
 
-  static WebFrameImpl* fromFrame(WebCore::Frame* frame);
+  static WebFrameImpl* fromFrame(const WebCore::Frame*);
   static WebFrameImpl* fromFrameOwnerElement(WebCore::Element* element);
 
   // If the frame hosts a PluginDocument, this method returns the

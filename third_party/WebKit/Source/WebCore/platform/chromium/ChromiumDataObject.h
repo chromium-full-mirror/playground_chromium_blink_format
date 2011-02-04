@@ -43,6 +43,7 @@ class ChromiumDataObject : public RefCounted<ChromiumDataObject> {
   static PassRefPtr<ChromiumDataObject> create(
       PassRefPtr<ChromiumDataObjectLegacy> data);
   static PassRefPtr<ChromiumDataObject> createReadable(
+      const Frame*,
       Clipboard::ClipboardType);
   static PassRefPtr<ChromiumDataObject> createWritable(
       Clipboard::ClipboardType);

@@ -120,13 +120,16 @@ class PlatformBridge {
 
   // Interface for handling copy and paste, drag and drop, and selection copy.
   static HashSet<String> clipboardReadAvailableTypes(
+      const Frame*,
       PasteboardPrivate::ClipboardBuffer,
       bool* containsFilenames);
-  static bool clipboardReadData(PasteboardPrivate::ClipboardBuffer,
+  static bool clipboardReadData(const Frame*,
+                                PasteboardPrivate::ClipboardBuffer,
                                 const String& type,
                                 String& data,
                                 String& metadata);
   static Vector<String> clipboardReadFilenames(
+      const Frame*,
       PasteboardPrivate::ClipboardBuffer);
 
   // Cookies ------------------------------------------------------------

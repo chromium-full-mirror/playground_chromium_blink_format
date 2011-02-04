@@ -49,9 +49,10 @@ PassRefPtr<ChromiumDataObject> ChromiumDataObject::create(
 }
 
 PassRefPtr<ChromiumDataObject> ChromiumDataObject::createReadable(
+    const Frame* frame,
     Clipboard::ClipboardType clipboardType) {
   return adoptRef(
-      new ChromiumDataObject(ReadableDataObject::create(clipboardType)));
+      new ChromiumDataObject(ReadableDataObject::create(frame, clipboardType)));
 }
 
 PassRefPtr<ChromiumDataObject> ChromiumDataObject::createWritable(
