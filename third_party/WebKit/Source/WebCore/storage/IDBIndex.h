@@ -41,7 +41,7 @@ class IDBIndex : public RefCounted<IDBIndex> {
  public:
   static PassRefPtr<IDBIndex> create(
       PassRefPtr<IDBIndexBackendInterface> backend,
-      IDBTransactionBackendInterface* transaction) {
+      IDBTransaction* transaction) {
     return adoptRef(new IDBIndex(backend, transaction));
   }
   ~IDBIndex();
@@ -89,11 +89,10 @@ class IDBIndex : public RefCounted<IDBIndex> {
                                 ExceptionCode&);
 
  private:
-  IDBIndex(PassRefPtr<IDBIndexBackendInterface>,
-           IDBTransactionBackendInterface* transaction);
+  IDBIndex(PassRefPtr<IDBIndexBackendInterface>, IDBTransaction*);
 
   RefPtr<IDBIndexBackendInterface> m_backend;
-  RefPtr<IDBTransactionBackendInterface> m_transaction;
+  RefPtr<IDBTransaction> m_transaction;
 };
 
 }  // namespace WebCore

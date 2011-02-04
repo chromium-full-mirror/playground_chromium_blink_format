@@ -45,13 +45,12 @@ namespace WebCore {
 
 class DOMStringList;
 class IDBAny;
-class IDBTransactionBackendInterface;
 
 class IDBObjectStore : public RefCounted<IDBObjectStore> {
  public:
   static PassRefPtr<IDBObjectStore> create(
       PassRefPtr<IDBObjectStoreBackendInterface> idbObjectStore,
-      IDBTransactionBackendInterface* transaction) {
+      IDBTransaction* transaction) {
     return adoptRef(new IDBObjectStore(idbObjectStore, transaction));
   }
   ~IDBObjectStore() {}
@@ -114,12 +113,11 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
                                     ExceptionCode&);
 
  private:
-  IDBObjectStore(PassRefPtr<IDBObjectStoreBackendInterface>,
-                 IDBTransactionBackendInterface* transaction);
+  IDBObjectStore(PassRefPtr<IDBObjectStoreBackendInterface>, IDBTransaction*);
   void removeTransactionFromPendingList();
 
   RefPtr<IDBObjectStoreBackendInterface> m_objectStore;
-  RefPtr<IDBTransactionBackendInterface> m_transaction;
+  RefPtr<IDBTransaction> m_transaction;
 };
 
 }  // namespace WebCore

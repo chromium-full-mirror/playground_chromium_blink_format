@@ -42,7 +42,7 @@
 namespace WebCore {
 
 class IDBEvent;
-class IDBTransactionBackendInterface;
+class IDBTransaction;
 
 class IDBRequest : public IDBCallbacks,
                    public EventTarget,
@@ -50,7 +50,7 @@ class IDBRequest : public IDBCallbacks,
  public:
   static PassRefPtr<IDBRequest> create(ScriptExecutionContext*,
                                        PassRefPtr<IDBAny> source,
-                                       IDBTransactionBackendInterface*);
+                                       IDBTransaction*);
   virtual ~IDBRequest();
 
   // Defined in the IDL
@@ -59,7 +59,7 @@ class IDBRequest : public IDBCallbacks,
   DEFINE_ATTRIBUTE_EVENT_LISTENER(success);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(error);
 
-  bool resetReadyState(IDBTransactionBackendInterface*);
+  bool resetReadyState(IDBTransaction*);
 
   // IDBCallbacks
   virtual void onError(PassRefPtr<IDBDatabaseError>);
@@ -85,7 +85,7 @@ class IDBRequest : public IDBCallbacks,
  private:
   IDBRequest(ScriptExecutionContext*,
              PassRefPtr<IDBAny> source,
-             IDBTransactionBackendInterface* transaction);
+             IDBTransaction*);
 
   void enqueueEvent(PassRefPtr<Event>);
 
@@ -96,7 +96,7 @@ class IDBRequest : public IDBCallbacks,
   virtual EventTargetData* ensureEventTargetData();
 
   RefPtr<IDBAny> m_source;
-  RefPtr<IDBTransactionBackendInterface> m_transaction;
+  RefPtr<IDBTransaction> m_transaction;
 
   ReadyState m_readyState;
 

@@ -34,14 +34,14 @@
 #include "IDBKey.h"
 #include "IDBKeyRange.h"
 #include "IDBRequest.h"
-#include "IDBTransactionBackendInterface.h"
+#include "IDBTransaction.h"
 
 namespace WebCore {
 
 static const unsigned short defaultDirection = IDBCursor::NEXT;
 
 IDBIndex::IDBIndex(PassRefPtr<IDBIndexBackendInterface> backend,
-                   IDBTransactionBackendInterface* transaction)
+                   IDBTransaction* transaction)
     : m_backend(backend), m_transaction(transaction) {
   ASSERT(m_backend);
   ASSERT(m_transaction);
@@ -65,7 +65,8 @@ PassRefPtr<IDBRequest> IDBIndex::openCursor(ScriptExecutionContext* context,
 
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
-  m_backend->openCursor(keyRange, direction, request, m_transaction.get(), ec);
+  m_backend->openCursor(keyRange, direction, request, m_transaction->backend(),
+                        ec);
   if (ec)
     return 0;
   return request;
@@ -87,8 +88,8 @@ PassRefPtr<IDBRequest> IDBIndex::openKeyCursor(ScriptExecutionContext* context,
 
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
-  m_backend->openKeyCursor(keyRange, direction, request, m_transaction.get(),
-                           ec);
+  m_backend->openKeyCursor(keyRange, direction, request,
+                           m_transaction->backend(), ec);
   if (ec)
     return 0;
   return request;
@@ -99,7 +100,7 @@ PassRefPtr<IDBRequest> IDBIndex::get(ScriptExecutionContext* context,
                                      ExceptionCode& ec) {
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
-  m_backend->get(key, request, m_transaction.get(), ec);
+  m_backend->get(key, request, m_transaction->backend(), ec);
   if (ec)
     return 0;
   return request;
@@ -110,7 +111,7 @@ PassRefPtr<IDBRequest> IDBIndex::getKey(ScriptExecutionContext* context,
                                         ExceptionCode& ec) {
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
-  m_backend->getKey(key, request, m_transaction.get(), ec);
+  m_backend->getKey(key, request, m_transaction->backend(), ec);
   if (ec)
     return 0;
   return request;

@@ -33,7 +33,7 @@
 #include "IDBCursorBackendInterface.h"
 #include "IDBKey.h"
 #include "IDBRequest.h"
-#include "IDBTransactionBackendInterface.h"
+#include "IDBTransaction.h"
 #include "ScriptExecutionContext.h"
 #include "SerializedScriptValue.h"
 
@@ -41,7 +41,7 @@ namespace WebCore {
 
 IDBCursor::IDBCursor(PassRefPtr<IDBCursorBackendInterface> backend,
                      IDBRequest* request,
-                     IDBTransactionBackendInterface* transaction)
+                     IDBTransaction* transaction)
     : m_backend(backend), m_request(request), m_transaction(transaction) {
   ASSERT(m_backend);
   ASSERT(m_request);

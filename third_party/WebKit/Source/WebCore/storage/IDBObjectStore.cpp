@@ -34,7 +34,7 @@
 #include "IDBIndex.h"
 #include "IDBKey.h"
 #include "IDBKeyRange.h"
-#include "IDBTransactionBackendInterface.h"
+#include "IDBTransaction.h"
 #include "SerializedScriptValue.h"
 #include <wtf/UnusedParam.h>
 
@@ -44,7 +44,7 @@ static const unsigned short defaultDirection = IDBCursor::NEXT;
 
 IDBObjectStore::IDBObjectStore(
     PassRefPtr<IDBObjectStoreBackendInterface> idbObjectStore,
-    IDBTransactionBackendInterface* transaction)
+    IDBTransaction* transaction)
     : m_objectStore(idbObjectStore), m_transaction(transaction) {
   ASSERT(m_objectStore);
   ASSERT(m_transaction);
@@ -69,7 +69,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::get(ScriptExecutionContext* context,
                                            ExceptionCode& ec) {
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
-  m_objectStore->get(key, request, m_transaction.get(), ec);
+  m_objectStore->get(key, request, m_transaction->backend(), ec);
   if (ec)
     return 0;
   return request.release();
@@ -83,7 +83,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::add(
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_objectStore->put(value, key, IDBObjectStoreBackendInterface::AddOnly,
-                     request, m_transaction.get(), ec);
+                     request, m_transaction->backend(), ec);
   if (ec)
     return 0;
   return request;
@@ -97,7 +97,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_objectStore->put(value, key, IDBObjectStoreBackendInterface::AddOrUpdate,
-                     request, m_transaction.get(), ec);
+                     request, m_transaction->backend(), ec);
   if (ec)
     return 0;
   return request;
@@ -109,7 +109,7 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
     ExceptionCode& ec) {
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
-  m_objectStore->deleteFunction(key, request, m_transaction.get(), ec);
+  m_objectStore->deleteFunction(key, request, m_transaction->backend(), ec);
   if (ec)
     return 0;
   return request;
@@ -123,7 +123,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
   options.getKeyBool("unique", unique);
 
   RefPtr<IDBIndexBackendInterface> index = m_objectStore->createIndex(
-      name, keyPath, unique, m_transaction.get(), ec);
+      name, keyPath, unique, m_transaction->backend(), ec);
   ASSERT(!index != !ec);  // If we didn't get an index, we should have gotten an
                           // exception code. And vice versa.
   if (!index)
@@ -142,7 +142,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
 }
 
 void IDBObjectStore::deleteIndex(const String& name, ExceptionCode& ec) {
-  m_objectStore->deleteIndex(name, m_transaction.get(), ec);
+  m_objectStore->deleteIndex(name, m_transaction->backend(), ec);
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
@@ -162,7 +162,8 @@ PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
 
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
-  m_objectStore->openCursor(range, direction, request, m_transaction.get(), ec);
+  m_objectStore->openCursor(range, direction, request, m_transaction->backend(),
+                            ec);
   if (ec)
     return 0;
   return request.release();
