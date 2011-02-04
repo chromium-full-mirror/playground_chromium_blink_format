@@ -114,6 +114,8 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   virtual unsigned bytesLoaded() const;
   virtual void setSize(const WebCore::IntSize&);
   virtual void paint(WebCore::GraphicsContext*, const WebCore::IntRect&);
+  virtual void paintCurrentFrameInContext(WebCore::GraphicsContext*,
+                                          const WebCore::IntRect&);
   virtual bool hasSingleSecurityOrigin() const;
   virtual WebCore::MediaPlayer::MovieLoadType movieLoadType() const;
 #if USE(ACCELERATED_COMPOSITING)
@@ -132,6 +134,9 @@ class WebMediaPlayerClientImpl : public WebCore::MediaPlayerPrivateInterface
   static WebCore::MediaPlayer::SupportsType supportsType(
       const WTF::String& type,
       const WTF::String& codecs);
+#if USE(ACCELERATED_COMPOSITING)
+  bool acceleratedRenderingInUse();
+#endif
 
   WebCore::MediaPlayer* m_mediaPlayer;
   OwnPtr<WebMediaPlayer> m_webMediaPlayer;
