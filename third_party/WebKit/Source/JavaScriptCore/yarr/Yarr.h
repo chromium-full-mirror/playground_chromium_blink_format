@@ -29,6 +29,7 @@
 #define Yarr_h
 
 #include "YarrInterpreter.h"
+#include "YarrJIT.h"
 #include "YarrPattern.h"
 
 namespace JSC {
@@ -67,6 +68,15 @@ int interpret(BytecodePattern*,
               unsigned start,
               unsigned length,
               int* output);
+
+#if ENABLE(YARR_JIT)
+void jitCompile(YarrPattern&, JSGlobalData*, YarrCodeBlock& jitObject);
+int execute(YarrCodeBlock& jitObject,
+            const UChar* input,
+            unsigned start,
+            unsigned length,
+            int* output);
+#endif
 }
 }  // namespace JSC::Yarr
 
