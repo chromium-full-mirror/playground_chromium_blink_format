@@ -226,16 +226,19 @@ void InjectedBundlePageLoaderClient::didRunInsecureContentForFrame(
   userData = adoptRef(toImpl(userDataToPass));
 }
 
-bool InjectedBundlePageLoaderClient::shouldLoadResourceForFrame(
+void InjectedBundlePageLoaderClient::willSendRequestForFrame(
     WebPage* page,
     WebFrame* frame,
-    const String& resourceURL) {
-  if (!m_client.shouldLoadResourceForFrame)
-    return true;
+    uint64_t identifier,
+    ResourceRequest& request,
+    const ResourceResponse& redirectResponse) {
+  if (!m_client.willSendRequestForFrame)
+    return;
 
-  return m_client.shouldLoadResourceForFrame(toAPI(page), toAPI(frame),
-                                             toAPI(resourceURL.impl()),
-                                             m_client.clientInfo);
+  request = toImpl(m_client.willSendRequestForFrame(
+                       toAPI(page), toAPI(frame), identifier, toAPI(request),
+                       toAPI(redirectResponse), m_client.clientInfo))
+                ->resourceRequest();
 }
 
 void InjectedBundlePageLoaderClient::didClearWindowObjectForFrame(

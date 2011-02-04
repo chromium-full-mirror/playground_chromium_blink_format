@@ -164,10 +164,12 @@ typedef void (*WKBundlePageDidHandleOnloadEventsForFrameCallback)(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
     const void* clientInfo);
-typedef bool (*WKBundlePageShouldLoadResourceForFrameCallback)(
+typedef WKURLRequestRef (*WKBundlePageWillSendRequestForFrameCallback)(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
-    WKStringRef url,
+    uint64_t resourceIdentifier,
+    WKURLRequestRef request,
+    WKURLResponseRef redirectResponse,
     const void* clientInfo);
 
 struct WKBundlePageLoaderClient {
@@ -204,7 +206,7 @@ struct WKBundlePageLoaderClient {
       willPerformClientRedirectForFrame;
   WKBundlePageDidHandleOnloadEventsForFrameCallback
       didHandleOnloadEventsForFrame;
-  WKBundlePageShouldLoadResourceForFrameCallback shouldLoadResourceForFrame;
+  WKBundlePageWillSendRequestForFrameCallback willSendRequestForFrame;
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 

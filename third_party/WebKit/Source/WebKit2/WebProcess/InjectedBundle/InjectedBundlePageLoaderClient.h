@@ -35,6 +35,8 @@
 namespace WebCore {
 class DOMWrapperWorld;
 class ResourceError;
+class ResourceRequest;
+class ResourceResponse;
 }
 
 namespace WebKit {
@@ -88,7 +90,11 @@ class InjectedBundlePageLoaderClient
                                      WebFrame*,
                                      RefPtr<APIObject>& userData);
 
-  bool shouldLoadResourceForFrame(WebPage*, WebFrame*, const String&);
+  void willSendRequestForFrame(WebPage*,
+                               WebFrame*,
+                               uint64_t identifier,
+                               WebCore::ResourceRequest&,
+                               const WebCore::ResourceResponse&);
 
   void didClearWindowObjectForFrame(WebPage*,
                                     WebFrame*,
