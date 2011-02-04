@@ -1123,7 +1123,7 @@ float MediaPlayerPrivateQuickTimeVisualContext::mediaTimeForTimeValue(
       !(timeScale = m_movie->timeScale()))
     return timeValue;
 
-  long mediaTimeValue = static_cast<long>(timeValue * timeScale);
+  long mediaTimeValue = lroundf(timeValue * timeScale);
   return static_cast<float>(mediaTimeValue) / timeScale;
 }
 
