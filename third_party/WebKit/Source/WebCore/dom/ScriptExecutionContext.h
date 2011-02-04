@@ -91,6 +91,9 @@ class ScriptExecutionContext {
 
   SecurityOrigin* securityOrigin() const { return m_securityOrigin.get(); }
 
+  bool sanitizeScriptError(String& errorMessage,
+                           int& lineNumber,
+                           String& sourceURL);
   void reportException(const String& errorMessage,
                        int lineNumber,
                        const String& sourceURL,
