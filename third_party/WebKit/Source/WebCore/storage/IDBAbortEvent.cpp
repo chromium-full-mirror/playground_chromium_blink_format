@@ -36,12 +36,14 @@
 
 namespace WebCore {
 
-PassRefPtr<IDBAbortEvent> IDBAbortEvent::create(PassRefPtr<IDBAny> source) {
-  return adoptRef(new IDBAbortEvent(source));
+PassRefPtr<IDBAbortEvent> IDBAbortEvent::create() {
+  return adoptRef(new IDBAbortEvent());
 }
 
-IDBAbortEvent::IDBAbortEvent(PassRefPtr<IDBAny> source)
-    : IDBEvent(eventNames().abortEvent, source, true) {}
+IDBAbortEvent::IDBAbortEvent()
+    : IDBEvent(eventNames().abortEvent,
+               0)  // FIXME: set the source to the transaction
+{}
 
 IDBAbortEvent::~IDBAbortEvent() {}
 
