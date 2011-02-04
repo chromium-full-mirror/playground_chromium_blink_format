@@ -3716,7 +3716,7 @@ void RenderBlock::removeFloatingObject(RenderBox* o) {
           // touch
           // the line that they're on, but it still needs to be dirtied. This is
           // accomplished by pretending they have a height of 1.
-          logicalBottom = max(logicalBottom, logicalTop + 1);
+          logicalBottom = max(logicalBottom, max(logicalTop + 1, logicalTop));
           markLinesDirtyInBlockRange(0, logicalBottom);
         }
         m_floatingObjects->removeRef(it.current());
@@ -4123,7 +4123,8 @@ void RenderBlock::markLinesDirtyInBlockRange(int logicalTop,
   RootInlineBox* lowestDirtyLine = lastRootBox();
   RootInlineBox* afterLowest = lowestDirtyLine;
   while (lowestDirtyLine &&
-         lowestDirtyLine->blockLogicalHeight() >= logicalBottom) {
+         lowestDirtyLine->blockLogicalHeight() >= logicalBottom &&
+         logicalBottom < numeric_limits<int>::max()) {
     afterLowest = lowestDirtyLine;
     lowestDirtyLine = lowestDirtyLine->prevRootBox();
   }
