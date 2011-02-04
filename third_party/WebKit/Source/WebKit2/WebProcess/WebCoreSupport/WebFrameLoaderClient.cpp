@@ -1014,7 +1014,7 @@ void WebFrameLoaderClient::didDisplayInsecureContent() {
       m_frame->frameID(), InjectedBundleUserMessageEncoder(userData.get())));
 }
 
-void WebFrameLoaderClient::didRunInsecureContent(SecurityOrigin*) {
+void WebFrameLoaderClient::didRunInsecureContent(SecurityOrigin*, const KURL&) {
   WebPage* webPage = m_frame->page();
   if (!webPage)
     return;

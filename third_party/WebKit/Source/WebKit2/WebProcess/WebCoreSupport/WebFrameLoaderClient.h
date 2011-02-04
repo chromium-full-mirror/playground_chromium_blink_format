@@ -183,7 +183,8 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
   virtual void dispatchDidChangeBackForwardIndex() const;
 
   virtual void didDisplayInsecureContent();
-  virtual void didRunInsecureContent(WebCore::SecurityOrigin*);
+  virtual void didRunInsecureContent(WebCore::SecurityOrigin*,
+                                     const WebCore::KURL&);
 
   virtual WebCore::ResourceError cancelledError(
       const WebCore::ResourceRequest&);

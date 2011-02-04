@@ -450,7 +450,7 @@ class EmptyFrameLoaderClient : public FrameLoaderClient {
   virtual void saveViewStateToItem(HistoryItem*) {}
   virtual bool canCachePage() const { return false; }
   virtual void didDisplayInsecureContent() {}
-  virtual void didRunInsecureContent(SecurityOrigin*) {}
+  virtual void didRunInsecureContent(SecurityOrigin*, const KURL&) {}
   virtual PassRefPtr<Frame> createFrame(const KURL&,
                                         const String&,
                                         HTMLFrameOwnerElement*,

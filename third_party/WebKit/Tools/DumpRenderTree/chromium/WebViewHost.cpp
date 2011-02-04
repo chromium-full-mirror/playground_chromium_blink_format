@@ -1063,7 +1063,8 @@ void WebViewHost::didDisplayInsecureContent(WebFrame*) {
 }
 
 void WebViewHost::didRunInsecureContent(WebFrame*,
-                                        const WebSecurityOrigin& origin) {
+                                        const WebSecurityOrigin& origin,
+                                        const WebURL& insecureURL) {
   if (m_shell->shouldDumpFrameLoadCallbacks())
     fputs("didRunInsecureContent\n", stdout);
 }

@@ -1136,7 +1136,7 @@ void FrameLoader::checkIfRunInsecureContent(SecurityOrigin* context,
                                               WarningMessageLevel, message, 1,
                                               String());
 
-  m_client->didRunInsecureContent(context);
+  m_client->didRunInsecureContent(context, url);
 }
 
 Frame* FrameLoader::opener() {

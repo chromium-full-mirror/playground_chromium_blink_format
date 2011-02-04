@@ -267,7 +267,8 @@ class WebViewHost : public WebKit::WebViewClient,
                                    const WebKit::WebURLError&);
   virtual void didDisplayInsecureContent(WebKit::WebFrame*);
   virtual void didRunInsecureContent(WebKit::WebFrame*,
-                                     const WebKit::WebSecurityOrigin&);
+                                     const WebKit::WebSecurityOrigin&,
+                                     const WebKit::WebURL&);
   virtual bool allowScript(WebKit::WebFrame*, bool enabledPerSettings);
   virtual void openFileSystem(WebKit::WebFrame*,
                               WebKit::WebFileSystem::Type,
