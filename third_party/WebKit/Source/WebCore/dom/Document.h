@@ -34,6 +34,7 @@
 #include "CollectionType.h"
 #include "Color.h"
 #include "ContainerNode.h"
+#include "ContentSecurityPolicy.h"
 #include "DOMTimeStamp.h"
 #include "DocumentOrderedMap.h"
 #include "DocumentTiming.h"
@@ -1243,6 +1244,10 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   void initDNSPrefetch();
 
+  ContentSecurityPolicy* contentSecurityPolicy() {
+    return &m_contentSecurityPolicy;
+  }
+
  protected:
   Document(Frame*,
            const KURL& url,
@@ -1576,6 +1581,8 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   OwnPtr<RequestAnimationFrameCallbackList> m_requestAnimationFrameCallbacks;
   int m_nextRequestAnimationFrameCallbackId;
 #endif
+
+  ContentSecurityPolicy m_contentSecurityPolicy;
 };
 
 inline bool Document::hasElementWithId(AtomicStringImpl* id) const {

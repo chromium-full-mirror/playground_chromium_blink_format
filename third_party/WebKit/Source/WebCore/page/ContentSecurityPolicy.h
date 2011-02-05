@@ -35,6 +35,11 @@ class ContentSecurityPolicy {
 
  public:
   ContentSecurityPolicy();
+
+  void didReceiveHeader(const String&);
+
+ private:
+  String m_header;
 };
 }
 
