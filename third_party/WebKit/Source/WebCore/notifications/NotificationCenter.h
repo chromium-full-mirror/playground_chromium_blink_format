@@ -63,8 +63,8 @@ class NotificationCenter : public RefCounted<NotificationCenter>,
       ec = SYNTAX_ERR;
       return 0;
     }
-    return Notification::create(m_scriptExecutionContext->completeURL(URI),
-                                context(), ec, this);
+    return Notification::create(scriptExecutionContext()->completeURL(URI),
+                                scriptExecutionContext(), ec, this);
   }
 
   PassRefPtr<Notification> createNotification(const String& iconURI,
@@ -77,12 +77,11 @@ class NotificationCenter : public RefCounted<NotificationCenter>,
     }
     NotificationContents contents(
         iconURI.isEmpty() ? KURL()
-                          : m_scriptExecutionContext->completeURL(iconURI),
+                          : scriptExecutionContext()->completeURL(iconURI),
         title, body);
-    return Notification::create(contents, context(), ec, this);
+    return Notification::create(contents, scriptExecutionContext(), ec, this);
   }
 
-  ScriptExecutionContext* context() const { return m_scriptExecutionContext; }
   NotificationPresenter* presenter() const { return m_notificationPresenter; }
 
   int checkPermission();
@@ -93,7 +92,6 @@ class NotificationCenter : public RefCounted<NotificationCenter>,
  private:
   NotificationCenter(ScriptExecutionContext*, NotificationPresenter*);
 
-  ScriptExecutionContext* m_scriptExecutionContext;
   NotificationPresenter* m_notificationPresenter;
 };
 
