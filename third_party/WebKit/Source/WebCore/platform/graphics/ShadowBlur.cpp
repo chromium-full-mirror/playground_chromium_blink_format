@@ -50,9 +50,20 @@ static inline int roundUpToMultipleOf32(int d) {
 // we create a buffer which will be automatically purged via a timer.
 class ScratchBuffer {
  public:
-  ScratchBuffer() : m_purgeTimer(this, &ScratchBuffer::timerFired) {}
+  ScratchBuffer()
+      : m_purgeTimer(this, &ScratchBuffer::timerFired)
+#if !ASSERT_DISABLED
+        ,
+        m_bufferInUse(false)
+#endif
+  {
+  }
 
   ImageBuffer* getScratchBuffer(const IntSize& size) {
+    ASSERT(!m_bufferInUse);
+#if !ASSERT_DISABLED
+    m_bufferInUse = true;
+#endif
     // We do not need to recreate the buffer if the current buffer is large
     // enough.
     if (m_imageBuffer && m_imageBuffer->width() >= size.width() &&
@@ -69,6 +80,9 @@ class ScratchBuffer {
   }
 
   void scheduleScratchBufferPurge() {
+#if !ASSERT_DISABLED
+    m_bufferInUse = false;
+#endif
     if (m_purgeTimer.isActive())
       m_purgeTimer.stop();
 
@@ -85,6 +99,9 @@ class ScratchBuffer {
 
   OwnPtr<ImageBuffer> m_imageBuffer;
   Timer<ScratchBuffer> m_purgeTimer;
+#if !ASSERT_DISABLED
+  bool m_bufferInUse;
+#endif
 };
 
 ScratchBuffer& ScratchBuffer::shared() {
@@ -100,6 +117,7 @@ ShadowBlur::ShadowBlur(float radius,
       m_colorSpace(colorSpace),
       m_blurRadius(radius),
       m_offset(offset),
+      m_layerImage(0),
       m_shadowsIgnoreTransforms(false) {
   // Limit blur radius to 128 to avoid lots of very expensive blurring.
   m_blurRadius = min<float>(m_blurRadius, 128);
@@ -538,6 +556,9 @@ void ShadowBlur::drawRectShadowWithTiling(GraphicsContext* graphicsContext,
                                           const FloatRect& shadowedRect,
                                           const RoundedIntRect::Radii& radii,
                                           const IntSize& shadowTemplateSize) {
+  graphicsContext->save();
+  graphicsContext->clearShadow();
+
   const float roundedRadius = ceilf(m_blurRadius);
   const float twiceRadius = roundedRadius * 2;
 
@@ -679,6 +700,8 @@ void ShadowBlur::drawRectShadowWithTiling(GraphicsContext* graphicsContext,
                        leftOffset, bottomOffset);
   graphicsContext->drawImageBuffer(m_layerImage, ColorSpaceDeviceRGB, destRect,
                                    tileRect);
+
+  graphicsContext->restore();
 
   m_layerImage = 0;
   // Schedule a purge of the scratch buffer.
