@@ -249,7 +249,7 @@ void HTMLLinkElement::process() {
       document()->frame() && m_url.isValid()) {
     String charset = getAttribute(charsetAttr);
     if (charset.isEmpty() && document()->frame())
-      charset = document()->frame()->loader()->writer()->encoding();
+      charset = document()->charset();
 
     if (m_cachedSheet) {
       removePendingSheet();
