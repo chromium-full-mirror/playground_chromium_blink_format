@@ -207,7 +207,7 @@ FloatRect QWKPagePrivate::convertToUserSpace(const FloatRect& rect) {
 
 void QWKPagePrivate::selectionChanged(bool, bool, bool, bool) {}
 
-void QWKPagePrivate::didNotHandleKeyEvent(const NativeWebKeyboardEvent&) {}
+void QWKPagePrivate::doneWithKeyEvent(const NativeWebKeyboardEvent&, bool) {}
 
 PassRefPtr<WebPopupMenuProxy> QWKPagePrivate::createPopupMenuProxy(
     WebPageProxy*) {

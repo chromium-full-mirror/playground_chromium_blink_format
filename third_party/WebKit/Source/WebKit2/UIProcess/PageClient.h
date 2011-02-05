@@ -124,7 +124,8 @@ class PageClient {
       const WebCore::FloatRect&) = 0;
   virtual WebCore::FloatRect convertToUserSpace(const WebCore::FloatRect&) = 0;
 
-  virtual void didNotHandleKeyEvent(const NativeWebKeyboardEvent&) = 0;
+  virtual void doneWithKeyEvent(const NativeWebKeyboardEvent&,
+                                bool wasEventHandled) = 0;
 
   virtual PassRefPtr<WebPopupMenuProxy> createPopupMenuProxy(WebPageProxy*) = 0;
   virtual PassRefPtr<WebContextMenuProxy> createContextMenuProxy(
