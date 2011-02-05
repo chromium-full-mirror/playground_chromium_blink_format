@@ -61,7 +61,6 @@
 #include "V8NPObject.h"
 #include "V8Proxy.h"
 #include "Widget.h"
-#include "XSSAuditor.h"
 #include <wtf/StdLibExtras.h>
 #include <wtf/text/CString.h>
 
@@ -114,8 +113,7 @@ ScriptController::ScriptController(Frame* frame)
       ,
       m_windowScriptNPObject(0)
 #endif
-      ,
-      m_XSSAuditor(new XSSAuditor(frame)) {
+{
 }
 
 ScriptController::~ScriptController() {
@@ -223,16 +221,10 @@ void ScriptController::evaluateInIsolatedWorld(
 
 // Evaluate a script file in the environment of this proxy.
 ScriptValue ScriptController::evaluate(const ScriptSourceCode& sourceCode,
-                                       ShouldAllowXSS shouldAllowXSS) {
+                                       ShouldAllowXSS) {
   String sourceURL = sourceCode.url();
   const String* savedSourceURL = m_sourceURL;
   m_sourceURL = &sourceURL;
-
-  if (shouldAllowXSS == DoNotAllowXSS &&
-      !m_XSSAuditor->canEvaluate(sourceCode.source())) {
-    // This script is not safe to be evaluated.
-    return ScriptValue();
-  }
 
   v8::HandleScope handleScope;
   v8::Handle<v8::Context> v8Context =

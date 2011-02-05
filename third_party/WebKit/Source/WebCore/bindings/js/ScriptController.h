@@ -60,7 +60,6 @@ class Node;
 class ScriptSourceCode;
 class ScriptValue;
 class Widget;
-class XSSAuditor;
 
 typedef HashMap<void*, RefPtr<JSC::Bindings::RootObject>> RootObjectMap;
 
@@ -190,8 +189,6 @@ class ScriptController {
   NPObject* windowScriptNPObject();
 #endif
 
-  XSSAuditor* xssAuditor() { return m_XSSAuditor.get(); }
-
  private:
   JSDOMWindowShell* initScript(DOMWrapperWorld* world);
 
@@ -227,9 +224,6 @@ class ScriptController {
 #if PLATFORM(MAC)
   RetainPtr<WebScriptObject> m_windowScriptObject;
 #endif
-
-  // The XSSAuditor associated with this ScriptController.
-  OwnPtr<XSSAuditor> m_XSSAuditor;
 };
 
 }  // namespace WebCore
