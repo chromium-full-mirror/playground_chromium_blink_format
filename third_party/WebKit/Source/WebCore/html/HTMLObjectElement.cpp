@@ -261,7 +261,8 @@ inline bool HTMLObjectElement::hasValidClassId() {
 // classid to specify which QObject to load.
 #if PLATFORM(QT)
   return classId().isEmpty() ||
-         equalIgnoringCase(serviceType(), "application/x-qt-plugin");
+         equalIgnoringCase(serviceType(), "application/x-qt-plugin") ||
+         equalIgnoringCase(serviceType(), "application/x-qt-styled-widget");
 #else
   return classId().isEmpty();
 #endif
