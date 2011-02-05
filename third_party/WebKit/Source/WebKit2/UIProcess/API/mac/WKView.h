@@ -43,6 +43,8 @@ WK_EXPORT
                                         forFrame:(WKFrameRef)frameRef;
 - (BOOL)canChangeFrameLayout:(WKFrameRef)frameRef;
 
+- (void)setFrame:(NSRect)rect andScrollBy:(NSSize)offset;
+
 @property(readonly) WKPageRef pageRef;
 
 @property BOOL drawsBackground;

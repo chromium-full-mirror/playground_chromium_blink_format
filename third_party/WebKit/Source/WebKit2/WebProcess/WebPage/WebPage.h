@@ -130,6 +130,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   WebPageGroupProxy* pageGroup() const { return m_pageGroup.get(); }
 
+  void scrollMainFrameIfNotAtMaxScrollPosition(
+      const WebCore::IntSize& scrollOffset);
+
 #if ENABLE(INSPECTOR)
   WebInspector* inspector();
 #endif
