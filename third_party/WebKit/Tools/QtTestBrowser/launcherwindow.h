@@ -96,7 +96,11 @@ class WindowOptions {
         cacheWebView(false),
         showFrameRate(false),
         resizesToContents(false),
-        viewportUpdateMode(QGraphicsView::MinimalViewportUpdate)
+        viewportUpdateMode(QGraphicsView::MinimalViewportUpdate),
+        useLocalStorage(false),
+        useOfflineStorageDatabase(false),
+        useOfflineWebApplicationCache(false),
+        offlineStorageDefaultQuotaSize(0)
 #if defined(QT_CONFIGURED_WITH_OPENGL)
         ,
         useQGLWidgetViewport(false)
@@ -119,6 +123,10 @@ class WindowOptions {
 #endif
   QUrl inspectorUrl;
   quint16 remoteInspectorPort;
+  bool useLocalStorage;
+  bool useOfflineStorageDatabase;
+  bool useOfflineWebApplicationCache;
+  quint64 offlineStorageDefaultQuotaSize;
 };
 
 class LauncherWindow : public MainWindow {
@@ -169,6 +177,10 @@ class LauncherWindow : public MainWindow {
   void toggleJavascriptCanOpenWindows(bool enable);
   void toggleAutoLoadImages(bool enable);
   void togglePlugins(bool enable);
+  void toggleLocalStorage(bool toggle);
+  void toggleOfflineStorageDatabase(bool toggle);
+  void toggleOfflineWebApplicationCache(bool toggle);
+  void setOfflineStorageDefaultQuota();
 
 #if defined(QT_CONFIGURED_WITH_OPENGL)
   void toggleQGLWidgetViewport(bool enable);
