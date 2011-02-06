@@ -279,6 +279,7 @@ bool ChromeClientQt::runBeforeUnloadConfirmPanel(const String& message,
 }
 
 void ChromeClientQt::closeWindowSoon() {
+  m_webPage->d->page->setGroupName(String());
   m_webPage->mainFrame()->d->frame->loader()->stopAllLoaders();
   emit m_webPage->windowCloseRequested();
 }
