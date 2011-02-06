@@ -104,7 +104,8 @@ LayoutTestController::LayoutTestController()
       m_dumpTitleChanges(false),
       m_waitToDump(false),
       m_testRepaint(false),
-      m_testRepaintSweepHorizontally(false) {
+      m_testRepaintSweepHorizontally(false),
+      m_willSendRequestReturnsNull(false) {
   platformInitialize();
 }
 
