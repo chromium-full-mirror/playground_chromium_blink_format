@@ -286,8 +286,7 @@ struct SVGTextRunWalker {
             int to) {
     ASSERT(0 <= from && from <= to && to - from <= run.length());
 
-    const String text =
-        Font::normalizeSpaces(String(run.data(from), to - from));
+    const String text = Font::normalizeSpaces(run.data(from), to - from);
     Vector<SVGGlyphIdentifier::ArabicForm> chars(
         charactersWithArabicForm(text, run.rtl()));
 
@@ -325,7 +324,7 @@ struct SVGTextRunWalker {
       characterLookupRange = endOfScanRange - i;
 
       String lookupString =
-          Font::normalizeSpaces(String(run.data(i), characterLookupRange));
+          Font::normalizeSpaces(run.data(i), characterLookupRange);
 
       Vector<SVGGlyphIdentifier> glyphs;
       if (haveAltGlyph)
