@@ -26,8 +26,8 @@
 #ifndef ClipboardQt_h
 #define ClipboardQt_h
 
-#include "Clipboard.h"
 #include "CachedResourceClient.h"
+#include "Clipboard.h"
 
 QT_BEGIN_NAMESPACE
 class QMimeData;
