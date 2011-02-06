@@ -93,16 +93,12 @@ class ScriptController {
 
   static void getAllWorlds(Vector<DOMWrapperWorld*>&);
 
-  ScriptValue executeScript(const ScriptSourceCode&,
-                            ShouldAllowXSS shouldAllowXSS = DoNotAllowXSS);
+  ScriptValue executeScript(const ScriptSourceCode&);
   ScriptValue executeScript(const String& script,
-                            bool forceUserGesture = false,
-                            ShouldAllowXSS shouldAllowXSS = DoNotAllowXSS);
-  ScriptValue executeScriptInWorld(
-      DOMWrapperWorld* world,
-      const String& script,
-      bool forceUserGesture = false,
-      ShouldAllowXSS shouldAllowXSS = DoNotAllowXSS);
+                            bool forceUserGesture = false);
+  ScriptValue executeScriptInWorld(DOMWrapperWorld*,
+                                   const String& script,
+                                   bool forceUserGesture = false);
 
   // Returns true if argument is a JavaScript URL.
   bool executeIfJavaScriptURL(const KURL&,
@@ -116,11 +112,8 @@ class ScriptController {
   // any thread, even reentrantly.
   static void initializeThreading();
 
-  ScriptValue evaluate(const ScriptSourceCode&,
-                       ShouldAllowXSS shouldAllowXSS = DoNotAllowXSS);
-  ScriptValue evaluateInWorld(const ScriptSourceCode&,
-                              DOMWrapperWorld*,
-                              ShouldAllowXSS shouldAllowXSS = DoNotAllowXSS);
+  ScriptValue evaluate(const ScriptSourceCode&);
+  ScriptValue evaluateInWorld(const ScriptSourceCode&, DOMWrapperWorld*);
 
   int eventHandlerLineNumber() const;
 

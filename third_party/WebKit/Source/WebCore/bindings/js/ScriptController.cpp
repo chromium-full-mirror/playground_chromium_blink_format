@@ -116,8 +116,7 @@ JSDOMWindowShell* ScriptController::createWindowShell(DOMWrapperWorld* world) {
 
 ScriptValue ScriptController::evaluateInWorld(
     const ScriptSourceCode& sourceCode,
-    DOMWrapperWorld* world,
-    ShouldAllowXSS) {
+    DOMWrapperWorld* world) {
   const SourceCode& jsSourceCode = sourceCode.jsSourceCode();
   String sourceURL = ustringToString(jsSourceCode.provider()->url());
 
@@ -165,9 +164,8 @@ ScriptValue ScriptController::evaluateInWorld(
   return JSValue();
 }
 
-ScriptValue ScriptController::evaluate(const ScriptSourceCode& sourceCode,
-                                       ShouldAllowXSS shouldAllowXSS) {
-  return evaluateInWorld(sourceCode, mainThreadNormalWorld(), shouldAllowXSS);
+ScriptValue ScriptController::evaluate(const ScriptSourceCode& sourceCode) {
+  return evaluateInWorld(sourceCode, mainThreadNormalWorld());
 }
 
 PassRefPtr<DOMWrapperWorld> ScriptController::createWorld() {
@@ -495,11 +493,9 @@ void ScriptController::clearScriptObjects() {
 #endif
 }
 
-ScriptValue ScriptController::executeScriptInWorld(
-    DOMWrapperWorld* world,
-    const String& script,
-    bool forceUserGesture,
-    ShouldAllowXSS shouldAllowXSS) {
+ScriptValue ScriptController::executeScriptInWorld(DOMWrapperWorld* world,
+                                                   const String& script,
+                                                   bool forceUserGesture) {
   ScriptSourceCode sourceCode(
       script, forceUserGesture ? KURL() : m_frame->document()->url());
 
@@ -509,7 +505,7 @@ ScriptValue ScriptController::executeScriptInWorld(
   bool wasInExecuteScript = m_inExecuteScript;
   m_inExecuteScript = true;
 
-  ScriptValue result = evaluateInWorld(sourceCode, world, shouldAllowXSS);
+  ScriptValue result = evaluateInWorld(sourceCode, world);
 
   if (!wasInExecuteScript) {
     m_inExecuteScript = false;

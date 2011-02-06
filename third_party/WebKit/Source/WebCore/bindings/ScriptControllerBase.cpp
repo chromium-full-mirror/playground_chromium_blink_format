@@ -47,23 +47,20 @@ bool ScriptController::canExecuteScripts(
 }
 
 ScriptValue ScriptController::executeScript(const String& script,
-                                            bool forceUserGesture,
-                                            ShouldAllowXSS shouldAllowXSS) {
-  return executeScript(
-      ScriptSourceCode(script,
-                       forceUserGesture ? KURL() : m_frame->document()->url()),
-      shouldAllowXSS);
+                                            bool forceUserGesture) {
+  return executeScript(ScriptSourceCode(
+      script, forceUserGesture ? KURL() : m_frame->document()->url()));
 }
 
-ScriptValue ScriptController::executeScript(const ScriptSourceCode& sourceCode,
-                                            ShouldAllowXSS shouldAllowXSS) {
+ScriptValue ScriptController::executeScript(
+    const ScriptSourceCode& sourceCode) {
   if (!canExecuteScripts(AboutToExecuteScript) || isPaused())
     return ScriptValue();
 
   bool wasInExecuteScript = m_inExecuteScript;
   m_inExecuteScript = true;
 
-  ScriptValue result = evaluate(sourceCode, shouldAllowXSS);
+  ScriptValue result = evaluate(sourceCode);
 
   if (!wasInExecuteScript) {
     m_inExecuteScript = false;
@@ -95,8 +92,8 @@ bool ScriptController::executeIfJavaScriptURL(
   const int javascriptSchemeLength = sizeof("javascript:") - 1;
 
   String decodedURL = decodeURLEscapeSequences(url.string());
-  ScriptValue result = executeScript(
-      decodedURL.substring(javascriptSchemeLength), false, AllowXSS);
+  ScriptValue result =
+      executeScript(decodedURL.substring(javascriptSchemeLength), false);
 
   // If executing script caused this frame to be removed from the page, we
   // don't want to try to replace its document!
