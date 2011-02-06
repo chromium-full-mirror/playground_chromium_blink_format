@@ -133,8 +133,8 @@ static PassRefPtr<SharedCursor> createSharedCursor(Image* img,
 }
 
 static PassRefPtr<SharedCursor> loadSharedCursor(HINSTANCE hInstance,
-                                                 LPCTSTR lpCursorName) {
-  return SharedCursor::create(::LoadCursor(hInstance, lpCursorName));
+                                                 LPCWSTR lpCursorName) {
+  return SharedCursor::create(::LoadCursorW(hInstance, lpCursorName));
 }
 
 static PassRefPtr<SharedCursor> loadCursorByName(char* name, int x, int y) {

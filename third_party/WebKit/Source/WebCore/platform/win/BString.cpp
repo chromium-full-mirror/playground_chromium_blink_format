@@ -28,9 +28,8 @@
 
 #include "KURL.h"
 #include "PlatformString.h"
-#include <wtf/text/AtomicString.h>
-#include <tchar.h>
 #include <windows.h>
+#include <wtf/text/AtomicString.h>
 
 #if PLATFORM(CF)
 #include <CoreFoundation/CoreFoundation.h>
@@ -92,7 +91,7 @@ BString::BString(CFStringRef cfstr) : m_bstr(0) {
 
   const UniChar* uniChars = CFStringGetCharactersPtr(cfstr);
   if (uniChars) {
-    m_bstr = SysAllocStringLen((LPCTSTR)uniChars, CFStringGetLength(cfstr));
+    m_bstr = SysAllocStringLen((LPCWSTR)uniChars, CFStringGetLength(cfstr));
     return;
   }
 
@@ -142,7 +141,7 @@ bool operator==(const BString& a, const BString& b) {
     return true;
   if (!(BSTR)a || !(BSTR)b)
     return false;
-  return !_tcscmp((BSTR)a, (BSTR)b);
+  return !wcscmp((BSTR)a, (BSTR)b);
 }
 
 bool operator!=(const BString& a, const BString& b) {
@@ -156,7 +155,7 @@ bool operator==(const BString& a, BSTR b) {
     return true;
   if (!(BSTR)a || !b)
     return false;
-  return !_tcscmp((BSTR)a, b);
+  return !wcscmp((BSTR)a, b);
 }
 
 bool operator!=(const BString& a, BSTR b) {
@@ -170,7 +169,7 @@ bool operator==(BSTR a, const BString& b) {
     return true;
   if (!a || !(BSTR)b)
     return false;
-  return !_tcscmp(a, (BSTR)b);
+  return !wcscmp(a, (BSTR)b);
 }
 
 bool operator!=(BSTR a, const BString& b) {
