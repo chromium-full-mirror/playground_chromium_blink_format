@@ -56,11 +56,6 @@ String signedPublicKeyAndChallengeString(unsigned keySizeIndex,
   return String();
 }
 
-float userIdleTime() {
-  notImplemented();
-  return FLT_MAX;
-}
-
 void setCookieStoragePrivateBrowsingEnabled(bool) {
   notImplemented();
 }
