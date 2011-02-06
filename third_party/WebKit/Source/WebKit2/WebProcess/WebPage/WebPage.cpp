@@ -1745,7 +1745,7 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
     return;
   }
 
-#ifdef __APPLE__
+#if PLATFORM(MAC)
   if (messageID.is<CoreIPC::MessageClassDrawingArea>()) {
     if (m_drawingArea)
       m_drawingArea->didReceiveDrawingAreaMessage(connection, messageID,

@@ -50,7 +50,7 @@ class DrawingArea : public RefCounted<DrawingArea> {
                                         const WebPageCreationParameters&);
   virtual ~DrawingArea();
 
-#ifdef __APPLE__
+#if PLATFORM(MAC)
   void didReceiveDrawingAreaMessage(CoreIPC::Connection*,
                                     CoreIPC::MessageID,
                                     CoreIPC::ArgumentDecoder*);

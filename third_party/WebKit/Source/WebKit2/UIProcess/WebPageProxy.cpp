@@ -1148,7 +1148,7 @@ void WebPageProxy::setResizesToContentsUsingLayoutSize(
 void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
                                      CoreIPC::MessageID messageID,
                                      CoreIPC::ArgumentDecoder* arguments) {
-#ifdef __APPLE__
+#if PLATFORM(MAC)
   if (messageID.is<CoreIPC::MessageClassDrawingAreaProxy>()) {
     m_drawingArea->didReceiveDrawingAreaProxyMessage(connection, messageID,
                                                      arguments);
