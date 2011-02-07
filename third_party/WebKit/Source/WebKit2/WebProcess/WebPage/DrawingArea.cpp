@@ -29,7 +29,7 @@
 // Subclasses
 #include "ChunkedUpdateDrawingArea.h"
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || PLATFORM(WIN)
 #include "DrawingAreaImpl.h"
 #endif
 
@@ -54,7 +54,7 @@ PassRefPtr<DrawingArea> DrawingArea::create(
       break;
 
     case DrawingAreaInfo::Impl:
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || PLATFORM(WIN)
       return DrawingAreaImpl::create(webPage, parameters);
 #else
       return 0;
