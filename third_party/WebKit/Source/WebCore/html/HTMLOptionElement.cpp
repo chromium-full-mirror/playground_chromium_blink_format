@@ -190,8 +190,7 @@ void HTMLOptionElement::childrenChanged(bool changedByParser,
 
 HTMLSelectElement* HTMLOptionElement::ownerSelectElement() const {
   ContainerNode* select = parentNode();
-  while (select &&
-         !(select->hasTagName(selectTag) || select->hasTagName(keygenTag)))
+  while (select && !select->hasTagName(selectTag))
     select = select->parentNode();
 
   if (!select)
