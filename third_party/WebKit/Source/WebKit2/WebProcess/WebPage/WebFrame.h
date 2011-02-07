@@ -101,6 +101,10 @@ class WebFrame : public APIObject {
   WebCore::IntRect visibleContentBounds() const;
   WebCore::IntRect visibleContentBoundsExcludingScrollbars() const;
   WebCore::IntSize scrollOffset() const;
+  bool getDocumentBackgroundColor(double* red,
+                                  double* green,
+                                  double* blue,
+                                  double* alpha);
 
   static WebFrame* frameForContext(JSContextRef);
 
