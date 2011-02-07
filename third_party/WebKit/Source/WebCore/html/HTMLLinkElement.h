@@ -141,6 +141,7 @@ class HTMLLinkElement : public HTMLElement, public CachedResourceClient {
   RelAttribute m_relAttribute;
   bool m_loading;
   bool m_createdByParser;
+  bool m_isInShadowTree;
 
   PendingSheetType m_pendingSheetType;
 };
