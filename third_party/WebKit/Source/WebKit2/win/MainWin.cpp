@@ -67,7 +67,7 @@ int WINAPI wWinMain(HINSTANCE hInstance,
 
   ::PathAppendW(webKitPath, webKitDLLName);
   HMODULE module = ::LoadLibraryW(webKitPath);
-  typedef int(WINAPI * WebKitMainProcPtr)(HINSTANCE, HINSTANCE, LPTSTR, int);
+  typedef int(__cdecl * WebKitMainProcPtr)(HINSTANCE, HINSTANCE, LPTSTR, int);
   WebKitMainProcPtr mainProc =
       reinterpret_cast<WebKitMainProcPtr>(GetProcAddress(module, "WebKitMain"));
   if (!mainProc)
