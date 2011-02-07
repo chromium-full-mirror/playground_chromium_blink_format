@@ -119,9 +119,6 @@ LanguageManager::LanguageManager() {
 }
 
 static UINT getCodePage(const char* name) {
-  if (!strcmp(name, "UTF-8"))
-    return CP_UTF8;
-
   // Explicitly use a "const" reference to fix the silly VS build error
   // saying "==" is not found for const_iterator and iterator
   const HashMap<String, CharsetInfo>& charsets = knownCharsets();
@@ -138,17 +135,7 @@ TextCodecWinCE::TextCodecWinCE(UINT codePage) : m_codePage(codePage) {}
 
 TextCodecWinCE::~TextCodecWinCE() {}
 
-void TextCodecWinCE::registerBaseEncodingNames(
-    EncodingNameRegistrar registrar) {
-  registrar("UTF-8", "UTF-8");
-}
-
-void TextCodecWinCE::registerBaseCodecs(TextCodecRegistrar registrar) {
-  registrar("UTF-8", newTextCodecWinCE, 0);
-}
-
-void TextCodecWinCE::registerExtendedEncodingNames(
-    EncodingNameRegistrar registrar) {
+void TextCodecWinCE::registerEncodingNames(EncodingNameRegistrar registrar) {
   languageManager();
   for (CharsetSet::iterator i = supportedCharsets().begin();
        i != supportedCharsets().end(); ++i) {
@@ -162,7 +149,7 @@ void TextCodecWinCE::registerExtendedEncodingNames(
   }
 }
 
-void TextCodecWinCE::registerExtendedCodecs(TextCodecRegistrar registrar) {
+void TextCodecWinCE::registerCodecs(TextCodecRegistrar registrar) {
   languageManager();
   for (CharsetSet::iterator i = supportedCharsets().begin();
        i != supportedCharsets().end(); ++i) {
