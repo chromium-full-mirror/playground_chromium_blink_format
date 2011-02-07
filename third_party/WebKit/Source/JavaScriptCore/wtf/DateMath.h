@@ -144,8 +144,7 @@ struct GregorianDateTime {
         month(0),
         year(0),
         isDST(0),
-        utcOffset(0),
-        timeZone(0) {}
+        utcOffset(0) {}
 
   GregorianDateTime(ExecState* exec, const tm& inTm)
       : second(inTm.tm_sec),

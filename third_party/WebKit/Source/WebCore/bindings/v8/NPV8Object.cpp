@@ -75,16 +75,17 @@ static void freeV8NPObject(NPObject* npObject) {
   free(v8NpObject);
 }
 
-static v8::Handle<v8::Value>* createValueListFromVariantArgs(
+static PassOwnArrayPtr<v8::Handle<v8::Value>> createValueListFromVariantArgs(
     const NPVariant* arguments,
     uint32_t argumentCount,
     NPObject* owner) {
-  v8::Handle<v8::Value>* argv = new v8::Handle<v8::Value>[argumentCount];
+  OwnArrayPtr<v8::Handle<v8::Value>> argv =
+      adoptArrayPtr(new v8::Handle<v8::Value>[argumentCount]);
   for (uint32_t index = 0; index < argumentCount; index++) {
     const NPVariant* arg = &arguments[index];
     argv[index] = convertNPVariantToV8Object(arg, owner);
   }
-  return argv;
+  return argv.release();
 }
 
 // Create an identifier (null terminated utf8 char*) from the NPIdentifier.
@@ -207,8 +208,8 @@ bool _NPN_Invoke(NPP npp,
   // Call the function object.
   v8::Handle<v8::Function> function =
       v8::Handle<v8::Function>::Cast(functionObject);
-  OwnArrayPtr<v8::Handle<v8::Value>> argv(
-      createValueListFromVariantArgs(arguments, argumentCount, npObject));
+  OwnArrayPtr<v8::Handle<v8::Value>> argv =
+      createValueListFromVariantArgs(arguments, argumentCount, npObject);
   v8::Local<v8::Value> resultObject = proxy->callFunction(
       function, v8NpObject->v8Object, argumentCount, argv.get());
 
@@ -264,8 +265,8 @@ bool _NPN_InvokeDefault(NPP npp,
     V8Proxy* proxy = toV8Proxy(npObject);
     ASSERT(proxy);
 
-    OwnArrayPtr<v8::Handle<v8::Value>> argv(
-        createValueListFromVariantArgs(arguments, argumentCount, npObject));
+    OwnArrayPtr<v8::Handle<v8::Value>> argv =
+        createValueListFromVariantArgs(arguments, argumentCount, npObject);
     resultObject = proxy->callFunction(function, functionObject, argumentCount,
                                        argv.get());
   }
@@ -592,8 +593,8 @@ bool _NPN_Construct(NPP npp,
       V8Proxy* proxy = toV8Proxy(npObject);
       ASSERT(proxy);
 
-      OwnArrayPtr<v8::Handle<v8::Value>> argv(
-          createValueListFromVariantArgs(arguments, argumentCount, npObject));
+      OwnArrayPtr<v8::Handle<v8::Value>> argv =
+          createValueListFromVariantArgs(arguments, argumentCount, npObject);
       resultObject = proxy->newInstance(ctor, argumentCount, argv.get());
     }
 
