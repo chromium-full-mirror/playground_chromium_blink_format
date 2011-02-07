@@ -143,6 +143,16 @@ void DrawingAreaImpl::forceRepaint() {
   display();
 }
 
+void DrawingAreaImpl::didInstallPageOverlay() {}
+
+void DrawingAreaImpl::didUninstallPageOverlay() {
+  setNeedsDisplay(m_webPage->bounds());
+}
+
+void DrawingAreaImpl::setOverlayNeedsDisplay(const IntRect& rect) {
+  setNeedsDisplay(rect);
+}
+
 void DrawingAreaImpl::attachCompositingContext() {}
 
 void DrawingAreaImpl::detachCompositingContext() {}
@@ -367,6 +377,8 @@ void DrawingAreaImpl::display(UpdateInfo& updateInfo) {
 
   for (size_t i = 0; i < rects.size(); ++i) {
     m_webPage->drawRect(*graphicsContext, rects[i]);
+    if (m_webPage->hasPageOverlay())
+      m_webPage->drawPageOverlay(*graphicsContext, rects[i]);
     updateInfo.updateRects.append(rects[i]);
   }
 

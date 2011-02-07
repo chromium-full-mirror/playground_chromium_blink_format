@@ -144,6 +144,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   // FIXME: We could genericize these into a DrawingArea client interface. Would
   // that be beneficial?
   void drawRect(WebCore::GraphicsContext&, const WebCore::IntRect&);
+  void drawPageOverlay(WebCore::GraphicsContext&, const WebCore::IntRect&);
   void layoutIfNeeded();
 
 // -- Called from WebCore clients.
@@ -255,6 +256,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void installPageOverlay(PassRefPtr<PageOverlay>);
   void uninstallPageOverlay(PageOverlay*);
+  bool hasPageOverlay() const { return m_pageOverlay; }
 
   PassRefPtr<WebImage> snapshotInViewCoordinates(const WebCore::IntRect&,
                                                  ImageOptions);
