@@ -43,12 +43,21 @@ static PassOwnPtr<TextCodec> newTextCodecBrew(const TextEncoding& encoding,
   return new TextCodecBrew(encoding);
 }
 
-void TextCodecBrew::registerEncodingNames(EncodingNameRegistrar registrar) {
+void TextCodecBrew::registerBaseEncodingNames(EncodingNameRegistrar registrar) {
+  registrar("UTF-8", "UTF-8");
+}
+
+void TextCodecBrew::registerBaseCodecs(TextCodecRegistrar registrar) {
+  registrar("UTF-8", newTextCodecBrew, 0);
+}
+
+void TextCodecBrew::registerExtendedEncodingNames(
+    EncodingNameRegistrar registrar) {
   // FIXME: Not sure how to enumerate all available encodings.
   notImplemented();
 }
 
-void TextCodecBrew::registerCodecs(TextCodecRegistrar registrar) {
+void TextCodecBrew::registerExtendedCodecs(TextCodecRegistrar registrar) {
   notImplemented();
 }
 
