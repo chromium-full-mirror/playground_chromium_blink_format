@@ -55,6 +55,10 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
       const WebCore::IntSize& scrollOffset) = 0;
   virtual void sizeDidChange(const WebCore::IntSize& newSize) = 0;
 
+  virtual void didInstallPageOverlay() = 0;
+  virtual void didUninstallPageOverlay() = 0;
+  virtual void setPageOverlayNeedsDisplay(const WebCore::IntRect&) = 0;
+
  protected:
   explicit LayerTreeHost(WebPage*);
 
