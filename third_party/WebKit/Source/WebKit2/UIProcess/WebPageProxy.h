@@ -609,7 +609,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void runModal() { m_uiClient.runModal(this); }
   void didCompleteRubberBandForMainFrame(const WebCore::IntSize&);
   void didChangeScrollbarsForMainFrame(bool hasHorizontalScrollbar,
-                                       bool hasVecticalScrollbar);
+                                       bool hasVerticalScrollbar);
 
   void reattachToWebProcess();
   void reattachToWebProcessWithItem(WebBackForwardListItem*);

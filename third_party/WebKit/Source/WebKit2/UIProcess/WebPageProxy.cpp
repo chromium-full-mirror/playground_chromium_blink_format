@@ -2702,9 +2702,9 @@ void WebPageProxy::didCompleteRubberBandForMainFrame(
 }
 
 void WebPageProxy::didChangeScrollbarsForMainFrame(bool hasHorizontalScrollbar,
-                                                   bool hasVecticalScrollbar) {
+                                                   bool hasVerticalScrollbar) {
   m_mainFrameHasHorizontalScrollbar = hasHorizontalScrollbar;
-  m_mainFrameHasVerticalScrollbar = hasVecticalScrollbar;
+  m_mainFrameHasVerticalScrollbar = hasVerticalScrollbar;
 }
 
 void WebPageProxy::didFinishLoadingDataForCustomRepresentation(
