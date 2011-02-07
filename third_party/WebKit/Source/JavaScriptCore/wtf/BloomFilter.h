@@ -74,8 +74,8 @@ class BloomFilter {
     return mayContain(string.impl()->hash());
   }
 
-#ifndef ASSERTS_DISABLED
-  // Slow, for use in asserts only.
+#if !ASSERT_DISABLED
+  // Slow.
   bool likelyEmpty() const;
   bool isClear() const;
 #endif
@@ -121,6 +121,7 @@ inline void BloomFilter<keyBits>::clear() {
   memset(m_table, 0, tableSize);
 }
 
+#if !ASSERT_DISABLED
 template <unsigned keyBits>
 bool BloomFilter<keyBits>::likelyEmpty() const {
   for (size_t n = 0; n < tableSize; ++n) {
@@ -138,6 +139,7 @@ bool BloomFilter<keyBits>::isClear() const {
   }
   return true;
 }
+#endif
 }
 
 using WTF::BloomFilter;
