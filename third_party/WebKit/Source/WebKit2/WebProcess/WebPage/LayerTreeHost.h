@@ -49,8 +49,7 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
   virtual void scheduleLayerFlush() = 0;
   virtual void invalidate() = 0;
 
-  virtual void setNonCompositedContentsNeedDisplayInRect(
-      const WebCore::IntRect&) = 0;
+  virtual void setNonCompositedContentsNeedDisplay(const WebCore::IntRect&) = 0;
   virtual void scrollNonCompositedContents(
       const WebCore::IntRect& scrollRect,
       const WebCore::IntSize& scrollOffset) = 0;
