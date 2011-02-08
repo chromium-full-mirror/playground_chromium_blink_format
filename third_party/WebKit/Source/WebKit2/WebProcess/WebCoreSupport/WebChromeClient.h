@@ -218,8 +218,6 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual void formDidFocus(const WebCore::Node*);
   virtual void formDidBlur(const WebCore::Node*);
 
-  virtual PassOwnPtr<WebCore::HTMLParserQuirks> createHTMLParserQuirks();
-
   virtual bool selectItemWritingDirectionIsNatural();
   virtual bool selectItemAlignmentFollowsMenuWritingDirection();
   virtual PassRefPtr<WebCore::PopupMenu> createPopupMenu(

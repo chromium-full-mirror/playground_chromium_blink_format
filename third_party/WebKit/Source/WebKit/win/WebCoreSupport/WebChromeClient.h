@@ -168,10 +168,6 @@ class WebChromeClient : public WebCore::ChromeClient {
 
   virtual void formStateDidChange(const WebCore::Node*) {}
 
-  virtual PassOwnPtr<WebCore::HTMLParserQuirks> createHTMLParserQuirks() {
-    return 0;
-  }
-
 #if USE(ACCELERATED_COMPOSITING)
   // Pass 0 as the GraphicsLayer to detatch the root layer.
   virtual void attachRootGraphicsLayer(WebCore::Frame*,

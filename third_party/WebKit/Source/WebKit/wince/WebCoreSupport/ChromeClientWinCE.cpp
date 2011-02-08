@@ -328,10 +328,6 @@ void ChromeClientWinCE::formStateDidChange(const Node*) {
   notImplemented();
 }
 
-PassOwnPtr<HTMLParserQuirks> ChromeClientWinCE::createHTMLParserQuirks() {
-  return 0;
-}
-
 void ChromeClientWinCE::requestGeolocationPermissionForFrame(Frame*,
                                                              Geolocation*) {
   notImplemented();

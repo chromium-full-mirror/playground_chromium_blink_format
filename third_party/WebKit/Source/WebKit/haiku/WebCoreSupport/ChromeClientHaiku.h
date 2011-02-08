@@ -179,8 +179,6 @@ class ChromeClientHaiku : public ChromeClient {
   // Notification that the given form element has changed. This function
   // will be called frequently, so handling should be very fast.
   virtual void formStateDidChange(const Node*);
-
-  virtual PassOwnPtr<HTMLParserQuirks> createHTMLParserQuirks();
 };
 
 }  // namespace WebCore

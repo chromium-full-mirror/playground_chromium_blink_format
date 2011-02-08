@@ -39,7 +39,6 @@
 namespace WebCore {
 class AccessibilityObject;
 class FileChooser;
-class HTMLParserQuirks;
 class PopupContainer;
 class PopupMenuClient;
 class SecurityOrigin;
@@ -154,9 +153,6 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium {
                                   WebCore::FileChooser*);
   virtual void setCursor(const WebCore::Cursor&);
   virtual void formStateDidChange(const WebCore::Node*);
-  virtual PassOwnPtr<WebCore::HTMLParserQuirks> createHTMLParserQuirks() {
-    return 0;
-  }
 #if ENABLE(TOUCH_EVENTS)
   // FIXME: All touch events are forwarded regardless of whether or not they are
   // needed.
