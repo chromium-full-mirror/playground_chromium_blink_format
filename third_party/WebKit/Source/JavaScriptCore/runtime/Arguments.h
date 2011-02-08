@@ -273,9 +273,10 @@ inline void JSActivation::copyRegisters() {
       numParametersMinusThis + RegisterFile::CallFrameHeaderSize;
   size_t registerArraySize = numLocals + RegisterFile::CallFrameHeaderSize;
 
-  Register* registerArray =
+  OwnArrayPtr<Register> registerArray =
       copyRegisterArray(d()->registers - registerOffset, registerArraySize);
-  setRegisters(registerArray + registerOffset, registerArray);
+  Register* registers = registerArray.get() + registerOffset;
+  setRegisters(registers, registerArray.release());
 }
 
 }  // namespace JSC

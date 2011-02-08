@@ -621,9 +621,10 @@ void JSGlobalObject::copyGlobalsFrom(RegisterFile& registerFile) {
     return;
   }
 
-  Register* registerArray =
+  OwnArrayPtr<Register> registerArray =
       copyRegisterArray(registerFile.lastGlobal(), numGlobals);
-  setRegisters(registerArray + numGlobals, registerArray, numGlobals);
+  Register* registers = registerArray.get() + numGlobals;
+  setRegisters(registers, registerArray.release(), numGlobals);
 }
 
 void JSGlobalObject::copyGlobalsTo(RegisterFile& registerFile) {
