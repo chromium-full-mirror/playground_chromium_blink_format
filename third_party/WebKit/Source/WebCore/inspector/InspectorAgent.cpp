@@ -1436,10 +1436,8 @@ KURL InspectorAgent::inspectedURLWithoutFragment() const {
   return url;
 }
 
-void InspectorAgent::reloadPage() {
-  // FIXME: Why do we set the user gesture indicator here?
-  UserGestureIndicator indicator(DefinitelyProcessingUserGesture);
-  m_inspectedPage->mainFrame()->navigationScheduler()->scheduleRefresh();
+void InspectorAgent::reloadPage(bool ignoreCache) {
+  m_inspectedPage->mainFrame()->loader()->reload(ignoreCache);
 }
 
 void InspectorAgent::setExtraHeaders(PassRefPtr<InspectorObject> headers) {
