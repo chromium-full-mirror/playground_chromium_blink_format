@@ -36,11 +36,19 @@
 #include "GraphicsContext3D.h"
 #include "SharedGraphicsContext3D.h"
 
+#if ENABLE(SKIA_GPU)
+#include "GrContext.h"
+#endif
+
 #if USE(ACCELERATED_COMPOSITING)
 #include "Canvas2DLayerChromium.h"
 #endif
 
 namespace WebCore {
+
+#if ENABLE(SKIA_GPU)
+extern GrContext* GetGlobalGrContext();
+#endif
 
 struct DrawingBufferInternal {
   unsigned offscreenColorTexture;
@@ -144,6 +152,9 @@ void DrawingBuffer::publishToPlatformLayer() {
   // would insert a fence into the child command stream that the compositor
   // could wait for.
   m_context->makeContextCurrent();
+#if ENABLE(SKIA_GPU)
+  GetGlobalGrContext()->flush(false);
+#endif
   static_cast<Extensions3DChromium*>(m_context->getExtensions())
       ->copyTextureToParentTextureCHROMIUM(m_colorBuffer, parentTexture);
   m_context->flush();
