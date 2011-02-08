@@ -1825,6 +1825,9 @@ bool GraphicsContext3D::getImageData(Image* image,
                     image->width(), image->height(), 0, format, type,
                     neededAlphaOp, outputVector.data());
 }
+
+void GraphicsContext3D::setContextLostCallback(
+    PassOwnPtr<ContextLostCallback>) {}
 }
 
 #endif  // ENABLE(WEBGL)

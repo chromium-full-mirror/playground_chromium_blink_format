@@ -97,6 +97,7 @@ class WebGraphicsContext3D : public WebNonCopyable {
   class WebGraphicsContextLostCallback {
    public:
     virtual void onContextLost() = 0;
+    virtual ~WebGraphicsContextLostCallback() {}
   };
 
   // This destructor needs to be public so that using classes can destroy
