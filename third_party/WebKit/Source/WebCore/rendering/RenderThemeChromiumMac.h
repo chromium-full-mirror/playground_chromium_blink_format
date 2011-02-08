@@ -64,6 +64,7 @@ class RenderThemeChromiumMac : public RenderThemeMac {
                                            const IntRect&);
   virtual IntPoint volumeSliderOffsetFromMuteButton(Node*,
                                                     const IntSize&) const;
+  virtual bool usesMediaControlStatusDisplay() { return false; }
 
 #endif
 

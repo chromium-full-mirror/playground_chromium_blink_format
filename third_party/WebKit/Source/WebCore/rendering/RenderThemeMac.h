@@ -248,6 +248,7 @@ class RenderThemeMac : public RenderTheme {
   virtual String extraMediaControlsStyleSheet();
 
   virtual bool shouldRenderMediaControlPart(ControlPart, Element*);
+  virtual bool usesMediaControlStatusDisplay();
   virtual void adjustMediaSliderThumbSize(RenderObject*) const;
   virtual IntPoint volumeSliderOffsetFromMuteButton(Node*,
                                                     const IntSize&) const;
