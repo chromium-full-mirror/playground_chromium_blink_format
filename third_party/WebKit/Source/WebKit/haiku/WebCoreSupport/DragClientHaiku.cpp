@@ -66,11 +66,4 @@ void DragClientHaiku::startDrag(DragImageRef dragImage,
   notImplemented();
 }
 
-DragImageRef DragClientHaiku::createDragImageForLink(KURL&,
-                                                     const String&,
-                                                     Frame*) {
-  notImplemented();
-  return 0;
-}
-
 }  // namespace WebCore

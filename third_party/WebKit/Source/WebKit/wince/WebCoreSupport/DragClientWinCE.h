@@ -47,9 +47,6 @@ class DragClientWinCE : public WebCore::DragClient {
                          WebCore::Clipboard*,
                          WebCore::Frame*,
                          bool = false);
-  virtual WebCore::DragImageRef createDragImageForLink(WebCore::KURL&,
-                                                       const WTF::String&,
-                                                       WebCore::Frame*);
 
   virtual void dragControllerDestroyed();
 };

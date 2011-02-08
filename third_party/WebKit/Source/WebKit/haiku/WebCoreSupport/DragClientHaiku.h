@@ -44,9 +44,6 @@ class DragClientHaiku : public DragClient {
                          Clipboard*,
                          Frame*,
                          bool linkDrag = false);
-  virtual DragImageRef createDragImageForLink(KURL&,
-                                              const String& label,
-                                              Frame*);
 };
 
 }  // namespace WebCore

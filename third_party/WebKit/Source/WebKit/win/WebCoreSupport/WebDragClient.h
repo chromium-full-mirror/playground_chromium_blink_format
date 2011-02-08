@@ -48,9 +48,6 @@ class WebDragClient : public WebCore::DragClient {
                          WebCore::Clipboard*,
                          WebCore::Frame*,
                          bool);
-  virtual WebCore::DragImageRef createDragImageForLink(WebCore::KURL&,
-                                                       const WTF::String&,
-                                                       WebCore::Frame*);
 
  private:
   WebView* m_webView;

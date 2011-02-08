@@ -44,9 +44,6 @@ class DragClientQt : public DragClient {
                          Clipboard*,
                          Frame*,
                          bool linkDrag = false);
-  virtual DragImageRef createDragImageForLink(KURL&,
-                                              const String& label,
-                                              Frame*);
 
  private:
   QWebPage* m_webPage;

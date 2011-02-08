@@ -26,10 +26,11 @@
 #ifndef WCDataObject_h
 #define WCDataObject_h
 
-#include <wtf/Forward.h>
-#include <wtf/Vector.h>
+#include "DragData.h"
 #include <ShlObj.h>
 #include <objidl.h>
+#include <wtf/Forward.h>
+#include <wtf/Vector.h>
 
 namespace WebCore {
 
@@ -66,6 +67,7 @@ class WCDataObject : public IDataObject {
   void clearData(CLIPFORMAT);
 
   static HRESULT createInstance(WCDataObject**);
+  static HRESULT createInstance(WCDataObject**, const DragDataMap&);
 
  private:
   WCDataObject();

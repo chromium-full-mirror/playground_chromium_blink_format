@@ -63,12 +63,6 @@ void DragClientEfl::startDrag(DragImageRef,
   notImplemented();
 }
 
-DragImageRef DragClientEfl::createDragImageForLink(KURL&,
-                                                   const String& label,
-                                                   Frame*) {
-  return 0;
-}
-
 void DragClientEfl::dragControllerDestroyed() {
   delete this;
 }

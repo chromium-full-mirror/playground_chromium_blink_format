@@ -759,9 +759,6 @@ class EmptyDragClient : public DragClient {
                          Clipboard*,
                          Frame*,
                          bool) {}
-  virtual DragImageRef createDragImageForLink(KURL&, const String&, Frame*) {
-    return 0;
-  }
   virtual void dragControllerDestroyed() {}
 };
 #endif  // ENABLE(DRAG_SUPPORT)

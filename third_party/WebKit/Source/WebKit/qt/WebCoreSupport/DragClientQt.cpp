@@ -111,10 +111,4 @@ void DragClientQt::startDrag(DragImageRef dragImage,
 #endif
 }
 
-DragImageRef DragClientQt::createDragImageForLink(KURL&,
-                                                  const String&,
-                                                  Frame*) {
-  return 0;
-}
-
 }  // namespace WebCore

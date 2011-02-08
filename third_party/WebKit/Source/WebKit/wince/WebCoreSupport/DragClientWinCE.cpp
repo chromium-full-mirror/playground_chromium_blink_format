@@ -62,13 +62,6 @@ void DragClientWinCE::startDrag(DragImageRef,
   notImplemented();
 }
 
-DragImageRef DragClientWinCE::createDragImageForLink(KURL&,
-                                                     const String& label,
-                                                     Frame*) {
-  notImplemented();
-  return 0;
-}
-
 void DragClientWinCE::dragControllerDestroyed() {
   delete this;
 }

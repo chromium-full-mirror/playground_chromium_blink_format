@@ -347,6 +347,15 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                     const SharedMemory::Handle& dragImageHandle,
                     bool isLinkDrag);
 #endif
+#if PLATFORM(WIN)
+  void startDragDrop(const WebCore::IntPoint& imagePoint,
+                     const WebCore::IntPoint& dragPoint,
+                     uint64_t okEffect,
+                     const HashMap<UINT, Vector<String>>& dataMap,
+                     const WebCore::IntSize& dragImageSize,
+                     const SharedMemory::Handle& dragImageHandle,
+                     bool isLinkDrag);
+#endif
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);

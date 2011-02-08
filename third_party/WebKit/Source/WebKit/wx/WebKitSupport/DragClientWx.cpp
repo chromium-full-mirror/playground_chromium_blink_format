@@ -65,11 +65,4 @@ void DragClientWx::startDrag(DragImageRef dragImage,
                              bool linkDrag) {
   notImplemented();
 }
-
-DragImageRef DragClientWx::createDragImageForLink(KURL&,
-                                                  const String& label,
-                                                  Frame*) {
-  notImplemented();
-  return 0;
-}
 }

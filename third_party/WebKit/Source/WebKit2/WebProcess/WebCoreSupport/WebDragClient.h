@@ -52,9 +52,6 @@ class WebDragClient : public WebCore::DragClient {
                          WebCore::Clipboard*,
                          WebCore::Frame*,
                          bool linkDrag = false);
-  virtual WebCore::DragImageRef createDragImageForLink(WebCore::KURL&,
-                                                       const String& label,
-                                                       WebCore::Frame*);
 
 #if PLATFORM(MAC)
   virtual void declareAndWriteDragImage(NSPasteboard*,

@@ -100,6 +100,7 @@ DragImageRef dissolveDragImageToFraction(DragImageRef image, float delta);
 DragImageRef createDragImageFromImage(Image*);
 DragImageRef createDragImageForSelection(Frame*);
 DragImageRef createDragImageIconForCachedImage(CachedImage*);
+DragImageRef createDragImageForLink(KURL&, const String& label, Frame*);
 void deleteDragImage(DragImageRef);
 }
 
