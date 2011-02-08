@@ -251,10 +251,13 @@ bool ScrollbarThemeGtk::paint(Scrollbar* scrollbar,
       scrollMask |= ThumbPart;
   }
 
-  paintScrollbarBackground(graphicsContext, scrollbar);
-
-  if (scrollMask & TrackBGPart)
-    paintTrackBackground(graphicsContext, scrollbar, trackPaintRect);
+  ScrollbarControlPartMask allButtons =
+      BackButtonStartPart | BackButtonEndPart | ForwardButtonStartPart |
+      ForwardButtonEndPart;
+  if (scrollMask & TrackBGPart || scrollMask & ThumbPart ||
+      scrollMask & allButtons)
+    paintScrollbarBackground(graphicsContext, scrollbar);
+  paintTrackBackground(graphicsContext, scrollbar, trackPaintRect);
 
   // Paint the back and forward buttons.
   if (scrollMask & BackButtonStartPart)
