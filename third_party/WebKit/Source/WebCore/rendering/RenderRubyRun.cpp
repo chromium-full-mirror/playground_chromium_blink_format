@@ -40,19 +40,12 @@ using namespace std;
 
 namespace WebCore {
 
-RenderRubyRun::RenderRubyRun(Node* node)
-    : RenderBlock(node), m_beingDestroyed(false) {
+RenderRubyRun::RenderRubyRun(Node* node) : RenderBlock(node) {
   setReplaced(true);
   setInline(true);
 }
 
 RenderRubyRun::~RenderRubyRun() {}
-
-void RenderRubyRun::destroy() {
-  // Mark if the run is being destroyed to avoid trouble in removeChild().
-  m_beingDestroyed = true;
-  RenderBlock::destroy();
-}
 
 bool RenderRubyRun::hasRubyText() const {
   // The only place where a ruby text can be is in the first position
@@ -151,7 +144,7 @@ void RenderRubyRun::addChild(RenderObject* child, RenderObject* beforeChild) {
 void RenderRubyRun::removeChild(RenderObject* child) {
   // If the child is a ruby text, then merge the ruby base with the base of
   // the right sibling run, if possible.
-  if (!m_beingDestroyed && !documentBeingDestroyed() && child->isRubyText()) {
+  if (!beingDestroyed() && !documentBeingDestroyed() && child->isRubyText()) {
     RenderRubyBase* base = rubyBase();
     RenderObject* rightNeighbour = nextSibling();
     if (base && rightNeighbour && rightNeighbour->isRubyRun()) {
@@ -170,7 +163,7 @@ void RenderRubyRun::removeChild(RenderObject* child) {
 
   RenderBlock::removeChild(child);
 
-  if (!m_beingDestroyed && !documentBeingDestroyed()) {
+  if (!beingDestroyed() && !documentBeingDestroyed()) {
     // Check if our base (if any) is now empty. If so, destroy it.
     RenderBlock* base = rubyBase();
     if (base && !base->firstChild()) {
