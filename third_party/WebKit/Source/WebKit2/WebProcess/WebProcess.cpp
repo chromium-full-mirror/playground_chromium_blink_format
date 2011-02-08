@@ -128,6 +128,9 @@ void WebProcess::initialize(CoreIPC::Connection::Identifier serverIdentifier,
 
   m_connection = CoreIPC::Connection::createClientConnection(serverIdentifier,
                                                              this, runLoop);
+  m_connection->setDidCloseOnConnectionWorkQueueCallback(
+      didCloseOnConnectionWorkQueue);
+
   m_connection->open();
 
   m_runLoop = runLoop;

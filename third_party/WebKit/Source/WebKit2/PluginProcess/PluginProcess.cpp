@@ -60,6 +60,8 @@ void PluginProcess::initializeConnection(
 
   m_connection = CoreIPC::Connection::createClientConnection(
       serverIdentifier, this, RunLoop::main());
+  m_connection->setDidCloseOnConnectionWorkQueueCallback(
+      didCloseOnConnectionWorkQueue);
   m_connection->open();
 }
 
