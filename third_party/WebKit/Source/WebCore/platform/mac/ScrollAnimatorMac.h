@@ -74,8 +74,6 @@ class ScrollAnimatorMac : public ScrollAnimator {
   void immediateScrollByDeltaX(float deltaX);
   void immediateScrollByDeltaY(float deltaY);
 
-  id scrollbarPainterDelegate();
-
  private:
   RetainPtr<id> m_scrollAnimationHelper;
   RetainPtr<ScrollAnimationHelperDelegate> m_scrollAnimationHelperDelegate;
