@@ -507,8 +507,8 @@ void LayoutTestController::addMockSpeechInputResult(JSStringRef result,
   // See https://bugs.webkit.org/show_bug.cgi?id=39485.
 }
 
-void LayoutTestController::setIconDatabaseEnabled(bool flag) {
-  // FIXME: implement
+void LayoutTestController::setIconDatabaseEnabled(bool enabled) {
+  DumpRenderTreeSupportGtk::setIconDatabaseEnabled(enabled);
 }
 
 void LayoutTestController::setJavaScriptProfilingEnabled(bool flag) {

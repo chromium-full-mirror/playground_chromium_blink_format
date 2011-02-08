@@ -51,6 +51,7 @@
 #include "SecurityOrigin.h"
 #include "TextIterator.h"
 #include "WorkerThread.h"
+#include "webkitglobalsprivate.h"
 #include "webkitwebframe.h"
 #include "webkitwebframeprivate.h"
 #include "webkitwebview.h"
@@ -86,6 +87,10 @@ void DumpRenderTreeSupportGtk::setLinksIncludedInFocusChain(bool enabled) {
 
 bool DumpRenderTreeSupportGtk::linksIncludedInFocusChain() {
   return s_linksIncludedInTabChain;
+}
+
+void DumpRenderTreeSupportGtk::setIconDatabaseEnabled(bool enabled) {
+  WebKit::setIconDatabaseEnabled(enabled);
 }
 
 JSValueRef DumpRenderTreeSupportGtk::nodesFromRect(JSContextRef context,
