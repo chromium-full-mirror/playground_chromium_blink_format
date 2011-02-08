@@ -524,20 +524,24 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                        uint32_t navigationType,
                                        uint32_t modifiers,
                                        int32_t mouseButton,
-                                       const String& url,
+                                       const WebCore::ResourceRequest&,
                                        uint64_t listenerID,
+                                       CoreIPC::ArgumentDecoder*,
                                        bool& receivedPolicyAction,
                                        uint64_t& policyAction);
   void decidePolicyForNewWindowAction(uint64_t frameID,
                                       uint32_t navigationType,
                                       uint32_t modifiers,
                                       int32_t mouseButton,
-                                      const String& url,
-                                      uint64_t listenerID);
+                                      const WebCore::ResourceRequest&,
+                                      const String& frameName,
+                                      uint64_t listenerID,
+                                      CoreIPC::ArgumentDecoder*);
   void decidePolicyForMIMEType(uint64_t frameID,
                                const String& MIMEType,
-                               const String& url,
+                               const WebCore::ResourceRequest&,
                                uint64_t listenerID,
+                               CoreIPC::ArgumentDecoder* arguments,
                                bool& receivedPolicyAction,
                                uint64_t& policyAction,
                                uint64_t& downloadID);

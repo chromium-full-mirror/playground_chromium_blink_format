@@ -256,6 +256,11 @@ void WebPage::initializeInjectedBundleLoaderClient(
   m_loaderClient.initialize(client);
 }
 
+void WebPage::initializeInjectedBundlePolicyClient(
+    WKBundlePagePolicyClient* client) {
+  m_policyClient.initialize(client);
+}
+
 void WebPage::initializeInjectedBundleResourceLoadClient(
     WKBundlePageResourceLoadClient* client) {
   m_resourceLoadClient.initialize(client);

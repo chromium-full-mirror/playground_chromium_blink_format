@@ -202,6 +202,41 @@ struct WKBundlePageLoaderClient {
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 
+// Policy Client
+typedef void (*WKBundlePageDecidePolicyForNavigationActionCallback)(
+    WKBundlePageRef page,
+    WKBundleFrameRef frame,
+    WKBundleNavigationActionRef navigationAction,
+    WKURLRequestRef request,
+    WKTypeRef* userData,
+    const void* clientInfo);
+typedef void (*WKBundlePageDecidePolicyForNewWindowActionCallback)(
+    WKBundlePageRef page,
+    WKBundleFrameRef frame,
+    WKBundleNavigationActionRef navigationAction,
+    WKURLRequestRef request,
+    WKStringRef frameName,
+    WKTypeRef* userData,
+    const void* clientInfo);
+typedef void (*WKBundlePageDecidePolicyForMIMETypeCallback)(
+    WKBundlePageRef page,
+    WKBundleFrameRef frame,
+    WKStringRef MIMEType,
+    WKURLRequestRef request,
+    WKTypeRef* userData,
+    const void* clientInfo);
+
+struct WKBundlePagePolicyClient {
+  int version;
+  const void* clientInfo;
+  WKBundlePageDecidePolicyForNavigationActionCallback
+      decidePolicyForNavigationAction;
+  WKBundlePageDecidePolicyForNewWindowActionCallback
+      decidePolicyForNewWindowAction;
+  WKBundlePageDecidePolicyForMIMETypeCallback decidePolicyForMIMEType;
+};
+typedef struct WKBundlePagePolicyClient WKBundlePagePolicyClient;
+
 // Resource Load Client
 typedef void (*WKBundlePageDidInitiateLoadForResourceCallback)(
     WKBundlePageRef,
@@ -450,6 +485,8 @@ WK_EXPORT void WKBundlePageSetPageLoaderClient(
 WK_EXPORT void WKBundlePageSetResourceLoadClient(
     WKBundlePageRef page,
     WKBundlePageResourceLoadClient* client);
+WK_EXPORT void WKBundlePageSetPolicyClient(WKBundlePageRef page,
+                                           WKBundlePagePolicyClient* client);
 WK_EXPORT void WKBundlePageSetUIClient(WKBundlePageRef page,
                                        WKBundlePageUIClient* client);
 

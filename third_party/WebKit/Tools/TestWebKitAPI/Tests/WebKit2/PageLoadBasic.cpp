@@ -92,12 +92,13 @@ static void didFinishLoadForFrame(WKPageRef page,
 
 static void decidePolicyForNavigationAction(
     WKPageRef page,
+    WKFrameRef frame,
     WKFrameNavigationType navigationType,
     WKEventModifiers modifiers,
     WKEventMouseButton mouseButton,
-    WKURLRef url,
-    WKFrameRef frame,
+    WKURLRequestRef request,
     WKFramePolicyListenerRef listener,
+    WKTypeRef userData,
     const void* clientInfo) {
   State* state = reinterpret_cast<State*>(const_cast<void*>(clientInfo));
   TEST_ASSERT(!state->didStartProvisionalLoadForFrame);
@@ -109,21 +110,24 @@ static void decidePolicyForNavigationAction(
 }
 
 static void decidePolicyForNewWindowAction(WKPageRef page,
+                                           WKFrameRef frame,
                                            WKFrameNavigationType navigationType,
                                            WKEventModifiers modifiers,
                                            WKEventMouseButton mouseButton,
-                                           WKURLRef url,
-                                           WKFrameRef frame,
+                                           WKURLRequestRef request,
+                                           WKStringRef frameName,
                                            WKFramePolicyListenerRef listener,
+                                           WKTypeRef userData,
                                            const void* clientInfo) {
   WKFramePolicyListenerUse(listener);
 }
 
 static void decidePolicyForMIMEType(WKPageRef page,
-                                    WKStringRef MIMEType,
-                                    WKURLRef url,
                                     WKFrameRef frame,
+                                    WKStringRef MIMEType,
+                                    WKURLRequestRef request,
                                     WKFramePolicyListenerRef listener,
+                                    WKTypeRef userData,
                                     const void* clientInfo) {
   WKFramePolicyListenerUse(listener);
 }

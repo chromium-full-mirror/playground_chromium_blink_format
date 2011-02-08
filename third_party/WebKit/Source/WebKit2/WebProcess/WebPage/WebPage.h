@@ -35,6 +35,7 @@
 #include "InjectedBundlePageEditorClient.h"
 #include "InjectedBundlePageFormClient.h"
 #include "InjectedBundlePageLoaderClient.h"
+#include "InjectedBundlePagePolicyClient.h"
 #include "InjectedBundlePageResourceLoadClient.h"
 #include "InjectedBundlePageUIClient.h"
 #include "MessageSender.h"
@@ -184,6 +185,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void initializeInjectedBundleEditorClient(WKBundlePageEditorClient*);
   void initializeInjectedBundleFormClient(WKBundlePageFormClient*);
   void initializeInjectedBundleLoaderClient(WKBundlePageLoaderClient*);
+  void initializeInjectedBundlePolicyClient(WKBundlePagePolicyClient*);
   void initializeInjectedBundleResourceLoadClient(
       WKBundlePageResourceLoadClient*);
   void initializeInjectedBundleUIClient(WKBundlePageUIClient*);
@@ -199,6 +201,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   }
   InjectedBundlePageLoaderClient& injectedBundleLoaderClient() {
     return m_loaderClient;
+  }
+  InjectedBundlePagePolicyClient& injectedBundlePolicyClient() {
+    return m_policyClient;
   }
   InjectedBundlePageResourceLoadClient& injectedBundleResourceLoadClient() {
     return m_resourceLoadClient;
@@ -603,6 +608,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   InjectedBundlePageEditorClient m_editorClient;
   InjectedBundlePageFormClient m_formClient;
   InjectedBundlePageLoaderClient m_loaderClient;
+  InjectedBundlePagePolicyClient m_policyClient;
   InjectedBundlePageResourceLoadClient m_resourceLoadClient;
   InjectedBundlePageUIClient m_uiClient;
 

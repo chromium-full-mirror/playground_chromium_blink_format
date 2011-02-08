@@ -87,6 +87,7 @@ class APIObject : public RefCounted<APIObject> {
     TypeBundleFrame,
     TypeBundleHitTestResult,
     TypeBundleInspector,
+    TypeBundleNavigationAction,
     TypeBundleNodeHandle,
     TypeBundlePage,
     TypeBundlePageGroup,
