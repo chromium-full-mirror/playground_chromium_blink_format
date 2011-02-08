@@ -455,8 +455,10 @@ void WebPageProxy::goToBackForwardItem(WebBackForwardListItem* item) {
                   m_pageID);
 }
 
-void WebPageProxy::didChangeBackForwardList() {
-  m_loaderClient.didChangeBackForwardList(this);
+void WebPageProxy::didChangeBackForwardList(
+    WebBackForwardListItem* added,
+    Vector<RefPtr<APIObject>>* removed) {
+  m_loaderClient.didChangeBackForwardList(this, added, removed);
 }
 
 bool WebPageProxy::canShowMIMEType(const String& mimeType) const {

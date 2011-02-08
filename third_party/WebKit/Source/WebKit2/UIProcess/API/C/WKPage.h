@@ -125,6 +125,11 @@ typedef void (*WKPageDidReceiveAuthenticationChallengeInFrameCallback)(
     WKFrameRef frame,
     WKAuthenticationChallengeRef authenticationChallenge,
     const void* clientInfo);
+typedef void (*WKPageDidChangeBackForwardListCallback)(
+    WKPageRef page,
+    WKBackForwardListItemRef addedItem,
+    WKArrayRef removedItems,
+    const void* clientInfo);
 
 struct WKPageLoaderClient {
   int version;
@@ -163,7 +168,7 @@ struct WKPageLoaderClient {
   WKPageCallback processDidBecomeResponsive;
   WKPageCallback processDidCrash;
 
-  WKPageCallback didChangeBackForwardList;
+  WKPageDidChangeBackForwardListCallback didChangeBackForwardList;
 };
 typedef struct WKPageLoaderClient WKPageLoaderClient;
 
