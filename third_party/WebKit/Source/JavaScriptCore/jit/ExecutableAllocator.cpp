@@ -82,7 +82,7 @@ size_t ExecutableAllocator::committedByteCount() {
 
 void ExecutableAllocator::reprotectRegion(void* start,
                                           size_t size,
-                                          ProtectionSeting setting) {
+                                          ProtectionSetting setting) {
   if (!pageSize)
     intializePageSize();
 
