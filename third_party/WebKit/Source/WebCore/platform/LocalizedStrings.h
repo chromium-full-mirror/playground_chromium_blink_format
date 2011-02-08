@@ -51,6 +51,9 @@ String contextMenuItemTagCopyLinkToClipboard();
 String contextMenuItemTagOpenImageInNewWindow();
 String contextMenuItemTagDownloadImageToDisk();
 String contextMenuItemTagCopyImageToClipboard();
+#if PLATFORM(QT)
+String contextMenuItemTagCopyImageUrlToClipboard();
+#endif
 String contextMenuItemTagOpenFrameInNewWindow();
 String contextMenuItemTagCopy();
 String contextMenuItemTagGoBack();
