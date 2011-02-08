@@ -111,7 +111,7 @@ void PluginProcess::didClose(CoreIPC::Connection*) {
 void PluginProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
                                              CoreIPC::MessageID) {}
 
-void PluginProcess::initialize(
+void PluginProcess::initializePluginProcess(
     const PluginProcessCreationParameters& parameters) {
   ASSERT(!m_pluginModule);
 
