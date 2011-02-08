@@ -35,6 +35,7 @@
 #include "InjectedBundlePageEditorClient.h"
 #include "InjectedBundlePageFormClient.h"
 #include "InjectedBundlePageLoaderClient.h"
+#include "InjectedBundlePageResourceLoadClient.h"
 #include "InjectedBundlePageUIClient.h"
 #include "MessageSender.h"
 #include "Plugin.h"
@@ -183,6 +184,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void initializeInjectedBundleEditorClient(WKBundlePageEditorClient*);
   void initializeInjectedBundleFormClient(WKBundlePageFormClient*);
   void initializeInjectedBundleLoaderClient(WKBundlePageLoaderClient*);
+  void initializeInjectedBundleResourceLoadClient(
+      WKBundlePageResourceLoadClient*);
   void initializeInjectedBundleUIClient(WKBundlePageUIClient*);
 
   InjectedBundlePageContextMenuClient& injectedBundleContextMenuClient() {
@@ -196,6 +199,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   }
   InjectedBundlePageLoaderClient& injectedBundleLoaderClient() {
     return m_loaderClient;
+  }
+  InjectedBundlePageResourceLoadClient& injectedBundleResourceLoadClient() {
+    return m_resourceLoadClient;
   }
   InjectedBundlePageUIClient& injectedBundleUIClient() { return m_uiClient; }
 
@@ -597,6 +603,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   InjectedBundlePageEditorClient m_editorClient;
   InjectedBundlePageFormClient m_formClient;
   InjectedBundlePageLoaderClient m_loaderClient;
+  InjectedBundlePageResourceLoadClient m_resourceLoadClient;
   InjectedBundlePageUIClient m_uiClient;
 
 #if ENABLE(TILED_BACKING_STORE)

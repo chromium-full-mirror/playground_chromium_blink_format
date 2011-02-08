@@ -164,13 +164,6 @@ typedef void (*WKBundlePageDidHandleOnloadEventsForFrameCallback)(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
     const void* clientInfo);
-typedef WKURLRequestRef (*WKBundlePageWillSendRequestForFrameCallback)(
-    WKBundlePageRef page,
-    WKBundleFrameRef frame,
-    uint64_t resourceIdentifier,
-    WKURLRequestRef request,
-    WKURLResponseRef redirectResponse,
-    const void* clientInfo);
 
 struct WKBundlePageLoaderClient {
   int version;
@@ -206,9 +199,61 @@ struct WKBundlePageLoaderClient {
       willPerformClientRedirectForFrame;
   WKBundlePageDidHandleOnloadEventsForFrameCallback
       didHandleOnloadEventsForFrame;
-  WKBundlePageWillSendRequestForFrameCallback willSendRequestForFrame;
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
+
+// Resource Load Client
+typedef void (*WKBundlePageDidInitiateLoadForResourceCallback)(
+    WKBundlePageRef,
+    WKBundleFrameRef,
+    uint64_t resourceIdentifier,
+    WKURLRequestRef,
+    bool pageIsProvisionallyLoading,
+    const void* clientInfo);
+typedef WKURLRequestRef (*WKBundlePageWillSendRequestForFrameCallback)(
+    WKBundlePageRef,
+    WKBundleFrameRef,
+    uint64_t resourceIdentifier,
+    WKURLRequestRef,
+    WKURLResponseRef redirectResponse,
+    const void* clientInfo);
+typedef void (*WKBundlePageDidReceiveResponseForResourceCallback)(
+    WKBundlePageRef,
+    WKBundleFrameRef,
+    uint64_t resourceIdentifier,
+    WKURLResponseRef,
+    const void* clientInfo);
+typedef void (*WKBundlePageDidReceiveContentLengthForResourceCallback)(
+    WKBundlePageRef,
+    WKBundleFrameRef,
+    uint64_t resourceIdentifier,
+    uint64_t contentLength,
+    const void* clientInfo);
+typedef void (*WKBundlePageDidFinishLoadForResourceCallback)(
+    WKBundlePageRef,
+    WKBundleFrameRef,
+    uint64_t resourceIdentifier,
+    const void* clientInfo);
+typedef void (*WKBundlePageDidFailLoadForResourceCallback)(
+    WKBundlePageRef,
+    WKBundleFrameRef,
+    uint64_t resourceIdentifier,
+    WKErrorRef,
+    const void* clientInfo);
+
+struct WKBundlePageResourceLoadClient {
+  int version;
+  const void* clientInfo;
+  WKBundlePageDidInitiateLoadForResourceCallback didInitiateLoadForResource;
+  WKBundlePageWillSendRequestForFrameCallback willSendRequestForFrame;
+  WKBundlePageDidReceiveResponseForResourceCallback
+      didReceiveResponseForResource;
+  WKBundlePageDidReceiveContentLengthForResourceCallback
+      didReceiveContentLengthForResource;
+  WKBundlePageDidFinishLoadForResourceCallback didFinishLoadForResource;
+  WKBundlePageDidFailLoadForResourceCallback didFailLoadForResource;
+};
+typedef struct WKBundlePageResourceLoadClient WKBundlePageResourceLoadClient;
 
 // UI Client
 typedef void (*WKBundlePageWillAddMessageToConsoleCallback)(
@@ -399,8 +444,12 @@ WK_EXPORT void WKBundlePageSetEditorClient(WKBundlePageRef page,
                                            WKBundlePageEditorClient* client);
 WK_EXPORT void WKBundlePageSetFormClient(WKBundlePageRef page,
                                          WKBundlePageFormClient* client);
-WK_EXPORT void WKBundlePageSetLoaderClient(WKBundlePageRef page,
-                                           WKBundlePageLoaderClient* client);
+WK_EXPORT void WKBundlePageSetPageLoaderClient(
+    WKBundlePageRef page,
+    WKBundlePageLoaderClient* client);
+WK_EXPORT void WKBundlePageSetResourceLoadClient(
+    WKBundlePageRef page,
+    WKBundlePageResourceLoadClient* client);
 WK_EXPORT void WKBundlePageSetUIClient(WKBundlePageRef page,
                                        WKBundlePageUIClient* client);
 

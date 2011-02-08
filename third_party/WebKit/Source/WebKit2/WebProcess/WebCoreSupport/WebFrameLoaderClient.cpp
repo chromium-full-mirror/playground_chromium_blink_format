@@ -144,6 +144,9 @@ void WebFrameLoaderClient::assignIdentifierToInitialRequest(
   if (FrameLoader* frameLoader = loader->frameLoader())
     pageIsProvisionallyLoading =
         frameLoader->provisionalDocumentLoader() == loader;
+
+  webPage->injectedBundleResourceLoadClient().didInitiateLoadForResource(
+      webPage, m_frame, identifier, request, pageIsProvisionallyLoading);
   webPage->send(Messages::WebPageProxy::DidInitiateLoadForResource(
       m_frame->frameID(), identifier, request, pageIsProvisionallyLoading));
 }
@@ -157,7 +160,7 @@ void WebFrameLoaderClient::dispatchWillSendRequest(
   if (!webPage)
     return;
 
-  webPage->injectedBundleLoaderClient().willSendRequestForFrame(
+  webPage->injectedBundleResourceLoadClient().willSendRequestForFrame(
       webPage, m_frame, identifier, request, redirectResponse);
 
   if (request.isNull()) {
@@ -234,6 +237,8 @@ void WebFrameLoaderClient::dispatchDidReceiveResponse(
   if (!webPage)
     return;
 
+  webPage->injectedBundleResourceLoadClient().didReceiveResponseForResource(
+      webPage, m_frame, identifier, response);
   webPage->send(Messages::WebPageProxy::DidReceiveResponseForResource(
       m_frame->frameID(), identifier, response));
 }
@@ -246,6 +251,9 @@ void WebFrameLoaderClient::dispatchDidReceiveContentLength(
   if (!webPage)
     return;
 
+  webPage->injectedBundleResourceLoadClient()
+      .didReceiveContentLengthForResource(webPage, m_frame, identifier,
+                                          lengthReceived);
   webPage->send(Messages::WebPageProxy::DidReceiveContentLengthForResource(
       m_frame->frameID(), identifier, lengthReceived));
 }
@@ -256,6 +264,8 @@ void WebFrameLoaderClient::dispatchDidFinishLoading(DocumentLoader*,
   if (!webPage)
     return;
 
+  webPage->injectedBundleResourceLoadClient().didFinishLoadForResource(
+      webPage, m_frame, identifier);
   webPage->send(Messages::WebPageProxy::DidFinishLoadForResource(
       m_frame->frameID(), identifier));
 }
@@ -267,6 +277,8 @@ void WebFrameLoaderClient::dispatchDidFailLoading(DocumentLoader*,
   if (!webPage)
     return;
 
+  webPage->injectedBundleResourceLoadClient().didFailLoadForResource(
+      webPage, m_frame, identifier, error);
   webPage->send(Messages::WebPageProxy::DidFailLoadForResource(
       m_frame->frameID(), identifier, error));
 }

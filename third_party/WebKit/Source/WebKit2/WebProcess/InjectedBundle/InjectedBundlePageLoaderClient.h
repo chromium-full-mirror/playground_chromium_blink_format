@@ -90,12 +90,6 @@ class InjectedBundlePageLoaderClient
                                      WebFrame*,
                                      RefPtr<APIObject>& userData);
 
-  void willSendRequestForFrame(WebPage*,
-                               WebFrame*,
-                               uint64_t identifier,
-                               WebCore::ResourceRequest&,
-                               const WebCore::ResourceResponse&);
-
   void didClearWindowObjectForFrame(WebPage*,
                                     WebFrame*,
                                     WebCore::DOMWrapperWorld*);
