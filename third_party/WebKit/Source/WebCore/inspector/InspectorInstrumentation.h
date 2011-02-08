@@ -1159,13 +1159,11 @@ inline void InspectorInstrumentation::updateApplicationCacheStatus(
 }
 #endif
 
-inline bool InspectorInstrumentation::hasFrontend(Page* page) {
 #if ENABLE(INSPECTOR)
+inline bool InspectorInstrumentation::hasFrontend(Page* page) {
   return inspectorAgentWithFrontendForPage(page);
-#else
-  return false;
-#endif
 }
+#endif
 
 #if ENABLE(INSPECTOR)
 inline InspectorAgent* InspectorInstrumentation::inspectorAgentForContext(
