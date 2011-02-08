@@ -149,6 +149,8 @@ class WebViewHost : public WebKit::WebViewClient,
   virtual void didEndEditing();
   virtual bool handleCurrentKeyboardEvent();
   virtual void spellCheck(const WebKit::WebString&, int& offset, int& length);
+  virtual void requestCheckingOfText(const WebKit::WebString&,
+                                     WebKit::WebTextCheckingCompletion*);
   virtual WebKit::WebString autoCorrectWord(const WebKit::WebString&);
   virtual void runModalAlertDialog(WebKit::WebFrame*, const WebKit::WebString&);
   virtual bool runModalConfirmDialog(WebKit::WebFrame*,
@@ -277,7 +279,10 @@ class WebViewHost : public WebKit::WebViewClient,
                               WebKit::WebFileSystemCallbacks*);
 
   WebKit::WebDeviceOrientationClientMock* deviceOrientationClientMock();
+
+  // Spellcheck related helper APIs
   MockSpellCheck* mockSpellCheck();
+  void finishLastTextCheck();
 
   // Geolocation client mocks for LayoutTestController
   WebKit::WebGeolocationClientMock* geolocationClientMock();
@@ -391,6 +396,9 @@ class WebViewHost : public WebKit::WebViewClient,
   OwnPtr<WebKit::WebSpeechInputControllerMock> m_speechInputControllerMock;
 
   OwnPtr<TestNavigationController*> m_navigationController;
+
+  WebKit::WebString m_lastRequestedTextCheckString;
+  WebKit::WebTextCheckingCompletion* m_lastRequestedTextCheckingCompletion;
 };
 
 #endif  // WebViewHost_h

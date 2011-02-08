@@ -694,9 +694,12 @@ void LayoutTestController::setAlwaysAcceptCookies(
 }
 
 void LayoutTestController::setAsynchronousSpellCheckingEnabled(
-    const CppArgumentList&,
-    CppVariant*) {
-  // FIXME: Implement this.
+    const CppArgumentList& arguments,
+    CppVariant* result) {
+  if (arguments.size() > 0 && arguments[0].isBool())
+    m_shell->webView()->settings()->setAsynchronousSpellCheckingEnabled(
+        cppVariantToBool(arguments[0]));
+  result->setNull();
 }
 
 void LayoutTestController::showWebInspector(const CppArgumentList&,
