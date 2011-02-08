@@ -692,18 +692,6 @@ void InspectorInstrumentation::addProfileImpl(
   }
 }
 
-bool InspectorInstrumentation::profilerEnabledImpl(
-    InspectorAgent* inspectorAgent) {
-  if (!inspectorAgent->enabled())
-    return false;
-
-  InspectorProfilerAgent* profilerAgent = inspectorAgent->profilerAgent();
-  if (!profilerAgent)
-    return false;
-
-  return profilerAgent->enabled();
-}
-
 String InspectorInstrumentation::getCurrentUserInitiatedProfileNameImpl(
     InspectorAgent* inspectorAgent,
     bool incrementProfileNumber) {
@@ -711,6 +699,11 @@ String InspectorInstrumentation::getCurrentUserInitiatedProfileNameImpl(
     return profilerAgent->getCurrentUserInitiatedProfileName(
         incrementProfileNumber);
   return "";
+}
+
+bool InspectorInstrumentation::profilerEnabledImpl(
+    InspectorAgent* inspectorAgent) {
+  return inspectorAgent->profilerEnabled();
 }
 #endif
 

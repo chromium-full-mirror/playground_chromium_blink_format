@@ -174,7 +174,7 @@ unsigned InspectorFrontendClientLocal::constrainedAttachedWindowHeight(
 }
 
 void InspectorFrontendClientLocal::sendMessageToBackend(const String& message) {
-  m_inspectorController->inspectorBackendDispatcher()->dispatch(message);
+  m_inspectorController->dispatchMessageFromFrontend(message);
 }
 
 }  // namespace WebCore

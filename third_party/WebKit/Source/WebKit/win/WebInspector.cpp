@@ -262,7 +262,7 @@ WebInspector::isTimelineProfilingEnabled(BOOL* isEnabled) {
   if (!page)
     return S_OK;
 
-  *isEnabled = page->inspectorController()->timelineAgent() != 0;
+  *isEnabled = page->inspectorController()->timelineProfilerEnabled();
   return S_OK;
 }
 
