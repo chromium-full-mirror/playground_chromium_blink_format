@@ -127,6 +127,7 @@ class InspectorInstrumentation {
   static InspectorInstrumentationCookie willRecalculateStyle(Document*);
   static void didRecalculateStyle(const InspectorInstrumentationCookie&);
 
+  static void applyUserAgentOverride(Frame*, String*);
   static void identifierForInitialRequest(Frame*,
                                           unsigned long identifier,
                                           DocumentLoader*,
@@ -345,6 +346,8 @@ class InspectorInstrumentation {
   static InspectorInstrumentationCookie willRecalculateStyleImpl(
       InspectorAgent*);
   static void didRecalculateStyleImpl(const InspectorInstrumentationCookie&);
+
+  static void applyUserAgentOverrideImpl(InspectorAgent*, String*);
   static void identifierForInitialRequestImpl(InspectorAgent*,
                                               unsigned long identifier,
                                               DocumentLoader*,
@@ -854,6 +857,16 @@ inline void InspectorInstrumentation::identifierForInitialRequest(
     return;
   if (InspectorAgent* ic = inspectorAgentForPage(frame->page()))
     identifierForInitialRequestImpl(ic, identifier, loader, request);
+#endif
+}
+
+inline void InspectorInstrumentation::applyUserAgentOverride(
+    Frame* frame,
+    String* userAgent) {
+#if ENABLE(INSPECTOR)
+  if (InspectorAgent* inspectorAgent =
+          inspectorAgentWithFrontendForFrame(frame))
+    applyUserAgentOverrideImpl(inspectorAgent, userAgent);
 #endif
 }
 

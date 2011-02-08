@@ -53,9 +53,8 @@ class InspectorBrowserDebuggerAgent {
 
  public:
   static PassOwnPtr<InspectorBrowserDebuggerAgent> create(
-      InspectorAgent* inspectorAgent) {
-    return adoptPtr(new InspectorBrowserDebuggerAgent(inspectorAgent));
-  }
+      InspectorAgent*,
+      bool eraseStickyBreakpoints);
 
   virtual ~InspectorBrowserDebuggerAgent();
 
@@ -82,7 +81,7 @@ class InspectorBrowserDebuggerAgent {
                                   bool synchronous);
 
  private:
-  InspectorBrowserDebuggerAgent(InspectorAgent*);
+  InspectorBrowserDebuggerAgent(InspectorAgent*, bool eraseStickyBreakpoints);
 
   void restoreStickyBreakpoint(PassRefPtr<InspectorObject> breakpoint);
 

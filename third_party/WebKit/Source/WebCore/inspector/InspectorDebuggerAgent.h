@@ -60,7 +60,8 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
 
  public:
   static PassOwnPtr<InspectorDebuggerAgent> create(InspectorAgent*,
-                                                   InspectorFrontend*);
+                                                   InspectorFrontend*,
+                                                   bool eraseStickyBreakpoints);
   virtual ~InspectorDebuggerAgent();
 
   void inspectedURLChanged(const String& url);
@@ -116,7 +117,9 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                                  RefPtr<InspectorValue>* result);
 
  private:
-  InspectorDebuggerAgent(InspectorAgent*, InspectorFrontend*);
+  InspectorDebuggerAgent(InspectorAgent*,
+                         InspectorFrontend*,
+                         bool eraseStickyBreakpoints);
 
   PassRefPtr<InspectorValue> currentCallFrames();
 

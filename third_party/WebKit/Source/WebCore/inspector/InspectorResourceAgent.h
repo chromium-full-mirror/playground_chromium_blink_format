@@ -121,6 +121,7 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
                        const String& url,
                        bool base64Encode,
                        String* content);
+  void setExtraHeaders(PassRefPtr<InspectorObject>);
 
  private:
   InspectorResourceAgent(Page* page,
