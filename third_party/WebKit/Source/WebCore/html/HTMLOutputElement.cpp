@@ -73,9 +73,9 @@ void HTMLOutputElement::setFor(const String& value) {
 }
 
 void HTMLOutputElement::childrenChanged(bool createdByParser,
-                                        Node*,
-                                        Node*,
-                                        int) {
+                                        Node* beforeChange,
+                                        Node* afterChange,
+                                        int childCountDelta) {
   if (createdByParser || m_isSetTextContentInProgress) {
     m_isSetTextContentInProgress = false;
     return;
@@ -83,6 +83,8 @@ void HTMLOutputElement::childrenChanged(bool createdByParser,
 
   if (m_isDefaultValueMode)
     m_defaultValue = textContent();
+  HTMLFormControlElement::childrenChanged(createdByParser, beforeChange,
+                                          afterChange, childCountDelta);
 }
 
 void HTMLOutputElement::reset() {
