@@ -1021,7 +1021,7 @@ void ReplaceSelectionCommand::doApply() {
   VisiblePosition originalVisPosBeforeEndBR;
   if (endBR)
     originalVisPosBeforeEndBR =
-        VisiblePosition(endBR, 0, DOWNSTREAM).previous();
+        VisiblePosition(positionBeforeNode(endBR), DOWNSTREAM).previous();
 
   startBlock = enclosingBlock(insertionPos.node());
 
