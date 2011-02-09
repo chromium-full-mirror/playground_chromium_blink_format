@@ -25,7 +25,13 @@
 #ifdef GTK_API_VERSION_2
 
 #include "IntRect.h"
-#include "gtkdrawing.h"
+
+// Usually this is too expensive to have in headers, but GtkStateType
+// GtkShadowType are
+// enums and cannot be forward declared. WidgetRenderingContext.h is currently
+// only
+// included in RenderThemeGtk2.cpp and ScrollbarThemeGtk2.cpp.
+#include <gtk/gtk.h>
 
 namespace WebCore {
 
@@ -37,10 +43,6 @@ class WidgetRenderingContext {
   WidgetRenderingContext(GraphicsContext*, const IntRect&);
   ~WidgetRenderingContext();
 
-  bool paintMozillaWidget(GtkThemeWidgetType,
-                          GtkWidgetState*,
-                          int flags,
-                          GtkTextDirection = GTK_TEXT_DIR_NONE);
   void gtkPaintBox(const IntRect&,
                    GtkWidget*,
                    GtkStateType,
