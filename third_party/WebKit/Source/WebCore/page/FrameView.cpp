@@ -2300,6 +2300,9 @@ void FrameView::paintOverhangAreas(GraphicsContext* context,
   if (context->paintingDisabled())
     return;
 
+  if (m_frame->document()->printing())
+    return;
+
   Page* page = m_frame->page();
   if (page->mainFrame() == m_frame) {
     if (page->chrome()->client()->paintCustomOverhangArea(
