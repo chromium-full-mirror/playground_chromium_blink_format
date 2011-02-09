@@ -149,7 +149,6 @@ void WorkQueue::registerEventSourceHandler(int fileDescriptor,
   // multiple threads.
   {
     MutexLocker locker(m_eventSourcesLock);
-    ASSERT(!m_eventSources.contains(fileDescriptor));
     Vector<EventSource*> sources;
     EventSourceIterator it = m_eventSources.find(fileDescriptor);
     if (it != m_eventSources.end())
