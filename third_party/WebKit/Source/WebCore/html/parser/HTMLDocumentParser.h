@@ -86,6 +86,8 @@ class HTMLDocumentParser : public ScriptableDocumentParser,
   String sourceForToken(const HTMLToken&);
 
   virtual TextPosition0 textPosition() const;
+  virtual int lineNumber() const;
+
   virtual void suspendScheduledTasks();
   virtual void resumeScheduledTasks();
 
@@ -112,7 +114,6 @@ class HTMLDocumentParser : public ScriptableDocumentParser,
   virtual bool isWaitingForScripts() const;
   virtual bool isExecutingScript() const;
   virtual void executeScriptsWaitingForStylesheets();
-  virtual int lineNumber() const;
 
   // HTMLScriptRunnerHost
   virtual void watchForLoad(CachedResource*);
