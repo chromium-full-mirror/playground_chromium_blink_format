@@ -59,7 +59,6 @@ class InspectorArray;
 class InspectorBrowserDebuggerAgent;
 class InspectorClient;
 class InspectorConsoleAgent;
-class InspectorController;
 class InspectorCSSAgent;
 class InspectorDOMAgent;
 class InspectorDOMStorageAgent;
@@ -109,7 +108,7 @@ class InspectorAgent {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  InspectorAgent(InspectorController*, Page*, InspectorClient*);
+  InspectorAgent(Page*, InspectorClient*);
   virtual ~InspectorAgent();
 
   InspectorClient* inspectorClient() { return m_client; }
@@ -144,7 +143,6 @@ class InspectorAgent {
 
   InspectorResourceAgent* resourceAgent();
 
-  InspectorController* inspectorController() { return m_inspectorController; };
   InspectorAgent* inspectorAgent() { return this; }
   InspectorConsoleAgent* consoleAgent() { return m_consoleAgent.get(); }
   InspectorCSSAgent* cssAgent() { return m_cssAgent.get(); }
@@ -304,7 +302,6 @@ class InspectorAgent {
   void focusNode();
   bool isMainResourceLoader(DocumentLoader*, const KURL& requestUrl);
 
-  InspectorController* m_inspectorController;
   Page* m_inspectedPage;
   InspectorClient* m_client;
   InspectorFrontend* m_frontend;
