@@ -44,6 +44,7 @@
 #include "ConvolverNode.h"
 #include "DelayNode.h"
 #include "Document.h"
+#include "FFTFrame.h"
 #include "HRTFDatabaseLoader.h"
 #include "HRTFPanner.h"
 #include "HighPass2FilterNode.h"
@@ -80,6 +81,8 @@ AudioContext::AudioContext(Document* document)
   // but code in this constructor needs to reference this context,
   // relax the check.
   relaxAdoptionRequirement();
+
+  FFTFrame::initialize();
 
   m_destinationNode = AudioDestinationNode::create(this);
   m_listener = AudioListener::create();
