@@ -82,6 +82,7 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
                        IDBTransactionBackendInterface*,
                        IDBObjectStoreBackendInterface*);
 
+  bool currentRowExists();
   void loadCurrentRow();
   SQLiteDatabase& database() const;
 
