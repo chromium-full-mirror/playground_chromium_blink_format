@@ -23,8 +23,8 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef DrawingAreaProxyUpdateChunk_h
-#define DrawingAreaProxyUpdateChunk_h
+#ifndef ChunkedUpdateDrawingAreaProxy_h
+#define ChunkedUpdateDrawingAreaProxy_h
 
 #include "DrawingAreaProxy.h"
 #include <WebCore/IntSize.h>
@@ -105,4 +105,4 @@ class ChunkedUpdateDrawingAreaProxy : public DrawingAreaProxy {
 
 }  // namespace WebKit
 
-#endif  // DrawingAreaProxyUpdateChunk_h
+#endif  // ChunkedUpdateDrawingAreaProxy_h
