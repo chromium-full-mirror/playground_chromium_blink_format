@@ -29,5 +29,5 @@
 namespace WebCore {
 
 ScriptableDocumentParser::ScriptableDocumentParser(Document* document)
-    : DecodedDataDocumentParser(document) {}
+    : DecodedDataDocumentParser(document), m_wasCreatedByScript(false) {}
 };
