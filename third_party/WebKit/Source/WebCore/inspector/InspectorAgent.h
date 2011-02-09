@@ -125,7 +125,7 @@ class InspectorAgent {
   KURL inspectedURL() const;
   KURL inspectedURLWithoutFragment() const;
   void reloadPage(bool ignoreCache);
-  void showPanel(const String& panel);
+  void showConsole();
 
   void restoreInspectorStateFromCookie(const String& inspectorCookie);
 
@@ -280,6 +280,7 @@ class InspectorAgent {
   void applyUserAgentOverride(String* userAgent) const;
 
  private:
+  void showPanel(const String& panel);
   void pushDataCollectedOffline();
   void restoreDebugger(bool eraseStickyBreakpoints);
   enum ProfilerRestoreAction {
