@@ -899,11 +899,8 @@ bool TextIterator::shouldRepresentNodeOffsetZero() {
   // (like SVG) do not have visible positions, and we don't want to emit for
   // them either.
   VisiblePosition startPos =
-      VisiblePosition(Position(m_startContainer, m_startOffset,
-                               Position::PositionIsOffsetInAnchor),
-                      DOWNSTREAM);
-  VisiblePosition currPos =
-      VisiblePosition(positionBeforeNode(m_node), DOWNSTREAM);
+      VisiblePosition(m_startContainer, m_startOffset, DOWNSTREAM);
+  VisiblePosition currPos = VisiblePosition(m_node, 0, DOWNSTREAM);
   return startPos.isNotNull() && currPos.isNotNull() &&
          !inSameLine(startPos, currPos);
 }

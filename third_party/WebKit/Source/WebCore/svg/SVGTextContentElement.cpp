@@ -154,8 +154,8 @@ void SVGTextContentElement::selectSubString(unsigned charnum,
     return;
 
   // Find selection start
-  VisiblePosition start(
-      firstPositionInNode(const_cast<SVGTextContentElement*>(this)));
+  VisiblePosition start(const_cast<SVGTextContentElement*>(this), 0,
+                        SEL_DEFAULT_AFFINITY);
   for (unsigned i = 0; i < charnum; ++i)
     start = start.next();
 

@@ -2662,8 +2662,7 @@ AccessibilityObject* objectAndOffsetUnignored(AccessibilityObject* coreObject,
 
   Node* node = realObject->node();
   if (node) {
-    VisiblePosition startPosition =
-        VisiblePosition(positionBeforeNode(node), DOWNSTREAM);
+    VisiblePosition startPosition = VisiblePosition(node, 0, DOWNSTREAM);
     VisiblePosition endPosition = realObject->selection().visibleEnd();
 
     if (startPosition == endPosition)

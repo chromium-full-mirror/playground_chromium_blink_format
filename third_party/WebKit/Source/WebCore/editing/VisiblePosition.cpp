@@ -48,6 +48,11 @@ VisiblePosition::VisiblePosition(const Position& pos, EAffinity affinity) {
   init(pos, affinity);
 }
 
+VisiblePosition::VisiblePosition(Node* node, int offset, EAffinity affinity) {
+  ASSERT(offset >= 0);
+  init(Position(node, offset), affinity);
+}
+
 void VisiblePosition::init(const Position& position, EAffinity affinity) {
   m_affinity = affinity;
 
@@ -100,7 +105,7 @@ VisiblePosition VisiblePosition::previous(bool stayInEditableContent) const {
 
 Position VisiblePosition::leftVisuallyDistinctCandidate() const {
   Position p = m_deepPosition;
-  if (p.isNull())
+  if (!p.node())
     return Position();
 
   Position downstreamStart = p.downstream();
@@ -247,7 +252,7 @@ VisiblePosition VisiblePosition::left(bool stayInEditableContent) const {
 
 Position VisiblePosition::rightVisuallyDistinctCandidate() const {
   Position p = m_deepPosition;
-  if (p.isNull())
+  if (!p.node())
     return Position();
 
   Position downstreamStart = p.downstream();
@@ -483,10 +488,9 @@ Position VisiblePosition::canonicalPosition(const Position& passedPosition) {
   // the appropriate renderer for VisiblePosition's like these, or b)
   // canonicalize to the rightmost candidate
   // unless the affinity is upstream.
-  if (position.isNull())
+  Node* node = position.node();
+  if (!node)
     return Position();
-
-  Node* node = position.containerNode();
 
   ASSERT(node->document());
   node->document()->updateLayoutIgnorePendingStylesheets();
@@ -554,16 +558,11 @@ UChar32 VisiblePosition::characterAfter() const {
   // is the one that will be inside the text node containing the character after
   // this visible position.
   Position pos = m_deepPosition.downstream();
-  Node* node = pos.containerNode();
-  if (!node || !node->isTextNode() ||
-      pos.anchorType() == Position::PositionIsAfterAnchor)
+  Node* node = pos.node();
+  if (!node || !node->isTextNode())
     return 0;
-  ASSERT(pos.anchorType() == Position::PositionIsBeforeAnchor ||
-         pos.anchorType() == Position::PositionIsOffsetInAnchor);
-  Text* textNode = static_cast<Text*>(pos.containerNode());
-  unsigned offset = pos.anchorType() == Position::PositionIsOffsetInAnchor
-                        ? pos.offsetInContainerNode()
-                        : 0;
+  Text* textNode = static_cast<Text*>(pos.node());
+  unsigned offset = pos.deprecatedEditingOffset();
   unsigned length = textNode->length();
   if (offset >= length)
     return 0;
@@ -575,11 +574,11 @@ UChar32 VisiblePosition::characterAfter() const {
 }
 
 IntRect VisiblePosition::localCaretRect(RenderObject*& renderer) const {
-  if (m_deepPosition.isNull()) {
+  Node* node = m_deepPosition.node();
+  if (!node) {
     renderer = 0;
     return IntRect();
   }
-  Node* node = m_deepPosition.containerNode();
 
   renderer = node->renderer();
   if (!renderer)
@@ -645,25 +644,21 @@ PassRefPtr<Range> makeRange(const VisiblePosition& start,
 
   Position s = start.deepEquivalent().parentAnchoredEquivalent();
   Position e = end.deepEquivalent().parentAnchoredEquivalent();
-  return Range::create(s.containerNode()->document(), s.containerNode(),
-                       s.offsetInContainerNode(), e.containerNode(),
-                       e.offsetInContainerNode());
+  return Range::create(s.node()->document(), s.node(),
+                       s.deprecatedEditingOffset(), e.node(),
+                       e.deprecatedEditingOffset());
 }
 
 VisiblePosition startVisiblePosition(const Range* r, EAffinity affinity) {
   int exception = 0;
-  return VisiblePosition(
-      Position(r->startContainer(exception), r->startOffset(exception),
-               Position::PositionIsOffsetInAnchor),
-      affinity);
+  return VisiblePosition(r->startContainer(exception),
+                         r->startOffset(exception), affinity);
 }
 
 VisiblePosition endVisiblePosition(const Range* r, EAffinity affinity) {
   int exception = 0;
-  return VisiblePosition(
-      Position(r->endContainer(exception), r->endOffset(exception),
-               Position::PositionIsOffsetInAnchor),
-      affinity);
+  return VisiblePosition(r->endContainer(exception), r->endOffset(exception),
+                         affinity);
 }
 
 bool setStart(Range* r, const VisiblePosition& visiblePosition) {
@@ -671,7 +666,7 @@ bool setStart(Range* r, const VisiblePosition& visiblePosition) {
     return false;
   Position p = visiblePosition.deepEquivalent().parentAnchoredEquivalent();
   int code = 0;
-  r->setStart(p.containerNode(), p.offsetInContainerNode(), code);
+  r->setStart(p.node(), p.deprecatedEditingOffset(), code);
   return code == 0;
 }
 
@@ -680,7 +675,7 @@ bool setEnd(Range* r, const VisiblePosition& visiblePosition) {
     return false;
   Position p = visiblePosition.deepEquivalent().parentAnchoredEquivalent();
   int code = 0;
-  r->setEnd(p.containerNode(), p.offsetInContainerNode(), code);
+  r->setEnd(p.node(), p.deprecatedEditingOffset(), code);
   return code == 0;
 }
 
@@ -696,7 +691,7 @@ bool isFirstVisiblePositionInNode(const VisiblePosition& visiblePosition,
   if (visiblePosition.isNull())
     return false;
 
-  if (!visiblePosition.deepEquivalent().containerNode()->isDescendantOf(node))
+  if (!visiblePosition.deepEquivalent().node()->isDescendantOf(node))
     return false;
 
   VisiblePosition previous = visiblePosition.previous();
@@ -709,7 +704,7 @@ bool isLastVisiblePositionInNode(const VisiblePosition& visiblePosition,
   if (visiblePosition.isNull())
     return false;
 
-  if (!visiblePosition.deepEquivalent().containerNode()->isDescendantOf(node))
+  if (!visiblePosition.deepEquivalent().node()->isDescendantOf(node))
     return false;
 
   VisiblePosition next = visiblePosition.next();
