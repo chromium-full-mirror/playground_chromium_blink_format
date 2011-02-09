@@ -661,6 +661,22 @@ static JSValueRef displayCallback(JSContextRef context,
   return JSValueMakeUndefined(context);
 }
 
+static JSValueRef displayInvalidatedRegionCallback(JSContextRef context,
+                                                   JSObjectRef function,
+                                                   JSObjectRef thisObject,
+                                                   size_t argumentCount,
+                                                   const JSValueRef arguments[],
+                                                   JSValueRef* exception) {
+  // Has mac & windows implementation
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  // LayoutTestController::display() only renders the invalidated region so
+  // we can just use that.
+  controller->display();
+
+  return JSValueMakeUndefined(context);
+}
+
 static JSValueRef encodeHostNameCallback(JSContextRef context,
                                          JSObjectRef function,
                                          JSObjectRef thisObject,
@@ -2935,6 +2951,8 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"dispatchPendingLoadRequests", dispatchPendingLoadRequestsCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"display", displayCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"displayInvalidatedRegion", displayInvalidatedRegionCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"dumpApplicationCacheDelegateCallbacks",
        dumpApplicationCacheDelegateCallbacksCallback,
