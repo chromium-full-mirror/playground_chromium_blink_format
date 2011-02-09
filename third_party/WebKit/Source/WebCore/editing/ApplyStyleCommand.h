@@ -187,6 +187,14 @@ class ApplyStyleCommand : public CompositeEditCommand {
   IsInlineElementToRemoveFunction m_isInlineElementToRemoveFunction;
 };
 
+enum LegacyFontSizeMode {
+  AlwaysUseLegacyFontSize,
+  UseLegacyFontSizeOnlyIfPixelValuesMatch
+};
+int legacyFontSizeFromCSSValue(Document*,
+                               CSSPrimitiveValue*,
+                               bool shouldUseFixedFontDefaultSize,
+                               LegacyFontSizeMode);
 bool isStyleSpan(const Node*);
 PassRefPtr<HTMLElement> createStyleSpanElement(Document*);
 RefPtr<CSSMutableStyleDeclaration> getPropertiesNotIn(
