@@ -298,7 +298,7 @@ void StyledMarkupAccumulator::appendElement(
 
   if (element->isHTMLElement() && (shouldAnnotate() || addDisplayInline)) {
     RefPtr<CSSMutableStyleDeclaration> style =
-        static_cast<HTMLElement*>(element)->getInlineStyleDecl()->copy();
+        toHTMLElement(element)->getInlineStyleDecl()->copy();
     if (shouldAnnotate()) {
       RefPtr<CSSMutableStyleDeclaration> styleFromMatchedRules =
           styleFromMatchedRulesForElement(const_cast<Element*>(element));

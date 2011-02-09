@@ -1149,8 +1149,7 @@ PassRefPtr<DocumentFragment> Range::createContextualFragment(
   // this function.  Range::createContextualFragment semantics do not make
   // sense for the rest of the DOM implementation to use.
   RefPtr<DocumentFragment> fragment =
-      static_cast<HTMLElement*>(element)->deprecatedCreateContextualFragment(
-          markup);
+      toHTMLElement(element)->deprecatedCreateContextualFragment(markup);
   if (!fragment) {
     ec = NOT_SUPPORTED_ERR;
     return 0;

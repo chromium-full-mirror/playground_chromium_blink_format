@@ -524,7 +524,7 @@ void ReplaceSelectionCommand::negateStyleRulesThatAffectAppearance() {
     // FIXME: <rdar://problem/5371536> Style rules that match pasted content can
     // change it's appearance
     if (isStyleSpan(node.get())) {
-      HTMLElement* e = static_cast<HTMLElement*>(node.get());
+      HTMLElement* e = toHTMLElement(node.get());
       // There are other styles that style rules can give to style spans,
       // but these are the two important ones because they'll prevent
       // inserted content from appearing in the right paragraph.
@@ -691,7 +691,7 @@ void ReplaceSelectionCommand::handleStyleSpans() {
     return;
 
   RefPtr<EditingStyle> sourceDocumentStyle = EditingStyle::create(
-      static_cast<HTMLElement*>(sourceDocumentStyleSpan)->getInlineStyleDecl());
+      toHTMLElement(sourceDocumentStyleSpan)->getInlineStyleDecl());
   ContainerNode* context = sourceDocumentStyleSpan->parentNode();
 
   // If Mail wraps the fragment with a Paste as Quotation blockquote, or if
@@ -740,7 +740,7 @@ void ReplaceSelectionCommand::handleStyleSpans() {
   }
 
   RefPtr<EditingStyle> copiedRangeStyle = EditingStyle::create(
-      static_cast<HTMLElement*>(copiedRangeStyleSpan)->getInlineStyleDecl());
+      toHTMLElement(copiedRangeStyleSpan)->getInlineStyleDecl());
 
   // We're going to put sourceDocumentStyleSpan's non-redundant styles onto
   // copiedRangeStyleSpan,
@@ -788,7 +788,7 @@ void ReplaceSelectionCommand::copyStyleToChildren(
       // In this case, put a span tag around the child node.
       RefPtr<Node> newNode = parentNode->cloneNode(false);
       ASSERT(newNode->hasTagName(spanTag));
-      HTMLElement* newSpan = static_cast<HTMLElement*>(newNode.get());
+      HTMLElement* newSpan = toHTMLElement(newNode.get());
       setNodeAttribute(newSpan, styleAttr, parentStyle->cssText());
       insertNodeAfter(newSpan, childNode);
       ExceptionCode ec = 0;
@@ -800,7 +800,7 @@ void ReplaceSelectionCommand::copyStyleToChildren(
       // want to override
       // existing styles, so don't clobber on merge.
       RefPtr<CSSMutableStyleDeclaration> newStyle = parentStyle->copy();
-      HTMLElement* childElement = static_cast<HTMLElement*>(childNode);
+      HTMLElement* childElement = toHTMLElement(childNode);
       RefPtr<CSSMutableStyleDeclaration> existingStyles =
           childElement->getInlineStyleDecl()->copy();
       existingStyles->merge(newStyle.get(), false);

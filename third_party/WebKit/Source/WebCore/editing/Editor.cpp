@@ -1613,7 +1613,7 @@ void Editor::setBaseWritingDirection(WritingDirection direction) {
         static_cast<HTMLInputElement*>(focusedNode)->isTextField()))) {
     if (direction == NaturalWritingDirection)
       return;
-    static_cast<HTMLElement*>(focusedNode)
+    toHTMLElement(focusedNode)
         ->setAttribute(
             dirAttr, direction == LeftToRightWritingDirection ? "ltr" : "rtl");
     frame()->document()->updateStyleIfNeeded();

@@ -95,8 +95,8 @@ void AccessibilityMenuListPopup::addChildren() {
     // listItem type
     // would be a WMLElement, but WML builds don't use accessbility features at
     // all.
-    AccessibilityMenuListOption* option = menuListOptionAccessibilityObject(
-        static_cast<HTMLElement*>(listItems[i]));
+    AccessibilityMenuListOption* option =
+        menuListOptionAccessibilityObject(toHTMLElement(listItems[i]));
     if (option) {
       option->setParent(this);
       m_children.append(option);

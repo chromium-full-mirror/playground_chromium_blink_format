@@ -654,9 +654,9 @@ void ApplyStyleCommand::applyBlockStyle(CSSMutableStyleDeclaration* style) {
       }
       ASSERT(block->isHTMLElement());
       if (block->isHTMLElement()) {
-        removeCSSStyle(style, static_cast<HTMLElement*>(block.get()));
+        removeCSSStyle(style, toHTMLElement(block.get()));
         if (!m_removeOnly)
-          addBlockStyle(styleChange, static_cast<HTMLElement*>(block.get()));
+          addBlockStyle(styleChange, toHTMLElement(block.get()));
       }
 
       if (nextParagraphStart.isOrphan())
@@ -754,7 +754,7 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style) {
       // Only work on fully selected nodes.
       if (!nodeFullySelected(node, start, end))
         continue;
-      element = static_cast<HTMLElement*>(node);
+      element = toHTMLElement(node);
     } else if (node->isTextNode() && node->renderer() &&
                node->parentNode() != lastStyledNode) {
       // Last styled node was not parent node of this text node, but we wish to
@@ -859,9 +859,9 @@ HTMLElement* ApplyStyleCommand::splitAncestorsWithUnicodeBidi(
                          CSSPropertyDirection) == allowedDirection &&
       highestAncestorWithUnicodeBidi->isHTMLElement()) {
     if (!nextHighestAncestorWithUnicodeBidi)
-      return static_cast<HTMLElement*>(highestAncestorWithUnicodeBidi);
+      return toHTMLElement(highestAncestorWithUnicodeBidi);
 
-    unsplitAncestor = static_cast<HTMLElement*>(highestAncestorWithUnicodeBidi);
+    unsplitAncestor = toHTMLElement(highestAncestorWithUnicodeBidi);
     highestAncestorWithUnicodeBidi = nextHighestAncestorWithUnicodeBidi;
   }
 
@@ -1171,7 +1171,7 @@ void ApplyStyleCommand::applyInlineStyleToNodeRange(
       if (pastEndNode && pastEndNode->isDescendantOf(node))
         break;
       // Add to this element's inline style and skip over its contents.
-      HTMLElement* element = static_cast<HTMLElement*>(node);
+      HTMLElement* element = toHTMLElement(node);
       RefPtr<CSSMutableStyleDeclaration> inlineStyle =
           element->getInlineStyleDecl()->copy();
       inlineStyle->merge(style);
@@ -1253,7 +1253,7 @@ bool ApplyStyleCommand::removeStyleFromRunBeforeApplyingStyle(
     RefPtr<Node> previousSibling = node->previousSibling();
     RefPtr<Node> nextSibling = node->nextSibling();
     RefPtr<ContainerNode> parent = node->parentNode();
-    removeInlineStyleFromElement(style, static_cast<HTMLElement*>(node.get()),
+    removeInlineStyleFromElement(style, toHTMLElement(node.get()),
                                  RemoveAlways);
     if (!node->inDocument()) {
       // FIXME: We might need to update the start and the end of current
@@ -1532,8 +1532,8 @@ HTMLElement* ApplyStyleCommand::highestAncestorWithConflictingInlineStyle(
 
   for (Node* n = node; n; n = n->parentNode()) {
     if (n->isHTMLElement() &&
-        shouldRemoveInlineStyleFromElement(style, static_cast<HTMLElement*>(n)))
-      result = static_cast<HTMLElement*>(n);
+        shouldRemoveInlineStyleFromElement(style, toHTMLElement(n)))
+      result = toHTMLElement(n);
     // Should stop at the editable root (cannot cross editing boundary) and
     // also stop at the unsplittable element to be consistent with other UAs
     if (n == unsplittableElement)
@@ -1553,7 +1553,7 @@ void ApplyStyleCommand::applyInlineStyleToPushDown(
 
   RefPtr<CSSMutableStyleDeclaration> newInlineStyle = style;
   if (node->isHTMLElement()) {
-    HTMLElement* element = static_cast<HTMLElement*>(node);
+    HTMLElement* element = toHTMLElement(node);
     CSSMutableStyleDeclaration* existingInlineStyle =
         element->inlineStyleDecl();
 
@@ -1604,8 +1604,7 @@ void ApplyStyleCommand::applyInlineStyleToPushDown(
   // FIXME: applyInlineStyleToRange should be used here instead.
   if ((node->renderer()->isBlockFlow() || node->childNodeCount()) &&
       node->isHTMLElement()) {
-    setNodeAttribute(static_cast<HTMLElement*>(node), styleAttr,
-                     newInlineStyle->cssText());
+    setNodeAttribute(toHTMLElement(node), styleAttr, newInlineStyle->cssText());
     return;
   }
 
@@ -1653,8 +1652,8 @@ void ApplyStyleCommand::pushDownInlineStyleAroundNode(
     }
     RefPtr<CSSMutableStyleDeclaration> styleToPushDown =
         CSSMutableStyleDeclaration::create();
-    removeInlineStyleFromElement(style, static_cast<HTMLElement*>(current),
-                                 RemoveIfNeeded, styleToPushDown.get());
+    removeInlineStyleFromElement(style, toHTMLElement(current), RemoveIfNeeded,
+                                 styleToPushDown.get());
 
     // The inner loop will go through children on each level
     // FIXME: we should aggregate inline child elements together so that we
@@ -1743,7 +1742,7 @@ void ApplyStyleCommand::removeInlineStyle(
   while (node) {
     RefPtr<Node> next = node->traverseNextNode();
     if (node->isHTMLElement() && nodeFullySelected(node, start, end)) {
-      RefPtr<HTMLElement> elem = static_cast<HTMLElement*>(node);
+      RefPtr<HTMLElement> elem = toHTMLElement(node);
       RefPtr<Node> prev = elem->traversePreviousNodePostOrder();
       RefPtr<Node> next = elem->traverseNextNode();
       RefPtr<CSSMutableStyleDeclaration> styleToPushDown;
@@ -1895,8 +1894,7 @@ bool ApplyStyleCommand::shouldSplitTextElement(
   if (!element || !element->isHTMLElement())
     return false;
 
-  return shouldRemoveInlineStyleFromElement(style,
-                                            static_cast<HTMLElement*>(element));
+  return shouldRemoveInlineStyleFromElement(style, toHTMLElement(element));
 }
 
 bool ApplyStyleCommand::isValidCaretPositionInTextNode(
@@ -2126,13 +2124,13 @@ void ApplyStyleCommand::addInlineStyleIfNeeded(
   for (Node* container = startNode.get(); container && startNode == endNode;
        container = container->firstChild()) {
     if (container->isHTMLElement() && container->hasTagName(fontTag))
-      fontContainer = static_cast<HTMLElement*>(container);
+      fontContainer = toHTMLElement(container);
     bool styleContainerIsNotSpan =
         !styleContainer || !styleContainer->hasTagName(spanTag);
     if (container->isHTMLElement() &&
         (container->hasTagName(spanTag) ||
          (styleContainerIsNotSpan && container->childNodeCount())))
-      styleContainer = static_cast<HTMLElement*>(container);
+      styleContainer = toHTMLElement(container);
     if (!container->firstChild())
       break;
     startNode = container->firstChild();
@@ -2165,7 +2163,7 @@ void ApplyStyleCommand::addInlineStyleIfNeeded(
   if (styleChange.cssStyle().length()) {
     if (styleContainer) {
       CSSMutableStyleDeclaration* existingStyle =
-          static_cast<HTMLElement*>(styleContainer)->inlineStyleDecl();
+          toHTMLElement(styleContainer)->inlineStyleDecl();
       if (existingStyle)
         setNodeAttribute(styleContainer, styleAttr,
                          existingStyle->cssText() + styleChange.cssStyle());

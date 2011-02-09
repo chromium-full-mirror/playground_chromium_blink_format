@@ -179,7 +179,7 @@ static HTMLElement* enclosingDeletableElement(
     return 0;
 
   ASSERT(element->isHTMLElement());
-  return static_cast<HTMLElement*>(element);
+  return toHTMLElement(element);
 }
 
 void DeleteButtonController::respondToChangedSelection(
@@ -301,8 +301,7 @@ void DeleteButtonController::show(HTMLElement* element) {
       !isDeletableElement(element))
     return;
 
-  if (!m_frame->editor()->shouldShowDeleteInterface(
-          static_cast<HTMLElement*>(element)))
+  if (!m_frame->editor()->shouldShowDeleteInterface(toHTMLElement(element)))
     return;
 
   // we rely on the renderer having current information, so we should update the

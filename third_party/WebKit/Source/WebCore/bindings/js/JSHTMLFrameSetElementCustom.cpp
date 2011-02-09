@@ -53,7 +53,7 @@ JSValue JSHTMLFrameSetElement::nameGetter(ExecState* exec,
                                           JSValue slotBase,
                                           const Identifier& propertyName) {
   JSHTMLElement* thisObj = static_cast<JSHTMLElement*>(asObject(slotBase));
-  HTMLElement* element = static_cast<HTMLElement*>(thisObj->impl());
+  HTMLElement* element = toHTMLElement(thisObj->impl());
 
   Node* frame =
       element->children()->namedItem(identifierToAtomicString(propertyName));
