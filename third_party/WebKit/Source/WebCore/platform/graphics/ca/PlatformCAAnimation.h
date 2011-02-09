@@ -77,13 +77,13 @@ class PlatformCAAnimation : public RefCounted<PlatformCAAnimation> {
 
   static PassRefPtr<PlatformCAAnimation> create(AnimationType,
                                                 const String& keyPath);
-  static PassRefPtr<PlatformCAAnimation> create(PlatformAnimationRef animation);
-  static PassRefPtr<PlatformCAAnimation> create(
-      const PlatformCAAnimation* animation);
+  static PassRefPtr<PlatformCAAnimation> create(PlatformAnimationRef);
 
   ~PlatformCAAnimation();
 
   static bool supportsValueFunction();
+
+  PassRefPtr<PlatformCAAnimation> copy() const;
 
   PlatformAnimationRef platformAnimation() const;
 
@@ -151,8 +151,7 @@ class PlatformCAAnimation : public RefCounted<PlatformCAAnimation> {
 
  protected:
   PlatformCAAnimation(AnimationType, const String& keyPath);
-  PlatformCAAnimation(PlatformAnimationRef animation);
-  PlatformCAAnimation(const PlatformCAAnimation* animation);
+  PlatformCAAnimation(PlatformAnimationRef);
 
  private:
   AnimationType m_type;
