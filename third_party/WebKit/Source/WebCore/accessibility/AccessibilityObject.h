@@ -343,7 +343,6 @@ class AccessibilityObject : public RefCounted<AccessibilityObject> {
   virtual void setAccessibleName(String&) {}
 
   virtual Node* node() const { return 0; }
-  bool accessibilityShouldUseUniqueId() const { return true; }
   virtual bool accessibilityIsIgnored() const { return true; }
 
   virtual int headingLevel() const { return 0; }
