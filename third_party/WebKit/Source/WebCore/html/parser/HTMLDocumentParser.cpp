@@ -449,9 +449,10 @@ void HTMLDocumentParser::stopWatchingForLoad(CachedResource* cachedScript) {
   cachedScript->removeClient(this);
 }
 
-bool HTMLDocumentParser::shouldLoadExternalScriptFromSrc(const AtomicString&) {
-  // FIXME: Add Content-Security-Policy hook here.
-  return true;
+bool HTMLDocumentParser::shouldLoadExternalScriptFromSrc(
+    const AtomicString& srcValue) {
+  return document()->contentSecurityPolicy()->canLoadExternalScriptFromSrc(
+      srcValue);
 }
 
 void HTMLDocumentParser::notifyFinished(CachedResource* cachedResource) {
