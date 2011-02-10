@@ -134,6 +134,8 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
   virtual IntPoint convertFromContainingViewToScrollbar(const Scrollbar*,
                                                         const IntPoint&) const;
   virtual Scrollbar* verticalScrollbar() const { return m_vBar.get(); }
+  virtual IntSize contentsSize() const;
+  virtual IntPoint currentMousePosition() const;
   virtual bool scrollbarWillRenderIntoCompositingLayer() const;
 
   // NOTE: This should only be called by the overriden setScrollOffset from
