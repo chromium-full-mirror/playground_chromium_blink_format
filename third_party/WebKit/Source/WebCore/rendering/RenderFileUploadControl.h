@@ -75,6 +75,8 @@ class RenderFileUploadControl : public RenderBlock, private FileChooserClient {
   PassRefPtr<RenderStyle> createButtonStyle(
       const RenderStyle* parentStyle) const;
 
+  virtual VisiblePosition positionForPoint(const IntPoint&);
+
   RefPtr<HTMLInputElement> m_button;
   RefPtr<FileChooser> m_fileChooser;
 };
