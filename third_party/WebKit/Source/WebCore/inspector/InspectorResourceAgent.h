@@ -117,9 +117,10 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
 
   // Called from frontend
   void cachedResources(RefPtr<InspectorObject>*);
-  void resourceContent(unsigned long frameID,
+  void resourceContent(unsigned long frameId,
                        const String& url,
                        bool base64Encode,
+                       bool* resourceFound,
                        String* content);
   void setExtraHeaders(PassRefPtr<InspectorObject>);
 
