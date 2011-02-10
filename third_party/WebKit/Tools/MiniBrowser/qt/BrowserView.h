@@ -34,22 +34,20 @@
 #include "qwkcontext.h"
 
 class BrowserView : public QGraphicsView {
-  Q_OBJECT
+    Q_OBJECT
 
- public:
-  BrowserView(QGraphicsWKView::BackingStoreType,
-              QWKContext*,
-              QWidget* parent = 0);
-  virtual ~BrowserView() { delete m_item; }
+public:
+    BrowserView(QGraphicsWKView::BackingStoreType, QWKContext*, QWidget* parent = 0);
+    virtual ~BrowserView() { delete m_item; }
 
-  void load(const QString&);
-  QGraphicsWKView* view() const;
+    void load(const QString&);
+    QGraphicsWKView* view() const;
 
- protected:
-  virtual void resizeEvent(QResizeEvent*);
+protected:
+    virtual void resizeEvent(QResizeEvent*);
 
- private:
-  QGraphicsWKView* m_item;
+private:
+    QGraphicsWKView* m_item;
 };
 
 #endif

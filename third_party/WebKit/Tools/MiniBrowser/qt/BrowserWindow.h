@@ -30,63 +30,62 @@
 #define BrowserWindow_h
 
 #include "BrowserView.h"
+
+#include "MiniBrowserApplication.h"
 #include <QStringList>
 #include <QtGui>
-#include <qgraphicswkview.h>
 
 class BrowserWindow : public QMainWindow {
-  Q_OBJECT
+    Q_OBJECT
 
- public:
-  BrowserWindow(QWKContext*);
-  ~BrowserWindow();
-  void load(const QString& url);
+public:
+    BrowserWindow(QWKContext*, WindowOptions* = 0);
+    ~BrowserWindow();
+    void load(const QString& url);
 
-  QWKPage* page();
+    QWKPage* page();
 
-  static QGraphicsWKView::BackingStoreType backingStoreTypeForNewWindow;
-  static bool useSeparateWebProcessPerWindow;
+public slots:
+    BrowserWindow* newWindow(const QString& url = "about:blank");
+    void openLocation();
 
- public slots:
-  BrowserWindow* newWindow(const QString& url = "about:blank");
-  void openLocation();
+signals:
+    void enteredFullScreenMode(bool on);
 
- signals:
-  void enteredFullScreenMode(bool on);
+protected slots:
+    void changeLocation();
+    void loadProgress(int progress);
+    void urlChanged(const QUrl&);
+    void openFile();
 
- protected slots:
-  void changeLocation();
-  void loadProgress(int progress);
-  void urlChanged(const QUrl&);
-  void openFile();
+    void zoomIn();
+    void zoomOut();
+    void resetZoom();
+    void toggleZoomTextOnly(bool on);
+    void screenshot();
 
-  void zoomIn();
-  void zoomOut();
-  void resetZoom();
-  void toggleZoomTextOnly(bool on);
-  void screenshot();
+    void toggleFullScreenMode(bool enable);
 
-  void toggleFullScreenMode(bool enable);
+    void toggleFrameFlattening(bool);
+    void showUserAgentDialog();
 
-  void toggleFrameFlattening(bool);
-  void showUserAgentDialog();
+    void toggleAutoLoadImages(bool);
+    void toggleDisableJavaScript(bool);
 
-  void toggleAutoLoadImages(bool);
-  void toggleDisableJavaScript(bool);
+private:
+    void updateUserAgentList();
 
- private:
-  void updateUserAgentList();
+    void applyZoom();
 
-  void applyZoom();
+    static QVector<qreal> m_zoomLevels;
+    bool m_isZoomTextOnly;
+    qreal m_currentZoom;
 
-  static QVector<qreal> m_zoomLevels;
-  bool m_isZoomTextOnly;
-  qreal m_currentZoom;
-
-  QWKContext* m_context;
-  BrowserView* m_browser;
-  QLineEdit* m_addressBar;
-  QStringList m_userAgentList;
+    QWKContext* m_context;
+    WindowOptions m_windowOptions;
+    BrowserView* m_browser;
+    QLineEdit* m_addressBar;
+    QStringList m_userAgentList;
 };
 
 #endif

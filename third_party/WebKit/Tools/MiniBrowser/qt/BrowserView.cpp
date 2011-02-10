@@ -30,30 +30,33 @@
 
 #include <QGraphicsScene>
 
-BrowserView::BrowserView(QGraphicsWKView::BackingStoreType backingStoreType,
-                         QWKContext* context,
-                         QWidget* parent)
-    : QGraphicsView(parent), m_item(0) {
-  m_item = new QGraphicsWKView(context, backingStoreType, 0);
-  setScene(new QGraphicsScene(this));
-  scene()->addItem(m_item);
+BrowserView::BrowserView(QGraphicsWKView::BackingStoreType backingStoreType, QWKContext* context, QWidget* parent)
+    : QGraphicsView(parent)
+    , m_item(0)
+{
+    m_item = new QGraphicsWKView(context, backingStoreType, 0);
+    setScene(new QGraphicsScene(this));
+    scene()->addItem(m_item);
 
-  setFrameShape(QFrame::NoFrame);
-  setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-  setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setFrameShape(QFrame::NoFrame);
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 }
 
-void BrowserView::resizeEvent(QResizeEvent* event) {
-  QGraphicsView::resizeEvent(event);
-  QRectF rect(QPoint(0, 0), event->size());
-  m_item->setGeometry(rect);
-  scene()->setSceneRect(rect);
+void BrowserView::resizeEvent(QResizeEvent* event)
+{
+    QGraphicsView::resizeEvent(event);
+    QRectF rect(QPoint(0, 0), event->size());
+    m_item->setGeometry(rect);
+    scene()->setSceneRect(rect);
 }
 
-void BrowserView::load(const QString& url) {
-  return m_item->load(QUrl::fromUserInput(url));
+void BrowserView::load(const QString& url)
+{
+    return m_item->load(QUrl::fromUserInput(url));
 }
 
-QGraphicsWKView* BrowserView::view() const {
-  return m_item;
+QGraphicsWKView* BrowserView::view() const
+{
+    return m_item;
 }
