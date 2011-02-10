@@ -66,7 +66,7 @@ void InjectedBundle::initializeClient(WKBundleClient* client) {
 
 void InjectedBundle::postMessage(const String& messageName,
                                  APIObject* messageBody) {
-  WebProcess::shared().connection()->send(
+  WebProcess::shared().connection()->deprecatedSend(
       WebContextLegacyMessage::PostMessage, 0,
       CoreIPC::In(messageName, InjectedBundleUserMessageEncoder(messageBody)));
 }
@@ -77,7 +77,7 @@ void InjectedBundle::postSynchronousMessage(const String& messageName,
   RefPtr<APIObject> returnDataTmp;
   InjectedBundleUserMessageDecoder messageDecoder(returnDataTmp);
 
-  bool succeeded = WebProcess::shared().connection()->sendSync(
+  bool succeeded = WebProcess::shared().connection()->deprecatedSendSync(
       WebContextLegacyMessage::PostSynchronousMessage, 0,
       CoreIPC::In(messageName, InjectedBundleUserMessageEncoder(messageBody)),
       CoreIPC::Out(messageDecoder));

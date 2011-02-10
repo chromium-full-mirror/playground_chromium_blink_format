@@ -159,17 +159,17 @@ class Connection : public ThreadSafeShared<Connection> {
   // FIXME: These variants of senc, sendSync and waitFor are all deprecated.
   // All clients should move to the overloads that take a message type.
   template <typename E, typename T>
-  bool send(E messageID, uint64_t destinationID, const T& arguments);
+  bool deprecatedSend(E messageID, uint64_t destinationID, const T& arguments);
   template <typename E, typename T, typename U>
-  bool sendSync(E messageID,
-                uint64_t destinationID,
-                const T& arguments,
-                const U& reply,
-                double timeout = NoTimeout);
+  bool deprecatedSendSync(E messageID,
+                          uint64_t destinationID,
+                          const T& arguments,
+                          const U& reply,
+                          double timeout = NoTimeout);
   template <typename E>
-  PassOwnPtr<ArgumentDecoder> waitFor(E messageID,
-                                      uint64_t destinationID,
-                                      double timeout);
+  PassOwnPtr<ArgumentDecoder> deprecatedWaitFor(E messageID,
+                                                uint64_t destinationID,
+                                                double timeout);
 
  private:
   template <typename T>
@@ -380,11 +380,11 @@ bool Connection::waitForAndDispatchImmediately(uint64_t destinationID,
 // These three member functions are all deprecated.
 
 template <typename E, typename T, typename U>
-inline bool Connection::sendSync(E messageID,
-                                 uint64_t destinationID,
-                                 const T& arguments,
-                                 const U& reply,
-                                 double timeout) {
+inline bool Connection::deprecatedSendSync(E messageID,
+                                           uint64_t destinationID,
+                                           const T& arguments,
+                                           const U& reply,
+                                           double timeout) {
   uint64_t syncRequestID = 0;
   OwnPtr<ArgumentEncoder> argumentEncoder =
       createSyncMessageArgumentEncoder(destinationID, syncRequestID);
@@ -404,7 +404,9 @@ inline bool Connection::sendSync(E messageID,
 }
 
 template <typename E, typename T>
-bool Connection::send(E messageID, uint64_t destinationID, const T& arguments) {
+bool Connection::deprecatedSend(E messageID,
+                                uint64_t destinationID,
+                                const T& arguments) {
   OwnPtr<ArgumentEncoder> argumentEncoder =
       ArgumentEncoder::create(destinationID);
   argumentEncoder->encode(arguments);
@@ -413,9 +415,10 @@ bool Connection::send(E messageID, uint64_t destinationID, const T& arguments) {
 }
 
 template <typename E>
-inline PassOwnPtr<ArgumentDecoder> Connection::waitFor(E messageID,
-                                                       uint64_t destinationID,
-                                                       double timeout) {
+inline PassOwnPtr<ArgumentDecoder> Connection::deprecatedWaitFor(
+    E messageID,
+    uint64_t destinationID,
+    double timeout) {
   return waitForMessage(MessageID(messageID), destinationID, timeout);
 }
 

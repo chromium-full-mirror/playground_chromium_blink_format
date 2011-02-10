@@ -66,7 +66,7 @@ bool ChunkedUpdateDrawingAreaProxy::paint(const IntRect& rect,
       return false;
 
     OwnPtr<CoreIPC::ArgumentDecoder> arguments =
-        page->process()->connection()->waitFor(
+        page->process()->connection()->deprecatedWaitFor(
             DrawingAreaProxyLegacyMessage::DidSetSize, page->pageID(), 0.04);
     if (arguments)
       didReceiveMessage(

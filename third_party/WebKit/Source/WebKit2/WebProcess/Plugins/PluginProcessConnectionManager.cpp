@@ -59,7 +59,7 @@ PluginProcessConnectionManager::getPluginProcessConnection(
 
   CoreIPC::Connection::Identifier connectionIdentifier;
   CoreIPC::MachPort connectionMachPort;
-  if (!WebProcess::shared().connection()->sendSync(
+  if (!WebProcess::shared().connection()->deprecatedSendSync(
           WebProcessProxyLegacyMessage::GetPluginProcessConnection, 0,
           CoreIPC::In(pluginPath), CoreIPC::Out(connectionMachPort)))
     return 0;
