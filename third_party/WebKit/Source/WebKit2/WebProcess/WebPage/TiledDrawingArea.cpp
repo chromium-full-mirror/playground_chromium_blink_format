@@ -82,7 +82,7 @@ void TiledDrawingArea::display() {
   IntRect dirtyRect = m_dirtyRect;
   m_dirtyRect = IntRect();
 
-  WebProcess::shared().connection()->send(
+  WebProcess::shared().connection()->deprecatedSend(
       DrawingAreaProxyLegacyMessage::Invalidate, m_webPage->pageID(),
       CoreIPC::In(dirtyRect));
 
@@ -107,7 +107,7 @@ void TiledDrawingArea::setSize(const IntSize& viewSize) {
 
   scheduleDisplay();
 
-  WebProcess::shared().connection()->send(
+  WebProcess::shared().connection()->deprecatedSend(
       DrawingAreaProxyLegacyMessage::DidSetSize, m_webPage->pageID(),
       CoreIPC::In(viewSize));
 }
@@ -142,7 +142,7 @@ void TiledDrawingArea::updateTile(int tileID,
   paintIntoUpdateChunk(&updateChunk, scale);
 
   unsigned pendingUpdateCount = m_pendingUpdates.size();
-  WebProcess::shared().connection()->send(
+  WebProcess::shared().connection()->deprecatedSend(
       DrawingAreaProxyLegacyMessage::TileUpdated, m_webPage->pageID(),
       CoreIPC::In(tileID, updateChunk, scale, pendingUpdateCount));
 }
@@ -157,7 +157,7 @@ void TiledDrawingArea::tileUpdateTimerFired() {
   updateTile(update.tileID, update.dirtyRect, update.scale);
 
   if (m_pendingUpdates.isEmpty())
-    WebProcess::shared().connection()->send(
+    WebProcess::shared().connection()->deprecatedSend(
         DrawingAreaProxyLegacyMessage::AllTileUpdatesProcessed,
         m_webPage->pageID(), CoreIPC::In());
   else
@@ -190,7 +190,7 @@ void TiledDrawingArea::didReceiveMessage(CoreIPC::Connection*,
       if (it != m_pendingUpdates.end()) {
         m_pendingUpdates.remove(it);
         if (m_pendingUpdates.isEmpty()) {
-          WebProcess::shared().connection()->send(
+          WebProcess::shared().connection()->deprecatedSend(
               DrawingAreaProxyLegacyMessage::AllTileUpdatesProcessed,
               m_webPage->pageID(), CoreIPC::In());
           m_tileUpdateTimer.stop();
@@ -233,7 +233,7 @@ void TiledDrawingArea::didReceiveMessage(CoreIPC::Connection*,
                                       targetSize));
       paintIntoUpdateChunk(&updateChunk, targetScale);
 
-      WebProcess::shared().connection()->send(
+      WebProcess::shared().connection()->deprecatedSend(
           DrawingAreaProxyLegacyMessage::SnapshotTaken, m_webPage->pageID(),
           CoreIPC::In(updateChunk));
       break;
