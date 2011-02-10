@@ -209,10 +209,6 @@ class CSSStyleSelector {
 
   CSSFontSelector* fontSelector() const { return m_fontSelector.get(); }
 
-  // Checks if a compound selector (which can consist of multiple simple
-  // selectors) matches the current element.
-  bool checkSelector(CSSSelector*);
-
   void addViewportDependentMediaQueryResult(const MediaQueryExp*, bool result);
 
   bool affectedByViewportChange() const;
@@ -260,6 +256,8 @@ class CSSStyleSelector {
                          bool includeEmptyRules);
   bool fastRejectSelector(const RuleData&) const;
   void sortMatchedRules(unsigned start, unsigned end);
+
+  bool checkSelector(const RuleData&);
 
   template <bool firstPass>
   void applyDeclarations(bool important, int startIndex, int endIndex);
@@ -330,6 +328,7 @@ class CSSStyleSelector {
                           RenderStyle*,
                           RenderStyle* elementParentStyle) const;
     bool checkScrollbarPseudoClass(CSSSelector*, PseudoId& dynamicPseudo) const;
+    static bool fastCheckSelector(const CSSSelector*, const Element*);
 
     EInsideLink determineLinkState(Element* element) const;
     EInsideLink determineLinkStateSlowCase(Element* element) const;
