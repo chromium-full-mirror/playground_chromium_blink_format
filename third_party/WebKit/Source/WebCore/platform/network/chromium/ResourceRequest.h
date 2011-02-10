@@ -41,14 +41,16 @@ class ResourceRequest : public ResourceRequestBase {
         m_requestorID(0),
         m_requestorProcessID(0),
         m_appCacheHostID(0),
-        m_hasUserGesture(false) {}
+        m_hasUserGesture(false),
+        m_downloadToFile(false) {}
 
   ResourceRequest(const KURL& url)
       : ResourceRequestBase(url, UseProtocolCachePolicy),
         m_requestorID(0),
         m_requestorProcessID(0),
         m_appCacheHostID(0),
-        m_hasUserGesture(false) {}
+        m_hasUserGesture(false),
+        m_downloadToFile(false) {}
 
   ResourceRequest(const KURL& url,
                   const String& referrer,
@@ -57,7 +59,8 @@ class ResourceRequest : public ResourceRequestBase {
         m_requestorID(0),
         m_requestorProcessID(0),
         m_appCacheHostID(0),
-        m_hasUserGesture(false) {
+        m_hasUserGesture(false),
+        m_downloadToFile(false) {
     setHTTPReferrer(referrer);
   }
 
@@ -66,7 +69,8 @@ class ResourceRequest : public ResourceRequestBase {
         m_requestorID(0),
         m_requestorProcessID(0),
         m_appCacheHostID(0),
-        m_hasUserGesture(false) {}
+        m_hasUserGesture(false),
+        m_downloadToFile(false) {}
 
   // Allows the request to be matched up with its requestor.
   int requestorID() const { return m_requestorID; }
@@ -91,6 +95,12 @@ class ResourceRequest : public ResourceRequestBase {
     m_hasUserGesture = hasUserGesture;
   }
 
+  // True if request should be downloaded to file.
+  bool downloadToFile() const { return m_downloadToFile; }
+  void setDownloadToFile(bool downloadToFile) {
+    m_downloadToFile = downloadToFile;
+  }
+
  private:
   friend class ResourceRequestBase;
 
@@ -105,6 +115,7 @@ class ResourceRequest : public ResourceRequestBase {
   int m_requestorProcessID;
   int m_appCacheHostID;
   bool m_hasUserGesture;
+  bool m_downloadToFile;
 };
 
 struct CrossThreadResourceRequestData
@@ -113,6 +124,7 @@ struct CrossThreadResourceRequestData
   int m_requestorProcessID;
   int m_appCacheHostID;
   bool m_hasUserGesture;
+  bool m_downloadToFile;
 };
 
 }  // namespace WebCore
