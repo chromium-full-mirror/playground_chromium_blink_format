@@ -243,6 +243,7 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
   static QString responseMimeType(QWebFrame*);
   static void addURLToRedirect(const QString& origin,
                                const QString& destination);
+  static QStringList contextMenu(QWebPage*);
 };
 
 #endif
