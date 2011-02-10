@@ -45,13 +45,11 @@ class WeakGCHandle;
 struct CollectorHeap {
   CollectorHeap() : nextBlock(0), nextCell(0) {}
 
-  MarkedBlock* collectorBlock(size_t index) const {
-    return static_cast<MarkedBlock*>(blocks[index].base());
-  }
+  MarkedBlock* collectorBlock(size_t index) const { return blocks[index]; }
 
   size_t nextBlock;
   size_t nextCell;
-  Vector<PageAllocationAligned> blocks;
+  Vector<MarkedBlock*> blocks;
 };
 
 class MarkedSpace {
