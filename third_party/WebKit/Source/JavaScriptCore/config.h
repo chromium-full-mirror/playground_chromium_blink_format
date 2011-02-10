@@ -54,15 +54,12 @@
 // contain rand_s.
 #ifndef _CRT_RAND_S
 #define _CRT_RAND_S
-#if COMPILER(MSVC)
-#define WTF_USE_OS_RANDOMNESS 1
-#endif
 #endif
 #endif
 
 #endif
 
-#if OS(DARWIN) || OS(UNIX)
+#if OS(DARWIN) || OS(UNIX) || OS(WINDOWS)
 #define WTF_USE_OS_RANDOMNESS 1
 #endif
 
