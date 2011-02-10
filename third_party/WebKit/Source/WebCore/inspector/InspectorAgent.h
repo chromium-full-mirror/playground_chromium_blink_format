@@ -94,10 +94,6 @@ class StorageArea;
 class InspectorApplicationCacheAgent;
 #endif
 
-#if ENABLE(FILE_SYSTEM)
-class InspectorFileSystemAgent;
-#endif
-
 #if ENABLE(WEB_SOCKETS)
 class WebSocketHandshakeRequest;
 class WebSocketHandshakeResponse;
@@ -158,11 +154,6 @@ class InspectorAgent {
 #if ENABLE(DOM_STORAGE)
   InspectorDOMStorageAgent* domStorageAgent() {
     return m_domStorageAgent.get();
-  }
-#endif
-#if ENABLE(FILE_SYSTEM)
-  InspectorFileSystemAgent* fileSystemAgent() {
-    return m_fileSystemAgent.get();
   }
 #endif
 #if ENABLE(JAVASCRIPT_DEBUGGER)
@@ -321,10 +312,6 @@ class InspectorAgent {
 
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
   OwnPtr<InspectorApplicationCacheAgent> m_applicationCacheAgent;
-#endif
-
-#if ENABLE(FILE_SYSTEM)
-  RefPtr<InspectorFileSystemAgent> m_fileSystemAgent;
 #endif
 
   RefPtr<Node> m_highlightedNode;

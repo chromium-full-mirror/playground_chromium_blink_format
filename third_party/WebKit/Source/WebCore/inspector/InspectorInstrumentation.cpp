@@ -427,14 +427,15 @@ void InspectorInstrumentation::didRecalculateStyleImpl(
 }
 
 void InspectorInstrumentation::identifierForInitialRequestImpl(
-    InspectorAgent* ic,
+    InspectorAgent* inspectorAgent,
     unsigned long identifier,
     DocumentLoader* loader,
     const ResourceRequest& request) {
-  if (!ic->enabled())
+  if (!inspectorAgent->enabled())
     return;
 
-  if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
+  if (InspectorResourceAgent* resourceAgent =
+          retrieveResourceAgent(inspectorAgent))
     resourceAgent->identifierForInitialRequest(identifier, request.url(),
                                                loader);
 }
@@ -446,30 +447,34 @@ void InspectorInstrumentation::applyUserAgentOverrideImpl(
 }
 
 void InspectorInstrumentation::willSendRequestImpl(
-    InspectorAgent* ic,
+    InspectorAgent* inspectorAgent,
     unsigned long identifier,
     ResourceRequest& request,
     const ResourceResponse& redirectResponse) {
-  if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(ic))
+  if (InspectorTimelineAgent* timelineAgent =
+          retrieveTimelineAgent(inspectorAgent))
     timelineAgent->willSendResourceRequest(identifier, request);
-  if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
+  if (InspectorResourceAgent* resourceAgent =
+          retrieveResourceAgent(inspectorAgent))
     resourceAgent->willSendRequest(identifier, request, redirectResponse);
 }
 
 void InspectorInstrumentation::markResourceAsCachedImpl(
-    InspectorAgent* ic,
+    InspectorAgent* inspectorAgent,
     unsigned long identifier) {
-  if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
+  if (InspectorResourceAgent* resourceAgent =
+          retrieveResourceAgent(inspectorAgent))
     resourceAgent->markResourceAsCached(identifier);
 }
 
 void InspectorInstrumentation::didLoadResourceFromMemoryCacheImpl(
-    InspectorAgent* ic,
+    InspectorAgent* inspectorAgent,
     DocumentLoader* loader,
     const CachedResource* cachedResource) {
-  if (!ic->enabled())
+  if (!inspectorAgent->enabled())
     return;
-  if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
+  if (InspectorResourceAgent* resourceAgent =
+          retrieveResourceAgent(inspectorAgent))
     resourceAgent->didLoadResourceFromMemoryCache(loader, cachedResource);
 }
 
@@ -511,58 +516,69 @@ void InspectorInstrumentation::didReceiveResourceResponseImpl(
     unsigned long identifier,
     DocumentLoader* loader,
     const ResourceResponse& response) {
-  InspectorAgent* ic = cookie.first;
-  if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
+  InspectorAgent* inspectorAgent = cookie.first;
+  if (InspectorResourceAgent* resourceAgent =
+          retrieveResourceAgent(inspectorAgent))
     resourceAgent->didReceiveResponse(identifier, loader, response);
-  ic->consoleAgent()->didReceiveResponse(identifier, response);
+  inspectorAgent->consoleAgent()->didReceiveResponse(identifier, response);
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
     timelineAgent->didReceiveResourceResponse();
 }
 
 void InspectorInstrumentation::didReceiveContentLengthImpl(
-    InspectorAgent* ic,
+    InspectorAgent* inspectorAgent,
     unsigned long identifier,
     int lengthReceived) {
-  if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
+  if (InspectorResourceAgent* resourceAgent =
+          retrieveResourceAgent(inspectorAgent))
     resourceAgent->didReceiveContentLength(identifier, lengthReceived);
 }
 
-void InspectorInstrumentation::didFinishLoadingImpl(InspectorAgent* ic,
-                                                    unsigned long identifier,
-                                                    double finishTime) {
-  if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(ic))
+void InspectorInstrumentation::didFinishLoadingImpl(
+    InspectorAgent* inspectorAgent,
+    unsigned long identifier,
+    double finishTime) {
+  if (InspectorTimelineAgent* timelineAgent =
+          retrieveTimelineAgent(inspectorAgent))
     timelineAgent->didFinishLoadingResource(identifier, false, finishTime);
-  if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
+  if (InspectorResourceAgent* resourceAgent =
+          retrieveResourceAgent(inspectorAgent))
     resourceAgent->didFinishLoading(identifier, finishTime);
 }
 
-void InspectorInstrumentation::didFailLoadingImpl(InspectorAgent* ic,
-                                                  unsigned long identifier,
-                                                  const ResourceError& error) {
-  ic->consoleAgent()->didFailLoading(identifier, error);
-  if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(ic))
+void InspectorInstrumentation::didFailLoadingImpl(
+    InspectorAgent* inspectorAgent,
+    unsigned long identifier,
+    const ResourceError& error) {
+  inspectorAgent->consoleAgent()->didFailLoading(identifier, error);
+  if (InspectorTimelineAgent* timelineAgent =
+          retrieveTimelineAgent(inspectorAgent))
     timelineAgent->didFinishLoadingResource(identifier, true, 0);
-  if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
+  if (InspectorResourceAgent* resourceAgent =
+          retrieveResourceAgent(inspectorAgent))
     resourceAgent->didFailLoading(identifier, error);
 }
 
 void InspectorInstrumentation::resourceRetrievedByXMLHttpRequestImpl(
-    InspectorAgent* ic,
+    InspectorAgent* inspectorAgent,
     unsigned long identifier,
     const String& sourceString,
     const String& url,
     const String& sendURL,
     unsigned sendLineNumber) {
-  ic->consoleAgent()->resourceRetrievedByXMLHttpRequest(url, sendURL,
-                                                        sendLineNumber);
-  if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
+  inspectorAgent->consoleAgent()->resourceRetrievedByXMLHttpRequest(
+      url, sendURL, sendLineNumber);
+  if (InspectorResourceAgent* resourceAgent =
+          retrieveResourceAgent(inspectorAgent))
     resourceAgent->setInitialContent(identifier, sourceString, "XHR");
 }
 
-void InspectorInstrumentation::scriptImportedImpl(InspectorAgent* ic,
-                                                  unsigned long identifier,
-                                                  const String& sourceString) {
-  if (InspectorResourceAgent* resourceAgent = retrieveResourceAgent(ic))
+void InspectorInstrumentation::scriptImportedImpl(
+    InspectorAgent* inspectorAgent,
+    unsigned long identifier,
+    const String& sourceString) {
+  if (InspectorResourceAgent* resourceAgent =
+          retrieveResourceAgent(inspectorAgent))
     resourceAgent->setInitialContent(identifier, sourceString, "Script");
 }
 
@@ -775,17 +791,18 @@ void InspectorInstrumentation::didCloseWebSocketImpl(
 #endif
 
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
-void InspectorInstrumentation::networkStateChangedImpl(InspectorAgent* ic) {
+void InspectorInstrumentation::networkStateChangedImpl(
+    InspectorAgent* inspectorAgent) {
   if (InspectorApplicationCacheAgent* applicationCacheAgent =
-          ic->applicationCacheAgent())
+          inspectorAgent->applicationCacheAgent())
     applicationCacheAgent->networkStateChanged();
 }
 
 void InspectorInstrumentation::updateApplicationCacheStatusImpl(
-    InspectorAgent* ic,
+    InspectorAgent* inspectorAgent,
     Frame* frame) {
   if (InspectorApplicationCacheAgent* applicationCacheAgent =
-          ic->applicationCacheAgent())
+          inspectorAgent->applicationCacheAgent())
     applicationCacheAgent->updateApplicationCacheStatus(frame);
 }
 #endif
@@ -829,8 +846,8 @@ InspectorTimelineAgent* InspectorInstrumentation::retrieveTimelineAgent(
 }
 
 InspectorResourceAgent* InspectorInstrumentation::retrieveResourceAgent(
-    InspectorAgent* ic) {
-  return ic->resourceAgent();
+    InspectorAgent* inspectorAgent) {
+  return inspectorAgent->resourceAgent();
 }
 
 }  // namespace WebCore
