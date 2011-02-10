@@ -121,6 +121,12 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   void loadIndexes();
   SQLiteDatabase& sqliteDatabase() const;
   PassRefPtr<IDBKey> genAutoIncrementKey();
+  void resetAutoIncrementKeyCache() { m_autoIncrementNumber = -1; }
+  static PassRefPtr<IDBKey> selectKeyForPut(IDBObjectStoreBackendImpl*,
+                                            SerializedScriptValue*,
+                                            IDBKey*,
+                                            PutMode,
+                                            IDBCallbacks*);
 
   static void getInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBObjectStoreBackendImpl>,
