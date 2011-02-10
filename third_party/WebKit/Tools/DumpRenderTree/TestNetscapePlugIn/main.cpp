@@ -294,6 +294,14 @@ NPError NPP_New(NPMIMEType pluginType,
 
   obj->pluginTest = PluginTest::create(instance, testIdentifier);
 
+  if (!obj->pluginTest) {
+    pluginLog(instance,
+              "NPP_New: Could not find a test named \"%s\", maybe its .cpp "
+              "file wasn't added to the build system?",
+              testIdentifier.c_str());
+    return NPERR_GENERIC_ERROR;
+  }
+
 #ifdef XP_UNIX
   // On Unix, plugins only get events if they are windowless.
   browser->setvalue(instance, NPPVpluginWindowBool, 0);
