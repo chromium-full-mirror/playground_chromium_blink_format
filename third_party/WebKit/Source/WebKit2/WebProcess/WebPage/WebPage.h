@@ -534,6 +534,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void didChooseFilesForOpenPanel(const Vector<String>&);
   void didCancelForOpenPanel();
+#if ENABLE(WEB_PROCESS_SANDBOX)
+  void extendSandboxForFileFromOpenPanel(const SandboxExtension::Handle&);
+#endif
 
   void didReceiveGeolocationPermissionDecision(uint64_t geolocationID,
                                                bool allowed);
