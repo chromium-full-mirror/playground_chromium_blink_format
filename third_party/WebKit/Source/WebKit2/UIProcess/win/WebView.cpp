@@ -474,6 +474,32 @@ static void drawPageBackground(HDC dc, const RECT& rect) {
   ::FillRect(dc, &rect, reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1));
 }
 
+void WebView::paint(HDC hdc, const IntRect& dirtyRect) {
+  if (useNewDrawingArea()) {
+    if (DrawingAreaProxyImpl* drawingArea =
+            static_cast<DrawingAreaProxyImpl*>(m_page->drawingArea())) {
+      // FIXME: We should port WebKit1's rect coalescing logic here.
+      Region unpaintedRegion;
+      drawingArea->paint(hdc, dirtyRect, unpaintedRegion);
+
+      Vector<IntRect> unpaintedRects = unpaintedRegion.rects();
+      for (size_t i = 0; i < unpaintedRects.size(); ++i) {
+        RECT winRect = unpaintedRects[i];
+        drawPageBackground(hdc, unpaintedRects[i]);
+      }
+    } else
+      drawPageBackground(hdc, dirtyRect);
+
+    m_page->didDraw();
+  } else {
+    if (m_page->isValid() && m_page->drawingArea() &&
+        m_page->drawingArea()->paint(dirtyRect, hdc))
+      m_page->didDraw();
+    else
+      drawPageBackground(hdc, dirtyRect);
+  }
+}
+
 LRESULT WebView::onPaintEvent(HWND hWnd,
                               UINT message,
                               WPARAM,
@@ -482,29 +508,7 @@ LRESULT WebView::onPaintEvent(HWND hWnd,
   PAINTSTRUCT paintStruct;
   HDC hdc = ::BeginPaint(m_window, &paintStruct);
 
-  if (useNewDrawingArea()) {
-    if (DrawingAreaProxyImpl* drawingArea =
-            static_cast<DrawingAreaProxyImpl*>(m_page->drawingArea())) {
-      // FIXME: We should port WebKit1's rect coalescing logic here.
-      Region unpaintedRegion;
-      drawingArea->paint(hdc, paintStruct.rcPaint, unpaintedRegion);
-
-      Vector<IntRect> unpaintedRects = unpaintedRegion.rects();
-      for (size_t i = 0; i < unpaintedRects.size(); ++i) {
-        RECT winRect = unpaintedRects[i];
-        drawPageBackground(hdc, unpaintedRects[i]);
-      }
-    } else
-      drawPageBackground(hdc, paintStruct.rcPaint);
-
-    m_page->didDraw();
-  } else {
-    if (m_page->isValid() && m_page->drawingArea() &&
-        m_page->drawingArea()->paint(IntRect(paintStruct.rcPaint), hdc))
-      m_page->didDraw();
-    else
-      drawPageBackground(hdc, paintStruct.rcPaint);
-  }
+  paint(hdc, paintStruct.rcPaint);
 
   ::EndPaint(m_window, &paintStruct);
 
@@ -520,9 +524,8 @@ LRESULT WebView::onPrintClientEvent(HWND hWnd,
   HDC hdc = reinterpret_cast<HDC>(wParam);
   RECT winRect;
   ::GetClientRect(hWnd, &winRect);
-  IntRect rect = winRect;
 
-  m_page->drawingArea()->paint(rect, hdc);
+  paint(hdc, winRect);
 
   handled = true;
   return 0;
