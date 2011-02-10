@@ -63,6 +63,7 @@ class SVGStyledTransformableElement : public SVGStyledLocatableElement,
 
   virtual void parseMappedAttribute(Attribute*);
   virtual void synchronizeProperty(const QualifiedName&);
+  void fillAttributeToPropertyTypeMap(AttributeToPropertyTypeMap&);
 
   // Animated property declarations
   DECLARE_ANIMATED_TRANSFORM_LIST(Transform, transform)

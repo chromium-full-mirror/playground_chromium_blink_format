@@ -42,6 +42,9 @@ class SVGTitleElement : public SVGStyledElement, public SVGLangSpace {
                                int childCountDelta = 0);
 
   virtual bool rendererIsNeeded(RenderStyle*) { return false; }
+
+  virtual void fillAttributeToPropertyTypeMap();
+  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
 };
 
 }  // namespace WebCore

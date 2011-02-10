@@ -113,6 +113,14 @@ RenderObject* SVGStyledTransformableElement::createRenderer(RenderArena* arena,
   return new (arena) RenderSVGPath(this);
 }
 
+void SVGStyledTransformableElement::fillAttributeToPropertyTypeMap(
+    AttributeToPropertyTypeMap& attributeToPropertyTypeMap) {
+  SVGStyledElement::fillAttributeToPropertyTypeMap(attributeToPropertyTypeMap);
+
+  attributeToPropertyTypeMap.set(SVGNames::transformAttr,
+                                 AnimatedTransformList);
+}
+
 void SVGStyledTransformableElement::toClipPath(Path& path) const {
   toPathData(path);
   // FIXME: How do we know the element has done a layout?

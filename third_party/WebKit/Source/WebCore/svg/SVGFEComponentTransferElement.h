@@ -38,6 +38,8 @@ class SVGFEComponentTransferElement
 
   virtual void parseMappedAttribute(Attribute*);
   virtual void synchronizeProperty(const QualifiedName&);
+  virtual void fillAttributeToPropertyTypeMap();
+  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
   virtual PassRefPtr<FilterEffect> build(SVGFilterBuilder*, Filter*);
 
   // Animated property declarations

@@ -172,6 +172,17 @@ void SVGFilterPrimitiveStandardAttributes::setStandardAttributes(
   filterEffect->setEffectBoundaries(effectBBox);
 }
 
+void SVGFilterPrimitiveStandardAttributes::fillAttributeToPropertyTypeMap(
+    AttributeToPropertyTypeMap& attributeToPropertyTypeMap) {
+  SVGStyledElement::fillAttributeToPropertyTypeMap(attributeToPropertyTypeMap);
+
+  attributeToPropertyTypeMap.set(SVGNames::xAttr, AnimatedLength);
+  attributeToPropertyTypeMap.set(SVGNames::yAttr, AnimatedLength);
+  attributeToPropertyTypeMap.set(SVGNames::widthAttr, AnimatedLength);
+  attributeToPropertyTypeMap.set(SVGNames::heightAttr, AnimatedLength);
+  attributeToPropertyTypeMap.set(SVGNames::resultAttr, AnimatedString);
+}
+
 RenderObject* SVGFilterPrimitiveStandardAttributes::createRenderer(
     RenderArena* arena,
     RenderStyle*) {

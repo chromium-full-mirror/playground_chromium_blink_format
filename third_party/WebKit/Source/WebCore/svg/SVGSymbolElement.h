@@ -45,6 +45,8 @@ class SVGSymbolElement : public SVGStyledElement,
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual void synchronizeProperty(const QualifiedName&);
+  virtual void fillAttributeToPropertyTypeMap();
+  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
   virtual bool rendererIsNeeded(RenderStyle*) { return false; }
 
   virtual bool selfHasRelativeLengths() const;

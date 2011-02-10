@@ -60,6 +60,17 @@ PassRefPtr<FilterEffect> SVGFEMergeElement::build(
 
   return effect.release();
 }
+
+AttributeToPropertyTypeMap& SVGFEMergeElement::attributeToPropertyTypeMap() {
+  DEFINE_STATIC_LOCAL(AttributeToPropertyTypeMap, s_attributeToPropertyTypeMap,
+                      ());
+  return s_attributeToPropertyTypeMap;
+}
+
+void SVGFEMergeElement::fillAttributeToPropertyTypeMap() {
+  SVGFilterPrimitiveStandardAttributes::fillAttributeToPropertyTypeMap(
+      attributeToPropertyTypeMap());
+}
 }
 
 #endif  // ENABLE(SVG)

@@ -50,6 +50,8 @@ class SVGImageElement : public SVGStyledTransformableElement,
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual void synchronizeProperty(const QualifiedName&);
+  virtual void fillAttributeToPropertyTypeMap();
+  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
 
   virtual void attach();
   virtual void insertedIntoDocument();

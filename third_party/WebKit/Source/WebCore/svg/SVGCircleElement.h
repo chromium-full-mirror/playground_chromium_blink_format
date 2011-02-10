@@ -47,6 +47,9 @@ class SVGCircleElement : public SVGStyledTransformableElement,
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual void synchronizeProperty(const QualifiedName&);
 
+  virtual void fillAttributeToPropertyTypeMap();
+  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
+
   virtual void toPathData(Path&) const;
 
   virtual bool selfHasRelativeLengths() const;

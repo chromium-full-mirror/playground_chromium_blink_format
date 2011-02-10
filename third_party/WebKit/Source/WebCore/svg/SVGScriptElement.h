@@ -59,6 +59,8 @@ class SVGScriptElement : public SVGElement,
 
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual void synchronizeProperty(const QualifiedName&);
+  virtual void fillAttributeToPropertyTypeMap();
+  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
   virtual bool isURLAttribute(Attribute*) const;
   virtual void finishParsingChildren();
 

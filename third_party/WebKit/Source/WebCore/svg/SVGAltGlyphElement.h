@@ -47,6 +47,9 @@ class SVGAltGlyphElement : public SVGTextPositioningElement,
 
   virtual void synchronizeProperty(const QualifiedName&);
 
+  virtual void fillAttributeToPropertyTypeMap();
+  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
+
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
   virtual bool childShouldCreateRenderer(Node*) const;
 

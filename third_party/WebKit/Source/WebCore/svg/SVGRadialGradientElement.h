@@ -46,6 +46,8 @@ class SVGRadialGradientElement : public SVGGradientElement {
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual void synchronizeProperty(const QualifiedName&);
+  virtual void fillAttributeToPropertyTypeMap();
+  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
 
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
 

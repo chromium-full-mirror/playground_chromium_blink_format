@@ -42,6 +42,7 @@ class SVGTextPositioningElement : public SVGTextContentElement {
                                int childCountDelta = 0);
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual void synchronizeProperty(const QualifiedName&);
+  void fillAttributeToPropertyTypeMap(AttributeToPropertyTypeMap&);
 
   // Animated property declarations
   DECLARE_ANIMATED_LENGTH_LIST(X, x)

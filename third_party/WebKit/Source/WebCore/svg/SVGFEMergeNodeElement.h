@@ -38,6 +38,8 @@ class SVGFEMergeNodeElement : public SVGElement {
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual void synchronizeProperty(const QualifiedName&);
+  virtual void fillAttributeToPropertyTypeMap();
+  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
 
   // Animated property declarations
   DECLARE_ANIMATED_STRING(In1, in1)

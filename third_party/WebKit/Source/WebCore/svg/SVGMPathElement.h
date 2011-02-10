@@ -43,6 +43,8 @@ class SVGMPathElement : public SVGElement,
 
   virtual void parseMappedAttribute(Attribute*);
   virtual void synchronizeProperty(const QualifiedName&);
+  virtual void fillAttributeToPropertyTypeMap();
+  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
 
   // Animated property declarations
 

@@ -125,6 +125,25 @@ void SVGFEMorphologyElement::synchronizeProperty(
   }
 }
 
+AttributeToPropertyTypeMap&
+SVGFEMorphologyElement::attributeToPropertyTypeMap() {
+  DEFINE_STATIC_LOCAL(AttributeToPropertyTypeMap, s_attributeToPropertyTypeMap,
+                      ());
+  return s_attributeToPropertyTypeMap;
+}
+
+void SVGFEMorphologyElement::fillAttributeToPropertyTypeMap() {
+  AttributeToPropertyTypeMap& attributeToPropertyTypeMap =
+      this->attributeToPropertyTypeMap();
+
+  SVGFilterPrimitiveStandardAttributes::fillAttributeToPropertyTypeMap(
+      attributeToPropertyTypeMap);
+  attributeToPropertyTypeMap.set(SVGNames::inAttr, AnimatedString);
+  attributeToPropertyTypeMap.set(SVGNames::operatorAttr, AnimatedEnumeration);
+  attributeToPropertyTypeMap.set(SVGNames::radiusAttr,
+                                 AnimatedNumberOptionalNumber);
+}
+
 PassRefPtr<FilterEffect> SVGFEMorphologyElement::build(
     SVGFilterBuilder* filterBuilder,
     Filter* filter) {
