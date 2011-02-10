@@ -56,6 +56,7 @@ class IDBTransaction : public IDBTransactionCallbacks,
   enum Mode { READ_WRITE = 0, READ_ONLY = 1, VERSION_CHANGE = 2 };
 
   IDBTransactionBackendInterface* backend() const;
+  bool finished() const;
 
   unsigned short mode() const;
   IDBDatabase* db() const;
@@ -79,6 +80,7 @@ class IDBTransaction : public IDBTransactionCallbacks,
   }
 
   // ActiveDOMObject
+  virtual bool hasPendingActivity() const;
   virtual bool canSuspend() const;
   virtual void contextDestroyed();
 
@@ -101,7 +103,8 @@ class IDBTransaction : public IDBTransactionCallbacks,
   RefPtr<IDBTransactionBackendInterface> m_backend;
   RefPtr<IDBDatabase> m_database;
   unsigned short m_mode;
-  bool m_finished;
+  bool m_finished;  // Is it possible that we'll fire any more events or allow
+                    // any new transactions? If not, we're finished.
 
   EventTargetData m_eventTargetData;
 };

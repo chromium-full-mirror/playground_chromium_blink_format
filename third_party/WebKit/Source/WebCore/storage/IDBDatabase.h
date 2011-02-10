@@ -95,6 +95,10 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
   DEFINE_ATTRIBUTE_EVENT_LISTENER(abort);
   DEFINE_ATTRIBUTE_EVENT_LISTENER(error);
 
+  // ActiveDOMObject
+  virtual bool hasPendingActivity() const;
+  virtual void stop();
+
   // EventTarget
   virtual IDBDatabase* toIDBDatabase() { return this; }
   virtual ScriptExecutionContext* scriptExecutionContext() const;
@@ -115,6 +119,7 @@ class IDBDatabase : public RefCounted<IDBDatabase>,
   RefPtr<IDBTransaction> m_setVersionTransaction;
 
   bool m_noNewTransactions;
+  bool m_stopped;
 
   EventTargetData m_eventTargetData;
 };
