@@ -199,7 +199,7 @@ void TiledDrawingAreaProxy::waitUntilUpdatesComplete() {
     unsigned pendingUpdateCount;
     static const double tileUpdateTimeout = 10.0;
     OwnPtr<CoreIPC::ArgumentDecoder> arguments =
-        page()->process()->connection()->waitFor(
+        page()->process()->connection()->deprecatedWaitFor(
             DrawingAreaProxyLegacyMessage::TileUpdated, page()->pageID(),
             tileUpdateTimeout);
     if (!arguments)
