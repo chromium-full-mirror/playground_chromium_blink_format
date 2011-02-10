@@ -85,8 +85,8 @@ void TiledDrawingAreaProxy::sizeDidChange() {
   m_isWaitingForDidSetFrameNotification = true;
 
   page->process()->responsivenessTimer()->start();
-  page->process()->deprecatedSend(DrawingAreaLegacyMessage::SetSize,
-                                  page->pageID(), CoreIPC::In(m_size));
+  page->process()->send(DrawingAreaLegacyMessage::SetSize, page->pageID(),
+                        CoreIPC::In(m_size));
 }
 
 void TiledDrawingAreaProxy::setPageIsVisible(bool isVisible) {
@@ -101,14 +101,14 @@ void TiledDrawingAreaProxy::setPageIsVisible(bool isVisible) {
 
   if (!m_isVisible) {
     // Tell the web process that it doesn't need to paint anything for now.
-    page->process()->deprecatedSend(DrawingAreaLegacyMessage::SuspendPainting,
-                                    page->pageID(), CoreIPC::In());
+    page->process()->send(DrawingAreaLegacyMessage::SuspendPainting,
+                          page->pageID(), CoreIPC::In());
     return;
   }
 
   // The page is now visible.
-  page->process()->deprecatedSend(DrawingAreaLegacyMessage::ResumePainting,
-                                  page->pageID(), CoreIPC::In());
+  page->process()->send(DrawingAreaLegacyMessage::ResumePainting,
+                        page->pageID(), CoreIPC::In());
 
   // FIXME: We should request a full repaint here if needed.
 }
@@ -246,9 +246,8 @@ void TiledDrawingAreaProxy::setKeepAndCoverAreaMultipliers(
 void TiledDrawingAreaProxy::takeSnapshot(const IntSize& size,
                                          const IntRect& contentsRect) {
   WebPageProxy* page = this->page();
-  page->process()->deprecatedSend(DrawingAreaLegacyMessage::TakeSnapshot,
-                                  page->pageID(),
-                                  CoreIPC::Out(size, contentsRect));
+  page->process()->send(DrawingAreaLegacyMessage::TakeSnapshot, page->pageID(),
+                        CoreIPC::Out(size, contentsRect));
 }
 
 void TiledDrawingAreaProxy::invalidate(const IntRect& contentsDirtyRect) {
@@ -573,8 +572,8 @@ void TiledDrawingAreaProxy::removeTile(
   if (!tile->hasBackBufferUpdatePending())
     return;
   WebPageProxy* page = this->page();
-  page->process()->deprecatedSend(DrawingAreaLegacyMessage::CancelTileUpdate,
-                                  page->pageID(), CoreIPC::In(tile->ID()));
+  page->process()->send(DrawingAreaLegacyMessage::CancelTileUpdate,
+                        page->pageID(), CoreIPC::In(tile->ID()));
 }
 
 IntRect TiledDrawingAreaProxy::mapToContents(const IntRect& rect) const {
