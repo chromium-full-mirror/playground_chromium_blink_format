@@ -79,4 +79,6 @@ class FindIndicator;
              linkDrag:(BOOL)linkDrag;
 
 - (void)_setDrawingAreaSize:(NSSize)size;
+
+- (void)_didChangeScrollbarsForMainFrame;
 @end

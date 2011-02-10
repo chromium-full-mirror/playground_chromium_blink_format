@@ -1188,6 +1188,8 @@ double WebView::customRepresentationZoomFactor() {
 
 void WebView::setCustomRepresentationZoomFactor(double) {}
 
+void WebView::didChangeScrollbarsForMainFrame() const {}
+
 void WebView::setIsInWindow(bool isInWindow) {
   m_isInWindow = isInWindow;
   m_page->viewStateDidChange(WebPageProxy::ViewIsInWindow);
