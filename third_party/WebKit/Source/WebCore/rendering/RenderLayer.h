@@ -495,6 +495,7 @@ class RenderLayer : public ScrollableArea {
   bool isComposited() const { return false; }
   bool hasCompositedMask() const { return false; }
 #endif
+  virtual bool scrollbarWillRenderIntoCompositingLayer() const;
 
   bool paintsWithTransparency(PaintBehavior paintBehavior) const {
     return isTransparent() &&
@@ -508,7 +509,6 @@ class RenderLayer : public ScrollableArea {
   // The normal operator new is disallowed on all render objects.
   void* operator new(size_t) throw();
 
- private:
   void setNextSibling(RenderLayer* next) { m_next = next; }
   void setPreviousSibling(RenderLayer* prev) { m_previous = prev; }
   void setParent(RenderLayer* parent);
@@ -712,7 +712,6 @@ class RenderLayer : public ScrollableArea {
 
   void updateContentsScale(float);
 
- private:
   friend class RenderLayerBacking;
   friend class RenderLayerCompositor;
   friend class RenderBoxModelObject;

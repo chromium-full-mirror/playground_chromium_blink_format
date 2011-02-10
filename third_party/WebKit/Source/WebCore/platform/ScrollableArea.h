@@ -33,12 +33,9 @@
 namespace WebCore {
 
 class FloatPoint;
+class PlatformGestureEvent;
 class PlatformWheelEvent;
 class ScrollAnimator;
-
-#if ENABLE(GESTURE_EVENTS)
-class PlatformGestureEvent;
-#endif
 
 class ScrollableArea {
  public:
@@ -150,6 +147,8 @@ class ScrollableArea {
   virtual void didCompleteRubberBand(const IntSize&) const {
     ASSERT_NOT_REACHED();
   }
+
+  virtual bool scrollbarWillRenderIntoCompositingLayer() const { return false; }
 
  private:
   // NOTE: Only called from the ScrollAnimator.
