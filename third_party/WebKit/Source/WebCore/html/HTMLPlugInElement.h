@@ -53,6 +53,8 @@ class HTMLPlugInElement : public HTMLFrameOwnerElement {
     m_isCapturingMouseEvents = capturing;
   }
 
+  virtual bool canContainRangeEndPoint() const { return false; }
+
  protected:
   HTMLPlugInElement(const QualifiedName& tagName, Document*);
 

@@ -103,6 +103,8 @@ class WMLSelectElement : public WMLFormControlElement, public SelectElement {
                                  bool shift,
                                  bool fireOnChangeNow = true);
 
+  virtual bool canContainRangeEndPoint() const { return false; }
+
  private:
   virtual void insertedIntoTree(bool);
 
