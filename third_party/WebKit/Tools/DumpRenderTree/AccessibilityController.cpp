@@ -106,6 +106,18 @@ static JSValueRef logScrollingStartEventsCallback(JSContextRef ctx,
   return JSValueMakeUndefined(ctx);
 }
 
+static JSValueRef logAccessibilityEventsCallback(JSContextRef ctx,
+                                                 JSObjectRef,
+                                                 JSObjectRef thisObject,
+                                                 size_t,
+                                                 const JSValueRef[],
+                                                 JSValueRef*) {
+  AccessibilityController* controller =
+      static_cast<AccessibilityController*>(JSObjectGetPrivate(thisObject));
+  controller->setLogAccessibilityEvents(true);
+  return JSValueMakeUndefined(ctx);
+}
+
 static JSValueRef getElementAtPointCallback(JSContextRef context,
                                             JSObjectRef function,
                                             JSObjectRef thisObject,
@@ -132,6 +144,8 @@ JSClassRef AccessibilityController::getJSClass() {
       {"logValueChangeEvents", logValueChangeEventsCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"logScrollingStartEvents", logScrollingStartEventsCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"logAccessibilityEvents", logAccessibilityEventsCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"elementAtPoint", getElementAtPointCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
@@ -169,4 +183,5 @@ void AccessibilityController::resetToConsistentState() {
   setLogFocusEvents(false);
   setLogValueChangeEvents(false);
   setLogScrollingStartEvents(false);
+  setLogAccessibilityEvents(false);
 }

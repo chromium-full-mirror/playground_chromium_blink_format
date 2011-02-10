@@ -225,6 +225,8 @@ void AccessibilityController::setLogScrollingStartEvents(
   ASSERT(m_scrollingStartEventHook);
 }
 
+void AccessibilityController::setLogAccessibilityEvents(bool) {}
+
 static string stringEvent(DWORD event) {
   switch (event) {
     case EVENT_OBJECT_VALUECHANGE:
