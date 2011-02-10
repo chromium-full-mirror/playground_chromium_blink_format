@@ -779,6 +779,14 @@ static void webViewLoadFinished(WebKitWebView* view,
     dump();
 }
 
+static gboolean webViewLoadError(WebKitWebView*,
+                                 WebKitWebFrame*,
+                                 gchar*,
+                                 gpointer,
+                                 gpointer) {
+  return TRUE;  // Return true here to disable the default error page.
+}
+
 static void webViewDocumentLoadFinished(WebKitWebView* view,
                                         WebKitWebFrame* frame,
                                         void*) {
@@ -1077,12 +1085,12 @@ static WebKitWebView* createWebView() {
 
   g_object_connect(
       G_OBJECT(view), "signal::load-started", webViewLoadStarted, 0,
-      "signal::load-finished", webViewLoadFinished, 0,
-      "signal::window-object-cleared", webViewWindowObjectCleared, 0,
-      "signal::console-message", webViewConsoleMessage, 0,
-      "signal::script-alert", webViewScriptAlert, 0, "signal::script-prompt",
-      webViewScriptPrompt, 0, "signal::script-confirm", webViewScriptConfirm, 0,
-      "signal::title-changed", webViewTitleChanged, 0,
+      "signal::load-finished", webViewLoadFinished, 0, "signal::load-error",
+      webViewLoadError, 0, "signal::window-object-cleared",
+      webViewWindowObjectCleared, 0, "signal::console-message",
+      webViewConsoleMessage, 0, "signal::script-alert", webViewScriptAlert, 0,
+      "signal::script-prompt", webViewScriptPrompt, 0, "signal::script-confirm",
+      webViewScriptConfirm, 0, "signal::title-changed", webViewTitleChanged, 0,
       "signal::navigation-policy-decision-requested",
       webViewNavigationPolicyDecisionRequested, 0,
       "signal::status-bar-text-changed", webViewStatusBarTextChanged, 0,
