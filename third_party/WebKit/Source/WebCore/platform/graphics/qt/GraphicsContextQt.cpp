@@ -812,7 +812,6 @@ void GraphicsContext::clipPath(const Path& path, WindRule clipRule) {
 
 void drawFocusRingForPath(QPainter* p,
                           const QPainterPath& path,
-                          int width,
                           const Color& color,
                           bool antiAliasing) {
   const bool antiAlias = p->testRenderHint(QPainter::Antialiasing);
@@ -823,9 +822,8 @@ void drawFocusRingForPath(QPainter* p,
 
   QPen nPen = p->pen();
   nPen.setColor(color);
-  nPen.setWidth(width);
   p->setBrush(Qt::NoBrush);
-  nPen.setStyle(Qt::SolidLine);
+  nPen.setStyle(Qt::DotLine);
 
   p->strokePath(path, nPen);
   p->setBrush(oldBrush);
@@ -835,7 +833,7 @@ void drawFocusRingForPath(QPainter* p,
 }
 
 void GraphicsContext::drawFocusRing(const Path& path,
-                                    int width,
+                                    int /* width */,
                                     int offset,
                                     const Color& color) {
   // FIXME: Use 'offset' for something? http://webkit.org/b/49909
@@ -843,7 +841,7 @@ void GraphicsContext::drawFocusRing(const Path& path,
   if (paintingDisabled() || !color.isValid())
     return;
 
-  drawFocusRingForPath(m_data->p(), path.platformPath(), width, color,
+  drawFocusRingForPath(m_data->p(), path.platformPath(), color,
                        m_data->antiAliasingForRectsAndLines);
 }
 
@@ -878,8 +876,7 @@ void GraphicsContext::drawFocusRing(const Vector<IntRect>& rects,
     tmpPath.addRoundedRect(rect, radius, radius);
     path = path.united(tmpPath);
   }
-
-  drawFocusRingForPath(m_data->p(), path, width, color,
+  drawFocusRingForPath(m_data->p(), path, color,
                        m_data->antiAliasingForRectsAndLines);
 }
 
