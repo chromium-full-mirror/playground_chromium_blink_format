@@ -53,7 +53,7 @@ class CachedScript : public CachedResource {
   virtual void setEncoding(const String&);
   virtual String encoding() const;
   virtual void data(PassRefPtr<SharedBuffer> data, bool allDataReceived);
-  virtual void error(CachedResource::Status);
+  virtual void error(Status);
 
   void checkNotify();
 
