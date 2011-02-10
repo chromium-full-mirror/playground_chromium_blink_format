@@ -357,7 +357,7 @@ void RenderImage::paintAreaElementFocusRing(PaintInfo& paintInfo) {
   // an area within an image, so we don't call RenderTheme::supportsFocusRing
   // here.
 
-  Path path = areaElement->getPath(this);
+  Path path = areaElement->computePath(this);
   if (path.isEmpty())
     return;
 

@@ -777,7 +777,7 @@ IntRect virtualRectForAreaElementAndDirection(HTMLAreaElement* area,
   IntRect rect = virtualRectForDirection(
       direction, rectToAbsoluteCoordinates(
                      area->document()->frame(),
-                     area->getRect(area->imageElement()->renderer())),
+                     area->computeRect(area->imageElement()->renderer())),
       1);
   return rect;
 }

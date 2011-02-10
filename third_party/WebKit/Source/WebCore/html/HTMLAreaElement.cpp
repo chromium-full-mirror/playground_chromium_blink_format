@@ -88,7 +88,7 @@ bool HTMLAreaElement::mapMouseEvent(int x,
   return true;
 }
 
-Path HTMLAreaElement::getPath(RenderObject* obj) const {
+Path HTMLAreaElement::computePath(RenderObject* obj) const {
   if (!obj)
     return Path();
 
@@ -112,8 +112,8 @@ Path HTMLAreaElement::getPath(RenderObject* obj) const {
   return p;
 }
 
-IntRect HTMLAreaElement::getRect(RenderObject* obj) const {
-  return enclosingIntRect(getPath(obj).boundingRect());
+IntRect HTMLAreaElement::computeRect(RenderObject* obj) const {
+  return enclosingIntRect(computePath(obj).boundingRect());
 }
 
 Path HTMLAreaElement::getRegion(const IntSize& size) const {
