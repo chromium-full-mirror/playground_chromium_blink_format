@@ -75,7 +75,6 @@ class MarkedSpace {
   void* allocate(size_t);
 
   void clearMarks();
-  size_t markCount() const;
   void markRoots();
   void reset();
   void sweep();
