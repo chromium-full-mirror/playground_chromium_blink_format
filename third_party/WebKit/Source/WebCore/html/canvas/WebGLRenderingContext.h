@@ -320,6 +320,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                   GC3Denum type,
                   HTMLCanvasElement*,
                   ExceptionCode&);
+#if ENABLE(VIDEO)
   void texImage2D(GC3Denum target,
                   GC3Dint level,
                   GC3Denum internalformat,
@@ -327,6 +328,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                   GC3Denum type,
                   HTMLVideoElement*,
                   ExceptionCode&);
+#endif
 
   void texParameterf(GC3Denum target, GC3Denum pname, GC3Dfloat param);
   void texParameteri(GC3Denum target, GC3Denum pname, GC3Dint param);
@@ -365,6 +367,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                      GC3Denum type,
                      HTMLCanvasElement*,
                      ExceptionCode&);
+#if ENABLE(VIDEO)
   void texSubImage2D(GC3Denum target,
                      GC3Dint level,
                      GC3Dint xoffset,
@@ -373,6 +376,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
                      GC3Denum type,
                      HTMLVideoElement*,
                      ExceptionCode&);
+#endif
 
   void uniform1f(const WebGLUniformLocation* location,
                  GC3Dfloat x,
@@ -604,7 +608,9 @@ class WebGLRenderingContext : public CanvasRenderingContext {
 
   bool validateWebGLObject(WebGLObject*);
 
+#if ENABLE(VIDEO)
   PassRefPtr<Image> videoFrameToImage(HTMLVideoElement*);
+#endif
 
   RefPtr<GraphicsContext3D> m_context;
 

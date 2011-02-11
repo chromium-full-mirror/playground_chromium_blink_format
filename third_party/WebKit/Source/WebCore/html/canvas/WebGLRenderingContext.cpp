@@ -3247,6 +3247,7 @@ void WebGLRenderingContext::texImage2D(GC3Denum target,
                  ec);
 }
 
+#if ENABLE(VIDEO)
 PassRefPtr<Image> WebGLRenderingContext::videoFrameToImage(
     HTMLVideoElement* video) {
   if (!video || !video->videoWidth() || !video->videoHeight()) {
@@ -3282,6 +3283,7 @@ void WebGLRenderingContext::texImage2D(GC3Denum target,
   texImage2DImpl(target, level, internalformat, format, type, image.get(),
                  m_unpackFlipY, m_unpackPremultiplyAlpha, ec);
 }
+#endif
 
 void WebGLRenderingContext::texParameter(GC3Denum target,
                                          GC3Denum pname,
@@ -3492,6 +3494,7 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
                     m_unpackPremultiplyAlpha, ec);
 }
 
+#if ENABLE(VIDEO)
 void WebGLRenderingContext::texSubImage2D(GC3Denum target,
                                           GC3Dint level,
                                           GC3Dint xoffset,
@@ -3509,6 +3512,7 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
   texSubImage2DImpl(target, level, xoffset, yoffset, format, type, image.get(),
                     m_unpackFlipY, m_unpackPremultiplyAlpha, ec);
 }
+#endif
 
 void WebGLRenderingContext::uniform1f(const WebGLUniformLocation* location,
                                       GC3Dfloat x,
