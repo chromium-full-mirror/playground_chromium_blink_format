@@ -35,6 +35,7 @@ class SourceProviderCache {
   SourceProviderCache() : m_contentByteSize(0) {}
   ~SourceProviderCache();
 
+  void clear();
   unsigned byteSize() const;
   void add(int sourcePosition,
            PassOwnPtr<SourceProviderCacheItem>,

@@ -31,7 +31,13 @@
 namespace JSC {
 
 SourceProviderCache::~SourceProviderCache() {
+  clear();
+}
+
+void SourceProviderCache::clear() {
   deleteAllValues(m_map);
+  m_map.clear();
+  m_contentByteSize = 0;
 }
 
 unsigned SourceProviderCache::byteSize() const {
