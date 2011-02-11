@@ -62,6 +62,8 @@ class WebPopupMenuProxy : public RefCounted<WebPopupMenuProxy> {
                              int32_t selectedIndex) = 0;
   virtual void hidePopupMenu() = 0;
 
+  void invalidate() { m_client = 0; }
+
  protected:
   WebPopupMenuProxy(Client* client) : m_client(client) {}
 
