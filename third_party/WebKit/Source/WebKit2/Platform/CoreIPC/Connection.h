@@ -31,7 +31,6 @@
 #include "ArgumentDecoder.h"
 #include "ArgumentEncoder.h"
 #include "Arguments.h"
-#include "BinarySemaphore.h"
 #include "MessageID.h"
 #include "WorkQueue.h"
 #include <wtf/HashMap.h>
@@ -282,8 +281,6 @@ class Connection : public ThreadSafeShared<Connection> {
       return reply.release();
     }
   };
-
-  BinarySemaphore m_waitForSyncReplySemaphore;
 
   class SyncMessageState;
   friend class SyncMessageState;
