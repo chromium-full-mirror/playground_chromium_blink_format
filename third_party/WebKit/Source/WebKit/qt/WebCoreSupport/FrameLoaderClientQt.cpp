@@ -1616,7 +1616,7 @@ PassRefPtr<Widget> FrameLoaderClientQt::createPlugin(
         if (wmodeIndex == -1) {
           params.append("wmode");
           values.append("opaque");
-        } else
+        } else if (equalIgnoringCase(values[wmodeIndex], "window"))
           values[wmodeIndex] = "opaque";
       }
 #endif
