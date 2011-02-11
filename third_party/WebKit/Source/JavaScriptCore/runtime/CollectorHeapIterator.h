@@ -53,12 +53,6 @@ class LiveObjectIterator : public CollectorHeapIterator {
   LiveObjectIterator& operator++();
 };
 
-class DeadObjectIterator : public CollectorHeapIterator {
- public:
-  DeadObjectIterator(CollectorHeap&, size_t startBlock, size_t startCell = 0);
-  DeadObjectIterator& operator++();
-};
-
 inline CollectorHeapIterator::CollectorHeapIterator(CollectorHeap& heap,
                                                     size_t startBlock,
                                                     size_t startCell)
@@ -104,21 +98,6 @@ inline LiveObjectIterator& LiveObjectIterator::operator++() {
   do {
     advance();
   } while (isValid() && !isLive());
-  return *this;
-}
-
-inline DeadObjectIterator::DeadObjectIterator(CollectorHeap& heap,
-                                              size_t startBlock,
-                                              size_t startCell)
-    : CollectorHeapIterator(heap, startBlock, startCell) {
-  if (isValid() && isLive())
-    ++(*this);
-}
-
-inline DeadObjectIterator& DeadObjectIterator::operator++() {
-  do {
-    advance();
-  } while (isValid() && isLive());
   return *this;
 }
 
