@@ -231,7 +231,6 @@ class HTMLTreeBuilder {
                            FragmentScriptingPermission);
     ~FragmentParsingContext();
 
-    Document* document() const;
     DocumentFragment* fragment() const { return m_fragment; }
     Element* contextElement() const {
       ASSERT(m_fragment);
@@ -245,7 +244,6 @@ class HTMLTreeBuilder {
     void finished();
 
    private:
-    RefPtr<Document> m_dummyDocumentForFragmentParsing;
     DocumentFragment* m_fragment;
     Element* m_contextElement;
 

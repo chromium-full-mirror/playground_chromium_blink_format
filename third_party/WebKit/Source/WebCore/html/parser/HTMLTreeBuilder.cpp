@@ -250,7 +250,7 @@ HTMLTreeBuilder::HTMLTreeBuilder(HTMLDocumentParser* parser,
                                  bool usePreHTML5ParserQuirks)
     : m_framesetOk(true),
       m_document(document),
-      m_tree(document, FragmentScriptingAllowed, false),
+      m_tree(document),
       m_reportErrors(reportErrors),
       m_isPaused(false),
       m_insertionMode(InitialMode),
@@ -271,8 +271,8 @@ HTMLTreeBuilder::HTMLTreeBuilder(
     bool usePreHTML5ParserQuirks)
     : m_framesetOk(true),
       m_fragmentContext(fragment, contextElement, scriptingPermission),
-      m_document(m_fragmentContext.document()),
-      m_tree(m_document, scriptingPermission, true),
+      m_document(fragment->document()),
+      m_tree(fragment, scriptingPermission),
       m_reportErrors(false)  // FIXME: Why not report errors in fragments?
       ,
       m_isPaused(false),
@@ -286,8 +286,6 @@ HTMLTreeBuilder::HTMLTreeBuilder(
   if (contextElement) {
     // Steps 4.2-4.6 of the HTML5 Fragment Case parsing algorithm:
     // http://www.whatwg.org/specs/web-apps/current-work/multipage/the-end.html#fragment-case
-    m_document->setCompatibilityMode(
-        contextElement->document()->compatibilityMode());
     processFakeStartTag(htmlTag);
     resetInsertionModeAppropriately();
     m_tree.setForm(closestFormAncestor(contextElement));
@@ -314,26 +312,22 @@ HTMLTreeBuilder::FragmentParsingContext::FragmentParsingContext(
     DocumentFragment* fragment,
     Element* contextElement,
     FragmentScriptingPermission scriptingPermission)
-    : m_dummyDocumentForFragmentParsing(
-          HTMLDocument::create(0, KURL(), fragment->document()->baseURI())),
-      m_fragment(fragment),
+    : m_fragment(fragment),
       m_contextElement(contextElement),
       m_scriptingPermission(scriptingPermission) {
-  m_dummyDocumentForFragmentParsing->setCompatibilityMode(
-      fragment->document()->compatibilityMode());
-}
-
-Document* HTMLTreeBuilder::FragmentParsingContext::document() const {
-  ASSERT(m_fragment);
-  return m_dummyDocumentForFragmentParsing.get();
+  ASSERT(!fragment->hasChildNodes());
 }
 
 void HTMLTreeBuilder::FragmentParsingContext::finished() {
-  // Populate the DocumentFragment with the parsed content now that we're done.
-  ContainerNode* root = m_dummyDocumentForFragmentParsing.get();
-  if (m_contextElement)
-    root = m_dummyDocumentForFragmentParsing->documentElement();
-  m_fragment->takeAllChildrenFrom(root);
+  if (!m_contextElement)
+    return;
+
+  // The HTML5 spec says to return the children of the fragment's document
+  // element when there is a context element (10.4.7).
+  RefPtr<ContainerNode> documentElement = m_fragment->firstElementChild();
+  m_fragment->removeChildren();
+  ASSERT(documentElement);
+  m_fragment->takeAllChildrenFrom(documentElement.get());
 }
 
 HTMLTreeBuilder::FragmentParsingContext::~FragmentParsingContext() {}
