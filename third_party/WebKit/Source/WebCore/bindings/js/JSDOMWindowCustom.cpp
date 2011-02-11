@@ -567,10 +567,6 @@ void JSDOMWindow::setLocation(ExecState* exec, JSValue value) {
                       firstDOMWindow(exec));
 }
 
-JSValue JSDOMWindow::crypto(ExecState*) const {
-  return jsUndefined();
-}
-
 JSValue JSDOMWindow::event(ExecState* exec) const {
   Event* event = currentEvent();
   if (!event)
