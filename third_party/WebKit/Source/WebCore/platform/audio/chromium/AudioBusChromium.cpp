@@ -48,7 +48,7 @@ PassOwnPtr<AudioBus> createBusFromInMemoryAudioFile(const void* data,
                                                     double sampleRate) {
   OwnPtr<AudioBus> audioBus = PlatformBridge::decodeAudioFileData(
       static_cast<const char*>(data), dataSize, sampleRate);
-  if (audioBus->numberOfChannels() == 2 && mixToMono) {
+  if (audioBus.get() && audioBus->numberOfChannels() == 2 && mixToMono) {
     OwnPtr<AudioBus> monoAudioBus =
         adoptPtr(new AudioBus(1, audioBus->length()));
 
