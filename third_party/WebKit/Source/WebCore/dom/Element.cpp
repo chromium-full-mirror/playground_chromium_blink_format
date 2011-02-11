@@ -1323,10 +1323,19 @@ void Element::childrenChanged(bool changedByParser,
                                 afterChange, childCountDelta);
 }
 
+void Element::beginParsingChildren() {
+  clearIsParsingChildrenFinished();
+  CSSStyleSelector* styleSelector = document()->styleSelectorIfExists();
+  if (styleSelector && attached())
+    styleSelector->pushParent(this);
+}
+
 void Element::finishParsingChildren() {
   ContainerNode::finishParsingChildren();
   setIsParsingChildrenFinished();
   checkForSiblingStyleChanges(this, renderStyle(), true, lastChild(), 0, 0);
+  if (CSSStyleSelector* styleSelector = document()->styleSelectorIfExists())
+    styleSelector->popParent(this);
 }
 
 void Element::dispatchAttrRemovalEvent(Attribute*) {
