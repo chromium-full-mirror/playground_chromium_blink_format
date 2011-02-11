@@ -81,7 +81,7 @@ void DefaultGCActivityCallback::commonConstructor(Heap* heap,
                                                   CFRunLoopRef runLoop) {
   d = adoptPtr(new DefaultGCActivityCallbackPlatformData);
 
-  memset(&d->context, '0', sizeof(CFRunLoopTimerContext));
+  memset(&d->context, 0, sizeof(CFRunLoopTimerContext));
   d->context.info = heap;
   d->runLoop = runLoop;
   d->timer.adoptCF(CFRunLoopTimerCreate(
