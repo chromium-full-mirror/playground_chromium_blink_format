@@ -50,7 +50,6 @@ class InspectorDatabaseResource : public RefCounted<InspectorDatabaseResource> {
       const String& version);
 
   void bind(InspectorFrontend* frontend);
-  void unbind();
   Database* database() { return m_database.get(); }
   long id() const { return m_id; }
 
@@ -65,7 +64,6 @@ class InspectorDatabaseResource : public RefCounted<InspectorDatabaseResource> {
   String m_domain;
   String m_name;
   String m_version;
-  bool m_scriptObjectCreated;
 };
 
 }  // namespace WebCore

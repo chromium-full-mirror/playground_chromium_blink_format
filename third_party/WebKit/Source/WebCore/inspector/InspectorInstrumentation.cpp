@@ -582,20 +582,19 @@ void InspectorInstrumentation::scriptImportedImpl(
     resourceAgent->setInitialContent(identifier, sourceString, "Script");
 }
 
-void InspectorInstrumentation::mainResourceFiredLoadEventImpl(
+void InspectorInstrumentation::domContentLoadedEventFiredImpl(
     InspectorAgent* inspectorAgent,
     Frame* frame,
     const KURL& url) {
-  inspectorAgent->mainResourceFiredLoadEvent(frame->loader()->documentLoader(),
+  inspectorAgent->domContentLoadedEventFired(frame->loader()->documentLoader(),
                                              url);
 }
 
-void InspectorInstrumentation::mainResourceFiredDOMContentEventImpl(
+void InspectorInstrumentation::loadEventFiredImpl(
     InspectorAgent* inspectorAgent,
     Frame* frame,
     const KURL& url) {
-  inspectorAgent->mainResourceFiredDOMContentEvent(
-      frame->loader()->documentLoader(), url);
+  inspectorAgent->loadEventFired(frame->loader()->documentLoader(), url);
 }
 
 void InspectorInstrumentation::frameDetachedFromParentImpl(

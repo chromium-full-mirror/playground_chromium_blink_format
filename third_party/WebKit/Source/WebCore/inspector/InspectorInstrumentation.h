@@ -170,8 +170,8 @@ class InspectorInstrumentation {
   static void scriptImported(ScriptExecutionContext*,
                              unsigned long identifier,
                              const String& sourceString);
-  static void mainResourceFiredLoadEvent(Frame*, const KURL&);
-  static void mainResourceFiredDOMContentEvent(Frame*, const KURL&);
+  static void domContentLoadedEventFired(Frame*, const KURL&);
+  static void loadEventFired(Frame*, const KURL&);
   static void frameDetachedFromParent(Frame*);
   static void didCommitLoad(Frame*, DocumentLoader*);
 
@@ -394,12 +394,10 @@ class InspectorInstrumentation {
   static void scriptImportedImpl(InspectorAgent*,
                                  unsigned long identifier,
                                  const String& sourceString);
-  static void mainResourceFiredLoadEventImpl(InspectorAgent*,
+  static void domContentLoadedEventFiredImpl(InspectorAgent*,
                                              Frame*,
                                              const KURL&);
-  static void mainResourceFiredDOMContentEventImpl(InspectorAgent*,
-                                                   Frame*,
-                                                   const KURL&);
+  static void loadEventFiredImpl(InspectorAgent*, Frame*, const KURL&);
   static void frameDetachedFromParentImpl(InspectorAgent*, Frame*);
   static void didCommitLoadImpl(InspectorAgent*, DocumentLoader*);
 
@@ -1001,23 +999,22 @@ inline void InspectorInstrumentation::scriptImported(
 #endif
 }
 
-inline void InspectorInstrumentation::mainResourceFiredLoadEvent(
+inline void InspectorInstrumentation::domContentLoadedEventFired(
     Frame* frame,
     const KURL& url) {
 #if ENABLE(INSPECTOR)
   if (InspectorAgent* inspectorAgent =
           inspectorAgentWithFrontendForFrame(frame))
-    mainResourceFiredLoadEventImpl(inspectorAgent, frame, url);
+    domContentLoadedEventFiredImpl(inspectorAgent, frame, url);
 #endif
 }
 
-inline void InspectorInstrumentation::mainResourceFiredDOMContentEvent(
-    Frame* frame,
-    const KURL& url) {
+inline void InspectorInstrumentation::loadEventFired(Frame* frame,
+                                                     const KURL& url) {
 #if ENABLE(INSPECTOR)
   if (InspectorAgent* inspectorAgent =
           inspectorAgentWithFrontendForFrame(frame))
-    mainResourceFiredDOMContentEventImpl(inspectorAgent, frame, url);
+    loadEventFiredImpl(inspectorAgent, frame, url);
 #endif
 }
 

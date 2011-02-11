@@ -30,8 +30,8 @@
 #define InspectorDOMStorageAgent_h
 
 #include "PlatformString.h"
-#include "wtf/HashMap.h"
-#include "wtf/PassRefPtr.h"
+#include <wtf/HashMap.h>
+#include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
 
@@ -40,15 +40,15 @@ class InspectorDOMStorageResource;
 class InspectorFrontend;
 class Storage;
 
-class InspectorDOMStorageAgent : public RefCounted<InspectorDOMStorageAgent> {
+class InspectorDOMStorageAgent {
  public:
   typedef HashMap<int, RefPtr<InspectorDOMStorageResource>>
       DOMStorageResourcesMap;
 
-  static PassRefPtr<InspectorDOMStorageAgent> create(
+  static PassOwnPtr<InspectorDOMStorageAgent> create(
       DOMStorageResourcesMap* domStorageResources,
       InspectorFrontend* frontend) {
-    return adoptRef(
+    return adoptPtr(
         new InspectorDOMStorageAgent(domStorageResources, frontend));
   }
 
@@ -64,8 +64,6 @@ class InspectorDOMStorageAgent : public RefCounted<InspectorDOMStorageAgent> {
 
   // Called from the injected script.
   void selectDOMStorage(Storage* storage);
-
-  InspectorFrontend* frontend() { return m_frontend; }
 
  private:
   InspectorDOMStorageAgent(DOMStorageResourcesMap*, InspectorFrontend*);

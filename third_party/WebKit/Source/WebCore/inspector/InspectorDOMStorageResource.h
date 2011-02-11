@@ -53,6 +53,7 @@ class InspectorDOMStorageResource : public EventListener {
     return adoptRef(
         new InspectorDOMStorageResource(domStorage, isLocalStorage, frame));
   }
+
   static const InspectorDOMStorageResource* cast(
       const EventListener* listener) {
     return listener->type() == InspectorDOMStorageResourceType
