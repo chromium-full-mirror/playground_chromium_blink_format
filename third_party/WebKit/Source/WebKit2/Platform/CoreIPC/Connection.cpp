@@ -119,6 +119,7 @@ Connection::Connection(Identifier identifier,
       m_clientRunLoop(clientRunLoop),
       m_inDispatchMessageCount(0),
       m_didReceiveInvalidMessage(false),
+      m_syncMessageState(SyncMessageState::getOrCreate(clientRunLoop)),
       m_shouldWaitForSyncReplies(true) {
   ASSERT(m_client);
 
