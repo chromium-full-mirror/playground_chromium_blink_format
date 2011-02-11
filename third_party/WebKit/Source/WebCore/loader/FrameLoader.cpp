@@ -181,7 +181,6 @@ FrameLoader::FrameLoader(Frame* frame, FrameLoaderClient* client)
       m_policyChecker(frame),
       m_history(frame),
       m_notifer(frame),
-      m_writer(frame),
       m_subframeLoader(frame),
       m_state(FrameStateCommittedPage),
       m_loadType(FrameLoadTypeStandard),
@@ -239,8 +238,8 @@ void FrameLoader::init() {
   m_provisionalDocumentLoader->setResponse(
       ResourceResponse(KURL(), "text/html", 0, String(), String()));
   m_provisionalDocumentLoader->finishedLoading();
-  writer()->begin(KURL(), false);
-  writer()->end();
+  m_documentLoader->writer()->begin(KURL(), false);
+  m_documentLoader->writer()->end();
   m_frame->document()->cancelParsing();
   m_stateMachine.advanceTo(
       FrameLoaderStateMachine::DisplayingInitialEmptyDocument);
@@ -647,7 +646,6 @@ void FrameLoader::clear(bool clearWindowProperties,
   // Do not drop the document before the ScriptController and view are cleared
   // as some destructors might still try to access the document.
   m_frame->setDocument(0);
-  writer()->clear();
 
   m_subframeLoader.clear();
 
@@ -666,8 +664,8 @@ void FrameLoader::clear(bool clearWindowProperties,
 }
 
 void FrameLoader::receivedFirstData() {
-  writer()->begin(m_workingURL, false);
-  writer()->setDocumentWasLoadedAsPartOfNavigation();
+  activeDocumentLoader()->writer()->begin(m_workingURL, false);
+  activeDocumentLoader()->writer()->setDocumentWasLoadedAsPartOfNavigation();
 
   dispatchDidCommitLoad();
   dispatchDidClearWindowObjectsInAllWorlds();
@@ -2261,7 +2259,7 @@ void FrameLoader::transitionToCommitted(PassRefPtr<CachedPage> cachedPage) {
       ASSERT_NOT_REACHED();
   }
 
-  writer()->setMIMEType(dl->responseMIMEType());
+  m_documentLoader->writer()->setMIMEType(dl->responseMIMEType());
 
   // Tell the client we've committed this URL.
   ASSERT(m_frame->view());
@@ -2414,8 +2412,6 @@ void FrameLoader::open(CachedFrameBase& cachedFrame) {
   m_frame->domWindow()->setURL(document->url());
   m_frame->domWindow()->setSecurityOrigin(document->securityOrigin());
 
-  writer()->setDecoder(document->decoder());
-
   updateFirstPartyForCookies();
 
   cachedFrame.restore();
@@ -2487,7 +2483,7 @@ void FrameLoader::finishedLoadingDocument(DocumentLoader* loader) {
   ArchiveResource* mainResource = archive->mainResource();
   loader->setParsedArchiveData(mainResource->data());
 
-  writer()->setMIMEType(mainResource->mimeType());
+  loader->writer()->setMIMEType(mainResource->mimeType());
 
   closeURL();
   didOpenURL(mainResource->url());
@@ -2495,10 +2491,11 @@ void FrameLoader::finishedLoadingDocument(DocumentLoader* loader) {
   ASSERT(m_frame->document());
   String userChosenEncoding = documentLoader()->overrideEncoding();
   bool encodingIsUserChosen = !userChosenEncoding.isNull();
-  writer()->setEncoding(
+  loader->writer()->setEncoding(
       encodingIsUserChosen ? userChosenEncoding : mainResource->textEncoding(),
       encodingIsUserChosen);
-  writer()->addData(mainResource->data()->data(), mainResource->data()->size());
+  loader->writer()->addData(mainResource->data()->data(),
+                            mainResource->data()->size());
 }
 
 bool FrameLoader::isReplacing() const {
@@ -2944,7 +2941,7 @@ void FrameLoader::addExtraFieldsToRequest(ResourceRequest& request,
   // because this methods asks decoder, which uses ISO-8859-1.
   Settings* settings = m_frame->settings();
   request.setResponseContentDispositionEncodingFallbackArray(
-      "UTF-8", writer()->deprecatedFrameEncoding(),
+      "UTF-8", activeDocumentLoader()->writer()->deprecatedFrameEncoding(),
       settings ? settings->defaultTextEncodingName() : String());
 }
 
