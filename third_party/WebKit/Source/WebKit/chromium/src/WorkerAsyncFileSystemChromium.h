@@ -53,10 +53,11 @@ class WorkerContext;
 class WorkerAsyncFileSystemChromium : public AsyncFileSystem {
  public:
   static PassOwnPtr<AsyncFileSystem> create(ScriptExecutionContext* context,
+                                            AsyncFileSystem::Type type,
                                             const String& rootPath,
                                             bool synchronous) {
-    return adoptPtr(
-        new WorkerAsyncFileSystemChromium(context, rootPath, synchronous));
+    return adoptPtr(new WorkerAsyncFileSystemChromium(context, type, rootPath,
+                                                      synchronous));
   }
 
   virtual ~WorkerAsyncFileSystemChromium();
@@ -93,6 +94,7 @@ class WorkerAsyncFileSystemChromium : public AsyncFileSystem {
 
  private:
   WorkerAsyncFileSystemChromium(ScriptExecutionContext*,
+                                AsyncFileSystem::Type,
                                 const String& rootPath,
                                 bool synchronous);
 

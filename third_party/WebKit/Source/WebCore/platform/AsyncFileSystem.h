@@ -68,7 +68,7 @@ class AsyncFileSystem {
 
   // Creates and returns a new platform-specific AsyncFileSystem instance if the
   // platform has its own implementation.
-  static PassOwnPtr<AsyncFileSystem> create(const String& rootPath);
+  static PassOwnPtr<AsyncFileSystem> create(Type, const String& rootPath);
 
   // Opens a new file system. The create parameter specifies whether or not to
   // create the path if it does not already exists.
@@ -171,10 +171,13 @@ class AsyncFileSystem {
   // Getter for this file system's root path.
   String root() const { return m_platformRootPath; }
 
- protected:
-  AsyncFileSystem(const String& platformRootPath)
-      : m_platformRootPath(platformRootPath) {}
+  Type type() const { return m_type; }
 
+ protected:
+  AsyncFileSystem(Type type, const String& platformRootPath)
+      : m_type(type), m_platformRootPath(platformRootPath) {}
+
+  Type m_type;
   String m_platformRootPath;
 };
 

@@ -36,8 +36,9 @@
 #include "AsyncFileSystemChromium.h"
 #include "FileMetadata.h"
 #include "ScriptExecutionContext.h"
-#include "WebFileSystemEntry.h"
 #include "WebFileInfo.h"
+#include "WebFileSystem.h"
+#include "WebFileSystemEntry.h"
 #include "WebString.h"
 #include "WorkerAsyncFileSystemChromium.h"
 #include <wtf/Vector.h>
@@ -48,9 +49,13 @@ namespace WebKit {
 
 WebFileSystemCallbacksImpl::WebFileSystemCallbacksImpl(
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks,
+    AsyncFileSystem::Type type,
     WebCore::ScriptExecutionContext* context,
     bool synchronous)
-    : m_callbacks(callbacks), m_context(context), m_synchronous(synchronous) {
+    : m_callbacks(callbacks),
+      m_type(type),
+      m_context(context),
+      m_synchronous(synchronous) {
   ASSERT(m_callbacks);
 }
 
@@ -83,10 +88,12 @@ void WebFileSystemCallbacksImpl::didReadDirectory(
 void WebFileSystemCallbacksImpl::didOpenFileSystem(const WebString& name,
                                                    const WebString& path) {
   if (m_context && m_context->isWorkerContext())
-    m_callbacks->didOpenFileSystem(name, WorkerAsyncFileSystemChromium::create(
-                                             m_context, path, m_synchronous));
+    m_callbacks->didOpenFileSystem(
+        name, WorkerAsyncFileSystemChromium::create(m_context, m_type, path,
+                                                    m_synchronous));
   else
-    m_callbacks->didOpenFileSystem(name, AsyncFileSystemChromium::create(path));
+    m_callbacks->didOpenFileSystem(
+        name, AsyncFileSystemChromium::create(m_type, path));
   delete this;
 }
 

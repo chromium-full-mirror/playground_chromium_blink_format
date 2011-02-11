@@ -67,7 +67,7 @@ void LocalFileSystem::readFileSystem(
   WebFrameImpl* webFrame = WebFrameImpl::fromFrame(document->frame());
   webFrame->client()->openFileSystem(
       webFrame, static_cast<WebFileSystem::Type>(type), size, false,
-      new WebFileSystemCallbacksImpl(callbacks));
+      new WebFileSystemCallbacksImpl(callbacks, type));
 }
 
 void LocalFileSystem::requestFileSystem(
@@ -82,7 +82,7 @@ void LocalFileSystem::requestFileSystem(
     WebFrameImpl* webFrame = WebFrameImpl::fromFrame(document->frame());
     webFrame->client()->openFileSystem(
         webFrame, static_cast<WebFileSystem::Type>(type), size, true,
-        new WebFileSystemCallbacksImpl(callbacks));
+        new WebFileSystemCallbacksImpl(callbacks, type));
   } else {
     WorkerContext* workerContext = static_cast<WorkerContext*>(context);
     WorkerLoaderProxy* workerLoaderProxy =
@@ -90,7 +90,7 @@ void LocalFileSystem::requestFileSystem(
     WebWorkerBase* webWorker = static_cast<WebWorkerBase*>(workerLoaderProxy);
     webWorker->openFileSystem(
         static_cast<WebFileSystem::Type>(type), size,
-        new WebFileSystemCallbacksImpl(callbacks, context, synchronous),
+        new WebFileSystemCallbacksImpl(callbacks, type, context, synchronous),
         synchronous);
   }
 }

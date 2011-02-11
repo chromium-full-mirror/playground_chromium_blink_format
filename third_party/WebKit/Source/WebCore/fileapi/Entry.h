@@ -68,7 +68,7 @@ class Entry : public EntryBase {
   void getParent(PassRefPtr<EntryCallback> successCallback = 0,
                  PassRefPtr<ErrorCallback> errorCallback = 0) const;
 
-  String toURI(const String& mimeType = String());
+  String toURI();
 
  protected:
   Entry(PassRefPtr<DOMFileSystemBase>, const String& fullPath);

@@ -46,8 +46,9 @@ class AsyncFileSystemCallbacks;
 
 class AsyncFileSystemChromium : public AsyncFileSystem {
  public:
-  static PassOwnPtr<AsyncFileSystem> create(const String& rootPath) {
-    return adoptPtr(new AsyncFileSystemChromium(rootPath));
+  static PassOwnPtr<AsyncFileSystem> create(AsyncFileSystem::Type type,
+                                            const String& rootPath) {
+    return adoptPtr(new AsyncFileSystemChromium(type, rootPath));
   }
 
   virtual ~AsyncFileSystemChromium();
@@ -80,7 +81,7 @@ class AsyncFileSystemChromium : public AsyncFileSystem {
                             PassOwnPtr<AsyncFileSystemCallbacks>);
 
  private:
-  explicit AsyncFileSystemChromium(const String& rootPath);
+  AsyncFileSystemChromium(AsyncFileSystem::Type, const String& rootPath);
   WebKit::WebFileSystem* m_webFileSystem;
 };
 
