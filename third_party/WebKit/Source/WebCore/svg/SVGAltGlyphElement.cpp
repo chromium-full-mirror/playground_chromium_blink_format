@@ -63,7 +63,7 @@ void SVGAltGlyphElement::fillAttributeToPropertyTypeMap() {
   AttributeToPropertyTypeMap& attributeToPropertyTypeMap =
       this->attributeToPropertyTypeMap();
 
-  SVGTextPositioningElement::fillAttributeToPropertyTypeMap(
+  SVGTextPositioningElement::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap);
   attributeToPropertyTypeMap.set(XLinkNames::hrefAttr, AnimatedString);
 }

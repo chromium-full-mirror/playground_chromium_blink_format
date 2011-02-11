@@ -179,7 +179,7 @@ void SVGImageElement::fillAttributeToPropertyTypeMap() {
   AttributeToPropertyTypeMap& attributeToPropertyTypeMap =
       this->attributeToPropertyTypeMap();
 
-  SVGStyledTransformableElement::fillAttributeToPropertyTypeMap(
+  SVGStyledTransformableElement::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap);
   attributeToPropertyTypeMap.set(SVGNames::xAttr, AnimatedLength);
   attributeToPropertyTypeMap.set(SVGNames::yAttr, AnimatedLength);

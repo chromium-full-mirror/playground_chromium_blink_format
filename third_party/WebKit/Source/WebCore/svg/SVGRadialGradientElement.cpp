@@ -136,7 +136,7 @@ void SVGRadialGradientElement::fillAttributeToPropertyTypeMap() {
   AttributeToPropertyTypeMap& attributeToPropertyTypeMap =
       this->attributeToPropertyTypeMap();
 
-  SVGGradientElement::fillAttributeToPropertyTypeMap(
+  SVGGradientElement::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap);
   attributeToPropertyTypeMap.set(SVGNames::cxAttr, AnimatedLength);
   attributeToPropertyTypeMap.set(SVGNames::cyAttr, AnimatedLength);

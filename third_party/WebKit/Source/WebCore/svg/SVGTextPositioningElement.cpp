@@ -164,9 +164,9 @@ void SVGTextPositioningElement::synchronizeProperty(
     synchronizeRotate();
 }
 
-void SVGTextPositioningElement::fillAttributeToPropertyTypeMap(
+void SVGTextPositioningElement::fillPassedAttributeToPropertyTypeMap(
     AttributeToPropertyTypeMap& attributeToPropertyTypeMap) {
-  SVGTextContentElement::fillAttributeToPropertyTypeMap(
+  SVGTextContentElement::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap);
 
   attributeToPropertyTypeMap.set(SVGNames::xAttr, AnimatedNumberList);

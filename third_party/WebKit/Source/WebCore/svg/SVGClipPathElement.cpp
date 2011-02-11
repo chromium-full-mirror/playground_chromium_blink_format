@@ -115,7 +115,7 @@ void SVGClipPathElement::fillAttributeToPropertyTypeMap() {
   AttributeToPropertyTypeMap& attributeToPropertyTypeMap =
       this->attributeToPropertyTypeMap();
 
-  SVGStyledTransformableElement::fillAttributeToPropertyTypeMap(
+  SVGStyledTransformableElement::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap);
   attributeToPropertyTypeMap.set(SVGNames::clipPathUnitsAttr,
                                  AnimatedEnumeration);

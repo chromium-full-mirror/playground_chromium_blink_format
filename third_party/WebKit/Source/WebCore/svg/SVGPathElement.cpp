@@ -348,7 +348,7 @@ void SVGPathElement::fillAttributeToPropertyTypeMap() {
   AttributeToPropertyTypeMap& attributeToPropertyTypeMap =
       this->attributeToPropertyTypeMap();
 
-  SVGStyledTransformableElement::fillAttributeToPropertyTypeMap(
+  SVGStyledTransformableElement::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap);
   attributeToPropertyTypeMap.set(SVGNames::dAttr, AnimatedPath);
   attributeToPropertyTypeMap.set(SVGNames::pathLengthAttr, AnimatedNumber);

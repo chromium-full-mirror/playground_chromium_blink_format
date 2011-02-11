@@ -126,7 +126,7 @@ void SVGTextPathElement::fillAttributeToPropertyTypeMap() {
   AttributeToPropertyTypeMap& attributeToPropertyTypeMap =
       this->attributeToPropertyTypeMap();
 
-  SVGTextContentElement::fillAttributeToPropertyTypeMap(
+  SVGTextContentElement::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap);
   attributeToPropertyTypeMap.set(SVGNames::startOffsetAttr, AnimatedLength);
   attributeToPropertyTypeMap.set(SVGNames::methodAttr, AnimatedEnumeration);

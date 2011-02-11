@@ -202,7 +202,7 @@ AttributeToPropertyTypeMap& SVGFontElement::attributeToPropertyTypeMap() {
 }
 
 void SVGFontElement::fillAttributeToPropertyTypeMap() {
-  SVGStyledElement::fillAttributeToPropertyTypeMap(
+  SVGStyledElement::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap());
 }
 }

@@ -146,7 +146,7 @@ void SVGLineElement::fillAttributeToPropertyTypeMap() {
   AttributeToPropertyTypeMap& attributeToPropertyTypeMap =
       this->attributeToPropertyTypeMap();
 
-  SVGStyledTransformableElement::fillAttributeToPropertyTypeMap(
+  SVGStyledTransformableElement::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap);
   attributeToPropertyTypeMap.set(SVGNames::x1Attr, AnimatedLength);
   attributeToPropertyTypeMap.set(SVGNames::y1Attr, AnimatedLength);

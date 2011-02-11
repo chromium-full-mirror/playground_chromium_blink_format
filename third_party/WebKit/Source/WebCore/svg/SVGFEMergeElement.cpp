@@ -68,7 +68,7 @@ AttributeToPropertyTypeMap& SVGFEMergeElement::attributeToPropertyTypeMap() {
 }
 
 void SVGFEMergeElement::fillAttributeToPropertyTypeMap() {
-  SVGFilterPrimitiveStandardAttributes::fillAttributeToPropertyTypeMap(
+  SVGFilterPrimitiveStandardAttributes::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap());
 }
 }

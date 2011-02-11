@@ -43,7 +43,7 @@ SVGMissingGlyphElement::attributeToPropertyTypeMap() {
 }
 
 void SVGMissingGlyphElement::fillAttributeToPropertyTypeMap() {
-  SVGStyledElement::fillAttributeToPropertyTypeMap(
+  SVGStyledElement::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap());
 }
 }

@@ -93,7 +93,7 @@ void SVGFEOffsetElement::fillAttributeToPropertyTypeMap() {
   AttributeToPropertyTypeMap& attributeToPropertyTypeMap =
       this->attributeToPropertyTypeMap();
 
-  SVGFilterPrimitiveStandardAttributes::fillAttributeToPropertyTypeMap(
+  SVGFilterPrimitiveStandardAttributes::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap);
   attributeToPropertyTypeMap.set(SVGNames::inAttr, AnimatedString);
   attributeToPropertyTypeMap.set(SVGNames::dxAttr, AnimatedNumber);

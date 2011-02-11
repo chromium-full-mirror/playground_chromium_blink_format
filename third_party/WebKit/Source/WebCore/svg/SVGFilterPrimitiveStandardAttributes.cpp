@@ -172,9 +172,10 @@ void SVGFilterPrimitiveStandardAttributes::setStandardAttributes(
   filterEffect->setEffectBoundaries(effectBBox);
 }
 
-void SVGFilterPrimitiveStandardAttributes::fillAttributeToPropertyTypeMap(
+void SVGFilterPrimitiveStandardAttributes::fillPassedAttributeToPropertyTypeMap(
     AttributeToPropertyTypeMap& attributeToPropertyTypeMap) {
-  SVGStyledElement::fillAttributeToPropertyTypeMap(attributeToPropertyTypeMap);
+  SVGStyledElement::fillPassedAttributeToPropertyTypeMap(
+      attributeToPropertyTypeMap);
 
   attributeToPropertyTypeMap.set(SVGNames::xAttr, AnimatedLength);
   attributeToPropertyTypeMap.set(SVGNames::yAttr, AnimatedLength);

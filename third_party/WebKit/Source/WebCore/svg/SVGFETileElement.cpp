@@ -76,7 +76,7 @@ void SVGFETileElement::fillAttributeToPropertyTypeMap() {
   AttributeToPropertyTypeMap& attributeToPropertyTypeMap =
       this->attributeToPropertyTypeMap();
 
-  SVGFilterPrimitiveStandardAttributes::fillAttributeToPropertyTypeMap(
+  SVGFilterPrimitiveStandardAttributes::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap);
   attributeToPropertyTypeMap.set(SVGNames::inAttr, AnimatedString);
 }

@@ -90,7 +90,7 @@ AttributeToPropertyTypeMap& SVGSwitchElement::attributeToPropertyTypeMap() {
 }
 
 void SVGSwitchElement::fillAttributeToPropertyTypeMap() {
-  SVGStyledTransformableElement::fillAttributeToPropertyTypeMap(
+  SVGStyledTransformableElement::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap());
 }
 }

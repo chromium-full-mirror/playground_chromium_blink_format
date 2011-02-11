@@ -283,7 +283,7 @@ AnimatedAttributeType SVGStyledElement::animatedPropertyTypeForCSSProperty(
   return AnimatedUnknown;
 }
 
-void SVGStyledElement::fillAttributeToPropertyTypeMap(
+void SVGStyledElement::fillPassedAttributeToPropertyTypeMap(
     AttributeToPropertyTypeMap& attributeToPropertyTypeMap) {
   attributeToPropertyTypeMap.set(HTMLNames::classAttr, AnimatedString);
 }

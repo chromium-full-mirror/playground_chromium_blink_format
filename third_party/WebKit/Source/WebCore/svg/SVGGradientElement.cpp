@@ -132,9 +132,10 @@ void SVGGradientElement::synchronizeProperty(const QualifiedName& attrName) {
     synchronizeHref();
 }
 
-void SVGGradientElement::fillAttributeToPropertyTypeMap(
+void SVGGradientElement::fillPassedAttributeToPropertyTypeMap(
     AttributeToPropertyTypeMap& attributeToPropertyTypeMap) {
-  SVGStyledElement::fillAttributeToPropertyTypeMap(attributeToPropertyTypeMap);
+  SVGStyledElement::fillPassedAttributeToPropertyTypeMap(
+      attributeToPropertyTypeMap);
 
   attributeToPropertyTypeMap.set(SVGNames::spreadMethodAttr,
                                  AnimatedEnumeration);

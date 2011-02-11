@@ -76,7 +76,7 @@ AttributeToPropertyTypeMap& SVGTSpanElement::attributeToPropertyTypeMap() {
 }
 
 void SVGTSpanElement::fillAttributeToPropertyTypeMap() {
-  SVGTextPositioningElement::fillAttributeToPropertyTypeMap(
+  SVGTextPositioningElement::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap());
 }
 }

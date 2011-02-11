@@ -56,7 +56,7 @@ AttributeToPropertyTypeMap& SVGFEFloodElement::attributeToPropertyTypeMap() {
 }
 
 void SVGFEFloodElement::fillAttributeToPropertyTypeMap() {
-  SVGFilterPrimitiveStandardAttributes::fillAttributeToPropertyTypeMap(
+  SVGFilterPrimitiveStandardAttributes::fillPassedAttributeToPropertyTypeMap(
       attributeToPropertyTypeMap());
 }
 }
