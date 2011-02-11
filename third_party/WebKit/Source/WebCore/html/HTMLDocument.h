@@ -35,10 +35,8 @@ class HTMLElement;
 
 class HTMLDocument : public Document, public CachedResourceClient {
  public:
-  static PassRefPtr<HTMLDocument> create(Frame* frame,
-                                         const KURL& url,
-                                         const KURL& baseURL = KURL()) {
-    return adoptRef(new HTMLDocument(frame, url, baseURL));
+  static PassRefPtr<HTMLDocument> create(Frame* frame, const KURL& url) {
+    return adoptRef(new HTMLDocument(frame, url));
   }
   virtual ~HTMLDocument();
 
@@ -81,7 +79,7 @@ class HTMLDocument : public Document, public CachedResourceClient {
   bool hasExtraNamedItem(AtomicStringImpl* name);
 
  protected:
-  HTMLDocument(Frame* frame, const KURL& url, const KURL& baseURL = KURL());
+  HTMLDocument(Frame*, const KURL&);
 
  private:
   virtual PassRefPtr<Element> createElement(const AtomicString& tagName,
