@@ -34,6 +34,7 @@
 namespace JSC {
 
 class Heap;
+class JSCell;
 class JSGlobalData;
 
 class MarkedBlock {
@@ -71,8 +72,6 @@ class MarkedBlock {
   COMPILE_ASSERT(!(sizeof(CollectorCell) % 2),
                  Collector_cell_size_is_power_of_two);
 
-  friend class CollectorHeapIterator;
-
  public:
   static MarkedBlock* create(JSGlobalData*);
   static void destroy(MarkedBlock*);
@@ -96,6 +95,9 @@ class MarkedBlock {
   bool isMarked(const void*);
   bool testAndSetMarked(const void*);
   void setMarked(const void*);
+
+  template <typename Functor>
+  void forEach(Functor&);
 
   FixedArray<CollectorCell, CELLS_PER_BLOCK> cells;
 
@@ -161,6 +163,16 @@ inline bool MarkedBlock::testAndSetMarked(const void* cell) {
 
 inline void MarkedBlock::setMarked(const void* cell) {
   marked.set(cellNumber(cell));
+}
+
+template <typename Functor>
+inline void MarkedBlock::forEach(Functor& functor) {
+  for (size_t i = 0; i < CELLS_PER_BLOCK - 1;
+       ++i) {  // The last cell is a dummy place-holder.
+    if (!marked.get(i))
+      continue;
+    functor(reinterpret_cast<JSCell*>(&cells[i]));
+  }
 }
 
 }  // namespace JSC

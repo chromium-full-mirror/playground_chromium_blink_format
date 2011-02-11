@@ -86,8 +86,8 @@ class MarkedSpace {
 
   bool contains(const void*);
 
-  LiveObjectIterator primaryHeapBegin();
-  LiveObjectIterator primaryHeapEnd();
+  template <typename Functor>
+  void forEach(Functor&);
 
  private:
   NEVER_INLINE MarkedBlock* allocateBlock();
@@ -137,6 +137,12 @@ inline bool MarkedSpace::contains(const void* x) {
   }
 
   return false;
+}
+
+template <typename Functor>
+inline void MarkedSpace::forEach(Functor& functor) {
+  for (size_t i = 0; i < m_heap.blocks.size(); ++i)
+    m_heap.collectorBlock(i)->forEach(functor);
 }
 
 }  // namespace JSC

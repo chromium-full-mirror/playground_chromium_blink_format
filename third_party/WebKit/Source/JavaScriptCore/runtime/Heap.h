@@ -46,6 +46,7 @@ class WeakGCHandlePool;
 
 typedef std::pair<JSValue, UString> ValueStringPair;
 typedef HashCountedSet<JSCell*> ProtectCountSet;
+typedef HashCountedSet<const char*> TypeCountSet;
 
 enum OperationInProgress { NoOperation, Allocation, Collection };
 
@@ -88,8 +89,8 @@ class Heap {
   size_t globalObjectCount();
   size_t protectedObjectCount();
   size_t protectedGlobalObjectCount();
-  HashCountedSet<const char*>* protectedObjectTypeCounts();
-  HashCountedSet<const char*>* objectTypeCounts();
+  PassOwnPtr<TypeCountSet> protectedObjectTypeCounts();
+  PassOwnPtr<TypeCountSet> objectTypeCounts();
 
   WeakGCHandle* addWeakGCHandle(JSCell*);
 
@@ -104,8 +105,8 @@ class Heap {
     return *m_markListSet;
   }
 
-  LiveObjectIterator primaryHeapBegin();
-  LiveObjectIterator primaryHeapEnd();
+  template <typename Functor>
+  void forEach(Functor&);
 
  private:
   friend class JSGlobalData;
@@ -170,6 +171,11 @@ inline void Heap::reportExtraMemoryCost(size_t cost) {
 
 inline WeakGCHandlePool* Heap::weakGCHandlePool(size_t index) {
   return static_cast<WeakGCHandlePool*>(m_weakGCHandlePools[index].base());
+}
+
+template <typename Functor>
+inline void Heap::forEach(Functor& functor) {
+  m_markedSpace.forEach(functor);
 }
 
 }  // namespace JSC
