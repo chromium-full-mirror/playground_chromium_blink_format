@@ -57,6 +57,7 @@ class WebIDBCallbacks {
   virtual void onSuccess(const WebSerializedScriptValue&) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
+  virtual void onBlocked() { WEBKIT_ASSERT_NOT_REACHED(); }
 };
 
 }  // namespace WebKit
