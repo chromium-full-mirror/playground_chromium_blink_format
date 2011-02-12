@@ -68,6 +68,10 @@ class IDBObjectStoreBackendInterface
                               IDBTransactionBackendInterface*,
                               ExceptionCode&) = 0;
 
+  virtual void clear(PassRefPtr<IDBCallbacks>,
+                     IDBTransactionBackendInterface*,
+                     ExceptionCode&) = 0;
+
   virtual PassRefPtr<IDBIndexBackendInterface> createIndex(
       const String& name,
       const String& keyPath,

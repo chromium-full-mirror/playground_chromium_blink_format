@@ -64,6 +64,7 @@ class WebIDBObjectStoreImpl : public WebIDBObjectStore {
                       WebIDBCallbacks*,
                       const WebIDBTransaction&,
                       WebExceptionCode&);
+  void clear(WebIDBCallbacks*, const WebIDBTransaction&, WebExceptionCode&);
 
   WebIDBIndex* createIndex(const WebString& name,
                            const WebString& keyPath,

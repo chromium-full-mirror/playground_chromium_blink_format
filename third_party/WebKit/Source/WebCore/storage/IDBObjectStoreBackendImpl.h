@@ -88,6 +88,9 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                               PassRefPtr<IDBCallbacks>,
                               IDBTransactionBackendInterface*,
                               ExceptionCode&);
+  virtual void clear(PassRefPtr<IDBCallbacks>,
+                     IDBTransactionBackendInterface*,
+                     ExceptionCode&);
 
   virtual PassRefPtr<IDBIndexBackendInterface> createIndex(
       const String& name,
@@ -143,6 +146,9 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                              PassRefPtr<IDBObjectStoreBackendImpl>,
                              PassRefPtr<IDBKey> key,
                              PassRefPtr<IDBCallbacks>);
+  static void clearInternal(ScriptExecutionContext*,
+                            PassRefPtr<IDBObjectStoreBackendImpl>,
+                            PassRefPtr<IDBCallbacks>);
   static void createIndexInternal(ScriptExecutionContext*,
                                   PassRefPtr<IDBObjectStoreBackendImpl>,
                                   PassRefPtr<IDBIndexBackendImpl>,

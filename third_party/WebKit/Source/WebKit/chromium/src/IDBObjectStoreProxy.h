@@ -63,6 +63,9 @@ class IDBObjectStoreProxy : public IDBObjectStoreBackendInterface {
                               PassRefPtr<IDBCallbacks>,
                               IDBTransactionBackendInterface*,
                               ExceptionCode&);
+  virtual void clear(PassRefPtr<IDBCallbacks>,
+                     IDBTransactionBackendInterface*,
+                     ExceptionCode&);
 
   PassRefPtr<IDBIndexBackendInterface> createIndex(
       const String& name,

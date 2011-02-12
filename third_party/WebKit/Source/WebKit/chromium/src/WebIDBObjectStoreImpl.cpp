@@ -89,6 +89,13 @@ void WebIDBObjectStoreImpl::deleteFunction(const WebIDBKey& key,
                                 ec);
 }
 
+void WebIDBObjectStoreImpl::clear(WebIDBCallbacks* callbacks,
+                                  const WebIDBTransaction& transaction,
+                                  WebExceptionCode& ec) {
+  m_objectStore->clear(IDBCallbacksProxy::create(callbacks),
+                       transaction.getIDBTransactionBackendInterface(), ec);
+}
+
 WebIDBIndex* WebIDBObjectStoreImpl::createIndex(
     const WebString& name,
     const WebString& keyPath,

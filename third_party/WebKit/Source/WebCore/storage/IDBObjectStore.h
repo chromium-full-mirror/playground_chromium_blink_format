@@ -99,6 +99,7 @@ class IDBObjectStore : public RefCounted<IDBObjectStore> {
   PassRefPtr<IDBRequest> deleteFunction(ScriptExecutionContext*,
                                         PassRefPtr<IDBKey> key,
                                         ExceptionCode&);
+  PassRefPtr<IDBRequest> clear(ScriptExecutionContext*, ExceptionCode&);
 
   PassRefPtr<IDBIndex> createIndex(const String& name,
                                    const String& keyPath,
