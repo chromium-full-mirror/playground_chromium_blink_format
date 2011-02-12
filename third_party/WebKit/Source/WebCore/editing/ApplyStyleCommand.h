@@ -28,6 +28,7 @@
 
 #include "CompositeEditCommand.h"
 #include "HTMLElement.h"
+#include "WritingDirection.h"
 
 namespace WebCore {
 
@@ -135,9 +136,9 @@ class ApplyStyleCommand : public CompositeEditCommand {
                            const Position& end) const;
 
   // style-application helpers
-  void applyBlockStyle(CSSMutableStyleDeclaration*);
+  void applyBlockStyle(EditingStyle*);
   void applyRelativeFontStyleChange(EditingStyle*);
-  void applyInlineStyle(CSSMutableStyleDeclaration*);
+  void applyInlineStyle(EditingStyle*);
   void fixRangeAndApplyInlineStyle(CSSMutableStyleDeclaration*,
                                    const Position& start,
                                    const Position& end);
@@ -169,7 +170,7 @@ class ApplyStyleCommand : public CompositeEditCommand {
 
   HTMLElement* splitAncestorsWithUnicodeBidi(Node*,
                                              bool before,
-                                             int allowedDirection);
+                                             WritingDirection allowedDirection);
   void removeEmbeddingUpToEnclosingBlock(Node* node, Node* unsplitAncestor);
 
   void updateStartEnd(const Position& newStart, const Position& newEnd);
