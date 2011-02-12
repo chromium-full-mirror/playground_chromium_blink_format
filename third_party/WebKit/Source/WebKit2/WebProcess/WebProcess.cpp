@@ -582,7 +582,7 @@ void WebProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
   // we'll let it slide.
 }
 
-void WebProcess::didFailToSendSyncMessage(CoreIPC::Connection*) {
+NO_RETURN void WebProcess::didFailToSendSyncMessage(CoreIPC::Connection*) {
   // We were making a synchronous call to a UI process that doesn't exist any
   // more.
   // Callers are unlikely to be prepared for an error like this, so it's best to
