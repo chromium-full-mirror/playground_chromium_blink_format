@@ -644,7 +644,9 @@ class RenderLayer : public ScrollableArea {
                                                         const IntPoint&) const;
   virtual IntPoint convertFromContainingViewToScrollbar(const Scrollbar*,
                                                         const IntPoint&) const;
-  virtual IntSize contentsSize() const { return size(); }
+  virtual IntSize contentsSize() const;
+  virtual int visibleHeight() const;
+  virtual int visibleWidth() const;
 
   // NOTE: This should only be called by the overriden setScrollOffset from
   // ScrollableArea.
