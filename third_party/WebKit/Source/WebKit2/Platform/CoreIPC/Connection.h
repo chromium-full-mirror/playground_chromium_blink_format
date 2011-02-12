@@ -96,6 +96,7 @@ class Connection : public ThreadSafeShared<Connection> {
    public:
     virtual void didClose(Connection*) = 0;
     virtual void didReceiveInvalidMessage(Connection*, MessageID) = 0;
+    virtual void didFailToSendSyncMessage(Connection*) {}
   };
 
 #if PLATFORM(MAC)
