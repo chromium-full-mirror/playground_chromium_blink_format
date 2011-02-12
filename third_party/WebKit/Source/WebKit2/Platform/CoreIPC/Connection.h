@@ -191,6 +191,8 @@ class Connection : public ThreadSafeShared<Connection> {
         : m_messageID(messageID), m_arguments(arguments.leakPtr()) {}
 
     MessageID messageID() const { return m_messageID; }
+    uint64_t destinationID() const { return m_arguments->destinationID(); }
+
     T* arguments() const { return m_arguments; }
 
     PassOwnPtr<T> releaseArguments() {
@@ -241,6 +243,9 @@ class Connection : public ThreadSafeShared<Connection> {
   void dispatchMessage(IncomingMessage&);
   void dispatchMessages();
   void dispatchSyncMessage(MessageID, ArgumentDecoder*);
+
+  // Can be called on any thread.
+  void enqueueIncomingMessage(IncomingMessage&);
 
   Client* m_client;
   bool m_isServer;
@@ -300,7 +305,6 @@ class Connection : public ThreadSafeShared<Connection> {
   Mutex m_syncReplyStateMutex;
   bool m_shouldWaitForSyncReplies;
   Vector<PendingSyncReply> m_pendingSyncReplies;
-  Vector<IncomingMessage> m_syncMessagesReceivedWhileWaitingForSyncReply;
 
 #if PLATFORM(MAC)
   // Called on the connection queue.
