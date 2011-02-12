@@ -614,7 +614,9 @@ static inline Node* highestAncestorUnderCommonRoot(Node* node,
   return node;
 }
 
-static const unsigned LengthOfContentsInNode = numeric_limits<unsigned>::max();
+static inline unsigned lengthOfContentsInNode() {
+  return numeric_limits<unsigned>::max();
+}
 
 PassRefPtr<DocumentFragment> Range::processContents(ActionType action,
                                                     ExceptionCode& ec) {
@@ -669,7 +671,7 @@ PassRefPtr<DocumentFragment> Range::processContents(ActionType action,
   if (m_start.container() != commonRoot) {
     leftContents = processContentsBetweenOffsets(action, 0, m_start.container(),
                                                  m_start.offset(),
-                                                 LengthOfContentsInNode, ec);
+                                                 lengthOfContentsInNode(), ec);
 
     NodeVector ancestorNodes;
     for (ContainerNode* n = m_start.container()->parentNode();
@@ -812,8 +814,8 @@ PassRefPtr<Node> Range::processContentsBetweenOffsets(
     case Node::CDATA_SECTION_NODE:
     case Node::COMMENT_NODE:
       ASSERT(endOffset <= static_cast<CharacterData*>(container)->length() ||
-             endOffset == LengthOfContentsInNode);
-      if (endOffset == LengthOfContentsInNode)
+             endOffset == lengthOfContentsInNode());
+      if (endOffset == lengthOfContentsInNode())
         endOffset = static_cast<CharacterData*>(container)->length();
       if (action == EXTRACT_CONTENTS || action == CLONE_CONTENTS) {
         RefPtr<CharacterData> c =
@@ -836,8 +838,8 @@ PassRefPtr<Node> Range::processContentsBetweenOffsets(
       ASSERT(
           endOffset <=
               static_cast<ProcessingInstruction*>(container)->data().length() ||
-          endOffset == LengthOfContentsInNode);
-      if (endOffset == LengthOfContentsInNode)
+          endOffset == lengthOfContentsInNode());
+      if (endOffset == lengthOfContentsInNode())
         endOffset =
             static_cast<ProcessingInstruction*>(container)->data().length();
       if (action == EXTRACT_CONTENTS || action == CLONE_CONTENTS) {
