@@ -273,6 +273,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                                  ImageOptions);
   PassRefPtr<WebImage> snapshotInDocumentCoordinates(const WebCore::IntRect&,
                                                      ImageOptions);
+  PassRefPtr<WebImage> scaledSnapshotInDocumentCoordinates(
+      const WebCore::IntRect&,
+      double scaleFactor,
+      ImageOptions);
 
   static const WebEvent* currentEvent();
 
