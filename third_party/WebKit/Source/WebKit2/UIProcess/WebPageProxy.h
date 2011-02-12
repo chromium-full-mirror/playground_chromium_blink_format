@@ -31,6 +31,7 @@
 #include "DragControllerAction.h"
 #include "DrawingAreaProxy.h"
 #include "GeolocationPermissionRequestManagerProxy.h"
+#include "SandboxExtension.h"
 #include "SelectionState.h"
 #include "SharedMemory.h"
 #include "WKBase.h"
@@ -750,6 +751,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void setPendingAPIRequestURL(const String& pendingAPIRequestURL) {
     m_pendingAPIRequestURL = pendingAPIRequestURL;
   }
+
+  void initializeSandboxExtensionHandle(const WebCore::KURL&,
+                                        SandboxExtension::Handle&);
 
   PageClient* m_pageClient;
   WebLoaderClient m_loaderClient;

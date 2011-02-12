@@ -98,6 +98,8 @@ class WebInspectorProxy : public APIObject {
       CoreIPC::ArgumentEncoder*);
 #endif
 
+  static bool isInspectorPage(WebPageProxy*);
+
  private:
   WebInspectorProxy(WebPageProxy* page);
 
