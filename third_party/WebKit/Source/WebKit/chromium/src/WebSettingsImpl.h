@@ -86,6 +86,7 @@ class WebSettingsImpl : public WebSettings {
   virtual void setOfflineWebApplicationCacheEnabled(bool);
   virtual void setWebAudioEnabled(bool);
   virtual void setExperimentalWebGLEnabled(bool);
+  virtual void setOpenGLMultisamplingEnabled(bool);
   virtual void setShowDebugBorders(bool);
   virtual void setEditingBehavior(EditingBehavior);
   virtual void setAcceleratedCompositingEnabled(bool);

@@ -167,6 +167,7 @@ Settings::Settings(Page* page)
       m_showRepaintCounter(false),
       m_experimentalNotificationsEnabled(false),
       m_webGLEnabled(false),
+      m_openGLMultisamplingEnabled(true),
       m_webAudioEnabled(false),
       m_acceleratedCanvas2dEnabled(false),
       m_loadDeferringEnabled(true),
@@ -620,6 +621,10 @@ void Settings::setWebAudioEnabled(bool enabled) {
 
 void Settings::setWebGLEnabled(bool enabled) {
   m_webGLEnabled = enabled;
+}
+
+void Settings::setOpenGLMultisamplingEnabled(bool enabled) {
+  m_openGLMultisamplingEnabled = enabled;
 }
 
 void Settings::setAccelerated2dCanvasEnabled(bool enabled) {
