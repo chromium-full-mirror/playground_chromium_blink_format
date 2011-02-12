@@ -24,9 +24,6 @@
  */
 
 #include "config.h"
-
-#if ENABLE(WEBGL) || ENABLE(BLOB)
-
 #include "JSInt8Array.h"
 
 #include "Int8Array.h"
@@ -67,5 +64,3 @@ JSInt8ArrayConstructor::constructJSInt8Array(ExecState* exec) {
 }
 
 }  // namespace WebCore
-
-#endif  // ENABLE(WEBGL) || ENABLE(BLOB)

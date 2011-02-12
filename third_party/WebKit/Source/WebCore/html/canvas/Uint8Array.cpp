@@ -25,9 +25,6 @@
  */
 
 #include "config.h"
-
-#if ENABLE(WEBGL) || ENABLE(BLOB)
-
 #include "Uint8Array.h"
 
 namespace WebCore {
@@ -61,5 +58,3 @@ PassRefPtr<Uint8Array> Uint8Array::subarray(int start, int end) const {
   return subarrayImpl<Uint8Array>(start, end);
 }
 }
-
-#endif  // ENABLE(WEBGL) || ENABLE(BLOB)

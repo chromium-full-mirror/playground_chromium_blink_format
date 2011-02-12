@@ -24,9 +24,6 @@
  */
 
 #include "config.h"
-
-#if ENABLE(WEBGL) || ENABLE(BLOB)
-
 #include "JSInt16Array.h"
 
 #include "Int16Array.h"
@@ -65,5 +62,3 @@ JSInt16ArrayConstructor::constructJSInt16Array(ExecState* exec) {
 }
 
 }  // namespace WebCore
-
-#endif  // ENABLE(WEBGL) || ENABLE(BLOB)

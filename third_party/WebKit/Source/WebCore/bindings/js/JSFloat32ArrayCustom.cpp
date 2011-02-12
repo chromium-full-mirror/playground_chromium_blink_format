@@ -24,9 +24,6 @@
  */
 
 #include "config.h"
-
-#if ENABLE(WEBGL) || ENABLE(BLOB)
-
 #include "JSFloat32Array.h"
 
 #include "Float32Array.h"
@@ -66,5 +63,3 @@ JSFloat32ArrayConstructor::constructJSFloat32Array(ExecState* exec) {
 }
 
 }  // namespace WebCore
-
-#endif  // ENABLE(WEBGL) || ENABLE(BLOB)

@@ -24,9 +24,6 @@
  */
 
 #include "config.h"
-
-#if ENABLE(WEBGL) || ENABLE(BLOB)
-
 #include "ArrayBufferView.h"
 
 #include "ArrayBuffer.h"
@@ -106,5 +103,3 @@ void ArrayBufferView::calculateOffsetAndLength(int start,
   *length = static_cast<unsigned>(end - start);
 }
 }
-
-#endif  // ENABLE(WEBGL) || ENABLE(BLOB)

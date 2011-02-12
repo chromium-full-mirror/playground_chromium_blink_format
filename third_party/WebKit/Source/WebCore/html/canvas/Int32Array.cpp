@@ -25,9 +25,6 @@
  */
 
 #include "config.h"
-
-#if ENABLE(WEBGL) || ENABLE(BLOB)
-
 #include "Int32Array.h"
 
 namespace WebCore {
@@ -59,5 +56,3 @@ PassRefPtr<Int32Array> Int32Array::subarray(int start, int end) const {
   return subarrayImpl<Int32Array>(start, end);
 }
 }
-
-#endif  // ENABLE(WEBGL) || ENABLE(BLOB)

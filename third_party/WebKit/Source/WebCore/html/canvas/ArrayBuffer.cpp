@@ -24,9 +24,6 @@
  */
 
 #include "config.h"
-
-#if ENABLE(WEBGL) || ENABLE(BLOB)
-
 #include "ArrayBuffer.h"
 
 #include <wtf/RefPtr.h>
@@ -89,5 +86,3 @@ void* ArrayBuffer::tryAllocate(unsigned numElements, unsigned elementByteSize) {
   return 0;
 }
 }
-
-#endif  // ENABLE(WEBGL) || ENABLE(BLOB)

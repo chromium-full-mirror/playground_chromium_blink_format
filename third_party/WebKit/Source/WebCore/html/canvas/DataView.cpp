@@ -24,9 +24,6 @@
  */
 
 #include "config.h"
-
-#if ENABLE(WEBGL) || ENABLE(BLOB)
-
 #include "DataView.h"
 
 #include "CheckedInt.h"
@@ -244,5 +241,3 @@ void DataView::setFloat64(unsigned byteOffset,
   setData<double>(byteOffset, value, littleEndian, ec);
 }
 }
-
-#endif  // ENABLE(WEBGL) || ENABLE(BLOB)

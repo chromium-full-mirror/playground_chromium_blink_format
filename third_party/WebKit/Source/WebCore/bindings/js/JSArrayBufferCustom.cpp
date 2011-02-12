@@ -24,9 +24,6 @@
  */
 
 #include "config.h"
-
-#if ENABLE(WEBGL) || ENABLE(BLOB)
-
 #include "JSArrayBuffer.h"
 
 #include "ArrayBuffer.h"
@@ -59,5 +56,3 @@ JSArrayBufferConstructor::constructJSArrayBuffer(ExecState* exec) {
 }
 
 }  // namespace WebCore
-
-#endif  // ENABLE(WEBGL) || ENABLE(BLOB)
