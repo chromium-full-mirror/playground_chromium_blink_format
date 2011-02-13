@@ -104,7 +104,7 @@ class PageClient {
                                    bool isEnabled,
                                    int state) = 0;
 #if PLATFORM(MAC)
-  virtual void accessibilityChildTokenReceived(
+  virtual void accessibilityWebProcessTokenReceived(
       const CoreIPC::DataReference&) = 0;
   virtual void interceptKeyEvent(
       const NativeWebKeyboardEvent&,

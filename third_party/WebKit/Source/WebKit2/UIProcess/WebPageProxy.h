@@ -298,7 +298,13 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   bool hasVerticalScrollbar() const { return m_mainFrameHasVerticalScrollbar; }
 
 #if PLATFORM(MAC)
-  void sendAccessibilityPresenterToken(const CoreIPC::DataReference&);
+  // Called by the web process through a message.
+  void registerWebProcessAccessibilityToken(const CoreIPC::DataReference&);
+  // Called by the UI process when it is ready to send its tokens to the web
+  // process.
+  void registerUIProcessAccessibilityTokens(
+      const CoreIPC::DataReference& elemenToken,
+      const CoreIPC::DataReference& windowToken);
 #endif
 
   void viewScaleFactorDidChange(double);
@@ -520,7 +526,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void didStartProgress();
   void didChangeProgress(double);
   void didFinishProgress();
-  void didReceiveAccessibilityPageToken(const CoreIPC::DataReference&);
 
   void decidePolicyForNavigationAction(uint64_t frameID,
                                        uint32_t navigationType,

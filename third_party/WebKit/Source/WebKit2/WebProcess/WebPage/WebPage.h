@@ -334,7 +334,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                             uint64_t& length);
 
 #if PLATFORM(MAC)
-  void sendAccessibilityPresenterToken(const CoreIPC::DataReference&);
+  void registerUIProcessAccessibilityTokens(
+      const CoreIPC::DataReference& elemenToken,
+      const CoreIPC::DataReference& windowToken);
   AccessibilityWebPageObject* accessibilityRemoteObject();
   WebCore::IntPoint accessibilityPosition() const {
     return m_accessibilityPosition;
