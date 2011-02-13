@@ -51,14 +51,6 @@ PrintContext::~PrintContext() {
     end();
 }
 
-size_t PrintContext::pageCount() const {
-  return m_pageRects.size();
-}
-
-const IntRect& PrintContext::pageRect(size_t pageNumber) const {
-  return m_pageRects[pageNumber];
-}
-
 void PrintContext::computePageRects(const FloatRect& printRect,
                                     float headerHeight,
                                     float footerHeight,
