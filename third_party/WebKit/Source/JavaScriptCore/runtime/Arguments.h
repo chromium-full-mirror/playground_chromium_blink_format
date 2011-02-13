@@ -124,10 +124,7 @@ class Arguments : public JSObject {
                    const Identifier& propertyName,
                    JSValue,
                    PutPropertySlot&);
-  virtual void put(ExecState*,
-                   unsigned propertyName,
-                   JSValue,
-                   PutPropertySlot&);
+  virtual void put(ExecState*, unsigned propertyName, JSValue);
   virtual bool deleteProperty(ExecState*, const Identifier& propertyName);
   virtual bool deleteProperty(ExecState*, unsigned propertyName);
   void createStrictModeCallerIfNecessary(ExecState*);

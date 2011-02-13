@@ -161,7 +161,6 @@ class JSCallbackObject : public Base {
   virtual UString className() const;
 
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
-  virtual bool getOwnPropertySlot(ExecState*, unsigned, PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,
                                         PropertyDescriptor&);

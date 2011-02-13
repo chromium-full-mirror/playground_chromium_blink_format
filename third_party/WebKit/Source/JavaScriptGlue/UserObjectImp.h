@@ -56,7 +56,9 @@ class UserObjectImp : public JSObject {
                    JSValue value,
                    PutPropertySlot&);
 
-  JSValue toPrimitive(ExecState*, JSType preferredType = UnspecifiedType) const;
+  JSValue toPrimitive(
+      ExecState*,
+      PreferredPrimitiveType preferredType = NoPreference) const;
   virtual bool toBoolean(ExecState* exec) const;
   virtual double toNumber(ExecState* exec) const;
   virtual UString toString(ExecState* exec) const;

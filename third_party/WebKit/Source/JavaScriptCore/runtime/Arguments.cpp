@@ -271,10 +271,7 @@ void Arguments::getOwnPropertyNames(ExecState* exec,
   JSObject::getOwnPropertyNames(exec, propertyNames, mode);
 }
 
-void Arguments::put(ExecState* exec,
-                    unsigned i,
-                    JSValue value,
-                    PutPropertySlot& slot) {
+void Arguments::put(ExecState* exec, unsigned i, JSValue value) {
   if (i < d->numArguments &&
       (!d->deletedArguments || !d->deletedArguments[i])) {
     if (i < d->numParameters)
@@ -284,6 +281,7 @@ void Arguments::put(ExecState* exec,
     return;
   }
 
+  PutPropertySlot slot;
   JSObject::put(exec, Identifier(exec, UString::number(i)), value, slot);
 }
 
