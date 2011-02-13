@@ -1384,8 +1384,10 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::forceFTPDirectoryListingsKey()));
   settings->setDNSPrefetchingEnabled(
       store.getBoolValueForKey(WebPreferencesKey::dnsPrefetchingEnabledKey()));
+#if ENABLE(WEB_ARCHIVE)
   settings->setWebArchiveDebugModeEnabled(store.getBoolValueForKey(
       WebPreferencesKey::webArchiveDebugModeEnabledKey()));
+#endif
   settings->setLocalFileContentSniffingEnabled(store.getBoolValueForKey(
       WebPreferencesKey::localFileContentSniffingEnabledKey()));
   settings->setUsesPageCache(

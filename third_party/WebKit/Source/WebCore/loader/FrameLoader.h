@@ -135,7 +135,9 @@ class FrameLoader {
             const String& frameName,
             bool lockHistory);  // Called by WebPluginController.
 
+#if ENABLE(WEB_ARCHIVE)
   void loadArchive(PassRefPtr<Archive>);
+#endif
 
   static void reportLocalLoadFailed(Frame*, const String& url);
 

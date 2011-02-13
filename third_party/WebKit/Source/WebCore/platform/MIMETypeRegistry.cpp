@@ -28,7 +28,6 @@
 #include "config.h"
 #include "MIMETypeRegistry.h"
 
-#include "ArchiveFactory.h"
 #include "MediaPlayer.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
@@ -43,6 +42,10 @@
 #if PLATFORM(QT)
 #include <qimagereader.h>
 #include <qimagewriter.h>
+#endif
+
+#if ENABLE(WEB_ARCHIVE)
+#include "ArchiveFactory.h"
 #endif
 
 namespace WebCore {
@@ -236,7 +239,9 @@ static void initializeSupportedNonImageMimeTypes() {
   for (size_t i = 0; i < WTF_ARRAY_LENGTH(types); ++i)
     supportedNonImageMIMETypes->add(types[i]);
 
+#if ENABLE(WEB_ARCHIVE)
   ArchiveFactory::registerKnownArchiveMIMETypes();
+#endif
 }
 
 static MediaMIMETypeMap& mediaMIMETypeMap() {

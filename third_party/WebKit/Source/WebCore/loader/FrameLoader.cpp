@@ -35,8 +35,6 @@
 #include "FrameLoader.h"
 
 #include "ApplicationCacheHost.h"
-#include "Archive.h"
-#include "ArchiveFactory.h"
 #include "BackForwardController.h"
 #include "BeforeUnloadEvent.h"
 #include "MemoryCache.h"
@@ -112,6 +110,11 @@
 #include "SVGSVGElement.h"
 #include "SVGViewElement.h"
 #include "SVGViewSpec.h"
+#endif
+
+#if ENABLE(WEB_ARCHIVE)
+#include "Archive.h"
+#include "ArchiveFactory.h"
 #endif
 
 namespace WebCore {
@@ -998,6 +1001,7 @@ void FrameLoader::loadURLIntoChildFrame(const KURL& url,
                                         Frame* childFrame) {
   ASSERT(childFrame);
 
+#if ENABLE(WEB_ARCHIVE)
   RefPtr<Archive> subframeArchive =
       activeDocumentLoader()->popArchiveForSubframe(
           childFrame->tree()->uniqueName());
@@ -1005,6 +1009,7 @@ void FrameLoader::loadURLIntoChildFrame(const KURL& url,
     childFrame->loader()->loadArchive(subframeArchive.release());
     return;
   }
+#endif  // ENABLE(WEB_ARCHIVE)
 
   HistoryItem* parentItem = history()->currentItem();
   // If we're moving in the back/forward list, we might want to replace the
@@ -1025,6 +1030,7 @@ void FrameLoader::loadURLIntoChildFrame(const KURL& url,
                                 0, 0);
 }
 
+#if ENABLE(WEB_ARCHIVE)
 void FrameLoader::loadArchive(PassRefPtr<Archive> prpArchive) {
   RefPtr<Archive> archive = prpArchive;
 
@@ -1046,6 +1052,7 @@ void FrameLoader::loadArchive(PassRefPtr<Archive> prpArchive) {
   documentLoader->addAllArchiveResources(archive.get());
   load(documentLoader.get());
 }
+#endif  // ENABLE(WEB_ARCHIVE)
 
 ObjectContentType FrameLoader::defaultObjectContentType(
     const KURL& url,
@@ -1907,8 +1914,10 @@ void FrameLoader::stopAllLoaders(
 
   setProvisionalDocumentLoader(0);
 
+#if ENABLE(WEB_ARCHIVE)
   if (m_documentLoader)
     m_documentLoader->clearArchiveResources();
+#endif
 
   m_checkTimer.stop();
 
@@ -2467,6 +2476,9 @@ void FrameLoader::finishedLoadingDocument(DocumentLoader* loader) {
     return;
 #endif
 
+#if !ENABLE(WEB_ARCHIVE)
+  m_client->finishedLoading(loader);
+#else
   // Give archive machinery a crack at this document. If the MIME type is not an
   // archive type, it will return 0.
   RefPtr<Archive> archive = ArchiveFactory::create(
@@ -2496,6 +2508,7 @@ void FrameLoader::finishedLoadingDocument(DocumentLoader* loader) {
       encodingIsUserChosen);
   loader->writer()->addData(mainResource->data()->data(),
                             mainResource->data()->size());
+#endif  // ENABLE(WEB_ARCHIVE)
 }
 
 bool FrameLoader::isReplacing() const {
