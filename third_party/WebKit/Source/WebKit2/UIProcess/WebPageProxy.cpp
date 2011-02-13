@@ -127,6 +127,7 @@ WebPageProxy::WebPageProxy(PageClient* pageClient,
       m_isValid(true),
       m_isClosed(false),
       m_isInPrintingMode(false),
+      m_isPerformingDOMPrintOperation(false),
       m_inDecidePolicyForMIMEType(false),
       m_syncMimeTypePolicyActionIsValid(false),
       m_syncMimeTypePolicyAction(PolicyUse),
@@ -2034,10 +2035,15 @@ void WebPageProxy::runOpenPanel(uint64_t frameID,
 }
 
 void WebPageProxy::printFrame(uint64_t frameID) {
+  ASSERT(!m_isPerformingDOMPrintOperation);
+  m_isPerformingDOMPrintOperation = true;
+
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
 
   m_uiClient.printFrame(this, frame);
+
+  m_isPerformingDOMPrintOperation = false;
 }
 
 #if PLATFORM(QT)
@@ -2878,7 +2884,10 @@ void WebPageProxy::beginPrinting(WebFrameProxy* frame,
 
   m_isInPrintingMode = true;
   process()->send(Messages::WebPage::BeginPrinting(frame->frameID(), printInfo),
-                  m_pageID);
+                  m_pageID,
+                  m_isPerformingDOMPrintOperation
+                      ? CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply
+                      : 0);
 }
 
 void WebPageProxy::endPrinting() {
@@ -2886,7 +2895,10 @@ void WebPageProxy::endPrinting() {
     return;
 
   m_isInPrintingMode = false;
-  process()->send(Messages::WebPage::EndPrinting(), m_pageID);
+  process()->send(Messages::WebPage::EndPrinting(), m_pageID,
+                  m_isPerformingDOMPrintOperation
+                      ? CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply
+                      : 0);
 }
 
 void WebPageProxy::computePagesForPrinting(
@@ -2898,7 +2910,10 @@ void WebPageProxy::computePagesForPrinting(
   m_isInPrintingMode = true;
   process()->send(Messages::WebPage::ComputePagesForPrinting(
                       frame->frameID(), printInfo, callbackID),
-                  m_pageID);
+                  m_pageID,
+                  m_isPerformingDOMPrintOperation
+                      ? CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply
+                      : 0);
 }
 
 #if PLATFORM(MAC)
@@ -2909,7 +2924,9 @@ void WebPageProxy::drawRectToPDF(WebFrameProxy* frame,
   m_dataCallbacks.set(callbackID, callback.get());
   process()->send(
       Messages::WebPage::DrawRectToPDF(frame->frameID(), rect, callbackID),
-      m_pageID);
+      m_pageID, m_isPerformingDOMPrintOperation
+                    ? CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply
+                    : 0);
 }
 
 void WebPageProxy::drawPagesToPDF(WebFrameProxy* frame,
@@ -2920,7 +2937,10 @@ void WebPageProxy::drawPagesToPDF(WebFrameProxy* frame,
   m_dataCallbacks.set(callbackID, callback.get());
   process()->send(Messages::WebPage::DrawPagesToPDF(frame->frameID(), first,
                                                     count, callbackID),
-                  m_pageID);
+                  m_pageID,
+                  m_isPerformingDOMPrintOperation
+                      ? CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply
+                      : 0);
 }
 #endif
 
