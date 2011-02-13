@@ -71,6 +71,7 @@ class DrawingAreaImpl : public DrawingArea {
   virtual void resumePainting();
 
   void enterAcceleratedCompositingMode(WebCore::GraphicsLayer*);
+  void exitAcceleratedCompositingModeSoon();
   void exitAcceleratedCompositingMode();
 
   void scheduleDisplay();
@@ -95,6 +96,7 @@ class DrawingAreaImpl : public DrawingArea {
   bool m_isPaintingSuspended;
 
   RunLoop::Timer<DrawingAreaImpl> m_displayTimer;
+  RunLoop::Timer<DrawingAreaImpl> m_exitCompositingTimer;
 
   // The layer tree host that handles accelerated compositing.
   RefPtr<LayerTreeHost> m_layerTreeHost;
