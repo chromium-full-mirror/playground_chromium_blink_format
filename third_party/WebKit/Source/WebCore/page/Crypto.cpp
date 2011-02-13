@@ -49,7 +49,7 @@ Crypto::Crypto() {}
 void Crypto::getRandomValues(ArrayBufferView* array, ExceptionCode& ec) {
 #if USE(OS_RANDOMNESS)
   if (!array || !isIntegerArray(array)) {
-    ec = VALIDATION_ERR;
+    ec = TYPE_MISMATCH_ERR;
     return;
   }
   cryptographicallyRandomValues(array->baseAddress(), array->byteLength());
