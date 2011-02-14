@@ -135,8 +135,8 @@ class PopupContainer : public FramelessScrollView {
   // The popup was hidden.
   void notifyPopupHidden();
 
-  // Compute size of widget and children.
-  void layout();
+  // Compute size of widget and children. Return right offset for RTL.
+  int layoutAndGetRightOffset();
 
   PopupListBox* listBox() const { return m_listBox.get(); }
 
@@ -175,7 +175,7 @@ class PopupContainer : public FramelessScrollView {
   // Layout and calculate popup widget size and location and returns it as
   // IntRect.
   IntRect layoutAndCalculateWidgetRect(int targetControlHeight,
-                                       int popupInitialY);
+                                       const IntPoint& popupInitialCoordinate);
 
   // Returns the ChromeClient of the page this popup is associated with.
   ChromeClientChromium* chromeClientChromium();
