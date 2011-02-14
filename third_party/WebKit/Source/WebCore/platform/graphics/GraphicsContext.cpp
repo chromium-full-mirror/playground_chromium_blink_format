@@ -594,6 +594,12 @@ void GraphicsContext::drawImageBuffer(ImageBuffer* image,
         FloatRect(src.location(), FloatSize(tsw, tsh)), op, useLowQualityScale);
 }
 
+#if !PLATFORM(QT)
+void GraphicsContext::clip(const IntRect& rect) {
+  clip(FloatRect(rect));
+}
+#endif
+
 void GraphicsContext::addRoundedRectClip(const RoundedIntRect& rect) {
   if (paintingDisabled())
     return;
