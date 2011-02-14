@@ -390,13 +390,13 @@ inline bool JSValue::isZombie() const {
 inline void* MarkedBlock::allocate(size_t& nextCell) {
   do {
     ASSERT(nextCell < CELLS_PER_BLOCK);
-    if (!marked.testAndSet(
+    if (!m_marks.testAndSet(
             nextCell)) {  // Always false for the last cell in the block
-      JSCell* cell = reinterpret_cast<JSCell*>(&cells[nextCell++]);
+      JSCell* cell = reinterpret_cast<JSCell*>(&m_cells[nextCell++]);
       cell->~JSCell();
       return cell;
     }
-    nextCell = marked.nextPossiblyUnset(nextCell);
+    nextCell = m_marks.nextPossiblyUnset(nextCell);
   } while (nextCell != CELLS_PER_BLOCK);
 
   nextCell = 0;
