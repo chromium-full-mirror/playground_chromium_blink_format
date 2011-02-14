@@ -54,7 +54,10 @@ PassRefPtr<DrawingAreaImpl> DrawingAreaImpl::create(
   return adoptRef(new DrawingAreaImpl(webPage, parameters));
 }
 
-DrawingAreaImpl::~DrawingAreaImpl() {}
+DrawingAreaImpl::~DrawingAreaImpl() {
+  if (m_layerTreeHost)
+    m_layerTreeHost->invalidate();
+}
 
 DrawingAreaImpl::DrawingAreaImpl(WebPage* webPage,
                                  const WebPageCreationParameters& parameters)
