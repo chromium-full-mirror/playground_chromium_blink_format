@@ -258,7 +258,7 @@ class CSSStyleSelector {
                          int& lastRuleIndex,
                          bool includeEmptyRules);
   bool fastRejectSelector(const RuleData&) const;
-  void sortMatchedRules(unsigned start, unsigned end);
+  void sortMatchedRules();
 
   bool checkSelector(const RuleData&);
 
