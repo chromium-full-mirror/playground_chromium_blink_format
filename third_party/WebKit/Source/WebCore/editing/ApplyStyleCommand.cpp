@@ -2189,7 +2189,7 @@ void ApplyStyleCommand::addInlineStyleIfNeeded(
 
   if (styleChange.applyLineThrough())
     surroundNodeRangeWithElement(startNode, endNode,
-                                 createHTMLElement(document(), sTag));
+                                 createHTMLElement(document(), strikeTag));
 
   if (styleChange.applySubscript())
     surroundNodeRangeWithElement(startNode, endNode,
