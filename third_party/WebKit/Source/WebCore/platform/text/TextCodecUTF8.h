@@ -35,16 +35,16 @@ class TextCodecUTF8 : public TextCodec {
   static void registerEncodingNames(EncodingNameRegistrar);
   static void registerCodecs(TextCodecRegistrar);
 
- private:
-  static PassOwnPtr<TextCodec> create(const TextEncoding&, const void*);
-  TextCodecUTF8() : m_partialSequenceSize(0) {}
-
   virtual String decode(const char*,
                         size_t length,
                         bool flush,
                         bool stopOnError,
                         bool& sawError);
   virtual CString encode(const UChar*, size_t length, UnencodableHandling);
+
+ private:
+  static PassOwnPtr<TextCodec> create(const TextEncoding&, const void*);
+  TextCodecUTF8() : m_partialSequenceSize(0) {}
 
   int m_partialSequenceSize;
   char m_partialSequence[U8_MAX_LENGTH - 1];
