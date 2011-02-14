@@ -263,6 +263,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   static unsigned createShaderProgram(GraphicsContext3D*,
                                       const char* vertexShaderSource,
                                       const char* fragmentShaderSource);
+  static void toGLMatrix(float*, const TransformationMatrix&);
 
   static void drawTexturedQuad(GraphicsContext3D*,
                                const TransformationMatrix& projectionMatrix,
@@ -286,8 +287,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   // Returns true if any of the layer's descendants has content to draw.
   bool descendantsDrawContent();
-
-  static void toGLMatrix(float*, const TransformationMatrix&);
 
   IntSize m_bounds;
   FloatRect m_dirtyRect;

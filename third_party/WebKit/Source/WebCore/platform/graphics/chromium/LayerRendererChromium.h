@@ -141,6 +141,9 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   const RenderSurfaceChromium::SharedValues* renderSurfaceSharedValues() const {
     return m_renderSurfaceSharedValues.get();
   }
+  const LayerTilerChromium::SharedValues* tilerSharedValues() const {
+    return m_tilerSharedValues.get();
+  }
 
   void resizeOnscreenContent(const IntSize&);
 
@@ -236,6 +239,7 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   OwnPtr<VideoLayerChromium::SharedValues> m_videoLayerSharedValues;
   OwnPtr<PluginLayerChromium::SharedValues> m_pluginLayerSharedValues;
   OwnPtr<RenderSurfaceChromium::SharedValues> m_renderSurfaceSharedValues;
+  OwnPtr<LayerTilerChromium::SharedValues> m_tilerSharedValues;
 
   OwnPtr<TextureManager> m_textureManager;
 
