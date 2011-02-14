@@ -868,22 +868,30 @@ void ContextMenuController::populate() {
                   ->inspectorController()
                   ->hasInspectorFrontendClient())) {
 #endif
-          if (frame->page() &&
-              frame->page()->backForward()->canGoBackOrForward(-1))
-            appendItem(BackItem, m_contextMenu.get());
 
-          if (frame->page() &&
-              frame->page()->backForward()->canGoBackOrForward(1))
-            appendItem(ForwardItem, m_contextMenu.get());
+// In GTK+ unavailable items are not hidden but insensitive
+#if PLATFORM(GTK)
+          appendItem(BackItem, m_contextMenu.get());
+          appendItem(ForwardItem, m_contextMenu.get());
+          appendItem(StopItem, m_contextMenu.get());
+          appendItem(ReloadItem, m_contextMenu.get());
+#else
+        if (frame->page() &&
+            frame->page()->backForward()->canGoBackOrForward(-1))
+          appendItem(BackItem, m_contextMenu.get());
 
-          // use isLoadingInAPISense rather than isLoading because Stop/Reload
-          // are
-          // intended to match WebKit's API, not WebCore's internal notion of
-          // loading status
-          if (loader->documentLoader()->isLoadingInAPISense())
-            appendItem(StopItem, m_contextMenu.get());
-          else
-            appendItem(ReloadItem, m_contextMenu.get());
+        if (frame->page() &&
+            frame->page()->backForward()->canGoBackOrForward(1))
+          appendItem(ForwardItem, m_contextMenu.get());
+
+        // use isLoadingInAPISense rather than isLoading because Stop/Reload are
+        // intended to match WebKit's API, not WebCore's internal notion of
+        // loading status
+        if (loader->documentLoader()->isLoadingInAPISense())
+          appendItem(StopItem, m_contextMenu.get());
+        else
+          appendItem(ReloadItem, m_contextMenu.get());
+#endif
 #if ENABLE(INSPECTOR)
         }
 #endif
