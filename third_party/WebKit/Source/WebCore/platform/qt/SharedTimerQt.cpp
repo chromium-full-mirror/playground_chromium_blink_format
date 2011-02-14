@@ -64,8 +64,12 @@ class SharedTimerQt : public QObject {
 SharedTimerQt::SharedTimerQt() : QObject(), m_timerFunction(0) {}
 
 SharedTimerQt::~SharedTimerQt() {
-  if (m_timer.isActive())
-    (m_timerFunction)();
+  if (m_timer.isActive()) {
+    if (m_timerFunction) {
+      (m_timerFunction)();
+      m_timerFunction = 0;
+    }
+  }
 }
 
 void SharedTimerQt::destroy() {
