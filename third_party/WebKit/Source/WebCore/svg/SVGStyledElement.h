@@ -59,6 +59,7 @@ class SVGStyledElement : public SVGElement, public SVGStylable {
 
   AnimatedAttributeType animatedPropertyTypeForCSSProperty(
       const QualifiedName&);
+  static bool isAnimatableCSSProperty(const QualifiedName&);
 
   virtual AffineTransform localCoordinateSpaceTransform(
       SVGLocatable::CTMScope) const;
