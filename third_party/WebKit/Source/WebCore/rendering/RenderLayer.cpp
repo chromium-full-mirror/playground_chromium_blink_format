@@ -1978,9 +1978,14 @@ PassRefPtr<Scrollbar> RenderLayer::createScrollbar(
   if (hasCustomScrollbarStyle)
     widget = RenderScrollbar::createCustomScrollbar(
         this, orientation, toRenderBox(actualRenderer));
-  else
+  else {
     widget =
         Scrollbar::createNativeScrollbar(this, orientation, RegularScrollbar);
+    if (orientation == HorizontalScrollbar)
+      didAddHorizontalScrollbar(widget.get());
+    else
+      didAddVerticalScrollbar(widget.get());
+  }
   renderer()->document()->view()->addChild(widget.get());
   return widget.release();
 }
@@ -1991,6 +1996,12 @@ void RenderLayer::destroyScrollbar(ScrollbarOrientation orientation) {
   if (scrollbar) {
     if (scrollbar->isCustomScrollbar())
       static_cast<RenderScrollbar*>(scrollbar.get())->clearOwningRenderer();
+    else {
+      if (orientation == HorizontalScrollbar)
+        willRemoveHorizontalScrollbar(scrollbar.get());
+      else
+        willRemoveVerticalScrollbar(scrollbar.get());
+    }
 
     scrollbar->removeFromParent();
     scrollbar->disconnectFromScrollableArea();
@@ -2002,13 +2013,10 @@ void RenderLayer::setHasHorizontalScrollbar(bool hasScrollbar) {
   if (hasScrollbar == (m_hBar != 0))
     return;
 
-  if (hasScrollbar) {
+  if (hasScrollbar)
     m_hBar = createScrollbar(HorizontalScrollbar);
-    ScrollableArea::didAddHorizontalScrollbar(m_hBar.get());
-  } else {
-    ScrollableArea::willRemoveHorizontalScrollbar(m_hBar.get());
+  else
     destroyScrollbar(HorizontalScrollbar);
-  }
 
   // Destroying or creating one bar can cause our scrollbar corner to come and
   // go.  We need to update the opposite scrollbar's style.
@@ -2028,13 +2036,10 @@ void RenderLayer::setHasVerticalScrollbar(bool hasScrollbar) {
   if (hasScrollbar == (m_vBar != 0))
     return;
 
-  if (hasScrollbar) {
+  if (hasScrollbar)
     m_vBar = createScrollbar(VerticalScrollbar);
-    ScrollableArea::didAddVerticalScrollbar(m_vBar.get());
-  } else {
-    ScrollableArea::willRemoveVerticalScrollbar(m_vBar.get());
+  else
     destroyScrollbar(VerticalScrollbar);
-  }
 
   // Destroying or creating one bar can cause our scrollbar corner to come and
   // go.  We need to update the opposite scrollbar's style.
