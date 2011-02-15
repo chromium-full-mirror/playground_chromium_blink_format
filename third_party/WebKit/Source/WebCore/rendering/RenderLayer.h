@@ -495,7 +495,6 @@ class RenderLayer : public ScrollableArea {
   bool isComposited() const { return false; }
   bool hasCompositedMask() const { return false; }
 #endif
-  virtual bool scrollbarWillRenderIntoCompositingLayer() const;
 
   bool paintsWithTransparency(PaintBehavior paintBehavior) const {
     return isTransparent() &&
