@@ -78,6 +78,7 @@ class APIObject : public RefCounted<APIObject> {
     TypeOpenPanelResultListener,
     TypePage,
     TypePageGroup,
+    TypePluginSiteDataManager,
     TypePreferences,
 
     // Bundle types
