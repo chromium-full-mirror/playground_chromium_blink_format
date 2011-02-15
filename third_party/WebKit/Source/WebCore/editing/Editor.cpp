@@ -64,6 +64,7 @@
 #include "NodeList.h"
 #include "Page.h"
 #include "Pasteboard.h"
+#include "TextCheckerClient.h"
 #include "TextCheckingHelper.h"
 #include "RemoveFormatCommand.h"
 #include "RenderBlock.h"
@@ -173,6 +174,12 @@ EditingBehavior Editor::behavior() const {
 EditorClient* Editor::client() const {
   if (Page* page = m_frame->page())
     return page->editorClient();
+  return 0;
+}
+
+TextCheckerClient* Editor::textChecker() const {
+  if (EditorClient* owner = client())
+    return owner->textChecker();
   return 0;
 }
 
@@ -1231,9 +1238,9 @@ Editor::Editor(Frame* frame)
       ,
       m_shouldStyleWithCSS(false),
       m_killRing(adoptPtr(new KillRing)),
-      m_spellChecker(
-          new SpellChecker(frame,
-                           frame->page() ? frame->page()->editorClient() : 0)),
+      m_spellChecker(new SpellChecker(
+          frame,
+          frame->page() ? frame->page()->editorClient()->textChecker() : 0)),
       m_correctionPanelTimer(this, &Editor::correctionPanelTimerFired),
       m_areMarkedTextMatchesHighlighted(false) {}
 
@@ -1830,7 +1837,7 @@ void Editor::ignoreSpelling() {
 
   String text = selectedText();
   ASSERT(text.length());
-  client()->ignoreWordInSpellDocument(text);
+  textChecker()->ignoreWordInSpellDocument(text);
 }
 
 void Editor::learnSpelling() {
@@ -1843,7 +1850,7 @@ void Editor::learnSpelling() {
 
   String text = selectedText();
   ASSERT(text.length());
-  client()->learnWord(text);
+  textChecker()->learnWord(text);
 }
 
 void Editor::advanceToNextMisspelling(bool startBeforeSelection) {
@@ -2082,8 +2089,9 @@ bool Editor::isSelectionMisspelled() {
 
   int misspellingLocation = -1;
   int misspellingLength = 0;
-  client()->checkSpellingOfString(selectedString.characters(), length,
-                                  &misspellingLocation, &misspellingLength);
+  textChecker()->checkSpellingOfString(selectedString.characters(), length,
+                                       &misspellingLocation,
+                                       &misspellingLength);
 
   // The selection only counts as misspelled if the selected text is exactly one
   // misspelled word
@@ -2131,7 +2139,7 @@ Vector<String> Editor::guessesForMisspelledSelection() {
 
   Vector<String> guesses;
   if (client())
-    client()->getGuessesForWord(selectedString, String(), guesses);
+    textChecker()->getGuessesForWord(selectedString, String(), guesses);
   return guesses;
 }
 
@@ -2285,7 +2293,7 @@ void Editor::markMisspellingsAfterTypingToWord(
   // Get the misspelled word.
   const String misspelledWord = plainText(misspellingRange.get());
   String autocorrectedString =
-      client()->getAutoCorrectSuggestionForMisspelledWord(misspelledWord);
+      textChecker()->getAutoCorrectSuggestionForMisspelledWord(misspelledWord);
 
   // If autocorrected word is non empty, replace the misspelled word by this
   // word.
@@ -2477,9 +2485,9 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
     if (shouldMarkSpelling && isAutomaticSpellingCorrectionEnabled())
       checkingTypes |= TextCheckingTypeCorrection;
   }
-  client()->checkTextOfParagraph(paragraph.textCharacters(),
-                                 paragraph.textLength(), checkingTypes,
-                                 results);
+  textChecker()->checkTextOfParagraph(paragraph.textCharacters(),
+                                      paragraph.textLength(), checkingTypes,
+                                      results);
 
 #if SUPPORT_AUTOCORRECTION_PANEL
   // If this checking is only for showing correction panel, we shouldn't bother
@@ -2760,8 +2768,8 @@ void Editor::correctionPanelTimerFired(Timer<Editor>*) {
               .paragraphRange()
               .get());
       Vector<String> suggestions;
-      client()->getGuessesForWord(m_correctionPanelInfo.replacedString,
-                                  paragraphText, suggestions);
+      textChecker()->getGuessesForWord(m_correctionPanelInfo.replacedString,
+                                       paragraphText, suggestions);
       if (suggestions.isEmpty()) {
         m_correctionPanelInfo.rangeToBeReplaced.clear();
         break;

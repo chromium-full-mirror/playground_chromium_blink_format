@@ -30,13 +30,14 @@
 
 #include "EditorClient.h"
 #include "Page.h"
+#include "TextCheckerClient.h"
 
 #include "WebView.h"
 #include "WebFrame.h"
 
 namespace WebCore {
 
-class EditorClientWx : public EditorClient {
+class EditorClientWx : public EditorClient, public TextCheckerClient {
   friend class ::wxWebView;
   friend class ::wxWebFrame;
 
@@ -126,6 +127,7 @@ class EditorClientWx : public EditorClient {
   virtual void requestCheckingOfString(WebCore::SpellChecker*,
                                        int,
                                        const WTF::String&) {}
+  virtual TextCheckerClient* textChecker() { return this; }
 
  private:
   Page* m_page;

@@ -76,7 +76,6 @@ class Settings;
 class SharedGraphicsContext3D;
 class SpeechInput;
 class SpeechInputClient;
-
 #if ENABLE(DOM_STORAGE)
 class StorageNamespace;
 #endif
