@@ -284,7 +284,9 @@ void ContextMenuController::contextMenuItemSelected(ContextMenuItem* item) {
         RefPtr<ReplaceSelectionCommand> command =
             ReplaceSelectionCommand::create(
                 document, createFragmentFromMarkup(document, item->title(), ""),
-                true, false, true);
+                ReplaceSelectionCommand::SelectReplacement |
+                    ReplaceSelectionCommand::MatchStyle |
+                    ReplaceSelectionCommand::PreventNesting);
         applyCommand(command);
         frame->selection()->revealSelection(
             ScrollAlignment::alignToEdgeIfNeeded);

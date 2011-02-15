@@ -90,51 +90,67 @@ SelectionController::SelectionController(Frame* frame,
 void SelectionController::moveTo(const VisiblePosition& pos,
                                  bool userTriggered,
                                  CursorAlignOnScroll align) {
+  SetSelectionOptions options = CloseTyping | ClearTypingStyle;
+  if (userTriggered)
+    options |= UserTriggered;
   setSelection(VisibleSelection(pos.deepEquivalent(), pos.deepEquivalent(),
                                 pos.affinity()),
-               true, true, userTriggered, align);
+               options, align);
 }
 
 void SelectionController::moveTo(const VisiblePosition& base,
                                  const VisiblePosition& extent,
                                  bool userTriggered) {
+  SetSelectionOptions options = CloseTyping | ClearTypingStyle;
+  if (userTriggered)
+    options |= UserTriggered;
   setSelection(VisibleSelection(base.deepEquivalent(), extent.deepEquivalent(),
                                 base.affinity()),
-               true, true, userTriggered);
+               options);
 }
 
 void SelectionController::moveTo(const Position& pos,
                                  EAffinity affinity,
                                  bool userTriggered) {
-  setSelection(VisibleSelection(pos, affinity), true, true, userTriggered);
+  SetSelectionOptions options = CloseTyping | ClearTypingStyle;
+  if (userTriggered)
+    options |= UserTriggered;
+  setSelection(VisibleSelection(pos, affinity), options);
 }
 
 void SelectionController::moveTo(const Range* r,
                                  EAffinity affinity,
                                  bool userTriggered) {
+  SetSelectionOptions options = CloseTyping | ClearTypingStyle;
+  if (userTriggered)
+    options |= UserTriggered;
   VisibleSelection selection =
       r ? VisibleSelection(r->startPosition(), r->endPosition(), affinity)
         : VisibleSelection(Position(), Position(), affinity);
-  setSelection(selection, true, true, userTriggered);
+  setSelection(selection, options);
 }
 
 void SelectionController::moveTo(const Position& base,
                                  const Position& extent,
                                  EAffinity affinity,
                                  bool userTriggered) {
-  setSelection(VisibleSelection(base, extent, affinity), true, true,
-               userTriggered);
+  SetSelectionOptions options = CloseTyping | ClearTypingStyle;
+  if (userTriggered)
+    options |= UserTriggered;
+  setSelection(VisibleSelection(base, extent, affinity), options);
 }
 
 void SelectionController::setSelection(
     const VisibleSelection& s,
-    bool closeTyping,
-    bool shouldClearTypingStyle,
-    bool userTriggered,
+    SetSelectionOptions options,
     CursorAlignOnScroll align,
     TextGranularity granularity,
     DirectionalityPolicy directionalityPolicy) {
   m_granularity = granularity;
+
+  bool closeTyping = options & CloseTyping;
+  bool shouldClearTypingStyle = options & ClearTypingStyle;
+  bool userTriggered = options & UserTriggered;
 
   setIsDirectional(directionalityPolicy == MakeDirectionalSelection);
 
@@ -161,8 +177,7 @@ void SelectionController::setSelection(
   // if document->frame() == m_frame we can get into an infinite loop
   if (document && document->frame() && document->frame() != m_frame &&
       document != m_frame->document()) {
-    document->frame()->selection()->setSelection(
-        s, closeTyping, shouldClearTypingStyle, userTriggered);
+    document->frame()->selection()->setSelection(s, options);
     return;
   }
 
@@ -191,7 +206,7 @@ void SelectionController::setSelection(
   m_xPosForVerticalArrowNavigation = NoXPosForVerticalArrowNavigation;
   selectFrameElementInParentIfFullySelected();
   notifyRendererOfSelectionChange(userTriggered);
-  m_frame->editor()->respondToChangedSelection(oldSelection, closeTyping);
+  m_frame->editor()->respondToChangedSelection(oldSelection, options);
   if (userTriggered) {
     ScrollAlignment alignment;
 
@@ -293,7 +308,7 @@ void SelectionController::respondToNodeModification(Node* node,
   }
 
   if (clearDOMTreeSelection)
-    setSelection(VisibleSelection(), false, false);
+    setSelection(VisibleSelection(), 0);
 }
 
 enum EndPointType { EndPointIsStart, EndPointIsEnd };
@@ -1046,30 +1061,40 @@ void SelectionController::setEnd(const VisiblePosition& pos,
 
 void SelectionController::setBase(const VisiblePosition& pos,
                                   bool userTriggered) {
+  SetSelectionOptions options = CloseTyping | ClearTypingStyle;
+  if (userTriggered)
+    options |= UserTriggered;
   setSelection(VisibleSelection(pos.deepEquivalent(), m_selection.extent(),
                                 pos.affinity()),
-               true, true, userTriggered);
+               options);
 }
 
 void SelectionController::setExtent(const VisiblePosition& pos,
                                     bool userTriggered) {
+  SetSelectionOptions options = CloseTyping | ClearTypingStyle;
+  if (userTriggered)
+    options |= UserTriggered;
   setSelection(VisibleSelection(m_selection.base(), pos.deepEquivalent(),
                                 pos.affinity()),
-               true, true, userTriggered);
+               options);
 }
 
 void SelectionController::setBase(const Position& pos,
                                   EAffinity affinity,
                                   bool userTriggered) {
-  setSelection(VisibleSelection(pos, m_selection.extent(), affinity), true,
-               true, userTriggered);
+  SetSelectionOptions options = CloseTyping | ClearTypingStyle;
+  if (userTriggered)
+    options |= UserTriggered;
+  setSelection(VisibleSelection(pos, m_selection.extent(), affinity), options);
 }
 
 void SelectionController::setExtent(const Position& pos,
                                     EAffinity affinity,
                                     bool userTriggered) {
-  setSelection(VisibleSelection(m_selection.base(), pos, affinity), true, true,
-               userTriggered);
+  SetSelectionOptions options = CloseTyping | ClearTypingStyle;
+  if (userTriggered)
+    options |= UserTriggered;
+  setSelection(VisibleSelection(m_selection.base(), pos, affinity), options);
 }
 
 void SelectionController::setCaretRectNeedsUpdate(bool flag) {
@@ -1519,7 +1544,10 @@ bool SelectionController::setSelectedRange(Range* range,
   VisiblePosition visibleStart(startContainer, startOffset,
                                collapsed ? affinity : DOWNSTREAM);
   VisiblePosition visibleEnd(endContainer, endOffset, SEL_DEFAULT_AFFINITY);
-  setSelection(VisibleSelection(visibleStart, visibleEnd), closeTyping);
+  SetSelectionOptions options = ClearTypingStyle;
+  if (closeTyping)
+    options |= CloseTyping;
+  setSelection(VisibleSelection(visibleStart, visibleEnd), options);
   return true;
 }
 

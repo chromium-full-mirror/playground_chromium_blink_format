@@ -181,6 +181,10 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual void dismissCorrectionPanel(
       WebCore::ReasonForDismissingCorrectionPanel);
   virtual bool isShowingCorrectionPanel();
+  virtual void recordAutocorrectionResponse(
+      AutocorrectionResponseType,
+      const WTF::String& replacedString,
+      const WTF::String& replacementString);
 #endif
   WebPage* m_page;
 };

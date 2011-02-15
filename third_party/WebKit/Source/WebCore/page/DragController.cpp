@@ -514,10 +514,17 @@ bool DragController::concludeEditDrag(DragData* dragData) {
       applyCommand(MoveSelectionCommand::create(fragment, dragCaret.base(),
                                                 smartInsert, smartDelete));
     } else {
-      if (setSelectionToDragCaret(innerFrame, dragCaret, range, point))
-        applyCommand(ReplaceSelectionCommand::create(
-            m_documentUnderMouse.get(), fragment, true,
-            dragData->canSmartReplace(), chosePlainText));
+      if (setSelectionToDragCaret(innerFrame, dragCaret, range, point)) {
+        ReplaceSelectionCommand::CommandOptions options =
+            ReplaceSelectionCommand::SelectReplacement |
+            ReplaceSelectionCommand::PreventNesting;
+        if (dragData->canSmartReplace())
+          options |= ReplaceSelectionCommand::SmartReplace;
+        if (chosePlainText)
+          options |= ReplaceSelectionCommand::MatchStyle;
+        applyCommand(ReplaceSelectionCommand::create(m_documentUnderMouse.get(),
+                                                     fragment, options));
+      }
     }
   } else {
     String text = dragData->asPlainText(innerFrame);
@@ -533,7 +540,9 @@ bool DragController::concludeEditDrag(DragData* dragData) {
     if (setSelectionToDragCaret(innerFrame, dragCaret, range, point))
       applyCommand(ReplaceSelectionCommand::create(
           m_documentUnderMouse.get(), createFragmentFromText(range.get(), text),
-          true, false, true));
+          ReplaceSelectionCommand::SelectReplacement |
+              ReplaceSelectionCommand::MatchStyle |
+              ReplaceSelectionCommand::PreventNesting));
   }
   cachedResourceLoader->setAllowStaleResources(false);
 

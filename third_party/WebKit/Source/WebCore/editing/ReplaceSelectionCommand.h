@@ -36,28 +36,29 @@ class ReplacementFragment;
 
 class ReplaceSelectionCommand : public CompositeEditCommand {
  public:
+  enum CommandOption {
+    SelectReplacement = 1 << 0,
+    SmartReplace = 1 << 1,
+    MatchStyle = 1 << 2,
+    PreventNesting = 1 << 3,
+    MovingParagraph = 1 << 4
+  };
+
+  typedef unsigned CommandOptions;
+
   static PassRefPtr<ReplaceSelectionCommand> create(
       Document* document,
       PassRefPtr<DocumentFragment> fragment,
-      bool selectReplacement = true,
-      bool smartReplace = false,
-      bool matchStyle = false,
-      bool preventNesting = true,
-      bool movingParagraph = false,
+      CommandOptions options,
       EditAction action = EditActionPaste) {
-    return adoptRef(new ReplaceSelectionCommand(
-        document, fragment, selectReplacement, smartReplace, matchStyle,
-        preventNesting, movingParagraph, action));
+    return adoptRef(
+        new ReplaceSelectionCommand(document, fragment, options, action));
   }
 
  private:
   ReplaceSelectionCommand(Document*,
                           PassRefPtr<DocumentFragment>,
-                          bool selectReplacement,
-                          bool smartReplace,
-                          bool matchStyle,
-                          bool preventNesting,
-                          bool movingParagraph,
+                          CommandOptions,
                           EditAction);
 
   virtual void doApply();

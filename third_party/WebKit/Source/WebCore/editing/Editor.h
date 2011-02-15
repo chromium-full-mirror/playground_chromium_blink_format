@@ -35,6 +35,7 @@
 #include "EditorDeleteAction.h"
 #include "EditorInsertAction.h"
 #include "FindOptions.h"
+#include "SelectionController.h"
 #include "Timer.h"
 #include "VisibleSelection.h"
 #include "WritingDirection.h"
@@ -178,6 +179,9 @@ class Editor {
   void appliedEditing(PassRefPtr<EditCommand>);
   void unappliedEditing(PassRefPtr<EditCommand>);
   void reappliedEditing(PassRefPtr<EditCommand>);
+  void unappliedSpellCorrection(const VisibleSelection& selectionOfCorrected,
+                                const String& corrected,
+                                const String& correction);
 
   bool selectionStartHasStyle(CSSStyleDeclaration*) const;
 
@@ -404,7 +408,7 @@ class Editor {
   IntRect firstRectForRange(Range*) const;
 
   void respondToChangedSelection(const VisibleSelection& oldSelection,
-                                 bool closeTyping);
+                                 SelectionController::SetSelectionOptions);
   bool shouldChangeSelection(const VisibleSelection& oldSelection,
                              const VisibleSelection& newSelection,
                              EAffinity,

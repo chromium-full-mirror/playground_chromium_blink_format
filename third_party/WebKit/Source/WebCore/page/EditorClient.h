@@ -167,6 +167,10 @@ class EditorClient {
   virtual TextCheckerClient* textChecker() = 0;
 
 #if SUPPORT_AUTOCORRECTION_PANEL
+  enum AutocorrectionResponseType {
+    AutocorrectionEdited,
+    AutocorrectionReverted
+  };
   virtual void showCorrectionPanel(
       CorrectionPanelInfo::PanelType,
       const FloatRect& boundingBoxOfReplacedString,
@@ -176,6 +180,10 @@ class EditorClient {
       Editor*) = 0;
   virtual void dismissCorrectionPanel(ReasonForDismissingCorrectionPanel) = 0;
   virtual bool isShowingCorrectionPanel() = 0;
+  virtual void recordAutocorrectionResponse(
+      AutocorrectionResponseType,
+      const String& replacedString,
+      const String& replacementString) = 0;
 #endif
 
   virtual void updateSpellingUIWithGrammarString(

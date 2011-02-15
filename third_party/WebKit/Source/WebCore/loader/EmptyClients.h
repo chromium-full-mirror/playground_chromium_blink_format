@@ -698,6 +698,9 @@ class EmptyEditorClient : public EditorClient {
                                    Editor*) {}
   virtual void dismissCorrectionPanel(ReasonForDismissingCorrectionPanel) {}
   virtual bool isShowingCorrectionPanel() { return false; }
+  virtual void recordAutocorrectionResponse(AutocorrectionResponseType,
+                                            const String&,
+                                            const String&) {}
 #endif
   virtual void updateSpellingUIWithGrammarString(const String&,
                                                  const GrammarDetail&) {}

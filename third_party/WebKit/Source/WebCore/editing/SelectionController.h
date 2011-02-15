@@ -62,6 +62,13 @@ class SelectionController {
     AlignCursorOnScrollIfNeeded,
     AlignCursorOnScrollAlways
   };
+  enum SetSelectionOption {
+    CloseTyping = 1 << 0,
+    ClearTypingStyle = 1 << 1,
+    UserTriggered = 1 << 2,
+    SpellCorrectionTriggered = 1 << 3,
+  };
+  typedef unsigned SetSelectionOptions;
 
   SelectionController(Frame* = 0, bool isDragCaretController = false);
 
@@ -89,9 +96,7 @@ class SelectionController {
 
   const VisibleSelection& selection() const { return m_selection; }
   void setSelection(const VisibleSelection&,
-                    bool closeTyping = true,
-                    bool clearTypingStyle = true,
-                    bool userTriggered = false,
+                    SetSelectionOptions = CloseTyping | ClearTypingStyle,
                     CursorAlignOnScroll = AlignCursorOnScrollIfNeeded,
                     TextGranularity = CharacterGranularity,
                     DirectionalityPolicy = MakeDirectionalSelection);
@@ -99,8 +104,8 @@ class SelectionController {
       const VisibleSelection& selection,
       TextGranularity granularity,
       DirectionalityPolicy directionality = MakeDirectionalSelection) {
-    setSelection(selection, true, true, false, AlignCursorOnScrollIfNeeded,
-                 granularity, directionality);
+    setSelection(selection, CloseTyping | ClearTypingStyle,
+                 AlignCursorOnScrollIfNeeded, granularity, directionality);
   }
   bool setSelectedRange(Range*, EAffinity, bool closeTyping);
   void selectAll();
