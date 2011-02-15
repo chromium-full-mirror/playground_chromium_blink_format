@@ -1108,10 +1108,6 @@ void InspectorAgent::drawNodeHighlight(GraphicsContext& context) const {
         borderBox.height() + renderBox->marginTop() +
             renderBox->marginBottom());
 
-    titleReferenceBox = marginBox;
-    titleReferenceBox.move(mainFrameOffset);
-    titleReferenceBox.move(boundingBox.x(), boundingBox.y());
-
     FloatQuad absContentQuad =
         renderBox->localToAbsoluteQuad(FloatRect(contentBox));
     FloatQuad absPaddingQuad =
@@ -1125,6 +1121,8 @@ void InspectorAgent::drawNodeHighlight(GraphicsContext& context) const {
     absPaddingQuad.move(mainFrameOffset);
     absBorderQuad.move(mainFrameOffset);
     absMarginQuad.move(mainFrameOffset);
+
+    titleReferenceBox = absMarginQuad.enclosingBoundingBox();
 
     drawHighlightForBox(context, absContentQuad, absPaddingQuad, absBorderQuad,
                         absMarginQuad);
