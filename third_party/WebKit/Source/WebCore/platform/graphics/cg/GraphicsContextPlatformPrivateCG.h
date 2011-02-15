@@ -33,7 +33,8 @@ namespace WebCore {
 
 class GraphicsContextPlatformPrivate {
  public:
-  GraphicsContextPlatformPrivate(CGContextRef cgContext)
+  GraphicsContextPlatformPrivate(CGContextRef cgContext,
+                                 bool isLayerContext = false)
       : m_cgContext(cgContext)
 #if PLATFORM(WIN)
         ,
@@ -42,7 +43,8 @@ class GraphicsContextPlatformPrivate {
         m_shouldIncludeChildWindows(false)
 #endif
         ,
-        m_userToDeviceTransformKnownToBeIdentity(false) {
+        m_userToDeviceTransformKnownToBeIdentity(false),
+        m_isCALayerContext(isLayerContext) {
   }
 
   ~GraphicsContextPlatformPrivate() {}
@@ -84,6 +86,7 @@ class GraphicsContextPlatformPrivate {
 
   RetainPtr<CGContextRef> m_cgContext;
   bool m_userToDeviceTransformKnownToBeIdentity;
+  bool m_isCALayerContext;
 };
 }
 

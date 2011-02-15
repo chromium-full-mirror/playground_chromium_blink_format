@@ -74,6 +74,9 @@ class ScrollAnimatorMac : public ScrollAnimator {
   void immediateScrollByDeltaX(float deltaX);
   void immediateScrollByDeltaY(float deltaY);
 
+  void setIsDrawingIntoLayer(bool b) { m_drawingIntoLayer = b; }
+  bool isDrawingIntoLayer() const { return m_drawingIntoLayer; }
+
  private:
   RetainPtr<id> m_scrollAnimationHelper;
   RetainPtr<ScrollAnimationHelperDelegate> m_scrollAnimationHelperDelegate;
@@ -118,6 +121,8 @@ class ScrollAnimatorMac : public ScrollAnimator {
   bool m_inScrollGesture;
   bool m_momentumScrollInProgress;
   bool m_ignoreMomentumScrolls;
+  bool m_drawingIntoLayer;
+
   CFTimeInterval m_lastMomemtumScrollTimestamp;
   FloatSize m_overflowScrollDelta;
   FloatSize m_stretchScrollForce;
