@@ -54,7 +54,8 @@ NPRuntimeObjectMap::PluginProtector::PluginProtector(
 
 NPRuntimeObjectMap::PluginProtector::~PluginProtector() {}
 
-NPObject* NPRuntimeObjectMap::getOrCreateNPObject(JSObject* jsObject) {
+NPObject* NPRuntimeObjectMap::getOrCreateNPObject(JSGlobalData& globalData,
+                                                  JSObject* jsObject) {
   // If this is a JSNPObject, we can just get its underlying NPObject.
   if (jsObject->classInfo() == &JSNPObject::s_info) {
     JSNPObject* jsNPObject = static_cast<JSNPObject*>(jsObject);
@@ -70,7 +71,7 @@ NPObject* NPRuntimeObjectMap::getOrCreateNPObject(JSObject* jsObject) {
     return npJSObject;
   }
 
-  NPJSObject* npJSObject = NPJSObject::create(this, jsObject);
+  NPJSObject* npJSObject = NPJSObject::create(globalData, this, jsObject);
   m_npJSObjects.set(jsObject, npJSObject);
 
   return npJSObject;
@@ -170,7 +171,8 @@ void NPRuntimeObjectMap::convertJSValueToNPVariant(ExecState* exec,
   }
 
   if (value.isObject()) {
-    NPObject* npObject = getOrCreateNPObject(asObject(value));
+    NPObject* npObject =
+        getOrCreateNPObject(exec->globalData(), asObject(value));
     OBJECT_TO_NPVARIANT(npObject, variant);
     return;
   }
@@ -181,14 +183,15 @@ void NPRuntimeObjectMap::convertJSValueToNPVariant(ExecState* exec,
 bool NPRuntimeObjectMap::evaluate(NPObject* npObject,
                                   const String& scriptString,
                                   NPVariant* result) {
-  ProtectedPtr<JSGlobalObject> globalObject = this->globalObject();
+  Global<JSGlobalObject> globalObject(this->globalObject()->globalData(),
+                                      this->globalObject());
   if (!globalObject)
     return false;
 
   ExecState* exec = globalObject->globalExec();
 
   JSLock lock(SilenceAssertionsOnly);
-  JSValue thisValue = getOrCreateJSObject(globalObject, npObject);
+  JSValue thisValue = getOrCreateJSObject(globalObject.get(), npObject);
 
   globalObject->globalData().timeoutChecker.start();
   Completion completion =

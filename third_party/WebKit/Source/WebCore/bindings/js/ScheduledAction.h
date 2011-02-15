@@ -24,8 +24,8 @@
 
 #include "PlatformString.h"
 #include <JSDOMBinding.h>
+#include <collector/handles/Global.h>
 #include <runtime/JSCell.h>
-#include <runtime/Protect.h>
 #include <wtf/PassOwnPtr.h>
 #include <wtf/Vector.h>
 
@@ -58,7 +58,9 @@ class ScheduledAction {
                   JSC::JSValue function,
                   DOMWrapperWorld* isolatedWorld);
   ScheduledAction(const String& code, DOMWrapperWorld* isolatedWorld)
-      : m_code(code), m_isolatedWorld(isolatedWorld) {}
+      : m_function(*isolatedWorld->globalData()),
+        m_code(code),
+        m_isolatedWorld(isolatedWorld) {}
 
   void executeFunctionInContext(JSC::JSGlobalObject*,
                                 JSC::JSValue thisValue,
@@ -68,8 +70,8 @@ class ScheduledAction {
   void execute(WorkerContext*);
 #endif
 
-  JSC::ProtectedJSValue m_function;
-  Vector<JSC::ProtectedJSValue> m_args;
+  JSC::Global<JSC::Unknown> m_function;
+  Vector<JSC::Global<JSC::Unknown>> m_args;
   String m_code;
   RefPtr<DOMWrapperWorld> m_isolatedWorld;
 };

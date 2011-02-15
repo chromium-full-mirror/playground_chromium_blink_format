@@ -24,6 +24,7 @@
 #ifndef Heap_h
 #define Heap_h
 
+#include "HandleHeap.h"
 #include "MarkStack.h"
 #include "MarkedSpace.h"
 #include <wtf/Forward.h>
@@ -35,7 +36,6 @@ class GCActivityCallback;
 class GlobalCodeBlock;
 class JSCell;
 class JSGlobalData;
-class JSValue;
 class JSValue;
 class LiveObjectIterator;
 class MarkStack;
@@ -92,8 +92,6 @@ class Heap {
   PassOwnPtr<TypeCountSet> protectedObjectTypeCounts();
   PassOwnPtr<TypeCountSet> objectTypeCounts();
 
-  WeakGCHandle* addWeakGCHandle(JSCell*);
-
   void pushTempSortVector(Vector<ValueStringPair>*);
   void popTempSortVector(Vector<ValueStringPair>*);
 
@@ -108,6 +106,8 @@ class Heap {
   template <typename Functor>
   void forEach(Functor&);
 
+  HandleSlot allocateGlobalHandle() { return m_handleHeap.allocate(); }
+
  private:
   friend class JSGlobalData;
 
@@ -120,9 +120,6 @@ class Heap {
   void markProtectedObjects(MarkStack&);
   void markTempSortVectors(MarkStack&);
 
-  void updateWeakGCHandles();
-  WeakGCHandlePool* weakGCHandlePool(size_t index);
-
   enum SweepToggle { DoNotSweep, DoSweep };
   void reset(SweepToggle);
 
@@ -132,7 +129,6 @@ class Heap {
   MarkedSpace m_markedSpace;
 
   ProtectCountSet m_protectedValues;
-  Vector<PageAllocationAligned> m_weakGCHandlePools;
   Vector<Vector<ValueStringPair>*> m_tempSortingVectors;
   HashSet<GlobalCodeBlock*> m_codeBlocks;
 
@@ -144,6 +140,7 @@ class Heap {
 
   MachineStackMarker m_machineStackMarker;
   MarkStack m_markStack;
+  HandleHeap m_handleHeap;
 
   size_t m_extraCost;
 };
@@ -167,10 +164,6 @@ inline bool Heap::contains(void* p) {
 inline void Heap::reportExtraMemoryCost(size_t cost) {
   if (cost > minExtraCost)
     reportExtraMemoryCostSlowCase(cost);
-}
-
-inline WeakGCHandlePool* Heap::weakGCHandlePool(size_t index) {
-  return static_cast<WeakGCHandlePool*>(m_weakGCHandlePools[index].base());
 }
 
 template <typename Functor>

@@ -51,11 +51,6 @@ inline JSPropertyNameIterator::JSPropertyNameIterator(
                        jsOwnedString(exec, propertyNameVector[i].ustring()));
 }
 
-JSPropertyNameIterator::~JSPropertyNameIterator() {
-  if (m_cachedStructure)
-    m_cachedStructure->clearEnumerationCache(this);
-}
-
 JSPropertyNameIterator* JSPropertyNameIterator::create(ExecState* exec,
                                                        JSObject* o) {
   ASSERT(!o->structure()->enumerationCache() ||
@@ -93,7 +88,8 @@ JSPropertyNameIterator* JSPropertyNameIterator::create(ExecState* exec,
 
   jsPropertyNameIterator->setCachedPrototypeChain(structureChain);
   jsPropertyNameIterator->setCachedStructure(o->structure());
-  o->structure()->setEnumerationCache(jsPropertyNameIterator);
+  o->structure()->setEnumerationCache(exec->globalData(),
+                                      jsPropertyNameIterator);
   return jsPropertyNameIterator;
 }
 
@@ -114,4 +110,11 @@ void JSPropertyNameIterator::markChildren(MarkStack& markStack) {
                          MayContainNullValues);
 }
 
+#if !ASSERT_DISABLED
+
+JSPropertyNameIterator::~JSPropertyNameIterator() {
+  ASSERT(!m_cachedStructure || m_cachedStructure->enumerationCache() != this);
+}
+
+#endif
 }  // namespace JSC

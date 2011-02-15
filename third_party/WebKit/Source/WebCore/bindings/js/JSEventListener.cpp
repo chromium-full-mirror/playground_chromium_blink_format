@@ -39,10 +39,9 @@ JSEventListener::JSEventListener(JSObject* function,
                                  bool isAttribute,
                                  DOMWrapperWorld* isolatedWorld)
     : EventListener(JSEventListenerType),
+      m_wrapper(*isolatedWorld->globalData(), wrapper),
       m_isAttribute(isAttribute),
       m_isolatedWorld(isolatedWorld) {
-  if (wrapper)
-    m_wrapper = wrapper;
   m_jsFunction.set(*m_isolatedWorld->globalData(), wrapper, function);
 }
 

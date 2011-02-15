@@ -34,6 +34,7 @@ typedef struct _NPVariant NPVariant;
 
 namespace JSC {
 class ExecState;
+class JSGlobalData;
 class JSGlobalObject;
 class JSObject;
 class JSValue;
@@ -62,7 +63,7 @@ class NPRuntimeObjectMap {
   // Returns an NPObject that wraps the given JSObject object. If there is
   // already an NPObject that wraps this JSObject, it will
   // retain it and return it.
-  NPObject* getOrCreateNPObject(JSC::JSObject*);
+  NPObject* getOrCreateNPObject(JSC::JSGlobalData&, JSC::JSObject*);
   void npJSObjectDestroyed(NPJSObject*);
 
   // Returns a JSObject object that wraps the given NPObject.

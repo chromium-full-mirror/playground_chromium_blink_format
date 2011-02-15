@@ -456,7 +456,8 @@ NEVER_INLINE JSValue Interpreter::callEval(CallFrame* callFrame,
       scopeChain);
 }
 
-Interpreter::Interpreter() : m_sampleEntryDepth(0), m_reentryDepth(0) {
+Interpreter::Interpreter(JSGlobalData& globalData)
+    : m_sampleEntryDepth(0), m_reentryDepth(0), m_registerFile(globalData) {
 #if ENABLE(COMPUTED_GOTO_INTERPRETER)
   privateExecute(InitializeAndReturn, 0, 0);
 

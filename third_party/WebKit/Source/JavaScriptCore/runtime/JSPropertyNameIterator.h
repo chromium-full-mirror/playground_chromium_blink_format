@@ -51,8 +51,6 @@ class JSPropertyNameIterator : public JSCell {
                              AnonymousSlotCount);
   }
 
-  virtual ~JSPropertyNameIterator();
-
   virtual bool isPropertyNameIterator() const { return true; }
 
   virtual void markChildren(MarkStack&);
@@ -87,6 +85,10 @@ class JSPropertyNameIterator : public JSCell {
                          PropertyNameArrayData* propertyNameArrayData,
                          size_t numCacheableSlot);
 
+#if !ASSERT_DISABLED
+  virtual ~JSPropertyNameIterator();
+#endif
+
   RefPtr<Structure> m_cachedStructure;
   RefPtr<StructureChain> m_cachedPrototypeChain;
   uint32_t m_numCacheableSlots;
@@ -95,14 +97,14 @@ class JSPropertyNameIterator : public JSCell {
 };
 
 inline void Structure::setEnumerationCache(
+    JSGlobalData& globalData,
     JSPropertyNameIterator* enumerationCache) {
   ASSERT(!isDictionary());
-  m_enumerationCache = enumerationCache;
+  m_enumerationCache.set(globalData, enumerationCache, 0);
 }
 
-inline void Structure::clearEnumerationCache(
-    JSPropertyNameIterator* enumerationCache) {
-  m_enumerationCache.clear(enumerationCache);
+inline void Structure::clearEnumerationCache() {
+  m_enumerationCache.clear();
 }
 
 inline JSPropertyNameIterator* Structure::enumerationCache() {

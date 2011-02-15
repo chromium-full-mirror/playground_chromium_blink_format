@@ -38,11 +38,13 @@ namespace WebCore {
 
 class ScriptWrappable {
  public:
+  ScriptWrappable() {}
+
   DOMObject* wrapper() const { return m_wrapper.get(); }
 
-  void setWrapper(DOMObject* wrapper) { m_wrapper = wrapper; }
-
-  void clearWrapper(DOMObject* wrapper) { m_wrapper.clear(wrapper); }
+  void setWrapper(JSC::JSGlobalData& globalData, DOMObject* wrapper) {
+    m_wrapper.set(globalData, wrapper, 0);
+  }
 
  private:
   JSC::WeakGCPtr<DOMObject> m_wrapper;

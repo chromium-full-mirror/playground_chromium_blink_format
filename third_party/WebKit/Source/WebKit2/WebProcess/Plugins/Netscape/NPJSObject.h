@@ -26,11 +26,13 @@
 #ifndef NPJSObject_h
 #define NPJSObject_h
 
-#include <JavaScriptCore/Protect.h>
+#include <JavaScriptCore/Global.h>
 #include <WebCore/npruntime_internal.h>
 #include <wtf/Noncopyable.h>
 
 namespace JSC {
+
+class JSGlobalData;
 class JSGlobalObject;
 class JSObject;
 }
@@ -44,8 +46,9 @@ class NPJSObject : public NPObject {
   WTF_MAKE_NONCOPYABLE(NPJSObject);
 
  public:
-  static NPJSObject* create(NPRuntimeObjectMap* objectMap,
-                            JSC::JSObject* jsObject);
+  static NPJSObject* create(JSC::JSGlobalData&,
+                            NPRuntimeObjectMap*,
+                            JSC::JSObject*);
 
   JSC::JSObject* jsObject() const { return m_jsObject.get(); }
 
@@ -60,7 +63,7 @@ class NPJSObject : public NPObject {
   NPJSObject();
   ~NPJSObject();
 
-  void initialize(NPRuntimeObjectMap*, JSC::JSObject* jsObject);
+  void initialize(JSC::JSGlobalData&, NPRuntimeObjectMap*, JSC::JSObject*);
 
   bool hasMethod(NPIdentifier methodName);
   bool invoke(NPIdentifier methodName,
@@ -116,7 +119,7 @@ class NPJSObject : public NPObject {
                            NPVariant* result);
 
   NPRuntimeObjectMap* m_objectMap;
-  JSC::ProtectedPtr<JSC::JSObject> m_jsObject;
+  JSC::Global<JSC::JSObject> m_jsObject;
 };
 
 }  // namespace WebKit

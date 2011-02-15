@@ -33,7 +33,8 @@
 #include <JavaScriptCore/PropertyNameArray.h>
 #include <pthread.h>
 
-JSValueWrapper::JSValueWrapper(JSValue inValue) : fValue(inValue) {}
+JSValueWrapper::JSValueWrapper(JSValue inValue)
+    : fValue(getThreadGlobalExecState()->globalData(), inValue) {}
 
 JSValueWrapper::~JSValueWrapper() {}
 

@@ -45,7 +45,8 @@ using namespace JSC;
 namespace WebCore {
 
 ScriptObject::ScriptObject(ScriptState* scriptState, JSObject* object)
-    : ScriptValue(object), m_scriptState(scriptState) {}
+    : ScriptValue(scriptState->globalData(), object),
+      m_scriptState(scriptState) {}
 
 static bool handleException(ScriptState* scriptState) {
   if (!scriptState->hadException())

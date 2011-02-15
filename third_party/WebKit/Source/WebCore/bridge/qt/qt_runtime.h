@@ -23,7 +23,7 @@
 
 #include "Bridge.h"
 #include "Completion.h"
-#include "Protect.h"
+#include "Global.h"
 #include "runtime_method.h"
 
 #include <qbytearray.h>
@@ -233,7 +233,8 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
 
 class QtConnectionObject : public QObject {
  public:
-  QtConnectionObject(PassRefPtr<QtInstance> instance,
+  QtConnectionObject(JSGlobalData&,
+                     PassRefPtr<QtInstance> instance,
                      int signalIndex,
                      JSObject* thisObject,
                      JSObject* funcObject);
@@ -256,8 +257,8 @@ class QtConnectionObject : public QObject {
   RefPtr<QtInstance> m_instance;
   int m_signalIndex;
   QObject* m_originalObject;  // only used as a key, not dereferenced
-  ProtectedPtr<JSObject> m_thisObject;
-  ProtectedPtr<JSObject> m_funcObject;
+  Global<JSObject> m_thisObject;
+  Global<JSObject> m_funcObject;
 };
 
 QVariant convertValueToQVariant(ExecState* exec,
