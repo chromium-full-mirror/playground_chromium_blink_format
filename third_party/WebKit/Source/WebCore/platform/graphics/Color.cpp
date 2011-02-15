@@ -188,7 +188,7 @@ String Color::serialized() const {
                         alpha() / 255.0f);
 }
 
-String Color::name() const {
+String Color::nameForRenderTreeAsText() const {
   if (alpha() < 0xFF)
     return String::format("#%02X%02X%02X%02X", red(), green(), blue(), alpha());
   return String::format("#%02X%02X%02X", red(), green(), blue());
