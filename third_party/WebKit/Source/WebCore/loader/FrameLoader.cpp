@@ -1431,6 +1431,9 @@ void FrameLoader::loadURL(const KURL& newURL,
                           FrameLoadType newLoadType,
                           PassRefPtr<Event> event,
                           PassRefPtr<FormState> prpFormState) {
+  if (m_inStopAllLoaders)
+    return;
+
   RefPtr<FormState> formState = prpFormState;
   bool isFormSubmission = formState;
 
