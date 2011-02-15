@@ -346,6 +346,7 @@ bool PlatformCondition::timedWait(PlatformMutex& mutex,
   res = ReleaseSemaphore(m_blockLock, 1, 0);
   ASSERT(res);
 
+  --mutex.m_recursionCount;
   LeaveCriticalSection(&mutex.m_internalMutex);
 
   // Main wait - use timeout.
@@ -381,6 +382,7 @@ bool PlatformCondition::timedWait(PlatformMutex& mutex,
   }
 
   EnterCriticalSection(&mutex.m_internalMutex);
+  ++mutex.m_recursionCount;
 
   return !timedOut;
 }
