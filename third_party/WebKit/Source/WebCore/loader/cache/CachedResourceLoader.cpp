@@ -42,6 +42,7 @@
 #include "FrameLoaderClient.h"
 #include "HTMLElement.h"
 #include "Logging.h"
+#include "NestingLevelIncrementer.h"
 #include "MemoryCache.h"
 #include "PingLoader.h"
 #include "ResourceLoadScheduler.h"
@@ -86,9 +87,15 @@ CachedResourceLoader::CachedResourceLoader(Document* document)
                             &CachedResourceLoader::loadDoneActionTimerFired),
       m_autoLoadImages(true),
       m_loadFinishing(false),
-      m_allowStaleResources(false) {}
+      m_allowStaleResources(false),
+      m_isInMethod(0) {}
 
 CachedResourceLoader::~CachedResourceLoader() {
+  // Try to catch https://bugs.webkit.org/show_bug.cgi?id=54486
+  // Crashes under CachedResourceLoader::revalidateResource
+  // FIXME: Remove this and the related code when it has served its purpose.
+  if (m_isInMethod)
+    CRASH();
   cancelRequests();
   clearPreloads();
   DocumentResourceMap::iterator end = m_documentResources.end();
@@ -117,6 +124,7 @@ Frame* CachedResourceLoader::frame() const {
 }
 
 CachedImage* CachedResourceLoader::requestImage(const String& url) {
+  NestingLevelIncrementer debugIncrementer(m_isInMethod);
   if (Frame* f = frame()) {
     Settings* settings = f->settings();
     if (!f->loader()->client()->allowImages(!settings ||
@@ -156,6 +164,7 @@ CachedCSSStyleSheet* CachedResourceLoader::requestCSSStyleSheet(
 CachedCSSStyleSheet* CachedResourceLoader::requestUserCSSStyleSheet(
     const String& requestURL,
     const String& charset) {
+  NestingLevelIncrementer debugIncrementer(m_isInMethod);
   KURL url =
       MemoryCache::removeFragmentIdentifierIfNeeded(KURL(KURL(), requestURL));
 
@@ -276,6 +285,7 @@ CachedResource* CachedResourceLoader::requestResource(
     const String& charset,
     ResourceLoadPriority priority,
     bool forPreload) {
+  NestingLevelIncrementer debugIncrementer(m_isInMethod);
   KURL url = m_document->completeURL(resourceURL);
 
   LOG(ResourceLoading,
@@ -516,6 +526,7 @@ void CachedResourceLoader::printAccessDeniedMessage(const KURL& url) const {
 }
 
 void CachedResourceLoader::setAutoLoadImages(bool enable) {
+  NestingLevelIncrementer debugIncrementer(m_isInMethod);
   if (enable == m_autoLoadImages)
     return;
 
@@ -557,6 +568,7 @@ void CachedResourceLoader::load(CachedResource* resource,
                                 bool incremental,
                                 SecurityCheckPolicy securityCheck,
                                 bool sendResourceLoadCallbacks) {
+  NestingLevelIncrementer debugIncrementer(m_isInMethod);
   incrementRequestCount(resource);
 
   RefPtr<CachedResourceRequest> request = CachedResourceRequest::load(
@@ -566,6 +578,7 @@ void CachedResourceLoader::load(CachedResource* resource,
 }
 
 void CachedResourceLoader::loadDone(CachedResourceRequest* request) {
+  NestingLevelIncrementer debugIncrementer(m_isInMethod);
   m_loadFinishing = false;
   RefPtr<CachedResourceRequest> protect(request);
   if (request)
@@ -642,6 +655,7 @@ void CachedResourceLoader::preload(CachedResource::Type type,
                                    const String& url,
                                    const String& charset,
                                    bool referencedFromBody) {
+  NestingLevelIncrementer debugIncrementer(m_isInMethod);
   bool hasRendering = m_document->body() && m_document->body()->renderer();
   if (!hasRendering &&
       (referencedFromBody || type == CachedResource::ImageResource)) {
@@ -673,6 +687,7 @@ void CachedResourceLoader::checkForPendingPreloads() {
 void CachedResourceLoader::requestPreload(CachedResource::Type type,
                                           const String& url,
                                           const String& charset) {
+  NestingLevelIncrementer debugIncrementer(m_isInMethod);
   String encoding;
   if (type == CachedResource::Script || type == CachedResource::CSSStyleSheet)
     encoding = charset.isEmpty() ? m_document->charset() : charset;
