@@ -1305,6 +1305,8 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   virtual KURL virtualCompleteURL(const String&)
       const;  // Same as completeURL() for the same reason as above.
 
+  virtual double minimumTimerInterval() const;
+
   String encoding() const;
 
   void updateTitle();

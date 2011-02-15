@@ -183,6 +183,8 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::setIconDatabaseEnabled);
   bindMethod("setJavaScriptCanAccessClipboard",
              &LayoutTestController::setJavaScriptCanAccessClipboard);
+  bindMethod("setMinimumTimerInterval",
+             &LayoutTestController::setMinimumTimerInterval);
   bindMethod("setMockDeviceOrientation",
              &LayoutTestController::setMockDeviceOrientation);
   bindMethod("setMockGeolocationError",
@@ -1760,4 +1762,14 @@ void LayoutTestController::hasSpellingMarker(const CppArgumentList& arguments,
   result->set(
       m_shell->webView()->mainFrame()->selectionStartHasSpellingMarkerFor(
           arguments[0].toInt32(), arguments[1].toInt32()));
+}
+
+void LayoutTestController::setMinimumTimerInterval(
+    const CppArgumentList& arguments,
+    CppVariant* result) {
+  result->setNull();
+  if (arguments.size() < 1 || !arguments[0].isNumber())
+    return;
+  m_shell->webView()->settings()->setMinimumTimerInterval(
+      arguments[0].toDouble());
 }

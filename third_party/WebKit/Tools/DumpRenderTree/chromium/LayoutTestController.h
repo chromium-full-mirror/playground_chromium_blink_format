@@ -339,6 +339,8 @@ class LayoutTestController : public CppBoundClass {
   void markerTextForListItem(const CppArgumentList&, CppVariant*);
   void hasSpellingMarker(const CppArgumentList&, CppVariant*);
 
+  void setMinimumTimerInterval(const CppArgumentList&, CppVariant*);
+
  public:
   // The following methods are not exposed to JavaScript.
   void setWorkQueueFrozen(bool frozen) { m_workQueue.setFrozen(frozen); }

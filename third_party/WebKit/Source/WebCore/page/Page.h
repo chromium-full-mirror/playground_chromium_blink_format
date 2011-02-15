@@ -92,6 +92,7 @@ enum FindDirection { FindDirectionForward, FindDirectionBackward };
 
 class Page {
   WTF_MAKE_NONCOPYABLE(Page);
+  friend class Settings;
 
  public:
   static void scheduleForcedStyleRecalcForAllPages();
@@ -355,6 +356,9 @@ class Page {
 
   MediaCanStartListener* takeAnyMediaCanStartListener();
 
+  void setMinimumTimerInterval(double);
+  double minimumTimerInterval() const;
+
   OwnPtr<Chrome> m_chrome;
   OwnPtr<SelectionController> m_dragCaretController;
 
@@ -443,6 +447,8 @@ class Page {
   ViewMode m_viewMode;
 
   ViewportArguments m_viewportArguments;
+
+  double m_minimumTimerInterval;
 };
 
 }  // namespace WebCore

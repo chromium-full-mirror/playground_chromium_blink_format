@@ -469,6 +469,8 @@ static void resetDefaultsToConsistentValues() {
                NULL);
 
   webkit_web_view_set_zoom_level(webView, 1.0);
+  DumpRenderTreeSupportGtk::setMinimumTimerInterval(
+      webView, DumpRenderTreeSupportGtk::defaultMinimumTimerInterval());
 
   DumpRenderTreeSupportGtk::resetOriginAccessWhiteLists();
 

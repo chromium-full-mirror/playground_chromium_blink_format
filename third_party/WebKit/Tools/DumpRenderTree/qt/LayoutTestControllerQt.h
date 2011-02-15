@@ -305,6 +305,8 @@ class LayoutTestController : public QObject {
   QString pageProperty(const QString& propertyName, int pageNumber);
   void addUserStyleSheet(const QString& sourceCode);
 
+  void setMinimumTimerInterval(double);
+
  private slots:
   void processWork();
 

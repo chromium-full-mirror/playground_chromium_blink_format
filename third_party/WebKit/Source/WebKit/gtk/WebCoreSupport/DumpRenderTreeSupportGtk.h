@@ -134,6 +134,8 @@ class DumpRenderTreeSupportGtk {
                                          int length,
                                          GdkRectangle*);
   static bool selectedRange(WebKitWebView*, int* start, int* end);
+  static double defaultMinimumTimerInterval();  // Not really tied to WebView
+  static void setMinimumTimerInterval(WebKitWebView*, double);
 
   // GC
   static void gcCollectJavascriptObjects();
