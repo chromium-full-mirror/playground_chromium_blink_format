@@ -200,6 +200,9 @@ String TextCodecUTF8::decode(const char* bytes,
                              bool flush,
                              bool stopOnError,
                              bool& sawError) {
+  if (!length)
+    return String();
+
   // Each input byte might turn into a character.
   // That includes all bytes in the partial-sequence buffer because
   // each byte in an invalid sequence will turn into a replacement character.
