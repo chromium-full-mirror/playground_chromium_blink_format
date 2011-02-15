@@ -310,6 +310,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   void viewScaleFactorDidChange(double);
 
+  void setMemoryCacheClientCallsEnabled(bool);
+
   // Find.
   void findString(const String&, FindOptions, unsigned maxMatchCount);
   void hideFindUI();
