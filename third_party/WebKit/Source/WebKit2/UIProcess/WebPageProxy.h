@@ -173,6 +173,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void goToBackForwardItem(WebBackForwardListItem*);
   void didChangeBackForwardList(WebBackForwardListItem* addedItem,
                                 Vector<RefPtr<APIObject>>* removedItems);
+  void shouldGoToBackForwardListItem(uint64_t itemID,
+                                     bool& shouldGoToBackForwardListItem);
 
   bool canShowMIMEType(const String& mimeType) const;
 

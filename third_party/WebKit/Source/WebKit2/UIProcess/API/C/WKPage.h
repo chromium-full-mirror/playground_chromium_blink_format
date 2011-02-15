@@ -130,6 +130,10 @@ typedef void (*WKPageDidChangeBackForwardListCallback)(
     WKBackForwardListItemRef addedItem,
     WKArrayRef removedItems,
     const void* clientInfo);
+typedef bool (*WKPageShouldGoToBackForwardListItemCallback)(
+    WKPageRef page,
+    WKBackForwardListItemRef item,
+    const void* clientInfo);
 
 struct WKPageLoaderClient {
   int version;
@@ -169,6 +173,7 @@ struct WKPageLoaderClient {
   WKPageCallback processDidCrash;
 
   WKPageDidChangeBackForwardListCallback didChangeBackForwardList;
+  WKPageShouldGoToBackForwardListItemCallback shouldGoToBackForwardListItem;
 };
 typedef struct WKPageLoaderClient WKPageLoaderClient;
 
