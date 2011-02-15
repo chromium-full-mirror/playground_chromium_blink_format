@@ -340,11 +340,11 @@ bool SVGAnimateElement::calculateFromAndToValues(const String& fromString,
   m_fromPropertyValueType =
       inheritsFromProperty(targetElement, attributeName(), fromString)
           ? InheritValue
-          : CurrentColorValue;
+          : RegularPropertyValue;
   m_toPropertyValueType =
       inheritsFromProperty(targetElement, attributeName(), toString)
           ? InheritValue
-          : CurrentColorValue;
+          : RegularPropertyValue;
 
   // FIXME: Needs more solid way determine target attribute type.
   m_propertyType = determinePropertyType(attributeName());
@@ -359,10 +359,12 @@ bool SVGAnimateElement::calculateFromAndToValues(const String& fromString,
       m_toPropertyValueType = CurrentColorValue;
     else
       m_toColor = SVGColor::colorFromRGBColorString(toString);
-    if (((m_fromColor.isValid() || fromIsCurrentColor) &&
-         (m_toColor.isValid() || toIsCurrentColor)) ||
-        ((m_toColor.isValid() || toIsCurrentColor) &&
-         animationMode() == ToAnimation))
+    bool fromIsValid = m_fromColor.isValid() || fromIsCurrentColor ||
+                       m_fromPropertyValueType == InheritValue;
+    bool toIsValid = m_toColor.isValid() || toIsCurrentColor ||
+                     m_toPropertyValueType == InheritValue;
+    if ((fromIsValid && toIsValid) ||
+        (toIsValid && animationMode() == ToAnimation))
       return true;
   } else if (m_propertyType == NumberProperty) {
     m_numberUnit = String();
@@ -406,11 +408,11 @@ bool SVGAnimateElement::calculateFromAndByValues(const String& fromString,
   m_fromPropertyValueType =
       inheritsFromProperty(targetElement, attributeName(), fromString)
           ? InheritValue
-          : CurrentColorValue;
+          : RegularPropertyValue;
   m_toPropertyValueType =
       inheritsFromProperty(targetElement, attributeName(), byString)
           ? InheritValue
-          : CurrentColorValue;
+          : RegularPropertyValue;
 
   ASSERT(!hasTagName(SVGNames::setTag));
   m_propertyType = determinePropertyType(attributeName());
