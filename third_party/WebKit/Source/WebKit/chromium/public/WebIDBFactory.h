@@ -54,11 +54,18 @@ class WebIDBFactory {
 
   // The WebKit implementation of open ignores the WebFrame* parameter.
   virtual void open(const WebString& name,
-                    WebIDBCallbacks* callbacks,
-                    const WebSecurityOrigin& origin,
-                    WebFrame* webFrame,
+                    WebIDBCallbacks*,
+                    const WebSecurityOrigin&,
+                    WebFrame*,
                     const WebString& dataDir,
                     unsigned long long maximumSize) {
+    WEBKIT_ASSERT_NOT_REACHED();
+  }
+  virtual void deleteDatabase(const WebString& name,
+                              WebIDBCallbacks*,
+                              const WebSecurityOrigin&,
+                              WebFrame*,
+                              const WebString& dataDir) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
 };
