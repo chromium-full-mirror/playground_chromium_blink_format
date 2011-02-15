@@ -26,26 +26,34 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "IDBCompleteEvent.h"
+#ifndef IDBEventDispatcher_h
+#define IDBEventDispatcher_h
 
 #if ENABLE(INDEXED_DATABASE)
 
-#include "EventNames.h"
-#include "IDBAny.h"
+#include <wtf/RefPtr.h>
+#include <wtf/Vector.h>
 
 namespace WebCore {
 
-PassRefPtr<IDBCompleteEvent> IDBCompleteEvent::create(
-    PassRefPtr<IDBAny> source) {
-  return adoptRef(new IDBCompleteEvent(source));
-}
+class Event;
+class EventTarget;
 
-IDBCompleteEvent::IDBCompleteEvent(PassRefPtr<IDBAny> source)
-    : IDBEvent(eventNames().completeEvent, source, false) {}
+class IDBEventDispatcher {
+ public:
+  static bool dispatch(Event*, Vector<RefPtr<EventTarget>>&);  // The target
+                                                               // first and then
+                                                               // its ancestors
+                                                               // in order of
+                                                               // how the event
+                                                               // bubbles.
 
-IDBCompleteEvent::~IDBCompleteEvent() {}
+ private:
+  IDBEventDispatcher();
+};
 
 }  // namespace WebCore
 
-#endif
+#endif  // ENABLE(INDEXED_DATABASE)
+
+#endif  // IDBEventDispatcher_h

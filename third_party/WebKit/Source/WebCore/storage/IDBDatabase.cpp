@@ -57,9 +57,7 @@ IDBDatabase::IDBDatabase(ScriptExecutionContext* context,
   relaxAdoptionRequirement();
 }
 
-IDBDatabase::~IDBDatabase() {
-  ASSERT(m_stopped);
-}
+IDBDatabase::~IDBDatabase() {}
 
 void IDBDatabase::setSetVersionTransaction(IDBTransaction* transaction) {
   m_setVersionTransaction = transaction;
