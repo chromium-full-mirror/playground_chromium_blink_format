@@ -86,6 +86,8 @@ class EditorClientEfl : public EditorClient {
   virtual void registerCommandForRedo(WTF::PassRefPtr<EditCommand>);
   virtual void clearUndoRedoOperations();
 
+  virtual bool canCopyCut(bool defaultValue) const;
+  virtual bool canPaste(bool defaultValue) const;
   virtual bool canUndo() const;
   virtual bool canRedo() const;
 
