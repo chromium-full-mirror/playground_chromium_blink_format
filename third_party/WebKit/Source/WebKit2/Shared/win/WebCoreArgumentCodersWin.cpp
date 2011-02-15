@@ -39,6 +39,12 @@ namespace CoreIPC {
 void encodeResourceRequest(ArgumentEncoder* encoder,
                            const WebCore::ResourceRequest& resourceRequest) {
 #if USE(CFNETWORK)
+  bool requestIsPresent = resourceResponse.cfURLRequest();
+  encoder->encode(requestIsPresent);
+
+  if (!requestIsPresent)
+    return;
+
   RetainPtr<CFDictionaryRef> dictionary(
       AdoptCF,
       wkCFURLRequestCreateSerializableRepresentation(
@@ -50,6 +56,15 @@ void encodeResourceRequest(ArgumentEncoder* encoder,
 bool decodeResourceRequest(ArgumentDecoder* decoder,
                            WebCore::ResourceRequest& resourceRequest) {
 #if USE(CFNETWORK)
+  bool requestIsPresent;
+  if (!decoder->decode(requestIsPresent))
+    return false;
+
+  if (!requestIsPresent) {
+    resourceRequest = WebCore::ResourceRequest();
+    return true;
+  }
+
   RetainPtr<CFDictionaryRef> dictionary;
   if (!decode(decoder, dictionary))
     return false;
@@ -88,7 +103,8 @@ bool decodeResourceResponse(ArgumentDecoder* decoder,
                             WebCore::ResourceResponse& resourceResponse) {
 #if USE(CFNETWORK)
   bool responseIsPresent;
-  decoder->decode(responseIsPresent);
+  if (!decoder->decode(responseIsPresent))
+    return false;
 
   if (!responseIsPresent) {
     resourceResponse = WebCore::ResourceResponse();
