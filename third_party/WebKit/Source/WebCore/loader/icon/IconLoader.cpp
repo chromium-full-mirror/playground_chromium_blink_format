@@ -134,7 +134,7 @@ void IconLoader::didReceiveAuthenticationChallenge(
   m_resourceLoader->cancel();
 }
 
-void IconLoader::didFinishLoading(SubresourceLoader* resourceLoader) {
+void IconLoader::didFinishLoading(SubresourceLoader* resourceLoader, double) {
   LOG(IconDatabase, "IconLoader::didFinishLoading() - Loader %p",
       resourceLoader);
 

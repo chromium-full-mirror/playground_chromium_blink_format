@@ -57,7 +57,7 @@ class SubresourceLoaderClient {
   virtual void didReceiveCachedMetadata(SubresourceLoader*,
                                         const char*,
                                         int /*lengthReceived*/) {}
-  virtual void didFinishLoading(SubresourceLoader*) {}
+  virtual void didFinishLoading(SubresourceLoader*, double /*finishTime*/) {}
   virtual void didFail(SubresourceLoader*, const ResourceError&) {}
 
   virtual bool getShouldUseCredentialStorage(

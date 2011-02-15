@@ -151,7 +151,8 @@ void CachedResourceRequest::willSendRequest(SubresourceLoader*,
   m_resource->setRequestedFromNetworkingLayer();
 }
 
-void CachedResourceRequest::didFinishLoading(SubresourceLoader* loader) {
+void CachedResourceRequest::didFinishLoading(SubresourceLoader* loader,
+                                             double) {
   if (m_finishing)
     return;
 
