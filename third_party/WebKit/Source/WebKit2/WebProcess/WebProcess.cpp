@@ -674,6 +674,7 @@ void WebProcess::getSitesWithPluginData(const Vector<String>& pluginPaths,
 
   m_connection->send(
       Messages::WebContext::DidGetSitesWithPluginData(sites, callbackID), 0);
+  shutdownIfPossible();
 }
 
 void WebProcess::clearPluginSiteData(const Vector<String>& pluginPaths,
@@ -699,6 +700,7 @@ void WebProcess::clearPluginSiteData(const Vector<String>& pluginPaths,
 
   m_connection->send(Messages::WebContext::DidClearPluginSiteData(callbackID),
                      0);
+  shutdownIfPossible();
 }
 #endif
 

@@ -41,6 +41,7 @@ class MachPort;
 namespace WebKit {
 
 class PluginProcessManager;
+class WebPluginSiteDataManager;
 class WebProcessProxy;
 struct PluginProcessCreationParameters;
 
@@ -59,6 +60,17 @@ class PluginProcessProxy : CoreIPC::Connection::Client,
   // the given web process.
   void createWebProcessConnection(WebProcessProxy*,
                                   CoreIPC::ArgumentEncoder* reply);
+
+  // Asks the plug-in process to get a list of domains for which the plug-in has
+  // data stored.
+  void getSitesWithData(WebPluginSiteDataManager*, uint64_t callbackID);
+
+  // Asks the plug-in process to clear the data for the given sites.
+  void clearSiteData(WebPluginSiteDataManager*,
+                     const Vector<String>& sites,
+                     uint64_t flags,
+                     uint64_t maxAgeInSeconds,
+                     uint64_t callbackID);
 
  private:
   PluginProcessProxy(PluginProcessManager*, const PluginInfoStore::Plugin&);
@@ -82,6 +94,8 @@ class PluginProcessProxy : CoreIPC::Connection::Client,
                                            CoreIPC::MessageID,
                                            CoreIPC::ArgumentDecoder*);
   void didCreateWebProcessConnection(const CoreIPC::MachPort&);
+  void didGetSitesWithData(const Vector<String>& sites, uint64_t callbackID);
+  void didClearSiteData(uint64_t callbackID);
 
   void platformInitializePluginProcess(
       PluginProcessCreationParameters& parameters);
@@ -100,6 +114,19 @@ class PluginProcessProxy : CoreIPC::Connection::Client,
 
   Deque<std::pair<RefPtr<WebProcessProxy>, CoreIPC::ArgumentEncoder*>>
       m_pendingConnectionReplies;
+
+  Vector<uint64_t> m_pendingGetSitesRequests;
+  HashMap<uint64_t, RefPtr<WebPluginSiteDataManager>> m_pendingGetSitesReplies;
+
+  struct ClearSiteDataRequest {
+    Vector<String> sites;
+    uint64_t flags;
+    uint64_t maxAgeInSeconds;
+    uint64_t callbackID;
+  };
+  Vector<ClearSiteDataRequest> m_pendingClearSiteDataRequests;
+  HashMap<uint64_t, RefPtr<WebPluginSiteDataManager>>
+      m_pendingClearSiteDataReplies;
 
   // If createPluginConnection is called while the process is still launching
   // we'll keep count of it and send a bunch of requests

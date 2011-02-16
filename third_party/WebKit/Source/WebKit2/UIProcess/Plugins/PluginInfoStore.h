@@ -57,6 +57,8 @@ class PluginInfoStore {
 #endif
   };
 
+  const Vector<Plugin>& plugins();
+
   // Returns the info for a plug-in that can handle the given MIME type.
   // If the MIME type is null, the file extension of the given url will be used
   // to infer the

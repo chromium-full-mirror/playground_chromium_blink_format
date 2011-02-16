@@ -57,6 +57,12 @@ class WebPluginSiteDataManager : public APIObject {
                      PassRefPtr<VoidCallback>);
   void didClearSiteData(uint64_t callbackID);
 
+#if ENABLE(PLUGIN_PROCESS)
+  void didGetSitesWithDataForSinglePlugin(const Vector<String>& sites,
+                                          uint64_t callbackID);
+  void didClearSiteDataForSinglePlugin(uint64_t callbackID);
+#endif
+
  private:
   explicit WebPluginSiteDataManager(WebContext*);
 
@@ -65,6 +71,18 @@ class WebPluginSiteDataManager : public APIObject {
   WebContext* m_webContext;
   HashMap<uint64_t, RefPtr<ArrayCallback>> m_arrayCallbacks;
   HashMap<uint64_t, RefPtr<VoidCallback>> m_voidCallbacks;
+
+#if ENABLE(PLUGIN_PROCESS)
+  void didGetSitesWithDataForAllPlugins(const Vector<String>& sites,
+                                        uint64_t callbackID);
+  void didClearSiteDataForAllPlugins(uint64_t callbackID);
+
+  class GetSitesWithDataState;
+  HashMap<uint64_t, GetSitesWithDataState*> m_pendingGetSitesWithData;
+
+  class ClearSiteDataState;
+  HashMap<uint64_t, ClearSiteDataState*> m_pendingClearSiteData;
+#endif
 };
 
 }  // namespace WebKit
