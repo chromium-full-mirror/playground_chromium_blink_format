@@ -205,6 +205,11 @@ class PlatformBridge {
       const Vector<RefPtr<SerializedScriptValue>>& values,
       const String& keyPath,
       Vector<RefPtr<IDBKey>>& keys);
+  // Injects key via keyPath into value. Returns true on success.
+  static PassRefPtr<SerializedScriptValue> injectIDBKeyIntoSerializedValue(
+      PassRefPtr<IDBKey>,
+      PassRefPtr<SerializedScriptValue>,
+      const String& keyPath);
 
   // JavaScript ---------------------------------------------------------
   static void notifyJSOutOfMemory(Frame*);

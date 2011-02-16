@@ -28,7 +28,9 @@
 
 #if ENABLE(INDEXED_DATABASE)
 
+#include "IDBKey.h"
 #include "PlatformBridge.h"
+#include "SerializedScriptValue.h"
 
 namespace WebCore {
 
@@ -38,6 +40,14 @@ void IDBKeyPathBackendImpl::createIDBKeysFromSerializedValuesAndKeyPath(
     Vector<RefPtr<IDBKey>, 0>& keys) {
   PlatformBridge::createIDBKeysFromSerializedValuesAndKeyPath(values, keyPath,
                                                               keys);
+}
+
+PassRefPtr<SerializedScriptValue>
+IDBKeyPathBackendImpl::injectIDBKeyIntoSerializedValue(
+    PassRefPtr<IDBKey> key,
+    PassRefPtr<SerializedScriptValue> value,
+    const String& keyPath) {
+  return PlatformBridge::injectIDBKeyIntoSerializedValue(key, value, keyPath);
 }
 
 }  // namespace WebCore

@@ -126,10 +126,10 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
   PassRefPtr<IDBKey> genAutoIncrementKey();
   void resetAutoIncrementKeyCache() { m_autoIncrementNumber = -1; }
   static PassRefPtr<IDBKey> selectKeyForPut(IDBObjectStoreBackendImpl*,
-                                            SerializedScriptValue*,
                                             IDBKey*,
                                             PutMode,
-                                            IDBCallbacks*);
+                                            IDBCallbacks*,
+                                            RefPtr<SerializedScriptValue>&);
 
   static void getInternal(ScriptExecutionContext*,
                           PassRefPtr<IDBObjectStoreBackendImpl>,

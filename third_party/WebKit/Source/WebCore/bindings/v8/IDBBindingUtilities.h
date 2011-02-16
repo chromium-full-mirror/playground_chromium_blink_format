@@ -41,6 +41,10 @@ PassRefPtr<IDBKey> createIDBKeyFromValue(v8::Handle<v8::Value>);
 PassRefPtr<IDBKey> createIDBKeyFromSerializedValueAndKeyPath(
     PassRefPtr<SerializedScriptValue> value,
     const Vector<IDBKeyPathElement, 0>& keyPath);
+PassRefPtr<SerializedScriptValue> injectIDBKeyIntoSerializedValue(
+    PassRefPtr<IDBKey>,
+    PassRefPtr<SerializedScriptValue>,
+    const Vector<IDBKeyPathElement, 0>&);
 }
 
 #endif  // ENABLE(INDEXED_DATABASE)

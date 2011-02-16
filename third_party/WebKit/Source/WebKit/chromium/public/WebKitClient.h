@@ -36,6 +36,7 @@
 #include "WebCommon.h"
 #include "WebData.h"
 #include "WebLocalizedString.h"
+#include "WebSerializedScriptValue.h"
 #include "WebString.h"
 #include "WebVector.h"
 #include "WebURL.h"
@@ -62,7 +63,6 @@ class WebMessagePortChannel;
 class WebMimeRegistry;
 class WebPluginListBuilder;
 class WebSandboxSupport;
-class WebSerializedScriptValue;
 class WebSharedWorkerRepository;
 class WebSocketStreamHandle;
 class WebStorageNamespace;
@@ -161,6 +161,12 @@ class WebKitClient {
       const WebVector<WebSerializedScriptValue>& values,
       const WebString& keyPath,
       WebVector<WebIDBKey>& keys) {}
+  virtual WebSerializedScriptValue injectIDBKeyIntoSerializedValue(
+      const WebIDBKey& key,
+      const WebSerializedScriptValue& value,
+      const WebString& keyPath) {
+    return WebSerializedScriptValue();
+  }
 
   // Keygen --------------------------------------------------------------
 
