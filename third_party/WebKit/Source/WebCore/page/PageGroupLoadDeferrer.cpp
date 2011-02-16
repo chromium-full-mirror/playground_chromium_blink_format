@@ -52,6 +52,7 @@ PageGroupLoadDeferrer::PageGroupLoadDeferrer(Page* page, bool deferSelf) {
         // ActiveDOMObject::ReasonForSuspension.
         for (Frame* frame = otherPage->mainFrame(); frame;
              frame = frame->tree()->traverseNext()) {
+          frame->document()->suspendScriptedAnimationControllerCallbacks();
           frame->document()->suspendActiveDOMObjects(
               ActiveDOMObject::WillShowDialog);
           frame->document()->asyncScriptRunner()->suspend();
@@ -76,6 +77,7 @@ PageGroupLoadDeferrer::~PageGroupLoadDeferrer() {
       for (Frame* frame = page->mainFrame(); frame;
            frame = frame->tree()->traverseNext()) {
         frame->document()->resumeActiveDOMObjects();
+        frame->document()->resumeScriptedAnimationControllerCallbacks();
         frame->document()->asyncScriptRunner()->resume();
         if (DocumentParser* parser = frame->document()->parser())
           parser->resumeScheduledTasks();

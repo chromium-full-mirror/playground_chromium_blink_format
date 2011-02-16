@@ -120,6 +120,9 @@ class ScriptExecutionContext {
   typedef const HashMap<ActiveDOMObject*, void*> ActiveDOMObjectsMap;
   ActiveDOMObjectsMap& activeDOMObjects() const { return m_activeDOMObjects; }
 
+  virtual void suspendScriptedAnimationControllerCallbacks() {}
+  virtual void resumeScriptedAnimationControllerCallbacks() {}
+
   // MessagePort is conceptually a kind of ActiveDOMObject, but it needs to be
   // tracked separately for message dispatch.
   void processMessagePortMessagesSoon();
