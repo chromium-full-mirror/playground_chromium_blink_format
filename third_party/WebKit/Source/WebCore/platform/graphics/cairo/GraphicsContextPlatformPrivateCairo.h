@@ -77,7 +77,7 @@ class GraphicsContextPlatformPrivate {
   void rotate(float);
   void translate(float, float);
   void concatCTM(const AffineTransform&);
-  void concatCTM(const TransformationMatrix&);
+  void setCTM(const AffineTransform&);
   void beginTransparencyLayer() { m_transparencyCount++; }
   void endTransparencyLayer() { m_transparencyCount--; }
   void syncContext(PlatformGraphicsContext* cr);
@@ -92,7 +92,7 @@ class GraphicsContextPlatformPrivate {
   void rotate(float) {}
   void translate(float, float) {}
   void concatCTM(const AffineTransform&) {}
-  void concatCTM(const TransformationMatrix&) {}
+  void setCTM(const AffineTransform&) {}
   void beginTransparencyLayer() {}
   void endTransparencyLayer() {}
   void syncContext(PlatformGraphicsContext* cr) {}

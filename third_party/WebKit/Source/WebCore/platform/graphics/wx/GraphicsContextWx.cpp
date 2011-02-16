@@ -487,6 +487,18 @@ void GraphicsContext::concatCTM(const AffineTransform& transform) {
   return;
 }
 
+void GraphicsContext::setCTM(const AffineTransform& transform) {
+  if (paintingDisabled())
+    return;
+
+#if USE(WXGC)
+  wxGraphicsContext* gc = m_data->context->GetGraphicsContext();
+  if (gc)
+    gc->SetTransform(transform);
+#endif
+  return;
+}
+
 void GraphicsContext::setPlatformShouldAntialias(bool enable) {
   if (paintingDisabled())
     return;
