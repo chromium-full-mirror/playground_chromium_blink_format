@@ -36,21 +36,24 @@
 namespace WebCore {
 
 class Database;
+class InspectorAgent;
 class InspectorArray;
-class InspectorDatabaseResource;
 class InspectorFrontend;
+class InspectorOfflineResourcesBase;
 
 class InspectorDatabaseAgent {
  public:
   class FrontendProvider;
-
-  typedef HashMap<int, RefPtr<InspectorDatabaseResource>> DatabaseResourcesMap;
+  class Resources;
 
   static PassOwnPtr<InspectorDatabaseAgent> create(
-      DatabaseResourcesMap* databaseResources,
+      InspectorOfflineResourcesBase* storage,
       InspectorFrontend* frontend) {
-    return adoptPtr(new InspectorDatabaseAgent(databaseResources, frontend));
+    return adoptPtr(new InspectorDatabaseAgent(storage, frontend));
   }
+
+  static PassOwnPtr<InspectorOfflineResourcesBase> createStorage();
+  static void clear(InspectorAgent*);
 
   virtual ~InspectorDatabaseAgent();
 
@@ -65,10 +68,16 @@ class InspectorDatabaseAgent {
   Database* databaseForId(long databaseId);
   void selectDatabase(Database* database);
 
- private:
-  InspectorDatabaseAgent(DatabaseResourcesMap*, InspectorFrontend*);
+  static void didOpenDatabase(InspectorAgent*,
+                              PassRefPtr<Database>,
+                              const String& domain,
+                              const String& name,
+                              const String& version);
 
-  DatabaseResourcesMap* m_databaseResources;
+ private:
+  InspectorDatabaseAgent(InspectorOfflineResourcesBase*, InspectorFrontend*);
+
+  Resources* m_resources;
   RefPtr<FrontendProvider> m_frontendProvider;
 };
 

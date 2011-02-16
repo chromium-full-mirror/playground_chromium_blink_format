@@ -42,7 +42,9 @@
 #include "InspectorApplicationCacheAgent.h"
 #include "InspectorBrowserDebuggerAgent.h"
 #include "InspectorConsoleAgent.h"
+#include "InspectorDatabaseAgent.h"
 #include "InspectorDOMAgent.h"
+#include "InspectorDOMStorageAgent.h"
 #include "InspectorDebuggerAgent.h"
 #include "InspectorProfilerAgent.h"
 #include "InspectorResourceAgent.h"
@@ -729,7 +731,8 @@ void InspectorInstrumentation::didOpenDatabaseImpl(
     const String& domain,
     const String& name,
     const String& version) {
-  inspectorAgent->didOpenDatabase(database, domain, name, version);
+  InspectorDatabaseAgent::didOpenDatabase(inspectorAgent, database, domain,
+                                          name, version);
 }
 #endif
 
@@ -739,7 +742,8 @@ void InspectorInstrumentation::didUseDOMStorageImpl(
     StorageArea* storageArea,
     bool isLocalStorage,
     Frame* frame) {
-  inspectorAgent->didUseDOMStorage(storageArea, isLocalStorage, frame);
+  InspectorDOMStorageAgent::didUseDOMStorage(inspectorAgent, storageArea,
+                                             isLocalStorage, frame);
 }
 #endif
 
