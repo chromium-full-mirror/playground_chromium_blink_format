@@ -69,9 +69,10 @@ class ASTBuilder {
 
  public:
   ASTBuilder(JSGlobalData* globalData, Lexer* lexer)
-      : m_globalData(globalData), m_lexer(lexer), m_evalCount(0) {
-    m_scopes.append(Scope(globalData));
-  }
+      : m_globalData(globalData),
+        m_lexer(lexer),
+        m_scope(globalData),
+        m_evalCount(0) {}
 
   struct BinaryExprContext {
     BinaryExprContext(ASTBuilder&) {}
@@ -116,13 +117,13 @@ class ASTBuilder {
   }
 
   ParserArenaData<DeclarationStacks::VarStack>* varDeclarations() {
-    return m_scopes.last().m_varDeclarations;
+    return m_scope.m_varDeclarations;
   }
   ParserArenaData<DeclarationStacks::FunctionStack>* funcDeclarations() {
-    return m_scopes.last().m_funcDeclarations;
+    return m_scope.m_funcDeclarations;
   }
-  int features() const { return m_scopes.last().m_features; }
-  int numConstants() const { return m_scopes.last().m_numConstants; }
+  int features() const { return m_scope.m_features; }
+  int numConstants() const { return m_scope.m_numConstants; }
 
   void appendToComma(CommaNode* commaNode, ExpressionNode* expr) {
     commaNode->append(expr);
@@ -443,7 +444,7 @@ class ASTBuilder {
         parameters);
     if (*name == m_globalData->propertyNames->arguments)
       usesArguments();
-    m_scopes.last().m_funcDeclarations->data.append(decl->body());
+    m_scope.m_funcDeclarations->data.append(decl->body());
     body->setLoc(bodyStartLine, bodyEndLine);
     return decl;
   }
@@ -717,8 +718,7 @@ class ASTBuilder {
   void addVar(const Identifier* ident, int attrs) {
     if (m_globalData->propertyNames->arguments == *ident)
       usesArguments();
-    m_scopes.last().m_varDeclarations->data.append(
-        std::make_pair(ident, attrs));
+    m_scope.m_varDeclarations->data.append(std::make_pair(ident, attrs));
   }
 
   ExpressionNode* combineCommaNodes(ExpressionNode* list,
@@ -854,16 +854,16 @@ class ASTBuilder {
     node->setExceptionSourceCode(divot, divot - start, end - divot);
   }
 
-  void incConstants() { m_scopes.last().m_numConstants++; }
-  void usesThis() { m_scopes.last().m_features |= ThisFeature; }
-  void usesCatch() { m_scopes.last().m_features |= CatchFeature; }
-  void usesClosures() { m_scopes.last().m_features |= ClosureFeature; }
-  void usesArguments() { m_scopes.last().m_features |= ArgumentsFeature; }
-  void usesAssignment() { m_scopes.last().m_features |= AssignFeature; }
-  void usesWith() { m_scopes.last().m_features |= WithFeature; }
+  void incConstants() { m_scope.m_numConstants++; }
+  void usesThis() { m_scope.m_features |= ThisFeature; }
+  void usesCatch() { m_scope.m_features |= CatchFeature; }
+  void usesClosures() { m_scope.m_features |= ClosureFeature; }
+  void usesArguments() { m_scope.m_features |= ArgumentsFeature; }
+  void usesAssignment() { m_scope.m_features |= AssignFeature; }
+  void usesWith() { m_scope.m_features |= WithFeature; }
   void usesEval() {
     m_evalCount++;
-    m_scopes.last().m_features |= EvalFeature;
+    m_scope.m_features |= EvalFeature;
   }
   ExpressionNode* createNumber(double d) {
     return new (m_globalData) NumberNode(m_globalData, d);
@@ -871,7 +871,7 @@ class ASTBuilder {
 
   JSGlobalData* m_globalData;
   Lexer* m_lexer;
-  Vector<Scope> m_scopes;
+  Scope m_scope;
   Vector<BinaryOperand, 10> m_binaryOperandStack;
   Vector<AssignmentInfo, 10> m_assignmentInfoStack;
   Vector<pair<int, int>, 10> m_binaryOperatorStack;
