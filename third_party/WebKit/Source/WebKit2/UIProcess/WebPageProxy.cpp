@@ -1253,9 +1253,15 @@ void WebPageProxy::preferencesDidChange() {
   // However, WebKitTestRunner depends on getting a preference change
   // notification
   // even if nothing changed in UI process, so that overrides get removed.
+
+  // Preferences need to be updated during synchronous printing to make "print
+  // backgrounds" preference work when toggled from a print dialog checkbox.
   process()->send(Messages::WebPage::PreferencesDidChange(
                       pageGroup()->preferences()->store()),
-                  m_pageID);
+                  m_pageID,
+                  m_isPerformingDOMPrintOperation
+                      ? CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply
+                      : 0);
 }
 
 #if ENABLE(TILED_BACKING_STORE)
