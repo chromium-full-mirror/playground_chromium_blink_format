@@ -58,7 +58,11 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
                     PassRefPtr<SecurityOrigin>,
                     Frame*,
                     const String& dataDir,
-                    int64_t maximumSize);
+                    int64_t defaultQuota);
+
+  virtual void setQuota(PassRefPtr<SecurityOrigin>,
+                        int64_t quota,
+                        bool persistent);
 
  private:
   IDBFactoryBackendImpl();
@@ -68,6 +72,10 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
 
   typedef HashMap<String, IDBSQLiteDatabase*> SQLiteDatabaseMap;
   SQLiteDatabaseMap m_sqliteDatabaseMap;
+
+  typedef HashMap<String, int64_t> QuotaMap;
+  QuotaMap m_currentQuotaMap;
+  QuotaMap m_defaultQuotaMap;
 
   RefPtr<IDBTransactionCoordinator> m_transactionCoordinator;
 
