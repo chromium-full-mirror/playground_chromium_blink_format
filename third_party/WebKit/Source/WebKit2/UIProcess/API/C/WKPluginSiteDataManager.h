@@ -48,13 +48,19 @@ enum {
 };
 typedef uint64_t WKClearSiteDataFlags;
 
+typedef void (*WKPluginSiteDataManagerClearSiteDataFunction)(WKErrorRef, void*);
+
 WK_EXPORT void WKPluginSiteDataManagerClearSiteData(
     WKPluginSiteDataManagerRef manager,
     WKArrayRef sites,
     WKClearSiteDataFlags flags,
-    uint64_t maxAgeInSeconds);
+    uint64_t maxAgeInSeconds,
+    void* context,
+    WKPluginSiteDataManagerClearSiteDataFunction function);
 WK_EXPORT void WKPluginSiteDataManagerClearAllSiteData(
-    WKPluginSiteDataManagerRef manager);
+    WKPluginSiteDataManagerRef manager,
+    void* context,
+    WKPluginSiteDataManagerClearSiteDataFunction function);
 
 #ifdef __cplusplus
 }

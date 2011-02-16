@@ -31,10 +31,10 @@
 #include <WebCore/npapi.h>
 
 using namespace WebKit;
+using namespace std;
 
 WKTypeID WKPluginSiteDataManagerGetTypeID() {
-  // FIXME: Implement.
-  return 0;
+  return toAPI(WebPluginSiteDataManager::APIType);
 }
 
 void WKPluginSiteDataManagerGetSitesWithData(
@@ -45,14 +45,33 @@ void WKPluginSiteDataManagerGetSitesWithData(
       ->getSitesWithData(ArrayCallback::create(context, callback));
 }
 
-void WKPluginSiteDataManagerClearSiteData(WKPluginSiteDataManagerRef manager,
-                                          WKArrayRef sites,
-                                          WKClearSiteDataFlags flags,
-                                          uint64_t maxAgeInSeconds) {
-  // FIXME: Implement.
+static uint64_t toNPClearSiteDataFlags(WKClearSiteDataFlags flags) {
+  if (flags == kWKClearSiteDataFlagsClearAll)
+    return NP_CLEAR_ALL;
+
+  uint64_t result = 0;
+  if (flags & kWKClearSiteDataFlagsClearCache)
+    result |= NP_CLEAR_CACHE;
+  return result;
+}
+
+void WKPluginSiteDataManagerClearSiteData(
+    WKPluginSiteDataManagerRef managerRef,
+    WKArrayRef sitesRef,
+    WKClearSiteDataFlags flags,
+    uint64_t maxAgeInSeconds,
+    void* context,
+    WKPluginSiteDataManagerClearSiteDataFunction function) {
+  toImpl(managerRef)
+      ->clearSiteData(toImpl(sitesRef), toNPClearSiteDataFlags(flags),
+                      maxAgeInSeconds, VoidCallback::create(context, function));
 }
 
 void WKPluginSiteDataManagerClearAllSiteData(
-    WKPluginSiteDataManagerRef manager) {
-  // FIXME: Implement.
+    WKPluginSiteDataManagerRef managerRef,
+    void* context,
+    WKPluginSiteDataManagerClearSiteDataFunction function) {
+  toImpl(managerRef)
+      ->clearSiteData(0, NP_CLEAR_ALL, numeric_limits<uint64_t>::max(),
+                      VoidCallback::create(context, function));
 }
