@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2010, 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -145,6 +145,9 @@ class WebContext : public APIObject {
   WebGeolocationManagerProxy* geolocationManagerProxy() const {
     return m_geolocationManagerProxy.get();
   }
+  WebPluginSiteDataManager* pluginSiteDataManager() const {
+    return m_pluginSiteDataManager.get();
+  }
 
   struct Statistics {
     unsigned wkViewCount;
@@ -187,6 +190,10 @@ class WebContext : public APIObject {
   void getPluginPath(const String& mimeType,
                      const String& urlString,
                      String& pluginPath);
+#if !ENABLE(PLUGIN_PROCESS)
+  void didGetSitesWithPluginData(const Vector<String>& sites,
+                                 uint64_t callbackID);
+#endif
 
   // Implemented in generated WebContextMessageReceiver.cpp
   void didReceiveWebContextMessage(CoreIPC::Connection*,
@@ -242,6 +249,7 @@ class WebContext : public APIObject {
 
   RefPtr<WebDatabaseManagerProxy> m_databaseManagerProxy;
   RefPtr<WebGeolocationManagerProxy> m_geolocationManagerProxy;
+  RefPtr<WebPluginSiteDataManager> m_pluginSiteDataManager;
 
 #if PLATFORM(WIN)
   bool m_shouldPaintNativeControls;
