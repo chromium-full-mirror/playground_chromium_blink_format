@@ -433,7 +433,7 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
     if (previousSibling)
       currentRenderer = previousSiblingOrParent(currentRenderer);
     else
-      currentRenderer = currentRenderer->previousInPreOrder();
+      currentRenderer = previousInPreOrder(currentRenderer);
   }
   return false;
 }
