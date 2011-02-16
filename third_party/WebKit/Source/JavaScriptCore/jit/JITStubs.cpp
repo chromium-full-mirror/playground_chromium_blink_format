@@ -1254,7 +1254,7 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_create_this) {
   else
     structure =
         constructor->scope().node()->globalObject->emptyObjectStructure();
-  JSValue result = new (&callFrame->globalData()) JSObject(structure);
+  JSValue result = constructEmptyObject(callFrame, structure);
 
   return JSValue::encode(result);
 }

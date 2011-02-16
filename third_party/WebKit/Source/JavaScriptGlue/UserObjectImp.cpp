@@ -36,7 +36,8 @@ const ClassInfo UserObjectImp::info = {"UserObject", 0, 0, 0};
 
 UserObjectImp::UserObjectImp(PassRefPtr<Structure> structure,
                              JSUserObject* userObject)
-    : JSObject(structure), fJSUserObject((JSUserObject*)userObject->Retain()) {}
+    : JSNonFinalObject(structure),
+      fJSUserObject((JSUserObject*)userObject->Retain()) {}
 
 UserObjectImp::~UserObjectImp() {
   if (fJSUserObject)

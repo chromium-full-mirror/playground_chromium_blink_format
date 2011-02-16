@@ -32,7 +32,7 @@ namespace JSC {
 
 class JSGlobalObject;
 
-class JSObjectWithGlobalObject : public JSObject {
+class JSObjectWithGlobalObject : public JSNonFinalObject {
  public:
   static PassRefPtr<Structure> createStructure(JSValue proto) {
     return Structure::create(proto, TypeInfo(ObjectType, StructureFlags),
@@ -45,7 +45,7 @@ class JSObjectWithGlobalObject : public JSObject {
   JSObjectWithGlobalObject(JSGlobalObject*, NonNullPassRefPtr<Structure>);
 
   JSObjectWithGlobalObject(NonNullPassRefPtr<Structure> structure)
-      : JSObject(structure) {
+      : JSNonFinalObject(structure) {
     // Should only be used by JSFunction when we aquire the JSFunction vptr.
   }
   static const unsigned AnonymousSlotCount = JSObject::AnonymousSlotCount + 1;

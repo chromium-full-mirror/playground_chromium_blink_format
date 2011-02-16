@@ -151,7 +151,8 @@ inline void JSArray::checkConsistency(ConsistencyCheckType) {}
 
 #endif
 
-JSArray::JSArray(VPtrStealingHackType) : JSObject(createStructure(jsNull())) {
+JSArray::JSArray(VPtrStealingHackType)
+    : JSNonFinalObject(createStructure(jsNull())) {
   unsigned initialCapacity = 0;
 
   m_storage = static_cast<ArrayStorage*>(
@@ -167,7 +168,8 @@ JSArray::JSArray(VPtrStealingHackType) : JSObject(createStructure(jsNull())) {
   // the heap. For the same reason, it's OK not to report extra cost.
 }
 
-JSArray::JSArray(NonNullPassRefPtr<Structure> structure) : JSObject(structure) {
+JSArray::JSArray(NonNullPassRefPtr<Structure> structure)
+    : JSNonFinalObject(structure) {
   unsigned initialCapacity = 0;
 
   m_storage = static_cast<ArrayStorage*>(
@@ -184,7 +186,7 @@ JSArray::JSArray(NonNullPassRefPtr<Structure> structure) : JSObject(structure) {
 JSArray::JSArray(NonNullPassRefPtr<Structure> structure,
                  unsigned initialLength,
                  ArrayCreationMode creationMode)
-    : JSObject(structure) {
+    : JSNonFinalObject(structure) {
   unsigned initialCapacity;
   if (creationMode == CreateCompact)
     initialCapacity = initialLength;
@@ -226,7 +228,7 @@ JSArray::JSArray(NonNullPassRefPtr<Structure> structure,
 JSArray::JSArray(JSGlobalData& globalData,
                  NonNullPassRefPtr<Structure> structure,
                  const ArgList& list)
-    : JSObject(structure) {
+    : JSNonFinalObject(structure) {
   unsigned initialCapacity = list.size();
   unsigned initialStorage;
 

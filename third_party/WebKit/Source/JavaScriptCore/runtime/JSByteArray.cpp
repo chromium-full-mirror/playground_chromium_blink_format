@@ -39,7 +39,7 @@ JSByteArray::JSByteArray(ExecState* exec,
                          NonNullPassRefPtr<Structure> structure,
                          ByteArray* storage,
                          const JSC::ClassInfo* classInfo)
-    : JSObject(structure), m_storage(storage), m_classInfo(classInfo) {
+    : JSNonFinalObject(structure), m_storage(storage), m_classInfo(classInfo) {
   putDirect(exec->globalData(), exec->globalData().propertyNames->length,
             jsNumber(m_storage->length()), ReadOnly | DontDelete);
 }

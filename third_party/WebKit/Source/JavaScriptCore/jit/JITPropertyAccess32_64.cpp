@@ -486,14 +486,7 @@ void JIT::compileGetByIdHotPath() {
   ASSERT(differenceBetween(hotPathBegin, structureCheck) ==
          patchOffsetGetByIdBranchToSlowCase);
 
-  Label externalLoad = loadPtrWithPatchToLEA(
-      Address(regT0, OBJECT_OFFSETOF(JSObject, m_externalStorage)), regT2);
-  Label externalLoadComplete(this);
-  ASSERT(differenceBetween(hotPathBegin, externalLoad) ==
-         patchOffsetGetByIdExternalLoad);
-  ASSERT(differenceBetween(externalLoad, externalLoadComplete) ==
-         patchLengthGetByIdExternalLoad);
-
+  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSObject, m_propertyStorage)), regT2);
   DataLabel32 displacementLabel1 = loadPtrWithAddressOffsetPatch(
       Address(regT2, patchGetByIdDefaultOffset), regT0);  // payload
   ASSERT(differenceBetween(hotPathBegin, displacementLabel1) ==
@@ -590,16 +583,7 @@ void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
   ASSERT(differenceBetween(hotPathBegin, structureToCompare) ==
          patchOffsetPutByIdStructure);
 
-  // Plant a load from a bogus ofset in the object's property map; we will patch
-  // this later, if it is to be used.
-  Label externalLoad = loadPtrWithPatchToLEA(
-      Address(regT0, OBJECT_OFFSETOF(JSObject, m_externalStorage)), regT0);
-  Label externalLoadComplete(this);
-  ASSERT(differenceBetween(hotPathBegin, externalLoad) ==
-         patchOffsetPutByIdExternalLoad);
-  ASSERT(differenceBetween(externalLoad, externalLoadComplete) ==
-         patchLengthPutByIdExternalLoad);
-
+  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSObject, m_propertyStorage)), regT0);
   DataLabel32 displacementLabel1 = storePtrWithAddressOffsetPatch(
       regT2, Address(regT0, patchGetByIdDefaultOffset));  // payload
   DataLabel32 displacementLabel2 = storePtrWithAddressOffsetPatch(
@@ -644,9 +628,9 @@ void JIT::compilePutDirectOffset(RegisterID base,
                                  size_t cachedOffset) {
   int offset = cachedOffset;
   if (structure->isUsingInlineStorage())
-    offset += OBJECT_OFFSETOF(JSObject, m_inlineStorage) / sizeof(Register);
+    offset += JSObject::offsetOfInlineStorage() / sizeof(Register);
   else
-    loadPtr(Address(base, OBJECT_OFFSETOF(JSObject, m_externalStorage)), base);
+    loadPtr(Address(base, OBJECT_OFFSETOF(JSObject, m_propertyStorage)), base);
   emitStore(offset, valueTag, valuePayload, base);
 }
 
@@ -657,35 +641,25 @@ void JIT::compileGetDirectOffset(RegisterID base,
                                  Structure* structure,
                                  size_t cachedOffset) {
   int offset = cachedOffset;
-  if (structure->isUsingInlineStorage())
-    offset += OBJECT_OFFSETOF(JSObject, m_inlineStorage) / sizeof(Register);
-  else
-    loadPtr(Address(base, OBJECT_OFFSETOF(JSObject, m_externalStorage)), base);
-  emitLoad(offset, resultTag, resultPayload, base);
+  if (structure->isUsingInlineStorage()) {
+    offset += JSObject::offsetOfInlineStorage() / sizeof(Register);
+    emitLoad(offset, resultTag, resultPayload, base);
+  } else {
+    RegisterID temp = resultPayload;
+    loadPtr(Address(base, OBJECT_OFFSETOF(JSObject, m_propertyStorage)), temp);
+    emitLoad(offset, resultTag, resultPayload, temp);
+  }
 }
 
 void JIT::compileGetDirectOffset(JSObject* base,
-                                 RegisterID temp,
                                  RegisterID resultTag,
                                  RegisterID resultPayload,
                                  size_t cachedOffset) {
-  if (base->isUsingInlineStorage()) {
-    load32(reinterpret_cast<char*>(&base->m_inlineStorage[cachedOffset]) +
-               OBJECT_OFFSETOF(JSValue, u.asBits.payload),
-           resultPayload);
-    load32(reinterpret_cast<char*>(&base->m_inlineStorage[cachedOffset]) +
-               OBJECT_OFFSETOF(JSValue, u.asBits.tag),
-           resultTag);
-    return;
-  }
-
-  size_t offset = cachedOffset * sizeof(JSValue);
-
-  PropertyStorage* protoPropertyStorage = &base->m_externalStorage;
-  loadPtr(static_cast<void*>(protoPropertyStorage), temp);
-  load32(Address(temp, offset + OBJECT_OFFSETOF(JSValue, u.asBits.payload)),
+  load32(reinterpret_cast<char*>(&base->m_propertyStorage[cachedOffset]) +
+             OBJECT_OFFSETOF(JSValue, u.asBits.payload),
          resultPayload);
-  load32(Address(temp, offset + OBJECT_OFFSETOF(JSValue, u.asBits.tag)),
+  load32(reinterpret_cast<char*>(&base->m_propertyStorage[cachedOffset]) +
+             OBJECT_OFFSETOF(JSValue, u.asBits.tag),
          resultTag);
 }
 
@@ -827,14 +801,6 @@ void JIT::patchGetByIdSelf(CodeBlock* codeBlock,
 
   int offset = sizeof(JSValue) * cachedOffset;
 
-  // If we're patching to use inline storage, convert the initial load to a lea;
-  // this avoids the extra load
-  // and makes the subsequent load's offset automatically correct
-  if (structure->isUsingInlineStorage())
-    repatchBuffer.repatchLoadPtrToLEA(
-        stubInfo->hotPathBegin.instructionAtOffset(
-            patchOffsetGetByIdExternalLoad));
-
   // Patch the offset into the propoerty map to load from, then patch the
   // Structure to look for.
   repatchBuffer.repatch(
@@ -898,14 +864,6 @@ void JIT::patchPutByIdReplace(CodeBlock* codeBlock,
                                         : cti_op_put_by_id_generic));
 
   int offset = sizeof(JSValue) * cachedOffset;
-
-  // If we're patching to use inline storage, convert the initial load to a lea;
-  // this avoids the extra load
-  // and makes the subsequent load's offset automatically correct
-  if (structure->isUsingInlineStorage())
-    repatchBuffer.repatchLoadPtrToLEA(
-        stubInfo->hotPathBegin.instructionAtOffset(
-            patchOffsetPutByIdExternalLoad));
 
   // Patch the offset into the propoerty map to load from, then patch the
   // Structure to look for.
@@ -1004,7 +962,7 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
   // Checks out okay!
   if (slot.cachedPropertyType() == PropertySlot::Getter) {
     needsStubLink = true;
-    compileGetDirectOffset(protoObject, regT2, regT2, regT1, cachedOffset);
+    compileGetDirectOffset(protoObject, regT2, regT1, cachedOffset);
     JITStubCall stubCall(this, cti_op_get_by_id_getter_stub);
     stubCall.addArgument(regT1);
     stubCall.addArgument(regT0);
@@ -1022,7 +980,7 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
         ImmPtr(stubInfo->callReturnLocation.executableAddress()));
     stubCall.call();
   } else
-    compileGetDirectOffset(protoObject, regT2, regT1, regT0, cachedOffset);
+    compileGetDirectOffset(protoObject, regT1, regT0, cachedOffset);
 
   Jump success = jump();
 
@@ -1078,11 +1036,7 @@ void JIT::privateCompileGetByIdSelfList(
   bool needsStubLink = false;
   if (slot.cachedPropertyType() == PropertySlot::Getter) {
     needsStubLink = true;
-    if (!structure->isUsingInlineStorage()) {
-      move(regT0, regT1);
-      compileGetDirectOffset(regT1, regT2, regT1, structure, cachedOffset);
-    } else
-      compileGetDirectOffset(regT0, regT2, regT1, structure, cachedOffset);
+    compileGetDirectOffset(regT0, regT2, regT1, structure, cachedOffset);
     JITStubCall stubCall(this, cti_op_get_by_id_getter_stub);
     stubCall.addArgument(regT1);
     stubCall.addArgument(regT0);
@@ -1176,7 +1130,7 @@ void JIT::privateCompileGetByIdProtoList(
   bool needsStubLink = false;
   if (slot.cachedPropertyType() == PropertySlot::Getter) {
     needsStubLink = true;
-    compileGetDirectOffset(protoObject, regT2, regT2, regT1, cachedOffset);
+    compileGetDirectOffset(protoObject, regT2, regT1, cachedOffset);
     JITStubCall stubCall(this, cti_op_get_by_id_getter_stub);
     stubCall.addArgument(regT1);
     stubCall.addArgument(regT0);
@@ -1194,7 +1148,7 @@ void JIT::privateCompileGetByIdProtoList(
         ImmPtr(stubInfo->callReturnLocation.executableAddress()));
     stubCall.call();
   } else
-    compileGetDirectOffset(protoObject, regT2, regT1, regT0, cachedOffset);
+    compileGetDirectOffset(protoObject, regT1, regT0, cachedOffset);
 
   Jump success = jump();
 
@@ -1265,7 +1219,7 @@ void JIT::privateCompileGetByIdChainList(
   bool needsStubLink = false;
   if (slot.cachedPropertyType() == PropertySlot::Getter) {
     needsStubLink = true;
-    compileGetDirectOffset(protoObject, regT2, regT2, regT1, cachedOffset);
+    compileGetDirectOffset(protoObject, regT2, regT1, cachedOffset);
     JITStubCall stubCall(this, cti_op_get_by_id_getter_stub);
     stubCall.addArgument(regT1);
     stubCall.addArgument(regT0);
@@ -1283,7 +1237,7 @@ void JIT::privateCompileGetByIdChainList(
         ImmPtr(stubInfo->callReturnLocation.executableAddress()));
     stubCall.call();
   } else
-    compileGetDirectOffset(protoObject, regT2, regT1, regT0, cachedOffset);
+    compileGetDirectOffset(protoObject, regT1, regT0, cachedOffset);
 
   Jump success = jump();
 
@@ -1352,7 +1306,7 @@ void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
   bool needsStubLink = false;
   if (slot.cachedPropertyType() == PropertySlot::Getter) {
     needsStubLink = true;
-    compileGetDirectOffset(protoObject, regT2, regT2, regT1, cachedOffset);
+    compileGetDirectOffset(protoObject, regT2, regT1, cachedOffset);
     JITStubCall stubCall(this, cti_op_get_by_id_getter_stub);
     stubCall.addArgument(regT1);
     stubCall.addArgument(regT0);
@@ -1370,7 +1324,7 @@ void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
         ImmPtr(stubInfo->callReturnLocation.executableAddress()));
     stubCall.call();
   } else
-    compileGetDirectOffset(protoObject, regT2, regT1, regT0, cachedOffset);
+    compileGetDirectOffset(protoObject, regT1, regT0, cachedOffset);
   Jump success = jump();
 
   LinkBuffer patchBuffer(this, m_codeBlock->executablePool(), 0);
@@ -1416,34 +1370,16 @@ void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
 void JIT::compileGetDirectOffset(RegisterID base,
                                  RegisterID resultTag,
                                  RegisterID resultPayload,
-                                 RegisterID structure,
                                  RegisterID offset) {
-  ASSERT(sizeof(((Structure*)0)->m_propertyStorageCapacity) == sizeof(int32_t));
-  ASSERT(sizeof(JSObject::inlineStorageCapacity) == sizeof(int32_t));
   ASSERT(sizeof(JSValue) == 8);
 
-  Jump notUsingInlineStorage = branch32(
-      NotEqual,
-      Address(structure, OBJECT_OFFSETOF(Structure, m_propertyStorageCapacity)),
-      Imm32(JSObject::inlineStorageCapacity));
-  loadPtr(BaseIndex(base, offset, TimesEight,
-                    OBJECT_OFFSETOF(JSObject, m_inlineStorage) +
-                        OBJECT_OFFSETOF(JSValue, u.asBits.payload)),
-          resultPayload);
-  loadPtr(BaseIndex(base, offset, TimesEight,
-                    OBJECT_OFFSETOF(JSObject, m_inlineStorage) +
-                        OBJECT_OFFSETOF(JSValue, u.asBits.tag)),
-          resultTag);
-  Jump finishedLoad = jump();
-  notUsingInlineStorage.link(this);
-  loadPtr(Address(base, OBJECT_OFFSETOF(JSObject, m_externalStorage)), base);
+  loadPtr(Address(base, OBJECT_OFFSETOF(JSObject, m_propertyStorage)), base);
   loadPtr(BaseIndex(base, offset, TimesEight,
                     OBJECT_OFFSETOF(JSValue, u.asBits.payload)),
           resultPayload);
   loadPtr(BaseIndex(base, offset, TimesEight,
                     OBJECT_OFFSETOF(JSValue, u.asBits.tag)),
           resultTag);
-  finishedLoad.link(this);
 }
 
 void JIT::emit_op_get_by_pname(Instruction* currentInstruction) {
@@ -1471,7 +1407,7 @@ void JIT::emit_op_get_by_pname(Instruction* currentInstruction) {
   addSlowCase(branch32(AboveOrEqual, regT3,
                        Address(regT1, OBJECT_OFFSETOF(JSPropertyNameIterator,
                                                       m_numCacheableSlots))));
-  compileGetDirectOffset(regT2, regT1, regT0, regT0, regT3);
+  compileGetDirectOffset(regT2, regT1, regT0, regT3);
 
   emitStore(dst, regT1, regT0);
   map(m_bytecodeOffset + OPCODE_LENGTH(op_get_by_pname), dst, regT1, regT0);

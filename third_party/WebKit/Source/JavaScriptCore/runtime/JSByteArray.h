@@ -32,7 +32,7 @@
 
 namespace JSC {
 
-class JSByteArray : public JSObject {
+class JSByteArray : public JSNonFinalObject {
   friend class JSGlobalData;
 
  public:
@@ -111,7 +111,7 @@ class JSByteArray : public JSObject {
  private:
   enum VPtrStealingHackType { VPtrStealingHack };
   JSByteArray(VPtrStealingHackType)
-      : JSObject(createStructure(jsNull())), m_classInfo(0) {}
+      : JSNonFinalObject(createStructure(jsNull())), m_classInfo(0) {}
 
   RefPtr<WTF::ByteArray> m_storage;
   const ClassInfo* m_classInfo;

@@ -470,14 +470,13 @@ inline JSGlobalObject* ExecState::dynamicGlobalObject() {
   return globalData().dynamicGlobalObject;
 }
 
-inline JSObject* constructEmptyObject(ExecState* exec) {
-  return new (exec)
-      JSObject(exec->lexicalGlobalObject()->emptyObjectStructure());
-}
-
 inline JSObject* constructEmptyObject(ExecState* exec,
                                       JSGlobalObject* globalObject) {
-  return new (exec) JSObject(globalObject->emptyObjectStructure());
+  return constructEmptyObject(exec, globalObject->emptyObjectStructure());
+}
+
+inline JSObject* constructEmptyObject(ExecState* exec) {
+  return constructEmptyObject(exec, exec->lexicalGlobalObject());
 }
 
 inline JSArray* constructEmptyArray(ExecState* exec) {

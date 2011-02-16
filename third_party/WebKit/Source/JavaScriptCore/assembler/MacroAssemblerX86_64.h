@@ -372,12 +372,6 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
         cond, BaseIndex(scratchRegister, address.base, TimesOne), mask);
   }
 
-  Label loadPtrWithPatchToLEA(Address address, RegisterID dest) {
-    Label label(this);
-    loadPtr(address, dest);
-    return label;
-  }
-
   bool supportsFloatingPoint() const { return true; }
   // See comment on MacroAssemblerARMv7::supportsFloatingPointTruncate()
   bool supportsFloatingPointTruncate() const { return true; }

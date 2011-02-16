@@ -47,7 +47,7 @@ ObjectPrototype::ObjectPrototype(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  NonNullPassRefPtr<Structure> stucture,
                                  Structure* prototypeFunctionStructure)
-    : JSObject(stucture), m_hasNoPropertiesWithUInt32Names(true) {
+    : JSNonFinalObject(stucture), m_hasNoPropertiesWithUInt32Names(true) {
   putDirectFunctionWithoutTransition(
       exec, new (exec) NativeFunctionWrapper(
                 exec, globalObject, prototypeFunctionStructure, 0,

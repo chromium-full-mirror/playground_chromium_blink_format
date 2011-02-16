@@ -59,7 +59,7 @@ struct ArgumentsData {
   bool isStrictMode : 1;
 };
 
-class Arguments : public JSObject {
+class Arguments : public JSNonFinalObject {
  public:
   // Use an enum because otherwise gcc insists on doing a memory
   // read.
@@ -166,7 +166,7 @@ ALWAYS_INLINE void Arguments::getArgumentsData(CallFrame* callFrame,
 }
 
 inline Arguments::Arguments(CallFrame* callFrame)
-    : JSObject(callFrame->lexicalGlobalObject()->argumentsStructure()),
+    : JSNonFinalObject(callFrame->lexicalGlobalObject()->argumentsStructure()),
       d(adoptPtr(new ArgumentsData)) {
   JSFunction* callee;
   ptrdiff_t firstParameterIndex;
@@ -206,7 +206,7 @@ inline Arguments::Arguments(CallFrame* callFrame)
 }
 
 inline Arguments::Arguments(CallFrame* callFrame, NoParametersType)
-    : JSObject(callFrame->lexicalGlobalObject()->argumentsStructure()),
+    : JSNonFinalObject(callFrame->lexicalGlobalObject()->argumentsStructure()),
       d(adoptPtr(new ArgumentsData)) {
   ASSERT(!asFunction(callFrame->callee())->jsExecutable()->parameterCount());
 

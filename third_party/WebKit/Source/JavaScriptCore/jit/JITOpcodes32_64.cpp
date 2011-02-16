@@ -898,7 +898,7 @@ void JIT::emit_op_resolve_global(Instruction* currentInstruction,
                         Address(regT0, OBJECT_OFFSETOF(JSCell, m_structure))));
 
   // Load property.
-  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSGlobalObject, m_externalStorage)),
+  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSGlobalObject, m_propertyStorage)),
           regT2);
   load32(offsetAddr, regT3);
   load32(BaseIndex(regT2, regT3, TimesEight,
