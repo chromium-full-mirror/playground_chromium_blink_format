@@ -49,6 +49,11 @@ WK_EXPORT void WKPreferencesSetFontSmoothingLevel(WKPreferencesRef,
 WK_EXPORT WKFontSmoothingLevel
     WKPreferencesGetFontSmoothingLevel(WKPreferencesRef);
 
+// Defaults to false.
+WK_EXPORT void WKPreferencesSetAcceleratedDrawingEnabled(WKPreferencesRef,
+                                                         bool);
+WK_EXPORT bool WKPreferencesGetAcceleratedDrawingEnabled(WKPreferencesRef);
+
 // Defaults to true.
 WK_EXPORT void WKPreferencesSetAcceleratedCompositingEnabled(WKPreferencesRef,
                                                              bool);

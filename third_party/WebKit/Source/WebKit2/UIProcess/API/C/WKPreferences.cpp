@@ -288,6 +288,16 @@ WKFontSmoothingLevel WKPreferencesGetFontSmoothingLevel(
       toImpl(preferencesRef)->fontSmoothingLevel()));
 }
 
+void WKPreferencesSetAcceleratedDrawingEnabled(WKPreferencesRef preferencesRef,
+                                               bool flag) {
+  toImpl(preferencesRef)->setAcceleratedDrawingEnabled(flag);
+}
+
+bool WKPreferencesGetAcceleratedDrawingEnabled(
+    WKPreferencesRef preferencesRef) {
+  return toImpl(preferencesRef)->acceleratedDrawingEnabled();
+}
+
 void WKPreferencesSetAcceleratedCompositingEnabled(
     WKPreferencesRef preferencesRef,
     bool flag) {

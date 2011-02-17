@@ -342,7 +342,9 @@ bool RenderLayerCompositor::updateBacking(
       layer->ensureBacking();
 
 #if PLATFORM(MAC) && PLATFORM(CA)
-      if (layer->renderer()->isCanvas()) {
+      if (m_renderView->document()->settings()->acceleratedDrawingEnabled())
+        layer->backing()->graphicsLayer()->setAcceleratesDrawing(true);
+      else if (layer->renderer()->isCanvas()) {
         HTMLCanvasElement* canvas =
             static_cast<HTMLCanvasElement*>(layer->renderer()->node());
         if (canvas->renderingContext() &&

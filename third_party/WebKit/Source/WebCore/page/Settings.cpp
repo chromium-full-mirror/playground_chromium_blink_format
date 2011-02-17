@@ -149,7 +149,8 @@ Settings::Settings(Page* page)
       m_shouldPaintCustomScrollbars(false),
       m_enforceCSSMIMETypeInNoQuirksMode(true),
       m_usesEncodingDetector(false),
-      m_allowScriptsToCloseWindows(false)
+      m_allowScriptsToCloseWindows(false),
+      m_acceleratedDrawingEnabled(false)
       // FIXME: This should really be disabled by default as it makes platforms
       // that don't support the feature download files
       // they can't use by. Leaving enabled for now to not change existing
@@ -575,6 +576,10 @@ void Settings::setAcceleratedCompositingEnabled(bool enabled) {
 
   m_acceleratedCompositingEnabled = enabled;
   setNeedsRecalcStyleInAllFrames(m_page);
+}
+
+void Settings::setAcceleratedDrawingEnabled(bool enabled) {
+  m_acceleratedDrawingEnabled = enabled;
 }
 
 void Settings::setAcceleratedCompositingFor3DTransformsEnabled(bool enabled) {
