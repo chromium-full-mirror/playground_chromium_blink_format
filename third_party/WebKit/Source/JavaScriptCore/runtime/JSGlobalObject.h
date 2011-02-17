@@ -311,6 +311,7 @@ class JSGlobalObject : public JSVariableObject {
 
   void copyGlobalsFrom(RegisterFile&);
   void copyGlobalsTo(RegisterFile&);
+  void resizeRegisters(int oldSize, int newSize);
 
   void resetPrototype(JSValue prototype);
 
