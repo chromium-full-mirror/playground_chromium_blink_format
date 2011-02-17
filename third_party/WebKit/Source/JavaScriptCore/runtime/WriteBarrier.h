@@ -61,7 +61,7 @@ class DeprecatedPtr : public SlotAccessor<DeprecatedPtr<T>, T> {
 };
 
 template <typename T>
-class WriteBarrierTranslator {
+class WriteBarrierTranslator : public SlotAccessor<WriteBarrierBase<T>, T> {
  public:
   typedef JSCell* WriteBarrierStorageType;
   static WriteBarrierStorageType convertToStorage(T* cell) {
@@ -76,8 +76,7 @@ template <>
 class WriteBarrierTranslator<Unknown>;
 
 template <typename T>
-class WriteBarrierBase : public SlotAccessor<DeprecatedPtr<T>, T>,
-                         public WriteBarrierTranslator<T> {
+class WriteBarrierBase : public WriteBarrierTranslator<T> {
  public:
   typedef typename SlotTypes<T>::ExternalType ExternalType;
   typedef typename SlotTypes<T>::ExternalTypeBase ExternalTypeBase;
@@ -118,7 +117,8 @@ class WriteBarrierBase : public SlotAccessor<DeprecatedPtr<T>, T>,
 };
 
 template <>
-class WriteBarrierTranslator<Unknown> {
+class WriteBarrierTranslator<Unknown>
+    : public SlotAccessor<WriteBarrierBase<Unknown>, Unknown> {
  public:
   void setUndefined() {
     static_cast<WriteBarrierBase<Unknown>*>(this)->setWithoutWriteBarrier(
