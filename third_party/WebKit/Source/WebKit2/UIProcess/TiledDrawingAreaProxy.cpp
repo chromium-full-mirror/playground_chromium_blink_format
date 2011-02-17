@@ -363,9 +363,9 @@ bool TiledDrawingAreaProxy::paint(const IntRect& rect,
   TiledDrawingAreaTile::Coordinate bottomRight =
       tileCoordinateForPoint(IntPoint(dirtyRect.maxX(), dirtyRect.maxY()));
 
-  for (unsigned yCoordinate = topLeft.y(); yCoordinate < bottomRight.y();
+  for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
        ++yCoordinate) {
-    for (unsigned xCoordinate = topLeft.x(); xCoordinate < bottomRight.x();
+    for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
          ++xCoordinate) {
       TiledDrawingAreaTile::Coordinate currentCoordinate(xCoordinate,
                                                          yCoordinate);
@@ -467,9 +467,9 @@ void TiledDrawingAreaProxy::createTiles() {
       tileCoordinateForPoint(visibleRect.location());
   TiledDrawingAreaTile::Coordinate bottomRight =
       tileCoordinateForPoint(IntPoint(visibleRect.maxX(), visibleRect.maxY()));
-  for (unsigned yCoordinate = topLeft.y(); yCoordinate < bottomRight.y();
+  for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
        ++yCoordinate) {
-    for (unsigned xCoordinate = topLeft.x(); xCoordinate < bottomRight.x();
+    for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
          ++xCoordinate) {
       TiledDrawingAreaTile::Coordinate currentCoordinate(xCoordinate,
                                                          yCoordinate);
