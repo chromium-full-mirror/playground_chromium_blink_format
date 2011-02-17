@@ -3067,7 +3067,7 @@ AccessibilityRole AccessibilityRenderObject::determineAccessibilityRole() {
     return ImageRole;
   }
   if (node && node->hasTagName(canvasTag))
-    return ImageRole;
+    return CanvasRole;
 
   if (cssBox && cssBox->isRenderView())
     return WebAreaRole;
