@@ -302,8 +302,7 @@ void StyleChange::extractTextStyles(Document* document,
   }
 
   if (style->getPropertyCSSValue(CSSPropertyColor)) {
-    // FIXME: Use Color::serialized() instead.
-    m_applyFontColor = Color(getRGBAFontColor(style)).nameForRenderTreeAsText();
+    m_applyFontColor = Color(getRGBAFontColor(style)).serialized();
     style->removeProperty(CSSPropertyColor);
   }
 
