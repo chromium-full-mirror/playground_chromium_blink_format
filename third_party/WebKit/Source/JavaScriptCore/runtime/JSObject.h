@@ -563,7 +563,8 @@ ALWAYS_INLINE bool JSObject::inlineGetOwnPropertySlot(
     const Identifier& propertyName,
     PropertySlot& slot) {
   if (WriteBarrierBase<Unknown>* location = getDirectLocation(propertyName)) {
-    if (m_structure->hasGetterSetterProperties() && location->isGetterSetter())
+    if (m_structure->hasGetterSetterProperties() &&
+        (*location)->isGetterSetter())
       fillGetterPropertySlot(slot, location);
     else
       slot.setValue(this, location->get(), offsetForLocation(location));
