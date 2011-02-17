@@ -45,6 +45,7 @@
 namespace WebKit {
 
 class DownloadProxy;
+class WebResourceCacheManagerProxy;
 class WebDatabaseManagerProxy;
 class WebGeolocationManagerProxy;
 class WebPageGroup;
@@ -139,6 +140,9 @@ class WebContext : public APIObject {
 
   static HashSet<String, CaseFoldingHash> pdfAndPostScriptMIMETypes();
 
+  WebResourceCacheManagerProxy* resourceCacheManagerProxy() const {
+    return m_resourceCacheManagerProxy.get();
+  }
   WebDatabaseManagerProxy* databaseManagerProxy() const {
     return m_databaseManagerProxy.get();
   }
@@ -249,6 +253,7 @@ class WebContext : public APIObject {
   bool m_memorySamplerEnabled;
   double m_memorySamplerInterval;
 
+  RefPtr<WebResourceCacheManagerProxy> m_resourceCacheManagerProxy;
   RefPtr<WebDatabaseManagerProxy> m_databaseManagerProxy;
   RefPtr<WebGeolocationManagerProxy> m_geolocationManagerProxy;
   RefPtr<WebPluginSiteDataManager> m_pluginSiteDataManager;

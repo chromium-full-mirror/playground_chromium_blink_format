@@ -63,6 +63,7 @@ class APIObject : public RefCounted<APIObject> {
     // UIProcess types
     TypeBackForwardList,
     TypeBackForwardListItem,
+    TypeCacheManager,
     TypeContext,
     TypeDatabaseManager,
     TypeDownload,

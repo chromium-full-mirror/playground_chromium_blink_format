@@ -122,6 +122,8 @@ class WebProcess : ChildProcess {
   // Geolocation
   WebGeolocationManager& geolocationManager() { return m_geolocationManager; }
 
+  void clearResourceCaches();
+
  private:
   WebProcess();
 
@@ -156,7 +158,6 @@ class WebProcess : ChildProcess {
                                   unsigned& pageCacheCapacity,
                                   unsigned long& urlCacheMemoryCapacity,
                                   unsigned long& urlCacheDiskCapacity);
-  void clearResourceCaches();
   void platformClearResourceCaches();
   void clearApplicationCache();
 

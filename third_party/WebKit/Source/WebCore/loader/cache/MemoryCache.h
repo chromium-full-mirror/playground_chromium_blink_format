@@ -41,6 +41,8 @@ class CachedCSSStyleSheet;
 class CachedResource;
 class CachedResourceLoader;
 class KURL;
+class SecurityOrigin;
+struct SecurityOriginHash;
 
 // This cache holds subresources used by Web pages: images, scripts,
 // stylesheets, etc.
@@ -156,6 +158,8 @@ class MemoryCache {
   void setDisabled(bool);
   bool disabled() const { return m_disabled; }
 
+  void evictResources();
+
   void setPruneEnabled(bool enabled) { m_pruneEnabled = enabled; }
   void prune() {
     if (m_liveSize + m_deadSize <= m_capacity && m_maxDeadCapacity &&
@@ -198,6 +202,10 @@ class MemoryCache {
   Statistics getStatistics();
 
   void resourceAccessed(CachedResource*);
+
+  typedef HashSet<RefPtr<SecurityOrigin>, SecurityOriginHash> SecurityOriginSet;
+  void removeResourcesWithOrigin(SecurityOrigin*);
+  void getOriginsWithCache(SecurityOriginSet& origins);
 
  private:
   MemoryCache();
