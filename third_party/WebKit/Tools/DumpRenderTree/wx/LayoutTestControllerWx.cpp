@@ -501,3 +501,5 @@ bool LayoutTestController::findString(JSContextRef context,
 void LayoutTestController::setSerializeHTTPLoads(bool) {
   // FIXME: Implement.
 }
+
+void LayoutTestController::setMinimumTimerInterval(double interval) {}

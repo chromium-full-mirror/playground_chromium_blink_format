@@ -30,6 +30,7 @@
 #ifndef ScriptedAnimationController_h
 #define ScriptedAnimationController_h
 
+#if ENABLE(REQUEST_ANIMATION_FRAME)
 #include "DOMTimeStamp.h"
 #include <wtf/Noncopyable.h>
 #include <wtf/PassOwnPtr.h>
@@ -70,5 +71,7 @@ class ScriptedAnimationController {
   int m_suspendCount;
 };
 }
+
+#endif  // ENABLE(REQUEST_ANIMATION_FRAME)
 
 #endif  // ScriptedAnimationController_h
