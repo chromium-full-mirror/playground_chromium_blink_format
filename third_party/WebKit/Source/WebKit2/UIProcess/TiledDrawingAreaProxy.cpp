@@ -263,9 +263,9 @@ void TiledDrawingAreaProxy::invalidate(const IntRect& contentsDirtyRect) {
 
   Vector<TiledDrawingAreaTile::Coordinate> tilesToRemove;
 
-  for (unsigned yCoordinate = topLeft.y(); yCoordinate < bottomRight.y();
+  for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
        ++yCoordinate) {
-    for (unsigned xCoordinate = topLeft.x(); xCoordinate < bottomRight.x();
+    for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
          ++xCoordinate) {
       RefPtr<TiledDrawingAreaTile> currentTile =
           tileAt(TiledDrawingAreaTile::Coordinate(xCoordinate, yCoordinate));
