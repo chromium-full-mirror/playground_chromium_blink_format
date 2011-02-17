@@ -90,6 +90,7 @@ class IDBRequest : public IDBCallbacks,
   bool dispatchEvent(PassRefPtr<Event> event, ExceptionCode& ec) {
     return EventTarget::dispatchEvent(event, ec);
   }
+  virtual void uncaughtExceptionInEventHandler();
 
   using ThreadSafeShared<IDBCallbacks>::ref;
   using ThreadSafeShared<IDBCallbacks>::deref;
