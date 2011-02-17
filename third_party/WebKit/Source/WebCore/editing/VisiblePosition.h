@@ -89,8 +89,6 @@ class VisiblePosition {
   UChar32 characterAfter() const;
   UChar32 characterBefore() const { return previous().characterAfter(); }
 
-  void debugPosition(const char* msg = "") const;
-
   Element* rootEditableElement() const {
     return m_deepPosition.isNotNull()
                ? m_deepPosition.node()->rootEditableElement()
@@ -117,6 +115,7 @@ class VisiblePosition {
   int xOffsetForVerticalNavigation() const;
 
 #ifndef NDEBUG
+  void debugPosition(const char* msg = "") const;
   void formatForDebugger(char* buffer, unsigned length) const;
   void showTreeForThis() const;
 #endif
