@@ -45,10 +45,10 @@ class Uint8Array : public IntegralTypedArrayBase<unsigned char> {
   void set(TypedArrayBase<unsigned char>* array,
            unsigned offset,
            ExceptionCode& ec) {
-    return TypedArrayBase<unsigned char>::set(array, offset, ec);
+    TypedArrayBase<unsigned char>::set(array, offset, ec);
   }
   void set(unsigned index, double value) {
-    return IntegralTypedArrayBase<unsigned char>::set(index, value);
+    IntegralTypedArrayBase<unsigned char>::set(index, value);
   }
 
   PassRefPtr<Uint8Array> subarray(int start) const;

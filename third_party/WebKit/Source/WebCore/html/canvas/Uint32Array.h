@@ -45,10 +45,10 @@ class Uint32Array : public IntegralTypedArrayBase<unsigned int> {
   void set(TypedArrayBase<unsigned int>* array,
            unsigned offset,
            ExceptionCode& ec) {
-    return TypedArrayBase<unsigned int>::set(array, offset, ec);
+    TypedArrayBase<unsigned int>::set(array, offset, ec);
   }
   void set(unsigned index, double value) {
-    return IntegralTypedArrayBase<unsigned int>::set(index, value);
+    IntegralTypedArrayBase<unsigned int>::set(index, value);
   }
 
   PassRefPtr<Uint32Array> subarray(int start) const;

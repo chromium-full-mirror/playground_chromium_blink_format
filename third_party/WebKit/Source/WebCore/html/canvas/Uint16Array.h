@@ -45,10 +45,10 @@ class Uint16Array : public IntegralTypedArrayBase<unsigned short> {
   void set(TypedArrayBase<unsigned short>* array,
            unsigned offset,
            ExceptionCode& ec) {
-    return TypedArrayBase<unsigned short>::set(array, offset, ec);
+    TypedArrayBase<unsigned short>::set(array, offset, ec);
   }
   void set(unsigned index, double value) {
-    return IntegralTypedArrayBase<unsigned short>::set(index, value);
+    IntegralTypedArrayBase<unsigned short>::set(index, value);
   }
 
   PassRefPtr<Uint16Array> subarray(int start) const;

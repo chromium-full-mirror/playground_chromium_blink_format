@@ -41,10 +41,10 @@ class Int32Array : public IntegralTypedArrayBase<int> {
 
   // Can’t use "using" here due to a bug in the RVCT compiler.
   void set(TypedArrayBase<int>* array, unsigned offset, ExceptionCode& ec) {
-    return TypedArrayBase<int>::set(array, offset, ec);
+    TypedArrayBase<int>::set(array, offset, ec);
   }
   void set(unsigned index, double value) {
-    return IntegralTypedArrayBase<int>::set(index, value);
+    IntegralTypedArrayBase<int>::set(index, value);
   }
 
   PassRefPtr<Int32Array> subarray(int start) const;
