@@ -498,11 +498,16 @@ VisiblePosition SelectionController::modifyExtendingRight(
       else
         pos = previousWordPosition(pos);
       break;
+    case LineBoundary:
+      if (directionOfEnclosingBlock() == LTR)
+        pos = modifyExtendingForward(granularity);
+      else
+        pos = modifyExtendingBackward(granularity);
+      break;
     case SentenceGranularity:
     case LineGranularity:
     case ParagraphGranularity:
     case SentenceBoundary:
-    case LineBoundary:
     case ParagraphBoundary:
     case DocumentBoundary:
       // FIXME: implement all of the above?
@@ -660,11 +665,16 @@ VisiblePosition SelectionController::modifyExtendingLeft(
       else
         pos = nextWordPosition(pos);
       break;
+    case LineBoundary:
+      if (directionOfEnclosingBlock() == LTR)
+        pos = modifyExtendingBackward(granularity);
+      else
+        pos = modifyExtendingForward(granularity);
+      break;
     case SentenceGranularity:
     case LineGranularity:
     case ParagraphGranularity:
     case SentenceBoundary:
-    case LineBoundary:
     case ParagraphBoundary:
     case DocumentBoundary:
       pos = modifyExtendingBackward(granularity);
