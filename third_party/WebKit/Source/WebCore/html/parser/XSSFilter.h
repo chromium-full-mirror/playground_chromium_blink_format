@@ -61,6 +61,7 @@ class XSSFilter {
   bool filterAppletToken(HTMLToken&);
   bool filterMetaToken(HTMLToken&);
   bool filterBaseToken(HTMLToken&);
+  bool filterFormToken(HTMLToken&);
 
   bool eraseDangerousAttributesIfInjected(HTMLToken&);
   bool eraseAttributeIfInjected(HTMLToken&,
