@@ -560,6 +560,7 @@ class tst_QWebFrame : public QObject {
   void setContent_data();
   void setContent();
   void setCacheLoadControlAttribute();
+  void setUrlWithPendingLoads();
 
  private:
   QString evalJS(const QString& s) {
@@ -3392,6 +3393,12 @@ void tst_QWebFrame::webElementSlotOnly() {
                                                    &object);
   evalJS("myWebElementSlotObject.doSomethingWithWebElement(document.body)");
   QCOMPARE(evalJS("myWebElementSlotObject.tagName"), QString("BODY"));
+}
+
+void tst_QWebFrame::setUrlWithPendingLoads() {
+  QWebPage page;
+  page.mainFrame()->setHtml("<img src='dummy:'/>");
+  page.mainFrame()->setUrl(QUrl("about:blank"));
 }
 
 QTEST_MAIN(tst_QWebFrame)
