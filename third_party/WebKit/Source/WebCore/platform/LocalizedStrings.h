@@ -39,6 +39,7 @@ String searchableIndexIntroduction();
 String submitButtonDefaultLabel();
 String fileButtonChooseFileLabel();
 String fileButtonNoFileSelectedLabel();
+String defaultDetailsSummaryText();
 
 #if PLATFORM(MAC)
 String copyImageUnknownFileLabel();

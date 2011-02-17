@@ -133,6 +133,12 @@ String WebPlatformStrategies::fileButtonNoFileSelectedLabel() {
                    "file is selected");
 }
 
+String WebPlatformStrategies::defaultDetailsSummaryText() {
+  return UI_STRING(
+      "Details",
+      "text to display in <details> tag when it has no <summary> child");
+}
+
 String WebPlatformStrategies::contextMenuItemTagOpenLinkInNewWindow() {
   return UI_STRING("Open Link in New Window",
                    "Open in New Window context menu item");

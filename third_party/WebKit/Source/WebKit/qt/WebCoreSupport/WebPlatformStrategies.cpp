@@ -171,6 +171,12 @@ String WebPlatformStrategies::fileButtonNoFileSelectedLabel() {
                                      "HTML forms when no file is selected");
 }
 
+String WebPlatformStrategies::defaultDetailsSummaryText() {
+  return QCoreApplication::translate(
+      "QWebPage", "Details",
+      "text to display in <details> tag when it has no <summary> child");
+}
+
 String WebPlatformStrategies::contextMenuItemTagOpenLinkInNewWindow() {
   return QCoreApplication::translate("QWebPage", "Open in New Window",
                                      "Open in New Window context menu item");

@@ -172,6 +172,12 @@ String WebPlatformStrategies::fileButtonNoFileSelectedLabel() {
                    "file is selected");
 }
 
+String WebPlatformStrategies::defaultDetailsSummaryText() {
+  return UI_STRING(
+      "Details",
+      "text to display in <details> tag when it has no <summary> child");
+}
+
 #if PLATFORM(MAC)
 String WebPlatformStrategies::copyImageUnknownFileLabel() {
   return UI_STRING("unknown", "Unknown filename");

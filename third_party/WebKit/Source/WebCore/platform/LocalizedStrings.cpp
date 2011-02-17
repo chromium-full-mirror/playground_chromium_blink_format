@@ -70,6 +70,12 @@ String fileButtonNoFileSelectedLabel() {
       ->fileButtonNoFileSelectedLabel();
 }
 
+String defaultDetailsSummaryText() {
+  return platformStrategies()
+      ->localizationStrategy()
+      ->defaultDetailsSummaryText();
+}
+
 #if PLATFORM(MAC)
 String copyImageUnknownFileLabel() {
   return platformStrategies()
