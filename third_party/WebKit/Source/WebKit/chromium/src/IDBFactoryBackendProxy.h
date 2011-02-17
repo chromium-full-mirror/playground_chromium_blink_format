@@ -53,9 +53,6 @@ class IDBFactoryBackendProxy : public IDBFactoryBackendInterface {
                     Frame*,
                     const String& dataDir,
                     int64_t maximumSize);
-  virtual void setQuota(PassRefPtr<SecurityOrigin>,
-                        int64_t maximumSize,
-                        bool persistent);
 
  private:
   IDBFactoryBackendProxy();

@@ -49,11 +49,7 @@ class WebIDBFactoryImpl : public WebIDBFactory {
                     const WebSecurityOrigin&,
                     WebFrame*,
                     const WebString& dataDir,
-                    unsigned long long defaultQuota);
-
-  virtual void setQuota(const WebSecurityOrigin&,
-                        long long quota,
-                        bool persistent);
+                    unsigned long long maximumSize);
 
  private:
   WTF::RefPtr<WebCore::IDBFactoryBackendInterface> m_idbFactoryBackend;

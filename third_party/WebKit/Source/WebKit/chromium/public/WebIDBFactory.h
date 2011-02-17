@@ -58,7 +58,7 @@ class WebIDBFactory {
                     const WebSecurityOrigin&,
                     WebFrame*,
                     const WebString& dataDir,
-                    unsigned long long defaultQuota) {
+                    unsigned long long maximumSize) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
   virtual void deleteDatabase(const WebString& name,
@@ -66,15 +66,6 @@ class WebIDBFactory {
                               const WebSecurityOrigin&,
                               WebFrame*,
                               const WebString& dataDir) {
-    WEBKIT_ASSERT_NOT_REACHED();
-  }
-
-  // FIXME: Should these constants be in a more global place?
-  static const long long defaultQuota = -1;
-  static const long long unlimitedQuota = 0;
-  virtual void setQuota(const WebSecurityOrigin&,
-                        long long quota,
-                        bool persistent) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
 };
