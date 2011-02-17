@@ -99,6 +99,9 @@
 #include <runtime/JSLock.h>
 #include <runtime/JSValue.h>
 
+#include <WebCore/Range.h>
+#include <WebCore/VisiblePosition.h>
+
 #if PLATFORM(MAC) || PLATFORM(WIN)
 #include <WebCore/LegacyWebArchive.h>
 #endif

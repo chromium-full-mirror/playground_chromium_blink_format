@@ -88,6 +88,7 @@ class NativeWebKeyboardEvent;
 class PageClient;
 class PlatformCertificateInfo;
 class StringPairVector;
+class TextInfo;
 class WebBackForwardList;
 class WebBackForwardListItem;
 class WebContextMenuProxy;
@@ -338,6 +339,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
 #if PLATFORM(MAC)
   void setAutodisplay(bool);
+
+  // Dictionary.
+  void performDictionaryLookupAtLocation(const WebCore::FloatPoint&);
 #endif
 
   void receivedPolicyDecision(WebCore::PolicyAction,
@@ -713,6 +717,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void getIsSpeaking(bool&);
   void speak(const String&);
   void stopSpeaking();
+
+  // Dictionary.
+  void didPerformDictionaryLookup(const String&, const TextInfo&);
 #endif
 
   // Spelling and grammar.

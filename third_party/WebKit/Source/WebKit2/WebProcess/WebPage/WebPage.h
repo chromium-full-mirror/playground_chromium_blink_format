@@ -72,6 +72,7 @@ class GraphicsContext;
 class KeyboardEvent;
 class Page;
 class PrintContext;
+class Range;
 class ResourceRequest;
 class SharedBuffer;
 }
@@ -516,6 +517,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void setCustomTextEncodingName(const String&);
 
 #if PLATFORM(MAC)
+  void performDictionaryLookupAtLocation(const WebCore::FloatPoint&);
+
   void setWindowIsVisible(bool windowIsVisible);
   void windowAndViewFramesChanged(
       const WebCore::IntRect& windowFrameInScreenCoordinates,
