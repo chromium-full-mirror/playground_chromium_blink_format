@@ -97,13 +97,15 @@ class InlineFlowBox : public InlineBox {
   virtual void deleteLine(RenderArena*);
   virtual void extractLine();
   virtual void attachLine();
-  virtual void adjustPosition(int dx, int dy);
+  virtual void adjustPosition(float dx, float dy);
 
   virtual void extractLineBoxFromRenderObject();
   virtual void attachLineBoxToRenderObject();
   virtual void removeLineBoxFromRenderObject();
 
   virtual void clearTruncation();
+
+  IntRect roundedFrameRect() const;
 
   virtual void paintBoxDecorations(PaintInfo&, int tx, int ty);
   virtual void paintMask(PaintInfo&, int tx, int ty);
@@ -195,9 +197,9 @@ class InlineFlowBox : public InlineBox {
   void determineSpacingForFlowBoxes(bool lastLine, RenderObject* endObject);
   int getFlowSpacingLogicalWidth();
   bool onEndChain(RenderObject* endObject);
-  int placeBoxesInInlineDirection(int logicalLeft,
-                                  bool& needsWordSpacing,
-                                  GlyphOverflowAndFallbackFontsMap&);
+  float placeBoxesInInlineDirection(float logicalLeft,
+                                    bool& needsWordSpacing,
+                                    GlyphOverflowAndFallbackFontsMap&);
   void computeLogicalBoxHeights(int& maxPositionTop,
                                 int& maxPositionBottom,
                                 int& maxAscent,
@@ -243,11 +245,11 @@ class InlineFlowBox : public InlineBox {
   virtual bool canAccommodateEllipsis(bool ltr,
                                       int blockEdge,
                                       int ellipsisWidth);
-  virtual int placeEllipsisBox(bool ltr,
-                               int blockLeftEdge,
-                               int blockRightEdge,
-                               int ellipsisWidth,
-                               bool&);
+  virtual float placeEllipsisBox(bool ltr,
+                                 float blockLeftEdge,
+                                 float blockRightEdge,
+                                 float ellipsisWidth,
+                                 bool&);
 
   bool hasTextChildren() const { return m_hasTextChildren; }
 
@@ -265,17 +267,19 @@ class InlineFlowBox : public InlineBox {
     return m_overflow ? m_overflow->minYLayoutOverflow() : m_y;
   }
   int maxYLayoutOverflow() const {
-    return m_overflow ? m_overflow->maxYLayoutOverflow() : m_y + height();
+    return m_overflow ? m_overflow->maxYLayoutOverflow()
+                      : ceilf(m_y + height());
   }
   int minXLayoutOverflow() const {
     return m_overflow ? m_overflow->minXLayoutOverflow() : m_x;
   }
   int maxXLayoutOverflow() const {
-    return m_overflow ? m_overflow->maxXLayoutOverflow() : m_x + width();
+    return m_overflow ? m_overflow->maxXLayoutOverflow() : ceilf(m_x + width());
   }
   IntRect layoutOverflowRect() const {
-    return m_overflow ? m_overflow->layoutOverflowRect()
-                      : IntRect(m_x, m_y, width(), height());
+    return m_overflow
+               ? m_overflow->layoutOverflowRect()
+               : enclosingIntRect(FloatRect(m_x, m_y, width(), height()));
   }
   int logicalLeftLayoutOverflow() const {
     return renderer()->style()->isHorizontalWritingMode()
@@ -308,17 +312,19 @@ class InlineFlowBox : public InlineBox {
     return m_overflow ? m_overflow->minYVisualOverflow() : m_y;
   }
   int maxYVisualOverflow() const {
-    return m_overflow ? m_overflow->maxYVisualOverflow() : m_y + height();
+    return m_overflow ? m_overflow->maxYVisualOverflow()
+                      : ceilf(m_y + height());
   }
   int minXVisualOverflow() const {
     return m_overflow ? m_overflow->minXVisualOverflow() : m_x;
   }
   int maxXVisualOverflow() const {
-    return m_overflow ? m_overflow->maxXVisualOverflow() : m_x + width();
+    return m_overflow ? m_overflow->maxXVisualOverflow() : ceilf(m_x + width());
   }
   IntRect visualOverflowRect() const {
-    return m_overflow ? m_overflow->visualOverflowRect()
-                      : IntRect(m_x, m_y, width(), height());
+    return m_overflow
+               ? m_overflow->visualOverflowRect()
+               : enclosingIntRect(FloatRect(m_x, m_y, width(), height()));
   }
   int logicalLeftVisualOverflow() const {
     return renderer()->style()->isHorizontalWritingMode()

@@ -20,6 +20,7 @@
 #ifndef HitTestResult_h
 #define HitTestResult_h
 
+#include "FloatRect.h"
 #include "IntPoint.h"
 #include "IntRect.h"
 #include "IntSize.h"
@@ -121,7 +122,8 @@ class HitTestResult {
   bool addNodeToRectBasedTestResult(Node*,
                                     int x,
                                     int y,
-                                    const IntRect& rect = IntRect());
+                                    const IntRect& = IntRect());
+  bool addNodeToRectBasedTestResult(Node*, int x, int y, const FloatRect&);
   const ListHashSet<RefPtr<Node>>& rectBasedTestResult() const {
     return m_rectBasedTestResult;
   }

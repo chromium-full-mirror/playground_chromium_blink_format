@@ -113,7 +113,7 @@ void WebCoreDrawDoubledTextAtPoint(GraphicsContext& context,
 }
 
 float WebCoreTextFloatWidth(const String& text, const Font& font) {
-  return StringTruncator::width(text, font, false);
+  return StringTruncator::width(text, font);
 }
 
 void WebCoreSetShouldUseFontSmoothing(bool smooth) {

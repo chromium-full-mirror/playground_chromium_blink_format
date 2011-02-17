@@ -123,7 +123,6 @@ class SimpleFontData : public FontData {
   float platformWidthForGlyph(Glyph) const;
 
   float spaceWidth() const { return m_spaceWidth; }
-  float adjustedSpaceWidth() const { return m_adjustedSpaceWidth; }
 
 #if PLATFORM(CG) || PLATFORM(CAIRO) || PLATFORM(WX)
   float syntheticBoldOffset() const { return m_syntheticBoldOffset; }
@@ -249,7 +248,6 @@ class SimpleFontData : public FontData {
 
   Glyph m_spaceGlyph;
   float m_spaceWidth;
-  float m_adjustedSpaceWidth;
 
   Glyph m_zeroWidthSpaceGlyph;
 

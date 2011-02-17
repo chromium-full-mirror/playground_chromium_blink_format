@@ -210,8 +210,7 @@ bool RenderEmbeddedObject::getReplacementTextGeometry(
   font.update(0);
 
   run = TextRun(m_replacementText.characters(), m_replacementText.length());
-  run.disableRoundingHacks();
-  textWidth = font.floatWidth(run);
+  textWidth = font.width(run);
 
   replacementTextRect.setSize(
       FloatSize(textWidth + replacementTextRoundedRectLeftRightTextMargin * 2,

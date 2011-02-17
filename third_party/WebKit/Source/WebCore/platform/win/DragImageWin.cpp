@@ -223,8 +223,7 @@ DragImageRef createDragImageForLink(KURL& url,
   if (drawURLString) {
     if (clipURLString)
       urlString = StringTruncator::rightTruncate(
-          urlString, imageSize.width() - (DragLabelBorderX * 2.0f), *urlFont,
-          false);
+          urlString, imageSize.width() - (DragLabelBorderX * 2.0f), *urlFont);
     IntPoint textPos(DragLabelBorderX,
                      imageSize.height() - (LabelBorderYOffset +
                                            urlFont->fontMetrics().descent()));
@@ -234,8 +233,7 @@ DragImageRef createDragImageForLink(KURL& url,
 
   if (clipLabelString)
     label = StringTruncator::rightTruncate(
-        label, imageSize.width() - (DragLabelBorderX * 2.0f), *labelFont,
-        false);
+        label, imageSize.width() - (DragLabelBorderX * 2.0f), *labelFont);
 
   IntPoint textPos(DragLabelBorderX, DragLabelBorderY + labelFont->pixelSize());
   WebCoreDrawDoubledTextAtPoint(context, label, textPos, *labelFont, topColor,

@@ -103,26 +103,21 @@ static unsigned rightTruncateToBuffer(const String& string,
 
 static float stringWidth(const Font& renderer,
                          const UChar* characters,
-                         unsigned length,
-                         bool disableRoundingHacks) {
+                         unsigned length) {
   TextRun run(characters, length);
-  if (disableRoundingHacks)
-    run.disableRoundingHacks();
-  return renderer.floatWidth(run);
+  return renderer.width(run);
 }
 
 static String truncateString(const String& string,
                              float maxWidth,
                              const Font& font,
-                             TruncationFunction truncateToBuffer,
-                             bool disableRoundingHacks) {
+                             TruncationFunction truncateToBuffer) {
   if (string.isEmpty())
     return string;
 
   ASSERT(maxWidth >= 0);
 
-  float currentEllipsisWidth =
-      stringWidth(font, &horizontalEllipsis, 1, disableRoundingHacks);
+  float currentEllipsisWidth = stringWidth(font, &horizontalEllipsis, 1);
 
   UChar stringBuffer[STRING_BUFFER_SIZE];
   unsigned truncatedLength;
@@ -139,8 +134,7 @@ static String truncateString(const String& string,
     truncatedLength = length;
   }
 
-  float width =
-      stringWidth(font, stringBuffer, truncatedLength, disableRoundingHacks);
+  float width = stringWidth(font, stringBuffer, truncatedLength);
   if (width <= maxWidth)
     return string;
 
@@ -178,8 +172,7 @@ static String truncateString(const String& string,
 
     truncatedLength = truncateToBuffer(string, length, keepCount, stringBuffer);
 
-    width =
-        stringWidth(font, stringBuffer, truncatedLength, disableRoundingHacks);
+    width = stringWidth(font, stringBuffer, truncatedLength);
     if (width <= maxWidth) {
       keepCountForLargestKnownToFit = keepCount;
       widthForLargestKnownToFit = width;
@@ -203,25 +196,18 @@ static String truncateString(const String& string,
 
 String StringTruncator::centerTruncate(const String& string,
                                        float maxWidth,
-                                       const Font& font,
-                                       bool disableRoundingHacks) {
-  return truncateString(string, maxWidth, font, centerTruncateToBuffer,
-                        disableRoundingHacks);
+                                       const Font& font) {
+  return truncateString(string, maxWidth, font, centerTruncateToBuffer);
 }
 
 String StringTruncator::rightTruncate(const String& string,
                                       float maxWidth,
-                                      const Font& font,
-                                      bool disableRoundingHacks) {
-  return truncateString(string, maxWidth, font, rightTruncateToBuffer,
-                        disableRoundingHacks);
+                                      const Font& font) {
+  return truncateString(string, maxWidth, font, rightTruncateToBuffer);
 }
 
-float StringTruncator::width(const String& string,
-                             const Font& font,
-                             bool disableRoundingHacks) {
-  return stringWidth(font, string.characters(), string.length(),
-                     disableRoundingHacks);
+float StringTruncator::width(const String& string, const Font& font) {
+  return stringWidth(font, string.characters(), string.length());
 }
 
 }  // namespace WebCore

@@ -358,9 +358,9 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
     bool reachedEnd,
     GlyphOverflowAndFallbackFontsMap& textBoxDataMap) {
   // First determine our total logical width.
-  int availableLogicalWidth =
+  float availableLogicalWidth =
       availableLogicalWidthForLine(logicalHeight(), firstLine);
-  int totalLogicalWidth = lineBox->getFlowSpacingLogicalWidth();
+  float totalLogicalWidth = lineBox->getFlowSpacingLogicalWidth();
   bool needsWordSpacing = false;
   unsigned expansionOpportunityCount = 0;
   bool isAfterExpansion = true;
@@ -450,7 +450,7 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
   // objects horizontally.  The total width of the line can be increased if we
   // end up
   // justifying text.
-  int logicalLeft = logicalLeftOffsetForLine(logicalHeight(), firstLine);
+  float logicalLeft = logicalLeftOffsetForLine(logicalHeight(), firstLine);
   switch (textAlign) {
     case LEFT:
     case WEBKIT_LEFT:
@@ -461,8 +461,8 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
       if (style()->isLeftToRightDirection()) {
         if (totalLogicalWidth > availableLogicalWidth && trailingSpaceRun)
           trailingSpaceRun->m_box->setLogicalWidth(
-              max(0, trailingSpaceRun->m_box->logicalWidth() -
-                         totalLogicalWidth + availableLogicalWidth));
+              max<float>(0, trailingSpaceRun->m_box->logicalWidth() -
+                                totalLogicalWidth + availableLogicalWidth));
       } else {
         if (trailingSpaceRun)
           trailingSpaceRun->m_box->setLogicalWidth(0);
@@ -486,8 +486,8 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
       if (style()->isLeftToRightDirection()) {
         if (totalLogicalWidth > availableLogicalWidth && trailingSpaceRun)
           trailingSpaceRun->m_box->setLogicalWidth(
-              max(0, trailingSpaceRun->m_box->logicalWidth() -
-                         totalLogicalWidth + availableLogicalWidth));
+              max<float>(0, trailingSpaceRun->m_box->logicalWidth() -
+                                totalLogicalWidth + availableLogicalWidth));
         break;
       }
     case RIGHT:
@@ -506,8 +506,8 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
       } else {
         if (totalLogicalWidth > availableLogicalWidth && trailingSpaceRun) {
           trailingSpaceRun->m_box->setLogicalWidth(
-              max(0, trailingSpaceRun->m_box->logicalWidth() -
-                         totalLogicalWidth + availableLogicalWidth));
+              max<float>(0, trailingSpaceRun->m_box->logicalWidth() -
+                                totalLogicalWidth + availableLogicalWidth));
           totalLogicalWidth -= trailingSpaceRun->m_box->logicalWidth();
         } else
           logicalLeft += availableLogicalWidth - totalLogicalWidth;
@@ -515,16 +515,18 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
       break;
     case CENTER:
     case WEBKIT_CENTER:
-      int trailingSpaceWidth = 0;
+      float trailingSpaceWidth = 0;
       if (trailingSpaceRun) {
         totalLogicalWidth -= trailingSpaceRun->m_box->logicalWidth();
         trailingSpaceWidth =
             min(trailingSpaceRun->m_box->logicalWidth(),
                 (availableLogicalWidth - totalLogicalWidth + 1) / 2);
-        trailingSpaceRun->m_box->setLogicalWidth(max(0, trailingSpaceWidth));
+        trailingSpaceRun->m_box->setLogicalWidth(
+            max<float>(0, trailingSpaceWidth));
       }
       if (style()->isLeftToRightDirection())
-        logicalLeft += max((availableLogicalWidth - totalLogicalWidth) / 2, 0);
+        logicalLeft +=
+            max<float>((availableLogicalWidth - totalLogicalWidth) / 2, 0);
       else
         logicalLeft += totalLogicalWidth > availableLogicalWidth
                            ? (availableLogicalWidth - totalLogicalWidth)
@@ -547,8 +549,8 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
         // Only justify text if whitespace is collapsed.
         if (r->m_object->style()->collapseWhiteSpace()) {
           InlineTextBox* textBox = static_cast<InlineTextBox*>(r->m_box);
-          int expansion = (availableLogicalWidth - totalLogicalWidth) *
-                          opportunitiesInRun / expansionOpportunityCount;
+          float expansion = (availableLogicalWidth - totalLogicalWidth) *
+                            opportunitiesInRun / expansionOpportunityCount;
           textBox->setExpansion(expansion);
           totalLogicalWidth += expansion;
         }
@@ -1652,14 +1654,14 @@ static bool shouldSkipWhitespaceAfterStartObject(
   return false;
 }
 
-void RenderBlock::fitBelowFloats(int widthToFit,
+void RenderBlock::fitBelowFloats(float widthToFit,
                                  bool firstLine,
-                                 int& availableWidth) {
+                                 float& availableWidth) {
   ASSERT(widthToFit > availableWidth);
 
   int floatLogicalBottom;
   int lastFloatLogicalBottom = logicalHeight();
-  int newLineWidth = availableWidth;
+  float newLineWidth = availableWidth;
   while (true) {
     floatLogicalBottom = nextFloatLogicalBottomBelow(lastFloatLogicalBottom);
     if (!floatLogicalBottom)
@@ -1677,13 +1679,13 @@ void RenderBlock::fitBelowFloats(int widthToFit,
   }
 }
 
-static inline unsigned textWidth(RenderText* text,
-                                 unsigned from,
-                                 unsigned len,
-                                 const Font& font,
-                                 int xPos,
-                                 bool isFixedPitch,
-                                 bool collapseWhiteSpace) {
+static inline float textWidth(RenderText* text,
+                              unsigned from,
+                              unsigned len,
+                              const Font& font,
+                              float xPos,
+                              bool isFixedPitch,
+                              bool collapseWhiteSpace) {
   if (isFixedPitch || (!from && len == text->textLength()) ||
       text->style()->hasTextCombine())
     return text->width(from, len, font, xPos);
@@ -1696,7 +1698,7 @@ static void tryHyphenating(RenderText* text,
                            const AtomicString& localeIdentifier,
                            int lastSpace,
                            int pos,
-                           int xPos,
+                           float xPos,
                            int availableWidth,
                            bool isFixedPitch,
                            bool collapseWhiteSpace,
@@ -1708,7 +1710,7 @@ static void tryHyphenating(RenderText* text,
   int hyphenWidth =
       font.width(TextRun(hyphenString.characters(), hyphenString.length()));
 
-  int maxPrefixWidth =
+  float maxPrefixWidth =
       availableWidth - xPos - hyphenWidth - lastSpaceWordSpacing;
   // If the maximum width available for the prefix before the hyphen is small,
   // then it is very unlikely
@@ -1730,10 +1732,10 @@ static void tryHyphenating(RenderText* text,
     return;
 
 #if !ASSERT_DISABLED
-  int prefixWidth = hyphenWidth +
-                    textWidth(text, lastSpace, prefixLength, font, xPos,
-                              isFixedPitch, collapseWhiteSpace) +
-                    lastSpaceWordSpacing;
+  float prefixWidth = hyphenWidth +
+                      textWidth(text, lastSpace, prefixLength, font, xPos,
+                                isFixedPitch, collapseWhiteSpace) +
+                      lastSpaceWordSpacing;
   ASSERT(xPos + prefixWidth <= availableWidth);
 #else
   UNUSED_PARAM(isFixedPitch);
@@ -1758,12 +1760,12 @@ InlineIterator RenderBlock::findNextLineBreak(
   bool appliedStartWidth = resolver.position().pos > 0;
   LineMidpointState& lineMidpointState = resolver.midpointState();
 
-  int width = skipLeadingWhitespace(resolver, firstLine, isLineEmpty,
-                                    previousLineBrokeCleanly,
-                                    lastFloatFromPreviousLine);
+  float width = skipLeadingWhitespace(resolver, firstLine, isLineEmpty,
+                                      previousLineBrokeCleanly,
+                                      lastFloatFromPreviousLine);
 
-  int w = 0;
-  int tmpW = 0;
+  float w = 0;
+  float tmpW = 0;
 
   if (resolver.position().atEnd())
     return resolver.position();
@@ -2006,19 +2008,19 @@ InlineIterator RenderBlock::findNextLineBreak(
                           WebCore::canHyphenate(style->hyphenationLocale());
 
       int lastSpace = pos;
-      int wordSpacing = o->style()->wordSpacing();
-      int lastSpaceWordSpacing = 0;
+      float wordSpacing = o->style()->wordSpacing();
+      float lastSpaceWordSpacing = 0;
 
       // Non-zero only when kerning is enabled, in which case we measure words
       // with their trailing
       // space, then subtract its width.
-      int wordTrailingSpaceWidth =
+      float wordTrailingSpaceWidth =
           f.typesettingFeatures() & Kerning
               ? f.width(TextRun(&space, 1)) + wordSpacing
               : 0;
 
-      int wrapW = tmpW + inlineLogicalWidth(o, !appliedStartWidth, true);
-      int charWidth = 0;
+      float wrapW = tmpW + inlineLogicalWidth(o, !appliedStartWidth, true);
+      float charWidth = 0;
       bool breakNBSP = autoWrap && o->style()->nbspMode() == SPACE;
       // Auto-wrapping text should wrap in the middle of a word only if it could
       // not wrap before the word,
@@ -2028,7 +2030,7 @@ InlineIterator RenderBlock::findNextLineBreak(
           o->style()->breakWords() && ((autoWrap && !w) || currWS == PRE);
       bool midWordBreak = false;
       bool breakAll = o->style()->wordBreak() == BreakAllWordBreak && autoWrap;
-      int hyphenWidth = 0;
+      float hyphenWidth = 0;
 
       if (t->isWordBreak()) {
         w += tmpW;
@@ -2109,7 +2111,7 @@ InlineIterator RenderBlock::findNextLineBreak(
             }
           }
 
-          int additionalTmpW;
+          float additionalTmpW;
           if (wordTrailingSpaceWidth && currentCharacterIsSpace)
             additionalTmpW =
                 textWidth(t, lastSpace, pos + 1 - lastSpace, f, w + tmpW,
@@ -2291,7 +2293,7 @@ InlineIterator RenderBlock::findNextLineBreak(
       }
 
       // IMPORTANT: pos is > length here!
-      int additionalTmpW =
+      float additionalTmpW =
           ignoringSpaces ? 0
                          : textWidth(t, lastSpace, pos - lastSpace, f, w + tmpW,
                                      isFixedPitch, collapseWhiteSpace) +

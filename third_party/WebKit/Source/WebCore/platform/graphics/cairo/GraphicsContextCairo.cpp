@@ -710,22 +710,25 @@ void GraphicsContext::drawFocusRing(const Vector<IntRect>& rects,
   cairo_restore(cr);
 }
 
-void GraphicsContext::drawLineForText(const IntPoint& origin,
-                                      int width,
+void GraphicsContext::drawLineForText(const FloatPoint& origin,
+                                      float width,
                                       bool printing) {
   if (paintingDisabled())
     return;
 
-  IntPoint endPoint = origin + IntSize(width, 0);
-  drawLine(origin, endPoint);
+  FloatPoint endPoint = origin + FloatSize(width, 0);
+
+  // FIXME: Loss of precision here. Might consider rounding.
+  drawLine(IntPoint(origin.x(), origin.y()),
+           IntPoint(endPoint.x(), endPoint.y()));
 }
 
 #if !PLATFORM(GTK)
 #include "DrawErrorUnderline.h"
 #endif
 
-void GraphicsContext::drawLineForTextChecking(const IntPoint& origin,
-                                              int width,
+void GraphicsContext::drawLineForTextChecking(const FloatPoint& origin,
+                                              float width,
                                               TextCheckingLineStyle style) {
   if (paintingDisabled())
     return;

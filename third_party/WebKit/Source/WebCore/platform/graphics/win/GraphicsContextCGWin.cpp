@@ -209,8 +209,8 @@ static const Color& grammarPatternColor() {
   return grammarColor;
 }
 
-void GraphicsContext::drawLineForTextChecking(const IntPoint& point,
-                                              int width,
+void GraphicsContext::drawLineForTextChecking(const FloatPoint& point,
+                                              float width,
                                               TextCheckingLineStyle style) {
   if (paintingDisabled())
     return;
@@ -233,7 +233,7 @@ void GraphicsContext::drawLineForTextChecking(const IntPoint& point,
   // space between adjacent misspelled words was underlined.
   // allow slightly more considering that the pattern ends with a transparent
   // pixel
-  int widthMod = width % patternWidth;
+  float widthMod = fmodf(width, patternWidth);
   if (patternWidth - widthMod > cMisspellingLinePatternGapWidth)
     width -= widthMod;
 

@@ -100,18 +100,13 @@ class Font {
                          int from = 0,
                          int to = -1) const;
 
-  int width(const TextRun& run,
-            HashSet<const SimpleFontData*>* fallbackFonts = 0,
-            GlyphOverflow* glyphOverflow = 0) const {
-    return lroundf(floatWidth(run, fallbackFonts, glyphOverflow));
-  }
-  float floatWidth(const TextRun&,
-                   HashSet<const SimpleFontData*>* fallbackFonts = 0,
-                   GlyphOverflow* glyphOverflow = 0) const;
-  float floatWidth(const TextRun& run,
-                   int extraCharsAvailable,
-                   int& charsConsumed,
-                   String& glyphName) const;
+  float width(const TextRun&,
+              HashSet<const SimpleFontData*>* fallbackFonts = 0,
+              GlyphOverflow* = 0) const;
+  float width(const TextRun&,
+              int extraCharsAvailable,
+              int& charsConsumed,
+              String& glyphName) const;
 
   int offsetForPosition(const TextRun&,
                         float position,
@@ -159,10 +154,10 @@ class Font {
     return primaryFont()->fontMetrics();
   }
   int spaceWidth() const {
-    return (int)ceilf(primaryFont()->adjustedSpaceWidth() + m_letterSpacing);
+    return primaryFont()->spaceWidth() + m_letterSpacing;
   }
   float tabWidth(const SimpleFontData& fontData) const {
-    return 8 * ceilf(fontData.adjustedSpaceWidth() + letterSpacing());
+    return 8 * fontData.spaceWidth() + letterSpacing();
   }
   int emphasisMarkAscent(const AtomicString&) const;
   int emphasisMarkDescent(const AtomicString&) const;
@@ -308,11 +303,6 @@ class Font {
   static void setCodePath(CodePath);
   static CodePath codePath();
   static CodePath s_codePath;
-
-  static const uint8_t gRoundingHackCharacterTable[256];
-  static bool isRoundingHackCharacter(UChar32 c) {
-    return (((c & ~0xFF) == 0 && gRoundingHackCharacterTable[c]));
-  }
 
   FontSelector* fontSelector() const;
   static bool treatAsSpace(UChar c) {

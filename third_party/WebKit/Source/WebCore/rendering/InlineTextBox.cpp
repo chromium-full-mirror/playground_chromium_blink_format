@@ -204,11 +204,11 @@ void InlineTextBox::attachLine() {
   toRenderText(renderer())->attachTextBox(this);
 }
 
-int InlineTextBox::placeEllipsisBox(bool flowIsLTR,
-                                    int visibleLeftEdge,
-                                    int visibleRightEdge,
-                                    int ellipsisWidth,
-                                    bool& foundBox) {
+float InlineTextBox::placeEllipsisBox(bool flowIsLTR,
+                                      float visibleLeftEdge,
+                                      float visibleRightEdge,
+                                      float ellipsisWidth,
+                                      bool& foundBox) {
   if (foundBox) {
     m_truncation = cFullTruncation;
     return -1;
@@ -216,8 +216,8 @@ int InlineTextBox::placeEllipsisBox(bool flowIsLTR,
 
   // For LTR this is the left edge of the box, for RTL, the right edge in parent
   // coordinates.
-  int ellipsisX = flowIsLTR ? visibleRightEdge - ellipsisWidth
-                            : visibleLeftEdge + ellipsisWidth;
+  float ellipsisX = flowIsLTR ? visibleRightEdge - ellipsisWidth
+                              : visibleLeftEdge + ellipsisWidth;
 
   // Criteria for full truncation:
   // LTR: the left edge of the ellipsis is to the left of our text run.
@@ -266,7 +266,7 @@ int InlineTextBox::placeEllipsisBox(bool flowIsLTR,
     // If we got here that means that we were only partially truncated and we
     // need to return the pixel offset at which
     // to place the ellipsis.
-    int widthOfVisibleText =
+    float widthOfVisibleText =
         toRenderText(renderer())
             ->width(m_start, offset, textPos(), m_firstLine);
 
@@ -345,9 +345,9 @@ bool InlineTextBox::nodeAtPoint(const HitTestRequest&,
   if (isLineBreak())
     return false;
 
-  IntPoint boxOrigin = locationIncludingFlipping();
+  FloatPoint boxOrigin = locationIncludingFlipping();
   boxOrigin.move(tx, ty);
-  IntRect rect(boxOrigin, IntSize(width(), height()));
+  FloatRect rect(boxOrigin, IntSize(width(), height()));
   if (m_truncation != cFullTruncation && visibleToHitTesting() &&
       rect.intersects(result.rectForPoint(x, y))) {
     renderer()->updateHitTestResult(
@@ -400,8 +400,8 @@ static void paintTextWithShadows(GraphicsContext* context,
                                  int startOffset,
                                  int endOffset,
                                  int truncationPoint,
-                                 const IntPoint& textOrigin,
-                                 const IntRect& boxRect,
+                                 const FloatPoint& textOrigin,
+                                 const FloatRect& boxRect,
                                  const ShadowData* shadow,
                                  bool stroked,
                                  bool horizontal) {
@@ -565,10 +565,10 @@ void InlineTextBox::paint(PaintInfo& paintInfo, int tx, int ty) {
 
   ty -= styleToUse->isHorizontalWritingMode() ? 0 : logicalHeight();
 
-  IntPoint boxOrigin = locationIncludingFlipping();
+  FloatPoint boxOrigin = locationIncludingFlipping();
   boxOrigin.move(tx, ty);
-  IntRect boxRect(boxOrigin, IntSize(logicalWidth(), logicalHeight()));
-  IntPoint textOrigin = IntPoint(
+  FloatRect boxRect(boxOrigin, IntSize(logicalWidth(), logicalHeight()));
+  FloatPoint textOrigin = FloatPoint(
       boxOrigin.x(), boxOrigin.y() + styleToUse->fontMetrics().ascent());
 
   RenderCombineText* combinedText =
@@ -880,7 +880,7 @@ void InlineTextBox::selectionStartEnd(int& sPos, int& ePos) {
 }
 
 void InlineTextBox::paintSelection(GraphicsContext* context,
-                                   const IntPoint& boxOrigin,
+                                   const FloatPoint& boxOrigin,
                                    RenderStyle* style,
                                    const Font& font) {
   // See if we have a selection to paint at all.
@@ -921,8 +921,8 @@ void InlineTextBox::paintSelection(GraphicsContext* context,
                    ? selectionBottom() - logicalBottom()
                    : logicalTop() - selectionTop();
   int selHeight = selectionHeight();
-  IntPoint localOrigin(boxOrigin.x(), boxOrigin.y() - deltaY);
-  context->clip(IntRect(localOrigin, IntSize(m_logicalWidth, selHeight)));
+  FloatPoint localOrigin(boxOrigin.x(), boxOrigin.y() - deltaY);
+  context->clip(FloatRect(localOrigin, FloatSize(m_logicalWidth, selHeight)));
   context->drawHighlightForText(
       font, TextRun(characters, length, textRenderer()->allowTabs(), textPos(),
                     m_expansion, trailingExpansionBehavior(),
@@ -933,7 +933,7 @@ void InlineTextBox::paintSelection(GraphicsContext* context,
 }
 
 void InlineTextBox::paintCompositionBackground(GraphicsContext* context,
-                                               const IntPoint& boxOrigin,
+                                               const FloatPoint& boxOrigin,
                                                RenderStyle* style,
                                                const Font& font,
                                                int startPos,
@@ -956,7 +956,7 @@ void InlineTextBox::paintCompositionBackground(GraphicsContext* context,
                    ? selectionBottom() - logicalBottom()
                    : logicalTop() - selectionTop();
   int selHeight = selectionHeight();
-  IntPoint localOrigin(boxOrigin.x(), boxOrigin.y() - deltaY);
+  FloatPoint localOrigin(boxOrigin.x(), boxOrigin.y() - deltaY);
   context->drawHighlightForText(
       font, TextRun(textRenderer()->text()->characters() + m_start, m_len,
                     textRenderer()->allowTabs(), textPos(), m_expansion,
@@ -990,15 +990,15 @@ void InlineTextBox::paintCustomHighlight(int tx,
 #endif
 
 void InlineTextBox::paintDecoration(GraphicsContext* context,
-                                    const IntPoint& boxOrigin,
+                                    const FloatPoint& boxOrigin,
                                     int deco,
                                     const ShadowData* shadow) {
   if (m_truncation == cFullTruncation)
     return;
 
-  IntPoint localOrigin = boxOrigin;
+  FloatPoint localOrigin = boxOrigin;
 
-  int width = m_logicalWidth;
+  float width = m_logicalWidth;
   if (m_truncation != cNoTruncation) {
     width = toRenderText(renderer())
                 ->width(m_start, m_truncation, textPos(), m_firstLine);
@@ -1028,9 +1028,9 @@ void InlineTextBox::paintDecoration(GraphicsContext* context,
   int extraOffset = 0;
   if (!linesAreOpaque && shadow && shadow->next()) {
     context->save();
-    IntRect clipRect(localOrigin, IntSize(width, baseline + 2));
+    FloatRect clipRect(localOrigin, FloatSize(width, baseline + 2));
     for (const ShadowData* s = shadow; s; s = s->next()) {
-      IntRect shadowRect(localOrigin, IntSize(width, baseline + 2));
+      FloatRect shadowRect(localOrigin, FloatSize(width, baseline + 2));
       shadowRect.inflate(s->blur());
       int shadowX = isHorizontal() ? s->x() : s->y();
       int shadowY = isHorizontal() ? s->y() : -s->x();
@@ -1057,7 +1057,7 @@ void InlineTextBox::paintDecoration(GraphicsContext* context,
       }
       int shadowX = isHorizontal() ? shadow->x() : shadow->y();
       int shadowY = isHorizontal() ? shadow->y() : -shadow->x();
-      context->setShadow(IntSize(shadowX, shadowY - extraOffset),
+      context->setShadow(FloatSize(shadowX, shadowY - extraOffset),
                          shadow->blur(), shadow->color(), colorSpace);
       setShadow = true;
       shadow = shadow->next();
@@ -1068,7 +1068,7 @@ void InlineTextBox::paintDecoration(GraphicsContext* context,
       context->setStrokeStyle(SolidStroke);
       // Leave one pixel of white between the baseline and the underline.
       context->drawLineForText(
-          IntPoint(localOrigin.x(), localOrigin.y() + baseline + 1), width,
+          FloatPoint(localOrigin.x(), localOrigin.y() + baseline + 1), width,
           isPrinting);
     }
     if (deco & OVERLINE) {
@@ -1080,8 +1080,8 @@ void InlineTextBox::paintDecoration(GraphicsContext* context,
       context->setStrokeColor(linethrough, colorSpace);
       context->setStrokeStyle(SolidStroke);
       context->drawLineForText(
-          IntPoint(localOrigin.x(), localOrigin.y() + 2 * baseline / 3), width,
-          isPrinting);
+          FloatPoint(localOrigin.x(), localOrigin.y() + 2 * baseline / 3),
+          width, isPrinting);
     }
   } while (shadow);
 
@@ -1107,7 +1107,7 @@ textCheckingLineStyleForMarkerType(DocumentMarker::MarkerType markerType) {
 }
 
 void InlineTextBox::paintSpellingOrGrammarMarker(GraphicsContext* pt,
-                                                 const IntPoint& boxOrigin,
+                                                 const FloatPoint& boxOrigin,
                                                  const DocumentMarker& marker,
                                                  RenderStyle* style,
                                                  const Font& font,
@@ -1119,8 +1119,8 @@ void InlineTextBox::paintSpellingOrGrammarMarker(GraphicsContext* pt,
   if (m_truncation == cFullTruncation)
     return;
 
-  int start = 0;               // start of line to draw, relative to tx
-  int width = m_logicalWidth;  // how much line to draw
+  float start = 0;               // start of line to draw, relative to tx
+  float width = m_logicalWidth;  // how much line to draw
 
   // Determine whether we need to measure text
   bool markerSpansWholeBox = true;
@@ -1144,12 +1144,13 @@ void InlineTextBox::paintSpellingOrGrammarMarker(GraphicsContext* pt,
                      ? selectionBottom() - logicalBottom()
                      : logicalTop() - selectionTop();
     int selHeight = selectionHeight();
-    IntPoint startPoint(boxOrigin.x(), boxOrigin.y() - deltaY);
+    FloatPoint startPoint(boxOrigin.x(), boxOrigin.y() - deltaY);
     TextRun run(textRenderer()->text()->characters() + m_start, m_len,
                 textRenderer()->allowTabs(), textPos(), m_expansion,
                 trailingExpansionBehavior(), !isLeftToRightDirection(),
                 m_dirOverride || style->visuallyOrdered());
 
+    // FIXME: Convert the document markers to float rects.
     IntRect markerRect = enclosingIntRect(font.selectionRectForText(
         run, startPoint, selHeight, startPosition, endPosition));
     start = markerRect.x() - startPoint.x();
@@ -1192,12 +1193,12 @@ void InlineTextBox::paintSpellingOrGrammarMarker(GraphicsContext* pt,
     underlineOffset = baseline + 2;
   }
   pt->drawLineForTextChecking(
-      IntPoint(boxOrigin.x() + start, boxOrigin.y() + underlineOffset), width,
+      FloatPoint(boxOrigin.x() + start, boxOrigin.y() + underlineOffset), width,
       textCheckingLineStyleForMarkerType(marker.type));
 }
 
 void InlineTextBox::paintTextMatchMarker(GraphicsContext* pt,
-                                         const IntPoint& boxOrigin,
+                                         const FloatPoint& boxOrigin,
                                          const DocumentMarker& marker,
                                          RenderStyle* style,
                                          const Font& font) {
@@ -1235,10 +1236,10 @@ void InlineTextBox::paintTextMatchMarker(GraphicsContext* pt,
     pt->save();
     updateGraphicsContext(pt, color, color, 0,
                           style->colorSpace());  // Don't draw text at all!
-    pt->clip(IntRect(boxOrigin.x(), boxOrigin.y() - deltaY, m_logicalWidth,
-                     selHeight));
+    pt->clip(FloatRect(boxOrigin.x(), boxOrigin.y() - deltaY, m_logicalWidth,
+                       selHeight));
     pt->drawHighlightForText(font, run,
-                             IntPoint(boxOrigin.x(), boxOrigin.y() - deltaY),
+                             FloatPoint(boxOrigin.x(), boxOrigin.y() - deltaY),
                              selHeight, color, style->colorSpace(), sPos, ePos);
     pt->restore();
   }
@@ -1272,7 +1273,7 @@ void InlineTextBox::computeRectForReplacementMarker(
 }
 
 void InlineTextBox::paintDocumentMarkers(GraphicsContext* pt,
-                                         const IntPoint& boxOrigin,
+                                         const FloatPoint& boxOrigin,
                                          RenderStyle* style,
                                          const Font& font,
                                          bool background) {
@@ -1341,13 +1342,13 @@ void InlineTextBox::paintDocumentMarkers(GraphicsContext* pt,
 
 void InlineTextBox::paintCompositionUnderline(
     GraphicsContext* ctx,
-    const IntPoint& boxOrigin,
+    const FloatPoint& boxOrigin,
     const CompositionUnderline& underline) {
   if (m_truncation == cFullTruncation)
     return;
 
-  int start = 0;               // start of line to draw, relative to tx
-  int width = m_logicalWidth;  // how much line to draw
+  float start = 0;               // start of line to draw, relative to tx
+  float width = m_logicalWidth;  // how much line to draw
   bool useWholeWidth = true;
   unsigned paintStart = m_start;
   unsigned paintEnd = end() + 1;  // end points at the last char, not past it
@@ -1391,8 +1392,8 @@ void InlineTextBox::paintCompositionUnderline(
   ctx->setStrokeColor(underline.color, renderer()->style()->colorSpace());
   ctx->setStrokeThickness(lineThickness);
   ctx->drawLineForText(
-      IntPoint(boxOrigin.x() + start,
-               boxOrigin.y() + logicalHeight() - lineThickness),
+      FloatPoint(boxOrigin.x() + start,
+                 boxOrigin.y() + logicalHeight() - lineThickness),
       width, textRenderer()->document()->printing());
 }
 
@@ -1408,7 +1409,7 @@ unsigned InlineTextBox::caretMaxRenderedOffset() const {
   return m_start + m_len;
 }
 
-int InlineTextBox::textPos() const {
+float InlineTextBox::textPos() const {
   // When computing the width of a text run,
   // RenderBlock::computeInlineDirectionPositionsForLine() doesn't include the
   // actual offset
@@ -1419,7 +1420,7 @@ int InlineTextBox::textPos() const {
   return logicalLeft() - root()->logicalLeft();
 }
 
-int InlineTextBox::offsetForPosition(int lineOffset,
+int InlineTextBox::offsetForPosition(float lineOffset,
                                      bool includePartialGlyphs) const {
   if (isLineBreak())
     return 0;
@@ -1451,7 +1452,7 @@ int InlineTextBox::offsetForPosition(int lineOffset,
   return offset;
 }
 
-int InlineTextBox::positionForOffset(int offset) const {
+float InlineTextBox::positionForOffset(int offset) const {
   ASSERT(offset >= m_start);
   ASSERT(offset <= m_start + m_len);
 
@@ -1463,13 +1464,12 @@ int InlineTextBox::positionForOffset(int offset) const {
   int from = !isLeftToRightDirection() ? offset - m_start : 0;
   int to = !isLeftToRightDirection() ? m_len : offset - m_start;
   // FIXME: Do we need to add rightBearing here?
-  return enclosingIntRect(
-             f.selectionRectForText(
-                 TextRun(text->text()->characters() + m_start, m_len,
-                         textRenderer()->allowTabs(), textPos(), m_expansion,
-                         trailingExpansionBehavior(), !isLeftToRightDirection(),
-                         m_dirOverride),
-                 IntPoint(logicalLeft(), 0), 0, from, to))
+  return f
+      .selectionRectForText(TextRun(text->text()->characters() + m_start, m_len,
+                                    textRenderer()->allowTabs(), textPos(),
+                                    m_expansion, trailingExpansionBehavior(),
+                                    !isLeftToRightDirection(), m_dirOverride),
+                            IntPoint(logicalLeft(), 0), 0, from, to)
       .maxX();
 }
 

@@ -80,40 +80,40 @@ class RenderText : public RenderObject {
   }  // non virtual implementation of length()
   void positionLineBox(InlineBox*);
 
-  virtual unsigned width(unsigned from,
-                         unsigned len,
-                         const Font&,
-                         int xPos,
-                         HashSet<const SimpleFontData*>* fallbackFonts = 0,
-                         GlyphOverflow* = 0) const;
-  virtual unsigned width(unsigned from,
-                         unsigned len,
-                         int xPos,
-                         bool firstLine = false,
-                         HashSet<const SimpleFontData*>* fallbackFonts = 0,
-                         GlyphOverflow* = 0) const;
+  virtual float width(unsigned from,
+                      unsigned len,
+                      const Font&,
+                      float xPos,
+                      HashSet<const SimpleFontData*>* fallbackFonts = 0,
+                      GlyphOverflow* = 0) const;
+  virtual float width(unsigned from,
+                      unsigned len,
+                      float xPos,
+                      bool firstLine = false,
+                      HashSet<const SimpleFontData*>* fallbackFonts = 0,
+                      GlyphOverflow* = 0) const;
 
-  virtual int minPreferredLogicalWidth() const;
-  virtual int maxPreferredLogicalWidth() const;
+  float minLogicalWidth() const;
+  float maxLogicalWidth() const;
 
-  void trimmedPrefWidths(int leadWidth,
-                         int& beginMinW,
+  void trimmedPrefWidths(float leadWidth,
+                         float& beginMinW,
                          bool& beginWS,
-                         int& endMinW,
+                         float& endMinW,
                          bool& endWS,
                          bool& hasBreakableChar,
                          bool& hasBreak,
-                         int& beginMaxW,
-                         int& endMaxW,
-                         int& minW,
-                         int& maxW,
+                         float& beginMaxW,
+                         float& endMaxW,
+                         float& minW,
+                         float& maxW,
                          bool& stripFrontSpaces);
 
   virtual IntRect linesBoundingBox() const;
 
-  IntPoint firstRunOrigin() const;
-  int firstRunX() const;
-  int firstRunY() const;
+  FloatPoint firstRunOrigin() const;
+  float firstRunX() const;
+  float firstRunY() const;
 
   void setText(PassRefPtr<StringImpl>, bool force = false);
   void setTextWithOffset(PassRefPtr<StringImpl>,
@@ -159,7 +159,7 @@ class RenderText : public RenderObject {
 
   void checkConsistency() const;
 
-  virtual void computePreferredLogicalWidths(int leadWidth);
+  virtual void computePreferredLogicalWidths(float leadWidth);
   bool isAllCollapsibleWhitespace();
 
  protected:
@@ -173,7 +173,7 @@ class RenderText : public RenderObject {
 
  private:
   void computePreferredLogicalWidths(
-      int leadWidth,
+      float leadWidth,
       HashSet<const SimpleFontData*>& fallbackFonts,
       GlyphOverflow&);
 
@@ -197,27 +197,27 @@ class RenderText : public RenderObject {
 
   void deleteTextBoxes();
   bool containsOnlyWhitespace(unsigned from, unsigned len) const;
-  int widthFromCache(const Font&,
-                     int start,
-                     int len,
-                     int xPos,
-                     HashSet<const SimpleFontData*>* fallbackFonts,
-                     GlyphOverflow*) const;
+  float widthFromCache(const Font&,
+                       int start,
+                       int len,
+                       float xPos,
+                       HashSet<const SimpleFontData*>* fallbackFonts,
+                       GlyphOverflow*) const;
   bool isAllASCII() const { return m_isAllASCII; }
   void updateNeedsTranscoding();
 
   inline void transformText(String&) const;
 
-  int m_minWidth;  // here to minimize padding in 64-bit.
+  float m_minWidth;  // here to minimize padding in 64-bit.
 
   String m_text;
 
   InlineTextBox* m_firstTextBox;
   InlineTextBox* m_lastTextBox;
 
-  int m_maxWidth;
-  int m_beginMinWidth;
-  int m_endMinWidth;
+  float m_maxWidth;
+  float m_beginMinWidth;
+  float m_endMinWidth;
 
   bool m_hasBreakableChar : 1;  // Whether or not we can be broken into multiple
                                 // lines.

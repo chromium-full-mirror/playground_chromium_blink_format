@@ -417,7 +417,7 @@ static void floatWidthMissingGlyphCallback(
   Font font(fontDescription, 0, 0);  // spacing handled by SVG text code.
   font.update(data.font->fontSelector());
 
-  data.length += font.floatWidth(run);
+  data.length += font.width(run);
 }
 
 SVGFontElement* Font::svgFont() const {
@@ -675,9 +675,9 @@ void Font::drawTextUsingSVGFont(GraphicsContext* context,
         font.drawText(context, fallbackCharacterRun, currentPoint);
 
         if (isVerticalText)
-          currentPoint.move(0.0f, font.floatWidth(fallbackCharacterRun));
+          currentPoint.move(0.0f, font.width(fallbackCharacterRun));
         else
-          currentPoint.move(font.floatWidth(fallbackCharacterRun), 0.0f);
+          currentPoint.move(font.width(fallbackCharacterRun), 0.0f);
 
         fallbackCharacterIndex++;
       }

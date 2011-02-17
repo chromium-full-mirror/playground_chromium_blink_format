@@ -97,9 +97,9 @@ bool RootInlineBox::canAccommodateEllipsis(bool ltr,
 
 void RootInlineBox::placeEllipsis(const AtomicString& ellipsisStr,
                                   bool ltr,
-                                  int blockLeftEdge,
-                                  int blockRightEdge,
-                                  int ellipsisWidth,
+                                  float blockLeftEdge,
+                                  float blockRightEdge,
+                                  float ellipsisWidth,
                                   InlineBox* markupBox) {
   // Create an ellipsis box.
   EllipsisBox* ellipsisBox = new (renderer()->renderArena()) EllipsisBox(
@@ -128,12 +128,12 @@ void RootInlineBox::placeEllipsis(const AtomicString& ellipsisStr,
                                       ellipsisWidth, foundBox);
 }
 
-int RootInlineBox::placeEllipsisBox(bool ltr,
-                                    int blockLeftEdge,
-                                    int blockRightEdge,
-                                    int ellipsisWidth,
-                                    bool& foundBox) {
-  int result = InlineFlowBox::placeEllipsisBox(
+float RootInlineBox::placeEllipsisBox(bool ltr,
+                                      float blockLeftEdge,
+                                      float blockRightEdge,
+                                      float ellipsisWidth,
+                                      bool& foundBox) {
+  float result = InlineFlowBox::placeEllipsisBox(
       ltr, blockLeftEdge, blockRightEdge, ellipsisWidth, foundBox);
   if (result == -1)
     result = ltr ? blockRightEdge - ellipsisWidth : blockLeftEdge;
@@ -221,9 +221,12 @@ bool RootInlineBox::nodeAtPoint(const HitTestRequest& request,
   return InlineFlowBox::nodeAtPoint(request, result, x, y, tx, ty);
 }
 
-void RootInlineBox::adjustPosition(int dx, int dy) {
+void RootInlineBox::adjustPosition(float dx, float dy) {
   InlineFlowBox::adjustPosition(dx, dy);
-  int blockDirectionDelta = isHorizontal() ? dy : dx;
+  int blockDirectionDelta =
+      isHorizontal()
+          ? dy
+          : dx;  // The block direction delta will always be integral.
   m_lineTop += blockDirectionDelta;
   m_lineBottom += blockDirectionDelta;
   m_blockLogicalHeight += blockDirectionDelta;
@@ -619,18 +622,18 @@ IntRect RootInlineBox::paddedLayoutOverflowRect(int endPadding) const {
 
   if (isHorizontal()) {
     if (isLeftToRightDirection())
-      lineLayoutOverflow.shiftMaxXEdgeTo(
-          max(lineLayoutOverflow.maxX(), logicalRight() + endPadding));
+      lineLayoutOverflow.shiftMaxXEdgeTo(max(
+          lineLayoutOverflow.maxX(), pixelSnappedLogicalRight() + endPadding));
     else
       lineLayoutOverflow.shiftXEdgeTo(
-          min(lineLayoutOverflow.x(), logicalLeft() - endPadding));
+          min(lineLayoutOverflow.x(), pixelSnappedLogicalLeft() - endPadding));
   } else {
     if (isLeftToRightDirection())
-      lineLayoutOverflow.shiftMaxYEdgeTo(
-          max(lineLayoutOverflow.maxY(), logicalRight() + endPadding));
+      lineLayoutOverflow.shiftMaxYEdgeTo(max(
+          lineLayoutOverflow.maxY(), pixelSnappedLogicalRight() + endPadding));
     else
       lineLayoutOverflow.shiftYEdgeTo(
-          min(lineLayoutOverflow.y(), logicalRight() - endPadding));
+          min(lineLayoutOverflow.y(), pixelSnappedLogicalLeft() - endPadding));
   }
 
   return lineLayoutOverflow;

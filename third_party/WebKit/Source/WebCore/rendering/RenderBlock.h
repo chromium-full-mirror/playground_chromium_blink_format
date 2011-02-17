@@ -663,7 +663,7 @@ class RenderBlock : public RenderBox {
                             bool isLineEmpty,
                             bool previousLineBrokeCleanly,
                             FloatingObject* lastFloatFromPreviousLine);
-  void fitBelowFloats(int widthToFit, bool firstLine, int& availableWidth);
+  void fitBelowFloats(float widthToFit, bool firstLine, float& availableWidth);
   InlineIterator findNextLineBreak(InlineBidiResolver&,
                                    bool firstLine,
                                    bool& isLineEmpty,

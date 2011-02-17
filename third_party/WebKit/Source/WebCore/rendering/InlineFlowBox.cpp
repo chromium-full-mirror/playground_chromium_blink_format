@@ -68,6 +68,18 @@ int InlineFlowBox::getFlowSpacingLogicalWidth() {
   return totWidth;
 }
 
+IntRect InlineFlowBox::roundedFrameRect() const {
+  // Begin by snapping the x and y coordinates to the nearest pixel.
+  int snappedX = lroundf(x());
+  int snappedY = lroundf(y());
+
+  int snappedMaxX = lroundf(x() + width());
+  int snappedMaxY = lroundf(y() + height());
+
+  return IntRect(snappedX, snappedY, snappedMaxX - snappedX,
+                 snappedMaxY - snappedY);
+}
+
 void InlineFlowBox::addToLine(InlineBox* child) {
   ASSERT(!child->parent());
   ASSERT(!child->nextOnLine());
@@ -160,12 +172,14 @@ void InlineFlowBox::attachLineBoxToRenderObject() {
   toRenderInline(renderer())->lineBoxes()->attachLineBox(this);
 }
 
-void InlineFlowBox::adjustPosition(int dx, int dy) {
+void InlineFlowBox::adjustPosition(float dx, float dy) {
   InlineBox::adjustPosition(dx, dy);
   for (InlineBox* child = firstChild(); child; child = child->nextOnLine())
     child->adjustPosition(dx, dy);
   if (m_overflow)
-    m_overflow->move(dx, dy);
+    m_overflow->move(dx, dy);  // FIXME: Rounding error here since overflow was
+                               // pixel snapped, but nobody other than list
+                               // markers passes non-integral values here.
 }
 
 RenderLineBoxList* InlineFlowBox::rendererLineBoxes() const {
@@ -253,14 +267,14 @@ void InlineFlowBox::determineSpacingForFlowBoxes(bool lastLine,
   }
 }
 
-int InlineFlowBox::placeBoxesInInlineDirection(
-    int logicalLeft,
+float InlineFlowBox::placeBoxesInInlineDirection(
+    float logicalLeft,
     bool& needsWordSpacing,
     GlyphOverflowAndFallbackFontsMap& textBoxDataMap) {
   // Set our x position.
   setLogicalLeft(logicalLeft);
 
-  int startLogicalLeft = logicalLeft;
+  float startLogicalLeft = logicalLeft;
   logicalLeft += borderLogicalLeft() + paddingLogicalLeft();
 
   for (InlineBox* curr = firstChild(); curr; curr = curr->nextOnLine()) {
@@ -372,10 +386,9 @@ void InlineFlowBox::adjustMaxAscentAndDescent(int& maxAscent,
     // positioned elements
     if (curr->renderer()->isPositioned())
       continue;  // Positioned placeholders don't affect calculations.
-    if (curr->logicalTop() == PositionTop ||
-        curr->logicalTop() == PositionBottom) {
+    if (curr->verticalAlign() == TOP || curr->verticalAlign() == BOTTOM) {
       int lineHeight = curr->lineHeight();
-      if (curr->logicalTop() == PositionTop) {
+      if (curr->verticalAlign() == TOP) {
         if (maxAscent + maxDescent < lineHeight)
           maxDescent = lineHeight - maxAscent;
       } else {
@@ -420,54 +433,51 @@ static int verticalPositionForBox(
 
   int verticalPosition = 0;
   EVerticalAlign verticalAlign = renderer->style()->verticalAlign();
-  if (verticalAlign == TOP)
-    verticalPosition = PositionTop;
-  else if (verticalAlign == BOTTOM)
-    verticalPosition = PositionBottom;
-  else {
-    RenderObject* parent = renderer->parent();
-    if (parent->isRenderInline() && parent->style()->verticalAlign() != TOP &&
-        parent->style()->verticalAlign() != BOTTOM)
-      verticalPosition = box->parent()->logicalTop();
+  if (verticalAlign == TOP || verticalAlign == BOTTOM)
+    return 0;
 
-    if (verticalAlign != BASELINE) {
-      const Font& font = parent->style(firstLine)->font();
-      const FontMetrics& fontMetrics = font.fontMetrics();
-      int fontSize = font.pixelSize();
+  RenderObject* parent = renderer->parent();
+  if (parent->isRenderInline() && parent->style()->verticalAlign() != TOP &&
+      parent->style()->verticalAlign() != BOTTOM)
+    verticalPosition = box->parent()->logicalTop();
 
-      LineDirectionMode lineDirection =
-          parent->style()->isHorizontalWritingMode() ? HorizontalLine
-                                                     : VerticalLine;
+  if (verticalAlign != BASELINE) {
+    const Font& font = parent->style(firstLine)->font();
+    const FontMetrics& fontMetrics = font.fontMetrics();
+    int fontSize = font.pixelSize();
 
-      if (verticalAlign == SUB)
-        verticalPosition += fontSize / 5 + 1;
-      else if (verticalAlign == SUPER)
-        verticalPosition -= fontSize / 3 + 1;
-      else if (verticalAlign == TEXT_TOP)
-        verticalPosition +=
-            renderer->baselinePosition(baselineType, firstLine, lineDirection) -
-            fontMetrics.ascent(baselineType);
-      else if (verticalAlign == MIDDLE)
-        verticalPosition +=
-            -static_cast<int>(fontMetrics.xHeight() / 2) -
-            renderer->lineHeight(firstLine, lineDirection) / 2 +
-            renderer->baselinePosition(baselineType, firstLine, lineDirection);
-      else if (verticalAlign == TEXT_BOTTOM) {
-        verticalPosition += fontMetrics.descent(baselineType);
-        // lineHeight - baselinePosition is always 0 for replaced elements
-        // (except inline blocks), so don't bother wasting time in that case.
-        if (!renderer->isReplaced() || renderer->isInlineBlockOrInlineTable())
-          verticalPosition -= (renderer->lineHeight(firstLine, lineDirection) -
-                               renderer->baselinePosition(
-                                   baselineType, firstLine, lineDirection));
-      } else if (verticalAlign == BASELINE_MIDDLE)
-        verticalPosition +=
-            -renderer->lineHeight(firstLine, lineDirection) / 2 +
-            renderer->baselinePosition(baselineType, firstLine, lineDirection);
-      else if (verticalAlign == LENGTH)
-        verticalPosition -= renderer->style()->verticalAlignLength().calcValue(
-            renderer->lineHeight(firstLine, lineDirection));
-    }
+    LineDirectionMode lineDirection = parent->style()->isHorizontalWritingMode()
+                                          ? HorizontalLine
+                                          : VerticalLine;
+
+    if (verticalAlign == SUB)
+      verticalPosition += fontSize / 5 + 1;
+    else if (verticalAlign == SUPER)
+      verticalPosition -= fontSize / 3 + 1;
+    else if (verticalAlign == TEXT_TOP)
+      verticalPosition +=
+          renderer->baselinePosition(baselineType, firstLine, lineDirection) -
+          fontMetrics.ascent(baselineType);
+    else if (verticalAlign == MIDDLE)
+      verticalPosition +=
+          -static_cast<int>(fontMetrics.xHeight() / 2) -
+          renderer->lineHeight(firstLine, lineDirection) / 2 +
+          renderer->baselinePosition(baselineType, firstLine, lineDirection);
+    else if (verticalAlign == TEXT_BOTTOM) {
+      verticalPosition += fontMetrics.descent(baselineType);
+      // lineHeight - baselinePosition is always 0 for replaced elements (except
+      // inline blocks), so don't bother wasting time in that case.
+      if (!renderer->isReplaced() || renderer->isInlineBlockOrInlineTable())
+        verticalPosition -= (renderer->lineHeight(firstLine, lineDirection) -
+                             renderer->baselinePosition(baselineType, firstLine,
+                                                        lineDirection));
+    } else if (verticalAlign == BASELINE_MIDDLE)
+      verticalPosition +=
+          -renderer->lineHeight(firstLine, lineDirection) / 2 +
+          renderer->baselinePosition(baselineType, firstLine, lineDirection);
+    else if (verticalAlign == LENGTH)
+      verticalPosition -= renderer->style()->verticalAlignLength().calcValue(
+          renderer->lineHeight(firstLine, lineDirection));
   }
 
   // Store the cached value.
@@ -609,10 +619,10 @@ void InlineFlowBox::computeLogicalBoxHeights(
       }
     }
 
-    if (curr->logicalTop() == PositionTop) {
+    if (curr->verticalAlign() == TOP) {
       if (maxPositionTop < lineHeight)
         maxPositionTop = lineHeight;
-    } else if (curr->logicalTop() == PositionBottom) {
+    } else if (curr->verticalAlign() == BOTTOM) {
       if (maxPositionBottom < lineHeight)
         maxPositionBottom = lineHeight;
     } else if ((!isInlineFlow ||
@@ -681,9 +691,9 @@ void InlineFlowBox::placeBoxesInBlockDirection(int top,
           hasAnnotationsBefore, hasAnnotationsAfter, baselineType);
 
     bool childAffectsTopBottomPos = true;
-    if (curr->logicalTop() == PositionTop)
+    if (curr->verticalAlign() == TOP)
       curr->setLogicalTop(top);
-    else if (curr->logicalTop() == PositionBottom)
+    else if (curr->verticalAlign() == BOTTOM)
       curr->setLogicalTop(top + maxHeight - curr->lineHeight());
     else {
       if ((isInlineFlow &&
@@ -855,9 +865,11 @@ void InlineFlowBox::addBoxShadowVisualOverflow(IntRect& logicalVisualOverflow) {
                                           boxShadowLogicalRight);
 
   int logicalLeftVisualOverflow =
-      min(logicalLeft() + boxShadowLogicalLeft, logicalVisualOverflow.x());
+      min(pixelSnappedLogicalLeft() + boxShadowLogicalLeft,
+          logicalVisualOverflow.x());
   int logicalRightVisualOverflow =
-      max(logicalRight() + boxShadowLogicalRight, logicalVisualOverflow.maxX());
+      max(pixelSnappedLogicalRight() + boxShadowLogicalRight,
+          logicalVisualOverflow.maxX());
 
   logicalVisualOverflow =
       IntRect(logicalLeftVisualOverflow, logicalTopVisualOverflow,
@@ -937,10 +949,10 @@ void InlineFlowBox::addTextBoxVisualOverflow(
       max(textBox->logicalBottom() + childOverflowLogicalBottom,
           logicalVisualOverflow.maxY());
   int logicalLeftVisualOverflow =
-      min(textBox->logicalLeft() + childOverflowLogicalLeft,
+      min(textBox->pixelSnappedLogicalLeft() + childOverflowLogicalLeft,
           logicalVisualOverflow.x());
   int logicalRightVisualOverflow =
-      max(textBox->logicalRight() + childOverflowLogicalRight,
+      max(textBox->pixelSnappedLogicalRight() + childOverflowLogicalRight,
           logicalVisualOverflow.maxX());
 
   logicalVisualOverflow =
@@ -995,8 +1007,9 @@ void InlineFlowBox::computeOverflow(
   // Layout overflow is used to determine scrolling extent, so it still includes
   // child layers and also factors in
   // transforms, relative positioning, etc.
-  IntRect logicalLayoutOverflow(logicalLeft(), topOverflow, logicalWidth(),
-                                bottomOverflow - topOverflow);
+  IntRect logicalLayoutOverflow(
+      enclosingIntRect(FloatRect(logicalLeft(), topOverflow, logicalWidth(),
+                                 bottomOverflow - topOverflow)));
   IntRect logicalVisualOverflow(logicalLayoutOverflow);
 
   // box-shadow on root line boxes is applying to the block and not to the
@@ -1050,7 +1063,7 @@ void InlineFlowBox::computeOverflow(
 // lineBottom be passed in to
 // all functions that query overflow.
 void InlineFlowBox::setLayoutOverflow(const IntRect& rect) {
-  IntRect frameBox = frameRect();
+  IntRect frameBox = enclosingIntRect(FloatRect(x(), y(), width(), height()));
   if (frameBox == rect || rect.isEmpty())
     return;
 
@@ -1061,7 +1074,7 @@ void InlineFlowBox::setLayoutOverflow(const IntRect& rect) {
 }
 
 void InlineFlowBox::setVisualOverflow(const IntRect& rect) {
-  IntRect frameBox = frameRect();
+  IntRect frameBox = enclosingIntRect(FloatRect(x(), y(), width(), height()));
   if (frameBox == rect || rect.isEmpty())
     return;
 
@@ -1108,9 +1121,9 @@ bool InlineFlowBox::nodeAtPoint(const HitTestRequest& request,
   }
 
   // Now check ourselves.
-  IntPoint boxOrigin = locationIncludingFlipping();
+  FloatPoint boxOrigin = locationIncludingFlipping();
   boxOrigin.move(tx, ty);
-  IntRect rect(boxOrigin, IntSize(width(), height()));
+  FloatRect rect(boxOrigin, IntSize(width(), height()));
   if (visibleToHitTesting() && rect.intersects(result.rectForPoint(x, y))) {
     renderer()->updateHitTestResult(
         result, flipForWritingMode(IntPoint(x - tx, y - ty)));  // Don't add in
@@ -1295,10 +1308,12 @@ void InlineFlowBox::paintBoxDecorations(PaintInfo& paintInfo, int tx, int ty) {
       paintInfo.phase != PaintPhaseForeground)
     return;
 
-  int x = m_x;
-  int y = m_y;
-  int w = width();
-  int h = height();
+  // Pixel snap background/border painting.
+  IntRect frameRect = roundedFrameRect();
+  int x = frameRect.x();
+  int y = frameRect.y();
+  int w = frameRect.width();
+  int h = frameRect.height();
 
   // Constrain our background/border painting to the line top and bottom if
   // necessary.
@@ -1393,10 +1408,12 @@ void InlineFlowBox::paintMask(PaintInfo& paintInfo, int tx, int ty) {
       paintInfo.phase != PaintPhaseMask)
     return;
 
-  int x = m_x;
-  int y = m_y;
-  int w = width();
-  int h = height();
+  // Pixel snap mask painting.
+  IntRect frameRect = roundedFrameRect();
+  int x = frameRect.x();
+  int y = frameRect.y();
+  int w = frameRect.width();
+  int h = frameRect.height();
 
   // Constrain our background/border painting to the line top and bottom if
   // necessary.
@@ -1512,12 +1529,12 @@ bool InlineFlowBox::canAccommodateEllipsis(bool ltr,
   return true;
 }
 
-int InlineFlowBox::placeEllipsisBox(bool ltr,
-                                    int blockLeftEdge,
-                                    int blockRightEdge,
-                                    int ellipsisWidth,
-                                    bool& foundBox) {
-  int result = -1;
+float InlineFlowBox::placeEllipsisBox(bool ltr,
+                                      float blockLeftEdge,
+                                      float blockRightEdge,
+                                      float ellipsisWidth,
+                                      bool& foundBox) {
+  float result = -1;
   // We iterate over all children, the foundBox variable tells us when we've
   // found the
   // box containing the ellipsis.  All boxes after that one in the flow are

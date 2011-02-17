@@ -60,8 +60,8 @@ String FileChooser::basenameForWidth(const Font& font, int width) const {
     stringByAdoptingFileSystemRepresentation(systemBasename, string);
   } else if (m_filenames.size() > 1)
     return StringTruncator::rightTruncate(
-        multipleFileUploadText(m_filenames.size()), width, font, false);
+        multipleFileUploadText(m_filenames.size()), width, font);
 
-  return StringTruncator::centerTruncate(string, width, font, false);
+  return StringTruncator::centerTruncate(string, width, font);
 }
 }

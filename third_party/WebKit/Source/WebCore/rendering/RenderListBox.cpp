@@ -110,9 +110,9 @@ void RenderListBox::updateFromElement() {
       }
 
       if (!text.isEmpty()) {
-        float textWidth = itemFont.floatWidth(
+        float textWidth = itemFont.width(
             TextRun(text.impl(), false, 0, 0, TextRun::AllowTrailingExpansion,
-                    false, false, false, false));
+                    false, false));
         width = max(width, textWidth);
       }
     }
@@ -351,7 +351,7 @@ void RenderListBox::paintItemForeground(PaintInfo& paintInfo,
   const UChar* string = itemText.characters();
   TextRun textRun(string, length, false, 0, 0, TextRun::AllowTrailingExpansion,
                   !itemStyle->isLeftToRightDirection(),
-                  itemStyle->unicodeBidi() == Override, false, false);
+                  itemStyle->unicodeBidi() == Override);
 
   // Draw the item text
   if (itemStyle->visibility() != HIDDEN)

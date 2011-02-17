@@ -45,7 +45,7 @@ SVGInlineTextBox::SVGInlineTextBox(RenderObject* object)
       m_startsNewTextChunk(false),
       m_paintingResource(0) {}
 
-int SVGInlineTextBox::offsetForPosition(int, bool) const {
+int SVGInlineTextBox::offsetForPosition(float, bool) const {
   // SVG doesn't use the standard offset <-> position selection system, as it's
   // not suitable for SVGs complex needs.
   // vertical text selection, inline boxes spanning multiple lines (contrary to
@@ -81,7 +81,7 @@ int SVGInlineTextBox::offsetForPositionInFragment(
              textRun, position * scalingFactor, includePartialGlyphs);
 }
 
-int SVGInlineTextBox::positionForOffset(int) const {
+float SVGInlineTextBox::positionForOffset(int) const {
   // SVG doesn't use the offset <-> position selection system.
   ASSERT_NOT_REACHED();
   return 0;
@@ -459,9 +459,6 @@ TextRun SVGInlineTextBox::constructTextRun(
 #if ENABLE(SVG_FONTS)
   run.setReferencingRenderObject(text);
 #endif
-
-  // Disable any word/character rounding.
-  run.disableRoundingHacks();
 
   // We handle letter & word spacing ourselves.
   run.disableSpacing();
