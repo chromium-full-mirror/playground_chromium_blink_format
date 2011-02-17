@@ -157,6 +157,8 @@ class PluginView : public WebCore::PluginViewBase,
   virtual void setCookiesForURL(const String& urlString,
                                 const String& cookieString);
   virtual bool isPrivateBrowsingEnabled();
+  virtual void protectPluginFromDestruction();
+  virtual void unprotectPluginFromDestruction();
 
   // WebFrame::LoadListener
   virtual void didFinishLoad(WebFrame*);

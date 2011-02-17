@@ -80,6 +80,8 @@ class PluginControllerProxy : PluginController {
   uint32_t remoteLayerClientID() const;
 #endif
 
+  PluginController* asPluginController() { return this; }
+
  private:
   PluginControllerProxy(WebProcessConnection* connection,
                         uint64_t pluginInstanceID,
@@ -122,6 +124,8 @@ class PluginControllerProxy : PluginController {
   virtual void setCookiesForURL(const String& urlString,
                                 const String& cookieString);
   virtual bool isPrivateBrowsingEnabled();
+  virtual void protectPluginFromDestruction();
+  virtual void unprotectPluginFromDestruction();
 
   // Message handlers.
   void frameDidFinishLoading(uint64_t requestID);
@@ -194,6 +198,12 @@ class PluginControllerProxy : PluginController {
 
   // The paint timer, used for coalescing painting.
   RunLoop::Timer<PluginControllerProxy> m_paintTimer;
+
+  // A counter used to prevent the plug-in from being destroyed.
+  unsigned m_pluginDestructionProtectCount;
+
+  // Whether we should destroy the plug-in when the count reaches 0.
+  bool m_shouldDestroyPluginWhenCountReachesZero;
 
   // Whether we're waiting for the plug-in proxy in the web process to draw the
   // contents of its

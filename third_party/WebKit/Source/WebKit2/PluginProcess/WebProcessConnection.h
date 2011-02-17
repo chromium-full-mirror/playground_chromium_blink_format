@@ -47,16 +47,16 @@ class WebProcessConnection : public RefCounted<WebProcessConnection>,
   virtual ~WebProcessConnection();
 
   CoreIPC::Connection* connection() const { return m_connection.get(); }
-
   NPRemoteObjectMap* npRemoteObjectMap() const {
     return m_npRemoteObjectMap.get();
   }
+
+  void removePluginControllerProxy(PluginControllerProxy*);
 
  private:
   WebProcessConnection(CoreIPC::Connection::Identifier);
 
   void addPluginControllerProxy(PassOwnPtr<PluginControllerProxy>);
-  void removePluginControllerProxy(PluginControllerProxy*);
 
   void destroyPluginControllerProxy(PluginControllerProxy*);
 

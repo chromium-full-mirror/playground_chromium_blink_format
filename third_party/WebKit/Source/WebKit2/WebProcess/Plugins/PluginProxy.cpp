@@ -478,6 +478,8 @@ void PluginProxy::evaluate(const NPVariantData& npObjectAsVariantData,
                            bool allowPopups,
                            bool& returnValue,
                            NPVariantData& resultData) {
+  PluginController::PluginDestructionProtector protector(m_pluginController);
+
   NPVariant npObjectAsVariant =
       m_connection->npRemoteObjectMap()->npVariantDataToNPVariant(
           npObjectAsVariantData);
