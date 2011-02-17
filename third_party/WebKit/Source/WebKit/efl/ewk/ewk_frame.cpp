@@ -506,8 +506,9 @@ static Eina_Bool _ewk_frame_contents_set_internal(Ewk_Frame_Smart_Data* sd,
                                                   const char* encoding,
                                                   const char* base_uri,
                                                   const char* unreachable_uri) {
-  if (contents_size < 1)
-    contents_size = strlen(contents);
+  size_t len = strlen(contents);
+  if (contents_size < 1 || contents_size > len)
+    contents_size = len;
   if (!mime_type)
     mime_type = "text/html";
   if (!encoding)
