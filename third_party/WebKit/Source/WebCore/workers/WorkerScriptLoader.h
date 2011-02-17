@@ -64,7 +64,7 @@ class WorkerScriptLoader : public ThreadableLoaderClient {
 
   virtual void didReceiveResponse(const ResourceResponse&);
   virtual void didReceiveData(const char* data, int lengthReceived);
-  virtual void didFinishLoading(unsigned long identifier);
+  virtual void didFinishLoading(unsigned long identifier, double);
   virtual void didFail(const ResourceError&);
   virtual void didFailRedirectCheck();
   virtual void didReceiveAuthenticationCancellation(const ResourceResponse&);

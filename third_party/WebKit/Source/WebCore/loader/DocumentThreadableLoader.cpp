@@ -195,6 +195,11 @@ void DocumentThreadableLoader::cancel() {
   m_client = 0;
 }
 
+void DocumentThreadableLoader::setDefersLoading(bool value) {
+  if (m_loader)
+    m_loader->setDefersLoading(value);
+}
+
 void DocumentThreadableLoader::willSendRequest(SubresourceLoader* loader,
                                                ResourceRequest& request,
                                                const ResourceResponse&) {
@@ -278,20 +283,33 @@ void DocumentThreadableLoader::didReceiveData(SubresourceLoader* loader,
   m_client->didReceiveData(data, lengthReceived);
 }
 
-void DocumentThreadableLoader::didFinishLoading(SubresourceLoader* loader,
-                                                double) {
-  ASSERT(loader == m_loader);
+void DocumentThreadableLoader::didReceiveCachedMetadata(
+    SubresourceLoader* loader,
+    const char* data,
+    int lengthReceived) {
   ASSERT(m_client);
-  didFinishLoading(loader->identifier());
+  ASSERT_UNUSED(loader, loader == m_loader);
+
+  // Ignore response body of preflight requests.
+  if (!m_actualRequest)
+    m_client->didReceiveCachedMetadata(data, lengthReceived);
 }
 
-void DocumentThreadableLoader::didFinishLoading(unsigned long identifier) {
+void DocumentThreadableLoader::didFinishLoading(SubresourceLoader* loader,
+                                                double finishTime) {
+  ASSERT(loader == m_loader);
+  ASSERT(m_client);
+  didFinishLoading(loader->identifier(), finishTime);
+}
+
+void DocumentThreadableLoader::didFinishLoading(unsigned long identifier,
+                                                double finishTime) {
   if (m_actualRequest) {
     ASSERT(!m_sameOriginRequest);
     ASSERT(m_options.crossOriginRequestPolicy == UseAccessControl);
     preflightSuccess();
   } else
-    m_client->didFinishLoading(identifier);
+    m_client->didFinishLoading(identifier, finishTime);
 }
 
 void DocumentThreadableLoader::didFail(SubresourceLoader* loader,
@@ -424,7 +442,7 @@ void DocumentThreadableLoader::loadRequest(const ResourceRequest& request,
   int len = static_cast<int>(data.size());
   didReceiveData(0, bytes, len);
 
-  didFinishLoading(identifier);
+  didFinishLoading(identifier, 0.0);
 }
 
 bool DocumentThreadableLoader::isAllowedRedirect(const KURL& url) {

@@ -1023,7 +1023,7 @@ void XMLHttpRequest::didFailRedirectCheck() {
   networkError();
 }
 
-void XMLHttpRequest::didFinishLoading(unsigned long identifier) {
+void XMLHttpRequest::didFinishLoading(unsigned long identifier, double) {
   if (m_error)
     return;
 
