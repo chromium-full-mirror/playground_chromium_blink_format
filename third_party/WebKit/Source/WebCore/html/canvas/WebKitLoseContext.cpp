@@ -48,7 +48,8 @@ PassRefPtr<WebKitLoseContext> WebKitLoseContext::create(
 }
 
 void WebKitLoseContext::loseContext() {
-  m_context->forceLostContext();
+  if (m_context)
+    m_context->forceLostContext();
 }
 
 }  // namespace WebCore
