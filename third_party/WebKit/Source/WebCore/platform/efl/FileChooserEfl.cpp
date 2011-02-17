@@ -46,9 +46,9 @@ String FileChooser::basenameForWidth(const Font& font, int width) const {
     string = m_filenames[0];
   else
     return StringTruncator::rightTruncate(
-        multipleFileUploadText(m_filenames.size()), width, font, false);
+        multipleFileUploadText(m_filenames.size()), width, font);
 
   return StringTruncator::centerTruncate(string, static_cast<float>(width),
-                                         font, false);
+                                         font);
 }
 }
