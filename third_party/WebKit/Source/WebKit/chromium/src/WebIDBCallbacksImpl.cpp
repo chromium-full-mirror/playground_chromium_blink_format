@@ -85,6 +85,10 @@ void WebIDBCallbacksImpl::onSuccess(
   m_callbacks->onSuccess(serializedScriptValue);
 }
 
+void WebIDBCallbacksImpl::onBlocked() {
+  m_callbacks->onBlocked();
+}
+
 }  // namespace WebCore
 
 #endif  // ENABLE(INDEXED_DATABASE)

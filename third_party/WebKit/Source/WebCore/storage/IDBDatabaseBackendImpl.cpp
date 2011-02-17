@@ -41,6 +41,25 @@
 
 namespace WebCore {
 
+class IDBDatabaseBackendImpl::PendingSetVersionCall
+    : public RefCounted<PendingSetVersionCall> {
+ public:
+  static PassRefPtr<PendingSetVersionCall> create(
+      const String& version,
+      PassRefPtr<IDBCallbacks> callbacks) {
+    return adoptRef(new PendingSetVersionCall(version, callbacks));
+  }
+  String version() { return m_version; }
+  PassRefPtr<IDBCallbacks> callbacks() { return m_callbacks; }
+
+ private:
+  PendingSetVersionCall(const String& version,
+                        PassRefPtr<IDBCallbacks> callbacks)
+      : m_version(version), m_callbacks(callbacks) {}
+  String m_version;
+  RefPtr<IDBCallbacks> m_callbacks;
+};
+
 static bool extractMetaData(SQLiteDatabase& sqliteDatabase,
                             const String& name,
                             String& foundVersion,
@@ -106,7 +125,8 @@ IDBDatabaseBackendImpl::IDBDatabaseBackendImpl(
       m_version(""),
       m_identifier(uniqueIdentifier),
       m_factory(factory),
-      m_transactionCoordinator(coordinator) {
+      m_transactionCoordinator(coordinator),
+      m_openConnectionCount(0) {
   ASSERT(!m_name.isNull());
 
   bool success =
@@ -253,6 +273,16 @@ void IDBDatabaseBackendImpl::setVersion(const String& version,
                                         ExceptionCode& ec) {
   RefPtr<IDBDatabaseBackendImpl> database = this;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
+
+  // FIXME: Only continue if the connection is still open.
+  if (m_openConnectionCount > 1) {
+    callbacks->onBlocked();
+    RefPtr<PendingSetVersionCall> pendingSetVersionCall =
+        PendingSetVersionCall::create(version, callbacks);
+    m_pendingSetVersionCalls.append(pendingSetVersionCall);
+    return;
+  }
+
   RefPtr<DOMStringList> objectStoreNames = DOMStringList::create();
   RefPtr<IDBTransactionBackendInterface> transaction =
       IDBTransactionBackendImpl::create(objectStoreNames.get(),
@@ -302,8 +332,24 @@ PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseBackendImpl::transaction(
   return IDBTransactionBackendImpl::create(objectStoreNames, mode, this);
 }
 
+void IDBDatabaseBackendImpl::open() {
+  m_openConnectionCount++;
+}
+
 void IDBDatabaseBackendImpl::close() {
-  // FIXME: Implement.
+  m_openConnectionCount--;
+  ASSERT(m_openConnectionCount >= 0);
+  if (m_openConnectionCount > 1)
+    return;
+
+  while (!m_pendingSetVersionCalls.isEmpty()) {
+    ExceptionCode ec;
+    RefPtr<PendingSetVersionCall> pendingSetVersionCall =
+        m_pendingSetVersionCalls.takeFirst();
+    setVersion(pendingSetVersionCall->version(),
+               pendingSetVersionCall->callbacks(), ec);
+    ASSERT(!ec);
+  }
 }
 
 void IDBDatabaseBackendImpl::loadObjectStores() {

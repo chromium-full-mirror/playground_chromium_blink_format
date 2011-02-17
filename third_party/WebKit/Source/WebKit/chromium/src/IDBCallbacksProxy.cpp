@@ -95,6 +95,10 @@ void IDBCallbacksProxy::onSuccess(
       WebKit::WebSerializedScriptValue(serializedScriptValue));
 }
 
+void IDBCallbacksProxy::onBlocked() {
+  m_callbacks->onBlocked();
+}
+
 }  // namespace WebCore
 
 #endif  // ENABLE(INDEXED_DATABASE)
