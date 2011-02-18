@@ -92,13 +92,15 @@ class MarkedBlock {
   static const size_t atomMask =
       ~(atomSize - 1);  // atomSize must be a power of two.
 
+  static const size_t atomsPerBlock = blockSize / atomSize;
+
   typedef char Atom[atomSize];
 
   MarkedBlock(const PageAllocationAligned&, JSGlobalData*, size_t cellSize);
   Atom* atoms();
 
   size_t m_atomsPerCell;
-  size_t m_endAtom;
+  size_t m_endAtom;  // This is a fuzzy end. Always test for < m_endAtom.
   WTF::Bitmap<blockSize / atomSize> m_marks;
   PageAllocationAligned m_allocation;
   Heap* m_heap;
@@ -174,7 +176,7 @@ inline void MarkedBlock::setMarked(const void* p) {
 
 template <typename Functor>
 inline void MarkedBlock::forEach(Functor& functor) {
-  for (size_t i = firstAtom(); i != m_endAtom; i += m_atomsPerCell) {
+  for (size_t i = firstAtom(); i < m_endAtom; i += m_atomsPerCell) {
     if (!m_marks.get(i))
       continue;
     functor(reinterpret_cast<JSCell*>(&atoms()[i]));
