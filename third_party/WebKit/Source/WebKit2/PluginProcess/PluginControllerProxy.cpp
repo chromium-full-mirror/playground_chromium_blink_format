@@ -492,6 +492,8 @@ void PluginControllerProxy::snapshot(WebCore::IntSize& bufferSize,
                                      SharedMemory::Handle& backingStoreHandle) {
   ASSERT(m_plugin);
   RefPtr<ShareableBitmap> bitmap = m_plugin->snapshot();
+  if (!bitmap)
+    return;
 
   bitmap->createHandle(backingStoreHandle);
   bufferSize = bitmap->size();
