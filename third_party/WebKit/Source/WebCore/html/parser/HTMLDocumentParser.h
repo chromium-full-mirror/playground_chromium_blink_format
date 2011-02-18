@@ -51,6 +51,8 @@ class HTMLPreloadScanner;
 class ScriptController;
 class ScriptSourceCode;
 
+struct PumpSession;
+
 class HTMLDocumentParser : public ScriptableDocumentParser,
                            HTMLScriptRunnerHost,
                            CachedResourceClient {
@@ -128,6 +130,7 @@ class HTMLDocumentParser : public ScriptableDocumentParser,
     AllowYield,
     ForceSynchronous,
   };
+  bool canTakeNextToken(SynchronousMode, PumpSession&);
   void pumpTokenizer(SynchronousMode);
   void pumpTokenizerIfPossible(SynchronousMode);
 

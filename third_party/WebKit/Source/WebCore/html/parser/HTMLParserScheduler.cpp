@@ -90,6 +90,10 @@ void HTMLParserScheduler::continueNextChunkTimerFired(
   m_parser->resumeParsingAfterYield();
 }
 
+void HTMLParserScheduler::scheduleForResume() {
+  m_continueNextChunkTimer.startOneShot(0);
+}
+
 void HTMLParserScheduler::suspend() {
   ASSERT(!m_isSuspendedWithActiveTimer);
   if (!m_continueNextChunkTimer.isActive())
