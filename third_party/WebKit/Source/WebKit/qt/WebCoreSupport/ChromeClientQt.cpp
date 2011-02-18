@@ -42,7 +42,6 @@
 #if USE(ACCELERATED_COMPOSITING)
 #include "GraphicsLayer.h"
 #endif
-#include "GeolocationPermissionClientQt.h"
 #include "HitTestResult.h"
 #include "Icon.h"
 #include "NavigationAction.h"
@@ -584,26 +583,6 @@ void ChromeClientQt::setCursor(const Cursor& cursor) {
   pageClient->setCursor(*cursor.platformCursor());
 #else
   UNUSED_PARAM(cursor);
-#endif
-}
-
-void ChromeClientQt::requestGeolocationPermissionForFrame(
-    Frame* frame,
-    Geolocation* geolocation) {
-#if ENABLE(GEOLOCATION)
-  QWebFrame* webFrame = QWebFramePrivate::kit(frame);
-  GeolocationPermissionClientQt::geolocationPermissionClient()
-      ->requestGeolocationPermissionForFrame(webFrame, geolocation);
-#endif
-}
-
-void ChromeClientQt::cancelGeolocationPermissionRequestForFrame(
-    Frame* frame,
-    Geolocation* geolocation) {
-#if ENABLE(GEOLOCATION)
-  QWebFrame* webFrame = QWebFramePrivate::kit(frame);
-  GeolocationPermissionClientQt::geolocationPermissionClient()
-      ->cancelGeolocationPermissionRequestForFrame(webFrame, geolocation);
 #endif
 }
 
