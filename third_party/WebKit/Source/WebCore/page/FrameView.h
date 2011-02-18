@@ -372,6 +372,8 @@ class FrameView : public ScrollView {
   virtual void updateScrollCorner();
   virtual void paintScrollCorner(GraphicsContext*, const IntRect& cornerRect);
 
+  FrameView* parentFrameView() const;
+
   virtual AXObjectCache* axObjectCache() const;
   void notifyWidgetsInAllFrames(WidgetNotification);
 
