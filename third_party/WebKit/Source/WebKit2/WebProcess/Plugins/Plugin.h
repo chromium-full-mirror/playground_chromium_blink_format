@@ -45,6 +45,7 @@ class IntRect;
 
 namespace WebKit {
 
+class ShareableBitmap;
 class WebKeyboardEvent;
 class WebMouseEvent;
 class WebWheelEvent;
@@ -79,6 +80,9 @@ class Plugin : public RefCounted<Plugin> {
   // caller.
   virtual void paint(WebCore::GraphicsContext*,
                      const WebCore::IntRect& dirtyRect) = 0;
+
+  // Tells the plug-in to draw itself into a bitmap, and return that.
+  virtual PassRefPtr<ShareableBitmap> snapshot() = 0;
 
 #if PLATFORM(MAC)
   // If a plug-in is using the Core Animation drawing model, this returns its

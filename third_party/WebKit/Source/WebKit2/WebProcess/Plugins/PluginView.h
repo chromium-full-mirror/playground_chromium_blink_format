@@ -120,6 +120,7 @@ class PluginView : public WebCore::PluginViewBase,
   virtual void frameRectsChanged();
   virtual void setParent(WebCore::ScrollView*);
   virtual void handleEvent(WebCore::Event*);
+  virtual void notifyWidget(WebCore::WidgetNotification);
 
   // WebCore::MediaCanStartListener
   virtual void mediaCanStart();
@@ -201,6 +202,8 @@ class PluginView : public WebCore::PluginViewBase,
   WebCore::ResourceResponse m_manualStreamResponse;
   WebCore::ResourceError m_manualStreamError;
   RefPtr<WebCore::SharedBuffer> m_manualStreamData;
+
+  RefPtr<ShareableBitmap> m_snapshot;
 };
 
 }  // namespace WebKit

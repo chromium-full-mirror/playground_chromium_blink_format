@@ -146,7 +146,8 @@ class NetscapePlugin : public Plugin {
   bool platformInvalidate(const WebCore::IntRect&);
   void platformGeometryDidChange();
   void platformPaint(WebCore::GraphicsContext*,
-                     const WebCore::IntRect& dirtyRect);
+                     const WebCore::IntRect& dirtyRect,
+                     bool isSnapshot = false);
 
   bool platformHandleMouseEvent(const WebMouseEvent&);
   bool platformHandleWheelEvent(const WebWheelEvent&);
@@ -160,6 +161,7 @@ class NetscapePlugin : public Plugin {
   virtual void destroy();
   virtual void paint(WebCore::GraphicsContext*,
                      const WebCore::IntRect& dirtyRect);
+  virtual PassRefPtr<ShareableBitmap> snapshot();
 #if PLATFORM(MAC)
   virtual PlatformLayer* pluginLayer();
 #endif
@@ -210,6 +212,8 @@ class NetscapePlugin : public Plugin {
 #endif
 
   virtual void privateBrowsingStateChanged(bool);
+
+  bool supportsSnapshotting() const;
 
   virtual PluginController* controller();
 

@@ -71,6 +71,7 @@ class PluginProxy : public Plugin {
   virtual void destroy();
   virtual void paint(WebCore::GraphicsContext*,
                      const WebCore::IntRect& dirtyRect);
+  virtual PassRefPtr<ShareableBitmap> snapshot();
 #if PLATFORM(MAC)
   virtual PlatformLayer* pluginLayer();
 #endif
