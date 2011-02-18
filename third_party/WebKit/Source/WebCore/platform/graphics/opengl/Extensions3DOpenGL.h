@@ -58,6 +58,11 @@ class Extensions3DOpenGL : public Extensions3D {
                                               unsigned long width,
                                               unsigned long height);
 
+  virtual Platform3DObject createVertexArrayOES();
+  virtual void deleteVertexArrayOES(Platform3DObject);
+  virtual GC3Dboolean isVertexArrayOES(Platform3DObject);
+  virtual void bindVertexArrayOES(Platform3DObject);
+
  private:
   // This class only needs to be instantiated by GraphicsContext3D
   // implementations.

@@ -38,6 +38,7 @@
 #include "WebGLProgram.h"
 #include "WebGLRenderbuffer.h"
 #include "WebGLTexture.h"
+#include "WebGLVertexArrayObjectOES.h"
 
 namespace WebCore {
 
@@ -87,6 +88,9 @@ WebGLGetInfo::WebGLGetInfo(PassRefPtr<WebGLTexture> value)
 
 WebGLGetInfo::WebGLGetInfo(PassRefPtr<Uint8Array> value)
     : m_type(kTypeWebGLUnsignedByteArray), m_webglUnsignedByteArray(value) {}
+
+WebGLGetInfo::WebGLGetInfo(PassRefPtr<WebGLVertexArrayObjectOES> value)
+    : m_type(kTypeWebGLVertexArrayObjectOES), m_webglVertexArrayObject(value) {}
 
 WebGLGetInfo::~WebGLGetInfo() {}
 
@@ -162,6 +166,12 @@ PassRefPtr<WebGLTexture> WebGLGetInfo::getWebGLTexture() const {
 PassRefPtr<Uint8Array> WebGLGetInfo::getWebGLUnsignedByteArray() const {
   ASSERT(getType() == kTypeWebGLUnsignedByteArray);
   return m_webglUnsignedByteArray;
+}
+
+PassRefPtr<WebGLVertexArrayObjectOES>
+WebGLGetInfo::getWebGLVertexArrayObjectOES() const {
+  ASSERT(getType() == kTypeWebGLVertexArrayObjectOES);
+  return m_webglVertexArrayObject;
 }
 
 }  // namespace WebCore

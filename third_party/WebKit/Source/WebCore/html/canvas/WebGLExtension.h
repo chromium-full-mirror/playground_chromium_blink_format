@@ -38,6 +38,7 @@ class WebGLExtension : public RefCounted<WebGLExtension> {
     WebKitLoseContextName,
     OESTextureFloatName,
     OESStandardDerivativesName,
+    OESVertexArrayObjectName,
   };
 
   virtual ~WebGLExtension();

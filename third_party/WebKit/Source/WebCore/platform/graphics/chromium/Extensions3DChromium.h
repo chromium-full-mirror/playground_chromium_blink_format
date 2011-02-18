@@ -61,6 +61,10 @@ class Extensions3DChromium : public Extensions3D {
                                               unsigned long internalformat,
                                               unsigned long width,
                                               unsigned long height);
+  virtual Platform3DObject createVertexArrayOES();
+  virtual void deleteVertexArrayOES(Platform3DObject);
+  virtual GC3Dboolean isVertexArrayOES(Platform3DObject);
+  virtual void bindVertexArrayOES(Platform3DObject);
 
   enum {
     // GL_CHROMIUM_map_sub (enums inherited from GL_ARB_vertex_buffer_object)
