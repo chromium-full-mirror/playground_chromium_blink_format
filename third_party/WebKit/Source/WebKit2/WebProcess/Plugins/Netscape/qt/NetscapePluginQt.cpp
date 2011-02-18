@@ -54,7 +54,8 @@ void NetscapePlugin::platformGeometryDidChange() {
 }
 
 void NetscapePlugin::platformPaint(GraphicsContext* context,
-                                   const IntRect& dirtyRect) {
+                                   const IntRect& dirtyRect,
+                                   bool) {
   notImplemented();
 }
 

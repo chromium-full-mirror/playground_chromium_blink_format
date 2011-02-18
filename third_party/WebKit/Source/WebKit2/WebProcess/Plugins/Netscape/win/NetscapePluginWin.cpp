@@ -139,7 +139,8 @@ void NetscapePlugin::platformGeometryDidChange() {
 }
 
 void NetscapePlugin::platformPaint(GraphicsContext* context,
-                                   const IntRect& dirtyRect) {
+                                   const IntRect& dirtyRect,
+                                   bool) {
   // FIXME: Call SetWindow here if we haven't called it yet (see r59904).
 
   if (m_isWindowed) {
