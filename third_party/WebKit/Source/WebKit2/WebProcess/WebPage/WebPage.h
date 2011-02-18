@@ -415,6 +415,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   bool mainFrameHasCustomRepresentation() const;
 
+  void didChangeScrollOffsetForMainFrame();
+
   bool canRunModal() const { return m_canRunModal; }
   void runModal();
 
@@ -648,6 +650,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   bool m_canRunModal;
   bool m_isRunningModal;
+
+  bool m_cachedMainFrameIsPinnedToLeftSide;
+  bool m_cachedMainFrameIsPinnedToRightSide;
 };
 
 }  // namespace WebKit

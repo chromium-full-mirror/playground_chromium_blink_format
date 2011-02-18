@@ -301,6 +301,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   }
   bool hasVerticalScrollbar() const { return m_mainFrameHasVerticalScrollbar; }
 
+  bool isPinnedToLeftSide() const { return m_mainFrameIsPinnedToLeftSide; }
+  bool isPinnedToRightSide() const { return m_mainFrameIsPinnedToRightSide; }
+
 #if PLATFORM(MAC)
   // Called by the web process through a message.
   void registerWebProcessAccessibilityToken(const CoreIPC::DataReference&);
@@ -651,6 +654,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void didCompleteRubberBandForMainFrame(const WebCore::IntSize&);
   void didChangeScrollbarsForMainFrame(bool hasHorizontalScrollbar,
                                        bool hasVerticalScrollbar);
+  void didChangeScrollOffsetPinningForMainFrame(bool pinnedToLeftSide,
+                                                bool pinnedToRightSide);
 
   void reattachToWebProcess();
   void reattachToWebProcessWithItem(WebBackForwardListItem*);
@@ -895,6 +900,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   bool m_mainFrameHasHorizontalScrollbar;
   bool m_mainFrameHasVerticalScrollbar;
+
+  bool m_mainFrameIsPinnedToLeftSide;
+  bool m_mainFrameIsPinnedToRightSide;
 
   static WKPageDebugPaintFlags s_debugPaintFlags;
 };
