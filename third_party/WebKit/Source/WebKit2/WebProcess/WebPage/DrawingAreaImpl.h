@@ -41,6 +41,8 @@ class DrawingAreaImpl : public DrawingArea {
                                             const WebPageCreationParameters&);
   virtual ~DrawingAreaImpl();
 
+  void layerHostDidFlushLayers();
+
  private:
   DrawingAreaImpl(WebPage*, const WebPageCreationParameters&);
 
