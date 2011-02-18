@@ -443,7 +443,7 @@ void FocusController::setActive(bool active) {
 }
 
 static void updateFocusCandidateIfNeeded(FocusDirection direction,
-                                         const IntRect& startingRect,
+                                         const FocusCandidate& current,
                                          FocusCandidate& candidate,
                                          FocusCandidate& closest) {
   ASSERT(candidate.visibleNode->isElementNode());
@@ -460,8 +460,6 @@ static void updateFocusCandidateIfNeeded(FocusDirection direction,
   if (candidate.isOffscreen && !canBeScrolledIntoView(direction, candidate))
     return;
 
-  FocusCandidate current;
-  current.rect = startingRect;
   distanceDataForNode(direction, current, candidate);
   if (candidate.distance == maxDistance())
     return;
@@ -475,7 +473,8 @@ static void updateFocusCandidateIfNeeded(FocusDirection direction,
   }
 
   IntRect intersectionRect = intersection(candidate.rect, closest.rect);
-  if (!intersectionRect.isEmpty()) {
+  if (!intersectionRect.isEmpty() &&
+      !areElementsOnSameLine(closest, candidate)) {
     // If 2 nodes are intersecting, do hit test to find which node in on top.
     int x = intersectionRect.x() + intersectionRect.width() / 2;
     int y = intersectionRect.y() + intersectionRect.height() / 2;
@@ -514,6 +513,11 @@ void FocusController::findFocusCandidateInContainer(Node* container,
                           : 0;
 
   Node* node = container->firstChild();
+  FocusCandidate current;
+  current.rect = startingRect;
+  current.focusableNode = focusedNode;
+  current.visibleNode = focusedNode;
+
   for (; node; node = (node->isFrameOwnerElement() ||
                        canScrollInDirection(node, direction))
                           ? node->traverseNextSibling(container)
@@ -533,7 +537,7 @@ void FocusController::findFocusCandidateInContainer(Node* container,
       continue;
 
     candidate.enclosingScrollableBox = container;
-    updateFocusCandidateIfNeeded(direction, startingRect, candidate, closest);
+    updateFocusCandidateIfNeeded(direction, current, candidate, closest);
   }
 }
 
