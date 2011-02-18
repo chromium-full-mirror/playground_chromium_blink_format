@@ -2506,7 +2506,7 @@ bool Node::removeEventListener(const AtomicString& eventType,
       break;
     }
 
-    ASSERT(foundListener);
+    ASSERT_UNUSED(foundListener, foundListener);
 
     if (entry->isEmpty()) {
       delete entry;
