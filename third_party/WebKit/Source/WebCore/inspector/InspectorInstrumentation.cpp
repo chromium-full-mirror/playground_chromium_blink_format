@@ -164,6 +164,13 @@ void InspectorInstrumentation::didModifyDOMAttrImpl(
     domAgent->didModifyDOMAttr(element);
 }
 
+void InspectorInstrumentation::didInvalidateStyleAttrImpl(
+    InspectorAgent* inspectorAgent,
+    Node* node) {
+  if (InspectorDOMAgent* domAgent = inspectorAgent->domAgent())
+    domAgent->didInvalidateStyleAttr(node);
+}
+
 void InspectorInstrumentation::mouseDidMoveOverElementImpl(
     InspectorAgent* inspectorAgent,
     const HitTestResult& result,
