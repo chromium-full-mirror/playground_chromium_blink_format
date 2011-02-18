@@ -468,7 +468,7 @@ bool DateComponents::parseTime(const UChar* src,
             millisecond *= 10;
           } else  // digitsLength >= 3
             ok = toInt(src, length, index, 3, millisecond);
-          ASSERT_UNUSED(ok, ok);
+          ASSERT(ok);
           index += digitsLength;
         }
       }
