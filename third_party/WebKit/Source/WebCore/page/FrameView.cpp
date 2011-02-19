@@ -144,6 +144,7 @@ FrameView::FrameView(Frame* frame)
       m_shouldUpdateWhileOffscreen(true),
       m_deferSetNeedsLayouts(0),
       m_setNeedsLayoutWasDeferred(false),
+      m_isRestoringFromBackForward(false),
       m_scrollCorner(0) {
   init();
 }
@@ -226,6 +227,7 @@ void FrameView::reset() {
   m_isPainting = false;
   m_isVisuallyNonEmpty = false;
   m_firstVisuallyNonEmptyLayoutCallbackPending = true;
+  m_isRestoringFromBackForward = false;
   m_maintainScrollPositionAnchor = 0;
 }
 
@@ -863,7 +865,12 @@ void FrameView::layout(bool allowSubtree) {
 
     if (m_firstLayout || (hMode != currentHMode || vMode != currentVMode)) {
       if (m_firstLayout) {
-        setScrollbarsSuppressed(true);
+        if (!m_isRestoringFromBackForward)
+          setScrollbarsSuppressed(true);
+        else {
+          setScrollbarsSuppressed(false);
+          m_isRestoringFromBackForward = false;
+        }
 
         m_firstLayout = false;
         m_firstLayoutCallbackPending = true;
