@@ -63,6 +63,7 @@ class HTMLParserScheduler {
     }
     ++session.processedTokens;
   }
+  void checkForYieldBeforeScript(PumpSession&);
 
   void scheduleForResume();
   bool isScheduledForResume() const {
