@@ -107,6 +107,7 @@ class PlatformWheelEvent {
         ,
         m_hasPreciseScrollingDeltas(false),
         m_phase(PlatformWheelEventPhaseNone),
+        m_momentumPhase(PlatformWheelEventPhaseNone),
         m_timestamp(0)
 #endif
   {
@@ -163,6 +164,7 @@ class PlatformWheelEvent {
 #endif
 
   PlatformWheelEventPhase phase() const { return m_phase; }
+  PlatformWheelEventPhase momentumPhase() const { return m_momentumPhase; }
   bool hasPreciseScrollingDeltas() const { return m_hasPreciseScrollingDeltas; }
   double timestamp() const { return m_timestamp; }
 #endif
@@ -202,6 +204,7 @@ class PlatformWheelEvent {
 #if PLATFORM(MAC)
   bool m_hasPreciseScrollingDeltas;
   PlatformWheelEventPhase m_phase;
+  PlatformWheelEventPhase m_momentumPhase;
   double m_timestamp;
 #endif
 };
