@@ -537,9 +537,6 @@ void RenderThemeQt::adjustButtonStyle(CSSStyleSelector* selector,
   }
 #endif
 
-  // White-space is locked to pre
-  style->setWhiteSpace(PRE);
-
   FontDescription fontDescription = style->fontDescription();
   fontDescription.setIsAbsoluteSize(true);
 
