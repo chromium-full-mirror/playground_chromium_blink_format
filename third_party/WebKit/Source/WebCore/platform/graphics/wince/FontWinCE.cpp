@@ -102,9 +102,7 @@ TextRunComponent::TextRunComponent(const UChar* start,
                     ? TextRun::AllowTrailingExpansion
                     : TextRun::ForbidTrailingExpansion,
                 parentTextRun.rtl(),
-                parentTextRun.directionalOverride(),
-                parentTextRun.applyRunRounding(),
-                parentTextRun.applyWordRounding()),
+                parentTextRun.directionalOverride()),
       m_offset(o),
       m_spaces(0) {
   WidthIterator it(&font, m_textRun);

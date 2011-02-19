@@ -1056,20 +1056,21 @@ void GraphicsContext::drawFocusRing(const Vector<IntRect>& rects,
   DrawFocusRect(dc, &rect);
 }
 
-void GraphicsContext::drawLineForText(const IntPoint& origin,
-                                      int width,
+void GraphicsContext::drawLineForText(const FloatPoint& origin,
+                                      float width,
                                       bool printing) {
   if (paintingDisabled())
     return;
 
   StrokeStyle oldStyle = strokeStyle();
   setStrokeStyle(SolidStroke);
-  drawLine(origin, origin + IntSize(width, 0));
+  drawLine(roundedIntPoint(origin),
+           roundedIntPoint(origin + FloatSize(width, 0)));
   setStrokeStyle(oldStyle);
 }
 
-void GraphicsContext::drawLineForTextChecking(const IntPoint&,
-                                              int width,
+void GraphicsContext::drawLineForTextChecking(const FloatPoint&,
+                                              float width,
                                               TextCheckingLineStyle style) {
   notImplemented();
 }
@@ -1556,7 +1557,7 @@ static inline bool isCharVisible(UChar c) {
 
 void GraphicsContext::drawText(const Font& font,
                                const TextRun& run,
-                               const IntPoint& point,
+                               const FloatPoint& point,
                                int from,
                                int to) {
   if (paintingDisabled() || !fillColor().alpha() || !m_data->m_opacity)
