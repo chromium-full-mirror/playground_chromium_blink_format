@@ -45,7 +45,7 @@ class HTMLScriptElement : public HTMLElement, public ScriptElement {
   HTMLScriptElement(const QualifiedName&,
                     Document*,
                     bool wasInsertedByParser,
-                    bool wasAlreadyStarted);
+                    bool alreadyStarted);
 
   virtual void parseMappedAttribute(Attribute*);
   virtual void insertedIntoDocument();
@@ -56,7 +56,6 @@ class HTMLScriptElement : public HTMLElement, public ScriptElement {
                                int childCountDelta = 0);
 
   virtual bool isURLAttribute(Attribute*) const;
-  virtual void finishParsingChildren();
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 
@@ -68,6 +67,7 @@ class HTMLScriptElement : public HTMLElement, public ScriptElement {
   virtual String eventAttributeValue() const;
   virtual bool asyncAttributeValue() const;
   virtual bool deferAttributeValue() const;
+  virtual bool hasSourceAttribute() const;
 
   virtual void dispatchLoadEvent();
   virtual void dispatchErrorEvent();

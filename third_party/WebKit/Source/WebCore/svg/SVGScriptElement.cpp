@@ -41,9 +41,9 @@ DEFINE_ANIMATED_BOOLEAN(SVGScriptElement,
 inline SVGScriptElement::SVGScriptElement(const QualifiedName& tagName,
                                           Document* document,
                                           bool wasInsertedByParser,
-                                          bool wasAlreadyStarted)
+                                          bool alreadyStarted)
     : SVGElement(tagName, document),
-      ScriptElement(this, wasInsertedByParser, wasAlreadyStarted) {}
+      ScriptElement(this, wasInsertedByParser, alreadyStarted) {}
 
 PassRefPtr<SVGScriptElement> SVGScriptElement::create(
     const QualifiedName& tagName,
@@ -80,7 +80,7 @@ void SVGScriptElement::svgAttributeChanged(const QualifiedName& attrName) {
     // was 'false' before inserting the script element
     // in the document, the SVGLoad event has already been dispatched.
     if (!externalResourcesRequiredBaseValue() && !haveFiredLoadEvent() &&
-        !wasInsertedByParser()) {
+        !isParserInserted()) {
       setHaveFiredLoadEvent(true);
       ASSERT(haveLoadedRequiredResources());
 
@@ -116,9 +116,9 @@ void SVGScriptElement::fillAttributeToPropertyTypeMap() {
 
 void SVGScriptElement::insertedIntoDocument() {
   SVGElement::insertedIntoDocument();
-  ScriptElement::insertedIntoDocument(sourceAttributeValue());
+  ScriptElement::insertedIntoDocument();
 
-  if (wasInsertedByParser())
+  if (isParserInserted())
     return;
 
   // Eventually send SVGLoad event now for the dynamically inserted script
@@ -148,7 +148,6 @@ bool SVGScriptElement::isURLAttribute(Attribute* attr) const {
 }
 
 void SVGScriptElement::finishParsingChildren() {
-  ScriptElement::finishParsingChildren(sourceAttributeValue());
   SVGElement::finishParsingChildren();
 
   // A SVGLoad event has been fired by SVGElement::finishParsingChildren.
@@ -207,10 +206,14 @@ bool SVGScriptElement::deferAttributeValue() const {
   return false;
 }
 
+bool SVGScriptElement::hasSourceAttribute() const {
+  return hasAttribute(XLinkNames::hrefAttr);
+}
+
 void SVGScriptElement::dispatchLoadEvent() {
   bool externalResourcesRequired = externalResourcesRequiredBaseValue();
 
-  if (wasInsertedByParser())
+  if (isParserInserted())
     ASSERT(externalResourcesRequired != haveFiredLoadEvent());
   else if (haveFiredLoadEvent()) {
     // If we've already fired an load event and externalResourcesRequired is set
@@ -247,7 +250,7 @@ void SVGScriptElement::dispatchErrorEvent() {
 PassRefPtr<Element> SVGScriptElement::cloneElementWithoutAttributesAndChildren()
     const {
   return adoptRef(
-      new SVGScriptElement(tagQName(), document(), false, wasAlreadyStarted()));
+      new SVGScriptElement(tagQName(), document(), false, alreadyStarted()));
 }
 }
 
