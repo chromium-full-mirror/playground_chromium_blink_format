@@ -450,6 +450,9 @@ class EmptyFrameLoaderClient : public FrameLoaderClient {
   virtual void updateGlobalHistory() {}
   virtual void updateGlobalHistoryRedirectLinks() {}
   virtual bool shouldGoToHistoryItem(HistoryItem*) const { return false; }
+  virtual bool shouldStopLoadingForHistoryItem(HistoryItem*) const {
+    return false;
+  }
   virtual void dispatchDidAddBackForwardItem(HistoryItem*) const {}
   virtual void dispatchDidRemoveBackForwardItem(HistoryItem*) const {};
   virtual void dispatchDidChangeBackForwardIndex() const {}

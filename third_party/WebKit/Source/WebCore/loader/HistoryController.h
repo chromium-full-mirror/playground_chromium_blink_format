@@ -62,8 +62,6 @@ class HistoryController {
 
   void invalidateCurrentItemCachedPage();
 
-  void goToItem(HistoryItem*, FrameLoadType);
-
   void updateForBackForwardNavigation();
   void updateForReload();
   void updateForStandardLoad(HistoryUpdateType updateType = UpdateAll);
@@ -91,6 +89,10 @@ class HistoryController {
                     const String& url);
 
  private:
+  friend class Page;
+  bool shouldStopLoadingForHistoryItem(HistoryItem*) const;
+  void goToItem(HistoryItem*, FrameLoadType);
+
   void initializeItem(HistoryItem*);
   PassRefPtr<HistoryItem> createItem();
   PassRefPtr<HistoryItem> createItemTree(Frame* targetFrame, bool clipAtTarget);

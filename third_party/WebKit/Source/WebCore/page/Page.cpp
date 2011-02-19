@@ -345,29 +345,8 @@ void Page::goToItem(HistoryItem* item, FrameLoadType type) {
   // HistoryController::goToItem later.
   RefPtr<HistoryItem> protector(item);
 
-  // Abort any current load unless we're navigating the current document to a
-  // new state object
-  HistoryItem* currentItem = m_mainFrame->loader()->history()->currentItem();
-  if (!item->stateObject() || !currentItem ||
-      item->documentSequenceNumber() != currentItem->documentSequenceNumber() ||
-      item == currentItem) {
-    // Define what to do with any open database connections. By default we stop
-    // them and terminate the database thread.
-    DatabasePolicy databasePolicy = DatabasePolicyStop;
-
-#if ENABLE(DATABASE)
-    // If we're navigating the history via a fragment on the same document, then
-    // we do not want to stop databases.
-    const KURL& currentURL = m_mainFrame->document()->url();
-    const KURL& newURL = item->url();
-
-    if (newURL.hasFragmentIdentifier() &&
-        equalIgnoringFragmentIdentifier(currentURL, newURL))
-      databasePolicy = DatabasePolicyContinue;
-#endif
-
-    m_mainFrame->loader()->stopAllLoaders(databasePolicy);
-  }
+  if (m_mainFrame->loader()->history()->shouldStopLoadingForHistoryItem(item))
+    m_mainFrame->loader()->stopAllLoaders();
 
   m_mainFrame->loader()->history()->goToItem(item, type);
 }
