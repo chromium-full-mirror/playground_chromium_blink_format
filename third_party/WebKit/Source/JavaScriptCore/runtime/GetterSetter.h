@@ -54,7 +54,7 @@ class GetterSetter : public JSCell {
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype,
                              TypeInfo(GetterSetterType, OverridesMarkChildren),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, 0);
   }
 
  private:

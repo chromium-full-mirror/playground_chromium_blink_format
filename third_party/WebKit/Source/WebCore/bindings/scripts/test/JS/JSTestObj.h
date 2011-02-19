@@ -49,13 +49,12 @@ class JSTestObj : public DOMObjectWithGlobalPointer {
                    const JSC::Identifier& propertyName,
                    JSC::JSValue,
                    JSC::PutPropertySlot&);
-  virtual const JSC::ClassInfo* classInfo() const { return &s_info; }
   static const JSC::ClassInfo s_info;
 
   static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
     return JSC::Structure::create(
         prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount);
+        AnonymousSlotCount, &s_info);
   }
 
   static JSC::JSValue getConstructor(JSC::ExecState*, JSC::JSGlobalObject*);
@@ -85,7 +84,6 @@ class JSTestObjPrototype : public JSC::JSObjectWithGlobalObject {
 
  public:
   static JSC::JSObject* self(JSC::ExecState*, JSC::JSGlobalObject*);
-  virtual const JSC::ClassInfo* classInfo() const { return &s_info; }
   static const JSC::ClassInfo s_info;
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier&,
@@ -96,7 +94,7 @@ class JSTestObjPrototype : public JSC::JSObjectWithGlobalObject {
   static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
     return JSC::Structure::create(
         prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount);
+        AnonymousSlotCount, &s_info);
   }
   JSTestObjPrototype(JSC::JSGlobalObject* globalObject,
                      NonNullPassRefPtr<JSC::Structure> structure)

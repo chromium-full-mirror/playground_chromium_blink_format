@@ -54,8 +54,7 @@ class StringObject : public JSWrapperObject {
       PropertyNameArray&,
       EnumerationMode mode = ExcludeDontEnumProperties);
 
-  virtual const ClassInfo* classInfo() const { return &info; }
-  static const JS_EXPORTDATA ClassInfo info;
+  static const JS_EXPORTDATA ClassInfo s_info;
 
   JSString* internalValue() const {
     return asString(JSWrapperObject::internalValue());
@@ -63,7 +62,7 @@ class StringObject : public JSWrapperObject {
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
  protected:
@@ -76,7 +75,7 @@ class StringObject : public JSWrapperObject {
 StringObject* asStringObject(JSValue);
 
 inline StringObject* asStringObject(JSValue value) {
-  ASSERT(asObject(value)->inherits(&StringObject::info));
+  ASSERT(asObject(value)->inherits(&StringObject::s_info));
   return static_cast<StringObject*>(asObject(value));
 }
 

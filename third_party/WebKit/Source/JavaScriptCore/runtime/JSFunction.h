@@ -82,11 +82,11 @@ class JSFunction : public JSObjectWithGlobalObject {
   inline bool isHostFunction() const;
   FunctionExecutable* jsExecutable() const;
 
-  static JS_EXPORTDATA const ClassInfo info;
+  static JS_EXPORTDATA const ClassInfo s_info;
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
   NativeFunction nativeFunction();
@@ -121,8 +121,6 @@ class JSFunction : public JSObjectWithGlobalObject {
 
   virtual void markChildren(MarkStack&);
 
-  virtual const ClassInfo* classInfo() const { return &info; }
-
   static JSValue argumentsGetter(ExecState*, JSValue, const Identifier&);
   static JSValue callerGetter(ExecState*, JSValue, const Identifier&);
   static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
@@ -134,7 +132,7 @@ class JSFunction : public JSObjectWithGlobalObject {
 JSFunction* asFunction(JSValue);
 
 inline JSFunction* asFunction(JSValue value) {
-  ASSERT(asObject(value)->inherits(&JSFunction::info));
+  ASSERT(asObject(value)->inherits(&JSFunction::s_info));
   return static_cast<JSFunction*>(asObject(value));
 }
 

@@ -64,7 +64,7 @@ class RegExpConstructor : public InternalFunction {
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
   virtual void put(ExecState*,
@@ -78,7 +78,7 @@ class RegExpConstructor : public InternalFunction {
                                         const Identifier&,
                                         PropertyDescriptor&);
 
-  static const ClassInfo info;
+  static const ClassInfo s_info;
 
   void performMatch(RegExp*,
                     const UString&,
@@ -108,8 +108,6 @@ class RegExpConstructor : public InternalFunction {
   virtual ConstructType getConstructData(ConstructData&);
   virtual CallType getCallData(CallData&);
 
-  virtual const ClassInfo* classInfo() const { return &info; }
-
   OwnPtr<RegExpConstructorPrivate> d;
 };
 
@@ -118,7 +116,7 @@ RegExpConstructor* asRegExpConstructor(JSValue);
 JSObject* constructRegExp(ExecState*, const ArgList&);
 
 inline RegExpConstructor* asRegExpConstructor(JSValue value) {
-  ASSERT(asObject(value)->inherits(&RegExpConstructor::info));
+  ASSERT(asObject(value)->inherits(&RegExpConstructor::s_info));
   return static_cast<RegExpConstructor*>(asObject(value));
 }
 

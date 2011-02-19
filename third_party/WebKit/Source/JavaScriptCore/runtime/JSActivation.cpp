@@ -37,7 +37,7 @@ namespace JSC {
 
 ASSERT_CLASS_FITS_IN_CELL(JSActivation);
 
-const ClassInfo JSActivation::info = {"JSActivation", 0, 0, 0};
+const ClassInfo JSActivation::s_info = {"JSActivation", &Base::s_info, 0, 0};
 
 JSActivation::JSActivation(
     CallFrame* callFrame,
@@ -229,7 +229,7 @@ JSValue JSActivation::argumentsGetter(ExecState*,
 
   ASSERT(callFrame->uncheckedR(realArgumentsRegister)
              .jsValue()
-             .inherits(&Arguments::info));
+             .inherits(&Arguments::s_info));
   return callFrame->uncheckedR(realArgumentsRegister).jsValue();
 }
 

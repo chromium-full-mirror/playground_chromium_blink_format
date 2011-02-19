@@ -70,12 +70,11 @@ class JSActivation : public JSVariableObject {
 
   void copyRegisters();
 
-  virtual const ClassInfo* classInfo() const { return &info; }
-  static const ClassInfo info;
+  static const ClassInfo s_info;
 
   static PassRefPtr<Structure> createStructure(JSValue proto) {
     return Structure::create(proto, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
  protected:
@@ -121,7 +120,7 @@ class JSActivation : public JSVariableObject {
 JSActivation* asActivation(JSValue);
 
 inline JSActivation* asActivation(JSValue value) {
-  ASSERT(asObject(value)->inherits(&JSActivation::info));
+  ASSERT(asObject(value)->inherits(&JSActivation::s_info));
   return static_cast<JSActivation*>(asObject(value));
 }
 

@@ -40,7 +40,7 @@ class JSAPIValueWrapper : public JSCell {
     return Structure::create(
         prototype, TypeInfo(CompoundType,
                             OverridesMarkChildren | OverridesGetPropertyNames),
-        AnonymousSlotCount);
+        AnonymousSlotCount, 0);
   }
 
  private:

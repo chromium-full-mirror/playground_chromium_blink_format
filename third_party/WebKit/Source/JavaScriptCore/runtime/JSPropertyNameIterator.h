@@ -48,7 +48,7 @@ class JSPropertyNameIterator : public JSCell {
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype,
                              TypeInfo(CompoundType, OverridesMarkChildren),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, 0);
   }
 
   virtual bool isPropertyNameIterator() const { return true; }

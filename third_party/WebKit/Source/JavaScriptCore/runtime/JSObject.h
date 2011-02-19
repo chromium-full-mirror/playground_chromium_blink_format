@@ -337,7 +337,14 @@ class JSObject : public JSCell {
 
   static size_t offsetOfInlineStorage();
 
+  static const ClassInfo s_info;
+
  protected:
+  static PassRefPtr<Structure> createStructure(JSValue prototype) {
+    return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
+                             AnonymousSlotCount, &s_info);
+  }
+
   static const unsigned StructureFlags = 0;
 
   void putThisToAnonymousValue(unsigned index) {
@@ -419,16 +426,16 @@ class JSNonFinalObject : public JSObject {
   friend class JSObject;
 
  public:
-  explicit JSNonFinalObject(NonNullPassRefPtr<Structure> structure)
-      : JSObject(structure, m_inlineStorage) {
-    ASSERT(OBJECT_OFFSETOF(JSNonFinalObject, m_inlineStorage) %
-               sizeof(double) ==
-           0);
-  }
-
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
+  }
+
+ protected:
+  explicit JSNonFinalObject(NonNullPassRefPtr<Structure> structure)
+      : JSObject(structure, m_inlineStorage) {
+    ASSERT(
+        !(OBJECT_OFFSETOF(JSNonFinalObject, m_inlineStorage) % sizeof(double)));
   }
 
  private:
@@ -449,7 +456,7 @@ class JSFinalObject : public JSObject {
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
  private:

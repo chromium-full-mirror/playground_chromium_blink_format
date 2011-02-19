@@ -46,7 +46,7 @@ class StringObjectThatMasqueradesAsUndefined : public StringObject {
 
   static PassRefPtr<Structure> createStructure(JSValue proto) {
     return Structure::create(proto, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
   static const unsigned StructureFlags =

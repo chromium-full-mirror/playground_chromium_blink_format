@@ -74,7 +74,7 @@ class JSCell {
  public:
   static PassRefPtr<Structure> createDummyStructure() {
     return Structure::create(jsNull(), TypeInfo(UnspecifiedType),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, 0);
   }
 
   // Querying the type.
@@ -122,7 +122,7 @@ class JSCell {
 #endif
 
   // Object operations, with the toObject operation included.
-  virtual const ClassInfo* classInfo() const;
+  const ClassInfo* classInfo() const { return m_structure->classInfo(); }
   virtual void put(ExecState*,
                    const Identifier& propertyName,
                    JSValue,

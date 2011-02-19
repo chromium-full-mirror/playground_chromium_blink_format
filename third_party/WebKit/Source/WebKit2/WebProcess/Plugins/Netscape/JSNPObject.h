@@ -55,13 +55,14 @@ class JSNPObject : public JSC::JSObjectWithGlobalObject {
   NPObject* npObject() const { return m_npObject; }
 
  private:
-  static const unsigned StructureFlags =
-      JSC::OverridesGetOwnPropertySlot | JSObject::StructureFlags;
+  static const unsigned StructureFlags = JSC::OverridesGetOwnPropertySlot |
+                                         JSC::OverridesGetPropertyNames |
+                                         JSObject::StructureFlags;
 
   static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
     return JSC::Structure::create(
         prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount);
+        AnonymousSlotCount, &s_info);
   }
 
   virtual JSC::CallType getCallData(JSC::CallData&);
@@ -90,8 +91,6 @@ class JSNPObject : public JSC::JSObjectWithGlobalObject {
                                    JSC::JSValue,
                                    const JSC::Identifier&);
   static JSC::JSObject* throwInvalidAccessError(JSC::ExecState*);
-
-  virtual const JSC::ClassInfo* classInfo() const { return &s_info; }
 
   NPRuntimeObjectMap* m_objectMap;
   NPObject* m_npObject;

@@ -36,7 +36,6 @@ class JSZombie : public JSCell {
   JSZombie(const ClassInfo* oldInfo, Structure* structure)
       : JSCell(structure), m_oldInfo(oldInfo) {}
   virtual bool isZombie() const { return true; }
-  virtual const ClassInfo* classInfo() const { return &s_info; }
   static Structure* leakedZombieStructure();
 
   virtual bool isGetterSetter() const {
@@ -121,6 +120,11 @@ class JSZombie : public JSCell {
   virtual bool getOwnPropertySlot(ExecState*, unsigned, PropertySlot&) {
     ASSERT_NOT_REACHED();
     return false;
+  }
+
+  static PassRefPtr<Structure> createStructure(JSValue prototype) {
+    return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
+                             AnonymousSlotCount, &s_info);
   }
 
   static const ClassInfo s_info;

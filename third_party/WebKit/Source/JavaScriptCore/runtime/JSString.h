@@ -360,7 +360,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
     return Structure::create(
         proto,
         TypeInfo(StringType, OverridesGetOwnPropertySlot | NeedsThisConversion),
-        AnonymousSlotCount);
+        AnonymousSlotCount, 0);
   }
 
  private:

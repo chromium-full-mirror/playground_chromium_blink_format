@@ -45,7 +45,6 @@ class GlobalCodeBlock;
 class GlobalEvalFunction;
 class NativeErrorConstructor;
 class ProgramCodeBlock;
-class PrototypeFunction;
 class RegExpConstructor;
 class RegExpPrototype;
 class RegisterFile;
@@ -322,7 +321,7 @@ class JSGlobalObject : public JSVariableObject {
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
   void registerWeakMap(OpaqueJSWeakObjectMap* map) { d()->weakMaps.add(map); }

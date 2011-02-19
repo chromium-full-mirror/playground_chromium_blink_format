@@ -30,7 +30,6 @@
 #include "JSString.h"
 #include "JSStringBuilder.h"
 #include "ObjectPrototype.h"
-#include "PrototypeFunction.h"
 #include <math.h>
 #include <time.h>
 #include <wtf/DateMath.h>
@@ -101,7 +100,7 @@ JSObject* constructDate(ExecState* exec, const ArgList& args) {
   if (numArgs == 0)  // new Date() ECMA 15.9.3.3
     value = jsCurrentTime();
   else if (numArgs == 1) {
-    if (args.at(0).inherits(&DateInstance::info))
+    if (args.at(0).inherits(&DateInstance::s_info))
       value = asDateInstance(args.at(0))->internalNumber();
     else {
       JSValue primitive = args.at(0).toPrimitive(exec);

@@ -36,6 +36,8 @@ class JSByteArray : public JSNonFinalObject {
   friend class JSGlobalData;
 
  public:
+  typedef JSNonFinalObject Base;
+
   bool canAccessIndex(unsigned i) { return i < m_storage->length(); }
   JSValue getIndex(ExecState*, unsigned i) {
     ASSERT(canAccessIndex(i));
@@ -66,11 +68,12 @@ class JSByteArray : public JSNonFinalObject {
       setIndex(i, byteValue);
   }
 
-  JSByteArray(ExecState* exec,
+  JSByteArray(ExecState*,
               NonNullPassRefPtr<Structure>,
-              WTF::ByteArray* storage,
-              const JSC::ClassInfo* = &s_defaultInfo);
-  static PassRefPtr<Structure> createStructure(JSValue prototype);
+              WTF::ByteArray* storage);
+  static PassRefPtr<Structure> createStructure(
+      JSValue prototype,
+      const JSC::ClassInfo* = &s_defaultInfo);
 
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier& propertyName,
@@ -92,7 +95,6 @@ class JSByteArray : public JSNonFinalObject {
       JSC::PropertyNameArray&,
       EnumerationMode mode = ExcludeDontEnumProperties);
 
-  virtual const ClassInfo* classInfo() const { return m_classInfo; }
   static const ClassInfo s_defaultInfo;
 
   size_t length() const { return m_storage->length(); }
@@ -111,10 +113,9 @@ class JSByteArray : public JSNonFinalObject {
  private:
   enum VPtrStealingHackType { VPtrStealingHack };
   JSByteArray(VPtrStealingHackType)
-      : JSNonFinalObject(createStructure(jsNull())), m_classInfo(0) {}
+      : JSNonFinalObject(createStructure(jsNull())) {}
 
   RefPtr<WTF::ByteArray> m_storage;
-  const ClassInfo* m_classInfo;
 };
 
 JSByteArray* asByteArray(JSValue value);

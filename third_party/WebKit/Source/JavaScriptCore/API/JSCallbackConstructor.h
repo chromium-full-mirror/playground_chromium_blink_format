@@ -40,11 +40,11 @@ class JSCallbackConstructor : public JSObjectWithGlobalObject {
   virtual ~JSCallbackConstructor();
   JSClassRef classRef() const { return m_class; }
   JSObjectCallAsConstructorCallback callback() const { return m_callback; }
-  static const ClassInfo info;
+  static const ClassInfo s_info;
 
   static PassRefPtr<Structure> createStructure(JSValue proto) {
     return Structure::create(proto, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
  protected:
@@ -53,7 +53,6 @@ class JSCallbackConstructor : public JSObjectWithGlobalObject {
 
  private:
   virtual ConstructType getConstructData(ConstructData&);
-  virtual const ClassInfo* classInfo() const { return &info; }
 
   JSClassRef m_class;
   JSObjectCallAsConstructorCallback m_callback;

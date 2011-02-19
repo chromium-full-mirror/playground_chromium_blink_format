@@ -31,8 +31,8 @@ namespace JSC {
 
 ASSERT_CLASS_FITS_IN_CELL(NativeErrorConstructor);
 
-const ClassInfo NativeErrorConstructor::info = {"Function",
-                                                &InternalFunction::info, 0, 0};
+const ClassInfo NativeErrorConstructor::s_info = {
+    "Function", &InternalFunction::s_info, 0, 0};
 
 NativeErrorConstructor::NativeErrorConstructor(
     ExecState* exec,

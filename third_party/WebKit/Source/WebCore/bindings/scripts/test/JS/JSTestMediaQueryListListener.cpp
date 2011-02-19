@@ -76,12 +76,11 @@ class JSTestMediaQueryListListenerConstructor : public DOMConstructorObject {
   virtual bool getOwnPropertyDescriptor(JSC::ExecState*,
                                         const JSC::Identifier&,
                                         JSC::PropertyDescriptor&);
-  virtual const JSC::ClassInfo* classInfo() const { return &s_info; }
   static const JSC::ClassInfo s_info;
   static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
     return JSC::Structure::create(
         prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount);
+        AnonymousSlotCount, &s_info);
   }
 
  protected:

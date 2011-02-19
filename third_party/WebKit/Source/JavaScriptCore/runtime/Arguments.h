@@ -29,7 +29,6 @@
 #include "JSGlobalObject.h"
 #include "Interpreter.h"
 #include "ObjectConstructor.h"
-#include "PrototypeFunction.h"
 
 namespace JSC {
 
@@ -71,7 +70,7 @@ class Arguments : public JSNonFinalObject {
   Arguments(CallFrame*, NoParametersType);
   virtual ~Arguments();
 
-  static const ClassInfo info;
+  static const ClassInfo s_info;
 
   virtual void markChildren(MarkStack&);
 
@@ -93,7 +92,7 @@ class Arguments : public JSNonFinalObject {
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
  protected:
@@ -130,8 +129,6 @@ class Arguments : public JSNonFinalObject {
   void createStrictModeCallerIfNecessary(ExecState*);
   void createStrictModeCalleeIfNecessary(ExecState*);
 
-  virtual const ClassInfo* classInfo() const { return &info; }
-
   void init(CallFrame*);
 
   OwnPtr<ArgumentsData> d;
@@ -140,7 +137,7 @@ class Arguments : public JSNonFinalObject {
 Arguments* asArguments(JSValue);
 
 inline Arguments* asArguments(JSValue value) {
-  ASSERT(asObject(value)->inherits(&Arguments::info));
+  ASSERT(asObject(value)->inherits(&Arguments::s_info));
   return static_cast<Arguments*>(asObject(value));
 }
 

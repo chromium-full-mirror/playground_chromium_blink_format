@@ -64,7 +64,7 @@ class JSStaticScopeObject : public JSVariableObject {
 
   static PassRefPtr<Structure> createStructure(JSValue proto) {
     return Structure::create(proto, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
  protected:

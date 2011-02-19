@@ -67,7 +67,7 @@ class DOMObjectWithGlobalPointer : public DOMObject {
   static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
     return JSC::Structure::create(
         prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount);
+        AnonymousSlotCount, &s_info);
   }
 
  protected:
@@ -89,7 +89,7 @@ class DOMConstructorObject : public DOMObjectWithGlobalPointer {
   static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
     return JSC::Structure::create(
         prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount);
+        AnonymousSlotCount, &s_info);
   }
 
  protected:

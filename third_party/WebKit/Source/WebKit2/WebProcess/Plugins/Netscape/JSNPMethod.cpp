@@ -39,7 +39,7 @@ using namespace WebCore;
 
 namespace WebKit {
 
-const ClassInfo JSNPMethod::s_info = {"NPMethod", &InternalFunction::info, 0,
+const ClassInfo JSNPMethod::s_info = {"NPMethod", &InternalFunction::s_info, 0,
                                       0};
 
 JSNPMethod::JSNPMethod(ExecState* exec,
@@ -50,7 +50,9 @@ JSNPMethod::JSNPMethod(ExecState* exec,
                        globalObject,
                        createStructure(globalObject->functionPrototype()),
                        name),
-      m_npIdentifier(npIdentifier) {}
+      m_npIdentifier(npIdentifier) {
+  ASSERT(inherits(&s_info));
+}
 
 static EncodedJSValue JSC_HOST_CALL callMethod(ExecState* exec) {
   JSNPMethod* jsNPMethod = static_cast<JSNPMethod*>(exec->callee());

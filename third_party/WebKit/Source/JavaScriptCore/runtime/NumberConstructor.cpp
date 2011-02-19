@@ -52,8 +52,8 @@ static JSValue numberConstructorMinValue(ExecState*,
 
 namespace JSC {
 
-const ClassInfo NumberConstructor::info = {"Function", &InternalFunction::info,
-                                           0, ExecState::numberTable};
+const ClassInfo NumberConstructor::s_info = {
+    "Function", &InternalFunction::s_info, 0, ExecState::numberTable};
 
 /* Source for NumberConstructor.lut.h
 @begin numberTable
@@ -74,7 +74,7 @@ NumberConstructor::NumberConstructor(ExecState* exec,
     : InternalFunction(&exec->globalData(),
                        globalObject,
                        structure,
-                       Identifier(exec, numberPrototype->info.className)) {
+                       Identifier(exec, numberPrototype->s_info.className)) {
   // Number.Prototype
   putDirectWithoutTransition(exec->globalData(),
                              exec->propertyNames().prototype, numberPrototype,

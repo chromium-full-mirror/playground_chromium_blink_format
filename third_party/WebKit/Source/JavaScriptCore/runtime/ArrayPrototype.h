@@ -36,12 +36,11 @@ class ArrayPrototype : public JSArray {
                                         const Identifier&,
                                         PropertyDescriptor&);
 
-  virtual const ClassInfo* classInfo() const { return &info; }
-  static const ClassInfo info;
+  static const ClassInfo s_info;
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
  protected:

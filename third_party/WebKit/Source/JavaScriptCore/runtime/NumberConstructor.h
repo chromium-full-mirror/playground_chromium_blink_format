@@ -41,11 +41,11 @@ class NumberConstructor : public InternalFunction {
                                         PropertyDescriptor&);
   JSValue getValueProperty(ExecState*, int token) const;
 
-  static const ClassInfo info;
+  static const ClassInfo s_info;
 
   static PassRefPtr<Structure> createStructure(JSValue proto) {
     return Structure::create(proto, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
   enum { NaNValue, NegInfinity, PosInfinity, MaxValue, MinValue };
@@ -58,8 +58,6 @@ class NumberConstructor : public InternalFunction {
  private:
   virtual ConstructType getConstructData(ConstructData&);
   virtual CallType getCallData(CallData&);
-
-  virtual const ClassInfo* classInfo() const { return &info; }
 };
 
 }  // namespace JSC

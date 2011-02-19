@@ -95,7 +95,7 @@ class JSArray : public JSNonFinalObject {
                    unsigned propertyName,
                    JSValue);  // FIXME: Make protected and add setItem.
 
-  static JS_EXPORTDATA const ClassInfo info;
+  static JS_EXPORTDATA const ClassInfo s_info;
 
   unsigned length() const { return m_storage->m_length; }
   void setLength(unsigned);  // OK to use on new arrays, but not if it might be
@@ -150,7 +150,7 @@ class JSArray : public JSNonFinalObject {
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
   inline void markChildrenDirect(MarkStack& markStack);
@@ -175,8 +175,6 @@ class JSArray : public JSNonFinalObject {
   void setSubclassData(void*);
 
  private:
-  virtual const ClassInfo* classInfo() const { return &info; }
-
   bool getOwnPropertySlotSlowCase(ExecState*,
                                   unsigned propertyName,
                                   PropertySlot&);
@@ -203,7 +201,7 @@ class JSArray : public JSNonFinalObject {
 JSArray* asArray(JSValue);
 
 inline JSArray* asArray(JSCell* cell) {
-  ASSERT(cell->inherits(&JSArray::info));
+  ASSERT(cell->inherits(&JSArray::s_info));
   return static_cast<JSArray*>(cell);
 }
 

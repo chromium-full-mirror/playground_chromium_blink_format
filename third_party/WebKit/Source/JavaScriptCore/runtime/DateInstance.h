@@ -38,7 +38,7 @@ class DateInstance : public JSWrapperObject {
 
   double internalNumber() const { return internalValue().uncheckedGetNumber(); }
 
-  static JS_EXPORTDATA const ClassInfo info;
+  static JS_EXPORTDATA const ClassInfo s_info;
 
   const GregorianDateTime* gregorianDateTime(ExecState* exec) const {
     if (m_data && m_data->m_gregorianDateTimeCachedForMS == internalNumber())
@@ -54,7 +54,7 @@ class DateInstance : public JSWrapperObject {
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
  protected:
@@ -64,7 +64,6 @@ class DateInstance : public JSWrapperObject {
  private:
   const GregorianDateTime* calculateGregorianDateTime(ExecState*) const;
   const GregorianDateTime* calculateGregorianDateTimeUTC(ExecState*) const;
-  virtual const ClassInfo* classInfo() const { return &info; }
 
   mutable RefPtr<DateInstanceData> m_data;
 };
@@ -72,7 +71,7 @@ class DateInstance : public JSWrapperObject {
 DateInstance* asDateInstance(JSValue);
 
 inline DateInstance* asDateInstance(JSValue value) {
-  ASSERT(asObject(value)->inherits(&DateInstance::info));
+  ASSERT(asObject(value)->inherits(&DateInstance::s_info));
   return static_cast<DateInstance*>(asObject(value));
 }
 

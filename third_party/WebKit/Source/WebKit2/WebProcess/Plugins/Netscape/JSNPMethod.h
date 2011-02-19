@@ -48,11 +48,10 @@ class JSNPMethod : public JSC::InternalFunction {
   static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
     return JSC::Structure::create(
         prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
-        AnonymousSlotCount);
+        AnonymousSlotCount, &s_info);
   }
 
   virtual JSC::CallType getCallData(JSC::CallData&);
-  virtual const JSC::ClassInfo* classInfo() const { return &s_info; }
 
   NPIdentifier m_npIdentifier;
 };

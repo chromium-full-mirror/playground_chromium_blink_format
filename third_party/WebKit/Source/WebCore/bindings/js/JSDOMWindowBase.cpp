@@ -60,6 +60,8 @@ JSDOMWindowBase::JSDOMWindowBase(NonNullPassRefPtr<Structure> structure,
     : JSDOMGlobalObject(structure,
                         new JSDOMWindowBaseData(window, shell),
                         shell) {
+  ASSERT(inherits(&s_info));
+
   GlobalPropertyInfo staticGlobals[] = {
       GlobalPropertyInfo(Identifier(globalExec(), "document"), jsNull(),
                          DontDelete | ReadOnly),

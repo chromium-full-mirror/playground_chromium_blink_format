@@ -39,8 +39,7 @@ class UserObjectImp : public JSNonFinalObject {
   UserObjectImp(PassRefPtr<Structure>, JSUserObject*);
   virtual ~UserObjectImp();
 
-  virtual const ClassInfo* classInfo() const;
-  static const ClassInfo info;
+  static const ClassInfo s_info;
 
   virtual CallType getCallData(CallData&);
 
@@ -72,7 +71,7 @@ class UserObjectImp : public JSNonFinalObject {
         prototype, TypeInfo(ObjectType, OverridesGetOwnPropertySlot |
                                             OverridesMarkChildren |
                                             OverridesGetPropertyNames),
-        AnonymousSlotCount);
+        AnonymousSlotCount, &s_info);
   }
 
  private:

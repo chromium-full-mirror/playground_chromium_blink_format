@@ -39,7 +39,7 @@ class JSONObject : public JSObjectWithGlobalObject {
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
     return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount);
+                             AnonymousSlotCount, &s_info);
   }
 
   static void markStringifiers(MarkStack&, Stringifier*);
@@ -54,8 +54,7 @@ class JSONObject : public JSObjectWithGlobalObject {
                                         const Identifier&,
                                         PropertyDescriptor&);
 
-  virtual const ClassInfo* classInfo() const { return &info; }
-  static const ClassInfo info;
+  static const ClassInfo s_info;
 };
 
 UString JSONStringify(ExecState* exec, JSValue value, unsigned indent);
