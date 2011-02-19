@@ -480,6 +480,8 @@ void WebPageProxy::goToBackForwardItem(WebBackForwardListItem* item) {
     return;
   }
 
+  setPendingAPIRequestURL(item->url());
+
   SandboxExtension::Handle sandboxExtensionHandle;
   initializeSandboxExtensionHandle(KURL(KURL(), item->url()),
                                    sandboxExtensionHandle);
