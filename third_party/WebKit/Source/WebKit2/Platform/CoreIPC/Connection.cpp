@@ -380,10 +380,13 @@ PassOwnPtr<ArgumentDecoder> Connection::sendSyncMessage(
     m_pendingSyncReplies.append(PendingSyncReply(syncRequestID));
   }
 
+  // We have to begin waiting for the sync reply before sending the message, in
+  // case the other side
+  // would have sent a request before us, which would lead to a deadlock.
+  m_syncMessageState->beginWaitForSyncReply();
+
   // First send the message.
   sendMessage(messageID, encoder);
-
-  m_syncMessageState->beginWaitForSyncReply();
 
   // Then wait for a reply. Waiting for a reply could involve dispatching
   // incoming sync messages, so
