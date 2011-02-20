@@ -1500,6 +1500,7 @@ bool RenderLayerCompositor::requiresCompositingForFullScreen(
   return renderer->isRenderFullScreen() &&
          toRenderFullScreen(renderer)->isAnimating();
 #else
+  UNUSED_PARAM(renderer);
   return false;
 #endif
 }
