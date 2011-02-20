@@ -40,7 +40,8 @@ class SVGAnimateTransformElement : public SVGAnimationElement {
  private:
   SVGAnimateTransformElement(const QualifiedName&, Document*);
 
-  virtual bool hasValidTarget() const;
+  virtual bool hasValidAttributeType() const;
+  AnimatedAttributeType determineAnimatedAttributeType(SVGElement*) const;
 
   virtual void parseMappedAttribute(Attribute*);
 
@@ -70,5 +71,3 @@ class SVGAnimateTransformElement : public SVGAnimationElement {
 
 #endif  // ENABLE(SVG)
 #endif  // SVGAnimateTransformElement_h
-
-// vim:ts=4:noet

@@ -56,7 +56,7 @@ class SVGAnimationElement : public SVGSMILElement,
   virtual void endElement();
   virtual void endElementAt(float offset);
 
-  static bool isTargetAttributeCSSProperty(SVGElement*, const String&);
+  static bool isTargetAttributeCSSProperty(SVGElement*, const QualifiedName&);
 
  protected:
   SVGAnimationElement(const QualifiedName&, Document*);
@@ -88,8 +88,6 @@ class SVGAnimationElement : public SVGSMILElement,
     PathAnimation
   };
   AnimationMode animationMode() const;
-
-  virtual bool hasValidTarget() const;
 
   String targetAttributeBaseValue() const;
   void setTargetAttributeAnimatedValue(const String&);

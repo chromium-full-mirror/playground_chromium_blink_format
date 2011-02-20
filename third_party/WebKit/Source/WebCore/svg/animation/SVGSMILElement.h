@@ -50,10 +50,12 @@ class SVGSMILElement : public SVGElement {
   virtual void removedFromDocument();
   virtual void finishParsingChildren();
 
+  virtual bool hasValidAttributeType() const = 0;
+
   SMILTimeContainer* timeContainer() const { return m_timeContainer.get(); }
 
   SVGElement* targetElement() const;
-  String attributeName() const;
+  const QualifiedName& attributeName() const { return m_attributeName; }
 
   void beginByLinkActivation();
 
@@ -166,6 +168,8 @@ class SVGSMILElement : public SVGElement {
   void removeTimeDependent(SVGSMILElement*);
 
   enum ActiveState { Inactive, Active, Frozen };
+
+  QualifiedName m_attributeName;
 
   ActiveState determineActiveState(SMILTime elapsed) const;
   float calculateAnimationPercentAndRepeat(SMILTime elapsed,

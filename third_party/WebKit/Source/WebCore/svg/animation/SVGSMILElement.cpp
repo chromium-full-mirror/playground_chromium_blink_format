@@ -42,7 +42,6 @@
 #include "SVGSVGElement.h"
 #include "SVGURIReference.h"
 #include "XLinkNames.h"
-#include <math.h>
 #include <wtf/MathExtras.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/Vector.h>
@@ -115,6 +114,7 @@ SVGSMILElement::Condition::Condition(Type type,
 
 SVGSMILElement::SVGSMILElement(const QualifiedName& tagName, Document* doc)
     : SVGElement(tagName, doc),
+      m_attributeName(anyQName()),
       m_conditionsConnected(false),
       m_hasEndEventConditions(false),
       m_intervalBegin(SMILTime::unresolved()),
@@ -138,6 +138,29 @@ SVGSMILElement::~SVGSMILElement() {
     m_timeContainer->unschedule(this);
 }
 
+static inline QualifiedName constructQualifiedName(
+    const SVGElement* svgElement,
+    const String& attributeName) {
+  ASSERT(svgElement);
+  if (attributeName.isEmpty())
+    return anyQName();
+  if (!attributeName.contains(':'))
+    return QualifiedName(nullAtom, attributeName, nullAtom);
+
+  String prefix;
+  String localName;
+  ExceptionCode ec = 0;
+  if (!Document::parseQualifiedName(attributeName, prefix, localName, ec))
+    return anyQName();
+  ASSERT(!ec);
+
+  String namespaceURI = svgElement->lookupNamespaceURI(prefix);
+  if (namespaceURI.isEmpty())
+    return anyQName();
+
+  return QualifiedName(nullAtom, localName, namespaceURI);
+}
+
 void SVGSMILElement::insertedIntoDocument() {
   SVGElement::insertedIntoDocument();
 #ifndef NDEBUG
@@ -145,6 +168,8 @@ void SVGSMILElement::insertedIntoDocument() {
   for (ContainerNode* n = this; n; n = n->parentNode())
     ASSERT(!n->isShadowRoot());
 #endif
+  m_attributeName =
+      constructQualifiedName(this, getAttribute(SVGNames::attributeNameAttr));
   SVGSVGElement* owner = ownerSVGElement();
   if (!owner)
     return;
@@ -155,6 +180,7 @@ void SVGSMILElement::insertedIntoDocument() {
 }
 
 void SVGSMILElement::removedFromDocument() {
+  m_attributeName = anyQName();
   if (m_timeContainer) {
     m_timeContainer->unschedule(this);
     m_timeContainer = 0;
@@ -377,6 +403,10 @@ void SVGSMILElement::attributeChanged(Attribute* attr, bool preserveDecls) {
     m_cachedMin = invalidCachedTime;
   else if (attrName == SVGNames::maxAttr)
     m_cachedMax = invalidCachedTime;
+  else if (attrName == SVGNames::attributeNameAttr) {
+    if (inDocument())
+      m_attributeName = constructQualifiedName(this, attr->value());
+  }
 
   if (inDocument()) {
     if (attrName == SVGNames::beginAttr)
@@ -468,10 +498,6 @@ SVGElement* SVGSMILElement::targetElement() const {
   if (target && target->isSVGElement())
     return static_cast<SVGElement*>(target);
   return 0;
-}
-
-String SVGSMILElement::attributeName() const {
-  return getAttribute(SVGNames::attributeNameAttr).string().stripWhiteSpace();
 }
 
 SMILTime SVGSMILElement::elapsed() const {
