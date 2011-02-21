@@ -480,8 +480,8 @@ void PluginView::performRequest(PluginRequest* request) {
          m_parentFrame->tree()->find(targetFrameName) == m_parentFrame);
 
   // Executing a script can cause the plugin view to be destroyed, so we keep a
-  // reference to the parent frame.
-  RefPtr<Frame> parentFrame = m_parentFrame;
+  // reference to it.
+  RefPtr<PluginView> protector(this);
   ScriptValue result = m_parentFrame->script()->executeScript(
       jsString, request->shouldAllowPopups());
 
@@ -490,7 +490,7 @@ void PluginView::performRequest(PluginRequest* request) {
 
 #if USE(JSC)
     ScriptState* scriptState =
-        parentFrame->script()->globalObject(pluginWorld())->globalExec();
+        m_parentFrame->script()->globalObject(pluginWorld())->globalExec();
 #elif USE(V8)
     ScriptState* scriptState = 0;  // Not used with V8
 #endif
