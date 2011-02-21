@@ -1950,29 +1950,35 @@ bool GraphicsLayerCA::setTransformAnimationEndpoints(
     basicAnim->setToValue(toTransform);
   } else {
     if (isTransformTypeNumber(transformOpType)) {
-      float value;
+      float fromValue;
       getTransformFunctionValue(startValue->value()->at(functionIndex),
-                                transformOpType, boxSize, value);
-      basicAnim->setFromValue(value);
+                                transformOpType, boxSize, fromValue);
+      basicAnim->setFromValue(fromValue);
+
+      float toValue;
       getTransformFunctionValue(endValue->value()->at(functionIndex),
-                                transformOpType, boxSize, value);
-      basicAnim->setToValue(value);
+                                transformOpType, boxSize, toValue);
+      basicAnim->setToValue(toValue);
     } else if (isTransformTypeFloatPoint3D(transformOpType)) {
-      FloatPoint3D value;
+      FloatPoint3D fromValue;
       getTransformFunctionValue(startValue->value()->at(functionIndex),
-                                transformOpType, boxSize, value);
-      basicAnim->setFromValue(value);
+                                transformOpType, boxSize, fromValue);
+      basicAnim->setFromValue(fromValue);
+
+      FloatPoint3D toValue;
       getTransformFunctionValue(endValue->value()->at(functionIndex),
-                                transformOpType, boxSize, value);
-      basicAnim->setToValue(value);
+                                transformOpType, boxSize, toValue);
+      basicAnim->setToValue(toValue);
     } else {
-      TransformationMatrix value;
+      TransformationMatrix fromValue;
       getTransformFunctionValue(startValue->value()->at(functionIndex),
-                                transformOpType, boxSize, value);
-      basicAnim->setFromValue(value);
+                                transformOpType, boxSize, fromValue);
+      basicAnim->setFromValue(fromValue);
+
+      TransformationMatrix toValue;
       getTransformFunctionValue(endValue->value()->at(functionIndex),
-                                transformOpType, boxSize, value);
-      basicAnim->setToValue(value);
+                                transformOpType, boxSize, toValue);
+      basicAnim->setToValue(toValue);
     }
   }
 
