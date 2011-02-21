@@ -188,7 +188,7 @@ void TypingCommand::insertText(Document* document,
   VisibleSelection currentSelection = frame->selection()->selection();
   bool changeSelection = currentSelection != selectionForInsertion;
   String newText = text;
-  Node* startNode = selectionForInsertion.start().node();
+  Node* startNode = selectionForInsertion.start().deprecatedNode();
 
   if (startNode && startNode->rootEditableElement() &&
       compositionType != TextCompositionUpdate) {
@@ -541,7 +541,7 @@ void TypingCommand::deleteKeyPressed(TextGranularity granularity,
 
       VisiblePosition visibleStart(endingSelection().visibleStart());
       // If we have a caret selection on an empty cell, we have nothing to do.
-      if (isEmptyTableCell(visibleStart.deepEquivalent().node()))
+      if (isEmptyTableCell(visibleStart.deepEquivalent().deprecatedNode()))
         return;
 
       // If the caret is at the start of a paragraph after a table, move content
@@ -568,7 +568,8 @@ void TypingCommand::deleteKeyPressed(TextGranularity granularity,
       selectionToDelete = selection.selection();
 
       if (granularity == CharacterGranularity &&
-          selectionToDelete.end().node() == selectionToDelete.start().node() &&
+          selectionToDelete.end().deprecatedNode() ==
+              selectionToDelete.start().deprecatedNode() &&
           selectionToDelete.end().deprecatedEditingOffset() -
                   selectionToDelete.start().deprecatedEditingOffset() >
               1) {
@@ -658,12 +659,14 @@ void TypingCommand::forwardDeleteKeyPressed(TextGranularity granularity,
       if (visibleEnd == endOfParagraph(visibleEnd))
         downstreamEnd = visibleEnd.next(true).deepEquivalent().downstream();
       // When deleting tables: Select the table first, then perform the deletion
-      if (downstreamEnd.node() && downstreamEnd.node()->renderer() &&
-          downstreamEnd.node()->renderer()->isTable() &&
+      if (downstreamEnd.deprecatedNode() &&
+          downstreamEnd.deprecatedNode()->renderer() &&
+          downstreamEnd.deprecatedNode()->renderer()->isTable() &&
           !downstreamEnd.deprecatedEditingOffset()) {
         setEndingSelection(VisibleSelection(
             endingSelection().end(),
-            lastDeepEditingPositionForNode(downstreamEnd.node()), DOWNSTREAM));
+            lastDeepEditingPositionForNode(downstreamEnd.deprecatedNode()),
+            DOWNSTREAM));
         typingAddedToOpenCommand(ForwardDeleteKey);
         return;
       }
@@ -686,18 +689,18 @@ void TypingCommand::forwardDeleteKeyPressed(TextGranularity granularity,
         // adjust for us based on
         // the current state of the document and we'll get the wrong result.
         Position extent = startingSelection().end();
-        if (extent.node() != selectionToDelete.end().node())
+        if (extent.deprecatedNode() != selectionToDelete.end().deprecatedNode())
           extent = selectionToDelete.extent();
         else {
           int extraCharacters;
-          if (selectionToDelete.start().node() ==
-              selectionToDelete.end().node())
+          if (selectionToDelete.start().deprecatedNode() ==
+              selectionToDelete.end().deprecatedNode())
             extraCharacters =
                 selectionToDelete.end().deprecatedEditingOffset() -
                 selectionToDelete.start().deprecatedEditingOffset();
           else
             extraCharacters = selectionToDelete.end().deprecatedEditingOffset();
-          extent = Position(extent.node(),
+          extent = Position(extent.deprecatedNode(),
                             extent.deprecatedEditingOffset() + extraCharacters,
                             Position::PositionIsOffsetInAnchor);
         }

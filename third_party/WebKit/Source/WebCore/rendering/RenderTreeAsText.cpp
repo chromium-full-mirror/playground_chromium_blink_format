@@ -776,17 +776,17 @@ static void writeSelection(TextStream& ts, const RenderObject* o) {
   VisibleSelection selection = frame->selection()->selection();
   if (selection.isCaret()) {
     ts << "caret: position " << selection.start().deprecatedEditingOffset()
-       << " of " << nodePosition(selection.start().node());
+       << " of " << nodePosition(selection.start().deprecatedNode());
     if (selection.affinity() == UPSTREAM)
       ts << " (upstream affinity)";
     ts << "\n";
   } else if (selection.isRange())
     ts << "selection start: position "
        << selection.start().deprecatedEditingOffset() << " of "
-       << nodePosition(selection.start().node()) << "\n"
+       << nodePosition(selection.start().deprecatedNode()) << "\n"
        << "selection end:   position "
        << selection.end().deprecatedEditingOffset() << " of "
-       << nodePosition(selection.end().node()) << "\n";
+       << nodePosition(selection.end().deprecatedNode()) << "\n";
 }
 
 String externalRepresentation(Frame* frame, RenderAsTextBehavior behavior) {

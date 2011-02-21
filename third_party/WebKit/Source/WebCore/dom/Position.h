@@ -119,7 +119,7 @@ class Position {
   // [ignoredNode, 0]
   // will be treated as before ignoredNode (thus node() is really after the
   // position, not containing it).
-  Node* node() const { return m_anchorNode.get(); }
+  Node* deprecatedNode() const { return m_anchorNode.get(); }
 
   // These should only be used for PositionIsOffsetInAnchor positions, unless
   // the position is a legacy editing position.

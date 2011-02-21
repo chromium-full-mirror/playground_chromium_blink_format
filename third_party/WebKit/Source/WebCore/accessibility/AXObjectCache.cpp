@@ -584,7 +584,7 @@ VisiblePosition AXObjectCache::visiblePositionForTextMarkerData(
   if (deepPos.isNull())
     return VisiblePosition();
 
-  RenderObject* renderer = deepPos.node()->renderer();
+  RenderObject* renderer = deepPos.deprecatedNode()->renderer();
   if (!renderer)
     return VisiblePosition();
 
@@ -592,7 +592,7 @@ VisiblePosition AXObjectCache::visiblePositionForTextMarkerData(
   if (!cache->isIDinUse(textMarkerData.axID))
     return VisiblePosition();
 
-  if (deepPos.node() != textMarkerData.node ||
+  if (deepPos.deprecatedNode() != textMarkerData.node ||
       deepPos.deprecatedEditingOffset() != textMarkerData.offset)
     return VisiblePosition();
 
@@ -612,7 +612,7 @@ void AXObjectCache::textMarkerDataForVisiblePosition(
     return;
 
   Position deepPos = visiblePos.deepEquivalent();
-  Node* domNode = deepPos.node();
+  Node* domNode = deepPos.deprecatedNode();
   ASSERT(domNode);
   if (!domNode)
     return;

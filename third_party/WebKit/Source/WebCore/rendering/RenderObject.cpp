@@ -2896,10 +2896,10 @@ VisiblePosition RenderObject::createVisiblePosition(int offset,
       // editable.
       Position position(node, offset);
       Position candidate = position.downstream(CanCrossEditingBoundary);
-      if (candidate.node()->isContentEditable())
+      if (candidate.deprecatedNode()->isContentEditable())
         return VisiblePosition(candidate, affinity);
       candidate = position.upstream(CanCrossEditingBoundary);
-      if (candidate.node()->isContentEditable())
+      if (candidate.deprecatedNode()->isContentEditable())
         return VisiblePosition(candidate, affinity);
     }
     return VisiblePosition(node, offset, affinity);

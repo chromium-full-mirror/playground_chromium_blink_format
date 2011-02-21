@@ -36,7 +36,7 @@ MoveSelectionCommand::MoveSelectionCommand(
     const Position& position,
     bool smartInsert,
     bool smartDelete)
-    : CompositeEditCommand(position.node()->document()),
+    : CompositeEditCommand(position.anchorNode()->document()),
       m_fragment(fragment),
       m_position(position),
       m_smartInsert(smartInsert),
@@ -76,7 +76,7 @@ void MoveSelectionCommand::doApply() {
   // Fixes: <rdar://problem/3910425> REGRESSION (Mail): Crash in
   // ReplaceSelectionCommand;
   //        selection is empty, leading to null deref
-  if (!pos.node()->inDocument())
+  if (!pos.anchorNode()->inDocument())
     pos = endingSelection().start();
 
   setEndingSelection(VisibleSelection(pos, endingSelection().affinity()));

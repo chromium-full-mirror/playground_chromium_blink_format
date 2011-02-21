@@ -61,10 +61,11 @@ void FormatBlockCommand::formatRange(const Position& start,
                                      const Position& end,
                                      const Position& endOfSelection,
                                      RefPtr<Element>& blockNode) {
-  Node* nodeToSplitTo = enclosingBlockToSplitTreeTo(start.node());
-  RefPtr<Node> outerBlock = (start.node() == nodeToSplitTo)
-                                ? start.node()
-                                : splitTreeToNode(start.node(), nodeToSplitTo);
+  Node* nodeToSplitTo = enclosingBlockToSplitTreeTo(start.deprecatedNode());
+  RefPtr<Node> outerBlock =
+      (start.deprecatedNode() == nodeToSplitTo)
+          ? start.deprecatedNode()
+          : splitTreeToNode(start.deprecatedNode(), nodeToSplitTo);
   RefPtr<Node> nodeAfterInsertionPosition = outerBlock;
 
   RefPtr<Range> range = Range::create(document(), start, endOfSelection);

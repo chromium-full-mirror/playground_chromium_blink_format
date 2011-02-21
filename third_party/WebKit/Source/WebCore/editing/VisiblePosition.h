@@ -91,7 +91,7 @@ class VisiblePosition {
 
   Element* rootEditableElement() const {
     return m_deepPosition.isNotNull()
-               ? m_deepPosition.node()->rootEditableElement()
+               ? m_deepPosition.deprecatedNode()->rootEditableElement()
                : 0;
   }
 

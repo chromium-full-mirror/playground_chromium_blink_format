@@ -64,7 +64,7 @@ IndentOutdentCommand::IndentOutdentCommand(Document* document,
 bool IndentOutdentCommand::tryIndentingAsListItem(const Position& start,
                                                   const Position& end) {
   // If our selection is not inside a list, bail out.
-  Node* lastNodeInSelectedParagraph = start.node();
+  Node* lastNodeInSelectedParagraph = start.deprecatedNode();
   RefPtr<Element> listNode = enclosingList(lastNodeInSelectedParagraph);
   if (!listNode)
     return false;
@@ -105,17 +105,18 @@ void IndentOutdentCommand::indentIntoBlockquote(
   Node* nodeToSplitTo;
   if (enclosingCell)
     nodeToSplitTo = enclosingCell;
-  else if (enclosingList(start.node()))
-    nodeToSplitTo = enclosingBlock(start.node());
+  else if (enclosingList(start.deprecatedNode()))
+    nodeToSplitTo = enclosingBlock(start.deprecatedNode());
   else
     nodeToSplitTo = editableRootForPosition(start);
 
   if (!nodeToSplitTo)
     return;
 
-  RefPtr<Node> outerBlock = (start.node() == nodeToSplitTo)
-                                ? start.node()
-                                : splitTreeToNode(start.node(), nodeToSplitTo);
+  RefPtr<Node> outerBlock =
+      (start.deprecatedNode() == nodeToSplitTo)
+          ? start.deprecatedNode()
+          : splitTreeToNode(start.deprecatedNode(), nodeToSplitTo);
 
   if (!targetBlockquote) {
     // Create a new blockquote and insert it as a child of the root editable
@@ -209,7 +210,7 @@ void IndentOutdentCommand::outdentParagraph() {
     return;
   }
   Node* enclosingBlockFlow =
-      enclosingBlock(visibleStartOfParagraph.deepEquivalent().node());
+      enclosingBlock(visibleStartOfParagraph.deepEquivalent().deprecatedNode());
   RefPtr<Node> splitBlockquoteNode = enclosingNode;
   if (enclosingBlockFlow != enclosingNode)
     splitBlockquoteNode =
@@ -217,7 +218,7 @@ void IndentOutdentCommand::outdentParagraph() {
   else {
     // We split the blockquote at where we start outdenting.
     splitElement(static_cast<Element*>(enclosingNode),
-                 visibleStartOfParagraph.deepEquivalent().node());
+                 visibleStartOfParagraph.deepEquivalent().deprecatedNode());
   }
   RefPtr<Node> placeholder = createBreakElement(document());
   insertNodeBefore(placeholder, splitBlockquoteNode);
@@ -257,11 +258,11 @@ void IndentOutdentCommand::outdentRegion(
     // is in a list item. As a result, endAfterSelection and endOfNextParagraph
     // could refer to positions no longer in the document.
     if (endAfterSelection.isNotNull() &&
-        !endAfterSelection.deepEquivalent().node()->inDocument())
+        !endAfterSelection.deepEquivalent().anchorNode()->inDocument())
       break;
 
     if (endOfNextParagraph.isNotNull() &&
-        !endOfNextParagraph.deepEquivalent().node()->inDocument()) {
+        !endOfNextParagraph.deepEquivalent().anchorNode()->inDocument()) {
       endOfCurrentParagraph = endingSelection().end();
       endOfNextParagraph = endOfParagraph(endOfCurrentParagraph.next());
     }

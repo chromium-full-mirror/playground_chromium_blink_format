@@ -419,7 +419,7 @@ static gboolean webkit_web_view_popup_menu_handler(GtkWidget* widget) {
   int rightAligned = FALSE;
   IntPoint location;
 
-  if (!start.node() || !end.node() ||
+  if (!start.deprecatedNode() || !end.deprecatedNode() ||
       (frame->selection()->selection().isCaret() &&
        !frame->selection()->selection().isContentEditable())) {
     // If there's a focused elment, use its location.
@@ -434,7 +434,7 @@ static gboolean webkit_web_view_popup_menu_handler(GtkWidget* widget) {
                                 : contextMenuMargin,
                    contextMenuMargin);
   } else {
-    RenderObject* renderer = start.node()->renderer();
+    RenderObject* renderer = start.deprecatedNode()->renderer();
     if (!renderer)
       return FALSE;
 

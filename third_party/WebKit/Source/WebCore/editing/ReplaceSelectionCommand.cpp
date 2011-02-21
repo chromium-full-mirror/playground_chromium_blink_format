@@ -120,7 +120,7 @@ static bool isInterchangeConvertedSpaceSpan(const Node* node) {
 static Position positionAvoidingPrecedingNodes(Position pos) {
   // If we're already on a break, it's probably a placeholder and we shouldn't
   // change our position.
-  if (pos.node()->hasTagName(brTag))
+  if (pos.deprecatedNode()->hasTagName(brTag))
     return pos;
 
   // We also stop when changing block flow elements because even though the
@@ -129,8 +129,8 @@ static Position positionAvoidingPrecedingNodes(Position pos) {
   //   <div>foo^</div>^
   // The two positions above are the same visual position, but we want to stay
   // in the same block.
-  Node* stopNode = pos.node()->enclosingBlockFlowElement();
-  while (stopNode != pos.node() &&
+  Node* stopNode = pos.deprecatedNode()->enclosingBlockFlowElement();
+  while (stopNode != pos.deprecatedNode() &&
          VisiblePosition(pos) == VisiblePosition(pos.next()))
     pos = pos.next();
   return pos;
@@ -170,7 +170,7 @@ ReplacementFragment::ReplacementFragment(Document* document,
     return;
   }
 
-  Node* styleNode = selection.base().node();
+  Node* styleNode = selection.base().deprecatedNode();
   RefPtr<StyledElement> holder = insertFragmentForTestRendering(styleNode);
 
   RefPtr<Range> range =
@@ -382,7 +382,8 @@ static bool hasMatchingQuoteLevel(VisiblePosition endOfExistingContent,
                                   VisiblePosition endOfInsertedContent) {
   Position existing = endOfExistingContent.deepEquivalent();
   Position inserted = endOfInsertedContent.deepEquivalent();
-  bool isInsideMailBlockquote = nearestMailBlockquote(inserted.node());
+  bool isInsideMailBlockquote =
+      nearestMailBlockquote(inserted.deprecatedNode());
   return isInsideMailBlockquote && (numEnclosingMailBlockquotes(existing) ==
                                     numEnclosingMailBlockquotes(inserted));
 }
@@ -416,7 +417,8 @@ bool ReplaceSelectionCommand::shouldMergeStart(
   return !selectionStartWasStartOfParagraph &&
          !fragmentHasInterchangeNewlineAtStart &&
          isStartOfParagraph(startOfInsertedContent) &&
-         !startOfInsertedContent.deepEquivalent().node()->hasTagName(brTag) &&
+         !startOfInsertedContent.deepEquivalent().deprecatedNode()->hasTagName(
+             brTag) &&
          shouldMerge(startOfInsertedContent, prev);
 }
 
@@ -429,7 +431,8 @@ bool ReplaceSelectionCommand::shouldMergeEnd(
 
   return !selectionEndWasEndOfParagraph &&
          isEndOfParagraph(endOfInsertedContent) &&
-         !endOfInsertedContent.deepEquivalent().node()->hasTagName(brTag) &&
+         !endOfInsertedContent.deepEquivalent().deprecatedNode()->hasTagName(
+             brTag) &&
          shouldMerge(endOfInsertedContent, next);
 }
 
@@ -491,8 +494,8 @@ bool ReplaceSelectionCommand::shouldMerge(const VisiblePosition& source,
   if (source.isNull() || destination.isNull())
     return false;
 
-  Node* sourceNode = source.deepEquivalent().node();
-  Node* destinationNode = destination.deepEquivalent().node();
+  Node* sourceNode = source.deepEquivalent().deprecatedNode();
+  Node* destinationNode = destination.deepEquivalent().deprecatedNode();
   Node* sourceBlock = enclosingBlock(sourceNode);
   Node* destinationBlock = enclosingBlock(destinationNode);
   return !enclosingNodeOfType(source.deepEquivalent(),
@@ -840,7 +843,7 @@ void ReplaceSelectionCommand::mergeEndIfNeeded() {
   if (endOfParagraph(startOfParagraphToMove) == destination) {
     RefPtr<Node> placeholder = createBreakElement(document());
     insertNodeBefore(placeholder,
-                     startOfParagraphToMove.deepEquivalent().node());
+                     startOfParagraphToMove.deepEquivalent().deprecatedNode());
     destination = VisiblePosition(positionBeforeNode(placeholder.get()));
   }
 
@@ -855,10 +858,11 @@ void ReplaceSelectionCommand::mergeEndIfNeeded() {
   // directly into text nodes already in the document, in which case tracking
   // inserted nodes is inadequate.
   if (mergeForward) {
-    m_lastLeafInserted = destination.previous().deepEquivalent().node();
+    m_lastLeafInserted =
+        destination.previous().deepEquivalent().deprecatedNode();
     if (!m_firstNodeInserted->inDocument())
       m_firstNodeInserted =
-          endingSelection().visibleStart().deepEquivalent().node();
+          endingSelection().visibleStart().deepEquivalent().deprecatedNode();
     // If we merged text nodes, m_lastLeafInserted could be null. If this is the
     // case,
     // we use m_firstNodeInserted.
@@ -885,8 +889,9 @@ static Node* enclosingInline(Node* node) {
 void ReplaceSelectionCommand::doApply() {
   VisibleSelection selection = endingSelection();
   ASSERT(selection.isCaretOrRange());
-  ASSERT(selection.start().node());
-  if (!selection.isNonOrphanedCaretOrRange() || !selection.start().node())
+  ASSERT(selection.start().deprecatedNode());
+  if (!selection.isNonOrphanedCaretOrRange() ||
+      !selection.start().deprecatedNode())
     return;
 
   bool selectionIsPlainText = !selection.isContentRichlyEditable();
@@ -899,11 +904,11 @@ void ReplaceSelectionCommand::doApply() {
     return;
 
   // We can skip matching the style if the selection is plain text.
-  if ((selection.start().node()->renderer() &&
-       selection.start().node()->renderer()->style()->userModify() ==
+  if ((selection.start().deprecatedNode()->renderer() &&
+       selection.start().deprecatedNode()->renderer()->style()->userModify() ==
            READ_WRITE_PLAINTEXT_ONLY) &&
-      (selection.end().node()->renderer() &&
-       selection.end().node()->renderer()->style()->userModify() ==
+      (selection.end().deprecatedNode()->renderer() &&
+       selection.end().deprecatedNode()->renderer()->style()->userModify() ==
            READ_WRITE_PLAINTEXT_ONLY))
     m_matchStyle = false;
 
@@ -916,10 +921,12 @@ void ReplaceSelectionCommand::doApply() {
   bool selectionEndWasEndOfParagraph = isEndOfParagraph(visibleEnd);
   bool selectionStartWasStartOfParagraph = isStartOfParagraph(visibleStart);
 
-  Node* startBlock = enclosingBlock(visibleStart.deepEquivalent().node());
+  Node* startBlock =
+      enclosingBlock(visibleStart.deepEquivalent().deprecatedNode());
 
   Position insertionPos = selection.start();
-  bool startIsInsideMailBlockquote = nearestMailBlockquote(insertionPos.node());
+  bool startIsInsideMailBlockquote =
+      nearestMailBlockquote(insertionPos.deprecatedNode());
 
   if ((selectionStartWasStartOfParagraph && selectionEndWasEndOfParagraph &&
        !startIsInsideMailBlockquote) ||
@@ -989,7 +996,7 @@ void ReplaceSelectionCommand::doApply() {
       !(enclosingNodeOfType(insertionPos, &isTableStructureNode))) {
     applyCommandToComposite(BreakBlockquoteCommand::create(document()));
     // This will leave a br between the split.
-    Node* br = endingSelection().start().node();
+    Node* br = endingSelection().start().deprecatedNode();
     ASSERT(br->hasTagName(brTag));
     // Insert content between the two blockquotes, but remove the br (since it
     // was just a placeholder).
@@ -1002,7 +1009,7 @@ void ReplaceSelectionCommand::doApply() {
   prepareWhitespaceAtPositionForSplit(insertionPos);
 
   // If the downstream node has been removed there's no point in continuing.
-  if (!insertionPos.downstream().node())
+  if (!insertionPos.downstream().deprecatedNode())
     return;
 
   // NOTE: This would be an incorrect usage of downstream() if downstream() were
@@ -1011,15 +1018,15 @@ void ReplaceSelectionCommand::doApply() {
   // is at the end of a block and collapsed
   // away, there are positions after the br which map to the same visible
   // position as [br, 0]).
-  Node* endBR = insertionPos.downstream().node()->hasTagName(brTag)
-                    ? insertionPos.downstream().node()
+  Node* endBR = insertionPos.downstream().deprecatedNode()->hasTagName(brTag)
+                    ? insertionPos.downstream().deprecatedNode()
                     : 0;
   VisiblePosition originalVisPosBeforeEndBR;
   if (endBR)
     originalVisPosBeforeEndBR =
         VisiblePosition(endBR, 0, DOWNSTREAM).previous();
 
-  startBlock = enclosingBlock(insertionPos.node());
+  startBlock = enclosingBlock(insertionPos.deprecatedNode());
 
   // Adjust insertionPos to prevent nesting.
   // If the start was in a Mail blockquote, we will have already handled
@@ -1087,7 +1094,7 @@ void ReplaceSelectionCommand::doApply() {
 
   fragment.removeNode(refNode);
 
-  Node* blockStart = enclosingBlock(insertionPos.node());
+  Node* blockStart = enclosingBlock(insertionPos.deprecatedNode());
   if ((isListElement(refNode.get()) ||
        (isStyleSpan(refNode.get()) && isListElement(refNode->firstChild()))) &&
       blockStart->renderer()->isListItem())
@@ -1134,7 +1141,7 @@ void ReplaceSelectionCommand::doApply() {
   // before the startBlock wasn't in its own block and
   // didn't have a br after it, so the inserted content ended up in the same
   // paragraph.
-  if (startBlock && insertionPos.node() == startBlock->parentNode() &&
+  if (startBlock && insertionPos.deprecatedNode() == startBlock->parentNode() &&
       (unsigned)insertionPos.deprecatedEditingOffset() <
           startBlock->nodeIndex() &&
       !isStartOfParagraph(startOfInsertedContent))
@@ -1164,7 +1171,7 @@ void ReplaceSelectionCommand::doApply() {
     // block.
     // We insert a placeholder before the newly inserted content to avoid being
     // merged into the inline.
-    Node* destinationNode = destination.deepEquivalent().node();
+    Node* destinationNode = destination.deepEquivalent().deprecatedNode();
     if (m_shouldMergeEnd &&
         destinationNode != enclosingInline(destinationNode) &&
         enclosingInline(destinationNode)->nextSibling())
@@ -1188,7 +1195,7 @@ void ReplaceSelectionCommand::doApply() {
                    endOfInsertedContent.deepEquivalent());
       // Mutation events (bug 22634) triggered by inserting the <br> might have
       // removed the content we're about to move
-      if (!startOfParagraphToMove.deepEquivalent().node()->inDocument())
+      if (!startOfParagraphToMove.deepEquivalent().anchorNode()->inDocument())
         return;
     }
 
@@ -1197,11 +1204,17 @@ void ReplaceSelectionCommand::doApply() {
     // only ever used to create positions where inserted content starts/ends.
     moveParagraph(startOfParagraphToMove,
                   endOfParagraph(startOfParagraphToMove), destination);
-    m_firstNodeInserted =
-        endingSelection().visibleStart().deepEquivalent().downstream().node();
+    m_firstNodeInserted = endingSelection()
+                              .visibleStart()
+                              .deepEquivalent()
+                              .downstream()
+                              .deprecatedNode();
     if (!m_lastLeafInserted->inDocument())
-      m_lastLeafInserted =
-          endingSelection().visibleEnd().deepEquivalent().upstream().node();
+      m_lastLeafInserted = endingSelection()
+                               .visibleEnd()
+                               .deepEquivalent()
+                               .upstream()
+                               .deprecatedNode();
   }
 
   endOfInsertedContent = positionAtEndOfInsertedContent();
@@ -1214,8 +1227,8 @@ void ReplaceSelectionCommand::doApply() {
         !isEndOfParagraph(endOfInsertedContent) || next.isNull()) {
       if (!isStartOfParagraph(endOfInsertedContent)) {
         setEndingSelection(endOfInsertedContent);
-        Node* enclosingNode =
-            enclosingBlock(endOfInsertedContent.deepEquivalent().node());
+        Node* enclosingNode = enclosingBlock(
+            endOfInsertedContent.deepEquivalent().deprecatedNode());
         if (isListItem(enclosingNode)) {
           RefPtr<Node> newListItem = createListItemElement(document());
           insertNodeAfter(newListItem, enclosingNode);
@@ -1230,7 +1243,7 @@ void ReplaceSelectionCommand::doApply() {
         // Select up to the paragraph separator that was added.
         lastPositionToSelect =
             endingSelection().visibleStart().deepEquivalent();
-        updateNodesInserted(lastPositionToSelect.node());
+        updateNodesInserted(lastPositionToSelect.deprecatedNode());
       }
     } else {
       // Select up to the beginning of the next paragraph.
@@ -1261,8 +1274,10 @@ void ReplaceSelectionCommand::doApply() {
       RenderObject* renderer = m_lastLeafInserted->renderer();
       bool collapseWhiteSpace =
           !renderer || renderer->style()->collapseWhiteSpace();
-      Node* endNode =
-          positionAtEndOfInsertedContent().deepEquivalent().upstream().node();
+      Node* endNode = positionAtEndOfInsertedContent()
+                          .deepEquivalent()
+                          .upstream()
+                          .deprecatedNode();
       if (endNode->isTextNode()) {
         Text* text = static_cast<Text*>(endNode);
         insertTextIntoNode(text, text->length(),
@@ -1285,7 +1300,7 @@ void ReplaceSelectionCommand::doApply() {
       Node* startNode = positionAtStartOfInsertedContent()
                             .deepEquivalent()
                             .downstream()
-                            .node();
+                            .deprecatedNode();
       if (startNode->isTextNode()) {
         Text* text = static_cast<Text*>(startNode);
         insertTextIntoNode(text, 0,
@@ -1421,9 +1436,10 @@ Node* ReplaceSelectionCommand::insertAsListItems(PassRefPtr<Node> listElement,
   // list items and insert these nodes between them.
   if (isMiddle) {
     int textNodeOffset = insertPos.offsetInContainerNode();
-    if (insertPos.node()->isTextNode() && textNodeOffset > 0)
-      splitTextNode(static_cast<Text*>(insertPos.node()), textNodeOffset);
-    splitTreeToNode(insertPos.node(), lastNode, true);
+    if (insertPos.deprecatedNode()->isTextNode() && textNodeOffset > 0)
+      splitTextNode(static_cast<Text*>(insertPos.deprecatedNode()),
+                    textNodeOffset);
+    splitTreeToNode(insertPos.deprecatedNode(), lastNode, true);
   }
 
   while (RefPtr<Node> listItem = listElement->firstChild()) {

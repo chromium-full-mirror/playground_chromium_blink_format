@@ -486,8 +486,8 @@ static bool propertyMissingOrEqualToNone(CSSStyleDeclaration* style,
 
 static bool needInterchangeNewlineAfter(const VisiblePosition& v) {
   VisiblePosition next = v.next();
-  Node* upstreamNode = next.deepEquivalent().upstream().node();
-  Node* downstreamNode = v.deepEquivalent().downstream().node();
+  Node* upstreamNode = next.deepEquivalent().upstream().deprecatedNode();
+  Node* downstreamNode = v.deepEquivalent().downstream().deprecatedNode();
   // Add an interchange newline if a paragraph break is selected and a br won't
   // already be added to the markup to represent it.
   return isEndOfParagraph(v) && isStartOfParagraph(next) &&
@@ -657,7 +657,7 @@ String createMarkup(const Range* range,
     }
 
     accumulator.appendString(interchangeNewlineString);
-    startNode = visibleStart.next().deepEquivalent().node();
+    startNode = visibleStart.next().deepEquivalent().deprecatedNode();
 
     if (pastEnd &&
         Range::compareBoundaryPoints(startNode, 0, pastEnd, 0) >= 0) {
@@ -903,7 +903,7 @@ PassRefPtr<DocumentFragment> createFragmentFromText(Range* context,
 
   Node* styleNode = context->firstNode();
   if (!styleNode) {
-    styleNode = context->startPosition().node();
+    styleNode = context->startPosition().deprecatedNode();
     if (!styleNode)
       return 0;
   }
