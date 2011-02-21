@@ -45,45 +45,31 @@ FontPlatformData::FontPlatformData(WTF::HashTableDeletedValueType)
     : m_font(hashTableDeletedFontValue()),
       m_size(-1),
       m_scriptCache(0),
-      m_scriptFontProperties(0),
-      m_orientation(Horizontal) {}
+      m_scriptFontProperties(0) {}
 
 FontPlatformData::FontPlatformData()
-    : m_font(0),
-      m_size(0),
-      m_scriptCache(0),
-      m_scriptFontProperties(0),
-      m_orientation(Horizontal) {}
+    : m_font(0), m_size(0), m_scriptCache(0), m_scriptFontProperties(0) {}
 
-FontPlatformData::FontPlatformData(HFONT font,
-                                   float size,
-                                   FontOrientation orientation)
+FontPlatformData::FontPlatformData(HFONT font, float size)
     : m_font(RefCountedHFONT::create(font)),
       m_size(size),
       m_scriptCache(0),
-      m_scriptFontProperties(0),
-      m_orientation(orientation) {}
+      m_scriptFontProperties(0) {}
 
 // FIXME: this constructor is needed for SVG fonts but doesn't seem to do much
 FontPlatformData::FontPlatformData(float size, bool bold, bool oblique)
-    : m_font(0),
-      m_size(size),
-      m_scriptCache(0),
-      m_scriptFontProperties(0),
-      m_orientation(Horizontal) {}
+    : m_font(0), m_size(size), m_scriptCache(0), m_scriptFontProperties(0) {}
 
 FontPlatformData::FontPlatformData(const FontPlatformData& data)
     : m_font(data.m_font),
       m_size(data.m_size),
       m_scriptCache(0),
-      m_scriptFontProperties(0),
-      m_orientation(Horizontal) {}
+      m_scriptFontProperties(0) {}
 
 FontPlatformData& FontPlatformData::operator=(const FontPlatformData& data) {
   if (this != &data) {
     m_font = data.m_font;
     m_size = data.m_size;
-    m_orientation = data.m_orientation;
 
     // The following fields will get re-computed if necessary.
     ScriptFreeCache(&m_scriptCache);
