@@ -214,7 +214,6 @@ class FrameView : public ScrollView {
   void setPaintBehavior(PaintBehavior);
   PaintBehavior paintBehavior() const;
   bool isPainting() const;
-  bool hasEverPainted() const { return m_lastPaintTime; }
   void setNodeToDraw(Node*);
 
   virtual void paintOverhangAreas(GraphicsContext*,
