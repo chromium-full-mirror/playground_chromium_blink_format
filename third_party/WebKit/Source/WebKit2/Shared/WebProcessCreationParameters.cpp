@@ -32,7 +32,8 @@ namespace WebKit {
 
 WebProcessCreationParameters::WebProcessCreationParameters()
     : shouldTrackVisitedLinks(false),
-      shouldAlwaysUseComplexTextCodePath(false)
+      shouldAlwaysUseComplexTextCodePath(false),
+      defaultRequestTimeoutInterval(INT_MAX)
 #if PLATFORM(MAC)
       ,
       nsURLCacheMemoryCapacity(0),
@@ -59,6 +60,7 @@ void WebProcessCreationParameters::encode(
   encoder->encode(shouldAlwaysUseComplexTextCodePath);
   encoder->encode(languageCode);
   encoder->encode(textCheckerState);
+  encoder->encode(defaultRequestTimeoutInterval);
 #if PLATFORM(MAC)
   encoder->encode(parentProcessName);
   encoder->encode(presenterApplicationPid);
@@ -104,6 +106,8 @@ bool WebProcessCreationParameters::decode(
   if (!decoder->decode(parameters.languageCode))
     return false;
   if (!decoder->decode(parameters.textCheckerState))
+    return false;
+  if (!decoder->decode(parameters.defaultRequestTimeoutInterval))
     return false;
 
 #if PLATFORM(MAC)

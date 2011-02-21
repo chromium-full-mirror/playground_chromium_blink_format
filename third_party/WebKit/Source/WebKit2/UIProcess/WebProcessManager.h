@@ -41,6 +41,8 @@ class WebProcessManager {
 
   void contextWasDestroyed(WebContext*);
 
+  void getAllWebProcessContexts(Vector<WebContext*>&);
+
  private:
   WebProcessManager();
 

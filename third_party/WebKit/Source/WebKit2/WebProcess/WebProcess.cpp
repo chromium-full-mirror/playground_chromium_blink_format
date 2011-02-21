@@ -200,6 +200,8 @@ void WebProcess::initializeWebProcess(
     setDomainRelaxationForbiddenForURLScheme(
         parameters.urlSchemesForWhichDomainRelaxationIsForbidden[i]);
 
+  setDefaultRequestTimeoutInterval(parameters.defaultRequestTimeoutInterval);
+
   for (size_t i = 0; i < parameters.mimeTypesWithCustomRepresentation.size();
        ++i)
     m_mimeTypesWithCustomRepresentations.add(
@@ -233,6 +235,10 @@ void WebProcess::registerURLSchemeAsSecure(const String& urlScheme) const {
 void WebProcess::setDomainRelaxationForbiddenForURLScheme(
     const String& urlScheme) const {
   SecurityOrigin::setDomainRelaxationForbiddenForURLScheme(true, urlScheme);
+}
+
+void WebProcess::setDefaultRequestTimeoutInterval(double timeoutInterval) {
+  ResourceRequest::setDefaultTimeoutInterval(timeoutInterval);
 }
 
 void WebProcess::setAlwaysUsesComplexTextCodePath(bool alwaysUseComplexText) {
