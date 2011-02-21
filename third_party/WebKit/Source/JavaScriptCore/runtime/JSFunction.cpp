@@ -58,7 +58,9 @@ bool JSFunction::isHostFunctionNonInline() const {
 JSFunction::JSFunction(NonNullPassRefPtr<Structure> structure)
     : Base(structure),
       m_executable(adoptRef(new VPtrHackExecutable())),
-      m_scopeChain(NoScopeChain()) {}
+      m_scopeChain(NoScopeChain()) {
+  ASSERT(inherits(&s_info));
+}
 
 JSFunction::JSFunction(ExecState* exec,
                        JSGlobalObject* globalObject,
@@ -69,6 +71,7 @@ JSFunction::JSFunction(ExecState* exec,
     : Base(globalObject, structure),
       m_executable(thunk),
       m_scopeChain(globalObject->globalScopeChain()) {
+  ASSERT(inherits(&s_info));
   putDirect(exec->globalData(), exec->globalData().propertyNames->name,
             jsString(exec, name.isNull() ? "" : name.ustring()),
             DontDelete | ReadOnly | DontEnum);
@@ -85,6 +88,7 @@ JSFunction::JSFunction(ExecState* exec,
     : Base(globalObject, structure),
       m_executable(exec->globalData().getHostFunction(func)),
       m_scopeChain(globalObject->globalScopeChain()) {
+  ASSERT(inherits(&s_info));
   putDirect(exec->globalData(), exec->globalData().propertyNames->name,
             jsString(exec, name.isNull() ? "" : name.ustring()),
             DontDelete | ReadOnly | DontEnum);
@@ -99,6 +103,7 @@ JSFunction::JSFunction(ExecState* exec,
            scopeChainNode->globalObject->functionStructure()),
       m_executable(executable),
       m_scopeChain(scopeChainNode) {
+  ASSERT(inherits(&s_info));
   const Identifier& name =
       static_cast<FunctionExecutable*>(m_executable.get())->name();
   putDirect(exec->globalData(), exec->globalData().propertyNames->name,

@@ -34,7 +34,10 @@ namespace JSC {
 class JSZombie : public JSCell {
  public:
   JSZombie(const ClassInfo* oldInfo, Structure* structure)
-      : JSCell(structure), m_oldInfo(oldInfo) {}
+      : JSCell(structure), m_oldInfo(oldInfo) {
+    ASSERT(inherits(&s_info));
+  }
+
   virtual bool isZombie() const { return true; }
   static Structure* leakedZombieStructure();
 

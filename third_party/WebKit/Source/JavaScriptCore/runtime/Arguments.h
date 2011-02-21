@@ -165,6 +165,8 @@ ALWAYS_INLINE void Arguments::getArgumentsData(CallFrame* callFrame,
 inline Arguments::Arguments(CallFrame* callFrame)
     : JSNonFinalObject(callFrame->lexicalGlobalObject()->argumentsStructure()),
       d(adoptPtr(new ArgumentsData)) {
+  ASSERT(inherits(&s_info));
+
   JSFunction* callee;
   ptrdiff_t firstParameterIndex;
   Register* argv;
@@ -205,6 +207,7 @@ inline Arguments::Arguments(CallFrame* callFrame)
 inline Arguments::Arguments(CallFrame* callFrame, NoParametersType)
     : JSNonFinalObject(callFrame->lexicalGlobalObject()->argumentsStructure()),
       d(adoptPtr(new ArgumentsData)) {
+  ASSERT(inherits(&s_info));
   ASSERT(!asFunction(callFrame->callee())->jsExecutable()->parameterCount());
 
   unsigned numArguments = callFrame->argumentCount();

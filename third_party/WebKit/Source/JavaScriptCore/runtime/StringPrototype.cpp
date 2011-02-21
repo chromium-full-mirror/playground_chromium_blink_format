@@ -137,6 +137,8 @@ StringPrototype::StringPrototype(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  NonNullPassRefPtr<Structure> structure)
     : StringObject(exec, structure) {
+  ASSERT(inherits(&s_info));
+
   putAnonymousValue(exec->globalData(), 0, globalObject);
   // The constructor will be added later, after StringConstructor has been built
   putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,

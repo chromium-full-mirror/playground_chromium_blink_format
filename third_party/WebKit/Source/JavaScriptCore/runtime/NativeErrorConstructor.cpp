@@ -44,6 +44,8 @@ NativeErrorConstructor::NativeErrorConstructor(
                        globalObject,
                        structure,
                        Identifier(exec, nameAndMessage)) {
+  ASSERT(inherits(&s_info));
+
   NativeErrorPrototype* prototype = new (exec) NativeErrorPrototype(
       exec, globalObject, prototypeStructure, nameAndMessage, this);
 

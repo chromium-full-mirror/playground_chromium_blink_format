@@ -91,6 +91,8 @@ MathObject::MathObject(ExecState* exec,
                        JSGlobalObject* globalObject,
                        NonNullPassRefPtr<Structure> structure)
     : JSObjectWithGlobalObject(globalObject, structure) {
+  ASSERT(inherits(&s_info));
+
   putDirectWithoutTransition(exec->globalData(), Identifier(exec, "E"),
                              jsNumber(exp(1.0)),
                              DontDelete | DontEnum | ReadOnly);

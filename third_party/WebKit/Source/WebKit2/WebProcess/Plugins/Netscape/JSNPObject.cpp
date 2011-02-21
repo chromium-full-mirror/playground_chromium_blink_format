@@ -47,7 +47,8 @@ static NPIdentifier npIdentifierFromIdentifier(const Identifier& identifier) {
       IdentifierRep::get(identifier.ustring().utf8().data()));
 }
 
-const ClassInfo JSNPObject::s_info = {"NPObject", &JSObject::s_info, 0, 0};
+const ClassInfo JSNPObject::s_info = {"NPObject",
+                                      &JSObjectWithGlobalObject::s_info, 0, 0};
 
 JSNPObject::JSNPObject(JSGlobalObject* globalObject,
                        NPRuntimeObjectMap* objectMap,

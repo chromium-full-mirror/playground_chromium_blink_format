@@ -51,7 +51,9 @@ JSCallbackFunction::JSCallbackFunction(ExecState* exec,
                        globalObject,
                        globalObject->callbackFunctionStructure(),
                        name),
-      m_callback(callback) {}
+      m_callback(callback) {
+  ASSERT(inherits(&s_info));
+}
 
 EncodedJSValue JSCallbackFunction::call(ExecState* exec) {
   JSContextRef execRef = toRef(exec);

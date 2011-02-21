@@ -43,7 +43,9 @@ JSActivation::JSActivation(
     CallFrame* callFrame,
     NonNullPassRefPtr<FunctionExecutable> functionExecutable)
     : Base(callFrame->globalData().activationStructure,
-           new JSActivationData(functionExecutable, callFrame->registers())) {}
+           new JSActivationData(functionExecutable, callFrame->registers())) {
+  ASSERT(inherits(&s_info));
+}
 
 JSActivation::~JSActivation() {
   delete d();

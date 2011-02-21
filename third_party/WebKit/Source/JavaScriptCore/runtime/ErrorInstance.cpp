@@ -30,6 +30,7 @@ const ClassInfo ErrorInstance::s_info = {"Error", &JSNonFinalObject::s_info, 0,
 ErrorInstance::ErrorInstance(JSGlobalData* globalData,
                              NonNullPassRefPtr<Structure> structure)
     : JSNonFinalObject(structure), m_appendSourceToMessage(false) {
+  ASSERT(inherits(&s_info));
   putDirect(*globalData, globalData->propertyNames->message,
             jsString(globalData, ""));
 }
@@ -38,6 +39,7 @@ ErrorInstance::ErrorInstance(JSGlobalData* globalData,
                              NonNullPassRefPtr<Structure> structure,
                              const UString& message)
     : JSNonFinalObject(structure), m_appendSourceToMessage(false) {
+  ASSERT(inherits(&s_info));
   putDirect(*globalData, globalData->propertyNames->message,
             jsString(globalData, message));
 }

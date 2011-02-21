@@ -41,7 +41,7 @@ using namespace JSC;
 namespace WebCore {
 
 const ClassInfo JSDOMGlobalObject::s_info = {"DOMGlobalObject",
-                                             &JSC::JSObject::s_info, 0, 0};
+                                             &JSGlobalObject::s_info, 0, 0};
 
 JSDOMGlobalObject::JSDOMGlobalObject(
     NonNullPassRefPtr<Structure> structure,
