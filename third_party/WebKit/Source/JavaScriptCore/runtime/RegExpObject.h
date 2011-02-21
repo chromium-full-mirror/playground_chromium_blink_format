@@ -78,7 +78,7 @@ class RegExpObject : public JSObjectWithGlobalObject {
     RefPtr<RegExp> regExp;
     double lastIndex;
   };
-#if PLATFORM(WIN) || PLATFORM(QT)
+#if COMPILER(MSVC)
   friend void WTF::deleteOwnedPtr<RegExpObjectData>(RegExpObjectData*);
 #endif
   OwnPtr<RegExpObjectData> d;
