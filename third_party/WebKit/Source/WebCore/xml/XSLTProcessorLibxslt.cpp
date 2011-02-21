@@ -41,6 +41,7 @@
 #include "XSLTUnicodeSort.h"
 #include "markup.h"
 #include <libxslt/imports.h>
+#include <libxslt/security.h>
 #include <libxslt/variables.h>
 #include <libxslt/xsltutils.h>
 #include <wtf/Assertions.h>
@@ -94,6 +95,32 @@ SOFT_LINK(libxslt,
           xsltStylesheetPtr,
           (xsltStylesheetPtr style),
           (style))
+SOFT_LINK(libxslt, xsltNewSecurityPrefs, xsltSecurityPrefsPtr, (), ())
+SOFT_LINK(libxslt,
+          xsltFreeSecurityPrefs,
+          void,
+          (xsltSecurityPrefsPtr sec),
+          (sec))
+SOFT_LINK(libxslt,
+          xsltSetSecurityPrefs,
+          int,
+          (xsltSecurityPrefsPtr sec,
+           xsltSecurityOption option,
+           xsltSecurityCheck func),
+          (sec, option, func))
+SOFT_LINK(libxslt,
+          xsltSetCtxtSecurityPrefs,
+          int,
+          (xsltSecurityPrefsPtr sec, xsltTransformContextPtr ctxt),
+          (sec, ctxt))
+SOFT_LINK(libxslt,
+          xsltSecurityForbid,
+          int,
+          (xsltSecurityPrefsPtr sec,
+           xsltTransformContextPtr ctxt,
+           const char* value),
+          (sec, ctxt, value))
+
 #endif
 
 namespace WebCore {
@@ -378,6 +405,20 @@ bool XSLTProcessor::transformToString(Node* sourceNode,
         xsltNewTransformContext(sheet, sourceDoc);
     registerXSLTExtensions(transformContext);
 
+    xsltSecurityPrefsPtr securityPrefs = xsltNewSecurityPrefs();
+    // Read permissions are checked by docLoaderFunc.
+    if (0 != xsltSetSecurityPrefs(securityPrefs, XSLT_SECPREF_WRITE_FILE,
+                                  xsltSecurityForbid))
+      CRASH();
+    if (0 != xsltSetSecurityPrefs(securityPrefs, XSLT_SECPREF_CREATE_DIRECTORY,
+                                  xsltSecurityForbid))
+      CRASH();
+    if (0 != xsltSetSecurityPrefs(securityPrefs, XSLT_SECPREF_WRITE_NETWORK,
+                                  xsltSecurityForbid))
+      CRASH();
+    if (0 != xsltSetCtxtSecurityPrefs(securityPrefs, transformContext))
+      CRASH();
+
     // <http://bugs.webkit.org/show_bug.cgi?id=16077>: XSLT processor <xsl:sort>
     // algorithm only compares by code point.
     xsltSetCtxtSortFunc(transformContext, xsltUnicodeSortFunction);
@@ -394,6 +435,7 @@ bool XSLTProcessor::transformToString(Node* sourceNode,
         xsltApplyStylesheetUser(sheet, sourceDoc, 0, 0, 0, transformContext);
 
     xsltFreeTransformContext(transformContext);
+    xsltFreeSecurityPrefs(securityPrefs);
     freeXsltParamArray(params);
 
     if (shouldFreeSourceDoc)
