@@ -104,6 +104,9 @@ CFArrayRef wkCFURLRequestCopyHTTPRequestBodyParts(CFURLRequestRef);
 void wkCFURLRequestSetHTTPRequestBodyParts(CFMutableURLRequestRef,
                                            CFArrayRef bodyParts);
 
+CFArrayRef wkCFURLCacheCopyAllHostNamesInPersistentStore();
+void wkCFURLCacheDeleteHostNamesInPersistentStore(CFArrayRef hostNames);
+
 unsigned wkInitializeMaximumHTTPConnectionCountPerHost(
     unsigned preferredConnectionCount);
 
