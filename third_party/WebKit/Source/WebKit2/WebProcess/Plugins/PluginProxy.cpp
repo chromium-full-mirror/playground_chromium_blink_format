@@ -122,6 +122,8 @@ void PluginProxy::destroy() {
       Messages::WebProcessConnection::DestroyPlugin::Reply(), 0);
 
   m_isStarted = false;
+  m_pluginController = 0;
+
   m_connection->removePluginProxy(this);
 }
 
