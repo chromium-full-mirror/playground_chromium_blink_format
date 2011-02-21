@@ -31,7 +31,6 @@
 #include "JSStringBuilder.h"
 #include "JSValue.h"
 #include "ObjectPrototype.h"
-#include "PrototypeFunction.h"
 #include "RegExpObject.h"
 #include "RegExp.h"
 #include "RegExpCache.h"
@@ -52,29 +51,29 @@ static EncodedJSValue JSC_HOST_CALL regExpProtoFuncToString(ExecState*);
 RegExpPrototype::RegExpPrototype(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  NonNullPassRefPtr<Structure> structure,
-                                 Structure* prototypeFunctionStructure)
+                                 Structure* functionStructure)
     : RegExpObject(globalObject,
                    structure,
                    RegExp::create(&exec->globalData(), "", "")) {
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, globalObject, prototypeFunctionStructure, 0,
-                exec->propertyNames().compile, regExpProtoFuncCompile),
+      exec, new (exec) JSFunction(exec, globalObject, functionStructure, 0,
+                                  exec->propertyNames().compile,
+                                  regExpProtoFuncCompile),
       DontEnum);
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, globalObject, prototypeFunctionStructure, 0,
-                exec->propertyNames().exec, regExpProtoFuncExec),
+      exec,
+      new (exec) JSFunction(exec, globalObject, functionStructure, 0,
+                            exec->propertyNames().exec, regExpProtoFuncExec),
       DontEnum);
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, globalObject, prototypeFunctionStructure, 0,
-                exec->propertyNames().test, regExpProtoFuncTest),
+      exec,
+      new (exec) JSFunction(exec, globalObject, functionStructure, 0,
+                            exec->propertyNames().test, regExpProtoFuncTest),
       DontEnum);
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, globalObject, prototypeFunctionStructure, 0,
-                exec->propertyNames().toString, regExpProtoFuncToString),
+      exec, new (exec) JSFunction(exec, globalObject, functionStructure, 0,
+                                  exec->propertyNames().toString,
+                                  regExpProtoFuncToString),
       DontEnum);
 }
 

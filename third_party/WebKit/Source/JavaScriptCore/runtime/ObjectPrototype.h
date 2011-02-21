@@ -31,7 +31,7 @@ class ObjectPrototype : public JSNonFinalObject {
   ObjectPrototype(ExecState*,
                   JSGlobalObject*,
                   NonNullPassRefPtr<Structure>,
-                  Structure* prototypeFunctionStructure);
+                  Structure* functionStructure);
 
  private:
   virtual void put(ExecState*, const Identifier&, JSValue, PutPropertySlot&);

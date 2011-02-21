@@ -31,7 +31,7 @@ class BooleanPrototype : public BooleanObject {
   BooleanPrototype(ExecState*,
                    JSGlobalObject*,
                    NonNullPassRefPtr<Structure>,
-                   Structure* prototypeFunctionStructure);
+                   Structure* functionStructure);
 };
 
 }  // namespace JSC

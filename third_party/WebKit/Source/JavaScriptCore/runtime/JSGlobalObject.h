@@ -26,7 +26,6 @@
 #include "JSGlobalData.h"
 #include "JSVariableObject.h"
 #include "JSWeakObjectMapRefInternal.h"
-#include "NativeFunctionWrapper.h"
 #include "NumberPrototype.h"
 #include "StringPrototype.h"
 #include <wtf/HashSet.h>
@@ -42,7 +41,6 @@ class Debugger;
 class ErrorConstructor;
 class FunctionPrototype;
 class GlobalCodeBlock;
-class GlobalEvalFunction;
 class NativeErrorConstructor;
 class ProgramCodeBlock;
 class RegExpConstructor;
@@ -96,9 +94,9 @@ class JSGlobalObject : public JSVariableObject {
     WriteBarrier<NativeErrorConstructor> typeErrorConstructor;
     WriteBarrier<NativeErrorConstructor> URIErrorConstructor;
 
-    WriteBarrier<GlobalEvalFunction> evalFunction;
-    WriteBarrier<NativeFunctionWrapper> callFunction;
-    WriteBarrier<NativeFunctionWrapper> applyFunction;
+    WriteBarrier<JSFunction> evalFunction;
+    WriteBarrier<JSFunction> callFunction;
+    WriteBarrier<JSFunction> applyFunction;
 
     WriteBarrier<ObjectPrototype> objectPrototype;
     WriteBarrier<FunctionPrototype> functionPrototype;
@@ -122,7 +120,6 @@ class JSGlobalObject : public JSVariableObject {
     RefPtr<Structure> errorStructure;
     RefPtr<Structure> functionStructure;
     RefPtr<Structure> numberObjectStructure;
-    RefPtr<Structure> prototypeFunctionStructure;
     RefPtr<Structure> regExpMatchesArrayStructure;
     RefPtr<Structure> regExpStructure;
     RefPtr<Structure> stringObjectStructure;
@@ -223,7 +220,7 @@ class JSGlobalObject : public JSVariableObject {
     return d()->URIErrorConstructor.get();
   }
 
-  GlobalEvalFunction* evalFunction() const { return d()->evalFunction.get(); }
+  JSFunction* evalFunction() const { return d()->evalFunction.get(); }
 
   ObjectPrototype* objectPrototype() const {
     return d()->objectPrototype.get();
@@ -272,9 +269,6 @@ class JSGlobalObject : public JSVariableObject {
   Structure* functionStructure() const { return d()->functionStructure.get(); }
   Structure* numberObjectStructure() const {
     return d()->numberObjectStructure.get();
-  }
-  Structure* prototypeFunctionStructure() const {
-    return d()->prototypeFunctionStructure.get();
   }
   Structure* internalFunctionStructure() const {
     return d()->internalFunctionStructure.get();

@@ -27,7 +27,6 @@
 #include "JSFunction.h"
 #include "JSString.h"
 #include "ObjectPrototype.h"
-#include "PrototypeFunction.h"
 
 namespace JSC {
 
@@ -42,19 +41,19 @@ static EncodedJSValue JSC_HOST_CALL booleanProtoFuncValueOf(ExecState*);
 BooleanPrototype::BooleanPrototype(ExecState* exec,
                                    JSGlobalObject* globalObject,
                                    NonNullPassRefPtr<Structure> structure,
-                                   Structure* prototypeFunctionStructure)
+                                   Structure* functionStructure)
     : BooleanObject(exec->globalData(), structure) {
   setInternalValue(exec->globalData(), jsBoolean(false));
 
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, globalObject, prototypeFunctionStructure, 0,
-                exec->propertyNames().toString, booleanProtoFuncToString),
+      exec, new (exec) JSFunction(exec, globalObject, functionStructure, 0,
+                                  exec->propertyNames().toString,
+                                  booleanProtoFuncToString),
       DontEnum);
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, globalObject, prototypeFunctionStructure, 0,
-                exec->propertyNames().valueOf, booleanProtoFuncValueOf),
+      exec, new (exec) JSFunction(exec, globalObject, functionStructure, 0,
+                                  exec->propertyNames().valueOf,
+                                  booleanProtoFuncValueOf),
       DontEnum);
 }
 

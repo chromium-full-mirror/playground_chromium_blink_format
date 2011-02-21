@@ -42,30 +42,28 @@ static JSValue nonCachingStaticBackFunctionGetter(
     ExecState* exec,
     JSValue,
     const Identifier& propertyName) {
-  return new (exec) NativeFunctionWrapper(
-      exec, exec->lexicalGlobalObject(),
-      exec->lexicalGlobalObject()->prototypeFunctionStructure(), 0,
-      propertyName, jsHistoryPrototypeFunctionBack);
+  return new (exec) JSFunction(exec, exec->lexicalGlobalObject(),
+                               exec->lexicalGlobalObject()->functionStructure(),
+                               0, propertyName, jsHistoryPrototypeFunctionBack);
 }
 
 static JSValue nonCachingStaticForwardFunctionGetter(
     ExecState* exec,
     JSValue,
     const Identifier& propertyName) {
-  return new (exec) NativeFunctionWrapper(
-      exec, exec->lexicalGlobalObject(),
-      exec->lexicalGlobalObject()->prototypeFunctionStructure(), 0,
-      propertyName, jsHistoryPrototypeFunctionForward);
+  return new (exec)
+      JSFunction(exec, exec->lexicalGlobalObject(),
+                 exec->lexicalGlobalObject()->functionStructure(), 0,
+                 propertyName, jsHistoryPrototypeFunctionForward);
 }
 
 static JSValue nonCachingStaticGoFunctionGetter(
     ExecState* exec,
     JSValue,
     const Identifier& propertyName) {
-  return new (exec) NativeFunctionWrapper(
-      exec, exec->lexicalGlobalObject(),
-      exec->lexicalGlobalObject()->prototypeFunctionStructure(), 1,
-      propertyName, jsHistoryPrototypeFunctionGo);
+  return new (exec) JSFunction(exec, exec->lexicalGlobalObject(),
+                               exec->lexicalGlobalObject()->functionStructure(),
+                               1, propertyName, jsHistoryPrototypeFunctionGo);
 }
 
 bool JSHistory::getOwnPropertySlotDelegate(ExecState* exec,

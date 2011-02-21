@@ -46,7 +46,6 @@
 #include "ErrorPrototype.h"
 #include "FunctionConstructor.h"
 #include "FunctionPrototype.h"
-#include "GlobalEvalFunction.h"
 #include "JSFunction.h"
 #include "JSGlobalObjectFunctions.h"
 #include "JSLock.h"
@@ -193,29 +192,26 @@ void JSGlobalObject::reset(JSValue prototype) {
           exec, this, FunctionPrototype::createStructure(
                           jsNull())));  // The real prototype will be set once
                                         // ObjectPrototype is created.
-  d()->prototypeFunctionStructure =
-      NativeFunctionWrapper::createStructure(d()->functionPrototype.get());
+  d()->functionStructure =
+      JSFunction::createStructure(d()->functionPrototype.get());
   d()->internalFunctionStructure =
       InternalFunction::createStructure(d()->functionPrototype.get());
-  NativeFunctionWrapper* callFunction = 0;
-  NativeFunctionWrapper* applyFunction = 0;
+  JSFunction* callFunction = 0;
+  JSFunction* applyFunction = 0;
   d()->functionPrototype->addFunctionProperties(
-      exec, this, d()->prototypeFunctionStructure.get(), &callFunction,
-      &applyFunction);
+      exec, this, d()->functionStructure.get(), &callFunction, &applyFunction);
   d()->callFunction.set(exec->globalData(), this, callFunction);
   d()->applyFunction.set(exec->globalData(), this, applyFunction);
   d()->objectPrototype.set(
       exec->globalData(), this,
       new (exec) ObjectPrototype(exec, this,
                                  ObjectPrototype::createStructure(jsNull()),
-                                 d()->prototypeFunctionStructure.get()));
+                                 d()->functionStructure.get()));
   d()->functionPrototype->structure()->setPrototypeWithoutTransition(
       d()->objectPrototype.get());
 
   d()->emptyObjectStructure = d()->objectPrototype->inheritorID();
 
-  d()->functionStructure =
-      JSFunction::createStructure(d()->functionPrototype.get());
   d()->callbackFunctionStructure =
       JSCallbackFunction::createStructure(d()->functionPrototype.get());
   d()->argumentsStructure =
@@ -245,7 +241,7 @@ void JSGlobalObject::reset(JSValue prototype) {
       exec->globalData(), this,
       new (exec) BooleanPrototype(exec, this, BooleanPrototype::createStructure(
                                                   d()->objectPrototype.get()),
-                                  d()->prototypeFunctionStructure.get()));
+                                  d()->functionStructure.get()));
   d()->booleanObjectStructure =
       BooleanObject::createStructure(d()->booleanPrototype.get());
 
@@ -253,7 +249,7 @@ void JSGlobalObject::reset(JSValue prototype) {
       exec->globalData(), this,
       new (exec) NumberPrototype(exec, this, NumberPrototype::createStructure(
                                                  d()->objectPrototype.get()),
-                                 d()->prototypeFunctionStructure.get()));
+                                 d()->functionStructure.get()));
   d()->numberObjectStructure =
       NumberObject::createStructure(d()->numberPrototype.get());
 
@@ -267,7 +263,7 @@ void JSGlobalObject::reset(JSValue prototype) {
       exec->globalData(), this,
       new (exec) RegExpPrototype(exec, this, RegExpPrototype::createStructure(
                                                  d()->objectPrototype.get()),
-                                 d()->prototypeFunctionStructure.get()));
+                                 d()->functionStructure.get()));
   d()->regExpStructure =
       RegExpObject::createStructure(d()->regExpPrototype.get());
 
@@ -276,7 +272,7 @@ void JSGlobalObject::reset(JSValue prototype) {
 
   ErrorPrototype* errorPrototype = new (exec) ErrorPrototype(
       exec, this, ErrorPrototype::createStructure(d()->objectPrototype.get()),
-      d()->prototypeFunctionStructure.get());
+      d()->functionStructure.get());
   d()->errorStructure = ErrorInstance::createStructure(errorPrototype);
 
   // Constructors
@@ -284,7 +280,7 @@ void JSGlobalObject::reset(JSValue prototype) {
   JSCell* objectConstructor = new (exec) ObjectConstructor(
       exec, this,
       ObjectConstructor::createStructure(d()->functionPrototype.get()),
-      d()->objectPrototype.get(), d()->prototypeFunctionStructure.get());
+      d()->objectPrototype.get(), d()->functionStructure.get());
   JSCell* functionConstructor = new (exec) FunctionConstructor(
       exec, this,
       FunctionConstructor::createStructure(d()->functionPrototype.get()),
@@ -292,11 +288,11 @@ void JSGlobalObject::reset(JSValue prototype) {
   JSCell* arrayConstructor = new (exec) ArrayConstructor(
       exec, this,
       ArrayConstructor::createStructure(d()->functionPrototype.get()),
-      d()->arrayPrototype.get(), d()->prototypeFunctionStructure.get());
+      d()->arrayPrototype.get(), d()->functionStructure.get());
   JSCell* stringConstructor = new (exec) StringConstructor(
       exec, this,
       StringConstructor::createStructure(d()->functionPrototype.get()),
-      d()->prototypeFunctionStructure.get(), d()->stringPrototype.get());
+      d()->functionStructure.get(), d()->stringPrototype.get());
   JSCell* booleanConstructor = new (exec) BooleanConstructor(
       exec, this,
       BooleanConstructor::createStructure(d()->functionPrototype.get()),
@@ -308,7 +304,7 @@ void JSGlobalObject::reset(JSValue prototype) {
   JSCell* dateConstructor = new (exec) DateConstructor(
       exec, this,
       DateConstructor::createStructure(d()->functionPrototype.get()),
-      d()->prototypeFunctionStructure.get(), d()->datePrototype.get());
+      d()->functionStructure.get(), d()->datePrototype.get());
 
   d()->regExpConstructor.set(exec->globalData(), this,
                              new (exec) RegExpConstructor(
@@ -458,68 +454,62 @@ void JSGlobalObject::reset(JSValue prototype) {
 
   d()->evalFunction.set(
       exec->globalData(), this,
-      new (exec) GlobalEvalFunction(
-          exec, this,
-          GlobalEvalFunction::createStructure(d()->functionPrototype.get()), 1,
-          exec->propertyNames().eval, globalFuncEval, this));
+      new (exec) JSFunction(exec, this, d()->functionStructure.get(), 1,
+                            exec->propertyNames().eval, globalFuncEval));
   putDirectFunctionWithoutTransition(exec, d()->evalFunction.get(), DontEnum);
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, this, d()->prototypeFunctionStructure.get(), 2,
-                Identifier(exec, "parseInt"), globalFuncParseInt),
+      exec,
+      new (exec) JSFunction(exec, this, d()->functionStructure.get(), 2,
+                            Identifier(exec, "parseInt"), globalFuncParseInt),
       DontEnum);
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, this, d()->prototypeFunctionStructure.get(), 1,
-                Identifier(exec, "parseFloat"), globalFuncParseFloat),
+      exec, new (exec) JSFunction(exec, this, d()->functionStructure.get(), 1,
+                                  Identifier(exec, "parseFloat"),
+                                  globalFuncParseFloat),
       DontEnum);
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, this, d()->prototypeFunctionStructure.get(), 1,
-                Identifier(exec, "isNaN"), globalFuncIsNaN),
-      DontEnum);
-  putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, this, d()->prototypeFunctionStructure.get(), 1,
-                Identifier(exec, "isFinite"), globalFuncIsFinite),
-      DontEnum);
-  putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, this, d()->prototypeFunctionStructure.get(), 1,
-                Identifier(exec, "escape"), globalFuncEscape),
-      DontEnum);
-  putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, this, d()->prototypeFunctionStructure.get(), 1,
-                Identifier(exec, "unescape"), globalFuncUnescape),
-      DontEnum);
-  putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, this, d()->prototypeFunctionStructure.get(), 1,
-                Identifier(exec, "decodeURI"), globalFuncDecodeURI),
+      exec, new (exec) JSFunction(exec, this, d()->functionStructure.get(), 1,
+                                  Identifier(exec, "isNaN"), globalFuncIsNaN),
       DontEnum);
   putDirectFunctionWithoutTransition(
       exec,
-      new (exec) NativeFunctionWrapper(
-          exec, this, d()->prototypeFunctionStructure.get(), 1,
-          Identifier(exec, "decodeURIComponent"), globalFuncDecodeURIComponent),
+      new (exec) JSFunction(exec, this, d()->functionStructure.get(), 1,
+                            Identifier(exec, "isFinite"), globalFuncIsFinite),
       DontEnum);
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, this, d()->prototypeFunctionStructure.get(), 1,
-                Identifier(exec, "encodeURI"), globalFuncEncodeURI),
+      exec, new (exec) JSFunction(exec, this, d()->functionStructure.get(), 1,
+                                  Identifier(exec, "escape"), globalFuncEscape),
       DontEnum);
   putDirectFunctionWithoutTransition(
       exec,
-      new (exec) NativeFunctionWrapper(
-          exec, this, d()->prototypeFunctionStructure.get(), 1,
-          Identifier(exec, "encodeURIComponent"), globalFuncEncodeURIComponent),
+      new (exec) JSFunction(exec, this, d()->functionStructure.get(), 1,
+                            Identifier(exec, "unescape"), globalFuncUnescape),
+      DontEnum);
+  putDirectFunctionWithoutTransition(
+      exec,
+      new (exec) JSFunction(exec, this, d()->functionStructure.get(), 1,
+                            Identifier(exec, "decodeURI"), globalFuncDecodeURI),
+      DontEnum);
+  putDirectFunctionWithoutTransition(
+      exec, new (exec) JSFunction(exec, this, d()->functionStructure.get(), 1,
+                                  Identifier(exec, "decodeURIComponent"),
+                                  globalFuncDecodeURIComponent),
+      DontEnum);
+  putDirectFunctionWithoutTransition(
+      exec,
+      new (exec) JSFunction(exec, this, d()->functionStructure.get(), 1,
+                            Identifier(exec, "encodeURI"), globalFuncEncodeURI),
+      DontEnum);
+  putDirectFunctionWithoutTransition(
+      exec, new (exec) JSFunction(exec, this, d()->functionStructure.get(), 1,
+                                  Identifier(exec, "encodeURIComponent"),
+                                  globalFuncEncodeURIComponent),
       DontEnum);
 #ifndef NDEBUG
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, this, d()->prototypeFunctionStructure.get(), 1,
-                Identifier(exec, "jscprint"), globalFuncJSCPrint),
+      exec,
+      new (exec) JSFunction(exec, this, d()->functionStructure.get(), 1,
+                            Identifier(exec, "jscprint"), globalFuncJSCPrint),
       DontEnum);
 #endif
 
@@ -575,7 +565,6 @@ void JSGlobalObject::markChildren(MarkStack& markStack) {
   markIfNeeded(markStack, d()->errorStructure);
   markIfNeeded(markStack, d()->functionStructure);
   markIfNeeded(markStack, d()->numberObjectStructure);
-  markIfNeeded(markStack, d()->prototypeFunctionStructure);
   markIfNeeded(markStack, d()->regExpMatchesArrayStructure);
   markIfNeeded(markStack, d()->regExpStructure);
   markIfNeeded(markStack, d()->stringObjectStructure);

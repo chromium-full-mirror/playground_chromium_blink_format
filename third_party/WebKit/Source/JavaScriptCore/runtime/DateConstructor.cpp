@@ -30,7 +30,6 @@
 #include "JSString.h"
 #include "JSStringBuilder.h"
 #include "ObjectPrototype.h"
-#include "PrototypeFunction.h"
 #include <math.h>
 #include <time.h>
 #include <wtf/DateMath.h>
@@ -61,7 +60,7 @@ static EncodedJSValue JSC_HOST_CALL dateUTC(ExecState*);
 DateConstructor::DateConstructor(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  NonNullPassRefPtr<Structure> structure,
-                                 Structure* prototypeFunctionStructure,
+                                 Structure* functionStructure,
                                  DatePrototype* datePrototype)
     : InternalFunction(
           &exec->globalData(),
@@ -73,19 +72,16 @@ DateConstructor::DateConstructor(ExecState* exec,
                              DontEnum | DontDelete | ReadOnly);
 
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, globalObject, prototypeFunctionStructure, 1,
-                exec->propertyNames().parse, dateParse),
+      exec, new (exec) JSFunction(exec, globalObject, functionStructure, 1,
+                                  exec->propertyNames().parse, dateParse),
       DontEnum);
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, globalObject, prototypeFunctionStructure, 7,
-                exec->propertyNames().UTC, dateUTC),
+      exec, new (exec) JSFunction(exec, globalObject, functionStructure, 7,
+                                  exec->propertyNames().UTC, dateUTC),
       DontEnum);
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, globalObject, prototypeFunctionStructure, 0,
-                exec->propertyNames().now, dateNow),
+      exec, new (exec) JSFunction(exec, globalObject, functionStructure, 0,
+                                  exec->propertyNames().now, dateNow),
       DontEnum);
 
   putDirectWithoutTransition(exec->globalData(), exec->propertyNames().length,

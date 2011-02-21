@@ -31,7 +31,7 @@ class NumberPrototype : public NumberObject {
   NumberPrototype(ExecState*,
                   JSGlobalObject*,
                   NonNullPassRefPtr<Structure>,
-                  Structure* prototypeFunctionStructure);
+                  Structure* functionStructure);
 };
 
 }  // namespace JSC

@@ -34,7 +34,7 @@ class ObjectConstructor : public InternalFunction {
                     JSGlobalObject*,
                     NonNullPassRefPtr<Structure>,
                     ObjectPrototype*,
-                    Structure* prototypeFunctionStructure);
+                    Structure* functionStructure);
 
  private:
   virtual ConstructType getConstructData(ConstructData&);

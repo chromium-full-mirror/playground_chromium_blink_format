@@ -27,7 +27,6 @@
 #include "JSFunction.h"
 #include "JSGlobalObject.h"
 #include "StringPrototype.h"
-#include "PrototypeFunction.h"
 
 namespace JSC {
 
@@ -52,7 +51,7 @@ ASSERT_CLASS_FITS_IN_CELL(StringConstructor);
 StringConstructor::StringConstructor(ExecState* exec,
                                      JSGlobalObject* globalObject,
                                      NonNullPassRefPtr<Structure> structure,
-                                     Structure* prototypeFunctionStructure,
+                                     Structure* functionStructure,
                                      StringPrototype* stringPrototype)
     : InternalFunction(
           &exec->globalData(),
@@ -67,17 +66,17 @@ StringConstructor::StringConstructor(ExecState* exec,
 // ECMA 15.5.3.2 fromCharCode()
 #if ENABLE(JIT) && ENABLE(JIT_OPTIMIZE_NATIVE_CALL)
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, globalObject, prototypeFunctionStructure, 1,
-                exec->propertyNames().fromCharCode,
-                exec->globalData().getHostFunction(stringFromCharCode,
-                                                   fromCharCodeThunkGenerator)),
+      exec, new (exec)
+                JSFunction(exec, globalObject, functionStructure, 1,
+                           exec->propertyNames().fromCharCode,
+                           exec->globalData().getHostFunction(
+                               stringFromCharCode, fromCharCodeThunkGenerator)),
       DontEnum);
 #else
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, globalObject, prototypeFunctionStructure, 1,
-                exec->propertyNames().fromCharCode, stringFromCharCode),
+      exec, new (exec) JSFunction(exec, globalObject, functionStructure, 1,
+                                  exec->propertyNames().fromCharCode,
+                                  stringFromCharCode),
       DontEnum);
 #endif
   // no. of arguments for constructor

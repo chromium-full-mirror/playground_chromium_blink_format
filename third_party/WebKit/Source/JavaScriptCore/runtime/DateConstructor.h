@@ -33,7 +33,7 @@ class DateConstructor : public InternalFunction {
   DateConstructor(ExecState*,
                   JSGlobalObject*,
                   NonNullPassRefPtr<Structure>,
-                  Structure* prototypeFunctionStructure,
+                  Structure* functionStructure,
                   DatePrototype*);
 
  private:

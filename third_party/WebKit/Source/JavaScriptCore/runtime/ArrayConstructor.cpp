@@ -30,7 +30,6 @@
 #include "JSArray.h"
 #include "JSFunction.h"
 #include "Lookup.h"
-#include "PrototypeFunction.h"
 
 namespace JSC {
 
@@ -42,7 +41,7 @@ ArrayConstructor::ArrayConstructor(ExecState* exec,
                                    JSGlobalObject* globalObject,
                                    NonNullPassRefPtr<Structure> structure,
                                    ArrayPrototype* arrayPrototype,
-                                   Structure* prototypeFunctionStructure)
+                                   Structure* functionStructure)
     : InternalFunction(
           &exec->globalData(),
           globalObject,
@@ -59,9 +58,9 @@ ArrayConstructor::ArrayConstructor(ExecState* exec,
 
   // ES5
   putDirectFunctionWithoutTransition(
-      exec, new (exec) NativeFunctionWrapper(
-                exec, globalObject, prototypeFunctionStructure, 1,
-                exec->propertyNames().isArray, arrayConstructorIsArray),
+      exec, new (exec) JSFunction(exec, globalObject, functionStructure, 1,
+                                  exec->propertyNames().isArray,
+                                  arrayConstructorIsArray),
       DontEnum);
 }
 

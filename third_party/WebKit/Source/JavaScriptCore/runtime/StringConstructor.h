@@ -33,7 +33,7 @@ class StringConstructor : public InternalFunction {
   StringConstructor(ExecState*,
                     JSGlobalObject*,
                     NonNullPassRefPtr<Structure>,
-                    Structure* prototypeFunctionStructure,
+                    Structure* functionStructure,
                     StringPrototype*);
 
   virtual ConstructType getConstructData(ConstructData&);

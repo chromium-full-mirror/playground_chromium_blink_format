@@ -297,6 +297,11 @@ PassRefPtr<NativeExecutable> JSGlobalData::getHostFunction(
     ThunkGenerator generator) {
   return jitStubs->hostFunctionStub(this, function, generator);
 }
+#else
+PassRefPtr<NativeExecutable> JSGlobalData::getHostFunction(
+    NativeFunction function) {
+  return NativeExecutable::create(function, callHostFunctionAsConstructor);
+}
 #endif
 
 JSGlobalData::ClientData::~ClientData() {}

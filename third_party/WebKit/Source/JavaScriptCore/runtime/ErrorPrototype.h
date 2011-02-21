@@ -33,7 +33,7 @@ class ErrorPrototype : public ErrorInstance {
   ErrorPrototype(ExecState*,
                  JSGlobalObject*,
                  NonNullPassRefPtr<Structure>,
-                 Structure* prototypeFunctionStructure);
+                 Structure* functionStructure);
 };
 
 }  // namespace JSC

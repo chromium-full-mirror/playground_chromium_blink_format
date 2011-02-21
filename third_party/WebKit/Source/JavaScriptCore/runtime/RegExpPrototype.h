@@ -32,7 +32,7 @@ class RegExpPrototype : public RegExpObject {
   RegExpPrototype(ExecState*,
                   JSGlobalObject*,
                   NonNullPassRefPtr<Structure>,
-                  Structure* prototypeFunctionStructure);
+                  Structure* functionStructure);
 };
 
 }  // namespace JSC

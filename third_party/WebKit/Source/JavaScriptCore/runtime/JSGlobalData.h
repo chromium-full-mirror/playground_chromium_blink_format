@@ -63,6 +63,7 @@ class Interpreter;
 class JSGlobalObject;
 class JSObject;
 class Lexer;
+class NativeExecutable;
 class Parser;
 class RegExpCache;
 class Stringifier;
@@ -195,10 +196,10 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   MacroAssemblerCodePtr getCTIStub(ThunkGenerator generator) {
     return jitStubs->ctiStub(this, generator);
   }
-  PassRefPtr<NativeExecutable> getHostFunction(NativeFunction function);
-  PassRefPtr<NativeExecutable> getHostFunction(NativeFunction function,
-                                               ThunkGenerator generator);
+  PassRefPtr<NativeExecutable> getHostFunction(NativeFunction, ThunkGenerator);
 #endif
+  PassRefPtr<NativeExecutable> getHostFunction(NativeFunction);
+
   TimeoutChecker timeoutChecker;
   Terminator terminator;
   Heap heap;
