@@ -137,6 +137,7 @@ void DrawingAreaProxyImpl::detachCompositingContext() {
 
 void DrawingAreaProxyImpl::update(uint64_t stateID,
                                   const UpdateInfo& updateInfo) {
+  ASSERT_ARG(stateID, stateID <= m_currentStateID);
   if (stateID < m_currentStateID)
     return;
 
@@ -184,6 +185,7 @@ void DrawingAreaProxyImpl::didUpdateState(
 void DrawingAreaProxyImpl::enterAcceleratedCompositingMode(
     uint64_t stateID,
     const LayerTreeContext& layerTreeContext) {
+  ASSERT_ARG(stateID, stateID <= m_currentStateID);
   if (stateID < m_currentStateID)
     return;
 
@@ -193,6 +195,7 @@ void DrawingAreaProxyImpl::enterAcceleratedCompositingMode(
 void DrawingAreaProxyImpl::exitAcceleratedCompositingMode(
     uint64_t stateID,
     const UpdateInfo& updateInfo) {
+  ASSERT_ARG(stateID, stateID <= m_currentStateID);
   if (stateID < m_currentStateID)
     return;
 
