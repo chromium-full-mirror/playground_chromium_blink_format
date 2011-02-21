@@ -315,7 +315,7 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   DocumentType* doctype() const { return m_docType.get(); }
 
-  DOMImplementation* implementation() const;
+  DOMImplementation* implementation();
 
   Element* documentElement() const {
     if (!m_documentElement)
