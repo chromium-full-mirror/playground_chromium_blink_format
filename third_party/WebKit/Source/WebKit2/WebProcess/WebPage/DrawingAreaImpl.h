@@ -66,7 +66,8 @@ class DrawingAreaImpl : public DrawingArea {
                                  CoreIPC::ArgumentDecoder*);
 
   // CoreIPC message handlers.
-  virtual void setSize(const WebCore::IntSize&,
+  virtual void setSize(uint64_t sequenceNumber,
+                       const WebCore::IntSize&,
                        const WebCore::IntSize& scrollOffset);
   virtual void didUpdate();
   virtual void suspendPainting();
@@ -79,6 +80,8 @@ class DrawingAreaImpl : public DrawingArea {
   void scheduleDisplay();
   void display();
   void display(UpdateInfo&);
+
+  uint64_t m_sequenceNumber;
 
   Region m_dirtyRegion;
   WebCore::IntRect m_scrollRect;

@@ -45,11 +45,6 @@ using namespace WebCore;
 
 namespace WebKit {
 
-static uint64_t generateSequenceNumber() {
-  static uint64_t sequenceNumber;
-  return ++sequenceNumber;
-}
-
 PassRefPtr<DrawingAreaImpl> DrawingAreaImpl::create(
     WebPage* webPage,
     const WebPageCreationParameters& parameters) {
@@ -66,6 +61,7 @@ DrawingAreaImpl::DrawingAreaImpl(WebPage* webPage,
     : DrawingArea(DrawingAreaInfo::Impl,
                   parameters.drawingAreaInfo.identifier,
                   webPage),
+      m_sequenceNumber(0),
       m_inSetSize(false),
       m_isWaitingForDidUpdate(false),
       m_isPaintingSuspended(!parameters.isVisible),
@@ -198,7 +194,7 @@ void DrawingAreaImpl::layerHostDidFlushLayers() {
     return;
 
   m_webPage->send(Messages::DrawingAreaProxy::EnterAcceleratedCompositingMode(
-      generateSequenceNumber(), m_layerTreeHost->layerTreeContext()));
+      m_sequenceNumber, m_layerTreeHost->layerTreeContext()));
 }
 
 void DrawingAreaImpl::attachCompositingContext() {}
@@ -246,10 +242,14 @@ void DrawingAreaImpl::didReceiveMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID,
                                         CoreIPC::ArgumentDecoder*) {}
 
-void DrawingAreaImpl::setSize(const WebCore::IntSize& size,
+void DrawingAreaImpl::setSize(uint64_t sequenceNumber,
+                              const WebCore::IntSize& size,
                               const WebCore::IntSize& scrollOffset) {
   ASSERT(!m_inSetSize);
   m_inSetSize = true;
+
+  ASSERT_ARG(sequenceNumber, sequenceNumber > m_sequenceNumber);
+  m_sequenceNumber = sequenceNumber;
 
   // Set this to false since we're about to call display().
   m_isWaitingForDidUpdate = false;
@@ -278,7 +278,7 @@ void DrawingAreaImpl::setSize(const WebCore::IntSize& size,
   }
 
   m_webPage->send(Messages::DrawingAreaProxy::DidSetSize(
-      generateSequenceNumber(), updateInfo, layerTreeContext));
+      m_sequenceNumber, updateInfo, layerTreeContext));
 
   m_inSetSize = false;
 }
@@ -359,7 +359,7 @@ void DrawingAreaImpl::exitAcceleratedCompositingMode() {
   // accelerated compositing mode, eliminiating flicker.
   if (!m_inSetSize)
     m_webPage->send(Messages::DrawingAreaProxy::ExitAcceleratedCompositingMode(
-        generateSequenceNumber(), updateInfo));
+        m_sequenceNumber, updateInfo));
 }
 
 void DrawingAreaImpl::exitAcceleratedCompositingModeSoon() {
@@ -405,7 +405,7 @@ void DrawingAreaImpl::display() {
   }
 
   m_webPage->send(
-      Messages::DrawingAreaProxy::Update(generateSequenceNumber(), updateInfo));
+      Messages::DrawingAreaProxy::Update(m_sequenceNumber, updateInfo));
   m_isWaitingForDidUpdate = true;
 }
 
