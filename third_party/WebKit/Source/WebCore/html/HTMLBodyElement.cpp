@@ -188,6 +188,10 @@ void HTMLBodyElement::parseMappedAttribute(Attribute* attr) {
     document()->setWindowAttributeEventListener(
         eventNames().scrollEvent,
         createAttributeEventListener(document()->frame(), attr));
+  else if (attr->name() == onselectionchangeAttr)
+    document()->setAttributeEventListener(
+        eventNames().selectionchangeEvent,
+        createAttributeEventListener(document()->frame(), attr));
   else if (attr->name() == onstorageAttr)
     document()->setWindowAttributeEventListener(
         eventNames().storageEvent,
