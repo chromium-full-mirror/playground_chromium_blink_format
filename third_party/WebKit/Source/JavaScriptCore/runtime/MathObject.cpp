@@ -105,9 +105,10 @@ MathObject::MathObject(ExecState* exec,
   putDirectWithoutTransition(exec->globalData(), Identifier(exec, "LOG2E"),
                              jsNumber(1.0 / log(2.0)),
                              DontDelete | DontEnum | ReadOnly);
-  putDirectWithoutTransition(exec->globalData(), Identifier(exec, "LOG10E"),
-                             jsNumber(1.0 / log(10.0)),
-                             DontDelete | DontEnum | ReadOnly);
+  putDirectWithoutTransition(
+      exec->globalData(), Identifier(exec, "LOG10E"),
+      jsNumber(0.4342944819032518),
+      DontDelete | DontEnum | ReadOnly);  // See ECMA-262 15.8.1.5
   putDirectWithoutTransition(exec->globalData(), Identifier(exec, "PI"),
                              jsNumber(piDouble),
                              DontDelete | DontEnum | ReadOnly);
