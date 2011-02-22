@@ -851,7 +851,7 @@ void InspectorInstrumentation::cancelPauseOnNativeEvent(
 
 InspectorTimelineAgent* InspectorInstrumentation::retrieveTimelineAgent(
     InspectorAgent* inspectorAgent) {
-  return inspectorAgent->timelineAgent();
+  return inspectorAgent->instrumentingAgents()->inspectorTimelineAgent();
 }
 
 InspectorTimelineAgent* InspectorInstrumentation::retrieveTimelineAgent(

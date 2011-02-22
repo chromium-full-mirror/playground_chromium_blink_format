@@ -43,6 +43,7 @@ namespace WebCore {
 class Event;
 class InspectorFrontend;
 class InspectorState;
+class InstrumentingAgents;
 class IntRect;
 class ResourceRequest;
 class ResourceResponse;
@@ -77,20 +78,25 @@ class InspectorTimelineAgent : ScriptGCEventListener {
 
  public:
   static PassOwnPtr<InspectorTimelineAgent> create(
-      InspectorState* state,
-      InspectorFrontend* frontend) {
-    return adoptPtr(new InspectorTimelineAgent(state, frontend));
+      InstrumentingAgents* instrumentingAgents,
+      InspectorState* state) {
+    return adoptPtr(new InspectorTimelineAgent(instrumentingAgents, state));
   }
 
-  static PassOwnPtr<InspectorTimelineAgent> restore(InspectorState*,
-                                                    InspectorFrontend*);
-
   ~InspectorTimelineAgent();
+
+  void setFrontend(InspectorFrontend*);
+  void clearFrontend();
+
+  void restore(InspectorState*, InspectorFrontend*);
+
+  void start();
+  void stop();
+  bool started() const;
 
   int id() const { return m_id; }
 
   void didCommitLoad();
-  void setFrontend(InspectorFrontend*);
 
   // Methods called from WebCore.
   void willCallFunction(const String& scriptName, int scriptLine);
@@ -153,7 +159,7 @@ class InspectorTimelineAgent : ScriptGCEventListener {
     TimelineRecordType type;
   };
 
-  InspectorTimelineAgent(InspectorState*, InspectorFrontend*);
+  InspectorTimelineAgent(InstrumentingAgents*, InspectorState*);
 
   void pushCurrentRecord(PassRefPtr<InspectorObject>, TimelineRecordType);
   void setHeapSizeStatistic(InspectorObject* record);
@@ -163,14 +169,15 @@ class InspectorTimelineAgent : ScriptGCEventListener {
   void addRecordToTimeline(PassRefPtr<InspectorObject>, TimelineRecordType);
 
   void pushGCEventRecords();
+  void clearRecordStack();
 
+  InstrumentingAgents* m_instrumentingAgents;
   InspectorState* m_state;
   InspectorFrontend* m_frontend;
 
   Vector<TimelineRecordEntry> m_recordStack;
 
-  static int s_id;
-  const int m_id;
+  int m_id;
   struct GCEvent {
     GCEvent(double startTime, double endTime, size_t collectedBytes)
         : startTime(startTime),
