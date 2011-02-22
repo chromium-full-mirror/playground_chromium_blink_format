@@ -97,7 +97,7 @@ class ApplyStyleCommand : public CompositeEditCommand {
 
   // style-removal helpers
   bool isStyledInlineElementToRemove(Element*) const;
-  bool removeStyleFromRunBeforeApplyingStyle(CSSMutableStyleDeclaration* style,
+  bool removeStyleFromRunBeforeApplyingStyle(EditingStyle*,
                                              RefPtr<Node>& runStart,
                                              RefPtr<Node>& runEnd);
   bool removeInlineStyleFromElement(
@@ -120,12 +120,10 @@ class ApplyStyleCommand : public CompositeEditCommand {
                       HTMLElement*,
                       InlineStyleRemovalMode = RemoveIfNeeded,
                       CSSMutableStyleDeclaration* extractedStyle = 0);
-  HTMLElement* highestAncestorWithConflictingInlineStyle(
-      CSSMutableStyleDeclaration*,
-      Node*);
-  void applyInlineStyleToPushDown(Node*, CSSMutableStyleDeclaration* style);
-  void pushDownInlineStyleAroundNode(CSSMutableStyleDeclaration*, Node*);
-  void removeInlineStyle(PassRefPtr<CSSMutableStyleDeclaration>,
+  HTMLElement* highestAncestorWithConflictingInlineStyle(EditingStyle*, Node*);
+  void applyInlineStyleToPushDown(Node*, CSSMutableStyleDeclaration*);
+  void pushDownInlineStyleAroundNode(EditingStyle*, Node*);
+  void removeInlineStyle(EditingStyle*,
                          const Position& start,
                          const Position& end);
   bool nodeFullySelected(Node*,
@@ -139,10 +137,10 @@ class ApplyStyleCommand : public CompositeEditCommand {
   void applyBlockStyle(EditingStyle*);
   void applyRelativeFontStyleChange(EditingStyle*);
   void applyInlineStyle(EditingStyle*);
-  void fixRangeAndApplyInlineStyle(CSSMutableStyleDeclaration*,
+  void fixRangeAndApplyInlineStyle(EditingStyle*,
                                    const Position& start,
                                    const Position& end);
-  void applyInlineStyleToNodeRange(CSSMutableStyleDeclaration*,
+  void applyInlineStyleToNodeRange(EditingStyle*,
                                    Node* startNode,
                                    Node* pastEndNode);
   void addBlockStyle(const StyleChange&, HTMLElement*);

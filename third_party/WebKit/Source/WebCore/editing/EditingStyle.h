@@ -86,6 +86,7 @@ class EditingStyle : public RefCounted<EditingStyle> {
   void removeStyleAddedByNode(Node*);
   void removeStyleConflictingWithStyleOfNode(Node*);
   void removeNonEditingProperties();
+  void collapseTextDecorationProperties();
   void prepareToApplyAt(
       const Position&,
       ShouldPreserveWritingDirection = DoNotPreserveWritingDirection);
