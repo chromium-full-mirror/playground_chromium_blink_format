@@ -41,6 +41,7 @@
 namespace WebCore {
 
 class InspectorValue;
+class Node;
 class ScriptFunctionCall;
 
 class InjectedScript {
@@ -59,9 +60,6 @@ class InjectedScript {
                            const String& objectGroup,
                            bool includeCommandLineAPI,
                            RefPtr<InspectorValue>* result);
-  void evaluateOnSelf(const String& functionBody,
-                      PassRefPtr<InspectorArray> argumentsArray,
-                      RefPtr<InspectorValue>* result);
   void getCompletions(const String& expression,
                       bool includeCommandLineAPI,
                       RefPtr<InspectorValue>* result);
@@ -73,8 +71,7 @@ class InjectedScript {
                      bool ignoreHasOwnProperty,
                      bool abbreviate,
                      RefPtr<InspectorValue>* result);
-  void pushNodeToFrontend(PassRefPtr<InspectorObject> objectId,
-                          RefPtr<InspectorValue>* result);
+  Node* nodeForObjectId(PassRefPtr<InspectorObject> objectId);
   void resolveNode(long nodeId, RefPtr<InspectorValue>* result);
   void getNodeProperties(long nodeId,
                          PassRefPtr<InspectorArray> propertiesArray,

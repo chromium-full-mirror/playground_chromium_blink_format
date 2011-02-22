@@ -377,6 +377,15 @@ void InspectorDOMAgent::pushChildNodesToFrontend(long nodeId) {
   m_frontend->setChildNodes(nodeId, children.release());
 }
 
+void InspectorDOMAgent::inspect(Node* node) {
+  if (!m_frontend)
+    return;
+
+  long id = pushNodePathToFrontend(node);
+  if (id)
+    m_frontend->inspectElementRequested(id);
+}
+
 long InspectorDOMAgent::inspectedNode(unsigned long num) {
   if (num < m_inspectedNodes.size())
     return m_inspectedNodes[num];
@@ -812,11 +821,14 @@ void InspectorDOMAgent::getNodePrototypes(long nodeId,
 }
 
 void InspectorDOMAgent::pushNodeToFrontend(PassRefPtr<InspectorObject> objectId,
-                                           RefPtr<InspectorValue>* result) {
+                                           long* nodeId) {
   InjectedScript injectedScript =
       m_injectedScriptHost->injectedScriptForObjectId(objectId.get());
-  if (!injectedScript.hasNoValue())
-    injectedScript.pushNodeToFrontend(objectId, result);
+  Node* node = injectedScript.nodeForObjectId(objectId);
+  if (node)
+    *nodeId = pushNodePathToFrontend(node);
+  else
+    *nodeId = 0;
 }
 
 String InspectorDOMAgent::documentURLString(Document* document) const {
