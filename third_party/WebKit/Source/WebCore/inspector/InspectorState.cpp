@@ -40,13 +40,12 @@ InspectorState::InspectorState(InspectorClient* client)
       m_properties(InspectorObject::create()),
       m_isOnMute(false) {}
 
-InspectorState::InspectorState(InspectorClient* client, const String& json)
-    : m_client(client),
-      m_properties(InspectorObject::create()),
-      m_isOnMute(false) {
-  RefPtr<InspectorValue> jsonValue = InspectorValue::parseJSON(json);
-  if (jsonValue)
-    m_properties = jsonValue->asObject();
+void InspectorState::loadFromCookie(const String& inspectorStateCookie) {
+  m_properties.clear();
+  RefPtr<InspectorValue> cookie =
+      InspectorValue::parseJSON(inspectorStateCookie);
+  if (cookie)
+    m_properties = cookie->asObject();
   if (!m_properties)
     m_properties = InspectorObject::create();
 }
