@@ -36,10 +36,10 @@
 #include "DOMWindow.h"
 #include "ExceptionCode.h"
 #include "Frame.h"
-#include "InspectorAgent.h"
 #include "InspectorDOMStorageResource.h"
 #include "InspectorFrontend.h"
 #include "InspectorValues.h"
+#include "InstrumentingAgents.h"
 #include "Storage.h"
 #include "StorageArea.h"
 #include "VoidCallback.h"
@@ -51,35 +51,31 @@ namespace WebCore {
 typedef HashMap<int, RefPtr<InspectorDOMStorageResource>>
     DOMStorageResourcesMap;
 
-class InspectorDOMStorageAgent::Resources
-    : public InspectorOfflineResourcesBase {
- public:
-  DOMStorageResourcesMap m_map;
-};
-
 InspectorDOMStorageAgent::InspectorDOMStorageAgent(
-    InspectorOfflineResourcesBase* domStorageAgentResources,
-    InspectorFrontend* frontend)
-    : m_resources(static_cast<InspectorDOMStorageAgent::Resources*>(
-          domStorageAgentResources)),
-      m_frontend(frontend) {
-  ASSERT(domStorageAgentResources);
-  DOMStorageResourcesMap::iterator resourcesEnd = m_resources->m_map.end();
-  for (DOMStorageResourcesMap::iterator it = m_resources->m_map.begin();
+    InstrumentingAgents* instrumentingAgents)
+    : m_instrumentingAgents(instrumentingAgents), m_frontend(0) {
+  m_instrumentingAgents->setInspectorDOMStorageAgent(this);
+}
+
+InspectorDOMStorageAgent::~InspectorDOMStorageAgent() {
+  m_instrumentingAgents->setInspectorDOMStorageAgent(0);
+  m_instrumentingAgents = 0;
+}
+
+void InspectorDOMStorageAgent::setFrontend(InspectorFrontend* frontend) {
+  m_frontend = frontend;
+  DOMStorageResourcesMap::iterator resourcesEnd = m_resources.end();
+  for (DOMStorageResourcesMap::iterator it = m_resources.begin();
        it != resourcesEnd; ++it)
     it->second->bind(m_frontend);
 }
 
-InspectorDOMStorageAgent::~InspectorDOMStorageAgent() {
-  DOMStorageResourcesMap::iterator domStorageEnd = m_resources->m_map.end();
-  for (DOMStorageResourcesMap::iterator it = m_resources->m_map.begin();
+void InspectorDOMStorageAgent::clearFrontend() {
+  DOMStorageResourcesMap::iterator domStorageEnd = m_resources.end();
+  for (DOMStorageResourcesMap::iterator it = m_resources.begin();
        it != domStorageEnd; ++it)
     it->second->unbind();
-}
-
-PassOwnPtr<InspectorOfflineResourcesBase>
-InspectorDOMStorageAgent::createStorage() {
-  return adoptPtr(new Resources());
+  m_frontend = 0;
 }
 
 void InspectorDOMStorageAgent::getDOMStorageEntries(
@@ -135,8 +131,8 @@ void InspectorDOMStorageAgent::selectDOMStorage(Storage* storage) {
   bool isLocalStorage =
       (frame->domWindow()->localStorage(ec) == storage && !ec);
   long storageResourceId = 0;
-  DOMStorageResourcesMap::iterator domStorageEnd = m_resources->m_map.end();
-  for (DOMStorageResourcesMap::iterator it = m_resources->m_map.begin();
+  DOMStorageResourcesMap::iterator domStorageEnd = m_resources.end();
+  for (DOMStorageResourcesMap::iterator it = m_resources.begin();
        it != domStorageEnd; ++it) {
     if (it->second->isSameHostAndType(frame, isLocalStorage)) {
       storageResourceId = it->first;
@@ -149,23 +145,17 @@ void InspectorDOMStorageAgent::selectDOMStorage(Storage* storage) {
 
 InspectorDOMStorageResource*
 InspectorDOMStorageAgent::getDOMStorageResourceForId(long storageId) {
-  DOMStorageResourcesMap::iterator it = m_resources->m_map.find(storageId);
-  if (it == m_resources->m_map.end())
+  DOMStorageResourcesMap::iterator it = m_resources.find(storageId);
+  if (it == m_resources.end())
     return 0;
   return it->second.get();
 }
 
-void InspectorDOMStorageAgent::didUseDOMStorage(InspectorAgent* inspectorAgent,
-                                                StorageArea* storageArea,
+void InspectorDOMStorageAgent::didUseDOMStorage(StorageArea* storageArea,
                                                 bool isLocalStorage,
                                                 Frame* frame) {
-  if (!inspectorAgent->enabled())
-    return;
-
-  Resources* resources =
-      static_cast<Resources*>(inspectorAgent->domStorageAgentResources());
-  DOMStorageResourcesMap::iterator domStorageEnd = resources->m_map.end();
-  for (DOMStorageResourcesMap::iterator it = resources->m_map.begin();
+  DOMStorageResourcesMap::iterator domStorageEnd = m_resources.end();
+  for (DOMStorageResourcesMap::iterator it = m_resources.begin();
        it != domStorageEnd; ++it)
     if (it->second->isSameHostAndType(frame, isLocalStorage))
       return;
@@ -175,16 +165,15 @@ void InspectorDOMStorageAgent::didUseDOMStorage(InspectorAgent* inspectorAgent,
       InspectorDOMStorageResource::create(domStorage.get(), isLocalStorage,
                                           frame);
 
-  resources->m_map.set(resource->id(), resource);
+  m_resources.set(resource->id(), resource);
 
   // Resources are only bound while visible.
-  if (inspectorAgent->frontend())
-    resource->bind(inspectorAgent->frontend());
+  if (m_frontend)
+    resource->bind(m_frontend);
 }
 
-void InspectorDOMStorageAgent::clear(InspectorAgent* inspectorAgent) {
-  static_cast<Resources*>(inspectorAgent->domStorageAgentResources())
-      ->m_map.clear();
+void InspectorDOMStorageAgent::clearResources() {
+  m_resources.clear();
 }
 
 }  // namespace WebCore
