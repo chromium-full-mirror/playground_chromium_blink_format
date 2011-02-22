@@ -176,6 +176,7 @@ class ChromeClient : public WebCore::ChromeClient {
   WebKitWebView* m_webView;
   WebCore::KURL m_hoveredLinkURL;
   unsigned int m_closeSoonTimer;
+  bool m_pendingScrollInvalidations;
 };
 }
 
