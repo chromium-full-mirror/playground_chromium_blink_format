@@ -222,14 +222,14 @@ IntRect ScrollView::visibleContentRect(bool includeScrollbars) const {
   if (paintsEntireContents())
     return IntRect(IntPoint(0, 0), contentsSize());
 
-  bool hasOverlayScrollbars =
-      ScrollbarTheme::nativeTheme()->usesOverlayScrollbars();
   int verticalScrollbarWidth =
-      verticalScrollbar() && !hasOverlayScrollbars && !includeScrollbars
+      verticalScrollbar() && !verticalScrollbar()->isOverlayScrollbar() &&
+              !includeScrollbars
           ? verticalScrollbar()->width()
           : 0;
   int horizontalScrollbarHeight =
-      horizontalScrollbar() && !hasOverlayScrollbars && !includeScrollbars
+      horizontalScrollbar() && !horizontalScrollbar()->isOverlayScrollbar() &&
+              !includeScrollbars
           ? horizontalScrollbar()->height()
           : 0;
 
@@ -618,7 +618,7 @@ void ScrollView::scrollContents(const IntSize& scrollDelta) {
   IntRect clipRect = windowClipRect();
   IntRect scrollViewRect =
       convertToContainingWindow(IntRect(0, 0, visibleWidth(), visibleHeight()));
-  if (ScrollbarTheme::nativeTheme()->usesOverlayScrollbars()) {
+  if (hasOverlayScrollbars()) {
     int verticalScrollbarWidth =
         verticalScrollbar() ? verticalScrollbar()->width() : 0;
     int horizontalScrollbarHeight =
@@ -888,7 +888,7 @@ void ScrollView::repaintContentRectangle(const IntRect& rect, bool now) {
 IntRect ScrollView::scrollCornerRect() const {
   IntRect cornerRect;
 
-  if (ScrollbarTheme::nativeTheme()->usesOverlayScrollbars())
+  if (hasOverlayScrollbars())
     return cornerRect;
 
   if (m_horizontalScrollbar &&
@@ -996,13 +996,12 @@ void ScrollView::paint(GraphicsContext* context, const IntRect& rect) {
 void ScrollView::calculateOverhangAreasForPainting(
     IntRect& horizontalOverhangRect,
     IntRect& verticalOverhangRect) {
-  bool hasOverlayScrollbars =
-      ScrollbarTheme::nativeTheme()->usesOverlayScrollbars();
-  int verticalScrollbarWidth = (verticalScrollbar() && !hasOverlayScrollbars)
-                                   ? verticalScrollbar()->width()
-                                   : 0;
+  int verticalScrollbarWidth =
+      (verticalScrollbar() && !verticalScrollbar()->isOverlayScrollbar())
+          ? verticalScrollbar()->width()
+          : 0;
   int horizontalScrollbarHeight =
-      (horizontalScrollbar() && !hasOverlayScrollbars)
+      (horizontalScrollbar() && !horizontalScrollbar()->isOverlayScrollbar())
           ? horizontalScrollbar()->height()
           : 0;
 

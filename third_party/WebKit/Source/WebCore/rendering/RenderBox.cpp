@@ -564,14 +564,12 @@ IntRect RenderBox::reflectedRect(const IntRect& r) const {
 }
 
 bool RenderBox::includeVerticalScrollbarSize() const {
-  return !ScrollbarTheme::nativeTheme()->usesOverlayScrollbars() &&
-         hasOverflowClip() &&
+  return hasOverflowClip() && !layer()->hasOverlayScrollbars() &&
          (style()->overflowY() == OSCROLL || style()->overflowY() == OAUTO);
 }
 
 bool RenderBox::includeHorizontalScrollbarSize() const {
-  return !ScrollbarTheme::nativeTheme()->usesOverlayScrollbars() &&
-         hasOverflowClip() &&
+  return hasOverflowClip() && !layer()->hasOverlayScrollbars() &&
          (style()->overflowX() == OSCROLL || style()->overflowX() == OAUTO);
 }
 
