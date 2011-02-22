@@ -88,7 +88,7 @@ void LocalFileSystem::requestFileSystem(
     WorkerLoaderProxy* workerLoaderProxy =
         &workerContext->thread()->workerLoaderProxy();
     WebWorkerBase* webWorker = static_cast<WebWorkerBase*>(workerLoaderProxy);
-    webWorker->openFileSystem(
+    webWorker->openFileSystemForWorker(
         static_cast<WebFileSystem::Type>(type), size,
         new WebFileSystemCallbacksImpl(callbacks, type, context, synchronous),
         synchronous);
