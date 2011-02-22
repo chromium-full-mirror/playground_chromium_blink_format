@@ -86,8 +86,8 @@ void WebInspectorFrontendClient::setAttachedWindowHeight(unsigned) {
   notImplemented();
 }
 
-void WebInspectorFrontendClient::inspectedURLChanged(const String&) {
-  notImplemented();
+void WebInspectorFrontendClient::inspectedURLChanged(const String& urlString) {
+  m_page->inspector()->inspectedURLChanged(urlString);
 }
 
 }  // namespace WebKit
