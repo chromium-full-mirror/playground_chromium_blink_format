@@ -67,6 +67,8 @@ typedef const struct OpaqueWKUserContentURLPattern* WKUserContentURLPatternRef;
 
 /* WebKit2 main API types */
 
+typedef const struct OpaqueWKApplicationCacheManager*
+    WKApplicationCacheManagerRef;
 typedef const struct OpaqueWKAuthenticationChallenge*
     WKAuthenticationChallengeRef;
 typedef const struct OpaqueWKAuthenticationDecisionListener*
