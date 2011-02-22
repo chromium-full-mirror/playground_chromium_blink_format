@@ -152,10 +152,10 @@ class MediaPlayerPrivateInterface {
   // it is OK to calculate movie time before refreshing the cached time.
   virtual double maximumDurationToCacheMediaTime() const { return 0; }
 
-  virtual unsigned long decodedFrames() const { return 0; }
-  virtual unsigned long droppedFrames() const { return 0; }
-  virtual unsigned long audioBytesDecoded() const { return 0; }
-  virtual unsigned long videoBytesDecoded() const { return 0; }
+  virtual unsigned decodedFrameCount() const { return 0; }
+  virtual unsigned droppedFrameCount() const { return 0; }
+  virtual unsigned audioDecodedByteCount() const { return 0; }
+  virtual unsigned videoDecodedByteCount() const { return 0; }
 };
 }
 

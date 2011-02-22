@@ -656,20 +656,20 @@ double MediaPlayer::maximumDurationToCacheMediaTime() const {
   return m_private->maximumDurationToCacheMediaTime();
 }
 
-unsigned long MediaPlayer::decodedFrames() const {
-  return m_private->decodedFrames();
+unsigned MediaPlayer::decodedFrameCount() const {
+  return m_private->decodedFrameCount();
 }
 
-unsigned long MediaPlayer::droppedFrames() const {
-  return m_private->droppedFrames();
+unsigned MediaPlayer::droppedFrameCount() const {
+  return m_private->droppedFrameCount();
 }
 
-unsigned long MediaPlayer::audioBytesDecoded() const {
-  return m_private->audioBytesDecoded();
+unsigned MediaPlayer::audioDecodedByteCount() const {
+  return m_private->audioDecodedByteCount();
 }
 
-unsigned long MediaPlayer::videoBytesDecoded() const {
-  return m_private->videoBytesDecoded();
+unsigned MediaPlayer::videoDecodedByteCount() const {
+  return m_private->videoDecodedByteCount();
 }
 
 void MediaPlayer::reloadTimerFired(Timer<MediaPlayer>*) {
