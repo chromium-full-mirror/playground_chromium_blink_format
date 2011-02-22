@@ -106,7 +106,7 @@ class RenderTableCell : public RenderBlock {
                                   int ty,
                                   RenderObject* backgroundObject);
 
-  int baselinePosition() const;
+  int cellBaselinePosition() const;
 
   void setIntrinsicPaddingBefore(int p) { m_intrinsicPaddingBefore = p; }
   void setIntrinsicPaddingAfter(int p) { m_intrinsicPaddingAfter = p; }
