@@ -51,7 +51,9 @@ MarkedBlock::MarkedBlock(const PageAllocationAligned& allocation,
     : m_atomsPerCell((cellSize + atomSize - 1) / atomSize),
       m_endAtom(atomsPerBlock - m_atomsPerCell + 1),
       m_allocation(allocation),
-      m_heap(&globalData->heap) {
+      m_heap(&globalData->heap),
+      m_prev(0),
+      m_next(0) {
   Structure* dummyMarkableCellStructure =
       globalData->dummyMarkableCellStructure.get();
   for (size_t i = firstAtom(); i < m_endAtom; i += m_atomsPerCell)
