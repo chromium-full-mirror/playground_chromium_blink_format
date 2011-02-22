@@ -733,6 +733,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                             uint64_t checkingTypes,
                             Vector<WebCore::TextCheckingResult>& results);
   void updateSpellingUIWithMisspelledWord(const String& misspelledWord);
+  void updateSpellingUIWithGrammarString(const String& badGrammarPhrase,
+                                         const WebCore::GrammarDetail&);
   void getGuessesForWord(const String& word,
                          const String& context,
                          Vector<String>& guesses);

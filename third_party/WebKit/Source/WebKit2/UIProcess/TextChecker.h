@@ -61,6 +61,8 @@ class TextChecker {
       int length,
       uint64_t checkingTypes);
   static void updateSpellingUIWithMisspelledWord(const String& misspelledWord);
+  static void updateSpellingUIWithGrammarString(const String& badGrammarPhrase,
+                                                const WebCore::GrammarDetail&);
   static void getGuessesForWord(int64_t spellDocumentTag,
                                 const String& word,
                                 const String& context,

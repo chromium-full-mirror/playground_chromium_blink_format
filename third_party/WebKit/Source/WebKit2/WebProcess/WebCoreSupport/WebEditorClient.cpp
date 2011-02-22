@@ -27,6 +27,7 @@
 #include "WebEditorClient.h"
 
 #include "SelectionState.h"
+#include "WebCoreArgumentCoders.h"
 #include "WebFrameLoaderClient.h"
 #include "WebPage.h"
 #include "WebPageProxyMessages.h"
@@ -412,9 +413,11 @@ void WebEditorClient::checkGrammarOfString(const UChar*,
   notImplemented();
 }
 
-void WebEditorClient::updateSpellingUIWithGrammarString(const String&,
-                                                        const GrammarDetail&) {
-  notImplemented();
+void WebEditorClient::updateSpellingUIWithGrammarString(
+    const String& badGrammarPhrase,
+    const GrammarDetail& grammarDetail) {
+  m_page->send(Messages::WebPageProxy::UpdateSpellingUIWithGrammarString(
+      badGrammarPhrase, grammarDetail));
 }
 
 void WebEditorClient::updateSpellingUIWithMisspelledWord(
