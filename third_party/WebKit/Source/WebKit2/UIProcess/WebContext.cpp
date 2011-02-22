@@ -90,6 +90,16 @@ PassRefPtr<WebContext> WebContext::create(const String& injectedBundlePath) {
       new WebContext(ProcessModelSecondaryProcess, injectedBundlePath));
 }
 
+static Vector<WebContext*>& contexts() {
+  DEFINE_STATIC_LOCAL(Vector<WebContext*>, contexts, ());
+
+  return contexts;
+}
+
+const Vector<WebContext*>& WebContext::allContexts() {
+  return contexts();
+}
+
 WebContext::WebContext(ProcessModel processModel,
                        const String& injectedBundlePath)
     : m_processModel(processModel),
@@ -111,6 +121,8 @@ WebContext::WebContext(ProcessModel processModel,
       m_shouldPaintNativeControls(true)
 #endif
 {
+  contexts().append(this);
+
   addLanguageChangeObserver(this, languageChanged);
 
   WebCore::InitializeLoggingChannelsIfNecessary();
@@ -121,6 +133,9 @@ WebContext::WebContext(ProcessModel processModel,
 }
 
 WebContext::~WebContext() {
+  ASSERT(contexts().find(this) != notFound);
+  contexts().remove(contexts().find(this));
+
   removeLanguageChangeObserver(this);
 
   WebProcessManager::shared().contextWasDestroyed(this);
