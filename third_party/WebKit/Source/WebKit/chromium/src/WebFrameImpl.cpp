@@ -354,7 +354,7 @@ class ChromePluginPrintContext : public ChromePrintContext {
         m_pageCount(0),
         m_printerDPI(printerDPI) {}
 
-  virtual void begin(float width) {}
+  virtual void begin(float width, float height) {}
 
   virtual void end() { m_plugin->printEnd(); }
 
