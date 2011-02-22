@@ -723,6 +723,12 @@ void WebFrameLoaderClient::dispatchDecidePolicyForNavigationAction(
   if (!webPage)
     return;
 
+  // Always ignore requests with empty URLs.
+  if (request.isEmpty()) {
+    (m_frame->coreFrame()->loader()->policyChecker()->*function)(PolicyIgnore);
+    return;
+  }
+
   RefPtr<APIObject> userData;
 
   RefPtr<InjectedBundleNavigationAction> action =
