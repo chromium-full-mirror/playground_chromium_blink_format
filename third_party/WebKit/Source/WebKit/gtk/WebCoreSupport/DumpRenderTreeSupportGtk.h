@@ -53,6 +53,9 @@ class DumpRenderTreeSupportGtk {
   static void setLinksIncludedInFocusChain(bool);
   static bool linksIncludedInFocusChain();
   static void setIconDatabaseEnabled(bool);
+  static void setSelectTrailingWhitespaceEnabled(bool);
+  static bool selectTrailingWhitespaceEnabled();
+
   static JSValueRef nodesFromRect(JSContextRef context,
                                   JSValueRef value,
                                   int x,
@@ -155,6 +158,7 @@ class DumpRenderTreeSupportGtk {
  private:
   static bool s_drtRun;
   static bool s_linksIncludedInTabChain;
+  static bool s_selectTrailingWhitespaceEnabled;
 };
 
 #endif
