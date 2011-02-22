@@ -1099,7 +1099,7 @@ void RenderFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
         destBlock->logicalLeftOffsetForLine(lastVisibleLine->y(), false);
 
     int blockEdge = leftToRight ? blockRightEdge : blockLeftEdge;
-    if (!lastVisibleLine->canAccommodateEllipsis(
+    if (!lastVisibleLine->lineCanAccommodateEllipsis(
             leftToRight, blockEdge,
             lastVisibleLine->x() + lastVisibleLine->logicalWidth(), totalWidth))
       continue;

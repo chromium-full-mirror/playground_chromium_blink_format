@@ -85,10 +85,10 @@ class RootInlineBox : public InlineFlowBox {
 
   void childRemoved(InlineBox* box);
 
-  bool canAccommodateEllipsis(bool ltr,
-                              int blockEdge,
-                              int lineBoxEdge,
-                              int ellipsisWidth);
+  bool lineCanAccommodateEllipsis(bool ltr,
+                                  int blockEdge,
+                                  int lineBoxEdge,
+                                  int ellipsisWidth);
   void placeEllipsis(const AtomicString& ellipsisStr,
                      bool ltr,
                      float blockLeftEdge,
