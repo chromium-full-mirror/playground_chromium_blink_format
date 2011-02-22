@@ -106,6 +106,10 @@ class NodeRareData {
     m_tabIndexWasSetExplicitly = true;
   }
   bool tabIndexSetExplicitly() const { return m_tabIndexWasSetExplicitly; }
+  void clearTabIndexExplicitly() {
+    m_tabIndex = 0;
+    m_tabIndexWasSetExplicitly = false;
+  }
 
   EventTargetData* eventTargetData() { return m_eventTargetData.get(); }
   EventTargetData* ensureEventTargetData() {
