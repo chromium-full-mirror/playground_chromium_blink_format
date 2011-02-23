@@ -105,6 +105,10 @@ static bool shouldOpenWebInspector(const string& pathOrURL) {
   return pathOrURL.find("inspector/") != string::npos;
 }
 
+static bool shouldDumpAsText(const string& pathOrURL) {
+  return pathOrURL.find("dumpAsText/") != string::npos;
+}
+
 static bool shouldEnableDeveloperExtras(const string& pathOrURL) {
   return true;
 }
@@ -676,6 +680,10 @@ static void runTest(const string& testPathOrURL) {
     gLayoutTestController->setDeveloperExtrasEnabled(true);
     if (shouldOpenWebInspector(testURL))
       gLayoutTestController->showWebInspector();
+    if (shouldDumpAsText(testURL)) {
+      gLayoutTestController->setDumpAsText(true);
+      gLayoutTestController->setGeneratePixelResults(false);
+    }
   }
 
   WorkQueue::shared()->clear();
