@@ -32,30 +32,30 @@
 
 namespace WebCore {
 
+class IDBBackingStore;
 class IDBKey;
 class IDBObjectStoreBackendImpl;
-class IDBSQLiteDatabase;
 class SQLiteDatabase;
 class ScriptExecutionContext;
 
 class IDBIndexBackendImpl : public IDBIndexBackendInterface {
  public:
-  static PassRefPtr<IDBIndexBackendImpl> create(IDBSQLiteDatabase* database,
+  static PassRefPtr<IDBIndexBackendImpl> create(IDBBackingStore* backingStore,
                                                 int64_t id,
                                                 const String& name,
                                                 const String& storeName,
                                                 const String& keyPath,
                                                 bool unique) {
-    return adoptRef(new IDBIndexBackendImpl(database, id, name, storeName,
+    return adoptRef(new IDBIndexBackendImpl(backingStore, id, name, storeName,
                                             keyPath, unique));
   }
-  static PassRefPtr<IDBIndexBackendImpl> create(IDBSQLiteDatabase* database,
+  static PassRefPtr<IDBIndexBackendImpl> create(IDBBackingStore* backingStore,
                                                 const String& name,
                                                 const String& storeName,
                                                 const String& keyPath,
                                                 bool unique) {
-    return adoptRef(
-        new IDBIndexBackendImpl(database, name, storeName, keyPath, unique));
+    return adoptRef(new IDBIndexBackendImpl(backingStore, name, storeName,
+                                            keyPath, unique));
   }
   virtual ~IDBIndexBackendImpl();
 
@@ -94,13 +94,13 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                       ExceptionCode&);
 
  private:
-  IDBIndexBackendImpl(IDBSQLiteDatabase*,
+  IDBIndexBackendImpl(IDBBackingStore*,
                       int64_t id,
                       const String& name,
                       const String& storeName,
                       const String& keyPath,
                       bool unique);
-  IDBIndexBackendImpl(IDBSQLiteDatabase*,
+  IDBIndexBackendImpl(IDBBackingStore*,
                       const String& name,
                       const String& storeName,
                       const String& keyPath,
@@ -123,7 +123,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
 
   static const int64_t InvalidId = 0;
 
-  RefPtr<IDBSQLiteDatabase> m_database;
+  RefPtr<IDBBackingStore> m_backingStore;
 
   int64_t m_id;
   String m_name;

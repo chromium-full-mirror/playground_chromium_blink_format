@@ -30,10 +30,10 @@
 
 #include "CrossThreadTask.h"
 #include "DOMStringList.h"
+#include "IDBBackingStore.h"
 #include "IDBDatabaseException.h"
 #include "IDBFactoryBackendImpl.h"
 #include "IDBObjectStoreBackendImpl.h"
-#include "IDBSQLiteDatabase.h"
 #include "IDBTransactionBackendImpl.h"
 #include "IDBTransactionCoordinator.h"
 #include "SQLiteStatement.h"
@@ -115,11 +115,11 @@ static bool setMetaData(SQLiteDatabase& sqliteDatabase,
 
 IDBDatabaseBackendImpl::IDBDatabaseBackendImpl(
     const String& name,
-    IDBSQLiteDatabase* sqliteDatabase,
+    IDBBackingStore* backingStore,
     IDBTransactionCoordinator* coordinator,
     IDBFactoryBackendImpl* factory,
     const String& uniqueIdentifier)
-    : m_sqliteDatabase(sqliteDatabase),
+    : m_backingStore(backingStore),
       m_id(InvalidId),
       m_name(name),
       m_version(""),
@@ -129,10 +129,9 @@ IDBDatabaseBackendImpl::IDBDatabaseBackendImpl(
       m_openConnectionCount(0) {
   ASSERT(!m_name.isNull());
 
-  bool success =
-      extractMetaData(m_sqliteDatabase->db(), m_name, m_version, m_id);
+  bool success = extractMetaData(m_backingStore->db(), m_name, m_version, m_id);
   ASSERT_UNUSED(success, success == (m_id != InvalidId));
-  if (!setMetaData(m_sqliteDatabase->db(), m_name, m_version, m_id))
+  if (!setMetaData(m_backingStore->db(), m_name, m_version, m_id))
     ASSERT_NOT_REACHED();  // FIXME: Need better error handling.
   loadObjectStores();
 }
@@ -142,7 +141,7 @@ IDBDatabaseBackendImpl::~IDBDatabaseBackendImpl() {
 }
 
 SQLiteDatabase& IDBDatabaseBackendImpl::sqliteDatabase() const {
-  return m_sqliteDatabase->db();
+  return m_backingStore->db();
 }
 
 PassRefPtr<DOMStringList> IDBDatabaseBackendImpl::objectStoreNames() const {
@@ -168,7 +167,7 @@ IDBDatabaseBackendImpl::createObjectStore(
   }
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore =
-      IDBObjectStoreBackendImpl::create(m_sqliteDatabase.get(), name, keyPath,
+      IDBObjectStoreBackendImpl::create(m_backingStore.get(), name, keyPath,
                                         autoIncrement);
   ASSERT(objectStore->name() == name);
 
@@ -304,7 +303,7 @@ void IDBDatabaseBackendImpl::setVersionInternal(
     PassRefPtr<IDBTransactionBackendInterface> transaction) {
   int64_t databaseId = database->id();
   database->m_version = version;
-  if (!setMetaData(database->m_sqliteDatabase->db(), database->m_name,
+  if (!setMetaData(database->m_backingStore->db(), database->m_name,
                    database->m_version, databaseId)) {
     // FIXME: The Indexed Database specification does not have an error code
     // dedicated to I/O errors.
@@ -368,8 +367,8 @@ void IDBDatabaseBackendImpl::loadObjectStores() {
     bool autoIncrement = !!objectStoresQuery.getColumnInt(3);
 
     m_objectStores.set(
-        name, IDBObjectStoreBackendImpl::create(m_sqliteDatabase.get(), id,
-                                                name, keyPath, autoIncrement));
+        name, IDBObjectStoreBackendImpl::create(m_backingStore.get(), id, name,
+                                                keyPath, autoIncrement));
   }
 }
 

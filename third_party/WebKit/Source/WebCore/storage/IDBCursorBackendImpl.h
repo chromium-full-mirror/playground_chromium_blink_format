@@ -40,7 +40,7 @@ class IDBDatabaseBackendImpl;
 class IDBIndexBackendImpl;
 class IDBKeyRange;
 class IDBObjectStoreBackendInterface;
-class IDBSQLiteDatabase;
+class IDBBackingStore;
 class IDBTransactionBackendInterface;
 class SQLiteDatabase;
 class SQLiteStatement;
@@ -49,7 +49,7 @@ class SerializedScriptValue;
 class IDBCursorBackendImpl : public IDBCursorBackendInterface {
  public:
   static PassRefPtr<IDBCursorBackendImpl> create(
-      IDBSQLiteDatabase* database,
+      IDBBackingStore* backingStore,
       PassRefPtr<IDBKeyRange> keyRange,
       IDBCursor::Direction direction,
       PassOwnPtr<SQLiteStatement> query,
@@ -57,7 +57,7 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
       IDBTransactionBackendInterface* transaction,
       IDBObjectStoreBackendInterface* objectStore) {
     return adoptRef(new IDBCursorBackendImpl(
-        database, keyRange, direction, query, isSerializedScriptValueCursor,
+        backingStore, keyRange, direction, query, isSerializedScriptValueCursor,
         transaction, objectStore));
   }
   virtual ~IDBCursorBackendImpl();
@@ -74,7 +74,7 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
   virtual void deleteFunction(PassRefPtr<IDBCallbacks>, ExceptionCode&);
 
  private:
-  IDBCursorBackendImpl(IDBSQLiteDatabase*,
+  IDBCursorBackendImpl(IDBBackingStore*,
                        PassRefPtr<IDBKeyRange>,
                        IDBCursor::Direction,
                        PassOwnPtr<SQLiteStatement> query,
@@ -93,7 +93,7 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
 
   static const int64_t InvalidId = -1;
 
-  RefPtr<IDBSQLiteDatabase> m_database;
+  RefPtr<IDBBackingStore> m_backingStore;
 
   RefPtr<IDBKeyRange> m_keyRange;
   IDBCursor::Direction m_direction;

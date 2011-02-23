@@ -30,6 +30,7 @@
 
 #include "CrossThreadTask.h"
 #include "DOMStringList.h"
+#include "IDBBackingStore.h"
 #include "IDBBindingUtilities.h"
 #include "IDBCallbacks.h"
 #include "IDBCursorBackendImpl.h"
@@ -40,7 +41,6 @@
 #include "IDBKeyPath.h"
 #include "IDBKeyPathBackendImpl.h"
 #include "IDBKeyRange.h"
-#include "IDBSQLiteDatabase.h"
 #include "IDBTransactionBackendInterface.h"
 #include "ScriptExecutionContext.h"
 #include "SQLiteDatabase.h"
@@ -52,12 +52,12 @@ namespace WebCore {
 IDBObjectStoreBackendImpl::~IDBObjectStoreBackendImpl() {}
 
 IDBObjectStoreBackendImpl::IDBObjectStoreBackendImpl(
-    IDBSQLiteDatabase* database,
+    IDBBackingStore* backingStore,
     int64_t id,
     const String& name,
     const String& keyPath,
     bool autoIncrement)
-    : m_database(database),
+    : m_backingStore(backingStore),
       m_id(id),
       m_name(name),
       m_keyPath(keyPath),
@@ -67,11 +67,11 @@ IDBObjectStoreBackendImpl::IDBObjectStoreBackendImpl(
 }
 
 IDBObjectStoreBackendImpl::IDBObjectStoreBackendImpl(
-    IDBSQLiteDatabase* database,
+    IDBBackingStore* backingStore,
     const String& name,
     const String& keyPath,
     bool autoIncrement)
-    : m_database(database),
+    : m_backingStore(backingStore),
       m_id(InvalidId),
       m_name(name),
       m_keyPath(keyPath),
@@ -571,7 +571,7 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
   }
 
   RefPtr<IDBIndexBackendImpl> index = IDBIndexBackendImpl::create(
-      m_database.get(), name, m_name, keyPath, unique);
+      m_backingStore.get(), name, m_name, keyPath, unique);
   ASSERT(index->name() == name);
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
@@ -736,8 +736,8 @@ void IDBObjectStoreBackendImpl::openCursorInternal(
   }
 
   RefPtr<IDBCursorBackendInterface> cursor = IDBCursorBackendImpl::create(
-      objectStore->m_database.get(), range, direction, query.release(), true,
-      transaction.get(), objectStore.get());
+      objectStore->m_backingStore.get(), range, direction, query.release(),
+      true, transaction.get(), objectStore.get());
   callbacks->onSuccess(cursor.release());
 }
 
@@ -756,13 +756,14 @@ void IDBObjectStoreBackendImpl::loadIndexes() {
     String keyPath = indexQuery.getColumnText(2);
     bool unique = !!indexQuery.getColumnInt(3);
 
-    m_indexes.set(name, IDBIndexBackendImpl::create(m_database.get(), id, name,
-                                                    m_name, keyPath, unique));
+    m_indexes.set(name,
+                  IDBIndexBackendImpl::create(m_backingStore.get(), id, name,
+                                              m_name, keyPath, unique));
   }
 }
 
 SQLiteDatabase& IDBObjectStoreBackendImpl::sqliteDatabase() const {
-  return m_database->db();
+  return m_backingStore->db();
 }
 
 void IDBObjectStoreBackendImpl::removeIndexFromMap(

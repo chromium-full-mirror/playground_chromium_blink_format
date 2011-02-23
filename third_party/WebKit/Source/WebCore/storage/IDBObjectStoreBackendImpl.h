@@ -34,9 +34,9 @@
 
 namespace WebCore {
 
+class IDBBackingStore;
 class IDBDatabaseBackendImpl;
 class IDBIndexBackendImpl;
-class IDBSQLiteDatabase;
 class IDBTransactionBackendInterface;
 class SQLiteDatabase;
 class ScriptExecutionContext;
@@ -44,21 +44,21 @@ class ScriptExecutionContext;
 class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
  public:
   static PassRefPtr<IDBObjectStoreBackendImpl> create(
-      IDBSQLiteDatabase* database,
+      IDBBackingStore* backingStore,
       int64_t id,
       const String& name,
       const String& keyPath,
       bool autoIncrement) {
-    return adoptRef(new IDBObjectStoreBackendImpl(database, id, name, keyPath,
-                                                  autoIncrement));
+    return adoptRef(new IDBObjectStoreBackendImpl(backingStore, id, name,
+                                                  keyPath, autoIncrement));
   }
   static PassRefPtr<IDBObjectStoreBackendImpl> create(
-      IDBSQLiteDatabase* database,
+      IDBBackingStore* backingStore,
       const String& name,
       const String& keyPath,
       bool autoIncrement) {
-    return adoptRef(
-        new IDBObjectStoreBackendImpl(database, name, keyPath, autoIncrement));
+    return adoptRef(new IDBObjectStoreBackendImpl(backingStore, name, keyPath,
+                                                  autoIncrement));
   }
   virtual ~IDBObjectStoreBackendImpl();
 
@@ -111,12 +111,12 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                           ExceptionCode&);
 
  private:
-  IDBObjectStoreBackendImpl(IDBSQLiteDatabase*,
+  IDBObjectStoreBackendImpl(IDBBackingStore*,
                             int64_t id,
                             const String& name,
                             const String& keyPath,
                             bool autoIncrement);
-  IDBObjectStoreBackendImpl(IDBSQLiteDatabase*,
+  IDBObjectStoreBackendImpl(IDBBackingStore*,
                             const String& name,
                             const String& keyPath,
                             bool autoIncrement);
@@ -172,7 +172,7 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                             PassRefPtr<IDBObjectStoreBackendImpl>,
                             PassRefPtr<IDBIndexBackendImpl>);
 
-  RefPtr<IDBSQLiteDatabase> m_database;
+  RefPtr<IDBBackingStore> m_backingStore;
 
   int64_t m_id;
   String m_name;

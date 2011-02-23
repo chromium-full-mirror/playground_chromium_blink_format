@@ -36,9 +36,9 @@
 
 namespace WebCore {
 
+class IDBBackingStore;
 class IDBFactoryBackendImpl;
 class IDBObjectStoreBackendImpl;
-class IDBSQLiteDatabase;
 class IDBTransactionCoordinator;
 class SQLiteDatabase;
 
@@ -46,7 +46,7 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
  public:
   static PassRefPtr<IDBDatabaseBackendImpl> create(
       const String& name,
-      IDBSQLiteDatabase* database,
+      IDBBackingStore* database,
       IDBTransactionCoordinator* coordinator,
       IDBFactoryBackendImpl* factory,
       const String& uniqueIdentifier) {
@@ -90,7 +90,7 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
 
  private:
   IDBDatabaseBackendImpl(const String& name,
-                         IDBSQLiteDatabase* database,
+                         IDBBackingStore* database,
                          IDBTransactionCoordinator*,
                          IDBFactoryBackendImpl*,
                          const String& uniqueIdentifier);
@@ -124,7 +124,7 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
                            PassRefPtr<IDBDatabaseBackendImpl>,
                            const String& version);
 
-  RefPtr<IDBSQLiteDatabase> m_sqliteDatabase;
+  RefPtr<IDBBackingStore> m_backingStore;
   int64 m_id;
   String m_name;
   String m_version;
