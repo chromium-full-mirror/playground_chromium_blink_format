@@ -28,7 +28,6 @@
 
 #include "EditingBehavior.h"
 #include "FileSystem.h"
-#include "Language.h"
 #include "PluginDatabase.h"
 #include "webkitenumtypes.h"
 #include "webkitglobalsprivate.h"
@@ -233,7 +232,7 @@ String webkitUserAgent() {
   DEFINE_STATIC_LOCAL(
       const String, staticUA,
       (makeString("Mozilla/5.0 (", webkitPlatform(), "; U; ", webkitOSVersion(),
-                  "; ", defaultLanguage(), ") AppleWebKit/", uaVersion) +
+                  ") AppleWebKit/", uaVersion) +
        makeString(" (KHTML, like Gecko) Version/5.0 Safari/", uaVersion)));
 
   return staticUA;
