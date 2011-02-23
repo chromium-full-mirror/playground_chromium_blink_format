@@ -215,7 +215,7 @@ EventHandler::EventHandler(Frame* frame)
       ,
       m_mouseDownView(nil),
       m_sendingEventToSubview(false),
-      m_activationEventNumber(0)
+      m_activationEventNumber(-1)
 #endif
 #if ENABLE(TOUCH_EVENTS)
       ,
