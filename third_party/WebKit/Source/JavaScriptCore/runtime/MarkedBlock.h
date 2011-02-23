@@ -58,6 +58,11 @@ class MarkedBlock {
 
   Heap* heap() const;
 
+  void setPrev(MarkedBlock*);
+  void setNext(MarkedBlock*);
+  MarkedBlock* prev() const;
+  MarkedBlock* next() const;
+
   void* allocate(size_t& nextCell);
   void sweep();
 
@@ -104,6 +109,8 @@ class MarkedBlock {
   WTF::Bitmap<blockSize / atomSize> m_marks;
   PageAllocationAligned m_allocation;
   Heap* m_heap;
+  MarkedBlock* m_prev;
+  MarkedBlock* m_next;
 };
 
 inline size_t MarkedBlock::firstAtom() {
@@ -125,6 +132,22 @@ inline MarkedBlock* MarkedBlock::blockFor(const void* p) {
 
 inline Heap* MarkedBlock::heap() const {
   return m_heap;
+}
+
+inline void MarkedBlock::setPrev(MarkedBlock* prev) {
+  m_prev = prev;
+}
+
+inline void MarkedBlock::setNext(MarkedBlock* next) {
+  m_next = next;
+}
+
+inline MarkedBlock* MarkedBlock::prev() const {
+  return m_prev;
+}
+
+inline MarkedBlock* MarkedBlock::next() const {
+  return m_next;
 }
 
 inline bool MarkedBlock::isEmpty() {
