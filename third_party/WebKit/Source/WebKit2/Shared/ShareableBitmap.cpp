@@ -57,6 +57,17 @@ PassRefPtr<ShareableBitmap> ShareableBitmap::createShareable(
 
 PassRefPtr<ShareableBitmap> ShareableBitmap::create(
     const WebCore::IntSize& size,
+    PassRefPtr<SharedMemory> sharedMemory) {
+  ASSERT(sharedMemory);
+
+  size_t numBytes = numBytesForSize(size);
+  ASSERT_UNUSED(numBytes, sharedMemory->size() >= numBytes);
+
+  return adoptRef(new ShareableBitmap(size, sharedMemory));
+}
+
+PassRefPtr<ShareableBitmap> ShareableBitmap::create(
+    const WebCore::IntSize& size,
     const SharedMemory::Handle& handle) {
   // Create the shared memory.
   RefPtr<SharedMemory> sharedMemory =
@@ -64,10 +75,7 @@ PassRefPtr<ShareableBitmap> ShareableBitmap::create(
   if (!sharedMemory)
     return 0;
 
-  size_t numBytes = numBytesForSize(size);
-  ASSERT_UNUSED(numBytes, sharedMemory->size() >= numBytes);
-
-  return adoptRef(new ShareableBitmap(size, sharedMemory));
+  return create(size, sharedMemory.release());
 }
 
 bool ShareableBitmap::createHandle(SharedMemory::Handle& handle) {
