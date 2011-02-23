@@ -2452,7 +2452,7 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
           : spellingParagraph.isEmpty())
     return;
 
-  if (shouldPerformReplacement) {
+  if (shouldPerformReplacement || shouldMarkSpelling) {
     if (m_frame->selection()->selectionType() ==
         VisibleSelection::CaretSelection) {
       // Attempt to save the caret position so we can restore it later if needed
