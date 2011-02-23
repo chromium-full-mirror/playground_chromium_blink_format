@@ -180,6 +180,8 @@ class Structure : public RefCounted<Structure> {
 
   const ClassInfo* classInfo() const { return m_classInfo; }
 
+  static void initializeThreading();
+
  private:
   Structure(JSValue prototype,
             const TypeInfo&,
