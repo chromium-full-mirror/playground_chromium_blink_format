@@ -49,10 +49,9 @@ class MarkStack;
 class WeakGCHandle;
 
 struct CollectorHeap {
-  CollectorHeap() : nextBlock(0), nextAtom(0) {}
+  CollectorHeap() : nextBlock(0) {}
 
   MarkedBlock* nextBlock;
-  size_t nextAtom;
   DoublyLinkedList<MarkedBlock> blockList;
 };
 
