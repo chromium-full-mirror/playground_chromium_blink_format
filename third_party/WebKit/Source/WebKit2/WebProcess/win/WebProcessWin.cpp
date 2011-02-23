@@ -135,7 +135,7 @@ void WebProcess::platformInitializeWebProcess(
 #endif
 }
 
-void WebProcess::platformShutdown() {}
+void WebProcess::platformTerminate() {}
 
 void WebProcess::setShouldPaintNativeControls(bool shouldPaintNativeControls) {
 #if USE(SAFARI_THEME)

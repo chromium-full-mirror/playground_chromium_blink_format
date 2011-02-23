@@ -46,6 +46,6 @@ void WebProcess::platformInitializeWebProcess(
   notImplemented();
 }
 
-void WebProcess::platformShutdown() {}
+void WebProcess::platformTerminate() {}
 
 }  // namespace WebKit
