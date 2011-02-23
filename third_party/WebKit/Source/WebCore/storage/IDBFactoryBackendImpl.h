@@ -51,6 +51,7 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
 
   // Notifications from weak pointers.
   void removeIDBDatabaseBackend(const String& uniqueIdentifier);
+  void addIDBBackingStore(const String& uniqueIdentifier, IDBBackingStore*);
   void removeIDBBackingStore(const String& uniqueIdentifier);
 
   virtual void open(const String& name,
