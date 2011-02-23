@@ -660,8 +660,6 @@ WK_EXPORT void WKPageForceRepaint(WKPageRef page,
                                   void* context,
                                   WKPageForceRepaintFunction function);
 
-WK_EXPORT void WKPageForceRepaintWithInvalidation(WKPageRef page);
-
 #ifdef __cplusplus
 }
 #endif

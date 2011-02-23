@@ -1239,8 +1239,7 @@ void WebPageProxy::getWebArchiveOfFrame(WebFrameProxy* frame,
       m_pageID);
 }
 
-void WebPageProxy::forceRepaint(ForceRepaintFlags flags,
-                                PassRefPtr<VoidCallback> prpCallback) {
+void WebPageProxy::forceRepaint(PassRefPtr<VoidCallback> prpCallback) {
   RefPtr<VoidCallback> callback = prpCallback;
 
   if (!isValid()) {
@@ -1250,9 +1249,7 @@ void WebPageProxy::forceRepaint(ForceRepaintFlags flags,
 
   uint64_t callbackID = callback->callbackID();
   m_voidCallbacks.set(callbackID, callback.get());
-  process()->send(
-      Messages::WebPage::ForceRepaint(static_cast<unsigned>(flags), callbackID),
-      m_pageID);
+  process()->send(Messages::WebPage::ForceRepaint(callbackID), m_pageID);
 }
 
 #if PLATFORM(MAC)

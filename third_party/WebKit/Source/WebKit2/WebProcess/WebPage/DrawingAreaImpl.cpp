@@ -153,6 +153,8 @@ void DrawingAreaImpl::scroll(const IntRect& scrollRect,
 }
 
 void DrawingAreaImpl::forceRepaint() {
+  setNeedsDisplay(m_webPage->bounds());
+
   m_webPage->layoutIfNeeded();
 
   if (m_layerTreeHost) {
