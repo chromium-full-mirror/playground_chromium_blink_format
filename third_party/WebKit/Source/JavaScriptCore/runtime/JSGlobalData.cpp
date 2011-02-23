@@ -173,7 +173,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
   startProfilerServerIfNeeded();
 #endif
 #if ENABLE(JIT) && ENABLE(INTERPRETER)
-#if PLATFORM(CF)
+#if USE(CF)
   CFStringRef canUseJITKey = CFStringCreateWithCString(
       0, "JavaScriptCoreUseJIT", kCFStringEncodingMacRoman);
   CFBooleanRef canUseJIT = (CFBooleanRef)CFPreferencesCopyAppValue(

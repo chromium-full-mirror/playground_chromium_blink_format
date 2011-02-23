@@ -1015,7 +1015,7 @@ void WebPageProxy::terminateProcess() {
   process()->terminate();
 }
 
-#if !PLATFORM(CF) || defined(BUILDING_QT__)
+#if !USE(CF) || defined(BUILDING_QT__)
 PassRefPtr<WebData> WebPageProxy::sessionStateData(
     WebPageProxySessionStateFilterCallback,
     void* context) const {
