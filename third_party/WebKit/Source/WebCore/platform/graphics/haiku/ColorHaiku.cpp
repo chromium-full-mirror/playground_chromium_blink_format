@@ -40,8 +40,4 @@ Color::operator rgb_color() const {
   return make_color(red(), green(), blue(), alpha());
 }
 
-Color focusRingColor() {
-  return Color(keyboard_navigation_color());
-}
-
 }  // namespace WebCore
