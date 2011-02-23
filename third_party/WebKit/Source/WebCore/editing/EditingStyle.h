@@ -42,6 +42,7 @@ namespace WebCore {
 class CSSStyleDeclaration;
 class CSSComputedStyleDeclaration;
 class CSSMutableStyleDeclaration;
+class Document;
 class Node;
 class Position;
 class RenderStyle;
@@ -101,9 +102,13 @@ class EditingStyle : public RefCounted<EditingStyle> {
   void prepareToApplyAt(
       const Position&,
       ShouldPreserveWritingDirection = DoNotPreserveWritingDirection);
+  void mergeTypingStyle(Document*);
 
   float fontSizeDelta() const { return m_fontSizeDelta; }
   bool hasFontSizeDelta() const { return m_fontSizeDelta != NoFontDelta; }
+  bool shouldUseFixedDefaultFontSize() const {
+    return m_shouldUseFixedDefaultFontSize;
+  }
 
  private:
   EditingStyle();
@@ -123,8 +128,6 @@ class EditingStyle : public RefCounted<EditingStyle> {
   bool m_shouldUseFixedDefaultFontSize;
   float m_fontSizeDelta;
 };
-
-PassRefPtr<EditingStyle> editingStyleIncludingTypingStyle(const Position&);
 
 }  // namespace WebCore
 

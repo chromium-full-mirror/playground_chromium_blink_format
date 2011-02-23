@@ -149,14 +149,12 @@ static bool executeToggleStyleInList(Frame* frame,
                                      int propertyID,
                                      CSSValue* value) {
   ExceptionCode ec = 0;
-  bool shouldUseFixedFontDefaultSize;
-  RefPtr<CSSMutableStyleDeclaration> selectionStyle =
-      frame->editor()->selectionComputedStyle(shouldUseFixedFontDefaultSize);
-  if (!selectionStyle)
+  RefPtr<EditingStyle> selectionStyle = frame->editor()->selectionStartStyle();
+  if (!selectionStyle || !selectionStyle->style())
     return false;
 
   RefPtr<CSSValue> selectedCSSValue =
-      selectionStyle->getPropertyCSSValue(propertyID);
+      selectionStyle->style()->getPropertyCSSValue(propertyID);
   String newStyle = "none";
   if (selectedCSSValue->isValueList()) {
     RefPtr<CSSValueList> selectedCSSValueList =

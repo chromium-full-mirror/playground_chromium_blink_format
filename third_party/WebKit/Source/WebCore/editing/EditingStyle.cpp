@@ -430,14 +430,17 @@ void EditingStyle::prepareToApplyAt(
   }
 }
 
-PassRefPtr<EditingStyle> editingStyleIncludingTypingStyle(
-    const Position& position) {
-  RefPtr<EditingStyle> editingStyle = EditingStyle::create(position);
+void EditingStyle::mergeTypingStyle(Document* document) {
+  ASSERT(document);
+
   RefPtr<EditingStyle> typingStyle =
-      position.anchorNode()->document()->frame()->selection()->typingStyle();
-  if (typingStyle && typingStyle->style())
-    editingStyle->style()->merge(
-        copyEditingProperties(typingStyle->style()).get());
-  return editingStyle;
+      document->frame()->selection()->typingStyle();
+  if (!typingStyle || !typingStyle->style() || typingStyle == this)
+    return;
+
+  if (m_mutableStyle)
+    m_mutableStyle->merge(typingStyle->style(), true);
+  else
+    m_mutableStyle = typingStyle->style()->copy();
 }
 }

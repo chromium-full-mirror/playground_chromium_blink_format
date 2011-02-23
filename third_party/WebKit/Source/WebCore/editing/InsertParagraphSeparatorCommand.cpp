@@ -84,7 +84,9 @@ void InsertParagraphSeparatorCommand::calculateStyleBeforeInsertion(
   if (!isStartOfParagraph(visiblePos) && !isEndOfParagraph(visiblePos))
     return;
 
-  m_style = editingStyleIncludingTypingStyle(pos);
+  ASSERT(pos.isNotNull());
+  m_style = EditingStyle::create(pos);
+  m_style->mergeTypingStyle(pos.anchorNode()->document());
 }
 
 void InsertParagraphSeparatorCommand::applyStyleAfterInsertion(

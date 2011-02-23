@@ -912,8 +912,10 @@ void ReplaceSelectionCommand::doApply() {
            READ_WRITE_PLAINTEXT_ONLY))
     m_matchStyle = false;
 
-  if (m_matchStyle)
-    m_insertionStyle = editingStyleIncludingTypingStyle(selection.start());
+  if (m_matchStyle) {
+    m_insertionStyle = EditingStyle::create(selection.start());
+    m_insertionStyle->mergeTypingStyle(document());
+  }
 
   VisiblePosition visibleStart = selection.visibleStart();
   VisiblePosition visibleEnd = selection.visibleEnd();
