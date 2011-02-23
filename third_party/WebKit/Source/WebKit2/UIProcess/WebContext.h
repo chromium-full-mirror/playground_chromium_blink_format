@@ -74,7 +74,9 @@ class WebContext : public APIObject {
   bool hasValidProcess() const { return m_process && m_process->isValid(); }
 
   void processDidFinishLaunching(WebProcessProxy*);
-  void processDidClose(WebProcessProxy*);
+
+  // Disconnect the process from the context.
+  void disconnectProcess(WebProcessProxy*);
 
   WebPageProxy* createWebPage(PageClient*, WebPageGroup*);
 
@@ -173,6 +175,8 @@ class WebContext : public APIObject {
   }
 
   void ensureWebProcess();
+
+  bool shouldTerminate(WebProcessProxy*);
 
  private:
   WebContext(ProcessModel, const String& injectedBundlePath);

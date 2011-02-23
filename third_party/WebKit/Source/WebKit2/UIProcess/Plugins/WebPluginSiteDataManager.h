@@ -35,6 +35,7 @@
 namespace WebKit {
 
 class WebContext;
+class WebProcessProxy;
 
 typedef GenericCallback<WKArrayRef> ArrayCallback;
 
@@ -62,6 +63,8 @@ class WebPluginSiteDataManager : public APIObject {
                                           uint64_t callbackID);
   void didClearSiteDataForSinglePlugin(uint64_t callbackID);
 #endif
+
+  bool shouldTerminate(WebProcessProxy*) const;
 
  private:
   explicit WebPluginSiteDataManager(WebContext*);
