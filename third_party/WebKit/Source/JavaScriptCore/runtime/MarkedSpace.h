@@ -28,7 +28,6 @@
 #include "MarkedBlock.h"
 #include "PageAllocationAligned.h"
 #include <wtf/Bitmap.h>
-#include <wtf/DoublyLinkedList.h>
 #include <wtf/FixedArray.h>
 #include <wtf/HashSet.h>
 #include <wtf/Noncopyable.h>
@@ -51,9 +50,11 @@ class WeakGCHandle;
 struct CollectorHeap {
   CollectorHeap() : nextBlock(0), nextAtom(0) {}
 
-  MarkedBlock* nextBlock;
+  MarkedBlock* collectorBlock(size_t index) const { return blocks[index]; }
+
+  size_t nextBlock;
   size_t nextAtom;
-  DoublyLinkedList<MarkedBlock> blockList;
+  Vector<MarkedBlock*> blocks;
 };
 
 class MarkedSpace {
@@ -100,7 +101,7 @@ class MarkedSpace {
   typedef HashSet<MarkedBlock*>::iterator BlockIterator;
 
   NEVER_INLINE MarkedBlock* allocateBlock();
-  NEVER_INLINE void freeBlocks(DoublyLinkedList<MarkedBlock>&);
+  NEVER_INLINE void freeBlock(size_t);
 
   void clearMarks(MarkedBlock*);
 
