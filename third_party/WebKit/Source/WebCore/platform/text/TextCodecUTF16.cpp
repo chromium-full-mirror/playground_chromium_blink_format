@@ -83,7 +83,6 @@ String TextCodecUTF16::decode(const char* bytes,
 
   if (length) {
     if (m_haveBufferedByte) {
-      UChar character;
       if (m_littleEndian)
         *destination++ = m_bufferedByte | (source[0] << 8);
       else
