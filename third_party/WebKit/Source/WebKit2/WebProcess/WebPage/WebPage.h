@@ -351,6 +351,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void firstRectForCharacterRange(uint64_t location,
                                   uint64_t length,
                                   WebCore::IntRect& resultRect);
+  void writeSelectionToPasteboard(
+      const WTF::String& pasteboardName,
+      const WTF::Vector<WTF::String>& pasteboardTypes,
+      bool& result);
 #elif PLATFORM(WIN)
   void confirmComposition(const String& compositionString);
   void setComposition(

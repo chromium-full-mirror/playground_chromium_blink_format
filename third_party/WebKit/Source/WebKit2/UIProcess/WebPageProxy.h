@@ -312,6 +312,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void registerUIProcessAccessibilityTokens(
       const CoreIPC::DataReference& elemenToken,
       const CoreIPC::DataReference& windowToken);
+  bool writeSelectionToPasteboard(const String& pasteboardName,
+                                  const Vector<String>& pasteboardTypes);
 #endif
 
   void viewScaleFactorDidChange(double);

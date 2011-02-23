@@ -88,10 +88,11 @@ class Pasteboard {
  public:
 #if PLATFORM(MAC)
   // Helper functions to allow Clipboard to share code
-  static void writeSelection(NSPasteboard* pasteboard,
+  static void writeSelection(NSPasteboard*,
+                             NSArray* pasteboardTypes,
                              Range* selectedRange,
                              bool canSmartCopyOrDelete,
-                             Frame* frame);
+                             Frame*);
   static void writeURL(NSPasteboard* pasteboard,
                        NSArray* types,
                        const KURL& url,
