@@ -101,13 +101,12 @@ class ApplyStyleCommand : public CompositeEditCommand {
                                              RefPtr<Node>& runStart,
                                              RefPtr<Node>& runEnd);
   bool removeInlineStyleFromElement(
-      CSSMutableStyleDeclaration*,
+      EditingStyle*,
       PassRefPtr<HTMLElement>,
       InlineStyleRemovalMode = RemoveIfNeeded,
       CSSMutableStyleDeclaration* extractedStyle = 0);
-  inline bool shouldRemoveInlineStyleFromElement(
-      CSSMutableStyleDeclaration* style,
-      HTMLElement* element) {
+  inline bool shouldRemoveInlineStyleFromElement(EditingStyle* style,
+                                                 HTMLElement* element) {
     return removeInlineStyleFromElement(style, element, RemoveNone);
   }
   bool removeImplicitlyStyledElement(
@@ -116,7 +115,7 @@ class ApplyStyleCommand : public CompositeEditCommand {
       InlineStyleRemovalMode,
       CSSMutableStyleDeclaration* extractedStyle);
   void replaceWithSpanOrRemoveIfWithoutAttributes(HTMLElement*&);
-  bool removeCSSStyle(CSSMutableStyleDeclaration*,
+  bool removeCSSStyle(EditingStyle*,
                       HTMLElement*,
                       InlineStyleRemovalMode = RemoveIfNeeded,
                       CSSMutableStyleDeclaration* extractedStyle = 0);
@@ -153,7 +152,7 @@ class ApplyStyleCommand : public CompositeEditCommand {
   void splitTextAtEnd(const Position& start, const Position& end);
   void splitTextElementAtStart(const Position& start, const Position& end);
   void splitTextElementAtEnd(const Position& start, const Position& end);
-  bool shouldSplitTextElement(Element* elem, CSSMutableStyleDeclaration*);
+  bool shouldSplitTextElement(Element*, EditingStyle*);
   bool isValidCaretPositionInTextNode(const Position& position);
   bool mergeStartWithPreviousIfIdentical(const Position& start,
                                          const Position& end);
