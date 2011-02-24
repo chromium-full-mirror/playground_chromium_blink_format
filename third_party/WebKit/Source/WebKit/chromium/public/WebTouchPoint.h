@@ -38,7 +38,9 @@ namespace WebKit {
 
 class WebTouchPoint {
  public:
-  WebTouchPoint() : id(0), state(StateUndefined) {}
+  enum Finger { FingerFirst, FingerSecond, FingerThird };
+
+  WebTouchPoint() : id(FingerFirst), state(StateUndefined) {}
 
   enum State {
     StateUndefined,
