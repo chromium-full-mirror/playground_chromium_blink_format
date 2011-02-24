@@ -693,12 +693,6 @@ void DumpRenderTreeSupportGtk::dumpConfigurationForViewport(
           attrs.initialScale, attrs.minimumScale, attrs.maximumScale);
 }
 
-void DumpRenderTreeSupportGtk::clearOpener(WebKitWebFrame* frame) {
-  Frame* coreFrame = core(frame);
-  if (coreFrame)
-    coreFrame->loader()->setOpener(0);
-}
-
 unsigned int DumpRenderTreeSupportGtk::workerThreadCount() {
 #if ENABLE(WORKERS)
   return WebCore::WorkerThread::workerThreadCount();
