@@ -100,11 +100,6 @@ class PageClientImpl : public PageClient {
   virtual void enterAcceleratedCompositingMode(const LayerTreeContext&);
   virtual void exitAcceleratedCompositingMode();
 
-#if USE(ACCELERATED_COMPOSITING)
-  virtual void pageDidEnterAcceleratedCompositing();
-  virtual void pageDidLeaveAcceleratedCompositing();
-#endif
-
   virtual void accessibilityWebProcessTokenReceived(
       const CoreIPC::DataReference&);
   virtual void setComplexTextInputEnabled(

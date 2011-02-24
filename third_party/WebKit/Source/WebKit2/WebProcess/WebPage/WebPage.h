@@ -244,7 +244,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void setDefersLoading(bool deferLoading);
 
 #if USE(ACCELERATED_COMPOSITING)
-  void changeAcceleratedCompositingMode(WebCore::GraphicsLayer*);
   void enterAcceleratedCompositingMode(WebCore::GraphicsLayer*);
   void exitAcceleratedCompositingMode();
 #endif

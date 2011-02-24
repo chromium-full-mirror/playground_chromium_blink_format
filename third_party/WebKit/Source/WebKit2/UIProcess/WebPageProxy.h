@@ -395,11 +395,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   virtual void exitAcceleratedCompositingMode();
 #endif
 
-#if USE(ACCELERATED_COMPOSITING)
-  void didEnterAcceleratedCompositing();
-  void didLeaveAcceleratedCompositing();
-#endif
-
   void didDraw();
 
   enum UndoOrRedo { Undo, Redo };
@@ -761,10 +756,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   void focusedFrameChanged(uint64_t frameID);
   void frameSetLargestFrameChanged(uint64_t frameID);
-
-#if USE(ACCELERATED_COMPOSITING)
-  void didChangeAcceleratedCompositing(bool compositing, DrawingAreaInfo&);
-#endif
 
   void canAuthenticateAgainstProtectionSpaceInFrame(
       uint64_t frameID,
