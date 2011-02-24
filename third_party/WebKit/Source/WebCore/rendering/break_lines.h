@@ -25,18 +25,18 @@
 
 namespace WebCore {
 
-class LazyLineBreakIterator;
-
-int nextBreakablePosition(LazyLineBreakIterator&,
+int nextBreakablePosition(const UChar*,
                           int pos,
+                          int len,
                           bool breakNBSP = false);
 
-inline bool isBreakable(LazyLineBreakIterator& lazyBreakIterator,
+inline bool isBreakable(const UChar* str,
                         int pos,
+                        int len,
                         int& nextBreakable,
                         bool breakNBSP = false) {
   if (pos > nextBreakable)
-    nextBreakable = nextBreakablePosition(lazyBreakIterator, pos, breakNBSP);
+    nextBreakable = nextBreakablePosition(str, pos, len, breakNBSP);
   return pos == nextBreakable;
 }
 

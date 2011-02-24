@@ -294,11 +294,13 @@ static inline TextBreakLocatorRef lineBreakLocator() {
 }
 #endif
 
-int nextBreakablePosition(LazyLineBreakIterator& lazyBreakIterator,
+int nextBreakablePosition(const UChar* str,
                           int pos,
+                          int len,
                           bool treatNoBreakSpaceAsBreak) {
-  const UChar* str = lazyBreakIterator.string();
-  int len = lazyBreakIterator.length();
+#if !PLATFORM(MAC) || !defined(BUILDING_ON_TIGER)
+  TextBreakIterator* breakIterator = 0;
+#endif
   int nextBreak = -1;
 
   UChar lastCh = pos > 0 ? str[pos - 1] : 0;
@@ -312,7 +314,8 @@ int nextBreakablePosition(LazyLineBreakIterator& lazyBreakIterator,
     if (needsLineBreakIterator(ch) || needsLineBreakIterator(lastCh)) {
       if (nextBreak < i && i) {
 #if !PLATFORM(MAC) || !defined(BUILDING_ON_TIGER)
-        TextBreakIterator* breakIterator = lazyBreakIterator.get();
+        if (!breakIterator)
+          breakIterator = lineBreakIterator(str, len);
         if (breakIterator)
           nextBreak = textBreakFollowing(breakIterator, i - 1);
 #else

@@ -811,7 +811,6 @@ void RenderText::computePreferredLogicalWidths(
   float wordSpacing = style()->wordSpacing();
   int len = textLength();
   const UChar* txt = characters();
-  LazyLineBreakIterator breakIterator(txt, len);
   bool needsWordSpacing = false;
   bool ignoringSpaces = false;
   bool isSpace = false;
@@ -877,7 +876,7 @@ void RenderText::computePreferredLogicalWidths(
     }
 
     bool hasBreak =
-        breakAll || isBreakable(breakIterator, i, nextBreakable, breakNBSP);
+        breakAll || isBreakable(txt, i, len, nextBreakable, breakNBSP);
     bool betweenWords = true;
     int j = i;
     while (c != '\n' && !isSpaceAccordingToStyle(c, style()) && c != '\t' &&
@@ -886,7 +885,7 @@ void RenderText::computePreferredLogicalWidths(
       if (j == len)
         break;
       c = txt[j];
-      if (isBreakable(breakIterator, j, nextBreakable, breakNBSP))
+      if (isBreakable(txt, j, len, nextBreakable, breakNBSP))
         break;
       if (breakAll) {
         betweenWords = false;
