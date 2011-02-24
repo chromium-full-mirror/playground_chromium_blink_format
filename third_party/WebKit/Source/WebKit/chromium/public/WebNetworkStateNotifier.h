@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -28,18 +28,21 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "NetworkStateNotifier.h"
+#ifndef WebNetworkStateNotifier_h
+#define WebNetworkStateNotifier_h
 
-namespace WebCore {
+#include "WebCommon.h"
 
-// Chromium doesn't currently support network state notifications. This causes
-// an extra DLL to get loaded into the renderer which can slow things down a
-// bit. We may want an alternate design.
+namespace WebKit {
 
-void NetworkStateNotifier::updateState() {}
+class WebNetworkStateNotifier {
+ public:
+  WEBKIT_API static void setOnLine(bool);
 
-NetworkStateNotifier::NetworkStateNotifier()
-    : m_isOnLine(true), m_networkStateChangedFunction(0) {}
+ private:
+  WebNetworkStateNotifier();
+};
 
-}  // namespace WebCore
+}  // namespace WebKit
+
+#endif

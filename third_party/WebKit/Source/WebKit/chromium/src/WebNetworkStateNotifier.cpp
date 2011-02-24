@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2008, Google Inc.  All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -28,13 +28,17 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef NetworkStateNotifierPrivate_h
-#define NetworkStateNotifierPrivate_h
+#include "config.h"
+#include "WebNetworkStateNotifier.h"
 
-namespace WebCore {
+#include "NetworkStateNotifier.h"
 
-struct NetworkStateNotifierPrivate {};
+using namespace WebCore;
 
-}  // namespace WebCore
+namespace WebKit {
 
-#endif
+void WebNetworkStateNotifier::setOnLine(bool onLine) {
+  networkStateNotifier().setOnLine(onLine);
+}
+
+}  // namespace WebKit

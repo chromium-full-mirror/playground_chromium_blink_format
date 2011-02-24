@@ -44,4 +44,16 @@ void NetworkStateNotifier::setNetworkStateChangedFunction(void (*function)()) {
 
   m_networkStateChangedFunction = function;
 }
+
+#if PLATFORM(ANDROID) || PLATFORM(CHROMIUM)
+void NetworkStateNotifier::setOnLine(bool onLine) {
+  if (m_isOnLine == onLine)
+    return;
+
+  m_isOnLine = onLine;
+
+  if (m_networkStateChangedFunction)
+    m_networkStateChangedFunction();
+}
+#endif  // PLATFORM(ANDROID) || PLATFORM(CHROMIM)
 }

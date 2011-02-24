@@ -37,10 +37,6 @@
 typedef const struct __CFArray* CFArrayRef;
 typedef const struct __SCDynamicStore* SCDynamicStoreRef;
 
-#elif PLATFORM(CHROMIUM)
-
-#include "NetworkStateNotifierPrivate.h"
-
 #elif PLATFORM(WIN)
 
 #include <windows.h>
@@ -74,6 +70,12 @@ class NetworkStateNotifier {
 
 #if (PLATFORM(QT) && ENABLE(QT_BEARER))
   void setNetworkAccessAllowed(bool);
+#elif PLATFORM(ANDROID) || PLATFORM(CHROMIUM)
+  void setOnLine(bool);
+#endif
+
+#if PLATFORM(ANDROID)
+  void networkStateChange(bool online) { setOnLine(online); }
 #endif
 
  private:
@@ -101,21 +103,13 @@ class NetworkStateNotifier {
   HANDLE m_waitHandle;
   OVERLAPPED m_overlapped;
 
-#elif PLATFORM(CHROMIUM)
-  NetworkStateNotifierPrivate p;
-
-#elif PLATFORM(ANDROID)
- public:
-  void networkStateChange(bool online);
-
 #elif PLATFORM(QT) && ENABLE(QT_BEARER)
   friend class NetworkStateNotifierPrivate;
   NetworkStateNotifierPrivate* p;
 #endif
 };
 
-#if !PLATFORM(MAC) && !PLATFORM(WIN) && !PLATFORM(CHROMIUM) && \
-    !(PLATFORM(QT) && ENABLE(QT_BEARER))
+#if !PLATFORM(MAC) && !PLATFORM(WIN) && !(PLATFORM(QT) && ENABLE(QT_BEARER))
 
 inline NetworkStateNotifier::NetworkStateNotifier()
     : m_isOnLine(true), m_networkStateChangedFunction(0) {}
