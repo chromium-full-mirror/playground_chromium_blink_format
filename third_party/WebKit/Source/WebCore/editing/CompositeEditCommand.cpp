@@ -1296,7 +1296,7 @@ bool CompositeEditCommand::breakOutOfEmptyMailBlockquotedParagraph() {
   if (!lineBreakExistsAtVisiblePosition(caret))
     return false;
 
-  Position caretPos(caret.deepEquivalent());
+  Position caretPos(caret.deepEquivalent().downstream());
   // A line break is either a br or a preserved newline.
   ASSERT(caretPos.deprecatedNode()->hasTagName(brTag) ||
          (caretPos.deprecatedNode()->isTextNode() &&
@@ -1306,7 +1306,7 @@ bool CompositeEditCommand::breakOutOfEmptyMailBlockquotedParagraph() {
     Position beforeBR(positionInParentBeforeNode(caretPos.deprecatedNode()));
     removeNode(caretPos.deprecatedNode());
     prune(beforeBR.deprecatedNode());
-  } else {
+  } else if (caretPos.deprecatedNode()->isTextNode()) {
     ASSERT(caretPos.deprecatedEditingOffset() == 0);
     Text* textNode = static_cast<Text*>(caretPos.deprecatedNode());
     ContainerNode* parentNode = textNode->parentNode();
