@@ -1268,7 +1268,7 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   void initDNSPrefetch();
 
   ContentSecurityPolicy* contentSecurityPolicy() {
-    return &m_contentSecurityPolicy;
+    return m_contentSecurityPolicy.get();
   }
 
  protected:
@@ -1602,7 +1602,7 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   OwnPtr<ScriptedAnimationController> m_scriptedAnimationController;
 #endif
 
-  ContentSecurityPolicy m_contentSecurityPolicy;
+  RefPtr<ContentSecurityPolicy> m_contentSecurityPolicy;
 };
 
 inline bool Document::hasElementWithId(AtomicStringImpl* id) const {
