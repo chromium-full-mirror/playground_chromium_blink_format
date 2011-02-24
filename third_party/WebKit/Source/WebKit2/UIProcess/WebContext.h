@@ -46,6 +46,7 @@ namespace WebKit {
 
 class DownloadProxy;
 class WebApplicationCacheManagerProxy;
+class WebCookieManagerProxy;
 class WebDatabaseManagerProxy;
 class WebGeolocationManagerProxy;
 class WebPageGroup;
@@ -149,6 +150,9 @@ class WebContext : public APIObject {
 
   WebApplicationCacheManagerProxy* applicationCacheManagerProxy() const {
     return m_applicationCacheManagerProxy.get();
+  }
+  WebCookieManagerProxy* cookieManagerProxy() const {
+    return m_cookieManagerProxy.get();
   }
   WebDatabaseManagerProxy* databaseManagerProxy() const {
     return m_databaseManagerProxy.get();
@@ -266,6 +270,7 @@ class WebContext : public APIObject {
   double m_memorySamplerInterval;
 
   RefPtr<WebApplicationCacheManagerProxy> m_applicationCacheManagerProxy;
+  RefPtr<WebCookieManagerProxy> m_cookieManagerProxy;
   RefPtr<WebDatabaseManagerProxy> m_databaseManagerProxy;
   RefPtr<WebGeolocationManagerProxy> m_geolocationManagerProxy;
   RefPtr<WebPluginSiteDataManager> m_pluginSiteDataManager;
