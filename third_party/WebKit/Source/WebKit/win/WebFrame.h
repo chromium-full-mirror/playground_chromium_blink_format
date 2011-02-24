@@ -298,6 +298,8 @@ class DECLSPEC_UUID("{A3676398-4485-4a9d-87DC-CB5A40E6351D}") WebFrame
       /* [in] */ UINT length,
       /* [retval][out] */ BOOL* result);
 
+  virtual HRESULT STDMETHODCALLTYPE clearOpener();
+
   // IWebDocumentText
   virtual HRESULT STDMETHODCALLTYPE supportsTextEncoding(
       /* [retval][out] */ BOOL* result);
