@@ -377,6 +377,8 @@ class VectorBuffer<T, 0> : private VectorBufferBase<T> {
 
 template <typename T, size_t inlineCapacity>
 class VectorBuffer : private VectorBufferBase<T> {
+  WTF_MAKE_NONCOPYABLE(VectorBuffer);
+
  private:
   typedef VectorBufferBase<T> Base;
 
@@ -391,6 +393,7 @@ class VectorBuffer : private VectorBufferBase<T> {
   ~VectorBuffer() { deallocateBuffer(buffer()); }
 
   void allocateBuffer(size_t newCapacity) {
+    // FIXME: This should ASSERT(!m_buffer) to catch misuse/leaks.
     if (newCapacity > inlineCapacity)
       Base::allocateBuffer(newCapacity);
     else {
