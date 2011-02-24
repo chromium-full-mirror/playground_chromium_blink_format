@@ -122,8 +122,6 @@ bool hasCachedDOMObjectWrapper(JSC::JSGlobalData*, void* objectHandle);
 void cacheDOMObjectWrapper(JSC::ExecState*,
                            void* objectHandle,
                            DOMObject* wrapper);
-void forgetDOMNode(JSNode* wrapper, Node* node, Document* document);
-void forgetDOMObject(DOMObject* wrapper, void* objectHandle);
 
 JSNode* getCachedDOMNodeWrapper(JSC::ExecState*, Document*, Node*);
 void cacheDOMNodeWrapper(JSC::ExecState*, Document*, Node*, JSNode* wrapper);

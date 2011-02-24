@@ -63,7 +63,7 @@ void JSWeakObjectMapSet(JSContextRef ctx,
     return;
   ASSERT(obj->inherits(&JSCallbackObject<JSGlobalObject>::s_info) ||
          obj->inherits(&JSCallbackObject<JSObjectWithGlobalObject>::s_info));
-  map->map().set(key, obj);
+  map->map().set(exec->globalData(), key, obj);
 }
 
 JSObjectRef JSWeakObjectMapGet(JSContextRef ctx,
@@ -81,7 +81,7 @@ bool JSWeakObjectMapClear(JSContextRef ctx,
   ExecState* exec = toJS(ctx);
   APIEntryShim entryShim(exec);
   JSObject* obj = toJS(object);
-  if (map->map().uncheckedRemove(key, obj))
+  if (map->map().deprecatedRemove(key, obj))
     return true;
   return false;
 }

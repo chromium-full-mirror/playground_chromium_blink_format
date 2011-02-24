@@ -100,12 +100,11 @@ void RootObject::invalidate() {
 
   {
     WeakGCMap<RuntimeObject*, RuntimeObject>::iterator end =
-        m_runtimeObjects.uncheckedEnd();
+        m_runtimeObjects.end();
     for (WeakGCMap<RuntimeObject*, RuntimeObject>::iterator it =
-             m_runtimeObjects.uncheckedBegin();
+             m_runtimeObjects.begin();
          it != end; ++it) {
-      if (m_runtimeObjects.isValid(it))
-        it->second->invalidate();
+      it.get().second->invalidate();
     }
 
     m_runtimeObjects.clear();
@@ -174,18 +173,19 @@ void RootObject::updateGlobalObject(JSGlobalObject* globalObject) {
   m_globalObject.set(globalObject->globalData(), globalObject);
 }
 
-void RootObject::addRuntimeObject(RuntimeObject* object) {
+void RootObject::addRuntimeObject(JSGlobalData& globalData,
+                                  RuntimeObject* object) {
   ASSERT(m_isValid);
   ASSERT(!m_runtimeObjects.get(object));
 
-  m_runtimeObjects.set(object, object);
+  m_runtimeObjects.set(globalData, object, object);
 }
 
 void RootObject::removeRuntimeObject(RuntimeObject* object) {
   if (!m_isValid)
     return;
 
-  ASSERT(m_runtimeObjects.uncheckedGet(object));
+  ASSERT(m_runtimeObjects.get(object));
 
   m_runtimeObjects.take(object);
 }

@@ -47,10 +47,7 @@ RuntimeObject::RuntimeObject(ExecState*,
   ASSERT(inherits(&s_info));
 }
 
-RuntimeObject::~RuntimeObject() {
-  if (m_instance)
-    m_instance->willDestroyRuntimeObject(this);
-}
+RuntimeObject::~RuntimeObject() {}
 
 void RuntimeObject::invalidate() {
   ASSERT(m_instance);

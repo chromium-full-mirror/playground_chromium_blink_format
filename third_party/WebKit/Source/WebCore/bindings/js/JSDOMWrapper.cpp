@@ -26,7 +26,6 @@
 #include "config.h"
 #include "JSDOMWrapper.h"
 
-#include "JSDebugWrapperSet.h"
 #include <runtime/Error.h>
 
 using namespace JSC;
@@ -35,9 +34,7 @@ namespace WebCore {
 
 #ifndef NDEBUG
 
-DOMObject::~DOMObject() {
-  ASSERT(!JSDebugWrapperSet::shared().contains(this));
-}
+DOMObject::~DOMObject() {}
 
 #endif
 
