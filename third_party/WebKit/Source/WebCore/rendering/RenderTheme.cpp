@@ -564,15 +564,8 @@ String RenderTheme::formatMediaControlsRemainingTime(float currentTime,
   return formatMediaControlsTime(currentTime - duration);
 }
 
-IntPoint RenderTheme::volumeSliderOffsetFromMuteButton(
-    Node* muteButton,
-    const IntSize& size) const {
-  int y = -size.height();
-  FloatPoint absPoint = muteButton->renderer()->localToAbsolute(
-      FloatPoint(muteButton->renderBox()->offsetLeft(), y), true, true);
-  if (absPoint.y() < 0)
-    y = muteButton->renderBox()->height();
-  return IntPoint(0, y);
+IntPoint RenderTheme::volumeSliderOffsetRelativeToMuteButton() const {
+  return IntPoint(0, 0);
 }
 
 #endif

@@ -1247,11 +1247,8 @@ bool RenderThemeWin::paintMediaVolumeSliderThumb(RenderObject* o,
                                                      paintInfo, r);
 }
 
-IntPoint RenderThemeWin::volumeSliderOffsetFromMuteButton(
-    Node* muteButton,
-    const IntSize& size) const {
-  return RenderMediaControls::volumeSliderOffsetFromMuteButton(muteButton,
-                                                               size);
+IntPoint RenderThemeWin::volumeSliderOffsetRelativeToMuteButton() const {
+  return RenderMediaControls::volumeSliderOffsetRelativeToMuteButton();
 }
 
 #endif
