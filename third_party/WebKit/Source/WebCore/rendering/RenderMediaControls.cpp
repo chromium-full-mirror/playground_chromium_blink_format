@@ -24,18 +24,25 @@
  */
 
 #include "config.h"
+
+#if ENABLE(VIDEO)
+
 #include "RenderMediaControls.h"
 
 #include "GraphicsContext.h"
 #include "HTMLMediaElement.h"
 #include "HTMLNames.h"
 #include "RenderTheme.h"
+
+// FIXME: Unify more of the code for Mac and Win.
+#if PLATFORM(WIN)
+
 #include <CoreGraphics/CoreGraphics.h>
 #include <WebKitSystemInterface/WebKitSystemInterface.h>
 
-#if PLATFORM(WIN)
 // The Windows version of WKSI defines these functions as capitalized, while the
 // Mac version defines them as lower case.
+// FIXME: Is this necessary anymore?
 #define wkMediaControllerThemeAvailable(themeStyle) \
   WKMediaControllerThemeAvailable(themeStyle)
 #define wkHitTestMediaUIPart(part, themeStyle, bounds, point) \
@@ -48,13 +55,14 @@
                                currentTime, duration, state)                 \
   WKDrawMediaSliderTrack(themeStyle, context, rect, timeLoaded, currentTime, \
                          duration, state)
+
 #endif
 
 using namespace std;
 
 namespace WebCore {
 
-#if ENABLE(VIDEO)
+#if PLATFORM(WIN)
 
 static WKMediaControllerThemeState determineState(RenderObject* o) {
   int result = 0;
@@ -220,6 +228,8 @@ bool RenderMediaControls::paintMediaControlsPart(MediaControlElementType part,
   return false;
 }
 
+#endif
+
 IntPoint RenderMediaControls::volumeSliderOffsetFromMuteButton(
     Node* muteButton,
     const IntSize& size) {
@@ -235,6 +245,6 @@ IntPoint RenderMediaControls::volumeSliderOffsetFromMuteButton(
     y = muteButton->renderBox()->height();
   return IntPoint(xOffset * zoomLevel, y);
 }
-#endif  // #if ENABLE(VIDEO)
+}
 
-}  // namespace WebCore
+#endif
