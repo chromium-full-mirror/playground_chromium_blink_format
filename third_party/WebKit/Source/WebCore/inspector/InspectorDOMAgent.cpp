@@ -471,7 +471,7 @@ void InspectorDOMAgent::setAttribute(ErrorString*,
   }
 }
 
-void InspectorDOMAgent::removeAttribute(ErrorString* error,
+void InspectorDOMAgent::removeAttribute(ErrorString*,
                                         long elementId,
                                         const String& name,
                                         bool* success) {

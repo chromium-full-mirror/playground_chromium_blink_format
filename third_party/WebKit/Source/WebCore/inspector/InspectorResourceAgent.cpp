@@ -562,7 +562,7 @@ Frame* InspectorResourceAgent::frameForId(unsigned long frameId) {
   return 0;
 }
 
-void InspectorResourceAgent::cachedResources(ErrorString* error,
+void InspectorResourceAgent::cachedResources(ErrorString*,
                                              RefPtr<InspectorObject>* object) {
   *object = buildObjectForFrameTree(m_page->mainFrame(), true);
 }

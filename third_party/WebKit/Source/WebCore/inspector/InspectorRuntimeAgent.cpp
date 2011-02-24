@@ -44,7 +44,7 @@ InspectorRuntimeAgent::InspectorRuntimeAgent(
 
 InspectorRuntimeAgent::~InspectorRuntimeAgent() {}
 
-void InspectorRuntimeAgent::evaluate(ErrorString* error,
+void InspectorRuntimeAgent::evaluate(ErrorString*,
                                      const String& expression,
                                      const String& objectGroup,
                                      bool includeCommandLineAPI,
