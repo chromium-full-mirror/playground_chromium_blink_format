@@ -46,8 +46,6 @@ template <>
 void freeOwnedGPtr<GPatternSpec>(GPatternSpec*);
 template <>
 void freeOwnedGPtr<GDir>(GDir*);
-template <>
-void freeOwnedGPtr<GFile>(GFile*);
 
 template <typename T>
 class GOwnPtr {
