@@ -122,6 +122,8 @@ class SVGElement : public StyledElement {
   virtual void attributeChanged(Attribute*, bool preserveDecls = false);
   virtual bool childShouldCreateRenderer(Node*) const;
 
+  virtual void removedFromDocument();
+
   SVGElementRareData* rareSVGData() const;
   SVGElementRareData* ensureRareSVGData();
 

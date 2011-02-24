@@ -55,6 +55,7 @@ class SVGSMILElement : public SVGElement {
   SMILTimeContainer* timeContainer() const { return m_timeContainer.get(); }
 
   SVGElement* targetElement() const;
+  void resetTargetElement() { m_targetElement = 0; }
   const QualifiedName& attributeName() const { return m_attributeName; }
 
   void beginByLinkActivation();
@@ -175,6 +176,8 @@ class SVGSMILElement : public SVGElement {
   float calculateAnimationPercentAndRepeat(SMILTime elapsed,
                                            unsigned& repeat) const;
   SMILTime calculateNextProgressTime(SMILTime elapsed) const;
+
+  mutable SVGElement* m_targetElement;
 
   Vector<Condition> m_conditions;
   bool m_conditionsConnected;
