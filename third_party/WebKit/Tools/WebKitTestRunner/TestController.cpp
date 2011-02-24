@@ -400,8 +400,20 @@ bool TestController::runTest(const char* test) {
     return false;
   }
 
+  std::string pathOrURL(test);
+  std::string expectedPixelHash;
+  size_t separatorPos = pathOrURL.find("'");
+  if (separatorPos != std::string::npos) {
+    pathOrURL = std::string(std::string(test), 0, separatorPos);
+    expectedPixelHash = std::string(std::string(test), separatorPos + 1);
+  }
+
   m_state = RunningTest;
-  m_currentInvocation.set(new TestInvocation(test));
+
+  m_currentInvocation.set(new TestInvocation(pathOrURL));
+  if (m_dumpPixels)
+    m_currentInvocation->setIsPixelTest(expectedPixelHash);
+
   m_currentInvocation->invoke();
   m_currentInvocation.clear();
 
