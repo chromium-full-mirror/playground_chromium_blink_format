@@ -231,7 +231,7 @@ String webkitUserAgent() {
                   String::number(WEBKIT_USER_AGENT_MINOR_VERSION), '+')));
   DEFINE_STATIC_LOCAL(
       const String, staticUA,
-      (makeString("Mozilla/5.0 (", webkitPlatform(), "; U; ", webkitOSVersion(),
+      (makeString("Mozilla/5.0 (", webkitPlatform(), "; ", webkitOSVersion(),
                   ") AppleWebKit/", uaVersion) +
        makeString(" (KHTML, like Gecko) Version/5.0 Safari/", uaVersion)));
 

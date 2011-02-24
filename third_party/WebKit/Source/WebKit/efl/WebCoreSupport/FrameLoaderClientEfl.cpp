@@ -113,8 +113,8 @@ static String composeUserAgent() {
   // Comment
   ua += " (";
   ua += agentPlatform();  // Platform
-  ua += "; U; ";          // Security
-  ua += agentOS();        // OS-or-CPU
+  ua += "; ";
+  ua += agentOS();  // OS-or-CPU
   ua += ") ";
 
   // WebKit Product
