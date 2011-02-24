@@ -44,7 +44,7 @@ class RenderMediaControls {
                                      const IntRect&);
   static void adjustMediaSliderThumbSize(RenderObject*);
 #endif
-  static IntPoint volumeSliderOffsetRelativeToMuteButton();
+  static IntPoint volumeSliderOffsetFromMuteButton(Node*, const IntSize&);
 };
 
 }  // namespace WebCore

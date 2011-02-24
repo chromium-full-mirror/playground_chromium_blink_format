@@ -62,7 +62,8 @@ class RenderThemeChromiumMac : public RenderThemeMac {
   virtual bool paintMediaVolumeSliderThumb(RenderObject*,
                                            const PaintInfo&,
                                            const IntRect&);
-  virtual IntPoint volumeSliderOffsetRelativeToMuteButton() const;
+  virtual IntPoint volumeSliderOffsetFromMuteButton(Node*,
+                                                    const IntSize&) const;
   virtual bool usesMediaControlStatusDisplay() { return false; }
 
 #endif
