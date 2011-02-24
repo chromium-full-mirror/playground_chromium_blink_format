@@ -284,6 +284,7 @@ class VectorBufferBase {
 
  public:
   void allocateBuffer(size_t newCapacity) {
+    ASSERT(newCapacity);
     m_capacity = newCapacity;
     if (newCapacity > std::numeric_limits<size_t>::max() / sizeof(T))
       CRASH();
@@ -291,6 +292,7 @@ class VectorBufferBase {
   }
 
   bool tryAllocateBuffer(size_t newCapacity) {
+    ASSERT(newCapacity);
     if (newCapacity > std::numeric_limits<size_t>::max() / sizeof(T))
       return false;
 
@@ -349,7 +351,12 @@ class VectorBuffer<T, 0> : private VectorBufferBase<T> {
  public:
   VectorBuffer() {}
 
-  VectorBuffer(size_t capacity) { allocateBuffer(capacity); }
+  VectorBuffer(size_t capacity) {
+    // Calling malloc(0) might take a lock and may actually do an
+    // allocation on some systems (e.g. Brew).
+    if (capacity)
+      allocateBuffer(capacity);
+  }
 
   ~VectorBuffer() { deallocateBuffer(buffer()); }
 
