@@ -47,7 +47,7 @@ class LayerTreeHostMac : public LayerTreeHost, WebCore::GraphicsLayerClient {
   // LayerTreeHost.
   virtual const LayerTreeContext& layerTreeContext();
   virtual void scheduleLayerFlush();
-  virtual void setShouldNotifyAfterNextScheduledLayerFlush();
+  virtual void setShouldNotifyAfterNextScheduledLayerFlush(bool);
   virtual void setRootCompositingLayer(WebCore::GraphicsLayer*);
   virtual void invalidate();
 
