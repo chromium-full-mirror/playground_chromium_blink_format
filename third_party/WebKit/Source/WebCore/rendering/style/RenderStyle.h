@@ -421,10 +421,14 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return isHorizontalWritingMode() ? right() : bottom();
   }
   Length logicalTop() const {
-    return isHorizontalWritingMode() ? top() : left();
+    return isHorizontalWritingMode()
+               ? (isFlippedBlocksWritingMode() ? bottom() : top())
+               : (isFlippedBlocksWritingMode() ? right() : left());
   }
   Length logicalBottom() const {
-    return isHorizontalWritingMode() ? bottom() : right();
+    return isHorizontalWritingMode()
+               ? (isFlippedBlocksWritingMode() ? top() : bottom())
+               : (isFlippedBlocksWritingMode() ? left() : right());
   }
 
   // Whether or not a positioned element requires normal flow x/y to be computed
