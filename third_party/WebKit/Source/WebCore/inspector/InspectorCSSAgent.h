@@ -104,10 +104,6 @@ class InspectorCSSAgent : public InspectorDOMAgent::DOMListener {
                RefPtr<InspectorValue>* result);
   void getSupportedCSSProperties(ErrorString* error,
                                  RefPtr<InspectorArray>* result);
-  void querySelectorAll(ErrorString* error,
-                        const long nodeId,
-                        const String& selector,
-                        RefPtr<InspectorArray>* result);
 
  private:
   typedef HashMap<String, RefPtr<InspectorStyleSheet>> IdToInspectorStyleSheet;
