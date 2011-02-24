@@ -104,10 +104,9 @@ PassRefPtr<Image> ImageBuffer::copyImage() const {
   return BitmapImage::create(copySurface(m_data.m_surface));
 }
 
-void ImageBuffer::clip(GraphicsContext*, const FloatRect&) const {
-  notImplemented();
-  // See https://bugs.webkit.org/show_bug.cgi?id=23526 for why this is
-  // unimplemented.
+void ImageBuffer::clip(GraphicsContext* context,
+                       const FloatRect& maskRect) const {
+  context->pushImageMask(m_data.m_surface, maskRect);
 }
 
 void ImageBuffer::draw(GraphicsContext* context,
