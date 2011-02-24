@@ -123,7 +123,7 @@ ImageDecoder* ImageDecoder::create(
   return 0;
 }
 
-#if !PLATFORM(SKIA)
+#if !USE(SKIA)
 
 ImageFrame::ImageFrame()
     : m_hasAlpha(false),

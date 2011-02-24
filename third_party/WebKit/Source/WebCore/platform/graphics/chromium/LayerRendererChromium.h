@@ -222,7 +222,7 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   unsigned m_offscreenFramebufferId;
   bool m_compositeOffscreen;
 
-#if PLATFORM(SKIA)
+#if USE(SKIA)
   OwnPtr<skia::PlatformCanvas> m_rootLayerCanvas;
   OwnPtr<PlatformContextSkia> m_rootLayerSkiaContext;
   OwnPtr<GraphicsContext> m_rootLayerGraphicsContext;
