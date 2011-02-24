@@ -210,7 +210,7 @@ v8::Handle<v8::Value> V8InjectedScriptHost::currentCallFrameCallback(
   INC_STATS("InjectedScriptHost.currentCallFrame()");
   return toV8(ScriptDebugServer::shared().currentCallFrame());
 #else
-  USE_PARAM(args);
+  UNUSED_PARAM(args);
   return v8::Undefined();
 #endif
 }
