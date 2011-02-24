@@ -32,6 +32,7 @@ class SegmentedSubstring {
  public:
   SegmentedSubstring()
       : m_length(0), m_current(0), m_doNotExcludeLineNumbers(true) {}
+
   SegmentedSubstring(const String& str)
       : m_length(str.length()),
         m_current(str.isEmpty() ? 0 : str.characters()),
@@ -58,9 +59,8 @@ class SegmentedSubstring {
         str = m_string;
       else
         str.append(m_string);
-    } else {
+    } else
       str.append(String(m_current, m_length));
-    }
   }
 
  public:
@@ -81,7 +81,6 @@ class SegmentedString {
         m_numberOfCharactersConsumedPriorToCurrentString(0),
         m_numberOfCharactersConsumedPriorToCurrentLine(0),
         m_currentLine(0),
-        m_composite(false),
         m_closed(false) {}
 
   SegmentedString(const String& str)
@@ -92,7 +91,6 @@ class SegmentedString {
         m_numberOfCharactersConsumedPriorToCurrentString(0),
         m_numberOfCharactersConsumedPriorToCurrentLine(0),
         m_currentLine(0),
-        m_composite(false),
         m_closed(false) {}
 
   SegmentedString(const SegmentedString&);
@@ -284,6 +282,8 @@ class SegmentedString {
     return result;
   }
 
+  bool isComposite() const { return !m_substrings.isEmpty(); }
+
   UChar m_pushedChar1;
   UChar m_pushedChar2;
   SegmentedSubstring m_currentString;
@@ -292,7 +292,6 @@ class SegmentedString {
   int m_numberOfCharactersConsumedPriorToCurrentLine;
   int m_currentLine;
   Deque<SegmentedSubstring> m_substrings;
-  bool m_composite;
   bool m_closed;
 };
 }
