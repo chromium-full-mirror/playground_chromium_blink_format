@@ -678,6 +678,13 @@ class RenderBlock : public RenderBox {
                                bool lastLine,
                                RenderObject* endObject);
   InlineFlowBox* createLineBoxes(RenderObject*, bool firstLine);
+
+  virtual ETextAlign textAlignmentForLine(bool endsWithSoftBreak) const;
+  virtual void adjustInlineDirectionLineBounds(
+      int /* expansionOpportunityCount */,
+      float& /* logicalLeft */,
+      float& /* logicalWidth */) const {}
+
   void computeInlineDirectionPositionsForLine(
       RootInlineBox*,
       bool firstLine,
