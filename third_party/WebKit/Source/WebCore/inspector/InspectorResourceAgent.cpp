@@ -345,6 +345,7 @@ void InspectorResourceAgent::identifierForInitialRequest(
 }
 
 void InspectorResourceAgent::setExtraHeaders(
+    ErrorString*,
     PassRefPtr<InspectorObject> headers) {
   m_state->setObject(ResourceAgentState::extraRequestHeaders, headers);
 }
@@ -561,11 +562,13 @@ Frame* InspectorResourceAgent::frameForId(unsigned long frameId) {
   return 0;
 }
 
-void InspectorResourceAgent::cachedResources(RefPtr<InspectorObject>* object) {
+void InspectorResourceAgent::cachedResources(ErrorString* error,
+                                             RefPtr<InspectorObject>* object) {
   *object = buildObjectForFrameTree(m_page->mainFrame(), true);
 }
 
-void InspectorResourceAgent::resourceContent(unsigned long frameId,
+void InspectorResourceAgent::resourceContent(ErrorString*,
+                                             unsigned long frameId,
                                              const String& url,
                                              bool base64Encode,
                                              bool* success,

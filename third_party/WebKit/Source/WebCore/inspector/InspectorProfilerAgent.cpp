@@ -162,6 +162,7 @@ String InspectorProfilerAgent::getCurrentUserInitiatedProfileName(
 }
 
 void InspectorProfilerAgent::getProfileHeaders(
+    ErrorString*,
     RefPtr<InspectorArray>* headers) {
   ProfilesMap::iterator profilesEnd = m_profiles.end();
   for (ProfilesMap::iterator it = m_profiles.begin(); it != profilesEnd; ++it)
@@ -191,6 +192,7 @@ class OutputStream : public ScriptHeapSnapshot::OutputStream {
 }  // namespace
 
 void InspectorProfilerAgent::getProfile(
+    ErrorString*,
     const String& type,
     unsigned uid,
     RefPtr<InspectorObject>* profileObject) {
@@ -214,7 +216,9 @@ void InspectorProfilerAgent::getProfile(
   }
 }
 
-void InspectorProfilerAgent::removeProfile(const String& type, unsigned uid) {
+void InspectorProfilerAgent::removeProfile(ErrorString*,
+                                           const String& type,
+                                           unsigned uid) {
   if (type == CPUProfileType) {
     if (m_profiles.contains(uid))
       m_profiles.remove(uid);
@@ -306,7 +310,7 @@ class HeapSnapshotProgress : public ScriptProfiler::HeapSnapshotProgress {
 };
 };
 
-void InspectorProfilerAgent::takeHeapSnapshot(bool detailed) {
+void InspectorProfilerAgent::takeHeapSnapshot(ErrorString*, bool detailed) {
   String title =
       makeString(UserInitiatedProfileName, '.',
                  String::number(m_nextUserInitiatedHeapSnapshotNumber));

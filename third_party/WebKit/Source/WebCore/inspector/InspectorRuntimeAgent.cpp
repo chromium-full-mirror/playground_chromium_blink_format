@@ -44,7 +44,8 @@ InspectorRuntimeAgent::InspectorRuntimeAgent(
 
 InspectorRuntimeAgent::~InspectorRuntimeAgent() {}
 
-void InspectorRuntimeAgent::evaluate(const String& expression,
+void InspectorRuntimeAgent::evaluate(ErrorString* error,
+                                     const String& expression,
                                      const String& objectGroup,
                                      bool includeCommandLineAPI,
                                      RefPtr<InspectorValue>* result) {
@@ -55,7 +56,8 @@ void InspectorRuntimeAgent::evaluate(const String& expression,
                             result);
 }
 
-void InspectorRuntimeAgent::getCompletions(const String& expression,
+void InspectorRuntimeAgent::getCompletions(ErrorString*,
+                                           const String& expression,
                                            bool includeCommandLineAPI,
                                            RefPtr<InspectorValue>* result) {
   InjectedScript injectedScript =
@@ -64,7 +66,8 @@ void InspectorRuntimeAgent::getCompletions(const String& expression,
     injectedScript.getCompletions(expression, includeCommandLineAPI, result);
 }
 
-void InspectorRuntimeAgent::getProperties(PassRefPtr<InspectorObject> objectId,
+void InspectorRuntimeAgent::getProperties(ErrorString*,
+                                          PassRefPtr<InspectorObject> objectId,
                                           bool ignoreHasOwnProperty,
                                           bool abbreviate,
                                           RefPtr<InspectorValue>* result) {
@@ -76,6 +79,7 @@ void InspectorRuntimeAgent::getProperties(PassRefPtr<InspectorObject> objectId,
 }
 
 void InspectorRuntimeAgent::setPropertyValue(
+    ErrorString*,
     PassRefPtr<InspectorObject> objectId,
     const String& propertyName,
     const String& expression,
@@ -87,6 +91,7 @@ void InspectorRuntimeAgent::setPropertyValue(
 }
 
 void InspectorRuntimeAgent::releaseWrapperObjectGroup(
+    ErrorString*,
     long injectedScriptId,
     const String& objectGroup) {
   m_injectedScriptHost->releaseWrapperObjectGroup(injectedScriptId,

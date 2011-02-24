@@ -287,6 +287,7 @@ void InspectorDatabaseAgent::clearFrontend() {
 }
 
 void InspectorDatabaseAgent::getDatabaseTableNames(
+    ErrorString*,
     long databaseId,
     RefPtr<InspectorArray>* names) {
   Database* database = databaseForId(databaseId);
@@ -298,7 +299,8 @@ void InspectorDatabaseAgent::getDatabaseTableNames(
   }
 }
 
-void InspectorDatabaseAgent::executeSQL(long databaseId,
+void InspectorDatabaseAgent::executeSQL(ErrorString*,
+                                        long databaseId,
                                         const String& query,
                                         bool* success,
                                         long* transactionId) {

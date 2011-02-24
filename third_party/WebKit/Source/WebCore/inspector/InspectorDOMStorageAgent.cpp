@@ -79,6 +79,7 @@ void InspectorDOMStorageAgent::clearFrontend() {
 }
 
 void InspectorDOMStorageAgent::getDOMStorageEntries(
+    ErrorString*,
     long storageId,
     RefPtr<InspectorArray>* entries) {
   InspectorDOMStorageResource* storageResource =
@@ -97,7 +98,8 @@ void InspectorDOMStorageAgent::getDOMStorageEntries(
   }
 }
 
-void InspectorDOMStorageAgent::setDOMStorageItem(long storageId,
+void InspectorDOMStorageAgent::setDOMStorageItem(ErrorString*,
+                                                 long storageId,
                                                  const String& key,
                                                  const String& value,
                                                  bool* success) {
@@ -110,7 +112,8 @@ void InspectorDOMStorageAgent::setDOMStorageItem(long storageId,
   }
 }
 
-void InspectorDOMStorageAgent::removeDOMStorageItem(long storageId,
+void InspectorDOMStorageAgent::removeDOMStorageItem(ErrorString*,
+                                                    long storageId,
                                                     const String& key,
                                                     bool* success) {
   InspectorDOMStorageResource* storageResource =

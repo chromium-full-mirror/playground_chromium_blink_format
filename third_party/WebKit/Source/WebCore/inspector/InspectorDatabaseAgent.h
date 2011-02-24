@@ -41,6 +41,8 @@ class InspectorDatabaseResource;
 class InspectorFrontend;
 class InstrumentingAgents;
 
+typedef String ErrorString;
+
 class InspectorDatabaseAgent {
  public:
   class FrontendProvider;
@@ -57,8 +59,11 @@ class InspectorDatabaseAgent {
   void clearResources();
 
   // Called from the front-end.
-  void getDatabaseTableNames(long databaseId, RefPtr<InspectorArray>* names);
-  void executeSQL(long databaseId,
+  void getDatabaseTableNames(ErrorString* error,
+                             long databaseId,
+                             RefPtr<InspectorArray>* names);
+  void executeSQL(ErrorString* error,
+                  long databaseId,
                   const String& query,
                   bool* success,
                   long* transactionId);

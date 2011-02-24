@@ -175,7 +175,8 @@ void InspectorCSSAgent::reset() {
   m_documentToInspectorStyleSheet.clear();
 }
 
-void InspectorCSSAgent::getStylesForNode(long nodeId,
+void InspectorCSSAgent::getStylesForNode(ErrorString*,
+                                         long nodeId,
                                          RefPtr<InspectorValue>* result) {
   Element* element = elementForId(nodeId);
   if (!element)
@@ -250,7 +251,8 @@ void InspectorCSSAgent::getStylesForNode(long nodeId,
   *result = resultObject.release();
 }
 
-void InspectorCSSAgent::getInlineStyleForNode(long nodeId,
+void InspectorCSSAgent::getInlineStyleForNode(ErrorString*,
+                                              long nodeId,
                                               RefPtr<InspectorValue>* style) {
   Element* element = elementForId(nodeId);
   if (!element)
@@ -264,7 +266,8 @@ void InspectorCSSAgent::getInlineStyleForNode(long nodeId,
   *style = styleSheet->buildObjectForStyle(element->style());
 }
 
-void InspectorCSSAgent::getComputedStyleForNode(long nodeId,
+void InspectorCSSAgent::getComputedStyleForNode(ErrorString*,
+                                                long nodeId,
                                                 RefPtr<InspectorValue>* style) {
   Element* element = elementForId(nodeId);
   if (!element)
@@ -277,7 +280,8 @@ void InspectorCSSAgent::getComputedStyleForNode(long nodeId,
   *style = inspectorStyle->buildObjectForStyle();
 }
 
-void InspectorCSSAgent::getAllStyles(RefPtr<InspectorArray>* styles) {
+void InspectorCSSAgent::getAllStyles(ErrorString*,
+                                     RefPtr<InspectorArray>* styles) {
   Vector<Document*> documents = m_domAgent->documents();
   for (Vector<Document*>::iterator it = documents.begin();
        it != documents.end(); ++it) {
@@ -294,6 +298,7 @@ void InspectorCSSAgent::getAllStyles(RefPtr<InspectorArray>* styles) {
 }
 
 void InspectorCSSAgent::getStyleSheet(
+    ErrorString*,
     const String& styleSheetId,
     RefPtr<InspectorValue>* styleSheetObject) {
   InspectorStyleSheet* inspectorStyleSheet = styleSheetForId(styleSheetId);
@@ -303,7 +308,8 @@ void InspectorCSSAgent::getStyleSheet(
   *styleSheetObject = inspectorStyleSheet->buildObjectForStyleSheet();
 }
 
-void InspectorCSSAgent::getStyleSheetText(const String& styleSheetId,
+void InspectorCSSAgent::getStyleSheetText(ErrorString*,
+                                          const String& styleSheetId,
                                           String* url,
                                           String* result) {
   InspectorStyleSheet* inspectorStyleSheet = styleSheetForId(styleSheetId);
@@ -313,7 +319,8 @@ void InspectorCSSAgent::getStyleSheetText(const String& styleSheetId,
   inspectorStyleSheet->text(result);
 }
 
-void InspectorCSSAgent::setStyleSheetText(const String& styleSheetId,
+void InspectorCSSAgent::setStyleSheetText(ErrorString*,
+                                          const String& styleSheetId,
                                           const String& text,
                                           bool* success) {
   InspectorStyleSheet* inspectorStyleSheet = styleSheetForId(styleSheetId);
@@ -328,6 +335,7 @@ void InspectorCSSAgent::setStyleSheetText(const String& styleSheetId,
 }
 
 void InspectorCSSAgent::setPropertyText(
+    ErrorString*,
     const RefPtr<InspectorObject>& fullStyleId,
     long propertyIndex,
     const String& text,
@@ -349,6 +357,7 @@ void InspectorCSSAgent::setPropertyText(
 }
 
 void InspectorCSSAgent::toggleProperty(
+    ErrorString*,
     const RefPtr<InspectorObject>& fullStyleId,
     long propertyIndex,
     bool disable,
@@ -369,6 +378,7 @@ void InspectorCSSAgent::toggleProperty(
 }
 
 void InspectorCSSAgent::setRuleSelector(
+    ErrorString*,
     const RefPtr<InspectorObject>& fullRuleId,
     const String& selector,
     RefPtr<InspectorValue>* result) {
@@ -388,7 +398,8 @@ void InspectorCSSAgent::setRuleSelector(
       inspectorStyleSheet->ruleForId(compoundId));
 }
 
-void InspectorCSSAgent::addRule(const long contextNodeId,
+void InspectorCSSAgent::addRule(ErrorString*,
+                                const long contextNodeId,
                                 const String& selector,
                                 RefPtr<InspectorValue>* result) {
   Node* node = m_domAgent->nodeForId(contextNodeId);
@@ -407,6 +418,7 @@ void InspectorCSSAgent::addRule(const long contextNodeId,
 }
 
 void InspectorCSSAgent::getSupportedCSSProperties(
+    ErrorString*,
     RefPtr<InspectorArray>* cssProperties) {
   RefPtr<InspectorArray> properties = InspectorArray::create();
   for (int i = 0; i < numCSSProperties; ++i)
@@ -415,7 +427,8 @@ void InspectorCSSAgent::getSupportedCSSProperties(
   *cssProperties = properties.release();
 }
 
-void InspectorCSSAgent::querySelectorAll(const long nodeId,
+void InspectorCSSAgent::querySelectorAll(ErrorString*,
+                                         const long nodeId,
                                          const String& selector,
                                          RefPtr<InspectorArray>* result) {
   Node* node = m_domAgent->nodeForId(nodeId);

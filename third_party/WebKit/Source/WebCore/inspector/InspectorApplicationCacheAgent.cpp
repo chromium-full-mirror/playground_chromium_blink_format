@@ -67,6 +67,7 @@ void InspectorApplicationCacheAgent::networkStateChanged() {
 }
 
 void InspectorApplicationCacheAgent::getApplicationCaches(
+    ErrorString*,
     RefPtr<InspectorValue>* applicationCaches) {
   if (m_documentLoader) {
     ApplicationCacheHost* host = m_documentLoader->applicationCacheHost();

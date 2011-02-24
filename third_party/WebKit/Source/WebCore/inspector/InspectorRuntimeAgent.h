@@ -46,6 +46,8 @@ class InjectedScriptHost;
 class InspectorObject;
 class InspectorValue;
 
+typedef String ErrorString;
+
 class InspectorRuntimeAgent {
   WTF_MAKE_NONCOPYABLE(InspectorRuntimeAgent);
 
@@ -58,22 +60,27 @@ class InspectorRuntimeAgent {
   ~InspectorRuntimeAgent();
 
   // Part of the protocol.
-  void evaluate(const String& expression,
+  void evaluate(ErrorString* error,
+                const String& expression,
                 const String& objectGroup,
                 bool includeCommandLineAPI,
                 RefPtr<InspectorValue>* result);
-  void getCompletions(const String& expression,
+  void getCompletions(ErrorString* error,
+                      const String& expression,
                       bool includeCommandLineAPI,
                       RefPtr<InspectorValue>* result);
-  void getProperties(PassRefPtr<InspectorObject> objectId,
+  void getProperties(ErrorString* error,
+                     PassRefPtr<InspectorObject> objectId,
                      bool ignoreHasOwnProperty,
                      bool abbreviate,
                      RefPtr<InspectorValue>* result);
-  void setPropertyValue(PassRefPtr<InspectorObject> objectId,
+  void setPropertyValue(ErrorString* error,
+                        PassRefPtr<InspectorObject> objectId,
                         const String& propertyName,
                         const String& expression,
                         RefPtr<InspectorValue>* result);
-  void releaseWrapperObjectGroup(long injectedScriptId,
+  void releaseWrapperObjectGroup(ErrorString* error,
+                                 long injectedScriptId,
                                  const String& objectGroup);
 
  private:

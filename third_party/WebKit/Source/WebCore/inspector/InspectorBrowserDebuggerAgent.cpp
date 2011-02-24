@@ -39,6 +39,7 @@
 #include "InspectorDOMAgent.h"
 #include "InspectorDebuggerAgent.h"
 #include "InspectorState.h"
+#include "InspectorValues.h"
 #include <wtf/text/CString.h>
 
 namespace {
@@ -84,6 +85,7 @@ InspectorBrowserDebuggerAgent::InspectorBrowserDebuggerAgent(
 InspectorBrowserDebuggerAgent::~InspectorBrowserDebuggerAgent() {}
 
 void InspectorBrowserDebuggerAgent::setAllBrowserBreakpoints(
+    ErrorString*,
     PassRefPtr<InspectorObject> breakpoints) {
   m_inspectorAgent->state()->setObject(
       BrowserDebuggerAgentState::browserBreakpoints, breakpoints);
@@ -118,20 +120,21 @@ void InspectorBrowserDebuggerAgent::restoreStickyBreakpoint(
   if (!condition)
     return;
 
+  ErrorString error;
   if (type == eventListenerNativeBreakpointType) {
     if (!enabled)
       return;
     String eventName;
     if (!condition->getString("eventName", &eventName))
       return;
-    setEventListenerBreakpoint(eventName);
+    setEventListenerBreakpoint(&error, eventName);
   } else if (type == xhrNativeBreakpointType) {
     if (!enabled)
       return;
     String url;
     if (!condition->getString("url", &url))
       return;
-    setXHRBreakpoint(url);
+    setXHRBreakpoint(&error, url);
   }
 }
 
@@ -140,11 +143,13 @@ void InspectorBrowserDebuggerAgent::discardBindings() {
 }
 
 void InspectorBrowserDebuggerAgent::setEventListenerBreakpoint(
+    ErrorString*,
     const String& eventName) {
   m_eventListenerBreakpoints.add(eventName);
 }
 
 void InspectorBrowserDebuggerAgent::removeEventListenerBreakpoint(
+    ErrorString*,
     const String& eventName) {
   m_eventListenerBreakpoints.remove(eventName);
 }
@@ -178,7 +183,9 @@ void InspectorBrowserDebuggerAgent::didRemoveDOMNode(Node* node) {
   }
 }
 
-void InspectorBrowserDebuggerAgent::setDOMBreakpoint(long nodeId, long type) {
+void InspectorBrowserDebuggerAgent::setDOMBreakpoint(ErrorString*,
+                                                     long nodeId,
+                                                     long type) {
   Node* node = m_inspectorAgent->domAgent()->nodeForId(nodeId);
   if (!node)
     return;
@@ -192,7 +199,8 @@ void InspectorBrowserDebuggerAgent::setDOMBreakpoint(long nodeId, long type) {
   }
 }
 
-void InspectorBrowserDebuggerAgent::removeDOMBreakpoint(long nodeId,
+void InspectorBrowserDebuggerAgent::removeDOMBreakpoint(ErrorString*,
+                                                        long nodeId,
                                                         long type) {
   Node* node = m_inspectorAgent->domAgent()->nodeForId(nodeId);
   if (!node)
@@ -349,14 +357,16 @@ void InspectorBrowserDebuggerAgent::pauseOnNativeEventIfNeeded(
         NativeBreakpointDebuggerEventType, eventData.release());
 }
 
-void InspectorBrowserDebuggerAgent::setXHRBreakpoint(const String& url) {
+void InspectorBrowserDebuggerAgent::setXHRBreakpoint(ErrorString*,
+                                                     const String& url) {
   if (url.isEmpty())
     m_hasXHRBreakpointWithEmptyURL = true;
   else
     m_XHRBreakpoints.add(url);
 }
 
-void InspectorBrowserDebuggerAgent::removeXHRBreakpoint(const String& url) {
+void InspectorBrowserDebuggerAgent::removeXHRBreakpoint(ErrorString*,
+                                                        const String& url) {
   if (url.isEmpty())
     m_hasXHRBreakpointWithEmptyURL = false;
   else

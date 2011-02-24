@@ -64,6 +64,8 @@ class WebSocketHandshakeRequest;
 class WebSocketHandshakeResponse;
 #endif
 
+typedef String ErrorString;
+
 class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
  public:
   static PassRefPtr<InspectorResourceAgent>
@@ -116,13 +118,14 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   Frame* frameForId(unsigned long);
 
   // Called from frontend
-  void cachedResources(RefPtr<InspectorObject>*);
-  void resourceContent(unsigned long frameId,
+  void cachedResources(ErrorString* error, RefPtr<InspectorObject>*);
+  void resourceContent(ErrorString* error,
+                       unsigned long frameId,
                        const String& url,
                        bool base64Encode,
                        bool* resourceFound,
                        String* content);
-  void setExtraHeaders(PassRefPtr<InspectorObject>);
+  void setExtraHeaders(ErrorString* error, PassRefPtr<InspectorObject>);
 
  private:
   InspectorResourceAgent(Page* page,

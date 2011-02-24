@@ -79,11 +79,11 @@ InspectorDebuggerAgent::~InspectorDebuggerAgent() {
   m_pausedScriptState = 0;
 }
 
-void InspectorDebuggerAgent::activateBreakpoints() {
+void InspectorDebuggerAgent::activateBreakpoints(ErrorString*) {
   ScriptDebugServer::shared().activateBreakpoints();
 }
 
-void InspectorDebuggerAgent::deactivateBreakpoints() {
+void InspectorDebuggerAgent::deactivateBreakpoints(ErrorString*) {
   ScriptDebugServer::shared().deactivateBreakpoints();
 }
 
@@ -93,6 +93,7 @@ void InspectorDebuggerAgent::inspectedURLChanged(const String&) {
 }
 
 void InspectorDebuggerAgent::setJavaScriptBreakpoint(
+    ErrorString*,
     const String& url,
     int lineNumber,
     int columnNumber,
@@ -136,6 +137,7 @@ void InspectorDebuggerAgent::setJavaScriptBreakpoint(
 }
 
 void InspectorDebuggerAgent::setJavaScriptBreakpointBySourceId(
+    ErrorString*,
     const String& sourceId,
     int lineNumber,
     int columnNumber,
@@ -157,6 +159,7 @@ void InspectorDebuggerAgent::setJavaScriptBreakpointBySourceId(
 }
 
 void InspectorDebuggerAgent::removeJavaScriptBreakpoint(
+    ErrorString*,
     const String& breakpointId) {
   RefPtr<InspectorObject> breakpointsCookie =
       m_inspectorAgent->state()->getObject(
@@ -178,7 +181,8 @@ void InspectorDebuggerAgent::removeJavaScriptBreakpoint(
       debugServerBreakpointIdsIterator);
 }
 
-void InspectorDebuggerAgent::continueToLocation(const String& sourceId,
+void InspectorDebuggerAgent::continueToLocation(ErrorString* error,
+                                                const String& sourceId,
                                                 int lineNumber,
                                                 int columnNumber) {
   if (!m_continueToLocationBreakpointId.isEmpty()) {
@@ -189,7 +193,7 @@ void InspectorDebuggerAgent::continueToLocation(const String& sourceId,
   ScriptBreakpoint breakpoint(lineNumber, columnNumber, "", true);
   m_continueToLocationBreakpointId = ScriptDebugServer::shared().setBreakpoint(
       sourceId, breakpoint, &lineNumber, &columnNumber);
-  resume();
+  resume(error);
 }
 
 bool InspectorDebuggerAgent::resolveBreakpoint(
@@ -233,6 +237,7 @@ bool InspectorDebuggerAgent::resolveBreakpoint(
 }
 
 void InspectorDebuggerAgent::editScriptSource(
+    ErrorString*,
     const String& sourceID,
     const String& newContent,
     bool* success,
@@ -243,7 +248,8 @@ void InspectorDebuggerAgent::editScriptSource(
     *newCallFrames = currentCallFrames();
 }
 
-void InspectorDebuggerAgent::getScriptSource(const String& sourceID,
+void InspectorDebuggerAgent::getScriptSource(ErrorString*,
+                                             const String& sourceID,
                                              String* scriptSource) {
   *scriptSource = m_scripts.get(sourceID).data;
 }
@@ -266,29 +272,30 @@ void InspectorDebuggerAgent::cancelPauseOnNextStatement() {
   ScriptDebugServer::shared().setPauseOnNextStatement(false);
 }
 
-void InspectorDebuggerAgent::pause() {
+void InspectorDebuggerAgent::pause(ErrorString*) {
   schedulePauseOnNextStatement(JavaScriptPauseEventType,
                                InspectorObject::create());
   m_javaScriptPauseScheduled = true;
 }
 
-void InspectorDebuggerAgent::resume() {
+void InspectorDebuggerAgent::resume(ErrorString*) {
   ScriptDebugServer::shared().continueProgram();
 }
 
-void InspectorDebuggerAgent::stepOver() {
+void InspectorDebuggerAgent::stepOver(ErrorString*) {
   ScriptDebugServer::shared().stepOverStatement();
 }
 
-void InspectorDebuggerAgent::stepInto() {
+void InspectorDebuggerAgent::stepInto(ErrorString*) {
   ScriptDebugServer::shared().stepIntoStatement();
 }
 
-void InspectorDebuggerAgent::stepOut() {
+void InspectorDebuggerAgent::stepOut(ErrorString*) {
   ScriptDebugServer::shared().stepOutOfFunction();
 }
 
-void InspectorDebuggerAgent::setPauseOnExceptionsState(long pauseState,
+void InspectorDebuggerAgent::setPauseOnExceptionsState(ErrorString*,
+                                                       long pauseState,
                                                        long* newState) {
   ScriptDebugServer::shared().setPauseOnExceptionsState(
       static_cast<ScriptDebugServer::PauseOnExceptionsState>(pauseState));
@@ -296,6 +303,7 @@ void InspectorDebuggerAgent::setPauseOnExceptionsState(long pauseState,
 }
 
 void InspectorDebuggerAgent::evaluateOnCallFrame(
+    ErrorString*,
     PassRefPtr<InspectorObject> callFrameId,
     const String& expression,
     const String& objectGroup,
@@ -310,6 +318,7 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
 }
 
 void InspectorDebuggerAgent::getCompletionsOnCallFrame(
+    ErrorString*,
     PassRefPtr<InspectorObject> callFrameId,
     const String& expression,
     bool includeCommandLineAPI,
