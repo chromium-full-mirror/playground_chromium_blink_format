@@ -60,26 +60,27 @@ class InspectorRuntimeAgent {
   ~InspectorRuntimeAgent();
 
   // Part of the protocol.
-  void evaluate(ErrorString* error,
+  void evaluate(ErrorString*,
                 const String& expression,
                 const String& objectGroup,
                 bool includeCommandLineAPI,
                 RefPtr<InspectorValue>* result);
-  void getCompletions(ErrorString* error,
+  void getCompletions(ErrorString*,
                       const String& expression,
                       bool includeCommandLineAPI,
                       RefPtr<InspectorValue>* result);
-  void getProperties(ErrorString* error,
+  void releaseObject(ErrorString*, PassRefPtr<InspectorObject> objectId);
+  void getProperties(ErrorString*,
                      PassRefPtr<InspectorObject> objectId,
                      bool ignoreHasOwnProperty,
                      bool abbreviate,
                      RefPtr<InspectorValue>* result);
-  void setPropertyValue(ErrorString* error,
+  void setPropertyValue(ErrorString*,
                         PassRefPtr<InspectorObject> objectId,
                         const String& propertyName,
                         const String& expression,
                         RefPtr<InspectorValue>* result);
-  void releaseWrapperObjectGroup(ErrorString* error,
+  void releaseWrapperObjectGroup(ErrorString*,
                                  long injectedScriptId,
                                  const String& objectGroup);
 

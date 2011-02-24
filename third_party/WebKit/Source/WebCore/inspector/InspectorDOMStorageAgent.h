@@ -59,21 +59,21 @@ class InspectorDOMStorageAgent {
   void clearResources();
 
   // Called from the front-end.
-  void getDOMStorageEntries(ErrorString* error,
+  void getDOMStorageEntries(ErrorString*,
                             long storageId,
                             RefPtr<InspectorArray>* entries);
-  void setDOMStorageItem(ErrorString* error,
+  void setDOMStorageItem(ErrorString*,
                          long storageId,
                          const String& key,
                          const String& value,
                          bool* success);
-  void removeDOMStorageItem(ErrorString* error,
+  void removeDOMStorageItem(ErrorString*,
                             long storageId,
                             const String& key,
                             bool* success);
 
   // Called from the injected script.
-  void selectDOMStorage(Storage* storage);
+  long storageId(Storage*);
 
   // Called from InspectorInstrumentation
   void didUseDOMStorage(StorageArea*, bool isLocalStorage, Frame*);
@@ -84,7 +84,7 @@ class InspectorDOMStorageAgent {
   InspectorDOMStorageResource* getDOMStorageResourceForId(long storageId);
 
   InstrumentingAgents* m_instrumentingAgents;
-  typedef HashMap<int, RefPtr<InspectorDOMStorageResource>>
+  typedef HashMap<long, RefPtr<InspectorDOMStorageResource>>
       DOMStorageResourcesMap;
   DOMStorageResourcesMap m_resources;
   InspectorFrontend* m_frontend;

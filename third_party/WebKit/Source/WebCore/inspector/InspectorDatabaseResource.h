@@ -60,7 +60,7 @@ class InspectorDatabaseResource : public RefCounted<InspectorDatabaseResource> {
                             const String& version);
 
   RefPtr<Database> m_database;
-  int m_id;
+  long m_id;
   String m_domain;
   String m_name;
   String m_version;
