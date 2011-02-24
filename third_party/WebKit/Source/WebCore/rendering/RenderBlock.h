@@ -36,6 +36,7 @@ namespace WebCore {
 class ColumnInfo;
 class InlineIterator;
 class LayoutStateMaintainer;
+class LazyLineBreakIterator;
 class RenderInline;
 
 struct BidiRun;
@@ -664,9 +665,11 @@ class RenderBlock : public RenderBox {
                             bool previousLineBrokeCleanly,
                             FloatingObject* lastFloatFromPreviousLine);
   void fitBelowFloats(float widthToFit, bool firstLine, float& availableWidth);
+  typedef std::pair<RenderText*, LazyLineBreakIterator> LineBreakIteratorInfo;
   InlineIterator findNextLineBreak(InlineBidiResolver&,
                                    bool firstLine,
                                    bool& isLineEmpty,
+                                   LineBreakIteratorInfo&,
                                    bool& previousLineBrokeCleanly,
                                    bool& hyphenated,
                                    EClear*,
