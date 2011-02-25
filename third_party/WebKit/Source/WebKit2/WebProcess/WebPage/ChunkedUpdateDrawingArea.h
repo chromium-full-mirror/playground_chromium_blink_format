@@ -46,8 +46,6 @@ class ChunkedUpdateDrawingArea : public DrawingArea {
   virtual void forceRepaint();
 
 #if USE(ACCELERATED_COMPOSITING)
-  virtual void attachCompositingContext() {}
-  virtual void detachCompositingContext() {}
   virtual void setRootCompositingLayer(WebCore::GraphicsLayer*) {}
   virtual void scheduleCompositingLayerSync() {}
   virtual void syncCompositingLayers() {}

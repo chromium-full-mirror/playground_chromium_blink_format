@@ -86,11 +86,6 @@ class DrawingAreaProxy {
 
   virtual void setPageIsVisible(bool isVisible) = 0;
 
-#if USE(ACCELERATED_COMPOSITING)
-  virtual void attachCompositingContext(uint32_t contextID) = 0;
-  virtual void detachCompositingContext() = 0;
-#endif
-
   const DrawingAreaInfo& info() const { return m_info; }
 
   const WebCore::IntSize& size() const { return m_size; }

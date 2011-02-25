@@ -199,10 +199,6 @@ void DrawingAreaImpl::layerHostDidFlushLayers() {
       m_stateID, m_layerTreeHost->layerTreeContext()));
 }
 
-void DrawingAreaImpl::attachCompositingContext() {}
-
-void DrawingAreaImpl::detachCompositingContext() {}
-
 void DrawingAreaImpl::setRootCompositingLayer(GraphicsLayer* graphicsLayer) {
   if (graphicsLayer) {
     if (!m_layerTreeHost) {
