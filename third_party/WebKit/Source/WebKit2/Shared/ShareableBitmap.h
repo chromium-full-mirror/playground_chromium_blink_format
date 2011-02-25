@@ -86,6 +86,8 @@ class ShareableBitmap : public RefCounted<ShareableBitmap> {
     return size.width() * size.height() * 4;
   }
 
+  static void releaseData(void* typelessBitmap, void* typelessData);
+
   void* data() const;
   size_t sizeInBytes() const { return numBytesForSize(m_size); }
 
