@@ -35,6 +35,7 @@
 #include "RenderListMarker.h"
 #include "RenderView.h"
 #include "Settings.h"
+#include "TextBreakIterator.h"
 #include "TextRun.h"
 #include "TrailingFloatsRootInlineBox.h"
 #include "VerticalPositionCache.h"
@@ -780,6 +781,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
     bool paginated =
         view()->layoutState() && view()->layoutState()->isPaginated();
 
+    LineBreakIteratorInfo lineBreakIteratorInfo;
     VerticalPositionCache verticalPositionCache;
 
     while (!end.atEnd()) {
@@ -802,8 +804,8 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
       FloatingObject* lastFloatFromPreviousLine =
           m_floatingObjects ? m_floatingObjects->last() : 0;
       end = findNextLineBreak(resolver, firstLine, isLineEmpty,
-                              previousLineBrokeCleanly, hyphenated, &clear,
-                              lastFloatFromPreviousLine);
+                              lineBreakIteratorInfo, previousLineBrokeCleanly,
+                              hyphenated, &clear, lastFloatFromPreviousLine);
       if (resolver.position().atEnd()) {
         resolver.deleteRuns();
         checkForFloatsFromLastLine = true;
@@ -1760,6 +1762,7 @@ InlineIterator RenderBlock::findNextLineBreak(
     InlineBidiResolver& resolver,
     bool firstLine,
     bool& isLineEmpty,
+    LineBreakIteratorInfo& lineBreakIteratorInfo,
     bool& previousLineBrokeCleanly,
     bool& hyphenated,
     EClear* clear,
@@ -2093,12 +2096,17 @@ InlineIterator RenderBlock::findNextLineBreak(
           midWordBreak = w + wrapW + charWidth > width;
         }
 
+        if (lineBreakIteratorInfo.first != t) {
+          lineBreakIteratorInfo.first = t;
+          lineBreakIteratorInfo.second.reset(str, strlen);
+        }
+
         bool betweenWords =
-            c == '\n' ||
-            (currWS != PRE && !atStart &&
-             isBreakable(str, pos, strlen, nextBreakable, breakNBSP) &&
-             (style->hyphens() != HyphensNone ||
-              (pos && str[pos - 1] != softHyphen)));
+            c == '\n' || (currWS != PRE && !atStart &&
+                          isBreakable(lineBreakIteratorInfo.second, pos,
+                                      nextBreakable, breakNBSP) &&
+                          (style->hyphens() != HyphensNone ||
+                           (pos && str[pos - 1] != softHyphen)));
 
         if (betweenWords || midWordBreak) {
           bool stoppedIgnoringSpaces = false;
