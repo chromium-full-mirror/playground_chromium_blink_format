@@ -2589,6 +2589,29 @@ void RenderBox::computePositionedLogicalWidth() {
   setLogicalWidth(logicalWidth() + bordersPlusPadding);
 }
 
+static void computeLogicalLeftPositionedOffset(
+    int& logicalLeftPos,
+    const RenderBox* child,
+    int logicalWidthValue,
+    const RenderBoxModelObject* containerBlock,
+    int containerLogicalWidth) {
+  // Deal with differing writing modes here.  Our offset needs to be in the
+  // containing block's coordinate space. If the containing block is flipped
+  // along this axis, then we need to flip the coordinate.  This can only happen
+  // if the containing block is both a flipped mode and perpendicular to us.
+  if (containerBlock->style()->isHorizontalWritingMode() !=
+          child->style()->isHorizontalWritingMode() &&
+      containerBlock->style()->isFlippedBlocksWritingMode()) {
+    logicalLeftPos = containerLogicalWidth - logicalWidthValue - logicalLeftPos;
+    logicalLeftPos += (child->style()->isHorizontalWritingMode()
+                           ? containerBlock->borderRight()
+                           : containerBlock->borderBottom());
+  } else
+    logicalLeftPos += (child->style()->isHorizontalWritingMode()
+                           ? containerBlock->borderLeft()
+                           : containerBlock->borderTop());
+}
+
 void RenderBox::computePositionedLogicalWidthUsing(
     Length logicalWidth,
     const RenderBoxModelObject* containerBlock,
@@ -2778,10 +2801,6 @@ void RenderBox::computePositionedLogicalWidthUsing(
     }
   }
 
-  // FIXME: Deal with differing writing modes here.  Our offset needs to be in
-  // the containing block's coordinate space, so that
-  // can make the result here rather complicated to compute.
-
   // Use computed values to calculate the horizontal position.
 
   // FIXME: This hack is needed to calculate the  logical left position for a
@@ -2802,10 +2821,9 @@ void RenderBox::computePositionedLogicalWidthUsing(
     }
   }
 
-  logicalLeftPos =
-      logicalLeftValue + marginLogicalLeftValue +
-      (style()->isHorizontalWritingMode() ? containerBlock->borderLeft()
-                                          : containerBlock->borderTop());
+  logicalLeftPos = logicalLeftValue + marginLogicalLeftValue;
+  computeLogicalLeftPositionedOffset(logicalLeftPos, this, logicalWidthValue,
+                                     containerBlock, containerLogicalWidth);
 }
 
 void RenderBox::computePositionedLogicalHeight() {
@@ -2934,6 +2952,42 @@ void RenderBox::computePositionedLogicalHeight() {
 
   // Set final height value.
   setLogicalHeight(logicalHeightResult + bordersPlusPadding);
+}
+
+static void computeLogicalTopPositionedOffset(
+    int& logicalTopPos,
+    const RenderBox* child,
+    int logicalHeightValue,
+    const RenderBoxModelObject* containerBlock,
+    int containerLogicalHeight) {
+  // Deal with differing writing modes here.  Our offset needs to be in the
+  // containing block's coordinate space. If the containing block is flipped
+  // along this axis, then we need to flip the coordinate.  This can only happen
+  // if the containing block is both a flipped mode and perpendicular to us.
+  if ((child->style()->isFlippedBlocksWritingMode() &&
+       child->style()->isHorizontalWritingMode() !=
+           containerBlock->style()->isHorizontalWritingMode()) ||
+      (child->style()->isFlippedBlocksWritingMode() !=
+           containerBlock->style()->isFlippedBlocksWritingMode() &&
+       child->style()->isHorizontalWritingMode() ==
+           containerBlock->style()->isHorizontalWritingMode()))
+    logicalTopPos = containerLogicalHeight - logicalHeightValue - logicalTopPos;
+
+  // Our offset is from the logical bottom edge in a flipped environment, e.g.,
+  // right for vertical-rl and bottom for horizontal-bt.
+  if (containerBlock->style()->isFlippedBlocksWritingMode() &&
+      child->style()->isHorizontalWritingMode() ==
+          containerBlock->style()->isHorizontalWritingMode()) {
+    if (child->style()->isHorizontalWritingMode())
+      logicalTopPos += containerBlock->borderBottom();
+    else
+      logicalTopPos += containerBlock->borderRight();
+  } else {
+    if (child->style()->isHorizontalWritingMode())
+      logicalTopPos += containerBlock->borderTop();
+    else
+      logicalTopPos += containerBlock->borderLeft();
+  }
 }
 
 void RenderBox::computePositionedLogicalHeightUsing(
@@ -3080,26 +3134,10 @@ void RenderBox::computePositionedLogicalHeightUsing(
     }
   }
 
-  // FIXME: Deal with differing writing modes here.  Our offset needs to be in
-  // the containing block's coordinate space, so that
-  // can make the result here rather complicated to compute.
-
   // Use computed values to calculate the vertical position.
   logicalTopPos = logicalTopValue + marginBeforeValue;
-
-  // Our offset is from the logical bottom edge in a flipped environment, e.g.,
-  // right for vertical-rl and bottom for horizontal-bt.
-  if (style()->isFlippedBlocksWritingMode()) {
-    if (style()->isHorizontalWritingMode())
-      logicalTopPos += containerBlock->borderBottom();
-    else
-      logicalTopPos += containerBlock->borderRight();
-  } else {
-    if (style()->isHorizontalWritingMode())
-      logicalTopPos += containerBlock->borderTop();
-    else
-      logicalTopPos += containerBlock->borderLeft();
-  }
+  computeLogicalTopPositionedOffset(logicalTopPos, this, logicalHeightValue,
+                                    containerBlock, containerLogicalHeight);
 }
 
 void RenderBox::computePositionedLogicalWidthReplaced() {
@@ -3316,9 +3354,10 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
     }
   }
 
-  setLogicalLeft(logicalLeftValue + marginLogicalLeftAlias +
-                 (isHorizontal ? containerBlock->borderLeft()
-                               : containerBlock->borderTop()));
+  int logicalLeftPos = logicalLeftValue + marginLogicalLeftAlias;
+  computeLogicalLeftPositionedOffset(logicalLeftPos, this, logicalWidth(),
+                                     containerBlock, containerLogicalWidth);
+  setLogicalLeft(logicalLeftPos);
 }
 
 void RenderBox::computePositionedLogicalHeightReplaced() {
@@ -3468,27 +3507,10 @@ void RenderBox::computePositionedLogicalHeightReplaced() {
   // the value of 'bottom' regardless of whether the values are over-constrained
   // or not.
 
-  // FIXME: Deal with differing writing modes here.  Our offset needs to be in
-  // the containing block's coordinate space, so that
-  // can make the result here rather complicated to compute.
-
   // Use computed values to calculate the vertical position.
   int logicalTopPos = logicalTopValue + marginBeforeAlias;
-
-  // Our offset is from the logical bottom edge in a flipped environment, e.g.,
-  // right for vertical-rl and bottom for horizontal-bt.
-  if (isFlipped) {
-    if (isHorizontal)
-      logicalTopPos += containerBlock->borderBottom();
-    else
-      logicalTopPos += containerBlock->borderRight();
-  } else {
-    if (isHorizontal)
-      logicalTopPos += containerBlock->borderTop();
-    else
-      logicalTopPos += containerBlock->borderLeft();
-  }
-
+  computeLogicalTopPositionedOffset(logicalTopPos, this, logicalHeight(),
+                                    containerBlock, containerLogicalHeight);
   setLogicalTop(logicalTopPos);
 }
 
