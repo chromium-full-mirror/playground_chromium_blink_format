@@ -137,6 +137,7 @@ WebPageProxy::WebPageProxy(PageClient* pageClient,
       m_inDecidePolicyForNavigationAction(false),
       m_syncNavigationActionPolicyActionIsValid(false),
       m_syncNavigationActionPolicyAction(PolicyUse),
+      m_syncNavigationActionPolicyDownloadID(0),
       m_processingWheelEvent(false),
       m_processingMouseMoveEvent(false),
       m_pageID(pageID)
@@ -951,6 +952,7 @@ void WebPageProxy::receivedPolicyDecision(PolicyAction action,
   if (m_inDecidePolicyForNavigationAction) {
     m_syncNavigationActionPolicyActionIsValid = true;
     m_syncNavigationActionPolicyAction = action;
+    m_syncNavigationActionPolicyDownloadID = downloadID;
     return;
   }
 
@@ -1716,7 +1718,8 @@ void WebPageProxy::decidePolicyForNavigationAction(
     uint64_t listenerID,
     CoreIPC::ArgumentDecoder* arguments,
     bool& receivedPolicyAction,
-    uint64_t& policyAction) {
+    uint64_t& policyAction,
+    uint64_t& downloadID) {
   RefPtr<APIObject> userData;
   WebContextUserMessageDecoder messageDecoder(userData, context());
   if (!arguments->decode(messageDecoder))
@@ -1755,6 +1758,7 @@ void WebPageProxy::decidePolicyForNavigationAction(
   if (m_syncNavigationActionPolicyActionIsValid) {
     receivedPolicyAction = true;
     policyAction = m_syncNavigationActionPolicyAction;
+    downloadID = m_syncNavigationActionPolicyDownloadID;
   }
 }
 

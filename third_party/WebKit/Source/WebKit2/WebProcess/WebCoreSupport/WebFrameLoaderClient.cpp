@@ -742,6 +742,7 @@ void WebFrameLoaderClient::dispatchDecidePolicyForNavigationAction(
   uint64_t listenerID = m_frame->setUpPolicyListener(function);
   bool receivedPolicyAction;
   uint64_t policyAction;
+  uint64_t downloadID;
 
   // Notify the UIProcess.
   if (!webPage->sendSync(
@@ -750,14 +751,14 @@ void WebFrameLoaderClient::dispatchDecidePolicyForNavigationAction(
               action->mouseButton(), request, listenerID,
               InjectedBundleUserMessageEncoder(userData.get())),
           Messages::WebPageProxy::DecidePolicyForNavigationAction::Reply(
-              receivedPolicyAction, policyAction)))
+              receivedPolicyAction, policyAction, downloadID)))
     return;
 
   // We call this synchronously because WebCore cannot gracefully handle a frame
   // load without a synchronous navigation policy reply.
   if (receivedPolicyAction)
     m_frame->didReceivePolicyDecision(
-        listenerID, static_cast<PolicyAction>(policyAction), 0);
+        listenerID, static_cast<PolicyAction>(policyAction), downloadID);
 }
 
 void WebFrameLoaderClient::cancelPolicyCheck() {

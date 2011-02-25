@@ -556,7 +556,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                        uint64_t listenerID,
                                        CoreIPC::ArgumentDecoder*,
                                        bool& receivedPolicyAction,
-                                       uint64_t& policyAction);
+                                       uint64_t& policyAction,
+                                       uint64_t& downloadID);
   void decidePolicyForNewWindowAction(uint64_t frameID,
                                       uint32_t navigationType,
                                       uint32_t modifiers,
@@ -870,6 +871,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   bool m_inDecidePolicyForNavigationAction;
   bool m_syncNavigationActionPolicyActionIsValid;
   WebCore::PolicyAction m_syncNavigationActionPolicyAction;
+  uint64_t m_syncNavigationActionPolicyDownloadID;
 
   Deque<NativeWebKeyboardEvent> m_keyEventQueue;
   bool m_processingWheelEvent;
