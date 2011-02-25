@@ -1193,6 +1193,11 @@ void RenderLayerCompositor::updateRootLayerPosition() {
     m_rootPlatformLayer->setPosition(
         FloatPoint(m_renderView->docLeft(), m_renderView->docTop()));
   }
+  if (m_clipLayer) {
+    FrameView* frameView = m_renderView->frameView();
+    m_clipLayer->setSize(
+        FloatSize(frameView->layoutWidth(), frameView->layoutHeight()));
+  }
 }
 
 void RenderLayerCompositor::didStartAcceleratedAnimation(
