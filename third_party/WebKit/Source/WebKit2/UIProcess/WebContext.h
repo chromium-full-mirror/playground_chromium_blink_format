@@ -49,6 +49,7 @@ class WebApplicationCacheManagerProxy;
 class WebCookieManagerProxy;
 class WebDatabaseManagerProxy;
 class WebGeolocationManagerProxy;
+class WebKeyValueStorageManagerProxy;
 class WebPageGroup;
 class WebPageProxy;
 class WebResourceCacheManagerProxy;
@@ -159,6 +160,9 @@ class WebContext : public APIObject {
   }
   WebGeolocationManagerProxy* geolocationManagerProxy() const {
     return m_geolocationManagerProxy.get();
+  }
+  WebKeyValueStorageManagerProxy* keyValueStorageManagerProxy() const {
+    return m_keyValueStorageManagerProxy.get();
   }
   WebPluginSiteDataManager* pluginSiteDataManager() const {
     return m_pluginSiteDataManager.get();
@@ -273,6 +277,7 @@ class WebContext : public APIObject {
   RefPtr<WebCookieManagerProxy> m_cookieManagerProxy;
   RefPtr<WebDatabaseManagerProxy> m_databaseManagerProxy;
   RefPtr<WebGeolocationManagerProxy> m_geolocationManagerProxy;
+  RefPtr<WebKeyValueStorageManagerProxy> m_keyValueStorageManagerProxy;
   RefPtr<WebPluginSiteDataManager> m_pluginSiteDataManager;
   RefPtr<WebResourceCacheManagerProxy> m_resourceCacheManagerProxy;
 

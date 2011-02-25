@@ -212,6 +212,8 @@ WK_EXPORT WKDatabaseManagerRef
 WKContextGetDatabaseManager(WKContextRef context);
 WK_EXPORT WKGeolocationManagerRef
 WKContextGetGeolocationManager(WKContextRef context);
+WK_EXPORT WKKeyValueStorageManagerRef
+WKContextGetKeyValueStorageManager(WKContextRef context);
 WK_EXPORT WKPluginSiteDataManagerRef
 WKContextGetPluginSiteDataManager(WKContextRef context);
 WK_EXPORT WKResourceCacheManagerRef
