@@ -356,6 +356,7 @@ int jscmain(int argc, char** argv, JSGlobalData*);
 
 int main(int argc, char** argv) {
 #if OS(WINDOWS)
+#if !OS(WINCE)
   // Cygwin calls ::SetErrorMode(SEM_FAILCRITICALERRORS), which we will inherit.
   // This is bad for
   // testing/debugging, as it causes the post-mortem debugger not to be invoked.
@@ -363,6 +364,7 @@ int main(int argc, char** argv) {
   // error mode here to work around Cygwin's behavior. See
   // <http://webkit.org/b/55222>.
   ::SetErrorMode(0);
+#endif
 
 #if defined(_DEBUG)
   _CrtSetReportFile(_CRT_WARN, _CRTDBG_FILE_STDERR);
