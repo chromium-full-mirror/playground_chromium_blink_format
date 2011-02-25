@@ -33,6 +33,7 @@
 #if USE(ACCELERATED_COMPOSITING)
 #include "VideoLayerChromium.h"
 
+#include "cc/CCLayerImpl.h"
 #include "Extensions3DChromium.h"
 #include "GraphicsContext3D.h"
 #include "LayerRendererChromium.h"
@@ -321,8 +322,9 @@ void VideoLayerChromium::drawYUV(
                                 const_cast<float*>(yuv2RGB), 1));
 
   drawTexturedQuad(context, layerRenderer()->projectionMatrix(),
-                   drawTransform(), bounds().width(), bounds().height(),
-                   drawOpacity(), program->vertexShader().matrixLocation(),
+                   ccLayerImpl()->drawTransform(), bounds().width(),
+                   bounds().height(), ccLayerImpl()->drawOpacity(),
+                   program->vertexShader().matrixLocation(),
                    program->fragmentShader().alphaLocation());
 
   // Reset active texture back to texture 0.
@@ -348,8 +350,9 @@ void VideoLayerChromium::drawRGBA(
       context->uniform1i(program->fragmentShader().samplerLocation(), 0));
 
   drawTexturedQuad(context, layerRenderer()->projectionMatrix(),
-                   drawTransform(), bounds().width(), bounds().height(),
-                   drawOpacity(), program->vertexShader().matrixLocation(),
+                   ccLayerImpl()->drawTransform(), bounds().width(),
+                   bounds().height(), ccLayerImpl()->drawOpacity(),
+                   program->vertexShader().matrixLocation(),
                    program->fragmentShader().alphaLocation());
 }
 
