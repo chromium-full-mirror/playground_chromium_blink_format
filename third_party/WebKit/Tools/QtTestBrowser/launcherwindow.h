@@ -92,7 +92,6 @@ class WindowOptions {
         useFrameFlattening(false)
 #endif
         ,
-        useThreadedQnam(true),
         cacheWebView(false),
         showFrameRate(false),
         resizesToContents(false),
@@ -113,7 +112,6 @@ class WindowOptions {
   bool useTiledBackingStore;
   bool useWebGL;
   bool useFrameFlattening;
-  bool useThreadedQnam;
   bool cacheWebView;
   bool showFrameRate;
   bool resizesToContents;
@@ -169,7 +167,6 @@ class LauncherWindow : public MainWindow {
   void toggleTiledBackingStore(bool toggle);
   void toggleResizesToContents(bool toggle);
   void toggleWebGL(bool toggle);
-  void toggleThreadedQnam(bool toggle);
   void toggleSpatialNavigation(bool b);
   void toggleFullScreenMode(bool enable);
   void toggleFrameFlattening(bool toggle);

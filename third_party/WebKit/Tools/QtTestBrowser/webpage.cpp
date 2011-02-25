@@ -42,12 +42,12 @@
 #include <QtNetwork/QNetworkProxy>
 
 WebPage::WebPage(QObject* parent)
-    : QWebPage(parent),
-      m_userAgent(),
-      m_interruptingJavaScriptEnabled(false),
-      m_qnamThread(0) {
+    : QWebPage(parent), m_userAgent(), m_interruptingJavaScriptEnabled(false) {
   applyProxy();
 
+  connect(networkAccessManager(),
+          SIGNAL(authenticationRequired(QNetworkReply*, QAuthenticator*)), this,
+          SLOT(authenticationRequired(QNetworkReply*, QAuthenticator*)));
   connect(this,
           SIGNAL(featurePermissionRequested(QWebFrame*, QWebPage::Feature)),
           this, SLOT(requestPermission(QWebFrame*, QWebPage::Feature)));
@@ -129,31 +129,6 @@ QString WebPage::userAgentForUrl(const QUrl& url) const {
   if (!m_userAgent.isEmpty())
     return m_userAgent;
   return QWebPage::userAgentForUrl(url);
-}
-
-void WebPage::setQnamThreaded(bool threaded) {
-  bool alreadyThreaded = networkAccessManager()->thread() != thread();
-  if (threaded == alreadyThreaded)
-    return;
-
-  if (threaded) {
-    if (!m_qnamThread)
-      m_qnamThread = new QtNAMThread(this);
-    m_qnamThread->start();
-    setNetworkAccessManager(m_qnamThread->networkAccessManager());
-  } else {
-    setNetworkAccessManager(0);
-    delete m_qnamThread;
-    m_qnamThread = 0;
-  }
-
-  Qt::ConnectionType connectionType =
-      threaded ? Qt::BlockingQueuedConnection : Qt::DirectConnection;
-  connect(networkAccessManager(),
-          SIGNAL(authenticationRequired(QNetworkReply*, QAuthenticator*)), this,
-          SLOT(authenticationRequired(QNetworkReply*, QAuthenticator*)),
-          connectionType);
-  applyProxy();
 }
 
 bool WebPage::shouldInterruptJavaScript() {

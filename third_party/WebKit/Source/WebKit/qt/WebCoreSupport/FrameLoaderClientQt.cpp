@@ -59,7 +59,6 @@
 #include "HTMLFormElement.h"
 #include "HTMLPlugInElement.h"
 #include "HTTPParsers.h"
-#include "QtNAMThreadSafeProxy.h"
 #include "NotImplemented.h"
 #include "QNetworkReplyHandler.h"
 #include "ResourceHandleInternal.h"
@@ -958,13 +957,13 @@ void FrameLoaderClientQt::download(WebCore::ResourceHandle* handle,
     return;
 
   QNetworkReplyHandler* handler = handle->getInternal()->m_job;
-  QtNetworkReplyThreadSafeProxy* replyProxy = handler->release();
-  if (replyProxy) {
+  QNetworkReply* reply = handler->release();
+  if (reply) {
     QWebPage* page = m_webFrame->page();
     if (page->forwardUnsupportedContent())
-      emit page->unsupportedContent(replyProxy->reply());
+      emit page->unsupportedContent(reply);
     else
-      replyProxy->abort();
+      reply->abort();
   }
 }
 

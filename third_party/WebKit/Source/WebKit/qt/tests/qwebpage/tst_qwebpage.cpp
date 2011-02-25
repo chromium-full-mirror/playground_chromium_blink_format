@@ -127,9 +127,7 @@ class tst_QWebPage : public QObject {
   void findText();
   void supportedContentType();
   void infiniteLoopJS();
-  void networkAccessManagerOnDifferentThread();
   void navigatorCookieEnabled();
-  void navigatorCookieEnabledForNetworkAccessManagerOnDifferentThread();
   void deleteQWebViewTwice();
 
 #ifdef Q_OS_MAC
@@ -2927,51 +2925,6 @@ void tst_QWebPage::supportedContentType() {
         QString("Cannot handle content types '%1'!").arg(mimeType).toLatin1());
 }
 
-class QtNAMThread : public QThread {
- public:
-  QtNAMThread() : m_qnam(0) {}
-  ~QtNAMThread() {
-    quit();
-    wait();
-  }
-
-  QNetworkAccessManager* networkAccessManager() {
-    QMutexLocker lock(&m_mutex);
-    while (!m_qnam)
-      m_waitCondition.wait(&m_mutex);
-    return m_qnam;
-  }
-
- protected:
-  void run() {
-    Q_ASSERT(!m_qnam);
-    {
-      QMutexLocker lock(&m_mutex);
-      m_qnam = new QNetworkAccessManager;
-      m_waitCondition.wakeAll();
-    }
-    exec();
-    delete m_qnam;
-  }
-
- private:
-  QNetworkAccessManager* m_qnam;
-  QMutex m_mutex;
-  QWaitCondition m_waitCondition;
-};
-
-void tst_QWebPage::networkAccessManagerOnDifferentThread() {
-  QtNAMThread qnamThread;
-  qnamThread.start();
-  m_page->setNetworkAccessManager(qnamThread.networkAccessManager());
-  QSignalSpy loadSpy(m_page, SIGNAL(loadFinished(bool)));
-  QUrl url = QUrl("qrc:///resources/index.html");
-  m_page->mainFrame()->load(url);
-  QTRY_COMPARE(loadSpy.count(), 1);
-  QCOMPARE(m_page->mainFrame()->childFrames()[0]->url(),
-           QUrl("qrc:///resources/frame_a.html"));
-}
-
 void tst_QWebPage::navigatorCookieEnabled() {
   m_page->networkAccessManager()->setCookieJar(0);
   QVERIFY(!m_page->networkAccessManager()->cookieJar());
@@ -2984,23 +2937,6 @@ void tst_QWebPage::navigatorCookieEnabled() {
   QVERIFY(m_page->mainFrame()
               ->evaluateJavaScript("navigator.cookieEnabled")
               .toBool());
-}
-
-void tst_QWebPage::
-    navigatorCookieEnabledForNetworkAccessManagerOnDifferentThread() {
-  QtNAMThread qnamThread;
-  qnamThread.start();
-  m_page->setNetworkAccessManager(qnamThread.networkAccessManager());
-
-  // This call access the cookie jar, the cookie jar must be in the same thread
-  // as
-  // the network access manager.
-  QVERIFY(m_page->mainFrame()
-              ->evaluateJavaScript("navigator.cookieEnabled")
-              .toBool());
-
-  QCOMPARE(qnamThread.networkAccessManager()->cookieJar()->thread(),
-           &qnamThread);
 }
 
 #ifdef Q_OS_MAC
