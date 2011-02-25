@@ -82,4 +82,16 @@ bool getRawCookies(const Document*, const KURL&, Vector<Cookie>& rawCookies) {
 void deleteCookie(const Document*, const KURL&, const String&) {
   // FIXME: Not yet implemented
 }
+
+void getHostnamesWithCookies(HashSet<String>& hostnames) {
+  // FIXME: Not yet implemented
+}
+
+void deleteCookiesForHostname(const String& hostname) {
+  // FIXME: Not yet implemented
+}
+
+void deleteAllCookies() {
+  // FIXME: Not yet implemented
+}
 }
