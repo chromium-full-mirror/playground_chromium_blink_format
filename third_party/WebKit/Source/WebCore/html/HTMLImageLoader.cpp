@@ -43,6 +43,11 @@ HTMLImageLoader::HTMLImageLoader(Element* node) : ImageLoader(node) {}
 HTMLImageLoader::~HTMLImageLoader() {}
 
 void HTMLImageLoader::dispatchLoadEvent() {
+  // HTMLVideoElement uses this class to load the poster image, but it should
+  // not fire events for loading or failure.
+  if (element()->hasTagName(HTMLNames::videoTag))
+    return;
+
   bool errorOccurred = image()->errorOccurred();
   if (!errorOccurred && image()->response().httpStatusCode() >= 400)
     errorOccurred =
