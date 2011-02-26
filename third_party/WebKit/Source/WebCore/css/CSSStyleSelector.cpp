@@ -3717,10 +3717,10 @@ void RuleSet::shrinkToFit() {
 // -------------------------------------------------------------------------------------
 // this is mostly boring stuff on how to apply a certain rule to the
 // renderstyle...
-
 static Length convertToLength(CSSPrimitiveValue* primitiveValue,
                               RenderStyle* style,
                               RenderStyle* rootStyle,
+                              bool toFloat,
                               double multiplier = 1,
                               bool* ok = 0) {
   // This function is tolerant of a null style value. The only place style is
@@ -3740,11 +3740,16 @@ static Length convertToLength(CSSPrimitiveValue* primitiveValue,
                    type == CSSPrimitiveValue::CSS_REMS)) {
       if (ok)
         *ok = false;
-    } else if (CSSPrimitiveValue::isUnitTypeLength(type))
-      l = Length(primitiveValue->computeLengthIntForLength(style, rootStyle,
-                                                           multiplier),
-                 Fixed);
-    else if (type == CSSPrimitiveValue::CSS_PERCENTAGE)
+    } else if (CSSPrimitiveValue::isUnitTypeLength(type)) {
+      if (toFloat)
+        l = Length(
+            primitiveValue->computeLengthDouble(style, rootStyle, multiplier),
+            Fixed);
+      else
+        l = Length(primitiveValue->computeLengthIntForLength(style, rootStyle,
+                                                             multiplier),
+                   Fixed);
+    } else if (type == CSSPrimitiveValue::CSS_PERCENTAGE)
       l = Length(primitiveValue->getDoubleValue(), Percent);
     else if (type == CSSPrimitiveValue::CSS_NUMBER)
       l = Length(primitiveValue->getDoubleValue() * 100.0, Percent);
@@ -3752,6 +3757,24 @@ static Length convertToLength(CSSPrimitiveValue* primitiveValue,
       *ok = false;
   }
   return l;
+}
+
+static Length convertToIntLength(CSSPrimitiveValue* primitiveValue,
+                                 RenderStyle* style,
+                                 RenderStyle* rootStyle,
+                                 double multiplier = 1,
+                                 bool* ok = 0) {
+  return convertToLength(primitiveValue, style, rootStyle, false, multiplier,
+                         ok);
+}
+
+static Length convertToFloatLength(CSSPrimitiveValue* primitiveValue,
+                                   RenderStyle* style,
+                                   RenderStyle* rootStyle,
+                                   double multiplier = 1,
+                                   bool* ok = 0) {
+  return convertToLength(primitiveValue, style, rootStyle, true, multiplier,
+                         ok);
 }
 
 template <bool applyFirst>
@@ -5183,14 +5206,14 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         Rect* rect = primitiveValue->getRectValue();
         if (!rect)
           return;
-        top = convertToLength(rect->top(), style(), m_rootElementStyle,
-                              zoomFactor);
-        right = convertToLength(rect->right(), style(), m_rootElementStyle,
-                                zoomFactor);
-        bottom = convertToLength(rect->bottom(), style(), m_rootElementStyle,
+        top = convertToIntLength(rect->top(), style(), m_rootElementStyle,
                                  zoomFactor);
-        left = convertToLength(rect->left(), style(), m_rootElementStyle,
-                               zoomFactor);
+        right = convertToIntLength(rect->right(), style(), m_rootElementStyle,
+                                   zoomFactor);
+        bottom = convertToIntLength(rect->bottom(), style(), m_rootElementStyle,
+                                    zoomFactor);
+        left = convertToIntLength(rect->left(), style(), m_rootElementStyle,
+                                  zoomFactor);
       } else if (primitiveValue->getIdent() != CSSValueAuto) {
         return;
       }
@@ -6208,10 +6231,10 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         }
       } else {
         bool ok = true;
-        Length l = convertToLength(primitiveValue, style(), m_rootElementStyle,
-                                   1, &ok);
+        Length marqueeLength = convertToIntLength(primitiveValue, style(),
+                                                  m_rootElementStyle, 1, &ok);
         if (ok)
-          m_style->setMarqueeIncrement(l);
+          m_style->setMarqueeIncrement(marqueeLength);
       }
       return;
     }
@@ -6366,13 +6389,13 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
       DashboardRegion* first = region;
       while (region) {
         Length top =
-            convertToLength(region->top(), style(), m_rootElementStyle);
+            convertToIntLength(region->top(), style(), m_rootElementStyle);
         Length right =
-            convertToLength(region->right(), style(), m_rootElementStyle);
+            convertToIntLength(region->right(), style(), m_rootElementStyle);
         Length bottom =
-            convertToLength(region->bottom(), style(), m_rootElementStyle);
+            convertToIntLength(region->bottom(), style(), m_rootElementStyle);
         Length left =
-            convertToLength(region->left(), style(), m_rootElementStyle);
+            convertToIntLength(region->left(), style(), m_rootElementStyle);
         if (region->m_isCircle)
           m_style->setDashboardRegion(StyleDashboardRegion::Circle,
                                       region->m_label, top, right, bottom, left,
@@ -7980,16 +8003,18 @@ bool CSSStyleSelector::createTransformOperations(
         Length ty = Length(0, Fixed);
         if (transformValue->operationType() ==
             WebKitCSSTransformValue::TranslateYTransformOperation)
-          ty = convertToLength(firstValue, style, rootStyle, zoomFactor, &ok);
+          ty = convertToFloatLength(firstValue, style, rootStyle, zoomFactor,
+                                    &ok);
         else {
-          tx = convertToLength(firstValue, style, rootStyle, zoomFactor, &ok);
+          tx = convertToFloatLength(firstValue, style, rootStyle, zoomFactor,
+                                    &ok);
           if (transformValue->operationType() !=
               WebKitCSSTransformValue::TranslateXTransformOperation) {
             if (transformValue->length() > 1) {
               CSSPrimitiveValue* secondValue = static_cast<CSSPrimitiveValue*>(
                   transformValue->itemWithoutBoundsCheck(1));
-              ty = convertToLength(secondValue, style, rootStyle, zoomFactor,
-                                   &ok);
+              ty = convertToFloatLength(secondValue, style, rootStyle,
+                                        zoomFactor, &ok);
             }
           }
         }
@@ -8010,25 +8035,28 @@ bool CSSStyleSelector::createTransformOperations(
         Length tz = Length(0, Fixed);
         if (transformValue->operationType() ==
             WebKitCSSTransformValue::TranslateZTransformOperation)
-          tz = convertToLength(firstValue, style, rootStyle, zoomFactor, &ok);
+          tz = convertToFloatLength(firstValue, style, rootStyle, zoomFactor,
+                                    &ok);
         else if (transformValue->operationType() ==
                  WebKitCSSTransformValue::TranslateYTransformOperation)
-          ty = convertToLength(firstValue, style, rootStyle, zoomFactor, &ok);
+          ty = convertToFloatLength(firstValue, style, rootStyle, zoomFactor,
+                                    &ok);
         else {
-          tx = convertToLength(firstValue, style, rootStyle, zoomFactor, &ok);
+          tx = convertToFloatLength(firstValue, style, rootStyle, zoomFactor,
+                                    &ok);
           if (transformValue->operationType() !=
               WebKitCSSTransformValue::TranslateXTransformOperation) {
             if (transformValue->length() > 2) {
               CSSPrimitiveValue* thirdValue = static_cast<CSSPrimitiveValue*>(
                   transformValue->itemWithoutBoundsCheck(2));
-              tz = convertToLength(thirdValue, style, rootStyle, zoomFactor,
-                                   &ok);
+              tz = convertToFloatLength(thirdValue, style, rootStyle,
+                                        zoomFactor, &ok);
             }
             if (transformValue->length() > 1) {
               CSSPrimitiveValue* secondValue = static_cast<CSSPrimitiveValue*>(
                   transformValue->itemWithoutBoundsCheck(1));
-              ty = convertToLength(secondValue, style, rootStyle, zoomFactor,
-                                   &ok);
+              ty = convertToFloatLength(secondValue, style, rootStyle,
+                                        zoomFactor, &ok);
             }
           }
         }
@@ -8228,7 +8256,8 @@ bool CSSStyleSelector::createTransformOperations(
         bool ok = true;
         Length p = Length(0, Fixed);
         if (CSSPrimitiveValue::isUnitTypeLength(firstValue->primitiveType()))
-          p = convertToLength(firstValue, style, rootStyle, zoomFactor, &ok);
+          p = convertToFloatLength(firstValue, style, rootStyle, zoomFactor,
+                                   &ok);
         else {
           // This is a quirk that should go away when 3d transforms are
           // finalized.
