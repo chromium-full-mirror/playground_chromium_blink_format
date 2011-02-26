@@ -158,6 +158,7 @@ class PageClient {
   // Custom representations.
   virtual void didCommitLoadForMainFrame(bool useCustomRepresentation) = 0;
   virtual void didFinishLoadingDataForCustomRepresentation(
+      const String& suggestedFilename,
       const CoreIPC::DataReference&) = 0;
   virtual double customRepresentationZoomFactor() = 0;
   virtual void setCustomRepresentationZoomFactor(double) = 0;

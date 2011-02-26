@@ -912,7 +912,7 @@ void WebFrameLoaderClient::finishedLoading(DocumentLoader* loader) {
 
       webPage->send(
           Messages::WebPageProxy::DidFinishLoadingDataForCustomRepresentation(
-              dataReference));
+              loader->response().suggestedFilename(), dataReference));
     }
 
     return;

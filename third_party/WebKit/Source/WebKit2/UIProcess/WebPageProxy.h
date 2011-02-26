@@ -768,7 +768,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
       uint64_t challengeID);
 
   void didFinishLoadingDataForCustomRepresentation(
-      const CoreIPC::DataReference& data);
+      const String& suggestedFilename,
+      const CoreIPC::DataReference&);
 
 #if PLATFORM(MAC)
   void setComplexTextInputEnabled(uint64_t pluginComplexTextInputIdentifier,

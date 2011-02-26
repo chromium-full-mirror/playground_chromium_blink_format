@@ -206,6 +206,7 @@ class WebView : public APIObject,
 
   void didCommitLoadForMainFrame(bool useCustomRepresentation);
   void didFinishLoadingDataForCustomRepresentation(
+      const String& suggestedFilename,
       const CoreIPC::DataReference&);
   virtual double customRepresentationZoomFactor();
   virtual void setCustomRepresentationZoomFactor(double);

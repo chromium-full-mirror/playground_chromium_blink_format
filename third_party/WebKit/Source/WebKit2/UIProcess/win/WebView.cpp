@@ -1215,6 +1215,7 @@ WKViewFindIndicatorCallback WebView::getFindIndicatorCallback(void** context) {
 void WebView::didCommitLoadForMainFrame(bool useCustomRepresentation) {}
 
 void WebView::didFinishLoadingDataForCustomRepresentation(
+    const String& suggestedFilename,
     const CoreIPC::DataReference&) {}
 
 double WebView::customRepresentationZoomFactor() {

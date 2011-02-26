@@ -2905,8 +2905,10 @@ void WebPageProxy::didChangeScrollOffsetPinningForMainFrame(
 }
 
 void WebPageProxy::didFinishLoadingDataForCustomRepresentation(
+    const String& suggestedFilename,
     const CoreIPC::DataReference& dataReference) {
-  m_pageClient->didFinishLoadingDataForCustomRepresentation(dataReference);
+  m_pageClient->didFinishLoadingDataForCustomRepresentation(suggestedFilename,
+                                                            dataReference);
 }
 
 #if PLATFORM(MAC)

@@ -63,8 +63,13 @@ class FindIndicator;
     pluginComplexTextInputIdentifier:(uint64_t)pluginComplexTextInputIdentifier;
 
 - (void)_setPageHasCustomRepresentation:(BOOL)pageHasCustomRepresentation;
-- (void)_didFinishLoadingDataForCustomRepresentation:
-    (const CoreIPC::DataReference&)dataReference;
+- (void)
+_didFinishLoadingDataForCustomRepresentationWithSuggestedFilename:
+    (const String&)suggestedFilename
+                                                    dataReference:
+                                                        (const CoreIPC::
+                                                             DataReference&)
+                                                            dataReference;
 - (double)_customRepresentationZoomFactor;
 - (void)_setCustomRepresentationZoomFactor:(double)zoomFactor;
 - (void)_setDragImage:(NSImage*)image

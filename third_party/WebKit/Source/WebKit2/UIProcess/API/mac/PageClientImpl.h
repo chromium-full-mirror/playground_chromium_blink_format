@@ -113,6 +113,7 @@ class PageClientImpl : public PageClient {
 
   virtual void didCommitLoadForMainFrame(bool useCustomRepresentation);
   virtual void didFinishLoadingDataForCustomRepresentation(
+      const String& suggestedFilename,
       const CoreIPC::DataReference&);
 
   virtual double customRepresentationZoomFactor();

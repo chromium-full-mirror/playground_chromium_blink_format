@@ -224,6 +224,7 @@ void QWKPagePrivate::setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut) {
 void QWKPagePrivate::didCommitLoadForMainFrame(bool useCustomRepresentation) {}
 
 void QWKPagePrivate::didFinishLoadingDataForCustomRepresentation(
+    const String& suggestedFilename,
     const CoreIPC::DataReference&) {}
 
 void QWKPagePrivate::flashBackingStoreUpdates(const Vector<IntRect>&) {
