@@ -2207,6 +2207,13 @@ bool Document::shouldScheduleLayout() {
          (documentElement() && !documentElement()->hasTagName(htmlTag));
 }
 
+bool Document::isLayoutTimerActive() {
+  if (!view() || !view()->layoutPending())
+    return false;
+  bool isPendingLayoutImmediate = minimumLayoutDelay() == m_extraLayoutDelay;
+  return isPendingLayoutImmediate;
+}
+
 int Document::minimumLayoutDelay() {
   if (m_overMinimumLayoutThreshold)
     return m_extraLayoutDelay;
