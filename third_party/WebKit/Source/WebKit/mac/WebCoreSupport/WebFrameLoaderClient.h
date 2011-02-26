@@ -327,6 +327,8 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
 
   virtual PassRefPtr<WebCore::FrameNetworkingContext> createNetworkingContext();
 
+  virtual bool shouldPaintBrokenImage(const WebCore::KURL&) const;
+
   RetainPtr<WebFrame> m_webFrame;
 
   RetainPtr<WebFramePolicyListener> m_policyListener;
