@@ -72,6 +72,8 @@ class DumpRenderTreeSupportGtk {
                                            gint availableWidth,
                                            gint availableHeight);
 
+  static void clearOpener(WebKitWebFrame*);
+
   // FIXME: Move these to webkitwebframe.h once their API has been discussed.
   static GSList* getFrameChildren(WebKitWebFrame*);
   static WTF::CString getInnerText(WebKitWebFrame*);
