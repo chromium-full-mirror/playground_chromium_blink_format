@@ -894,12 +894,16 @@ bool LayoutTestController::hasSpellingMarker(int from, int length) {
       mainFrame, from, length);
 }
 
-void LayoutTestController::dumpConfigurationForViewport(int availableWidth,
+void LayoutTestController::dumpConfigurationForViewport(int deviceDPI,
+                                                        int deviceWidth,
+                                                        int deviceHeight,
+                                                        int availableWidth,
                                                         int availableHeight) {
   WebKitWebView* webView = webkit_web_frame_get_web_view(mainFrame);
   ASSERT(webView);
   DumpRenderTreeSupportGtk::dumpConfigurationForViewport(
-      webView, availableWidth, availableHeight);
+      webView, deviceDPI, deviceWidth, deviceHeight, availableWidth,
+      availableHeight);
 }
 
 void LayoutTestController::setSerializeHTTPLoads(bool) {

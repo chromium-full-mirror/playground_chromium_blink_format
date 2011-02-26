@@ -66,6 +66,9 @@ class DumpRenderTreeSupportGtk {
                                   unsigned left,
                                   bool ignoreClipping);
   static void dumpConfigurationForViewport(WebKitWebView* webView,
+                                           gint deviceDPI,
+                                           gint deviceWidth,
+                                           gint deviceHeight,
                                            gint availableWidth,
                                            gint availableHeight);
 

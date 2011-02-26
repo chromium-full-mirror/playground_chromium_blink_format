@@ -230,10 +230,14 @@ QString LayoutTestController::pathToLocalResource(const QString& url) {
   return QDir::toNativeSeparators(url);
 }
 
-void LayoutTestController::dumpConfigurationForViewport(int availableWidth,
+void LayoutTestController::dumpConfigurationForViewport(int deviceDPI,
+                                                        int deviceWidth,
+                                                        int deviceHeight,
+                                                        int availableWidth,
                                                         int availableHeight) {
   QString res = DumpRenderTreeSupportQt::viewportAsText(
-      m_drt->webPage(), QSize(availableWidth, availableHeight));
+      m_drt->webPage(), deviceDPI, QSize(deviceWidth, deviceHeight),
+      QSize(availableWidth, availableHeight));
   fputs(qPrintable(res), stdout);
 }
 

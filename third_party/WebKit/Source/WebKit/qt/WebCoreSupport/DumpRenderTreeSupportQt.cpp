@@ -732,14 +732,17 @@ void DumpRenderTreeSupportQt::dumpNotification(bool b) {
 }
 
 QString DumpRenderTreeSupportQt::viewportAsText(QWebPage* page,
+                                                int deviceDPI,
+                                                const QSize& deviceSize,
                                                 const QSize& availableSize) {
   WebCore::ViewportArguments args = page->d->viewportArguments();
+
   WebCore::ViewportAttributes conf = WebCore::computeViewportAttributes(
       args,
       /* desktop-width */ 980,
-      /* device-width  */ 320,
-      /* device-height */ 480,
-      /* device-dpi    */ 160, availableSize);
+      /* device-width  */ deviceSize.width(),
+      /* device-height */ deviceSize.height(),
+      /* device-dpi    */ deviceDPI, availableSize);
 
   QString res;
   res = res.sprintf("viewport size %dx%d scale %f with limits [%f, %f]\n",

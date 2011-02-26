@@ -231,7 +231,10 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
                               int pageNumber);
   static void addUserStyleSheet(QWebPage* page, const QString& sourceCode);
   static void simulateDesktopNotificationClick(const QString& title);
-  static QString viewportAsText(QWebPage*, const QSize&);
+  static QString viewportAsText(QWebPage*,
+                                int deviceDPI,
+                                const QSize& deviceSize,
+                                const QSize& availableSize);
 
   static QVariantList nodesFromRect(const QWebElement& document,
                                     int x,

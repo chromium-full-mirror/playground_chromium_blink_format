@@ -437,7 +437,11 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
 
   bool hasSpellingMarker(int from, int length);
 
-  void dumpConfigurationForViewport(int availableWidth, int availableHeight);
+  void dumpConfigurationForViewport(int deviceDPI,
+                                    int deviceWidth,
+                                    int deviceHeight,
+                                    int availableWidth,
+                                    int availableHeight);
 
   static void setSerializeHTTPLoads(bool serialize);
 

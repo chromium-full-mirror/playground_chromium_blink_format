@@ -1454,6 +1454,9 @@ bool LayoutTestController::hasSpellingMarker(int from, int length) {
 }
 
 void LayoutTestController::dumpConfigurationForViewport(
+    int /*deviceDPI*/,
+    int /*deviceWidth*/,
+    int /*deviceHeight*/,
     int /*availableWidth*/,
     int /*availableHeight*/) {
   // FIXME: Implement this.
