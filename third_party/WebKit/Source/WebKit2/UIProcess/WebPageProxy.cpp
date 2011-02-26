@@ -1749,8 +1749,8 @@ void WebPageProxy::decidePolicyForNavigationAction(
 
   // Check if we received a policy decision already. If we did, we can just pass
   // it back.
+  receivedPolicyAction = m_syncNavigationActionPolicyActionIsValid;
   if (m_syncNavigationActionPolicyActionIsValid) {
-    receivedPolicyAction = true;
     policyAction = m_syncNavigationActionPolicyAction;
     downloadID = m_syncNavigationActionPolicyDownloadID;
   }
@@ -1820,8 +1820,8 @@ void WebPageProxy::decidePolicyForMIMEType(uint64_t frameID,
 
   // Check if we received a policy decision already. If we did, we can just pass
   // it back.
+  receivedPolicyAction = m_syncMimeTypePolicyActionIsValid;
   if (m_syncMimeTypePolicyActionIsValid) {
-    receivedPolicyAction = true;
     policyAction = m_syncMimeTypePolicyAction;
     downloadID = m_syncMimeTypePolicyDownloadID;
   }
