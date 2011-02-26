@@ -109,12 +109,12 @@ class ApplyStyleCommand : public CompositeEditCommand {
                                                  HTMLElement* element) {
     return removeInlineStyleFromElement(style, element, RemoveNone);
   }
+  void replaceWithSpanOrRemoveIfWithoutAttributes(HTMLElement*&);
   bool removeImplicitlyStyledElement(
-      CSSMutableStyleDeclaration*,
+      EditingStyle*,
       HTMLElement*,
       InlineStyleRemovalMode,
       CSSMutableStyleDeclaration* extractedStyle);
-  void replaceWithSpanOrRemoveIfWithoutAttributes(HTMLElement*&);
   bool removeCSSStyle(EditingStyle*,
                       HTMLElement*,
                       InlineStyleRemovalMode = RemoveIfNeeded,

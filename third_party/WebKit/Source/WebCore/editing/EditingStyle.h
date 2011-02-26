@@ -43,8 +43,10 @@ class CSSStyleDeclaration;
 class CSSComputedStyleDeclaration;
 class CSSMutableStyleDeclaration;
 class Document;
+class HTMLElement;
 class Node;
 class Position;
+class QualifiedName;
 class RenderStyle;
 class StyledElement;
 
@@ -54,6 +56,10 @@ class EditingStyle : public RefCounted<EditingStyle> {
   enum ShouldPreserveWritingDirection {
     PreserveWritingDirection,
     DoNotPreserveWritingDirection
+  };
+  enum ShouldExtractMatchingStyle {
+    ExtractMatchingStyle,
+    DoNotExtractMatchingStyle
   };
   static float NoFontDelta;
 
@@ -99,6 +105,17 @@ class EditingStyle : public RefCounted<EditingStyle> {
       Vector<CSSPropertyID>& conflictingProperties) const {
     return conflictsWithInlineStyleOfElement(element, &conflictingProperties);
   }
+  bool conflictsWithImplicitStyleOfElement(
+      HTMLElement*,
+      CSSMutableStyleDeclaration* extractedStyle = 0,
+      ShouldExtractMatchingStyle = DoNotExtractMatchingStyle) const;
+  bool conflictsWithImplicitStyleOfAttributes(HTMLElement*) const;
+  bool extractConflictingImplicitStyleOfAttributes(
+      HTMLElement*,
+      ShouldPreserveWritingDirection,
+      CSSMutableStyleDeclaration* extractedStyle,
+      Vector<QualifiedName>& conflictingAttributes,
+      ShouldExtractMatchingStyle) const;
   void prepareToApplyAt(
       const Position&,
       ShouldPreserveWritingDirection = DoNotPreserveWritingDirection);
