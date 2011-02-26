@@ -584,7 +584,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   String m_userAgent;
 
   WebCore::IntSize m_viewSize;
-  RefPtr<DrawingArea> m_drawingArea;
+  OwnPtr<DrawingArea> m_drawingArea;
 
   bool m_drawsBackground;
   bool m_drawsTransparentBackground;

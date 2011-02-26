@@ -37,7 +37,7 @@ class UpdateInfo;
 
 class DrawingAreaImpl : public DrawingArea {
  public:
-  static PassRefPtr<DrawingAreaImpl> create(WebPage*,
+  static PassOwnPtr<DrawingAreaImpl> create(WebPage*,
                                             const WebPageCreationParameters&);
   virtual ~DrawingAreaImpl();
 

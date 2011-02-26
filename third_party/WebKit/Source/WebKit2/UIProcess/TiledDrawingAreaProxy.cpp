@@ -50,7 +50,7 @@ PassOwnPtr<TiledDrawingAreaProxy> TiledDrawingAreaProxy::create(
 
 TiledDrawingAreaProxy::TiledDrawingAreaProxy(PlatformWebView* webView,
                                              WebPageProxy* webPageProxy)
-    : DrawingAreaProxy(DrawingAreaInfo::Tiled, webPageProxy),
+    : DrawingAreaProxy(DrawingAreaTypeTiled, webPageProxy),
       m_isWaitingForDidSetFrameNotification(false),
       m_isVisible(true),
       m_webView(webView),
@@ -175,13 +175,6 @@ void TiledDrawingAreaProxy::didReceiveMessage(
     default:
       ASSERT_NOT_REACHED();
   }
-}
-
-void TiledDrawingAreaProxy::didReceiveSyncMessage(CoreIPC::Connection*,
-                                                  CoreIPC::MessageID,
-                                                  CoreIPC::ArgumentDecoder*,
-                                                  CoreIPC::ArgumentEncoder&) {
-  ASSERT_NOT_REACHED();
 }
 
 void TiledDrawingAreaProxy::requestTileUpdate(int tileID,

@@ -48,7 +48,7 @@ PassOwnPtr<ChunkedUpdateDrawingAreaProxy> ChunkedUpdateDrawingAreaProxy::create(
 ChunkedUpdateDrawingAreaProxy::ChunkedUpdateDrawingAreaProxy(
     PlatformWebView* webView,
     WebPageProxy* webPageProxy)
-    : DrawingAreaProxy(DrawingAreaInfo::ChunkedUpdate, webPageProxy),
+    : DrawingAreaProxy(DrawingAreaTypeChunkedUpdate, webPageProxy),
       m_isWaitingForDidSetFrameNotification(false),
       m_isVisible(true),
       m_forceRepaintWhenResumingPainting(false)
@@ -102,15 +102,14 @@ void ChunkedUpdateDrawingAreaProxy::setPageIsVisible(bool isVisible) {
   if (!m_isVisible) {
     // Tell the web process that it doesn't need to paint anything for now.
     page->process()->deprecatedSend(DrawingAreaLegacyMessage::SuspendPainting,
-                                    page->pageID(),
-                                    CoreIPC::In(info().identifier));
+                                    page->pageID(), CoreIPC::In());
     return;
   }
 
   // The page is now visible, resume painting.
   page->process()->deprecatedSend(
       DrawingAreaLegacyMessage::ResumePainting, page->pageID(),
-      CoreIPC::In(info().identifier, m_forceRepaintWhenResumingPainting));
+      CoreIPC::In(m_forceRepaintWhenResumingPainting));
   m_forceRepaintWhenResumingPainting = false;
 }
 
@@ -144,8 +143,7 @@ void ChunkedUpdateDrawingAreaProxy::update(UpdateChunk* updateChunk) {
 
   WebPageProxy* page = this->page();
   page->process()->deprecatedSend(DrawingAreaLegacyMessage::DidUpdate,
-                                  page->pageID(),
-                                  CoreIPC::In(info().identifier));
+                                  page->pageID(), CoreIPC::In());
 }
 
 void ChunkedUpdateDrawingAreaProxy::sendSetSize() {
@@ -156,9 +154,9 @@ void ChunkedUpdateDrawingAreaProxy::sendSetSize() {
     return;
   m_isWaitingForDidSetFrameNotification = true;
 
-  m_webPageProxy->process()->deprecatedSend(
-      DrawingAreaLegacyMessage::SetSize, m_webPageProxy->pageID(),
-      CoreIPC::In(info().identifier, m_size));
+  m_webPageProxy->process()->deprecatedSend(DrawingAreaLegacyMessage::SetSize,
+                                            m_webPageProxy->pageID(),
+                                            CoreIPC::In(m_size));
 }
 
 void ChunkedUpdateDrawingAreaProxy::didReceiveMessage(

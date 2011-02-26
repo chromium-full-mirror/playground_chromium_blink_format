@@ -343,7 +343,7 @@ void QGraphicsWKView::takeSnapshot(const QSize& size,
                                    const QRect& contentsRect) {
 #if ENABLE(TILED_BACKING_STORE)
   DrawingAreaProxy* drawingArea = page()->d->page->drawingArea();
-  if (drawingArea->info().type != DrawingAreaInfo::Tiled)
+  if (drawingArea->type() != DrawingAreaTypeTiled)
     return;
   TiledDrawingAreaProxy* tiledDrawingArea =
       static_cast<TiledDrawingAreaProxy*>(drawingArea);
@@ -401,7 +401,7 @@ void QGraphicsWKViewPrivate::commitScale() {
 #if ENABLE(TILED_BACKING_STORE)
   DrawingAreaProxy* drawingArea = page->d->page->drawingArea();
   float newScale = q->scale();
-  if (drawingArea->info().type == DrawingAreaInfo::Tiled) {
+  if (drawingArea->type() == DrawingAreaTypeTiled) {
     TiledDrawingAreaProxy* tiledDrawingArea =
         static_cast<TiledDrawingAreaProxy*>(drawingArea);
     if (tiledDrawingArea->contentsScale() == newScale)
