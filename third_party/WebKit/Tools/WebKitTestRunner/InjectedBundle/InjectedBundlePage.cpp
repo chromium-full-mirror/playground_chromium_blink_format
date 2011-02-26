@@ -264,8 +264,6 @@ void InjectedBundlePage::reset() {
   m_previousTestBackForwardListItem =
       adoptWK(WKBundleBackForwardListCopyItemAtIndex(
           WKBundlePageGetBackForwardList(m_page), 0));
-
-  WKBundleFrameClearOpener(WKBundlePageGetMainFrame(m_page));
 }
 
 // Loader Client Callbacks
