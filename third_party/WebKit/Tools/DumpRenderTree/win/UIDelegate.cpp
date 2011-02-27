@@ -449,7 +449,7 @@ HRESULT STDMETHODCALLTYPE UIDelegate::webViewAddMessageToConsole(
     size_t fileProtocol = newMessage.find(L"file://");
     if (fileProtocol != wstring::npos)
       newMessage = newMessage.substr(0, fileProtocol) +
-                   urlSuitableForTestResult(newMessage.substr(fileProtocol));
+                   lastPathComponent(newMessage.substr(fileProtocol));
   }
 
   printf("CONSOLE MESSAGE: line %d: %s\n", lineNumber,
