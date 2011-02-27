@@ -563,6 +563,8 @@ QWebFrame::~QWebFrame() {
 
     Qt properties will be exposed as JavaScript properties and slots as
     JavaScript methods.
+    The interaction between C++ and JavaScript is explained in the documentation
+   of the \l{The QtWebKit Bridge}{QtWebKit bridge}.
 
     If you want to ensure that your QObjects remain accessible after loading a
     new URL, you should add them in a slot connected to the
@@ -588,6 +590,8 @@ void QWebFrame::addToJavaScriptWindowObject(const QString& name,
 
     Qt properties will be exposed as JavaScript properties and slots as
     JavaScript methods.
+    The interaction between C++ and JavaScript is explained in the documentation
+   of the \l{The QtWebKit Bridge}{QtWebKit bridge}.
 
     If you want to ensure that your QObjects remain accessible after loading a
     new URL, you should add them in a slot connected to the
