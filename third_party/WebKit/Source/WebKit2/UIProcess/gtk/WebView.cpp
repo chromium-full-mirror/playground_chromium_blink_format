@@ -233,6 +233,7 @@ void WebView::pageDidLeaveAcceleratedCompositing() {
 void WebView::didCommitLoadForMainFrame(bool useCustomRepresentation) {}
 
 void WebView::didFinishLoadingDataForCustomRepresentation(
+    const String& suggestedFilename,
     const CoreIPC::DataReference&) {}
 
 double WebView::customRepresentationZoomFactor() {

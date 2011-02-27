@@ -113,6 +113,7 @@ class WebView : public RefCounted<WebView>, public PageClient {
 
   virtual void didCommitLoadForMainFrame(bool useCustomRepresentation);
   virtual void didFinishLoadingDataForCustomRepresentation(
+      const String& suggestedFilename,
       const CoreIPC::DataReference&);
   virtual double customRepresentationZoomFactor();
   virtual void setCustomRepresentationZoomFactor(double);
