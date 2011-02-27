@@ -70,6 +70,7 @@ class QWEBKIT_EXPORT QGraphicsWKView : public QGraphicsWidget {
   void forward();
   void reload();
   void stop();
+  void showContextMenu(QSharedPointer<QMenu>);
 
  protected:
   virtual void keyPressEvent(QKeyEvent*);
@@ -89,9 +90,6 @@ class QWEBKIT_EXPORT QGraphicsWKView : public QGraphicsWidget {
   virtual bool focusNextPrevChild(bool next);
   virtual void focusInEvent(QFocusEvent*);
   virtual void focusOutEvent(QFocusEvent*);
-
- private Q_SLOTS:
-  void showContextMenu(QSharedPointer<QMenu>);
 
  private:
   Q_PRIVATE_SLOT(d, void onScaleChanged());
