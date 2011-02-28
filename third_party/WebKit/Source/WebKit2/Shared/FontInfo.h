@@ -23,35 +23,29 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "TextInfo.h"
-
-#include "WebCoreArgumentCoders.h"
+#ifndef FontInfo_h
+#define FontInfo_h
 
 #if PLATFORM(MAC)
-#include "ArgumentCodersCF.h"
+#include <wtf/RetainPtr.h>
 #endif
+
+namespace CoreIPC {
+class ArgumentDecoder;
+class ArgumentEncoder;
+}
 
 namespace WebKit {
 
-void TextInfo::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(baselineOrigin);
-#if PLATFORM(MAC)
-  CoreIPC::encode(encoder, fontAttributeDictionary.get());
-  encoder->encode(fontOverrideSize);
-#endif
-}
+struct FontInfo {
+  void encode(CoreIPC::ArgumentEncoder*) const;
+  static bool decode(CoreIPC::ArgumentDecoder*, FontInfo&);
 
-bool TextInfo::decode(CoreIPC::ArgumentDecoder* decoder, TextInfo& result) {
-  if (!decoder->decode(result.baselineOrigin))
-    return false;
 #if PLATFORM(MAC)
-  if (!CoreIPC::decode(decoder, result.fontAttributeDictionary))
-    return false;
-  if (!decoder->decode(result.fontOverrideSize))
-    return false;
+  RetainPtr<CFDictionaryRef> fontAttributeDictionary;
 #endif
-  return true;
-}
+};
 
 }  // namespace WebKit
+
+#endif  // FontInfo_h

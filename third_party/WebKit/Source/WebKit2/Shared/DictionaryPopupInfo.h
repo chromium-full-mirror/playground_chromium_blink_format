@@ -23,11 +23,11 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef TextInfo_h
-#define TextInfo_h
+#ifndef DictionaryPopupInfo_h
+#define DictionaryPopupInfo_h
 
+#include "FontInfo.h"
 #include <WebCore/FloatPoint.h>
-#include <wtf/RetainPtr.h>
 
 namespace CoreIPC {
 class ArgumentDecoder;
@@ -36,20 +36,14 @@ class ArgumentEncoder;
 
 namespace WebKit {
 
-class TextInfo {
- public:
-  TextInfo() {}
-
+struct DictionaryPopupInfo {
   void encode(CoreIPC::ArgumentEncoder*) const;
-  static bool decode(CoreIPC::ArgumentDecoder*, TextInfo&);
+  static bool decode(CoreIPC::ArgumentDecoder*, DictionaryPopupInfo&);
 
-  WebCore::FloatPoint baselineOrigin;
-#if PLATFORM(MAC)
-  RetainPtr<CFDictionaryRef> fontAttributeDictionary;
-  double fontOverrideSize;
-#endif
+  WebCore::FloatPoint origin;
+  FontInfo fontInfo;
 };
 
 }  // namespace WebKit
 
-#endif  // TextInfo_h
+#endif  // DictionaryPopupInfo_h

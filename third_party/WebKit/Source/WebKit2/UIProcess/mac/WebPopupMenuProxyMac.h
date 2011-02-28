@@ -47,15 +47,16 @@ class WebPopupMenuProxyMac : public WebPopupMenuProxy {
 
   virtual void showPopupMenu(const WebCore::IntRect&,
                              WebCore::TextDirection,
+                             double scaleFactor,
                              const Vector<WebPopupItem>&,
                              const PlatformPopupMenuData&,
                              int32_t selectedIndex);
   virtual void hidePopupMenu();
 
  private:
-  WebPopupMenuProxyMac(WKView*, WebPopupMenuProxy::Client* client);
+  WebPopupMenuProxyMac(WKView*, WebPopupMenuProxy::Client*);
 
-  void populate(const Vector<WebPopupItem>&, WebCore::TextDirection);
+  void populate(const Vector<WebPopupItem>&, NSFont*, WebCore::TextDirection);
 
   RetainPtr<NSPopUpButtonCell> m_popup;
   WKView* m_webView;

@@ -57,6 +57,7 @@ class WebPopupMenuProxy : public RefCounted<WebPopupMenuProxy> {
 
   virtual void showPopupMenu(const WebCore::IntRect& rect,
                              WebCore::TextDirection,
+                             double scaleFactor,
                              const Vector<WebPopupItem>& items,
                              const PlatformPopupMenuData&,
                              int32_t selectedIndex) = 0;

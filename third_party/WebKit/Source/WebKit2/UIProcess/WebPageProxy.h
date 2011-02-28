@@ -83,12 +83,12 @@ struct WindowFeatures;
 
 namespace WebKit {
 
+class DictionaryPopupInfo;
 class DrawingAreaProxy;
 class NativeWebKeyboardEvent;
 class PageClient;
 class PlatformCertificateInfo;
 class StringPairVector;
-class TextInfo;
 class WebBackForwardList;
 class WebBackForwardListItem;
 class WebContextMenuProxy;
@@ -715,14 +715,14 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                        const Vector<WebContextMenuItemData>&,
                        CoreIPC::ArgumentDecoder*);
 
-// Speech.
 #if PLATFORM(MAC)
+  // Speech.
   void getIsSpeaking(bool&);
   void speak(const String&);
   void stopSpeaking();
 
   // Dictionary.
-  void didPerformDictionaryLookup(const String&, const TextInfo&);
+  void didPerformDictionaryLookup(const String&, const DictionaryPopupInfo&);
 #endif
 
   // Spelling and grammar.

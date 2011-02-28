@@ -192,6 +192,7 @@ WebPopupMenuProxyWin::~WebPopupMenuProxyWin() {
 
 void WebPopupMenuProxyWin::showPopupMenu(const IntRect& rect,
                                          TextDirection,
+                                         double,
                                          const Vector<WebPopupItem>& items,
                                          const PlatformPopupMenuData& data,
                                          int32_t selectedIndex) {
