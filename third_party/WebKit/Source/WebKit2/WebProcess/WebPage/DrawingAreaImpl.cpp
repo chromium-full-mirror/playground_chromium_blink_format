@@ -59,8 +59,8 @@ DrawingAreaImpl::~DrawingAreaImpl() {
 DrawingAreaImpl::DrawingAreaImpl(WebPage* webPage,
                                  const WebPageCreationParameters& parameters)
     : DrawingArea(DrawingAreaTypeImpl, webPage),
-      m_stateID(0),
-      m_inUpdateState(false),
+      m_backingStoreStateID(0),
+      m_inUpdateBackingStoreState(false),
       m_isWaitingForDidUpdate(false),
       m_isPaintingSuspended(!parameters.isVisible),
       m_alwaysUseCompositing(false),
@@ -194,7 +194,7 @@ void DrawingAreaImpl::layerHostDidFlushLayers() {
     return;
 
   m_webPage->send(Messages::DrawingAreaProxy::EnterAcceleratedCompositingMode(
-      m_stateID, m_layerTreeHost->layerTreeContext()));
+      m_backingStoreStateID, m_layerTreeHost->layerTreeContext()));
 }
 
 void DrawingAreaImpl::setRootCompositingLayer(GraphicsLayer* graphicsLayer) {
@@ -217,7 +217,7 @@ void DrawingAreaImpl::setRootCompositingLayer(GraphicsLayer* graphicsLayer) {
         // compositing code via display() and layout.
         // If we're leaving compositing mode because of a setSize, it is safe to
         // exit accelerated compositing mode right away.
-        if (m_inUpdateState)
+        if (m_inUpdateBackingStoreState)
           exitAcceleratedCompositingMode();
         else
           exitAcceleratedCompositingModeSoon();
@@ -238,14 +238,15 @@ void DrawingAreaImpl::didReceiveMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID,
                                         CoreIPC::ArgumentDecoder*) {}
 
-void DrawingAreaImpl::updateState(uint64_t stateID,
-                                  const WebCore::IntSize& size,
-                                  const WebCore::IntSize& scrollOffset) {
-  ASSERT(!m_inUpdateState);
-  m_inUpdateState = true;
+void DrawingAreaImpl::updateBackingStoreState(
+    uint64_t stateID,
+    const WebCore::IntSize& size,
+    const WebCore::IntSize& scrollOffset) {
+  ASSERT(!m_inUpdateBackingStoreState);
+  m_inUpdateBackingStoreState = true;
 
-  ASSERT_ARG(stateID, stateID > m_stateID);
-  m_stateID = stateID;
+  ASSERT_ARG(stateID, stateID > m_backingStoreStateID);
+  m_backingStoreStateID = stateID;
 
   // Set this to false since we're about to call display().
   m_isWaitingForDidUpdate = false;
@@ -265,7 +266,7 @@ void DrawingAreaImpl::updateState(uint64_t stateID,
     // layer flush because that might end up sending an
     // EnterAcceleratedCompositingMode
     // message back to the UI process, but the updated layer tree context
-    // will be sent back in the DidUpdateState message.
+    // will be sent back in the DidUpdateBackingStoreState message.
     m_layerTreeHost->setShouldNotifyAfterNextScheduledLayerFlush(false);
   }
 
@@ -280,10 +281,10 @@ void DrawingAreaImpl::updateState(uint64_t stateID,
     ASSERT(!m_layerTreeHost);
   }
 
-  m_webPage->send(Messages::DrawingAreaProxy::DidUpdateState(
-      m_stateID, updateInfo, layerTreeContext));
+  m_webPage->send(Messages::DrawingAreaProxy::DidUpdateBackingStoreState(
+      m_backingStoreStateID, updateInfo, layerTreeContext));
 
-  m_inUpdateState = false;
+  m_inUpdateBackingStoreState = false;
 }
 
 void DrawingAreaImpl::didUpdate() {
@@ -321,7 +322,7 @@ void DrawingAreaImpl::enterAcceleratedCompositingMode(
   ASSERT(!m_layerTreeHost);
 
   m_layerTreeHost = LayerTreeHost::create(m_webPage);
-  if (!m_inUpdateState)
+  if (!m_inUpdateBackingStoreState)
     m_layerTreeHost->setShouldNotifyAfterNextScheduledLayerFlush(true);
 
   m_layerTreeHost->setRootCompositingLayer(graphicsLayer);
@@ -346,7 +347,7 @@ void DrawingAreaImpl::exitAcceleratedCompositingMode() {
   m_layerTreeHost->invalidate();
   m_layerTreeHost = nullptr;
 
-  if (m_inUpdateState)
+  if (m_inUpdateBackingStoreState)
     return;
 
   UpdateInfo updateInfo;
@@ -360,9 +361,9 @@ void DrawingAreaImpl::exitAcceleratedCompositingMode() {
   // Send along a complete update of the page so we can paint the contents right
   // after we exit the
   // accelerated compositing mode, eliminiating flicker.
-  if (!m_inUpdateState)
+  if (!m_inUpdateBackingStoreState)
     m_webPage->send(Messages::DrawingAreaProxy::ExitAcceleratedCompositingMode(
-        m_stateID, updateInfo));
+        m_backingStoreStateID, updateInfo));
 }
 
 void DrawingAreaImpl::exitAcceleratedCompositingModeSoon() {
@@ -407,7 +408,8 @@ void DrawingAreaImpl::display() {
     return;
   }
 
-  m_webPage->send(Messages::DrawingAreaProxy::Update(m_stateID, updateInfo));
+  m_webPage->send(
+      Messages::DrawingAreaProxy::Update(m_backingStoreStateID, updateInfo));
   m_isWaitingForDidUpdate = true;
 }
 
