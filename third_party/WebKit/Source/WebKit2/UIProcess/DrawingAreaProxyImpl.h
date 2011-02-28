@@ -73,7 +73,7 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
 
   void incorporateUpdate(const UpdateInfo&);
 
-  void stateDidChange();
+  void backingStoreStateDidChange();
   void sendUpdateBackingStoreState();
   void waitForAndDispatchDidUpdateBackingStoreState();
 
