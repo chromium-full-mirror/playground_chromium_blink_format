@@ -58,7 +58,6 @@ class LocalFileSystem {
   // Does not create the root path for file system, just reads it if available.
   void readFileSystem(ScriptExecutionContext*,
                       AsyncFileSystem::Type,
-                      long long size,
                       PassOwnPtr<AsyncFileSystemCallbacks>);
 
   void requestFileSystem(ScriptExecutionContext*,

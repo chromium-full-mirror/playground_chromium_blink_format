@@ -58,8 +58,8 @@ String EntryBase::toURI() {
   result.append("/");
   result.append(m_fileSystem->asyncFileSystem()->type() ==
                         AsyncFileSystem::Temporary
-                    ? "temporary"
-                    : "persistent");
+                    ? DOMFileSystemBase::kTemporaryPathPrefix
+                    : DOMFileSystemBase::kPersistentPathPrefix);
   result.append(m_fullPath);
   return result.toString();
 }

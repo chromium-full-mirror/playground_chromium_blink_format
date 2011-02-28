@@ -88,7 +88,6 @@ static void openFileSystem(ScriptExecutionContext*,
 void LocalFileSystem::readFileSystem(
     ScriptExecutionContext* context,
     AsyncFileSystem::Type type,
-    long long,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   // AsyncFileSystem::openFileSystem calls callbacks synchronously, so the
   // method needs to be called asynchronously.
