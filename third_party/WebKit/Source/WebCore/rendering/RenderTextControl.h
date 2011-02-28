@@ -35,6 +35,8 @@ class RenderTextControl : public RenderBlock {
  public:
   virtual ~RenderTextControl();
 
+  HTMLElement* innerTextElement() const;
+
   bool wasChangedSinceLastChangeEvent() const {
     return m_wasChangedSinceLastChangeEvent;
   }
@@ -89,9 +91,6 @@ class RenderTextControl : public RenderBlock {
 
   virtual void updateFromElement();
   virtual void computeLogicalHeight();
-
-  friend class TextIterator;
-  HTMLElement* innerTextElement() const;
 
   bool m_placeholderVisible;
 
