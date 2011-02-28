@@ -425,6 +425,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void setMemoryCacheMessagesEnabled(bool);
 
+  void forceRepaintWithoutCallback();
+
  private:
   WebPage(uint64_t pageID, const WebPageCreationParameters&);
 

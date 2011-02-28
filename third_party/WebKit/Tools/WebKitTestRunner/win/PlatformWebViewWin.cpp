@@ -56,6 +56,7 @@ PlatformWebView::PlatformWebView(WKContextRef contextRef,
                              viewRect.right, viewRect.bottom, 0, 0,
                              GetModuleHandle(0), 0);
   m_view = WKViewCreate(viewRect, contextRef, pageGroupRef, m_window);
+  WKViewSetIsInWindow(m_view, true);
 }
 
 PlatformWebView::~PlatformWebView() {
