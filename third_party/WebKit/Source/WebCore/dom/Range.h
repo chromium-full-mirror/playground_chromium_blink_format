@@ -30,6 +30,7 @@
 #include "RangeBoundaryPoint.h"
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
+#include <wtf/Vector.h>
 
 namespace WebCore {
 
@@ -177,6 +178,11 @@ class Range : public RefCounted<Range> {
       unsigned startOffset,
       unsigned endOffset,
       ExceptionCode&);
+  static void processNodes(ActionType,
+                           Vector<RefPtr<Node>>&,
+                           PassRefPtr<Node> oldContainer,
+                           PassRefPtr<Node> newContainer,
+                           ExceptionCode&);
   enum ContentsProcessDirection {
     ProcessContentsForward,
     ProcessContentsBackward
