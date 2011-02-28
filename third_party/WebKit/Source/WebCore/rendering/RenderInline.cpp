@@ -1026,6 +1026,8 @@ int RenderInline::baselinePosition(FontBaseline baselineType,
 
 IntSize RenderInline::relativePositionedInlineOffset(
     const RenderBox* child) const {
+  // FIXME: This function isn't right with mixed writing modes.
+
   ASSERT(isRelPositioned());
   if (!isRelPositioned())
     return IntSize();
@@ -1036,19 +1038,21 @@ IntSize RenderInline::relativePositionedInlineOffset(
   // positioned
   // relative to the inline itself.
 
-  IntSize offset;
-  int sx;
-  int sy;
+  IntSize logicalOffset;
+  int inlinePosition;
+  int blockPosition;
   if (firstLineBox()) {
-    sx = firstLineBox()->x();
-    sy = firstLineBox()->y();
+    inlinePosition = lroundf(firstLineBox()->logicalLeft());
+    blockPosition = firstLineBox()->logicalTop();
   } else {
-    sx = layer()->staticX();
-    sy = layer()->staticY();
+    inlinePosition = layer()->staticInlinePosition();
+    blockPosition = layer()->staticBlockPosition();
   }
 
-  if (!child->style()->hasStaticX())
-    offset.setWidth(sx);
+  if (!child->style()->hasStaticInlinePosition(
+          style()->isHorizontalWritingMode()))
+    logicalOffset.setWidth(inlinePosition);
+
   // This is not terribly intuitive, but we have to match other browsers.
   // Despite being a block display type inside
   // an inline, we still keep our x locked to the left of the relative
@@ -1059,13 +1063,16 @@ IntSize RenderInline::relativePositionedInlineOffset(
   else if (!child->style()->isOriginalDisplayInlineType())
     // Avoid adding in the left border/padding of the containing block twice.
     // Subtract it out.
-    offset.setWidth(sx - (child->containingBlock()->borderLeft() +
-                          child->containingBlock()->paddingLeft()));
+    logicalOffset.setWidth(
+        inlinePosition -
+        child->containingBlock()->borderAndPaddingLogicalLeft());
 
-  if (!child->style()->hasStaticY())
-    offset.setHeight(sy);
+  if (!child->style()->hasStaticBlockPosition(
+          style()->isHorizontalWritingMode()))
+    logicalOffset.setHeight(blockPosition);
 
-  return offset;
+  return style()->isHorizontalWritingMode() ? logicalOffset
+                                            : logicalOffset.transposedSize();
 }
 
 void RenderInline::imageChanged(WrappedImagePtr, const IntRect*) {

@@ -111,6 +111,18 @@ class RenderBoxModelObject : public RenderObject {
   int borderAndPaddingLogicalWidth() const {
     return borderStart() + borderEnd() + paddingStart() + paddingEnd();
   }
+  int borderAndPaddingLogicalLeft() const {
+    return style()->isHorizontalWritingMode() ? borderLeft() + paddingLeft()
+                                              : borderTop() + paddingTop();
+  }
+
+  int borderAndPaddingStart() const { return borderStart() + paddingStart(); }
+  int borderLogicalLeft() const {
+    return style()->isHorizontalWritingMode() ? borderLeft() : borderTop();
+  }
+  int borderLogicalRight() const {
+    return style()->isHorizontalWritingMode() ? borderRight() : borderBottom();
+  }
 
   virtual int marginTop() const = 0;
   virtual int marginBottom() const = 0;

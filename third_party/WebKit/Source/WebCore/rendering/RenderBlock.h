@@ -123,6 +123,11 @@ class RenderBlock : public RenderBox {
     return logicalLeftOffsetForLine(position, logicalLeftOffsetForContent(),
                                     firstLine);
   }
+  int startOffsetForLine(int position, bool firstLine) const {
+    return style()->isLeftToRightDirection()
+               ? logicalLeftOffsetForLine(position, firstLine)
+               : logicalRightOffsetForLine(position, firstLine);
+  }
 
   virtual VisiblePosition positionForPoint(const IntPoint&);
 
