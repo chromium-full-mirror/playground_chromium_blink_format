@@ -220,6 +220,7 @@ class InspectorAgent {
   void openInInspectedWindow(ErrorString* error, const String& url);
   void drawElementTitle(GraphicsContext&,
                         const IntRect& boundingBox,
+                        const IntRect& anchorBox,
                         const FloatRect& overlayRect,
                         WebCore::Settings*) const;
 
