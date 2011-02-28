@@ -45,6 +45,8 @@ class SVGFETurbulenceElement : public SVGFilterPrimitiveStandardAttributes {
   SVGFETurbulenceElement(const QualifiedName&, Document*);
 
   virtual void parseMappedAttribute(Attribute*);
+  virtual bool setFilterEffectAttribute(FilterEffect*,
+                                        const QualifiedName& attrName);
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual void synchronizeProperty(const QualifiedName&);
   virtual void fillAttributeToPropertyTypeMap();
