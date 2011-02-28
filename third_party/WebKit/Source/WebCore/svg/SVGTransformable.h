@@ -37,6 +37,8 @@ class SVGTransformable : virtual public SVGLocatable {
  public:
   enum TransformParsingMode { ClearList, DoNotClearList };
 
+  virtual ~SVGTransformable();
+
   static bool parseTransformAttribute(SVGTransformList&,
                                       const AtomicString& transform);
   static bool parseTransformAttribute(SVGTransformList&,
