@@ -72,7 +72,7 @@ IntSize FEConvolveMatrix::kernelSize() const {
   return m_kernelSize;
 }
 
-void FEConvolveMatrix::setKernelSize(IntSize kernelSize) {
+void FEConvolveMatrix::setKernelSize(const IntSize& kernelSize) {
   m_kernelSize = kernelSize;
 }
 
@@ -110,7 +110,7 @@ IntPoint FEConvolveMatrix::targetOffset() const {
   return m_targetOffset;
 }
 
-bool FEConvolveMatrix::setTargetOffset(IntPoint targetOffset) {
+bool FEConvolveMatrix::setTargetOffset(const IntPoint& targetOffset) {
   if (m_targetOffset == targetOffset)
     return false;
   m_targetOffset = targetOffset;
@@ -132,7 +132,7 @@ FloatPoint FEConvolveMatrix::kernelUnitLength() const {
   return m_kernelUnitLength;
 }
 
-bool FEConvolveMatrix::setKernelUnitLength(FloatPoint kernelUnitLength) {
+bool FEConvolveMatrix::setKernelUnitLength(const FloatPoint& kernelUnitLength) {
   if (m_kernelUnitLength == kernelUnitLength)
     return false;
   m_kernelUnitLength = kernelUnitLength;
