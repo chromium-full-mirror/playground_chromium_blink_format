@@ -47,8 +47,7 @@
 namespace JSC {
 
 class Identifier;
-class ScopeChain;
-class ScopeNode;
+class ScopeChainNode;
 
 class CallArguments {
  public:
@@ -98,14 +97,14 @@ class BytecodeGenerator {
   static bool dumpsGeneratedCode();
 
   BytecodeGenerator(ProgramNode*,
-                    const ScopeChain&,
+                    ScopeChainNode*,
                     SymbolTable*,
                     ProgramCodeBlock*);
   BytecodeGenerator(FunctionBodyNode*,
-                    const ScopeChain&,
+                    ScopeChainNode*,
                     SymbolTable*,
                     CodeBlock*);
-  BytecodeGenerator(EvalNode*, const ScopeChain&, SymbolTable*, EvalCodeBlock*);
+  BytecodeGenerator(EvalNode*, ScopeChainNode*, SymbolTable*, EvalCodeBlock*);
 
   JSGlobalData* globalData() const { return m_globalData; }
   const CommonIdentifiers& propertyNames() const {
@@ -662,7 +661,7 @@ class BytecodeGenerator {
   bool m_shouldEmitProfileHooks;
   bool m_shouldEmitRichSourceInfo;
 
-  const ScopeChain* m_scopeChain;
+  Global<ScopeChainNode> m_scopeChain;
   SymbolTable* m_symbolTable;
 
   ScopeNode* m_scopeNode;

@@ -31,16 +31,16 @@ namespace JSC {
 
 #ifndef NDEBUG
 
-void ScopeChainNode::print() const {
+void ScopeChainNode::print() {
   ScopeChainIterator scopeEnd = end();
   for (ScopeChainIterator scopeIter = begin(); scopeIter != scopeEnd;
        ++scopeIter) {
-    DeprecatedPtr<JSObject> o = *scopeIter;
+    JSObject* o = scopeIter->get();
     PropertyNameArray propertyNames(globalObject->globalExec());
     o->getPropertyNames(globalObject->globalExec(), propertyNames);
     PropertyNameArray::const_iterator propEnd = propertyNames.end();
 
-    fprintf(stderr, "----- [scope %p] -----\n", o.get());
+    fprintf(stderr, "----- [scope %p] -----\n", o);
     for (PropertyNameArray::const_iterator propIter = propertyNames.begin();
          propIter != propEnd; propIter++) {
       Identifier name = *propIter;
@@ -52,7 +52,7 @@ void ScopeChainNode::print() const {
 
 #endif
 
-int ScopeChain::localDepth() const {
+int ScopeChainNode::localDepth() {
   int scopeDepth = 0;
   ScopeChainIterator iter = this->begin();
   ScopeChainIterator end = this->end();
@@ -63,6 +63,14 @@ int ScopeChain::localDepth() const {
     ++scopeDepth;
   }
   return scopeDepth;
+}
+
+void ScopeChainNode::markChildren(MarkStack& markStack) {
+  if (next)
+    markStack.append(&next);
+  markStack.append(&object);
+  markStack.append(&globalObject);
+  markStack.append(&globalThis);
 }
 
 }  // namespace JSC

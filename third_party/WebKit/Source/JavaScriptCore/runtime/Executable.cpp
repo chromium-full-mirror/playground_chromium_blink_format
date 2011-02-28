@@ -104,14 +104,13 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
   recordParse(evalNode->features(), evalNode->hasCapturedVariables(),
               evalNode->lineNo(), evalNode->lastLine());
 
-  ScopeChain scopeChain(scopeChainNode);
-  JSGlobalObject* globalObject = scopeChain.globalObject();
+  JSGlobalObject* globalObject = scopeChainNode->globalObject.get();
 
   ASSERT(!m_evalCodeBlock);
   m_evalCodeBlock = adoptPtr(new EvalCodeBlock(
-      this, globalObject, source().provider(), scopeChain.localDepth()));
+      this, globalObject, source().provider(), scopeChainNode->localDepth()));
   OwnPtr<BytecodeGenerator> generator(adoptPtr(new BytecodeGenerator(
-      evalNode.get(), scopeChain, m_evalCodeBlock->symbolTable(),
+      evalNode.get(), scopeChainNode, m_evalCodeBlock->symbolTable(),
       m_evalCodeBlock.get())));
   if ((exception = generator->generate())) {
     m_evalCodeBlock.clear();
@@ -165,13 +164,12 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
   recordParse(programNode->features(), programNode->hasCapturedVariables(),
               programNode->lineNo(), programNode->lastLine());
 
-  ScopeChain scopeChain(scopeChainNode);
-  JSGlobalObject* globalObject = scopeChain.globalObject();
+  JSGlobalObject* globalObject = scopeChainNode->globalObject.get();
 
   m_programCodeBlock = adoptPtr(new ProgramCodeBlock(
       this, GlobalCode, globalObject, source().provider()));
   OwnPtr<BytecodeGenerator> generator(adoptPtr(new BytecodeGenerator(
-      programNode.get(), scopeChain, &globalObject->symbolTable(),
+      programNode.get(), scopeChainNode, &globalObject->symbolTable(),
       m_programCodeBlock.get())));
   if ((exception = generator->generate())) {
     m_programCodeBlock.clear();
@@ -213,15 +211,14 @@ JSObject* FunctionExecutable::compileForCallInternal(
   recordParse(body->features(), body->hasCapturedVariables(), body->lineNo(),
               body->lastLine());
 
-  ScopeChain scopeChain(scopeChainNode);
-  JSGlobalObject* globalObject = scopeChain.globalObject();
+  JSGlobalObject* globalObject = scopeChainNode->globalObject.get();
 
   ASSERT(!m_codeBlockForCall);
   m_codeBlockForCall = adoptPtr(new FunctionCodeBlock(
       this, FunctionCode, globalObject, source().provider(),
       source().startOffset(), false));
   OwnPtr<BytecodeGenerator> generator(adoptPtr(new BytecodeGenerator(
-      body.get(), scopeChain, m_codeBlockForCall->symbolTable(),
+      body.get(), scopeChainNode, m_codeBlockForCall->symbolTable(),
       m_codeBlockForCall.get())));
   if ((exception = generator->generate())) {
     m_codeBlockForCall.clear();
@@ -269,15 +266,14 @@ JSObject* FunctionExecutable::compileForConstructInternal(
   recordParse(body->features(), body->hasCapturedVariables(), body->lineNo(),
               body->lastLine());
 
-  ScopeChain scopeChain(scopeChainNode);
-  JSGlobalObject* globalObject = scopeChain.globalObject();
+  JSGlobalObject* globalObject = scopeChainNode->globalObject.get();
 
   ASSERT(!m_codeBlockForConstruct);
   m_codeBlockForConstruct = adoptPtr(
       new FunctionCodeBlock(this, FunctionCode, globalObject,
                             source().provider(), source().startOffset(), true));
   OwnPtr<BytecodeGenerator> generator(adoptPtr(new BytecodeGenerator(
-      body.get(), scopeChain, m_codeBlockForConstruct->symbolTable(),
+      body.get(), scopeChainNode, m_codeBlockForConstruct->symbolTable(),
       m_codeBlockForConstruct.get())));
   if ((exception = generator->generate())) {
     m_codeBlockForConstruct.clear();

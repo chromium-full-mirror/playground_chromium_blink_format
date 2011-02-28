@@ -28,7 +28,7 @@
 namespace JSC {
 
 class ExecState;
-class ScopeChain;
+class ScopeChainNode;
 class SourceCode;
 
 enum ComplType {
@@ -62,7 +62,7 @@ class Completion {
 
 Completion checkSyntax(ExecState*, const SourceCode&);
 Completion evaluate(ExecState*,
-                    ScopeChain&,
+                    ScopeChainNode*,
                     const SourceCode&,
                     JSValue thisValue = JSValue());
 

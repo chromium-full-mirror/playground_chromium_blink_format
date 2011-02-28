@@ -50,8 +50,7 @@ void JIT::compileOpCallInitializeCallFrame() {
   store32(regT1,
           Address(callFrameRegister, RegisterFile::ArgumentCount *
                                          static_cast<int>(sizeof(Register))));
-  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSFunction, m_scopeChain) +
-                             OBJECT_OFFSETOF(ScopeChain, m_node)),
+  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSFunction, m_scopeChain)),
           regT3);  // newScopeChain
   storePtr(regT0,
            Address(callFrameRegister,
@@ -225,8 +224,7 @@ void JIT::compileOpCall(OpcodeID opcodeID,
   // Note that this omits to set up RegisterFile::CodeBlock, which is set in the
   // callee
 
-  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSFunction, m_scopeChain) +
-                             OBJECT_OFFSETOF(ScopeChain, m_node)),
+  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSFunction, m_scopeChain)),
           regT1);  // newScopeChain
 
   store32(Imm32(argCount),

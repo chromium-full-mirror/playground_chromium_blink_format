@@ -148,6 +148,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   RefPtr<Structure> propertyNameIteratorStructure;
   RefPtr<Structure> getterSetterStructure;
   RefPtr<Structure> apiWrapperStructure;
+  RefPtr<Structure> scopeChainNodeStructure;
   RefPtr<Structure> dummyMarkableCellStructure;
 
   static void storeVPtrs();

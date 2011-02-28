@@ -53,7 +53,7 @@ class JSMainThreadExecState {
   };
 
   static JSC::Completion evaluate(JSC::ExecState* exec,
-                                  JSC::ScopeChain& chain,
+                                  JSC::ScopeChainNode* chain,
                                   const JSC::SourceCode& source,
                                   JSC::JSValue thisValue) {
     JSMainThreadExecState currentState(exec);

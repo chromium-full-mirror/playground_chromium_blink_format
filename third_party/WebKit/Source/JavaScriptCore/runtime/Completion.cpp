@@ -48,7 +48,7 @@ Completion checkSyntax(ExecState* exec, const SourceCode& source) {
 }
 
 Completion evaluate(ExecState* exec,
-                    ScopeChain& scopeChain,
+                    ScopeChainNode* scopeChain,
                     const SourceCode& source,
                     JSValue thisValue) {
   JSLock lock(exec);
@@ -56,7 +56,7 @@ Completion evaluate(ExecState* exec,
          wtfThreadData().currentIdentifierTable());
 
   RefPtr<ProgramExecutable> program = ProgramExecutable::create(exec, source);
-  JSObject* error = program->compile(exec, scopeChain.node());
+  JSObject* error = program->compile(exec, scopeChain);
   if (error)
     return Completion(Throw, error);
 
@@ -64,8 +64,8 @@ Completion evaluate(ExecState* exec,
                           ? exec->dynamicGlobalObject()
                           : thisValue.toObject(exec);
 
-  JSValue result = exec->interpreter()->execute(program.get(), exec,
-                                                scopeChain.node(), thisObj);
+  JSValue result =
+      exec->interpreter()->execute(program.get(), exec, scopeChain, thisObj);
 
   if (exec->hadException()) {
     JSValue exception = exec->exception();

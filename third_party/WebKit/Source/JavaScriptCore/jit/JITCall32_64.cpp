@@ -51,8 +51,7 @@ void JIT::compileOpCallInitializeCallFrame() {
   store32(regT1,
           Address(callFrameRegister, RegisterFile::ArgumentCount *
                                          static_cast<int>(sizeof(Register))));
-  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSFunction, m_scopeChain) +
-                             OBJECT_OFFSETOF(ScopeChain, m_node)),
+  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSFunction, m_scopeChain)),
           regT3);  // scopeChain
   storePtr(regT0, Address(callFrameRegister,
                           RegisterFile::Callee *
@@ -115,15 +114,6 @@ void JIT::compileOpCallVarargsSlowCase(Instruction* instruction,
 void JIT::emit_op_ret(Instruction* currentInstruction) {
   unsigned dst = currentInstruction[1].u.operand;
 
-  // We could JIT generate the deref, only calling out to C when the refcount
-  // hits zero.
-  if (m_codeBlock->needsFullScopeChain()) {
-    Jump activationNotCreated =
-        branch32(Equal, tagFor(m_codeBlock->activationRegister()),
-                 Imm32(JSValue::EmptyValueTag));
-    JITStubCall(this, cti_op_ret_scopeChain).call();
-    activationNotCreated.link(this);
-  }
   emitLoad(dst, regT1, regT0);
   emitGetFromCallFrameHeaderPtr(RegisterFile::ReturnPC, regT2);
   emitGetFromCallFrameHeaderPtr(RegisterFile::CallerFrame, callFrameRegister);
@@ -135,16 +125,6 @@ void JIT::emit_op_ret(Instruction* currentInstruction) {
 void JIT::emit_op_ret_object_or_this(Instruction* currentInstruction) {
   unsigned result = currentInstruction[1].u.operand;
   unsigned thisReg = currentInstruction[2].u.operand;
-
-  // We could JIT generate the deref, only calling out to C when the refcount
-  // hits zero.
-  if (m_codeBlock->needsFullScopeChain()) {
-    Jump activationNotCreated =
-        branch32(Equal, tagFor(m_codeBlock->activationRegister()),
-                 Imm32(JSValue::EmptyValueTag));
-    JITStubCall(this, cti_op_ret_scopeChain).call();
-    activationNotCreated.link(this);
-  }
 
   emitLoad(result, regT1, regT0);
   Jump notJSCell = branch32(NotEqual, regT1, Imm32(JSValue::CellTag));
@@ -323,9 +303,7 @@ void JIT::compileOpCall(OpcodeID opcodeID,
   // Fast version of stack frame initialization, directly relative to edi.
   // Note that this omits to set up RegisterFile::CodeBlock, which is set in the
   // callee
-  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSFunction, m_scopeChain) +
-                             OBJECT_OFFSETOF(ScopeChain, m_node)),
-          regT2);
+  loadPtr(Address(regT0, OBJECT_OFFSETOF(JSFunction, m_scopeChain)), regT2);
 
   store32(Imm32(argCount),
           Address(callFrameRegister,

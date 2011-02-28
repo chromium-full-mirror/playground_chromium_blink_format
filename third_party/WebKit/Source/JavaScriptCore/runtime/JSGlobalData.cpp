@@ -139,6 +139,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
           JSPropertyNameIterator::createStructure(jsNull())),
       getterSetterStructure(GetterSetter::createStructure(jsNull())),
       apiWrapperStructure(JSAPIValueWrapper::createStructure(jsNull())),
+      scopeChainNodeStructure(ScopeChainNode::createStructure(jsNull())),
       dummyMarkableCellStructure(JSCell::createDummyStructure()),
       identifierTable(globalDataType == Default
                           ? wtfThreadData().currentIdentifierTable()

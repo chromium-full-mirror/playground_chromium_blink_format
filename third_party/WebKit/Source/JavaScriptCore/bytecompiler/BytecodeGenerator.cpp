@@ -33,6 +33,7 @@
 #include "BatchedTransitionOptimizer.h"
 #include "JSFunction.h"
 #include "Interpreter.h"
+#include "ScopeChain.h"
 #include "UString.h"
 
 using namespace std;
@@ -151,7 +152,7 @@ JSObject* BytecodeGenerator::generate() {
   m_codeBlock->setInstructionCount(m_codeBlock->instructions().size());
 
   if (s_dumpsGeneratedCode)
-    m_codeBlock->dump(m_scopeChain->globalObject()->globalExec());
+    m_codeBlock->dump(m_scopeChain->globalObject->globalExec());
 #endif
 
   if ((m_codeType == FunctionCode && !m_codeBlock->needsFullScopeChain() &&
@@ -162,7 +163,7 @@ JSObject* BytecodeGenerator::generate() {
   m_codeBlock->shrinkToFit();
 
   if (m_expressionTooDeep)
-    return createOutOfMemoryError(m_scopeChain->globalObject());
+    return createOutOfMemoryError(m_scopeChain->globalObject.get());
   return 0;
 }
 
@@ -208,14 +209,14 @@ void BytecodeGenerator::preserveLastVar() {
 }
 
 BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
-                                     const ScopeChain& scopeChain,
+                                     ScopeChainNode* scopeChain,
                                      SymbolTable* symbolTable,
                                      ProgramCodeBlock* codeBlock)
-    : m_shouldEmitDebugHooks(scopeChain.globalObject()->debugger()),
-      m_shouldEmitProfileHooks(scopeChain.globalObject()->supportsProfiling()),
+    : m_shouldEmitDebugHooks(scopeChain->globalObject->debugger()),
+      m_shouldEmitProfileHooks(scopeChain->globalObject->supportsProfiling()),
       m_shouldEmitRichSourceInfo(
-          scopeChain.globalObject()->supportsRichSourceInfo()),
-      m_scopeChain(&scopeChain),
+          scopeChain->globalObject->supportsRichSourceInfo()),
+      m_scopeChain(*scopeChain->globalData, scopeChain),
       m_symbolTable(symbolTable),
       m_scopeNode(programNode),
       m_codeBlock(codeBlock),
@@ -230,7 +231,7 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
       m_hasCreatedActivation(true),
       m_firstLazyFunction(0),
       m_lastLazyFunction(0),
-      m_globalData(&scopeChain.globalObject()->globalData()),
+      m_globalData(scopeChain->globalData),
       m_lastOpcodeID(op_end)
 #ifndef NDEBUG
       ,
@@ -252,7 +253,7 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
 
   m_codeBlock->m_numParameters = 1;  // Allocate space for "this"
 
-  JSGlobalObject* globalObject = scopeChain.globalObject();
+  JSGlobalObject* globalObject = scopeChain->globalObject.get();
   ExecState* exec = globalObject->globalExec();
   RegisterFile* registerFile = &exec->globalData().interpreter->registerFile();
 
@@ -310,8 +311,7 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
       FunctionBodyNode* function = functionStack[i];
       globalObject->putWithAttributes(
           exec, function->ident(),
-          new (exec)
-              JSFunction(exec, makeFunction(exec, function), scopeChain.node()),
+          new (exec) JSFunction(exec, makeFunction(exec, function), scopeChain),
           DontDelete);
     }
     for (size_t i = 0; i < varStack.size(); ++i) {
@@ -330,14 +330,14 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
 }
 
 BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
-                                     const ScopeChain& scopeChain,
+                                     ScopeChainNode* scopeChain,
                                      SymbolTable* symbolTable,
                                      CodeBlock* codeBlock)
-    : m_shouldEmitDebugHooks(scopeChain.globalObject()->debugger()),
-      m_shouldEmitProfileHooks(scopeChain.globalObject()->supportsProfiling()),
+    : m_shouldEmitDebugHooks(scopeChain->globalObject->debugger()),
+      m_shouldEmitProfileHooks(scopeChain->globalObject->supportsProfiling()),
       m_shouldEmitRichSourceInfo(
-          scopeChain.globalObject()->supportsRichSourceInfo()),
-      m_scopeChain(&scopeChain),
+          scopeChain->globalObject->supportsRichSourceInfo()),
+      m_scopeChain(*scopeChain->globalData, scopeChain),
       m_symbolTable(symbolTable),
       m_scopeNode(functionBody),
       m_codeBlock(codeBlock),
@@ -351,7 +351,7 @@ BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
       m_hasCreatedActivation(false),
       m_firstLazyFunction(0),
       m_lastLazyFunction(0),
-      m_globalData(&scopeChain.globalObject()->globalData()),
+      m_globalData(scopeChain->globalData),
       m_lastOpcodeID(op_end)
 #ifndef NDEBUG
       ,
@@ -517,14 +517,14 @@ BytecodeGenerator::BytecodeGenerator(FunctionBodyNode* functionBody,
 }
 
 BytecodeGenerator::BytecodeGenerator(EvalNode* evalNode,
-                                     const ScopeChain& scopeChain,
+                                     ScopeChainNode* scopeChain,
                                      SymbolTable* symbolTable,
                                      EvalCodeBlock* codeBlock)
-    : m_shouldEmitDebugHooks(scopeChain.globalObject()->debugger()),
-      m_shouldEmitProfileHooks(scopeChain.globalObject()->supportsProfiling()),
+    : m_shouldEmitDebugHooks(scopeChain->globalObject->debugger()),
+      m_shouldEmitProfileHooks(scopeChain->globalObject->supportsProfiling()),
       m_shouldEmitRichSourceInfo(
-          scopeChain.globalObject()->supportsRichSourceInfo()),
-      m_scopeChain(&scopeChain),
+          scopeChain->globalObject->supportsRichSourceInfo()),
+      m_scopeChain(*scopeChain->globalData, scopeChain),
       m_symbolTable(symbolTable),
       m_scopeNode(evalNode),
       m_codeBlock(codeBlock),
@@ -538,7 +538,7 @@ BytecodeGenerator::BytecodeGenerator(EvalNode* evalNode,
       m_hasCreatedActivation(true),
       m_firstLazyFunction(0),
       m_lastLazyFunction(0),
-      m_globalData(&scopeChain.globalObject()->globalData()),
+      m_globalData(scopeChain->globalData),
       m_lastOpcodeID(op_end)
 #ifndef NDEBUG
       ,
@@ -958,7 +958,7 @@ PassRefPtr<Label> BytecodeGenerator::emitJumpIfNotFunctionCall(RegisterID* cond,
 
   emitOpcode(op_jneq_ptr);
   instructions().append(cond->index());
-  instructions().append(m_scopeChain->globalObject()->d()->callFunction.get());
+  instructions().append(m_scopeChain->globalObject->d()->callFunction.get());
   instructions().append(target->bind(begin, instructions().size()));
   return target;
 }
@@ -970,7 +970,7 @@ PassRefPtr<Label> BytecodeGenerator::emitJumpIfNotFunctionApply(
 
   emitOpcode(op_jneq_ptr);
   instructions().append(cond->index());
-  instructions().append(m_scopeChain->globalObject()->d()->applyFunction.get());
+  instructions().append(m_scopeChain->globalObject->d()->applyFunction.get());
   instructions().append(target->bind(begin, instructions().size()));
   return target;
 }
