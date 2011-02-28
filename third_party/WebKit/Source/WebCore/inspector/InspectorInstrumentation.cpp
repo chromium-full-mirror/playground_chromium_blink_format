@@ -109,7 +109,8 @@ void InspectorInstrumentation::willInsertDOMNodeImpl(
     Node* parent) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->browserDebuggerAgent())
+          inspectorAgent->instrumentingAgents()
+              ->inspectorBrowserDebuggerAgent())
     browserDebuggerAgent->willInsertDOMNode(node, parent);
 #endif
 }
@@ -121,7 +122,8 @@ void InspectorInstrumentation::didInsertDOMNodeImpl(
     domAgent->didInsertDOMNode(node);
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->browserDebuggerAgent())
+          inspectorAgent->instrumentingAgents()
+              ->inspectorBrowserDebuggerAgent())
     browserDebuggerAgent->didInsertDOMNode(node);
 #endif
 }
@@ -131,7 +133,8 @@ void InspectorInstrumentation::willRemoveDOMNodeImpl(
     Node* node) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->browserDebuggerAgent())
+          inspectorAgent->instrumentingAgents()
+              ->inspectorBrowserDebuggerAgent())
     browserDebuggerAgent->willRemoveDOMNode(node);
 #endif
 }
@@ -141,7 +144,8 @@ void InspectorInstrumentation::didRemoveDOMNodeImpl(
     Node* node) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->browserDebuggerAgent())
+          inspectorAgent->instrumentingAgents()
+              ->inspectorBrowserDebuggerAgent())
     browserDebuggerAgent->didRemoveDOMNode(node);
 #endif
   if (InspectorDOMAgent* domAgent = inspectorAgent->domAgent())
@@ -153,7 +157,8 @@ void InspectorInstrumentation::willModifyDOMAttrImpl(
     Element* element) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->browserDebuggerAgent())
+          inspectorAgent->instrumentingAgents()
+              ->inspectorBrowserDebuggerAgent())
     browserDebuggerAgent->willModifyDOMAttr(element);
 #endif
 }
@@ -196,7 +201,8 @@ void InspectorInstrumentation::willSendXMLHttpRequestImpl(
     const String& url) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->browserDebuggerAgent())
+          inspectorAgent->instrumentingAgents()
+              ->inspectorBrowserDebuggerAgent())
     browserDebuggerAgent->willSendXMLHttpRequest(url);
 #endif
 }
@@ -835,7 +841,8 @@ void InspectorInstrumentation::pauseOnNativeEventIfNeeded(
     bool synchronous) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->browserDebuggerAgent())
+          inspectorAgent->instrumentingAgents()
+              ->inspectorBrowserDebuggerAgent())
     browserDebuggerAgent->pauseOnNativeEventIfNeeded(categoryType, eventName,
                                                      synchronous);
 #endif
