@@ -33,9 +33,9 @@ namespace TestWebKitAPI {
 namespace Util {
 
 #ifdef DEBUG_ALL
-const char* injectedBundleDLL = "\\InjectedBundle_debug.dll";
+const char* injectedBundleDLL = "TestWebKitAPIInjectedBundle_debug.dll";
 #else
-const char* injectedBundleDLL = "\\InjectedBundle.dll";
+const char* injectedBundleDLL = "TestWebKitAPIInjectedBundle.dll";
 #endif
 
 void run(bool* done) {
@@ -62,8 +62,9 @@ WKStringRef createInjectedBundlePath() {
       AdoptCF,
       CFURLCreateCopyDeletingLastPathComponent(0, executableURL.get()));
   RetainPtr<CFStringRef> dllFilename(
-      AdoptCF, CFStringCreateWithCStringNoCopy(
-                   0, injectedBundleDLL, kCFStringEncodingWindowsLatin1, 0));
+      AdoptCF, CFStringCreateWithCStringNoCopy(0, injectedBundleDLL,
+                                               kCFStringEncodingWindowsLatin1,
+                                               kCFAllocatorNull));
   RetainPtr<CFURLRef> bundleURL(
       AdoptCF, CFURLCreateCopyAppendingPathComponent(
                    0, executableContainerURL.get(), dllFilename.get(), false));
