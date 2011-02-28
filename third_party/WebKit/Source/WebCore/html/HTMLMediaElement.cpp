@@ -143,7 +143,7 @@ HTMLMediaElement::HTMLMediaElement(const QualifiedName& tagName,
       m_proxyWidget(0)
 #endif
       ,
-      m_restrictions(NoRestrictions),
+      m_restrictions(RequireUserGestureForFullScreenRestriction),
       m_preload(MediaPlayer::Auto),
       m_displayMode(Unknown),
       m_processingMediaPlayerCallback(0),
