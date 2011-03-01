@@ -49,6 +49,8 @@ class QWEBKIT_EXPORT QWKPreferences {
     DnsPrefetchEnabled
   };
 
+  enum FontSize { MinimumFontSize, DefaultFontSize, DefaultFixedFontSize };
+
   static QWKPreferences* sharedPreferences();
 
   void setFontFamily(FontFamily which, const QString& family);
@@ -56,6 +58,9 @@ class QWEBKIT_EXPORT QWKPreferences {
 
   void setAttribute(WebAttribute attr, bool on);
   bool testAttribute(WebAttribute attr) const;
+
+  void setFontSize(FontSize type, int size);
+  int fontSize(FontSize type) const;
 
  private:
   Q_DISABLE_COPY(QWKPreferences)
