@@ -422,7 +422,7 @@ static inline void* otherThreadStackPointer(
 }
 
 static void freePlatformThreadRegisters(PlatformThreadRegisters& regs) {
-#if USE(PTHREADS)
+#if USE(PTHREADS) && !OS(WINDOWS) && !OS(DARWIN)
   pthread_attr_destroy(&regs);
 #endif
 }
