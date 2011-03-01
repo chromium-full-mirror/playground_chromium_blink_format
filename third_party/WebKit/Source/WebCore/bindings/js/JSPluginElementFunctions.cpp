@@ -21,7 +21,7 @@
 #include "config.h"
 #include "JSPluginElementFunctions.h"
 
-#include "Bridge.h"
+#include "BridgeJSC.h"
 #include "HTMLNames.h"
 #include "HTMLPlugInElement.h"
 #include "JSHTMLElement.h"
