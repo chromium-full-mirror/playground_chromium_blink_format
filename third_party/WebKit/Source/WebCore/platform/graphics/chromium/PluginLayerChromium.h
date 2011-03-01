@@ -43,7 +43,7 @@ class PluginLayerChromium : public LayerChromium {
 
   void setTextureId(unsigned textureId);
 
-  typedef ProgramBinding<VertexShaderPosTex, FragmentShaderRGBATexAlpha>
+  typedef ProgramBinding<VertexShaderPosTex, FragmentShaderRGBATexFlipAlpha>
       Program;
 
  private:
