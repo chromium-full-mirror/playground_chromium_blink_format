@@ -76,6 +76,8 @@ class NetscapePlugin : public Plugin {
   HWND containingWindow() const;
 #endif
 
+  PluginQuirks quirks() const { return m_pluginModule->pluginQuirks(); }
+
   void invalidate(const NPRect*);
   static const char* userAgent(NPP);
   void loadURL(const String& method,
