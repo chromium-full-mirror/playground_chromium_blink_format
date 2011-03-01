@@ -393,7 +393,8 @@ bool ApplicationCacheHost::shouldLoadResourceFromApplicationCache(
   // Resources that match fallback namespaces or online whitelist entries are
   // fetched from the network,
   // unless they are also cached.
-  if (!resource && (cache->urlMatchesFallbackNamespace(request.url()) ||
+  if (!resource && (cache->allowsAllNetworkRequests() ||
+                    cache->urlMatchesFallbackNamespace(request.url()) ||
                     cache->isURLInOnlineWhitelist(request.url())))
     return false;
 
@@ -421,6 +422,8 @@ bool ApplicationCacheHost::getApplicationCacheFallbackResource(
     return false;
 
   KURL fallbackURL;
+  if (cache->isURLInOnlineWhitelist(request.url()))
+    return false;
   if (!cache->urlMatchesFallbackNamespace(request.url(), &fallbackURL))
     return false;
 
