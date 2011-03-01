@@ -81,6 +81,8 @@ class PlatformCursor {
     TypeNotAllowed,
     TypeZoomIn,
     TypeZoomOut,
+    TypeGrab,
+    TypeGrabbing,
     TypeCustom
   };
 

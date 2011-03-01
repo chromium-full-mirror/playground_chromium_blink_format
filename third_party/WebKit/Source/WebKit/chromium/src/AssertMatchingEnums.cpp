@@ -347,6 +347,9 @@ COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeZoomIn,
                              PlatformCursor::TypeZoomIn);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeZoomOut,
                              PlatformCursor::TypeZoomOut);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeGrab, PlatformCursor::TypeGrab);
+COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeGrabbing,
+                             PlatformCursor::TypeGrabbing);
 COMPILE_ASSERT_MATCHING_ENUM(WebCursorInfo::TypeCustom,
                              PlatformCursor::TypeCustom);
 
