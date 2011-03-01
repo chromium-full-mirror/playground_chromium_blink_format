@@ -60,7 +60,8 @@ MainResourceLoader::MainResourceLoader(Frame* frame)
     : ResourceLoader(frame, true, true),
       m_dataLoadTimer(this, &MainResourceLoader::handleDataLoadNow),
       m_loadingMultipartContent(false),
-      m_waitingForContentPolicy(false) {}
+      m_waitingForContentPolicy(false),
+      m_timeOfLastDataReceived(0.0) {}
 
 MainResourceLoader::~MainResourceLoader() {}
 
@@ -513,7 +514,9 @@ void MainResourceLoader::didFinishLoading(double finishTime) {
 
   ASSERT(!documentLoader()->timing()->responseEnd);
   documentLoader()->timing()->responseEnd =
-      finishTime ? finishTime : m_timeOfLastDataReceived;
+      finishTime ? finishTime
+                 : (m_timeOfLastDataReceived ? m_timeOfLastDataReceived
+                                             : currentTime());
   frameLoader()->finishedLoading();
   ResourceLoader::didFinishLoading(finishTime);
 
