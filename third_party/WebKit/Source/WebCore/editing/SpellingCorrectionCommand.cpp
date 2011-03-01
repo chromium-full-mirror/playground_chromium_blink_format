@@ -111,4 +111,8 @@ void SpellingCorrectionCommand::doApply() {
       EditActionPaste));
 }
 
+bool SpellingCorrectionCommand::shouldRetainAutocorrectionIndicator() const {
+  return true;
+}
+
 }  // namespace WebCore

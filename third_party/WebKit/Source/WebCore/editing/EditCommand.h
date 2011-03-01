@@ -65,6 +65,9 @@ class EditCommand : public RefCounted<EditCommand> {
 
   bool isTopLevelCommand() const { return !m_parent; }
 
+  virtual bool shouldRetainAutocorrectionIndicator() const;
+  virtual void setShouldRetainAutocorrectionIndicator(bool);
+
  protected:
   EditCommand(Document*);
 

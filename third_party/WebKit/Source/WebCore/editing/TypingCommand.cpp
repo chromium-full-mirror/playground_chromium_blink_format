@@ -50,20 +50,21 @@ using namespace HTMLNames;
 TypingCommand::TypingCommand(Document* document,
                              ETypingCommand commandType,
                              const String& textToInsert,
-                             bool selectInsertedText,
+                             TypingCommandOptions options,
                              TextGranularity granularity,
-                             TextCompositionType compositionType,
-                             bool killRing)
+                             TextCompositionType compositionType)
     : CompositeEditCommand(document),
       m_commandType(commandType),
       m_textToInsert(textToInsert),
       m_openForMoreTyping(true),
-      m_selectInsertedText(selectInsertedText),
+      m_selectInsertedText(options & SelectInsertedText),
       m_smartDelete(false),
       m_granularity(granularity),
       m_compositionType(compositionType),
-      m_killRing(killRing),
-      m_openedByBackwardDelete(false) {
+      m_killRing(options & KillRing),
+      m_openedByBackwardDelete(false),
+      m_shouldRetainAutocorrectionIndicator(options &
+                                            RetainAutocorrectionIndicator) {
   updatePreservesTypingStyle(m_commandType);
 }
 
@@ -83,7 +84,7 @@ void TypingCommand::deleteSelection(Document* document, bool smartDelete) {
   }
 
   RefPtr<TypingCommand> typingCommand =
-      TypingCommand::create(document, DeleteSelection, "", false);
+      TypingCommand::create(document, DeleteSelection, "", 0);
   typingCommand->setSmartDelete(smartDelete);
   typingCommand->apply();
 }
@@ -107,8 +108,9 @@ void TypingCommand::deleteKeyPressed(Document* document,
     return;
   }
 
-  RefPtr<TypingCommand> typingCommand = TypingCommand::create(
-      document, DeleteKey, "", false, granularity, killRing);
+  TypingCommandOptions options = killRing ? KillRing : 0;
+  RefPtr<TypingCommand> typingCommand =
+      TypingCommand::create(document, DeleteKey, "", options, granularity);
   typingCommand->setSmartDelete(smartDelete);
   typingCommand->apply();
 }
@@ -134,8 +136,9 @@ void TypingCommand::forwardDeleteKeyPressed(Document* document,
     return;
   }
 
+  TypingCommandOptions options = killRing ? KillRing : 0;
   RefPtr<TypingCommand> typingCommand = TypingCommand::create(
-      document, ForwardDeleteKey, "", false, granularity, killRing);
+      document, ForwardDeleteKey, "", options, granularity);
   typingCommand->setSmartDelete(smartDelete);
   typingCommand->apply();
 }
@@ -154,24 +157,13 @@ void TypingCommand::updateSelectionIfDifferentFromCurrentSelection(
 
 void TypingCommand::insertText(Document* document,
                                const String& text,
-                               bool selectInsertedText,
+                               TypingCommandOptions options,
                                TextCompositionType composition) {
   ASSERT(document);
 
   Frame* frame = document->frame();
   ASSERT(frame);
 
-  insertText(document, text, frame->selection()->selection(),
-             selectInsertedText, composition);
-}
-
-// FIXME: We shouldn't need to take selectionForInsertion. It should be
-// identical to SelectionController's current selection.
-void TypingCommand::insertText(Document* document,
-                               const String& text,
-                               const VisibleSelection& selectionForInsertion,
-                               bool selectInsertedText,
-                               TextCompositionType compositionType) {
 #if REMOVE_MARKERS_UPON_EDITING
   if (!text.isEmpty())
     document->frame()
@@ -180,6 +172,17 @@ void TypingCommand::insertText(Document* document,
             isSpaceOrNewline(text.characters()[0]));
 #endif
 
+  insertText(document, text, frame->selection()->selection(), options,
+             composition);
+}
+
+// FIXME: We shouldn't need to take selectionForInsertion. It should be
+// identical to SelectionController's current selection.
+void TypingCommand::insertText(Document* document,
+                               const String& text,
+                               const VisibleSelection& selectionForInsertion,
+                               TypingCommandOptions options,
+                               TextCompositionType compositionType) {
   ASSERT(document);
 
   RefPtr<Frame> frame = document->frame();
@@ -219,12 +222,14 @@ void TypingCommand::insertText(Document* document,
     }
 
     lastTypingCommand->setCompositionType(compositionType);
-    lastTypingCommand->insertText(newText, selectInsertedText);
+    lastTypingCommand->setShouldRetainAutocorrectionIndicator(
+        options & RetainAutocorrectionIndicator);
+    lastTypingCommand->insertText(newText, options & SelectInsertedText);
     return;
   }
 
   RefPtr<TypingCommand> cmd = TypingCommand::create(
-      document, InsertText, newText, selectInsertedText, compositionType);
+      document, InsertText, newText, options, compositionType);
   if (changeSelection) {
     cmd->setStartingSelection(selectionForInsertion);
     cmd->setEndingSelection(selectionForInsertion);
@@ -236,7 +241,8 @@ void TypingCommand::insertText(Document* document,
   }
 }
 
-void TypingCommand::insertLineBreak(Document* document) {
+void TypingCommand::insertLineBreak(Document* document,
+                                    TypingCommandOptions options) {
   ASSERT(document);
 
   Frame* frame = document->frame();
@@ -244,11 +250,15 @@ void TypingCommand::insertLineBreak(Document* document) {
 
   EditCommand* lastEditCommand = frame->editor()->lastEditCommand();
   if (isOpenForMoreTypingCommand(lastEditCommand)) {
-    static_cast<TypingCommand*>(lastEditCommand)->insertLineBreak();
+    TypingCommand* lastTypingCommand =
+        static_cast<TypingCommand*>(lastEditCommand);
+    lastTypingCommand->setShouldRetainAutocorrectionIndicator(
+        options & RetainAutocorrectionIndicator);
+    lastTypingCommand->insertLineBreak();
     return;
   }
 
-  applyCommand(TypingCommand::create(document, InsertLineBreak));
+  applyCommand(TypingCommand::create(document, InsertLineBreak, "", options));
 }
 
 void TypingCommand::insertParagraphSeparatorInQuotedContent(
@@ -269,7 +279,8 @@ void TypingCommand::insertParagraphSeparatorInQuotedContent(
       TypingCommand::create(document, InsertParagraphSeparatorInQuotedContent));
 }
 
-void TypingCommand::insertParagraphSeparator(Document* document) {
+void TypingCommand::insertParagraphSeparator(Document* document,
+                                             TypingCommandOptions options) {
   ASSERT(document);
 
   Frame* frame = document->frame();
@@ -277,11 +288,16 @@ void TypingCommand::insertParagraphSeparator(Document* document) {
 
   EditCommand* lastEditCommand = frame->editor()->lastEditCommand();
   if (isOpenForMoreTypingCommand(lastEditCommand)) {
-    static_cast<TypingCommand*>(lastEditCommand)->insertParagraphSeparator();
+    TypingCommand* lastTypingCommand =
+        static_cast<TypingCommand*>(lastEditCommand);
+    lastTypingCommand->setShouldRetainAutocorrectionIndicator(
+        options & RetainAutocorrectionIndicator);
+    lastTypingCommand->insertParagraphSeparator();
     return;
   }
 
-  applyCommand(TypingCommand::create(document, InsertParagraphSeparator));
+  applyCommand(
+      TypingCommand::create(document, InsertParagraphSeparator, "", options));
 }
 
 bool TypingCommand::isOpenForMoreTypingCommand(const EditCommand* cmd) {

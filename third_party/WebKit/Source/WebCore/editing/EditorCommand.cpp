@@ -653,7 +653,7 @@ static bool executeInsertLineBreak(Frame* frame,
       // is only needed for
       // backward compatibility with ourselves, and for consistency with other
       // commands.
-      TypingCommand::insertLineBreak(frame->document());
+      TypingCommand::insertLineBreak(frame->document(), 0);
       return true;
   }
   ASSERT_NOT_REACHED();
@@ -692,7 +692,7 @@ static bool executeInsertParagraph(Frame* frame,
                                    Event*,
                                    EditorCommandSource,
                                    const String&) {
-  TypingCommand::insertParagraphSeparator(frame->document());
+  TypingCommand::insertParagraphSeparator(frame->document(), 0);
   return true;
 }
 
@@ -709,7 +709,7 @@ static bool executeInsertText(Frame* frame,
                               Event*,
                               EditorCommandSource,
                               const String& value) {
-  TypingCommand::insertText(frame->document(), value);
+  TypingCommand::insertText(frame->document(), value, 0);
   return true;
 }
 
