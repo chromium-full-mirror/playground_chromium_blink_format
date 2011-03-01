@@ -200,7 +200,8 @@ static const char* const fileExceptionDescriptions[] = {
 static const char* const idbDatabaseExceptionNames[] = {
     "UNKNOWN_ERR",   "NON_TRANSIENT_ERR", "NOT_FOUND_ERR", "CONSTRAINT_ERR",
     "DATA_ERR",      "NOT_ALLOWED_ERR",   "SERIAL_ERR",    "RECOVERABLE_ERR",
-    "TRANSIENT_ERR", "TIMEOUT_ERR",       "DEADLOCK_ERR",  "READ_ONLY_ERR"};
+    "TRANSIENT_ERR", "TIMEOUT_ERR",       "DEADLOCK_ERR",  "READ_ONLY_ERR",
+    "ABORT_ERR"};
 
 static const char* const idbDatabaseExceptionDescriptions[] = {
     "An unknown error occurred within Indexed Database.",
@@ -216,7 +217,8 @@ static const char* const idbDatabaseExceptionDescriptions[] = {
     "TRANSIENT_ERR",    // FIXME: This isn't even used.
     "TIMEOUT_ERR",      // This can't be thrown.
     "DEADLOCK_ERR",     // This can't be thrown.
-    "Write operations cannot be preformed on a read-only transaction."};
+    "Write operations cannot be preformed on a read-only transaction.",
+    "The transaction was aborted, so the request cannot be fulfilled."};
 #endif
 
 void getExceptionCodeDescription(ExceptionCode ec,

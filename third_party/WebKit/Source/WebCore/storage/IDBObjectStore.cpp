@@ -70,8 +70,10 @@ PassRefPtr<IDBRequest> IDBObjectStore::get(ScriptExecutionContext* context,
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_objectStore->get(key, request, m_transaction->backend(), ec);
-  if (ec)
+  if (ec) {
+    request->markEarlyDeath();
     return 0;
+  }
   return request.release();
 }
 
@@ -84,9 +86,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::add(
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_objectStore->put(value, key, IDBObjectStoreBackendInterface::AddOnly,
                      request, m_transaction->backend(), ec);
-  if (ec)
+  if (ec) {
+    request->markEarlyDeath();
     return 0;
-  return request;
+  }
+  return request.release();
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::put(
@@ -98,9 +102,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::put(
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_objectStore->put(value, key, IDBObjectStoreBackendInterface::AddOrUpdate,
                      request, m_transaction->backend(), ec);
-  if (ec)
+  if (ec) {
+    request->markEarlyDeath();
     return 0;
-  return request;
+  }
+  return request.release();
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
@@ -110,9 +116,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::deleteFunction(
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_objectStore->deleteFunction(key, request, m_transaction->backend(), ec);
-  if (ec)
+  if (ec) {
+    request->markEarlyDeath();
     return 0;
-  return request;
+  }
+  return request.release();
 }
 
 PassRefPtr<IDBRequest> IDBObjectStore::clear(ScriptExecutionContext* context,
@@ -120,9 +128,11 @@ PassRefPtr<IDBRequest> IDBObjectStore::clear(ScriptExecutionContext* context,
   RefPtr<IDBRequest> request =
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_objectStore->clear(request, m_transaction->backend(), ec);
-  if (ec)
+  if (ec) {
+    request->markEarlyDeath();
     return 0;
-  return request;
+  }
+  return request.release();
 }
 
 PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
@@ -174,8 +184,10 @@ PassRefPtr<IDBRequest> IDBObjectStore::openCursor(
       IDBRequest::create(context, IDBAny::create(this), m_transaction.get());
   m_objectStore->openCursor(range, direction, request, m_transaction->backend(),
                             ec);
-  if (ec)
+  if (ec) {
+    request->markEarlyDeath();
     return 0;
+  }
   return request.release();
 }
 
