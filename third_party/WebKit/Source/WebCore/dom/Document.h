@@ -1584,7 +1584,7 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   bool m_usingGeolocation;
 
-  OwnPtr<EventQueue> m_eventQueue;
+  RefPtr<EventQueue> m_eventQueue;
 
 #if ENABLE(WML)
   bool m_containsWMLContent;
