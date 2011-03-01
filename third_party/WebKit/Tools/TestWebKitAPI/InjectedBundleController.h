@@ -51,6 +51,8 @@ class InjectedBundleController {
       const std::string&,
       CreateInjectedBundleTestFunction);
 
+  WKBundleRef bundle() const { return m_bundle; }
+
  private:
   InjectedBundleController();
   ~InjectedBundleController();

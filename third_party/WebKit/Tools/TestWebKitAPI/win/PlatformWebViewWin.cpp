@@ -113,6 +113,13 @@ void PlatformWebView::simulateAltKeyPress() {
                      (1 << transitionStateBitOffset));
 }
 
+void PlatformWebView::simulateRightClick(unsigned x, unsigned y) {
+  HWND window = WKViewGetWindow(m_view);
+
+  ::SendMessageW(window, WM_RBUTTONDOWN, 0, MAKELPARAM(x, y));
+  ::SendMessageW(window, WM_RBUTTONUP, 0, MAKELPARAM(x, y));
+}
+
 LRESULT PlatformWebView::wndProc(HWND hWnd,
                                  UINT message,
                                  WPARAM wParam,
