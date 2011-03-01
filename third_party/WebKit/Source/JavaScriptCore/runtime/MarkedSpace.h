@@ -35,9 +35,9 @@
 #include <wtf/Vector.h>
 
 #define ASSERT_CLASS_FITS_IN_CELL(class) \
-  COMPILE_ASSERT(sizeof(class) <= MarkedSpace::cellSize, class_fits_in_cell)
+  COMPILE_ASSERT(sizeof(class) <= MarkedSpace::maxCellSize, class_fits_in_cell)
 #define ASSERT_CLASS_FILLS_CELL(class) \
-  COMPILE_ASSERT(sizeof(class) == MarkedSpace::cellSize, class_fills_cell)
+  COMPILE_ASSERT(sizeof(class) == MarkedSpace::maxCellSize, class_fills_cell)
 
 namespace JSC {
 
@@ -53,7 +53,7 @@ class MarkedSpace {
 
  public:
   // Currently public for use in assertions.
-  static const size_t cellSize = 64;
+  static const size_t maxCellSize = 64;
 
   static Heap* heap(JSCell*);
 
@@ -89,6 +89,11 @@ class MarkedSpace {
   void forEach(Functor&);
 
  private:
+  // [ 8, 16... 64 ]
+  static const size_t preciseStep = MarkedBlock::atomSize;
+  static const size_t preciseCutoff = maxCellSize;
+  static const size_t preciseCount = preciseCutoff / preciseStep;
+
   typedef HashSet<MarkedBlock*>::iterator BlockIterator;
 
   struct SizeClass {
@@ -97,6 +102,7 @@ class MarkedSpace {
 
     MarkedBlock* nextBlock;
     DoublyLinkedList<MarkedBlock> blockList;
+    size_t cellSize;
   };
 
   MarkedBlock* allocateBlock(SizeClass&);
@@ -107,7 +113,7 @@ class MarkedSpace {
 
   void clearMarks(MarkedBlock*);
 
-  SizeClass m_sizeClass;
+  SizeClass m_preciseSizeClasses[preciseCount];
   HashSet<MarkedBlock*> m_blocks;
   size_t m_waterMark;
   size_t m_highWaterMark;
@@ -148,7 +154,7 @@ inline void MarkedSpace::forEach(Functor& functor) {
     (*it)->forEach(functor);
 }
 
-inline MarkedSpace::SizeClass::SizeClass() : nextBlock(0) {}
+inline MarkedSpace::SizeClass::SizeClass() : nextBlock(0), cellSize(0) {}
 
 inline void MarkedSpace::SizeClass::reset() {
   nextBlock = blockList.head();
