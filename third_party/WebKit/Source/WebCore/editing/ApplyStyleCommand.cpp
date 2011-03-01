@@ -1269,7 +1269,7 @@ bool ApplyStyleCommand::removeInlineStyleFromElement(
     EditingStyle* style,
     PassRefPtr<HTMLElement> element,
     InlineStyleRemovalMode mode,
-    CSSMutableStyleDeclaration* extractedStyle) {
+    EditingStyle* extractedStyle) {
   ASSERT(element);
 
   if (!element->parentNode() || !element->parentNode()->isContentEditable())
@@ -1279,8 +1279,12 @@ bool ApplyStyleCommand::removeInlineStyleFromElement(
     if (mode == RemoveNone)
       return true;
     ASSERT(extractedStyle);
-    if (element->inlineStyleDecl())
-      extractedStyle->merge(element->inlineStyleDecl());
+    if (element->inlineStyleDecl()) {
+      if (extractedStyle->style())
+        extractedStyle->style()->merge(element->inlineStyleDecl());
+      else
+        extractedStyle->setStyle(element->inlineStyleDecl()->copy());
+    }
     removeNodePreservingChildren(element);
     return true;
   }
@@ -1334,7 +1338,7 @@ bool ApplyStyleCommand::removeImplicitlyStyledElement(
     EditingStyle* style,
     HTMLElement* element,
     InlineStyleRemovalMode mode,
-    CSSMutableStyleDeclaration* extractedStyle) {
+    EditingStyle* extractedStyle) {
   ASSERT(style);
   if (mode == RemoveNone) {
     ASSERT(!extractedStyle);
@@ -1372,11 +1376,10 @@ bool ApplyStyleCommand::removeImplicitlyStyledElement(
   return true;
 }
 
-bool ApplyStyleCommand::removeCSSStyle(
-    EditingStyle* style,
-    HTMLElement* element,
-    InlineStyleRemovalMode mode,
-    CSSMutableStyleDeclaration* extractedStyle) {
+bool ApplyStyleCommand::removeCSSStyle(EditingStyle* style,
+                                       HTMLElement* element,
+                                       InlineStyleRemovalMode mode,
+                                       EditingStyle* extractedStyle) {
   ASSERT(style);
   ASSERT(element);
 
@@ -1384,20 +1387,16 @@ bool ApplyStyleCommand::removeCSSStyle(
     return style->conflictsWithInlineStyleOfElement(element);
 
   Vector<CSSPropertyID> properties;
-  if (!style->conflictsWithInlineStyleOfElement(element, properties))
+  if (!style->conflictsWithInlineStyleOfElement(element, extractedStyle,
+                                                properties))
     return false;
 
   CSSMutableStyleDeclaration* inlineStyle = element->inlineStyleDecl();
   ASSERT(inlineStyle);
-  for (size_t i = 0; i < properties.size(); i++) {
-    CSSPropertyID id = properties[i];
-    if (extractedStyle) {
-      ExceptionCode ec = 0;
-      extractedStyle->setProperty(id, inlineStyle->getPropertyValue(id),
-                                  inlineStyle->getPropertyPriority(id), ec);
-    }
-    removeCSSProperty(element, id);
-  }
+  // FIXME: We should use a mass-removal function here but we don't have an
+  // undoable one yet.
+  for (size_t i = 0; i < properties.size(); i++)
+    removeCSSProperty(element, properties[i]);
 
   // No need to serialize <foo style=""> if we just removed the last css
   // property
@@ -1539,8 +1538,7 @@ void ApplyStyleCommand::pushDownInlineStyleAroundNode(EditingStyle* style,
       styledElement = static_cast<StyledElement*>(current);
       elementsToPushDown.append(styledElement);
     }
-    RefPtr<CSSMutableStyleDeclaration> styleToPushDown =
-        CSSMutableStyleDeclaration::create();
+    RefPtr<EditingStyle> styleToPushDown = EditingStyle::create();
     removeInlineStyleFromElement(style, toHTMLElement(current), RemoveIfNeeded,
                                  styleToPushDown.get());
 
@@ -1566,7 +1564,7 @@ void ApplyStyleCommand::pushDownInlineStyleAroundNode(EditingStyle* style,
       // But if we've removed styledElement then go ahead and always apply the
       // style.
       if (child != targetNode || styledElement)
-        applyInlineStyleToPushDown(child, styleToPushDown.get());
+        applyInlineStyleToPushDown(child, styleToPushDown->style());
 
       // We found the next node for the outer loop (contains targetNode)
       // When reached targetNode, stop the outer loop upon the completion of the
@@ -1626,10 +1624,10 @@ void ApplyStyleCommand::removeInlineStyle(EditingStyle* style,
       RefPtr<HTMLElement> elem = toHTMLElement(node);
       RefPtr<Node> prev = elem->traversePreviousNodePostOrder();
       RefPtr<Node> next = elem->traverseNextNode();
-      RefPtr<CSSMutableStyleDeclaration> styleToPushDown;
+      RefPtr<EditingStyle> styleToPushDown;
       PassRefPtr<Node> childNode = 0;
       if (isStyledInlineElementToRemove(elem.get())) {
-        styleToPushDown = CSSMutableStyleDeclaration::create();
+        styleToPushDown = EditingStyle::create();
         childNode = elem->firstChild();
       }
 
@@ -1656,7 +1654,7 @@ void ApplyStyleCommand::removeInlineStyle(EditingStyle* style,
 
       if (styleToPushDown) {
         for (; childNode; childNode = childNode->nextSibling())
-          applyInlineStyleToPushDown(childNode.get(), styleToPushDown.get());
+          applyInlineStyleToPushDown(childNode.get(), styleToPushDown->style());
       }
     }
     if (node == end.deprecatedNode())
