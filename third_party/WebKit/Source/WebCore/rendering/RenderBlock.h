@@ -389,6 +389,12 @@ class RenderBlock : public RenderBox {
                                bool applyTextIndent = true,
                                int* logicalHeightRemaining = 0) const;
 
+  virtual ETextAlign textAlignmentForLine(bool endsWithSoftBreak) const;
+  virtual void adjustInlineDirectionLineBounds(
+      int /* expansionOpportunityCount */,
+      float& /* logicalLeft */,
+      float& /* logicalWidth */) const {}
+
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            int x,
@@ -428,7 +434,6 @@ class RenderBlock : public RenderBox {
   virtual void addFocusRingRects(Vector<IntRect>&, int tx, int ty);
 
 #if ENABLE(SVG)
- protected:
   // Only used by RenderSVGText, which explicitely overrides
   // RenderBlock::layoutBlock(), do NOT use for anything else.
   void forceLayoutInlineChildren() {
@@ -689,12 +694,6 @@ class RenderBlock : public RenderBox {
                                bool lastLine,
                                RenderObject* endObject);
   InlineFlowBox* createLineBoxes(RenderObject*, bool firstLine);
-
-  virtual ETextAlign textAlignmentForLine(bool endsWithSoftBreak) const;
-  virtual void adjustInlineDirectionLineBounds(
-      int /* expansionOpportunityCount */,
-      float& /* logicalLeft */,
-      float& /* logicalWidth */) const {}
 
   void computeInlineDirectionPositionsForLine(
       RootInlineBox*,
