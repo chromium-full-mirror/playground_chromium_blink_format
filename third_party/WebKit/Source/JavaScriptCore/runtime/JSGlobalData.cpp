@@ -128,8 +128,10 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       regExpConstructorTable(fastNew<HashTable>(JSC::regExpConstructorTable)),
       stringTable(fastNew<HashTable>(JSC::stringTable)),
       activationStructure(JSActivation::createStructure(jsNull())),
-      interruptedExecutionErrorStructure(createEmptyObjectStructure(jsNull())),
-      terminatedExecutionErrorStructure(createEmptyObjectStructure(jsNull())),
+      interruptedExecutionErrorStructure(
+          JSNonFinalObject::createStructure(jsNull())),
+      terminatedExecutionErrorStructure(
+          JSNonFinalObject::createStructure(jsNull())),
       staticScopeStructure(JSStaticScopeObject::createStructure(jsNull())),
       strictEvalActivationStructure(
           StrictEvalActivation::createStructure(jsNull())),
