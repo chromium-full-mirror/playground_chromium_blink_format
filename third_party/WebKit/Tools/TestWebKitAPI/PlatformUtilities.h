@@ -36,6 +36,8 @@ namespace Util {
 // Runs a platform runloop until the 'done' is true.
 void run(bool* done);
 
+void sleep(double seconds);
+
 WKContextRef createContextForInjectedBundleTest(const std::string&,
                                                 WKTypeRef userData = 0);
 
