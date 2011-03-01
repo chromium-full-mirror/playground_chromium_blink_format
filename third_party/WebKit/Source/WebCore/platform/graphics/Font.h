@@ -153,7 +153,7 @@ class Font {
   const FontMetrics& fontMetrics() const {
     return primaryFont()->fontMetrics();
   }
-  int spaceWidth() const {
+  float spaceWidth() const {
     return primaryFont()->spaceWidth() + m_letterSpacing;
   }
   float tabWidth(const SimpleFontData& fontData) const {
