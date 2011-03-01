@@ -76,7 +76,8 @@ void InjectedBundle::didReceiveMessage(WKBundleRef bundle,
       ->didReceiveMessage(messageName, messageBody);
 }
 
-void InjectedBundle::initialize(WKBundleRef bundle) {
+void InjectedBundle::initialize(WKBundleRef bundle,
+                                WKTypeRef initializationUserData) {
   m_bundle = bundle;
 
   WKBundleClient client = {0,
@@ -87,7 +88,7 @@ void InjectedBundle::initialize(WKBundleRef bundle) {
                            didReceiveMessage};
   WKBundleSetClient(m_bundle, &client);
 
-  initializePlatformDefaults();
+  platformInitialize(initializationUserData);
 
   activateFonts();
   WKBundleActivateMacFontAscentHack(m_bundle);
