@@ -722,10 +722,6 @@ void WebEditorClient::handleKeyboardEvent(KeyboardEvent* evt) {
 
 void WebEditorClient::handleInputMethodKeydown(KeyboardEvent*) {}
 
-bool WebEditorClient::isEditable() {
-  return false;
-}
-
 void WebEditorClient::ignoreWordInSpellDocument(const String& word) {
   COMPtr<IWebEditingDelegate> ed;
   if (FAILED(m_webView->editingDelegate(&ed)) || !ed.get())

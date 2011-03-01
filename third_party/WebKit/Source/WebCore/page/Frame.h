@@ -199,8 +199,6 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   DragImageRef nodeImage(Node*);
   DragImageRef dragImageForSelection();
 
-  bool isContentEditable() const;  // if true, everything in frame is editable
-
   VisiblePosition visiblePositionForPoint(const IntPoint& framePoint);
   Document* documentAtPoint(const IntPoint& windowPoint);
 

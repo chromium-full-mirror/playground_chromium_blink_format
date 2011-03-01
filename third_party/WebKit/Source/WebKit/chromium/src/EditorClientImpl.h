@@ -60,7 +60,6 @@ class EditorClientImpl : public WebCore::EditorClient,
   virtual bool isGrammarCheckingEnabled();
   virtual void toggleGrammarChecking();
   virtual int spellCheckerDocumentTag();
-  virtual bool isEditable();
   virtual bool shouldBeginEditing(WebCore::Range*);
   virtual bool shouldEndEditing(WebCore::Range*);
   virtual bool shouldInsertNode(WebCore::Node*,

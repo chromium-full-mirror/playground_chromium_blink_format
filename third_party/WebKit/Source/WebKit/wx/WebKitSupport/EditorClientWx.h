@@ -57,7 +57,6 @@ class EditorClientWx : public EditorClient, public TextCheckerClient {
   virtual int spellCheckerDocumentTag();
 
   virtual bool selectWordBeforeMenuEvent();
-  virtual bool isEditable();
 
   virtual bool shouldBeginEditing(Range*);
   virtual bool shouldEndEditing(Range*);

@@ -582,12 +582,6 @@ void Frame::injectUserScriptsForWorld(DOMWrapperWorld* world,
   }
 }
 
-bool Frame::isContentEditable() const {
-  if (m_editor.clientIsEditable())
-    return true;
-  return m_doc->inDesignMode();
-}
-
 #ifndef NDEBUG
 static HashSet<Frame*>& keepAliveSet() {
   DEFINE_STATIC_LOCAL(HashSet<Frame*>, staticKeepAliveSet, ());

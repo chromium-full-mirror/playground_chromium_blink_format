@@ -310,7 +310,6 @@ const wxChar* wxWebViewNameStr = wxT("webView");
 
 wxWebView::wxWebView()
     : m_textMagnifier(1.0),
-      m_isEditable(false),
       m_isInitialized(false),
       m_beingDestroyed(false),
       m_mouseWheelZooms(false),
@@ -323,7 +322,6 @@ wxWebView::wxWebView(wxWindow* parent,
                      long style,
                      const wxString& name)
     : m_textMagnifier(1.0),
-      m_isEditable(false),
       m_isInitialized(false),
       m_beingDestroyed(false),
       m_mouseWheelZooms(false),
