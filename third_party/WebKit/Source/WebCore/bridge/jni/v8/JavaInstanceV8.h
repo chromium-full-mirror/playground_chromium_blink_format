@@ -27,6 +27,8 @@
 #ifndef JavaInstanceV8_h
 #define JavaInstanceV8_h
 
+#if ENABLE(JAVA_BRIDGE)
+
 #include "JNIUtility.h"
 #include "npruntime.h"
 
@@ -98,5 +100,7 @@ class JavaInstance : public RefCounted<JavaInstance> {
 }  // namespace Bindings
 
 }  // namespace JSC
+
+#endif  // ENABLE(JAVA_BRIDGE)
 
 #endif  // JavaInstanceV8_h

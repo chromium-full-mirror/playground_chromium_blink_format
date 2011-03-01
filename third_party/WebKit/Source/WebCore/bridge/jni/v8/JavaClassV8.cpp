@@ -26,6 +26,8 @@
 #include "config.h"
 #include "JavaClassV8.h"
 
+#if ENABLE(JAVA_BRIDGE)
+
 using namespace JSC::Bindings;
 
 JavaClass::JavaClass(jobject anInstance) {
@@ -103,3 +105,5 @@ MethodList JavaClass::methodsNamed(const char* name) const {
 JavaField* JavaClass::fieldNamed(const char* name) const {
   return m_fields.get(name);
 }
+
+#endif  // ENABLE(JAVA_BRIDGE)

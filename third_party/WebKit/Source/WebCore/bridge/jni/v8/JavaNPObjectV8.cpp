@@ -26,6 +26,8 @@
 #include "config.h"
 #include "JavaNPObjectV8.h"
 
+#if ENABLE(JAVA_BRIDGE)
+
 #include "JNIUtilityPrivate.h"
 #include "JavaClassV8.h"
 #include "JavaInstanceV8.h"
@@ -162,3 +164,5 @@ bool JavaNPObjectGetProperty(NPObject* obj,
 }  // namespace Bindings
 
 }  // namespace JSC
+
+#endif  // ENABLE(JAVA_BRIDGE)
