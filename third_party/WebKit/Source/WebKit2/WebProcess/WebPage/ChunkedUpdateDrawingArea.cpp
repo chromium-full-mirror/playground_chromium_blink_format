@@ -146,7 +146,7 @@ void ChunkedUpdateDrawingArea::suspendPainting() {
   m_displayTimer.stop();
 }
 
-void ChunkedUpdateDrawingArea::resumePainting(bool forceRepaint) {
+void ChunkedUpdateDrawingArea::deprecatedResumePainting(bool forceRepaint) {
   ASSERT(m_paintingIsSuspended);
 
   m_paintingIsSuspended = false;
@@ -190,7 +190,7 @@ void ChunkedUpdateDrawingArea::didReceiveMessage(
       if (!arguments->decode(CoreIPC::Out(forceRepaint)))
         return;
 
-      resumePainting(forceRepaint);
+      deprecatedResumePainting(forceRepaint);
       break;
     }
     case DrawingAreaLegacyMessage::DidUpdate:
