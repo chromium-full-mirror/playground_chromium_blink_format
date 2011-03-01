@@ -201,7 +201,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   Terminator terminator;
   Heap heap;
 
-  GCRootPtr<Unknown> exception;
+  DeprecatedPtr<Unknown> exception;
 #if ENABLE(JIT)
   ReturnAddressPtr exceptionLocation;
 #endif
