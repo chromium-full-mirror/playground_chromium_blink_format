@@ -92,7 +92,6 @@ class CSSParser {
                       bool important);
   bool parse4Values(int propId, const int* properties, bool important);
   bool parseContent(int propId, bool important);
-  bool parseQuotes(int propId, bool important);
 
   PassRefPtr<CSSValue> parseAttr(CSSParserValueList* args);
 

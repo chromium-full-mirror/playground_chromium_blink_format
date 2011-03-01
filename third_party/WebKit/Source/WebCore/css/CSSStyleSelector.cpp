@@ -73,7 +73,6 @@
 #include "PageGroup.h"
 #include "Pair.h"
 #include "PerspectiveTransformOperation.h"
-#include "QuotesData.h"
 #include "Rect.h"
 #include "RenderScrollbar.h"
 #include "RenderScrollbarTheme.h"
@@ -5274,68 +5273,13 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
                   counterValue->separator()));
               m_style->setContent(counter.release(), didSet);
               didSet = true;
-              break;
             }
-            case CSSPrimitiveValue::CSS_IDENT:
-              switch (contentValue->getIdent()) {
-                case CSSValueOpenQuote:
-                  m_style->setContent(OPEN_QUOTE, didSet);
-                  didSet = true;
-                  break;
-                case CSSValueCloseQuote:
-                  m_style->setContent(CLOSE_QUOTE, didSet);
-                  didSet = true;
-                  break;
-                case CSSValueNoOpenQuote:
-                  m_style->setContent(NO_OPEN_QUOTE, didSet);
-                  didSet = true;
-                  break;
-                case CSSValueNoCloseQuote:
-                  m_style->setContent(NO_CLOSE_QUOTE, didSet);
-                  didSet = true;
-                  break;
-                default:
-                  // normal and none do not have any effect.
-                  {}
-              }
           }
         }
         if (!didSet)
           m_style->clearContent();
         return;
       }
-    case CSSPropertyQuotes:
-      if (isInherit) {
-        if (m_parentStyle)
-          m_style->setQuotes(m_parentStyle->quotes());
-        return;
-      }
-      if (isInitial) {
-        m_style->setQuotes(0);
-        return;
-      }
-      if (value->isValueList()) {
-        CSSValueList* list = static_cast<CSSValueList*>(value);
-        size_t length = list->length();
-        QuotesData* data = QuotesData::create(length);
-        if (!data)
-          return;  // Out of memory
-        String* quotes = data->data();
-        for (size_t i = 0; i < length; i++) {
-          CSSValue* item = list->itemWithoutBoundsCheck(i);
-          ASSERT(item->isPrimitiveValue());
-          primitiveValue = static_cast<CSSPrimitiveValue*>(item);
-          ASSERT(primitiveValue->primitiveType() ==
-                 CSSPrimitiveValue::CSS_STRING);
-          quotes[i] = primitiveValue->getStringValue();
-        }
-        m_style->setQuotes(adoptRef(data));
-      } else if (primitiveValue) {
-        ASSERT(primitiveValue->primitiveType() == CSSPrimitiveValue::CSS_IDENT);
-        if (primitiveValue->getIdent() == CSSValueNone)
-          m_style->setQuotes(adoptRef(QuotesData::create(0)));
-      }
-      return;
 
     case CSSPropertyCounterIncrement:
       applyCounterList(
@@ -6731,6 +6675,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
 
     case CSSPropertyFontStretch:
     case CSSPropertyPage:
+    case CSSPropertyQuotes:
     case CSSPropertyTextLineThrough:
     case CSSPropertyTextLineThroughColor:
     case CSSPropertyTextLineThroughMode:
