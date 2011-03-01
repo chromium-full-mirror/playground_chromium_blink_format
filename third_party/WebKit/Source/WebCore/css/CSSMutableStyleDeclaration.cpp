@@ -23,6 +23,7 @@
 #include "CSSMutableStyleDeclaration.h"
 
 #include "CSSImageValue.h"
+#include "CSSMutableValue.h"
 #include "CSSParser.h"
 #include "CSSPropertyLonghand.h"
 #include "CSSPropertyNames.h"
@@ -98,6 +99,16 @@ CSSMutableStyleDeclaration::CSSMutableStyleDeclaration(
     m_properties.append(*property);
     if (!getPropertyPriority(property->id()) && !property->isImportant())
       candidates.add(property->id());
+  }
+}
+
+CSSMutableStyleDeclaration::~CSSMutableStyleDeclaration() {
+  const CSSMutableStyleDeclarationConstIterator end = this->end();
+  for (CSSMutableStyleDeclarationConstIterator it = begin(); it != end; ++it) {
+    CSSValue* value = it->value();
+    if (!value || !value->isMutableValue())
+      continue;
+    static_cast<CSSMutableValue*>(value)->setNode(0);
   }
 }
 

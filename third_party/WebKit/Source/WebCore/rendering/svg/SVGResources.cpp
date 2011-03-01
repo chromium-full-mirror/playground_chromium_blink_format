@@ -155,17 +155,15 @@ static inline String targetReferenceFromResource(SVGElement* element) {
 
 static inline RenderSVGResourceContainer* paintingResourceFromSVGPaint(
     Document* document,
-    SVGPaint* paint,
+    const SVGPaint::SVGPaintType& paintType,
+    const String& paintUri,
     AtomicString& id,
     bool& hasPendingResource) {
-  ASSERT(paint);
-
-  SVGPaint::SVGPaintType paintType = paint->paintType();
   if (paintType != SVGPaint::SVG_PAINTTYPE_URI &&
       paintType != SVGPaint::SVG_PAINTTYPE_URI_RGBCOLOR)
     return 0;
 
-  id = SVGURIReference::getTarget(paint->uri());
+  id = SVGURIReference::getTarget(paintUri);
   RenderSVGResourceContainer* container =
       getRenderSVGResourceContainerById(document, id);
   if (!container) {
@@ -274,7 +272,8 @@ bool SVGResources::buildCachedResources(const RenderObject* object,
     if (style->hasFill()) {
       bool hasPendingResource = false;
       AtomicString id;
-      if (setFill(paintingResourceFromSVGPaint(document, style->fillPaint(), id,
+      if (setFill(paintingResourceFromSVGPaint(document, style->fillPaintType(),
+                                               style->fillPaintUri(), id,
                                                hasPendingResource)))
         foundResources = true;
       else if (hasPendingResource)
@@ -284,8 +283,9 @@ bool SVGResources::buildCachedResources(const RenderObject* object,
     if (style->hasStroke()) {
       bool hasPendingResource = false;
       AtomicString id;
-      if (setStroke(paintingResourceFromSVGPaint(document, style->strokePaint(),
-                                                 id, hasPendingResource)))
+      if (setStroke(paintingResourceFromSVGPaint(
+              document, style->strokePaintType(), style->strokePaintUri(), id,
+              hasPendingResource)))
         foundResources = true;
       else if (hasPendingResource)
         registerPendingResource(extensions, id, element);

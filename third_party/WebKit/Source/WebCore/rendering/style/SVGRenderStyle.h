@@ -78,17 +78,25 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
     return GO_0DEG;
   }
   static EGlyphOrientation initialGlyphOrientationVertical() { return GO_AUTO; }
-  static float initialFillOpacity() { return 1.0f; }
-  static SVGPaint* initialFillPaint() { return SVGPaint::defaultFill(); }
-  static float initialStrokeOpacity() { return 1.0f; }
-  static SVGPaint* initialStrokePaint() { return SVGPaint::defaultStroke(); }
+  static float initialFillOpacity() { return 1; }
+  static SVGPaint::SVGPaintType initialFillPaintType() {
+    return SVGPaint::SVG_PAINTTYPE_RGBCOLOR;
+  }
+  static Color initialFillPaintColor() { return Color::black; }
+  static String initialFillPaintUri() { return String(); }
+  static float initialStrokeOpacity() { return 1; }
+  static SVGPaint::SVGPaintType initialStrokePaintType() {
+    return SVGPaint::SVG_PAINTTYPE_NONE;
+  }
+  static Color initialStrokePaintColor() { return Color(); }
+  static String initialStrokePaintUri() { return String(); }
   static Vector<SVGLength> initialStrokeDashArray() {
     return Vector<SVGLength>();
   }
-  static float initialStrokeMiterLimit() { return 4.0f; }
-  static float initialStopOpacity() { return 1.0f; }
+  static float initialStrokeMiterLimit() { return 4; }
+  static float initialStopOpacity() { return 1; }
   static Color initialStopColor() { return Color(0, 0, 0); }
-  static float initialFloodOpacity() { return 1.0f; }
+  static float initialFloodOpacity() { return 1; }
   static Color initialFloodColor() { return Color(0, 0, 0); }
   static Color initialLightingColor() { return Color(255, 255, 255); }
   static ShadowData* initialShadow() { return 0; }
@@ -179,9 +187,15 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
       fill.access()->opacity = obj;
   }
 
-  void setFillPaint(PassRefPtr<SVGPaint> obj) {
-    if (!(fill->paint == obj))
-      fill.access()->paint = obj;
+  void setFillPaint(SVGPaint::SVGPaintType type,
+                    const Color& color,
+                    const String& uri) {
+    if (!(fill->paintType == type))
+      fill.access()->paintType = type;
+    if (!(fill->paintColor == color))
+      fill.access()->paintColor = color;
+    if (!(fill->paintUri == uri))
+      fill.access()->paintUri = uri;
   }
 
   void setStrokeOpacity(float obj) {
@@ -189,9 +203,15 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
       stroke.access()->opacity = obj;
   }
 
-  void setStrokePaint(PassRefPtr<SVGPaint> obj) {
-    if (!(stroke->paint == obj))
-      stroke.access()->paint = obj;
+  void setStrokePaint(SVGPaint::SVGPaintType type,
+                      const Color& color,
+                      const String& uri) {
+    if (!(stroke->paintType == type))
+      stroke.access()->paintType = type;
+    if (!(stroke->paintColor == color))
+      stroke.access()->paintColor = color;
+    if (!(stroke->paintUri == uri))
+      stroke.access()->paintUri = uri;
   }
 
   void setStrokeDashArray(const Vector<SVGLength>& obj) {
@@ -332,9 +352,17 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
     return (EGlyphOrientation)svg_inherited_flags._glyphOrientationVertical;
   }
   float fillOpacity() const { return fill->opacity; }
-  SVGPaint* fillPaint() const { return fill->paint.get(); }
+  const SVGPaint::SVGPaintType& fillPaintType() const {
+    return fill->paintType;
+  }
+  const Color& fillPaintColor() const { return fill->paintColor; }
+  const String& fillPaintUri() const { return fill->paintUri; }
   float strokeOpacity() const { return stroke->opacity; }
-  SVGPaint* strokePaint() const { return stroke->paint.get(); }
+  const SVGPaint::SVGPaintType& strokePaintType() const {
+    return stroke->paintType;
+  }
+  const Color& strokePaintColor() const { return stroke->paintColor; }
+  const String& strokePaintUri() const { return stroke->paintUri; }
   Vector<SVGLength> strokeDashArray() const { return stroke->dashArray; }
   float strokeMiterLimit() const { return stroke->miterLimit; }
   SVGLength strokeWidth() const { return stroke->width; }
@@ -363,10 +391,10 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
            !markerEndResource().isEmpty();
   }
   bool hasStroke() const {
-    return strokePaint()->paintType() != SVGPaint::SVG_PAINTTYPE_NONE;
+    return strokePaintType() != SVGPaint::SVG_PAINTTYPE_NONE;
   }
   bool hasFill() const {
-    return fillPaint()->paintType() != SVGPaint::SVG_PAINTTYPE_NONE;
+    return fillPaintType() != SVGPaint::SVG_PAINTTYPE_NONE;
   }
   bool isVerticalWritingMode() const {
     return writingMode() == WM_TBRL || writingMode() == WM_TB;

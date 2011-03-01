@@ -65,17 +65,7 @@ void SVGPaint::setUri(const String& uri) {
   m_paintType = SVG_PAINTTYPE_URI_NONE;
   setColor(Color());
   setColorType(colorTypeForPaintType(m_paintType));
-  // FIXME: A follow up patch will call valueChanged() here.
-}
-
-SVGPaint* SVGPaint::defaultFill() {
-  static SVGPaint* staticDefaultFill = createColor(Color::black).releaseRef();
-  return staticDefaultFill;
-}
-
-SVGPaint* SVGPaint::defaultStroke() {
-  static SVGPaint* staticDefaultStroke = createNone().releaseRef();
-  return staticDefaultStroke;
+  setNeedsStyleRecalc();
 }
 
 void SVGPaint::setPaint(unsigned short paintType,
@@ -136,7 +126,7 @@ void SVGPaint::setPaint(unsigned short paintType,
 
   m_paintType = type;
   m_uri = requiresURI ? uri : String();
-  // FIXME: A follow up patch will call valueChanged() here.
+  setNeedsStyleRecalc();
 }
 
 String SVGPaint::cssText() const {

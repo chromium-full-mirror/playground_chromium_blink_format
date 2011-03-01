@@ -29,9 +29,8 @@
 #define SVGRenderStyleDefs_h
 
 #if ENABLE(SVG)
-#include "Color.h"
-#include "PlatformString.h"
 #include "SVGLength.h"
+#include "SVGPaint.h"
 #include "ShadowData.h"
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
@@ -113,7 +112,9 @@ class StyleFillData : public RefCounted<StyleFillData> {
   }
 
   float opacity;
-  RefPtr<SVGPaint> paint;
+  SVGPaint::SVGPaintType paintType;
+  Color paintColor;
+  String paintUri;
 
  private:
   StyleFillData();
@@ -141,7 +142,9 @@ class StyleStrokeData : public RefCounted<StyleStrokeData> {
   SVGLength dashOffset;
   Vector<SVGLength> dashArray;
 
-  RefPtr<SVGPaint> paint;
+  SVGPaint::SVGPaintType paintType;
+  Color paintColor;
+  String paintUri;
 
  private:
   StyleStrokeData();
@@ -291,5 +294,4 @@ class StyleInheritedResourceData
 }  // namespace WebCore
 
 #endif  // ENABLE(SVG)
-
 #endif  // SVGRenderStyleDefs_h
