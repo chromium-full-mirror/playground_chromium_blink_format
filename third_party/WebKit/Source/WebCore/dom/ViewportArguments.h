@@ -39,6 +39,7 @@ enum ViewportErrorCode {
   DeviceWidthShouldBeUsedWarning,
   DeviceHeightShouldBeUsedWarning,
   UnrecognizedViewportArgumentError,
+  TruncatedViewportArgumentValueError,
   MaximumScaleTooLargeError,
   TargetDensityDpiTooSmallOrLargeError
 };
@@ -108,7 +109,8 @@ void setViewportFeature(const String& keyString,
                         void* data);
 void reportViewportWarning(Document*,
                            ViewportErrorCode,
-                           const String& replacement);
+                           const String& replacement1,
+                           const String& replacement2);
 
 }  // namespace WebCore
 
