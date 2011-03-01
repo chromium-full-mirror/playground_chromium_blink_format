@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2007, 2008, 2009, 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2007, 2008, 2009, 2010, 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -687,6 +687,10 @@ void MediaPlayer::clearMediaCache() {
 
 void MediaPlayer::clearMediaCacheForSite(const String& site) {
   m_private->clearMediaCacheForSite(site);
+}
+
+void MediaPlayer::setPrivateBrowsingMode(bool privateBrowsingMode) {
+  m_private->setPrivateBrowsingMode(privateBrowsingMode);
 }
 
 // Client callbacks.

@@ -1130,6 +1130,10 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   void unregisterForMediaVolumeCallbacks(Element*);
   void mediaVolumeDidChange();
 
+  void registerForPrivateBrowsingStateChangedCallbacks(Element*);
+  void unregisterForPrivateBrowsingStateChangedCallbacks(Element*);
+  void privateBrowsingStateDidChange();
+
   void setShouldCreateRenderers(bool);
   bool shouldCreateRenderers();
 
@@ -1561,6 +1565,7 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   HashSet<Element*> m_documentActivationCallbackElements;
   HashSet<Element*> m_mediaVolumeCallbackElements;
+  HashSet<Element*> m_privateBrowsingStateChangedElements;
 
   bool m_useSecureKeyboardEntryWhenActive;
 
