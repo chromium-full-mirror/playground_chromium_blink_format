@@ -28,6 +28,7 @@
 #include "CSSPropertyNames.h"
 #include "CSSStyleSelector.h"
 #include "FontSelector.h"
+#include "QuotesData.h"
 #include "RenderArena.h"
 #include "RenderObject.h"
 #include "ScaleTransformOperation.h"
@@ -671,6 +672,12 @@ void RenderStyle::setCursorList(PassRefPtr<CursorList> other) {
   rareInheritedData.access()->cursorData = other;
 }
 
+void RenderStyle::setQuotes(PassRefPtr<QuotesData> q) {
+  if (*rareInheritedData->quotes.get() == *q.get())
+    return;
+  rareInheritedData.access()->quotes = q;
+}
+
 void RenderStyle::clearCursorList() {
   if (rareInheritedData->cursorData)
     rareInheritedData.access()->cursorData = 0;
@@ -730,6 +737,10 @@ void RenderStyle::setContent(PassOwnPtr<CounterContent> counter, bool add) {
   if (!counter)
     return;
   prepareToSetContent(0, add)->setCounter(counter);
+}
+
+void RenderStyle::setContent(QuoteType quote, bool add) {
+  prepareToSetContent(0, add)->setQuote(quote);
 }
 
 void RenderStyle::applyTransform(TransformationMatrix& transform,

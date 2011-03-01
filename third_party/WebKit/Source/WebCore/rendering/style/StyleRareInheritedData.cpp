@@ -24,6 +24,7 @@
 #include "StyleRareInheritedData.h"
 
 #include "CursorList.h"
+#include "QuotesData.h"
 #include "RenderStyle.h"
 #include "RenderStyleConstants.h"
 #include "ShadowData.h"
@@ -117,7 +118,8 @@ bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
          textEmphasisPosition == o.textEmphasisPosition &&
          hyphenationString == o.hyphenationString &&
          hyphenationLocale == o.hyphenationLocale &&
-         textEmphasisCustomMark == o.textEmphasisCustomMark;
+         textEmphasisCustomMark == o.textEmphasisCustomMark &&
+         *quotes == *o.quotes;
 }
 
 bool StyleRareInheritedData::shadowDataEquivalent(
