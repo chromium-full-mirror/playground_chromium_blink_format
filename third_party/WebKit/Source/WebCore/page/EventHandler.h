@@ -171,7 +171,7 @@ class EventHandler {
   bool shouldTurnVerticalTicksIntoHorizontal(const HitTestResult&) const;
 
   bool tabsToLinks(KeyboardEvent*) const;
-  bool tabsToAllControls(KeyboardEvent*) const;
+  bool tabsToAllFormControls(KeyboardEvent*) const;
 
   bool mouseDownMayStartSelect() const { return m_mouseDownMayStartSelect; }
 
@@ -249,6 +249,8 @@ class EventHandler {
 #if ENABLE(TOUCH_EVENTS)
   bool handleTouchEvent(const PlatformTouchEvent&);
 #endif
+
+  static bool isKeyboardOptionTab(KeyboardEvent*);
 
  private:
 #if ENABLE(DRAG_SUPPORT)
@@ -402,8 +404,6 @@ class EventHandler {
 #if ENABLE(DRAG_SUPPORT)
   bool eventLoopHandleMouseDragged(const MouseEventWithHitTestResults&);
 #endif
-
-  bool invertSenseOfTabsToLinks(KeyboardEvent*) const;
 
 #if ENABLE(DRAG_SUPPORT)
   void updateSelectionForMouseDrag(Node* targetNode,

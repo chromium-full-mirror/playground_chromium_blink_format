@@ -88,7 +88,7 @@ bool EventHandler::passWheelEventToWidget(PlatformWheelEvent& wheelEvent,
       ->handleWheelEvent(wheelEvent);
 }
 
-bool EventHandler::tabsToAllControls(KeyboardEvent*) const {
+bool EventHandler::tabsToAllFormControls(KeyboardEvent*) const {
   return true;
 }
 

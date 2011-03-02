@@ -232,7 +232,7 @@ bool HTMLFormControlElement::isFocusable() const {
 bool HTMLFormControlElement::isKeyboardFocusable(KeyboardEvent* event) const {
   if (isFocusable())
     if (document()->frame())
-      return document()->frame()->eventHandler()->tabsToAllControls(event);
+      return document()->frame()->eventHandler()->tabsToAllFormControls(event);
   return false;
 }
 

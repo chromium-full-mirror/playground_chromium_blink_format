@@ -92,7 +92,7 @@ bool EventHandler::passWheelEventToWidget(PlatformWheelEvent& event,
       ->handleWheelEvent(event);
 }
 
-bool EventHandler::tabsToAllControls(KeyboardEvent* event) const {
+bool EventHandler::tabsToAllFormControls(KeyboardEvent* event) const {
   notImplemented();
   return false;
 }
