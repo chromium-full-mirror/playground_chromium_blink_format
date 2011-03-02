@@ -1022,8 +1022,6 @@ void Element::recalcStyle(StyleChange change) {
   RefPtr<RenderStyle> currentStyle(renderStyle());
   bool hasParentStyle =
       parentOrHostNode() ? parentOrHostNode()->renderStyle() : false;
-  bool hasPositionalRules = needsStyleRecalc() && currentStyle &&
-                            currentStyle->childrenAffectedByPositionalRules();
   bool hasDirectAdjacentRules =
       currentStyle && currentStyle->childrenAffectedByDirectAdjacentRules();
 
@@ -1074,16 +1072,10 @@ void Element::recalcStyle(StyleChange change) {
          renderer()->requiresForcedStyleRecalcPropagation())) {
       setRenderStyle(newStyle);
     } else if (needsStyleRecalc() &&
-               (styleChangeType() != SyntheticStyleChange) &&
-               (document()->usesSiblingRules() ||
-                document()->usesDescendantRules())) {
+               styleChangeType() != SyntheticStyleChange) {
       // Although no change occurred, we use the new style so that the cousin
       // style sharing code won't get
-      // fooled into believing this style is the same.  This is only necessary
-      // if the document actually uses
-      // sibling/descendant rules, since otherwise it isn't possible for
-      // ancestor styles to affect sharing of
-      // descendants.
+      // fooled into believing this style is the same.
       if (renderer())
         renderer()->setStyleInternal(newStyle.get());
       else
@@ -1100,8 +1092,7 @@ void Element::recalcStyle(StyleChange change) {
           newStyle && currentStyle->fontSize() != newStyle->fontSize() &&
           document()->documentElement() == this)
         change = Force;
-      else if ((document()->usesDescendantRules() || hasPositionalRules) &&
-               styleChangeType() >= FullStyleChange)
+      else if (styleChangeType() >= FullStyleChange)
         change = Force;
       else
         change = ch;
