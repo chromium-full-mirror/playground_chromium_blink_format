@@ -121,6 +121,10 @@ class Position {
   // position, not containing it).
   Node* deprecatedNode() const { return m_anchorNode.get(); }
 
+  Document* document() const {
+    return m_anchorNode ? m_anchorNode->document() : 0;
+  }
+
   // These should only be used for PositionIsOffsetInAnchor positions, unless
   // the position is a legacy editing position.
   void moveToPosition(PassRefPtr<Node> anchorNode, int offset);

@@ -576,7 +576,7 @@ void TypingCommand::deleteKeyPressed(TextGranularity granularity,
         // anything.
       } else if (Node* table = isFirstPositionAfterTable(visibleStart)) {
         setEndingSelection(VisibleSelection(
-            positionAfterNode(table), endingSelection().start(), DOWNSTREAM));
+            positionBeforeNode(table), endingSelection().start(), DOWNSTREAM));
         typingAddedToOpenCommand(DeleteKey);
         return;
       }

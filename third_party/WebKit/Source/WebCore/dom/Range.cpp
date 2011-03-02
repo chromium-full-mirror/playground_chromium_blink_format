@@ -1653,8 +1653,9 @@ Position Range::editingStartPosition() const {
   // selection, so we do not wind up
   // with a spurious "mixed" style.
 
-  VisiblePosition visiblePosition(m_start.container(), m_start.offset(),
-                                  VP_DEFAULT_AFFINITY);
+  VisiblePosition visiblePosition =
+      Position(m_start.container(), m_start.offset(),
+               Position::PositionIsOffsetInAnchor);
   if (visiblePosition.isNull())
     return Position();
 
