@@ -592,6 +592,12 @@ void InjectedBundlePage::dump() {
       .layoutTestController()
       ->invalidateWaitToDumpWatchdogTimer();
 
+  // Force a paint before dumping. This matches DumpRenderTree on Windows.
+  // (DumpRenderTree on Mac
+  // does this at a slightly different time.) See <http://webkit.org/b/55469>
+  // for details.
+  WKBundlePageForceRepaint(m_page);
+
   WKBundleFrameRef frame = WKBundlePageGetMainFrame(m_page);
   string url = toSTD(
       adoptWK(WKURLCopyString(adoptWK(WKBundleFrameCopyURL(frame)).get())));
@@ -637,8 +643,6 @@ void InjectedBundlePage::didFinishLoadForFrame(WKBundleFrameRef frame) {
   if (frame != InjectedBundle::shared().topLoadingFrame())
     return;
   InjectedBundle::shared().setTopLoadingFrame(0);
-
-  WKBundlePageForceRepaint(m_page);
 
   if (InjectedBundle::shared().layoutTestController()->waitToDump())
     return;
