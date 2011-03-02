@@ -44,7 +44,7 @@ JavaField::JavaField(JNIEnv* env, jobject aField) {
       callJNIMethod<jobject>(aField, "getName", "()Ljava/lang/String;"));
   m_name = JavaString(env, fieldName);
 
-  m_field = new JObjectWrapper(aField);
+  m_field = new JobjectWrapper(aField);
 }
 
 #endif  // ENABLE(JAVA_BRIDGE)
