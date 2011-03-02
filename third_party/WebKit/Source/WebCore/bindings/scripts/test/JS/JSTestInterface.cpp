@@ -90,7 +90,8 @@ class JSTestInterfaceConstructor : public DOMConstructorObject {
 };
 
 const ClassInfo JSTestInterfaceConstructor::s_info = {
-    "TestInterfaceConstructor", 0, &JSTestInterfaceConstructorTable, 0};
+    "TestInterfaceConstructor", &DOMConstructorObject::s_info,
+    &JSTestInterfaceConstructorTable, 0};
 
 JSTestInterfaceConstructor::JSTestInterfaceConstructor(
     ExecState* exec,
@@ -98,7 +99,8 @@ JSTestInterfaceConstructor::JSTestInterfaceConstructor(
     : DOMConstructorObject(JSTestInterfaceConstructor::createStructure(
                                globalObject->objectPrototype()),
                            globalObject) {
-  putDirect(exec->propertyNames().prototype,
+  ASSERT(inherits(&s_info));
+  putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSTestInterfacePrototype::self(exec, globalObject),
             DontDelete | ReadOnly);
 }
@@ -152,23 +154,23 @@ static const HashTableValue JSTestInterfacePrototypeTableValues[1] = {
 static JSC_CONST_HASHTABLE HashTable JSTestInterfacePrototypeTable = {
     1, 0, JSTestInterfacePrototypeTableValues, 0};
 const ClassInfo JSTestInterfacePrototype::s_info = {
-    "TestInterfacePrototype", 0, &JSTestInterfacePrototypeTable, 0};
+    "TestInterfacePrototype", &JSC::JSObjectWithGlobalObject::s_info,
+    &JSTestInterfacePrototypeTable, 0};
 
 JSObject* JSTestInterfacePrototype::self(ExecState* exec,
                                          JSGlobalObject* globalObject) {
   return getDOMPrototype<JSTestInterface>(exec, globalObject);
 }
 
-const ClassInfo JSTestInterface::s_info = {"TestInterface", 0,
+const ClassInfo JSTestInterface::s_info = {"TestInterface",
+                                           &DOMObjectWithGlobalPointer::s_info,
                                            &JSTestInterfaceTable, 0};
 
 JSTestInterface::JSTestInterface(NonNullPassRefPtr<Structure> structure,
                                  JSDOMGlobalObject* globalObject,
                                  PassRefPtr<TestInterface> impl)
-    : DOMObjectWithGlobalPointer(structure, globalObject), m_impl(impl) {}
-
-JSTestInterface::~JSTestInterface() {
-  forgetDOMObject(this, impl());
+    : DOMObjectWithGlobalPointer(structure, globalObject), m_impl(impl) {
+  ASSERT(inherits(&s_info));
 }
 
 JSObject* JSTestInterface::createPrototype(ExecState* exec,

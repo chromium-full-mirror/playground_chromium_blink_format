@@ -90,7 +90,7 @@ class JSTestMediaQueryListListenerConstructor : public DOMConstructorObject {
 };
 
 const ClassInfo JSTestMediaQueryListListenerConstructor::s_info = {
-    "TestMediaQueryListListenerConstructor", 0,
+    "TestMediaQueryListListenerConstructor", &DOMConstructorObject::s_info,
     &JSTestMediaQueryListListenerConstructorTable, 0};
 
 JSTestMediaQueryListListenerConstructor::
@@ -100,7 +100,8 @@ JSTestMediaQueryListListenerConstructor::
           JSTestMediaQueryListListenerConstructor::createStructure(
               globalObject->objectPrototype()),
           globalObject) {
-  putDirect(exec->propertyNames().prototype,
+  ASSERT(inherits(&s_info));
+  putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSTestMediaQueryListListenerPrototype::self(exec, globalObject),
             DontDelete | ReadOnly);
 }
@@ -144,7 +145,8 @@ static JSC_CONST_HASHTABLE HashTable
     JSTestMediaQueryListListenerPrototypeTable = {
         2, 1, JSTestMediaQueryListListenerPrototypeTableValues, 0};
 const ClassInfo JSTestMediaQueryListListenerPrototype::s_info = {
-    "TestMediaQueryListListenerPrototype", 0,
+    "TestMediaQueryListListenerPrototype",
+    &JSC::JSObjectWithGlobalObject::s_info,
     &JSTestMediaQueryListListenerPrototypeTable, 0};
 
 JSObject* JSTestMediaQueryListListenerPrototype::self(
@@ -172,16 +174,15 @@ bool JSTestMediaQueryListListenerPrototype::getOwnPropertyDescriptor(
 }
 
 const ClassInfo JSTestMediaQueryListListener::s_info = {
-    "TestMediaQueryListListener", 0, &JSTestMediaQueryListListenerTable, 0};
+    "TestMediaQueryListListener", &DOMObjectWithGlobalPointer::s_info,
+    &JSTestMediaQueryListListenerTable, 0};
 
 JSTestMediaQueryListListener::JSTestMediaQueryListListener(
     NonNullPassRefPtr<Structure> structure,
     JSDOMGlobalObject* globalObject,
     PassRefPtr<TestMediaQueryListListener> impl)
-    : DOMObjectWithGlobalPointer(structure, globalObject), m_impl(impl) {}
-
-JSTestMediaQueryListListener::~JSTestMediaQueryListListener() {
-  forgetDOMObject(this, impl());
+    : DOMObjectWithGlobalPointer(structure, globalObject), m_impl(impl) {
+  ASSERT(inherits(&s_info));
 }
 
 JSObject* JSTestMediaQueryListListener::createPrototype(
@@ -233,8 +234,8 @@ jsTestMediaQueryListListenerPrototypeFunctionMethod(ExecState* exec) {
       static_cast<JSTestMediaQueryListListener*>(asObject(thisValue));
   TestMediaQueryListListener* imp =
       static_cast<TestMediaQueryListListener*>(castedThis->impl());
-  RefPtr<MediaQueryListListener> listener =
-      MediaQueryListListener::create(exec->argument(0));
+  RefPtr<MediaQueryListListener> listener(MediaQueryListListener::create(
+      ScriptValue(exec->globalData(), exec->argument(0))));
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 

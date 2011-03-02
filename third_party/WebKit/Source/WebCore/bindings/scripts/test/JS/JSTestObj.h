@@ -37,7 +37,6 @@ class JSTestObj : public DOMObjectWithGlobalPointer {
   JSTestObj(NonNullPassRefPtr<JSC::Structure>,
             JSDOMGlobalObject*,
             PassRefPtr<TestObj>);
-  virtual ~JSTestObj();
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier& propertyName,

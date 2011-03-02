@@ -39,7 +39,6 @@ class JSTestInterface : public DOMObjectWithGlobalPointer {
   JSTestInterface(NonNullPassRefPtr<JSC::Structure>,
                   JSDOMGlobalObject*,
                   PassRefPtr<TestInterface>);
-  virtual ~JSTestInterface();
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier& propertyName,
