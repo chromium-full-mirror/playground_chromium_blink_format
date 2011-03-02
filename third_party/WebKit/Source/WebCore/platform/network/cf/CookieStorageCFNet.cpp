@@ -96,7 +96,7 @@ static inline CFRunLoopRef cookieStorageObserverRunLoop() {
   return loaderRunLoop();
 }
 
-void beginObservingCookieChanges() {
+void startObservingCookieChanges() {
   ASSERT(isMainThread());
 
   CFRunLoopRef runLoop = cookieStorageObserverRunLoop();
@@ -111,7 +111,7 @@ void beginObservingCookieChanges() {
                                  notifyCookiesChanged, 0);
 }
 
-void finishObservingCookieChanges() {
+void stopObservingCookieChanges() {
   ASSERT(isMainThread());
 
   CFRunLoopRef runLoop = cookieStorageObserverRunLoop();
