@@ -38,7 +38,8 @@ class Document;
 enum ViewportErrorCode {
   DeviceWidthShouldBeUsedWarning,
   DeviceHeightShouldBeUsedWarning,
-  UnrecognizedViewportArgumentError,
+  UnrecognizedViewportArgumentKeyError,
+  UnrecognizedViewportArgumentValueError,
   TruncatedViewportArgumentValueError,
   MaximumScaleTooLargeError,
   TargetDensityDpiTooSmallOrLargeError
@@ -96,7 +97,8 @@ struct ViewportArguments {
   }
 };
 
-ViewportAttributes computeViewportAttributes(ViewportArguments args,
+ViewportAttributes computeViewportAttributes(Document*,
+                                             ViewportArguments args,
                                              int desktopWidth,
                                              int deviceWidth,
                                              int deviceHeight,

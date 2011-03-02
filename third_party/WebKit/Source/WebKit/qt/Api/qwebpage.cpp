@@ -2691,8 +2691,9 @@ QWebPage::ViewportAttributes QWebPage::viewportAttributesForSize(
     deviceHeight = size.height();
   }
 
+  WebCore::Document* document = d->page->mainFrame()->document();
   WebCore::ViewportAttributes conf = WebCore::computeViewportAttributes(
-      d->viewportArguments(), desktopWidth, deviceWidth, deviceHeight,
+      document, d->viewportArguments(), desktopWidth, deviceWidth, deviceHeight,
       qt_defaultDpi(), availableSize);
 
   result.m_isValid = true;
