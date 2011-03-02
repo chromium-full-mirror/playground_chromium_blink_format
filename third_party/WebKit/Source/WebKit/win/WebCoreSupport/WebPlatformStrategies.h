@@ -26,12 +26,14 @@
 #ifndef WebPlatformStrategies_h
 #define WebPlatformStrategies_h
 
+#include <WebCore/CookiesStrategy.h>
 #include <WebCore/LocalizationStrategy.h>
 #include <WebCore/PlatformStrategies.h>
 #include <WebCore/PluginStrategy.h>
 #include <WebCore/VisitedLinkStrategy.h>
 
 class WebPlatformStrategies : public WebCore::PlatformStrategies,
+                              private WebCore::CookiesStrategy,
                               private WebCore::PluginStrategy,
                               private WebCore::LocalizationStrategy,
                               private WebCore::VisitedLinkStrategy {
@@ -42,9 +44,13 @@ class WebPlatformStrategies : public WebCore::PlatformStrategies,
   WebPlatformStrategies();
 
   // WebCore::PlatformStrategies
+  virtual WebCore::CookiesStrategy* createCookiesStrategy();
   virtual WebCore::PluginStrategy* createPluginStrategy();
   virtual WebCore::LocalizationStrategy* createLocalizationStrategy();
   virtual WebCore::VisitedLinkStrategy* createVisitedLinkStrategy();
+
+  // WebCore::CookiesStrategy
+  virtual void notifyCookiesChanged();
 
   // WebCore::PluginStrategy
   virtual void refreshPlugins();

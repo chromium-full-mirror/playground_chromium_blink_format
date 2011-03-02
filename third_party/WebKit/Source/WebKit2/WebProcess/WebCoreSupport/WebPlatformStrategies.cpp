@@ -30,6 +30,7 @@
 
 #include "PluginInfoStore.h"
 #include "WebContextMessages.h"
+#include "WebCookieManager.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebProcess.h"
 #include <WebCore/LocalizedStrings.h>
@@ -97,7 +98,9 @@ void WebPlatformStrategies::initialize() {
 WebPlatformStrategies::WebPlatformStrategies()
     : m_pluginCacheIsPopulated(false), m_shouldRefreshPlugins(false) {}
 
-// PluginStrategy
+CookiesStrategy* WebPlatformStrategies::createCookiesStrategy() {
+  return this;
+}
 
 PluginStrategy* WebPlatformStrategies::createPluginStrategy() {
   return this;
@@ -109,6 +112,12 @@ LocalizationStrategy* WebPlatformStrategies::createLocalizationStrategy() {
 
 VisitedLinkStrategy* WebPlatformStrategies::createVisitedLinkStrategy() {
   return this;
+}
+
+// CookiesStrategy
+
+void WebPlatformStrategies::notifyCookiesChanged() {
+  WebCookieManager::shared().dispatchDidModifyCookies();
 }
 
 // PluginStrategy

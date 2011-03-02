@@ -44,7 +44,9 @@ WebPlatformStrategies::WebPlatformStrategies() {
   setPlatformStrategies(this);
 }
 
-// PluginStrategy
+CookiesStrategy* WebPlatformStrategies::createCookiesStrategy() {
+  return this;
+}
 
 PluginStrategy* WebPlatformStrategies::createPluginStrategy() {
   return this;
@@ -57,6 +59,8 @@ LocalizationStrategy* WebPlatformStrategies::createLocalizationStrategy() {
 VisitedLinkStrategy* WebPlatformStrategies::createVisitedLinkStrategy() {
   return this;
 }
+
+void WebPlatformStrategies::notifyCookiesChanged() {}
 
 void WebPlatformStrategies::refreshPlugins() {
   PluginDatabase::installedPlugins()->refresh();

@@ -37,8 +37,6 @@ class MessageID;
 
 namespace WebKit {
 
-struct SecurityOriginData;
-
 class WebCookieManager {
   WTF_MAKE_NONCOPYABLE(WebCookieManager);
 
@@ -48,6 +46,8 @@ class WebCookieManager {
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
+
+  void dispatchDidModifyCookies();
 
  private:
   WebCookieManager();
