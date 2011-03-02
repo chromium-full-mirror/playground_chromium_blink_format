@@ -397,7 +397,7 @@ void wxWebFrame::MakeEditable(bool enable) {
                                                     : WebCore::Document::off);
 }
 
-bool wxWebFrame::IsEditable() {
+bool wxWebFrame::IsEditable() const {
   if (m_impl->frame && m_impl->frame->document())
     return m_impl->frame->document()->inDesignMode();
   return false;
