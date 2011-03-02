@@ -112,7 +112,7 @@ void ConsoleMessage::addToFrontend(InspectorFrontend* frontend,
       RefPtr<InspectorArray> jsonArgs = InspectorArray::create();
       for (unsigned i = 0; i < m_arguments->argumentCount(); ++i) {
         RefPtr<InspectorValue> inspectorValue =
-            injectedScript.wrapForConsole(m_arguments->argumentAt(i));
+            injectedScript.wrapObject(m_arguments->argumentAt(i), "console");
         if (!inspectorValue) {
           ASSERT_NOT_REACHED();
           return;

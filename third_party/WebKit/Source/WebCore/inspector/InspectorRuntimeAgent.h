@@ -65,6 +65,10 @@ class InspectorRuntimeAgent {
                 const String& objectGroup,
                 bool includeCommandLineAPI,
                 RefPtr<InspectorValue>* result);
+  void evaluateOn(ErrorString*,
+                  PassRefPtr<InspectorObject> objectId,
+                  const String& expression,
+                  RefPtr<InspectorValue>* result);
   void getCompletions(ErrorString*,
                       const String& expression,
                       bool includeCommandLineAPI,

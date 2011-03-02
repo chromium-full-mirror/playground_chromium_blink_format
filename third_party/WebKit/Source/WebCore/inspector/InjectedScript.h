@@ -55,6 +55,9 @@ class InjectedScript {
                 const String& objectGroup,
                 bool includeCommandLineAPI,
                 RefPtr<InspectorValue>* result);
+  void evaluateOn(PassRefPtr<InspectorObject> objectId,
+                  const String& expression,
+                  RefPtr<InspectorValue>* result);
   void evaluateOnCallFrame(PassRefPtr<InspectorObject> callFrameId,
                            const String& expression,
                            const String& objectGroup,
@@ -73,10 +76,6 @@ class InjectedScript {
                      RefPtr<InspectorValue>* result);
   Node* nodeForObjectId(PassRefPtr<InspectorObject> objectId);
   void resolveNode(long nodeId, RefPtr<InspectorValue>* result);
-  void getNodeProperties(long nodeId,
-                         PassRefPtr<InspectorArray> propertiesArray,
-                         RefPtr<InspectorValue>* result);
-  void getNodePrototypes(long nodeId, RefPtr<InspectorValue>* result);
   void setPropertyValue(PassRefPtr<InspectorObject> objectId,
                         const String& propertyName,
                         const String& expression,
@@ -87,7 +86,8 @@ class InjectedScript {
   PassRefPtr<InspectorValue> callFrames();
 #endif
 
-  PassRefPtr<InspectorObject> wrapForConsole(ScriptValue);
+  PassRefPtr<InspectorObject> wrapObject(ScriptValue, const String& groupName);
+  PassRefPtr<InspectorObject> wrapNode(Node*, const String& groupName);
   void inspectNode(Node*);
   void releaseWrapperObjectGroup(const String&);
   ScriptState* scriptState() const {
@@ -100,6 +100,7 @@ class InjectedScript {
 
   bool canAccessInspectedWindow();
   void makeCall(ScriptFunctionCall&, RefPtr<InspectorValue>* result);
+  ScriptValue nodeAsScriptValue(Node*);
 
   ScriptObject m_injectedScriptObject;
 };
