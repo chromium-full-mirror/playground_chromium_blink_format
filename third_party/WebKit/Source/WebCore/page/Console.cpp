@@ -147,9 +147,8 @@ void Console::addMessage(MessageSource source,
   if (!page)
     return;
 
-  if (source == JSMessageSource)
-    page->chrome()->client()->addMessageToConsole(source, type, level, message,
-                                                  lineNumber, sourceURL);
+  page->chrome()->client()->addMessageToConsole(source, type, level, message,
+                                                lineNumber, sourceURL);
 
   if (callStack)
     InspectorInstrumentation::addMessageToConsole(page, source, type, level,
