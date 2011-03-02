@@ -118,7 +118,7 @@ class ApplyStyleCommand : public CompositeEditCommand {
                       InlineStyleRemovalMode = RemoveIfNeeded,
                       EditingStyle* extractedStyle = 0);
   HTMLElement* highestAncestorWithConflictingInlineStyle(EditingStyle*, Node*);
-  void applyInlineStyleToPushDown(Node*, CSSMutableStyleDeclaration*);
+  void applyInlineStyleToPushDown(Node*, EditingStyle*);
   void pushDownInlineStyleAroundNode(EditingStyle*, Node*);
   void removeInlineStyle(EditingStyle*,
                          const Position& start,
