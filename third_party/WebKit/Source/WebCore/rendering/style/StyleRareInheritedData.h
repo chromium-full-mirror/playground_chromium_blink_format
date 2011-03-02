@@ -34,6 +34,7 @@
 namespace WebCore {
 
 class CursorList;
+class QuotesData;
 class ShadowData;
 
 // This struct is for rarely used inherited CSS3, CSS2, and WebKit-specific
@@ -95,6 +96,7 @@ class StyleRareInheritedData : public RefCounted<StyleRareInheritedData> {
   AtomicString hyphenationLocale;
 
   AtomicString textEmphasisCustomMark;
+  RefPtr<QuotesData> quotes;
 
  private:
   StyleRareInheritedData();
