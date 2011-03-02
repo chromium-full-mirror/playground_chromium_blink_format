@@ -34,6 +34,7 @@ class HTMLMediaElement;
 @protocol WebVideoFullscreenControllerDelegate;
 @class WebVideoFullscreenHUDWindowController;
 @class WebWindowFadeAnimation;
+@class QTMovieLayer;
 
 @interface WebVideoFullscreenController : NSWindowController {
  @private
@@ -58,6 +59,7 @@ class HTMLMediaElement;
 - (id<WebVideoFullscreenControllerDelegate>)delegate;
 - (void)setDelegate:(id<WebVideoFullscreenControllerDelegate>)delegate;
 
+- (void)setupVideoOverlay:(QTMovieLayer*)layer;
 - (void)setMediaElement:(WebCore::HTMLMediaElement*)mediaElement;
 - (WebCore::HTMLMediaElement*)mediaElement;
 
