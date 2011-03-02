@@ -31,6 +31,7 @@
 #include "VisitedLinkStrategy.h"
 
 class PlatformStrategiesWinCE : public WebCore::PlatformStrategies,
+                                private WebCore::CookiesStrategy,
                                 private WebCore::PluginStrategy,
                                 private WebCore::LocalizationStrategy,
                                 private WebCore::VisitedLinkStrategy {
@@ -41,9 +42,13 @@ class PlatformStrategiesWinCE : public WebCore::PlatformStrategies,
   PlatformStrategiesWinCE();
 
   // WebCore::PlatformStrategies
+  virtual WebCore::CookiesStrategy* createCookiesStrategy();
   virtual WebCore::PluginStrategy* createPluginStrategy();
   virtual WebCore::LocalizationStrategy* createLocalizationStrategy();
   virtual WebCore::VisitedLinkStrategy* createVisitedLinkStrategy();
+
+  // WebCore::CookiesStrategy
+  virtual void notifyCookiesChanged();
 
   // WebCore::PluginStrategy
   virtual void refreshPlugins();
