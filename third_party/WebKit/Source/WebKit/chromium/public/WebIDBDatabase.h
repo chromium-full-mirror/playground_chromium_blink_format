@@ -34,6 +34,7 @@ namespace WebKit {
 
 class WebFrame;
 class WebIDBCallbacks;
+class WebIDBDatabaseCallbacks;
 class WebIDBObjectStore;
 class WebIDBTransaction;
 
@@ -86,6 +87,8 @@ class WebIDBDatabase {
     return transaction(names, mode, ec);
   }
   virtual void close() { WEBKIT_ASSERT_NOT_REACHED(); }
+
+  virtual void open(WebIDBDatabaseCallbacks*) { WEBKIT_ASSERT_NOT_REACHED(); }
 
  protected:
   WebIDBDatabase() {}
