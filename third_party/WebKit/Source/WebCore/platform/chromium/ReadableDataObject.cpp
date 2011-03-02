@@ -46,15 +46,12 @@ static PasteboardPrivate::ClipboardBuffer clipboardBuffer(
 }
 
 PassRefPtr<ReadableDataObject> ReadableDataObject::create(
-    const Frame* frame,
     Clipboard::ClipboardType clipboardType) {
-  return adoptRef(new ReadableDataObject(frame, clipboardType));
+  return adoptRef(new ReadableDataObject(clipboardType));
 }
 
-ReadableDataObject::ReadableDataObject(const Frame* frame,
-                                       Clipboard::ClipboardType clipboardType)
-    : m_frame(frame),
-      m_clipboardType(clipboardType),
+ReadableDataObject::ReadableDataObject(Clipboard::ClipboardType clipboardType)
+    : m_clipboardType(clipboardType),
       m_containsFilenames(false),
       m_isTypeCacheInitialized(false) {}
 
@@ -93,14 +90,14 @@ String ReadableDataObject::getData(const String& type, bool& succeeded) const {
     return data;
   }
   succeeded = PlatformBridge::clipboardReadData(
-      m_frame, clipboardBuffer(m_clipboardType), type, data, ignoredMetadata);
+      clipboardBuffer(m_clipboardType), type, data, ignoredMetadata);
   return data;
 }
 
 String ReadableDataObject::urlTitle() const {
   String ignoredData;
   String urlTitle;
-  PlatformBridge::clipboardReadData(m_frame, clipboardBuffer(m_clipboardType),
+  PlatformBridge::clipboardReadData(clipboardBuffer(m_clipboardType),
                                     mimeTypeTextURIList, ignoredData, urlTitle);
   return urlTitle;
 }
@@ -108,7 +105,7 @@ String ReadableDataObject::urlTitle() const {
 KURL ReadableDataObject::htmlBaseUrl() const {
   String ignoredData;
   String htmlBaseUrl;
-  PlatformBridge::clipboardReadData(m_frame, clipboardBuffer(m_clipboardType),
+  PlatformBridge::clipboardReadData(clipboardBuffer(m_clipboardType),
                                     mimeTypeTextHTML, ignoredData, htmlBaseUrl);
   return KURL(ParsedURLString, htmlBaseUrl);
 }
@@ -120,7 +117,7 @@ bool ReadableDataObject::containsFilenames() const {
 
 Vector<String> ReadableDataObject::filenames() const {
   return PlatformBridge::clipboardReadFilenames(
-      m_frame, clipboardBuffer(m_clipboardType));
+      clipboardBuffer(m_clipboardType));
 }
 
 void ReadableDataObject::ensureTypeCacheInitialized() const {
@@ -128,7 +125,7 @@ void ReadableDataObject::ensureTypeCacheInitialized() const {
     return;
 
   m_types = PlatformBridge::clipboardReadAvailableTypes(
-      m_frame, clipboardBuffer(m_clipboardType), &m_containsFilenames);
+      clipboardBuffer(m_clipboardType), &m_containsFilenames);
   m_isTypeCacheInitialized = true;
 }
 

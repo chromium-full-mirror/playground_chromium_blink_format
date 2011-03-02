@@ -95,7 +95,7 @@ PassRefPtr<ClipboardChromium> ClipboardChromium::create(
   RefPtr<ChromiumDataObject> dataObject =
       policy == ClipboardWritable
           ? ChromiumDataObject::createWritable(clipboardType)
-          : ChromiumDataObject::createReadable(frame, clipboardType);
+          : ChromiumDataObject::createReadable(clipboardType);
   return adoptRef(
       new ClipboardChromium(clipboardType, dataObject, policy, frame));
 }
