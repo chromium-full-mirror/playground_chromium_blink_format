@@ -508,13 +508,12 @@ void webkitViewportAttributesRecompute(
   g_signal_emit_by_name(webView, "viewport-attributes-recompute-requested",
                         viewportAttributes);
 
-  Document* document = webView->priv->corePage->mainFrame()->document();
-  ViewportArguments arguments = document->viewportArguments();
+  ViewportArguments arguments =
+      webView->priv->corePage->mainFrame()->document()->viewportArguments();
 
   ViewportAttributes attributes = computeViewportAttributes(
-      document, arguments, priv->desktopWidth, priv->deviceWidth,
-      priv->deviceHeight, priv->deviceDPI,
-      IntSize(priv->availableWidth, priv->availableHeight));
+      arguments, priv->desktopWidth, priv->deviceWidth, priv->deviceHeight,
+      priv->deviceDPI, IntSize(priv->availableWidth, priv->availableHeight));
 
   priv->width = attributes.layoutSize.width();
   priv->height = attributes.layoutSize.height();

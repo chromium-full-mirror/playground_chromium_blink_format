@@ -1069,13 +1069,11 @@ static WebCore::ViewportAttributes _ewk_view_viewport_attributes_compute(
   int device_height =
       (int)priv->page->chrome()->client()->windowRect().height();
 
-  WebCore::Document* document = priv->page->mainFrame()->document();
-
   WebCore::IntSize available_size =
       WebCore::IntSize(available_width, available_height);
   WebCore::ViewportAttributes attributes = WebCore::computeViewportAttributes(
-      document, priv->viewport_arguments, desktop_width, device_width,
-      device_height, device_dpi, available_size);
+      priv->viewport_arguments, desktop_width, device_width, device_height,
+      device_dpi, available_size);
 
   return attributes;
 }

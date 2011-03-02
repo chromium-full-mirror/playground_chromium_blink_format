@@ -43,8 +43,7 @@ using namespace std;
 
 namespace WebCore {
 
-ViewportAttributes computeViewportAttributes(Document* document,
-                                             ViewportArguments args,
+ViewportAttributes computeViewportAttributes(ViewportArguments args,
                                              int desktopWidth,
                                              int deviceWidth,
                                              int deviceHeight,
@@ -56,13 +55,6 @@ ViewportAttributes computeViewportAttributes(Document* document,
   float availableHeight = visibleViewport.height();
 
   ASSERT(availableWidth > 0 && availableHeight > 0);
-
-  if (args.width == deviceWidth || args.height == deviceWidth)
-    reportViewportWarning(document, DeviceWidthShouldBeUsedWarning, String(),
-                          String());
-  if (args.width == deviceHeight || args.height == deviceHeight)
-    reportViewportWarning(document, DeviceHeightShouldBeUsedWarning, String(),
-                          String());
 
   switch (int(args.targetDensityDpi)) {
     case ViewportArguments::ValueDeviceDPI:
@@ -212,7 +204,7 @@ static float numericPrefix(const String& keyString,
   if (!*ok) {
     if (!didReadNumber) {
       ASSERT(!value);
-      reportViewportWarning(document, UnrecognizedViewportArgumentValueError,
+      reportViewportWarning(document, UnrecognizedViewportArgumentError,
                             valueString, keyString);
       return value;
     }
@@ -245,6 +237,13 @@ static float findSizeValue(const String& keyString,
 
   if (value < 0)
     return ViewportArguments::ValueAuto;
+
+  if (keyString == "width")
+    reportViewportWarning(document, DeviceWidthShouldBeUsedWarning, String(),
+                          String());
+  else if (keyString == "height")
+    reportViewportWarning(document, DeviceHeightShouldBeUsedWarning, String(),
+                          String());
 
   return value;
 }
@@ -362,9 +361,6 @@ void setViewportFeature(const String& keyString,
   else if (keyString == "target-densitydpi")
     arguments->targetDensityDpi =
         findTargetDensityDPIValue(keyString, valueString, document);
-  else
-    reportViewportWarning(document, UnrecognizedViewportArgumentKeyError,
-                          keyString, String());
 }
 
 static const char* viewportErrorMessageTemplate(ViewportErrorCode errorCode) {
@@ -373,7 +369,6 @@ static const char* viewportErrorMessageTemplate(ViewportErrorCode errorCode) {
       "\"device-width\" constant instead for future compatibility.",
       "Viewport height or height set to physical device height, try using "
       "\"device-height\" constant instead for future compatibility.",
-      "Viewport argument key \"%replacement1\" not recognized and ignored.",
       "Viewport argument value \"%replacement1\" for key \"%replacement2\" not "
       "recognized. Content ignored.",
       "Viewport argument value \"%replacement1\" for key \"%replacement2\" was "
@@ -394,8 +389,7 @@ static MessageLevel viewportErrorMessageLevel(ViewportErrorCode errorCode) {
     case TruncatedViewportArgumentValueError:
     case TargetDensityDpiTooSmallOrLargeError:
       return TipMessageLevel;
-    case UnrecognizedViewportArgumentKeyError:
-    case UnrecognizedViewportArgumentValueError:
+    case UnrecognizedViewportArgumentError:
     case MaximumScaleTooLargeError:
       return ErrorMessageLevel;
   }

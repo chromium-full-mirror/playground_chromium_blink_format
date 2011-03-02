@@ -685,10 +685,10 @@ void DumpRenderTreeSupportGtk::dumpConfigurationForViewport(
     gint availableHeight) {
   g_return_if_fail(WEBKIT_IS_WEB_VIEW(webView));
 
-  Document* document = webView->priv->corePage->mainFrame()->document();
-  ViewportArguments arguments = document->viewportArguments();
+  ViewportArguments arguments =
+      webView->priv->corePage->mainFrame()->document()->viewportArguments();
   ViewportAttributes attrs = computeViewportAttributes(
-      document, arguments, /* default layout width for non-mobile pages */ 980,
+      arguments, /* default layout width for non-mobile pages */ 980,
       deviceWidth, deviceHeight, deviceDPI,
       IntSize(availableWidth, availableHeight));
 
