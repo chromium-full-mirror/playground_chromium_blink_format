@@ -72,6 +72,10 @@ class InspectorProfilerAgent {
   bool enabled() { return m_enabled; }
   String getCurrentUserInitiatedProfileName(
       bool incrementProfileNumber = false);
+  void getExactHeapSnapshotNodeRetainedSize(ErrorString*,
+                                            unsigned long uid,
+                                            unsigned long nodeId,
+                                            long* size);
   void getProfileHeaders(ErrorString* error, RefPtr<InspectorArray>* headers);
   void getProfile(ErrorString* error,
                   const String& type,
