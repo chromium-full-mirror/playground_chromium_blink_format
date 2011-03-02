@@ -687,7 +687,7 @@ void DocumentMarkerController::clearDescriptionOnMarkersIntersectingRange(
        node = node->traverseNextNode()) {
     unsigned startOffset = node == startContainer ? range->startOffset() : 0;
     unsigned endOffset = node == endContainer
-                             ? range->endOffset()
+                             ? static_cast<unsigned>(range->endOffset())
                              : std::numeric_limits<unsigned>::max();
     MarkerMapVectorPair* vectorPair = m_markers.get(node);
     if (!vectorPair)
