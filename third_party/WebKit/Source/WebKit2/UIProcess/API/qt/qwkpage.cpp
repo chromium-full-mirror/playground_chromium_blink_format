@@ -502,9 +502,10 @@ QWKPage::ViewportAttributes QWKPage::viewportAttributesForSize(
   int deviceWidth = 480;
   int deviceHeight = 864;
 
+  WebCore::Document* document = d->page->mainFrame()->document();
   WebCore::ViewportAttributes conf = WebCore::computeViewportAttributes(
-      d->viewportArguments, desktopWidth, deviceWidth, deviceHeight, deviceDPI,
-      availableSize);
+      document, d->viewportArguments, desktopWidth, deviceWidth, deviceHeight,
+      deviceDPI, availableSize);
 
   result.m_isValid = true;
   result.m_size = conf.layoutSize;
