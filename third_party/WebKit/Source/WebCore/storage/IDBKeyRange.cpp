@@ -58,11 +58,8 @@ PassRefPtr<IDBKeyRange> IDBKeyRange::upperBound(PassRefPtr<IDBKey> bound,
 
 PassRefPtr<IDBKeyRange> IDBKeyRange::bound(PassRefPtr<IDBKey> lower,
                                            PassRefPtr<IDBKey> upper,
-                                           const OptionsObject& options) {
-  bool lowerOpen = false;
-  bool upperOpen = false;
-  options.getKeyBool("lowerOpen", lowerOpen);
-  options.getKeyBool("upperOpen", upperOpen);
+                                           bool lowerOpen,
+                                           bool upperOpen) {
   return IDBKeyRange::create(lower, upper, lowerOpen, upperOpen);
 }
 

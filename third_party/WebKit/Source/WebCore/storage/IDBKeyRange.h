@@ -60,7 +60,8 @@ class IDBKeyRange : public ThreadSafeShared<IDBKeyRange> {
                                             bool open = false);
   static PassRefPtr<IDBKeyRange> bound(PassRefPtr<IDBKey> lower,
                                        PassRefPtr<IDBKey> upper,
-                                       const OptionsObject& = OptionsObject());
+                                       bool lowerOpen = false,
+                                       bool upperOpen = false);
 
  private:
   IDBKeyRange(PassRefPtr<IDBKey> lower,
