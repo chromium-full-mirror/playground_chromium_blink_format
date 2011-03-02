@@ -26,9 +26,10 @@
 #ifndef IDBIndexBackendImpl_h
 #define IDBIndexBackendImpl_h
 
-#include "IDBIndexBackendInterface.h"
-
 #if ENABLE(INDEXED_DATABASE)
+
+#include "IDBCursorBackendInterface.h"
+#include "IDBIndexBackendInterface.h"
 
 namespace WebCore {
 
@@ -112,7 +113,7 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                                  PassRefPtr<IDBIndexBackendImpl>,
                                  PassRefPtr<IDBKeyRange>,
                                  unsigned short direction,
-                                 bool objectCursor,
+                                 IDBCursorBackendInterface::CursorType,
                                  PassRefPtr<IDBCallbacks>,
                                  PassRefPtr<IDBTransactionBackendInterface>);
   static void getInternal(ScriptExecutionContext*,

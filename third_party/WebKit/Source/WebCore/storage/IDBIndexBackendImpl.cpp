@@ -74,7 +74,7 @@ void IDBIndexBackendImpl::openCursorInternal(
     PassRefPtr<IDBIndexBackendImpl> index,
     PassRefPtr<IDBKeyRange> range,
     unsigned short untypedDirection,
-    bool objectCursor,
+    IDBCursorBackendInterface::CursorType cursorType,
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<IDBTransactionBackendInterface> transaction) {
   // Several files depend on this order of selects.
@@ -132,7 +132,7 @@ void IDBIndexBackendImpl::openCursorInternal(
 
   RefPtr<IDBCursorBackendInterface> cursor = IDBCursorBackendImpl::create(
       index->m_backingStore.get(), range, direction, query.release(),
-      objectCursor, transaction.get(), objectStore.get());
+      cursorType, transaction.get(), objectStore.get());
   callbacks->onSuccess(cursor.release());
 }
 
@@ -146,9 +146,9 @@ void IDBIndexBackendImpl::openCursor(
   RefPtr<IDBKeyRange> keyRange = prpKeyRange;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBTransactionBackendInterface> transaction = transactionPtr;
-  if (!transaction->scheduleTask(createCallbackTask(&openCursorInternal, index,
-                                                    keyRange, direction, true,
-                                                    callbacks, transaction)))
+  if (!transaction->scheduleTask(createCallbackTask(
+          &openCursorInternal, index, keyRange, direction,
+          IDBCursorBackendInterface::IndexCursor, callbacks, transaction)))
     ec = IDBDatabaseException::NOT_ALLOWED_ERR;
 }
 
@@ -162,9 +162,9 @@ void IDBIndexBackendImpl::openKeyCursor(
   RefPtr<IDBKeyRange> keyRange = prpKeyRange;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
   RefPtr<IDBTransactionBackendInterface> transaction = transactionPtr;
-  if (!transaction->scheduleTask(createCallbackTask(&openCursorInternal, index,
-                                                    keyRange, direction, false,
-                                                    callbacks, transaction)))
+  if (!transaction->scheduleTask(createCallbackTask(
+          &openCursorInternal, index, keyRange, direction,
+          IDBCursorBackendInterface::IndexKeyCursor, callbacks, transaction)))
     ec = IDBDatabaseException::NOT_ALLOWED_ERR;
 }
 

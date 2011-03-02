@@ -624,8 +624,8 @@ void IDBObjectStoreBackendImpl::openCursorInternal(
 
   // Several files depend on this order of selects.
   String sql =
-      "SELECT id, keyString, keyDate, keyNumber, value FROM ObjectStoreData "
-      "WHERE ";
+      "SELECT id, keyString, keyDate, keyNumber, value, keyString, keyDate, "
+      "keyNumber FROM ObjectStoreData WHERE ";
   if (lowerBound)
     sql += range->lower()->lowerCursorWhereFragment(
         range->lowerWhereClauseComparisonOperator());
@@ -660,7 +660,8 @@ void IDBObjectStoreBackendImpl::openCursorInternal(
 
   RefPtr<IDBCursorBackendInterface> cursor = IDBCursorBackendImpl::create(
       objectStore->m_backingStore.get(), range, direction, query.release(),
-      true, transaction.get(), objectStore.get());
+      IDBCursorBackendInterface::ObjectStoreCursor, transaction.get(),
+      objectStore.get());
   callbacks->onSuccess(cursor.release());
 }
 

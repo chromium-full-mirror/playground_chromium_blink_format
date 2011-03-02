@@ -46,7 +46,8 @@ class WebIDBCursorImpl : public WebIDBCursor {
 
   virtual unsigned short direction() const;
   virtual WebIDBKey key() const;
-  virtual void value(WebSerializedScriptValue&, WebIDBKey&) const;
+  virtual WebIDBKey primaryKey() const;
+  virtual WebSerializedScriptValue value() const;
   virtual void update(const WebSerializedScriptValue&,
                       WebIDBCallbacks*,
                       WebExceptionCode&);

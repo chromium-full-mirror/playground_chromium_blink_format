@@ -29,6 +29,7 @@
 #if ENABLE(INDEXED_DATABASE)
 
 #include "ExceptionCode.h"
+#include "IDBKey.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
@@ -38,7 +39,6 @@ namespace WebCore {
 class IDBAny;
 class IDBCallbacks;
 class IDBCursorBackendInterface;
-class IDBKey;
 class IDBRequest;
 class IDBTransaction;
 class ScriptExecutionContext;
@@ -52,13 +52,10 @@ class IDBCursor : public RefCounted<IDBCursor> {
     PREV = 2,
     PREV_NO_DUPLICATE = 3,
   };
-  static PassRefPtr<IDBCursor> create(
-      PassRefPtr<IDBCursorBackendInterface> backend,
-      IDBRequest* request,
-      IDBTransaction* transaction) {
-    return adoptRef(new IDBCursor(backend, request, transaction));
-  }
-  ~IDBCursor();
+  static PassRefPtr<IDBCursor> create(PassRefPtr<IDBCursorBackendInterface>,
+                                      IDBRequest*,
+                                      IDBTransaction*);
+  virtual ~IDBCursor();
 
   // FIXME: Try to modify the code generator so this is unneeded.
   void continueFunction(ExceptionCode& ec) { continueFunction(0, ec); }
@@ -66,7 +63,8 @@ class IDBCursor : public RefCounted<IDBCursor> {
   // Implement the IDL
   unsigned short direction() const;
   PassRefPtr<IDBKey> key() const;
-  PassRefPtr<IDBAny> value() const;
+  PassRefPtr<IDBKey> primaryKey() const;
+  PassRefPtr<SerializedScriptValue> value() const;
   PassRefPtr<IDBRequest> update(ScriptExecutionContext*,
                                 PassRefPtr<SerializedScriptValue>,
                                 ExceptionCode&);
@@ -74,11 +72,12 @@ class IDBCursor : public RefCounted<IDBCursor> {
   PassRefPtr<IDBRequest> deleteFunction(ScriptExecutionContext*,
                                         ExceptionCode&);
 
- private:
+ protected:
   explicit IDBCursor(PassRefPtr<IDBCursorBackendInterface>,
                      IDBRequest*,
                      IDBTransaction*);
 
+ private:
   RefPtr<IDBCursorBackendInterface> m_backend;
   RefPtr<IDBRequest> m_request;
   RefPtr<IDBTransaction> m_transaction;

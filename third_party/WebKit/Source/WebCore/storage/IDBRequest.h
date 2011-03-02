@@ -68,6 +68,7 @@ class IDBRequest : public IDBCallbacks,
 
   void markEarlyDeath();
   bool resetReadyState(IDBTransaction*);
+  void setCursorType(IDBCursorBackendInterface::CursorType);
   IDBAny* source();
   void abort();
 
@@ -120,6 +121,9 @@ class IDBRequest : public IDBCallbacks,
   bool m_finished;  // Is it possible that we'll fire any more events? If not,
                     // we're finished.
   Vector<RefPtr<Event>> m_enqueuedEvents;
+
+  // Only used if the result type will be a cursor.
+  IDBCursorBackendInterface::CursorType m_cursorType;
 
   EventTargetData m_eventTargetData;
 };

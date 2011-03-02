@@ -57,16 +57,12 @@ PassRefPtr<IDBKey> IDBCursorBackendProxy::key() const {
   return m_idbCursor->key();
 }
 
-PassRefPtr<IDBAny> IDBCursorBackendProxy::value() const {
-  WebKit::WebSerializedScriptValue webScriptValue;
-  WebKit::WebIDBKey webKey;
-  m_idbCursor->value(webScriptValue, webKey);
-  if (!webScriptValue.isNull()) {
-    ASSERT(webKey.type() == WebKit::WebIDBKey::InvalidType);
-    return IDBAny::create<SerializedScriptValue>(webScriptValue);
-  }
-  ASSERT(webKey.type() != WebKit::WebIDBKey::InvalidType);
-  return IDBAny::create<IDBKey>(webKey);
+PassRefPtr<IDBKey> IDBCursorBackendProxy::primaryKey() const {
+  return m_idbCursor->primaryKey();
+}
+
+PassRefPtr<SerializedScriptValue> IDBCursorBackendProxy::value() const {
+  return m_idbCursor->value();
 }
 
 void IDBCursorBackendProxy::update(PassRefPtr<SerializedScriptValue> value,
