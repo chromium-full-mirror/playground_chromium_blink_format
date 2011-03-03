@@ -61,6 +61,9 @@ void WebProcessCreationParameters::encode(
   encoder->encode(languageCode);
   encoder->encode(textCheckerState);
   encoder->encode(defaultRequestTimeoutInterval);
+#if USE(CFURLSTORAGESESSIONS)
+  encoder->encode(uiProcessBundleIdentifier);
+#endif
 #if PLATFORM(MAC)
   encoder->encode(parentProcessName);
   encoder->encode(presenterApplicationPid);
@@ -109,6 +112,10 @@ bool WebProcessCreationParameters::decode(
     return false;
   if (!decoder->decode(parameters.defaultRequestTimeoutInterval))
     return false;
+#if USE(CFURLSTORAGESESSIONS)
+  if (!decoder->decode(parameters.uiProcessBundleIdentifier))
+    return false;
+#endif
 
 #if PLATFORM(MAC)
   if (!decoder->decode(parameters.parentProcessName))
