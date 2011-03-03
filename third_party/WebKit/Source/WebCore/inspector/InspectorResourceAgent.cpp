@@ -47,6 +47,7 @@
 #include "InspectorFrontend.h"
 #include "InspectorState.h"
 #include "InspectorValues.h"
+#include "InstrumentingAgents.h"
 #include "KURL.h"
 #include "Page.h"
 #include "ProgressTracker.h"
@@ -72,13 +73,18 @@ static const char resourceAgentEnabled[] = "resourceAgentEnabled";
 static const char extraRequestHeaders[] = "extraRequestHeaders";
 }
 
-PassRefPtr<InspectorResourceAgent> InspectorResourceAgent::restore(
-    Page* page,
-    InspectorState* state,
-    InspectorFrontend* frontend) {
-  if (state->getBoolean(ResourceAgentState::resourceAgentEnabled))
-    return create(page, state, frontend);
-  return 0;
+void InspectorResourceAgent::setFrontend(InspectorFrontend* frontend) {
+  m_frontend = frontend->network();
+}
+
+void InspectorResourceAgent::clearFrontend() {
+  m_frontend = 0;
+  disable(0);
+}
+
+void InspectorResourceAgent::restore() {
+  if (m_state->getBoolean(ResourceAgentState::resourceAgentEnabled))
+    enable();
 }
 
 bool InspectorResourceAgent::resourceContent(Frame* frame,
@@ -325,7 +331,7 @@ static void populateObjectWithFrameResources(
 }
 
 InspectorResourceAgent::~InspectorResourceAgent() {
-  m_state->setBoolean(ResourceAgentState::resourceAgentEnabled, false);
+  ASSERT(!m_instrumentingAgents->inspectorResourceAgent());
 }
 
 void InspectorResourceAgent::identifierForInitialRequest(
@@ -562,9 +568,22 @@ Frame* InspectorResourceAgent::frameForId(unsigned long frameId) {
   return 0;
 }
 
-void InspectorResourceAgent::cachedResources(ErrorString*,
-                                             RefPtr<InspectorObject>* object) {
+void InspectorResourceAgent::enable(ErrorString*,
+                                    RefPtr<InspectorObject>* object) {
+  enable();
   *object = buildObjectForFrameTree(m_page->mainFrame(), true);
+}
+
+void InspectorResourceAgent::enable() {
+  if (!m_frontend)
+    return;
+  m_state->setBoolean(ResourceAgentState::resourceAgentEnabled, true);
+  m_instrumentingAgents->setInspectorResourceAgent(this);
+}
+
+void InspectorResourceAgent::disable(ErrorString*) {
+  m_state->setBoolean(ResourceAgentState::resourceAgentEnabled, false);
+  m_instrumentingAgents->setInspectorResourceAgent(0);
 }
 
 void InspectorResourceAgent::resourceContent(ErrorString*,
@@ -586,12 +605,14 @@ void InspectorResourceAgent::resourceContent(ErrorString*,
         frame, KURL(ParsedURLString, url), content);
 }
 
-InspectorResourceAgent::InspectorResourceAgent(Page* page,
-                                               InspectorState* state,
-                                               InspectorFrontend* frontend)
-    : m_page(page), m_state(state), m_frontend(frontend->network()) {
-  m_state->setBoolean(ResourceAgentState::resourceAgentEnabled, true);
-}
+InspectorResourceAgent::InspectorResourceAgent(
+    InstrumentingAgents* instrumentingAgents,
+    Page* page,
+    InspectorState* state)
+    : m_instrumentingAgents(instrumentingAgents),
+      m_page(page),
+      m_state(state),
+      m_frontend(0) {}
 
 }  // namespace WebCore
 

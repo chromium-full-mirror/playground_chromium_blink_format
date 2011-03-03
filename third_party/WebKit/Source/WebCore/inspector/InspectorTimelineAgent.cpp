@@ -86,10 +86,8 @@ void InspectorTimelineAgent::clearFrontend() {
   m_frontend = 0;
 }
 
-void InspectorTimelineAgent::restore(InspectorState* state,
-                                     InspectorFrontend* frontend) {
-  setFrontend(frontend);
-  if (state->getBoolean(TimelineAgentState::timelineAgentEnabled)) {
+void InspectorTimelineAgent::restore() {
+  if (m_state->getBoolean(TimelineAgentState::timelineAgentEnabled)) {
     ErrorString error;
     start(&error);
   }
