@@ -541,7 +541,8 @@ bool HTMLTextFormControlElement::isPlaceholderEmpty() const {
 }
 
 bool HTMLTextFormControlElement::placeholderShouldBeVisible() const {
-  return supportsPlaceholder() && isEmptyValue() && !isPlaceholderEmpty() &&
+  return supportsPlaceholder() && isEmptyValue() && isEmptySuggestedValue() &&
+         !isPlaceholderEmpty() &&
          (document()->focusedNode() != this ||
           (renderer() &&
            renderer()->theme()->shouldShowPlaceholderWhenFocused()));
