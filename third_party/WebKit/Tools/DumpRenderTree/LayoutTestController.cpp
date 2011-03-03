@@ -1118,19 +1118,6 @@ static JSValueRef numberOfPagesCallback(JSContextRef context,
                                         pageWidthInPixels, pageHeightInPixels));
 }
 
-static JSValueRef numberOfPendingGeolocationPermissionRequestsCallback(
-    JSContextRef context,
-    JSObjectRef function,
-    JSObjectRef thisObject,
-    size_t argumentCount,
-    const JSValueRef arguments[],
-    JSValueRef* exception) {
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
-  return JSValueMakeNumber(
-      context, controller->numberOfPendingGeolocationPermissionRequests());
-}
-
 static JSValueRef pagePropertyCallback(JSContextRef context,
                                        JSObjectRef function,
                                        JSObjectRef thisObject,
@@ -3083,9 +3070,6 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"layerTreeAsText", layerTreeAsTextCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"numberOfPages", numberOfPagesCallback,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"numberOfPendingGeolocationPermissionRequests",
-       numberOfPendingGeolocationPermissionRequestsCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"markerTextForListItem", markerTextForListItemCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},

@@ -80,7 +80,6 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
                            bool ignoreClipping);
   void notifyDone();
   int numberOfPages(float pageWidthInPixels, float pageHeightInPixels);
-  int numberOfPendingGeolocationPermissionRequests();
   void overridePreference(JSStringRef key, JSStringRef value);
   int pageNumberForElementById(JSStringRef id,
                                float pageWidthInPixels,

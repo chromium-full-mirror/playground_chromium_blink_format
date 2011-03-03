@@ -61,7 +61,6 @@ class Geolocation : public RefCounted<Geolocation>
 
   ~Geolocation();
 
-  void reset();
   void disconnectFrame();
 
   void getCurrentPosition(PassRefPtr<PositionCallback>,
@@ -93,8 +92,6 @@ class Geolocation : public RefCounted<Geolocation>
   bool isDenied() const { return m_allowGeolocation == No; }
 
   Geolocation(Frame*);
-
-  Page* page() const;
 
   class GeoNotifier : public RefCounted<GeoNotifier> {
    public:

@@ -38,10 +38,12 @@ GeolocationController::GeolocationController(Page* page,
     : m_page(page), m_client(client) {}
 
 GeolocationController::~GeolocationController() {
-  ASSERT(m_observers.isEmpty());
+  if (m_client) {
+    if (!m_observers.isEmpty())
+      m_client->stopUpdating();
 
-  if (m_client)
     m_client->geolocationDestroyed();
+  }
 }
 
 void GeolocationController::addObserver(Geolocation* observer,
