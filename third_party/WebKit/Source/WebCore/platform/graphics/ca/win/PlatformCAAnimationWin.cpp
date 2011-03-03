@@ -138,10 +138,7 @@ static PlatformCAAnimation::ValueFunctionType fromCACFValueFunctionType(
 
 static RetainPtr<CACFTimingFunctionRef> toCACFTimingFunction(
     const TimingFunction* timingFunction) {
-  if (!timingFunction)
-    return RetainPtr<CACFTimingFunctionRef>(
-        AdoptCF, CACFTimingFunctionCreate(0.25f, 0.1f, 0.25f, 0.1f));
-
+  ASSERT(timingFunction);
   if (timingFunction->isCubicBezierTimingFunction()) {
     const CubicBezierTimingFunction* ctf =
         static_cast<const CubicBezierTimingFunction*>(timingFunction);

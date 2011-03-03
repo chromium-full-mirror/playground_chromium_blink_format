@@ -1856,7 +1856,7 @@ const TimingFunction* GraphicsLayerCA::timingFunctionForAnimationValue(
   if (anim->isTimingFunctionSet())
     return anim->timingFunction().get();
 
-  return 0;
+  return CubicBezierTimingFunction::defaultTimingFunction();
 }
 
 bool GraphicsLayerCA::setAnimationEndpoints(const KeyframeValueList& valueList,
