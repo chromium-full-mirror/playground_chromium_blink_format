@@ -1,6 +1,5 @@
 /*
  * Copyright (C) 2010 Google, Inc. All Rights Reserved.
- * Copyright (C) 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -59,11 +58,11 @@ using namespace HTMLNames;
 
 namespace {
 
-bool hasImpliedEndTag(ContainerNode* node) {
-  return node->hasTagName(ddTag) || node->hasTagName(dtTag) ||
-         node->hasTagName(liTag) || node->hasTagName(optionTag) ||
-         node->hasTagName(optgroupTag) || node->hasTagName(pTag) ||
-         node->hasTagName(rpTag) || node->hasTagName(rtTag);
+bool hasImpliedEndTag(Element* element) {
+  return element->hasTagName(ddTag) || element->hasTagName(dtTag) ||
+         element->hasTagName(liTag) || element->hasTagName(optionTag) ||
+         element->hasTagName(optgroupTag) || element->hasTagName(pTag) ||
+         element->hasTagName(rpTag) || element->hasTagName(rtTag);
 }
 
 bool causesFosterParenting(const QualifiedName& tagName) {
@@ -193,12 +192,6 @@ void HTMLConstructionSite::mergeAttributesFromTokenIntoElement(
 void HTMLConstructionSite::insertHTMLHtmlStartTagInBody(
     AtomicHTMLToken& token) {
   // FIXME: parse error
-
-  // Fragments do not have a root HTML element, so any additional HTML elements
-  // encountered during fragment parsing should be ignored.
-  if (m_isParsingFragment)
-    return;
-
   mergeAttributesFromTokenIntoElement(token, m_openElements.htmlElement());
 }
 
@@ -237,8 +230,8 @@ void HTMLConstructionSite::insertDoctype(AtomicHTMLToken& token) {
 
 void HTMLConstructionSite::insertComment(AtomicHTMLToken& token) {
   ASSERT(token.type() == HTMLToken::Comment);
-  attach(currentNode(),
-         Comment::create(currentNode()->document(), token.comment()));
+  attach(currentElement(),
+         Comment::create(currentElement()->document(), token.comment()));
 }
 
 void HTMLConstructionSite::insertCommentOnDocument(AtomicHTMLToken& token) {
@@ -249,13 +242,13 @@ void HTMLConstructionSite::insertCommentOnDocument(AtomicHTMLToken& token) {
 void HTMLConstructionSite::insertCommentOnHTMLHtmlElement(
     AtomicHTMLToken& token) {
   ASSERT(token.type() == HTMLToken::Comment);
-  ContainerNode* parent = m_openElements.rootNode();
+  Element* parent = m_openElements.htmlElement();
   attach(parent, Comment::create(parent->document(), token.comment()));
 }
 
 PassRefPtr<Element> HTMLConstructionSite::attachToCurrent(
     PassRefPtr<Element> child) {
-  return attach(currentNode(), child);
+  return attach(currentElement(), child);
 }
 
 void HTMLConstructionSite::insertHTMLHeadElement(AtomicHTMLToken& token) {
@@ -308,7 +301,7 @@ void HTMLConstructionSite::insertFormattingElement(AtomicHTMLToken& token) {
 
 void HTMLConstructionSite::insertScriptElement(AtomicHTMLToken& token) {
   RefPtr<HTMLScriptElement> element =
-      HTMLScriptElement::create(scriptTag, currentNode()->document(), true);
+      HTMLScriptElement::create(scriptTag, currentElement()->document(), true);
   if (m_fragmentScriptingPermission == FragmentScriptingAllowed)
     element->setAttributeMap(token.takeAtributes(),
                              m_fragmentScriptingPermission);
@@ -328,7 +321,7 @@ void HTMLConstructionSite::insertForeignElement(
 
 void HTMLConstructionSite::insertTextNode(const String& characters) {
   AttachmentSite site;
-  site.parent = currentNode();
+  site.parent = currentElement();
   site.nextChild = 0;
   if (shouldFosterParent())
     findFosterSite(site);
@@ -351,7 +344,7 @@ PassRefPtr<Element> HTMLConstructionSite::createElement(
     const AtomicString& namespaceURI) {
   QualifiedName tagName(nullAtom, token.name(), namespaceURI);
   RefPtr<Element> element =
-      currentNode()->document()->createElement(tagName, true);
+      currentElement()->document()->createElement(tagName, true);
   element->setAttributeMap(token.takeAtributes(),
                            m_fragmentScriptingPermission);
   return element.release();
@@ -364,7 +357,7 @@ PassRefPtr<Element> HTMLConstructionSite::createHTMLElement(
   // have to pass the current form element.  We should rework form association
   // to occur after construction to allow better code sharing here.
   RefPtr<Element> element = HTMLElementFactory::createHTMLElement(
-      tagName, currentNode()->document(), form(), true);
+      tagName, currentElement()->document(), form(), true);
   element->setAttributeMap(token.takeAtributes(),
                            m_fragmentScriptingPermission);
   ASSERT(element->isHTMLElement());
@@ -448,13 +441,13 @@ void HTMLConstructionSite::reconstructTheActiveFormattingElements() {
 
 void HTMLConstructionSite::generateImpliedEndTagsWithExclusion(
     const AtomicString& tagName) {
-  while (hasImpliedEndTag(currentNode()) &&
-         !currentNode()->hasLocalName(tagName))
+  while (hasImpliedEndTag(currentElement()) &&
+         !currentElement()->hasLocalName(tagName))
     m_openElements.pop();
 }
 
 void HTMLConstructionSite::generateImpliedEndTags() {
-  while (hasImpliedEndTag(currentNode()))
+  while (hasImpliedEndTag(currentElement()))
     m_openElements.pop();
 }
 
@@ -473,12 +466,12 @@ void HTMLConstructionSite::findFosterSite(AttachmentSite& site) {
     return;
   }
   // Fragment case
-  site.parent = m_openElements.rootNode();  // DocumentFragment
+  site.parent = m_openElements.bottom();  // <html> element
   site.nextChild = 0;
 }
 
 bool HTMLConstructionSite::shouldFosterParent() const {
-  return m_redirectAttachToFosterParent && currentNode()->isElementNode() &&
+  return m_redirectAttachToFosterParent &&
          causesFosterParenting(currentElement()->tagQName());
 }
 
