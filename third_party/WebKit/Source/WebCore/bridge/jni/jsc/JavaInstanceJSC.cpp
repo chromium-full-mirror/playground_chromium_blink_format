@@ -179,7 +179,7 @@ JSValue JavaInstance::invokeMethod(ExecState* exec,
 
   const JavaMethod* jMethod = static_cast<const JavaMethod*>(method);
   LOG(LiveConnect, "JavaInstance::invokeMethod call %s %s on %p",
-      UString(jMethod->name()).utf8().data(), jMethod->signature(),
+      UString(jMethod->name().impl()).utf8().data(), jMethod->signature(),
       m_instance->m_instance);
 
   Vector<jvalue> jArgs(count);

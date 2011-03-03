@@ -163,7 +163,8 @@ JSValue JavaField::valueFromInstance(ExecState* exec, const Instance* i) const {
   }
 
   LOG(LiveConnect, "JavaField::valueFromInstance getting %s = %s",
-      UString(name()).utf8().data(), jsresult.toString(exec).ascii().data());
+      UString(name().impl()).utf8().data(),
+      jsresult.toString(exec).ascii().data());
 
   return jsresult;
 }
@@ -207,7 +208,8 @@ void JavaField::setValueToInstance(ExecState* exec,
       convertValueToJValue(exec, i->rootObject(), aValue, m_JNIType, type());
 
   LOG(LiveConnect, "JavaField::setValueToInstance setting value %s to %s",
-      UString(name()).utf8().data(), aValue.toString(exec).ascii().data());
+      UString(name().impl()).utf8().data(),
+      aValue.toString(exec).ascii().data());
 
   switch (m_JNIType) {
     case array_type:
