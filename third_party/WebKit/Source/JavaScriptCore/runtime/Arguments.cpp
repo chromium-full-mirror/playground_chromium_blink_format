@@ -150,7 +150,7 @@ bool Arguments::getOwnPropertySlot(ExecState* exec,
   if (i < d->numArguments &&
       (!d->deletedArguments || !d->deletedArguments[i])) {
     if (i < d->numParameters) {
-      slot.setRegisterSlot(&d->registers[d->firstParameterIndex + i]);
+      slot.setValue(d->registers[d->firstParameterIndex + i].jsValue());
     } else
       slot.setValue(d->extraArguments[i - d->numParameters].jsValue());
     return true;
@@ -194,7 +194,7 @@ bool Arguments::getOwnPropertySlot(ExecState* exec,
   if (isArrayIndex && i < d->numArguments &&
       (!d->deletedArguments || !d->deletedArguments[i])) {
     if (i < d->numParameters) {
-      slot.setRegisterSlot(&d->registers[d->firstParameterIndex + i]);
+      slot.setValue(d->registers[d->firstParameterIndex + i].jsValue());
     } else
       slot.setValue(d->extraArguments[i - d->numParameters].jsValue());
     return true;

@@ -294,10 +294,12 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
 
     Vector<RegisterID*, 32> newVars;
     for (size_t i = 0; i < varStack.size(); ++i) {
-      if (!globalObject->hasProperty(exec, *varStack[i].first))
-        newVars.append(
-            addGlobalVar(*varStack[i].first,
-                         varStack[i].second & DeclarationStacks::IsConstant));
+      if (globalObject->symbolTableHasProperty(*varStack[i].first) ||
+          globalObject->hasProperty(exec, *varStack[i].first))
+        continue;
+      newVars.append(
+          addGlobalVar(*varStack[i].first,
+                       varStack[i].second & DeclarationStacks::IsConstant));
     }
 
     globalObject->resizeRegisters(oldSymbolTableSize, symbolTable->size());
@@ -315,7 +317,8 @@ BytecodeGenerator::BytecodeGenerator(ProgramNode* programNode,
           DontDelete);
     }
     for (size_t i = 0; i < varStack.size(); ++i) {
-      if (globalObject->hasProperty(exec, *varStack[i].first))
+      if (globalObject->symbolTableHasProperty(*varStack[i].first) ||
+          globalObject->hasProperty(exec, *varStack[i].first))
         continue;
       int attributes = DontDelete;
       if (varStack[i].second & DeclarationStacks::IsConstant)

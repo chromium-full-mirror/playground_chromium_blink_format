@@ -191,6 +191,10 @@ class JSGlobalObject : public JSVariableObject {
                             JSObject* setterFunc,
                             unsigned attributes);
 
+  // We use this in the code generator as we perform symbol table
+  // lookups prior to initializing the properties
+  bool symbolTableHasProperty(const Identifier& propertyName);
+
   // The following accessors return pristine values, even if a script
   // replaces the global object's associated property.
 
@@ -418,6 +422,12 @@ inline bool JSGlobalObject::hasOwnPropertyForWrite(
     return true;
   bool slotIsWriteable;
   return symbolTableGet(propertyName, slot, slotIsWriteable);
+}
+
+inline bool JSGlobalObject::symbolTableHasProperty(
+    const Identifier& propertyName) {
+  SymbolTableEntry entry = symbolTable().inlineGet(propertyName.impl());
+  return !entry.isNull();
 }
 
 inline JSValue Structure::prototypeForLookup(ExecState* exec) const {
