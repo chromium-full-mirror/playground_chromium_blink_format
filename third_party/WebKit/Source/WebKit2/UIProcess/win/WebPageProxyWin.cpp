@@ -110,11 +110,10 @@ String WebPageProxy::standardUserAgent(
                       (userVisibleWebKitVersionString()));
 
   if (applicationNameForUserAgent.isEmpty())
-    return makeString("Mozilla/5.0 (Windows; ", osVersion, ") AppleWebKit/",
+    return makeString("Mozilla/5.0 (", osVersion, ") AppleWebKit/",
                       webKitVersion, " (KHTML, like Gecko)");
-  return makeString("Mozilla/5.0 (Windows; ", osVersion, ") AppleWebKit/",
-                    webKitVersion, " (KHTML, like Gecko) ",
-                    applicationNameForUserAgent);
+  return makeString("Mozilla/5.0 (", osVersion, ") AppleWebKit/", webKitVersion,
+                    " (KHTML, like Gecko) ", applicationNameForUserAgent);
 }
 
 }  // namespace WebKit

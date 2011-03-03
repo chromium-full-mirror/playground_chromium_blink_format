@@ -175,15 +175,15 @@ enum {
 // See also http://developer.apple.com/internet/safari/faq.html#anchor2
 static String webkitPlatform() {
 #if PLATFORM(X11)
-  DEFINE_STATIC_LOCAL(const String, uaPlatform, (String("X11")));
+  DEFINE_STATIC_LOCAL(const String, uaPlatform, (String("X11; ")));
 #elif OS(WINDOWS)
-  DEFINE_STATIC_LOCAL(const String, uaPlatform, (String("Windows")));
+  DEFINE_STATIC_LOCAL(const String, uaPlatform, (String("")));
 #elif PLATFORM(MAC)
-  DEFINE_STATIC_LOCAL(const String, uaPlatform, (String("Macintosh")));
+  DEFINE_STATIC_LOCAL(const String, uaPlatform, (String("Macintosh; ")));
 #elif defined(GDK_WINDOWING_DIRECTFB)
-  DEFINE_STATIC_LOCAL(const String, uaPlatform, (String("DirectFB")));
+  DEFINE_STATIC_LOCAL(const String, uaPlatform, (String("DirectFB; ")));
 #else
-  DEFINE_STATIC_LOCAL(const String, uaPlatform, (String("Unknown")));
+  DEFINE_STATIC_LOCAL(const String, uaPlatform, (String("Unknown; ")));
 #endif
 
   return uaPlatform;
@@ -231,7 +231,7 @@ String webkitUserAgent() {
                   String::number(WEBKIT_USER_AGENT_MINOR_VERSION), '+')));
   DEFINE_STATIC_LOCAL(
       const String, staticUA,
-      (makeString("Mozilla/5.0 (", webkitPlatform(), "; ", webkitOSVersion(),
+      (makeString("Mozilla/5.0 (", webkitPlatform(), webkitOSVersion(),
                   ") AppleWebKit/", uaVersion) +
        makeString(" (KHTML, like Gecko) Version/5.0 Safari/", uaVersion)));
 
