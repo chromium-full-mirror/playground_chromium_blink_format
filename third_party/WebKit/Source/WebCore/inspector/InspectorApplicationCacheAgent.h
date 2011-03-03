@@ -31,6 +31,7 @@
 #if ENABLE(INSPECTOR) && ENABLE(OFFLINE_WEB_APPLICATIONS)
 
 #include "ApplicationCacheHost.h"
+#include "InspectorFrontend.h"
 #include <wtf/Noncopyable.h>
 #include <wtf/PassRefPtr.h>
 
@@ -75,7 +76,7 @@ class InspectorApplicationCacheAgent {
       const ApplicationCacheHost::ResourceInfo&);
 
   DocumentLoader* m_documentLoader;
-  InspectorFrontend* m_frontend;
+  InspectorFrontend::ApplicationCache* m_frontend;
 };
 
 }  // namespace WebCore

@@ -68,13 +68,13 @@ bool InspectorDOMStorageResource::isSameHostAndType(Frame* frame,
 
 void InspectorDOMStorageResource::bind(InspectorFrontend* frontend) {
   ASSERT(!m_frontend);
-  m_frontend = frontend;
+  m_frontend = frontend->domstorage();
 
   RefPtr<InspectorObject> jsonObject = InspectorObject::create();
   jsonObject->setString("host", m_frame->document()->securityOrigin()->host());
   jsonObject->setBoolean("isLocalStorage", m_isLocalStorage);
   jsonObject->setNumber("id", m_id);
-  frontend->addDOMStorage(jsonObject);
+  m_frontend->addDOMStorage(jsonObject);
 }
 
 void InspectorDOMStorageResource::unbind() {

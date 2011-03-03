@@ -60,7 +60,7 @@ InspectorDatabaseResource::InspectorDatabaseResource(
       m_name(name),
       m_version(version) {}
 
-void InspectorDatabaseResource::bind(InspectorFrontend* frontend) {
+void InspectorDatabaseResource::bind(InspectorFrontend::Database* frontend) {
   RefPtr<InspectorObject> jsonObject = InspectorObject::create();
   jsonObject->setNumber("id", m_id);
   jsonObject->setString("domain", m_domain);

@@ -32,6 +32,7 @@
 #define ConsoleMessage_h
 
 #include "Console.h"
+#include "InspectorFrontend.h"
 #include "ScriptState.h"
 
 #include <wtf/Forward.h>
@@ -71,8 +72,8 @@ class ConsoleMessage {
                  unsigned long identifier);
   ~ConsoleMessage();
 
-  void addToFrontend(InspectorFrontend*, InjectedScriptHost*);
-  void updateRepeatCountInConsole(InspectorFrontend* frontend);
+  void addToFrontend(InspectorFrontend::Console*, InjectedScriptHost*);
+  void updateRepeatCountInConsole(InspectorFrontend::Console*);
   void incrementCount() { ++m_repeatCount; }
   bool isEqual(ConsoleMessage* msg) const;
 

@@ -62,20 +62,20 @@ class InspectorDatabaseAgent::FrontendProvider
 
   virtual ~FrontendProvider() {}
 
-  InspectorFrontend* frontend() { return m_inspectorFrontend; }
+  InspectorFrontend::Database* frontend() { return m_inspectorFrontend; }
   void clearFrontend() { m_inspectorFrontend = 0; }
 
  private:
   FrontendProvider(InspectorFrontend* inspectorFrontend)
-      : m_inspectorFrontend(inspectorFrontend) {}
-  InspectorFrontend* m_inspectorFrontend;
+      : m_inspectorFrontend(inspectorFrontend->database()) {}
+  InspectorFrontend::Database* m_inspectorFrontend;
 };
 
 namespace {
 
 long lastTransactionId = 0;
 
-void reportTransactionFailed(InspectorFrontend* frontend,
+void reportTransactionFailed(InspectorFrontend::Database* frontend,
                              long transactionId,
                              SQLError* error) {
   if (!frontend)
@@ -278,7 +278,7 @@ void InspectorDatabaseAgent::setFrontend(InspectorFrontend* frontend) {
   DatabaseResourcesMap::iterator databasesEnd = m_resources.end();
   for (DatabaseResourcesMap::iterator it = m_resources.begin();
        it != databasesEnd; ++it)
-    it->second->bind(frontend);
+    it->second->bind(m_frontendProvider->frontend());
 }
 
 void InspectorDatabaseAgent::clearFrontend() {

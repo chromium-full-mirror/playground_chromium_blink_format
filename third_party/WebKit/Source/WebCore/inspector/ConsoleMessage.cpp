@@ -93,7 +93,7 @@ ConsoleMessage::ConsoleMessage(MessageSource s,
 
 ConsoleMessage::~ConsoleMessage() {}
 
-void ConsoleMessage::addToFrontend(InspectorFrontend* frontend,
+void ConsoleMessage::addToFrontend(InspectorFrontend::Console* frontend,
                                    InjectedScriptHost* injectedScriptHost) {
   RefPtr<InspectorObject> jsonObj = InspectorObject::create();
   jsonObj->setNumber("source", static_cast<int>(m_source));
@@ -127,7 +127,8 @@ void ConsoleMessage::addToFrontend(InspectorFrontend* frontend,
   frontend->addConsoleMessage(jsonObj);
 }
 
-void ConsoleMessage::updateRepeatCountInConsole(InspectorFrontend* frontend) {
+void ConsoleMessage::updateRepeatCountInConsole(
+    InspectorFrontend::Console* frontend) {
   frontend->updateConsoleMessageRepeatCount(m_repeatCount);
 }
 

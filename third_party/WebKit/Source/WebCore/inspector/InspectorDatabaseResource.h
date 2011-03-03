@@ -32,6 +32,7 @@
 #define InspectorDatabaseResource_h
 
 #if ENABLE(DATABASE)
+#include "InspectorFrontend.h"
 #include "PlatformString.h"
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
@@ -49,7 +50,7 @@ class InspectorDatabaseResource : public RefCounted<InspectorDatabaseResource> {
       const String& name,
       const String& version);
 
-  void bind(InspectorFrontend* frontend);
+  void bind(InspectorFrontend::Database*);
   Database* database() { return m_database.get(); }
   long id() const { return m_id; }
 
