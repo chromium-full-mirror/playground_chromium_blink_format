@@ -117,7 +117,7 @@ VisitedLinkStrategy* WebPlatformStrategies::createVisitedLinkStrategy() {
 // CookiesStrategy
 
 void WebPlatformStrategies::notifyCookiesChanged() {
-  WebCookieManager::shared().dispatchDidModifyCookies();
+  WebCookieManager::shared().dispatchCookiesDidChange();
 }
 
 // PluginStrategy

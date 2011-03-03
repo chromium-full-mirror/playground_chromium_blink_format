@@ -47,7 +47,7 @@ class WebCookieManager {
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
 
-  void dispatchDidModifyCookies();
+  void dispatchCookiesDidChange();
 
  private:
   WebCookieManager();
@@ -55,6 +55,9 @@ class WebCookieManager {
   void getHostnamesWithCookies(uint64_t callbackID);
   void deleteCookiesForHostname(const String&);
   void deleteAllCookies();
+
+  void startObservingCookieChanges();
+  void stopObservingCookieChanges();
 
   void didReceiveWebCookieManagerMessage(CoreIPC::Connection*,
                                          CoreIPC::MessageID,
