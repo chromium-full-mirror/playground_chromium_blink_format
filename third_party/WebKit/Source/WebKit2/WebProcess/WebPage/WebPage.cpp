@@ -91,6 +91,7 @@
 #include <WebCore/RenderView.h>
 #include <WebCore/ReplaceSelectionCommand.h>
 #include <WebCore/ResourceRequest.h>
+#include <WebCore/SerializedScriptValue.h>
 #include <WebCore/Settings.h>
 #include <WebCore/SharedBuffer.h>
 #include <WebCore/SubstituteData.h>
@@ -1207,18 +1208,26 @@ void WebPage::runJavaScriptInMainFrame(const String& script,
   // on don't
   // disappear during script execution.
 
-  JSLock lock(SilenceAssertionsOnly);
-  JSValue resultValue =
-      m_mainFrame->coreFrame()->script()->executeScript(script, true).jsValue();
-  String resultString;
-  if (resultValue)
-    resultString = ustringToString(
-        resultValue.toString(m_mainFrame->coreFrame()
-                                 ->script()
-                                 ->globalObject(mainThreadNormalWorld())
-                                 ->globalExec()));
+  CoreIPC::DataReference dataReference;
 
-  send(Messages::WebPageProxy::StringCallback(resultString, callbackID));
+  JSLock lock(SilenceAssertionsOnly);
+  if (JSValue resultValue = m_mainFrame->coreFrame()
+                                ->script()
+                                ->executeScript(script, true)
+                                .jsValue()) {
+    if (RefPtr<SerializedScriptValue> serializedResultValue =
+            SerializedScriptValue::create(
+                m_mainFrame->coreFrame()
+                    ->script()
+                    ->globalObject(mainThreadNormalWorld())
+                    ->globalExec(),
+                resultValue))
+      dataReference =
+          CoreIPC::DataReference(serializedResultValue->data().data(),
+                                 serializedResultValue->data().size());
+  }
+
+  send(Messages::WebPageProxy::ScriptValueCallback(dataReference, callbackID));
 }
 
 void WebPage::getContentsAsString(uint64_t callbackID) {
