@@ -100,8 +100,8 @@ class CubicBezierTimingFunction : public TimingFunction {
   double y2() const { return m_y2; }
 
   static const CubicBezierTimingFunction* defaultTimingFunction() {
-    DEFINE_STATIC_LOCAL(const CubicBezierTimingFunction, dtf, ());
-    return &dtf;
+    static const CubicBezierTimingFunction* dtf = create().leakRef();
+    return dtf;
   }
 
  private:
