@@ -254,6 +254,33 @@ static JSValueRef contextClickCallback(JSContextRef context,
   return valueRef;
 }
 
+static gboolean sendClick(gpointer) {
+  GdkEvent* pressEvent = gdk_event_new(GDK_BUTTON_PRESS);
+
+  if (!prepareMouseButtonEvent(pressEvent, 1, 0)) {
+    gdk_event_free(pressEvent);
+    return FALSE;
+  }
+
+  GdkEvent* releaseEvent = gdk_event_copy(pressEvent);
+  dispatchEvent(pressEvent);
+  releaseEvent->type = GDK_BUTTON_RELEASE;
+  dispatchEvent(releaseEvent);
+
+  return FALSE;
+}
+
+static JSValueRef scheduleAsynchronousClickCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  g_idle_add(sendClick, 0);
+  return JSValueMakeUndefined(context);
+}
+
 static void updateClickCount(int button) {
   if (lastClickPositionX != lastMousePositionX ||
       lastClickPositionY != lastMousePositionY || lastClickButton != button ||
@@ -886,6 +913,8 @@ static JSStaticFunction staticFunctions[] = {
     {"zoomPageIn", zoomPageInCallback,
      kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
     {"zoomPageOut", zoomPageOutCallback,
+     kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+    {"scheduleAsynchronousClick", scheduleAsynchronousClickCallback,
      kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
     {0, 0, 0}};
 
