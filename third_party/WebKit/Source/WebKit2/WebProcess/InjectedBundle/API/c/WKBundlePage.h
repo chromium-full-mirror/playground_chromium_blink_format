@@ -202,15 +202,20 @@ struct WKBundlePageLoaderClient {
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 
+enum { WKBundlePagePolicyActionPassThrough, WKBundlePagePolicyActionUse };
+typedef uint32_t WKBundlePagePolicyAction;
+
 // Policy Client
-typedef void (*WKBundlePageDecidePolicyForNavigationActionCallback)(
+typedef WKBundlePagePolicyAction (
+    *WKBundlePageDecidePolicyForNavigationActionCallback)(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
     WKBundleNavigationActionRef navigationAction,
     WKURLRequestRef request,
     WKTypeRef* userData,
     const void* clientInfo);
-typedef void (*WKBundlePageDecidePolicyForNewWindowActionCallback)(
+typedef WKBundlePagePolicyAction (
+    *WKBundlePageDecidePolicyForNewWindowActionCallback)(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
     WKBundleNavigationActionRef navigationAction,
@@ -218,7 +223,7 @@ typedef void (*WKBundlePageDecidePolicyForNewWindowActionCallback)(
     WKStringRef frameName,
     WKTypeRef* userData,
     const void* clientInfo);
-typedef void (*WKBundlePageDecidePolicyForMIMETypeCallback)(
+typedef WKBundlePagePolicyAction (*WKBundlePageDecidePolicyForMIMETypeCallback)(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
     WKStringRef MIMEType,
