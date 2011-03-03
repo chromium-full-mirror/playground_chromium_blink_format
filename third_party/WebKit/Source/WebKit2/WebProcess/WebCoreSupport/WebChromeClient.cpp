@@ -371,8 +371,8 @@ bool WebChromeClient::shouldInterruptJavaScript() {
   return false;
 }
 
-bool WebChromeClient::tabsToLinks() const {
-  return m_page->tabsToLinks();
+KeyboardUIMode WebChromeClient::keyboardUIMode() {
+  return m_page->keyboardUIMode();
 }
 
 IntRect WebChromeClient::windowResizerRect() const {

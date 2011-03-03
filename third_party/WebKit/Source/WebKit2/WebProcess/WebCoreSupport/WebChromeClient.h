@@ -112,7 +112,8 @@ class WebChromeClient : public WebCore::ChromeClient {
                                    String& result);
   virtual void setStatusbarText(const String&);
   virtual bool shouldInterruptJavaScript();
-  virtual bool tabsToLinks() const;
+
+  virtual WebCore::KeyboardUIMode keyboardUIMode();
 
   virtual WebCore::IntRect windowResizerRect() const;
 

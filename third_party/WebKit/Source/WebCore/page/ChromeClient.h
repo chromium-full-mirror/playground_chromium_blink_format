@@ -144,7 +144,7 @@ class ChromeClient {
                                    String& result) = 0;
   virtual void setStatusbarText(const String&) = 0;
   virtual bool shouldInterruptJavaScript() = 0;
-  virtual bool tabsToLinks() const = 0;
+  virtual KeyboardUIMode keyboardUIMode() = 0;
 
 #if ENABLE(REGISTER_PROTOCOL_HANDLER)
   virtual void registerProtocolHandler(const String& scheme,
@@ -318,8 +318,6 @@ class ChromeClient {
 #endif
 
 #if PLATFORM(MAC)
-  virtual KeyboardUIMode keyboardUIMode() { return KeyboardAccessDefault; }
-
   virtual NSResponder* firstResponder() { return 0; }
   virtual void makeFirstResponder(NSResponder*) {}
 

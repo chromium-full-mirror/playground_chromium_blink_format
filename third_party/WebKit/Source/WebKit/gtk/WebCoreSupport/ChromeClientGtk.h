@@ -25,6 +25,7 @@
 #include "KURL.h"
 #include "PopupMenu.h"
 #include "SearchPopupMenu.h"
+#include "WebCoreKeyboardUIMode.h"
 
 typedef struct _WebKitWebView WebKitWebView;
 
@@ -101,7 +102,7 @@ class ChromeClient : public WebCore::ChromeClient {
                                    WTF::String& result);
   virtual void setStatusbarText(const WTF::String&);
   virtual bool shouldInterruptJavaScript();
-  virtual bool tabsToLinks() const;
+  virtual WebCore::KeyboardUIMode keyboardUIMode();
 
   virtual WebCore::IntRect windowResizerRect() const;
 

@@ -32,6 +32,7 @@
 #include "ChromeClient.h"
 #include "FocusDirection.h"
 #include "IntRect.h"
+#include "WebCoreKeyboardUIMode.h"
 #include "WebView.h"
 
 namespace WebCore {
@@ -103,7 +104,7 @@ class ChromeClientWx : public ChromeClient {
   virtual void setStatusbarText(const String&);
   virtual bool shouldInterruptJavaScript();
 
-  virtual bool tabsToLinks() const;
+  virtual WebCore::KeyboardUIMode keyboardUIMode();
 
   virtual IntRect windowResizerRect() const;
   virtual void scrollBackingStore(int dx,

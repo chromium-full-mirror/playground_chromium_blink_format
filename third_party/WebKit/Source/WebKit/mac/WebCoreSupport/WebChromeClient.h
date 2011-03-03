@@ -100,8 +100,6 @@ class WebChromeClient : public WebCore::ChromeClient {
                                    WTF::String& result);
   virtual bool shouldInterruptJavaScript();
 
-  virtual bool tabsToLinks() const;
-
   virtual WebCore::IntRect windowResizerRect() const;
 
   virtual void invalidateWindow(const WebCore::IntRect&, bool);

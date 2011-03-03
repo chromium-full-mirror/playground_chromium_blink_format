@@ -26,6 +26,7 @@
 #define ChromeClientWinCE_h
 
 #include "ChromeClient.h"
+#include "WebCoreKeyboardUIMode.h"
 
 class WebView;
 
@@ -101,7 +102,7 @@ class ChromeClientWinCE : public WebCore::ChromeClient {
                                    WTF::String& result);
   virtual void setStatusbarText(const WTF::String&);
   virtual bool shouldInterruptJavaScript();
-  virtual bool tabsToLinks() const;
+  virtual WebCore::KeyboardUIMode keyboardUIMode();
 
   virtual WebCore::IntRect windowResizerRect() const;
 

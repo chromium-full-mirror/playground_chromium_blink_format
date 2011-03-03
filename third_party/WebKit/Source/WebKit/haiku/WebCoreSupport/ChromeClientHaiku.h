@@ -33,6 +33,7 @@
 #include "ChromeClient.h"
 #include "FloatRect.h"
 #include "RefCounted.h"
+#include "WebCoreKeyboardUIMode.h"
 
 namespace WebCore {
 
@@ -116,7 +117,7 @@ class ChromeClientHaiku : public ChromeClient {
   virtual bool shouldInterruptJavaScript();
 
   virtual void setStatusbarText(const WTF::String&);
-  virtual bool tabsToLinks() const;
+  virtual WebCore::KeyboardUIMode keyboardUIMode();
   virtual IntRect windowResizerRect() const;
 
   virtual void invalidateWindow(const IntRect&, bool);

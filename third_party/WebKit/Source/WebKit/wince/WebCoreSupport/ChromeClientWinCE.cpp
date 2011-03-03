@@ -195,8 +195,8 @@ bool ChromeClientWinCE::shouldInterruptJavaScript() {
   return false;
 }
 
-bool ChromeClientWinCE::tabsToLinks() const {
-  return true;
+KeyboardUIMode ChromeClientWinCE::keyboardUIMode() {
+  return KeyboardAccessTabsToLinks;
 }
 
 IntRect ChromeClientWinCE::windowResizerRect() const {

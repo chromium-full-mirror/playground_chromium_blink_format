@@ -229,8 +229,8 @@ bool ChromeClientHaiku::shouldInterruptJavaScript() {
   return false;
 }
 
-bool ChromeClientHaiku::tabsToLinks() const {
-  return false;
+KeyboardUIMode ChromeClientHaiku::keyboardUIMode() {
+  return KeyboardAccessDefault;
 }
 
 IntRect ChromeClientHaiku::windowResizerRect() const {

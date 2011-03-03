@@ -281,8 +281,8 @@ bool ChromeClientEfl::shouldInterruptJavaScript() {
   return ewk_view_should_interrupt_javascript(m_view);
 }
 
-bool ChromeClientEfl::tabsToLinks() const {
-  return true;
+KeyboardUIMode ChromeClientEfl::keyboardUIMode() {
+  return KeyboardAccessTabsToLinks;
 }
 
 IntRect ChromeClientEfl::windowResizerRect() const {
