@@ -107,8 +107,6 @@ class IDBIndexBackendImpl : public IDBIndexBackendInterface {
                       const String& keyPath,
                       bool unique);
 
-  SQLiteDatabase& sqliteDatabase() const;
-
   static void openCursorInternal(ScriptExecutionContext*,
                                  PassRefPtr<IDBIndexBackendImpl>,
                                  PassRefPtr<IDBKeyRange>,
