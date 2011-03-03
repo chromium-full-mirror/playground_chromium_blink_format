@@ -225,7 +225,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
                                                   float duration) const;
 
   // Returns the media volume slider container's offset from the mute button.
-  virtual IntPoint volumeSliderOffsetFromMuteButton(Node*,
+  virtual IntPoint volumeSliderOffsetFromMuteButton(RenderBox*,
                                                     const IntSize&) const;
 #endif
 

@@ -470,7 +470,7 @@ void MediaControls::updateVolumeSliderContainer(bool visible) {
         m_mediaElement->document()
             ->page()
             ->theme()
-            ->volumeSliderOffsetFromMuteButton(m_muteButton->renderer()->node(),
+            ->volumeSliderOffsetFromMuteButton(m_muteButton->renderBox(),
                                                IntSize(width, height));
     int x = offset.x() + m_muteButton->renderBox()->offsetLeft();
     int y = offset.y() + m_muteButton->renderBox()->offsetTop();
