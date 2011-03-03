@@ -296,6 +296,8 @@ CFStringRef WKCopyFoundationCacheDirectory(void);
 
 typedef const struct __CFURLStorageSession* CFURLStorageSessionRef;
 CFURLStorageSessionRef WKCreatePrivateStorageSession(CFStringRef);
+NSURLRequest* WKCopyRequestWithStorageSession(CFURLStorageSessionRef,
+                                              NSURLRequest*);
 
 void WKSetVisibleApplicationName(CFStringRef);
 

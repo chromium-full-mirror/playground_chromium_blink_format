@@ -394,6 +394,10 @@ static CFURLRequestRef makeFinalRequest(const ResourceRequest& request,
   CFMutableURLRequestRef newRequest = CFURLRequestCreateMutableCopy(
       kCFAllocatorDefault, request.cfURLRequest());
 
+  if (CFURLStorageSessionRef storageSession =
+          ResourceHandle::privateBrowsingStorageSession())
+    wkSetRequestStorageSession(storageSession, newRequest);
+
   if (!shouldContentSniff)
     wkSetCFURLRequestShouldContentSniff(newRequest, false);
 
@@ -594,6 +598,9 @@ void ResourceHandle::willSendRequest(ResourceRequest& request,
   request.removeCredentials();
   if (!protocolHostAndPortAreEqual(request.url(), redirectResponse.url()))
     request.clearHTTPAuthorization();
+
+  if (CFURLStorageSessionRef storageSession = privateBrowsingStorageSession())
+    request.setStorageSession(storageSession);
 
   client()->willSendRequest(this, request, redirectResponse);
 }

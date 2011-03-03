@@ -40,6 +40,10 @@ class NSURLRequest;
 #endif
 #endif
 
+#if USE(CFURLSTORAGESESSIONS)
+typedef const struct __CFURLStorageSession* CFURLStorageSessionRef;
+#endif
+
 namespace WebCore {
 
 class ResourceRequest : public ResourceRequestBase {
@@ -71,6 +75,10 @@ class ResourceRequest : public ResourceRequestBase {
 
   void applyWebArchiveHackForMail();
   NSURLRequest* nsURLRequest() const;
+#endif
+
+#if USE(CFURLSTORAGESESSIONS)
+  void setStorageSession(CFURLStorageSessionRef);
 #endif
 
  private:
