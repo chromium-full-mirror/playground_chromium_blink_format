@@ -257,10 +257,10 @@ inline void Arguments::copyRegisters() {
 // This JSActivation function is defined here so it can get at
 // Arguments::setRegisters.
 inline void JSActivation::copyRegisters() {
-  ASSERT(!d()->registerArray);
+  ASSERT(!m_registerArray);
 
-  size_t numParametersMinusThis = d()->functionExecutable->parameterCount();
-  size_t numVars = d()->functionExecutable->capturedVariableCount();
+  size_t numParametersMinusThis = m_functionExecutable->parameterCount();
+  size_t numVars = m_functionExecutable->capturedVariableCount();
   size_t numLocals = numVars + numParametersMinusThis;
 
   if (!numLocals)
@@ -271,7 +271,7 @@ inline void JSActivation::copyRegisters() {
   size_t registerArraySize = numLocals + RegisterFile::CallFrameHeaderSize;
 
   OwnArrayPtr<Register> registerArray =
-      copyRegisterArray(d()->registers - registerOffset, registerArraySize);
+      copyRegisterArray(m_registers - registerOffset, registerArraySize);
   Register* registers = registerArray.get() + registerOffset;
   setRegisters(registers, registerArray.release());
 }

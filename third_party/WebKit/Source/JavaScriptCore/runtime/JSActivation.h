@@ -84,23 +84,6 @@ class JSActivation : public JSVariableObject {
       JSVariableObject::StructureFlags;
 
  private:
-  struct JSActivationData : public JSVariableObjectData {
-    JSActivationData(NonNullPassRefPtr<FunctionExecutable> _functionExecutable,
-                     Register* registers)
-        : JSVariableObjectData(_functionExecutable->symbolTable(), registers),
-          functionExecutable(_functionExecutable) {
-      // We have to manually ref and deref the symbol table as
-      // JSVariableObjectData
-      // doesn't know about SharedSymbolTable
-      functionExecutable->symbolTable()->ref();
-    }
-    ~JSActivationData() {
-      static_cast<SharedSymbolTable*>(symbolTable)->deref();
-    }
-
-    RefPtr<FunctionExecutable> functionExecutable;
-  };
-
   bool symbolTableGet(const Identifier&, PropertySlot&);
   bool symbolTableGet(const Identifier&, PropertyDescriptor&);
   bool symbolTableGet(const Identifier&, PropertySlot&, bool& slotIsWriteable);
@@ -112,9 +95,7 @@ class JSActivation : public JSVariableObject {
   static JSValue argumentsGetter(ExecState*, JSValue, const Identifier&);
   NEVER_INLINE PropertySlot::GetValueFunc getArgumentsGetter();
 
-  JSActivationData* d() const {
-    return static_cast<JSActivationData*>(JSVariableObject::d);
-  }
+  RefPtr<FunctionExecutable> m_functionExecutable;
 };
 
 JSActivation* asActivation(JSValue);
