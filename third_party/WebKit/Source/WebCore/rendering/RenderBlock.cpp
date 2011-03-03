@@ -4179,8 +4179,10 @@ void RenderBlock::clearFloats() {
   // method.
   if (avoidsFloats() || isRoot() || isRenderView() ||
       isFloatingOrPositioned() || isTableCell()) {
-    if (m_floatingObjects)
+    if (m_floatingObjects) {
+      deleteAllValues(*m_floatingObjects);
       m_floatingObjects->clear();
+    }
     return;
   }
 
