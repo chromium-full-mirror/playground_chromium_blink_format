@@ -965,9 +965,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   const AtomicString& hyphenationString() const {
     return rareInheritedData->hyphenationString;
   }
-  const AtomicString& hyphenationLocale() const {
-    return rareInheritedData->hyphenationLocale;
-  }
+  const AtomicString& locale() const { return rareInheritedData->locale; }
   EBorderFit borderFit() const {
     return static_cast<EBorderFit>(rareNonInheritedData->m_borderFit);
   }
@@ -1624,8 +1622,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setHyphenationString(const AtomicString& h) {
     SET_VAR(rareInheritedData, hyphenationString, h);
   }
-  void setHyphenationLocale(const AtomicString& h) {
-    SET_VAR(rareInheritedData, hyphenationLocale, h);
+  void setLocale(const AtomicString& locale) {
+    SET_VAR(rareInheritedData, locale, locale);
   }
   void setBorderFit(EBorderFit b) {
     SET_VAR(rareNonInheritedData, m_borderFit, b);
@@ -1995,7 +1993,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static ESpeak initialSpeak() { return SpeakNormal; }
   static Hyphens initialHyphens() { return HyphensManual; }
   static const AtomicString& initialHyphenationString() { return nullAtom; }
-  static const AtomicString& initialHyphenationLocale() { return nullAtom; }
+  static const AtomicString& initialLocale() { return nullAtom; }
   static EBorderFit initialBorderFit() { return BorderFitBorder; }
   static EResize initialResize() { return RESIZE_NONE; }
   static ControlPart initialAppearance() { return NoControlPart; }

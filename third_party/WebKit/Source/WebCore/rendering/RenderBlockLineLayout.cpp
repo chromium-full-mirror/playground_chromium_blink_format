@@ -2008,7 +2008,7 @@ InlineIterator RenderBlock::findNextLineBreak(
       const Font& f = style->font();
       bool isFixedPitch = f.isFixedPitch();
       bool canHyphenate = style->hyphens() == HyphensAuto &&
-                          WebCore::canHyphenate(style->hyphenationLocale());
+                          WebCore::canHyphenate(style->locale());
 
       int lastSpace = pos;
       float wordSpacing = o->style()->wordSpacing();
@@ -2168,7 +2168,7 @@ InlineIterator RenderBlock::findNextLineBreak(
             }
             if (lineWasTooWide || w + tmpW > width) {
               if (canHyphenate && w + tmpW > width) {
-                tryHyphenating(t, f, style->hyphenationLocale(), lastSpace, pos,
+                tryHyphenating(t, f, style->locale(), lastSpace, pos,
                                w + tmpW - additionalTmpW, width, isFixedPitch,
                                collapseWhiteSpace, lastSpaceWordSpacing, lBreak,
                                nextBreakable, hyphenated);
@@ -2310,7 +2310,7 @@ InlineIterator RenderBlock::findNextLineBreak(
       tmpW += inlineLogicalWidth(o, !appliedStartWidth, true);
 
       if (canHyphenate && w + tmpW > width) {
-        tryHyphenating(t, f, style->hyphenationLocale(), lastSpace, pos,
+        tryHyphenating(t, f, style->locale(), lastSpace, pos,
                        w + tmpW - additionalTmpW, width, isFixedPitch,
                        collapseWhiteSpace, lastSpaceWordSpacing, lBreak,
                        nextBreakable, hyphenated);

@@ -418,8 +418,7 @@ StyleDifference RenderStyle::diff(
         rareInheritedData->hyphens != other->rareInheritedData->hyphens ||
         rareInheritedData->hyphenationString !=
             other->rareInheritedData->hyphenationString ||
-        rareInheritedData->hyphenationLocale !=
-            other->rareInheritedData->hyphenationLocale ||
+        rareInheritedData->locale != other->rareInheritedData->locale ||
         rareInheritedData->textEmphasisMark !=
             other->rareInheritedData->textEmphasisMark ||
         rareInheritedData->textEmphasisPosition !=
