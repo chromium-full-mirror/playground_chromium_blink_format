@@ -214,7 +214,7 @@ class RenderThemeWin : public RenderTheme {
   virtual bool paintMediaVolumeSliderThumb(RenderObject*,
                                            const PaintInfo&,
                                            const IntRect&);
-  virtual IntPoint volumeSliderOffsetFromMuteButton(Node*,
+  virtual IntPoint volumeSliderOffsetFromMuteButton(RenderBox*,
                                                     const IntSize&) const;
 #endif
 
