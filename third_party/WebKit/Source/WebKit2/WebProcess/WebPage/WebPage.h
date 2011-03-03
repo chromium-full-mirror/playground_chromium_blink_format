@@ -425,7 +425,16 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void didChangeScrollOffsetForMainFrame();
 
+  bool canRunBeforeUnloadConfirmPanel() const {
+    return m_canRunBeforeUnloadConfirmPanel;
+  }
+  void setCanRunBeforeUnloadConfirmPanel(bool canRunBeforeUnloadConfirmPanel) {
+    m_canRunBeforeUnloadConfirmPanel = canRunBeforeUnloadConfirmPanel;
+  }
+
   bool canRunModal() const { return m_canRunModal; }
+  void setCanRunModal(bool canRunModal) { m_canRunModal = canRunModal; }
+
   void runModal();
 
   void setMemoryCacheMessagesEnabled(bool);
@@ -657,6 +666,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   SandboxExtensionTracker m_sandboxExtensionTracker;
   uint64_t m_pageID;
+
+  bool m_canRunBeforeUnloadConfirmPanel;
 
   bool m_canRunModal;
   bool m_isRunningModal;

@@ -159,6 +159,8 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
       m_findController(this),
       m_geolocationPermissionRequestManager(this),
       m_pageID(pageID),
+      m_canRunBeforeUnloadConfirmPanel(
+          parameters.canRunBeforeUnloadConfirmPanel),
       m_canRunModal(parameters.canRunModal),
       m_isRunningModal(false),
       m_cachedMainFrameIsPinnedToLeftSide(false),

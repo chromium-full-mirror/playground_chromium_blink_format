@@ -49,6 +49,8 @@ void WebPageCreationParameters::encode(
   encoder->encode(userAgent);
   encoder->encode(sessionState);
   encoder->encode(highestUsedBackForwardItemID);
+  encoder->encode(canRunBeforeUnloadConfirmPanel);
+  encoder->encode(canRunModal);
 
 #if PLATFORM(MAC)
   encoder->encode(isSmartInsertDeleteEnabled);
@@ -92,6 +94,10 @@ bool WebPageCreationParameters::decode(CoreIPC::ArgumentDecoder* decoder,
   if (!decoder->decode(parameters.sessionState))
     return false;
   if (!decoder->decode(parameters.highestUsedBackForwardItemID))
+    return false;
+  if (!decoder->decode(parameters.canRunBeforeUnloadConfirmPanel))
+    return false;
+  if (!decoder->decode(parameters.canRunModal))
     return false;
 
 #if PLATFORM(MAC)
