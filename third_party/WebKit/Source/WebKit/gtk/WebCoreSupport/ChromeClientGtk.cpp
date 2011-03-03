@@ -582,12 +582,10 @@ void ChromeClient::exceededDatabaseQuota(Frame* frame,
                                       defaultQuota);
 
   WebKitWebFrame* webFrame = kit(frame);
-  WebKitWebView* webView = getViewFromFrame(webFrame);
-
   WebKitSecurityOrigin* origin = webkit_web_frame_get_security_origin(webFrame);
   WebKitWebDatabase* webDatabase = webkit_security_origin_get_web_database(
       origin, databaseName.utf8().data());
-  g_signal_emit_by_name(webView, "database-quota-exceeded", webFrame,
+  g_signal_emit_by_name(m_webView, "database-quota-exceeded", webFrame,
                         webDatabase);
 }
 #endif
@@ -609,7 +607,7 @@ void ChromeClient::runOpenPanel(Frame*,
 
   GtkWidget* dialog = gtk_file_chooser_dialog_new(
       _("Upload File"),
-      GTK_WINDOW(gtk_widget_get_toplevel(GTK_WIDGET(platformPageClient()))),
+      GTK_WINDOW(gtk_widget_get_toplevel(GTK_WIDGET(m_webView))),
       GTK_FILE_CHOOSER_ACTION_OPEN, GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
       GTK_STOCK_OPEN, GTK_RESPONSE_ACCEPT, NULL);
 
@@ -659,13 +657,11 @@ void ChromeClient::requestGeolocationPermissionForFrame(
     Frame* frame,
     Geolocation* geolocation) {
   WebKitWebFrame* webFrame = kit(frame);
-  WebKitWebView* webView = getViewFromFrame(webFrame);
-
   GRefPtr<WebKitGeolocationPolicyDecision> policyDecision(
       adoptGRef(webkit_geolocation_policy_decision_new(webFrame, geolocation)));
 
   gboolean isHandled = FALSE;
-  g_signal_emit_by_name(webView, "geolocation-policy-decision-requested",
+  g_signal_emit_by_name(m_webView, "geolocation-policy-decision-requested",
                         webFrame, policyDecision.get(), &isHandled);
   if (!isHandled)
     webkit_geolocation_policy_deny(policyDecision.get());
@@ -674,10 +670,8 @@ void ChromeClient::requestGeolocationPermissionForFrame(
 void ChromeClient::cancelGeolocationPermissionRequestForFrame(
     WebCore::Frame* frame,
     WebCore::Geolocation*) {
-  WebKitWebFrame* webFrame = kit(frame);
-  WebKitWebView* webView = getViewFromFrame(webFrame);
-  g_signal_emit_by_name(webView, "geolocation-policy-decision-cancelled",
-                        webFrame);
+  g_signal_emit_by_name(m_webView, "geolocation-policy-decision-cancelled",
+                        kit(frame));
 }
 
 bool ChromeClient::selectItemWritingDirectionIsNatural() {
@@ -705,17 +699,11 @@ bool ChromeClient::supportsFullscreenForNode(const Node* node) {
 }
 
 void ChromeClient::enterFullscreenForNode(Node* node) {
-  WebCore::Frame* frame = node->document()->frame();
-  WebKitWebFrame* webFrame = kit(frame);
-  WebKitWebView* webView = getViewFromFrame(webFrame);
-  webViewEnterFullscreen(webView, node);
+  webViewEnterFullscreen(m_webView, node);
 }
 
 void ChromeClient::exitFullscreenForNode(Node* node) {
-  WebCore::Frame* frame = node->document()->frame();
-  WebKitWebFrame* webFrame = kit(frame);
-  WebKitWebView* webView = getViewFromFrame(webFrame);
-  webViewExitFullscreen(webView);
+  webViewExitFullscreen(m_webView);
 }
 #endif
 
