@@ -68,7 +68,7 @@ class JSActivation : public JSVariableObject {
   virtual JSObject* toThisObject(ExecState*) const;
   virtual JSValue toStrictThisObject(ExecState*) const;
 
-  void copyRegisters();
+  void copyRegisters(JSGlobalData&);
 
   static const ClassInfo s_info;
 
@@ -87,8 +87,9 @@ class JSActivation : public JSVariableObject {
   bool symbolTableGet(const Identifier&, PropertySlot&);
   bool symbolTableGet(const Identifier&, PropertyDescriptor&);
   bool symbolTableGet(const Identifier&, PropertySlot&, bool& slotIsWriteable);
-  bool symbolTablePut(const Identifier&, JSValue);
-  bool symbolTablePutWithAttributes(const Identifier&,
+  bool symbolTablePut(JSGlobalData&, const Identifier&, JSValue);
+  bool symbolTablePutWithAttributes(JSGlobalData&,
+                                    const Identifier&,
                                     JSValue,
                                     unsigned attributes);
 

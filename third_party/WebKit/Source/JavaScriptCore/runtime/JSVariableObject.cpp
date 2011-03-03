@@ -64,7 +64,7 @@ bool JSVariableObject::symbolTableGet(const Identifier& propertyName,
                                       PropertyDescriptor& descriptor) {
   SymbolTableEntry entry = symbolTable().inlineGet(propertyName.impl());
   if (!entry.isNull()) {
-    descriptor.setDescriptor(registerAt(entry.getIndex()).jsValue(),
+    descriptor.setDescriptor(registerAt(entry.getIndex()).get(),
                              entry.getAttributes() | DontDelete);
     return true;
   }

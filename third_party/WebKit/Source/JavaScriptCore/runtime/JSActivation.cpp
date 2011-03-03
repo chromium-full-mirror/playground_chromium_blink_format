@@ -61,19 +61,19 @@ void JSActivation::markChildren(MarkStack& markStack) {
   Base::markChildren(markStack);
 
   // No need to mark our registers if they're still in the RegisterFile.
-  Register* registerArray = m_registerArray.get();
+  WriteBarrier<Unknown>* registerArray = m_registerArray.get();
   if (!registerArray)
     return;
 
   size_t numParametersMinusThis = m_functionExecutable->parameterCount();
 
   size_t count = numParametersMinusThis;
-  markStack.deprecatedAppendValues(registerArray, count);
+  markStack.appendValues(registerArray, count);
 
   size_t numVars = m_functionExecutable->capturedVariableCount();
 
   // Skip the call frame, which sits between the parameters and vars.
-  markStack.deprecatedAppendValues(
+  markStack.appendValues(
       registerArray + count + RegisterFile::CallFrameHeaderSize, numVars,
       MayContainNullValues);
 }
@@ -84,13 +84,14 @@ inline bool JSActivation::symbolTableGet(const Identifier& propertyName,
   if (!entry.isNull()) {
     ASSERT(entry.getIndex() <
            static_cast<int>(m_functionExecutable->capturedVariableCount()));
-    slot.setValue(registerAt(entry.getIndex()).jsValue());
+    slot.setValue(registerAt(entry.getIndex()).get());
     return true;
   }
   return false;
 }
 
-inline bool JSActivation::symbolTablePut(const Identifier& propertyName,
+inline bool JSActivation::symbolTablePut(JSGlobalData& globalData,
+                                         const Identifier& propertyName,
                                          JSValue value) {
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(this));
 
@@ -101,7 +102,7 @@ inline bool JSActivation::symbolTablePut(const Identifier& propertyName,
     return true;
   ASSERT(entry.getIndex() <
          static_cast<int>(m_functionExecutable->capturedVariableCount()));
-  registerAt(entry.getIndex()) = value;
+  registerAt(entry.getIndex()).set(globalData, this, value);
   return true;
 }
 
@@ -122,6 +123,7 @@ void JSActivation::getOwnPropertyNames(ExecState* exec,
 }
 
 inline bool JSActivation::symbolTablePutWithAttributes(
+    JSGlobalData& globalData,
     const Identifier& propertyName,
     JSValue value,
     unsigned attributes) {
@@ -136,7 +138,7 @@ inline bool JSActivation::symbolTablePutWithAttributes(
       static_cast<int>(m_functionExecutable->capturedVariableCount()))
     return false;
   entry.setAttributes(attributes);
-  registerAt(entry.getIndex()) = value;
+  registerAt(entry.getIndex()).set(globalData, this, value);
   return true;
 }
 
@@ -169,7 +171,7 @@ void JSActivation::put(ExecState* exec,
                        PutPropertySlot& slot) {
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(this));
 
-  if (symbolTablePut(propertyName, value))
+  if (symbolTablePut(exec->globalData(), propertyName, value))
     return;
 
   // We don't call through to JSObject because __proto__ and getter/setter
@@ -186,7 +188,8 @@ void JSActivation::putWithAttributes(ExecState* exec,
                                      unsigned attributes) {
   ASSERT(!Heap::heap(value) || Heap::heap(value) == Heap::heap(this));
 
-  if (symbolTablePutWithAttributes(propertyName, value, attributes))
+  if (symbolTablePutWithAttributes(exec->globalData(), propertyName, value,
+                                   attributes))
     return;
 
   // We don't call through to JSObject because __proto__ and getter/setter
@@ -223,7 +226,8 @@ JSValue JSActivation::argumentsGetter(ExecState*,
                                       JSValue slotBase,
                                       const Identifier&) {
   JSActivation* activation = asActivation(slotBase);
-  CallFrame* callFrame = CallFrame::create(activation->m_registers);
+  CallFrame* callFrame =
+      CallFrame::create(reinterpret_cast<Register*>(activation->m_registers));
   int argumentsRegister =
       activation->m_functionExecutable->generatedBytecode().argumentsRegister();
   if (JSValue arguments = callFrame->uncheckedR(argumentsRegister).jsValue())

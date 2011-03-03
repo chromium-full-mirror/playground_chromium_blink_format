@@ -67,7 +67,7 @@ JSDOMWindowBase::JSDOMWindowBase(NonNullPassRefPtr<Structure> structure,
 void JSDOMWindowBase::updateDocument() {
   ASSERT(m_impl->document());
   ExecState* exec = globalExec();
-  symbolTablePutWithAttributes(Identifier(exec, "document"),
+  symbolTablePutWithAttributes(exec->globalData(), Identifier(exec, "document"),
                                toJS(exec, this, m_impl->document()),
                                DontDelete | ReadOnly);
 }
