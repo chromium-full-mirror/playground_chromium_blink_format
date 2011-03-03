@@ -34,10 +34,12 @@
 
 namespace WebCore {
 class IDBDatabaseBackendInterface;
+class IDBDatabaseCallbacksProxy;
 }
 
 namespace WebKit {
 
+class WebIDBDatabaseCallbacks;
 class WebIDBObjectStore;
 class WebIDBTransaction;
 
@@ -60,15 +62,18 @@ class WebIDBDatabaseImpl : public WebIDBDatabase {
                                  const WebIDBTransaction&,
                                  WebExceptionCode&);
   virtual void setVersion(const WebString& version,
-                          WebIDBCallbacks* callbacks,
+                          WebIDBCallbacks*,
                           WebExceptionCode&);
   virtual WebIDBTransaction* transaction(const WebDOMStringList& names,
                                          unsigned short mode,
                                          WebExceptionCode&);
   virtual void close();
 
+  virtual void open(WebIDBDatabaseCallbacks*);
+
  private:
   WTF::RefPtr<WebCore::IDBDatabaseBackendInterface> m_databaseBackend;
+  WTF::RefPtr<WebCore::IDBDatabaseCallbacksProxy> m_databaseCallbacks;
 };
 
 }  // namespace WebKit

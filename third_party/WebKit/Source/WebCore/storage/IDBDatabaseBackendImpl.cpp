@@ -44,18 +44,27 @@ class IDBDatabaseBackendImpl::PendingSetVersionCall
  public:
   static PassRefPtr<PendingSetVersionCall> create(
       const String& version,
-      PassRefPtr<IDBCallbacks> callbacks) {
-    return adoptRef(new PendingSetVersionCall(version, callbacks));
+      PassRefPtr<IDBCallbacks> callbacks,
+      PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks) {
+    return adoptRef(
+        new PendingSetVersionCall(version, callbacks, databaseCallbacks));
   }
   String version() { return m_version; }
   PassRefPtr<IDBCallbacks> callbacks() { return m_callbacks; }
+  PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks() {
+    return m_databaseCallbacks;
+  }
 
  private:
   PendingSetVersionCall(const String& version,
-                        PassRefPtr<IDBCallbacks> callbacks)
-      : m_version(version), m_callbacks(callbacks) {}
+                        PassRefPtr<IDBCallbacks> callbacks,
+                        PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks)
+      : m_version(version),
+        m_callbacks(callbacks),
+        m_databaseCallbacks(databaseCallbacks) {}
   String m_version;
   RefPtr<IDBCallbacks> m_callbacks;
+  RefPtr<IDBDatabaseCallbacks> m_databaseCallbacks;
 };
 
 IDBDatabaseBackendImpl::IDBDatabaseBackendImpl(
@@ -70,8 +79,7 @@ IDBDatabaseBackendImpl::IDBDatabaseBackendImpl(
       m_version(""),
       m_identifier(uniqueIdentifier),
       m_factory(factory),
-      m_transactionCoordinator(coordinator),
-      m_openConnectionCount(0) {
+      m_transactionCoordinator(coordinator) {
   ASSERT(!m_name.isNull());
 
   bool success =
@@ -187,22 +195,34 @@ void IDBDatabaseBackendImpl::deleteObjectStoreInternal(
   transaction->didCompleteTaskEvents();
 }
 
-void IDBDatabaseBackendImpl::setVersion(const String& version,
-                                        PassRefPtr<IDBCallbacks> prpCallbacks,
-                                        ExceptionCode& ec) {
-  RefPtr<IDBDatabaseBackendImpl> database = this;
+void IDBDatabaseBackendImpl::setVersion(
+    const String& version,
+    PassRefPtr<IDBCallbacks> prpCallbacks,
+    PassRefPtr<IDBDatabaseCallbacks> prpDatabaseCallbacks,
+    ExceptionCode& ec) {
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
-
-  // FIXME: Only continue if the connection is still open.
-  if (m_openConnectionCount > 1) {
+  RefPtr<IDBDatabaseCallbacks> databaseCallbacks = prpDatabaseCallbacks;
+  if (!m_databaseCallbacksSet.contains(databaseCallbacks)) {
+    callbacks->onError(IDBDatabaseError::create(
+        IDBDatabaseException::ABORT_ERR,
+        "Connection was closed before set version transaction was created"));
+    return;
+  }
+  for (DatabaseCallbacksSet::const_iterator it = m_databaseCallbacksSet.begin();
+       it != m_databaseCallbacksSet.end(); ++it) {
+    if (*it != databaseCallbacks)
+      (*it)->onVersionChange(version);
+  }
+  if (m_databaseCallbacksSet.size() > 1) {
     callbacks->onBlocked();
     RefPtr<PendingSetVersionCall> pendingSetVersionCall =
-        PendingSetVersionCall::create(version, callbacks);
+        PendingSetVersionCall::create(version, callbacks, databaseCallbacks);
     m_pendingSetVersionCalls.append(pendingSetVersionCall);
     return;
   }
 
   RefPtr<DOMStringList> objectStoreNames = DOMStringList::create();
+  RefPtr<IDBDatabaseBackendImpl> database = this;
   RefPtr<IDBTransactionBackendInterface> transaction =
       IDBTransactionBackendImpl::create(objectStoreNames.get(),
                                         IDBTransaction::VERSION_CHANGE, this);
@@ -252,14 +272,16 @@ PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseBackendImpl::transaction(
   return IDBTransactionBackendImpl::create(objectStoreNames, mode, this);
 }
 
-void IDBDatabaseBackendImpl::open() {
-  m_openConnectionCount++;
+void IDBDatabaseBackendImpl::open(PassRefPtr<IDBDatabaseCallbacks> callbacks) {
+  m_databaseCallbacksSet.add(RefPtr<IDBDatabaseCallbacks>(callbacks));
 }
 
-void IDBDatabaseBackendImpl::close() {
-  m_openConnectionCount--;
-  ASSERT(m_openConnectionCount >= 0);
-  if (m_openConnectionCount > 1)
+void IDBDatabaseBackendImpl::close(
+    PassRefPtr<IDBDatabaseCallbacks> prpCallbacks) {
+  RefPtr<IDBDatabaseCallbacks> callbacks = prpCallbacks;
+  ASSERT(m_databaseCallbacksSet.contains(callbacks));
+  m_databaseCallbacksSet.remove(callbacks);
+  if (m_databaseCallbacksSet.size() > 1)
     return;
 
   while (!m_pendingSetVersionCalls.isEmpty()) {
@@ -267,7 +289,8 @@ void IDBDatabaseBackendImpl::close() {
     RefPtr<PendingSetVersionCall> pendingSetVersionCall =
         m_pendingSetVersionCalls.takeFirst();
     setVersion(pendingSetVersionCall->version(),
-               pendingSetVersionCall->callbacks(), ec);
+               pendingSetVersionCall->callbacks(),
+               pendingSetVersionCall->databaseCallbacks(), ec);
     ASSERT(!ec);
   }
 }

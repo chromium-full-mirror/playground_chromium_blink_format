@@ -30,13 +30,14 @@
 #include "IDBDatabase.h"
 #include <wtf/Deque.h>
 #include <wtf/HashMap.h>
-#include <wtf/text/StringHash.h>
+#include <wtf/ListHashSet.h>
 
 #if ENABLE(INDEXED_DATABASE)
 
 namespace WebCore {
 
 class IDBBackingStore;
+class IDBDatabase;
 class IDBFactoryBackendImpl;
 class IDBObjectStoreBackendImpl;
 class IDBTransactionCoordinator;
@@ -59,7 +60,7 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
 
   static const int64_t InvalidId = 0;
   int64_t id() const { return m_id; }
-  void open();
+  void open(PassRefPtr<IDBDatabaseCallbacks>);
 
   virtual String name() const { return m_name; }
   virtual String version() const { return m_version; }
@@ -76,12 +77,13 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
                                  ExceptionCode&);
   virtual void setVersion(const String& version,
                           PassRefPtr<IDBCallbacks>,
+                          PassRefPtr<IDBDatabaseCallbacks>,
                           ExceptionCode&);
   virtual PassRefPtr<IDBTransactionBackendInterface> transaction(
       DOMStringList* objectStoreNames,
       unsigned short mode,
       ExceptionCode&);
-  virtual void close();
+  virtual void close(PassRefPtr<IDBDatabaseCallbacks>);
 
   PassRefPtr<IDBObjectStoreBackendInterface> objectStore(const String& name);
   IDBTransactionCoordinator* transactionCoordinator() const {
@@ -139,10 +141,11 @@ class IDBDatabaseBackendImpl : public IDBDatabaseBackendInterface {
 
   RefPtr<IDBTransactionCoordinator> m_transactionCoordinator;
 
-  int m_openConnectionCount;
-
   class PendingSetVersionCall;
   Deque<RefPtr<PendingSetVersionCall>> m_pendingSetVersionCalls;
+
+  typedef ListHashSet<RefPtr<IDBDatabaseCallbacks>> DatabaseCallbacksSet;
+  DatabaseCallbacksSet m_databaseCallbacksSet;
 };
 
 }  // namespace WebCore

@@ -60,10 +60,13 @@ class IDBDatabaseProxy : public IDBDatabaseBackendInterface {
                                  ExceptionCode&);
   virtual void setVersion(const String& version,
                           PassRefPtr<IDBCallbacks>,
+                          PassRefPtr<IDBDatabaseCallbacks>,
                           ExceptionCode&);
   virtual PassRefPtr<IDBTransactionBackendInterface>
   transaction(DOMStringList* storeNames, unsigned short mode, ExceptionCode&);
-  virtual void close();
+  virtual void close(PassRefPtr<IDBDatabaseCallbacks>);
+
+  virtual void open(PassRefPtr<IDBDatabaseCallbacks>);
 
  private:
   IDBDatabaseProxy(PassOwnPtr<WebKit::WebIDBDatabase>);

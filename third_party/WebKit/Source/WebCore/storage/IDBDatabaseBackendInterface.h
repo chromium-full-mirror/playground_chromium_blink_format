@@ -38,6 +38,7 @@ namespace WebCore {
 class DOMStringList;
 class Frame;
 class IDBCallbacks;
+class IDBDatabaseCallbacks;
 class IDBObjectStoreBackendInterface;
 class IDBTransactionBackendInterface;
 
@@ -67,12 +68,15 @@ class IDBDatabaseBackendInterface
                                  ExceptionCode&) = 0;
   virtual void setVersion(const String& version,
                           PassRefPtr<IDBCallbacks>,
+                          PassRefPtr<IDBDatabaseCallbacks>,
                           ExceptionCode&) = 0;
   virtual PassRefPtr<IDBTransactionBackendInterface> transaction(
       DOMStringList* storeNames,
       unsigned short mode,
       ExceptionCode&) = 0;
-  virtual void close() = 0;
+  virtual void close(PassRefPtr<IDBDatabaseCallbacks>) = 0;
+
+  virtual void open(PassRefPtr<IDBDatabaseCallbacks>) = 0;
 };
 
 }  // namespace WebCore
