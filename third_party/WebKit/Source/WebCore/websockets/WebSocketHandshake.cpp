@@ -294,12 +294,6 @@ WebSocketHandshakeRequest WebSocketHandshake::clientHandshakeRequest() const {
 
 void WebSocketHandshake::reset() {
   m_mode = Incomplete;
-
-  m_wsOrigin = String();
-  m_wsLocation = String();
-  m_wsProtocol = String();
-  m_setCookie = String();
-  m_setCookie2 = String();
 }
 
 void WebSocketHandshake::clearScriptExecutionContext() {
@@ -340,7 +334,6 @@ int WebSocketHandshake::readServerHandshake(const char* header, size_t len) {
     m_mode = Failed;
     return len;
   }
-  processHeaders();
   if (!checkResponseHeaders()) {
     LOG(Network, "header process failed");
     m_mode = Failed;
@@ -367,47 +360,32 @@ WebSocketHandshake::Mode WebSocketHandshake::mode() const {
   return m_mode;
 }
 
-const String& WebSocketHandshake::serverWebSocketOrigin() const {
-  return m_wsOrigin;
+String WebSocketHandshake::serverWebSocketOrigin() const {
+  return m_response.headerFields().get("sec-websocket-origin");
 }
 
-void WebSocketHandshake::setServerWebSocketOrigin(
-    const String& webSocketOrigin) {
-  m_wsOrigin = webSocketOrigin;
+String WebSocketHandshake::serverWebSocketLocation() const {
+  return m_response.headerFields().get("sec-websocket-location");
 }
 
-const String& WebSocketHandshake::serverWebSocketLocation() const {
-  return m_wsLocation;
+String WebSocketHandshake::serverWebSocketProtocol() const {
+  return m_response.headerFields().get("sec-websocket-protocol");
 }
 
-void WebSocketHandshake::setServerWebSocketLocation(
-    const String& webSocketLocation) {
-  m_wsLocation = webSocketLocation;
+String WebSocketHandshake::serverSetCookie() const {
+  return m_response.headerFields().get("set-cookie");
 }
 
-const String& WebSocketHandshake::serverWebSocketProtocol() const {
-  return m_wsProtocol;
+String WebSocketHandshake::serverSetCookie2() const {
+  return m_response.headerFields().get("set-cookie2");
 }
 
-void WebSocketHandshake::setServerWebSocketProtocol(
-    const String& webSocketProtocol) {
-  m_wsProtocol = webSocketProtocol;
+String WebSocketHandshake::serverUpgrade() const {
+  return m_response.headerFields().get("upgrade");
 }
 
-const String& WebSocketHandshake::serverSetCookie() const {
-  return m_setCookie;
-}
-
-void WebSocketHandshake::setServerSetCookie(const String& setCookie) {
-  m_setCookie = setCookie;
-}
-
-const String& WebSocketHandshake::serverSetCookie2() const {
-  return m_setCookie2;
-}
-
-void WebSocketHandshake::setServerSetCookie2(const String& setCookie2) {
-  m_setCookie2 = setCookie2;
+String WebSocketHandshake::serverConnection() const {
+  return m_response.headerFields().get("connection");
 }
 
 const WebSocketHandshakeResponse& WebSocketHandshake::serverHandshakeResponse()
@@ -605,53 +583,79 @@ const char* WebSocketHandshake::readHTTPHeaders(const char* start,
   return 0;
 }
 
-void WebSocketHandshake::processHeaders() {
-  ASSERT(m_mode == Normal);
-  const HTTPHeaderMap& headers = m_response.headerFields();
-  m_wsOrigin = headers.get("sec-websocket-origin");
-  m_wsLocation = headers.get("sec-websocket-location");
-  m_wsProtocol = headers.get("sec-websocket-protocol");
-  m_setCookie = headers.get("set-cookie");
-  m_setCookie2 = headers.get("set-cookie2");
-}
-
 bool WebSocketHandshake::checkResponseHeaders() {
-  if (m_wsOrigin.isNull()) {
+  const String& serverWebSocketLocation = this->serverWebSocketLocation();
+  const String& serverWebSocketOrigin = this->serverWebSocketOrigin();
+  const String& serverWebSocketProtocol = this->serverWebSocketProtocol();
+  const String& serverUpgrade = this->serverUpgrade();
+  const String& serverConnection = this->serverConnection();
+
+  if (serverUpgrade.isNull()) {
+    m_context->addMessage(
+        JSMessageSource, LogMessageType, ErrorMessageLevel,
+        "Error during WebSocket handshake: 'Upgrade' header is missing", 0,
+        clientOrigin(), 0);
+    return false;
+  }
+  if (serverConnection.isNull()) {
+    m_context->addMessage(
+        JSMessageSource, LogMessageType, ErrorMessageLevel,
+        "Error during WebSocket handshake: 'Connection' header is missing", 0,
+        clientOrigin(), 0);
+    return false;
+  }
+  if (serverWebSocketOrigin.isNull()) {
     m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
                           "Error during WebSocket handshake: "
-                          "'sec-websocket-origin' header is missing",
+                          "'Sec-WebSocket-Origin' header is missing",
                           0, clientOrigin(), 0);
     return false;
   }
-  if (m_wsLocation.isNull()) {
+  if (serverWebSocketLocation.isNull()) {
     m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
                           "Error during WebSocket handshake: "
-                          "'sec-websocket-location' header is missing",
+                          "'Sec-WebSocket-Location' header is missing",
                           0, clientOrigin(), 0);
     return false;
   }
 
-  if (clientOrigin() != m_wsOrigin) {
+  if (!equalIgnoringCase(serverUpgrade, "websocket")) {
+    m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
+                          "Error during WebSocket handshake: 'Upgrade' header "
+                          "value is not 'WebSocket'",
+                          0, clientOrigin(), 0);
+    return false;
+  }
+  if (!equalIgnoringCase(serverConnection, "upgrade")) {
+    m_context->addMessage(JSMessageSource, LogMessageType, ErrorMessageLevel,
+                          "Error during WebSocket handshake: 'Connection' "
+                          "header value is not 'Upgrade'",
+                          0, clientOrigin(), 0);
+    return false;
+  }
+
+  if (clientOrigin() != serverWebSocketOrigin) {
     m_context->addMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         "Error during WebSocket handshake: origin mismatch: " + clientOrigin() +
-            " != " + m_wsOrigin,
+            " != " + serverWebSocketOrigin,
         0, clientOrigin(), 0);
     return false;
   }
-  if (clientLocation() != m_wsLocation) {
+  if (clientLocation() != serverWebSocketLocation) {
     m_context->addMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         "Error during WebSocket handshake: location mismatch: " +
-            clientLocation() + " != " + m_wsLocation,
+            clientLocation() + " != " + serverWebSocketLocation,
         0, clientOrigin(), 0);
     return false;
   }
-  if (!m_clientProtocol.isEmpty() && m_clientProtocol != m_wsProtocol) {
+  if (!m_clientProtocol.isEmpty() &&
+      m_clientProtocol != serverWebSocketProtocol) {
     m_context->addMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
         "Error during WebSocket handshake: protocol mismatch: " +
-            m_clientProtocol + " != " + m_wsProtocol,
+            m_clientProtocol + " != " + serverWebSocketProtocol,
         0, clientOrigin(), 0);
     return false;
   }
