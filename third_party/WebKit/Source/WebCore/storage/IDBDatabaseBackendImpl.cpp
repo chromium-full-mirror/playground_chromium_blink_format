@@ -95,8 +95,8 @@ IDBDatabaseBackendImpl::~IDBDatabaseBackendImpl() {
   m_factory->removeIDBDatabaseBackend(m_identifier);
 }
 
-SQLiteDatabase& IDBDatabaseBackendImpl::sqliteDatabase() const {
-  return m_backingStore->db();
+PassRefPtr<IDBBackingStore> IDBDatabaseBackendImpl::backingStore() const {
+  return m_backingStore;
 }
 
 PassRefPtr<DOMStringList> IDBDatabaseBackendImpl::objectStoreNames() const {
