@@ -69,7 +69,8 @@ class WebUIClient : public APIClient<WKPageUIClient> {
   void mouseDidMoveOverElement(WebPageProxy*, WebEvent::Modifiers, APIObject*);
   void missingPluginButtonClicked(WebPageProxy*,
                                   const String& mimeType,
-                                  const String& url);
+                                  const String& url,
+                                  const String& pluginsPageURL);
   void didNotHandleKeyEvent(WebPageProxy*, const NativeWebKeyboardEvent&);
 
   bool toolbarsAreVisible(WebPageProxy*);

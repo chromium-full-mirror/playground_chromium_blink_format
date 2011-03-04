@@ -318,6 +318,7 @@ typedef void (*WKPageMissingPluginButtonClickedCallback)(
     WKPageRef page,
     WKStringRef mimeType,
     WKStringRef url,
+    WKStringRef pluginsPageURL,
     const void* clientInfo);
 typedef void (*WKPageDidNotHandleKeyEventCallback)(WKPageRef page,
                                                    WKNativeEventPtr event,

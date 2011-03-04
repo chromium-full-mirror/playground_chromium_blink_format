@@ -2004,8 +2004,9 @@ void WebPageProxy::mouseDidMoveOverElement(
 }
 
 void WebPageProxy::missingPluginButtonClicked(const String& mimeType,
-                                              const String& url) {
-  m_uiClient.missingPluginButtonClicked(this, mimeType, url);
+                                              const String& url,
+                                              const String& pluginsPageURL) {
+  m_uiClient.missingPluginButtonClicked(this, mimeType, url, pluginsPageURL);
 }
 
 void WebPageProxy::setToolbarsAreVisible(bool toolbarsAreVisible) {
