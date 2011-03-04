@@ -318,6 +318,7 @@ void WebPageProxy::close() {
   invalidateCallbackMap(m_voidCallbacks);
   invalidateCallbackMap(m_dataCallbacks);
   invalidateCallbackMap(m_stringCallbacks);
+  invalidateCallbackMap(m_scriptValueCallbacks);
   invalidateCallbackMap(m_computedPagesCallbacks);
 
   Vector<WebEditCommandProxy*> editCommandVector;
@@ -1191,10 +1192,10 @@ void WebPageProxy::countStringMatches(const String& string,
 
 void WebPageProxy::runJavaScriptInMainFrame(
     const String& script,
-    PassRefPtr<StringCallback> prpCallback) {
-  RefPtr<StringCallback> callback = prpCallback;
+    PassRefPtr<ScriptValueCallback> prpCallback) {
+  RefPtr<ScriptValueCallback> callback = prpCallback;
   uint64_t callbackID = callback->callbackID();
-  m_stringCallbacks.set(callbackID, callback.get());
+  m_scriptValueCallbacks.set(callbackID, callback.get());
   process()->send(
       Messages::WebPage::RunJavaScriptInMainFrame(script, callbackID),
       m_pageID);
@@ -2642,6 +2643,24 @@ void WebPageProxy::stringCallback(const String& resultString,
   callback->performCallbackWithReturnValue(resultString.impl());
 }
 
+void WebPageProxy::scriptValueCallback(
+    const CoreIPC::DataReference& dataReference,
+    uint64_t callbackID) {
+  RefPtr<ScriptValueCallback> callback =
+      m_scriptValueCallbacks.take(callbackID);
+  if (!callback) {
+    // FIXME: Log error or assert.
+    return;
+  }
+
+  Vector<uint8_t> data;
+  data.reserveInitialCapacity(dataReference.size());
+  data.append(dataReference.data(), dataReference.size());
+
+  callback->performCallbackWithReturnValue(
+      data.size() ? WebSerializedScriptValue::adopt(data).get() : 0);
+}
+
 void WebPageProxy::computedPagesCallback(
     const Vector<WebCore::IntRect>& pageRects,
     double totalScaleFactorForPrinting,
@@ -2751,6 +2770,7 @@ void WebPageProxy::processDidCrash() {
   invalidateCallbackMap(m_voidCallbacks);
   invalidateCallbackMap(m_dataCallbacks);
   invalidateCallbackMap(m_stringCallbacks);
+  invalidateCallbackMap(m_scriptValueCallbacks);
   invalidateCallbackMap(m_computedPagesCallbacks);
 
   Vector<WebEditCommandProxy*> editCommandVector;
