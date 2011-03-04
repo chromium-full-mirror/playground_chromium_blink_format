@@ -430,6 +430,8 @@ DumpRenderTree::DumpRenderTree()
   if (viewMode == "graphics")
     setGraphicsBased(true);
 
+  // Set running in DRT mode for qwebpage to create testable objects.
+  DumpRenderTreeSupportQt::setDumpRenderTreeModeEnabled(true);
   DumpRenderTreeSupportQt::overwritePluginDirectories();
   DumpRenderTreeSupportQt::activeMockDeviceOrientationClient(true);
   QWebSettings::enablePersistentStorage(m_persistentStoragePath);

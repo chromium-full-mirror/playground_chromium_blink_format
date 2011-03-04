@@ -177,10 +177,15 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
                                        bool canProvideGamma,
                                        double gamma);
 
-  static void setMockGeolocationPosition(double latitude,
+  static void resetGeolocationMock(QWebPage*);
+  static void setMockGeolocationPermission(QWebPage*, bool allowed);
+  static void setMockGeolocationPosition(QWebPage*,
+                                         double latitude,
                                          double longitude,
                                          double accuracy);
-  static void setMockGeolocationError(int errorCode, const QString& message);
+  static void setMockGeolocationError(QWebPage*,
+                                      int errorCode,
+                                      const QString& message);
 
   static int workerThreadCount();
 
