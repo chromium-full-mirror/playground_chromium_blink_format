@@ -55,6 +55,7 @@ class Event;
 class InspectorDOMAgent;
 class InspectorFrontend;
 class MatchJob;
+class InspectorState;
 class InstrumentingAgents;
 class NameNodeMap;
 class Node;
@@ -90,9 +91,10 @@ class InspectorDOMAgent {
 
   static PassOwnPtr<InspectorDOMAgent> create(
       InstrumentingAgents* instrumentingAgents,
+      InspectorState* inspectorState,
       InjectedScriptHost* injectedScriptHost) {
-    return adoptPtr(
-        new InspectorDOMAgent(instrumentingAgents, injectedScriptHost));
+    return adoptPtr(new InspectorDOMAgent(instrumentingAgents, inspectorState,
+                                          injectedScriptHost));
   }
 
   ~InspectorDOMAgent();
@@ -103,6 +105,7 @@ class InspectorDOMAgent {
   Vector<Document*> documents();
   void reset();
 
+  // Methods called from the frontend for DOM nodes inspection.
   void querySelector(ErrorString*,
                      long nodeId,
                      const String& selectors,
@@ -113,7 +116,7 @@ class InspectorDOMAgent {
                         const String& selectors,
                         bool documentWide,
                         RefPtr<InspectorArray>* result);
-  // Methods called from the frontend for DOM nodes inspection.
+  void getDocument(ErrorString*, RefPtr<InspectorObject>* root);
   void getChildNodes(ErrorString*, long nodeId);
   void setAttribute(ErrorString*,
                     long elementId,
@@ -154,6 +157,7 @@ class InspectorDOMAgent {
   void pushNodeToFrontend(ErrorString*,
                           PassRefPtr<InspectorObject> objectId,
                           long* nodeId);
+  void pushNodeByPathToFrontend(ErrorString*, const String& path, long* nodeId);
 
   // Methods called from the InspectorInstrumentation.
   void setDocument(Document*);
@@ -169,13 +173,13 @@ class InspectorDOMAgent {
   void didInvalidateStyleAttr(Node*);
 
   Node* nodeForId(long nodeId);
-  long pushNodePathToFrontend(Node*);
-  void pushChildNodesToFrontend(long nodeId);
-  void pushNodeByPathToFrontend(ErrorString*, const String& path, long* nodeId);
+  long boundNodeId(Node*);
   void copyNode(ErrorString*, long nodeId);
   void setDOMListener(DOMListener*);
 
   String documentURLString(Document*) const;
+
+  PassRefPtr<InspectorObject> resolveNode(Node*, const String& objectGroup);
 
   // We represent embedded doms as a part of the same hierarchy. Hence we treat
   // children of frame owners differently.
@@ -189,7 +193,7 @@ class InspectorDOMAgent {
   static bool isWhitespace(Node*);
 
  private:
-  InspectorDOMAgent(InstrumentingAgents*, InjectedScriptHost*);
+  InspectorDOMAgent(InstrumentingAgents*, InspectorState*, InjectedScriptHost*);
 
   // Node-related methods.
   typedef HashMap<RefPtr<Node>, long> NodeToIdMap;
@@ -198,7 +202,8 @@ class InspectorDOMAgent {
 
   Node* nodeToSelectOn(long nodeId, bool documentWide);
 
-  bool pushDocumentToFrontend();
+  long pushNodePathToFrontend(Node*);
+  void pushChildNodesToFrontend(long nodeId);
 
   bool hasBreakpoint(Node*, long type);
   void updateSubtreeBreakpoints(Node* root, uint32_t rootMask, bool value);
@@ -228,9 +233,8 @@ class InspectorDOMAgent {
 
   void discardBindings();
 
-  InjectedScript injectedScriptForNode(ErrorString*, Node*);
-
   InstrumentingAgents* m_instrumentingAgents;
+  InspectorState* m_inspectorState;
   InjectedScriptHost* m_injectedScriptHost;
   InspectorFrontend::DOM* m_frontend;
   DOMListener* m_domListener;

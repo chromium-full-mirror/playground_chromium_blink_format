@@ -138,7 +138,9 @@ InspectorAgent::InspectorAgent(Page* page, InspectorClient* client)
       m_frontend(0),
       m_instrumentingAgents(new InstrumentingAgents()),
       m_injectedScriptHost(InjectedScriptHost::create(this)),
+      m_state(new InspectorState(client)),
       m_domAgent(InspectorDOMAgent::create(m_instrumentingAgents.get(),
+                                           m_state.get(),
                                            m_injectedScriptHost.get())),
       m_cssAgent(new InspectorCSSAgent(m_domAgent.get()))
 #if ENABLE(DATABASE)
@@ -152,7 +154,6 @@ InspectorAgent::InspectorAgent(Page* page, InspectorClient* client)
           InspectorDOMStorageAgent::create(m_instrumentingAgents.get()))
 #endif
       ,
-      m_state(new InspectorState(client)),
       m_timelineAgent(
           InspectorTimelineAgent::create(m_instrumentingAgents.get(),
                                          m_state.get()))
