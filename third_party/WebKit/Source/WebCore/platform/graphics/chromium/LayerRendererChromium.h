@@ -42,6 +42,7 @@
 #include "RenderSurfaceChromium.h"
 #include "SkBitmap.h"
 #include "VideoLayerChromium.h"
+#include "cc/CCHeadsUpDisplay.h"
 #include <wtf/HashMap.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/PassOwnPtr.h>
@@ -59,6 +60,7 @@ namespace WebCore {
 class CCLayerImpl;
 class GeometryBinding;
 class GraphicsContext3D;
+class CCHeadsUpDisplay;
 
 // Class that handles drawing of composited render layers using GL.
 class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
@@ -99,12 +101,6 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   bool isCompositingOffscreen() const { return m_compositeOffscreen; }
   LayerTexture* getOffscreenLayerTexture();
   void copyOffscreenTextureToDisplay();
-
-  void setRootLayerCanvasSize(const IntSize&);
-
-  GraphicsContext* rootLayerGraphicsContext() const {
-    return m_rootLayerGraphicsContext.get();
-  }
 
   unsigned createLayerTexture();
   void deleteLayerTexture(unsigned);
@@ -163,7 +159,12 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
 
   TextureManager* textureManager() const { return m_textureManager.get(); }
 
+  CCHeadsUpDisplay* headsUpDisplay() { return m_headsUpDisplay.get(); }
+  IntRect rootVisibleRect() const { return m_rootVisibleRect; }
+
   void setScissorToRect(const IntRect&);
+
+  String layerTreeAsText() const;
 
  private:
   explicit LayerRendererChromium(
@@ -191,6 +192,8 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   bool makeContextCurrent();
 
   static bool compareLayerZ(const CCLayerImpl*, const CCLayerImpl*);
+
+  void dumpRenderSurfaces(TextStream&, int indent, LayerChromium*) const;
 
   bool initializeSharedObjects();
   void cleanupSharedObjects();
@@ -229,8 +232,6 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   OwnPtr<GraphicsContext> m_rootLayerGraphicsContext;
 #endif
 
-  IntSize m_rootLayerCanvasSize;
-
   IntRect m_rootVisibleRect;
   IntRect m_rootContentRect;
 
@@ -253,6 +254,8 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   OwnPtr<LayerTilerChromium::Program> m_tilerProgram;
 
   OwnPtr<TextureManager> m_textureManager;
+
+  OwnPtr<CCHeadsUpDisplay> m_headsUpDisplay;
 
   RefPtr<GraphicsContext3D> m_context;
 

@@ -37,7 +37,7 @@ class PluginLayerChromium : public LayerChromium {
  public:
   static PassRefPtr<PluginLayerChromium> create(
       GraphicsLayerChromium* owner = 0);
-  virtual bool drawsContent() { return true; }
+  virtual bool drawsContent() const { return true; }
   virtual void updateContentsIfDirty();
   virtual void draw();
 
@@ -45,6 +45,9 @@ class PluginLayerChromium : public LayerChromium {
 
   typedef ProgramBinding<VertexShaderPosTex, FragmentShaderRGBATexFlipAlpha>
       Program;
+
+ protected:
+  virtual const char* layerTypeAsString() const { return "PluginLayer"; }
 
  private:
   PluginLayerChromium(GraphicsLayerChromium* owner);
