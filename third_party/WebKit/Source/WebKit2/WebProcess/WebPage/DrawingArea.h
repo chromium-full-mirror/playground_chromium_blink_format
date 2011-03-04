@@ -93,6 +93,7 @@ class DrawingArea {
   // CoreIPC message handlers.
   // FIXME: These should be pure virtual.
   virtual void updateBackingStoreState(uint64_t backingStoreStateID,
+                                       bool respondImmediately,
                                        const WebCore::IntSize& size,
                                        const WebCore::IntSize& scrollOffset) {}
   virtual void didUpdate() {}
