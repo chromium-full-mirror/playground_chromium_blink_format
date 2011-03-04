@@ -37,13 +37,14 @@
 
 namespace WebCore {
 
-class DocumentLoader;
 class Frame;
 class InspectorArray;
 class InspectorAgent;
 class InspectorFrontend;
 class InspectorObject;
 class InspectorValue;
+class InstrumentingAgents;
+class Page;
 class ResourceResponse;
 
 typedef String ErrorString;
@@ -53,10 +54,11 @@ class InspectorApplicationCacheAgent {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  InspectorApplicationCacheAgent(DocumentLoader*, InspectorFrontend*);
+  InspectorApplicationCacheAgent(InstrumentingAgents*, Page*);
   ~InspectorApplicationCacheAgent() {}
 
-  void didCommitLoad(DocumentLoader*);
+  void setFrontend(InspectorFrontend*);
+  void clearFrontend();
 
   // Backend to Frontend
   void updateApplicationCacheStatus(Frame*);
@@ -75,7 +77,8 @@ class InspectorApplicationCacheAgent {
   PassRefPtr<InspectorObject> buildObjectForApplicationCacheResource(
       const ApplicationCacheHost::ResourceInfo&);
 
-  DocumentLoader* m_documentLoader;
+  InstrumentingAgents* m_instrumentingAgents;
+  Page* m_inspectedPage;
   InspectorFrontend::ApplicationCache* m_frontend;
 };
 

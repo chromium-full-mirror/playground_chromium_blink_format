@@ -827,7 +827,8 @@ void InspectorInstrumentation::didCloseWebSocketImpl(
 void InspectorInstrumentation::networkStateChangedImpl(
     InspectorAgent* inspectorAgent) {
   if (InspectorApplicationCacheAgent* applicationCacheAgent =
-          inspectorAgent->applicationCacheAgent())
+          inspectorAgent->instrumentingAgents()
+              ->inspectorApplicationCacheAgent())
     applicationCacheAgent->networkStateChanged();
 }
 
@@ -835,7 +836,8 @@ void InspectorInstrumentation::updateApplicationCacheStatusImpl(
     InspectorAgent* inspectorAgent,
     Frame* frame) {
   if (InspectorApplicationCacheAgent* applicationCacheAgent =
-          inspectorAgent->applicationCacheAgent())
+          inspectorAgent->instrumentingAgents()
+              ->inspectorApplicationCacheAgent())
     applicationCacheAgent->updateApplicationCacheStatus(frame);
 }
 #endif
