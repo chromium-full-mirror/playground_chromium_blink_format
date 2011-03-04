@@ -99,12 +99,10 @@ void InspectorRuntimeAgent::releaseObject(
     injectedScript.releaseObject(objectId);
 }
 
-void InspectorRuntimeAgent::releaseWrapperObjectGroup(
-    ErrorString*,
-    long injectedScriptId,
-    const String& objectGroup) {
-  m_injectedScriptHost->releaseWrapperObjectGroup(injectedScriptId,
-                                                  objectGroup);
+void InspectorRuntimeAgent::releaseObjectGroup(ErrorString*,
+                                               long injectedScriptId,
+                                               const String& objectGroup) {
+  m_injectedScriptHost->releaseObjectGroup(injectedScriptId, objectGroup);
 }
 
 }  // namespace WebCore

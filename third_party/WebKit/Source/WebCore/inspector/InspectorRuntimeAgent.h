@@ -80,9 +80,9 @@ class InspectorRuntimeAgent {
                         const String& propertyName,
                         const String& expression,
                         RefPtr<InspectorValue>* result);
-  void releaseWrapperObjectGroup(ErrorString*,
-                                 long injectedScriptId,
-                                 const String& objectGroup);
+  void releaseObjectGroup(ErrorString*,
+                          long injectedScriptId,
+                          const String& objectGroup);
 
  private:
   InspectorRuntimeAgent(InjectedScriptHost*);
