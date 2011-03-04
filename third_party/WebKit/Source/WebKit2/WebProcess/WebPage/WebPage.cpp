@@ -1231,12 +1231,12 @@ void WebPage::runJavaScriptInMainFrame(const String& script,
                                 ->script()
                                 ->executeScript(script, true)
                                 .jsValue()) {
-    if (serializedResultValue = SerializedScriptValue::create(
-            m_mainFrame->coreFrame()
-                ->script()
-                ->globalObject(mainThreadNormalWorld())
-                ->globalExec(),
-            resultValue))
+    if ((serializedResultValue = SerializedScriptValue::create(
+             m_mainFrame->coreFrame()
+                 ->script()
+                 ->globalObject(mainThreadNormalWorld())
+                 ->globalExec(),
+             resultValue)))
       dataReference =
           CoreIPC::DataReference(serializedResultValue->data().data(),
                                  serializedResultValue->data().size());
