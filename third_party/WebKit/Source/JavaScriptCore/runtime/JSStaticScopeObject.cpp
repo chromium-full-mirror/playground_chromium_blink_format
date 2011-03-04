@@ -28,11 +28,12 @@
 #include "JSStaticScopeObject.h"
 
 namespace JSC {
+
 ASSERT_CLASS_FITS_IN_CELL(JSStaticScopeObject);
 
 void JSStaticScopeObject::markChildren(MarkStack& markStack) {
   JSVariableObject::markChildren(markStack);
-  markStack.deprecatedAppend(&m_registerStore);
+  markStack.deprecatedAppend(&d()->registerStore);
 }
 
 JSObject* JSStaticScopeObject::toThisObject(ExecState* exec) const {
@@ -66,6 +67,11 @@ void JSStaticScopeObject::putWithAttributes(ExecState* exec,
 
 bool JSStaticScopeObject::isDynamicScope(bool&) const {
   return false;
+}
+
+JSStaticScopeObject::~JSStaticScopeObject() {
+  ASSERT(d());
+  delete d();
 }
 
 bool JSStaticScopeObject::getOwnPropertySlot(ExecState*,

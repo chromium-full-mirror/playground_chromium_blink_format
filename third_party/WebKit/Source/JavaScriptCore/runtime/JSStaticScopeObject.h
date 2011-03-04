@@ -31,18 +31,26 @@
 namespace JSC {
 
 class JSStaticScopeObject : public JSVariableObject {
+ protected:
+  using JSVariableObject::JSVariableObjectData;
+  struct JSStaticScopeObjectData : public JSVariableObjectData {
+    JSStaticScopeObjectData()
+        : JSVariableObjectData(&symbolTable, &registerStore + 1) {}
+    SymbolTable symbolTable;
+    Register registerStore;
+  };
+
  public:
   JSStaticScopeObject(ExecState* exec,
                       const Identifier& ident,
                       JSValue value,
                       unsigned attributes)
       : JSVariableObject(exec->globalData().staticScopeStructure,
-                         &m_symbolTable,
-                         &m_registerStore + 1) {
-    m_registerStore = value;
+                         new JSStaticScopeObjectData()) {
+    d()->registerStore = value;
     symbolTable().add(ident.impl(), SymbolTableEntry(-1, attributes));
   }
-
+  virtual ~JSStaticScopeObject();
   virtual void markChildren(MarkStack&);
   bool isDynamicScope(bool& requiresDynamicChecks) const;
   virtual JSObject* toThisObject(ExecState*) const;
@@ -66,8 +74,9 @@ class JSStaticScopeObject : public JSVariableObject {
       JSVariableObject::StructureFlags;
 
  private:
-  SymbolTable m_symbolTable;
-  Register m_registerStore;
+  JSStaticScopeObjectData* d() {
+    return static_cast<JSStaticScopeObjectData*>(JSVariableObject::d);
+  }
 };
 }
 

@@ -34,12 +34,8 @@ class Structure;
 
 MarkedSpace::MarkedSpace(JSGlobalData* globalData)
     : m_waterMark(0), m_highWaterMark(0), m_globalData(globalData) {
-  for (size_t cellSize = preciseStep; cellSize < preciseCutoff;
+  for (size_t cellSize = preciseStep; cellSize <= preciseCutoff;
        cellSize += preciseStep)
-    sizeClassFor(cellSize).cellSize = cellSize;
-
-  for (size_t cellSize = impreciseStep; cellSize < impreciseCutoff;
-       cellSize += impreciseStep)
     sizeClassFor(cellSize).cellSize = cellSize;
 }
 
@@ -143,12 +139,8 @@ size_t MarkedSpace::capacity() const {
 void MarkedSpace::reset() {
   m_waterMark = 0;
 
-  for (size_t cellSize = preciseStep; cellSize < preciseCutoff;
+  for (size_t cellSize = preciseStep; cellSize <= preciseCutoff;
        cellSize += preciseStep)
-    sizeClassFor(cellSize).reset();
-
-  for (size_t cellSize = impreciseStep; cellSize < impreciseCutoff;
-       cellSize += impreciseStep)
     sizeClassFor(cellSize).reset();
 
   BlockIterator end = m_blocks.end();
