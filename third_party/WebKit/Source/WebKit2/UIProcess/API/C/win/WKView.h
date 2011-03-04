@@ -62,19 +62,6 @@ WK_EXPORT void WKViewSetFindIndicatorCallback(
 WK_EXPORT WKViewFindIndicatorCallback
 WKViewGetFindIndicatorCallback(WKViewRef view, void** context);
 
-/*
-    Valid command name strings include:
-
-    "Cut"
-    "Copy"
-    "Paste"
-    "SelectAll"
-    "Undo"
-    "Redo"
-*/
-
-WK_EXPORT void WKViewExecuteCommand(WKViewRef view, WKStringRef command);
-
 #ifdef __cplusplus
 }
 #endif
