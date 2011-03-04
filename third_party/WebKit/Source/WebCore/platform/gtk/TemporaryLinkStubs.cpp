@@ -60,4 +60,10 @@ float userIdleTime() {
 void setCookieStoragePrivateBrowsingEnabled(bool) {
   notImplemented();
 }
+void startObservingCookieChanges() {
+  notImplemented();
+}
+void stopObservingCookieChanges() {
+  notImplemented();
+}
 }
