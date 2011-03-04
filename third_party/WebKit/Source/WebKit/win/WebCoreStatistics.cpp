@@ -151,7 +151,7 @@ HRESULT STDMETHODCALLTYPE WebCoreStatistics::iconPageURLMappingCount(
     /* [retval][out] */ UINT* count) {
   if (!count)
     return E_POINTER;
-  *count = (UINT)iconDatabase()->pageURLMappingCount();
+  *count = (UINT)iconDatabase().pageURLMappingCount();
   return S_OK;
 }
 
@@ -159,7 +159,7 @@ HRESULT STDMETHODCALLTYPE WebCoreStatistics::iconRetainedPageURLCount(
     /* [retval][out] */ UINT* count) {
   if (!count)
     return E_POINTER;
-  *count = (UINT)iconDatabase()->retainedPageURLCount();
+  *count = (UINT)iconDatabase().retainedPageURLCount();
   return S_OK;
 }
 
@@ -167,7 +167,7 @@ HRESULT STDMETHODCALLTYPE WebCoreStatistics::iconRecordCount(
     /* [retval][out] */ UINT* count) {
   if (!count)
     return E_POINTER;
-  *count = (UINT)iconDatabase()->iconRecordCount();
+  *count = (UINT)iconDatabase().iconRecordCount();
   return S_OK;
 }
 
@@ -175,7 +175,7 @@ HRESULT STDMETHODCALLTYPE WebCoreStatistics::iconsWithDataCount(
     /* [retval][out] */ UINT* count) {
   if (!count)
     return E_POINTER;
-  *count = (UINT)iconDatabase()->iconRecordCountWithData();
+  *count = (UINT)iconDatabase().iconRecordCountWithData();
   return S_OK;
 }
 

@@ -82,7 +82,7 @@ HistoryItem::HistoryItem(const String& urlString,
       m_documentSequenceNumber(generateSequenceNumber()),
       m_next(0),
       m_prev(0) {
-  iconDatabase()->retainIconForPageURL(m_urlString);
+  iconDatabase().retainIconForPageURL(m_urlString);
 }
 
 HistoryItem::HistoryItem(const String& urlString,
@@ -103,7 +103,7 @@ HistoryItem::HistoryItem(const String& urlString,
       m_documentSequenceNumber(generateSequenceNumber()),
       m_next(0),
       m_prev(0) {
-  iconDatabase()->retainIconForPageURL(m_urlString);
+  iconDatabase().retainIconForPageURL(m_urlString);
 }
 
 HistoryItem::HistoryItem(const KURL& url,
@@ -125,12 +125,12 @@ HistoryItem::HistoryItem(const KURL& url,
       m_documentSequenceNumber(generateSequenceNumber()),
       m_next(0),
       m_prev(0) {
-  iconDatabase()->retainIconForPageURL(m_urlString);
+  iconDatabase().retainIconForPageURL(m_urlString);
 }
 
 HistoryItem::~HistoryItem() {
   ASSERT(!m_cachedPage);
-  iconDatabase()->releaseIconForPageURL(m_urlString);
+  iconDatabase().releaseIconForPageURL(m_urlString);
 #if PLATFORM(ANDROID)
   if (m_bridge)
     m_bridge->detachHistoryItem();
@@ -175,7 +175,7 @@ PassRefPtr<HistoryItem> HistoryItem::copy() const {
 }
 
 void HistoryItem::reset() {
-  iconDatabase()->releaseIconForPageURL(m_urlString);
+  iconDatabase().releaseIconForPageURL(m_urlString);
 
   m_urlString = String();
   m_originalURLString = String();
@@ -225,8 +225,8 @@ const String& HistoryItem::alternateTitle() const {
 }
 
 Image* HistoryItem::icon() const {
-  Image* result = iconDatabase()->iconForPageURL(m_urlString, IntSize(16, 16));
-  return result ? result : iconDatabase()->defaultIcon(IntSize(16, 16));
+  Image* result = iconDatabase().iconForPageURL(m_urlString, IntSize(16, 16));
+  return result ? result : iconDatabase().defaultIcon(IntSize(16, 16));
 }
 
 double HistoryItem::lastVisitedTime() const {
@@ -260,9 +260,9 @@ void HistoryItem::setAlternateTitle(const String& alternateTitle) {
 
 void HistoryItem::setURLString(const String& urlString) {
   if (m_urlString != urlString) {
-    iconDatabase()->releaseIconForPageURL(m_urlString);
+    iconDatabase().releaseIconForPageURL(m_urlString);
     m_urlString = urlString;
-    iconDatabase()->retainIconForPageURL(m_urlString);
+    iconDatabase().retainIconForPageURL(m_urlString);
   }
 
   notifyHistoryItemChanged(this);

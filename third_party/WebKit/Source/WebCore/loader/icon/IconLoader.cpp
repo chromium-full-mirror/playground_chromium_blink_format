@@ -177,7 +177,7 @@ void IconLoader::finishLoading(const KURL& iconURL,
     // kept in memory (so it does not have to be read from the database
     // asynchronously), since
     // there is a page URL referencing it.
-    iconDatabase()->setIconDataForIconURL(data, iconURL.string());
+    iconDatabase().setIconDataForIconURL(data, iconURL.string());
     m_frame->loader()->client()->dispatchDidReceiveIcon();
   }
 

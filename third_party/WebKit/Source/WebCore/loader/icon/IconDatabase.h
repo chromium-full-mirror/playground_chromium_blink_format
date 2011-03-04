@@ -103,7 +103,7 @@ class IconDatabase {
  private:
   IconDatabase();
   ~IconDatabase();
-  friend IconDatabase* iconDatabase();
+  friend IconDatabase& iconDatabase();
 
 #if ENABLE(ICONDATABASE)
   static void notifyPendingLoadDecisionsOnMainThread(void*);
@@ -248,7 +248,7 @@ class IconDatabase {
 };
 
 // Function to obtain the global icon database.
-IconDatabase* iconDatabase();
+IconDatabase& iconDatabase();
 
 }  // namespace WebCore
 
