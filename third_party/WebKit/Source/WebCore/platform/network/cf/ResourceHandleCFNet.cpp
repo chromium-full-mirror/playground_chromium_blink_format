@@ -394,9 +394,11 @@ static CFURLRequestRef makeFinalRequest(const ResourceRequest& request,
   CFMutableURLRequestRef newRequest = CFURLRequestCreateMutableCopy(
       kCFAllocatorDefault, request.cfURLRequest());
 
+#if USE(CFURLSTORAGESESSIONS)
   if (CFURLStorageSessionRef storageSession =
           ResourceHandle::privateBrowsingStorageSession())
     wkSetRequestStorageSession(storageSession, newRequest);
+#endif
 
   if (!shouldContentSniff)
     wkSetCFURLRequestShouldContentSniff(newRequest, false);
@@ -599,8 +601,10 @@ void ResourceHandle::willSendRequest(ResourceRequest& request,
   if (!protocolHostAndPortAreEqual(request.url(), redirectResponse.url()))
     request.clearHTTPAuthorization();
 
+#if USE(CFURLSTORAGESESSIONS)
   if (CFURLStorageSessionRef storageSession = privateBrowsingStorageSession())
     request.setStorageSession(storageSession);
+#endif
 
   client()->willSendRequest(this, request, redirectResponse);
 }
@@ -873,6 +877,8 @@ bool ResourceHandle::willLoadFromCache(ResourceRequest& request, Frame* frame) {
   return cached;
 }
 
+#if USE(CFURLSTORAGESESSIONS)
+
 RetainPtr<CFURLStorageSessionRef>
 ResourceHandle::createPrivateBrowsingStorageSession(CFStringRef identifier) {
   return RetainPtr<CFURLStorageSessionRef>(
@@ -884,6 +890,8 @@ String ResourceHandle::privateBrowsingStorageSessionIdentifierDefaultBase() {
       reinterpret_cast<CFStringRef>(CFBundleGetValueForInfoDictionaryKey(
           CFBundleGetMainBundle(), kCFBundleIdentifierKey)));
 }
+
+#endif
 
 void WebCoreSynchronousLoaderClient::willSendRequest(
     ResourceHandle* handle,
