@@ -33,6 +33,7 @@
 #include "BridgeJSC.h"
 #include "JNIBridge.h"
 #include "JNIUtility.h"
+#include "JobjectWrapper.h"
 
 namespace JSC {
 
@@ -65,7 +66,7 @@ class JavaField : public Field {
   JavaString m_name;
   JavaString m_type;
   JNIType m_JNIType;
-  RefPtr<JObjectWrapper> m_field;
+  RefPtr<JobjectWrapper> m_field;
 };
 
 class JavaArray : public Array {
@@ -87,7 +88,7 @@ class JavaArray : public Array {
                                        PassRefPtr<RootObject>);
 
  private:
-  RefPtr<JObjectWrapper> m_array;
+  RefPtr<JobjectWrapper> m_array;
   unsigned int m_length;
   const char* m_type;
 };
