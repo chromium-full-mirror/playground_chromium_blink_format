@@ -280,7 +280,7 @@ void JSGlobalObject::reset(JSValue prototype) {
   JSCell* objectConstructor = new (exec) ObjectConstructor(
       exec, this,
       ObjectConstructor::createStructure(d()->functionPrototype.get()),
-      d()->objectPrototype.get(), d()->functionStructure.get());
+      d()->objectPrototype.get());
   JSCell* functionConstructor = new (exec) FunctionConstructor(
       exec, this,
       FunctionConstructor::createStructure(d()->functionPrototype.get()),

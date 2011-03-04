@@ -100,6 +100,9 @@ class ExecState : private Register {
   static const HashTable* numberTable(CallFrame* callFrame) {
     return callFrame->globalData().numberTable;
   }
+  static const HashTable* objectConstructorTable(CallFrame* callFrame) {
+    return callFrame->globalData().objectConstructorTable;
+  }
   static const HashTable* regExpTable(CallFrame* callFrame) {
     return callFrame->globalData().regExpTable;
   }
