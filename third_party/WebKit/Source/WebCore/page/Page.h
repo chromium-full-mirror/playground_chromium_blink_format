@@ -152,9 +152,6 @@ class Page {
 
   void goToItem(HistoryItem*, FrameLoadType);
 
-  HistoryItem* globalHistoryItem() const { return m_globalHistoryItem.get(); }
-  void setGlobalHistoryItem(HistoryItem*);
-
   void setGroupName(const String&);
   const String& groupName() const;
 
@@ -392,8 +389,6 @@ class Page {
 
   OwnPtr<BackForwardController> m_backForwardController;
   RefPtr<Frame> m_mainFrame;
-
-  RefPtr<HistoryItem> m_globalHistoryItem;
 
   mutable RefPtr<PluginData> m_pluginData;
 

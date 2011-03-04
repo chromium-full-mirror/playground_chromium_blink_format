@@ -48,6 +48,10 @@ class CACFLayerTreeHost;
 }
 #endif
 
+namespace WebCore {
+class HistoryItem;
+}
+
 class FullscreenVideoController;
 class WebBackForwardList;
 class WebFrame;
@@ -983,6 +987,8 @@ class WebView : public IWebView,
 
   void setLastCursor(HCURSOR cursor) { m_lastSetCursor = cursor; }
 
+  void setGlobalHistoryItem(WebCore::HistoryItem*);
+
  private:
   void setZoomMultiplier(float multiplier, bool isTextOnly);
   float zoomMultiplier(bool isTextOnly);
@@ -1148,6 +1154,8 @@ class WebView : public IWebView,
   bool m_nextDisplayIsSynchronous;
 
   HCURSOR m_lastSetCursor;
+
+  RefPtr<WebCore::HistoryItem> m_globalHistoryItem;
 };
 
 #endif
