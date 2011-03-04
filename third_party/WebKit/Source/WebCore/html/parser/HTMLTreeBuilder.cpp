@@ -353,7 +353,7 @@ void HTMLTreeBuilder::constructTreeFromAtomicToken(AtomicHTMLToken& token) {
       m_insertionMode == TextMode || m_insertionMode == InForeignContentMode);
   m_parser->tokenizer()->setShouldAllowCDATA(
       m_insertionMode == InForeignContentMode &&
-      m_tree.currentElement()->namespaceURI() != xhtmlNamespaceURI);
+      m_tree.currentNode()->namespaceURI() != xhtmlNamespaceURI);
 }
 
 void HTMLTreeBuilder::processToken(AtomicHTMLToken& token) {
