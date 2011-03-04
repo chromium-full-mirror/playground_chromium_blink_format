@@ -90,6 +90,10 @@ class ScrollbarTheme {
   virtual void paintScrollCorner(ScrollView*,
                                  GraphicsContext* context,
                                  const IntRect& cornerRect) {
+    defaultPaintScrollCorner(context, cornerRect);
+  }
+  static void defaultPaintScrollCorner(GraphicsContext* context,
+                                       const IntRect& cornerRect) {
     context->fillRect(cornerRect, Color::white, ColorSpaceDeviceRGB);
   }
 
