@@ -62,6 +62,7 @@ class SVGStyledTransformableElement : public SVGStyledLocatableElement,
   SVGStyledTransformableElement(const QualifiedName&, Document*);
 
   virtual void parseMappedAttribute(Attribute*);
+  virtual void svgAttributeChanged(const QualifiedName&);
   virtual void synchronizeProperty(const QualifiedName&);
   void fillPassedAttributeToPropertyTypeMap(AttributeToPropertyTypeMap&);
 
