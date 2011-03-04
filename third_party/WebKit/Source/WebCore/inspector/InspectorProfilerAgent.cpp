@@ -37,6 +37,7 @@
 #include "InspectorConsoleAgent.h"
 #include "InspectorFrontend.h"
 #include "InspectorValues.h"
+#include "InstrumentingAgents.h"
 #include "KURL.h"
 #include "Page.h"
 #include "ScriptDebugServer.h"
@@ -58,22 +59,32 @@ static const char* const CPUProfileType = "CPU";
 static const char* const HeapProfileType = "HEAP";
 
 PassOwnPtr<InspectorProfilerAgent> InspectorProfilerAgent::create(
-    InspectorAgent* inspectorAgent) {
-  OwnPtr<InspectorProfilerAgent> agent =
-      adoptPtr(new InspectorProfilerAgent(inspectorAgent));
-  return agent.release();
+    InstrumentingAgents* instrumentingAgents,
+    InspectorConsoleAgent* consoleAgent,
+    Page* inspectedPage) {
+  return adoptPtr(new InspectorProfilerAgent(instrumentingAgents, consoleAgent,
+                                             inspectedPage));
 }
 
-InspectorProfilerAgent::InspectorProfilerAgent(InspectorAgent* inspectorAgent)
-    : m_inspectorAgent(inspectorAgent),
+InspectorProfilerAgent::InspectorProfilerAgent(
+    InstrumentingAgents* instrumentingAgents,
+    InspectorConsoleAgent* consoleAgent,
+    Page* inspectedPage)
+    : m_instrumentingAgents(instrumentingAgents),
+      m_consoleAgent(consoleAgent),
+      m_inspectedPage(inspectedPage),
       m_frontend(0),
       m_enabled(false),
       m_recordingUserInitiatedProfile(false),
       m_currentUserInitiatedProfileNumber(-1),
       m_nextUserInitiatedProfileNumber(1),
-      m_nextUserInitiatedHeapSnapshotNumber(1) {}
+      m_nextUserInitiatedHeapSnapshotNumber(1) {
+  m_instrumentingAgents->setInspectorProfilerAgent(this);
+}
 
-InspectorProfilerAgent::~InspectorProfilerAgent() {}
+InspectorProfilerAgent::~InspectorProfilerAgent() {
+  m_instrumentingAgents->setInspectorProfilerAgent(0);
+}
 
 void InspectorProfilerAgent::addProfile(PassRefPtr<ScriptProfile> prpProfile,
                                         unsigned lineNumber,
@@ -96,9 +107,9 @@ void InspectorProfilerAgent::addProfileFinishedMessageToConsole(
   String message = makeString("Profile \"webkit-profile://", CPUProfileType,
                               '/', encodeWithURLEscapeSequences(title), '#',
                               String::number(profile->uid()), "\" finished.");
-  m_inspectorAgent->consoleAgent()->addMessageToConsole(
-      JSMessageSource, LogMessageType, LogMessageLevel, message, lineNumber,
-      sourceURL);
+  m_consoleAgent->addMessageToConsole(JSMessageSource, LogMessageType,
+                                      LogMessageLevel, message, lineNumber,
+                                      sourceURL);
 }
 
 void InspectorProfilerAgent::addStartProfilingMessageToConsole(
@@ -110,9 +121,9 @@ void InspectorProfilerAgent::addStartProfilingMessageToConsole(
   String message =
       makeString("Profile \"webkit-profile://", CPUProfileType, '/',
                  encodeWithURLEscapeSequences(title), "#0\" started.");
-  m_inspectorAgent->consoleAgent()->addMessageToConsole(
-      JSMessageSource, LogMessageType, LogMessageLevel, message, lineNumber,
-      sourceURL);
+  m_consoleAgent->addMessageToConsole(JSMessageSource, LogMessageType,
+                                      LogMessageLevel, message, lineNumber,
+                                      sourceURL);
 }
 
 PassRefPtr<InspectorObject> InspectorProfilerAgent::createProfileHeader(
@@ -267,8 +278,7 @@ void InspectorProfilerAgent::startUserInitiatedProfiling() {
   String title = getCurrentUserInitiatedProfileName(true);
 #if USE(JSC)
   JSC::ExecState* scriptState =
-      toJSDOMWindow(m_inspectorAgent->inspectedPage()->mainFrame(),
-                    debuggerWorld())
+      toJSDOMWindow(m_inspectedPage->mainFrame(), debuggerWorld())
           ->globalExec();
 #else
   ScriptState* scriptState = 0;
@@ -285,8 +295,7 @@ void InspectorProfilerAgent::stopUserInitiatedProfiling(bool ignoreProfile) {
   String title = getCurrentUserInitiatedProfileName();
 #if USE(JSC)
   JSC::ExecState* scriptState =
-      toJSDOMWindow(m_inspectorAgent->inspectedPage()->mainFrame(),
-                    debuggerWorld())
+      toJSDOMWindow(m_inspectedPage->mainFrame(), debuggerWorld())
           ->globalExec();
 #else
   // Use null script state to avoid filtering by context security token.

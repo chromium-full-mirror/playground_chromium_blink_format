@@ -268,8 +268,6 @@ InspectorDatabaseAgent::InspectorDatabaseAgent(
 }
 
 InspectorDatabaseAgent::~InspectorDatabaseAgent() {
-  if (m_frontendProvider)
-    clearFrontend();
   m_instrumentingAgents->setInspectorDatabaseAgent(0);
 }
 
