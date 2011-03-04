@@ -138,11 +138,6 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                            const String& objectGroup,
                            bool includeCommandLineAPI,
                            RefPtr<InspectorValue>* result);
-  void getCompletionsOnCallFrame(ErrorString* error,
-                                 PassRefPtr<InspectorObject> callFrameId,
-                                 const String& expression,
-                                 bool includeCommandLineAPI,
-                                 RefPtr<InspectorValue>* result);
 
   class Listener {
    public:

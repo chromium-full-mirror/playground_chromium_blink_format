@@ -69,10 +69,6 @@ class InspectorRuntimeAgent {
                   PassRefPtr<InspectorObject> objectId,
                   const String& expression,
                   RefPtr<InspectorValue>* result);
-  void getCompletions(ErrorString*,
-                      const String& expression,
-                      bool includeCommandLineAPI,
-                      RefPtr<InspectorValue>* result);
   void releaseObject(ErrorString*, PassRefPtr<InspectorObject> objectId);
   void getProperties(ErrorString*,
                      PassRefPtr<InspectorObject> objectId,

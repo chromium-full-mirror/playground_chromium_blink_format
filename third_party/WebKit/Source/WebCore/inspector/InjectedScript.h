@@ -63,13 +63,6 @@ class InjectedScript {
                            const String& objectGroup,
                            bool includeCommandLineAPI,
                            RefPtr<InspectorValue>* result);
-  void getCompletions(const String& expression,
-                      bool includeCommandLineAPI,
-                      RefPtr<InspectorValue>* result);
-  void getCompletionsOnCallFrame(PassRefPtr<InspectorObject> callFrameId,
-                                 const String& expression,
-                                 bool includeCommandLineAPI,
-                                 RefPtr<InspectorValue>* result);
   void getProperties(PassRefPtr<InspectorObject> objectId,
                      bool ignoreHasOwnProperty,
                      bool abbreviate,
