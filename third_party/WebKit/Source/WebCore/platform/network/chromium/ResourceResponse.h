@@ -37,7 +37,6 @@ class ResourceResponse : public ResourceResponseBase {
  public:
   ResourceResponse()
       : m_appCacheID(0),
-        m_isContentFiltered(false),
         m_isMultipartPayload(false),
         m_wasFetchedViaSPDY(false),
         m_wasNpnNegotiated(false),
@@ -57,7 +56,6 @@ class ResourceResponse : public ResourceResponseBase {
                              textEncodingName,
                              filename),
         m_appCacheID(0),
-        m_isContentFiltered(false),
         m_isMultipartPayload(false),
         m_wasFetchedViaSPDY(false),
         m_wasNpnNegotiated(false),
@@ -76,9 +74,6 @@ class ResourceResponse : public ResourceResponseBase {
 
   const KURL& appCacheManifestURL() const { return m_appCacheManifestURL; }
   void setAppCacheManifestURL(const KURL& url) { m_appCacheManifestURL = url; }
-
-  bool isContentFiltered() const { return m_isContentFiltered; }
-  void setIsContentFiltered(bool value) { m_isContentFiltered = value; }
 
   bool wasFetchedViaSPDY() const { return m_wasFetchedViaSPDY; }
   void setWasFetchedViaSPDY(bool value) { m_wasFetchedViaSPDY = value; }
@@ -135,10 +130,6 @@ class ResourceResponse : public ResourceResponseBase {
   // Note: only valid for main resource responses.
   KURL m_appCacheManifestURL;
 
-  // Whether the contents for this response has been altered/blocked (usually
-  // for security reasons.
-  bool m_isContentFiltered;
-
   // Set to true if this is part of a multipart response.
   bool m_isMultipartPayload;
 
@@ -175,7 +166,6 @@ struct CrossThreadResourceResponseData
     : public CrossThreadResourceResponseDataBase {
   long long m_appCacheID;
   KURL m_appCacheManifestURL;
-  bool m_isContentFiltered;
   bool m_isMultipartPayload;
   bool m_wasFetchedViaSPDY;
   bool m_wasNpnNegotiated;
