@@ -108,6 +108,7 @@ static const char* gtkStockIDFromContextMenuAction(
       return GTK_STOCK_SELECT_COLOR;
     case ContextMenuItemTagToggleMediaControls:
     case ContextMenuItemTagToggleMediaLoop:
+    case ContextMenuItemTagCopyImageUrlToClipboard:
       // No icon for this.
       return 0;
     case ContextMenuItemTagEnterVideoFullscreen:

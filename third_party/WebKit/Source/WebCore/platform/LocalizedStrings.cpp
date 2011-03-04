@@ -121,7 +121,7 @@ String contextMenuItemTagCopyImageToClipboard() {
       ->contextMenuItemTagCopyImageToClipboard();
 }
 
-#if PLATFORM(QT)
+#if PLATFORM(QT) || PLATFORM(GTK)
 String contextMenuItemTagCopyImageUrlToClipboard() {
   return platformStrategies()
       ->localizationStrategy()
