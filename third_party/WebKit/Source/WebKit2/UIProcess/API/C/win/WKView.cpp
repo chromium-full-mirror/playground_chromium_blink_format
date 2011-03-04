@@ -78,3 +78,7 @@ WKViewFindIndicatorCallback WKViewGetFindIndicatorCallback(WKViewRef viewRef,
                                                            void** context) {
   return toImpl(viewRef)->getFindIndicatorCallback(context);
 }
+
+void WKViewExecuteCommand(WKViewRef viewRef, WKStringRef command) {
+  toImpl(viewRef)->page()->executeEditCommand(toImpl(command)->string());
+}
