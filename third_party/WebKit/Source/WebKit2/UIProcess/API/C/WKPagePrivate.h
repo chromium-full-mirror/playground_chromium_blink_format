@@ -63,6 +63,8 @@ struct WKPrintInfo {
   float availablePaperWidth;
   float availablePaperHeight;
 };
+typedef struct WKPrintInfo WKPrintInfo;
+
 typedef void (*WKPageComputePagesForPrintingFunction)(
     WKRect* pageRects,
     uint32_t pageCount,
