@@ -773,6 +773,7 @@ WKURLRequestRef InjectedBundlePage::willSendRequestForFrame(
     return 0;
   }
 
+  WKRetain(request);
   return request;
 }
 
