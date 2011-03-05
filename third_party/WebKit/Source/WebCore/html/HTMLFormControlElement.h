@@ -59,6 +59,9 @@ class HTMLFormControlElement : public HTMLElement,
     m_valueMatchesRenderer = b;
   }
 
+  virtual bool wasChangedSinceLastFormControlChangeEvent() const;
+  virtual void setChangedSinceLastFormControlChangeEvent(bool);
+
   virtual void dispatchFormControlChangeEvent();
   virtual void dispatchFormControlInputEvent();
 
@@ -173,6 +176,8 @@ class HTMLFormControlElement : public HTMLElement,
   // Cache of validity()->valid().
   // But "candidate for constraint validation" doesn't affect m_isValid.
   bool m_isValid : 1;
+
+  bool m_wasChangedSinceLastFormControlChangeEvent : 1;
 };
 
 // FIXME: Give this class its own header file.

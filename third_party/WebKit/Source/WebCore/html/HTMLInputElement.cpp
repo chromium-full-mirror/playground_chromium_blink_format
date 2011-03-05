@@ -483,6 +483,8 @@ void HTMLInputElement::updateType() {
       updateFocusAppearance(true);
   }
 
+  setChangedSinceLastFormControlChangeEvent(false);
+
   checkedRadioButtons().addButton(this);
 
   setNeedsValidityCheck();
@@ -870,10 +872,15 @@ void HTMLInputElement::setValue(const String& value, bool sendChangeEvent) {
   }
   m_inputType->valueChanged();
 
-  // Don't dispatch the change event when focused, it will be dispatched
-  // when the control loses focus.
-  if (sendChangeEvent && document()->focusedNode() != this)
-    dispatchFormControlChangeEvent();
+  if (sendChangeEvent) {
+    // If the user is still editing this field, dispatch an input event rather
+    // than a change event.
+    // The change event will be dispatched when editing finishes.
+    if (isTextField() && focused())
+      dispatchFormControlInputEvent();
+    else
+      dispatchFormControlChangeEvent();
+  }
 
   InputElement::notifyFormStateChanged(this);
 }
@@ -1015,17 +1022,10 @@ void HTMLInputElement::defaultEventHandler(Event* evt) {
       addSearchResult();
       onSearch();
     }
-    // Fire onChange for text fields.
-    RenderObject* r = renderer();
-    if (r && r->isTextField() &&
-        toRenderTextControl(r)->wasChangedSinceLastChangeEvent()) {
+    // Form submission finishes editing, just as loss of focus does.
+    // If there was a change, send the event now.
+    if (wasChangedSinceLastFormControlChangeEvent())
       dispatchFormControlChangeEvent();
-      // Refetch the renderer since arbitrary JS code run during onchange can do
-      // anything, including destroying it.
-      r = renderer();
-      if (r && r->isTextField())
-        toRenderTextControl(r)->setChangedSinceLastChangeEvent(false);
-    }
 
     RefPtr<HTMLFormElement> formForSubmission =
         m_inputType->formForSubmission();
@@ -1387,8 +1387,6 @@ void HTMLInputElement::stepUpFromRenderer(int n) {
   }
 
   if (currentStringValue != value()) {
-    if (renderer() && renderer()->isTextField())
-      toRenderTextControl(renderer())->setChangedSinceLastChangeEvent(true);
     if (m_inputType->isRangeControl())
       dispatchFormControlChangeEvent();
     else

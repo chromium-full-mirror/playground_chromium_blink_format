@@ -2083,6 +2083,27 @@ static JSValueRef setUserStyleSheetLocationCallback(
   return JSValueMakeUndefined(context);
 }
 
+static JSValueRef setValueForUserCallback(JSContextRef context,
+                                          JSObjectRef function,
+                                          JSObjectRef thisObject,
+                                          size_t argumentCount,
+                                          const JSValueRef arguments[],
+                                          JSValueRef* exception) {
+  // Has mac implementation
+  if (argumentCount != 2)
+    return JSValueMakeUndefined(context);
+
+  JSRetainPtr<JSStringRef> value(
+      Adopt, JSValueToStringCopy(context, arguments[1], exception));
+  ASSERT(!*exception);
+
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  controller->setValueForUser(context, arguments[0], value.get());
+
+  return JSValueMakeUndefined(context);
+}
+
 static JSValueRef setViewModeMediaFeatureCallback(JSContextRef context,
                                                   JSObjectRef function,
                                                   JSObjectRef thisObject,
@@ -3223,6 +3244,8 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setUserStyleSheetLocation", setUserStyleSheetLocationCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"setValueForUser", setValueForUserCallback,
+       kJSPropertyAttributeDontDelete},
       {"setViewModeMediaFeature", setViewModeMediaFeatureCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setWebViewEditable", setWebViewEditableCallback,

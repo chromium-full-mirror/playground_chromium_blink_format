@@ -82,7 +82,6 @@ static Color disabledTextColor(const Color& textColor,
 RenderTextControl::RenderTextControl(Node* node, bool placeholderVisible)
     : RenderBlock(node),
       m_placeholderVisible(placeholderVisible),
-      m_wasChangedSinceLastChangeEvent(false),
       m_lastChangeWasUserEdit(false) {}
 
 RenderTextControl::~RenderTextControl() {
@@ -373,7 +372,6 @@ int RenderTextControl::indexForVisiblePosition(
 }
 
 void RenderTextControl::subtreeHasChanged() {
-  m_wasChangedSinceLastChangeEvent = true;
   m_lastChangeWasUserEdit = true;
 }
 

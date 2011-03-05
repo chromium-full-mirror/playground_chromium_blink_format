@@ -879,6 +879,12 @@ RenderObject* Element::createRenderer(RenderArena* arena, RenderStyle* style) {
   return RenderObject::createObject(this, style);
 }
 
+bool Element::wasChangedSinceLastFormControlChangeEvent() const {
+  return false;
+}
+
+void Element::setChangedSinceLastFormControlChangeEvent(bool) {}
+
 void Element::insertedIntoDocument() {
   // need to do superclass processing first so inDocument() is true
   // by the time we reach updateId
