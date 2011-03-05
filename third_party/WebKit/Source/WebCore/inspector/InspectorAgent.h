@@ -265,6 +265,7 @@ class InspectorAgent {
 
   void focusNode();
   bool isMainResourceLoader(DocumentLoader*, const KURL& requestUrl);
+  void issueEvaluateForTestCommands();
 
   Page* m_inspectedPage;
   InspectorClient* m_client;
@@ -308,9 +309,9 @@ class InspectorAgent {
   String m_userAgentOverride;
 #if ENABLE(WORKERS)
   typedef HashMap<intptr_t, RefPtr<InspectorWorkerResource>> WorkersMap;
-
   WorkersMap m_workers;
 #endif
+  bool m_canIssueEvaluateForTestInFrontend;
 };
 
 }  // namespace WebCore
