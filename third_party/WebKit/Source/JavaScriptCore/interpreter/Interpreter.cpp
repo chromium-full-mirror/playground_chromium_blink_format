@@ -2737,6 +2737,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
             createErrorForInvalidGlobalAssignment(callFrame, ident.ustring());
         goto vm_throw;
       }
+
+      vPC += OPCODE_LENGTH(op_ensure_property_exists);
       NEXT_INSTRUCTION();
     }
     DEFINE_OPCODE(op_resolve_with_base) {
