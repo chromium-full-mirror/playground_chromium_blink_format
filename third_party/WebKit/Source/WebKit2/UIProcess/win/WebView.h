@@ -189,7 +189,6 @@ class WebView : public APIObject,
   virtual void registerEditCommand(PassRefPtr<WebEditCommandProxy>,
                                    WebPageProxy::UndoOrRedo);
   virtual void clearAllEditCommands();
-  virtual void setEditCommandState(const WTF::String&, bool, int);
   virtual WebCore::FloatRect convertToDeviceSpace(const WebCore::FloatRect&);
   virtual WebCore::FloatRect convertToUserSpace(const WebCore::FloatRect&);
   virtual void doneWithKeyEvent(const NativeWebKeyboardEvent&,

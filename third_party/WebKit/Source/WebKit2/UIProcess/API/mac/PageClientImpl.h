@@ -72,9 +72,6 @@ class PageClientImpl : public PageClient {
   virtual void registerEditCommand(PassRefPtr<WebEditCommandProxy>,
                                    WebPageProxy::UndoOrRedo);
   virtual void clearAllEditCommands();
-  virtual void setEditCommandState(const String& commandName,
-                                   bool isEnabled,
-                                   int state);
   virtual void interceptKeyEvent(
       const NativeWebKeyboardEvent& event,
       Vector<WebCore::KeypressCommand>& commandName,
