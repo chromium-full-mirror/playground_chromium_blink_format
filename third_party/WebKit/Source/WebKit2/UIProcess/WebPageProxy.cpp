@@ -3024,7 +3024,7 @@ void WebPageProxy::computePagesForPrinting(
                       : 0);
 }
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || PLATFORM(WIN)
 void WebPageProxy::drawRectToPDF(WebFrameProxy* frame,
                                  const IntRect& rect,
                                  PassRefPtr<DataCallback> callback) {

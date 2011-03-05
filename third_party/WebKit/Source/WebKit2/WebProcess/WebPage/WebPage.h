@@ -412,7 +412,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void computePagesForPrinting(uint64_t frameID,
                                const PrintInfo&,
                                uint64_t callbackID);
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || PLATFORM(WIN)
   void drawRectToPDF(uint64_t frameID,
                      const WebCore::IntRect&,
                      uint64_t callbackID);

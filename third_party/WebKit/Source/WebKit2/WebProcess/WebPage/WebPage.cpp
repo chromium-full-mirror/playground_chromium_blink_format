@@ -2094,8 +2094,7 @@ void WebPage::computePagesForPrinting(uint64_t frameID,
       resultPageRects, resultTotalScaleFactorForPrinting, callbackID));
 }
 
-#if PLATFORM(MAC)
-// FIXME: Find a better place for Mac specific code.
+#if PLATFORM(MAC) || PLATFORM(WIN)
 void WebPage::drawRectToPDF(uint64_t frameID,
                             const WebCore::IntRect& rect,
                             uint64_t callbackID) {
