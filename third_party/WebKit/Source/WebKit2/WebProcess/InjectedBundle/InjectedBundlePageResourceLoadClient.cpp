@@ -57,9 +57,9 @@ void InjectedBundlePageResourceLoadClient::willSendRequestForFrame(
     return;
 
   RefPtr<WebURLRequest> returnedRequest =
-      toImpl(m_client.willSendRequestForFrame(
+      adoptRef(toImpl(m_client.willSendRequestForFrame(
           toAPI(page), toAPI(frame), identifier, toAPI(request),
-          toAPI(redirectResponse), m_client.clientInfo));
+          toAPI(redirectResponse), m_client.clientInfo)));
   if (returnedRequest)
     request = returnedRequest->resourceRequest();
   else
