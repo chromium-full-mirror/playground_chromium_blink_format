@@ -74,7 +74,7 @@ typedef void (*WKPageComputePagesForPrintingFunction)(
 WK_EXPORT void WKPageComputePagesForPrinting(
     WKPageRef page,
     WKFrameRef frame,
-    const WKPrintInfo&,
+    WKPrintInfo,
     WKPageComputePagesForPrintingFunction,
     void* context);
 
@@ -83,7 +83,7 @@ typedef void (*WKPageDrawToPDFFunction)(WKDataRef data,
                                         void* functionContext);
 WK_EXPORT void WKPageBeginPrinting(WKPageRef page,
                                    WKFrameRef frame,
-                                   const WKPrintInfo&);
+                                   WKPrintInfo);
 WK_EXPORT void WKPageDrawPagesToPDF(WKPageRef page,
                                     WKFrameRef frame,
                                     uint32_t first,

@@ -534,7 +534,7 @@ static PrintInfo printInfoFromWKPrintInfo(const WKPrintInfo& printInfo) {
 void WKPageComputePagesForPrinting(
     WKPageRef page,
     WKFrameRef frame,
-    const WKPrintInfo& printInfo,
+    WKPrintInfo printInfo,
     WKPageComputePagesForPrintingFunction callback,
     void* context) {
   toImpl(page)->computePagesForPrinting(
@@ -545,7 +545,7 @@ void WKPageComputePagesForPrinting(
 
 void WKPageBeginPrinting(WKPageRef page,
                          WKFrameRef frame,
-                         const WKPrintInfo& printInfo) {
+                         WKPrintInfo printInfo) {
   toImpl(page)->beginPrinting(toImpl(frame),
                               printInfoFromWKPrintInfo(printInfo));
 }
