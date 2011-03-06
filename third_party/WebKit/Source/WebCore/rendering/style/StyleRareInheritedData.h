@@ -93,6 +93,9 @@ class StyleRareInheritedData : public RefCounted<StyleRareInheritedData> {
   unsigned textEmphasisPosition : 1;  // TextEmphasisPosition
 
   AtomicString hyphenationString;
+  short hyphenationLimitBefore;
+  short hyphenationLimitAfter;
+
   AtomicString locale;
 
   AtomicString textEmphasisCustomMark;

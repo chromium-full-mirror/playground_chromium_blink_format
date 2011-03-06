@@ -119,18 +119,22 @@ static const int computedProperties[] = {
     CSSPropertyWebkitDashboardRegion,
 #endif
     CSSPropertyWebkitFontSmoothing, CSSPropertyWebkitHighlight,
+    CSSPropertyWebkitHyphenateCharacter, CSSPropertyWebkitHyphenateLimitAfter,
+    CSSPropertyWebkitHyphenateLimitBefore, CSSPropertyWebkitHyphens,
     CSSPropertyWebkitLineBreak, CSSPropertyWebkitLineClamp,
-    CSSPropertyWebkitMarginBeforeCollapse, CSSPropertyWebkitMarginAfterCollapse,
-    CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
-    CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
-    CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskBoxImage,
-    CSSPropertyWebkitMaskClip, CSSPropertyWebkitMaskComposite,
-    CSSPropertyWebkitMaskImage, CSSPropertyWebkitMaskOrigin,
-    CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
-    CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
-    CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
-    CSSPropertyWebkitRtlOrdering, CSSPropertyWebkitTextCombine,
-    CSSPropertyWebkitTextDecorationsInEffect, CSSPropertyWebkitTextFillColor,
+    CSSPropertyWebkitLocale, CSSPropertyWebkitMarginBeforeCollapse,
+    CSSPropertyWebkitMarginAfterCollapse, CSSPropertyWebkitMarqueeDirection,
+    CSSPropertyWebkitMarqueeIncrement, CSSPropertyWebkitMarqueeRepetition,
+    CSSPropertyWebkitMarqueeStyle, CSSPropertyWebkitMaskAttachment,
+    CSSPropertyWebkitMaskBoxImage, CSSPropertyWebkitMaskClip,
+    CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
+    CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
+    CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
+    CSSPropertyWebkitNbspMode, CSSPropertyWebkitPerspective,
+    CSSPropertyWebkitPerspectiveOrigin, CSSPropertyWebkitRtlOrdering,
+    CSSPropertyWebkitTextCombine, CSSPropertyWebkitTextDecorationsInEffect,
+    CSSPropertyWebkitTextEmphasisColor, CSSPropertyWebkitTextEmphasisPosition,
+    CSSPropertyWebkitTextEmphasisStyle, CSSPropertyWebkitTextFillColor,
     CSSPropertyWebkitTextSecurity, CSSPropertyWebkitTextStrokeColor,
     CSSPropertyWebkitTextStrokeWidth, CSSPropertyWebkitTransform,
     CSSPropertyWebkitTransformOrigin, CSSPropertyWebkitTransformStyle,
@@ -1162,6 +1166,16 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
         return CSSPrimitiveValue::createIdentifier(CSSValueAuto);
       return CSSPrimitiveValue::create(style->hyphenationString(),
                                        CSSPrimitiveValue::CSS_STRING);
+    case CSSPropertyWebkitHyphenateLimitAfter:
+      if (style->hyphenationLimitAfter() < 0)
+        return CSSPrimitiveValue::createIdentifier(CSSValueAuto);
+      return CSSPrimitiveValue::create(style->hyphenationLimitAfter(),
+                                       CSSPrimitiveValue::CSS_NUMBER);
+    case CSSPropertyWebkitHyphenateLimitBefore:
+      if (style->hyphenationLimitBefore() < 0)
+        return CSSPrimitiveValue::createIdentifier(CSSValueAuto);
+      return CSSPrimitiveValue::create(style->hyphenationLimitBefore(),
+                                       CSSPrimitiveValue::CSS_NUMBER);
     case CSSPropertyWebkitBorderFit:
       if (style->borderFit() == BorderFitBorder)
         return CSSPrimitiveValue::createIdentifier(CSSValueBorder);

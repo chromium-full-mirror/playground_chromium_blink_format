@@ -416,6 +416,10 @@ StyleDifference RenderStyle::diff(
         rareInheritedData->textSecurity !=
             other->rareInheritedData->textSecurity ||
         rareInheritedData->hyphens != other->rareInheritedData->hyphens ||
+        rareInheritedData->hyphenationLimitBefore !=
+            other->rareInheritedData->hyphenationLimitBefore ||
+        rareInheritedData->hyphenationLimitAfter !=
+            other->rareInheritedData->hyphenationLimitAfter ||
         rareInheritedData->hyphenationString !=
             other->rareInheritedData->hyphenationString ||
         rareInheritedData->locale != other->rareInheritedData->locale ||
