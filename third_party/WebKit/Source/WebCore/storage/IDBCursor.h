@@ -54,6 +54,7 @@ class IDBCursor : public RefCounted<IDBCursor> {
   };
   static PassRefPtr<IDBCursor> create(PassRefPtr<IDBCursorBackendInterface>,
                                       IDBRequest*,
+                                      IDBAny* source,
                                       IDBTransaction*);
   virtual ~IDBCursor();
 
@@ -65,6 +66,8 @@ class IDBCursor : public RefCounted<IDBCursor> {
   PassRefPtr<IDBKey> key() const;
   PassRefPtr<IDBKey> primaryKey() const;
   PassRefPtr<SerializedScriptValue> value() const;
+  IDBAny* source() const;
+
   PassRefPtr<IDBRequest> update(ScriptExecutionContext*,
                                 PassRefPtr<SerializedScriptValue>,
                                 ExceptionCode&);
@@ -73,13 +76,15 @@ class IDBCursor : public RefCounted<IDBCursor> {
                                         ExceptionCode&);
 
  protected:
-  explicit IDBCursor(PassRefPtr<IDBCursorBackendInterface>,
-                     IDBRequest*,
-                     IDBTransaction*);
+  IDBCursor(PassRefPtr<IDBCursorBackendInterface>,
+            IDBRequest*,
+            IDBAny* source,
+            IDBTransaction*);
 
  private:
   RefPtr<IDBCursorBackendInterface> m_backend;
   RefPtr<IDBRequest> m_request;
+  RefPtr<IDBAny> m_source;
   RefPtr<IDBTransaction> m_transaction;
 };
 

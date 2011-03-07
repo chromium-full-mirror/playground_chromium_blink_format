@@ -42,16 +42,23 @@ namespace WebCore {
 PassRefPtr<IDBCursor> IDBCursor::create(
     PassRefPtr<IDBCursorBackendInterface> backend,
     IDBRequest* request,
+    IDBAny* source,
     IDBTransaction* transaction) {
-  return adoptRef(new IDBCursor(backend, request, transaction));
+  return adoptRef(new IDBCursor(backend, request, source, transaction));
 }
 
 IDBCursor::IDBCursor(PassRefPtr<IDBCursorBackendInterface> backend,
                      IDBRequest* request,
+                     IDBAny* source,
                      IDBTransaction* transaction)
-    : m_backend(backend), m_request(request), m_transaction(transaction) {
+    : m_backend(backend),
+      m_request(request),
+      m_source(source),
+      m_transaction(transaction) {
   ASSERT(m_backend);
   ASSERT(m_request);
+  ASSERT(m_source->type() == IDBAny::IDBObjectStoreType ||
+         m_source->type() == IDBAny::IDBIndexType);
   ASSERT(m_transaction);
 }
 
@@ -71,6 +78,10 @@ PassRefPtr<IDBKey> IDBCursor::primaryKey() const {
 
 PassRefPtr<SerializedScriptValue> IDBCursor::value() const {
   return m_backend->value();
+}
+
+IDBAny* IDBCursor::source() const {
+  return m_source.get();
 }
 
 PassRefPtr<IDBRequest> IDBCursor::update(

@@ -34,8 +34,11 @@ namespace WebCore {
 
 class IDBCursorWithValue : public IDBCursor {
  public:
-  static PassRefPtr<IDBCursorWithValue>
-  create(PassRefPtr<IDBCursorBackendInterface>, IDBRequest*, IDBTransaction*);
+  static PassRefPtr<IDBCursorWithValue> create(
+      PassRefPtr<IDBCursorBackendInterface>,
+      IDBRequest*,
+      IDBAny* source,
+      IDBTransaction*);
   virtual ~IDBCursorWithValue();
 
   // The value attribute defined in the IDL is simply implemented in IDBCursor
@@ -44,9 +47,10 @@ class IDBCursorWithValue : public IDBCursor {
   // what the spec says.
 
  private:
-  explicit IDBCursorWithValue(PassRefPtr<IDBCursorBackendInterface>,
-                              IDBRequest*,
-                              IDBTransaction*);
+  IDBCursorWithValue(PassRefPtr<IDBCursorBackendInterface>,
+                     IDBRequest*,
+                     IDBAny* source,
+                     IDBTransaction*);
 };
 
 }  // namespace WebCore

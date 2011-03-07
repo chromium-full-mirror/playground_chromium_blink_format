@@ -148,7 +148,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::createIndex(const String& name,
                           // exception code. And vice versa.
   if (!index)
     return 0;
-  return IDBIndex::create(index.release(), m_transaction.get());
+  return IDBIndex::create(index.release(), this, m_transaction.get());
 }
 
 PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
@@ -158,7 +158,7 @@ PassRefPtr<IDBIndex> IDBObjectStore::index(const String& name,
                           // exception code. And vice versa.
   if (!index)
     return 0;
-  return IDBIndex::create(index.release(), m_transaction.get());
+  return IDBIndex::create(index.release(), this, m_transaction.get());
 }
 
 void IDBObjectStore::deleteIndex(const String& name, ExceptionCode& ec) {
