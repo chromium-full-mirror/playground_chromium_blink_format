@@ -204,7 +204,7 @@ static float numericPrefix(const String& keyString,
   if (!*ok) {
     if (!didReadNumber) {
       ASSERT(!value);
-      reportViewportWarning(document, UnrecognizedViewportArgumentError,
+      reportViewportWarning(document, UnrecognizedViewportArgumentValueError,
                             valueString, keyString);
       return value;
     }
@@ -237,13 +237,6 @@ static float findSizeValue(const String& keyString,
 
   if (value < 0)
     return ViewportArguments::ValueAuto;
-
-  if (keyString == "width")
-    reportViewportWarning(document, DeviceWidthShouldBeUsedWarning, String(),
-                          String());
-  else if (keyString == "height")
-    reportViewportWarning(document, DeviceHeightShouldBeUsedWarning, String(),
-                          String());
 
   return value;
 }
@@ -361,14 +354,14 @@ void setViewportFeature(const String& keyString,
   else if (keyString == "target-densitydpi")
     arguments->targetDensityDpi =
         findTargetDensityDPIValue(keyString, valueString, document);
+  else
+    reportViewportWarning(document, UnrecognizedViewportArgumentKeyError,
+                          keyString, String());
 }
 
 static const char* viewportErrorMessageTemplate(ViewportErrorCode errorCode) {
   static const char* const errors[] = {
-      "Viewport width or height set to physical device width, try using "
-      "\"device-width\" constant instead for future compatibility.",
-      "Viewport height or height set to physical device height, try using "
-      "\"device-height\" constant instead for future compatibility.",
+      "Viewport argument key \"%replacement1\" not recognized and ignored.",
       "Viewport argument value \"%replacement1\" for key \"%replacement2\" not "
       "recognized. Content ignored.",
       "Viewport argument value \"%replacement1\" for key \"%replacement2\" was "
@@ -384,12 +377,11 @@ static const char* viewportErrorMessageTemplate(ViewportErrorCode errorCode) {
 
 static MessageLevel viewportErrorMessageLevel(ViewportErrorCode errorCode) {
   switch (errorCode) {
-    case DeviceWidthShouldBeUsedWarning:
-    case DeviceHeightShouldBeUsedWarning:
     case TruncatedViewportArgumentValueError:
     case TargetDensityDpiTooSmallOrLargeError:
       return TipMessageLevel;
-    case UnrecognizedViewportArgumentError:
+    case UnrecognizedViewportArgumentKeyError:
+    case UnrecognizedViewportArgumentValueError:
     case MaximumScaleTooLargeError:
       return ErrorMessageLevel;
   }
