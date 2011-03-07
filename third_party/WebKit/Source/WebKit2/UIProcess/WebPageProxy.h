@@ -620,6 +620,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                bool& receivedPolicyAction,
                                uint64_t& policyAction,
                                uint64_t& downloadID);
+  void unableToImplementPolicy(uint64_t frameID,
+                               const WebCore::ResourceError&,
+                               CoreIPC::ArgumentDecoder* arguments);
 
   void willSubmitForm(uint64_t frameID,
                       uint64_t sourceFrameID,

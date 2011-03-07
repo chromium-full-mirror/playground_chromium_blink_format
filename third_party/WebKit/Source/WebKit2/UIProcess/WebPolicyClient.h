@@ -27,19 +27,20 @@
 #define WebPolicyClient_h
 
 #include "APIClient.h"
-#include "APIObject.h"
 #include "WKPage.h"
 #include "WebEvent.h"
 #include <WebCore/FrameLoaderTypes.h>
 #include <wtf/Forward.h>
 
 namespace WebCore {
+class ResourceError;
 class ResourceRequest;
 class ResourceResponse;
 }
 
 namespace WebKit {
 
+class APIObject;
 class WebPageProxy;
 class WebFrameProxy;
 class WebFramePolicyListenerProxy;
@@ -68,6 +69,10 @@ class WebPolicyClient : public APIClient<WKPagePolicyClient> {
                                const WebCore::ResourceResponse&,
                                const WebCore::ResourceRequest&,
                                WebFramePolicyListenerProxy*,
+                               APIObject* userData);
+  void unableToImplementPolicy(WebPageProxy*,
+                               WebFrameProxy*,
+                               const WebCore::ResourceError&,
                                APIObject* userData);
 };
 

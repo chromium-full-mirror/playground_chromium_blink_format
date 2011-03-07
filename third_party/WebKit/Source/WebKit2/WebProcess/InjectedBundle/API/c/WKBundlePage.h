@@ -230,6 +230,12 @@ typedef WKBundlePagePolicyAction (*WKBundlePageDecidePolicyForResponseCallback)(
     WKURLRequestRef request,
     WKTypeRef* userData,
     const void* clientInfo);
+typedef void (*WKBundlePageUnableToImplementPolicyCallback)(
+    WKBundlePageRef page,
+    WKBundleFrameRef frame,
+    WKErrorRef error,
+    WKTypeRef* userData,
+    const void* clientInfo);
 
 struct WKBundlePagePolicyClient {
   int version;
@@ -239,6 +245,7 @@ struct WKBundlePagePolicyClient {
   WKBundlePageDecidePolicyForNewWindowActionCallback
       decidePolicyForNewWindowAction;
   WKBundlePageDecidePolicyForResponseCallback decidePolicyForResponse;
+  WKBundlePageUnableToImplementPolicyCallback unableToImplementPolicy;
 };
 typedef struct WKBundlePagePolicyClient WKBundlePagePolicyClient;
 

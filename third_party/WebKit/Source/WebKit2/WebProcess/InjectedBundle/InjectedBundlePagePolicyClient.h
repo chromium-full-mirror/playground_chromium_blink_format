@@ -32,6 +32,7 @@
 #include <wtf/Forward.h>
 
 namespace WebCore {
+class ResourceError;
 class ResourceRequest;
 class ResourceResponse;
 }
@@ -64,6 +65,10 @@ class InjectedBundlePagePolicyClient
       const WebCore::ResourceResponse&,
       const WebCore::ResourceRequest&,
       RefPtr<APIObject>& userData);
+  void unableToImplementPolicy(WebPage*,
+                               WebFrame*,
+                               const WebCore::ResourceError&,
+                               RefPtr<APIObject>& userData);
 };
 
 }  // namespace WebKit

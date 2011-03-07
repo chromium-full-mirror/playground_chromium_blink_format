@@ -207,6 +207,11 @@ typedef void (*WKPageDecidePolicyForResponseCallback)(
     WKFramePolicyListenerRef listener,
     WKTypeRef userData,
     const void* clientInfo);
+typedef void (*WKPageUnableToImplementPolicyCallback)(WKPageRef page,
+                                                      WKFrameRef frame,
+                                                      WKErrorRef error,
+                                                      WKTypeRef userData,
+                                                      const void* clientInfo);
 
 struct WKPagePolicyClient {
   int version;
@@ -214,6 +219,7 @@ struct WKPagePolicyClient {
   WKPageDecidePolicyForNavigationActionCallback decidePolicyForNavigationAction;
   WKPageDecidePolicyForNewWindowActionCallback decidePolicyForNewWindowAction;
   WKPageDecidePolicyForResponseCallback decidePolicyForResponse;
+  WKPageUnableToImplementPolicyCallback unableToImplementPolicy;
 };
 typedef struct WKPagePolicyClient WKPagePolicyClient;
 
