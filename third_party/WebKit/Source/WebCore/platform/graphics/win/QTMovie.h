@@ -120,6 +120,8 @@ class QTMOVIEWIN_API QTMovie : public RefCounted<QTMovie> {
 
   long timeScale() const;
 
+  void setPrivateBrowsingMode(bool);
+
  private:
   QTMoviePrivate* m_private;
   friend class QTMoviePrivate;

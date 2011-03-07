@@ -161,7 +161,7 @@ class MediaPlayerPrivateInterface {
   void clearMediaCache() {}
   void clearMediaCacheForSite(const String&) {}
 
-  void setPrivateBrowsingMode(bool) {}
+  virtual void setPrivateBrowsingMode(bool) {}
 };
 }
 

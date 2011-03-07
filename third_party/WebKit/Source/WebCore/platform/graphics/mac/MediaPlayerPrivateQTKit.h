@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2007, 2008, 2009, 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2007, 2008, 2009, 2010, 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -187,6 +187,8 @@ class MediaPlayerPrivateQTKit : public MediaPlayerPrivateInterface {
 
   virtual double maximumDurationToCacheMediaTime() const { return 5; }
 
+  virtual void setPrivateBrowsingMode(bool);
+
   MediaPlayer* m_player;
   RetainPtr<QTMovie> m_qtMovie;
   RetainPtr<QTMovieView> m_qtMovieView;
@@ -213,6 +215,7 @@ class MediaPlayerPrivateQTKit : public MediaPlayerPrivateInterface {
   bool m_videoFrameHasDrawn;
   bool m_delayingLoad;
   bool m_isAllowedToRender;
+  bool m_privateBrowsing;
 #if DRAW_FRAME_RATE
   int m_frameCountWhilePlaying;
   double m_timeStartedPlaying;
