@@ -199,7 +199,7 @@ class WebViewImpl : public WebView, public RefCounted<WebViewImpl> {
 
   const WebPoint& lastMouseDownPoint() const { return m_lastMouseDownPoint; }
 
-  WebCore::Frame* focusedWebCoreFrame();
+  WebCore::Frame* focusedWebCoreFrame() const;
 
   // Returns the currently focused Node or null if no node has focus.
   WebCore::Node* focusedWebCoreNode();
