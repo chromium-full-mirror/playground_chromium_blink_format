@@ -58,7 +58,6 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
   CCLayerImpl* maskLayer() const;
   CCLayerImpl* replicaLayer() const;
 
-  void updateContentsIfDirty();
   void draw();
   bool drawsContent() const;
   void unreserveContentsTexture();
