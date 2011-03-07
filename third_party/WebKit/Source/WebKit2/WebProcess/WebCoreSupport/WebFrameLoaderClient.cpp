@@ -648,9 +648,9 @@ void WebFrameLoaderClient::dispatchShow() {
   webPage->show();
 }
 
-void WebFrameLoaderClient::dispatchDecidePolicyForMIMEType(
+void WebFrameLoaderClient::dispatchDecidePolicyForResponse(
     FramePolicyFunction function,
-    const String& MIMEType,
+    const ResourceResponse& response,
     const ResourceRequest& request) {
   WebPage* webPage = m_frame->page();
   if (!webPage)
@@ -663,8 +663,8 @@ void WebFrameLoaderClient::dispatchDecidePolicyForMIMEType(
 
   // Notify the bundle client.
   WKBundlePagePolicyAction policy =
-      webPage->injectedBundlePolicyClient().decidePolicyForMIMEType(
-          webPage, m_frame, MIMEType, request, userData);
+      webPage->injectedBundlePolicyClient().decidePolicyForResponse(
+          webPage, m_frame, response, request, userData);
   if (policy == WKBundlePagePolicyActionUse) {
     (m_frame->coreFrame()->loader()->policyChecker()->*function)(PolicyUse);
     return;
@@ -676,10 +676,10 @@ void WebFrameLoaderClient::dispatchDecidePolicyForMIMEType(
   uint64_t downloadID;
 
   // Notify the UIProcess.
-  if (!webPage->sendSync(Messages::WebPageProxy::DecidePolicyForMIMEType(
-                             m_frame->frameID(), MIMEType, request, listenerID,
+  if (!webPage->sendSync(Messages::WebPageProxy::DecidePolicyForResponse(
+                             m_frame->frameID(), response, request, listenerID,
                              InjectedBundleUserMessageEncoder(userData.get())),
-                         Messages::WebPageProxy::DecidePolicyForMIMEType::Reply(
+                         Messages::WebPageProxy::DecidePolicyForResponse::Reply(
                              receivedPolicyAction, policyAction, downloadID)))
     return;
 

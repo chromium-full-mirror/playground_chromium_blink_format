@@ -607,9 +607,9 @@ Frame* FrameLoaderClientHaiku::dispatchCreatePage(
   return false;
 }
 
-void FrameLoaderClientHaiku::dispatchDecidePolicyForMIMEType(
+void FrameLoaderClientHaiku::dispatchDecidePolicyForResponse(
     FramePolicyFunction function,
-    const String& mimetype,
+    const ResourceResponse& response,
     const ResourceRequest& request) {
   if (!m_frame)
     return;

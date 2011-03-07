@@ -199,10 +199,10 @@ typedef void (*WKPageDecidePolicyForNewWindowActionCallback)(
     WKFramePolicyListenerRef listener,
     WKTypeRef userData,
     const void* clientInfo);
-typedef void (*WKPageDecidePolicyForMIMETypeCallback)(
+typedef void (*WKPageDecidePolicyForResponseCallback)(
     WKPageRef page,
     WKFrameRef frame,
-    WKStringRef MIMEType,
+    WKURLResponseRef response,
     WKURLRequestRef request,
     WKFramePolicyListenerRef listener,
     WKTypeRef userData,
@@ -213,7 +213,7 @@ struct WKPagePolicyClient {
   const void* clientInfo;
   WKPageDecidePolicyForNavigationActionCallback decidePolicyForNavigationAction;
   WKPageDecidePolicyForNewWindowActionCallback decidePolicyForNewWindowAction;
-  WKPageDecidePolicyForMIMETypeCallback decidePolicyForMIMEType;
+  WKPageDecidePolicyForResponseCallback decidePolicyForResponse;
 };
 typedef struct WKPagePolicyClient WKPagePolicyClient;
 

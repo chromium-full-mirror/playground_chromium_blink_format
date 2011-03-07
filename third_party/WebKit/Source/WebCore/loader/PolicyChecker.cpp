@@ -111,12 +111,12 @@ void PolicyChecker::checkNewWindowPolicy(
       frameName);
 }
 
-void PolicyChecker::checkContentPolicy(const String& MIMEType,
+void PolicyChecker::checkContentPolicy(const ResourceResponse& response,
                                        ContentPolicyDecisionFunction function,
                                        void* argument) {
   m_callback.set(function, argument);
-  m_frame->loader()->client()->dispatchDecidePolicyForMIMEType(
-      &PolicyChecker::continueAfterContentPolicy, MIMEType,
+  m_frame->loader()->client()->dispatchDecidePolicyForResponse(
+      &PolicyChecker::continueAfterContentPolicy, response,
       m_frame->loader()->activeDocumentLoader()->request());
 }
 

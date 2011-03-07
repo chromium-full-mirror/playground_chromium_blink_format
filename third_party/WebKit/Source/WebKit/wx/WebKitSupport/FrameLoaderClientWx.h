@@ -226,8 +226,8 @@ class FrameLoaderClientWx : public FrameLoaderClient {
   virtual void dispatchDidFailProvisionalLoad(const ResourceError&);
   virtual void dispatchDidFailLoad(const ResourceError&);
   virtual Frame* dispatchCreatePage(const WebCore::NavigationAction&);
-  virtual void dispatchDecidePolicyForMIMEType(FramePolicyFunction function,
-                                               const String&,
+  virtual void dispatchDecidePolicyForResponse(FramePolicyFunction function,
+                                               const ResourceResponse&,
                                                const ResourceRequest&);
   virtual void dispatchDecidePolicyForNewWindowAction(
       FramePolicyFunction function,

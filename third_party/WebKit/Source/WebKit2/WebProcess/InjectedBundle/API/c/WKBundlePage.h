@@ -223,10 +223,10 @@ typedef WKBundlePagePolicyAction (
     WKStringRef frameName,
     WKTypeRef* userData,
     const void* clientInfo);
-typedef WKBundlePagePolicyAction (*WKBundlePageDecidePolicyForMIMETypeCallback)(
+typedef WKBundlePagePolicyAction (*WKBundlePageDecidePolicyForResponseCallback)(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
-    WKStringRef MIMEType,
+    WKURLResponseRef response,
     WKURLRequestRef request,
     WKTypeRef* userData,
     const void* clientInfo);
@@ -238,7 +238,7 @@ struct WKBundlePagePolicyClient {
       decidePolicyForNavigationAction;
   WKBundlePageDecidePolicyForNewWindowActionCallback
       decidePolicyForNewWindowAction;
-  WKBundlePageDecidePolicyForMIMETypeCallback decidePolicyForMIMEType;
+  WKBundlePageDecidePolicyForResponseCallback decidePolicyForResponse;
 };
 typedef struct WKBundlePagePolicyClient WKBundlePagePolicyClient;
 

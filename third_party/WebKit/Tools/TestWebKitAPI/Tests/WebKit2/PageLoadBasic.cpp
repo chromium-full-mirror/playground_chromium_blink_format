@@ -122,9 +122,9 @@ static void decidePolicyForNewWindowAction(WKPageRef page,
   WKFramePolicyListenerUse(listener);
 }
 
-static void decidePolicyForMIMEType(WKPageRef page,
+static void decidePolicyForResponse(WKPageRef page,
                                     WKFrameRef frame,
-                                    WKStringRef MIMEType,
+                                    WKURLResponseRef response,
                                     WKURLRequestRef request,
                                     WKFramePolicyListenerRef listener,
                                     WKTypeRef userData,
@@ -157,7 +157,7 @@ TEST(WebKit2, PageLoadBasic) {
   policyClient.decidePolicyForNavigationAction =
       decidePolicyForNavigationAction;
   policyClient.decidePolicyForNewWindowAction = decidePolicyForNewWindowAction;
-  policyClient.decidePolicyForMIMEType = decidePolicyForMIMEType;
+  policyClient.decidePolicyForResponse = decidePolicyForResponse;
   WKPageSetPagePolicyClient(webView.page(), &policyClient);
 
   WKRetainPtr<WKURLRef> url(AdoptWK,

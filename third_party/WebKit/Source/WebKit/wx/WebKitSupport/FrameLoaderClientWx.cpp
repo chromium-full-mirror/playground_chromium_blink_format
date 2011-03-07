@@ -681,9 +681,9 @@ Frame* FrameLoaderClientWx::dispatchCreatePage(const NavigationAction&) {
   return false;
 }
 
-void FrameLoaderClientWx::dispatchDecidePolicyForMIMEType(
+void FrameLoaderClientWx::dispatchDecidePolicyForResponse(
     FramePolicyFunction function,
-    const String& mimetype,
+    const ResourceResponse& response,
     const ResourceRequest& request) {
   if (!m_webFrame)
     return;

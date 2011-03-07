@@ -76,20 +76,21 @@ bool WebPolicyClient::decidePolicyForNewWindowAction(
   return true;
 }
 
-bool WebPolicyClient::decidePolicyForMIMEType(
+bool WebPolicyClient::decidePolicyForResponse(
     WebPageProxy* page,
     WebFrameProxy* frame,
-    const String& MIMEType,
+    const ResourceResponse& resourceResponse,
     const ResourceRequest& resourceRequest,
     WebFramePolicyListenerProxy* listener,
     APIObject* userData) {
-  if (!m_client.decidePolicyForMIMEType)
+  if (!m_client.decidePolicyForResponse)
     return false;
 
+  RefPtr<WebURLResponse> response = WebURLResponse::create(resourceResponse);
   RefPtr<WebURLRequest> request = WebURLRequest::create(resourceRequest);
 
-  m_client.decidePolicyForMIMEType(
-      toAPI(page), toAPI(frame), toAPI(MIMEType.impl()), toAPI(request.get()),
+  m_client.decidePolicyForResponse(
+      toAPI(page), toAPI(frame), toAPI(response.get()), toAPI(request.get()),
       toAPI(listener), toAPI(userData), m_client.clientInfo);
   return true;
 }

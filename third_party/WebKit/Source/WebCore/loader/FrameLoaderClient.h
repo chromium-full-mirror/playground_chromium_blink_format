@@ -182,8 +182,8 @@ class FrameLoaderClient {
   virtual Frame* dispatchCreatePage(const NavigationAction&) = 0;
   virtual void dispatchShow() = 0;
 
-  virtual void dispatchDecidePolicyForMIMEType(FramePolicyFunction,
-                                               const String& MIMEType,
+  virtual void dispatchDecidePolicyForResponse(FramePolicyFunction,
+                                               const ResourceResponse&,
                                                const ResourceRequest&) = 0;
   virtual void dispatchDecidePolicyForNewWindowAction(
       FramePolicyFunction,

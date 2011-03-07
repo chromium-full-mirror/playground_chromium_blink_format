@@ -357,8 +357,8 @@ class DECLSPEC_UUID("{A3676398-4485-4a9d-87DC-CB5A40E6351D}") WebFrame
   virtual WebCore::ResourceError pluginWillHandleLoadError(
       const WebCore::ResourceResponse&);
   virtual bool shouldFallBack(const WebCore::ResourceError&);
-  virtual void dispatchDecidePolicyForMIMEType(WebCore::FramePolicyFunction,
-                                               const WTF::String& MIMEType,
+  virtual void dispatchDecidePolicyForResponse(WebCore::FramePolicyFunction,
+                                               const WebCore::ResourceResponse&,
                                                const WebCore::ResourceRequest&);
   virtual void dispatchDecidePolicyForNewWindowAction(
       WebCore::FramePolicyFunction,

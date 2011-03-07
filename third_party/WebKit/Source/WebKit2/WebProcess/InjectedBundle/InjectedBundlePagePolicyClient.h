@@ -33,6 +33,7 @@
 
 namespace WebCore {
 class ResourceRequest;
+class ResourceResponse;
 }
 
 namespace WebKit {
@@ -57,10 +58,10 @@ class InjectedBundlePagePolicyClient
       const WebCore::ResourceRequest&,
       const String& frameName,
       RefPtr<APIObject>& userData);
-  WKBundlePagePolicyAction decidePolicyForMIMEType(
+  WKBundlePagePolicyAction decidePolicyForResponse(
       WebPage*,
       WebFrame*,
-      const String& MIMEType,
+      const WebCore::ResourceResponse&,
       const WebCore::ResourceRequest&,
       RefPtr<APIObject>& userData);
 };

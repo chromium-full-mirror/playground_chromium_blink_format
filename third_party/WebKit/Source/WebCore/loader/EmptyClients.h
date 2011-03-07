@@ -343,8 +343,8 @@ class EmptyFrameLoaderClient : public FrameLoaderClient {
   virtual Frame* dispatchCreatePage(const NavigationAction&) { return 0; }
   virtual void dispatchShow() {}
 
-  virtual void dispatchDecidePolicyForMIMEType(FramePolicyFunction,
-                                               const String&,
+  virtual void dispatchDecidePolicyForResponse(FramePolicyFunction,
+                                               const ResourceResponse&,
                                                const ResourceRequest&) {}
   virtual void dispatchDecidePolicyForNewWindowAction(FramePolicyFunction,
                                                       const NavigationAction&,

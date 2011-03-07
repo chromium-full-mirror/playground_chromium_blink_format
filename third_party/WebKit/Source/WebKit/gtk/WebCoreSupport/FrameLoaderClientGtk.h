@@ -121,8 +121,8 @@ class FrameLoaderClient : public WebCore::FrameLoaderClient {
   virtual WebCore::Frame* dispatchCreatePage(const WebCore::NavigationAction&);
   virtual void dispatchShow();
 
-  virtual void dispatchDecidePolicyForMIMEType(WebCore::FramePolicyFunction,
-                                               const WTF::String& MIMEType,
+  virtual void dispatchDecidePolicyForResponse(WebCore::FramePolicyFunction,
+                                               const WebCore::ResourceResponse&,
                                                const WebCore::ResourceRequest&);
   virtual void dispatchDecidePolicyForNewWindowAction(
       WebCore::FramePolicyFunction,

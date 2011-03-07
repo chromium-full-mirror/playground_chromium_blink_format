@@ -1812,8 +1812,8 @@ void WebPageProxy::decidePolicyForNewWindowAction(
     listener->use();
 }
 
-void WebPageProxy::decidePolicyForMIMEType(uint64_t frameID,
-                                           const String& MIMEType,
+void WebPageProxy::decidePolicyForResponse(uint64_t frameID,
+                                           const ResourceResponse& response,
                                            const ResourceRequest& request,
                                            uint64_t listenerID,
                                            CoreIPC::ArgumentDecoder* arguments,
@@ -1836,8 +1836,8 @@ void WebPageProxy::decidePolicyForMIMEType(uint64_t frameID,
   m_inDecidePolicyForMIMEType = true;
   m_syncMimeTypePolicyActionIsValid = false;
 
-  if (!m_policyClient.decidePolicyForMIMEType(this, frame, MIMEType, request,
-                                              listener.get(), 0 /*userData*/))
+  if (!m_policyClient.decidePolicyForResponse(this, frame, response, request,
+                                              listener.get(), userData.get()))
     listener->use();
 
   m_inDecidePolicyForMIMEType = false;

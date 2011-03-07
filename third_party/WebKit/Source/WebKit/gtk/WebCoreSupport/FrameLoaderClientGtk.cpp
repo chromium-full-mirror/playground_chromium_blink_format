@@ -478,9 +478,9 @@ void FrameLoaderClient::dispatchDidReceiveResponse(
   m_response = response;
 }
 
-void FrameLoaderClient::dispatchDecidePolicyForMIMEType(
+void FrameLoaderClient::dispatchDecidePolicyForResponse(
     FramePolicyFunction policyFunction,
-    const String& mimeType,
+    const ResourceResponse& response,
     const ResourceRequest& resourceRequest) {
   ASSERT(policyFunction);
   if (!policyFunction)
@@ -499,6 +499,8 @@ void FrameLoaderClient::dispatchDecidePolicyForMIMEType(
   if (m_policyDecision)
     g_object_unref(m_policyDecision);
   m_policyDecision = policyDecision;
+
+  String mimeType = response.mimeType();
 
   gboolean isHandled = false;
   g_signal_emit_by_name(page, "mime-type-policy-decision-requested", m_frame,

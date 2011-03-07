@@ -35,6 +35,7 @@
 
 namespace WebCore {
 class ResourceRequest;
+class ResourceResponse;
 }
 
 namespace WebKit {
@@ -62,9 +63,9 @@ class WebPolicyClient : public APIClient<WKPagePolicyClient> {
                                       const String& frameName,
                                       WebFramePolicyListenerProxy*,
                                       APIObject* userData);
-  bool decidePolicyForMIMEType(WebPageProxy*,
+  bool decidePolicyForResponse(WebPageProxy*,
                                WebFrameProxy*,
-                               const String& MIMEType,
+                               const WebCore::ResourceResponse&,
                                const WebCore::ResourceRequest&,
                                WebFramePolicyListenerProxy*,
                                APIObject* userData);

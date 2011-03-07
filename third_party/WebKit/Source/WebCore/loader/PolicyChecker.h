@@ -66,7 +66,7 @@ class PolicyChecker {
                             PassRefPtr<FormState>,
                             const String& frameName,
                             void* argument);
-  void checkContentPolicy(const String& MIMEType,
+  void checkContentPolicy(const ResourceResponse&,
                           ContentPolicyDecisionFunction,
                           void* argument);
 

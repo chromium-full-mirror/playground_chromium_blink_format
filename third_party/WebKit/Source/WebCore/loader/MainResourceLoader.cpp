@@ -450,7 +450,7 @@ void MainResourceLoader::didReceiveResponse(const ResourceResponse& r) {
 #endif
 
   frameLoader()->policyChecker()->checkContentPolicy(
-      m_response.mimeType(), callContinueAfterContentPolicy, this);
+      m_response, callContinueAfterContentPolicy, this);
 }
 
 void MainResourceLoader::didReceiveData(const char* data,

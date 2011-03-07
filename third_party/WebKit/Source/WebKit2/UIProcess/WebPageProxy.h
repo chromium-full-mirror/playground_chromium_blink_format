@@ -612,8 +612,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                       const String& frameName,
                                       uint64_t listenerID,
                                       CoreIPC::ArgumentDecoder*);
-  void decidePolicyForMIMEType(uint64_t frameID,
-                               const String& MIMEType,
+  void decidePolicyForResponse(uint64_t frameID,
+                               const WebCore::ResourceResponse&,
                                const WebCore::ResourceRequest&,
                                uint64_t listenerID,
                                CoreIPC::ArgumentDecoder* arguments,

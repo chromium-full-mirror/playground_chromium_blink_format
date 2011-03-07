@@ -314,13 +314,13 @@ void FrameLoaderClientEfl::dispatchDidReceiveResponse(
   m_response = response;
 }
 
-void FrameLoaderClientEfl::dispatchDecidePolicyForMIMEType(
+void FrameLoaderClientEfl::dispatchDecidePolicyForResponse(
     FramePolicyFunction function,
-    const String& MIMEType,
+    const ResourceResponse& response,
     const ResourceRequest&) {
   // we need to call directly here (currently callPolicyFunction does that!)
   ASSERT(function);
-  if (canShowMIMEType(MIMEType))
+  if (canShowMIMEType(response.mimeType()))
     callPolicyFunction(function, PolicyUse);
   else
     callPolicyFunction(function, PolicyDownload);

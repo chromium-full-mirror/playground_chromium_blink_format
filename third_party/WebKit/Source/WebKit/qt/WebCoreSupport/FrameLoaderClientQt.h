@@ -148,8 +148,8 @@ class FrameLoaderClientQt : public QObject, public FrameLoaderClient {
   virtual WebCore::Frame* dispatchCreatePage(const WebCore::NavigationAction&);
   virtual void dispatchShow();
 
-  virtual void dispatchDecidePolicyForMIMEType(FramePolicyFunction function,
-                                               const WTF::String&,
+  virtual void dispatchDecidePolicyForResponse(FramePolicyFunction function,
+                                               const WebCore::ResourceResponse&,
                                                const WebCore::ResourceRequest&);
   virtual void dispatchDecidePolicyForNewWindowAction(
       FramePolicyFunction function,

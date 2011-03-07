@@ -131,11 +131,11 @@ void FrameLoaderClientWinCE::dispatchDidReceiveResponse(
   m_response = response;
 }
 
-void FrameLoaderClientWinCE::dispatchDecidePolicyForMIMEType(
+void FrameLoaderClientWinCE::dispatchDecidePolicyForResponse(
     FramePolicyFunction policyFunction,
-    const String& mimeType,
+    const WebCore::ResourceResponse& response,
     const WebCore::ResourceRequest&) {
-  if (canShowMIMEType(mimeType))
+  if (canShowMIMEType(response.mimeType()))
     (m_frame->loader()->policyChecker()->*policyFunction)(PolicyUse);
   else
     (m_frame->loader()->policyChecker()->*policyFunction)(PolicyDownload);
