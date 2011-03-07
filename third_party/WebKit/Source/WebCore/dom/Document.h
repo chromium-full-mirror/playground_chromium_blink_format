@@ -62,6 +62,7 @@ class CachedResourceLoader;
 class CachedScript;
 class CanvasRenderingContext;
 class CharacterData;
+class CSSPrimitiveValueCache;
 class CSSStyleDeclaration;
 class CSSStyleSelector;
 class CSSStyleSheet;
@@ -469,6 +470,8 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   }
 #endif
   virtual bool isFrameSet() const { return false; }
+
+  PassRefPtr<CSSPrimitiveValueCache> cssPrimitiveValueCache() const;
 
   CSSStyleSelector* styleSelectorIfExists() const {
     return m_styleSelector.get();
@@ -1347,6 +1350,8 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   OwnPtr<CSSStyleSelector> m_styleSelector;
   bool m_didCalculateStyleSelector;
   bool m_hasDirtyStyleSelector;
+
+  mutable RefPtr<CSSPrimitiveValueCache> m_cssPrimitiveValueCache;
 
   Frame* m_frame;
   DocumentLoader* m_documentLoader;
