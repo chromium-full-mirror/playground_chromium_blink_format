@@ -161,6 +161,7 @@ bool ContainerNode::insertBefore(PassRefPtr<Node> newChild,
     InspectorInstrumentation::willInsertDOMNode(document(), child, this);
 #endif
 
+    child->setDocumentRecursively(document());
     insertBeforeCommon(next.get(), child);
 
     // Send notification about the children change.
@@ -313,6 +314,8 @@ bool ContainerNode::replaceChild(PassRefPtr<Node> newChild,
 #if ENABLE(INSPECTOR)
     InspectorInstrumentation::willInsertDOMNode(document(), child.get(), this);
 #endif
+
+    child->setDocumentRecursively(document());
 
     // Add child after "prev".
     forbidEventDispatch();
@@ -607,6 +610,8 @@ bool ContainerNode::appendChild(PassRefPtr<Node> newChild,
 #if ENABLE(INSPECTOR)
     InspectorInstrumentation::willInsertDOMNode(document(), child, this);
 #endif
+
+    child->setDocumentRecursively(document());
 
     // Append child to the end of the list
     forbidEventDispatch();
