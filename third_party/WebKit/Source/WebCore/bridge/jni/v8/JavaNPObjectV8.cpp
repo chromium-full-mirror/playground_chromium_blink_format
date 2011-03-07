@@ -30,6 +30,7 @@
 
 #include "JNIUtilityPrivate.h"
 #include "JavaClassV8.h"
+#include "JavaFieldV8.h"
 #include "JavaInstanceV8.h"
 #include "npruntime_impl.h"
 
