@@ -132,6 +132,7 @@ class EditingStyle : public RefCounted<EditingStyle> {
       EditingStyle* extractedStyle,
       Vector<QualifiedName>& conflictingAttributes,
       ShouldExtractMatchingStyle) const;
+  bool styleIsPresentInComputedStyleOfNode(Node*) const;
   void prepareToApplyAt(
       const Position&,
       ShouldPreserveWritingDirection = DoNotPreserveWritingDirection);
