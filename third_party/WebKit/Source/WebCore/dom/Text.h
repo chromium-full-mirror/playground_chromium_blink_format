@@ -36,7 +36,7 @@ class Text : public CharacterData {
   static PassRefPtr<Text> createWithLengthLimit(
       Document*,
       const String&,
-      unsigned& charsLeft,
+      unsigned positionInString,
       unsigned lengthLimit = defaultLengthLimit);
 
   PassRefPtr<Text> splitText(unsigned offset, ExceptionCode&);
