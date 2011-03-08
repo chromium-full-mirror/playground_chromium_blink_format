@@ -997,7 +997,7 @@ RegisterID* BytecodeGenerator::addConstantValue(JSValue v) {
     m_constantPoolRegisters.append(FirstConstantRegisterIndex +
                                    m_nextConstantOffset);
     ++m_nextConstantOffset;
-    m_codeBlock->addConstantRegister(JSValue(v));
+    m_codeBlock->addConstant(JSValue(v));
   } else
     index = result.first->second;
 
@@ -1082,9 +1082,9 @@ RegisterID* BytecodeGenerator::emitEqualityOp(OpcodeID opcodeID,
 
     if (src1->index() == dstIndex && src1->isTemporary() &&
         m_codeBlock->isConstantRegisterIndex(src2->index()) &&
-        m_codeBlock->constantRegister(src2->index()).jsValue().isString()) {
+        m_codeBlock->constantRegister(src2->index()).get().isString()) {
       const UString& value =
-          asString(m_codeBlock->constantRegister(src2->index()).jsValue())
+          asString(m_codeBlock->constantRegister(src2->index()).get())
               ->tryGetValue();
       if (value == "undefined") {
         rewindUnaryOp();

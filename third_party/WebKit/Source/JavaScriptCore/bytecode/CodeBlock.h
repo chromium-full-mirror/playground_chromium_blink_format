@@ -239,7 +239,7 @@ class CodeBlock {
             SymbolTable* symbolTable,
             bool isConstructor);
 
-  DeprecatedPtr<JSGlobalObject> m_globalObject;
+  WriteBarrier<JSGlobalObject> m_globalObject;
   Heap* m_heap;
 
  public:
@@ -364,7 +364,7 @@ class CodeBlock {
   ExecutablePool* executablePool() { return getJITCode().getExecutablePool(); }
 #endif
 
-  ScriptExecutable* ownerExecutable() const { return m_ownerExecutable; }
+  ScriptExecutable* ownerExecutable() const { return m_ownerExecutable.get(); }
 
   void setGlobalData(JSGlobalData* globalData) { m_globalData = globalData; }
 
@@ -500,31 +500,37 @@ class CodeBlock {
   size_t numberOfConstantRegisters() const {
     return m_constantRegisters.size();
   }
-  void addConstantRegister(const Register& r) {
-    return m_constantRegisters.append(r);
+  void addConstant(JSValue v) {
+    m_constantRegisters.append(WriteBarrier<Unknown>());
+    m_constantRegisters.last().set(m_globalObject->globalData(),
+                                   m_ownerExecutable.get(), v);
   }
-  Register& constantRegister(int index) {
+  WriteBarrier<Unknown>& constantRegister(int index) {
     return m_constantRegisters[index - FirstConstantRegisterIndex];
   }
   ALWAYS_INLINE bool isConstantRegisterIndex(int index) const {
     return index >= FirstConstantRegisterIndex;
   }
   ALWAYS_INLINE JSValue getConstant(int index) const {
-    return m_constantRegisters[index - FirstConstantRegisterIndex].jsValue();
+    return m_constantRegisters[index - FirstConstantRegisterIndex].get();
   }
 
-  unsigned addFunctionDecl(NonNullPassRefPtr<FunctionExecutable> n) {
+  unsigned addFunctionDecl(FunctionExecutable* n) {
     unsigned size = m_functionDecls.size();
-    m_functionDecls.append(n);
+    m_functionDecls.append(WriteBarrier<FunctionExecutable>());
+    m_functionDecls.last().set(m_globalObject->globalData(),
+                               m_ownerExecutable.get(), n);
     return size;
   }
   FunctionExecutable* functionDecl(int index) {
     return m_functionDecls[index].get();
   }
   int numberOfFunctionDecls() { return m_functionDecls.size(); }
-  unsigned addFunctionExpr(NonNullPassRefPtr<FunctionExecutable> n) {
+  unsigned addFunctionExpr(FunctionExecutable* n) {
     unsigned size = m_functionExprs.size();
-    m_functionExprs.append(n);
+    m_functionExprs.append(WriteBarrier<FunctionExecutable>());
+    m_functionExprs.last().set(m_globalObject->globalData(),
+                               m_ownerExecutable.get(), n);
     return size;
   }
   FunctionExecutable* functionExpr(int index) {
@@ -641,7 +647,7 @@ class CodeBlock {
       m_rareData = adoptPtr(new RareData);
   }
 
-  ScriptExecutable* m_ownerExecutable;
+  WriteBarrier<ScriptExecutable> m_ownerExecutable;
   JSGlobalData* m_globalData;
 
   Vector<Instruction> m_instructions;
@@ -679,9 +685,11 @@ class CodeBlock {
 
   // Constant Pool
   Vector<Identifier> m_identifiers;
-  Vector<Register> m_constantRegisters;
-  Vector<RefPtr<FunctionExecutable>> m_functionDecls;
-  Vector<RefPtr<FunctionExecutable>> m_functionExprs;
+  COMPILE_ASSERT(sizeof(Register) == sizeof(WriteBarrier<Unknown>),
+                 Register_must_be_same_size_as_WriteBarrier_Unknown);
+  Vector<WriteBarrier<Unknown>> m_constantRegisters;
+  Vector<WriteBarrier<FunctionExecutable>> m_functionDecls;
+  Vector<WriteBarrier<FunctionExecutable>> m_functionExprs;
 
   SymbolTable* m_symbolTable;
 
@@ -731,11 +739,7 @@ class GlobalCodeBlock : public CodeBlock {
                   sourceProvider,
                   sourceOffset,
                   &m_unsharedSymbolTable,
-                  false) {
-    m_heap->codeBlocks().add(this);
-  }
-
-  ~GlobalCodeBlock() { m_heap->codeBlocks().remove(this); }
+                  false) {}
 
  private:
   SymbolTable m_unsharedSymbolTable;
@@ -809,7 +813,7 @@ class FunctionCodeBlock : public CodeBlock {
 inline Register& ExecState::r(int index) {
   CodeBlock* codeBlock = this->codeBlock();
   if (codeBlock->isConstantRegisterIndex(index))
-    return codeBlock->constantRegister(index);
+    return *reinterpret_cast<Register*>(&codeBlock->constantRegister(index));
   return this[index];
 }
 

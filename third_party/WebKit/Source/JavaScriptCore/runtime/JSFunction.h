@@ -34,6 +34,7 @@ class FunctionPrototype;
 class JSActivation;
 class JSGlobalObject;
 class NativeExecutable;
+class VPtrHackExecutable;
 
 EncodedJSValue JSC_HOST_CALL callHostFunctionAsConstructor(ExecState*);
 
@@ -55,10 +56,8 @@ class JSFunction : public JSObjectWithGlobalObject {
              NonNullPassRefPtr<Structure>,
              int length,
              const Identifier&,
-             PassRefPtr<NativeExecutable>);
-  JSFunction(ExecState*,
-             NonNullPassRefPtr<FunctionExecutable>,
-             ScopeChainNode*);
+             NativeExecutable*);
+  JSFunction(ExecState*, FunctionExecutable*, ScopeChainNode*);
   virtual ~JSFunction();
 
   const UString& name(ExecState*);
@@ -99,7 +98,7 @@ class JSFunction : public JSObjectWithGlobalObject {
       JSObject::StructureFlags;
 
  private:
-  JSFunction(NonNullPassRefPtr<Structure>);
+  JSFunction(NonNullPassRefPtr<Structure>, VPtrHackExecutable*);
 
   bool isHostFunctionNonInline() const;
 
@@ -123,7 +122,7 @@ class JSFunction : public JSObjectWithGlobalObject {
   static JSValue callerGetter(ExecState*, JSValue, const Identifier&);
   static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
 
-  RefPtr<ExecutableBase> m_executable;
+  WriteBarrier<ExecutableBase> m_executable;
   WriteBarrier<ScopeChainNode> m_scopeChain;
 };
 

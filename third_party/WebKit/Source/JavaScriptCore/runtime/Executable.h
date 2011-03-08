@@ -44,7 +44,7 @@ class ScopeChainNode;
 
 struct ExceptionInfo;
 
-class ExecutableBase : public RefCounted<ExecutableBase> {
+class ExecutableBase : public JSCell {
   friend class JIT;
 
  protected:
@@ -52,11 +52,10 @@ class ExecutableBase : public RefCounted<ExecutableBase> {
   static const int NUM_PARAMETERS_NOT_COMPILED = -1;
 
  public:
-  ExecutableBase(int numParameters)
-      : m_numParametersForCall(numParameters),
+  ExecutableBase(PassRefPtr<Structure> structure, int numParameters)
+      : JSCell(structure.releaseRef()),
+        m_numParametersForCall(numParameters),
         m_numParametersForConstruct(numParameters) {}
-
-  virtual ~ExecutableBase() {}
 
   bool isHostFunction() const {
     ASSERT((m_numParametersForCall == NUM_PARAMETERS_IS_HOST) ==
@@ -64,7 +63,13 @@ class ExecutableBase : public RefCounted<ExecutableBase> {
     return m_numParametersForCall == NUM_PARAMETERS_IS_HOST;
   }
 
+  static PassRefPtr<Structure> createStructure(JSValue proto) {
+    return Structure::create(proto, TypeInfo(CompoundType, StructureFlags),
+                             AnonymousSlotCount, 0);
+  }
+
  protected:
+  static const unsigned StructureFlags = 0;
   int m_numParametersForCall;
   int m_numParametersForConstruct;
 
@@ -93,22 +98,24 @@ class NativeExecutable : public ExecutableBase {
 
  public:
 #if ENABLE(JIT)
-  static PassRefPtr<NativeExecutable> create(
-      MacroAssemblerCodePtr callThunk,
-      NativeFunction function,
-      MacroAssemblerCodePtr constructThunk,
-      NativeFunction constructor) {
+  static NativeExecutable* create(JSGlobalData& globalData,
+                                  MacroAssemblerCodePtr callThunk,
+                                  NativeFunction function,
+                                  MacroAssemblerCodePtr constructThunk,
+                                  NativeFunction constructor) {
     if (!callThunk)
-      return adoptRef(
-          new NativeExecutable(JITCode(), function, JITCode(), constructor));
-    return adoptRef(new NativeExecutable(
-        JITCode::HostFunction(callThunk), function,
-        JITCode::HostFunction(constructThunk), constructor));
+      return new (&globalData) NativeExecutable(globalData, JITCode(), function,
+                                                JITCode(), constructor);
+    return new (&globalData)
+        NativeExecutable(globalData, JITCode::HostFunction(callThunk), function,
+                         JITCode::HostFunction(constructThunk), constructor);
   }
 #else
-  static PassRefPtr<NativeExecutable> create(NativeFunction function,
-                                             NativeFunction constructor) {
-    return adoptRef(new NativeExecutable(function, constructor));
+  static NativeExecutable* create(JSGlobalData& globalData,
+                                  NativeFunction function,
+                                  NativeFunction constructor) {
+    return new (&globalData)
+        NativeExecutable(globalData, function, constructor);
   }
 #endif
 
@@ -118,11 +125,12 @@ class NativeExecutable : public ExecutableBase {
 
  private:
 #if ENABLE(JIT)
-  NativeExecutable(JITCode callThunk,
+  NativeExecutable(JSGlobalData& globalData,
+                   JITCode callThunk,
                    NativeFunction function,
                    JITCode constructThunk,
                    NativeFunction constructor)
-      : ExecutableBase(NUM_PARAMETERS_IS_HOST),
+      : ExecutableBase(globalData.executableStructure, NUM_PARAMETERS_IS_HOST),
         m_function(function),
         m_constructor(constructor) {
     m_jitCodeForCall = callThunk;
@@ -131,8 +139,10 @@ class NativeExecutable : public ExecutableBase {
     m_jitCodeForConstructWithArityCheck = constructThunk.addressForCall();
   }
 #else
-  NativeExecutable(NativeFunction function, NativeFunction constructor)
-      : ExecutableBase(NUM_PARAMETERS_IS_HOST),
+  NativeExecutable(JSGlobalData& globalData,
+                   NativeFunction function,
+                   NativeFunction constructor)
+      : ExecutableBase(globalData.executableStructure, NUM_PARAMETERS_IS_HOST),
         m_function(function),
         m_constructor(constructor) {}
 #endif
@@ -147,17 +157,19 @@ class NativeExecutable : public ExecutableBase {
 
 class VPtrHackExecutable : public ExecutableBase {
  public:
-  VPtrHackExecutable() : ExecutableBase(NUM_PARAMETERS_IS_HOST) {}
+  VPtrHackExecutable(PassRefPtr<Structure> structure)
+      : ExecutableBase(structure, NUM_PARAMETERS_IS_HOST) {}
 
   ~VPtrHackExecutable();
 };
 
 class ScriptExecutable : public ExecutableBase {
  public:
-  ScriptExecutable(JSGlobalData* globalData,
+  ScriptExecutable(PassRefPtr<Structure> structure,
+                   JSGlobalData* globalData,
                    const SourceCode& source,
                    bool isInStrictContext)
-      : ExecutableBase(NUM_PARAMETERS_NOT_COMPILED),
+      : ExecutableBase(structure, NUM_PARAMETERS_NOT_COMPILED),
         m_source(source),
         m_features(isInStrictContext ? StrictModeFeature : 0) {
 #if ENABLE(CODEBLOCK_SAMPLING)
@@ -169,10 +181,11 @@ class ScriptExecutable : public ExecutableBase {
 #endif
   }
 
-  ScriptExecutable(ExecState* exec,
+  ScriptExecutable(PassRefPtr<Structure> structure,
+                   ExecState* exec,
                    const SourceCode& source,
                    bool isInStrictContext)
-      : ExecutableBase(NUM_PARAMETERS_NOT_COMPILED),
+      : ExecutableBase(structure, NUM_PARAMETERS_NOT_COMPILED),
         m_source(source),
         m_features(isInStrictContext ? StrictModeFeature : 0) {
 #if ENABLE(CODEBLOCK_SAMPLING)
@@ -233,29 +246,35 @@ class EvalExecutable : public ScriptExecutable {
     return *m_evalCodeBlock;
   }
 
-  static PassRefPtr<EvalExecutable> create(ExecState* exec,
-                                           const SourceCode& source,
-                                           bool isInStrictContext) {
-    return adoptRef(new EvalExecutable(exec, source, isInStrictContext));
+  static EvalExecutable* create(ExecState* exec,
+                                const SourceCode& source,
+                                bool isInStrictContext) {
+    return new (exec) EvalExecutable(exec, source, isInStrictContext);
   }
 
 #if ENABLE(JIT)
   JITCode& generatedJITCode() { return generatedJITCodeForCall(); }
 #endif
+  static PassRefPtr<Structure> createStructure(JSValue proto) {
+    return Structure::create(proto, TypeInfo(CompoundType, StructureFlags),
+                             AnonymousSlotCount, 0);
+  }
 
  private:
+  static const unsigned StructureFlags =
+      OverridesMarkChildren | ScriptExecutable::StructureFlags;
   EvalExecutable(ExecState*, const SourceCode&, bool);
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*);
+  virtual void markChildren(MarkStack&);
 
   OwnPtr<EvalCodeBlock> m_evalCodeBlock;
 };
 
 class ProgramExecutable : public ScriptExecutable {
  public:
-  static PassRefPtr<ProgramExecutable> create(ExecState* exec,
-                                              const SourceCode& source) {
-    return adoptRef(new ProgramExecutable(exec, source));
+  static ProgramExecutable* create(ExecState* exec, const SourceCode& source) {
+    return new (exec) ProgramExecutable(exec, source);
   }
 
   ~ProgramExecutable();
@@ -279,10 +298,18 @@ class ProgramExecutable : public ScriptExecutable {
   JITCode& generatedJITCode() { return generatedJITCodeForCall(); }
 #endif
 
+  static PassRefPtr<Structure> createStructure(JSValue proto) {
+    return Structure::create(proto, TypeInfo(CompoundType, StructureFlags),
+                             AnonymousSlotCount, 0);
+  }
+
  private:
+  static const unsigned StructureFlags =
+      OverridesMarkChildren | ScriptExecutable::StructureFlags;
   ProgramExecutable(ExecState*, const SourceCode&);
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*);
+  virtual void markChildren(MarkStack&);
 
   OwnPtr<ProgramCodeBlock> m_programCodeBlock;
 };
@@ -291,30 +318,30 @@ class FunctionExecutable : public ScriptExecutable {
   friend class JIT;
 
  public:
-  static PassRefPtr<FunctionExecutable> create(ExecState* exec,
-                                               const Identifier& name,
-                                               const SourceCode& source,
-                                               bool forceUsesArguments,
-                                               FunctionParameters* parameters,
-                                               bool isInStrictContext,
-                                               int firstLine,
-                                               int lastLine) {
-    return adoptRef(new FunctionExecutable(
-        exec, name, source, forceUsesArguments, parameters, isInStrictContext,
-        firstLine, lastLine));
+  static FunctionExecutable* create(ExecState* exec,
+                                    const Identifier& name,
+                                    const SourceCode& source,
+                                    bool forceUsesArguments,
+                                    FunctionParameters* parameters,
+                                    bool isInStrictContext,
+                                    int firstLine,
+                                    int lastLine) {
+    return new (exec)
+        FunctionExecutable(exec, name, source, forceUsesArguments, parameters,
+                           isInStrictContext, firstLine, lastLine);
   }
 
-  static PassRefPtr<FunctionExecutable> create(JSGlobalData* globalData,
-                                               const Identifier& name,
-                                               const SourceCode& source,
-                                               bool forceUsesArguments,
-                                               FunctionParameters* parameters,
-                                               bool isInStrictContext,
-                                               int firstLine,
-                                               int lastLine) {
-    return adoptRef(new FunctionExecutable(
-        globalData, name, source, forceUsesArguments, parameters,
-        isInStrictContext, firstLine, lastLine));
+  static FunctionExecutable* create(JSGlobalData* globalData,
+                                    const Identifier& name,
+                                    const SourceCode& source,
+                                    bool forceUsesArguments,
+                                    FunctionParameters* parameters,
+                                    bool isInStrictContext,
+                                    int firstLine,
+                                    int lastLine) {
+    return new (globalData)
+        FunctionExecutable(globalData, name, source, forceUsesArguments,
+                           parameters, isInStrictContext, firstLine, lastLine);
   }
 
   ~FunctionExecutable();
@@ -371,12 +398,16 @@ class FunctionExecutable : public ScriptExecutable {
   SharedSymbolTable* symbolTable() const { return m_symbolTable; }
 
   void discardCode();
-  void markAggregate(MarkStack&);
-  static PassRefPtr<FunctionExecutable> fromGlobalCode(const Identifier&,
-                                                       ExecState*,
-                                                       Debugger*,
-                                                       const SourceCode&,
-                                                       JSObject** exception);
+  void markChildren(MarkStack&);
+  static FunctionExecutable* fromGlobalCode(const Identifier&,
+                                            ExecState*,
+                                            Debugger*,
+                                            const SourceCode&,
+                                            JSObject** exception);
+  static PassRefPtr<Structure> createStructure(JSValue proto) {
+    return Structure::create(proto, TypeInfo(CompoundType, StructureFlags),
+                             AnonymousSlotCount, 0);
+  }
 
  private:
   FunctionExecutable(JSGlobalData*,
@@ -399,6 +430,8 @@ class FunctionExecutable : public ScriptExecutable {
   JSObject* compileForCallInternal(ExecState*, ScopeChainNode*);
   JSObject* compileForConstructInternal(ExecState*, ScopeChainNode*);
 
+  static const unsigned StructureFlags =
+      OverridesMarkChildren | ScriptExecutable::StructureFlags;
   unsigned m_numCapturedVariables : 31;
   bool m_forceUsesArguments : 1;
 

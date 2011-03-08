@@ -114,7 +114,7 @@ JSObject* constructFunction(ExecState* exec,
   JSGlobalData& globalData = globalObject->globalData();
   SourceCode source = makeSource(program, sourceURL, lineNumber);
   JSObject* exception = 0;
-  RefPtr<FunctionExecutable> function = FunctionExecutable::fromGlobalCode(
+  FunctionExecutable* function = FunctionExecutable::fromGlobalCode(
       functionName, exec, exec->dynamicGlobalObject()->debugger(), source,
       &exception);
   if (!function) {

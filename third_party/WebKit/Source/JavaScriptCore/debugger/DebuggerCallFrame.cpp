@@ -85,16 +85,21 @@ JSValue DebuggerCallFrame::evaluate(const UString& script,
   if (!m_callFrame->codeBlock())
     return JSValue();
 
-  RefPtr<EvalExecutable> eval =
+  JSGlobalData& globalData = m_callFrame->globalData();
+  EvalExecutable* eval =
       EvalExecutable::create(m_callFrame, makeSource(script),
                              m_callFrame->codeBlock()->isStrictMode());
+  if (globalData.exception) {
+    exception = globalData.exception.get();
+    globalData.exception = JSValue();
+  }
+
   JSObject* error = eval->compile(m_callFrame, m_callFrame->scopeChain());
   if (error)
     return error;
 
-  JSGlobalData& globalData = m_callFrame->globalData();
   JSValue result = globalData.interpreter->execute(
-      eval.get(), m_callFrame, thisObject(), m_callFrame->scopeChain());
+      eval, m_callFrame, thisObject(), m_callFrame->scopeChain());
   if (globalData.exception) {
     exception = globalData.exception.get();
     globalData.exception = JSValue();

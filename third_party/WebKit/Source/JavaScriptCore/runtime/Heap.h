@@ -96,8 +96,6 @@ class Heap {
   void pushTempSortVector(Vector<ValueStringPair>*);
   void popTempSortVector(Vector<ValueStringPair>*);
 
-  HashSet<GlobalCodeBlock*>& codeBlocks() { return m_codeBlocks; }
-
   HashSet<MarkedArgumentBuffer*>& markListSet() {
     if (!m_markListSet)
       m_markListSet = new HashSet<MarkedArgumentBuffer*>;
@@ -132,7 +130,6 @@ class Heap {
 
   ProtectCountSet m_protectedValues;
   Vector<Vector<ValueStringPair>*> m_tempSortingVectors;
-  HashSet<GlobalCodeBlock*> m_codeBlocks;
 
   HashSet<MarkedArgumentBuffer*>* m_markListSet;
 

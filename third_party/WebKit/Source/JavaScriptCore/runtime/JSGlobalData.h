@@ -150,6 +150,10 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   RefPtr<Structure> getterSetterStructure;
   RefPtr<Structure> apiWrapperStructure;
   RefPtr<Structure> scopeChainNodeStructure;
+  RefPtr<Structure> executableStructure;
+  RefPtr<Structure> evalExecutableStructure;
+  RefPtr<Structure> programExecutableStructure;
+  RefPtr<Structure> functionExecutableStructure;
   RefPtr<Structure> dummyMarkableCellStructure;
 
   static void storeVPtrs();
@@ -194,9 +198,9 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   MacroAssemblerCodePtr getCTIStub(ThunkGenerator generator) {
     return jitStubs->ctiStub(this, generator);
   }
-  PassRefPtr<NativeExecutable> getHostFunction(NativeFunction, ThunkGenerator);
+  NativeExecutable* getHostFunction(NativeFunction, ThunkGenerator);
 #endif
-  PassRefPtr<NativeExecutable> getHostFunction(NativeFunction);
+  NativeExecutable* getHostFunction(NativeFunction);
 
   TimeoutChecker timeoutChecker;
   Terminator terminator;
