@@ -2112,6 +2112,7 @@ void WebPage::drawRectToPDF(uint64_t frameID,
   if (coreFrame) {
     ASSERT(coreFrame->document()->printing());
 
+#if PLATFORM(CG)
     // FIXME: Use CGDataConsumerCreate with callbacks to avoid copying the data.
     RetainPtr<CGDataConsumerRef> pdfDataConsumer(
         AdoptCF, CGDataConsumerCreateWithCFData(pdfPageData.get()));
@@ -2131,6 +2132,7 @@ void WebPage::drawRectToPDF(uint64_t frameID,
 
     CGPDFContextEndPage(context.get());
     CGPDFContextClose(context.get());
+#endif
   }
 
   send(Messages::WebPageProxy::DataCallback(
@@ -2151,6 +2153,7 @@ void WebPage::drawPagesToPDF(uint64_t frameID,
   if (coreFrame) {
     ASSERT(coreFrame->document()->printing());
 
+#if PLATFORM(CG)
     // FIXME: Use CGDataConsumerCreate with callbacks to avoid copying the data.
     RetainPtr<CGDataConsumerRef> pdfDataConsumer(
         AdoptCF, CGDataConsumerCreateWithCFData(pdfPageData.get()));
@@ -2178,6 +2181,7 @@ void WebPage::drawPagesToPDF(uint64_t frameID,
       CGPDFContextEndPage(context.get());
     }
     CGPDFContextClose(context.get());
+#endif
   }
 
   send(Messages::WebPageProxy::DataCallback(

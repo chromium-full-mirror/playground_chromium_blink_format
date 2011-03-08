@@ -57,8 +57,4 @@ void Download::didDecideDestination(const String& destination,
   notImplemented();
 }
 
-void Download::platformDidFinish() {
-  notImplemented();
-}
-
 }  // namespace WebKit

@@ -79,12 +79,16 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
   void sendUpdateBackingStoreState(RespondImmediatelyOrNot);
   void waitForAndDispatchDidUpdateBackingStoreState();
 
+#if USE(ACCELERATED_COMPOSITING)
   void enterAcceleratedCompositingMode(const LayerTreeContext&);
   void exitAcceleratedCompositingMode();
 
   bool isInAcceleratedCompositingMode() const {
     return !m_layerTreeContext.isEmpty();
   }
+#else
+  bool isInAcceleratedCompositingMode() const { return false; }
+#endif
 
   void discardBackingStoreSoon();
   void discardBackingStore();
@@ -102,8 +106,10 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
   // to be allocated.
   uint64_t m_nextBackingStoreStateID;
 
+#if USE(ACCELERATED_COMPOSITING)
   // The current layer tree context.
   LayerTreeContext m_layerTreeContext;
+#endif
 
   // Whether we've sent a UpdateBackingStoreState message and are now waiting
   // for a DidUpdateBackingStoreState message.
