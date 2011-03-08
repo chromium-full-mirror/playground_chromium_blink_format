@@ -31,6 +31,8 @@
 #include "config.h"
 #include "DataTransferItemsChromium.h"
 
+#if ENABLE(DATA_TRANSFER_ITEMS)
+
 #include "Clipboard.h"
 #include "DataTransferItemChromium.h"
 #include "ExceptionCode.h"
@@ -101,3 +103,5 @@ void DataTransferItemsChromium::add(const String& data,
 }
 
 }  // namespace WebCore
+
+#endif  // ENABLE(DATA_TRANSFER_ITEMS)
