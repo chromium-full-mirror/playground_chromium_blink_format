@@ -281,7 +281,6 @@ static void paintSkBitmap(PlatformContextSkia* platformContext,
   paint.setXfermodeMode(compOp);
   paint.setFilterBitmap(true);
   paint.setAlpha(platformContext->getNormalizedAlpha());
-  paint.setLooper(platformContext->getDrawLooper());
 
   skia::PlatformCanvas* canvas = platformContext->canvas();
 
