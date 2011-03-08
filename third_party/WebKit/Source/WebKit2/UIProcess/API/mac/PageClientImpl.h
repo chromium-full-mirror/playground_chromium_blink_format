@@ -63,6 +63,7 @@ class PageClientImpl : public PageClient {
   virtual void processDidCrash();
   virtual void pageClosed();
   virtual void didRelaunchProcess();
+  virtual void setFocus(bool focused);
   virtual void takeFocus(bool direction);
   virtual void toolTipChanged(const String& oldToolTip,
                               const String& newToolTip);
