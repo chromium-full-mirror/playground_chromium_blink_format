@@ -355,9 +355,9 @@ void LayoutTestController::setUserStyleSheetLocation(JSStringRef path) {
 }
 
 void LayoutTestController::setValueForUser(JSContextRef context,
-                                           JSValueRef element,
+                                           JSValueRef nodeObject,
                                            JSStringRef value) {
-  // FIXME: implement
+  DumpRenderTreeSupportGtk::setValueForUser(context, nodeObject, value);
 }
 
 void LayoutTestController::setViewModeMediaFeature(JSStringRef mode) {
