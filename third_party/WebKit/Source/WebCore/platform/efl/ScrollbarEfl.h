@@ -53,7 +53,7 @@ class ScrollbarEfl : public Scrollbar {
 
   virtual void frameRectsChanged();
 
-  virtual void paint(GraphicsContext* context, const IntRect& damageRect);
+  virtual void paint(GraphicsContext*, const IntRect&);
 
  protected:
   ScrollbarEfl(ScrollableArea*, ScrollbarOrientation, ScrollbarControlSize);
@@ -62,7 +62,7 @@ class ScrollbarEfl : public Scrollbar {
   virtual void updateThumbPosition();
   virtual void updateThumbProportion();
 
-  virtual void setParent(ScrollView* view);
+  virtual void setParent(ScrollView*);
 
  private:
   int m_lastPos;
