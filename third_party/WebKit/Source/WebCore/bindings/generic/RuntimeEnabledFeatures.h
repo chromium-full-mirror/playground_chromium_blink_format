@@ -61,6 +61,11 @@ class RuntimeEnabledFeatures {
   }
   static bool applicationCacheEnabled() { return isApplicationCacheEnabled; }
 
+  static void setDataTransferItemsEnabled(bool isEnabled) {
+    isDataTransferItemsEnabled = isEnabled;
+  }
+  static bool dataTransferItemsEnabled() { return isDataTransferItemsEnabled; }
+
   static void setGeolocationEnabled(bool isEnabled) {
     isGeolocationEnabled = isEnabled;
   }
@@ -204,6 +209,7 @@ class RuntimeEnabledFeatures {
   static bool isSessionStorageEnabled;
   static bool isWebkitNotificationsEnabled;
   static bool isApplicationCacheEnabled;
+  static bool isDataTransferItemsEnabled;
   static bool isGeolocationEnabled;
   static bool isIndexedDBEnabled;
   static bool isWebAudioEnabled;

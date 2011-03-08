@@ -84,6 +84,8 @@ class ClipboardChromium : public Clipboard, public CachedResourceClient {
 
   virtual bool hasData();
 
+  virtual PassRefPtr<DataTransferItems> items();
+
  private:
   ClipboardChromium(ClipboardType,
                     PassRefPtr<ChromiumDataObject>,
