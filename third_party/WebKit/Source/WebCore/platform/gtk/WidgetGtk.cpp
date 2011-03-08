@@ -41,8 +41,6 @@
 
 namespace WebCore {
 
-static GdkCursor* lastSetCursor;
-
 Widget::Widget(PlatformWidget widget) {
   init(widget);
 }
@@ -58,10 +56,6 @@ void Widget::setFocus(bool focused) {
         platformWidget()
             ? platformWidget()
             : GTK_WIDGET(root()->hostWindow()->platformPageClient()));
-}
-
-static GdkWindow* gdkWindow(PlatformWidget widget) {
-  return widget ? gtk_widget_get_window(widget) : 0;
 }
 
 void Widget::setCursor(const Cursor& cursor) {
