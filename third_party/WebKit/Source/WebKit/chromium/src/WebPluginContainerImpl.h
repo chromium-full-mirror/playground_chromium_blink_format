@@ -86,6 +86,7 @@ class WebPluginContainerImpl : public WebCore::PluginViewBase,
   virtual void invalidateRect(const WebRect&);
   virtual void scrollRect(int dx, int dy, const WebRect&);
   virtual void reportGeometry();
+  virtual void setBackingTextureId(unsigned);
   virtual void commitBackingTexture();
   virtual void clearScriptObjects();
   virtual NPObject* scriptableObjectForElement();
