@@ -45,10 +45,6 @@ class NSData;
 
 #endif
 
-#if PLATFORM(QT)
-#include "QtByteBlock.h"
-#endif
-
 namespace WebCore {
 
 class PurgeableBuffer;
@@ -84,9 +80,6 @@ class SharedBuffer : public RefCounted<SharedBuffer> {
 #if USE(CF)
   CFDataRef createCFData();
   static PassRefPtr<SharedBuffer> wrapCFData(CFDataRef);
-#endif
-#if PLATFORM(QT)
-  static PassRefPtr<SharedBuffer> wrapQtByteBlock(PassRefPtr<QtByteBlock>);
 #endif
 
   // Calling this function will force internal segmented buffers
@@ -147,9 +140,6 @@ class SharedBuffer : public RefCounted<SharedBuffer> {
 #if USE(CF)
   SharedBuffer(CFDataRef);
   RetainPtr<CFDataRef> m_cfData;
-#endif
-#if PLATFORM(QT)
-  RefPtr<QtByteBlock> m_qtByteBlock;
 #endif
 };
 }
