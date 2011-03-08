@@ -202,7 +202,11 @@ struct WKBundlePageLoaderClient {
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 
-enum { WKBundlePagePolicyActionPassThrough, WKBundlePagePolicyActionUse };
+enum {
+  WKBundlePagePolicyActionPassThrough,
+  WKBundlePagePolicyActionUse,
+  WKBundlePagePolicyActionIgnore
+};
 typedef uint32_t WKBundlePagePolicyAction;
 
 // Policy Client
