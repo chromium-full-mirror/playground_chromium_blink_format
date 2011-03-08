@@ -141,8 +141,6 @@ _createSubframeWithOwnerElement:(WebCore::HTMLFrameOwnerElement*)ownerElement
 - (BOOL)_needsLayout;
 - (void)_drawRect:(NSRect)rect contentsOnly:(BOOL)contentsOnly;
 - (BOOL)_getVisibleRect:(NSRect*)rect;
-- (NSArray*)_computePageRectsWithPrintScaleFactor:(float)printWidthScaleFactor
-                                         pageSize:(NSSize)pageSize;
 
 - (NSString*)_stringByEvaluatingJavaScriptFromString:(NSString*)string;
 - (NSString*)_stringByEvaluatingJavaScriptFromString:(NSString*)string
