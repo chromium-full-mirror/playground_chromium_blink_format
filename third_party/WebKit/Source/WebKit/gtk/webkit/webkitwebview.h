@@ -349,6 +349,8 @@ WEBKIT_API WebKitHitTestResult* webkit_web_view_get_hit_test_result(
 WEBKIT_API G_CONST_RETURN gchar* webkit_web_view_get_icon_uri(
     WebKitWebView* webView);
 
+WEBKIT_API GdkPixbuf* webkit_web_view_get_icon_pixbuf(WebKitWebView* webView);
+
 WEBKIT_API WebKitDOMDocument* webkit_web_view_get_dom_document(
     WebKitWebView* webView);
 
