@@ -680,6 +680,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void getIsResizable(bool& isResizable);
   void setWindowFrame(const WebCore::FloatRect&);
   void getWindowFrame(WebCore::FloatRect&);
+  void windowToScreen(const WebCore::IntRect& viewRect,
+                      WebCore::IntRect& result);
   void runBeforeUnloadConfirmPanel(const String& message,
                                    uint64_t frameID,
                                    bool& shouldClose);

@@ -417,9 +417,8 @@ IntPoint WebChromeClient::screenToWindow(const IntPoint&) const {
   return IntPoint();
 }
 
-IntRect WebChromeClient::windowToScreen(const IntRect&) const {
-  notImplemented();
-  return IntRect();
+IntRect WebChromeClient::windowToScreen(const IntRect& rect) const {
+  return m_page->windowToScreen(rect);
 }
 
 PlatformPageClient WebChromeClient::platformPageClient() const {

@@ -270,6 +270,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void installPageOverlay(PassRefPtr<PageOverlay>);
   void uninstallPageOverlay(PageOverlay*);
   bool hasPageOverlay() const { return m_pageOverlay; }
+  WebCore::IntRect windowToScreen(const WebCore::IntRect&);
 
   PassRefPtr<WebImage> snapshotInViewCoordinates(const WebCore::IntRect&,
                                                  ImageOptions);
