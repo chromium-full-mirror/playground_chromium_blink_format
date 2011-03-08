@@ -1760,10 +1760,11 @@ Color FrameView::baseBackgroundColor() const {
   return m_baseBackgroundColor;
 }
 
-void FrameView::setBaseBackgroundColor(Color bc) {
-  if (!bc.isValid())
-    bc = Color::white;
-  m_baseBackgroundColor = bc;
+void FrameView::setBaseBackgroundColor(const Color& backgroundColor) {
+  if (!backgroundColor.isValid())
+    m_baseBackgroundColor = Color::white;
+  else
+    m_baseBackgroundColor = backgroundColor;
 }
 
 void FrameView::updateBackgroundRecursively(const Color& backgroundColor,
