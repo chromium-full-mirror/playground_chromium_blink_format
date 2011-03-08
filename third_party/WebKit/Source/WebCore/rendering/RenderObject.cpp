@@ -943,8 +943,8 @@ IntRect RenderObject::borderInnerRect(const IntRect& borderRect,
 
 #if HAVE(PATH_BASED_BORDER_RADIUS_DRAWING)
 void RenderObject::drawBoxSideFromPath(GraphicsContext* graphicsContext,
-                                       IntRect borderRect,
-                                       Path borderPath,
+                                       const IntRect& borderRect,
+                                       const Path& borderPath,
                                        float thickness,
                                        float drawThickness,
                                        BoxSide s,
@@ -1114,7 +1114,7 @@ void RenderObject::drawArcForBoxSide(GraphicsContext* graphicsContext,
                                      int x,
                                      int y,
                                      float thickness,
-                                     IntSize radius,
+                                     const IntSize& radius,
                                      int angleStart,
                                      int angleSpan,
                                      BoxSide s,
@@ -2126,7 +2126,7 @@ IntRect RenderObject::viewRect() const {
   return view()->viewRect();
 }
 
-FloatPoint RenderObject::localToAbsolute(FloatPoint localPoint,
+FloatPoint RenderObject::localToAbsolute(const FloatPoint& localPoint,
                                          bool fixed,
                                          bool useTransforms) const {
   TransformState transformState(TransformState::ApplyTransformDirection,
@@ -2137,7 +2137,7 @@ FloatPoint RenderObject::localToAbsolute(FloatPoint localPoint,
   return transformState.lastPlanarPoint();
 }
 
-FloatPoint RenderObject::absoluteToLocal(FloatPoint containerPoint,
+FloatPoint RenderObject::absoluteToLocal(const FloatPoint& containerPoint,
                                          bool fixed,
                                          bool useTransforms) const {
   TransformState transformState(

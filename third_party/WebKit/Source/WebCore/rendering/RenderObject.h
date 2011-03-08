@@ -494,8 +494,8 @@ class RenderObject : public CachedResourceClient {
                           int adjbw2);
 #if HAVE(PATH_BASED_BORDER_RADIUS_DRAWING)
   void drawBoxSideFromPath(GraphicsContext*,
-                           IntRect,
-                           Path,
+                           const IntRect&,
+                           const Path&,
                            float thickness,
                            float drawThickness,
                            BoxSide,
@@ -511,7 +511,7 @@ class RenderObject : public CachedResourceClient {
                          int x,
                          int y,
                          float thickness,
-                         IntSize radius,
+                         const IntSize& radius,
                          int angleStart,
                          int angleSpan,
                          BoxSide,
@@ -670,10 +670,10 @@ class RenderObject : public CachedResourceClient {
   // Convert the given local point to absolute coordinates
   // FIXME: Temporary. If useTransforms is true, take transforms into account.
   // Eventually localToAbsolute() will always be transform-aware.
-  FloatPoint localToAbsolute(FloatPoint localPoint = FloatPoint(),
+  FloatPoint localToAbsolute(const FloatPoint& localPoint = FloatPoint(),
                              bool fixed = false,
                              bool useTransforms = false) const;
-  FloatPoint absoluteToLocal(FloatPoint,
+  FloatPoint absoluteToLocal(const FloatPoint&,
                              bool fixed = false,
                              bool useTransforms = false) const;
 
