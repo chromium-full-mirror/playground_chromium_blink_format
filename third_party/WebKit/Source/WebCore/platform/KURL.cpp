@@ -246,7 +246,6 @@ static void encodeRelativeString(const String& rel,
                                  const TextEncoding&,
                                  CharBuffer& ouput);
 static String substituteBackslashes(const String&);
-static bool isValidProtocol(const String&);
 
 static inline bool isSchemeFirstChar(char c) {
   return characterClassTable[static_cast<unsigned char>(c)] & SchemeFirstChar;
