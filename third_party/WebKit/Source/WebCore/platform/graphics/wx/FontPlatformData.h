@@ -150,7 +150,8 @@ class FontPlatformData {
 
   FontOrientation orientation() const {
     return Horizontal;
-  }  // FIXME: Implement.
+  }                                        // FIXME: Implement.
+  void setOrientation(FontOrientation) {}  // FIXME: Implement.
 
   // We don't support this yet, so just return the default value for now.
   FontWidthVariant widthVariant() const { return RegularWidth; }

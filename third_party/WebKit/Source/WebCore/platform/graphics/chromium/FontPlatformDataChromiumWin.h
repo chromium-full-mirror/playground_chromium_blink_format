@@ -74,7 +74,8 @@ class FontPlatformData {
 
   FontOrientation orientation() const {
     return Horizontal;
-  }  // FIXME: Implement.
+  }                                        // FIXME: Implement.
+  void setOrientation(FontOrientation) {}  // FIXME: Implement.
 
   unsigned hash() const { return m_font ? m_font->hash() : NULL; }
 

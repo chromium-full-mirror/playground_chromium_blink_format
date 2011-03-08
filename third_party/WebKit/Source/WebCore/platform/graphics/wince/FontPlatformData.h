@@ -84,7 +84,8 @@ class FontPlatformData {
 
   FontOrientation orientation() const {
     return Horizontal;
-  }  // FIXME: Implement.
+  }                                        // FIXME: Implement.
+  void setOrientation(FontOrientation) {}  // FIXME: Implement.
 
 #ifndef NDEBUG
   String description() const;
