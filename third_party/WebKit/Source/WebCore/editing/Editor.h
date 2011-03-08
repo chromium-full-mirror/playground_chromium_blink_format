@@ -75,7 +75,6 @@ struct CompositionUnderline {
   bool thick;
 };
 
-enum TriState { FalseTriState, TrueTriState, MixedTriState };
 enum EditorCommandSource {
   CommandFromMenuOrKeyBinding,
   CommandFromDOM,
@@ -140,7 +139,8 @@ class Editor {
   void respondToChangedSelection(const VisibleSelection& oldSelection);
   void respondToChangedContents(const VisibleSelection& endingSelection);
 
-  TriState selectionHasStyle(CSSStyleDeclaration*) const;
+  bool selectionStartHasStyle(int propertyID, const String& value) const;
+  TriState selectionHasStyle(int propertyID, const String& value) const;
   String selectionStartCSSPropertyValue(int propertyID);
   const SimpleFontData* fontForSelection(bool&) const;
   WritingDirection textDirectionForSelection(bool&) const;
@@ -182,8 +182,6 @@ class Editor {
   void unappliedSpellCorrection(const VisibleSelection& selectionOfCorrected,
                                 const String& corrected,
                                 const String& correction);
-
-  bool selectionStartHasStyle(CSSStyleDeclaration*) const;
 
   void setShouldStyleWithCSS(bool flag) { m_shouldStyleWithCSS = flag; }
   bool shouldStyleWithCSS() const { return m_shouldStyleWithCSS; }
