@@ -30,6 +30,7 @@
 #include "FontOrientation.h"
 #include "FontRenderingMode.h"
 #include "FontWidthVariant.h"
+#include "TextOrientation.h"
 #include <wtf/Vector.h>
 
 #if ENABLE(SVG_FONTS)
@@ -69,6 +70,7 @@ class CachedFont : public CachedResource {
       bool bold,
       bool italic,
       FontOrientation = Horizontal,
+      TextOrientation = TextOrientationVerticalRight,
       FontWidthVariant = RegularWidth,
       FontRenderingMode = NormalRenderingMode);
 

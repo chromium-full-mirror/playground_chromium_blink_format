@@ -40,7 +40,8 @@ using namespace std;
 namespace WebCore {
 
 CFDictionaryRef SimpleFontData::getCFStringAttributes(
-    TypesettingFeatures typesettingFeatures) const {
+    TypesettingFeatures typesettingFeatures,
+    FontOrientation orientation) const {
   unsigned key = typesettingFeatures + 1;
   pair<HashMap<unsigned, RetainPtr<CFDictionaryRef>>::iterator, bool>
       addResult = m_CFStringAttributes.add(key, RetainPtr<CFDictionaryRef>());
@@ -48,8 +49,10 @@ CFDictionaryRef SimpleFontData::getCFStringAttributes(
   if (!addResult.second)
     return attributesDictionary.get();
 
+  bool treatLineAsVertical = orientation == Vertical;
+
   bool allowLigatures =
-      (orientation() == Horizontal && platformData().allowsLigatures()) ||
+      (!treatLineAsVertical && platformData().allowsLigatures()) ||
       (typesettingFeatures & Ligatures);
 
   static const int ligaturesNotAllowedValue = 0;
@@ -70,7 +73,7 @@ CFDictionaryRef SimpleFontData::getCFStringAttributes(
     const void* valuesWithKerningDisabled[] = {
         platformData().ctFont(), kerningAdjustment,
         allowLigatures ? ligaturesAllowed : ligaturesNotAllowed,
-        orientation() == Vertical ? kCFBooleanTrue : kCFBooleanFalse};
+        treatLineAsVertical ? kCFBooleanTrue : kCFBooleanFalse};
     attributesDictionary.adoptCF(CFDictionaryCreate(
         0, keysWithKerningDisabled, valuesWithKerningDisabled,
         WTF_ARRAY_LENGTH(keysWithKerningDisabled),
@@ -85,7 +88,7 @@ CFDictionaryRef SimpleFontData::getCFStringAttributes(
     const void* valuesWithKerningEnabled[] = {
         platformData().ctFont(),
         allowLigatures ? ligaturesAllowed : ligaturesNotAllowed,
-        orientation() == Vertical ? kCFBooleanTrue : kCFBooleanFalse};
+        treatLineAsVertical ? kCFBooleanTrue : kCFBooleanFalse};
     attributesDictionary.adoptCF(
         CFDictionaryCreate(0, keysWithKerningEnabled, valuesWithKerningEnabled,
                            WTF_ARRAY_LENGTH(keysWithKerningEnabled),

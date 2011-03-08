@@ -48,6 +48,7 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(
     bool bold,
     bool italic,
     FontOrientation,
+    TextOrientation,
     FontWidthVariant,
     FontRenderingMode renderingMode) {
   FontDescription fontDesc;

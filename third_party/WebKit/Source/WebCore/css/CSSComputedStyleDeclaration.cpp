@@ -136,11 +136,11 @@ static const int computedProperties[] = {
     CSSPropertyWebkitTextCombine, CSSPropertyWebkitTextDecorationsInEffect,
     CSSPropertyWebkitTextEmphasisColor, CSSPropertyWebkitTextEmphasisPosition,
     CSSPropertyWebkitTextEmphasisStyle, CSSPropertyWebkitTextFillColor,
-    CSSPropertyWebkitTextSecurity, CSSPropertyWebkitTextStrokeColor,
-    CSSPropertyWebkitTextStrokeWidth, CSSPropertyWebkitTransform,
-    CSSPropertyWebkitTransformOrigin, CSSPropertyWebkitTransformStyle,
-    CSSPropertyWebkitTransitionDelay, CSSPropertyWebkitTransitionDuration,
-    CSSPropertyWebkitTransitionProperty,
+    CSSPropertyWebkitTextOrientation, CSSPropertyWebkitTextSecurity,
+    CSSPropertyWebkitTextStrokeColor, CSSPropertyWebkitTextStrokeWidth,
+    CSSPropertyWebkitTransform, CSSPropertyWebkitTransformOrigin,
+    CSSPropertyWebkitTransformStyle, CSSPropertyWebkitTransitionDelay,
+    CSSPropertyWebkitTransitionDuration, CSSPropertyWebkitTransitionProperty,
     CSSPropertyWebkitTransitionTimingFunction, CSSPropertyWebkitUserDrag,
     CSSPropertyWebkitUserModify, CSSPropertyWebkitUserSelect,
     CSSPropertyWebkitWritingMode
@@ -1838,6 +1838,9 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return primitiveValueCache->createValue(style->writingMode());
     case CSSPropertyWebkitTextCombine:
       return primitiveValueCache->createValue(style->textCombine());
+    case CSSPropertyWebkitTextOrientation:
+      return CSSPrimitiveValue::create(
+          style->fontDescription().textOrientation());
 
     case CSSPropertyContent:
       return contentToCSSValue(style.get(), primitiveValueCache);

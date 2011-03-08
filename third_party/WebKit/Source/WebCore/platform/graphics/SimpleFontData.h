@@ -77,7 +77,8 @@ class SimpleFontData : public FontData {
  public:
   SimpleFontData(const FontPlatformData&,
                  bool isCustomFont = false,
-                 bool isLoading = false);
+                 bool isLoading = false,
+                 bool isTextOrientationFallback = false);
 #if ENABLE(SVG_FONTS)
   SimpleFontData(PassOwnPtr<SVGFontData>,
                  int size,
@@ -106,13 +107,13 @@ class SimpleFontData : public FontData {
     return const_cast<SimpleFontData*>(this);
   }
 
+  SimpleFontData* verticalRightOrientationFontData() const;
+  SimpleFontData* uprightOrientationFontData() const;
   SimpleFontData* brokenIdeographFontData() const;
 
-  // FIXME: Use the actual metrics for fonts with vertical tables instead of
-  // just hard-coding.  If the font is horizontally oriented or
-  // a broken ideographic font, then just hard-code to split ascent/descent down
-  // the middle.  Otherwise we should actually use the metrics
-  // from the font itself.
+  bool hasVerticalGlyphs() const { return m_hasVerticalGlyphs; }
+  bool isTextOrientationFallback() const { return m_isTextOrientationFallback; }
+
   const FontMetrics& fontMetrics() const { return m_fontMetrics; }
   float maxCharWidth() const { return m_maxCharWidth; }
   float avgCharWidth() const { return m_avgCharWidth; }
@@ -152,8 +153,6 @@ class SimpleFontData : public FontData {
   virtual bool isLoading() const { return m_isLoading; }
   virtual bool isSegmented() const;
 
-  bool isBrokenIdeographFont() const { return m_isBrokenIdeographFont; }
-
   const GlyphData& missingGlyphData() const { return m_missingGlyphData; }
 
 #ifndef NDEBUG
@@ -167,7 +166,8 @@ class SimpleFontData : public FontData {
 #endif
 
 #if PLATFORM(MAC) || USE(CORE_TEXT)
-  CFDictionaryRef getCFStringAttributes(TypesettingFeatures) const;
+  CFDictionaryRef getCFStringAttributes(TypesettingFeatures,
+                                        FontOrientation) const;
 #endif
 
 #if USE(ATSUI)
@@ -197,8 +197,6 @@ class SimpleFontData : public FontData {
   wxFont* getWxFont() const { return m_platformData.font(); }
 #endif
 
-  FontOrientation orientation() const { return m_orientation; }
-
  private:
   void platformInit();
   void platformGlyphInit();
@@ -223,12 +221,6 @@ class SimpleFontData : public FontData {
   float m_maxCharWidth;
   float m_avgCharWidth;
 
-  FontOrientation m_orientation;  // This is our supported orientation according
-                                  // to the tables in the font.
-                                  // FontPlatformData will just always have the
-                                  // desired orientation.
-  // This value represents what we actually support.
-
   FontPlatformData m_platformData;
 
   mutable OwnPtr<GlyphMetricsMap<FloatRect>> m_glyphToBoundsMap;
@@ -244,7 +236,10 @@ class SimpleFontData : public FontData {
                         // @font-face
   bool m_isLoading;  // Whether or not this custom font is still in the act of
                      // loading.
-  bool m_isBrokenIdeographFont;
+
+  bool m_isTextOrientationFallback;
+  bool m_isBrokenIdeographFallback;
+  bool m_hasVerticalGlyphs;
 
   Glyph m_spaceGlyph;
   float m_spaceWidth;
@@ -261,6 +256,8 @@ class SimpleFontData : public FontData {
     OwnPtr<SimpleFontData> smallCaps;
     OwnPtr<SimpleFontData> emphasisMark;
     OwnPtr<SimpleFontData> brokenIdeograph;
+    OwnPtr<SimpleFontData> verticalRightOrientation;
+    OwnPtr<SimpleFontData> uprightOrientation;
 
    private:
     DerivedFontData(bool custom) : forCustomFont(custom) {}
