@@ -278,11 +278,11 @@ PlatformMenuDescription ContextMenuClientImpl::getCustomMenuFromDefaultItems(
   }
 
 #if OS(DARWIN)
-  if (selectedFrame->editor()->selectionHasStyle(CSSPropertyDirection, 'ltr') !=
+  if (selectedFrame->editor()->selectionHasStyle(CSSPropertyDirection, "ltr") !=
       FalseTriState)
     data.writingDirectionLeftToRight |=
         WebContextMenuData::CheckableMenuItemChecked;
-  if (selectedFrame->editor()->selectionHasStyle(CSSPropertyDirection, 'rtl') !=
+  if (selectedFrame->editor()->selectionHasStyle(CSSPropertyDirection, "rtl") !=
       FalseTriState)
     data.writingDirectionRightToLeft |=
         WebContextMenuData::CheckableMenuItemChecked;
