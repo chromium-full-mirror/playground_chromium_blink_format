@@ -80,7 +80,8 @@ class FontPlatformData {
 
   FontOrientation orientation() const {
     return Horizontal;
-  }  // FIXME: Implement.
+  }                                        // FIXME: Implement.
+  void setOrientation(FontOrientation) {}  // FIXME: Implement.
 
   cairo_scaled_font_t* scaledFont() const { return m_scaledFont; }
 
