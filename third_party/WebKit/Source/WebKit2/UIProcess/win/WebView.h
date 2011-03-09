@@ -30,6 +30,7 @@
 #include "PageClient.h"
 #include "WKView.h"
 #include "WebPageProxy.h"
+#include "WebUndoClient.h"
 #include <ShlObj.h>
 #include <WebCore/COMPtr.h>
 #include <WebCore/DragActions.h>
@@ -70,6 +71,10 @@ class WebView : public APIObject,
   void setFindIndicatorCallback(WKViewFindIndicatorCallback, void*);
   WKViewFindIndicatorCallback getFindIndicatorCallback(void**);
   void initialize();
+
+  void initializeUndoClient(const WKViewUndoClient*);
+  void reapplyEditCommand(WebEditCommandProxy*);
+  void unapplyEditCommand(WebEditCommandProxy*);
 
   // IUnknown
   virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid,
@@ -236,6 +241,8 @@ class WebView : public APIObject,
   RefPtr<WebPageProxy> m_page;
 
   unsigned m_inIMEComposition;
+
+  WebUndoClient m_undoClient;
 
   WKViewFindIndicatorCallback m_findIndicatorCallback;
   void* m_findIndicatorCallbackContext;
