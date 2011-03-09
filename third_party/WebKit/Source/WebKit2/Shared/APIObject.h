@@ -101,7 +101,8 @@ class APIObject : public RefCounted<APIObject> {
     TypeBundleScriptWorld,
 
     // Platform specific
-    TypeView
+    TypeView,
+    TypeEditCommandProxy
   };
 
   virtual ~APIObject() {}
