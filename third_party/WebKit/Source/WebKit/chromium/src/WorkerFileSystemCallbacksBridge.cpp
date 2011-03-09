@@ -494,6 +494,7 @@ void WorkerFileSystemCallbacksBridge::runTaskOnWorkerThread(
   ASSERT(bridge->m_workerContext->isContextThread());
   taskToRun->performTask(scriptExecutionContext);
   bridge->m_callbacksOnWorkerThread = 0;
+  bridge->stopObserving();
 }
 
 void WorkerFileSystemCallbacksBridge::dispatchTaskToMainThread(
