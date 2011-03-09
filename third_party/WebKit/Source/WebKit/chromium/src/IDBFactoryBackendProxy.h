@@ -52,7 +52,8 @@ class IDBFactoryBackendProxy : public IDBFactoryBackendInterface {
                     PassRefPtr<SecurityOrigin>,
                     Frame*,
                     const String& dataDir,
-                    int64_t maximumSize);
+                    int64_t maximumSize,
+                    BackingStoreType);
 
  private:
   IDBFactoryBackendProxy();

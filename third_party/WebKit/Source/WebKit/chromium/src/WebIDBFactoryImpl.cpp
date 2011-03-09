@@ -58,9 +58,12 @@ void WebIDBFactoryImpl::open(const WebString& name,
                              const WebSecurityOrigin& origin,
                              WebFrame*,
                              const WebString& dataDir,
-                             unsigned long long maximumSize) {
-  m_idbFactoryBackend->open(name, IDBCallbacksProxy::create(callbacks), origin,
-                            0, dataDir, maximumSize);
+                             unsigned long long maximumSize,
+                             BackingStoreType backingStoreType) {
+  m_idbFactoryBackend->open(
+      name, IDBCallbacksProxy::create(callbacks), origin, 0, dataDir,
+      maximumSize, static_cast<IDBFactoryBackendInterface::BackingStoreType>(
+                       backingStoreType));
 }
 
 }  // namespace WebKit

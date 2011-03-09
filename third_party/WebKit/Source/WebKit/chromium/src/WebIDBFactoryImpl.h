@@ -49,7 +49,8 @@ class WebIDBFactoryImpl : public WebIDBFactory {
                     const WebSecurityOrigin&,
                     WebFrame*,
                     const WebString& dataDir,
-                    unsigned long long maximumSize);
+                    unsigned long long maximumSize,
+                    BackingStoreType);
 
  private:
   WTF::RefPtr<WebCore::IDBFactoryBackendInterface> m_idbFactoryBackend;

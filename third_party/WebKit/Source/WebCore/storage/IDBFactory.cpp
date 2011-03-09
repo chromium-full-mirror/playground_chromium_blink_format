@@ -74,7 +74,8 @@ PassRefPtr<IDBRequest> IDBFactory::open(ScriptExecutionContext* context,
   m_factoryBackend->open(name, request, document->securityOrigin(),
                          document->frame(),
                          groupSettings->indexedDBDatabasePath(),
-                         groupSettings->indexedDBQuotaBytes());
+                         groupSettings->indexedDBQuotaBytes(),
+                         IDBFactoryBackendInterface::DefaultBackingStore);
   return request;
 }
 

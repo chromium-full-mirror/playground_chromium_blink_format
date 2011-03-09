@@ -54,12 +54,15 @@ class IDBFactoryBackendInterface
   static PassRefPtr<IDBFactoryBackendInterface> create();
   virtual ~IDBFactoryBackendInterface() {}
 
+  enum BackingStoreType { DefaultBackingStore, LevelDBBackingStore };
+
   virtual void open(const String& name,
                     PassRefPtr<IDBCallbacks>,
                     PassRefPtr<SecurityOrigin>,
                     Frame*,
                     const String& dataDir,
-                    int64_t maximumSize) = 0;
+                    int64_t maximumSize,
+                    BackingStoreType) = 0;
 };
 
 }  // namespace WebCore

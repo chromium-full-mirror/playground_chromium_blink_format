@@ -70,7 +70,8 @@ void IDBFactoryBackendImpl::open(const String& name,
                                  PassRefPtr<SecurityOrigin> securityOrigin,
                                  Frame*,
                                  const String& dataDir,
-                                 int64_t maximumSize) {
+                                 int64_t maximumSize,
+                                 BackingStoreType) {
   String fileIdentifier = securityOrigin->databaseIdentifier();
   String uniqueIdentifier = fileIdentifier + "@" + name;
   IDBDatabaseBackendMap::iterator it =
