@@ -949,8 +949,9 @@ inline void InspectorInstrumentation::didReceiveResourceResponse(
     DocumentLoader* loader,
     const ResourceResponse& response) {
 #if ENABLE(INSPECTOR)
-  if (hasFrontends() && cookie.first)
-    didReceiveResourceResponseImpl(cookie, identifier, loader, response);
+  // Call this unconditionally so that we're able to log to console with no
+  // front-end attached.
+  didReceiveResourceResponseImpl(cookie, identifier, loader, response);
 #endif
 }
 
@@ -980,8 +981,7 @@ inline void InspectorInstrumentation::didFailLoading(
     unsigned long identifier,
     const ResourceError& error) {
 #if ENABLE(INSPECTOR)
-  if (InspectorAgent* inspectorAgent =
-          inspectorAgentWithFrontendForFrame(frame))
+  if (InspectorAgent* inspectorAgent = inspectorAgentForFrame(frame))
     didFailLoadingImpl(inspectorAgent, identifier, error);
 #endif
 }

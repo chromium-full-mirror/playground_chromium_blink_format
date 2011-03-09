@@ -533,11 +533,13 @@ void InspectorInstrumentation::didReceiveResourceResponseImpl(
     unsigned long identifier,
     DocumentLoader* loader,
     const ResourceResponse& response) {
-  InspectorAgent* inspectorAgent = cookie.first;
-  if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
-    resourceAgent->didReceiveResponse(identifier, loader, response);
-  inspectorAgent->consoleAgent()->didReceiveResponse(identifier, response);
+  if (InspectorAgent* inspectorAgent =
+          inspectorAgentForFrame(loader->frame())) {
+    if (InspectorResourceAgent* resourceAgent =
+            retrieveResourceAgent(inspectorAgent))
+      resourceAgent->didReceiveResponse(identifier, loader, response);
+    inspectorAgent->consoleAgent()->didReceiveResponse(identifier, response);
+  }
   if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
     timelineAgent->didReceiveResourceResponse();
 }
@@ -924,6 +926,8 @@ InspectorTimelineAgent* InspectorInstrumentation::retrieveTimelineAgent(
 
 InspectorTimelineAgent* InspectorInstrumentation::retrieveTimelineAgent(
     const InspectorInstrumentationCookie& cookie) {
+  if (!cookie.first)
+    return 0;
   InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie.first);
   if (timelineAgent && timelineAgent->id() == cookie.second)
     return timelineAgent;
