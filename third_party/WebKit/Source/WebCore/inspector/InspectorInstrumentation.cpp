@@ -533,6 +533,10 @@ void InspectorInstrumentation::didReceiveResourceResponseImpl(
     unsigned long identifier,
     DocumentLoader* loader,
     const ResourceResponse& response) {
+  if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
+    timelineAgent->didReceiveResourceResponse();
+  if (!loader)
+    return;
   if (InspectorAgent* inspectorAgent =
           inspectorAgentForFrame(loader->frame())) {
     if (InspectorResourceAgent* resourceAgent =
@@ -540,8 +544,6 @@ void InspectorInstrumentation::didReceiveResourceResponseImpl(
       resourceAgent->didReceiveResponse(identifier, loader, response);
     inspectorAgent->consoleAgent()->didReceiveResponse(identifier, response);
   }
-  if (InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie))
-    timelineAgent->didReceiveResourceResponse();
 }
 
 void InspectorInstrumentation::didReceiveContentLengthImpl(
