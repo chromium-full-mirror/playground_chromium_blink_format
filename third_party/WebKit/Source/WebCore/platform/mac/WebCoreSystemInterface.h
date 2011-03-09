@@ -337,7 +337,7 @@ extern NSURLRequest* (*wkCopyRequestWithStorageSession)(CFURLStorageSessionRef,
                                                         NSURLRequest*);
 
 typedef struct OpaqueCFHTTPCookieStorage* CFHTTPCookieStorageRef;
-extern CFHTTPCookieStorageRef (*wkCreatePrivateInMemoryHTTPCookieStorage)(
+extern CFHTTPCookieStorageRef (*wkCopyHTTPCookieStorage)(
     CFURLStorageSessionRef);
 extern unsigned (*wkGetHTTPCookieAcceptPolicy)(CFHTTPCookieStorageRef);
 extern NSArray* (*wkHTTPCookiesForURL)(CFHTTPCookieStorageRef, NSURL*);
