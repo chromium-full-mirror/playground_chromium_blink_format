@@ -652,7 +652,7 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncMatch(ExecState* exec) {
      *  replaced with the result of the expression new RegExp(regexp).
      */
     reg = exec->globalData().regExpCache()->lookupOrCreate(a0.toString(exec),
-                                                           UString());
+                                                           NoFlags);
   }
   RegExpConstructor* regExpConstructor =
       exec->lexicalGlobalObject()->regExpConstructor();
@@ -706,7 +706,7 @@ EncodedJSValue JSC_HOST_CALL stringProtoFuncSearch(ExecState* exec) {
      *  replaced with the result of the expression new RegExp(regexp).
      */
     reg = exec->globalData().regExpCache()->lookupOrCreate(a0.toString(exec),
-                                                           UString());
+                                                           NoFlags);
   }
   RegExpConstructor* regExpConstructor =
       exec->lexicalGlobalObject()->regExpConstructor();

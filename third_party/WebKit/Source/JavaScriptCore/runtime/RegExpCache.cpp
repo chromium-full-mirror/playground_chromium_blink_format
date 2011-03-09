@@ -32,7 +32,7 @@
 namespace JSC {
 
 PassRefPtr<RegExp> RegExpCache::lookupOrCreate(const UString& patternString,
-                                               const UString& flags) {
+                                               RegExpFlags flags) {
   if (patternString.length() < maxCacheablePatternLength) {
     pair<RegExpCacheMap::iterator, bool> result =
         m_cacheMap.add(RegExpKey(flags, patternString), 0);
@@ -45,7 +45,7 @@ PassRefPtr<RegExp> RegExpCache::lookupOrCreate(const UString& patternString,
 }
 
 PassRefPtr<RegExp> RegExpCache::create(const UString& patternString,
-                                       const UString& flags,
+                                       RegExpFlags flags,
                                        RegExpCacheMap::iterator iterator) {
   RefPtr<RegExp> regExp = RegExp::create(m_globalData, patternString, flags);
 

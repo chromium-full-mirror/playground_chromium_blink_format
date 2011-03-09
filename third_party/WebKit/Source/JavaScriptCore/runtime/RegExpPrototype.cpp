@@ -54,7 +54,7 @@ RegExpPrototype::RegExpPrototype(ExecState* exec,
                                  Structure* functionStructure)
     : RegExpObject(globalObject,
                    structure,
-                   RegExp::create(&exec->globalData(), "", "")) {
+                   RegExp::create(&exec->globalData(), "", NoFlags)) {
   putDirectFunctionWithoutTransition(
       exec, new (exec) JSFunction(exec, globalObject, functionStructure, 0,
                                   exec->propertyNames().compile,
@@ -112,7 +112,19 @@ EncodedJSValue JSC_HOST_CALL regExpProtoFuncCompile(ExecState* exec) {
   } else {
     UString pattern =
         !exec->argumentCount() ? UString("") : arg0.toString(exec);
-    UString flags = arg1.isUndefined() ? UString("") : arg1.toString(exec);
+    if (exec->hadException())
+      return JSValue::encode(jsUndefined());
+
+    RegExpFlags flags = NoFlags;
+    if (!arg1.isUndefined()) {
+      flags = regExpFlags(arg1.toString(exec));
+      if (exec->hadException())
+        return JSValue::encode(jsUndefined());
+      if (flags == InvalidFlags)
+        return throwVMError(
+            exec, createSyntaxError(
+                      exec, "Invalid flags supplied to RegExp constructor."));
+    }
     regExp = exec->globalData().regExpCache()->lookupOrCreate(pattern, flags);
   }
 

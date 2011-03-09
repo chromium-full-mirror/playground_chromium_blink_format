@@ -40,11 +40,10 @@ class RegExpCache {
   typedef HashMap<RegExpKey, RefPtr<RegExp>> RegExpCacheMap;
 
  public:
-  PassRefPtr<RegExp> lookupOrCreate(const UString& patternString,
-                                    const UString& flags);
+  PassRefPtr<RegExp> lookupOrCreate(const UString& patternString, RegExpFlags);
   PassRefPtr<RegExp> create(const UString& patternString,
-                            const UString& flags,
-                            RegExpCacheMap::iterator iterator);
+                            RegExpFlags,
+                            RegExpCacheMap::iterator);
   RegExpCache(JSGlobalData* globalData);
 
  private:

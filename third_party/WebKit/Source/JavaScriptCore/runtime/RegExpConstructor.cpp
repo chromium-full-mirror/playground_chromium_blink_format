@@ -359,7 +359,19 @@ JSObject* constructRegExp(ExecState* exec, const ArgList& args) {
   }
 
   UString pattern = arg0.isUndefined() ? UString("") : arg0.toString(exec);
-  UString flags = arg1.isUndefined() ? UString("") : arg1.toString(exec);
+  if (exec->hadException())
+    return 0;
+
+  RegExpFlags flags = NoFlags;
+  if (!arg1.isUndefined()) {
+    flags = regExpFlags(arg1.toString(exec));
+    if (exec->hadException())
+      return 0;
+    if (flags == InvalidFlags)
+      return throwError(
+          exec, createSyntaxError(
+                    exec, "Invalid flags supplied to RegExp constructor."));
+  }
 
   RefPtr<RegExp> regExp =
       exec->globalData().regExpCache()->lookupOrCreate(pattern, flags);
