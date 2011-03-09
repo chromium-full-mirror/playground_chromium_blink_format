@@ -636,6 +636,8 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
   Element* rootElement = node->isContentEditable()
                              ? node->rootEditableElement()
                              : node->document()->documentElement();
+  if (!rootElement)
+    return VisiblePosition();
   return VisiblePosition(firstPositionInNode(rootElement), DOWNSTREAM);
 }
 
@@ -746,6 +748,8 @@ VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
   Element* rootElement = node->isContentEditable()
                              ? node->rootEditableElement()
                              : node->document()->documentElement();
+  if (!rootElement)
+    return VisiblePosition();
   return VisiblePosition(lastPositionInNode(rootElement), DOWNSTREAM);
 }
 
