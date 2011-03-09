@@ -314,7 +314,7 @@ static void disableLigatures(const SimpleFontData* fontData,
   // Pro is an example.
   // See bugzilla 5166.
   if ((typesettingFeatures & Ligatures) ||
-      (fontData->orientation() == Horizontal &&
+      (fontData->platformData().orientation() == Horizontal &&
        fontData->platformData().allowsLigatures()))
     return;
 
