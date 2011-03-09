@@ -33,6 +33,7 @@
 
 #include "FontOrientation.h"
 #include "FontRenderStyle.h"
+#include "TextOrientation.h"
 #include <wtf/Forward.h>
 #include <wtf/RefPtr.h>
 #include <wtf/text/CString.h>
@@ -65,7 +66,9 @@ class FontPlatformData {
         m_textSize(0),
         m_emSizeInFontUnits(0),
         m_fakeBold(false),
-        m_fakeItalic(false) {}
+        m_fakeItalic(false),
+        m_orientation(Horizontal),
+        m_textOrientation(TextOrientationVerticalRight) {}
 
   FontPlatformData()
       : m_typeface(0),
@@ -73,7 +76,8 @@ class FontPlatformData {
         m_emSizeInFontUnits(0),
         m_fakeBold(false),
         m_fakeItalic(false),
-        m_orientation(Horizontal) {}
+        m_orientation(Horizontal),
+        m_textOrientation(TextOrientationVerticalRight) {}
 
   FontPlatformData(float textSize, bool fakeBold, bool fakeItalic)
       : m_typeface(0),
@@ -81,7 +85,8 @@ class FontPlatformData {
         m_emSizeInFontUnits(0),
         m_fakeBold(fakeBold),
         m_fakeItalic(fakeItalic),
-        m_orientation(Horizontal) {}
+        m_orientation(Horizontal),
+        m_textOrientation(TextOrientationVerticalRight) {}
 
   FontPlatformData(const FontPlatformData&);
   FontPlatformData(SkTypeface*,
@@ -89,7 +94,8 @@ class FontPlatformData {
                    float textSize,
                    bool fakeBold,
                    bool fakeItalic,
-                   FontOrientation orientation = Horizontal);
+                   FontOrientation = Horizontal,
+                   TextOrientation = TextOrientationVerticalRight);
   FontPlatformData(const FontPlatformData& src, float textSize);
   ~FontPlatformData();
 
@@ -167,6 +173,7 @@ class FontPlatformData {
   bool m_fakeBold;
   bool m_fakeItalic;
   FontOrientation m_orientation;
+  TextOrientation m_textOrientation;
   FontRenderStyle m_style;
   mutable RefPtr<RefCountedHarfbuzzFace> m_harfbuzzFace;
 
