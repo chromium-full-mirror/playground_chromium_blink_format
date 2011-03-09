@@ -99,7 +99,10 @@ namespace WebKit {
                                                 Bool, bool, false)             \
                                               macro(ShouldPrintBackgrounds,    \
                                                     shouldPrintBackgrounds,    \
-                                                    Bool, bool, false)
+                                                    Bool, bool, false)         \
+                                                  macro(FullScreenEnabled,     \
+                                                        fullScreenEnabled,     \
+                                                        Bool, bool, false)
 
 #define FOR_EACH_WEBKIT_DOUBLE_PREFERENCE(macro) \
   macro(PDFScaleFactor, pdfScaleFactor, Double, double, 0)

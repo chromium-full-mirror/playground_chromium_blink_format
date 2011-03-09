@@ -221,6 +221,13 @@ WK_EXPORT void WKPreferencesSetJavaScriptCanAccessClipboard(
 WK_EXPORT bool WKPreferencesGetJavaScriptCanAccessClipboard(
     WKPreferencesRef preferencesRef);
 
+// Defaults to false
+WK_EXPORT void WKPreferencesSetFullScreenEnabled(
+    WKPreferencesRef preferencesRef,
+    bool enabled);
+WK_EXPORT bool WKPreferencesGetFullScreenEnabled(
+    WKPreferencesRef preferencesRef);
+
 #ifdef __cplusplus
 }
 #endif
