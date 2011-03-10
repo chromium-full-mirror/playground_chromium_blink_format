@@ -2411,7 +2411,7 @@ static void computeInlineStaticDistance(
     int staticPosition = child->layer()->staticInlinePosition() -
                          containerBlock->borderLogicalLeft();
     for (RenderObject* curr = child->parent(); curr && curr != containerBlock;
-         curr = curr->parent()) {
+         curr = curr->container()) {
       if (curr->isBox())
         staticPosition += toRenderBox(curr)->logicalLeft();
     }
@@ -2423,7 +2423,7 @@ static void computeInlineStaticDistance(
                          containerBlock->borderLogicalRight();
     staticPosition -= enclosingBox->logicalWidth();
     for (RenderObject* curr = enclosingBox; curr && curr != containerBlock;
-         curr = curr->parent()) {
+         curr = curr->container()) {
       if (curr->isBox())
         staticPosition -= toRenderBox(curr)->logicalLeft();
     }
@@ -2845,7 +2845,7 @@ static void computeBlockStaticDistance(
   int staticLogicalTop =
       child->layer()->staticBlockPosition() - containerBlock->borderBefore();
   for (RenderObject* curr = child->parent(); curr && curr != containerBlock;
-       curr = curr->parent()) {
+       curr = curr->container()) {
     if (curr->isBox() && !curr->isTableRow())
       staticLogicalTop += toRenderBox(curr)->logicalTop();
   }
