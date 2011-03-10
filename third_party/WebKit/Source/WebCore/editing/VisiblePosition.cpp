@@ -65,7 +65,7 @@ VisiblePosition VisiblePosition::next(EditingBoundaryCrossingRule rule) const {
   VisiblePosition next(nextVisuallyDistinctCandidate(m_deepPosition),
                        m_affinity);
 
-  if (rule == CannotCrossEditingBoundary)
+  if (rule == CanCrossEditingBoundary)
     return next;
 
   return honorEditableBoundaryAtOrAfter(next);
@@ -97,7 +97,7 @@ VisiblePosition VisiblePosition::previous(
   }
 #endif
 
-  if (rule == CannotCrossEditingBoundary)
+  if (rule == CanCrossEditingBoundary)
     return prev;
 
   return honorEditableBoundaryAtOrBefore(prev);
