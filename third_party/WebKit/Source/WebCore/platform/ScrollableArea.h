@@ -74,6 +74,7 @@ class ScrollableArea {
   bool hasOverlayScrollbars() const;
 
   ScrollAnimator* scrollAnimator() const { return m_scrollAnimator.get(); }
+  const IntPoint& scrollOrigin() const { return m_scrollOrigin; }
 
   virtual int scrollSize(ScrollbarOrientation) const = 0;
   virtual int scrollPosition(Scrollbar*) const = 0;
@@ -159,6 +160,21 @@ class ScrollableArea {
   bool m_constrainsScrollingToContentEdge;
 
   bool m_inLiveResize;
+
+ protected:
+  // There are 8 possible combinations of writing mode and direction. Scroll
+  // origin will be non-zero in the x or y axis
+  // if there is any reversed direction or writing-mode. The combinations are:
+  // writing-mode / direction     scrollOrigin.x() set    scrollOrigin.y() set
+  // horizontal-tb / ltr          NO                      NO
+  // horizontal-tb / rtl          YES                     NO
+  // horizontal-bt / ltr          NO                      YES
+  // horizontal-bt / rtl          YES                     YES
+  // vertical-lr / ltr            NO                      NO
+  // vertical-lr / rtl            NO                      YES
+  // vertical-rl / ltr            YES                     NO
+  // vertical-rl / rtl            YES                     YES
+  IntPoint m_scrollOrigin;
 };
 
 }  // namespace WebCore
