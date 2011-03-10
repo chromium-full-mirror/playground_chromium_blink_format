@@ -72,8 +72,8 @@ void ApplyBlockElementCommand::doApply() {
   // consistent and
   // then use a left margin/padding rule here.
   if (visibleEnd != visibleStart && isStartOfParagraph(visibleEnd))
-    setEndingSelection(
-        VisibleSelection(visibleStart, visibleEnd.previous(true)));
+    setEndingSelection(VisibleSelection(
+        visibleStart, visibleEnd.previous(CannotCrossEditingBoundary)));
 
   VisibleSelection selection =
       selectionForParagraphIteration(endingSelection());

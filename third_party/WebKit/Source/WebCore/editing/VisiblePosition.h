@@ -26,6 +26,7 @@
 #ifndef VisiblePosition_h
 #define VisiblePosition_h
 
+#include "EditingBoundary.h"
 #include "Node.h"
 #include "Position.h"
 #include "TextDirection.h"
@@ -46,11 +47,6 @@ namespace WebCore {
 #define VP_UPSTREAM_IF_POSSIBLE UPSTREAM
 
 class InlineBox;
-
-enum StayInEditableContent {
-  MayLeaveEditableContent,
-  MustStayInEditableContent
-};
 
 class VisiblePosition {
  public:
@@ -77,8 +73,10 @@ class VisiblePosition {
   // StayInEditableContent.
 
   // next() and previous() will increment/decrement by a character cluster.
-  VisiblePosition next(bool stayInEditableContent = false) const;
-  VisiblePosition previous(bool stayInEditableContent = false) const;
+  VisiblePosition next(
+      EditingBoundaryCrossingRule = CanCrossEditingBoundary) const;
+  VisiblePosition previous(
+      EditingBoundaryCrossingRule = CanCrossEditingBoundary) const;
   VisiblePosition honorEditableBoundaryAtOrBefore(const VisiblePosition&) const;
   VisiblePosition honorEditableBoundaryAtOrAfter(const VisiblePosition&) const;
 

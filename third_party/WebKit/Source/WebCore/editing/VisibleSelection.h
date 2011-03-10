@@ -94,7 +94,7 @@ class VisibleSelection {
 
   bool isBaseFirst() const { return m_baseIsFirst; }
 
-  bool isAll(StayInEditableContent) const;
+  bool isAll(EditingBoundaryCrossingRule) const;
 
   void appendTrailingWhitespace();
 

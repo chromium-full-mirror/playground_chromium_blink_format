@@ -1054,7 +1054,8 @@ VisibleSelection selectionForParagraphIteration(
     if (startOfSelection.deepEquivalent().deprecatedNode()->isDescendantOf(
             table))
       newSelection =
-          VisibleSelection(startOfSelection, endOfSelection.previous(true));
+          VisibleSelection(startOfSelection,
+                           endOfSelection.previous(CannotCrossEditingBoundary));
 
   // If the start of the selection to modify is just before a table,
   // and if the end of the selection is inside that table, then the first
@@ -1063,8 +1064,8 @@ VisibleSelection selectionForParagraphIteration(
   // containing the table itself.
   if (Node* table = isLastPositionBeforeTable(startOfSelection))
     if (endOfSelection.deepEquivalent().deprecatedNode()->isDescendantOf(table))
-      newSelection =
-          VisibleSelection(startOfSelection.next(true), endOfSelection);
+      newSelection = VisibleSelection(
+          startOfSelection.next(CannotCrossEditingBoundary), endOfSelection);
 
   return newSelection;
 }

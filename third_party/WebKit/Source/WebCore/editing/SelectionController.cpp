@@ -498,9 +498,9 @@ VisiblePosition SelectionController::modifyExtendingRight(
   switch (granularity) {
     case CharacterGranularity:
       if (directionOfEnclosingBlock() == LTR)
-        pos = pos.next(true);
+        pos = pos.next(CannotCrossEditingBoundary);
       else
-        pos = pos.previous(true);
+        pos = pos.previous(CannotCrossEditingBoundary);
       break;
     case WordGranularity:
       if (directionOfEnclosingBlock() == LTR)
@@ -531,7 +531,7 @@ VisiblePosition SelectionController::modifyExtendingForward(
   VisiblePosition pos(m_selection.extent(), m_selection.affinity());
   switch (granularity) {
     case CharacterGranularity:
-      pos = pos.next(true);
+      pos = pos.next(CannotCrossEditingBoundary);
       break;
     case WordGranularity:
       pos = nextWordPosition(pos);
@@ -608,7 +608,7 @@ VisiblePosition SelectionController::modifyMovingForward(
         pos = VisiblePosition(m_selection.end(), m_selection.affinity());
       else
         pos = VisiblePosition(m_selection.extent(), m_selection.affinity())
-                  .next(true);
+                  .next(CannotCrossEditingBoundary);
       break;
     case WordGranularity:
       pos = nextWordPosition(
@@ -665,9 +665,9 @@ VisiblePosition SelectionController::modifyExtendingLeft(
   switch (granularity) {
     case CharacterGranularity:
       if (directionOfEnclosingBlock() == LTR)
-        pos = pos.previous(true);
+        pos = pos.previous(CannotCrossEditingBoundary);
       else
-        pos = pos.next(true);
+        pos = pos.next(CannotCrossEditingBoundary);
       break;
     case WordGranularity:
       if (directionOfEnclosingBlock() == LTR)
@@ -705,7 +705,7 @@ VisiblePosition SelectionController::modifyExtendingBackward(
   // over everything.
   switch (granularity) {
     case CharacterGranularity:
-      pos = pos.previous(true);
+      pos = pos.previous(CannotCrossEditingBoundary);
       break;
     case WordGranularity:
       pos = previousWordPosition(pos);
@@ -780,7 +780,7 @@ VisiblePosition SelectionController::modifyMovingBackward(
         pos = VisiblePosition(m_selection.start(), m_selection.affinity());
       else
         pos = VisiblePosition(m_selection.extent(), m_selection.affinity())
-                  .previous(true);
+                  .previous(CannotCrossEditingBoundary);
       break;
     case WordGranularity:
       pos = previousWordPosition(
