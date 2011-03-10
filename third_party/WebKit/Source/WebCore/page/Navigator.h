@@ -43,6 +43,7 @@ class Navigator : public NavigatorBase, public RefCounted<Navigator> {
   }
   virtual ~Navigator();
 
+  void resetGeolocation();
   void disconnectFrame();
   Frame* frame() const { return m_frame; }
 
