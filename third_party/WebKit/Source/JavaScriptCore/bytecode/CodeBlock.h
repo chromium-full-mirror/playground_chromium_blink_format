@@ -537,7 +537,7 @@ class CodeBlock {
     return m_functionExprs[index].get();
   }
 
-  unsigned addRegExp(RegExp* r) {
+  unsigned addRegExp(PassRefPtr<RegExp> r) {
     createRareDataIfNecessary();
     unsigned size = m_rareData->m_regexps.size();
     m_rareData->m_regexps.append(r);
