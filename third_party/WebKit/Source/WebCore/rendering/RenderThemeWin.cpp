@@ -575,17 +575,18 @@ ThemeData RenderThemeWin::getThemeData(RenderObject* o,
       result.m_state = determineState(o);
       break;
     case MenulistPart:
-    case MenulistButtonPart:
-      result.m_part = isRunningOnVistaOrLater() ? CP_DROPDOWNBUTTONRIGHT
-                                                : CP_DROPDOWNBUTTON;
-      if (isRunningOnVistaOrLater() &&
-          documentIsInApplicationChromeMode(o->document())) {
+    case MenulistButtonPart: {
+      const bool isVistaOrLater = (windowsVersion() >= WindowsVista);
+      result.m_part =
+          isVistaOrLater ? CP_DROPDOWNBUTTONRIGHT : CP_DROPDOWNBUTTON;
+      if (isVistaOrLater && documentIsInApplicationChromeMode(o->document())) {
         // The "readonly" look we use in application chrome mode
         // only uses a "normal" look for the drop down button.
         result.m_state = TS_NORMAL;
       } else
         result.m_state = determineState(o);
       break;
+    }
     case RadioPart:
       result.m_part = BP_RADIO;
       result.m_state = determineState(o);
@@ -593,8 +594,9 @@ ThemeData RenderThemeWin::getThemeData(RenderObject* o,
     case SearchFieldPart:
     case TextFieldPart:
     case TextAreaPart:
-      result.m_part =
-          isRunningOnVistaOrLater() ? EP_EDITBORDER_NOSCROLL : TFP_TEXTFIELD;
+      result.m_part = (windowsVersion() >= WindowsVista)
+                          ? EP_EDITBORDER_NOSCROLL
+                          : TFP_TEXTFIELD;
       result.m_state = determineState(o);
       break;
     case SliderHorizontalPart:
@@ -760,7 +762,7 @@ bool RenderThemeWin::paintMenuList(RenderObject* o,
                                    const IntRect& r) {
   HANDLE theme;
   int part;
-  if (haveTheme && isRunningOnVistaOrLater()) {
+  if (haveTheme && (windowsVersion() >= WindowsVista)) {
     theme = menuListTheme();
     if (documentIsInApplicationChromeMode(o->document()))
       part = CP_READONLY;
@@ -833,7 +835,7 @@ bool RenderThemeWin::paintMenuListButton(RenderObject* o,
     buttonRect.setX(buttonRect.maxX() - dropDownButtonWidth);
   buttonRect.setWidth(dropDownButtonWidth);
 
-  if (isRunningOnVistaOrLater()) {
+  if ((windowsVersion() >= WindowsVista)) {
     // Outset the top, right, and bottom borders of the button so that they
     // coincide with the <select>'s border.
     buttonRect.setY(buttonRect.y() - vistaMenuListButtonOutset);

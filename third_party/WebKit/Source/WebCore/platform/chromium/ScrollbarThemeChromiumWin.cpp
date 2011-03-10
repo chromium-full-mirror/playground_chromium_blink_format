@@ -68,7 +68,7 @@ int ScrollbarThemeChromiumWin::scrollbarThickness(
 }
 
 bool ScrollbarThemeChromiumWin::invalidateOnMouseEnterExit() {
-  return isRunningOnVistaOrLater();
+  return windowsVersion() >= WindowsVista;
 }
 
 bool ScrollbarThemeChromiumWin::shouldSnapBackToDragOrigin(
@@ -154,13 +154,14 @@ int ScrollbarThemeChromiumWin::getThemeState(Scrollbar* scrollbar,
   if (scrollbar->pressedPart() == ThumbPart) {
     if (part == ThumbPart)
       return SCRBS_PRESSED;
-    return isRunningOnVistaOrLater() ? SCRBS_HOVER : SCRBS_NORMAL;
+    return (windowsVersion() < WindowsVista) ? SCRBS_NORMAL : SCRBS_HOVER;
   }
   if (!scrollbar->enabled())
     return SCRBS_DISABLED;
   if (scrollbar->hoveredPart() != part || part == BackTrackPart ||
       part == ForwardTrackPart)
-    return (scrollbar->hoveredPart() == NoPart || !isRunningOnVistaOrLater())
+    return (scrollbar->hoveredPart() == NoPart ||
+            (windowsVersion() < WindowsVista))
                ? SCRBS_NORMAL
                : SCRBS_HOVER;
   if (scrollbar->pressedPart() == NoPart)
@@ -176,12 +177,13 @@ int ScrollbarThemeChromiumWin::getThemeArrowState(Scrollbar* scrollbar,
   if (part == BackButtonStartPart || part == ForwardButtonStartPart) {
     if (scrollbar->orientation() == HorizontalScrollbar) {
       if (scrollbar->pressedPart() == ThumbPart)
-        return !isRunningOnVistaOrLater() ? ABS_LEFTNORMAL : ABS_LEFTHOVER;
+        return (windowsVersion() < WindowsVista) ? ABS_LEFTNORMAL
+                                                 : ABS_LEFTHOVER;
       if (!scrollbar->enabled())
         return ABS_LEFTDISABLED;
       if (scrollbar->hoveredPart() != part)
         return ((scrollbar->hoveredPart() == NoPart) ||
-                !isRunningOnVistaOrLater())
+                (windowsVersion() < WindowsVista))
                    ? ABS_LEFTNORMAL
                    : ABS_LEFTHOVER;
       if (scrollbar->pressedPart() == NoPart)
@@ -190,12 +192,12 @@ int ScrollbarThemeChromiumWin::getThemeArrowState(Scrollbar* scrollbar,
                                                 : ABS_LEFTNORMAL;
     }
     if (scrollbar->pressedPart() == ThumbPart)
-      return !isRunningOnVistaOrLater() ? ABS_UPNORMAL : ABS_UPHOVER;
+      return (windowsVersion() < WindowsVista) ? ABS_UPNORMAL : ABS_UPHOVER;
     if (!scrollbar->enabled())
       return ABS_UPDISABLED;
     if (scrollbar->hoveredPart() != part)
       return ((scrollbar->hoveredPart() == NoPart) ||
-              !isRunningOnVistaOrLater())
+              (windowsVersion() < WindowsVista))
                  ? ABS_UPNORMAL
                  : ABS_UPHOVER;
     if (scrollbar->pressedPart() == NoPart)
@@ -204,12 +206,13 @@ int ScrollbarThemeChromiumWin::getThemeArrowState(Scrollbar* scrollbar,
   }
   if (scrollbar->orientation() == HorizontalScrollbar) {
     if (scrollbar->pressedPart() == ThumbPart)
-      return !isRunningOnVistaOrLater() ? ABS_RIGHTNORMAL : ABS_RIGHTHOVER;
+      return (windowsVersion() < WindowsVista) ? ABS_RIGHTNORMAL
+                                               : ABS_RIGHTHOVER;
     if (!scrollbar->enabled())
       return ABS_RIGHTDISABLED;
     if (scrollbar->hoveredPart() != part)
       return ((scrollbar->hoveredPart() == NoPart) ||
-              !isRunningOnVistaOrLater())
+              (windowsVersion() < WindowsVista))
                  ? ABS_RIGHTNORMAL
                  : ABS_RIGHTHOVER;
     if (scrollbar->pressedPart() == NoPart)
@@ -218,11 +221,12 @@ int ScrollbarThemeChromiumWin::getThemeArrowState(Scrollbar* scrollbar,
                                               : ABS_RIGHTNORMAL;
   }
   if (scrollbar->pressedPart() == ThumbPart)
-    return !isRunningOnVistaOrLater() ? ABS_DOWNNORMAL : ABS_DOWNHOVER;
+    return (windowsVersion() < WindowsVista) ? ABS_DOWNNORMAL : ABS_DOWNHOVER;
   if (!scrollbar->enabled())
     return ABS_DOWNDISABLED;
   if (scrollbar->hoveredPart() != part)
-    return ((scrollbar->hoveredPart() == NoPart) || !isRunningOnVistaOrLater())
+    return ((scrollbar->hoveredPart() == NoPart) ||
+            (windowsVersion() < WindowsVista))
                ? ABS_DOWNNORMAL
                : ABS_DOWNHOVER;
   if (scrollbar->pressedPart() == NoPart)
