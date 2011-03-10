@@ -52,11 +52,6 @@ Navigator::~Navigator() {
   disconnectFrame();
 }
 
-void Navigator::resetGeolocation() {
-  if (m_geolocation)
-    m_geolocation->reset();
-}
-
 void Navigator::disconnectFrame() {
   if (m_plugins) {
     m_plugins->disconnectFrame();

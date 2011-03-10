@@ -254,7 +254,6 @@ class LayoutTestController : public QObject {
                                   double longitude,
                                   double accuracy);
   void setGeolocationPermission(bool allow);
-  int numberOfPendingGeolocationPermissionRequests();
   bool isGeolocationPermissionSet() const {
     return m_isGeolocationPermissionSet;
   }
