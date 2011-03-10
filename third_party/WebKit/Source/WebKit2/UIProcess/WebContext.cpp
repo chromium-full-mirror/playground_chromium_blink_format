@@ -716,8 +716,8 @@ CoreIPC::SyncReplyMode WebContext::didReceiveSyncMessage(
   return CoreIPC::AutomaticReply;
 }
 
-void WebContext::clearResourceCaches() {
-  if (!hasValidProcess()) {
+void WebContext::clearResourceCaches(ResourceCachesToClear cachesToClear) {
+  if (!hasValidProcess() && cachesToClear == AllResourceCaches) {
     // FIXME <rdar://problem/8727879>: Setting this flag ensures that the next
     // time a WebProcess is created, this request to
     // clear the resource cache will be respected. But if the user quits the
@@ -727,7 +727,7 @@ void WebContext::clearResourceCaches() {
     return;
   }
 
-  m_process->send(Messages::WebProcess::ClearResourceCaches(), 0);
+  m_process->send(Messages::WebProcess::ClearResourceCaches(cachesToClear), 0);
 }
 
 void WebContext::clearApplicationCache() {

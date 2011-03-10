@@ -29,6 +29,7 @@
 #include "CacheModel.h"
 #include "ChildProcess.h"
 #include "DrawingArea.h"
+#include "ResourceCachesToClear.h"
 #include "SandboxExtension.h"
 #include "SharedMemory.h"
 #include "TextCheckerState.h"
@@ -124,7 +125,7 @@ class WebProcess : ChildProcess {
   // Geolocation
   WebGeolocationManager& geolocationManager() { return m_geolocationManager; }
 
-  void clearResourceCaches();
+  void clearResourceCaches(uint32_t cachesToClear = AllResourceCaches);
 
  private:
   WebProcess();
@@ -161,7 +162,7 @@ class WebProcess : ChildProcess {
                                   unsigned& pageCacheCapacity,
                                   unsigned long& urlCacheMemoryCapacity,
                                   unsigned long& urlCacheDiskCapacity);
-  void platformClearResourceCaches();
+  void platformClearResourceCaches(ResourceCachesToClear);
   void clearApplicationCache();
 
 #if !ENABLE(PLUGIN_PROCESS)

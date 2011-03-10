@@ -36,7 +36,7 @@ void WebProcess::platformSetCacheModel(CacheModel) {
   // FIXME: Implement.
 }
 
-void WebProcess::platformClearResourceCaches() {}
+void WebProcess::platformClearResourceCaches(ResourceCachesToClear) {}
 
 void WebProcess::platformInitializeWebProcess(
     const WebProcessCreationParameters& parameters,

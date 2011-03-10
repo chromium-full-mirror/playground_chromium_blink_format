@@ -691,8 +691,11 @@ WebPageGroupProxy* WebProcess::webPageGroup(
   return result.first->second.get();
 }
 
-void WebProcess::clearResourceCaches() {
-  platformClearResourceCaches();
+void WebProcess::clearResourceCaches(uint32_t cachesToClear) {
+  ResourceCachesToClear resourceCachesToClear =
+      static_cast<ResourceCachesToClear>(cachesToClear);
+
+  platformClearResourceCaches(resourceCachesToClear);
 
   // Toggling the cache model like this forces the cache to evict all its
   // in-memory resources.

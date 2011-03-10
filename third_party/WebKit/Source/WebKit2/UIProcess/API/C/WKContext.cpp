@@ -150,8 +150,10 @@ void WKContextSetDomainRelaxationForbiddenForURLScheme(WKContextRef contextRef,
       ->setDomainRelaxationForbiddenForURLScheme(toImpl(urlScheme)->string());
 }
 
-void WKContextClearResourceCaches(WKContextRef contextRef) {
-  toImpl(contextRef)->clearResourceCaches();
+void WKContextClearResourceCaches(WKContextRef contextRef,
+                                  WKResourceCachesToClear cachesToClear) {
+  toImpl(contextRef)
+      ->clearResourceCaches(toResourceCachesToClear(cachesToClear));
 }
 
 void WKContextClearApplicationCache(WKContextRef contextRef) {

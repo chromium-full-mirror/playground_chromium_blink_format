@@ -39,6 +39,9 @@ enum {
 };
 typedef uint32_t WKCacheModel;
 
+enum { kWKAllResourceCaches = 0, kWKInMemoryResourceCachesOnly = 1 };
+typedef uint32_t WKResourceCachesToClear;
+
 // Injected Bundle Client
 typedef void (*WKContextDidReceiveMessageFromInjectedBundleCallback)(
     WKContextRef page,
@@ -198,7 +201,9 @@ WK_EXPORT void WKContextSetCacheModel(WKContextRef context,
                                       WKCacheModel cacheModel);
 WK_EXPORT WKCacheModel WKContextGetCacheModel(WKContextRef context);
 
-WK_EXPORT void WKContextClearResourceCaches(WKContextRef context);
+WK_EXPORT void WKContextClearResourceCaches(
+    WKContextRef context,
+    WKResourceCachesToClear cachesToClear);
 WK_EXPORT void WKContextClearApplicationCache(WKContextRef context);
 
 WK_EXPORT void WKContextStartMemorySampler(WKContextRef context,
