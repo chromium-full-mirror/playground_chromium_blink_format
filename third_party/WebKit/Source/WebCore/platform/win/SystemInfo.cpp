@@ -39,10 +39,11 @@ WindowsVersion windowsVersion(int* major, int* minor) {
   if (!initialized) {
     initialized = true;
 #if OS(WINCE)
-    OSVERSIONINFO versionInfo = {0};
+    OSVERSIONINFO versionInfo;
 #else
-    OSVERSIONINFOEX versionInfo = {0};
+    OSVERSIONINFOEX versionInfo;
 #endif
+    ZeroMemory(&versionInfo, sizeof(versionInfo));
     versionInfo.dwOSVersionInfoSize = sizeof(versionInfo);
     GetVersionEx(reinterpret_cast<OSVERSIONINFO*>(&versionInfo));
     majorVersion = versionInfo.dwMajorVersion;
@@ -114,6 +115,7 @@ static String osVersionForUAString() {
                     String::number(minor));
 }
 
+#if !OS(WINCE)
 static bool isWOW64() {
   static bool initialized = false;
   static bool wow64 = false;
@@ -149,7 +151,8 @@ static WORD processorArchitecture() {
         reinterpret_cast<GetNativeSystemInfoFunc>(
             GetProcAddress(kernel32Module, "GetNativeSystemInfo"));
     if (getNativeSystemInfo) {
-      SYSTEM_INFO systemInfo = {0};
+      SYSTEM_INFO systemInfo;
+      ZeroMemory(&systemInfo, sizeof(systemInfo));
       getNativeSystemInfo(&systemInfo);
       architecture = systemInfo.wProcessorArchitecture;
     }
@@ -157,6 +160,7 @@ static WORD processorArchitecture() {
 
   return architecture;
 }
+#endif
 
 static String architectureTokenForUAString() {
 #if !OS(WINCE)
