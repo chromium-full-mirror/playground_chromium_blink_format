@@ -405,9 +405,6 @@ inline EncodedJSValue JSValue::encode(JSValue value) {
 inline JSValue JSValue::decode(EncodedJSValue encodedJSValue) {
   JSValue v;
   v.u.asEncodedJSValue = encodedJSValue;
-#if ENABLE(JSC_ZOMBIES)
-  ASSERT(!v.isZombie());
-#endif
   return v;
 }
 
