@@ -71,6 +71,7 @@ class InspectorProfilerAgent {
   void addStartProfilingMessageToConsole(const String& title,
                                          unsigned lineNumber,
                                          const String& sourceURL);
+  void collectGarbage(ErrorString*);
   void clearProfiles(ErrorString*) { resetState(); }
   void disable();
   void enable(bool skipRecompile);

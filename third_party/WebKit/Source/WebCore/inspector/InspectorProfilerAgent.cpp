@@ -40,6 +40,7 @@
 #include "InstrumentingAgents.h"
 #include "KURL.h"
 #include "Page.h"
+#include "ScriptController.h"
 #include "ScriptDebugServer.h"
 #include "ScriptHeapSnapshot.h"
 #include "ScriptProfile.h"
@@ -124,6 +125,10 @@ void InspectorProfilerAgent::addStartProfilingMessageToConsole(
   m_consoleAgent->addMessageToConsole(JSMessageSource, LogMessageType,
                                       LogMessageLevel, message, lineNumber,
                                       sourceURL);
+}
+
+void InspectorProfilerAgent::collectGarbage(WebCore::ErrorString*) {
+  ScriptProfiler::collectGarbage();
 }
 
 PassRefPtr<InspectorObject> InspectorProfilerAgent::createProfileHeader(
