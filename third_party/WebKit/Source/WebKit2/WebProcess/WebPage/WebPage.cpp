@@ -1430,11 +1430,14 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
   // for rendering it.
   settings->setAcceleratedCompositingEnabled(false);
   settings->setAcceleratedDrawingEnabled(false);
+  settings->setCanvasUsesAcceleratedDrawing(false);
 #else
   settings->setAcceleratedCompositingEnabled(store.getBoolValueForKey(
       WebPreferencesKey::acceleratedCompositingEnabledKey()));
   settings->setAcceleratedDrawingEnabled(store.getBoolValueForKey(
       WebPreferencesKey::acceleratedDrawingEnabledKey()));
+  settings->setCanvasUsesAcceleratedDrawing(store.getBoolValueForKey(
+      WebPreferencesKey::canvasUsesAcceleratedDrawingKey()));
 #endif
   settings->setShowDebugBorders(store.getBoolValueForKey(
       WebPreferencesKey::compositingBordersVisibleKey()));

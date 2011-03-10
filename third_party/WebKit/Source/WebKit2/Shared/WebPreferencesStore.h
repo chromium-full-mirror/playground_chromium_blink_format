@@ -67,19 +67,22 @@ namespace WebKit {
                     acceleratedCompositingEnabled, Bool, bool,                 \
                     true) macro(AcceleratedDrawingEnabled,                     \
                                 acceleratedDrawingEnabled, Bool, bool,         \
-                                false) macro(CompositingBordersVisible,        \
-                                             compositingBordersVisible, Bool,  \
-                                             bool, false)                      \
-                  macro(CompositingRepaintCountersVisible,                     \
-                        compositingRepaintCountersVisible, Bool, bool,         \
-                        false) macro(WebGLEnabled, webGLEnabled, Bool, bool,   \
-                                     false) macro(ForceFTPDirectoryListings,   \
-                                                  forceFTPDirectoryListings,   \
-                                                  Bool, bool, false)           \
-                      macro(TabsToLinks, tabsToLinks, Bool, bool,              \
-                            false) macro(DNSPrefetchingEnabled,                \
-                                         dnsPrefetchingEnabled, Bool, bool,    \
-                                         false)                                \
+                                false) macro(CanvasUsesAcceleratedDrawing,     \
+                                             canvasUsesAcceleratedDrawing,     \
+                                             Bool, bool, true)                 \
+                  macro(CompositingBordersVisible, compositingBordersVisible,  \
+                        Bool, bool,                                            \
+                        false) macro(CompositingRepaintCountersVisible,        \
+                                     compositingRepaintCountersVisible, Bool,  \
+                                     bool, false) macro(WebGLEnabled,          \
+                                                        webGLEnabled, Bool,    \
+                                                        bool, false)           \
+                      macro(ForceFTPDirectoryListings,                         \
+                            forceFTPDirectoryListings, Bool, bool,             \
+                            false) macro(TabsToLinks, tabsToLinks, Bool, bool, \
+                                         false) macro(DNSPrefetchingEnabled,   \
+                                                      dnsPrefetchingEnabled,   \
+                                                      Bool, bool, false)       \
                           macro(WebArchiveDebugModeEnabled,                    \
                                 webArchiveDebugModeEnabled, Bool, bool,        \
                                 false) macro(LocalFileContentSniffingEnabled,  \
