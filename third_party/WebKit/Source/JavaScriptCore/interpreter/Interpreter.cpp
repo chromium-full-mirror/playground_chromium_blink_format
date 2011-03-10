@@ -1764,7 +1764,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       RegExp* regExp = codeBlock->regexp(vPC[2].u.operand);
       if (!regExp->isValid()) {
         exceptionValue = createSyntaxError(
-            exec, "Invalid flags supplied to RegExp constructor.");
+            callFrame, "Invalid flags supplied to RegExp constructor.");
         goto vm_throw;
       }
       callFrame->uncheckedR(dst) = JSValue(new (globalData) RegExpObject(
