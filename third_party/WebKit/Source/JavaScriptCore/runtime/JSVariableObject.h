@@ -44,7 +44,7 @@ class JSVariableObject : public JSNonFinalObject {
   friend class JIT;
 
  public:
-  SymbolTable& symbolTable() const { return *d->symbolTable; }
+  SymbolTable& symbolTable() const { return *m_symbolTable; }
 
   virtual void putWithAttributes(ExecState*,
                                  const Identifier&,
@@ -61,7 +61,7 @@ class JSVariableObject : public JSNonFinalObject {
   virtual bool isDynamicScope(bool& requiresDynamicChecks) const = 0;
 
   WriteBarrier<Unknown>& registerAt(int index) const {
-    return d->registers[index];
+    return m_registers[index];
   }
 
   static PassRefPtr<Structure> createStructure(JSValue prototype) {
@@ -72,34 +72,14 @@ class JSVariableObject : public JSNonFinalObject {
  protected:
   static const unsigned StructureFlags =
       OverridesGetPropertyNames | JSObject::StructureFlags;
-  // Subclasses of JSVariableObject can subclass this struct to add data
-  // without increasing their own size (since there's a hard limit on the
-  // size of a JSCell).
-  struct JSVariableObjectData {
-    JSVariableObjectData(SymbolTable* symbolTable, Register* registers)
-        : symbolTable(symbolTable),
-          registers(reinterpret_cast<WriteBarrier<Unknown>*>(registers)) {
-      ASSERT(symbolTable);
-    }
-
-    SymbolTable* symbolTable;  // Maps name -> offset from "r" in register file.
-    WriteBarrier<Unknown>* registers;  // "r" in the register file.
-    OwnArrayPtr<WriteBarrier<Unknown>> registerArray;  // Independent copy of
-                                                       // registers, used when a
-                                                       // variable object copies
-                                                       // its registers out of
-                                                       // the register file.
-
-   private:
-    JSVariableObjectData(const JSVariableObjectData&);
-    JSVariableObjectData& operator=(const JSVariableObjectData&);
-  };
 
   JSVariableObject(NonNullPassRefPtr<Structure> structure,
-                   JSVariableObjectData* data)
+                   SymbolTable* symbolTable,
+                   Register* registers)
       : JSNonFinalObject(structure),
-        d(data)  // Subclass owns this pointer.
-  {
+        m_symbolTable(symbolTable),
+        m_registers(reinterpret_cast<WriteBarrier<Unknown>*>(registers)) {
+    ASSERT(m_symbolTable);
     COMPILE_ASSERT(sizeof(WriteBarrier<Unknown>) == sizeof(Register),
                    Register_should_be_same_size_as_WriteBarrier);
   }
@@ -118,7 +98,13 @@ class JSVariableObject : public JSNonFinalObject {
                                     JSValue,
                                     unsigned attributes);
 
-  JSVariableObjectData* d;
+  SymbolTable* m_symbolTable;  // Maps name -> offset from "r" in register file.
+  WriteBarrier<Unknown>* m_registers;  // "r" in the register file.
+  OwnArrayPtr<WriteBarrier<Unknown>> m_registerArray;  // Independent copy of
+                                                       // registers, used when a
+                                                       // variable object copies
+                                                       // its registers out of
+                                                       // the register file.
 };
 
 inline bool JSVariableObject::symbolTableGet(const Identifier& propertyName,
@@ -189,9 +175,9 @@ JSVariableObject::copyRegisterArray(JSGlobalData& globalData,
 inline void JSVariableObject::setRegisters(
     WriteBarrier<Unknown>* registers,
     PassOwnArrayPtr<WriteBarrier<Unknown>> registerArray) {
-  ASSERT(registerArray != d->registerArray);
-  d->registerArray = registerArray;
-  d->registers = registers;
+  ASSERT(registerArray != m_registerArray);
+  m_registerArray = registerArray;
+  m_registers = registers;
 }
 
 }  // namespace JSC
