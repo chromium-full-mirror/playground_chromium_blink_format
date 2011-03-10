@@ -834,6 +834,7 @@ VisiblePosition startOfParagraph(
   Node* startBlock = enclosingBlock(startNode);
 
   Node* node = startNode;
+  Node* highestRoot = highestEditableRoot(p);
   int offset = p.deprecatedEditingOffset();
   Position::AnchorType type = p.anchorType();
 
@@ -842,6 +843,12 @@ VisiblePosition startOfParagraph(
     if (boundaryCrossingRule == CannotCrossEditingBoundary &&
         n->isContentEditable() != startNode->isContentEditable())
       break;
+    if (boundaryCrossingRule == CanSkipOverEditingBoundary) {
+      while (n && n->isContentEditable() != startNode->isContentEditable())
+        n = n->traversePreviousNodePostOrder(startBlock);
+      if (!n || !n->isDescendantOf(highestRoot))
+        break;
+    }
     RenderObject* r = n->renderer();
     if (!r) {
       n = n->traversePreviousNodePostOrder(startBlock);
@@ -904,6 +911,7 @@ VisiblePosition endOfParagraph(
   Node* stayInsideBlock = startBlock;
 
   Node* node = startNode;
+  Node* highestRoot = highestEditableRoot(p);
   int offset = p.deprecatedEditingOffset();
   Position::AnchorType type = p.anchorType();
 
@@ -912,6 +920,13 @@ VisiblePosition endOfParagraph(
     if (boundaryCrossingRule == CannotCrossEditingBoundary &&
         n->isContentEditable() != startNode->isContentEditable())
       break;
+    if (boundaryCrossingRule == CanSkipOverEditingBoundary) {
+      while (n && n->isContentEditable() != startNode->isContentEditable())
+        n = n->traverseNextNode(stayInsideBlock);
+      if (!n || !n->isDescendantOf(highestRoot))
+        break;
+    }
+
     RenderObject* r = n->renderer();
     if (!r) {
       n = n->traverseNextNode(stayInsideBlock);
@@ -956,8 +971,10 @@ VisiblePosition endOfParagraph(
   return VisiblePosition(Position(node, type), DOWNSTREAM);
 }
 
+// FIXME: isStartOfParagraph(startOfNextParagraph(pos)) is not always true
 VisiblePosition startOfNextParagraph(const VisiblePosition& visiblePosition) {
-  VisiblePosition paragraphEnd(endOfParagraph(visiblePosition));
+  VisiblePosition paragraphEnd(
+      endOfParagraph(visiblePosition, CanSkipOverEditingBoundary));
   VisiblePosition afterParagraphEnd(
       paragraphEnd.next(CannotCrossEditingBoundary));
   // The position after the last position in the last cell of a table
@@ -967,8 +984,12 @@ VisiblePosition startOfNextParagraph(const VisiblePosition& visiblePosition) {
   return afterParagraphEnd;
 }
 
-bool inSameParagraph(const VisiblePosition& a, const VisiblePosition& b) {
-  return a.isNotNull() && startOfParagraph(a) == startOfParagraph(b);
+bool inSameParagraph(const VisiblePosition& a,
+                     const VisiblePosition& b,
+                     EditingBoundaryCrossingRule boundaryCrossingRule) {
+  return a.isNotNull() &&
+         startOfParagraph(a, boundaryCrossingRule) ==
+             startOfParagraph(b, boundaryCrossingRule);
 }
 
 bool isStartOfParagraph(const VisiblePosition& pos,

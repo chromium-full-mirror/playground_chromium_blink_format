@@ -79,7 +79,9 @@ bool isStartOfParagraph(
     EditingBoundaryCrossingRule = CannotCrossEditingBoundary);
 bool isEndOfParagraph(const VisiblePosition&,
                       EditingBoundaryCrossingRule = CannotCrossEditingBoundary);
-bool inSameParagraph(const VisiblePosition&, const VisiblePosition&);
+bool inSameParagraph(const VisiblePosition&,
+                     const VisiblePosition&,
+                     EditingBoundaryCrossingRule = CannotCrossEditingBoundary);
 
 // blocks (true paragraphs; line break elements don't break blocks)
 VisiblePosition startOfBlock(const VisiblePosition&);

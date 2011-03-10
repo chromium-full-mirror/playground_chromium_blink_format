@@ -148,7 +148,7 @@ class CompositeEditCommand : public EditCommand {
                                      Position& end,
                                      Node* outerNode,
                                      Element* blockElement);
-  void cleanupAfterDeletion();
+  void cleanupAfterDeletion(VisiblePosition destination = VisiblePosition());
 
   bool breakOutOfEmptyListItem();
   bool breakOutOfEmptyMailBlockquotedParagraph();

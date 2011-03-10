@@ -908,9 +908,9 @@ void CompositeEditCommand::cloneParagraphUnderNewElement(
 // Deleting a paragraph will leave a placeholder. Remove it (and prune
 // empty or unrendered parents).
 
-void CompositeEditCommand::cleanupAfterDeletion() {
+void CompositeEditCommand::cleanupAfterDeletion(VisiblePosition destination) {
   VisiblePosition caretAfterDelete = endingSelection().visibleStart();
-  if (isStartOfParagraph(caretAfterDelete) &&
+  if (caretAfterDelete != destination && isStartOfParagraph(caretAfterDelete) &&
       isEndOfParagraph(caretAfterDelete)) {
     // Note: We want the rightmost candidate.
     Position position = caretAfterDelete.deepEquivalent().downstream();
@@ -1057,8 +1057,10 @@ void CompositeEditCommand::moveParagraphs(
     }
   }
 
-  VisiblePosition beforeParagraph = startOfParagraphToMove.previous();
-  VisiblePosition afterParagraph(endOfParagraphToMove.next());
+  VisiblePosition beforeParagraph =
+      startOfParagraphToMove.previous(CannotCrossEditingBoundary);
+  VisiblePosition afterParagraph(
+      endOfParagraphToMove.next(CannotCrossEditingBoundary));
 
   // We upstream() the end and downstream() the start so that we don't include
   // collapsed whitespace in the move.
@@ -1113,8 +1115,7 @@ void CompositeEditCommand::moveParagraphs(
   deleteSelection(false, false, false, false);
 
   ASSERT(destination.deepEquivalent().anchorNode()->inDocument());
-
-  cleanupAfterDeletion();
+  cleanupAfterDeletion(destination);
   ASSERT(destination.deepEquivalent().anchorNode()->inDocument());
 
   // Add a br if pruning an empty block level element caused a collapse. For
