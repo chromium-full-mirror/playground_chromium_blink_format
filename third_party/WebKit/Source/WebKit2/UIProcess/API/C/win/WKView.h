@@ -39,7 +39,7 @@ typedef uint32_t WKViewUndoType;
 
 typedef void (*WKViewRegisterEditCommandCallback)(WKViewRef,
                                                   WKEditCommandRef,
-                                                  int32_t undoOrRedo,
+                                                  WKViewUndoType undoOrRedo,
                                                   const void* clientInfo);
 typedef void (*WKViewClearAllEditCommandsCallback)(WKViewRef,
                                                    const void* clientInfo);
