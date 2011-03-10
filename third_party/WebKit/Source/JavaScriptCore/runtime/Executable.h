@@ -344,8 +344,6 @@ class FunctionExecutable : public ScriptExecutable {
                            parameters, isInStrictContext, firstLine, lastLine);
   }
 
-  ~FunctionExecutable();
-
   JSFunction* make(ExecState* exec, ScopeChainNode* scopeChain) {
     return new (exec) JSFunction(exec, this, scopeChain);
   }

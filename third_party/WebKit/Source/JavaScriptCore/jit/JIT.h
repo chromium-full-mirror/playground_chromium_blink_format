@@ -342,7 +342,6 @@ class JIT : private JSInterfaceJIT {
                             CallLinkInfo*,
                             int callerArgCount,
                             JSGlobalData*);
-  static void unlinkCallOrConstruct(CallLinkInfo*);
 
  private:
   struct JSRInfo {
