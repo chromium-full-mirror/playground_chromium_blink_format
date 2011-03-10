@@ -717,7 +717,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void reattachToWebProcessWithItem(WebBackForwardListItem*);
 
 #if ENABLE(TILED_BACKING_STORE)
-  void pageDidRequestScroll(const WebCore::IntSize&);
+  void pageDidRequestScroll(const WebCore::IntPoint&);
 #endif
 
 #if PLATFORM(QT)

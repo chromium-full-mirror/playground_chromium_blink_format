@@ -88,7 +88,7 @@ class PageClient {
   virtual void toolTipChanged(const String&, const String&) = 0;
 
 #if ENABLE(TILED_BACKING_STORE)
-  virtual void pageDidRequestScroll(const WebCore::IntSize&) = 0;
+  virtual void pageDidRequestScroll(const WebCore::IntPoint&) = 0;
 #endif
 #if PLATFORM(QT)
   virtual void didChangeContentsSize(const WebCore::IntSize&) = 0;

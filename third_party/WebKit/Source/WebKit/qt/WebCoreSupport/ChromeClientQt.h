@@ -131,7 +131,7 @@ class ChromeClientQt : public ChromeClient {
                       const IntRect& rectToScroll,
                       const IntRect& clipRect);
 #if ENABLE(TILED_BACKING_STORE)
-  virtual void delegatedScrollRequested(const IntSize& scrollDelta);
+  virtual void delegatedScrollRequested(const IntPoint& scrollPoint);
 #endif
 
   virtual IntPoint screenToWindow(const IntPoint&) const;

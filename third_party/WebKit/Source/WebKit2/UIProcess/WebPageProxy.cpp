@@ -2111,8 +2111,8 @@ void WebPageProxy::runBeforeUnloadConfirmPanel(const String& message,
 }
 
 #if ENABLE(TILED_BACKING_STORE)
-void WebPageProxy::pageDidRequestScroll(const IntSize& delta) {
-  m_pageClient->pageDidRequestScroll(delta);
+void WebPageProxy::pageDidRequestScroll(const IntPoint& point) {
+  m_pageClient->pageDidRequestScroll(point);
 }
 #endif
 

@@ -85,8 +85,8 @@ void Chrome::scroll(const IntSize& scrollDelta,
 }
 
 #if ENABLE(TILED_BACKING_STORE)
-void Chrome::delegatedScrollRequested(const IntSize& scrollDelta) {
-  m_client->delegatedScrollRequested(scrollDelta);
+void Chrome::delegatedScrollRequested(const IntPoint& scrollPoint) {
+  m_client->delegatedScrollRequested(scrollPoint);
 }
 #endif
 

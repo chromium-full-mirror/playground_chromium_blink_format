@@ -179,8 +179,8 @@ void QWKPagePrivate::exitAcceleratedCompositingMode() {
   // FIXME: Implement.
 }
 
-void QWKPagePrivate::pageDidRequestScroll(const IntSize& delta) {
-  emit q->scrollRequested(delta.width(), delta.height());
+void QWKPagePrivate::pageDidRequestScroll(const IntPoint& point) {
+  emit q->scrollRequested(point.x(), point.y());
 }
 
 void QWKPagePrivate::didChangeContentsSize(const IntSize& newSize) {
