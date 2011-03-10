@@ -779,7 +779,7 @@ void RenderBox::paint(PaintInfo& paintInfo, int tx, int ty) {
     child->paint(childInfo, tx, ty);
 }
 
-void RenderBox::paintRootBoxDecorations(PaintInfo& paintInfo, int tx, int ty) {
+void RenderBox::paintRootBoxFillLayers(const PaintInfo& paintInfo) {
   const FillLayer* bgLayer = style()->backgroundLayers();
   Color bgColor = style()->visitedDependentColor(CSSPropertyBackgroundColor);
   RenderObject* bodyObject = 0;
@@ -804,20 +804,11 @@ void RenderBox::paintRootBoxDecorations(PaintInfo& paintInfo, int tx, int ty) {
   paintFillLayers(paintInfo, bgColor, bgLayer, view()->docLeft(),
                   view()->docTop(), view()->docWidth(), view()->docHeight(),
                   CompositeSourceOver, bodyObject);
-
-  if (style()->hasBorder() && style()->display() != INLINE)
-    paintBorder(paintInfo.context, tx, ty, width(), height(), style());
 }
 
 void RenderBox::paintBoxDecorations(PaintInfo& paintInfo, int tx, int ty) {
   if (!paintInfo.shouldPaintWithinRoot(this))
     return;
-
-  if (isRoot()) {
-    paintRootBoxDecorations(paintInfo, tx, ty);
-    return;
-  }
-
   return paintBoxDecorationsWithSize(paintInfo, tx, ty, width(), height());
 }
 
@@ -844,15 +835,17 @@ void RenderBox::paintBoxDecorationsWithSize(PaintInfo& paintInfo,
       style()->hasAppearance() &&
       !theme()->paint(this, paintInfo, IntRect(tx, ty, width, height));
   if (!themePainted) {
-    // The <body> only paints its background if the root element has defined a
-    // background
-    // independent of the body.  Go through the DOM to get to the root element's
-    // render object,
-    // since the root could be inline and wrapped in an anonymous block.
-    if (!isBody() || document()->documentElement()->renderer()->hasBackground())
+    if (isRoot())
+      paintRootBoxFillLayers(paintInfo);
+    else if (!isBody() ||
+             document()->documentElement()->renderer()->hasBackground()) {
+      // The <body> only paints its background if the root element has defined a
+      // background
+      // independent of the body.
       paintFillLayers(
           paintInfo, style()->visitedDependentColor(CSSPropertyBackgroundColor),
           style()->backgroundLayers(), tx, ty, width, height);
+    }
     if (style()->hasAppearance())
       theme()->paintDecorations(this, paintInfo,
                                 IntRect(tx, ty, width, height));
