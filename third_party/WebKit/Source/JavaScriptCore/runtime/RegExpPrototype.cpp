@@ -56,18 +56,18 @@ RegExpPrototype::RegExpPrototype(ExecState* exec,
                    structure,
                    RegExp::create(&exec->globalData(), "", NoFlags)) {
   putDirectFunctionWithoutTransition(
-      exec, new (exec) JSFunction(exec, globalObject, functionStructure, 0,
+      exec, new (exec) JSFunction(exec, globalObject, functionStructure, 2,
                                   exec->propertyNames().compile,
                                   regExpProtoFuncCompile),
       DontEnum);
   putDirectFunctionWithoutTransition(
       exec,
-      new (exec) JSFunction(exec, globalObject, functionStructure, 0,
+      new (exec) JSFunction(exec, globalObject, functionStructure, 1,
                             exec->propertyNames().exec, regExpProtoFuncExec),
       DontEnum);
   putDirectFunctionWithoutTransition(
       exec,
-      new (exec) JSFunction(exec, globalObject, functionStructure, 0,
+      new (exec) JSFunction(exec, globalObject, functionStructure, 1,
                             exec->propertyNames().test, regExpProtoFuncTest),
       DontEnum);
   putDirectFunctionWithoutTransition(
