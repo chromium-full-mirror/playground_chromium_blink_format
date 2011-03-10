@@ -648,6 +648,11 @@ class RenderBlock : public RenderBox {
   }
 
   // The following functions' implementations are in RenderBlockLineLayout.cpp.
+  void checkFloatsInCleanLine(RootInlineBox*,
+                              Vector<FloatWithRect>&,
+                              size_t& floatIndex,
+                              bool& encounteredNewFloat,
+                              bool& dirtiedByFloat);
   RootInlineBox* determineStartPosition(bool& firstLine,
                                         bool& fullLayout,
                                         bool& previousLineBrokeCleanly,
@@ -658,6 +663,8 @@ class RenderBlock : public RenderBox {
                                         int& repaintTop,
                                         int& repaintBottom);
   RootInlineBox* determineEndPosition(RootInlineBox* startBox,
+                                      Vector<FloatWithRect>& floats,
+                                      size_t floatIndex,
                                       InlineIterator& cleanLineStart,
                                       BidiStatus& cleanLineBidiStatus,
                                       int& yPos);
