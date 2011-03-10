@@ -1290,9 +1290,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
     return m_contentSecurityPolicy.get();
   }
 
-  void suspendScheduledTasks();
-  void resumeScheduledTasks();
-
  protected:
   Document(Frame*, const KURL&, bool isXHTML, bool isHTML);
 
@@ -1349,10 +1346,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
                                          HitTestResult&) const;
 
   void loadEventDelayTimerFired(Timer<Document>*);
-
-  void pendingTasksTimerFired(Timer<Document>*);
-
-  static void didReceiveTask(void*);
 
   OwnPtr<CSSStyleSelector> m_styleSelector;
   bool m_didCalculateStyleSelector;
@@ -1636,9 +1629,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 #endif
 
   RefPtr<ContentSecurityPolicy> m_contentSecurityPolicy;
-
-  Timer<Document> m_pendingTasksTimer;
-  Vector<OwnPtr<Task>> m_pendingTasks;
 };
 
 inline bool Document::hasElementWithId(AtomicStringImpl* id) const {
