@@ -153,7 +153,7 @@ void DrawingBuffer::publishToPlatformLayer() {
   // could wait for.
   m_context->makeContextCurrent();
 #if ENABLE(SKIA_GPU)
-  GetGlobalGrContext()->flush(false);
+  GetGlobalGrContext()->flush(0);
 #endif
   static_cast<Extensions3DChromium*>(m_context->getExtensions())
       ->copyTextureToParentTextureCHROMIUM(m_colorBuffer, parentTexture);
