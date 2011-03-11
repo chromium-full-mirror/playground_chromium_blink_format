@@ -319,8 +319,6 @@ int ScrollView::scrollSize(ScrollbarOrientation orientation) const {
 
 void ScrollView::didCompleteRubberBand(const IntSize&) const {}
 
-void ScrollView::notifyPageThatContentAreaWillPaint() const {}
-
 void ScrollView::setScrollOffset(const IntPoint& offset) {
   int horizontalOffset = offset.x();
   int verticalOffset = offset.y();
@@ -947,7 +945,7 @@ void ScrollView::paint(GraphicsContext* context, const IntRect& rect) {
   if (context->paintingDisabled() && !context->updatingControlTints())
     return;
 
-  notifyPageThatContentAreaWillPaint();
+  scrollAnimator()->contentAreaWillPaint();
 
   IntRect documentDirtyRect = rect;
   documentDirtyRect.intersect(frameRect());

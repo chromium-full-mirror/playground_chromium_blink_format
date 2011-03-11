@@ -81,15 +81,9 @@ RenderListBox::RenderListBox(Element* element)
       m_scrollToRevealSelectionAfterLayout(false),
       m_inAutoscroll(false),
       m_optionsWidth(0),
-      m_indexOffset(0) {
-  if (Page* page = frame()->page())
-    page->addScrollableArea(this);
-}
+      m_indexOffset(0) {}
 
 RenderListBox::~RenderListBox() {
-  if (Page* page = frame()->page())
-    page->removeScrollableArea(this);
-
   setHasVerticalScrollbar(false);
 }
 

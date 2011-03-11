@@ -43,15 +43,9 @@ namespace WebCore {
 
 static const int cDefaultWidth = 300;
 
-RenderDataGrid::RenderDataGrid(Element* elt) : RenderBlock(elt) {
-  if (Page* page = frame()->page())
-    page->addScrollableArea(this);
-}
+RenderDataGrid::RenderDataGrid(Element* elt) : RenderBlock(elt) {}
 
-RenderDataGrid::~RenderDataGrid() {
-  if (Page* page = frame()->page())
-    page->removeScrollableArea(this);
-}
+RenderDataGrid::~RenderDataGrid() {}
 
 void RenderDataGrid::styleDidChange(StyleDifference diff,
                                     const RenderStyle* oldStyle) {
