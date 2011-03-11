@@ -542,7 +542,9 @@ void InspectorInstrumentation::didReceiveResourceResponseImpl(
     if (InspectorResourceAgent* resourceAgent =
             retrieveResourceAgent(inspectorAgent))
       resourceAgent->didReceiveResponse(identifier, loader, response);
-    inspectorAgent->consoleAgent()->didReceiveResponse(identifier, response);
+    inspectorAgent->consoleAgent()->didReceiveResponse(
+        identifier, response);  // This should come AFTER resource notification,
+                                // front-end relies on this.
   }
 }
 
@@ -571,13 +573,15 @@ void InspectorInstrumentation::didFailLoadingImpl(
     InspectorAgent* inspectorAgent,
     unsigned long identifier,
     const ResourceError& error) {
-  inspectorAgent->consoleAgent()->didFailLoading(identifier, error);
   if (InspectorTimelineAgent* timelineAgent =
           retrieveTimelineAgent(inspectorAgent))
     timelineAgent->didFinishLoadingResource(identifier, true, 0);
   if (InspectorResourceAgent* resourceAgent =
           retrieveResourceAgent(inspectorAgent))
     resourceAgent->didFailLoading(identifier, error);
+  inspectorAgent->consoleAgent()->didFailLoading(
+      identifier, error);  // This should come AFTER resource notification,
+                           // front-end relies on this.
 }
 
 void InspectorInstrumentation::resourceRetrievedByXMLHttpRequestImpl(

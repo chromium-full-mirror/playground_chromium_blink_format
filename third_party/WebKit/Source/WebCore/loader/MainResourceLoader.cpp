@@ -117,7 +117,9 @@ ResourceError MainResourceLoader::interruptionForPolicyChangeError() const {
 }
 
 void MainResourceLoader::stopLoadingForPolicyChange() {
-  cancel(interruptionForPolicyChangeError());
+  ResourceError error = interruptionForPolicyChangeError();
+  error.setIsCancellation(true);
+  cancel(error);
 }
 
 void MainResourceLoader::callContinueAfterNavigationPolicy(
