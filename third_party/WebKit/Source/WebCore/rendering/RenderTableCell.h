@@ -133,6 +133,7 @@ class RenderTableCell : public RenderBlock {
   virtual int paddingAfter(bool includeIntrinsicPadding = true) const;
 
   virtual void setOverrideSize(int);
+  void setOverrideSizeFromRowHeight(int);
 
   bool hasVisualOverflow() const {
     return m_overflow &&
