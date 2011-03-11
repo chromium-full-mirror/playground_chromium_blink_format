@@ -46,7 +46,13 @@ struct WebMenuItemInfo {
     Separator,
   };
 
-  WebMenuItemInfo() : type(Option), action(0), enabled(false), checked(false) {}
+  WebMenuItemInfo()
+      : type(Option),
+        action(0),
+        textDirection(WebTextDirectionDefault),
+        hasTextDirectionOverride(false),
+        enabled(false),
+        checked(false) {}
 
   WebString label;
   Type type;
