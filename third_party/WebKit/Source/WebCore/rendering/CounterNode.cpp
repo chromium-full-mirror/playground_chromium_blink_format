@@ -32,17 +32,18 @@ CounterNode::CounterNode(RenderObject* o, bool hasResetType, int value)
     : m_hasResetType(hasResetType),
       m_value(value),
       m_countInParent(0),
-      m_renderer(o),
+      m_owner(o),
+      m_renderer(0),
       m_parent(0),
       m_previousSibling(0),
       m_nextSibling(0),
       m_firstChild(0),
       m_lastChild(0) {}
 
-PassRefPtr<CounterNode> CounterNode::create(RenderObject* renderer,
+PassRefPtr<CounterNode> CounterNode::create(RenderObject* owner,
                                             bool hasResetType,
                                             int value) {
-  return adoptRef(new CounterNode(renderer, hasResetType, value));
+  return adoptRef(new CounterNode(owner, hasResetType, value));
 }
 
 CounterNode* CounterNode::nextInPreOrderAfterChildren(
@@ -97,29 +98,29 @@ int CounterNode::computeCountInParent() const {
   return m_parent->m_value + increment;
 }
 
-void CounterNode::resetRenderer(const AtomicString& identifier) const {
-  if (!m_renderer || m_renderer->documentBeingDestroyed())
+void CounterNode::resetRenderer() const {
+  if (!m_renderer)
     return;
-  if (RenderObjectChildList* children = m_renderer->virtualChildren())
-    children->invalidateCounters(m_renderer, identifier);
+  m_renderer->invalidate();
+  ASSERT(!m_renderer);
 }
 
-void CounterNode::resetRenderers(const AtomicString& identifier) const {
+void CounterNode::resetRenderers() const {
   const CounterNode* node = this;
   do {
-    node->resetRenderer(identifier);
+    node->resetRenderer();
     node = node->nextInPreOrder(this);
   } while (node);
 }
 
-void CounterNode::recount(const AtomicString& identifier) {
+void CounterNode::recount() {
   for (CounterNode* node = this; node; node = node->m_nextSibling) {
     int oldCount = node->m_countInParent;
     int newCount = node->computeCountInParent();
     if (oldCount == newCount)
       break;
     node->m_countInParent = newCount;
-    node->resetRenderers(identifier);
+    node->resetRenderers();
   }
 }
 
@@ -134,7 +135,7 @@ void CounterNode::insertAfter(CounterNode* newChild,
 
   if (newChild->m_hasResetType) {
     while (m_lastChild != refChild)
-      RenderCounter::destroyCounterNode(m_lastChild->renderer(), identifier);
+      RenderCounter::destroyCounterNode(m_lastChild->owner(), identifier);
   }
 
   CounterNode* next;
@@ -161,9 +162,9 @@ void CounterNode::insertAfter(CounterNode* newChild,
     }
 
     newChild->m_countInParent = newChild->computeCountInParent();
-    newChild->resetRenderers(identifier);
+    newChild->resetRenderers();
     if (next)
-      next->recount(identifier);
+      next->recount();
     return;
   }
 
@@ -204,12 +205,11 @@ void CounterNode::insertAfter(CounterNode* newChild,
   newChild->m_firstChild = 0;
   newChild->m_lastChild = 0;
   newChild->m_countInParent = newChild->computeCountInParent();
-  newChild->resetRenderer(identifier);
-  first->recount(identifier);
+  newChild->resetRenderer();
+  first->recount();
 }
 
-void CounterNode::removeChild(CounterNode* oldChild,
-                              const AtomicString& identifier) {
+void CounterNode::removeChild(CounterNode* oldChild) {
   ASSERT(oldChild);
   ASSERT(!oldChild->m_firstChild);
   ASSERT(!oldChild->m_lastChild);
@@ -236,7 +236,7 @@ void CounterNode::removeChild(CounterNode* oldChild,
   }
 
   if (next)
-    next->recount(identifier);
+    next->recount();
 }
 
 #ifndef NDEBUG
@@ -256,8 +256,9 @@ static void showTreeAndMark(const CounterNode* node) {
             current->actsAsReset() ? "reset____" : "increment",
             current->value(), current->countInParent(), current->parent(),
             current->previousSibling(), current->nextSibling(),
-            current->renderer());
+            current->owner());
   }
+  fflush(stderr);
 }
 
 #endif

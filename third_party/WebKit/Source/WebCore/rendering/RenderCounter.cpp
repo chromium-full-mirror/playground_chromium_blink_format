@@ -347,7 +347,7 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
               return parent;
             }
             // We are not a reset node or the previous reset must be on an
-            // ancestor of our renderer
+            // ancestor of our owner renderer
             // hence we must be a child of that reset counter.
             parent = currentCounter;
             ASSERT(previousSibling->parent() == currentCounter);
@@ -358,8 +358,8 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
               !areRenderersElementsSiblings(currentRenderer, counterOwner)) {
             // If the node we are placing is not reset or we have found a
             // counter that is attached
-            // to an ancestor of the placed counter's renderer we know we are a
-            // sibling of that node.
+            // to an ancestor of the placed counter's owner renderer we know we
+            // are a sibling of that node.
             ASSERT(currentCounter->parent() == previousSibling->parent());
             parent = currentCounter->parent();
             return true;
@@ -391,10 +391,11 @@ static bool findPlaceForCounter(RenderObject* counterOwner,
           previousSibling = currentCounter;
         }
       }
-      // We come here if the previous sibling or parent of our renderer had no
+      // We come here if the previous sibling or parent of our owner renderer
+      // had no
       // good counter, or we are a reset node and the counter on the previous
       // sibling
-      // of our renderer was not a reset counter.
+      // of our owner renderer was not a reset counter.
       // Set a new goal for the end of the search.
       searchEndRenderer = previousSiblingOrParent(currentRenderer);
     } else {
@@ -505,7 +506,10 @@ RenderCounter::RenderCounter(Document* node, const CounterContent& counter)
       m_counter(counter),
       m_counterNode(0) {}
 
-RenderCounter::~RenderCounter() {}
+RenderCounter::~RenderCounter() {
+  if (m_counterNode)
+    m_counterNode->setRenderer(0);
+}
 
 const char* RenderCounter::renderName() const {
   return "RenderCounter";
@@ -519,9 +523,10 @@ PassRefPtr<StringImpl> RenderCounter::originalText() const {
   if (!parent())
     return 0;
 
-  if (!m_counterNode)
+  if (!m_counterNode) {
     m_counterNode = makeCounterNode(parent(), m_counter.identifier(), true);
-
+    m_counterNode->setRenderer(this);
+  }
   CounterNode* child = m_counterNode;
   int value = child->actsAsReset() ? child->value() : child->countInParent();
 
@@ -545,9 +550,8 @@ void RenderCounter::computePreferredLogicalWidths(float lead) {
   RenderText::computePreferredLogicalWidths(lead);
 }
 
-void RenderCounter::invalidate(const AtomicString& identifier) {
-  if (m_counter.identifier() != identifier)
-    return;
+void RenderCounter::invalidate() {
+  m_counterNode->setRenderer(0);
   m_counterNode = 0;
   setNeedsLayoutAndPrefWidthsRecalc();
 }
@@ -558,28 +562,19 @@ static void destroyCounterNodeWithoutMapRemoval(const AtomicString& identifier,
   for (RefPtr<CounterNode> child = node->lastDescendant();
        child && child != node; child = previous) {
     previous = child->previousInPreOrder();
-    child->parent()->removeChild(child.get(), identifier);
-    ASSERT(counterMaps().get(child->renderer())->get(identifier.impl()) ==
-           child);
-    counterMaps().get(child->renderer())->remove(identifier.impl());
-    if (!child->renderer()->documentBeingDestroyed()) {
-      RenderObjectChildList* children = child->renderer()->virtualChildren();
-      if (children)
-        children->invalidateCounters(child->renderer(), identifier);
-    }
+    child->parent()->removeChild(child.get());
+    ASSERT(counterMaps().get(child->owner())->get(identifier.impl()) == child);
+    counterMaps().get(child->owner())->remove(identifier.impl());
+    child->resetRenderer();
   }
-  RenderObject* renderer = node->renderer();
-  if (!renderer->documentBeingDestroyed()) {
-    if (RenderObjectChildList* children = renderer->virtualChildren())
-      children->invalidateCounters(renderer, identifier);
-  }
+  node->resetRenderer();
   if (CounterNode* parent = node->parent())
-    parent->removeChild(node, identifier);
+    parent->removeChild(node);
 }
 
-void RenderCounter::destroyCounterNodes(RenderObject* renderer) {
+void RenderCounter::destroyCounterNodes(RenderObject* owner) {
   CounterMaps& maps = counterMaps();
-  CounterMaps::iterator mapsIterator = maps.find(renderer);
+  CounterMaps::iterator mapsIterator = maps.find(owner);
   if (mapsIterator == maps.end())
     return;
   CounterMap* map = mapsIterator->second;
@@ -590,12 +585,12 @@ void RenderCounter::destroyCounterNodes(RenderObject* renderer) {
   }
   maps.remove(mapsIterator);
   delete map;
-  renderer->m_hasCounterNodeMap = false;
+  owner->m_hasCounterNodeMap = false;
 }
 
-void RenderCounter::destroyCounterNode(RenderObject* renderer,
+void RenderCounter::destroyCounterNode(RenderObject* owner,
                                        const AtomicString& identifier) {
-  CounterMap* map = counterMaps().get(renderer);
+  CounterMap* map = counterMaps().get(owner);
   if (!map)
     return;
   CounterMap::iterator mapIterator = map->find(identifier.impl());
@@ -649,7 +644,7 @@ static void updateCounters(RenderObject* renderer) {
     if (newParent == parent && newPreviousSibling == node->previousSibling())
       continue;
     if (parent)
-      parent->removeChild(node.get(), it->first.get());
+      parent->removeChild(node.get());
     if (newParent)
       newParent->insertAfter(node.get(), newPreviousSibling, it->first.get());
   }
@@ -757,6 +752,7 @@ void showCounterRendererTree(const WebCore::RenderObject* renderer,
                                               : (WebCore::CounterNode*)1
                                         : (WebCore::CounterNode*)0);
   }
+  fflush(stderr);
 }
 
 #endif  // NDEBUG
