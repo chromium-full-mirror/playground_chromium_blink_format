@@ -38,6 +38,7 @@ class RenderCombineText : public RenderText {
   float combinedTextWidth(const Font& font) const { return font.size(); }
 
  private:
+  virtual bool isCombineText() const { return true; }
   virtual float width(unsigned from,
                       unsigned length,
                       const Font&,
@@ -54,13 +55,13 @@ class RenderCombineText : public RenderText {
 };
 
 inline RenderCombineText* toRenderCombineText(RenderObject* object) {
-  ASSERT(!object || object->isText());
+  ASSERT(!object || object->isCombineText());
   return static_cast<RenderCombineText*>(object);
 }
 
 inline const RenderCombineText* toRenderCombineText(
     const RenderObject* object) {
-  ASSERT(!object || object->isText());
+  ASSERT(!object || object->isCombineText());
   return static_cast<const RenderCombineText*>(object);
 }
 
