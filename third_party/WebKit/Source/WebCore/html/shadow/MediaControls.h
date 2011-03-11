@@ -72,7 +72,6 @@ class MediaControls {
   void updateStyle();
   void forwardEvent(Event*);
   void updateTimeDisplay();
-  void updateTimeDisplayVisibility();
 
   // FIXME: This is temporary to allow RenderMedia::layout tweak the position of
   // controls.

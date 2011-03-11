@@ -85,8 +85,6 @@ void RenderMedia::layout() {
                                     hasTransform() || hasReflection() ||
                                         style()->isFlippedBlocksWritingMode());
 
-  m_controls->updateTimeDisplayVisibility();
-
   controlsRenderer->setLocation(borderLeft() + paddingLeft(),
                                 borderTop() + paddingTop());
   controlsRenderer->style()->setHeight(Length(newSize.height(), Fixed));
