@@ -2197,7 +2197,7 @@ void CSSStyleSelector::adjustRenderStyle(RenderStyle* style,
   // tables, inline blocks, inline tables, run-ins, or shadow DOM.
   if (style->display() == TABLE || style->display() == INLINE_TABLE ||
       style->display() == RUN_IN || style->display() == INLINE_BLOCK ||
-      style->display() == INLINE_BOX || e->isShadowRoot())
+      style->display() == INLINE_BOX || (e && e->isShadowRoot()))
     style->setTextDecorationsInEffect(style->textDecoration());
   else
     style->addToTextDecorationsInEffect(style->textDecoration());
