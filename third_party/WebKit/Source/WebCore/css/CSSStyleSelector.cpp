@@ -1224,8 +1224,8 @@ bool CSSStyleSelector::canShareStyleWithElement(Node* node) const {
     return false;
 
   if (isControl) {
-    InputElement* thisInputElement = toInputElement(element);
-    InputElement* otherInputElement = toInputElement(m_element);
+    InputElement* thisInputElement = element->toInputElement();
+    InputElement* otherInputElement = m_element->toInputElement();
 
     if (!thisInputElement || !otherInputElement)
       return false;
@@ -3186,7 +3186,7 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
       case CSSSelector::PseudoAutofill: {
         if (!e || !e->isFormControlElement())
           break;
-        if (InputElement* inputElement = toInputElement(e))
+        if (InputElement* inputElement = e->toInputElement())
           return inputElement->isAutofilled();
         break;
       }
@@ -3290,7 +3290,7 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
         // you can't be both checked and indeterminate.  We will behave like
         // WinIE behind the scenes and just
         // obey the CSS spec here in the test for matching the pseudo.
-        InputElement* inputElement = toInputElement(e);
+        InputElement* inputElement = e->toInputElement();
         if (inputElement && inputElement->isChecked() &&
             !inputElement->isIndeterminate())
           return true;
@@ -3299,7 +3299,7 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
       case CSSSelector::PseudoIndeterminate: {
         if (!e || !e->isFormControlElement())
           break;
-        InputElement* inputElement = toInputElement(e);
+        InputElement* inputElement = e->toInputElement();
         if (inputElement && inputElement->isIndeterminate())
           return true;
         break;

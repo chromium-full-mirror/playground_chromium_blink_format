@@ -176,8 +176,6 @@ class InputElementData {
   unsigned m_maxInputCharsAllowed;
 #endif
 };
-
-InputElement* toInputElement(Element*);
 }
 
 #endif

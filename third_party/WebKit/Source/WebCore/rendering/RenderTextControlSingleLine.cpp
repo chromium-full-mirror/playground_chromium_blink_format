@@ -1169,7 +1169,7 @@ PassRefPtr<Scrollbar> RenderTextControlSingleLine::createScrollbar(
 }
 
 InputElement* RenderTextControlSingleLine::inputElement() const {
-  return toInputElement(static_cast<Element*>(node()));
+  return node()->toInputElement();
 }
 
 int RenderTextControlSingleLine::textBlockInsetLeft() const {
