@@ -70,9 +70,9 @@ void QWebHistoryInterface::setDefaultInterface(
 /*!
   Returns the default interface that will be used by WebKit. If no default
   interface has been set,
-  Webkit will not keep track of visited links and a null pointer will be
+  WebKit will not keep track of visited links and a null pointer will be
   returned.
-  \sa setDefaultInterface
+  \sa setDefaultInterface()
 */
 QWebHistoryInterface* QWebHistoryInterface::defaultInterface() {
   return default_interface;
