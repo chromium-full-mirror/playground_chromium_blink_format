@@ -956,13 +956,14 @@ void WebViewImpl::resize(const WebSize& newSize) {
   }
 
   if (m_client) {
-    WebRect damagedRect(0, 0, m_size.width, m_size.height);
     if (isAcceleratedCompositingActive()) {
 #if USE(ACCELERATED_COMPOSITING)
-      invalidateRootLayerRect(damagedRect);
+      updateLayerRendererViewport();
 #endif
-    } else
+    } else {
+      WebRect damagedRect(0, 0, m_size.width, m_size.height);
       m_client->didInvalidateRect(damagedRect);
+    }
   }
 
 #if USE(ACCELERATED_COMPOSITING)
@@ -1056,7 +1057,7 @@ void WebViewImpl::paint(WebCanvas* canvas, const WebRect& rect) {
       // Clip rect to the confines of the rootLayerTexture.
       IntRect resizeRect(rect);
       resizeRect.intersect(
-          IntRect(IntPoint(), m_layerRenderer->visibleRectSize()));
+          IntRect(IntPoint(), m_layerRenderer->viewportSize()));
       doPixelReadbackToCanvas(canvas, resizeRect);
     }
 #endif
@@ -2215,6 +2216,7 @@ void WebViewImpl::setRootLayerNeedsDisplay() {
 
 void WebViewImpl::scrollRootLayerRect(const IntSize& scrollDelta,
                                       const IntRect& clipRect) {
+  updateLayerRendererViewport();
   setRootLayerNeedsDisplay();
 }
 
@@ -2225,13 +2227,63 @@ void WebViewImpl::invalidateRootLayerRect(const IntRect& rect) {
     return;
 
   FrameView* view = page()->mainFrame()->view();
-  IntRect contentRect = view->visibleContentRect(false);
-  IntRect visibleRect = view->visibleContentRect(true);
-
   IntRect dirtyRect = view->windowToContents(rect);
-  m_layerRenderer->invalidateRootLayerRect(dirtyRect, visibleRect, contentRect);
+  updateLayerRendererViewport();
+  m_layerRenderer->invalidateRootLayerRect(dirtyRect);
   setRootLayerNeedsDisplay();
 }
+
+class WebViewImplContentPainter : public TilePaintInterface {
+  WTF_MAKE_NONCOPYABLE(WebViewImplContentPainter);
+
+ public:
+  static PassOwnPtr<WebViewImplContentPainter*> create(
+      WebViewImpl* webViewImpl) {
+    return adoptPtr(new WebViewImplContentPainter(webViewImpl));
+  }
+
+  virtual void paint(GraphicsContext& context, const IntRect& contentRect) {
+    Page* page = m_webViewImpl->page();
+    if (!page)
+      return;
+    FrameView* view = page->mainFrame()->view();
+    view->paintContents(&context, contentRect);
+  }
+
+ private:
+  explicit WebViewImplContentPainter(WebViewImpl* webViewImpl)
+      : m_webViewImpl(webViewImpl) {}
+
+  WebViewImpl* m_webViewImpl;
+};
+
+class WebViewImplScrollbarPainter : public TilePaintInterface {
+  WTF_MAKE_NONCOPYABLE(WebViewImplScrollbarPainter);
+
+ public:
+  static PassOwnPtr<WebViewImplScrollbarPainter> create(
+      WebViewImpl* webViewImpl) {
+    return adoptPtr(new WebViewImplScrollbarPainter(webViewImpl));
+  }
+
+  virtual void paint(GraphicsContext& context, const IntRect& contentRect) {
+    Page* page = m_webViewImpl->page();
+    if (!page)
+      return;
+    FrameView* view = page->mainFrame()->view();
+
+    context.translate(static_cast<float>(view->scrollX()),
+                      static_cast<float>(view->scrollY()));
+    IntRect windowRect = view->contentsToWindow(contentRect);
+    view->paintScrollbars(&context, windowRect);
+  }
+
+ private:
+  explicit WebViewImplScrollbarPainter(WebViewImpl* webViewImpl)
+      : m_webViewImpl(webViewImpl) {}
+
+  WebViewImpl* m_webViewImpl;
+};
 
 void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
   PlatformBridge::histogramEnumeration(
@@ -2243,9 +2295,11 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
 
   if (!active) {
     m_isAcceleratedCompositingActive = false;
+    // We need to finish all GL rendering before sending
+    // didActivateAcceleratedCompositing(false) to prevent
+    // flickering when compositing turns off.
     if (m_layerRenderer)
-      m_layerRenderer
-          ->finish();  // finish all GL rendering before we hide the window?
+      m_layerRenderer->finish();
     m_client->didActivateAcceleratedCompositing(false);
   } else if (m_layerRenderer) {
     m_isAcceleratedCompositingActive = true;
@@ -2263,7 +2317,10 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
       if (context)
         context->reshape(std::max(1, m_size.width), std::max(1, m_size.height));
     }
-    m_layerRenderer = LayerRendererChromium::create(context.release());
+
+    m_layerRenderer = LayerRendererChromium::create(
+        context.release(), WebViewImplContentPainter::create(this),
+        WebViewImplScrollbarPainter::create(this));
     if (m_layerRenderer) {
       m_client->didActivateAcceleratedCompositing(true);
       m_isAcceleratedCompositingActive = true;
@@ -2279,59 +2336,11 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
         !m_isAcceleratedCompositingActive);
 }
 
-class WebViewImplTilePaintInterface : public TilePaintInterface {
- public:
-  explicit WebViewImplTilePaintInterface(WebViewImpl* webViewImpl)
-      : m_webViewImpl(webViewImpl) {}
-
-  virtual void paint(GraphicsContext& context, const IntRect& contentRect) {
-    Page* page = m_webViewImpl->page();
-    if (!page)
-      return;
-    FrameView* view = page->mainFrame()->view();
-    view->paintContents(&context, contentRect);
-  }
-
- private:
-  WebViewImpl* m_webViewImpl;
-};
-
-class WebViewImplScrollbarPaintInterface : public TilePaintInterface {
- public:
-  explicit WebViewImplScrollbarPaintInterface(WebViewImpl* webViewImpl)
-      : m_webViewImpl(webViewImpl) {}
-
-  virtual void paint(GraphicsContext& context, const IntRect& contentRect) {
-    Page* page = m_webViewImpl->page();
-    if (!page)
-      return;
-    FrameView* view = page->mainFrame()->view();
-
-    context.translate(static_cast<float>(view->scrollX()),
-                      static_cast<float>(view->scrollY()));
-    IntRect windowRect = view->contentsToWindow(contentRect);
-    view->paintScrollbars(&context, windowRect);
-  }
-
- private:
-  WebViewImpl* m_webViewImpl;
-};
-
 void WebViewImpl::doComposite() {
   ASSERT(isAcceleratedCompositingActive());
   if (!page())
     return;
 
-  FrameView* view = page()->mainFrame()->view();
-
-  // The visibleRect includes scrollbars whereas the contentRect doesn't.
-  IntRect visibleRect = view->visibleContentRect(true);
-  IntRect contentRect = view->visibleContentRect(false);
-  IntPoint scroll(view->scrollX(), view->scrollY());
-
-  WebViewImplTilePaintInterface tilePaint(this);
-
-  WebViewImplScrollbarPaintInterface scrollbarPaint(this);
   m_layerRenderer->setCompositeOffscreen(
       settings()->compositeToTextureEnabled());
 
@@ -2339,11 +2348,7 @@ void WebViewImpl::doComposite() {
   hud->setShowFPSCounter(settings()->showFPSCounter());
   hud->setShowPlatformLayerTree(settings()->showPlatformLayerTree());
 
-  m_layerRenderer->updateAndDrawLayers(visibleRect, contentRect, scroll,
-                                       tilePaint, scrollbarPaint);
-
-  if (m_layerRenderer->isCompositingOffscreen())
-    m_layerRenderer->copyOffscreenTextureToDisplay();
+  m_layerRenderer->updateAndDrawLayers();
 }
 
 void WebViewImpl::reallocateRenderer() {
@@ -2353,8 +2358,9 @@ void WebViewImpl::reallocateRenderer() {
       GraphicsContext3D::RenderDirectlyToHostWindow);
   // GraphicsContext3D::create might fail and return 0, in that case
   // LayerRendererChromium::create will also return 0.
-  RefPtr<LayerRendererChromium> layerRenderer =
-      LayerRendererChromium::create(newContext);
+  RefPtr<LayerRendererChromium> layerRenderer = LayerRendererChromium::create(
+      newContext, WebViewImplContentPainter::create(this),
+      WebViewImplScrollbarPainter::create(this));
 
   // Reattach the root layer.  Child layers will get reattached as a side effect
   // of updateLayersRecursive.
@@ -2366,6 +2372,20 @@ void WebViewImpl::reallocateRenderer() {
   setRootGraphicsLayer(m_layerRenderer ? m_layerRenderer->rootLayer() : 0);
 }
 #endif
+
+void WebViewImpl::updateLayerRendererViewport() {
+  ASSERT(m_layerRenderer);
+
+  if (!page())
+    return;
+
+  FrameView* view = page()->mainFrame()->view();
+  IntRect contentRect = view->visibleContentRect(false);
+  IntRect visibleRect = view->visibleContentRect(true);
+  IntPoint scroll(view->scrollX(), view->scrollY());
+
+  m_layerRenderer->setViewport(visibleRect, contentRect, scroll);
+}
 
 WebGraphicsContext3D* WebViewImpl::graphicsContext3D() {
 #if USE(ACCELERATED_COMPOSITING)

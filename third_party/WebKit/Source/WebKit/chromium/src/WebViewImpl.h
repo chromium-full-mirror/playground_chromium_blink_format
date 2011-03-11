@@ -373,6 +373,7 @@ class WebViewImpl : public WebView, public RefCounted<WebViewImpl> {
   void doComposite();
   void doPixelReadbackToCanvas(WebCanvas*, const WebCore::IntRect&);
   void reallocateRenderer();
+  void updateLayerRendererViewport();
 #endif
 
   WebViewClient* m_client;
