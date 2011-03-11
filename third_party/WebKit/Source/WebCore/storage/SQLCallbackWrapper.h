@@ -53,7 +53,7 @@ class SQLCallbackWrapper {
                            m_scriptExecutionContext->isContextThread()));
   }
 
-  SQLCallbackWrapper() { clear(); }
+  ~SQLCallbackWrapper() { clear(); }
 
   void clear() {
     ScriptExecutionContext* context;
