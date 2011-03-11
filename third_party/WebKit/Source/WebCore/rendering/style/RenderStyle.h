@@ -112,7 +112,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
                                // animate based off visited colors.
   friend class ApplyStyleCommand;  // Editing has to only reveal unvisited info.
   friend class EditingStyle;       // Editing has to only reveal unvisited info.
-  friend class CSSStyleSelector;   // Sets members directly.
+  friend class CSSStyleApplyProperty;        // Sets members directly.
+  friend class CSSStyleSelector;             // Sets members directly.
   friend class CSSComputedStyleDeclaration;  // Ignores visited styles, so needs
                                              // to be able to see unvisited
                                              // info.

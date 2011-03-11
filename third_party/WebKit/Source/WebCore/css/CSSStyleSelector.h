@@ -46,6 +46,7 @@ class CSSFontFaceRule;
 class CSSImageValue;
 class CSSRuleList;
 class CSSSelector;
+class CSSStyleApplyProperty;
 class CSSStyleRule;
 class CSSStyleSheet;
 class CSSValue;
@@ -133,6 +134,9 @@ class CSSStyleSelector {
       RenderStyle* parentStyle);
 #endif
 
+  RenderStyle* style() const { return m_style.get(); }
+  RenderStyle* parentStyle() const { return m_parentStyle; }
+
  private:
   void initForStyleResolve(Element*,
                            RenderStyle* parentStyle = 0,
@@ -146,8 +150,6 @@ class CSSStyleSelector {
 
   void pushParentStackFrame(Element* parent);
   void popParentStackFrame();
-
-  RenderStyle* style() const { return m_style.get(); }
 
   PassRefPtr<RenderStyle> styleForKeyframe(const RenderStyle*,
                                            const WebKitCSSKeyframeRule*,
@@ -451,6 +453,8 @@ class CSSStyleSelector {
   HashSet<AtomicStringImpl*> m_selectorAttrs;
   Vector<CSSMutableStyleDeclaration*> m_additionalAttributeStyleDecls;
   Vector<MediaQueryResult*> m_viewportDependentMediaQueryResults;
+
+  const CSSStyleApplyProperty& m_applyProperty;
 };
 
 }  // namespace WebCore
