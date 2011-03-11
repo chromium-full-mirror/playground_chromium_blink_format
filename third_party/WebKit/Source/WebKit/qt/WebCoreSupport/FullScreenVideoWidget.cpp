@@ -67,6 +67,7 @@ void FullScreenVideoWidget::show(QMediaPlayer* player) {
 
 void FullScreenVideoWidget::closeEvent(QCloseEvent* event) {
   m_mediaPlayer = 0;
+  m_cursorTimer.stop();
   setMouseTracking(false);
   releaseMouse();
   QApplication::restoreOverrideCursor();
