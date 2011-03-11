@@ -46,6 +46,11 @@ class StorageNamespaceProxy : public StorageNamespace {
   virtual void close();
   virtual void unlock();
 
+  virtual void clearOriginForDeletion(SecurityOrigin*);
+  virtual void clearAllOriginsForDeletion();
+
+  virtual void sync();
+
  private:
   OwnPtr<WebKit::WebStorageNamespace> m_storageNamespace;
   StorageType m_storageType;

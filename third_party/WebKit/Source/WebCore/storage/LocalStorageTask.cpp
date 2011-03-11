@@ -30,6 +30,7 @@
 
 #include "LocalStorageThread.h"
 #include "StorageAreaSync.h"
+#include "StorageTracker.h"
 
 namespace WebCore {
 
@@ -46,6 +47,24 @@ LocalStorageTask::LocalStorageTask(Type type, LocalStorageThread* thread)
   ASSERT(m_type == TerminateThread);
 }
 
+LocalStorageTask::LocalStorageTask(Type type) : m_type(type) {
+  ASSERT(m_type == ImportOrigins || m_type == DeleteAllOrigins);
+}
+
+LocalStorageTask::LocalStorageTask(Type type, const String& originIdentifier)
+    : m_type(type), m_originIdentifier(originIdentifier) {
+  ASSERT(m_type == DeleteOrigin);
+}
+
+LocalStorageTask::LocalStorageTask(Type type,
+                                   const String& originIdentifier,
+                                   const String& databaseFilename)
+    : m_type(type),
+      m_originIdentifier(originIdentifier),
+      m_databaseFilename(databaseFilename) {
+  ASSERT(m_type == SetOriginDetails);
+}
+
 LocalStorageTask::~LocalStorageTask() {}
 
 void LocalStorageTask::performTask() {
@@ -55,6 +74,19 @@ void LocalStorageTask::performTask() {
       break;
     case AreaSync:
       m_area->performSync();
+      break;
+    case SetOriginDetails:
+      StorageTracker::tracker().syncSetOriginDetails(m_originIdentifier,
+                                                     m_databaseFilename);
+      break;
+    case ImportOrigins:
+      StorageTracker::tracker().syncImportOriginIdentifiers();
+      break;
+    case DeleteAllOrigins:
+      StorageTracker::tracker().syncDeleteAllOrigins();
+      break;
+    case DeleteOrigin:
+      StorageTracker::tracker().syncDeleteOrigin(m_originIdentifier);
       break;
     case DeleteEmptyDatabase:
       m_area->deleteEmptyDatabase();

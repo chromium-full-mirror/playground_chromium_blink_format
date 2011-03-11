@@ -311,6 +311,12 @@ class LayoutTestController : public QObject {
 
   void setMinimumTimerInterval(double);
 
+  void originsWithLocalStorage();
+  void deleteAllLocalStorage();
+  void deleteLocalStorageForOrigin(const QString& originIdentifier);
+  void observeStorageTrackerNotifications(unsigned number);
+  void syncLocalStorage();
+
  private slots:
   void processWork();
 
