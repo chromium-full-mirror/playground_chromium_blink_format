@@ -30,6 +30,7 @@
 #include "KURL.h"
 #include "MessagePort.h"
 #include "SecurityOrigin.h"
+#include "Timer.h"
 
 namespace WebCore {
 
@@ -503,6 +504,8 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   virtual EventTargetData* eventTargetData();
   virtual EventTargetData* ensureEventTargetData();
 
+  void printTimerFired(Timer<DOMWindow>*);
+
   static Frame* createWindow(const String& urlString,
                              const AtomicString& frameName,
                              const WindowFeatures&,
@@ -532,6 +535,8 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   mutable RefPtr<Navigator> m_navigator;
   mutable RefPtr<Location> m_location;
   mutable RefPtr<StyleMedia> m_media;
+
+  Timer<DOMWindow> m_printTimer;
 
   EventTargetData m_eventTargetData;
 
