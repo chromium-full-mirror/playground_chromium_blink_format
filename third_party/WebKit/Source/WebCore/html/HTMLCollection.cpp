@@ -66,7 +66,7 @@ HTMLCollection::~HTMLCollection() {
 }
 
 void HTMLCollection::resetCollectionInfo() const {
-  unsigned docversion =
+  uint64_t docversion =
       static_cast<HTMLDocument*>(m_base->document())->domTreeVersion();
 
   if (!m_info) {
