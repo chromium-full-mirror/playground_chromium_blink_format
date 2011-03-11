@@ -303,6 +303,7 @@ class RenderThemeGtk : public RenderTheme {
   GtkWidget* gtkComboBoxButton() const;
   GtkWidget* gtkComboBoxArrow() const;
   GtkWidget* gtkComboBoxSeparator() const;
+  GtkWidget* gtkSpinButton() const;
 
   GdkColormap* m_colormap;
   mutable GtkWidget* m_gtkWindow;
@@ -321,6 +322,7 @@ class RenderThemeGtk : public RenderTheme {
   mutable GtkWidget* m_gtkComboBoxSeparator;
   mutable GtkWidget* m_gtkVScrollbar;
   mutable GtkWidget* m_gtkHScrollbar;
+  mutable GtkWidget* m_gtkSpinButton;
   bool m_themePartsHaveRGBAColormap;
   friend class WidgetRenderingContext;
 #endif
