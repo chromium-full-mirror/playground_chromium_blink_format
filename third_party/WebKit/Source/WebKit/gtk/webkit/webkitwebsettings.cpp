@@ -114,6 +114,7 @@ struct _WebKitWebSettingsPrivate {
   gboolean enable_java_applet;
   gboolean enable_hyperlink_auditing;
   gboolean enable_fullscreen;
+  gboolean enable_dns_prefetching;
 };
 
 #define WEBKIT_WEB_SETTINGS_GET_PRIVATE(obj)                    \
@@ -168,7 +169,8 @@ enum {
   PROP_AUTO_RESIZE_WINDOW,
   PROP_ENABLE_JAVA_APPLET,
   PROP_ENABLE_HYPERLINK_AUDITING,
-  PROP_ENABLE_FULLSCREEN
+  PROP_ENABLE_FULLSCREEN,
+  PROP_ENABLE_DNS_PREFETCHING
 };
 
 // Create a default user agent string
@@ -838,6 +840,22 @@ static void webkit_web_settings_class_init(WebKitWebSettingsClass* klass) {
           "enable-fullscreen", _("Enable Fullscreen"),
           _("Whether the Mozilla style API should be enabled."), FALSE, flags));
 
+  /**
+  * WebKitWebSettings:enable-dns-prefetching
+  *
+  * Whether webkit prefetches domain names.  This is a separate knob from
+  * private browsing.
+  * Whether private browsing should set this or not is up for debate, for now it
+  * doesn't.
+  *
+  * Since: 1.3.13.
+  */
+  g_object_class_install_property(
+      gobject_class, PROP_ENABLE_DNS_PREFETCHING,
+      g_param_spec_boolean(
+          "enable-dns-prefetching", _("WebKit prefetches domain names"),
+          _("Whether WebKit prefetches domain names"), TRUE, flags));
+
   g_type_class_add_private(klass, sizeof(WebKitWebSettingsPrivate));
 }
 
@@ -1026,6 +1044,9 @@ static void webkit_web_settings_set_property(GObject* object,
     case PROP_ENABLE_FULLSCREEN:
       priv->enable_fullscreen = g_value_get_boolean(value);
       break;
+    case PROP_ENABLE_DNS_PREFETCHING:
+      priv->enable_dns_prefetching = g_value_get_boolean(value);
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
       break;
@@ -1179,6 +1200,9 @@ static void webkit_web_settings_get_property(GObject* object,
     case PROP_ENABLE_FULLSCREEN:
       g_value_set_boolean(value, priv->enable_fullscreen);
       break;
+    case PROP_ENABLE_DNS_PREFETCHING:
+      g_value_set_boolean(value, priv->enable_dns_prefetching);
+      break;
     default:
       G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
       break;
@@ -1250,7 +1274,8 @@ WebKitWebSettings* webkit_web_settings_copy(WebKitWebSettings* web_settings) {
       priv->enable_page_cache, "auto-resize-window", priv->auto_resize_window,
       "enable-java-applet", priv->enable_java_applet,
       "enable-hyperlink-auditing", priv->enable_hyperlink_auditing,
-      "enable-fullscreen", priv->enable_fullscreen, NULL));
+      "enable-fullscreen", priv->enable_fullscreen, "enable-dns-prefetching",
+      priv->enable_dns_prefetching, NULL));
 
   return copy;
 }

@@ -3296,7 +3296,8 @@ static void webkit_web_view_update_settings(WebKitWebView* webView) {
       javaScriptCanAccessClipboard, enableOfflineWebAppCache,
       enableUniversalAccessFromFileURI, enableFileAccessFromFileURI,
       enableDOMPaste, tabKeyCyclesThroughElements, enableSiteSpecificQuirks,
-      usePageCache, enableJavaApplet, enableHyperlinkAuditing, enableFullscreen;
+      usePageCache, enableJavaApplet, enableHyperlinkAuditing, enableFullscreen,
+      enableDNSPrefetching;
 
   WebKitEditingBehavior editingBehavior;
 
@@ -3329,7 +3330,8 @@ static void webkit_web_view_update_settings(WebKitWebView* webView) {
       "enable-page-cache", &usePageCache, "enable-java-applet",
       &enableJavaApplet, "enable-hyperlink-auditing", &enableHyperlinkAuditing,
       "spell-checking-languages", &defaultSpellCheckingLanguages,
-      "enable-fullscreen", &enableFullscreen, NULL);
+      "enable-fullscreen", &enableFullscreen, "enable-dns-prefetching",
+      &enableDNSPrefetching, NULL);
 
   settings->setDefaultTextEncodingName(defaultEncoding);
   settings->setCursiveFontFamily(cursiveFontFamily);
@@ -3377,6 +3379,7 @@ static void webkit_web_view_update_settings(WebKitWebView* webView) {
   static_cast<WebKit::TextCheckerClientEnchant*>(client->textChecker())
       ->updateSpellCheckingLanguage(defaultSpellCheckingLanguages);
 #endif
+  settings->setDNSPrefetchingEnabled(enableDNSPrefetching);
 
   Page* page = core(webView);
   if (page)
@@ -3447,6 +3450,8 @@ static void webkit_web_view_settings_notify(WebKitWebSettings* webSettings,
     settings->setJavaScriptEnabled(g_value_get_boolean(&value));
   else if (name == g_intern_string("enable-plugins"))
     settings->setPluginsEnabled(g_value_get_boolean(&value));
+  else if (name == g_intern_string("enable-dns-prefetching"))
+    settings->setDNSPrefetchingEnabled(g_value_get_boolean(&value));
   else if (name == g_intern_string("resizable-text-areas"))
     settings->setTextAreasAreResizable(g_value_get_boolean(&value));
   else if (name == g_intern_string("user-stylesheet-uri"))
