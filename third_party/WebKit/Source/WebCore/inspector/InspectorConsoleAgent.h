@@ -45,7 +45,7 @@ class InspectorAgent;
 class InspectorDOMAgent;
 class InspectorFrontend;
 class InspectorState;
-class InjectedScriptHost;
+class InjectedScriptManager;
 class InstrumentingAgents;
 class ResourceError;
 class ResourceResponse;
@@ -62,7 +62,7 @@ class InspectorConsoleAgent {
   InspectorConsoleAgent(InstrumentingAgents*,
                         InspectorAgent*,
                         InspectorState*,
-                        InjectedScriptHost*,
+                        InjectedScriptManager*,
                         InspectorDOMAgent*);
   ~InspectorConsoleAgent();
 
@@ -105,6 +105,7 @@ class InspectorConsoleAgent {
                                          const String& sourceURL);
 #endif
   void setMonitoringXHREnabled(ErrorString* error, bool enabled);
+  void addInspectedNode(ErrorString*, long nodeId);
 
  private:
   void setConsoleMessagesEnabled(bool);
@@ -113,7 +114,7 @@ class InspectorConsoleAgent {
   InstrumentingAgents* m_instrumentingAgents;
   InspectorAgent* m_inspectorAgent;
   InspectorState* m_inspectorState;
-  InjectedScriptHost* m_injectedScriptHost;
+  InjectedScriptManager* m_injectedScriptManager;
   InspectorDOMAgent* m_inspectorDOMAgent;
   InspectorFrontend::Console* m_frontend;
   ConsoleMessage* m_previousMessage;

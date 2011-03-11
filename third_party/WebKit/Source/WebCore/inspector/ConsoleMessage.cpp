@@ -35,7 +35,7 @@
 
 #include "Console.h"
 #include "InjectedScript.h"
-#include "InjectedScriptHost.h"
+#include "InjectedScriptManager.h"
 #include "InspectorFrontend.h"
 #include "InspectorValues.h"
 #include "ScriptArguments.h"
@@ -93,8 +93,9 @@ ConsoleMessage::ConsoleMessage(MessageSource s,
 
 ConsoleMessage::~ConsoleMessage() {}
 
-void ConsoleMessage::addToFrontend(InspectorFrontend::Console* frontend,
-                                   InjectedScriptHost* injectedScriptHost) {
+void ConsoleMessage::addToFrontend(
+    InspectorFrontend::Console* frontend,
+    InjectedScriptManager* injectedScriptManager) {
   RefPtr<InspectorObject> jsonObj = InspectorObject::create();
   jsonObj->setNumber("source", static_cast<int>(m_source));
   jsonObj->setNumber("type", static_cast<int>(m_type));
@@ -107,7 +108,7 @@ void ConsoleMessage::addToFrontend(InspectorFrontend::Console* frontend,
     jsonObj->setNumber("requestId", m_requestId);
   if (m_arguments && m_arguments->argumentCount()) {
     InjectedScript injectedScript =
-        injectedScriptHost->injectedScriptFor(m_arguments->globalState());
+        injectedScriptManager->injectedScriptFor(m_arguments->globalState());
     if (!injectedScript.hasNoValue()) {
       RefPtr<InspectorArray> jsonArgs = InspectorArray::create();
       for (unsigned i = 0; i < m_arguments->argumentCount(); ++i) {

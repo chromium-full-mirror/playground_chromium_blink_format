@@ -44,7 +44,7 @@
 
 namespace WebCore {
 
-class InjectedScriptHost;
+class InjectedScriptManager;
 class InspectorFrontend;
 class InspectorObject;
 class InspectorState;
@@ -68,7 +68,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   static PassOwnPtr<InspectorDebuggerAgent> create(InstrumentingAgents*,
                                                    InspectorState*,
                                                    Page*,
-                                                   InjectedScriptHost*);
+                                                   InjectedScriptManager*);
   virtual ~InspectorDebuggerAgent();
 
   void startUserInitiatedDebugging();
@@ -151,7 +151,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   InspectorDebuggerAgent(InstrumentingAgents*,
                          InspectorState*,
                          Page*,
-                         InjectedScriptHost*);
+                         InjectedScriptManager*);
 
   void enable(bool restoringFromState);
 
@@ -206,7 +206,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   InstrumentingAgents* m_instrumentingAgents;
   InspectorState* m_inspectorState;
   Page* m_inspectedPage;
-  InjectedScriptHost* m_injectedScriptHost;
+  InjectedScriptManager* m_injectedScriptManager;
   InspectorFrontend::Debugger* m_frontend;
   ScriptState* m_pausedScriptState;
   ScriptsMap m_scripts;

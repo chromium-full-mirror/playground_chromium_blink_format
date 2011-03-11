@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2009 Apple Inc. All rights reserved.
- * Copyright (C) 2009 Google Inc. All rights reserved.
+ * Copyright (C) 2009-2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -30,8 +30,9 @@
 #ifndef InspectorDOMAgent_h
 #define InspectorDOMAgent_h
 
+#include "EventTarget.h"
 #include "InjectedScript.h"
-#include "InjectedScriptHost.h"
+#include "InjectedScriptManager.h"
 #include "InspectorFrontend.h"
 #include "InspectorValues.h"
 #include "Timer.h"
@@ -92,9 +93,9 @@ class InspectorDOMAgent {
   static PassOwnPtr<InspectorDOMAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorState* inspectorState,
-      InjectedScriptHost* injectedScriptHost) {
+      InjectedScriptManager* injectedScriptManager) {
     return adoptPtr(new InspectorDOMAgent(instrumentingAgents, inspectorState,
-                                          injectedScriptHost));
+                                          injectedScriptManager));
   }
 
   ~InspectorDOMAgent();
@@ -142,7 +143,6 @@ class InspectorDOMAgent {
                                 long nodeId,
                                 long* outNodeId,
                                 RefPtr<InspectorArray>* listenersArray);
-  void addInspectedNode(ErrorString*, long nodeId);
   void performSearch(ErrorString*,
                      const String& whitespaceTrimmedQuery,
                      bool runSynchronously);
@@ -190,7 +190,9 @@ class InspectorDOMAgent {
   static bool isWhitespace(Node*);
 
  private:
-  InspectorDOMAgent(InstrumentingAgents*, InspectorState*, InjectedScriptHost*);
+  InspectorDOMAgent(InstrumentingAgents*,
+                    InspectorState*,
+                    InjectedScriptManager*);
 
   // Node-related methods.
   typedef HashMap<RefPtr<Node>, long> NodeToIdMap;
@@ -232,7 +234,7 @@ class InspectorDOMAgent {
 
   InstrumentingAgents* m_instrumentingAgents;
   InspectorState* m_inspectorState;
-  InjectedScriptHost* m_injectedScriptHost;
+  InjectedScriptManager* m_injectedScriptManager;
   InspectorFrontend::DOM* m_frontend;
   DOMListener* m_domListener;
   NodeToIdMap m_documentNodeToIdMap;
