@@ -31,7 +31,7 @@
 #define InspectorDOMAgent_h
 
 #include "InjectedScript.h"
-#include "InjectedScriptManager.h"
+#include "InjectedScriptHost.h"
 #include "InspectorFrontend.h"
 #include "InspectorValues.h"
 #include "Timer.h"
@@ -92,9 +92,9 @@ class InspectorDOMAgent {
   static PassOwnPtr<InspectorDOMAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorState* inspectorState,
-      InjectedScriptManager* injectedScriptManager) {
+      InjectedScriptHost* injectedScriptHost) {
     return adoptPtr(new InspectorDOMAgent(instrumentingAgents, inspectorState,
-                                          injectedScriptManager));
+                                          injectedScriptHost));
   }
 
   ~InspectorDOMAgent();
@@ -142,6 +142,7 @@ class InspectorDOMAgent {
                                 long nodeId,
                                 long* outNodeId,
                                 RefPtr<InspectorArray>* listenersArray);
+  void addInspectedNode(ErrorString*, long nodeId);
   void performSearch(ErrorString*,
                      const String& whitespaceTrimmedQuery,
                      bool runSynchronously);
@@ -189,9 +190,7 @@ class InspectorDOMAgent {
   static bool isWhitespace(Node*);
 
  private:
-  InspectorDOMAgent(InstrumentingAgents*,
-                    InspectorState*,
-                    InjectedScriptManager*);
+  InspectorDOMAgent(InstrumentingAgents*, InspectorState*, InjectedScriptHost*);
 
   // Node-related methods.
   typedef HashMap<RefPtr<Node>, long> NodeToIdMap;
@@ -233,7 +232,7 @@ class InspectorDOMAgent {
 
   InstrumentingAgents* m_instrumentingAgents;
   InspectorState* m_inspectorState;
-  InjectedScriptManager* m_injectedScriptManager;
+  InjectedScriptHost* m_injectedScriptHost;
   InspectorFrontend::DOM* m_frontend;
   DOMListener* m_domListener;
   NodeToIdMap m_documentNodeToIdMap;

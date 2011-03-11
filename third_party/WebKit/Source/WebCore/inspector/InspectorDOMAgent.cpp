@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2009 Apple Inc. All rights reserved.
- * Copyright (C) 2009-2011 Google Inc. All rights reserved.
+ * Copyright (C) 2009 Google Inc. All rights reserved.
  * Copyright (C) 2009 Joseph Pecoraro
  *
  * Redistribution and use in source and binary forms, with or without
@@ -59,7 +59,7 @@
 #include "FrameTree.h"
 #include "HTMLElement.h"
 #include "HTMLFrameOwnerElement.h"
-#include "InjectedScriptManager.h"
+#include "InjectedScriptHost.h"
 #include "InspectorFrontend.h"
 #include "InspectorState.h"
 #include "InstrumentingAgents.h"
@@ -252,13 +252,12 @@ void RevalidateStyleAttributeTask::onTimer(
   m_elements.clear();
 }
 
-InspectorDOMAgent::InspectorDOMAgent(
-    InstrumentingAgents* instrumentingAgents,
-    InspectorState* inspectorState,
-    InjectedScriptManager* injectedScriptManager)
+InspectorDOMAgent::InspectorDOMAgent(InstrumentingAgents* instrumentingAgents,
+                                     InspectorState* inspectorState,
+                                     InjectedScriptHost* injectedScriptHost)
     : m_instrumentingAgents(instrumentingAgents),
       m_inspectorState(inspectorState),
-      m_injectedScriptManager(injectedScriptManager),
+      m_injectedScriptHost(injectedScriptHost),
       m_frontend(0),
       m_domListener(0),
       m_lastNodeId(1),
@@ -411,6 +410,7 @@ void InspectorDOMAgent::discardBindings() {
   m_idToNode.clear();
   releaseDanglingNodes();
   m_childrenRequested.clear();
+  m_injectedScriptHost->clearInspectedNodes();
 }
 
 Node* InspectorDOMAgent::nodeForId(long id) {
@@ -744,6 +744,13 @@ void InspectorDOMAgent::getEventListenersForNode(
   }
 }
 
+void InspectorDOMAgent::addInspectedNode(ErrorString*, long nodeId) {
+  Node* node = nodeForId(nodeId);
+  if (!node)
+    return;
+  m_injectedScriptHost->addInspectedNode(node);
+}
+
 void InspectorDOMAgent::performSearch(ErrorString* error,
                                       const String& whitespaceTrimmedQuery,
                                       bool runSynchronously) {
@@ -877,7 +884,7 @@ void InspectorDOMAgent::pushNodeToFrontend(ErrorString*,
                                            PassRefPtr<InspectorObject> objectId,
                                            long* nodeId) {
   InjectedScript injectedScript =
-      m_injectedScriptManager->injectedScriptForObjectId(objectId.get());
+      m_injectedScriptHost->injectedScriptForObjectId(objectId.get());
   Node* node = injectedScript.nodeForObjectId(objectId);
   if (node)
     *nodeId = pushNodePathToFrontend(node);
@@ -1282,7 +1289,7 @@ PassRefPtr<InspectorObject> InspectorDOMAgent::resolveNode(
     return 0;
 
   InjectedScript injectedScript =
-      m_injectedScriptManager->injectedScriptFor(mainWorldScriptState(frame));
+      m_injectedScriptHost->injectedScriptFor(mainWorldScriptState(frame));
   if (injectedScript.hasNoValue())
     return 0;
 

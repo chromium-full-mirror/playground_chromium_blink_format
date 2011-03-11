@@ -43,10 +43,6 @@ namespace WebCore {
 
 class Database;
 class InjectedScript;
-class InspectorAgent;
-class InspectorConsoleAgent;
-class InspectorDOMStorageAgent;
-class InspectorDatabaseAgent;
 class InspectorFrontend;
 class InspectorObject;
 class Node;
@@ -56,43 +52,28 @@ class Storage;
 
 class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
  public:
-  static PassRefPtr<InjectedScriptHost> create();
-  ~InjectedScriptHost();
-
-  void init(InspectorAgent* inspectorAgent,
-            InspectorConsoleAgent* consoleAgent,
-#if ENABLE(DATABASE)
-            InspectorDatabaseAgent* databaseAgent,
-#endif
-#if ENABLE(DOM_STORAGE)
-            InspectorDOMStorageAgent* domStorageAgent
-#endif
-            ) {
-    m_inspectorAgent = inspectorAgent;
-    m_consoleAgent = consoleAgent;
-#if ENABLE(DATABASE)
-    m_databaseAgent = databaseAgent;
-#endif
-#if ENABLE(DOM_STORAGE)
-    m_domStorageAgent = domStorageAgent;
-#endif
+  static PassRefPtr<InjectedScriptHost> create(InspectorAgent* inspectorAgent) {
+    return adoptRef(new InjectedScriptHost(inspectorAgent));
   }
-  void setFrontend(InspectorFrontend* frontend) { m_frontend = frontend; }
-  void clearFrontend() { m_frontend = 0; }
 
   static Node* scriptValueAsNode(ScriptValue);
   static ScriptValue nodeAsScriptValue(ScriptState*, Node*);
 
-  void disconnect();
+  ~InjectedScriptHost();
 
-  void addInspectedNode(Node*);
-  void clearInspectedNodes();
+  InspectorAgent* inspectorAgent() { return m_inspectorAgent; }
+  void disconnectController() { m_inspectorAgent = 0; }
 
   void inspectImpl(PassRefPtr<InspectorValue> objectId,
                    PassRefPtr<InspectorValue> hints);
   void clearConsoleMessages();
+
+  void addInspectedNode(Node*);
+  void clearInspectedNodes();
+
   void copyText(const String& text);
   Node* inspectedNode(unsigned long num);
+
 #if ENABLE(DATABASE)
   long databaseIdImpl(Database*);
 #endif
@@ -105,19 +86,30 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
   void didDestroyWorker(long id);
 #endif
 
+  pair<long, ScriptObject> injectScript(const String& source, ScriptState*);
+  InjectedScript injectedScriptFor(ScriptState*);
+  InjectedScript injectedScriptForId(long);
+  InjectedScript injectedScriptForObjectId(InspectorObject* objectId);
+  InjectedScript injectedScriptForMainFrame();
+  void discardInjectedScripts();
+  void releaseObjectGroup(long injectedScriptId, const String& objectGroup);
+
+  static bool canAccessInspectedWindow(ScriptState*);
+
  private:
-  InjectedScriptHost();
+  InjectedScriptHost(InspectorAgent*);
+  InspectorFrontend* frontend();
+  String injectedScriptSource();
+  ScriptObject createInjectedScript(const String& source,
+                                    ScriptState* scriptState,
+                                    long id);
+  void discardInjectedScript(ScriptState*);
 
   InspectorAgent* m_inspectorAgent;
-  InspectorConsoleAgent* m_consoleAgent;
-#if ENABLE(DATABASE)
-  InspectorDatabaseAgent* m_databaseAgent;
-#endif
-#if ENABLE(DOM_STORAGE)
-  InspectorDOMStorageAgent* m_domStorageAgent;
-#endif
-  InspectorFrontend* m_frontend;
+  long m_nextInjectedScriptId;
   long m_lastWorkerId;
+  typedef HashMap<long, InjectedScript> IdToInjectedScriptMap;
+  IdToInjectedScriptMap m_idToInjectedScript;
   Vector<RefPtr<Node>> m_inspectedNodes;
 };
 

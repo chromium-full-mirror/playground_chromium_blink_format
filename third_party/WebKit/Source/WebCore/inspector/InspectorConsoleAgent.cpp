@@ -33,7 +33,6 @@
 #include "Console.h"
 #include "ConsoleMessage.h"
 #include "InjectedScriptHost.h"
-#include "InjectedScriptManager.h"
 #include "InspectorAgent.h"
 #include "InspectorDOMAgent.h"
 #include "InspectorFrontend.h"
@@ -62,12 +61,12 @@ InspectorConsoleAgent::InspectorConsoleAgent(
     InstrumentingAgents* instrumentingAgents,
     InspectorAgent* inspectorAgent,
     InspectorState* state,
-    InjectedScriptManager* injectedScriptManager,
+    InjectedScriptHost* injectedScriptHost,
     InspectorDOMAgent* domAgent)
     : m_instrumentingAgents(instrumentingAgents),
       m_inspectorAgent(inspectorAgent),
       m_inspectorState(state),
-      m_injectedScriptManager(injectedScriptManager),
+      m_injectedScriptHost(injectedScriptHost),
       m_inspectorDOMAgent(domAgent),
       m_frontend(0),
       m_previousMessage(0),
@@ -80,7 +79,7 @@ InspectorConsoleAgent::~InspectorConsoleAgent() {
   m_instrumentingAgents = 0;
   m_inspectorAgent = 0;
   m_inspectorState = 0;
-  m_injectedScriptManager = 0;
+  m_injectedScriptHost = 0;
   m_inspectorDOMAgent = 0;
 }
 
@@ -95,9 +94,10 @@ void InspectorConsoleAgent::clearConsoleMessages(ErrorString*) {
   m_consoleMessages.clear();
   m_expiredConsoleMessageCount = 0;
   m_previousMessage = 0;
-  m_injectedScriptManager->releaseObjectGroup(
+  m_injectedScriptHost->releaseObjectGroup(
       0 /* release the group in all scripts */, "console");
-  m_inspectorDOMAgent->releaseDanglingNodes();
+  if (InspectorDOMAgent* domAgent = m_inspectorAgent->domAgent())
+    domAgent->releaseDanglingNodes();
   if (m_frontend)
     m_frontend->consoleMessagesCleared();
 }
@@ -246,13 +246,6 @@ void InspectorConsoleAgent::setMonitoringXHREnabled(ErrorString*,
   m_inspectorState->setBoolean(ConsoleAgentState::monitoringXHR, enabled);
 }
 
-void InspectorConsoleAgent::addInspectedNode(ErrorString*, long nodeId) {
-  Node* node = m_inspectorDOMAgent->nodeForId(nodeId);
-  if (!node)
-    return;
-  m_injectedScriptManager->injectedScriptHost()->addInspectedNode(node);
-}
-
 void InspectorConsoleAgent::setConsoleMessagesEnabled(bool enabled) {
   m_inspectorState->setBoolean(ConsoleAgentState::consoleMessagesEnabled,
                                enabled);
@@ -263,7 +256,7 @@ void InspectorConsoleAgent::setConsoleMessagesEnabled(bool enabled) {
     m_frontend->updateConsoleMessageExpiredCount(m_expiredConsoleMessageCount);
   unsigned messageCount = m_consoleMessages.size();
   for (unsigned i = 0; i < messageCount; ++i)
-    m_consoleMessages[i]->addToFrontend(m_frontend, m_injectedScriptManager);
+    m_consoleMessages[i]->addToFrontend(m_frontend, m_injectedScriptHost);
 }
 
 void InspectorConsoleAgent::addConsoleMessage(
@@ -283,7 +276,7 @@ void InspectorConsoleAgent::addConsoleMessage(
     if (m_inspectorState->getBoolean(
             ConsoleAgentState::consoleMessagesEnabled) &&
         m_frontend)
-      m_previousMessage->addToFrontend(m_frontend, m_injectedScriptManager);
+      m_previousMessage->addToFrontend(m_frontend, m_injectedScriptHost);
   }
 
   if (!m_frontend && m_consoleMessages.size() >= maximumConsoleMessages) {
