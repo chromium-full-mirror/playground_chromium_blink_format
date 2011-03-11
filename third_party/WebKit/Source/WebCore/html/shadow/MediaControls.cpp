@@ -59,6 +59,22 @@ MediaControls::MediaControls(HTMLMediaElement* mediaElement)
       m_opacityAnimationTo(1.0f),
       m_mouseOver(false) {}
 
+void MediaControls::reset() {
+  update();
+}
+
+void MediaControls::changedMute() {
+  update();
+}
+
+void MediaControls::changedVolume() {
+  update();
+}
+
+void MediaControls::changedClosedCaptionsVisibility() {
+  update();
+}
+
 void MediaControls::updateStyle() {
   if (!m_controlsShadowRoot)
     return;
