@@ -1194,6 +1194,15 @@ bool Element::childTypeAllowed(NodeType type) {
   return false;
 }
 
+static void checkForEmptyStyleChange(Element* element, RenderStyle* style) {
+  if (!style)
+    return;
+
+  if (style->affectedByEmpty() &&
+      (!style->emptyState() || element->hasChildNodes()))
+    element->setNeedsStyleRecalc();
+}
+
 static void checkForSiblingStyleChanges(Element* e,
                                         RenderStyle* style,
                                         bool finishedParsingCallback,
@@ -1309,8 +1318,7 @@ static void checkForSiblingStyleChanges(Element* e,
     e->setNeedsStyleRecalc();
 
   // :empty selector.
-  if (style->affectedByEmpty() && (!style->emptyState() || e->hasChildNodes()))
-    e->setNeedsStyleRecalc();
+  checkForEmptyStyleChange(e, style);
 }
 
 void Element::childrenChanged(bool changedByParser,
@@ -1319,7 +1327,9 @@ void Element::childrenChanged(bool changedByParser,
                               int childCountDelta) {
   ContainerNode::childrenChanged(changedByParser, beforeChange, afterChange,
                                  childCountDelta);
-  if (!changedByParser)
+  if (changedByParser)
+    checkForEmptyStyleChange(this, renderStyle());
+  else
     checkForSiblingStyleChanges(this, renderStyle(), false, beforeChange,
                                 afterChange, childCountDelta);
 }
