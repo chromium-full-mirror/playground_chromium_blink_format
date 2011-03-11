@@ -46,8 +46,10 @@
 #endif
 
 #ifdef __OBJC__
+@class AVPlayer;
 @class QTMovie;
 #else
+class AVPlayer;
 class QTMovie;
 #endif
 class QTMovieGWorld;
@@ -71,6 +73,7 @@ struct PlatformMedia {
     GStreamerGWorldType,
     ChromiumMediaPlayerType,
     QtMediaPlayerType,
+    AVFoundationMediaPlayerType,
   } type;
 
   union {
@@ -80,6 +83,7 @@ struct PlatformMedia {
     GStreamerGWorld* gstreamerGWorld;
     MediaPlayerPrivateInterface* chromiumMediaPlayer;
     MediaPlayerPrivateInterface* qtMediaPlayer;
+    AVPlayer* avfMediaPlayer;
   } media;
 };
 
