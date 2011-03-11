@@ -39,7 +39,7 @@
 #include <wtf/Vector.h>
 
 namespace WebCore {
-class InjectedScriptHost;
+class InjectedScriptManager;
 class InspectorFrontend;
 class InspectorObject;
 class ScriptArguments;
@@ -72,7 +72,7 @@ class ConsoleMessage {
                  unsigned long identifier);
   ~ConsoleMessage();
 
-  void addToFrontend(InspectorFrontend::Console*, InjectedScriptHost*);
+  void addToFrontend(InspectorFrontend::Console*, InjectedScriptManager*);
   void updateRepeatCountInConsole(InspectorFrontend::Console*);
   void incrementCount() { ++m_repeatCount; }
   bool isEqual(ConsoleMessage* msg) const;

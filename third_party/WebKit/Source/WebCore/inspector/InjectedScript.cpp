@@ -35,6 +35,7 @@
 
 #include "Frame.h"
 #include "InjectedScriptHost.h"
+#include "InjectedScriptManager.h"
 #include "InspectorValues.h"
 #include "Node.h"
 #include "PlatformString.h"
@@ -178,7 +179,7 @@ void InjectedScript::releaseObjectGroup(const String& objectGroup) {
 }
 
 bool InjectedScript::canAccessInspectedWindow() {
-  return InjectedScriptHost::canAccessInspectedWindow(
+  return InjectedScriptManager::canAccessInspectedWindow(
       m_injectedScriptObject.scriptState());
 }
 
