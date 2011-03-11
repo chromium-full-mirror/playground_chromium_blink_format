@@ -1532,6 +1532,9 @@ void RenderBlock::addOverflowFromChildren() {
             borderBefore() + paddingBefore() + colInfo->columnHeight();
         addLayoutOverflow(IntRect(overflowLeft, 0, overflowRight - overflowLeft,
                                   overflowHeight));
+        if (!hasOverflowClip())
+          addVisualOverflow(IntRect(
+              overflowLeft, 0, overflowRight - overflowLeft, overflowHeight));
       } else {
         IntRect lastRect = columnRectAt(colInfo, columnCount(colInfo) - 1);
         int overflowTop =
@@ -1543,6 +1546,9 @@ void RenderBlock::addOverflowFromChildren() {
             borderBefore() + paddingBefore() + colInfo->columnHeight();
         addLayoutOverflow(IntRect(0, overflowTop, overflowWidth,
                                   overflowBottom - overflowTop));
+        if (!hasOverflowClip())
+          addVisualOverflow(IntRect(0, overflowTop, overflowWidth,
+                                    overflowBottom - overflowTop));
       }
     }
   }
