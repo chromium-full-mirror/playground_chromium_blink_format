@@ -2079,6 +2079,8 @@ void CSSStyleSelector::adjustRenderStyle(RenderStyle* style,
     // fix a crash where a site tries to position these objects.  They also
     // never honor display.
     if (e && (e->hasTagName(frameTag) || e->hasTagName(framesetTag))) {
+      if (style->position() == RelativePosition)
+        style->setPositionWasRelative(true);
       style->setPosition(StaticPosition);
       style->setDisplay(BLOCK);
     }
@@ -2133,8 +2135,10 @@ void CSSStyleSelector::adjustRenderStyle(RenderStyle* style,
          style->display() == TABLE_ROW_GROUP ||
          style->display() == TABLE_FOOTER_GROUP ||
          style->display() == TABLE_ROW || style->display() == TABLE_CELL) &&
-        style->position() == RelativePosition)
+        style->position() == RelativePosition) {
+      style->setPositionWasRelative(true);
       style->setPosition(StaticPosition);
+    }
 
     // writing-mode does not apply to table row groups, table column groups,
     // table rows, and table columns.
