@@ -1845,11 +1845,11 @@ void WebPage::windowAndViewFramesChanged(
                                       viewFrameInWindowCoordinates);
 }
 
+#endif
+
 bool WebPage::windowIsFocused() const {
   return m_page->focusController()->isActive();
 }
-
-#endif
 
 void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
                                 CoreIPC::MessageID messageID,
