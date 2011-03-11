@@ -86,7 +86,6 @@ class ContentLayerChromium : public LayerChromium {
   PlatformCanvas m_canvas;
 
   IntRect m_visibleRectInLayerCoords;
-  FloatPoint m_layerCenterInSurfaceCoords;
 };
 }
 #endif  // USE(ACCELERATED_COMPOSITING)
