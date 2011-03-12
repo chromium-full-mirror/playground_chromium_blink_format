@@ -49,6 +49,7 @@ class FileChooser;
 class FloatRect;
 class Frame;
 class Geolocation;
+class GraphicsLayer;
 class HitTestResult;
 class IntRect;
 class NavigationAction;
@@ -308,6 +309,7 @@ class ChromeClient {
   virtual void enterFullScreenForElement(Element*) {}
   virtual void exitFullScreenForElement(Element*) {}
   virtual void fullScreenRendererChanged(RenderBox*) {}
+  virtual void setRootFullScreenLayer(GraphicsLayer*) {}
 #endif
 
 #if ENABLE(TILED_BACKING_STORE)
