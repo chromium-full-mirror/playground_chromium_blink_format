@@ -3055,10 +3055,6 @@ void WebPageProxy::setComplexTextInputEnabled(
   m_pageClient->setComplexTextInputEnabled(pluginComplexTextInputIdentifier,
                                            complexTextInputEnabled);
 }
-
-void WebPageProxy::setAutodisplay(bool newState) {
-  m_pageClient->setAutodisplay(newState);
-}
 #endif
 
 void WebPageProxy::backForwardRemovedItem(uint64_t itemID) {
