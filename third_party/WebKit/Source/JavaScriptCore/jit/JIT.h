@@ -1134,10 +1134,6 @@ class JIT : private JSInterfaceJIT {
 
   void emitPutToCallFrameHeader(RegisterID from,
                                 RegisterFile::CallFrameHeaderEntry entry);
-  void emitPutCellToCallFrameHeader(RegisterID from,
-                                    RegisterFile::CallFrameHeaderEntry);
-  void emitPutIntToCallFrameHeader(RegisterID from,
-                                   RegisterFile::CallFrameHeaderEntry);
   void emitPutImmediateToCallFrameHeader(
       void* value,
       RegisterFile::CallFrameHeaderEntry entry);

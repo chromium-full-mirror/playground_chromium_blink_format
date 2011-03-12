@@ -242,7 +242,7 @@ JIT::Label JIT::privateCompileCTINativeCall(JSGlobalData* globalData,
   // get to its global data.
   emitGetFromCallFrameHeaderPtr(RegisterFile::CallerFrame, regT0);
   emitGetFromCallFrameHeaderPtr(RegisterFile::ScopeChain, regT1, regT0);
-  emitPutCellToCallFrameHeader(regT1, RegisterFile::ScopeChain);
+  emitPutToCallFrameHeader(regT1, RegisterFile::ScopeChain);
 
   peek(regT1);
   emitPutToCallFrameHeader(regT1, RegisterFile::ReturnPC);
@@ -269,7 +269,7 @@ JIT::Label JIT::privateCompileCTINativeCall(JSGlobalData* globalData,
   // get to its global data.
   emitGetFromCallFrameHeaderPtr(RegisterFile::CallerFrame, regT2);
   emitGetFromCallFrameHeaderPtr(RegisterFile::ScopeChain, regT1, regT2);
-  emitPutCellToCallFrameHeader(regT1, RegisterFile::ScopeChain);
+  emitPutToCallFrameHeader(regT1, RegisterFile::ScopeChain);
 
   preserveReturnAddressAfterCall(regT3);  // Callee preserved
   emitPutToCallFrameHeader(regT3, RegisterFile::ReturnPC);
@@ -294,7 +294,7 @@ JIT::Label JIT::privateCompileCTINativeCall(JSGlobalData* globalData,
   // get to its global data.
   emitGetFromCallFrameHeaderPtr(RegisterFile::CallerFrame, regT0);
   emitGetFromCallFrameHeaderPtr(RegisterFile::ScopeChain, regT1, regT0);
-  emitPutCellToCallFrameHeader(regT1, RegisterFile::ScopeChain);
+  emitPutToCallFrameHeader(regT1, RegisterFile::ScopeChain);
 
   preserveReturnAddressAfterCall(regT3);  // Callee preserved
   emitPutToCallFrameHeader(regT3, RegisterFile::ReturnPC);
@@ -374,7 +374,7 @@ JIT::CodePtr JIT::privateCompileCTINativeCall(
   // get to its global data.
   emitGetFromCallFrameHeaderPtr(RegisterFile::CallerFrame, regT0);
   emitGetFromCallFrameHeaderPtr(RegisterFile::ScopeChain, regT1, regT0);
-  emitPutCellToCallFrameHeader(regT1, RegisterFile::ScopeChain);
+  emitPutToCallFrameHeader(regT1, RegisterFile::ScopeChain);
 
   peek(regT1);
   emitPutToCallFrameHeader(regT1, RegisterFile::ReturnPC);
@@ -400,7 +400,7 @@ JIT::CodePtr JIT::privateCompileCTINativeCall(
   // get to its global data.
   emitGetFromCallFrameHeaderPtr(RegisterFile::CallerFrame, regT2);
   emitGetFromCallFrameHeaderPtr(RegisterFile::ScopeChain, regT1, regT2);
-  emitPutCellToCallFrameHeader(regT1, RegisterFile::ScopeChain);
+  emitPutToCallFrameHeader(regT1, RegisterFile::ScopeChain);
 
   preserveReturnAddressAfterCall(regT3);  // Callee preserved
   emitPutToCallFrameHeader(regT3, RegisterFile::ReturnPC);
@@ -426,7 +426,7 @@ JIT::CodePtr JIT::privateCompileCTINativeCall(
   // get to its global data.
   emitGetFromCallFrameHeaderPtr(RegisterFile::CallerFrame, regT0);
   emitGetFromCallFrameHeaderPtr(RegisterFile::ScopeChain, regT1, regT0);
-  emitPutCellToCallFrameHeader(regT1, RegisterFile::ScopeChain);
+  emitPutToCallFrameHeader(regT1, RegisterFile::ScopeChain);
 
   preserveReturnAddressAfterCall(regT3);  // Callee preserved
   emitPutToCallFrameHeader(regT3, RegisterFile::ReturnPC);
@@ -1384,10 +1384,8 @@ void JIT::emit_op_get_pnames(Instruction* currentInstruction) {
   load32(
       Address(regT0, OBJECT_OFFSETOF(JSPropertyNameIterator, m_jsStringsSize)),
       regT3);
-  store32(Imm32(Int32Tag), intTagFor(i));
-  store32(Imm32(0), intPayloadFor(i));
-  store32(Imm32(Int32Tag), intTagFor(size));
-  store32(regT3, payloadFor(size));
+  store32(Imm32(0), addressFor(i));
+  store32(regT3, addressFor(size));
   Jump end = jump();
 
   isNotObject.link(this);
@@ -1412,11 +1410,11 @@ void JIT::emit_op_next_pname(Instruction* currentInstruction) {
   JumpList callHasProperty;
 
   Label begin(this);
-  load32(intPayloadFor(i), regT0);
-  Jump end = branch32(Equal, regT0, intPayloadFor(size));
+  load32(addressFor(i), regT0);
+  Jump end = branch32(Equal, regT0, addressFor(size));
 
   // Grab key @ i
-  loadPtr(payloadFor(it), regT1);
+  loadPtr(addressFor(it), regT1);
   loadPtr(Address(regT1, OBJECT_OFFSETOF(JSPropertyNameIterator, m_jsStrings)),
           regT2);
   load32(BaseIndex(regT2, regT0, TimesEight), regT2);
@@ -1425,10 +1423,10 @@ void JIT::emit_op_next_pname(Instruction* currentInstruction) {
 
   // Increment i
   add32(Imm32(1), regT0);
-  store32(regT0, intPayloadFor(i));
+  store32(regT0, addressFor(i));
 
   // Verify that i is valid:
-  loadPtr(payloadFor(base), regT0);
+  loadPtr(addressFor(base), regT0);
 
   // Test base's structure
   loadPtr(Address(regT0, OBJECT_OFFSETOF(JSCell, m_structure)), regT2);
