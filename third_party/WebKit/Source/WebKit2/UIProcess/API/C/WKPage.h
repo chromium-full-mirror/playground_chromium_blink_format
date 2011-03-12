@@ -402,6 +402,13 @@ typedef void (*WKPageDidCompleteRubberBandForMainFrameCallback)(
     WKPageRef page,
     WKSize initialOverhang,
     const void* clientInfo);
+typedef void (*WKPageSaveDataToFileInDownloadsFolderCallback)(
+    WKPageRef page,
+    WKStringRef suggestedFilename,
+    WKStringRef mimeType,
+    WKURLRef originatingURL,
+    WKDataRef data,
+    const void* clientInfo);
 
 struct WKPageUIClient {
   int version;
@@ -441,6 +448,7 @@ struct WKPageUIClient {
   WKPageCallback runModal;
   WKPageDidCompleteRubberBandForMainFrameCallback
       didCompleteRubberBandForMainFrame;
+  WKPageSaveDataToFileInDownloadsFolderCallback saveDataToFileInDownloadsFolder;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 
