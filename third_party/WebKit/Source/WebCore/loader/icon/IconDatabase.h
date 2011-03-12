@@ -60,7 +60,9 @@ class SQLTransaction;
 #if !ENABLE(ICONDATABASE)
 // For builds with IconDatabase disabled, they'll just use a default derivation
 // of IconDatabaseBase. Which does nothing.
-class IconDatabase : public IconDatabaseBase {};
+class IconDatabase : public IconDatabaseBase {
+  static void delayDatabaseCleanup() {}
+};
 #else
 
 class IconDatabase : public IconDatabaseBase {
