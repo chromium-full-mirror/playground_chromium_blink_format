@@ -45,6 +45,7 @@ class InspectorArray;
 class InspectorConsoleAgent;
 class InspectorFrontend;
 class InspectorObject;
+class InspectorState;
 class InstrumentingAgents;
 class Page;
 class ScriptHeapSnapshot;
@@ -59,7 +60,8 @@ class InspectorProfilerAgent {
  public:
   static PassOwnPtr<InspectorProfilerAgent> create(InstrumentingAgents*,
                                                    InspectorConsoleAgent*,
-                                                   Page*);
+                                                   Page*,
+                                                   InspectorState*);
   virtual ~InspectorProfilerAgent();
 
   void addProfile(PassRefPtr<ScriptProfile> prpProfile,
@@ -73,6 +75,13 @@ class InspectorProfilerAgent {
                                          const String& sourceURL);
   void collectGarbage(ErrorString*);
   void clearProfiles(ErrorString*) { resetState(); }
+  void resetState();
+
+  void enable(ErrorString*);
+  void disable(ErrorString*);
+  void start(ErrorString*) { startUserInitiatedProfiling(); }
+  void stop(ErrorString*) { stopUserInitiatedProfiling(); }
+
   void disable();
   void enable(bool skipRecompile);
   bool enabled() { return m_enabled; }
@@ -91,12 +100,11 @@ class InspectorProfilerAgent {
     return m_recordingUserInitiatedProfile;
   }
   void removeProfile(ErrorString* error, const String& type, unsigned uid);
-  void resetState();
-  void resetFrontendProfiles();
-  void setFrontend(InspectorFrontend* frontend) {
-    m_frontend = frontend->profiler();
-  }
-  void clearFrontend() { m_frontend = 0; }
+
+  void setFrontend(InspectorFrontend*);
+  void clearFrontend();
+  void restore();
+
   void startUserInitiatedProfiling();
   void stopUserInitiatedProfiling(bool ignoreProfile = false);
   void takeHeapSnapshot(ErrorString* error, bool detailed);
@@ -106,7 +114,13 @@ class InspectorProfilerAgent {
   typedef HashMap<unsigned int, RefPtr<ScriptProfile>> ProfilesMap;
   typedef HashMap<unsigned int, RefPtr<ScriptHeapSnapshot>> HeapSnapshotsMap;
 
-  InspectorProfilerAgent(InstrumentingAgents*, InspectorConsoleAgent*, Page*);
+  void resetFrontendProfiles();
+  void restoreEnablement();
+
+  InspectorProfilerAgent(InstrumentingAgents*,
+                         InspectorConsoleAgent*,
+                         Page*,
+                         InspectorState*);
   PassRefPtr<InspectorObject> createProfileHeader(const ScriptProfile& profile);
   PassRefPtr<InspectorObject> createSnapshotHeader(
       const ScriptHeapSnapshot& snapshot);
@@ -114,6 +128,7 @@ class InspectorProfilerAgent {
   InstrumentingAgents* m_instrumentingAgents;
   InspectorConsoleAgent* m_consoleAgent;
   Page* m_inspectedPage;
+  InspectorState* m_inspectorState;
   InspectorFrontend::Profiler* m_frontend;
   bool m_enabled;
   bool m_recordingUserInitiatedProfile;

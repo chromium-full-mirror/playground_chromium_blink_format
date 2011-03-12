@@ -791,7 +791,9 @@ String InspectorInstrumentation::getCurrentUserInitiatedProfileNameImpl(
 
 bool InspectorInstrumentation::profilerEnabledImpl(
     InspectorAgent* inspectorAgent) {
-  return inspectorAgent->profilerEnabled();
+  return inspectorAgent->instrumentingAgents()
+      ->inspectorProfilerAgent()
+      ->enabled();
 }
 #endif
 
