@@ -95,7 +95,7 @@ class DrawingArea {
                                        bool respondImmediately,
                                        const WebCore::IntSize& size,
                                        const WebCore::IntSize& scrollOffset) {}
-  virtual void didUpdate() {}
+  virtual void didUpdate(bool didIncorporateBackingStore) {}
   virtual void suspendPainting() {}
   virtual void resumePainting() {}
 };
