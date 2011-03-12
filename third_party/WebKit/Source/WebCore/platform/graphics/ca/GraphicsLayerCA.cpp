@@ -1751,7 +1751,7 @@ bool GraphicsLayerCA::createTransformAnimationsFromKeyframes(
     RefPtr<PlatformCAAnimation> caAnimation;
 
 #if defined(BUILDING_ON_LEOPARD) || defined(BUILDING_ON_SNOW_LEOPARD) || \
-    defined(WIN)
+    PLATFORM(WIN)
     // CA applies animations in reverse order (<rdar://problem/7095638>) so we
     // need the last one we add (per property)
     // to be non-additive.
