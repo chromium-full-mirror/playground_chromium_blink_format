@@ -106,6 +106,10 @@ inline JSActivation* asActivation(JSValue value) {
   return static_cast<JSActivation*>(asObject(value));
 }
 
+ALWAYS_INLINE JSActivation* Register::activation() const {
+  return asActivation(jsValue());
+}
+
 }  // namespace JSC
 
 #endif  // JSActivation_h

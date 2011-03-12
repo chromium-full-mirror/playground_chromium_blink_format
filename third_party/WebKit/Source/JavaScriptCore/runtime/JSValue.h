@@ -61,6 +61,27 @@ typedef int64_t EncodedJSValue;
 typedef void* EncodedJSValue;
 #endif
 
+union EncodedValueDescriptor {
+  EncodedJSValue asEncodedJSValue;
+#if USE(JSVALUE32_64)
+  double asDouble;
+#elif USE(JSVALUE64)
+  JSCell* ptr;
+#endif
+
+#if CPU(BIG_ENDIAN)
+  struct {
+    int32_t tag;
+    int32_t payload;
+  } asBits;
+#else
+  struct {
+    int32_t payload;
+    int32_t tag;
+  } asBits;
+#endif
+};
+
 double nonInlineNaN();
 
 // This implements ToInt32, defined in ECMA-262 9.5.
@@ -260,24 +281,10 @@ class JSValue {
   uint32_t tag() const;
   int32_t payload() const;
 
-  union {
-    EncodedJSValue asEncodedJSValue;
-    double asDouble;
-#if CPU(BIG_ENDIAN)
-    struct {
-      int32_t tag;
-      int32_t payload;
-    } asBits;
-#else
-    struct {
-      int32_t payload;
-      int32_t tag;
-    } asBits;
-#endif
-  } u;
-#else   // USE(JSVALUE32_64)
+  EncodedValueDescriptor u;
+#elif USE(JSVALUE64)
   JSCell* m_ptr;
-#endif  // USE(JSVALUE32_64)
+#endif
 };
 
 #if USE(JSVALUE32_64)

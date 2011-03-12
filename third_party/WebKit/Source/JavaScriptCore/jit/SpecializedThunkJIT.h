@@ -84,8 +84,7 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
   void returnJSValue(RegisterID src) {
     if (src != regT0)
       move(src, regT0);
-    loadPtr(Address(callFrameRegister,
-                    RegisterFile::CallerFrame * (int)sizeof(Register)),
+    loadPtr(payloadFor(RegisterFile::CallerFrame, callFrameRegister),
             callFrameRegister);
     ret();
   }
@@ -104,8 +103,7 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
                 OBJECT_OFFSETOF(JSValue, u.asBits.payload) - sizeof(double)),
         regT0);
 #endif
-    loadPtr(Address(callFrameRegister,
-                    RegisterFile::CallerFrame * (int)sizeof(Register)),
+    loadPtr(payloadFor(RegisterFile::CallerFrame, callFrameRegister),
             callFrameRegister);
     ret();
   }
@@ -114,8 +112,7 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
     if (src != regT0)
       move(src, regT0);
     tagReturnAsInt32();
-    loadPtr(Address(callFrameRegister,
-                    RegisterFile::CallerFrame * (int)sizeof(Register)),
+    loadPtr(payloadFor(RegisterFile::CallerFrame, callFrameRegister),
             callFrameRegister);
     ret();
   }
@@ -124,8 +121,7 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
     if (src != regT0)
       move(src, regT0);
     tagReturnAsJSCell();
-    loadPtr(Address(callFrameRegister,
-                    RegisterFile::CallerFrame * (int)sizeof(Register)),
+    loadPtr(payloadFor(RegisterFile::CallerFrame, callFrameRegister),
             callFrameRegister);
     ret();
   }
