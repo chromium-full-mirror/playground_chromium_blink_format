@@ -83,6 +83,9 @@ class IconDatabaseBase {
 
   virtual void setPrivateBrowsingEnabled(bool) {}
   virtual void setClient(IconDatabaseClient*) {}
+
+  virtual bool isOpen() const { return false; }
+  virtual String databasePath() const;
 };
 
 // Functions to get/set the global icon database.

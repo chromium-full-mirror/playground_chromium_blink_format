@@ -734,7 +734,7 @@ QString QWebSettings::defaultTextEncoding() const {
     \sa iconDatabasePath(), clearIconDatabase()
 */
 void QWebSettings::setIconDatabasePath(const QString& path) {
-  WebCore::iconDatabase().delayDatabaseCleanup();
+  WebCore::IconDatabase::delayDatabaseCleanup();
 
   if (!path.isEmpty()) {
     WebCore::iconDatabase().setEnabled(true);
