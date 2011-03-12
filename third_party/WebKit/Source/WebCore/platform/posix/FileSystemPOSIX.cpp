@@ -219,6 +219,7 @@ String directoryName(const String& path) {
   return dirname(fsRep.mutableData());
 }
 
+#if !PLATFORM(EFL)
 Vector<String> listDirectory(const String& path, const String& filter) {
   Vector<String> entries;
   CString cpath = path.utf8();
@@ -242,5 +243,6 @@ Vector<String> listDirectory(const String& path, const String& filter) {
   }
   return entries;
 }
+#endif
 
 }  // namespace WebCore
