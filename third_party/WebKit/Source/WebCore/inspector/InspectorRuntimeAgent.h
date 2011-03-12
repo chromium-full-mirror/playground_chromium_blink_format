@@ -72,8 +72,7 @@ class InspectorRuntimeAgent {
   void setPropertyValue(ErrorString*,
                         PassRefPtr<InspectorObject> objectId,
                         const String& propertyName,
-                        const String& expression,
-                        RefPtr<InspectorValue>* result);
+                        const String& expression);
   void releaseObjectGroup(ErrorString*,
                           long injectedScriptId,
                           const String& objectGroup);

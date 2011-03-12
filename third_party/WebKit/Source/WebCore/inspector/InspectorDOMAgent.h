@@ -118,7 +118,7 @@ class InspectorDOMAgent {
                         bool documentWide,
                         RefPtr<InspectorArray>* result);
   void getDocument(ErrorString*, RefPtr<InspectorObject>* root);
-  void childNodes(ErrorString*, long nodeId);
+  void getChildNodes(ErrorString*, long nodeId);
   void setAttribute(ErrorString*,
                     long elementId,
                     const String& name,
@@ -130,7 +130,7 @@ class InspectorDOMAgent {
                        bool* success);
   void removeNode(ErrorString*, long nodeId, long* outNodeId);
   void setNodeName(ErrorString*, long nodeId, const String& name, long* newId);
-  void outerHTML(ErrorString*, long nodeId, WTF::String* outerHTML);
+  void getOuterHTML(ErrorString*, long nodeId, WTF::String* outerHTML);
   void setOuterHTML(ErrorString*,
                     long nodeId,
                     const String& outerHTML,
@@ -141,7 +141,6 @@ class InspectorDOMAgent {
                     bool* success);
   void getEventListenersForNode(ErrorString*,
                                 long nodeId,
-                                long* outNodeId,
                                 RefPtr<InspectorArray>* listenersArray);
   void performSearch(ErrorString*,
                      const String& whitespaceTrimmedQuery,

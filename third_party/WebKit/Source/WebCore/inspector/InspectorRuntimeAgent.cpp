@@ -93,15 +93,17 @@ void InspectorRuntimeAgent::getProperties(ErrorString*,
 }
 
 void InspectorRuntimeAgent::setPropertyValue(
-    ErrorString*,
+    ErrorString* errorString,
     PassRefPtr<InspectorObject> objectId,
     const String& propertyName,
-    const String& expression,
-    RefPtr<InspectorValue>* result) {
+    const String& expression) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(objectId.get());
   if (!injectedScript.hasNoValue())
-    injectedScript.setPropertyValue(objectId, propertyName, expression, result);
+    *errorString =
+        injectedScript.setPropertyValue(objectId, propertyName, expression);
+  else
+    *errorString = "No injected script found.";
 }
 
 void InspectorRuntimeAgent::releaseObject(
