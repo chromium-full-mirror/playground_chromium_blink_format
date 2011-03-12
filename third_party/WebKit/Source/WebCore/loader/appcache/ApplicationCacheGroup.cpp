@@ -978,7 +978,8 @@ void ApplicationCacheGroup::checkIfLoadIsComplete() {
 
       ApplicationCacheStorage::FailureReason failureReason;
       RefPtr<ApplicationCache> oldNewestCache =
-          (m_newestCache == m_cacheBeingUpdated) ? 0 : m_newestCache;
+          (m_newestCache == m_cacheBeingUpdated) ? RefPtr<ApplicationCache>()
+                                                 : m_newestCache;
       setNewestCache(m_cacheBeingUpdated.release());
       if (cacheStorage().storeNewestCache(this, oldNewestCache.get(),
                                           failureReason)) {
