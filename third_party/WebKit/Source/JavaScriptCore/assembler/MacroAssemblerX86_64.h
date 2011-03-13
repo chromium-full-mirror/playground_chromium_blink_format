@@ -48,6 +48,7 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
   using MacroAssemblerX86Common::load32;
   using MacroAssemblerX86Common::store32;
   using MacroAssemblerX86Common::call;
+  using MacroAssemblerX86Common::addDouble;
   using MacroAssemblerX86Common::loadDouble;
   using MacroAssemblerX86Common::convertInt32ToDouble;
 
@@ -86,8 +87,13 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
     loadDouble(scratchRegister, dest);
   }
 
-  void convertInt32ToDouble(AbsoluteAddress src, FPRegisterID dest) {
-    move(Imm32(*static_cast<const int32_t*>(src.m_ptr)), scratchRegister);
+  void addDouble(AbsoluteAddress address, FPRegisterID dest) {
+    move(ImmPtr(address.m_ptr), scratchRegister);
+    m_assembler.addsd_mr(0, scratchRegister, dest);
+  }
+
+  void convertInt32ToDouble(Imm32 imm, FPRegisterID dest) {
+    move(imm, scratchRegister);
     m_assembler.cvtsi2sd_rr(scratchRegister, dest);
   }
 
@@ -195,7 +201,7 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
                         address.scale, dest);
   }
 
-  void loadPtr(void* address, RegisterID dest) {
+  void loadPtr(const void* address, RegisterID dest) {
     if (dest == X86Registers::eax)
       m_assembler.movq_mEAX(address);
     else {
@@ -301,6 +307,13 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
     else
       m_assembler.testq_i32r(mask.m_value, reg);
     return Jump(m_assembler.jCC(x86Condition(cond)));
+  }
+
+  Jump branchTestPtr(Condition cond,
+                     AbsoluteAddress address,
+                     Imm32 mask = Imm32(-1)) {
+    loadPtr(address.m_ptr, scratchRegister);
+    return branchTestPtr(cond, scratchRegister, mask);
   }
 
   Jump branchTestPtr(Condition cond, Address address, Imm32 mask = Imm32(-1)) {

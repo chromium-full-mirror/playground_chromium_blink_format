@@ -227,6 +227,8 @@ class X86Assembler {
    public:
     JmpSrc() : m_offset(-1) {}
 
+    bool isSet() const { return (m_offset != -1); }
+
    private:
     JmpSrc(int offset) : m_offset(offset) {}
 
@@ -1272,6 +1274,11 @@ class X86Assembler {
   }
 #endif
 
+  void movsd_rr(XMMRegisterID src, XMMRegisterID dst) {
+    m_formatter.prefix(PRE_SSE_F2);
+    m_formatter.twoByteOp(OP2_MOVSD_VsdWsd, (RegisterID)dst, (RegisterID)src);
+  }
+
   void movsd_rm(XMMRegisterID src, int offset, RegisterID base) {
     m_formatter.prefix(PRE_SSE_F2);
     m_formatter.twoByteOp(OP2_MOVSD_WsdVsd, (RegisterID)src, base, offset);
@@ -1383,6 +1390,7 @@ class X86Assembler {
     ASSERT(to.m_offset != -1);
 
     char* code = reinterpret_cast<char*>(m_formatter.data());
+    ASSERT(!reinterpret_cast<int32_t*>(code + from.m_offset)[-1]);
     setRel32(code + from.m_offset, code + to.m_offset);
   }
 
