@@ -61,6 +61,7 @@
 #include "DictionaryPopupInfo.h"
 #include <wtf/RetainPtr.h>
 OBJC_CLASS AccessibilityWebPageObject;
+OBJC_CLASS NSObject;
 #endif
 
 namespace CoreIPC {
@@ -448,6 +449,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void forceRepaintWithoutCallback();
 
+#if PLATFORM(MAC)
+  void setDragSource(NSObject*);
+#endif
+
  private:
   WebPage(uint64_t pageID, const WebPageCreationParameters&);
 
@@ -598,6 +603,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void didSelectItemFromActiveContextMenu(const WebContextMenuItemData&);
 #endif
 
+  void platformDragEnded();
+
   OwnPtr<WebCore::Page> m_page;
   RefPtr<WebFrame> m_mainFrame;
   RefPtr<InjectedBundleBackForwardList> m_backForwardList;
@@ -637,6 +644,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   HashSet<PluginView*> m_pluginViews;
 
   RetainPtr<AccessibilityWebPageObject> m_mockAccessibilityElement;
+
+  RetainPtr<NSObject> m_dragSource;
 #elif PLATFORM(WIN)
   // Our view's window (in the UI process).
   HWND m_nativeWindow;
