@@ -224,7 +224,7 @@ static void writeLittleEndian(Vector<uint8_t>& buffer, T value) {
 #endif
 
 template <>
-static void writeLittleEndian<uint8_t>(Vector<uint8_t>& buffer, uint8_t value) {
+void writeLittleEndian<uint8_t>(Vector<uint8_t>& buffer, uint8_t value) {
   buffer.append(value);
 }
 
