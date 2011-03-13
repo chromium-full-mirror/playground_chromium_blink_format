@@ -53,6 +53,9 @@ class RefCountedBase {
 #endif
   }
 
+  // Helper for generating JIT code. Please do not use for non-JIT purposes.
+  const int* addressOfCount() const { return &m_refCount; }
+
  protected:
   RefCountedBase()
       : m_refCount(1)
@@ -85,9 +88,6 @@ class RefCountedBase {
     --m_refCount;
     return false;
   }
-
-  // Helper for generating JIT code. Please do not use for non-JIT purposes.
-  int* addressOfCount() { return &m_refCount; }
 
 #ifndef NDEBUG
   bool deletionHasBegun() const { return m_deletionHasBegun; }

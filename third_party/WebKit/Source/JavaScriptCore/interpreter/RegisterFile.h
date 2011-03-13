@@ -95,7 +95,6 @@ class JSGlobalObject;
 
 class RegisterFile {
   WTF_MAKE_NONCOPYABLE(RegisterFile);
-  friend class JIT;
 
  public:
   enum CallFrameHeaderEntry {
@@ -144,6 +143,8 @@ class RegisterFile {
   static void initializeThreading();
 
   static Finalizer* globalObjectCollectedNotifier();
+
+  Register* const* addressOfEnd() const { return &m_end; }
 
  private:
   void releaseExcessCapacity();

@@ -52,7 +52,6 @@ enum EnumerationMode { ExcludeDontEnumProperties, IncludeDontEnumProperties };
 
 class Structure : public RefCounted<Structure> {
  public:
-  friend class JIT;
   friend class StructureTransitionTable;
   static PassRefPtr<Structure> create(JSValue prototype,
                                       const TypeInfo& typeInfo,
@@ -178,6 +177,18 @@ class Structure : public RefCounted<Structure> {
   const ClassInfo* classInfo() const { return m_classInfo; }
 
   static void initializeThreading();
+
+  static ptrdiff_t prototypeOffset() {
+    return OBJECT_OFFSETOF(Structure, m_prototype);
+  }
+
+  static ptrdiff_t typeInfoFlagsOffset() {
+    return OBJECT_OFFSETOF(Structure, m_typeInfo) + TypeInfo::flagsOffset();
+  }
+
+  static ptrdiff_t typeInfoTypeOffset() {
+    return OBJECT_OFFSETOF(Structure, m_typeInfo) + TypeInfo::typeOffset();
+  }
 
  private:
   Structure(JSValue prototype,

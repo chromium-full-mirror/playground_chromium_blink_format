@@ -487,8 +487,8 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck) {
     addPtr(Imm32(m_codeBlock->m_numCalleeRegisters * sizeof(Register)),
            callFrameRegister, regT1);
     registerFileCheck = branchPtr(
-        Below,
-        AbsoluteAddress(&m_globalData->interpreter->registerFile().m_end),
+        Below, AbsoluteAddress(
+                   m_globalData->interpreter->registerFile().addressOfEnd()),
         regT1);
   }
 

@@ -266,13 +266,14 @@ class SamplingTool {
 // See subclasses below, SamplingCounter, GlobalSamplingCounter and
 // DeletableSamplingCounter.
 class AbstractSamplingCounter {
-  friend class JIT;
   friend class DeletableSamplingCounter;
 
  public:
   void count(uint32_t count = 1) { m_counter += count; }
 
   static void dump();
+
+  int64_t* addressOfCounter() { return &m_counter; }
 
  protected:
   // Effectively the contructor, however called lazily in the case of
