@@ -257,6 +257,7 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   String crossDomainAccessErrorMessage(DOMWindow* activeWindow);
 
   void pageDestroyed();
+  void resetGeolocation();
 
   void postMessage(PassRefPtr<SerializedScriptValue> message,
                    const MessagePortArray*,
