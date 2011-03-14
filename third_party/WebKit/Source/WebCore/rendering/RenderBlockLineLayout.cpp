@@ -1776,8 +1776,9 @@ static void tryHyphenating(RenderText* text,
   // into hyphenate-limit-before) unless lastSpace is 0. This is wrong in the
   // rare case of hyphenating
   // the first word in a text node which has leading whitespace.
-  if (prefixLength - (lastSpace ? 1 : 0) <
-      static_cast<unsigned>(minimumPrefixLength))
+  if (!prefixLength ||
+      prefixLength - (lastSpace ? 1 : 0) <
+          static_cast<unsigned>(minimumPrefixLength))
     return;
 
   ASSERT(pos - lastSpace - prefixLength >=
