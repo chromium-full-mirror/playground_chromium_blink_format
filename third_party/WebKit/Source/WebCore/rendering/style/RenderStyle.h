@@ -777,10 +777,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   short counterReset() const { return rareNonInheritedData->m_counterReset; }
 
-  bool positionWasRelative() const {
-    return rareNonInheritedData->m_positionWasRelative;
-  }
-
   EListStyleType listStyleType() const {
     return static_cast<EListStyleType>(inherited_flags._list_style_type);
   }
@@ -1472,10 +1468,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   void setCounterReset(short v) {
     SET_VAR(rareNonInheritedData, m_counterReset, v)
-  }
-
-  void setPositionWasRelative(bool v) {
-    SET_VAR(rareNonInheritedData, m_positionWasRelative, v)
   }
 
   void setListStyleType(EListStyleType v) {

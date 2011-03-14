@@ -2374,10 +2374,6 @@ RenderObject* RenderObject::container(RenderBoxModelObject* repaintContainer,
   return o;
 }
 
-bool RenderObject::wasOriginallyRelativePositioned() const {
-  return isRelPositioned() || style()->positionWasRelative();
-}
-
 bool RenderObject::isSelectionBorder() const {
   SelectionState st = selectionState();
   return st == SelectionStart || st == SelectionEnd || st == SelectionBoth;
@@ -2857,12 +2853,12 @@ RenderBoxModelObject* RenderObject::offsetParent() const {
   //       is one of the following HTML elements: td, th, or table.
   //     * Our own extension: if there is a difference in the effective zoom
 
-  bool skipTables = isPositioned() || wasOriginallyRelativePositioned();
+  bool skipTables = isPositioned() || isRelPositioned();
   float currZoom = style()->effectiveZoom();
   RenderObject* curr = parent();
-  while (curr && (!curr->node() || (!curr->isPositioned() &&
-                                    !curr->wasOriginallyRelativePositioned() &&
-                                    !curr->isBody()))) {
+  while (curr &&
+         (!curr->node() || (!curr->isPositioned() && !curr->isRelPositioned() &&
+                            !curr->isBody()))) {
     Node* element = curr->node();
     if (!skipTables && element) {
       bool isTableElement = element->hasTagName(tableTag) ||
