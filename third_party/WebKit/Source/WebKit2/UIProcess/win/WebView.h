@@ -68,6 +68,7 @@ class WebView : public APIObject,
   void setIsInWindow(bool);
   void setOverrideCursor(HCURSOR);
   void setInitialFocus(bool forward);
+  void setScrollOffsetOnNextResize(const WebCore::IntSize&);
   void setFindIndicatorCallback(WKViewFindIndicatorCallback, void*);
   WKViewFindIndicatorCallback getFindIndicatorCallback(void**);
   void initialize();
@@ -227,6 +228,8 @@ class WebView : public APIObject,
   HWND m_window;
   HWND m_topLevelParentWindow;
   HWND m_toolTipWindow;
+
+  WebCore::IntSize m_nextResizeScrollOffset;
 
   HCURSOR m_lastCursorSet;
   HCURSOR m_webCoreCursor;
