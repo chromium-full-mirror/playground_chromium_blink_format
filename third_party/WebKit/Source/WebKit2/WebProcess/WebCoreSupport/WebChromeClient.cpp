@@ -52,6 +52,7 @@
 #include <WebCore/FrameView.h>
 #include <WebCore/HTMLNames.h>
 #include <WebCore/HTMLPlugInImageElement.h>
+#include <WebCore/Icon.h>
 #include <WebCore/NotImplemented.h>
 #include <WebCore/Page.h>
 #include <WebCore/SecurityOrigin.h>
@@ -667,8 +668,9 @@ void WebChromeClient::runOpenPanel(Frame* frame,
       parameters));
 }
 
-void WebChromeClient::chooseIconForFiles(const Vector<String>&, FileChooser*) {
-  notImplemented();
+void WebChromeClient::chooseIconForFiles(const Vector<String>& filenames,
+                                         FileChooser* chooser) {
+  chooser->iconLoaded(Icon::createIconForFiles(filenames));
 }
 
 void WebChromeClient::setCursor(const WebCore::Cursor& cursor) {
