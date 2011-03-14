@@ -61,7 +61,7 @@ class DOMTimer : public SuspendableTimer {
  private:
   DOMTimer(ScriptExecutionContext*,
            PassOwnPtr<ScheduledAction>,
-           int timeout,
+           int interval,
            bool singleShot);
   virtual void fired();
 
@@ -78,7 +78,8 @@ class DOMTimer : public SuspendableTimer {
   int m_timeoutId;
   int m_nestingLevel;
   OwnPtr<ScheduledAction> m_action;
-  int m_originalTimeout;
+  int m_originalInterval;
+  bool m_shouldForwardUserGesture;
   static double s_minDefaultTimerInterval;
 };
 
