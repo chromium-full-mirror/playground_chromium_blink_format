@@ -33,8 +33,6 @@
 
 namespace JSC {
 
-static const unsigned numCharactersToStore = 0x100;
-
 static inline bool isMarked(JSCell* string) {
   return string && Heap::isMarked(string);
 }
@@ -49,21 +47,24 @@ class SmallStringsStorage {
   StringImpl* rep(unsigned char character) { return m_reps[character].get(); }
 
  private:
-  RefPtr<StringImpl> m_reps[numCharactersToStore];
+  static const unsigned singleCharacterStringCount =
+      maxSingleCharacterString + 1;
+
+  RefPtr<StringImpl> m_reps[singleCharacterStringCount];
 };
 
 SmallStringsStorage::SmallStringsStorage() {
   UChar* characterBuffer = 0;
-  RefPtr<StringImpl> baseString =
-      StringImpl::createUninitialized(numCharactersToStore, characterBuffer);
-  for (unsigned i = 0; i < numCharactersToStore; ++i) {
+  RefPtr<StringImpl> baseString = StringImpl::createUninitialized(
+      singleCharacterStringCount, characterBuffer);
+  for (unsigned i = 0; i < singleCharacterStringCount; ++i) {
     characterBuffer[i] = i;
     m_reps[i] = StringImpl::create(baseString, i, 1);
   }
 }
 
 SmallStrings::SmallStrings() {
-  COMPILE_ASSERT(numCharactersToStore ==
+  COMPILE_ASSERT(singleCharacterStringCount ==
                      sizeof(m_singleCharacterStrings) /
                          sizeof(m_singleCharacterStrings[0]),
                  IsNumCharactersConstInSyncWithClassUsage);
@@ -84,7 +85,8 @@ void SmallStrings::markChildren(MarkStack& markStack) {
    */
 
   bool isAnyStringMarked = isMarked(m_emptyString.get());
-  for (unsigned i = 0; i < numCharactersToStore && !isAnyStringMarked; ++i)
+  for (unsigned i = 0; i < singleCharacterStringCount && !isAnyStringMarked;
+       ++i)
     isAnyStringMarked = isMarked(m_singleCharacterStrings[i].get());
 
   if (!isAnyStringMarked) {
@@ -94,7 +96,7 @@ void SmallStrings::markChildren(MarkStack& markStack) {
 
   if (m_emptyString)
     markStack.append(&m_emptyString);
-  for (unsigned i = 0; i < numCharactersToStore; ++i) {
+  for (unsigned i = 0; i < singleCharacterStringCount; ++i) {
     if (m_singleCharacterStrings[i])
       markStack.append(&m_singleCharacterStrings[i]);
   }
@@ -102,7 +104,7 @@ void SmallStrings::markChildren(MarkStack& markStack) {
 
 void SmallStrings::clear() {
   m_emptyString = 0;
-  for (unsigned i = 0; i < numCharactersToStore; ++i)
+  for (unsigned i = 0; i < singleCharacterStringCount; ++i)
     m_singleCharacterStrings[i] = 0;
 }
 
@@ -110,7 +112,7 @@ unsigned SmallStrings::count() const {
   unsigned count = 0;
   if (m_emptyString)
     ++count;
-  for (unsigned i = 0; i < numCharactersToStore; ++i) {
+  for (unsigned i = 0; i < singleCharacterStringCount; ++i) {
     if (m_singleCharacterStrings[i])
       ++count;
   }

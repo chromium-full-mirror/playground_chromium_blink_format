@@ -38,9 +38,10 @@ class JSString;
 class MarkStack;
 class SmallStringsStorage;
 
+static const unsigned maxSingleCharacterString = 0xFF;
+
 class SmallStrings {
   WTF_MAKE_NONCOPYABLE(SmallStrings);
-  WTF_MAKE_FAST_ALLOCATED;
 
  public:
   SmallStrings();
@@ -51,6 +52,7 @@ class SmallStrings {
       createEmptyString(globalData);
     return m_emptyString.get();
   }
+
   JSString* singleCharacterString(JSGlobalData* globalData,
                                   unsigned char character) {
     if (!m_singleCharacterStrings[character])
@@ -70,11 +72,14 @@ class SmallStrings {
   }
 
  private:
+  static const unsigned singleCharacterStringCount =
+      maxSingleCharacterString + 1;
+
   void createEmptyString(JSGlobalData*);
   void createSingleCharacterString(JSGlobalData*, unsigned char);
 
-  DeprecatedPtr<JSString> m_emptyString;
-  FixedArray<DeprecatedPtr<JSString>, 0x100> m_singleCharacterStrings;
+  HeapRoot<JSString> m_emptyString;
+  HeapRoot<JSString> m_singleCharacterStrings[singleCharacterStringCount];
   OwnPtr<SmallStringsStorage> m_storage;
 };
 

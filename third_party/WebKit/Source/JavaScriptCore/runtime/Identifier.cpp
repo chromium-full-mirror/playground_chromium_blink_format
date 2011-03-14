@@ -214,7 +214,7 @@ PassRefPtr<StringImpl> Identifier::add(JSGlobalData* globalData,
                                        int length) {
   if (length == 1) {
     UChar c = s[0];
-    if (c <= 0xFF)
+    if (c <= maxSingleCharacterString)
       return add(globalData,
                  globalData->smallStrings.singleCharacterStringRep(c));
   }
@@ -247,7 +247,7 @@ PassRefPtr<StringImpl> Identifier::addSlowCase(JSGlobalData* globalData,
 
   if (r->length() == 1) {
     UChar c = r->characters()[0];
-    if (c <= 0xFF)
+    if (c <= maxSingleCharacterString)
       r = globalData->smallStrings.singleCharacterStringRep(c);
     if (r->isIdentifier())
       return r;
