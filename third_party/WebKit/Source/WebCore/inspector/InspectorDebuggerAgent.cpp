@@ -106,6 +106,8 @@ void InspectorDebuggerAgent::disable() {
   if (!enabled())
     return;
   m_inspectorState->setBoolean(DebuggerAgentState::debuggerEnabled, false);
+  m_inspectorState->setObject(DebuggerAgentState::javaScriptBreakpoints,
+                              InspectorObject::create());
   m_instrumentingAgents->setInspectorDebuggerAgent(0);
 
   ScriptDebugServer::shared().removeListener(this, m_inspectedPage);
@@ -131,11 +133,6 @@ void InspectorDebuggerAgent::setFrontend(InspectorFrontend* frontend) {
 }
 
 void InspectorDebuggerAgent::enableDebuggerAfterShown() {
-  // Erase sticky breakpoints. If we are restoring from a cookie setFrontend
-  // msut be called
-  // before the state is loaded from the cookie.
-  m_inspectorState->setObject(DebuggerAgentState::javaScriptBreakpoints,
-                              InspectorObject::create());
   if (m_inspectorState->getBoolean(DebuggerAgentState::enableWhenShown)) {
     m_inspectorState->setBoolean(DebuggerAgentState::enableWhenShown, false);
     enable(false);
