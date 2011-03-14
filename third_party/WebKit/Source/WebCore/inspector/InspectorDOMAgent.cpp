@@ -296,7 +296,7 @@ Vector<Document*> InspectorDOMAgent::documents() {
 
 void InspectorDOMAgent::reset() {
   ErrorString error;
-  searchCanceled(&error);
+  cancelSearch(&error);
   discardBindings();
   if (m_revalidateStyleAttrTask)
     m_revalidateStyleAttrTask->reset();
@@ -812,7 +812,7 @@ void InspectorDOMAgent::performSearch(ErrorString* error,
   escapedTagNameQuery.replace("'", "\\'");
 
   // Clear pending jobs.
-  searchCanceled(error);
+  cancelSearch(error);
 
   // Find all frames, iframes and object elements to search their documents.
   Vector<Document*> docs = documents();
@@ -884,13 +884,13 @@ void InspectorDOMAgent::performSearch(ErrorString* error,
          it != m_pendingMatchJobs.end(); ++it)
       (*it)->match(resultCollector);
     reportNodesAsSearchResults(resultCollector);
-    searchCanceled(error);
+    cancelSearch(error);
     return;
   }
   m_matchJobsTimer.startOneShot(0);
 }
 
-void InspectorDOMAgent::searchCanceled(ErrorString*) {
+void InspectorDOMAgent::cancelSearch(ErrorString*) {
   if (m_matchJobsTimer.isActive())
     m_matchJobsTimer.stop();
   deleteAllValues(m_pendingMatchJobs);
@@ -1268,7 +1268,7 @@ PassRefPtr<InspectorArray> InspectorDOMAgent::toArray(
 void InspectorDOMAgent::onMatchJobsTimer(Timer<InspectorDOMAgent>*) {
   if (!m_pendingMatchJobs.size()) {
     ErrorString error;
-    searchCanceled(&error);
+    cancelSearch(&error);
     return;
   }
 
@@ -1292,7 +1292,7 @@ void InspectorDOMAgent::reportNodesAsSearchResults(
     m_searchResults.add(*it);
     nodeIds->pushNumber(static_cast<long long>(pushNodePathToFrontend(*it)));
   }
-  m_frontend->addNodesToSearchResult(nodeIds.release());
+  m_frontend->searchResults(nodeIds.release());
 }
 
 void InspectorDOMAgent::copyNode(ErrorString*, long nodeId) {

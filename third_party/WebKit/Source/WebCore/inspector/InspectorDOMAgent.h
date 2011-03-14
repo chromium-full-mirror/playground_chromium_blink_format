@@ -142,7 +142,7 @@ class InspectorDOMAgent {
   void performSearch(ErrorString*,
                      const String& whitespaceTrimmedQuery,
                      bool runSynchronously);
-  void searchCanceled(ErrorString*);
+  void cancelSearch(ErrorString*);
   void resolveNode(ErrorString*,
                    long nodeId,
                    const String& objectGroup,
