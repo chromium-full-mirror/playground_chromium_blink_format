@@ -79,11 +79,11 @@ class MarkStack {
       m_markSets.append(MarkSet(values, values + count, properties));
   }
 
-  void append(ConservativeSet& conservativeSet) {
-    JSCell** set = conservativeSet.set();
-    size_t size = conservativeSet.size();
+  void append(ConservativeRoots& conservativeRoots) {
+    JSCell** roots = conservativeRoots.roots();
+    size_t size = conservativeRoots.size();
     for (size_t i = 0; i < size; ++i)
-      internalAppend(set[i]);
+      internalAppend(roots[i]);
   }
 
   inline void drain();
