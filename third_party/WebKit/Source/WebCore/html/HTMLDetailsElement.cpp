@@ -127,7 +127,7 @@ void HTMLDetailsElement::defaultEventHandler(Event* event) {
 
   float factor = document() && document()->frame()
                      ? document()->frame()->pageZoomFactor()
-                     : 1.0;
+                     : 1.0f;
   FloatPoint pos = renderDetails->absoluteToLocal(
       FloatPoint(mouseEvent->pageX() * factor, mouseEvent->pageY() * factor));
 
