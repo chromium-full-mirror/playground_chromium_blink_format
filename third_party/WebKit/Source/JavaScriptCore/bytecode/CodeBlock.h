@@ -465,6 +465,9 @@ class CodeBlock {
     return m_rareData && m_rareData->m_expressionInfo.size();
   }
   bool hasLineInfo() { return m_rareData && m_rareData->m_lineInfo.size(); }
+  //  We only generate exception handling info if the user is debugging
+  // (and may want line number info), or if the function contains exception
+  // handler.
   bool needsCallReturnIndices() {
     return m_rareData && (m_rareData->m_expressionInfo.size() ||
                           m_rareData->m_lineInfo.size() ||
