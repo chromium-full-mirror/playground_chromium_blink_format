@@ -725,7 +725,7 @@ void DeleteSelectionCommand::mergeParagraphs() {
   // and collapsed by deletion.
   if (!mergeDestination.deepEquivalent().deprecatedNode() ||
       !mergeDestination.deepEquivalent().deprecatedNode()->isDescendantOf(
-          m_upstreamStart.deprecatedNode()->enclosingBlockFlowElement()) ||
+          enclosingBlock(m_upstreamStart.containerNode())) ||
       m_startsAtEmptyLine) {
     insertNodeAt(createBreakElement(document()).get(), m_upstreamStart);
     mergeDestination = VisiblePosition(m_upstreamStart);
