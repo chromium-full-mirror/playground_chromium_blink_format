@@ -206,3 +206,9 @@ void WKContextSetDatabaseDirectory(WKContextRef contextRef,
                                    WKStringRef databaseDirectory) {
   toImpl(contextRef)->setDatabaseDirectory(toImpl(databaseDirectory)->string());
 }
+
+void WKContextSetLocalStorageDirectory(WKContextRef contextRef,
+                                       WKStringRef localStorageDirectory) {
+  toImpl(contextRef)
+      ->setLocalStorageDirectory(toImpl(localStorageDirectory)->string());
+}

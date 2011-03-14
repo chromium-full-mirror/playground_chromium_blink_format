@@ -53,6 +53,7 @@ void WebProcessCreationParameters::encode(
   encoder->encode(injectedBundlePathExtensionHandle);
   encoder->encode(applicationCacheDirectory);
   encoder->encode(databaseDirectory);
+  encoder->encode(localStorageDirectory);
   encoder->encode(urlSchemesRegistererdAsEmptyDocument);
   encoder->encode(urlSchemesRegisteredAsSecure);
   encoder->encode(urlSchemesForWhichDomainRelaxationIsForbidden);
@@ -94,6 +95,8 @@ bool WebProcessCreationParameters::decode(
   if (!decoder->decode(parameters.applicationCacheDirectory))
     return false;
   if (!decoder->decode(parameters.databaseDirectory))
+    return false;
+  if (!decoder->decode(parameters.localStorageDirectory))
     return false;
   if (!decoder->decode(parameters.urlSchemesRegistererdAsEmptyDocument))
     return false;

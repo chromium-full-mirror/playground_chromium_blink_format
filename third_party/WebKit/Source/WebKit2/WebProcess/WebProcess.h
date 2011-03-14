@@ -128,6 +128,10 @@ class WebProcess : ChildProcess {
 
   void clearResourceCaches(uint32_t cachesToClear = AllResourceCaches);
 
+  const String& localStorageDirectory() const {
+    return m_localStorageDirectory;
+  }
+
  private:
   WebProcess();
 
@@ -237,6 +241,8 @@ class WebProcess : ChildProcess {
 
   TextCheckerState m_textCheckerState;
   WebGeolocationManager m_geolocationManager;
+
+  String m_localStorageDirectory;
 };
 
 }  // namespace WebKit

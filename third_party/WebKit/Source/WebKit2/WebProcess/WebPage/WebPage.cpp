@@ -1456,6 +1456,11 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getBoolValueForKey(WebPreferencesKey::fullScreenEnabledKey()));
 #endif
 
+#if ENABLE(DOM_STORAGE)
+  settings->setLocalStorageDatabasePath(
+      WebProcess::shared().localStorageDirectory());
+#endif
+
   platformPreferencesDidChange(store);
 }
 
