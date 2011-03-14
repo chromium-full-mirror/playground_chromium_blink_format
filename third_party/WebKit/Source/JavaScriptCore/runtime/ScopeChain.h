@@ -110,7 +110,7 @@ class ScopeChainIterator {
   }
 
  private:
-  DeprecatedPtr<ScopeChainNode> m_node;
+  ScopeChainNode* m_node;
 };
 
 inline ScopeChainIterator ScopeChainNode::begin() {
