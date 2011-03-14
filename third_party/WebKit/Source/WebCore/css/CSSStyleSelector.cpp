@@ -4069,21 +4069,6 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
   // list as well and
   // are only hit when mapping "inherit" or "initial" into front-end values.
   switch (property) {
-    // All properties which are unhandled by the switch are here (included to
-    // avoid compile errors about unhandled enum values).
-    case CSSPropertyColor:
-    case CSSPropertyBackgroundColor:
-    case CSSPropertyBorderBottomColor:
-    case CSSPropertyBorderLeftColor:
-    case CSSPropertyBorderRightColor:
-    case CSSPropertyBorderTopColor:
-    case CSSPropertyOutlineColor:
-    case CSSPropertyWebkitColumnRuleColor:
-    case CSSPropertyWebkitTextEmphasisColor:
-    case CSSPropertyWebkitTextFillColor:
-    case CSSPropertyWebkitTextStrokeColor:
-      break;
-
     // ident only properties
     case CSSPropertyBackgroundAttachment:
       HANDLE_BACKGROUND_VALUE(attachment, Attachment, value)
@@ -6869,10 +6854,26 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
       return;
     }
 
+    // FIXME: Move these properties to the appropriate places in this switch
+    // statement.
+    case CSSPropertyColor:
+    case CSSPropertyBackgroundColor:
+    case CSSPropertyBorderBottomColor:
+    case CSSPropertyBorderLeftColor:
+    case CSSPropertyBorderRightColor:
+    case CSSPropertyBorderTopColor:
+    case CSSPropertyOutlineColor:
+    case CSSPropertyWebkitColumnRuleColor:
+    case CSSPropertyWebkitTextEmphasisColor:
+    case CSSPropertyWebkitTextFillColor:
+    case CSSPropertyWebkitTextStrokeColor:
+      return;
+
 #if ENABLE(SVG)
     default:
       // Try the SVG properties
       applySVGProperty(id, value);
+      return;
 #endif
   }
 }
