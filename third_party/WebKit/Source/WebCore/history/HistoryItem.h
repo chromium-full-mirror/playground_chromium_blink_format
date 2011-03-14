@@ -112,8 +112,6 @@ class HistoryItem : public RefCounted<HistoryItem> {
   void setAlternateTitle(const String& alternateTitle);
   const String& alternateTitle() const;
 
-  Image* icon() const;
-
   const String& parent() const;
   KURL url() const;
   KURL originalURL() const;
