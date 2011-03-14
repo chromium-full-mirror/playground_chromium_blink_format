@@ -57,10 +57,8 @@ class Register {
   JSValue jsValue() const;
   EncodedJSValue encodedJSValue() const;
 
-  Register& operator=(JSActivation*);
   Register& operator=(CallFrame*);
   Register& operator=(CodeBlock*);
-  Register& operator=(JSPropertyNameIterator*);
   Register& operator=(ScopeChainNode*);
   Register& operator=(Instruction*);
 
@@ -74,28 +72,17 @@ class Register {
   Instruction* vPC() const;
 
   static Register withInt(int32_t i) {
-    Register r;
-    r.u.i = i;
+    Register r = jsNumber(i);
     return r;
   }
 
-  static Register withCallee(JSObject* callee) {
-    Register r;
-    r.u.function = callee;
-    return r;
-  }
+  static inline Register withCallee(JSObject* callee);
 
  private:
   union {
-    int32_t i;
     EncodedJSValue value;
-
-    JSActivation* activation;
     CallFrame* callFrame;
     CodeBlock* codeBlock;
-    JSObject* function;
-    JSPropertyNameIterator* propertyNameIterator;
-    ScopeChainNode* scopeChain;
     Instruction* vPC;
   } u;
 };
@@ -131,11 +118,6 @@ ALWAYS_INLINE EncodedJSValue Register::encodedJSValue() const {
 
 // Interpreter functions
 
-ALWAYS_INLINE Register& Register::operator=(JSActivation* activation) {
-  u.activation = activation;
-  return *this;
-}
-
 ALWAYS_INLINE Register& Register::operator=(CallFrame* callFrame) {
   u.callFrame = callFrame;
   return *this;
@@ -151,23 +133,8 @@ ALWAYS_INLINE Register& Register::operator=(Instruction* vPC) {
   return *this;
 }
 
-ALWAYS_INLINE Register& Register::operator=(ScopeChainNode* scopeChain) {
-  u.scopeChain = scopeChain;
-  return *this;
-}
-
-ALWAYS_INLINE Register& Register::operator=(
-    JSPropertyNameIterator* propertyNameIterator) {
-  u.propertyNameIterator = propertyNameIterator;
-  return *this;
-}
-
 ALWAYS_INLINE int32_t Register::i() const {
-  return u.i;
-}
-
-ALWAYS_INLINE JSActivation* Register::activation() const {
-  return u.activation;
+  return jsValue().asInt32();
 }
 
 ALWAYS_INLINE CallFrame* Register::callFrame() const {
@@ -176,18 +143,6 @@ ALWAYS_INLINE CallFrame* Register::callFrame() const {
 
 ALWAYS_INLINE CodeBlock* Register::codeBlock() const {
   return u.codeBlock;
-}
-
-ALWAYS_INLINE JSObject* Register::function() const {
-  return u.function;
-}
-
-ALWAYS_INLINE JSPropertyNameIterator* Register::propertyNameIterator() const {
-  return u.propertyNameIterator;
-}
-
-ALWAYS_INLINE ScopeChainNode* Register::scopeChain() const {
-  return u.scopeChain;
 }
 
 ALWAYS_INLINE Instruction* Register::vPC() const {

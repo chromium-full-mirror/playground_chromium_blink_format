@@ -134,6 +134,15 @@ ALWAYS_INLINE JSObject* ExecState::globalThisValue() const {
   return scopeChain()->globalThis.get();
 }
 
+ALWAYS_INLINE ScopeChainNode* Register::scopeChain() const {
+  return static_cast<ScopeChainNode*>(jsValue().asCell());
+}
+
+ALWAYS_INLINE Register& Register::operator=(ScopeChainNode* scopeChain) {
+  *this = JSValue(scopeChain);
+  return *this;
+}
+
 }  // namespace JSC
 
 #endif  // ScopeChain_h
