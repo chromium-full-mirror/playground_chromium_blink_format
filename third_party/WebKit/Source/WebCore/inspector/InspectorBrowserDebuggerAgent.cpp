@@ -64,6 +64,8 @@ namespace WebCore {
 
 namespace BrowserDebuggerAgentState {
 static const char browserBreakpoints[] = "browserBreakpoints";
+static const char pauseOnAllXHRs[] = "pauseOnAllXHRs";
+static const char xhrBreakpoints[] = "xhrBreakpoints";
 }
 
 PassOwnPtr<InspectorBrowserDebuggerAgent> InspectorBrowserDebuggerAgent::create(
@@ -87,8 +89,7 @@ InspectorBrowserDebuggerAgent::InspectorBrowserDebuggerAgent(
       m_inspectorState(inspectorState),
       m_domAgent(domAgent),
       m_debuggerAgent(debuggerAgent),
-      m_inspectorAgent(inspectorAgent),
-      m_hasXHRBreakpointWithEmptyURL(false) {
+      m_inspectorAgent(inspectorAgent) {
   m_debuggerAgent->setListener(this);
 }
 
@@ -135,8 +136,6 @@ void InspectorBrowserDebuggerAgent::setAllBrowserBreakpoints(
 
 void InspectorBrowserDebuggerAgent::inspectedURLChanged(const String& url) {
   m_eventListenerBreakpoints.clear();
-  m_XHRBreakpoints.clear();
-  m_hasXHRBreakpointWithEmptyURL = false;
 
   RefPtr<InspectorObject> allBreakpoints = m_inspectorState->getObject(
       BrowserDebuggerAgentState::browserBreakpoints);
@@ -169,13 +168,6 @@ void InspectorBrowserDebuggerAgent::restoreStickyBreakpoint(
     if (!condition->getString("eventName", &eventName))
       return;
     setEventListenerBreakpoint(&error, eventName);
-  } else if (type == xhrNativeBreakpointType) {
-    if (!enabled)
-      return;
-    String url;
-    if (!condition->getString("url", &url))
-      return;
-    setXHRBreakpoint(&error, url);
   }
 }
 
@@ -398,18 +390,32 @@ void InspectorBrowserDebuggerAgent::pauseOnNativeEventIfNeeded(
 
 void InspectorBrowserDebuggerAgent::setXHRBreakpoint(ErrorString*,
                                                      const String& url) {
-  if (url.isEmpty())
-    m_hasXHRBreakpointWithEmptyURL = true;
-  else
-    m_XHRBreakpoints.add(url);
+  if (url.isEmpty()) {
+    m_inspectorState->setBoolean(BrowserDebuggerAgentState::pauseOnAllXHRs,
+                                 true);
+    return;
+  }
+
+  RefPtr<InspectorObject> xhrBreakpoints =
+      m_inspectorState->getObject(BrowserDebuggerAgentState::xhrBreakpoints);
+  xhrBreakpoints->setBoolean(url, true);
+  m_inspectorState->setObject(BrowserDebuggerAgentState::xhrBreakpoints,
+                              xhrBreakpoints);
 }
 
 void InspectorBrowserDebuggerAgent::removeXHRBreakpoint(ErrorString*,
                                                         const String& url) {
-  if (url.isEmpty())
-    m_hasXHRBreakpointWithEmptyURL = false;
-  else
-    m_XHRBreakpoints.remove(url);
+  if (url.isEmpty()) {
+    m_inspectorState->setBoolean(BrowserDebuggerAgentState::pauseOnAllXHRs,
+                                 false);
+    return;
+  }
+
+  RefPtr<InspectorObject> xhrBreakpoints =
+      m_inspectorState->getObject(BrowserDebuggerAgentState::xhrBreakpoints);
+  xhrBreakpoints->remove(url);
+  m_inspectorState->setObject(BrowserDebuggerAgentState::xhrBreakpoints,
+                              xhrBreakpoints);
 }
 
 void InspectorBrowserDebuggerAgent::willSendXMLHttpRequest(const String& url) {
@@ -418,13 +424,15 @@ void InspectorBrowserDebuggerAgent::willSendXMLHttpRequest(const String& url) {
     return;
 
   String breakpointURL;
-  if (m_hasXHRBreakpointWithEmptyURL)
+  if (m_inspectorState->getBoolean(BrowserDebuggerAgentState::pauseOnAllXHRs))
     breakpointURL = "";
   else {
-    for (HashSet<String>::iterator it = m_XHRBreakpoints.begin();
-         it != m_XHRBreakpoints.end(); ++it) {
-      if (url.contains(*it)) {
-        breakpointURL = *it;
+    RefPtr<InspectorObject> xhrBreakpoints =
+        m_inspectorState->getObject(BrowserDebuggerAgentState::xhrBreakpoints);
+    for (InspectorObject::iterator it = xhrBreakpoints->begin();
+         it != xhrBreakpoints->end(); ++it) {
+      if (url.contains(it->first)) {
+        breakpointURL = it->first;
         break;
       }
     }
@@ -444,8 +452,6 @@ void InspectorBrowserDebuggerAgent::willSendXMLHttpRequest(const String& url) {
 void InspectorBrowserDebuggerAgent::clear() {
   m_domBreakpoints.clear();
   m_eventListenerBreakpoints.clear();
-  m_XHRBreakpoints.clear();
-  m_hasXHRBreakpointWithEmptyURL = false;
 }
 
 }  // namespace WebCore
