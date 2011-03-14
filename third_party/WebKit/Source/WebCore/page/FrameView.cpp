@@ -941,8 +941,8 @@ void FrameView::layout(bool allowSubtree) {
   beginDeferredRepaints();
   IntPoint cachedOffset;
   layer->updateLayerPositions(
-      (m_doFullRepaint ? RenderLayer::DoFullRepaint : 0) |
-          RenderLayer::CheckForRepaint | RenderLayer::IsCompositingUpdateRoot |
+      (m_doFullRepaint ? 0 : RenderLayer::CheckForRepaint) |
+          RenderLayer::IsCompositingUpdateRoot |
           RenderLayer::UpdateCompositingLayers,
       subtree ? 0 : &cachedOffset);
   endDeferredRepaints();

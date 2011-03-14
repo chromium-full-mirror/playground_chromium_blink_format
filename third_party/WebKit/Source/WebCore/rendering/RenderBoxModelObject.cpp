@@ -366,8 +366,10 @@ void RenderBoxModelObject::styleDidChange(StyleDifference diff,
       m_layer = new (renderArena()) RenderLayer(this);
       setHasLayer(true);
       m_layer->insertOnlyThisLayer();
-      if (parent() && !needsLayout() && containingBlock())
+      if (parent() && !needsLayout() && containingBlock()) {
+        m_layer->setNeedsFullRepaint();
         m_layer->updateLayerPositions();
+      }
     }
   } else if (layer() && layer()->parent()) {
     setHasTransform(false);  // Either a transform wasn't specified or the
