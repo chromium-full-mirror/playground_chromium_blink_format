@@ -87,8 +87,9 @@ OpaqueJSClass::OpaqueJSClass(const JSClassDefinition* definition,
                                                        staticValue->setProperty,
                                                        staticValue->attributes);
         StringImpl* impl = valueName.impl();
-        impl->ref();
-        m_staticValues->add(impl, entry);
+        StaticValueEntry* existingEntry = m_staticValues->get(impl);
+        m_staticValues->set(impl, entry);
+        delete existingEntry;
       }
       ++staticValue;
     }
@@ -103,8 +104,9 @@ OpaqueJSClass::OpaqueJSClass(const JSClassDefinition* definition,
         StaticFunctionEntry* entry = new StaticFunctionEntry(
             staticFunction->callAsFunction, staticFunction->attributes);
         StringImpl* impl = functionName.impl();
-        impl->ref();
-        m_staticFunctions->add(impl, entry);
+        StaticFunctionEntry* existingEntry = m_staticFunctions->get(impl);
+        m_staticFunctions->set(impl, entry);
+        delete existingEntry;
       }
       ++staticFunction;
     }
