@@ -605,6 +605,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void platformDragEnded();
 
+  static bool platformCanHandleRequest(const WebCore::ResourceRequest&);
+
   OwnPtr<WebCore::Page> m_page;
   RefPtr<WebFrame> m_mainFrame;
   RefPtr<InjectedBundleBackForwardList> m_backForwardList;
