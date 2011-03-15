@@ -401,6 +401,7 @@ static bool setSelectionToDragCaret(Frame* frame,
 
 bool DragController::dispatchTextInputEventFor(Frame* innerFrame,
                                                DragData* dragData) {
+  ASSERT(!m_page->dragCaretController()->isNone());
   VisibleSelection dragCaret(m_page->dragCaretController()->selection());
   String text = dragCaret.isContentRichlyEditable()
                     ? ""
@@ -426,7 +427,8 @@ bool DragController::concludeEditDrag(DragData* dragData) {
   Frame* innerFrame = element->ownerDocument()->frame();
   ASSERT(innerFrame);
 
-  if (!dispatchTextInputEventFor(innerFrame, dragData))
+  if (!m_page->dragCaretController()->isNone() &&
+      !dispatchTextInputEventFor(innerFrame, dragData))
     return true;
 
   if (dragData->containsColor()) {
