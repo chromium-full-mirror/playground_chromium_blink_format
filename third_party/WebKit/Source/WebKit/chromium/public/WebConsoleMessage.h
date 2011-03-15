@@ -43,7 +43,7 @@ struct WebConsoleMessage {
 
   WebConsoleMessage() : level(LevelLog) {}
   WebConsoleMessage(Level level, const WebString& text)
-      : level(LevelLog), text(text) {}
+      : level(level), text(text) {}
 };
 
 }  // namespace WebKit
