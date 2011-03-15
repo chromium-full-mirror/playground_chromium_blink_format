@@ -544,7 +544,7 @@ class WebFrame {
 
   // Returns a text representation of the render tree.  This method is used
   // to support layout tests.
-  virtual WebString renderTreeAsText(bool showDebugInfo = false) const = 0;
+  virtual WebString renderTreeAsText() const = 0;
 
   // Returns the counter value for the specified element.  This method is
   // used to support layout tests.
@@ -580,7 +580,7 @@ class WebFrame {
 
   // Dumps the layer tree, used by the accelerated compositor, in
   // text form. This is used only by layout tests.
-  virtual WebString layerTreeAsText(bool showDebugInfo = false) const = 0;
+  virtual WebString layerTreeAsText() const = 0;
 
  protected:
   ~WebFrame() {}

@@ -65,20 +65,13 @@ class DRTDevToolsClient;
 struct TestParams {
   bool dumpTree;
   bool dumpPixels;
-  bool debugRenderTree;
-  bool debugLayerTree;
   bool printSeparators;
   WebKit::WebURL testUrl;
   // Resultant image file name. Required only if the test_shell mode.
   std::string pixelFileName;
   std::string pixelHash;
 
-  TestParams()
-      : dumpTree(true),
-        dumpPixels(false),
-        debugRenderTree(false),
-        debugLayerTree(false),
-        printSeparators(false) {}
+  TestParams() : dumpTree(true), dumpPixels(false), printSeparators(false) {}
 };
 
 class TestShell {
