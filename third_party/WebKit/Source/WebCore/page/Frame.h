@@ -139,7 +139,7 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
 
   void injectUserScripts(UserScriptInjectionTime);
 
-  String layerTreeAsText() const;
+  String layerTreeAsText(bool showDebugInfo = false) const;
 
   // Unlike most accessors in this class, domWindow() always creates a new
   // DOMWindow if m_domWindow is null.
