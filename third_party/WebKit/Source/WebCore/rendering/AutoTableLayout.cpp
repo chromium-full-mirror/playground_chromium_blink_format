@@ -82,7 +82,7 @@ void AutoTableLayout::recalcColumn(int effCol) {
 
           Length cellLogicalWidth = cell->styleOrColLogicalWidth();
           // FIXME: What is this arbitrary value?
-          if (cellLogicalWidth.value() > 32760)
+          if (cellLogicalWidth.rawValue() > 32760)
             cellLogicalWidth.setValue(32760);
           if (cellLogicalWidth.isNegative())
             cellLogicalWidth.setValue(0);
@@ -111,8 +111,8 @@ void AutoTableLayout::recalcColumn(int effCol) {
               m_hasPercent = true;
               if (cellLogicalWidth.isPositive() &&
                   (!columnLayout.logicalWidth.isPercent() ||
-                   cellLogicalWidth.value() >
-                       columnLayout.logicalWidth.value()))
+                   cellLogicalWidth.rawValue() >
+                       columnLayout.logicalWidth.rawValue()))
                 columnLayout.logicalWidth = cellLogicalWidth;
               break;
             case Relative:
@@ -122,7 +122,7 @@ void AutoTableLayout::recalcColumn(int effCol) {
               if (cellLogicalWidth.isAuto() ||
                   (cellLogicalWidth.isRelative() &&
                    cellLogicalWidth.value() >
-                       columnLayout.logicalWidth.value()))
+                       columnLayout.logicalWidth.rawValue()))
                 columnLayout.logicalWidth = cellLogicalWidth;
             default:
               break;
@@ -248,21 +248,19 @@ void AutoTableLayout::computePreferredLogicalWidths(int& minWidth,
   // We substitute 0 percent by (epsilon / percentScaleFactor) percent in two
   // places below to avoid division by zero.
   // FIXME: Handle the 0% cases properly.
-  const float epsilon = 1 / 128.0;
+  const int epsilon = 1;
 
-  float remainingPercent = 100;
+  int remainingPercent = 100 * percentScaleFactor;
   for (size_t i = 0; i < m_layoutStruct.size(); ++i) {
     minWidth += m_layoutStruct[i].effectiveMinLogicalWidth;
     maxWidth += m_layoutStruct[i].effectiveMaxLogicalWidth;
     if (scaleColumns) {
       if (m_layoutStruct[i].effectiveLogicalWidth.isPercent()) {
-        float percent =
-            min(static_cast<float>(
-                    m_layoutStruct[i].effectiveLogicalWidth.percent()),
-                remainingPercent);
+        int percent = min(m_layoutStruct[i].effectiveLogicalWidth.rawValue(),
+                          remainingPercent);
         float logicalWidth =
             static_cast<float>(m_layoutStruct[i].effectiveMaxLogicalWidth) *
-            100 / max(percent, epsilon);
+            100 * percentScaleFactor / max(percent, epsilon);
         maxPercent = max(logicalWidth, maxPercent);
         remainingPercent -= percent;
       } else
@@ -271,7 +269,8 @@ void AutoTableLayout::computePreferredLogicalWidths(int& minWidth,
   }
 
   if (scaleColumns) {
-    maxNonPercent = maxNonPercent * 100 / max(remainingPercent, epsilon);
+    maxNonPercent = maxNonPercent * 100 * percentScaleFactor /
+                    max(remainingPercent, epsilon);
     maxWidth =
         max(maxWidth, static_cast<int>(min(maxNonPercent, INT_MAX / 2.0f)));
     maxWidth = max(maxWidth, static_cast<int>(min(maxPercent, INT_MAX / 2.0f)));
@@ -289,10 +288,6 @@ void AutoTableLayout::computePreferredLogicalWidths(int& minWidth,
     minWidth = max(minWidth, tableLogicalWidth.value());
     maxWidth = minWidth;
   }
-
-  // if there was no remaining percent, maxWidth is invalid.
-  if (!remainingPercent && maxNonPercent)
-    maxWidth = intMaxForLength;
 }
 
 /*
@@ -331,7 +326,7 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
         cell->minPreferredLogicalWidth() + spacingInRowDirection;
     float cellMaxLogicalWidth =
         cell->maxPreferredLogicalWidth() + spacingInRowDirection;
-    float totalPercent = 0;
+    int totalPercent = 0;
     int spanMinLogicalWidth = 0;
     float spanMaxLogicalWidth = 0;
     bool allColsArePercent = true;
@@ -343,7 +338,7 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
       Layout& columnLayout = m_layoutStruct[lastCol];
       switch (columnLayout.logicalWidth.type()) {
         case Percent:
-          totalPercent += columnLayout.logicalWidth.percent();
+          totalPercent += columnLayout.logicalWidth.rawValue();
           allColsAreFixed = false;
           break;
         case Fixed:
@@ -373,7 +368,7 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
             columnLayout.effectiveLogicalWidth = Length();
             allColsArePercent = false;
           } else
-            totalPercent += columnLayout.effectiveLogicalWidth.percent();
+            totalPercent += columnLayout.effectiveLogicalWidth.rawValue();
           allColsAreFixed = false;
       }
       if (!columnLayout.emptyCellsOnly)
@@ -388,18 +383,18 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
 
     // adjust table max width if needed
     if (cellLogicalWidth.isPercent()) {
-      if (totalPercent > cellLogicalWidth.percent() || allColsArePercent) {
+      if (totalPercent > cellLogicalWidth.rawValue() || allColsArePercent) {
         // can't satify this condition, treat as variable
         cellLogicalWidth = Length();
       } else {
-        maxLogicalWidth = max(
-            maxLogicalWidth,
-            static_cast<float>(max(spanMaxLogicalWidth, cellMaxLogicalWidth) *
-                               100 / cellLogicalWidth.percent()));
+        maxLogicalWidth =
+            max(maxLogicalWidth, max(spanMaxLogicalWidth, cellMaxLogicalWidth) *
+                                     100 * percentScaleFactor /
+                                     cellLogicalWidth.rawValue());
 
         // all non percent columns in the span get percent values to sum up
         // correctly.
-        float percentMissing = cellLogicalWidth.percent() - totalPercent;
+        int percentMissing = cellLogicalWidth.rawValue() - totalPercent;
         float totalWidth = 0;
         for (unsigned pos = effCol; pos < lastCol; ++pos) {
           if (!m_layoutStruct[pos].effectiveLogicalWidth.isPercent())
@@ -408,10 +403,11 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
 
         for (unsigned pos = effCol; pos < lastCol && totalWidth > 0; ++pos) {
           if (!m_layoutStruct[pos].effectiveLogicalWidth.isPercent()) {
-            float percent = percentMissing *
-                            static_cast<float>(
-                                m_layoutStruct[pos].effectiveMaxLogicalWidth) /
-                            totalWidth;
+            int percent = static_cast<int>(
+                percentMissing *
+                static_cast<float>(
+                    m_layoutStruct[pos].effectiveMaxLogicalWidth) /
+                totalWidth);
             totalWidth -= m_layoutStruct[pos].effectiveMaxLogicalWidth;
             percentMissing -= percent;
             if (percent > 0)
@@ -571,7 +567,7 @@ void AutoTableLayout::layout() {
   int numFixed = 0;
   float totalAuto = 0;
   float totalFixed = 0;
-  float totalPercent = 0;
+  int totalPercent = 0;
   int allocAuto = 0;
   unsigned numAutoEmptyCellsOnly = 0;
 
@@ -584,7 +580,7 @@ void AutoTableLayout::layout() {
     switch (logicalWidth.type()) {
       case Percent:
         havePercent = true;
-        totalPercent += logicalWidth.percent();
+        totalPercent += logicalWidth.rawValue();
         break;
       case Relative:
         totalRelative += logicalWidth.value();
@@ -620,9 +616,11 @@ void AutoTableLayout::layout() {
         m_layoutStruct[i].computedLogicalWidth = cellLogicalWidth;
       }
     }
-    if (totalPercent > 100) {
+    if (totalPercent > 100 * percentScaleFactor) {
       // remove overallocated space from the last columns
-      int excess = tableLogicalWidth * (totalPercent - 100) / 100;
+      int excess = tableLogicalWidth *
+                   (totalPercent - 100 * percentScaleFactor) /
+                   (100 * percentScaleFactor);
       for (int i = nEffCols - 1; i >= 0; --i) {
         if (m_layoutStruct[i].effectiveLogicalWidth.isPercent()) {
           int cellLogicalWidth = m_layoutStruct[i].computedLogicalWidth;
@@ -703,14 +701,15 @@ void AutoTableLayout::layout() {
   }
 
   // spread over percent colums
-  if (available > 0 && m_hasPercent && totalPercent < 100) {
+  if (available > 0 && m_hasPercent &&
+      totalPercent < 100 * percentScaleFactor) {
     for (size_t i = 0; i < nEffCols; ++i) {
       Length& logicalWidth = m_layoutStruct[i].effectiveLogicalWidth;
       if (logicalWidth.isPercent()) {
         int cellLogicalWidth =
-            available * logicalWidth.percent() / totalPercent;
+            available * logicalWidth.rawValue() / totalPercent;
         available -= cellLogicalWidth;
-        totalPercent -= logicalWidth.percent();
+        totalPercent -= logicalWidth.rawValue();
         m_layoutStruct[i].computedLogicalWidth += cellLogicalWidth;
         if (!available || !totalPercent)
           break;
