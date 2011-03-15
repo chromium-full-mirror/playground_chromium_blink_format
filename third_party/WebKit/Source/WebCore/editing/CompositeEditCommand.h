@@ -52,7 +52,7 @@ class CompositeEditCommand : public EditCommand {
   // sugary-sweet convenience functions to help create and apply edit commands
   // in composite commands
   //
-  void appendNode(PassRefPtr<Node>, PassRefPtr<Element> parent);
+  void appendNode(PassRefPtr<Node>, PassRefPtr<ContainerNode> parent);
   void applyCommandToComposite(PassRefPtr<EditCommand>);
   void applyStyle(const EditingStyle*, EditAction = EditActionChangeAttributes);
   void applyStyle(const EditingStyle*,
