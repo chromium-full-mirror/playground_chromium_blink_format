@@ -71,6 +71,7 @@ struct ByteTerm {
     TypeParentheticalAssertionBegin,
     TypeParentheticalAssertionEnd,
     TypeCheckInput,
+    TypeUncheckInput,
   } type;
   union {
     struct {
@@ -201,6 +202,12 @@ struct ByteTerm {
 
   static ByteTerm CheckInput(unsigned count) {
     ByteTerm term(TypeCheckInput);
+    term.checkInputCount = count;
+    return term;
+  }
+
+  static ByteTerm UncheckInput(unsigned count) {
+    ByteTerm term(TypeUncheckInput);
     term.checkInputCount = count;
     return term;
   }

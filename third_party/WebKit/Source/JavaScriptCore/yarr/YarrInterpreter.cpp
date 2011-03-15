@@ -1317,6 +1317,10 @@ class Interpreter {
         if (input.checkInput(currentTerm().checkInputCount))
           MATCH_NEXT();
         BACKTRACK();
+
+      case ByteTerm::TypeUncheckInput:
+        input.uncheckInput(currentTerm().checkInputCount);
+        MATCH_NEXT();
     }
 
     // We should never fall-through to here.
@@ -1440,6 +1444,10 @@ class Interpreter {
       case ByteTerm::TypeCheckInput:
         input.uncheckInput(currentTerm().checkInputCount);
         BACKTRACK();
+
+      case ByteTerm::TypeUncheckInput:
+        input.checkInput(currentTerm().checkInputCount);
+        BACKTRACK();
     }
 
     ASSERT_NOT_REACHED();
@@ -1539,6 +1547,10 @@ class ByteCompiler {
 
   void checkInput(unsigned count) {
     m_bodyDisjunction->terms.append(ByteTerm::CheckInput(count));
+  }
+
+  void uncheckInput(unsigned count) {
+    m_bodyDisjunction->terms.append(ByteTerm::UncheckInput(count));
   }
 
   void assertionBOL(int inputPosition) {
@@ -2073,6 +2085,14 @@ class ByteCompiler {
                    static_cast<unsigned>(term.inputPosition));
             int positiveInputOffset =
                 currentCountAlreadyChecked - term.inputPosition;
+            int uncheckAmount = positiveInputOffset -
+                                term.parentheses.disjunction->m_minimumSize;
+
+            if (uncheckAmount > 0) {
+              uncheckInput(uncheckAmount);
+              currentCountAlreadyChecked -= uncheckAmount;
+            } else
+              uncheckAmount = 0;
 
             atomParentheticalAssertionBegin(term.parentheses.subpatternId,
                                             term.invert(), term.frameLocation,
@@ -2082,6 +2102,10 @@ class ByteCompiler {
                             true);
             atomParentheticalAssertionEnd(
                 0, term.frameLocation, term.quantityCount, term.quantityType);
+            if (uncheckAmount) {
+              checkInput(uncheckAmount);
+              currentCountAlreadyChecked += uncheckAmount;
+            }
             break;
           }
         }
