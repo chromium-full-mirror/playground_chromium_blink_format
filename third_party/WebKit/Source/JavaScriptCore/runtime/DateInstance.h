@@ -57,10 +57,6 @@ class DateInstance : public JSWrapperObject {
                              AnonymousSlotCount, &s_info);
   }
 
- protected:
-  static const unsigned StructureFlags =
-      OverridesMarkChildren | JSWrapperObject::StructureFlags;
-
  private:
   const GregorianDateTime* calculateGregorianDateTime(ExecState*) const;
   const GregorianDateTime* calculateGregorianDateTimeUTC(ExecState*) const;

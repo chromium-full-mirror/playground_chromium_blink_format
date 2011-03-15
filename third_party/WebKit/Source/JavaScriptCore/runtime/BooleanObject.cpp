@@ -29,9 +29,9 @@ ASSERT_CLASS_FITS_IN_CELL(BooleanObject);
 const ClassInfo BooleanObject::s_info = {"Boolean", &JSWrapperObject::s_info, 0,
                                          0};
 
-BooleanObject::BooleanObject(JSGlobalData& globalData,
+BooleanObject::BooleanObject(JSGlobalData&,
                              NonNullPassRefPtr<Structure> structure)
-    : JSWrapperObject(globalData, structure) {
+    : JSWrapperObject(structure) {
   ASSERT(inherits(&s_info));
 }
 
