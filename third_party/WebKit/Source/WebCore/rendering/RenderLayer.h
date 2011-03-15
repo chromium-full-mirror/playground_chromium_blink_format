@@ -649,6 +649,7 @@ class RenderLayer : public ScrollableArea {
   virtual IntSize contentsSize() const;
   virtual int visibleHeight() const;
   virtual int visibleWidth() const;
+  virtual bool shouldSuspendScrollAnimations() const;
 
   // NOTE: This should only be called by the overriden setScrollOffset from
   // ScrollableArea.

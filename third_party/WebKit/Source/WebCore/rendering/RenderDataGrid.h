@@ -86,6 +86,7 @@ class RenderDataGrid : public RenderBlock, private ScrollableArea {
                                                         const IntPoint&) const;
   virtual IntPoint convertFromContainingViewToScrollbar(const Scrollbar*,
                                                         const IntPoint&) const;
+  virtual bool shouldSuspendScrollAnimations() const;
 
   RefPtr<Scrollbar> m_vBar;
 };

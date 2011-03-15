@@ -312,6 +312,8 @@ class FrameView : public ScrollView {
     return m_isRestoringFromBackForward;
   }
 
+  virtual bool shouldSuspendScrollAnimations() const;
+
  protected:
   virtual bool scrollContentsFastPath(const IntSize& scrollDelta,
                                       const IntRect& rectToScroll,

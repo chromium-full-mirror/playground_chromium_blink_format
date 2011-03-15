@@ -256,6 +256,13 @@ IntPoint RenderDataGrid::convertFromContainingViewToScrollbar(
   point.move(-scrollbarLeft, -scrollbarTop);
   return point;
 }
+
+bool RenderDataGrid::shouldSuspendScrollAnimations() const {
+  RenderView* view = this->view();
+  if (!view)
+    return true;
+  return view->frameView()->shouldSuspendScrollAnimations();
+}
 }
 
 #endif

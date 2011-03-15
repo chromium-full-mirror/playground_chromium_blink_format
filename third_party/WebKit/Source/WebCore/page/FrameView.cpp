@@ -2065,6 +2065,10 @@ void FrameView::didCompleteRubberBand(const IntSize& initialOverhang) const {
       initialOverhang);
 }
 
+bool FrameView::shouldSuspendScrollAnimations() const {
+  return m_frame->loader()->state() != FrameStateComplete;
+}
+
 #if ENABLE(DASHBOARD_SUPPORT)
 void FrameView::updateDashboardRegions() {
   Document* document = m_frame->document();

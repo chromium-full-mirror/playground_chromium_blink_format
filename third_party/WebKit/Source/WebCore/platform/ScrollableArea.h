@@ -150,6 +150,7 @@ class ScrollableArea {
   virtual void didCompleteRubberBand(const IntSize&) const {
     ASSERT_NOT_REACHED();
   }
+  virtual bool shouldSuspendScrollAnimations() const { return true; }
 
  private:
   // NOTE: Only called from the ScrollAnimator.
