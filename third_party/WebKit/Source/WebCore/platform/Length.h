@@ -1,6 +1,7 @@
 /*
     Copyright (C) 1999 Lars Knoll (knoll@kde.org)
     Copyright (C) 2006, 2008 Apple Inc. All rights reserved.
+    Copyright (C) 2011 Rik Cabanier (cabanier@adobe.com)
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Library General Public
@@ -30,7 +31,6 @@
 namespace WebCore {
 
 const int undefinedLength = -1;
-const int percentScaleFactor = 128;
 const int intMaxForLength = 0x7ffffff;         // max value for a 28-bit int
 const int intMinForLength = (-0x7ffffff - 1);  // min value for a 28-bit int
 
@@ -46,18 +46,11 @@ struct Length {
       : m_intValue(0), m_quirk(false), m_type(t), m_isFloat(false) {}
 
   Length(int v, LengthType t, bool q = false)
-      : m_intValue(v), m_quirk(q), m_type(t), m_isFloat(false) {
-    ASSERT(t != Percent);
-  }
+      : m_intValue(v), m_quirk(q), m_type(t), m_isFloat(false) {}
 
   Length(double v, LengthType t, bool q = false)
-      : m_quirk(q), m_type(t), m_isFloat(false) {
-    if (m_type == Percent)
-      m_intValue = static_cast<int>(v * percentScaleFactor);
-    else {
-      m_isFloat = true;
-      m_floatValue = static_cast<float>(v);
-    }
+      : m_quirk(q), m_type(t), m_isFloat(true) {
+    m_floatValue = static_cast<float>(v);
   }
 
   bool operator==(const Length& o) const {
@@ -69,31 +62,33 @@ struct Length {
            (m_quirk != o.m_quirk);
   }
 
-  int value() const {
-    ASSERT(type() != Percent);
-    return rawValue();
+  const Length& operator*=(double v) {
+    if (m_isFloat)
+      m_floatValue *= v;
+    else
+      m_intValue *= v;
+
+    return *this;
   }
 
-  int rawValue() const { return getIntValue(); }
+  int value() const { return getIntValue(); }
 
   double percent() const {
     ASSERT(type() == Percent);
-    return static_cast<double>(rawValue()) / percentScaleFactor;
+    return static_cast<double>(getFloatValue());
   }
 
   LengthType type() const { return static_cast<LengthType>(m_type); }
   bool quirk() const { return m_quirk; }
 
   void setValue(LengthType t, int value) {
+    ASSERT(type() != Percent);
     m_type = t;
     m_intValue = value;
     m_isFloat = false;
   }
 
-  void setValue(int value) {
-    ASSERT(!value || type() != Percent);
-    setValue(Fixed, value);
-  }
+  void setValue(int value) { setValue(Fixed, value); }
 
   void setValue(LengthType t, double value) {
     m_type = t;
@@ -111,7 +106,7 @@ struct Length {
       case Percent:
         if (roundPercentages)
           return static_cast<int>(round(maxValue * percent() / 100.0));
-        return maxValue * rawValue() / (100 * percentScaleFactor);
+        return static_cast<int>(maxValue * percent() / 100.0);
       case Auto:
         return maxValue;
       default:
@@ -126,7 +121,7 @@ struct Length {
       case Percent:
         if (roundPercentages)
           return static_cast<int>(round(maxValue * percent() / 100.0));
-        return maxValue * rawValue() / (100 * percentScaleFactor);
+        return static_cast<int>(maxValue * percent() / 100.0);
       case Auto:
       default:
         return 0;
@@ -146,10 +141,15 @@ struct Length {
     }
   }
 
-  bool isUndefined() const { return rawValue() == undefinedLength; }
-  bool isZero() const { return !getIntValue(); }
-  bool isPositive() const { return rawValue() > 0; }
-  bool isNegative() const { return rawValue() < 0; }
+  bool isUndefined() const { return value() == undefinedLength; }
+  bool isZero() const {
+    if (m_isFloat)
+      return !m_floatValue;
+
+    return !m_intValue;
+  }
+  bool isPositive() const { return getFloatValue() > 0; }
+  bool isNegative() const { return getFloatValue() < 0; }
 
   bool isAuto() const { return type() == Auto; }
   bool isRelative() const { return type() == Relative; }
