@@ -727,7 +727,7 @@ void GraphicsContext::fillRect(const FloatRect& rect) {
     applyFillPattern();
 
   bool drawOwnShadow =
-      hasBlurredShadow(m_state) &&
+      !isAcceleratedContext() && hasBlurredShadow(m_state) &&
       !m_state.shadowsIgnoreTransforms;  // Don't use ShadowBlur for canvas yet.
   if (drawOwnShadow) {
     float shadowBlur = m_state.shadowsUseLegacyRadius
@@ -762,7 +762,7 @@ void GraphicsContext::fillRect(const FloatRect& rect,
     setCGFillColor(context, color, colorSpace);
 
   bool drawOwnShadow =
-      hasBlurredShadow(m_state) &&
+      !isAcceleratedContext() && hasBlurredShadow(m_state) &&
       !m_state.shadowsIgnoreTransforms;  // Don't use ShadowBlur for canvas yet.
   if (drawOwnShadow) {
     float shadowBlur = m_state.shadowsUseLegacyRadius
@@ -807,7 +807,7 @@ void GraphicsContext::fillRoundedRect(const IntRect& rect,
   path.addRoundedRect(rect, topLeft, topRight, bottomLeft, bottomRight);
 
   bool drawOwnShadow =
-      hasBlurredShadow(m_state) &&
+      !isAcceleratedContext() && hasBlurredShadow(m_state) &&
       !m_state.shadowsIgnoreTransforms;  // Don't use ShadowBlur for canvas yet.
   if (drawOwnShadow) {
     float shadowBlur = m_state.shadowsUseLegacyRadius
@@ -865,8 +865,8 @@ void GraphicsContext::fillRectWithRoundedHole(
 
   // fillRectWithRoundedHole() assumes that the edges of rect are clipped out,
   // so we only care about shadows cast around inside the hole.
-  bool drawOwnShadow =
-      hasBlurredShadow(m_state) && !m_state.shadowsIgnoreTransforms;
+  bool drawOwnShadow = !isAcceleratedContext() && hasBlurredShadow(m_state) &&
+                       !m_state.shadowsIgnoreTransforms;
   if (drawOwnShadow) {
     float shadowBlur = m_state.shadowsUseLegacyRadius
                            ? radiusToLegacyRadius(m_state.shadowBlur)
@@ -1429,12 +1429,26 @@ void GraphicsContext::setAllowsFontSmoothing(bool allowsFontSmoothing) {
 #endif
 }
 
-void GraphicsContext::setIsCALayerContext(bool) {
-  m_data->m_isCALayerContext = true;
+void GraphicsContext::setIsCALayerContext(bool isLayerContext) {
+  if (isLayerContext)
+    m_data->m_contextFlags |= IsLayerCGContext;
+  else
+    m_data->m_contextFlags &= ~IsLayerCGContext;
 }
 
 bool GraphicsContext::isCALayerContext() const {
-  return m_data->m_isCALayerContext;
+  return m_data->m_contextFlags & IsLayerCGContext;
+}
+
+void GraphicsContext::setIsAcceleratedContext(bool isAccelerated) {
+  if (isAccelerated)
+    m_data->m_contextFlags |= IsAcceleratedCGContext;
+  else
+    m_data->m_contextFlags &= ~IsAcceleratedCGContext;
+}
+
+bool GraphicsContext::isAcceleratedContext() const {
+  return m_data->m_contextFlags & IsAcceleratedCGContext;
 }
 
 void GraphicsContext::setPlatformTextDrawingMode(TextDrawingModeFlags mode) {

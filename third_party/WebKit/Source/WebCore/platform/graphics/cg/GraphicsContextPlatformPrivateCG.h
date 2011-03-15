@@ -31,10 +31,17 @@
 
 namespace WebCore {
 
+enum GraphicsContextCGFlag {
+  IsLayerCGContext = 1 << 0,
+  IsAcceleratedCGContext = 1 << 1
+};
+
+typedef unsigned GraphicsContextCGFlags;
+
 class GraphicsContextPlatformPrivate {
  public:
   GraphicsContextPlatformPrivate(CGContextRef cgContext,
-                                 bool isLayerContext = false)
+                                 GraphicsContextCGFlags flags = 0)
       : m_cgContext(cgContext)
 #if PLATFORM(WIN)
         ,
@@ -44,7 +51,7 @@ class GraphicsContextPlatformPrivate {
 #endif
         ,
         m_userToDeviceTransformKnownToBeIdentity(false),
-        m_isCALayerContext(isLayerContext) {
+        m_contextFlags(flags) {
   }
 
   ~GraphicsContextPlatformPrivate() {}
@@ -88,7 +95,7 @@ class GraphicsContextPlatformPrivate {
 
   RetainPtr<CGContextRef> m_cgContext;
   bool m_userToDeviceTransformKnownToBeIdentity;
-  bool m_isCALayerContext;
+  GraphicsContextCGFlags m_contextFlags;
 };
 }
 
