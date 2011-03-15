@@ -40,7 +40,7 @@ namespace WebCore {
 using namespace XPath;
 
 XPathResult::XPathResult(Document* document, const Value& value)
-    : m_value(value) {
+    : m_value(value), m_nodeSetPosition(0), m_domTreeVersion(0) {
   switch (m_value.type()) {
     case Value::BooleanValue:
       m_resultType = BOOLEAN_TYPE;

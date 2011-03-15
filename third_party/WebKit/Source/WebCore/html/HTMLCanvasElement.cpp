@@ -81,6 +81,7 @@ HTMLCanvasElement::HTMLCanvasElement(const QualifiedName& tagName,
                                      Document* document)
     : HTMLElement(tagName, document),
       m_size(DefaultWidth, DefaultHeight),
+      m_rendererIsCanvas(false),
       m_ignoreReset(false),
       m_pageScaleFactor(document->frame()
                             ? document->frame()->page()->chrome()->scaleFactor()
