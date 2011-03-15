@@ -124,7 +124,7 @@ CFStringRef SocketStreamHandle::copyPACExecutionDescription(void*) {
 struct MainThreadPACCallbackInfo {
   MainThreadPACCallbackInfo(SocketStreamHandle* handle, CFArrayRef proxyList)
       : handle(handle), proxyList(proxyList) {}
-  SocketStreamHandle* handle;
+  RefPtr<SocketStreamHandle> handle;
   CFArrayRef proxyList;
 };
 
@@ -518,7 +518,7 @@ struct MainThreadEventCallbackInfo {
                               SocketStreamHandle* handle)
       : type(type), handle(handle) {}
   CFStreamEventType type;
-  SocketStreamHandle* handle;
+  RefPtr<SocketStreamHandle> handle;
 };
 
 void SocketStreamHandle::readStreamCallback(CFReadStreamRef stream,

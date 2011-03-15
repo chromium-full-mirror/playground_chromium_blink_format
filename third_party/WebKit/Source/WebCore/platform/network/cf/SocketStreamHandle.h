@@ -44,7 +44,7 @@ class AuthenticationChallenge;
 class Credential;
 class SocketStreamHandleClient;
 
-class SocketStreamHandle : public RefCounted<SocketStreamHandle>,
+class SocketStreamHandle : public ThreadSafeShared<SocketStreamHandle>,
                            public SocketStreamHandleBase,
                            public AuthenticationClient {
  public:
@@ -56,8 +56,8 @@ class SocketStreamHandle : public RefCounted<SocketStreamHandle>,
 
   virtual ~SocketStreamHandle();
 
-  using RefCounted<SocketStreamHandle>::ref;
-  using RefCounted<SocketStreamHandle>::deref;
+  using ThreadSafeShared<SocketStreamHandle>::ref;
+  using ThreadSafeShared<SocketStreamHandle>::deref;
 
  private:
   virtual int platformSend(const char* data, int length);
