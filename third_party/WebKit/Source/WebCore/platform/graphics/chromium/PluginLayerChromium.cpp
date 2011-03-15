@@ -42,7 +42,7 @@ PassRefPtr<PluginLayerChromium> PluginLayerChromium::create(
 }
 
 PluginLayerChromium::PluginLayerChromium(GraphicsLayerChromium* owner)
-    : LayerChromium(owner) {}
+    : LayerChromium(owner), m_textureId(0) {}
 
 void PluginLayerChromium::setTextureId(unsigned id) {
   m_textureId = id;
