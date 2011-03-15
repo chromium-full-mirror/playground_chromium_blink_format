@@ -32,7 +32,7 @@
 #include "EventTarget.h"
 #include "ExceptionCode.h"
 #include "IDBDatabaseBackendInterface.h"
-#include "IDBDatabaseCallbacks.h"
+#include "IDBDatabaseCallbacksImpl.h"
 #include "IDBObjectStore.h"
 #include "IDBTransaction.h"
 #include "OptionsObject.h"
@@ -47,7 +47,7 @@ namespace WebCore {
 class IDBVersionChangeRequest;
 class ScriptExecutionContext;
 
-class IDBDatabase : public IDBDatabaseCallbacks,
+class IDBDatabase : public RefCounted<IDBDatabase>,
                     public EventTarget,
                     public ActiveDOMObject {
  public:
@@ -115,8 +115,8 @@ class IDBDatabase : public IDBDatabaseCallbacks,
   }
   virtual bool dispatchEvent(PassRefPtr<Event>);
 
-  using RefCounted<IDBDatabaseCallbacks>::ref;
-  using RefCounted<IDBDatabaseCallbacks>::deref;
+  using RefCounted<IDBDatabase>::ref;
+  using RefCounted<IDBDatabase>::deref;
 
  private:
   IDBDatabase(ScriptExecutionContext*, PassRefPtr<IDBDatabaseBackendInterface>);
@@ -138,6 +138,8 @@ class IDBDatabase : public IDBDatabaseCallbacks,
   // Keep track of the versionchange events waiting to be fired on this
   // database so that we can cancel them if the database closes.
   Vector<RefPtr<Event>> m_enqueuedEvents;
+
+  RefPtr<IDBDatabaseCallbacksImpl> m_databaseCallbacks;
 };
 
 }  // namespace WebCore
