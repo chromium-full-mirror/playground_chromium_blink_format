@@ -214,6 +214,7 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
   return 0;
 }
 
+#if ENABLE(JIT)
 static bool tryDFGCompile(JSGlobalData* globalData,
                           CodeBlock* codeBlock,
                           JITCode& jitCode,
@@ -243,6 +244,7 @@ static bool tryDFGCompile(JSGlobalData* globalData,
   return false;
 #endif
 }
+#endif
 
 void ProgramExecutable::markChildren(MarkStack& markStack) {
   ScriptExecutable::markChildren(markStack);
