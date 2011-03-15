@@ -335,7 +335,7 @@ bool SVGTextQuery::subStringLengthCallback(
     return false;
 
   SVGTextMetrics metrics = SVGTextMetrics::measureCharacterRange(
-      queryData->textRenderer, fragment.positionListOffset + startPosition,
+      queryData->textRenderer, fragment.characterOffset + startPosition,
       endPosition - startPosition);
   float fragmentLength =
       queryData->isVerticalText ? metrics.height() : metrics.width();
@@ -380,7 +380,7 @@ bool SVGTextQuery::startPositionOfCharacterCallback(
 
   if (startPosition) {
     SVGTextMetrics metrics = SVGTextMetrics::measureCharacterRange(
-        queryData->textRenderer, fragment.positionListOffset, startPosition);
+        queryData->textRenderer, fragment.characterOffset, startPosition);
     if (queryData->isVerticalText)
       data->startPosition.move(0, metrics.height());
     else
@@ -427,7 +427,7 @@ bool SVGTextQuery::endPositionOfCharacterCallback(
   data->endPosition = FloatPoint(fragment.x, fragment.y);
 
   SVGTextMetrics metrics = SVGTextMetrics::measureCharacterRange(
-      queryData->textRenderer, fragment.positionListOffset, startPosition + 1);
+      queryData->textRenderer, fragment.characterOffset, startPosition + 1);
   if (queryData->isVerticalText)
     data->endPosition.move(0, metrics.height());
   else
@@ -510,7 +510,7 @@ static inline void calculateGlyphBoundaries(SVGTextQuery::Data* queryData,
 
   if (startPosition) {
     SVGTextMetrics metrics = SVGTextMetrics::measureCharacterRange(
-        queryData->textRenderer, fragment.positionListOffset, startPosition);
+        queryData->textRenderer, fragment.characterOffset, startPosition);
     if (queryData->isVerticalText)
       extent.move(0, metrics.height());
     else
@@ -518,7 +518,7 @@ static inline void calculateGlyphBoundaries(SVGTextQuery::Data* queryData,
   }
 
   SVGTextMetrics metrics = SVGTextMetrics::measureCharacterRange(
-      queryData->textRenderer, fragment.positionListOffset + startPosition, 1);
+      queryData->textRenderer, fragment.characterOffset + startPosition, 1);
   extent.setSize(FloatSize(metrics.width(), metrics.height()));
 
   if (fragment.transform.isIdentity())

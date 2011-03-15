@@ -219,13 +219,32 @@ void SVGTextLayoutAttributesBuilder::propagateLayoutAttributes(
 
       unsigned valueListPosition = atCharacter;
       unsigned metricsLength = 1;
+      SVGTextMetrics lastMetrics = SVGTextMetrics::emptyMetrics();
+
       for (unsigned textPosition = 0; textPosition < textLength;
            textPosition += metricsLength) {
         const UChar& currentCharacter = characters[textPosition];
 
-        SVGTextMetrics metrics =
+        SVGTextMetrics startToCurrentMetrics =
+            SVGTextMetrics::measureCharacterRange(text, 0, textPosition + 1);
+        SVGTextMetrics currentMetrics =
             SVGTextMetrics::measureCharacterRange(text, textPosition, 1);
-        metricsLength = metrics.length();
+
+        // Frequent case for Arabic text: when measuring a single character the
+        // arabic isolated form is taken
+        // when rendering the glyph "in context" (with it's surrounding
+        // characters) it changes due to shaping.
+        // So whenever runWidthAdvance != currentMetrics.width(), we are
+        // processing a text run whose length is
+        // not equal to the sum of the individual lengths of the glyphs, when
+        // measuring them isolated.
+        float runWidthAdvance =
+            startToCurrentMetrics.width() - lastMetrics.width();
+        if (runWidthAdvance != currentMetrics.width())
+          currentMetrics.setWidth(runWidthAdvance);
+
+        lastMetrics = startToCurrentMetrics;
+        metricsLength = currentMetrics.length();
 
         if (!preserveWhiteSpace && characterIsSpace(currentCharacter) &&
             characterIsSpaceOrNull(lastCharacter)) {
@@ -234,7 +253,7 @@ void SVGTextLayoutAttributesBuilder::propagateLayoutAttributes(
           continue;
         }
 
-        assignLayoutAttributesForCharacter(attributes, metrics,
+        assignLayoutAttributesForCharacter(attributes, currentMetrics,
                                            valueListPosition);
 
         if (metricsLength > 1) {
@@ -251,6 +270,8 @@ void SVGTextLayoutAttributesBuilder::propagateLayoutAttributes(
               "\nDumping layout attributes for RenderSVGInlineText, "
               "renderer=%p, node=%p (atCharacter: %i)\n",
               text, text->node(), atCharacter);
+      fprintf(stderr, "BiDi properties: unicode-bidi=%i, block direction=%i\n",
+              text->style()->unicodeBidi(), text->style()->direction());
       attributes.dump();
 #endif
 

@@ -29,11 +29,18 @@ namespace WebCore {
 // can be rendered at once.
 struct SVGTextFragment {
   SVGTextFragment()
-      : positionListOffset(0), length(0), x(0), y(0), width(0), height(0) {}
+      : characterOffset(0),
+        metricsListOffset(0),
+        length(0),
+        x(0),
+        y(0),
+        width(0),
+        height(0) {}
 
   // The first rendered character starts at RenderSVGInlineText::characters() +
-  // positionListOffset.
-  unsigned positionListOffset;
+  // characterOffset.
+  unsigned characterOffset;
+  unsigned metricsListOffset;
   unsigned length;
 
   float x;

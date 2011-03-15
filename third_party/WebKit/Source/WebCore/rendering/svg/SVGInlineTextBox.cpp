@@ -76,7 +76,7 @@ int SVGInlineTextBox::offsetForPositionInFragment(
     textRun.setHorizontalGlyphStretch(
         narrowPrecisionToFloat(fragment.transform.xScale()));
 
-  return fragment.positionListOffset - start() +
+  return fragment.characterOffset - start() +
          textRenderer->scaledFont().offsetForPosition(
              textRun, position * scalingFactor, includePartialGlyphs);
 }
@@ -446,7 +446,7 @@ TextRun SVGInlineTextBox::constructTextRun(
   ASSERT(text);
 
   TextRun run(
-      text->characters() + fragment.positionListOffset, fragment.length,
+      text->characters() + fragment.characterOffset, fragment.length,
       false /* allowTabs */
       ,
       0 /* xPos, only relevant with allowTabs=true */
@@ -472,7 +472,7 @@ bool SVGInlineTextBox::mapStartEndPositionsIntoFragmentCoordinates(
   if (startPosition >= endPosition)
     return false;
 
-  int offset = static_cast<int>(fragment.positionListOffset) - start();
+  int offset = static_cast<int>(fragment.characterOffset) - start();
   int length = static_cast<int>(fragment.length);
 
   if (startPosition >= offset + length || endPosition <= offset)

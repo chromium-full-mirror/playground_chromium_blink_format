@@ -34,8 +34,6 @@ class SVGTextMetrics {
   static SVGTextMetrics measureCharacterRange(RenderSVGInlineText*,
                                               unsigned position,
                                               unsigned length);
-  static void measureAllCharactersIndividually(RenderSVGInlineText*,
-                                               Vector<SVGTextMetrics>&);
 
   bool operator==(const SVGTextMetrics&);
 
@@ -58,6 +56,10 @@ class SVGTextMetrics {
 
   // Only useful when measuring individual characters, to lookup ligatures.
   const Glyph& glyph() const { return m_glyph; }
+
+ private:
+  friend class SVGTextLayoutAttributesBuilder;
+  void setWidth(float width) { m_width = width; }
 
  private:
   SVGTextMetrics();
