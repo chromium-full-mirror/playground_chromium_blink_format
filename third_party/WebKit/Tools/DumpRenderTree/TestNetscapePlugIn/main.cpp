@@ -120,7 +120,9 @@ extern "C" NPError STDCALL NP_GetEntryPoints(NPPluginFuncs* pluginFuncs) {
   return NPERR_NO_ERROR;
 }
 
-extern "C" void STDCALL NP_Shutdown(void) {}
+extern "C" void STDCALL NP_Shutdown(void) {
+  PluginTest::NP_Shutdown();
+}
 
 static void executeScript(const PluginObject* obj, const char* script);
 

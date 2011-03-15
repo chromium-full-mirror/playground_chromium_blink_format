@@ -66,6 +66,8 @@ class PluginTest {
   static PluginTest* create(NPP, const std::string& identifier);
   virtual ~PluginTest();
 
+  static void NP_Shutdown();
+
   // NPP functions.
   virtual NPError NPP_New(NPMIMEType pluginType,
                           uint16_t mode,
@@ -90,6 +92,8 @@ class PluginTest {
   bool NPN_RemoveProperty(NPObject*, NPIdentifier propertyName);
 
   void executeScript(const char*);
+
+  void registerNPShutdownFunction(void (*)());
 
   template <typename TestClassTy>
   class Register {
