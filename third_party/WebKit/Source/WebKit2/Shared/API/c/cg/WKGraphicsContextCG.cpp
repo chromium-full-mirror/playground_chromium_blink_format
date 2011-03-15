@@ -23,7 +23,6 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-
 #include "config.h"
 #include "WKGraphicsContextCG.h"
 
@@ -32,7 +31,7 @@
 
 using namespace WebKit;
 
-CGContextRef WKGraphicsContextGetCGContext(WKGraphicsContextRef graphicsContextRef)
-{
-    return toImpl(graphicsContextRef)->platformContext();
+CGContextRef WKGraphicsContextGetCGContext(
+    WKGraphicsContextRef graphicsContextRef) {
+  return toImpl(graphicsContextRef)->platformContext();
 }
