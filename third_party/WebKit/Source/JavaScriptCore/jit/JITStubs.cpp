@@ -1007,22 +1007,22 @@ static NEVER_INLINE void throwStackOverflowError(
                             STUB_RETURN_ADDRESS);                       \
   } while (0)
 
-#define CHECK_FOR_EXCEPTION()                             \
-  do {                                                    \
-    if (UNLIKELY(stackFrame.globalData->exception.get())) \
-      VM_THROW_EXCEPTION();                               \
+#define CHECK_FOR_EXCEPTION()                       \
+  do {                                              \
+    if (UNLIKELY(stackFrame.globalData->exception)) \
+      VM_THROW_EXCEPTION();                         \
   } while (0)
-#define CHECK_FOR_EXCEPTION_AT_END()                      \
-  do {                                                    \
-    if (UNLIKELY(stackFrame.globalData->exception.get())) \
-      VM_THROW_EXCEPTION_AT_END();                        \
+#define CHECK_FOR_EXCEPTION_AT_END()                \
+  do {                                              \
+    if (UNLIKELY(stackFrame.globalData->exception)) \
+      VM_THROW_EXCEPTION_AT_END();                  \
   } while (0)
-#define CHECK_FOR_EXCEPTION_VOID()                          \
-  do {                                                      \
-    if (UNLIKELY(stackFrame.globalData->exception.get())) { \
-      VM_THROW_EXCEPTION_AT_END();                          \
-      return;                                               \
-    }                                                       \
+#define CHECK_FOR_EXCEPTION_VOID()                    \
+  do {                                                \
+    if (UNLIKELY(stackFrame.globalData->exception)) { \
+      VM_THROW_EXCEPTION_AT_END();                    \
+      return;                                         \
+    }                                                 \
   } while (0)
 
 struct ExceptionHandler {
@@ -3717,7 +3717,7 @@ DEFINE_STUB_FUNCTION(void*, vm_throw) {
   STUB_INIT_STACK_FRAME(stackFrame);
   JSGlobalData* globalData = stackFrame.globalData;
   ExceptionHandler handler =
-      jitThrow(globalData, stackFrame.callFrame, globalData->exception.get(),
+      jitThrow(globalData, stackFrame.callFrame, globalData->exception,
                globalData->exceptionLocation);
   STUB_SET_RETURN_ADDRESS(handler.catchRoutine);
   return handler.callFrame;

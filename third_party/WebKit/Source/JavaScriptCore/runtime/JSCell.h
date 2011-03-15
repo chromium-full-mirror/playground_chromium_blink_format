@@ -364,6 +364,16 @@ ALWAYS_INLINE void MarkStack::deprecatedAppend(JSValue* value) {
   internalAppend(*value);
 }
 
+ALWAYS_INLINE void MarkStack::append(JSValue* value) {
+  ASSERT(value);
+  internalAppend(*value);
+}
+
+ALWAYS_INLINE void MarkStack::append(JSCell** value) {
+  ASSERT(value);
+  internalAppend(*value);
+}
+
 ALWAYS_INLINE void MarkStack::deprecatedAppend(Register* value) {
   ASSERT(value);
   internalAppend(value->jsValue());
