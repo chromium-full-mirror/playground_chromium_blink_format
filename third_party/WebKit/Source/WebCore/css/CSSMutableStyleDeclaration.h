@@ -177,6 +177,8 @@ class CSSMutableStyleDeclaration : public CSSStyleDeclaration {
     return m_properties == o->m_properties;
   }
 
+  bool isInlineStyleDeclaration();
+
  protected:
   CSSMutableStyleDeclaration(CSSRule* parentRule);
 

@@ -50,6 +50,8 @@ class StyleSheetList : public RefCounted<StyleSheetList> {
 
   void swap(StyleSheetVector& sheets) { m_sheets.swap(sheets); }
 
+  Document* document() { return m_doc; }
+
  private:
   StyleSheetList(Document*);
 

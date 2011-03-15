@@ -59,6 +59,16 @@ struct WrapperTypeInfo {
 
   bool equals(const WrapperTypeInfo* that) const { return this == that; }
 
+  bool isSubclass(const WrapperTypeInfo* that) const {
+    for (const WrapperTypeInfo* current = this; current;
+         current = current->parentClass) {
+      if (current == that)
+        return true;
+    }
+
+    return false;
+  }
+
   v8::Persistent<v8::FunctionTemplate> getTemplate() {
     return getTemplateFunction();
   }
@@ -77,6 +87,7 @@ struct WrapperTypeInfo {
   const GetTemplateFunction getTemplateFunction;
   const DerefObjectFunction derefObjectFunction;
   const ToActiveDOMObjectFunction toActiveDOMObjectFunction;
+  const WrapperTypeInfo* parentClass;
 };
 }
 
