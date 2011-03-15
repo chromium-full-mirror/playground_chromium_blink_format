@@ -262,16 +262,15 @@ VisiblePosition firstEditablePositionAfterPositionInRoot(
     const Position& position,
     Node* highestRoot) {
   // position falls before highestRoot.
-  if (comparePositions(position,
-                       firstDeepEditingPositionForNode(highestRoot)) == -1 &&
+  if (comparePositions(position, firstPositionInNode(highestRoot)) == -1 &&
       highestRoot->isContentEditable())
-    return firstDeepEditingPositionForNode(highestRoot);
+    return firstPositionInNode(highestRoot);
 
   Position p = position;
 
   if (Node* shadowAncestor = p.deprecatedNode()->shadowAncestorNode())
     if (shadowAncestor != p.deprecatedNode())
-      p = lastDeepEditingPositionForNode(shadowAncestor);
+      p = positionAfterNode(shadowAncestor);
 
   while (p.deprecatedNode() && !isEditablePosition(p) &&
          p.deprecatedNode()->isDescendantOf(highestRoot))
@@ -290,15 +289,14 @@ VisiblePosition lastEditablePositionBeforePositionInRoot(
     const Position& position,
     Node* highestRoot) {
   // When position falls after highestRoot, the result is easy to compute.
-  if (comparePositions(position, lastDeepEditingPositionForNode(highestRoot)) ==
-      1)
-    return lastDeepEditingPositionForNode(highestRoot);
+  if (comparePositions(position, lastPositionInNode(highestRoot)) == 1)
+    return lastPositionInNode(highestRoot);
 
   Position p = position;
 
   if (Node* shadowAncestor = p.deprecatedNode()->shadowAncestorNode())
     if (shadowAncestor != p.deprecatedNode())
-      p = firstDeepEditingPositionForNode(shadowAncestor);
+      p = firstPositionInNode(shadowAncestor);
 
   while (p.deprecatedNode() && !isEditablePosition(p) &&
          p.deprecatedNode()->isDescendantOf(highestRoot))
@@ -755,10 +753,8 @@ Node* enclosingEmptyListItem(const VisiblePosition& visiblePos) {
       !isEndOfParagraph(visiblePos))
     return 0;
 
-  VisiblePosition firstInListChild(
-      firstDeepEditingPositionForNode(listChildNode));
-  VisiblePosition lastInListChild(
-      lastDeepEditingPositionForNode(listChildNode));
+  VisiblePosition firstInListChild(firstPositionInOrBeforeNode(listChildNode));
+  VisiblePosition lastInListChild(lastPositionInOrAfterNode(listChildNode));
 
   if (firstInListChild != visiblePos || lastInListChild != visiblePos)
     return 0;

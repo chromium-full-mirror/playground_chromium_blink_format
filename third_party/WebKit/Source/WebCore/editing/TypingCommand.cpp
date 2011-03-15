@@ -690,8 +690,7 @@ void TypingCommand::forwardDeleteKeyPressed(TextGranularity granularity,
           !downstreamEnd.deprecatedEditingOffset()) {
         setEndingSelection(VisibleSelection(
             endingSelection().end(),
-            lastDeepEditingPositionForNode(downstreamEnd.deprecatedNode()),
-            DOWNSTREAM));
+            positionAfterNode(downstreamEnd.deprecatedNode()), DOWNSTREAM));
         typingAddedToOpenCommand(ForwardDeleteKey);
         return;
       }
