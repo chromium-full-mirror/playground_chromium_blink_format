@@ -164,7 +164,6 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       heap(this),
       globalObjectCount(0),
       dynamicGlobalObject(0),
-      firstStringifierToMark(0),
       cachedUTCOffset(NaN),
       maxReentryDepth(threadStackType == ThreadStackTypeSmall
                           ? MaxSmallThreadReentryDepth

@@ -57,6 +57,7 @@ namespace JSC {
 
 class CodeBlock;
 class CommonIdentifiers;
+class HandleStack;
 class IdentifierTable;
 class Interpreter;
 class JSGlobalObject;
@@ -218,8 +219,6 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 
   HashSet<JSObject*> stringRecursionCheckVisitedObjects;
 
-  Stringifier* firstStringifierToMark;
-
   double cachedUTCOffset;
   DSTOffsetCache dstOffsetCache;
 
@@ -254,6 +253,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 #endif
   void dumpRegExpTrace();
   HandleSlot allocateGlobalHandle() { return heap.allocateGlobalHandle(); }
+  HandleSlot allocateLocalHandle() { return heap.allocateLocalHandle(); }
 
  private:
   JSGlobalData(GlobalDataType, ThreadStackType);

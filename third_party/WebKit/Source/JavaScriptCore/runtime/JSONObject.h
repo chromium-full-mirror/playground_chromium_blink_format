@@ -42,8 +42,6 @@ class JSONObject : public JSObjectWithGlobalObject {
                              AnonymousSlotCount, &s_info);
   }
 
-  static void markStringifiers(MarkStack&, Stringifier*);
-
  protected:
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | JSObject::StructureFlags;
