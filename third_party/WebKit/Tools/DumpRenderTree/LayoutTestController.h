@@ -113,6 +113,7 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
   void setAppCacheMaximumSize(unsigned long long quota);
   void setApplicationCacheOriginQuota(unsigned long long quota);
   void setAuthorAndUserStylesEnabled(bool);
+  void setAutofilled(JSContextRef, JSValueRef nodeObject, bool autofilled);
   void setCacheModel(int);
   void setCustomPolicyDelegate(bool setDelegate, bool permissive);
   void setDatabaseQuota(unsigned long long quota);

@@ -169,6 +169,7 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::setAlwaysAcceptCookies);
   bindMethod("setAuthorAndUserStylesEnabled",
              &LayoutTestController::setAuthorAndUserStylesEnabled);
+  bindMethod("setAutofilled", &LayoutTestController::setAutofilled);
   bindMethod("setCanOpenWindows", &LayoutTestController::setCanOpenWindows);
   bindMethod("setCloseRemainingWindowsWhenComplete",
              &LayoutTestController::setCloseRemainingWindowsWhenComplete);
@@ -1798,6 +1799,23 @@ void LayoutTestController::setMinimumTimerInterval(
     return;
   m_shell->webView()->settings()->setMinimumTimerInterval(
       arguments[0].toDouble());
+}
+
+void LayoutTestController::setAutofilled(const CppArgumentList& arguments,
+                                         CppVariant* result) {
+  result->setNull();
+  if (arguments.size() != 2 || !arguments[1].isBool())
+    return;
+
+  WebElement element;
+  if (!WebBindings::getElement(arguments[0].value.objectValue, &element))
+    return;
+
+  WebInputElement* input = toWebInputElement(&element);
+  if (!input)
+    return;
+
+  input->setAutofilled(arguments[1].value.boolValue);
 }
 
 void LayoutTestController::setValueForUser(const CppArgumentList& arguments,

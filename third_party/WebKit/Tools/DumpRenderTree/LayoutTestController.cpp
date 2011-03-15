@@ -1593,6 +1593,23 @@ static JSValueRef setAuthorAndUserStylesEnabledCallback(
   return JSValueMakeUndefined(context);
 }
 
+static JSValueRef setAutofilledCallback(JSContextRef context,
+                                        JSObjectRef function,
+                                        JSObjectRef thisObject,
+                                        size_t argumentCount,
+                                        const JSValueRef arguments[],
+                                        JSValueRef* exception) {
+  if (argumentCount != 2 || !arguments[0])
+    return JSValueMakeUndefined(context);
+
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  controller->setAutofilled(context, arguments[0],
+                            JSValueToBoolean(context, arguments[1]));
+
+  return JSValueMakeUndefined(context);
+}
+
 static JSValueRef setCacheModelCallback(JSContextRef context,
                                         JSObjectRef function,
                                         JSObjectRef thisObject,
@@ -3261,6 +3278,8 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setAuthorAndUserStylesEnabled", setAuthorAndUserStylesEnabledCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"setAutofilled", setAutofilledCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setCacheModel", setCacheModelCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setCallCloseOnWebViews", setCallCloseOnWebViewsCallback,
@@ -3343,7 +3362,7 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"setUserStyleSheetLocation", setUserStyleSheetLocationCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setValueForUser", setValueForUserCallback,
-       kJSPropertyAttributeDontDelete},
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setViewModeMediaFeature", setViewModeMediaFeatureCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setWebViewEditable", setWebViewEditableCallback,
