@@ -44,8 +44,13 @@ class NPDeallocateCalledBeforeNPShutdown : public PluginTest {
       // to know that the plug-in process crashed, so we'll just sleep for a
       // while
       // to ensure that the test times out.
-      if (wasShutdownCalled)
+      if (wasShutdownCalled) {
+#if defined(XP_WIN)
+        ::Sleep(100000);
+#else
         sleep(1000);
+#endif
+      }
     }
   };
 
