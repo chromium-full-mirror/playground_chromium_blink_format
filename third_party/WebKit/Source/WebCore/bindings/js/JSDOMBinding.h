@@ -64,9 +64,11 @@ class DOMObjectWithGlobalPointer : public DOMObject {
     return globalObject()->scriptExecutionContext();
   }
 
-  static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
+  static PassRefPtr<JSC::Structure> createStructure(
+      JSC::JSGlobalData& globalData,
+      JSC::JSValue prototype) {
     return JSC::Structure::create(
-        prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
+        globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
   }
 
@@ -86,9 +88,11 @@ class DOMObjectWithGlobalPointer : public DOMObject {
 // Base class for all constructor objects in the JSC bindings.
 class DOMConstructorObject : public DOMObjectWithGlobalPointer {
  public:
-  static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
+  static PassRefPtr<JSC::Structure> createStructure(
+      JSC::JSGlobalData& globalData,
+      JSC::JSValue prototype) {
     return JSC::Structure::create(
-        prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
+        globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
   }
 
@@ -164,6 +168,7 @@ inline JSC::Structure* getDOMStructure(JSC::ExecState* exec,
     return structure;
   return cacheDOMStructure(
       globalObject, WrapperClass::createStructure(
+                        exec->globalData(),
                         WrapperClass::createPrototype(exec, globalObject)),
       &WrapperClass::s_info);
 }

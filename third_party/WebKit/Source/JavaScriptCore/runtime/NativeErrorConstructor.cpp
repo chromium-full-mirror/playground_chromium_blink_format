@@ -53,7 +53,8 @@ NativeErrorConstructor::NativeErrorConstructor(
             DontDelete | ReadOnly | DontEnum);  // ECMA 15.11.7.5
   putDirect(exec->globalData(), exec->propertyNames().prototype, prototype,
             DontDelete | ReadOnly | DontEnum);
-  m_errorStructure = ErrorInstance::createStructure(prototype);
+  m_errorStructure =
+      ErrorInstance::createStructure(exec->globalData(), prototype);
 }
 
 static EncodedJSValue JSC_HOST_CALL

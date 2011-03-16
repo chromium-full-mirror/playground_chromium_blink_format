@@ -35,8 +35,10 @@ class FunctionPrototype : public InternalFunction {
                              JSFunction** callFunction,
                              JSFunction** applyFunction);
 
-  static PassRefPtr<Structure> createStructure(JSValue proto) {
-    return Structure::create(proto, TypeInfo(ObjectType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
+    return Structure::create(globalData, proto,
+                             TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
 

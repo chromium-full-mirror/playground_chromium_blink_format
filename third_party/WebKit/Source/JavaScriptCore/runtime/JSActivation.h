@@ -72,8 +72,10 @@ class JSActivation : public JSVariableObject {
 
   static const ClassInfo s_info;
 
-  static PassRefPtr<Structure> createStructure(JSValue proto) {
-    return Structure::create(proto, TypeInfo(ObjectType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
+    return Structure::create(globalData, proto,
+                             TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
 

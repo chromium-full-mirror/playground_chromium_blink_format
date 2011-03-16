@@ -96,7 +96,7 @@ class JSObject : public JSCell {
   bool setPrototypeWithCycleCheck(JSValue prototype);
 
   void setStructure(NonNullPassRefPtr<Structure>);
-  Structure* inheritorID();
+  Structure* inheritorID(JSGlobalData&);
 
   virtual UString className() const;
 
@@ -347,8 +347,10 @@ class JSObject : public JSCell {
   static JS_EXPORTDATA const ClassInfo s_info;
 
  protected:
-  static PassRefPtr<Structure> createStructure(JSValue prototype) {
-    return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
+    return Structure::create(globalData, prototype,
+                             TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
 
@@ -408,7 +410,7 @@ class JSObject : public JSCell {
 
   const HashEntry* findPropertyHashEntry(ExecState*,
                                          const Identifier& propertyName) const;
-  Structure* createInheritorID();
+  Structure* createInheritorID(JSGlobalData&);
 
   PropertyStorage m_propertyStorage;
   RefPtr<Structure> m_inheritorID;
@@ -433,8 +435,10 @@ class JSNonFinalObject : public JSObject {
   friend class JSObject;
 
  public:
-  static PassRefPtr<Structure> createStructure(JSValue prototype) {
-    return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
+    return Structure::create(globalData, prototype,
+                             TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
 
@@ -463,8 +467,10 @@ class JSFinalObject : public JSObject {
     return new (exec) JSFinalObject(structure);
   }
 
-  static PassRefPtr<Structure> createStructure(JSValue prototype) {
-    return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
+    return Structure::create(globalData, prototype,
+                             TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
 
@@ -495,8 +501,10 @@ inline JSObject* constructEmptyObject(ExecState* exec,
   return JSFinalObject::create(exec, structure);
 }
 
-inline PassRefPtr<Structure> createEmptyObjectStructure(JSValue prototype) {
-  return JSFinalObject::createStructure(prototype);
+inline PassRefPtr<Structure> createEmptyObjectStructure(
+    JSGlobalData& globalData,
+    JSValue prototype) {
+  return JSFinalObject::createStructure(globalData, prototype);
 }
 
 inline JSObject* asObject(JSCell* cell) {
@@ -554,10 +562,10 @@ inline void JSObject::setStructure(NonNullPassRefPtr<Structure> structure) {
   m_structure = structure.leakRef();  // ~JSObject balances this ref()
 }
 
-inline Structure* JSObject::inheritorID() {
+inline Structure* JSObject::inheritorID(JSGlobalData& globalData) {
   if (m_inheritorID)
     return m_inheritorID.get();
-  return createInheritorID();
+  return createInheritorID(globalData);
 }
 
 inline bool Structure::isUsingInlineStorage() const {

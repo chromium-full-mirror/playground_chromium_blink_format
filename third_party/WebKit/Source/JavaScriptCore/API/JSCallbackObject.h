@@ -131,8 +131,10 @@ class JSCallbackObject : public Base {
   JSClassRef classRef() const { return m_callbackObjectData->jsClass; }
   bool inherits(JSClassRef) const;
 
-  static PassRefPtr<Structure> createStructure(JSValue proto) {
-    return Structure::create(proto, TypeInfo(ObjectType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
+    return Structure::create(globalData, proto,
+                             TypeInfo(ObjectType, StructureFlags),
                              Base::AnonymousSlotCount, &s_info);
   }
 

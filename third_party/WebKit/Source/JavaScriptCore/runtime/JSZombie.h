@@ -125,8 +125,9 @@ class JSZombie : public JSCell {
     return false;
   }
 
-  static PassRefPtr<Structure> createStructure(JSValue prototype) {
-    return Structure::create(prototype, TypeInfo(ObjectType, 0),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
+    return Structure::create(globalData, prototype, TypeInfo(ObjectType, 0),
                              AnonymousSlotCount, &s_info);
   }
 

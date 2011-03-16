@@ -51,7 +51,8 @@ JSValue toJS(ExecState* exec,
   static const ClassInfo cpaClassInfo = {"CanvasPixelArray",
                                          &JSByteArray::Base::s_info, 0, 0};
   DEFINE_STATIC_LOCAL(RefPtr<Structure>, cpaStructure,
-                      (JSByteArray::createStructure(jsNull(), &cpaClassInfo)));
+                      (JSByteArray::createStructure(exec->globalData(),
+                                                    jsNull(), &cpaClassInfo)));
   wrapper->putDirect(
       exec->globalData(), dataName,
       new (exec) JSByteArray(exec, cpaStructure, imageData->data()->data()),

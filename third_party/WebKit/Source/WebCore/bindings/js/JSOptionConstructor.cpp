@@ -39,7 +39,8 @@ const ClassInfo JSOptionConstructor::s_info = {
 JSOptionConstructor::JSOptionConstructor(ExecState* exec,
                                          JSDOMGlobalObject* globalObject)
     : DOMConstructorWithDocument(
-          JSOptionConstructor::createStructure(globalObject->objectPrototype()),
+          JSOptionConstructor::createStructure(globalObject->globalData(),
+                                               globalObject->objectPrototype()),
           globalObject) {
   ASSERT(inherits(&s_info));
   putDirect(exec->globalData(), exec->propertyNames().prototype,

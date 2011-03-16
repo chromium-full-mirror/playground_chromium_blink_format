@@ -76,6 +76,7 @@ class JSByteArray : public JSNonFinalObject {
               NonNullPassRefPtr<Structure>,
               WTF::ByteArray* storage);
   static PassRefPtr<Structure> createStructure(
+      JSGlobalData&,
       JSValue prototype,
       const JSC::ClassInfo* = &s_defaultInfo);
 
@@ -117,7 +118,8 @@ class JSByteArray : public JSNonFinalObject {
  private:
   enum VPtrStealingHackType { VPtrStealingHack };
   JSByteArray(VPtrStealingHackType)
-      : JSNonFinalObject(createStructure(jsNull())) {}
+      : JSNonFinalObject(
+            Structure::create(Structure::VPtrStealingHack, &s_info)) {}
 
   RefPtr<WTF::ByteArray> m_storage;
 };

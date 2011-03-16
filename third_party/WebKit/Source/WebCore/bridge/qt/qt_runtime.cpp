@@ -929,7 +929,8 @@ JSValue convertQVariantToValue(ExecState* exec,
         WTF::ByteArray::create(qtByteArray.length());
     memcpy(wtfByteArray->data(), qtByteArray.constData(), qtByteArray.length());
     return new (exec) JSC::JSByteArray(
-        exec, JSC::JSByteArray::createStructure(jsNull()), wtfByteArray.get());
+        exec, JSC::JSByteArray::createStructure(exec->globalData(), jsNull()),
+        wtfByteArray.get());
   }
 
   if (type == QMetaType::QObjectStar || type == QMetaType::QWidgetStar) {
@@ -1971,7 +1972,7 @@ void QtConnectionObject::execute(void** argv) {
                                       sender(), ro, QScriptEngine::QtOwnership)
                                       ->createRuntimeObject(exec);
             JSObject* wrapper = constructEmptyObject(
-                exec, createEmptyObjectStructure(jsNull()));
+                exec, createEmptyObjectStructure(exec->globalData(), jsNull()));
             PutPropertySlot slot;
             wrapper->put(exec, Identifier(exec, "__qt_sender__"), qt_sender,
                          slot);

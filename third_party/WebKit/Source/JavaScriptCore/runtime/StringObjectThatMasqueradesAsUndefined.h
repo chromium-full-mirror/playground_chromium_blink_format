@@ -34,7 +34,8 @@ class StringObjectThatMasqueradesAsUndefined : public StringObject {
   static StringObjectThatMasqueradesAsUndefined* create(ExecState* exec,
                                                         const UString& string) {
     return new (exec) StringObjectThatMasqueradesAsUndefined(
-        exec, createStructure(exec->lexicalGlobalObject()->stringPrototype()),
+        exec, createStructure(exec->globalData(),
+                              exec->lexicalGlobalObject()->stringPrototype()),
         string);
   }
 
@@ -44,8 +45,10 @@ class StringObjectThatMasqueradesAsUndefined : public StringObject {
                                          const UString& string)
       : StringObject(exec, structure, string) {}
 
-  static PassRefPtr<Structure> createStructure(JSValue proto) {
-    return Structure::create(proto, TypeInfo(ObjectType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
+    return Structure::create(globalData, proto,
+                             TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
 

@@ -43,7 +43,8 @@ const ClassInfo JSAudioConstructor::s_info = {
 JSAudioConstructor::JSAudioConstructor(ExecState* exec,
                                        JSDOMGlobalObject* globalObject)
     : DOMConstructorWithDocument(
-          JSAudioConstructor::createStructure(globalObject->objectPrototype()),
+          JSAudioConstructor::createStructure(globalObject->globalData(),
+                                              globalObject->objectPrototype()),
           globalObject) {
   ASSERT(inherits(&s_info));
   putDirect(exec->globalData(), exec->propertyNames().prototype,

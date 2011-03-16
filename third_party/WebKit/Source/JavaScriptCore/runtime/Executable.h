@@ -63,8 +63,10 @@ class ExecutableBase : public JSCell {
     return m_numParametersForCall == NUM_PARAMETERS_IS_HOST;
   }
 
-  static PassRefPtr<Structure> createStructure(JSValue proto) {
-    return Structure::create(proto, TypeInfo(CompoundType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
+    return Structure::create(globalData, proto,
+                             TypeInfo(CompoundType, StructureFlags),
                              AnonymousSlotCount, 0);
   }
 
@@ -255,8 +257,10 @@ class EvalExecutable : public ScriptExecutable {
 #if ENABLE(JIT)
   JITCode& generatedJITCode() { return generatedJITCodeForCall(); }
 #endif
-  static PassRefPtr<Structure> createStructure(JSValue proto) {
-    return Structure::create(proto, TypeInfo(CompoundType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
+    return Structure::create(globalData, proto,
+                             TypeInfo(CompoundType, StructureFlags),
                              AnonymousSlotCount, 0);
   }
 
@@ -298,8 +302,10 @@ class ProgramExecutable : public ScriptExecutable {
   JITCode& generatedJITCode() { return generatedJITCodeForCall(); }
 #endif
 
-  static PassRefPtr<Structure> createStructure(JSValue proto) {
-    return Structure::create(proto, TypeInfo(CompoundType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
+    return Structure::create(globalData, proto,
+                             TypeInfo(CompoundType, StructureFlags),
                              AnonymousSlotCount, 0);
   }
 
@@ -402,8 +408,10 @@ class FunctionExecutable : public ScriptExecutable {
                                             Debugger*,
                                             const SourceCode&,
                                             JSObject** exception);
-  static PassRefPtr<Structure> createStructure(JSValue proto) {
-    return Structure::create(proto, TypeInfo(CompoundType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
+    return Structure::create(globalData, proto,
+                             TypeInfo(CompoundType, StructureFlags),
                              AnonymousSlotCount, 0);
   }
 

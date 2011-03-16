@@ -33,8 +33,10 @@ class BooleanObject : public JSWrapperObject {
 
   static const ClassInfo s_info;
 
-  static PassRefPtr<Structure> createStructure(JSValue prototype) {
-    return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
+    return Structure::create(globalData, prototype,
+                             TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
 };

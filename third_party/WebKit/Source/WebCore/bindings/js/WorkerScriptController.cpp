@@ -71,7 +71,7 @@ void WorkerScriptController::initScript() {
   // when we allocate the global object. (Once the global object is fully
   // constructed, it can mark its own prototype.)
   RefPtr<Structure> workerContextPrototypeStructure =
-      JSWorkerContextPrototype::createStructure(jsNull());
+      JSWorkerContextPrototype::createStructure(*m_globalData, jsNull());
   Global<JSWorkerContextPrototype> workerContextPrototype(
       *m_globalData, new (m_globalData.get()) JSWorkerContextPrototype(
                          0, workerContextPrototypeStructure.release()));
@@ -79,13 +79,13 @@ void WorkerScriptController::initScript() {
   if (m_workerContext->isDedicatedWorkerContext()) {
     RefPtr<Structure> dedicatedContextPrototypeStructure =
         JSDedicatedWorkerContextPrototype::createStructure(
-            workerContextPrototype.get());
+            *m_globalData, workerContextPrototype.get());
     Global<JSDedicatedWorkerContextPrototype> dedicatedContextPrototype(
         *m_globalData,
         new (m_globalData.get()) JSDedicatedWorkerContextPrototype(
             0, dedicatedContextPrototypeStructure.release()));
     RefPtr<Structure> structure = JSDedicatedWorkerContext::createStructure(
-        dedicatedContextPrototype.get());
+        *m_globalData, dedicatedContextPrototype.get());
 
     m_workerContextWrapper.set(
         *m_globalData,
@@ -100,12 +100,12 @@ void WorkerScriptController::initScript() {
     ASSERT(m_workerContext->isSharedWorkerContext());
     RefPtr<Structure> sharedContextPrototypeStructure =
         JSSharedWorkerContextPrototype::createStructure(
-            workerContextPrototype.get());
+            *m_globalData, workerContextPrototype.get());
     Global<JSSharedWorkerContextPrototype> sharedContextPrototype(
         *m_globalData, new (m_globalData.get()) JSSharedWorkerContextPrototype(
                            0, sharedContextPrototypeStructure.release()));
-    RefPtr<Structure> structure =
-        JSSharedWorkerContext::createStructure(sharedContextPrototype.get());
+    RefPtr<Structure> structure = JSSharedWorkerContext::createStructure(
+        *m_globalData, sharedContextPrototype.get());
 
     m_workerContextWrapper.set(
         *m_globalData,

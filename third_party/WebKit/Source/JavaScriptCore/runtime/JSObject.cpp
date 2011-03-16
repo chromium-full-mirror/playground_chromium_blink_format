@@ -631,8 +631,8 @@ NEVER_INLINE void JSObject::fillGetterPropertySlot(
     slot.setUndefined();
 }
 
-Structure* JSObject::createInheritorID() {
-  m_inheritorID = createEmptyObjectStructure(this);
+Structure* JSObject::createInheritorID(JSGlobalData& globalData) {
+  m_inheritorID = createEmptyObjectStructure(globalData, this);
   return m_inheritorID.get();
 }
 

@@ -50,9 +50,11 @@ JSByteArray::~JSByteArray() {
 #endif
 
 PassRefPtr<Structure> JSByteArray::createStructure(
+    JSGlobalData& globalData,
     JSValue prototype,
     const JSC::ClassInfo* classInfo) {
-  return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
+  return Structure::create(globalData, prototype,
+                           TypeInfo(ObjectType, StructureFlags),
                            AnonymousSlotCount, classInfo);
 }
 

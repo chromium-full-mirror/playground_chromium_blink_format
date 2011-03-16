@@ -45,8 +45,9 @@ class JSPropertyNameIterator : public JSCell {
  public:
   static JSPropertyNameIterator* create(ExecState*, JSObject*);
 
-  static PassRefPtr<Structure> createStructure(JSValue prototype) {
-    return Structure::create(prototype,
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
+    return Structure::create(globalData, prototype,
                              TypeInfo(CompoundType, OverridesMarkChildren),
                              AnonymousSlotCount, 0);
   }

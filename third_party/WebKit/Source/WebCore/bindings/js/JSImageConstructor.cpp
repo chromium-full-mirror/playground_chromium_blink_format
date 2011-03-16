@@ -40,7 +40,8 @@ const ClassInfo JSImageConstructor::s_info = {
 JSImageConstructor::JSImageConstructor(ExecState* exec,
                                        JSDOMGlobalObject* globalObject)
     : DOMConstructorWithDocument(
-          JSImageConstructor::createStructure(globalObject->objectPrototype()),
+          JSImageConstructor::createStructure(globalObject->globalData(),
+                                              globalObject->objectPrototype()),
           globalObject) {
   ASSERT(inherits(&s_info));
   putDirect(exec->globalData(), exec->propertyNames().prototype,

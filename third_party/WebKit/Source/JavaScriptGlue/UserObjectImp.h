@@ -66,11 +66,13 @@ class UserObjectImp : public JSNonFinalObject {
 
   JSUserObject* GetJSUserObject() const;
 
-  static PassRefPtr<Structure> createStructure(JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(
-        prototype, TypeInfo(ObjectType, OverridesGetOwnPropertySlot |
-                                            OverridesMarkChildren |
-                                            OverridesGetPropertyNames),
+        globalData, prototype,
+        TypeInfo(ObjectType, OverridesGetOwnPropertySlot |
+                                 OverridesMarkChildren |
+                                 OverridesGetPropertyNames),
         AnonymousSlotCount, &s_info);
   }
 

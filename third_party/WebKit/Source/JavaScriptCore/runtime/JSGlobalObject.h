@@ -113,8 +113,8 @@ class JSGlobalObject : public JSVariableObject {
  public:
   void* operator new(size_t, JSGlobalData*);
 
-  explicit JSGlobalObject()
-      : JSVariableObject(JSGlobalObject::createStructure(jsNull()),
+  explicit JSGlobalObject(JSGlobalData& globalData)
+      : JSVariableObject(JSGlobalObject::createStructure(globalData, jsNull()),
                          &m_symbolTable,
                          0),
         m_registerArraySize(0),
@@ -292,8 +292,10 @@ class JSGlobalObject : public JSVariableObject {
 
   JSGlobalData& globalData() const { return *m_globalData.get(); }
 
-  static PassRefPtr<Structure> createStructure(JSValue prototype) {
-    return Structure::create(prototype, TypeInfo(ObjectType, StructureFlags),
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
+    return Structure::create(globalData, prototype,
+                             TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
 

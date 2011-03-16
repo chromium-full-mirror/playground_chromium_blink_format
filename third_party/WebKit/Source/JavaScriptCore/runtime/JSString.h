@@ -356,9 +356,10 @@ class JS_EXPORTCLASS JSString : public JSCell {
 
   JSValue replaceCharacter(ExecState*, UChar, const UString& replacement);
 
-  static PassRefPtr<Structure> createStructure(JSValue proto) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
     return Structure::create(
-        proto,
+        globalData, proto,
         TypeInfo(StringType, OverridesGetOwnPropertySlot | NeedsThisConversion),
         AnonymousSlotCount, 0);
   }

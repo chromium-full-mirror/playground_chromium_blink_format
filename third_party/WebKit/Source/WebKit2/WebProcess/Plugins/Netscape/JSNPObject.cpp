@@ -55,7 +55,8 @@ JSNPObject::JSNPObject(JSGlobalObject* globalObject,
                        NPObject* npObject)
     : JSObjectWithGlobalObject(
           globalObject,
-          createStructure(globalObject->objectPrototype())),
+          createStructure(globalObject->globalData(),
+                          globalObject->objectPrototype())),
       m_objectMap(objectMap),
       m_npObject(npObject) {
   ASSERT(inherits(&s_info));

@@ -48,7 +48,8 @@ JSNPMethod::JSNPMethod(ExecState* exec,
                        NPIdentifier npIdentifier)
     : InternalFunction(&exec->globalData(),
                        globalObject,
-                       createStructure(globalObject->functionPrototype()),
+                       createStructure(exec->globalData(),
+                                       globalObject->functionPrototype()),
                        name),
       m_npIdentifier(npIdentifier) {
   ASSERT(inherits(&s_info));
