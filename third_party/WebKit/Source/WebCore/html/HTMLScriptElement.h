@@ -41,6 +41,9 @@ class HTMLScriptElement : public HTMLElement, public ScriptElement {
 
   KURL src() const;
 
+  void setAsync(bool);
+  bool async() const;
+
  private:
   HTMLScriptElement(const QualifiedName&,
                     Document*,
@@ -54,6 +57,7 @@ class HTMLScriptElement : public HTMLElement, public ScriptElement {
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
                                int childCountDelta = 0);
+  virtual void attributeChanged(Attribute*, bool preserveDecls = false);
 
   virtual bool isURLAttribute(Attribute*) const;
 

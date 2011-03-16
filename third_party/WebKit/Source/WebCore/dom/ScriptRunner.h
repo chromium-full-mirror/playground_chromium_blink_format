@@ -23,8 +23,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef AsyncScriptRunner_h
-#define AsyncScriptRunner_h
+#ifndef ScriptRunner_h
+#define ScriptRunner_h
 
 #include "CachedResourceHandle.h"
 #include "Timer.h"
@@ -39,30 +39,38 @@ class Document;
 class PendingScript;
 class ScriptElement;
 
-class AsyncScriptRunner {
-  WTF_MAKE_NONCOPYABLE(AsyncScriptRunner);
+class ScriptRunner {
+  WTF_MAKE_NONCOPYABLE(ScriptRunner);
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  static PassOwnPtr<AsyncScriptRunner> create(Document* document) {
-    return new AsyncScriptRunner(document);
+  static PassOwnPtr<ScriptRunner> create(Document* document) {
+    return new ScriptRunner(document);
   }
-  ~AsyncScriptRunner();
+  ~ScriptRunner();
 
-  void executeScriptSoon(ScriptElement*, CachedResourceHandle<CachedScript>);
-  bool hasPendingScripts() const { return !m_scriptsToExecuteSoon.isEmpty(); }
+  enum ExecutionType { ASYNC_EXECUTION, IN_ORDER_EXECUTION };
+  void queueScriptForExecution(ScriptElement*,
+                               CachedResourceHandle<CachedScript>,
+                               ExecutionType);
+  bool hasPendingScripts() const {
+    return !m_scriptsToExecuteSoon.isEmpty() ||
+           !m_scriptsToExecuteInOrder.isEmpty();
+  }
   void suspend();
   void resume();
+  void notifyInOrderScriptReady();
 
  private:
-  AsyncScriptRunner(Document*);
+  ScriptRunner(Document*);
 
-  void timerFired(Timer<AsyncScriptRunner>*);
+  void timerFired(Timer<ScriptRunner>*);
 
   Document* m_document;
+  Vector<PendingScript> m_scriptsToExecuteInOrder;
   Vector<PendingScript>
       m_scriptsToExecuteSoon;  // http://www.whatwg.org/specs/web-apps/current-work/#set-of-scripts-that-will-execute-as-soon-as-possible
-  Timer<AsyncScriptRunner> m_timer;
+  Timer<ScriptRunner> m_timer;
 };
 }
 
