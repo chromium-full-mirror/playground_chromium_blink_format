@@ -653,10 +653,8 @@ void JIT::linkCall(JSFunction* callee,
   if (!calleeCodeBlock ||
       (callerArgCount == calleeCodeBlock->m_numParameters)) {
     ASSERT(!callLinkInfo->isLinked());
-
-    if (calleeCodeBlock)
-      calleeCodeBlock->addCaller(*globalData, callLinkInfo, callee);
-
+    callLinkInfo->callee.set(*globalData, callerCodeBlock->ownerExecutable(),
+                             callee);
     repatchBuffer.repatch(callLinkInfo->hotPathBegin, callee);
     repatchBuffer.relink(callLinkInfo->hotPathOther, code);
   }
@@ -681,10 +679,8 @@ void JIT::linkConstruct(JSFunction* callee,
   if (!calleeCodeBlock ||
       (callerArgCount == calleeCodeBlock->m_numParameters)) {
     ASSERT(!callLinkInfo->isLinked());
-
-    if (calleeCodeBlock)
-      calleeCodeBlock->addCaller(*globalData, callLinkInfo, callee);
-
+    callLinkInfo->callee.set(*globalData, callerCodeBlock->ownerExecutable(),
+                             callee);
     repatchBuffer.repatch(callLinkInfo->hotPathBegin, callee);
     repatchBuffer.relink(callLinkInfo->hotPathOther, code);
   }
