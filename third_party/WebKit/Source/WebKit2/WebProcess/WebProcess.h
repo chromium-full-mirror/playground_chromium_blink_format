@@ -171,6 +171,8 @@ class WebProcess : ChildProcess {
   void platformClearResourceCaches(ResourceCachesToClear);
   void clearApplicationCache();
 
+  void setEnhancedAccessibility(bool);
+
 #if !ENABLE(PLUGIN_PROCESS)
   void getSitesWithPluginData(const Vector<String>& pluginPaths,
                               uint64_t callbackID);

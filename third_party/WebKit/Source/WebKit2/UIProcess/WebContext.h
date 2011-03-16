@@ -143,6 +143,8 @@ class WebContext : public APIObject {
   void setShouldPaintNativeControls(bool);
 #endif
 
+  void setEnhancedAccessibility(bool);
+
   // Downloads.
   uint64_t createDownloadProxy();
   WebDownloadClient& downloadClient() { return m_downloadClient; }
@@ -199,6 +201,7 @@ class WebContext : public APIObject {
   virtual Type type() const { return APIType; }
 
   void platformInitializeWebProcess(WebProcessCreationParameters&);
+  void platformInvalidateContext();
 
   // History client
   void didNavigateWithNavigationData(uint64_t pageID,
@@ -297,6 +300,10 @@ class WebContext : public APIObject {
 
 #if PLATFORM(WIN)
   bool m_shouldPaintNativeControls;
+#endif
+
+#if PLATFORM(MAC)
+  RetainPtr<CFTypeRef> m_enhancedAccessibilityObserver;
 #endif
 
   String m_overrideDatabaseDirectory;

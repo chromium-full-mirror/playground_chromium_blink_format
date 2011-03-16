@@ -80,6 +80,8 @@ void WebContext::platformInitializeWebProcess(
 #endif  // USE(CFNETWORK)
 }
 
+void WebContext::platformInvalidateContext() {}
+
 String WebContext::platformDefaultDatabaseDirectory() const {
   return WebCore::pathByAppendingComponent(
       WebCore::localUserSpecificStorageDirectory(), "Databases");
