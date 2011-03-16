@@ -58,6 +58,12 @@ WK_EXPORT bool WKBundleNodeHandleGetHTMLInputElementAutofilled(
 WK_EXPORT void WKBundleNodeHandleSetHTMLInputElementAutofilled(
     WKBundleNodeHandleRef htmlInputElementHandle,
     bool filled);
+WK_EXPORT bool WKBundleNodeHandleGetHTMLInputElementLastChangeWasUserEdit(
+    WKBundleNodeHandleRef htmlInputElementHandle);
+
+/* HTMLTextAreaElement Specific Operations */
+WK_EXPORT bool WKBundleNodeHandleGetHTMLTextAreaElementLastChangeWasUserEdit(
+    WKBundleNodeHandleRef htmlTextAreaElementHandle);
 
 /* HTMLTableCellElement Specific Operations */
 WK_EXPORT WKBundleNodeHandleRef

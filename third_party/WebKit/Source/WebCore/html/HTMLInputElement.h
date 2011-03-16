@@ -213,6 +213,8 @@ class HTMLInputElement : public HTMLTextFormControlElement,
   void handleBeforeTextInsertedEvent(Event*);
   void updateCheckedRadioButtons();
 
+  bool lastChangeWasUserEdit() const;
+
  protected:
   HTMLInputElement(const QualifiedName&,
                    Document*,
