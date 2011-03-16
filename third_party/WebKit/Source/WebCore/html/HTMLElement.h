@@ -67,9 +67,6 @@ class HTMLElement : public StyledElement {
 
   virtual bool supportsFocus() const;
 
-  virtual bool isContentEditable() const;
-  virtual bool isContentRichlyEditable() const;
-
   String contentEditable() const;
   void setContentEditable(const String&, ExceptionCode&);
 
