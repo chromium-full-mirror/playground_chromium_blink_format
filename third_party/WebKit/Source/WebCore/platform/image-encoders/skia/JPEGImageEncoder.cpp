@@ -98,7 +98,7 @@ static void RGBAtoRGB(const unsigned char* input,
 }
 
 static bool encodePixels(const IntSize& inputSize,
-                         unsigned char* pixels,
+                         unsigned char* inputPixels,
                          bool premultiplied,
                          int quality,
                          Vector<unsigned char>* output) {
@@ -134,6 +134,7 @@ static bool encodePixels(const IntSize& inputSize,
   jpeg_set_quality(&cinfo, quality, TRUE);
   jpeg_start_compress(&cinfo, TRUE);
 
+  unsigned char* pixels = inputPixels;
   row.resize(cinfo.image_width * cinfo.input_components);
   while (cinfo.next_scanline < cinfo.image_height) {
     if (premultiplied)
