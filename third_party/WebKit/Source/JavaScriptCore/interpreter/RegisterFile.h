@@ -123,6 +123,8 @@ class RegisterFile {
                size_t maxGlobals = defaultMaxGlobals);
   ~RegisterFile();
 
+  void gatherConservativeRoots(ConservativeRoots&);
+
   Register* start() const { return m_start; }
   Register* end() const { return m_end; }
   size_t size() const { return m_end - m_start; }
