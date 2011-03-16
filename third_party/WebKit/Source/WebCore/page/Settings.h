@@ -481,6 +481,9 @@ class Settings {
     return m_crossOriginCheckInGetMatchedCSSRulesDisabled;
   }
 
+  void setForceCompositingMode(bool flag) { m_forceCompositingMode = flag; }
+  bool forceCompositingMode() { return m_forceCompositingMode; }
+
  private:
   Page* m_page;
 
@@ -579,6 +582,7 @@ class Settings {
   bool m_usePreHTML5ParserQuirks : 1;
   bool m_hyperlinkAuditingEnabled : 1;
   bool m_crossOriginCheckInGetMatchedCSSRulesDisabled : 1;
+  bool m_forceCompositingMode : 1;
 
 #if USE(SAFARI_THEME)
   static bool gShouldPaintNativeControls;

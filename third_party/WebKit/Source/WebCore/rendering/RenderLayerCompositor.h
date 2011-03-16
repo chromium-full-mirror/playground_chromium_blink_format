@@ -330,6 +330,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   bool m_compositing;
   bool m_compositingLayersNeedRebuild;
   bool m_flushingLayers;
+  bool m_forceCompositingMode;
 
   RootLayerAttachment m_rootLayerAttachment;
 

@@ -86,6 +86,7 @@ TestShell::TestShell(bool testShellMode)
       m_devTools(0),
       m_allowExternalPages(false),
       m_acceleratedCompositingEnabled(false),
+      m_forceCompositingMode(false),
       m_accelerated2dCanvasEnabled(false),
       m_stressOpt(false),
       m_stressDeopt(false),
@@ -158,6 +159,7 @@ void TestShell::closeDevTools() {
 void TestShell::resetWebSettings(WebView& webView) {
   m_prefs.reset();
   m_prefs.acceleratedCompositingEnabled = m_acceleratedCompositingEnabled;
+  m_prefs.forceCompositingMode = m_forceCompositingMode;
   m_prefs.accelerated2dCanvasEnabled = m_accelerated2dCanvasEnabled;
   m_prefs.applyTo(&webView);
 }
