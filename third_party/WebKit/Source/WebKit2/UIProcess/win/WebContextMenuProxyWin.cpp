@@ -74,6 +74,9 @@ void WebContextMenuProxyWin::populateMenu(
 void WebContextMenuProxyWin::showContextMenu(
     const IntPoint& origin,
     const Vector<WebContextMenuItemData>& items) {
+  if (items.isEmpty())
+    return;
+
   // Hide any context menu we have showing (this also destroys the menu).
   hideContextMenu();
 
