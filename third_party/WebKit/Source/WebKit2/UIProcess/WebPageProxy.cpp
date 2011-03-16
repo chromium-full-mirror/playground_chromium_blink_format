@@ -219,6 +219,9 @@ void WebPageProxy::initializeResourceLoadClient(
 }
 
 void WebPageProxy::initializeUIClient(const WKPageUIClient* client) {
+  if (!isValid())
+    return;
+
   m_uiClient.initialize(client);
 
   process()->send(Messages::WebPage::SetCanRunBeforeUnloadConfirmPanel(
@@ -562,10 +565,14 @@ void WebPageProxy::setDrawsTransparentBackground(
 }
 
 void WebPageProxy::viewWillStartLiveResize() {
+  if (!isValid())
+    return;
   process()->send(Messages::WebPage::ViewWillStartLiveResize(), m_pageID);
 }
 
 void WebPageProxy::viewWillEndLiveResize() {
+  if (!isValid())
+    return;
   process()->send(Messages::WebPage::ViewWillEndLiveResize(), m_pageID);
 }
 
