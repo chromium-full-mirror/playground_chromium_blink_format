@@ -63,6 +63,11 @@ class MediaControls {
   MediaControls(HTMLMediaElement*);
 
   void reset();
+
+  void playbackProgressed();
+  void playbackStarted();
+  void playbackStopped();
+
   void changedMute();
   void changedVolume();
   void changedClosedCaptionsVisibility();
@@ -100,8 +105,6 @@ class MediaControls {
   void createTimeRemainingDisplay();
   void createFullscreenButton();
 
-  void timeUpdateTimerFired(Timer<MediaControls>*);
-
   void updateControlVisibility();
   void changeOpacity(HTMLElement*, float opacity);
   void opacityAnimationTimerFired(Timer<MediaControls>*);
@@ -130,7 +133,6 @@ class MediaControls {
   RefPtr<MediaControlStatusDisplayElement> m_statusDisplay;
 
   HTMLMediaElement* m_mediaElement;
-  Timer<MediaControls> m_timeUpdateTimer;
   Timer<MediaControls> m_opacityAnimationTimer;
 
   double m_opacityAnimationStartTime;
