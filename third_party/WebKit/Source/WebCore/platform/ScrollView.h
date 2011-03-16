@@ -62,6 +62,7 @@ class ScrollView : public Widget, public ScrollableArea {
   virtual int scrollPosition(Scrollbar*) const;
   virtual void setScrollOffset(const IntPoint&);
   virtual void didCompleteRubberBand(const IntSize&) const;
+  virtual void notifyPageThatContentAreaWillPaint() const;
 
   // NOTE: This should only be called by the overriden setScrollOffset from
   // ScrollableArea.

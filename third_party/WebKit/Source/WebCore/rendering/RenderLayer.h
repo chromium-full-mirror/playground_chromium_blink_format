@@ -649,7 +649,10 @@ class RenderLayer : public ScrollableArea {
   virtual IntSize contentsSize() const;
   virtual int visibleHeight() const;
   virtual int visibleWidth() const;
+  virtual IntPoint currentMousePosition() const;
   virtual bool shouldSuspendScrollAnimations() const;
+
+  virtual void disconnectFromPage() { m_page = 0; }
 
   // NOTE: This should only be called by the overriden setScrollOffset from
   // ScrollableArea.
@@ -849,6 +852,8 @@ class RenderLayer : public ScrollableArea {
 #if USE(ACCELERATED_COMPOSITING)
   OwnPtr<RenderLayerBacking> m_backing;
 #endif
+
+  Page* m_page;
 };
 
 }  // namespace WebCore
