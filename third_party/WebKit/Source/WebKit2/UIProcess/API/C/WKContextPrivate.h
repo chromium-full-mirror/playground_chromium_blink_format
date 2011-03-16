@@ -63,6 +63,9 @@ WK_EXPORT void WKContextSetDomainRelaxationForbiddenForURLScheme(
     WKContextRef context,
     WKStringRef urlScheme);
 
+WK_EXPORT void WKContextSetIconDatabasePath(WKContextRef context,
+                                            WKStringRef iconDatabasePath);
+
 // FIXME: These functions are only effective if called before the Web process is
 // launched. But
 // we should really change these settings to be on WebPreferences and changeable

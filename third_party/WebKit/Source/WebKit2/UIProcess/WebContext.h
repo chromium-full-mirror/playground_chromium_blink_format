@@ -49,6 +49,7 @@ class WebApplicationCacheManagerProxy;
 class WebCookieManagerProxy;
 class WebDatabaseManagerProxy;
 class WebGeolocationManagerProxy;
+class WebIconDatabase;
 class WebKeyValueStorageManagerProxy;
 class WebPageGroup;
 class WebPageProxy;
@@ -181,6 +182,9 @@ class WebContext : public APIObject {
   void setDatabaseDirectory(const String& dir) {
     m_overrideDatabaseDirectory = dir;
   }
+  void setIconDatabasePath(const String& path) {
+    m_overrideIconDatabasePath = path;
+  }
   void setLocalStorageDirectory(const String& dir) {
     m_overrideLocalStorageDirectory = dir;
   }
@@ -240,6 +244,9 @@ class WebContext : public APIObject {
   String databaseDirectory() const;
   String platformDefaultDatabaseDirectory() const;
 
+  String iconDatabasePath() const;
+  String platformDefaultIconDatabasePath() const;
+
   String localStorageDirectory() const;
   String platformDefaultLocalStorageDirectory() const;
 
@@ -283,6 +290,7 @@ class WebContext : public APIObject {
   RefPtr<WebCookieManagerProxy> m_cookieManagerProxy;
   RefPtr<WebDatabaseManagerProxy> m_databaseManagerProxy;
   RefPtr<WebGeolocationManagerProxy> m_geolocationManagerProxy;
+  RefPtr<WebIconDatabase> m_iconDatabase;
   RefPtr<WebKeyValueStorageManagerProxy> m_keyValueStorageManagerProxy;
   RefPtr<WebPluginSiteDataManager> m_pluginSiteDataManager;
   RefPtr<WebResourceCacheManagerProxy> m_resourceCacheManagerProxy;
@@ -292,6 +300,7 @@ class WebContext : public APIObject {
 #endif
 
   String m_overrideDatabaseDirectory;
+  String m_overrideIconDatabasePath;
   String m_overrideLocalStorageDirectory;
 };
 

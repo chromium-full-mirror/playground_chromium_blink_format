@@ -63,6 +63,7 @@ void WebProcessCreationParameters::encode(
   encoder->encode(clearResourceCaches);
   encoder->encode(clearApplicationCache);
   encoder->encode(shouldAlwaysUseComplexTextCodePath);
+  encoder->encode(iconDatabaseEnabled);
   encoder->encode(languageCode);
   encoder->encode(textCheckerState);
   encoder->encode(defaultRequestTimeoutInterval);
@@ -116,6 +117,8 @@ bool WebProcessCreationParameters::decode(
   if (!decoder->decode(parameters.clearApplicationCache))
     return false;
   if (!decoder->decode(parameters.shouldAlwaysUseComplexTextCodePath))
+    return false;
+  if (!decoder->decode(parameters.iconDatabaseEnabled))
     return false;
   if (!decoder->decode(parameters.languageCode))
     return false;
