@@ -70,6 +70,7 @@ class GraphicsContext3DInternal {
   IntSize getInternalFramebufferSize();
 
   void paintRenderingResultsToCanvas(CanvasRenderingContext*);
+  PassRefPtr<ImageData> paintRenderingResultsToImageData();
   bool paintsIntoCanvasBuffer() const;
 
   void prepareTexture();

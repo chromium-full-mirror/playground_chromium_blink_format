@@ -886,6 +886,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
 #endif
 
   void paintRenderingResultsToCanvas(CanvasRenderingContext* context);
+  PassRefPtr<ImageData> paintRenderingResultsToImageData();
 
 #if PLATFORM(QT)
   void paint(QPainter* painter, const QRect& rect) const;
@@ -990,6 +991,10 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   // could not be honored based on the capabilities of the OpenGL
   // implementation.
   void validateAttributes();
+
+  // Read rendering results into a pixel array with the same format as the
+  // backbuffer.
+  void readRenderingResults(unsigned char* pixels, int pixelsSize);
 #endif
 
   int m_currentWidth, m_currentHeight;

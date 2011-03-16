@@ -47,6 +47,7 @@ class CanvasRenderingContext;
 class GraphicsContext;
 class HTMLCanvasElement;
 class Image;
+class ImageData;
 class ImageBuffer;
 class IntSize;
 
@@ -110,6 +111,7 @@ class HTMLCanvasElement : public HTMLElement {
   ImageBuffer* buffer() const;
   Image* copiedImage() const;
   void clearCopiedImage();
+  PassRefPtr<ImageData> getImageData();
 
   IntRect convertLogicalToDevice(const FloatRect&) const;
   IntSize convertLogicalToDevice(const FloatSize&) const;

@@ -543,6 +543,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   void reshape(int width, int height);
 
   virtual void paintRenderingResultsToCanvas();
+  virtual PassRefPtr<ImageData> paintRenderingResultsToImageData();
 
   void removeObject(WebGLObject*);
 
