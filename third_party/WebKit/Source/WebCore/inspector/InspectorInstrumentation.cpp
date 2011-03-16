@@ -654,9 +654,6 @@ void InspectorInstrumentation::didCommitLoadImpl(Page* page,
           instrumentingAgents->inspectorDebuggerAgent()) {
     KURL url = inspectorAgent->inspectedURLWithoutFragment();
     debuggerAgent->inspectedURLChanged(url);
-    if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-            instrumentingAgents->inspectorBrowserDebuggerAgent())
-      browserDebuggerAgent->inspectedURLChanged(url);
   }
 #endif
 #if ENABLE(JAVASCRIPT_DEBUGGER) && USE(JSC)

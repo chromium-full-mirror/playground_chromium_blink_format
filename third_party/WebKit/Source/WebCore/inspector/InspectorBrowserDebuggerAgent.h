@@ -36,10 +36,8 @@
 #include "InspectorDebuggerAgent.h"
 #include "PlatformString.h"
 #include <wtf/HashMap.h>
-#include <wtf/HashSet.h>
 #include <wtf/PassOwnPtr.h>
 #include <wtf/RefCounted.h>
-#include <wtf/text/StringHash.h>
 
 namespace WebCore {
 
@@ -68,12 +66,7 @@ class InspectorBrowserDebuggerAgent : public InspectorDebuggerAgent::Listener {
 
   virtual ~InspectorBrowserDebuggerAgent();
 
-  void setFrontend(InspectorFrontend*);
   void clearFrontend();
-
-  void setAllBrowserBreakpoints(ErrorString* error,
-                                PassRefPtr<InspectorObject>);
-  void inspectedURLChanged(const String& url);
 
   // BrowserDebugger API for InspectorFrontend
   void setXHRBreakpoint(ErrorString* error, const String& url);
@@ -107,8 +100,6 @@ class InspectorBrowserDebuggerAgent : public InspectorDebuggerAgent::Listener {
   virtual void debuggerWasDisabled();
   void disable();
 
-  void restoreStickyBreakpoint(PassRefPtr<InspectorObject> breakpoint);
-
   void descriptionForDOMEvent(Node* target,
                               long breakpointType,
                               bool insertion,
@@ -125,7 +116,6 @@ class InspectorBrowserDebuggerAgent : public InspectorDebuggerAgent::Listener {
   InspectorDebuggerAgent* m_debuggerAgent;
   InspectorAgent* m_inspectorAgent;
   HashMap<Node*, uint32_t> m_domBreakpoints;
-  HashSet<String> m_eventListenerBreakpoints;
 };
 
 }  // namespace WebCore
