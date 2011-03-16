@@ -72,7 +72,7 @@ static void preMultipliedBGRAtoRGBA(const void* pixels,
 }
 
 static bool encodePixels(const IntSize& inputSize,
-                         unsigned char* pixels,
+                         unsigned char* inputPixels,
                          bool premultiplied,
                          Vector<unsigned char>* output) {
   IntSize imageSize(inputSize);
@@ -109,6 +109,7 @@ static bool encodePixels(const IntSize& inputSize,
                PNG_COLOR_TYPE_RGB_ALPHA, 0, 0, 0);
   png_write_info(png, info);
 
+  unsigned char* pixels = inputPixels;
   row.resize(imageSize.width() * sizeof(SkPMColor));
   for (int y = 0; y < imageSize.height(); ++y) {
     if (premultiplied) {
