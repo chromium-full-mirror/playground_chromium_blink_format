@@ -59,6 +59,7 @@ class ScriptProfiler {
                                         const String& title);
   static PassRefPtr<ScriptHeapSnapshot> takeHeapSnapshot(const String& title,
                                                          HeapSnapshotProgress*);
+  static void initialize();
 };
 
 }  // namespace WebCore
