@@ -93,16 +93,18 @@ class InspectorDOMAgent {
 
   static PassOwnPtr<InspectorDOMAgent> create(
       InstrumentingAgents* instrumentingAgents,
+      Page* page,
       InspectorState* inspectorState,
       InjectedScriptManager* injectedScriptManager) {
-    return adoptPtr(new InspectorDOMAgent(instrumentingAgents, inspectorState,
-                                          injectedScriptManager));
+    return adoptPtr(new InspectorDOMAgent(
+        instrumentingAgents, page, inspectorState, injectedScriptManager));
   }
 
   ~InspectorDOMAgent();
 
   void setFrontend(InspectorFrontend*);
   void clearFrontend();
+  void restore();
 
   Vector<Document*> documents();
   void reset();
@@ -187,6 +189,7 @@ class InspectorDOMAgent {
 
  private:
   InspectorDOMAgent(InstrumentingAgents*,
+                    Page*,
                     InspectorState*,
                     InjectedScriptManager*);
 
@@ -231,6 +234,7 @@ class InspectorDOMAgent {
   void discardBindings();
 
   InstrumentingAgents* m_instrumentingAgents;
+  Page* m_inspectedPage;
   InspectorState* m_inspectorState;
   InjectedScriptManager* m_injectedScriptManager;
   InspectorFrontend::DOM* m_frontend;
