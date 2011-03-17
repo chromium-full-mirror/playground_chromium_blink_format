@@ -28,50 +28,49 @@
 #include <Carbon/Carbon.h>
 #include <stdio.h>
 
-#define DYLD_INTERPOSE(_replacement, _replacee)                               \
-  __attribute__((used)) static struct {                                       \
-    const void* replacement;                                                  \
-    const void* replacee;                                                     \
-  } _interpose_##_replacee __attribute__((section("__DATA,__interpose"))) = { \
-      (const void*)(unsigned long)&_replacement,                              \
-      (const void*)(unsigned long)&_replacee};
+#define DYLD_INTERPOSE(_replacement,_replacee) \
+    __attribute__((used)) static struct{ const void* replacement; const void* replacee; } _interpose_##_replacee \
+    __attribute__ ((section ("__DATA,__interpose"))) = { (const void*)(unsigned long)&_replacement, (const void*)(unsigned long)&_replacee };
 
 namespace WebKit {
 
-extern "C" void WebKitPluginProcessShimInitialize(
-    const PluginProcessShimCallbacks& callbacks);
+extern "C" void WebKitPluginProcessShimInitialize(const PluginProcessShimCallbacks& callbacks);
 
 PluginProcessShimCallbacks pluginProcessShimCallbacks;
 
-__attribute__((visibility("default"))) void WebKitPluginProcessShimInitialize(
-    const PluginProcessShimCallbacks& callbacks) {
-  pluginProcessShimCallbacks = callbacks;
+__attribute__((visibility("default")))
+void WebKitPluginProcessShimInitialize(const PluginProcessShimCallbacks& callbacks)
+{
+    pluginProcessShimCallbacks = callbacks;
 }
 
 #ifndef __LP64__
-static void shimDebugger(void) {
-  if (!pluginProcessShimCallbacks.shouldCallRealDebugger())
-    return;
-
-  Debugger();
+static void shimDebugger(void)
+{
+    if (!pluginProcessShimCallbacks.shouldCallRealDebugger())
+        return;
+    
+    Debugger();
 }
 
-static UInt32 shimGetCurrentEventButtonState() {
-  return pluginProcessShimCallbacks.getCurrentEventButtonState();
+static UInt32 shimGetCurrentEventButtonState()
+{
+    return pluginProcessShimCallbacks.getCurrentEventButtonState();
 }
 
-static Boolean shimIsWindowActive(WindowRef window) {
-  bool result;
-  if (pluginProcessShimCallbacks.isWindowActive(window, result))
-    return result;
-
-  return IsWindowActive(window);
+static Boolean shimIsWindowActive(WindowRef window)
+{
+    bool result;
+    if (pluginProcessShimCallbacks.isWindowActive(window, result))
+        return result;
+    
+    return IsWindowActive(window);
 }
 
 DYLD_INTERPOSE(shimDebugger, Debugger);
 DYLD_INTERPOSE(shimGetCurrentEventButtonState, GetCurrentEventButtonState);
 DYLD_INTERPOSE(shimIsWindowActive, IsWindowActive);
-
+    
 #endif
 
-}  // namespace WebKit
+} // namespace WebKit
