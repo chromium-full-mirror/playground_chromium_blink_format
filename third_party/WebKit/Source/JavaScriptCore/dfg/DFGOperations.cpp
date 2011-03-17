@@ -37,9 +37,8 @@
 namespace JSC {
 namespace DFG {
 
-EncodedJSValue operationConvertThis(ExecState* exec,
-                                    EncodedJSValue encodedOp1) {
-  return JSValue::encode(JSValue::decode(encodedOp1).toThisObject(exec));
+EncodedJSValue operationConvertThis(ExecState* exec, EncodedJSValue encodedOp) {
+  return JSValue::encode(JSValue::decode(encodedOp).toThisObject(exec));
 }
 
 EncodedJSValue operationValueAdd(ExecState* exec,

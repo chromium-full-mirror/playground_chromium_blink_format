@@ -107,7 +107,7 @@ class SpeculativeJIT : public JITCodeGenerator {
   SpeculativeJIT(JITCompiler& jit)
       : JITCodeGenerator(jit, true), m_didTerminate(false) {}
 
-  void compile();
+  bool compile();
 
   // Retrieve the list of bail-outs from the speculative path,
   // and additional recovery information.
@@ -125,6 +125,8 @@ class SpeculativeJIT : public JITCodeGenerator {
   GPRReg fillSpeculateCell(NodeIndex);
 
  private:
+  bool compile(Node&);
+
   // Add a speculation check without additional recovery.
   void speculationCheck(MacroAssembler::Jump jumpToFail) {
     m_speculationChecks.append(SpeculationCheck(jumpToFail, this));
