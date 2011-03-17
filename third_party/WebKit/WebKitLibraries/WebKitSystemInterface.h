@@ -78,6 +78,7 @@ void WKAdvanceDefaultButtonPulseAnimation(NSButtonCell* button);
 
 NSString* WKMouseMovedNotification(void);
 NSString* WKWindowWillOrderOnScreenNotification(void);
+NSString* WKWindowWillOrderOffScreenNotification(void);
 void WKSetNSWindowShouldPostEventNotifications(NSWindow* window, BOOL post);
 
 CFTypeID WKGetAXTextMarkerTypeID(void);
@@ -525,6 +526,8 @@ WKSandboxExtensionRef WKSandboxExtensionCreateFromSerializedFormat(
     size_t length);
 
 typedef struct __WKScrollbarPainter* WKScrollbarPainterRef;
+typedef struct __WKScrollbarPainterController* WKScrollbarPainterControllerRef;
+
 WKScrollbarPainterRef WKMakeScrollbarPainter(int controlSize,
                                              bool isHorizontal);
 WKScrollbarPainterRef WKMakeScrollbarReplacementPainter(
@@ -539,6 +542,7 @@ void WKScrollbarPainterPaint(WKScrollbarPainterRef,
                              double value,
                              CGFloat proportion,
                              CGRect frameRect);
+void WKScrollbarPainterForceFlashScrollers(WKScrollbarPainterControllerRef);
 int WKScrollbarThickness(int controlSize);
 int WKScrollbarMinimumThumbLength(WKScrollbarPainterRef);
 int WKScrollbarMinimumTotalLengthNeededForThumb(WKScrollbarPainterRef);
@@ -550,7 +554,6 @@ bool WKScrollbarPainterIsHorizontal(WKScrollbarPainterRef);
 void WKScrollbarPainterSetOverlayState(WKScrollbarPainterRef,
                                        int overlayScrollerState);
 
-typedef struct __WKScrollbarPainterController* WKScrollbarPainterControllerRef;
 WKScrollbarPainterControllerRef WKMakeScrollbarPainterController(
     id painterControllerDelegate);
 void WKSetPainterForPainterController(WKScrollbarPainterControllerRef,
