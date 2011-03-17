@@ -754,9 +754,10 @@ QString DumpRenderTreeSupportQt::viewportAsText(QWebPage* page,
       /* device-dpi    */ deviceDPI, availableSize);
 
   QString res;
-  res = res.sprintf("viewport size %dx%d scale %f with limits [%f, %f]\n",
-                    conf.layoutSize.width(), conf.layoutSize.height(),
-                    conf.initialScale, conf.minimumScale, conf.maximumScale);
+  res = res.sprintf(
+      "viewport size %dx%d scale %f with limits [%f, %f] and userScalable %f\n",
+      conf.layoutSize.width(), conf.layoutSize.height(), conf.initialScale,
+      conf.minimumScale, conf.maximumScale, conf.userScalable);
 
   return res;
 }

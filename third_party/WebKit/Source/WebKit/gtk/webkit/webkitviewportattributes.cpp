@@ -521,7 +521,7 @@ void webkitViewportAttributesRecompute(
   priv->minimumScaleFactor = attributes.minimumScale;
   priv->maximumScaleFactor = attributes.maximumScale;
   priv->devicePixelRatio = attributes.devicePixelRatio;
-  priv->userScalable = arguments.userScalable;
+  priv->userScalable = static_cast<bool>(arguments.userScalable);
 
   if (!priv->isValid) {
     priv->isValid = TRUE;
