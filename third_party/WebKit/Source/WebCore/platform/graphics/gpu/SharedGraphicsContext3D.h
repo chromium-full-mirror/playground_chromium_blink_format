@@ -38,7 +38,6 @@
 
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
-#include <wtf/OwnArrayPtr.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
@@ -46,10 +45,7 @@
 namespace WebCore {
 
 class AffineTransform;
-class BicubicShader;
 class Color;
-class ConvolutionShader;
-class DrawingBuffer;
 class FloatRect;
 class HostWindow;
 class IntSize;
@@ -139,16 +135,6 @@ class SharedGraphicsContext3D : public RefCounted<SharedGraphicsContext3D> {
   void useTextureProgram(const AffineTransform&,
                          const AffineTransform&,
                          float alpha);
-  void useBicubicProgram(const AffineTransform&,
-                         const AffineTransform&,
-                         const float coefficients[16],
-                         const float imageIncrement[2],
-                         float alpha);
-  void useConvolutionProgram(const AffineTransform&,
-                             const AffineTransform& texTransform,
-                             const float* kernel,
-                             int kernelWidth,
-                             float imageIncrement[2]);
 
   void setActiveTexture(GC3Denum textureUnit);
   void bindTexture(GC3Denum target, Platform3DObject texture);
@@ -187,14 +173,11 @@ class SharedGraphicsContext3D : public RefCounted<SharedGraphicsContext3D> {
                                    unsigned klmOffset,
                                    const AffineTransform&,
                                    const Color&);
-  DrawingBuffer* getOffscreenBuffer(unsigned index, const IntSize&);
 
  private:
   SharedGraphicsContext3D(PassRefPtr<GraphicsContext3D>,
                           PassOwnPtr<SolidFillShader>,
-                          PassOwnPtr<TexShader>,
-                          PassOwnPtr<BicubicShader>,
-                          PassOwnArrayPtr<OwnPtr<ConvolutionShader>>);
+                          PassOwnPtr<TexShader>);
 
   // Used to implement removeTexturesFor(), see the comment above.
   static HashSet<SharedGraphicsContext3D*>* allContexts();
@@ -207,8 +190,6 @@ class SharedGraphicsContext3D : public RefCounted<SharedGraphicsContext3D> {
 
   OwnPtr<SolidFillShader> m_solidFillShader;
   OwnPtr<TexShader> m_texShader;
-  OwnPtr<BicubicShader> m_bicubicShader;
-  OwnArrayPtr<OwnPtr<ConvolutionShader>> m_convolutionShaders;
 
   TextureHashMap m_textures;
 
@@ -217,12 +198,7 @@ class SharedGraphicsContext3D : public RefCounted<SharedGraphicsContext3D> {
   OwnPtr<LoopBlinnSolidFillShader> m_loopBlinnInteriorShader;
   OwnPtr<LoopBlinnSolidFillShader> m_loopBlinnExteriorShader;
   bool m_oesStandardDerivativesSupported;
-
-  WTF::Vector<RefPtr<DrawingBuffer>> m_offscreenBuffers;
 };
-
-const float cMaxSigma = 4.0f;
-const int cMaxKernelWidth = 25;
 
 }  // namespace WebCore
 
