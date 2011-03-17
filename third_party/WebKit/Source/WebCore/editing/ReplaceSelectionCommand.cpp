@@ -383,7 +383,7 @@ static bool hasMatchingQuoteLevel(VisiblePosition endOfExistingContent,
   Position existing = endOfExistingContent.deepEquivalent();
   Position inserted = endOfInsertedContent.deepEquivalent();
   bool isInsideMailBlockquote =
-      nearestMailBlockquote(inserted.deprecatedNode());
+      enclosingNodeOfType(inserted, isMailBlockquote, CanCrossEditingBoundary);
   return isInsideMailBlockquote && (numEnclosingMailBlockquotes(existing) ==
                                     numEnclosingMailBlockquotes(inserted));
 }
@@ -612,7 +612,9 @@ static bool handleStyleSpansBeforeInsertion(ReplacementFragment& fragment,
   // Handling the case where we are doing Paste as Quotation or pasting into
   // quoted content is more complicated (see handleStyleSpans)
   // and doesn't receive the optimization.
-  if (isMailPasteAsQuotationNode(topNode) || nearestMailBlockquote(topNode))
+  if (isMailPasteAsQuotationNode(topNode) ||
+      enclosingNodeOfType(firstPositionInOrBeforeNode(topNode),
+                          isMailBlockquote, CanCrossEditingBoundary))
     return false;
 
   // Either there are no style spans in the fragment or a WebKit client has
@@ -698,9 +700,11 @@ void ReplaceSelectionCommand::handleStyleSpans() {
   // you're pasting into a quoted region,
   // styles from blockquoteNode are allowed to override those from the source
   // document, see <rdar://problem/4930986> and <rdar://problem/5089327>.
-  Node* blockquoteNode = isMailPasteAsQuotationNode(context)
-                             ? context
-                             : nearestMailBlockquote(context);
+  Node* blockquoteNode =
+      isMailPasteAsQuotationNode(context)
+          ? context
+          : enclosingNodeOfType(firstPositionInNode(context), isMailBlockquote,
+                                CanCrossEditingBoundary);
   if (blockquoteNode) {
     sourceDocumentStyle->removeStyleConflictingWithStyleOfNode(blockquoteNode);
     context = blockquoteNode->parentNode();
@@ -928,8 +932,8 @@ void ReplaceSelectionCommand::doApply() {
       enclosingBlock(visibleStart.deepEquivalent().deprecatedNode());
 
   Position insertionPos = selection.start();
-  bool startIsInsideMailBlockquote =
-      nearestMailBlockquote(insertionPos.deprecatedNode());
+  bool startIsInsideMailBlockquote = enclosingNodeOfType(
+      insertionPos, isMailBlockquote, CanCrossEditingBoundary);
 
   if ((selectionStartWasStartOfParagraph && selectionEndWasEndOfParagraph &&
        !startIsInsideMailBlockquote) ||

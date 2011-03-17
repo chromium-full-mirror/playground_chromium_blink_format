@@ -552,11 +552,10 @@ static Node* highestAncestorToWrapMarkup(
         ancestorToRetainStructureAndAppearance(commonAncestor);
 
     // Retain the Mail quote level by including all ancestor mail block quotes.
-    for (Node* ancestor = range->firstNode(); ancestor;
-         ancestor = ancestor->parentNode()) {
-      if (isMailBlockquote(ancestor))
-        specialCommonAncestor = ancestor;
-    }
+    if (Node* highestMailBlockquote = highestEnclosingNodeOfType(
+            firstPositionInOrBeforeNode(range->firstNode()), isMailBlockquote,
+            CanCrossEditingBoundary))
+      specialCommonAncestor = highestMailBlockquote;
   }
 
   Node* checkAncestor =
@@ -752,7 +751,9 @@ String createMarkup(const Range* range,
     // us differentiate those styles from ones that the user has applied.  This
     // helps us
     // get the color of content pasted into blockquotes right.
-    style->removeStyleAddedByNode(nearestMailBlockquote(parentOfLastClosed));
+    style->removeStyleAddedByNode(
+        enclosingNodeOfType(firstPositionInNode(parentOfLastClosed),
+                            isMailBlockquote, CanCrossEditingBoundary));
 
     // Document default styles will be added on another wrapper span.
     if (document && document->documentElement())
