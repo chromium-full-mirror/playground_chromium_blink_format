@@ -1233,8 +1233,10 @@ int RenderTable::firstLineBoxBaseline() const {
          firstNonEmptySection->firstLineBoxBaseline();
 }
 
-IntRect RenderTable::overflowClipRect(int tx, int ty) {
-  IntRect rect = RenderBlock::overflowClipRect(tx, ty);
+IntRect RenderTable::overflowClipRect(int tx,
+                                      int ty,
+                                      OverlayScrollbarSizeRelevancy relevancy) {
+  IntRect rect = RenderBlock::overflowClipRect(tx, ty, relevancy);
 
   // If we have a caption, expand the clip to include the caption.
   // FIXME: Technically this is wrong, but it's virtually impossible to fix this

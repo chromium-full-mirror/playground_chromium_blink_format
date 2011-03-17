@@ -2066,14 +2066,18 @@ void RenderLayer::setHasVerticalScrollbar(bool hasScrollbar) {
 #endif
 }
 
-int RenderLayer::verticalScrollbarWidth() const {
-  if (!m_vBar || m_vBar->isOverlayScrollbar())
+int RenderLayer::verticalScrollbarWidth(
+    OverlayScrollbarSizeRelevancy relevancy) const {
+  if (!m_vBar ||
+      (m_vBar->isOverlayScrollbar() && relevancy == IgnoreOverlayScrollbarSize))
     return 0;
   return m_vBar->width();
 }
 
-int RenderLayer::horizontalScrollbarHeight() const {
-  if (!m_hBar || m_hBar->isOverlayScrollbar())
+int RenderLayer::horizontalScrollbarHeight(
+    OverlayScrollbarSizeRelevancy relevancy) const {
+  if (!m_hBar ||
+      (m_hBar->isOverlayScrollbar() && relevancy == IgnoreOverlayScrollbarSize))
     return 0;
   return m_hBar->height();
 }

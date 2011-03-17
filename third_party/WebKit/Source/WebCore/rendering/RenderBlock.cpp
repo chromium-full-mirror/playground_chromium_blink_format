@@ -4610,7 +4610,8 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
   bool checkChildren =
       !useClip ||
       (hasControlClip() ? controlClipRect(tx, ty).intersects(hitTestArea)
-                        : overflowClipRect(tx, ty).intersects(hitTestArea));
+                        : overflowClipRect(tx, ty, IncludeOverlayScrollbarSize)
+                              .intersects(hitTestArea));
   if (checkChildren) {
     // Hit test descendants first.
     int scrolledX = tx;
