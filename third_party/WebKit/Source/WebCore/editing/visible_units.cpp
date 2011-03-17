@@ -147,6 +147,7 @@ static VisiblePosition previousBoundary(const VisiblePosition& c,
   // Use the character iterator to translate the next value into a DOM position.
   BackwardsCharacterIterator charIt(searchRange.get());
   charIt.advance(string.size() - suffixLength - next);
+  // FIXME: charIt can get out of shadow host.
   return VisiblePosition(charIt.range()->endPosition(), DOWNSTREAM);
 }
 
@@ -430,7 +431,7 @@ static VisiblePosition startPositionForLine(const VisiblePosition& c) {
   }
 
   VisiblePosition visPos =
-      startBox->isInlineTextBox()
+      startNode->isTextNode()
           ? VisiblePosition(
                 Position(startNode,
                          static_cast<InlineTextBox*>(startBox)->start(),

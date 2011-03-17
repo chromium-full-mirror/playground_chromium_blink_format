@@ -1939,7 +1939,7 @@ void ApplyStyleCommand::addInlineStyleIfNeeded(
     insertNodeAt(dummyElement, positionBeforeNode(startNode.get()));
     positionForStyleComparison = positionBeforeNode(dummyElement.get());
   } else
-    positionForStyleComparison = firstPositionInNode(startNode.get());
+    positionForStyleComparison = firstPositionInOrBeforeNode(startNode.get());
 
   StyleChange styleChange(style, positionForStyleComparison);
 

@@ -73,11 +73,10 @@ bool editingIgnoresContent(const Node* node) {
 
 bool canHaveChildrenForEditing(const Node* node) {
   return !node->isTextNode() && !node->hasTagName(brTag) &&
-         !node->hasTagName(imgTag) && !node->hasTagName(buttonTag) &&
-         !node->hasTagName(inputTag) && !node->hasTagName(textareaTag) &&
-         !node->hasTagName(objectTag) && !node->hasTagName(iframeTag) &&
-         !node->hasTagName(embedTag) && !node->hasTagName(appletTag) &&
-         !node->hasTagName(selectTag)
+         !node->hasTagName(imgTag) && !node->hasTagName(inputTag) &&
+         !node->hasTagName(textareaTag) && !node->hasTagName(objectTag) &&
+         !node->hasTagName(iframeTag) && !node->hasTagName(embedTag) &&
+         !node->hasTagName(appletTag) && !node->hasTagName(selectTag)
 #if ENABLE(WML)
          && !node->hasTagName(WMLNames::doTag)
 #endif
