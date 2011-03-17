@@ -38,15 +38,16 @@ namespace WebKit {
 class NPIdentifierData;
 class NPRemoteObjectMap;
 class NPVariantData;
+class Plugin;
 
 class NPObjectMessageReceiver {
   WTF_MAKE_NONCOPYABLE(NPObjectMessageReceiver);
 
  public:
-  static PassOwnPtr<NPObjectMessageReceiver> create(
-      NPRemoteObjectMap* npRemoteObjectMap,
-      uint64_t npObjectID,
-      NPObject* npObject);
+  static PassOwnPtr<NPObjectMessageReceiver> create(NPRemoteObjectMap*,
+                                                    Plugin*,
+                                                    uint64_t npObjectID,
+                                                    NPObject*);
   ~NPObjectMessageReceiver();
 
   CoreIPC::SyncReplyMode didReceiveSyncNPObjectMessageReceiverMessage(
@@ -58,9 +59,10 @@ class NPObjectMessageReceiver {
   NPObject* npObject() const { return m_npObject; }
 
  private:
-  NPObjectMessageReceiver(NPRemoteObjectMap* npRemoteObjectMap,
+  NPObjectMessageReceiver(NPRemoteObjectMap*,
+                          Plugin*,
                           uint64_t npObjectID,
-                          NPObject* npObject);
+                          NPObject*);
 
   // Message handlers.
   void deallocate();
@@ -86,6 +88,7 @@ class NPObjectMessageReceiver {
                  NPVariantData& resultData);
 
   NPRemoteObjectMap* m_npRemoteObjectMap;
+  Plugin* m_plugin;
   uint64_t m_npObjectID;
   NPObject* m_npObject;
   bool m_shouldReleaseObjectWhenInvalidating;

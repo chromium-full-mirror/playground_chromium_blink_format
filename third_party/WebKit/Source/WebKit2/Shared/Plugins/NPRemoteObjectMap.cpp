@@ -55,8 +55,10 @@ NPRemoteObjectMap::~NPRemoteObjectMap() {
   ASSERT(m_registeredNPObjects.isEmpty());
 }
 
-NPObject* NPRemoteObjectMap::createNPObjectProxy(uint64_t remoteObjectID) {
-  NPObjectProxy* npObjectProxy = NPObjectProxy::create(this, remoteObjectID);
+NPObject* NPRemoteObjectMap::createNPObjectProxy(uint64_t remoteObjectID,
+                                                 Plugin* plugin) {
+  NPObjectProxy* npObjectProxy =
+      NPObjectProxy::create(this, plugin, remoteObjectID);
 
   m_npObjectProxies.add(npObjectProxy);
 
@@ -70,11 +72,12 @@ void NPRemoteObjectMap::npObjectProxyDestroyed(NPObject* npObject) {
   m_npObjectProxies.remove(npObject);
 }
 
-uint64_t NPRemoteObjectMap::registerNPObject(NPObject* npObject) {
+uint64_t NPRemoteObjectMap::registerNPObject(NPObject* npObject,
+                                             Plugin* plugin) {
   uint64_t npObjectID = generateNPObjectID();
-  m_registeredNPObjects.set(
-      npObjectID,
-      NPObjectMessageReceiver::create(this, npObjectID, npObject).leakPtr());
+  m_registeredNPObjects.set(npObjectID, NPObjectMessageReceiver::create(
+                                            this, plugin, npObjectID, npObject)
+                                            .leakPtr());
 
   return npObjectID;
 }
@@ -84,7 +87,8 @@ void NPRemoteObjectMap::unregisterNPObject(uint64_t npObjectID) {
 }
 
 NPVariantData NPRemoteObjectMap::npVariantToNPVariantData(
-    const NPVariant& variant) {
+    const NPVariant& variant,
+    Plugin* plugin) {
   switch (variant.type) {
     case NPVariantType_Void:
       return NPVariantData::makeVoid();
@@ -119,7 +123,7 @@ NPVariantData NPRemoteObjectMap::npVariantToNPVariantData(
         return NPVariantData::makeRemoteNPObjectID(npObjectID);
       }
 
-      uint64_t npObjectID = registerNPObject(npObject);
+      uint64_t npObjectID = registerNPObject(npObject, plugin);
       return NPVariantData::makeLocalNPObjectID(npObjectID);
     }
   }
@@ -129,7 +133,8 @@ NPVariantData NPRemoteObjectMap::npVariantToNPVariantData(
 }
 
 NPVariant NPRemoteObjectMap::npVariantDataToNPVariant(
-    const NPVariantData& npVariantData) {
+    const NPVariantData& npVariantData,
+    Plugin* plugin) {
   NPVariant npVariant;
 
   switch (npVariantData.type()) {
@@ -175,7 +180,7 @@ NPVariant NPRemoteObjectMap::npVariantDataToNPVariant(
     }
     case NPVariantData::RemoteNPObjectID: {
       NPObject* npObjectProxy =
-          createNPObjectProxy(npVariantData.remoteNPObjectIDValue());
+          createNPObjectProxy(npVariantData.remoteNPObjectIDValue(), plugin);
       OBJECT_TO_NPVARIANT(npObjectProxy, npVariant);
       break;
     }

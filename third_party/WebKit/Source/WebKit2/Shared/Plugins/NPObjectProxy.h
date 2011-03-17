@@ -34,12 +34,14 @@
 namespace WebKit {
 
 class NPRemoteObjectMap;
+class Plugin;
 
 class NPObjectProxy : public NPObject {
   WTF_MAKE_NONCOPYABLE(NPObjectProxy);
 
  public:
-  static NPObjectProxy* create(NPRemoteObjectMap* npRemoteObjectMap,
+  static NPObjectProxy* create(NPRemoteObjectMap*,
+                               Plugin*,
                                uint64_t npObjectID);
 
   static bool isNPObjectProxy(NPObject*);
@@ -57,7 +59,7 @@ class NPObjectProxy : public NPObject {
   NPObjectProxy();
   ~NPObjectProxy();
 
-  void initialize(NPRemoteObjectMap* npRemoteObjectMap, uint64_t npObjectID);
+  void initialize(NPRemoteObjectMap*, Plugin*, uint64_t npObjectID);
 
   bool hasMethod(NPIdentifier methodName);
   bool invoke(NPIdentifier methodName,
@@ -106,6 +108,7 @@ class NPObjectProxy : public NPObject {
                            NPVariant* result);
 
   NPRemoteObjectMap* m_npRemoteObjectMap;
+  Plugin* m_plugin;
   uint64_t m_npObjectID;
 };
 

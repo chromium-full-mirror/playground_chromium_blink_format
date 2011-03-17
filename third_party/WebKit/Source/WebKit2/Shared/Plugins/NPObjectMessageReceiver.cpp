@@ -40,17 +40,20 @@ namespace WebKit {
 
 PassOwnPtr<NPObjectMessageReceiver> NPObjectMessageReceiver::create(
     NPRemoteObjectMap* npRemoteObjectMap,
+    Plugin* plugin,
     uint64_t npObjectID,
     NPObject* npObject) {
-  return adoptPtr(
-      new NPObjectMessageReceiver(npRemoteObjectMap, npObjectID, npObject));
+  return adoptPtr(new NPObjectMessageReceiver(npRemoteObjectMap, plugin,
+                                              npObjectID, npObject));
 }
 
 NPObjectMessageReceiver::NPObjectMessageReceiver(
     NPRemoteObjectMap* npRemoteObjectMap,
+    Plugin* plugin,
     uint64_t npObjectID,
     NPObject* npObject)
     : m_npRemoteObjectMap(npRemoteObjectMap),
+      m_plugin(plugin),
       m_npObjectID(npObjectID),
       m_npObject(npObject),
       m_shouldReleaseObjectWhenInvalidating(
@@ -101,8 +104,8 @@ void NPObjectMessageReceiver::invoke(const NPIdentifierData& methodNameData,
 
   Vector<NPVariant> arguments;
   for (size_t i = 0; i < argumentsData.size(); ++i)
-    arguments.append(
-        m_npRemoteObjectMap->npVariantDataToNPVariant(argumentsData[i]));
+    arguments.append(m_npRemoteObjectMap->npVariantDataToNPVariant(
+        argumentsData[i], m_plugin));
 
   NPVariant result;
   VOID_TO_NPVARIANT(result);
@@ -112,7 +115,8 @@ void NPObjectMessageReceiver::invoke(const NPIdentifierData& methodNameData,
       arguments.size(), &result);
   if (returnValue) {
     // Convert the NPVariant to an NPVariantData.
-    resultData = m_npRemoteObjectMap->npVariantToNPVariantData(result);
+    resultData =
+        m_npRemoteObjectMap->npVariantToNPVariantData(result, m_plugin);
   }
 
   // Release all arguments.
@@ -134,8 +138,8 @@ void NPObjectMessageReceiver::invokeDefault(
 
   Vector<NPVariant> arguments;
   for (size_t i = 0; i < argumentsData.size(); ++i)
-    arguments.append(
-        m_npRemoteObjectMap->npVariantDataToNPVariant(argumentsData[i]));
+    arguments.append(m_npRemoteObjectMap->npVariantDataToNPVariant(
+        argumentsData[i], m_plugin));
 
   NPVariant result;
   VOID_TO_NPVARIANT(result);
@@ -144,7 +148,8 @@ void NPObjectMessageReceiver::invokeDefault(
                                                   arguments.size(), &result);
   if (returnValue) {
     // Convert the NPVariant to an NPVariantData.
-    resultData = m_npRemoteObjectMap->npVariantToNPVariantData(result);
+    resultData =
+        m_npRemoteObjectMap->npVariantToNPVariantData(result, m_plugin);
   }
 
   // Release all arguments.
@@ -183,7 +188,7 @@ void NPObjectMessageReceiver::getProperty(
     return;
 
   // Convert the NPVariant to an NPVariantData.
-  resultData = m_npRemoteObjectMap->npVariantToNPVariantData(result);
+  resultData = m_npRemoteObjectMap->npVariantToNPVariantData(result, m_plugin);
 
   // And release the result.
   releaseNPVariantValue(&result);
@@ -198,8 +203,8 @@ void NPObjectMessageReceiver::setProperty(
     return;
   }
 
-  NPVariant propertyValue =
-      m_npRemoteObjectMap->npVariantDataToNPVariant(propertyValueData);
+  NPVariant propertyValue = m_npRemoteObjectMap->npVariantDataToNPVariant(
+      propertyValueData, m_plugin);
 
   // Set the property.
   returnValue = m_npObject->_class->setProperty(
@@ -256,8 +261,8 @@ void NPObjectMessageReceiver::construct(
 
   Vector<NPVariant> arguments;
   for (size_t i = 0; i < argumentsData.size(); ++i)
-    arguments.append(
-        m_npRemoteObjectMap->npVariantDataToNPVariant(argumentsData[i]));
+    arguments.append(m_npRemoteObjectMap->npVariantDataToNPVariant(
+        argumentsData[i], m_plugin));
 
   NPVariant result;
   VOID_TO_NPVARIANT(result);
@@ -266,7 +271,8 @@ void NPObjectMessageReceiver::construct(
                                               arguments.size(), &result);
   if (returnValue) {
     // Convert the NPVariant to an NPVariantData.
-    resultData = m_npRemoteObjectMap->npVariantToNPVariantData(result);
+    resultData =
+        m_npRemoteObjectMap->npVariantToNPVariantData(result, m_plugin);
   }
 
   // Release all arguments.

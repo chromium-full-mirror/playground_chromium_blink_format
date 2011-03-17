@@ -221,7 +221,7 @@ NPObject* PluginControllerProxy::windowScriptNPObject() {
     return 0;
 
   return m_connection->npRemoteObjectMap()->createNPObjectProxy(
-      windowScriptNPObjectID);
+      windowScriptNPObjectID, m_plugin.get());
 }
 
 NPObject* PluginControllerProxy::pluginElementNPObject() {
@@ -238,7 +238,7 @@ NPObject* PluginControllerProxy::pluginElementNPObject() {
     return 0;
 
   return m_connection->npRemoteObjectMap()->createNPObjectProxy(
-      pluginElementNPObjectID);
+      pluginElementNPObjectID, m_plugin.get());
 }
 
 bool PluginControllerProxy::evaluate(NPObject* npObject,
@@ -253,7 +253,7 @@ bool PluginControllerProxy::evaluate(NPObject* npObject,
   // Send the NPObject over as an NPVariantData.
   NPVariantData npObjectAsNPVariantData =
       m_connection->npRemoteObjectMap()->npVariantToNPVariantData(
-          npObjectAsNPVariant);
+          npObjectAsNPVariant, m_plugin.get());
 
   bool returnValue = false;
   NPVariantData resultData;
@@ -268,8 +268,8 @@ bool PluginControllerProxy::evaluate(NPObject* npObject,
   if (!returnValue)
     return false;
 
-  *result =
-      m_connection->npRemoteObjectMap()->npVariantDataToNPVariant(resultData);
+  *result = m_connection->npRemoteObjectMap()->npVariantDataToNPVariant(
+      resultData, m_plugin.get());
   return true;
 }
 
@@ -517,7 +517,7 @@ void PluginControllerProxy::getPluginScriptableNPObject(
 
   pluginScriptableNPObjectID =
       m_connection->npRemoteObjectMap()->registerNPObject(
-          pluginScriptableNPObject);
+          pluginScriptableNPObject, m_plugin.get());
   releaseNPObject(pluginScriptableNPObject);
 }
 
