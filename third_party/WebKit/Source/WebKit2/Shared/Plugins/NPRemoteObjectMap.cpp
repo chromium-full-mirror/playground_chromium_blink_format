@@ -48,7 +48,7 @@ PassRefPtr<NPRemoteObjectMap> NPRemoteObjectMap::create(
 }
 
 NPRemoteObjectMap::NPRemoteObjectMap(CoreIPC::Connection* connection)
-    : m_connection(connection), m_isInvalidating(false) {}
+    : m_connection(connection) {}
 
 NPRemoteObjectMap::~NPRemoteObjectMap() {
   ASSERT(m_npObjectProxies.isEmpty());
@@ -66,10 +66,10 @@ NPObject* NPRemoteObjectMap::createNPObjectProxy(uint64_t remoteObjectID,
 }
 
 void NPRemoteObjectMap::npObjectProxyDestroyed(NPObject* npObject) {
-  ASSERT(NPObjectProxy::isNPObjectProxy(npObject));
-  ASSERT(m_npObjectProxies.contains(npObject));
+  NPObjectProxy* npObjectProxy = NPObjectProxy::toNPObjectProxy(npObject);
+  ASSERT(m_npObjectProxies.contains(npObjectProxy));
 
-  m_npObjectProxies.remove(npObject);
+  m_npObjectProxies.remove(npObjectProxy);
 }
 
 uint64_t NPRemoteObjectMap::registerNPObject(NPObject* npObject,
@@ -189,26 +189,41 @@ NPVariant NPRemoteObjectMap::npVariantDataToNPVariant(
   return npVariant;
 }
 
-void NPRemoteObjectMap::invalidate() {
-  ASSERT(!m_isInvalidating);
-
-  m_isInvalidating = true;
-
+void NPRemoteObjectMap::pluginDestroyed(Plugin* plugin) {
   Vector<NPObjectMessageReceiver*> messageReceivers;
-  copyValuesToVector(m_registeredNPObjects, messageReceivers);
+
+  // Gather the receivers associated with this plug-in.
+  for (HashMap<uint64_t, NPObjectMessageReceiver *>::const_iterator
+           it = m_registeredNPObjects.begin(),
+           end = m_registeredNPObjects.end();
+       it != end; ++it) {
+    NPObjectMessageReceiver* npObjectMessageReceiver = it->second;
+    if (npObjectMessageReceiver->plugin() == plugin)
+      messageReceivers.append(npObjectMessageReceiver);
+  }
 
   // Now delete all the receivers.
   deleteAllValues(messageReceivers);
 
-  ASSERT(m_registeredNPObjects.isEmpty());
+  Vector<NPObjectProxy*> objectProxies;
+  for (HashSet<NPObjectProxy *>::const_iterator it = m_npObjectProxies.begin(),
+                                                end = m_npObjectProxies.end();
+       it != end; ++it) {
+    NPObjectProxy* npObjectProxy = *it;
 
-  for (HashSet<NPObject *>::const_iterator it = m_npObjectProxies.begin(),
-                                           end = m_npObjectProxies.end();
-       it != end; ++it)
-    NPObjectProxy::toNPObjectProxy(*it)->invalidate();
-  m_npObjectProxies.clear();
+    if (npObjectProxy->plugin() == plugin)
+      objectProxies.append(npObjectProxy);
+  }
 
-  m_isInvalidating = false;
+  // Invalidate and remove all proxies associated with this plug-in.
+  for (size_t i = 0; i < objectProxies.size(); ++i) {
+    NPObjectProxy* npObjectProxy = objectProxies[i];
+
+    npObjectProxy->invalidate();
+
+    ASSERT(m_npObjectProxies.contains(npObjectProxy));
+    m_npObjectProxies.remove(npObjectProxy);
+  }
 }
 
 CoreIPC::SyncReplyMode NPRemoteObjectMap::didReceiveSyncMessage(

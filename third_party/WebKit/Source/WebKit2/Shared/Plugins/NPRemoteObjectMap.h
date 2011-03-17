@@ -63,9 +63,8 @@ class NPRemoteObjectMap : public RefCounted<NPRemoteObjectMap> {
   NPVariant npVariantDataToNPVariant(const NPVariantData&, Plugin*);
 
   CoreIPC::Connection* connection() const { return m_connection; }
-  bool isInvalidating() const { return m_isInvalidating; }
 
-  void invalidate();
+  void pluginDestroyed(Plugin*);
 
   CoreIPC::SyncReplyMode didReceiveSyncMessage(
       CoreIPC::Connection* connection,
@@ -77,15 +76,13 @@ class NPRemoteObjectMap : public RefCounted<NPRemoteObjectMap> {
   explicit NPRemoteObjectMap(CoreIPC::Connection*);
   CoreIPC::Connection* m_connection;
 
-  bool m_isInvalidating;
-
   // A map of NPObjectMessageReceiver classes, wrapping objects that we export
   // to the
   // other end of the connection.
   HashMap<uint64_t, NPObjectMessageReceiver*> m_registeredNPObjects;
 
   // A set of NPObjectProxy objects associated with this map.
-  HashSet<NPObject*> m_npObjectProxies;
+  HashSet<NPObjectProxy*> m_npObjectProxies;
 };
 
 }  // namespace WebKit

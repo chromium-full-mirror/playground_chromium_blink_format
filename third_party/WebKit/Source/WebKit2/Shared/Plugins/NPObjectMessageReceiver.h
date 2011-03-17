@@ -56,6 +56,7 @@ class NPObjectMessageReceiver {
       CoreIPC::ArgumentDecoder*,
       CoreIPC::ArgumentEncoder*);
 
+  Plugin* plugin() const { return m_plugin; }
   NPObject* npObject() const { return m_npObject; }
 
  private:
@@ -91,7 +92,6 @@ class NPObjectMessageReceiver {
   Plugin* m_plugin;
   uint64_t m_npObjectID;
   NPObject* m_npObject;
-  bool m_shouldReleaseObjectWhenInvalidating;
 };
 
 }  // namespace WebKit

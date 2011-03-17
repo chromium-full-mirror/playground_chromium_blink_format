@@ -51,7 +51,7 @@ class WebProcessConnection : public RefCounted<WebProcessConnection>,
     return m_npRemoteObjectMap.get();
   }
 
-  void removePluginControllerProxy(PluginControllerProxy*);
+  void removePluginControllerProxy(PluginControllerProxy*, Plugin*);
 
  private:
   WebProcessConnection(CoreIPC::Connection::Identifier);
