@@ -4696,7 +4696,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       Structure* structure;
       JSValue proto = callFrame->r(protoRegister).jsValue();
       if (proto.isObject())
-        structure = asObject(proto)->inheritorID();
+        structure = asObject(proto)->inheritorID(callFrame->globalData());
       else
         structure = constructor->scope()->globalObject->emptyObjectStructure();
       callFrame->uncheckedR(thisRegister) =
