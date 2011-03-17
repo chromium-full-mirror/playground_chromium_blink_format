@@ -52,6 +52,10 @@ class QWEBKIT_EXPORT QGraphicsWebView : public QGraphicsWidget {
   Q_PROPERTY(bool tiledBackingStoreFrozen READ isTiledBackingStoreFrozen WRITE
                  setTiledBackingStoreFrozen)
 
+  Q_PROPERTY(
+      QPainter::RenderHints renderHints READ renderHints WRITE setRenderHints)
+  Q_FLAGS(QPainter::RenderHints)
+
  public:
   explicit QGraphicsWebView(QGraphicsItem* parent = 0);
   ~QGraphicsWebView();
@@ -107,6 +111,10 @@ class QWEBKIT_EXPORT QGraphicsWebView : public QGraphicsWidget {
   virtual QSizeF sizeHint(Qt::SizeHint which, const QSizeF& constraint) const;
 
   virtual QVariant inputMethodQuery(Qt::InputMethodQuery query) const;
+
+  QPainter::RenderHints renderHints() const;
+  void setRenderHints(QPainter::RenderHints);
+  void setRenderHint(QPainter::RenderHint, bool enabled = true);
 
  public Q_SLOTS:
   void stop();

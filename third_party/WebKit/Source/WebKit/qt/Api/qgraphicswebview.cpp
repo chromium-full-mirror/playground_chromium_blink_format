@@ -53,7 +53,11 @@ using namespace WebCore;
 class QGraphicsWebViewPrivate {
  public:
   QGraphicsWebViewPrivate(QGraphicsWebView* parent)
-      : q(parent), page(0), resizesToContents(false) {}
+      : q(parent),
+        page(0),
+        resizesToContents(false),
+        renderHints(QPainter::TextAntialiasing |
+                    QPainter::SmoothPixmapTransform) {}
 
   virtual ~QGraphicsWebViewPrivate();
 
@@ -72,6 +76,7 @@ class QGraphicsWebViewPrivate {
   QGraphicsWebView* q;
   QWebPage* page;
   bool resizesToContents;
+  QPainter::RenderHints renderHints;
 
   QGraphicsItemOverlay* overlay() const {
     if (!page || !page->d->client)
@@ -279,6 +284,8 @@ QWebPage* QGraphicsWebView::page() const {
 void QGraphicsWebView::paint(QPainter* painter,
                              const QStyleOptionGraphicsItem* option,
                              QWidget*) {
+  QPainter::RenderHints oldHints = painter->renderHints();
+  painter->setRenderHints(oldHints | d->renderHints);
 #if ENABLE(TILED_BACKING_STORE)
   if (WebCore::TiledBackingStore* backingStore =
           QWebFramePrivate::core(page()->mainFrame())->tiledBackingStore()) {
@@ -289,6 +296,7 @@ void QGraphicsWebView::paint(QPainter* painter,
     WebCore::GraphicsContext context(painter);
     page()->mainFrame()->d->renderFromTiledBackingStore(
         &context, option->exposedRect.toAlignedRect());
+    painter->setRenderHints(oldHints);
     return;
   }
 #endif
@@ -300,6 +308,7 @@ void QGraphicsWebView::paint(QPainter* painter,
   page()->mainFrame()->render(painter, QWebFrame::AllLayers,
                               option->exposedRect.toRect());
 #endif
+  painter->setRenderHints(oldHints);
 }
 
 /*! \reimp
@@ -365,6 +374,64 @@ QVariant QGraphicsWebView::inputMethodQuery(Qt::InputMethodQuery query) const {
   if (d->page)
     return d->page->inputMethodQuery(query);
   return QVariant();
+}
+
+/*!
+    \property QGraphicsWebView::renderHints
+    \since 4.8
+    \brief the default render hints for the view
+
+    These hints are used to initialize QPainter before painting the Web page.
+
+    QPainter::TextAntialiasing and QPainter::SmoothPixmapTransform are enabled
+   by default and will be
+    used to render the item in addition of what has been set on the painter
+   given by QGraphicsScene.
+
+    \note This property is not available on Symbian. However, the getter and
+    setter functions can still be used directly.
+
+    \sa QPainter::renderHints()
+*/
+
+/*!
+    \since 4.8
+    Returns the render hints used by the view to render content.
+
+    \sa QPainter::renderHints()
+*/
+QPainter::RenderHints QGraphicsWebView::renderHints() const {
+  return d->renderHints;
+}
+
+/*!
+    \since 4.8
+    Sets the render hints used by the view to the specified \a hints.
+
+    \sa QPainter::setRenderHints()
+*/
+void QGraphicsWebView::setRenderHints(QPainter::RenderHints hints) {
+  if (hints == d->renderHints)
+    return;
+  d->renderHints = hints;
+  update();
+}
+
+/*!
+    \since 4.8
+    If \a enabled is true, enables the specified render \a hint; otherwise
+    disables it.
+
+    \sa renderHints, QPainter::renderHints()
+*/
+void QGraphicsWebView::setRenderHint(QPainter::RenderHint hint, bool enabled) {
+  QPainter::RenderHints oldHints = d->renderHints;
+  if (enabled)
+    d->renderHints |= hint;
+  else
+    d->renderHints &= ~hint;
+  if (oldHints != d->renderHints)
+    update();
 }
 
 /*! \reimp
