@@ -1269,8 +1269,11 @@ RegisterID* BytecodeGenerator::emitResolve(RegisterID* dst,
       return emitGetScopedVar(dst, depth, index, globalObject);
     }
 
+#if ENABLE(JIT)
     m_codeBlock->addGlobalResolveInfo(instructions().size());
-
+#else
+    m_codeBlock->addGlobalResolveInstruction(instructions().size());
+#endif
     emitOpcode(requiresDynamicChecks ? op_resolve_global_dynamic
                                      : op_resolve_global);
     instructions().append(dst->index());
@@ -1417,8 +1420,11 @@ RegisterID* BytecodeGenerator::emitResolveWithBase(RegisterID* baseDst,
     return baseDst;
   }
 
+#if ENABLE(JIT)
   m_codeBlock->addGlobalResolveInfo(instructions().size());
-
+#else
+  m_codeBlock->addGlobalResolveInstruction(instructions().size());
+#endif
   emitOpcode(requiresDynamicChecks ? op_resolve_global_dynamic
                                    : op_resolve_global);
   instructions().append(propDst->index());
@@ -1437,7 +1443,11 @@ void BytecodeGenerator::emitMethodCheck() {
 RegisterID* BytecodeGenerator::emitGetById(RegisterID* dst,
                                            RegisterID* base,
                                            const Identifier& property) {
-  m_codeBlock->addPropertyAccessInfo(instructions().size(), access_get_by_id);
+#if ENABLE(JIT)
+  m_codeBlock->addStructureStubInfo(StructureStubInfo(access_get_by_id));
+#else
+  m_codeBlock->addPropertyAccessInstruction(instructions().size());
+#endif
 
   emitOpcode(op_get_by_id);
   instructions().append(dst->index());
@@ -1463,7 +1473,11 @@ RegisterID* BytecodeGenerator::emitGetArgumentsLength(RegisterID* dst,
 RegisterID* BytecodeGenerator::emitPutById(RegisterID* base,
                                            const Identifier& property,
                                            RegisterID* value) {
-  m_codeBlock->addPropertyAccessInfo(instructions().size(), access_put_by_id);
+#if ENABLE(JIT)
+  m_codeBlock->addStructureStubInfo(StructureStubInfo(access_put_by_id));
+#else
+  m_codeBlock->addPropertyAccessInstruction(instructions().size());
+#endif
 
   emitOpcode(op_put_by_id);
   instructions().append(base->index());
@@ -1480,7 +1494,11 @@ RegisterID* BytecodeGenerator::emitPutById(RegisterID* base,
 RegisterID* BytecodeGenerator::emitDirectPutById(RegisterID* base,
                                                  const Identifier& property,
                                                  RegisterID* value) {
-  m_codeBlock->addPropertyAccessInfo(instructions().size(), access_put_by_id);
+#if ENABLE(JIT)
+  m_codeBlock->addStructureStubInfo(StructureStubInfo(access_put_by_id));
+#else
+  m_codeBlock->addPropertyAccessInstruction(instructions().size());
+#endif
 
   emitOpcode(op_put_by_id);
   instructions().append(base->index());
@@ -1742,7 +1760,9 @@ RegisterID* BytecodeGenerator::emitCall(OpcodeID opcodeID,
 
   emitExpressionInfo(divot, startOffset, endOffset);
 
+#if ENABLE(JIT)
   m_codeBlock->addCallLinkInfo();
+#endif
 
   // Emit call.
   emitOpcode(opcodeID);
@@ -1875,7 +1895,9 @@ RegisterID* BytecodeGenerator::emitConstruct(RegisterID* dst,
 
   emitExpressionInfo(divot, startOffset, endOffset);
 
+#if ENABLE(JIT)
   m_codeBlock->addCallLinkInfo();
+#endif
 
   emitOpcode(op_construct);
   instructions().append(func->index());              // func
@@ -2150,9 +2172,14 @@ RegisterID* BytecodeGenerator::emitCatch(RegisterID* targetRegister,
                                          Label* start,
                                          Label* end) {
   m_usesExceptions = true;
-  HandlerInfo info =
-      HandlerInfo(start->bind(0, 0), end->bind(0, 0), instructions().size(),
-                  m_dynamicScopeDepth + m_baseScopeDepth);
+#if ENABLE(JIT)
+  HandlerInfo info = {start->bind(0, 0), end->bind(0, 0), instructions().size(),
+                      m_dynamicScopeDepth + m_baseScopeDepth,
+                      CodeLocationLabel()};
+#else
+  HandlerInfo info = {start->bind(0, 0), end->bind(0, 0), instructions().size(),
+                      m_dynamicScopeDepth + m_baseScopeDepth};
+#endif
 
   m_codeBlock->addExceptionHandler(info);
   emitOpcode(op_catch);
