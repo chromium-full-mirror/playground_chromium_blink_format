@@ -76,7 +76,7 @@ void InspectorApplicationCacheAgent::networkStateChanged() {
 
 void InspectorApplicationCacheAgent::getApplicationCaches(
     ErrorString*,
-    RefPtr<InspectorValue>* applicationCaches) {
+    RefPtr<InspectorObject>* applicationCaches) {
   DocumentLoader* documentLoader =
       m_inspectedPage->mainFrame()->loader()->documentLoader();
   if (!documentLoader)

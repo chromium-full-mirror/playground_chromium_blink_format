@@ -39,6 +39,7 @@
 namespace WebCore {
 
 class InjectedScriptManager;
+class InspectorArray;
 class InspectorObject;
 class InspectorValue;
 class Page;
@@ -58,17 +59,17 @@ class InspectorRuntimeAgent {
                 const String& expression,
                 const String& objectGroup,
                 bool includeCommandLineAPI,
-                RefPtr<InspectorValue>* result);
+                RefPtr<InspectorObject>* result);
   void evaluateOn(ErrorString*,
                   PassRefPtr<InspectorObject> objectId,
                   const String& expression,
-                  RefPtr<InspectorValue>* result);
+                  RefPtr<InspectorObject>* result);
   void releaseObject(ErrorString*, PassRefPtr<InspectorObject> objectId);
   void getProperties(ErrorString*,
                      PassRefPtr<InspectorObject> objectId,
                      bool ignoreHasOwnProperty,
                      bool abbreviate,
-                     RefPtr<InspectorValue>* result);
+                     RefPtr<InspectorArray>* result);
   void setPropertyValue(ErrorString*,
                         PassRefPtr<InspectorObject> objectId,
                         const String& propertyName,

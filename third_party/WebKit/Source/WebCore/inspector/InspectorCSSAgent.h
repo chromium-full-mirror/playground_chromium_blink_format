@@ -65,48 +65,47 @@ class InspectorCSSAgent : public InspectorDOMAgent::DOMListener {
   ~InspectorCSSAgent();
 
   void reset();
-  void getStylesForNode(ErrorString* error,
+  void getStylesForNode(ErrorString*,
                         long nodeId,
-                        RefPtr<InspectorValue>* result);
-  void getInlineStyleForNode(ErrorString* error,
+                        RefPtr<InspectorObject>* result);
+  void getInlineStyleForNode(ErrorString*,
                              long nodeId,
-                             RefPtr<InspectorValue>* style);
-  void getComputedStyleForNode(ErrorString* error,
+                             RefPtr<InspectorObject>* style);
+  void getComputedStyleForNode(ErrorString*,
                                long nodeId,
-                               RefPtr<InspectorValue>* style);
-  void getAllStyles(ErrorString* error, RefPtr<InspectorArray>* styles);
-  void getStyleSheet(ErrorString* error,
+                               RefPtr<InspectorObject>* style);
+  void getAllStyles(ErrorString*, RefPtr<InspectorArray>* styles);
+  void getStyleSheet(ErrorString*,
                      const String& styleSheetId,
-                     RefPtr<InspectorValue>* result);
-  void getStyleSheetText(ErrorString* error,
+                     RefPtr<InspectorObject>* result);
+  void getStyleSheetText(ErrorString*,
                          const String& styleSheetId,
                          String* url,
                          String* result);
-  void setStyleSheetText(ErrorString* error,
+  void setStyleSheetText(ErrorString*,
                          const String& styleSheetId,
                          const String& text,
                          bool* success);
-  void setPropertyText(ErrorString* error,
+  void setPropertyText(ErrorString*,
                        const RefPtr<InspectorObject>& styleId,
                        long propertyIndex,
                        const String& text,
                        bool overwrite,
-                       RefPtr<InspectorValue>* result);
-  void toggleProperty(ErrorString* error,
+                       RefPtr<InspectorObject>* result);
+  void toggleProperty(ErrorString*,
                       const RefPtr<InspectorObject>& styleId,
                       long propertyIndex,
                       bool disable,
-                      RefPtr<InspectorValue>* result);
-  void setRuleSelector(ErrorString* error,
+                      RefPtr<InspectorObject>* result);
+  void setRuleSelector(ErrorString*,
                        const RefPtr<InspectorObject>& ruleId,
                        const String& selector,
-                       RefPtr<InspectorValue>* result);
-  void addRule(ErrorString* error,
+                       RefPtr<InspectorObject>* result);
+  void addRule(ErrorString*,
                const long contextNodeId,
                const String& selector,
-               RefPtr<InspectorValue>* result);
-  void getSupportedCSSProperties(ErrorString* error,
-                                 RefPtr<InspectorArray>* result);
+               RefPtr<InspectorObject>* result);
+  void getSupportedCSSProperties(ErrorString*, RefPtr<InspectorArray>* result);
 
  private:
   typedef HashMap<String, RefPtr<InspectorStyleSheet>> IdToInspectorStyleSheet;
@@ -121,11 +120,11 @@ class InspectorCSSAgent : public InspectorDOMAgent::DOMListener {
   static Element* inlineStyleElement(CSSStyleDeclaration*);
 
   InspectorStyleSheetForInlineStyle* asInspectorStyleSheet(Element* element);
-  Element* elementForId(long nodeId);
+  Element* elementForId(ErrorString*, long nodeId);
 
   InspectorStyleSheet* bindStyleSheet(CSSStyleSheet*);
   InspectorStyleSheet* viaInspectorStyleSheet(Document*, bool createIfAbsent);
-  InspectorStyleSheet* styleSheetForId(const String&);
+  InspectorStyleSheet* styleSheetForId(ErrorString*, const String&);
   String detectOrigin(CSSStyleSheet* pageStyleSheet, Document* ownerDocument);
 
   PassRefPtr<InspectorArray> buildArrayForRuleList(CSSRuleList* ruleList);

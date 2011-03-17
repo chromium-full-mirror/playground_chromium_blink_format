@@ -148,7 +148,7 @@ class InspectorDOMAgent {
   void resolveNode(ErrorString*,
                    long nodeId,
                    const String& objectGroup,
-                   RefPtr<InspectorValue>* result);
+                   RefPtr<InspectorObject>* result);
   void pushNodeToFrontend(ErrorString*,
                           PassRefPtr<InspectorObject> objectId,
                           long* nodeId);

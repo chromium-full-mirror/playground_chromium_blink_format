@@ -310,7 +310,7 @@ void InspectorDebuggerAgent::editScriptSource(
     const String& newContent,
     bool* success,
     String* result,
-    RefPtr<InspectorValue>* newCallFrames) {
+    RefPtr<InspectorArray>* newCallFrames) {
   if ((*success = ScriptDebugServer::shared().editScriptSource(
            sourceID, newContent, *result)))
     *newCallFrames = currentCallFrames();
@@ -371,27 +371,28 @@ void InspectorDebuggerAgent::setPauseOnExceptionsState(ErrorString*,
 }
 
 void InspectorDebuggerAgent::evaluateOnCallFrame(
-    ErrorString*,
+    ErrorString* errorString,
     PassRefPtr<InspectorObject> callFrameId,
     const String& expression,
     const String& objectGroup,
     bool includeCommandLineAPI,
-    RefPtr<InspectorValue>* result) {
+    RefPtr<InspectorObject>* result) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(callFrameId.get());
   if (!injectedScript.hasNoValue())
-    injectedScript.evaluateOnCallFrame(callFrameId, expression, objectGroup,
-                                       includeCommandLineAPI, result);
+    injectedScript.evaluateOnCallFrame(errorString, callFrameId, expression,
+                                       objectGroup, includeCommandLineAPI,
+                                       result);
 }
 
-PassRefPtr<InspectorValue> InspectorDebuggerAgent::currentCallFrames() {
+PassRefPtr<InspectorArray> InspectorDebuggerAgent::currentCallFrames() {
   if (!m_pausedScriptState)
-    return InspectorValue::null();
+    return InspectorArray::create();
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptFor(m_pausedScriptState);
   if (injectedScript.hasNoValue()) {
     ASSERT_NOT_REACHED();
-    return InspectorValue::null();
+    return InspectorArray::create();
   }
   return injectedScript.callFrames();
 }

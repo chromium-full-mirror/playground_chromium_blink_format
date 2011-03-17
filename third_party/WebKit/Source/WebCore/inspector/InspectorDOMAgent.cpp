@@ -915,7 +915,7 @@ void InspectorDOMAgent::cancelSearch(ErrorString*) {
 void InspectorDOMAgent::resolveNode(ErrorString* error,
                                     long nodeId,
                                     const String& objectGroup,
-                                    RefPtr<InspectorValue>* result) {
+                                    RefPtr<InspectorObject>* result) {
   Node* node = nodeForId(nodeId);
   if (!node) {
     *error = "No node with given id found.";
