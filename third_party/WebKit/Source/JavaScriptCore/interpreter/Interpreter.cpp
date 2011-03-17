@@ -108,7 +108,7 @@ NEVER_INLINE bool Interpreter::resolve(CallFrame* callFrame,
     PropertySlot slot(o);
     if (o->getPropertySlot(callFrame, ident, slot)) {
       JSValue result = slot.getValue(callFrame, ident);
-      exceptionValue = callFrame->globalData().exception.get();
+      exceptionValue = callFrame->globalData().exception;
       if (exceptionValue)
         return false;
       callFrame->uncheckedR(dst) = JSValue(result);
@@ -149,7 +149,7 @@ NEVER_INLINE bool Interpreter::resolveSkip(CallFrame* callFrame,
     PropertySlot slot(o);
     if (o->getPropertySlot(callFrame, ident, slot)) {
       JSValue result = slot.getValue(callFrame, ident);
-      exceptionValue = callFrame->globalData().exception.get();
+      exceptionValue = callFrame->globalData().exception;
       if (exceptionValue)
         return false;
       ASSERT(result);
@@ -193,7 +193,7 @@ NEVER_INLINE bool Interpreter::resolveGlobal(CallFrame* callFrame,
       return true;
     }
 
-    exceptionValue = callFrame->globalData().exception.get();
+    exceptionValue = callFrame->globalData().exception;
     if (exceptionValue)
       return false;
     callFrame->uncheckedR(dst) = JSValue(result);
@@ -235,7 +235,7 @@ NEVER_INLINE bool Interpreter::resolveGlobalDynamic(CallFrame* callFrame,
         PropertySlot slot(o);
         if (o->getPropertySlot(callFrame, ident, slot)) {
           JSValue result = slot.getValue(callFrame, ident);
-          exceptionValue = callFrame->globalData().exception.get();
+          exceptionValue = callFrame->globalData().exception;
           if (exceptionValue)
             return false;
           ASSERT(result);
@@ -276,7 +276,7 @@ NEVER_INLINE bool Interpreter::resolveGlobalDynamic(CallFrame* callFrame,
       return true;
     }
 
-    exceptionValue = callFrame->globalData().exception.get();
+    exceptionValue = callFrame->globalData().exception;
     if (exceptionValue)
       return false;
     ASSERT(result);
@@ -327,7 +327,7 @@ NEVER_INLINE bool Interpreter::resolveBaseAndProperty(CallFrame* callFrame,
     PropertySlot slot(base);
     if (base->getPropertySlot(callFrame, ident, slot)) {
       JSValue result = slot.getValue(callFrame, ident);
-      exceptionValue = callFrame->globalData().exception.get();
+      exceptionValue = callFrame->globalData().exception;
       if (exceptionValue)
         return false;
       callFrame->uncheckedR(propDst) = JSValue(result);
@@ -1668,12 +1668,12 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
   unsigned tickCount = globalData->timeoutChecker.ticksUntilNextCheck();
   JSValue functionReturnValue;
 
-#define CHECK_FOR_EXCEPTION()                                 \
-  do {                                                        \
-    if (UNLIKELY(globalData->exception.get() != JSValue())) { \
-      exceptionValue = globalData->exception.get();           \
-      goto vm_throw;                                          \
-    }                                                         \
+#define CHECK_FOR_EXCEPTION()                           \
+  do {                                                  \
+    if (UNLIKELY(globalData->exception != JSValue())) { \
+      exceptionValue = globalData->exception;           \
+      goto vm_throw;                                    \
+    }                                                   \
   } while (0)
 
 #if ENABLE(OPCODE_STATS)
@@ -4219,7 +4219,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
           funcVal == globalObject->evalFunction()) {
         JSValue result =
             callEval(callFrame, registerFile, argv, argCount, registerOffset);
-        if ((exceptionValue = globalData->exception.get()))
+        if ((exceptionValue = globalData->exception))
           goto vm_throw;
         functionReturnValue = result;
 
