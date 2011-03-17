@@ -117,6 +117,7 @@ void JSGlobalData::storeVPtrs() {
       Structure::create(Structure::VPtrStealingHack, &JSFunction::s_info),
       executable);
   JSGlobalData::jsFunctionVPtr = jsFunction->vptr();
+  executable->~JSCell();
   jsFunction->~JSCell();
 }
 
