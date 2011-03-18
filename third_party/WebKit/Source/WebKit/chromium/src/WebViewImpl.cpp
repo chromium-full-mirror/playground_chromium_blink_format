@@ -306,7 +306,8 @@ WebViewImpl::WebViewImpl(WebViewClient* client,
       ,
       m_layerRenderer(0),
       m_isAcceleratedCompositingActive(false),
-      m_compositorCreationFailed(false)
+      m_compositorCreationFailed(false),
+      m_recreatingGraphicsContext(false)
 #endif
 #if ENABLE(INPUT_SPEECH)
       ,
