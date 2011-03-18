@@ -60,6 +60,7 @@ class DrawingBuffer : public RefCounted<DrawingBuffer> {
   void reset(const IntSize&);
   void bind();
   IntSize size() const { return m_size; }
+  Platform3DObject colorBuffer() const { return m_colorBuffer; }
 
   // Clear all resources from this object, as well as context. Called when
   // context is destroyed
