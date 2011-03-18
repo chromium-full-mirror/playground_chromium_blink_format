@@ -155,7 +155,8 @@ QDateTime QWebHistoryItem::lastVisited() const {
 QIcon QWebHistoryItem::icon() const {
   if (d->item)
     return *WebCore::iconDatabase()
-                .iconForPageURL(d->item->url(), WebCore::IntSize(16, 16))
+                .synchronousIconForPageURL(d->item->url(),
+                                           WebCore::IntSize(16, 16))
                 ->nativeImageForCurrentFrame();
 
   return QIcon();

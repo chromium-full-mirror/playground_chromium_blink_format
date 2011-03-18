@@ -211,8 +211,8 @@ void IconDatabase::removeAllIcons() {
   wakeSyncThread();
 }
 
-Image* IconDatabase::iconForPageURL(const String& pageURLOriginal,
-                                    const IntSize& size) {
+Image* IconDatabase::synchronousIconForPageURL(const String& pageURLOriginal,
+                                               const IntSize& size) {
   ASSERT_NOT_SYNC_THREAD();
 
   // pageURLOriginal cannot be stored without being deep copied first.
@@ -313,10 +313,11 @@ void IconDatabase::readIconForPageURLFromDisk(const String& pageURL) {
   // special way of telling
   // that method "I don't care about the actual Image, i just want you to make
   // sure you're getting it from disk.
-  iconForPageURL(pageURL, IntSize(0, 0));
+  synchronousIconForPageURL(pageURL, IntSize(0, 0));
 }
 
-String IconDatabase::iconURLForPageURL(const String& pageURLOriginal) {
+String IconDatabase::synchronousIconURLForPageURL(
+    const String& pageURLOriginal) {
   ASSERT_NOT_SYNC_THREAD();
 
   // Cannot do anything with pageURLOriginal that would end up storing it
@@ -744,7 +745,7 @@ void IconDatabase::setIconURLForPageURL(const String& iconURLOriginal,
   }
 }
 
-IconLoadDecision IconDatabase::loadDecisionForIconURL(
+IconLoadDecision IconDatabase::synchronousLoadDecisionForIconURL(
     const String& iconURL,
     DocumentLoader* notificationDocumentLoader) {
   ASSERT_NOT_SYNC_THREAD();
@@ -788,7 +789,7 @@ IconLoadDecision IconDatabase::loadDecisionForIconURL(
   return IconLoadUnknown;
 }
 
-bool IconDatabase::iconDataKnownForIconURL(const String& iconURL) {
+bool IconDatabase::synchronousIconDataKnownForIconURL(const String& iconURL) {
   ASSERT_NOT_SYNC_THREAD();
 
   MutexLocker locker(m_urlAndIconLock);
