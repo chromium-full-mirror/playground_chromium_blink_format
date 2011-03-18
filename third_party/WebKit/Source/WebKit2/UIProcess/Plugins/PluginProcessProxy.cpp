@@ -50,7 +50,12 @@ PluginProcessProxy::PluginProcessProxy(
     const PluginInfoStore::Plugin& pluginInfo)
     : m_pluginProcessManager(PluginProcessManager),
       m_pluginInfo(pluginInfo),
-      m_numPendingConnectionRequests(0) {
+      m_numPendingConnectionRequests(0)
+#if PLATFORM(MAC)
+      ,
+      m_modalWindowIsShowing(false)
+#endif
+{
   ProcessLauncher::LaunchOptions launchOptions;
   launchOptions.processType = ProcessLauncher::PluginProcess;
 #if PLATFORM(MAC)
@@ -161,6 +166,11 @@ void PluginProcessProxy::didReceiveMessage(
 }
 
 void PluginProcessProxy::didClose(CoreIPC::Connection*) {
+#if PLATFORM(MAC)
+  if (m_modalWindowIsShowing)
+    endModal();
+#endif
+
   pluginProcessCrashedOrFailedToLaunch();
 }
 
