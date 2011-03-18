@@ -456,7 +456,7 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
                          long long size,
                          PassRefPtr<FileSystemCallback>,
                          PassRefPtr<ErrorCallback>);
-  void resolveLocalFileSystemURI(const String&,
+  void resolveLocalFileSystemURL(const String&,
                                  PassRefPtr<EntryCallback>,
                                  PassRefPtr<ErrorCallback>);
 #endif

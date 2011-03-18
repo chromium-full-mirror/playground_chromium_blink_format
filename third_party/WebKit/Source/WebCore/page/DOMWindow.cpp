@@ -746,8 +746,8 @@ void DOMWindow::requestFileSystem(
       false);
 }
 
-void DOMWindow::resolveLocalFileSystemURI(
-    const String& uri,
+void DOMWindow::resolveLocalFileSystemURL(
+    const String& url,
     PassRefPtr<EntryCallback> successCallback,
     PassRefPtr<ErrorCallback> errorCallback) {
   Document* document = this->document();
@@ -755,7 +755,7 @@ void DOMWindow::resolveLocalFileSystemURI(
     return;
 
   SecurityOrigin* securityOrigin = document->securityOrigin();
-  KURL completedURL = document->completeURL(uri);
+  KURL completedURL = document->completeURL(url);
   if (!AsyncFileSystem::isAvailable() ||
       !securityOrigin->canAccessFileSystem() ||
       !securityOrigin->canRequest(completedURL)) {

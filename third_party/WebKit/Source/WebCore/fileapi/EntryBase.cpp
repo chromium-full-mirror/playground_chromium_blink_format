@@ -51,7 +51,7 @@ EntryBase::EntryBase(PassRefPtr<DOMFileSystemBase> fileSystem,
 
 EntryBase::~EntryBase() {}
 
-String EntryBase::toURI() {
+String EntryBase::toURL() {
   String originString = m_fileSystem->securityOrigin()->toString();
   ASSERT(!originString.isEmpty());
   if (originString == "null")
