@@ -47,7 +47,7 @@ VPtrHackExecutable::~VPtrHackExecutable() {}
 EvalExecutable::EvalExecutable(ExecState* exec,
                                const SourceCode& source,
                                bool inStrictContext)
-    : ScriptExecutable(exec->globalData().evalExecutableStructure,
+    : ScriptExecutable(exec->globalData().evalExecutableStructure.get(),
                        exec,
                        source,
                        inStrictContext) {}
@@ -55,7 +55,7 @@ EvalExecutable::EvalExecutable(ExecState* exec,
 EvalExecutable::~EvalExecutable() {}
 
 ProgramExecutable::ProgramExecutable(ExecState* exec, const SourceCode& source)
-    : ScriptExecutable(exec->globalData().programExecutableStructure,
+    : ScriptExecutable(exec->globalData().programExecutableStructure.get(),
                        exec,
                        source,
                        false) {}
@@ -70,7 +70,7 @@ FunctionExecutable::FunctionExecutable(JSGlobalData* globalData,
                                        bool inStrictContext,
                                        int firstLine,
                                        int lastLine)
-    : ScriptExecutable(globalData->functionExecutableStructure,
+    : ScriptExecutable(globalData->functionExecutableStructure.get(),
                        globalData,
                        source,
                        inStrictContext),
@@ -91,7 +91,7 @@ FunctionExecutable::FunctionExecutable(ExecState* exec,
                                        bool inStrictContext,
                                        int firstLine,
                                        int lastLine)
-    : ScriptExecutable(exec->globalData().functionExecutableStructure,
+    : ScriptExecutable(exec->globalData().functionExecutableStructure.get(),
                        exec,
                        source,
                        inStrictContext),

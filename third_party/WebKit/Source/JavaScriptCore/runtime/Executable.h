@@ -52,8 +52,8 @@ class ExecutableBase : public JSCell {
   static const int NUM_PARAMETERS_NOT_COMPILED = -1;
 
  public:
-  ExecutableBase(PassRefPtr<Structure> structure, int numParameters)
-      : JSCell(structure.releaseRef()),
+  ExecutableBase(Structure* structure, int numParameters)
+      : JSCell(structure),
         m_numParametersForCall(numParameters),
         m_numParametersForConstruct(numParameters) {}
 
@@ -132,7 +132,8 @@ class NativeExecutable : public ExecutableBase {
                    NativeFunction function,
                    JITCode constructThunk,
                    NativeFunction constructor)
-      : ExecutableBase(globalData.executableStructure, NUM_PARAMETERS_IS_HOST),
+      : ExecutableBase(globalData.executableStructure.get(),
+                       NUM_PARAMETERS_IS_HOST),
         m_function(function),
         m_constructor(constructor) {
     m_jitCodeForCall = callThunk;
@@ -144,7 +145,8 @@ class NativeExecutable : public ExecutableBase {
   NativeExecutable(JSGlobalData& globalData,
                    NativeFunction function,
                    NativeFunction constructor)
-      : ExecutableBase(globalData.executableStructure, NUM_PARAMETERS_IS_HOST),
+      : ExecutableBase(globalData.executableStructure.get(),
+                       NUM_PARAMETERS_IS_HOST),
         m_function(function),
         m_constructor(constructor) {}
 #endif
@@ -159,7 +161,7 @@ class NativeExecutable : public ExecutableBase {
 
 class VPtrHackExecutable : public ExecutableBase {
  public:
-  VPtrHackExecutable(PassRefPtr<Structure> structure)
+  VPtrHackExecutable(Structure* structure)
       : ExecutableBase(structure, NUM_PARAMETERS_IS_HOST) {}
 
   ~VPtrHackExecutable();
@@ -167,7 +169,7 @@ class VPtrHackExecutable : public ExecutableBase {
 
 class ScriptExecutable : public ExecutableBase {
  public:
-  ScriptExecutable(PassRefPtr<Structure> structure,
+  ScriptExecutable(Structure* structure,
                    JSGlobalData* globalData,
                    const SourceCode& source,
                    bool isInStrictContext)
@@ -183,7 +185,7 @@ class ScriptExecutable : public ExecutableBase {
 #endif
   }
 
-  ScriptExecutable(PassRefPtr<Structure> structure,
+  ScriptExecutable(Structure* structure,
                    ExecState* exec,
                    const SourceCode& source,
                    bool isInStrictContext)
