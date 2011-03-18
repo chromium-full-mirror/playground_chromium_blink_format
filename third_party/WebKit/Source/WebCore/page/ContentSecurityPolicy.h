@@ -50,7 +50,7 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
   ContentSecurityPolicy();
 
   void parse(const String&);
-  void parseDirective(const UChar*& pos,
+  bool parseDirective(const UChar*& pos,
                       const UChar* end,
                       Vector<UChar, 32>& name,
                       Vector<UChar, 64>& value);
