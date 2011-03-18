@@ -164,7 +164,7 @@ Position Position::parentAnchoredEquivalent() const {
         (editingIgnoresContent(m_anchorNode.get()) ||
          isTableElement(m_anchorNode.get())))
       return positionInParentBeforeNode(m_anchorNode.get());
-    return firstPositionInNode(m_anchorNode.get());
+    return firstPositionInOrBeforeNode(m_anchorNode.get());
   }
   if (!m_anchorNode->offsetInCharacters() &&
       (m_anchorType == PositionIsAfterAnchor ||
