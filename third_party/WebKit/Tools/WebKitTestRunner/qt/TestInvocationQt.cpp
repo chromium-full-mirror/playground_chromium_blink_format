@@ -28,6 +28,6 @@
 
 namespace WTR {
 
-void TestInvocation::dumpPixelsAndCompareWithExpected() {}
+void TestInvocation::dumpPixelsAndCompareWithExpected(WKImageRef) {}
 
 }  // namespace WTR
