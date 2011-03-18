@@ -764,8 +764,6 @@ void QDeclarativeWebView::setPage(QWebPage* page) {
           SLOT(pageUrlChanged()));
   connect(page->mainFrame(), SIGNAL(titleChanged(QString)), this,
           SIGNAL(titleChanged(QString)));
-  connect(page->mainFrame(), SIGNAL(titleChanged(QString)), this,
-          SIGNAL(iconChanged()));
   connect(page->mainFrame(), SIGNAL(iconChanged()), this,
           SIGNAL(iconChanged()));
   connect(page->mainFrame(), SIGNAL(initialLayoutCompleted()), this,
