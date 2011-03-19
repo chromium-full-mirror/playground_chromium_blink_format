@@ -182,23 +182,17 @@ static void drawTextCommon(GraphicsContext* ctx,
       p->restore();
       return;
     }
-#if QT_VERSION >= QT_VERSION_CHECK(4, 7, 0)
     int skipWidth =
         QFontMetrics(font).width(string, from, Qt::TextBypassShaping);
     pt.setX(pt.x() + skipWidth);
     string = fromRawDataWithoutRef(sanitized, from, to - from);
-#endif
   }
 
   p->setFont(font);
 
   int flags = run.rtl() ? Qt::TextForceRightToLeft : Qt::TextForceLeftToRight;
-#if QT_VERSION >= QT_VERSION_CHECK(4, 7, 0)
-  // See QWebPagePrivate::QWebPagePrivate() where the default path is set to
-  // Complex for Qt 4.6 and earlier.
   if (!isComplexText && !(ctx->textDrawingMode() & TextModeStroke))
     flags |= Qt::TextBypassShaping;
-#endif
 
   QPainterPath textStrokePath;
   if (ctx->textDrawingMode() & TextModeStroke)
@@ -215,13 +209,8 @@ static void drawTextCommon(GraphicsContext* ctx,
         p->restore();
       } else {
         QFontMetrics fm(font);
-#if QT_VERSION >= QT_VERSION_CHECK(4, 7, 0)
         QRectF boundingRect(pt.x(), point.y() - fm.ascent(),
                             fm.width(string, -1, flags), fm.height());
-#else
-        QRectF boundingRect(pt.x(), point.y() - fm.ascent(), fm.width(string),
-                            fm.height());
-#endif
         QPainter* shadowPainter =
             ctxShadow->beginShadowLayer(ctx, boundingRect);
         if (shadowPainter) {
@@ -239,13 +228,8 @@ static void drawTextCommon(GraphicsContext* ctx,
         p->translate(-ctxShadow->offset());
       } else {
         QFontMetrics fm(font);
-#if QT_VERSION >= QT_VERSION_CHECK(4, 7, 0)
         QRectF boundingRect(pt.x(), point.y() - fm.ascent(),
                             fm.width(string, -1, flags), fm.height());
-#else
-        QRectF boundingRect(pt.x(), point.y() - fm.ascent(), fm.width(string),
-                            fm.height());
-#endif
         QPainter* shadowPainter =
             ctxShadow->beginShadowLayer(ctx, boundingRect);
         if (shadowPainter) {
@@ -274,12 +258,8 @@ void Font::drawSimpleText(GraphicsContext* ctx,
                           const FloatPoint& point,
                           int from,
                           int to) const {
-#if QT_VERSION >= QT_VERSION_CHECK(4, 7, 0)
   drawTextCommon(ctx, run, point, from, to, font(),
                  /* isComplexText = */ false);
-#else
-  Q_ASSERT(false);
-#endif
 }
 
 void Font::drawComplexText(GraphicsContext* ctx,
@@ -331,7 +311,6 @@ float Font::floatWidthForSimpleText(
   if (!primaryFont()->platformData().size())
     return 0;
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 7, 0)
   if (!run.length())
     return 0;
 
@@ -346,10 +325,6 @@ float Font::floatWidthForSimpleText(
     w -= m_wordSpacing;
 
   return w + run.expansion();
-#else
-  Q_ASSERT(false);
-  return 0;
-#endif
 }
 
 float Font::floatWidthForComplexText(const TextRun& run,
@@ -379,7 +354,6 @@ float Font::floatWidthForComplexText(const TextRun& run,
 int Font::offsetForPositionForSimpleText(const TextRun& run,
                                          float position,
                                          bool includePartialGlyphs) const {
-#if QT_VERSION >= QT_VERSION_CHECK(4, 7, 0)
   String sanitized = Font::normalizeSpaces(run.characters(), run.length());
   QString string = fromRawDataWithoutRef(sanitized);
 
@@ -399,10 +373,6 @@ int Font::offsetForPositionForSimpleText(const TextRun& run,
   } while (++curPos < string.size());
 
   return curPos;
-#else
-  Q_ASSERT(false);
-  return 0;
-#endif
 }
 
 int Font::offsetForPositionForComplexText(const TextRun& run,
@@ -421,7 +391,6 @@ FloatRect Font::selectionRectForSimpleText(const TextRun& run,
                                            int h,
                                            int from,
                                            int to) const {
-#if QT_VERSION >= QT_VERSION_CHECK(4, 7, 0)
   String sanitized = Font::normalizeSpaces(run.characters(), run.length());
   QString wholeText = fromRawDataWithoutRef(sanitized);
   QString selectedText = fromRawDataWithoutRef(
@@ -433,10 +402,6 @@ FloatRect Font::selectionRectForSimpleText(const TextRun& run,
       QFontMetrics(font()).width(selectedText, -1, Qt::TextBypassShaping);
 
   return FloatRect(pt.x() + startX, pt.y(), width, h);
-#else
-  Q_ASSERT(false);
-  return FloatRect();
-#endif
 }
 
 FloatRect Font::selectionRectForComplexText(const TextRun& run,

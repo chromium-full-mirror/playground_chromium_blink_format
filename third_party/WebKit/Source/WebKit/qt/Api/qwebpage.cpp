@@ -319,9 +319,6 @@ QWebPagePrivate::QWebPagePrivate(QWebPage* qq)
   WTF::initializeMainThread();
   WebCore::SecurityOrigin::setLocalLoadPolicy(
       WebCore::SecurityOrigin::AllowLocalLoadsForLocalAndSubstituteData);
-#if QT_VERSION < QT_VERSION_CHECK(4, 7, 0)
-  WebCore::Font::setCodePath(WebCore::Font::Complex);
-#endif
 
   WebPlatformStrategies::initialize();
 
