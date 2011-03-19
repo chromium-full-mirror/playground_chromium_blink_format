@@ -34,6 +34,7 @@
 #include "HTMLInterchange.h"
 #include "HTMLLIElement.h"
 #include "HTMLNames.h"
+#include "HTMLObjectElement.h"
 #include "HTMLOListElement.h"
 #include "HTMLUListElement.h"
 #include "PositionIterator.h"
@@ -74,7 +75,9 @@ bool editingIgnoresContent(const Node* node) {
 bool canHaveChildrenForEditing(const Node* node) {
   return !node->isTextNode() && !node->hasTagName(brTag) &&
          !node->hasTagName(imgTag) && !node->hasTagName(inputTag) &&
-         !node->hasTagName(textareaTag) && !node->hasTagName(objectTag) &&
+         !node->hasTagName(textareaTag) &&
+         (!node->hasTagName(objectTag) ||
+          static_cast<const HTMLObjectElement*>(node)->useFallbackContent()) &&
          !node->hasTagName(iframeTag) && !node->hasTagName(embedTag) &&
          !node->hasTagName(appletTag) && !node->hasTagName(selectTag)
 #if ENABLE(WML)
