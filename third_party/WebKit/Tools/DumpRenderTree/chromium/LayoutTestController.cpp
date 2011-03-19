@@ -246,6 +246,8 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::callShouldCloseOnWebView);
   bindMethod("clearAllApplicationCaches",
              &LayoutTestController::clearAllApplicationCaches);
+  bindMethod("clearApplicationCacheForOrigin",
+             &LayoutTestController::clearApplicationCacheForOrigin);
   bindMethod("clearBackForwardList",
              &LayoutTestController::clearBackForwardList);
   bindMethod("dumpAsWebArchive", &LayoutTestController::dumpAsWebArchive);
@@ -826,6 +828,13 @@ void LayoutTestController::setUseDashboardCompatibilityMode(
 void LayoutTestController::clearAllApplicationCaches(const CppArgumentList&,
                                                      CppVariant* result) {
   // FIXME: implement to support Application Cache Quotas.
+  result->setNull();
+}
+
+void LayoutTestController::clearApplicationCacheForOrigin(
+    const CppArgumentList&,
+    CppVariant* result) {
+  // FIXME: Implement to support deleting all ApplicationCache for an origin
   result->setNull();
 }
 
