@@ -149,8 +149,7 @@ inline bool operator!=(const QualifiedName& q, const AtomicString& a) {
 }
 
 inline unsigned hashComponents(const QualifiedNameComponents& buf) {
-  return WTF::StringHasher::createBlobHash<sizeof(QualifiedNameComponents)>(
-      &buf);
+  return StringHasher::hashMemory<sizeof(QualifiedNameComponents)>(&buf);
 }
 
 struct QualifiedNameHash {

@@ -84,7 +84,7 @@ class StringHasher {
   }
 
   template <typename T, UChar Converter(T)>
-  static inline unsigned createHash(const T* data, unsigned length) {
+  static inline unsigned computeHash(const T* data, unsigned length) {
     StringHasher hasher;
     bool rem = length & 1;
     length >>= 1;
@@ -101,7 +101,7 @@ class StringHasher {
   }
 
   template <typename T, UChar Converter(T)>
-  static inline unsigned createHash(const T* data) {
+  static inline unsigned computeHash(const T* data) {
     StringHasher hasher;
 
     while (true) {
@@ -121,26 +121,26 @@ class StringHasher {
   }
 
   template <typename T>
-  static inline unsigned createHash(const T* data, unsigned length) {
-    return createHash<T, defaultCoverter>(data, length);
+  static inline unsigned computeHash(const T* data, unsigned length) {
+    return computeHash<T, defaultCoverter>(data, length);
   }
 
   template <typename T>
-  static inline unsigned createHash(const T* data) {
-    return createHash<T, defaultCoverter>(data);
+  static inline unsigned computeHash(const T* data) {
+    return computeHash<T, defaultCoverter>(data);
   }
 
   template <size_t length>
-  static inline unsigned createBlobHash(const void* data) {
+  static inline unsigned hashMemory(const void* data) {
     COMPILE_ASSERT(!(length % 4), length_must_be_a_multible_of_four);
-    return createHash<UChar>(static_cast<const UChar*>(data),
-                             length / sizeof(UChar));
+    return computeHash<UChar>(static_cast<const UChar*>(data),
+                              length / sizeof(UChar));
   }
 
-  static inline unsigned createBlobHash(const void* data, unsigned size) {
+  static inline unsigned hashMemory(const void* data, unsigned size) {
     ASSERT(!(size % 2));
-    return createHash<UChar>(static_cast<const UChar*>(data),
-                             size / sizeof(UChar));
+    return computeHash<UChar>(static_cast<const UChar*>(data),
+                              size / sizeof(UChar));
   }
 
  private:
@@ -163,5 +163,7 @@ class StringHasher {
 };
 
 }  // namespace WTF
+
+using WTF::StringHasher;
 
 #endif  // WTF_StringHasher_h

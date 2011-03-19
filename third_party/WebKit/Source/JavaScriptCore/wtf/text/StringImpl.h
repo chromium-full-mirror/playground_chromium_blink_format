@@ -267,13 +267,13 @@ class StringImpl : public StringImplBase {
     return m_hash;
   }
   static unsigned computeHash(const UChar* data, unsigned length) {
-    return WTF::StringHasher::createHash<UChar>(data, length);
+    return StringHasher::computeHash<UChar>(data, length);
   }
   static unsigned computeHash(const char* data, unsigned length) {
-    return WTF::StringHasher::createHash<char>(data, length);
+    return StringHasher::computeHash<char>(data, length);
   }
   static unsigned computeHash(const char* data) {
-    return WTF::StringHasher::createHash<char>(data);
+    return StringHasher::computeHash<char>(data);
   }
 
   ALWAYS_INLINE void deref() {

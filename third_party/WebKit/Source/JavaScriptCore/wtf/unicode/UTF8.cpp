@@ -364,7 +364,7 @@ static inline unsigned calculateStringHashAndLengthFromUTF8Internal(
   if (!data)
     return 0;
 
-  WTF::StringHasher stringHasher;
+  StringHasher stringHasher;
   dataLength = 0;
   utf16Length = 0;
 
