@@ -109,7 +109,7 @@ bool isSpecialNode(Node* node) {
     return true;
   if (node->nodeType() == Node::DOCUMENT_FRAGMENT_NODE)
     return true;
-  if (node->namespaceURI() != xhtmlNamespaceURI)
+  if (!isInHTMLNamespace(node))
     return false;
   const AtomicString& tagName = node->localName();
   return tagName == addressTag || tagName == appletTag || tagName == areaTag ||
@@ -353,7 +353,7 @@ void HTMLTreeBuilder::constructTreeFromAtomicToken(AtomicHTMLToken& token) {
       m_insertionMode == TextMode || m_insertionMode == InForeignContentMode);
   m_parser->tokenizer()->setShouldAllowCDATA(
       m_insertionMode == InForeignContentMode &&
-      m_tree.currentNode()->namespaceURI() != xhtmlNamespaceURI);
+      !isInHTMLNamespace(m_tree.currentNode()));
 }
 
 void HTMLTreeBuilder::processToken(AtomicHTMLToken& token) {
@@ -1003,7 +1003,7 @@ bool shouldProcessForeignContentUsingInBodyInsertionMode(
       currentElement->hasTagName(SVGNames::descTag) ||
       currentElement->hasTagName(SVGNames::titleTag))
     return true;
-  return currentElement->namespaceURI() == HTMLNames::xhtmlNamespaceURI;
+  return isInHTMLNamespace(currentElement);
 }
 }
 
@@ -1325,7 +1325,7 @@ void HTMLTreeBuilder::processStartTag(AtomicHTMLToken& token) {
       break;
     case InForeignContentMode: {
       if (shouldProcessForeignContentUsingInBodyInsertionMode(
-              token, m_tree.currentElement())) {
+              token, m_tree.currentNode())) {
         processForeignContentUsingInBodyModeAndResetMode(token);
         return;
       }
@@ -2149,7 +2149,7 @@ void HTMLTreeBuilder::processEndTag(AtomicHTMLToken& token) {
         notImplemented();
         return;
       }
-      if (m_tree.currentNode()->namespaceURI() != xhtmlNamespaceURI) {
+      if (!isInHTMLNamespace(m_tree.currentNode())) {
         // FIXME: This code just wants an Element* iterator, instead of an
         // ElementRecord*
         HTMLElementStack::ElementRecord* nodeRecord =
@@ -2164,12 +2164,7 @@ void HTMLTreeBuilder::processEndTag(AtomicHTMLToken& token) {
           }
           nodeRecord = nodeRecord->next();
 
-          if (nodeRecord->node()->nodeType() == Node::DOCUMENT_FRAGMENT_NODE) {
-            ASSERT(isParsingFragment());
-            break;
-          }
-
-          if (nodeRecord->node()->namespaceURI() == xhtmlNamespaceURI)
+          if (isInHTMLNamespace(nodeRecord->node()))
             break;
         }
       }
