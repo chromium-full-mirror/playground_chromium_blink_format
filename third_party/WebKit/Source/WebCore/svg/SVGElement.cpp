@@ -327,7 +327,7 @@ void SVGElement::sendSVGLoadEventIfPossible(bool sendParentLoadEvents) {
     }
     currentTarget = (parent && parent->isSVGElement())
                         ? static_pointer_cast<SVGElement>(parent)
-                        : 0;
+                        : RefPtr<SVGElement>();
   }
 }
 
