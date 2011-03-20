@@ -34,6 +34,7 @@ QT_END_NAMESPACE
 namespace WebCore {
 
 class ResourceHandle;
+class ResourceResponse;
 
 class QNetworkReplyHandler : public QObject {
   Q_OBJECT
@@ -60,6 +61,7 @@ class QNetworkReplyHandler : public QObject {
   void resetState();
   String httpMethod() const;
   void resumeDeferredLoad();
+  void redirect(ResourceResponse&, const QUrl&);
 
   QNetworkReply* m_reply;
   ResourceHandle* m_resourceHandle;
