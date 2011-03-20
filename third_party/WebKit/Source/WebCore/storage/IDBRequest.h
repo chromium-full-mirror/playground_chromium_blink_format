@@ -93,8 +93,8 @@ class IDBRequest : public IDBCallbacks,
   }
   virtual void uncaughtExceptionInEventHandler();
 
-  using ThreadSafeShared<IDBCallbacks>::ref;
-  using ThreadSafeShared<IDBCallbacks>::deref;
+  using ThreadSafeRefCounted<IDBCallbacks>::ref;
+  using ThreadSafeRefCounted<IDBCallbacks>::deref;
 
  protected:
   IDBRequest(ScriptExecutionContext*,

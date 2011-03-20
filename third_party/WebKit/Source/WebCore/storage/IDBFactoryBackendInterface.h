@@ -49,7 +49,7 @@ class SecurityOrigin;
 // non-blocking and
 // trigger work on a background thread if necessary.
 class IDBFactoryBackendInterface
-    : public ThreadSafeShared<IDBFactoryBackendInterface> {
+    : public ThreadSafeRefCounted<IDBFactoryBackendInterface> {
  public:
   static PassRefPtr<IDBFactoryBackendInterface> create();
   virtual ~IDBFactoryBackendInterface() {}

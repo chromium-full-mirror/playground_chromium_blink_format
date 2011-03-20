@@ -46,7 +46,7 @@ class IDBTransactionCallbacks;
 // non-blocking and
 // trigger work on a background thread if necessary.
 class IDBTransactionBackendInterface
-    : public ThreadSafeShared<IDBTransactionBackendInterface> {
+    : public ThreadSafeRefCounted<IDBTransactionBackendInterface> {
  public:
   virtual ~IDBTransactionBackendInterface() {}
 

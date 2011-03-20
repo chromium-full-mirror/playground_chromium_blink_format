@@ -69,7 +69,7 @@ struct WebFileSystemEntry;
 //      This calls the original callbacks (m_callbacksOnWorkerThread) and
 //      releases a self-reference to the bridge.
 class WorkerFileSystemCallbacksBridge
-    : public ThreadSafeShared<WorkerFileSystemCallbacksBridge>,
+    : public ThreadSafeRefCounted<WorkerFileSystemCallbacksBridge>,
       public WebCore::WorkerContext::Observer {
  public:
   ~WorkerFileSystemCallbacksBridge();

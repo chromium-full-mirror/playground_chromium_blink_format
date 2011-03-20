@@ -34,7 +34,7 @@
 
 namespace WebCore {
 
-class IDBKey : public ThreadSafeShared<IDBKey> {
+class IDBKey : public ThreadSafeRefCounted<IDBKey> {
  public:
   static PassRefPtr<IDBKey> createNull() {
     RefPtr<IDBKey> idbKey(new IDBKey());
@@ -93,8 +93,8 @@ class IDBKey : public ThreadSafeShared<IDBKey> {
   bool isLessThan(const IDBKey* other) const;
   bool isEqual(const IDBKey* other) const;
 
-  using ThreadSafeShared<IDBKey>::ref;
-  using ThreadSafeShared<IDBKey>::deref;
+  using ThreadSafeRefCounted<IDBKey>::ref;
+  using ThreadSafeRefCounted<IDBKey>::deref;
 
  private:
   IDBKey();

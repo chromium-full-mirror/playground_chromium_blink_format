@@ -40,7 +40,7 @@ class IDBKeyRange;
 class IDBTransactionBackendInterface;
 
 class IDBIndexBackendInterface
-    : public ThreadSafeShared<IDBIndexBackendInterface> {
+    : public ThreadSafeRefCounted<IDBIndexBackendInterface> {
  public:
   virtual ~IDBIndexBackendInterface() {}
 

@@ -50,7 +50,7 @@ class MessagePort;
 // cloning or closing the port, so each side of the channel has its own separate
 // mutex.
 class PlatformMessagePortChannel
-    : public ThreadSafeShared<PlatformMessagePortChannel> {
+    : public ThreadSafeRefCounted<PlatformMessagePortChannel> {
  public:
   static void createChannel(PassRefPtr<MessagePort>, PassRefPtr<MessagePort>);
 
@@ -66,7 +66,7 @@ class PlatformMessagePortChannel
 
   // Wrapper for MessageQueue that allows us to do thread safe sharing by two
   // proxies.
-  class MessagePortQueue : public ThreadSafeShared<MessagePortQueue> {
+  class MessagePortQueue : public ThreadSafeRefCounted<MessagePortQueue> {
    public:
     static PassRefPtr<MessagePortQueue> create() {
       return adoptRef(new MessagePortQueue());

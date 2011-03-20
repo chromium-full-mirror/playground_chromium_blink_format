@@ -43,7 +43,7 @@ class IDBTransactionBackendInterface;
 class SerializedScriptValue;
 
 class IDBObjectStoreBackendInterface
-    : public ThreadSafeShared<IDBObjectStoreBackendInterface> {
+    : public ThreadSafeRefCounted<IDBObjectStoreBackendInterface> {
  public:
   virtual ~IDBObjectStoreBackendInterface() {}
 

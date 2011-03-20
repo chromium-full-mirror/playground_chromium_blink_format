@@ -54,7 +54,7 @@ struct CrossThreadCopierPassThrough {
   static Type copy(const T& parameter) { return parameter; }
 };
 
-template <bool isConvertibleToInteger, bool isThreadsafeShared, typename T>
+template <bool isConvertibleToInteger, bool isThreadSafeRefCounted, typename T>
 struct CrossThreadCopierBase;
 
 // Integers get passed through without any changes.
@@ -123,10 +123,10 @@ struct CrossThreadCopier
           WTF::IsConvertibleToInteger<T>::value,
           WTF::IsSubclassOfTemplate<
               typename WTF::RemoveTemplate<T, RefPtr>::Type,
-              ThreadSafeShared>::value ||
+              ThreadSafeRefCounted>::value ||
               WTF::IsSubclassOfTemplate<
                   typename WTF::RemoveTemplate<T, PassRefPtr>::Type,
-                  ThreadSafeShared>::value,
+                  ThreadSafeRefCounted>::value,
           T> {};
 
 }  // namespace WebCore

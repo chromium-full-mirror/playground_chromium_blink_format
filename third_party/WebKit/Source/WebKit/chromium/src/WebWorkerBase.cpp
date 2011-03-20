@@ -66,7 +66,7 @@ namespace {
 // This class is used to route the result of the WebWorkerBase::allowDatabase
 // call back to the worker context.
 class AllowDatabaseMainThreadBridge
-    : public ThreadSafeShared<AllowDatabaseMainThreadBridge> {
+    : public ThreadSafeRefCounted<AllowDatabaseMainThreadBridge> {
  public:
   static PassRefPtr<AllowDatabaseMainThreadBridge> create(
       WebWorkerBase* worker,

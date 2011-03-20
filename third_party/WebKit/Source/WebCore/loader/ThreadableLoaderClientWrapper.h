@@ -39,7 +39,7 @@
 namespace WebCore {
 
 class ThreadableLoaderClientWrapper
-    : public ThreadSafeShared<ThreadableLoaderClientWrapper> {
+    : public ThreadSafeRefCounted<ThreadableLoaderClientWrapper> {
  public:
   static PassRefPtr<ThreadableLoaderClientWrapper> create(
       ThreadableLoaderClient* client) {

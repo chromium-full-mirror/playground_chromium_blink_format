@@ -58,7 +58,7 @@
 
 namespace WebCore {
 
-class SharedWorkerProxy : public ThreadSafeShared<SharedWorkerProxy>,
+class SharedWorkerProxy : public ThreadSafeRefCounted<SharedWorkerProxy>,
                           public WorkerLoaderProxy,
                           public WorkerReportingProxy {
  public:

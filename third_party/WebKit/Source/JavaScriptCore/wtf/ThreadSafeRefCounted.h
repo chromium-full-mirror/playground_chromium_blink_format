@@ -59,8 +59,8 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-#ifndef ThreadSafeShared_h
-#define ThreadSafeShared_h
+#ifndef ThreadSafeRefCounted_h
+#define ThreadSafeRefCounted_h
 
 #include "Platform.h"
 
@@ -69,15 +69,16 @@
 
 namespace WTF {
 
-class ThreadSafeSharedBase {
-  WTF_MAKE_NONCOPYABLE(ThreadSafeSharedBase);
+class ThreadSafeRefCountedBase {
+  WTF_MAKE_NONCOPYABLE(ThreadSafeRefCountedBase);
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  ThreadSafeSharedBase(int initialRefCount = 1) : m_refCount(initialRefCount) {}
+  ThreadSafeRefCountedBase(int initialRefCount = 1)
+      : m_refCount(initialRefCount) {}
 
   void ref() {
-#if USE(LOCKFREE_THREADSAFESHARED)
+#if USE(LOCKFREE_THREADSAFEREFCOUNTED)
     atomicIncrement(&m_refCount);
 #else
     MutexLocker locker(m_mutex);
@@ -88,7 +89,7 @@ class ThreadSafeSharedBase {
   bool hasOneRef() { return refCount() == 1; }
 
   int refCount() const {
-#if !USE(LOCKFREE_THREADSAFESHARED)
+#if !USE(LOCKFREE_THREADSAFEREFCOUNTED)
     MutexLocker locker(m_mutex);
 #endif
     return static_cast<int const volatile&>(m_refCount);
@@ -97,7 +98,7 @@ class ThreadSafeSharedBase {
  protected:
   // Returns whether the pointer should be freed or not.
   bool derefBase() {
-#if USE(LOCKFREE_THREADSAFESHARED)
+#if USE(LOCKFREE_THREADSAFEREFCOUNTED)
     if (atomicDecrement(&m_refCount) <= 0)
       return true;
 #else
@@ -118,13 +119,13 @@ class ThreadSafeSharedBase {
   friend class CrossThreadRefCounted;
 
   int m_refCount;
-#if !USE(LOCKFREE_THREADSAFESHARED)
+#if !USE(LOCKFREE_THREADSAFEREFCOUNTED)
   mutable Mutex m_mutex;
 #endif
 };
 
 template <class T>
-class ThreadSafeShared : public ThreadSafeSharedBase {
+class ThreadSafeRefCounted : public ThreadSafeRefCountedBase {
  public:
   void deref() {
     if (derefBase())
@@ -132,11 +133,11 @@ class ThreadSafeShared : public ThreadSafeSharedBase {
   }
 
  protected:
-  ThreadSafeShared() {}
+  ThreadSafeRefCounted() {}
 };
 
 }  // namespace WTF
 
-using WTF::ThreadSafeShared;
+using WTF::ThreadSafeRefCounted;
 
-#endif  // ThreadSafeShared_h
+#endif  // ThreadSafeRefCounted_h
