@@ -1416,6 +1416,12 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::javaScriptCanAccessClipboardKey()));
   settings->setShouldPrintBackgrounds(
       store.getBoolValueForKey(WebPreferencesKey::shouldPrintBackgroundsKey()));
+  settings->setWebSecurityEnabled(
+      store.getBoolValueForKey(WebPreferencesKey::webSecurityEnabledKey()));
+  settings->setAllowUniversalAccessFromFileURLs(store.getBoolValueForKey(
+      WebPreferencesKey::allowUniversalAccessFromFileURLsKey()));
+  settings->setAllowFileAccessFromFileURLs(store.getBoolValueForKey(
+      WebPreferencesKey::allowFileAccessFromFileURLsKey()));
 
   settings->setMinimumFontSize(
       store.getUInt32ValueForKey(WebPreferencesKey::minimumFontSizeKey()));
