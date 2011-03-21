@@ -351,6 +351,9 @@ class Page {
   // with exponential growth in the number of frames.
   static const int maxNumberOfFrames = 1000;
 
+  void setEditable(bool isEditable) { m_isEditable = isEditable; }
+  bool isEditable() { return m_isEditable; }
+
  private:
   void initGroup();
 
@@ -455,6 +458,8 @@ class Page {
   double m_minimumTimerInterval;
 
   OwnPtr<ScrollableAreaSet> m_scrollableAreaSet;
+
+  bool m_isEditable;
 };
 
 }  // namespace WebCore
