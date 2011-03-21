@@ -269,7 +269,7 @@ void WebDevToolsAgentImpl::willSendRequest(unsigned long resourceId,
 void WebDevToolsAgentImpl::didReceiveData(unsigned long resourceId,
                                           int length) {
   InspectorInstrumentation::didReceiveContentLength(mainFrame(), resourceId,
-                                                    length);
+                                                    length, -1);
 }
 
 void WebDevToolsAgentImpl::didReceiveResponse(unsigned long resourceId,

@@ -551,10 +551,12 @@ void InspectorInstrumentation::didReceiveResourceResponseImpl(
 void InspectorInstrumentation::didReceiveContentLengthImpl(
     InspectorAgent* inspectorAgent,
     unsigned long identifier,
+    int dataLength,
     int lengthReceived) {
   if (InspectorResourceAgent* resourceAgent =
           retrieveResourceAgent(inspectorAgent))
-    resourceAgent->didReceiveContentLength(identifier, lengthReceived);
+    resourceAgent->didReceiveContentLength(identifier, dataLength,
+                                           lengthReceived);
 }
 
 void InspectorInstrumentation::didFinishLoadingImpl(

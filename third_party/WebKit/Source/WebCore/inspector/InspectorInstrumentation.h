@@ -155,6 +155,7 @@ class InspectorInstrumentation {
                                          const ResourceResponse&);
   static void didReceiveContentLength(Frame*,
                                       unsigned long identifier,
+                                      int dataLength,
                                       int lengthReceived);
   static void didFinishLoading(Frame*,
                                unsigned long identifier,
@@ -380,6 +381,7 @@ class InspectorInstrumentation {
       const ResourceResponse&);
   static void didReceiveContentLengthImpl(InspectorAgent*,
                                           unsigned long identifier,
+                                          int dataLength,
                                           int lengthReceived);
   static void didFinishLoadingImpl(InspectorAgent*,
                                    unsigned long identifier,
@@ -958,11 +960,13 @@ inline void InspectorInstrumentation::didReceiveResourceResponse(
 inline void InspectorInstrumentation::didReceiveContentLength(
     Frame* frame,
     unsigned long identifier,
+    int dataLength,
     int lengthReceived) {
 #if ENABLE(INSPECTOR)
   if (InspectorAgent* inspectorAgent =
           inspectorAgentWithFrontendForFrame(frame))
-    didReceiveContentLengthImpl(inspectorAgent, identifier, lengthReceived);
+    didReceiveContentLengthImpl(inspectorAgent, identifier, dataLength,
+                                lengthReceived);
 #endif
 }
 
