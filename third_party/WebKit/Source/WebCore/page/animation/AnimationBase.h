@@ -53,7 +53,7 @@ class AnimationBase : public RefCounted<AnimationBase> {
   AnimationBase(const Animation* transition,
                 RenderObject* renderer,
                 CompositeAnimation* compAnim);
-  virtual ~AnimationBase();
+  virtual ~AnimationBase() {}
 
   RenderObject* renderer() const { return m_object; }
   void clearRenderer() { m_object = 0; }
@@ -208,9 +208,6 @@ class AnimationBase : public RefCounted<AnimationBase> {
   // time.
   void setElapsedTime(double);
 
-  AnimationBase* next() const { return m_next; }
-  void setNext(AnimationBase* animation) { m_next = animation; }
-
   void styleAvailable() {
     ASSERT(waitingForStyleAvailable());
     updateStateMachine(AnimationBase::AnimationStateInputStyleAvailable, -1);
@@ -280,8 +277,6 @@ class AnimationBase : public RefCounted<AnimationBase> {
   bool m_isAccelerated;
   bool m_transformFunctionListValid;
   double m_totalDuration, m_nextIterationDuration;
-
-  AnimationBase* m_next;
 
  private:
   static void ensurePropertyMap();

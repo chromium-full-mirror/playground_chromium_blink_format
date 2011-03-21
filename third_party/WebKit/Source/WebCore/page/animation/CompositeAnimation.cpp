@@ -57,6 +57,7 @@ void CompositeAnimation::clearRenderer() {
     for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
          it != transitionsEnd; ++it) {
       ImplicitAnimation* transition = it->second.get();
+      animationController()->animationWillBeRemoved(transition);
       transition->clearRenderer();
     }
   }
@@ -66,6 +67,7 @@ void CompositeAnimation::clearRenderer() {
     for (AnimationNameMap::const_iterator it = m_keyframeAnimations.begin();
          it != animationsEnd; ++it) {
       KeyframeAnimation* anim = it->second.get();
+      animationController()->animationWillBeRemoved(anim);
       anim->clearRenderer();
     }
   }
@@ -208,8 +210,10 @@ void CompositeAnimation::updateTransitions(RenderObject* renderer,
   for (CSSPropertyTransitionsMap::const_iterator it = m_transitions.begin();
        it != end; ++it) {
     ImplicitAnimation* anim = it->second.get();
-    if (!anim->active())
+    if (!anim->active()) {
+      animationController()->animationWillBeRemoved(anim);
       toBeRemoved.append(anim->animatingProperty());
+    }
   }
 
   // Now remove the transitions from the list
@@ -302,6 +306,7 @@ void CompositeAnimation::updateKeyframeAnimations(RenderObject* renderer,
     KeyframeAnimation* keyframeAnim = it->second.get();
     if (keyframeAnim->index() < 0) {
       animsToBeRemoved.append(keyframeAnim->name().impl());
+      animationController()->animationWillBeRemoved(keyframeAnim);
       keyframeAnim->clearRenderer();
     }
   }

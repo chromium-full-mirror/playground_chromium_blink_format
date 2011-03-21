@@ -1019,25 +1019,11 @@ AnimationBase::AnimationBase(const Animation* transition,
       m_compAnim(compAnim),
       m_isAccelerated(false),
       m_transformFunctionListValid(false),
-      m_nextIterationDuration(-1),
-      m_next(0) {
+      m_nextIterationDuration(-1) {
   // Compute the total duration
   m_totalDuration = -1;
   if (m_animation->iterationCount() > 0)
     m_totalDuration = m_animation->duration() * m_animation->iterationCount();
-}
-
-AnimationBase::~AnimationBase() {
-  // If we have a renderer, remove ourselves from the wait lists. We can get
-  // into
-  // the situation where there is no renderer when the binding has a reference
-  // to
-  // this object, but the element has since been removed from the document.
-  if (m_object) {
-    m_compAnim->animationController()->removeFromStyleAvailableWaitList(this);
-    m_compAnim->animationController()->removeFromStartTimeResponseWaitList(
-        this);
-  }
 }
 
 bool AnimationBase::propertiesEqual(int prop,
@@ -1167,7 +1153,8 @@ void AnimationBase::updateStateMachine(AnimStateInput input, double param) {
   // animation, regardless of state.
   if (input == AnimationStateInputMakeNew) {
     if (m_animState == AnimationStateStartWaitStyleAvailable)
-      m_compAnim->animationController()->removeFromStyleAvailableWaitList(this);
+      m_compAnim->animationController()->removeFromAnimationsWaitingForStyle(
+          this);
     m_animState = AnimationStateNew;
     m_startTime = 0;
     m_pauseTime = -1;
@@ -1179,7 +1166,8 @@ void AnimationBase::updateStateMachine(AnimStateInput input, double param) {
 
   if (input == AnimationStateInputRestartAnimation) {
     if (m_animState == AnimationStateStartWaitStyleAvailable)
-      m_compAnim->animationController()->removeFromStyleAvailableWaitList(this);
+      m_compAnim->animationController()->removeFromAnimationsWaitingForStyle(
+          this);
     m_animState = AnimationStateNew;
     m_startTime = 0;
     m_pauseTime = -1;
@@ -1194,7 +1182,8 @@ void AnimationBase::updateStateMachine(AnimStateInput input, double param) {
 
   if (input == AnimationStateInputEndAnimation) {
     if (m_animState == AnimationStateStartWaitStyleAvailable)
-      m_compAnim->animationController()->removeFromStyleAvailableWaitList(this);
+      m_compAnim->animationController()->removeFromAnimationsWaitingForStyle(
+          this);
     m_animState = AnimationStateDone;
     endAnimation();
     return;
@@ -1242,7 +1231,7 @@ void AnimationBase::updateStateMachine(AnimStateInput input, double param) {
         // Start timer has fired, tell the animation to start and wait for it to
         // respond with start time
         m_animState = AnimationStateStartWaitStyleAvailable;
-        m_compAnim->animationController()->addToStyleAvailableWaitList(this);
+        m_compAnim->animationController()->addToAnimationsWaitingForStyle(this);
 
         // Trigger a render so we can start the animation
         if (m_object)
@@ -1284,8 +1273,8 @@ void AnimationBase::updateStateMachine(AnimStateInput input, double param) {
             timeOffset = -m_animation->delay();
           bool started = startAnimation(timeOffset);
 
-          m_compAnim->animationController()->addToStartTimeResponseWaitList(
-              this, started);
+          m_compAnim->animationController()
+              ->addToAnimationsWaitingForStartTimeResponse(this, started);
           m_isAccelerated = started;
         }
       } else {
@@ -1431,8 +1420,8 @@ void AnimationBase::updateStateMachine(AnimStateInput input, double param) {
           } else {
             bool started =
                 startAnimation(beginAnimationUpdateTime() - m_startTime);
-            m_compAnim->animationController()->addToStartTimeResponseWaitList(
-                this, started);
+            m_compAnim->animationController()
+                ->addToAnimationsWaitingForStartTimeResponse(this, started);
             m_isAccelerated = started;
           }
         }
