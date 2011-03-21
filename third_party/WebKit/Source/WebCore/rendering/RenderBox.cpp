@@ -3846,7 +3846,8 @@ IntRect RenderBox::layoutOverflowRectForPropagation(
   if (!hasOverflowClip())
     rect.unite(layoutOverflowRect());
 
-  if (isRelPositioned() || hasTransform()) {
+  bool hasTransform = hasLayer() && layer()->transform();
+  if (isRelPositioned() || hasTransform) {
     // If we are relatively positioned or if we have a transform, then we have
     // to convert
     // this rectangle into physical coordinates, apply relative positioning and
@@ -3854,7 +3855,7 @@ IntRect RenderBox::layoutOverflowRectForPropagation(
     // to it, and then convert it back.
     flipForWritingMode(rect);
 
-    if (hasTransform())
+    if (hasTransform)
       rect = layer()->currentTransform().mapRect(rect);
 
     if (isRelPositioned())
