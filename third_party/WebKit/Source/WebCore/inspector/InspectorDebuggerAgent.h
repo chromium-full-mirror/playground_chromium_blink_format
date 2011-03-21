@@ -130,7 +130,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void stepOut(ErrorString*);
   void setPauseOnExceptionsState(ErrorString*, long pauseState, long* newState);
   void evaluateOnCallFrame(ErrorString*,
-                           PassRefPtr<InspectorObject> callFrameId,
+                           const String& callFrameId,
                            const String& expression,
                            const String& objectGroup,
                            bool includeCommandLineAPI,

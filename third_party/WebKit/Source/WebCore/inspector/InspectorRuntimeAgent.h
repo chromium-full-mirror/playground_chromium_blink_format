@@ -61,22 +61,20 @@ class InspectorRuntimeAgent {
                 bool includeCommandLineAPI,
                 RefPtr<InspectorObject>* result);
   void evaluateOn(ErrorString*,
-                  PassRefPtr<InspectorObject> objectId,
+                  const String& objectId,
                   const String& expression,
                   RefPtr<InspectorObject>* result);
-  void releaseObject(ErrorString*, PassRefPtr<InspectorObject> objectId);
+  void releaseObject(ErrorString*, const String& objectId);
   void getProperties(ErrorString*,
-                     PassRefPtr<InspectorObject> objectId,
+                     const String& objectId,
                      bool ignoreHasOwnProperty,
                      bool abbreviate,
                      RefPtr<InspectorArray>* result);
   void setPropertyValue(ErrorString*,
-                        PassRefPtr<InspectorObject> objectId,
+                        const String& objectId,
                         const String& propertyName,
                         const String& expression);
-  void releaseObjectGroup(ErrorString*,
-                          long injectedScriptId,
-                          const String& objectGroup);
+  void releaseObjectGroup(ErrorString*, const String& objectGroup);
 
  private:
   InspectorRuntimeAgent(InjectedScriptManager*, Page*);

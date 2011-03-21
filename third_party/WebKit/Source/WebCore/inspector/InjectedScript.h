@@ -61,26 +61,26 @@ class InjectedScript {
                 bool includeCommandLineAPI,
                 RefPtr<InspectorObject>* result);
   void evaluateOn(ErrorString*,
-                  PassRefPtr<InspectorObject> objectId,
+                  const String& objectId,
                   const String& expression,
                   RefPtr<InspectorObject>* result);
   void evaluateOnCallFrame(ErrorString*,
-                           PassRefPtr<InspectorObject> callFrameId,
+                           const String& callFrameId,
                            const String& expression,
                            const String& objectGroup,
                            bool includeCommandLineAPI,
                            RefPtr<InspectorObject>* result);
   void getProperties(ErrorString*,
-                     PassRefPtr<InspectorObject> objectId,
+                     const String& objectId,
                      bool ignoreHasOwnProperty,
                      bool abbreviate,
                      RefPtr<InspectorArray>* result);
-  Node* nodeForObjectId(PassRefPtr<InspectorObject> objectId);
+  Node* nodeForObjectId(const String& objectId);
   void setPropertyValue(ErrorString*,
-                        PassRefPtr<InspectorObject> objectId,
+                        const String& objectId,
                         const String& propertyName,
                         const String& expression);
-  void releaseObject(PassRefPtr<InspectorObject> objectId);
+  void releaseObject(const String& objectId);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   PassRefPtr<InspectorArray> callFrames();

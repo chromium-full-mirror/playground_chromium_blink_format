@@ -372,13 +372,13 @@ void InspectorDebuggerAgent::setPauseOnExceptionsState(ErrorString*,
 
 void InspectorDebuggerAgent::evaluateOnCallFrame(
     ErrorString* errorString,
-    PassRefPtr<InspectorObject> callFrameId,
+    const String& callFrameId,
     const String& expression,
     const String& objectGroup,
     bool includeCommandLineAPI,
     RefPtr<InspectorObject>* result) {
   InjectedScript injectedScript =
-      m_injectedScriptManager->injectedScriptForObjectId(callFrameId.get());
+      m_injectedScriptManager->injectedScriptForObjectId(callFrameId);
   if (!injectedScript.hasNoValue())
     injectedScript.evaluateOnCallFrame(errorString, callFrameId, expression,
                                        objectGroup, includeCommandLineAPI,

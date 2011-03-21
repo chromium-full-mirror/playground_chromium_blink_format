@@ -925,10 +925,10 @@ void InspectorDOMAgent::resolveNode(ErrorString* error,
 }
 
 void InspectorDOMAgent::pushNodeToFrontend(ErrorString*,
-                                           PassRefPtr<InspectorObject> objectId,
+                                           const String& objectId,
                                            long* nodeId) {
   InjectedScript injectedScript =
-      m_injectedScriptManager->injectedScriptForObjectId(objectId.get());
+      m_injectedScriptManager->injectedScriptForObjectId(objectId);
   Node* node = injectedScript.nodeForObjectId(objectId);
   if (node)
     *nodeId = pushNodePathToFrontend(node);

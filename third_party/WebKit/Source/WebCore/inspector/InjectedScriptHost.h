@@ -90,7 +90,7 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
   void addInspectedNode(Node*);
   void clearInspectedNodes();
 
-  void inspectImpl(PassRefPtr<InspectorValue> objectId,
+  void inspectImpl(PassRefPtr<InspectorValue> objectToInspect,
                    PassRefPtr<InspectorValue> hints);
   void clearConsoleMessages();
   void copyText(const String& text);
