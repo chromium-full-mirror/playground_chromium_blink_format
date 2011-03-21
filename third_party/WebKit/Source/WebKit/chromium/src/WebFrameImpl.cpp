@@ -1623,8 +1623,15 @@ WebString WebFrameImpl::contentAsMarkup() const {
   return createFullMarkup(m_frame->document());
 }
 
-WebString WebFrameImpl::renderTreeAsText() const {
-  return externalRepresentation(m_frame);
+WebString WebFrameImpl::renderTreeAsText(bool showDebugInfo) const {
+  RenderAsTextBehavior behavior = RenderAsTextBehaviorNormal;
+
+  if (showDebugInfo) {
+    behavior |= RenderAsTextShowCompositedLayers | RenderAsTextShowAddresses |
+                RenderAsTextShowIDAndClass | RenderAsTextShowLayerNesting;
+  }
+
+  return externalRepresentation(m_frame, behavior);
 }
 
 WebString WebFrameImpl::counterValueForElementById(const WebString& id) const {
@@ -1694,10 +1701,10 @@ bool WebFrameImpl::pauseSVGAnimation(const WebString& animationId,
 #endif
 }
 
-WebString WebFrameImpl::layerTreeAsText() const {
+WebString WebFrameImpl::layerTreeAsText(bool showDebugInfo) const {
   if (!m_frame)
     return WebString();
-  return WebString(m_frame->layerTreeAsText());
+  return WebString(m_frame->layerTreeAsText(showDebugInfo));
 }
 
 // WebFrameImpl public ---------------------------------------------------------
