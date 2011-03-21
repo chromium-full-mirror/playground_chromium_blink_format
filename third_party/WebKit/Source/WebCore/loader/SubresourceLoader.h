@@ -32,6 +32,8 @@
 #include "FrameLoaderTypes.h"
 #include "ResourceLoader.h"
 
+#include <wtf/text/WTFString.h>
+
 namespace WebCore {
 
 class ResourceRequest;
@@ -45,7 +47,8 @@ class SubresourceLoader : public ResourceLoader {
       const ResourceRequest&,
       SecurityCheckPolicy = DoSecurityCheck,
       bool sendResourceLoadCallbacks = true,
-      bool shouldContentSniff = true);
+      bool shouldContentSniff = true,
+      const String& optionalOutgoingReferrer = String());
 
   void clearClient() { m_client = 0; }
 
