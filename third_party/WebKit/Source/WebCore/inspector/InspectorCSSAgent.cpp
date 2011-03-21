@@ -181,7 +181,7 @@ void InspectorCSSAgent::reset() {
 }
 
 void InspectorCSSAgent::getStylesForNode(ErrorString* errorString,
-                                         long nodeId,
+                                         int nodeId,
                                          RefPtr<InspectorObject>* result) {
   Element* element = elementForId(errorString, nodeId);
   if (!element)
@@ -257,7 +257,7 @@ void InspectorCSSAgent::getStylesForNode(ErrorString* errorString,
 }
 
 void InspectorCSSAgent::getInlineStyleForNode(ErrorString* errorString,
-                                              long nodeId,
+                                              int nodeId,
                                               RefPtr<InspectorObject>* style) {
   Element* element = elementForId(errorString, nodeId);
   if (!element)
@@ -273,7 +273,7 @@ void InspectorCSSAgent::getInlineStyleForNode(ErrorString* errorString,
 
 void InspectorCSSAgent::getComputedStyleForNode(
     ErrorString* errorString,
-    long nodeId,
+    int nodeId,
     RefPtr<InspectorObject>* style) {
   Element* element = elementForId(errorString, nodeId);
   if (!element)
@@ -346,7 +346,7 @@ void InspectorCSSAgent::setStyleSheetText(ErrorString* errorString,
 void InspectorCSSAgent::setPropertyText(
     ErrorString* errorString,
     const RefPtr<InspectorObject>& fullStyleId,
-    long propertyIndex,
+    int propertyIndex,
     const String& text,
     bool overwrite,
     RefPtr<InspectorObject>* result) {
@@ -368,7 +368,7 @@ void InspectorCSSAgent::setPropertyText(
 void InspectorCSSAgent::toggleProperty(
     ErrorString* errorString,
     const RefPtr<InspectorObject>& fullStyleId,
-    long propertyIndex,
+    int propertyIndex,
     bool disable,
     RefPtr<InspectorObject>* result) {
   InspectorCSSId compoundId(fullStyleId);
@@ -408,7 +408,7 @@ void InspectorCSSAgent::setRuleSelector(
 }
 
 void InspectorCSSAgent::addRule(ErrorString*,
-                                const long contextNodeId,
+                                const int contextNodeId,
                                 const String& selector,
                                 RefPtr<InspectorObject>* result) {
   Node* node = m_domAgent->nodeForId(contextNodeId);
@@ -468,8 +468,7 @@ InspectorStyleSheetForInlineStyle* InspectorCSSAgent::asInspectorStyleSheet(
   return it->second.get();
 }
 
-Element* InspectorCSSAgent::elementForId(ErrorString* errorString,
-                                         long nodeId) {
+Element* InspectorCSSAgent::elementForId(ErrorString* errorString, int nodeId) {
   Node* node = m_domAgent->nodeForId(nodeId);
   if (!node) {
     *errorString = "No node with given id found.";

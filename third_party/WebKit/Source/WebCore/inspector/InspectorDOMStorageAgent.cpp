@@ -80,7 +80,7 @@ void InspectorDOMStorageAgent::clearFrontend() {
 
 void InspectorDOMStorageAgent::getDOMStorageEntries(
     ErrorString*,
-    long storageId,
+    int storageId,
     RefPtr<InspectorArray>* entries) {
   InspectorDOMStorageResource* storageResource =
       getDOMStorageResourceForId(storageId);
@@ -99,7 +99,7 @@ void InspectorDOMStorageAgent::getDOMStorageEntries(
 }
 
 void InspectorDOMStorageAgent::setDOMStorageItem(ErrorString*,
-                                                 long storageId,
+                                                 int storageId,
                                                  const String& key,
                                                  const String& value,
                                                  bool* success) {
@@ -113,7 +113,7 @@ void InspectorDOMStorageAgent::setDOMStorageItem(ErrorString*,
 }
 
 void InspectorDOMStorageAgent::removeDOMStorageItem(ErrorString*,
-                                                    long storageId,
+                                                    int storageId,
                                                     const String& key,
                                                     bool* success) {
   InspectorDOMStorageResource* storageResource =
@@ -124,7 +124,7 @@ void InspectorDOMStorageAgent::removeDOMStorageItem(ErrorString*,
   }
 }
 
-long InspectorDOMStorageAgent::storageId(Storage* storage) {
+int InspectorDOMStorageAgent::storageId(Storage* storage) {
   ASSERT(storage);
   Frame* frame = storage->frame();
   ExceptionCode ec = 0;
@@ -140,7 +140,7 @@ long InspectorDOMStorageAgent::storageId(Storage* storage) {
 }
 
 InspectorDOMStorageResource*
-InspectorDOMStorageAgent::getDOMStorageResourceForId(long storageId) {
+InspectorDOMStorageAgent::getDOMStorageResourceForId(int storageId) {
   DOMStorageResourcesMap::iterator it = m_resources.find(storageId);
   if (it == m_resources.end())
     return 0;

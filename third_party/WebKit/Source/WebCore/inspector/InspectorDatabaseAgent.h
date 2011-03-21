@@ -59,17 +59,17 @@ class InspectorDatabaseAgent {
   void clearResources();
 
   // Called from the front-end.
-  void getDatabaseTableNames(ErrorString* error,
-                             long databaseId,
+  void getDatabaseTableNames(ErrorString*,
+                             int databaseId,
                              RefPtr<InspectorArray>* names);
-  void executeSQL(ErrorString* error,
-                  long databaseId,
+  void executeSQL(ErrorString*,
+                  int databaseId,
                   const String& query,
                   bool* success,
-                  long* transactionId);
+                  int* transactionId);
 
   // Called from the injected script.
-  long databaseId(Database*);
+  int databaseId(Database*);
 
   void didOpenDatabase(PassRefPtr<Database>,
                        const String& domain,
@@ -79,7 +79,7 @@ class InspectorDatabaseAgent {
  private:
   explicit InspectorDatabaseAgent(InstrumentingAgents*);
 
-  Database* databaseForId(long databaseId);
+  Database* databaseForId(int databaseId);
 
   InstrumentingAgents* m_instrumentingAgents;
   typedef HashMap<int, RefPtr<InspectorDatabaseResource>> DatabaseResourcesMap;

@@ -184,8 +184,8 @@ void InspectorBrowserDebuggerAgent::didRemoveDOMNode(Node* node) {
 }
 
 void InspectorBrowserDebuggerAgent::setDOMBreakpoint(ErrorString*,
-                                                     long nodeId,
-                                                     long type) {
+                                                     int nodeId,
+                                                     int type) {
   Node* node = m_domAgent->nodeForId(nodeId);
   if (!node)
     return;
@@ -200,8 +200,8 @@ void InspectorBrowserDebuggerAgent::setDOMBreakpoint(ErrorString*,
 }
 
 void InspectorBrowserDebuggerAgent::removeDOMBreakpoint(ErrorString*,
-                                                        long nodeId,
-                                                        long type) {
+                                                        int nodeId,
+                                                        int type) {
   Node* node = m_domAgent->nodeForId(nodeId);
   if (!node)
     return;
@@ -272,7 +272,7 @@ void InspectorBrowserDebuggerAgent::willModifyDOMAttr(Element* element) {
 
 void InspectorBrowserDebuggerAgent::descriptionForDOMEvent(
     Node* target,
-    long breakpointType,
+    int breakpointType,
     bool insertion,
     InspectorObject* description) {
   ASSERT(hasBreakpoint(target, breakpointType));
@@ -299,13 +299,13 @@ void InspectorBrowserDebuggerAgent::descriptionForDOMEvent(
       description->setBoolean("insertion", insertion);
   }
 
-  long breakpointOwnerNodeId = m_domAgent->boundNodeId(breakpointOwner);
+  int breakpointOwnerNodeId = m_domAgent->boundNodeId(breakpointOwner);
   ASSERT(breakpointOwnerNodeId);
   description->setNumber("nodeId", breakpointOwnerNodeId);
   description->setNumber("type", breakpointType);
 }
 
-bool InspectorBrowserDebuggerAgent::hasBreakpoint(Node* node, long type) {
+bool InspectorBrowserDebuggerAgent::hasBreakpoint(Node* node, int type) {
   uint32_t rootBit = 1 << type;
   uint32_t derivedBit = rootBit << domBreakpointDerivedTypeShift;
   return m_domBreakpoints.get(node) & (rootBit | derivedBit);

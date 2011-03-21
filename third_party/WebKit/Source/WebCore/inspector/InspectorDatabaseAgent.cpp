@@ -73,10 +73,10 @@ class InspectorDatabaseAgent::FrontendProvider
 
 namespace {
 
-long lastTransactionId = 0;
+int lastTransactionId = 0;
 
 void reportTransactionFailed(InspectorFrontend::Database* frontend,
-                             long transactionId,
+                             int transactionId,
                              SQLError* error) {
   if (!frontend)
     return;
@@ -89,7 +89,7 @@ void reportTransactionFailed(InspectorFrontend::Database* frontend,
 class StatementCallback : public SQLStatementCallback {
  public:
   static PassRefPtr<StatementCallback> create(
-      long transactionId,
+      int transactionId,
       PassRefPtr<InspectorDatabaseAgent::FrontendProvider> frontendProvider) {
     return adoptRef(new StatementCallback(transactionId, frontendProvider));
   }
@@ -130,17 +130,17 @@ class StatementCallback : public SQLStatementCallback {
 
  private:
   StatementCallback(
-      long transactionId,
+      int transactionId,
       PassRefPtr<InspectorDatabaseAgent::FrontendProvider> frontendProvider)
       : m_transactionId(transactionId), m_frontendProvider(frontendProvider) {}
-  long m_transactionId;
+  int m_transactionId;
   RefPtr<InspectorDatabaseAgent::FrontendProvider> m_frontendProvider;
 };
 
 class StatementErrorCallback : public SQLStatementErrorCallback {
  public:
   static PassRefPtr<StatementErrorCallback> create(
-      long transactionId,
+      int transactionId,
       PassRefPtr<InspectorDatabaseAgent::FrontendProvider> frontendProvider) {
     return adoptRef(
         new StatementErrorCallback(transactionId, frontendProvider));
@@ -156,10 +156,10 @@ class StatementErrorCallback : public SQLStatementErrorCallback {
 
  private:
   StatementErrorCallback(
-      long transactionId,
+      int transactionId,
       PassRefPtr<InspectorDatabaseAgent::FrontendProvider> frontendProvider)
       : m_transactionId(transactionId), m_frontendProvider(frontendProvider) {}
-  long m_transactionId;
+  int m_transactionId;
   RefPtr<InspectorDatabaseAgent::FrontendProvider> m_frontendProvider;
 };
 
@@ -167,7 +167,7 @@ class TransactionCallback : public SQLTransactionCallback {
  public:
   static PassRefPtr<TransactionCallback> create(
       const String& sqlStatement,
-      long transactionId,
+      int transactionId,
       PassRefPtr<InspectorDatabaseAgent::FrontendProvider> frontendProvider) {
     return adoptRef(
         new TransactionCallback(sqlStatement, transactionId, frontendProvider));
@@ -193,20 +193,20 @@ class TransactionCallback : public SQLTransactionCallback {
  private:
   TransactionCallback(
       const String& sqlStatement,
-      long transactionId,
+      int transactionId,
       PassRefPtr<InspectorDatabaseAgent::FrontendProvider> frontendProvider)
       : m_sqlStatement(sqlStatement),
         m_transactionId(transactionId),
         m_frontendProvider(frontendProvider) {}
   String m_sqlStatement;
-  long m_transactionId;
+  int m_transactionId;
   RefPtr<InspectorDatabaseAgent::FrontendProvider> m_frontendProvider;
 };
 
 class TransactionErrorCallback : public SQLTransactionErrorCallback {
  public:
   static PassRefPtr<TransactionErrorCallback> create(
-      long transactionId,
+      int transactionId,
       PassRefPtr<InspectorDatabaseAgent::FrontendProvider> frontendProvider) {
     return adoptRef(
         new TransactionErrorCallback(transactionId, frontendProvider));
@@ -222,10 +222,10 @@ class TransactionErrorCallback : public SQLTransactionErrorCallback {
 
  private:
   TransactionErrorCallback(
-      long transactionId,
+      int transactionId,
       PassRefPtr<InspectorDatabaseAgent::FrontendProvider> frontendProvider)
       : m_transactionId(transactionId), m_frontendProvider(frontendProvider) {}
-  long m_transactionId;
+  int m_transactionId;
   RefPtr<InspectorDatabaseAgent::FrontendProvider> m_frontendProvider;
 };
 
@@ -286,7 +286,7 @@ void InspectorDatabaseAgent::clearFrontend() {
 
 void InspectorDatabaseAgent::getDatabaseTableNames(
     ErrorString*,
-    long databaseId,
+    int databaseId,
     RefPtr<InspectorArray>* names) {
   Database* database = databaseForId(databaseId);
   if (database) {
@@ -298,10 +298,10 @@ void InspectorDatabaseAgent::getDatabaseTableNames(
 }
 
 void InspectorDatabaseAgent::executeSQL(ErrorString*,
-                                        long databaseId,
+                                        int databaseId,
                                         const String& query,
                                         bool* success,
-                                        long* transactionId) {
+                                        int* transactionId) {
   Database* database = databaseForId(databaseId);
   if (!database) {
     *success = false;
@@ -319,7 +319,7 @@ void InspectorDatabaseAgent::executeSQL(ErrorString*,
   *success = true;
 }
 
-long InspectorDatabaseAgent::databaseId(Database* database) {
+int InspectorDatabaseAgent::databaseId(Database* database) {
   for (DatabaseResourcesMap::iterator it = m_resources.begin();
        it != m_resources.end(); ++it) {
     if (it->second->database() == database)
@@ -328,7 +328,7 @@ long InspectorDatabaseAgent::databaseId(Database* database) {
   return 0;
 }
 
-Database* InspectorDatabaseAgent::databaseForId(long databaseId) {
+Database* InspectorDatabaseAgent::databaseForId(int databaseId) {
   DatabaseResourcesMap::iterator it = m_resources.find(databaseId);
   if (it == m_resources.end())
     return 0;

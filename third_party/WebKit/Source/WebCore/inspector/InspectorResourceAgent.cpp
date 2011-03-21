@@ -347,8 +347,8 @@ void InspectorResourceAgent::identifierForInitialRequest(
     callStackValue = callStack->buildInspectorArray();
   else
     callStackValue = InspectorArray::create();
-  m_frontend->identifierForInitialRequest(identifier, url.string(),
-                                          loaderObject, callStackValue);
+  m_frontend->identifierForInitialRequest(
+      static_cast<int>(identifier), url.string(), loaderObject, callStackValue);
 }
 
 void InspectorResourceAgent::setExtraHeaders(
@@ -377,13 +377,13 @@ void InspectorResourceAgent::willSendRequest(
   request.setReportLoadTiming(true);
   request.setReportRawHeaders(true);
 
-  m_frontend->willSendRequest(identifier, currentTime(),
+  m_frontend->willSendRequest(static_cast<int>(identifier), currentTime(),
                               buildObjectForResourceRequest(request),
                               buildObjectForResourceResponse(redirectResponse));
 }
 
 void InspectorResourceAgent::markResourceAsCached(unsigned long identifier) {
-  m_frontend->markResourceAsCached(identifier);
+  m_frontend->markResourceAsCached(static_cast<int>(identifier));
 }
 
 void InspectorResourceAgent::didReceiveResponse(
@@ -414,8 +414,8 @@ void InspectorResourceAgent::didReceiveResponse(
              type == "Other")
       type = "Document";
   }
-  m_frontend->didReceiveResponse(identifier, currentTime(), type,
-                                 resourceResponse);
+  m_frontend->didReceiveResponse(static_cast<int>(identifier), currentTime(),
+                                 type, resourceResponse);
   // If we revalidated the resource and got Not modified, send content length
   // following didReceiveResponse
   // as there will be no calls to didReceiveContentLength from the network
@@ -426,8 +426,8 @@ void InspectorResourceAgent::didReceiveResponse(
 
 void InspectorResourceAgent::didReceiveContentLength(unsigned long identifier,
                                                      int lengthReceived) {
-  m_frontend->didReceiveContentLength(identifier, currentTime(),
-                                      lengthReceived);
+  m_frontend->didReceiveContentLength(static_cast<int>(identifier),
+                                      currentTime(), lengthReceived);
 }
 
 void InspectorResourceAgent::didFinishLoading(unsigned long identifier,
@@ -435,12 +435,12 @@ void InspectorResourceAgent::didFinishLoading(unsigned long identifier,
   if (!finishTime)
     finishTime = currentTime();
 
-  m_frontend->didFinishLoading(identifier, finishTime);
+  m_frontend->didFinishLoading(static_cast<int>(identifier), finishTime);
 }
 
 void InspectorResourceAgent::didFailLoading(unsigned long identifier,
                                             const ResourceError& error) {
-  m_frontend->didFailLoading(identifier, currentTime(),
+  m_frontend->didFailLoading(static_cast<int>(identifier), currentTime(),
                              error.localizedDescription());
 }
 
@@ -454,7 +454,8 @@ void InspectorResourceAgent::didLoadResourceFromMemoryCache(
 void InspectorResourceAgent::setInitialContent(unsigned long identifier,
                                                const String& sourceString,
                                                const String& type) {
-  m_frontend->setInitialContent(identifier, sourceString, type);
+  m_frontend->setInitialContent(static_cast<int>(identifier), sourceString,
+                                type);
 }
 
 static PassRefPtr<InspectorObject> buildObjectForFrame(Frame* frame) {
@@ -521,7 +522,8 @@ static String createReadableStringFromBinary(const unsigned char* value,
 
 void InspectorResourceAgent::didCreateWebSocket(unsigned long identifier,
                                                 const KURL& requestURL) {
-  m_frontend->didCreateWebSocket(identifier, requestURL.string());
+  m_frontend->didCreateWebSocket(static_cast<int>(identifier),
+                                 requestURL.string());
 }
 
 void InspectorResourceAgent::willSendWebSocketHandshakeRequest(
@@ -534,8 +536,8 @@ void InspectorResourceAgent::willSendWebSocketHandshakeRequest(
       "webSocketRequestKey3",
       createReadableStringFromBinary(request.key3().value,
                                      sizeof(request.key3().value)));
-  m_frontend->willSendWebSocketHandshakeRequest(identifier, currentTime(),
-                                                requestObject);
+  m_frontend->willSendWebSocketHandshakeRequest(static_cast<int>(identifier),
+                                                currentTime(), requestObject);
 }
 
 void InspectorResourceAgent::didReceiveWebSocketHandshakeResponse(
@@ -550,12 +552,12 @@ void InspectorResourceAgent::didReceiveWebSocketHandshakeResponse(
                             createReadableStringFromBinary(
                                 response.challengeResponse().value,
                                 sizeof(response.challengeResponse().value)));
-  m_frontend->didReceiveWebSocketHandshakeResponse(identifier, currentTime(),
-                                                   responseObject);
+  m_frontend->didReceiveWebSocketHandshakeResponse(
+      static_cast<int>(identifier), currentTime(), responseObject);
 }
 
 void InspectorResourceAgent::didCloseWebSocket(unsigned long identifier) {
-  m_frontend->didCloseWebSocket(identifier, currentTime());
+  m_frontend->didCloseWebSocket(static_cast<int>(identifier), currentTime());
 }
 #endif  // ENABLE(WEB_SOCKETS)
 

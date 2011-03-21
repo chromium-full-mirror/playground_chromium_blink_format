@@ -363,8 +363,8 @@ void InspectorDebuggerAgent::stepOut(ErrorString*) {
 }
 
 void InspectorDebuggerAgent::setPauseOnExceptionsState(ErrorString*,
-                                                       long pauseState,
-                                                       long* newState) {
+                                                       int pauseState,
+                                                       int* newState) {
   ScriptDebugServer::shared().setPauseOnExceptionsState(
       static_cast<ScriptDebugServer::PauseOnExceptionsState>(pauseState));
   *newState = ScriptDebugServer::shared().pauseOnExceptionsState();
