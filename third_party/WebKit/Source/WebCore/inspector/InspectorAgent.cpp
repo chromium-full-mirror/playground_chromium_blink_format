@@ -316,16 +316,10 @@ void InspectorAgent::highlightDOMNode(ErrorString* error, long nodeId) {
     highlight(error, node);
 }
 
-void InspectorAgent::highlightFrame(ErrorString* error, unsigned long frameId) {
-  Frame* mainFrame = m_inspectedPage->mainFrame();
-  for (Frame* frame = mainFrame; frame;
-       frame = frame->tree()->traverseNext(mainFrame)) {
-    if (reinterpret_cast<uintptr_t>(frame) == frameId &&
-        frame->ownerElement()) {
-      highlight(error, frame->ownerElement());
-      return;
-    }
-  }
+void InspectorAgent::highlightFrame(ErrorString* error, const String& frameId) {
+  Frame* frame = m_resourceAgent->frameForId(frameId);
+  if (frame && frame->ownerElement())
+    highlight(error, frame->ownerElement());
 }
 
 void InspectorAgent::hideHighlight(ErrorString*) {

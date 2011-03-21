@@ -124,13 +124,13 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   void didCloseWebSocket(unsigned long identifier);
 #endif
 
-  Frame* frameForId(unsigned long);
+  Frame* frameForId(const String& frameId);
 
   // Called from frontend
   void enable(ErrorString*, RefPtr<InspectorObject>*);
   void disable(ErrorString*);
   void resourceContent(ErrorString*,
-                       unsigned long frameId,
+                       const String& frameId,
                        const String& url,
                        bool base64Encode,
                        bool* resourceFound,
