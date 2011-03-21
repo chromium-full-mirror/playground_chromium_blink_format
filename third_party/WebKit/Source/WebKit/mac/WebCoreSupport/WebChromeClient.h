@@ -214,7 +214,7 @@ class WebChromeClient : public WebCore::ChromeClient {
       WebCore::PopupMenuClient*) const;
 
 #if ENABLE(CONTEXT_MENUS)
-  virtual void showContextMenu() {}
+  virtual void showContextMenu();
 #endif
  private:
   WebView* m_webView;
