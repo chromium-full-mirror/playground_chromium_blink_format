@@ -56,7 +56,7 @@ void DocumentThreadableLoader::loadResourceSynchronously(
   // The loader will be deleted as soon as this function exits.
   RefPtr<DocumentThreadableLoader> loader =
       adoptRef(new DocumentThreadableLoader(
-          document, &client, LoadSynchronously, request, options));
+          document, &client, LoadSynchronously, request, options, String()));
   ASSERT(loader->hasOneRef());
 }
 
@@ -64,10 +64,11 @@ PassRefPtr<DocumentThreadableLoader> DocumentThreadableLoader::create(
     Document* document,
     ThreadableLoaderClient* client,
     const ResourceRequest& request,
-    const ThreadableLoaderOptions& options) {
-  RefPtr<DocumentThreadableLoader> loader =
-      adoptRef(new DocumentThreadableLoader(
-          document, client, LoadAsynchronously, request, options));
+    const ThreadableLoaderOptions& options,
+    const String& optionalOutgoingReferrer) {
+  RefPtr<DocumentThreadableLoader> loader = adoptRef(
+      new DocumentThreadableLoader(document, client, LoadAsynchronously,
+                                   request, options, optionalOutgoingReferrer));
   if (!loader->m_loader)
     loader = 0;
   return loader.release();
@@ -78,15 +79,19 @@ DocumentThreadableLoader::DocumentThreadableLoader(
     ThreadableLoaderClient* client,
     BlockingBehavior blockingBehavior,
     const ResourceRequest& request,
-    const ThreadableLoaderOptions& options)
+    const ThreadableLoaderOptions& options,
+    const String& optionalOutgoingReferrer)
     : m_client(client),
       m_document(document),
       m_options(options),
+      m_optionalOutgoingReferrer(optionalOutgoingReferrer),
       m_sameOriginRequest(
           document->securityOrigin()->canRequest(request.url())),
       m_async(blockingBehavior == LoadAsynchronously) {
   ASSERT(document);
   ASSERT(client);
+  // Setting an outgoing referer is only supported in the async code path.
+  ASSERT(m_async || m_optionalOutgoingReferrer.isEmpty());
 
   if (m_sameOriginRequest ||
       m_options.crossOriginRequestPolicy == AllowCrossOriginRequests) {
@@ -407,7 +412,8 @@ void DocumentThreadableLoader::loadRequest(const ResourceRequest& request,
     m_loader = 0;
     m_loader = resourceLoadScheduler()->scheduleSubresourceLoad(
         m_document->frame(), this, request, ResourceLoadPriorityMedium,
-        securityCheck, sendLoadCallbacks, sniffContent);
+        securityCheck, sendLoadCallbacks, sniffContent,
+        m_optionalOutgoingReferrer);
     return;
   }
 

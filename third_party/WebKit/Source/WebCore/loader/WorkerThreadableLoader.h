@@ -120,7 +120,8 @@ class WorkerThreadableLoader : public RefCounted<WorkerThreadableLoader>,
                      WorkerLoaderProxy&,
                      const String& taskMode,
                      const ResourceRequest&,
-                     const ThreadableLoaderOptions&);
+                     const ThreadableLoaderOptions&,
+                     const String& outgoingReferrer);
     void cancel();
     void destroy();
 
@@ -136,7 +137,8 @@ class WorkerThreadableLoader : public RefCounted<WorkerThreadableLoader>,
         ScriptExecutionContext*,
         MainThreadBridge*,
         PassOwnPtr<CrossThreadResourceRequestData>,
-        ThreadableLoaderOptions);
+        ThreadableLoaderOptions,
+        const String& outgoingReferrer);
     static void mainThreadCancel(ScriptExecutionContext*, MainThreadBridge*);
     virtual void didSendData(unsigned long long bytesSent,
                              unsigned long long totalBytesToBeSent);

@@ -39,6 +39,7 @@
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 class Document;
@@ -60,7 +61,8 @@ class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
       Document*,
       ThreadableLoaderClient*,
       const ResourceRequest&,
-      const ThreadableLoaderOptions&);
+      const ThreadableLoaderOptions&,
+      const String& optionalOutgoingReferrer = String());
   virtual ~DocumentThreadableLoader();
 
   virtual void cancel();
@@ -78,9 +80,10 @@ class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
 
   DocumentThreadableLoader(Document*,
                            ThreadableLoaderClient*,
-                           BlockingBehavior blockingBehavior,
+                           BlockingBehavior,
                            const ResourceRequest&,
-                           const ThreadableLoaderOptions& options);
+                           const ThreadableLoaderOptions&,
+                           const String& optionalOutgoingReferrer);
 
   virtual void willSendRequest(SubresourceLoader*,
                                ResourceRequest&,
@@ -121,6 +124,7 @@ class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
   ThreadableLoaderClient* m_client;
   Document* m_document;
   ThreadableLoaderOptions m_options;
+  String m_optionalOutgoingReferrer;
   bool m_sameOriginRequest;
   bool m_async;
   OwnPtr<ResourceRequest>

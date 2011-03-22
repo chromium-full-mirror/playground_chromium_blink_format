@@ -91,13 +91,14 @@ PassRefPtr<SubresourceLoader> ResourceLoadScheduler::scheduleSubresourceLoad(
     ResourceLoadPriority priority,
     SecurityCheckPolicy securityCheck,
     bool sendResourceLoadCallbacks,
-    bool shouldContentSniff) {
-  PassRefPtr<SubresourceLoader> loader =
-      SubresourceLoader::create(frame, client, request, securityCheck,
-                                sendResourceLoadCallbacks, shouldContentSniff);
+    bool shouldContentSniff,
+    const String& optionalOutgoingReferrer) {
+  RefPtr<SubresourceLoader> loader = SubresourceLoader::create(
+      frame, client, request, securityCheck, sendResourceLoadCallbacks,
+      shouldContentSniff, optionalOutgoingReferrer);
   if (loader)
     scheduleLoad(loader.get(), priority);
-  return loader;
+  return loader.release();
 }
 
 PassRefPtr<NetscapePlugInStreamLoader>

@@ -32,6 +32,7 @@
 #include <wtf/HashSet.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/text/StringHash.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
@@ -57,7 +58,8 @@ class ResourceLoadScheduler {
       ResourceLoadPriority = ResourceLoadPriorityLow,
       SecurityCheckPolicy = DoSecurityCheck,
       bool sendResourceLoadCallbacks = true,
-      bool shouldContentSniff = true);
+      bool shouldContentSniff = true,
+      const String& optionalOutgoingReferrer = String());
   PassRefPtr<NetscapePlugInStreamLoader> schedulePluginStreamLoad(
       Frame*,
       NetscapePlugInStreamLoaderClient*,

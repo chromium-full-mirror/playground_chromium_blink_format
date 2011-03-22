@@ -88,7 +88,7 @@ PassRefPtr<SubresourceLoader> SubresourceLoader::create(
 
   String outgoingReferrer;
   String outgoingOrigin;
-  if (outgoingReferrer.isNull()) {
+  if (optionalOutgoingReferrer.isNull()) {
     outgoingReferrer = fl->outgoingReferrer();
     outgoingOrigin = fl->outgoingOrigin();
   } else {
