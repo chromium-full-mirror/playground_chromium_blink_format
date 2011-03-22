@@ -75,6 +75,7 @@ class PluginProxy : public Plugin {
 #if PLATFORM(MAC)
   virtual PlatformLayer* pluginLayer();
 #endif
+  virtual bool isTransparent();
   virtual void geometryDidChange(const WebCore::IntRect& frameRect,
                                  const WebCore::IntRect& clipRect);
   virtual void frameDidFinishLoading(uint64_t requestID);

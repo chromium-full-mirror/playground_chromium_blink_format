@@ -141,6 +141,7 @@ void PluginProxy::paint(GraphicsContext* graphicsContext,
     // Blit the plug-in backing store into our own backing store.
     OwnPtr<WebCore::GraphicsContext> graphicsContext =
         m_backingStore->createGraphicsContext();
+    graphicsContext->setCompositeOperation(CompositeCopy);
 
     m_pluginBackingStore->paint(
         *graphicsContext, IntPoint(),
@@ -175,6 +176,12 @@ PassRefPtr<ShareableBitmap> PluginProxy::snapshot() {
   RefPtr<ShareableBitmap> snapshotBuffer =
       ShareableBitmap::create(bufferSize, snapshotStoreHandle);
   return snapshotBuffer.release();
+}
+
+bool PluginProxy::isTransparent() {
+  // This should never be called from the web process.
+  ASSERT_NOT_REACHED();
+  return false;
 }
 
 void PluginProxy::geometryDidChange(const IntRect& frameRect,
@@ -551,7 +558,7 @@ void PluginProxy::update(const IntRect& paintedRect) {
     // Blit the plug-in backing store into our own backing store.
     OwnPtr<GraphicsContext> graphicsContext =
         m_backingStore->createGraphicsContext();
-
+    graphicsContext->setCompositeOperation(CompositeCopy);
     m_pluginBackingStore->paint(*graphicsContext,
                                 paintedRectPluginCoordinates.location(),
                                 paintedRectPluginCoordinates);
