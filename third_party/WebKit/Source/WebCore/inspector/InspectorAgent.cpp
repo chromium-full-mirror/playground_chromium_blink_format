@@ -732,10 +732,6 @@ void InspectorAgent::deleteCookie(ErrorString*,
 void InspectorAgent::showProfilesPanel() {
   showPanel(profilesPanelName);
 }
-
-void InspectorAgent::showScriptsPanel() {
-  showPanel(scriptsPanelName);
-}
 #endif
 
 void InspectorAgent::evaluateForTestInFrontend(long callId,

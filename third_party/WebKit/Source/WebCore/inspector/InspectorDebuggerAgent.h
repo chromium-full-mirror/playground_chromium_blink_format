@@ -72,7 +72,6 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                                                    InjectedScriptManager*);
   virtual ~InspectorDebuggerAgent();
 
-  void startUserInitiatedDebugging();
   void enable(ErrorString*) { enable(false); }
   void disable(ErrorString*) { disable(); }
   void disable();
