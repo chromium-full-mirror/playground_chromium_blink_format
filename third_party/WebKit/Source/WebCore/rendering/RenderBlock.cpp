@@ -4071,10 +4071,16 @@ int RenderBlock::logicalLeftOffsetForLine(int logicalTop,
     if (heightRemaining)
       *heightRemaining = 1;
 
+    // We know the list is non-empty, since we have "left" objects to search
+    // for.
+    // Therefore we can assume that begin != end, and that we can do at least
+    // one
+    // decrement.
     FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
-    FloatingObjectSetIterator end = floatingObjectSet.end();
-    for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
-         ++it) {
+    FloatingObjectSetIterator begin = floatingObjectSet.begin();
+    FloatingObjectSetIterator it = floatingObjectSet.end();
+    do {
+      --it;
       FloatingObject* r = *it;
       if (r->isPlaced() && logicalTopForFloat(r) <= logicalTop &&
           logicalBottomForFloat(r) > logicalTop &&
@@ -4083,8 +4089,9 @@ int RenderBlock::logicalLeftOffsetForLine(int logicalTop,
         left = logicalRightForFloat(r);
         if (heightRemaining)
           *heightRemaining = logicalBottomForFloat(r) - logicalTop;
+        break;
       }
-    }
+    } while (it != begin);
   }
 
   if (applyTextIndent && style()->isLeftToRightDirection()) {
@@ -4106,10 +4113,17 @@ int RenderBlock::logicalRightOffsetForLine(int logicalTop,
   if (m_floatingObjects && m_floatingObjects->hasRightObjects()) {
     if (heightRemaining)
       *heightRemaining = 1;
+
+    // We know the list is non-empty, since we have "right" objects to search
+    // for.
+    // Therefore we can assume that begin != end, and that we can do at least
+    // one
+    // decrement.
     FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
-    FloatingObjectSetIterator end = floatingObjectSet.end();
-    for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
-         ++it) {
+    FloatingObjectSetIterator begin = floatingObjectSet.begin();
+    FloatingObjectSetIterator it = floatingObjectSet.end();
+    do {
+      --it;
       FloatingObject* r = *it;
       if (r->isPlaced() && logicalTopForFloat(r) <= logicalTop &&
           logicalBottomForFloat(r) > logicalTop &&
@@ -4118,8 +4132,9 @@ int RenderBlock::logicalRightOffsetForLine(int logicalTop,
         right = logicalLeftForFloat(r);
         if (heightRemaining)
           *heightRemaining = logicalBottomForFloat(r) - logicalTop;
+        break;
       }
-    }
+    } while (it != begin);
   }
 
   if (applyTextIndent && !style()->isLeftToRightDirection()) {
