@@ -61,9 +61,10 @@ class PlatformTouchEvent {
 #if PLATFORM(QT)
   PlatformTouchEvent(QTouchEvent*);
 #elif PLATFORM(ANDROID)
-  PlatformTouchEvent(const Vector<IntPoint>&,
+  PlatformTouchEvent(const Vector<int>&,
+                     const Vector<IntPoint>&,
                      TouchEventType,
-                     PlatformTouchPoint::State,
+                     const Vector<PlatformTouchPoint::State>&,
                      int metaState);
 #elif PLATFORM(BREWMP)
   PlatformTouchEvent(AEEEvent, uint16 wParam, uint32 dwParam);
