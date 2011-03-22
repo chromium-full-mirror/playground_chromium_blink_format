@@ -413,7 +413,9 @@ StyleDifference RenderStyle::diff(
         rareInheritedData->textEmphasisPosition !=
             other->rareInheritedData->textEmphasisPosition ||
         rareInheritedData->textEmphasisCustomMark !=
-            other->rareInheritedData->textEmphasisCustomMark)
+            other->rareInheritedData->textEmphasisCustomMark ||
+        rareInheritedData->m_lineBoxContain !=
+            other->rareInheritedData->m_lineBoxContain)
       return StyleDifferenceLayout;
 
     if (!rareInheritedData->shadowDataEquivalent(

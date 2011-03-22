@@ -516,26 +516,18 @@ static int computeMargin(const RenderInline* renderer, const Length& margin) {
 }
 
 int RenderInline::marginLeft() const {
-  if (!style()->isHorizontalWritingMode())
-    return 0;
   return computeMargin(this, style()->marginLeft());
 }
 
 int RenderInline::marginRight() const {
-  if (!style()->isHorizontalWritingMode())
-    return 0;
   return computeMargin(this, style()->marginRight());
 }
 
 int RenderInline::marginTop() const {
-  if (style()->isHorizontalWritingMode())
-    return 0;
   return computeMargin(this, style()->marginTop());
 }
 
 int RenderInline::marginBottom() const {
-  if (style()->isHorizontalWritingMode())
-    return 0;
   return computeMargin(this, style()->marginBottom());
 }
 
@@ -545,6 +537,14 @@ int RenderInline::marginStart() const {
 
 int RenderInline::marginEnd() const {
   return computeMargin(this, style()->marginEnd());
+}
+
+int RenderInline::marginBefore() const {
+  return computeMargin(this, style()->marginBefore());
+}
+
+int RenderInline::marginAfter() const {
+  return computeMargin(this, style()->marginAfter());
 }
 
 const char* RenderInline::renderName() const {

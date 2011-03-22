@@ -30,6 +30,7 @@
 #include "CounterContent.h"
 #include "CursorList.h"
 #include "CSSBorderImageValue.h"
+#include "CSSLineBoxContainValue.h"
 #include "CSSMutableStyleDeclaration.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSPrimitiveValueCache.h"
@@ -122,18 +123,19 @@ static const int computedProperties[] = {
     CSSPropertyWebkitFontSmoothing, CSSPropertyWebkitHighlight,
     CSSPropertyWebkitHyphenateCharacter, CSSPropertyWebkitHyphenateLimitAfter,
     CSSPropertyWebkitHyphenateLimitBefore, CSSPropertyWebkitHyphens,
-    CSSPropertyWebkitLineBreak, CSSPropertyWebkitLineClamp,
-    CSSPropertyWebkitLocale, CSSPropertyWebkitMarginBeforeCollapse,
-    CSSPropertyWebkitMarginAfterCollapse, CSSPropertyWebkitMarqueeDirection,
-    CSSPropertyWebkitMarqueeIncrement, CSSPropertyWebkitMarqueeRepetition,
-    CSSPropertyWebkitMarqueeStyle, CSSPropertyWebkitMaskAttachment,
-    CSSPropertyWebkitMaskBoxImage, CSSPropertyWebkitMaskClip,
-    CSSPropertyWebkitMaskComposite, CSSPropertyWebkitMaskImage,
-    CSSPropertyWebkitMaskOrigin, CSSPropertyWebkitMaskPosition,
-    CSSPropertyWebkitMaskRepeat, CSSPropertyWebkitMaskSize,
-    CSSPropertyWebkitNbspMode, CSSPropertyWebkitPerspective,
-    CSSPropertyWebkitPerspectiveOrigin, CSSPropertyWebkitRtlOrdering,
-    CSSPropertyWebkitTextCombine, CSSPropertyWebkitTextDecorationsInEffect,
+    CSSPropertyWebkitLineBoxContain, CSSPropertyWebkitLineBreak,
+    CSSPropertyWebkitLineClamp, CSSPropertyWebkitLocale,
+    CSSPropertyWebkitMarginBeforeCollapse, CSSPropertyWebkitMarginAfterCollapse,
+    CSSPropertyWebkitMarqueeDirection, CSSPropertyWebkitMarqueeIncrement,
+    CSSPropertyWebkitMarqueeRepetition, CSSPropertyWebkitMarqueeStyle,
+    CSSPropertyWebkitMaskAttachment, CSSPropertyWebkitMaskBoxImage,
+    CSSPropertyWebkitMaskClip, CSSPropertyWebkitMaskComposite,
+    CSSPropertyWebkitMaskImage, CSSPropertyWebkitMaskOrigin,
+    CSSPropertyWebkitMaskPosition, CSSPropertyWebkitMaskRepeat,
+    CSSPropertyWebkitMaskSize, CSSPropertyWebkitNbspMode,
+    CSSPropertyWebkitPerspective, CSSPropertyWebkitPerspectiveOrigin,
+    CSSPropertyWebkitRtlOrdering, CSSPropertyWebkitTextCombine,
+    CSSPropertyWebkitTextDecorationsInEffect,
     CSSPropertyWebkitTextEmphasisColor, CSSPropertyWebkitTextEmphasisPosition,
     CSSPropertyWebkitTextEmphasisStyle, CSSPropertyWebkitTextFillColor,
     CSSPropertyWebkitTextOrientation, CSSPropertyWebkitTextSecurity,
@@ -530,6 +532,14 @@ static PassRefPtr<CSSValue> getTimingFunctionValue(
     }
   }
   return list.release();
+}
+
+static PassRefPtr<CSSValue> createLineBoxContainValue(
+    CSSPrimitiveValueCache* primitiveValueCache,
+    unsigned lineBoxContain) {
+  if (!lineBoxContain)
+    return primitiveValueCache->createIdentifierValue(CSSValueNone);
+  return CSSLineBoxContainValue::create(lineBoxContain);
 }
 
 CSSComputedStyleDeclaration::CSSComputedStyleDeclaration(
@@ -1841,7 +1851,9 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWebkitTextOrientation:
       return CSSPrimitiveValue::create(
           style->fontDescription().textOrientation());
-
+    case CSSPropertyWebkitLineBoxContain:
+      return createLineBoxContainValue(primitiveValueCache,
+                                       style->lineBoxContain());
     case CSSPropertyContent:
       return contentToCSSValue(style.get(), primitiveValueCache);
     case CSSPropertyCounterIncrement:

@@ -28,6 +28,7 @@
 
 #include "AnimationList.h"
 #include "BorderValue.h"
+#include "CSSLineBoxContainValue.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSPropertyNames.h"
 #include "Color.h"
@@ -1137,6 +1138,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 #endif
 
+  LineBoxContain lineBoxContain() const {
+    return rareInheritedData->m_lineBoxContain;
+  }
   const LineClampValue& lineClamp() const {
     return rareNonInheritedData->lineClamp;
   }
@@ -1785,6 +1789,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
 #endif
 
+  void setLineBoxContain(LineBoxContain c) {
+    SET_VAR(rareInheritedData, m_lineBoxContain, c);
+  }
   void setLineClamp(LineClampValue c) {
     SET_VAR(rareNonInheritedData, lineClamp, c);
   }
@@ -2050,6 +2057,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   static TextEmphasisPosition initialTextEmphasisPosition() {
     return TextEmphasisPositionOver;
+  }
+  static LineBoxContain initialLineBoxContain() {
+    return LineBoxContainBlock | LineBoxContainInline | LineBoxContainReplaced;
   }
 
   // Keep these at the end.

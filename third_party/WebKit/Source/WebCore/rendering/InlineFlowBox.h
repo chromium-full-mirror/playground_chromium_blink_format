@@ -200,7 +200,8 @@ class InlineFlowBox : public InlineBox {
   float placeBoxesInInlineDirection(float logicalLeft,
                                     bool& needsWordSpacing,
                                     GlyphOverflowAndFallbackFontsMap&);
-  void computeLogicalBoxHeights(int& maxPositionTop,
+  void computeLogicalBoxHeights(RootInlineBox*,
+                                int& maxPositionTop,
                                 int& maxPositionBottom,
                                 int& maxAscent,
                                 int& maxDescent,

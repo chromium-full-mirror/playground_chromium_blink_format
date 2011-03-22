@@ -702,13 +702,13 @@ class RenderBlock : public RenderBox {
                                RenderObject* endObject);
   InlineFlowBox* createLineBoxes(RenderObject*, bool firstLine);
 
-  void computeInlineDirectionPositionsForLine(
-      RootInlineBox*,
-      bool firstLine,
-      BidiRun* firstRun,
-      BidiRun* trailingSpaceRun,
-      bool reachedEnd,
-      GlyphOverflowAndFallbackFontsMap&);
+  void computeInlineDirectionPositionsForLine(RootInlineBox*,
+                                              bool firstLine,
+                                              BidiRun* firstRun,
+                                              BidiRun* trailingSpaceRun,
+                                              bool reachedEnd,
+                                              GlyphOverflowAndFallbackFontsMap&,
+                                              VerticalPositionCache&);
   void computeBlockDirectionPositionsForLine(RootInlineBox*,
                                              BidiRun*,
                                              GlyphOverflowAndFallbackFontsMap&,
