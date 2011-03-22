@@ -130,7 +130,7 @@ void ConsoleMessage::addToFrontend(
 
 void ConsoleMessage::updateRepeatCountInConsole(
     InspectorFrontend::Console* frontend) {
-  frontend->consoleMessageRepeatCountUpdate(m_repeatCount);
+  frontend->consoleMessageRepeatCountUpdated(m_repeatCount);
 }
 
 bool ConsoleMessage::isEqual(ConsoleMessage* msg) const {
