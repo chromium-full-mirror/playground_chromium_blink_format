@@ -596,21 +596,21 @@ void InspectorDOMAgent::removeAttribute(ErrorString* errorString,
   }
 }
 
-void InspectorDOMAgent::removeNode(ErrorString*, int nodeId, int* outNodeId) {
-  Node* node = nodeForId(nodeId);
+void InspectorDOMAgent::removeNode(ErrorString* errorString, int nodeId) {
+  Node* node = assertNode(errorString, nodeId);
   if (!node)
     return;
 
   ContainerNode* parentNode = node->parentNode();
-  if (!parentNode)
+  if (!parentNode) {
+    *errorString = "Can not remove detached node.";
     return;
+  }
 
   ExceptionCode ec = 0;
   parentNode->removeChild(node, ec);
   if (ec)
-    return;
-
-  *outNodeId = nodeId;
+    *errorString = "Could not remove node due to DOM exception.";
 }
 
 void InspectorDOMAgent::setNodeName(ErrorString*,
@@ -702,19 +702,23 @@ void InspectorDOMAgent::setOuterHTML(ErrorString* errorString,
     pushChildNodesToFrontend(*newId);
 }
 
-void InspectorDOMAgent::setNodeValue(ErrorString*,
+void InspectorDOMAgent::setNodeValue(ErrorString* errorString,
                                      int nodeId,
-                                     const String& value,
-                                     bool* success) {
-  Node* node = nodeForId(nodeId);
-  if (node && (node->nodeType() == Node::TEXT_NODE)) {
-    Text* text_node = static_cast<Text*>(node);
-    ExceptionCode ec = 0;
-    text_node->replaceWholeText(value, ec);
-    *success = !ec;
+                                     const String& value) {
+  Node* node = assertNode(errorString, nodeId);
+  if (!node)
+    return;
+
+  if (node->nodeType() != Node::TEXT_NODE) {
+    *errorString = "Can only set value of text nodes.";
     return;
   }
-  *success = false;
+
+  Text* textNode = static_cast<Text*>(node);
+  ExceptionCode ec = 0;
+  textNode->replaceWholeText(value, ec);
+  if (ec)
+    *errorString = "DOM Error while setting the node value.";
 }
 
 void InspectorDOMAgent::getEventListenersForNode(
@@ -914,14 +918,13 @@ void InspectorDOMAgent::cancelSearch(ErrorString*) {
 
 void InspectorDOMAgent::resolveNode(ErrorString* error,
                                     int nodeId,
-                                    const String& objectGroup,
                                     RefPtr<InspectorObject>* result) {
   Node* node = nodeForId(nodeId);
   if (!node) {
     *error = "No node with given id found.";
     return;
   }
-  *result = resolveNode(node, objectGroup);
+  *result = resolveNode(node);
 }
 
 void InspectorDOMAgent::pushNodeToFrontend(ErrorString*,
@@ -1324,9 +1327,7 @@ void InspectorDOMAgent::pushNodeByPathToFrontend(ErrorString*,
     *nodeId = pushNodePathToFrontend(node);
 }
 
-PassRefPtr<InspectorObject> InspectorDOMAgent::resolveNode(
-    Node* node,
-    const String& objectGroup) {
+PassRefPtr<InspectorObject> InspectorDOMAgent::resolveNode(Node* node) {
   Document* document = node->ownerDocument();
   Frame* frame = document ? document->frame() : 0;
   if (!frame)
@@ -1337,7 +1338,7 @@ PassRefPtr<InspectorObject> InspectorDOMAgent::resolveNode(
   if (injectedScript.hasNoValue())
     return 0;
 
-  return injectedScript.wrapNode(node, objectGroup);
+  return injectedScript.wrapNode(node);
 }
 
 }  // namespace WebCore
