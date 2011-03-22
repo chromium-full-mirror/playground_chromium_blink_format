@@ -222,7 +222,7 @@ class WebView : public WebWidget {
   // something on the WebView.
   virtual WebDragOperation dragTargetDragEnter(
       const WebDragData&,
-      int identity,
+      int identity,  // FIXME: remove identity from this function signature.
       const WebPoint& clientPoint,
       const WebPoint& screenPoint,
       WebDragOperationsMask operationsAllowed) = 0;
@@ -233,13 +233,6 @@ class WebView : public WebWidget {
   virtual void dragTargetDragLeave() = 0;
   virtual void dragTargetDrop(const WebPoint& clientPoint,
                               const WebPoint& screenPoint) = 0;
-
-  virtual int dragIdentity() = 0;
-
-  // Helper method for drag and drop target operations: override the
-  // default drop effect with either a "copy" (accept true) or "none"
-  // (accept false) effect.  Return true on success.
-  virtual bool setDropEffect(bool accept) = 0;
 
   // Support for resource loading initiated by plugins -------------------
 
