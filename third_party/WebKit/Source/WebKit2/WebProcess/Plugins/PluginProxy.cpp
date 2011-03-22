@@ -499,7 +499,11 @@ void PluginProxy::evaluate(const NPVariantData& npObjectAsVariantData,
   NPVariant npObjectAsVariant =
       m_connection->npRemoteObjectMap()->npVariantDataToNPVariant(
           npObjectAsVariantData, this);
-  ASSERT(NPVARIANT_IS_OBJECT(npObjectAsVariant));
+  if (!NPVARIANT_IS_OBJECT(npObjectAsVariant) ||
+      !(NPVARIANT_TO_OBJECT(npObjectAsVariant))) {
+    returnValue = false;
+    return;
+  }
 
   NPVariant result;
   returnValue =
