@@ -70,7 +70,7 @@ void Graph::dump(CodeBlock* codeBlock) {
     //         $#   - the index in the CodeBlock of a constant { for numeric
     //         constants the value is displayed | for integers, in both decimal
     //         and hex }.
-    //         id#  - the index in the CodeBlock of an identifer { if codeBlock
+    //         id#  - the index in the CodeBlock of an identifier { if codeBlock
     //         is passed to dump(), the string representation is displayed }.
     //         var# - the index of a var on the global object, used by
     //         GetGlobalVar/PutGlobalVar operations.

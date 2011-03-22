@@ -55,7 +55,7 @@ class Graph : public Vector<Node, 64> {
   }
 
 #ifndef NDEBUG
-  // CodeBlock is optional, but may allow additional inforamtion to be dumped
+  // CodeBlock is optional, but may allow additional information to be dumped
   // (e.g. Identifier names).
   void dump(CodeBlock* = 0);
 #endif

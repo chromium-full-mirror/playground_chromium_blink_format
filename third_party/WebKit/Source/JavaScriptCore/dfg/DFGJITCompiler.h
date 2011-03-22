@@ -91,7 +91,7 @@ inline FPRReg next(FPRReg& reg) {
 // Every CallRecord contains a reference to the call instruction & the function
 // that it needs to be linked to. Calls that might throw an exception also
 // record
-// the Jump taken on expcetion (unset if not present), and ExceptionInfo
+// the Jump taken on exception (unset if not present), and ExceptionInfo
 // (presently
 // an unsigned, bytecode index) used to recover handler/source info.
 struct CallRecord {
@@ -117,9 +117,9 @@ struct CallRecord {
 
 // === JITCompiler ===
 //
-// DFG::JITCompiler is reponsible for generating JIT code from the dataflow
+// DFG::JITCompiler is responsible for generating JIT code from the dataflow
 // graph.
-// It does so by delagating to the speculative & non-speculative JITs, which
+// It does so by delegating to the speculative & non-speculative JITs, which
 // generate to a MacroAssembler (which the JITCompiler owns through an
 // inheritance
 // relationship). The JITCompiler holds references to information required

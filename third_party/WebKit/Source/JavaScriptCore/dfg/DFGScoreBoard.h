@@ -52,7 +52,7 @@ class ScoreBoard {
     ASSERT(m_used.size() == m_free.size());
     // For every entry in the free list, the use count of the virtual register
     // should be zero.
-    // * By using the virtual register numbers from m_free, we are cehcking that
+    // * By using the virtual register numbers from m_free, we are checking that
     // all values
     //   in m_free are < m_used.size(), and correspond to an allocated
     //   VirtualRegsiter.
@@ -70,7 +70,7 @@ class ScoreBoard {
 
   VirtualRegister allocate() {
     // Do we have any VirtualRegsiters in the free list, that were used by
-    // prior nodes, but are now avaialble?
+    // prior nodes, but are now available?
     if (!m_free.isEmpty()) {
       VirtualRegister result = m_free.last();
       m_free.removeLast();
