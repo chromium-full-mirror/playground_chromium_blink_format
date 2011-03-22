@@ -53,7 +53,7 @@ RootInlineBox::RootInlineBox(RenderBlock* block)
       m_baselineType(AlphabeticBaseline),
       m_hasAnnotationsBefore(false),
       m_hasAnnotationsAfter(false) {
-  setIsHorizontal(block->style()->isHorizontalWritingMode());
+  setIsHorizontal(block->isHorizontalWritingMode());
 }
 
 void RootInlineBox::destroy(RenderArena* arena) {
@@ -394,7 +394,7 @@ GapRects RootInlineBox::lineSelectionGap(
       if (box->selectionState() != RenderObject::SelectionNone) {
         IntRect logicalRect(lastLogicalLeft, selTop,
                             box->logicalLeft() - lastLogicalLeft, selHeight);
-        logicalRect.move(renderer()->style()->isHorizontalWritingMode()
+        logicalRect.move(renderer()->isHorizontalWritingMode()
                              ? offsetFromRootBlock
                              : IntSize(offsetFromRootBlock.height(),
                                        offsetFromRootBlock.width()));
@@ -831,9 +831,8 @@ int RootInlineBox::verticalPositionForBox(
     const FontMetrics& fontMetrics = font.fontMetrics();
     int fontSize = font.pixelSize();
 
-    LineDirectionMode lineDirection = parent->style()->isHorizontalWritingMode()
-                                          ? HorizontalLine
-                                          : VerticalLine;
+    LineDirectionMode lineDirection =
+        parent->isHorizontalWritingMode() ? HorizontalLine : VerticalLine;
 
     if (verticalAlign == SUB)
       verticalPosition += fontSize / 5 + 1;

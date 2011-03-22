@@ -114,19 +114,19 @@ int RenderBox::marginAfter() const {
 }
 
 int RenderBox::marginStart() const {
-  if (style()->isHorizontalWritingMode())
+  if (isHorizontalWritingMode())
     return style()->isLeftToRightDirection() ? m_marginLeft : m_marginRight;
   return style()->isLeftToRightDirection() ? m_marginTop : m_marginBottom;
 }
 
 int RenderBox::marginEnd() const {
-  if (style()->isHorizontalWritingMode())
+  if (isHorizontalWritingMode())
     return style()->isLeftToRightDirection() ? m_marginRight : m_marginLeft;
   return style()->isLeftToRightDirection() ? m_marginBottom : m_marginTop;
 }
 
 void RenderBox::setMarginStart(int margin) {
-  if (style()->isHorizontalWritingMode()) {
+  if (isHorizontalWritingMode()) {
     if (style()->isLeftToRightDirection())
       m_marginLeft = margin;
     else
@@ -140,7 +140,7 @@ void RenderBox::setMarginStart(int margin) {
 }
 
 void RenderBox::setMarginEnd(int margin) {
-  if (style()->isHorizontalWritingMode()) {
+  if (isHorizontalWritingMode()) {
     if (style()->isLeftToRightDirection())
       m_marginRight = margin;
     else
@@ -329,9 +329,14 @@ void RenderBox::styleDidChange(StyleDifference diff,
     if (viewStyle->writingMode() != style()->writingMode() &&
         (isRootRenderer || !document()->writingModeSetOnDocumentElement())) {
       viewStyle->setWritingMode(style()->writingMode());
-      if (isBodyRenderer)
+      viewRenderer->setHorizontalWritingMode(
+          style()->isHorizontalWritingMode());
+      if (isBodyRenderer) {
         document()->documentElement()->renderer()->style()->setWritingMode(
             style()->writingMode());
+        document()->documentElement()->renderer()->setHorizontalWritingMode(
+            style()->isHorizontalWritingMode());
+      }
       setNeedsLayoutAndPrefWidthsRecalc();
     }
   }
@@ -616,14 +621,13 @@ bool RenderBox::logicalScroll(ScrollLogicalDirection direction,
     if (granularity == ScrollByDocument)
       scrolled =
           l->scroll(logicalToPhysical(ScrollInlineDirectionBackward,
-                                      style()->isHorizontalWritingMode(),
+                                      isHorizontalWritingMode(),
                                       style()->isFlippedBlocksWritingMode()),
                     ScrollByDocument, multiplier);
 #endif
-    if (l->scroll(
-            logicalToPhysical(direction, style()->isHorizontalWritingMode(),
-                              style()->isFlippedBlocksWritingMode()),
-            granularity, multiplier))
+    if (l->scroll(logicalToPhysical(direction, isHorizontalWritingMode(),
+                                    style()->isFlippedBlocksWritingMode()),
+                  granularity, multiplier))
       scrolled = true;
 
     if (scrolled) {
@@ -1684,8 +1688,7 @@ void RenderBox::computeLogicalWidth() {
   RenderBlock* cb = containingBlock();
   int containerLogicalWidth = max(0, containingBlockLogicalWidthForContent());
   bool hasPerpendicularContainingBlock =
-      cb->style()->isHorizontalWritingMode() !=
-      style()->isHorizontalWritingMode();
+      cb->isHorizontalWritingMode() != isHorizontalWritingMode();
   int containerWidthInInlineDirection = containerLogicalWidth;
   if (hasPerpendicularContainingBlock)
     containerWidthInInlineDirection =
@@ -1913,8 +1916,7 @@ void RenderBox::computeLogicalHeight() {
   } else {
     RenderBlock* cb = containingBlock();
     bool hasPerpendicularContainingBlock =
-        cb->style()->isHorizontalWritingMode() !=
-        style()->isHorizontalWritingMode();
+        cb->isHorizontalWritingMode() != isHorizontalWritingMode();
 
     if (!hasPerpendicularContainingBlock)
       computeBlockDirectionMargins(cb);
@@ -2021,7 +2023,7 @@ void RenderBox::computeLogicalHeight() {
     if (document()->printing())
       visHeight = static_cast<int>(view()->pageLogicalHeight());
     else {
-      if (style()->isHorizontalWritingMode())
+      if (isHorizontalWritingMode())
         visHeight = view()->viewHeight();
       else
         visHeight = view()->viewWidth();
@@ -2277,7 +2279,7 @@ int RenderBox::availableLogicalHeightUsing(const Length& h) const {
     return computeContentBoxLogicalHeight(h.value());
 
   if (isRenderView())
-    return style()->isHorizontalWritingMode()
+    return isHorizontalWritingMode()
                ? toRenderView(this)->frameView()->visibleHeight()
                : toRenderView(this)->frameView()->visibleWidth();
 
@@ -2334,8 +2336,7 @@ int RenderBox::containingBlockLogicalWidthForPositioned(
     const RenderBoxModelObject* containingBlock,
     bool checkForPerpendicularWritingMode) const {
   if (checkForPerpendicularWritingMode &&
-      containingBlock->style()->isHorizontalWritingMode() !=
-          style()->isHorizontalWritingMode())
+      containingBlock->isHorizontalWritingMode() != isHorizontalWritingMode())
     return containingBlockLogicalHeightForPositioned(containingBlock, false);
 
   if (containingBlock->isBox())
@@ -2371,8 +2372,7 @@ int RenderBox::containingBlockLogicalHeightForPositioned(
     const RenderBoxModelObject* containingBlock,
     bool checkForPerpendicularWritingMode) const {
   if (checkForPerpendicularWritingMode &&
-      containingBlock->style()->isHorizontalWritingMode() !=
-          style()->isHorizontalWritingMode())
+      containingBlock->isHorizontalWritingMode() != isHorizontalWritingMode())
     return containingBlockLogicalWidthForPositioned(containingBlock, false);
 
   if (containingBlock->isBox())
@@ -2391,7 +2391,7 @@ int RenderBox::containingBlockLogicalHeightForPositioned(
 
   int heightResult;
   IntRect boundingBox = flow->linesBoundingBox();
-  if (containingBlock->style()->isHorizontalWritingMode())
+  if (containingBlock->isHorizontalWritingMode())
     heightResult = boundingBox.height();
   else
     heightResult = boundingBox.width();
@@ -2485,7 +2485,7 @@ void RenderBox::computePositionedLogicalWidth() {
                                          ? parent()->style()->direction()
                                          : containerBlock->style()->direction();
 
-  bool isHorizontal = style()->isHorizontalWritingMode();
+  bool isHorizontal = isHorizontalWritingMode();
   const int bordersPlusPadding = borderAndPaddingLogicalWidth();
   const Length marginLogicalLeft =
       isHorizontal ? style()->marginLeft() : style()->marginTop();
@@ -2610,17 +2610,17 @@ static void computeLogicalLeftPositionedOffset(
   // containing block's coordinate space. If the containing block is flipped
   // along this axis, then we need to flip the coordinate.  This can only happen
   // if the containing block is both a flipped mode and perpendicular to us.
-  if (containerBlock->style()->isHorizontalWritingMode() !=
-          child->style()->isHorizontalWritingMode() &&
+  if (containerBlock->isHorizontalWritingMode() !=
+          child->isHorizontalWritingMode() &&
       containerBlock->style()->isFlippedBlocksWritingMode()) {
     logicalLeftPos = containerLogicalWidth - logicalWidthValue - logicalLeftPos;
-    logicalLeftPos += (child->style()->isHorizontalWritingMode()
-                           ? containerBlock->borderRight()
-                           : containerBlock->borderBottom());
+    logicalLeftPos +=
+        (child->isHorizontalWritingMode() ? containerBlock->borderRight()
+                                          : containerBlock->borderBottom());
   } else
-    logicalLeftPos += (child->style()->isHorizontalWritingMode()
-                           ? containerBlock->borderLeft()
-                           : containerBlock->borderTop());
+    logicalLeftPos +=
+        (child->isHorizontalWritingMode() ? containerBlock->borderLeft()
+                                          : containerBlock->borderTop());
 }
 
 void RenderBox::computePositionedLogicalWidthUsing(
@@ -2878,7 +2878,7 @@ void RenderBox::computePositionedLogicalHeight() {
   const int containerLogicalHeight =
       containingBlockLogicalHeightForPositioned(containerBlock);
 
-  bool isHorizontal = style()->isHorizontalWritingMode();
+  bool isHorizontal = isHorizontalWritingMode();
   bool isFlipped = style()->isFlippedBlocksWritingMode();
   const int bordersPlusPadding = borderAndPaddingLogicalHeight();
   const Length marginBefore = style()->marginBefore();
@@ -2985,25 +2985,25 @@ static void computeLogicalTopPositionedOffset(
   // along this axis, then we need to flip the coordinate.  This can only happen
   // if the containing block is both a flipped mode and perpendicular to us.
   if ((child->style()->isFlippedBlocksWritingMode() &&
-       child->style()->isHorizontalWritingMode() !=
-           containerBlock->style()->isHorizontalWritingMode()) ||
+       child->isHorizontalWritingMode() !=
+           containerBlock->isHorizontalWritingMode()) ||
       (child->style()->isFlippedBlocksWritingMode() !=
            containerBlock->style()->isFlippedBlocksWritingMode() &&
-       child->style()->isHorizontalWritingMode() ==
-           containerBlock->style()->isHorizontalWritingMode()))
+       child->isHorizontalWritingMode() ==
+           containerBlock->isHorizontalWritingMode()))
     logicalTopPos = containerLogicalHeight - logicalHeightValue - logicalTopPos;
 
   // Our offset is from the logical bottom edge in a flipped environment, e.g.,
   // right for vertical-rl and bottom for horizontal-bt.
   if (containerBlock->style()->isFlippedBlocksWritingMode() &&
-      child->style()->isHorizontalWritingMode() ==
-          containerBlock->style()->isHorizontalWritingMode()) {
-    if (child->style()->isHorizontalWritingMode())
+      child->isHorizontalWritingMode() ==
+          containerBlock->isHorizontalWritingMode()) {
+    if (child->isHorizontalWritingMode())
       logicalTopPos += containerBlock->borderBottom();
     else
       logicalTopPos += containerBlock->borderRight();
   } else {
-    if (child->style()->isHorizontalWritingMode())
+    if (child->isHorizontalWritingMode())
       logicalTopPos += containerBlock->borderTop();
     else
       logicalTopPos += containerBlock->borderLeft();
@@ -3182,7 +3182,7 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
                                          : containerBlock->style()->direction();
 
   // Variables to solve.
-  bool isHorizontal = style()->isHorizontalWritingMode();
+  bool isHorizontal = isHorizontalWritingMode();
   Length logicalLeft = style()->logicalLeft();
   Length logicalRight = style()->logicalRight();
   Length marginLogicalLeft =
@@ -3373,7 +3373,7 @@ void RenderBox::computePositionedLogicalHeightReplaced() {
       containingBlockLogicalHeightForPositioned(containerBlock);
 
   // Variables to solve.
-  bool isHorizontal = style()->isHorizontalWritingMode();
+  bool isHorizontal = isHorizontalWritingMode();
   bool isFlipped = style()->isFlippedBlocksWritingMode();
   Length marginBefore = style()->marginBefore();
   Length marginAfter = style()->marginAfter();
@@ -3715,10 +3715,10 @@ void RenderBox::addLayoutOverflow(const IntRect& rect) {
     // writing modes.  At this stage that is actually a simplification, since we
     // can treat horizontal-tb/bt as the same
     // and vertical-lr/rl as the same.
-    bool hasTopOverflow = !style()->isLeftToRightDirection() &&
-                          !style()->isHorizontalWritingMode();
-    bool hasLeftOverflow = !style()->isLeftToRightDirection() &&
-                           style()->isHorizontalWritingMode();
+    bool hasTopOverflow =
+        !style()->isLeftToRightDirection() && !isHorizontalWritingMode();
+    bool hasLeftOverflow =
+        !style()->isLeftToRightDirection() && isHorizontalWritingMode();
 
     if (!hasTopOverflow)
       overflowRect.shiftYEdgeTo(max(overflowRect.y(), clientBox.y()));
@@ -3892,7 +3892,7 @@ IntPoint RenderBox::flipForWritingMode(const RenderBox* child,
   // The child is going to add in its x() and y(), so we have to make sure it
   // ends up in
   // the right place.
-  if (style()->isHorizontalWritingMode())
+  if (isHorizontalWritingMode())
     return IntPoint(
         point.x(),
         point.y() + height() - child->height() - child->y() -
@@ -3907,7 +3907,7 @@ void RenderBox::flipForWritingMode(IntRect& rect) const {
   if (!style()->isFlippedBlocksWritingMode())
     return;
 
-  if (style()->isHorizontalWritingMode())
+  if (isHorizontalWritingMode())
     rect.setY(height() - rect.maxY());
   else
     rect.setX(width() - rect.maxX());
@@ -3922,7 +3922,7 @@ int RenderBox::flipForWritingMode(int position) const {
 IntPoint RenderBox::flipForWritingMode(const IntPoint& position) const {
   if (!style()->isFlippedBlocksWritingMode())
     return position;
-  return style()->isHorizontalWritingMode()
+  return isHorizontalWritingMode()
              ? IntPoint(position.x(), height() - position.y())
              : IntPoint(width() - position.x(), position.y());
 }
@@ -3937,7 +3937,7 @@ IntPoint RenderBox::flipForWritingModeIncludingColumns(
 IntSize RenderBox::flipForWritingMode(const IntSize& offset) const {
   if (!style()->isFlippedBlocksWritingMode())
     return offset;
-  return style()->isHorizontalWritingMode()
+  return isHorizontalWritingMode()
              ? IntSize(offset.width(), height() - offset.height())
              : IntSize(width() - offset.width(), offset.height());
 }
@@ -3945,7 +3945,7 @@ IntSize RenderBox::flipForWritingMode(const IntSize& offset) const {
 FloatPoint RenderBox::flipForWritingMode(const FloatPoint& position) const {
   if (!style()->isFlippedBlocksWritingMode())
     return position;
-  return style()->isHorizontalWritingMode()
+  return isHorizontalWritingMode()
              ? FloatPoint(position.x(), height() - position.y())
              : FloatPoint(width() - position.x(), position.y());
 }
@@ -3954,7 +3954,7 @@ void RenderBox::flipForWritingMode(FloatRect& rect) const {
   if (!style()->isFlippedBlocksWritingMode())
     return;
 
-  if (style()->isHorizontalWritingMode())
+  if (isHorizontalWritingMode())
     rect.setY(height() - rect.maxY());
   else
     rect.setX(width() - rect.maxX());

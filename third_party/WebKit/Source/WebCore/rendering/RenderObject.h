@@ -457,6 +457,7 @@ class RenderObject : public CachedResourceClient {
   bool isReplaced() const {
     return m_replaced;
   }  // a "replaced" element (see CSS)
+  bool isHorizontalWritingMode() const { return m_horizontalWritingMode; }
 
   bool hasLayer() const { return m_hasLayer; }
 
@@ -603,6 +604,7 @@ class RenderObject : public CachedResourceClient {
   void setIsText() { m_isText = true; }
   void setIsBox() { m_isBox = true; }
   void setReplaced(bool b = true) { m_replaced = b; }
+  void setHorizontalWritingMode(bool b = true) { m_horizontalWritingMode = b; }
   void setHasOverflowClip(bool b = true) { m_hasOverflowClip = b; }
   void setHasLayer(bool b = true) { m_hasLayer = b; }
   void setHasTransform(bool b = true) { m_hasTransform = b; }
@@ -1068,6 +1070,7 @@ class RenderObject : public CachedResourceClient {
   bool m_isBox : 1;
   bool m_inline : 1;
   bool m_replaced : 1;
+  bool m_horizontalWritingMode : 1;
   bool m_isDragging : 1;
 
   bool m_hasLayer : 1;

@@ -397,6 +397,7 @@ void RenderBoxModelObject::updateBoxModelInfoFromStyle() {
                        style()->hasAppearance() || style()->boxShadow());
   setInline(style()->isDisplayInlineType());
   setRelPositioned(style()->position() == RelativePosition);
+  setHorizontalWritingMode(style()->isHorizontalWritingMode());
 }
 
 int RenderBoxModelObject::relativePositionOffsetX() const {

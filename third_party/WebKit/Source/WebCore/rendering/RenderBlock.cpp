@@ -1477,7 +1477,7 @@ void RenderBlock::layoutBlock(bool relayoutChildren, int pageLogicalHeight) {
     }
 
     IntRect repaintRect;
-    if (style()->isHorizontalWritingMode())
+    if (isHorizontalWritingMode())
       repaintRect = IntRect(repaintLogicalLeft, repaintLogicalTop,
                             repaintLogicalRight - repaintLogicalLeft,
                             repaintLogicalBottom - repaintLogicalTop);
@@ -1522,7 +1522,7 @@ void RenderBlock::addOverflowFromChildren() {
     ColumnInfo* colInfo = columnInfo();
     if (columnCount(colInfo)) {
       IntRect lastRect = columnRectAt(colInfo, columnCount(colInfo) - 1);
-      if (style()->isHorizontalWritingMode()) {
+      if (isHorizontalWritingMode()) {
         int overflowLeft =
             !style()->isLeftToRightDirection() ? min(0, lastRect.x()) : 0;
         int overflowRight = style()->isLeftToRightDirection()
@@ -1575,7 +1575,7 @@ void RenderBlock::computeOverflow(int oldClientAfterEdge,
     // be considered reachable.
     IntRect clientRect(clientBoxRect());
     IntRect rectToApply;
-    if (style()->isHorizontalWritingMode())
+    if (isHorizontalWritingMode())
       rectToApply = IntRect(clientRect.x(), clientRect.y(), 1,
                             max(0, oldClientAfterEdge - clientRect.y()));
     else
@@ -1637,7 +1637,7 @@ bool RenderBlock::expandsToEncloseOverhangingFloats() const {
 
 void RenderBlock::adjustPositionedBlock(RenderBox* child,
                                         const MarginInfo& marginInfo) {
-  bool isHorizontal = style()->isHorizontalWritingMode();
+  bool isHorizontal = isHorizontalWritingMode();
   bool hasStaticInlinePosition =
       child->style()->hasStaticInlinePosition(isHorizontal);
   bool hasStaticBlockPosition =
@@ -2098,7 +2098,7 @@ void RenderBlock::handleAfterSideOfBlock(int beforeSide,
 void RenderBlock::setLogicalLeftForChild(RenderBox* child,
                                          int logicalLeft,
                                          ApplyLayoutDeltaMode applyDelta) {
-  if (style()->isHorizontalWritingMode()) {
+  if (isHorizontalWritingMode()) {
     if (applyDelta == ApplyLayoutDelta)
       view()->addLayoutDelta(IntSize(child->x() - logicalLeft, 0));
     child->setX(logicalLeft);
@@ -2112,7 +2112,7 @@ void RenderBlock::setLogicalLeftForChild(RenderBox* child,
 void RenderBlock::setLogicalTopForChild(RenderBox* child,
                                         int logicalTop,
                                         ApplyLayoutDeltaMode applyDelta) {
-  if (style()->isHorizontalWritingMode()) {
+  if (isHorizontalWritingMode()) {
     if (applyDelta == ApplyLayoutDelta)
       view()->addLayoutDelta(IntSize(0, child->y() - logicalTop));
     child->setY(logicalTop);
@@ -2474,9 +2474,9 @@ void RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
     // objects that are positioned implicitly like this.  Such objects are rare,
     // and so in typical DHTML menu usage (where everything is
     // positioned explicitly) this should not incur a performance penalty.
-    if (relayoutChildren || (r->style()->hasStaticBlockPosition(
-                                 style()->isHorizontalWritingMode()) &&
-                             r->parent() != this && r->parent()->isBlockFlow()))
+    if (relayoutChildren ||
+        (r->style()->hasStaticBlockPosition(isHorizontalWritingMode()) &&
+         r->parent() != this && r->parent()->isBlockFlow()))
       r->setChildNeedsLayout(true, false);
 
     // If relayoutChildren is set and we have percentage padding, we also need
@@ -2622,7 +2622,7 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo, int tx, int ty) {
     IntRect colRect = columnRectAt(colInfo, i);
 
     int inlineDirectionSize =
-        style()->isHorizontalWritingMode() ? colRect.width() : colRect.height();
+        isHorizontalWritingMode() ? colRect.width() : colRect.height();
 
     // Move to the next position.
     if (style()->isLeftToRightDirection()) {
@@ -2635,18 +2635,16 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo, int tx, int ty) {
 
     // Now paint the column rule.
     if (i < colCount - 1) {
-      int ruleLeft = style()->isHorizontalWritingMode()
+      int ruleLeft = isHorizontalWritingMode()
                          ? tx + ruleLogicalLeft - ruleWidth / 2 + ruleAdd
                          : tx + borderBefore() + paddingBefore();
-      int ruleRight = style()->isHorizontalWritingMode()
-                          ? ruleLeft + ruleWidth
-                          : ruleLeft + contentWidth();
-      int ruleTop = style()->isHorizontalWritingMode()
+      int ruleRight = isHorizontalWritingMode() ? ruleLeft + ruleWidth
+                                                : ruleLeft + contentWidth();
+      int ruleTop = isHorizontalWritingMode()
                         ? ty + borderTop() + paddingTop()
                         : ty + ruleLogicalLeft - ruleWidth / 2 + ruleAdd;
-      int ruleBottom = style()->isHorizontalWritingMode()
-                           ? ruleTop + contentHeight()
-                           : ruleTop + ruleWidth;
+      int ruleBottom = isHorizontalWritingMode() ? ruleTop + contentHeight()
+                                                 : ruleTop + ruleWidth;
       drawLineForBoxSide(paintInfo.context, ruleLeft, ruleTop, ruleRight,
                          ruleBottom,
                          style()->isLeftToRightDirection() ? BSLeft : BSRight,
@@ -2673,9 +2671,9 @@ void RenderBlock::paintColumnContents(PaintInfo& paintInfo,
     IntRect colRect = columnRectAt(colInfo, i);
     flipForWritingMode(colRect);
     int logicalLeftOffset =
-        (style()->isHorizontalWritingMode() ? colRect.x() : colRect.y()) -
+        (isHorizontalWritingMode() ? colRect.x() : colRect.y()) -
         logicalLeftOffsetForContent();
-    IntSize offset = style()->isHorizontalWritingMode()
+    IntSize offset = isHorizontalWritingMode()
                          ? IntSize(logicalLeftOffset, currLogicalTopOffset)
                          : IntSize(currLogicalTopOffset, logicalLeftOffset);
     colRect.move(tx, ty);
@@ -2702,8 +2700,8 @@ void RenderBlock::paintColumnContents(PaintInfo& paintInfo,
       context->restore();
     }
 
-    int blockDelta = (style()->isHorizontalWritingMode() ? colRect.height()
-                                                         : colRect.width());
+    int blockDelta =
+        (isHorizontalWritingMode() ? colRect.height() : colRect.width());
     if (style()->isFlippedBlocksWritingMode())
       currLogicalTopOffset += blockDelta;
     else
@@ -2935,7 +2933,7 @@ IntPoint RenderBlock::flipFloatForWritingMode(const FloatingObject* child,
   // it's going to get added back in.  We hide this complication here so that
   // the calling code looks normal for the unflipped
   // case.
-  if (style()->isHorizontalWritingMode())
+  if (isHorizontalWritingMode())
     return IntPoint(point.x(), point.y() + height() -
                                    child->renderer()->height() -
                                    2 * yPositionForFloatIncludingMargin(child));
@@ -3189,23 +3187,21 @@ static void clipOutPositionedObjects(
 
 static int blockDirectionOffset(RenderBlock* rootBlock,
                                 const IntSize& offsetFromRootBlock) {
-  return rootBlock->style()->isHorizontalWritingMode()
-             ? offsetFromRootBlock.height()
-             : offsetFromRootBlock.width();
+  return rootBlock->isHorizontalWritingMode() ? offsetFromRootBlock.height()
+                                              : offsetFromRootBlock.width();
 }
 
 static int inlineDirectionOffset(RenderBlock* rootBlock,
                                  const IntSize& offsetFromRootBlock) {
-  return rootBlock->style()->isHorizontalWritingMode()
-             ? offsetFromRootBlock.width()
-             : offsetFromRootBlock.height();
+  return rootBlock->isHorizontalWritingMode() ? offsetFromRootBlock.width()
+                                              : offsetFromRootBlock.height();
 }
 
 IntRect RenderBlock::logicalRectToPhysicalRect(
     const IntPoint& rootBlockPhysicalPosition,
     const IntRect& logicalRect) {
   IntRect result;
-  if (style()->isHorizontalWritingMode())
+  if (isHorizontalWritingMode())
     result = logicalRect;
   else
     result = IntRect(logicalRect.y(), logicalRect.x(), logicalRect.height(),
@@ -3348,16 +3344,16 @@ GapRects RenderBlock::inlineSelectionGaps(
 
     IntRect logicalRect(curr->logicalLeft(), selTop, curr->logicalWidth(),
                         selTop + selHeight);
-    logicalRect.move(style()->isHorizontalWritingMode()
+    logicalRect.move(isHorizontalWritingMode()
                          ? offsetFromRootBlock
                          : IntSize(offsetFromRootBlock.height(),
                                    offsetFromRootBlock.width()));
     IntRect physicalRect = rootBlock->logicalRectToPhysicalRect(
         rootBlockPhysicalPosition, logicalRect);
-    if (!paintInfo || (style()->isHorizontalWritingMode() &&
+    if (!paintInfo || (isHorizontalWritingMode() &&
                        physicalRect.y() < paintInfo->rect.maxY() &&
                        physicalRect.maxY() > paintInfo->rect.y()) ||
-        (!style()->isHorizontalWritingMode() &&
+        (!isHorizontalWritingMode() &&
          physicalRect.x() < paintInfo->rect.maxX() &&
          physicalRect.maxX() > paintInfo->rect.x()))
       result.unite(curr->lineSelectionGap(rootBlock, rootBlockPhysicalPosition,
@@ -4367,10 +4363,10 @@ int RenderBlock::addOverhangingFloats(RenderBlock* child,
     if (logicalBottom > logicalHeight()) {
       // If the object is not in the list, we add it now.
       if (!containsFloat(r->m_renderer)) {
-        int leftOffset = style()->isHorizontalWritingMode() ? logicalLeftOffset
-                                                            : logicalTopOffset;
-        int topOffset = style()->isHorizontalWritingMode() ? logicalTopOffset
-                                                           : logicalLeftOffset;
+        int leftOffset =
+            isHorizontalWritingMode() ? logicalLeftOffset : logicalTopOffset;
+        int topOffset =
+            isHorizontalWritingMode() ? logicalTopOffset : logicalLeftOffset;
         FloatingObject* floatingObj = new FloatingObject(
             r->type(), IntRect(r->x() - leftOffset, r->y() - topOffset,
                                r->width(), r->height()));
@@ -4435,8 +4431,7 @@ void RenderBlock::addIntrudingFloats(RenderBlock* prev,
   if (!prev->m_floatingObjects)
     return;
 
-  logicalLeftOffset +=
-      (style()->isHorizontalWritingMode() ? marginLeft() : marginTop());
+  logicalLeftOffset += (isHorizontalWritingMode() ? marginLeft() : marginTop());
 
   FloatingObjectSet& prevSet = prev->m_floatingObjects->set();
   FloatingObjectSetIterator prevEnd = prevSet.end();
@@ -4445,10 +4440,10 @@ void RenderBlock::addIntrudingFloats(RenderBlock* prev,
     FloatingObject* r = *prevIt;
     if (logicalBottomForFloat(r) > logicalTopOffset) {
       if (!m_floatingObjects || !m_floatingObjects->set().contains(r)) {
-        int leftOffset = style()->isHorizontalWritingMode() ? logicalLeftOffset
-                                                            : logicalTopOffset;
-        int topOffset = style()->isHorizontalWritingMode() ? logicalTopOffset
-                                                           : logicalLeftOffset;
+        int leftOffset =
+            isHorizontalWritingMode() ? logicalLeftOffset : logicalTopOffset;
+        int topOffset =
+            isHorizontalWritingMode() ? logicalTopOffset : logicalLeftOffset;
 
         FloatingObject* floatingObj = new FloatingObject(
             r->type(), IntRect(r->x() - leftOffset, r->y() - topOffset,
@@ -4464,7 +4459,7 @@ void RenderBlock::addIntrudingFloats(RenderBlock* prev,
         // otherwise the left margin
         // will get applied twice.
         if (prev != parent()) {
-          if (style()->isHorizontalWritingMode())
+          if (isHorizontalWritingMode())
             floatingObj->setX(floatingObj->x() + prev->marginLeft());
           else
             floatingObj->setY(floatingObj->y() + prev->marginTop());
@@ -4724,7 +4719,7 @@ bool RenderBlock::hitTestColumns(const HitTestRequest& request,
   int logicalLeft = logicalLeftOffsetForContent();
   int currLogicalTopOffset = 0;
   int i;
-  bool isHorizontal = style()->isHorizontalWritingMode();
+  bool isHorizontal = isHorizontalWritingMode();
   for (i = 0; i < colCount; i++) {
     IntRect colRect = columnRectAt(colInfo, i);
     int blockDelta = (isHorizontal ? colRect.height() : colRect.width());
@@ -4849,7 +4844,7 @@ static VisiblePosition positionForPointRespectingEditingBoundaries(
   // Otherwise return before or after the child, depending on if the click was
   // to the logical left or logical right of the child
   int childMiddle = parent->logicalWidthForChild(child) / 2;
-  int logicalLeft = parent->style()->isHorizontalWritingMode()
+  int logicalLeft = parent->isHorizontalWritingMode()
                         ? pointInChildCoordinates.x()
                         : pointInChildCoordinates.y();
   if (logicalLeft < childMiddle)
@@ -4911,7 +4906,7 @@ VisiblePosition RenderBlock::positionForPointWithInlineChildren(
 
     // pass the box a top position that is inside it
     IntPoint point(pointInLogicalContents.x(), closestBox->logicalTop());
-    if (!style()->isHorizontalWritingMode())
+    if (!isHorizontalWritingMode())
       point = point.transposedPoint();
     if (closestBox->renderer()->isReplaced())
       return positionForPointRespectingEditingBoundaries(
@@ -4946,10 +4941,8 @@ VisiblePosition RenderBlock::positionForPoint(const IntPoint& point) {
   if (isReplaced()) {
     // FIXME: This seems wrong when the object's writing-mode doesn't match the
     // line's writing-mode.
-    int pointLogicalLeft =
-        style()->isHorizontalWritingMode() ? point.x() : point.y();
-    int pointLogicalTop =
-        style()->isHorizontalWritingMode() ? point.y() : point.x();
+    int pointLogicalLeft = isHorizontalWritingMode() ? point.x() : point.y();
+    int pointLogicalTop = isHorizontalWritingMode() ? point.y() : point.x();
 
     if (pointLogicalTop < 0 ||
         (pointLogicalTop < logicalHeight() && pointLogicalLeft < 0))
@@ -4964,7 +4957,7 @@ VisiblePosition RenderBlock::positionForPoint(const IntPoint& point) {
   offsetForContents(contentsX, contentsY);
   IntPoint pointInContents(contentsX, contentsY);
   IntPoint pointInLogicalContents(pointInContents);
-  if (!style()->isHorizontalWritingMode())
+  if (!isHorizontalWritingMode())
     pointInLogicalContents = pointInLogicalContents.transposedPoint();
 
   if (childrenInline())
@@ -5143,7 +5136,7 @@ IntRect RenderBlock::columnRectAt(ColumnInfo* colInfo, unsigned index) const {
                 colLogicalWidth - (index * (colLogicalWidth + colGap));
   IntRect rect(colLogicalLeft, colLogicalTop, colLogicalWidth,
                colLogicalHeight);
-  if (style()->isHorizontalWritingMode())
+  if (isHorizontalWritingMode())
     return IntRect(colLogicalLeft, colLogicalTop, colLogicalWidth,
                    colLogicalHeight);
   return IntRect(colLogicalTop, colLogicalLeft, colLogicalHeight,
@@ -5227,7 +5220,7 @@ void RenderBlock::adjustPointToColumnContents(IntPoint& point) const {
   for (unsigned i = 0; i < colInfo->columnCount(); i++) {
     // Add in half the column gap to the left and right of the rect.
     IntRect colRect = columnRectAt(colInfo, i);
-    if (style()->isHorizontalWritingMode()) {
+    if (isHorizontalWritingMode()) {
       IntRect gapAndColumnRect(colRect.x() - halfColGap, colRect.y(),
                                colRect.width() + colGap, colRect.height());
       if (point.x() >= gapAndColumnRect.x() &&
@@ -5306,7 +5299,7 @@ void RenderBlock::adjustRectForColumns(IntRect& r) const {
   for (unsigned i = 0; i < colCount; i++) {
     IntRect colRect = columnRectAt(colInfo, i);
     IntRect repaintRect = r;
-    if (style()->isHorizontalWritingMode()) {
+    if (isHorizontalWritingMode()) {
       int currXOffset = colRect.x() - logicalLeft;
       repaintRect.move(currXOffset, currLogicalOffset);
       currLogicalOffset -= colRect.height();
@@ -5333,7 +5326,7 @@ IntPoint RenderBlock::flipForWritingModeIncludingColumns(
                               columnCount(colInfo) * columnLogicalHeight +
                               borderAfter() + paddingAfter() +
                               scrollbarLogicalHeight();
-  if (style()->isHorizontalWritingMode())
+  if (isHorizontalWritingMode())
     return IntPoint(point.x(), expandedLogicalHeight - point.y());
   return IntPoint(expandedLogicalHeight - point.x(), point.y());
 }
@@ -5349,7 +5342,7 @@ void RenderBlock::flipForWritingModeIncludingColumns(IntRect& rect) const {
                               columnCount(colInfo) * columnLogicalHeight +
                               borderAfter() + paddingAfter() +
                               scrollbarLogicalHeight();
-  if (style()->isHorizontalWritingMode())
+  if (isHorizontalWritingMode())
     rect.setY(expandedLogicalHeight - rect.maxY());
   else
     rect.setX(expandedLogicalHeight - rect.maxX());
@@ -5372,7 +5365,7 @@ void RenderBlock::adjustForColumns(IntSize& offset,
     IntRect sliceRect = IntRect(
         logicalLeft, borderBefore() + paddingBefore() + i * colLogicalHeight,
         colLogicalWidth, colLogicalHeight);
-    if (!style()->isHorizontalWritingMode())
+    if (!isHorizontalWritingMode())
       sliceRect = sliceRect.transposedRect();
 
     // If we have a flipped blocks writing mode, then convert the column so that
@@ -5385,7 +5378,7 @@ void RenderBlock::adjustForColumns(IntSize& offset,
 
     // Now we're in the same coordinate space as the point.  See if it is inside
     // the rectangle.
-    if (style()->isHorizontalWritingMode()) {
+    if (isHorizontalWritingMode()) {
       if (point.y() >= sliceRect.y() && point.y() < sliceRect.maxY()) {
         offset.expand(columnRectAt(colInfo, i).x() - logicalLeft,
                       -logicalOffset);
@@ -6118,7 +6111,7 @@ int RenderBlock::lastLineBoxBaseline() const {
     return -1;
 
   LineDirectionMode lineDirection =
-      style()->isHorizontalWritingMode() ? HorizontalLine : VerticalLine;
+      isHorizontalWritingMode() ? HorizontalLine : VerticalLine;
 
   if (childrenInline()) {
     if (!firstLineBox() && hasLineIfEmpty()) {
@@ -6929,8 +6922,7 @@ int RenderBlock::nextPageLogicalTop(int logicalOffset) const {
   // offset.
   int pageLogicalHeight = layoutState->m_pageLogicalHeight;
   IntSize delta = layoutState->m_layoutOffset - layoutState->m_pageOffset;
-  int offset =
-      style()->isHorizontalWritingMode() ? delta.height() : delta.width();
+  int offset = isHorizontalWritingMode() ? delta.height() : delta.width();
   int remainingLogicalHeight =
       (pageLogicalHeight - (offset + logicalOffset) % pageLogicalHeight) %
       pageLogicalHeight;
@@ -7009,8 +7001,7 @@ int RenderBlock::adjustForUnsplittableChild(RenderBox* child,
   if (!pageLogicalHeight || childLogicalHeight > pageLogicalHeight)
     return logicalOffset;
   IntSize delta = layoutState->m_layoutOffset - layoutState->m_pageOffset;
-  int offset =
-      style()->isHorizontalWritingMode() ? delta.height() : delta.width();
+  int offset = isHorizontalWritingMode() ? delta.height() : delta.width();
   int remainingLogicalHeight =
       (pageLogicalHeight - (offset + logicalOffset) % pageLogicalHeight) %
       pageLogicalHeight;
@@ -7059,8 +7050,8 @@ void RenderBlock::adjustLinePositionForPagination(RootInlineBox* lineBox,
   if (!pageLogicalHeight || lineHeight > pageLogicalHeight)
     return;
   IntSize offsetDelta = layoutState->m_layoutOffset - layoutState->m_pageOffset;
-  int offset = style()->isHorizontalWritingMode() ? offsetDelta.height()
-                                                  : offsetDelta.width();
+  int offset =
+      isHorizontalWritingMode() ? offsetDelta.height() : offsetDelta.width();
   int remainingLogicalHeight =
       pageLogicalHeight - (offset + logicalOffset) % pageLogicalHeight;
   if (remainingLogicalHeight < lineHeight) {
@@ -7086,8 +7077,7 @@ int RenderBlock::collapsedMarginBeforeForChild(RenderBox* child) const {
   // it's just
   // flipped relative to us.  We can use the collapsed margin for the opposite
   // edge.
-  if (child->style()->isHorizontalWritingMode() ==
-      style()->isHorizontalWritingMode())
+  if (child->isHorizontalWritingMode() == isHorizontalWritingMode())
     return child->collapsedMarginAfter();
 
   // The child is perpendicular to us, which means its margins don't collapse
@@ -7108,8 +7098,7 @@ int RenderBlock::collapsedMarginAfterForChild(RenderBox* child) const {
   // it's just
   // flipped relative to us.  We can use the collapsed margin for the opposite
   // edge.
-  if (child->style()->isHorizontalWritingMode() ==
-      style()->isHorizontalWritingMode())
+  if (child->isHorizontalWritingMode() == isHorizontalWritingMode())
     return child->collapsedMarginBefore();
 
   // The child is perpendicular to us, which means its margins don't collapse
@@ -7150,7 +7139,7 @@ int RenderBlock::marginAfterForChild(RenderBoxModelObject* child) const {
 }
 
 int RenderBlock::marginStartForChild(RenderBoxModelObject* child) const {
-  if (style()->isHorizontalWritingMode())
+  if (isHorizontalWritingMode())
     return style()->isLeftToRightDirection() ? child->marginLeft()
                                              : child->marginRight();
   return style()->isLeftToRightDirection() ? child->marginTop()
@@ -7158,7 +7147,7 @@ int RenderBlock::marginStartForChild(RenderBoxModelObject* child) const {
 }
 
 int RenderBlock::marginEndForChild(RenderBoxModelObject* child) const {
-  if (style()->isHorizontalWritingMode())
+  if (isHorizontalWritingMode())
     return style()->isLeftToRightDirection() ? child->marginRight()
                                              : child->marginLeft();
   return style()->isLeftToRightDirection() ? child->marginBottom()
@@ -7166,7 +7155,7 @@ int RenderBlock::marginEndForChild(RenderBoxModelObject* child) const {
 }
 
 void RenderBlock::setMarginStartForChild(RenderBox* child, int margin) {
-  if (style()->isHorizontalWritingMode()) {
+  if (isHorizontalWritingMode()) {
     if (style()->isLeftToRightDirection())
       child->setMarginLeft(margin);
     else
@@ -7180,7 +7169,7 @@ void RenderBlock::setMarginStartForChild(RenderBox* child, int margin) {
 }
 
 void RenderBlock::setMarginEndForChild(RenderBox* child, int margin) {
-  if (style()->isHorizontalWritingMode()) {
+  if (isHorizontalWritingMode()) {
     if (style()->isLeftToRightDirection())
       child->setMarginRight(margin);
     else
@@ -7252,8 +7241,7 @@ RenderBlock::MarginValues RenderBlock::marginValuesForChild(RenderBox* child) {
       beforeMargin = child->marginBefore();
       afterMargin = child->marginAfter();
     }
-  } else if (child->style()->isHorizontalWritingMode() ==
-             style()->isHorizontalWritingMode()) {
+  } else if (child->isHorizontalWritingMode() == isHorizontalWritingMode()) {
     // The child has a different directionality.  If the child is parallel, then
     // it's just
     // flipped relative to us.  We can use the margins for the opposite edges.
