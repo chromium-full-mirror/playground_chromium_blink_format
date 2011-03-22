@@ -44,6 +44,10 @@ class ScriptExecutionContext;
 
 class DataTransferItemChromium : public DataTransferItem {
  public:
+  static PassRefPtr<DataTransferItemChromium> createFromPasteboard(
+      PassRefPtr<Clipboard> owner,
+      ScriptExecutionContext*,
+      const String& type);
   static PassRefPtr<DataTransferItemChromium> create(
       PassRefPtr<Clipboard> owner,
       ScriptExecutionContext*,
@@ -56,13 +60,21 @@ class DataTransferItemChromium : public DataTransferItem {
   virtual void getAsString(PassRefPtr<StringCallback>);
 
  private:
+  enum DataSource {
+    PasteboardSource,
+    InternalSource,
+  };
+
   DataTransferItemChromium(PassRefPtr<Clipboard> owner,
                            ScriptExecutionContext*,
-                           const String& data,
-                           const String& type);
+                           DataSource,
+                           const String& kind,
+                           const String& type,
+                           const String& data);
 
   const RefPtr<Clipboard> m_owner;
   ScriptExecutionContext* m_context;
+  const DataSource m_source;
   const String m_kind;
   const String m_type;
   const String m_data;
