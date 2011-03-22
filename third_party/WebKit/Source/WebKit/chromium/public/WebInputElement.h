@@ -64,7 +64,6 @@ class WebInputElement : public WebFormControlElement {
   WEBKIT_API bool isPasswordField() const;
   WEBKIT_API bool isImageButton() const;
   WEBKIT_API bool autoComplete() const;
-  WEBKIT_API bool isEnabledFormControl() const;
   WEBKIT_API int maxLength() const;
   WEBKIT_API bool isActivatedSubmit() const;
   WEBKIT_API void setActivatedSubmit(bool);
