@@ -154,9 +154,11 @@ void WorkerFileSystemCallbacksBridge::postOpenFileSystemToMainThread(
     WebCommonWorkerClient* commonClient,
     WebFileSystem::Type type,
     long long size,
+    bool create,
     const String& mode) {
-  dispatchTaskToMainThread(createCallbackTask(
-      &openFileSystemOnMainThread, commonClient, type, size, this, mode));
+  dispatchTaskToMainThread(createCallbackTask(&openFileSystemOnMainThread,
+                                              commonClient, type, size, create,
+                                              this, mode));
 }
 
 void WorkerFileSystemCallbacksBridge::postMoveToMainThread(
@@ -255,13 +257,14 @@ void WorkerFileSystemCallbacksBridge::openFileSystemOnMainThread(
     WebCommonWorkerClient* commonClient,
     WebFileSystem::Type type,
     long long size,
+    bool create,
     WorkerFileSystemCallbacksBridge* bridge,
     const String& mode) {
   if (!commonClient)
     bridge->didFailOnMainThread(WebFileErrorAbort, mode);
   else {
     commonClient->openFileSystem(
-        type, size,
+        type, size, create,
         MainThreadFileSystemCallbacks::createLeakedPtr(bridge, mode));
   }
 }

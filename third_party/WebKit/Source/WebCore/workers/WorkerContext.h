@@ -50,6 +50,8 @@ class DOMURL;
 class Database;
 class DatabaseCallback;
 class DatabaseSync;
+class EntryCallback;
+class EntrySync;
 class ErrorCallback;
 class FileSystemCallback;
 class NotificationCenter;
@@ -152,10 +154,15 @@ class WorkerContext : public RefCounted<WorkerContext>,
   };
   void requestFileSystem(int type,
                          long long size,
-                         PassRefPtr<FileSystemCallback>,
+                         PassRefPtr<FileSystemCallback> successCallback,
                          PassRefPtr<ErrorCallback>);
   PassRefPtr<DOMFileSystemSync> requestFileSystemSync(int type,
                                                       long long size,
+                                                      ExceptionCode&);
+  void resolveLocalFileSystemURL(const String& url,
+                                 PassRefPtr<EntryCallback> successCallback,
+                                 PassRefPtr<ErrorCallback>);
+  PassRefPtr<EntrySync> resolveLocalFileSystemSyncURL(const String& url,
                                                       ExceptionCode&);
 #endif
 

@@ -92,6 +92,7 @@ class WorkerFileSystemCallbacksBridge
   void postOpenFileSystemToMainThread(WebCommonWorkerClient*,
                                       WebFileSystem::Type,
                                       long long size,
+                                      bool create,
                                       const String& mode);
   void postMoveToMainThread(WebFileSystem*,
                             const String& srcPath,
@@ -149,6 +150,7 @@ class WorkerFileSystemCallbacksBridge
                                          WebCommonWorkerClient*,
                                          WebFileSystem::Type,
                                          long long size,
+                                         bool create,
                                          WorkerFileSystemCallbacksBridge*,
                                          const String& mode);
   static void moveOnMainThread(WebCore::ScriptExecutionContext*,

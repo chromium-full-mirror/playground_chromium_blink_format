@@ -255,6 +255,7 @@ bool WebWorkerBase::allowDatabase(WebFrame*,
 #if ENABLE(FILE_SYSTEM)
 void WebWorkerBase::openFileSystemForWorker(WebFileSystem::Type type,
                                             long long size,
+                                            bool create,
                                             WebFileSystemCallbacks* callbacks,
                                             bool synchronous) {
   WorkerRunLoop& runLoop = m_workerThread->runLoop();
@@ -268,7 +269,8 @@ void WebWorkerBase::openFileSystemForWorker(WebFileSystem::Type type,
 
   RefPtr<WorkerFileSystemCallbacksBridge> bridge =
       WorkerFileSystemCallbacksBridge::create(this, workerContext, callbacks);
-  bridge->postOpenFileSystemToMainThread(commonClient(), type, size, mode);
+  bridge->postOpenFileSystemToMainThread(commonClient(), type, size, create,
+                                         mode);
 
   if (synchronous) {
     if (runLoop.runInMode(workerContext, mode) == MessageQueueTerminated)

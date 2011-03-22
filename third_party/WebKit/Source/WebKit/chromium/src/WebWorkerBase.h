@@ -105,6 +105,7 @@ class WebWorkerBase : public WebCore::WorkerObjectProxy,
 #if ENABLE(FILE_SYSTEM)
   void openFileSystemForWorker(WebFileSystem::Type,
                                long long size,
+                               bool create,
                                WebFileSystemCallbacks*,
                                bool synchronous);
 #endif
