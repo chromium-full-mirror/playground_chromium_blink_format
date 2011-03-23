@@ -44,7 +44,7 @@ class WebURL;
 
 class WebClipboard {
  public:
-  enum Format { FormatHTML, FormatBookmark, FormatSmartPaste };
+  enum Format { FormatPlainText, FormatHTML, FormatBookmark, FormatSmartPaste };
 
   enum Buffer {
     BufferStandard,
