@@ -77,9 +77,11 @@ class JSTestMediaQueryListListenerConstructor : public DOMConstructorObject {
                                         const JSC::Identifier&,
                                         JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
-  static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
+  static PassRefPtr<JSC::Structure> createStructure(
+      JSC::JSGlobalData& globalData,
+      JSC::JSValue prototype) {
     return JSC::Structure::create(
-        prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
+        globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
   }
 
@@ -98,6 +100,7 @@ JSTestMediaQueryListListenerConstructor::
                                             JSDOMGlobalObject* globalObject)
     : DOMConstructorObject(
           JSTestMediaQueryListListenerConstructor::createStructure(
+              globalObject->globalData(),
               globalObject->objectPrototype()),
           globalObject) {
   ASSERT(inherits(&s_info));
@@ -189,8 +192,9 @@ JSObject* JSTestMediaQueryListListener::createPrototype(
     ExecState* exec,
     JSGlobalObject* globalObject) {
   return new (exec) JSTestMediaQueryListListenerPrototype(
-      globalObject, JSTestMediaQueryListListenerPrototype::createStructure(
-                        globalObject->objectPrototype()));
+      globalObject,
+      JSTestMediaQueryListListenerPrototype::createStructure(
+          globalObject->globalData(), globalObject->objectPrototype()));
 }
 
 bool JSTestMediaQueryListListener::getOwnPropertySlot(

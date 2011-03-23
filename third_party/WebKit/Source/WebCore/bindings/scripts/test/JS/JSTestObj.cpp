@@ -285,9 +285,11 @@ class JSTestObjConstructor : public DOMConstructorObject {
                                         const JSC::Identifier&,
                                         JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
-  static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
+  static PassRefPtr<JSC::Structure> createStructure(
+      JSC::JSGlobalData& globalData,
+      JSC::JSValue prototype) {
     return JSC::Structure::create(
-        prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
+        globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
   }
 
@@ -304,6 +306,7 @@ const ClassInfo JSTestObjConstructor::s_info = {"TestObjConstructor",
 JSTestObjConstructor::JSTestObjConstructor(ExecState* exec,
                                            JSDOMGlobalObject* globalObject)
     : DOMConstructorObject(JSTestObjConstructor::createStructure(
+                               globalObject->globalData(),
                                globalObject->objectPrototype()),
                            globalObject) {
   ASSERT(inherits(&s_info));
@@ -559,7 +562,8 @@ JSObject* JSTestObj::createPrototype(ExecState* exec,
                                      JSGlobalObject* globalObject) {
   return new (exec) JSTestObjPrototype(
       globalObject,
-      JSTestObjPrototype::createStructure(globalObject->objectPrototype()));
+      JSTestObjPrototype::createStructure(globalObject->globalData(),
+                                          globalObject->objectPrototype()));
 }
 
 bool JSTestObj::getOwnPropertySlot(ExecState* exec,

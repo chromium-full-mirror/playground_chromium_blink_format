@@ -83,9 +83,11 @@ class JSTestSerializedScriptValueInterfaceConstructor
                                         const JSC::Identifier&,
                                         JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
-  static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
+  static PassRefPtr<JSC::Structure> createStructure(
+      JSC::JSGlobalData& globalData,
+      JSC::JSValue prototype) {
     return JSC::Structure::create(
-        prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
+        globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
   }
 
@@ -106,6 +108,7 @@ JSTestSerializedScriptValueInterfaceConstructor::
         JSDOMGlobalObject* globalObject)
     : DOMConstructorObject(
           JSTestSerializedScriptValueInterfaceConstructor::createStructure(
+              globalObject->globalData(),
               globalObject->objectPrototype()),
           globalObject) {
   ASSERT(inherits(&s_info));
@@ -180,7 +183,7 @@ JSObject* JSTestSerializedScriptValueInterface::createPrototype(
   return new (exec) JSTestSerializedScriptValueInterfacePrototype(
       globalObject,
       JSTestSerializedScriptValueInterfacePrototype::createStructure(
-          globalObject->objectPrototype()));
+          globalObject->globalData(), globalObject->objectPrototype()));
 }
 
 bool JSTestSerializedScriptValueInterface::getOwnPropertySlot(

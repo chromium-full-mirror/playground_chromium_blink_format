@@ -36,7 +36,7 @@ namespace WebCore {
 
 WrapperTypeInfo V8TestSerializedScriptValueInterface::info = {
     V8TestSerializedScriptValueInterface::GetTemplate,
-    V8TestSerializedScriptValueInterface::derefObject, 0};
+    V8TestSerializedScriptValueInterface::derefObject, 0, 0};
 
 namespace TestSerializedScriptValueInterfaceInternal {
 
@@ -93,7 +93,9 @@ v8::Handle<v8::Object> V8TestSerializedScriptValueInterface::wrapSlow(
       wrapper, "value",
       static_cast<v8::PropertyAttribute>(v8::DontDelete | v8::ReadOnly),
       impl->value());
-  getDOMObjectMap().set(impl, v8::Persistent<v8::Object>::New(wrapper));
+  v8::Persistent<v8::Object> wrapperHandle =
+      v8::Persistent<v8::Object>::New(wrapper);
+  getDOMObjectMap().set(impl, wrapperHandle);
   return wrapper;
 }
 

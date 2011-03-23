@@ -74,9 +74,11 @@ class JSTestInterfaceConstructor : public DOMConstructorObject {
                                         const JSC::Identifier&,
                                         JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
-  static PassRefPtr<JSC::Structure> createStructure(JSC::JSValue prototype) {
+  static PassRefPtr<JSC::Structure> createStructure(
+      JSC::JSGlobalData& globalData,
+      JSC::JSValue prototype) {
     return JSC::Structure::create(
-        prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
+        globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
   }
 
@@ -97,6 +99,7 @@ JSTestInterfaceConstructor::JSTestInterfaceConstructor(
     ExecState* exec,
     JSDOMGlobalObject* globalObject)
     : DOMConstructorObject(JSTestInterfaceConstructor::createStructure(
+                               globalObject->globalData(),
                                globalObject->objectPrototype()),
                            globalObject) {
   ASSERT(inherits(&s_info));
@@ -176,8 +179,9 @@ JSTestInterface::JSTestInterface(NonNullPassRefPtr<Structure> structure,
 JSObject* JSTestInterface::createPrototype(ExecState* exec,
                                            JSGlobalObject* globalObject) {
   return new (exec) JSTestInterfacePrototype(
-      globalObject, JSTestInterfacePrototype::createStructure(
-                        globalObject->objectPrototype()));
+      globalObject,
+      JSTestInterfacePrototype::createStructure(
+          globalObject->globalData(), globalObject->objectPrototype()));
 }
 
 bool JSTestInterface::getOwnPropertySlot(ExecState* exec,

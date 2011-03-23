@@ -255,10 +255,6 @@ void webkit_dom_test_obj_method_with_exception(WebKitDOMTestObj* self,
   }
 }
 
-/* TODO: event function webkit_dom_test_obj_add_event_listener */
-
-/* TODO: event function webkit_dom_test_obj_remove_event_listener */
-
 void webkit_dom_test_obj_with_dynamic_frame(WebKitDOMTestObj* self) {
   g_return_if_fail(self);
   WebCore::JSMainThreadNullState state;
