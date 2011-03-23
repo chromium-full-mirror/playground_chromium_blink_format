@@ -121,6 +121,8 @@ class CSSParserSelector {
   }
   void setForPage() { m_selector->setForPage(); }
 
+  void adoptSelectorVector(Vector<OwnPtr<CSSParserSelector>>& selectorVector);
+
   CSSSelector::PseudoType pseudoType() const {
     return m_selector->pseudoType();
   }
