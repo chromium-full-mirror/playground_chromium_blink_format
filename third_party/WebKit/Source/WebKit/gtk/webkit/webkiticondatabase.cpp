@@ -230,7 +230,8 @@ void webkit_icon_database_set_path(WebKitIconDatabase* database,
 
   WebCore::iconDatabase().setEnabled(true);
   WebCore::iconDatabase().open(
-      WebCore::filenameToString(database->priv->path.get()));
+      WebCore::filenameToString(database->priv->path.get()),
+      WebCore::IconDatabase::defaultDatabaseFilename());
 
   static bool initialized = false;
   if (!initialized) {
