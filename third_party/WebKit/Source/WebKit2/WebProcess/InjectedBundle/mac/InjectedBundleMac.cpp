@@ -101,4 +101,9 @@ bool InjectedBundle::load(APIObject* initializationUserData) {
 
 void InjectedBundle::activateMacFontAscentHack() {}
 
+void InjectedBundle::setHostAllowsAnyHTTPSCertificate(const String& host) {
+  // This is only used on Windows.
+  ASSERT_NOT_REACHED();
+}
+
 }  // namespace WebKit

@@ -103,6 +103,9 @@ WK_EXPORT void WKBundleOverrideXSSAuditorEnabledForTestRunner(
     WKBundlePageGroupRef pageGroup,
     bool enabled);
 
+WK_EXPORT void WKBundleSetHostAllowsAnyHTTPSCertificate(WKBundleRef bundle,
+                                                        WKStringRef host);
+
 #ifdef __cplusplus
 }
 #endif
