@@ -3936,9 +3936,24 @@ bool RenderBlock::positionNewFloats() {
 
 bool RenderBlock::positionNewFloatOnLine(
     FloatingObject* newFloat,
-    FloatingObject* lastFloatFromPreviousLine) {
+    FloatingObject* lastFloatFromPreviousLine,
+    bool firstLine,
+    int& lineLeftOffset,
+    int& lineRightOffset) {
   bool didPosition = positionNewFloats();
-  if (!didPosition || !newFloat->m_paginationStrut)
+  if (!didPosition)
+    return didPosition;
+
+  int blockOffset = logicalHeight();
+  if (blockOffset >= logicalTopForFloat(newFloat) &&
+      blockOffset < logicalBottomForFloat(newFloat)) {
+    if (newFloat->type() == FloatingObject::FloatLeft)
+      lineLeftOffset = logicalRightForFloat(newFloat);
+    else
+      lineRightOffset = logicalLeftForFloat(newFloat);
+  }
+
+  if (!newFloat->m_paginationStrut)
     return didPosition;
 
   FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
@@ -3971,7 +3986,9 @@ bool RenderBlock::positionNewFloatOnLine(
     }
   }
 
-  setLogicalHeight(logicalHeight() + paginationStrut);
+  setLogicalHeight(blockOffset + paginationStrut);
+  lineLeftOffset = logicalLeftOffsetForLine(logicalHeight(), firstLine);
+  lineRightOffset = logicalRightOffsetForLine(logicalHeight(), firstLine);
 
   return didPosition;
 }

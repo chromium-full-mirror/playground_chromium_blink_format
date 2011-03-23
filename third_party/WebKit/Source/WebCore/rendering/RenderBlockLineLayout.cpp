@@ -1664,27 +1664,27 @@ void RenderBlock::skipTrailingWhitespace(InlineIterator& iterator,
   }
 }
 
-int RenderBlock::skipLeadingWhitespace(
+void RenderBlock::skipLeadingWhitespace(
     InlineBidiResolver& resolver,
     bool firstLine,
     bool isLineEmpty,
     bool previousLineBrokeCleanly,
-    FloatingObject* lastFloatFromPreviousLine) {
-  int availableWidth = availableLogicalWidthForLine(logicalHeight(), firstLine);
+    FloatingObject* lastFloatFromPreviousLine,
+    int& lineLeftOffset,
+    int& lineRightOffset) {
   while (!resolver.position().atEnd() &&
          !requiresLineBox(resolver.position(), isLineEmpty,
                           previousLineBrokeCleanly)) {
     RenderObject* object = resolver.position().obj;
-    if (object->isFloating()) {
+    if (object->isFloating())
       positionNewFloatOnLine(insertFloatingObject(toRenderBox(object)),
-                             lastFloatFromPreviousLine);
-      availableWidth = availableLogicalWidthForLine(logicalHeight(), firstLine);
-    } else if (object->isPositioned())
+                             lastFloatFromPreviousLine, firstLine,
+                             lineLeftOffset, lineRightOffset);
+    else if (object->isPositioned())
       setStaticPositions(this, toRenderBox(object));
     resolver.increment();
   }
   resolver.commitExplicitEmbedding();
-  return availableWidth;
 }
 
 // This is currently just used for list markers and inline flows that have line
@@ -1840,10 +1840,15 @@ InlineIterator RenderBlock::findNextLineBreak(
   bool appliedStartWidth = resolver.position().pos > 0;
   LineMidpointState& lineMidpointState = resolver.midpointState();
 
-  float width = skipLeadingWhitespace(resolver, firstLine, isLineEmpty,
-                                      previousLineBrokeCleanly,
-                                      lastFloatFromPreviousLine);
+  int blockOffset = logicalHeight();
+  int lineLeftOffset = logicalLeftOffsetForLine(blockOffset, firstLine);
+  int lineRightOffset = logicalRightOffsetForLine(blockOffset, firstLine);
 
+  skipLeadingWhitespace(resolver, firstLine, isLineEmpty,
+                        previousLineBrokeCleanly, lastFloatFromPreviousLine,
+                        lineLeftOffset, lineRightOffset);
+
+  float width = max(0, lineRightOffset - lineLeftOffset);
   float w = 0;
   float tmpW = 0;
 
@@ -1941,8 +1946,9 @@ InlineIterator RenderBlock::findNextLineBreak(
         // If it does, position it now, otherwise, position
         // it after moving to next line (in newLine() func)
         if (floatsFitOnLine && logicalWidthForFloat(f) + w + tmpW <= width) {
-          positionNewFloatOnLine(f, lastFloatFromPreviousLine);
-          width = availableLogicalWidthForLine(logicalHeight(), firstLine);
+          positionNewFloatOnLine(f, lastFloatFromPreviousLine, firstLine,
+                                 lineLeftOffset, lineRightOffset);
+          width = max(0, lineRightOffset - lineLeftOffset);
           if (lBreak.obj == o) {
             ASSERT(!lBreak.pos);
             lBreak.increment();

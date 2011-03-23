@@ -676,11 +676,13 @@ class RenderBlock : public RenderBox {
   void skipTrailingWhitespace(InlineIterator&,
                               bool isLineEmpty,
                               bool previousLineBrokeCleanly);
-  int skipLeadingWhitespace(InlineBidiResolver&,
-                            bool firstLine,
-                            bool isLineEmpty,
-                            bool previousLineBrokeCleanly,
-                            FloatingObject* lastFloatFromPreviousLine);
+  void skipLeadingWhitespace(InlineBidiResolver&,
+                             bool firstLine,
+                             bool isLineEmpty,
+                             bool previousLineBrokeCleanly,
+                             FloatingObject* lastFloatFromPreviousLine,
+                             int& lineLeftOffset,
+                             int& lineRightOffset);
   void fitBelowFloats(float widthToFit, bool firstLine, float& availableWidth);
   typedef std::pair<RenderText*, LazyLineBreakIterator> LineBreakIteratorInfo;
   InlineIterator findNextLineBreak(InlineBidiResolver&,
@@ -742,7 +744,10 @@ class RenderBlock : public RenderBox {
   // any of them
   // have to move to the next page/column.
   bool positionNewFloatOnLine(FloatingObject* newFloat,
-                              FloatingObject* lastFloatFromPreviousLine);
+                              FloatingObject* lastFloatFromPreviousLine,
+                              bool firstLine,
+                              int& lineLeftOffset,
+                              int& lineRightOffset);
 
   void clearFloats();
   int getClearDelta(RenderBox* child, int yPos);
