@@ -35,7 +35,7 @@
 
 namespace WebKit {
 
-class WebTextCheckingResult;
+struct WebTextCheckingResult;
 template <typename T>
 class WebVector;
 
