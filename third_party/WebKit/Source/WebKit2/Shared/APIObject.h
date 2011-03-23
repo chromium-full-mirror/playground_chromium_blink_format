@@ -79,6 +79,7 @@ class APIObject : public RefCounted<APIObject> {
     TypeIconDatabase,
     TypeInspector,
     TypeKeyValueStorageManager,
+    TypeMediaCacheManager,
     TypeNavigationData,
     TypeOpenPanelParameters,
     TypeOpenPanelResultListener,
