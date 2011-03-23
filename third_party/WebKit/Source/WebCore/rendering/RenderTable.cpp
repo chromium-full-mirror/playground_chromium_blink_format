@@ -274,7 +274,7 @@ void RenderTable::adjustLogicalHeightForCaption() {
 void RenderTable::layout() {
   ASSERT(needsLayout());
 
-  if (simplifiedLayout())
+  if (layoutOnlyPositionedObjects())
     return;
 
   recalcSectionsIfNeeded();

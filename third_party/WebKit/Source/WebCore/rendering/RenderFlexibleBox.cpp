@@ -216,7 +216,7 @@ void RenderFlexibleBox::layoutBlock(bool relayoutChildren,
                                     int /*pageHeight FIXME: Implement */) {
   ASSERT(needsLayout());
 
-  if (!relayoutChildren && simplifiedLayout())
+  if (!relayoutChildren && layoutOnlyPositionedObjects())
     return;
 
   LayoutRepainter repainter(*this, checkForRepaintDuringLayout());

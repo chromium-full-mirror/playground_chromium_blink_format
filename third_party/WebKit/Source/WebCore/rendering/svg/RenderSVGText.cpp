@@ -142,7 +142,7 @@ void RenderSVGText::layout() {
   // All if branches that could cause early exit in RenderBlocks layoutBlock()
   // method are turned into assertions.
   ASSERT(!isInline());
-  ASSERT(!simplifiedLayout());
+  ASSERT(!layoutOnlyPositionedObjects());
   ASSERT(!scrollsOverflow());
   ASSERT(!hasControlClip());
   ASSERT(!hasColumns());

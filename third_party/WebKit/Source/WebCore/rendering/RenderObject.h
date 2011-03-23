@@ -464,7 +464,7 @@ class RenderObject : public CachedResourceClient {
   bool hasBackground() const { return style()->hasBackground(); }
   bool needsLayout() const {
     return m_needsLayout || m_normalChildNeedsLayout || m_posChildNeedsLayout ||
-           m_needsSimplifiedNormalFlowLayout || m_needsPositionedMovementLayout;
+           m_needsPositionedMovementLayout;
   }
   bool selfNeedsLayout() const { return m_needsLayout; }
   bool needsPositionedMovementLayout() const {
@@ -472,13 +472,9 @@ class RenderObject : public CachedResourceClient {
   }
   bool needsPositionedMovementLayoutOnly() const {
     return m_needsPositionedMovementLayout && !m_needsLayout &&
-           !m_normalChildNeedsLayout && !m_posChildNeedsLayout &&
-           !m_needsSimplifiedNormalFlowLayout;
+           !m_normalChildNeedsLayout && !m_posChildNeedsLayout;
   }
   bool posChildNeedsLayout() const { return m_posChildNeedsLayout; }
-  bool needsSimplifiedNormalFlowLayout() const {
-    return m_needsSimplifiedNormalFlowLayout;
-  }
   bool normalChildNeedsLayout() const { return m_normalChildNeedsLayout; }
 
   bool preferredLogicalWidthsDirty() const {
@@ -590,7 +586,6 @@ class RenderObject : public CachedResourceClient {
   void setNeedsLayout(bool b, bool markParents = true);
   void setChildNeedsLayout(bool b, bool markParents = true);
   void setNeedsPositionedMovementLayout();
-  void setNeedsSimplifiedNormalFlowLayout();
   void setPreferredLogicalWidthsDirty(bool, bool markParents = true);
   void invalidateContainerPreferredLogicalWidths();
 
@@ -1060,7 +1055,6 @@ class RenderObject : public CachedResourceClient {
   bool m_needsPositionedMovementLayout : 1;
   bool m_normalChildNeedsLayout : 1;
   bool m_posChildNeedsLayout : 1;
-  bool m_needsSimplifiedNormalFlowLayout : 1;
   bool m_preferredLogicalWidthsDirty : 1;
   bool m_floating : 1;
 
@@ -1142,7 +1136,6 @@ inline void RenderObject::setNeedsLayout(bool b, bool markParents) {
   } else {
     m_everHadLayout = true;
     m_posChildNeedsLayout = false;
-    m_needsSimplifiedNormalFlowLayout = false;
     m_normalChildNeedsLayout = false;
     m_needsPositionedMovementLayout = false;
   }
@@ -1157,7 +1150,6 @@ inline void RenderObject::setChildNeedsLayout(bool b, bool markParents) {
       markContainingBlocksForLayout();
   } else {
     m_posChildNeedsLayout = false;
-    m_needsSimplifiedNormalFlowLayout = false;
     m_normalChildNeedsLayout = false;
     m_needsPositionedMovementLayout = false;
   }
@@ -1166,16 +1158,6 @@ inline void RenderObject::setChildNeedsLayout(bool b, bool markParents) {
 inline void RenderObject::setNeedsPositionedMovementLayout() {
   bool alreadyNeededLayout = needsLayout();
   m_needsPositionedMovementLayout = true;
-  if (!alreadyNeededLayout) {
-    markContainingBlocksForLayout();
-    if (hasLayer())
-      setLayerNeedsFullRepaint();
-  }
-}
-
-inline void RenderObject::setNeedsSimplifiedNormalFlowLayout() {
-  bool alreadyNeededLayout = needsLayout();
-  m_needsSimplifiedNormalFlowLayout = true;
   if (!alreadyNeededLayout) {
     markContainingBlocksForLayout();
     if (hasLayer())
@@ -1207,10 +1189,6 @@ inline void RenderObject::markContainingBlocksForLayout(bool scheduleRelayout,
   RenderObject* o = container();
   RenderObject* last = this;
 
-  bool simplifiedNormalFlowLayout = needsSimplifiedNormalFlowLayout() &&
-                                    !selfNeedsLayout() &&
-                                    !normalChildNeedsLayout();
-
   while (o) {
     // Don't mark the outermost object of an unrooted subtree. That object will
     // be
@@ -1220,15 +1198,17 @@ inline void RenderObject::markContainingBlocksForLayout(bool scheduleRelayout,
       return;
     if (!last->isText() && (last->style()->position() == FixedPosition ||
                             last->style()->position() == AbsolutePosition)) {
+      if (last->style()->top().isAuto() && last->style()->bottom().isAuto()) {
+        RenderObject* parent = last->parent();
+        if (!parent->normalChildNeedsLayout()) {
+          parent->setChildNeedsLayout(true, false);
+          if (parent != newRoot)
+            parent->markContainingBlocksForLayout(scheduleRelayout, newRoot);
+        }
+      }
       if (o->m_posChildNeedsLayout)
         return;
       o->m_posChildNeedsLayout = true;
-      simplifiedNormalFlowLayout = true;
-      ASSERT(!o->isSetNeedsLayoutForbidden());
-    } else if (simplifiedNormalFlowLayout) {
-      if (o->m_needsSimplifiedNormalFlowLayout)
-        return;
-      o->m_needsSimplifiedNormalFlowLayout = true;
       ASSERT(!o->isSetNeedsLayoutForbidden());
     } else {
       if (o->m_normalChildNeedsLayout)
