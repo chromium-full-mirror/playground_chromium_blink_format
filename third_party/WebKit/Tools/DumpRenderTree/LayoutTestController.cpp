@@ -586,6 +586,18 @@ static JSValueRef clearApplicationCacheForOriginCallback(
   return JSValueMakeUndefined(context);
 }
 
+static JSValueRef originsWithApplicationCacheCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  return controller->originsWithApplicationCache(context);
+}
+
 static JSValueRef clearAllDatabasesCallback(JSContextRef context,
                                             JSObjectRef function,
                                             JSObjectRef thisObject,
@@ -3213,6 +3225,8 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"findString", findStringCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"counterValueForElementById", counterValueForElementByIdCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"originsWithApplicationCache", originsWithApplicationCacheCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"grantDesktopNotificationPermission",
        grantDesktopNotificationPermissionCallback,
