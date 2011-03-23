@@ -50,6 +50,7 @@ class WebAudioDevice {
 
   virtual void start() = 0;
   virtual void stop() = 0;
+  virtual double sampleRate() = 0;
 };
 
 }  // namespace WebKit
