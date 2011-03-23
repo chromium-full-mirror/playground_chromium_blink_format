@@ -30,7 +30,9 @@
 #include "Parser.h"
 #include "Protect.h"
 
-namespace JSC {
+namespace {
+
+using namespace JSC;
 
 class Recompiler {
  public:
@@ -79,6 +81,10 @@ inline void Recompiler::operator()(JSCell* cell) {
   if (m_debugger == function->scope()->globalObject->debugger())
     m_sourceProviders.add(executable->source().provider(), exec);
 }
+
+}  // namespace
+
+namespace JSC {
 
 Debugger::~Debugger() {
   HashSet<JSGlobalObject*>::iterator end = m_globalObjects.end();
