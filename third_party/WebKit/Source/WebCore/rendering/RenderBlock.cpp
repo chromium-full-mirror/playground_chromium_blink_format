@@ -276,8 +276,7 @@ void RenderBlock::styleDidChange(StyleDifference diff,
   for (RenderObject* child = firstChild(); child;
        child = child->nextSibling()) {
     if (child->isAnonymousBlock()) {
-      RefPtr<RenderStyle> newStyle = RenderStyle::create();
-      newStyle->inheritFrom(style());
+      RefPtr<RenderStyle> newStyle = RenderStyle::createAnonymousStyle(style());
       if (style()->specifiesColumns()) {
         if (child->style()->specifiesColumns())
           newStyle->inheritColumnPropertiesFrom(style());
@@ -1117,8 +1116,7 @@ void RenderBlock::removeChild(RenderObject* oldChild) {
       // and to also clear the
       // column span flag if it is set.
       ASSERT(!inlineChildrenBlock->continuation());
-      RefPtr<RenderStyle> newStyle = RenderStyle::create();
-      newStyle->inheritFrom(style());
+      RefPtr<RenderStyle> newStyle = RenderStyle::createAnonymousStyle(style());
       children()->removeChildNode(this, inlineChildrenBlock,
                                   inlineChildrenBlock->hasLayer());
       inlineChildrenBlock->setStyle(newStyle);
@@ -6922,8 +6920,7 @@ void RenderBlock::addFocusRingRects(Vector<IntRect>& rects, int tx, int ty) {
 }
 
 RenderBlock* RenderBlock::createAnonymousBlock(bool isFlexibleBox) const {
-  RefPtr<RenderStyle> newStyle = RenderStyle::create();
-  newStyle->inheritFrom(style());
+  RefPtr<RenderStyle> newStyle = RenderStyle::createAnonymousStyle(style());
 
   RenderBlock* newBox = 0;
   if (isFlexibleBox) {
@@ -6949,8 +6946,7 @@ RenderBlock* RenderBlock::createAnonymousBlockWithSameTypeAs(
 }
 
 RenderBlock* RenderBlock::createAnonymousColumnsBlock() const {
-  RefPtr<RenderStyle> newStyle = RenderStyle::create();
-  newStyle->inheritFrom(style());
+  RefPtr<RenderStyle> newStyle = RenderStyle::createAnonymousStyle(style());
   newStyle->inheritColumnPropertiesFrom(style());
   newStyle->setDisplay(BLOCK);
 
@@ -6961,8 +6957,7 @@ RenderBlock* RenderBlock::createAnonymousColumnsBlock() const {
 }
 
 RenderBlock* RenderBlock::createAnonymousColumnSpanBlock() const {
-  RefPtr<RenderStyle> newStyle = RenderStyle::create();
-  newStyle->inheritFrom(style());
+  RefPtr<RenderStyle> newStyle = RenderStyle::createAnonymousStyle(style());
   newStyle->setColumnSpan(true);
   newStyle->setDisplay(BLOCK);
 
