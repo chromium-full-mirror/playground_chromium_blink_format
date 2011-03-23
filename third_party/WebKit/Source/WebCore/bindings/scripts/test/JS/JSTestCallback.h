@@ -47,6 +47,7 @@ class JSTestCallback : public TestCallback, public ActiveDOMCallback {
   COMPILE_ASSERT(false)
   virtual int callbackWithNonBoolReturnType(Class3* class3Param);
   virtual int customCallback(Class5* class5Param, Class6* class6Param);
+  virtual bool callbackWithStringList(DOMStringList* listParam);
 
  private:
   JSTestCallback(JSC::JSObject* callback, JSDOMGlobalObject*);

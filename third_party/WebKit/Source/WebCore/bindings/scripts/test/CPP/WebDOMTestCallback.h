@@ -38,6 +38,7 @@ class WebDOMClass2;
 class WebDOMClass3;
 class WebDOMClass5;
 class WebDOMClass6;
+class WebDOMDOMStringList;
 
 class WebDOMTestCallback : public WebDOMObject {
  public:
@@ -54,6 +55,7 @@ class WebDOMTestCallback : public WebDOMObject {
   int callbackWithNonBoolReturnType(const WebDOMClass3& class3Param);
   int customCallback(const WebDOMClass5& class5Param,
                      const WebDOMClass6& class6Param);
+  bool callbackWithStringList(const WebDOMDOMStringList& listParam);
 
   WebCore::TestCallback* impl() const;
 
