@@ -218,8 +218,7 @@ RenderObject::RenderObject(Node* node)
       m_marginAfterQuirk(false),
       m_hasMarkupTruncation(false),
       m_selectionState(SelectionNone),
-      m_hasColumns(false),
-      m_cellWidthChanged(false) {
+      m_hasColumns(false) {
 #ifndef NDEBUG
   renderObjectCounter.increment();
 #endif
