@@ -2086,7 +2086,7 @@ InlineIterator RenderBlock::findNextLineBreak(
 #endif
 
       RenderStyle* style = t->style(firstLine);
-      if (style->hasTextCombine())
+      if (style->hasTextCombine() && o->isCombineText())
         toRenderCombineText(o)->combineText();
 
       int strlen = t->textLength();

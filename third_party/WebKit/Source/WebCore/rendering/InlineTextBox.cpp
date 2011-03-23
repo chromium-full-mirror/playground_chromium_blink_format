@@ -580,7 +580,7 @@ void InlineTextBox::paint(PaintInfo& paintInfo, int tx, int ty) {
   FloatRect boxRect(boxOrigin, IntSize(logicalWidth(), logicalHeight()));
 
   RenderCombineText* combinedText =
-      styleToUse->hasTextCombine() &&
+      styleToUse->hasTextCombine() && textRenderer()->isCombineText() &&
               toRenderCombineText(textRenderer())->isCombined()
           ? toRenderCombineText(textRenderer())
           : 0;
