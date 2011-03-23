@@ -65,6 +65,8 @@ class WebIconDatabase : public APIObject {
   void synchronousIconDataKnownForIconURL(const String&, bool&) const;
   void synchronousLoadDecisionForIconURL(const String&, int&) const;
 
+  void getLoadDecisionForIconURL(const String&, uint64_t callbackID);
+
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
