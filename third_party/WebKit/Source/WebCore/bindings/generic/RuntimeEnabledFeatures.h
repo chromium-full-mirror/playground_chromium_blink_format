@@ -201,6 +201,14 @@ class RuntimeEnabledFeatures {
   }
 #endif
 
+#if ENABLE(MEDIA_STREAM)
+  static bool mediaStreamEnabled() { return isMediaStreamEnabled; }
+  static void setMediaStreamEnabled(bool isEnabled) {
+    isMediaStreamEnabled = isEnabled;
+  }
+  static bool webkitGetUserMediaEnabled() { return isMediaStreamEnabled; }
+#endif
+
  private:
   // Never instantiate.
   RuntimeEnabledFeatures() {}
@@ -229,6 +237,10 @@ class RuntimeEnabledFeatures {
 
 #if ENABLE(JAVASCRIPT_I18N_API)
   static bool isJavaScriptI18NAPIEnabled;
+#endif
+
+#if ENABLE(MEDIA_STREAM)
+  static bool isMediaStreamEnabled;
 #endif
 };
 
