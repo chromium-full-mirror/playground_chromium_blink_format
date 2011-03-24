@@ -97,8 +97,8 @@ inline bool isinf(double x) {
 #endif
 #ifndef signbit
 inline bool signbit(double x) {
-  return x < 0.0;
-}  // FIXME: Wrong for negative 0.
+  return copysign(1.0, x) < 0;
+}
 #endif
 
 #endif
