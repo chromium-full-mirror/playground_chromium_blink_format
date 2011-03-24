@@ -36,9 +36,9 @@ namespace JSC {
 
 namespace Bindings {
 
-jvalue convertNPVariantToJValue(NPVariant, const WTF::String& javaType);
+jvalue convertNPVariantToJValue(NPVariant, const WTF::String& javaClass);
 void convertJValueToNPVariant(jvalue,
-                              JNIType,
+                              JavaType,
                               const char* javaClassName,
                               NPVariant*);
 
