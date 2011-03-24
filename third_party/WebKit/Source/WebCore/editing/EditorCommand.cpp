@@ -1508,16 +1508,6 @@ static bool executeYankAndSelect(Frame* frame,
   return true;
 }
 
-#if SUPPORT_AUTOCORRECTION_PANEL
-static bool executeCancelOperation(Frame* frame,
-                                   Event*,
-                                   EditorCommandSource,
-                                   const String&) {
-  frame->editor()->handleCancelOperation();
-  return true;
-}
-#endif
-
 // Supported functions
 
 static bool supported(Frame*) {
@@ -1684,14 +1674,6 @@ static bool enabledTakeFindStringFromSelection(Frame* frame,
 static bool enabledUndo(Frame* frame, Event*, EditorCommandSource) {
   return frame->editor()->canUndo();
 }
-
-#if SUPPORT_AUTOCORRECTION_PANEL
-static bool enabledDismissCorrectionPanel(Frame* frame,
-                                          Event*,
-                                          EditorCommandSource) {
-  return frame->editor()->isShowingCorrectionPanel();
-}
-#endif
 
 // State functions
 
@@ -2298,13 +2280,6 @@ static const CommandMap& createCommandMap() {
      {executeTakeFindStringFromSelection, supportedFromMenuOrKeyBinding,
       enabledTakeFindStringFromSelection, stateNone, valueNull,
       notTextInsertion, doNotAllowExecutionWhenDisabled}},
-#endif
-
-#if SUPPORT_AUTOCORRECTION_PANEL
-    {"CancelOperation",
-     {executeCancelOperation, supportedFromMenuOrKeyBinding,
-      enabledDismissCorrectionPanel, stateNone, valueNull, notTextInsertion,
-      doNotAllowExecutionWhenDisabled}},
 #endif
   };
 

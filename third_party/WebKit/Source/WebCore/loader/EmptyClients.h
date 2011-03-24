@@ -698,10 +698,12 @@ class EmptyEditorClient : public EditorClient {
                                    const FloatRect&,
                                    const String&,
                                    const String&,
-                                   const Vector<String>&,
-                                   Editor*) {}
+                                   const Vector<String>&) {}
   virtual void dismissCorrectionPanel(ReasonForDismissingCorrectionPanel) {}
-  virtual bool isShowingCorrectionPanel() { return false; }
+  virtual String dismissCorrectionPanelSoon(
+      ReasonForDismissingCorrectionPanel) {
+    return String();
+  }
   virtual void recordAutocorrectionResponse(AutocorrectionResponseType,
                                             const String&,
                                             const String&) {}

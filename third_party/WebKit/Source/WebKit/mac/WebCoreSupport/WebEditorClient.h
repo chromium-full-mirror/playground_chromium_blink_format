@@ -27,11 +27,11 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#import <WebCore/Editor.h>
+#import "CorrectionPanel.h"
 #import <WebCore/EditorClient.h>
 #import <WebCore/TextCheckerClient.h>
-#import <wtf/RetainPtr.h>
 #import <wtf/Forward.h>
+#import <wtf/RetainPtr.h>
 #import <wtf/Vector.h>
 
 @class WebView;
@@ -173,17 +173,16 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual void showCorrectionPanel(
       WebCore::CorrectionPanelInfo::PanelType,
       const WebCore::FloatRect& boundingBoxOfReplacedString,
-      const WTF::String& replacedString,
-      const WTF::String& replacementString,
-      const WTF::Vector<WTF::String>& alternativeReplacementStrings,
-      WebCore::Editor*);
+      const String& replacedString,
+      const String& replacementString,
+      const Vector<String>& alternativeReplacementStrings);
   virtual void dismissCorrectionPanel(
       WebCore::ReasonForDismissingCorrectionPanel);
-  virtual bool isShowingCorrectionPanel();
-  virtual void recordAutocorrectionResponse(
-      AutocorrectionResponseType,
-      const WTF::String& replacedString,
-      const WTF::String& replacementString);
+  virtual String dismissCorrectionPanelSoon(
+      WebCore::ReasonForDismissingCorrectionPanel);
+  virtual void recordAutocorrectionResponse(AutocorrectionResponseType,
+                                            const String& replacedString,
+                                            const String& replacementString);
 #endif
  private:
   void registerCommandForUndoOrRedo(PassRefPtr<WebCore::EditCommand>,
@@ -196,9 +195,6 @@ class WebEditorClient : public WebCore::EditorClient,
 
 #if !defined(BUILDING_ON_TIGER) && !defined(BUILDING_ON_LEOPARD) && \
     !defined(BUILDING_ON_SNOW_LEOPARD)
-  BOOL m_correctionPanelIsShown;
-  BOOL m_correctionPanelIsDismissedExternally;
-  WebCore::ReasonForDismissingCorrectionPanel
-      m_reasonForDismissingCorrectionPanel;
+  CorrectionPanel m_correctionPanel;
 #endif
 };
