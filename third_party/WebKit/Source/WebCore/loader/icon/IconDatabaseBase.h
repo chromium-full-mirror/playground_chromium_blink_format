@@ -76,19 +76,19 @@ class EnumCallback : public CallbackBase {
   virtual ~EnumCallback() { ASSERT(!m_callback); }
 
   void performCallback(EnumType result) {
-    ASSERT(m_callback);
+    if (!m_callback)
+      return;
     m_callback(result, context());
     m_callback = 0;
   }
 
-  void invalidate() {
-    ASSERT(m_callback);
-    m_callback = 0;
-  }
+  void invalidate() { m_callback = 0; }
 
  private:
   EnumCallback(void* context, CallbackFunction callback)
-      : CallbackBase(context), m_callback(callback) {}
+      : CallbackBase(context), m_callback(callback) {
+    ASSERT(m_callback);
+  }
 
   CallbackFunction m_callback;
 };
@@ -106,19 +106,19 @@ class ObjectCallback : public CallbackBase {
   virtual ~ObjectCallback() { ASSERT(!m_callback); }
 
   void performCallback(ObjectType result) {
-    ASSERT(m_callback);
+    if (!m_callback)
+      return;
     m_callback(result, context());
     m_callback = 0;
   }
 
-  void invalidate() {
-    ASSERT(m_callback);
-    m_callback = 0;
-  }
+  void invalidate() { m_callback = 0; }
 
  private:
   ObjectCallback(void* context, CallbackFunction callback)
-      : CallbackBase(context), m_callback(callback) {}
+      : CallbackBase(context), m_callback(callback) {
+    ASSERT(m_callback);
+  }
 
   CallbackFunction m_callback;
 };
