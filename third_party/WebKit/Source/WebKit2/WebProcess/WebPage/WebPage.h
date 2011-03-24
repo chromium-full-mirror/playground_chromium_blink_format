@@ -368,6 +368,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
       const WTF::String& pasteboardName,
       const WTF::Vector<WTF::String>& pasteboardTypes,
       bool& result);
+  void readSelectionFromPasteboard(const WTF::String& pasteboardName,
+                                   bool& result);
 #elif PLATFORM(WIN)
   void confirmComposition(const String& compositionString);
   void setComposition(

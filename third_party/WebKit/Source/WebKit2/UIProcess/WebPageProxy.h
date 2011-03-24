@@ -358,6 +358,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
       const CoreIPC::DataReference& windowToken);
   bool writeSelectionToPasteboard(const String& pasteboardName,
                                   const Vector<String>& pasteboardTypes);
+  bool readSelectionFromPasteboard(const String& pasteboardName);
 #endif
 
   void viewScaleFactorDidChange(double);
