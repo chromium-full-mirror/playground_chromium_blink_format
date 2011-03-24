@@ -635,11 +635,11 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::valueForShadow(
         zoomAdjustedPixelValue(s->blur(), style, primitiveValueCache);
     RefPtr<CSSPrimitiveValue> spread =
         propertyID == CSSPropertyTextShadow
-            ? 0
+            ? PassRefPtr<CSSPrimitiveValue>()
             : zoomAdjustedPixelValue(s->spread(), style, primitiveValueCache);
     RefPtr<CSSPrimitiveValue> style =
         propertyID == CSSPropertyTextShadow || s->style() == Normal
-            ? 0
+            ? PassRefPtr<CSSPrimitiveValue>()
             : primitiveValueCache->createIdentifierValue(CSSValueInset);
     RefPtr<CSSPrimitiveValue> color =
         primitiveValueCache->createColorValue(s->color().rgb());
