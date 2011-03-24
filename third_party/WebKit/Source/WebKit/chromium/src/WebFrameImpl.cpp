@@ -1471,7 +1471,8 @@ void WebFrameImpl::scopeStringMatches(int identifier,
     // written. We may need to rewrite it with interruptibility in mind, or
     // find an alternative.
     RefPtr<Range> resultRange(
-        findPlainText(searchRange.get(), searchText, true, options.matchCase));
+        findPlainText(searchRange.get(), searchText,
+                      options.matchCase ? 0 : CaseInsensitive));
     if (resultRange->collapsed(ec)) {
       if (!resultRange->startContainer()->isInShadowTree())
         break;
