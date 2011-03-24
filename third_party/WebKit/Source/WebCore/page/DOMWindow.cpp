@@ -769,7 +769,7 @@ void DOMWindow::resolveLocalFileSystemURL(
   if (!completedURL.isValid() ||
       !DOMFileSystemBase::crackFileSystemURL(completedURL, type, filePath)) {
     DOMFileSystem::scheduleCallback(document, errorCallback,
-                                    FileError::create(FileError::SYNTAX_ERR));
+                                    FileError::create(FileError::ENCODING_ERR));
     return;
   }
 
