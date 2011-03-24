@@ -794,7 +794,8 @@ IconLoadDecision IconDatabase::synchronousLoadDecisionForIconURL(
       "Don't know if we should load %s or not - adding %p to the set of "
       "document loaders waiting on a decision",
       iconURL.ascii().data(), notificationDocumentLoader);
-  m_loadersPendingDecision.add(notificationDocumentLoader);
+  if (notificationDocumentLoader)
+    m_loadersPendingDecision.add(notificationDocumentLoader);
 
   return IconLoadUnknown;
 }
@@ -889,6 +890,7 @@ IconDatabase::IconDatabase()
       m_client(defaultClient()),
       m_imported(false),
       m_isImportedSet(false) {
+  LOG(IconDatabase, "Creating IconDatabase %p", this);
   ASSERT(isMainThread());
 }
 
@@ -1480,7 +1482,6 @@ void IconDatabase::performURLImport() {
   // Loop through the urls pending import
   // Remove unretained ones if database cleanup is allowed
   // Keep a set of ones that are retained and pending notification
-
   {
     MutexLocker locker(m_urlAndIconLock);
 
@@ -1531,6 +1532,10 @@ void IconDatabase::performURLImport() {
 
     pool.cycle();
   }
+
+  // Notify the client that the URL import is complete in case it's managing its
+  // own pending notifications.
+  dispatchDidFinishURLImportOnMainThread();
 
   // Notify all DocumentLoaders that were waiting for an icon load decision on
   // the main thread
@@ -2481,6 +2486,17 @@ class RemovedAllIconsWorkItem : public ClientWorkItem {
   }
 };
 
+class FinishedURLImport : public ClientWorkItem {
+ public:
+  FinishedURLImport(IconDatabaseClient* client) : ClientWorkItem(client) {}
+
+  virtual void performWork() {
+    ASSERT(m_client);
+    m_client->didFinishURLImport();
+    m_client = 0;
+  }
+};
+
 static void performWorkItem(void* context) {
   ClientWorkItem* item = static_cast<ClientWorkItem*>(context);
   item->performWork();
@@ -2509,6 +2525,13 @@ void IconDatabase::dispatchDidRemoveAllIconsOnMainThread() {
   ASSERT_ICON_SYNC_THREAD();
 
   RemovedAllIconsWorkItem* work = new RemovedAllIconsWorkItem(m_client);
+  callOnMainThread(performWorkItem, work);
+}
+
+void IconDatabase::dispatchDidFinishURLImportOnMainThread() {
+  ASSERT_ICON_SYNC_THREAD();
+
+  FinishedURLImport* work = new FinishedURLImport(m_client);
   callOnMainThread(performWorkItem, work);
 }
 

@@ -36,6 +36,8 @@ WTFLogChannel LogContextMenu = {0x00000002, "WebKit2LogLevel",
                                 WTFLogChannelOff};
 WTFLogChannel LogTextInput = {0x00000004, "WebKit2LogLevel", WTFLogChannelOff};
 WTFLogChannel LogView = {0x00000008, "WebKit2LogLevel", WTFLogChannelOff};
+WTFLogChannel LogIconDatabase = {0x00000010, "WebKit2LogLevel",
+                                 WTFLogChannelOff};
 
 #if !PLATFORM(MAC)
 void initializeLogChannel(WTFLogChannel* channel) {
@@ -50,6 +52,7 @@ void initializeLogChannelsIfNecessary() {
   haveInitializedLogChannels = true;
 
   initializeLogChannel(&LogContextMenu);
+  initializeLogChannel(&LogIconDatabase);
   initializeLogChannel(&LogSessionState);
   initializeLogChannel(&LogTextInput);
   initializeLogChannel(&LogView);
