@@ -1444,8 +1444,8 @@ ObjectContentType FrameLoaderClientImpl::objectContentType(
 
   if (MIMETypeRegistry::isSupportedImageMIMEType(mimeType))
     return shouldPreferPlugInsForImages && plugInSupportsMIMEType
-               ? return ObjectContentNetscapePlugin
-               : return ObjectContentImage;
+               ? ObjectContentNetscapePlugin
+               : ObjectContentImage;
 
   if (plugInSupportsMIMEType)
     return ObjectContentNetscapePlugin;
