@@ -118,9 +118,6 @@ void ResourceLoadNotifier::assignIdentifierToInitialRequest(
     const ResourceRequest& request) {
   m_frame->loader()->client()->assignIdentifierToInitialRequest(
       identifier, loader, request);
-
-  InspectorInstrumentation::identifierForInitialRequest(m_frame, identifier,
-                                                        loader, request);
 }
 
 void ResourceLoadNotifier::dispatchWillSendRequest(
@@ -139,8 +136,8 @@ void ResourceLoadNotifier::dispatchWillSendRequest(
   if (!request.isNull() && oldRequestURL != request.url().string().impl())
     m_frame->loader()->documentLoader()->didTellClientAboutLoad(request.url());
 
-  InspectorInstrumentation::willSendRequest(m_frame, identifier, request,
-                                            redirectResponse);
+  InspectorInstrumentation::willSendRequest(m_frame, identifier, loader,
+                                            request, redirectResponse);
 
   // Report WebTiming for all frames.
   if (loader && !request.isNull() && request.url() == loader->requestURL())

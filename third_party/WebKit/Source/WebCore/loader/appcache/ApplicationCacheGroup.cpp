@@ -523,12 +523,10 @@ PassRefPtr<ResourceHandle> ApplicationCacheGroup::createResourceHandle(
   // the identifier and the first willSendRequest here.
   m_currentResourceIdentifier =
       m_frame->page()->progress()->createUniqueIdentifier();
-  InspectorInstrumentation::identifierForInitialRequest(
-      m_frame, m_currentResourceIdentifier, m_frame->loader()->documentLoader(),
-      handle->firstRequest());
   ResourceResponse redirectResponse = ResourceResponse();
   InspectorInstrumentation::willSendRequest(
-      m_frame, m_currentResourceIdentifier, request, redirectResponse);
+      m_frame, m_currentResourceIdentifier, m_frame->loader()->documentLoader(),
+      request, redirectResponse);
 #endif
   return handle;
 }

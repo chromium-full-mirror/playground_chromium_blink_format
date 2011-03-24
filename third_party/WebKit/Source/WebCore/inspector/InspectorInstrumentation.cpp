@@ -448,20 +448,6 @@ void InspectorInstrumentation::didRecalculateStyleImpl(
     timelineAgent->didRecalculateStyle();
 }
 
-void InspectorInstrumentation::identifierForInitialRequestImpl(
-    InspectorAgent* inspectorAgent,
-    unsigned long identifier,
-    DocumentLoader* loader,
-    const ResourceRequest& request) {
-  if (!inspectorAgent->enabled())
-    return;
-
-  if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
-    resourceAgent->identifierForInitialRequest(identifier, request.url(),
-                                               loader);
-}
-
 void InspectorInstrumentation::applyUserAgentOverrideImpl(
     InspectorAgent* inspectorAgent,
     String* userAgent) {
@@ -471,6 +457,7 @@ void InspectorInstrumentation::applyUserAgentOverrideImpl(
 void InspectorInstrumentation::willSendRequestImpl(
     InspectorAgent* inspectorAgent,
     unsigned long identifier,
+    DocumentLoader* loader,
     ResourceRequest& request,
     const ResourceResponse& redirectResponse) {
   if (InspectorTimelineAgent* timelineAgent =
@@ -478,7 +465,8 @@ void InspectorInstrumentation::willSendRequestImpl(
     timelineAgent->willSendResourceRequest(identifier, request);
   if (InspectorResourceAgent* resourceAgent =
           retrieveResourceAgent(inspectorAgent))
-    resourceAgent->willSendRequest(identifier, request, redirectResponse);
+    resourceAgent->willSendRequest(identifier, loader, request,
+                                   redirectResponse);
 }
 
 void InspectorInstrumentation::markResourceAsCachedImpl(
