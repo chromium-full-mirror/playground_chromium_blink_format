@@ -58,9 +58,7 @@ class CCHeadsUpDisplay {
   }
   bool showPlatformLayerTree() const { return m_showPlatformLayerTree; }
 
-  bool enabled() const {
-    return true || m_showPlatformLayerTree || m_showFPSCounter;
-  }
+  bool enabled() const { return m_showPlatformLayerTree || m_showFPSCounter; }
   void draw();
 
  private:
