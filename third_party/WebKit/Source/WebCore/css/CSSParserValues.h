@@ -112,9 +112,6 @@ class CSSParserSelector {
   void setArgument(const AtomicString& value) {
     m_selector->setArgument(value);
   }
-  void setSimpleSelector(PassOwnPtr<CSSSelector> value) {
-    m_selector->setSimpleSelector(value);
-  }
   void setMatch(CSSSelector::Match value) { m_selector->m_match = value; }
   void setRelation(CSSSelector::Relation value) {
     m_selector->m_relation = value;
