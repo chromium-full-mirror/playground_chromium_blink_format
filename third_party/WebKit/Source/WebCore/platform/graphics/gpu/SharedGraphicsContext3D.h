@@ -43,6 +43,10 @@
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
 
+#if ENABLE(SKIA_GPU)
+class GrContext;
+#endif
+
 namespace WebCore {
 
 class AffineTransform;
@@ -189,6 +193,10 @@ class SharedGraphicsContext3D : public RefCounted<SharedGraphicsContext3D> {
                                    const Color&);
   DrawingBuffer* getOffscreenBuffer(unsigned index, const IntSize&);
 
+#if ENABLE(SKIA_GPU)
+  GrContext* grContext();
+#endif
+
  private:
   SharedGraphicsContext3D(PassRefPtr<GraphicsContext3D>,
                           PassOwnPtr<SolidFillShader>,
@@ -219,6 +227,10 @@ class SharedGraphicsContext3D : public RefCounted<SharedGraphicsContext3D> {
   bool m_oesStandardDerivativesSupported;
 
   WTF::Vector<RefPtr<DrawingBuffer>> m_offscreenBuffers;
+
+#if ENABLE(SKIA_GPU)
+  GrContext* m_grContext;
+#endif
 };
 
 const float cMaxSigma = 4.0f;
