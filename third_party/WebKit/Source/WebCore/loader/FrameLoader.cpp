@@ -1710,7 +1710,7 @@ bool FrameLoader::willLoadMediaElementURL(KURL& url) {
   requestFromDelegate(request, identifier, error);
   notifier()->sendRemainingDelegateMessages(
       m_documentLoader.get(), identifier,
-      ResourceResponse(url, String(), -1, String(), String()), -1, error);
+      ResourceResponse(url, String(), -1, String(), String()), -1, -1, error);
 
   url = request.url();
 
@@ -2174,7 +2174,7 @@ void FrameLoader::commitProvisionalLoad() {
       // Could be an issue with a giant local file.
       notifier()->sendRemainingDelegateMessages(
           m_documentLoader.get(), identifier, response,
-          static_cast<int>(response.expectedContentLength()), error);
+          static_cast<int>(response.expectedContentLength()), 0, error);
     }
 
     pageCache()->remove(history()->currentItem());
@@ -3095,9 +3095,9 @@ unsigned long FrameLoader::loadResourceSynchronously(
     }
 #endif
   }
-
-  notifier()->sendRemainingDelegateMessages(m_documentLoader.get(), identifier,
-                                            response, data.size(), error);
+  notifier()->sendRemainingDelegateMessages(
+      m_documentLoader.get(), identifier, response, data.size(),
+      static_cast<int>(response.expectedContentLength()), error);
   return identifier;
 }
 
@@ -3451,7 +3451,7 @@ void FrameLoader::loadedResourceFromMemoryCache(
   InspectorInstrumentation::markResourceAsCached(page, identifier);
   notifier()->sendRemainingDelegateMessages(m_documentLoader.get(), identifier,
                                             resource->response(),
-                                            resource->encodedSize(), error);
+                                            resource->encodedSize(), 0, error);
 }
 
 void FrameLoader::applyUserAgent(ResourceRequest& request) {

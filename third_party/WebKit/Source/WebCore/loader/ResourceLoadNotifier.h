@@ -91,7 +91,8 @@ class ResourceLoadNotifier {
   void sendRemainingDelegateMessages(DocumentLoader*,
                                      unsigned long identifier,
                                      const ResourceResponse&,
-                                     int length,
+                                     int dataLength,
+                                     int lengthReceived,
                                      const ResourceError&);
 
  private:
