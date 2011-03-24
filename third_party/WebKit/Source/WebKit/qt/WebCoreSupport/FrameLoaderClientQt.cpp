@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2006 Zack Rusin <zack@kde.org>
- * Copyright (C) 2006 Apple Computer, Inc.  All rights reserved.
+ * Copyright (C) 2006, 2011 Apple Inc. All rights reserved.
  * Copyright (C) 2009 Nokia Corporation and/or its subsidiary(-ies)
  * Copyright (C) 2008 Collabora Ltd. All rights reserved.
  * Coypright (C) 2008 Holger Hans Peter Freyther
@@ -1344,19 +1344,20 @@ void FrameLoaderClientQt::transferLoadingResourceFromPage(
 
 ObjectContentType FrameLoaderClientQt::objectContentType(
     const KURL& url,
-    const String& _mimeType) {
+    const String& mimeTypeIn,
+    bool shouldPreferPlugInsForImages) {
   //    qDebug()<<" ++++++++++++++++ url is "<<url.prettyURL()<<", mime =
-  //    "<<_mimeType;
+  //    "<<mimeTypeIn;
   QFileInfo fi(url.path());
   String extension = fi.suffix();
-  if (_mimeType == "application/x-qt-plugin" ||
-      _mimeType == "application/x-qt-styled-widget")
+  if (mimeTypeIn == "application/x-qt-plugin" ||
+      mimeTypeIn == "application/x-qt-styled-widget")
     return ObjectContentOtherPlugin;
 
-  if (url.isEmpty() && !_mimeType.length())
+  if (url.isEmpty() && !mimeTypeIn.length())
     return ObjectContentNone;
 
-  String mimeType = _mimeType;
+  String mimeType = mimeTypeIn;
   if (!mimeType.length())
     mimeType = MIMETypeRegistry::getMIMETypeForExtension(extension);
 
@@ -1367,15 +1368,20 @@ ObjectContentType FrameLoaderClientQt::objectContentType(
   if (!mimeType.length())
     return ObjectContentFrame;
 
-  if (MIMETypeRegistry::isSupportedImageMIMEType(mimeType))
-    return ObjectContentImage;
-
+  ObjectContentType plugInType = ObjectContentNone;
   if (PluginDatabase::installedPlugins()->isMIMETypeRegistered(mimeType))
-    return ObjectContentNetscapePlugin;
+    plugInType = ObjectContentNetscapePlugin;
+  else if (m_frame->page() && m_frame->page()->pluginData() &&
+           m_frame->page()->pluginData()->supportsMimeType(mimeType))
+    plugInType = ObjectContentOtherPlugin;
 
-  if (m_frame->page() && m_frame->page()->pluginData() &&
-      m_frame->page()->pluginData()->supportsMimeType(mimeType))
-    return ObjectContentOtherPlugin;
+  if (MIMETypeRegistry::isSupportedImageMIMEType(mimeType))
+    return shouldPreferPlugInsForImages && plugInType != ObjectContentNone
+               ? plugInType
+               : ObjectContentImage;
+
+  if (plugInType != ObjectContentNone)
+    return plugInType;
 
   if (MIMETypeRegistry::isSupportedNonImageMIMEType(mimeType))
     return ObjectContentFrame;
