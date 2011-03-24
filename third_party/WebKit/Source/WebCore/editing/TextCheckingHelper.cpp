@@ -226,8 +226,7 @@ String TextCheckingHelper::findFirstMisspellingOrBadGrammar(
     bool& outIsSpelling,
     int& outFirstFoundOffset,
     GrammarDetail& outGrammarDetail) {
-#if PLATFORM(MAC) && !defined(BUILDING_ON_TIGER) && \
-    !defined(BUILDING_ON_LEOPARD)
+#if USE(UNIFIED_TEXT_CHECKING)
   String firstFoundItem;
   String misspelledWord;
   String badGrammarPhrase;
@@ -390,7 +389,7 @@ String TextCheckingHelper::findFirstMisspellingOrBadGrammar(
   UNUSED_PARAM(outFirstFoundOffset);
   UNUSED_PARAM(outGrammarDetail);
   return "";
-#endif
+#endif  // USE(UNIFIED_TEXT_CHECKING)
 }
 
 int TextCheckingHelper::findFirstGrammarDetail(
@@ -400,7 +399,7 @@ int TextCheckingHelper::findFirstGrammarDetail(
     int startOffset,
     int endOffset,
     bool markAll) {
-#ifndef BUILDING_ON_TIGER
+#if USE(GRAMMAR_CHECKING)
   // Found some bad grammar. Find the earliest detail range that starts in our
   // search range (if any).
   // Optionally add a DocumentMarker for each detail in the range.
@@ -457,7 +456,7 @@ int TextCheckingHelper::findFirstGrammarDetail(
 String TextCheckingHelper::findFirstBadGrammar(GrammarDetail& outGrammarDetail,
                                                int& outGrammarPhraseOffset,
                                                bool markAll) {
-#ifndef BUILDING_ON_TIGER
+  ASSERT(WTF_USE_GRAMMAR_CHECKING);
   // Initialize out parameters; these will be updated if we find something to
   // return.
   outGrammarDetail.location = -1;
@@ -526,16 +525,10 @@ String TextCheckingHelper::findFirstBadGrammar(GrammarDetail& outGrammarDetail,
   }
 
   return firstBadGrammarPhrase;
-#else
-  ASSERT_NOT_REACHED();
-  UNUSED_PARAM(outGrammarDetail);
-  UNUSED_PARAM(outGrammarPhraseOffset);
-  UNUSED_PARAM(markAll);
-#endif
 }
 
 bool TextCheckingHelper::isUngrammatical(Vector<String>& guessesVector) const {
-#ifndef BUILDING_ON_TIGER
+  ASSERT(WTF_USE_GRAMMAR_CHECKING);
   if (!m_client)
     return false;
 
@@ -586,19 +579,13 @@ bool TextCheckingHelper::isUngrammatical(Vector<String>& guessesVector) const {
   m_client->updateSpellingUIWithGrammarString(badGrammarPhrase, grammarDetail);
 
   return true;
-#else
-  ASSERT_NOT_REACHED();
-  UNUSED_PARAM(guessesVector);
-  return true;
-#endif
 }
 
 Vector<String> TextCheckingHelper::guessesForMisspelledOrUngrammaticalRange(
     bool checkGrammar,
     bool& misspelled,
     bool& ungrammatical) const {
-#if PLATFORM(MAC) && !defined(BUILDING_ON_TIGER) && \
-    !defined(BUILDING_ON_LEOPARD)
+#if USE(UNIFIED_TEXT_CHECKING)
   Vector<String> guesses;
   ExceptionCode ec;
   misspelled = false;
@@ -667,7 +654,7 @@ Vector<String> TextCheckingHelper::guessesForMisspelledOrUngrammaticalRange(
   UNUSED_PARAM(misspelled);
   UNUSED_PARAM(ungrammatical);
   return Vector<String>();
-#endif
+#endif  // USE(UNIFIED_TEXT_CHECKING)
 }
 
 void TextCheckingHelper::markAllMisspellings(
@@ -680,15 +667,12 @@ void TextCheckingHelper::markAllMisspellings(
 }
 
 void TextCheckingHelper::markAllBadGrammar() {
-#ifndef BUILDING_ON_TIGER
-  // Use the "markAll" feature of findFirstBadGrammar. Ignore the return value
+  ASSERT(WTF_USE_GRAMMAR_CHECKING);
+  // Use the "markAll" feature of ofindFirstBadGrammar. Ignore the return value
   // and "out parameters"; all we need to
   // do is mark every instance.
   GrammarDetail ignoredGrammarDetail;
   int ignoredOffset;
   findFirstBadGrammar(ignoredGrammarDetail, ignoredOffset, true);
-#else
-  ASSERT_NOT_REACHED();
-#endif
 }
 }
