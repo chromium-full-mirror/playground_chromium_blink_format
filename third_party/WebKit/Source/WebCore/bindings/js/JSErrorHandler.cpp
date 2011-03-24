@@ -89,8 +89,9 @@ void JSErrorHandler::handleEvent(ScriptExecutionContext* scriptExecutionContext,
 
     JSGlobalData& globalData = globalObject->globalData();
     DynamicGlobalObjectScope globalObjectScope(
-        exec, globalData.dynamicGlobalObject ? globalData.dynamicGlobalObject
-                                             : globalObject);
+        globalData, globalData.dynamicGlobalObject
+                        ? globalData.dynamicGlobalObject
+                        : globalObject);
 
     JSValue thisValue = globalObject->toThisObject(exec);
 

@@ -115,8 +115,9 @@ void JSEventListener::handleEvent(
 
     JSGlobalData& globalData = globalObject->globalData();
     DynamicGlobalObjectScope globalObjectScope(
-        exec, globalData.dynamicGlobalObject ? globalData.dynamicGlobalObject
-                                             : globalObject);
+        globalData, globalData.dynamicGlobalObject
+                        ? globalData.dynamicGlobalObject
+                        : globalObject);
 
     globalData.timeoutChecker.start();
     JSValue retval;

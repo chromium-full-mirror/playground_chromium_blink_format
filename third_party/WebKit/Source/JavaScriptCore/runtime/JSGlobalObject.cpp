@@ -668,21 +668,21 @@ void* JSGlobalObject::operator new(size_t size, JSGlobalData* globalData) {
 }
 
 DynamicGlobalObjectScope::DynamicGlobalObjectScope(
-    CallFrame* callFrame,
+    JSGlobalData& globalData,
     JSGlobalObject* dynamicGlobalObject)
-    : m_dynamicGlobalObjectSlot(callFrame->globalData().dynamicGlobalObject),
+    : m_dynamicGlobalObjectSlot(globalData.dynamicGlobalObject),
       m_savedDynamicGlobalObject(m_dynamicGlobalObjectSlot) {
   if (!m_dynamicGlobalObjectSlot) {
 #if ENABLE(ASSEMBLER)
     if (ExecutableAllocator::underMemoryPressure())
-      callFrame->globalData().recompileAllJSFunctions();
+      globalData.recompileAllJSFunctions();
 #endif
 
     m_dynamicGlobalObjectSlot = dynamicGlobalObject;
 
     // Reset the date cache between JS invocations to force the VM
     // to observe time zone changes.
-    callFrame->globalData().resetDateCache();
+    globalData.resetDateCache();
   }
 }
 

@@ -238,6 +238,7 @@ class EvalExecutable : public ScriptExecutable {
   ~EvalExecutable();
 
   JSObject* compile(ExecState* exec, ScopeChainNode* scopeChainNode) {
+    ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_evalCodeBlock)
       error = compileInternal(exec, scopeChainNode);
@@ -286,6 +287,7 @@ class ProgramExecutable : public ScriptExecutable {
   ~ProgramExecutable();
 
   JSObject* compile(ExecState* exec, ScopeChainNode* scopeChainNode) {
+    ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_programCodeBlock)
       error = compileInternal(exec, scopeChainNode);
@@ -367,6 +369,7 @@ class FunctionExecutable : public ScriptExecutable {
   }
 
   JSObject* compileForCall(ExecState* exec, ScopeChainNode* scopeChainNode) {
+    ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_codeBlockForCall)
       error = compileForCallInternal(exec, scopeChainNode);
@@ -383,6 +386,7 @@ class FunctionExecutable : public ScriptExecutable {
 
   JSObject* compileForConstruct(ExecState* exec,
                                 ScopeChainNode* scopeChainNode) {
+    ASSERT(exec->globalData().dynamicGlobalObject);
     JSObject* error = 0;
     if (!m_codeBlockForConstruct)
       error = compileForConstructInternal(exec, scopeChainNode);

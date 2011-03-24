@@ -94,10 +94,6 @@ JSValue DebuggerCallFrame::evaluate(const UString& script,
     globalData.exception = JSValue();
   }
 
-  JSObject* error = eval->compile(m_callFrame, m_callFrame->scopeChain());
-  if (error)
-    return error;
-
   JSValue result = globalData.interpreter->execute(
       eval, m_callFrame, thisObject(), m_callFrame->scopeChain());
   if (globalData.exception) {

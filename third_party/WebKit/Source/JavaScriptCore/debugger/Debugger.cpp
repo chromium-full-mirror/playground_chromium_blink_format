@@ -129,10 +129,6 @@ JSValue evaluateInGlobalCallFrame(const UString& script,
     globalData.exception = JSValue();
     return exception;
   }
-  JSObject* error =
-      eval->compile(globalCallFrame, globalCallFrame->scopeChain());
-  if (error)
-    return error;
 
   JSValue result = globalData.interpreter->execute(
       eval, globalCallFrame, globalObject, globalCallFrame->scopeChain());

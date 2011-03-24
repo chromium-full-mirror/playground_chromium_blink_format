@@ -845,6 +845,9 @@ JSValue Interpreter::execute(ProgramExecutable* program,
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
     return checkedReturn(throwStackOverflowError(callFrame));
 
+  DynamicGlobalObjectScope globalObjectScope(*scopeChain->globalData,
+                                             scopeChain->globalObject.get());
+
   JSObject* error = program->compile(callFrame, scopeChain);
   if (error)
     return checkedReturn(throwError(callFrame, error));
@@ -867,9 +870,6 @@ JSValue Interpreter::execute(ProgramExecutable* program,
   newCallFrame->init(codeBlock, 0, scopeChain, CallFrame::noCaller(),
                      codeBlock->m_numParameters, 0);
   newCallFrame->uncheckedR(newCallFrame->hostThisRegister()) = JSValue(thisObj);
-
-  DynamicGlobalObjectScope globalObjectScope(callFrame,
-                                             scopeChain->globalObject.get());
 
   Profiler** profiler = Profiler::enabledProfilerReference();
   if (*profiler)
@@ -932,6 +932,10 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
   if (callType == CallTypeJS) {
     ScopeChainNode* callDataScopeChain = callData.js.scopeChain;
 
+    DynamicGlobalObjectScope globalObjectScope(
+        *callDataScopeChain->globalData,
+        callDataScopeChain->globalObject.get());
+
     JSObject* compileError = callData.js.functionExecutable->compileForCall(
         callFrame, callDataScopeChain);
     if (UNLIKELY(!!compileError)) {
@@ -950,9 +954,6 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
 
     newCallFrame->init(newCodeBlock, 0, callDataScopeChain,
                        callFrame->addHostCallFrameFlag(), argCount, function);
-
-    DynamicGlobalObjectScope globalObjectScope(
-        newCallFrame, callDataScopeChain->globalObject.get());
 
     Profiler** profiler = Profiler::enabledProfilerReference();
     if (*profiler)
@@ -987,7 +988,7 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
   newCallFrame->init(0, 0, scopeChain, callFrame->addHostCallFrameFlag(),
                      argCount, function);
 
-  DynamicGlobalObjectScope globalObjectScope(newCallFrame,
+  DynamicGlobalObjectScope globalObjectScope(*scopeChain->globalData,
                                              scopeChain->globalObject.get());
 
   Profiler** profiler = Profiler::enabledProfilerReference();
@@ -1034,6 +1035,10 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
   if (constructType == ConstructTypeJS) {
     ScopeChainNode* constructDataScopeChain = constructData.js.scopeChain;
 
+    DynamicGlobalObjectScope globalObjectScope(
+        *constructDataScopeChain->globalData,
+        constructDataScopeChain->globalObject.get());
+
     JSObject* compileError =
         constructData.js.functionExecutable->compileForConstruct(
             callFrame, constructDataScopeChain);
@@ -1054,9 +1059,6 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
     newCallFrame->init(newCodeBlock, 0, constructDataScopeChain,
                        callFrame->addHostCallFrameFlag(), argCount,
                        constructor);
-
-    DynamicGlobalObjectScope globalObjectScope(
-        newCallFrame, constructDataScopeChain->globalObject.get());
 
     Profiler** profiler = Profiler::enabledProfilerReference();
     if (*profiler)
@@ -1095,7 +1097,7 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
   newCallFrame->init(0, 0, scopeChain, callFrame->addHostCallFrameFlag(),
                      argCount, constructor);
 
-  DynamicGlobalObjectScope globalObjectScope(newCallFrame,
+  DynamicGlobalObjectScope globalObjectScope(*scopeChain->globalData,
                                              scopeChain->globalObject.get());
 
   Profiler** profiler = Profiler::enabledProfilerReference();
@@ -1233,12 +1235,12 @@ JSValue Interpreter::execute(EvalExecutable* eval,
                              ScopeChainNode* scopeChain) {
   ASSERT(!scopeChain->globalData->exception);
 
+  DynamicGlobalObjectScope globalObjectScope(*scopeChain->globalData,
+                                             scopeChain->globalObject.get());
+
   if (m_reentryDepth >= MaxSmallThreadReentryDepth &&
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
     return checkedReturn(throwStackOverflowError(callFrame));
-
-  DynamicGlobalObjectScope globalObjectScope(callFrame,
-                                             scopeChain->globalObject.get());
 
   JSObject* compileError = eval->compile(callFrame, scopeChain);
   if (UNLIKELY(!!compileError))
