@@ -58,37 +58,37 @@ using namespace WebCore;
 namespace WebKit {
 
 bool WebBindings::construct(NPP npp,
-                            NPObject* npobj,
+                            NPObject* object,
                             const NPVariant* args,
                             uint32_t argCount,
                             NPVariant* result) {
-  return _NPN_Construct(npp, npobj, args, argCount, result);
+  return _NPN_Construct(npp, object, args, argCount, result);
 }
 
 NPObject* WebBindings::createObject(NPP npp, NPClass* npClass) {
   return _NPN_CreateObject(npp, npClass);
 }
 
-bool WebBindings::enumerate(NPP id,
-                            NPObject* obj,
+bool WebBindings::enumerate(NPP npp,
+                            NPObject* object,
                             NPIdentifier** identifier,
-                            uint32_t* val) {
-  return _NPN_Enumerate(id, obj, identifier, val);
+                            uint32_t* identifierCount) {
+  return _NPN_Enumerate(npp, object, identifier, identifierCount);
 }
 
 bool WebBindings::evaluate(NPP npp,
-                           NPObject* npObject,
-                           NPString* npScript,
+                           NPObject* object,
+                           NPString* script,
                            NPVariant* result) {
-  return _NPN_Evaluate(npp, npObject, npScript, result);
+  return _NPN_Evaluate(npp, object, script, result);
 }
 
 bool WebBindings::evaluateHelper(NPP npp,
-                                 bool popups_allowed,
-                                 NPObject* npobj,
-                                 NPString* npscript,
+                                 bool popupsAllowed,
+                                 NPObject* object,
+                                 NPString* script,
                                  NPVariant* result) {
-  return _NPN_EvaluateHelper(npp, popups_allowed, npobj, npscript, result);
+  return _NPN_EvaluateHelper(npp, popupsAllowed, object, script, result);
 }
 
 NPIdentifier WebBindings::getIntIdentifier(int32_t number) {
@@ -96,10 +96,10 @@ NPIdentifier WebBindings::getIntIdentifier(int32_t number) {
 }
 
 bool WebBindings::getProperty(NPP npp,
-                              NPObject* obj,
-                              NPIdentifier propertyName,
+                              NPObject* object,
+                              NPIdentifier property,
                               NPVariant* result) {
-  return _NPN_GetProperty(npp, obj, propertyName, result);
+  return _NPN_GetProperty(npp, object, property, result);
 }
 
 NPIdentifier WebBindings::getStringIdentifier(const NPUTF8* string) {
@@ -112,16 +112,14 @@ void WebBindings::getStringIdentifiers(const NPUTF8** names,
   _NPN_GetStringIdentifiers(names, nameCount, identifiers);
 }
 
-bool WebBindings::hasMethod(NPP npp,
-                            NPObject* npObject,
-                            NPIdentifier methodName) {
-  return _NPN_HasMethod(npp, npObject, methodName);
+bool WebBindings::hasMethod(NPP npp, NPObject* object, NPIdentifier method) {
+  return _NPN_HasMethod(npp, object, method);
 }
 
 bool WebBindings::hasProperty(NPP npp,
-                              NPObject* npObject,
-                              NPIdentifier propertyName) {
-  return _NPN_HasProperty(npp, npObject, propertyName);
+                              NPObject* object,
+                              NPIdentifier property) {
+  return _NPN_HasProperty(npp, object, property);
 }
 
 bool WebBindings::identifierIsString(NPIdentifier identifier) {
@@ -142,55 +140,54 @@ void WebBindings::initializeVariantWithStringCopy(NPVariant* variant,
 }
 
 bool WebBindings::invoke(NPP npp,
-                         NPObject* npObject,
-                         NPIdentifier methodName,
-                         const NPVariant* arguments,
-                         uint32_t argumentCount,
+                         NPObject* object,
+                         NPIdentifier method,
+                         const NPVariant* args,
+                         uint32_t argCount,
                          NPVariant* result) {
-  return _NPN_Invoke(npp, npObject, methodName, arguments, argumentCount,
-                     result);
+  return _NPN_Invoke(npp, object, method, args, argCount, result);
 }
 
-bool WebBindings::invokeDefault(NPP id,
-                                NPObject* obj,
+bool WebBindings::invokeDefault(NPP npp,
+                                NPObject* object,
                                 const NPVariant* args,
-                                uint32_t count,
+                                uint32_t argCount,
                                 NPVariant* result) {
-  return _NPN_InvokeDefault(id, obj, args, count, result);
+  return _NPN_InvokeDefault(npp, object, args, argCount, result);
 }
 
-void WebBindings::releaseObject(NPObject* npObject) {
-  return _NPN_ReleaseObject(npObject);
+void WebBindings::releaseObject(NPObject* object) {
+  return _NPN_ReleaseObject(object);
 }
 
 void WebBindings::releaseVariantValue(NPVariant* variant) {
   _NPN_ReleaseVariantValue(variant);
 }
 
-bool WebBindings::removeProperty(NPP id,
+bool WebBindings::removeProperty(NPP npp,
                                  NPObject* object,
                                  NPIdentifier identifier) {
-  return _NPN_RemoveProperty(id, object, identifier);
+  return _NPN_RemoveProperty(npp, object, identifier);
 }
 
-NPObject* WebBindings::retainObject(NPObject* npObject) {
-  return _NPN_RetainObject(npObject);
+NPObject* WebBindings::retainObject(NPObject* object) {
+  return _NPN_RetainObject(object);
 }
 
-void WebBindings::setException(NPObject* obj, const NPUTF8* message) {
-  _NPN_SetException(obj, message);
+void WebBindings::setException(NPObject* object, const NPUTF8* message) {
+  _NPN_SetException(object, message);
 }
 
-bool WebBindings::setProperty(NPP id,
-                              NPObject* obj,
+bool WebBindings::setProperty(NPP npp,
+                              NPObject* object,
                               NPIdentifier identifier,
-                              const NPVariant* variant) {
-  return _NPN_SetProperty(id, obj, identifier, variant);
+                              const NPVariant* value) {
+  return _NPN_SetProperty(npp, object, identifier, value);
 }
 
-void WebBindings::unregisterObject(NPObject* npObject) {
+void WebBindings::unregisterObject(NPObject* object) {
 #if USE(V8)
-  _NPN_UnregisterObject(npObject);
+  _NPN_UnregisterObject(object);
 #endif
 }
 
@@ -202,43 +199,43 @@ void WebBindings::extractIdentifierData(const NPIdentifier& identifier,
                                         const NPUTF8*& string,
                                         int32_t& number,
                                         bool& isString) {
-  PrivateIdentifier* priv = static_cast<PrivateIdentifier*>(identifier);
-  if (!priv) {
+  PrivateIdentifier* data = static_cast<PrivateIdentifier*>(identifier);
+  if (!data) {
     isString = false;
     number = 0;
     return;
   }
 
-  isString = priv->isString;
+  isString = data->isString;
   if (isString)
-    string = priv->value.string;
+    string = data->value.string;
   else
-    number = priv->value.number;
+    number = data->value.number;
 }
 
 #if USE(V8)
 
-static bool getRangeImpl(NPObject* npobj, WebRange* range) {
+static bool getRangeImpl(NPObject* object, WebRange* webRange) {
   // FIXME: why is this npobj not null checked here?
 
-  V8NPObject* v8npobject = reinterpret_cast<V8NPObject*>(npobj);
-  v8::Handle<v8::Object> v8object(v8npobject->v8Object);
-  if (!V8Range::info.equals(V8DOMWrapper::domWrapperType(v8object)))
+  V8NPObject* v8NPObject = reinterpret_cast<V8NPObject*>(object);
+  v8::Handle<v8::Object> v8Object(v8NPObject->v8Object);
+  if (!V8Range::info.equals(V8DOMWrapper::domWrapperType(v8Object)))
     return false;
 
-  Range* native = V8Range::toNative(v8object);
+  Range* native = V8Range::toNative(v8Object);
   if (!native)
     return false;
 
-  *range = WebRange(native);
+  *webRange = WebRange(native);
   return true;
 }
 
-static bool getElementImpl(NPObject* npObj, WebElement* webElement) {
-  if (!npObj || (npObj->_class != npScriptObjectClass))
+static bool getElementImpl(NPObject* object, WebElement* webElement) {
+  if (!object || (object->_class != npScriptObjectClass))
     return false;
 
-  V8NPObject* v8NPObject = reinterpret_cast<V8NPObject*>(npObj);
+  V8NPObject* v8NPObject = reinterpret_cast<V8NPObject*>(object);
   v8::Handle<v8::Object> v8Object(v8NPObject->v8Object);
   Element* native = V8Element::toNative(v8Object);
   if (!native)
@@ -251,7 +248,7 @@ static bool getElementImpl(NPObject* npObj, WebElement* webElement) {
 static NPObject* makeIntArrayImpl(const WebVector<int>& data) {
   v8::HandleScope handleScope;
   v8::Handle<v8::Array> result = v8::Array::New(data.size());
-  for (size_t i = 0; i < data.size(); i++)
+  for (size_t i = 0; i < data.size(); ++i)
     result->Set(i, v8::Number::New(data[i]));
 
   WebCore::DOMWindow* window =
@@ -276,9 +273,9 @@ static NPObject* makeStringArrayImpl(const WebVector<WebString>& data) {
 
 #endif
 
-bool WebBindings::getRange(NPObject* range, WebRange* webrange) {
+bool WebBindings::getRange(NPObject* range, WebRange* webRange) {
 #if USE(V8)
-  return getRangeImpl(range, webrange);
+  return getRangeImpl(range, webRange);
 #else
   // Not supported on other ports (JSC, etc).
   return false;

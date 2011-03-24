@@ -62,7 +62,7 @@ class WebBindings {
   WEBKIT_API static bool enumerate(NPP,
                                    NPObject*,
                                    NPIdentifier**,
-                                   uint32_t* count);
+                                   uint32_t* identifierCount);
 
   // NPN_Evaluate
   WEBKIT_API static bool evaluate(NPP,
@@ -83,7 +83,7 @@ class WebBindings {
   // NPN_GetProperty
   WEBKIT_API static bool getProperty(NPP,
                                      NPObject*,
-                                     NPIdentifier propertyName,
+                                     NPIdentifier property,
                                      NPVariant* result);
 
   // NPN_GetStringIdentifier
@@ -95,10 +95,10 @@ class WebBindings {
                                               NPIdentifier*);
 
   // NPN_HasMethod
-  WEBKIT_API static bool hasMethod(NPP, NPObject*, NPIdentifier methodName);
+  WEBKIT_API static bool hasMethod(NPP, NPObject*, NPIdentifier method);
 
   // NPN_HasProperty
-  WEBKIT_API static bool hasProperty(NPP, NPObject*, NPIdentifier propertyName);
+  WEBKIT_API static bool hasProperty(NPP, NPObject*, NPIdentifier property);
 
   // NPN_IdentifierIsString
   WEBKIT_API static bool identifierIsString(NPIdentifier);
@@ -114,16 +114,16 @@ class WebBindings {
   // NPN_Invoke
   WEBKIT_API static bool invoke(NPP,
                                 NPObject*,
-                                NPIdentifier methodName,
+                                NPIdentifier method,
                                 const NPVariant* args,
-                                uint32_t count,
+                                uint32_t argCount,
                                 NPVariant* result);
 
   // NPN_InvokeDefault
   WEBKIT_API static bool invokeDefault(NPP,
                                        NPObject*,
                                        const NPVariant* args,
-                                       uint32_t count,
+                                       uint32_t argCount,
                                        NPVariant* result);
 
   // NPN_ReleaseObject
