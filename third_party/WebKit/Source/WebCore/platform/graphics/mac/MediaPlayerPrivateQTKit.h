@@ -221,6 +221,7 @@ class MediaPlayerPrivateQTKit : public MediaPlayerPrivateInterface {
   double m_timeStartedPlaying;
   double m_timeStoppedPlaying;
 #endif
+  mutable FloatSize m_cachedNaturalSize;
 };
 }
 
