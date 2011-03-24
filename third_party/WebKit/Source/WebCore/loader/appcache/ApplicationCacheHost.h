@@ -183,6 +183,14 @@ class ApplicationCacheHost {
   CacheInfo applicationCacheInfo();
 #endif
 
+#if !PLATFORM(CHROMIUM)
+  bool shouldLoadResourceFromApplicationCache(const ResourceRequest&,
+                                              ApplicationCacheResource*&);
+  bool getApplicationCacheFallbackResource(const ResourceRequest&,
+                                           ApplicationCacheResource*&,
+                                           ApplicationCache* = 0);
+#endif
+
  private:
   bool isApplicationCacheEnabled();
   DocumentLoader* documentLoader() const { return m_documentLoader; }
@@ -211,11 +219,6 @@ class ApplicationCacheHost {
 
   bool scheduleLoadFallbackResourceFromApplicationCache(ResourceLoader*,
                                                         ApplicationCache* = 0);
-  bool shouldLoadResourceFromApplicationCache(const ResourceRequest&,
-                                              ApplicationCacheResource*&);
-  bool getApplicationCacheFallbackResource(const ResourceRequest&,
-                                           ApplicationCacheResource*&,
-                                           ApplicationCache* = 0);
   void setCandidateApplicationCacheGroup(ApplicationCacheGroup* group);
   ApplicationCacheGroup* candidateApplicationCacheGroup() const {
     return m_candidateApplicationCacheGroup;

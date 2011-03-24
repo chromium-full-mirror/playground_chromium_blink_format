@@ -46,9 +46,11 @@ class ApplicationCacheResource : public SubstituteResource {
       const KURL& url,
       const ResourceResponse& response,
       unsigned type,
-      PassRefPtr<SharedBuffer> buffer = SharedBuffer::create()) {
+      PassRefPtr<SharedBuffer> buffer = SharedBuffer::create(),
+      const String& path = String()) {
     ASSERT(!url.hasFragmentIdentifier());
-    return adoptRef(new ApplicationCacheResource(url, response, type, buffer));
+    return adoptRef(
+        new ApplicationCacheResource(url, response, type, buffer, path));
   }
 
   unsigned type() const { return m_type; }
@@ -59,19 +61,23 @@ class ApplicationCacheResource : public SubstituteResource {
   void clearStorageID() { m_storageID = 0; }
   int64_t estimatedSizeInStorage();
 
+  const String& path() const { return m_path; }
+
 #ifndef NDEBUG
   static void dumpType(unsigned type);
 #endif
 
  private:
-  ApplicationCacheResource(const KURL& url,
-                           const ResourceResponse& response,
+  ApplicationCacheResource(const KURL&,
+                           const ResourceResponse&,
                            unsigned type,
-                           PassRefPtr<SharedBuffer> buffer);
+                           PassRefPtr<SharedBuffer>,
+                           const String& path);
 
   unsigned m_type;
   unsigned m_storageID;
   int64_t m_estimatedSizeInStorage;
+  String m_path;
 };
 
 }  // namespace WebCore

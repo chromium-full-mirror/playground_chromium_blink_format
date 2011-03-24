@@ -571,7 +571,7 @@ void ApplicationCacheGroup::didReceiveResponse(
     if (newestCachedResource) {
       m_cacheBeingUpdated->addResource(ApplicationCacheResource::create(
           url, newestCachedResource->response(), type,
-          newestCachedResource->data()));
+          newestCachedResource->data(), newestCachedResource->path()));
       m_pendingEntries.remove(m_currentHandle->firstRequest().url());
       m_currentHandle->cancel();
       m_currentHandle = 0;
@@ -608,7 +608,7 @@ void ApplicationCacheGroup::didReceiveResponse(
       ASSERT(newestCachedResource);
       m_cacheBeingUpdated->addResource(ApplicationCacheResource::create(
           url, newestCachedResource->response(), type,
-          newestCachedResource->data()));
+          newestCachedResource->data(), newestCachedResource->path()));
       m_pendingEntries.remove(m_currentHandle->firstRequest().url());
       m_currentHandle->cancel();
       m_currentHandle = 0;
@@ -725,9 +725,9 @@ void ApplicationCacheGroup::didFail(ResourceHandle* handle,
     ApplicationCacheResource* newestCachedResource =
         m_newestCache->resourceForURL(url);
     ASSERT(newestCachedResource);
-    m_cacheBeingUpdated->addResource(
-        ApplicationCacheResource::create(url, newestCachedResource->response(),
-                                         type, newestCachedResource->data()));
+    m_cacheBeingUpdated->addResource(ApplicationCacheResource::create(
+        url, newestCachedResource->response(), type,
+        newestCachedResource->data(), newestCachedResource->path()));
     // Load the next resource, if any.
     startLoadingEntry();
   }
