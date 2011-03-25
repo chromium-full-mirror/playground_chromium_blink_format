@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2006, 2007, 2008, 2009, 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2006, 2007, 2008, 2009 Apple Inc. All rights reserved.
  * Copyright (C) 2008, 2009 Torch Mobile Inc. All rights reserved.
  * (http://www.torchmobile.com/)
  * Copyright (C) Research In Motion Limited 2009. All rights reserved.
@@ -95,17 +95,9 @@ class SubframeLoader {
 
   bool containsPlugins() const { return m_containsPlugins; }
 
-  bool resourceWillUsePlugin(const String& url,
-                             const String& mimeType,
-                             bool shouldPreferPlugInsForImages);
+  bool resourceWillUsePlugin(const String& url, const String& mimeType);
 
  private:
-  bool requestPlugin(HTMLPlugInImageElement*,
-                     const KURL&,
-                     const String& serviceType,
-                     const Vector<String>& paramNames,
-                     const Vector<String>& paramValues,
-                     bool useFallback);
   Frame* loadOrRedirectSubframe(HTMLFrameOwnerElement*,
                                 const KURL&,
                                 const AtomicString& frameName,
@@ -124,7 +116,6 @@ class SubframeLoader {
 
   bool shouldUsePlugin(const KURL&,
                        const String& mimeType,
-                       bool shouldPreferPlugInsForImages,
                        bool hasFallback,
                        bool& useFallback);
 
