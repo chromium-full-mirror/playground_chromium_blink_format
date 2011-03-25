@@ -280,7 +280,8 @@ class RenderLayer : public ScrollableArea {
   void paintOverflowControls(GraphicsContext*,
                              int tx,
                              int ty,
-                             const IntRect& damageRect);
+                             const IntRect& damageRect,
+                             bool paintingOverlayControls = false);
   void paintScrollCorner(GraphicsContext*,
                          int tx,
                          int ty,
@@ -401,6 +402,10 @@ class RenderLayer : public ScrollableArea {
              PaintBehavior = PaintBehaviorNormal,
              RenderObject* paintingRoot = 0);
   bool hitTest(const HitTestRequest&, HitTestResult&);
+  void paintOverlayScrollbars(GraphicsContext*,
+                              const IntRect& damageRect,
+                              PaintBehavior,
+                              RenderObject* paintingRoot);
 
   // This method figures out our layerBounds in coordinates relative to
   // |rootLayer}.  It also computes our background and foreground clip rects
@@ -509,6 +514,13 @@ class RenderLayer : public ScrollableArea {
 
   bool paintsWithTransform(PaintBehavior) const;
 
+  bool containsDirtyOverlayScrollbars() const {
+    return m_containsDirtyOverlayScrollbars;
+  }
+  void setContainsDirtyOverlayScrollbars(bool dirtyScrollbars) {
+    m_containsDirtyOverlayScrollbars = dirtyScrollbars;
+  }
+
  private:
   // The normal operator new is disallowed on all render objects.
   void* operator new(size_t) throw();
@@ -535,7 +547,8 @@ class RenderLayer : public ScrollableArea {
     PaintLayerHaveTransparency = 1,
     PaintLayerAppliedTransform = 1 << 1,
     PaintLayerTemporaryClipRects = 1 << 2,
-    PaintLayerPaintingReflection = 1 << 3
+    PaintLayerPaintingReflection = 1 << 3,
+    PaintLayerPaintingOverlayScrollbars = 1 << 4
   };
 
   typedef unsigned PaintLayerFlags;
@@ -831,6 +844,10 @@ class RenderLayer : public ScrollableArea {
   bool m_hasCompositingDescendant : 1;
   bool m_mustOverlapCompositedLayers : 1;
 #endif
+
+  bool m_containsDirtyOverlayScrollbars : 1;
+
+  IntPoint m_cachedOverlayScrollbarOffset;
 
   RenderMarquee* m_marquee;  // Used by layers with overflow:marquee
 
