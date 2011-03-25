@@ -386,7 +386,7 @@ void QNetworkReplyHandler::sendResponseIfNeeded() {
 
   if (url.protocolInHTTPFamily()) {
     String suggestedFilename = filenameFromHTTPContentDisposition(
-        QString::fromAscii(m_reply->rawHeader("Content-Disposition")));
+        QString::fromLatin1(m_reply->rawHeader("Content-Disposition")));
 
     if (!suggestedFilename.isEmpty())
       response.setSuggestedFilename(suggestedFilename);
@@ -402,8 +402,8 @@ void QNetworkReplyHandler::sendResponseIfNeeded() {
     // Add remaining headers.
     foreach (const QNetworkReply::RawHeaderPair& pair,
              m_reply->rawHeaderPairs())
-      response.setHTTPHeaderField(QString::fromAscii(pair.first),
-                                  QString::fromAscii(pair.second));
+      response.setHTTPHeaderField(QString::fromLatin1(pair.first),
+                                  QString::fromLatin1(pair.second));
   }
 
   QUrl redirection =
