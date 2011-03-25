@@ -28,6 +28,8 @@
 
 #include "config.h"
 
+#if ENABLE(WEB_AUDIO)
+
 #include "SincResampler.h"
 
 #include <wtf/MathExtras.h>
@@ -358,3 +360,5 @@ void SincResampler::process(float* source,
 }
 
 }  // namespace WebCore
+
+#endif  // ENABLE(WEB_AUDIO)
