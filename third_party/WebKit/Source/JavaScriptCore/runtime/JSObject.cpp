@@ -839,7 +839,7 @@ bool JSObject::defineOwnProperty(ExecState* exec,
   ASSERT(descriptor.isAccessorDescriptor());
   if (!current.configurable()) {
     if (descriptor.setterPresent() &&
-        !(current.setter() &&
+        !(current.setterPresent() &&
           JSValue::strictEqual(exec, current.setter(), descriptor.setter()))) {
       if (throwException)
         throwError(exec, createTypeError(exec,
@@ -848,7 +848,7 @@ bool JSObject::defineOwnProperty(ExecState* exec,
       return false;
     }
     if (descriptor.getterPresent() &&
-        !(current.getter() &&
+        !(current.getterPresent() &&
           JSValue::strictEqual(exec, current.getter(), descriptor.getter()))) {
       if (throwException)
         throwError(exec, createTypeError(exec,
