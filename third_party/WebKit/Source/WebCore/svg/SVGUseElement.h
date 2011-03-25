@@ -98,9 +98,8 @@ class SVGUseElement : public SVGStyledTransformableElement,
                        SVGElementInstance* targetInstance);
 
 #if ENABLE(SVG) && ENABLE(SVG_USE)
-  void expandUseElementsInShadowTree(SVGShadowTreeRootElement*, Node* element);
-  void expandSymbolElementsInShadowTree(SVGShadowTreeRootElement*,
-                                        Node* element);
+  void expandUseElementsInShadowTree(Node* element);
+  void expandSymbolElementsInShadowTree(Node* element);
 #endif
 
   // "Tree connector"
