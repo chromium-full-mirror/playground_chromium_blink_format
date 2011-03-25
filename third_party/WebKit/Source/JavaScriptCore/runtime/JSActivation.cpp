@@ -44,7 +44,12 @@ JSActivation::JSActivation(CallFrame* callFrame,
     : Base(callFrame->globalData().activationStructure,
            functionExecutable->symbolTable(),
            callFrame->registers()),
-      m_functionExecutable(callFrame->globalData(), this, functionExecutable) {
+      m_numParametersMinusThis(
+          static_cast<int>(functionExecutable->parameterCount())),
+      m_numCapturedVars(functionExecutable->capturedVariableCount()),
+      m_requiresDynamicChecks(functionExecutable->usesEval()),
+      m_argumentsRegister(
+          functionExecutable->generatedBytecode().argumentsRegister()) {
   ASSERT(inherits(&s_info));
 
   // We have to manually ref and deref the symbol table as JSVariableObject
@@ -58,32 +63,25 @@ JSActivation::~JSActivation() {
 
 void JSActivation::markChildren(MarkStack& markStack) {
   Base::markChildren(markStack);
-  markStack.append(&m_functionExecutable);
 
   // No need to mark our registers if they're still in the RegisterFile.
   WriteBarrier<Unknown>* registerArray = m_registerArray.get();
   if (!registerArray)
     return;
 
-  size_t numParametersMinusThis = m_functionExecutable->parameterCount();
-
-  size_t count = numParametersMinusThis;
-  markStack.appendValues(registerArray, count);
-
-  size_t numVars = m_functionExecutable->capturedVariableCount();
+  markStack.appendValues(registerArray, m_numParametersMinusThis);
 
   // Skip the call frame, which sits between the parameters and vars.
-  markStack.appendValues(
-      registerArray + count + RegisterFile::CallFrameHeaderSize, numVars,
-      MayContainNullValues);
+  markStack.appendValues(registerArray + m_numParametersMinusThis +
+                             RegisterFile::CallFrameHeaderSize,
+                         m_numCapturedVars, MayContainNullValues);
 }
 
 inline bool JSActivation::symbolTableGet(const Identifier& propertyName,
                                          PropertySlot& slot) {
   SymbolTableEntry entry = symbolTable().inlineGet(propertyName.impl());
   if (!entry.isNull()) {
-    ASSERT(entry.getIndex() <
-           static_cast<int>(m_functionExecutable->capturedVariableCount()));
+    ASSERT(entry.getIndex() < m_numCapturedVars);
     slot.setValue(registerAt(entry.getIndex()).get());
     return true;
   }
@@ -100,8 +98,7 @@ inline bool JSActivation::symbolTablePut(JSGlobalData& globalData,
     return false;
   if (entry.isReadOnly())
     return true;
-  ASSERT(entry.getIndex() <
-         static_cast<int>(m_functionExecutable->capturedVariableCount()));
+  ASSERT(entry.getIndex() < m_numCapturedVars);
   registerAt(entry.getIndex()).set(globalData, this, value);
   return true;
 }
@@ -112,8 +109,7 @@ void JSActivation::getOwnPropertyNames(ExecState* exec,
   SymbolTable::const_iterator end = symbolTable().end();
   for (SymbolTable::const_iterator it = symbolTable().begin(); it != end;
        ++it) {
-    ASSERT(it->second.getIndex() <
-           static_cast<int>(m_functionExecutable->capturedVariableCount()));
+    ASSERT(it->second.getIndex() < m_numCapturedVars);
     if (!(it->second.getAttributes() & DontEnum) ||
         (mode == IncludeDontEnumProperties))
       propertyNames.add(Identifier(exec, it->first.get()));
@@ -134,8 +130,7 @@ inline bool JSActivation::symbolTablePutWithAttributes(
     return false;
   SymbolTableEntry& entry = iter->second;
   ASSERT(!entry.isNull());
-  if (entry.getIndex() >=
-      static_cast<int>(m_functionExecutable->capturedVariableCount()))
+  if (entry.getIndex() >= m_numCapturedVars)
     return false;
   entry.setAttributes(attributes);
   registerAt(entry.getIndex()).set(globalData, this, value);
@@ -218,7 +213,7 @@ JSValue JSActivation::toStrictThisObject(ExecState*) const {
 }
 
 bool JSActivation::isDynamicScope(bool& requiresDynamicChecks) const {
-  requiresDynamicChecks = m_functionExecutable->usesEval();
+  requiresDynamicChecks = m_requiresDynamicChecks;
   return false;
 }
 
@@ -228,8 +223,7 @@ JSValue JSActivation::argumentsGetter(ExecState*,
   JSActivation* activation = asActivation(slotBase);
   CallFrame* callFrame =
       CallFrame::create(reinterpret_cast<Register*>(activation->m_registers));
-  int argumentsRegister =
-      activation->m_functionExecutable->generatedBytecode().argumentsRegister();
+  int argumentsRegister = activation->m_argumentsRegister;
   if (JSValue arguments = callFrame->uncheckedR(argumentsRegister).jsValue())
     return arguments;
   int realArgumentsRegister = unmodifiedArgumentsRegister(argumentsRegister);
