@@ -54,6 +54,7 @@
 #include "WebNode.h"
 #include "WebPasswordAutocompleteListener.h"
 #include "WebRange.h"
+#include "WebSpellCheckClient.h"
 #include "WebTextAffinity.h"
 #include "WebTextCheckingCompletionImpl.h"
 #include "WebViewClient.h"
@@ -796,6 +797,10 @@ void EditorClientImpl::checkSpellingOfString(const UChar* text,
   int spellLength = 0;
 
   // Check to see if the provided text is spelled correctly.
+  // FIXME(jam): remove once chrome is updated.
+  if (isContinuousSpellCheckingEnabled() && m_webView->spellCheckClient())
+    m_webView->spellCheckClient()->spellCheck(WebString(text, length),
+                                              spellLocation, spellLength);
   if (isContinuousSpellCheckingEnabled() && m_webView->client())
     m_webView->client()->spellCheck(WebString(text, length), spellLocation,
                                     spellLength);
@@ -815,8 +820,13 @@ void EditorClientImpl::checkSpellingOfString(const UChar* text,
 void EditorClientImpl::requestCheckingOfString(SpellChecker* sender,
                                                int identifier,
                                                const String& text) {
-  m_webView->client()->requestCheckingOfText(
-      text, new WebTextCheckingCompletionImpl(identifier, sender));
+  // FIXME(jam): remove once chrome is updated.
+  if (m_webView->spellCheckClient())
+    m_webView->spellCheckClient()->requestCheckingOfText(
+        text, new WebTextCheckingCompletionImpl(identifier, sender));
+  else
+    m_webView->client()->requestCheckingOfText(
+        text, new WebTextCheckingCompletionImpl(identifier, sender));
 }
 
 String EditorClientImpl::getAutoCorrectSuggestionForMisspelledWord(
@@ -831,6 +841,10 @@ String EditorClientImpl::getAutoCorrectSuggestionForMisspelledWord(
       return String();
   }
 
+  // FIXME(jam): remove once chrome is updated.
+  if (m_webView->spellCheckClient())
+    return m_webView->spellCheckClient()->autoCorrectWord(
+        WebString(misspelledWord));
   return m_webView->client()->autoCorrectWord(WebString(misspelledWord));
 }
 
@@ -854,17 +868,27 @@ void EditorClientImpl::updateSpellingUIWithGrammarString(
 
 void EditorClientImpl::updateSpellingUIWithMisspelledWord(
     const String& misspelledWord) {
-  if (m_webView->client())
+  // FIXME(jam): remove once chrome is updated.
+  if (m_webView->spellCheckClient())
+    m_webView->spellCheckClient()->updateSpellingUIWithMisspelledWord(
+        WebString(misspelledWord));
+  else if (m_webView->client())
     m_webView->client()->updateSpellingUIWithMisspelledWord(
         WebString(misspelledWord));
 }
 
 void EditorClientImpl::showSpellingUI(bool show) {
-  if (m_webView->client())
+  // FIXME(jam): remove once chrome is updated.
+  if (m_webView->spellCheckClient())
+    m_webView->spellCheckClient()->showSpellingUI(show);
+  else if (m_webView->client())
     m_webView->client()->showSpellingUI(show);
 }
 
 bool EditorClientImpl::spellingUIIsShowing() {
+  // FIXME(jam): remove once chrome is updated.
+  if (m_webView->spellCheckClient())
+    return m_webView->spellCheckClient()->isShowingSpellingUI();
   if (m_webView->client())
     return m_webView->client()->isShowingSpellingUI();
   return false;

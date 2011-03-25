@@ -189,6 +189,7 @@ class WebViewClient : virtual public WebWidgetClient {
   virtual bool handleCurrentKeyboardEvent() { return false; }
 
   // Spellchecker --------------------------------------------------------
+  // FIXME(jam): remove once chromium is updated to use WebSpellCheckClient
 
   // The client should perform spell-checking on the given text.  If the
   // text contains a misspelled word, then upon return misspelledOffset
