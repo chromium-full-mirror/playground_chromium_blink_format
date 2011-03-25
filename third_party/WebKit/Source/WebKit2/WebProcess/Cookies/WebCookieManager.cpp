@@ -85,4 +85,16 @@ void WebCookieManager::dispatchCookiesDidChange() {
       Messages::WebCookieManagerProxy::CookiesDidChange(), 0);
 }
 
+void WebCookieManager::setHTTPCookieAcceptPolicy(
+    HTTPCookieAcceptPolicy policy) {
+  platformSetHTTPCookieAcceptPolicy(policy);
+}
+
+void WebCookieManager::getHTTPCookieAcceptPolicy(uint64_t callbackID) {
+  WebProcess::shared().connection()->send(
+      Messages::WebCookieManagerProxy::DidGetHTTPCookieAcceptPolicy(
+          platformGetHTTPCookieAcceptPolicy(), callbackID),
+      0);
+}
+
 }  // namespace WebKit

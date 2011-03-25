@@ -45,6 +45,8 @@ namespace WebKit {
 class WebContext;
 
 typedef GenericCallback<WKArrayRef> ArrayCallback;
+typedef GenericCallback<WKHTTPCookieAcceptPolicy, HTTPCookieAcceptPolicy>
+    HTTPCookieAcceptPolicyCallback;
 
 class WebCookieManagerProxy : public APIObject {
  public:
@@ -62,6 +64,9 @@ class WebCookieManagerProxy : public APIObject {
   void deleteCookiesForHostname(const String& hostname);
   void deleteAllCookies();
 
+  void setHTTPCookieAcceptPolicy(HTTPCookieAcceptPolicy);
+  void getHTTPCookieAcceptPolicy(PassRefPtr<HTTPCookieAcceptPolicyCallback>);
+
   void startObservingCookieChanges();
   void stopObservingCookieChanges();
 
@@ -75,6 +80,7 @@ class WebCookieManagerProxy : public APIObject {
   virtual Type type() const { return APIType; }
 
   void didGetHostnamesWithCookies(const Vector<String>&, uint64_t callbackID);
+  void didGetHTTPCookieAcceptPolicy(uint32_t policy, uint64_t callbackID);
 
   void cookiesDidChange();
 
@@ -82,8 +88,14 @@ class WebCookieManagerProxy : public APIObject {
                                               CoreIPC::MessageID,
                                               CoreIPC::ArgumentDecoder*);
 
+#if PLATFORM(MAC)
+  void persistHTTPCookieAcceptPolicy(HTTPCookieAcceptPolicy);
+#endif
+
   WebContext* m_webContext;
   HashMap<uint64_t, RefPtr<ArrayCallback>> m_arrayCallbacks;
+  HashMap<uint64_t, RefPtr<HTTPCookieAcceptPolicyCallback>>
+      m_httpCookieAcceptPolicyCallbacks;
 
   WebCookieManagerProxyClient m_client;
 };
