@@ -2460,7 +2460,6 @@ void FrameView::forceLayoutForPagination(
       root->setLogicalWidth(flooredPageLogicalWidth);
       root->setNeedsLayoutAndPrefWidthsRecalc();
       forceLayout();
-      root->clearLayoutOverflow();
       int docLogicalHeight = root->style()->isHorizontalWritingMode()
                                  ? root->docHeight()
                                  : root->docWidth();
@@ -2477,6 +2476,7 @@ void FrameView::forceLayoutForPagination(
                        flooredPageLogicalWidth, docLogicalHeight);
       if (!root->style()->isHorizontalWritingMode())
         overflow = overflow.transposedRect();
+      root->clearLayoutOverflow();
       root->addLayoutOverflow(
           overflow);  // This is how we clip in case we overflow again.
     }
