@@ -83,6 +83,7 @@ void WebProcessCreationParameters::encode(
   encoder->encode(cfURLCachePath);
   encoder->encode(cfURLCacheDiskCapacity);
   encoder->encode(cfURLCacheMemoryCapacity);
+  encoder->encode(initialHTTPCookieAcceptPolicy);
 #endif
 }
 
@@ -154,6 +155,8 @@ bool WebProcessCreationParameters::decode(
   if (!decoder->decode(parameters.cfURLCacheDiskCapacity))
     return false;
   if (!decoder->decode(parameters.cfURLCacheMemoryCapacity))
+    return false;
+  if (!decoder->decode(parameters.initialHTTPCookieAcceptPolicy))
     return false;
 #endif
 

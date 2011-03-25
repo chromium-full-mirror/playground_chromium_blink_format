@@ -50,6 +50,8 @@ class WebCookieManager {
 
   void dispatchCookiesDidChange();
 
+  void setHTTPCookieAcceptPolicy(HTTPCookieAcceptPolicy);
+
  private:
   WebCookieManager();
 
@@ -57,7 +59,6 @@ class WebCookieManager {
   void deleteCookiesForHostname(const String&);
   void deleteAllCookies();
 
-  void setHTTPCookieAcceptPolicy(HTTPCookieAcceptPolicy);
   void platformSetHTTPCookieAcceptPolicy(HTTPCookieAcceptPolicy);
   void getHTTPCookieAcceptPolicy(uint64_t callbackID);
   HTTPCookieAcceptPolicy platformGetHTTPCookieAcceptPolicy();

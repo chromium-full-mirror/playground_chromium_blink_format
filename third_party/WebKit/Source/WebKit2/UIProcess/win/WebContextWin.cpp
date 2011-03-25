@@ -77,6 +77,8 @@ void WebContext::platformInitializeWebProcess(
           CFBundleGetMainBundle(), kCFBundleIdentifierKey)));
 #endif  // USE(CFURLSTORAGESESSIONS)
 
+  parameters.initialHTTPCookieAcceptPolicy = m_initialHTTPCookieAcceptPolicy;
+
 #endif  // USE(CFNETWORK)
 }
 

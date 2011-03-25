@@ -130,7 +130,8 @@ WebContext::WebContext(ProcessModel processModel,
       m_resourceCacheManagerProxy(WebResourceCacheManagerProxy::create(this))
 #if PLATFORM(WIN)
       ,
-      m_shouldPaintNativeControls(true)
+      m_shouldPaintNativeControls(true),
+      m_initialHTTPCookieAcceptPolicy(HTTPCookieAcceptPolicyAlways)
 #endif
 {
 #ifndef NDEBUG

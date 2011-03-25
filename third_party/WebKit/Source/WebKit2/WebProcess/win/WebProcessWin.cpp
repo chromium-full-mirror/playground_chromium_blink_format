@@ -26,6 +26,7 @@
 #include "config.h"
 #include "WebProcess.h"
 
+#include "WebCookieManager.h"
 #include "WebProcessCreationParameters.h"
 #include <WebCore/FileSystem.h>
 #include <WebCore/MemoryCache.h>
@@ -136,6 +137,9 @@ void WebProcess::platformInitializeWebProcess(
                                 cacheDiskCapacity, cachePath.get()));
   CFURLCacheSetSharedURLCache(uiProcessCache.get());
 #endif
+
+  WebCookieManager::shared().setHTTPCookieAcceptPolicy(
+      parameters.initialHTTPCookieAcceptPolicy);
 }
 
 void WebProcess::platformTerminate() {}
