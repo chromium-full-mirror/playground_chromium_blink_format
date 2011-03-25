@@ -209,6 +209,8 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
 
   virtual ~HTMLTextFormControlElement();
 
+  virtual void insertedIntoDocument();
+
   // The derived class should return true if placeholder processing is needed.
   virtual bool supportsPlaceholder() const = 0;
   String strippedPlaceholder() const;
@@ -222,6 +224,8 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   void setSelectionRange(int start, int end);
   PassRefPtr<Range> selection() const;
 
+  virtual void dispatchFormControlChangeEvent();
+
   virtual int maxLength() const = 0;
   virtual String value() const = 0;
 
@@ -231,6 +235,9 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   void updatePlaceholderVisibility(bool);
 
   virtual void parseMappedAttribute(Attribute*);
+  virtual void setTextAsOfLastFormControlChangeEvent(String text) {
+    m_textAsOfLastFormControlChangeEvent = text;
+  }
 
  private:
   virtual void dispatchFocusEvent();
@@ -255,6 +262,8 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   virtual void handleBlurEvent() {}
 
   RenderTextControl* textRendererAfterUpdateLayout();
+
+  String m_textAsOfLastFormControlChangeEvent;
 };
 
 }  // namespace
