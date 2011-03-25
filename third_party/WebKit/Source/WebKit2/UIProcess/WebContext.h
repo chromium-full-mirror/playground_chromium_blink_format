@@ -165,6 +165,7 @@ class WebContext : public APIObject {
   WebGeolocationManagerProxy* geolocationManagerProxy() const {
     return m_geolocationManagerProxy.get();
   }
+  WebIconDatabase* iconDatabase() const { return m_iconDatabase.get(); }
   WebKeyValueStorageManagerProxy* keyValueStorageManagerProxy() const {
     return m_keyValueStorageManagerProxy.get();
   }
