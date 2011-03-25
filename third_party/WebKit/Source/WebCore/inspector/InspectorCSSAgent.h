@@ -74,8 +74,7 @@ class InspectorCSSAgent : public InspectorDOMAgent::DOMListener {
   void getComputedStyleForNode(ErrorString*,
                                int nodeId,
                                RefPtr<InspectorObject>* style);
-  void getAllStyleSheets(ErrorString*,
-                         RefPtr<InspectorArray>* styleSheetMetainfos);
+  void getAllStyles(ErrorString*, RefPtr<InspectorArray>* styles);
   void getStyleSheet(ErrorString*,
                      const String& styleSheetId,
                      RefPtr<InspectorObject>* result);
