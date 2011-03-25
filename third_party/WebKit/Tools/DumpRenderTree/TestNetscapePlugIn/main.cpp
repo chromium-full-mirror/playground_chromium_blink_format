@@ -830,7 +830,7 @@ NPError NPP_SetValue(NPP instance, NPNVariable variable, void* value) {
 #ifdef XP_UNIX
 extern "C" const char* NP_GetMIMEDescription(void) {
   return "application/x-webkit-test-netscape:testnetscape:test netscape "
-         "content";
+         "content;image/png:png:PNG image";
 }
 
 extern "C" NPError NP_GetValue(NPP instance,

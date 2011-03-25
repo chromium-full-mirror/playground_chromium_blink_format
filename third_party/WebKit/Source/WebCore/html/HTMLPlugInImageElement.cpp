@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008 Apple Inc. All rights reserved.
+ * Copyright (C) 2008, 2011 Apple Inc. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -25,6 +25,7 @@
 #include "FrameLoader.h"
 #include "FrameLoaderClient.h"
 #include "HTMLImageLoader.h"
+#include "HTMLNames.h"
 #include "Image.h"
 #include "Page.h"
 #include "RenderEmbeddedObject.h"
@@ -32,9 +33,11 @@
 
 namespace WebCore {
 
-HTMLPlugInImageElement::HTMLPlugInImageElement(const QualifiedName& tagName,
-                                               Document* document,
-                                               bool createdByParser)
+HTMLPlugInImageElement::HTMLPlugInImageElement(
+    const QualifiedName& tagName,
+    Document* document,
+    bool createdByParser,
+    PreferPlugInsForImagesOption preferPlugInsForImagesOption)
     : HTMLPlugInElement(tagName, document)
       // m_needsWidgetUpdate(!createdByParser) allows HTMLObjectElement to delay
       // widget updates until after all children are parsed.  For
@@ -42,7 +45,9 @@ HTMLPlugInImageElement::HTMLPlugInImageElement(const QualifiedName& tagName,
       // this delay is unnecessary, but it is simpler to make both classes share
       // the same codepath in this class.
       ,
-      m_needsWidgetUpdate(!createdByParser) {}
+      m_needsWidgetUpdate(!createdByParser),
+      m_shouldPreferPlugInsForImages(preferPlugInsForImagesOption ==
+                                     ShouldPreferPlugInsForImages) {}
 
 RenderEmbeddedObject* HTMLPlugInImageElement::renderEmbeddedObject() const {
   // HTMLObjectElement and HTMLEmbedElement may return arbitrary renderers
@@ -59,7 +64,8 @@ bool HTMLPlugInImageElement::isImageType() {
   if (Frame* frame = document()->frame()) {
     KURL completedURL = frame->loader()->completeURL(m_url);
     return frame->loader()->client()->objectContentType(
-               completedURL, m_serviceType) == ObjectContentImage;
+               completedURL, m_serviceType, shouldPreferPlugInsForImages()) ==
+           ObjectContentImage;
   }
 
   return Image::supportsType(m_serviceType);
@@ -102,7 +108,8 @@ bool HTMLPlugInImageElement::wouldLoadAsNetscapePlugin(
   if (!url.isEmpty())
     completedURL = frameLoader->completeURL(url);
 
-  if (frameLoader->client()->objectContentType(completedURL, serviceType) ==
+  if (frameLoader->client()->objectContentType(
+          completedURL, serviceType, shouldPreferPlugInsForImages()) ==
       ObjectContentNetscapePlugin)
     return true;
   return false;
