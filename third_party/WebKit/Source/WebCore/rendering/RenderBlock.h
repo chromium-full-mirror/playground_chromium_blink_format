@@ -420,7 +420,9 @@ class RenderBlock : public RenderBox {
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
   virtual bool hasLineIfEmpty() const;
-  bool layoutOnlyPositionedObjects();
+
+  bool simplifiedLayout();
+  void simplifiedNormalFlowLayout();
 
   void computeOverflow(int oldClientAfterEdge, bool recomputeFloats = false);
   virtual void addOverflowFromChildren();
@@ -692,7 +694,8 @@ class RenderBlock : public RenderBox {
                                    bool& previousLineBrokeCleanly,
                                    bool& hyphenated,
                                    EClear*,
-                                   FloatingObject* lastFloatFromPreviousLine);
+                                   FloatingObject* lastFloatFromPreviousLine,
+                                   Vector<RenderBox*>& positionedObjects);
   RootInlineBox* constructLine(unsigned runCount,
                                BidiRun* firstRun,
                                BidiRun* lastRun,
