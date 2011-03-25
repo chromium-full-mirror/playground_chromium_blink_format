@@ -45,7 +45,7 @@ using namespace HTMLNames;
 
 static Node* nextRenderedEditable(Node* node) {
   while ((node = node->nextLeafNode())) {
-    if (!node->isContentEditable())
+    if (!node->rendererIsEditable())
       continue;
     RenderObject* renderer = node->renderer();
     if (!renderer)
@@ -59,7 +59,7 @@ static Node* nextRenderedEditable(Node* node) {
 
 static Node* previousRenderedEditable(Node* node) {
   while ((node = node->previousLeafNode())) {
-    if (!node->isContentEditable())
+    if (!node->rendererIsEditable())
       continue;
     RenderObject* renderer = node->renderer();
     if (!renderer)
@@ -352,18 +352,18 @@ bool Position::atLastEditingPositionForNode() const {
 bool Position::atEditingBoundary() const {
   Position nextPosition = downstream(CanCrossEditingBoundary);
   if (atFirstEditingPositionForNode() && nextPosition.isNotNull() &&
-      !nextPosition.deprecatedNode()->isContentEditable())
+      !nextPosition.deprecatedNode()->rendererIsEditable())
     return true;
 
   Position prevPosition = upstream(CanCrossEditingBoundary);
   if (atLastEditingPositionForNode() && prevPosition.isNotNull() &&
-      !prevPosition.deprecatedNode()->isContentEditable())
+      !prevPosition.deprecatedNode()->rendererIsEditable())
     return true;
 
   return nextPosition.isNotNull() &&
-         !nextPosition.deprecatedNode()->isContentEditable() &&
+         !nextPosition.deprecatedNode()->rendererIsEditable() &&
          prevPosition.isNotNull() &&
-         !prevPosition.deprecatedNode()->isContentEditable();
+         !prevPosition.deprecatedNode()->rendererIsEditable();
 }
 
 Node* Position::parentEditingBoundary() const {
@@ -376,8 +376,8 @@ Node* Position::parentEditingBoundary() const {
 
   Node* boundary = m_anchorNode.get();
   while (boundary != documentElement && boundary->parentNode() &&
-         m_anchorNode->isContentEditable() ==
-             boundary->parentNode()->isContentEditable())
+         m_anchorNode->rendererIsEditable() ==
+             boundary->parentNode()->rendererIsEditable())
     boundary = boundary->parentNode();
 
   return boundary;
@@ -541,7 +541,7 @@ Position Position::upstream(EditingBoundaryCrossingRule rule) const {
           ? Position(m_anchorNode, caretMaxOffset(m_anchorNode.get()))
           : *this;
   PositionIterator currentPos = lastVisible;
-  bool startEditable = startNode->isContentEditable();
+  bool startEditable = startNode->rendererIsEditable();
   Node* lastNode = startNode;
   bool boundaryCrossed = false;
   for (; !currentPos.atStart(); currentPos.decrement()) {
@@ -549,10 +549,10 @@ Position Position::upstream(EditingBoundaryCrossingRule rule) const {
 
     // Don't check for an editability change if we haven't moved to a different
     // node,
-    // to avoid the expense of computing isContentEditable().
+    // to avoid the expense of computing rendererIsEditable().
     if (currentNode != lastNode) {
       // Don't change editability.
-      bool currentEditable = currentNode->isContentEditable();
+      bool currentEditable = currentNode->rendererIsEditable();
       if (startEditable != currentEditable) {
         if (rule == CannotCrossEditingBoundary)
           break;
@@ -687,7 +687,7 @@ Position Position::downstream(EditingBoundaryCrossingRule rule) const {
           ? Position(m_anchorNode, caretMaxOffset(m_anchorNode.get()))
           : *this;
   PositionIterator currentPos = lastVisible;
-  bool startEditable = startNode->isContentEditable();
+  bool startEditable = startNode->rendererIsEditable();
   Node* lastNode = startNode;
   bool boundaryCrossed = false;
   for (; !currentPos.atEnd(); currentPos.increment()) {
@@ -695,10 +695,10 @@ Position Position::downstream(EditingBoundaryCrossingRule rule) const {
 
     // Don't check for an editability change if we haven't moved to a different
     // node,
-    // to avoid the expense of computing isContentEditable().
+    // to avoid the expense of computing rendererIsEditable().
     if (currentNode != lastNode) {
       // Don't change editability.
-      bool currentEditable = currentNode->isContentEditable();
+      bool currentEditable = currentNode->rendererIsEditable();
       if (startEditable != currentEditable) {
         if (rule == CannotCrossEditingBoundary)
           break;
@@ -857,12 +857,12 @@ bool Position::isCandidate() const {
       if (!Position::hasRenderedNonAnonymousDescendantsWithHeight(renderer))
         return atFirstEditingPositionForNode() &&
                !Position::nodeIsUserSelectNone(deprecatedNode());
-      return m_anchorNode->isContentEditable() &&
+      return m_anchorNode->rendererIsEditable() &&
              !Position::nodeIsUserSelectNone(deprecatedNode()) &&
              atEditingBoundary();
     }
   } else
-    return m_anchorNode->isContentEditable() &&
+    return m_anchorNode->rendererIsEditable() &&
            !Position::nodeIsUserSelectNone(deprecatedNode()) &&
            atEditingBoundary();
 

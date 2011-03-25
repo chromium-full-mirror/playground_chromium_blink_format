@@ -380,7 +380,7 @@ DragOperation DragController::operationForLoad(DragData* dragData) {
   Document* doc =
       m_page->mainFrame()->documentAtPoint(dragData->clientPosition());
   if (doc && (m_didInitiateDrag || doc->isPluginDocument() ||
-              doc->isContentEditable()))
+              doc->rendererIsEditable()))
     return DragOperationNone;
   return dragOperation(dragData);
 }
@@ -571,7 +571,7 @@ bool DragController::canProcessDrag(DragData* dragData) {
   if (dragData->containsFiles() && asFileInput(result.innerNonSharedNode()))
     return true;
 
-  if (!result.innerNonSharedNode()->isContentEditable())
+  if (!result.innerNonSharedNode()->rendererIsEditable())
     return false;
 
   if (m_didInitiateDrag && m_documentUnderMouse == m_dragInitiator &&

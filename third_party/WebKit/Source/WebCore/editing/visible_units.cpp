@@ -535,10 +535,10 @@ bool isEndOfLine(const VisiblePosition& p) {
 
 // The first leaf before node that has the same editability as node.
 static Node* previousLeafWithSameEditability(Node* node) {
-  bool editable = node->isContentEditable();
+  bool editable = node->rendererIsEditable();
   Node* n = node->previousLeafNode();
   while (n) {
-    if (editable == n->isContentEditable())
+    if (editable == n->rendererIsEditable())
       return n;
     n = n->previousLeafNode();
   }
@@ -634,7 +634,7 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
   // line.
   // Move to the start of the content in this block, which effectively moves us
   // to the start of the line we're on.
-  Element* rootElement = node->isContentEditable()
+  Element* rootElement = node->rendererIsEditable()
                              ? node->rootEditableElement()
                              : node->document()->documentElement();
   if (!rootElement)
@@ -643,13 +643,13 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
 }
 
 static Node* nextLeafWithSameEditability(Node* node, int offset) {
-  bool editable = node->isContentEditable();
+  bool editable = node->rendererIsEditable();
   ASSERT(offset >= 0);
   Node* child = node->childNode(offset);
   Node* n =
       child ? child->nextLeafNode() : node->lastDescendant()->nextLeafNode();
   while (n) {
-    if (editable == n->isContentEditable())
+    if (editable == n->rendererIsEditable())
       return n;
     n = n->nextLeafNode();
   }
@@ -660,10 +660,10 @@ static Node* nextLeafWithSameEditability(Node* node) {
   if (!node)
     return 0;
 
-  bool editable = node->isContentEditable();
+  bool editable = node->rendererIsEditable();
   Node* n = node->nextLeafNode();
   while (n) {
-    if (editable == n->isContentEditable())
+    if (editable == n->rendererIsEditable())
       return n;
     n = n->nextLeafNode();
   }
@@ -746,7 +746,7 @@ VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
   // Could not find a next line. This means we must already be on the last line.
   // Move to the end of the content in this block, which effectively moves us
   // to the end of the line we're on.
-  Element* rootElement = node->isContentEditable()
+  Element* rootElement = node->rendererIsEditable()
                              ? node->rootEditableElement()
                              : node->document()->documentElement();
   if (!rootElement)
@@ -842,10 +842,10 @@ VisiblePosition startOfParagraph(
   Node* n = startNode;
   while (n) {
     if (boundaryCrossingRule == CannotCrossEditingBoundary &&
-        n->isContentEditable() != startNode->isContentEditable())
+        n->rendererIsEditable() != startNode->rendererIsEditable())
       break;
     if (boundaryCrossingRule == CanSkipOverEditingBoundary) {
-      while (n && n->isContentEditable() != startNode->isContentEditable())
+      while (n && n->rendererIsEditable() != startNode->rendererIsEditable())
         n = n->traversePreviousNodePostOrder(startBlock);
       if (!n || !n->isDescendantOf(highestRoot))
         break;
@@ -919,10 +919,10 @@ VisiblePosition endOfParagraph(
   Node* n = startNode;
   while (n) {
     if (boundaryCrossingRule == CannotCrossEditingBoundary &&
-        n->isContentEditable() != startNode->isContentEditable())
+        n->rendererIsEditable() != startNode->rendererIsEditable())
       break;
     if (boundaryCrossingRule == CanSkipOverEditingBoundary) {
-      while (n && n->isContentEditable() != startNode->isContentEditable())
+      while (n && n->rendererIsEditable() != startNode->rendererIsEditable())
         n = n->traverseNextNode(stayInsideBlock);
       if (!n || !n->isDescendantOf(highestRoot))
         break;

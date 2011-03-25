@@ -72,7 +72,7 @@ static unsigned parsePortFromStringPosition(const String& value,
 }
 
 bool HTMLAnchorElement::supportsFocus() const {
-  if (isContentEditable())
+  if (rendererIsEditable())
     return HTMLElement::supportsFocus();
   // If not a link we should still be able to focus the element if it has
   // tabIndex.
@@ -157,7 +157,7 @@ void HTMLAnchorElement::defaultEventHandler(Event* event) {
       return;
     }
 
-    if (isContentEditable()) {
+    if (rendererIsEditable()) {
       // This keeps track of the editable block that the selection was in (if it
       // was in one) just before the link was clicked
       // for the LiveWhenNotFocused editable link behavior
@@ -183,7 +183,7 @@ void HTMLAnchorElement::defaultEventHandler(Event* event) {
 }
 
 void HTMLAnchorElement::setActive(bool down, bool pause) {
-  if (isContentEditable()) {
+  if (rendererIsEditable()) {
     EditableLinkBehavior editableLinkBehavior = EditableLinkDefaultBehavior;
     if (Settings* settings = document()->settings())
       editableLinkBehavior = settings->editableLinkBehavior();
@@ -256,7 +256,7 @@ bool HTMLAnchorElement::canStartSelection() const {
   // FIXME: We probably want this same behavior in SVGAElement too
   if (!isLink())
     return HTMLElement::canStartSelection();
-  return isContentEditable();
+  return rendererIsEditable();
 }
 
 bool HTMLAnchorElement::draggable() const {
@@ -488,7 +488,7 @@ HTMLAnchorElement::EventType HTMLAnchorElement::eventType(Event* event) {
 }
 
 bool HTMLAnchorElement::treatLinkAsLiveForEventType(EventType eventType) const {
-  if (!isContentEditable())
+  if (!rendererIsEditable())
     return true;
 
   Settings* settings = document()->settings();

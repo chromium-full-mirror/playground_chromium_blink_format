@@ -138,9 +138,9 @@ void IndentOutdentCommand::outdentParagraph() {
   Node* enclosingNode = enclosingNodeOfType(
       visibleStartOfParagraph.deepEquivalent(), &isListOrIndentBlockquote);
   if (!enclosingNode ||
-      !enclosingNode->parentNode()->isContentEditable())  // We can't outdent if
-                                                          // there is no place
-                                                          // to go!
+      !enclosingNode->parentNode()->rendererIsEditable())  // We can't outdent
+                                                           // if there is no
+                                                           // place to go!
     return;
 
   // Use InsertListCommand to remove the selection from the list
@@ -184,11 +184,11 @@ void IndentOutdentCommand::outdentParagraph() {
       if (ContainerNode* splitPointParent = splitPoint->parentNode()) {
         if (splitPointParent->hasTagName(blockquoteTag) &&
             !splitPoint->hasTagName(blockquoteTag) &&
-            splitPointParent->parentNode()->isContentEditable())  // We can't
-                                                                  // outdent if
-                                                                  // there is no
-                                                                  // place to
-                                                                  // go!
+            splitPointParent->parentNode()->rendererIsEditable())  // We can't
+                                                                   // outdent if
+                                                                   // there is
+                                                                   // no place
+                                                                   // to go!
           splitElement(static_cast<Element*>(splitPointParent), splitPoint);
       }
     }

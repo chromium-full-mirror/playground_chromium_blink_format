@@ -297,7 +297,7 @@ static int verticalScrollDistance(Frame* frame) {
   if (!style)
     return 0;
   if (!(style->overflowY() == OSCROLL || style->overflowY() == OAUTO ||
-        focusedNode->isContentEditable()))
+        focusedNode->rendererIsEditable()))
     return 0;
   int height = std::min<int>(toRenderBox(renderer)->clientHeight(),
                              frame->view()->visibleHeight());

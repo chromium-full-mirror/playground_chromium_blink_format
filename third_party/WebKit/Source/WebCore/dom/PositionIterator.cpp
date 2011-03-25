@@ -176,7 +176,7 @@ bool PositionIterator::isCandidate() const {
         m_anchorNode->hasTagName(bodyTag)) {
       if (!Position::hasRenderedNonAnonymousDescendantsWithHeight(renderer))
         return atStartOfNode() && !Position::nodeIsUserSelectNone(m_anchorNode);
-      return m_anchorNode->isContentEditable() &&
+      return m_anchorNode->rendererIsEditable() &&
              !Position::nodeIsUserSelectNone(m_anchorNode) &&
              Position(*this).atEditingBoundary();
     }

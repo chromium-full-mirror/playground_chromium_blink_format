@@ -519,7 +519,7 @@ bool HitTestResult::isContentEditable() const {
     return static_cast<HTMLInputElement*>(m_innerNonSharedNode.get())
         ->isTextField();
 
-  return m_innerNonSharedNode->isContentEditable();
+  return m_innerNonSharedNode->rendererIsEditable();
 }
 
 bool HitTestResult::addNodeToRectBasedTestResult(Node* node,

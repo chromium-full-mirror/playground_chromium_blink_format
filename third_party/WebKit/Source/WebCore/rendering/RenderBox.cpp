@@ -653,7 +653,7 @@ bool RenderBox::canBeScrolledAndHasScrollableArea() const {
 
 bool RenderBox::canBeProgramaticallyScrolled(bool) const {
   return (hasOverflowClip() &&
-          (scrollsOverflow() || (node() && node()->isContentEditable()))) ||
+          (scrollsOverflow() || (node() && node()->rendererIsEditable()))) ||
          (node() && node()->isDocumentNode());
 }
 

@@ -64,7 +64,7 @@ DeleteButtonController::DeleteButtonController(Frame* frame)
 
 static bool isDeletableElement(const Node* node) {
   if (!node || !node->isHTMLElement() || !node->inDocument() ||
-      !node->isContentEditable())
+      !node->rendererIsEditable())
     return false;
 
   // In general we want to only draw the UI around object of a certain area, but
@@ -170,7 +170,7 @@ static HTMLElement* enclosingDeletableElement(
 
   // The enclosingNodeOfType function only works on nodes that are editable
   // (which is strange, given its name).
-  if (!container->isContentEditable())
+  if (!container->rendererIsEditable())
     return 0;
 
   Node* element =

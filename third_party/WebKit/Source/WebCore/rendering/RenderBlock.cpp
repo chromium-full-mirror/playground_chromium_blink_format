@@ -4856,7 +4856,7 @@ static VisiblePosition positionForPointRespectingEditingBoundaries(
   // If we can't find an ancestor to check editability on, or editability is
   // unchanged, we recur like normal
   if (!ancestor ||
-      ancestor->node()->isContentEditable() == childNode->isContentEditable())
+      ancestor->node()->rendererIsEditable() == childNode->rendererIsEditable())
     return child->positionForPoint(pointInChildCoordinates);
 
   // Otherwise return before or after the child, depending on if the click was
@@ -6009,7 +6009,7 @@ bool RenderBlock::hasLineIfEmpty() const {
   if (!node())
     return false;
 
-  if (node()->isContentEditable() && node()->rootEditableElement() == node())
+  if (node()->rendererIsEditable() && node()->rootEditableElement() == node())
     return true;
 
   if (node()->isShadowRoot() && (node()->shadowHost()->hasTagName(inputTag)))

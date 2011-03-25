@@ -49,7 +49,7 @@ void SplitTextNodeContainingElementCommand::doApply() {
 
   Element* parent = m_text->parentElement();
   if (!parent || !parent->parentElement() ||
-      !parent->parentElement()->isContentEditable())
+      !parent->parentElement()->rendererIsEditable())
     return;
 
   RenderObject* parentRenderer = parent->renderer();

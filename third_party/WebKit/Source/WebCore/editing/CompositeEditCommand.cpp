@@ -1198,7 +1198,7 @@ bool CompositeEditCommand::breakOutOfEmptyListItem() {
   // node?
   if (!listNode ||
       (!listNode->hasTagName(ulTag) && !listNode->hasTagName(olTag)) ||
-      !listNode->isContentEditable() ||
+      !listNode->rendererIsEditable() ||
       listNode == emptyListItem->rootEditableElement())
     return false;
 

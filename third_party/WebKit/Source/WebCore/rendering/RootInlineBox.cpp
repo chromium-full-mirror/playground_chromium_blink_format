@@ -535,7 +535,7 @@ RenderBlock* RootInlineBox::block() const {
 
 static bool isEditableLeaf(InlineBox* leaf) {
   return leaf && leaf->renderer() && leaf->renderer()->node() &&
-         leaf->renderer()->node()->isContentEditable();
+         leaf->renderer()->node()->rendererIsEditable();
 }
 
 InlineBox* RootInlineBox::closestLeafChildForLogicalLeftPosition(
