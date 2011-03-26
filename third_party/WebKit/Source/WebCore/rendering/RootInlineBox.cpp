@@ -422,12 +422,6 @@ GapRects RootInlineBox::lineSelectionGap(
   return result;
 }
 
-void RootInlineBox::setHasSelectedChildren(bool b) {
-  if (m_hasSelectedChildren == b)
-    return;
-  m_hasSelectedChildren = b;
-}
-
 RenderObject::SelectionState RootInlineBox::selectionState() {
   // Walk over all of the selected boxes.
   RenderObject::SelectionState state = RenderObject::SelectionNone;

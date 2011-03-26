@@ -142,8 +142,12 @@ class RootInlineBox : public InlineFlowBox {
                            int,
                            int);
 
-  bool hasSelectedChildren() const { return m_hasSelectedChildren; }
-  void setHasSelectedChildren(bool);
+  bool hasSelectedChildren() const {
+    return m_hasSelectedChildrenOrCanHaveLeadingExpansion;
+  }
+  void setHasSelectedChildren(bool hasSelectedChildren) {
+    m_hasSelectedChildrenOrCanHaveLeadingExpansion = hasSelectedChildren;
+  }
 
   virtual RenderObject::SelectionState selectionState();
   InlineBox* firstSelectedBox();
