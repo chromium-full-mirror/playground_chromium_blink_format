@@ -47,7 +47,7 @@ PassRefPtr<WebGLLayerChromium> WebGLLayerChromium::create(
 WebGLLayerChromium::WebGLLayerChromium(GraphicsLayerChromium* owner)
     : CanvasLayerChromium(owner), m_context(0), m_textureUpdated(false) {}
 
-void WebGLLayerChromium::updateContentsIfDirty() {
+void WebGLLayerChromium::updateCompositorResources() {
   if (!m_contentsDirty)
     return;
 

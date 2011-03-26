@@ -61,6 +61,7 @@ LayerChromium::LayerChromium(GraphicsLayerChromium* owner)
     : m_owner(owner),
       m_contentsDirty(false),
       m_maskLayer(0),
+      m_ccLayerImpl(0),
       m_superlayer(0)
 #ifndef NDEBUG
       ,
@@ -79,7 +80,6 @@ LayerChromium::LayerChromium(GraphicsLayerChromium* owner)
       m_geometryFlipped(false),
       m_needsDisplayOnBoundsChange(false),
       m_doubleSided(true),
-      m_ccLayerImpl(CCLayerImpl::create(this)),
       m_replicaLayer(0) {
 }
 
@@ -93,7 +93,8 @@ LayerChromium::~LayerChromium() {
 }
 
 void LayerChromium::cleanupResources() {
-  m_ccLayerImpl->cleanupResources();
+  if (m_ccLayerImpl)
+    m_ccLayerImpl->cleanupResources();
 }
 
 void LayerChromium::setLayerRenderer(LayerRendererChromium* renderer) {
@@ -103,8 +104,7 @@ void LayerChromium::setLayerRenderer(LayerRendererChromium* renderer) {
     cleanupResources();
     setNeedsDisplay();
   }
-
-  m_ccLayerImpl->setLayerRenderer(renderer);
+  m_layerRenderer = renderer;
 }
 
 void LayerChromium::setNeedsCommit() {
@@ -231,7 +231,6 @@ LayerChromium* LayerChromium::superlayer() const {
 
 void LayerChromium::setName(const String& name) {
   m_name = name;
-  m_ccLayerImpl->setName(name);
 }
 
 void LayerChromium::setNeedsDisplay(const FloatRect& dirtyRect) {
@@ -274,6 +273,26 @@ void LayerChromium::toGLMatrix(float* flattened,
   flattened[13] = m.m42();
   flattened[14] = m.m43();
   flattened[15] = m.m44();
+}
+
+void LayerChromium::pushPropertiesTo(CCLayerImpl* layer) {
+  layer->setAnchorPoint(m_anchorPoint);
+  layer->setAnchorPointZ(m_anchorPointZ);
+  layer->setBounds(m_bounds);
+  layer->setDoubleSided(m_doubleSided);
+  layer->setLayerRenderer(m_layerRenderer.get());
+  layer->setMasksToBounds(m_masksToBounds);
+  layer->setName(m_name);
+  layer->setOpacity(m_opacity);
+  layer->setPosition(m_position);
+  layer->setPreserves3D(preserves3D());
+  layer->setSublayerTransform(m_sublayerTransform);
+  layer->setTransform(m_transform);
+
+  if (maskLayer())
+    maskLayer()->pushPropertiesTo(layer->maskLayer());
+  if (replicaLayer())
+    replicaLayer()->pushPropertiesTo(layer->replicaLayer());
 }
 
 GraphicsContext3D* LayerChromium::layerRendererContext() const {
@@ -326,7 +345,8 @@ void LayerChromium::dumpLayer(TextStream& ts, int indent) const {
   writeIndent(ts, indent);
   ts << layerTypeAsString() << "(" << m_name << ")\n";
   dumpLayerProperties(ts, indent + 2);
-  m_ccLayerImpl->dumpLayerProperties(ts, indent + 2);
+  if (m_ccLayerImpl)
+    m_ccLayerImpl->dumpLayerProperties(ts, indent + 2);
   if (m_replicaLayer) {
     writeIndent(ts, indent + 2);
     ts << "Replica:\n";
@@ -350,6 +370,19 @@ void LayerChromium::dumpLayerProperties(TextStream& ts, int indent) const {
   ts << "drawsContent: " << drawsContent() << "\n";
 }
 
+PassRefPtr<CCLayerImpl> LayerChromium::createCCLayerImpl() {
+  return CCLayerImpl::create(this);
+}
+
+void LayerChromium::createCCLayerImplIfNeeded() {
+  if (!m_ccLayerImpl)
+    m_ccLayerImpl = createCCLayerImpl();
+}
+
+CCLayerImpl* LayerChromium::ccLayerImpl() {
+  return m_ccLayerImpl.get();
+}
+
 // Begin calls that forward to the CCLayerImpl.
 // ==============================================
 // These exists just for debugging (via drawDebugBorder()).
@@ -358,21 +391,13 @@ void LayerChromium::setBorderColor(const Color& color) {
   setNeedsCommit();
 }
 
-Color LayerChromium::borderColor() const {
-  return m_ccLayerImpl->debugBorderColor();
-}
-
 void LayerChromium::setBorderWidth(float width) {
   m_ccLayerImpl->setDebugBorderWidth(width);
   setNeedsCommit();
 }
 
-float LayerChromium::borderWidth() const {
-  return m_ccLayerImpl->debugBorderWidth();
-}
-
 LayerRendererChromium* LayerChromium::layerRenderer() const {
-  return m_ccLayerImpl->layerRenderer();
+  return m_layerRenderer.get();
 }
 
 // ==============================================

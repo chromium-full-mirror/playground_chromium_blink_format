@@ -46,7 +46,7 @@ class Canvas2DLayerChromium : public CanvasLayerChromium {
                                                   GraphicsLayerChromium* owner);
   virtual ~Canvas2DLayerChromium();
   virtual bool drawsContent() const { return true; }
-  virtual void updateContentsIfDirty();
+  virtual void updateCompositorResources();
 
   void setTextureChanged();
   unsigned textureId() const;
@@ -55,8 +55,6 @@ class Canvas2DLayerChromium : public CanvasLayerChromium {
  private:
   explicit Canvas2DLayerChromium(DrawingBuffer*, GraphicsLayerChromium* owner);
   DrawingBuffer* m_drawingBuffer;
-
-  static unsigned m_shaderProgramId;
 };
 }
 #endif  // USE(ACCELERATED_COMPOSITING)
