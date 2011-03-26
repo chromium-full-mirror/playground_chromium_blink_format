@@ -559,11 +559,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void didSaveFrameToPageCache(uint64_t frameID);
   void didRestoreFrameFromPageCache(uint64_t frameID, uint64_t parentFrameID);
 
-  void didStartProvisionalLoadForFrame(
-      uint64_t frameID,
-      const String&,
-      bool loadingSubstituteDataForUnreachableURL,
-      CoreIPC::ArgumentDecoder*);
+  void didStartProvisionalLoadForFrame(uint64_t frameID,
+                                       const String& url,
+                                       const String& unreachableURL,
+                                       CoreIPC::ArgumentDecoder*);
   void didReceiveServerRedirectForProvisionalLoadForFrame(
       uint64_t frameID,
       const String&,

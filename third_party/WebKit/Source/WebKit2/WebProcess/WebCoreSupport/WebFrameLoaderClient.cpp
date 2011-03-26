@@ -437,7 +437,9 @@ void WebFrameLoaderClient::dispatchDidStartProvisionalLoad() {
   WebPage* webPage = m_frame->page();
   if (!webPage)
     return;
+
   webPage->findController().hideFindUI();
+  webPage->sandboxExtensionTracker().didStartProvisionalLoad(m_frame);
 
   DocumentLoader* provisionalLoader =
       m_frame->coreFrame()->loader()->provisionalDocumentLoader();
@@ -448,14 +450,11 @@ void WebFrameLoaderClient::dispatchDidStartProvisionalLoad() {
   webPage->injectedBundleLoaderClient().didStartProvisionalLoadForFrame(
       webPage, m_frame, userData);
 
-  bool loadingSubstituteDataForUnreachableURL =
-      !provisionalLoader->unreachableURL().isNull();
-
-  webPage->sandboxExtensionTracker().didStartProvisionalLoad(m_frame);
+  String unreachableURL = provisionalLoader->unreachableURL().string();
 
   // Notify the UIProcess.
   webPage->send(Messages::WebPageProxy::DidStartProvisionalLoadForFrame(
-      m_frame->frameID(), url, loadingSubstituteDataForUnreachableURL,
+      m_frame->frameID(), url, unreachableURL,
       InjectedBundleUserMessageEncoder(userData.get())));
 }
 
