@@ -203,7 +203,7 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   }
 
   String serverRedirectSourceForHistory() const {
-    return urlForHistory() == url() ? String() : urlForHistory();
+    return urlForHistory() == url() ? String() : urlForHistory().string();
   }  // null if no server redirect occurred.
   String serverRedirectDestinationForHistory() const { return url(); }
 

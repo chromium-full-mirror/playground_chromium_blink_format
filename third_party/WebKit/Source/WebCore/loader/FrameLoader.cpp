@@ -1557,7 +1557,7 @@ void FrameLoader::load(const ResourceRequest& request,
   if (lockHistory && m_documentLoader)
     loader->setClientRedirectSourceForHistory(
         m_documentLoader->didCreateGlobalHistoryEntry()
-            ? m_documentLoader->urlForHistory()
+            ? m_documentLoader->urlForHistory().string()
             : m_documentLoader->clientRedirectSourceForHistory());
   load(loader.get());
 }
@@ -1592,7 +1592,7 @@ void FrameLoader::loadWithNavigationAction(const ResourceRequest& request,
   if (lockHistory && m_documentLoader)
     loader->setClientRedirectSourceForHistory(
         m_documentLoader->didCreateGlobalHistoryEntry()
-            ? m_documentLoader->urlForHistory()
+            ? m_documentLoader->urlForHistory().string()
             : m_documentLoader->clientRedirectSourceForHistory());
 
   loader->setTriggeringAction(action);
