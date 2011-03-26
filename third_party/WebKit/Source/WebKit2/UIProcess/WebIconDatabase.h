@@ -44,6 +44,7 @@ class MessageID;
 
 namespace WebCore {
 class IconDatabase;
+class Image;
 }
 
 namespace WebKit {
@@ -60,6 +61,7 @@ class WebIconDatabase : public APIObject, public WebCore::IconDatabaseClient {
   void invalidate();
   void clearContext() { m_webContext = 0; }
   void setDatabasePath(const String&);
+  void enableDatabaseCleanup();
 
   void retainIconForPageURL(const String&);
   void releaseIconForPageURL(const String&);
@@ -72,6 +74,8 @@ class WebIconDatabase : public APIObject, public WebCore::IconDatabaseClient {
   void synchronousLoadDecisionForIconURL(const String&, int&) const;
 
   void getLoadDecisionForIconURL(const String&, uint64_t callbackID);
+
+  WebCore::Image* imageForPageURL(const String&);
 
   // WebCore::IconDatabaseClient
   virtual bool performImport();
@@ -107,6 +111,7 @@ class WebIconDatabase : public APIObject, public WebCore::IconDatabaseClient {
 
   OwnPtr<WebCore::IconDatabase> m_iconDatabaseImpl;
   bool m_urlImportCompleted;
+  bool m_databaseCleanupDisabled;
   HashMap<uint64_t, String> m_pendingLoadDecisionURLMap;
 };
 
