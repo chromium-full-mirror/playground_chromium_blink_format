@@ -52,6 +52,9 @@ WebProcessConnection::WebProcessConnection(
       connectionIdentifier, this, RunLoop::main());
   m_npRemoteObjectMap = NPRemoteObjectMap::create(m_connection.get());
 
+  m_connection
+      ->setOnlySendMessagesAsDispatchWhenWaitingForSyncReplyWhenProcessingSuchAMessage(
+          true);
   m_connection->open();
 }
 
