@@ -195,7 +195,8 @@ void PluginProxy::geometryDidChange(const IntRect& frameRect,
     m_connection->connection()->send(
         Messages::PluginControllerProxy::GeometryDidChange(
             frameRect, clipRect, pluginBackingStoreHandle),
-        m_pluginInstanceID);
+        m_pluginInstanceID,
+        CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply);
     return;
   }
 
@@ -221,7 +222,7 @@ void PluginProxy::geometryDidChange(const IntRect& frameRect,
 
     // Create a handle to the plug-in backing store so we can send it over.
     if (!m_pluginBackingStore->createHandle(pluginBackingStoreHandle)) {
-      m_pluginBackingStore.clear();
+      m_pluginBackingStore = nullptr;
       return;
     }
 
@@ -231,7 +232,7 @@ void PluginProxy::geometryDidChange(const IntRect& frameRect,
   m_connection->connection()->send(
       Messages::PluginControllerProxy::GeometryDidChange(
           frameRect, clipRect, pluginBackingStoreHandle),
-      m_pluginInstanceID);
+      m_pluginInstanceID, CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply);
 }
 
 void PluginProxy::frameDidFinishLoading(uint64_t requestID) {
