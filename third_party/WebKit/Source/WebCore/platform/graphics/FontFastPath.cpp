@@ -107,7 +107,6 @@ GlyphData Font::glyphDataForCharacter(UChar32 c,
 
               // Shouldn't be possible to even reach this point.
               ASSERT_NOT_REACHED();
-              return data;
             }
           } else {
             if (m_fontDescription.textOrientation() ==
@@ -155,8 +154,8 @@ GlyphData Font::glyphDataForCharacter(UChar32 c,
 
             // Shouldn't be possible to even reach this point.
             ASSERT_NOT_REACHED();
-            return data;
           }
+          return data;
         }
 
         if (node->isSystemFallback())
