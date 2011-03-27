@@ -59,7 +59,7 @@ class ResourceResponse;
 enum CacheStoragePolicy {
   StorageAllowed,
   StorageAllowedInMemoryOnly,
-  StorageNotAllowed,
+  StorageNotAllowed
 };
 
 class ResourceHandleClient {

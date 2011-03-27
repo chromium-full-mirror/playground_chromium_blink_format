@@ -59,11 +59,11 @@ class ImageFrame {
     // If you change the numeric values of these, make sure you audit
     // all users, as some users may cast raw values to/from these
     // constants.
-    DisposeNotSpecified,       // Leave frame in framebuffer
-    DisposeKeep,               // Leave frame in framebuffer
-    DisposeOverwriteBgcolor,   // Clear frame to transparent
-    DisposeOverwritePrevious,  // Clear frame to previous framebuffer
-                               // contents
+    DisposeNotSpecified,      // Leave frame in framebuffer
+    DisposeKeep,              // Leave frame in framebuffer
+    DisposeOverwriteBgcolor,  // Clear frame to transparent
+    DisposeOverwritePrevious  // Clear frame to previous framebuffer
+                              // contents
   };
 #if USE(SKIA) || PLATFORM(QT)
   typedef uint32_t PixelData;

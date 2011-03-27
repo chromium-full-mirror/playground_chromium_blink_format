@@ -168,7 +168,7 @@ class BitmapImage : public Image {
     Uncertain,  // We have a repetition count, but it might be wrong (some GIFs
                 // have a count after the image data, and will report "loop
                 // once" until all data has been decoded).
-    Certain,    // The repetition count is known to be correct.
+    Certain     // The repetition count is known to be correct.
   };
 
   BitmapImage(NativeImagePtr, ImageObserver* = 0);

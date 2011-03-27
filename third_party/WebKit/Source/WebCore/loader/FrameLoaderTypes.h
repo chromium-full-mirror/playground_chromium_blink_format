@@ -39,11 +39,7 @@ enum FrameState {
   FrameStateComplete
 };
 
-enum PolicyAction {
-  PolicyUse,
-  PolicyDownload,
-  PolicyIgnore,
-};
+enum PolicyAction { PolicyUse, PolicyDownload, PolicyIgnore };
 
 // NOTE: Keep in sync with WebKit/mac/WebView/WebFramePrivate.h and
 // WebKit/win/Interfaces/IWebFramePrivate.idl
