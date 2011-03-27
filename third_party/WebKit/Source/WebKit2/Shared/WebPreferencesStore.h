@@ -108,9 +108,9 @@ namespace WebKit {
                                                      Bool, bool, false)         \
                                       macro(FullScreenEnabled,                  \
                                             fullScreenEnabled, Bool, bool,      \
-                                            false) macro(WebSecurityEnabled,    \
-                                                         webSecurityEnabled,    \
-                                                         Bool, bool, true)      \
+                                            true) macro(WebSecurityEnabled,     \
+                                                        webSecurityEnabled,     \
+                                                        Bool, bool, true)       \
                                           macro(                                \
                                               AllowUniversalAccessFromFileURLs, \
                                               allowUniversalAccessFromFileURLs, \
