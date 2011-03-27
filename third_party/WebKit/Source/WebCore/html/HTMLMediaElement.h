@@ -186,7 +186,7 @@ class HTMLMediaElement : public HTMLElement,
     return !m_player || m_player->hasSingleSecurityOrigin();
   }
 
-  bool isFullscreen() const { return m_isFullscreen; }
+  bool isFullscreen() const;
   void enterFullscreen();
   void exitFullscreen();
 
