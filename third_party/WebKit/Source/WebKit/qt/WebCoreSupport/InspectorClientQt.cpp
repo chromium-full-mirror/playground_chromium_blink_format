@@ -145,8 +145,9 @@ class InspectorFrontendSettingsQt
     QVariant valueToStore = settingToVariant(value);
     QString settingKey(settingStoragePrefix + QString(name));
     qsettings.setValue(settingKey, valueToStore);
-    qsettings.setValue(settingKey + settingStorageTypeSuffix,
-                       QVariant::typeToName(valueToStore.type()));
+    qsettings.setValue(
+        settingKey + settingStorageTypeSuffix,
+        QLatin1String(QVariant::typeToName(valueToStore.type())));
 #endif  // QT_NO_SETTINGS
   }
 
@@ -219,7 +220,7 @@ void InspectorClientQt::openInspectorFrontend(
   inspectorUrl = inspector->property("_q_inspectorUrl").toUrl();
 #endif
   if (!inspectorUrl.isValid())
-    inspectorUrl = QUrl("qrc:/webkit/inspector/inspector.html");
+    inspectorUrl = QUrl(QLatin1String("qrc:/webkit/inspector/inspector.html"));
 
 #ifndef QT_NO_PROPERTIES
   QVariant inspectorJavaScriptWindowObjects =

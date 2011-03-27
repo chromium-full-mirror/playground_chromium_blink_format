@@ -542,7 +542,7 @@ QString DumpRenderTreeSupportQt::markerTextForListItem(
 }
 
 static QString convertToPropertyName(const QString& name) {
-  QStringList parts = name.split('-');
+  QStringList parts = name.split(QLatin1Char('-'));
   QString camelCaseName;
   for (int j = 0; j < parts.count(); ++j) {
     QString part = parts.at(j);
@@ -649,11 +649,11 @@ void DumpRenderTreeSupportQt::setEditingBehavior(
     const QString& editingBehavior) {
   WebCore::EditingBehaviorType coreEditingBehavior;
 
-  if (editingBehavior == "win")
+  if (editingBehavior == QLatin1String("win"))
     coreEditingBehavior = EditingWindowsBehavior;
-  else if (editingBehavior == "mac")
+  else if (editingBehavior == QLatin1String("mac"))
     coreEditingBehavior = EditingMacBehavior;
-  else if (editingBehavior == "unix")
+  else if (editingBehavior == QLatin1String("unix"))
     coreEditingBehavior = EditingUnixBehavior;
   else {
     ASSERT_NOT_REACHED();
@@ -953,10 +953,10 @@ void DumpRenderTreeSupportQt::simulateDesktopNotificationClick(
 
 QString DumpRenderTreeSupportQt::plainText(const QVariant& range) {
   QMap<QString, QVariant> map = range.toMap();
-  QVariant startContainer = map.value("startContainer");
+  QVariant startContainer = map.value(QLatin1String("startContainer"));
   map = startContainer.toMap();
 
-  return map.value("innerText").toString();
+  return map.value(QLatin1String("innerText")).toString();
 }
 
 QVariantList DumpRenderTreeSupportQt::nodesFromRect(const QWebElement& document,
