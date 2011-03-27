@@ -53,6 +53,18 @@ class SelectData : public QWebSelectData {
     return d ? d->itemIsSelected(idx) : false;
   }
   virtual bool multiple() const;
+  virtual QColor backgroundColor() const {
+    return d ? QColor(d->menuStyle().backgroundColor()) : QColor();
+  }
+  virtual QColor foregroundColor() const {
+    return d ? QColor(d->menuStyle().foregroundColor()) : QColor();
+  }
+  virtual QColor itemBackgroundColor(int idx) const {
+    return d ? QColor(d->itemStyle(idx).backgroundColor()) : QColor();
+  }
+  virtual QColor itemForegroundColor(int idx) const {
+    return d ? QColor(d->itemStyle(idx).foregroundColor()) : QColor();
+  }
 
  private:
   WebCore::PopupMenuClient*& d;
