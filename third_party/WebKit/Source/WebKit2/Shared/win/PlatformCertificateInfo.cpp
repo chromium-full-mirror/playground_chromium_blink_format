@@ -76,7 +76,6 @@ PlatformCertificateInfo::PlatformCertificateInfo(
 
 PlatformCertificateInfo::PlatformCertificateInfo(
     PCCERT_CONTEXT certificateContext) {
-  ASSERT(certificateContext);
   if (!certificateContext)
     return;
 
