@@ -40,7 +40,9 @@ class BooleanConstructor : public InternalFunction {
   virtual CallType getCallData(CallData&);
 };
 
-JSObject* constructBooleanFromImmediateBoolean(ExecState*, JSValue);
+JSObject* constructBooleanFromImmediateBoolean(ExecState*,
+                                               JSGlobalObject*,
+                                               JSValue);
 JSObject* constructBoolean(ExecState*, const ArgList&);
 
 }  // namespace JSC

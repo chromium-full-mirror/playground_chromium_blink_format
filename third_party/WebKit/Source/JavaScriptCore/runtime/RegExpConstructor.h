@@ -115,7 +115,7 @@ class RegExpConstructor : public InternalFunction {
 
 RegExpConstructor* asRegExpConstructor(JSValue);
 
-JSObject* constructRegExp(ExecState*, const ArgList&);
+JSObject* constructRegExp(ExecState*, JSGlobalObject*, const ArgList&);
 
 inline RegExpConstructor* asRegExpConstructor(JSValue value) {
   ASSERT(asObject(value)->inherits(&RegExpConstructor::s_info));

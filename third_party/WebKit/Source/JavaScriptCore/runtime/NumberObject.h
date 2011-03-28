@@ -43,7 +43,7 @@ class NumberObject : public JSWrapperObject {
   virtual JSValue getJSNumber();
 };
 
-NumberObject* constructNumber(ExecState*, JSValue);
+NumberObject* constructNumber(ExecState*, JSGlobalObject*, JSValue);
 
 }  // namespace JSC
 

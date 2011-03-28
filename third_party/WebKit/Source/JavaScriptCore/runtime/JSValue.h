@@ -38,6 +38,7 @@ class ExecState;
 class Identifier;
 class JSCell;
 class JSGlobalData;
+class JSGlobalObject;
 class JSImmediate;
 class JSObject;
 class JSString;
@@ -192,6 +193,7 @@ class JSValue {
   UString toString(ExecState*) const;
   UString toPrimitiveString(ExecState*) const;
   JSObject* toObject(ExecState*) const;
+  JSObject* toObject(ExecState*, JSGlobalObject*) const;
 
   // Integer conversions.
   double toInteger(ExecState*) const;
@@ -260,7 +262,7 @@ class JSValue {
   JSValue(HashTableDeletedValueTag);
 
   inline const JSValue asValue() const { return *this; }
-  JSObject* toObjectSlowCase(ExecState*) const;
+  JSObject* toObjectSlowCase(ExecState*, JSGlobalObject*) const;
   JSObject* toThisObjectSlowCase(ExecState*) const;
 
   JSObject* synthesizePrototype(ExecState*) const;

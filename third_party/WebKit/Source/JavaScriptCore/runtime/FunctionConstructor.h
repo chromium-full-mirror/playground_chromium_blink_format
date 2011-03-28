@@ -41,11 +41,12 @@ class FunctionConstructor : public InternalFunction {
 };
 
 JSObject* constructFunction(ExecState*,
+                            JSGlobalObject*,
                             const ArgList&,
                             const Identifier& functionName,
                             const UString& sourceURL,
                             int lineNumber);
-JSObject* constructFunction(ExecState*, const ArgList&);
+JSObject* constructFunction(ExecState*, JSGlobalObject*, const ArgList&);
 
 }  // namespace JSC
 
