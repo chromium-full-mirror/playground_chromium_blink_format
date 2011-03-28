@@ -210,7 +210,7 @@ inline JSInterfaceJIT::Jump JSInterfaceJIT::emitJumpIfNotJSCell(
     unsigned virtualRegisterIndex) {
   ASSERT(static_cast<int>(virtualRegisterIndex) < FirstConstantRegisterIndex);
   return branch32(NotEqual, tagFor(virtualRegisterIndex),
-                  Imm32(JSValue::CellTag));
+                  TrustedImm32(JSValue::CellTag));
 }
 
 inline JSInterfaceJIT::Jump JSInterfaceJIT::emitLoadInt32(
@@ -219,7 +219,7 @@ inline JSInterfaceJIT::Jump JSInterfaceJIT::emitLoadInt32(
   ASSERT(static_cast<int>(virtualRegisterIndex) < FirstConstantRegisterIndex);
   loadPtr(payloadFor(virtualRegisterIndex), dst);
   return branch32(NotEqual, tagFor(static_cast<int>(virtualRegisterIndex)),
-                  Imm32(JSValue::Int32Tag));
+                  TrustedImm32(JSValue::Int32Tag));
 }
 
 inline JSInterfaceJIT::Address JSInterfaceJIT::tagFor(int virtualRegisterIndex,
@@ -257,8 +257,8 @@ inline JSInterfaceJIT::Jump JSInterfaceJIT::emitLoadDouble(
     RegisterID scratch) {
   ASSERT(static_cast<int>(virtualRegisterIndex) < FirstConstantRegisterIndex);
   loadPtr(tagFor(virtualRegisterIndex), scratch);
-  Jump isDouble = branch32(Below, scratch, Imm32(JSValue::LowestTag));
-  Jump notInt = branch32(NotEqual, scratch, Imm32(JSValue::Int32Tag));
+  Jump isDouble = branch32(Below, scratch, TrustedImm32(JSValue::LowestTag));
+  Jump notInt = branch32(NotEqual, scratch, TrustedImm32(JSValue::Int32Tag));
   loadPtr(payloadFor(virtualRegisterIndex), scratch);
   convertInt32ToDouble(scratch, dst);
   Jump done = jump();

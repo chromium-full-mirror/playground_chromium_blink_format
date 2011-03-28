@@ -56,14 +56,14 @@ void JIT::privateCompileCTIMachineTrampolines(
 
   // Check eax is a string
   Jump string_failureCases1 = emitJumpIfNotJSCell(regT0);
-  Jump string_failureCases2 =
-      branchPtr(NotEqual, Address(regT0), ImmPtr(m_globalData->jsStringVPtr));
+  Jump string_failureCases2 = branchPtr(
+      NotEqual, Address(regT0), TrustedImmPtr(m_globalData->jsStringVPtr));
 
   // Checks out okay! - get the length from the Ustring.
   load32(Address(regT0, OBJECT_OFFSETOF(JSString, m_length)), regT0);
 
   Jump string_failureCases3 =
-      branch32(Above, regT0, Imm32(JSImmediate::maxImmediateInt));
+      branch32(Above, regT0, TrustedImm32(JSImmediate::maxImmediateInt));
 
   // regT0 contains a 64 bit value (is positive, is zero extended) so we don't
   // need sign extend here.
@@ -117,7 +117,7 @@ void JIT::privateCompileCTIMachineTrampolines(
       GreaterThanOrEqual,
       Address(regT2,
               OBJECT_OFFSETOF(FunctionExecutable, m_numParametersForCall)),
-      Imm32(0));
+      TrustedImm32(0));
   preserveReturnAddressAfterCall(regT3);
   restoreArgumentReference();
   Call callCompileCall = call();
@@ -144,7 +144,7 @@ void JIT::privateCompileCTIMachineTrampolines(
       GreaterThanOrEqual,
       Address(regT2,
               OBJECT_OFFSETOF(FunctionExecutable, m_numParametersForConstruct)),
-      Imm32(0));
+      TrustedImm32(0));
   preserveReturnAddressAfterCall(regT3);
   restoreArgumentReference();
   Call callCompileConstruct = call();
@@ -165,11 +165,11 @@ void JIT::privateCompileCTIMachineTrampolines(
   emitGetFromCallFrameHeaderPtr(RegisterFile::ReturnPC, regT1);
   emitGetFromCallFrameHeaderPtr(RegisterFile::CallerFrame, callFrameRegister);
   restoreReturnAddressBeforeReturn(regT1);
-  move(ImmPtr(&globalData->exceptionLocation), regT2);
+  move(TrustedImmPtr(&globalData->exceptionLocation), regT2);
   storePtr(regT1, regT2);
   poke(callFrameRegister,
        1 + OBJECT_OFFSETOF(struct JITStackFrame, callFrame) / sizeof(void*));
-  poke(ImmPtr(FunctionPtr(ctiVMThrowTrampoline).value()));
+  poke(TrustedImmPtr(FunctionPtr(ctiVMThrowTrampoline).value()));
   ret();
 
   // NativeCall Trampoline
@@ -249,7 +249,7 @@ JIT::Label JIT::privateCompileCTINativeCall(JSGlobalData* globalData,
   // Host function signature: f(ExecState*);
   move(callFrameRegister, X86Registers::edi);
 
-  subPtr(Imm32(16 - sizeof(void*)),
+  subPtr(TrustedImm32(16 - sizeof(void*)),
          stackPointerRegister);  // Align stack after call.
 
   emitGetFromCallFrameHeaderPtr(RegisterFile::Callee, X86Registers::esi);
@@ -259,7 +259,7 @@ JIT::Label JIT::privateCompileCTINativeCall(JSGlobalData* globalData,
                                    // avoid loading from stack.
   call(Address(X86Registers::r9, executableOffsetToFunction));
 
-  addPtr(Imm32(16 - sizeof(void*)), stackPointerRegister);
+  addPtr(TrustedImm32(16 - sizeof(void*)), stackPointerRegister);
 
 #elif CPU(ARM)
   // Load caller frame's scope chain into this callframe so that whatever we
@@ -301,7 +301,7 @@ JIT::Label JIT::privateCompileCTINativeCall(JSGlobalData* globalData,
 
   // Allocate stack space for 16 bytes (8-byte aligned)
   // 16 bytes (unused) for 4 arguments
-  subPtr(Imm32(16), stackPointerRegister);
+  subPtr(TrustedImm32(16), stackPointerRegister);
 
   // Setup arg0
   move(callFrameRegister, MIPSRegisters::a0);
@@ -315,7 +315,7 @@ JIT::Label JIT::privateCompileCTINativeCall(JSGlobalData* globalData,
   call(Address(regT2, executableOffsetToFunction));
 
   // Restore stack space
-  addPtr(Imm32(16), stackPointerRegister);
+  addPtr(TrustedImm32(16), stackPointerRegister);
 
   restoreReturnAddressBeforeReturn(regT3);
 
@@ -339,13 +339,13 @@ JIT::Label JIT::privateCompileCTINativeCall(JSGlobalData* globalData,
   // Grab the return address.
   preserveReturnAddressAfterCall(regT1);
 
-  move(ImmPtr(&globalData->exceptionLocation), regT2);
+  move(TrustedImmPtr(&globalData->exceptionLocation), regT2);
   storePtr(regT1, regT2);
   poke(callFrameRegister,
        OBJECT_OFFSETOF(struct JITStackFrame, callFrame) / sizeof(void*));
 
   // Set the return address.
-  move(ImmPtr(FunctionPtr(ctiVMThrowTrampoline).value()), regT1);
+  move(TrustedImmPtr(FunctionPtr(ctiVMThrowTrampoline).value()), regT1);
   restoreReturnAddressBeforeReturn(regT1);
 
   ret();
@@ -431,7 +431,7 @@ void JIT::emit_op_check_has_instance(Instruction* currentInstruction) {
   loadPtr(Address(regT0, JSCell::structureOffset()), regT0);
   addSlowCase(branchTest8(Zero,
                           Address(regT0, Structure::typeInfoFlagsOffset()),
-                          Imm32(ImplementsHasInstance)));
+                          TrustedImm32(ImplementsHasInstance)));
 }
 
 void JIT::emit_op_instanceof(Instruction* currentInstruction) {
@@ -455,7 +455,7 @@ void JIT::emit_op_instanceof(Instruction* currentInstruction) {
   // Check that prototype is an object
   loadPtr(Address(regT1, JSCell::structureOffset()), regT3);
   addSlowCase(branch8(NotEqual, Address(regT3, Structure::typeInfoTypeOffset()),
-                      Imm32(ObjectType)));
+                      TrustedImm32(ObjectType)));
 
   // Fixme: this check is only needed because the JSC API allows HasInstance to
   // be overridden; we should deprecate this.
@@ -463,13 +463,13 @@ void JIT::emit_op_instanceof(Instruction* currentInstruction) {
   loadPtr(Address(regT0, JSCell::structureOffset()), regT0);
   addSlowCase(branchTest8(Zero,
                           Address(regT0, Structure::typeInfoFlagsOffset()),
-                          Imm32(ImplementsDefaultHasInstance)));
+                          TrustedImm32(ImplementsDefaultHasInstance)));
 
   // Optimistically load the result true, and start looping.
   // Initially, regT1 still contains proto and regT2 still contains value.
   // As we loop regT2 will be updated with its prototype, recursively walking
   // the prototype chain.
-  move(ImmPtr(JSValue::encode(jsBoolean(true))), regT0);
+  move(TrustedImmPtr(JSValue::encode(jsBoolean(true))), regT0);
   Label loop(this);
 
   // Load the prototype of the object in regT2.  If this is equal to regT1 -
@@ -483,7 +483,7 @@ void JIT::emit_op_instanceof(Instruction* currentInstruction) {
 
   // We get here either by dropping out of the loop, or if value was not an
   // Object.  Result is false.
-  move(ImmPtr(JSValue::encode(jsBoolean(false))), regT0);
+  move(TrustedImmPtr(JSValue::encode(jsBoolean(false))), regT0);
 
   // isInstance jumps right down to here, to skip setting the result to false
   // (it has already set true).
@@ -630,7 +630,7 @@ void JIT::emit_op_ret_object_or_this(Instruction* currentInstruction) {
   loadPtr(Address(returnValueRegister, JSCell::structureOffset()), regT2);
   Jump notObject =
       branch8(NotEqual, Address(regT2, Structure::typeInfoTypeOffset()),
-              Imm32(ObjectType));
+              TrustedImm32(ObjectType));
 
   // Grab the return address.
   emitGetFromCallFrameHeaderPtr(RegisterFile::ReturnPC, regT1);
@@ -668,7 +668,7 @@ void JIT::emit_op_new_array(Instruction* currentInstruction) {
 void JIT::emit_op_resolve(Instruction* currentInstruction) {
   JITStubCall stubCall(this, cti_op_resolve);
   stubCall.addArgument(
-      ImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
+      TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
   stubCall.call(currentInstruction[1].u.operand);
 }
 
@@ -679,8 +679,8 @@ void JIT::emit_op_to_primitive(Instruction* currentInstruction) {
   emitGetVirtualRegister(src, regT0);
 
   Jump isImm = emitJumpIfNotJSCell(regT0);
-  addSlowCase(
-      branchPtr(NotEqual, Address(regT0), ImmPtr(m_globalData->jsStringVPtr)));
+  addSlowCase(branchPtr(NotEqual, Address(regT0),
+                        TrustedImmPtr(m_globalData->jsStringVPtr)));
   isImm.link(this);
 
   if (dst != src)
@@ -699,7 +699,7 @@ void JIT::emit_op_resolve_base(Instruction* currentInstruction) {
                                  ? cti_op_resolve_base_strict_put
                                  : cti_op_resolve_base);
   stubCall.addArgument(
-      ImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
+      TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
   stubCall.call(currentInstruction[1].u.operand);
 }
 
@@ -707,14 +707,14 @@ void JIT::emit_op_ensure_property_exists(Instruction* currentInstruction) {
   JITStubCall stubCall(this, cti_op_ensure_property_exists);
   stubCall.addArgument(Imm32(currentInstruction[1].u.operand));
   stubCall.addArgument(
-      ImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
+      TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
   stubCall.call(currentInstruction[1].u.operand);
 }
 
 void JIT::emit_op_resolve_skip(Instruction* currentInstruction) {
   JITStubCall stubCall(this, cti_op_resolve_skip);
   stubCall.addArgument(
-      ImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
+      TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
   stubCall.addArgument(Imm32(currentInstruction[3].u.operand));
   stubCall.call(currentInstruction[1].u.operand);
 }
@@ -728,7 +728,7 @@ void JIT::emit_op_resolve_global(Instruction* currentInstruction, bool) {
   void* offsetAddr = &(m_codeBlock->globalResolveInfo(currentIndex).offset);
 
   // Check Structure of global object
-  move(ImmPtr(globalObject), regT0);
+  move(TrustedImmPtr(globalObject), regT0);
   loadPtr(structureAddress, regT1);
   addSlowCase(branchPtr(
       NotEqual, regT1,
@@ -752,7 +752,7 @@ void JIT::emitSlow_op_resolve_global(Instruction* currentInstruction,
 
   linkSlowCase(iter);
   JITStubCall stubCall(this, cti_op_resolve_global);
-  stubCall.addArgument(ImmPtr(ident));
+  stubCall.addArgument(TrustedImmPtr(ident));
   stubCall.addArgument(Imm32(currentIndex));
   stubCall.addArgument(regT0);
   stubCall.call(dst);
@@ -760,12 +760,14 @@ void JIT::emitSlow_op_resolve_global(Instruction* currentInstruction,
 
 void JIT::emit_op_not(Instruction* currentInstruction) {
   emitGetVirtualRegister(currentInstruction[2].u.operand, regT0);
-  xorPtr(Imm32(static_cast<int32_t>(JSImmediate::FullTagTypeBool)), regT0);
-  addSlowCase(branchTestPtr(
-      NonZero, regT0,
-      Imm32(static_cast<int32_t>(~JSImmediate::ExtendedPayloadBitBoolValue))));
-  xorPtr(Imm32(static_cast<int32_t>(JSImmediate::FullTagTypeBool |
-                                    JSImmediate::ExtendedPayloadBitBoolValue)),
+  xorPtr(TrustedImm32(static_cast<int32_t>(JSImmediate::FullTagTypeBool)),
+         regT0);
+  addSlowCase(branchTestPtr(NonZero, regT0,
+                            TrustedImm32(static_cast<int32_t>(
+                                ~JSImmediate::ExtendedPayloadBitBoolValue))));
+  xorPtr(TrustedImm32(
+             static_cast<int32_t>(JSImmediate::FullTagTypeBool |
+                                  JSImmediate::ExtendedPayloadBitBoolValue)),
          regT0);
   emitPutVirtualRegister(currentInstruction[1].u.operand);
 }
@@ -774,14 +776,15 @@ void JIT::emit_op_jfalse(Instruction* currentInstruction) {
   unsigned target = currentInstruction[2].u.operand;
   emitGetVirtualRegister(currentInstruction[1].u.operand, regT0);
 
-  addJump(branchPtr(Equal, regT0, ImmPtr(JSValue::encode(jsNumber(0)))),
+  addJump(branchPtr(Equal, regT0, TrustedImmPtr(JSValue::encode(jsNumber(0)))),
           target);
   Jump isNonZero = emitJumpIfImmediateInteger(regT0);
 
-  addJump(branchPtr(Equal, regT0, ImmPtr(JSValue::encode(jsBoolean(false)))),
-          target);
-  addSlowCase(
-      branchPtr(NotEqual, regT0, ImmPtr(JSValue::encode(jsBoolean(true)))));
+  addJump(
+      branchPtr(Equal, regT0, TrustedImmPtr(JSValue::encode(jsBoolean(false)))),
+      target);
+  addSlowCase(branchPtr(NotEqual, regT0,
+                        TrustedImmPtr(JSValue::encode(jsBoolean(true)))));
 
   isNonZero.link(this);
   RECORD_JUMP_TARGET(target);
@@ -798,14 +801,15 @@ void JIT::emit_op_jeq_null(Instruction* currentInstruction) {
   // structure.
   loadPtr(Address(regT0, JSCell::structureOffset()), regT2);
   addJump(branchTest8(NonZero, Address(regT2, Structure::typeInfoFlagsOffset()),
-                      Imm32(MasqueradesAsUndefined)),
+                      TrustedImm32(MasqueradesAsUndefined)),
           target);
   Jump wasNotImmediate = jump();
 
   // Now handle the immediate cases - undefined & null
   isImmediate.link(this);
-  andPtr(Imm32(~JSImmediate::ExtendedTagBitUndefined), regT0);
-  addJump(branchPtr(Equal, regT0, ImmPtr(JSValue::encode(jsNull()))), target);
+  andPtr(TrustedImm32(~JSImmediate::ExtendedTagBitUndefined), regT0);
+  addJump(branchPtr(Equal, regT0, TrustedImmPtr(JSValue::encode(jsNull()))),
+          target);
 
   wasNotImmediate.link(this);
   RECORD_JUMP_TARGET(target);
@@ -821,14 +825,14 @@ void JIT::emit_op_jneq_null(Instruction* currentInstruction) {
   // structure.
   loadPtr(Address(regT0, JSCell::structureOffset()), regT2);
   addJump(branchTest8(Zero, Address(regT2, Structure::typeInfoFlagsOffset()),
-                      Imm32(MasqueradesAsUndefined)),
+                      TrustedImm32(MasqueradesAsUndefined)),
           target);
   Jump wasNotImmediate = jump();
 
   // Now handle the immediate cases - undefined & null
   isImmediate.link(this);
-  andPtr(Imm32(~JSImmediate::ExtendedTagBitUndefined), regT0);
-  addJump(branchPtr(NotEqual, regT0, ImmPtr(JSValue::encode(jsNull()))),
+  andPtr(TrustedImm32(~JSImmediate::ExtendedTagBitUndefined), regT0);
+  addJump(branchPtr(NotEqual, regT0, TrustedImmPtr(JSValue::encode(jsNull()))),
           target);
 
   wasNotImmediate.link(this);
@@ -841,8 +845,9 @@ void JIT::emit_op_jneq_ptr(Instruction* currentInstruction) {
   unsigned target = currentInstruction[3].u.operand;
 
   emitGetVirtualRegister(src, regT0);
-  addJump(branchPtr(NotEqual, regT0, ImmPtr(JSValue::encode(JSValue(ptr)))),
-          target);
+  addJump(
+      branchPtr(NotEqual, regT0, TrustedImmPtr(JSValue::encode(JSValue(ptr)))),
+      target);
 
   RECORD_JUMP_TARGET(target);
 }
@@ -851,7 +856,8 @@ void JIT::emit_op_jsr(Instruction* currentInstruction) {
   int retAddrDst = currentInstruction[1].u.operand;
   int target = currentInstruction[2].u.operand;
   DataLabelPtr storeLocation = storePtrWithPatch(
-      ImmPtr(0), Address(callFrameRegister, sizeof(Register) * retAddrDst));
+      TrustedImmPtr(0),
+      Address(callFrameRegister, sizeof(Register) * retAddrDst));
   addJump(jump(), target);
   m_jsrSites.append(JSRInfo(storeLocation, label()));
   killLastResultRegister();
@@ -884,15 +890,15 @@ void JIT::emit_op_bitnot(Instruction* currentInstruction) {
 void JIT::emit_op_resolve_with_base(Instruction* currentInstruction) {
   JITStubCall stubCall(this, cti_op_resolve_with_base);
   stubCall.addArgument(
-      ImmPtr(&m_codeBlock->identifier(currentInstruction[3].u.operand)));
+      TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[3].u.operand)));
   stubCall.addArgument(Imm32(currentInstruction[1].u.operand));
   stubCall.call(currentInstruction[2].u.operand);
 }
 
 void JIT::emit_op_new_func_exp(Instruction* currentInstruction) {
   JITStubCall stubCall(this, cti_op_new_func_exp);
-  stubCall.addArgument(
-      ImmPtr(m_codeBlock->functionExpr(currentInstruction[2].u.operand)));
+  stubCall.addArgument(TrustedImmPtr(
+      m_codeBlock->functionExpr(currentInstruction[2].u.operand)));
   stubCall.call(currentInstruction[1].u.operand);
 }
 
@@ -900,13 +906,15 @@ void JIT::emit_op_jtrue(Instruction* currentInstruction) {
   unsigned target = currentInstruction[2].u.operand;
   emitGetVirtualRegister(currentInstruction[1].u.operand, regT0);
 
-  Jump isZero = branchPtr(Equal, regT0, ImmPtr(JSValue::encode(jsNumber(0))));
+  Jump isZero =
+      branchPtr(Equal, regT0, TrustedImmPtr(JSValue::encode(jsNumber(0))));
   addJump(emitJumpIfImmediateInteger(regT0), target);
 
-  addJump(branchPtr(Equal, regT0, ImmPtr(JSValue::encode(jsBoolean(true)))),
-          target);
-  addSlowCase(
-      branchPtr(NotEqual, regT0, ImmPtr(JSValue::encode(jsBoolean(false)))));
+  addJump(
+      branchPtr(Equal, regT0, TrustedImmPtr(JSValue::encode(jsBoolean(true)))),
+      target);
+  addSlowCase(branchPtr(NotEqual, regT0,
+                        TrustedImmPtr(JSValue::encode(jsBoolean(false)))));
 
   isZero.link(this);
   RECORD_JUMP_TARGET(target);
@@ -967,7 +975,7 @@ void JIT::emit_op_get_pnames(Instruction* currentInstruction) {
     loadPtr(Address(regT0, JSCell::structureOffset()), regT2);
     isNotObject.append(branch8(NotEqual,
                                Address(regT2, Structure::typeInfoTypeOffset()),
-                               Imm32(ObjectType)));
+                               TrustedImm32(ObjectType)));
   }
 
   // We could inline the case where you have a valid cache, but
@@ -980,14 +988,14 @@ void JIT::emit_op_get_pnames(Instruction* currentInstruction) {
       Address(regT0, OBJECT_OFFSETOF(JSPropertyNameIterator, m_jsStringsSize)),
       regT3);
   storePtr(tagTypeNumberRegister, payloadFor(i));
-  store32(Imm32(Int32Tag), intTagFor(size));
+  store32(TrustedImm32(Int32Tag), intTagFor(size));
   store32(regT3, intPayloadFor(size));
   Jump end = jump();
 
   isNotObject.link(this);
   move(regT0, regT1);
-  and32(Imm32(~JSImmediate::ExtendedTagBitUndefined), regT1);
-  addJump(branch32(Equal, regT1, Imm32(JSImmediate::FullTagTypeNull)),
+  and32(TrustedImm32(~JSImmediate::ExtendedTagBitUndefined), regT1);
+  addJump(branch32(Equal, regT1, TrustedImm32(JSImmediate::FullTagTypeNull)),
           breakTarget);
 
   JITStubCall toObjectStubCall(this, cti_to_object);
@@ -1022,7 +1030,7 @@ void JIT::emit_op_next_pname(Instruction* currentInstruction) {
   emitPutVirtualRegister(dst, regT2);
 
   // Increment i
-  add32(Imm32(1), regT0);
+  add32(TrustedImm32(1), regT0);
   store32(regT0, intPayloadFor(i));
 
   // Verify that i is valid:
@@ -1047,7 +1055,7 @@ void JIT::emit_op_next_pname(Instruction* currentInstruction) {
   callHasProperty.append(emitJumpIfNotJSCell(regT2));
   loadPtr(Address(regT2, JSCell::structureOffset()), regT2);
   callHasProperty.append(branchPtr(NotEqual, regT2, Address(regT3)));
-  addPtr(Imm32(sizeof(Structure*)), regT3);
+  addPtr(TrustedImm32(sizeof(Structure*)), regT3);
   branchTestPtr(NonZero, Address(regT3)).linkTo(checkPrototype, this);
 
   // Continue loop.
@@ -1119,7 +1127,7 @@ void JIT::emit_op_to_jsnumber(Instruction* currentInstruction) {
   emitJumpSlowCaseIfNotJSCell(regT0, srcVReg);
   loadPtr(Address(regT0, JSCell::structureOffset()), regT2);
   addSlowCase(branch8(NotEqual, Address(regT2, Structure::typeInfoTypeOffset()),
-                      Imm32(NumberType)));
+                      TrustedImm32(NumberType)));
 
   wasImmediate.link(this);
 
@@ -1129,7 +1137,7 @@ void JIT::emit_op_to_jsnumber(Instruction* currentInstruction) {
 void JIT::emit_op_push_new_scope(Instruction* currentInstruction) {
   JITStubCall stubCall(this, cti_op_push_new_scope);
   stubCall.addArgument(
-      ImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
+      TrustedImmPtr(&m_codeBlock->identifier(currentInstruction[2].u.operand)));
   stubCall.addArgument(currentInstruction[3].u.operand, regT2);
   stubCall.call(currentInstruction[1].u.operand);
 }
@@ -1141,7 +1149,7 @@ void JIT::emit_op_catch(Instruction* currentInstruction) {
   peek(regT3,
        OBJECT_OFFSETOF(struct JITStackFrame, globalData) / sizeof(void*));
   loadPtr(Address(regT3, OBJECT_OFFSETOF(JSGlobalData, exception)), regT0);
-  storePtr(ImmPtr(JSValue::encode(JSValue())),
+  storePtr(TrustedImmPtr(JSValue::encode(JSValue())),
            Address(regT3, OBJECT_OFFSETOF(JSGlobalData, exception)));
   emitPutVirtualRegister(currentInstruction[1].u.operand);
 }
@@ -1237,14 +1245,14 @@ void JIT::emit_op_eq_null(Instruction* currentInstruction) {
 
   loadPtr(Address(regT0, JSCell::structureOffset()), regT2);
   set32Test8(NonZero, Address(regT2, Structure::typeInfoFlagsOffset()),
-             Imm32(MasqueradesAsUndefined), regT0);
+             TrustedImm32(MasqueradesAsUndefined), regT0);
 
   Jump wasNotImmediate = jump();
 
   isImmediate.link(this);
 
-  andPtr(Imm32(~JSImmediate::ExtendedTagBitUndefined), regT0);
-  setPtr(Equal, regT0, Imm32(JSImmediate::FullTagTypeNull), regT0);
+  andPtr(TrustedImm32(~JSImmediate::ExtendedTagBitUndefined), regT0);
+  setPtr(Equal, regT0, TrustedImm32(JSImmediate::FullTagTypeNull), regT0);
 
   wasNotImmediate.link(this);
 
@@ -1261,14 +1269,14 @@ void JIT::emit_op_neq_null(Instruction* currentInstruction) {
 
   loadPtr(Address(regT0, JSCell::structureOffset()), regT2);
   set32Test8(Zero, Address(regT2, Structure::typeInfoFlagsOffset()),
-             Imm32(MasqueradesAsUndefined), regT0);
+             TrustedImm32(MasqueradesAsUndefined), regT0);
 
   Jump wasNotImmediate = jump();
 
   isImmediate.link(this);
 
-  andPtr(Imm32(~JSImmediate::ExtendedTagBitUndefined), regT0);
-  setPtr(NotEqual, regT0, Imm32(JSImmediate::FullTagTypeNull), regT0);
+  andPtr(TrustedImm32(~JSImmediate::ExtendedTagBitUndefined), regT0);
+  setPtr(NotEqual, regT0, TrustedImm32(JSImmediate::FullTagTypeNull), regT0);
 
   wasNotImmediate.link(this);
 
@@ -1313,7 +1321,8 @@ void JIT::emit_op_create_arguments(Instruction* currentInstruction) {
 void JIT::emit_op_init_lazy_reg(Instruction* currentInstruction) {
   unsigned dst = currentInstruction[1].u.operand;
 
-  storePtr(ImmPtr(0), Address(callFrameRegister, sizeof(Register) * dst));
+  storePtr(TrustedImmPtr(0),
+           Address(callFrameRegister, sizeof(Register) * dst));
 }
 
 void JIT::emit_op_convert_this(Instruction* currentInstruction) {
@@ -1323,13 +1332,13 @@ void JIT::emit_op_convert_this(Instruction* currentInstruction) {
   loadPtr(Address(regT0, JSCell::structureOffset()), regT1);
   addSlowCase(branchTest8(NonZero,
                           Address(regT1, Structure::typeInfoFlagsOffset()),
-                          Imm32(NeedsThisConversion)));
+                          TrustedImm32(NeedsThisConversion)));
 }
 
 void JIT::emit_op_convert_this_strict(Instruction* currentInstruction) {
   emitGetVirtualRegister(currentInstruction[1].u.operand, regT0);
   Jump notNull = branchTestPtr(NonZero, regT0);
-  move(ImmPtr(JSValue::encode(jsNull())), regT0);
+  move(TrustedImmPtr(JSValue::encode(jsNull())), regT0);
   emitPutVirtualRegister(currentInstruction[1].u.operand, regT0);
   Jump setThis = jump();
   notNull.link(this);
@@ -1337,10 +1346,10 @@ void JIT::emit_op_convert_this_strict(Instruction* currentInstruction) {
   loadPtr(Address(regT0, JSCell::structureOffset()), regT1);
   Jump notAnObject =
       branch8(NotEqual, Address(regT1, Structure::typeInfoTypeOffset()),
-              Imm32(ObjectType));
+              TrustedImm32(ObjectType));
   addSlowCase(branchTest8(NonZero,
                           Address(regT1, Structure::typeInfoFlagsOffset()),
-                          Imm32(NeedsThisConversion)));
+                          TrustedImm32(NeedsThisConversion)));
   isImmediate.link(this);
   notAnObject.link(this);
   setThis.link(this);
@@ -1452,7 +1461,8 @@ void JIT::emitSlow_op_put_by_val(Instruction* currentInstruction,
 void JIT::emitSlow_op_not(Instruction* currentInstruction,
                           Vector<SlowCaseEntry>::iterator& iter) {
   linkSlowCase(iter);
-  xorPtr(Imm32(static_cast<int32_t>(JSImmediate::FullTagTypeBool)), regT0);
+  xorPtr(TrustedImm32(static_cast<int32_t>(JSImmediate::FullTagTypeBool)),
+         regT0);
   JITStubCall stubCall(this, cti_op_not);
   stubCall.addArgument(regT0);
   stubCall.call(currentInstruction[1].u.operand);
@@ -1522,7 +1532,7 @@ void JIT::emitSlow_op_neq(Instruction* currentInstruction,
   stubCall.addArgument(regT0);
   stubCall.addArgument(regT1);
   stubCall.call();
-  xor32(Imm32(0x1), regT0);
+  xor32(TrustedImm32(0x1), regT0);
   emitTagAsBoolImmediate(regT0);
   emitPutVirtualRegister(currentInstruction[1].u.operand);
 }
@@ -1615,7 +1625,7 @@ void JIT::emit_op_get_arguments_length(Instruction* currentInstruction) {
   int argumentsRegister = currentInstruction[2].u.operand;
   addSlowCase(branchTestPtr(NonZero, addressFor(argumentsRegister)));
   emitGetFromCallFrameHeader32(RegisterFile::ArgumentCount, regT0);
-  sub32(Imm32(1), regT0);
+  sub32(TrustedImm32(1), regT0);
   emitFastArithReTagImmediate(regT0, regT0);
   emitPutVirtualRegister(dst, regT0);
 }
@@ -1632,7 +1642,7 @@ void JIT::emitSlow_op_get_arguments_length(
   emitGetVirtualRegister(base, regT0);
   JITStubCall stubCall(this, cti_op_get_by_id_generic);
   stubCall.addArgument(regT0);
-  stubCall.addArgument(ImmPtr(ident));
+  stubCall.addArgument(TrustedImmPtr(ident));
   stubCall.call(dst);
 }
 
@@ -1643,7 +1653,7 @@ void JIT::emit_op_get_argument_by_val(Instruction* currentInstruction) {
   addSlowCase(branchTestPtr(NonZero, addressFor(argumentsRegister)));
   emitGetVirtualRegister(property, regT1);
   addSlowCase(emitJumpIfNotImmediateInteger(regT1));
-  add32(Imm32(1), regT1);
+  add32(TrustedImm32(1), regT1);
   // regT1 now contains the integer index of the argument we want, including
   // this
   emitGetFromCallFrameHeader32(RegisterFile::ArgumentCount, regT2);
@@ -1666,7 +1676,7 @@ void JIT::emit_op_get_argument_by_val(Instruction* currentInstruction) {
       Imm32(static_cast<unsigned>(
           -(RegisterFile::CallFrameHeaderSize + numArgs) * sizeof(Register))),
       callFrameRegister, regT0);
-  mul32(Imm32(sizeof(Register)), regT2, regT2);
+  mul32(TrustedImm32(sizeof(Register)), regT2, regT2);
   subPtr(regT2, regT0);
   loadPtr(BaseIndex(regT0, regT1, TimesEight, 0), regT0);
   if (numArgs)
@@ -1737,7 +1747,7 @@ void JIT::emitSlow_op_resolve_global_dynamic(
   while (skip--)
     linkSlowCase(iter);
   JITStubCall resolveStubCall(this, cti_op_resolve);
-  resolveStubCall.addArgument(ImmPtr(ident));
+  resolveStubCall.addArgument(TrustedImmPtr(ident));
   resolveStubCall.call(dst);
   emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_resolve_global_dynamic));
 
@@ -1746,7 +1756,7 @@ void JIT::emitSlow_op_resolve_global_dynamic(
   linkSlowCase(iter);  // We managed to skip all the nodes in the scope chain,
                        // but the cache missed.
   JITStubCall stubCall(this, cti_op_resolve_global);
-  stubCall.addArgument(ImmPtr(ident));
+  stubCall.addArgument(TrustedImmPtr(ident));
   stubCall.addArgument(Imm32(currentIndex));
   stubCall.addArgument(regT0);
   stubCall.call(dst);
@@ -1755,7 +1765,7 @@ void JIT::emitSlow_op_resolve_global_dynamic(
 void JIT::emit_op_new_regexp(Instruction* currentInstruction) {
   JITStubCall stubCall(this, cti_op_new_regexp);
   stubCall.addArgument(
-      ImmPtr(m_codeBlock->regexp(currentInstruction[2].u.operand)));
+      TrustedImmPtr(m_codeBlock->regexp(currentInstruction[2].u.operand)));
   stubCall.call(currentInstruction[1].u.operand);
 }
 
@@ -1779,21 +1789,21 @@ void JIT::emit_op_load_varargs(Instruction* currentInstruction) {
   }
 
 #if USE(JSVALUE32_64)
-  addSlowCase(
-      branch32(NotEqual, tagFor(argsOffset), Imm32(JSValue::EmptyValueTag)));
+  addSlowCase(branch32(NotEqual, tagFor(argsOffset),
+                       TrustedImm32(JSValue::EmptyValueTag)));
 #else
   addSlowCase(branchTestPtr(NonZero, addressFor(argsOffset)));
 #endif
   // Load arg count into regT0
   emitGetFromCallFrameHeader32(RegisterFile::ArgumentCount, regT0);
-  store32(Imm32(Int32Tag), intTagFor(argCountDst));
+  store32(TrustedImm32(Int32Tag), intTagFor(argCountDst));
   store32(regT0, intPayloadFor(argCountDst));
-  Jump endBranch = branch32(Equal, regT0, Imm32(1));
+  Jump endBranch = branch32(Equal, regT0, TrustedImm32(1));
 
-  mul32(Imm32(sizeof(Register)), regT0, regT3);
-  addPtr(Imm32(static_cast<unsigned>(sizeof(Register) -
-                                     RegisterFile::CallFrameHeaderSize *
-                                         sizeof(Register))),
+  mul32(TrustedImm32(sizeof(Register)), regT0, regT3);
+  addPtr(TrustedImm32(static_cast<unsigned>(sizeof(Register) -
+                                            RegisterFile::CallFrameHeaderSize *
+                                                sizeof(Register))),
          callFrameRegister, regT1);
   subPtr(regT3, regT1);  // regT1 is now the start of the out of line arguments
   addPtr(Imm32(argsOffset * sizeof(Register)), callFrameRegister,
@@ -1807,7 +1817,7 @@ void JIT::emit_op_load_varargs(Instruction* currentInstruction) {
       AbsoluteAddress(m_globalData->interpreter->registerFile().addressOfEnd()),
       regT3));
 
-  sub32(Imm32(1), regT0);
+  sub32(TrustedImm32(1), regT0);
   Label loopStart = label();
   loadPtr(BaseIndex(regT1, regT0, TimesEight,
                     static_cast<unsigned>(0 - 2 * sizeof(Register))),
@@ -1823,7 +1833,7 @@ void JIT::emit_op_load_varargs(Instruction* currentInstruction) {
            BaseIndex(regT2, regT0, TimesEight,
                      static_cast<unsigned>(sizeof(void*) - sizeof(Register))));
 #endif
-  branchSubPtr(NonZero, Imm32(1), regT0).linkTo(loopStart, this);
+  branchSubPtr(NonZero, TrustedImm32(1), regT0).linkTo(loopStart, this);
   endBranch.link(this);
 }
 
@@ -1841,7 +1851,7 @@ void JIT::emitSlow_op_load_varargs(Instruction* currentInstruction,
   stubCall.addArgument(Imm32(argsOffset));
   stubCall.call();
 
-  store32(Imm32(Int32Tag), intTagFor(argCountDst));
+  store32(TrustedImm32(Int32Tag), intTagFor(argCountDst));
   store32(returnValueRegister, intPayloadFor(argCountDst));
 }
 
@@ -1850,14 +1860,15 @@ void JIT::emit_op_new_func(Instruction* currentInstruction) {
   int dst = currentInstruction[1].u.operand;
   if (currentInstruction[3].u.operand) {
 #if USE(JSVALUE32_64)
-    lazyJump = branch32(NotEqual, tagFor(dst), Imm32(JSValue::EmptyValueTag));
+    lazyJump =
+        branch32(NotEqual, tagFor(dst), TrustedImm32(JSValue::EmptyValueTag));
 #else
     lazyJump = branchTestPtr(NonZero, addressFor(dst));
 #endif
   }
   JITStubCall stubCall(this, cti_op_new_func);
-  stubCall.addArgument(
-      ImmPtr(m_codeBlock->functionDecl(currentInstruction[2].u.operand)));
+  stubCall.addArgument(TrustedImmPtr(
+      m_codeBlock->functionDecl(currentInstruction[2].u.operand)));
   stubCall.call(currentInstruction[1].u.operand);
   if (currentInstruction[3].u.operand)
     lazyJump.link(this);

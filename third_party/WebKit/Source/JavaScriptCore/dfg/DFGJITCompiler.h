@@ -208,7 +208,7 @@ class JITCompiler : public MacroAssembler {
   void emitPutImmediateToCallFrameHeader(
       void* value,
       RegisterFile::CallFrameHeaderEntry entry) {
-    storePtr(ImmPtr(value),
+    storePtr(TrustedImmPtr(value),
              Address(callFrameRegister, entry * sizeof(Register)));
   }
 #endif

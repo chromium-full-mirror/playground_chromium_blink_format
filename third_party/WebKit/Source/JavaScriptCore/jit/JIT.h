@@ -476,7 +476,9 @@ class JIT : private JSInterfaceJIT {
   void emitStoreInt32(unsigned index,
                       RegisterID payload,
                       bool indexIsInt32 = false);
-  void emitStoreInt32(unsigned index, Imm32 payload, bool indexIsInt32 = false);
+  void emitStoreInt32(unsigned index,
+                      TrustedImm32 payload,
+                      bool indexIsInt32 = false);
   void emitStoreCell(unsigned index,
                      RegisterID payload,
                      bool indexIsCell = false);

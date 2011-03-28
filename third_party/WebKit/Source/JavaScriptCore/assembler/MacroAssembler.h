@@ -77,7 +77,7 @@ class MacroAssembler : public MacroAssemblerBase {
 
   // Platform agnostic onvenience functions,
   // described in terms of other macro assembly methods.
-  void pop() { addPtr(Imm32(sizeof(void*)), stackPointerRegister); }
+  void pop() { addPtr(TrustedImm32(sizeof(void*)), stackPointerRegister); }
 
   void peek(RegisterID dest, int index = 0) {
     loadPtr(Address(stackPointerRegister, (index * sizeof(void*))), dest);
@@ -87,17 +87,20 @@ class MacroAssembler : public MacroAssemblerBase {
     storePtr(src, Address(stackPointerRegister, (index * sizeof(void*))));
   }
 
-  void poke(Imm32 value, int index = 0) {
+  void poke(TrustedImm32 value, int index = 0) {
     store32(value, Address(stackPointerRegister, (index * sizeof(void*))));
   }
 
-  void poke(ImmPtr imm, int index = 0) {
+  void poke(TrustedImmPtr imm, int index = 0) {
     storePtr(imm, Address(stackPointerRegister, (index * sizeof(void*))));
   }
 
   // Backwards banches, these are currently all implemented using existing
   // forwards branch mechanisms.
-  void branchPtr(Condition cond, RegisterID op1, ImmPtr imm, Label target) {
+  void branchPtr(Condition cond,
+                 RegisterID op1,
+                 TrustedImmPtr imm,
+                 Label target) {
     branchPtr(cond, op1, imm).linkTo(target, this);
   }
 
@@ -105,7 +108,10 @@ class MacroAssembler : public MacroAssemblerBase {
     branch32(cond, op1, op2).linkTo(target, this);
   }
 
-  void branch32(Condition cond, RegisterID op1, Imm32 imm, Label target) {
+  void branch32(Condition cond,
+                RegisterID op1,
+                TrustedImm32 imm,
+                Label target) {
     branch32(cond, op1, imm).linkTo(target, this);
   }
 
@@ -134,33 +140,39 @@ class MacroAssembler : public MacroAssemblerBase {
 #if !CPU(X86_64)
   void addPtr(RegisterID src, RegisterID dest) { add32(src, dest); }
 
-  void addPtr(Imm32 imm, RegisterID srcDest) { add32(imm, srcDest); }
+  void addPtr(TrustedImm32 imm, RegisterID srcDest) { add32(imm, srcDest); }
 
-  void addPtr(ImmPtr imm, RegisterID dest) { add32(Imm32(imm), dest); }
+  void addPtr(TrustedImmPtr imm, RegisterID dest) {
+    add32(TrustedImm32(imm), dest);
+  }
 
-  void addPtr(Imm32 imm, RegisterID src, RegisterID dest) {
+  void addPtr(TrustedImm32 imm, RegisterID src, RegisterID dest) {
     add32(imm, src, dest);
   }
 
   void andPtr(RegisterID src, RegisterID dest) { and32(src, dest); }
 
-  void andPtr(Imm32 imm, RegisterID srcDest) { and32(imm, srcDest); }
+  void andPtr(TrustedImm32 imm, RegisterID srcDest) { and32(imm, srcDest); }
 
   void orPtr(RegisterID src, RegisterID dest) { or32(src, dest); }
 
-  void orPtr(ImmPtr imm, RegisterID dest) { or32(Imm32(imm), dest); }
+  void orPtr(TrustedImmPtr imm, RegisterID dest) {
+    or32(TrustedImm32(imm), dest);
+  }
 
-  void orPtr(Imm32 imm, RegisterID dest) { or32(imm, dest); }
+  void orPtr(TrustedImm32 imm, RegisterID dest) { or32(imm, dest); }
 
   void subPtr(RegisterID src, RegisterID dest) { sub32(src, dest); }
 
-  void subPtr(Imm32 imm, RegisterID dest) { sub32(imm, dest); }
+  void subPtr(TrustedImm32 imm, RegisterID dest) { sub32(imm, dest); }
 
-  void subPtr(ImmPtr imm, RegisterID dest) { sub32(Imm32(imm), dest); }
+  void subPtr(TrustedImmPtr imm, RegisterID dest) {
+    sub32(TrustedImm32(imm), dest);
+  }
 
   void xorPtr(RegisterID src, RegisterID dest) { xor32(src, dest); }
 
-  void xorPtr(Imm32 imm, RegisterID srcDest) { xor32(imm, srcDest); }
+  void xorPtr(TrustedImm32 imm, RegisterID srcDest) { xor32(imm, srcDest); }
 
   void loadPtr(ImplicitAddress address, RegisterID dest) {
     load32(address, dest);
@@ -174,7 +186,10 @@ class MacroAssembler : public MacroAssemblerBase {
     return load32WithAddressOffsetPatch(address, dest);
   }
 
-  void setPtr(Condition cond, RegisterID left, Imm32 right, RegisterID dest) {
+  void setPtr(Condition cond,
+              RegisterID left,
+              TrustedImm32 right,
+              RegisterID dest) {
     set32Compare32(cond, left, right, dest);
   }
 
@@ -186,11 +201,13 @@ class MacroAssembler : public MacroAssemblerBase {
 
   void storePtr(RegisterID src, void* address) { store32(src, address); }
 
-  void storePtr(ImmPtr imm, ImplicitAddress address) {
-    store32(Imm32(imm), address);
+  void storePtr(TrustedImmPtr imm, ImplicitAddress address) {
+    store32(TrustedImm32(imm), address);
   }
 
-  void storePtr(ImmPtr imm, void* address) { store32(Imm32(imm), address); }
+  void storePtr(TrustedImmPtr imm, void* address) {
+    store32(TrustedImm32(imm), address);
+  }
 
   DataLabel32 storePtrWithAddressOffsetPatch(RegisterID src, Address address) {
     return store32WithAddressOffsetPatch(src, address);
@@ -200,8 +217,8 @@ class MacroAssembler : public MacroAssemblerBase {
     return branch32(cond, left, right);
   }
 
-  Jump branchPtr(Condition cond, RegisterID left, ImmPtr right) {
-    return branch32(cond, left, Imm32(right));
+  Jump branchPtr(Condition cond, RegisterID left, TrustedImmPtr right) {
+    return branch32(cond, left, TrustedImm32(right));
   }
 
   Jump branchPtr(Condition cond, RegisterID left, Address right) {
@@ -216,29 +233,33 @@ class MacroAssembler : public MacroAssemblerBase {
     return branch32(cond, left, right);
   }
 
-  Jump branchPtr(Condition cond, Address left, ImmPtr right) {
-    return branch32(cond, left, Imm32(right));
+  Jump branchPtr(Condition cond, Address left, TrustedImmPtr right) {
+    return branch32(cond, left, TrustedImm32(right));
   }
 
-  Jump branchPtr(Condition cond, AbsoluteAddress left, ImmPtr right) {
-    return branch32(cond, left, Imm32(right));
+  Jump branchPtr(Condition cond, AbsoluteAddress left, TrustedImmPtr right) {
+    return branch32(cond, left, TrustedImm32(right));
   }
 
   Jump branchTestPtr(Condition cond, RegisterID reg, RegisterID mask) {
     return branchTest32(cond, reg, mask);
   }
 
-  Jump branchTestPtr(Condition cond, RegisterID reg, Imm32 mask = Imm32(-1)) {
+  Jump branchTestPtr(Condition cond,
+                     RegisterID reg,
+                     TrustedImm32 mask = TrustedImm32(-1)) {
     return branchTest32(cond, reg, mask);
   }
 
-  Jump branchTestPtr(Condition cond, Address address, Imm32 mask = Imm32(-1)) {
+  Jump branchTestPtr(Condition cond,
+                     Address address,
+                     TrustedImm32 mask = TrustedImm32(-1)) {
     return branchTest32(cond, address, mask);
   }
 
   Jump branchTestPtr(Condition cond,
                      BaseIndex address,
-                     Imm32 mask = Imm32(-1)) {
+                     TrustedImm32 mask = TrustedImm32(-1)) {
     return branchTest32(cond, address, mask);
   }
 
@@ -246,13 +267,13 @@ class MacroAssembler : public MacroAssemblerBase {
     return branchAdd32(cond, src, dest);
   }
 
-  Jump branchSubPtr(Condition cond, Imm32 imm, RegisterID dest) {
+  Jump branchSubPtr(Condition cond, TrustedImm32 imm, RegisterID dest) {
     return branchSub32(cond, imm, dest);
   }
   using MacroAssemblerBase::branchTest8;
   Jump branchTest8(Condition cond,
                    ExtendedAddress address,
-                   Imm32 mask = Imm32(-1)) {
+                   TrustedImm32 mask = TrustedImm32(-1)) {
     return MacroAssemblerBase::branchTest8(
         cond, Address(address.base, address.offset), mask);
   }

@@ -204,7 +204,7 @@ GPRReg SpeculativeJIT::fillSpeculateCell(NodeIndex nodeIndex) {
         m_gprs.retain(gpr, virtualRegister, SpillOrderConstant);
         JSValue jsValue = constantAsJSValue(nodeIndex);
         if (jsValue.isCell()) {
-          m_jit.move(MacroAssembler::ImmPtr(jsValue.asCell()), reg);
+          m_jit.move(MacroAssembler::TrustedImmPtr(jsValue.asCell()), reg);
           info.fillJSValue(gpr, DataFormatJSCell);
           return gpr;
         }
@@ -341,8 +341,8 @@ bool SpeculativeJIT::compile(Node& node) {
       GPRTemporary result(this, op1);
 
       // Test the operand is positive.
-      speculationCheck(
-          m_jit.branch32(MacroAssembler::LessThan, op1.registerID(), Imm32(0)));
+      speculationCheck(m_jit.branch32(MacroAssembler::LessThan,
+                                      op1.registerID(), TrustedImm32(0)));
 
       m_jit.move(op1.registerID(), result.registerID());
       integerResult(result.gpr(), m_compileIndex, op1.format());
@@ -490,7 +490,7 @@ bool SpeculativeJIT::compile(Node& node) {
       // m_vector (< m_vectorLength).
       speculationCheck(m_jit.branchPtr(
           MacroAssembler::NotEqual, MacroAssembler::Address(baseReg),
-          MacroAssembler::ImmPtr(m_jit.globalData()->jsArrayVPtr)));
+          MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
       speculationCheck(m_jit.branch32(
           MacroAssembler::AboveOrEqual, propertyReg,
           MacroAssembler::Address(baseReg, JSArray::vectorLengthOffset())));
@@ -551,7 +551,7 @@ bool SpeculativeJIT::compile(Node& node) {
         // m_vector (< m_vectorLength).
         speculationCheck(m_jit.branchPtr(
             MacroAssembler::NotEqual, MacroAssembler::Address(baseReg),
-            MacroAssembler::ImmPtr(m_jit.globalData()->jsArrayVPtr)));
+            MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
         speculationCheck(m_jit.branch32(
             MacroAssembler::AboveOrEqual, propertyReg,
             MacroAssembler::Address(baseReg, JSArray::vectorLengthOffset())));
@@ -568,7 +568,7 @@ bool SpeculativeJIT::compile(Node& node) {
             MacroAssembler::BaseIndex(
                 storageReg, propertyReg, MacroAssembler::ScalePtr,
                 OBJECT_OFFSETOF(ArrayStorage, m_vector[0])));
-        m_jit.add32(Imm32(1),
+        m_jit.add32(TrustedImm32(1),
                     MacroAssembler::Address(
                         storageReg,
                         OBJECT_OFFSETOF(ArrayStorage, m_numValuesInVector)));
@@ -578,11 +578,11 @@ bool SpeculativeJIT::compile(Node& node) {
             MacroAssembler::Below, propertyReg,
             MacroAssembler::Address(storageReg,
                                     OBJECT_OFFSETOF(ArrayStorage, m_length)));
-        m_jit.add32(Imm32(1), propertyReg);
+        m_jit.add32(TrustedImm32(1), propertyReg);
         m_jit.store32(propertyReg,
                       MacroAssembler::Address(
                           storageReg, OBJECT_OFFSETOF(ArrayStorage, m_length)));
-        m_jit.sub32(Imm32(1), propertyReg);
+        m_jit.sub32(TrustedImm32(1), propertyReg);
 
         lengthDoesNotNeedUpdate.link(&m_jit);
         notHoleValue.link(&m_jit);
@@ -638,7 +638,7 @@ bool SpeculativeJIT::compile(Node& node) {
           JITCompiler::NonZero,
           JITCompiler::Address(temp.registerID(),
                                Structure::typeInfoFlagsOffset()),
-          JITCompiler::Imm32(NeedsThisConversion)));
+          JITCompiler::TrustedImm32(NeedsThisConversion)));
 
       cellResult(thisValue.gpr(), m_compileIndex);
       break;

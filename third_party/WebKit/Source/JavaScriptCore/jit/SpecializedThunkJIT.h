@@ -47,7 +47,7 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
     m_failures.append(branch32(
         NotEqual, Address(callFrameRegister,
                           RegisterFile::ArgumentCount * (int)sizeof(Register)),
-        Imm32(expectedArgCount + 1)));
+        TrustedImm32(expectedArgCount + 1)));
   }
 
   void loadDoubleArgument(int argument, FPRegisterID dst, RegisterID scratch) {
@@ -63,7 +63,7 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
   void loadJSStringArgument(int argument, RegisterID dst) {
     loadCellArgument(argument, dst);
     m_failures.append(branchPtr(NotEqual, Address(dst, 0),
-                                ImmPtr(m_globalData->jsStringVPtr)));
+                                TrustedImmPtr(m_globalData->jsStringVPtr)));
     m_failures.append(branchTest32(
         NonZero, Address(dst, OBJECT_OFFSETOF(JSString, m_fiberCount))));
   }
@@ -142,13 +142,13 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
 #if USE(JSVALUE64)
     orPtr(tagTypeNumberRegister, regT0);
 #else
-    move(Imm32(JSValue::Int32Tag), regT1);
+    move(TrustedImm32(JSValue::Int32Tag), regT1);
 #endif
   }
 
   void tagReturnAsJSCell() {
 #if USE(JSVALUE32_64)
-    move(Imm32(JSValue::CellTag), regT1);
+    move(TrustedImm32(JSValue::CellTag), regT1);
 #endif
   }
 

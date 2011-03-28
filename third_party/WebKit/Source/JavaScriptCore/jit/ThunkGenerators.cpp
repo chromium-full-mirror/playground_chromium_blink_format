@@ -75,10 +75,10 @@ static void charToString(SpecializedThunkJIT& jit,
                          MacroAssembler::RegisterID dst,
                          MacroAssembler::RegisterID scratch) {
   jit.appendFailure(jit.branch32(MacroAssembler::AboveOrEqual, src,
-                                 MacroAssembler::Imm32(0x100)));
-  jit.move(
-      MacroAssembler::ImmPtr(globalData->smallStrings.singleCharacterStrings()),
-      scratch);
+                                 MacroAssembler::TrustedImm32(0x100)));
+  jit.move(MacroAssembler::TrustedImmPtr(
+               globalData->smallStrings.singleCharacterStrings()),
+           scratch);
   jit.loadPtr(
       MacroAssembler::BaseIndex(scratch, src, MacroAssembler::ScalePtr, 0),
       dst);
@@ -143,7 +143,7 @@ MacroAssemblerCodePtr powThunkGenerator(JSGlobalData* globalData,
   jit.loadInt32Argument(1, SpecializedThunkJIT::regT0, nonIntExponent);
   jit.appendFailure(jit.branch32(MacroAssembler::LessThan,
                                  SpecializedThunkJIT::regT0,
-                                 MacroAssembler::Imm32(0)));
+                                 MacroAssembler::TrustedImm32(0)));
 
   MacroAssembler::Jump exponentIsZero =
       jit.branchTest32(MacroAssembler::Zero, SpecializedThunkJIT::regT0);
@@ -151,11 +151,11 @@ MacroAssemblerCodePtr powThunkGenerator(JSGlobalData* globalData,
 
   MacroAssembler::Jump exponentIsEven =
       jit.branchTest32(MacroAssembler::Zero, SpecializedThunkJIT::regT0,
-                       MacroAssembler::Imm32(1));
+                       MacroAssembler::TrustedImm32(1));
   jit.mulDouble(SpecializedThunkJIT::fpRegT0, SpecializedThunkJIT::fpRegT1);
   exponentIsEven.link(&jit);
   jit.mulDouble(SpecializedThunkJIT::fpRegT0, SpecializedThunkJIT::fpRegT0);
-  jit.rshift32(MacroAssembler::Imm32(1), SpecializedThunkJIT::regT0);
+  jit.rshift32(MacroAssembler::TrustedImm32(1), SpecializedThunkJIT::regT0);
   jit.branchTest32(MacroAssembler::NonZero, SpecializedThunkJIT::regT0)
       .linkTo(startLoop, &jit);
 

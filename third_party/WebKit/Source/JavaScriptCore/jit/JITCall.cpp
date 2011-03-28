@@ -73,10 +73,10 @@ void JIT::compileOpCallVarargs(Instruction* instruction) {
   // Check for JSFunctions.
   emitJumpSlowCaseIfNotJSCell(regT0);
   addSlowCase(branchPtr(NotEqual, Address(regT0),
-                        ImmPtr(m_globalData->jsFunctionVPtr)));
+                        TrustedImmPtr(m_globalData->jsFunctionVPtr)));
 
   // Speculatively roll the callframe, assuming argCount will match the arity.
-  mul32(Imm32(sizeof(Register)), regT2, regT2);
+  mul32(TrustedImm32(sizeof(Register)), regT2, regT2);
   intptr_t offset =
       (intptr_t)sizeof(Register) * (intptr_t)RegisterFile::CallerFrame;
   addPtr(Imm32((int32_t)offset), regT2, regT3);
@@ -120,7 +120,8 @@ void JIT::compileOpCall(OpcodeID opcodeID, Instruction* instruction, unsigned) {
     stubCall.addArgument(JIT::Imm32(registerOffset));
     stubCall.addArgument(JIT::Imm32(argCount));
     stubCall.call();
-    wasEval = branchPtr(NotEqual, regT0, ImmPtr(JSValue::encode(JSValue())));
+    wasEval =
+        branchPtr(NotEqual, regT0, TrustedImmPtr(JSValue::encode(JSValue())));
   }
 
   emitGetVirtualRegister(callee, regT0);
@@ -128,7 +129,7 @@ void JIT::compileOpCall(OpcodeID opcodeID, Instruction* instruction, unsigned) {
   // Check for JSFunctions.
   emitJumpSlowCaseIfNotJSCell(regT0);
   addSlowCase(branchPtr(NotEqual, Address(regT0),
-                        ImmPtr(m_globalData->jsFunctionVPtr)));
+                        TrustedImmPtr(m_globalData->jsFunctionVPtr)));
 
   // Speculatively roll the callframe, assuming argCount will match the arity.
   storePtr(
@@ -190,7 +191,8 @@ void JIT::compileOpCall(OpcodeID opcodeID,
     stubCall.addArgument(JIT::Imm32(registerOffset));
     stubCall.addArgument(JIT::Imm32(argCount));
     stubCall.call();
-    wasEval = branchPtr(NotEqual, regT0, ImmPtr(JSValue::encode(JSValue())));
+    wasEval =
+        branchPtr(NotEqual, regT0, TrustedImmPtr(JSValue::encode(JSValue())));
   }
 
   // This plants a check for a cached JSFunction value, so we can plant a fast
@@ -204,7 +206,7 @@ void JIT::compileOpCall(OpcodeID opcodeID,
 
   Jump jumpToSlow =
       branchPtrWithPatch(NotEqual, regT0, addressOfLinkedFunctionCheck,
-                         ImmPtr(JSValue::encode(JSValue())));
+                         TrustedImmPtr(JSValue::encode(JSValue())));
 
   END_UNINTERRUPTED_SEQUENCE(sequenceOpCall);
 
@@ -223,7 +225,7 @@ void JIT::compileOpCall(OpcodeID opcodeID,
   loadPtr(Address(regT0, OBJECT_OFFSETOF(JSFunction, m_scopeChain)),
           regT1);  // newScopeChain
 
-  store32(Imm32(Int32Tag),
+  store32(TrustedImm32(Int32Tag),
           intTagFor(registerOffset + RegisterFile::ArgumentCount));
   store32(Imm32(argCount),
           intPayloadFor(registerOffset + RegisterFile::ArgumentCount));
@@ -260,8 +262,8 @@ void JIT::compileOpCallSlowCase(Instruction* instruction,
 
   // Fast check for JS function.
   Jump callLinkFailNotObject = emitJumpIfNotJSCell(regT0);
-  Jump callLinkFailNotJSFunction =
-      branchPtr(NotEqual, Address(regT0), ImmPtr(m_globalData->jsFunctionVPtr));
+  Jump callLinkFailNotJSFunction = branchPtr(
+      NotEqual, Address(regT0), TrustedImmPtr(m_globalData->jsFunctionVPtr));
 
   // Speculatively roll the callframe, assuming argCount will match the arity.
   storePtr(

@@ -134,27 +134,31 @@ class AbstractMacroAssembler {
     const void* m_ptr;
   };
 
-  // ImmPtr:
+  // TrustedImmPtr:
   //
   // A pointer sized immediate operand to an instruction - this is wrapped
   // in a class requiring explicit construction in order to differentiate
   // from pointers used as absolute addresses to memory operations
-  struct ImmPtr {
-    explicit ImmPtr(const void* value) : m_value(value) {}
+  struct TrustedImmPtr {
+    explicit TrustedImmPtr(const void* value) : m_value(value) {}
 
     intptr_t asIntptr() { return reinterpret_cast<intptr_t>(m_value); }
 
     const void* m_value;
   };
 
-  // Imm32:
+  struct ImmPtr : public TrustedImmPtr {
+    explicit ImmPtr(const void* value) : TrustedImmPtr(value) {}
+  };
+
+  // TrustedImm32:
   //
   // A 32bit immediate operand to an instruction - this is wrapped in a
   // class requiring explicit construction in order to prevent RegisterIDs
   // (which are implemented as an enum) from accidentally being passed as
   // immediate values.
-  struct Imm32 {
-    explicit Imm32(int32_t value)
+  struct TrustedImm32 {
+    explicit TrustedImm32(int32_t value)
         : m_value(value)
 #if CPU(ARM) || CPU(MIPS)
           ,
@@ -164,7 +168,7 @@ class AbstractMacroAssembler {
     }
 
 #if !CPU(X86_64)
-    explicit Imm32(ImmPtr ptr)
+    explicit TrustedImm32(TrustedImmPtr ptr)
         : m_value(ptr.asIntptr())
 #if CPU(ARM) || CPU(MIPS)
           ,
@@ -187,6 +191,13 @@ class AbstractMacroAssembler {
     // value - don't use a more compact form in these cases.
     // Same for MIPS.
     bool m_isPointer;
+#endif
+  };
+
+  struct Imm32 : public TrustedImm32 {
+    explicit Imm32(int32_t value) : TrustedImm32(value) {}
+#if !CPU(X86_64)
+    explicit Imm32(TrustedImmPtr ptr) : TrustedImm32(ptr) {}
 #endif
   };
 

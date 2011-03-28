@@ -160,7 +160,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   // Integer arithmetic operations:
   //
   // Operations are typically two operand - operation(source, srcDst)
-  // For many operations the source may be an Imm32, the srcDst operand
+  // For many operations the source may be an TrustedImm32, the srcDst operand
   // may often be a memory location (explictly described using an Address
   // object).
 
@@ -168,9 +168,9 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     m_assembler.add(dest, dest, src);
   }
 
-  void add32(Imm32 imm, RegisterID dest) { add32(imm, dest, dest); }
+  void add32(TrustedImm32 imm, RegisterID dest) { add32(imm, dest, dest); }
 
-  void add32(Imm32 imm, RegisterID src, RegisterID dest) {
+  void add32(TrustedImm32 imm, RegisterID src, RegisterID dest) {
     ARMThumbImmediate armImm =
         ARMThumbImmediate::makeUInt12OrEncodedImm(imm.m_value);
     if (armImm.isValid())
@@ -181,7 +181,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     }
   }
 
-  void add32(Imm32 imm, Address address) {
+  void add32(TrustedImm32 imm, Address address) {
     load32(address, dataTempRegister);
 
     ARMThumbImmediate armImm =
@@ -203,7 +203,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     add32(dataTempRegister, dest);
   }
 
-  void add32(Imm32 imm, AbsoluteAddress address) {
+  void add32(TrustedImm32 imm, AbsoluteAddress address) {
     load32(address.m_ptr, dataTempRegister);
 
     ARMThumbImmediate armImm =
@@ -224,7 +224,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     m_assembler.ARM_and(dest, dest, src);
   }
 
-  void and32(Imm32 imm, RegisterID dest) {
+  void and32(TrustedImm32 imm, RegisterID dest) {
     ARMThumbImmediate armImm = ARMThumbImmediate::makeEncodedImm(imm.m_value);
     if (armImm.isValid())
       m_assembler.ARM_and(dest, dest, armImm);
@@ -247,7 +247,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     m_assembler.lsl(dest, dest, dataTempRegister);
   }
 
-  void lshift32(Imm32 imm, RegisterID dest) {
+  void lshift32(TrustedImm32 imm, RegisterID dest) {
     m_assembler.lsl(dest, dest, imm.m_value & 0x1f);
   }
 
@@ -255,7 +255,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     m_assembler.smull(dest, dataTempRegister, dest, src);
   }
 
-  void mul32(Imm32 imm, RegisterID src, RegisterID dest) {
+  void mul32(TrustedImm32 imm, RegisterID src, RegisterID dest) {
     move(imm, dataTempRegister);
     m_assembler.smull(dest, dataTempRegister, src, dataTempRegister);
   }
@@ -268,7 +268,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     m_assembler.orr(dest, dest, src);
   }
 
-  void or32(Imm32 imm, RegisterID dest) {
+  void or32(TrustedImm32 imm, RegisterID dest) {
     ARMThumbImmediate armImm = ARMThumbImmediate::makeEncodedImm(imm.m_value);
     if (armImm.isValid())
       m_assembler.orr(dest, dest, armImm);
@@ -287,7 +287,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     m_assembler.asr(dest, dest, dataTempRegister);
   }
 
-  void rshift32(Imm32 imm, RegisterID dest) {
+  void rshift32(TrustedImm32 imm, RegisterID dest) {
     m_assembler.asr(dest, dest, imm.m_value & 0x1f);
   }
 
@@ -300,7 +300,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     m_assembler.lsr(dest, dest, dataTempRegister);
   }
 
-  void urshift32(Imm32 imm, RegisterID dest) {
+  void urshift32(TrustedImm32 imm, RegisterID dest) {
     m_assembler.lsr(dest, dest, imm.m_value & 0x1f);
   }
 
@@ -308,7 +308,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     m_assembler.sub(dest, dest, src);
   }
 
-  void sub32(Imm32 imm, RegisterID dest) {
+  void sub32(TrustedImm32 imm, RegisterID dest) {
     ARMThumbImmediate armImm =
         ARMThumbImmediate::makeUInt12OrEncodedImm(imm.m_value);
     if (armImm.isValid())
@@ -319,7 +319,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     }
   }
 
-  void sub32(Imm32 imm, Address address) {
+  void sub32(TrustedImm32 imm, Address address) {
     load32(address, dataTempRegister);
 
     ARMThumbImmediate armImm =
@@ -341,7 +341,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     sub32(dataTempRegister, dest);
   }
 
-  void sub32(Imm32 imm, AbsoluteAddress address) {
+  void sub32(TrustedImm32 imm, AbsoluteAddress address) {
     load32(address.m_ptr, dataTempRegister);
 
     ARMThumbImmediate armImm =
@@ -362,7 +362,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     m_assembler.eor(dest, dest, src);
   }
 
-  void xor32(Imm32 imm, RegisterID dest) {
+  void xor32(TrustedImm32 imm, RegisterID dest) {
     ARMThumbImmediate armImm = ARMThumbImmediate::makeEncodedImm(imm.m_value);
     if (armImm.isValid())
       m_assembler.eor(dest, dest, armImm);
@@ -375,7 +375,8 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   // Memory access operations:
   //
   // Loads are of the form load(address, destination) and stores of the form
-  // store(source, address).  The source for a store may be an Imm32.  Address
+  // store(source, address).  The source for a store may be an TrustedImm32.
+  // Address
   // operand objects to loads and store will be implicitly constructed if a
   // register is passed.
 
@@ -450,7 +451,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   }
 
   void load32(const void* address, RegisterID dest) {
-    move(ImmPtr(address), addressTempRegister);
+    move(TrustedImmPtr(address), addressTempRegister);
     m_assembler.ldr(dest, addressTempRegister,
                     ARMThumbImmediate::makeUInt16(0));
   }
@@ -460,7 +461,8 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   }
 
   DataLabel32 load32WithAddressOffsetPatch(Address address, RegisterID dest) {
-    DataLabel32 label = moveWithPatch(Imm32(address.offset), dataTempRegister);
+    DataLabel32 label =
+        moveWithPatch(TrustedImm32(address.offset), dataTempRegister);
     load32(ArmAddress(address.base, dataTempRegister), dest);
     return label;
   }
@@ -475,13 +477,14 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     if (armImm.isValid())
       m_assembler.ldrh(dest, address.base, armImm);
     else {
-      move(Imm32(address.offset), dataTempRegister);
+      move(TrustedImm32(address.offset), dataTempRegister);
       m_assembler.ldrh(dest, address.base, dataTempRegister);
     }
   }
 
   DataLabel32 store32WithAddressOffsetPatch(RegisterID src, Address address) {
-    DataLabel32 label = moveWithPatch(Imm32(address.offset), dataTempRegister);
+    DataLabel32 label =
+        moveWithPatch(TrustedImm32(address.offset), dataTempRegister);
     store32(src, ArmAddress(address.base, dataTempRegister));
     return label;
   }
@@ -494,17 +497,17 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     store32(src, setupArmAddress(address));
   }
 
-  void store32(Imm32 imm, ImplicitAddress address) {
+  void store32(TrustedImm32 imm, ImplicitAddress address) {
     move(imm, dataTempRegister);
     store32(dataTempRegister, setupArmAddress(address));
   }
 
   void store32(RegisterID src, const void* address) {
-    move(ImmPtr(address), addressTempRegister);
+    move(TrustedImmPtr(address), addressTempRegister);
     m_assembler.str(src, addressTempRegister, ARMThumbImmediate::makeUInt16(0));
   }
 
-  void store32(Imm32 imm, const void* address) {
+  void store32(TrustedImm32 imm, const void* address) {
     move(imm, dataTempRegister);
     store32(dataTempRegister, address);
   }
@@ -544,7 +547,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     // Arm vfp addresses can be offset by a 9-bit ones-comp immediate, left
     // shifted by 2.
     if ((offset & 3) || (offset > (255 * 4)) || (offset < -(255 * 4))) {
-      add32(Imm32(offset), base, addressTempRegister);
+      add32(TrustedImm32(offset), base, addressTempRegister);
       base = addressTempRegister;
       offset = 0;
     }
@@ -553,7 +556,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   }
 
   void loadDouble(const void* address, FPRegisterID dest) {
-    move(ImmPtr(address), addressTempRegister);
+    move(TrustedImmPtr(address), addressTempRegister);
     m_assembler.vldr(dest, addressTempRegister, 0);
   }
 
@@ -564,7 +567,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     // Arm vfp addresses can be offset by a 9-bit ones-comp immediate, left
     // shifted by 2.
     if ((offset & 3) || (offset > (255 * 4)) || (offset < -(255 * 4))) {
-      add32(Imm32(offset), base, addressTempRegister);
+      add32(TrustedImm32(offset), base, addressTempRegister);
       base = addressTempRegister;
       offset = 0;
     }
@@ -721,7 +724,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     push(dataTempRegister);
   }
 
-  void push(Imm32 imm) {
+  void push(TrustedImm32 imm) {
     move(imm, dataTempRegister);
     push(dataTempRegister);
   }
@@ -730,7 +733,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   //
   // Move values in registers.
 
-  void move(Imm32 imm, RegisterID dest) {
+  void move(TrustedImm32 imm, RegisterID dest) {
     uint32_t value = imm.m_value;
 
     if (imm.m_isPointer)
@@ -752,7 +755,9 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   void move(RegisterID src, RegisterID dest) { m_assembler.mov(dest, src); }
 
-  void move(ImmPtr imm, RegisterID dest) { move(Imm32(imm), dest); }
+  void move(TrustedImmPtr imm, RegisterID dest) {
+    move(TrustedImm32(imm), dest);
+  }
 
   void swap(RegisterID reg1, RegisterID reg2) {
     move(reg1, dataTempRegister);
@@ -782,14 +787,14 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   // used (representing the names 'below' and 'above').
   //
   // Operands to the comparision are provided in the expected order, e.g.
-  // jle32(reg1, Imm32(5)) will branch if the value held in reg1, when
+  // jle32(reg1, TrustedImm32(5)) will branch if the value held in reg1, when
   // treated as a signed 32bit value, is less than or equal to 5.
   //
   // jz and jnz test whether the first operand is equal to zero, and take
   // an optional second operand of a mask under which to perform the test.
  private:
   // Should we be using TEQ for equal/not-equal?
-  void compare32(RegisterID left, Imm32 right) {
+  void compare32(RegisterID left, TrustedImm32 right) {
     int32_t imm = right.m_value;
     if (!imm)
       m_assembler.tst(left, left);
@@ -800,13 +805,13 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
       else if ((armImm = ARMThumbImmediate::makeEncodedImm(-imm)).isValid())
         m_assembler.cmn(left, armImm);
       else {
-        move(Imm32(imm), dataTempRegister);
+        move(TrustedImm32(imm), dataTempRegister);
         m_assembler.cmp(left, dataTempRegister);
       }
     }
   }
 
-  void test32(RegisterID reg, Imm32 mask) {
+  void test32(RegisterID reg, TrustedImm32 mask) {
     int32_t imm = mask.m_value;
 
     if (imm == -1)
@@ -828,7 +833,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     return Jump(makeBranch(cond));
   }
 
-  Jump branch32(Condition cond, RegisterID left, Imm32 right) {
+  Jump branch32(Condition cond, RegisterID left, TrustedImm32 right) {
     compare32(left, right);
     return Jump(makeBranch(cond));
   }
@@ -843,14 +848,14 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     return branch32(cond, dataTempRegister, right);
   }
 
-  Jump branch32(Condition cond, Address left, Imm32 right) {
+  Jump branch32(Condition cond, Address left, TrustedImm32 right) {
     // use addressTempRegister incase the branch32 we call uses
     // dataTempRegister. :-/
     load32(left, addressTempRegister);
     return branch32(cond, addressTempRegister, right);
   }
 
-  Jump branch32(Condition cond, BaseIndex left, Imm32 right) {
+  Jump branch32(Condition cond, BaseIndex left, TrustedImm32 right) {
     // use addressTempRegister incase the branch32 we call uses
     // dataTempRegister. :-/
     load32(left, addressTempRegister);
@@ -859,7 +864,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   Jump branch32WithUnalignedHalfWords(Condition cond,
                                       BaseIndex left,
-                                      Imm32 right) {
+                                      TrustedImm32 right) {
     // use addressTempRegister incase the branch32 we call uses
     // dataTempRegister. :-/
     load32WithUnalignedHalfWords(left, addressTempRegister);
@@ -871,7 +876,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     return branch32(cond, dataTempRegister, right);
   }
 
-  Jump branch32(Condition cond, AbsoluteAddress left, Imm32 right) {
+  Jump branch32(Condition cond, AbsoluteAddress left, TrustedImm32 right) {
     // use addressTempRegister incase the branch32 we call uses
     // dataTempRegister. :-/
     load32(left.m_ptr, addressTempRegister);
@@ -885,20 +890,21 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     return branch32(cond, dataTempRegister, addressTempRegister);
   }
 
-  Jump branch16(Condition cond, BaseIndex left, Imm32 right) {
+  Jump branch16(Condition cond, BaseIndex left, TrustedImm32 right) {
     // use addressTempRegister incase the branch32 we call uses
     // dataTempRegister. :-/
     load16(left, addressTempRegister);
     m_assembler.lsl(addressTempRegister, addressTempRegister, 16);
-    return branch32(cond, addressTempRegister, Imm32(right.m_value << 16));
+    return branch32(cond, addressTempRegister,
+                    TrustedImm32(right.m_value << 16));
   }
 
-  Jump branch8(Condition cond, RegisterID left, Imm32 right) {
+  Jump branch8(Condition cond, RegisterID left, TrustedImm32 right) {
     compare32(left, right);
     return Jump(makeBranch(cond));
   }
 
-  Jump branch8(Condition cond, Address left, Imm32 right) {
+  Jump branch8(Condition cond, Address left, TrustedImm32 right) {
     // use addressTempRegister incase the branch8 we call uses dataTempRegister.
     // :-/
     load8(left, addressTempRegister);
@@ -911,13 +917,17 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     return Jump(makeBranch(cond));
   }
 
-  Jump branchTest32(Condition cond, RegisterID reg, Imm32 mask = Imm32(-1)) {
+  Jump branchTest32(Condition cond,
+                    RegisterID reg,
+                    TrustedImm32 mask = TrustedImm32(-1)) {
     ASSERT((cond == Zero) || (cond == NonZero));
     test32(reg, mask);
     return Jump(makeBranch(cond));
   }
 
-  Jump branchTest32(Condition cond, Address address, Imm32 mask = Imm32(-1)) {
+  Jump branchTest32(Condition cond,
+                    Address address,
+                    TrustedImm32 mask = TrustedImm32(-1)) {
     ASSERT((cond == Zero) || (cond == NonZero));
     // use addressTempRegister incase the branchTest32 we call uses
     // dataTempRegister. :-/
@@ -925,7 +935,9 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     return branchTest32(cond, addressTempRegister, mask);
   }
 
-  Jump branchTest32(Condition cond, BaseIndex address, Imm32 mask = Imm32(-1)) {
+  Jump branchTest32(Condition cond,
+                    BaseIndex address,
+                    TrustedImm32 mask = TrustedImm32(-1)) {
     ASSERT((cond == Zero) || (cond == NonZero));
     // use addressTempRegister incase the branchTest32 we call uses
     // dataTempRegister. :-/
@@ -933,13 +945,17 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     return branchTest32(cond, addressTempRegister, mask);
   }
 
-  Jump branchTest8(Condition cond, RegisterID reg, Imm32 mask = Imm32(-1)) {
+  Jump branchTest8(Condition cond,
+                   RegisterID reg,
+                   TrustedImm32 mask = TrustedImm32(-1)) {
     ASSERT((cond == Zero) || (cond == NonZero));
     test32(reg, mask);
     return Jump(makeBranch(cond));
   }
 
-  Jump branchTest8(Condition cond, Address address, Imm32 mask = Imm32(-1)) {
+  Jump branchTest8(Condition cond,
+                   Address address,
+                   TrustedImm32 mask = TrustedImm32(-1)) {
     ASSERT((cond == Zero) || (cond == NonZero));
     // use addressTempRegister incase the branchTest8 we call uses
     // dataTempRegister. :-/
@@ -976,7 +992,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     return Jump(makeBranch(cond));
   }
 
-  Jump branchAdd32(Condition cond, Imm32 imm, RegisterID dest) {
+  Jump branchAdd32(Condition cond, TrustedImm32 imm, RegisterID dest) {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
     ARMThumbImmediate armImm = ARMThumbImmediate::makeEncodedImm(imm.m_value);
@@ -996,7 +1012,10 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     return branch32(NotEqual, addressTempRegister, dataTempRegister);
   }
 
-  Jump branchMul32(Condition cond, Imm32 imm, RegisterID src, RegisterID dest) {
+  Jump branchMul32(Condition cond,
+                   TrustedImm32 imm,
+                   RegisterID src,
+                   RegisterID dest) {
     ASSERT_UNUSED(cond, cond == Overflow);
     move(imm, dataTempRegister);
     m_assembler.smull(dest, dataTempRegister, src, dataTempRegister);
@@ -1017,7 +1036,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     return Jump(makeBranch(cond));
   }
 
-  Jump branchSub32(Condition cond, Imm32 imm, RegisterID dest) {
+  Jump branchSub32(Condition cond, TrustedImm32 imm, RegisterID dest) {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
     ARMThumbImmediate armImm = ARMThumbImmediate::makeEncodedImm(imm.m_value);
@@ -1049,13 +1068,13 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   void breakpoint() { m_assembler.bkpt(0); }
 
   Call nearCall() {
-    moveFixedWidthEncoding(Imm32(0), dataTempRegister);
+    moveFixedWidthEncoding(TrustedImm32(0), dataTempRegister);
     return Call(m_assembler.blx(dataTempRegister, ARMv7Assembler::JumpFixed),
                 Call::LinkableNear);
   }
 
   Call call() {
-    moveFixedWidthEncoding(Imm32(0), dataTempRegister);
+    moveFixedWidthEncoding(TrustedImm32(0), dataTempRegister);
     return Call(m_assembler.blx(dataTempRegister, ARMv7Assembler::JumpFixed),
                 Call::Linkable);
   }
@@ -1092,7 +1111,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   void set32Compare32(Condition cond,
                       RegisterID left,
-                      Imm32 right,
+                      TrustedImm32 right,
                       RegisterID dest) {
     compare32(left, right);
     m_assembler.it(armV7Condition(cond), false);
@@ -1116,7 +1135,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   void set8Compare32(Condition cond,
                      RegisterID left,
-                     Imm32 right,
+                     TrustedImm32 right,
                      RegisterID dest) {
     set32Compare32(cond, left, right, dest);
   }
@@ -1127,7 +1146,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   // asm ops like test, or pseudo ops like pop().
   void set32Test32(Condition cond,
                    Address address,
-                   Imm32 mask,
+                   TrustedImm32 mask,
                    RegisterID dest) {
     load32(address, dataTempRegister);
     test32(dataTempRegister, mask);
@@ -1138,7 +1157,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   void set32Test8(Condition cond,
                   Address address,
-                  Imm32 mask,
+                  TrustedImm32 mask,
                   RegisterID dest) {
     load8(address, dataTempRegister);
     test32(dataTempRegister, mask);
@@ -1147,20 +1166,20 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     m_assembler.mov(dest, ARMThumbImmediate::makeUInt16(0));
   }
 
-  DataLabel32 moveWithPatch(Imm32 imm, RegisterID dst) {
+  DataLabel32 moveWithPatch(TrustedImm32 imm, RegisterID dst) {
     moveFixedWidthEncoding(imm, dst);
     return DataLabel32(this);
   }
 
-  DataLabelPtr moveWithPatch(ImmPtr imm, RegisterID dst) {
-    moveFixedWidthEncoding(Imm32(imm), dst);
+  DataLabelPtr moveWithPatch(TrustedImmPtr imm, RegisterID dst) {
+    moveFixedWidthEncoding(TrustedImm32(imm), dst);
     return DataLabelPtr(this);
   }
 
   Jump branchPtrWithPatch(Condition cond,
                           RegisterID left,
                           DataLabelPtr& dataLabel,
-                          ImmPtr initialRightValue = ImmPtr(0)) {
+                          TrustedImmPtr initialRightValue = TrustedImmPtr(0)) {
     dataLabel = moveWithPatch(initialRightValue, dataTempRegister);
     return branch32(cond, left, dataTempRegister);
   }
@@ -1168,24 +1187,25 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   Jump branchPtrWithPatch(Condition cond,
                           Address left,
                           DataLabelPtr& dataLabel,
-                          ImmPtr initialRightValue = ImmPtr(0)) {
+                          TrustedImmPtr initialRightValue = TrustedImmPtr(0)) {
     load32(left, addressTempRegister);
     dataLabel = moveWithPatch(initialRightValue, dataTempRegister);
     return branch32(cond, addressTempRegister, dataTempRegister);
   }
 
-  DataLabelPtr storePtrWithPatch(ImmPtr initialValue, ImplicitAddress address) {
+  DataLabelPtr storePtrWithPatch(TrustedImmPtr initialValue,
+                                 ImplicitAddress address) {
     DataLabelPtr label = moveWithPatch(initialValue, dataTempRegister);
     store32(dataTempRegister, address);
     return label;
   }
   DataLabelPtr storePtrWithPatch(ImplicitAddress address) {
-    return storePtrWithPatch(ImmPtr(0), address);
+    return storePtrWithPatch(TrustedImmPtr(0), address);
   }
 
   Call tailRecursiveCall() {
     // Like a normal call, but don't link.
-    moveFixedWidthEncoding(Imm32(0), dataTempRegister);
+    moveFixedWidthEncoding(TrustedImm32(0), dataTempRegister);
     return Call(m_assembler.bx(dataTempRegister, ARMv7Assembler::JumpFixed),
                 Call::Linkable);
   }
@@ -1203,7 +1223,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   bool inUninterruptedSequence() { return m_inUninterruptedSequence; }
 
   ARMv7Assembler::JmpSrc makeJump() {
-    moveFixedWidthEncoding(Imm32(0), dataTempRegister);
+    moveFixedWidthEncoding(TrustedImm32(0), dataTempRegister);
     return m_assembler.bx(dataTempRegister,
                           inUninterruptedSequence()
                               ? ARMv7Assembler::JumpNoConditionFixedSize
@@ -1212,7 +1232,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
 
   ARMv7Assembler::JmpSrc makeBranch(ARMv7Assembler::Condition cond) {
     m_assembler.it(cond, true, true);
-    moveFixedWidthEncoding(Imm32(0), dataTempRegister);
+    moveFixedWidthEncoding(TrustedImm32(0), dataTempRegister);
     return m_assembler.bx(dataTempRegister,
                           inUninterruptedSequence()
                               ? ARMv7Assembler::JumpConditionFixedSize
@@ -1233,7 +1253,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
       if (imm.isValid())
         m_assembler.add(addressTempRegister, address.base, imm);
       else {
-        move(Imm32(address.offset), addressTempRegister);
+        move(TrustedImm32(address.offset), addressTempRegister);
         m_assembler.add(addressTempRegister, addressTempRegister, address.base);
       }
 
@@ -1246,7 +1266,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     if ((address.offset >= -0xff) && (address.offset <= 0xfff))
       return ArmAddress(address.base, address.offset);
 
-    move(Imm32(address.offset), addressTempRegister);
+    move(TrustedImm32(address.offset), addressTempRegister);
     return ArmAddress(address.base, addressTempRegister);
   }
 
@@ -1254,7 +1274,7 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     if ((address.offset >= -0xff) && (address.offset <= 0xfff))
       return ArmAddress(address.base, address.offset);
 
-    move(Imm32(address.offset), addressTempRegister);
+    move(TrustedImm32(address.offset), addressTempRegister);
     return ArmAddress(address.base, addressTempRegister);
   }
 
@@ -1267,14 +1287,14 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
     if (imm.isValid())
       m_assembler.add(addressTempRegister, address.base, imm);
     else {
-      move(Imm32(address.offset), addressTempRegister);
+      move(TrustedImm32(address.offset), addressTempRegister);
       m_assembler.add(addressTempRegister, addressTempRegister, address.base);
     }
 
     return addressTempRegister;
   }
 
-  void moveFixedWidthEncoding(Imm32 imm, RegisterID dst) {
+  void moveFixedWidthEncoding(TrustedImm32 imm, RegisterID dst) {
     uint32_t value = imm.m_value;
     m_assembler.movT3(dst, ARMThumbImmediate::makeUInt16(value & 0xffff));
     m_assembler.movt(dst, ARMThumbImmediate::makeUInt16(value >> 16));
