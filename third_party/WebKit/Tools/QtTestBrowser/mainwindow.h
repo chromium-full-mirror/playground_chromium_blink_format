@@ -60,6 +60,7 @@ class MainWindow : public QMainWindow {
   void changeLocation();
   void onIconChanged();
   void onLoadStarted();
+  void onTitleChanged(const QString&);
 
  protected:
   QString addressUrl() const;
