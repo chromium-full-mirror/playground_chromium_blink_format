@@ -339,6 +339,7 @@ class MediaPlayer {
   bool m_muted;
   bool m_preservesPitch;
   bool m_privateBrowsing;
+  bool m_shouldPrepareToRender;
 #if ENABLE(PLUGIN_PROXY_FOR_VIDEO)
   WebMediaPlayerProxy* m_playerProxy;  // not owned or used, passed to m_private
 #endif
