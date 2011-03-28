@@ -167,7 +167,8 @@ class ChromeClient : public WebCore::ChromeClient {
 #endif
 
 #if ENABLE(FULLSCREEN_API)
-  virtual bool supportsFullScreenForElement(const WebCore::Element*);
+  virtual bool supportsFullScreenForElement(const WebCore::Element*,
+                                            bool withKeyboard);
   virtual void enterFullScreenForElement(WebCore::Element*);
   virtual void exitFullScreenForElement(WebCore::Element*);
 #endif
