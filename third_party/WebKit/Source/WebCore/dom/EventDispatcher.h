@@ -38,13 +38,18 @@ class EventContext;
 class EventTarget;
 class FrameView;
 class Node;
+class PlatformKeyboardEvent;
 class PlatformMouseEvent;
+class PlatformWheelEvent;
 
 enum EventDispatchBehavior { RetargetEvent, StayInsideShadowDOM };
 
 class EventDispatcher {
  public:
   static bool dispatchEvent(Node*, PassRefPtr<Event>);
+  static void dispatchScopedEvent(Node*, PassRefPtr<Event>);
+
+  static bool dispatchKeyboardEvent(Node*, const PlatformKeyboardEvent&);
   static bool dispatchMouseEvent(Node*,
                                  const PlatformMouseEvent&,
                                  const AtomicString& eventType,
@@ -54,8 +59,7 @@ class EventDispatcher {
                                      PassRefPtr<Event> underlyingEvent,
                                      bool sendMouseEvents = false,
                                      bool showPressedLook = true);
-
-  static EventTarget* eventTargetRespectingSVGTargetRules(Node*);
+  static void dispatchWheelEvent(Node*, PlatformWheelEvent&);
 
  private:
   EventDispatcher(Node*);
