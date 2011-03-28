@@ -56,7 +56,7 @@ class WebFullScreenManager : public RefCounted<WebFullScreenManager> {
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
 
-  bool supportsFullScreen();
+  bool supportsFullScreen(bool withKeyboard);
   void enterFullScreenForElement(WebCore::Element*);
   void exitFullScreenForElement(WebCore::Element*);
   void beganEnterFullScreenAnimation();

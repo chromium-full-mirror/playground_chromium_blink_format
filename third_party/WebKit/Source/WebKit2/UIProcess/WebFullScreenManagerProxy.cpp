@@ -101,8 +101,12 @@ void WebFullScreenManagerProxy::beginExitFullScreenAnimation(float duration) {
       m_page->pageID());
 }
 
-void WebFullScreenManagerProxy::supportsFullScreen(bool& supports) {
-  supports = true;
+void WebFullScreenManagerProxy::supportsFullScreen(bool withKeyboard,
+                                                   bool& supports) {
+  if (withKeyboard)
+    supports = false;
+  else
+    supports = true;
 }
 
 }  // namespace WebKit

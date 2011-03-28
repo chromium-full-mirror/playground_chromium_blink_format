@@ -91,7 +91,7 @@ class WebFullScreenManagerProxy : public RefCounted<WebFullScreenManagerProxy> {
  private:
   WebFullScreenManagerProxy(WebPageProxy*);
 
-  void supportsFullScreen(bool&);
+  void supportsFullScreen(bool withKeyboard, bool&);
   void enterFullScreen();
   void exitFullScreen();
   void beganEnterFullScreenAnimation();
