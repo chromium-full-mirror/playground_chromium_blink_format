@@ -83,27 +83,26 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void inspectedURLChanged(const String& url);
 
   // Part of the protocol.
-  void activateBreakpoints(ErrorString*);
-  void deactivateBreakpoints(ErrorString*);
+  void setBreakpointsActive(ErrorString*, bool active);
 
-  void setJavaScriptBreakpoint(ErrorString*,
-                               const String& url,
-                               int lineNumber,
-                               int columnNumber,
-                               const String& condition,
-                               bool enabled,
-                               String* breakpointId,
-                               RefPtr<InspectorArray>* locations);
-  void setJavaScriptBreakpointBySourceId(ErrorString*,
-                                         const String& sourceId,
-                                         int lineNumber,
-                                         int columnNumber,
-                                         const String& condition,
-                                         bool enabled,
-                                         String* breakpointId,
-                                         int* actualLineNumber,
-                                         int* actualColumnNumber);
-  void removeJavaScriptBreakpoint(ErrorString*, const String& breakpointId);
+  void setBreakpointByUrl(ErrorString*,
+                          const String& url,
+                          int lineNumber,
+                          int columnNumber,
+                          const String& condition,
+                          bool enabled,
+                          String* breakpointId,
+                          RefPtr<InspectorArray>* locations);
+  void setBreakpoint(ErrorString*,
+                     const String& sourceId,
+                     int lineNumber,
+                     int columnNumber,
+                     const String& condition,
+                     bool enabled,
+                     String* breakpointId,
+                     int* actualLineNumber,
+                     int* actualColumnNumber);
+  void removeBreakpoint(ErrorString*, const String& breakpointId);
   void continueToLocation(ErrorString*,
                           const String& sourceId,
                           int lineNumber,
@@ -112,7 +111,6 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void editScriptSource(ErrorString*,
                         const String& sourceID,
                         const String& newContent,
-                        bool* success,
                         String* result,
                         RefPtr<InspectorArray>* newCallFrames);
   void getScriptSource(ErrorString*,
@@ -127,7 +125,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void stepOver(ErrorString*);
   void stepInto(ErrorString*);
   void stepOut(ErrorString*);
-  void setPauseOnExceptionsState(ErrorString*, int pauseState, int* newState);
+  void setPauseOnExceptionsState(ErrorString*, int pauseState);
   void evaluateOnCallFrame(ErrorString*,
                            const String& callFrameId,
                            const String& expression,

@@ -135,12 +135,11 @@ void InspectorDebuggerAgent::clearFrontend() {
   disable();
 }
 
-void InspectorDebuggerAgent::activateBreakpoints(ErrorString*) {
-  ScriptDebugServer::shared().activateBreakpoints();
-}
-
-void InspectorDebuggerAgent::deactivateBreakpoints(ErrorString*) {
-  ScriptDebugServer::shared().deactivateBreakpoints();
+void InspectorDebuggerAgent::setBreakpointsActive(ErrorString*, bool active) {
+  if (active)
+    ScriptDebugServer::shared().activateBreakpoints();
+  else
+    ScriptDebugServer::shared().deactivateBreakpoints();
 }
 
 void InspectorDebuggerAgent::inspectedURLChanged(const String&) {
@@ -148,7 +147,7 @@ void InspectorDebuggerAgent::inspectedURLChanged(const String&) {
   m_breakpointIdToDebugServerBreakpointIds.clear();
 }
 
-void InspectorDebuggerAgent::setJavaScriptBreakpoint(
+void InspectorDebuggerAgent::setBreakpointByUrl(
     ErrorString*,
     const String& url,
     int lineNumber,
@@ -191,16 +190,15 @@ void InspectorDebuggerAgent::setJavaScriptBreakpoint(
   *outBreakpointId = breakpointId;
 }
 
-void InspectorDebuggerAgent::setJavaScriptBreakpointBySourceId(
-    ErrorString*,
-    const String& sourceId,
-    int lineNumber,
-    int columnNumber,
-    const String& condition,
-    bool enabled,
-    String* outBreakpointId,
-    int* actualLineNumber,
-    int* actualColumnNumber) {
+void InspectorDebuggerAgent::setBreakpoint(ErrorString*,
+                                           const String& sourceId,
+                                           int lineNumber,
+                                           int columnNumber,
+                                           const String& condition,
+                                           bool enabled,
+                                           String* outBreakpointId,
+                                           int* actualLineNumber,
+                                           int* actualColumnNumber) {
   String breakpointId = makeString(sourceId, ":", String::number(lineNumber),
                                    ":", String::number(columnNumber));
   if (m_breakpointIdToDebugServerBreakpointIds.find(breakpointId) !=
@@ -213,9 +211,8 @@ void InspectorDebuggerAgent::setJavaScriptBreakpointBySourceId(
   *outBreakpointId = breakpointId;
 }
 
-void InspectorDebuggerAgent::removeJavaScriptBreakpoint(
-    ErrorString*,
-    const String& breakpointId) {
+void InspectorDebuggerAgent::removeBreakpoint(ErrorString*,
+                                              const String& breakpointId) {
   RefPtr<InspectorObject> breakpointsCookie =
       m_inspectorState->getObject(DebuggerAgentState::javaScriptBreakpoints);
   breakpointsCookie->remove(breakpointId);
@@ -291,15 +288,18 @@ bool InspectorDebuggerAgent::resolveBreakpoint(
 }
 
 void InspectorDebuggerAgent::editScriptSource(
-    ErrorString*,
+    ErrorString* errorString,
     const String& sourceID,
     const String& newContent,
-    bool* success,
     String* result,
     RefPtr<InspectorArray>* newCallFrames) {
-  if ((*success = ScriptDebugServer::shared().editScriptSource(
-           sourceID, newContent, *result)))
+  String editResult;
+  if (ScriptDebugServer::shared().editScriptSource(sourceID, newContent,
+                                                   editResult)) {
     *newCallFrames = currentCallFrames();
+    *result = editResult;
+  } else
+    *errorString = editResult;
 }
 
 void InspectorDebuggerAgent::getScriptSource(ErrorString*,
@@ -348,12 +348,13 @@ void InspectorDebuggerAgent::stepOut(ErrorString*) {
   ScriptDebugServer::shared().stepOutOfFunction();
 }
 
-void InspectorDebuggerAgent::setPauseOnExceptionsState(ErrorString*,
-                                                       int pauseState,
-                                                       int* newState) {
+void InspectorDebuggerAgent::setPauseOnExceptionsState(ErrorString* errorString,
+                                                       int pauseState) {
   ScriptDebugServer::shared().setPauseOnExceptionsState(
       static_cast<ScriptDebugServer::PauseOnExceptionsState>(pauseState));
-  *newState = ScriptDebugServer::shared().pauseOnExceptionsState();
+  if (ScriptDebugServer::shared().pauseOnExceptionsState() != pauseState)
+    *errorString =
+        "Internal error. Could not change pause on exceptions state.";
 }
 
 void InspectorDebuggerAgent::evaluateOnCallFrame(
@@ -392,8 +393,8 @@ void InspectorDebuggerAgent::didParseSource(const String& sourceID,
                                             int columnOffset,
                                             ScriptWorldType worldType) {
   // Don't send script content to the front end until it's really needed.
-  m_frontend->parsedScriptSource(sourceID, url, lineOffset, columnOffset,
-                                 data.length(), worldType);
+  m_frontend->scriptParsed(sourceID, url, lineOffset, columnOffset,
+                           data.length(), worldType);
 
   m_scripts.set(sourceID, Script(url, data, lineOffset, columnOffset));
 
@@ -427,8 +428,8 @@ void InspectorDebuggerAgent::failedToParseSource(const String& url,
                                                  int firstLine,
                                                  int errorLine,
                                                  const String& errorMessage) {
-  m_frontend->failedToParseScriptSource(url, data, firstLine, errorLine,
-                                        errorMessage);
+  m_frontend->scriptFailedToParse(url, data, firstLine, errorLine,
+                                  errorMessage);
 }
 
 void InspectorDebuggerAgent::didPause(ScriptState* scriptState) {
@@ -439,7 +440,7 @@ void InspectorDebuggerAgent::didPause(ScriptState* scriptState) {
     m_breakProgramDetails = InspectorObject::create();
   m_breakProgramDetails->setValue("callFrames", currentCallFrames());
 
-  m_frontend->pausedScript(m_breakProgramDetails);
+  m_frontend->paused(m_breakProgramDetails);
   m_javaScriptPauseScheduled = false;
 
   if (!m_continueToLocationBreakpointId.isEmpty()) {
@@ -452,7 +453,7 @@ void InspectorDebuggerAgent::didPause(ScriptState* scriptState) {
 void InspectorDebuggerAgent::didContinue() {
   m_pausedScriptState = 0;
   m_breakProgramDetails = 0;
-  m_frontend->resumedScript();
+  m_frontend->resumed();
 }
 
 void InspectorDebuggerAgent::breakProgram(DebuggerEventType type,
