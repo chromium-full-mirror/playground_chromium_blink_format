@@ -2423,8 +2423,6 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
 
   TextCheckingParagraph spellingParagraph(spellingRange);
   TextCheckingParagraph grammarParagraph(shouldMarkGrammar ? grammarRange : 0);
-  TextCheckingParagraph& paragraph =
-      shouldMarkGrammar ? grammarParagraph : spellingParagraph;
 
   if (shouldMarkGrammar
           ? (spellingParagraph.isRangeEmpty() && grammarParagraph.isEmpty())
@@ -2436,17 +2434,19 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
         VisibleSelection::CaretSelection) {
       // Attempt to save the caret position so we can restore it later if needed
       Position caretPosition = m_frame->selection()->end();
-      int offset = paragraph.offsetTo(caretPosition, ec);
+      int offset = spellingParagraph.offsetTo(caretPosition, ec);
       if (!ec) {
         selectionOffset = offset;
         restoreSelectionAfterChange = true;
         if (selectionOffset > 0 &&
-            (selectionOffset > paragraph.textLength() ||
-             paragraph.textCharAt(selectionOffset - 1) == newlineCharacter))
+            (selectionOffset > spellingParagraph.textLength() ||
+             spellingParagraph.textCharAt(selectionOffset - 1) ==
+                 newlineCharacter))
           adjustSelectionForParagraphBoundaries = true;
-        if (selectionOffset > 0 && selectionOffset <= paragraph.textLength() &&
+        if (selectionOffset > 0 &&
+            selectionOffset <= spellingParagraph.textLength() &&
             isAmbiguousBoundaryCharacter(
-                paragraph.textCharAt(selectionOffset - 1)))
+                spellingParagraph.textCharAt(selectionOffset - 1)))
           ambiguousBoundaryOffset = selectionOffset - 1;
       }
     }
@@ -2474,9 +2474,14 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
       checkingTypes |= TextCheckingTypeCorrection;
 #endif
   }
-  textChecker()->checkTextOfParagraph(paragraph.textCharacters(),
-                                      paragraph.textLength(), checkingTypes,
-                                      results);
+  if (shouldMarkGrammar)
+    textChecker()->checkTextOfParagraph(grammarParagraph.textCharacters(),
+                                        grammarParagraph.textLength(),
+                                        checkingTypes, results);
+  else
+    textChecker()->checkTextOfParagraph(spellingParagraph.textCharacters(),
+                                        spellingParagraph.textLength(),
+                                        checkingTypes, results);
 
 #if SUPPORT_AUTOCORRECTION_PANEL
   // If this checking is only for showing correction panel, we shouldn't bother
@@ -2562,7 +2567,7 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
       bool doReplacement =
           replacementLength > 0 && !resultEndsAtAmbiguousBoundary;
       RefPtr<Range> rangeToReplace =
-          paragraph.subrange(resultLocation, resultLength);
+          spellingParagraph.subrange(resultLocation, resultLength);
       VisibleSelection selectionToReplace(rangeToReplace.get(), DOWNSTREAM);
 
       // adding links should be done only immediately after they are typed
@@ -2664,7 +2669,7 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
           // Add a marker so that corrections can easily be undone and won't be
           // re-corrected.
           RefPtr<Range> replacedRange =
-              paragraph.subrange(resultLocation, replacementLength);
+              spellingParagraph.subrange(resultLocation, replacementLength);
           replacedRange->startContainer()->document()->markers()->addMarker(
               replacedRange.get(), DocumentMarker::Replacement, replacedString);
           replacedRange->startContainer()->document()->markers()->addMarker(
@@ -2678,10 +2683,11 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
 
   if (selectionChanged) {
     // Restore the caret position if we have made any replacements
-    paragraph.expandRangeToNextEnd();
+    spellingParagraph.expandRangeToNextEnd();
     if (restoreSelectionAfterChange && selectionOffset >= 0 &&
-        selectionOffset <= paragraph.rangeLength()) {
-      RefPtr<Range> selectionRange = paragraph.subrange(0, selectionOffset);
+        selectionOffset <= spellingParagraph.rangeLength()) {
+      RefPtr<Range> selectionRange =
+          spellingParagraph.subrange(0, selectionOffset);
       m_frame->selection()->moveTo(selectionRange->endPosition(), DOWNSTREAM);
       if (adjustSelectionForParagraphBoundaries)
         m_frame->selection()->modify(SelectionController::AlterationMove,
@@ -4005,7 +4011,9 @@ static Node* findFirstMarkable(Node* node) {
   return 0;
 }
 
-bool Editor::selectionStartHasSpellingMarkerFor(int from, int length) const {
+bool Editor::selectionStartHasMarkerFor(DocumentMarker::MarkerType markerType,
+                                        int from,
+                                        int length) const {
   Node* node =
       findFirstMarkable(m_frame->selection()->start().deprecatedNode());
   if (!node)
@@ -4018,7 +4026,7 @@ bool Editor::selectionStartHasSpellingMarkerFor(int from, int length) const {
   for (size_t i = 0; i < markers.size(); ++i) {
     DocumentMarker marker = markers[i];
     if (marker.startOffset <= startOffset && endOffset <= marker.endOffset &&
-        marker.type == DocumentMarker::Spelling)
+        marker.type == markerType)
       return true;
   }
 

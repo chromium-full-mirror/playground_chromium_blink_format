@@ -178,6 +178,8 @@ typedef enum {
 // focused node.
 - (BOOL)hasSpellingMarker:(int)location length:(int)length;
 
+- (BOOL)hasGrammarMarker:(int)from length:(int)length;
+
 // The top of the accessibility tree.
 - (id)accessibilityRoot;
 
