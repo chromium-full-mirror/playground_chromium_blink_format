@@ -109,7 +109,8 @@ void Heap::reportExtraMemoryCostSlowCase(size_t cost) {
   // to
   // collecting more frequently as long as it stays alive.
 
-  if (m_extraCost > maxExtraCost && m_extraCost > m_markedSpace.capacity() / 2)
+  if (m_extraCost > maxExtraCost &&
+      m_extraCost > m_markedSpace.highWaterMark() / 2)
     collectAllGarbage();
   m_extraCost += cost;
 }
