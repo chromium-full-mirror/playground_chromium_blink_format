@@ -368,14 +368,13 @@ bool WebDevToolsAgent::shouldInterruptForMessage(const WebString& message) {
   if (!InspectorBackendDispatcher::getCommandName(message, &commandName))
     return false;
   return commandName == InspectorBackendDispatcher::Debugger_pauseCmd ||
+         commandName == InspectorBackendDispatcher::Debugger_setBreakpointCmd ||
          commandName ==
-             InspectorBackendDispatcher::Debugger_setJavaScriptBreakpointCmd ||
-         commandName == InspectorBackendDispatcher::
-                            Debugger_removeJavaScriptBreakpointCmd ||
+             InspectorBackendDispatcher::Debugger_setBreakpointByUrlCmd ||
          commandName ==
-             InspectorBackendDispatcher::Debugger_activateBreakpointsCmd ||
+             InspectorBackendDispatcher::Debugger_removeBreakpointCmd ||
          commandName ==
-             InspectorBackendDispatcher::Debugger_deactivateBreakpointsCmd ||
+             InspectorBackendDispatcher::Debugger_setBreakpointsActiveCmd ||
          commandName == InspectorBackendDispatcher::Profiler_startCmd ||
          commandName == InspectorBackendDispatcher::Profiler_stopCmd ||
          commandName == InspectorBackendDispatcher::Profiler_getProfileCmd;
