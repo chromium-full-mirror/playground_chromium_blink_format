@@ -851,11 +851,6 @@ bool LayoutTestController::hasSpellingMarker(int, int) {
   return false;
 }
 
-bool LayoutTestController::hasGrammarMarker(int, int) {
-  // FIXME: Implement.
-  return false;
-}
-
 QVariantList LayoutTestController::nodesFromRect(const QWebElement& document,
                                                  int x,
                                                  int y,
