@@ -484,6 +484,11 @@ bool LayoutTestController::hasSpellingMarker(int, int) {
   return false;
 }
 
+bool LayoutTestController::hasGrammarMarker(int, int) {
+  // FIXME: Implement
+  return false;
+}
+
 void LayoutTestController::dumpConfigurationForViewport(
     int /*deviceDPI*/,
     int /*deviceWidth*/,

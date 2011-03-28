@@ -948,6 +948,10 @@ bool LayoutTestController::hasSpellingMarker(int from, int length) {
       mainFrame, from, length);
 }
 
+bool LayoutTestController::hasGrammarMarker(int from, int length) {
+  return false;
+}
+
 void LayoutTestController::dumpConfigurationForViewport(int deviceDPI,
                                                         int deviceWidth,
                                                         int deviceHeight,
