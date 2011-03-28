@@ -44,8 +44,6 @@ class HTMLScriptRunnerHost {
   // Implementors must call cachedResource->removeClient() immediately.
   virtual void stopWatchingForLoad(CachedResource*) = 0;
 
-  // Implementors can block certain script loads (for XSSAuditor, etc.)
-  virtual bool shouldLoadExternalScriptFromSrc(const AtomicString&) = 0;
   virtual HTMLInputStream& inputStream() = 0;
 };
 }

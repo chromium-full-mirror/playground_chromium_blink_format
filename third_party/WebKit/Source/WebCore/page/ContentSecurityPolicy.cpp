@@ -427,9 +427,8 @@ bool ContentSecurityPolicy::allowJavaScriptURLs() const {
   return !m_scriptSrc;
 }
 
-bool ContentSecurityPolicy::canLoadExternalScriptFromSrc(
-    const String& url) const {
-  return !m_scriptSrc || m_scriptSrc->allows(KURL(ParsedURLString, url));
+bool ContentSecurityPolicy::allowScriptFromSource(const KURL& url) const {
+  return !m_scriptSrc || m_scriptSrc->allows(url);
 }
 
 // policy            = directive-list
