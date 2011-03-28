@@ -462,7 +462,7 @@ void FrameLoaderClientQt::dispatchDidCommitLoad() {
   // dispatchDidReceiveTitle()
   // will be called very soon with the correct title.
   // This properly resets the title when we navigate to a URI without a title.
-  emit titleChanged(String());
+  emit titleChanged(QString());
 
   bool isMainFrame = (m_frame == m_frame->page()->mainFrame());
   if (!isMainFrame)
