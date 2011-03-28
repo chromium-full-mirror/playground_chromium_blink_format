@@ -1187,6 +1187,12 @@ static inline bool isDefaultPortForScheme(const char* port,
   return false;
 }
 
+static inline bool hostPortIsEmptyButCredentialsArePresent(int hostStart,
+                                                           int portEnd,
+                                                           char userEndChar) {
+  return userEndChar == '@' && hostStart == portEnd;
+}
+
 void KURL::parse(const char* url, const String* originalString) {
   if (!url || url[0] == '\0') {
     // valid URL must be non-empty
@@ -1305,6 +1311,13 @@ void KURL::parse(const char* url, const String* originalString) {
 
     if (!isPathSegmentEndChar(url[portEnd])) {
       // invalid character
+      m_string = originalString ? *originalString : url;
+      invalidate();
+      return;
+    }
+
+    if (hostPortIsEmptyButCredentialsArePresent(hostStart, portEnd,
+                                                url[userEnd])) {
       m_string = originalString ? *originalString : url;
       invalidate();
       return;
