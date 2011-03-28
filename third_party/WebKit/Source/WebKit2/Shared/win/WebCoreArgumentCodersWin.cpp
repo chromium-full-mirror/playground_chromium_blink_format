@@ -136,12 +136,6 @@ void encodeResourceError(ArgumentEncoder* encoder,
                               resourceError.localizedDescription()));
 
 #if USE(CFNETWORK)
-  CFErrorRef cfError = resourceError.cfError();
-  if (!cfError) {
-    encoder->encode(WebKit::PlatformCertificateInfo());
-    return;
-  }
-
   CFDataRef certificateData = resourceError.certificate();
   if (!certificateData) {
     encoder->encode(WebKit::PlatformCertificateInfo());
