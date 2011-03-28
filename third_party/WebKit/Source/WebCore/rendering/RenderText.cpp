@@ -598,6 +598,12 @@ IntRect RenderText::localCaretRect(InlineBox* inlineBox,
     case CENTER:
     case WEBKIT_CENTER:
       break;
+    case TASTART:
+      rightAligned = !cbStyle->isLeftToRightDirection();
+      break;
+    case TAEND:
+      rightAligned = cbStyle->isLeftToRightDirection();
+      break;
   }
 
   if (rightAligned) {

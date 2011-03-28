@@ -1595,6 +1595,12 @@ inline CSSPrimitiveValue::CSSPrimitiveValue(ETextAlign e)
     case TAAUTO:
       m_value.ident = CSSValueWebkitAuto;
       break;
+    case TASTART:
+      m_value.ident = CSSValueStart;
+      break;
+    case TAEND:
+      m_value.ident = CSSValueEnd;
+      break;
     case LEFT:
       m_value.ident = CSSValueLeft;
       break;
@@ -1623,10 +1629,9 @@ template <>
 inline CSSPrimitiveValue::operator ETextAlign() const {
   switch (m_value.ident) {
     case CSSValueStart:
+      return TASTART;
     case CSSValueEnd:
-      ASSERT_NOT_REACHED();  // Depends on direction, thus should be handled by
-                             // the caller.
-      return LEFT;
+      return TAEND;
     default:
       return static_cast<ETextAlign>(m_value.ident - CSSValueWebkitAuto);
   }
