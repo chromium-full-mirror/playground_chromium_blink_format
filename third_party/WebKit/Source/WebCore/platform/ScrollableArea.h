@@ -151,6 +151,7 @@ class ScrollableArea {
     ASSERT_NOT_REACHED();
   }
   virtual bool shouldSuspendScrollAnimations() const { return true; }
+  virtual void scrollbarStyleChanged() {}
 
   virtual void disconnectFromPage() {}
 

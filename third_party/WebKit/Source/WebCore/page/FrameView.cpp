@@ -2075,6 +2075,10 @@ void FrameView::didCompleteRubberBand(const IntSize& initialOverhang) const {
       initialOverhang);
 }
 
+void FrameView::scrollbarStyleChanged() {
+  m_frame->page()->setNeedsRecalcStyleInAllFrames();
+}
+
 bool FrameView::shouldSuspendScrollAnimations() const {
   return m_frame->loader()->state() != FrameStateComplete;
 }
