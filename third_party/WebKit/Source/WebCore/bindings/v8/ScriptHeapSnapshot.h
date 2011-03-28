@@ -54,7 +54,7 @@ class ScriptHeapSnapshot : public RefCounted<ScriptHeapSnapshot> {
       const v8::HeapSnapshot* snapshot) {
     return adoptRef(new ScriptHeapSnapshot(snapshot));
   }
-  virtual ~ScriptHeapSnapshot() {}
+  virtual ~ScriptHeapSnapshot();
 
   String title() const;
   unsigned int uid() const;

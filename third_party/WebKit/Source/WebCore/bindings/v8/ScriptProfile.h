@@ -47,7 +47,7 @@ class ScriptProfile : public RefCounted<ScriptProfile> {
   static PassRefPtr<ScriptProfile> create(const v8::CpuProfile* profile) {
     return adoptRef(new ScriptProfile(profile));
   }
-  virtual ~ScriptProfile() {}
+  virtual ~ScriptProfile();
 
   String title() const;
   unsigned int uid() const;

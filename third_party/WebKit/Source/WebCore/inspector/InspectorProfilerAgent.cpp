@@ -277,6 +277,7 @@ void InspectorProfilerAgent::removeProfile(ErrorString*,
 }
 
 void InspectorProfilerAgent::resetState() {
+  stopUserInitiatedProfiling();
   m_profiles.clear();
   m_snapshots.clear();
   m_currentUserInitiatedProfileNumber = 1;
