@@ -792,8 +792,7 @@ ChromeClientImpl::allowedCompositingTriggers() const {
 }
 #endif
 
-bool ChromeClientImpl::supportsFullscreenForNode(const WebCore::Node* node,
-                                                 bool) {
+bool ChromeClientImpl::supportsFullscreenForNode(const WebCore::Node* node) {
   if (m_webView->client() && node->hasTagName(WebCore::HTMLNames::videoTag))
     return m_webView->client()->supportsFullscreen();
   return false;
@@ -811,7 +810,8 @@ void ChromeClientImpl::exitFullscreenForNode(WebCore::Node* node) {
 
 #if ENABLE(FULLSCREEN_API)
 bool ChromeClientImpl::supportsFullScreenForElement(
-    const WebCore::Element* element) {
+    const WebCore::Element* element,
+    bool withKeyboard) {
   return m_webView->page()->settings()->fullScreenEnabled();
 }
 
