@@ -261,10 +261,17 @@ void WebDevToolsAgentImpl::willSendRequest(unsigned long resourceId,
                                             ResourceResponse());
 }
 
+// FIXME(vsevik): remove once not used downstream
 void WebDevToolsAgentImpl::didReceiveData(unsigned long resourceId,
                                           int length) {
+  didReceiveData(resourceId, length, -1);
+}
+
+void WebDevToolsAgentImpl::didReceiveData(unsigned long resourceId,
+                                          int length,
+                                          int lengthReceived) {
   InspectorInstrumentation::didReceiveContentLength(mainFrame(), resourceId,
-                                                    length, -1);
+                                                    length, lengthReceived);
 }
 
 void WebDevToolsAgentImpl::didReceiveResponse(unsigned long resourceId,
