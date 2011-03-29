@@ -42,10 +42,7 @@ class InlineIterator {
 
   void clear() { moveTo(0, 0); }
 
-  void moveToStartOf(RenderObject* object) {
-    ASSERT(object);
-    moveTo(object, 0);
-  }
+  void moveToStartOf(RenderObject* object) { moveTo(object, 0); }
 
   void moveTo(RenderObject* object, unsigned offset, int nextBreak = -1) {
     m_obj = object;
