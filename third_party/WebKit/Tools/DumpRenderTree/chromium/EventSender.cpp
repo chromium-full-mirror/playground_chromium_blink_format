@@ -333,7 +333,7 @@ void EventSender::doDragDrop(const WebDragData& dragData,
   currentDragData = dragData;
   currentDragEffectsAllowed = mask;
   currentDragEffect = webview()->dragTargetDragEnter(
-      dragData, 0, clientPoint, screenPoint, currentDragEffectsAllowed);
+      dragData, clientPoint, screenPoint, currentDragEffectsAllowed);
 
   // Finish processing events.
   replaySavedEvents();
@@ -848,7 +848,7 @@ void EventSender::beginDragWithFiles(const CppArgumentList& arguments,
   currentDragEffectsAllowed = WebKit::WebDragOperationCopy;
 
   // Provide a drag source.
-  webview()->dragTargetDragEnter(currentDragData, 0, lastMousePos, lastMousePos,
+  webview()->dragTargetDragEnter(currentDragData, lastMousePos, lastMousePos,
                                  currentDragEffectsAllowed);
 
   // dragMode saves events and then replays them later. We don't need/want that.
