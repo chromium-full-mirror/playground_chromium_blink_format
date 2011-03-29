@@ -702,7 +702,9 @@ class RenderBlock : public RenderBox {
                                bool firstLine,
                                bool lastLine,
                                RenderObject* endObject);
-  InlineFlowBox* createLineBoxes(RenderObject*, bool firstLine);
+  InlineFlowBox* createLineBoxes(RenderObject*,
+                                 bool firstLine,
+                                 InlineBox* childBox);
 
   void computeInlineDirectionPositionsForLine(RootInlineBox*,
                                               bool firstLine,
