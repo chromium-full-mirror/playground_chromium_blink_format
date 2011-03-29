@@ -108,7 +108,8 @@ class WindowOptions {
         ,
         useTestFonts(false)
 #endif
-  {
+        ,
+        printLoadedUrls(false) {
   }
 
   bool useGraphicsView;
@@ -130,6 +131,7 @@ class WindowOptions {
 #if defined(Q_WS_X11)
   bool useTestFonts;
 #endif
+  bool printLoadedUrls;
   QUrl inspectorUrl;
   quint16 remoteInspectorPort;
 };
@@ -196,6 +198,8 @@ class LauncherWindow : public MainWindow {
   void selectElements();
   void showFPS(bool enable);
   void showUserAgentDialog();
+
+  void printURL(const QUrl&);
 
  public slots:
   LauncherWindow* newWindow();
