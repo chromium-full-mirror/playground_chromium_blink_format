@@ -54,6 +54,7 @@ class Document;
 class Element;
 class Event;
 class GraphicsContext;
+class InspectorClient;
 class InspectorDOMAgent;
 class InspectorFrontend;
 class HitTestResult;
@@ -96,10 +97,12 @@ class InspectorDOMAgent {
   static PassOwnPtr<InspectorDOMAgent> create(
       InstrumentingAgents* instrumentingAgents,
       Page* page,
+      InspectorClient* client,
       InspectorState* inspectorState,
       InjectedScriptManager* injectedScriptManager) {
-    return adoptPtr(new InspectorDOMAgent(
-        instrumentingAgents, page, inspectorState, injectedScriptManager));
+    return adoptPtr(new InspectorDOMAgent(instrumentingAgents, page, client,
+                                          inspectorState,
+                                          injectedScriptManager));
   }
 
   ~InspectorDOMAgent();
@@ -178,6 +181,8 @@ class InspectorDOMAgent {
   bool handleMousePress();
   bool searchingForNodeInPage() const;
   void mouseDidMoveOverElement(const HitTestResult&, unsigned modifierFlags);
+  void inspect(Node*);
+  void focusNode();
 
   void drawNodeHighlight(GraphicsContext&) const;
 
@@ -195,6 +200,7 @@ class InspectorDOMAgent {
  private:
   InspectorDOMAgent(InstrumentingAgents*,
                     Page*,
+                    InspectorClient*,
                     InspectorState*,
                     InjectedScriptManager*);
 
@@ -243,6 +249,7 @@ class InspectorDOMAgent {
 
   InstrumentingAgents* m_instrumentingAgents;
   Page* m_inspectedPage;
+  InspectorClient* m_client;
   InspectorState* m_inspectorState;
   InjectedScriptManager* m_injectedScriptManager;
   InspectorFrontend::DOM* m_frontend;
@@ -260,6 +267,7 @@ class InspectorDOMAgent {
   HashSet<RefPtr<Node>> m_searchResults;
   OwnPtr<RevalidateStyleAttributeTask> m_revalidateStyleAttrTask;
   RefPtr<Node> m_highlightedNode;
+  RefPtr<Node> m_nodeToFocus;
   bool m_searchingForNode;
 };
 

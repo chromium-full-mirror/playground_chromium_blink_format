@@ -116,8 +116,6 @@ class InspectorAgent {
 
   void restoreInspectorStateFromCookie(const String& inspectorCookie);
 
-  void inspect(Node*);
-
   void setFrontend(InspectorFrontend*);
   InspectorFrontend* frontend() const { return m_frontend; }
   void disconnectFrontend();
@@ -223,7 +221,6 @@ class InspectorAgent {
   PassRefPtr<InspectorObject> buildObjectForCookie(const Cookie&);
   PassRefPtr<InspectorArray> buildArrayForCookies(ListHashSet<Cookie>&);
 
-  void focusNode();
   bool isMainResourceLoader(DocumentLoader*, const KURL& requestUrl);
   void issueEvaluateForTestCommands();
 
@@ -250,7 +247,6 @@ class InspectorAgent {
   OwnPtr<InspectorApplicationCacheAgent> m_applicationCacheAgent;
 #endif
 
-  RefPtr<Node> m_nodeToFocus;
   RefPtr<InspectorResourceAgent> m_resourceAgent;
   OwnPtr<InspectorRuntimeAgent> m_runtimeAgent;
 
