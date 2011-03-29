@@ -136,13 +136,12 @@ void AssociatedURLLoader::ClientAdapter::didReceiveResponse(
 }
 
 void AssociatedURLLoader::ClientAdapter::didReceiveData(const char* data,
-                                                        int dataLength) {
+                                                        int lengthReceived) {
   if (!m_client)
     return;
 
-  // FIXME(vsevik): add -1 to params once migrated.
-  m_client->didReceiveData(m_loader, data, dataLength);
-  m_downloadLength += dataLength;
+  m_client->didReceiveData(m_loader, data, lengthReceived);
+  m_downloadLength += lengthReceived;
 }
 
 void AssociatedURLLoader::ClientAdapter::didReceiveCachedMetadata(
