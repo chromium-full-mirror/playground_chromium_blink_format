@@ -102,10 +102,7 @@ void WebDatabaseManagerProxy::initializeClient(
 void WebDatabaseManagerProxy::getDatabasesByOrigin(
     PassRefPtr<ArrayCallback> prpCallback) {
   RefPtr<ArrayCallback> callback = prpCallback;
-  if (!m_webContext->hasValidProcess()) {
-    callback->invalidate();
-    return;
-  }
+  m_webContext->relaunchProcessIfNecessary();
   uint64_t callbackID = callback->callbackID();
   m_arrayCallbacks.set(callbackID, callback.release());
   m_webContext->process()->send(
@@ -167,10 +164,7 @@ void WebDatabaseManagerProxy::didGetDatabasesByOrigin(
 void WebDatabaseManagerProxy::getDatabaseOrigins(
     PassRefPtr<ArrayCallback> prpCallback) {
   RefPtr<ArrayCallback> callback = prpCallback;
-  if (!m_webContext->hasValidProcess()) {
-    callback->invalidate();
-    return;
-  }
+  m_webContext->relaunchProcessIfNecessary();
   uint64_t callbackID = callback->callbackID();
   m_arrayCallbacks.set(callbackID, callback.release());
   m_webContext->process()->send(
@@ -199,8 +193,7 @@ void WebDatabaseManagerProxy::didGetDatabaseOrigins(
 void WebDatabaseManagerProxy::deleteDatabaseWithNameForOrigin(
     const String& databaseIdentifier,
     WebSecurityOrigin* origin) {
-  if (!m_webContext->hasValidProcess())
-    return;
+  m_webContext->relaunchProcessIfNecessary();
   m_webContext->process()->send(
       Messages::WebDatabaseManager::DeleteDatabaseWithNameForOrigin(
           databaseIdentifier, origin->databaseIdentifier()),
@@ -209,8 +202,7 @@ void WebDatabaseManagerProxy::deleteDatabaseWithNameForOrigin(
 
 void WebDatabaseManagerProxy::deleteDatabasesForOrigin(
     WebSecurityOrigin* origin) {
-  if (!m_webContext->hasValidProcess())
-    return;
+  m_webContext->relaunchProcessIfNecessary();
   m_webContext->process()->send(
       Messages::WebDatabaseManager::DeleteDatabasesForOrigin(
           origin->databaseIdentifier()),
@@ -218,16 +210,14 @@ void WebDatabaseManagerProxy::deleteDatabasesForOrigin(
 }
 
 void WebDatabaseManagerProxy::deleteAllDatabases() {
-  if (!m_webContext->hasValidProcess())
-    return;
+  m_webContext->relaunchProcessIfNecessary();
   m_webContext->process()->send(
       Messages::WebDatabaseManager::DeleteAllDatabases(), 0);
 }
 
 void WebDatabaseManagerProxy::setQuotaForOrigin(WebSecurityOrigin* origin,
                                                 uint64_t quota) {
-  if (!m_webContext->hasValidProcess())
-    return;
+  m_webContext->relaunchProcessIfNecessary();
   m_webContext->process()->send(Messages::WebDatabaseManager::SetQuotaForOrigin(
                                     origin->databaseIdentifier(), quota),
                                 0);
