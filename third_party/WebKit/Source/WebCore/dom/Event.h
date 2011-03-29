@@ -33,6 +33,7 @@
 namespace WebCore {
 
 class EventTarget;
+class EventDispatcher;
 
 class Event : public RefCounted<Event> {
  public:
@@ -174,6 +175,8 @@ class Event : public RefCounted<Event> {
   virtual void storeResult(const String&);
 
   virtual Clipboard* clipboard() const { return 0; }
+
+  virtual bool dispatch(EventDispatcher*);
 
  protected:
   Event();

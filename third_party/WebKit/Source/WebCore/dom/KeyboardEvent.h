@@ -30,6 +30,8 @@
 
 namespace WebCore {
 
+class EventDispatcher;
+class Node;
 class PlatformKeyboardEvent;
 
 #if PLATFORM(MAC)
@@ -126,6 +128,7 @@ class KeyboardEvent : public UIEventWithKeyState {
                 bool shiftKey,
                 bool metaKey,
                 bool altGraphKey);
+  virtual bool dispatch(EventDispatcher*);
 
   OwnPtr<PlatformKeyboardEvent> m_keyEvent;
   String m_keyIdentifier;

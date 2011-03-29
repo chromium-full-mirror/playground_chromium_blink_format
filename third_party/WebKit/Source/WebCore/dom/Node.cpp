@@ -2670,8 +2670,9 @@ void Node::dispatchUIEvent(const AtomicString& eventType,
   dispatchScopedEvent(event.release());
 }
 
-bool Node::dispatchKeyEvent(const PlatformKeyboardEvent& key) {
-  return EventDispatcher::dispatchKeyboardEvent(this, key);
+bool Node::dispatchKeyEvent(const PlatformKeyboardEvent& event) {
+  return EventDispatcher::dispatchEvent(
+      this, KeyboardEvent::create(event, document()->defaultView()));
 }
 
 bool Node::dispatchMouseEvent(const PlatformMouseEvent& event,

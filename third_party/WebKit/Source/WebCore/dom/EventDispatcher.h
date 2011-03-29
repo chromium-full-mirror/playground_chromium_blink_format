@@ -49,7 +49,6 @@ class EventDispatcher {
   static bool dispatchEvent(Node*, PassRefPtr<Event>);
   static void dispatchScopedEvent(Node*, PassRefPtr<Event>);
 
-  static bool dispatchKeyboardEvent(Node*, const PlatformKeyboardEvent&);
   static bool dispatchMouseEvent(Node*,
                                  const PlatformMouseEvent&,
                                  const AtomicString& eventType,
@@ -61,6 +60,8 @@ class EventDispatcher {
                                      bool showPressedLook = true);
   static void dispatchWheelEvent(Node*, PlatformWheelEvent&);
 
+  bool dispatchEvent(PassRefPtr<Event>);
+
  private:
   EventDispatcher(Node*);
 
@@ -69,7 +70,6 @@ class EventDispatcher {
   const EventContext* topEventContext();
   bool ancestorsInitialized() const;
 
-  bool dispatchEvent(PassRefPtr<Event>);
   bool dispatchMouseEvent(const AtomicString& eventType,
                           int button,
                           int detail,
