@@ -156,7 +156,7 @@ void WebIconDatabase::getLoadDecisionForIconURL(const String& iconURL,
   LOG(IconDatabase,
       "WK2 UIProcess getting load decision for icon URL %s with callback ID "
       "%lli",
-      iconURL.ascii().data(), callbackID);
+      iconURL.ascii().data(), static_cast<long long>(callbackID));
 
   if (!m_webContext)
     return;
