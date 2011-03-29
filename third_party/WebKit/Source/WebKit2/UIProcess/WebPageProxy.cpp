@@ -2859,7 +2859,8 @@ void WebPageProxy::didReceiveAuthenticationChallenge(
   MESSAGE_CHECK(frame);
 
   RefPtr<AuthenticationChallengeProxy> authenticationChallenge =
-      AuthenticationChallengeProxy::create(coreChallenge, challengeID, this);
+      AuthenticationChallengeProxy::create(coreChallenge, challengeID,
+                                           process());
 
   m_loaderClient.didReceiveAuthenticationChallengeInFrame(
       this, frame, authenticationChallenge.get());

@@ -40,7 +40,7 @@ namespace WebKit {
 
 class AuthenticationDecisionListener;
 class WebCredential;
-class WebPageProxy;
+class WebProcessProxy;
 class WebProtectionSpace;
 
 class AuthenticationChallengeProxy : public APIObject {
@@ -50,9 +50,9 @@ class AuthenticationChallengeProxy : public APIObject {
   static PassRefPtr<AuthenticationChallengeProxy> create(
       const WebCore::AuthenticationChallenge& authenticationChallenge,
       uint64_t challengeID,
-      WebPageProxy* page) {
+      WebProcessProxy* process) {
     return adoptRef(new AuthenticationChallengeProxy(authenticationChallenge,
-                                                     challengeID, page));
+                                                     challengeID, process));
   }
 
   ~AuthenticationChallengeProxy();
@@ -70,13 +70,13 @@ class AuthenticationChallengeProxy : public APIObject {
  private:
   AuthenticationChallengeProxy(const WebCore::AuthenticationChallenge&,
                                uint64_t challengeID,
-                               WebPageProxy* page);
+                               WebProcessProxy*);
 
   virtual Type type() const { return APIType; }
 
   WebCore::AuthenticationChallenge m_coreAuthenticationChallenge;
   uint64_t m_challengeID;
-  RefPtr<WebPageProxy> m_page;
+  RefPtr<WebProcessProxy> m_process;
   RefPtr<AuthenticationDecisionListener> m_listener;
   mutable RefPtr<WebCredential> m_webCredential;
   mutable RefPtr<WebProtectionSpace> m_webProtectionSpace;
