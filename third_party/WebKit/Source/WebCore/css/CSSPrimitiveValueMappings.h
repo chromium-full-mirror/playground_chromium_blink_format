@@ -1722,6 +1722,8 @@ inline CSSPrimitiveValue::CSSPrimitiveValue(EUnicodeBidi e)
     case Override:
       m_value.ident = CSSValueBidiOverride;
       break;
+    case Isolate:
+      m_value.ident = CSSValueWebkitIsolate;
   }
 }
 
@@ -1734,6 +1736,8 @@ inline CSSPrimitiveValue::operator EUnicodeBidi() const {
       return Embed;
     case CSSValueBidiOverride:
       return Override;
+    case CSSValueWebkitIsolate:
+      return Isolate;
     default:
       ASSERT_NOT_REACHED();
       return UBNormal;
