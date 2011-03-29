@@ -345,6 +345,7 @@ class CSSStyleSelector {
                           HashSet<AtomicStringImpl*>* selectorAttrs,
                           PseudoId& dynamicPseudo,
                           bool isSubSelector,
+                          bool encounteredLink,
                           RenderStyle*,
                           RenderStyle* elementParentStyle) const;
     bool checkScrollbarPseudoClass(CSSSelector*, PseudoId& dynamicPseudo) const;

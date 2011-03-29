@@ -2526,7 +2526,7 @@ CSSStyleSelector::SelectorChecker::checkSelector(
 
   // first selector has to match
   if (!checkOneSelector(sel, e, selectorAttrs, dynamicPseudo, isSubSelector,
-                        elementStyle, elementParentStyle))
+                        encounteredLink, elementStyle, elementParentStyle))
     return SelectorFailsLocally;
 
   // The rest of the selectors has to match
@@ -2717,6 +2717,7 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
     HashSet<AtomicStringImpl*>* selectorAttrs,
     PseudoId& dynamicPseudo,
     bool isSubSelector,
+    bool encounteredLink,
     RenderStyle* elementStyle,
     RenderStyle* elementParentStyle) const {
   ASSERT(e);
@@ -2830,7 +2831,8 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
         ASSERT(subSel->pseudoType() != CSSSelector::PseudoNot);
 
         if (!checkOneSelector(subSel, e, selectorAttrs, dynamicPseudo, true,
-                              elementStyle, elementParentStyle))
+                              encounteredLink, elementStyle,
+                              elementParentStyle))
           return true;
       }
     } else if (dynamicPseudo != NOPSEUDO &&
@@ -3176,7 +3178,7 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
         for (CSSSelector* selector = sel->selectorList()->first(); selector;
              selector = CSSSelectorList::next(selector)) {
           if (checkSelector(selector, e, selectorAttrs, dynamicPseudo, true,
-                            elementStyle,
+                            encounteredLink, elementStyle,
                             elementParentStyle) == SelectorMatches)
             return true;
         }
