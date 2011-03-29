@@ -667,7 +667,7 @@ FontPlatformData* FontCache::createFontPlatformData(
 #if PLATFORM(CG)
   bool fontCreationFailed = !result->cgFont();
 #elif PLATFORM(CAIRO)
-  bool fontCreationFailed = !result->fontFace();
+  bool fontCreationFailed = !result->scaledFont();
 #endif
 
   if (fontCreationFailed) {

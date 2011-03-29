@@ -51,7 +51,6 @@ FontPlatformData::FontPlatformData(HFONT font,
       m_cgFont(0)
 #elif PLATFORM(CAIRO)
       ,
-      m_fontFace(0),
       m_scaledFont(0)
 #endif
       ,

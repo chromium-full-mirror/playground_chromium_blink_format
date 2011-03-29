@@ -49,13 +49,8 @@
 #include "RefCountedGDIHandle.h"
 #endif
 
-#if PLATFORM(WIN)
 #if PLATFORM(CAIRO)
-#include <cairo-win32.h>
-#endif
-#endif
-
-#if PLATFORM(CAIRO)
+#include "HashFunctions.h"
 #include <cairo.h>
 #endif
 
@@ -122,7 +117,7 @@ class FontPlatformData {
 #if PLATFORM(WIN)
         ,
         m_font(WTF::HashTableDeletedValue)
-#else
+#elif OS(DARWIN)
         ,
         m_font(hashTableDeletedFontValue())
 #endif
@@ -131,8 +126,7 @@ class FontPlatformData {
         m_cgFont(0)
 #elif PLATFORM(CAIRO)
         ,
-        m_fontFace(0),
-        m_scaledFont(0)
+        m_scaledFont(hashTableDeletedFontValue())
 #endif
         ,
         m_isColorBitmapFont(false)
@@ -150,7 +144,7 @@ class FontPlatformData {
         m_textOrientation(TextOrientationVerticalRight),
         m_size(0),
         m_widthVariant(RegularWidth)
-#if !PLATFORM(WIN)
+#if OS(DARWIN)
         ,
         m_font(0)
 #endif
@@ -159,7 +153,6 @@ class FontPlatformData {
         m_cgFont(0)
 #elif PLATFORM(CAIRO)
         ,
-        m_fontFace(0),
         m_scaledFont(0)
 #endif
         ,
@@ -186,7 +179,7 @@ class FontPlatformData {
         m_textOrientation(textOrientation),
         m_size(size),
         m_widthVariant(widthVariant)
-#if !PLATFORM(WIN)
+#if OS(DARWIN)
         ,
         m_font(0)
 #endif
@@ -195,7 +188,6 @@ class FontPlatformData {
         m_cgFont(0)
 #elif PLATFORM(CAIRO)
         ,
-        m_fontFace(0),
         m_scaledFont(0)
 #endif
         ,
@@ -293,11 +285,10 @@ class FontPlatformData {
 
 #if PLATFORM(CAIRO)
   cairo_scaled_font_t* scaledFont() const { return m_scaledFont; }
-  cairo_font_face_t* fontFace() const { return m_fontFace; }
 #endif
 
   unsigned hash() const {
-#if PLATFORM(WIN)
+#if PLATFORM(WIN) && !PLATFORM(CAIRO)
     return m_font ? m_font->hash() : 0;
 #elif OS(DARWIN)
     ASSERT(m_font || !m_cgFont);
@@ -305,6 +296,8 @@ class FontPlatformData {
                               m_textOrientation << 3 | m_orientation << 2 |
                                   m_syntheticBold << 1 | m_syntheticOblique};
     return StringHasher::hashMemory<sizeof(hashCodes)>(hashCodes);
+#elif PLATFORM(CAIRO)
+    return PtrHash<cairo_scaled_font_t*>::hash(m_scaledFont);
 #endif
   }
 
@@ -321,10 +314,12 @@ class FontPlatformData {
   }
 
   bool isHashTableDeletedValue() const {
-#if PLATFORM(WIN)
+#if PLATFORM(WIN) && !PLATFORM(CAIRO)
     return m_font.isHashTableDeletedValue();
-#else
+#elif OS(DARWIN)
     return m_font == hashTableDeletedFontValue();
+#elif PLATFORM(CAIRO)
+    return m_scaledFont == hashTableDeletedFontValue();
 #endif
   }
 
@@ -357,6 +352,12 @@ class FontPlatformData {
   void platformDataInit(HFONT, float size, HDC, WCHAR* faceName);
 #endif
 
+#if PLATFORM(CAIRO)
+  static cairo_scaled_font_t* hashTableDeletedFontValue() {
+    return reinterpret_cast<cairo_scaled_font_t*>(-1);
+  }
+#endif
+
  public:
   bool m_syntheticBold;
   bool m_syntheticOblique;
@@ -387,7 +388,6 @@ class FontPlatformData {
 #endif
 
 #if PLATFORM(CAIRO)
-  cairo_font_face_t* m_fontFace;
   cairo_scaled_font_t* m_scaledFont;
 #endif
 
