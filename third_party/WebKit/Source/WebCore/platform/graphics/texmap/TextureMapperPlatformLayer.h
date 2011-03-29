@@ -40,7 +40,7 @@ class TextureMapperLayerClient {
 
 class TextureMapperPlatformLayer {
  public:
-  enum Type { ContentLayer, VideoLayer };
+  enum Type { ContentLayer, MediaLayer };
 
   virtual Type layerType() const = 0;
   virtual ~TextureMapperPlatformLayer() {}
@@ -62,13 +62,11 @@ class TextureMapperContentLayer : public TextureMapperPlatformLayer {
   virtual Type layerType() const { return ContentLayer; }
 };
 
-#if ENABLE(VIDEO)
-class TextureMapperVideoLayer : public TextureMapperPlatformLayer {
+class TextureMapperMediaLayer : public TextureMapperPlatformLayer {
  public:
   virtual void paint(GraphicsContext*) = 0;
-  virtual Type layerType() const { return VideoLayer; }
+  virtual Type layerType() const { return MediaLayer; }
 };
-#endif
 }
 
 #endif  // TextureMapperPlatformLayer_h

@@ -309,7 +309,7 @@ void GraphicsLayerTextureMapper::setContentsToMedia(PlatformLayer* media) {
   m_pendingContent.contentType = media ? TextureMapperNode::MediaContentType
                                        : TextureMapperNode::HTMLContentType;
   if (media)
-    m_pendingContent.media = static_cast<TextureMapperVideoLayer*>(media);
+    m_pendingContent.media = static_cast<TextureMapperMediaLayer*>(media);
   else
     m_pendingContent.media = 0;
 }
