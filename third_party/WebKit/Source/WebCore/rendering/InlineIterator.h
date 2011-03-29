@@ -34,10 +34,11 @@ namespace WebCore {
 
 class InlineIterator {
  public:
-  InlineIterator() : m_block(0), m_obj(0), pos(0), nextBreakablePosition(-1) {}
+  InlineIterator()
+      : m_block(0), m_obj(0), pos(0), m_nextBreakablePosition(-1) {}
 
   InlineIterator(RenderBlock* b, RenderObject* o, unsigned p)
-      : m_block(b), m_obj(o), pos(p), nextBreakablePosition(-1) {}
+      : m_block(b), m_obj(o), pos(p), m_nextBreakablePosition(-1) {}
 
   void increment(InlineBidiResolver* resolver = 0);
   bool atEnd() const;
@@ -48,7 +49,7 @@ class InlineIterator {
   RenderBlock* m_block;
   RenderObject* m_obj;
   unsigned pos;
-  int nextBreakablePosition;
+  int m_nextBreakablePosition;
 };
 
 inline bool operator==(const InlineIterator& it1, const InlineIterator& it2) {
@@ -191,12 +192,12 @@ inline void InlineIterator::increment(InlineBidiResolver* resolver) {
     if (pos >= toRenderText(m_obj)->textLength()) {
       m_obj = bidiNext(m_block, m_obj, resolver);
       pos = 0;
-      nextBreakablePosition = -1;
+      m_nextBreakablePosition = -1;
     }
   } else {
     m_obj = bidiNext(m_block, m_obj, resolver);
     pos = 0;
-    nextBreakablePosition = -1;
+    m_nextBreakablePosition = -1;
   }
 }
 

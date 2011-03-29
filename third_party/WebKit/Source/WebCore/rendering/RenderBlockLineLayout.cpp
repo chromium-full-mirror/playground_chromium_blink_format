@@ -1874,7 +1874,7 @@ static void tryHyphenating(RenderText* text,
 
   lineBreak.m_obj = text;
   lineBreak.pos = lastSpace + prefixLength;
-  lineBreak.nextBreakablePosition = nextBreakable;
+  lineBreak.m_nextBreakablePosition = nextBreakable;
   hyphenated = true;
 }
 
@@ -1929,7 +1929,7 @@ InlineIterator RenderBlock::findNextLineBreak(
   RenderObject* o = resolver.position().m_obj;
   RenderObject* last = o;
   unsigned pos = resolver.position().pos;
-  int nextBreakable = resolver.position().nextBreakablePosition;
+  int nextBreakable = resolver.position().m_nextBreakablePosition;
   bool atStart = true;
 
   bool prevLineBrokeCleanly = previousLineBrokeCleanly;
@@ -1972,7 +1972,7 @@ InlineIterator RenderBlock::findNextLineBreak(
       if (w + tmpW <= width) {
         lBreak.m_obj = o;
         lBreak.pos = 0;
-        lBreak.nextBreakablePosition = -1;
+        lBreak.m_nextBreakablePosition = -1;
         lBreak.increment();
 
         // A <br> always breaks a line, so don't let the line be collapsed
@@ -2086,7 +2086,7 @@ InlineIterator RenderBlock::findNextLineBreak(
         tmpW = 0;
         lBreak.m_obj = o;
         lBreak.pos = 0;
-        lBreak.nextBreakablePosition = -1;
+        lBreak.m_nextBreakablePosition = -1;
       }
 
       if (ignoringSpaces)
@@ -2171,7 +2171,7 @@ InlineIterator RenderBlock::findNextLineBreak(
         tmpW = 0;
         lBreak.m_obj = o;
         lBreak.pos = 0;
-        lBreak.nextBreakablePosition = -1;
+        lBreak.m_nextBreakablePosition = -1;
         ASSERT(!len);
       }
 
@@ -2292,7 +2292,7 @@ InlineIterator RenderBlock::findNextLineBreak(
                 lineWasTooWide = true;
                 lBreak.m_obj = o;
                 lBreak.pos = pos;
-                lBreak.nextBreakablePosition = nextBreakable;
+                lBreak.m_nextBreakablePosition = nextBreakable;
                 skipTrailingWhitespace(lBreak, isLineEmpty,
                                        previousLineBrokeCleanly);
               }
@@ -2355,7 +2355,7 @@ InlineIterator RenderBlock::findNextLineBreak(
             }
             lBreak.m_obj = o;
             lBreak.pos = pos;
-            lBreak.nextBreakablePosition = nextBreakable;
+            lBreak.m_nextBreakablePosition = nextBreakable;
             lBreak.increment();
             previousLineBrokeCleanly = true;
             return lBreak;
@@ -2367,7 +2367,7 @@ InlineIterator RenderBlock::findNextLineBreak(
             tmpW = 0;
             lBreak.m_obj = o;
             lBreak.pos = pos;
-            lBreak.nextBreakablePosition = nextBreakable;
+            lBreak.m_nextBreakablePosition = nextBreakable;
             // Auto-wrapping text should not wrap in the middle of a word once
             // it has had an
             // opportunity to break after a word.
@@ -2379,7 +2379,7 @@ InlineIterator RenderBlock::findNextLineBreak(
             // adding the end width forces a break.
             lBreak.m_obj = o;
             lBreak.pos = pos;
-            lBreak.nextBreakablePosition = nextBreakable;
+            lBreak.m_nextBreakablePosition = nextBreakable;
             midWordBreak &= (breakWords || breakAll);
           }
 
@@ -2420,7 +2420,7 @@ InlineIterator RenderBlock::findNextLineBreak(
           if (autoWrap && o->style()->breakOnlyAfterWhiteSpace()) {
             lBreak.m_obj = o;
             lBreak.pos = pos;
-            lBreak.nextBreakablePosition = nextBreakable;
+            lBreak.m_nextBreakablePosition = nextBreakable;
           }
         }
 
@@ -2502,7 +2502,7 @@ InlineIterator RenderBlock::findNextLineBreak(
             tmpW = 0;
             lBreak.m_obj = next;
             lBreak.pos = 0;
-            lBreak.nextBreakablePosition = -1;
+            lBreak.m_nextBreakablePosition = -1;
           }
         }
       }
@@ -2538,7 +2538,7 @@ InlineIterator RenderBlock::findNextLineBreak(
         tmpW = 0;
         lBreak.m_obj = next;
         lBreak.pos = 0;
-        lBreak.nextBreakablePosition = -1;
+        lBreak.m_nextBreakablePosition = -1;
       }
     }
 
@@ -2558,7 +2558,7 @@ InlineIterator RenderBlock::findNextLineBreak(
   if (w + tmpW <= width || lastWS == NOWRAP) {
     lBreak.m_obj = 0;
     lBreak.pos = 0;
-    lBreak.nextBreakablePosition = -1;
+    lBreak.m_nextBreakablePosition = -1;
   }
 
 end:
@@ -2573,7 +2573,7 @@ end:
       } else {
         lBreak.m_obj = last;
         lBreak.pos = last->isText() ? last->length() : 0;
-        lBreak.nextBreakablePosition = -1;
+        lBreak.m_nextBreakablePosition = -1;
       }
     } else if (lBreak.m_obj) {
       // Don't ever break in the middle of a word if we can help it.
@@ -2581,7 +2581,7 @@ end:
       // even though we'll spill out.
       lBreak.m_obj = o;
       lBreak.pos = pos;
-      lBreak.nextBreakablePosition = -1;
+      lBreak.m_nextBreakablePosition = -1;
     }
   }
 
