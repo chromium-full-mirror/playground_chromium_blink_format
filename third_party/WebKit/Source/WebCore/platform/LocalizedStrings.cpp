@@ -211,10 +211,10 @@ String contextMenuItemTagSearchWeb() {
       ->contextMenuItemTagSearchWeb();
 }
 
-String contextMenuItemTagLookUpInDictionary() {
+String contextMenuItemTagLookUpInDictionary(const String& selectedString) {
   return platformStrategies()
       ->localizationStrategy()
-      ->contextMenuItemTagLookUpInDictionary();
+      ->contextMenuItemTagLookUpInDictionary(selectedString);
 }
 
 String contextMenuItemTagOpenLink() {
