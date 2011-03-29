@@ -162,7 +162,7 @@ bool decodeResourceError(ArgumentDecoder* decoder,
     ASSERT(certificateChain.size() == 1);
     resourceError = WebCore::ResourceError(
         domain, errorCode, failingURL, localizedDescription,
-        WebCore::copyCertificateToData(certificateChain.first()).leakRef());
+        WebCore::copyCertificateToData(certificateChain.first()).get());
     return true;
   }
 #endif
