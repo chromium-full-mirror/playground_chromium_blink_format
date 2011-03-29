@@ -326,6 +326,7 @@ void WebPageProxy::close() {
   invalidateCallbackMap(m_voidCallbacks);
   invalidateCallbackMap(m_dataCallbacks);
   invalidateCallbackMap(m_stringCallbacks);
+  m_loadDependentStringCallbackIDs.clear();
   invalidateCallbackMap(m_scriptValueCallbacks);
   invalidateCallbackMap(m_computedPagesCallbacks);
 
@@ -1172,6 +1173,7 @@ void WebPageProxy::getSourceForFrame(WebFrameProxy* frame,
                                      PassRefPtr<StringCallback> prpCallback) {
   RefPtr<StringCallback> callback = prpCallback;
   uint64_t callbackID = callback->callbackID();
+  m_loadDependentStringCallbackIDs.add(callbackID);
   m_stringCallbacks.set(callbackID, callback.get());
   process()->send(
       Messages::WebPage::GetSourceForFrame(frame->frameID(), callbackID),
@@ -1181,6 +1183,7 @@ void WebPageProxy::getSourceForFrame(WebFrameProxy* frame,
 void WebPageProxy::getContentsAsString(PassRefPtr<StringCallback> prpCallback) {
   RefPtr<StringCallback> callback = prpCallback;
   uint64_t callbackID = callback->callbackID();
+  m_loadDependentStringCallbackIDs.add(callbackID);
   m_stringCallbacks.set(callbackID, callback.get());
   process()->send(Messages::WebPage::GetContentsAsString(callbackID), m_pageID);
 }
@@ -1478,6 +1481,19 @@ void WebPageProxy::didFailProvisionalLoadForFrame(
                                                          userData.get());
 }
 
+void WebPageProxy::clearLoadDependentCallbacks() {
+  Vector<uint64_t> callbackIDsCopy;
+  copyToVector(m_loadDependentStringCallbackIDs, callbackIDsCopy);
+  m_loadDependentStringCallbackIDs.clear();
+
+  for (size_t i = 0; i < callbackIDsCopy.size(); ++i) {
+    RefPtr<StringCallback> callback =
+        m_stringCallbacks.take(callbackIDsCopy[i]);
+    if (callback)
+      callback->invalidate();
+  }
+}
+
 void WebPageProxy::didCommitLoadForFrame(
     uint64_t frameID,
     const String& mimeType,
@@ -1495,6 +1511,8 @@ void WebPageProxy::didCommitLoadForFrame(
 
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
+
+  clearLoadDependentCallbacks();
 
   frame->didCommitLoad(mimeType, certificateInfo);
 
@@ -1545,6 +1563,8 @@ void WebPageProxy::didFailLoadForFrame(uint64_t frameID,
 
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
+
+  clearLoadDependentCallbacks();
 
   frame->didFailLoad();
 
@@ -2610,8 +2630,11 @@ void WebPageProxy::stringCallback(const String& resultString,
   RefPtr<StringCallback> callback = m_stringCallbacks.take(callbackID);
   if (!callback) {
     // FIXME: Log error or assert.
+    // this can validly happen if a load invalidated the callback, though
     return;
   }
+
+  m_loadDependentStringCallbackIDs.remove(callbackID);
 
   callback->performCallbackWithReturnValue(resultString.impl());
 }
@@ -2740,6 +2763,7 @@ void WebPageProxy::processDidCrash() {
   invalidateCallbackMap(m_voidCallbacks);
   invalidateCallbackMap(m_dataCallbacks);
   invalidateCallbackMap(m_stringCallbacks);
+  m_loadDependentStringCallbackIDs.clear();
   invalidateCallbackMap(m_scriptValueCallbacks);
   invalidateCallbackMap(m_computedPagesCallbacks);
   invalidateCallbackMap(m_validateCommandCallbacks);
