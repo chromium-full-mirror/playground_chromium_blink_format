@@ -202,7 +202,7 @@ class BidiResolver {
   Iterator m_current;
   Iterator sor;
   Iterator eor;
-  Iterator last;
+  Iterator m_last;
   BidiStatus m_status;
   WTF::Unicode::Direction m_direction;
   Iterator endOfLine;
@@ -346,7 +346,7 @@ void BidiResolver<Iterator, Run>::lowerExplicitEmbeddingLevel(
     WTF::Unicode::Direction from) {
   using namespace WTF::Unicode;
 
-  if (!emptyRun && eor != last) {
+  if (!emptyRun && eor != m_last) {
     checkDirectionInLowerRaiseEmbeddingLevel();
     // bidi.sor ... bidi.eor ... bidi.last eor; need to append the
     // bidi.sor-bidi.eor run or extend it through bidi.last
@@ -369,7 +369,7 @@ void BidiResolver<Iterator, Run>::lowerExplicitEmbeddingLevel(
       appendRun();
       m_direction = RightToLeft;
     }
-    eor = last;
+    eor = m_last;
   }
   appendRun();
   emptyRun = true;
@@ -385,7 +385,7 @@ void BidiResolver<Iterator, Run>::raiseExplicitEmbeddingLevel(
     WTF::Unicode::Direction to) {
   using namespace WTF::Unicode;
 
-  if (!emptyRun && eor != last) {
+  if (!emptyRun && eor != m_last) {
     checkDirectionInLowerRaiseEmbeddingLevel();
     // bidi.sor ... bidi.eor ... bidi.last eor; need to append the
     // bidi.sor-bidi.eor run or extend it through bidi.last
@@ -411,7 +411,7 @@ void BidiResolver<Iterator, Run>::raiseExplicitEmbeddingLevel(
       appendRun();
       m_direction = RightToLeft;
     }
-    eor = last;
+    eor = m_last;
   }
   appendRun();
   emptyRun = true;
@@ -609,7 +609,7 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
 
   eor = Iterator();
 
-  last = m_current;
+  m_last = m_current;
   bool pastEnd = false;
   BidiResolver<Iterator, Run> stateAtEnd;
 
@@ -681,7 +681,7 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
                 appendRun();
                 if (context()->dir() != LeftToRight) {
                   // the neutrals take the embedding direction, which is R
-                  eor = last;
+                  eor = m_last;
                   m_direction = RightToLeft;
                   appendRun();
                 }
@@ -693,14 +693,14 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
               appendRun();
               if (context()->dir() != LeftToRight) {
                 // the neutrals take the embedding direction, which is R
-                eor = last;
+                eor = m_last;
                 m_direction = RightToLeft;
                 appendRun();
               }
             } else if (m_status.lastStrong != LeftToRight) {
               // last stuff takes embedding dir
               if (context()->dir() == RightToLeft) {
-                eor = last;
+                eor = m_last;
                 m_direction = RightToLeft;
               }
               appendRun();
@@ -734,13 +734,13 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
             if (m_status.eor == EuropeanNumber) {
               if (m_status.lastStrong == LeftToRight &&
                   context()->dir() == LeftToRight)
-                eor = last;
+                eor = m_last;
               appendRun();
             } else if (m_status.eor == ArabicNumber)
               appendRun();
             else if (m_status.lastStrong == LeftToRight) {
               if (context()->dir() == LeftToRight)
-                eor = last;
+                eor = m_last;
               appendRun();
             }
           default:
@@ -764,7 +764,7 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
             case RightToLeft:
             case RightToLeftArabic:
             case ArabicNumber:
-              eor = last;
+              eor = m_last;
               appendRun();
               m_direction = EuropeanNumber;
               break;
@@ -786,7 +786,7 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
                   appendRun();
                   // Make an R run.
                   eor = m_status.last == EuropeanNumberTerminator ? lastBeforeET
-                                                                  : last;
+                                                                  : m_last;
                   m_direction = RightToLeft;
                   appendRun();
                   // Begin a new EN run.
@@ -799,7 +799,7 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
                     context()->dir() == RightToLeft) {
                   // Make an R run.
                   eor = m_status.last == EuropeanNumberTerminator ? lastBeforeET
-                                                                  : last;
+                                                                  : m_last;
                   m_direction = RightToLeft;
                   appendRun();
                   // Begin a new EN run.
@@ -808,7 +808,7 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
               } else if (m_status.lastStrong == RightToLeft) {
                 // Extend the R run to include the neutrals.
                 eor = m_status.last == EuropeanNumberTerminator ? lastBeforeET
-                                                                : last;
+                                                                : m_last;
                 m_direction = RightToLeft;
                 appendRun();
                 // Begin a new EN run.
@@ -835,7 +835,7 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
           case RightToLeft:
           case RightToLeftArabic:
           case EuropeanNumber:
-            eor = last;
+            eor = m_last;
             appendRun();
             break;
           case CommonNumberSeparator:
@@ -862,7 +862,7 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
             } else if (m_direction == OtherNeutral)
               m_direction = m_status.lastStrong == LeftToRight ? LeftToRight
                                                                : RightToLeft;
-            eor = last;
+            eor = m_last;
             appendRun();
           default:
             break;
@@ -881,12 +881,12 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
           eor = m_current;
           m_status.eor = dirCurrent;
         } else if (m_status.last != EuropeanNumberTerminator)
-          lastBeforeET = emptyRun ? eor : last;
+          lastBeforeET = emptyRun ? eor : m_last;
         break;
 
       // boundary neutrals should be ignored
       case BoundaryNeutral:
-        if (eor == last)
+        if (eor == m_last)
           eor = m_current;
         break;
       // neutrals
@@ -927,7 +927,7 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
       m_status = stateAtEnd.m_status;
       sor = stateAtEnd.sor;
       eor = stateAtEnd.eor;
-      last = stateAtEnd.last;
+      m_last = stateAtEnd.m_last;
       m_reachedEndOfLine = stateAtEnd.m_reachedEndOfLine;
       lastBeforeET = stateAtEnd.lastBeforeET;
       emptyRun = stateAtEnd.emptyRun;
@@ -936,7 +936,7 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
     }
 
     updateStatusLastFromCurrentDirection(dirCurrent);
-    last = m_current;
+    m_last = m_current;
 
     if (emptyRun) {
       sor = m_current;
@@ -951,7 +951,7 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
         m_status = stateAtEnd.m_status;
         sor = stateAtEnd.sor;
         eor = stateAtEnd.eor;
-        last = stateAtEnd.last;
+        m_last = stateAtEnd.m_last;
         m_reachedEndOfLine = stateAtEnd.m_reachedEndOfLine;
         lastBeforeET = stateAtEnd.lastBeforeET;
         emptyRun = stateAtEnd.emptyRun;
@@ -966,11 +966,11 @@ void BidiResolver<Iterator, Run>::createBidiRunsForLine(
       stateAtEnd.m_status = m_status;
       stateAtEnd.sor = sor;
       stateAtEnd.eor = eor;
-      stateAtEnd.last = last;
+      stateAtEnd.m_last = m_last;
       stateAtEnd.m_reachedEndOfLine = m_reachedEndOfLine;
       stateAtEnd.lastBeforeET = lastBeforeET;
       stateAtEnd.emptyRun = emptyRun;
-      endOfLine = last;
+      endOfLine = m_last;
       pastEnd = true;
     }
   }
