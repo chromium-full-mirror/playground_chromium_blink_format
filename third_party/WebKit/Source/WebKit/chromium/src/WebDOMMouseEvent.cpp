@@ -53,20 +53,20 @@ int WebDOMMouseEvent::clientY() const {
   return constUnwrap<MouseEvent>()->clientY();
 }
 
-int WebDOMMouseEvent::layerX() const {
-  return constUnwrap<MouseEvent>()->layerX();
+int WebDOMMouseEvent::layerX() {
+  return unwrap<MouseEvent>()->layerX();
 }
 
-int WebDOMMouseEvent::layerY() const {
-  return constUnwrap<MouseEvent>()->layerY();
+int WebDOMMouseEvent::layerY() {
+  return unwrap<MouseEvent>()->layerY();
 }
 
-int WebDOMMouseEvent::offsetX() const {
-  return constUnwrap<MouseEvent>()->offsetX();
+int WebDOMMouseEvent::offsetX() {
+  return unwrap<MouseEvent>()->offsetX();
 }
 
-int WebDOMMouseEvent::offsetY() const {
-  return constUnwrap<MouseEvent>()->offsetY();
+int WebDOMMouseEvent::offsetY() {
+  return unwrap<MouseEvent>()->offsetY();
 }
 
 int WebDOMMouseEvent::pageX() const {

@@ -39,10 +39,10 @@ class MouseRelatedEvent : public UIEventWithKeyState {
   int screenY() const { return m_screenY; }
   int clientX() const { return m_clientX; }
   int clientY() const { return m_clientY; }
-  int layerX() const { return m_layerX; }
-  int layerY() const { return m_layerY; }
-  int offsetX() const { return m_offsetX; }
-  int offsetY() const { return m_offsetY; }
+  int layerX();
+  int layerY();
+  int offsetX();
+  int offsetY();
   bool isSimulated() const { return m_isSimulated; }
   virtual int pageX() const;
   virtual int pageY() const;
@@ -77,6 +77,7 @@ class MouseRelatedEvent : public UIEventWithKeyState {
   virtual void receivedTarget();
 
   void computePageLocation();
+  void computeRelativePosition();
 
   // Expose these so MouseEvent::initMouseEvent can set them.
   int m_screenX;
@@ -93,6 +94,7 @@ class MouseRelatedEvent : public UIEventWithKeyState {
   int m_offsetY;
   IntPoint m_absoluteLocation;
   bool m_isSimulated;
+  bool m_hasCachedRelativePosition;
 };
 
 }  // namespace WebCore
