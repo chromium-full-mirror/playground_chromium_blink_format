@@ -316,7 +316,7 @@ inline int clampToInteger(unsigned value) {
 }
 
 #if !COMPILER(MSVC) && !COMPILER(WINSCW) && \
-    !(COMPILER(RVCT) && (OS(SYMBIAN) || PLATFORM(BREWMP)))
+    !(COMPILER(RVCT) && (OS(SYMBIAN) || PLATFORM(BREWMP))) && !OS(SOLARIS)
 using std::isfinite;
 using std::isinf;
 using std::isnan;
