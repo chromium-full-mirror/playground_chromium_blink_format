@@ -136,6 +136,7 @@ class FrameView : public ScrollView {
   void willMoveOffscreen();
 
   void resetScrollbars();
+  void resetScrollbarsAndClearContentsSize();
   void detachCustomScrollbars();
 
   void clear();
@@ -305,13 +306,6 @@ class FrameView : public ScrollView {
   // FIXME: Remove this method once plugin loading is decoupled from layout.
   void flushAnyPendingPostLayoutTasks();
 
-  void setIsRestoringFromBackForward(bool isRestoring) {
-    m_isRestoringFromBackForward = isRestoring;
-  }
-  bool isRestoringFromBackForward() const {
-    return m_isRestoringFromBackForward;
-  }
-
   virtual bool shouldSuspendScrollAnimations() const;
 
  protected:
@@ -461,8 +455,6 @@ class FrameView : public ScrollView {
 
   bool m_isVisuallyNonEmpty;
   bool m_firstVisuallyNonEmptyLayoutCallbackPending;
-
-  bool m_isRestoringFromBackForward;
 
   RefPtr<Node> m_maintainScrollPositionAnchor;
 
