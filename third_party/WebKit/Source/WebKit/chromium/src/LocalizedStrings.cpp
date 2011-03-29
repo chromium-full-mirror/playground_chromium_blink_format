@@ -262,7 +262,7 @@ String contextMenuItemTagLearnSpelling() {
 String contextMenuItemTagSearchWeb() {
   return String();
 }
-String contextMenuItemTagLookUpInDictionary() {
+String contextMenuItemTagLookUpInDictionary(const String&) {
   return String();
 }
 String contextMenuItemTagOpenLink() {

@@ -83,7 +83,7 @@ class PlatformStrategiesWinCE : public WebCore::PlatformStrategies,
   virtual WTF::String contextMenuItemTagIgnoreSpelling();
   virtual WTF::String contextMenuItemTagLearnSpelling();
   virtual WTF::String contextMenuItemTagSearchWeb();
-  virtual WTF::String contextMenuItemTagLookUpInDictionary();
+  virtual WTF::String contextMenuItemTagLookUpInDictionary(const String&);
   virtual WTF::String contextMenuItemTagOpenLink();
   virtual WTF::String contextMenuItemTagIgnoreGrammar();
   virtual WTF::String contextMenuItemTagSpellingMenu();
