@@ -1888,7 +1888,7 @@ InlineIterator RenderBlock::findNextLineBreak(
     EClear* clear,
     FloatingObject* lastFloatFromPreviousLine,
     Vector<RenderBox*>& positionedBoxes) {
-  ASSERT(resolver.position().block == this);
+  ASSERT(resolver.position().m_block == this);
 
   bool appliedStartWidth = resolver.position().pos > 0;
   LineMidpointState& lineMidpointState = resolver.midpointState();
