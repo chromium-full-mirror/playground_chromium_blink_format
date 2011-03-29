@@ -130,6 +130,7 @@ void InspectorController::connectFrontend() {
       m_inspectorAgent->debuggerAgent(),
 #endif
       m_inspectorAgent.get(), m_inspectorAgent->resourceAgent(),
+      m_inspectorAgent->pageAgent(),
 #if ENABLE(JAVASCRIPT_DEBUGGER)
       m_inspectorAgent->profilerAgent(),
 #endif
