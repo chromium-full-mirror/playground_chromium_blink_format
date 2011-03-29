@@ -92,6 +92,8 @@ class InjectedBundle : public APIObject {
   void activateMacFontAscentHack();
   void overrideXSSAuditorEnabledForTestRunner(WebPageGroupProxy* pageGroup,
                                               bool enabled);
+  void overrideAllowUniversalAccessFromFileURLsForTestRunner(WebPageGroupProxy*,
+                                                             bool);
 
   // UserContent API
   void addUserScript(WebPageGroupProxy*,

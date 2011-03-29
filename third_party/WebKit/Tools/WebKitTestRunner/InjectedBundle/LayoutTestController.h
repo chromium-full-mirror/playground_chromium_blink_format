@@ -83,6 +83,7 @@ class LayoutTestController : public JSWrappable {
     m_shouldCloseExtraWindows = value;
   }
   void setXSSAuditorEnabled(bool);
+  void setAllowUniversalAccessFromFileURLs(bool);
 
   // Special DOM functions.
   JSValueRef computedStyleIncludingVisitedInfo(JSValueRef element);

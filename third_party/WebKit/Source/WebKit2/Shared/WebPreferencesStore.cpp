@@ -47,6 +47,8 @@ FOR_EACH_WEBKIT_PREFERENCE(DEFINE_KEY_GETTERS)
 
 static bool hasXSSAuditorEnabledTestRunnerOverride;
 static bool xssAuditorEnabledTestRunnerOverride;
+static bool hasAllowUniversalAccessFromFileURLsTestRunnerOverride;
+static bool allowUniversalAccessFromFileURLsTestRunnerOverride;
 
 WebPreferencesStore::WebPreferencesStore() {}
 
@@ -65,12 +67,22 @@ bool WebPreferencesStore::decode(CoreIPC::ArgumentDecoder* decoder,
     s.m_boolValues.set(WebPreferencesKey::xssAuditorEnabledKey(),
                        xssAuditorEnabledTestRunnerOverride);
 
+  if (hasAllowUniversalAccessFromFileURLsTestRunnerOverride)
+    s.m_boolValues.set(WebPreferencesKey::allowUniversalAccessFromFileURLsKey(),
+                       allowUniversalAccessFromFileURLsTestRunnerOverride);
+
   return true;
 }
 
 void WebPreferencesStore::overrideXSSAuditorEnabledForTestRunner(bool enabled) {
   hasXSSAuditorEnabledTestRunnerOverride = true;
   xssAuditorEnabledTestRunnerOverride = enabled;
+}
+
+void WebPreferencesStore::overrideAllowUniversalAccessFromFileURLsForTestRunner(
+    bool enabled) {
+  hasAllowUniversalAccessFromFileURLsTestRunnerOverride = true;
+  allowUniversalAccessFromFileURLsTestRunnerOverride = enabled;
 }
 
 void WebPreferencesStore::removeTestRunnerOverrides() {
