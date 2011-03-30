@@ -275,6 +275,8 @@ class LayoutTestController : public CppBoundClass {
   void setAllowUniversalAccessFromFileURLs(const CppArgumentList&, CppVariant*);
   void setAllowFileAccessFromFileURLs(const CppArgumentList&, CppVariant*);
 
+  void shadowRoot(const CppArgumentList&, CppVariant*);
+
   // The fallback method is called when a nonexistent method is called on
   // the layout test controller object.
   // It is usefull to catch typos in the JavaScript code (a few layout tests
