@@ -30,6 +30,7 @@
 
 #include "CachedResourceLoader.h"
 #include "Document.h"
+#include "InputType.h"
 #include "HTMLDocumentParser.h"
 #include "HTMLTokenizer.h"
 #include "HTMLLinkElement.h"
@@ -49,12 +50,14 @@ class PreloadTask {
   PreloadTask(const HTMLToken& token)
       : m_tagName(token.name().data(), token.name().size()),
         m_linkIsStyleSheet(false),
-        m_linkMediaAttributeIsScreen(true) {
+        m_linkMediaAttributeIsScreen(true),
+        m_inputIsImage(false) {
     processAttributes(token.attributes());
   }
 
   void processAttributes(const HTMLToken::AttributeList& attributes) {
-    if (m_tagName != scriptTag && m_tagName != imgTag && m_tagName != linkTag)
+    if (m_tagName != imgTag && m_tagName != inputTag && m_tagName != linkTag &&
+        m_tagName != scriptTag)
       return;
 
     for (HTMLToken::AttributeList::const_iterator iter = attributes.begin();
@@ -76,6 +79,12 @@ class PreloadTask {
         else if (attributeName == mediaAttr)
           m_linkMediaAttributeIsScreen =
               linkMediaAttributeIsScreen(attributeValue);
+      } else if (m_tagName == inputTag) {
+        if (attributeName == srcAttr)
+          setUrlToLoad(attributeValue);
+        else if (attributeName == typeAttr)
+          m_inputIsImage =
+              equalIgnoringCase(attributeValue, InputTypeNames::image());
       }
     }
   }
@@ -119,7 +128,7 @@ class PreloadTask {
     if (m_tagName == scriptTag)
       cachedResourceLoader->preload(CachedResource::Script, m_urlToLoad,
                                     m_charset, scanningBody);
-    else if (m_tagName == imgTag)
+    else if (m_tagName == imgTag || (m_tagName == inputTag && m_inputIsImage))
       cachedResourceLoader->preload(CachedResource::ImageResource, m_urlToLoad,
                                     String(), scanningBody);
     else if (m_tagName == linkTag && m_linkIsStyleSheet &&
@@ -136,6 +145,7 @@ class PreloadTask {
   String m_charset;
   bool m_linkIsStyleSheet;
   bool m_linkMediaAttributeIsScreen;
+  bool m_inputIsImage;
 };
 
 }  // namespace
