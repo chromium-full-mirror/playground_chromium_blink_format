@@ -195,9 +195,10 @@ String validationMessageRangeOverflowText(const String& maximum);
 String validationMessageStepMismatchText(const String& base,
                                          const String& step);
 
-#if PLATFORM(MAC)
+#define UI_STRING(string, description) WebCore::localizedString(string)
+#define UI_STRING_KEY(string, key, description) WebCore::localizedString(key)
+
 String localizedString(const char* key);
-#endif
 
 }  // namespace WebCore
 
