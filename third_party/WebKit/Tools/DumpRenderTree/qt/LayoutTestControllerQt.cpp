@@ -28,7 +28,7 @@
  */
 #include "config.h"
 #include "LayoutTestControllerQt.h"
-#include "../../../Source/WebKit/qt/WebCoreSupport/DumpRenderTreeSupportQt.h"
+#include "DumpRenderTreeSupportQt.h"
 
 #include "DumpRenderTreeQt.h"
 #include "WorkQueue.h"
@@ -307,9 +307,14 @@ void LayoutTestController::queueLoad(const QString& url,
 }
 
 void LayoutTestController::queueLoadHTMLString(const QString& content,
-                                               const QString& baseURL) {
-  WorkQueue::shared()->queue(
-      new LoadHTMLStringItem(content, baseURL, m_drt->webPage()));
+                                               const QString& baseURL,
+                                               const QString& failingURL) {
+  if (failingURL.isEmpty())
+    WorkQueue::shared()->queue(
+        new LoadHTMLStringItem(content, baseURL, m_drt->webPage()));
+  else
+    WorkQueue::shared()->queue(new LoadAlternateHTMLStringItem(
+        content, baseURL, failingURL, m_drt->webPage()));
 }
 
 void LayoutTestController::queueReload() {

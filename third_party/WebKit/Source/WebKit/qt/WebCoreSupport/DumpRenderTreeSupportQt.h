@@ -259,6 +259,10 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
   static void setMinimumTimerInterval(QWebPage*, double);
 
   static QUrl mediaContentUrlByElementId(QWebFrame*, const QString& elementId);
+  static void setAlternateHtml(QWebFrame*,
+                               const QString& html,
+                               const QUrl& baseUrl,
+                               const QUrl& failingUrl);
 };
 
 #endif

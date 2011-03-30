@@ -134,7 +134,8 @@ class LayoutTestController : public QObject {
   void queueForwardNavigation(int howFarForward);
   void queueLoad(const QString& url, const QString& target = QString());
   void queueLoadHTMLString(const QString& content,
-                           const QString& baseURL = QString());
+                           const QString& baseURL = QString(),
+                           const QString& failingURL = QString());
   void queueReload();
   void queueLoadingScript(const QString& script);
   void queueNonLoadingScript(const QString& script);
