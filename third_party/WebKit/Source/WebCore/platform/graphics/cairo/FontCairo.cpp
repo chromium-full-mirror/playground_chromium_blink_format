@@ -36,6 +36,7 @@
 #include "GlyphBuffer.h"
 #include "Gradient.h"
 #include "GraphicsContext.h"
+#include "PlatformContextCairo.h"
 #include "ImageBuffer.h"
 #include "Pattern.h"
 #include "SimpleFontData.h"
@@ -69,7 +70,6 @@ static void drawGlyphsToContext(cairo_t* context,
 }
 
 static void drawGlyphsShadow(GraphicsContext* graphicsContext,
-                             cairo_t* context,
                              const FloatPoint& point,
                              const SimpleFontData* font,
                              GlyphBufferGlyph* glyphs,
@@ -84,6 +84,7 @@ static void drawGlyphsShadow(GraphicsContext* graphicsContext,
   if (!shadow->mustUseContextShadow(graphicsContext)) {
     // Optimize non-blurry shadows, by just drawing text without the
     // ContextShadow.
+    cairo_t* context = graphicsContext->platformContext()->cr();
     cairo_save(context);
     cairo_translate(context, shadow->m_offset.width(),
                     shadow->m_offset.height());
@@ -123,9 +124,10 @@ void Font::drawGlyphs(GraphicsContext* context,
     offset += glyphBuffer.advanceAt(from + i);
   }
 
-  cairo_t* cr = context->platformContext();
-  drawGlyphsShadow(context, cr, point, font, glyphs, numGlyphs);
+  PlatformContextCairo* platformContext = context->platformContext();
+  drawGlyphsShadow(context, point, font, glyphs, numGlyphs);
 
+  cairo_t* cr = platformContext->cr();
   cairo_save(cr);
   prepareContextForGlyphDrawing(cr, font, point);
   if (context->textDrawingMode() & TextModeFill) {
