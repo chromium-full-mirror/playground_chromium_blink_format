@@ -211,12 +211,12 @@ inline void MarkStack::append(JSValue* slot, size_t count) {
 
 template <typename T>
 inline void MarkStack::append(DeprecatedPtr<T>* slot) {
-  internalAppend(*slot->slot());
+  internalAppend(slot->get());
 }
 
 template <typename T>
 inline void MarkStack::append(WriteBarrierBase<T>* slot) {
-  internalAppend(*slot->slot());
+  internalAppend(slot->get());
 }
 
 ALWAYS_INLINE void MarkStack::deprecatedAppend(JSCell** value) {

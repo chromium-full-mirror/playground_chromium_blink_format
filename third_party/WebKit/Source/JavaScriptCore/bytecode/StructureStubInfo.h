@@ -80,6 +80,7 @@ struct StructureStubInfo {
     baseObjectStructure->ref();
 
     u.getByIdChain.chain = chain;
+    chain->ref();
   }
 
   void initGetByIdSelfList(PolymorphicAccessStructureList* structureList,
@@ -112,6 +113,7 @@ struct StructureStubInfo {
     structure->ref();
 
     u.putByIdTransition.chain = chain;
+    chain->ref();
   }
 
   void initPutByIdReplace(Structure* baseObjectStructure) {
@@ -122,7 +124,6 @@ struct StructureStubInfo {
   }
 
   void deref();
-  void markAggregate(MarkStack&);
 
   bool seenOnce() { return seen; }
 

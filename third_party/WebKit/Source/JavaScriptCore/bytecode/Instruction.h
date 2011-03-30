@@ -69,7 +69,7 @@ struct PolymorphicAccessStructureList {
     Structure* base;
     union {
       Structure* proto;
-      WriteBarrierBase<StructureChain> chain;
+      StructureChain* chain;
     } u;
 
     void set(PolymorphicAccessStructureListStubRoutineType _stubRoutine,
@@ -89,14 +89,12 @@ struct PolymorphicAccessStructureList {
       isChain = false;
     }
 
-    void set(JSGlobalData& globalData,
-             JSCell* owner,
-             PolymorphicAccessStructureListStubRoutineType _stubRoutine,
+    void set(PolymorphicAccessStructureListStubRoutineType _stubRoutine,
              Structure* _base,
              StructureChain* _chain) {
       stubRoutine = _stubRoutine;
       base = _base;
-      u.chain.set(globalData, owner, _chain);
+      u.chain = _chain;
       isChain = true;
     }
   } list[POLYMORPHIC_LIST_CACHE_SIZE];
@@ -115,12 +113,10 @@ struct PolymorphicAccessStructureList {
   }
 
   PolymorphicAccessStructureList(
-      JSGlobalData& globalData,
-      JSCell* owner,
       PolymorphicAccessStructureListStubRoutineType stubRoutine,
       Structure* firstBase,
       StructureChain* firstChain) {
-    list[0].set(globalData, owner, stubRoutine, firstBase, firstChain);
+    list[0].set(stubRoutine, firstBase, firstChain);
   }
 
   void derefStructures(int count) {
@@ -131,19 +127,11 @@ struct PolymorphicAccessStructureList {
       info.base->deref();
 
       if (info.u.proto) {
-        if (!info.isChain)
+        if (info.isChain)
+          info.u.chain->deref();
+        else
           info.u.proto->deref();
       }
-    }
-  }
-
-  void markAggregate(MarkStack& markStack, int count) {
-    for (int i = 0; i < count; ++i) {
-      PolymorphicStubInfo& info = list[i];
-      ASSERT(info.base);
-
-      if (info.u.proto && info.isChain)
-        markStack.append(&info.u.chain);
     }
   }
 };
@@ -153,7 +141,7 @@ struct Instruction {
 #if !ENABLE(COMPUTED_GOTO_INTERPRETER)
     // We have to initialize one of the pointer members to ensure that
     // the entire struct is initialized, when opcode is not a pointer.
-    u.jsCell.clear();
+    u.jsCell = 0;
 #endif
     u.opcode = opcode;
   }
@@ -161,21 +149,15 @@ struct Instruction {
   Instruction(int operand) {
     // We have to initialize one of the pointer members to ensure that
     // the entire struct is initialized in 64-bit.
-    u.jsCell.clear();
+    u.jsCell = 0;
     u.operand = operand;
   }
 
   Instruction(Structure* structure) { u.structure = structure; }
-  Instruction(JSGlobalData& globalData,
-              JSCell* owner,
-              StructureChain* structureChain) {
-    u.structureChain.clear();
-    u.structureChain.set(globalData, owner, structureChain);
+  Instruction(StructureChain* structureChain) {
+    u.structureChain = structureChain;
   }
-  Instruction(JSGlobalData& globalData, JSCell* owner, JSCell* jsCell) {
-    u.jsCell.clear();
-    u.jsCell.set(globalData, owner, jsCell);
-  }
+  Instruction(JSCell* jsCell) { u.jsCell = jsCell; }
   Instruction(PolymorphicAccessStructureList* polymorphicStructures) {
     u.polymorphicStructures = polymorphicStructures;
   }
@@ -187,8 +169,8 @@ struct Instruction {
     Opcode opcode;
     int operand;
     Structure* structure;
-    WriteBarrierBase<StructureChain> structureChain;
-    WriteBarrierBase<JSCell> jsCell;
+    StructureChain* structureChain;
+    JSCell* jsCell;
     PolymorphicAccessStructureList* polymorphicStructures;
     PropertySlot::GetValueFunc getterFunc;
   } u;

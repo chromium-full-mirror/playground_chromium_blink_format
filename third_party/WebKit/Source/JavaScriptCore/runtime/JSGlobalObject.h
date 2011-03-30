@@ -28,7 +28,6 @@
 #include "JSWeakObjectMapRefInternal.h"
 #include "NumberPrototype.h"
 #include "StringPrototype.h"
-#include "StructureChain.h"
 #include <wtf/HashSet.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/RandomNumber.h>
@@ -423,7 +422,6 @@ inline StructureChain* Structure::prototypeChain(ExecState* exec) const {
   if (!isValid(exec, m_cachedPrototypeChain.get())) {
     JSValue prototype = prototypeForLookup(exec);
     m_cachedPrototypeChain = StructureChain::create(
-        exec->globalData(),
         prototype.isNull() ? 0 : asObject(prototype)->structure());
   }
   return m_cachedPrototypeChain.get();

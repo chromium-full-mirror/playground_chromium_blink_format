@@ -3902,9 +3902,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
          to ptr, using pointer equality.
        */
       int src = vPC[1].u.operand;
+      JSValue ptr = JSValue(vPC[2].u.jsCell);
       int target = vPC[3].u.operand;
       JSValue srcValue = callFrame->r(src).jsValue();
-      if (srcValue != vPC[2].u.jsCell.get()) {
+      if (srcValue != ptr) {
         vPC += target;
         NEXT_INSTRUCTION();
       }

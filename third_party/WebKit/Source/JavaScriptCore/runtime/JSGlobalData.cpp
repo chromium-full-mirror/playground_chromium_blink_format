@@ -203,7 +203,6 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
   functionExecutableStructure =
       FunctionExecutable::createStructure(*this, jsNull());
   dummyMarkableCellStructure = JSCell::createDummyStructure(*this);
-  structureChainStructure = StructureChain::createStructure(*this, jsNull());
 
   interpreter = new Interpreter(*this);
   if (globalDataType == Default)
