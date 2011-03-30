@@ -92,6 +92,7 @@ Settings::Settings(Page* page)
       m_minimumLogicalFontSize(0),
       m_defaultFontSize(0),
       m_defaultFixedFontSize(0),
+      m_validationMessageTimerMagnification(50),
       m_maximumDecodedImageSize(numeric_limits<size_t>::max())
 #if ENABLE(DOM_STORAGE)
       ,

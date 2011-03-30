@@ -464,6 +464,18 @@ class Settings {
     return m_interactiveFormValidation;
   }
 
+  // Sets the maginication value for validation message timer.
+  // If the maginication value is N, a validation message disappears
+  // automatically after <message length> * N / 1000 seconds. If N is
+  // equal to or less than 0, a validation message doesn't disappears
+  // automaticaly. The default value is 50.
+  void setValidationMessageTimerMagnification(int newValue) {
+    m_validationMessageTimerMagnification = newValue;
+  }
+  int validationMessageTimerMaginification() const {
+    return m_validationMessageTimerMagnification;
+  }
+
   void setUsePreHTML5ParserQuirks(bool flag) {
     m_usePreHTML5ParserQuirks = flag;
   }
@@ -510,6 +522,7 @@ class Settings {
   int m_minimumLogicalFontSize;
   int m_defaultFontSize;
   int m_defaultFixedFontSize;
+  int m_validationMessageTimerMagnification;
   size_t m_maximumDecodedImageSize;
 #if ENABLE(DOM_STORAGE)
   unsigned m_sessionStorageQuota;
