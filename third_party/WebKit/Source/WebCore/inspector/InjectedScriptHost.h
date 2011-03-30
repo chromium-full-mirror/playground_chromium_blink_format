@@ -47,7 +47,6 @@ class InspectorAgent;
 class InspectorConsoleAgent;
 class InspectorDOMStorageAgent;
 class InspectorDatabaseAgent;
-class InspectorDebuggerAgent;
 class InspectorFrontend;
 class InspectorObject;
 class Node;
@@ -70,10 +69,6 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
             ,
             InspectorDOMStorageAgent* domStorageAgent
 #endif
-#if ENABLE(JAVASCRIPT_DEBUGGER)
-            ,
-            InspectorDebuggerAgent* debuggerAgent
-#endif
             ) {
     m_inspectorAgent = inspectorAgent;
     m_consoleAgent = consoleAgent;
@@ -82,9 +77,6 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
 #endif
 #if ENABLE(DOM_STORAGE)
     m_domStorageAgent = domStorageAgent;
-#endif
-#if ENABLE(JAVASCRIPT_DEBUGGER)
-    m_debuggerAgent = debuggerAgent;
 #endif
   }
   void setFrontend(InspectorFrontend* frontend) { m_frontend = frontend; }
@@ -114,9 +106,6 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
   void didCreateWorker(long id, const String& url, bool isSharedWorker);
   void didDestroyWorker(long id);
 #endif
-#if ENABLE(JAVASCRIPT_DEBUGGER)
-  InspectorDebuggerAgent* debuggerAgent() { return m_debuggerAgent; }
-#endif
 
  private:
   InjectedScriptHost();
@@ -128,9 +117,6 @@ class InjectedScriptHost : public RefCounted<InjectedScriptHost> {
 #endif
 #if ENABLE(DOM_STORAGE)
   InspectorDOMStorageAgent* m_domStorageAgent;
-#endif
-#if ENABLE(JAVASCRIPT_DEBUGGER)
-  InspectorDebuggerAgent* m_debuggerAgent;
 #endif
   InspectorFrontend* m_frontend;
   long m_lastWorkerId;
