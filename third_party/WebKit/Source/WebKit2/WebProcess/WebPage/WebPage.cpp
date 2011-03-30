@@ -166,6 +166,7 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
           parameters.canRunBeforeUnloadConfirmPanel),
       m_canRunModal(parameters.canRunModal),
       m_isRunningModal(false),
+      m_userSpaceScaleFactor(parameters.userSpaceScaleFactor),
       m_cachedMainFrameIsPinnedToLeftSide(false),
       m_cachedMainFrameIsPinnedToRightSide(false) {
   ASSERT(m_pageID);

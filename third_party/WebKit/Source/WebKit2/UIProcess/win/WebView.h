@@ -191,6 +191,7 @@ class WebView : public APIObject,
                           const WebCore::IntSize& scrollOffset);
   virtual void flashBackingStoreUpdates(
       const Vector<WebCore::IntRect>& updateRects);
+  virtual float userSpaceScaleFactor() const { return 1; }
 
   virtual WebCore::IntSize viewSize();
   virtual bool isViewWindowActive();

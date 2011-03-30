@@ -106,6 +106,7 @@ class WebView : public RefCounted<WebView>, public PageClient {
   virtual void didChangeScrollbarsForMainFrame() const;
   virtual void flashBackingStoreUpdates(
       const Vector<WebCore::IntRect>& updateRects);
+  virtual float userSpaceScaleFactor() const { return 1; }
 
 #if USE(ACCELERATED_COMPOSITING)
   virtual void pageDidEnterAcceleratedCompositing();
