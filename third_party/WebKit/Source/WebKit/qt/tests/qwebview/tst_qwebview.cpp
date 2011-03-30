@@ -31,6 +31,15 @@
 #include <qwebelement.h>
 #include <qwebframe.h>
 
+#ifdef Q_OS_SYMBIAN
+#define VERIFY_INPUTMETHOD_HINTS(actual, expect) \
+  QVERIFY(actual& Qt::ImhNoAutoUppercase);       \
+  QVERIFY(actual& Qt::ImhNoPredictiveText);      \
+  QVERIFY(actual& expect);
+#else
+#define VERIFY_INPUTMETHOD_HINTS(actual, expect) QVERIFY(actual == expect);
+#endif
+
 class tst_QWebView : public QObject {
   Q_OBJECT
 
@@ -251,7 +260,7 @@ void tst_QWebView::focusInputTypes() {
       QLatin1String("input[type=password]"));
   QTest::mouseClick(&webView, Qt::LeftButton, 0,
                     inputElement.geometry().center());
-  QVERIFY(webView.inputMethodHints() == Qt::ImhHiddenText);
+  VERIFY_INPUTMETHOD_HINTS(webView.inputMethodHints(), Qt::ImhHiddenText);
   QVERIFY(webView.testAttribute(Qt::WA_InputMethodEnabled));
 
   // 'tel' field
@@ -259,7 +268,8 @@ void tst_QWebView::focusInputTypes() {
       mainFrame->documentElement().findFirst(QLatin1String("input[type=tel]"));
   QTest::mouseClick(&webView, Qt::LeftButton, 0,
                     inputElement.geometry().center());
-  QVERIFY(webView.inputMethodHints() == Qt::ImhDialableCharactersOnly);
+  VERIFY_INPUTMETHOD_HINTS(webView.inputMethodHints(),
+                           Qt::ImhDialableCharactersOnly);
   QVERIFY(webView.testAttribute(Qt::WA_InputMethodEnabled));
 
   // 'number' field
@@ -267,7 +277,7 @@ void tst_QWebView::focusInputTypes() {
       QLatin1String("input[type=number]"));
   QTest::mouseClick(&webView, Qt::LeftButton, 0,
                     inputElement.geometry().center());
-  QVERIFY(webView.inputMethodHints() == Qt::ImhDigitsOnly);
+  VERIFY_INPUTMETHOD_HINTS(webView.inputMethodHints(), Qt::ImhDigitsOnly);
   QVERIFY(webView.testAttribute(Qt::WA_InputMethodEnabled));
 
   // 'email' field
@@ -275,7 +285,8 @@ void tst_QWebView::focusInputTypes() {
       QLatin1String("input[type=email]"));
   QTest::mouseClick(&webView, Qt::LeftButton, 0,
                     inputElement.geometry().center());
-  QVERIFY(webView.inputMethodHints() == Qt::ImhEmailCharactersOnly);
+  VERIFY_INPUTMETHOD_HINTS(webView.inputMethodHints(),
+                           Qt::ImhEmailCharactersOnly);
   QVERIFY(webView.testAttribute(Qt::WA_InputMethodEnabled));
 
   // 'url' field
@@ -283,7 +294,8 @@ void tst_QWebView::focusInputTypes() {
       mainFrame->documentElement().findFirst(QLatin1String("input[type=url]"));
   QTest::mouseClick(&webView, Qt::LeftButton, 0,
                     inputElement.geometry().center());
-  QVERIFY(webView.inputMethodHints() == Qt::ImhUrlCharactersOnly);
+  VERIFY_INPUTMETHOD_HINTS(webView.inputMethodHints(),
+                           Qt::ImhUrlCharactersOnly);
   QVERIFY(webView.testAttribute(Qt::WA_InputMethodEnabled));
 
   // 'password' field
@@ -291,7 +303,7 @@ void tst_QWebView::focusInputTypes() {
       QLatin1String("input[type=password]"));
   QTest::mouseClick(&webView, Qt::LeftButton, 0,
                     inputElement.geometry().center());
-  QVERIFY(webView.inputMethodHints() == Qt::ImhHiddenText);
+  VERIFY_INPUTMETHOD_HINTS(webView.inputMethodHints(), Qt::ImhHiddenText);
   QVERIFY(webView.testAttribute(Qt::WA_InputMethodEnabled));
 
   // 'text' type
@@ -312,7 +324,7 @@ void tst_QWebView::focusInputTypes() {
       QLatin1String("input[type=password]"));
   QTest::mouseClick(&webView, Qt::LeftButton, 0,
                     inputElement.geometry().center());
-  QVERIFY(webView.inputMethodHints() == Qt::ImhHiddenText);
+  VERIFY_INPUTMETHOD_HINTS(webView.inputMethodHints(), Qt::ImhHiddenText);
   QVERIFY(webView.testAttribute(Qt::WA_InputMethodEnabled));
 
   // 'text area' field
@@ -320,7 +332,12 @@ void tst_QWebView::focusInputTypes() {
       mainFrame->documentElement().findFirst(QLatin1String("textarea"));
   QTest::mouseClick(&webView, Qt::LeftButton, 0,
                     inputElement.geometry().center());
+#if defined(Q_OS_SYMBIAN)
+  QVERIFY(webView.inputMethodHints() & Qt::ImhNoAutoUppercase);
+  QVERIFY(webView.inputMethodHints() & Qt::ImhNoPredictiveText);
+#else
   QVERIFY(webView.inputMethodHints() == Qt::ImhNone);
+#endif
   QVERIFY(webView.testAttribute(Qt::WA_InputMethodEnabled));
 }
 
