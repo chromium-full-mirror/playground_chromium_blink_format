@@ -175,11 +175,7 @@ static HTMLElement* enclosingDeletableElement(
 
   Node* element =
       enclosingNodeOfType(firstPositionInNode(container), &isDeletableElement);
-  if (!element)
-    return 0;
-
-  ASSERT(element->isHTMLElement());
-  return toHTMLElement(element);
+  return element && element->isHTMLElement() ? toHTMLElement(element) : 0;
 }
 
 void DeleteButtonController::respondToChangedSelection(

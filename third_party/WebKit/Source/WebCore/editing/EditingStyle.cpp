@@ -401,17 +401,15 @@ bool EditingStyle::textDirection(WritingDirection& writingDirection) const {
 
   RefPtr<CSSValue> unicodeBidi =
       m_mutableStyle->getPropertyCSSValue(CSSPropertyUnicodeBidi);
-  if (!unicodeBidi)
+  if (!unicodeBidi || !unicodeBidi->isPrimitiveValue())
     return false;
 
-  ASSERT(unicodeBidi->isPrimitiveValue());
   int unicodeBidiValue =
       static_cast<CSSPrimitiveValue*>(unicodeBidi.get())->getIdent();
   if (unicodeBidiValue == CSSValueEmbed) {
     RefPtr<CSSValue> direction =
         m_mutableStyle->getPropertyCSSValue(CSSPropertyDirection);
-    ASSERT(!direction || direction->isPrimitiveValue());
-    if (!direction)
+    if (!direction || !direction->isPrimitiveValue())
       return false;
 
     writingDirection =
@@ -800,17 +798,14 @@ void EditingStyle::prepareToApplyAt(
     m_mutableStyle->removeProperty(CSSPropertyBackgroundColor, ec);
   }
 
-  if (unicodeBidi) {
-    ASSERT(unicodeBidi->isPrimitiveValue());
+  if (unicodeBidi && unicodeBidi->isPrimitiveValue()) {
     m_mutableStyle->setProperty(
         CSSPropertyUnicodeBidi,
         static_cast<CSSPrimitiveValue*>(unicodeBidi.get())->getIdent());
-    if (direction) {
-      ASSERT(direction->isPrimitiveValue());
+    if (direction && direction->isPrimitiveValue())
       m_mutableStyle->setProperty(
           CSSPropertyDirection,
           static_cast<CSSPrimitiveValue*>(direction.get())->getIdent());
-    }
   }
 }
 

@@ -690,10 +690,9 @@ WritingDirection Editor::textDirectionForSelection(
       RefPtr<CSSComputedStyleDeclaration> style = computedStyle(n);
       RefPtr<CSSValue> unicodeBidi =
           style->getPropertyCSSValue(CSSPropertyUnicodeBidi);
-      if (!unicodeBidi)
+      if (!unicodeBidi || !unicodeBidi->isPrimitiveValue())
         continue;
 
-      ASSERT(unicodeBidi->isPrimitiveValue());
       int unicodeBidiValue =
           static_cast<CSSPrimitiveValue*>(unicodeBidi.get())->getIdent();
       if (unicodeBidiValue == CSSValueEmbed ||
@@ -729,10 +728,9 @@ WritingDirection Editor::textDirectionForSelection(
     RefPtr<CSSComputedStyleDeclaration> style = computedStyle(node);
     RefPtr<CSSValue> unicodeBidi =
         style->getPropertyCSSValue(CSSPropertyUnicodeBidi);
-    if (!unicodeBidi)
+    if (!unicodeBidi || !unicodeBidi->isPrimitiveValue())
       continue;
 
-    ASSERT(unicodeBidi->isPrimitiveValue());
     int unicodeBidiValue =
         static_cast<CSSPrimitiveValue*>(unicodeBidi.get())->getIdent();
     if (unicodeBidiValue == CSSValueNormal)
@@ -744,10 +742,9 @@ WritingDirection Editor::textDirectionForSelection(
     ASSERT(unicodeBidiValue == CSSValueEmbed);
     RefPtr<CSSValue> direction =
         style->getPropertyCSSValue(CSSPropertyDirection);
-    if (!direction)
+    if (!direction || !direction->isPrimitiveValue())
       continue;
 
-    ASSERT(direction->isPrimitiveValue());
     int directionValue =
         static_cast<CSSPrimitiveValue*>(direction.get())->getIdent();
     if (directionValue != CSSValueLtr && directionValue != CSSValueRtl)
