@@ -107,13 +107,6 @@ WK_EXPORT void WKBundleOverrideAllowUniversalAccessFromFileURLsForTestRunner(
     WKBundlePageGroupRef pageGroup,
     bool enabled);
 
-WK_EXPORT void WKBundleSetHostAllowsAnyHTTPSCertificate(WKBundleRef bundle,
-                                                        WKStringRef host);
-WK_EXPORT void WKBundleSetClientCertificate(
-    WKBundleRef bundle,
-    WKStringRef host,
-    WKCertificateInfoRef certificateInfo);
-
 #ifdef __cplusplus
 }
 #endif
