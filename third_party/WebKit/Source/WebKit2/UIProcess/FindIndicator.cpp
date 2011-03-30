@@ -88,12 +88,13 @@ namespace WebKit {
 PassRefPtr<FindIndicator> FindIndicator::create(
     const FloatRect& selectionRectInWindowCoordinates,
     const Vector<FloatRect>& textRectsInSelectionRectCoordinates,
-    const SharedMemory::Handle& contentImageHandle) {
-  RefPtr<ShareableBitmap> contentImage = ShareableBitmap::create(
-      enclosingIntRect(selectionRectInWindowCoordinates).size(),
-      contentImageHandle);
+    const ShareableBitmap::Handle& contentImageHandle) {
+  RefPtr<ShareableBitmap> contentImage =
+      ShareableBitmap::create(contentImageHandle);
   if (!contentImage)
     return 0;
+  ASSERT(contentImage->size() ==
+         enclosingIntRect(selectionRectInWindowCoordinates).size());
 
   return adoptRef(new FindIndicator(selectionRectInWindowCoordinates,
                                     textRectsInSelectionRectCoordinates,

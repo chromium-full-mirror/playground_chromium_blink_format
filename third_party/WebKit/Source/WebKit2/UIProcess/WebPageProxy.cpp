@@ -2219,7 +2219,7 @@ void WebPageProxy::didCountStringMatches(const String& string,
 void WebPageProxy::setFindIndicator(
     const FloatRect& selectionRectInWindowCoordinates,
     const Vector<FloatRect>& textRectsInSelectionRectCoordinates,
-    const SharedMemory::Handle& contentImageHandle,
+    const ShareableBitmap::Handle& contentImageHandle,
     bool fadeOut) {
   RefPtr<FindIndicator> findIndicator = FindIndicator::create(
       selectionRectInWindowCoordinates, textRectsInSelectionRectCoordinates,

@@ -165,16 +165,14 @@ void PluginProxy::paint(GraphicsContext* graphicsContext,
 }
 
 PassRefPtr<ShareableBitmap> PluginProxy::snapshot() {
-  IntSize bufferSize;
-  SharedMemory::Handle snapshotStoreHandle;
+  ShareableBitmap::Handle snapshotStoreHandle;
   m_connection->connection()->sendSync(
       Messages::PluginControllerProxy::Snapshot(),
-      Messages::PluginControllerProxy::Snapshot::Reply(bufferSize,
-                                                       snapshotStoreHandle),
+      Messages::PluginControllerProxy::Snapshot::Reply(snapshotStoreHandle),
       m_pluginInstanceID);
 
   RefPtr<ShareableBitmap> snapshotBuffer =
-      ShareableBitmap::create(bufferSize, snapshotStoreHandle);
+      ShareableBitmap::create(snapshotStoreHandle);
   return snapshotBuffer.release();
 }
 
@@ -191,7 +189,7 @@ void PluginProxy::geometryDidChange(const IntRect& frameRect,
   m_frameRect = frameRect;
 
   if (!needsBackingStore()) {
-    SharedMemory::Handle pluginBackingStoreHandle;
+    ShareableBitmap::Handle pluginBackingStoreHandle;
     m_connection->connection()->send(
         Messages::PluginControllerProxy::GeometryDidChange(
             frameRect, clipRect, pluginBackingStoreHandle),
@@ -212,7 +210,7 @@ void PluginProxy::geometryDidChange(const IntRect& frameRect,
     didUpdateBackingStore = true;
   }
 
-  SharedMemory::Handle pluginBackingStoreHandle;
+  ShareableBitmap::Handle pluginBackingStoreHandle;
 
   if (didUpdateBackingStore) {
     // Create a new plug-in backing store.

@@ -408,8 +408,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                  uint64_t operation);
 #if PLATFORM(MAC)
   void setDragImage(const WebCore::IntPoint& clientPosition,
-                    const WebCore::IntSize& imageSize,
-                    const SharedMemory::Handle& dragImageHandle,
+                    const ShareableBitmap::Handle& dragImageHandle,
                     bool isLinkDrag);
 #endif
 #if PLATFORM(WIN)
@@ -755,7 +754,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void setFindIndicator(
       const WebCore::FloatRect& selectionRectInWindowCoordinates,
       const Vector<WebCore::FloatRect>& textRectsInSelectionRectCoordinates,
-      const SharedMemory::Handle& contentImageHandle,
+      const ShareableBitmap::Handle& contentImageHandle,
       bool fadeOut);
   void didFindString(const String&, uint32_t matchCount);
   void didFailToFindString(const String&);

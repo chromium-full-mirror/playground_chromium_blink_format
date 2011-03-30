@@ -111,7 +111,6 @@ class PageClient {
       uint32_t selectionEnd,
       Vector<WebCore::CompositionUnderline>& underlines) = 0;
   virtual void setDragImage(const WebCore::IntPoint& clientPosition,
-                            const WebCore::IntSize& imageSize,
                             PassRefPtr<ShareableBitmap> dragImage,
                             bool isLinkDrag) = 0;
 #endif
