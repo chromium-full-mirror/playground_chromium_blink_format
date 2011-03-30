@@ -213,8 +213,8 @@ void InspectorCSSAgent::getStylesForNode(ErrorString* errorString,
   resultObject->setArray("matchedCSSRules",
                          buildArrayForRuleList(matchedRules.get()));
 
-  resultObject->setObject("styleAttributes",
-                          buildObjectForAttributeStyles(element));
+  resultObject->setArray("styleAttributes",
+                         buildArrayForAttributeStyles(element));
 
   RefPtr<InspectorArray> pseudoElements = InspectorArray::create();
   for (PseudoId pseudoId = FIRST_PUBLIC_PSEUDOID;
@@ -598,22 +598,25 @@ PassRefPtr<InspectorArray> InspectorCSSAgent::buildArrayForRuleList(
   return result.release();
 }
 
-PassRefPtr<InspectorObject> InspectorCSSAgent::buildObjectForAttributeStyles(
+PassRefPtr<InspectorArray> InspectorCSSAgent::buildArrayForAttributeStyles(
     Element* element) {
-  RefPtr<InspectorObject> styleAttributes = InspectorObject::create();
+  RefPtr<InspectorArray> attrStyles = InspectorArray::create();
   NamedNodeMap* attributes = element->attributes();
   for (unsigned i = 0; attributes && i < attributes->length(); ++i) {
     Attribute* attribute = attributes->attributeItem(i);
     if (attribute->style()) {
+      RefPtr<InspectorObject> attrStyleObject = InspectorObject::create();
       String attributeName = attribute->localName();
       RefPtr<InspectorStyle> inspectorStyle =
           InspectorStyle::create(InspectorCSSId(), attribute->style(), 0);
-      styleAttributes->setObject(attributeName.utf8().data(),
+      attrStyleObject->setString("name", attributeName.utf8().data());
+      attrStyleObject->setObject("style",
                                  inspectorStyle->buildObjectForStyle());
+      attrStyles->pushObject(attrStyleObject.release());
     }
   }
 
-  return styleAttributes;
+  return attrStyles.release();
 }
 
 void InspectorCSSAgent::didRemoveDocument(Document* document) {
