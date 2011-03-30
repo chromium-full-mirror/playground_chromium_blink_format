@@ -56,8 +56,8 @@ class EventDispatcher {
                                  Node* relatedTarget = 0);
   static void dispatchSimulatedClick(Node*,
                                      PassRefPtr<Event> underlyingEvent,
-                                     bool sendMouseEvents = false,
-                                     bool showPressedLook = true);
+                                     bool sendMouseEvents,
+                                     bool showPressedLook);
   static void dispatchWheelEvent(Node*, PlatformWheelEvent&);
 
   bool dispatchEvent(PassRefPtr<Event>);
@@ -84,8 +84,6 @@ class EventDispatcher {
                           bool isSimulated,
                           Node* relatedTargetArg,
                           PassRefPtr<Event> underlyingEvent);
-  void dispatchSimulatedMouseEvent(const AtomicString& eventType,
-                                   PassRefPtr<Event> underlyingEvent);
 
   Vector<EventContext> m_ancestors;
   RefPtr<Node> m_node;

@@ -55,6 +55,11 @@ class MouseEvent : public MouseRelatedEvent {
                                    altKey, shiftKey, metaKey, button,
                                    relatedTarget, clipboard, isSimulated));
   }
+  static PassRefPtr<MouseEvent> createSimulated(
+      const AtomicString& eventType,
+      PassRefPtr<AbstractView>,
+      PassRefPtr<Event> underlyingEvent);
+
   virtual ~MouseEvent();
 
   void initMouseEvent(const AtomicString& type,
@@ -93,8 +98,7 @@ class MouseEvent : public MouseRelatedEvent {
   virtual bool isDragEvent() const;
   virtual int which() const;
 
- private:
-  MouseEvent();
+ protected:
   MouseEvent(const AtomicString& type,
              bool canBubble,
              bool cancelable,
@@ -113,10 +117,27 @@ class MouseEvent : public MouseRelatedEvent {
              PassRefPtr<Clipboard> clipboard,
              bool isSimulated);
 
+ private:
+  MouseEvent();
+
   unsigned short m_button;
   bool m_buttonDown;
   RefPtr<EventTarget> m_relatedTarget;
   RefPtr<Clipboard> m_clipboard;
+};
+
+class SimulatedMouseEvent : public MouseEvent {
+ public:
+  static PassRefPtr<SimulatedMouseEvent> create(
+      const AtomicString& eventType,
+      PassRefPtr<AbstractView>,
+      PassRefPtr<Event> underlyingEvent);
+  virtual ~SimulatedMouseEvent();
+
+ private:
+  SimulatedMouseEvent(const AtomicString& eventType,
+                      PassRefPtr<AbstractView>,
+                      PassRefPtr<Event> underlyingEvent);
 };
 
 }  // namespace WebCore
