@@ -39,7 +39,7 @@ PassRefPtr<SVGTitleElement> SVGTitleElement::create(
 void SVGTitleElement::insertedIntoDocument() {
   SVGStyledElement::insertedIntoDocument();
   if (firstChild())
-    document()->setTitle(textContent(), this);
+    document()->setTitleElement(textContent(), this);
 }
 
 void SVGTitleElement::removedFromDocument() {
@@ -54,7 +54,7 @@ void SVGTitleElement::childrenChanged(bool changedByParser,
   SVGElement::childrenChanged(changedByParser, beforeChange, afterChange,
                               childCountDelta);
   if (inDocument())
-    document()->setTitle(textContent(), this);
+    document()->setTitleElement(textContent(), this);
 }
 
 AttributeToPropertyTypeMap& SVGTitleElement::attributeToPropertyTypeMap() {
