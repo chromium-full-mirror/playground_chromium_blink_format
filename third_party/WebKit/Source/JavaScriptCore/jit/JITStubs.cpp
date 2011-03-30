@@ -1649,6 +1649,8 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_id_self_fail) {
 }
 
 static PolymorphicAccessStructureList* getPolymorphicAccessStructureListSlot(
+    JSGlobalData& globalData,
+    ScriptExecutable* owner,
     StructureStubInfo* stubInfo,
     int& listIndex) {
   PolymorphicAccessStructureList* prototypeStructureList = 0;
@@ -1664,7 +1666,8 @@ static PolymorphicAccessStructureList* getPolymorphicAccessStructureListSlot(
       break;
     case access_get_by_id_chain:
       prototypeStructureList = new PolymorphicAccessStructureList(
-          stubInfo->stubRoutine, stubInfo->u.getByIdChain.baseObjectStructure,
+          globalData, owner, stubInfo->stubRoutine,
+          stubInfo->u.getByIdChain.baseObjectStructure,
           stubInfo->u.getByIdChain.chain);
       stubInfo->stubRoutine = CodeLocationLabel();
       stubInfo->initGetByIdProtoList(prototypeStructureList, 2);
@@ -1762,7 +1765,9 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_id_proto_list) {
 
     int listIndex;
     PolymorphicAccessStructureList* prototypeStructureList =
-        getPolymorphicAccessStructureListSlot(stubInfo, listIndex);
+        getPolymorphicAccessStructureListSlot(callFrame->globalData(),
+                                              codeBlock->ownerExecutable(),
+                                              stubInfo, listIndex);
     if (listIndex < POLYMORPHIC_LIST_CACHE_SIZE) {
       JIT::compileGetByIdProtoList(
           callFrame->scopeChain()->globalData, callFrame, codeBlock, stubInfo,
@@ -1779,7 +1784,9 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_id_proto_list) {
     ASSERT(!baseValue.asCell()->structure()->isDictionary());
     int listIndex;
     PolymorphicAccessStructureList* prototypeStructureList =
-        getPolymorphicAccessStructureListSlot(stubInfo, listIndex);
+        getPolymorphicAccessStructureListSlot(callFrame->globalData(),
+                                              codeBlock->ownerExecutable(),
+                                              stubInfo, listIndex);
 
     if (listIndex < POLYMORPHIC_LIST_CACHE_SIZE) {
       StructureChain* protoChain = structure->prototypeChain(callFrame);

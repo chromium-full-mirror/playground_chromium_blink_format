@@ -32,7 +32,9 @@
 
 namespace JSC {
 
-StructureChain::StructureChain(Structure* head) {
+StructureChain::StructureChain(NonNullPassRefPtr<Structure> structure,
+                               Structure* head)
+    : JSCell(structure.releaseRef()) {
   size_t size = 0;
   for (Structure* current = head; current;
        current = current->storedPrototype().isNull()
