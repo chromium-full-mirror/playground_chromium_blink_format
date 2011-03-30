@@ -618,7 +618,7 @@ void InspectorInstrumentation::domContentLoadedEventFiredImpl(
       url != documentLoader->requestURL())
     return;
 
-  inspectorAgent->domContentLoadedEventFired(documentLoader, url);
+  inspectorAgent->domContentLoadedEventFired();
 
   if (InspectorDOMAgent* domAgent =
           inspectorAgent->instrumentingAgents()->inspectorDOMAgent())
@@ -716,7 +716,7 @@ void InspectorInstrumentation::didCommitLoadImpl(Page* page,
   if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
     pageAgent->inspectedURLChanged(loader->url().string());
 
-  inspectorAgent->didCommitLoad(loader);
+  inspectorAgent->didCommitLoad();
 }
 
 InspectorInstrumentationCookie InspectorInstrumentation::willWriteHTMLImpl(
