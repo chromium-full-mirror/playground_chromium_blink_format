@@ -110,6 +110,11 @@ typedef struct WKContextHistoryClient WKContextHistoryClient;
 typedef void (*WKContextDownloadDidStartCallback)(WKContextRef context,
                                                   WKDownloadRef download,
                                                   const void* clientInfo);
+typedef void (*WKContextDownloadDidReceiveAuthenticationChallengeCallback)(
+    WKContextRef context,
+    WKDownloadRef download,
+    WKAuthenticationChallengeRef authenticationChallenge,
+    const void* clientInfo);
 typedef void (*WKContextDownloadDidReceiveResponseCallback)(
     WKContextRef context,
     WKDownloadRef download,
@@ -155,6 +160,8 @@ struct WKContextDownloadClient {
   int version;
   const void* clientInfo;
   WKContextDownloadDidStartCallback didStart;
+  WKContextDownloadDidReceiveAuthenticationChallengeCallback
+      didReceiveAuthenticationChallenge;
   WKContextDownloadDidReceiveResponseCallback didReceiveResponse;
   WKContextDownloadDidReceiveDataCallback didReceiveData;
   WKContextDownloadShouldDecodeSourceDataOfMIMETypeCallback

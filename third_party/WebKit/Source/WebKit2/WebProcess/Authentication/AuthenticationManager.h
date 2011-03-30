@@ -41,6 +41,7 @@ class Credential;
 
 namespace WebKit {
 
+class Download;
 class WebFrame;
 
 class AuthenticationManager {
@@ -55,6 +56,9 @@ class AuthenticationManager {
 
   void didReceiveAuthenticationChallenge(
       WebFrame*,
+      const WebCore::AuthenticationChallenge&);
+  void didReceiveAuthenticationChallenge(
+      Download*,
       const WebCore::AuthenticationChallenge&);
 
   void useCredentialForChallenge(uint64_t challengeID,

@@ -37,12 +37,16 @@ class ResourceResponse;
 
 namespace WebKit {
 
+class AuthenticationChallengeProxy;
 class DownloadProxy;
 class WebContext;
 
 class WebDownloadClient : public APIClient<WKContextDownloadClient> {
  public:
   void didStart(WebContext*, DownloadProxy*);
+  void didReceiveAuthenticationChallenge(WebContext*,
+                                         DownloadProxy*,
+                                         AuthenticationChallengeProxy*);
   void didReceiveResponse(WebContext*,
                           DownloadProxy*,
                           const WebCore::ResourceResponse&);
