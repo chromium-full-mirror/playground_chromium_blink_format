@@ -198,6 +198,7 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::setMockGeolocationPosition);
   bindMethod("addMockSpeechInputResult",
              &LayoutTestController::addMockSpeechInputResult);
+  bindMethod("setPluginsEnabled", &LayoutTestController::setPluginsEnabled);
   bindMethod("setPopupBlockingEnabled",
              &LayoutTestController::setPopupBlockingEnabled);
   bindMethod("setPOSIXLocale", &LayoutTestController::setPOSIXLocale);
@@ -1881,4 +1882,13 @@ void LayoutTestController::observeStorageTrackerNotifications(
 void LayoutTestController::syncLocalStorage(const CppArgumentList&,
                                             CppVariant*) {
   // Not Implemented
+}
+
+void LayoutTestController::setPluginsEnabled(const CppArgumentList& arguments,
+                                             CppVariant* result) {
+  if (arguments.size() > 0 && arguments[0].isBool()) {
+    m_shell->preferences()->pluginsEnabled = arguments[0].toBoolean();
+    m_shell->applyPreferences();
+  }
+  result->setNull();
 }
