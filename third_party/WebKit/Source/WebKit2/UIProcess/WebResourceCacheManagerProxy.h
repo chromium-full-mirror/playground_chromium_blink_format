@@ -42,6 +42,7 @@ namespace WebKit {
 
 struct SecurityOriginData;
 class WebContext;
+class WebProcessProxy;
 class WebSecurityOrigin;
 
 typedef GenericCallback<WKArrayRef> ArrayCallback;
@@ -63,6 +64,8 @@ class WebResourceCacheManagerProxy : public APIObject {
   void didReceiveWebResourceCacheManagerProxyMessage(CoreIPC::Connection*,
                                                      CoreIPC::MessageID,
                                                      CoreIPC::ArgumentDecoder*);
+
+  bool shouldTerminate(WebProcessProxy*) const;
 
  private:
   explicit WebResourceCacheManagerProxy(WebContext*);

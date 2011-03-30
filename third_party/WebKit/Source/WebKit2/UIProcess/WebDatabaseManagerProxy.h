@@ -43,6 +43,7 @@ class MessageID;
 namespace WebKit {
 
 class WebContext;
+class WebProcessProxy;
 class WebSecurityOrigin;
 
 typedef GenericCallback<WKArrayRef> ArrayCallback;
@@ -79,6 +80,8 @@ class WebDatabaseManagerProxy : public APIObject {
   void didReceiveWebDatabaseManagerProxyMessage(CoreIPC::Connection*,
                                                 CoreIPC::MessageID,
                                                 CoreIPC::ArgumentDecoder*);
+
+  bool shouldTerminate(WebProcessProxy*) const;
 
  private:
   explicit WebDatabaseManagerProxy(WebContext*);

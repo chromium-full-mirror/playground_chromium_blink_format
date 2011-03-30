@@ -43,6 +43,7 @@ class MessageID;
 namespace WebKit {
 
 class WebContext;
+class WebProcessProxy;
 
 typedef GenericCallback<WKArrayRef> ArrayCallback;
 typedef GenericCallback<WKHTTPCookieAcceptPolicy, HTTPCookieAcceptPolicy>
@@ -73,6 +74,8 @@ class WebCookieManagerProxy : public APIObject {
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
+
+  bool shouldTerminate(WebProcessProxy*) const;
 
  private:
   WebCookieManagerProxy(WebContext*);

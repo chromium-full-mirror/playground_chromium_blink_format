@@ -43,6 +43,7 @@ class MessageID;
 namespace WebKit {
 
 class WebContext;
+class WebProcessProxy;
 
 typedef GenericCallback<WKArrayRef> ArrayCallback;
 
@@ -63,6 +64,8 @@ class WebMediaCacheManagerProxy : public APIObject {
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
+
+  bool shouldTerminate(WebProcessProxy*) const;
 
  private:
   WebMediaCacheManagerProxy(WebContext*);

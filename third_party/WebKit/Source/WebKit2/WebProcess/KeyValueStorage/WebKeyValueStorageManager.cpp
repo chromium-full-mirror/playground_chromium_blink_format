@@ -77,6 +77,7 @@ void WebKeyValueStorageManager::getKeyValueStorageOrigins(uint64_t callbackID) {
       Messages::WebKeyValueStorageManagerProxy::DidGetKeyValueStorageOrigins(
           identifiers, callbackID),
       0);
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebKeyValueStorageManager::deleteEntriesForOrigin(
@@ -87,10 +88,12 @@ void WebKeyValueStorageManager::deleteEntriesForOrigin(
     return;
 
   StorageTracker::tracker().deleteOrigin(origin.get());
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebKeyValueStorageManager::deleteAllEntries() {
   StorageTracker::tracker().deleteAllOrigins();
+  WebProcess::shared().terminateIfPossible();
 }
 
 }  // namespace WebKit

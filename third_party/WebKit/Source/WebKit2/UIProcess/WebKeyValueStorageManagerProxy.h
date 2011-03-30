@@ -44,6 +44,7 @@ namespace WebKit {
 
 struct SecurityOriginData;
 class WebContext;
+class WebProcessProxy;
 class WebSecurityOrigin;
 
 typedef GenericCallback<WKArrayRef> ArrayCallback;
@@ -65,6 +66,8 @@ class WebKeyValueStorageManagerProxy : public APIObject {
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
+
+  bool shouldTerminate(WebProcessProxy*) const;
 
  private:
   WebKeyValueStorageManagerProxy(WebContext*);

@@ -93,6 +93,7 @@ void WebResourceCacheManager::getCacheOrigins(uint64_t callbackID) const {
       Messages::WebResourceCacheManagerProxy::DidGetCacheOrigins(identifiers,
                                                                  callbackID),
       0);
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebResourceCacheManager::clearCacheForOrigin(
@@ -112,10 +113,12 @@ void WebResourceCacheManager::clearCacheForOrigin(
 
   clearCFURLCacheForHostNames(hostArray.get());
 #endif
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebResourceCacheManager::clearCacheForAllOrigins() const {
   WebProcess::shared().clearResourceCaches();
+  WebProcess::shared().terminateIfPossible();
 }
 
 }  // namespace WebKit

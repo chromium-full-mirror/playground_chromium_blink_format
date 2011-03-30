@@ -62,18 +62,22 @@ void WebCookieManager::getHostnamesWithCookies(uint64_t callbackID) {
       Messages::WebCookieManagerProxy::DidGetHostnamesWithCookies(hostnameList,
                                                                   callbackID),
       0);
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebCookieManager::deleteCookiesForHostname(const String& hostname) {
   WebCore::deleteCookiesForHostname(hostname);
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebCookieManager::deleteAllCookies() {
   WebCore::deleteAllCookies();
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebCookieManager::startObservingCookieChanges() {
   WebCore::startObservingCookieChanges();
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebCookieManager::stopObservingCookieChanges() {
@@ -88,6 +92,7 @@ void WebCookieManager::dispatchCookiesDidChange() {
 void WebCookieManager::setHTTPCookieAcceptPolicy(
     HTTPCookieAcceptPolicy policy) {
   platformSetHTTPCookieAcceptPolicy(policy);
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebCookieManager::getHTTPCookieAcceptPolicy(uint64_t callbackID) {
@@ -95,6 +100,7 @@ void WebCookieManager::getHTTPCookieAcceptPolicy(uint64_t callbackID) {
       Messages::WebCookieManagerProxy::DidGetHTTPCookieAcceptPolicy(
           platformGetHTTPCookieAcceptPolicy(), callbackID),
       0);
+  WebProcess::shared().terminateIfPossible();
 }
 
 }  // namespace WebKit

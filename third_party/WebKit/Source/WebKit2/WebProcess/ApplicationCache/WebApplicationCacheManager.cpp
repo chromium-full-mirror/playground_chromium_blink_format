@@ -83,6 +83,7 @@ void WebApplicationCacheManager::getApplicationCacheOrigins(
       Messages::WebApplicationCacheManagerProxy::DidGetApplicationCacheOrigins(
           identifiers, callbackID),
       0);
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebApplicationCacheManager::deleteEntriesForOrigin(
@@ -95,12 +96,14 @@ void WebApplicationCacheManager::deleteEntriesForOrigin(
 
   ApplicationCache::deleteCacheForOrigin(origin.get());
 #endif
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebApplicationCacheManager::deleteAllEntries() {
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
   cacheStorage().deleteAllEntries();
 #endif
+  WebProcess::shared().terminateIfPossible();
 }
 
 }  // namespace WebKit

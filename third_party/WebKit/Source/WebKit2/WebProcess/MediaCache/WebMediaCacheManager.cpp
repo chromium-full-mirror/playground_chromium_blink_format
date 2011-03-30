@@ -61,18 +61,21 @@ void WebMediaCacheManager::getHostnamesWithMediaCache(uint64_t callbackID) {
       Messages::WebMediaCacheManagerProxy::DidGetHostnamesWithMediaCache(
           mediaCacheHostnames, callbackID),
       0);
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebMediaCacheManager::clearCacheForHostname(const String& hostname) {
 #if ENABLE(VIDEO)
   HTMLMediaElement::clearMediaCacheForSite(hostname);
 #endif
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebMediaCacheManager::clearCacheForAllHostnames() {
 #if ENABLE(VIDEO)
   HTMLMediaElement::clearMediaCache();
 #endif
+  WebProcess::shared().terminateIfPossible();
 }
 
 }  // namespace WebKit

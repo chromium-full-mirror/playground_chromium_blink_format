@@ -111,6 +111,7 @@ void WebDatabaseManager::getDatabasesByOrigin(uint64_t callbackID) const {
       Messages::WebDatabaseManagerProxy::DidGetDatabasesByOrigin(
           originAndDatabasesVector, callbackID),
       0);
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebDatabaseManager::getDatabaseOrigins(uint64_t callbackID) const {
@@ -126,6 +127,7 @@ void WebDatabaseManager::getDatabaseOrigins(uint64_t callbackID) const {
       Messages::WebDatabaseManagerProxy::DidGetDatabaseOrigins(identifiers,
                                                                callbackID),
       0);
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebDatabaseManager::deleteDatabaseWithNameForOrigin(
@@ -137,6 +139,7 @@ void WebDatabaseManager::deleteDatabaseWithNameForOrigin(
     return;
 
   DatabaseTracker::tracker().deleteDatabase(origin.get(), databaseIdentifier);
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebDatabaseManager::deleteDatabasesForOrigin(
@@ -147,10 +150,12 @@ void WebDatabaseManager::deleteDatabasesForOrigin(
     return;
 
   DatabaseTracker::tracker().deleteOrigin(origin.get());
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebDatabaseManager::deleteAllDatabases() const {
   DatabaseTracker::tracker().deleteAllDatabases();
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebDatabaseManager::setQuotaForOrigin(const String& originIdentifier,
@@ -166,6 +171,7 @@ void WebDatabaseManager::setQuotaForOrigin(const String& originIdentifier,
     return;
 
   DatabaseTracker::tracker().setQuota(origin.get(), quota);
+  WebProcess::shared().terminateIfPossible();
 }
 
 void WebDatabaseManager::dispatchDidModifyOrigin(SecurityOrigin* origin) {
