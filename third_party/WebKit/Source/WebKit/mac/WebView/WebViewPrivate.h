@@ -552,6 +552,10 @@ backforward list.
 - (void)_setPostsAcceleratedCompositingNotifications:(BOOL)flag;
 - (BOOL)_isUsingAcceleratedCompositing;
 
+// For DumpRenderTree
+- (BOOL)interactiveFormValidationEnabled;
+- (void)setInteractiveFormValidationEnabled:(BOOL)enabled;
+
 // Returns YES if NSView -displayRectIgnoringOpacity:inContext: will produce a
 // faithful representation of the content.
 - (BOOL)_isSoftwareRenderable;
