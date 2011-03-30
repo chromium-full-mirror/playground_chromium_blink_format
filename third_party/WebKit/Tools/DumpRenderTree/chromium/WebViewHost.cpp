@@ -1127,6 +1127,11 @@ WebViewHost::~WebViewHost() {
     webkit_support::QuitMessageLoop();
 }
 
+void WebViewHost::setWebWidget(WebKit::WebWidget* widget) {
+  m_webWidget = widget;
+  webView()->setSpellCheckClient(this);
+}
+
 WebView* WebViewHost::webView() const {
   ASSERT(m_webWidget);
   // DRT does not support popup widgets. So m_webWidget is always a WebView.
