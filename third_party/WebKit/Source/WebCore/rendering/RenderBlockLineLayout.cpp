@@ -282,12 +282,14 @@ InlineFlowBox* RenderBlock::createLineBoxes(RenderObject* obj,
   return result;
 }
 
-RootInlineBox* RenderBlock::constructLine(unsigned runCount,
-                                          BidiRun* firstRun,
-                                          BidiRun* lastRun,
-                                          bool firstLine,
-                                          bool lastLine,
-                                          RenderObject* endObject) {
+RootInlineBox* RenderBlock::constructLine(
+    unsigned runCount,
+    BidiRun* firstRun,
+    BidiRun* lastRun,
+    bool firstLine,
+    bool lastLine,
+    RenderObject* endObject,
+    RenderObject* logicallyLastRunRenderer) {
   ASSERT(firstRun);
 
   bool rootHasSelectedChildren = false;
@@ -350,7 +352,8 @@ RootInlineBox* RenderBlock::constructLine(unsigned runCount,
   // paint borders/margins/padding.  This knowledge will ultimately be used when
   // we determine the horizontal positions and widths of all the inline boxes on
   // the line.
-  lastLineBox()->determineSpacingForFlowBoxes(lastLine, endObject);
+  lastLineBox()->determineSpacingForFlowBoxes(lastLine, endObject,
+                                              logicallyLastRunRenderer);
 
   // Now mark the line boxes as being constructed.
   lastLineBox()->setConstructed();
@@ -747,6 +750,26 @@ static void setStaticPositions(RenderBlock* block, RenderBox* child) {
   child->layer()->setStaticBlockPosition(blockHeight);
 }
 
+static bool reachedEndOfTextRenderer(InlineBidiResolver& resolver) {
+  BidiRun* run = resolver.logicallyLastRun();
+  if (!run)
+    return true;
+  unsigned int pos = run->stop();
+  RenderObject* r = run->m_object;
+  if (!r->isText())
+    return false;
+  RenderText* renderText = toRenderText(r);
+  if (pos >= renderText->textLength())
+    return true;
+
+  while (isASCIISpace(renderText->characters()[pos])) {
+    pos++;
+    if (pos >= renderText->textLength())
+      return true;
+  }
+  return false;
+}
+
 void RenderBlock::layoutInlineChildren(bool relayoutChildren,
                                        int& repaintLogicalTop,
                                        int& repaintLogicalBottom) {
@@ -1024,9 +1047,13 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
         if (resolver.runCount()) {
           if (hyphenated)
             resolver.logicallyLastRun()->m_hasHyphen = true;
+          bool lastLine = end.m_obj && end.m_obj->isText()
+                              ? reachedEndOfTextRenderer(resolver)
+                              : !end.m_obj;
           lineBox = constructLine(resolver.runCount(), resolver.firstRun(),
-                                  resolver.lastRun(), firstLine, !end.m_obj,
-                                  end.m_obj && !end.m_pos ? end.m_obj : 0);
+                                  resolver.lastRun(), firstLine, lastLine,
+                                  end.m_obj && !end.m_pos ? end.m_obj : 0,
+                                  resolver.logicallyLastRun()->m_object);
           if (lineBox) {
             lineBox->setEndsWithBreak(previousLineBrokeCleanly);
 

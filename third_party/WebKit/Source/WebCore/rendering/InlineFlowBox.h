@@ -205,7 +205,9 @@ class InlineFlowBox : public InlineBox {
   }
 
   // Helper functions used during line construction and placement.
-  void determineSpacingForFlowBoxes(bool lastLine, RenderObject* endObject);
+  void determineSpacingForFlowBoxes(bool lastLine,
+                                    RenderObject* endObject,
+                                    RenderObject* logicallyLastRunRenderer);
   int getFlowSpacingLogicalWidth();
   bool onEndChain(RenderObject* endObject);
   float placeBoxesInInlineDirection(float logicalLeft,
