@@ -34,9 +34,12 @@ using namespace WebCore;
 
 namespace WebKit {
 
+ShareableBitmap::Handle::Handle() : m_flags(0) {}
+
 void ShareableBitmap::Handle::encode(CoreIPC::ArgumentEncoder* encoder) const {
   encoder->encode(m_handle);
   encoder->encode(m_size);
+  encoder->encode(m_flags);
 }
 
 bool ShareableBitmap::Handle::decode(CoreIPC::ArgumentDecoder* decoder,
@@ -45,40 +48,44 @@ bool ShareableBitmap::Handle::decode(CoreIPC::ArgumentDecoder* decoder,
     return false;
   if (!decoder->decode(handle.m_size))
     return false;
+  if (!decoder->decode(handle.m_flags))
+    return false;
   return true;
 }
 
-PassRefPtr<ShareableBitmap> ShareableBitmap::create(
-    const WebCore::IntSize& size) {
+PassRefPtr<ShareableBitmap> ShareableBitmap::create(const IntSize& size,
+                                                    Flags flags) {
   size_t numBytes = numBytesForSize(size);
 
   void* data = 0;
   if (!tryFastMalloc(numBytes).getValue(data))
     return 0;
 
-  return adoptRef(new ShareableBitmap(size, data));
+  return adoptRef(new ShareableBitmap(size, flags, data));
 }
 
 PassRefPtr<ShareableBitmap> ShareableBitmap::createShareable(
-    const IntSize& size) {
+    const IntSize& size,
+    Flags flags) {
   size_t numBytes = numBytesForSize(size);
 
   RefPtr<SharedMemory> sharedMemory = SharedMemory::create(numBytes);
   if (!sharedMemory)
     return 0;
 
-  return adoptRef(new ShareableBitmap(size, sharedMemory));
+  return adoptRef(new ShareableBitmap(size, flags, sharedMemory));
 }
 
 PassRefPtr<ShareableBitmap> ShareableBitmap::create(
-    const WebCore::IntSize& size,
+    const IntSize& size,
+    Flags flags,
     PassRefPtr<SharedMemory> sharedMemory) {
   ASSERT(sharedMemory);
 
   size_t numBytes = numBytesForSize(size);
   ASSERT_UNUSED(numBytes, sharedMemory->size() >= numBytes);
 
-  return adoptRef(new ShareableBitmap(size, sharedMemory));
+  return adoptRef(new ShareableBitmap(size, flags, sharedMemory));
 }
 
 PassRefPtr<ShareableBitmap> ShareableBitmap::create(const Handle& handle) {
@@ -88,7 +95,7 @@ PassRefPtr<ShareableBitmap> ShareableBitmap::create(const Handle& handle) {
   if (!sharedMemory)
     return 0;
 
-  return create(handle.m_size, sharedMemory.release());
+  return create(handle.m_size, handle.m_flags, sharedMemory.release());
 }
 
 bool ShareableBitmap::createHandle(Handle& handle) {
@@ -97,15 +104,17 @@ bool ShareableBitmap::createHandle(Handle& handle) {
   if (!m_sharedMemory->createHandle(handle.m_handle, SharedMemory::ReadWrite))
     return false;
   handle.m_size = m_size;
+  handle.m_flags = m_flags;
   return true;
 }
 
-ShareableBitmap::ShareableBitmap(const IntSize& size, void* data)
-    : m_size(size), m_data(data) {}
+ShareableBitmap::ShareableBitmap(const IntSize& size, Flags flags, void* data)
+    : m_size(size), m_flags(flags), m_data(data) {}
 
 ShareableBitmap::ShareableBitmap(const IntSize& size,
+                                 Flags flags,
                                  PassRefPtr<SharedMemory> sharedMemory)
-    : m_size(size), m_sharedMemory(sharedMemory), m_data(0) {}
+    : m_size(size), m_flags(flags), m_sharedMemory(sharedMemory), m_data(0) {}
 
 ShareableBitmap::~ShareableBitmap() {
   if (!isBackedBySharedMemory())

@@ -172,7 +172,8 @@ bool FindController::updateFindIndicator(Frame* selectedFrame,
 
   // Create a backing store and paint the find indicator text into it.
   RefPtr<ShareableBitmap> findIndicatorTextBackingStore =
-      ShareableBitmap::createShareable(selectionRect.size());
+      ShareableBitmap::createShareable(selectionRect.size(),
+                                       ShareableBitmap::SupportsAlpha);
   if (!findIndicatorTextBackingStore)
     return false;
 

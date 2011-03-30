@@ -88,10 +88,10 @@ void WebPopupMenu::setUpPlatformData(const WebCore::IntRect& pageCoordinates,
           popupWidth);
 
   IntSize backingStoreSize(backingStoreWidth, (itemCount * data.m_itemHeight));
-  data.m_notSelectedBackingStore =
-      ShareableBitmap::createShareable(backingStoreSize);
-  data.m_selectedBackingStore =
-      ShareableBitmap::createShareable(backingStoreSize);
+  data.m_notSelectedBackingStore = ShareableBitmap::createShareable(
+      backingStoreSize, ShareableBitmap::SupportsAlpha);
+  data.m_selectedBackingStore = ShareableBitmap::createShareable(
+      backingStoreSize, ShareableBitmap::SupportsAlpha);
 
   OwnPtr<GraphicsContext> notSelectedBackingStoreContext =
       data.m_notSelectedBackingStore->createGraphicsContext();

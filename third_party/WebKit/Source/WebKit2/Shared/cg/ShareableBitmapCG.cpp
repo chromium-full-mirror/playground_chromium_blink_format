@@ -34,6 +34,16 @@ using namespace WebCore;
 
 namespace WebKit {
 
+static CGBitmapInfo bitmapInfo(ShareableBitmap::Flags flags) {
+  CGBitmapInfo info = kCGBitmapByteOrder32Host;
+  if (flags & ShareableBitmap::SupportsAlpha)
+    info |= kCGImageAlphaPremultipliedFirst;
+  else
+    info |= kCGImageAlphaNoneSkipFirst;
+
+  return info;
+}
+
 PassOwnPtr<GraphicsContext> ShareableBitmap::createGraphicsContext() {
   RetainPtr<CGColorSpaceRef> colorSpace(AdoptCF, CGColorSpaceCreateDeviceRGB());
 
@@ -41,8 +51,7 @@ PassOwnPtr<GraphicsContext> ShareableBitmap::createGraphicsContext() {
   RetainPtr<CGContextRef> bitmapContext(
       AdoptCF, CGBitmapContextCreateWithData(
                    data(), m_size.width(), m_size.height(), 8,
-                   m_size.width() * 4, colorSpace.get(),
-                   kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Host,
+                   m_size.width() * 4, colorSpace.get(), bitmapInfo(m_flags),
                    releaseBitmapContextData, this));
 
   // We want the origin to be in the top left corner so we flip the backing
@@ -77,9 +86,8 @@ RetainPtr<CGImageRef> ShareableBitmap::makeCGImage() {
   RetainPtr<CGImageRef> image(
       AdoptCF,
       CGImageCreate(m_size.width(), m_size.height(), 8, 32, m_size.width() * 4,
-                    colorSpace.get(),
-                    kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Host,
-                    dataProvider.get(), 0, false, kCGRenderingIntentDefault));
+                    colorSpace.get(), bitmapInfo(m_flags), dataProvider.get(),
+                    0, false, kCGRenderingIntentDefault));
   return image;
 }
 
