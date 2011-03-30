@@ -179,7 +179,7 @@ enum EClear { CNONE = 0, CLEFT = 1, CRIGHT = 2, CBOTH = 3 };
 
 enum ETableLayout { TAUTO, TFIXED };
 
-enum EUnicodeBidi { UBNormal, Embed, Override, Isolate, PlainText };
+enum EUnicodeBidi { UBNormal, Embed, Override, Isolate };
 
 // CSS Text Layout Module Level 3: Vertical writing support
 enum WritingMode {
