@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2008 Apple Inc. All rights reserved.
- * Copyright (C) 2010 Google Inc. All rights reserved.
+ * Copyright (C) 2010-2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -50,23 +50,14 @@ class JSGlobalObject;
 }
 namespace WebCore {
 
-class Frame;
-class FrameView;
-class Page;
-class PageGroup;
 class ScriptDebugListener;
 class JavaScriptCallFrame;
 
-class ScriptDebugServer : JSC::Debugger {
+class ScriptDebugServer : protected JSC::Debugger {
   WTF_MAKE_NONCOPYABLE(ScriptDebugServer);
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  static ScriptDebugServer& shared();
-
-  void addListener(ScriptDebugListener*, Page*);
-  void removeListener(ScriptDebugListener*, Page*);
-
   String setBreakpoint(const String& sourceID,
                        const ScriptBreakpoint&,
                        int* actualLineNumber,
@@ -99,11 +90,11 @@ class ScriptDebugServer : JSC::Debugger {
                         String& newSourceOrErrorMessage);
 
   void recompileAllJSFunctionsSoon();
-  void recompileAllJSFunctions(Timer<ScriptDebugServer>* = 0);
+  virtual void recompileAllJSFunctions(Timer<ScriptDebugServer>* = 0) = 0;
 
   JavaScriptCallFrame* currentCallFrame();
 
- private:
+ protected:
   typedef HashSet<ScriptDebugListener*> ListenerSet;
   typedef void (ScriptDebugServer::*JavaScriptExecutionCallback)(
       ScriptDebugListener*);
@@ -111,15 +102,14 @@ class ScriptDebugServer : JSC::Debugger {
   ScriptDebugServer();
   ~ScriptDebugServer();
 
-  bool hasBreakpoint(intptr_t sourceID, const TextPosition0& position) const;
-  bool hasListenersInterestedInPage(Page*);
+  virtual ListenerSet* getListenersForGlobalObject(JSC::JSGlobalObject*) = 0;
+  virtual void didPause(JSC::JSGlobalObject*) = 0;
+  virtual void didContinue(JSC::JSGlobalObject*) = 0;
 
-  void setJavaScriptPaused(const PageGroup&, bool paused);
-  void setJavaScriptPaused(Page*, bool paused);
-  void setJavaScriptPaused(Frame*, bool paused);
-  void setJavaScriptPaused(FrameView*, bool paused);
+  bool hasBreakpoint(intptr_t sourceID, const TextPosition0&) const;
 
-  void dispatchFunctionToListeners(JavaScriptExecutionCallback, Page*);
+  void dispatchFunctionToListeners(JavaScriptExecutionCallback,
+                                   JSC::JSGlobalObject*);
   void dispatchFunctionToListeners(const ListenerSet& listeners,
                                    JavaScriptExecutionCallback callback);
   void dispatchDidPause(ScriptDebugListener*);
@@ -138,7 +128,7 @@ class ScriptDebugServer : JSC::Debugger {
   void updateCallFrameAndPauseIfNeeded(const JSC::DebuggerCallFrame&,
                                        intptr_t sourceID,
                                        int lineNumber);
-  void pauseIfNeeded(Page*);
+  void pauseIfNeeded(JSC::JSGlobalObject* dynamicGlobalObject);
 
   virtual void detach(JSC::JSGlobalObject*);
 
@@ -169,9 +159,6 @@ class ScriptDebugServer : JSC::Debugger {
                                   intptr_t sourceID,
                                   int lineno);
 
-  void didAddListener(Page*);
-  void didRemoveListener(Page*);
-
   typedef HashMap<Page*, ListenerSet*> PageListenersMap;
   typedef HashMap<long, ScriptBreakpoint> LineToBreakpointMap;
   typedef HashMap<intptr_t, LineToBreakpointMap> SourceIdToBreakpointsMap;
@@ -181,7 +168,6 @@ class ScriptDebugServer : JSC::Debugger {
   PauseOnExceptionsState m_pauseOnExceptionsState;
   bool m_pauseOnNextStatement;
   bool m_paused;
-  Page* m_pausedPage;
   bool m_doneProcessingDebuggerEvents;
   bool m_breakpointsActivated;
   JavaScriptCallFrame* m_pauseOnCallFrame;
