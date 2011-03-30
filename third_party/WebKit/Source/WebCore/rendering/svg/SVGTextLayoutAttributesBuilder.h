@@ -68,6 +68,7 @@ class SVGTextLayoutAttributesBuilder {
                          UChar& lastCharacter);
   void buildOutermostLayoutScope(RenderSVGText*, unsigned textLength);
   void propagateLayoutAttributes(RenderObject*,
+                                 Vector<SVGTextLayoutAttributes>& allAttributes,
                                  unsigned& atCharacter,
                                  UChar& lastCharacter) const;
 

@@ -51,9 +51,12 @@ void SVGTextLayoutAttributesBuilder::buildLayoutAttributesForTextSubtree(
   buildOutermostLayoutScope(textRoot, atCharacter);
 
   // Propagate layout attributes to each RenderSVGInlineText object.
+  Vector<SVGTextLayoutAttributes>& allAttributes = textRoot->layoutAttributes();
+  allAttributes.clear();
   atCharacter = 0;
   lastCharacter = '\0';
-  propagateLayoutAttributes(textRoot, atCharacter, lastCharacter);
+  propagateLayoutAttributes(textRoot, allAttributes, atCharacter,
+                            lastCharacter);
 }
 
 static inline void extractFloatValuesFromSVGLengthList(
@@ -204,6 +207,7 @@ void SVGTextLayoutAttributesBuilder::buildOutermostLayoutScope(
 
 void SVGTextLayoutAttributesBuilder::propagateLayoutAttributes(
     RenderObject* start,
+    Vector<SVGTextLayoutAttributes>& allAttributes,
     unsigned& atCharacter,
     UChar& lastCharacter) const {
   for (RenderObject* child = start->firstChild(); child;
@@ -214,7 +218,7 @@ void SVGTextLayoutAttributesBuilder::propagateLayoutAttributes(
       unsigned textLength = text->textLength();
       bool preserveWhiteSpace = shouldPreserveAllWhiteSpace(text->style());
 
-      SVGTextLayoutAttributes attributes;
+      SVGTextLayoutAttributes attributes(text);
       attributes.reserveCapacity(textLength);
 
       unsigned valueListPosition = atCharacter;
@@ -276,6 +280,7 @@ void SVGTextLayoutAttributesBuilder::propagateLayoutAttributes(
 #endif
 
       text->storeLayoutAttributes(attributes);
+      allAttributes.append(attributes);
       atCharacter = valueListPosition;
       continue;
     }
@@ -283,7 +288,7 @@ void SVGTextLayoutAttributesBuilder::propagateLayoutAttributes(
     if (!child->isSVGInline())
       continue;
 
-    propagateLayoutAttributes(child, atCharacter, lastCharacter);
+    propagateLayoutAttributes(child, allAttributes, atCharacter, lastCharacter);
   }
 }
 
