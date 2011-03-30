@@ -88,7 +88,8 @@ static inline void notifyResolverEnteredObject(InlineBidiResolver* resolver,
   EUnicodeBidi unicodeBidi = style->unicodeBidi();
   if (unicodeBidi == UBNormal)
     return;
-  resolver->embed(embedCharFromDirection(style->direction(), unicodeBidi));
+  resolver->embed(embedCharFromDirection(style->direction(), unicodeBidi),
+                  FromStyleOrDOM);
 }
 
 static inline void notifyResolverWillExitObject(InlineBidiResolver* resolver,
@@ -97,7 +98,7 @@ static inline void notifyResolverWillExitObject(InlineBidiResolver* resolver,
     return;
   if (object->style()->unicodeBidi() == UBNormal)
     return;
-  resolver->embed(WTF::Unicode::PopDirectionalFormat);
+  resolver->embed(WTF::Unicode::PopDirectionalFormat, FromStyleOrDOM);
 }
 
 // FIXME: This function is misleadingly named. It has little to do with bidi.
