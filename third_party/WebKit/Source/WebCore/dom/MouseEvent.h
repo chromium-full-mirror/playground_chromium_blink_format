@@ -60,7 +60,6 @@ class MouseEvent : public MouseRelatedEvent {
   static PassRefPtr<MouseEvent> create(const AtomicString& eventType,
                                        PassRefPtr<AbstractView>,
                                        const PlatformMouseEvent&,
-                                       const IntPoint&,
                                        int detail,
                                        PassRefPtr<Node> relatedTarget);
 

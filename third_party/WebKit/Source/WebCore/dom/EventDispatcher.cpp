@@ -151,28 +151,11 @@ void EventDispatcher::dispatchWheelEvent(Node* node,
 
   EventDispatcher dispatcher(node);
 
-  if (!dispatcher.m_view)
-    return;
-
-  IntPoint position = dispatcher.m_view->windowToContents(event.pos());
-
-  int adjustedPageX = position.x();
-  int adjustedPageY = position.y();
-  if (Frame* frame = node->document()->frame()) {
-    float pageZoom = frame->pageZoomFactor();
-    if (pageZoom != 1.0f) {
-      adjustedPageX = lroundf(position.x() / pageZoom);
-      adjustedPageY = lroundf(position.y() / pageZoom);
-    }
-  }
-
   RefPtr<WheelEvent> wheelEvent = WheelEvent::create(
       event.wheelTicksX(), event.wheelTicksY(), event.deltaX(), event.deltaY(),
       granularity(event), node->document()->defaultView(), event.globalX(),
-      event.globalY(), adjustedPageX, adjustedPageY, event.ctrlKey(),
-      event.altKey(), event.shiftKey(), event.metaKey());
-
-  wheelEvent->setAbsoluteLocation(position);
+      event.globalY(), event.x(), event.y(), event.ctrlKey(), event.altKey(),
+      event.shiftKey(), event.metaKey());
 
   if (!dispatcher.dispatchEvent(wheelEvent) || wheelEvent->defaultHandled())
     event.accept();
@@ -357,24 +340,8 @@ bool EventDispatcher::dispatchMouseEvent(Node* node,
   // relatedTarget to be silently ignored.
   RefPtr<Node> relatedTarget = pullOutOfShadow(relatedTargetArg);
 
-  IntPoint contentsPosition;
-  if (FrameView* view = node->document()->view())
-    contentsPosition = view->windowToContents(event.pos());
-
-  IntPoint adjustedPagePosition = contentsPosition;
-  if (Frame* frame = node->document()->frame()) {
-    float pageZoom = frame->pageZoomFactor();
-    if (pageZoom != 1.0f) {
-      // Adjust our pageX and pageY to account for the page zoom.
-      adjustedPagePosition.setX(lroundf(contentsPosition.x() / pageZoom));
-      adjustedPagePosition.setY(lroundf(contentsPosition.y() / pageZoom));
-    }
-  }
-
-  RefPtr<MouseEvent> mouseEvent =
-      MouseEvent::create(eventType, node->document()->defaultView(), event,
-                         adjustedPagePosition, detail, relatedTarget);
-  mouseEvent->setAbsoluteLocation(contentsPosition);
+  RefPtr<MouseEvent> mouseEvent = MouseEvent::create(
+      eventType, node->document()->defaultView(), event, detail, relatedTarget);
 
   bool swallowEvent = false;
 
@@ -393,7 +360,7 @@ bool EventDispatcher::dispatchMouseEvent(Node* node,
   if (eventType == eventNames().clickEvent && detail == 2) {
     RefPtr<Event> doubleClickEvent = MouseEvent::create(
         eventNames().dblclickEvent, node->document()->defaultView(), event,
-        adjustedPagePosition, detail, relatedTarget);
+        detail, relatedTarget);
     if (defaultHandled)
       doubleClickEvent->setDefaultHandled();
     dispatcher.dispatchEvent(doubleClickEvent);
