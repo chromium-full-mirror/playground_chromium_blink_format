@@ -36,8 +36,6 @@ class SVGFEFloodElement : public SVGFilterPrimitiveStandardAttributes {
 
   virtual void fillAttributeToPropertyTypeMap();
   virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
-  virtual bool setFilterEffectAttribute(FilterEffect*,
-                                        const QualifiedName& attrName);
   virtual PassRefPtr<FilterEffect> build(SVGFilterBuilder*, Filter*);
 };
 

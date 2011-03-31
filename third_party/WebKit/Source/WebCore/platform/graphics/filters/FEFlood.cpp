@@ -47,22 +47,16 @@ Color FEFlood::floodColor() const {
   return m_floodColor;
 }
 
-bool FEFlood::setFloodColor(const Color& color) {
-  if (m_floodColor == color)
-    return false;
+void FEFlood::setFloodColor(const Color& color) {
   m_floodColor = color;
-  return true;
 }
 
 float FEFlood::floodOpacity() const {
   return m_floodOpacity;
 }
 
-bool FEFlood::setFloodOpacity(float floodOpacity) {
-  if (m_floodOpacity == floodOpacity)
-    return false;
+void FEFlood::setFloodOpacity(float floodOpacity) {
   m_floodOpacity = floodOpacity;
-  return true;
 }
 
 void FEFlood::apply() {

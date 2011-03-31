@@ -69,11 +69,8 @@ Color FESpecularLighting::lightingColor() const {
   return m_lightingColor;
 }
 
-bool FESpecularLighting::setLightingColor(const Color& lightingColor) {
-  if (m_lightingColor == lightingColor)
-    return false;
+void FESpecularLighting::setLightingColor(const Color& lightingColor) {
   m_lightingColor = lightingColor;
-  return true;
 }
 
 float FESpecularLighting::surfaceScale() const {
