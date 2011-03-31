@@ -25,6 +25,8 @@
  */
 
 #include "config.h"
+#if PLUGIN_ARCHITECTURE(X11)
+
 #include "NetscapePlugin.h"
 
 #include "WebEvent.h"
@@ -433,3 +435,5 @@ bool NetscapePlugin::platformHandleKeyboardEvent(
 }
 
 }  // namespace WebKit
+
+#endif  // PLUGIN_ARCHITECTURE(X11)

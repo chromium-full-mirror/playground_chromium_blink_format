@@ -24,6 +24,8 @@
  */
 
 #include "config.h"
+#if PLUGIN_ARCHITECTURE(X11)
+
 #include "NetscapePluginModule.h"
 
 #include "PluginDatabase.h"
@@ -101,3 +103,5 @@ bool NetscapePluginModule::getPluginInfo(const String& pluginPath,
 void NetscapePluginModule::determineQuirks() {}
 
 }  // namespace WebKit
+
+#endif  // PLUGIN_ARCHITECTURE(X11)
