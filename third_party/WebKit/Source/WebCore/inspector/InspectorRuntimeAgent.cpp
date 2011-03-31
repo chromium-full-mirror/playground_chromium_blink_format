@@ -83,13 +83,12 @@ void InspectorRuntimeAgent::evaluateOn(ErrorString* errorString,
 void InspectorRuntimeAgent::getProperties(ErrorString* errorString,
                                           const String& objectId,
                                           bool ignoreHasOwnProperty,
-                                          bool abbreviate,
                                           RefPtr<InspectorArray>* result) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(objectId);
   if (!injectedScript.hasNoValue())
     injectedScript.getProperties(errorString, objectId, ignoreHasOwnProperty,
-                                 abbreviate, result);
+                                 result);
 }
 
 void InspectorRuntimeAgent::setPropertyValue(ErrorString* errorString,

@@ -68,7 +68,6 @@ class InspectorRuntimeAgent {
   void getProperties(ErrorString*,
                      const String& objectId,
                      bool ignoreHasOwnProperty,
-                     bool abbreviate,
                      RefPtr<InspectorArray>* result);
   void setPropertyValue(ErrorString*,
                         const String& objectId,
