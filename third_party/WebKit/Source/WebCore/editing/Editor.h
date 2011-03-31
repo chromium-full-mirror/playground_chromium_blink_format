@@ -369,6 +369,7 @@ class Editor {
   // If user confirmed a correction in the correction panel, correction has
   // non-zero length, otherwise it means that user has dismissed the panel.
   void handleCorrectionPanelResult(const String& correction);
+  void dismissCorrectionPanel(ReasonForDismissingCorrectionPanel);
 
   void pasteAsFragment(PassRefPtr<DocumentFragment>,
                        bool smartReplace,
@@ -501,7 +502,6 @@ class Editor {
   void correctionPanelTimerFired(Timer<Editor>*);
   Node* findEventTargetFromSelection() const;
   void stopCorrectionPanelTimer();
-  void dismissCorrectionPanel(ReasonForDismissingCorrectionPanel);
   String dismissCorrectionPanelSoon(ReasonForDismissingCorrectionPanel);
   void applyCorrectionPanelInfo(
       const Vector<DocumentMarker::MarkerType>& markerTypesToAdd);
