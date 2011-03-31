@@ -211,7 +211,6 @@ class WorkerFileSystemCallbacksBridge
   friend class MainThreadFileSystemCallbacks;
 
   // Methods that dispatch WebFileSystemCallbacks on the worker threads.
-  // They release a selfRef of the WorkerFileSystemCallbacksBridge.
   static void didFailOnWorkerThread(WebCore::ScriptExecutionContext*,
                                     WorkerFileSystemCallbacksBridge*,
                                     WebFileError);
@@ -230,13 +229,9 @@ class WorkerFileSystemCallbacksBridge
       const WebVector<WebFileSystemEntry>&,
       bool hasMore);
 
-  // For early-exist; this deref's selfRef and returns true if the worker is
-  // already null.
-  bool derefIfWorkerIsStopped();
-
   static void runTaskOnMainThread(
       WebCore::ScriptExecutionContext*,
-      WorkerFileSystemCallbacksBridge*,
+      PassRefPtr<WorkerFileSystemCallbacksBridge>,
       PassOwnPtr<WebCore::ScriptExecutionContext::Task>);
   static void runTaskOnWorkerThread(
       WebCore::ScriptExecutionContext*,
@@ -247,10 +242,6 @@ class WorkerFileSystemCallbacksBridge
       PassOwnPtr<WebCore::ScriptExecutionContext::Task>);
   void mayPostTaskToWorker(PassOwnPtr<WebCore::ScriptExecutionContext::Task>,
                            const String& mode);
-
-  // m_selfRef keeps a reference to itself while there's a pending callback on
-  // the main thread.
-  RefPtr<WorkerFileSystemCallbacksBridge> m_selfRef;
 
   Mutex m_mutex;
   WebWorkerBase* m_worker;
