@@ -314,6 +314,8 @@ void DOMSelection::modify(const String& alterString,
     granularity = ParagraphBoundary;
   else if (equalIgnoringCase(granularityString, "documentboundary"))
     granularity = DocumentBoundary;
+  else if (equalIgnoringCase(granularityString, "-webkit-visual-word"))
+    granularity = WebKitVisualWordGranularity;
   else
     return;
 

@@ -515,6 +515,9 @@ VisiblePosition SelectionController::modifyExtendingRight(
     case DocumentBoundary:
       // FIXME: implement all of the above?
       pos = modifyExtendingForward(granularity);
+      break;
+    case WebKitVisualWordGranularity:
+      break;
   }
   return pos;
 }
@@ -554,6 +557,8 @@ VisiblePosition SelectionController::modifyExtendingForward(
       else
         pos = endOfDocument(pos);
       break;
+    case WebKitVisualWordGranularity:
+      break;
   }
 
   return pos;
@@ -586,6 +591,10 @@ VisiblePosition SelectionController::modifyMovingRight(
     case LineBoundary:
       pos =
           rightBoundaryOfLine(startForPlatform(), directionOfEnclosingBlock());
+      break;
+    case WebKitVisualWordGranularity:
+      pos = rightWordPosition(
+          VisiblePosition(m_selection.extent(), m_selection.affinity()));
       break;
   }
   return pos;
@@ -641,6 +650,8 @@ VisiblePosition SelectionController::modifyMovingForward(
       else
         pos = endOfDocument(pos);
       break;
+    case WebKitVisualWordGranularity:
+      break;
   }
   return pos;
 }
@@ -681,6 +692,9 @@ VisiblePosition SelectionController::modifyExtendingLeft(
     case ParagraphBoundary:
     case DocumentBoundary:
       pos = modifyExtendingBackward(granularity);
+      break;
+    case WebKitVisualWordGranularity:
+      break;
   }
   return pos;
 }
@@ -729,6 +743,8 @@ VisiblePosition SelectionController::modifyExtendingBackward(
       else
         pos = startOfDocument(pos);
       break;
+    case WebKitVisualWordGranularity:
+      break;
   }
   return pos;
 }
@@ -748,6 +764,9 @@ VisiblePosition SelectionController::modifyMovingLeft(
                   .left(true);
       break;
     case WordGranularity:
+      pos = leftWordPosition(
+          VisiblePosition(m_selection.extent(), m_selection.affinity()));
+      break;
     case SentenceGranularity:
     case LineGranularity:
     case ParagraphGranularity:
@@ -759,6 +778,10 @@ VisiblePosition SelectionController::modifyMovingLeft(
       break;
     case LineBoundary:
       pos = leftBoundaryOfLine(startForPlatform(), directionOfEnclosingBlock());
+      break;
+    case WebKitVisualWordGranularity:
+      pos = leftWordPosition(
+          VisiblePosition(m_selection.extent(), m_selection.affinity()));
       break;
   }
   return pos;
@@ -806,6 +829,8 @@ VisiblePosition SelectionController::modifyMovingBackward(
         pos = startOfEditableContent(pos);
       else
         pos = startOfDocument(pos);
+      break;
+    case WebKitVisualWordGranularity:
       break;
   }
   return pos;
