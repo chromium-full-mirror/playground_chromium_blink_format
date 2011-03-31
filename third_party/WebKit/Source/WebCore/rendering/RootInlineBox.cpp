@@ -929,7 +929,7 @@ bool RootInlineBox::includesRootLineBoxFontOrLeading() const {
          (lineBoxContain & LineBoxContainFont);
 }
 
-Node* RootInlineBox::getLogicalStartBoxWithNode(InlineBox*& startBox) {
+Node* RootInlineBox::getLogicalStartBoxWithNode(InlineBox*& startBox) const {
   Vector<InlineBox*> leafBoxesInLogicalOrder;
   collectLeafBoxesInLogicalOrder(leafBoxesInLogicalOrder);
   for (size_t i = 0; i < leafBoxesInLogicalOrder.size(); ++i) {
@@ -942,7 +942,7 @@ Node* RootInlineBox::getLogicalStartBoxWithNode(InlineBox*& startBox) {
   return 0;
 }
 
-Node* RootInlineBox::getLogicalEndBoxWithNode(InlineBox*& endBox) {
+Node* RootInlineBox::getLogicalEndBoxWithNode(InlineBox*& endBox) const {
   Vector<InlineBox*> leafBoxesInLogicalOrder;
   collectLeafBoxesInLogicalOrder(leafBoxesInLogicalOrder);
   for (size_t i = leafBoxesInLogicalOrder.size(); i > 0; --i) {
