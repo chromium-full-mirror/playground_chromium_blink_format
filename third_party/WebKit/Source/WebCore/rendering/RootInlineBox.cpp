@@ -144,11 +144,13 @@ float RootInlineBox::placeEllipsisBox(bool ltr,
 
 void RootInlineBox::paintEllipsisBox(PaintInfo& paintInfo,
                                      int tx,
-                                     int ty) const {
+                                     int ty,
+                                     int lineTop,
+                                     int lineBottom) const {
   if (hasEllipsisBox() && paintInfo.shouldPaintWithinRoot(renderer()) &&
       renderer()->style()->visibility() == VISIBLE &&
       paintInfo.phase == PaintPhaseForeground)
-    ellipsisBox()->paint(paintInfo, tx, ty);
+    ellipsisBox()->paint(paintInfo, tx, ty, lineTop, lineBottom);
 }
 
 #if PLATFORM(MAC)
@@ -166,7 +168,8 @@ void RootInlineBox::addHighlightOverflow() {
   IntRect inflatedRect =
       enclosingIntRect(page->chrome()->client()->customHighlightRect(
           renderer()->node(), renderer()->style()->highlight(), rootRect));
-  setOverflowFromLogicalRects(inflatedRect, inflatedRect);
+  setOverflowFromLogicalRects(inflatedRect, inflatedRect, lineTop(),
+                              lineBottom());
 }
 
 void RootInlineBox::paintCustomHighlight(PaintInfo& paintInfo,
@@ -197,9 +200,13 @@ void RootInlineBox::paintCustomHighlight(PaintInfo& paintInfo,
 
 #endif
 
-void RootInlineBox::paint(PaintInfo& paintInfo, int tx, int ty) {
-  InlineFlowBox::paint(paintInfo, tx, ty);
-  paintEllipsisBox(paintInfo, tx, ty);
+void RootInlineBox::paint(PaintInfo& paintInfo,
+                          int tx,
+                          int ty,
+                          int lineTop,
+                          int lineBottom) {
+  InlineFlowBox::paint(paintInfo, tx, ty, lineTop, lineBottom);
+  paintEllipsisBox(paintInfo, tx, ty, lineTop, lineBottom);
 #if PLATFORM(MAC)
   RenderStyle* styleToUse = renderer()->style(m_firstLine);
   if (styleToUse->highlight() != nullAtom &&
@@ -213,14 +220,18 @@ bool RootInlineBox::nodeAtPoint(const HitTestRequest& request,
                                 int x,
                                 int y,
                                 int tx,
-                                int ty) {
+                                int ty,
+                                int lineTop,
+                                int lineBottom) {
   if (hasEllipsisBox() && visibleToHitTesting()) {
-    if (ellipsisBox()->nodeAtPoint(request, result, x, y, tx, ty)) {
+    if (ellipsisBox()->nodeAtPoint(request, result, x, y, tx, ty, lineTop,
+                                   lineBottom)) {
       renderer()->updateHitTestResult(result, IntPoint(x - tx, y - ty));
       return true;
     }
   }
-  return InlineFlowBox::nodeAtPoint(request, result, x, y, tx, ty);
+  return InlineFlowBox::nodeAtPoint(request, result, x, y, tx, ty, lineTop,
+                                    lineBottom);
 }
 
 void RootInlineBox::adjustPosition(float dx, float dy) {
@@ -608,7 +619,7 @@ void RootInlineBox::attachLineBoxToRenderObject() {
 }
 
 IntRect RootInlineBox::paddedLayoutOverflowRect(int endPadding) const {
-  IntRect lineLayoutOverflow = layoutOverflowRect();
+  IntRect lineLayoutOverflow = layoutOverflowRect(lineTop(), lineBottom());
   if (!endPadding)
     return lineLayoutOverflow;
 

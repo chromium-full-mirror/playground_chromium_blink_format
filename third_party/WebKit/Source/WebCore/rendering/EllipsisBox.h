@@ -55,13 +55,15 @@ class EllipsisBox : public InlineBox {
         m_markupBox(markupBox),
         m_selectionState(RenderObject::SelectionNone) {}
 
-  virtual void paint(PaintInfo&, int tx, int ty);
+  virtual void paint(PaintInfo&, int tx, int ty, int lineTop, int lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            int x,
                            int y,
                            int tx,
-                           int ty);
+                           int ty,
+                           int lineTop,
+                           int lineBottom);
   void setSelectionState(RenderObject::SelectionState s) {
     m_selectionState = s;
   }

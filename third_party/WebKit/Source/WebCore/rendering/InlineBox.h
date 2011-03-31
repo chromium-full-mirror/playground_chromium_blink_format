@@ -57,6 +57,7 @@ class InlineBox {
         m_isHorizontal(true),
         m_endsWithBreak(false),
         m_hasSelectedChildrenOrCanHaveLeadingExpansion(false),
+        m_knownToHaveNoOverflow(true),
         m_hasEllipsisBoxOrHyphen(false),
         m_dirOverride(false),
         m_isText(false),
@@ -104,6 +105,7 @@ class InlineBox {
         m_isHorizontal(isHorizontal),
         m_endsWithBreak(false),
         m_hasSelectedChildrenOrCanHaveLeadingExpansion(false),
+        m_knownToHaveNoOverflow(true),
         m_hasEllipsisBoxOrHyphen(false),
         m_dirOverride(false),
         m_isText(false),
@@ -143,13 +145,15 @@ class InlineBox {
       adjustPosition(delta, 0);
   }
 
-  virtual void paint(PaintInfo&, int tx, int ty);
+  virtual void paint(PaintInfo&, int tx, int ty, int lineTop, int lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            int x,
                            int y,
                            int tx,
-                           int ty);
+                           int ty,
+                           int lineTop,
+                           int lineBottom);
 
   InlineBox* next() const { return m_next; }
 
@@ -283,6 +287,11 @@ class InlineBox {
   // for horizontal text and width for vertical text.
   int logicalHeight() const;
 
+  FloatRect logicalFrameRect() const {
+    return isHorizontal() ? IntRect(m_x, m_y, m_logicalWidth, logicalHeight())
+                          : IntRect(m_y, m_x, logicalHeight(), m_logicalWidth);
+  }
+
   virtual int baselinePosition(FontBaseline baselineType) const {
     return boxModelObject()->baselinePosition(
         baselineType, m_firstLine,
@@ -357,6 +366,9 @@ class InlineBox {
   void flipForWritingMode(IntRect&);
   IntPoint flipForWritingMode(const IntPoint&);
 
+  bool knownToHaveNoOverflow() const { return m_knownToHaveNoOverflow; }
+  void clearKnownToHaveNoOverflow();
+
  private:
   InlineBox* m_next;  // The next element on the same line as us.
   InlineBox* m_prev;  // The previous element on the same line as us.
@@ -399,6 +411,7 @@ class InlineBox {
                                                             // that terminates
                                                             // our line is
                                                             // selected).
+  bool m_knownToHaveNoOverflow : 1;
   bool m_hasEllipsisBoxOrHyphen : 1;
 
   // for InlineTextBox

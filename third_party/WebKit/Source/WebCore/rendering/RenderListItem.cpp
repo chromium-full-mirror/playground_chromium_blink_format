@@ -263,6 +263,10 @@ void RenderListItem::positionListMarker() {
     RootInlineBox* root = m_marker->inlineBoxWrapper()->root();
     bool hitSelfPaintingLayer = false;
 
+    RootInlineBox* rootBox = m_marker->inlineBoxWrapper()->root();
+    int lineTop = rootBox->lineTop();
+    int lineBottom = rootBox->lineBottom();
+
     // FIXME: Need to account for relative positioning in the layout overflow.
     if (style()->isLeftToRightDirection()) {
       int leftLineOffset = logicalLeftOffsetForLine(
@@ -273,27 +277,28 @@ void RenderListItem::positionListMarker() {
           markerLogicalLeft - markerOldLogicalLeft);
       for (InlineFlowBox* box = m_marker->inlineBoxWrapper()->parent(); box;
            box = box->parent()) {
-        IntRect newLogicalVisualOverflowRect = box->logicalVisualOverflowRect();
-        IntRect newLogicalLayoutOverflowRect = box->logicalLayoutOverflowRect();
+        IntRect newLogicalVisualOverflowRect =
+            box->logicalVisualOverflowRect(lineTop, lineBottom);
+        IntRect newLogicalLayoutOverflowRect =
+            box->logicalLayoutOverflowRect(lineTop, lineBottom);
         if (markerLogicalLeft < newLogicalVisualOverflowRect.x() &&
             !hitSelfPaintingLayer) {
-          newLogicalVisualOverflowRect.setX(markerLogicalLeft);
           newLogicalVisualOverflowRect.setWidth(
-              box->logicalRightVisualOverflow() -
-              newLogicalVisualOverflowRect.x());
+              newLogicalVisualOverflowRect.maxX() - markerLogicalLeft);
+          newLogicalVisualOverflowRect.setX(markerLogicalLeft);
           if (box == root)
             adjustOverflow = true;
         }
         if (markerLogicalLeft < newLogicalLayoutOverflowRect.x()) {
-          newLogicalLayoutOverflowRect.setX(markerLogicalLeft);
           newLogicalLayoutOverflowRect.setWidth(
-              box->logicalRightLayoutOverflow() -
-              newLogicalLayoutOverflowRect.x());
+              newLogicalLayoutOverflowRect.maxX() - markerLogicalLeft);
+          newLogicalLayoutOverflowRect.setX(markerLogicalLeft);
           if (box == root)
             adjustOverflow = true;
         }
         box->setOverflowFromLogicalRects(newLogicalLayoutOverflowRect,
-                                         newLogicalVisualOverflowRect);
+                                         newLogicalVisualOverflowRect, lineTop,
+                                         lineBottom);
         if (box->boxModelObject()->hasSelfPaintingLayer())
           hitSelfPaintingLayer = true;
       }
@@ -308,14 +313,16 @@ void RenderListItem::positionListMarker() {
           markerLogicalLeft - markerOldLogicalLeft);
       for (InlineFlowBox* box = m_marker->inlineBoxWrapper()->parent(); box;
            box = box->parent()) {
-        IntRect newLogicalVisualOverflowRect = box->logicalVisualOverflowRect();
-        IntRect newLogicalLayoutOverflowRect = box->logicalLayoutOverflowRect();
+        IntRect newLogicalVisualOverflowRect =
+            box->logicalVisualOverflowRect(lineTop, lineBottom);
+        IntRect newLogicalLayoutOverflowRect =
+            box->logicalLayoutOverflowRect(lineTop, lineBottom);
         if (markerLogicalLeft + m_marker->logicalWidth() >
                 newLogicalVisualOverflowRect.maxX() &&
             !hitSelfPaintingLayer) {
           newLogicalVisualOverflowRect.setWidth(
               markerLogicalLeft + m_marker->logicalWidth() -
-              box->logicalLeftVisualOverflow());
+              newLogicalVisualOverflowRect.x());
           if (box == root)
             adjustOverflow = true;
         }
@@ -323,12 +330,13 @@ void RenderListItem::positionListMarker() {
             newLogicalLayoutOverflowRect.maxX()) {
           newLogicalLayoutOverflowRect.setWidth(
               markerLogicalLeft + m_marker->logicalWidth() -
-              box->logicalLeftLayoutOverflow());
+              newLogicalLayoutOverflowRect.x());
           if (box == root)
             adjustOverflow = true;
         }
         box->setOverflowFromLogicalRects(newLogicalLayoutOverflowRect,
-                                         newLogicalVisualOverflowRect);
+                                         newLogicalVisualOverflowRect, lineTop,
+                                         lineBottom);
 
         if (box->boxModelObject()->hasSelfPaintingLayer())
           hitSelfPaintingLayer = true;

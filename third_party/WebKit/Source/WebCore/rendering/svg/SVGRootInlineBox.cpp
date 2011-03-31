@@ -35,7 +35,7 @@
 
 namespace WebCore {
 
-void SVGRootInlineBox::paint(PaintInfo& paintInfo, int, int) {
+void SVGRootInlineBox::paint(PaintInfo& paintInfo, int, int, int, int) {
   ASSERT(paintInfo.phase == PaintPhaseForeground ||
          paintInfo.phase == PaintPhaseSelection);
   ASSERT(!paintInfo.context->paintingDisabled());
@@ -69,7 +69,7 @@ void SVGRootInlineBox::paint(PaintInfo& paintInfo, int, int) {
             toRenderSVGInlineText(
                 static_cast<SVGInlineTextBox*>(child)->textRenderer()));
 
-      child->paint(childPaintInfo, 0, 0);
+      child->paint(childPaintInfo, 0, 0, 0, 0);
     }
   }
 

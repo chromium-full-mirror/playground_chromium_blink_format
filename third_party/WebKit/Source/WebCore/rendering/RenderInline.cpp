@@ -646,20 +646,22 @@ IntRect RenderInline::linesVisualOverflowBoundingBox() const {
             static_cast<float>(curr->logicalRightVisualOverflow()));
   }
 
-  bool isHorizontal = style()->isHorizontalWritingMode();
+  RootInlineBox* firstRootBox = firstLineBox()->root();
+  RootInlineBox* lastRootBox = lastLineBox()->root();
 
-  float x =
-      isHorizontal ? logicalLeftSide : firstLineBox()->minXVisualOverflow();
-  float y =
-      isHorizontal ? firstLineBox()->minYVisualOverflow() : logicalLeftSide;
-  float width = isHorizontal ? logicalRightSide - logicalLeftSide
-                             : lastLineBox()->maxXVisualOverflow() -
-                                   firstLineBox()->minXVisualOverflow();
-  float height = isHorizontal
-                     ? lastLineBox()->maxYVisualOverflow() -
-                           firstLineBox()->minYVisualOverflow()
-                     : logicalRightSide - logicalLeftSide;
-  return enclosingIntRect(FloatRect(x, y, width, height));
+  float logicalLeft = firstLineBox()->logicalLeftVisualOverflow();
+  float logicalTop =
+      firstLineBox()->logicalTopVisualOverflow(firstRootBox->lineTop());
+  float logicalWidth = logicalRightSide - logicalLeftSide;
+  float logicalHeight =
+      lastLineBox()->logicalBottomVisualOverflow(lastRootBox->lineBottom()) -
+      logicalTop;
+
+  IntRect rect = enclosingIntRect(
+      FloatRect(logicalLeft, logicalTop, logicalWidth, logicalHeight));
+  if (!style()->isHorizontalWritingMode())
+    rect = rect.transposedRect();
+  return rect;
 }
 
 IntRect RenderInline::clippedOverflowRectForRepaint(

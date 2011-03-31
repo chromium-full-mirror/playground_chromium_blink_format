@@ -29,7 +29,11 @@
 
 namespace WebCore {
 
-void EllipsisBox::paint(PaintInfo& paintInfo, int tx, int ty) {
+void EllipsisBox::paint(PaintInfo& paintInfo,
+                        int tx,
+                        int ty,
+                        int lineTop,
+                        int lineBottom) {
   GraphicsContext* context = paintInfo.context;
   RenderStyle* style = m_renderer->style(m_firstLine);
   Color textColor = style->visitedDependentColor(CSSPropertyColor);
@@ -75,7 +79,7 @@ void EllipsisBox::paint(PaintInfo& paintInfo, int tx, int ty) {
     ty += m_y + style->fontMetrics().ascent() -
           (m_markupBox->y() +
            m_markupBox->renderer()->style(m_firstLine)->fontMetrics().ascent());
-    m_markupBox->paint(paintInfo, tx, ty);
+    m_markupBox->paint(paintInfo, tx, ty, lineTop, lineBottom);
   }
 }
 
@@ -122,7 +126,9 @@ bool EllipsisBox::nodeAtPoint(const HitTestRequest& request,
                               int x,
                               int y,
                               int tx,
-                              int ty) {
+                              int ty,
+                              int lineTop,
+                              int lineBottom) {
   tx += m_x;
   ty += m_y;
 
@@ -134,7 +140,8 @@ bool EllipsisBox::nodeAtPoint(const HitTestRequest& request,
         ty + style->fontMetrics().ascent() -
         (m_markupBox->y() +
          m_markupBox->renderer()->style(m_firstLine)->fontMetrics().ascent());
-    if (m_markupBox->nodeAtPoint(request, result, x, y, mtx, mty)) {
+    if (m_markupBox->nodeAtPoint(request, result, x, y, mtx, mty, lineTop,
+                                 lineBottom)) {
       renderer()->updateHitTestResult(result, IntPoint(x - mtx, y - mty));
       return true;
     }

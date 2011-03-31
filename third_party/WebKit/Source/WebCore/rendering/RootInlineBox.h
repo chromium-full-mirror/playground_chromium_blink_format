@@ -103,14 +103,11 @@ class RootInlineBox : public InlineFlowBox {
 
   EllipsisBox* ellipsisBox() const;
 
-  void paintEllipsisBox(PaintInfo&, int tx, int ty) const;
-  bool hitTestEllipsisBox(HitTestResult&,
-                          int x,
-                          int y,
-                          int tx,
-                          int ty,
-                          HitTestAction,
-                          bool);
+  void paintEllipsisBox(PaintInfo&,
+                        int tx,
+                        int ty,
+                        int lineTop,
+                        int lineBottom) const;
 
   virtual void clearTruncation();
 
@@ -134,13 +131,15 @@ class RootInlineBox : public InlineFlowBox {
                             const AtomicString& highlightType);
 #endif
 
-  virtual void paint(PaintInfo&, int tx, int ty);
+  virtual void paint(PaintInfo&, int tx, int ty, int lineTop, int lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           int,
-                           int,
-                           int,
-                           int);
+                           int x,
+                           int y,
+                           int tx,
+                           int ty,
+                           int lineTop,
+                           int lineBottom);
 
   bool hasSelectedChildren() const {
     return m_hasSelectedChildrenOrCanHaveLeadingExpansion;
@@ -204,6 +203,19 @@ class RootInlineBox : public InlineFlowBox {
   bool includeMarginForBox(InlineBox*) const;
   bool fitsToGlyphs() const;
   bool includesRootLineBoxFontOrLeading() const;
+
+  int logicalTopVisualOverflow() const {
+    return InlineFlowBox::logicalTopVisualOverflow(lineTop());
+  }
+  int logicalBottomVisualOverflow() const {
+    return InlineFlowBox::logicalBottomVisualOverflow(lineBottom());
+  }
+  int logicalTopLayoutOverflow() const {
+    return InlineFlowBox::logicalTopLayoutOverflow(lineTop());
+  }
+  int logicalBottomLayoutOverflow() const {
+    return InlineFlowBox::logicalBottomLayoutOverflow(lineBottom());
+  }
 
   Node* getLogicalStartBoxWithNode(InlineBox*&) const;
   Node* getLogicalEndBoxWithNode(InlineBox*&) const;

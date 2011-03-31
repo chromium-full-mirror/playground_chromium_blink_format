@@ -340,7 +340,9 @@ bool InlineTextBox::nodeAtPoint(const HitTestRequest&,
                                 int x,
                                 int y,
                                 int tx,
-                                int ty) {
+                                int ty,
+                                int /* lineTop */,
+                                int /*lineBottom*/) {
   if (isLineBreak())
     return false;
 
@@ -501,7 +503,11 @@ static inline AffineTransform rotation(const FloatRect& boxRect,
                                      boxRect.x() + boxRect.maxY());
 }
 
-void InlineTextBox::paint(PaintInfo& paintInfo, int tx, int ty) {
+void InlineTextBox::paint(PaintInfo& paintInfo,
+                          int tx,
+                          int ty,
+                          int lineTop,
+                          int lineBottom) {
   if (isLineBreak() || !paintInfo.shouldPaintWithinRoot(renderer()) ||
       renderer()->style()->visibility() != VISIBLE ||
       m_truncation == cFullTruncation || paintInfo.phase == PaintPhaseOutline ||
@@ -511,15 +517,19 @@ void InlineTextBox::paint(PaintInfo& paintInfo, int tx, int ty) {
   ASSERT(paintInfo.phase != PaintPhaseSelfOutline &&
          paintInfo.phase != PaintPhaseChildOutlines);
 
-  // FIXME: Technically we're potentially incorporating other visual overflow
-  // that had nothing to do with us.
-  // Would it be simpler to just check our own shadow and stroke overflow by
-  // hand here?
-  int logicalLeftOverflow =
-      parent()->logicalLeft() - parent()->logicalLeftVisualOverflow();
-  int logicalRightOverflow =
-      parent()->logicalRightVisualOverflow() -
-      (parent()->logicalLeft() + parent()->logicalWidth());
+  int logicalLeftOverflow = 0;
+  int logicalRightOverflow = 0;
+  if (!knownToHaveNoOverflow()) {
+    // FIXME: Technically we're potentially incorporating other visual overflow
+    // that had nothing to do with us.
+    // Would it be simpler to just check our own shadow and stroke overflow by
+    // hand here?
+    IntRect parentVisualOverflow =
+        parent()->logicalVisualOverflowRect(lineTop, lineBottom);
+    logicalLeftOverflow = parent()->logicalLeft() - parentVisualOverflow.x();
+    logicalRightOverflow =
+        parentVisualOverflow.maxX() - parent()->logicalRight();
+  }
   int logicalStart =
       logicalLeft() - logicalLeftOverflow + (isHorizontal() ? tx : ty);
   int logicalExtent =

@@ -662,9 +662,11 @@ void RenderBoxModelObject::paintFillLayerExtended(
     // paint phase that signals to
     // InlineTextBoxes that they should just add their contents to the clip.
     PaintInfo info(maskImageContext, maskRect, PaintPhaseTextClip, true, 0, 0);
-    if (box)
-      box->paint(info, tx - box->x(), ty - box->y());
-    else {
+    if (box) {
+      RootInlineBox* root = box->root();
+      box->paint(info, tx - box->x(), ty - box->y(), root->lineTop(),
+                 root->lineBottom());
+    } else {
       int x = isBox() ? toRenderBox(this)->x() : 0;
       int y = isBox() ? toRenderBox(this)->y() : 0;
       paint(info, tx - x, ty - y);
