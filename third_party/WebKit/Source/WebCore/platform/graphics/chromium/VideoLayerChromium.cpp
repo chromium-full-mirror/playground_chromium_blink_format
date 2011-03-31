@@ -91,7 +91,7 @@ void VideoLayerChromium::cleanupResources() {
 }
 
 void VideoLayerChromium::updateCompositorResources() {
-  if (!m_contentsDirty)
+  if (!m_contentsDirty || !m_owner)
     return;
 
   RenderLayerBacking* backing =

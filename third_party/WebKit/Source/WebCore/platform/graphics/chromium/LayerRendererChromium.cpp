@@ -87,8 +87,8 @@ static bool isScaleOrTranslation(const TransformationMatrix& m) {
          !m.m31() && !m.m32() && !m.m43() && m.m44();
 }
 
-bool LayerRendererChromium::compareLayerZ(const CCLayerImpl* a,
-                                          const CCLayerImpl* b) {
+bool LayerRendererChromium::compareLayerZ(const RefPtr<CCLayerImpl>& a,
+                                          const RefPtr<CCLayerImpl>& b) {
   return a->drawDepth() < b->drawDepth();
 }
 
@@ -283,7 +283,7 @@ void LayerRendererChromium::updateAndDrawLayers() {
 
   updateRootLayerScrollbars();
 
-  Vector<CCLayerImpl*> renderSurfaceLayerList;
+  LayerList renderSurfaceLayerList;
   updateLayers(renderSurfaceLayerList);
 
   drawLayers(renderSurfaceLayerList);
@@ -292,8 +292,7 @@ void LayerRendererChromium::updateAndDrawLayers() {
     copyOffscreenTextureToDisplay();
 }
 
-void LayerRendererChromium::updateLayers(
-    Vector<CCLayerImpl*>& renderSurfaceLayerList) {
+void LayerRendererChromium::updateLayers(LayerList& renderSurfaceLayerList) {
   TRACE_EVENT("LayerRendererChromium::updateLayers", this, 0);
   m_rootLayer->createCCLayerImplIfNeeded();
   CCLayerImpl* rootDrawLayer = m_rootLayer->ccLayerImpl();
@@ -335,7 +334,7 @@ void LayerRendererChromium::updateLayers(
 }
 
 void LayerRendererChromium::drawLayers(
-    const Vector<CCLayerImpl*>& renderSurfaceLayerList) {
+    const LayerList& renderSurfaceLayerList) {
   TRACE_EVENT("LayerRendererChromium::drawLayers", this, 0);
   CCLayerImpl* rootDrawLayer = m_rootLayer->ccLayerImpl();
   makeContextCurrent();
@@ -380,7 +379,8 @@ void LayerRendererChromium::drawLayers(
   // correct order.
   for (int surfaceIndex = renderSurfaceLayerList.size() - 1; surfaceIndex >= 0;
        --surfaceIndex) {
-    CCLayerImpl* renderSurfaceLayer = renderSurfaceLayerList[surfaceIndex];
+    CCLayerImpl* renderSurfaceLayer =
+        renderSurfaceLayerList[surfaceIndex].get();
     ASSERT(renderSurfaceLayer->renderSurface());
 
     // Render surfaces whose drawable area has zero width or height
@@ -399,11 +399,11 @@ void LayerRendererChromium::drawLayers(
             m_context->enable(GraphicsContext3D::SCISSOR_TEST));
       }
 
-      Vector<CCLayerImpl*>& layerList =
-          renderSurfaceLayer->renderSurface()->m_layerList;
+      LayerList& layerList = renderSurfaceLayer->renderSurface()->m_layerList;
       ASSERT(layerList.size());
       for (unsigned layerIndex = 0; layerIndex < layerList.size(); ++layerIndex)
-        drawLayer(layerList[layerIndex], renderSurfaceLayer->renderSurface());
+        drawLayer(layerList[layerIndex].get(),
+                  renderSurfaceLayer->renderSurface());
     }
   }
 
@@ -523,8 +523,8 @@ bool LayerRendererChromium::isLayerVisible(LayerChromium* layer,
 void LayerRendererChromium::updatePropertiesAndRenderSurfaces(
     LayerChromium* layer,
     const TransformationMatrix& parentMatrix,
-    Vector<CCLayerImpl*>& renderSurfaceLayerList,
-    Vector<CCLayerImpl*>& layerList) {
+    LayerList& renderSurfaceLayerList,
+    LayerList& layerList) {
   // Make sure we have CCLayerImpls for this subtree.
   layer->createCCLayerImplIfNeeded();
   layer->setLayerRenderer(this);
@@ -742,7 +742,7 @@ void LayerRendererChromium::updatePropertiesAndRenderSurfaces(
   // M[s] = M * Tr[-center]
   sublayerMatrix.translate3d(-bounds.width() * 0.5, -bounds.height() * 0.5, 0);
 
-  Vector<CCLayerImpl*>& descendants =
+  LayerList& descendants =
       (drawLayer->renderSurface() ? drawLayer->renderSurface()->m_layerList
                                   : layerList);
   descendants.append(drawLayer);
@@ -970,6 +970,9 @@ void LayerRendererChromium::drawLayer(CCLayerImpl* layer,
     return;
   }
 
+  if (!layer->drawsContent())
+    return;
+
   if (layer->bounds().isEmpty()) {
     layer->unreserveContentsTexture();
     return;
@@ -1008,8 +1011,7 @@ void LayerRendererChromium::drawLayer(CCLayerImpl* layer,
     }
   }
 
-  if (layer->drawsContent())
-    layer->draw();
+  layer->draw();
 
   // Draw the debug border if there is one.
   layer->drawDebugBorder();
