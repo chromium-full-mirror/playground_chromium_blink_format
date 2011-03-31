@@ -2018,9 +2018,7 @@ static bool shouldReuseCommittedSandboxExtension(WebFrame* frame) {
     return false;
 
   if (documentLoader->url().isLocalFile() &&
-      provisionalDocumentLoader->url().isLocalFile() &&
-      provisionalDocumentLoader->triggeringAction().type() ==
-          NavigationTypeLinkClicked)
+      provisionalDocumentLoader->url().isLocalFile())
     return true;
 
   return false;
