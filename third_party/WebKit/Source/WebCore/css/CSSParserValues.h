@@ -65,9 +65,7 @@ class CSSParserValueList {
   ~CSSParserValueList();
 
   void addValue(const CSSParserValue&);
-  void insertValueAt(unsigned, const CSSParserValue&);
   void deleteValueAt(unsigned);
-  void extend(CSSParserValueList&);
 
   unsigned size() const { return m_values.size(); }
   CSSParserValue* current() {
