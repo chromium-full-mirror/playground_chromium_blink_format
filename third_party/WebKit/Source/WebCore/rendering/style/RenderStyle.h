@@ -675,9 +675,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return wordBreak() == BreakWordBreak || wordWrap() == BreakWordWrap;
   }
 
-  StyleImage* backgroundImage() const {
-    return m_background->background().image();
-  }
   EFillRepeat backgroundRepeatX() const {
     return static_cast<EFillRepeat>(m_background->background().repeatX());
   }
