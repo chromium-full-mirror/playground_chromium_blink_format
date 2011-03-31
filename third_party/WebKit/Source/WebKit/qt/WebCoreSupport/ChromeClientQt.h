@@ -26,15 +26,15 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef ChromeClientQt_H
-#define ChromeClientQt_H
+#ifndef ChromeClientQt_h
+#define ChromeClientQt_h
 
 #include "ChromeClient.h"
 #include "FloatRect.h"
-#include "RefCounted.h"
 #include "KURL.h"
 #include "PlatformString.h"
 #include "QtPlatformPlugin.h"
+#include <wtf/RefCounted.h>
 
 QT_BEGIN_NAMESPACE
 class QEventLoop;
@@ -56,7 +56,7 @@ class FullScreenVideoQt;
 
 class ChromeClientQt : public ChromeClient {
  public:
-  ChromeClientQt(QWebPage* webPage);
+  ChromeClientQt(QWebPage*);
   virtual ~ChromeClientQt();
   virtual void chromeDestroyed();
 
@@ -107,7 +107,7 @@ class ChromeClientQt : public ChromeClient {
                                    const String& sourceID);
 
   virtual bool canRunBeforeUnloadConfirmPanel();
-  virtual bool runBeforeUnloadConfirmPanel(const String& message, Frame* frame);
+  virtual bool runBeforeUnloadConfirmPanel(const String& message, Frame*);
 
   virtual void closeWindowSoon();
 
@@ -121,7 +121,7 @@ class ChromeClientQt : public ChromeClient {
 
   virtual void setStatusbarText(const String&);
 
-  virtual WebCore::KeyboardUIMode keyboardUIMode();
+  virtual KeyboardUIMode keyboardUIMode();
   virtual IntRect windowResizerRect() const;
 
   virtual void invalidateWindow(const IntRect&, bool);
@@ -162,9 +162,8 @@ class ChromeClientQt : public ChromeClient {
 #endif
 
 #if USE(ACCELERATED_COMPOSITING)
-  // see ChromeClient.h
-  // this is a hook for WebCore to tell us what we need to do with the
-  // GraphicsLayers
+  // This is a hook for WebCore to tell us what we need to do with the
+  // GraphicsLayers.
   virtual void attachRootGraphicsLayer(Frame*, GraphicsLayer*);
   virtual void setNeedsOneShotDrawingSynchronization();
   virtual void scheduleCompositingLayerSync();
@@ -186,7 +185,6 @@ class ChromeClientQt : public ChromeClient {
   virtual bool requiresFullscreenForVideoPlayback();
   FullScreenVideoQt* fullScreenVideo();
 #endif
-
   virtual void runOpenPanel(Frame*, PassRefPtr<FileChooser>);
   virtual void chooseIconForFiles(const Vector<String>&, FileChooser*);
 
@@ -212,9 +210,9 @@ class ChromeClientQt : public ChromeClient {
   virtual void dispatchViewportDataDidChange(const ViewportArguments&) const;
 
   QWebPage* m_webPage;
-  WebCore::KURL lastHoverURL;
-  WTF::String lastHoverTitle;
-  WTF::String lastHoverContent;
+  KURL lastHoverURL;
+  String lastHoverTitle;
+  String lastHoverContent;
 
   bool toolBarsVisible;
   bool statusBarVisible;
