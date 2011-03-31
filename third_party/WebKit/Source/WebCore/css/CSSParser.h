@@ -236,7 +236,7 @@ class CSSParser {
   PassOwnPtr<CSSParserSelector> sinkFloatingSelector(CSSParserSelector*);
 
   Vector<OwnPtr<CSSParserSelector>>* createFloatingSelectorVector();
-  Vector<OwnPtr<CSSParserSelector>>* sinkFloatingSelectorVector(
+  PassOwnPtr<Vector<OwnPtr<CSSParserSelector>>> sinkFloatingSelectorVector(
       Vector<OwnPtr<CSSParserSelector>>*);
 
   CSSParserValueList* createFloatingValueList();
