@@ -480,7 +480,7 @@ void InspectorStyle::populateObjectWithStyleProperties(
   populateAllProperties(&properties);
 
   RefPtr<InspectorArray> propertiesObject = InspectorArray::create();
-  RefPtr<InspectorObject> shorthandValues = InspectorObject::create();
+  RefPtr<InspectorArray> shorthandEntries = InspectorArray::create();
   HashMap<String, RefPtr<InspectorObject>> propertyNameToPreviousActiveProperty;
   HashSet<String> foundShorthands;
 
@@ -556,7 +556,10 @@ void InspectorStyle::populateObjectWithStyleProperties(
         property->setString("shorthandName", shorthand);
         if (!foundShorthands.contains(shorthand)) {
           foundShorthands.add(shorthand);
-          shorthandValues->setString(shorthand, shorthandValue(shorthand));
+          RefPtr<InspectorObject> shorthandEntry = InspectorObject::create();
+          shorthandEntry->setString("name", shorthand);
+          shorthandEntry->setString("value", shorthandValue(shorthand));
+          shorthandEntries->pushObject(shorthandEntry.release());
         }
       }
     }
@@ -564,7 +567,7 @@ void InspectorStyle::populateObjectWithStyleProperties(
   }
 
   result->setArray("cssProperties", propertiesObject);
-  result->setObject("shorthandValues", shorthandValues);
+  result->setArray("shorthandEntries", shorthandEntries);
 }
 
 void InspectorStyle::shiftDisabledProperties(unsigned fromIndex, long delta) {
