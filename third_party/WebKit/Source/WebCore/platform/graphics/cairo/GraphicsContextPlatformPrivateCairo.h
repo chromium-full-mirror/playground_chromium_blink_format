@@ -31,7 +31,6 @@
 #include "GraphicsContext.h"
 
 #include "ContextShadow.h"
-#include "PlatformContextCairo.h"
 #include "RefPtrCairo.h"
 #include <cairo.h>
 #include <math.h>
@@ -68,8 +67,8 @@ class ImageMaskInformation {
 
 class GraphicsContextPlatformPrivate {
  public:
-  GraphicsContextPlatformPrivate(PlatformContextCairo* newPlatformContext)
-      : platformContext(newPlatformContext)
+  GraphicsContextPlatformPrivate()
+      : cr(0)
 #if PLATFORM(GTK)
         ,
         expose(0)
@@ -84,7 +83,7 @@ class GraphicsContextPlatformPrivate {
   {
   }
 
-  ~GraphicsContextPlatformPrivate() {}
+  ~GraphicsContextPlatformPrivate() { cairo_destroy(cr); }
 
 #if PLATFORM(WIN)
   // On Windows, we need to update the HDC for form controls to draw in the
@@ -101,7 +100,7 @@ class GraphicsContextPlatformPrivate {
   void setCTM(const AffineTransform&);
   void beginTransparencyLayer() { m_transparencyCount++; }
   void endTransparencyLayer() { m_transparencyCount--; }
-  void syncContext(cairo_t* cr);
+  void syncContext(PlatformGraphicsContext* cr);
 #else
   // On everything else, we do nothing.
   void save() {}
@@ -116,11 +115,12 @@ class GraphicsContextPlatformPrivate {
   void setCTM(const AffineTransform&) {}
   void beginTransparencyLayer() {}
   void endTransparencyLayer() {}
-  void syncContext(cairo_t* cr) {}
+  void syncContext(PlatformGraphicsContext* cr) {}
 #endif
 
-  PlatformContextCairo* platformContext;
+  cairo_t* cr;
   Vector<float> layers;
+
   ContextShadow shadow;
   Vector<ContextShadow> shadowStack;
   Vector<ImageMaskInformation> maskImageStack;
@@ -132,20 +132,6 @@ class GraphicsContextPlatformPrivate {
   unsigned m_transparencyCount;
   bool m_shouldIncludeChildWindows;
 #endif
-};
-
-// This is a specialized private section for the Cairo GraphicsContext, which
-// knows how
-// to clean up the heap allocated PlatformContextCairo that we must use for the
-// top-level
-// GraphicsContext.
-class GraphicsContextPlatformPrivateToplevel
-    : public GraphicsContextPlatformPrivate {
- public:
-  GraphicsContextPlatformPrivateToplevel(PlatformContextCairo* platformContext)
-      : GraphicsContextPlatformPrivate(platformContext) {}
-
-  ~GraphicsContextPlatformPrivateToplevel() { delete platformContext; }
 };
 
 }  // namespace WebCore
