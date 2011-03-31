@@ -744,7 +744,7 @@ void FrameLoaderClientQt::updateGlobalHistory() {
         "equivalent method \"%s\".  The navigation was %s and was %s%s.\n",
         qPrintable(
             drtDescriptionSuitableForTestResult(loader->urlForHistory())),
-        qPrintable(QString(loader->title())),
+        qPrintable(QString(loader->title().string())),
         qPrintable(QString(loader->request().httpMethod())),
         ((loader->substituteData().isValid() ||
           (loader->response().httpStatusCode() >= 400))
