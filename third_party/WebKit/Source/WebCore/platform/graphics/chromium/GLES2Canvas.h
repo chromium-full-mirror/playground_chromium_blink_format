@@ -146,10 +146,7 @@ class GLES2Canvas {
                     int kernelWidth);
 
   void applyCompositeOperator(CompositeOperator);
-  void createVertexBufferFromPath(const Path&,
-                                  int* count,
-                                  unsigned* vertexBuffer,
-                                  unsigned* indexBuffer);
+  void tesselateAndFillPath(const Path&, const Color&);
   void fillPathInternal(const Path&, const Color&);
   void fillRectInternal(const FloatRect&, const Color&);
   FloatRect flipRect(const FloatRect&);
@@ -173,6 +170,7 @@ class GLES2Canvas {
 
   // Members for GPU-accelerated path rendering.
   LoopBlinnPathCache m_pathCache;
+  unsigned m_pathIndexBuffer;
   unsigned m_pathVertexBuffer;
 };
 }
