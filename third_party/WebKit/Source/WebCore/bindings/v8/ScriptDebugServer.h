@@ -78,7 +78,7 @@ class ScriptDebugServer {
 
   bool editScriptSource(const String& sourceID,
                         const String& newContent,
-                        String& newSourceOrErrorMessage);
+                        String* error);
 
   void recompileAllJSFunctionsSoon() {}
   void recompileAllJSFunctions(Timer<ScriptDebugServer>* = 0) {}

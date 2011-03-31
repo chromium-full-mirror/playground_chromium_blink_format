@@ -87,7 +87,7 @@ class ScriptDebugServer : protected JSC::Debugger {
 
   bool editScriptSource(const String& sourceID,
                         const String& newContent,
-                        String& newSourceOrErrorMessage);
+                        String* error);
 
   void recompileAllJSFunctionsSoon();
   virtual void recompileAllJSFunctions(Timer<ScriptDebugServer>* = 0) = 0;

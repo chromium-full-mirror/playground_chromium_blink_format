@@ -107,7 +107,6 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void editScriptSource(ErrorString*,
                         const String& sourceID,
                         const String& newContent,
-                        String* result,
                         RefPtr<InspectorArray>* newCallFrames);
   void getScriptSource(ErrorString*,
                        const String& sourceID,

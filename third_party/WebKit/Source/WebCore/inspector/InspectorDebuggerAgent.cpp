@@ -275,17 +275,12 @@ bool InspectorDebuggerAgent::resolveBreakpoint(
 }
 
 void InspectorDebuggerAgent::editScriptSource(
-    ErrorString* errorString,
+    ErrorString* error,
     const String& sourceID,
     const String& newContent,
-    String* result,
     RefPtr<InspectorArray>* newCallFrames) {
-  String editResult;
-  if (scriptDebugServer().editScriptSource(sourceID, newContent, editResult)) {
+  if (scriptDebugServer().editScriptSource(sourceID, newContent, error))
     *newCallFrames = currentCallFrames();
-    *result = editResult;
-  } else
-    *errorString = editResult;
 }
 
 void InspectorDebuggerAgent::getScriptSource(ErrorString*,
