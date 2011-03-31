@@ -42,12 +42,18 @@ SOFT_LINK_DEBUG_LIBRARY(WebKitQuartzCoreAdditions)
 SOFT_LINK_LIBRARY(WebKitQuartzCoreAdditions)
 #endif
 
+enum WKCACFViewDrawingDestination {
+  kWKCACFViewDrawingDestinationWindow = 0,
+  kWKCACFViewDrawingDestinationImage,
+};
+typedef enum WKCACFViewDrawingDestination WKCACFViewDrawingDestination;
+
 SOFT_LINK(WebKitQuartzCoreAdditions,
           WKCACFViewCreate,
           WKCACFViewRef,
           __cdecl,
-          (),
-          ())
+          (WKCACFViewDrawingDestination destination),
+          (destination))
 SOFT_LINK(WebKitQuartzCoreAdditions,
           WKCACFViewSetLayer,
           void,
@@ -115,7 +121,8 @@ PassRefPtr<WKCACFViewLayerTreeHost> WKCACFViewLayerTreeHost::create() {
 }
 
 WKCACFViewLayerTreeHost::WKCACFViewLayerTreeHost()
-    : m_view(AdoptCF, WKCACFViewCreate()), m_viewNeedsUpdate(true) {}
+    : m_view(AdoptCF, WKCACFViewCreate(kWKCACFViewDrawingDestinationWindow)),
+      m_viewNeedsUpdate(true) {}
 
 void WKCACFViewLayerTreeHost::updateViewIfNeeded() {
   if (!m_viewNeedsUpdate)
