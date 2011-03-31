@@ -102,7 +102,7 @@ void InspectorRuntimeAgent::setPropertyValue(ErrorString* errorString,
     injectedScript.setPropertyValue(errorString, objectId, propertyName,
                                     expression);
   else
-    *errorString = "No injected script found.";
+    *errorString = "No injected script found";
 }
 
 void InspectorRuntimeAgent::releaseObject(ErrorString*,

@@ -95,7 +95,7 @@ void InjectedScript::getProperties(ErrorString* errorString,
   RefPtr<InspectorValue> result;
   makeCall(function, &result);
   if (!result || result->type() != InspectorValue::TypeArray) {
-    *errorString = "Internal error.";
+    *errorString = "Internal error";
     return;
   }
   *properties = result->asArray();
@@ -220,7 +220,7 @@ void InjectedScript::makeObjectCall(ErrorString* errorString,
   }
 
   if (!result || result->type() != InspectorValue::TypeObject) {
-    *errorString = "Internal error.";
+    *errorString = "Internal error";
     return;
   }
   *objectResult = result->asObject();

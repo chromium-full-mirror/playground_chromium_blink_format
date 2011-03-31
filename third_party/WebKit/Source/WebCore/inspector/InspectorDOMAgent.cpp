@@ -394,7 +394,7 @@ void InspectorDOMAgent::unbind(Node* node, NodeToIdMap* nodesMap) {
 Node* InspectorDOMAgent::assertNode(ErrorString* errorString, int nodeId) {
   Node* node = nodeForId(nodeId);
   if (!node) {
-    *errorString = "Could not find node with given id.";
+    *errorString = "Could not find node with given id";
     return 0;
   }
   return node;
@@ -407,7 +407,7 @@ Element* InspectorDOMAgent::assertElement(ErrorString* errorString,
     return 0;
 
   if (node->nodeType() != Node::ELEMENT_NODE) {
-    *errorString = "Node is not an Element.";
+    *errorString = "Node is not an Element";
     return 0;
   }
   return toElement(node);
@@ -420,7 +420,7 @@ HTMLElement* InspectorDOMAgent::assertHTMLElement(ErrorString* errorString,
     return 0;
 
   if (!element->isHTMLElement()) {
-    *errorString = "Node is not an HTML Element.";
+    *errorString = "Node is not an HTML Element";
     return 0;
   }
   return toHTMLElement(element);
@@ -511,7 +511,7 @@ void InspectorDOMAgent::querySelector(ErrorString* errorString,
   ExceptionCode ec = 0;
   RefPtr<Element> element = node->querySelector(selectors, ec);
   if (ec) {
-    *errorString = "DOM Error while querying.";
+    *errorString = "DOM Error while querying";
     return;
   }
 
@@ -531,7 +531,7 @@ void InspectorDOMAgent::querySelectorAll(ErrorString* errorString,
   ExceptionCode ec = 0;
   RefPtr<NodeList> nodes = node->querySelectorAll(selectors, ec);
   if (ec) {
-    *errorString = "DOM Error while querying.";
+    *errorString = "DOM Error while querying";
     return;
   }
 
@@ -597,7 +597,7 @@ void InspectorDOMAgent::setAttribute(ErrorString* errorString,
     ExceptionCode ec = 0;
     element->setAttribute(name, value, ec);
     if (ec)
-      *errorString = "Exception while setting attribute value.";
+      *errorString = "Exception while setting attribute value";
   }
 }
 
@@ -609,7 +609,7 @@ void InspectorDOMAgent::removeAttribute(ErrorString* errorString,
     ExceptionCode ec = 0;
     element->removeAttribute(name, ec);
     if (ec)
-      *errorString = "Exception while removing attribute.";
+      *errorString = "Exception while removing attribute";
   }
 }
 
@@ -620,14 +620,14 @@ void InspectorDOMAgent::removeNode(ErrorString* errorString, int nodeId) {
 
   ContainerNode* parentNode = node->parentNode();
   if (!parentNode) {
-    *errorString = "Can not remove detached node.";
+    *errorString = "Can not remove detached node";
     return;
   }
 
   ExceptionCode ec = 0;
   parentNode->removeChild(node, ec);
   if (ec)
-    *errorString = "Could not remove node due to DOM exception.";
+    *errorString = "Could not remove node due to DOM exception";
 }
 
 void InspectorDOMAgent::setNodeName(ErrorString*,
@@ -727,7 +727,7 @@ void InspectorDOMAgent::setNodeValue(ErrorString* errorString,
     return;
 
   if (node->nodeType() != Node::TEXT_NODE) {
-    *errorString = "Can only set value of text nodes.";
+    *errorString = "Can only set value of text nodes";
     return;
   }
 
@@ -735,7 +735,7 @@ void InspectorDOMAgent::setNodeValue(ErrorString* errorString,
   ExceptionCode ec = 0;
   textNode->replaceWholeText(value, ec);
   if (ec)
-    *errorString = "DOM Error while setting the node value.";
+    *errorString = "DOM Error while setting the node value";
 }
 
 void InspectorDOMAgent::getEventListenersForNode(

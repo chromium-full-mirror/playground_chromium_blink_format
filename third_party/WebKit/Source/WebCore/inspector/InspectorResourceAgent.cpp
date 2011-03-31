@@ -93,7 +93,7 @@ void InspectorResourceAgent::resourceContent(ErrorString* errorString,
                                              const KURL& url,
                                              String* result) {
   if (!frame) {
-    *errorString = "No frame to get resource content for.";
+    *errorString = "No frame to get resource content for";
     return;
   }
 
@@ -108,7 +108,7 @@ void InspectorResourceAgent::resourceContent(ErrorString* errorString,
     *result = encoding.decode(buffer->data(), buffer->size());
     return;
   }
-  *errorString = "No resource with given URL found.";
+  *errorString = "No resource with given URL found";
 }
 
 void InspectorResourceAgent::resourceContentBase64(ErrorString* errorString,
@@ -120,7 +120,7 @@ void InspectorResourceAgent::resourceContentBase64(ErrorString* errorString,
       InspectorResourceAgent::resourceData(frame, url, &textEncodingName);
   if (!data) {
     *result = String();
-    *errorString = "No resource with given URL found.";
+    *errorString = "No resource with given URL found";
     return;
   }
 
@@ -558,7 +558,7 @@ void InspectorResourceAgent::getResourceContent(ErrorString* errorString,
                                                 String* content) {
   Frame* frame = frameForId(frameId);
   if (!frame) {
-    *errorString = "No frame for given id found.";
+    *errorString = "No frame for given id found";
     return;
   }
   if (base64Encode)
