@@ -25,6 +25,7 @@
 
 #include "Document.h"
 #include "HTMLNames.h"
+#include "RenderStyle.h"
 #include "Text.h"
 
 namespace WebCore {
@@ -33,7 +34,7 @@ using namespace HTMLNames;
 
 inline HTMLTitleElement::HTMLTitleElement(const QualifiedName& tagName,
                                           Document* document)
-    : HTMLElement(tagName, document), m_title("") {
+    : HTMLElement(tagName, document) {
   ASSERT(hasTagName(titleTag));
 }
 
@@ -57,7 +58,7 @@ void HTMLTitleElement::childrenChanged(bool changedByParser,
                                        Node* beforeChange,
                                        Node* afterChange,
                                        int childCountDelta) {
-  m_title = text();
+  m_title = textWithDirection();
   if (inDocument())
     document()->setTitleElement(m_title, this);
   HTMLElement::childrenChanged(changedByParser, beforeChange, afterChange,
@@ -73,6 +74,15 @@ String HTMLTitleElement::text() const {
   }
 
   return val;
+}
+
+StringWithDirection HTMLTitleElement::textWithDirection() {
+  TextDirection direction = LTR;
+  if (RenderStyle* style = computedStyle())
+    direction = style->direction();
+  else if (RefPtr<RenderStyle> style = styleForRenderer())
+    direction = style->direction();
+  return StringWithDirection(text(), direction);
 }
 
 void HTMLTitleElement::setText(const String& value) {

@@ -79,6 +79,7 @@ class ScriptValue;
 class SecurityOrigin;
 class SerializedScriptValue;
 class SharedBuffer;
+class StringWithDirection;
 class SubstituteData;
 class TextResourceDecoder;
 
@@ -326,7 +327,7 @@ class FrameLoader {
 
   void cancelAndClear();
 
-  void setTitle(const String&);
+  void setTitle(const StringWithDirection&);
   void setIconURL(const String&);
 
   void commitProvisionalLoad();

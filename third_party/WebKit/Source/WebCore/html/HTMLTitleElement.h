@@ -23,6 +23,7 @@
 #define HTMLTitleElement_h
 
 #include "HTMLElement.h"
+#include "StringWithDirection.h"
 
 namespace WebCore {
 
@@ -32,6 +33,8 @@ class HTMLTitleElement : public HTMLElement {
 
   String text() const;
   void setText(const String&);
+
+  StringWithDirection textWithDirection();
 
  private:
   HTMLTitleElement(const QualifiedName&, Document*);
@@ -43,7 +46,7 @@ class HTMLTitleElement : public HTMLElement {
                                Node* afterChange = 0,
                                int childCountDelta = 0);
 
-  String m_title;
+  StringWithDirection m_title;
 };
 
 }  // namespace

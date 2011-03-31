@@ -133,7 +133,7 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
   virtual void dispatchWillClose();
   virtual void dispatchDidReceiveIcon();
   virtual void dispatchDidStartProvisionalLoad();
-  virtual void dispatchDidReceiveTitle(const WTF::String& title);
+  virtual void dispatchDidReceiveTitle(const WebCore::StringWithDirection&);
   virtual void dispatchDidChangeIcons();
   virtual void dispatchDidCommitLoad();
   virtual void dispatchDidFailProvisionalLoad(const WebCore::ResourceError&);
@@ -253,7 +253,8 @@ class WebFrameLoaderClient : public WebCore::FrameLoaderClient {
       const WebCore::ResourceRequest&,
       const WebCore::SubstituteData&);
 
-  virtual void setTitle(const WTF::String& title, const WebCore::KURL&);
+  virtual void setTitle(const WebCore::StringWithDirection&,
+                        const WebCore::KURL&);
 
   virtual PassRefPtr<WebCore::Frame> createFrame(
       const WebCore::KURL& url,

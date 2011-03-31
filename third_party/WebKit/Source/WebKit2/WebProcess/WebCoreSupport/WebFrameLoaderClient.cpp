@@ -458,7 +458,8 @@ void WebFrameLoaderClient::dispatchDidStartProvisionalLoad() {
       InjectedBundleUserMessageEncoder(userData.get())));
 }
 
-void WebFrameLoaderClient::dispatchDidReceiveTitle(const String& title) {
+void WebFrameLoaderClient::dispatchDidReceiveTitle(
+    const StringWithDirection& title) {
   WebPage* webPage = m_frame->page();
   if (!webPage)
     return;
@@ -466,12 +467,13 @@ void WebFrameLoaderClient::dispatchDidReceiveTitle(const String& title) {
   RefPtr<APIObject> userData;
 
   // Notify the bundle client.
+  // FIXME: use direction of title.
   webPage->injectedBundleLoaderClient().didReceiveTitleForFrame(
-      webPage, title, m_frame, userData);
+      webPage, title.string(), m_frame, userData);
 
   // Notify the UIProcess.
   webPage->send(Messages::WebPageProxy::DidReceiveTitleForFrame(
-      m_frame->frameID(), title,
+      m_frame->frameID(), title.string(),
       InjectedBundleUserMessageEncoder(userData.get())));
 }
 
@@ -959,7 +961,8 @@ void WebFrameLoaderClient::updateGlobalHistory() {
 
   WebNavigationDataStore data;
   data.url = loader->urlForHistory().string();
-  data.title = loader->title();
+  // FIXME: use direction of title.
+  data.title = loader->title().string();
 
   WebProcess::shared().connection()->send(
       Messages::WebContext::DidNavigateWithNavigationData(
@@ -1186,14 +1189,16 @@ PassRefPtr<DocumentLoader> WebFrameLoaderClient::createDocumentLoader(
   return DocumentLoader::create(request, data);
 }
 
-void WebFrameLoaderClient::setTitle(const String& title, const KURL& url) {
+void WebFrameLoaderClient::setTitle(const StringWithDirection& title,
+                                    const KURL& url) {
   WebPage* webPage = m_frame->page();
   if (!webPage)
     return;
 
+  // FIXME: use direction of title.
   WebProcess::shared().connection()->send(
       Messages::WebContext::DidUpdateHistoryTitle(
-          webPage->pageID(), title, url.string(), m_frame->frameID()),
+          webPage->pageID(), title.string(), url.string(), m_frame->frameID()),
       0);
 }
 

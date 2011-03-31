@@ -108,7 +108,7 @@ class FrameLoaderClient : public WebCore::FrameLoaderClient {
   virtual void dispatchWillClose();
   virtual void dispatchDidReceiveIcon();
   virtual void dispatchDidStartProvisionalLoad();
-  virtual void dispatchDidReceiveTitle(const WTF::String&);
+  virtual void dispatchDidReceiveTitle(const WebCore::StringWithDirection&);
   virtual void dispatchDidChangeIcons();
   virtual void dispatchDidCommitLoad();
   virtual void dispatchDidFailProvisionalLoad(const WebCore::ResourceError&);
@@ -247,7 +247,8 @@ class FrameLoaderClient : public WebCore::FrameLoaderClient {
   virtual WTF::PassRefPtr<WebCore::DocumentLoader> createDocumentLoader(
       const WebCore::ResourceRequest&,
       const WebCore::SubstituteData&);
-  virtual void setTitle(const WTF::String& title, const WebCore::KURL&);
+  virtual void setTitle(const WebCore::StringWithDirection& title,
+                        const WebCore::KURL&);
 
   virtual WTF::String userAgent(const WebCore::KURL&);
 

@@ -41,6 +41,7 @@ namespace WebCore {
 class Frame;
 class HistoryItem;
 class SerializedScriptValue;
+class StringWithDirection;
 
 class HistoryController {
   WTF_MAKE_NONCOPYABLE(HistoryController);
@@ -73,7 +74,7 @@ class HistoryController {
 
   HistoryItem* currentItem() const { return m_currentItem.get(); }
   void setCurrentItem(HistoryItem*);
-  void setCurrentItemTitle(const String&);
+  void setCurrentItemTitle(const StringWithDirection&);
   bool currentItemShouldBeReplaced() const;
 
   HistoryItem* previousItem() const { return m_previousItem.get(); }
