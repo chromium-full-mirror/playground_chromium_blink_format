@@ -941,6 +941,12 @@ void LayoutTestController::setEditingBehavior(const char* editingBehavior) {
                  WEBKIT_EDITING_BEHAVIOR_UNIX, NULL);
 }
 
+JSValueRef LayoutTestController::shadowRoot(JSContextRef context,
+                                            JSValueRef jsElement) {
+  // FIXME: Implement this.
+  return JSValueMakeUndefined(context);
+}
+
 void LayoutTestController::abortModal() {}
 
 bool LayoutTestController::hasSpellingMarker(int from, int length) {

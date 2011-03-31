@@ -2478,6 +2478,19 @@ static JSValueRef setAsynchronousSpellCheckingEnabledCallback(
   return JSValueMakeUndefined(context);
 }
 
+static JSValueRef shadowRootCallback(JSContextRef context,
+                                     JSObjectRef function,
+                                     JSObjectRef thisObject,
+                                     size_t argumentCount,
+                                     const JSValueRef arguments[],
+                                     JSValueRef* exception) {
+  if (argumentCount != 1)
+    return JSValueMakeUndefined(context);
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  return controller->shadowRoot(context, arguments[0]);
+}
+
 static JSValueRef showWebInspectorCallback(JSContextRef context,
                                            JSObjectRef function,
                                            JSObjectRef thisObject,
@@ -3442,6 +3455,8 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setAsynchronousSpellCheckingEnabled",
        setAsynchronousSpellCheckingEnabledCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"shadowRoot", shadowRootCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"showWebInspector", showWebInspectorCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
