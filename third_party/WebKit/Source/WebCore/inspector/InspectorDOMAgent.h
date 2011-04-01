@@ -1,6 +1,6 @@
 /*
  * Copyright (C) 2009 Apple Inc. All rights reserved.
- * Copyright (C) 2009-2011 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -118,12 +118,10 @@ class InspectorDOMAgent {
   void querySelector(ErrorString*,
                      int nodeId,
                      const String& selectors,
-                     bool documentWide,
                      int* elementId);
   void querySelectorAll(ErrorString*,
                         int nodeId,
                         const String& selectors,
-                        bool documentWide,
                         RefPtr<InspectorArray>* result);
   void getDocument(ErrorString*, RefPtr<InspectorObject>* root);
   void getChildNodes(ErrorString*, int nodeId);
@@ -214,7 +212,6 @@ class InspectorDOMAgent {
   Node* assertNode(ErrorString*, int nodeId);
   Element* assertElement(ErrorString*, int nodeId);
   HTMLElement* assertHTMLElement(ErrorString*, int nodeId);
-  Node* nodeToSelectOn(ErrorString*, int nodeId, bool documentWide);
 
   int pushNodePathToFrontend(Node*);
   void pushChildNodesToFrontend(int nodeId);
