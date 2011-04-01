@@ -23,8 +23,13 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#ifndef DragClientQt_h
+#define DragClientQt_h
+
 #include "DragClient.h"
+
 class QWebPage;
+
 namespace WebCore {
 
 class DragClientQt : public DragClient {
@@ -32,13 +37,13 @@ class DragClientQt : public DragClient {
   DragClientQt(QWebPage* webPage) : m_webPage(webPage){};
   virtual void willPerformDragDestinationAction(DragDestinationAction,
                                                 DragData*);
-  virtual WebCore::DragDestinationAction actionMaskForDrag(DragData*);
+  virtual DragDestinationAction actionMaskForDrag(DragData*);
   virtual void dragControllerDestroyed();
   virtual DragSourceAction dragSourceActionMaskForPoint(const IntPoint&);
   virtual void willPerformDragSourceAction(DragSourceAction,
                                            const IntPoint&,
                                            Clipboard*);
-  virtual void startDrag(DragImageRef dragImage,
+  virtual void startDrag(DragImageRef,
                          const IntPoint& dragImageOrigin,
                          const IntPoint& eventPos,
                          Clipboard*,
@@ -49,3 +54,5 @@ class DragClientQt : public DragClient {
   QWebPage* m_webPage;
 };
 }
+
+#endif
