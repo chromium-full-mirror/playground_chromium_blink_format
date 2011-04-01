@@ -101,7 +101,7 @@ class QWebFramePrivate {
   static QWebFrame* kit(const WebCore::Frame*);
 
   void renderRelativeCoords(WebCore::GraphicsContext*,
-                            QWebFrame::RenderLayer,
+                            QFlags<QWebFrame::RenderLayer>,
                             const QRegion& clip);
 #if ENABLE(TILED_BACKING_STORE)
   void renderFromTiledBackingStore(WebCore::GraphicsContext*,
@@ -109,9 +109,12 @@ class QWebFramePrivate {
 #endif
 
 #if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
-  void renderCompositedLayers(WebCore::GraphicsContext* context,
+  void renderCompositedLayers(WebCore::GraphicsContext*,
                               const WebCore::IntRect& clip);
 #endif
+  void renderFrameExtras(WebCore::GraphicsContext*,
+                         QFlags<QWebFrame::RenderLayer>,
+                         const QRegion& clip);
   QWebFrame* q;
   Qt::ScrollBarPolicy horizontalScrollBarPolicy;
   Qt::ScrollBarPolicy verticalScrollBarPolicy;
