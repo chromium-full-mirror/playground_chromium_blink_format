@@ -46,7 +46,8 @@ namespace WebCore {
 // to the string.
 class StringWithDirection {
  public:
-  StringWithDirection() {}
+  StringWithDirection() : m_direction(LTR) {}
+
   StringWithDirection(const String& string, TextDirection dir)
       : m_string(string), m_direction(dir) {}
 
