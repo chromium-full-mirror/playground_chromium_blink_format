@@ -49,6 +49,8 @@ class WebDatabaseManager : public WebCore::DatabaseTrackerClient {
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
+  void setQuotaForOrigin(const String& originIdentifier,
+                         unsigned long long quota) const;
 
  public:
   void deleteAllDatabases() const;
@@ -67,8 +69,6 @@ class WebDatabaseManager : public WebCore::DatabaseTrackerClient {
   void deleteDatabaseWithNameForOrigin(const String& databaseIdentifier,
                                        const String& originIdentifier) const;
   void deleteDatabasesForOrigin(const String& originIdentifier) const;
-  void setQuotaForOrigin(const String& originIdentifier,
-                         unsigned long long quota) const;
 
   // WebCore::DatabaseTrackerClient
   virtual void dispatchDidModifyOrigin(WebCore::SecurityOrigin*);

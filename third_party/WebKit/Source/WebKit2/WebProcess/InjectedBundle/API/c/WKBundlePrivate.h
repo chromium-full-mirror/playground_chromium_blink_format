@@ -107,6 +107,7 @@ WK_EXPORT void WKBundleOverrideAllowUniversalAccessFromFileURLsForTestRunner(
     WKBundlePageGroupRef pageGroup,
     bool enabled);
 WK_EXPORT void WKBundleClearAllDatabases(WKBundleRef bundle);
+WK_EXPORT void WKBundleSetDatabaseQuota(WKBundleRef bundle, uint64_t);
 
 #ifdef __cplusplus
 }

@@ -178,3 +178,7 @@ void WKBundleReportException(JSContextRef context, JSValueRef exception) {
 void WKBundleClearAllDatabases(WKBundleRef bundleRef) {
   toImpl(bundleRef)->clearAllDatabases();
 }
+
+void WKBundleSetDatabaseQuota(WKBundleRef bundleRef, uint64_t quota) {
+  toImpl(bundleRef)->setDatabaseQuota(quota);
+}
