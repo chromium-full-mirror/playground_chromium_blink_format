@@ -38,7 +38,7 @@ class PlatformKeyboardEvent;
 struct KeypressCommand {
   KeypressCommand() {}
   KeypressCommand(const String& commandName) : commandName(commandName) {
-    ASSERT(isASCIILower(commandName[0]));
+    ASSERT(isASCIILower(commandName[0U]));
   }
   KeypressCommand(const String& commandName, const String& text)
       : commandName(commandName), text(text) {
