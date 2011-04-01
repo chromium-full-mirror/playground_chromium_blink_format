@@ -35,22 +35,24 @@
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
-
 class IDBDatabaseCallbacks;
+}
 
-class WebIDBDatabaseCallbacksImpl : public WebKit::WebIDBDatabaseCallbacks {
+namespace WebKit {
+
+class WebIDBDatabaseCallbacksImpl : public WebIDBDatabaseCallbacks {
  public:
-  WebIDBDatabaseCallbacksImpl(PassRefPtr<IDBDatabaseCallbacks>);
+  WebIDBDatabaseCallbacksImpl(PassRefPtr<WebCore::IDBDatabaseCallbacks>);
   virtual ~WebIDBDatabaseCallbacksImpl();
 
-  virtual void onVersionChange(const WebKit::WebString& version);
+  virtual void onVersionChange(const WebString& version);
 
  private:
-  RefPtr<IDBDatabaseCallbacks> m_callbacks;
+  RefPtr<WebCore::IDBDatabaseCallbacks> m_callbacks;
 };
 
-}  // namespace WebCore
+}  // namespace WebKit
 
-#endif
+#endif  // ENABLE(INDEXED_DATABASE)
 
 #endif  // WebIDBDatabaseCallbacksImpl_h

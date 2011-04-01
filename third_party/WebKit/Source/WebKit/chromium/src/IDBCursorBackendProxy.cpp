@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -36,15 +36,16 @@
 #include "WebIDBKey.h"
 #include "WebSerializedScriptValue.h"
 
-namespace WebCore {
+using namespace WebCore;
+
+namespace WebKit {
 
 PassRefPtr<IDBCursorBackendInterface> IDBCursorBackendProxy::create(
-    PassOwnPtr<WebKit::WebIDBCursor> idbCursor) {
+    PassOwnPtr<WebIDBCursor> idbCursor) {
   return adoptRef(new IDBCursorBackendProxy(idbCursor));
 }
 
-IDBCursorBackendProxy::IDBCursorBackendProxy(
-    PassOwnPtr<WebKit::WebIDBCursor> idbCursor)
+IDBCursorBackendProxy::IDBCursorBackendProxy(PassOwnPtr<WebIDBCursor> idbCursor)
     : m_idbCursor(idbCursor) {}
 
 IDBCursorBackendProxy::~IDBCursorBackendProxy() {}
@@ -82,6 +83,6 @@ void IDBCursorBackendProxy::deleteFunction(PassRefPtr<IDBCallbacks> callbacks,
   m_idbCursor->deleteFunction(new WebIDBCallbacksImpl(callbacks), ec);
 }
 
-}  // namespace WebCore
+}  // namespace WebKit
 
 #endif  // ENABLE(INDEXED_DATABASE)

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -29,28 +29,28 @@
 #ifndef IDBFactoryBackendProxy_h
 #define IDBFactoryBackendProxy_h
 
-#include "IDBFactoryBackendInterface.h"
-
 #if ENABLE(INDEXED_DATABASE)
 
-namespace WebKit {
-class WebIDBFactory;
-}
+#include "IDBFactoryBackendInterface.h"
 
 namespace WebCore {
-
 class DOMStringList;
+}
 
-class IDBFactoryBackendProxy : public IDBFactoryBackendInterface {
+namespace WebKit {
+
+class WebIDBFactory;
+
+class IDBFactoryBackendProxy : public WebCore::IDBFactoryBackendInterface {
  public:
-  static PassRefPtr<IDBFactoryBackendInterface> create();
+  static PassRefPtr<WebCore::IDBFactoryBackendInterface> create();
   virtual ~IDBFactoryBackendProxy();
 
-  PassRefPtr<DOMStringList> databases(void) const;
+  PassRefPtr<WebCore::DOMStringList> databases(void) const;
   virtual void open(const String& name,
-                    PassRefPtr<IDBCallbacks>,
-                    PassRefPtr<SecurityOrigin>,
-                    Frame*,
+                    PassRefPtr<WebCore::IDBCallbacks>,
+                    PassRefPtr<WebCore::SecurityOrigin>,
+                    WebCore::Frame*,
                     const String& dataDir,
                     int64_t maximumSize,
                     BackingStoreType);
@@ -59,10 +59,10 @@ class IDBFactoryBackendProxy : public IDBFactoryBackendInterface {
   IDBFactoryBackendProxy();
 
   // We don't own this pointer (unlike all the other proxy classes which do).
-  WebKit::WebIDBFactory* m_webIDBFactory;
+  WebIDBFactory* m_webIDBFactory;
 };
 
-}  // namespace WebCore
+}  // namespace WebKit
 
 #endif
 

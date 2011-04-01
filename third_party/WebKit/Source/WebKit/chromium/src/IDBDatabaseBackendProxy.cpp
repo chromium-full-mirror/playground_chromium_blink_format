@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -24,12 +24,14 @@
  */
 
 #include "config.h"
-#include "IDBDatabaseProxy.h"
+#include "IDBDatabaseBackendProxy.h"
+
+#if ENABLE(INDEXED_DATABASE)
 
 #include "DOMStringList.h"
 #include "IDBCallbacks.h"
 #include "IDBDatabaseCallbacks.h"
-#include "IDBObjectStoreProxy.h"
+#include "IDBObjectStoreBackendProxy.h"
 #include "IDBTransactionBackendProxy.h"
 #include "WebDOMStringList.h"
 #include "WebFrameImpl.h"
@@ -40,33 +42,35 @@
 #include "WebIDBObjectStore.h"
 #include "WebIDBTransaction.h"
 
-#if ENABLE(INDEXED_DATABASE)
+using namespace WebCore;
 
-namespace WebCore {
+namespace WebKit {
 
-PassRefPtr<IDBDatabaseBackendInterface> IDBDatabaseProxy::create(
-    PassOwnPtr<WebKit::WebIDBDatabase> database) {
-  return adoptRef(new IDBDatabaseProxy(database));
+PassRefPtr<IDBDatabaseBackendInterface> IDBDatabaseBackendProxy::create(
+    PassOwnPtr<WebIDBDatabase> database) {
+  return adoptRef(new IDBDatabaseBackendProxy(database));
 }
 
-IDBDatabaseProxy::IDBDatabaseProxy(PassOwnPtr<WebKit::WebIDBDatabase> database)
+IDBDatabaseBackendProxy::IDBDatabaseBackendProxy(
+    PassOwnPtr<WebIDBDatabase> database)
     : m_webIDBDatabase(database) {}
 
-IDBDatabaseProxy::~IDBDatabaseProxy() {}
+IDBDatabaseBackendProxy::~IDBDatabaseBackendProxy() {}
 
-String IDBDatabaseProxy::name() const {
+String IDBDatabaseBackendProxy::name() const {
   return m_webIDBDatabase->name();
 }
 
-String IDBDatabaseProxy::version() const {
+String IDBDatabaseBackendProxy::version() const {
   return m_webIDBDatabase->version();
 }
 
-PassRefPtr<DOMStringList> IDBDatabaseProxy::objectStoreNames() const {
+PassRefPtr<DOMStringList> IDBDatabaseBackendProxy::objectStoreNames() const {
   return m_webIDBDatabase->objectStoreNames();
 }
 
-PassRefPtr<IDBObjectStoreBackendInterface> IDBDatabaseProxy::createObjectStore(
+PassRefPtr<IDBObjectStoreBackendInterface>
+IDBDatabaseBackendProxy::createObjectStore(
     const String& name,
     const String& keyPath,
     bool autoIncrement,
@@ -77,15 +81,15 @@ PassRefPtr<IDBObjectStoreBackendInterface> IDBDatabaseProxy::createObjectStore(
   // all implementations of IDB interfaces are proxy objects.
   IDBTransactionBackendProxy* transactionProxy =
       static_cast<IDBTransactionBackendProxy*>(transaction);
-  WebKit::WebIDBObjectStore* objectStore = m_webIDBDatabase->createObjectStore(
+  WebIDBObjectStore* objectStore = m_webIDBDatabase->createObjectStore(
       name, keyPath, autoIncrement, *transactionProxy->getWebIDBTransaction(),
       ec);
   if (!objectStore)
     return 0;
-  return IDBObjectStoreProxy::create(objectStore);
+  return IDBObjectStoreBackendProxy::create(objectStore);
 }
 
-void IDBDatabaseProxy::deleteObjectStore(
+void IDBDatabaseBackendProxy::deleteObjectStore(
     const String& name,
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
@@ -98,7 +102,7 @@ void IDBDatabaseProxy::deleteObjectStore(
       name, *transactionProxy->getWebIDBTransaction(), ec);
 }
 
-void IDBDatabaseProxy::setVersion(
+void IDBDatabaseBackendProxy::setVersion(
     const String& version,
     PassRefPtr<IDBCallbacks> callbacks,
     PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks,
@@ -106,12 +110,12 @@ void IDBDatabaseProxy::setVersion(
   m_webIDBDatabase->setVersion(version, new WebIDBCallbacksImpl(callbacks), ec);
 }
 
-PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseProxy::transaction(
+PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseBackendProxy::transaction(
     DOMStringList* storeNames,
     unsigned short mode,
     ExceptionCode& ec) {
-  WebKit::WebDOMStringList names(storeNames);
-  WebKit::WebIDBTransaction* transaction =
+  WebDOMStringList names(storeNames);
+  WebIDBTransaction* transaction =
       m_webIDBDatabase->transaction(names, mode, ec);
   if (!transaction) {
     ASSERT(ec);
@@ -120,15 +124,15 @@ PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseProxy::transaction(
   return IDBTransactionBackendProxy::create(transaction);
 }
 
-void IDBDatabaseProxy::close(PassRefPtr<IDBDatabaseCallbacks>) {
+void IDBDatabaseBackendProxy::close(PassRefPtr<IDBDatabaseCallbacks>) {
   m_webIDBDatabase->close();
 }
 
-void IDBDatabaseProxy::open(
+void IDBDatabaseBackendProxy::open(
     PassRefPtr<IDBDatabaseCallbacks> databaseCallbacks) {
   m_webIDBDatabase->open(new WebIDBDatabaseCallbacksImpl(databaseCallbacks));
 }
 
-}  // namespace WebCore
+}  // namespace WebKit
 
 #endif  // ENABLE(INDEXED_DATABASE)
