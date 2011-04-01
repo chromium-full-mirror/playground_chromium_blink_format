@@ -942,9 +942,8 @@ void LayoutTestController::setEditingBehavior(const char* editingBehavior) {
 }
 
 JSValueRef LayoutTestController::shadowRoot(JSContextRef context,
-                                            JSValueRef jsElement) {
-  // FIXME: Implement this.
-  return JSValueMakeUndefined(context);
+                                            JSValueRef element) {
+  return DumpRenderTreeSupportGtk::shadowRoot(context, element);
 }
 
 void LayoutTestController::abortModal() {}
