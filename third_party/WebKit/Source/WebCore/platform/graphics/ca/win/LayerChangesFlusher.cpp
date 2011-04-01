@@ -28,7 +28,7 @@
 
 #if USE(ACCELERATED_COMPOSITING)
 
-#include "CACFLayerTreeHost.h"
+#include "AbstractCACFLayerTreeHost.h"
 #include "WebCoreInstanceHandle.h"
 #include <wtf/StdLibExtras.h>
 #include <wtf/Vector.h>
@@ -44,14 +44,14 @@ LayerChangesFlusher::LayerChangesFlusher()
     : m_hook(0), m_isCallingHosts(false) {}
 
 void LayerChangesFlusher::flushPendingLayerChangesSoon(
-    CACFLayerTreeHost* host) {
+    AbstractCACFLayerTreeHost* host) {
   if (!m_hostsWithChangesToFlush.add(host).second || m_hook)
     return;
 
   setHook();
 }
 
-void LayerChangesFlusher::cancelPendingFlush(CACFLayerTreeHost* host) {
+void LayerChangesFlusher::cancelPendingFlush(AbstractCACFLayerTreeHost* host) {
   m_hostsWithChangesToFlush.remove(host);
 
   if (!m_hostsWithChangesToFlush.isEmpty() || !m_hook)
@@ -78,7 +78,7 @@ LRESULT LayerChangesFlusher::hookFired(int code, WPARAM wParam, LPARAM lParam) {
   // Calling out to the hosts can cause m_hostsWithChangesToFlush to be
   // modified, so we copy it
   // into a Vector first.
-  Vector<CACFLayerTreeHost*> hosts;
+  Vector<AbstractCACFLayerTreeHost*> hosts;
   copyToVector(m_hostsWithChangesToFlush, hosts);
   m_hostsWithChangesToFlush.clear();
 
