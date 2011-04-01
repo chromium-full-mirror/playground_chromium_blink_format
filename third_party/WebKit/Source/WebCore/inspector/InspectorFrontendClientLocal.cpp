@@ -44,6 +44,7 @@
 #include "PlatformString.h"
 #include "ScriptFunctionCall.h"
 #include "ScriptObject.h"
+#include "Settings.h"
 
 namespace WebCore {
 
@@ -66,7 +67,9 @@ InspectorFrontendClientLocal::InspectorFrontendClientLocal(
     : m_inspectorController(inspectorController),
       m_frontendPage(frontendPage),
       m_frontendScriptState(0),
-      m_settings(settings) {}
+      m_settings(settings) {
+  m_frontendPage->settings()->setAllowFileAccessFromFileURLs(true);
+}
 
 InspectorFrontendClientLocal::~InspectorFrontendClientLocal() {
   if (m_frontendHost)
