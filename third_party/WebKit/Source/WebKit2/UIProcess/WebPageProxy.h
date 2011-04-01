@@ -551,6 +551,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                        const String& originatingURLString,
                                        WebData*);
 
+  void linkClicked(const String&, const WebMouseEvent&);
+
  private:
   WebPageProxy(PageClient*, WebContext*, WebPageGroup*, uint64_t pageID);
 

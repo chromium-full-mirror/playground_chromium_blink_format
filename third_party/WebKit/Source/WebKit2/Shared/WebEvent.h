@@ -44,6 +44,8 @@ namespace WebKit {
 class WebEvent {
  public:
   enum Type {
+    NoType = -1,
+
     // WebMouseEvent
     MouseDown,
     MouseUp,
@@ -92,7 +94,7 @@ class WebEvent {
   double timestamp() const { return m_timestamp; }
 
  protected:
-  WebEvent() {}
+  WebEvent();
 
   WebEvent(Type, Modifiers, double timestamp);
 
@@ -110,7 +112,7 @@ class WebMouseEvent : public WebEvent {
  public:
   enum Button { NoButton = -1, LeftButton, MiddleButton, RightButton };
 
-  WebMouseEvent() {}
+  WebMouseEvent();
 
   WebMouseEvent(Type,
                 Button,
