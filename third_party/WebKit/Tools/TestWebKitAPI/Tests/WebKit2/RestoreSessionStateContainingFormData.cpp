@@ -56,7 +56,7 @@ static WKRetainPtr<WKDataRef> createSessionStateContainingFormData(
 
   WKPageLoadURL(
       webView.page(),
-      Util::adoptWK(Util::createURLForResource("simple-form", "html")).get());
+      adoptWK(Util::createURLForResource("simple-form", "html")).get());
   Util::run(&didFinishLoad);
   didFinishLoad = false;
 
@@ -64,7 +64,7 @@ static WKRetainPtr<WKDataRef> createSessionStateContainingFormData(
   Util::run(&didFinishLoad);
   didFinishLoad = false;
 
-  return Util::adoptWK(WKPageCopySessionState(webView.page(), 0, 0));
+  return adoptWK(WKPageCopySessionState(webView.page(), 0, 0));
 }
 
 TEST(WebKit2, RestoreSessionStateContainingFormData) {

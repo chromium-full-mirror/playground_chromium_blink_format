@@ -48,7 +48,7 @@ static void decidePolicyForResponse(WKPageRef,
 }
 
 TEST(WebKit2, AboutBlankLoad) {
-  WKRetainPtr<WKContextRef> context = Util::adoptWK(WKContextCreate());
+  WKRetainPtr<WKContextRef> context = adoptWK(WKContextCreate());
   PlatformWebView webView(context.get());
 
   WKPagePolicyClient policyClient;
@@ -58,7 +58,7 @@ TEST(WebKit2, AboutBlankLoad) {
   WKPageSetPagePolicyClient(webView.page(), &policyClient);
 
   WKPageLoadURL(webView.page(),
-                Util::adoptWK(WKURLCreateWithUTF8CString("about:blank")).get());
+                adoptWK(WKURLCreateWithUTF8CString("about:blank")).get());
 
   Util::run(&done);
 }

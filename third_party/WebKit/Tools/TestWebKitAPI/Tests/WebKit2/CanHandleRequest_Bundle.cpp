@@ -48,8 +48,8 @@ CanHandleRequestTest::CanHandleRequestTest(const std::string& identifier)
 
 static bool canHandleURL(const char* url) {
   return WKBundlePageCanHandleRequest(
-      Util::adoptWK(WKURLRequestCreateWithWKURL(
-                        Util::adoptWK(WKURLCreateWithUTF8CString(url)).get()))
+      adoptWK(WKURLRequestCreateWithWKURL(
+                  adoptWK(WKURLCreateWithUTF8CString(url)).get()))
           .get());
 }
 
@@ -65,7 +65,7 @@ void CanHandleRequestTest::didReceiveMessage(WKBundleRef bundle,
     return;
 
   WKBundlePostMessage(bundle, Util::toWK("DidCheckCanHandleRequest").get(),
-                      Util::adoptWK(WKBooleanCreate(runTest())).get());
+                      adoptWK(WKBooleanCreate(runTest())).get());
 }
 
 }  // namespace TestWebKitAPI

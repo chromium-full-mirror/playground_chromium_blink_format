@@ -90,7 +90,7 @@ TEST(WebKit2, CookieManager) {
   WKPageSetPageLoaderClient(webView.page(), &loaderClient);
 
   WKPageLoadURL(webView.page(),
-                Util::adoptWK(WKURLCreateWithUTF8CString("about:blank")).get());
+                adoptWK(WKURLCreateWithUTF8CString("about:blank")).get());
 
   Util::run(&testDone);
 }
