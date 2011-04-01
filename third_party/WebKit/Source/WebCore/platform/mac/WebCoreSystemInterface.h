@@ -204,7 +204,6 @@ extern void (*wkSetCONNECTProxyAuthorizationForStream)(
     CFStringRef proxyAuthorizationString);
 extern CFHTTPMessageRef (*wkCopyCONNECTProxyResponse)(CFReadStreamRef,
                                                       CFURLRef responseURL);
-extern BOOL (*wkIsLatchingWheelEvent)(NSEvent*);
 
 #ifndef BUILDING_ON_TIGER
 extern void (*wkGetGlyphsForCharacters)(CGFontRef,
@@ -244,6 +243,15 @@ extern void* wkGetHyphenationLocationBeforeIndex;
 #else
 extern CFIndex (*wkGetHyphenationLocationBeforeIndex)(CFStringRef string,
                                                       CFIndex index);
+
+typedef enum {
+  wkEventPhaseNone = 0,
+  wkEventPhaseBegan = 1,
+  wkEventPhaseChanged = 2,
+  wkEventPhaseEnded = 3,
+} wkEventPhase;
+
+extern int (*wkGetNSEventMomentumPhase)(NSEvent*);
 #endif
 
 extern CTLineRef (*wkCreateCTLineWithUniCharProvider)(
