@@ -63,6 +63,7 @@ class SVGMarkerLayoutInfo {
   void addLayoutedMarker(RenderSVGResourceMarker*,
                          const FloatPoint& origin,
                          float angle);
+  void clear();
 
  private:
   RenderSVGResourceMarker* m_midMarker;
