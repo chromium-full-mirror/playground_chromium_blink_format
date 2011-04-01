@@ -199,7 +199,7 @@ inline bool operator!=(T* a, const WKRetainPtr<U>& b) {
 }
 
 template <typename T>
-static inline WKRetainPtr<T> adoptWK(T o) {
+inline WKRetainPtr<T> adoptWK(T o) {
   return WKRetainPtr<T>(AdoptWK, o);
 }
 
