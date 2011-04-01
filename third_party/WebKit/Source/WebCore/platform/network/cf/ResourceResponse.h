@@ -43,16 +43,16 @@ namespace WebCore {
 
 class ResourceResponse : public ResourceResponseBase {
  public:
-  ResourceResponse() : m_initLevel(AllFields) {}
+  ResourceResponse() : m_isUpToDate(true) {}
 
 #if USE(CFNETWORK)
   ResourceResponse(CFURLResponseRef cfResponse)
-      : m_cfResponse(cfResponse), m_initLevel(Uninitialized) {
+      : m_cfResponse(cfResponse), m_isUpToDate(false) {
     m_isNull = !cfResponse;
   }
 #else
   ResourceResponse(NSURLResponse* nsResponse)
-      : m_nsResponse(nsResponse), m_initLevel(Uninitialized) {
+      : m_nsResponse(nsResponse), m_isUpToDate(false) {
     m_isNull = !nsResponse;
   }
 #endif
@@ -67,14 +67,14 @@ class ResourceResponse : public ResourceResponseBase {
                              expectedLength,
                              textEncodingName,
                              filename),
-        m_initLevel(AllFields) {}
+        m_isUpToDate(true) {}
 
   unsigned memoryUsage() const {
     // FIXME: Find some programmatic lighweight way to calculate
     // ResourceResponse and associated classes.
     // This is a rough estimate of resource overhead based on stats collected
-    // from memory usage tests.
-    return 3800;
+    // from the stress test.
+    return 3072;
     /*  1280 * 2 +                // average size of ResourceResponse. Doubled
        to account for the WebCore copy and the CF copy.
                                   // Mostly due to the size of the hash maps,
@@ -94,7 +94,7 @@ class ResourceResponse : public ResourceResponseBase {
  private:
   friend class ResourceResponseBase;
 
-  void platformLazyInit(InitLevel);
+  void platformLazyInit();
   PassOwnPtr<CrossThreadResourceResponseData> doPlatformCopyData(
       PassOwnPtr<CrossThreadResourceResponseData> data) const {
     return data;
@@ -109,7 +109,7 @@ class ResourceResponse : public ResourceResponseBase {
 #else
   mutable RetainPtr<NSURLResponse> m_nsResponse;
 #endif
-  InitLevel m_initLevel;
+  bool m_isUpToDate;
 };
 
 struct CrossThreadResourceResponseData
