@@ -35,6 +35,7 @@
 #include "WKBundleAPICast.h"
 #include "WebContextMessageKinds.h"
 #include "WebCoreArgumentCoders.h"
+#include "WebDatabaseManager.h"
 #include "WebPage.h"
 #include "WebPreferencesStore.h"
 #include "WebProcess.h"
@@ -123,6 +124,10 @@ void InjectedBundle::overrideAllowUniversalAccessFromFileURLsForTestRunner(
   for (HashSet<Page*>::iterator iter = pages.begin(); iter != pages.end();
        ++iter)
     (*iter)->settings()->setAllowUniversalAccessFromFileURLs(enabled);
+}
+
+void InjectedBundle::clearAllDatabases() {
+  WebDatabaseManager::shared().deleteAllDatabases();
 }
 
 static PassOwnPtr<Vector<String>> toStringVector(ImmutableArray* patterns) {
