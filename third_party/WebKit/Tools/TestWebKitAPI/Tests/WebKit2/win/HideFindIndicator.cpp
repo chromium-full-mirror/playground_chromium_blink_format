@@ -68,7 +68,7 @@ TEST(WebKit2, HideFindIndicator) {
   initialize(webView);
 
   WKRetainPtr<WKURLRef> url =
-      Util::adoptWK(Util::createURLForResource("find", "html"));
+      adoptWK(Util::createURLForResource("find", "html"));
   WKPageLoadURL(webView.page(), url.get());
   Util::run(&didFinishLoad);
   didFinishLoad = false;
