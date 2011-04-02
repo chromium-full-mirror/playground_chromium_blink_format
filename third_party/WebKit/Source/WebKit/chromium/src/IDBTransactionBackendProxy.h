@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011 Google Inc. All rights reserved.
+ * Copyright (C) 2010 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -26,44 +26,46 @@
 #ifndef IDBTransactionBackendProxy_h
 #define IDBTransactionBackendProxy_h
 
+#include "IDBTransactionBackendInterface.h"
+
 #if ENABLE(INDEXED_DATABASE)
 
-#include "IDBTransactionBackendInterface.h"
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
 
 namespace WebKit {
-
 class WebIDBTransaction;
+}
 
-class IDBTransactionBackendProxy
-    : public WebCore::IDBTransactionBackendInterface {
+namespace WebCore {
+
+class IDBTransactionBackendProxy : public IDBTransactionBackendInterface {
  public:
   static PassRefPtr<IDBTransactionBackendInterface> create(
-      PassOwnPtr<WebIDBTransaction>);
+      PassOwnPtr<WebKit::WebIDBTransaction>);
   virtual ~IDBTransactionBackendProxy();
 
-  virtual PassRefPtr<WebCore::IDBObjectStoreBackendInterface> objectStore(
+  virtual PassRefPtr<IDBObjectStoreBackendInterface> objectStore(
       const String& name,
-      WebCore::ExceptionCode&);
+      ExceptionCode&);
   virtual unsigned short mode() const;
   virtual void abort();
-  virtual bool scheduleTask(PassOwnPtr<WebCore::ScriptExecutionContext::Task>,
-                            PassOwnPtr<WebCore::ScriptExecutionContext::Task>);
+  virtual bool scheduleTask(PassOwnPtr<ScriptExecutionContext::Task>,
+                            PassOwnPtr<ScriptExecutionContext::Task>);
   virtual void didCompleteTaskEvents();
-  virtual void setCallbacks(WebCore::IDBTransactionCallbacks*);
+  virtual void setCallbacks(IDBTransactionCallbacks*);
 
-  WebIDBTransaction* getWebIDBTransaction() const {
+  WebKit::WebIDBTransaction* getWebIDBTransaction() const {
     return m_webIDBTransaction.get();
   }
 
  private:
-  IDBTransactionBackendProxy(PassOwnPtr<WebIDBTransaction>);
+  IDBTransactionBackendProxy(PassOwnPtr<WebKit::WebIDBTransaction>);
 
-  OwnPtr<WebIDBTransaction> m_webIDBTransaction;
+  OwnPtr<WebKit::WebIDBTransaction> m_webIDBTransaction;
 };
 
-}  // namespace WebKit
+}  // namespace WebCore
 
 #endif
 

@@ -30,17 +30,15 @@
 
 #include "WebIDBDatabaseCallbacks.h"
 
-using namespace WebCore;
-
-namespace WebKit {
+namespace WebCore {
 
 PassRefPtr<IDBDatabaseCallbacksProxy> IDBDatabaseCallbacksProxy::create(
-    PassOwnPtr<WebIDBDatabaseCallbacks> callbacks) {
+    PassOwnPtr<WebKit::WebIDBDatabaseCallbacks> callbacks) {
   return adoptRef(new IDBDatabaseCallbacksProxy(callbacks));
 }
 
 IDBDatabaseCallbacksProxy::IDBDatabaseCallbacksProxy(
-    PassOwnPtr<WebIDBDatabaseCallbacks> callbacks)
+    PassOwnPtr<WebKit::WebIDBDatabaseCallbacks> callbacks)
     : m_callbacks(callbacks) {}
 
 IDBDatabaseCallbacksProxy::~IDBDatabaseCallbacksProxy() {}
@@ -50,6 +48,6 @@ void IDBDatabaseCallbacksProxy::onVersionChange(
   m_callbacks->onVersionChange(requestedVersion);
 }
 
-}  // namespace WebKit
+}  // namespace WebCore
 
 #endif  // ENABLE(INDEXED_DATABASE)

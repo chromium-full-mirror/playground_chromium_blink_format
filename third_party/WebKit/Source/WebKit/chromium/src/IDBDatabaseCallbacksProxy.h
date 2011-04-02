@@ -26,30 +26,33 @@
 #ifndef IDBDatabaseCallbacksProxy_h
 #define IDBDatabaseCallbacksProxy_h
 
+#include "IDBDatabaseCallbacks.h"
+
 #if ENABLE(INDEXED_DATABASE)
 
-#include "IDBDatabaseCallbacks.h"
 #include <wtf/PassOwnPtr.h>
 
 namespace WebKit {
-
 class WebIDBDatabaseCallbacks;
+}
 
-class IDBDatabaseCallbacksProxy : public WebCore::IDBDatabaseCallbacks {
+namespace WebCore {
+
+class IDBDatabaseCallbacksProxy : public IDBDatabaseCallbacks {
  public:
   static PassRefPtr<IDBDatabaseCallbacksProxy> create(
-      PassOwnPtr<WebIDBDatabaseCallbacks>);
+      PassOwnPtr<WebKit::WebIDBDatabaseCallbacks>);
   virtual ~IDBDatabaseCallbacksProxy();
 
   virtual void onVersionChange(const String& requestedVersion);
 
  private:
-  IDBDatabaseCallbacksProxy(PassOwnPtr<WebIDBDatabaseCallbacks>);
+  IDBDatabaseCallbacksProxy(PassOwnPtr<WebKit::WebIDBDatabaseCallbacks>);
 
-  OwnPtr<WebIDBDatabaseCallbacks> m_callbacks;
+  OwnPtr<WebKit::WebIDBDatabaseCallbacks> m_callbacks;
 };
 
-}  // namespace WebKit
+}  // namespace WebCore
 
 #endif
 
