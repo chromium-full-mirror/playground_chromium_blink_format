@@ -784,6 +784,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                      int32_t selectedIndex,
                      const PlatformPopupMenuData&);
   void hidePopupMenu();
+#if PLATFORM(WIN)
+  void setPopupMenuSelectedIndex(int32_t);
+#endif
 
   // Context Menu.
   void showContextMenu(const WebCore::IntPoint& menuLocation,

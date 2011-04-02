@@ -58,6 +58,8 @@ class WebPopupMenuProxyWin : public WebPopupMenuProxy,
                              int32_t selectedIndex);
   virtual void hidePopupMenu();
 
+  bool setFocusedIndex(int index, bool hotTracking = false);
+
   void hide() { hidePopupMenu(); }
 
  private:
@@ -117,7 +119,6 @@ class WebPopupMenuProxyWin : public WebPopupMenuProxy,
   void paint(const WebCore::IntRect& damageRect, HDC = 0);
   int visibleItems() const;
   int listIndexAtPoint(const WebCore::IntPoint&) const;
-  bool setFocusedIndex(int index, bool hotTracking = false);
   int focusedIndex() const;
   void focusFirst();
   void focusLast();
