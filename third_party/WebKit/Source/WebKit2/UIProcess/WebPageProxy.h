@@ -800,6 +800,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void speak(const String&);
   void stopSpeaking();
 
+  // Spotlight.
+  void searchWithSpotlight(const String&);
+
   // Dictionary.
   void didPerformDictionaryLookup(const String&, const DictionaryPopupInfo&);
 #endif
