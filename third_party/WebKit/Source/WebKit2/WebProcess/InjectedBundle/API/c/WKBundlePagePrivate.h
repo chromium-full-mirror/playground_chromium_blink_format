@@ -52,6 +52,10 @@ WK_EXPORT double WKBundlePageGetPageZoomFactor(WKBundlePageRef page);
 WK_EXPORT void WKBundlePageSetPageZoomFactor(WKBundlePageRef page,
                                              double zoomFactor);
 
+WK_EXPORT void WKBundlePageSetScaleAtOrigin(WKBundlePageRef page,
+                                            double scale,
+                                            WKPoint origin);
+
 WK_EXPORT void WKBundlePageForceRepaint(WKBundlePageRef page);
 
 WK_EXPORT void WKBundlePageSimulateMouseDown(WKBundlePageRef page,
