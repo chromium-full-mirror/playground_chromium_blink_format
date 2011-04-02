@@ -37,6 +37,7 @@ WK_EXPORT void WKBundleSetHostAllowsAnyHTTPSCertificate(WKBundleRef bundle,
 WK_EXPORT void WKBundleSetClientCertificate(
     WKBundleRef bundle,
     WKStringRef host,
+    WKStringRef certificateSystemStoreName,
     WKCertificateInfoRef certificateInfo);
 
 #ifdef __cplusplus

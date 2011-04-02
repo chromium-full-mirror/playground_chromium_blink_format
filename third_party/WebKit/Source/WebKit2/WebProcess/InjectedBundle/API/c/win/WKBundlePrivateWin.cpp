@@ -39,7 +39,9 @@ void WKBundleSetHostAllowsAnyHTTPSCertificate(WKBundleRef bundleRef,
 
 void WKBundleSetClientCertificate(WKBundleRef bundleRef,
                                   WKStringRef host,
+                                  WKStringRef certificateSystemStoreName,
                                   WKCertificateInfoRef certificateInfoRef) {
-  toImpl(bundleRef)->setClientCertificate(toWTFString(host),
-                                          toImpl(certificateInfoRef));
+  toImpl(bundleRef)->setClientCertificate(
+      toWTFString(host), toWTFString(certificateSystemStoreName),
+      toImpl(certificateInfoRef));
 }
