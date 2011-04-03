@@ -365,8 +365,12 @@ void RenderImage::paintAreaElementFocusRing(PaintInfo& paintInfo) {
   // box?
 
   RenderStyle* areaElementStyle = areaElement->computedStyle();
+  unsigned short outlineWidth = areaElementStyle->outlineWidth();
+  if (!outlineWidth)
+    return;
+
   paintInfo.context->drawFocusRing(
-      path, areaElementStyle->outlineWidth(), areaElementStyle->outlineOffset(),
+      path, outlineWidth, areaElementStyle->outlineOffset(),
       areaElementStyle->visitedDependentColor(CSSPropertyOutlineColor));
 }
 
