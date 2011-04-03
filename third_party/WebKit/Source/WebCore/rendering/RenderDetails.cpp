@@ -324,4 +324,11 @@ void RenderDetails::updateMarkerLocation() {
   }
 }
 
+void RenderDetails::computePreferredLogicalWidths() {
+  ASSERT(preferredLogicalWidthsDirty());
+
+  updateMarkerLocation();
+  RenderBlock::computePreferredLogicalWidths();
+}
+
 }  // namespace WebCore
