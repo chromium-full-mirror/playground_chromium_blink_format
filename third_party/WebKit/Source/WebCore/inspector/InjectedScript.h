@@ -50,7 +50,7 @@ typedef String ErrorString;
 
 class InjectedScript {
  public:
-  InjectedScript() {}
+  InjectedScript();
   ~InjectedScript() {}
 
   bool hasNoValue() const { return m_injectedScriptObject.hasNoValue(); }
@@ -95,7 +95,8 @@ class InjectedScript {
 
  private:
   friend InjectedScript InjectedScriptManager::injectedScriptFor(ScriptState*);
-  explicit InjectedScript(ScriptObject);
+  typedef bool (*InspectedStateAccessCheck)(ScriptState*);
+  InjectedScript(ScriptObject, InspectedStateAccessCheck);
 
   bool canAccessInspectedWindow();
   void makeCall(ScriptFunctionCall&, RefPtr<InspectorValue>* result);
@@ -105,6 +106,7 @@ class InjectedScript {
   ScriptValue nodeAsScriptValue(Node*);
 
   ScriptObject m_injectedScriptObject;
+  InspectedStateAccessCheck m_inspectedStateAccessCheck;
 };
 
 }  // namespace WebCore

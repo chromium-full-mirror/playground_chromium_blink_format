@@ -43,8 +43,12 @@
 
 namespace WebCore {
 
-InjectedScript::InjectedScript(ScriptObject injectedScriptObject)
-    : m_injectedScriptObject(injectedScriptObject) {}
+InjectedScript::InjectedScript() : m_inspectedStateAccessCheck(0) {}
+
+InjectedScript::InjectedScript(ScriptObject injectedScriptObject,
+                               InspectedStateAccessCheck accessCheck)
+    : m_injectedScriptObject(injectedScriptObject),
+      m_inspectedStateAccessCheck(accessCheck) {}
 
 void InjectedScript::evaluate(ErrorString* errorString,
                               const String& expression,
@@ -185,8 +189,7 @@ void InjectedScript::releaseObjectGroup(const String& objectGroup) {
 }
 
 bool InjectedScript::canAccessInspectedWindow() {
-  return InjectedScriptManager::canAccessInspectedWindow(
-      m_injectedScriptObject.scriptState());
+  return m_inspectedStateAccessCheck(m_injectedScriptObject.scriptState());
 }
 
 void InjectedScript::makeCall(ScriptFunctionCall& function,
