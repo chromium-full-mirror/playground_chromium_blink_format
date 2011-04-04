@@ -648,19 +648,6 @@ bool CSSMutableStyleDeclaration::setProperty(int propertyID,
   return true;
 }
 
-bool CSSMutableStyleDeclaration::setProperty(int propertyID,
-                                             double value,
-                                             CSSPrimitiveValue::UnitTypes unit,
-                                             bool important,
-                                             bool notifyChanged) {
-  CSSProperty property(propertyID, CSSPrimitiveValue::create(value, unit),
-                       important);
-  setPropertyInternal(property);
-  if (notifyChanged)
-    setNeedsStyleRecalc();
-  return true;
-}
-
 void CSSMutableStyleDeclaration::setStringProperty(
     int propertyId,
     const String& value,
