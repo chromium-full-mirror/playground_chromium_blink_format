@@ -49,6 +49,8 @@ class ApplyPropertyBase {
 };
 
 class CSSStyleApplyProperty {
+  WTF_MAKE_NONCOPYABLE(CSSStyleApplyProperty);
+
  public:
   static const CSSStyleApplyProperty& sharedCSSStyleApplyProperty();
 
