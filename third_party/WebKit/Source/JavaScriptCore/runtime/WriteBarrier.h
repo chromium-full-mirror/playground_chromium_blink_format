@@ -108,8 +108,11 @@ class WriteBarrierBase {
   }
 
   T* get() const { return reinterpret_cast<T*>(m_cell); }
+
   T* operator*() const { return static_cast<T*>(m_cell); }
+
   T* operator->() const { return static_cast<T*>(m_cell); }
+
   void clear() { m_cell = 0; }
 
   JSCell** slot() { return &m_cell; }
@@ -138,7 +141,12 @@ class WriteBarrierBase<Unknown> {
   void setWithoutWriteBarrier(JSValue value) {
     m_value = JSValue::encode(value);
   }
-  JSValue get() const { return JSValue::decode(m_value); }
+  JSValue get() const {
+#if ENABLE(JSC_ZOMBIES)
+    ASSERT(!JSValue::decode(m_value) || !JSValue::decode(m_value).isZombie());
+#endif
+    return JSValue::decode(m_value);
+  }
   void clear() { m_value = JSValue::encode(JSValue()); }
   void setUndefined() { m_value = JSValue::encode(jsUndefined()); }
   bool isNumber() const { return get().isNumber(); }

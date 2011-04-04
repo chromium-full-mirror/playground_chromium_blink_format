@@ -387,6 +387,7 @@ PassRefPtr<Structure> Structure::addPropertyTransitionToExistingStructure(
 }
 
 PassRefPtr<Structure> Structure::addPropertyTransition(
+    JSGlobalData& globalData,
     Structure* structure,
     const Identifier& propertyName,
     unsigned attributes,
@@ -426,7 +427,8 @@ PassRefPtr<Structure> Structure::addPropertyTransition(
 
   RefPtr<Structure> transition = create(structure);
 
-  transition->m_cachedPrototypeChain = structure->m_cachedPrototypeChain;
+  transition->m_cachedPrototypeChain.set(
+      globalData, structure->m_cachedPrototypeChain.get(), 0);
   transition->m_previous = structure;
   transition->m_nameInPrevious = propertyName.impl();
   transition->m_attributesInPrevious = attributes;
