@@ -2045,8 +2045,6 @@ bool WebView::keyDown(WPARAM virtualKeyCode,
                       LPARAM keyData,
                       bool systemKeyDown) {
   Frame* frame = m_page->focusController()->focusedOrMainFrame();
-  if (virtualKeyCode == VK_CAPITAL)
-    frame->eventHandler()->capsLockStateMayHaveChanged();
 
   PlatformKeyboardEvent keyEvent(m_viewWindow, virtualKeyCode, keyData,
                                  PlatformKeyboardEvent::RawKeyDown,
