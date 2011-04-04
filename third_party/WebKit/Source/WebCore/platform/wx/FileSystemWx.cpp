@@ -73,8 +73,11 @@ bool getFileSize(const String& path, long long& resultSize) {
 }
 
 bool getFileModificationTime(const String& path, time_t& t) {
-  t = wxFileName(path).GetModificationTime().GetTicks();
-  return true;
+  if (wxFileExists(path)) {
+    t = wxFileName(path).GetModificationTime().GetTicks();
+    return true;
+  }
+  return false;
 }
 
 bool makeAllDirectories(const String& path) {
@@ -97,19 +100,23 @@ String directoryName(const String& path) {
   return wxFileName(path).GetPath();
 }
 
-String openTemporaryFile(const String&, PlatformFileHandle& handle) {
-  notImplemented();
-  handle = invalidPlatformFileHandle;
-  return String();
+String openTemporaryFile(const String& prefix, PlatformFileHandle& handle) {
+  wxString sFilename = wxFileName::CreateTempFileName(prefix);
+  wxFile* temp = new wxFile();
+  temp->Open(sFilename.c_str(), wxFile::read_write);
+  handle = temp;
+  return String(sFilename);
 }
 
-void closeFile(PlatformFileHandle&) {
-  notImplemented();
+void closeFile(PlatformFileHandle& handle) {
+  if (handle)
+    delete handle;
 }
 
-int writeToFile(PlatformFileHandle, const char* data, int length) {
-  notImplemented();
-  return 0;
+int writeToFile(PlatformFileHandle handle, const char* data, int length) {
+  if (handle)
+    return handle->Write(data, length);
+  return -1;
 }
 
 bool unloadModule(PlatformModule mod) {
