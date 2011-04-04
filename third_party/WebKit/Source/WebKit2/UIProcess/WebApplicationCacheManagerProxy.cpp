@@ -63,14 +63,15 @@ void WebApplicationCacheManagerProxy::didReceiveMessage(
 void WebApplicationCacheManagerProxy::getApplicationCacheOrigins(
     PassRefPtr<ArrayCallback> prpCallback) {
   RefPtr<ArrayCallback> callback = prpCallback;
-  m_webContext->relaunchProcessIfNecessary();
 
   uint64_t callbackID = callback->callbackID();
   m_arrayCallbacks.set(callbackID, callback.release());
-  m_webContext->process()->send(
+
+  // FIXME (Multi-WebProcess): The application cache shouldn't be stored in the
+  // web process.
+  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebApplicationCacheManager::GetApplicationCacheOrigins(
-          callbackID),
-      0);
+          callbackID));
 }
 
 void WebApplicationCacheManagerProxy::didGetApplicationCacheOrigins(
@@ -82,23 +83,23 @@ void WebApplicationCacheManagerProxy::didGetApplicationCacheOrigins(
 
 void WebApplicationCacheManagerProxy::deleteEntriesForOrigin(
     WebSecurityOrigin* origin) {
-  m_webContext->relaunchProcessIfNecessary();
-
   SecurityOriginData securityOriginData;
   securityOriginData.protocol = origin->protocol();
   securityOriginData.host = origin->host();
   securityOriginData.port = origin->port();
 
-  m_webContext->process()->send(
+  // FIXME (Multi-WebProcess): The application cache shouldn't be stored in the
+  // web process.
+  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
       Messages::WebApplicationCacheManager::DeleteEntriesForOrigin(
-          securityOriginData),
-      0);
+          securityOriginData));
 }
 
 void WebApplicationCacheManagerProxy::deleteAllEntries() {
-  m_webContext->relaunchProcessIfNecessary();
-  m_webContext->process()->send(
-      Messages::WebApplicationCacheManager::DeleteAllEntries(), 0);
+  // FIXME (Multi-WebProcess): The application cache shouldn't be stored in the
+  // web process.
+  m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
+      Messages::WebApplicationCacheManager::DeleteAllEntries());
 }
 
 }  // namespace WebKit

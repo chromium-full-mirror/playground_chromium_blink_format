@@ -159,10 +159,11 @@ void WebIconDatabase::getLoadDecisionForIconURL(const String& iconURL,
 
   if (!m_iconDatabaseImpl || !m_iconDatabaseImpl->isOpen() ||
       iconURL.isEmpty()) {
-    m_webContext->process()->send(
+    // FIXME (Multi-WebProcess): We need to know which connection to send this
+    // message to.
+    m_webContext->sendToAllProcesses(
         Messages::WebIconDatabaseProxy::ReceivedIconLoadDecision(
-            static_cast<int>(IconLoadNo), callbackID),
-        0);
+            static_cast<int>(IconLoadNo), callbackID));
     return;
   }
 
@@ -179,10 +180,11 @@ void WebIconDatabase::getLoadDecisionForIconURL(const String& iconURL,
     return;
   }
 
-  m_webContext->process()->send(
+  // FIXME (Multi-WebProcess): We need to know which connection to send this
+  // message to.
+  m_webContext->sendToAllProcesses(
       Messages::WebIconDatabaseProxy::ReceivedIconLoadDecision((int)decision,
-                                                               callbackID),
-      0);
+                                                               callbackID));
 }
 
 Image* WebIconDatabase::imageForPageURL(const String& pageURL) {
@@ -258,10 +260,11 @@ void WebIconDatabase::didFinishURLImport() {
     // Decisions should never be unknown after the inital import is complete
     ASSERT(decision != IconLoadUnknown);
 
-    m_webContext->process()->send(
+    // FIXME (Multi-WebProcess): We need to know which connection to send this
+    // message to.
+    m_webContext->sendToAllProcesses(
         Messages::WebIconDatabaseProxy::ReceivedIconLoadDecision(
-            static_cast<int>(decision), i->first),
-        0);
+            static_cast<int>(decision), i->first));
   }
 
   m_pendingLoadDecisionURLMap.clear();
