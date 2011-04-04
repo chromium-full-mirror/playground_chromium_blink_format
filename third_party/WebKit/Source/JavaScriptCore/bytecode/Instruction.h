@@ -193,6 +193,9 @@ struct Instruction {
     PolymorphicAccessStructureList* polymorphicStructures;
     PropertySlot::GetValueFunc getterFunc;
   } u;
+
+ private:
+  Instruction(StructureChain*);
 };
 
 }  // namespace JSC
