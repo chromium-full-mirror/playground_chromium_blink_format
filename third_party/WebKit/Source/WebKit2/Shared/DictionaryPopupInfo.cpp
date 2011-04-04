@@ -39,7 +39,7 @@ void DictionaryPopupInfo::encode(CoreIPC::ArgumentEncoder* encoder) const {
   encoder->encode(fontInfo);
   encoder->encodeEnum(type);
 
-#if PLATFORM(MAC)
+#if !defined(BUILDING_ON_SNOW_LEOPARD)
   CoreIPC::encode(encoder, options.get());
 #endif
 }
@@ -52,7 +52,7 @@ bool DictionaryPopupInfo::decode(CoreIPC::ArgumentDecoder* decoder,
     return false;
   if (!decoder->decodeEnum(result.type))
     return false;
-#if PLATFORM(MAC)
+#if !defined(BUILDING_ON_SNOW_LEOPARD)
   if (!CoreIPC::decode(decoder, result.options))
     return false;
 #endif
