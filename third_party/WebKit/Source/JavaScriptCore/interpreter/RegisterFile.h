@@ -144,7 +144,7 @@ class RegisterFile {
   static size_t committedByteCount();
   static void initializeThreading();
 
-  static Finalizer* globalObjectCollectedNotifier();
+  static WeakHandleOwner* globalObjectCollectedNotifier();
 
   Register* const* addressOfEnd() const { return &m_end; }
 

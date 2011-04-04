@@ -76,7 +76,7 @@ void RegisterFile::setGlobalObject(JSGlobalObject* globalObject) {
                      RegisterFile::globalObjectCollectedNotifier());
 }
 
-class GlobalObjectNotifier : public Finalizer {
+class GlobalObjectNotifier : public WeakHandleOwner {
  public:
   void finalize(Handle<Unknown> value, void*) {
     JSGlobalObject* globalObject = asGlobalObject(value.get());
@@ -84,7 +84,7 @@ class GlobalObjectNotifier : public Finalizer {
   }
 };
 
-Finalizer* RegisterFile::globalObjectCollectedNotifier() {
+WeakHandleOwner* RegisterFile::globalObjectCollectedNotifier() {
   // This will leak alas, but we only create one of them, and it doesn't
   // take up any significant amount of space.
   static GlobalObjectNotifier* notifier = new GlobalObjectNotifier;
