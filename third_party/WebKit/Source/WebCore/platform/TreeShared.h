@@ -105,17 +105,18 @@ class TreeShared {
   bool m_inRemovedLastRefFunction;
 #endif
 
- private:
-#ifndef NDEBUG
-  friend void adopted<>(TreeShared<T>*);
-#endif
-
+ protected:
   virtual void removedLastRef() {
 #ifndef NDEBUG
     m_deletionHasBegun = true;
 #endif
     delete this;
   }
+
+ private:
+#ifndef NDEBUG
+  friend void adopted<>(TreeShared<T>*);
+#endif
 
   int m_refCount;
   T* m_parent;

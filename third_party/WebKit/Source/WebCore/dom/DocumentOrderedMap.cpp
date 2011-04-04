@@ -35,6 +35,7 @@
 #include "Element.h"
 #include "HTMLMapElement.h"
 #include "HTMLNames.h"
+#include "TreeScope.h"
 
 namespace WebCore {
 
@@ -105,7 +106,7 @@ void DocumentOrderedMap::remove(AtomicStringImpl* key, Element* element) {
 
 template <bool keyMatches(AtomicStringImpl*, Element*)>
 inline Element* DocumentOrderedMap::get(AtomicStringImpl* key,
-                                        const Document* document) const {
+                                        const TreeScope* scope) const {
   ASSERT(key);
 
   m_map.checkConsistency();
@@ -117,7 +118,7 @@ inline Element* DocumentOrderedMap::get(AtomicStringImpl* key,
   if (m_duplicateCounts.contains(key)) {
     // We know there's at least one node that matches; iterate to find the first
     // one.
-    for (Node* node = document->firstChild(); node;
+    for (Node* node = scope->firstChild(); node;
          node = node->traverseNextNode()) {
       if (!node->isElementNode())
         continue;
@@ -135,20 +136,19 @@ inline Element* DocumentOrderedMap::get(AtomicStringImpl* key,
 }
 
 Element* DocumentOrderedMap::getElementById(AtomicStringImpl* key,
-                                            const Document* document) const {
-  return get<keyMatchesId>(key, document);
+                                            const TreeScope* scope) const {
+  return get<keyMatchesId>(key, scope);
 }
 
-Element* DocumentOrderedMap::getElementByMapName(
-    AtomicStringImpl* key,
-    const Document* document) const {
-  return get<keyMatchesMapName>(key, document);
+Element* DocumentOrderedMap::getElementByMapName(AtomicStringImpl* key,
+                                                 const TreeScope* scope) const {
+  return get<keyMatchesMapName>(key, scope);
 }
 
 Element* DocumentOrderedMap::getElementByLowercasedMapName(
     AtomicStringImpl* key,
-    const Document* document) const {
-  return get<keyMatchesLowercasedMapName>(key, document);
+    const TreeScope* scope) const {
+  return get<keyMatchesLowercasedMapName>(key, scope);
 }
 
 }  // namespace WebCore

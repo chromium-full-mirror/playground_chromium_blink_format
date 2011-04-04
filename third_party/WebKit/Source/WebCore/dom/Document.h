@@ -33,14 +33,13 @@
 #include "CollectionCache.h"
 #include "CollectionType.h"
 #include "Color.h"
-#include "ContainerNode.h"
 #include "DOMTimeStamp.h"
-#include "DocumentOrderedMap.h"
 #include "DocumentTiming.h"
 #include "QualifiedName.h"
 #include "ScriptExecutionContext.h"
 #include "StringWithDirection.h"
 #include "Timer.h"
+#include "TreeScope.h"
 #include "ViewportArguments.h"
 #include <wtf/FixedArray.h>
 #include <wtf/OwnPtr.h>
@@ -219,7 +218,7 @@ enum PageshowEventPersistence {
 
 enum StyleSelectorUpdateFlag { RecalcStyleImmediately, DeferRecalcStyle };
 
-class Document : public ContainerNode, public ScriptExecutionContext {
+class Document : public TreeScope, public ScriptExecutionContext {
  public:
   static PassRefPtr<Document> create(Frame* frame, const KURL& url) {
     return adoptRef(new Document(frame, url, false, false));
@@ -231,29 +230,10 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   MediaQueryMatcher* mediaQueryMatcher();
 
-  using ContainerNode::ref;
-  using ContainerNode::deref;
+  using TreeScope::ref;
+  using TreeScope::deref;
 
-  // Nodes belonging to this document hold "self-only" references -
-  // these are enough to keep the document from being destroyed, but
-  // not enough to keep it from removing its children. This allows a
-  // node that outlives its document to still have a valid document
-  // pointer without introducing reference cycles
-
-  void selfOnlyRef() {
-    ASSERT(!m_deletionHasBegun);
-    ++m_selfOnlyRefCount;
-  }
-  void selfOnlyDeref() {
-    ASSERT(!m_deletionHasBegun);
-    --m_selfOnlyRefCount;
-    if (!m_selfOnlyRefCount && !refCount()) {
-#ifndef NDEBUG
-      m_deletionHasBegun = true;
-#endif
-      delete this;
-    }
-  }
+  Element* getElementById(const AtomicString& id) const;
 
   // DOM methods & attributes for Document
 
@@ -348,9 +328,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
                                               const String& qualifiedName,
                                               ExceptionCode&);
   PassRefPtr<Element> createElement(const QualifiedName&, bool createdByParser);
-  Element* getElementById(const AtomicString&) const;
-  bool hasElementWithId(AtomicStringImpl* id) const;
-  bool containsMultipleElementsWithId(const AtomicString& id) const;
 
   /**
    * Retrieve all nodes that intersect a rect in the window's document, until it
@@ -425,16 +402,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   PassRefPtr<HTMLAllCollection> all();
 
-  // Find first anchor with the given name.
-  // First searches for an element with the given ID, but if that fails, then
-  // looks
-  // for an anchor with the given name. ID matching is always case sensitive,
-  // but
-  // Anchor name matching is case sensitive in strict mode and not case
-  // sensitive in
-  // quirks mode for historical compatibility reasons.
-  Element* findAnchor(const String& name);
-
   CollectionCache* collectionInfo(CollectionType type) {
     ASSERT(type >= FirstUnnamedDocumentCachedType);
     unsigned index = type - FirstUnnamedDocumentCachedType;
@@ -492,8 +459,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
       createStyleSelector();
     return m_styleSelector.get();
   }
-
-  Element* getElementByAccessKey(const String& key) const;
 
   /**
    * Updates the pending sheet count and then calls updateStyleSelector.
@@ -975,13 +940,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   // Checks to make sure prefix and namespace do not conflict (per DOM Core 3)
   static bool hasPrefixNamespaceMismatch(const QualifiedName&);
 
-  void addElementById(const AtomicString& elementId, Element* element);
-  void removeElementById(const AtomicString& elementId, Element* element);
-
-  void addImageMap(HTMLMapElement*);
-  void removeImageMap(HTMLMapElement*);
-  HTMLMapElement* getImageMap(const String& url) const;
-
   HTMLElement* body() const;
   void setBody(PassRefPtr<HTMLElement>, ExceptionCode&);
 
@@ -1075,13 +1033,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   void setUseSecureKeyboardEntryWhenActive(bool);
   bool useSecureKeyboardEntryWhenActive() const;
-
-  void addNodeListCache() { ++m_numNodeListCaches; }
-  void removeNodeListCache() {
-    ASSERT(m_numNodeListCaches > 0);
-    --m_numNodeListCaches;
-  }
-  bool hasNodeListCaches() const { return m_numNodeListCaches; }
 
   void updateFocusAppearanceSoon(bool restorePreviousSelection);
   void cancelFocusAppearanceUpdate();
@@ -1298,6 +1249,8 @@ class Document : public ContainerNode, public ScriptExecutionContext {
  protected:
   Document(Frame*, const KURL&, bool isXHTML, bool isHTML);
 
+  virtual void destroyScope();
+
   void clearXMLVersion() { m_xmlVersion = String(); }
 
  private:
@@ -1312,7 +1265,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   void processArguments(const String& features, void* data, ArgumentsCallback);
 
   virtual bool isDocument() const { return true; }
-  virtual void removedLastRef();
 
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
@@ -1521,8 +1473,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   RefPtr<Document> m_transformSourceDocument;
 #endif
 
-  DocumentOrderedMap m_imageMapsByName;
-
   int m_docID;  // A unique document identifier used for things like
                 // document-specific mapped attributes.
 
@@ -1540,13 +1490,7 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   RefPtr<TextResourceDecoder> m_decoder;
 
-  DocumentOrderedMap m_elementsById;
-
-  mutable HashMap<StringImpl*, Element*, CaseFoldingHash> m_elementsByAccessKey;
-
   InheritedBool m_designMode;
-
-  int m_selfOnlyRefCount;
 
   CheckedRadioButtons m_checkedRadioButtons;
 
@@ -1571,7 +1515,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   HashMap<String, RefPtr<HTMLCanvasElement>> m_cssCanvasElements;
 
-  mutable bool m_accessKeyMapValid;
   bool m_createRenderers;
   bool m_inPageCache;
   String m_iconURL;
@@ -1587,8 +1530,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
 
   bool m_usesViewSourceStyles;
   bool m_sawElementsInKnownNamespaces;
-
-  unsigned m_numNodeListCaches;
 
 #if USE(JSC)
   JSWrapperCacheMap m_wrapperCacheMap;
@@ -1637,16 +1578,6 @@ class Document : public ContainerNode, public ScriptExecutionContext {
   RefPtr<ContentSecurityPolicy> m_contentSecurityPolicy;
 };
 
-inline bool Document::hasElementWithId(AtomicStringImpl* id) const {
-  ASSERT(id);
-  return m_elementsById.contains(id);
-}
-
-inline bool Document::containsMultipleElementsWithId(
-    const AtomicString& id) const {
-  return m_elementsById.containsMultiple(id.impl());
-}
-
 inline bool Node::isDocumentNode() const {
   return this == m_document;
 }
@@ -1659,7 +1590,7 @@ inline Node::Node(Document* document, ConstructionType type)
       m_renderer(0),
       m_nodeFlags(type) {
   if (m_document)
-    m_document->selfOnlyRef();
+    m_document->guardRef();
 #if !defined(NDEBUG) || (defined(DUMP_NODE_STATISTICS) && DUMP_NODE_STATISTICS)
   trackForDebugging();
 #endif
