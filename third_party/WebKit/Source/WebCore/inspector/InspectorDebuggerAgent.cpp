@@ -139,11 +139,15 @@ void InspectorDebuggerAgent::setBreakpointByUrl(
     ErrorString*,
     const String& url,
     int lineNumber,
-    int columnNumber,
-    const String& condition,
-    bool enabled,
+    const int* const optionalColumnNumber,
+    const String* const optionalCondition,
+    const bool* const optionalEnabled,
     String* outBreakpointId,
     RefPtr<InspectorArray>* locations) {
+  int columnNumber = optionalColumnNumber ? *optionalColumnNumber : 0;
+  String condition = optionalCondition ? *optionalCondition : "";
+  bool enabled = optionalEnabled ? *optionalEnabled : true;
+
   String breakpointId = makeString(url, ":", String::number(lineNumber), ":",
                                    String::number(columnNumber));
   RefPtr<InspectorObject> breakpointsCookie =
@@ -178,15 +182,20 @@ void InspectorDebuggerAgent::setBreakpointByUrl(
   *outBreakpointId = breakpointId;
 }
 
-void InspectorDebuggerAgent::setBreakpoint(ErrorString*,
-                                           const String& sourceId,
-                                           int lineNumber,
-                                           int columnNumber,
-                                           const String& condition,
-                                           bool enabled,
-                                           String* outBreakpointId,
-                                           int* actualLineNumber,
-                                           int* actualColumnNumber) {
+void InspectorDebuggerAgent::setBreakpoint(
+    ErrorString*,
+    const String& sourceId,
+    int lineNumber,
+    const int* const optionalColumnNumber,
+    const String* const optionalCondition,
+    const bool* const optionalEnabled,
+    String* outBreakpointId,
+    int* actualLineNumber,
+    int* actualColumnNumber) {
+  int columnNumber = optionalColumnNumber ? *optionalColumnNumber : 0;
+  String condition = optionalCondition ? *optionalCondition : "";
+  bool enabled = optionalEnabled ? *optionalEnabled : true;
+
   String breakpointId = makeString(sourceId, ":", String::number(lineNumber),
                                    ":", String::number(columnNumber));
   if (m_breakpointIdToDebugServerBreakpointIds.find(breakpointId) !=
@@ -342,8 +351,11 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
     const String& callFrameId,
     const String& expression,
     const String& objectGroup,
-    bool includeCommandLineAPI,
+    const bool* const optionalIncludeCommandLineAPI,
     RefPtr<InspectorObject>* result) {
+  bool includeCommandLineAPI =
+      optionalIncludeCommandLineAPI ? *optionalIncludeCommandLineAPI : false;
+
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(callFrameId);
   if (!injectedScript.hasNoValue())

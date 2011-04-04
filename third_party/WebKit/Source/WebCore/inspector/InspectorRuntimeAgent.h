@@ -58,7 +58,7 @@ class InspectorRuntimeAgent {
   void evaluate(ErrorString*,
                 const String& expression,
                 const String& objectGroup,
-                bool includeCommandLineAPI,
+                const bool* const optionalIncludeCommandLineAPI,
                 RefPtr<InspectorObject>* result);
   void evaluateOn(ErrorString*,
                   const String& objectId,

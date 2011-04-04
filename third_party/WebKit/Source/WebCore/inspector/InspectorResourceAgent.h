@@ -139,7 +139,7 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   void getResourceContent(ErrorString*,
                           const String& frameId,
                           const String& url,
-                          bool base64Encode,
+                          const bool* const base64Encode,
                           String* content);
   void setExtraHeaders(ErrorString*, PassRefPtr<InspectorObject>);
 

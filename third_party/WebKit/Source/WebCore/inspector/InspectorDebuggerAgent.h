@@ -84,17 +84,17 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void setBreakpointByUrl(ErrorString*,
                           const String& url,
                           int lineNumber,
-                          int columnNumber,
-                          const String& condition,
-                          bool enabled,
+                          const int* const optionalColumnNumber,
+                          const String* const optionalCondition,
+                          const bool* const optionalEnabled,
                           String* breakpointId,
                           RefPtr<InspectorArray>* locations);
   void setBreakpoint(ErrorString*,
                      const String& sourceId,
                      int lineNumber,
-                     int columnNumber,
-                     const String& condition,
-                     bool enabled,
+                     const int* const optionalColumnNumber,
+                     const String* const optionalCondition,
+                     const bool* const optionalEnabled,
                      String* breakpointId,
                      int* actualLineNumber,
                      int* actualColumnNumber);
@@ -125,7 +125,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                            const String& callFrameId,
                            const String& expression,
                            const String& objectGroup,
-                           bool includeCommandLineAPI,
+                           const bool* const optionalIncludeCommandLineAPI,
                            RefPtr<InspectorObject>* result);
 
   class Listener {
