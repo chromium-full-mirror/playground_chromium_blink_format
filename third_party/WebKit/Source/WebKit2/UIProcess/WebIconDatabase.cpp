@@ -93,15 +93,11 @@ void WebIconDatabase::enableDatabaseCleanup() {
 }
 
 void WebIconDatabase::retainIconForPageURL(const String& pageURL) {
-  LOG(IconDatabase, "WK2 UIProcess retaining icon for page URL %s",
-      pageURL.ascii().data());
   if (m_iconDatabaseImpl)
     m_iconDatabaseImpl->retainIconForPageURL(pageURL);
 }
 
 void WebIconDatabase::releaseIconForPageURL(const String& pageURL) {
-  LOG(IconDatabase, "WK2 UIProcess releasing icon for page URL %s",
-      pageURL.ascii().data());
   if (m_iconDatabaseImpl)
     m_iconDatabaseImpl->releaseIconForPageURL(pageURL);
 }
@@ -190,16 +186,27 @@ void WebIconDatabase::getLoadDecisionForIconURL(const String& iconURL,
 }
 
 Image* WebIconDatabase::imageForPageURL(const String& pageURL) {
-  if (!m_webContext)
-    return 0;
-
-  if (!m_iconDatabaseImpl || !m_iconDatabaseImpl->isOpen() || pageURL.isEmpty())
+  if (!m_webContext || !m_iconDatabaseImpl || !m_iconDatabaseImpl->isOpen() ||
+      pageURL.isEmpty())
     return 0;
 
   // The WebCore IconDatabase ignores the passed in size parameter.
   // If that changes we'll need to rethink how this API is exposed.
   return m_iconDatabaseImpl->synchronousIconForPageURL(
       pageURL, WebCore::IntSize(32, 32));
+}
+
+void WebIconDatabase::removeAllIcons() {
+  m_iconDatabaseImpl->removeAllIcons();
+}
+
+void WebIconDatabase::checkIntegrityBeforeOpening() {
+  IconDatabase::checkIntegrityBeforeOpening();
+}
+
+void WebIconDatabase::initializeIconDatabaseClient(
+    const WKIconDatabaseClient* client) {
+  m_iconDatabaseClient.initialize(client);
 }
 
 // WebCore::IconDatabaseClient
@@ -209,20 +216,21 @@ bool WebIconDatabase::performImport() {
   return true;
 }
 
-void WebIconDatabase::didImportIconURLForPageURL(const String&) {
-  // Send a WK2 client notification out here.
+void WebIconDatabase::didImportIconURLForPageURL(const String& pageURL) {
+  didChangeIconForPageURL(pageURL);
 }
 
-void WebIconDatabase::didImportIconDataForPageURL(const String&) {
-  // Send a WK2 client notification out here.
+void WebIconDatabase::didImportIconDataForPageURL(const String& pageURL) {
+  didChangeIconForPageURL(pageURL);
 }
 
-void WebIconDatabase::didChangeIconForPageURL(const String&) {
-  // Send a WK2 client notification out here.
+void WebIconDatabase::didChangeIconForPageURL(const String& pageURL) {
+  m_iconDatabaseClient.didChangeIconForPageURL(this,
+                                               WebURL::create(pageURL).get());
 }
 
 void WebIconDatabase::didRemoveAllIcons() {
-  // Send a WK2 client notification out here.
+  m_iconDatabaseClient.didRemoveAllIcons(this);
 }
 
 void WebIconDatabase::didFinishURLImport() {

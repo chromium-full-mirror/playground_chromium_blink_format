@@ -34,8 +34,8 @@ extern "C" {
 #endif
 
 WK_EXPORT CGImageRef
-WKIconDatabaseGetCGImageForURL(WKIconDatabaseRef iconDatabase,
-                               WKURLRef urlString);
+WKIconDatabaseTryGetCGImageForURL(WKIconDatabaseRef iconDatabase,
+                                  WKURLRef urlString);
 
 #ifdef __cplusplus
 }
