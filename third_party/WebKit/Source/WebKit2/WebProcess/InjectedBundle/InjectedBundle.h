@@ -98,6 +98,7 @@ class InjectedBundle : public APIObject {
                                               bool enabled);
   void overrideAllowUniversalAccessFromFileURLsForTestRunner(WebPageGroupProxy*,
                                                              bool);
+  void setAllowFileAccessFromFileURLs(WebPageGroupProxy*, bool);
 
   // UserContent API
   void addUserScript(WebPageGroupProxy*,

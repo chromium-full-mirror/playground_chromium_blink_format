@@ -345,6 +345,12 @@ void LayoutTestController::setAllowUniversalAccessFromFileURLs(bool enabled) {
       enabled);
 }
 
+void LayoutTestController::setAllowFileAccessFromFileURLs(bool enabled) {
+  WKBundleSetAllowFileAccessFromFileURLs(InjectedBundle::shared().bundle(),
+                                         InjectedBundle::shared().pageGroup(),
+                                         enabled);
+}
+
 unsigned LayoutTestController::windowCount() {
   return InjectedBundle::shared().pageCount();
 }

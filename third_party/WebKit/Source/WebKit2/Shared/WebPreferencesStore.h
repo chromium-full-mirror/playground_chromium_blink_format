@@ -218,6 +218,7 @@ struct WebPreferencesStore {
 
   static void overrideXSSAuditorEnabledForTestRunner(bool);
   static void overrideAllowUniversalAccessFromFileURLsForTestRunner(bool);
+  static void overrideAllowFileAccessFromFileURLsForTestRunner(bool);
   static void removeTestRunnerOverrides();
 
   HashMap<String, String> m_stringValues;
