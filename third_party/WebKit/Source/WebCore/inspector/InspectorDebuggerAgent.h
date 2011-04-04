@@ -120,7 +120,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void stepOver(ErrorString*);
   void stepInto(ErrorString*);
   void stepOut(ErrorString*);
-  void setPauseOnExceptionsState(ErrorString*, int pauseState);
+  void setPauseOnExceptions(ErrorString*, const String& pauseState);
   void evaluateOnCallFrame(ErrorString*,
                            const String& callFrameId,
                            const String& expression,
