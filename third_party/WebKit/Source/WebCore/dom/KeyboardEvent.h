@@ -134,7 +134,6 @@ class KeyboardEvent : public UIEventWithKeyState {
                 bool shiftKey,
                 bool metaKey,
                 bool altGraphKey);
-  virtual bool dispatch(EventDispatcher*);
 
   OwnPtr<PlatformKeyboardEvent> m_keyEvent;
   String m_keyIdentifier;
@@ -149,6 +148,14 @@ class KeyboardEvent : public UIEventWithKeyState {
 };
 
 KeyboardEvent* findKeyboardEvent(Event*);
+
+class KeyboardEventDispatchMediator : public EventDispatchMediator {
+ public:
+  explicit KeyboardEventDispatchMediator(PassRefPtr<KeyboardEvent>);
+
+ private:
+  virtual bool dispatchEvent(EventDispatcher*) const;
+};
 
 }  // namespace WebCore
 

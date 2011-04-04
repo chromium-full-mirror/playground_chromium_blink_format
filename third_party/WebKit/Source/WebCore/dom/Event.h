@@ -176,8 +176,6 @@ class Event : public RefCounted<Event> {
 
   virtual Clipboard* clipboard() const { return 0; }
 
-  virtual bool dispatch(EventDispatcher*);
-
  protected:
   Event();
   Event(const AtomicString& type, bool canBubble, bool cancelable);
@@ -202,6 +200,18 @@ class Event : public RefCounted<Event> {
   DOMTimeStamp m_createTime;
 
   RefPtr<Event> m_underlyingEvent;
+};
+
+class EventDispatchMediator {
+ public:
+  explicit EventDispatchMediator(PassRefPtr<Event>);
+  virtual ~EventDispatchMediator();
+
+  virtual bool dispatchEvent(EventDispatcher*) const;
+  Event* event() const;
+
+ private:
+  RefPtr<Event> m_event;
 };
 
 }  // namespace WebCore

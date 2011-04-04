@@ -2638,7 +2638,7 @@ void Node::dispatchScopedEvent(PassRefPtr<Event> event) {
 }
 
 bool Node::dispatchEvent(PassRefPtr<Event> event) {
-  return EventDispatcher::dispatchEvent(this, event);
+  return EventDispatcher::dispatchEvent(this, EventDispatchMediator(event));
 }
 
 void Node::dispatchSubtreeModifiedEvent() {
@@ -2677,7 +2677,8 @@ void Node::dispatchUIEvent(const AtomicString& eventType,
 
 bool Node::dispatchKeyEvent(const PlatformKeyboardEvent& event) {
   return EventDispatcher::dispatchEvent(
-      this, KeyboardEvent::create(event, document()->defaultView()));
+      this, KeyboardEventDispatchMediator(
+                KeyboardEvent::create(event, document()->defaultView())));
 }
 
 bool Node::dispatchMouseEvent(const PlatformMouseEvent& event,
