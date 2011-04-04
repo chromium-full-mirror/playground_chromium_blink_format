@@ -144,8 +144,6 @@ class RegisterFile {
   static size_t committedByteCount();
   static void initializeThreading();
 
-  static WeakHandleOwner* globalObjectCollectedNotifier();
-
   Register* const* addressOfEnd() const { return &m_end; }
 
  private:
@@ -163,6 +161,11 @@ class RegisterFile {
   WeakGCPtr<JSGlobalObject> m_globalObject;  // The global object whose vars are
                                              // currently stored in the register
                                              // file.
+  class GlobalObjectOwner : public WeakHandleOwner {
+    virtual void finalize(Handle<Unknown>, void* context) {
+      static_cast<RegisterFile*>(context)->setNumGlobals(0);
+    }
+  } m_globalObjectOwner;
 };
 
 inline RegisterFile::RegisterFile(JSGlobalData& globalData,
@@ -173,8 +176,7 @@ inline RegisterFile::RegisterFile(JSGlobalData& globalData,
       m_start(0),
       m_end(0),
       m_max(0),
-      m_globalObject(globalData,
-                     RegisterFile::globalObjectCollectedNotifier()) {
+      m_globalObject(globalData, &m_globalObjectOwner, this) {
   ASSERT(maxGlobals && isPageAligned(maxGlobals));
   ASSERT(capacity && isPageAligned(capacity));
   size_t bufferLength = (capacity + maxGlobals) * sizeof(Register);

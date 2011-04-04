@@ -81,10 +81,12 @@ class WeakGCPtr : public HandleConverter<WeakGCPtr<T>, T> {
 
   void set(JSGlobalData& globalData,
            ExternalType value,
-           WeakHandleOwner* weakOwner) {
+           WeakHandleOwner* weakOwner = 0,
+           void* context = 0) {
     if (!this->m_slot) {
       this->m_slot = globalData.allocateGlobalHandle();
-      HandleHeap::heapFor(this->m_slot)->makeWeak(this->m_slot, weakOwner);
+      HandleHeap::heapFor(this->m_slot)
+          ->makeWeak(this->m_slot, weakOwner, context);
     }
     ASSERT(HandleHeap::heapFor(this->m_slot)
                ->hasWeakOwner(this->m_slot, weakOwner));
