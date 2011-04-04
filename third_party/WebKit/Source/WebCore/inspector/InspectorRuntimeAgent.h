@@ -33,6 +33,7 @@
 
 #if ENABLE(INSPECTOR)
 
+#include "ScriptState.h"
 #include <wtf/Forward.h>
 #include <wtf/Noncopyable.h>
 
@@ -42,7 +43,6 @@ class InjectedScriptManager;
 class InspectorArray;
 class InspectorObject;
 class InspectorValue;
-class Page;
 
 typedef String ErrorString;
 
@@ -50,9 +50,7 @@ class InspectorRuntimeAgent {
   WTF_MAKE_NONCOPYABLE(InspectorRuntimeAgent);
 
  public:
-  static PassOwnPtr<InspectorRuntimeAgent> create(InjectedScriptManager*,
-                                                  Page*);
-  ~InspectorRuntimeAgent();
+  virtual ~InspectorRuntimeAgent();
 
   // Part of the protocol.
   void evaluate(ErrorString*,
@@ -75,11 +73,12 @@ class InspectorRuntimeAgent {
                         const String& expression);
   void releaseObjectGroup(ErrorString*, const String& objectGroup);
 
- private:
-  InspectorRuntimeAgent(InjectedScriptManager*, Page*);
+ protected:
+  explicit InspectorRuntimeAgent(InjectedScriptManager*);
+  virtual ScriptState* getDefaultInspectedState() = 0;
 
+ private:
   InjectedScriptManager* m_injectedScriptManager;
-  Page* m_inspectedPage;
 };
 
 }  // namespace WebCore
