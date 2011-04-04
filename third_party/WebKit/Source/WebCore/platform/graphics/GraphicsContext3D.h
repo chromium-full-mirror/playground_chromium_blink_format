@@ -45,8 +45,11 @@
 #undef VERSION
 #endif
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || PLATFORM(GTK)
 #include "ANGLEWebKitBridge.h"
+#endif
+
+#if PLATFORM(MAC)
 #include <OpenGL/OpenGL.h>
 #include <wtf/RetainPtr.h>
 #ifdef __OBJC__
@@ -62,6 +65,7 @@ class QPainter;
 class QRect;
 QT_END_NAMESPACE
 #elif PLATFORM(GTK)
+typedef struct _cairo cairo_t;
 typedef unsigned int GLuint;
 #endif
 
@@ -83,7 +87,7 @@ namespace WebCore {
 class CanvasRenderingContext;
 class DrawingBuffer;
 class Extensions3D;
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || PLATFORM(GTK)
 class Extensions3DOpenGL;
 #endif
 class HostWindow;
@@ -97,7 +101,7 @@ struct ActiveInfo {
 };
 
 // FIXME: ideally this would be used on all platforms.
-#if PLATFORM(CHROMIUM) || PLATFORM(QT)
+#if PLATFORM(CHROMIUM) || PLATFORM(QT) || PLATFORM(GTK)
 class GraphicsContext3DInternal;
 #endif
 
@@ -468,6 +472,9 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
 #if USE(ACCELERATED_COMPOSITING)
   PlatformLayer* platformLayer() const;
 #endif
+#elif PLATFORM(GTK)
+  PlatformGraphicsContext3D platformGraphicsContext3D();
+  Platform3DObject platformTexture() const { return m_texture; }
 #else
   PlatformGraphicsContext3D platformGraphicsContext3D() const {
     return NullPlatformGraphicsContext3D;
@@ -481,7 +488,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
 
   PassRefPtr<DrawingBuffer> createDrawingBuffer(const IntSize& = IntSize());
 
-#if PLATFORM(MAC) || PLATFORM(CHROMIUM)
+#if PLATFORM(MAC) || PLATFORM(CHROMIUM) || PLATFORM(GTK)
   // With multisampling on, blit from multisampleFBO to regular FBO.
   void prepareTexture();
 #endif
@@ -885,6 +892,13 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
                      int canvasWidth,
                      int canvasHeight,
                      CGContextRef context);
+#elif PLATFORM(GTK)
+  void paintToCanvas(const unsigned char* imagePixels,
+                     int imageWidth,
+                     int imageHeight,
+                     int canvasWidth,
+                     int canvasHeight,
+                     cairo_t* context);
 #endif
 
   void markContextChanged();
@@ -898,6 +912,8 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   bool paintsIntoCanvasBuffer() const { return true; }
 #elif PLATFORM(CHROMIUM)
   bool paintsIntoCanvasBuffer() const;
+#elif PLATFORM(GTK)
+  bool paintsIntoCanvasBuffer() const { return true; }
 #else
   bool paintsIntoCanvasBuffer() const { return false; }
 #endif
@@ -990,7 +1006,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
                   AlphaOp alphaOp,
                   void* destinationData);
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || PLATFORM(GTK)
   // Take into account the user's requested context creation attributes,
   // in particular stencil and antialias, and determine which could or
   // could not be honored based on the capabilities of the OpenGL
@@ -1005,6 +1021,11 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   int m_currentWidth, m_currentHeight;
 
 #if PLATFORM(MAC)
+  CGLContextObj m_contextObj;
+  RetainPtr<WebGLLayer> m_webGLLayer;
+#endif
+
+#if PLATFORM(MAC) || PLATFORM(GTK)
   typedef struct {
     String source;
     String log;
@@ -1020,8 +1041,6 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
   Attributes m_attrs;
   Vector<Vector<float>> m_vertexArray;
 
-  CGLContextObj m_contextObj;
-  RetainPtr<WebGLLayer> m_webGLLayer;
   GC3Duint m_texture, m_compositorTexture;
   GC3Duint m_fbo;
   GC3Duint m_depthStencilBuffer;
@@ -1043,7 +1062,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
 #endif
 
 // FIXME: ideally this would be used on all platforms.
-#if PLATFORM(CHROMIUM) || PLATFORM(QT)
+#if PLATFORM(CHROMIUM) || PLATFORM(QT) || PLATFORM(GTK)
   friend class GraphicsContext3DInternal;
   OwnPtr<GraphicsContext3DInternal> m_internal;
 #endif

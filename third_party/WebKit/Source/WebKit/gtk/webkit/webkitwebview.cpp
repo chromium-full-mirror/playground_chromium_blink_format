@@ -3242,9 +3242,9 @@ static void webkit_web_view_update_settings(WebKitWebView* webView) {
       enableFrameFlattening, javascriptCanOpenWindows,
       javaScriptCanAccessClipboard, enableOfflineWebAppCache,
       enableUniversalAccessFromFileURI, enableFileAccessFromFileURI,
-      enableDOMPaste, tabKeyCyclesThroughElements, enableSiteSpecificQuirks,
-      usePageCache, enableJavaApplet, enableHyperlinkAuditing, enableFullscreen,
-      enableDNSPrefetching;
+      enableDOMPaste, tabKeyCyclesThroughElements, enableWebGL,
+      enableSiteSpecificQuirks, usePageCache, enableJavaApplet,
+      enableHyperlinkAuditing, enableFullscreen, enableDNSPrefetching;
 
   WebKitEditingBehavior editingBehavior;
 
@@ -3278,7 +3278,7 @@ static void webkit_web_view_update_settings(WebKitWebView* webView) {
       &enableJavaApplet, "enable-hyperlink-auditing", &enableHyperlinkAuditing,
       "spell-checking-languages", &defaultSpellCheckingLanguages,
       "enable-fullscreen", &enableFullscreen, "enable-dns-prefetching",
-      &enableDNSPrefetching, NULL);
+      &enableDNSPrefetching, "enable-webgl", &enableWebGL, NULL);
 
   settings->setDefaultTextEncodingName(defaultEncoding);
   settings->setCursiveFontFamily(cursiveFontFamily);
@@ -3317,16 +3317,22 @@ static void webkit_web_view_update_settings(WebKitWebView* webView) {
   settings->setUsesPageCache(usePageCache);
   settings->setJavaEnabled(enableJavaApplet);
   settings->setHyperlinkAuditingEnabled(enableHyperlinkAuditing);
+  settings->setDNSPrefetchingEnabled(enableDNSPrefetching);
+
 #if ENABLE(FULLSCREEN_API)
   settings->setFullScreenEnabled(enableFullscreen);
 #endif
+
 #if ENABLE(SPELLCHECK)
   WebKit::EditorClient* client =
       static_cast<WebKit::EditorClient*>(core(webView)->editorClient());
   static_cast<WebKit::TextCheckerClientEnchant*>(client->textChecker())
       ->updateSpellCheckingLanguage(defaultSpellCheckingLanguages);
 #endif
-  settings->setDNSPrefetchingEnabled(enableDNSPrefetching);
+
+#if ENABLE(WEBGL)
+  settings->setWebGLEnabled(enableWebGL);
+#endif
 
   Page* page = core(webView);
   if (page)
@@ -3451,6 +3457,7 @@ static void webkit_web_view_settings_notify(WebKitWebSettings* webSettings,
     settings->setJavaEnabled(g_value_get_boolean(&value));
   else if (name == g_intern_string("enable-hyperlink-auditing"))
     settings->setHyperlinkAuditingEnabled(g_value_get_boolean(&value));
+
 #if ENABLE(SPELLCHECK)
   else if (name == g_intern_string("spell-checking-languages")) {
     WebKit::EditorClient* client =
@@ -3459,6 +3466,12 @@ static void webkit_web_view_settings_notify(WebKitWebSettings* webSettings,
         ->updateSpellCheckingLanguage(g_value_get_string(&value));
   }
 #endif
+
+#if ENABLE(WEBGL)
+  else if (name == g_intern_string("enable-webgl"))
+    settings->setWebGLEnabled(g_value_get_boolean(&value));
+#endif
+
   else if (!g_object_class_find_property(G_OBJECT_GET_CLASS(webSettings), name))
     g_warning("Unexpected setting '%s'", name);
   g_value_unset(&value);

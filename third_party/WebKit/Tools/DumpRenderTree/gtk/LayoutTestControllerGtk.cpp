@@ -795,6 +795,8 @@ void LayoutTestController::overridePreference(JSStringRef key,
     propertyName = "enable-plugins";
   else if (g_str_equal(originalName.get(), "WebKitHyperlinkAuditingEnabled"))
     propertyName = "enable-hyperlink-auditing";
+  else if (g_str_equal(originalName.get(), "WebKitWebGLEnabled"))
+    propertyName = "enable-webgl";
   else if (g_str_equal(originalName.get(), "WebKitTabToLinksPreferenceKey")) {
     DumpRenderTreeSupportGtk::setLinksIncludedInFocusChain(
         !g_ascii_strcasecmp(valueAsString.get(), "true") ||

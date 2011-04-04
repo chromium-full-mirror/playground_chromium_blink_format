@@ -186,7 +186,7 @@ CanvasRenderingContext* HTMLCanvasElement::getContext(
 #if ENABLE(WEBGL)
   Settings* settings = document()->settings();
   if (settings && settings->webGLEnabled()
-#if !PLATFORM(CHROMIUM)
+#if !PLATFORM(CHROMIUM) && !PLATFORM(GTK)
       && settings->acceleratedCompositingEnabled()
 #endif
           ) {
