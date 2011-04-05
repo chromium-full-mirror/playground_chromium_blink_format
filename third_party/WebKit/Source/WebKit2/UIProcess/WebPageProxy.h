@@ -768,6 +768,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                Vector<WebCore::KeypressCommand>&);
 #endif
 
+#if PLATFORM(GTK)
+  void getEditorCommandsForKeyEvent(Vector<WTF::String>&);
+#endif
+
   // Find.
   void didCountStringMatches(const String&, uint32_t matchCount);
   void setFindIndicator(

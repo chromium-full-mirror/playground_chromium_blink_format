@@ -30,6 +30,7 @@
 
 #include "PageClient.h"
 #include "WebPageProxy.h"
+#include "WindowsKeyboardCodes.h"
 #include <WebCore/IntSize.h>
 #include <gdk/gdk.h>
 #include <glib.h>
@@ -63,6 +64,10 @@ class WebView : public RefCounted<WebView>, public PageClient {
   void handleKeyboardEvent(GdkEventKey*);
   void handleWheelEvent(GdkEventScroll*);
   void handleMouseEvent(GdkEvent*, int);
+
+  void addPendingEditorCommand(const char* command) {
+    m_pendingEditorCommands.append(WTF::String(command));
+  }
 
  private:
   WebView(WebContext*, WebPageGroup*);
@@ -107,6 +112,8 @@ class WebView : public RefCounted<WebView>, public PageClient {
   virtual void flashBackingStoreUpdates(
       const Vector<WebCore::IntRect>& updateRects);
   virtual float userSpaceScaleFactor() const { return 1; }
+  virtual void getEditorCommandsForKeyEvent(const NativeWebKeyboardEvent&,
+                                            Vector<WTF::String>&);
 
 #if USE(ACCELERATED_COMPOSITING)
   virtual void pageDidEnterAcceleratedCompositing();
@@ -124,6 +131,8 @@ class WebView : public RefCounted<WebView>, public PageClient {
   GtkWidget* m_viewWidget;
   bool m_isPageActive;
   RefPtr<WebPageProxy> m_page;
+  Vector<WTF::String> m_pendingEditorCommands;
+  GRefPtr<GtkWidget> m_nativeWidget;
 };
 
 }  // namespace WebKit
