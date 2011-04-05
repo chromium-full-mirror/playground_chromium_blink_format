@@ -38,6 +38,7 @@
 #include "GOwnPtr.h"
 #include "GraphicsContext.h"
 #include "NotImplemented.h"
+#include "PlatformContextCairo.h"
 #include "SimpleFontData.h"
 #include "TextRun.h"
 #include <cairo.h>
@@ -221,7 +222,6 @@ bool Font::canExpandAroundIdeographsInComplexText() {
 }
 
 static void drawGlyphsShadow(GraphicsContext* graphicsContext,
-                             cairo_t* context,
                              const FloatPoint& point,
                              PangoLayoutLine* layoutLine,
                              PangoRegionType renderRegion) {
@@ -237,6 +237,7 @@ static void drawGlyphsShadow(GraphicsContext* graphicsContext,
   // Optimize non-blurry shadows, by just drawing text without the
   // ContextShadow.
   if (!shadow->mustUseContextShadow(graphicsContext)) {
+    cairo_t* context = graphicsContext->platformContext()->cr();
     cairo_save(context);
     cairo_translate(context, totalOffset.x(), totalOffset.y());
 
@@ -263,6 +264,7 @@ static void drawGlyphsShadow(GraphicsContext* graphicsContext,
     // drawn. Since ContextShadow expects a consistent transform, we have to
     // undo the
     // translation before calling endShadowLayer as well.
+    cairo_t* context = graphicsContext->platformContext()->cr();
     cairo_save(context);
     cairo_translate(context, totalOffset.x(), totalOffset.y());
     gdk_cairo_region(context, renderRegion);
@@ -286,7 +288,7 @@ void Font::drawComplexText(GraphicsContext* context,
   }
 #endif
 
-  cairo_t* cr = context->platformContext();
+  cairo_t* cr = context->platformContext()->cr();
   PangoLayout* layout = pango_cairo_create_layout(cr);
   setPangoAttributes(this, run, layout);
 
@@ -307,7 +309,7 @@ void Font::drawComplexText(GraphicsContext* context,
   partialRegion =
       gdk_pango_layout_line_get_clip_region(layoutLine, 0, 0, ranges, 1);
 
-  drawGlyphsShadow(context, cr, point, layoutLine, partialRegion);
+  drawGlyphsShadow(context, point, layoutLine, partialRegion);
 
   cairo_save(cr);
   cairo_translate(cr, point.x(), point.y());
