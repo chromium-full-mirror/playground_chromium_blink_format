@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -24,7 +24,9 @@
  */
 
 #include "config.h"
-#include "IDBObjectStoreProxy.h"
+#include "IDBObjectStoreBackendProxy.h"
+
+#if ENABLE(INDEXED_DATABASE)
 
 #include "DOMStringList.h"
 #include "IDBCallbacks.h"
@@ -39,37 +41,38 @@
 #include "WebIDBTransactionImpl.h"
 #include "WebSerializedScriptValue.h"
 
-#if ENABLE(INDEXED_DATABASE)
+using namespace WebCore;
 
-namespace WebCore {
+namespace WebKit {
 
-PassRefPtr<IDBObjectStoreBackendInterface> IDBObjectStoreProxy::create(
-    PassOwnPtr<WebKit::WebIDBObjectStore> objectStore) {
-  return adoptRef(new IDBObjectStoreProxy(objectStore));
+PassRefPtr<IDBObjectStoreBackendInterface> IDBObjectStoreBackendProxy::create(
+    PassOwnPtr<WebIDBObjectStore> objectStore) {
+  return adoptRef(new IDBObjectStoreBackendProxy(objectStore));
 }
 
-IDBObjectStoreProxy::IDBObjectStoreProxy(
-    PassOwnPtr<WebKit::WebIDBObjectStore> objectStore)
+IDBObjectStoreBackendProxy::IDBObjectStoreBackendProxy(
+    PassOwnPtr<WebIDBObjectStore> objectStore)
     : m_webIDBObjectStore(objectStore) {}
 
-IDBObjectStoreProxy::~IDBObjectStoreProxy() {}
+IDBObjectStoreBackendProxy::~IDBObjectStoreBackendProxy() {}
 
-String IDBObjectStoreProxy::name() const {
+String IDBObjectStoreBackendProxy::name() const {
   return m_webIDBObjectStore->name();
 }
 
-String IDBObjectStoreProxy::keyPath() const {
+String IDBObjectStoreBackendProxy::keyPath() const {
   return m_webIDBObjectStore->keyPath();
 }
 
-PassRefPtr<DOMStringList> IDBObjectStoreProxy::indexNames() const {
+PassRefPtr<DOMStringList> IDBObjectStoreBackendProxy::indexNames() const {
   return m_webIDBObjectStore->indexNames();
 }
 
-void IDBObjectStoreProxy::get(PassRefPtr<IDBKey> key,
-                              PassRefPtr<IDBCallbacks> callbacks,
-                              IDBTransactionBackendInterface* transaction,
-                              ExceptionCode& ec) {
+void IDBObjectStoreBackendProxy::get(
+    PassRefPtr<IDBKey> key,
+    PassRefPtr<IDBCallbacks> callbacks,
+    IDBTransactionBackendInterface* transaction,
+    ExceptionCode& ec) {
   // The transaction pointer is guaranteed to be a pointer to a proxy object as,
   // in the renderer,
   // all implementations of IDB interfaces are proxy objects.
@@ -79,24 +82,25 @@ void IDBObjectStoreProxy::get(PassRefPtr<IDBKey> key,
                            *transactionProxy->getWebIDBTransaction(), ec);
 }
 
-void IDBObjectStoreProxy::put(PassRefPtr<SerializedScriptValue> value,
-                              PassRefPtr<IDBKey> key,
-                              PutMode putMode,
-                              PassRefPtr<IDBCallbacks> callbacks,
-                              IDBTransactionBackendInterface* transaction,
-                              ExceptionCode& ec) {
+void IDBObjectStoreBackendProxy::put(
+    PassRefPtr<SerializedScriptValue> value,
+    PassRefPtr<IDBKey> key,
+    PutMode putMode,
+    PassRefPtr<IDBCallbacks> callbacks,
+    IDBTransactionBackendInterface* transaction,
+    ExceptionCode& ec) {
   // The transaction pointer is guaranteed to be a pointer to a proxy object as,
   // in the renderer,
   // all implementations of IDB interfaces are proxy objects.
   IDBTransactionBackendProxy* transactionProxy =
       static_cast<IDBTransactionBackendProxy*>(transaction);
-  m_webIDBObjectStore->put(
-      value, key, static_cast<WebKit::WebIDBObjectStore::PutMode>(putMode),
-      new WebIDBCallbacksImpl(callbacks),
-      *transactionProxy->getWebIDBTransaction(), ec);
+  m_webIDBObjectStore->put(value, key,
+                           static_cast<WebIDBObjectStore::PutMode>(putMode),
+                           new WebIDBCallbacksImpl(callbacks),
+                           *transactionProxy->getWebIDBTransaction(), ec);
 }
 
-void IDBObjectStoreProxy::deleteFunction(
+void IDBObjectStoreBackendProxy::deleteFunction(
     PassRefPtr<IDBKey> key,
     PassRefPtr<IDBCallbacks> callbacks,
     IDBTransactionBackendInterface* transaction,
@@ -111,9 +115,10 @@ void IDBObjectStoreProxy::deleteFunction(
                                       ec);
 }
 
-void IDBObjectStoreProxy::clear(PassRefPtr<IDBCallbacks> callbacks,
-                                IDBTransactionBackendInterface* transaction,
-                                ExceptionCode& ec) {
+void IDBObjectStoreBackendProxy::clear(
+    PassRefPtr<IDBCallbacks> callbacks,
+    IDBTransactionBackendInterface* transaction,
+    ExceptionCode& ec) {
   // The transaction pointer is guaranteed to be a pointer to a proxy object as,
   // in the renderer,
   // all implementations of IDB interfaces are proxy objects.
@@ -123,7 +128,7 @@ void IDBObjectStoreProxy::clear(PassRefPtr<IDBCallbacks> callbacks,
                              *transactionProxy->getWebIDBTransaction(), ec);
 }
 
-PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreProxy::createIndex(
+PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendProxy::createIndex(
     const String& name,
     const String& keyPath,
     bool unique,
@@ -134,23 +139,23 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreProxy::createIndex(
   // all implementations of IDB interfaces are proxy objects.
   IDBTransactionBackendProxy* transactionProxy =
       static_cast<IDBTransactionBackendProxy*>(transaction);
-  WebKit::WebIDBIndex* index = m_webIDBObjectStore->createIndex(
+  WebIDBIndex* index = m_webIDBObjectStore->createIndex(
       name, keyPath, unique, *transactionProxy->getWebIDBTransaction(), ec);
   if (!index)
     return 0;
   return IDBIndexBackendProxy::create(index);
 }
 
-PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreProxy::index(
+PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendProxy::index(
     const String& name,
     ExceptionCode& ec) {
-  WebKit::WebIDBIndex* index = m_webIDBObjectStore->index(name, ec);
+  WebIDBIndex* index = m_webIDBObjectStore->index(name, ec);
   if (!index)
     return 0;
   return IDBIndexBackendProxy::create(index);
 }
 
-void IDBObjectStoreProxy::deleteIndex(
+void IDBObjectStoreBackendProxy::deleteIndex(
     const String& name,
     IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
@@ -163,7 +168,7 @@ void IDBObjectStoreProxy::deleteIndex(
       name, *transactionProxy->getWebIDBTransaction(), ec);
 }
 
-void IDBObjectStoreProxy::openCursor(
+void IDBObjectStoreBackendProxy::openCursor(
     PassRefPtr<IDBKeyRange> range,
     unsigned short direction,
     PassRefPtr<IDBCallbacks> callbacks,
@@ -179,6 +184,6 @@ void IDBObjectStoreProxy::openCursor(
       *transactionProxy->getWebIDBTransaction(), ec);
 }
 
-}  // namespace WebCore
+}  // namespace WebKit
 
 #endif  // ENABLE(INDEXED_DATABASE)
