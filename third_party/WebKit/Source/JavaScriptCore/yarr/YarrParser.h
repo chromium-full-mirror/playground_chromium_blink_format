@@ -79,7 +79,7 @@ class Parser {
   class CharacterClassParserDelegate {
    public:
     CharacterClassParserDelegate(Delegate& delegate, ErrorCode& err)
-        : m_delegate(delegate), m_err(err), m_state(Empty) {}
+        : m_delegate(delegate), m_err(err), m_state(Empty), m_character(0) {}
 
     /*
      * begin():
