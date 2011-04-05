@@ -1162,6 +1162,11 @@ void WebPageProxy::runJavaScriptInMainFrame(
     const String& script,
     PassRefPtr<ScriptValueCallback> prpCallback) {
   RefPtr<ScriptValueCallback> callback = prpCallback;
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
   uint64_t callbackID = callback->callbackID();
   m_scriptValueCallbacks.set(callbackID, callback.get());
   process()->send(
@@ -1172,6 +1177,11 @@ void WebPageProxy::runJavaScriptInMainFrame(
 void WebPageProxy::getRenderTreeExternalRepresentation(
     PassRefPtr<StringCallback> prpCallback) {
   RefPtr<StringCallback> callback = prpCallback;
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
   uint64_t callbackID = callback->callbackID();
   m_stringCallbacks.set(callbackID, callback.get());
   process()->send(
@@ -1182,6 +1192,11 @@ void WebPageProxy::getRenderTreeExternalRepresentation(
 void WebPageProxy::getSourceForFrame(WebFrameProxy* frame,
                                      PassRefPtr<StringCallback> prpCallback) {
   RefPtr<StringCallback> callback = prpCallback;
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
   uint64_t callbackID = callback->callbackID();
   m_loadDependentStringCallbackIDs.add(callbackID);
   m_stringCallbacks.set(callbackID, callback.get());
@@ -1192,6 +1207,11 @@ void WebPageProxy::getSourceForFrame(WebFrameProxy* frame,
 
 void WebPageProxy::getContentsAsString(PassRefPtr<StringCallback> prpCallback) {
   RefPtr<StringCallback> callback = prpCallback;
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
   uint64_t callbackID = callback->callbackID();
   m_loadDependentStringCallbackIDs.add(callbackID);
   m_stringCallbacks.set(callbackID, callback.get());
@@ -1201,6 +1221,11 @@ void WebPageProxy::getContentsAsString(PassRefPtr<StringCallback> prpCallback) {
 void WebPageProxy::getSelectionOrContentsAsString(
     PassRefPtr<StringCallback> prpCallback) {
   RefPtr<StringCallback> callback = prpCallback;
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
   uint64_t callbackID = callback->callbackID();
   m_stringCallbacks.set(callbackID, callback.get());
   process()->send(Messages::WebPage::GetSelectionOrContentsAsString(callbackID),
@@ -1211,6 +1236,11 @@ void WebPageProxy::getMainResourceDataOfFrame(
     WebFrameProxy* frame,
     PassRefPtr<DataCallback> prpCallback) {
   RefPtr<DataCallback> callback = prpCallback;
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
   uint64_t callbackID = callback->callbackID();
   m_dataCallbacks.set(callbackID, callback.get());
   process()->send(Messages::WebPage::GetMainResourceDataOfFrame(
@@ -1223,6 +1253,11 @@ void WebPageProxy::getResourceDataFromFrame(
     WebURL* resourceURL,
     PassRefPtr<DataCallback> prpCallback) {
   RefPtr<DataCallback> callback = prpCallback;
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
   uint64_t callbackID = callback->callbackID();
   m_dataCallbacks.set(callbackID, callback.get());
   process()->send(Messages::WebPage::GetResourceDataFromFrame(
@@ -1233,6 +1268,11 @@ void WebPageProxy::getResourceDataFromFrame(
 void WebPageProxy::getWebArchiveOfFrame(WebFrameProxy* frame,
                                         PassRefPtr<DataCallback> prpCallback) {
   RefPtr<DataCallback> callback = prpCallback;
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
   uint64_t callbackID = callback->callbackID();
   m_dataCallbacks.set(callbackID, callback.get());
   process()->send(
@@ -1242,7 +1282,6 @@ void WebPageProxy::getWebArchiveOfFrame(WebFrameProxy* frame,
 
 void WebPageProxy::forceRepaint(PassRefPtr<VoidCallback> prpCallback) {
   RefPtr<VoidCallback> callback = prpCallback;
-
   if (!isValid()) {
     callback->invalidate();
     return;
@@ -2994,7 +3033,13 @@ void WebPageProxy::endPrinting() {
 void WebPageProxy::computePagesForPrinting(
     WebFrameProxy* frame,
     const PrintInfo& printInfo,
-    PassRefPtr<ComputedPagesCallback> callback) {
+    PassRefPtr<ComputedPagesCallback> prpCallback) {
+  RefPtr<ComputedPagesCallback> callback = prpCallback;
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
   uint64_t callbackID = callback->callbackID();
   m_computedPagesCallbacks.set(callbackID, callback.get());
   m_isInPrintingMode = true;
@@ -3009,7 +3054,13 @@ void WebPageProxy::computePagesForPrinting(
 #if PLATFORM(MAC) || PLATFORM(WIN)
 void WebPageProxy::drawRectToPDF(WebFrameProxy* frame,
                                  const IntRect& rect,
-                                 PassRefPtr<DataCallback> callback) {
+                                 PassRefPtr<DataCallback> prpCallback) {
+  RefPtr<DataCallback> callback = prpCallback;
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
   uint64_t callbackID = callback->callbackID();
   m_dataCallbacks.set(callbackID, callback.get());
   process()->send(
@@ -3022,7 +3073,13 @@ void WebPageProxy::drawRectToPDF(WebFrameProxy* frame,
 void WebPageProxy::drawPagesToPDF(WebFrameProxy* frame,
                                   uint32_t first,
                                   uint32_t count,
-                                  PassRefPtr<DataCallback> callback) {
+                                  PassRefPtr<DataCallback> prpCallback) {
+  RefPtr<DataCallback> callback = prpCallback;
+  if (!isValid()) {
+    callback->invalidate();
+    return;
+  }
+
   uint64_t callbackID = callback->callbackID();
   m_dataCallbacks.set(callbackID, callback.get());
   process()->send(Messages::WebPage::DrawPagesToPDF(frame->frameID(), first,
