@@ -39,8 +39,6 @@ namespace WebCore {
 class Node;
 }
 
-using namespace WebCore;
-
 namespace WebKit {
 
 class EventListenerWrapper;
@@ -53,13 +51,13 @@ class WebDOMEventListenerPrivate {
 
   EventListenerWrapper* createEventListenerWrapper(const WebString& eventType,
                                                    bool useCapture,
-                                                   Node* node);
+                                                   WebCore::Node*);
 
   // Gets the ListenerEventWrapper for a specific node.
   // Used by WebNode::removeDOMEventListener().
   EventListenerWrapper* getEventListenerWrapper(const WebString& eventType,
                                                 bool useCapture,
-                                                Node* node);
+                                                WebCore::Node*);
 
   // Called by the WebDOMEventListener when it is about to be deleted.
   void webDOMEventListenerDeleted();
@@ -71,7 +69,7 @@ class WebDOMEventListenerPrivate {
     ListenerInfo(const WebString& eventType,
                  bool useCapture,
                  EventListenerWrapper* eventListenerWrapper,
-                 Node* node)
+                 WebCore::Node* node)
         : eventType(eventType),
           useCapture(useCapture),
           eventListenerWrapper(eventListenerWrapper),
@@ -80,7 +78,7 @@ class WebDOMEventListenerPrivate {
     WebString eventType;
     bool useCapture;
     EventListenerWrapper* eventListenerWrapper;
-    Node* node;
+    WebCore::Node* node;
   };
 
  private:
