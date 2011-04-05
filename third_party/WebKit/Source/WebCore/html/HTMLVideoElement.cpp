@@ -127,7 +127,12 @@ bool HTMLVideoElement::supportsFullscreen() const {
   if (!player() || !player()->supportsFullscreen() || !player()->hasVideo())
     return false;
 
-  // Check with the platform client.
+// Check with the platform client.
+#if ENABLE(FULLSCREEN_API)
+  if (page->chrome()->client()->supportsFullScreenForElement(this, false))
+    return true;
+#endif
+
   return page->chrome()->client()->supportsFullscreenForNode(this);
 }
 
