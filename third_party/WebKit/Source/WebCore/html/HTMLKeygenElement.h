@@ -51,7 +51,6 @@ class HTMLKeygenElement : public HTMLFormControlElementWithState {
 
   virtual bool isEnumeratable() const { return true; }
 
-  virtual bool isResettable() const { return true; }
   virtual void reset();
 
   HTMLSelectElement* selectShadow();
