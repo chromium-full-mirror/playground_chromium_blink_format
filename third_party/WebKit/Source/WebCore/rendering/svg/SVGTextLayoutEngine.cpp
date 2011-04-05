@@ -372,6 +372,9 @@ void SVGTextLayoutEngine::finalizeTransformMatrices(
 
 bool SVGTextLayoutEngine::currentLogicalCharacterAttributes(
     SVGTextLayoutAttributes& logicalAttributes) {
+  if (m_layoutAttributes.isEmpty())
+    return false;
+
   logicalAttributes = m_layoutAttributes.first();
   if (m_logicalCharacterOffset != logicalAttributes.xValues().size())
     return true;
@@ -404,6 +407,8 @@ bool SVGTextLayoutEngine::currentLogicalCharacterMetrics(
       continue;
     }
 
+    ASSERT(textMetricsSize);
+    ASSERT(m_logicalMetricsListOffset < textMetricsSize);
     logicalMetrics = textMetricsValues.at(m_logicalMetricsListOffset);
     if (logicalMetrics == SVGTextMetrics::emptyMetrics() ||
         (!logicalMetrics.width() && !logicalMetrics.height())) {
