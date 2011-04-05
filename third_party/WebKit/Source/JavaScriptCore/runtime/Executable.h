@@ -67,11 +67,12 @@ class ExecutableBase : public JSCell {
                                                JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, 0);
+                             AnonymousSlotCount, &s_info);
   }
 
  protected:
   static const unsigned StructureFlags = 0;
+  static const ClassInfo s_info;
   int m_numParametersForCall;
   int m_numParametersForConstruct;
 
@@ -125,6 +126,13 @@ class NativeExecutable : public ExecutableBase {
 
   NativeFunction function() { return m_function; }
 
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
+    return Structure::create(globalData, proto,
+                             TypeInfo(CompoundType, StructureFlags),
+                             AnonymousSlotCount, &s_info);
+  }
+
  private:
 #if ENABLE(JIT)
   NativeExecutable(JSGlobalData& globalData,
@@ -132,7 +140,7 @@ class NativeExecutable : public ExecutableBase {
                    NativeFunction function,
                    JITCode constructThunk,
                    NativeFunction constructor)
-      : ExecutableBase(globalData.executableStructure.get(),
+      : ExecutableBase(globalData.nativeExecutableStructure.get(),
                        NUM_PARAMETERS_IS_HOST),
         m_function(function),
         m_constructor(constructor) {
@@ -145,7 +153,7 @@ class NativeExecutable : public ExecutableBase {
   NativeExecutable(JSGlobalData& globalData,
                    NativeFunction function,
                    NativeFunction constructor)
-      : ExecutableBase(globalData.executableStructure.get(),
+      : ExecutableBase(globalData.nativeExecutableStructure.get(),
                        NUM_PARAMETERS_IS_HOST),
         m_function(function),
         m_constructor(constructor) {}
@@ -157,6 +165,7 @@ class NativeExecutable : public ExecutableBase {
   // trampoline. It may be easier to make NativeFunction be passed 'this' as a
   // part of the ArgList.
   NativeFunction m_constructor;
+  static const ClassInfo s_info;
 };
 
 class VPtrHackExecutable : public ExecutableBase {
@@ -264,12 +273,13 @@ class EvalExecutable : public ScriptExecutable {
                                                JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, 0);
+                             AnonymousSlotCount, &s_info);
   }
 
  private:
   static const unsigned StructureFlags =
       OverridesMarkChildren | ScriptExecutable::StructureFlags;
+  static const ClassInfo s_info;
   EvalExecutable(ExecState*, const SourceCode&, bool);
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*);
@@ -310,12 +320,13 @@ class ProgramExecutable : public ScriptExecutable {
                                                JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, 0);
+                             AnonymousSlotCount, &s_info);
   }
 
  private:
   static const unsigned StructureFlags =
       OverridesMarkChildren | ScriptExecutable::StructureFlags;
+  static const ClassInfo s_info;
   ProgramExecutable(ExecState*, const SourceCode&);
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*);
@@ -418,7 +429,7 @@ class FunctionExecutable : public ScriptExecutable {
                                                JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, 0);
+                             AnonymousSlotCount, &s_info);
   }
 
  private:
@@ -444,6 +455,7 @@ class FunctionExecutable : public ScriptExecutable {
 
   static const unsigned StructureFlags =
       OverridesMarkChildren | ScriptExecutable::StructureFlags;
+  static const ClassInfo s_info;
   unsigned m_numCapturedVariables : 31;
   bool m_forceUsesArguments : 1;
 

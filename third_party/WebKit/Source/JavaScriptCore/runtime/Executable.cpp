@@ -40,9 +40,17 @@
 
 namespace JSC {
 
+const ClassInfo ExecutableBase::s_info = {"Executable", 0, 0, 0};
+
+const ClassInfo NativeExecutable::s_info = {"NativeExecutable",
+                                            &ExecutableBase::s_info, 0, 0};
+
 NativeExecutable::~NativeExecutable() {}
 
 VPtrHackExecutable::~VPtrHackExecutable() {}
+
+const ClassInfo EvalExecutable::s_info = {"EvalExecutable",
+                                          &ScriptExecutable::s_info, 0, 0};
 
 EvalExecutable::EvalExecutable(ExecState* exec,
                                const SourceCode& source,
@@ -54,6 +62,9 @@ EvalExecutable::EvalExecutable(ExecState* exec,
 
 EvalExecutable::~EvalExecutable() {}
 
+const ClassInfo ProgramExecutable::s_info = {"ProgramExecutable",
+                                             &ScriptExecutable::s_info, 0, 0};
+
 ProgramExecutable::ProgramExecutable(ExecState* exec, const SourceCode& source)
     : ScriptExecutable(exec->globalData().programExecutableStructure.get(),
                        exec,
@@ -61,6 +72,9 @@ ProgramExecutable::ProgramExecutable(ExecState* exec, const SourceCode& source)
                        false) {}
 
 ProgramExecutable::~ProgramExecutable() {}
+
+const ClassInfo FunctionExecutable::s_info = {"FunctionExecutable",
+                                              &ScriptExecutable::s_info, 0, 0};
 
 FunctionExecutable::FunctionExecutable(JSGlobalData* globalData,
                                        const Identifier& name,

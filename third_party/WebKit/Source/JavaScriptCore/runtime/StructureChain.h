@@ -53,13 +53,14 @@ class StructureChain : public JSCell {
                                                JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(CompoundType, OverridesMarkChildren), 0,
-                             0);
+                             &s_info);
   }
 
  private:
   StructureChain(NonNullPassRefPtr<Structure>, Structure* head);
   ~StructureChain();
   OwnArrayPtr<RefPtr<Structure>> m_vector;
+  static ClassInfo s_info;
 };
 
 }  // namespace JSC

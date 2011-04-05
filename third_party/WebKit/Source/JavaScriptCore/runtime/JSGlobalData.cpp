@@ -197,6 +197,8 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
   apiWrapperStructure = JSAPIValueWrapper::createStructure(*this, jsNull());
   scopeChainNodeStructure = ScopeChainNode::createStructure(*this, jsNull());
   executableStructure = ExecutableBase::createStructure(*this, jsNull());
+  nativeExecutableStructure =
+      NativeExecutable::createStructure(*this, jsNull());
   evalExecutableStructure = EvalExecutable::createStructure(*this, jsNull());
   programExecutableStructure =
       ProgramExecutable::createStructure(*this, jsNull());
