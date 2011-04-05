@@ -77,19 +77,23 @@ void WebResourceCacheManagerProxy::didGetCacheOrigins(
 }
 
 void WebResourceCacheManagerProxy::clearCacheForOrigin(
-    WebSecurityOrigin* origin) {
+    WebSecurityOrigin* origin,
+    ResourceCachesToClear cachesToClear) {
   SecurityOriginData securityOrigin;
   securityOrigin.protocol = origin->protocol();
   securityOrigin.host = origin->host();
   securityOrigin.port = origin->port();
 
   m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
-      Messages::WebResourceCacheManager::ClearCacheForOrigin(securityOrigin));
+      Messages::WebResourceCacheManager::ClearCacheForOrigin(securityOrigin,
+                                                             cachesToClear));
 }
 
-void WebResourceCacheManagerProxy::clearCacheForAllOrigins() {
+void WebResourceCacheManagerProxy::clearCacheForAllOrigins(
+    ResourceCachesToClear cachesToClear) {
   m_webContext->sendToAllProcessesRelaunchingThemIfNecessary(
-      Messages::WebResourceCacheManager::ClearCacheForAllOrigins());
+      Messages::WebResourceCacheManager::ClearCacheForAllOrigins(
+          cachesToClear));
 }
 
 }  // namespace WebKit

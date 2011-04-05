@@ -45,11 +45,16 @@ void WKResourceCacheManagerGetCacheOrigins(
 
 void WKResourceCacheManagerClearCacheForOrigin(
     WKResourceCacheManagerRef cacheManagerRef,
-    WKSecurityOriginRef originRef) {
-  toImpl(cacheManagerRef)->clearCacheForOrigin(toImpl(originRef));
+    WKSecurityOriginRef originRef,
+    WKResourceCachesToClear cachesToClear) {
+  toImpl(cacheManagerRef)
+      ->clearCacheForOrigin(toImpl(originRef),
+                            toResourceCachesToClear(cachesToClear));
 }
 
 void WKResourceCacheManagerClearCacheForAllOrigins(
-    WKResourceCacheManagerRef cacheManagerRef) {
-  toImpl(cacheManagerRef)->clearCacheForAllOrigins();
+    WKResourceCacheManagerRef cacheManagerRef,
+    WKResourceCachesToClear cachesToClear) {
+  toImpl(cacheManagerRef)
+      ->clearCacheForAllOrigins(toResourceCachesToClear(cachesToClear));
 }

@@ -32,6 +32,12 @@
 extern "C" {
 #endif
 
+enum {
+  WKResourceCachesToClearAll = 0,
+  WKResourceCachesToClearInMemoryOnly = 1
+};
+typedef uint32_t WKResourceCachesToClear;
+
 WK_EXPORT WKTypeID WKResourceCacheManagerGetTypeID();
 
 typedef void (*WKResourceCacheManagerGetCacheOriginsFunction)(WKArrayRef,
@@ -44,9 +50,11 @@ WK_EXPORT void WKResourceCacheManagerGetCacheOrigins(
 
 WK_EXPORT void WKResourceCacheManagerClearCacheForOrigin(
     WKResourceCacheManagerRef cacheManger,
-    WKSecurityOriginRef origin);
+    WKSecurityOriginRef origin,
+    WKResourceCachesToClear cachesToClear);
 WK_EXPORT void WKResourceCacheManagerClearCacheForAllOrigins(
-    WKResourceCacheManagerRef cacheManager);
+    WKResourceCacheManagerRef cacheManager,
+    WKResourceCachesToClear cachesToClear);
 
 #ifdef __cplusplus
 }
