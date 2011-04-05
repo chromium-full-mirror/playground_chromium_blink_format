@@ -2272,19 +2272,6 @@ InlineIterator RenderBlock::findNextLineBreak(
           tmpW += hyphenWidth;
         }
 
-#if ENABLE(SVG)
-        if (isSVGText) {
-          RenderSVGInlineText* svgInlineText =
-              static_cast<RenderSVGInlineText*>(t);
-          if (pos > 0) {
-            if (svgInlineText->characterStartsNewTextChunk(pos)) {
-              addMidpoint(lineMidpointState, InlineIterator(0, o, pos - 1));
-              addMidpoint(lineMidpointState, InlineIterator(0, o, pos));
-            }
-          }
-        }
-#endif
-
         bool applyWordSpacing = false;
 
         currentCharacterIsWS =
@@ -2481,6 +2468,18 @@ InlineIterator RenderBlock::findNextLineBreak(
                             // ignored spaces.
           addMidpoint(lineMidpointState, InlineIterator(0, o, pos));
         }
+
+#if ENABLE(SVG)
+        if (isSVGText && pos > 0) {
+          // Force creation of new InlineBoxes for each absolute positioned
+          // character (those that start new text chunks).
+          if (static_cast<RenderSVGInlineText*>(t)->characterStartsNewTextChunk(
+                  pos)) {
+            addMidpoint(lineMidpointState, InlineIterator(0, o, pos - 1));
+            addMidpoint(lineMidpointState, InlineIterator(0, o, pos));
+          }
+        }
+#endif
 
         if (currentCharacterIsSpace && !previousCharacterIsSpace) {
           ignoreStart.m_obj = o;
