@@ -102,6 +102,7 @@ void WebResourceCacheManager::clearCacheForOrigin(
     uint32_t cachesToClear) const {
   ResourceCachesToClear resourceCachesToClear =
       static_cast<ResourceCachesToClear>(cachesToClear);
+  UNUSED_PARAM(resourceCachesToClear);
 
   RefPtr<SecurityOrigin> origin = SecurityOrigin::create(
       originData.protocol, originData.host, originData.port);
