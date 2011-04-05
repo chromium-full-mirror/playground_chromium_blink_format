@@ -126,6 +126,11 @@ class CSSMutableStyleDeclaration : public CSSStyleDeclaration {
                    int value,
                    bool important = false,
                    bool notifyChanged = true);
+  bool setProperty(int propertyId,
+                   double value,
+                   CSSPrimitiveValue::UnitTypes,
+                   bool important = false,
+                   bool notifyChanged = true);
   bool setProperty(int propertyID,
                    const String& value,
                    bool important = false,
