@@ -213,7 +213,7 @@ void ResourceLoadScheduler::servePendingRequests(
   for (int priority = ResourceLoadPriorityHighest; priority >= minimumPriority;
        --priority) {
     HostInformation::RequestQueue& requestsPending =
-        host->requestsPending((ResourceLoadPriority)priority);
+        host->requestsPending(ResourceLoadPriority(priority));
 
     while (!requestsPending.isEmpty()) {
       RefPtr<ResourceLoader> resourceLoader = requestsPending.first();
@@ -231,7 +231,8 @@ void ResourceLoadScheduler::servePendingRequests(
           !host->name().isNull() ||
           (document &&
            (document->parsing() || !document->haveStylesheetsLoaded()));
-      if (shouldLimitRequests && host->limitRequests())
+      if (shouldLimitRequests &&
+          host->limitRequests(ResourceLoadPriority(priority)))
         return;
 
       requestsPending.removeFirst();
@@ -322,7 +323,10 @@ bool ResourceLoadScheduler::HostInformation::hasRequests() const {
   return false;
 }
 
-bool ResourceLoadScheduler::HostInformation::limitRequests() const {
+bool ResourceLoadScheduler::HostInformation::limitRequests(
+    ResourceLoadPriority priority) const {
+  if (priority == ResourceLoadPriorityVeryLow && !m_requestsLoading.isEmpty())
+    return true;
   return m_requestsLoading.size() >=
          (resourceLoadScheduler()->isSerialLoadingEnabled()
               ? 1
