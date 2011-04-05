@@ -250,6 +250,15 @@ class Editor {
   void markMisspellingsAndBadGrammar(const VisibleSelection& spellingSelection,
                                      bool markGrammar,
                                      const VisibleSelection& grammarSelection);
+
+  enum TextCheckingOptionFlags {
+    MarkSpelling = 1 << 0,
+    MarkGrammar = 1 << 1,
+    PerformReplacement = 1 << 2,
+    ShowCorrectionPanel = 1 << 3,
+  };
+  typedef unsigned TextCheckingOptions;
+
 #if USE(AUTOMATIC_TEXT_REPLACEMENT)
   void uppercaseWord();
   void lowercaseWord();
@@ -268,14 +277,6 @@ class Editor {
   bool isAutomaticSpellingCorrectionEnabled();
   void toggleAutomaticSpellingCorrection();
 #endif
-
-  enum TextCheckingOptionFlags {
-    MarkSpelling = 1 << 0,
-    MarkGrammar = 1 << 1,
-    PerformReplacement = 1 << 2,
-    ShowCorrectionPanel = 1 << 3,
-  };
-  typedef unsigned TextCheckingOptions;
 
   void markAllMisspellingsAndBadGrammarInRanges(TextCheckingOptions,
                                                 Range* spellingRange,
@@ -487,6 +488,7 @@ class Editor {
   void markMisspellingsOrBadGrammar(const VisibleSelection&,
                                     bool checkSpelling,
                                     RefPtr<Range>& firstMisspellingRange);
+  TextCheckingTypeMask textCheckingTypeMaskFor(TextCheckingOptions);
 
   void selectComposition();
   void confirmComposition(const String&, bool preserveSelection);

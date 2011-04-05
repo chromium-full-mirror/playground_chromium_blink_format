@@ -45,16 +45,6 @@ struct GrammarDetail {
   String userDescription;
 };
 
-enum TextCheckingType {
-  TextCheckingTypeSpelling = 1 << 1,
-  TextCheckingTypeGrammar = 1 << 2,
-  TextCheckingTypeLink = 1 << 5,
-  TextCheckingTypeQuote = 1 << 6,
-  TextCheckingTypeDash = 1 << 7,
-  TextCheckingTypeReplacement = 1 << 8,
-  TextCheckingTypeCorrection = 1 << 9
-};
-
 struct TextCheckingResult {
   TextCheckingType type;
   int location;
@@ -80,10 +70,11 @@ class TextCheckerClient {
                                     Vector<GrammarDetail>&,
                                     int* badGrammarLocation,
                                     int* badGrammarLength) = 0;
+
 #if USE(UNIFIED_TEXT_CHECKING)
   virtual void checkTextOfParagraph(const UChar* text,
                                     int length,
-                                    uint64_t checkingTypes,
+                                    TextCheckingTypeMask checkingTypes,
                                     Vector<TextCheckingResult>& results) = 0;
 #endif
 
@@ -96,7 +87,10 @@ class TextCheckerClient {
   virtual void getGuessesForWord(const String& word,
                                  const String& context,
                                  Vector<String>& guesses) = 0;
-  virtual void requestCheckingOfString(SpellChecker*, int, const String&) = 0;
+  virtual void requestCheckingOfString(SpellChecker*,
+                                       int,
+                                       TextCheckingTypeMask,
+                                       const String&) = 0;
 };
 }
 

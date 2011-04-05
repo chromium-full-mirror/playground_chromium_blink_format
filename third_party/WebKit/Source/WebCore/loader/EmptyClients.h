@@ -569,14 +569,17 @@ class EmptyTextCheckerClient : public TextCheckerClient {
 #if USE(UNIFIED_TEXT_CHECKING)
   virtual void checkTextOfParagraph(const UChar*,
                                     int,
-                                    uint64_t,
+                                    TextCheckingTypeMask,
                                     Vector<TextCheckingResult>&){};
 #endif
 
   virtual void getGuessesForWord(const String&,
                                  const String&,
                                  Vector<String>&) {}
-  virtual void requestCheckingOfString(SpellChecker*, int, const String&) {}
+  virtual void requestCheckingOfString(SpellChecker*,
+                                       int,
+                                       TextCheckingTypeMask,
+                                       const String&) {}
 };
 
 class EmptyEditorClient : public EditorClient {

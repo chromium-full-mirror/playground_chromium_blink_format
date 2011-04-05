@@ -286,7 +286,7 @@ String TextCheckingHelper::findFirstMisspellingOrBadGrammar(
         unsigned grammarDetailIndex = 0;
 
         Vector<TextCheckingResult> results;
-        uint64_t checkingTypes =
+        TextCheckingTypeMask checkingTypes =
             checkGrammar ? (TextCheckingTypeSpelling | TextCheckingTypeGrammar)
                          : TextCheckingTypeSpelling;
         m_client->textChecker()->checkTextOfParagraph(
@@ -601,7 +601,7 @@ Vector<String> TextCheckingHelper::guessesForMisspelledOrUngrammaticalRange(
     return guesses;
 
   Vector<TextCheckingResult> results;
-  uint64_t checkingTypes =
+  TextCheckingTypeMask checkingTypes =
       checkGrammar ? (TextCheckingTypeSpelling | TextCheckingTypeGrammar)
                    : TextCheckingTypeSpelling;
   m_client->textChecker()->checkTextOfParagraph(paragraph.textCharacters(),

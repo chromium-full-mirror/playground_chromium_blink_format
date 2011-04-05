@@ -158,7 +158,7 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual void checkTextOfParagraph(
       const UChar* text,
       int length,
-      uint64_t checkingTypes,
+      WebCore::TextCheckingTypeMask checkingTypes,
       Vector<WebCore::TextCheckingResult>& results);
 #endif
   virtual void updateSpellingUIWithGrammarString(
@@ -174,6 +174,7 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual void setInputMethodState(bool enabled);
   virtual void requestCheckingOfString(WebCore::SpellChecker*,
                                        int,
+                                       WebCore::TextCheckingTypeMask,
                                        const WTF::String&);
 #if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD)
   virtual void showCorrectionPanel(

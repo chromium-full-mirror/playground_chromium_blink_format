@@ -130,6 +130,7 @@ class EditorClientEfl : public EditorClient, public TextCheckerClient {
   virtual void setInputMethodState(bool enabled);
   virtual void requestCheckingOfString(WebCore::SpellChecker*,
                                        int,
+                                       WebCore::TextCheckingTypeMask,
                                        const WTF::String&) {}
   virtual TextCheckerClient* textChecker() { return this; }
 

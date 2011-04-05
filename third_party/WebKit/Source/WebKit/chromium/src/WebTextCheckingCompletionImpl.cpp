@@ -34,18 +34,30 @@
 #include "SpellChecker.h"
 #include "WebTextCheckingResult.h"
 #include "WebVector.h"
+#include <wtf/Assertions.h>
 
 using namespace WebCore;
 
 namespace WebKit {
 
-static Vector<SpellCheckingResult> toCoreResults(
+static TextCheckingType toCoreCheckingType(WebTextCheckingResult::Error error) {
+  if (error == WebTextCheckingResult::ErrorSpelling)
+    return TextCheckingTypeSpelling;
+  ASSERT(error == WebTextCheckingResult::ErrorGrammar);
+  return TextCheckingTypeGrammar;
+}
+
+static Vector<TextCheckingResult> toCoreResults(
     const WebVector<WebTextCheckingResult>& results) {
-  Vector<SpellCheckingResult> coreResults;
-  for (size_t i = 0; i < results.size(); ++i)
-    coreResults.append(SpellCheckingResult(
-        static_cast<DocumentMarker::MarkerType>(results[i].error),
-        results[i].position, results[i].length));
+  Vector<TextCheckingResult> coreResults;
+  for (size_t i = 0; i < results.size(); ++i) {
+    TextCheckingResult coreResult;
+    coreResult.type = toCoreCheckingType(results[i].error);
+    coreResult.location = results[i].position;
+    coreResult.length = results[i].length;
+    coreResults.append(coreResult);
+  }
+
   return coreResults;
 }
 

@@ -153,7 +153,7 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual void checkTextOfParagraph(
       const UChar* text,
       int length,
-      uint64_t checkingTypes,
+      WebCore::TextCheckingTypeMask checkingTypes,
       WTF::Vector<WebCore::TextCheckingResult>& results);
   virtual void updateSpellingUIWithGrammarString(const WTF::String&,
                                                  const WebCore::GrammarDetail&);
@@ -167,6 +167,7 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual void setInputMethodState(bool enabled);
   virtual void requestCheckingOfString(WebCore::SpellChecker*,
                                        int,
+                                       WebCore::TextCheckingTypeMask,
                                        const WTF::String&);
 #if !defined(BUILDING_ON_TIGER) && !defined(BUILDING_ON_LEOPARD) && \
     !defined(BUILDING_ON_SNOW_LEOPARD)
