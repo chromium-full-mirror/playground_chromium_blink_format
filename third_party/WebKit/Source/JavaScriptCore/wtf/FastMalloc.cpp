@@ -157,19 +157,17 @@ void fastMallocAllow() {
 
 namespace WTF {
 
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
+
 namespace Internal {
-#if !ENABLE(WTF_MALLOC_VALIDATION)
-void fastMallocMatchFailed(void*);
-#else
-COMPILE_ASSERT(((sizeof(ValidationHeader) % sizeof(AllocAlignmentInteger)) ==
-                0),
-               ValidationHeader_must_produce_correct_alignment);
-#endif
+
 void fastMallocMatchFailed(void*) {
   CRASH();
 }
 
 }  // namespace Internal
+
+#endif
 
 void* fastZeroedMalloc(size_t n) {
   void* result = fastMalloc(n);
@@ -214,22 +212,18 @@ namespace WTF {
 TryMallocReturnValue tryFastMalloc(size_t n) {
   ASSERT(!isForbidden());
 
-#if ENABLE(WTF_MALLOC_VALIDATION)
-  if (std::numeric_limits<size_t>::max() - Internal::ValidationBufferSize <=
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
+  if (std::numeric_limits<size_t>::max() - sizeof(AllocAlignmentInteger) <=
       n)  // If overflow would occur...
     return 0;
 
-  void* result = malloc(n + Internal::ValidationBufferSize);
+  void* result = malloc(n + sizeof(AllocAlignmentInteger));
   if (!result)
     return 0;
-  Internal::ValidationHeader* header =
-      static_cast<Internal::ValidationHeader*>(result);
-  header->m_size = n;
-  header->m_type = Internal::AllocTypeMalloc;
-  header->m_prefix = static_cast<unsigned>(Internal::ValidationPrefix);
-  result = header + 1;
-  *Internal::fastMallocValidationSuffix(result) = Internal::ValidationSuffix;
-  fastMallocValidate(result);
+
+  *static_cast<AllocAlignmentInteger*>(result) = Internal::AllocTypeMalloc;
+  result = static_cast<AllocAlignmentInteger*>(result) + 1;
+
   return result;
 #else
   return malloc(n);
@@ -239,7 +233,7 @@ TryMallocReturnValue tryFastMalloc(size_t n) {
 void* fastMalloc(size_t n) {
   ASSERT(!isForbidden());
 
-#if ENABLE(WTF_MALLOC_VALIDATION)
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
   TryMallocReturnValue returnValue = tryFastMalloc(n);
   void* result;
   if (!returnValue.getValue(result))
@@ -264,18 +258,22 @@ void* fastMalloc(size_t n) {
 TryMallocReturnValue tryFastCalloc(size_t n_elements, size_t element_size) {
   ASSERT(!isForbidden());
 
-#if ENABLE(WTF_MALLOC_VALIDATION)
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
   size_t totalBytes = n_elements * element_size;
   if (n_elements > 1 && element_size &&
-      (totalBytes / element_size) != n_elements)
+          (totalBytes / element_size) != n_elements ||
+      (std::numeric_limits<size_t>::max() - sizeof(AllocAlignmentInteger) <=
+       totalBytes))
     return 0;
 
-  TryMallocReturnValue returnValue = tryFastMalloc(totalBytes);
-  void* result;
-  if (!returnValue.getValue(result))
+  totalBytes += sizeof(AllocAlignmentInteger);
+  void* result = malloc(totalBytes);
+  if (!result)
     return 0;
+
   memset(result, 0, totalBytes);
-  fastMallocValidate(result);
+  *static_cast<AllocAlignmentInteger*>(result) = Internal::AllocTypeMalloc;
+  result = static_cast<AllocAlignmentInteger*>(result) + 1;
   return result;
 #else
   return calloc(n_elements, element_size);
@@ -285,7 +283,7 @@ TryMallocReturnValue tryFastCalloc(size_t n_elements, size_t element_size) {
 void* fastCalloc(size_t n_elements, size_t element_size) {
   ASSERT(!isForbidden());
 
-#if ENABLE(WTF_MALLOC_VALIDATION)
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
   TryMallocReturnValue returnValue = tryFastCalloc(n_elements, element_size);
   void* result;
   if (!returnValue.getValue(result))
@@ -312,13 +310,13 @@ void* fastCalloc(size_t n_elements, size_t element_size) {
 void fastFree(void* p) {
   ASSERT(!isForbidden());
 
-#if ENABLE(WTF_MALLOC_VALIDATION)
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
   if (!p)
     return;
 
-  fastMallocMatchValidateFree(p, Internal::AllocTypeMalloc);
-  Internal::ValidationHeader* header = Internal::fastMallocValidationHeader(p);
-  memset(p, 0xCC, header->m_size);
+  AllocAlignmentInteger* header = Internal::fastMallocMatchValidationValue(p);
+  if (*header != Internal::AllocTypeMalloc)
+    Internal::fastMallocMatchFailed(p);
   free(header);
 #else
   free(p);
@@ -328,22 +326,21 @@ void fastFree(void* p) {
 TryMallocReturnValue tryFastRealloc(void* p, size_t n) {
   ASSERT(!isForbidden());
 
-#if ENABLE(WTF_MALLOC_VALIDATION)
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
   if (p) {
-    if (std::numeric_limits<size_t>::max() - Internal::ValidationBufferSize <=
+    if (std::numeric_limits<size_t>::max() - sizeof(AllocAlignmentInteger) <=
         n)  // If overflow would occur...
       return 0;
-    fastMallocValidate(p);
-    Internal::ValidationHeader* result =
-        static_cast<Internal::ValidationHeader*>(
-            realloc(Internal::fastMallocValidationHeader(p),
-                    n + Internal::ValidationBufferSize));
+    AllocAlignmentInteger* header = Internal::fastMallocMatchValidationValue(p);
+    if (*header != Internal::AllocTypeMalloc)
+      Internal::fastMallocMatchFailed(p);
+    void* result = realloc(header, n + sizeof(AllocAlignmentInteger));
     if (!result)
       return 0;
-    result->m_size = n;
-    result = result + 1;
-    *fastMallocValidationSuffix(result) = Internal::ValidationSuffix;
-    fastMallocValidate(result);
+
+    // This should not be needed because the value is already there:
+    // *static_cast<AllocAlignmentInteger*>(result) = Internal::AllocTypeMalloc;
+    result = static_cast<AllocAlignmentInteger*>(result) + 1;
     return result;
   } else {
     return fastMalloc(n);
@@ -356,7 +353,7 @@ TryMallocReturnValue tryFastRealloc(void* p, size_t n) {
 void* fastRealloc(void* p, size_t n) {
   ASSERT(!isForbidden());
 
-#if ENABLE(WTF_MALLOC_VALIDATION)
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
   TryMallocReturnValue returnValue = tryFastRealloc(p, n);
   void* result;
   if (!returnValue.getValue(result))
@@ -378,9 +375,7 @@ FastMallocStatistics fastMallocStatistics() {
 }
 
 size_t fastMallocSize(const void* p) {
-#if ENABLE(WTF_MALLOC_VALIDATION)
-  return Internal::fastMallocValidationHeader(const_cast<void*>(p))->m_size;
-#elif OS(DARWIN)
+#if OS(DARWIN)
   return malloc_size(p);
 #elif OS(WINDOWS) && !PLATFORM(BREWMP)
   // Brew MP uses its own memory allocator, so _msize does not work on the Brew
@@ -1341,8 +1336,6 @@ static const size_t kMinimumFreeCommittedPageCount =
 
 #endif
 
-static SpinLock pageheap_lock = SPINLOCK_INITIALIZER;
-
 class TCMalloc_PageHeap {
  public:
   void init();
@@ -1573,12 +1566,12 @@ void TCMalloc_PageHeap::initializeScavenger() {
 }
 
 ALWAYS_INLINE bool TCMalloc_PageHeap::isScavengerSuspended() {
-  ASSERT(pageheap_lock.IsHeld());
+  ASSERT(IsHeld(pageheap_lock));
   return m_scavengingSuspended;
 }
 
 ALWAYS_INLINE void TCMalloc_PageHeap::scheduleScavenger() {
-  ASSERT(pageheap_lock.IsHeld());
+  ASSERT(IsHeld(pageheap_lock));
   m_scavengingSuspended = false;
   dispatch_resume(m_scavengeTimer);
 }
@@ -1588,7 +1581,7 @@ ALWAYS_INLINE void TCMalloc_PageHeap::rescheduleScavenger() {
 }
 
 ALWAYS_INLINE void TCMalloc_PageHeap::suspendScavenger() {
-  ASSERT(pageheap_lock.IsHeld());
+  ASSERT(IsHeld(pageheap_lock));
   m_scavengingSuspended = true;
   dispatch_suspend(m_scavengeTimer);
 }
@@ -2506,6 +2499,7 @@ class TCMalloc_Central_FreeListPadded : public TCMalloc_Central_FreeList {
 static TCMalloc_Central_FreeListPadded central_cache[kNumClasses];
 
 // Page-level allocator
+static SpinLock pageheap_lock = SPINLOCK_INITIALIZER;
 static AllocAlignmentInteger
     pageheap_memory[(sizeof(TCMalloc_PageHeap) + sizeof(AllocAlignmentInteger) -
                      1) /
@@ -2543,7 +2537,7 @@ void TCMalloc_PageHeap::periodicScavenge() {
 }
 
 ALWAYS_INLINE void TCMalloc_PageHeap::signalScavenger() {
-  ASSERT(pageheap_lock.IsHeld());
+  ASSERT(IsHeld(pageheap_lock));
   if (isScavengerSuspended() && shouldScavenge())
     scheduleScavenger();
 }
@@ -3921,22 +3915,17 @@ ALWAYS_INLINE
 #endif
     void*
     malloc(size_t size) {
-#if ENABLE(WTF_MALLOC_VALIDATION)
-  if (std::numeric_limits<size_t>::max() - Internal::ValidationBufferSize <=
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
+  if (std::numeric_limits<size_t>::max() - sizeof(AllocAlignmentInteger) <=
       size)  // If overflow would occur...
     return 0;
-  void* result = do_malloc(size + Internal::ValidationBufferSize);
+  size += sizeof(AllocAlignmentInteger);
+  void* result = do_malloc(size);
   if (!result)
     return 0;
 
-  Internal::ValidationHeader* header =
-      static_cast<Internal::ValidationHeader*>(result);
-  header->m_size = size;
-  header->m_type = Internal::AllocTypeMalloc;
-  header->m_prefix = static_cast<unsigned>(Internal::ValidationPrefix);
-  result = header + 1;
-  *Internal::fastMallocValidationSuffix(result) = Internal::ValidationSuffix;
-  fastMallocValidate(result);
+  *static_cast<AllocAlignmentInteger*>(result) = Internal::AllocTypeMalloc;
+  result = static_cast<AllocAlignmentInteger*>(result) + 1;
 #else
   void* result = do_malloc(size);
 #endif
@@ -3956,14 +3945,13 @@ extern "C"
   MallocHook::InvokeDeleteHook(ptr);
 #endif
 
-#if ENABLE(WTF_MALLOC_VALIDATION)
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
   if (!ptr)
     return;
 
-  fastMallocValidate(ptr);
-  Internal::ValidationHeader* header =
-      Internal::fastMallocValidationHeader(ptr);
-  memset(ptr, 0xCC, header->m_size);
+  AllocAlignmentInteger* header = Internal::fastMallocMatchValidationValue(ptr);
+  if (*header != Internal::AllocTypeMalloc)
+    Internal::fastMallocMatchFailed(ptr);
   do_free(header);
 #else
   do_free(ptr);
@@ -3977,19 +3965,11 @@ template <bool crashOnFailure>
 ALWAYS_INLINE void* calloc(size_t, size_t);
 
 void* fastCalloc(size_t n, size_t elem_size) {
-  void* result = calloc<true>(n, elem_size);
-#if ENABLE(WTF_MALLOC_VALIDATION)
-  fastMallocValidate(result);
-#endif
-  return result;
+  return calloc<true>(n, elem_size);
 }
 
 TryMallocReturnValue tryFastCalloc(size_t n, size_t elem_size) {
-  void* result = calloc<false>(n, elem_size);
-#if ENABLE(WTF_MALLOC_VALIDATION)
-  fastMallocValidate(result);
-#endif
-  return result;
+  return calloc<false>(n, elem_size);
 }
 
 template <bool crashOnFailure>
@@ -4003,13 +3983,19 @@ ALWAYS_INLINE
   if (n > 1 && elem_size && (totalBytes / elem_size) != n)
     return 0;
 
-#if ENABLE(WTF_MALLOC_VALIDATION)
-  void* result = malloc<crashOnFailure>(totalBytes);
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
+  if (std::numeric_limits<size_t>::max() - sizeof(AllocAlignmentInteger) <=
+      totalBytes)  // If overflow would occur...
+    return 0;
+
+  totalBytes += sizeof(AllocAlignmentInteger);
+  void* result = do_malloc(totalBytes);
   if (!result)
     return 0;
 
   memset(result, 0, totalBytes);
-  fastMallocValidate(result);
+  *static_cast<AllocAlignmentInteger*>(result) = Internal::AllocTypeMalloc;
+  result = static_cast<AllocAlignmentInteger*>(result) + 1;
 #else
   void* result = do_malloc(totalBytes);
   if (result != NULL) {
@@ -4044,25 +4030,11 @@ template <bool crashOnFailure>
 ALWAYS_INLINE void* realloc(void*, size_t);
 
 void* fastRealloc(void* old_ptr, size_t new_size) {
-#if ENABLE(WTF_MALLOC_VALIDATION)
-  fastMallocValidate(old_ptr);
-#endif
-  void* result = realloc<true>(old_ptr, new_size);
-#if ENABLE(WTF_MALLOC_VALIDATION)
-  fastMallocValidate(result);
-#endif
-  return result;
+  return realloc<true>(old_ptr, new_size);
 }
 
 TryMallocReturnValue tryFastRealloc(void* old_ptr, size_t new_size) {
-#if ENABLE(WTF_MALLOC_VALIDATION)
-  fastMallocValidate(old_ptr);
-#endif
-  void* result = realloc<false>(old_ptr, new_size);
-#if ENABLE(WTF_MALLOC_VALIDATION)
-  fastMallocValidate(result);
-#endif
-  return result;
+  return realloc<false>(old_ptr, new_size);
 }
 
 template <bool crashOnFailure>
@@ -4071,8 +4043,8 @@ ALWAYS_INLINE
     void*
     realloc(void* old_ptr, size_t new_size) {
   if (old_ptr == NULL) {
-#if ENABLE(WTF_MALLOC_VALIDATION)
-    void* result = malloc<crashOnFailure>(new_size);
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
+    void* result = malloc(new_size);
 #else
     void* result = do_malloc(new_size);
 #ifndef WTF_CHANGES
@@ -4089,16 +4061,16 @@ ALWAYS_INLINE
     return NULL;
   }
 
-#if ENABLE(WTF_MALLOC_VALIDATION)
-  if (std::numeric_limits<size_t>::max() - Internal::ValidationBufferSize <=
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
+  if (std::numeric_limits<size_t>::max() - sizeof(AllocAlignmentInteger) <=
       new_size)  // If overflow would occur...
     return 0;
-  Internal::ValidationHeader* header =
-      Internal::fastMallocValidationHeader(old_ptr);
-  fastMallocValidate(old_ptr);
+  new_size += sizeof(AllocAlignmentInteger);
+  AllocAlignmentInteger* header =
+      Internal::fastMallocMatchValidationValue(old_ptr);
+  if (*header != Internal::AllocTypeMalloc)
+    Internal::fastMallocMatchFailed(old_ptr);
   old_ptr = header;
-  header->m_size = new_size;
-  new_size += Internal::ValidationBufferSize;
 #endif
 
   // Get the size of the old entry
@@ -4137,16 +4109,14 @@ ALWAYS_INLINE
     // that we already know the sizeclass of old_ptr.  The benefit
     // would be small, so don't bother.
     do_free(old_ptr);
-#if ENABLE(WTF_MALLOC_VALIDATION)
-    new_ptr = static_cast<Internal::ValidationHeader*>(new_ptr) + 1;
-    *Internal::fastMallocValidationSuffix(new_ptr) = Internal::ValidationSuffix;
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
+    new_ptr = static_cast<AllocAlignmentInteger*>(new_ptr) + 1;
 #endif
     return new_ptr;
   } else {
-#if ENABLE(WTF_MALLOC_VALIDATION)
-    old_ptr = static_cast<Internal::ValidationHeader*>(old_ptr) +
+#if ENABLE(FAST_MALLOC_MATCH_VALIDATION)
+    old_ptr = static_cast<AllocAlignmentInteger*>(old_ptr) +
               1;  // Set old_ptr back to the user pointer.
-    *Internal::fastMallocValidationSuffix(old_ptr) = Internal::ValidationSuffix;
 #endif
     return old_ptr;
   }
@@ -4429,9 +4399,6 @@ FastMallocStatistics fastMallocStatistics() {
 }
 
 size_t fastMallocSize(const void* ptr) {
-#if ENABLE(WTF_MALLOC_VALIDATION)
-  return Internal::fastMallocValidationHeader(p)->m_size;
-#else
   const PageID p = reinterpret_cast<uintptr_t>(ptr) >> kPageShift;
   Span* span = pageheap->GetDescriptorEnsureSafe(p);
 
@@ -4447,7 +4414,6 @@ size_t fastMallocSize(const void* ptr) {
     return ByteSizeForClass(cl);
 
   return span->length << kPageShift;
-#endif
 }
 
 #if OS(DARWIN)
