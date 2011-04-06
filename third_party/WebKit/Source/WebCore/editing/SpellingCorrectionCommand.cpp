@@ -99,7 +99,8 @@ void SpellingCorrectionCommand::doApply() {
     return;
 
   applyCommandToComposite(SetSelectionCommand::create(
-      m_selectionToBeCorrected, SelectionController::CloseTyping |
+      m_selectionToBeCorrected, SelectionController::SpellCorrectionTriggered |
+                                    SelectionController::CloseTyping |
                                     SelectionController::ClearTypingStyle));
 #if SUPPORT_AUTOCORRECTION_PANEL
   applyCommandToComposite(SpellingCorrectionRecordUndoCommand::create(
