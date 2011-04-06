@@ -34,6 +34,7 @@
 #include "MediaControlElements.h"
 #include "Page.h"
 #include "PaintInfo.h"
+#include "PlatformContextCairo.h"
 #include "RenderObject.h"
 #include "TextDirection.h"
 #include "UserAgentStyleSheets.h"
@@ -228,11 +229,11 @@ static void paintToggle(const RenderThemeGtk* theme,
   gtk_style_context_set_state(context, static_cast<GtkStateFlags>(flags));
 
   if (widgetType == GTK_TYPE_CHECK_BUTTON)
-    gtk_render_check(context, paintInfo.context->platformContext(), rect.x(),
-                     rect.y(), rect.width(), rect.height());
+    gtk_render_check(context, paintInfo.context->platformContext()->cr(),
+                     rect.x(), rect.y(), rect.width(), rect.height());
   else
-    gtk_render_option(context, paintInfo.context->platformContext(), rect.x(),
-                      rect.y(), rect.width(), rect.height());
+    gtk_render_option(context, paintInfo.context->platformContext()->cr(),
+                      rect.x(), rect.y(), rect.width(), rect.height());
 
   if (theme->isFocused(renderObject)) {
     IntRect indicatorRect(rect);
@@ -240,7 +241,7 @@ static void paintToggle(const RenderThemeGtk* theme,
     gtk_style_context_get_style(context, "indicator-spacing", &indicatorSpacing,
                                 NULL);
     indicatorRect.inflate(indicatorSpacing);
-    gtk_render_focus(context, paintInfo.context->platformContext(),
+    gtk_render_focus(context, paintInfo.context->platformContext()->cr(),
                      indicatorRect.x(), indicatorRect.y(),
                      indicatorRect.width(), indicatorRect.height());
   }
@@ -303,10 +304,10 @@ static void renderButton(RenderTheme* theme,
     gtk_style_context_add_class(context, GTK_STYLE_CLASS_DEFAULT);
   }
 
-  gtk_render_background(context, paintInfo.context->platformContext(),
+  gtk_render_background(context, paintInfo.context->platformContext()->cr(),
                         buttonRect.x(), buttonRect.y(), buttonRect.width(),
                         buttonRect.height());
-  gtk_render_frame(context, paintInfo.context->platformContext(),
+  gtk_render_frame(context, paintInfo.context->platformContext()->cr(),
                    buttonRect.x(), buttonRect.y(), buttonRect.width(),
                    buttonRect.height());
 
@@ -342,7 +343,7 @@ static void renderButton(RenderTheme* theme,
       buttonRect.move(childDisplacementX, childDisplacementY);
     }
 
-    gtk_render_focus(context, paintInfo.context->platformContext(),
+    gtk_render_focus(context, paintInfo.context->platformContext()->cr(),
                      buttonRect.x(), buttonRect.y(), buttonRect.width(),
                      buttonRect.height());
   }
@@ -453,7 +454,7 @@ int RenderThemeGtk::popupInternalPaddingBottom(RenderStyle* style) const {
 bool RenderThemeGtk::paintMenuList(RenderObject* renderObject,
                                    const PaintInfo& paintInfo,
                                    const IntRect& rect) {
-  cairo_t* cairoContext = paintInfo.context->platformContext();
+  cairo_t* cairoContext = paintInfo.context->platformContext()->cr();
   GtkTextDirection direction = static_cast<GtkTextDirection>(
       gtkTextDirection(renderObject->style()->direction()));
 
@@ -607,10 +608,10 @@ bool RenderThemeGtk::paintTextField(RenderObject* renderObject,
     flags |= GTK_STATE_FLAG_FOCUSED;
   gtk_style_context_set_state(context, static_cast<GtkStateFlags>(flags));
 
-  gtk_render_background(context, paintInfo.context->platformContext(), rect.x(),
-                        rect.y(), rect.width(), rect.height());
-  gtk_render_frame(context, paintInfo.context->platformContext(), rect.x(),
-                   rect.y(), rect.width(), rect.height());
+  gtk_render_background(context, paintInfo.context->platformContext()->cr(),
+                        rect.x(), rect.y(), rect.width(), rect.height());
+  gtk_render_frame(context, paintInfo.context->platformContext()->cr(),
+                   rect.x(), rect.y(), rect.width(), rect.height());
 
   if (isFocused(renderObject) && isEnabled(renderObject)) {
     gboolean interiorFocus;
@@ -621,7 +622,7 @@ bool RenderThemeGtk::paintTextField(RenderObject* renderObject,
     if (!interiorFocus) {
       IntRect focusRect(rect);
       focusRect.inflate(focusWidth + focusPad);
-      gtk_render_focus(context, paintInfo.context->platformContext(),
+      gtk_render_focus(context, paintInfo.context->platformContext()->cr(),
                        focusRect.x(), focusRect.y(), focusRect.width(),
                        focusRect.height());
     }
@@ -651,10 +652,10 @@ bool RenderThemeGtk::paintSliderTrack(RenderObject* renderObject,
   if (!isEnabled(renderObject) || isReadOnlyControl(renderObject))
     gtk_style_context_set_state(context, GTK_STATE_FLAG_INSENSITIVE);
 
-  gtk_render_background(context, paintInfo.context->platformContext(), rect.x(),
-                        rect.y(), rect.width(), rect.height());
-  gtk_render_frame(context, paintInfo.context->platformContext(), rect.x(),
-                   rect.y(), rect.width(), rect.height());
+  gtk_render_background(context, paintInfo.context->platformContext()->cr(),
+                        rect.x(), rect.y(), rect.width(), rect.height());
+  gtk_render_frame(context, paintInfo.context->platformContext()->cr(),
+                   rect.x(), rect.y(), rect.width(), rect.height());
 
   if (isFocused(renderObject)) {
     gint focusWidth, focusPad;
@@ -662,7 +663,7 @@ bool RenderThemeGtk::paintSliderTrack(RenderObject* renderObject,
                                 "focus-padding", &focusPad, NULL);
     IntRect focusRect(rect);
     focusRect.inflate(focusWidth + focusPad);
-    gtk_render_focus(context, paintInfo.context->platformContext(),
+    gtk_render_focus(context, paintInfo.context->platformContext()->cr(),
                      focusRect.x(), focusRect.y(), focusRect.width(),
                      focusRect.height());
   }
@@ -702,7 +703,7 @@ bool RenderThemeGtk::paintSliderThumb(RenderObject* renderObject,
     flags |= GTK_STATE_FLAG_ACTIVE;
   gtk_style_context_set_state(context, static_cast<GtkStateFlags>(flags));
 
-  gtk_render_slider(context, paintInfo.context->platformContext(),
+  gtk_render_slider(context, paintInfo.context->platformContext()->cr(),
                     sliderRect.x(), sliderRect.y(), sliderRect.width(),
                     sliderRect.height(), part == SliderThumbHorizontalPart
                                              ? GTK_ORIENTATION_HORIZONTAL
@@ -749,10 +750,10 @@ bool RenderThemeGtk::paintProgressBar(RenderObject* renderObject,
 
   gtk_style_context_add_class(context, GTK_STYLE_CLASS_TROUGH);
 
-  gtk_render_background(context, paintInfo.context->platformContext(), rect.x(),
-                        rect.y(), rect.width(), rect.height());
-  gtk_render_frame(context, paintInfo.context->platformContext(), rect.x(),
-                   rect.y(), rect.width(), rect.height());
+  gtk_render_background(context, paintInfo.context->platformContext()->cr(),
+                        rect.x(), rect.y(), rect.width(), rect.height());
+  gtk_render_frame(context, paintInfo.context->platformContext()->cr(),
+                   rect.x(), rect.y(), rect.width(), rect.height());
 
   gtk_style_context_restore(context);
 
@@ -769,7 +770,7 @@ bool RenderThemeGtk::paintProgressBar(RenderObject* renderObject,
       RenderThemeGtk::calculateProgressRect(renderObject, progressRect);
 
   if (!progressRect.isEmpty())
-    gtk_render_activity(context, paintInfo.context->platformContext(),
+    gtk_render_activity(context, paintInfo.context->platformContext()->cr(),
                         progressRect.x(), progressRect.y(),
                         progressRect.width(), progressRect.height());
 
@@ -844,10 +845,10 @@ static void paintSpinArrowButton(RenderTheme* theme,
   gtk_style_context_set_junction_sides(context,
                                        static_cast<GtkJunctionSides>(junction));
 
-  gtk_render_background(context, paintInfo.context->platformContext(),
+  gtk_render_background(context, paintInfo.context->platformContext()->cr(),
                         buttonRect.x(), buttonRect.y(), buttonRect.width(),
                         buttonRect.height());
-  gtk_render_frame(context, paintInfo.context->platformContext(),
+  gtk_render_frame(context, paintInfo.context->platformContext()->cr(),
                    buttonRect.x(), buttonRect.y(), buttonRect.width(),
                    buttonRect.height());
 
@@ -876,7 +877,7 @@ static void paintSpinArrowButton(RenderTheme* theme,
 
   arrowRect.move((arrowRect.width() - width) / 2,
                  (arrowRect.height() - height) / 2);
-  gtk_render_arrow(context, paintInfo.context->platformContext(), angle,
+  gtk_render_arrow(context, paintInfo.context->platformContext()->cr(), angle,
                    arrowRect.x(), arrowRect.y(), width);
 
   gtk_style_context_restore(context);
