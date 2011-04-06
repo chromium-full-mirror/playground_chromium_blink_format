@@ -60,6 +60,7 @@ typedef void* PlatformBundle;
 class ImmutableArray;
 class InjectedBundleScriptWorld;
 class WebCertificateInfo;
+class WebFrame;
 class WebPage;
 class WebPageGroupProxy;
 
@@ -99,6 +100,7 @@ class InjectedBundle : public APIObject {
   void overrideAllowUniversalAccessFromFileURLsForTestRunner(WebPageGroupProxy*,
                                                              bool);
   void setAllowFileAccessFromFileURLs(WebPageGroupProxy*, bool);
+  int numberOfPages(WebFrame*, double, double);
 
   // UserContent API
   void addUserScript(WebPageGroupProxy*,
