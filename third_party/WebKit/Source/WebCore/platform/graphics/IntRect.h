@@ -148,6 +148,7 @@ class IntRect {
 
   void intersect(const IntRect&);
   void unite(const IntRect&);
+  void uniteIfNonZero(const IntRect&);
 
   void inflateX(int dx) {
     m_location.setX(m_location.x() - dx);

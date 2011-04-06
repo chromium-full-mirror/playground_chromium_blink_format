@@ -289,7 +289,7 @@ class InlineBox {
 
   FloatRect logicalFrameRect() const {
     return isHorizontal() ? IntRect(m_x, m_y, m_logicalWidth, logicalHeight())
-                          : IntRect(m_y, m_x, logicalHeight(), m_logicalWidth);
+                          : IntRect(m_y, m_x, m_logicalWidth, logicalHeight());
   }
 
   virtual int baselinePosition(FontBaseline baselineType) const {

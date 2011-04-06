@@ -110,6 +110,7 @@ class RenderText : public RenderObject {
                          bool& stripFrontSpaces);
 
   virtual IntRect linesBoundingBox() const;
+  IntRect linesVisualOverflowBoundingBox() const;
 
   FloatPoint firstRunOrigin() const;
   float firstRunX() const;
@@ -165,6 +166,8 @@ class RenderText : public RenderObject {
   bool knownToHaveNoOverflowAndNoFallbackFonts() const {
     return m_knownToHaveNoOverflowAndNoFallbackFonts;
   }
+
+  void removeAndDestroyTextBoxes();
 
  protected:
   virtual void styleWillChange(StyleDifference, const RenderStyle*) {}

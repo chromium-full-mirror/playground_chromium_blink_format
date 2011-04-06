@@ -377,7 +377,7 @@ class InlineFlowBox : public InlineBox {
 
  private:
   void addBoxShadowVisualOverflow(IntRect& logicalVisualOverflow);
-  void addTextBoxVisualOverflow(const InlineTextBox*,
+  void addTextBoxVisualOverflow(InlineTextBox*,
                                 GlyphOverflowAndFallbackFontsMap&,
                                 IntRect& logicalVisualOverflow);
   void addReplacedChildOverflow(const InlineBox*,

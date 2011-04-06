@@ -30,7 +30,9 @@
 
 namespace WebCore {
 
-RenderSVGInline::RenderSVGInline(Node* n) : RenderInline(n) {}
+RenderSVGInline::RenderSVGInline(Node* n) : RenderInline(n) {
+  setAlwaysCreateLineBoxes();
+}
 
 InlineFlowBox* RenderSVGInline::createInlineFlowBox() {
   InlineFlowBox* box = new (renderArena()) SVGInlineFlowBox(this);

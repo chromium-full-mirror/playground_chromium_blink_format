@@ -373,8 +373,14 @@ void RenderLineBoxList::dirtyLinesFromChangedChild(RenderObject* container,
        (container->selfNeedsLayout() || !container->isBlockFlow())))
     return;
 
+  RenderInline* inlineContainer =
+      container->isRenderInline() ? toRenderInline(container) : 0;
+  InlineBox* firstBox = inlineContainer
+                            ? inlineContainer->firstLineBoxIncludingCulling()
+                            : firstLineBox();
+
   // If we have no first line box, then just bail early.
-  if (!firstLineBox()) {
+  if (!firstBox) {
     // For an empty inline, go ahead and propagate the check up to our parent,
     // unless the parent
     // is already dirty.
@@ -403,16 +409,17 @@ void RenderLineBoxList::dirtyLinesFromChangedChild(RenderObject* container,
       if (textBox)
         box = textBox->root();
     } else if (curr->isRenderInline()) {
-      InlineFlowBox* flowBox = toRenderInline(curr)->lastLineBox();
-      if (flowBox)
-        box = flowBox->root();
+      InlineBox* lastSiblingBox =
+          toRenderInline(curr)->lastLineBoxIncludingCulling();
+      if (lastSiblingBox)
+        box = lastSiblingBox->root();
     }
 
     if (box)
       break;
   }
   if (!box)
-    box = firstLineBox()->root();
+    box = firstBox->root();
 
   // If we found a line box, then dirty it.
   if (box) {
