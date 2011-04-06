@@ -79,12 +79,6 @@ class SelectElement {
 
   static void selectAll(SelectElementData&, Element*);
   static void saveLastSelection(SelectElementData&, Element*);
-  static int nextSelectableListIndex(SelectElementData&,
-                                     Element*,
-                                     int startIndex);
-  static int previousSelectableListIndex(SelectElementData&,
-                                         Element*,
-                                         int startIndex);
   static void setActiveSelectionAnchorIndex(SelectElementData&,
                                             Element*,
                                             int index);

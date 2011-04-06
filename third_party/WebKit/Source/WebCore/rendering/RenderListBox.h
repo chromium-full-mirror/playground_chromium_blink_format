@@ -54,6 +54,8 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
   int scrollToward(
       const IntPoint&);  // Returns the new index or -1 if no scroll occurred
 
+  int size() const;
+
  private:
   virtual const char* renderName() const { return "RenderListBox"; }
 
@@ -154,7 +156,6 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
 
   int itemHeight() const;
   void valueChanged(unsigned listIndex);
-  int size() const;
   int numVisibleItems() const;
   int numItems() const;
   int listHeight() const;
