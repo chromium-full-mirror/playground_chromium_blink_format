@@ -118,8 +118,8 @@ class WeakGCMap : private WeakHandleOwner {
   ~WeakGCMap() { clear(); }
 
  private:
-  virtual void finalize(Handle<Unknown>, void* key) {
-    HandleSlot slot = m_map.take(static_cast<KeyType>(key));
+  virtual void finalize(Handle<Unknown>, void* context) {
+    HandleSlot slot = m_map.take(static_cast<KeyType>(context));
     ASSERT(slot);
     HandleHeap::heapFor(slot)->deallocate(slot);
   }
