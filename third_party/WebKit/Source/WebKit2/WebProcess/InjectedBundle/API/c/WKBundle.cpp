@@ -197,3 +197,13 @@ int WKBundleNumberOfPages(WKBundleRef bundleRef,
   return toImpl(bundleRef)->numberOfPages(toImpl(frameRef), pageWidthInPixels,
                                           pageHeightInPixels);
 }
+
+int WKBundlePageNumberForElementById(WKBundleRef bundleRef,
+                                     WKBundleFrameRef frameRef,
+                                     WKStringRef idRef,
+                                     double pageWidthInPixels,
+                                     double pageHeightInPixels) {
+  return toImpl(bundleRef)->pageNumberForElementById(
+      toImpl(frameRef), toImpl(idRef)->string(), pageWidthInPixels,
+      pageHeightInPixels);
+}

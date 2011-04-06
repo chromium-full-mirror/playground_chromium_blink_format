@@ -101,6 +101,7 @@ class InjectedBundle : public APIObject {
                                                              bool);
   void setAllowFileAccessFromFileURLs(WebPageGroupProxy*, bool);
   int numberOfPages(WebFrame*, double, double);
+  int pageNumberForElementById(WebFrame*, const String&, double, double);
 
   // UserContent API
   void addUserScript(WebPageGroupProxy*,
