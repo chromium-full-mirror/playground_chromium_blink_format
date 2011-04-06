@@ -22,7 +22,6 @@
 
 #include "AccessibilityObject.h"
 #include "AccessibilityObjectWrapperAtk.h"
-#include "AccessibilityRenderObject.h"
 #include "GOwnPtr.h"
 #include "Range.h"
 #include "SelectElement.h"
@@ -162,7 +161,7 @@ void AXObjectCache::postPlatformNotification(AccessibilityObject* coreObject,
   }
 }
 
-static void emitTextChanged(AccessibilityRenderObject* object,
+static void emitTextChanged(AccessibilityObject* object,
                             AXObjectCache::AXTextChange textChange,
                             unsigned offset,
                             unsigned count) {
@@ -198,7 +197,7 @@ void AXObjectCache::nodeTextChangePlatformNotification(
   Node* node = object->node();
   RefPtr<Range> range = Range::create(
       node->document(), Position(node->parentNode(), 0), Position(node, 0));
-  emitTextChanged(toAccessibilityRenderObject(object), textChange,
+  emitTextChanged(object, textChange,
                   offset + TextIterator::rangeLength(range.get()), count);
 }
 

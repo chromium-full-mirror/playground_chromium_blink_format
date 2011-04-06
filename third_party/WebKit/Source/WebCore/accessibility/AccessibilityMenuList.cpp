@@ -35,10 +35,6 @@ namespace WebCore {
 AccessibilityMenuList::AccessibilityMenuList(RenderMenuList* renderer)
     : AccessibilityRenderObject(renderer) {}
 
-RenderMenuList* AccessibilityMenuList::renderer() const {
-  return toRenderMenuList(AccessibilityRenderObject::renderer());
-}
-
 bool AccessibilityMenuList::press() const {
   RenderMenuList* menuList = static_cast<RenderMenuList*>(m_renderer);
   if (menuList->popupIsVisible())
