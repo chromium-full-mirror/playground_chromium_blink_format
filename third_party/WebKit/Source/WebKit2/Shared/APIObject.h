@@ -105,7 +105,8 @@ class APIObject : public RefCounted<APIObject> {
 
     // Platform specific
     TypeView,
-    TypeEditCommandProxy
+    TypeEditCommandProxy,
+    TypeTextChecker
   };
 
   virtual ~APIObject() {}
