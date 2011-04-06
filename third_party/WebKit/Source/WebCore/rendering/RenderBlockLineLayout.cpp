@@ -61,11 +61,13 @@ namespace WebCore {
 // We don't let our line box tree for a single line get any deeper than this.
 const unsigned cMaxLineDepth = 200;
 
-static int getBorderPaddingMargin(RenderBoxModelObject* child,
-                                  bool endOfInline) {
-  if (endOfInline)
-    return child->marginEnd() + child->paddingEnd() + child->borderEnd();
+static inline int borderPaddingMarginStart(RenderBoxModelObject* child) {
+  // FIXME: Should we call marginStartForChild instead?
   return child->marginStart() + child->paddingStart() + child->borderStart();
+}
+
+static inline int borderPaddingMarginEnd(RenderBoxModelObject* child) {
+  return child->marginEnd() + child->paddingEnd() + child->borderEnd();
 }
 
 static int inlineLogicalWidth(RenderObject* child,
@@ -76,12 +78,13 @@ static int inlineLogicalWidth(RenderObject* child,
   RenderObject* parent = child->parent();
   while (parent->isInline() && !parent->isInlineBlockOrInlineTable() &&
          lineDepth++ < cMaxLineDepth) {
+    RenderBoxModelObject* parentAsBoxModelObject =
+        toRenderBoxModelObject(parent);
+    ASSERT(parentAsBoxModelObject);
     if (start && !child->previousSibling())
-      extraWidth +=
-          getBorderPaddingMargin(toRenderBoxModelObject(parent), false);
+      extraWidth += borderPaddingMarginStart(parentAsBoxModelObject);
     if (end && !child->nextSibling())
-      extraWidth +=
-          getBorderPaddingMargin(toRenderBoxModelObject(parent), true);
+      extraWidth += borderPaddingMarginEnd(parentAsBoxModelObject);
     child = parent;
     parent = child->parent();
   }
@@ -2135,9 +2138,8 @@ InlineIterator RenderBlock::findNextLineBreak(
         }
       }
 
-      tmpW += flowBox->marginStart() + flowBox->borderStart() +
-              flowBox->paddingStart() + flowBox->marginEnd() +
-              flowBox->borderEnd() + flowBox->paddingEnd();
+      tmpW +=
+          borderPaddingMarginStart(flowBox) + borderPaddingMarginEnd(flowBox);
     } else if (o->isReplaced()) {
       RenderBox* replacedBox = toRenderBox(o);
 
