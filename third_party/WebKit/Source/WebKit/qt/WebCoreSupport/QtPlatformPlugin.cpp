@@ -126,7 +126,7 @@ QWebTouchModifier* QtPlatformPlugin::createTouchModifier() {
            : 0;
 }
 
-#if ENABLE(VIDEO) && ENABLE(QT_MULTIMEDIA)
+#if ENABLE(VIDEO) && USE(QT_MULTIMEDIA)
 QWebFullScreenVideoHandler* QtPlatformPlugin::createFullScreenVideoHandler() {
   QWebKitPlatformPlugin* p = plugin();
   return p ? static_cast<QWebFullScreenVideoHandler*>(p->createExtension(
