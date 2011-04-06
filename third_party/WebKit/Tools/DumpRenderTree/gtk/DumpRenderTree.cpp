@@ -1143,7 +1143,8 @@ static void willSendRequestCallback(WebKitWebView* webView,
     soup_uri_free(uri);
     return;
   }
-  soup_uri_free(uri);
+  if (uri)
+    soup_uri_free(uri);
 
   if (soupMessage) {
     const set<string>& clearHeaders =
