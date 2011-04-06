@@ -1794,16 +1794,14 @@ void RenderBlock::skipLeadingWhitespace(
     bool isLineEmpty,
     bool previousLineBrokeCleanly,
     FloatingObject* lastFloatFromPreviousLine,
-    int& lineLeftOffset,
-    int& lineRightOffset) {
+    LineOffsets& lineOffsets) {
   while (!resolver.position().atEnd() &&
          !requiresLineBox(resolver.position(), isLineEmpty,
                           previousLineBrokeCleanly)) {
     RenderObject* object = resolver.position().m_obj;
     if (object->isFloating())
       positionNewFloatOnLine(insertFloatingObject(toRenderBox(object)),
-                             lastFloatFromPreviousLine, firstLine,
-                             lineLeftOffset, lineRightOffset);
+                             lastFloatFromPreviousLine, firstLine, lineOffsets);
     else if (object->isPositioned())
       setStaticPositions(this, toRenderBox(object));
     resolver.increment();
@@ -1949,6 +1947,19 @@ static void tryHyphenating(RenderText* text,
   hyphenated = true;
 }
 
+class LineOffsets {
+ public:
+  LineOffsets(int leftOffset, int rightOffset)
+      : m_left(leftOffset), m_right(rightOffset) {}
+  int width() const { return max(0, m_right - m_left); }
+  void setLeft(int left) { m_left = left; }
+  void setRight(int right) { m_right = right; }
+
+ private:
+  int m_left;
+  int m_right;
+};
+
 InlineIterator RenderBlock::findNextLineBreak(
     InlineBidiResolver& resolver,
     bool firstLine,
@@ -1965,14 +1976,14 @@ InlineIterator RenderBlock::findNextLineBreak(
   LineMidpointState& lineMidpointState = resolver.midpointState();
 
   int blockOffset = logicalHeight();
-  int lineLeftOffset = logicalLeftOffsetForLine(blockOffset, firstLine);
-  int lineRightOffset = logicalRightOffsetForLine(blockOffset, firstLine);
+  LineOffsets lineOffsets(logicalLeftOffsetForLine(blockOffset, firstLine),
+                          logicalRightOffsetForLine(blockOffset, firstLine));
 
   skipLeadingWhitespace(resolver, firstLine, isLineEmpty,
                         previousLineBrokeCleanly, lastFloatFromPreviousLine,
-                        lineLeftOffset, lineRightOffset);
+                        lineOffsets);
 
-  float width = max(0, lineRightOffset - lineLeftOffset);
+  float width = lineOffsets.width();
   float w = 0;
   float tmpW = 0;
   // The amount by which |width| has been inflated to account for possible
@@ -2077,8 +2088,8 @@ InlineIterator RenderBlock::findNextLineBreak(
         // it after moving to next line (in newLine() func)
         if (floatsFitOnLine && logicalWidthForFloat(f) + w + tmpW <= width) {
           positionNewFloatOnLine(f, lastFloatFromPreviousLine, firstLine,
-                                 lineLeftOffset, lineRightOffset);
-          width = max(0, lineRightOffset - lineLeftOffset) + totalOverhangWidth;
+                                 lineOffsets);
+          width = lineOffsets.width() + totalOverhangWidth;
           if (lBreak.m_obj == o) {
             ASSERT(!lBreak.m_pos);
             lBreak.increment();
@@ -2782,8 +2793,7 @@ bool RenderBlock::positionNewFloatOnLine(
     FloatingObject* newFloat,
     FloatingObject* lastFloatFromPreviousLine,
     bool firstLine,
-    int& lineLeftOffset,
-    int& lineRightOffset) {
+    LineOffsets& lineOffsets) {
   bool didPosition = positionNewFloats();
   if (!didPosition)
     return didPosition;
@@ -2792,9 +2802,9 @@ bool RenderBlock::positionNewFloatOnLine(
   if (blockOffset >= logicalTopForFloat(newFloat) &&
       blockOffset < logicalBottomForFloat(newFloat)) {
     if (newFloat->type() == FloatingObject::FloatLeft)
-      lineLeftOffset = logicalRightForFloat(newFloat);
+      lineOffsets.setLeft(logicalRightForFloat(newFloat));
     else
-      lineRightOffset = logicalLeftForFloat(newFloat);
+      lineOffsets.setRight(logicalLeftForFloat(newFloat));
   }
 
   if (!newFloat->m_paginationStrut)
@@ -2831,8 +2841,8 @@ bool RenderBlock::positionNewFloatOnLine(
   }
 
   setLogicalHeight(blockOffset + paginationStrut);
-  lineLeftOffset = logicalLeftOffsetForLine(logicalHeight(), firstLine);
-  lineRightOffset = logicalRightOffsetForLine(logicalHeight(), firstLine);
+  lineOffsets.setLeft(logicalLeftOffsetForLine(logicalHeight(), firstLine));
+  lineOffsets.setRight(logicalRightOffsetForLine(logicalHeight(), firstLine));
 
   return didPosition;
 }

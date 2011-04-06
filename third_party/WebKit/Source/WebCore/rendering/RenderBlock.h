@@ -37,6 +37,7 @@ class ColumnInfo;
 class InlineIterator;
 class LayoutStateMaintainer;
 class LazyLineBreakIterator;
+class LineOffsets;
 class RenderInline;
 
 struct BidiRun;
@@ -684,8 +685,7 @@ class RenderBlock : public RenderBox {
                              bool isLineEmpty,
                              bool previousLineBrokeCleanly,
                              FloatingObject* lastFloatFromPreviousLine,
-                             int& lineLeftOffset,
-                             int& lineRightOffset);
+                             LineOffsets&);
   void fitBelowFloats(float widthToFit,
                       float totalOverhangWidth,
                       bool firstLine,
@@ -731,8 +731,7 @@ class RenderBlock : public RenderBox {
   bool positionNewFloatOnLine(FloatingObject* newFloat,
                               FloatingObject* lastFloatFromPreviousLine,
                               bool firstLine,
-                              int& lineLeftOffset,
-                              int& lineRightOffset);
+                              LineOffsets&);
 
   // End of functions defined in RenderBlockLineLayout.cpp.
 
