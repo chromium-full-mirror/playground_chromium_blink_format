@@ -35,6 +35,10 @@ class QtMobileWebStyle : public QWindowsStyle {
                           const QStyleOptionComplex*,
                           QPainter*,
                           const QWidget*) const;
+  void drawPrimitive(PrimitiveElement,
+                     const QStyleOption*,
+                     QPainter*,
+                     const QWidget*) const;
 
  private:
   void drawChecker(QPainter* painter, int size, QColor color) const;
