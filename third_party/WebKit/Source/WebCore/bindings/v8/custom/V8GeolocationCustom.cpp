@@ -140,8 +140,7 @@ v8::Handle<v8::Value> V8Geolocation::getCurrentPositionCallback(
   bool succeeded = false;
 
   RefPtr<PositionCallback> positionCallback =
-      createFunctionOnlyCallback<V8CustomPositionCallback>(
-          args[0], CallbackAllowFunction, succeeded);
+      createFunctionOnlyCallback<V8CustomPositionCallback>(args[0], succeeded);
   if (!succeeded)
     return v8::Undefined();
   ASSERT(positionCallback);
@@ -149,7 +148,7 @@ v8::Handle<v8::Value> V8Geolocation::getCurrentPositionCallback(
   // Argument is optional (hence undefined is allowed), and null is allowed.
   RefPtr<PositionErrorCallback> positionErrorCallback =
       createFunctionOnlyCallback<V8CustomPositionErrorCallback>(
-          args[1], CallbackAllowUndefined | CallbackAllowNull, succeeded);
+          args[1], succeeded, CallbackAllowUndefined | CallbackAllowNull);
   if (!succeeded)
     return v8::Undefined();
 
@@ -173,8 +172,7 @@ v8::Handle<v8::Value> V8Geolocation::watchPositionCallback(
   bool succeeded = false;
 
   RefPtr<PositionCallback> positionCallback =
-      createFunctionOnlyCallback<V8CustomPositionCallback>(
-          args[0], CallbackAllowFunction, succeeded);
+      createFunctionOnlyCallback<V8CustomPositionCallback>(args[0], succeeded);
   if (!succeeded)
     return v8::Undefined();
   ASSERT(positionCallback);
@@ -182,7 +180,7 @@ v8::Handle<v8::Value> V8Geolocation::watchPositionCallback(
   // Argument is optional (hence undefined is allowed), and null is allowed.
   RefPtr<PositionErrorCallback> positionErrorCallback =
       createFunctionOnlyCallback<V8CustomPositionErrorCallback>(
-          args[1], CallbackAllowUndefined | CallbackAllowNull, succeeded);
+          args[1], succeeded, CallbackAllowUndefined | CallbackAllowNull);
   if (!succeeded)
     return v8::Undefined();
 
