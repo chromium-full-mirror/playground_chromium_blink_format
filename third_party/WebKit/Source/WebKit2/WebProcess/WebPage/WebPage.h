@@ -347,10 +347,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
     return m_sandboxExtensionTracker;
   }
 
-  static void getLocationAndLengthFromRange(WebCore::Range*,
-                                            uint64_t& location,
-                                            uint64_t& length);
-
 #if PLATFORM(MAC)
   void registerUIProcessAccessibilityTokens(
       const CoreIPC::DataReference& elemenToken,

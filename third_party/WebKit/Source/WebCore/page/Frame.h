@@ -201,6 +201,7 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
 
   VisiblePosition visiblePositionForPoint(const IntPoint& framePoint);
   Document* documentAtPoint(const IntPoint& windowPoint);
+  PassRefPtr<Range> rangeForPoint(const IntPoint& framePoint);
 
   String searchForLabelsAboveCell(RegularExpression*,
                                   HTMLTableCellElement*,
