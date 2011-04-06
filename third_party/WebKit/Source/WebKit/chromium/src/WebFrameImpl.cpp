@@ -449,12 +449,6 @@ WebFrame* WebFrame::frameForCurrentContext() {
   return WebFrameImpl::fromFrame(frame);
 }
 
-#if WEBKIT_USING_V8
-WebFrame* WebFrame::frameForContext(v8::Handle<v8::Context> context) {
-  return WebFrameImpl::fromFrame(V8Proxy::retrieveFrame(context));
-}
-#endif
-
 WebFrame* WebFrame::fromFrameOwnerElement(const WebElement& element) {
   return WebFrameImpl::fromFrameOwnerElement(
       PassRefPtr<Element>(element).get());
