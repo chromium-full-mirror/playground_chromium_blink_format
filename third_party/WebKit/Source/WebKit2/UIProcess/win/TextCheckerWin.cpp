@@ -83,12 +83,11 @@ void TextChecker::grammarCheckingEnabledStateChanged(bool enabled) {
 }
 
 int64_t TextChecker::uniqueSpellDocumentTag() {
-  notImplemented();
-  return 0;
+  return WebTextChecker::shared()->client().uniqueSpellDocumentTag();
 }
 
-void TextChecker::closeSpellDocumentWithTag(int64_t) {
-  notImplemented();
+void TextChecker::closeSpellDocumentWithTag(int64_t tag) {
+  WebTextChecker::shared()->client().closeSpellDocumentWithTag(tag);
 }
 
 Vector<TextCheckingResult> TextChecker::checkTextOfParagraph(

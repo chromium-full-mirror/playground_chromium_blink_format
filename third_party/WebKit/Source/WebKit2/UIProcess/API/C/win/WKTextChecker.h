@@ -43,6 +43,9 @@ typedef void (*WKTextCheckerSetContinousSpellCheckingEnabled)(
 typedef bool (*WKTextCheckerGrammarCheckingEnabled)(const void* clientInfo);
 typedef void (*WKTextCheckerSetGrammarCheckingEnabled)(bool enabled,
                                                        const void* clientInfo);
+typedef uint64_t (*WKTextCheckerUniqueSpellDocumentTag)(const void* clientInfo);
+typedef void (*WKTextCheckerCloseSpellDocumentWithTag)(uint64_t tag,
+                                                       const void* clientInfo);
 
 struct WKTextCheckerClient {
   int version;
@@ -53,6 +56,8 @@ struct WKTextCheckerClient {
       setContinuousSpellCheckingEnabled;
   WKTextCheckerGrammarCheckingEnabled grammarCheckingEnabled;
   WKTextCheckerSetGrammarCheckingEnabled setGrammarCheckingEnabled;
+  WKTextCheckerUniqueSpellDocumentTag uniqueSpellDocumentTag;
+  WKTextCheckerCloseSpellDocumentWithTag closeSpellDocumentWithTag;
 };
 typedef struct WKTextCheckerClient WKTextCheckerClient;
 
