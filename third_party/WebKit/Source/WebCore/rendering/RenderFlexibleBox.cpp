@@ -1061,8 +1061,7 @@ void RenderFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
     // the ellipsis, so add in a space and the anchor width too
     int totalWidth;
     InlineBox* anchorBox = lastLine->lastChild();
-    if (anchorBox && anchorBox->renderer()->node() &&
-        anchorBox->renderer()->node()->isLink())
+    if (anchorBox && anchorBox->renderer()->style()->isLink())
       totalWidth =
           anchorBox->logicalWidth() + font.width(TextRun(ellipsisAndSpace, 2));
     else {
