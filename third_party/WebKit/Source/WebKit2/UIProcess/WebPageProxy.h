@@ -297,6 +297,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                       int);
   WebCore::IntRect firstRectForCharacterInSelectedRange(int);
   String getSelectedText();
+
+  bool gestureWillBegin(const WebCore::IntPoint&);
+  void gestureDidScroll(const WebCore::IntSize&);
+  void gestureDidEnd();
 #endif
 #if ENABLE(TILED_BACKING_STORE)
   void setActualVisibleContentRect(const WebCore::IntRect& rect);

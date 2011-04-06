@@ -120,6 +120,12 @@ class WebView : public APIObject,
                            WPARAM,
                            LPARAM,
                            bool& handled);
+  LRESULT onGestureNotify(HWND hWnd,
+                          UINT message,
+                          WPARAM,
+                          LPARAM,
+                          bool& handled);
+  LRESULT onGesture(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
   LRESULT onKeyEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
   LRESULT onPaintEvent(HWND hWnd, UINT message, WPARAM, LPARAM, bool& handled);
   LRESULT onPrintClientEvent(HWND hWnd,
@@ -273,6 +279,9 @@ class WebView : public APIObject,
   // drag-and-drop operation.
   // (see https://bugs.webkit.org/show_bug.cgi?id=29264)
   DWORD m_lastDropEffect;
+
+  int m_lastPanX;
+  int m_lastPanY;
 };
 
 }  // namespace WebKit

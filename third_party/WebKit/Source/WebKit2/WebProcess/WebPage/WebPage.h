@@ -396,6 +396,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void firstRectForCharacterInSelectedRange(const uint64_t characterPosition,
                                             WebCore::IntRect& resultRect);
   void getSelectedText(WTF::String&);
+
+  void gestureWillBegin(const WebCore::IntPoint& point, bool& canBeginPanning);
+  void gestureDidScroll(const WebCore::IntSize& size);
+  void gestureDidEnd();
 #endif
 
   // FIXME: This a dummy message, to avoid breaking the build for platforms that
@@ -715,6 +719,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 #elif PLATFORM(WIN)
   // Our view's window (in the UI process).
   HWND m_nativeWindow;
+
+  RefPtr<WebCore::Node> m_gestureTargetNode;
 #endif
 
   HashMap<uint64_t, RefPtr<WebEditCommand>> m_editCommandMap;
