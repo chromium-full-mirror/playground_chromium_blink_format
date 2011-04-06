@@ -28,6 +28,7 @@
 
 #include <CoreGraphics/CGImage.h>
 #include <WebKit2/WKBase.h>
+#include <WebKit2/WKGeometry.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,7 +36,8 @@ extern "C" {
 
 WK_EXPORT CGImageRef
 WKIconDatabaseTryGetCGImageForURL(WKIconDatabaseRef iconDatabase,
-                                  WKURLRef urlString);
+                                  WKURLRef urlString,
+                                  WKSize size);
 
 #ifdef __cplusplus
 }
