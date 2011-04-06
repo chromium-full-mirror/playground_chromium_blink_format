@@ -69,6 +69,7 @@ class ResourceRequestBase {
     TargetIsWorker,
     TargetIsSharedWorker,
     TargetIsPrefetch,
+    TargetIsFavicon,
   };
 
   static PassOwnPtr<ResourceRequest> adopt(

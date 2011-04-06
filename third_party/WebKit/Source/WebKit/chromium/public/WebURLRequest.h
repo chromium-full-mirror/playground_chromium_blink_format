@@ -73,6 +73,7 @@ class WebURLRequest {
     TargetIsWorker = 9,
     TargetIsSharedWorker = 10,
     TargetIsPrefetch = 11,
+    TargetIsFavicon = 12,
   };
 
   ~WebURLRequest() { reset(); }
