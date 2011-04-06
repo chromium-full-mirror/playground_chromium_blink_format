@@ -142,7 +142,7 @@ void InputElement::setValueFromRenderer(InputElementData& data,
   // Input event is fired by the Node::defaultEventHandler for editable
   // controls.
   if (!inputElement->isTextField())
-    element->dispatchInputEvents();
+    element->dispatchInputEvent();
   notifyFormStateChanged(element);
 }
 
