@@ -26,6 +26,8 @@
 
 namespace WebCore {
 
+class ProgressValueElement;
+
 class HTMLProgressElement : public HTMLFormControlElement {
  public:
   static PassRefPtr<HTMLProgressElement> create(const QualifiedName&,
@@ -42,6 +44,7 @@ class HTMLProgressElement : public HTMLFormControlElement {
 
  private:
   HTMLProgressElement(const QualifiedName&, Document*, HTMLFormElement*);
+  virtual ~HTMLProgressElement();
 
   virtual bool recalcWillValidate() const { return false; }
 
@@ -54,7 +57,9 @@ class HTMLProgressElement : public HTMLFormControlElement {
   virtual void attach();
 
   void didElementStateChange();
-  void createShadowSubtreeIfNeeded();
+  void createShadowSubtree();
+
+  RefPtr<ProgressValueElement> m_value;
 };
 
 }  // namespace

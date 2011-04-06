@@ -29,39 +29,50 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef ProgressBarValueElement_h
-#define ProgressBarValueElement_h
+#ifndef ProgressShadowElement_h
+#define ProgressShadowElement_h
 
 #include "HTMLDivElement.h"
-#include "HTMLNames.h"
-#include "RenderProgress.h"
 #include <wtf/Forward.h>
 
 namespace WebCore {
 
-class ProgressBarValueElement : public HTMLDivElement {
- public:
-  ProgressBarValueElement(Document* document)
-      : HTMLDivElement(HTMLNames::divTag, document) {}
+class HTMLProgressElement;
 
-  virtual const AtomicString& shadowPseudoId() const;
-  virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
-  static PassRefPtr<ProgressBarValueElement> create(Document*);
+class ProgressShadowElement : public HTMLDivElement {
+ public:
+  ProgressShadowElement(Document*);
+  HTMLProgressElement* progressElement() const;
+
+ private:
+  virtual bool rendererIsNeeded(RenderStyle*);
 };
 
-inline const AtomicString& ProgressBarValueElement::shadowPseudoId() const {
-  DEFINE_STATIC_LOCAL(AtomicString, pseudId, ("-webkit-progress-bar-value"));
-  return pseudId;
-}
+class ProgressBarElement : public ProgressShadowElement {
+ public:
+  ProgressBarElement(Document* document) : ProgressShadowElement(document) {}
 
-inline RenderObject* ProgressBarValueElement::createRenderer(RenderArena* arena,
-                                                             RenderStyle*) {
-  return new (arena) RenderProgressBarValuePart(this);
-}
+  static PassRefPtr<ProgressBarElement> create(Document*);
+  virtual const AtomicString& shadowPseudoId() const;
+};
 
-inline PassRefPtr<ProgressBarValueElement> ProgressBarValueElement::create(
+inline PassRefPtr<ProgressBarElement> ProgressBarElement::create(
     Document* document) {
-  return adoptRef(new ProgressBarValueElement(document));
+  return adoptRef(new ProgressBarElement(document));
+}
+
+class ProgressValueElement : public ProgressShadowElement {
+ public:
+  ProgressValueElement(Document* document) : ProgressShadowElement(document) {}
+
+  virtual const AtomicString& shadowPseudoId() const;
+  static PassRefPtr<ProgressValueElement> create(Document*);
+  void setWidthPercentage(double);
+};
+
+inline PassRefPtr<ProgressValueElement> ProgressValueElement::create(
+    Document* document) {
+  return adoptRef(new ProgressValueElement(document));
 }
 }
 
