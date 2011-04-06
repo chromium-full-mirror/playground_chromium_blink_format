@@ -493,6 +493,7 @@ class RenderObject : public CachedResourceClient {
   bool hasTransform() const { return m_hasTransform; }
   bool hasMask() const { return style() && style()->hasMask(); }
 
+  inline bool preservesNewline() const;
   void drawLineForBoxSide(GraphicsContext*,
                           int x1,
                           int y1,
@@ -1248,6 +1249,15 @@ inline void RenderObject::markContainingBlocksForLayout(bool scheduleRelayout,
 
   if (scheduleRelayout)
     last->scheduleRelayout();
+}
+
+inline bool RenderObject::preservesNewline() const {
+#if ENABLE(SVG)
+  if (isSVGInlineText())
+    return false;
+#endif
+
+  return style()->preserveNewline();
 }
 
 inline void makeMatrixRenderable(TransformationMatrix& matrix,
