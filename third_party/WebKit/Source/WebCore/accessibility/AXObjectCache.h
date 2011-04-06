@@ -132,6 +132,7 @@ class AXObjectCache {
 
   enum AXNotification {
     AXActiveDescendantChanged,
+    AXAutocorrectionOccured,
     AXCheckedStateChanged,
     AXChildrenChanged,
     AXFocusedUIElementChanged,

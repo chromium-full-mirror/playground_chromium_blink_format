@@ -83,6 +83,7 @@ void AXObjectCache::postPlatformNotification(AccessibilityObject* obj,
       handleFocusedUIElementChanged(0,
                                     obj->document()->focusedNode()->renderer());
       break;
+    case AXAutocorrectionOccured:
     case AXCheckedStateChanged:
     case AXChildrenChanged:
     case AXFocusedUIElementChanged:
