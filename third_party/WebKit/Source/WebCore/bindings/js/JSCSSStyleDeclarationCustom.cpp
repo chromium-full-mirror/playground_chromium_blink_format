@@ -136,10 +136,11 @@ static String cssPropertyName(const Identifier& propertyName,
   return builder.toString();
 }
 
-static bool isCSSPropertyName(const Identifier& propertyName) {
+static bool isCSSPropertyName(const Identifier& propertyIdentifier) {
   // FIXME: This mallocs a string for the property name and then throws it
   // away.  This shows up on peacekeeper's domDynamicCreationCreateElement.
-  return CSSStyleDeclaration::isPropertyName(cssPropertyName(propertyName));
+  return CSSStyleDeclaration::isPropertyName(
+      cssPropertyName(propertyIdentifier));
 }
 
 bool JSCSSStyleDeclaration::canGetItemsForName(ExecState*,
@@ -187,11 +188,11 @@ bool JSCSSStyleDeclaration::putDelegate(ExecState* exec,
                                         const Identifier& propertyName,
                                         JSValue value,
                                         PutPropertySlot&) {
-  if (!isCSSPropertyName(propertyName))
-    return false;
-
   bool pixelOrPos;
   String prop = cssPropertyName(propertyName, &pixelOrPos);
+  if (!CSSStyleDeclaration::isPropertyName(prop))
+    return false;
+
   String propValue = valueToStringWithNullCheck(exec, value);
   if (pixelOrPos)
     propValue += "px";
