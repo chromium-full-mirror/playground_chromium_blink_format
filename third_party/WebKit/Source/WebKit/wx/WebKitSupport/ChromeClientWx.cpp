@@ -414,8 +414,9 @@ void ChromeClientWx::chooseIconForFiles(const Vector<String>& filenames,
   chooser->iconLoaded(Icon::createIconForFiles(filenames));
 }
 
-void ChromeClientWx::setCursor(const Cursor&) {
-  notImplemented();
+void ChromeClientWx::setCursor(const Cursor& cursor) {
+  if (m_webView)
+    m_webView->SetCursor(*cursor.impl());
 }
 
 void ChromeClientWx::requestGeolocationPermissionForFrame(Frame*,
