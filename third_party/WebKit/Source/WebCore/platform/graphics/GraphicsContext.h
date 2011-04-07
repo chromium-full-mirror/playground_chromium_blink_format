@@ -431,7 +431,8 @@ class GraphicsContext {
                             int from = 0,
                             int to = -1);
 
-  FloatRect roundToDevicePixels(const FloatRect&);
+  enum RoundingMode { RoundAllSides, RoundOriginAndDimensions };
+  FloatRect roundToDevicePixels(const FloatRect&, RoundingMode = RoundAllSides);
 
   void drawLineForText(const FloatPoint&, float width, bool printing);
   enum TextCheckingLineStyle {

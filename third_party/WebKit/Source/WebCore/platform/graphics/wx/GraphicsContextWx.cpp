@@ -413,7 +413,8 @@ void GraphicsContext::scale(const FloatSize& scale) {
 #endif
 }
 
-FloatRect GraphicsContext::roundToDevicePixels(const FloatRect& frect) {
+FloatRect GraphicsContext::roundToDevicePixels(const FloatRect& frect,
+                                               RoundingMode) {
   FloatRect result;
 
   wxCoord x = (wxCoord)frect.x();

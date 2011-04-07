@@ -1234,7 +1234,8 @@ AffineTransform GraphicsContext::getCTM() const {
   return AffineTransform(t.a, t.b, t.c, t.d, t.tx, t.ty);
 }
 
-FloatRect GraphicsContext::roundToDevicePixels(const FloatRect& rect) {
+FloatRect GraphicsContext::roundToDevicePixels(const FloatRect& rect,
+                                               RoundingMode roundingMode) {
   // It is not enough just to round to pixels in device space. The rotation part
   // of the
   // affine transform matrix to device space can mess with this conversion if we
@@ -1266,8 +1267,13 @@ FloatRect GraphicsContext::roundToDevicePixels(const FloatRect& rect) {
 
   deviceOrigin.x = roundf(deviceOrigin.x);
   deviceOrigin.y = roundf(deviceOrigin.y);
-  deviceLowerRight.x = roundf(deviceLowerRight.x);
-  deviceLowerRight.y = roundf(deviceLowerRight.y);
+  if (roundingMode == RoundAllSides) {
+    deviceLowerRight.x = roundf(deviceLowerRight.x);
+    deviceLowerRight.y = roundf(deviceLowerRight.y);
+  } else {
+    deviceLowerRight.x = deviceOrigin.x + roundf(rect.width() * deviceScaleX);
+    deviceLowerRight.y = deviceOrigin.y + roundf(rect.height() * deviceScaleY);
+  }
 
   // Don't let the height or width round to 0 unless either was originally 0
   if (deviceOrigin.y == deviceLowerRight.y && rect.height())
@@ -1314,7 +1320,8 @@ void GraphicsContext::drawLineForText(const FloatPoint& point,
     // shrinking-scale factor and rounding to pixels
     // in device space will make the underlines too thick.
     CGRect lineRect =
-        roundToDevicePixels(FloatRect(x, y, lineLength, adjustedThickness));
+        roundToDevicePixels(FloatRect(x, y, lineLength, adjustedThickness),
+                            RoundOriginAndDimensions);
     if (lineRect.size.height < thickness * 2.0) {
       x = lineRect.origin.x;
       y = lineRect.origin.y;

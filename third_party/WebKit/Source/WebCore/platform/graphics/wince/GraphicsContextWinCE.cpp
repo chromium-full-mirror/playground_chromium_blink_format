@@ -1332,7 +1332,8 @@ void GraphicsContext::drawRoundCorner(bool needsNewClip,
   SelectClipRgn(dc, needsNewClip ? 0 : clipRgn.get());
 }
 
-FloatRect GraphicsContext::roundToDevicePixels(const FloatRect& frect) {
+FloatRect GraphicsContext::roundToDevicePixels(const FloatRect& frect,
+                                               RoundingMode) {
   notImplemented();
   return frect;
 }

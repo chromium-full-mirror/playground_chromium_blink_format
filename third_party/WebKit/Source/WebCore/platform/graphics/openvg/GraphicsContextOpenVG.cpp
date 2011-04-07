@@ -254,7 +254,8 @@ void GraphicsContext::drawLineForTextChecking(const IntPoint& origin,
   UNUSED_PARAM(style);
 }
 
-FloatRect GraphicsContext::roundToDevicePixels(const FloatRect& rect) {
+FloatRect GraphicsContext::roundToDevicePixels(const FloatRect& rect,
+                                               RoundingMode) {
   if (paintingDisabled())
     return FloatRect();
 
