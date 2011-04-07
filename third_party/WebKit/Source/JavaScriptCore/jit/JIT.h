@@ -482,7 +482,9 @@ class JIT : private JSInterfaceJIT {
   void emitStoreCell(unsigned index,
                      RegisterID payload,
                      bool indexIsCell = false);
-  void emitStoreBool(unsigned index, RegisterID tag, bool indexIsBool = false);
+  void emitStoreBool(unsigned index,
+                     RegisterID payload,
+                     bool indexIsBool = false);
   void emitStoreDouble(unsigned index, FPRegisterID value);
 
   bool isLabeled(unsigned bytecodeOffset);
