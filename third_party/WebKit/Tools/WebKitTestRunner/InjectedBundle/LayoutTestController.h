@@ -135,6 +135,7 @@ class LayoutTestController : public JSWrappable {
                                                       int marginRight,
                                                       int marginBottom,
                                                       int marginLeft);
+  bool isPageBoxVisible(int pageIndex);
 
   enum WhatToDump { RenderTree, MainFrameText, AllFramesText };
   WhatToDump whatToDump() const { return m_whatToDump; }

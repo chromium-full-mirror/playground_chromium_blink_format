@@ -131,6 +131,9 @@ WKBundlePageSizeAndMarginsInPixels(WKBundleRef bundle,
                                    int,
                                    int,
                                    int);
+WK_EXPORT bool WKBundleIsPageBoxVisible(WKBundleRef bundle,
+                                        WKBundleFrameRef frameRef,
+                                        int);
 
 #ifdef __cplusplus
 }

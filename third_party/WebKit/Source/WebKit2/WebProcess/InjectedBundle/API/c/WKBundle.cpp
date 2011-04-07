@@ -221,3 +221,9 @@ WKStringRef WKBundlePageSizeAndMarginsInPixels(WKBundleRef bundleRef,
       toImpl(frameRef), pageIndex, width, height, marginTop, marginRight,
       marginBottom, marginLeft));
 }
+
+WK_EXPORT bool WKBundleIsPageBoxVisible(WKBundleRef bundleRef,
+                                        WKBundleFrameRef frameRef,
+                                        int pageIndex) {
+  return toImpl(bundleRef)->isPageBoxVisible(toImpl(frameRef), pageIndex);
+}

@@ -206,6 +206,14 @@ String InjectedBundle::pageSizeAndMarginsInPixels(WebFrame* frame,
       marginLeft);
 }
 
+bool InjectedBundle::isPageBoxVisible(WebFrame* frame, int pageIndex) {
+  Frame* coreFrame = frame ? frame->coreFrame() : 0;
+  if (!coreFrame)
+    return false;
+
+  return PrintContext::isPageBoxVisible(coreFrame, pageIndex);
+}
+
 static PassOwnPtr<Vector<String>> toStringVector(ImmutableArray* patterns) {
   if (!patterns)
     return 0;
