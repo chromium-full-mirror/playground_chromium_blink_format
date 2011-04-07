@@ -68,12 +68,12 @@ bool EventHandler::passMouseReleaseEventToSubframe(
 bool EventHandler::passWidgetMouseDownEventToWidget(
     const MouseEventWithHitTestResults& event) {
   // Figure out which view to send the event to.
-  if (!event.targetNode() || !event.targetNode()->renderer() ||
-      !event.targetNode()->renderer()->isWidget())
+  if (!targetNode(event) || !targetNode(event)->renderer() ||
+      !targetNode(event)->renderer()->isWidget())
     return false;
 
   return passMouseDownEventToWidget(
-      toRenderWidget(event.targetNode()->renderer())->widget());
+      toRenderWidget(targetNode(event)->renderer())->widget());
 }
 
 bool EventHandler::passWidgetMouseDownEventToWidget(

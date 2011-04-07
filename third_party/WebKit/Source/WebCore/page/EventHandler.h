@@ -153,6 +153,7 @@ class EventHandler {
   void setIgnoreWheelEvents(bool);
 
   static Frame* subframeForTargetNode(Node*);
+  static Frame* subframeForHitTestResult(const MouseEventWithHitTestResults&);
 
   bool scrollOverflow(ScrollDirection,
                       ScrollGranularity,
@@ -301,6 +302,9 @@ class EventHandler {
       const MouseEventWithHitTestResults&);
 
   bool handleMouseDoubleClickEvent(const PlatformMouseEvent&);
+
+  static Node* targetNode(const MouseEventWithHitTestResults&);
+  static Node* targetNode(const HitTestResult&);
 
   bool handleMousePressEvent(const MouseEventWithHitTestResults&);
   bool handleMousePressEventSingleClick(const MouseEventWithHitTestResults&);
