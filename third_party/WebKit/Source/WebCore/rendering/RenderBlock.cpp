@@ -2454,11 +2454,9 @@ bool RenderBlock::simplifiedLayout() {
                                         hasReflection() ||
                                         style()->isFlippedBlocksWritingMode());
 
-  if (needsPositionedMovementLayout()) {
-    tryLayoutDoingPositionedMovementOnly();
-    if (needsLayout())
-      return false;
-  }
+  if (needsPositionedMovementLayout() &&
+      !tryLayoutDoingPositionedMovementOnly())
+    return false;
 
   // Lay out positioned descendants or objects that just need to recompute
   // overflow.
@@ -2530,8 +2528,9 @@ void RenderBlock::layoutPositionedObjects(bool relayoutChildren) {
     // Try that first. If we have shrink-to-fit width
     // and we hit the available width constraint, the layoutIfNeeded() will
     // catch it and do a full layout.
-    if (r->needsPositionedMovementLayoutOnly())
-      r->tryLayoutDoingPositionedMovementOnly();
+    if (r->needsPositionedMovementLayoutOnly() &&
+        r->tryLayoutDoingPositionedMovementOnly())
+      r->setNeedsLayout(false);
     r->layoutIfNeeded();
   }
 
