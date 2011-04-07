@@ -50,7 +50,7 @@ static cairo_status_t writeFunction(void* closure,
   return CAIRO_STATUS_SUCCESS;
 }
 
-static void printPNG(cairo_surface_t* image) {
+static void printPNG(cairo_surface_t* image, const char* checksum) {
   Vector<unsigned char> pixelData;
   // Only PNG output is supported for now.
   cairo_surface_write_to_png_stream(image, writeFunction, &pixelData);
@@ -58,7 +58,7 @@ static void printPNG(cairo_surface_t* image) {
   const size_t dataLength = pixelData.size();
   const unsigned char* data = pixelData.data();
 
-  printPNG(data, dataLength);
+  printPNG(data, dataLength, checksum);
 }
 
 void computeMD5HashStringForBitmapContext(BitmapContext* context,
@@ -91,7 +91,7 @@ void computeMD5HashStringForBitmapContext(BitmapContext* context,
            hash[14], hash[15]);
 }
 
-void dumpBitmap(BitmapContext* context) {
+void dumpBitmap(BitmapContext* context, const char* checksum) {
   cairo_surface_t* surface = cairo_get_target(context->cairoContext());
-  printPNG(surface);
+  printPNG(surface, checksum);
 }

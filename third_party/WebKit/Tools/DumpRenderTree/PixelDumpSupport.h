@@ -42,9 +42,11 @@ PassRefPtr<BitmapContext> createBitmapContextFromWebView(
     bool incrementalRepaint,
     bool sweepHorizontally,
     bool drawSelectionRect);
-void dumpBitmap(BitmapContext*);
+void dumpBitmap(BitmapContext*, const char* checksum);
 void dumpWebViewAsPixelsAndCompareWithExpected(const std::string& expectedHash);
-void printPNG(const unsigned char* data, const size_t dataLength);
+void printPNG(const unsigned char* data,
+              const size_t dataLength,
+              const char* checksum);
 
 #if PLATFORM(MAC)
 

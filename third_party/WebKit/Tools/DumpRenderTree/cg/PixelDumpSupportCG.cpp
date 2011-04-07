@@ -55,7 +55,7 @@ using namespace std;
 static const CFStringRef kUTTypePNG = CFSTR("public.png");
 #endif
 
-static void printPNG(CGImageRef image) {
+static void printPNG(CGImageRef image, const char* checksum) {
   RetainPtr<CFMutableDataRef> imageData(AdoptCF, CFDataCreateMutable(0, 0));
   RetainPtr<CGImageDestinationRef> imageDest(
       AdoptCF,
@@ -67,7 +67,7 @@ static void printPNG(CGImageRef image) {
   CFIndex dataLength = CFDataGetLength(imageData.get());
 
   printPNG(static_cast<const unsigned char*>(data),
-           static_cast<size_t>(dataLength));
+           static_cast<size_t>(dataLength), checksum);
 }
 
 void computeMD5HashStringForBitmapContext(BitmapContext* context,
@@ -112,8 +112,8 @@ void computeMD5HashStringForBitmapContext(BitmapContext* context,
     snprintf(hashString, 33, "%s%02x", hashString, hash[i]);
 }
 
-void dumpBitmap(BitmapContext* context) {
+void dumpBitmap(BitmapContext* context, const char* checksum) {
   RetainPtr<CGImageRef> image(AdoptCF,
                               CGBitmapContextCreateImage(context->cgContext()));
-  printPNG(image.get());
+  printPNG(image.get(), checksum);
 }
