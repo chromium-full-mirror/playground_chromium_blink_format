@@ -186,6 +186,7 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
   static void setMockGeolocationError(QWebPage*,
                                       int errorCode,
                                       const QString& message);
+  static int numberOfPendingGeolocationPermissionRequests(QWebPage*);
 
   static int workerThreadCount();
 
