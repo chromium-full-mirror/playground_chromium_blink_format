@@ -40,7 +40,7 @@ class Attachment {
 #if PLATFORM(MAC)
     MachPortType,
     MachOOLMemoryType
-#elif PLATFORM(QT)
+#elif PLATFORM(QT) || PLATFORM(GTK)
     MappedMemory
 #endif
   };
@@ -51,7 +51,7 @@ class Attachment {
              mach_msg_size_t size,
              mach_msg_copy_options_t copyOptions,
              bool deallocate);
-#elif PLATFORM(QT)
+#elif PLATFORM(QT) || PLATFORM(GTK)
   Attachment(int fileDescriptor, size_t);
 #endif
 
@@ -87,7 +87,7 @@ class Attachment {
     ASSERT(m_type == MachOOLMemoryType);
     return m_oolMemory.deallocate;
   }
-#elif PLATFORM(QT)
+#elif PLATFORM(QT) || PLATFORM(GTK)
   size_t size() const { return m_size; }
 
   int releaseFileDescriptor() {
@@ -119,7 +119,7 @@ class Attachment {
       bool deallocate;
     } m_oolMemory;
   };
-#elif PLATFORM(QT)
+#elif PLATFORM(QT) || PLATFORM(GTK)
   int m_fileDescriptor;
   size_t m_size;
 #endif
