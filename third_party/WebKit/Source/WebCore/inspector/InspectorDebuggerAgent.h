@@ -39,6 +39,7 @@
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
 #include <wtf/PassOwnPtr.h>
+#include <wtf/PassRefPtr.h>
 #include <wtf/Vector.h>
 #include <wtf/text/StringHash.h>
 
@@ -96,8 +97,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                      const String* const optionalCondition,
                      const bool* const optionalEnabled,
                      String* breakpointId,
-                     int* actualLineNumber,
-                     int* actualColumnNumber);
+                     RefPtr<InspectorObject>* location);
   void removeBreakpoint(ErrorString*, const String& breakpointId);
   void continueToLocation(ErrorString*,
                           const String& sourceId,
@@ -165,11 +165,9 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   virtual void didPause(ScriptState*);
   virtual void didContinue();
 
-  bool resolveBreakpoint(const String& breakpointId,
-                         const String& sourceId,
-                         const ScriptBreakpoint&,
-                         int* actualLineNumber,
-                         int* actualColumnNumber);
+  PassRefPtr<InspectorObject> resolveBreakpoint(const String& breakpointId,
+                                                const String& sourceId,
+                                                const ScriptBreakpoint&);
   void clear();
 
   class Script {
