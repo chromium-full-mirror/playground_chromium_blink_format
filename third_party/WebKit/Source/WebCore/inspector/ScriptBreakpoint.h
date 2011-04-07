@@ -37,19 +37,14 @@ namespace WebCore {
 struct ScriptBreakpoint {
   ScriptBreakpoint() {}
 
-  ScriptBreakpoint(int lineNumber,
-                   int columnNumber,
-                   const String& condition,
-                   bool enabled)
+  ScriptBreakpoint(int lineNumber, int columnNumber, const String& condition)
       : lineNumber(lineNumber),
         columnNumber(columnNumber),
-        condition(condition),
-        enabled(enabled) {}
+        condition(condition) {}
 
   int lineNumber;
   int columnNumber;
   String condition;
-  bool enabled;
 };
 
 }  // namespace WebCore

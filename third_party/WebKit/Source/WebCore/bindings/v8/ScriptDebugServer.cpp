@@ -74,8 +74,6 @@ String ScriptDebugServer::setBreakpoint(
   args->Set(v8::String::New("columnNumber"),
             v8::Integer::New(scriptBreakpoint.columnNumber));
   args->Set(v8::String::New("condition"), v8String(scriptBreakpoint.condition));
-  args->Set(v8::String::New("enabled"),
-            v8::Boolean::New(scriptBreakpoint.enabled));
 
   v8::Handle<v8::Function> setBreakpointFunction =
       v8::Local<v8::Function>::Cast(

@@ -87,7 +87,6 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                           int lineNumber,
                           const int* const optionalColumnNumber,
                           const String* const optionalCondition,
-                          const bool* const optionalEnabled,
                           String* breakpointId,
                           RefPtr<InspectorArray>* locations);
   void setBreakpoint(ErrorString*,
@@ -95,7 +94,6 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                      int lineNumber,
                      const int* const optionalColumnNumber,
                      const String* const optionalCondition,
-                     const bool* const optionalEnabled,
                      String* breakpointId,
                      RefPtr<InspectorObject>* location);
   void removeBreakpoint(ErrorString*, const String& breakpointId);
