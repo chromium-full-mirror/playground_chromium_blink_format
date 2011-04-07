@@ -104,6 +104,7 @@ class WebOpenPanelResultListener;
 class WebPageGroupProxy;
 class WebPopupMenu;
 class WebWheelEvent;
+struct AttributedString;
 struct PrintInfo;
 struct TextInputState;
 struct WebPageCreationParameters;
@@ -374,6 +375,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                   TextInputState& newState);
   void getMarkedRange(uint64_t& location, uint64_t& length);
   void getSelectedRange(uint64_t& location, uint64_t& length);
+  void getAttributedSubstringFromRange(uint64_t location,
+                                       uint64_t length,
+                                       AttributedString&);
   void characterIndexForPoint(const WebCore::IntPoint point, uint64_t& result);
   void firstRectForCharacterRange(uint64_t location,
                                   uint64_t length,
