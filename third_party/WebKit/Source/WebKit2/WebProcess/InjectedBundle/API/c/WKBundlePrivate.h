@@ -121,6 +121,16 @@ WK_EXPORT int WKBundlePageNumberForElementById(WKBundleRef bundle,
                                                WKStringRef idRef,
                                                double pageWidthInPixels,
                                                double pageHeightInPixels);
+WK_EXPORT WKStringRef
+WKBundlePageSizeAndMarginsInPixels(WKBundleRef bundle,
+                                   WKBundleFrameRef frameRef,
+                                   int,
+                                   int,
+                                   int,
+                                   int,
+                                   int,
+                                   int,
+                                   int);
 
 #ifdef __cplusplus
 }
