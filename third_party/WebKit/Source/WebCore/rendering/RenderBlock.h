@@ -681,7 +681,6 @@ class RenderBlock : public RenderBox {
                               bool isLineEmpty,
                               bool previousLineBrokeCleanly);
   void skipLeadingWhitespace(InlineBidiResolver&,
-                             bool firstLine,
                              bool isLineEmpty,
                              bool previousLineBrokeCleanly,
                              FloatingObject* lastFloatFromPreviousLine,
@@ -730,7 +729,6 @@ class RenderBlock : public RenderBox {
   // have to move to the next page/column.
   bool positionNewFloatOnLine(FloatingObject* newFloat,
                               FloatingObject* lastFloatFromPreviousLine,
-                              bool firstLine,
                               LineOffsets&);
 
   // End of functions defined in RenderBlockLineLayout.cpp.
@@ -1149,6 +1147,7 @@ class RenderBlock : public RenderBox {
   // children around
   // (calling moveChildTo, moveAllChildrenTo, and makeChildrenNonInline).
   friend class RenderRubyBase;
+  friend class LineOffsets;  // Needs to know FloatingObject
 };
 
 inline RenderBlock* toRenderBlock(RenderObject* object) {
