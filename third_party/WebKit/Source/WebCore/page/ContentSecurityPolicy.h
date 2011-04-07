@@ -32,6 +32,7 @@
 namespace WebCore {
 
 class CSPDirective;
+class CSPOptions;
 class KURL;
 class SecurityOrigin;
 
@@ -53,6 +54,8 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
  private:
   explicit ContentSecurityPolicy(SecurityOrigin*);
 
+  bool protectAgainstXSS() const;
+
   void parse(const String&);
   bool parseDirective(const UChar* begin,
                       const UChar* end,
@@ -64,6 +67,7 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
   RefPtr<SecurityOrigin> m_origin;
   OwnPtr<CSPDirective> m_scriptSrc;
   OwnPtr<CSPDirective> m_objectSrc;
+  OwnPtr<CSPOptions> m_options;
 };
 }
 
