@@ -284,6 +284,8 @@ class WebView : public APIObject,
 
   int m_lastPanX;
   int m_lastPanY;
+
+  int m_overPanY;
 };
 
 }  // namespace WebKit

@@ -397,8 +397,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                             WebCore::IntRect& resultRect);
   void getSelectedText(WTF::String&);
 
-  void gestureWillBegin(const WebCore::IntPoint& point, bool& canBeginPanning);
-  void gestureDidScroll(const WebCore::IntSize& size);
+  void gestureWillBegin(const WebCore::IntPoint&, bool& canBeginPanning);
+  void gestureDidScroll(const WebCore::IntSize&,
+                        bool& atBeginningOrEndOfDocument);
   void gestureDidEnd();
 #endif
 
