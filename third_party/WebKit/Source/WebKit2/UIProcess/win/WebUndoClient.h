@@ -41,6 +41,8 @@ class WebUndoClient : public APIClient<WKViewUndoClient> {
                            PassRefPtr<WebEditCommandProxy>,
                            WebPageProxy::UndoOrRedo);
   void clearAllEditCommands(WebView*);
+  bool canUndoRedo(WebView*, WebPageProxy::UndoOrRedo);
+  void executeUndoRedo(WebView*, WebPageProxy::UndoOrRedo);
 };
 
 }  // namespace WebKit

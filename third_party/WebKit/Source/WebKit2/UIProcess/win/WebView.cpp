@@ -1162,11 +1162,13 @@ void WebView::clearAllEditCommands() {
   m_undoClient.clearAllEditCommands(this);
 }
 
-bool WebView::canUndoRedo(WebPageProxy::UndoOrRedo) {
-  return false;
+bool WebView::canUndoRedo(WebPageProxy::UndoOrRedo undoOrRedo) {
+  return m_undoClient.canUndoRedo(this, undoOrRedo);
 }
 
-void WebView::executeUndoRedo(WebPageProxy::UndoOrRedo) {}
+void WebView::executeUndoRedo(WebPageProxy::UndoOrRedo undoOrRedo) {
+  m_undoClient.executeUndoRedo(this, undoOrRedo);
+}
 
 void WebView::reapplyEditCommand(WebEditCommandProxy* command) {
   if (!m_page->isValid() || !m_page->isValidEditCommand(command))
