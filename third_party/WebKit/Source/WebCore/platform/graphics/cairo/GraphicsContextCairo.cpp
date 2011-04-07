@@ -768,7 +768,8 @@ void GraphicsContext::drawLineForTextChecking(const FloatPoint& origin,
   cairo_restore(cr);
 }
 
-FloatRect GraphicsContext::roundToDevicePixels(const FloatRect& frect) {
+FloatRect GraphicsContext::roundToDevicePixels(const FloatRect& frect,
+                                               RoundingMode) {
   FloatRect result;
   double x = frect.x();
   double y = frect.y();
