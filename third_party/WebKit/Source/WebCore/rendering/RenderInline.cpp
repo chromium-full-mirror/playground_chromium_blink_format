@@ -197,8 +197,6 @@ void RenderInline::updateAlwaysCreateLineBoxes() {
     alwaysCreateLineBoxes =
         !parentStyle->font().fontMetrics().hasIdenticalAscentDescentAndLineGap(
             childStyle->font().fontMetrics()) ||
-        parentStyle->font().fontMetrics().lineGap() !=
-            childStyle->font().fontMetrics().lineGap() ||
         childStyle->verticalAlign() != BASELINE ||
         parentStyle->lineHeight() != childStyle->lineHeight();
   }
