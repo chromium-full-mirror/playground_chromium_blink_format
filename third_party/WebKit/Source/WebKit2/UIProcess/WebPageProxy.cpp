@@ -2272,6 +2272,15 @@ void WebPageProxy::registerEditCommandForUndo(uint64_t commandID,
                       Undo);
 }
 
+void WebPageProxy::canUndoRedo(uint32_t action, bool& result) {
+  result = m_pageClient->canUndoRedo(static_cast<UndoOrRedo>(action));
+}
+
+void WebPageProxy::executeUndoRedo(uint32_t action, bool& result) {
+  m_pageClient->executeUndoRedo(static_cast<UndoOrRedo>(action));
+  result = true;
+}
+
 void WebPageProxy::clearAllEditCommands() {
   m_pageClient->clearAllEditCommands();
 }

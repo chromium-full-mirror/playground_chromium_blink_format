@@ -51,7 +51,8 @@ void WebEditCommandProxy::unapply() {
     return;
 
   m_page->process()->send(Messages::WebPage::UnapplyEditCommand(m_commandID),
-                          m_page->pageID());
+                          m_page->pageID(),
+                          CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply);
   m_page->registerEditCommand(this, WebPageProxy::Redo);
 }
 
@@ -60,7 +61,8 @@ void WebEditCommandProxy::reapply() {
     return;
 
   m_page->process()->send(Messages::WebPage::ReapplyEditCommand(m_commandID),
-                          m_page->pageID());
+                          m_page->pageID(),
+                          CoreIPC::DispatchMessageEvenWhenWaitingForSyncReply);
   m_page->registerEditCommand(this, WebPageProxy::Undo);
 }
 
