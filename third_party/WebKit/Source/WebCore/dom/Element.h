@@ -400,6 +400,8 @@ class Element : public ContainerNode {
   void recalcStyleIfNeededAfterAttributeChanged(Attribute*);
   void updateAfterAttributeChanged(Attribute*);
 
+  void idAttributeChanged(Attribute*);
+
  private:
   void scrollByUnits(int units, ScrollGranularity);
 

@@ -711,6 +711,8 @@ PassRefPtr<Attribute> Element::createAttribute(const QualifiedName& name,
 }
 
 void Element::attributeChanged(Attribute* attr, bool) {
+  if (isIdAttributeName(attr->name()))
+    idAttributeChanged(attr);
   recalcStyleIfNeededAfterAttributeChanged(attr);
   updateAfterAttributeChanged(attr);
 }
@@ -753,6 +755,19 @@ void Element::recalcStyleIfNeededAfterAttributeChanged(Attribute* attr) {
       document()->styleSelector()->hasSelectorForAttribute(
           attr->name().localName()))
     setNeedsStyleRecalc();
+}
+
+void Element::idAttributeChanged(Attribute* attr) {
+  setHasID(!attr->isNull());
+  if (attributeMap()) {
+    if (attr->isNull())
+      attributeMap()->setIdForStyleResolution(nullAtom);
+    else if (document()->inQuirksMode())
+      attributeMap()->setIdForStyleResolution(attr->value().lower());
+    else
+      attributeMap()->setIdForStyleResolution(attr->value());
+  }
+  setNeedsStyleRecalc();
 }
 
 // Returns true is the given attribute is an event handler.
