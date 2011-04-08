@@ -2131,7 +2131,6 @@ void Editor::markMisspellingsAfterTypingToWord(
        isAutomaticSpellingCorrectionEnabled()))
     textCheckingOptions |= PerformReplacement;
 #endif
-
   if (!textCheckingOptions & (MarkSpelling | PerformReplacement))
     return;
 
@@ -2154,6 +2153,8 @@ void Editor::markMisspellingsAfterTypingToWord(
   }
 
 #else
+  UNUSED_PARAM(selectionAfterTyping);
+
   if (!isContinuousSpellCheckingEnabled())
     return;
 
