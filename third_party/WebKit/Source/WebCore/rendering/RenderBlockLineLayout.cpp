@@ -122,7 +122,16 @@ static void addMidpoint(LineMidpointState& lineMidpointState,
   midpoints[lineMidpointState.numMidpoints++] = midpoint;
 }
 
-void RenderBlock::appendRunsForObject(int start,
+static inline BidiRun* createRun(int start,
+                                 int end,
+                                 RenderObject* obj,
+                                 InlineBidiResolver& resolver) {
+  return new (obj->renderArena())
+      BidiRun(start, end, obj, resolver.context(), resolver.dir());
+}
+
+void RenderBlock::appendRunsForObject(BidiRunList<BidiRun>& runs,
+                                      int start,
                                       int end,
                                       RenderObject* obj,
                                       InlineBidiResolver& resolver) {
@@ -148,11 +157,10 @@ void RenderBlock::appendRunsForObject(int start,
     start = nextMidpoint.m_pos;
     lineMidpointState.currentMidpoint++;
     if (start < end)
-      return appendRunsForObject(start, end, obj, resolver);
+      return appendRunsForObject(runs, start, end, obj, resolver);
   } else {
     if (!haveNextMidpoint || (obj != nextMidpoint.m_obj)) {
-      resolver.addRun(new (obj->renderArena()) BidiRun(
-          start, end, obj, resolver.context(), resolver.dir()));
+      runs.addRun(createRun(start, end, obj, resolver));
       return;
     }
 
@@ -165,14 +173,12 @@ void RenderBlock::appendRunsForObject(int start,
                                              // object and don't include any of
                                              // it.
         if (static_cast<int>(nextMidpoint.m_pos + 1) > start)
-          resolver.addRun(new (obj->renderArena())
-                              BidiRun(start, nextMidpoint.m_pos + 1, obj,
-                                      resolver.context(), resolver.dir()));
-        return appendRunsForObject(nextMidpoint.m_pos + 1, end, obj, resolver);
+          runs.addRun(createRun(start, nextMidpoint.m_pos + 1, obj, resolver));
+        return appendRunsForObject(runs, nextMidpoint.m_pos + 1, end, obj,
+                                   resolver);
       }
     } else
-      resolver.addRun(new (obj->renderArena()) BidiRun(
-          start, end, obj, resolver.context(), resolver.dir()));
+      runs.addRun(createRun(start, end, obj, resolver));
   }
 }
 
@@ -783,8 +789,8 @@ static void setStaticPositions(RenderBlock* block, RenderBox* child) {
   child->layer()->setStaticBlockPosition(blockHeight);
 }
 
-static bool reachedEndOfTextRenderer(InlineBidiResolver& resolver) {
-  BidiRun* run = resolver.logicallyLastRun();
+static bool reachedEndOfTextRenderer(const BidiRunList<BidiRun>& bidiRuns) {
+  BidiRun* run = bidiRuns.logicallyLastRun();
   if (!run)
     return true;
   unsigned int pos = run->stop();
@@ -804,15 +810,16 @@ static bool reachedEndOfTextRenderer(InlineBidiResolver& resolver) {
 }
 
 inline BidiRun* RenderBlock::handleTrailingSpaces(
-    InlineBidiResolver& resolver) {
-  if (!resolver.runCount() ||
-      !resolver.logicallyLastRun()
+    BidiRunList<BidiRun>& bidiRuns,
+    BidiContext* currentContext) {
+  if (!bidiRuns.runCount() ||
+      !bidiRuns.logicallyLastRun()
            ->m_object->style()
            ->breakOnlyAfterWhiteSpace() ||
-      !resolver.logicallyLastRun()->m_object->style()->autoWrap())
+      !bidiRuns.logicallyLastRun()->m_object->style()->autoWrap())
     return 0;
 
-  BidiRun* trailingSpaceRun = resolver.logicallyLastRun();
+  BidiRun* trailingSpaceRun = bidiRuns.logicallyLastRun();
   RenderObject* lastObject = trailingSpaceRun->m_object;
   if (!lastObject->isText())
     return 0;
@@ -832,9 +839,9 @@ inline BidiRun* RenderBlock::handleTrailingSpaces(
   TextDirection direction = style()->direction();
   bool shouldReorder =
       trailingSpaceRun !=
-      (direction == LTR ? resolver.lastRun() : resolver.firstRun());
+      (direction == LTR ? bidiRuns.lastRun() : bidiRuns.firstRun());
   if (firstSpace != trailingSpaceRun->start()) {
-    BidiContext* baseContext = resolver.context();
+    BidiContext* baseContext = currentContext;
     while (BidiContext* parent = baseContext->parent())
       baseContext = parent;
 
@@ -843,9 +850,9 @@ inline BidiRun* RenderBlock::handleTrailingSpaces(
                 trailingSpaceRun->m_object, baseContext, OtherNeutral);
     trailingSpaceRun->m_stop = firstSpace;
     if (direction == LTR)
-      resolver.addRun(newTrailingRun);
+      bidiRuns.addRun(newTrailingRun);
     else
-      resolver.prependRun(newTrailingRun);
+      bidiRuns.prependRun(newTrailingRun);
     trailingSpaceRun = newTrailingRun;
     return trailingSpaceRun;
   }
@@ -853,10 +860,10 @@ inline BidiRun* RenderBlock::handleTrailingSpaces(
     return trailingSpaceRun;
 
   if (direction == LTR) {
-    resolver.moveRunToEnd(trailingSpaceRun);
+    bidiRuns.moveRunToEnd(trailingSpaceRun);
     trailingSpaceRun->m_level = 0;
   } else {
-    resolver.moveRunToBeginning(trailingSpaceRun);
+    bidiRuns.moveRunToBeginning(trailingSpaceRun);
     trailingSpaceRun->m_level = 1;
   }
   return trailingSpaceRun;
@@ -1057,7 +1064,13 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
                               hyphenated, &clear, lastFloatFromPreviousLine,
                               positionedObjects);
       if (resolver.position().atEnd()) {
-        resolver.deleteRuns();
+        // FIXME: We shouldn't be creating any runs in findNextLineBreak to
+        // begin with!
+        // Once BidiRunList is separated from BidiResolver this will not be
+        // needed.
+        resolver.runs().deleteRuns();
+        resolver.markCurrentRunEmpty();  // FIXME: This can probably be replaced
+                                         // by an ASSERT (or just removed).
         checkForFloatsFromLastLine = true;
         break;
       }
@@ -1073,11 +1086,16 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
                  ? (style()->direction() == LTR ? VisualLeftToRightOverride
                                                 : VisualRightToLeftOverride)
                  : NoVisualOverride);
+        // FIXME: This ownership is reversed. We should own the BidiRunList and
+        // pass it to createBidiRunsForLine.
+        BidiRunList<BidiRun>& bidiRuns = resolver.runs();
         resolver.createBidiRunsForLine(end, override, previousLineBrokeCleanly);
         ASSERT(resolver.position() == end);
 
         BidiRun* trailingSpaceRun =
-            !previousLineBrokeCleanly ? handleTrailingSpaces(resolver) : 0;
+            !previousLineBrokeCleanly
+                ? handleTrailingSpaces(bidiRuns, resolver.context())
+                : 0;
 
         // Now that the runs have been ordered, we create the line boxes.
         // At the same time we figure out where border/padding/margin should be
@@ -1086,16 +1104,17 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
 
         RootInlineBox* lineBox = 0;
         int oldLogicalHeight = logicalHeight();
-        if (resolver.runCount()) {
+        if (bidiRuns.runCount()) {
           if (hyphenated)
-            resolver.logicallyLastRun()->m_hasHyphen = true;
+            bidiRuns.logicallyLastRun()->m_hasHyphen = true;
           bool lastLine = end.m_obj && end.m_obj->isText()
-                              ? reachedEndOfTextRenderer(resolver)
+                              ? reachedEndOfTextRenderer(bidiRuns)
                               : !end.m_obj;
-          lineBox = constructLine(resolver.runCount(), resolver.firstRun(),
-                                  resolver.lastRun(), firstLine, lastLine,
+          // FIXME: Clearly constructLine should just take a bidiRuns object.
+          lineBox = constructLine(bidiRuns.runCount(), bidiRuns.firstRun(),
+                                  bidiRuns.lastRun(), firstLine, lastLine,
                                   end.m_obj && !end.m_pos ? end.m_obj : 0,
-                                  resolver.logicallyLastRun()->m_object);
+                                  bidiRuns.logicallyLastRun()->m_object);
           if (lineBox) {
             lineBox->setEndsWithBreak(previousLineBrokeCleanly);
 
@@ -1110,11 +1129,11 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
             // Now we position all of our text runs horizontally.
             if (!isSVGRootInlineBox)
               computeInlineDirectionPositionsForLine(
-                  lineBox, firstLine, resolver.firstRun(), trailingSpaceRun,
+                  lineBox, firstLine, bidiRuns.firstRun(), trailingSpaceRun,
                   end.atEnd(), textBoxDataMap, verticalPositionCache);
 
             // Now position our text runs vertically.
-            computeBlockDirectionPositionsForLine(lineBox, resolver.firstRun(),
+            computeBlockDirectionPositionsForLine(lineBox, bidiRuns.firstRun(),
                                                   textBoxDataMap,
                                                   verticalPositionCache);
 
@@ -1147,7 +1166,9 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
           }
         }
 
-        resolver.deleteRuns();
+        bidiRuns.deleteRuns();
+        resolver.markCurrentRunEmpty();  // FIXME: This can probably be replaced
+                                         // by an ASSERT (or just removed).
 
         if (lineBox) {
           lineBox->setLineBreakInfo(end.m_obj, end.m_pos, resolver.status());
