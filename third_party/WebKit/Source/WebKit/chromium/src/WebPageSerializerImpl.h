@@ -178,13 +178,11 @@ class WebPageSerializerImpl {
       SerializeDomParam* param,
       FlushOption);
   // Serialize open tag of an specified element.
-  void openTagToString(const WebCore::Element* element,
-                       SerializeDomParam* param);
+  void openTagToString(WebCore::Element*, SerializeDomParam* param);
   // Serialize end tag of an specified element.
-  void endTagToString(const WebCore::Element* element,
-                      SerializeDomParam* param);
+  void endTagToString(WebCore::Element*, SerializeDomParam* param);
   // Build content for a specified node
-  void buildContentForNode(const WebCore::Node* node, SerializeDomParam* param);
+  void buildContentForNode(WebCore::Node*, SerializeDomParam* param);
 };
 
 }  // namespace WebKit
