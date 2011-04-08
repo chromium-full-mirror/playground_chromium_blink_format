@@ -2575,6 +2575,16 @@ void WebPageProxy::checkSpellingOfString(const String& text,
                                      misspellingLength);
 }
 
+void WebPageProxy::checkGrammarOfString(
+    const String& text,
+    Vector<WebCore::GrammarDetail>& grammarDetails,
+    int32_t& badGrammarLocation,
+    int32_t& badGrammarLength) {
+  TextChecker::checkGrammarOfString(spellDocumentTag(), text.characters(),
+                                    text.length(), grammarDetails,
+                                    badGrammarLocation, badGrammarLength);
+}
+
 void WebPageProxy::updateSpellingUIWithMisspelledWord(
     const String& misspelledWord) {
   TextChecker::updateSpellingUIWithMisspelledWord(misspelledWord);

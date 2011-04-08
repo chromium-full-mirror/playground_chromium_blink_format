@@ -422,7 +422,7 @@ void WebEditorClient::checkSpellingOfString(const UChar* text,
                                             int length,
                                             int* misspellingLocation,
                                             int* misspellingLength) {
-  int32_t resultLocation = -1;
+  int32_t resultLocation = WTF::notFound;
   int32_t resultLength = 0;
   // FIXME: It would be nice if we wouldn't have to copy the text here.
   m_page->sendSync(
@@ -439,12 +439,21 @@ String WebEditorClient::getAutoCorrectSuggestionForMisspelledWord(
   return String();
 }
 
-void WebEditorClient::checkGrammarOfString(const UChar*,
-                                           int,
-                                           Vector<GrammarDetail>&,
-                                           int*,
-                                           int*) {
-  notImplemented();
+void WebEditorClient::checkGrammarOfString(
+    const UChar* text,
+    int length,
+    Vector<WebCore::GrammarDetail>& grammarDetails,
+    int* badGrammarLocation,
+    int* badGrammarLength) {
+  int32_t resultLocation = WTF::notFound;
+  int32_t resultLength = 0;
+  // FIXME: It would be nice if we wouldn't have to copy the text here.
+  m_page->sendSync(
+      Messages::WebPageProxy::CheckGrammarOfString(String(text, length)),
+      Messages::WebPageProxy::CheckGrammarOfString::Reply(
+          grammarDetails, resultLocation, resultLength));
+  *badGrammarLocation = resultLocation;
+  *badGrammarLength = resultLength;
 }
 
 void WebEditorClient::updateSpellingUIWithGrammarString(

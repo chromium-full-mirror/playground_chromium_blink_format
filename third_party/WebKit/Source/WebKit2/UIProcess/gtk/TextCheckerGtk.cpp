@@ -72,6 +72,15 @@ void TextChecker::checkSpellingOfString(int64_t,
   notImplemented();
 }
 
+void TextChecker::checkGrammarOfString(int64_t,
+                                       const UChar*,
+                                       uint32_t,
+                                       Vector<WebCore::GrammarDetail>&,
+                                       int32_t&,
+                                       int32_t&) {
+  notImplemented();
+}
+
 void TextChecker::updateSpellingUIWithMisspelledWord(
     const String& misspelledWord) {
   notImplemented();

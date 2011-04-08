@@ -51,6 +51,12 @@ typedef void (*WKTextCheckerCheckSpellingOfString)(uint64_t tag,
                                                    int32_t* misspellingLocation,
                                                    int32_t* misspellingLength,
                                                    const void* clientInfo);
+typedef void (*WKTextCheckerCheckGrammarOfString)(uint64_t tag,
+                                                  WKStringRef text,
+                                                  WKArrayRef* grammarDetails,
+                                                  int32_t* badGrammarLocation,
+                                                  int32_t* badGrammarLength,
+                                                  const void* clientInfo);
 
 struct WKTextCheckerClient {
   int version;
@@ -64,6 +70,7 @@ struct WKTextCheckerClient {
   WKTextCheckerUniqueSpellDocumentTag uniqueSpellDocumentTag;
   WKTextCheckerCloseSpellDocumentWithTag closeSpellDocumentWithTag;
   WKTextCheckerCheckSpellingOfString checkSpellingOfString;
+  WKTextCheckerCheckGrammarOfString checkGrammarOfString;
 };
 typedef struct WKTextCheckerClient WKTextCheckerClient;
 
