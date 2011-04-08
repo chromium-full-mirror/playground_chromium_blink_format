@@ -1,4 +1,5 @@
 /*
+ * Copyright (C) 2011 Igalia S.L.
  * Copyright (C) 2010 Apple Inc. All rights reserved.
  * Portions Copyright (c) 2010 Motorola Mobility, Inc.  All rights reserved.
  *
@@ -36,12 +37,10 @@
 // WorkQueue::EventSource
 class WorkQueue::EventSource {
  public:
-  EventSource(GSource* dispatchSource,
-              PassOwnPtr<WorkItem> workItem,
+  EventSource(PassOwnPtr<WorkItem> workItem,
               WorkQueue* workQueue,
               GCancellable* cancellable)
-      : m_dispatchSource(dispatchSource),
-        m_workItem(workItem),
+      : m_workItem(workItem),
         m_workQueue(workQueue),
         m_cancellable(cancellable) {}
 
@@ -51,18 +50,16 @@ class WorkQueue::EventSource {
     g_cancellable_cancel(m_cancellable);
   }
 
-  static gboolean executeEventSource(EventSource* eventSource) {
+  static void executeEventSource(EventSource* eventSource) {
     ASSERT(eventSource);
     WorkQueue* queue = eventSource->m_workQueue;
     {
       MutexLocker locker(queue->m_isValidMutex);
       if (!queue->m_isValid)
-        return FALSE;
+        return;
     }
 
     eventSource->m_workItem->execute();
-
-    return TRUE;
   }
 
   static gboolean performWorkOnce(EventSource* eventSource) {
@@ -74,15 +71,12 @@ class WorkQueue::EventSource {
                               GIOCondition condition,
                               EventSource* eventSource) {
     if (!(condition & G_IO_IN) && !(condition & G_IO_HUP) &&
-        !(condition & G_IO_ERR))
+        !(condition & G_IO_ERR)) {
+      // EventSource has been cancelled, return FALSE to destroy the source.
       return FALSE;
+    }
 
-    if (!executeEventSource(eventSource))
-      return FALSE;
-
-    if ((condition & G_IO_HUP) || (condition & G_IO_ERR))
-      return FALSE;
-
+    executeEventSource(eventSource);
     return TRUE;
   }
 
@@ -99,7 +93,6 @@ class WorkQueue::EventSource {
   }
 
  public:
-  GSource* m_dispatchSource;
   PassOwnPtr<WorkItem> m_workItem;
   WorkQueue* m_workQueue;
   GCancellable* m_cancellable;
@@ -148,15 +141,14 @@ void WorkQueue::registerEventSourceHandler(int fileDescriptor,
   GRefPtr<GSocket> socket = adoptGRef(g_socket_new_from_fd(fileDescriptor, 0));
   ASSERT(socket);
   GRefPtr<GCancellable> cancellable = adoptGRef(g_cancellable_new());
-  GSource* dispatchSource = g_socket_create_source(
-      socket.get(), static_cast<GIOCondition>(condition), cancellable.get());
+  GRefPtr<GSource> dispatchSource = adoptGRef(g_socket_create_source(
+      socket.get(), static_cast<GIOCondition>(condition), cancellable.get()));
   ASSERT(dispatchSource);
-  EventSource* eventSource =
-      new EventSource(dispatchSource, item, this, cancellable.get());
+  EventSource* eventSource = new EventSource(item, this, cancellable.get());
   ASSERT(eventSource);
 
   g_source_set_callback(
-      dispatchSource,
+      dispatchSource.get(),
       reinterpret_cast<GSourceFunc>(&WorkQueue::EventSource::performWork),
       eventSource, reinterpret_cast<GDestroyNotify>(
                        &WorkQueue::EventSource::deleteEventSource));
@@ -174,7 +166,7 @@ void WorkQueue::registerEventSourceHandler(int fileDescriptor,
     m_eventSources.set(fileDescriptor, sources);
   }
 
-  g_source_attach(dispatchSource, m_eventContext);
+  g_source_attach(dispatchSource.get(), m_eventContext);
 }
 
 void WorkQueue::unregisterEventSourceHandler(int fileDescriptor) {
@@ -196,14 +188,13 @@ void WorkQueue::unregisterEventSourceHandler(int fileDescriptor) {
 }
 
 void WorkQueue::scheduleWorkOnSource(GSource* dispatchSource,
-                                     PassOwnPtr<WorkItem> item) {
-  EventSource* eventSource = new EventSource(dispatchSource, item, this, 0);
+                                     PassOwnPtr<WorkItem> item,
+                                     GSourceFunc sourceCallback) {
+  EventSource* eventSource = new EventSource(item, this, 0);
 
-  g_source_set_callback(
-      dispatchSource,
-      reinterpret_cast<GSourceFunc>(&WorkQueue::EventSource::performWorkOnce),
-      eventSource, reinterpret_cast<GDestroyNotify>(
-                       &WorkQueue::EventSource::deleteEventSource));
+  g_source_set_callback(dispatchSource, sourceCallback, eventSource,
+                        reinterpret_cast<GDestroyNotify>(
+                            &WorkQueue::EventSource::deleteEventSource));
 
   g_source_attach(dispatchSource, m_eventContext);
 }
@@ -213,7 +204,9 @@ void WorkQueue::scheduleWork(PassOwnPtr<WorkItem> item) {
   ASSERT(dispatchSource);
   g_source_set_priority(dispatchSource.get(), G_PRIORITY_DEFAULT);
 
-  scheduleWorkOnSource(dispatchSource.get(), item);
+  scheduleWorkOnSource(
+      dispatchSource.get(), item,
+      reinterpret_cast<GSourceFunc>(&WorkQueue::EventSource::performWorkOnce));
 }
 
 void WorkQueue::scheduleWorkAfterDelay(PassOwnPtr<WorkItem> item,
@@ -222,7 +215,9 @@ void WorkQueue::scheduleWorkAfterDelay(PassOwnPtr<WorkItem> item,
       adoptGRef(g_timeout_source_new(static_cast<guint>(delay * 1000)));
   ASSERT(dispatchSource);
 
-  scheduleWorkOnSource(dispatchSource.get(), item);
+  scheduleWorkOnSource(
+      dispatchSource.get(), item,
+      reinterpret_cast<GSourceFunc>(&WorkQueue::EventSource::performWorkOnce));
 }
 
 void WorkQueue::scheduleWorkOnTermination(
@@ -232,15 +227,7 @@ void WorkQueue::scheduleWorkOnTermination(
       adoptGRef(g_child_watch_source_new(process));
   ASSERT(dispatchSource);
 
-  EventSource* eventSource =
-      new EventSource(dispatchSource.get(), item, this, 0);
-
-  g_source_set_callback(dispatchSource.get(),
-                        reinterpret_cast<GSourceFunc>(
-                            &WorkQueue::EventSource::performWorkOnTermination),
-                        eventSource,
-                        reinterpret_cast<GDestroyNotify>(
-                            &WorkQueue::EventSource::deleteEventSource));
-
-  g_source_attach(dispatchSource.get(), m_eventContext);
+  scheduleWorkOnSource(dispatchSource.get(), item,
+                       reinterpret_cast<GSourceFunc>(
+                           &WorkQueue::EventSource::performWorkOnTermination));
 }
