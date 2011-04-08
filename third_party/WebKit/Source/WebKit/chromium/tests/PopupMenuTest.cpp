@@ -154,6 +154,9 @@ class TestWebWidget : public WebWidget {
     return WebKit::WebTextInputTypeNone;
   }
   virtual WebRect caretOrSelectionBounds() { return WebRect(); }
+  virtual bool selectionRange(WebPoint& start, WebPoint& end) const {
+    return false;
+  }
   virtual void setTextDirection(WebTextDirection) {}
 };
 

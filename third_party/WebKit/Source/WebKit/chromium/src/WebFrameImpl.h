@@ -166,6 +166,7 @@ class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
   virtual WebString selectionAsText() const;
   virtual WebString selectionAsMarkup() const;
   virtual bool selectWordAroundCaret();
+  virtual void selectRange(const WebPoint& start, const WebPoint& end);
   virtual int printBegin(const WebSize& pageSize,
                          const WebNode& constrainToNode,
                          int printerDPI,
@@ -345,6 +346,9 @@ class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
   void clearPasswordListeners();
 
   void loadJavaScriptURL(const WebCore::KURL&);
+
+  // Returns a hit-tested VisiblePosition for the given point
+  WebCore::VisiblePosition visiblePositionForWindowPoint(const WebPoint&);
 
   FrameLoaderClientImpl m_frameLoaderClient;
 
