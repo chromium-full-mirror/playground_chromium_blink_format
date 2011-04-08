@@ -54,6 +54,8 @@ class HandleHeap {
 
   HandleHeap(JSGlobalData*);
 
+  JSGlobalData* globalData();
+
   HandleSlot allocate();
   void deallocate(HandleSlot);
 
@@ -108,6 +110,10 @@ class HandleHeap {
 
   void grow();
 
+#if !ASSERT_DISABLED
+  bool isValidWeakNode(Node*);
+#endif
+
   JSGlobalData* m_globalData;
   BlockStack<Node> m_blockStack;
 
@@ -120,6 +126,10 @@ class HandleHeap {
 
 inline HandleHeap* HandleHeap::heapFor(HandleSlot handle) {
   return toNode(handle)->handleHeap();
+}
+
+inline JSGlobalData* HandleHeap::globalData() {
+  return m_globalData;
 }
 
 inline HandleSlot HandleHeap::toHandle(Node* node) {

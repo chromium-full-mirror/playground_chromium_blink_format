@@ -82,7 +82,7 @@ struct FiringEventIterator {
 typedef Vector<FiringEventIterator, 1> FiringEventIteratorVector;
 
 typedef Vector<RegisteredEventListener, 1> EventListenerVector;
-typedef HashMap<AtomicString, EventListenerVector*> EventListenerMap;
+typedef HashMap<AtomicString, OwnPtr<EventListenerVector>> EventListenerMap;
 
 struct EventTargetData {
   WTF_MAKE_NONCOPYABLE(EventTargetData);

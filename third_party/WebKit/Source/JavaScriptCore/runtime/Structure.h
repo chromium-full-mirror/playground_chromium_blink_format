@@ -181,8 +181,7 @@ class Structure : public RefCounted<Structure> {
   void setEnumerationCache(
       JSGlobalData&,
       JSPropertyNameIterator*
-          enumerationCache);     // Defined in JSPropertyNameIterator.h.
-  void clearEnumerationCache();  // Defined in JSPropertyNameIterator.h.
+          enumerationCache);  // Defined in JSPropertyNameIterator.h.
   JSPropertyNameIterator*
   enumerationCache();  // Defined in JSPropertyNameIterator.h.
   void getPropertyNames(PropertyNameArray&, EnumerationMode mode);

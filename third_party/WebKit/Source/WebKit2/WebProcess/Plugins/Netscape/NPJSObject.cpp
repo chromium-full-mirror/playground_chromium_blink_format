@@ -54,8 +54,7 @@ NPJSObject* NPJSObject::create(JSGlobalData& globalData,
   return npJSObject;
 }
 
-NPJSObject::NPJSObject()
-    : m_objectMap(0), m_jsObject(Global<JSObject>::EmptyValue) {}
+NPJSObject::NPJSObject() : m_objectMap(0) {}
 
 NPJSObject::~NPJSObject() {
   m_objectMap->npJSObjectDestroyed(this);
