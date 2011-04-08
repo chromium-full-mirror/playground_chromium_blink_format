@@ -125,11 +125,7 @@ inline double reinterpretIntptrToDouble(intptr_t value) {
  */
 
 class JSImmediate {
- private:
-  friend class JIT;
   friend class JSValue;
-  friend class JSInterfaceJIT;
-  friend class SpecializedThunkJIT;
   friend JSValue jsNumber(ExecState* exec, double d);
   friend JSValue jsNumber(ExecState*, char i);
   friend JSValue jsNumber(ExecState*, unsigned char i);
@@ -151,6 +147,7 @@ class JSImmediate {
   friend JSValue jsNumber(JSGlobalData* globalData, long long i);
   friend JSValue jsNumber(JSGlobalData* globalData, unsigned long long i);
 
+ public:
   // If all bits in the mask are set, this indicates an integer number,
   // if any but not all are set this value is a double precision number.
   static const intptr_t TagTypeNumber = 0xffff000000000000ll;
@@ -176,6 +173,7 @@ class JSImmediate {
       TagBitTypeOther | ExtendedTagBitUndefined;
   static const intptr_t FullTagTypeNull = TagBitTypeOther;
 
+ private:
   static ALWAYS_INLINE bool isImmediate(JSValue v) {
     return rawValue(v) & TagMask;
   }
