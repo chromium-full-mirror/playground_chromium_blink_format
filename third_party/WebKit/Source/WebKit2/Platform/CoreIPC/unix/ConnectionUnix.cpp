@@ -406,7 +406,7 @@ bool Connection::sendOutgoingMessage(MessageID messageID,
   return true;
 }
 
-#if PLATFORM(QT)
+#if PLATFORM(QT) || PLATFORM(GTK)
 void Connection::setShouldCloseConnectionOnProcessTermination(
     WebKit::PlatformProcessIdentifier process) {
   m_connectionQueue.scheduleWorkOnTermination(

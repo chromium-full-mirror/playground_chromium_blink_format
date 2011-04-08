@@ -44,6 +44,9 @@
 #include <string>
 #elif PLATFORM(QT)
 class QSocketNotifier;
+#endif
+
+#if PLATFORM(QT) || PLATFORM(GTK)
 #include "PlatformProcessIdentifier.h"
 #endif
 
@@ -121,7 +124,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
 
 #if PLATFORM(MAC)
   void setShouldCloseConnectionOnMachExceptions();
-#elif PLATFORM(QT)
+#elif PLATFORM(QT) || PLATFORM(GTK)
   void setShouldCloseConnectionOnProcessTermination(
       WebKit::PlatformProcessIdentifier);
 #endif
