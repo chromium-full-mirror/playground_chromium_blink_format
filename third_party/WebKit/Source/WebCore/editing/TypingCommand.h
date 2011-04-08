@@ -48,33 +48,33 @@ class TypingCommand : public CompositeEditCommand {
     TextCompositionConfirm
   };
 
-  enum TypingCommandOption {
+  enum Option {
     SelectInsertedText = 1 << 0,
     KillRing = 1 << 1,
-    RetainAutocorrectionIndicator = 1 << 2
+    RetainAutocorrectionIndicator = 1 << 2,
+    PreventSpellChecking = 1 << 3,
+    SmartDelete = 1 << 4
   };
-  typedef unsigned TypingCommandOptions;
+  typedef unsigned Options;
 
-  static void deleteSelection(Document*, bool smartDelete = false);
+  static void deleteSelection(Document*, Options = 0);
   static void deleteKeyPressed(Document*,
-                               bool smartDelete = false,
-                               TextGranularity = CharacterGranularity,
-                               bool killRing = false);
+                               Options = 0,
+                               TextGranularity = CharacterGranularity);
   static void forwardDeleteKeyPressed(Document*,
-                                      bool smartDelete = false,
-                                      TextGranularity = CharacterGranularity,
-                                      bool killRing = false);
+                                      Options = 0,
+                                      TextGranularity = CharacterGranularity);
   static void insertText(Document*,
                          const String&,
-                         TypingCommandOptions,
+                         Options,
                          TextCompositionType = TextCompositionNone);
   static void insertText(Document*,
                          const String&,
                          const VisibleSelection&,
-                         TypingCommandOptions,
+                         Options,
                          TextCompositionType = TextCompositionNone);
-  static void insertLineBreak(Document*, TypingCommandOptions);
-  static void insertParagraphSeparator(Document*, TypingCommandOptions);
+  static void insertLineBreak(Document*, Options);
+  static void insertParagraphSeparator(Document*, Options);
   static void insertParagraphSeparatorInQuotedContent(Document*);
   static bool isOpenForMoreTypingCommand(const EditCommand*);
   static void closeTyping(EditCommand*);
@@ -100,7 +100,7 @@ class TypingCommand : public CompositeEditCommand {
       Document* document,
       ETypingCommand command,
       const String& text = "",
-      TypingCommandOptions options = 0,
+      Options options = 0,
       TextGranularity granularity = CharacterGranularity) {
     return adoptRef(new TypingCommand(document, command, text, options,
                                       granularity, TextCompositionNone));
@@ -109,7 +109,7 @@ class TypingCommand : public CompositeEditCommand {
   static PassRefPtr<TypingCommand> create(Document* document,
                                           ETypingCommand command,
                                           const String& text,
-                                          TypingCommandOptions options,
+                                          Options options,
                                           TextCompositionType compositionType) {
     return adoptRef(new TypingCommand(document, command, text, options,
                                       CharacterGranularity, compositionType));
@@ -118,7 +118,7 @@ class TypingCommand : public CompositeEditCommand {
   TypingCommand(Document*,
                 ETypingCommand,
                 const String& text,
-                TypingCommandOptions,
+                Options,
                 TextGranularity,
                 TextCompositionType);
 
@@ -134,6 +134,9 @@ class TypingCommand : public CompositeEditCommand {
   }
   virtual void setShouldRetainAutocorrectionIndicator(bool retain) {
     m_shouldRetainAutocorrectionIndicator = retain;
+  }
+  void setShouldPreventSpellChecking(bool prevent) {
+    m_shouldPreventSpellChecking = prevent;
   }
 
   static void updateSelectionIfDifferentFromCurrentSelection(TypingCommand*,
@@ -161,6 +164,7 @@ class TypingCommand : public CompositeEditCommand {
   bool m_openedByBackwardDelete;
 
   bool m_shouldRetainAutocorrectionIndicator;
+  bool m_shouldPreventSpellChecking;
 };
 
 }  // namespace WebCore

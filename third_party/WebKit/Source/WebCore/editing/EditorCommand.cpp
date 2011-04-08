@@ -381,7 +381,9 @@ static bool executeDelete(Frame* frame,
       // (this time, siding with IE, not Firefox).
       TypingCommand::deleteKeyPressed(
           frame->document(),
-          frame->selection()->granularity() == WordGranularity);
+          frame->selection()->granularity() == WordGranularity
+              ? TypingCommand::SmartDelete
+              : 0);
       return true;
   }
   ASSERT_NOT_REACHED();
