@@ -34,6 +34,8 @@
 
 namespace WebCore {
 
+class TreeScope;
+
 struct NodeListsNodeData {
   WTF_MAKE_NONCOPYABLE(NodeListsNodeData);
   WTF_MAKE_FAST_ALLOCATED;
@@ -76,7 +78,8 @@ class NodeRareData {
 
  public:
   NodeRareData()
-      : m_tabIndex(0),
+      : m_treeScope(0),
+        m_tabIndex(0),
         m_tabIndexWasSetExplicitly(false),
         m_isFocused(false),
         m_needsFocusAppearanceUpdateSoonAfterAttach(false) {}
@@ -93,6 +96,9 @@ class NodeRareData {
   static NodeRareData* rareDataFromMap(const Node* node) {
     return rareDataMap().get(node);
   }
+
+  TreeScope* treeScope() const { return m_treeScope; }
+  void setTreeScope(TreeScope* treeScope) { m_treeScope = treeScope; }
 
   void clearNodeLists() { m_nodeLists.clear(); }
   void setNodeLists(PassOwnPtr<NodeListsNodeData> lists) {
@@ -131,6 +137,7 @@ class NodeRareData {
   }
 
  private:
+  TreeScope* m_treeScope;
   OwnPtr<NodeListsNodeData> m_nodeLists;
   OwnPtr<EventTargetData> m_eventTargetData;
   short m_tabIndex;

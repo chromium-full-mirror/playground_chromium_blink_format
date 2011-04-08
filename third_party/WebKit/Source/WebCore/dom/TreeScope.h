@@ -35,7 +35,11 @@ class Element;
 class HTMLMapElement;
 
 class TreeScope : public ContainerNode {
+  friend class Document;
+
  public:
+  TreeScope* parentTreeScope() const { return m_parentTreeScope; }
+
   Element* getElementById(const AtomicString&) const;
   bool hasElementWithId(AtomicStringImpl* id) const;
   bool containsMultipleElementsWithId(const AtomicString& id) const;
@@ -69,9 +73,15 @@ class TreeScope : public ContainerNode {
  protected:
   TreeScope(Document*, ConstructionType = CreateContainer);
 
+  virtual ~TreeScope();
+
   void destroyTreeScopeData();
 
+  void setParentTreeScope(TreeScope*);
+
  private:
+  TreeScope* m_parentTreeScope;
+
   DocumentOrderedMap m_elementsById;
   DocumentOrderedMap m_imageMapsByName;
 
