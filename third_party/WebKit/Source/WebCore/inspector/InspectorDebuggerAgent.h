@@ -90,17 +90,12 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                           String* breakpointId,
                           RefPtr<InspectorArray>* locations);
   void setBreakpoint(ErrorString*,
-                     const String& sourceId,
-                     int lineNumber,
-                     const int* const optionalColumnNumber,
+                     PassRefPtr<InspectorObject> location,
                      const String* const optionalCondition,
                      String* breakpointId,
-                     RefPtr<InspectorObject>* location);
+                     RefPtr<InspectorObject>* actualLocation);
   void removeBreakpoint(ErrorString*, const String& breakpointId);
-  void continueToLocation(ErrorString*,
-                          const String& sourceId,
-                          int lineNumber,
-                          int columnNumber);
+  void continueToLocation(ErrorString*, PassRefPtr<InspectorObject> location);
 
   void editScriptSource(ErrorString*,
                         const String& sourceID,
