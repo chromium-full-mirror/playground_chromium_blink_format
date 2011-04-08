@@ -2706,8 +2706,9 @@ void Node::dispatchSimulatedClick(PassRefPtr<Event> event,
                                           showPressedLook);
 }
 
-void Node::dispatchWheelEvent(PlatformWheelEvent& e) {
-  EventDispatcher::dispatchWheelEvent(this, e);
+bool Node::dispatchWheelEvent(const PlatformWheelEvent& event) {
+  return EventDispatcher::dispatchEvent(
+      this, WheelEventDispatchMediator(event, document()->defaultView()));
 }
 
 void Node::dispatchFocusEvent() {
