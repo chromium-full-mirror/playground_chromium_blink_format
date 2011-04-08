@@ -930,12 +930,15 @@ bool isNodeInTextFormControl(Node* node) {
          static_cast<Element*>(ancestor)->isTextFormControl();
 }
 
-Position positionBeforeTabSpan(const Position& pos) {
-  Node* node = pos.deprecatedNode();
+Position positionOutsideTabSpan(const Position& pos) {
+  Node* node = pos.containerNode();
   if (isTabSpanTextNode(node))
     node = tabSpanNode(node);
   else if (!isTabSpanNode(node))
     return pos;
+
+  if (node && VisiblePosition(pos) == lastPositionInNode(node))
+    return positionInParentAfterNode(node);
 
   return positionInParentBeforeNode(node);
 }
