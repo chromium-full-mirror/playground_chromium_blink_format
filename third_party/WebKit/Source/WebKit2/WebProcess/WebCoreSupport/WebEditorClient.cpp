@@ -422,7 +422,7 @@ void WebEditorClient::checkSpellingOfString(const UChar* text,
                                             int length,
                                             int* misspellingLocation,
                                             int* misspellingLength) {
-  int32_t resultLocation = WTF::notFound;
+  int32_t resultLocation = -1;
   int32_t resultLength = 0;
   // FIXME: It would be nice if we wouldn't have to copy the text here.
   m_page->sendSync(
@@ -445,7 +445,7 @@ void WebEditorClient::checkGrammarOfString(
     Vector<WebCore::GrammarDetail>& grammarDetails,
     int* badGrammarLocation,
     int* badGrammarLength) {
-  int32_t resultLocation = WTF::notFound;
+  int32_t resultLocation = -1;
   int32_t resultLength = 0;
   // FIXME: It would be nice if we wouldn't have to copy the text here.
   m_page->sendSync(
