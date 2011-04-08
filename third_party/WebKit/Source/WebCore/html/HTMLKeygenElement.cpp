@@ -32,6 +32,7 @@
 #include "HTMLSelectElement.h"
 #include "HTMLOptionElement.h"
 #include "SSLKeyGenerator.h"
+#include "ShadowRoot.h"
 #include "Text.h"
 #include <wtf/StdLibExtras.h>
 
@@ -64,16 +65,19 @@ inline HTMLKeygenElement::HTMLKeygenElement(const QualifiedName& tagName,
   ASSERT(hasTagName(keygenTag));
 
   // Create a select element with one option element for each key size.
-  RefPtr<HTMLSelectElement> select = KeygenSelectElement::create(document);
   Vector<String> keys;
   getSupportedKeySizes(keys);
+
+  RefPtr<HTMLSelectElement> select = KeygenSelectElement::create(document);
+  ExceptionCode ec = 0;
   for (size_t i = 0; i < keys.size(); ++i) {
     RefPtr<HTMLOptionElement> option =
         HTMLOptionElement::create(document, this->form());
-    select->parserAddChild(option);
-    option->parserAddChild(Text::create(document, keys[i]));
+    select->appendChild(option, ec);
+    option->appendChild(Text::create(document, keys[i]), ec);
   }
-  setShadowRoot(select);
+
+  ensureShadowRoot()->appendChild(select, ec);
 }
 
 PassRefPtr<HTMLKeygenElement> HTMLKeygenElement::create(
@@ -86,7 +90,7 @@ PassRefPtr<HTMLKeygenElement> HTMLKeygenElement::create(
 void HTMLKeygenElement::parseMappedAttribute(Attribute* attr) {
   // Reflect disabled attribute on the shadow select element
   if (attr->name() == disabledAttr)
-    selectShadow()->setAttribute(attr->name(), attr->value());
+    shadowSelect()->setAttribute(attr->name(), attr->value());
 
   if (attr->name() == challengeAttr)
     m_challenge = attr->value();
@@ -101,7 +105,7 @@ bool HTMLKeygenElement::appendFormData(FormDataList& encoded_values, bool) {
   if (!m_keyType.isNull() && !equalIgnoringCase(m_keyType, "rsa"))
     return false;
   String value = signedPublicKeyAndChallengeString(
-      selectShadow()->selectedIndex(), m_challenge, document()->baseURL());
+      shadowSelect()->selectedIndex(), m_challenge, document()->baseURL());
   if (value.isNull())
     return false;
   encoded_values.appendData(name(), value.utf8());
@@ -114,11 +118,13 @@ const AtomicString& HTMLKeygenElement::formControlType() const {
 }
 
 void HTMLKeygenElement::reset() {
-  static_cast<HTMLFormControlElement*>(selectShadow())->reset();
+  static_cast<HTMLFormControlElement*>(shadowSelect())->reset();
 }
 
-HTMLSelectElement* HTMLKeygenElement::selectShadow() {
-  return static_cast<HTMLSelectElement*>(shadowRoot());
+HTMLSelectElement* HTMLKeygenElement::shadowSelect() const {
+  Node* shadow = shadowRoot();
+  ASSERT(shadow);
+  return shadow ? static_cast<HTMLSelectElement*>(shadow->firstChild()) : 0;
 }
 
 }  // namespace

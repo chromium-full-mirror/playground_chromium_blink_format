@@ -40,9 +40,10 @@ class DocumentFragment : public ContainerNode {
                 Element* contextElement,
                 FragmentScriptingPermission = FragmentScriptingAllowed);
 
- private:
+ protected:
   DocumentFragment(Document*);
 
+ private:
   virtual String nodeName() const;
   virtual NodeType nodeType() const;
   virtual PassRefPtr<Node> cloneNode(bool deep);

@@ -50,9 +50,9 @@ class RenderSlider : public RenderBlock {
   virtual void layout();
 
   // FIXME: Eventually, the logic of manipulating slider thumb should move to
-  // SliderThumbElement and accessing sliderThumbElement should not be necessary
+  // SliderThumbElement and accessing shadowSliderThumb should not be necessary
   // in this class.
-  SliderThumbElement* sliderThumbElement() const;
+  SliderThumbElement* shadowSliderThumb() const;
 
   virtual bool requiresForcedStyleRecalcPropagation() const { return true; }
 };

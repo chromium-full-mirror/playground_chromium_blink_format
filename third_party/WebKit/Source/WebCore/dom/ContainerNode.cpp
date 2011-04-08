@@ -102,7 +102,7 @@ bool ContainerNode::insertBefore(PassRefPtr<Node> newChild,
                                  bool shouldLazyAttach) {
   // Check that this node is not "floating".
   // If it is, it can be deleted as a side effect of sending mutation events.
-  ASSERT(refCount() || parentNode());
+  ASSERT(refCount() || parentOrHostNode());
 
   ec = 0;
 
@@ -250,7 +250,7 @@ bool ContainerNode::replaceChild(PassRefPtr<Node> newChild,
                                  bool shouldLazyAttach) {
   // Check that this node is not "floating".
   // If it is, it can be deleted as a side effect of sending mutation events.
-  ASSERT(refCount() || parentNode());
+  ASSERT(refCount() || parentOrHostNode());
 
   ec = 0;
 
@@ -405,7 +405,7 @@ static void willRemoveChildren(ContainerNode* container) {
 bool ContainerNode::removeChild(Node* oldChild, ExceptionCode& ec) {
   // Check that this node is not "floating".
   // If it is, it can be deleted as a side effect of sending mutation events.
-  ASSERT(refCount() || parentNode());
+  ASSERT(refCount() || parentOrHostNode());
 
   ec = 0;
 
@@ -571,7 +571,7 @@ bool ContainerNode::appendChild(PassRefPtr<Node> newChild,
                                 bool shouldLazyAttach) {
   // Check that this node is not "floating".
   // If it is, it can be deleted as a side effect of sending mutation events.
-  ASSERT(refCount() || parentNode());
+  ASSERT(refCount() || parentOrHostNode());
 
   ec = 0;
 
