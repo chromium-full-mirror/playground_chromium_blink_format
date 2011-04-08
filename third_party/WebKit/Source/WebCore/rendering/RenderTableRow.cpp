@@ -62,15 +62,19 @@ void RenderTableRow::styleWillChange(StyleDifference diff,
   RenderBox::styleWillChange(diff, newStyle);
 }
 
-void RenderTableRow::styleDidChange(StyleDifference diff,
-                                    const RenderStyle* oldStyle) {
-  RenderBox::styleDidChange(diff, oldStyle);
-
-  // Update pseudos for :before and :after now.
+void RenderTableRow::updateBeforeAndAfterContent() {
   if (!isAnonymous() && document()->usesBeforeAfterRules()) {
     children()->updateBeforeAfterContent(this, BEFORE);
     children()->updateBeforeAfterContent(this, AFTER);
   }
+}
+
+void RenderTableRow::styleDidChange(StyleDifference diff,
+                                    const RenderStyle* oldStyle) {
+  RenderBox::styleDidChange(diff, oldStyle);
+
+  if (parent())
+    updateBeforeAndAfterContent();
 }
 
 void RenderTableRow::addChild(RenderObject* child, RenderObject* beforeChild) {

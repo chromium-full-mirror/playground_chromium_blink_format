@@ -147,6 +147,7 @@ void RenderTableSection::addChild(RenderObject* child,
 
   ASSERT(!beforeChild || beforeChild->isTableRow());
   RenderBox::addChild(child, beforeChild);
+  toRenderTableRow(child)->updateBeforeAndAfterContent();
 }
 
 void RenderTableSection::removeChild(RenderObject* oldChild) {
