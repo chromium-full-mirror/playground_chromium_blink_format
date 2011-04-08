@@ -84,13 +84,9 @@ static void pluginLogWithWindowObjectVariableArgs(NPObject* windowObject,
   pluginLogWithWindowObject(windowObject, instance, message);
 }
 
-// Helper function to log to the console object.
-void pluginLog(NPP instance, const char* format, ...) {
-  va_list args;
-  va_start(args, format);
+void pluginLogWithArguments(NPP instance, const char* format, va_list args) {
   char message[2048] = "PLUGIN: ";
   vsprintf(message + strlen(message), format, args);
-  va_end(args);
 
   NPObject* windowObject = 0;
   NPError error =
@@ -103,6 +99,14 @@ void pluginLog(NPP instance, const char* format, ...) {
 
   pluginLogWithWindowObject(windowObject, instance, message);
   browser->releaseobject(windowObject);
+}
+
+// Helper function to log to the console object.
+void pluginLog(NPP instance, const char* format, ...) {
+  va_list args;
+  va_start(args, format);
+  pluginLogWithArguments(instance, format, args);
+  va_end(args);
 }
 
 static void pluginInvalidate(NPObject*);
