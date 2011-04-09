@@ -2158,15 +2158,17 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
 
       IntRect outerRect = areaCastingShadowInHole(border.rect(), shadowBlur,
                                                   shadowSpread, shadowOffset);
+      RoundedIntRect roundedHole(holeRect, border.radii());
+
       context->save();
 
-      Path path;
       if (hasBorderRadius) {
         Path path;
         path.addRoundedRect(
             border.rect(), border.radii().topLeft(), border.radii().topRight(),
             border.radii().bottomLeft(), border.radii().bottomRight());
         context->clip(path);
+        roundedHole.shrinkRadii(shadowSpread);
       } else
         context->clip(border.rect());
 
@@ -2183,8 +2185,6 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
         context->setShadow(shadowOffset, shadowBlur, shadowColor,
                            s->colorSpace());
 
-      RoundedIntRect roundedHole(holeRect, border.radii());
-      roundedHole.shrinkRadii(shadowSpread);
       context->fillRectWithRoundedHole(outerRect, roundedHole, fillColor,
                                        s->colorSpace());
 
