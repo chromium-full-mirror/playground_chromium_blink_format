@@ -395,6 +395,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
       bool& result);
   void readSelectionFromPasteboard(const WTF::String& pasteboardName,
                                    bool& result);
+  bool performNonEditingBehaviorForSelector(const String&);
 #elif PLATFORM(WIN)
   void confirmComposition(const String& compositionString);
   void setComposition(
