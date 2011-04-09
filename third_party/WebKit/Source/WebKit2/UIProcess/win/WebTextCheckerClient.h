@@ -52,6 +52,8 @@ class WebTextCheckerClient : public APIClient<WKTextCheckerClient> {
                             Vector<WebCore::GrammarDetail>&,
                             int32_t& badGrammarLocation,
                             int32_t& badGrammarLength);
+  bool spellingUIIsShowing();
+  void toggleSpellingUIIsShowing();
 };
 
 }  // namespace WebKit

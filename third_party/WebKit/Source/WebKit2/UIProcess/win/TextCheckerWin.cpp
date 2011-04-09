@@ -112,6 +112,14 @@ void TextChecker::checkGrammarOfString(
       badGrammarLocation, badGrammarLength);
 }
 
+bool TextChecker::spellingUIIsShowing() {
+  return WebTextChecker::shared()->client().spellingUIIsShowing();
+}
+
+void TextChecker::toggleSpellingUIIsShowing() {
+  WebTextChecker::shared()->client().toggleSpellingUIIsShowing();
+}
+
 void TextChecker::updateSpellingUIWithMisspelledWord(
     const String& misspelledWord) {
   notImplemented();

@@ -843,6 +843,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                             Vector<WebCore::GrammarDetail>&,
                             int32_t& badGrammarLocation,
                             int32_t& badGrammarLength);
+  void spellingUIIsShowing(bool&);
   void updateSpellingUIWithMisspelledWord(const String& misspelledWord);
   void updateSpellingUIWithGrammarString(const String& badGrammarPhrase,
                                          const WebCore::GrammarDetail&);

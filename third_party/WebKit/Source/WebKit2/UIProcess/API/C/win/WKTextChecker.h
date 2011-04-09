@@ -57,6 +57,8 @@ typedef void (*WKTextCheckerCheckGrammarOfString)(uint64_t tag,
                                                   int32_t* badGrammarLocation,
                                                   int32_t* badGrammarLength,
                                                   const void* clientInfo);
+typedef bool (*WKTextCheckerSpellingUIIsShowing)(const void* clientInfo);
+typedef void (*WKTextCheckerToggleSpellingUIIsShowing)(const void* clientInfo);
 
 struct WKTextCheckerClient {
   int version;
@@ -71,6 +73,8 @@ struct WKTextCheckerClient {
   WKTextCheckerCloseSpellDocumentWithTag closeSpellDocumentWithTag;
   WKTextCheckerCheckSpellingOfString checkSpellingOfString;
   WKTextCheckerCheckGrammarOfString checkGrammarOfString;
+  WKTextCheckerSpellingUIIsShowing spellingUIIsShowing;
+  WKTextCheckerToggleSpellingUIIsShowing toggleSpellingUIIsShowing;
 };
 typedef struct WKTextCheckerClient WKTextCheckerClient;
 

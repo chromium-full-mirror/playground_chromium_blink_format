@@ -75,6 +75,8 @@ class TextChecker {
                                    Vector<WebCore::GrammarDetail>&,
                                    int32_t& badGrammarLocation,
                                    int32_t& badGrammarLength);
+  static bool spellingUIIsShowing();
+  static void toggleSpellingUIIsShowing();
   static void updateSpellingUIWithMisspelledWord(const String& misspelledWord);
   static void updateSpellingUIWithGrammarString(const String& badGrammarPhrase,
                                                 const WebCore::GrammarDetail&);

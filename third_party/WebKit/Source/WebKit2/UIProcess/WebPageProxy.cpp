@@ -2491,6 +2491,10 @@ void WebPageProxy::contextMenuItemSelected(const WebContextMenuItemData& item) {
     process()->updateTextCheckerState();
     return;
   }
+  if (item.action() == ContextMenuItemTagShowSpellingPanel) {
+    TextChecker::toggleSpellingUIIsShowing();
+    return;
+  }
   if (item.action() == ContextMenuItemTagLearnSpelling ||
       item.action() == ContextMenuItemTagIgnoreSpelling)
     ++m_pendingLearnOrIgnoreWordMessageCount;
@@ -2614,6 +2618,10 @@ void WebPageProxy::checkGrammarOfString(
   TextChecker::checkGrammarOfString(spellDocumentTag(), text.characters(),
                                     text.length(), grammarDetails,
                                     badGrammarLocation, badGrammarLength);
+}
+
+void WebPageProxy::spellingUIIsShowing(bool& isShowing) {
+  isShowing = TextChecker::spellingUIIsShowing();
 }
 
 void WebPageProxy::updateSpellingUIWithMisspelledWord(

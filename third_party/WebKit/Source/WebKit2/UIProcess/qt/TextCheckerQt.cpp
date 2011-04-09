@@ -82,6 +82,15 @@ void TextChecker::checkGrammarOfString(int64_t,
   notImplemented();
 }
 
+bool TextChecker::spellingUIIsShowing() {
+  notImplemented();
+  return false;
+}
+
+void TextChecker::toggleSpellingUIIsShowing() {
+  notImplemented();
+}
+
 void TextChecker::updateSpellingUIWithMisspelledWord(
     const String& misspelledWord) {
   notImplemented();
