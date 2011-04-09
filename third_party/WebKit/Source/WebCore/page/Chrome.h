@@ -186,6 +186,8 @@ class Chrome : public HostWindow {
   void showContextMenu();
 #endif
 
+  void willRunModalHTMLDialog(const Frame*) const;
+
  private:
   Page* m_page;
   ChromeClient* m_client;
