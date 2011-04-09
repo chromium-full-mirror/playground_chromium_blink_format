@@ -334,11 +334,15 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
     void invalidate();
 
     void beginLoad(WebFrame*, const SandboxExtension::Handle& handle);
+    void willPerformLoadDragDestinationAction(
+        PassRefPtr<SandboxExtension> pendingDropSandboxExtension);
     void didStartProvisionalLoad(WebFrame*);
     void didCommitProvisionalLoad(WebFrame*);
     void didFailProvisionalLoad(WebFrame*);
 
    private:
+    void setPendingProvisionalSandboxExtension(PassRefPtr<SandboxExtension>);
+
     RefPtr<SandboxExtension> m_pendingProvisionalSandboxExtension;
     RefPtr<SandboxExtension> m_provisionalSandboxExtension;
     RefPtr<SandboxExtension> m_committedSandboxExtension;
@@ -441,11 +445,14 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                    WebCore::IntPoint globalPosition,
                                    uint64_t draggingSourceOperationMask,
                                    const WTF::String& dragStorageName,
-                                   uint32_t flags);
+                                   uint32_t flags,
+                                   const SandboxExtension::Handle&);
 #endif
   void dragEnded(WebCore::IntPoint clientPosition,
                  WebCore::IntPoint globalPosition,
                  uint64_t operation);
+
+  void willPerformLoadDragDestinationAction();
 
   void beginPrinting(uint64_t frameID, const PrintInfo&);
   void endPrinting();
@@ -762,6 +769,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   SandboxExtensionTracker m_sandboxExtensionTracker;
   uint64_t m_pageID;
+
+  RefPtr<SandboxExtension> m_pendingDropSandboxExtension;
 
   bool m_canRunBeforeUnloadConfirmPanel;
 

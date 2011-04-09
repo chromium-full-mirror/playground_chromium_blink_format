@@ -722,31 +722,38 @@ void WebPageProxy::setActualVisibleContentRect(const IntRect& rect) {
 
 void WebPageProxy::dragEntered(WebCore::DragData* dragData,
                                const String& dragStorageName) {
+  SandboxExtension::Handle sandboxExtensionHandle;
   performDragControllerAction(DragControllerActionEntered, dragData,
-                              dragStorageName);
+                              dragStorageName, sandboxExtensionHandle);
 }
 
 void WebPageProxy::dragUpdated(WebCore::DragData* dragData,
                                const String& dragStorageName) {
+  SandboxExtension::Handle sandboxExtensionHandle;
   performDragControllerAction(DragControllerActionUpdated, dragData,
-                              dragStorageName);
+                              dragStorageName, sandboxExtensionHandle);
 }
 
 void WebPageProxy::dragExited(WebCore::DragData* dragData,
                               const String& dragStorageName) {
+  SandboxExtension::Handle sandboxExtensionHandle;
   performDragControllerAction(DragControllerActionExited, dragData,
-                              dragStorageName);
+                              dragStorageName, sandboxExtensionHandle);
 }
 
-void WebPageProxy::performDrag(WebCore::DragData* dragData,
-                               const String& dragStorageName) {
+void WebPageProxy::performDrag(
+    WebCore::DragData* dragData,
+    const String& dragStorageName,
+    const SandboxExtension::Handle& sandboxExtensionHandle) {
   performDragControllerAction(DragControllerActionPerformDrag, dragData,
-                              dragStorageName);
+                              dragStorageName, sandboxExtensionHandle);
 }
 
-void WebPageProxy::performDragControllerAction(DragControllerAction action,
-                                               WebCore::DragData* dragData,
-                                               const String& dragStorageName) {
+void WebPageProxy::performDragControllerAction(
+    DragControllerAction action,
+    WebCore::DragData* dragData,
+    const String& dragStorageName,
+    const SandboxExtension::Handle& sandboxExtensionHandle) {
   if (!isValid())
     return;
 #if PLATFORM(WIN)
@@ -762,7 +769,7 @@ void WebPageProxy::performDragControllerAction(DragControllerAction action,
       Messages::WebPage::PerformDragControllerAction(
           action, dragData->clientPosition(), dragData->globalPosition(),
           dragData->draggingSourceOperationMask(), dragStorageName,
-          dragData->flags()),
+          dragData->flags(), sandboxExtensionHandle),
       m_pageID);
 #endif
 }

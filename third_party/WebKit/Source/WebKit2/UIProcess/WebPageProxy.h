@@ -432,7 +432,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                    const String& dragStorageName = String());
   void dragExited(WebCore::DragData*, const String& dragStorageName = String());
   void performDrag(WebCore::DragData*,
-                   const String& dragStorageName = String());
+                   const String& dragStorageName,
+                   const SandboxExtension::Handle&);
 
   void didPerformDragControllerAction(uint64_t resultOperation);
   void dragEnded(const WebCore::IntPoint& clientPosition,
@@ -916,7 +917,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   void performDragControllerAction(DragControllerAction,
                                    WebCore::DragData*,
-                                   const String& dragStorageName);
+                                   const String& dragStorageName,
+                                   const SandboxExtension::Handle&);
 
   PageClient* m_pageClient;
   WebLoaderClient m_loaderClient;
