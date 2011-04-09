@@ -900,7 +900,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void initializeSandboxExtensionHandle(const WebCore::KURL&,
                                         SandboxExtension::Handle&);
 
-#if PLATFORM(MAC) && !defined(BUILDING_ON_SNOW_LEOPARD)
+#if PLATFORM(MAC)
+  void substitutionsPanelIsShowing(bool&);
+#if !defined(BUILDING_ON_SNOW_LEOPARD)
   void showCorrectionPanel(
       int32_t panelType,
       const WebCore::FloatRect& boundingBoxOfReplacedString,
@@ -912,7 +914,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void recordAutocorrectionResponse(int32_t responseType,
                                     const String& replacedString,
                                     const String& replacementString);
-#endif
+#endif  // !defined(BUILDING_ON_SNOW_LEOPARD)
+#endif  // PLATFORM(MAC)
 
   void clearLoadDependentCallbacks();
 
