@@ -174,7 +174,7 @@ class RenderThemeWin : public RenderTheme {
 
 #if ENABLE(VIDEO)
   virtual String extraMediaControlsStyleSheet();
-  virtual bool shouldRenderMediaControlPart(ControlPart, Element*);
+  virtual bool supportsClosedCaptioning() const;
   virtual bool paintMediaControlsBackground(RenderObject*,
                                             const PaintInfo&,
                                             const IntRect&);

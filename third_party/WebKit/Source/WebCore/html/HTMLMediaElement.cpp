@@ -54,12 +54,14 @@
 #include "MediaList.h"
 #include "MediaPlayer.h"
 #include "MediaQueryEvaluator.h"
+#include "MouseEvent.h"
 #include "MIMETypeRegistry.h"
 #include "Page.h"
 #include "RenderVideo.h"
 #include "RenderView.h"
 #include "ScriptEventListener.h"
 #include "Settings.h"
+#include "ShadowRoot.h"
 #include "TimeRanges.h"
 #include <limits>
 #include <wtf/CurrentTime.h>
@@ -164,7 +166,8 @@ HTMLMediaElement::HTMLMediaElement(const QualifiedName& tagName,
       m_pausedInternal(false),
       m_sendProgressEvents(true),
       m_isFullscreen(false),
-      m_closedCaptionsVisible(false)
+      m_closedCaptionsVisible(false),
+      m_mouseOver(false)
 #if ENABLE(PLUGIN_PROXY_FOR_VIDEO)
       ,
       m_needWidgetUpdate(false)
@@ -218,12 +221,14 @@ void HTMLMediaElement::attributeChanged(Attribute* attr, bool preserveDecls) {
       scheduleLoad();
   } else if (attrName == controlsAttr) {
 #if !ENABLE(PLUGIN_PROXY_FOR_VIDEO)
-    if (!isVideo() && attached() && (controls() != (renderer() != 0))) {
-      detach();
-      attach();
-    }
-    if (hasMediaControls())
-      mediaControls()->reset();
+    if (controls()) {
+      if (!hasMediaControls()) {
+        ensureMediaControls();
+        mediaControls()->reset();
+      }
+      mediaControls()->show();
+    } else if (hasMediaControls())
+      mediaControls()->hide();
 #else
     if (m_player)
       m_player->setControls(controls());
@@ -934,6 +939,8 @@ void HTMLMediaElement::setNetworkState(MediaPlayer::NetworkState state) {
       noneSupported();
 
     updateDisplayState();
+    if (hasMediaControls())
+      mediaControls()->reportedError();
     return;
   }
 
@@ -964,6 +971,9 @@ void HTMLMediaElement::setNetworkState(MediaPlayer::NetworkState state) {
     m_networkState = NETWORK_IDLE;
     m_completelyLoaded = true;
   }
+
+  if (hasMediaControls())
+    mediaControls()->changedNetworkState();
 }
 
 void HTMLMediaElement::mediaPlayerReadyStateChanged(MediaPlayer*) {
@@ -1013,6 +1023,8 @@ void HTMLMediaElement::setReadyState(MediaPlayer::ReadyState state) {
   if (m_readyState >= HAVE_METADATA && oldState < HAVE_METADATA) {
     scheduleEvent(eventNames().durationchangeEvent);
     scheduleEvent(eventNames().loadedmetadataEvent);
+    if (hasMediaControls())
+      mediaControls()->loadedMetadata();
     if (renderer())
       renderer()->updateFromElement();
     m_player->seek(0);
@@ -1651,9 +1663,11 @@ void HTMLMediaElement::playbackProgressTimerFired(Timer<HTMLMediaElement>*) {
     return;
 
   scheduleTimeupdateEvent(true);
-  if (hasMediaControls())
+  if (hasMediaControls()) {
+    if (!m_mouseOver && controls())
+      mediaControls()->makeTransparent();
     mediaControls()->playbackProgressed();
-
+  }
   // FIXME: deal with cue ranges here
 }
 
@@ -2383,10 +2397,18 @@ void HTMLMediaElement::defaultEventHandler(Event* event) {
   if (widget)
     widget->handleEvent(event);
 #else
-  if (hasMediaControls())
-    mediaControls()->forwardEvent(event);
-  if (event->defaultHandled())
-    return;
+  if (event->isMouseEvent()) {
+    MouseEvent* mouseEvent = static_cast<MouseEvent*>(event);
+    if (mouseEvent->relatedTarget() != this) {
+      if (event->type() == eventNames().mouseoverEvent) {
+        m_mouseOver = true;
+        if (hasMediaControls() && controls() && !canPlay())
+          mediaControls()->makeOpaque();
+      } else if (event->type() == eventNames().mouseoutEvent)
+        m_mouseOver = false;
+    }
+  }
+
   HTMLElement::defaultEventHandler(event);
 #endif
 }
@@ -2526,6 +2548,8 @@ void HTMLMediaElement::enterFullscreen() {
 #endif
   ASSERT(!m_isFullscreen);
   m_isFullscreen = true;
+  if (hasMediaControls())
+    mediaControls()->enteredFullscreen();
   if (document() && document()->page()) {
     document()->page()->chrome()->client()->enterFullscreenForNode(this);
     scheduleEvent(eventNames().webkitbeginfullscreenEvent);
@@ -2545,6 +2569,8 @@ void HTMLMediaElement::exitFullscreen() {
 #endif
   ASSERT(m_isFullscreen);
   m_isFullscreen = false;
+  if (hasMediaControls())
+    mediaControls()->exitedFullscreen();
   if (document() && document()->page()) {
     if (document()->page()->chrome()->requiresFullscreenForVideoPlayback())
       pauseInternal();
@@ -2660,12 +2686,19 @@ void HTMLMediaElement::privateBrowsingStateDidChange() {
 }
 
 MediaControls* HTMLMediaElement::mediaControls() {
-  ASSERT(renderer());
-  return toRenderMedia(renderer())->controls();
+  return shadowRoot() ? toMediaControls(shadowRoot()->firstChild()) : 0;
 }
 
-bool HTMLMediaElement::hasMediaControls() const {
-  return renderer() && renderer()->isMedia();
+bool HTMLMediaElement::hasMediaControls() {
+  return shadowRoot();
+}
+
+void HTMLMediaElement::ensureMediaControls() {
+  if (hasMediaControls())
+    return;
+
+  ExceptionCode ec;
+  ensureShadowRoot()->appendChild(MediaControls::create(this), ec);
 }
 }
 

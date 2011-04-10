@@ -360,7 +360,8 @@ class HTMLMediaElement : public HTMLElement,
   void invalidateCachedTime();
   void refreshCachedTime() const;
 
-  bool hasMediaControls() const;
+  bool hasMediaControls();
+  void ensureMediaControls();
 
   Timer<HTMLMediaElement> m_loadTimer;
   Timer<HTMLMediaElement> m_asyncEventTimer;
@@ -446,6 +447,7 @@ class HTMLMediaElement : public HTMLElement,
 
   bool m_isFullscreen : 1;
   bool m_closedCaptionsVisible : 1;
+  bool m_mouseOver : 1;
 
 #if ENABLE(PLUGIN_PROXY_FOR_VIDEO)
   bool m_needWidgetUpdate : 1;

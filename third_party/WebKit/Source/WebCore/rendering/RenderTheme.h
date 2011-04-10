@@ -216,9 +216,12 @@ class RenderTheme : public RefCounted<RenderTheme> {
 
 #if ENABLE(VIDEO)
   // Media controls
-  virtual bool hitTestMediaControlPart(RenderObject*, const IntPoint& absPoint);
-  virtual bool shouldRenderMediaControlPart(ControlPart, Element*);
+  virtual bool supportsClosedCaptioning() const { return false; }
+  virtual bool hasOwnDisabledStateHandlingFor(ControlPart) const {
+    return false;
+  }
   virtual bool usesMediaControlStatusDisplay() { return false; }
+  virtual bool usesMediaControlVolumeSlider() const { return true; }
   virtual double mediaControlsFadeInDuration() { return 0.1; }
   virtual double mediaControlsFadeOutDuration() { return 0.3; }
   virtual String formatMediaControlsTime(float time) const;

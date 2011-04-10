@@ -42,6 +42,7 @@ namespace WebCore {
 
 class Event;
 class Frame;
+class MediaControls;
 
 // Must match WebKitSystemInterface.h
 enum MediaControlElementType {
@@ -71,24 +72,12 @@ enum MediaControlElementType {
 
 HTMLMediaElement* toParentMediaElement(RenderObject*);
 
-class MediaControlShadowRootElement : public HTMLDivElement {
- public:
-  static PassRefPtr<MediaControlShadowRootElement> create(HTMLMediaElement*);
-
-  virtual void detach();
-
- private:
-  MediaControlShadowRootElement(HTMLMediaElement*);
-};
-
 // ----------------------------
 
 class MediaControlElement : public HTMLDivElement {
  public:
-  virtual void attach();
-  void attachToParent(Element*);
-  void update();
-  void updateStyle();
+  void hide();
+  void show();
 
   virtual MediaControlElementType displayType() const = 0;
 
@@ -96,10 +85,6 @@ class MediaControlElement : public HTMLDivElement {
 
  protected:
   MediaControlElement(HTMLMediaElement*);
-
-  virtual bool rendererIsNeeded(RenderStyle*);
-
-  virtual PassRefPtr<RenderStyle> styleForElement();
 
  private:
   virtual bool isMediaControlElement() const { return true; }
@@ -128,9 +113,9 @@ class MediaControlTimelineContainerElement : public MediaControlElement {
 
  private:
   MediaControlTimelineContainerElement(HTMLMediaElement*);
-  virtual MediaControlElementType displayType() const;
-  virtual bool rendererIsNeeded(RenderStyle*);
   virtual const AtomicString& shadowPseudoId() const;
+
+  virtual MediaControlElementType displayType() const;
 };
 
 // ----------------------------
@@ -140,19 +125,12 @@ class MediaControlVolumeSliderContainerElement : public MediaControlElement {
   static PassRefPtr<MediaControlVolumeSliderContainerElement> create(
       HTMLMediaElement*);
 
-  virtual PassRefPtr<RenderStyle> styleForElement();
-  void setVisible(bool);
-  bool isVisible() { return m_isVisible; }
-  bool hitTest(const IntPoint& absPoint);
-
  private:
   MediaControlVolumeSliderContainerElement(HTMLMediaElement*);
-
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
+  virtual void defaultEventHandler(Event*);
   virtual MediaControlElementType displayType() const;
   virtual const AtomicString& shadowPseudoId() const;
-
-  bool m_isVisible;
 };
 
 // ----------------------------
@@ -167,7 +145,6 @@ class MediaControlStatusDisplayElement : public MediaControlElement {
   MediaControlStatusDisplayElement(HTMLMediaElement*);
 
   virtual MediaControlElementType displayType() const;
-  virtual bool rendererIsNeeded(RenderStyle*);
   virtual const AtomicString& shadowPseudoId() const;
 
   enum StateBeingDisplayed { Nothing, Loading, LiveBroadcast };
@@ -178,11 +155,8 @@ class MediaControlStatusDisplayElement : public MediaControlElement {
 
 class MediaControlInputElement : public HTMLInputElement {
  public:
-  void attachToParent(Element*);
-  void update();
-  void updateStyle();
-
-  bool hitTest(const IntPoint& absPoint);
+  void hide();
+  void show();
 
   MediaControlElementType displayType() const { return m_displayType; }
 
@@ -194,11 +168,6 @@ class MediaControlInputElement : public HTMLInputElement {
   void setDisplayType(MediaControlElementType);
 
  private:
-  virtual void attach();
-  virtual bool rendererIsNeeded(RenderStyle*);
-
-  virtual PassRefPtr<RenderStyle> styleForElement();
-
   virtual bool isMediaControlElement() const { return true; }
 
   virtual void updateDisplayType() {}
@@ -211,10 +180,11 @@ class MediaControlInputElement : public HTMLInputElement {
 
 class MediaControlMuteButtonElement : public MediaControlInputElement {
  public:
-  virtual void defaultEventHandler(Event*);
+  void changedMute();
 
  protected:
   MediaControlMuteButtonElement(HTMLMediaElement*, MediaControlElementType);
+  virtual void defaultEventHandler(Event*);
 
  private:
   virtual void updateDisplayType();
@@ -226,12 +196,16 @@ class MediaControlPanelMuteButtonElement
     : public MediaControlMuteButtonElement {
  public:
   static PassRefPtr<MediaControlPanelMuteButtonElement> create(
-      HTMLMediaElement*);
+      HTMLMediaElement*,
+      MediaControls*);
 
  private:
-  MediaControlPanelMuteButtonElement(HTMLMediaElement*);
+  MediaControlPanelMuteButtonElement(HTMLMediaElement*, MediaControls*);
 
+  virtual void defaultEventHandler(Event*);
   virtual const AtomicString& shadowPseudoId() const;
+
+  MediaControls* m_controls;
 };
 
 // ----------------------------
@@ -255,11 +229,11 @@ class MediaControlPlayButtonElement : public MediaControlInputElement {
   static PassRefPtr<MediaControlPlayButtonElement> create(HTMLMediaElement*);
 
   virtual void defaultEventHandler(Event*);
+  virtual void updateDisplayType();
 
  private:
   MediaControlPlayButtonElement(HTMLMediaElement*);
 
-  virtual void updateDisplayType();
   virtual const AtomicString& shadowPseudoId() const;
 };
 
@@ -351,11 +325,11 @@ class MediaControlToggleClosedCaptionsButtonElement
       HTMLMediaElement*);
 
   virtual void defaultEventHandler(Event*);
+  virtual void updateDisplayType();
 
  private:
   MediaControlToggleClosedCaptionsButtonElement(HTMLMediaElement*);
 
-  virtual void updateDisplayType();
   virtual const AtomicString& shadowPseudoId() const;
 };
 
@@ -363,15 +337,19 @@ class MediaControlToggleClosedCaptionsButtonElement
 
 class MediaControlTimelineElement : public MediaControlInputElement {
  public:
-  static PassRefPtr<MediaControlTimelineElement> create(HTMLMediaElement*);
+  static PassRefPtr<MediaControlTimelineElement> create(HTMLMediaElement*,
+                                                        MediaControls*);
 
   virtual void defaultEventHandler(Event*);
-  void update(bool updateDuration = true);
+  void setPosition(float);
+  void setDuration(float);
 
  private:
-  MediaControlTimelineElement(HTMLMediaElement*);
+  MediaControlTimelineElement(HTMLMediaElement*, MediaControls*);
 
   virtual const AtomicString& shadowPseudoId() const;
+
+  MediaControls* m_controls;
 };
 
 // ----------------------------
@@ -381,7 +359,7 @@ class MediaControlVolumeSliderElement : public MediaControlInputElement {
   static PassRefPtr<MediaControlVolumeSliderElement> create(HTMLMediaElement*);
 
   virtual void defaultEventHandler(Event*);
-  void update();
+  void setVolume(float);
 
  protected:
   MediaControlVolumeSliderElement(HTMLMediaElement*);
@@ -395,14 +373,17 @@ class MediaControlVolumeSliderElement : public MediaControlInputElement {
 class MediaControlFullscreenButtonElement : public MediaControlInputElement {
  public:
   static PassRefPtr<MediaControlFullscreenButtonElement> create(
-      HTMLMediaElement*);
+      HTMLMediaElement*,
+      MediaControls*);
 
   virtual void defaultEventHandler(Event*);
 
  private:
-  MediaControlFullscreenButtonElement(HTMLMediaElement*);
+  MediaControlFullscreenButtonElement(HTMLMediaElement*, MediaControls*);
 
   virtual const AtomicString& shadowPseudoId() const;
+
+  MediaControls* m_controls;
 };
 
 // ----------------------------
@@ -495,14 +476,6 @@ class MediaControlCurrentTimeDisplayElement
 
   virtual MediaControlElementType displayType() const;
   virtual const AtomicString& shadowPseudoId() const;
-};
-
-// ----------------------------
-
-class RenderMediaControlShadowRoot : public RenderBlock {
- public:
-  RenderMediaControlShadowRoot(Element* e) : RenderBlock(e) {}
-  void setParent(RenderObject* p) { RenderObject::setParent(p); }
 };
 
 // ----------------------------

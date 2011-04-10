@@ -1141,20 +1141,14 @@ String RenderThemeWin::extraMediaControlsStyleSheet() {
                 sizeof(mediaControlsQuickTimeUserAgentStyleSheet));
 }
 
-bool RenderThemeWin::shouldRenderMediaControlPart(ControlPart part,
-                                                  Element* element) {
-  if (part == MediaToggleClosedCaptionsButtonPart) {
+bool RenderThemeWin::supportsClosedCaptioning() const {
 // We rely on QuickTime to render captions so only enable the button for a video
 // element.
 #if SAFARI_THEME_VERSION >= 4
-    if (!element->hasTagName(videoTag))
-      return false;
+  return true;
 #else
-    return false;
+  return false;
 #endif
-  }
-
-  return RenderTheme::shouldRenderMediaControlPart(part, element);
 }
 
 bool RenderThemeWin::paintMediaFullscreenButton(RenderObject* o,
