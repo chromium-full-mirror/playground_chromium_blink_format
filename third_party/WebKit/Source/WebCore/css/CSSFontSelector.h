@@ -29,6 +29,7 @@
 #include "FontSelector.h"
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
+#include <wtf/HashSet.h>
 #include <wtf/RefPtr.h>
 #include <wtf/text/StringHash.h>
 
@@ -62,8 +63,13 @@ class CSSFontSelector : public FontSelector {
 
   CachedResourceLoader* cachedResourceLoader() const;
 
+  virtual void registerForInvalidationCallbacks(FontSelectorClient*);
+  virtual void unregisterForInvalidationCallbacks(FontSelectorClient*);
+
  private:
   CSSFontSelector(Document*);
+
+  void dispatchInvalidationCallbacks();
 
   Document* m_document;
   HashMap<String, Vector<RefPtr<CSSFontFace>>*, CaseFoldingHash> m_fontFaces;
@@ -73,6 +79,7 @@ class CSSFontSelector : public FontSelector {
           HashMap<unsigned, RefPtr<CSSSegmentedFontFace>>*,
           CaseFoldingHash>
       m_fonts;
+  HashSet<FontSelectorClient*> m_clients;
 };
 
 }  // namespace WebCore
