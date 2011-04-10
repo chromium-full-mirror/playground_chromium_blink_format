@@ -219,7 +219,7 @@ bool MouseEventDispatchMediator::dispatchEvent(
     return false;  // Shouldn't happen.
 
   RefPtr<EventTarget> relatedTarget =
-      dispatcher->adjustRelatedTarget(event()->relatedTarget());
+      dispatcher->adjustRelatedTarget(event(), event()->relatedTarget());
   event()->setRelatedTarget(relatedTarget);
 
   dispatcher->dispatchEvent(event());
