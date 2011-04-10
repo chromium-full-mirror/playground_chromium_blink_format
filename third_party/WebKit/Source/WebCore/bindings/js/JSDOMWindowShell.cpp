@@ -60,7 +60,7 @@ void JSDOMWindowShell::setWindow(PassRefPtr<DOMWindow> domWindow) {
   // constructed, it can mark its own prototype.)
   RefPtr<Structure> prototypeStructure = JSDOMWindowPrototype::createStructure(
       *JSDOMWindow::commonJSGlobalData(), jsNull());
-  Global<JSDOMWindowPrototype> prototype(
+  Strong<JSDOMWindowPrototype> prototype(
       *JSDOMWindow::commonJSGlobalData(),
       new JSDOMWindowPrototype(0, prototypeStructure.release()));
 

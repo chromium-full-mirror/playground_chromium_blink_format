@@ -277,7 +277,7 @@ extern "C" EncodedJSValue ctiTrampoline(void* code,
                                         JSGlobalData*);
 
 template <typename T>
-class Global;
+class Strong;
 
 class JITThunks {
  public:
@@ -337,7 +337,7 @@ class JITThunks {
  private:
   typedef HashMap<ThunkGenerator, MacroAssemblerCodePtr> CTIStubMap;
   CTIStubMap m_ctiStubMap;
-  typedef HashMap<NativeFunction, Global<NativeExecutable>> HostFunctionStubMap;
+  typedef HashMap<NativeFunction, Strong<NativeExecutable>> HostFunctionStubMap;
   OwnPtr<HostFunctionStubMap> m_hostFunctionStubMap;
   RefPtr<ExecutablePool> m_executablePool;
 

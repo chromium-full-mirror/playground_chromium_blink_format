@@ -54,7 +54,7 @@ ScriptCachedFrameData::ScriptCachedFrameData(Frame* frame) : m_domWindow(0) {
        iter != windowShellsEnd; ++iter) {
     JSDOMWindow* window = iter->second->window();
     m_windows.add(iter->first.get(),
-                  Global<JSDOMWindow>(window->globalData(), window));
+                  Strong<JSDOMWindow>(window->globalData(), window));
     m_domWindow = window->impl();
   }
 

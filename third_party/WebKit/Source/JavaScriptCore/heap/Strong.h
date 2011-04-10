@@ -23,8 +23,8 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef Global_h
-#define Global_h
+#ifndef Strong_h
+#define Strong_h
 
 #include "Assertions.h"
 #include "Handle.h"
@@ -33,29 +33,29 @@
 
 namespace JSC {
 
-// A Global is a persistent handle whose lifetime is not limited to any given
-// scope.
+// A strongly referenced handle that prevents the object it points to from being
+// garbage collected.
 template <typename T>
-class Global : public Handle<T> {
+class Strong : public Handle<T> {
   using Handle<T>::slot;
   using Handle<T>::setSlot;
 
  public:
   typedef typename Handle<T>::ExternalType ExternalType;
 
-  Global() : Handle<T>() {}
+  Strong() : Handle<T>() {}
 
-  Global(JSGlobalData& globalData, ExternalType value = ExternalType())
+  Strong(JSGlobalData& globalData, ExternalType value = ExternalType())
       : Handle<T>(globalData.allocateGlobalHandle()) {
     set(value);
   }
 
-  Global(JSGlobalData& globalData, Handle<T> handle)
+  Strong(JSGlobalData& globalData, Handle<T> handle)
       : Handle<T>(globalData.allocateGlobalHandle()) {
     set(handle.get());
   }
 
-  Global(const Global& other) : Handle<T>() {
+  Strong(const Strong& other) : Handle<T>() {
     if (!other.slot())
       return;
     setSlot(HandleHeap::heapFor(other.slot())->allocate());
@@ -63,7 +63,7 @@ class Global : public Handle<T> {
   }
 
   template <typename U>
-  Global(const Global<U>& other) : Handle<T>() {
+  Strong(const Strong<U>& other) : Handle<T>() {
     if (!other.slot())
       return;
     setSlot(HandleHeap::heapFor(other.slot())->allocate());
@@ -74,9 +74,9 @@ class Global : public Handle<T> {
   bool isHashTableDeletedValue() const {
     return slot() == hashTableDeletedValue();
   }
-  Global(HashTableDeletedValueTag) : Handle<T>(hashTableDeletedValue()) {}
+  Strong(HashTableDeletedValueTag) : Handle<T>(hashTableDeletedValue()) {}
 
-  ~Global() { clear(); }
+  ~Strong() { clear(); }
 
   void set(JSGlobalData& globalData, ExternalType value) {
     if (!slot())
@@ -85,7 +85,7 @@ class Global : public Handle<T> {
   }
 
   template <typename U>
-  Global& operator=(const Global<U>& other) {
+  Strong& operator=(const Strong<U>& other) {
     if (!other.slot()) {
       clear();
       return *this;
@@ -95,7 +95,7 @@ class Global : public Handle<T> {
     return *this;
   }
 
-  Global& operator=(const Global& other) {
+  Strong& operator=(const Strong& other) {
     if (!other.slot()) {
       clear();
       return *this;
@@ -129,16 +129,16 @@ class Global : public Handle<T> {
 namespace WTF {
 
 template <typename P>
-struct HashTraits<JSC::Global<P>> : GenericHashTraits<JSC::Global<P>> {
+struct HashTraits<JSC::Strong<P>> : GenericHashTraits<JSC::Strong<P>> {
   static const bool emptyValueIsZero = true;
-  static JSC::Global<P> emptyValue() { return JSC::Global<P>(); }
-  static void constructDeletedValue(JSC::Global<P>& slot) {
-    new (&slot) JSC::Global<P>(JSC::Global<P>::HashTableDeletedValue);
+  static JSC::Strong<P> emptyValue() { return JSC::Strong<P>(); }
+  static void constructDeletedValue(JSC::Strong<P>& slot) {
+    new (&slot) JSC::Strong<P>(JSC::Strong<P>::HashTableDeletedValue);
   }
-  static bool isDeletedValue(const JSC::Global<P>& value) {
+  static bool isDeletedValue(const JSC::Strong<P>& value) {
     return value.isHashTableDeletedValue();
   }
 };
 }
 
-#endif  // Global_h
+#endif  // Strong_h

@@ -72,7 +72,7 @@ void WorkerScriptController::initScript() {
   // constructed, it can mark its own prototype.)
   RefPtr<Structure> workerContextPrototypeStructure =
       JSWorkerContextPrototype::createStructure(*m_globalData, jsNull());
-  Global<JSWorkerContextPrototype> workerContextPrototype(
+  Strong<JSWorkerContextPrototype> workerContextPrototype(
       *m_globalData, new (m_globalData.get()) JSWorkerContextPrototype(
                          0, workerContextPrototypeStructure.release()));
 
@@ -80,7 +80,7 @@ void WorkerScriptController::initScript() {
     RefPtr<Structure> dedicatedContextPrototypeStructure =
         JSDedicatedWorkerContextPrototype::createStructure(
             *m_globalData, workerContextPrototype.get());
-    Global<JSDedicatedWorkerContextPrototype> dedicatedContextPrototype(
+    Strong<JSDedicatedWorkerContextPrototype> dedicatedContextPrototype(
         *m_globalData,
         new (m_globalData.get()) JSDedicatedWorkerContextPrototype(
             0, dedicatedContextPrototypeStructure.release()));
@@ -101,7 +101,7 @@ void WorkerScriptController::initScript() {
     RefPtr<Structure> sharedContextPrototypeStructure =
         JSSharedWorkerContextPrototype::createStructure(
             *m_globalData, workerContextPrototype.get());
-    Global<JSSharedWorkerContextPrototype> sharedContextPrototype(
+    Strong<JSSharedWorkerContextPrototype> sharedContextPrototype(
         *m_globalData, new (m_globalData.get()) JSSharedWorkerContextPrototype(
                            0, sharedContextPrototypeStructure.release()));
     RefPtr<Structure> structure = JSSharedWorkerContext::createStructure(

@@ -40,7 +40,7 @@
 #include "Debugger.h"
 #include "ExceptionHelpers.h"
 #include "GetterSetter.h"
-#include "Global.h"
+#include "Strong.h"
 #include "JIT.h"
 #include "JSActivation.h"
 #include "JSArray.h"
@@ -3752,7 +3752,7 @@ MacroAssemblerCodePtr JITThunks::ctiStub(JSGlobalData* globalData,
 NativeExecutable* JITThunks::hostFunctionStub(JSGlobalData* globalData,
                                               NativeFunction function) {
   std::pair<HostFunctionStubMap::iterator, bool> entry =
-      m_hostFunctionStubMap->add(function, Global<NativeExecutable>());
+      m_hostFunctionStubMap->add(function, Strong<NativeExecutable>());
   if (entry.second)
     entry.first->second.set(
         *globalData,
@@ -3767,7 +3767,7 @@ NativeExecutable* JITThunks::hostFunctionStub(JSGlobalData* globalData,
                                               NativeFunction function,
                                               ThunkGenerator generator) {
   std::pair<HostFunctionStubMap::iterator, bool> entry =
-      m_hostFunctionStubMap->add(function, Global<NativeExecutable>());
+      m_hostFunctionStubMap->add(function, Strong<NativeExecutable>());
   if (entry.second) {
     MacroAssemblerCodePtr code =
         globalData->canUseJIT() ? generator(globalData, m_executablePool.get())

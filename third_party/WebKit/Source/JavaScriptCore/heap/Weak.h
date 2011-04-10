@@ -23,8 +23,8 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef WeakGCPtr_h
-#define WeakGCPtr_h
+#ifndef Weak_h
+#define Weak_h
 
 #include "Assertions.h"
 #include "Handle.h"
@@ -33,28 +33,28 @@
 
 namespace JSC {
 
-// A smart pointer that becomes 0 when the value it points to is garbage
-// collected.
+// A weakly referenced handle that becomes 0 when the value it points to is
+// garbage collected.
 template <typename T>
-class WeakGCPtr : public Handle<T> {
+class Weak : public Handle<T> {
   using Handle<T>::slot;
   using Handle<T>::setSlot;
 
  public:
   typedef typename Handle<T>::ExternalType ExternalType;
 
-  WeakGCPtr() : Handle<T>() {}
+  Weak() : Handle<T>() {}
 
-  WeakGCPtr(JSGlobalData& globalData,
-            ExternalType value = ExternalType(),
-            WeakHandleOwner* weakOwner = 0,
-            void* context = 0)
+  Weak(JSGlobalData& globalData,
+       ExternalType value = ExternalType(),
+       WeakHandleOwner* weakOwner = 0,
+       void* context = 0)
       : Handle<T>(globalData.allocateGlobalHandle()) {
     HandleHeap::heapFor(slot())->makeWeak(slot(), weakOwner, context);
     set(value);
   }
 
-  WeakGCPtr(const WeakGCPtr& other) : Handle<T>() {
+  Weak(const Weak& other) : Handle<T>() {
     if (!other.slot())
       return;
     setSlot(HandleHeap::heapFor(other.slot())->allocate());
@@ -62,14 +62,14 @@ class WeakGCPtr : public Handle<T> {
   }
 
   template <typename U>
-  WeakGCPtr(const WeakGCPtr<U>& other) : Handle<T>() {
+  Weak(const Weak<U>& other) : Handle<T>() {
     if (!other.slot())
       return;
     setSlot(HandleHeap::heapFor(other.slot())->allocate());
     set(other.get());
   }
 
-  ~WeakGCPtr() { clear(); }
+  ~Weak() { clear(); }
 
   ExternalType get() const { return HandleTypes<T>::getFromSlot(slot()); }
 
@@ -103,4 +103,4 @@ class WeakGCPtr : public Handle<T> {
 
 }  // namespace JSC
 
-#endif  // WeakGCPtr_h
+#endif  // Weak_h

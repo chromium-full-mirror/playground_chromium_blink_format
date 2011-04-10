@@ -29,7 +29,7 @@
 #ifndef SamplingTool_h
 #define SamplingTool_h
 
-#include "Global.h"
+#include "Strong.h"
 #include "Nodes.h"
 #include "Opcode.h"
 #include <wtf/Assertions.h>
@@ -102,7 +102,7 @@ struct ScriptSampleRecord {
 
   void sample(CodeBlock*, Instruction*);
 
-  Global<ScriptExecutable> m_executable;
+  Strong<ScriptExecutable> m_executable;
   CodeBlock* m_codeBlock;
   int m_sampleCount;
   int m_opcodeSampleCount;

@@ -29,7 +29,7 @@
 #if PLATFORM(MAC)
 #include "jni_jsobject.h"
 #endif
-#include <collector/handles/Global.h>
+#include <heap/Strong.h>
 
 #include <runtime/WeakGCMap.h>
 #include <wtf/Forward.h>
@@ -89,7 +89,7 @@ class RootObject : public RefCounted<RootObject> {
   bool m_isValid;
 
   const void* m_nativeHandle;
-  Global<JSGlobalObject> m_globalObject;
+  Strong<JSGlobalObject> m_globalObject;
 
   ProtectCountSet m_protectCountSet;
   WeakGCMap<RuntimeObject*, RuntimeObject>
