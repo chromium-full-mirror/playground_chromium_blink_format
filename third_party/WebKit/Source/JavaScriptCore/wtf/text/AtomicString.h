@@ -150,6 +150,7 @@ class AtomicString {
     return addSlowCase(r);
   }
   static PassRefPtr<StringImpl> addSlowCase(StringImpl*);
+  static AtomicString fromUTF8Internal(const char*, const char*);
 };
 
 inline bool operator==(const AtomicString& a, const AtomicString& b) {
@@ -218,6 +219,23 @@ extern const JS_EXPORTDATA AtomicString commentAtom;
 extern const JS_EXPORTDATA AtomicString starAtom;
 extern const JS_EXPORTDATA AtomicString xmlAtom;
 extern const JS_EXPORTDATA AtomicString xmlnsAtom;
+
+inline AtomicString AtomicString::fromUTF8(const char* characters,
+                                           size_t length) {
+  if (!characters)
+    return nullAtom;
+  if (!length)
+    return emptyAtom;
+  return fromUTF8Internal(characters, characters + length);
+}
+
+inline AtomicString AtomicString::fromUTF8(const char* characters) {
+  if (!characters)
+    return nullAtom;
+  if (!*characters)
+    return emptyAtom;
+  return fromUTF8Internal(characters, 0);
+}
 #endif
 
 // AtomicStringHash is the default hash for AtomicString

@@ -356,11 +356,10 @@ ConversionResult convertUTF8ToUTF16(const char** sourceStart,
   return result;
 }
 
-static inline unsigned calculateStringHashAndLengthFromUTF8Internal(
-    const char* data,
-    const char* dataEnd,
-    unsigned& dataLength,
-    unsigned& utf16Length) {
+unsigned calculateStringHashAndLengthFromUTF8(const char* data,
+                                              const char* dataEnd,
+                                              unsigned& dataLength,
+                                              unsigned& utf16Length) {
   if (!data)
     return 0;
 
@@ -409,21 +408,6 @@ static inline unsigned calculateStringHashAndLengthFromUTF8Internal(
   }
 
   return stringHasher.hash();
-}
-
-unsigned calculateStringHashFromUTF8(const char* data,
-                                     const char* dataEnd,
-                                     unsigned& utf16Length) {
-  unsigned dataLength;
-  return calculateStringHashAndLengthFromUTF8Internal(data, dataEnd, dataLength,
-                                                      utf16Length);
-}
-
-unsigned calculateStringHashAndLengthFromUTF8(const char* data,
-                                              unsigned& dataLength,
-                                              unsigned& utf16Length) {
-  return calculateStringHashAndLengthFromUTF8Internal(data, 0, dataLength,
-                                                      utf16Length);
 }
 
 bool equalUTF16WithUTF8(const UChar* a,

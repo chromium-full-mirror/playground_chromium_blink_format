@@ -76,10 +76,8 @@ ConversionResult convertUTF16ToUTF8(const UChar** sourceStart,
                                     char* targetEnd,
                                     bool strict = true);
 
-unsigned calculateStringHashFromUTF8(const char* data,
-                                     const char* dataEnd,
-                                     unsigned& utf16Length);
 unsigned calculateStringHashAndLengthFromUTF8(const char* data,
+                                              const char* dataEnd,
                                               unsigned& dataLength,
                                               unsigned& utf16Length);
 
