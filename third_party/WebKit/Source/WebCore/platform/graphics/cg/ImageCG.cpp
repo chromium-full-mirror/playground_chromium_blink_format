@@ -212,8 +212,7 @@ void BitmapImage::draw(GraphicsContext* ctxt,
     // interpolation smoothes sharp edges, causing pixels from outside the
     // source rect to bleed
     // into the destination rect. See <rdar://problem/6112909>.
-    shouldUseSubimage = (interpolationQuality == kCGInterpolationHigh ||
-                         interpolationQuality == kCGInterpolationDefault) &&
+    shouldUseSubimage = (interpolationQuality != kCGInterpolationNone) &&
                         (srcRect.size() != destRect.size() ||
                          !ctxt->getCTM().isIdentityOrTranslationOrFlipped());
     float xScale = srcRect.width() / destRect.width();
