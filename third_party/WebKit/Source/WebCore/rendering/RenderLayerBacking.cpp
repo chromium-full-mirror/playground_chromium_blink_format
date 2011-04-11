@@ -392,6 +392,7 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
     // for a compositing layer, rootLayer is the layer itself.
     IntRect parentClipRect =
         m_owningLayer->backgroundClipRect(compAncestor, true);
+    ASSERT(parentClipRect != PaintInfo::infiniteRect());
     m_ancestorClippingLayer->setPosition(
         FloatPoint() +
         (parentClipRect.location() - graphicsLayerParentLocation));
