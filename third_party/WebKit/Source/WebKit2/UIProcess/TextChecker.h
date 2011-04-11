@@ -90,7 +90,7 @@ class TextChecker {
                                 const String& word,
                                 const String& context,
                                 Vector<String>& guesses);
-  static void learnWord(const String& word);
+  static void learnWord(int64_t spellDocumentTag, const String& word);
   static void ignoreWord(int64_t spellDocumentTag, const String& word);
 };
 

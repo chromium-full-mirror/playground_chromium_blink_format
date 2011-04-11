@@ -69,6 +69,15 @@ typedef void (*WKTextCheckerUpdateSpellingUIWithGrammarString)(
     WKStringRef badGrammarPhrase,
     WKGrammarDetailRef grammarDetail,
     const void* clientInfo);
+typedef WKArrayRef (*WKTextCheckerGuessesForWord)(uint64_t tag,
+                                                  WKStringRef word,
+                                                  const void* clientInfo);
+typedef void (*WKTextCheckerLearnWord)(uint64_t tag,
+                                       WKStringRef word,
+                                       const void* clientInfo);
+typedef void (*WKTextCheckerIgnoreWord)(uint64_t tag,
+                                        WKStringRef word,
+                                        const void* clientInfo);
 
 struct WKTextCheckerClient {
   int version;
@@ -89,6 +98,9 @@ struct WKTextCheckerClient {
       updateSpellingUIWithMisspelledWord;
   WKTextCheckerUpdateSpellingUIWithGrammarString
       updateSpellingUIWithGrammarString;
+  WKTextCheckerGuessesForWord guessesForWord;
+  WKTextCheckerLearnWord learnWord;
+  WKTextCheckerIgnoreWord ignoreWord;
 };
 typedef struct WKTextCheckerClient WKTextCheckerClient;
 
@@ -99,6 +111,8 @@ WK_EXPORT void WKTextCheckerGrammarCheckingEnabledStateChanged(bool);
 
 WK_EXPORT void WKTextCheckerCheckSpelling(WKPageRef page,
                                           bool startBeforeSelection);
+WK_EXPORT void WKTextCheckerChangeSpellingToWord(WKPageRef page,
+                                                 WKStringRef word);
 
 #ifdef __cplusplus
 }
