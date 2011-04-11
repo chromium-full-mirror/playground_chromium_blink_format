@@ -406,9 +406,9 @@ bool RenderLayerCompositor::updateBacking(
   }
 #endif
 
-  if (layerChanged && layer->renderer()->isRenderIFrame()) {
+  if (layerChanged && layer->renderer()->isRenderPart()) {
     RenderLayerCompositor* innerCompositor =
-        iframeContentsCompositor(toRenderIFrame(layer->renderer()));
+        frameContentsCompositor(toRenderPart(layer->renderer()));
     if (innerCompositor && innerCompositor->inCompositingMode())
       innerCompositor->updateRootLayerAttachment();
   }
@@ -939,8 +939,8 @@ void RenderLayerCompositor::rebuildCompositingLayerTree(
 
   if (layerBacking) {
     bool parented = false;
-    if (layer->renderer()->isRenderIFrame())
-      parented = parentIFrameContentLayers(toRenderIFrame(layer->renderer()));
+    if (layer->renderer()->isRenderPart())
+      parented = parentFrameContentLayers(toRenderPart(layer->renderer()));
 
     if (!parented)
       layerBacking->parentForSublayers()->setChildren(layerChildren);
@@ -990,10 +990,13 @@ String RenderLayerCompositor::layerTreeAsText(bool showDebugInfo) {
       showDebugInfo ? LayerTreeAsTextDebug : LayerTreeAsTextBehaviorNormal);
 }
 
-RenderLayerCompositor* RenderLayerCompositor::iframeContentsCompositor(
-    RenderIFrame* renderer) {
-  HTMLIFrameElement* element =
-      static_cast<HTMLIFrameElement*>(renderer->node());
+RenderLayerCompositor* RenderLayerCompositor::frameContentsCompositor(
+    RenderPart* renderer) {
+  if (!renderer->node()->isFrameOwnerElement())
+    return 0;
+
+  HTMLFrameOwnerElement* element =
+      static_cast<HTMLFrameOwnerElement*>(renderer->node());
   if (Document* contentDocument = element->contentDocument()) {
     if (RenderView* view = contentDocument->renderView())
       return view->compositor();
@@ -1001,11 +1004,11 @@ RenderLayerCompositor* RenderLayerCompositor::iframeContentsCompositor(
   return 0;
 }
 
-bool RenderLayerCompositor::parentIFrameContentLayers(RenderIFrame* renderer) {
-  RenderLayerCompositor* innerCompositor = iframeContentsCompositor(renderer);
+bool RenderLayerCompositor::parentFrameContentLayers(RenderPart* renderer) {
+  RenderLayerCompositor* innerCompositor = frameContentsCompositor(renderer);
   if (!innerCompositor || !innerCompositor->inCompositingMode() ||
       innerCompositor->rootLayerAttachment() !=
-          RootLayerAttachedViaEnclosingIframe)
+          RootLayerAttachedViaEnclosingFrame)
     return false;
 
   RenderLayer* layer = renderer->layer();
@@ -1187,8 +1190,8 @@ void RenderLayerCompositor::didMoveOnscreen() {
   if (!inCompositingMode() || m_rootLayerAttachment != RootLayerUnattached)
     return;
 
-  RootLayerAttachment attachment = shouldPropagateCompositingToEnclosingIFrame()
-                                       ? RootLayerAttachedViaEnclosingIframe
+  RootLayerAttachment attachment = shouldPropagateCompositingToEnclosingFrame()
+                                       ? RootLayerAttachedViaEnclosingFrame
                                        : RootLayerAttachedViaChromeClient;
   attachRootPlatformLayer(attachment);
 }
@@ -1229,33 +1232,31 @@ bool RenderLayerCompositor::has3DContent() const {
   return layerHas3DContent(rootRenderLayer());
 }
 
-bool RenderLayerCompositor::allowsIndependentlyCompositedIFrames(
+bool RenderLayerCompositor::allowsIndependentlyCompositedFrames(
     const FrameView* view) {
 #if PLATFORM(MAC)
-  // iframes are only independently composited in Mac pre-WebKit2.
+  // frames are only independently composited in Mac pre-WebKit2.
   return view->platformWidget();
 #endif
   return false;
 }
 
-bool RenderLayerCompositor::shouldPropagateCompositingToEnclosingIFrame()
-    const {
+bool RenderLayerCompositor::shouldPropagateCompositingToEnclosingFrame() const {
   // Parent document content needs to be able to render on top of a composited
-  // iframe, so correct behavior
+  // frame, so correct behavior
   // is to have the parent document become composited too. However, this can
   // cause problems on platforms that
   // use native views for frames (like Mac), so disable that behavior on those
   // platforms for now.
-  HTMLFrameOwnerElement* ownerElement = enclosingIFrameElement();
+  HTMLFrameOwnerElement* ownerElement = enclosingFrameElement();
   RenderObject* renderer = ownerElement ? ownerElement->renderer() : 0;
-  if (!renderer || !renderer->isRenderIFrame())
+  if (!renderer || !renderer->isRenderPart())
     return false;
 
-  if (!allowsIndependentlyCompositedIFrames(m_renderView->frameView()))
+  if (!allowsIndependentlyCompositedFrames(m_renderView->frameView()))
     return true;
 
-  // On Mac, only propagate compositing if the iframe is overlapped in the
-  // parent
+  // On Mac, only propagate compositing if the frame is overlapped in the parent
   // document, or the parent is already compositing, or the main frame is
   // scaled.
   Frame* frame = m_renderView->frameView()->frame();
@@ -1263,10 +1264,10 @@ bool RenderLayerCompositor::shouldPropagateCompositingToEnclosingIFrame()
   if (page->mainFrame()->pageScaleFactor() != 1)
     return true;
 
-  RenderIFrame* iframeRenderer = toRenderIFrame(renderer);
-  if (iframeRenderer->widget()) {
-    ASSERT(iframeRenderer->widget()->isFrameView());
-    FrameView* view = static_cast<FrameView*>(iframeRenderer->widget());
+  RenderPart* frameRenderer = toRenderPart(renderer);
+  if (frameRenderer->widget()) {
+    ASSERT(frameRenderer->widget()->isFrameView());
+    FrameView* view = static_cast<FrameView*>(frameRenderer->widget());
     if (view->isOverlappedIncludingAncestors() ||
         view->hasCompositingAncestor())
       return true;
@@ -1275,10 +1276,14 @@ bool RenderLayerCompositor::shouldPropagateCompositingToEnclosingIFrame()
   return false;
 }
 
-HTMLFrameOwnerElement* RenderLayerCompositor::enclosingIFrameElement() const {
+HTMLFrameOwnerElement* RenderLayerCompositor::enclosingFrameElement() const {
   if (HTMLFrameOwnerElement* ownerElement =
           m_renderView->document()->ownerElement())
-    return ownerElement->hasTagName(iframeTag) ? ownerElement : 0;
+    return (ownerElement->hasTagName(iframeTag) ||
+            ownerElement->hasTagName(frameTag) ||
+            ownerElement->hasTagName(objectTag))
+               ? ownerElement
+               : 0;
 
   return 0;
 }
@@ -1313,7 +1318,7 @@ bool RenderLayerCompositor::requiresCompositingLayer(
          requiresCompositingForVideo(renderer) ||
          requiresCompositingForCanvas(renderer) ||
          requiresCompositingForPlugin(renderer) ||
-         requiresCompositingForIFrame(renderer) ||
+         requiresCompositingForFrame(renderer) ||
          (canRender3DTransforms() &&
           renderer->style()->backfaceVisibility() ==
               BackfaceVisibilityHidden) ||
@@ -1464,31 +1469,31 @@ bool RenderLayerCompositor::requiresCompositingForPlugin(
   return contentBox.height() * contentBox.width() > 1;
 }
 
-bool RenderLayerCompositor::requiresCompositingForIFrame(
+bool RenderLayerCompositor::requiresCompositingForFrame(
     RenderObject* renderer) const {
-  if (!renderer->isRenderIFrame())
+  if (!renderer->isRenderPart())
     return false;
 
-  RenderIFrame* iframeRenderer = toRenderIFrame(renderer);
+  RenderPart* frameRenderer = toRenderPart(renderer);
 
-  if (!iframeRenderer->requiresAcceleratedCompositing())
+  if (!frameRenderer->requiresAcceleratedCompositing())
     return false;
 
   m_compositingDependsOnGeometry = true;
 
   RenderLayerCompositor* innerCompositor =
-      iframeContentsCompositor(iframeRenderer);
-  if (!innerCompositor->shouldPropagateCompositingToEnclosingIFrame())
+      frameContentsCompositor(frameRenderer);
+  if (!innerCompositor ||
+      !innerCompositor->shouldPropagateCompositingToEnclosingFrame())
     return false;
 
   // If we can't reliably know the size of the iframe yet, don't change
   // compositing state.
   if (renderer->needsLayout())
-    return iframeRenderer->hasLayer() &&
-           iframeRenderer->layer()->isComposited();
+    return frameRenderer->hasLayer() && frameRenderer->layer()->isComposited();
 
   // Don't go into compositing mode if height or width are zero.
-  IntRect contentBox = iframeRenderer->contentBoxRect();
+  IntRect contentBox = frameRenderer->contentBoxRect();
   return contentBox.height() * contentBox.width() > 0;
 }
 
@@ -1541,13 +1546,13 @@ bool RenderLayerCompositor::requiresScrollLayer(
               ->platformWidget()  // viewless (i.e. non-Mac, or Mac in WebKit2)
          ||
          attachment ==
-             RootLayerAttachedViaEnclosingIframe;  // a composited iframe on Mac
+             RootLayerAttachedViaEnclosingFrame;  // a composited frame on Mac
 }
 
 void RenderLayerCompositor::ensureRootPlatformLayer() {
   RootLayerAttachment expectedAttachment =
-      shouldPropagateCompositingToEnclosingIFrame()
-          ? RootLayerAttachedViaEnclosingIframe
+      shouldPropagateCompositingToEnclosingFrame()
+          ? RootLayerAttachedViaEnclosingFrame
           : RootLayerAttachedViaChromeClient;
   if (expectedAttachment == m_rootLayerAttachment)
     return;
@@ -1639,10 +1644,10 @@ void RenderLayerCompositor::attachRootPlatformLayer(
                                                         rootPlatformLayer());
       break;
     }
-    case RootLayerAttachedViaEnclosingIframe: {
+    case RootLayerAttachedViaEnclosingFrame: {
       // The layer will get hooked up via
       // RenderLayerBacking::updateGraphicsLayerConfiguration()
-      // for the iframe's renderer in the parent document.
+      // for the frame's renderer in the parent document.
       scheduleNeedsStyleRecalc(m_renderView->document()->ownerElement());
       break;
     }
@@ -1657,10 +1662,10 @@ void RenderLayerCompositor::detachRootPlatformLayer() {
     return;
 
   switch (m_rootLayerAttachment) {
-    case RootLayerAttachedViaEnclosingIframe: {
+    case RootLayerAttachedViaEnclosingFrame: {
       // The layer will get unhooked up via
       // RenderLayerBacking::updateGraphicsLayerConfiguration()
-      // for the iframe's renderer in the parent document.
+      // for the frame's renderer in the parent document.
       if (m_clipLayer)
         m_clipLayer->removeFromParent();
       else

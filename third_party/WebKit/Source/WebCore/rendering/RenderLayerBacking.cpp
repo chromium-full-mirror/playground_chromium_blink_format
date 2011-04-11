@@ -228,10 +228,10 @@ void RenderLayerBacking::updateCompositedBounds() {
 }
 
 void RenderLayerBacking::updateAfterWidgetResize() {
-  if (renderer()->isRenderIFrame()) {
+  if (renderer()->isRenderPart()) {
     if (RenderLayerCompositor* innerCompositor =
-            RenderLayerCompositor::iframeContentsCompositor(
-                toRenderIFrame(renderer())))
+            RenderLayerCompositor::frameContentsCompositor(
+                toRenderPart(renderer())))
       innerCompositor->frameViewDidChangeSize(contentsBox().location());
   }
 }
@@ -316,9 +316,9 @@ bool RenderLayerBacking::updateGraphicsLayerConfiguration() {
   }
 #endif
 
-  if (renderer->isRenderIFrame())
-    layerConfigChanged = RenderLayerCompositor::parentIFrameContentLayers(
-        toRenderIFrame(renderer));
+  if (renderer->isRenderPart())
+    layerConfigChanged =
+        RenderLayerCompositor::parentFrameContentLayers(toRenderPart(renderer));
 
   return layerConfigChanged;
 }
@@ -996,7 +996,7 @@ IntRect RenderLayerBacking::contentsBox() const {
 bool RenderLayerBacking::paintingGoesToWindow() const {
   if (m_owningLayer->isRootLayer())
     return compositor()->rootLayerAttachment() !=
-           RenderLayerCompositor::RootLayerAttachedViaEnclosingIframe;
+           RenderLayerCompositor::RootLayerAttachedViaEnclosingFrame;
 
   return false;
 }

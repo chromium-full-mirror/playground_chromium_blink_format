@@ -644,7 +644,7 @@ bool FrameView::hasCompositedContentIncludingDescendants() const {
       if (compositor->inCompositingMode())
         return true;
 
-      if (!RenderLayerCompositor::allowsIndependentlyCompositedIFrames(this))
+      if (!RenderLayerCompositor::allowsIndependentlyCompositedFrames(this))
         break;
     }
   }
@@ -1283,7 +1283,7 @@ void FrameView::setIsOverlapped(bool isOverlapped) {
       }
     }
 
-    if (RenderLayerCompositor::allowsIndependentlyCompositedIFrames(this)) {
+    if (RenderLayerCompositor::allowsIndependentlyCompositedFrames(this)) {
       // We also need to trigger reevaluation for this and all descendant
       // frames,
       // since a frame uses compositing if any ancestor is compositing.
