@@ -64,11 +64,9 @@ void JSXMLHttpRequest::markChildren(MarkStack& markStack) {
     markDOMObjectWrapper(markStack, *Heap::heap(this)->globalData(),
                          responseDocument);
 
-#if ENABLE(WEBGL) || ENABLE(BLOB)
   if (ArrayBuffer* responseArrayBuffer = m_impl->optionalResponseArrayBuffer())
     markDOMObjectWrapper(markStack, *Heap::heap(this)->globalData(),
                          responseArrayBuffer);
-#endif
 
 #if ENABLE(XHR_RESPONSE_BLOB)
   if (Blob* responseBlob = m_impl->optionalResponseBlob())
@@ -126,10 +124,8 @@ JSValue JSXMLHttpRequest::send(ExecState* exec) {
       impl()->send(toBlob(val), ec);
     else if (val.inherits(&JSDOMFormData::s_info))
       impl()->send(toDOMFormData(val), ec);
-#if ENABLE(WEBGL) || ENABLE(BLOB)
     else if (val.inherits(&JSArrayBuffer::s_info))
       impl()->send(toArrayBuffer(val), ec);
-#endif
     else
       impl()->send(ustringToString(val.toString(exec)), ec);
   }
@@ -188,9 +184,7 @@ JSValue JSXMLHttpRequest::response(ExecState* exec) const {
       return jsUndefined();
 #endif
 
-    case XMLHttpRequest::ResponseTypeArrayBuffer:
-#if ENABLE(WEBGL) || ENABLE(BLOB)
-    {
+    case XMLHttpRequest::ResponseTypeArrayBuffer: {
       ExceptionCode ec = 0;
       ArrayBuffer* arrayBuffer = impl()->responseArrayBuffer(ec);
       if (ec) {
@@ -199,9 +193,6 @@ JSValue JSXMLHttpRequest::response(ExecState* exec) const {
       }
       return toJS(exec, globalObject(), arrayBuffer);
     }
-#else
-      return jsUndefined();
-#endif
   }
 
   return jsUndefined();
