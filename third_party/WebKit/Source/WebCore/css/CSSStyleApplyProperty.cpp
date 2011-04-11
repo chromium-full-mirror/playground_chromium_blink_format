@@ -43,9 +43,9 @@ namespace WebCore {
 
 class ApplyPropertyNull : public ApplyPropertyBase {
  public:
-  virtual void inherit(CSSStyleSelector*) const {}
-  virtual void initial(CSSStyleSelector*) const {}
-  virtual void value(CSSStyleSelector*, CSSValue*) const {}
+  virtual void applyInheritValue(CSSStyleSelector*) const {}
+  virtual void applyInitialValue(CSSStyleSelector*) const {}
+  virtual void applyValue(CSSStyleSelector*, CSSValue*) const {}
 };
 
 template <typename T>
@@ -56,15 +56,15 @@ class ApplyPropertyDefault : public ApplyPropertyBase {
                        T (*initial)())
       : m_getter(getter), m_setter(setter), m_initial(initial) {}
 
-  virtual void inherit(CSSStyleSelector* selector) const {
+  virtual void applyInheritValue(CSSStyleSelector* selector) const {
     (selector->style()->*m_setter)((selector->parentStyle()->*m_getter)());
   }
 
-  virtual void initial(CSSStyleSelector* selector) const {
+  virtual void applyInitialValue(CSSStyleSelector* selector) const {
     (selector->style()->*m_setter)((*m_initial)());
   }
 
-  virtual void value(CSSStyleSelector* selector, CSSValue* value) const {
+  virtual void applyValue(CSSStyleSelector* selector, CSSValue* value) const {
     if (value->isPrimitiveValue())
       (selector->style()->*m_setter)(*(static_cast<CSSPrimitiveValue*>(value)));
   }
@@ -82,7 +82,7 @@ class ApplyPropertyColorBase : public ApplyPropertyBase {
                          const Color& (RenderStyle::*defaultValue)() const,
                          void (RenderStyle::*setter)(const Color&))
       : m_getter(getter), m_defaultValue(defaultValue), m_setter(setter) {}
-  virtual void inherit(CSSStyleSelector* selector) const {
+  virtual void applyInheritValue(CSSStyleSelector* selector) const {
     const Color& color = (selector->parentStyle()->*m_getter)();
     if (m_defaultValue && !color.isValid())
       (selector->style()->*m_setter)(
@@ -90,11 +90,11 @@ class ApplyPropertyColorBase : public ApplyPropertyBase {
     else
       (selector->style()->*m_setter)(color);
   }
-  virtual void initial(CSSStyleSelector* selector) const {
+  virtual void applyInitialValue(CSSStyleSelector* selector) const {
     Color color;
     (selector->style()->*m_setter)(color);
   }
-  virtual void value(CSSStyleSelector* selector, CSSValue* value) const {
+  virtual void applyValue(CSSStyleSelector* selector, CSSValue* value) const {
     if (value->isPrimitiveValue())
       (selector->style()->*m_setter)(selector->getColorFromPrimitiveValue(
           static_cast<CSSPrimitiveValue*>(value)));
@@ -114,19 +114,19 @@ class ApplyPropertyColor : public ApplyPropertyColorBase {
       : ApplyPropertyColorBase(getter, 0, setter),
         m_initialValue(initialValue) {}
 
-  virtual void initial(CSSStyleSelector* selector) const {
+  virtual void applyInitialValue(CSSStyleSelector* selector) const {
     (selector->style()->*m_setter)(m_initialValue());
   }
 
-  virtual void value(CSSStyleSelector* selector, CSSValue* value) const {
+  virtual void applyValue(CSSStyleSelector* selector, CSSValue* value) const {
     if (!value->isPrimitiveValue())
       return;
 
     if ((static_cast<CSSPrimitiveValue*>(value))->getIdent() ==
         CSSValueCurrentcolor)
-      inherit(selector);
+      applyInheritValue(selector);
     else
-      ApplyPropertyColorBase::value(selector, value);
+      ApplyPropertyColorBase::applyValue(selector, value);
   }
 
  protected:
@@ -141,8 +141,8 @@ class ApplyPropertyDirection : public ApplyPropertyDefault<TextDirection> {
                          TextDirection (*initial)())
       : ApplyPropertyDefault<TextDirection>(getter, setter, initial) {}
 
-  virtual void value(CSSStyleSelector* selector, CSSValue* value) const {
-    ApplyPropertyDefault<TextDirection>::value(selector, value);
+  virtual void applyValue(CSSStyleSelector* selector, CSSValue* value) const {
+    ApplyPropertyDefault<TextDirection>::applyValue(selector, value);
     Element* element = selector->element();
     if (element &&
         selector->element() == element->document()->documentElement())
@@ -176,7 +176,7 @@ class ApplyPropertyFillLayer : public ApplyPropertyBase {
         m_initial(initial),
         m_mapFill(mapFill) {}
 
-  virtual void inherit(CSSStyleSelector* selector) const {
+  virtual void applyInheritValue(CSSStyleSelector* selector) const {
     FillLayer* currChild = (selector->style()->*m_accessLayers)();
     FillLayer* prevChild = 0;
     const FillLayer* currParent = (selector->parentStyle()->*m_layers)();
@@ -199,7 +199,7 @@ class ApplyPropertyFillLayer : public ApplyPropertyBase {
     }
   }
 
-  virtual void initial(CSSStyleSelector* selector) const {
+  virtual void applyInitialValue(CSSStyleSelector* selector) const {
     FillLayer* currChild = (selector->style()->*m_accessLayers)();
     (currChild->*m_set)((*m_initial)(m_fillLayerType));
     for (currChild = currChild->next(); currChild;
@@ -207,7 +207,7 @@ class ApplyPropertyFillLayer : public ApplyPropertyBase {
       (currChild->*m_clear)();
   }
 
-  virtual void value(CSSStyleSelector* selector, CSSValue* value) const {
+  virtual void applyValue(CSSStyleSelector* selector, CSSValue* value) const {
     FillLayer* currChild = (selector->style()->*m_accessLayers)();
     FillLayer* prevChild = 0;
     if (value->isValueList()) {
