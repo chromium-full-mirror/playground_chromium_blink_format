@@ -156,7 +156,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   static PassRefPtr<WebPageProxy> create(PageClient*,
                                          PassRefPtr<WebProcessProxy>,
-                                         WebContext*,
                                          WebPageGroup*,
                                          uint64_t pageID);
   virtual ~WebPageProxy();
@@ -490,7 +489,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void registerEditCommand(PassRefPtr<WebEditCommandProxy>, UndoOrRedo);
 
   WebProcessProxy* process() const;
-  WebContext* context() const { return m_context.get(); }
 
   WebPageGroup* pageGroup() const { return m_pageGroup.get(); }
 
@@ -582,7 +580,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
  private:
   WebPageProxy(PageClient*,
                PassRefPtr<WebProcessProxy>,
-               WebContext*,
                WebPageGroup*,
                uint64_t pageID);
 
@@ -940,7 +937,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   OwnPtr<DrawingAreaProxy> m_drawingArea;
   RefPtr<WebProcessProxy> m_process;
-  RefPtr<WebContext> m_context;
   RefPtr<WebPageGroup> m_pageGroup;
   RefPtr<WebFrameProxy> m_mainFrame;
   RefPtr<WebFrameProxy> m_focusedFrame;

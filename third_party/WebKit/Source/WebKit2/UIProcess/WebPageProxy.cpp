@@ -104,21 +104,17 @@ static WTF::RefCountedLeakCounter webPageProxyCounter("WebPageProxy");
 PassRefPtr<WebPageProxy> WebPageProxy::create(
     PageClient* pageClient,
     PassRefPtr<WebProcessProxy> process,
-    WebContext* context,
     WebPageGroup* pageGroup,
     uint64_t pageID) {
-  return adoptRef(
-      new WebPageProxy(pageClient, process, context, pageGroup, pageID));
+  return adoptRef(new WebPageProxy(pageClient, process, pageGroup, pageID));
 }
 
 WebPageProxy::WebPageProxy(PageClient* pageClient,
                            PassRefPtr<WebProcessProxy> process,
-                           WebContext* context,
                            WebPageGroup* pageGroup,
                            uint64_t pageID)
     : m_pageClient(pageClient),
       m_process(process),
-      m_context(context),
       m_pageGroup(pageGroup),
       m_mainFrame(0),
       m_userAgent(standardUserAgent()),
@@ -189,7 +185,7 @@ WebPageProxy::~WebPageProxy() {
 }
 
 WebProcessProxy* WebPageProxy::process() const {
-  return m_context->process();
+  return m_process.get();
 }
 
 bool WebPageProxy::isValid() {
@@ -253,7 +249,7 @@ void WebPageProxy::reattachToWebProcess() {
 
   m_isValid = true;
 
-  m_process = context()->relaunchProcessIfNecessary();
+  m_process = m_process->context()->relaunchProcessIfNecessary();
   process()->addExistingWebPage(this, m_pageID);
 
   initializeWebPage();
@@ -548,7 +544,7 @@ bool WebPageProxy::canShowMIMEType(const String& mimeType) const {
 
   String newMimeType = mimeType;
   PluginInfoStore::Plugin plugin =
-      context()->pluginInfoStore()->findPlugin(newMimeType, KURL());
+      m_process->context()->pluginInfoStore()->findPlugin(newMimeType, KURL());
   if (!plugin.path.isNull())
     return true;
 
@@ -971,7 +967,7 @@ void WebPageProxy::receivedPolicyDecision(PolicyAction action,
   uint64_t downloadID = 0;
   if (action == PolicyDownload) {
     // Create a download proxy.
-    downloadID = context()->createDownloadProxy();
+    downloadID = m_process->context()->createDownloadProxy();
   }
 
   // If we received a policy decision while in decidePolicyForMIMEType the
@@ -1556,7 +1552,7 @@ void WebPageProxy::didStartProvisionalLoadForFrame(
   clearPendingAPIRequestURL();
 
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1574,7 +1570,7 @@ void WebPageProxy::didReceiveServerRedirectForProvisionalLoadForFrame(
     const String& url,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1592,7 +1588,7 @@ void WebPageProxy::didFailProvisionalLoadForFrame(
     const ResourceError& error,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1625,7 +1621,7 @@ void WebPageProxy::didCommitLoadForFrame(
     const PlatformCertificateInfo& certificateInfo,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1652,7 +1648,7 @@ void WebPageProxy::didFinishDocumentLoadForFrame(
     uint64_t frameID,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1665,7 +1661,7 @@ void WebPageProxy::didFinishDocumentLoadForFrame(
 void WebPageProxy::didFinishLoadForFrame(uint64_t frameID,
                                          CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1681,7 +1677,7 @@ void WebPageProxy::didFailLoadForFrame(uint64_t frameID,
                                        const ResourceError& error,
                                        CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1702,7 +1698,7 @@ void WebPageProxy::didSameDocumentNavigationForFrame(
     const String& url,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1722,7 +1718,7 @@ void WebPageProxy::didReceiveTitleForFrame(
     const String& title,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1737,7 +1733,7 @@ void WebPageProxy::didReceiveTitleForFrame(
 void WebPageProxy::didFirstLayoutForFrame(uint64_t frameID,
                                           CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1751,7 +1747,7 @@ void WebPageProxy::didFirstVisuallyNonEmptyLayoutForFrame(
     uint64_t frameID,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1766,7 +1762,7 @@ void WebPageProxy::didRemoveFrameFromHierarchy(
     uint64_t frameID,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1782,7 +1778,7 @@ void WebPageProxy::didDisplayInsecureContentForFrame(
     uint64_t frameID,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1796,7 +1792,7 @@ void WebPageProxy::didRunInsecureContentForFrame(
     uint64_t frameID,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1828,7 +1824,7 @@ void WebPageProxy::decidePolicyForNavigationAction(
     uint64_t& policyAction,
     uint64_t& downloadID) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1879,7 +1875,7 @@ void WebPageProxy::decidePolicyForNewWindowAction(
     uint64_t listenerID,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1910,7 +1906,7 @@ void WebPageProxy::decidePolicyForResponse(uint64_t frameID,
                                            uint64_t& policyAction,
                                            uint64_t& downloadID) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1945,7 +1941,7 @@ void WebPageProxy::unableToImplementPolicy(
     const WebCore::ResourceError& error,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -1963,7 +1959,7 @@ void WebPageProxy::willSubmitForm(uint64_t frameID,
                                   uint64_t listenerID,
                                   CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -2118,7 +2114,7 @@ void WebPageProxy::mouseDidMoveOverElement(
     uint32_t opaqueModifiers,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -2422,7 +2418,7 @@ void WebPageProxy::showContextMenu(
     const Vector<WebContextMenuItemData>& proposedItems,
     CoreIPC::ArgumentDecoder* arguments) {
   RefPtr<APIObject> userData;
-  WebContextUserMessageDecoder messageDecoder(userData, context());
+  WebContextUserMessageDecoder messageDecoder(userData, m_process->context());
   if (!arguments->decode(messageDecoder))
     return;
 
@@ -2497,12 +2493,12 @@ void WebPageProxy::contextMenuItemSelected(const WebContextMenuItemData& item) {
   }
 #endif
   if (item.action() == ContextMenuItemTagDownloadImageToDisk) {
-    m_context->download(
+    m_process->context()->download(
         this, KURL(KURL(), m_activeContextMenuState.absoluteImageURLString));
     return;
   }
   if (item.action() == ContextMenuItemTagDownloadLinkToDisk) {
-    m_context->download(
+    m_process->context()->download(
         this, KURL(KURL(), m_activeContextMenuState.absoluteLinkURLString));
     return;
   }
