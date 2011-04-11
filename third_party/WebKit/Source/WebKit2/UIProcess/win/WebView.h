@@ -250,6 +250,10 @@ class WebView : public APIObject,
 
   virtual HWND nativeWindow();
 
+  virtual void setGestureReachedScrollingLimit(bool limitReached) {
+    m_gestureReachedScrollingLimit = limitReached;
+  }
+
   // WebCore::WindowMessageListener
   virtual void windowReceivedMessage(HWND, UINT message, WPARAM, LPARAM);
 
@@ -293,6 +297,8 @@ class WebView : public APIObject,
   int m_lastPanY;
 
   int m_overPanY;
+
+  bool m_gestureReachedScrollingLimit;
 };
 
 }  // namespace WebKit

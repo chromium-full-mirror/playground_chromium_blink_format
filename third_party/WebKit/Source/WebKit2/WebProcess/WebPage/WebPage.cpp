@@ -174,7 +174,12 @@ WebPage::WebPage(uint64_t pageID, const WebPageCreationParameters& parameters)
       m_isRunningModal(false),
       m_userSpaceScaleFactor(parameters.userSpaceScaleFactor),
       m_cachedMainFrameIsPinnedToLeftSide(false),
-      m_cachedMainFrameIsPinnedToRightSide(false) {
+      m_cachedMainFrameIsPinnedToRightSide(false)
+#if PLATFORM(WIN)
+      ,
+      m_gestureReachedScrollingLimit(false)
+#endif
+{
   ASSERT(m_pageID);
 
   Page::PageClients pageClients;

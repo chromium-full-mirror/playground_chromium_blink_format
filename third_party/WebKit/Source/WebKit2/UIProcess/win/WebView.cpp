@@ -330,7 +330,8 @@ WebView::WebView(RECT rect,
       m_findIndicatorCallbackContext(0),
       m_lastPanX(0),
       m_lastPanY(0),
-      m_overPanY(0) {
+      m_overPanY(0),
+      m_gestureReachedScrollingLimit(false) {
   registerWebViewWindowClass();
 
   m_window = ::CreateWindowExW(
@@ -664,11 +665,12 @@ LRESULT WebView::onGesture(HWND hWnd,
       // Calculate the overpan for window bounce.
       m_overPanY -= deltaY;
 
-      bool shouldBounceWindow =
-          m_page->gestureDidScroll(IntSize(deltaX, deltaY));
+      if (deltaX || deltaY)
+        m_page->gestureDidScroll(IntSize(deltaX, deltaY));
 
       if (gi.dwFlags & GF_BEGIN) {
         BeginPanningFeedbackPtr()(m_window);
+        m_gestureReachedScrollingLimit = false;
         m_overPanY = 0;
       } else if (gi.dwFlags & GF_END) {
         EndPanningFeedbackPtr()(m_window, true);
@@ -679,7 +681,7 @@ LRESULT WebView::onGesture(HWND hWnd,
       // FIXME: Window Bounce doesn't undo until user releases their finger -
       // <http://webkit.org/b/58069>.
 
-      if (shouldBounceWindow)
+      if (m_gestureReachedScrollingLimit)
         UpdatePanningFeedbackPtr()(m_window, 0, m_overPanY,
                                    gi.dwFlags & GF_INERTIA);
 

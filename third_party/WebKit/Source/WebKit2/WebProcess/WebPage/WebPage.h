@@ -407,8 +407,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void getSelectedText(WTF::String&);
 
   void gestureWillBegin(const WebCore::IntPoint&, bool& canBeginPanning);
-  void gestureDidScroll(const WebCore::IntSize&,
-                        bool& atBeginningOrEndOfDocument);
+  void gestureDidScroll(const WebCore::IntSize&);
   void gestureDidEnd();
 #endif
 
@@ -782,6 +781,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   bool m_cachedMainFrameIsPinnedToLeftSide;
   bool m_cachedMainFrameIsPinnedToRightSide;
+
+#if PLATFORM(WIN)
+  bool m_gestureReachedScrollingLimit;
+#endif
 };
 
 }  // namespace WebKit
