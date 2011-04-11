@@ -212,9 +212,6 @@ class QWEBKIT_EXPORT QWebFrame : public QObject {
   void print(QPrinter* printer) const;
 #endif
 
- private Q_SLOTS:
-  void orientationChanged();
-
  Q_SIGNALS:
   void javaScriptWindowObjectCleared();
 
@@ -244,6 +241,7 @@ class QWEBKIT_EXPORT QWebFrame : public QObject {
   friend class WebCore::ChromeClientQt;
   friend class WebCore::PlatformLayerProxyQt;
   QWebFramePrivate* d;
+  Q_PRIVATE_SLOT(d, void _q_orientationChanged())
 };
 
 #endif
