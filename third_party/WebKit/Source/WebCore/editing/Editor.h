@@ -243,7 +243,8 @@ class Editor {
   bool isSpellCheckingEnabledFor(Node*) const;
   void markMisspellingsAfterTypingToWord(
       const VisiblePosition& wordStart,
-      const VisibleSelection& selectionAfterTyping);
+      const VisibleSelection& selectionAfterTyping,
+      bool doReplacement);
   void markMisspellings(const VisibleSelection&,
                         RefPtr<Range>& firstMisspellingRange);
   void markBadGrammar(const VisibleSelection&);
