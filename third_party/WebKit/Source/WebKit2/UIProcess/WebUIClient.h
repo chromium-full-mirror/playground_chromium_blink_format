@@ -59,6 +59,9 @@ class WebUIClient : public APIClient<WKPageUIClient> {
   void showPage(WebPageProxy*);
   void close(WebPageProxy*);
 
+  void focus(WebPageProxy*);
+  void unfocus(WebPageProxy*);
+
   void runJavaScriptAlert(WebPageProxy*, const String&, WebFrameProxy*);
   bool runJavaScriptConfirm(WebPageProxy*, const String&, WebFrameProxy*);
   String runJavaScriptPrompt(WebPageProxy*,

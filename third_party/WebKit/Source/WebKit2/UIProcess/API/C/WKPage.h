@@ -312,6 +312,8 @@ typedef WKStringRef (*WKPageRunJavaScriptPromptCallback)(
     WKStringRef defaultValue,
     WKFrameRef frame,
     const void* clientInfo);
+typedef void (*WKPageFocusCallback)(WKPageRef page, const void* clientInfo);
+typedef void (*WKPageUnfocusCallback)(WKPageRef page, const void* clientInfo);
 typedef void (*WKPageSetStatusTextCallback)(WKPageRef page,
                                             WKStringRef text,
                                             const void* clientInfo);
@@ -416,6 +418,8 @@ struct WKPageUIClient {
   WKPageCreateNewPageCallback createNewPage;
   WKPageCallback showPage;
   WKPageCallback close;
+  WKPageFocusCallback focus;
+  WKPageUnfocusCallback unfocus;
   WKPageRunJavaScriptAlertCallback runJavaScriptAlert;
   WKPageRunJavaScriptConfirmCallback runJavaScriptConfirm;
   WKPageRunJavaScriptPromptCallback runJavaScriptPrompt;

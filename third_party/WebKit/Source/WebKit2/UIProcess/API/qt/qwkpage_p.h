@@ -73,7 +73,6 @@ class QWKPagePrivate : WebKit::PageClient {
   virtual void setCursor(const WebCore::Cursor&);
   virtual void setViewportArguments(const WebCore::ViewportArguments&);
   virtual void takeFocus(bool direction);
-  virtual void setFocus(bool focused) {}
   virtual void toolTipChanged(const WTF::String&, const WTF::String&);
   virtual void registerEditCommand(PassRefPtr<WebKit::WebEditCommandProxy>,
                                    WebKit::WebPageProxy::UndoOrRedo);
