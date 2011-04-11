@@ -2155,6 +2155,7 @@ void Editor::markMisspellingsAfterTypingToWord(
 
 #else
   UNUSED_PARAM(selectionAfterTyping);
+  UNUSED_PARAM(doReplacement);
 
   if (!isContinuousSpellCheckingEnabled())
     return;
