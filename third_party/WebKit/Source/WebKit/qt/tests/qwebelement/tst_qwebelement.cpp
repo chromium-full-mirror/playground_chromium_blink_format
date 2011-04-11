@@ -472,7 +472,7 @@ void tst_QWebElement::style() {
 
   p.setStyleProperty("color", "blue");
   QCOMPARE(p.styleProperty("color", QWebElement::InlineStyle),
-           QLatin1String("green"));
+           QLatin1String("blue"));
   QCOMPARE(p.styleProperty("color", QWebElement::CascadedStyle),
            QLatin1String("green"));
 
