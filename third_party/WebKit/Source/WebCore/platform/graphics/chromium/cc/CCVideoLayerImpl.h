@@ -49,7 +49,7 @@ class CCVideoLayerImpl : public CCLayerImpl {
   typedef ProgramBinding<VertexShaderPosTexYUVStretch, FragmentShaderYUVVideo>
       YUVProgram;
 
-  virtual void draw();
+  virtual void draw(const IntRect&);
 
   virtual void dumpLayerProperties(TextStream&, int indent) const;
 
