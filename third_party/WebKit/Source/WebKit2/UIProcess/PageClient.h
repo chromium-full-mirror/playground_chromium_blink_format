@@ -180,6 +180,13 @@ class PageClient {
 
   virtual void flashBackingStoreUpdates(
       const Vector<WebCore::IntRect>& updateRects) = 0;
+  virtual void findStringInCustomRepresentation(const String&,
+                                                FindOptions,
+                                                unsigned maxMatchCount) = 0;
+  virtual void countStringMatchesInCustomRepresentation(
+      const String&,
+      FindOptions,
+      unsigned maxMatchCount) = 0;
 
   virtual float userSpaceScaleFactor() const = 0;
 };

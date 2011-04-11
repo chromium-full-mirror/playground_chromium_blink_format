@@ -396,6 +396,14 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void findString(const String&, FindOptions, unsigned maxMatchCount);
   void hideFindUI();
   void countStringMatches(const String&, FindOptions, unsigned maxMatchCount);
+  void didCountStringMatches(const String&, uint32_t matchCount);
+  void setFindIndicator(
+      const WebCore::FloatRect& selectionRectInWindowCoordinates,
+      const Vector<WebCore::FloatRect>& textRectsInSelectionRectCoordinates,
+      const ShareableBitmap::Handle& contentImageHandle,
+      bool fadeOut);
+  void didFindString(const String&, uint32_t matchCount);
+  void didFailToFindString(const String&);
 
   void getContentsAsString(PassRefPtr<StringCallback>);
   void getMainResourceDataOfFrame(WebFrameProxy*, PassRefPtr<DataCallback>);
@@ -788,16 +796,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 #if PLATFORM(GTK)
   void getEditorCommandsForKeyEvent(Vector<String>&);
 #endif
-
-  // Find.
-  void didCountStringMatches(const String&, uint32_t matchCount);
-  void setFindIndicator(
-      const WebCore::FloatRect& selectionRectInWindowCoordinates,
-      const Vector<WebCore::FloatRect>& textRectsInSelectionRectCoordinates,
-      const ShareableBitmap::Handle& contentImageHandle,
-      bool fadeOut);
-  void didFindString(const String&, uint32_t matchCount);
-  void didFailToFindString(const String&);
 
   // Popup Menu.
   void showPopupMenu(const WebCore::IntRect& rect,
