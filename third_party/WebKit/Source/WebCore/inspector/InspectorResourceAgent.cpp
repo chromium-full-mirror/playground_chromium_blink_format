@@ -224,10 +224,10 @@ static PassRefPtr<InspectorObject> buildObjectForResourceRequest(
 
 static PassRefPtr<InspectorObject> buildObjectForResourceResponse(
     const ResourceResponse& response) {
-  RefPtr<InspectorObject> responseObject = InspectorObject::create();
   if (response.isNull())
-    return responseObject;
+    return 0;
 
+  RefPtr<InspectorObject> responseObject = InspectorObject::create();
   responseObject->setNumber("status",
                             response.resourceLoadInfo()
                                 ? response.resourceLoadInfo()->httpStatusCode
@@ -290,8 +290,10 @@ static PassRefPtr<InspectorObject> buildObjectForCachedResource(
   resourceObject->setString("url", cachedResource.url());
   resourceObject->setString("type", cachedResourceTypeString(cachedResource));
   resourceObject->setNumber("bodySize", cachedResource.encodedSize());
-  resourceObject->setObject(
-      "response", buildObjectForResourceResponse(cachedResource.response()));
+  RefPtr<InspectorObject> resourceResponse =
+      buildObjectForResourceResponse(cachedResource.response());
+  if (resourceResponse)
+    resourceObject->setObject("response", resourceResponse);
   return resourceObject;
 }
 
