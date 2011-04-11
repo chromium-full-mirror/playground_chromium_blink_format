@@ -193,6 +193,9 @@ class RenderThemeGtk : public RenderTheme {
   void initMediaColors();
   void initMediaButtons();
   void adjustMediaSliderThumbSize(RenderObject*) const;
+  virtual bool hasOwnDisabledStateHandlingFor(ControlPart) const {
+    return true;
+  }
   virtual bool paintMediaFullscreenButton(RenderObject*,
                                           const PaintInfo&,
                                           const IntRect&);
