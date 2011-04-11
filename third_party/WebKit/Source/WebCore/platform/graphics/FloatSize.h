@@ -139,6 +139,11 @@ inline IntSize roundedIntSize(const FloatSize& p) {
                  static_cast<int>(roundf(p.height())));
 }
 
+inline IntSize expandedIntSize(const FloatSize& p) {
+  return IntSize(clampToInteger(ceilf(p.width())),
+                 clampToInteger(ceilf(p.height())));
+}
+
 }  // namespace WebCore
 
 #endif  // FloatSize_h
