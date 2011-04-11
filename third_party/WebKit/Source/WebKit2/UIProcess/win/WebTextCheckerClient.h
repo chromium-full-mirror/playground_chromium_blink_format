@@ -34,6 +34,8 @@
 
 namespace WebKit {
 
+class WebPageProxy;
+
 class WebTextCheckerClient : public APIClient<WKTextCheckerClient> {
  public:
   bool continuousSpellCheckingAllowed();
@@ -41,7 +43,7 @@ class WebTextCheckerClient : public APIClient<WKTextCheckerClient> {
   void setContinuousSpellCheckingEnabled(bool);
   bool grammarCheckingEnabled();
   void setGrammarCheckingEnabled(bool);
-  uint64_t uniqueSpellDocumentTag();
+  uint64_t uniqueSpellDocumentTag(WebPageProxy*);
   void closeSpellDocumentWithTag(uint64_t);
   void checkSpellingOfString(uint64_t tag,
                              const String& text,
@@ -54,6 +56,11 @@ class WebTextCheckerClient : public APIClient<WKTextCheckerClient> {
                             int32_t& badGrammarLength);
   bool spellingUIIsShowing();
   void toggleSpellingUIIsShowing();
+  void updateSpellingUIWithMisspelledWord(uint64_t tag,
+                                          const String& misspelledWord);
+  void updateSpellingUIWithGrammarString(uint64_t tag,
+                                         const String& badGrammarPhrase,
+                                         const WebCore::GrammarDetail&);
 };
 
 }  // namespace WebKit

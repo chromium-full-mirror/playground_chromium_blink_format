@@ -82,8 +82,8 @@ void TextChecker::grammarCheckingEnabledStateChanged(bool enabled) {
   textCheckerState.isGrammarCheckingEnabled = enabled;
 }
 
-int64_t TextChecker::uniqueSpellDocumentTag() {
-  return WebTextChecker::shared()->client().uniqueSpellDocumentTag();
+int64_t TextChecker::uniqueSpellDocumentTag(WebPageProxy* page) {
+  return WebTextChecker::shared()->client().uniqueSpellDocumentTag(page);
 }
 
 void TextChecker::closeSpellDocumentWithTag(int64_t tag) {
@@ -121,14 +121,18 @@ void TextChecker::toggleSpellingUIIsShowing() {
 }
 
 void TextChecker::updateSpellingUIWithMisspelledWord(
+    int64_t spellDocumentTag,
     const String& misspelledWord) {
-  notImplemented();
+  WebTextChecker::shared()->client().updateSpellingUIWithMisspelledWord(
+      spellDocumentTag, misspelledWord);
 }
 
 void TextChecker::updateSpellingUIWithGrammarString(
+    int64_t spellDocumentTag,
     const String& badGrammarPhrase,
     const GrammarDetail& grammarDetail) {
-  notImplemented();
+  WebTextChecker::shared()->client().updateSpellingUIWithGrammarString(
+      spellDocumentTag, badGrammarPhrase, grammarDetail);
 }
 
 void TextChecker::getGuessesForWord(int64_t spellDocumentTag,

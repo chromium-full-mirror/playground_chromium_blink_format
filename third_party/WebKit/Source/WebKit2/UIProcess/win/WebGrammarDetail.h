@@ -42,6 +42,14 @@ class WebGrammarDetail : public APIObject {
                                              int length,
                                              ImmutableArray* guesses,
                                              const String& userDescription);
+  static PassRefPtr<WebGrammarDetail> create(const WebCore::GrammarDetail&);
+
+  int location() const { return m_grammarDetail.location; }
+  int length() const { return m_grammarDetail.length; }
+  PassRefPtr<ImmutableArray> guesses() const;
+  const String& userDescription() const {
+    return m_grammarDetail.userDescription;
+  }
 
   const WebCore::GrammarDetail& grammarDetail() { return m_grammarDetail; }
 
@@ -50,6 +58,7 @@ class WebGrammarDetail : public APIObject {
                    int length,
                    ImmutableArray* guesses,
                    const String& userDescription);
+  WebGrammarDetail(const WebCore::GrammarDetail&);
 
   virtual Type type() const { return APIType; }
 

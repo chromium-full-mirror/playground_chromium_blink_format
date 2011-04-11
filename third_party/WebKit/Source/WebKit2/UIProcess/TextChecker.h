@@ -31,6 +31,7 @@
 
 namespace WebKit {
 
+class WebPageProxy;
 struct TextCheckerState;
 
 class TextChecker {
@@ -58,7 +59,7 @@ class TextChecker {
   static void grammarCheckingEnabledStateChanged(bool);
 #endif
 
-  static int64_t uniqueSpellDocumentTag();
+  static int64_t uniqueSpellDocumentTag(WebPageProxy*);
   static void closeSpellDocumentWithTag(int64_t);
 #if USE(UNIFIED_TEXT_CHECKING)
   static Vector<WebCore::TextCheckingResult> checkTextOfParagraph(
@@ -80,8 +81,10 @@ class TextChecker {
                                    int32_t& badGrammarLength);
   static bool spellingUIIsShowing();
   static void toggleSpellingUIIsShowing();
-  static void updateSpellingUIWithMisspelledWord(const String& misspelledWord);
-  static void updateSpellingUIWithGrammarString(const String& badGrammarPhrase,
+  static void updateSpellingUIWithMisspelledWord(int64_t spellDocumentTag,
+                                                 const String& misspelledWord);
+  static void updateSpellingUIWithGrammarString(int64_t spellDocumentTag,
+                                                const String& badGrammarPhrase,
                                                 const WebCore::GrammarDetail&);
   static void getGuessesForWord(int64_t spellDocumentTag,
                                 const String& word,
