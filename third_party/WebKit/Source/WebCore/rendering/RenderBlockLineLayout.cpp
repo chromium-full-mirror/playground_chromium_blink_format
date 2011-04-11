@@ -1310,10 +1310,13 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
         VerticalPositionCache verticalPositionCache;
         trailingFloatsLineBox->alignBoxesInBlockDirection(
             logicalHeight(), textBoxDataMap, verticalPositionCache);
-        IntRect logicalLayoutOverflow(0, logicalHeight(), 1,
-                                      bottomLayoutOverflow);
-        IntRect logicalVisualOverflow(0, logicalHeight(), 1,
-                                      bottomVisualOverflow);
+        int blockLogicalHeight = logicalHeight();
+        IntRect logicalLayoutOverflow(
+            0, blockLogicalHeight, 1,
+            bottomLayoutOverflow - blockLogicalHeight);
+        IntRect logicalVisualOverflow(
+            0, blockLogicalHeight, 1,
+            bottomVisualOverflow - blockLogicalHeight);
         trailingFloatsLineBox->setOverflowFromLogicalRects(
             logicalLayoutOverflow, logicalVisualOverflow,
             trailingFloatsLineBox->lineTop(),
