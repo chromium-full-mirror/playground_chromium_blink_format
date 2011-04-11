@@ -199,8 +199,7 @@ void CanvasRenderingContext2D::reset() {
 }
 
 CanvasRenderingContext2D::State::State()
-    : FontSelectorClient(),
-      m_strokeStyle(CanvasStyle::createFromRGBA(Color::black)),
+    : m_strokeStyle(CanvasStyle::createFromRGBA(Color::black)),
       m_fillStyle(CanvasStyle::createFromRGBA(Color::black)),
       m_lineWidth(1),
       m_lineCap(ButtCap),
@@ -216,7 +215,8 @@ CanvasRenderingContext2D::State::State()
       m_unparsedFont(defaultFont),
       m_realizedFont(false) {}
 
-CanvasRenderingContext2D::State::State(const State& other) {
+CanvasRenderingContext2D::State::State(const State& other)
+    : FontSelectorClient() {
   m_unparsedStrokeColor = other.m_unparsedStrokeColor;
   m_unparsedFillColor = other.m_unparsedFillColor;
   m_strokeStyle = other.m_strokeStyle;
