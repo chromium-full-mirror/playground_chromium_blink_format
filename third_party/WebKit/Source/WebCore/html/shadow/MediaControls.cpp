@@ -81,7 +81,6 @@ PassRefPtr<MediaControls> MediaControls::create(
   RefPtr<MediaControlPanelElement> panel =
       MediaControlPanelElement::create(mediaElement);
 
-  // FIXME: WHAT TO DO WITH ec??!?!?!?!
   ExceptionCode ec;
 
   RefPtr<MediaControlRewindButtonElement> rewindButton =
