@@ -1066,8 +1066,8 @@ void FrameLoaderClientQt::dispatchDidReceiveResponse(
 
   if (dumpResourceResponseMIMETypes) {
     printf("%s has MIME type %s\n",
-           qPrintable(response.url().lastPathComponent()),
-           qPrintable(response.mimeType()));
+           qPrintable(QString(response.url().lastPathComponent())),
+           qPrintable(QString(response.mimeType())));
   }
 }
 
