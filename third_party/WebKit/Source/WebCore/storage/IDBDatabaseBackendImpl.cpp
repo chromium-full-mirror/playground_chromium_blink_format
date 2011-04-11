@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -122,8 +122,8 @@ IDBDatabaseBackendImpl::createObjectStore(
   }
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore =
-      IDBObjectStoreBackendImpl::create(m_backingStore.get(), name, keyPath,
-                                        autoIncrement);
+      IDBObjectStoreBackendImpl::create(m_backingStore.get(), m_id, name,
+                                        keyPath, autoIncrement);
   ASSERT(objectStore->name() == name);
 
   RefPtr<IDBDatabaseBackendImpl> database = this;
@@ -149,8 +149,8 @@ void IDBDatabaseBackendImpl::createObjectStoreInternal(
   int64_t objectStoreId;
 
   if (!database->m_backingStore->createObjectStore(
-          objectStore->name(), objectStore->keyPath(),
-          objectStore->autoIncrement(), database->id(), objectStoreId)) {
+          database->id(), objectStore->name(), objectStore->keyPath(),
+          objectStore->autoIncrement(), objectStoreId)) {
     transaction->abort();
     return;
   }
@@ -191,7 +191,8 @@ void IDBDatabaseBackendImpl::deleteObjectStoreInternal(
     PassRefPtr<IDBDatabaseBackendImpl> database,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBTransactionBackendInterface> transaction) {
-  database->m_backingStore->deleteObjectStore(objectStore->id());
+  database->m_backingStore->deleteObjectStore(database->id(),
+                                              objectStore->id());
   transaction->didCompleteTaskEvents();
 }
 
@@ -308,9 +309,10 @@ void IDBDatabaseBackendImpl::loadObjectStores() {
   ASSERT(autoIncrementFlags.size() == ids.size());
 
   for (size_t i = 0; i < ids.size(); i++)
-    m_objectStores.set(names[i], IDBObjectStoreBackendImpl::create(
-                                     m_backingStore.get(), ids[i], names[i],
-                                     keyPaths[i], autoIncrementFlags[i]));
+    m_objectStores.set(
+        names[i], IDBObjectStoreBackendImpl::create(
+                      m_backingStore.get(), m_id, ids[i], names[i], keyPaths[i],
+                      autoIncrementFlags[i]));
 }
 
 void IDBDatabaseBackendImpl::removeObjectStoreFromMap(

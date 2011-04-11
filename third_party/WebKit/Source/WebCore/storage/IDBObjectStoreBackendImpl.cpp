@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Google Inc. All rights reserved.
+ * Copyright (C) 2011 Google Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -50,11 +50,13 @@ IDBObjectStoreBackendImpl::~IDBObjectStoreBackendImpl() {}
 
 IDBObjectStoreBackendImpl::IDBObjectStoreBackendImpl(
     IDBBackingStore* backingStore,
+    int64_t databaseId,
     int64_t id,
     const String& name,
     const String& keyPath,
     bool autoIncrement)
     : m_backingStore(backingStore),
+      m_databaseId(databaseId),
       m_id(id),
       m_name(name),
       m_keyPath(keyPath),
@@ -65,10 +67,12 @@ IDBObjectStoreBackendImpl::IDBObjectStoreBackendImpl(
 
 IDBObjectStoreBackendImpl::IDBObjectStoreBackendImpl(
     IDBBackingStore* backingStore,
+    int64_t databaseId,
     const String& name,
     const String& keyPath,
     bool autoIncrement)
     : m_backingStore(backingStore),
+      m_databaseId(databaseId),
       m_id(InvalidId),
       m_name(name),
       m_keyPath(keyPath),
@@ -102,7 +106,7 @@ void IDBObjectStoreBackendImpl::getInternal(
     PassRefPtr<IDBKey> key,
     PassRefPtr<IDBCallbacks> callbacks) {
   String wireData = objectStore->m_backingStore->getObjectStoreRecord(
-      objectStore->id(), *key);
+      objectStore->m_databaseId, objectStore->id(), *key);
   if (wireData.isNull()) {
     callbacks->onSuccess(SerializedScriptValue::undefinedValue());
     return;
@@ -286,9 +290,11 @@ void IDBObjectStoreBackendImpl::putInternal(
     indexKeys.append(key.release());
   }
 
-  int64_t dataRowId = InvalidId;
+  RefPtr<IDBBackingStore::ObjectStoreRecordIdentifier> recordIdentifier =
+      objectStore->m_backingStore->createInvalidRecordIdentifier();
   bool isExistingValue = objectStore->m_backingStore->keyExistsInObjectStore(
-      objectStore->id(), *key, dataRowId);
+      objectStore->m_databaseId, objectStore->id(), *key,
+      recordIdentifier.get());
 
   if (putMode == AddOnly && isExistingValue) {
     callbacks->onError(
@@ -301,18 +307,8 @@ void IDBObjectStoreBackendImpl::putInternal(
   // transaction in case of error.
 
   if (!objectStore->m_backingStore->putObjectStoreRecord(
-          objectStore->id(), *key, value->toWireString(), dataRowId,
-          dataRowId == InvalidId)) {
-    // FIXME: The Indexed Database specification does not have an error code
-    // dedicated to I/O errors.
-    callbacks->onError(
-        IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
-                                 "Error writing data to stable storage."));
-    transaction->abort();
-    return;
-  }
-
-  if (!objectStore->m_backingStore->deleteIndexDataForRecord(dataRowId)) {
+          objectStore->m_databaseId, objectStore->id(), *key,
+          value->toWireString(), recordIdentifier.get())) {
     // FIXME: The Indexed Database specification does not have an error code
     // dedicated to I/O errors.
     callbacks->onError(
@@ -328,8 +324,22 @@ void IDBObjectStoreBackendImpl::putInternal(
     if (!it->second->hasValidId())
       continue;  // The index object has been created, but does not exist in the
                  // database yet.
+
+    if (!objectStore->m_backingStore->deleteIndexDataForRecord(
+            objectStore->m_databaseId, objectStore->id(), it->second->id(),
+            recordIdentifier.get())) {
+      // FIXME: The Indexed Database specification does not have an error code
+      // dedicated to I/O errors.
+      callbacks->onError(
+          IDBDatabaseError::create(IDBDatabaseException::UNKNOWN_ERR,
+                                   "Error writing data to stable storage."));
+      transaction->abort();
+      return;
+    }
+
     if (!objectStore->m_backingStore->putIndexDataForRecord(
-            it->second->id(), *indexKeys[i], dataRowId)) {
+            objectStore->m_databaseId, objectStore->id(), it->second->id(),
+            *indexKeys[i], recordIdentifier.get())) {
       // FIXME: The Indexed Database specification does not have an error code
       // dedicated to I/O errors.
       callbacks->onError(
@@ -368,16 +378,31 @@ void IDBObjectStoreBackendImpl::deleteInternal(
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBKey> key,
     PassRefPtr<IDBCallbacks> callbacks) {
-  int64_t id;
-  if (!objectStore->m_backingStore->keyExistsInObjectStore(objectStore->id(),
-                                                           *key, id)) {
+  RefPtr<IDBBackingStore::ObjectStoreRecordIdentifier> recordIdentifier =
+      objectStore->m_backingStore->createInvalidRecordIdentifier();
+  if (!objectStore->m_backingStore->keyExistsInObjectStore(
+          objectStore->m_databaseId, objectStore->id(), *key,
+          recordIdentifier.get())) {
     callbacks->onError(
         IDBDatabaseError::create(IDBDatabaseException::NOT_FOUND_ERR,
                                  "Key does not exist in the object store."));
     return;
   }
 
-  objectStore->m_backingStore->deleteObjectStoreRecord(objectStore->id(), id);
+  for (IndexMap::iterator it = objectStore->m_indexes.begin();
+       it != objectStore->m_indexes.end(); ++it) {
+    if (!it->second->hasValidId())
+      continue;  // The index object has been created, but does not exist in the
+                 // database yet.
+
+    if (!objectStore->m_backingStore->deleteIndexDataForRecord(
+            objectStore->m_databaseId, objectStore->id(), it->second->id(),
+            recordIdentifier.get()))
+      ASSERT_NOT_REACHED();
+  }
+
+  objectStore->m_backingStore->deleteObjectStoreRecord(
+      objectStore->m_databaseId, objectStore->id(), recordIdentifier.get());
   callbacks->onSuccess(SerializedScriptValue::nullValue());
 }
 
@@ -402,7 +427,8 @@ void IDBObjectStoreBackendImpl::clearInternal(
     ScriptExecutionContext*,
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBCallbacks> callbacks) {
-  objectStore->m_backingStore->clearObjectStore(objectStore->id());
+  objectStore->m_backingStore->clearObjectStore(objectStore->m_databaseId,
+                                                objectStore->id());
   callbacks->onSuccess(SerializedScriptValue::undefinedValue());
 }
 
@@ -412,19 +438,26 @@ class PopulateIndexCallback
  public:
   PopulateIndexCallback(IDBBackingStore& backingStore,
                         const String& indexKeyPath,
+                        int64_t databaseId,
+                        int64_t objectStoreId,
                         int64_t indexId)
       : m_backingStore(backingStore),
         m_indexKeyPath(indexKeyPath),
+        m_databaseId(databaseId),
+        m_objectStoreId(objectStoreId),
         m_indexId(indexId) {}
 
-  virtual bool callback(int64_t objectStoreDataId, const String& value) {
+  virtual bool callback(
+      const IDBBackingStore::ObjectStoreRecordIdentifier* recordIdentifier,
+      const String& value) {
     RefPtr<SerializedScriptValue> objectValue =
         SerializedScriptValue::createFromWire(value);
     RefPtr<IDBKey> indexKey =
         fetchKeyFromKeyPath(objectValue.get(), m_indexKeyPath);
 
-    if (!m_backingStore.putIndexDataForRecord(m_indexId, *indexKey,
-                                              objectStoreDataId))
+    if (!m_backingStore.putIndexDataForRecord(m_databaseId, m_objectStoreId,
+                                              m_indexId, *indexKey,
+                                              recordIdentifier))
       return false;
 
     return true;
@@ -433,16 +466,21 @@ class PopulateIndexCallback
  private:
   IDBBackingStore& m_backingStore;
   const String& m_indexKeyPath;
+  int64_t m_databaseId;
+  int64_t m_objectStoreId;
   int64_t m_indexId;
 };
 }
 
 static bool populateIndex(IDBBackingStore& backingStore,
+                          int64_t databaseId,
                           int64_t objectStoreId,
                           int64_t indexId,
                           const String& indexKeyPath) {
-  PopulateIndexCallback callback(backingStore, indexKeyPath, indexId);
-  if (!backingStore.forEachObjectStoreRecord(objectStoreId, callback))
+  PopulateIndexCallback callback(backingStore, indexKeyPath, databaseId,
+                                 objectStoreId, indexId);
+  if (!backingStore.forEachObjectStoreRecord(databaseId, objectStoreId,
+                                             callback))
     return false;
   return true;
 }
@@ -463,7 +501,7 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
   }
 
   RefPtr<IDBIndexBackendImpl> index = IDBIndexBackendImpl::create(
-      m_backingStore.get(), name, m_name, keyPath, unique);
+      m_backingStore.get(), m_databaseId, this, name, m_name, keyPath, unique);
   ASSERT(index->name() == name);
 
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
@@ -487,17 +525,17 @@ void IDBObjectStoreBackendImpl::createIndexInternal(
     PassRefPtr<IDBIndexBackendImpl> index,
     PassRefPtr<IDBTransactionBackendInterface> transaction) {
   int64_t id;
-  if (!objectStore->m_backingStore->createIndex(objectStore->m_id,
-                                                index->name(), index->keyPath(),
-                                                index->unique(), id)) {
+  if (!objectStore->m_backingStore->createIndex(
+          objectStore->m_databaseId, objectStore->id(), index->name(),
+          index->keyPath(), index->unique(), id)) {
     transaction->abort();
     return;
   }
 
   index->setId(id);
 
-  if (!populateIndex(*objectStore->m_backingStore, objectStore->m_id, id,
-                     index->keyPath())) {
+  if (!populateIndex(*objectStore->m_backingStore, objectStore->m_databaseId,
+                     objectStore->m_id, id, index->keyPath())) {
     transaction->abort();
     return;
   }
@@ -549,7 +587,8 @@ void IDBObjectStoreBackendImpl::deleteIndexInternal(
     PassRefPtr<IDBObjectStoreBackendImpl> objectStore,
     PassRefPtr<IDBIndexBackendImpl> index,
     PassRefPtr<IDBTransactionBackendInterface> transaction) {
-  objectStore->m_backingStore->deleteIndex(index->id());
+  objectStore->m_backingStore->deleteIndex(objectStore->m_databaseId,
+                                           objectStore->id(), index->id());
   transaction->didCompleteTaskEvents();
 }
 
@@ -581,7 +620,7 @@ void IDBObjectStoreBackendImpl::openCursorInternal(
 
   RefPtr<IDBBackingStore::Cursor> backingStoreCursor =
       objectStore->m_backingStore->openObjectStoreCursor(
-          objectStore->id(), range.get(), direction);
+          objectStore->m_databaseId, objectStore->id(), range.get(), direction);
   if (!backingStoreCursor) {
     callbacks->onSuccess(SerializedScriptValue::nullValue());
     return;
@@ -599,16 +638,18 @@ void IDBObjectStoreBackendImpl::loadIndexes() {
   Vector<String> names;
   Vector<String> keyPaths;
   Vector<bool> uniqueFlags;
-  m_backingStore->getIndexes(m_id, ids, names, keyPaths, uniqueFlags);
+  m_backingStore->getIndexes(m_databaseId, m_id, ids, names, keyPaths,
+                             uniqueFlags);
 
   ASSERT(names.size() == ids.size());
   ASSERT(keyPaths.size() == ids.size());
   ASSERT(uniqueFlags.size() == ids.size());
 
   for (size_t i = 0; i < ids.size(); i++)
-    m_indexes.set(names[i], IDBIndexBackendImpl::create(
-                                m_backingStore.get(), ids[i], names[i], m_name,
-                                keyPaths[i], uniqueFlags[i]));
+    m_indexes.set(names[i],
+                  IDBIndexBackendImpl::create(
+                      m_backingStore.get(), m_databaseId, this, ids[i],
+                      names[i], m_name, keyPaths[i], uniqueFlags[i]));
 }
 
 void IDBObjectStoreBackendImpl::removeIndexFromMap(
@@ -632,8 +673,8 @@ PassRefPtr<IDBKey> IDBObjectStoreBackendImpl::genAutoIncrementKey() {
   if (m_autoIncrementNumber > 0)
     return IDBKey::createNumber(m_autoIncrementNumber++);
 
-  m_autoIncrementNumber =
-      static_cast<int>(m_backingStore->nextAutoIncrementNumber(id()));
+  m_autoIncrementNumber = static_cast<int>(
+      m_backingStore->nextAutoIncrementNumber(m_databaseId, id()));
   return IDBKey::createNumber(m_autoIncrementNumber++);
 }
 

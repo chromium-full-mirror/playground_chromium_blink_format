@@ -209,7 +209,7 @@ PassRefPtr<IDBBackingStore> IDBSQLiteBackingStore::open(
     if (!makeAllDirectories(pathBase)) {
       // FIXME: Is there any other thing we could possibly do to recover at this
       // point? If so, do it rather than just erroring out.
-      LOG_ERROR("Unabled to create LocalStorage database path %s",
+      LOG_ERROR("Unable to create Indexed DB database path %s",
                 pathBase.utf8().data());
       return 0;
     }
@@ -316,10 +316,10 @@ void IDBSQLiteBackingStore::getObjectStores(
   }
 }
 
-bool IDBSQLiteBackingStore::createObjectStore(const String& name,
+bool IDBSQLiteBackingStore::createObjectStore(int64_t databaseId,
+                                              const String& name,
                                               const String& keyPath,
                                               bool autoIncrement,
-                                              int64_t databaseId,
                                               int64_t& assignedObjectStoreId) {
   SQLiteStatement query(m_db,
                         "INSERT INTO ObjectStores (name, keyPath, "
@@ -348,7 +348,7 @@ static void doDelete(SQLiteDatabase& db, const char* sql, int64_t id) {
   ASSERT_UNUSED(ok, ok);  // FIXME: Better error handling.
 }
 
-void IDBSQLiteBackingStore::deleteObjectStore(int64_t objectStoreId) {
+void IDBSQLiteBackingStore::deleteObjectStore(int64_t, int64_t objectStoreId) {
   doDelete(m_db, "DELETE FROM ObjectStores WHERE id = ?", objectStoreId);
   doDelete(m_db, "DELETE FROM ObjectStoreData WHERE objectStoreId = ?",
            objectStoreId);
@@ -357,6 +357,32 @@ void IDBSQLiteBackingStore::deleteObjectStore(int64_t objectStoreId) {
            "WHERE objectStoreId = ?)",
            objectStoreId);
   doDelete(m_db, "DELETE FROM Indexes WHERE objectStoreId = ?", objectStoreId);
+}
+
+namespace {
+class SQLiteRecordIdentifier
+    : public IDBBackingStore::ObjectStoreRecordIdentifier {
+ public:
+  static PassRefPtr<SQLiteRecordIdentifier> create() {
+    return adoptRef(new SQLiteRecordIdentifier());
+  }
+  static PassRefPtr<SQLiteRecordIdentifier> create(int64_t id) {
+    return adoptRef(new SQLiteRecordIdentifier(id));
+  }
+  virtual bool isValid() const { return m_id != -1; }
+  int64_t id() const { return m_id; }
+  void setId(int64_t id) { m_id = id; }
+
+ private:
+  SQLiteRecordIdentifier() : m_id(-1) {}
+  SQLiteRecordIdentifier(int64_t id) : m_id(id) {}
+  int64_t m_id;
+};
+}
+
+PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
+IDBSQLiteBackingStore::createInvalidRecordIdentifier() {
+  return SQLiteRecordIdentifier::create();
 }
 
 static String whereSyntaxForKey(const IDBKey& key,
@@ -461,7 +487,8 @@ static String upperCursorWhereFragment(const IDBKey& key,
   return "";
 }
 
-String IDBSQLiteBackingStore::getObjectStoreRecord(int64_t objectStoreId,
+String IDBSQLiteBackingStore::getObjectStoreRecord(int64_t,
+                                                   int64_t objectStoreId,
                                                    const IDBKey& key) {
   SQLiteStatement query(m_db,
                         "SELECT keyString, keyDate, keyNumber, value FROM "
@@ -514,12 +541,16 @@ static void bindKeyToQueryWithNulls(SQLiteStatement& query,
   }
 }
 
-bool IDBSQLiteBackingStore::putObjectStoreRecord(int64_t objectStoreId,
-                                                 const IDBKey& key,
-                                                 const String& value,
-                                                 int64_t& rowId,
-                                                 bool invalidRowId) {
-  String sql = !invalidRowId
+bool IDBSQLiteBackingStore::putObjectStoreRecord(
+    int64_t,
+    int64_t objectStoreId,
+    const IDBKey& key,
+    const String& value,
+    ObjectStoreRecordIdentifier* recordIdentifier) {
+  SQLiteRecordIdentifier* sqliteRecordIdentifier =
+      static_cast<SQLiteRecordIdentifier*>(recordIdentifier);
+
+  String sql = sqliteRecordIdentifier->isValid()
                    ? "UPDATE ObjectStoreData SET keyString = ?, keyDate = ?, "
                      "keyNumber = ?, value = ? WHERE id = ?"
                    : "INSERT INTO ObjectStoreData (keyString, keyDate, "
@@ -530,21 +561,21 @@ bool IDBSQLiteBackingStore::putObjectStoreRecord(int64_t objectStoreId,
 
   bindKeyToQueryWithNulls(query, 1, key);
   query.bindBlob(4, value);
-  if (!invalidRowId)
-    query.bindInt64(5, rowId);
+  if (sqliteRecordIdentifier->isValid())
+    query.bindInt64(5, sqliteRecordIdentifier->id());
   else
     query.bindInt64(5, objectStoreId);
 
   if (query.step() != SQLResultDone)
     return false;
 
-  if (invalidRowId)
-    rowId = m_db.lastInsertRowID();
+  if (!sqliteRecordIdentifier->isValid())
+    sqliteRecordIdentifier->setId(m_db.lastInsertRowID());
 
   return true;
 }
 
-void IDBSQLiteBackingStore::clearObjectStore(int64_t objectStoreId) {
+void IDBSQLiteBackingStore::clearObjectStore(int64_t, int64_t objectStoreId) {
   doDelete(m_db,
            "DELETE FROM IndexData WHERE objectStoreDataId IN (SELECT id FROM "
            "ObjectStoreData WHERE objectStoreId = ?)",
@@ -553,29 +584,26 @@ void IDBSQLiteBackingStore::clearObjectStore(int64_t objectStoreId) {
            objectStoreId);
 }
 
-void IDBSQLiteBackingStore::deleteObjectStoreRecord(int64_t,
-                                                    int64_t objectStoreDataId) {
+void IDBSQLiteBackingStore::deleteObjectStoreRecord(
+    int64_t,
+    int64_t objectStoreId,
+    const ObjectStoreRecordIdentifier* recordIdentifier) {
+  const SQLiteRecordIdentifier* sqliteRecordIdentifier =
+      static_cast<const SQLiteRecordIdentifier*>(recordIdentifier);
+  ASSERT(sqliteRecordIdentifier->isValid());
+
   SQLiteStatement osQuery(m_db, "DELETE FROM ObjectStoreData WHERE id = ?");
   bool ok = osQuery.prepare() == SQLResultOk;
   ASSERT_UNUSED(ok, ok);  // FIXME: Better error handling?
 
-  osQuery.bindInt64(1, objectStoreDataId);
+  osQuery.bindInt64(1, sqliteRecordIdentifier->id());
 
   ok = osQuery.step() == SQLResultDone;
   ASSERT_UNUSED(ok, ok);
-
-  SQLiteStatement indexQuery(
-      m_db, "DELETE FROM IndexData WHERE objectStoreDataId = ?");
-  ok = indexQuery.prepare() == SQLResultOk;
-  ASSERT_UNUSED(ok, ok);  // FIXME: Better error handling?
-
-  indexQuery.bindInt64(1, objectStoreDataId);
-
-  ok = indexQuery.step() == SQLResultDone;
-  ASSERT_UNUSED(ok, ok);
 }
 
-double IDBSQLiteBackingStore::nextAutoIncrementNumber(int64_t objectStoreId) {
+double IDBSQLiteBackingStore::nextAutoIncrementNumber(int64_t,
+                                                      int64_t objectStoreId) {
   SQLiteStatement query(m_db,
                         "SELECT max(keyNumber) + 1 FROM ObjectStoreData WHERE "
                         "objectStoreId = ? AND keyString IS NULL AND keyDate "
@@ -592,9 +620,13 @@ double IDBSQLiteBackingStore::nextAutoIncrementNumber(int64_t objectStoreId) {
 }
 
 bool IDBSQLiteBackingStore::keyExistsInObjectStore(
+    int64_t,
     int64_t objectStoreId,
     const IDBKey& key,
-    int64_t& foundObjectStoreDataId) {
+    ObjectStoreRecordIdentifier* foundRecordIdentifier) {
+  SQLiteRecordIdentifier* sqliteRecordIdentifier =
+      static_cast<SQLiteRecordIdentifier*>(foundRecordIdentifier);
+
   String sql =
       String("SELECT id FROM ObjectStoreData WHERE objectStoreId = ? AND ") +
       whereSyntaxForKey(key);
@@ -608,11 +640,12 @@ bool IDBSQLiteBackingStore::keyExistsInObjectStore(
   if (query.step() != SQLResultRow)
     return false;
 
-  foundObjectStoreDataId = query.getColumnInt64(0);
+  sqliteRecordIdentifier->setId(query.getColumnInt64(0));
   return true;
 }
 
 bool IDBSQLiteBackingStore::forEachObjectStoreRecord(
+    int64_t,
     int64_t objectStoreId,
     ObjectStoreRecordCallback& callback) {
   SQLiteStatement query(
@@ -625,14 +658,17 @@ bool IDBSQLiteBackingStore::forEachObjectStoreRecord(
   while (query.step() == SQLResultRow) {
     int64_t objectStoreDataId = query.getColumnInt64(0);
     String value = query.getColumnBlobAsString(1);
-    if (!callback.callback(objectStoreDataId, value))
+    RefPtr<SQLiteRecordIdentifier> recordIdentifier =
+        SQLiteRecordIdentifier::create(objectStoreDataId);
+    if (!callback.callback(recordIdentifier.get(), value))
       return false;
   }
 
   return true;
 }
 
-void IDBSQLiteBackingStore::getIndexes(int64_t objectStoreId,
+void IDBSQLiteBackingStore::getIndexes(int64_t,
+                                       int64_t objectStoreId,
                                        Vector<int64_t>& foundIds,
                                        Vector<String>& foundNames,
                                        Vector<String>& foundKeyPaths,
@@ -658,7 +694,8 @@ void IDBSQLiteBackingStore::getIndexes(int64_t objectStoreId,
   }
 }
 
-bool IDBSQLiteBackingStore::createIndex(int64_t objectStoreId,
+bool IDBSQLiteBackingStore::createIndex(int64_t,
+                                        int64_t objectStoreId,
                                         const String& name,
                                         const String& keyPath,
                                         bool isUnique,
@@ -681,14 +718,20 @@ bool IDBSQLiteBackingStore::createIndex(int64_t objectStoreId,
   return true;
 }
 
-void IDBSQLiteBackingStore::deleteIndex(int64_t indexId) {
+void IDBSQLiteBackingStore::deleteIndex(int64_t, int64_t, int64_t indexId) {
   doDelete(m_db, "DELETE FROM Indexes WHERE id = ?", indexId);
   doDelete(m_db, "DELETE FROM IndexData WHERE indexId = ?", indexId);
 }
 
-bool IDBSQLiteBackingStore::putIndexDataForRecord(int64_t indexId,
-                                                  const IDBKey& key,
-                                                  int64_t objectStoreDataId) {
+bool IDBSQLiteBackingStore::putIndexDataForRecord(
+    int64_t,
+    int64_t,
+    int64_t indexId,
+    const IDBKey& key,
+    const ObjectStoreRecordIdentifier* recordIdentifier) {
+  const SQLiteRecordIdentifier* sqliteRecordIdentifier =
+      static_cast<const SQLiteRecordIdentifier*>(recordIdentifier);
+
   SQLiteStatement query(m_db,
                         "INSERT INTO IndexData (keyString, keyDate, keyNumber, "
                         "indexId, objectStoreDataId) VALUES (?, ?, ?, ?, ?)");
@@ -697,23 +740,33 @@ bool IDBSQLiteBackingStore::putIndexDataForRecord(int64_t indexId,
 
   bindKeyToQueryWithNulls(query, 1, key);
   query.bindInt64(4, indexId);
-  query.bindInt64(5, objectStoreDataId);
+  query.bindInt64(5, sqliteRecordIdentifier->id());
 
   return query.step() == SQLResultDone;
 }
 
 bool IDBSQLiteBackingStore::deleteIndexDataForRecord(
-    int64_t objectStoreDataId) {
-  SQLiteStatement query(m_db,
-                        "DELETE FROM IndexData WHERE objectStoreDataId = ?");
+    int64_t,
+    int64_t,
+    int64_t indexId,
+    const ObjectStoreRecordIdentifier* recordIdentifier) {
+  const SQLiteRecordIdentifier* sqliteRecordIdentifier =
+      static_cast<const SQLiteRecordIdentifier*>(recordIdentifier);
+
+  SQLiteStatement query(
+      m_db,
+      "DELETE FROM IndexData WHERE objectStoreDataId = ? AND indexId = ?");
   if (query.prepare() != SQLResultOk)
     return false;
 
-  query.bindInt64(1, objectStoreDataId);
+  query.bindInt64(1, sqliteRecordIdentifier->id());
+  query.bindInt64(2, indexId);
   return query.step() == SQLResultDone;
 }
 
-String IDBSQLiteBackingStore::getObjectViaIndex(int64_t indexId,
+String IDBSQLiteBackingStore::getObjectViaIndex(int64_t,
+                                                int64_t,
+                                                int64_t indexId,
                                                 const IDBKey& key) {
   String sql = String("SELECT ") + "ObjectStoreData.value " +
                "FROM IndexData INNER JOIN ObjectStoreData ON "
@@ -754,6 +807,8 @@ static PassRefPtr<IDBKey> keyFromQuery(SQLiteStatement& query, int baseColumn) {
 }
 
 PassRefPtr<IDBKey> IDBSQLiteBackingStore::getPrimaryKeyViaIndex(
+    int64_t,
+    int64_t,
     int64_t indexId,
     const IDBKey& key) {
   String sql = String("SELECT ") +
@@ -780,7 +835,9 @@ PassRefPtr<IDBKey> IDBSQLiteBackingStore::getPrimaryKeyViaIndex(
   return foundKey.release();
 }
 
-bool IDBSQLiteBackingStore::keyExistsInIndex(int64_t indexId,
+bool IDBSQLiteBackingStore::keyExistsInIndex(int64_t,
+                                             int64_t,
+                                             int64_t indexId,
                                              const IDBKey& key) {
   String sql = String("SELECT id FROM IndexData WHERE indexId = ? AND ") +
                whereSyntaxForKey(key);
@@ -813,7 +870,8 @@ class CursorImplCommon : public IDBSQLiteBackingStore::Cursor {
   virtual PassRefPtr<IDBKey> key() { return m_currentKey; }
   virtual PassRefPtr<IDBKey> primaryKey() { return m_currentKey; }
   virtual String value() = 0;
-  virtual int64_t objectStoreDataId() = 0;
+  virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
+  objectStoreRecordIdentifier() = 0;
   virtual int64_t indexDataId() = 0;
 
   virtual void loadCurrentRow() = 0;
@@ -876,7 +934,10 @@ class ObjectStoreCursorImpl : public CursorImplCommon {
 
   // CursorImplCommon.
   virtual String value() { return m_currentValue; }
-  virtual int64_t objectStoreDataId() { return m_currentId; }
+  virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
+  objectStoreRecordIdentifier() {
+    return SQLiteRecordIdentifier::create(m_currentId);
+  }
   virtual int64_t indexDataId() {
     ASSERT_NOT_REACHED();
     return 0;
@@ -922,7 +983,8 @@ class IndexKeyCursorImpl : public CursorImplCommon {
     ASSERT_NOT_REACHED();
     return String();
   }
-  virtual int64_t objectStoreDataId() {
+  virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
+  objectStoreRecordIdentifier() {
     ASSERT_NOT_REACHED();
     return 0;
   }
@@ -965,7 +1027,8 @@ class IndexCursorImpl : public CursorImplCommon {
   // CursorImplCommon
   virtual PassRefPtr<IDBKey> primaryKey() { return m_currentPrimaryKey; }
   virtual String value() { return m_currentValue; }
-  virtual int64_t objectStoreDataId() {
+  virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
+  objectStoreRecordIdentifier() {
     ASSERT_NOT_REACHED();
     return 0;
   }
@@ -999,7 +1062,8 @@ bool IndexCursorImpl::currentRowExists() {
 }  // namespace
 
 PassRefPtr<IDBBackingStore::Cursor>
-IDBSQLiteBackingStore::openObjectStoreCursor(int64_t objectStoreId,
+IDBSQLiteBackingStore::openObjectStoreCursor(int64_t,
+                                             int64_t objectStoreId,
                                              const IDBKeyRange* range,
                                              IDBCursor::Direction direction) {
   bool lowerBound = range && range->lower();
@@ -1047,6 +1111,8 @@ IDBSQLiteBackingStore::openObjectStoreCursor(int64_t objectStoreId,
 }
 
 PassRefPtr<IDBBackingStore::Cursor> IDBSQLiteBackingStore::openIndexKeyCursor(
+    int64_t,
+    int64_t,
     int64_t indexId,
     const IDBKeyRange* range,
     IDBCursor::Direction direction) {
@@ -1104,6 +1170,8 @@ PassRefPtr<IDBBackingStore::Cursor> IDBSQLiteBackingStore::openIndexKeyCursor(
 }
 
 PassRefPtr<IDBBackingStore::Cursor> IDBSQLiteBackingStore::openIndexCursor(
+    int64_t,
+    int64_t,
     int64_t indexId,
     const IDBKeyRange* range,
     IDBCursor::Direction direction) {
