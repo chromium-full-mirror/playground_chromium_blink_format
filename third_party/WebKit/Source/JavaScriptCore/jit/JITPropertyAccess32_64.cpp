@@ -539,7 +539,7 @@ void JIT::compileGetByIdSlowCase(int dst,
   stubCall.addArgument(TrustedImmPtr(ident));
   Call call = stubCall.call(dst);
 
-  END_UNINTERRUPTED_SEQUENCE(sequenceGetByIdSlowCase);
+  END_UNINTERRUPTED_SEQUENCE_FOR_PUT(sequenceGetByIdSlowCase, dst);
 
   ASSERT_JIT_OFFSET(differenceBetween(coldPathBegin, call),
                     patchOffsetGetByIdSlowCaseCall);
@@ -736,7 +736,7 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
   storePtr(TrustedImmPtr(newStructure),
            Address(regT0, JSCell::structureOffset()));
 
-#if CPU(MIPS)
+#if CPU(MIPS) || CPU(SH4)
   // For MIPS, we don't add sizeof(void*) to the stack offset.
   load32(Address(stackPointerRegister,
                  OBJECT_OFFSETOF(JITStackFrame, args[2]) +
