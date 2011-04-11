@@ -144,7 +144,7 @@ void RenderSurfaceChromium::drawSurface(
     maskLayer->unreserveContentsTexture();
 }
 
-void RenderSurfaceChromium::draw(const IntRect&) {
+void RenderSurfaceChromium::draw() {
   if (m_skipsDraw || !m_contentsTexture)
     return;
   // FIXME: By using the same RenderSurface for both the content and its

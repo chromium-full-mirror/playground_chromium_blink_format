@@ -125,6 +125,9 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   const LayerChromium::BorderProgram* borderProgram() const {
     return m_borderProgram.get();
   }
+  const ContentLayerChromium::Program* contentLayerProgram() const {
+    return m_contentLayerProgram.get();
+  }
   const RenderSurfaceChromium::Program* renderSurfaceProgram() const {
     return m_renderSurfaceProgram.get();
   }
@@ -245,6 +248,7 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   // we cannot store these values in static variables.
   OwnPtr<GeometryBinding> m_sharedGeometry;
   OwnPtr<LayerChromium::BorderProgram> m_borderProgram;
+  OwnPtr<ContentLayerChromium::Program> m_contentLayerProgram;
   OwnPtr<RenderSurfaceChromium::Program> m_renderSurfaceProgram;
   OwnPtr<RenderSurfaceChromium::MaskProgram> m_renderSurfaceMaskProgram;
   OwnPtr<LayerTilerChromium::Program> m_tilerProgram;

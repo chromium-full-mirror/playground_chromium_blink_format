@@ -41,7 +41,7 @@ CCCanvasLayerImpl::CCCanvasLayerImpl(LayerChromium* owner)
 
 CCCanvasLayerImpl::~CCCanvasLayerImpl() {}
 
-void CCCanvasLayerImpl::draw(const IntRect&) {
+void CCCanvasLayerImpl::draw() {
   ASSERT(layerRenderer());
   const CCCanvasLayerImpl::Program* program =
       layerRenderer()->canvasLayerProgram();
