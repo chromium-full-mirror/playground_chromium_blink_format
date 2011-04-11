@@ -499,9 +499,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
     m_currentDragOperation = WebCore::DragOperationNone;
   }
 
-  // REMOVE: For demo purposes only.
-  const String& urlAtProcessExit() const { return m_urlAtProcessExit; }
-
   void preferencesDidChange();
 
 #if ENABLE(TILED_BACKING_STORE)
@@ -988,9 +985,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   String m_toolTip;
 
   SelectionState m_selectionState;
-
-  // REMOVE: For demo purposes only.
-  String m_urlAtProcessExit;
 
   double m_textZoomFactor;
   double m_pageZoomFactor;
