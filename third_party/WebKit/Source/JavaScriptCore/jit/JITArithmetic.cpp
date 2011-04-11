@@ -1015,9 +1015,8 @@ void JIT::compileBinaryArithOpSlowCase(OpcodeID opcodeID,
                                        bool op2HasImmediateIntFastCase) {
   // We assume that subtracting TagTypeNumber is equivalent to adding
   // DoubleEncodeOffset.
-  COMPILE_ASSERT(
-      ((JSImmediate::TagTypeNumber + JSImmediate::DoubleEncodeOffset) == 0),
-      TagTypeNumber_PLUS_DoubleEncodeOffset_EQUALS_0);
+  COMPILE_ASSERT(((TagTypeNumber + DoubleEncodeOffset) == 0),
+                 TagTypeNumber_PLUS_DoubleEncodeOffset_EQUALS_0);
 
   Jump notImm1;
   Jump notImm2;

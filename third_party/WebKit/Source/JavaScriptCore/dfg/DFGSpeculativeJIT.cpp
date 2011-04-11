@@ -466,15 +466,13 @@ bool SpeculativeJIT::compile(Node& node) {
                                   // (akin to add).
 
       m_jit.move(value.registerID(), result.registerID());
-      m_jit.xorPtr(
-          TrustedImm32(static_cast<int32_t>(JSImmediate::FullTagTypeFalse)),
-          result.registerID());
+      m_jit.xorPtr(TrustedImm32(static_cast<int32_t>(FullTagTypeFalse)),
+                   result.registerID());
       speculationCheck(
           m_jit.branchTestPtr(JITCompiler::NonZero, result.registerID(),
                               TrustedImm32(static_cast<int32_t>(~1))));
-      m_jit.xorPtr(
-          TrustedImm32(static_cast<int32_t>(JSImmediate::FullTagTypeTrue)),
-          result.registerID());
+      m_jit.xorPtr(TrustedImm32(static_cast<int32_t>(FullTagTypeTrue)),
+                   result.registerID());
 
       // If we add a DataFormatBool, we should use it here.
       jsValueResult(result.gpr(), m_compileIndex);
@@ -490,8 +488,7 @@ bool SpeculativeJIT::compile(Node& node) {
                            op2.registerID(), result.registerID());
 
       // If we add a DataFormatBool, we should use it here.
-      m_jit.or32(TrustedImm32(JSImmediate::FullTagTypeFalse),
-                 result.registerID());
+      m_jit.or32(TrustedImm32(FullTagTypeFalse), result.registerID());
       jsValueResult(result.gpr(), m_compileIndex);
       break;
     }
@@ -505,8 +502,7 @@ bool SpeculativeJIT::compile(Node& node) {
                            op2.registerID(), result.registerID());
 
       // If we add a DataFormatBool, we should use it here.
-      m_jit.or32(TrustedImm32(JSImmediate::FullTagTypeFalse),
-                 result.registerID());
+      m_jit.or32(TrustedImm32(FullTagTypeFalse), result.registerID());
       jsValueResult(result.gpr(), m_compileIndex);
       break;
     }
@@ -520,8 +516,7 @@ bool SpeculativeJIT::compile(Node& node) {
                            op2.registerID(), result.registerID());
 
       // If we add a DataFormatBool, we should use it here.
-      m_jit.or32(TrustedImm32(JSImmediate::FullTagTypeFalse),
-                 result.registerID());
+      m_jit.or32(TrustedImm32(FullTagTypeFalse), result.registerID());
       jsValueResult(result.gpr(), m_compileIndex);
       break;
     }
@@ -535,8 +530,7 @@ bool SpeculativeJIT::compile(Node& node) {
                            op2.registerID(), result.registerID());
 
       // If we add a DataFormatBool, we should use it here.
-      m_jit.or32(TrustedImm32(JSImmediate::FullTagTypeFalse),
-                 result.registerID());
+      m_jit.or32(TrustedImm32(FullTagTypeFalse), result.registerID());
       jsValueResult(result.gpr(), m_compileIndex);
       break;
     }

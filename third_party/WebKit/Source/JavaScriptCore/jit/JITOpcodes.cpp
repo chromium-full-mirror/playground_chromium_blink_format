@@ -766,12 +766,10 @@ void JIT::emit_op_not(Instruction* currentInstruction) {
   // respectively).
   // Then invert against JSValue(true), which will add the tag back in, and flip
   // the low bit.
-  xorPtr(TrustedImm32(static_cast<int32_t>(JSImmediate::FullTagTypeFalse)),
-         regT0);
+  xorPtr(TrustedImm32(static_cast<int32_t>(FullTagTypeFalse)), regT0);
   addSlowCase(
       branchTestPtr(NonZero, regT0, TrustedImm32(static_cast<int32_t>(~1))));
-  xorPtr(TrustedImm32(static_cast<int32_t>(JSImmediate::FullTagTypeTrue)),
-         regT0);
+  xorPtr(TrustedImm32(static_cast<int32_t>(FullTagTypeTrue)), regT0);
 
   emitPutVirtualRegister(currentInstruction[1].u.operand);
 }
@@ -811,7 +809,7 @@ void JIT::emit_op_jeq_null(Instruction* currentInstruction) {
 
   // Now handle the immediate cases - undefined & null
   isImmediate.link(this);
-  andPtr(TrustedImm32(~JSImmediate::ExtendedTagBitUndefined), regT0);
+  andPtr(TrustedImm32(~ExtendedTagBitUndefined), regT0);
   addJump(branchPtr(Equal, regT0, TrustedImmPtr(JSValue::encode(jsNull()))),
           target);
 
@@ -835,7 +833,7 @@ void JIT::emit_op_jneq_null(Instruction* currentInstruction) {
 
   // Now handle the immediate cases - undefined & null
   isImmediate.link(this);
-  andPtr(TrustedImm32(~JSImmediate::ExtendedTagBitUndefined), regT0);
+  andPtr(TrustedImm32(~ExtendedTagBitUndefined), regT0);
   addJump(branchPtr(NotEqual, regT0, TrustedImmPtr(JSValue::encode(jsNull()))),
           target);
 
@@ -998,9 +996,8 @@ void JIT::emit_op_get_pnames(Instruction* currentInstruction) {
 
   isNotObject.link(this);
   move(regT0, regT1);
-  and32(TrustedImm32(~JSImmediate::ExtendedTagBitUndefined), regT1);
-  addJump(branch32(Equal, regT1, TrustedImm32(JSImmediate::FullTagTypeNull)),
-          breakTarget);
+  and32(TrustedImm32(~ExtendedTagBitUndefined), regT1);
+  addJump(branch32(Equal, regT1, TrustedImm32(FullTagTypeNull)), breakTarget);
 
   JITStubCall toObjectStubCall(this, cti_to_object);
   toObjectStubCall.addArgument(regT0);
@@ -1255,8 +1252,8 @@ void JIT::emit_op_eq_null(Instruction* currentInstruction) {
 
   isImmediate.link(this);
 
-  andPtr(TrustedImm32(~JSImmediate::ExtendedTagBitUndefined), regT0);
-  setPtr(Equal, regT0, TrustedImm32(JSImmediate::FullTagTypeNull), regT0);
+  andPtr(TrustedImm32(~ExtendedTagBitUndefined), regT0);
+  setPtr(Equal, regT0, TrustedImm32(FullTagTypeNull), regT0);
 
   wasNotImmediate.link(this);
 
@@ -1279,8 +1276,8 @@ void JIT::emit_op_neq_null(Instruction* currentInstruction) {
 
   isImmediate.link(this);
 
-  andPtr(TrustedImm32(~JSImmediate::ExtendedTagBitUndefined), regT0);
-  setPtr(NotEqual, regT0, TrustedImm32(JSImmediate::FullTagTypeNull), regT0);
+  andPtr(TrustedImm32(~ExtendedTagBitUndefined), regT0);
+  setPtr(NotEqual, regT0, TrustedImm32(FullTagTypeNull), regT0);
 
   wasNotImmediate.link(this);
 
@@ -1465,8 +1462,7 @@ void JIT::emitSlow_op_put_by_val(Instruction* currentInstruction,
 void JIT::emitSlow_op_not(Instruction* currentInstruction,
                           Vector<SlowCaseEntry>::iterator& iter) {
   linkSlowCase(iter);
-  xorPtr(TrustedImm32(static_cast<int32_t>(JSImmediate::FullTagTypeFalse)),
-         regT0);
+  xorPtr(TrustedImm32(static_cast<int32_t>(FullTagTypeFalse)), regT0);
   JITStubCall stubCall(this, cti_op_not);
   stubCall.addArgument(regT0);
   stubCall.call(currentInstruction[1].u.operand);
