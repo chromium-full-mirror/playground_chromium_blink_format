@@ -39,8 +39,10 @@
 #endif
 
 #if USE(SKIA)
+namespace skia {
+class PlatformCanvas;
+}
 class SkBitmap;
-class SkCanvas;
 #endif
 
 namespace WebCore {
@@ -102,7 +104,7 @@ class PlatformCanvas {
 
  private:
 #if USE(SKIA)
-  OwnPtr<SkCanvas> m_skiaCanvas;
+  OwnPtr<skia::PlatformCanvas> m_skiaCanvas;
 #elif PLATFORM(CG)
   OwnArrayPtr<uint8_t> m_pixelData;
 #endif
