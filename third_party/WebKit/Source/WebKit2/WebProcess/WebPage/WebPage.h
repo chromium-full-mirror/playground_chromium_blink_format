@@ -395,6 +395,11 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
       bool& result);
   void readSelectionFromPasteboard(const WTF::String& pasteboardName,
                                    bool& result);
+  void shouldDelayWindowOrderingEvent(const WebKit::WebMouseEvent&,
+                                      bool& result);
+  void acceptsFirstMouse(int eventNumber,
+                         const WebKit::WebMouseEvent&,
+                         bool& result);
   bool performNonEditingBehaviorForSelector(const String&);
 #elif PLATFORM(WIN)
   void confirmComposition(const String& compositionString);
