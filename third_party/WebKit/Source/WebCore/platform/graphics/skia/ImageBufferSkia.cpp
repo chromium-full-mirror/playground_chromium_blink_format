@@ -115,6 +115,7 @@ void ImageBuffer::draw(GraphicsContext* context,
   if (m_data.m_platformContext.useGPU() &&
       context->platformContext()->useGPU()) {
     if (context->platformContext()->canAccelerate()) {
+      m_data.m_platformContext.prepareForHardwareDraw();
       DrawingBuffer* sourceDrawingBuffer =
           m_data.m_platformContext.gpuCanvas()->drawingBuffer();
       unsigned sourceTexture =
