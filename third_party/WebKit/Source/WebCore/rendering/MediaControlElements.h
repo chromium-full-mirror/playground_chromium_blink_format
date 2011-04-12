@@ -42,7 +42,7 @@ namespace WebCore {
 
 class Event;
 class Frame;
-class MediaControls;
+class MediaControlRootElement;
 
 // Must match WebKitSystemInterface.h
 enum MediaControlElementType {
@@ -197,15 +197,16 @@ class MediaControlPanelMuteButtonElement
  public:
   static PassRefPtr<MediaControlPanelMuteButtonElement> create(
       HTMLMediaElement*,
-      MediaControls*);
+      MediaControlRootElement*);
 
  private:
-  MediaControlPanelMuteButtonElement(HTMLMediaElement*, MediaControls*);
+  MediaControlPanelMuteButtonElement(HTMLMediaElement*,
+                                     MediaControlRootElement*);
 
   virtual void defaultEventHandler(Event*);
   virtual const AtomicString& shadowPseudoId() const;
 
-  MediaControls* m_controls;
+  MediaControlRootElement* m_controls;
 };
 
 // ----------------------------
@@ -337,19 +338,20 @@ class MediaControlToggleClosedCaptionsButtonElement
 
 class MediaControlTimelineElement : public MediaControlInputElement {
  public:
-  static PassRefPtr<MediaControlTimelineElement> create(HTMLMediaElement*,
-                                                        MediaControls*);
+  static PassRefPtr<MediaControlTimelineElement> create(
+      HTMLMediaElement*,
+      MediaControlRootElement*);
 
   virtual void defaultEventHandler(Event*);
   void setPosition(float);
   void setDuration(float);
 
  private:
-  MediaControlTimelineElement(HTMLMediaElement*, MediaControls*);
+  MediaControlTimelineElement(HTMLMediaElement*, MediaControlRootElement*);
 
   virtual const AtomicString& shadowPseudoId() const;
 
-  MediaControls* m_controls;
+  MediaControlRootElement* m_controls;
 };
 
 // ----------------------------
@@ -374,16 +376,17 @@ class MediaControlFullscreenButtonElement : public MediaControlInputElement {
  public:
   static PassRefPtr<MediaControlFullscreenButtonElement> create(
       HTMLMediaElement*,
-      MediaControls*);
+      MediaControlRootElement*);
 
   virtual void defaultEventHandler(Event*);
 
  private:
-  MediaControlFullscreenButtonElement(HTMLMediaElement*, MediaControls*);
+  MediaControlFullscreenButtonElement(HTMLMediaElement*,
+                                      MediaControlRootElement*);
 
   virtual const AtomicString& shadowPseudoId() const;
 
-  MediaControls* m_controls;
+  MediaControlRootElement* m_controls;
 };
 
 // ----------------------------

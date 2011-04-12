@@ -38,7 +38,7 @@
 #include "Frame.h"
 #include "HTMLNames.h"
 #include "LocalizedStrings.h"
-#include "MediaControls.h"
+#include "MediaControlRootElement.h"
 #include "MouseEvent.h"
 #include "Page.h"
 #include "RenderFlexibleBox.h"
@@ -335,13 +335,13 @@ void MediaControlMuteButtonElement::updateDisplayType() {
 
 inline MediaControlPanelMuteButtonElement::MediaControlPanelMuteButtonElement(
     HTMLMediaElement* mediaElement,
-    MediaControls* controls)
+    MediaControlRootElement* controls)
     : MediaControlMuteButtonElement(mediaElement, MediaMuteButton),
       m_controls(controls) {}
 
 PassRefPtr<MediaControlPanelMuteButtonElement>
 MediaControlPanelMuteButtonElement::create(HTMLMediaElement* mediaElement,
-                                           MediaControls* controls) {
+                                           MediaControlRootElement* controls) {
   ASSERT(controls);
 
   RefPtr<MediaControlPanelMuteButtonElement> button =
@@ -621,13 +621,13 @@ MediaControlToggleClosedCaptionsButtonElement::shadowPseudoId() const {
 
 MediaControlTimelineElement::MediaControlTimelineElement(
     HTMLMediaElement* mediaElement,
-    MediaControls* controls)
+    MediaControlRootElement* controls)
     : MediaControlInputElement(mediaElement, MediaSlider),
       m_controls(controls) {}
 
 PassRefPtr<MediaControlTimelineElement> MediaControlTimelineElement::create(
     HTMLMediaElement* mediaElement,
-    MediaControls* controls) {
+    MediaControlRootElement* controls) {
   ASSERT(controls);
 
   RefPtr<MediaControlTimelineElement> timeline =
@@ -764,13 +764,13 @@ const AtomicString& MediaControlFullscreenVolumeSliderElement::shadowPseudoId()
 
 inline MediaControlFullscreenButtonElement::MediaControlFullscreenButtonElement(
     HTMLMediaElement* mediaElement,
-    MediaControls* controls)
+    MediaControlRootElement* controls)
     : MediaControlInputElement(mediaElement, MediaFullscreenButton),
       m_controls(controls) {}
 
 PassRefPtr<MediaControlFullscreenButtonElement>
 MediaControlFullscreenButtonElement::create(HTMLMediaElement* mediaElement,
-                                            MediaControls* controls) {
+                                            MediaControlRootElement* controls) {
   ASSERT(controls);
 
   RefPtr<MediaControlFullscreenButtonElement> button =
