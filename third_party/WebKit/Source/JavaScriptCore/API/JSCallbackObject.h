@@ -34,7 +34,7 @@
 
 namespace JSC {
 
-struct JSCallbackObjectData {
+struct JSCallbackObjectData : WeakHandleOwner {
   JSCallbackObjectData(void* privateData, JSClassRef jsClass)
       : privateData(privateData), jsClass(jsClass) {
     JSClassRetain(jsClass);
@@ -110,6 +110,7 @@ struct JSCallbackObjectData {
     PrivatePropertyMap m_propertyMap;
   };
   OwnPtr<JSPrivatePropertyMap> m_privateProperties;
+  virtual void finalize(Handle<Unknown>, void*);
 };
 
 template <class Base>
@@ -121,7 +122,6 @@ class JSCallbackObject : public Base {
                    JSClassRef,
                    void* data);
   JSCallbackObject(JSClassRef, NonNullPassRefPtr<Structure>);
-  virtual ~JSCallbackObject();
 
   void setPrivate(void* data);
   void* getPrivate();
