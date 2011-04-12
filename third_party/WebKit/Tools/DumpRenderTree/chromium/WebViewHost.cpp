@@ -403,7 +403,8 @@ bool WebViewHost::handleCurrentKeyboardEvent() {
 
 void WebViewHost::spellCheck(const WebString& text,
                              int& misspelledOffset,
-                             int& misspelledLength) {
+                             int& misspelledLength,
+                             WebVector<WebString>* optionalSuggestions) {
   // Check the spelling of the given text.
   m_spellcheck.spellCheckWord(text, &misspelledOffset, &misspelledLength);
 }
