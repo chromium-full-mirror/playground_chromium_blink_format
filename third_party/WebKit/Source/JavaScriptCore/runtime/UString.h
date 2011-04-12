@@ -252,9 +252,7 @@ struct DefaultHash<JSC::UString> {
 };
 
 template <>
-struct VectorTraits<JSC::UString> : SimpleClassVectorTraits {
-  static const bool canInitializeWithMemset = true;
-};
+struct VectorTraits<JSC::UString> : SimpleClassVectorTraits {};
 
 }  // namespace WTF
 

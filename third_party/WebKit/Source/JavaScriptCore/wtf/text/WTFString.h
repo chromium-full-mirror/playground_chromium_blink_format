@@ -644,9 +644,7 @@ struct DefaultHash<String> {
 };
 
 template <>
-struct VectorTraits<String> : SimpleClassVectorTraits {
-  static const bool canInitializeWithMemset = true;
-};
+struct VectorTraits<String> : SimpleClassVectorTraits {};
 }
 
 using WTF::CString;

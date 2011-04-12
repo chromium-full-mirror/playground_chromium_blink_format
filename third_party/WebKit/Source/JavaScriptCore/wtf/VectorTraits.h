@@ -59,13 +59,9 @@ struct VectorTraitsBase<true, T> {
 template <typename T>
 struct VectorTraits : VectorTraitsBase<IsPod<T>::value, T> {};
 
-struct SimpleClassVectorTraits {
-  static const bool needsDestruction = true;
-  static const bool needsInitialization = true;
+struct SimpleClassVectorTraits : VectorTraitsBase<false, void> {
   static const bool canInitializeWithMemset = true;
   static const bool canMoveWithMemcpy = true;
-  static const bool canCopyWithMemcpy = false;
-  static const bool canFillWithMemset = false;
   static const bool canCompareWithMemcmp = true;
 };
 

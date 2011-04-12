@@ -2330,5 +2330,8 @@ TreeExpression JSParser::parseUnaryExpression(TreeBuilder& context) {
 
 namespace WTF {
 template <>
-struct VectorTraits<JSC::JSParser::Scope> : SimpleClassVectorTraits {};
+struct VectorTraits<JSC::JSParser::Scope> : SimpleClassVectorTraits {
+  static const bool canInitializeWithMemset =
+      false;  // Not all Scope data members initialize to 0.
+};
 }
