@@ -136,8 +136,7 @@ void RenderBlock::appendRunsForObject(BidiRunList<BidiRun>& runs,
                                       RenderObject* obj,
                                       InlineBidiResolver& resolver) {
   if (start > end || obj->isFloating() ||
-      (obj->isPositioned() && !obj->style()->hasAutoLeftAndRight() &&
-       !obj->style()->hasAutoTopAndBottom() &&
+      (obj->isPositioned() && !obj->style()->isOriginalDisplayInlineType() &&
        !obj->container()->isRenderInline()))
     return;
 
