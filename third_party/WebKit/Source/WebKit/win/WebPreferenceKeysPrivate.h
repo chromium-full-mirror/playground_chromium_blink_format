@@ -70,6 +70,7 @@
 #define WebKitAllowAnimatedImageLoopingPreferenceKey \
   "WebKitAllowAnimatedImageLoopingPreferenceKey"
 #define WebKitDisplayImagesKey "WebKitDisplayImagesKey"
+#define WebKitLoadSiteIconsKey "WebKitLoadSiteIconsKey"
 #define WebKitBackForwardCacheExpirationIntervalKey \
   "WebKitBackForwardCacheExpirationIntervalKey"
 #define WebKitTabToLinksPreferenceKey "WebKitTabToLinksPreferenceKey"

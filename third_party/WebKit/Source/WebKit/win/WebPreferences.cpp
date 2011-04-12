@@ -267,6 +267,8 @@ void WebPreferences::initializeDefaultSettings() {
                        CFSTR(WebKitAllowAnimatedImageLoopingPreferenceKey),
                        kCFBooleanTrue);
   CFDictionaryAddValue(defaults, CFSTR(WebKitDisplayImagesKey), kCFBooleanTrue);
+  CFDictionaryAddValue(defaults, CFSTR(WebKitLoadSiteIconsKey),
+                       kCFBooleanFalse);
   CFDictionaryAddValue(defaults,
                        CFSTR(WebKitBackForwardCacheExpirationIntervalKey),
                        CFSTR("1800"));
@@ -982,6 +984,20 @@ HRESULT STDMETHODCALLTYPE WebPreferences::setLoadsImagesAutomatically(
 HRESULT STDMETHODCALLTYPE WebPreferences::loadsImagesAutomatically(
     /* [retval][out] */ BOOL* enabled) {
   *enabled = boolValueForKey(CFSTR(WebKitDisplayImagesKey));
+  return S_OK;
+}
+
+HRESULT STDMETHODCALLTYPE
+WebPreferences::setLoadsSiteIconsIgnoringImageLoadingPreference(
+    /* [in] */ BOOL enabled) {
+  setBoolValue(CFSTR(WebKitLoadSiteIconsKey), enabled);
+  return S_OK;
+}
+
+HRESULT STDMETHODCALLTYPE
+WebPreferences::loadsSiteIconsIgnoringImageLoadingPreference(
+    /* [retval][out] */ BOOL* enabled) {
+  *enabled = boolValueForKey(CFSTR(WebKitLoadSiteIconsKey));
   return S_OK;
 }
 
