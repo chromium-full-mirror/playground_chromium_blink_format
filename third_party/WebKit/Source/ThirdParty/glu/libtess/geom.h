@@ -36,24 +36,56 @@
 ** Author: Eric Veach, July 1994.
 **
 ** $Date$ $Revision$
-** $Header: //depot/main/gfx/lib/glu/libtess/render.h#5 $
+** $Header: //depot/main/gfx/lib/glu/libtess/geom.h#5 $
 */
 
-#ifndef __render_h_
-#define __render_h_
+#ifndef __geom_h_
+#define __geom_h_
 
-#include "thirdparty/glu/libtess/mesh.h"
+#include "ThirdParty/glu/libtess/mesh.h"
 
-/* __gl_renderMesh( tess, mesh ) takes a mesh and breaks it into triangle
- * fans, strips, and separate triangles.  A substantial effort is made
- * to use as few rendering primitives as possible (ie. to make the fans
- * and strips as large as possible).
- *
- * The rendering output is provided as callbacks (see the api).
+#ifdef NO_BRANCH_CONDITIONS
+/* MIPS architecture has special instructions to evaluate boolean
+ * conditions -- more efficient than branching, IF you can get the
+ * compiler to generate the right instructions (SGI compiler doesn't)
  */
-void __gl_renderMesh(GLUtesselator* tess, GLUmesh* mesh);
-void __gl_renderBoundary(GLUtesselator* tess, GLUmesh* mesh);
+#define VertEq(u, v) (((u)->s == (v)->s) & ((u)->t == (v)->t))
+#define VertLeq(u, v) \
+  (((u)->s < (v)->s) | ((u)->s == (v)->s & (u)->t <= (v)->t))
+#else
+#define VertEq(u, v) ((u)->s == (v)->s && (u)->t == (v)->t)
+#define VertLeq(u, v) \
+  (((u)->s < (v)->s) || ((u)->s == (v)->s && (u)->t <= (v)->t))
+#endif
 
-GLboolean __gl_renderCache(GLUtesselator* tess);
+#define EdgeEval(u, v, w) __gl_edgeEval(u, v, w)
+#define EdgeSign(u, v, w) __gl_edgeSign(u, v, w)
+
+/* Versions of VertLeq, EdgeSign, EdgeEval with s and t transposed. */
+
+#define TransLeq(u, v) \
+  (((u)->t < (v)->t) || ((u)->t == (v)->t && (u)->s <= (v)->s))
+#define TransEval(u, v, w) __gl_transEval(u, v, w)
+#define TransSign(u, v, w) __gl_transSign(u, v, w)
+
+#define EdgeGoesLeft(e) VertLeq((e)->Dst, (e)->Org)
+#define EdgeGoesRight(e) VertLeq((e)->Org, (e)->Dst)
+
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+#define VertL1dist(u, v) (ABS(u->s - v->s) + ABS(u->t - v->t))
+
+#define VertCCW(u, v, w) __gl_vertCCW(u, v, w)
+
+int __gl_vertLeq(GLUvertex* u, GLUvertex* v);
+GLdouble __gl_edgeEval(GLUvertex* u, GLUvertex* v, GLUvertex* w);
+GLdouble __gl_edgeSign(GLUvertex* u, GLUvertex* v, GLUvertex* w);
+GLdouble __gl_transEval(GLUvertex* u, GLUvertex* v, GLUvertex* w);
+GLdouble __gl_transSign(GLUvertex* u, GLUvertex* v, GLUvertex* w);
+int __gl_vertCCW(GLUvertex* u, GLUvertex* v, GLUvertex* w);
+void __gl_edgeIntersect(GLUvertex* o1,
+                        GLUvertex* d1,
+                        GLUvertex* o2,
+                        GLUvertex* d2,
+                        GLUvertex* v);
 
 #endif
