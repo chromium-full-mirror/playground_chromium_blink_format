@@ -171,6 +171,10 @@ void WebUIClient::missingPluginButtonClicked(WebPageProxy* page,
       toAPI(pluginsPageURL.impl()), m_client.clientInfo);
 }
 
+bool WebUIClient::implementsDidNotHandleKeyEvent() const {
+  return m_client.didNotHandleKeyEvent;
+}
+
 void WebUIClient::didNotHandleKeyEvent(WebPageProxy* page,
                                        const NativeWebKeyboardEvent& event) {
   if (!m_client.didNotHandleKeyEvent)

@@ -75,6 +75,8 @@ class WebUIClient : public APIClient<WKPageUIClient> {
                                   const String& mimeType,
                                   const String& url,
                                   const String& pluginsPageURL);
+
+  bool implementsDidNotHandleKeyEvent() const;
   void didNotHandleKeyEvent(WebPageProxy*, const NativeWebKeyboardEvent&);
 
   bool toolbarsAreVisible(WebPageProxy*);
