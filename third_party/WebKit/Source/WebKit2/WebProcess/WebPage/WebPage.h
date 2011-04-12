@@ -491,6 +491,9 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void forceRepaintWithoutCallback();
 
+  void unmarkAllMisspellings();
+  void unmarkAllBadGrammar();
+
 #if PLATFORM(MAC)
   void setDragSource(NSObject*);
 #endif
@@ -664,8 +667,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void advanceToNextMisspelling(bool startBeforeSelection);
   void changeSpellingToWord(const String& word);
-  void unmarkAllMisspellings();
-  void unmarkAllBadGrammar();
 #if PLATFORM(MAC)
   void uppercaseWord();
   void lowercaseWord();
