@@ -61,6 +61,7 @@
 #include "WebPlugin.h"
 #include "WebPluginContainerImpl.h"
 #include "WebPoint.h"
+#include "WebSpellCheckClient.h"
 #include "WebString.h"
 #include "WebURL.h"
 #include "WebURLResponse.h"
@@ -272,8 +273,17 @@ PlatformMenuDescription ContextMenuClientImpl::getCustomMenuFromDefaultItems(
       // the node.
       if (m_webView->focusedWebCoreFrame()
               ->editor()
-              ->isSpellCheckingEnabledInFocusedNode())
+              ->isSpellCheckingEnabledInFocusedNode()) {
         data.misspelledWord = selectMisspelledWord(defaultMenu, selectedFrame);
+        if (m_webView->spellCheckClient()) {
+          int misspelledOffset, misspelledLength;
+          m_webView->spellCheckClient()->spellCheck(
+              data.misspelledWord, misspelledOffset, misspelledLength,
+              &data.dictionarySuggestions);
+          if (!misspelledOffset)
+            data.misspelledWord.reset();
+        }
+      }
     }
   }
 

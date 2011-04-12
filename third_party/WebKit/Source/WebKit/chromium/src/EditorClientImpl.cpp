@@ -799,7 +799,7 @@ void EditorClientImpl::checkSpellingOfString(const UChar* text,
   // Check to see if the provided text is spelled correctly.
   if (isContinuousSpellCheckingEnabled() && m_webView->spellCheckClient())
     m_webView->spellCheckClient()->spellCheck(WebString(text, length),
-                                              spellLocation, spellLength);
+                                              spellLocation, spellLength, 0);
   else {
     spellLocation = 0;
     spellLength = 0;
