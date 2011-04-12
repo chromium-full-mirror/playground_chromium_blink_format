@@ -97,15 +97,18 @@ bool ScriptValue::isFunction() const {
 }
 
 PassRefPtr<SerializedScriptValue> ScriptValue::serialize(
-    ScriptState* scriptState) {
-  return SerializedScriptValue::create(scriptState, jsValue());
+    ScriptState* scriptState,
+    SerializationErrorMode throwExceptions) {
+  return SerializedScriptValue::create(scriptState, jsValue(), throwExceptions);
 }
 
 ScriptValue ScriptValue::deserialize(ScriptState* scriptState,
-                                     SerializedScriptValue* value) {
+                                     SerializedScriptValue* value,
+                                     SerializationErrorMode throwExceptions) {
   return ScriptValue(
       scriptState->globalData(),
-      value->deserialize(scriptState, scriptState->lexicalGlobalObject()));
+      value->deserialize(scriptState, scriptState->lexicalGlobalObject(),
+                         throwExceptions));
 }
 
 #if ENABLE(INSPECTOR)

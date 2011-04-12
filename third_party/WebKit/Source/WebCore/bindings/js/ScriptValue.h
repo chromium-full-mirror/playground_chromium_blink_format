@@ -33,6 +33,7 @@
 
 #include "JSDOMBinding.h"
 #include "PlatformString.h"
+#include "SerializedScriptValue.h"
 #include "ScriptState.h"
 #include <heap/Strong.h>
 #include <runtime/JSValue.h>
@@ -64,8 +65,12 @@ class ScriptValue {
     return m_value == other.m_value;
   }
 
-  PassRefPtr<SerializedScriptValue> serialize(ScriptState*);
-  static ScriptValue deserialize(ScriptState*, SerializedScriptValue*);
+  PassRefPtr<SerializedScriptValue> serialize(
+      ScriptState*,
+      SerializationErrorMode = Throwing);
+  static ScriptValue deserialize(ScriptState*,
+                                 SerializedScriptValue*,
+                                 SerializationErrorMode = Throwing);
 
   static ScriptValue undefined();
 

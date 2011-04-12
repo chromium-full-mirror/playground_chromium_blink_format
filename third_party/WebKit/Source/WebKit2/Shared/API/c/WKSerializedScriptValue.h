@@ -41,7 +41,7 @@ WKSerializedScriptValueCreate(JSContextRef context,
                               JSValueRef* exception);
 WK_EXPORT JSValueRef
 WKSerializedScriptValueDeserialize(WKSerializedScriptValueRef scriptValue,
-                                   JSContextRef constext,
+                                   JSContextRef context,
                                    JSValueRef* exception);
 
 #ifdef __cplusplus
