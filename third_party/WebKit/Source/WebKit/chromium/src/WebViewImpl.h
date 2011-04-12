@@ -156,12 +156,6 @@ class WebViewImpl : public WebView, public RefCounted<WebViewImpl> {
   virtual void dragSourceSystemDragEnded();
   virtual WebDragOperation dragTargetDragEnter(
       const WebDragData&,
-      int identity,  // FIXME: remove identity from this function signature.
-      const WebPoint& clientPoint,
-      const WebPoint& screenPoint,
-      WebDragOperationsMask operationsAllowed);
-  virtual WebDragOperation dragTargetDragEnter(
-      const WebDragData&,
       const WebPoint& clientPoint,
       const WebPoint& screenPoint,
       WebDragOperationsMask operationsAllowed);
