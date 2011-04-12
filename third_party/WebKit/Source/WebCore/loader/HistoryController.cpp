@@ -866,6 +866,9 @@ void HistoryController::pushState(PassRefPtr<SerializedScriptValue> stateObject,
   m_currentItem->setURLString(urlString);
 
   page->backForward()->addItem(topItem.release());
+
+  addVisitedLink(page, KURL(ParsedURLString, urlString));
+  m_frame->loader()->client()->updateGlobalHistory();
 }
 
 void HistoryController::replaceState(
@@ -879,6 +882,10 @@ void HistoryController::replaceState(
     m_currentItem->setURLString(urlString);
   m_currentItem->setTitle(title);
   m_currentItem->setStateObject(stateObject);
+
+  ASSERT(m_frame->page());
+  addVisitedLink(m_frame->page(), KURL(ParsedURLString, urlString));
+  m_frame->loader()->client()->updateGlobalHistory();
 }
 
 }  // namespace WebCore
