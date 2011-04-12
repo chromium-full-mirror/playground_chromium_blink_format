@@ -35,29 +35,49 @@ namespace WebCore {
 
 class ResourceHandle;
 class ResourceResponse;
+class QNetworkReplyHandler;
+
+class QNetworkReplyHandlerCallQueue {
+ public:
+  QNetworkReplyHandlerCallQueue(QNetworkReplyHandler*, bool deferSignals);
+  bool deferSignals() const { return m_deferSignals; }
+  void setDeferSignals(bool);
+
+  typedef void (QNetworkReplyHandler::*EnqueuedCall)();
+  void push(EnqueuedCall method);
+  void clear() { m_enqueuedCalls.clear(); }
+
+  void lock();
+  void unlock();
+
+ private:
+  QNetworkReplyHandler* m_replyHandler;
+  int m_locks;
+  bool m_deferSignals;
+  QList<EnqueuedCall> m_enqueuedCalls;
+};
 
 class QNetworkReplyWrapper : public QObject {
   Q_OBJECT
  public:
-  QNetworkReplyWrapper(QNetworkReply*, QObject* parent = 0);
+  QNetworkReplyWrapper(QNetworkReplyHandlerCallQueue*,
+                       QNetworkReply*,
+                       QObject* parent = 0);
   ~QNetworkReplyWrapper();
 
   QNetworkReply* reply() const { return m_reply; }
   QNetworkReply* release();
 
+  void synchronousLoad() { receiveMetaData(); }
+
   QUrl redirectionTargetUrl() const { return m_redirectionTargetUrl; }
   QString encoding() const { return m_encoding; }
   QString advertisedMimeType() const { return m_advertisedMimeType; }
 
- Q_SIGNALS:
-  void finished();
-  void metaDataChanged();
-  void readyRead();
-  void uploadProgress(qint64 bytesSent, qint64 bytesTotal);
-
  private Q_SLOTS:
   void receiveMetaData();
   void didReceiveFinished();
+  void didReceiveReadyRead();
 
  private:
   void resetConnections();
@@ -67,6 +87,8 @@ class QNetworkReplyWrapper : public QObject {
 
   QString m_encoding;
   QString m_advertisedMimeType;
+
+  QNetworkReplyHandlerCallQueue* m_queue;
 };
 
 class QNetworkReplyHandler : public QObject {
@@ -75,7 +97,7 @@ class QNetworkReplyHandler : public QObject {
   enum LoadType { AsynchronousLoad, SynchronousLoad };
 
   QNetworkReplyHandler(ResourceHandle*, LoadType, bool deferred = false);
-  void setLoadingDeferred(bool);
+  void setLoadingDeferred(bool deferred) { m_queue.setDeferSignals(deferred); }
 
   QNetworkReply* reply() const {
     return m_replyWrapper ? m_replyWrapper->reply() : 0;
@@ -84,6 +106,8 @@ class QNetworkReplyHandler : public QObject {
   void abort();
 
   QNetworkReply* release();
+
+  void synchronousLoad();
 
  public slots:
   void finish();
@@ -95,7 +119,6 @@ class QNetworkReplyHandler : public QObject {
   void start();
   void resetState();
   String httpMethod() const;
-  void resumeDeferredLoad();
   void redirect(ResourceResponse&, const QUrl&);
   bool wasAborted() const { return !m_resourceHandle; }
   QNetworkReply* sendNetworkRequest();
@@ -103,20 +126,15 @@ class QNetworkReplyHandler : public QObject {
   QNetworkReplyWrapper* m_replyWrapper;
   ResourceHandle* m_resourceHandle;
   bool m_redirected;
-  bool m_responseSent;
   bool m_responseContainsData;
   LoadType m_loadType;
   QNetworkAccessManager::Operation m_method;
   QNetworkRequest m_request;
 
-  bool m_deferred;
-
   // defer state holding
-  bool m_hasStarted;
-  bool m_callFinishOnResume;
-  bool m_callSendResponseIfNeededOnResume;
-  bool m_callForwardDataOnResume;
   int m_redirectionTries;
+
+  QNetworkReplyHandlerCallQueue m_queue;
 };
 
 // Self destructing QIODevice for FormData
