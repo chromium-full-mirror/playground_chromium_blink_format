@@ -63,6 +63,8 @@ class HandleBase {
  protected:
   HandleBase(HandleSlot slot) : m_slot(slot) {}
 
+  void swap(HandleBase& other) { std::swap(m_slot, other.m_slot); }
+
   HandleSlot slot() const { return m_slot; }
   void setSlot(HandleSlot slot) { m_slot = slot; }
 
@@ -155,8 +157,10 @@ class Handle : public HandleBase, public HandleConverter<Handle<T>, T> {
   template <typename U>
   Handle(Handle<U> o) {
     typename HandleTypes<T>::template validateUpcast<U>();
-    m_slot = o.slot();
+    setSlot(o.slot());
   }
+
+  void swap(Handle& other) { HandleBase::swap(other); }
 
   ExternalType get() const { return HandleTypes<T>::getFromSlot(this->slot()); }
 

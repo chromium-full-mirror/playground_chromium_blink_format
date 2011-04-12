@@ -169,15 +169,7 @@ struct AlreadyHashed : IntHash<unsigned> {
 };
 
 template <>
-struct HashTraits<String> : GenericHashTraits<String> {
-  static const bool emptyValueIsZero = true;
-  static void constructDeletedValue(String& slot) {
-    new (&slot) String(HashTableDeletedValue);
-  }
-  static bool isDeletedValue(const String& slot) {
-    return slot.isHashTableDeletedValue();
-  }
-};
+struct HashTraits<String> : SimpleClassHashTraits<String> {};
 }
 
 using WTF::StringHash;

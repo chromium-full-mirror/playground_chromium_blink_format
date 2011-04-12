@@ -78,6 +78,8 @@ class Strong : public Handle<T> {
 
   ~Strong() { clear(); }
 
+  void swap(Strong& other) { Handle<T>::swap(other); }
+
   void set(JSGlobalData& globalData, ExternalType value) {
     if (!slot())
       setSlot(globalData.allocateGlobalHandle());
@@ -135,16 +137,7 @@ struct VectorTraits<JSC::Strong<T>> : SimpleClassVectorTraits {
 };
 
 template <typename P>
-struct HashTraits<JSC::Strong<P>> : GenericHashTraits<JSC::Strong<P>> {
-  static const bool emptyValueIsZero = true;
-  static JSC::Strong<P> emptyValue() { return JSC::Strong<P>(); }
-  static void constructDeletedValue(JSC::Strong<P>& slot) {
-    new (&slot) JSC::Strong<P>(JSC::Strong<P>::HashTableDeletedValue);
-  }
-  static bool isDeletedValue(const JSC::Strong<P>& value) {
-    return value.isHashTableDeletedValue();
-  }
-};
+struct HashTraits<JSC::Strong<P>> : SimpleClassHashTraits<JSC::Strong<P>> {};
 }
 
 #endif  // Strong_h

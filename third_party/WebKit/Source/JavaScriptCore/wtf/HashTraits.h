@@ -106,16 +106,19 @@ struct HashTraits<P*> : GenericHashTraits<P*> {
   }
 };
 
-template <typename P>
-struct HashTraits<RefPtr<P>> : GenericHashTraits<RefPtr<P>> {
+template <typename T>
+struct SimpleClassHashTraits : GenericHashTraits<T> {
   static const bool emptyValueIsZero = true;
-  static void constructDeletedValue(RefPtr<P>& slot) {
-    new (&slot) RefPtr<P>(HashTableDeletedValue);
+  static void constructDeletedValue(T& slot) {
+    new (&slot) T(HashTableDeletedValue);
   }
-  static bool isDeletedValue(const RefPtr<P>& value) {
+  static bool isDeletedValue(const T& value) {
     return value.isHashTableDeletedValue();
   }
 };
+
+template <typename P>
+struct HashTraits<RefPtr<P>> : SimpleClassHashTraits<RefPtr<P>> {};
 
 // special traits for pairs, helpful for their use in HashMap implementation
 
