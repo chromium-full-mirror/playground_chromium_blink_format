@@ -51,8 +51,8 @@ static void drawNativeRect(GraphicsContext* context,
                            int y,
                            int w,
                            int h) {
-  skia::PlatformCanvas* canvas = context->platformContext()->canvas();
-  HDC dc = canvas->beginPlatformPaint();
+  SkCanvas* canvas = context->platformContext()->canvas();
+  HDC dc = skia::BeginPlatformPaint(canvas);
 
   RECT innerRc;
   innerRc.left = x;
@@ -61,13 +61,12 @@ static void drawNativeRect(GraphicsContext* context,
   innerRc.bottom = y + h;
   FillRect(dc, &innerRc, reinterpret_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
 
-  canvas->endPlatformPaint();
+  skia::EndPlatformPaint(canvas);
 }
 
 static Color getPixelAt(GraphicsContext* context, int x, int y) {
   const SkBitmap& bitmap =
-      context->platformContext()->canvas()->getTopPlatformDevice().accessBitmap(
-          false);
+      context->platformContext()->canvas()->getTopDevice()->accessBitmap(false);
   return Color(*reinterpret_cast<const RGBA32*>(bitmap.getAddr32(x, y)));
 }
 
@@ -75,7 +74,7 @@ static Color getPixelAt(GraphicsContext* context, int x, int y) {
 // Windows messing it up.
 static void clearTopLayerAlphaChannel(GraphicsContext* context) {
   SkBitmap& bitmap = const_cast<SkBitmap&>(
-      context->platformContext()->canvas()->getTopPlatformDevice().accessBitmap(
+      context->platformContext()->canvas()->getTopDevice()->accessBitmap(
           false));
   for (int y = 0; y < bitmap.height(); y++) {
     uint32_t* row = bitmap.getAddr32(0, y);
@@ -87,7 +86,7 @@ static void clearTopLayerAlphaChannel(GraphicsContext* context) {
 // Clears the alpha channel on the specified pixel.
 static void clearTopLayerAlphaPixel(GraphicsContext* context, int x, int y) {
   SkBitmap& bitmap = const_cast<SkBitmap&>(
-      context->platformContext()->canvas()->getTopPlatformDevice().accessBitmap(
+      context->platformContext()->canvas()->getTopDevice()->accessBitmap(
           false));
   *bitmap.getAddr32(x, y) &= 0x00FFFFFF;
 }
@@ -531,8 +530,8 @@ TEST(TransparencyWin, Scale) {
     SkBitmap& bitmap = const_cast<SkBitmap&>(helper.context()
                                                  ->platformContext()
                                                  ->canvas()
-                                                 ->getTopPlatformDevice()
-                                                 .accessBitmap(false));
+                                                 ->getTopDevice()
+                                                 ->accessBitmap(false));
     *bitmap.getAddr32(2, 2) &= 0x00FFFFFF;
     helper.composite();
   }
