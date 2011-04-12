@@ -53,62 +53,31 @@ namespace WebCore {
 
 class WebCoreSynchronousLoader : public ResourceHandleClient {
  public:
-  WebCoreSynchronousLoader();
+  WebCoreSynchronousLoader(ResourceResponse& response,
+                           ResourceError& error,
+                           Vector<char>& data)
+      : m_response(response), m_error(error), m_data(data) {}
 
-  void waitForCompletion();
-
-  virtual void didReceiveResponse(ResourceHandle*, const ResourceResponse&);
+  virtual void didReceiveResponse(ResourceHandle*,
+                                  const ResourceResponse& response) {
+    m_response = response;
+  }
   virtual void didReceiveData(ResourceHandle*,
-                              const char*,
-                              int,
-                              int lengthReceived);
-  virtual void didFinishLoading(ResourceHandle*, double /*finishTime*/);
-  virtual void didFail(ResourceHandle*, const ResourceError&);
-
-  ResourceResponse resourceResponse() const { return m_response; }
-  ResourceError resourceError() const { return m_error; }
-  Vector<char> data() const { return m_data; }
-
-  void setReplyFinished(bool finished) { m_replyFinished = finished; }
+                              const char* data,
+                              int length,
+                              int) {
+    m_data.append(data, length);
+  }
+  virtual void didFinishLoading(ResourceHandle*, double /*finishTime*/) {}
+  virtual void didFail(ResourceHandle*, const ResourceError& error) {
+    m_error = error;
+  }
 
  private:
-  ResourceResponse m_response;
-  ResourceError m_error;
-  Vector<char> m_data;
-  QEventLoop m_eventLoop;
-  bool m_replyFinished;
+  ResourceResponse& m_response;
+  ResourceError& m_error;
+  Vector<char>& m_data;
 };
-
-WebCoreSynchronousLoader::WebCoreSynchronousLoader() : m_replyFinished(false) {}
-
-void WebCoreSynchronousLoader::didReceiveResponse(
-    ResourceHandle*,
-    const ResourceResponse& response) {
-  m_response = response;
-}
-
-void WebCoreSynchronousLoader::didReceiveData(ResourceHandle*,
-                                              const char* data,
-                                              int length,
-                                              int) {
-  m_data.append(data, length);
-}
-
-void WebCoreSynchronousLoader::didFinishLoading(ResourceHandle*, double) {
-  if (!m_replyFinished)
-    m_eventLoop.exit();
-}
-
-void WebCoreSynchronousLoader::didFail(ResourceHandle*,
-                                       const ResourceError& error) {
-  m_error = error;
-  if (!m_replyFinished)
-    m_eventLoop.exit();
-}
-
-void WebCoreSynchronousLoader::waitForCompletion() {
-  m_eventLoop.exec(QEventLoop::ExcludeUserInputEvents);
-}
 
 ResourceHandleInternal::~ResourceHandleInternal() {}
 
@@ -190,7 +159,7 @@ void ResourceHandle::loadResourceSynchronously(
     ResourceError& error,
     ResourceResponse& response,
     Vector<char>& data) {
-  WebCoreSynchronousLoader syncLoader;
+  WebCoreSynchronousLoader syncLoader(response, error, data);
   RefPtr<ResourceHandle> handle =
       adoptRef(new ResourceHandle(request, &syncLoader, true, false));
 
@@ -204,20 +173,12 @@ void ResourceHandle::loadResourceSynchronously(
     d->m_firstRequest.setURL(urlWithCredentials);
   }
   d->m_context = context;
-  d->m_job = new QNetworkReplyHandler(handle.get(),
-                                      QNetworkReplyHandler::SynchronousLoad);
 
-  QNetworkReply* reply = d->m_job->reply();
-  // When using synchronous calls, we are finished when reaching this point.
-  if (reply->isFinished()) {
-    syncLoader.setReplyFinished(true);
-    d->m_job->synchronousLoad();
-  } else
-    syncLoader.waitForCompletion();
-
-  error = syncLoader.resourceError();
-  data = syncLoader.data();
-  response = syncLoader.resourceResponse();
+  // starting in deferred mode gives d->m_job the chance of being set before
+  // sending the request.
+  d->m_job = new QNetworkReplyHandler(
+      handle.get(), QNetworkReplyHandler::SynchronousLoad, true);
+  d->m_job->setLoadingDeferred(false);
 }
 
 void ResourceHandle::platformSetDefersLoading(bool defers) {
