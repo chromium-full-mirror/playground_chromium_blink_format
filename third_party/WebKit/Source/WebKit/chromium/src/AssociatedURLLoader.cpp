@@ -185,9 +185,10 @@ AssociatedURLLoader::AssociatedURLLoader(PassRefPtr<WebFrameImpl> frameImpl)
   m_options.allowCredentials = true;
   m_options.forcePreflight = false;
   m_options.crossOriginRequestPolicy =
-      AllowCrossOriginRequests;  // TODO(bbudge) Default should be
-                                 // DenyCrossOriginRequests, but this would
-                                 // break some tests.
+      WebURLLoaderOptions::CrossOriginRequestPolicyAllow;  // FIXME We should
+                                                           // deny by default,
+                                                           // but this would
+                                                           // break some tests.
 }
 
 AssociatedURLLoader::AssociatedURLLoader(PassRefPtr<WebFrameImpl> frameImpl,
@@ -206,9 +207,12 @@ AssociatedURLLoader::~AssociatedURLLoader() {
                      static_cast<int>(WebCore::webcore_name),   \
                  mismatching_enums)
 
-COMPILE_ASSERT_MATCHING_ENUM(DenyCrossOriginRequests, DenyCrossOriginRequests);
-COMPILE_ASSERT_MATCHING_ENUM(UseAccessControl, UseAccessControl);
-COMPILE_ASSERT_MATCHING_ENUM(AllowCrossOriginRequests,
+COMPILE_ASSERT_MATCHING_ENUM(WebURLLoaderOptions::CrossOriginRequestPolicyDeny,
+                             DenyCrossOriginRequests);
+COMPILE_ASSERT_MATCHING_ENUM(
+    WebURLLoaderOptions::CrossOriginRequestPolicyUseAccessControl,
+    UseAccessControl);
+COMPILE_ASSERT_MATCHING_ENUM(WebURLLoaderOptions::CrossOriginRequestPolicyAllow,
                              AllowCrossOriginRequests);
 
 void AssociatedURLLoader::loadSynchronously(const WebURLRequest& request,
