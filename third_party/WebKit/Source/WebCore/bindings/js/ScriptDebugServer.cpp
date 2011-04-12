@@ -212,7 +212,7 @@ void ScriptDebugServer::dispatchDidContinue(ScriptDebugListener* listener) {
 
 void ScriptDebugServer::dispatchDidParseSource(const ListenerSet& listeners,
                                                SourceProvider* sourceProvider,
-                                               ScriptWorldType worldType) {
+                                               bool isContentScript) {
   String sourceID =
       ustringToString(JSC::UString::number(sourceProvider->asID()));
   String url = ustringToString(sourceProvider->url());
@@ -227,7 +227,7 @@ void ScriptDebugServer::dispatchDidParseSource(const ListenerSet& listeners,
   copyToVector(listeners, copy);
   for (size_t i = 0; i < copy.size(); ++i)
     copy[i]->didParseSource(sourceID, url, data, lineOffset, columnOffset,
-                            worldType);
+                            isContentScript);
 }
 
 void ScriptDebugServer::dispatchFailedToParseSource(
@@ -246,10 +246,8 @@ void ScriptDebugServer::dispatchFailedToParseSource(
     copy[i]->failedToParseSource(url, data, firstLine, errorLine, errorMessage);
 }
 
-static ScriptWorldType currentWorldType(ExecState* exec) {
-  if (currentWorld(exec) == mainThreadNormalWorld())
-    return MAIN_WORLD;
-  return EXTENSIONS_WORLD;
+static bool isContentScript(ExecState* exec) {
+  return currentWorld(exec) != mainThreadNormalWorld();
 }
 
 void ScriptDebugServer::detach(JSGlobalObject* globalObject) {
@@ -286,10 +284,8 @@ void ScriptDebugServer::sourceParsed(ExecState* exec,
   if (isError)
     dispatchFailedToParseSource(*listeners, sourceProvider, errorLine,
                                 ustringToString(errorMessage));
-  else {
-    ScriptWorldType worldType = currentWorldType(exec);
-    dispatchDidParseSource(*listeners, sourceProvider, worldType);
-  }
+  else
+    dispatchDidParseSource(*listeners, sourceProvider, isContentScript(exec));
 
   m_callingListeners = false;
 }

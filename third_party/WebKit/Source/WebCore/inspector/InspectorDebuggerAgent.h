@@ -149,7 +149,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                               const String& data,
                               int lineOffset,
                               int columnOffset,
-                              ScriptWorldType);
+                              bool isContentScript);
   virtual void failedToParseSource(const String& url,
                                    const String& data,
                                    int firstLine,

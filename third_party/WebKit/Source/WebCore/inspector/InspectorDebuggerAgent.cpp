@@ -429,10 +429,10 @@ void InspectorDebuggerAgent::didParseSource(const String& sourceID,
                                             const String& data,
                                             int lineOffset,
                                             int columnOffset,
-                                            ScriptWorldType worldType) {
+                                            bool isContentScript) {
   // Don't send script content to the front end until it's really needed.
   m_frontend->scriptParsed(sourceID, url, lineOffset, columnOffset,
-                           data.length(), worldType);
+                           data.length(), isContentScript);
 
   m_scripts.set(sourceID, Script(url, data, lineOffset, columnOffset));
 

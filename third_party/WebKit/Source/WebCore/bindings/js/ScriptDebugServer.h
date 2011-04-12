@@ -116,7 +116,7 @@ class ScriptDebugServer : protected JSC::Debugger {
   void dispatchDidContinue(ScriptDebugListener*);
   void dispatchDidParseSource(const ListenerSet& listeners,
                               JSC::SourceProvider*,
-                              enum ScriptWorldType);
+                              bool isContentScript);
   void dispatchFailedToParseSource(const ListenerSet& listeners,
                                    JSC::SourceProvider*,
                                    int errorLine,
