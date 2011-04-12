@@ -708,7 +708,7 @@ class RenderBlock : public RenderBox {
                                BidiRun* lastRun,
                                bool firstLine,
                                bool lastLine,
-                               RenderObject* endObject,
+                               bool isLogicallyLastRunWrapped,
                                RenderObject* logicallyLastRunRenderer);
   InlineFlowBox* createLineBoxes(RenderObject*,
                                  bool firstLine,
