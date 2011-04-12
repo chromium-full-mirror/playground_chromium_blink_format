@@ -410,14 +410,14 @@ void PluginControllerProxy::geometryDidChange(
 
   ASSERT(m_plugin);
 
+  platformGeometryDidChange();
+
   if (!backingStoreHandle.isNull()) {
     // Create a new backing store.
     m_backingStore = ShareableBitmap::create(backingStoreHandle);
   }
 
   m_plugin->geometryDidChange(frameRect, clipRect);
-
-  platformGeometryDidChange(frameRect, clipRect);
 }
 
 void PluginControllerProxy::didEvaluateJavaScript(
