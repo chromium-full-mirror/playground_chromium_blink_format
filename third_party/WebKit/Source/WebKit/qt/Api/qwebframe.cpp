@@ -545,7 +545,7 @@ QWebFrame::QWebFrame(QWebPage* parent, QWebFrameData* frameData)
   }
 #if ENABLE(ORIENTATION_EVENTS) && ENABLE(DEVICE_ORIENTATION)
   connect(&d->m_orientation, SIGNAL(readingChanged()), this,
-          SLOT(orientationChanged()));
+          SLOT(_q_orientationChanged()));
   d->m_orientation.start();
 #endif
 }
@@ -556,7 +556,7 @@ QWebFrame::QWebFrame(QWebFrame* parent, QWebFrameData* frameData)
   d->init(this, frameData);
 #if ENABLE(ORIENTATION_EVENTS) && ENABLE(DEVICE_ORIENTATION)
   connect(&d->m_orientation, SIGNAL(readingChanged()), this,
-          SLOT(orientationChanged()));
+          SLOT(_q_orientationChanged()));
   d->m_orientation.start();
 #endif
 }
