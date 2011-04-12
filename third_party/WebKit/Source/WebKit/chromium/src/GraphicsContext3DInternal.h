@@ -403,6 +403,12 @@ class GraphicsContext3DInternal {
                                               GC3Dsizei width,
                                               GC3Dsizei height);
 
+  // Latch support
+  void getParentToChildLatchCHROMIUM(GC3Duint* latchId);
+  void getChildToParentLatchCHROMIUM(GC3Duint* latchId);
+  void waitLatchCHROMIUM(GC3Duint latchId);
+  void setLatchCHROMIUM(GC3Duint latchId);
+
  private:
   OwnPtr<WebKit::WebGraphicsContext3D> m_impl;
   OwnPtr<Extensions3DChromium> m_extensions;
