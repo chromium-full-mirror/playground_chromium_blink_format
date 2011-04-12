@@ -521,8 +521,13 @@ static inline void writeSVGInlineTextBox(TextStream& ts,
 static inline void writeSVGInlineTextBoxes(TextStream& ts,
                                            const RenderText& text,
                                            int indent) {
-  for (InlineTextBox* box = text.firstTextBox(); box; box = box->nextTextBox())
+  for (InlineTextBox* box = text.firstTextBox(); box;
+       box = box->nextTextBox()) {
+    if (!box->isSVGInlineTextBox())
+      continue;
+
     writeSVGInlineTextBox(ts, static_cast<SVGInlineTextBox*>(box), indent);
+  }
 }
 
 static void writeStandardPrefix(TextStream& ts,
