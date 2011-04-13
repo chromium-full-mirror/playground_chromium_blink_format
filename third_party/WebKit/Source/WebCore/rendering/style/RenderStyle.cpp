@@ -258,11 +258,11 @@ void RenderStyle::removeCachedPseudoStyle(PseudoId pid) {
 
 bool RenderStyle::inheritedNotEqual(const RenderStyle* other) const {
   return inherited_flags != other->inherited_flags ||
-         inherited != other->inherited ||
+         inherited != other->inherited
 #if ENABLE(SVG)
-         m_svgStyle->inheritedNotEqual(other->m_svgStyle.get()) ||
+         || m_svgStyle->inheritedNotEqual(other->m_svgStyle.get())
 #endif
-         rareInheritedData != other->rareInheritedData;
+         || rareInheritedData != other->rareInheritedData;
 }
 
 static bool positionedObjectMoved(const LengthBox& a, const LengthBox& b) {
