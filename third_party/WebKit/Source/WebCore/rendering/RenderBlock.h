@@ -39,6 +39,7 @@ class InlineIterator;
 class LayoutStateMaintainer;
 class LazyLineBreakIterator;
 class LineOffsets;
+class LineWidth;
 class RenderInline;
 
 struct BidiRun;
@@ -689,10 +690,6 @@ class RenderBlock : public RenderBox {
                              bool previousLineBrokeCleanly,
                              FloatingObject* lastFloatFromPreviousLine,
                              LineOffsets&);
-  void fitBelowFloats(float widthToFit,
-                      float totalOverhangWidth,
-                      bool firstLine,
-                      float& availableWidth);
   typedef std::pair<RenderText*, LazyLineBreakIterator> LineBreakIteratorInfo;
   InlineIterator findNextLineBreak(InlineBidiResolver&,
                                    bool firstLine,
@@ -1152,6 +1149,7 @@ class RenderBlock : public RenderBox {
   // (calling moveChildTo, moveAllChildrenTo, and makeChildrenNonInline).
   friend class RenderRubyBase;
   friend class LineOffsets;  // Needs to know FloatingObject
+  friend class LineWidth;
 };
 
 inline RenderBlock* toRenderBlock(RenderObject* object) {
