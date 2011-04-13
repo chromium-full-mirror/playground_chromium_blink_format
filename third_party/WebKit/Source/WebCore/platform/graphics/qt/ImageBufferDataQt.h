@@ -23,12 +23,12 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef ImageBufferData_h
-#define ImageBufferData_h
+#include "Image.h"
 
-#include "PlatformContextCairo.h"
-
-typedef struct _cairo_surface cairo_surface_t;
+#include "OwnPtr.h"
+#include <QPainter>
+#include <QPixmap>
+#include <wtf/RefPtr.h>
 
 namespace WebCore {
 
@@ -38,10 +38,11 @@ class ImageBufferData {
  public:
   ImageBufferData(const IntSize&);
 
-  cairo_surface_t* m_surface;
-  PlatformContextCairo m_platformContext;
+  QImage toQImage() const;
+
+  QPixmap m_pixmap;
+  OwnPtr<QPainter> m_painter;
+  RefPtr<Image> m_image;
 };
 
 }  // namespace WebCore
-
-#endif  // ImageBufferData_h

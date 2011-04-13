@@ -1,5 +1,7 @@
 /*
- * Copyright (C) 2008 Google Inc. All rights reserved.
+ * Copyright (C) 2010 Stephan Aßmus <superstippi@gmx.de>
+ *
+ * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,16 +25,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef ImageBufferData_h
-#define ImageBufferData_h
-
-#include "Image.h"
-#include <wtf/RefPtr.h>
-
-#include <QPainter>
-#include <QPixmap>
-
-#include "OwnPtr.h"
+#include <Bitmap.h>
+#include <View.h>
 
 namespace WebCore {
 
@@ -41,14 +35,10 @@ class IntSize;
 class ImageBufferData {
  public:
   ImageBufferData(const IntSize&);
+  ~ImageBufferData();
 
-  QImage toQImage() const;
-
-  QPixmap m_pixmap;
-  OwnPtr<QPainter> m_painter;
-  RefPtr<Image> m_image;
+  BBitmap m_bitmap;
+  BView m_view;
 };
 
 }  // namespace WebCore
-
-#endif  // ImageBufferData_h

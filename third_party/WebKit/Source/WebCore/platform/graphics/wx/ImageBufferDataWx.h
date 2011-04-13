@@ -23,9 +23,6 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef ImageBufferData_h
-#define ImageBufferData_h
-
 #include "OwnPtr.h"
 
 namespace WebCore {
@@ -38,5 +35,3 @@ class ImageBufferData {
 };
 
 }  // namespace WebCore
-
-#endif  // ImageBufferData_h
