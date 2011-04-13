@@ -718,8 +718,13 @@ void PlatformContextSkia::setSharedGraphicsContext3D(
     gr->resetContext();
     drawingBuffer->setGrContext(gr);
 
-    SkDeviceFactory* factory =
-        new SkGpuDeviceFactory(gr, SkGpuDevice::Current3DApiRenderTarget());
+    GrPlatformSurfaceDesc drawBufDesc;
+    drawingBuffer->getGrPlatformSurfaceDesc(&drawBufDesc);
+    GrTexture* drawBufTex =
+        static_cast<GrTexture*>(gr->createPlatformSurface(drawBufDesc));
+    SkDeviceFactory* factory = new SkGpuDeviceFactory(gr, drawBufTex);
+    drawBufTex->unref();
+
     SkDevice* device = factory->newDevice(
         m_canvas, SkBitmap::kARGB_8888_Config, drawingBuffer->size().width(),
         drawingBuffer->size().height(), false, false);
