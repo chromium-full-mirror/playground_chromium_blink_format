@@ -93,9 +93,12 @@ inline Local<T>& Local<T>::operator=(Handle<T> other) {
 }
 
 template <typename T>
-inline void Local<T>::set(ExternalType value) {
+inline void Local<T>::set(ExternalType externalType) {
   ASSERT(slot());
-  *slot() = value;
+  ASSERT(!HandleTypes<T>::toJSValue(externalType) ||
+         !HandleTypes<T>::toJSValue(externalType).isCell() ||
+         Heap::isMarked(HandleTypes<T>::toJSValue(externalType).asCell()));
+  *slot() = externalType;
 }
 
 template <typename T, unsigned inlineCapacity = 0>
