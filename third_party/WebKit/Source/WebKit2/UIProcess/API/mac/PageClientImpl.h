@@ -128,6 +128,7 @@ class PageClientImpl : public PageClient {
   virtual void didPerformDictionaryLookup(const String&,
                                           double scaleFactor,
                                           const DictionaryPopupInfo&);
+  virtual void dismissDictionaryLookupPanel();
 
   virtual void showCorrectionPanel(
       WebCore::CorrectionPanelInfo::PanelType,

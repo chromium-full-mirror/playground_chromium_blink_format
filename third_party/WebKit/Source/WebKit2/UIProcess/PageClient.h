@@ -152,6 +152,7 @@ class PageClient {
   virtual void didPerformDictionaryLookup(const String&,
                                           double scaleFactor,
                                           const DictionaryPopupInfo&) = 0;
+  virtual void dismissDictionaryLookupPanel() = 0;
   virtual void showCorrectionPanel(
       WebCore::CorrectionPanelInfo::PanelType,
       const WebCore::FloatRect& boundingBoxOfReplacedString,
