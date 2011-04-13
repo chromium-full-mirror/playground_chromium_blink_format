@@ -81,7 +81,7 @@ class ApplyPropertyExpandingSuppressValue : public ApplyPropertyExpanding {
                                       ApplyPropertyBase* four = 0)
       : ApplyPropertyExpanding(one, two, three, four) {}
 
-  virtual void applyValue(CSSStyleSelector*, CSSValue*) {
+  virtual void applyValue(CSSStyleSelector*, CSSValue*) const {
     ASSERT_NOT_REACHED();
   }
 };
