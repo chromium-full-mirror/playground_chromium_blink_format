@@ -41,6 +41,7 @@ class Extensions3DOpenGL : public Extensions3D {
   // Extensions3D methods.
   virtual bool supports(const String&);
   virtual void ensureEnabled(const String&);
+  virtual bool isEnabled(const String&);
   virtual int getGraphicsResetStatusARB();
   virtual void blitFramebuffer(long srcX0,
                                long srcY0,

@@ -868,6 +868,12 @@ bool GraphicsContext3DInternal::ensureExtensionEnabled(const String& name) {
   return m_enabledExtensions.contains(mappedName);
 }
 
+bool GraphicsContext3DInternal::isExtensionEnabled(const String& name) {
+  initializeExtensions();
+  String mappedName = mapExtensionName(name);
+  return m_enabledExtensions.contains(mappedName);
+}
+
 DELEGATE_TO_IMPL_4R(mapBufferSubDataCHROMIUM,
                     GC3Denum,
                     GC3Dsizeiptr,
