@@ -808,6 +808,11 @@ void MediaPlayer::playbackStateChanged() {
   if (m_mediaPlayerClient)
     m_mediaPlayerClient->mediaPlayerPlaybackStateChanged(this);
 }
+
+void MediaPlayer::firstVideoFrameAvailable() {
+  if (m_mediaPlayerClient)
+    m_mediaPlayerClient->mediaPlayerFirstVideoFrameAvailable(this);
+}
 }
 
 #endif
