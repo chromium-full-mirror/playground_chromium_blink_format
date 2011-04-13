@@ -234,7 +234,6 @@ class RenderThemeQt : public RenderTheme {
                                                   float duration) const;
 
  private:
-  HTMLMediaElement* getMediaElementFromRenderObject(RenderObject* o) const;
   void paintMediaBackground(QPainter* painter, const IntRect& r) const;
   double mediaControlsBaselineOpacity() const;
   QColor getMediaControlForegroundColor(RenderObject* o = 0) const;
