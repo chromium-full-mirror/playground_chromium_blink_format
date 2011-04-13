@@ -143,10 +143,10 @@ class InspectorDOMAgent {
                                 RefPtr<InspectorArray>* listenersArray);
   void performSearch(ErrorString*,
                      const String& whitespaceTrimmedQuery,
-                     bool runSynchronously);
+                     const bool* const runSynchronously);
   void cancelSearch(ErrorString*);
   void resolveNode(ErrorString*, int nodeId, RefPtr<InspectorObject>* result);
-  void setSearchingForNode(ErrorString*, bool enabled, bool* newState);
+  void setSearchingForNode(ErrorString*, bool enabled);
   void pushNodeToFrontend(ErrorString*, const String& objectId, int* nodeId);
   void pushNodeByPathToFrontend(ErrorString*, const String& path, int* nodeId);
   void hideHighlight(ErrorString*);

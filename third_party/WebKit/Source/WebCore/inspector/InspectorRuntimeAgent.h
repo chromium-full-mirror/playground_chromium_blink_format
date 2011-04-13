@@ -55,8 +55,8 @@ class InspectorRuntimeAgent {
   // Part of the protocol.
   void evaluate(ErrorString*,
                 const String& expression,
-                const String& objectGroup,
-                const bool* const optionalIncludeCommandLineAPI,
+                const String* const objectGroup,
+                const bool* const includeCommandLineAPI,
                 RefPtr<InspectorObject>* result);
   void evaluateOn(ErrorString*,
                   const String& objectId,

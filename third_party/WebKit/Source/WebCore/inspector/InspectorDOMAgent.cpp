@@ -438,8 +438,7 @@ void InspectorDOMAgent::getDocument(ErrorString*,
   reset();
   m_document = doc;
 
-  if (!m_documentNodeToIdMap.contains(m_document))
-    *root = buildObjectForNode(m_document.get(), 2, &m_documentNodeToIdMap);
+  *root = buildObjectForNode(m_document.get(), 2, &m_documentNodeToIdMap);
 }
 
 void InspectorDOMAgent::pushChildNodesToFrontend(int nodeId) {
@@ -797,7 +796,7 @@ void InspectorDOMAgent::getEventListenersForNode(
 
 void InspectorDOMAgent::performSearch(ErrorString* error,
                                       const String& whitespaceTrimmedQuery,
-                                      bool runSynchronously) {
+                                      const bool* const runSynchronously) {
   // FIXME: Few things are missing here:
   // 1) Search works with node granularity - number of matches within node is
   // not calculated.
@@ -891,7 +890,7 @@ void InspectorDOMAgent::performSearch(ErrorString* error,
         new MatchXPathJob(document, whitespaceTrimmedQuery));
   }
 
-  if (runSynchronously) {
+  if (runSynchronously && *runSynchronously) {
     // For tests.
     ListHashSet<Node*> resultCollector;
     for (Deque<MatchJob*>::iterator it = m_pendingMatchJobs.begin();
@@ -981,10 +980,7 @@ void InspectorDOMAgent::setSearchingForNode(bool enabled) {
   }
 }
 
-void InspectorDOMAgent::setSearchingForNode(ErrorString*,
-                                            bool enabled,
-                                            bool* newState) {
-  *newState = enabled;
+void InspectorDOMAgent::setSearchingForNode(ErrorString*, bool enabled) {
   setSearchingForNode(enabled);
 }
 

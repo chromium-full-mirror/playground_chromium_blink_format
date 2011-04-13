@@ -117,8 +117,8 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void evaluateOnCallFrame(ErrorString*,
                            const String& callFrameId,
                            const String& expression,
-                           const String& objectGroup,
-                           const bool* const optionalIncludeCommandLineAPI,
+                           const String* const objectGroup,
+                           const bool* const includeCommandLineAPI,
                            RefPtr<InspectorObject>* result);
 
   class Listener {
