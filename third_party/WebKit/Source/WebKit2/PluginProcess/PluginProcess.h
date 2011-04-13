@@ -67,6 +67,9 @@ class PluginProcess : ChildProcess {
   PluginProcess();
   ~PluginProcess();
 
+  // ChildProcess
+  virtual bool shouldTerminate();
+
   // CoreIPC::Connection::Client
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
@@ -88,9 +91,6 @@ class PluginProcess : ChildProcess {
                      uint64_t maxAgeInSeconds,
                      uint64_t callbackID);
 
-  void startShutdownTimerIfNecessary();
-  void shutdownTimerFired();
-
   void platformInitialize(const PluginProcessCreationParameters&);
 
   // The connection to the UI process.
@@ -104,9 +104,6 @@ class PluginProcess : ChildProcess {
 
   // The plug-in module.
   RefPtr<NetscapePluginModule> m_pluginModule;
-
-  // A timer used for the shutdown timeout.
-  RunLoop::Timer<PluginProcess> m_shutdownTimer;
 
 #if USE(ACCELERATED_COMPOSITING) && PLATFORM(MAC)
   // The Mach port used for accelerated compositing.
