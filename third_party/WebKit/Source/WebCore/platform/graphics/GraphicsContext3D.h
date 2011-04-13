@@ -65,7 +65,6 @@ class QPainter;
 class QRect;
 QT_END_NAMESPACE
 #elif PLATFORM(GTK)
-typedef struct _cairo cairo_t;
 typedef unsigned int GLuint;
 #endif
 
@@ -93,6 +92,9 @@ class Extensions3DOpenGL;
 class HostWindow;
 class Image;
 class ImageData;
+#if PLATFORM(CAIRO)
+class PlatformContextCairo;
+#endif
 
 struct ActiveInfo {
   String name;
@@ -898,7 +900,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
                      int imageHeight,
                      int canvasWidth,
                      int canvasHeight,
-                     cairo_t* context);
+                     PlatformContextCairo* context);
 #endif
 
   void markContextChanged();
