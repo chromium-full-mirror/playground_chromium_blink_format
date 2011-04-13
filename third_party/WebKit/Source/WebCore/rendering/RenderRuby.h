@@ -51,6 +51,8 @@ namespace WebCore {
 //
 // Note: <rp> elements are defined as having 'display:none' and thus normally
 // are not assigned a renderer.
+//
+// Generated :before/:after content is shunted into anonymous inline blocks
 
 // <ruby> when used as 'display:inline'
 class RenderRubyAsInline : public RenderInline {
@@ -58,7 +60,6 @@ class RenderRubyAsInline : public RenderInline {
   RenderRubyAsInline(Node*);
   virtual ~RenderRubyAsInline();
 
-  virtual bool isChildAllowed(RenderObject*, RenderStyle*) const;
   virtual void addChild(RenderObject* child, RenderObject* beforeChild = 0);
   virtual void removeChild(RenderObject* child);
 
@@ -77,7 +78,6 @@ class RenderRubyAsBlock : public RenderBlock {
   RenderRubyAsBlock(Node*);
   virtual ~RenderRubyAsBlock();
 
-  virtual bool isChildAllowed(RenderObject*, RenderStyle*) const;
   virtual void addChild(RenderObject* child, RenderObject* beforeChild = 0);
   virtual void removeChild(RenderObject* child);
 
