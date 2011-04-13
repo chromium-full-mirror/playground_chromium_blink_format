@@ -110,8 +110,6 @@ class QNetworkReplyHandler : public QObject {
 
   QNetworkReply* release();
 
-  void synchronousLoad();
-
  public slots:
   void finish();
   void sendResponseIfNeeded();
