@@ -1464,6 +1464,9 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       store.getUInt32ValueForKey(WebPreferencesKey::defaultFontSizeKey()));
   settings->setDefaultFixedFontSize(
       store.getUInt32ValueForKey(WebPreferencesKey::defaultFixedFontSizeKey()));
+  settings->setEditableLinkBehavior(
+      static_cast<WebCore::EditableLinkBehavior>(store.getUInt32ValueForKey(
+          WebPreferencesKey::editableLinkBehaviorKey())));
 
   settings->setAcceleratedCompositingEnabled(
       store.getBoolValueForKey(
