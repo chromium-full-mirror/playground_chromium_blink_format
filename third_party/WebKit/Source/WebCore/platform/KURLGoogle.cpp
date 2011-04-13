@@ -161,6 +161,9 @@ KURLGooglePrivate::KURLGooglePrivate(const url_parse::Parsed& parsed,
       m_utf8IsASCII(true),
       m_stringIsValid(false) {}
 
+KURLGooglePrivate::KURLGooglePrivate(WTF::HashTableDeletedValueType)
+    : m_string(WTF::HashTableDeletedValue) {}
+
 // Setters for the data. Using the ASCII version when you know the
 // data is ASCII will be slightly more efficient. The UTF-8 version
 // will always be correct if the caller is unsure.
