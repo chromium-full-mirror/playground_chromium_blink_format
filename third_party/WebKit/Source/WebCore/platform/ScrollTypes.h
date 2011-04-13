@@ -103,6 +103,12 @@ enum ScrollGranularity {
   ScrollByPixel
 };
 
+enum ScrollElasticity {
+  ScrollElasticityAutomatic,
+  ScrollElasticityNone,
+  ScrollElasticityAllowed
+};
+
 enum ScrollbarOrientation { HorizontalScrollbar, VerticalScrollbar };
 
 enum ScrollbarMode { ScrollbarAuto, ScrollbarAlwaysOff, ScrollbarAlwaysOn };
