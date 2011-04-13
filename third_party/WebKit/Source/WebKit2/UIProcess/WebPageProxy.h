@@ -814,6 +814,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                        const ContextMenuState&,
                        const Vector<WebContextMenuItemData>&,
                        CoreIPC::ArgumentDecoder*);
+  void internalShowContextMenu(const WebCore::IntPoint& menuLocation,
+                               const ContextMenuState&,
+                               const Vector<WebContextMenuItemData>&,
+                               CoreIPC::ArgumentDecoder*);
 
 #if PLATFORM(MAC)
   // Speech.

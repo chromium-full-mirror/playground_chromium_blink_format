@@ -519,6 +519,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                        double time);
   void simulateMouseMotion(WebCore::IntPoint, double time);
 
+  void contextMenuShowing() { m_isShowingContextMenu = true; }
+
  private:
   WebPage(uint64_t pageID, const WebPageCreationParameters&);
 
@@ -587,6 +589,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 #if ENABLE(TOUCH_EVENTS)
   void touchEvent(const WebTouchEvent&);
 #endif
+  void contextMenuHidden() { m_isShowingContextMenu = false; }
 
   static void scroll(WebCore::Page*,
                      WebCore::ScrollDirection,
@@ -787,6 +790,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   bool m_cachedMainFrameIsPinnedToLeftSide;
   bool m_cachedMainFrameIsPinnedToRightSide;
+
+  bool m_isShowingContextMenu;
 
 #if PLATFORM(WIN)
   bool m_gestureReachedScrollingLimit;
