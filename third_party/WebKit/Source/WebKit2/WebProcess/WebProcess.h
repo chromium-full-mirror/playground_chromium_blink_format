@@ -66,7 +66,7 @@ struct WebPageGroupData;
 struct WebPreferencesStore;
 struct WebProcessCreationParameters;
 
-class WebProcess : ChildProcess {
+class WebProcess : public ChildProcess {
  public:
   static WebProcess& shared();
 
@@ -110,9 +110,6 @@ class WebProcess : ChildProcess {
     return m_networkAccessManager;
   }
 #endif
-
-  // Will terminate the web process if there are no live pages or downloads.
-  void terminateIfPossible();
 
   bool shouldUseCustomRepresentationForMIMEType(const String& mimeType) const {
     return m_mimeTypesWithCustomRepresentations.contains(mimeType);
@@ -196,6 +193,7 @@ class WebProcess : ChildProcess {
 
   // ChildProcess
   virtual bool shouldTerminate();
+  virtual void terminate();
 
   // CoreIPC::Connection::Client
   void didReceiveMessage(CoreIPC::Connection*,
