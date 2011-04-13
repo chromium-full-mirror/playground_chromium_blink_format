@@ -29,6 +29,7 @@
 
 #include "WKAPICast.h"
 #include "WebPreferences.h"
+#include <WebCore/Settings.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefPtr.h>
 
@@ -254,14 +255,15 @@ uint32_t WKPreferencesGetMinimumFontSize(WKPreferencesRef preferencesRef) {
 }
 
 void WKPreferencesSetEditableLinkBehavior(WKPreferencesRef preferencesRef,
-                                          WKEditableLinkBehavior behavior) {
-  toImpl(preferencesRef)->setEditableLinkBehavior(behavior);
+                                          WKEditableLinkBehavior wkBehavior) {
+  toImpl(preferencesRef)
+      ->setEditableLinkBehavior(toEditableLinkBehavior(wkBehavior));
 }
 
 WKEditableLinkBehavior WKPreferencesGetEditableLinkBehavior(
     WKPreferencesRef preferencesRef) {
-  return static_cast<WKEditableLinkBehavior>(
-      toImpl(preferencesRef)->editableLinkBehavior());
+  return toAPI(static_cast<WebCore::EditableLinkBehavior>(
+      toImpl(preferencesRef)->editableLinkBehavior()));
 }
 
 void WKPreferencesSetDefaultTextEncodingName(WKPreferencesRef preferencesRef,
