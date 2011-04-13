@@ -120,9 +120,6 @@ void SVGTextPositioningElement::svgAttributeChanged(
     RenderSVGResource::markForLayoutAndParentResourceInvalidation(renderer);
     return;
   }
-
-  if (SVGTextContentElement::isKnownAttribute(attrName))
-    RenderSVGResource::markForLayoutAndParentResourceInvalidation(renderer);
 }
 
 void SVGTextPositioningElement::childrenChanged(bool changedByParser,

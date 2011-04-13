@@ -52,7 +52,7 @@ void SVGTextChunkBuilder::buildTextChunks(
   unsigned boxPosition = 0;
   unsigned boxCount = lineLayoutBoxes.size();
   for (; boxPosition < boxCount; ++boxPosition) {
-    SVGInlineTextBox* textBox = lineLayoutBoxes.at(boxPosition);
+    SVGInlineTextBox* textBox = lineLayoutBoxes[boxPosition];
     if (!textBox->startsNewTextChunk())
       continue;
 
@@ -83,7 +83,7 @@ void SVGTextChunkBuilder::layoutTextChunks(
 
   unsigned chunkCount = m_textChunks.size();
   for (unsigned i = 0; i < chunkCount; ++i)
-    processTextChunk(m_textChunks.at(i));
+    processTextChunk(m_textChunks[i]);
 
   m_textChunks.clear();
 }
@@ -92,7 +92,7 @@ void SVGTextChunkBuilder::addTextChunk(
     Vector<SVGInlineTextBox*>& lineLayoutBoxes,
     unsigned boxStart,
     unsigned boxCount) {
-  SVGInlineTextBox* textBox = lineLayoutBoxes.at(boxStart);
+  SVGInlineTextBox* textBox = lineLayoutBoxes[boxStart];
   ASSERT(textBox);
 
   RenderSVGInlineText* textRenderer =
@@ -133,7 +133,7 @@ void SVGTextChunkBuilder::addTextChunk(
   if (SVGTextContentElement* textContentElement =
           SVGTextContentElement::elementFromRenderer(textRenderer->parent())) {
     desiredTextLength =
-        textContentElement->textLength().value(textContentElement);
+        textContentElement->specifiedTextLength().value(textContentElement);
 
     switch (static_cast<SVGTextContentElement::SVGLengthAdjustType>(
         textContentElement->lengthAdjust())) {
@@ -152,7 +152,7 @@ void SVGTextChunkBuilder::addTextChunk(
 
   Vector<SVGInlineTextBox*>& boxes = chunk.boxes();
   for (unsigned i = boxStart; i < boxStart + boxCount; ++i)
-    boxes.append(lineLayoutBoxes.at(i));
+    boxes.append(lineLayoutBoxes[i]);
 
   m_textChunks.append(chunk);
 }
@@ -182,7 +182,7 @@ void SVGTextChunkBuilder::processTextChunk(const SVGTextChunk& chunk) {
       unsigned atCharacter = 0;
       for (unsigned boxPosition = 0; boxPosition < boxCount; ++boxPosition) {
         Vector<SVGTextFragment>& fragments =
-            boxes.at(boxPosition)->textFragments();
+            boxes[boxPosition]->textFragments();
         if (fragments.isEmpty())
           continue;
         processTextLengthSpacingCorrection(isVerticalText, textLengthShift,
@@ -190,19 +190,19 @@ void SVGTextChunkBuilder::processTextChunk(const SVGTextChunk& chunk) {
       }
     } else {
       ASSERT(chunk.hasLengthAdjustSpacingAndGlyphs());
-      float scale = chunk.desiredTextLength() / chunkLength;
+      float textLengthScale = chunk.desiredTextLength() / chunkLength;
       AffineTransform spacingAndGlyphsTransform;
 
       bool foundFirstFragment = false;
       for (unsigned boxPosition = 0; boxPosition < boxCount; ++boxPosition) {
-        SVGInlineTextBox* textBox = boxes.at(boxPosition);
+        SVGInlineTextBox* textBox = boxes[boxPosition];
         Vector<SVGTextFragment>& fragments = textBox->textFragments();
         if (fragments.isEmpty())
           continue;
 
         if (!foundFirstFragment) {
           foundFirstFragment = true;
-          buildSpacingAndGlyphsTransform(isVerticalText, scale,
+          buildSpacingAndGlyphsTransform(isVerticalText, textLengthScale,
                                          fragments.first(),
                                          spacingAndGlyphsTransform);
         }
@@ -225,7 +225,7 @@ void SVGTextChunkBuilder::processTextChunk(const SVGTextChunk& chunk) {
 
   float textAnchorShift = chunk.calculateTextAnchorShift(chunkLength);
   for (unsigned boxPosition = 0; boxPosition < boxCount; ++boxPosition) {
-    Vector<SVGTextFragment>& fragments = boxes.at(boxPosition)->textFragments();
+    Vector<SVGTextFragment>& fragments = boxes[boxPosition]->textFragments();
     if (fragments.isEmpty())
       continue;
     processTextAnchorCorrection(isVerticalText, textAnchorShift, fragments);
@@ -239,7 +239,7 @@ void SVGTextChunkBuilder::processTextLengthSpacingCorrection(
     unsigned& atCharacter) {
   unsigned fragmentCount = fragments.size();
   for (unsigned i = 0; i < fragmentCount; ++i) {
-    SVGTextFragment& fragment = fragments.at(i);
+    SVGTextFragment& fragment = fragments[i];
 
     if (isVerticalText)
       fragment.y += textLengthShift * atCharacter;
@@ -256,7 +256,7 @@ void SVGTextChunkBuilder::processTextAnchorCorrection(
     Vector<SVGTextFragment>& fragments) {
   unsigned fragmentCount = fragments.size();
   for (unsigned i = 0; i < fragmentCount; ++i) {
-    SVGTextFragment& fragment = fragments.at(i);
+    SVGTextFragment& fragment = fragments[i];
 
     if (isVerticalText)
       fragment.y += textAnchorShift;

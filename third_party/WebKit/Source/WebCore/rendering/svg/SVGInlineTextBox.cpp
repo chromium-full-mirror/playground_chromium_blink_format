@@ -72,9 +72,11 @@ int SVGInlineTextBox::offsetForPositionInFragment(
 
   // Eventually handle lengthAdjust="spacingAndGlyphs".
   // FIXME: Handle vertical text.
-  if (!fragment.transform.isIdentity())
+  AffineTransform fragmentTransform;
+  fragment.buildFragmentTransform(fragmentTransform);
+  if (!fragmentTransform.isIdentity())
     textRun.setHorizontalGlyphStretch(
-        narrowPrecisionToFloat(fragment.transform.xScale()));
+        narrowPrecisionToFloat(fragmentTransform.xScale()));
 
   return fragment.characterOffset - start() +
          textRenderer->scaledFont().offsetForPosition(
@@ -136,6 +138,7 @@ IntRect SVGInlineTextBox::selectionRect(int,
   RenderStyle* style = text->style();
   ASSERT(style);
 
+  AffineTransform fragmentTransform;
   FloatRect selectionRect;
   int fragmentStartPosition = 0;
   int fragmentEndPosition = 0;
@@ -152,8 +155,9 @@ IntRect SVGInlineTextBox::selectionRect(int,
 
     FloatRect fragmentRect = selectionRectForTextFragment(
         fragment, fragmentStartPosition, fragmentEndPosition, style);
-    if (!fragment.transform.isIdentity())
-      fragmentRect = fragment.transform.mapRect(fragmentRect);
+    fragment.buildFragmentTransform(fragmentTransform);
+    if (!fragmentTransform.isIdentity())
+      fragmentRect = fragmentTransform.mapRect(fragmentRect);
 
     selectionRect.unite(fragmentRect);
   }
@@ -226,6 +230,7 @@ void SVGInlineTextBox::paintSelectionBackground(PaintInfo& paintInfo) {
 
   int fragmentStartPosition = 0;
   int fragmentEndPosition = 0;
+  AffineTransform fragmentTransform;
   unsigned textFragmentsSize = m_textFragments.size();
   for (unsigned i = 0; i < textFragmentsSize; ++i) {
     SVGTextFragment& fragment = m_textFragments.at(i);
@@ -238,9 +243,9 @@ void SVGInlineTextBox::paintSelectionBackground(PaintInfo& paintInfo) {
       continue;
 
     paintInfo.context->save();
-
-    if (!fragment.transform.isIdentity())
-      paintInfo.context->concatCTM(fragment.transform);
+    fragment.buildFragmentTransform(fragmentTransform);
+    if (!fragmentTransform.isIdentity())
+      paintInfo.context->concatCTM(fragmentTransform);
 
     paintInfo.context->setFillColor(backgroundColor, style->colorSpace());
     paintInfo.context->fillRect(
@@ -308,15 +313,16 @@ void SVGInlineTextBox::paint(PaintInfo& paintInfo, int, int, int, int) {
       selectionStyle = style;
   }
 
+  AffineTransform fragmentTransform;
   unsigned textFragmentsSize = m_textFragments.size();
   for (unsigned i = 0; i < textFragmentsSize; ++i) {
     SVGTextFragment& fragment = m_textFragments.at(i);
     ASSERT(!m_paintingResource);
 
     paintInfo.context->save();
-
-    if (!fragment.transform.isIdentity())
-      paintInfo.context->concatCTM(fragment.transform);
+    fragment.buildFragmentTransform(fragmentTransform);
+    if (!fragmentTransform.isIdentity())
+      paintInfo.context->concatCTM(fragmentTransform);
 
     // Spec: All text decorations except line-through should be drawn before the
     // text is filled and stroked; thus, the text is rendered on top of these
@@ -780,14 +786,15 @@ IntRect SVGInlineTextBox::calculateBoundaries() const {
   float baseline =
       textRenderer->scaledFont().fontMetrics().floatAscent() / scalingFactor;
 
+  AffineTransform fragmentTransform;
   unsigned textFragmentsSize = m_textFragments.size();
   for (unsigned i = 0; i < textFragmentsSize; ++i) {
     const SVGTextFragment& fragment = m_textFragments.at(i);
     FloatRect fragmentRect(fragment.x, fragment.y - baseline, fragment.width,
                            fragment.height);
-
-    if (!fragment.transform.isIdentity())
-      fragmentRect = fragment.transform.mapRect(fragmentRect);
+    fragment.buildFragmentTransform(fragmentTransform);
+    if (!fragmentTransform.isIdentity())
+      fragmentRect = fragmentTransform.mapRect(fragmentRect);
 
     textRect.unite(fragmentRect);
   }
