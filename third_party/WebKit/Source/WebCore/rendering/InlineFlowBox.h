@@ -211,7 +211,6 @@ class InlineFlowBox : public InlineBox {
                                     bool isLogicallyLastRunWrapped,
                                     RenderObject* logicallyLastRunRenderer);
   int getFlowSpacingLogicalWidth();
-  bool onEndChain(RenderObject* endObject);
   float placeBoxesInInlineDirection(float logicalLeft,
                                     bool& needsWordSpacing,
                                     GlyphOverflowAndFallbackFontsMap&);
