@@ -143,11 +143,11 @@ void JSGlobalObject::putWithAttributes(ExecState* exec,
                                    attributes))
     return;
 
-  JSValue valueBefore = getDirect(propertyName);
+  JSValue valueBefore = getDirect(exec->globalData(), propertyName);
   PutPropertySlot slot;
   JSVariableObject::put(exec, propertyName, value, slot);
   if (!valueBefore) {
-    JSValue valueAfter = getDirect(propertyName);
+    JSValue valueAfter = getDirect(exec->globalData(), propertyName);
     if (valueAfter)
       JSObject::putWithAttributes(exec, propertyName, valueAfter, attributes);
   }
@@ -524,17 +524,18 @@ void JSGlobalObject::reset(JSValue prototype) {
       DontEnum);
 #endif
 
-  resetPrototype(prototype);
+  resetPrototype(exec->globalData(), prototype);
 }
 
 // Set prototype, and also insert the object prototype at the end of the chain.
-void JSGlobalObject::resetPrototype(JSValue prototype) {
-  setPrototype(prototype);
+void JSGlobalObject::resetPrototype(JSGlobalData& globalData,
+                                    JSValue prototype) {
+  setPrototype(globalData, prototype);
 
   JSObject* oldLastInPrototypeChain = lastInPrototypeChain(this);
   JSObject* objectPrototype = m_objectPrototype.get();
   if (oldLastInPrototypeChain != objectPrototype)
-    oldLastInPrototypeChain->setPrototype(objectPrototype);
+    oldLastInPrototypeChain->setPrototype(globalData, objectPrototype);
 }
 
 void JSGlobalObject::markChildren(MarkStack& markStack) {

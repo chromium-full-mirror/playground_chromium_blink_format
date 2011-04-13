@@ -289,7 +289,8 @@ JSObject* OpaqueJSClass::prototype(ExecState* exec) {
              // our reference on destruction
     if (parentClass) {
       if (JSObject* prototype = parentClass->prototype(exec))
-        jsClassData.cachedPrototype->setPrototype(prototype);
+        jsClassData.cachedPrototype->setPrototype(exec->globalData(),
+                                                  prototype);
     }
   }
   return jsClassData.cachedPrototype.get();

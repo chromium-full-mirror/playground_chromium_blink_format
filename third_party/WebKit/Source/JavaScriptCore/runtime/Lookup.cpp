@@ -80,7 +80,7 @@ void setUpStaticFunctionSlot(ExecState* exec,
          asObject(thisObj->getAnonymousValue(0).asCell())->isGlobalObject());
   ASSERT(entry->attributes() & Function);
   WriteBarrierBase<Unknown>* location =
-      thisObj->getDirectLocation(propertyName);
+      thisObj->getDirectLocation(exec->globalData(), propertyName);
 
   if (!location) {
     JSFunction* function;
@@ -101,7 +101,7 @@ void setUpStaticFunctionSlot(ExecState* exec,
 
     thisObj->putDirectFunction(exec->globalData(), propertyName, function,
                                entry->attributes());
-    location = thisObj->getDirectLocation(propertyName);
+    location = thisObj->getDirectLocation(exec->globalData(), propertyName);
   }
 
   slot.setValue(thisObj, location->get(), thisObj->offsetForLocation(location));

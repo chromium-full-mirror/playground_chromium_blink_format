@@ -38,8 +38,8 @@ class BatchedTransitionOptimizer {
   BatchedTransitionOptimizer(JSGlobalData& globalData, JSObject* object)
       : m_globalData(&globalData), m_object(object) {
     if (!m_object->structure()->isDictionary())
-      m_object->setStructure(
-          Structure::toCacheableDictionaryTransition(m_object->structure()));
+      m_object->setStructure(Structure::toCacheableDictionaryTransition(
+          globalData, m_object->structure()));
   }
 
   ~BatchedTransitionOptimizer() {

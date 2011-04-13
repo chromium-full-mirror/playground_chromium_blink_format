@@ -90,7 +90,7 @@ JSValue JSHTMLDocument::nameGetter(ExecState* exec,
 
 JSValue JSHTMLDocument::all(ExecState* exec) const {
   // If "all" has been overwritten, return the overwritten value
-  JSValue v = getDirect(Identifier(exec, "all"));
+  JSValue v = getDirect(exec->globalData(), Identifier(exec, "all"));
   if (v)
     return v;
 

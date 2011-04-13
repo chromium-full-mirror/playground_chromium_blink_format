@@ -133,13 +133,14 @@ static void createDescriptorForThrowingProperty(ExecState* exec,
 }
 
 const UString& JSFunction::name(ExecState* exec) {
-  return asString(getDirect(exec->globalData().propertyNames->name))
+  return asString(getDirect(exec->globalData(),
+                            exec->globalData().propertyNames->name))
       ->tryGetValue();
 }
 
 const UString JSFunction::displayName(ExecState* exec) {
-  JSValue displayName =
-      getDirect(exec->globalData().propertyNames->displayName);
+  JSValue displayName = getDirect(
+      exec->globalData(), exec->globalData().propertyNames->displayName);
 
   if (displayName && isJSString(&exec->globalData(), displayName))
     return asString(displayName)->tryGetValue();
@@ -209,7 +210,8 @@ bool JSFunction::getOwnPropertySlot(ExecState* exec,
     return Base::getOwnPropertySlot(exec, propertyName, slot);
 
   if (propertyName == exec->propertyNames().prototype) {
-    WriteBarrierBase<Unknown>* location = getDirectLocation(propertyName);
+    WriteBarrierBase<Unknown>* location =
+        getDirectLocation(exec->globalData(), propertyName);
 
     if (!location) {
       JSObject* prototype = constructEmptyObject(
@@ -218,7 +220,7 @@ bool JSFunction::getOwnPropertySlot(ExecState* exec,
                            exec->propertyNames().constructor, this, DontEnum);
       putDirect(exec->globalData(), exec->propertyNames().prototype, prototype,
                 DontDelete | DontEnum);
-      location = getDirectLocation(propertyName);
+      location = getDirectLocation(exec->globalData(), propertyName);
     }
 
     slot.setValue(this, location->get(), offsetForLocation(location));
