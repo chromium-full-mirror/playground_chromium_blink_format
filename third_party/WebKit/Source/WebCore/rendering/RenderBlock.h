@@ -38,7 +38,6 @@ class ColumnInfo;
 class InlineIterator;
 class LayoutStateMaintainer;
 class LazyLineBreakIterator;
-class LineOffsets;
 class LineWidth;
 class RenderInline;
 
@@ -689,7 +688,7 @@ class RenderBlock : public RenderBox {
                              bool isLineEmpty,
                              bool previousLineBrokeCleanly,
                              FloatingObject* lastFloatFromPreviousLine,
-                             LineOffsets&);
+                             LineWidth&);
   typedef std::pair<RenderText*, LazyLineBreakIterator> LineBreakIteratorInfo;
   InlineIterator findNextLineBreak(InlineBidiResolver&,
                                    bool firstLine,
@@ -730,7 +729,7 @@ class RenderBlock : public RenderBox {
   // have to move to the next page/column.
   bool positionNewFloatOnLine(FloatingObject* newFloat,
                               FloatingObject* lastFloatFromPreviousLine,
-                              LineOffsets&);
+                              LineWidth&);
 
   // End of functions defined in RenderBlockLineLayout.cpp.
 
@@ -1148,8 +1147,7 @@ class RenderBlock : public RenderBox {
   // children around
   // (calling moveChildTo, moveAllChildrenTo, and makeChildrenNonInline).
   friend class RenderRubyBase;
-  friend class LineOffsets;  // Needs to know FloatingObject
-  friend class LineWidth;
+  friend class LineWidth;  // Needs to know FloatingObject
 };
 
 inline RenderBlock* toRenderBlock(RenderObject* object) {
