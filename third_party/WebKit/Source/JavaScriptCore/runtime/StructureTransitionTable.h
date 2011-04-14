@@ -76,7 +76,10 @@ class StructureTransitionTable {
   struct WeakGCMapFinalizerCallback {
     static void* finalizerContextFor(Hash::Key) { return 0; }
 
-    static Hash::Key keyForFinalizer(void* context, Structure*);
+    static inline Hash::Key keyForFinalizer(void* context,
+                                            Structure* structure) {
+      return keyForWeakGCMapFinalizer(context, structure);
+    }
   };
 
   typedef WeakGCMap<Hash::Key,
@@ -85,6 +88,8 @@ class StructureTransitionTable {
                     Hash,
                     HashTraits>
       TransitionMap;
+
+  static Hash::Key keyForWeakGCMapFinalizer(void* context, Structure*);
 
  public:
   StructureTransitionTable() : m_data(UsingSingleSlotFlag) {}

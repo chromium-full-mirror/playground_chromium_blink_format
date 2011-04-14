@@ -349,9 +349,8 @@ ALWAYS_INLINE void MarkStack::internalAppend(JSCell* cell) {
 }
 
 inline StructureTransitionTable::Hash::Key
-StructureTransitionTable::WeakGCMapFinalizerCallback::keyForFinalizer(
-    void*,
-    Structure* structure) {
+StructureTransitionTable::keyForWeakGCMapFinalizer(void*,
+                                                   Structure* structure) {
   return Hash::Key(structure->m_nameInPrevious.get(),
                    structure->m_attributesInPrevious);
 }
