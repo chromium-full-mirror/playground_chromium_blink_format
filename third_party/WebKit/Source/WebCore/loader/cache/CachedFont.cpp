@@ -27,8 +27,10 @@
 #include "config.h"
 #include "CachedFont.h"
 
-#if PLATFORM(CG) || PLATFORM(QT) || PLATFORM(GTK) ||                     \
-    (PLATFORM(CHROMIUM) && (OS(WINDOWS) || OS(LINUX) || OS(FREEBSD))) || \
+// FIXME: This should really be a blacklist instead of a whitelist
+#if PLATFORM(CG) || PLATFORM(QT) || PLATFORM(GTK) ||                          \
+    (PLATFORM(CHROMIUM) &&                                                    \
+     (OS(WINDOWS) || OS(LINUX) || OS(FREEBSD) || USE(SKIA_MAC_ON_CHROME))) || \
     PLATFORM(HAIKU) || OS(WINCE) || PLATFORM(ANDROID) || PLATFORM(BREWMP)
 #define STORE_FONT_CUSTOM_PLATFORM_DATA
 #endif
