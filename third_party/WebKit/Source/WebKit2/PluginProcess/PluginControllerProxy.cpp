@@ -330,6 +330,7 @@ void PluginControllerProxy::pluginProcessCrashed() {
   ASSERT_NOT_REACHED();
 }
 
+#if PLATFORM(MAC)
 void PluginControllerProxy::setComplexTextInputEnabled(
     bool complexTextInputEnabled) {
   if (m_isComplexTextInputEnabled == complexTextInputEnabled)
@@ -346,6 +347,7 @@ void PluginControllerProxy::setComplexTextInputEnabled(
 mach_port_t PluginControllerProxy::compositingRenderServerPort() {
   return PluginProcess::shared().compositingRenderServerPort();
 }
+#endif
 
 String PluginControllerProxy::proxiesForURL(const String& urlString) {
   String proxyString;

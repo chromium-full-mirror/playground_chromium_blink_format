@@ -46,7 +46,7 @@ void PluginProcessCreationParameters::encode(
 
 bool PluginProcessCreationParameters::decode(
     CoreIPC::ArgumentDecoder* decoder,
-    PluginProcessCreationParameters::PluginProcessCreationParameters& result) {
+    PluginProcessCreationParameters& result) {
   if (!decoder->decode(result.pluginPath))
     return false;
 
