@@ -41,7 +41,8 @@ class WebPageGroup : public APIObject {
   static const Type APIType = TypePageGroup;
 
   static PassRefPtr<WebPageGroup> create(const String& identifier = String(),
-                                         bool visibleToInjectedBundle = true);
+                                         bool visibleToInjectedBundle = true,
+                                         bool visibleToHistoryClient = true);
   static WebPageGroup* get(uint64_t pageGroupID);
 
   virtual ~WebPageGroup();
@@ -59,7 +60,9 @@ class WebPageGroup : public APIObject {
   void preferencesDidChange();
 
  private:
-  WebPageGroup(const String& identifier, bool visibleToInjectedBundle);
+  WebPageGroup(const String& identifier,
+               bool visibleToInjectedBundle,
+               bool visibleToHistoryClient);
 
   virtual Type type() const { return APIType; }
 

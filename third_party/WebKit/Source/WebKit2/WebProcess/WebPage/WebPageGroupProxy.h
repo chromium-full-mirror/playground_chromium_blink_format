@@ -44,6 +44,9 @@ class WebPageGroupProxy : public APIObject {
   bool isVisibleToInjectedBundle() const {
     return m_data.visibleToInjectedBundle;
   }
+  bool isVisibleToHistoryClient() const {
+    return m_data.visibleToHistoryClient;
+  }
 
  private:
   WebPageGroupProxy(const WebPageGroupData& data) : m_data(data) {}

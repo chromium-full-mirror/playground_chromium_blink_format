@@ -46,9 +46,10 @@ static WebPageGroupMap& webPageGroupMap() {
 }
 
 PassRefPtr<WebPageGroup> WebPageGroup::create(const String& identifier,
-                                              bool visibleToInjectedBundle) {
-  RefPtr<WebPageGroup> pageGroup =
-      adoptRef(new WebPageGroup(identifier, visibleToInjectedBundle));
+                                              bool visibleToInjectedBundle,
+                                              bool visibleToHistoryClient) {
+  RefPtr<WebPageGroup> pageGroup = adoptRef(new WebPageGroup(
+      identifier, visibleToInjectedBundle, visibleToHistoryClient));
 
   webPageGroupMap().set(pageGroup->pageGroupID(), pageGroup.get());
 
@@ -60,7 +61,8 @@ WebPageGroup* WebPageGroup::get(uint64_t pageGroupID) {
 }
 
 WebPageGroup::WebPageGroup(const String& identifier,
-                           bool visibleToInjectedBundle) {
+                           bool visibleToInjectedBundle,
+                           bool visibleToHistoryClient) {
   m_data.pageGroupID = generatePageGroupID();
 
   if (!identifier.isNull()) {
@@ -74,6 +76,7 @@ WebPageGroup::WebPageGroup(const String& identifier,
   m_preferences->addPageGroup(this);
 
   m_data.visibleToInjectedBundle = visibleToInjectedBundle;
+  m_data.visibleToHistoryClient = visibleToHistoryClient;
 }
 
 WebPageGroup::~WebPageGroup() {
