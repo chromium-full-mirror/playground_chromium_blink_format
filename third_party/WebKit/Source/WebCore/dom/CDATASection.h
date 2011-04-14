@@ -37,7 +37,7 @@ class CDATASection : public Text {
   virtual String nodeName() const;
   virtual NodeType nodeType() const;
   virtual PassRefPtr<Node> cloneNode(bool deep);
-  virtual bool childTypeAllowed(NodeType);
+  virtual bool childTypeAllowed(NodeType) const;
   virtual PassRefPtr<Text> virtualCreate(const String&);
 };
 

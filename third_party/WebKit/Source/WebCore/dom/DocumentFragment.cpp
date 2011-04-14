@@ -48,7 +48,7 @@ Node::NodeType DocumentFragment::nodeType() const {
   return DOCUMENT_FRAGMENT_NODE;
 }
 
-bool DocumentFragment::childTypeAllowed(NodeType type) {
+bool DocumentFragment::childTypeAllowed(NodeType type) const {
   switch (type) {
     case ELEMENT_NODE:
     case PROCESSING_INSTRUCTION_NODE:

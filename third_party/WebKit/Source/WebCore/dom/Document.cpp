@@ -2820,7 +2820,7 @@ MouseEventWithHitTestResults Document::prepareMouseEvent(
 }
 
 // DOM Section 1.1.1
-bool Document::childTypeAllowed(NodeType type) {
+bool Document::childTypeAllowed(NodeType type) const {
   switch (type) {
     case ATTRIBUTE_NODE:
     case CDATA_SECTION_NODE:
