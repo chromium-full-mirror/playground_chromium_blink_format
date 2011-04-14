@@ -232,6 +232,9 @@ class RenderThemeQt : public RenderTheme {
                                                 float duration) const;
   virtual String formatMediaControlsRemainingTime(float currentTime,
                                                   float duration) const;
+  virtual bool hasOwnDisabledStateHandlingFor(ControlPart) const {
+    return true;
+  }
 
  private:
   void paintMediaBackground(QPainter* painter, const IntRect& r) const;
