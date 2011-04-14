@@ -399,6 +399,12 @@ void InputFieldSpeechButtonElement::defaultEventHandler(Event* event) {
   RefPtr<HTMLInputElement> input(
       static_cast<HTMLInputElement*>(shadowAncestorNode()));
 
+  if (input->disabled() || input->isReadOnlyFormControl()) {
+    if (!event->defaultHandled())
+      HTMLDivElement::defaultEventHandler(event);
+    return;
+  }
+
   // On mouse down, select the text and set focus.
   if (event->type() == eventNames().mousedownEvent && event->isMouseEvent() &&
       static_cast<MouseEvent*>(event)->button() == LeftButton) {
@@ -480,6 +486,9 @@ void InputFieldSpeechButtonElement::setRecognitionResult(
   // here, we take a temporary reference.
   RefPtr<HTMLInputElement> input(
       static_cast<HTMLInputElement*>(shadowAncestorNode()));
+  if (input->disabled() || input->isReadOnlyFormControl())
+    return;
+
   RefPtr<InputFieldSpeechButtonElement> holdRefButton(this);
   input->setValue(results.isEmpty() ? "" : results[0]->utterance());
   input->dispatchEvent(
