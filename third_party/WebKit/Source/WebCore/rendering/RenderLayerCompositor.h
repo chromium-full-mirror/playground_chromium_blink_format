@@ -208,7 +208,8 @@ class RenderLayerCompositor : public GraphicsLayerClient {
 
   // Update the geometry of the layers used for clipping and scrolling in
   // frames.
-  void frameViewDidChangeSize(const IntPoint& contentsOffset = IntPoint());
+  void frameViewDidChangeLocation(const IntPoint& contentsOffset);
+  void frameViewDidChangeSize();
   void frameViewDidScroll(const IntPoint& = IntPoint());
 
   String layerTreeAsText(bool showDebugInfo = false);
@@ -221,6 +222,16 @@ class RenderLayerCompositor : public GraphicsLayerClient {
 
   void updateContentsScale(float, RenderLayer* = 0);
 
+  GraphicsLayer* layerForHorizontalScrollbar() const {
+    return m_layerForHorizontalScrollbar.get();
+  }
+  GraphicsLayer* layerForVerticalScrollbar() const {
+    return m_layerForVerticalScrollbar.get();
+  }
+  GraphicsLayer* layerForScrollCorner() const {
+    return m_layerForScrollCorner.get();
+  }
+
  private:
   // GraphicsLayerClient Implementation
   virtual void notifyAnimationStarted(const GraphicsLayer*, double) {}
@@ -230,7 +241,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   virtual void paintContents(const GraphicsLayer*,
                              GraphicsContext&,
                              GraphicsLayerPaintingPhase,
-                             const IntRect&) {}
+                             const IntRect&);
 
   // These calls return false always. They are saying that the layers associated
   // with this client
@@ -292,6 +303,8 @@ class RenderLayerCompositor : public GraphicsLayerClient {
 
   void rootLayerAttachmentChanged();
 
+  void updateOverflowControlsLayers();
+
   void scheduleNeedsStyleRecalc(Element*);
   void notifyIFramesOfCompositingChange();
 
@@ -307,6 +320,9 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   bool requiresCompositingForFullScreen(RenderObject*) const;
 
   bool requiresScrollLayer(RootLayerAttachment) const;
+  bool requiresHorizontalScrollbarLayer() const;
+  bool requiresVerticalScrollbarLayer() const;
+  bool requiresScrollCornerLayer() const;
 
  private:
   RenderView* m_renderView;
@@ -337,6 +353,13 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   OwnPtr<GraphicsLayer> m_clipLayer;
   OwnPtr<GraphicsLayer> m_scrollLayer;
 
+  // Enclosing layer for overflow controls and the clipping layer
+  OwnPtr<GraphicsLayer> m_overflowControlsHostLayer;
+
+  // Layers for overflow controls
+  OwnPtr<GraphicsLayer> m_layerForHorizontalScrollbar;
+  OwnPtr<GraphicsLayer> m_layerForVerticalScrollbar;
+  OwnPtr<GraphicsLayer> m_layerForScrollCorner;
 #if PROFILE_LAYER_REBUILD
   int m_rootLayerUpdateCount;
 #endif

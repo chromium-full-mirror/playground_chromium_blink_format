@@ -589,6 +589,27 @@ void FrameView::updateCompositingLayers() {
 #endif
 }
 
+GraphicsLayer* FrameView::layerForHorizontalScrollbar() const {
+  RenderView* view = m_frame->contentRenderer();
+  if (!view)
+    return 0;
+  return view->compositor()->layerForHorizontalScrollbar();
+}
+
+GraphicsLayer* FrameView::layerForVerticalScrollbar() const {
+  RenderView* view = m_frame->contentRenderer();
+  if (!view)
+    return 0;
+  return view->compositor()->layerForVerticalScrollbar();
+}
+
+GraphicsLayer* FrameView::layerForScrollCorner() const {
+  RenderView* view = m_frame->contentRenderer();
+  if (!view)
+    return 0;
+  return view->compositor()->layerForScrollCorner();
+}
+
 bool FrameView::syncCompositingStateForThisFrame() {
   ASSERT(m_frame->view() == this);
   RenderView* view = m_frame->contentRenderer();
@@ -602,6 +623,15 @@ bool FrameView::syncCompositingStateForThisFrame() {
   // paintContents() to bail.
   if (needsLayout())
     return false;
+
+  if (GraphicsLayer* graphicsLayer =
+          view->compositor()->layerForHorizontalScrollbar())
+    graphicsLayer->syncCompositingStateForThisLayerOnly();
+  if (GraphicsLayer* graphicsLayer =
+          view->compositor()->layerForVerticalScrollbar())
+    graphicsLayer->syncCompositingStateForThisLayerOnly();
+  if (GraphicsLayer* graphicsLayer = view->compositor()->layerForScrollCorner())
+    graphicsLayer->syncCompositingStateForThisLayerOnly();
 
   view->compositor()->flushPendingLayerChanges();
 
@@ -1512,6 +1542,13 @@ void FrameView::repaintContentRectangle(const IntRect& r, bool immediate) {
 void FrameView::contentsResized() {
   scrollAnimator()->contentsResized();
   setNeedsLayout();
+
+#if USE(ACCELERATED_COMPOSITING)
+  if (RenderView* root = m_frame->contentRenderer()) {
+    if (root->usesCompositing())
+      root->compositor()->frameViewDidChangeSize();
+  }
+#endif
 }
 
 void FrameView::visibleContentsResized() {
@@ -2125,10 +2162,6 @@ void FrameView::updateDashboardRegions() {
 }
 #endif
 
-void FrameView::invalidateScrollCorner() {
-  invalidateRect(scrollCornerRect());
-}
-
 void FrameView::updateScrollCorner() {
   RenderObject* renderer = 0;
   RefPtr<RenderStyle> cornerStyle;
@@ -2167,11 +2200,13 @@ void FrameView::updateScrollCorner() {
       m_scrollCorner = new (renderer->renderArena())
           RenderScrollbarPart(renderer->document());
     m_scrollCorner->setStyle(cornerStyle.release());
-    invalidateRect(scrollCornerRect());
+    invalidateScrollCorner();
   } else if (m_scrollCorner) {
     m_scrollCorner->destroy();
     m_scrollCorner = 0;
   }
+
+  ScrollView::updateScrollCorner();
 }
 
 void FrameView::paintScrollCorner(GraphicsContext* context,

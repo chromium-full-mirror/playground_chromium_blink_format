@@ -221,6 +221,7 @@ class FrameView : public ScrollView {
                                   const IntRect& horizontalOverhangArea,
                                   const IntRect& verticalOverhangArea,
                                   const IntRect& dirtyRect);
+  virtual void paintScrollCorner(GraphicsContext*, const IntRect& cornerRect);
 
   static double currentPaintTimeStamp() {
     return sCurrentPaintTimeStamp;
@@ -284,7 +285,6 @@ class FrameView : public ScrollView {
   bool isFrameViewScrollCorner(RenderScrollbarPart* scrollCorner) const {
     return m_scrollCorner == scrollCorner;
   }
-  void invalidateScrollCorner();
 
   void calculateScrollbarModesForLayout(ScrollbarMode& hMode,
                                         ScrollbarMode& vMode);
@@ -359,6 +359,11 @@ class FrameView : public ScrollView {
   virtual void scrollTo(const IntSize&);
   virtual void didCompleteRubberBand(const IntSize&) const;
   virtual void scrollbarStyleChanged();
+#if USE(ACCELERATED_COMPOSITING)
+  virtual GraphicsLayer* layerForHorizontalScrollbar() const;
+  virtual GraphicsLayer* layerForVerticalScrollbar() const;
+  virtual GraphicsLayer* layerForScrollCorner() const;
+#endif
 
   virtual void notifyPageThatContentAreaWillPaint() const;
   virtual void disconnectFromPage() { m_page = 0; }
@@ -376,7 +381,6 @@ class FrameView : public ScrollView {
   bool hasCustomScrollbars() const;
 
   virtual void updateScrollCorner();
-  virtual void paintScrollCorner(GraphicsContext*, const IntRect& cornerRect);
 
   FrameView* parentFrameView() const;
 

@@ -63,6 +63,7 @@ class ScrollView : public Widget, public ScrollableArea {
   virtual void setScrollOffset(const IntPoint&);
   virtual void didCompleteRubberBand(const IntSize&) const;
   virtual void notifyPageThatContentAreaWillPaint() const;
+  virtual bool isScrollCornerVisible() const;
 
   // NOTE: This should only be called by the overriden setScrollOffset from
   // ScrollableArea.
@@ -94,6 +95,8 @@ class ScrollView : public Widget, public ScrollableArea {
   bool isScrollViewScrollbar(const Widget* child) const {
     return horizontalScrollbar() == child || verticalScrollbar() == child;
   }
+
+  void positionScrollbarLayers();
 
   // Functions for setting and retrieving the scrolling mode in each axis
   // (horizontal/vertical). The mode has values of
@@ -359,6 +362,8 @@ class ScrollView : public Widget, public ScrollableArea {
 
   virtual bool isPointInScrollbarCorner(const IntPoint&);
   virtual bool scrollbarCornerPresent() const;
+  virtual IntRect scrollCornerRect() const;
+  virtual void paintScrollCorner(GraphicsContext*, const IntRect& cornerRect);
 
   virtual IntRect convertFromScrollbarToContainingView(const Scrollbar*,
                                                        const IntRect&) const;
@@ -392,9 +397,8 @@ class ScrollView : public Widget, public ScrollableArea {
   void setHasHorizontalScrollbar(bool);
   void setHasVerticalScrollbar(bool);
 
-  IntRect scrollCornerRect() const;
   virtual void updateScrollCorner();
-  virtual void paintScrollCorner(GraphicsContext*, const IntRect& cornerRect);
+  virtual void invalidateScrollCornerRect(const IntRect&);
 
   // Scroll the content by blitting the pixels.
   virtual bool scrollContentsFastPath(const IntSize& scrollDelta,
