@@ -699,13 +699,9 @@ class RenderBlock : public RenderBox {
                                    EClear*,
                                    FloatingObject* lastFloatFromPreviousLine,
                                    Vector<RenderBox*>& positionedObjects);
-  RootInlineBox* constructLine(unsigned runCount,
-                               BidiRun* firstRun,
-                               BidiRun* lastRun,
+  RootInlineBox* constructLine(BidiRunList<BidiRun>&,
                                bool firstLine,
-                               bool lastLine,
-                               bool isLogicallyLastRunWrapped,
-                               RenderObject* logicallyLastRunRenderer);
+                               bool lastLine);
   InlineFlowBox* createLineBoxes(RenderObject*,
                                  bool firstLine,
                                  InlineBox* childBox);
