@@ -460,7 +460,7 @@ const ClassInfo DatePrototype::s_info = {"Date", &DateInstance::s_info, 0,
 
 DatePrototype::DatePrototype(ExecState* exec,
                              JSGlobalObject* globalObject,
-                             NonNullPassRefPtr<Structure> structure)
+                             Structure* structure)
     : DateInstance(exec, structure) {
   ASSERT(inherits(&s_info));
 

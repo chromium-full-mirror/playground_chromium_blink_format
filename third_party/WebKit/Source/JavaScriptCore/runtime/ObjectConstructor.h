@@ -30,10 +30,7 @@ class ObjectPrototype;
 
 class ObjectConstructor : public InternalFunction {
  public:
-  ObjectConstructor(ExecState*,
-                    JSGlobalObject*,
-                    NonNullPassRefPtr<Structure>,
-                    ObjectPrototype*);
+  ObjectConstructor(ExecState*, JSGlobalObject*, Structure*, ObjectPrototype*);
 
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
@@ -42,8 +39,8 @@ class ObjectConstructor : public InternalFunction {
 
   static const ClassInfo s_info;
 
-  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
-                                               JSValue prototype) {
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);

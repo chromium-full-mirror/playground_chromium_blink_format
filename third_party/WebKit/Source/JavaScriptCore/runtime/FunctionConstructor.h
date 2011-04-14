@@ -32,7 +32,7 @@ class FunctionConstructor : public InternalFunction {
  public:
   FunctionConstructor(ExecState*,
                       JSGlobalObject*,
-                      NonNullPassRefPtr<Structure>,
+                      Structure*,
                       FunctionPrototype*);
 
  private:

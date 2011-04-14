@@ -41,7 +41,8 @@ RuntimeArray::RuntimeArray(ExecState* exec, Bindings::Array* array)
     // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong
     // global object
     // We need to pass in the right global object for "array".
-    : JSArray(deprecatedGetDOMStructure<RuntimeArray>(exec)) {
+    : JSArray(exec->globalData(),
+              deprecatedGetDOMStructure<RuntimeArray>(exec)) {
   ASSERT(inherits(&s_info));
   setSubclassData(array);
 }

@@ -37,8 +37,8 @@ class JSAPIValueWrapper : public JSCell {
 
   virtual bool isAPIValueWrapper() const { return true; }
 
-  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
-                                               JSValue prototype) {
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSValue prototype) {
     return Structure::create(
         globalData, prototype,
         TypeInfo(CompoundType,
@@ -48,7 +48,8 @@ class JSAPIValueWrapper : public JSCell {
 
  private:
   JSAPIValueWrapper(ExecState* exec, JSValue value)
-      : JSCell(exec->globalData().apiWrapperStructure.get()) {
+      : JSCell(exec->globalData(),
+               exec->globalData().apiWrapperStructure.get()) {
     m_value.set(exec->globalData(), this, value);
     ASSERT(!value.isCell());
   }

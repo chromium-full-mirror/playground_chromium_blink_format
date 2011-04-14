@@ -38,7 +38,7 @@ class JSLazyEventListener;
 class JSEventListener;
 class ScriptExecutionContext;
 
-typedef HashMap<const JSC::ClassInfo*, RefPtr<JSC::Structure>>
+typedef HashMap<const JSC::ClassInfo*, JSC::WriteBarrier<JSC::Structure>>
     JSDOMStructureMap;
 typedef HashMap<const JSC::ClassInfo*, JSC::WriteBarrier<JSC::JSObject>>
     JSDOMConstructorMap;
@@ -49,7 +49,8 @@ class JSDOMGlobalObject : public JSC::JSGlobalObject {
  protected:
   struct JSDOMGlobalObjectData;
 
-  JSDOMGlobalObject(NonNullPassRefPtr<JSC::Structure>,
+  JSDOMGlobalObject(JSC::JSGlobalData&,
+                    JSC::Structure*,
                     PassRefPtr<DOMWrapperWorld>,
                     JSC::JSObject* thisValue);
 
@@ -74,9 +75,8 @@ class JSDOMGlobalObject : public JSC::JSGlobalObject {
 
   static const JSC::ClassInfo s_info;
 
-  static PassRefPtr<JSC::Structure> createStructure(
-      JSC::JSGlobalData& globalData,
-      JSC::JSValue prototype) {
+  static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
+                                         JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);

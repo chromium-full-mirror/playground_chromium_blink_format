@@ -151,28 +151,10 @@ inline void JSArray::checkConsistency(ConsistencyCheckType) {}
 
 #endif
 
-JSArray::JSArray(VPtrStealingHackType)
-    : JSNonFinalObject(
-          Structure::create(Structure::VPtrStealingHack, &s_info)) {
-  ASSERT(inherits(&s_info));
+JSArray::JSArray(VPtrStealingHackType) : JSNonFinalObject(VPtrStealingHack) {}
 
-  unsigned initialCapacity = 0;
-
-  m_storage = static_cast<ArrayStorage*>(
-      fastZeroedMalloc(storageSize(initialCapacity)));
-  m_storage->m_allocBase = m_storage;
-  m_indexBias = 0;
-  m_vectorLength = initialCapacity;
-
-  checkConsistency();
-
-  // It's not safe to call Heap::heap(this) in order to report extra memory
-  // cost here, because the VPtrStealingHackType JSArray is not allocated on
-  // the heap. For the same reason, it's OK not to report extra cost.
-}
-
-JSArray::JSArray(NonNullPassRefPtr<Structure> structure)
-    : JSNonFinalObject(structure) {
+JSArray::JSArray(JSGlobalData& globalData, Structure* structure)
+    : JSNonFinalObject(globalData, structure) {
   ASSERT(inherits(&s_info));
 
   unsigned initialCapacity = 0;
@@ -188,10 +170,11 @@ JSArray::JSArray(NonNullPassRefPtr<Structure> structure)
   Heap::heap(this)->reportExtraMemoryCost(storageSize(0));
 }
 
-JSArray::JSArray(NonNullPassRefPtr<Structure> structure,
+JSArray::JSArray(JSGlobalData& globalData,
+                 Structure* structure,
                  unsigned initialLength,
                  ArrayCreationMode creationMode)
-    : JSNonFinalObject(structure) {
+    : JSNonFinalObject(globalData, structure) {
   ASSERT(inherits(&s_info));
 
   unsigned initialCapacity;
@@ -233,9 +216,9 @@ JSArray::JSArray(NonNullPassRefPtr<Structure> structure,
 }
 
 JSArray::JSArray(JSGlobalData& globalData,
-                 NonNullPassRefPtr<Structure> structure,
+                 Structure* structure,
                  const ArgList& list)
-    : JSNonFinalObject(structure) {
+    : JSNonFinalObject(globalData, structure) {
   ASSERT(inherits(&s_info));
 
   unsigned initialCapacity = list.size();

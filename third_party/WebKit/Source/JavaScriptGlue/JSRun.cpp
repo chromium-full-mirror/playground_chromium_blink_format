@@ -34,11 +34,12 @@
 #include <JavaScriptCore/SourceCode.h>
 
 JSGlueGlobalObject::JSGlueGlobalObject(JSGlobalData& globalData,
-                                       PassRefPtr<Structure> structure,
+                                       Structure* structure,
                                        JSFlags flags)
-    : JSGlobalObject(structure),
+    : JSGlobalObject(globalData, structure),
       m_flags(flags),
       m_userObjectStructure(
+          globalData,
           UserObjectImp::createStructure(globalData, jsNull())) {}
 
 JSRun::JSRun(CFStringRef source, JSFlags inFlags)

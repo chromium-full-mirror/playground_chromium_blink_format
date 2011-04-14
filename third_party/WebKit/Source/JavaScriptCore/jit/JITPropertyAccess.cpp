@@ -692,7 +692,7 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
 
   // ecx = baseObject->m_structure
   if (!direct) {
-    for (RefPtr<Structure>* it = chain->head(); *it; ++it)
+    for (WriteBarrier<Structure>* it = chain->head(); *it; ++it)
       testPrototype((*it)->storedPrototype(), failureCases);
   }
 
@@ -720,12 +720,8 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
     restoreReturnAddressBeforeReturn(regT3);
   }
 
-  // Assumes m_refCount can be decremented easily, refcount decrement is safe as
-  // codeblock should ensure oldStructure->m_refCount > 0
-  sub32(TrustedImm32(1), AbsoluteAddress(oldStructure->addressOfCount()));
-  add32(TrustedImm32(1), AbsoluteAddress(newStructure->addressOfCount()));
-  storePtr(TrustedImmPtr(newStructure),
-           Address(regT0, JSCell::structureOffset()));
+  storePtrWithWriteBarrier(TrustedImmPtr(newStructure), regT0,
+                           Address(regT0, JSCell::structureOffset()));
 
   // write the value
   compilePutDirectOffset(regT0, regT1, newStructure, cachedOffset);
@@ -781,7 +777,8 @@ void JIT::patchGetByIdSelf(CodeBlock* codeBlock,
                         offset);
 }
 
-void JIT::patchMethodCallProto(CodeBlock* codeBlock,
+void JIT::patchMethodCallProto(JSGlobalData& globalData,
+                               CodeBlock* codeBlock,
                                MethodCallLinkInfo& methodCallLinkInfo,
                                JSFunction* callee,
                                Structure* structure,
@@ -790,12 +787,12 @@ void JIT::patchMethodCallProto(CodeBlock* codeBlock,
   RepatchBuffer repatchBuffer(codeBlock);
 
   ASSERT(!methodCallLinkInfo.cachedStructure);
-  methodCallLinkInfo.cachedStructure = structure;
-  structure->ref();
+  methodCallLinkInfo.cachedStructure.set(
+      globalData, codeBlock->ownerExecutable(), structure);
 
   Structure* prototypeStructure = proto->structure();
-  methodCallLinkInfo.cachedPrototypeStructure = prototypeStructure;
-  prototypeStructure->ref();
+  methodCallLinkInfo.cachedPrototypeStructure.set(
+      globalData, codeBlock->ownerExecutable(), prototypeStructure);
 
   repatchBuffer.repatch(methodCallLinkInfo.structureLabel, structure);
   repatchBuffer.repatch(methodCallLinkInfo.structureLabel.dataLabelPtrAtOffset(
@@ -904,8 +901,7 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
   Jump failureCases1 = checkStructure(regT0, structure);
 
   // Check the prototype object's Structure had not changed.
-  Structure* const* prototypeStructureAddress =
-      protoObject->addressOfStructure();
+  const void* prototypeStructureAddress = protoObject->addressOfStructure();
 #if CPU(X86_64)
   move(TrustedImmPtr(prototypeStructure), regT3);
   Jump failureCases2 =
@@ -1039,8 +1035,8 @@ void JIT::privateCompileGetByIdSelfList(
 
   CodeLocationLabel entryLabel = patchBuffer.finalizeCodeAddendum();
 
-  structure->ref();
-  polymorphicStructures->list[currentIndex].set(entryLabel, structure);
+  polymorphicStructures->list[currentIndex].set(
+      *m_globalData, m_codeBlock->ownerExecutable(), entryLabel, structure);
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
@@ -1070,8 +1066,7 @@ void JIT::privateCompileGetByIdProtoList(
   Jump failureCases1 = checkStructure(regT0, structure);
 
   // Check the prototype object's Structure had not changed.
-  Structure* const* prototypeStructureAddress =
-      protoObject->addressOfStructure();
+  const void* prototypeStructureAddress = protoObject->addressOfStructure();
 #if CPU(X86_64)
   move(TrustedImmPtr(prototypeStructure), regT3);
   Jump failureCases2 =
@@ -1131,11 +1126,9 @@ void JIT::privateCompileGetByIdProtoList(
                                 patchOffsetGetByIdPutResult));
 
   CodeLocationLabel entryLabel = patchBuffer.finalizeCodeAddendum();
-
-  structure->ref();
-  prototypeStructure->ref();
-  prototypeStructures->list[currentIndex].set(entryLabel, structure,
-                                              prototypeStructure);
+  prototypeStructures->list[currentIndex].set(
+      *m_globalData, m_codeBlock->ownerExecutable(), entryLabel, structure,
+      prototypeStructure);
 
   // Finally patch the jump to slow case back in the hot path to jump here
   // instead.
@@ -1164,7 +1157,7 @@ void JIT::privateCompileGetByIdChainList(
   bucketsOfFail.append(baseObjectCheck);
 
   Structure* currStructure = structure;
-  RefPtr<Structure>* it = chain->head();
+  WriteBarrier<Structure>* it = chain->head();
   JSObject* protoObject = 0;
   for (unsigned i = 0; i < count; ++i, ++it) {
     protoObject = asObject(currStructure->prototypeForLookup(callFrame));
@@ -1222,7 +1215,6 @@ void JIT::privateCompileGetByIdChainList(
   CodeLocationLabel entryLabel = patchBuffer.finalizeCodeAddendum();
 
   // Track the stub we have created so that it will be deleted later.
-  structure->ref();
   prototypeStructures->list[currentIndex].set(callFrame->globalData(),
                                               m_codeBlock->ownerExecutable(),
                                               entryLabel, structure, chain);
@@ -1252,7 +1244,7 @@ void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
   bucketsOfFail.append(checkStructure(regT0, structure));
 
   Structure* currStructure = structure;
-  RefPtr<Structure>* it = chain->head();
+  WriteBarrier<Structure>* it = chain->head();
   JSObject* protoObject = 0;
   for (unsigned i = 0; i < count; ++i, ++it) {
     protoObject = asObject(currStructure->prototypeForLookup(callFrame));

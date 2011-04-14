@@ -52,8 +52,10 @@ class ExecutableBase : public JSCell {
   static const int NUM_PARAMETERS_NOT_COMPILED = -1;
 
  public:
-  ExecutableBase(Structure* structure, int numParameters)
-      : JSCell(structure),
+  ExecutableBase(JSGlobalData& globalData,
+                 Structure* structure,
+                 int numParameters)
+      : JSCell(globalData, structure),
         m_numParametersForCall(numParameters),
         m_numParametersForConstruct(numParameters) {}
 
@@ -63,8 +65,7 @@ class ExecutableBase : public JSCell {
     return m_numParametersForCall == NUM_PARAMETERS_IS_HOST;
   }
 
-  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
-                                               JSValue proto) {
+  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(CompoundType, StructureFlags),
                              AnonymousSlotCount, &s_info);
@@ -126,10 +127,9 @@ class NativeExecutable : public ExecutableBase {
 
   NativeFunction function() { return m_function; }
 
-  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
-                                               JSValue proto) {
+  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
     return Structure::create(globalData, proto,
-                             TypeInfo(CompoundType, StructureFlags),
+                             TypeInfo(LeafType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
 
@@ -140,7 +140,8 @@ class NativeExecutable : public ExecutableBase {
                    NativeFunction function,
                    JITCode constructThunk,
                    NativeFunction constructor)
-      : ExecutableBase(globalData.nativeExecutableStructure.get(),
+      : ExecutableBase(globalData,
+                       globalData.nativeExecutableStructure.get(),
                        NUM_PARAMETERS_IS_HOST),
         m_function(function),
         m_constructor(constructor) {
@@ -153,7 +154,8 @@ class NativeExecutable : public ExecutableBase {
   NativeExecutable(JSGlobalData& globalData,
                    NativeFunction function,
                    NativeFunction constructor)
-      : ExecutableBase(globalData.nativeExecutableStructure.get(),
+      : ExecutableBase(globalData,
+                       globalData.nativeExecutableStructure.get(),
                        NUM_PARAMETERS_IS_HOST),
         m_function(function),
         m_constructor(constructor) {}
@@ -168,21 +170,13 @@ class NativeExecutable : public ExecutableBase {
   static const ClassInfo s_info;
 };
 
-class VPtrHackExecutable : public ExecutableBase {
- public:
-  VPtrHackExecutable(Structure* structure)
-      : ExecutableBase(structure, NUM_PARAMETERS_IS_HOST) {}
-
-  ~VPtrHackExecutable();
-};
-
 class ScriptExecutable : public ExecutableBase {
  public:
   ScriptExecutable(Structure* structure,
                    JSGlobalData* globalData,
                    const SourceCode& source,
                    bool isInStrictContext)
-      : ExecutableBase(structure, NUM_PARAMETERS_NOT_COMPILED),
+      : ExecutableBase(*globalData, structure, NUM_PARAMETERS_NOT_COMPILED),
         m_source(source),
         m_features(isInStrictContext ? StrictModeFeature : 0) {
 #if ENABLE(CODEBLOCK_SAMPLING)
@@ -198,7 +192,9 @@ class ScriptExecutable : public ExecutableBase {
                    ExecState* exec,
                    const SourceCode& source,
                    bool isInStrictContext)
-      : ExecutableBase(structure, NUM_PARAMETERS_NOT_COMPILED),
+      : ExecutableBase(exec->globalData(),
+                       structure,
+                       NUM_PARAMETERS_NOT_COMPILED),
         m_source(source),
         m_features(isInStrictContext ? StrictModeFeature : 0) {
 #if ENABLE(CODEBLOCK_SAMPLING)
@@ -269,11 +265,10 @@ class EvalExecutable : public ScriptExecutable {
 #if ENABLE(JIT)
   JITCode& generatedJITCode() { return generatedJITCodeForCall(); }
 #endif
-  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
-                                               JSValue proto) {
+  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             AnonymousSlotCount, 0);
   }
 
  private:
@@ -316,11 +311,10 @@ class ProgramExecutable : public ScriptExecutable {
   JITCode& generatedJITCode() { return generatedJITCodeForCall(); }
 #endif
 
-  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
-                                               JSValue proto) {
+  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             AnonymousSlotCount, 0);
   }
 
  private:
@@ -425,11 +419,10 @@ class FunctionExecutable : public ScriptExecutable {
                                             Debugger*,
                                             const SourceCode&,
                                             JSObject** exception);
-  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
-                                               JSValue proto) {
+  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
+                             AnonymousSlotCount, 0);
   }
 
  private:

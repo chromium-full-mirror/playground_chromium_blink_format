@@ -47,7 +47,7 @@ static EncodedJSValue JSC_HOST_CALL numberProtoFuncToPrecision(ExecState*);
 
 NumberPrototype::NumberPrototype(ExecState* exec,
                                  JSGlobalObject* globalObject,
-                                 NonNullPassRefPtr<Structure> structure,
+                                 Structure* structure,
                                  Structure* functionStructure)
     : NumberObject(exec->globalData(), structure) {
   setInternalValue(exec->globalData(), jsNumber(0));

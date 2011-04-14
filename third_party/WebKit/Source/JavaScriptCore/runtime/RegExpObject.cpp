@@ -64,7 +64,7 @@ const ClassInfo RegExpObject::s_info = {
 */
 
 RegExpObject::RegExpObject(JSGlobalObject* globalObject,
-                           NonNullPassRefPtr<Structure> structure,
+                           Structure* structure,
                            NonNullPassRefPtr<RegExp> regExp)
     : JSObjectWithGlobalObject(globalObject, structure),
       d(adoptPtr(new RegExpObjectData(regExp))) {

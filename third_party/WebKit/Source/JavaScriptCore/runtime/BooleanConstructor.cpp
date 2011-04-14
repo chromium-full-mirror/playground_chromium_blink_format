@@ -31,7 +31,7 @@ ASSERT_CLASS_FITS_IN_CELL(BooleanConstructor);
 
 BooleanConstructor::BooleanConstructor(ExecState* exec,
                                        JSGlobalObject* globalObject,
-                                       NonNullPassRefPtr<Structure> structure,
+                                       Structure* structure,
                                        BooleanPrototype* booleanPrototype)
     : InternalFunction(
           &exec->globalData(),

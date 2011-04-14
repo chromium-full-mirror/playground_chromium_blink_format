@@ -52,6 +52,7 @@ class TypeInfo {
       : m_type(type), m_flags(flags & 0xFF), m_flags2(flags >> 8) {
     ASSERT(flags <= 0x1FF);
     ASSERT(type <= 0xFF);
+    ASSERT(type >= CompoundType || !(flags & OverridesMarkChildren));
     // ImplementsDefaultHasInstance means (ImplementsHasInstance &
     // !OverridesHasInstance)
     if ((m_flags & (ImplementsHasInstance | OverridesHasInstance)) ==

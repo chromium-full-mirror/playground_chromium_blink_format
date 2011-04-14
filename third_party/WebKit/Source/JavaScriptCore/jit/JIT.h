@@ -314,7 +314,8 @@ class JIT : private JSInterfaceJIT {
                                   size_t cachedOffset,
                                   ReturnAddressPtr returnAddress,
                                   bool direct);
-  static void patchMethodCallProto(CodeBlock* codeblock,
+  static void patchMethodCallProto(JSGlobalData&,
+                                   CodeBlock* codeblock,
                                    MethodCallLinkInfo&,
                                    JSFunction*,
                                    Structure*,

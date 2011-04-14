@@ -42,7 +42,10 @@ JSEventListener::JSEventListener(JSObject* function,
       m_wrapper(*isolatedWorld->globalData(), wrapper),
       m_isAttribute(isAttribute),
       m_isolatedWorld(isolatedWorld) {
-  m_jsFunction.set(*m_isolatedWorld->globalData(), wrapper, function);
+  if (wrapper)
+    m_jsFunction.set(*m_isolatedWorld->globalData(), wrapper, function);
+  else
+    ASSERT(!function);
 }
 
 JSEventListener::~JSEventListener() {}

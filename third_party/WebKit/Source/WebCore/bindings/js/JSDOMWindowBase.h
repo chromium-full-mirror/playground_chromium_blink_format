@@ -47,7 +47,8 @@ class JSDOMWindowBase : public JSDOMGlobalObject {
   typedef JSDOMGlobalObject Base;
 
  protected:
-  JSDOMWindowBase(NonNullPassRefPtr<JSC::Structure>,
+  JSDOMWindowBase(JSC::JSGlobalData&,
+                  JSC::Structure*,
                   PassRefPtr<DOMWindow>,
                   JSDOMWindowShell*);
 
@@ -62,9 +63,8 @@ class JSDOMWindowBase : public JSDOMGlobalObject {
 
   static const JSC::ClassInfo s_info;
 
-  static PassRefPtr<JSC::Structure> createStructure(
-      JSC::JSGlobalData& globalData,
-      JSC::JSValue prototype) {
+  static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
+                                         JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);

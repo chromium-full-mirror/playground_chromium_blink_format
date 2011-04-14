@@ -31,7 +31,7 @@ class NativeErrorPrototype : public JSObjectWithGlobalObject {
  public:
   NativeErrorPrototype(ExecState*,
                        JSGlobalObject*,
-                       NonNullPassRefPtr<Structure>,
+                       Structure*,
                        const UString&,
                        NativeErrorConstructor*);
 };

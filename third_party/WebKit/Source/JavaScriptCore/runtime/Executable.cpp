@@ -47,8 +47,6 @@ const ClassInfo NativeExecutable::s_info = {"NativeExecutable",
 
 NativeExecutable::~NativeExecutable() {}
 
-VPtrHackExecutable::~VPtrHackExecutable() {}
-
 const ClassInfo EvalExecutable::s_info = {"EvalExecutable",
                                           &ScriptExecutable::s_info, 0, 0};
 
