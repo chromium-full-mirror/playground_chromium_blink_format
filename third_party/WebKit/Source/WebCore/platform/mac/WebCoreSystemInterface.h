@@ -197,6 +197,7 @@ extern unsigned (*wkInitializeMaximumHTTPConnectionCountPerHost)(
 extern int (*wkGetHTTPPipeliningPriority)(NSURLRequest*);
 extern void (*wkSetHTTPPipeliningMaximumPriority)(int maximumPriority);
 extern void (*wkSetHTTPPipeliningPriority)(NSMutableURLRequest*, int priority);
+extern void (*wkSetHTTPPipeliningMinimumFastLanePriority)(int priority);
 extern void (*wkSetCONNECTProxyForStream)(CFReadStreamRef,
                                           CFStringRef proxyHost,
                                           CFNumberRef proxyPort);

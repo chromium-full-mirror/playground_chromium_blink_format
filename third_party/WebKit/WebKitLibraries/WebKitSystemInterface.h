@@ -445,6 +445,7 @@ unsigned WKInitializeMaximumHTTPConnectionCountPerHost(
 int WKGetHTTPPipeliningPriority(NSURLRequest*);
 void WKSetHTTPPipeliningMaximumPriority(int maximumPriority);
 void WKSetHTTPPipeliningPriority(NSMutableURLRequest*, int priority);
+void WKSetHTTPPipeliningMinimumFastLanePriority(int priority);
 
 void WKSetCONNECTProxyForStream(CFReadStreamRef,
                                 CFStringRef proxyHost,
