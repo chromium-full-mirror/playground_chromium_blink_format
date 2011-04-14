@@ -28,8 +28,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef BlobBuilder_h
-#define BlobBuilder_h
+#ifndef WebKitBlobBuilder_h
+#define WebKitBlobBuilder_h
 
 #include "BlobData.h"
 #include <wtf/Forward.h>
@@ -43,10 +43,10 @@ class TextEncoding;
 
 typedef int ExceptionCode;
 
-class BlobBuilder : public RefCounted<BlobBuilder> {
+class WebKitBlobBuilder : public RefCounted<WebKitBlobBuilder> {
  public:
-  static PassRefPtr<BlobBuilder> create() {
-    return adoptRef(new BlobBuilder());
+  static PassRefPtr<WebKitBlobBuilder> create() {
+    return adoptRef(new WebKitBlobBuilder());
   }
 
   void append(Blob*);
@@ -59,7 +59,7 @@ class BlobBuilder : public RefCounted<BlobBuilder> {
   PassRefPtr<Blob> getBlob(const String& contentType = String());
 
  private:
-  BlobBuilder();
+  WebKitBlobBuilder();
 
   Vector<char>& getBuffer();
 
@@ -69,4 +69,4 @@ class BlobBuilder : public RefCounted<BlobBuilder> {
 
 }  // namespace WebCore
 
-#endif  // BlobBuilder_h
+#endif  // WebKitBlobBuilder_h

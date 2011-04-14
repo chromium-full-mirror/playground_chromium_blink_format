@@ -33,7 +33,7 @@ module html {
         CanBeConstructed,
         GenerateNativeConverter,
         NoStaticTables
-    ] BlobBuilder {
+    ] WebKitBlobBuilder {
 #if !defined(LANGUAGE_OBJECTIVE_C)
         Blob getBlob(in [Optional, ConvertUndefinedOrNullToNullString] DOMString contentType);
 #endif
