@@ -399,6 +399,13 @@ void QWebFramePrivate::renderRelativeCoords(
 #endif
   }
   renderFrameExtras(context, layers, clip);
+#if ENABLE(INSPECTOR)
+  if (frame->page()->inspectorController()->highlightedNode()) {
+    context->save();
+    frame->page()->inspectorController()->drawNodeHighlight(*context);
+    context->restore();
+  }
+#endif
 }
 
 void QWebFramePrivate::renderFrameExtras(GraphicsContext* context,
