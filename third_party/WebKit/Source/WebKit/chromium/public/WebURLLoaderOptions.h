@@ -44,13 +44,13 @@ struct WebURLLoaderOptions {
       : sniffContent(false),
         allowCredentials(false),
         forcePreflight(false),
-        crossOriginRequestPolicy(CrossOriginRequestPolicyAllow) {}
+        crossOriginRequestPolicy(CrossOriginRequestPolicyDeny) {}
 
   bool sniffContent;      // Whether to sniff content.
   bool allowCredentials;  // Whether to send HTTP credentials and cookies with
                           // the request.
   bool forcePreflight;  // If policy is to use access control, whether to force
-                        // a preflight.
+                        // a preflight for GET, HEAD, and POST requests.
   CrossOriginRequestPolicy crossOriginRequestPolicy;
 };
 
