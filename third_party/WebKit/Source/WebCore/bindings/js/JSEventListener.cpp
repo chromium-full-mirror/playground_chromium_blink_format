@@ -27,6 +27,7 @@
 #include "JSEvent.h"
 #include "JSEventTarget.h"
 #include "JSMainThreadExecState.h"
+#include "WorkerContext.h"
 #include <runtime/JSLock.h>
 #include <wtf/RefCountedLeakCounter.h>
 
@@ -65,7 +66,7 @@ void JSEventListener::handleEvent(
     Event* event) {
   ASSERT(scriptExecutionContext);
   if (!scriptExecutionContext ||
-      scriptExecutionContext->isJSExecutionTerminated())
+      scriptExecutionContext->isJSExecutionForbidden())
     return;
 
   JSLock lock(SilenceAssertionsOnly);
@@ -142,6 +143,18 @@ void JSEventListener::handleEvent(
     globalData.timeoutChecker.stop();
 
     globalObject->setCurrentEvent(savedEvent);
+
+#if ENABLE(WORKERS)
+    if (scriptExecutionContext->isWorkerContext()) {
+      bool terminatorCausedException =
+          (exec->hadException() && exec->exception().isObject() &&
+           asObject(exec->exception())->exceptionType() == Terminated);
+      if (terminatorCausedException || globalData.terminator.shouldTerminate())
+        static_cast<WorkerContext*>(scriptExecutionContext)
+            ->script()
+            ->forbidExecution();
+    }
+#endif
 
     if (exec->hadException()) {
       event->target()->uncaughtExceptionInEventHandler();

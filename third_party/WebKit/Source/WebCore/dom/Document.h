@@ -1169,7 +1169,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
 #endif
 
   virtual bool isContextThread() const;
-  virtual bool isJSExecutionTerminated() const { return false; }
+  virtual bool isJSExecutionForbidden() const { return false; }
 
   void setUsingGeolocation(bool f) { m_usingGeolocation = f; }
   bool usingGeolocation() const { return m_usingGeolocation; };

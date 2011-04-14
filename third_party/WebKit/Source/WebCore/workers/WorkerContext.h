@@ -141,7 +141,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
   virtual void databaseExceededQuota(const String&);
 #endif
   virtual bool isContextThread() const;
-  virtual bool isJSExecutionTerminated() const;
+  virtual bool isJSExecutionForbidden() const;
 
 #if ENABLE(BLOB)
   DOMURL* webkitURL() const;
