@@ -42,6 +42,8 @@ class RenderSVGResourceFilterPrimitive : public RenderSVGHiddenContainer {
       SVGStyledElement* filterPrimitiveElement)
       : RenderSVGHiddenContainer(filterPrimitiveElement) {}
 
+  virtual void styleDidChange(StyleDifference, const RenderStyle*);
+
   virtual const char* renderName() const {
     return "RenderSVGResourceFilterPrimitive";
   }
