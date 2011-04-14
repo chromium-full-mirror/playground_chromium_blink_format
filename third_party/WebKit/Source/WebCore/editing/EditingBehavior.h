@@ -77,6 +77,13 @@ class EditingBehavior {
     return m_type == EditingMacBehavior;
   }
 
+  // On Mac, when the web view loses focus, any active selection clears. On
+  // Windows, the selection
+  // should remain highlighted, just in an inactive state.
+  bool shouldClearSelectionWhenLosingWebPageFocus() const {
+    return m_type == EditingMacBehavior;
+  }
+
  private:
   EditingBehaviorType m_type;
 };
