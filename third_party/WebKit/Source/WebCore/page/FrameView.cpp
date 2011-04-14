@@ -1542,13 +1542,6 @@ void FrameView::repaintContentRectangle(const IntRect& r, bool immediate) {
 void FrameView::contentsResized() {
   scrollAnimator()->contentsResized();
   setNeedsLayout();
-
-#if USE(ACCELERATED_COMPOSITING)
-  if (RenderView* root = m_frame->contentRenderer()) {
-    if (root->usesCompositing())
-      root->compositor()->frameViewDidChangeSize();
-  }
-#endif
 }
 
 void FrameView::visibleContentsResized() {
@@ -1561,6 +1554,13 @@ void FrameView::visibleContentsResized() {
 
   if (needsLayout())
     layout();
+
+#if USE(ACCELERATED_COMPOSITING)
+  if (RenderView* root = m_frame->contentRenderer()) {
+    if (root->usesCompositing())
+      root->compositor()->frameViewDidChangeSize();
+  }
+#endif
 }
 
 void FrameView::beginDeferredRepaints() {
