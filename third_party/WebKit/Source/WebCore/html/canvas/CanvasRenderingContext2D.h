@@ -258,6 +258,11 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
                  const FloatRect& srcRect,
                  const FloatRect& dstRect,
                  ExceptionCode&);
+  void drawImage(HTMLImageElement*,
+                 const FloatRect& srcRect,
+                 const FloatRect& dstRect,
+                 const CompositeOperator&,
+                 ExceptionCode&);
 #if ENABLE(VIDEO)
   void drawImage(HTMLVideoElement*, float x, float y, ExceptionCode&);
   void drawImage(HTMLVideoElement*,

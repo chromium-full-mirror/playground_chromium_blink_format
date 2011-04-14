@@ -1302,6 +1302,14 @@ void CanvasRenderingContext2D::drawImage(HTMLImageElement* image,
                                          const FloatRect& srcRect,
                                          const FloatRect& dstRect,
                                          ExceptionCode& ec) {
+  drawImage(image, srcRect, dstRect, state().m_globalComposite, ec);
+}
+
+void CanvasRenderingContext2D::drawImage(HTMLImageElement* image,
+                                         const FloatRect& srcRect,
+                                         const FloatRect& dstRect,
+                                         const CompositeOperator& op,
+                                         ExceptionCode& ec) {
   if (!image) {
     ec = TYPE_MISMATCH_ERR;
     return;
@@ -1346,7 +1354,7 @@ void CanvasRenderingContext2D::drawImage(HTMLImageElement* image,
   FloatRect sourceRect = c->roundToDevicePixels(normalizedSrcRect);
   FloatRect destRect = c->roundToDevicePixels(normalizedDstRect);
   c->drawImage(cachedImage->image(), ColorSpaceDeviceRGB, destRect, sourceRect,
-               state().m_globalComposite);
+               op);
   didDraw(destRect);
 }
 
@@ -1539,8 +1547,6 @@ void CanvasRenderingContext2D::drawImage(HTMLVideoElement* video,
 }
 #endif
 
-// FIXME: Why isn't this just another overload of drawImage? Why have a
-// different name?
 void CanvasRenderingContext2D::drawImageFromRect(
     HTMLImageElement* image,
     float sx,
@@ -1552,29 +1558,13 @@ void CanvasRenderingContext2D::drawImageFromRect(
     float dw,
     float dh,
     const String& compositeOperation) {
-  if (!image)
-    return;
-
-  CachedImage* cachedImage = image->cachedImage();
-  if (!cachedImage)
-    return;
-
-  checkOrigin(image);
-
-  GraphicsContext* c = drawingContext();
-  if (!c)
-    return;
-  if (!state().m_invertibleCTM)
-    return;
-
   CompositeOperator op;
   if (!parseCompositeOperator(compositeOperation, op))
     op = CompositeSourceOver;
 
-  FloatRect destRect = FloatRect(dx, dy, dw, dh);
-  c->drawImage(cachedImage->image(), ColorSpaceDeviceRGB, destRect,
-               FloatRect(sx, sy, sw, sh), op);
-  didDraw(destRect);
+  ExceptionCode ec;
+  drawImage(image, FloatRect(sx, sy, sw, sh), FloatRect(dx, dy, dw, dh), op,
+            ec);
 }
 
 void CanvasRenderingContext2D::setAlpha(float alpha) {
