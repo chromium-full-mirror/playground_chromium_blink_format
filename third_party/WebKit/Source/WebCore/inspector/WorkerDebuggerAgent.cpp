@@ -59,9 +59,13 @@ WorkerDebuggerAgent::WorkerDebuggerAgent(
 
 WorkerDebuggerAgent::~WorkerDebuggerAgent() {}
 
-void WorkerDebuggerAgent::startListeningScriptDebugServer() {}
+void WorkerDebuggerAgent::startListeningScriptDebugServer() {
+  scriptDebugServer().addListener(this, m_inspectedWorkerContext);
+}
 
-void WorkerDebuggerAgent::stopListeningScriptDebugServer() {}
+void WorkerDebuggerAgent::stopListeningScriptDebugServer() {
+  scriptDebugServer().removeListener(this, m_inspectedWorkerContext);
+}
 
 WorkerScriptDebugServer& WorkerDebuggerAgent::scriptDebugServer() {
   return m_scriptDebugServer;
