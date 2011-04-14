@@ -33,6 +33,7 @@
 #include "FilterEffect.h"
 #include "LightSource.h"
 #include <wtf/ByteArray.h>
+#include <wtf/Platform.h>
 
 // Common base class for FEDiffuseLighting and FESpecularLighting
 
@@ -98,6 +99,10 @@ class FELighting : public FilterEffect {
                 float factorX,
                 float factorY,
                 IntPoint& normalVector);
+
+#if CPU(ARM_NEON) && COMPILER(GCC)
+  void drawInteriorPixels(LightingData&, LightSource::PaintingData&);
+#endif
 
   LightingType m_lightingType;
   RefPtr<LightSource> m_lightSource;
