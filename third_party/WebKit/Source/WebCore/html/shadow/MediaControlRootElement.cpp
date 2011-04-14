@@ -312,7 +312,7 @@ void MediaControlRootElement::reset() {
     m_fullScreenButton->hide();
 
   float duration = m_mediaElement->duration();
-  if (!isnan(duration) ||
+  if (isfinite(duration) ||
       page->theme()->hasOwnDisabledStateHandlingFor(MediaSliderPart)) {
     m_timeline->setDuration(duration);
     m_timelineContainer->show();
