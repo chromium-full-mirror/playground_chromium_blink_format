@@ -68,6 +68,7 @@ class CSSFontFaceSource : public CachedResourceClient {
   SVGFontFaceElement* svgFontFaceElement() const;
   void setSVGFontFaceElement(PassRefPtr<SVGFontFaceElement>);
   bool isSVGFontFaceSource() const;
+  void setHasExternalSVGFont(bool value) { m_hasExternalSVGFont = value; }
 #endif
 
  private:
@@ -81,6 +82,7 @@ class CSSFontFaceSource : public CachedResourceClient {
 #if ENABLE(SVG_FONTS)
   RefPtr<SVGFontFaceElement> m_svgFontFaceElement;
   RefPtr<SVGFontElement> m_externalSVGFontElement;
+  bool m_hasExternalSVGFont;
 #endif
 };
 }
