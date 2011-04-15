@@ -68,7 +68,7 @@ void StorageInfo::queryUsageAndQuota(
   if (storageType != WebStorageQuotaTypeTemporary &&
       storageType != WebStorageQuotaTypePersistent) {
     // Unknown storage type is requested.
-    fireStorageInfoErrorCallback(NOT_SUPPORTED_ERR);
+    fireStorageInfoErrorCallback(errorCallback, NOT_SUPPORTED_ERR);
     return;
   }
   if (context->isDocument()) {
@@ -80,7 +80,7 @@ void StorageInfo::queryUsageAndQuota(
                                                              errorCallback));
   } else if (errorCallback) {
     // FIXME: calling this on worker is not yet supported.
-    fireStorageInfoErrorCallback(NOT_SUPPORTED_ERR);
+    fireStorageInfoErrorCallback(errorCallback, NOT_SUPPORTED_ERR);
   }
 }
 
@@ -94,7 +94,7 @@ void StorageInfo::requestQuota(
   if (storageType != WebStorageQuotaTypeTemporary &&
       storageType != WebStorageQuotaTypePersistent) {
     // Unknown storage type is requested.
-    fireStorageInfoErrorCallback(NOT_SUPPORTED_ERR);
+    fireStorageInfoErrorCallback(errorCallback, NOT_SUPPORTED_ERR);
     return;
   }
   if (context->isDocument()) {
@@ -106,7 +106,7 @@ void StorageInfo::requestQuota(
                              successCallback, errorCallback));
   } else if (errorCallback) {
     // FIXME: calling this on worker is not yet supported.
-    fireStorageInfoErrorCallback(NOT_SUPPORTED_ERR);
+    fireStorageInfoErrorCallback(errorCallback, NOT_SUPPORTED_ERR);
   }
 }
 

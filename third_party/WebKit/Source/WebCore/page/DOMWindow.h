@@ -64,6 +64,7 @@ class ScheduledAction;
 class Screen;
 class SerializedScriptValue;
 class Storage;
+class StorageInfo;
 class StyleMedia;
 class WebKitPoint;
 
@@ -468,6 +469,10 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   NotificationCenter* webkitNotifications() const;
 #endif
 
+#if ENABLE(QUOTA)
+  StorageInfo* webkitStorageInfo() const;
+#endif
+
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
   DOMApplicationCache* applicationCache() const;
   DOMApplicationCache* optionalApplicationCache() const {
@@ -566,6 +571,10 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
 
 #if ENABLE(BLOB)
   mutable RefPtr<DOMURL> m_domURL;
+#endif
+
+#if ENABLE(QUOTA)
+  mutable RefPtr<StorageInfo> m_storageInfo;
 #endif
 };
 
