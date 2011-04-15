@@ -3352,10 +3352,8 @@ void WebGLRenderingContext::texImage2D(GC3Denum target,
   ec = 0;
   if (isContextLost())
     return;
-  if (!image || !image->cachedImage()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+  if (!validateHTMLImageElement(image))
     return;
-  }
   checkOrigin(image);
   texImage2DImpl(target, level, internalformat, format, type,
                  image->cachedImage()->image(), m_unpackFlipY,
@@ -3603,10 +3601,8 @@ void WebGLRenderingContext::texSubImage2D(GC3Denum target,
   ec = 0;
   if (isContextLost())
     return;
-  if (!image || !image->cachedImage()) {
-    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+  if (!validateHTMLImageElement(image))
     return;
-  }
   checkOrigin(image);
   texSubImage2DImpl(target, level, xoffset, yoffset, format, type,
                     image->cachedImage()->image(), m_unpackFlipY,
@@ -5017,6 +5013,19 @@ WebGLBuffer* WebGLRenderingContext::validateBufferDataParameters(
   }
   m_context->synthesizeGLError(GraphicsContext3D::INVALID_ENUM);
   return 0;
+}
+
+bool WebGLRenderingContext::validateHTMLImageElement(HTMLImageElement* image) {
+  if (!image || !image->cachedImage()) {
+    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    return false;
+  }
+  const KURL& url = image->cachedImage()->response().url();
+  if (url.isNull() || url.isEmpty() || !url.isValid()) {
+    m_context->synthesizeGLError(GraphicsContext3D::INVALID_VALUE);
+    return false;
+  }
+  return true;
 }
 
 void WebGLRenderingContext::vertexAttribfImpl(GC3Duint index,
