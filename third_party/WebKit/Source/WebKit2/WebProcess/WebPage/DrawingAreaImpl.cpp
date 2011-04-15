@@ -368,6 +368,9 @@ void DrawingAreaImpl::didUpdate() {
 void DrawingAreaImpl::suspendPainting() {
   ASSERT(!m_isPaintingSuspended);
 
+  if (m_layerTreeHost)
+    m_layerTreeHost->pauseRendering();
+
   m_isPaintingSuspended = true;
   m_displayTimer.stop();
 }
@@ -380,6 +383,9 @@ void DrawingAreaImpl::resumePainting() {
     // <rdar://problem/8976531>.
     return;
   }
+
+  if (m_layerTreeHost)
+    m_layerTreeHost->resumeRendering();
 
   m_isPaintingSuspended = false;
 
