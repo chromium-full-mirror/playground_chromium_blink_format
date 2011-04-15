@@ -2359,6 +2359,10 @@ class ARMv7Assembler {
       return m_buffer.executableCopy(allocator);
     }
 
+#ifndef NDEBUG
+    unsigned debugOffset() { return m_formatter.debugOffset(); }
+#endif
+
    private:
     AssemblerBuffer m_buffer;
   } m_formatter;

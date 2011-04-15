@@ -208,6 +208,7 @@ class JITCodeGenerator {
   }
 
   // Checks/accessors for constant values.
+  bool isConstant(NodeIndex nodeIndex) { return m_jit.isConstant(nodeIndex); }
   bool isInt32Constant(NodeIndex nodeIndex) {
     return m_jit.isInt32Constant(nodeIndex);
   }

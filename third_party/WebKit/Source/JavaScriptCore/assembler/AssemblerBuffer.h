@@ -132,6 +132,10 @@ class AssemblerBuffer {
     return memcpy(result, m_buffer, m_size);
   }
 
+#ifndef NDEBUG
+  unsigned debugOffset() { return m_size; }
+#endif
+
  protected:
   void append(const char* data, int size) {
     if (m_size > m_capacity - size)

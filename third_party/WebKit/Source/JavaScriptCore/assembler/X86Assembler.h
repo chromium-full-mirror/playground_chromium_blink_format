@@ -1466,6 +1466,10 @@ class X86Assembler {
     return copy;
   }
 
+#ifndef NDEBUG
+  unsigned debugOffset() { return m_formatter.debugOffset(); }
+#endif
+
  private:
   static void setPointer(void* where, void* value) {
     reinterpret_cast<void**>(where)[-1] = value;
@@ -1784,6 +1788,10 @@ class X86Assembler {
     void* executableCopy(ExecutablePool* allocator) {
       return m_buffer.executableCopy(allocator);
     }
+
+#ifndef NDEBUG
+    unsigned debugOffset() { return m_buffer.debugOffset(); }
+#endif
 
    private:
     // Internals; ModRm and REX formatters.

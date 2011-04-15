@@ -178,7 +178,7 @@ class GenerationInfo {
     return !m_canFill;
   }
 
-  // Called when a VirtualRegister is being spilled †o the RegisterFile for the
+  // Called when a VirtualRegister is being spilled to the RegisterFile for the
   // first time.
   void spill(DataFormat spillFormat) {
     // We shouldn't be spill values that don't need spilling.
