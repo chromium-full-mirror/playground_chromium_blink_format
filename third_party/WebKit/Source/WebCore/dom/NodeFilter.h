@@ -66,10 +66,9 @@ class NodeFilter : public RefCounted<NodeFilter> {
     return adoptRef(new NodeFilter(condition));
   }
 
+  static PassRefPtr<NodeFilter> create() { return adoptRef(new NodeFilter()); }
+
   short acceptNode(ScriptState*, Node*) const;
-  void markAggregate(JSC::MarkStack& markStack) {
-    m_condition->markAggregate(markStack);
-  };
 
   // Do not call these functions. They are just scaffolding to support the
   // Objective-C bindings.
@@ -79,9 +78,15 @@ class NodeFilter : public RefCounted<NodeFilter> {
     return acceptNode(scriptStateFromNode(mainThreadNormalWorld(), node), node);
   }
 
+  void setCondition(PassRefPtr<NodeFilterCondition> condition) {
+    ASSERT(!m_condition);
+    m_condition = condition;
+  }
+
  private:
   NodeFilter(PassRefPtr<NodeFilterCondition> condition)
       : m_condition(condition) {}
+  NodeFilter() {}
 
   RefPtr<NodeFilterCondition> m_condition;
 };
