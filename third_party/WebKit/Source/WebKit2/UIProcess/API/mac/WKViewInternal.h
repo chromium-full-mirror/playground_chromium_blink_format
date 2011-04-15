@@ -94,6 +94,7 @@ _didFinishLoadingDataForCustomRepresentationWithSuggestedFilename:
 - (void)_setDragImage:(NSImage*)image
                    at:(NSPoint)clientPoint
              linkDrag:(BOOL)linkDrag;
+- (void)_updateSecureInputState;
 
 - (void)_setDrawingAreaSize:(NSSize)size;
 
