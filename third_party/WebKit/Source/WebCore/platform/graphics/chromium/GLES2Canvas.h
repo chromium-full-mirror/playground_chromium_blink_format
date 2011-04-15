@@ -43,10 +43,6 @@
 #include <wtf/Noncopyable.h>
 #include <wtf/Vector.h>
 
-namespace WTF {
-class ByteArray;
-}
-
 namespace WebCore {
 
 class Color;
@@ -60,11 +56,6 @@ class GLES2Canvas {
   WTF_MAKE_NONCOPYABLE(GLES2Canvas);
 
  public:
-  enum DrawTextureFlags {
-    ApplyClipping = 1 << 0,
-    MultiplySourceAlpha = 1 << 1
-  };
-
   GLES2Canvas(SharedGraphicsContext3D*, DrawingBuffer*, const IntSize&);
   ~GLES2Canvas();
 
@@ -107,8 +98,7 @@ class GLES2Canvas {
                         const FloatRect& dstRect,
                         ColorSpace,
                         CompositeOperator);
-  // This version is called by the above, by putImageData, and by the
-  // software->hardware uploads.
+  // This version is called by the above, and by the software->hardware uploads.
   void drawTexturedRect(Texture*,
                         const FloatRect& srcRect,
                         const FloatRect& dstRect,
@@ -116,29 +106,12 @@ class GLES2Canvas {
                         float alpha,
                         ColorSpace,
                         CompositeOperator,
-                        unsigned drawTextureFlags);
+                        bool clip);
   Texture* createTexture(NativeImagePtr,
                          Texture::Format,
                          int width,
                          int height);
   Texture* getTexture(NativeImagePtr);
-  void putImageData(void* source,
-                    const IntSize& sourceSize,
-                    const IntRect& sourceRect,
-                    const IntPoint& destPoint,
-                    Texture::Format,
-                    float alpha,
-                    ColorSpace,
-                    CompositeOperator,
-                    unsigned drawTextureFlags);
-  void putUnmultipliedImageData(WTF::ByteArray* source,
-                                const IntSize& sourceSize,
-                                const IntRect& sourceRect,
-                                const IntPoint& destPoint);
-  void putPremultipliedImageData(WTF::ByteArray* source,
-                                 const IntSize& sourceSize,
-                                 const IntRect& sourceRect,
-                                 const IntPoint& destPoint);
 
   SharedGraphicsContext3D* context() const { return m_context; }
 
