@@ -48,10 +48,19 @@ class Graph : public Vector<Node, 64> {
  public:
   // Mark a node as being referenced.
   void ref(NodeIndex nodeIndex) {
-    // If the value (before incrementing) was at reCount zero then we need to
+    Node& node = at(nodeIndex);
+    // If the value (before incrementing) was at refCount zero then we need to
     // ref its children.
-    if (!at(nodeIndex).refCount++)
+    if (!node.refCount++)
       refChildren(nodeIndex);
+  }
+  void deref(NodeIndex nodeIndex) {
+    Node& node = at(nodeIndex);
+    ASSERT(node.refCount);
+    // If the value (after decrementing) becomes refCount zero then we need to
+    // deref its children.
+    if (!--node.refCount)
+      derefChildren(nodeIndex);
   }
 
 #ifndef NDEBUG
@@ -63,8 +72,9 @@ class Graph : public Vector<Node, 64> {
 
  private:
   // When a node's refCount goes from 0 to 1, it must (logically) recursively
-  // ref all of its children.
+  // ref all of its children, and vice versa.
   void refChildren(NodeIndex);
+  void derefChildren(NodeIndex);
 };
 }
 }  // namespace JSC::DFG
