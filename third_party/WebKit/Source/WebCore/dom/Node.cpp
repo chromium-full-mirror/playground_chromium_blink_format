@@ -1432,7 +1432,8 @@ static bool shouldCreateRendererFor(Node* node,
       !(node->isShadowRoot() || atShadowBoundary))
     return false;
 
-  if (shadowRoot(parentForRenderingAndStyle) && !atShadowBoundary)
+  if (shadowRoot(parentForRenderingAndStyle) && !atShadowBoundary &&
+      !parentForRenderingAndStyle->canHaveLightChildRendererWithShadow())
     return false;
 
   if (!parentForRenderingAndStyle->childShouldCreateRenderer(node))
