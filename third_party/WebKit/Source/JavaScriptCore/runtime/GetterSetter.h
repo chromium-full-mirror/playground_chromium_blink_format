@@ -40,8 +40,7 @@ class GetterSetter : public JSCell {
 
  public:
   GetterSetter(ExecState* exec)
-      : JSCell(exec->globalData(),
-               exec->globalData().getterSetterStructure.get()) {}
+      : JSCell(exec->globalData().getterSetterStructure.get()) {}
 
   virtual void markChildren(MarkStack&);
 
@@ -53,8 +52,8 @@ class GetterSetter : public JSCell {
   void setSetter(JSGlobalData& globalData, JSObject* setter) {
     m_setter.set(globalData, this, setter);
   }
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(GetterSetterType, OverridesMarkChildren),
                              AnonymousSlotCount, 0);

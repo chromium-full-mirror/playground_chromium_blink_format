@@ -31,7 +31,9 @@ class RegExpObject : public JSObjectWithGlobalObject {
  public:
   typedef JSObjectWithGlobalObject Base;
 
-  RegExpObject(JSGlobalObject*, Structure*, NonNullPassRefPtr<RegExp>);
+  RegExpObject(JSGlobalObject* globalObject,
+               NonNullPassRefPtr<Structure>,
+               NonNullPassRefPtr<RegExp>);
   virtual ~RegExpObject();
 
   void setRegExp(PassRefPtr<RegExp> r) { d->regExp = r; }
@@ -61,8 +63,8 @@ class RegExpObject : public JSObjectWithGlobalObject {
 
   static JS_EXPORTDATA const ClassInfo s_info;
 
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);

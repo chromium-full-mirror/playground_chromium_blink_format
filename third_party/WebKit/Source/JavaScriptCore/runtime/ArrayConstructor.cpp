@@ -39,7 +39,7 @@ static EncodedJSValue JSC_HOST_CALL arrayConstructorIsArray(ExecState*);
 
 ArrayConstructor::ArrayConstructor(ExecState* exec,
                                    JSGlobalObject* globalObject,
-                                   Structure* structure,
+                                   NonNullPassRefPtr<Structure> structure,
                                    ArrayPrototype* arrayPrototype,
                                    Structure* functionStructure)
     : InternalFunction(
@@ -78,8 +78,7 @@ static inline JSObject* constructArrayWithSizeQuirk(ExecState* exec,
           createRangeError(
               exec, "Array size is not a small enough positive integer."));
     return new (exec)
-        JSArray(exec->globalData(), globalObject->arrayStructure(), n,
-                CreateInitialized);
+        JSArray(globalObject->arrayStructure(), n, CreateInitialized);
   }
 
   // otherwise the array is constructed with the arguments in it

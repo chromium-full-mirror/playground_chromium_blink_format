@@ -32,7 +32,7 @@ class BooleanConstructor : public InternalFunction {
  public:
   BooleanConstructor(ExecState*,
                      JSGlobalObject*,
-                     Structure*,
+                     NonNullPassRefPtr<Structure>,
                      BooleanPrototype*);
 
  private:

@@ -118,10 +118,10 @@ class JSCallbackObject : public Base {
  public:
   JSCallbackObject(ExecState*,
                    JSGlobalObject*,
-                   Structure*,
+                   NonNullPassRefPtr<Structure>,
                    JSClassRef,
                    void* data);
-  JSCallbackObject(JSGlobalData&, JSClassRef, Structure*);
+  JSCallbackObject(JSClassRef, NonNullPassRefPtr<Structure>);
 
   void setPrivate(void* data);
   void* getPrivate();
@@ -131,7 +131,8 @@ class JSCallbackObject : public Base {
   JSClassRef classRef() const { return m_callbackObjectData->jsClass; }
   bool inherits(JSClassRef) const;
 
-  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(ObjectType, StructureFlags),
                              Base::AnonymousSlotCount, &s_info);

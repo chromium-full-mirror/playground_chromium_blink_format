@@ -169,7 +169,7 @@ NEVER_INLINE bool Interpreter::resolveGlobal(CallFrame* callFrame,
   JSGlobalObject* globalObject = codeBlock->globalObject();
   ASSERT(globalObject->isGlobalObject());
   int property = vPC[2].u.operand;
-  Structure* structure = vPC[3].u.structure.get();
+  Structure* structure = vPC[3].u.structure;
   int offset = vPC[4].u.operand;
 
   if (structure == globalObject->structure()) {
@@ -184,9 +184,10 @@ NEVER_INLINE bool Interpreter::resolveGlobal(CallFrame* callFrame,
     if (slot.isCacheableValue() &&
         !globalObject->structure()->isUncacheableDictionary() &&
         slot.slotBase() == globalObject) {
-      vPC[3].u.structure.set(callFrame->globalData(),
-                             codeBlock->ownerExecutable(),
-                             globalObject->structure());
+      if (vPC[3].u.structure)
+        vPC[3].u.structure->deref();
+      globalObject->structure()->ref();
+      vPC[3] = globalObject->structure();
       vPC[4] = slot.cachedOffset();
       callFrame->uncheckedR(dst) = JSValue(result);
       return true;
@@ -211,7 +212,7 @@ NEVER_INLINE bool Interpreter::resolveGlobalDynamic(CallFrame* callFrame,
   JSGlobalObject* globalObject = codeBlock->globalObject();
   ASSERT(globalObject->isGlobalObject());
   int property = vPC[2].u.operand;
-  Structure* structure = vPC[3].u.structure.get();
+  Structure* structure = vPC[3].u.structure;
   int offset = vPC[4].u.operand;
   int skip = vPC[5].u.operand;
 
@@ -265,9 +266,10 @@ NEVER_INLINE bool Interpreter::resolveGlobalDynamic(CallFrame* callFrame,
     if (slot.isCacheableValue() &&
         !globalObject->structure()->isUncacheableDictionary() &&
         slot.slotBase() == globalObject) {
-      vPC[3].u.structure.set(callFrame->globalData(),
-                             codeBlock->ownerExecutable(),
-                             globalObject->structure());
+      if (vPC[3].u.structure)
+        vPC[3].u.structure->deref();
+      globalObject->structure()->ref();
+      vPC[3] = globalObject->structure();
       vPC[4] = slot.cachedOffset();
       ASSERT(result);
       callFrame->uncheckedR(dst) = JSValue(result);
@@ -1421,12 +1423,11 @@ NEVER_INLINE void Interpreter::tryCachePutByID(CallFrame* callFrame,
   }
 
   // Cache miss: record Structure to compare against next time.
-  Structure* lastStructure = vPC[4].u.structure.get();
+  Structure* lastStructure = vPC[4].u.structure;
   if (structure != lastStructure) {
     // First miss: record Structure to compare against next time.
     if (!lastStructure) {
-      vPC[4].u.structure.set(callFrame->globalData(),
-                             codeBlock->ownerExecutable(), structure);
+      vPC[4] = structure;
       return;
     }
 
@@ -1453,24 +1454,25 @@ NEVER_INLINE void Interpreter::tryCachePutByID(CallFrame* callFrame,
 
     // put_by_id_transition checks the prototype chain for setters.
     normalizePrototypeChain(callFrame, baseCell);
-    JSCell* owner = codeBlock->ownerExecutable();
-    JSGlobalData& globalData = callFrame->globalData();
+
     vPC[0] = getOpcode(op_put_by_id_transition);
-    vPC[4].u.structure.set(globalData, owner, structure->previousID());
-    vPC[5].u.structure.set(globalData, owner, structure);
-    vPC[6].u.structureChain.set(callFrame->globalData(),
-                                codeBlock->ownerExecutable(),
-                                structure->prototypeChain(callFrame));
-    ASSERT(vPC[6].u.structureChain);
+    vPC[4] = structure->previousID();
+    vPC[5] = structure;
+    vPC[6] = Instruction(callFrame->globalData(), codeBlock->ownerExecutable(),
+                         structure->prototypeChain(callFrame));
     vPC[7] = slot.cachedOffset();
+    codeBlock->refStructures(vPC);
     return;
   }
 
   vPC[0] = getOpcode(op_put_by_id_replace);
   vPC[5] = slot.cachedOffset();
+  codeBlock->refStructures(vPC);
 }
 
-NEVER_INLINE void Interpreter::uncachePutByID(CodeBlock*, Instruction* vPC) {
+NEVER_INLINE void Interpreter::uncachePutByID(CodeBlock* codeBlock,
+                                              Instruction* vPC) {
+  codeBlock->derefStructures(vPC);
   vPC[0] = getOpcode(op_put_by_id);
   vPC[4] = 0;
 }
@@ -1518,12 +1520,11 @@ NEVER_INLINE void Interpreter::tryCacheGetByID(CallFrame* callFrame,
   }
 
   // Cache miss
-  Structure* lastStructure = vPC[4].u.structure.get();
+  Structure* lastStructure = vPC[4].u.structure;
   if (structure != lastStructure) {
     // First miss: record Structure to compare against next time.
     if (!lastStructure) {
-      vPC[4].u.structure.set(callFrame->globalData(),
-                             codeBlock->ownerExecutable(), structure);
+      vPC[4] = structure;
       return;
     }
 
@@ -1549,6 +1550,8 @@ NEVER_INLINE void Interpreter::tryCacheGetByID(CallFrame* callFrame,
         vPC[5] = slot.cachedOffset();
         break;
     }
+
+    codeBlock->refStructures(vPC);
     return;
   }
 
@@ -1587,9 +1590,9 @@ NEVER_INLINE void Interpreter::tryCacheGetByID(CallFrame* callFrame,
         vPC[6] = offset;
         break;
     }
-    vPC[5].u.structure.set(callFrame->globalData(),
-                           codeBlock->ownerExecutable(),
-                           baseObject->structure());
+    vPC[5] = baseObject->structure();
+
+    codeBlock->refStructures(vPC);
     return;
   }
 
@@ -1615,15 +1618,16 @@ NEVER_INLINE void Interpreter::tryCacheGetByID(CallFrame* callFrame,
       vPC[7] = offset;
       break;
   }
-  vPC[4].u.structure.set(callFrame->globalData(), codeBlock->ownerExecutable(),
-                         structure);
-  vPC[5].u.structureChain.set(callFrame->globalData(),
-                              codeBlock->ownerExecutable(),
-                              structure->prototypeChain(callFrame));
+  vPC[4] = structure;
+  vPC[5] = Instruction(callFrame->globalData(), codeBlock->ownerExecutable(),
+                       structure->prototypeChain(callFrame));
   vPC[6] = count;
+  codeBlock->refStructures(vPC);
 }
 
-NEVER_INLINE void Interpreter::uncacheGetByID(CodeBlock*, Instruction* vPC) {
+NEVER_INLINE void Interpreter::uncacheGetByID(CodeBlock* codeBlock,
+                                              Instruction* vPC) {
+  codeBlock->derefStructures(vPC);
   vPC[0] = getOpcode(op_get_by_id);
   vPC[4] = 0;
 }
@@ -2801,7 +2805,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(baseValue.isCell())) {
         JSCell* baseCell = baseValue.asCell();
-        Structure* structure = vPC[4].u.structure.get();
+        Structure* structure = vPC[4].u.structure;
 
         if (LIKELY(baseCell->structure() == structure)) {
           ASSERT(baseCell->isObject());
@@ -2836,13 +2840,13 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(baseValue.isCell())) {
         JSCell* baseCell = baseValue.asCell();
-        Structure* structure = vPC[4].u.structure.get();
+        Structure* structure = vPC[4].u.structure;
 
         if (LIKELY(baseCell->structure() == structure)) {
           ASSERT(structure->prototypeForLookup(callFrame).isObject());
           JSObject* protoObject =
               asObject(structure->prototypeForLookup(callFrame));
-          Structure* prototypeStructure = vPC[5].u.structure.get();
+          Structure* prototypeStructure = vPC[5].u.structure;
 
           if (LIKELY(protoObject->structure() == prototypeStructure)) {
             int dst = vPC[1].u.operand;
@@ -2882,13 +2886,13 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(baseValue.isCell())) {
         JSCell* baseCell = baseValue.asCell();
-        Structure* structure = vPC[4].u.structure.get();
+        Structure* structure = vPC[4].u.structure;
 
         if (LIKELY(baseCell->structure() == structure)) {
           ASSERT(structure->prototypeForLookup(callFrame).isObject());
           JSObject* protoObject =
               asObject(structure->prototypeForLookup(callFrame));
-          Structure* prototypeStructure = vPC[5].u.structure.get();
+          Structure* prototypeStructure = vPC[5].u.structure;
 
           if (LIKELY(protoObject->structure() == prototypeStructure)) {
             int dst = vPC[1].u.operand;
@@ -2932,13 +2936,13 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(baseValue.isCell())) {
         JSCell* baseCell = baseValue.asCell();
-        Structure* structure = vPC[4].u.structure.get();
+        Structure* structure = vPC[4].u.structure;
 
         if (LIKELY(baseCell->structure() == structure)) {
           ASSERT(structure->prototypeForLookup(callFrame).isObject());
           JSObject* protoObject =
               asObject(structure->prototypeForLookup(callFrame));
-          Structure* prototypeStructure = vPC[5].u.structure.get();
+          Structure* prototypeStructure = vPC[5].u.structure;
 
           if (LIKELY(protoObject->structure() == prototypeStructure)) {
             int dst = vPC[1].u.operand;
@@ -3011,9 +3015,6 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       vPC += OPCODE_LENGTH(op_get_by_id_proto_list);
       NEXT_INSTRUCTION();
     }
-#if USE(GCC_COMPUTED_GOTO_WORKAROUND)
-    goto*(&&skip_get_by_id_chain);
-#endif
     DEFINE_OPCODE(op_get_by_id_chain) {
       /* op_get_by_id_chain dst(r) base(r) property(id) structure(sID)
          structureChain(chain) count(n) offset(n)
@@ -3027,12 +3028,12 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(baseValue.isCell())) {
         JSCell* baseCell = baseValue.asCell();
-        Structure* structure = vPC[4].u.structure.get();
+        Structure* structure = vPC[4].u.structure;
 
         if (LIKELY(baseCell->structure() == structure)) {
-          WriteBarrier<Structure>* it = vPC[5].u.structureChain->head();
+          RefPtr<Structure>* it = vPC[5].u.structureChain->head();
           size_t count = vPC[6].u.operand;
-          WriteBarrier<Structure>* end = it + count;
+          RefPtr<Structure>* end = it + count;
 
           while (true) {
             JSObject* baseObject =
@@ -3069,7 +3070,6 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       NEXT_INSTRUCTION();
     }
 #if USE(GCC_COMPUTED_GOTO_WORKAROUND)
-  skip_get_by_id_chain:
     goto*(&&skip_id_getter_self);
 #endif
     DEFINE_OPCODE(op_get_by_id_getter_self) {
@@ -3085,7 +3085,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(baseValue.isCell())) {
         JSCell* baseCell = baseValue.asCell();
-        Structure* structure = vPC[4].u.structure.get();
+        Structure* structure = vPC[4].u.structure;
 
         if (LIKELY(baseCell->structure() == structure)) {
           ASSERT(baseCell->isObject());
@@ -3132,7 +3132,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(baseValue.isCell())) {
         JSCell* baseCell = baseValue.asCell();
-        Structure* structure = vPC[4].u.structure.get();
+        Structure* structure = vPC[4].u.structure;
 
         if (LIKELY(baseCell->structure() == structure)) {
           ASSERT(baseCell->isObject());
@@ -3192,12 +3192,12 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(baseValue.isCell())) {
         JSCell* baseCell = baseValue.asCell();
-        Structure* structure = vPC[4].u.structure.get();
+        Structure* structure = vPC[4].u.structure;
 
         if (LIKELY(baseCell->structure() == structure)) {
-          WriteBarrier<Structure>* it = vPC[5].u.structureChain->head();
+          RefPtr<Structure>* it = vPC[5].u.structureChain->head();
           size_t count = vPC[6].u.operand;
-          WriteBarrier<Structure>* end = it + count;
+          RefPtr<Structure>* end = it + count;
 
           while (true) {
             JSObject* baseObject =
@@ -3254,12 +3254,12 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(baseValue.isCell())) {
         JSCell* baseCell = baseValue.asCell();
-        Structure* structure = vPC[4].u.structure.get();
+        Structure* structure = vPC[4].u.structure;
 
         if (LIKELY(baseCell->structure() == structure)) {
-          WriteBarrier<Structure>* it = vPC[5].u.structureChain->head();
+          RefPtr<Structure>* it = vPC[5].u.structureChain->head();
           size_t count = vPC[6].u.operand;
-          WriteBarrier<Structure>* end = it + count;
+          RefPtr<Structure>* end = it + count;
 
           while (true) {
             JSObject* baseObject =
@@ -3292,7 +3292,6 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
     }
 #if USE(GCC_COMPUTED_GOTO_WORKAROUND)
   skip_id_custom_chain:
-    goto*(&&skip_get_array_length);
 #endif
     DEFINE_OPCODE(op_get_array_length) {
       /* op_get_array_length dst(r) base(r) property(id) nop(sID) nop(n) nop(n)
@@ -3315,10 +3314,6 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       uncacheGetByID(codeBlock, vPC);
       NEXT_INSTRUCTION();
     }
-#if USE(GCC_COMPUTED_GOTO_WORKAROUND)
-  skip_get_array_length:
-    goto*(&&skip_get_string_length);
-#endif
     DEFINE_OPCODE(op_get_string_length) {
       /* op_get_string_length dst(r) base(r) property(id) nop(sID) nop(n) nop(n)
          nop(n)
@@ -3340,10 +3335,6 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       uncacheGetByID(codeBlock, vPC);
       NEXT_INSTRUCTION();
     }
-#if USE(GCC_COMPUTED_GOTO_WORKAROUND)
-  skip_get_string_length:
-    goto*(&&skip_put_by_id);
-#endif
     DEFINE_OPCODE(op_put_by_id) {
       /* put_by_id base(r) property(id) value(r) nop(n) nop(n) nop(n) nop(n)
          direct(b)
@@ -3379,9 +3370,6 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       vPC += OPCODE_LENGTH(op_put_by_id);
       NEXT_INSTRUCTION();
     }
-#if USE(GCC_COMPUTED_GOTO_WORKAROUND)
-  skip_put_by_id:
-#endif
     DEFINE_OPCODE(op_put_by_id_transition) {
       /* op_put_by_id_transition base(r) property(id) value(r) oldStructure(sID)
          newStructure(sID) structureChain(chain) offset(n) direct(b)
@@ -3400,8 +3388,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(baseValue.isCell())) {
         JSCell* baseCell = baseValue.asCell();
-        Structure* oldStructure = vPC[4].u.structure.get();
-        Structure* newStructure = vPC[5].u.structure.get();
+        Structure* oldStructure = vPC[4].u.structure;
+        Structure* newStructure = vPC[5].u.structure;
 
         if (LIKELY(baseCell->structure() == oldStructure)) {
           ASSERT(baseCell->isObject());
@@ -3409,7 +3397,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
           int direct = vPC[8].u.operand;
 
           if (!direct) {
-            WriteBarrier<Structure>* it = vPC[6].u.structureChain->head();
+            RefPtr<Structure>* it = vPC[6].u.structureChain->head();
 
             JSValue proto =
                 baseObject->structure()->prototypeForLookup(callFrame);
@@ -3423,13 +3411,13 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
                   asObject(proto)->structure()->prototypeForLookup(callFrame);
             }
           }
-          baseObject->transitionTo(*globalData, newStructure);
+          baseObject->transitionTo(newStructure);
 
           int value = vPC[3].u.operand;
           unsigned offset = vPC[7].u.operand;
           ASSERT(baseObject->offsetForLocation(baseObject->getDirectLocation(
-                     *globalData, codeBlock->identifier(vPC[2].u.operand))) ==
-                 offset);
+                     callFrame->globalData(),
+                     codeBlock->identifier(vPC[2].u.operand))) == offset);
           baseObject->putDirectOffset(callFrame->globalData(), offset,
                                       callFrame->r(value).jsValue());
 
@@ -3458,7 +3446,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       if (LIKELY(baseValue.isCell())) {
         JSCell* baseCell = baseValue.asCell();
-        Structure* structure = vPC[4].u.structure.get();
+        Structure* structure = vPC[4].u.structure;
 
         if (LIKELY(baseCell->structure() == structure)) {
           ASSERT(baseCell->isObject());
@@ -3467,8 +3455,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
           unsigned offset = vPC[5].u.operand;
 
           ASSERT(baseObject->offsetForLocation(baseObject->getDirectLocation(
-                     *globalData, codeBlock->identifier(vPC[2].u.operand))) ==
-                 offset);
+                     callFrame->globalData(),
+                     codeBlock->identifier(vPC[2].u.operand))) == offset);
           baseObject->putDirectOffset(callFrame->globalData(), offset,
                                       callFrame->r(value).jsValue());
 

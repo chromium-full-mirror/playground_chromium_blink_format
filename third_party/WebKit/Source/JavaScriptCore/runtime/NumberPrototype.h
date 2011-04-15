@@ -30,7 +30,7 @@ class NumberPrototype : public NumberObject {
  public:
   NumberPrototype(ExecState*,
                   JSGlobalObject*,
-                  Structure*,
+                  NonNullPassRefPtr<Structure>,
                   Structure* functionStructure);
 };
 

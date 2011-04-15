@@ -69,7 +69,7 @@ DontEnum|DontDelete|ReadOnly
 
 NumberConstructor::NumberConstructor(ExecState* exec,
                                      JSGlobalObject* globalObject,
-                                     Structure* structure,
+                                     NonNullPassRefPtr<Structure> structure,
                                      NumberPrototype* numberPrototype)
     : InternalFunction(&exec->globalData(),
                        globalObject,

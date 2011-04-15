@@ -32,7 +32,7 @@ ASSERT_CLASS_FITS_IN_CELL(ErrorConstructor);
 
 ErrorConstructor::ErrorConstructor(ExecState* exec,
                                    JSGlobalObject* globalObject,
-                                   Structure* structure,
+                                   NonNullPassRefPtr<Structure> structure,
                                    ErrorPrototype* errorPrototype)
     : InternalFunction(
           &exec->globalData(),

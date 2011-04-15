@@ -40,7 +40,7 @@ class ScopeChainNode : public JSCell {
                  JSGlobalData* globalData,
                  JSGlobalObject* globalObject,
                  JSObject* globalThis)
-      : JSCell(*globalData, globalData->scopeChainNodeStructure.get()),
+      : JSCell(globalData->scopeChainNodeStructure.get()),
         globalData(globalData),
         next(*globalData, this, next),
         object(*globalData, this, object),
@@ -68,7 +68,8 @@ class ScopeChainNode : public JSCell {
   void print();
 #endif
 
-  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(CompoundType, StructureFlags),
                              AnonymousSlotCount, &s_info);

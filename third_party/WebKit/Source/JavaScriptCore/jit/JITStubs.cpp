@@ -881,8 +881,7 @@ NEVER_INLINE void JITThunks::tryCachePutByID(CallFrame* callFrame,
     return;
   }
 
-  stubInfo->initPutByIdReplace(callFrame->globalData(),
-                               codeBlock->ownerExecutable(), structure);
+  stubInfo->initPutByIdReplace(structure);
 
   JIT::patchPutByIdReplace(codeBlock, stubInfo, structure, slot.cachedOffset(),
                            returnAddress, direct);
@@ -945,8 +944,7 @@ NEVER_INLINE void JITThunks::tryCacheGetByID(CallFrame* callFrame,
 
   if (slot.slotBase() == baseValue) {
     // set this up, so derefStructures can do it's job.
-    stubInfo->initGetByIdSelf(callFrame->globalData(),
-                              codeBlock->ownerExecutable(), structure);
+    stubInfo->initGetByIdSelf(structure);
     if (slot.cachedPropertyType() != PropertySlot::Value)
       ctiPatchCallByReturnAddress(codeBlock, returnAddress,
                                   FunctionPtr(cti_op_get_by_id_self_fail));
@@ -976,9 +974,7 @@ NEVER_INLINE void JITThunks::tryCacheGetByID(CallFrame* callFrame,
                                                 propertyName);
     }
 
-    stubInfo->initGetByIdProto(callFrame->globalData(),
-                               codeBlock->ownerExecutable(), structure,
-                               slotBaseObject->structure());
+    stubInfo->initGetByIdProto(structure, slotBaseObject->structure());
 
     ASSERT(!structure->isDictionary());
     ASSERT(!slotBaseObject->structure()->isDictionary());
@@ -1650,9 +1646,8 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_id_method_check) {
     // Check to see if the function is on the object's prototype.  Patch up the
     // code to optimize.
     if (slot.slotBase() == structure->prototypeForLookup(callFrame)) {
-      JIT::patchMethodCallProto(callFrame->globalData(), codeBlock,
-                                methodCallLinkInfo, callee, structure,
-                                slotBaseObject, STUB_RETURN_ADDRESS);
+      JIT::patchMethodCallProto(codeBlock, methodCallLinkInfo, callee,
+                                structure, slotBaseObject, STUB_RETURN_ADDRESS);
       return JSValue::encode(result);
     }
 
@@ -1669,8 +1664,8 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_id_method_check) {
     // always pass.
     if (slot.slotBase() == baseValue) {
       JIT::patchMethodCallProto(
-          callFrame->globalData(), codeBlock, methodCallLinkInfo, callee,
-          structure, callFrame->scopeChain()->globalObject->methodCallDummy(),
+          codeBlock, methodCallLinkInfo, callee, structure,
+          callFrame->scopeChain()->globalObject->methodCallDummy(),
           STUB_RETURN_ADDRESS);
       return JSValue::encode(result);
     }
@@ -1730,9 +1725,7 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_id_self_fail) {
     if (stubInfo->accessType == access_get_by_id_self) {
       ASSERT(!stubInfo->stubRoutine);
       polymorphicStructureList = new PolymorphicAccessStructureList(
-          callFrame->globalData(), codeBlock->ownerExecutable(),
-          CodeLocationLabel(),
-          stubInfo->u.getByIdSelf.baseObjectStructure.get());
+          CodeLocationLabel(), stubInfo->u.getByIdSelf.baseObjectStructure);
       stubInfo->initGetByIdSelfList(polymorphicStructureList, 1);
     } else {
       polymorphicStructureList = stubInfo->u.getByIdSelfList.structureList;
@@ -1766,16 +1759,15 @@ static PolymorphicAccessStructureList* getPolymorphicAccessStructureListSlot(
   switch (stubInfo->accessType) {
     case access_get_by_id_proto:
       prototypeStructureList = new PolymorphicAccessStructureList(
-          globalData, owner, stubInfo->stubRoutine,
-          stubInfo->u.getByIdProto.baseObjectStructure.get(),
-          stubInfo->u.getByIdProto.prototypeStructure.get());
+          stubInfo->stubRoutine, stubInfo->u.getByIdProto.baseObjectStructure,
+          stubInfo->u.getByIdProto.prototypeStructure);
       stubInfo->stubRoutine = CodeLocationLabel();
       stubInfo->initGetByIdProtoList(prototypeStructureList, 2);
       break;
     case access_get_by_id_chain:
       prototypeStructureList = new PolymorphicAccessStructureList(
           globalData, owner, stubInfo->stubRoutine,
-          stubInfo->u.getByIdChain.baseObjectStructure.get(),
+          stubInfo->u.getByIdChain.baseObjectStructure,
           stubInfo->u.getByIdChain.chain.get());
       stubInfo->stubRoutine = CodeLocationLabel();
       stubInfo->initGetByIdProtoList(prototypeStructureList, 2);
@@ -2998,9 +2990,10 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_resolve_global) {
         slot.slotBase() == globalObject) {
       GlobalResolveInfo& globalResolveInfo =
           codeBlock->globalResolveInfo(globalResolveInfoIndex);
-      globalResolveInfo.structure.set(callFrame->globalData(),
-                                      codeBlock->ownerExecutable(),
-                                      globalObject->structure());
+      if (globalResolveInfo.structure)
+        globalResolveInfo.structure->deref();
+      globalObject->structure()->ref();
+      globalResolveInfo.structure = globalObject->structure();
       globalResolveInfo.offset = slot.cachedOffset();
       return JSValue::encode(result);
     }

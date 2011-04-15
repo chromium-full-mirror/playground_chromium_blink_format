@@ -68,8 +68,8 @@ class JSVariableObject : public JSNonFinalObject {
     return &m_registers;
   }
 
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
@@ -79,11 +79,10 @@ class JSVariableObject : public JSNonFinalObject {
   static const unsigned StructureFlags =
       OverridesGetPropertyNames | JSObject::StructureFlags;
 
-  JSVariableObject(JSGlobalData& globalData,
-                   Structure* structure,
+  JSVariableObject(NonNullPassRefPtr<Structure> structure,
                    SymbolTable* symbolTable,
                    Register* registers)
-      : JSNonFinalObject(globalData, structure),
+      : JSNonFinalObject(structure),
         m_symbolTable(symbolTable),
         m_registers(reinterpret_cast<WriteBarrier<Unknown>*>(registers)) {
     ASSERT(m_symbolTable);
@@ -91,11 +90,8 @@ class JSVariableObject : public JSNonFinalObject {
                    Register_should_be_same_size_as_WriteBarrier);
   }
 
-  PassOwnArrayPtr<WriteBarrier<Unknown>> copyRegisterArray(
-      JSGlobalData&,
-      WriteBarrier<Unknown>* src,
-      size_t count,
-      size_t callframeStarts);
+  PassOwnArrayPtr<WriteBarrier<Unknown>>
+  copyRegisterArray(JSGlobalData&, WriteBarrier<Unknown>* src, size_t count);
   void setRegisters(WriteBarrier<Unknown>* registers,
                     PassOwnArrayPtr<WriteBarrier<Unknown>> registerArray);
 
@@ -173,14 +169,10 @@ inline bool JSVariableObject::symbolTablePutWithAttributes(
 inline PassOwnArrayPtr<WriteBarrier<Unknown>>
 JSVariableObject::copyRegisterArray(JSGlobalData& globalData,
                                     WriteBarrier<Unknown>* src,
-                                    size_t count,
-                                    size_t callframeStarts) {
+                                    size_t count) {
   OwnArrayPtr<WriteBarrier<Unknown>> registerArray =
       adoptArrayPtr(new WriteBarrier<Unknown>[count]);
-  for (size_t i = 0; i < callframeStarts; i++)
-    registerArray[i].set(globalData, this, src[i].get());
-  for (size_t i = callframeStarts + RegisterFile::CallFrameHeaderSize;
-       i < count; i++)
+  for (size_t i = 0; i < count; i++)
     registerArray[i].set(globalData, this, src[i].get());
 
   return registerArray.release();

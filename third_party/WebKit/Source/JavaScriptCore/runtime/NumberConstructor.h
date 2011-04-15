@@ -30,7 +30,10 @@ class NumberPrototype;
 
 class NumberConstructor : public InternalFunction {
  public:
-  NumberConstructor(ExecState*, JSGlobalObject*, Structure*, NumberPrototype*);
+  NumberConstructor(ExecState*,
+                    JSGlobalObject*,
+                    NonNullPassRefPtr<Structure>,
+                    NumberPrototype*);
 
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
@@ -40,7 +43,8 @@ class NumberConstructor : public InternalFunction {
 
   static const ClassInfo s_info;
 
-  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);

@@ -61,6 +61,20 @@ int numRemoves;
 
 namespace JSC {
 
+#ifndef NDEBUG
+static WTF::RefCountedLeakCounter structureCounter("Structure");
+
+#if ENABLE(JSC_MULTIPLE_THREADS)
+static Mutex& ignoreSetMutex() {
+  DEFINE_STATIC_LOCAL(Mutex, mutex, ());
+  return mutex;
+}
+#endif
+
+static bool shouldIgnoreLeaks;
+static HashSet<Structure*>& ignoreSet = *(new HashSet<Structure*>);
+#endif
+
 #if DUMP_STRUCTURE_ID_STATISTICS
 static HashSet<Structure*>& liveStructureSet = *(new HashSet<Structure*>);
 #endif
@@ -94,45 +108,43 @@ inline void StructureTransitionTable::remove(Structure* structure) {
     // map mode).
     // As such, the passed structure *must* be the existing transition.
     ASSERT(singleTransition() == structure);
-    clearSingleTransition();
+    setSingleTransition(0);
   } else {
     // Check whether a mapping exists for structure's key, and whether the
     // entry is structure (the latter check may fail if we initially had a
     // transition with a specific value, and this has been despecified).
     TransitionMap::iterator entry = map()->find(make_pair(
         structure->m_nameInPrevious, structure->m_attributesInPrevious));
-    if (entry != map()->end() && structure == entry.get().second)
+    if (entry != map()->end() && structure == entry->second)
       map()->remove(entry);
   }
 }
 
-inline void StructureTransitionTable::add(JSGlobalData& globalData,
-                                          Structure* structure) {
+inline void StructureTransitionTable::add(Structure* structure) {
   if (isUsingSingleSlot()) {
     Structure* existingTransition = singleTransition();
 
     // This handles the first transition being added.
     if (!existingTransition) {
-      setSingleTransition(globalData, structure);
+      setSingleTransition(structure);
       return;
     }
 
     // This handles the second transition being added
     // (or the first transition being despecified!)
     setMap(new TransitionMap());
-    add(globalData, existingTransition);
+    add(existingTransition);
   }
 
   // Add the structure to the map.
   std::pair<TransitionMap::iterator, bool> result = map()->add(
-      globalData,
       make_pair(structure->m_nameInPrevious, structure->m_attributesInPrevious),
       structure);
   if (!result.second) {
     // There already is an entry! - we should only hit this when despecifying.
-    ASSERT(result.first.get().second->m_specificValueInPrevious);
+    ASSERT(result.first->second->m_specificValueInPrevious);
     ASSERT(!structure->m_specificValueInPrevious);
-    map()->set(result.first, structure);
+    result.first->second = structure;
   }
 }
 
@@ -188,14 +200,13 @@ void Structure::dumpStatistics() {
 #endif
 }
 
-Structure::Structure(JSGlobalData& globalData,
-                     JSValue prototype,
+Structure::Structure(JSValue prototype,
                      const TypeInfo& typeInfo,
                      unsigned anonymousSlotCount,
                      const ClassInfo* classInfo)
-    : JSCell(globalData, globalData.structureStructure.get()),
-      m_typeInfo(typeInfo),
-      m_prototype(globalData, this, prototype),
+    : m_typeInfo(typeInfo),
+      m_prototype(prototype),
+      m_specificValueInPrevious(0),
       m_classInfo(classInfo),
       m_propertyStorageCapacity(typeInfo.isFinal()
                                     ? JSFinalObject_inlineStorageCapacity
@@ -210,35 +221,27 @@ Structure::Structure(JSGlobalData& globalData,
       m_anonymousSlotCount(anonymousSlotCount),
       m_preventExtensions(false) {
   ASSERT(m_prototype);
-  ASSERT(m_prototype.isObject() || m_prototype.isNull());
+  ASSERT(m_prototype->isObject() || m_prototype->isNull());
+
+#ifndef NDEBUG
+#if ENABLE(JSC_MULTIPLE_THREADS)
+  MutexLocker protect(ignoreSetMutex());
+#endif
+  if (shouldIgnoreLeaks)
+    ignoreSet.add(this);
+  else
+    structureCounter.increment();
+#endif
+
+#if DUMP_STRUCTURE_ID_STATISTICS
+  liveStructureSet.add(this);
+#endif
 }
 
-const ClassInfo Structure::s_info = {"Structure", 0, 0, 0};
-
-Structure::Structure(JSGlobalData& globalData)
-    : JSCell(globalData, this),
-      m_typeInfo(CompoundType, OverridesMarkChildren),
-      m_prototype(globalData, this, jsNull()),
-      m_classInfo(&s_info),
-      m_propertyStorageCapacity(0),
-      m_offset(noOffset),
-      m_dictionaryKind(NoneDictionaryKind),
-      m_isPinnedPropertyTable(false),
-      m_hasGetterSetterProperties(false),
-      m_hasNonEnumerableProperties(false),
-      m_attributesInPrevious(0),
-      m_specificFunctionThrashCount(0),
-      m_anonymousSlotCount(0),
-      m_preventExtensions(false) {
-  ASSERT(m_prototype);
-  ASSERT(m_prototype.isNull());
-  ASSERT(!globalData.structureStructure);
-}
-
-Structure::Structure(JSGlobalData& globalData, const Structure* previous)
-    : JSCell(globalData, globalData.structureStructure.get()),
-      m_typeInfo(previous->typeInfo()),
-      m_prototype(globalData, this, previous->storedPrototype()),
+Structure::Structure(const Structure* previous)
+    : m_typeInfo(previous->typeInfo()),
+      m_prototype(previous->storedPrototype()),
+      m_specificValueInPrevious(0),
       m_classInfo(previous->m_classInfo),
       m_propertyStorageCapacity(previous->m_propertyStorageCapacity),
       m_offset(noOffset),
@@ -251,10 +254,56 @@ Structure::Structure(JSGlobalData& globalData, const Structure* previous)
       m_anonymousSlotCount(previous->anonymousSlotCount()),
       m_preventExtensions(previous->m_preventExtensions) {
   ASSERT(m_prototype);
-  ASSERT(m_prototype.isObject() || m_prototype.isNull());
+  ASSERT(m_prototype->isObject() || m_prototype->isNull());
+
+#ifndef NDEBUG
+#if ENABLE(JSC_MULTIPLE_THREADS)
+  MutexLocker protect(ignoreSetMutex());
+#endif
+  if (shouldIgnoreLeaks)
+    ignoreSet.add(this);
+  else
+    structureCounter.increment();
+#endif
+
+#if DUMP_STRUCTURE_ID_STATISTICS
+  liveStructureSet.add(this);
+#endif
 }
 
-Structure::~Structure() {}
+Structure::~Structure() {
+  if (m_previous) {
+    ASSERT(m_nameInPrevious);
+    m_previous->m_transitionTable.remove(this);
+  }
+
+#ifndef NDEBUG
+#if ENABLE(JSC_MULTIPLE_THREADS)
+  MutexLocker protect(ignoreSetMutex());
+#endif
+  HashSet<Structure*>::iterator it = ignoreSet.find(this);
+  if (it != ignoreSet.end())
+    ignoreSet.remove(it);
+  else
+    structureCounter.decrement();
+#endif
+
+#if DUMP_STRUCTURE_ID_STATISTICS
+  liveStructureSet.remove(this);
+#endif
+}
+
+void Structure::startIgnoringLeaks() {
+#ifndef NDEBUG
+  shouldIgnoreLeaks = true;
+#endif
+}
+
+void Structure::stopIgnoringLeaks() {
+#ifndef NDEBUG
+  shouldIgnoreLeaks = false;
+#endif
+}
 
 void Structure::materializePropertyMap(JSGlobalData& globalData) {
   ASSERT(!m_propertyTable);
@@ -283,10 +332,10 @@ void Structure::materializePropertyMap(JSGlobalData& globalData) {
 
   for (ptrdiff_t i = structures.size() - 2; i >= 0; --i) {
     structure = structures[i];
-    PropertyMapEntry entry(globalData, this, structure->m_nameInPrevious.get(),
+    PropertyMapEntry entry(globalData, 0, structure->m_nameInPrevious.get(),
                            m_anonymousSlotCount + structure->m_offset,
                            structure->m_attributesInPrevious,
-                           structure->m_specificValueInPrevious.get());
+                           structure->m_specificValueInPrevious);
     m_propertyTable->add(entry);
   }
 }
@@ -312,7 +361,7 @@ void Structure::despecifyDictionaryFunction(JSGlobalData& globalData,
   entry->specificValue.clear();
 }
 
-Structure* Structure::addPropertyTransitionToExistingStructure(
+PassRefPtr<Structure> Structure::addPropertyTransitionToExistingStructure(
     Structure* structure,
     const Identifier& propertyName,
     unsigned attributes,
@@ -324,7 +373,7 @@ Structure* Structure::addPropertyTransitionToExistingStructure(
   if (Structure* existingTransition =
           structure->m_transitionTable.get(propertyName.impl(), attributes)) {
     JSCell* specificValueInPrevious =
-        existingTransition->m_specificValueInPrevious.get();
+        existingTransition->m_specificValueInPrevious;
     if (specificValueInPrevious && specificValueInPrevious != specificValue)
       return 0;
     ASSERT(existingTransition->m_offset != noOffset);
@@ -339,12 +388,13 @@ Structure* Structure::addPropertyTransitionToExistingStructure(
   return 0;
 }
 
-Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
-                                            Structure* structure,
-                                            const Identifier& propertyName,
-                                            unsigned attributes,
-                                            JSCell* specificValue,
-                                            size_t& offset) {
+PassRefPtr<Structure> Structure::addPropertyTransition(
+    JSGlobalData& globalData,
+    Structure* structure,
+    const Identifier& propertyName,
+    unsigned attributes,
+    JSCell* specificValue,
+    size_t& offset) {
   // If we have a specific function, we may have got to this point if there is
   // already a transition with the correct property name and attributes, but
   // specialized to a different function.  In this case we just want to give up
@@ -366,7 +416,7 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
     specificValue = 0;
 
   if (structure->transitionCount() > s_maxTransitionLength) {
-    Structure* transition =
+    RefPtr<Structure> transition =
         toCacheableDictionaryTransition(globalData, structure);
     ASSERT(structure != transition);
     offset =
@@ -376,18 +426,17 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
     if (transition->propertyStorageSize() >
         transition->propertyStorageCapacity())
       transition->growPropertyStorageCapacity();
-    return transition;
+    return transition.release();
   }
 
-  Structure* transition = create(globalData, structure);
+  RefPtr<Structure> transition = create(structure);
 
   transition->m_cachedPrototypeChain.set(
-      globalData, transition, structure->m_cachedPrototypeChain.get());
-  transition->m_previous.set(globalData, transition, structure);
+      globalData, structure->m_cachedPrototypeChain.get(), 0);
+  transition->m_previous = structure;
   transition->m_nameInPrevious = propertyName.impl();
   transition->m_attributesInPrevious = attributes;
-  transition->m_specificValueInPrevious.set(globalData, transition,
-                                            specificValue);
+  transition->m_specificValueInPrevious = specificValue;
 
   if (structure->m_propertyTable) {
     if (structure->m_isPinnedPropertyTable)
@@ -410,59 +459,59 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
 
   transition->m_offset = offset - structure->m_anonymousSlotCount;
   ASSERT(structure->anonymousSlotCount() == transition->anonymousSlotCount());
-  structure->m_transitionTable.add(globalData, transition);
-  return transition;
+  structure->m_transitionTable.add(transition.get());
+  return transition.release();
 }
 
-Structure* Structure::removePropertyTransition(JSGlobalData& globalData,
-                                               Structure* structure,
-                                               const Identifier& propertyName,
-                                               size_t& offset) {
+PassRefPtr<Structure> Structure::removePropertyTransition(
+    JSGlobalData& globalData,
+    Structure* structure,
+    const Identifier& propertyName,
+    size_t& offset) {
   ASSERT(!structure->isUncacheableDictionary());
 
-  Structure* transition =
+  RefPtr<Structure> transition =
       toUncacheableDictionaryTransition(globalData, structure);
 
   offset = transition->remove(propertyName);
   ASSERT(offset >= structure->m_anonymousSlotCount);
   ASSERT(structure->m_anonymousSlotCount == transition->m_anonymousSlotCount);
 
-  return transition;
+  return transition.release();
 }
 
-Structure* Structure::changePrototypeTransition(JSGlobalData& globalData,
-                                                Structure* structure,
-                                                JSValue prototype) {
-  Structure* transition = create(globalData, structure);
+PassRefPtr<Structure> Structure::changePrototypeTransition(
+    JSGlobalData& globalData,
+    Structure* structure,
+    JSValue prototype) {
+  RefPtr<Structure> transition = create(structure);
 
-  transition->m_prototype.set(globalData, transition, prototype);
+  transition->m_prototype = prototype;
 
   // Don't set m_offset, as one can not transition to this.
 
   structure->materializePropertyMapIfNecessary(globalData);
-  transition->m_propertyTable =
-      structure->copyPropertyTable(globalData, transition);
+  transition->m_propertyTable = structure->copyPropertyTable(globalData);
   transition->m_isPinnedPropertyTable = true;
 
   ASSERT(structure->anonymousSlotCount() == transition->anonymousSlotCount());
-  return transition;
+  return transition.release();
 }
 
-Structure* Structure::despecifyFunctionTransition(
+PassRefPtr<Structure> Structure::despecifyFunctionTransition(
     JSGlobalData& globalData,
     Structure* structure,
     const Identifier& replaceFunction) {
   ASSERT(structure->m_specificFunctionThrashCount <
          maxSpecificFunctionThrashCount);
-  Structure* transition = create(globalData, structure);
+  RefPtr<Structure> transition = create(structure);
 
   ++transition->m_specificFunctionThrashCount;
 
   // Don't set m_offset, as one can not transition to this.
 
   structure->materializePropertyMapIfNecessary(globalData);
-  transition->m_propertyTable =
-      structure->copyPropertyTable(globalData, transition);
+  transition->m_propertyTable = structure->copyPropertyTable(globalData);
   transition->m_isPinnedPropertyTable = true;
 
   if (transition->m_specificFunctionThrashCount ==
@@ -474,56 +523,58 @@ Structure* Structure::despecifyFunctionTransition(
   }
 
   ASSERT(structure->anonymousSlotCount() == transition->anonymousSlotCount());
-  return transition;
+  return transition.release();
 }
 
-Structure* Structure::getterSetterTransition(JSGlobalData& globalData,
-                                             Structure* structure) {
-  Structure* transition = create(globalData, structure);
+PassRefPtr<Structure> Structure::getterSetterTransition(
+    JSGlobalData& globalData,
+    Structure* structure) {
+  RefPtr<Structure> transition = create(structure);
 
   // Don't set m_offset, as one can not transition to this.
 
   structure->materializePropertyMapIfNecessary(globalData);
-  transition->m_propertyTable =
-      structure->copyPropertyTable(globalData, transition);
+  transition->m_propertyTable = structure->copyPropertyTable(globalData);
   transition->m_isPinnedPropertyTable = true;
 
   ASSERT(structure->anonymousSlotCount() == transition->anonymousSlotCount());
-  return transition;
+  return transition.release();
 }
 
-Structure* Structure::toDictionaryTransition(JSGlobalData& globalData,
-                                             Structure* structure,
-                                             DictionaryKind kind) {
+PassRefPtr<Structure> Structure::toDictionaryTransition(
+    JSGlobalData& globalData,
+    Structure* structure,
+    DictionaryKind kind) {
   ASSERT(!structure->isUncacheableDictionary());
 
-  Structure* transition = create(globalData, structure);
+  RefPtr<Structure> transition = create(structure);
 
   structure->materializePropertyMapIfNecessary(globalData);
-  transition->m_propertyTable =
-      structure->copyPropertyTable(globalData, transition);
+  transition->m_propertyTable = structure->copyPropertyTable(globalData);
   transition->m_isPinnedPropertyTable = true;
   transition->m_dictionaryKind = kind;
 
   ASSERT(structure->anonymousSlotCount() == transition->anonymousSlotCount());
-  return transition;
+  return transition.release();
 }
 
-Structure* Structure::toCacheableDictionaryTransition(JSGlobalData& globalData,
-                                                      Structure* structure) {
+PassRefPtr<Structure> Structure::toCacheableDictionaryTransition(
+    JSGlobalData& globalData,
+    Structure* structure) {
   return toDictionaryTransition(globalData, structure, CachedDictionaryKind);
 }
 
-Structure* Structure::toUncacheableDictionaryTransition(
+PassRefPtr<Structure> Structure::toUncacheableDictionaryTransition(
     JSGlobalData& globalData,
     Structure* structure) {
   return toDictionaryTransition(globalData, structure, UncachedDictionaryKind);
 }
 
 // In future we may want to cache this transition.
-Structure* Structure::sealTransition(JSGlobalData& globalData,
-                                     Structure* structure) {
-  Structure* transition = preventExtensionsTransition(globalData, structure);
+PassRefPtr<Structure> Structure::sealTransition(JSGlobalData& globalData,
+                                                Structure* structure) {
+  RefPtr<Structure> transition =
+      preventExtensionsTransition(globalData, structure);
 
   if (transition->m_propertyTable) {
     PropertyTable::iterator end = transition->m_propertyTable->end();
@@ -532,13 +583,14 @@ Structure* Structure::sealTransition(JSGlobalData& globalData,
       iter->attributes |= DontDelete;
   }
 
-  return transition;
+  return transition.release();
 }
 
 // In future we may want to cache this transition.
-Structure* Structure::freezeTransition(JSGlobalData& globalData,
-                                       Structure* structure) {
-  Structure* transition = preventExtensionsTransition(globalData, structure);
+PassRefPtr<Structure> Structure::freezeTransition(JSGlobalData& globalData,
+                                                  Structure* structure) {
+  RefPtr<Structure> transition =
+      preventExtensionsTransition(globalData, structure);
 
   if (transition->m_propertyTable) {
     PropertyTable::iterator end = transition->m_propertyTable->end();
@@ -547,24 +599,24 @@ Structure* Structure::freezeTransition(JSGlobalData& globalData,
       iter->attributes |= (DontDelete | ReadOnly);
   }
 
-  return transition;
+  return transition.release();
 }
 
 // In future we may want to cache this transition.
-Structure* Structure::preventExtensionsTransition(JSGlobalData& globalData,
-                                                  Structure* structure) {
-  Structure* transition = create(globalData, structure);
+PassRefPtr<Structure> Structure::preventExtensionsTransition(
+    JSGlobalData& globalData,
+    Structure* structure) {
+  RefPtr<Structure> transition = create(structure);
 
   // Don't set m_offset, as one can not transition to this.
 
   structure->materializePropertyMapIfNecessary(globalData);
-  transition->m_propertyTable =
-      structure->copyPropertyTable(globalData, transition);
+  transition->m_propertyTable = structure->copyPropertyTable(globalData);
   transition->m_isPinnedPropertyTable = true;
   transition->m_preventExtensions = true;
 
   ASSERT(structure->anonymousSlotCount() == transition->anonymousSlotCount());
-  return transition;
+  return transition.release();
 }
 
 // In future we may want to cache this property.
@@ -603,8 +655,9 @@ bool Structure::isFrozen(JSGlobalData& globalData) {
   return true;
 }
 
-Structure* Structure::flattenDictionaryStructure(JSGlobalData& globalData,
-                                                 JSObject* object) {
+PassRefPtr<Structure> Structure::flattenDictionaryStructure(
+    JSGlobalData& globalData,
+    JSObject* object) {
   ASSERT(isDictionary());
   if (isUncacheableDictionary()) {
     ASSERT(m_propertyTable);
@@ -692,11 +745,9 @@ inline void Structure::checkConsistency() {}
 
 #endif
 
-PropertyTable* Structure::copyPropertyTable(JSGlobalData& globalData,
-                                            Structure* owner) {
-  return m_propertyTable
-             ? new PropertyTable(globalData, owner, *m_propertyTable)
-             : 0;
+PropertyTable* Structure::copyPropertyTable(JSGlobalData& globalData) {
+  return m_propertyTable ? new PropertyTable(globalData, 0, *m_propertyTable)
+                         : 0;
 }
 
 size_t Structure::get(JSGlobalData& globalData,
@@ -768,7 +819,7 @@ size_t Structure::put(JSGlobalData& globalData,
     newOffset = m_propertyTable->size() + m_anonymousSlotCount;
   ASSERT(newOffset >= m_anonymousSlotCount);
 
-  m_propertyTable->add(PropertyMapEntry(globalData, this, rep, newOffset,
+  m_propertyTable->add(PropertyMapEntry(globalData, 0, rep, newOffset,
                                         attributes, specificValue));
 
   checkConsistency();
@@ -829,26 +880,10 @@ void Structure::getPropertyNames(JSGlobalData& globalData,
   }
 }
 
-void Structure::markChildren(MarkStack& markStack) {
-  JSCell::markChildren(markStack);
-  if (m_prototype)
-    markStack.append(&m_prototype);
-  if (m_cachedPrototypeChain)
-    markStack.append(&m_cachedPrototypeChain);
-  if (m_previous)
-    markStack.append(&m_previous);
-  if (m_specificValueInPrevious)
-    markStack.append(&m_specificValueInPrevious);
-  if (m_enumerationCache)
-    markStack.append(&m_enumerationCache);
-  if (m_propertyTable) {
-    PropertyTable::iterator end = m_propertyTable->end();
-    for (PropertyTable::iterator ptr = m_propertyTable->begin(); ptr != end;
-         ++ptr) {
-      if (ptr->specificValue)
-        markStack.append(&ptr->specificValue);
-    }
-  }
+void Structure::initializeThreading() {
+#if !defined(NDEBUG) && ENABLE(JSC_MULTIPLE_THREADS)
+  ignoreSetMutex();
+#endif
 }
 
 #if DO_PROPERTYMAP_CONSTENCY_CHECK

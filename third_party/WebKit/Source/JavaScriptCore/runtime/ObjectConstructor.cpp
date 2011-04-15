@@ -87,7 +87,7 @@ DontEnum|Function 1
 
 ObjectConstructor::ObjectConstructor(ExecState* exec,
                                      JSGlobalObject* globalObject,
-                                     Structure* structure,
+                                     NonNullPassRefPtr<Structure> structure,
                                      ObjectPrototype* objectPrototype)
     : InternalFunction(&exec->globalData(),
                        globalObject,

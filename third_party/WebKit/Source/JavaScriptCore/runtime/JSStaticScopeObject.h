@@ -36,8 +36,7 @@ class JSStaticScopeObject : public JSVariableObject {
                       const Identifier& ident,
                       JSValue value,
                       unsigned attributes)
-      : JSVariableObject(exec->globalData(),
-                         exec->globalData().staticScopeStructure.get(),
+      : JSVariableObject(exec->globalData().staticScopeStructure,
                          &m_symbolTable,
                          reinterpret_cast<Register*>(&m_registerStore + 1)) {
     m_registerStore.set(exec->globalData(), this, value);
@@ -55,7 +54,8 @@ class JSStaticScopeObject : public JSVariableObject {
                          JSValue,
                          unsigned attributes);
 
-  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);

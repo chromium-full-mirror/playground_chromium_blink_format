@@ -37,7 +37,7 @@ class RuntimeMethod : public InternalFunction {
  public:
   RuntimeMethod(ExecState*,
                 JSGlobalObject*,
-                Structure*,
+                NonNullPassRefPtr<Structure>,
                 const Identifier& name,
                 Bindings::MethodList&);
   Bindings::MethodList* methods() const { return _methodList.get(); }
@@ -49,8 +49,8 @@ class RuntimeMethod : public InternalFunction {
     return globalObject->functionPrototype();
   }
 
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);

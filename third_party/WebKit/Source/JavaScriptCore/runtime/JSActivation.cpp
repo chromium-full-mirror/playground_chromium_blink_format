@@ -41,8 +41,7 @@ const ClassInfo JSActivation::s_info = {"JSActivation", &Base::s_info, 0, 0};
 
 JSActivation::JSActivation(CallFrame* callFrame,
                            FunctionExecutable* functionExecutable)
-    : Base(callFrame->globalData(),
-           callFrame->globalData().activationStructure.get(),
+    : Base(callFrame->globalData().activationStructure,
            functionExecutable->symbolTable(),
            callFrame->registers()),
       m_numParametersMinusThis(

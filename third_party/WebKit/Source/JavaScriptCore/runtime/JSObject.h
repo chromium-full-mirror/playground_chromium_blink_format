@@ -94,7 +94,7 @@ class JSObject : public JSCell {
   void setPrototype(JSGlobalData&, JSValue prototype);
   bool setPrototypeWithCycleCheck(JSGlobalData&, JSValue prototype);
 
-  void setStructure(JSGlobalData&, Structure*);
+  void setStructure(NonNullPassRefPtr<Structure>);
   Structure* inheritorID(JSGlobalData&);
 
   virtual UString className() const;
@@ -219,7 +219,7 @@ class JSObject : public JSCell {
     return location - propertyStorage();
   }
 
-  void transitionTo(JSGlobalData&, Structure*);
+  void transitionTo(Structure*);
 
   void removeDirect(JSGlobalData&, const Identifier& propertyName);
   bool hasCustomProperties() { return !m_structure->isEmpty(); }
@@ -354,8 +354,8 @@ class JSObject : public JSCell {
   static JS_EXPORTDATA const ClassInfo s_info;
 
  protected:
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
@@ -369,9 +369,7 @@ class JSObject : public JSCell {
 
   // To instantiate objects you likely want JSFinalObject, below.
   // To create derived types you likely want JSNonFinalObject, below.
-  JSObject(JSGlobalData&, Structure*, PropertyStorage inlineStorage);
-  JSObject(VPtrStealingHackType, PropertyStorage inlineStorage)
-      : JSCell(VPtrStealingHack), m_propertyStorage(inlineStorage) {}
+  JSObject(NonNullPassRefPtr<Structure>, PropertyStorage inlineStorage);
 
  private:
   // Nobody should ever ask any of these questions on something already known to
@@ -422,7 +420,7 @@ class JSObject : public JSCell {
   Structure* createInheritorID(JSGlobalData&);
 
   PropertyStorage m_propertyStorage;
-  WriteBarrier<Structure> m_inheritorID;
+  RefPtr<Structure> m_inheritorID;
 };
 
 #if USE(JSVALUE32_64)
@@ -444,19 +442,16 @@ class JSNonFinalObject : public JSObject {
   friend class JSObject;
 
  public:
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
 
  protected:
-  explicit JSNonFinalObject(VPtrStealingHackType)
-      : JSObject(VPtrStealingHack, m_inlineStorage) {}
-
-  explicit JSNonFinalObject(JSGlobalData& globalData, Structure* structure)
-      : JSObject(globalData, structure, m_inlineStorage) {
+  explicit JSNonFinalObject(NonNullPassRefPtr<Structure> structure)
+      : JSObject(structure, m_inlineStorage) {
     ASSERT(
         !(OBJECT_OFFSETOF(JSNonFinalObject, m_inlineStorage) % sizeof(double)));
     ASSERT(this->structure()->propertyStorageCapacity() ==
@@ -474,20 +469,21 @@ class JSFinalObject : public JSObject {
   friend class JSObject;
 
  public:
-  static JSFinalObject* create(ExecState* exec, Structure* structure) {
-    return new (exec) JSFinalObject(exec->globalData(), structure);
+  static JSFinalObject* create(ExecState* exec,
+                               NonNullPassRefPtr<Structure> structure) {
+    return new (exec) JSFinalObject(structure);
   }
 
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
   }
 
  private:
-  explicit JSFinalObject(JSGlobalData& globalData, Structure* structure)
-      : JSObject(globalData, structure, m_inlineStorage) {
+  explicit JSFinalObject(NonNullPassRefPtr<Structure> structure)
+      : JSObject(structure, m_inlineStorage) {
     ASSERT(OBJECT_OFFSETOF(JSFinalObject, m_inlineStorage) % sizeof(double) ==
            0);
     ASSERT(this->structure()->propertyStorageCapacity() ==
@@ -507,12 +503,14 @@ inline size_t JSObject::offsetOfInlineStorage() {
   return OBJECT_OFFSETOF(JSFinalObject, m_inlineStorage);
 }
 
-inline JSObject* constructEmptyObject(ExecState* exec, Structure* structure) {
+inline JSObject* constructEmptyObject(ExecState* exec,
+                                      NonNullPassRefPtr<Structure> structure) {
   return JSFinalObject::create(exec, structure);
 }
 
-inline Structure* createEmptyObjectStructure(JSGlobalData& globalData,
-                                             JSValue prototype) {
+inline PassRefPtr<Structure> createEmptyObjectStructure(
+    JSGlobalData& globalData,
+    JSValue prototype) {
   return JSFinalObject::createStructure(globalData, prototype);
 }
 
@@ -525,21 +523,23 @@ inline JSObject* asObject(JSValue value) {
   return asObject(value.asCell());
 }
 
-inline JSObject::JSObject(JSGlobalData& globalData,
-                          Structure* structure,
+inline JSObject::JSObject(NonNullPassRefPtr<Structure> structure,
                           PropertyStorage inlineStorage)
-    : JSCell(globalData, structure), m_propertyStorage(inlineStorage) {
+    : JSCell(structure.releaseRef())  // ~JSObject balances this ref()
+      ,
+      m_propertyStorage(inlineStorage) {
   ASSERT(inherits(&s_info));
   ASSERT(m_structure->propertyStorageCapacity() < baseExternalStorageCapacity);
   ASSERT(m_structure->isEmpty());
   ASSERT(prototype().isNull() || Heap::heap(this) == Heap::heap(prototype()));
   ASSERT(static_cast<void*>(inlineStorage) == static_cast<void*>(this + 1));
-  ASSERT(m_structure->typeInfo().type() == ObjectType);
 }
 
 inline JSObject::~JSObject() {
+  ASSERT(m_structure);
   if (!isUsingInlineStorage())
     delete[] m_propertyStorage;
+  m_structure->deref();
 }
 
 inline JSValue JSObject::prototype() const {
@@ -562,20 +562,19 @@ inline bool JSObject::setPrototypeWithCycleCheck(JSGlobalData& globalData,
 inline void JSObject::setPrototype(JSGlobalData& globalData,
                                    JSValue prototype) {
   ASSERT(prototype);
-  setStructure(globalData, Structure::changePrototypeTransition(
-                               globalData, m_structure.get(), prototype));
+  RefPtr<Structure> newStructure =
+      Structure::changePrototypeTransition(globalData, m_structure, prototype);
+  setStructure(newStructure.release());
 }
 
-inline void JSObject::setStructure(JSGlobalData& globalData,
-                                   Structure* structure) {
-  m_structure.set(globalData, this, structure);
+inline void JSObject::setStructure(NonNullPassRefPtr<Structure> structure) {
+  m_structure->deref();
+  m_structure = structure.leakRef();  // ~JSObject balances this ref()
 }
 
 inline Structure* JSObject::inheritorID(JSGlobalData& globalData) {
-  if (m_inheritorID) {
-    ASSERT(m_inheritorID->isEmpty());
+  if (m_inheritorID)
     return m_inheritorID.get();
-  }
   return createInheritorID(globalData);
 }
 
@@ -748,16 +747,16 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
 
   size_t offset;
   size_t currentCapacity = m_structure->propertyStorageCapacity();
-  if (Structure* structure =
+  if (RefPtr<Structure> structure =
           Structure::addPropertyTransitionToExistingStructure(
-              m_structure.get(), propertyName, attributes, specificFunction,
+              m_structure, propertyName, attributes, specificFunction,
               offset)) {
     if (currentCapacity != structure->propertyStorageCapacity())
       allocatePropertyStorage(currentCapacity,
                               structure->propertyStorageCapacity());
 
     ASSERT(offset < structure->propertyStorageCapacity());
-    setStructure(globalData, structure);
+    setStructure(structure.release());
     putDirectOffset(globalData, offset, value);
     // This is a new property; transitions with specific values are not
     // currently cachable,
@@ -796,9 +795,8 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
         return true;
       }
       // case (2) Despecify, fall through to (3).
-      setStructure(globalData,
-                   Structure::despecifyFunctionTransition(
-                       globalData, m_structure.get(), propertyName));
+      setStructure(Structure::despecifyFunctionTransition(
+          globalData, m_structure, propertyName));
     }
 
     // case (3) set the slot, do the put, return.
@@ -810,16 +808,16 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
   if (!isExtensible())
     return false;
 
-  Structure* structure = Structure::addPropertyTransition(
-      globalData, m_structure.get(), propertyName, attributes, specificFunction,
-      offset);
+  RefPtr<Structure> structure =
+      Structure::addPropertyTransition(globalData, m_structure, propertyName,
+                                       attributes, specificFunction, offset);
 
   if (currentCapacity != structure->propertyStorageCapacity())
     allocatePropertyStorage(currentCapacity,
                             structure->propertyStorageCapacity());
 
   ASSERT(offset < structure->propertyStorageCapacity());
-  setStructure(globalData, structure);
+  setStructure(structure.release());
   putDirectOffset(globalData, offset, value);
   // This is a new property; transitions with specific values are not currently
   // cachable,
@@ -926,13 +924,12 @@ inline void JSObject::putDirectFunctionWithoutTransition(
   putDirectOffset(globalData, offset, value);
 }
 
-inline void JSObject::transitionTo(JSGlobalData& globalData,
-                                   Structure* newStructure) {
+inline void JSObject::transitionTo(Structure* newStructure) {
   if (m_structure->propertyStorageCapacity() !=
       newStructure->propertyStorageCapacity())
     allocatePropertyStorage(m_structure->propertyStorageCapacity(),
                             newStructure->propertyStorageCapacity());
-  setStructure(globalData, newStructure);
+  setStructure(newStructure);
 }
 
 inline JSValue JSObject::toPrimitive(
@@ -1029,11 +1026,10 @@ inline void JSValue::put(ExecState* exec,
 ALWAYS_INLINE void JSObject::markChildrenDirect(MarkStack& markStack) {
   JSCell::markChildren(markStack);
 
+  m_structure->markAggregate(markStack);
   PropertyStorage storage = propertyStorage();
   size_t storageSize = m_structure->propertyStorageSize();
   markStack.appendValues(storage, storageSize);
-  if (m_inheritorID)
-    markStack.append(&m_inheritorID);
 }
 
 // --- JSValue inlines ----------------------------

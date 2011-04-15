@@ -30,7 +30,7 @@ class ObjectPrototype : public JSNonFinalObject {
  public:
   ObjectPrototype(ExecState*,
                   JSGlobalObject*,
-                  Structure*,
+                  NonNullPassRefPtr<Structure>,
                   Structure* functionStructure);
 
  private:

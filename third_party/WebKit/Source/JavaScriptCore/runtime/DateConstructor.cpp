@@ -59,7 +59,7 @@ static EncodedJSValue JSC_HOST_CALL dateUTC(ExecState*);
 
 DateConstructor::DateConstructor(ExecState* exec,
                                  JSGlobalObject* globalObject,
-                                 Structure* structure,
+                                 NonNullPassRefPtr<Structure> structure,
                                  Structure* functionStructure,
                                  DatePrototype* datePrototype)
     : InternalFunction(

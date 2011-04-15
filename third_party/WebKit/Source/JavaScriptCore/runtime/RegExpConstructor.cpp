@@ -110,7 +110,7 @@ const ClassInfo RegExpConstructor::s_info = {"Function",
 
 RegExpConstructor::RegExpConstructor(ExecState* exec,
                                      JSGlobalObject* globalObject,
-                                     Structure* structure,
+                                     NonNullPassRefPtr<Structure> structure,
                                      RegExpPrototype* regExpPrototype)
     : InternalFunction(&exec->globalData(),
                        globalObject,
@@ -131,8 +131,7 @@ RegExpConstructor::RegExpConstructor(ExecState* exec,
 
 RegExpMatchesArray::RegExpMatchesArray(ExecState* exec,
                                        RegExpConstructorPrivate* data)
-    : JSArray(exec->globalData(),
-              exec->lexicalGlobalObject()->regExpMatchesArrayStructure(),
+    : JSArray(exec->lexicalGlobalObject()->regExpMatchesArrayStructure(),
               data->lastNumSubPatterns + 1,
               CreateInitialized) {
   RegExpConstructorPrivate* d = new RegExpConstructorPrivate;

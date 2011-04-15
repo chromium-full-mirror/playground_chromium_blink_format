@@ -89,7 +89,7 @@ const ClassInfo MathObject::s_info = {"Math", &JSObjectWithGlobalObject::s_info,
 
 MathObject::MathObject(ExecState* exec,
                        JSGlobalObject* globalObject,
-                       Structure* structure)
+                       NonNullPassRefPtr<Structure> structure)
     : JSObjectWithGlobalObject(globalObject, structure) {
   ASSERT(inherits(&s_info));
 

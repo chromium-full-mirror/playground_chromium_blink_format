@@ -41,7 +41,7 @@ const ClassInfo RuntimeObject::s_info = {
 
 RuntimeObject::RuntimeObject(ExecState*,
                              JSGlobalObject* globalObject,
-                             Structure* structure,
+                             NonNullPassRefPtr<Structure> structure,
                              PassRefPtr<Instance> instance)
     : JSObjectWithGlobalObject(globalObject, structure), m_instance(instance) {
   ASSERT(inherits(&s_info));

@@ -64,15 +64,16 @@ class DOMObjectWithGlobalPointer : public DOMObject {
     return globalObject()->scriptExecutionContext();
   }
 
-  static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
-                                         JSC::JSValue prototype) {
+  static PassRefPtr<JSC::Structure> createStructure(
+      JSC::JSGlobalData& globalData,
+      JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
   }
 
  protected:
-  DOMObjectWithGlobalPointer(JSC::Structure* structure,
+  DOMObjectWithGlobalPointer(NonNullPassRefPtr<JSC::Structure> structure,
                              JSDOMGlobalObject* globalObject)
       : DOMObject(globalObject, structure) {
     // FIXME: This ASSERT is valid, but fires in fast/dom/gc-6.html when trying
@@ -87,8 +88,9 @@ class DOMObjectWithGlobalPointer : public DOMObject {
 // Base class for all constructor objects in the JSC bindings.
 class DOMConstructorObject : public DOMObjectWithGlobalPointer {
  public:
-  static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
-                                         JSC::JSValue prototype) {
+  static PassRefPtr<JSC::Structure> createStructure(
+      JSC::JSGlobalData& globalData,
+      JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
@@ -98,7 +100,7 @@ class DOMConstructorObject : public DOMObjectWithGlobalPointer {
   static const unsigned StructureFlags =
       JSC::ImplementsHasInstance | JSC::OverridesMarkChildren |
       DOMObjectWithGlobalPointer::StructureFlags;
-  DOMConstructorObject(JSC::Structure* structure,
+  DOMConstructorObject(NonNullPassRefPtr<JSC::Structure> structure,
                        JSDOMGlobalObject* globalObject)
       : DOMObjectWithGlobalPointer(structure, globalObject) {}
 };
@@ -112,7 +114,7 @@ class DOMConstructorWithDocument : public DOMConstructorObject {
   }
 
  protected:
-  DOMConstructorWithDocument(JSC::Structure* structure,
+  DOMConstructorWithDocument(NonNullPassRefPtr<JSC::Structure> structure,
                              JSDOMGlobalObject* globalObject)
       : DOMConstructorObject(structure, globalObject) {
     ASSERT(globalObject->scriptExecutionContext()->isDocument());
@@ -141,7 +143,7 @@ bool hasCachedDOMNodeWrapperUnchecked(Document*, Node*);
 JSC::Structure* getCachedDOMStructure(JSDOMGlobalObject*,
                                       const JSC::ClassInfo*);
 JSC::Structure* cacheDOMStructure(JSDOMGlobalObject*,
-                                  JSC::Structure*,
+                                  NonNullPassRefPtr<JSC::Structure>,
                                   const JSC::ClassInfo*);
 
 inline JSDOMGlobalObject* deprecatedGlobalObjectForPrototype(

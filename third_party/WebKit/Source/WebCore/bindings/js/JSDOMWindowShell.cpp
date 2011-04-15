@@ -46,8 +46,7 @@ const ClassInfo JSDOMWindowShell::s_info = {"JSDOMWindowShell", &Base::s_info,
 
 JSDOMWindowShell::JSDOMWindowShell(PassRefPtr<DOMWindow> window,
                                    DOMWrapperWorld* world)
-    : Base(*world->globalData(),
-           JSDOMWindowShell::createStructure(*world->globalData(), jsNull())),
+    : Base(JSDOMWindowShell::createStructure(*world->globalData(), jsNull())),
       m_world(world) {
   ASSERT(inherits(&s_info));
   setWindow(window);
@@ -59,18 +58,16 @@ void JSDOMWindowShell::setWindow(PassRefPtr<DOMWindow> domWindow) {
   // Explicitly protect the global object's prototype so it isn't collected
   // when we allocate the global object. (Once the global object is fully
   // constructed, it can mark its own prototype.)
-  Structure* prototypeStructure = JSDOMWindowPrototype::createStructure(
+  RefPtr<Structure> prototypeStructure = JSDOMWindowPrototype::createStructure(
       *JSDOMWindow::commonJSGlobalData(), jsNull());
   Strong<JSDOMWindowPrototype> prototype(
       *JSDOMWindow::commonJSGlobalData(),
-      new JSDOMWindowPrototype(*JSDOMWindow::commonJSGlobalData(), 0,
-                               prototypeStructure));
+      new JSDOMWindowPrototype(0, prototypeStructure.release()));
 
-  Structure* structure = JSDOMWindow::createStructure(
+  RefPtr<Structure> structure = JSDOMWindow::createStructure(
       *JSDOMWindow::commonJSGlobalData(), prototype.get());
-  JSDOMWindow* jsDOMWindow =
-      new (JSDOMWindow::commonJSGlobalData()) JSDOMWindow(
-          *JSDOMWindow::commonJSGlobalData(), structure, domWindow, this);
+  JSDOMWindow* jsDOMWindow = new (JSDOMWindow::commonJSGlobalData())
+      JSDOMWindow(structure.release(), domWindow, this);
   prototype->putAnonymousValue(*JSDOMWindow::commonJSGlobalData(), 0,
                                jsDOMWindow);
   setWindow(*JSDOMWindow::commonJSGlobalData(), jsDOMWindow);

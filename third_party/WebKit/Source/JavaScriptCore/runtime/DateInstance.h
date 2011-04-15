@@ -32,8 +32,8 @@ namespace JSC {
 
 class DateInstance : public JSWrapperObject {
  public:
-  DateInstance(ExecState*, Structure*, double);
-  explicit DateInstance(ExecState*, Structure*);
+  DateInstance(ExecState*, NonNullPassRefPtr<Structure>, double);
+  explicit DateInstance(ExecState*, NonNullPassRefPtr<Structure>);
 
   double internalNumber() const { return internalValue().uncheckedGetNumber(); }
 
@@ -51,8 +51,8 @@ class DateInstance : public JSWrapperObject {
     return calculateGregorianDateTimeUTC(exec);
   }
 
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);

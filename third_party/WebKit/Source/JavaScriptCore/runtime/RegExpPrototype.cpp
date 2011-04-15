@@ -50,7 +50,7 @@ static EncodedJSValue JSC_HOST_CALL regExpProtoFuncToString(ExecState*);
 
 RegExpPrototype::RegExpPrototype(ExecState* exec,
                                  JSGlobalObject* globalObject,
-                                 Structure* structure,
+                                 NonNullPassRefPtr<Structure> structure,
                                  Structure* functionStructure)
     : RegExpObject(globalObject,
                    structure,

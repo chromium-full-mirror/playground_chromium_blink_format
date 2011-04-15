@@ -30,14 +30,14 @@ namespace JSC {
 // Number, Boolean and Date which are wrappers for primitive types.
 class JSWrapperObject : public JSNonFinalObject {
  protected:
-  explicit JSWrapperObject(JSGlobalData&, Structure*);
+  explicit JSWrapperObject(NonNullPassRefPtr<Structure>);
 
  public:
   JSValue internalValue() const;
   void setInternalValue(JSGlobalData&, JSValue);
 
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
@@ -53,9 +53,8 @@ class JSWrapperObject : public JSNonFinalObject {
   WriteBarrier<Unknown> m_internalValue;
 };
 
-inline JSWrapperObject::JSWrapperObject(JSGlobalData& globalData,
-                                        Structure* structure)
-    : JSNonFinalObject(globalData, structure) {}
+inline JSWrapperObject::JSWrapperObject(NonNullPassRefPtr<Structure> structure)
+    : JSNonFinalObject(structure) {}
 
 inline JSValue JSWrapperObject::internalValue() const {
   return m_internalValue.get();

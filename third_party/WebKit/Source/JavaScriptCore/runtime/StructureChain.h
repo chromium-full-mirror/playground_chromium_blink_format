@@ -43,23 +43,23 @@ class StructureChain : public JSCell {
 
  public:
   static StructureChain* create(JSGlobalData& globalData, Structure* head) {
-    return new (&globalData) StructureChain(
-        globalData, globalData.structureChainStructure.get(), head);
+    return new (&globalData)
+        StructureChain(globalData.structureChainStructure, head);
   }
-  WriteBarrier<Structure>* head() { return m_vector.get(); }
+  RefPtr<Structure>* head() { return m_vector.get(); }
   void markChildren(MarkStack&);
 
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(CompoundType, OverridesMarkChildren), 0,
                              &s_info);
   }
 
  private:
-  StructureChain(JSGlobalData&, Structure*, Structure* head);
+  StructureChain(NonNullPassRefPtr<Structure>, Structure* head);
   ~StructureChain();
-  OwnArrayPtr<WriteBarrier<Structure>> m_vector;
+  OwnArrayPtr<RefPtr<Structure>> m_vector;
   static ClassInfo s_info;
 };
 

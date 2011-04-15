@@ -135,7 +135,7 @@ toLowerCase and toUpperCase
 // ECMA 15.5.4
 StringPrototype::StringPrototype(ExecState* exec,
                                  JSGlobalObject* globalObject,
-                                 Structure* structure)
+                                 NonNullPassRefPtr<Structure> structure)
     : StringObject(exec, structure) {
   ASSERT(inherits(&s_info));
 

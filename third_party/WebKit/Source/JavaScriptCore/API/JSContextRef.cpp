@@ -103,9 +103,8 @@ JSGlobalContextRef JSGlobalContextCreateInGroup(JSContextGroupRef group,
 
   JSGlobalObject* globalObject =
       new (globalData.get()) JSCallbackObject<JSGlobalObject>(
-          *globalData, globalObjectClass,
-          JSCallbackObject<JSGlobalObject>::createStructure(*globalData,
-                                                            jsNull()));
+          globalObjectClass, JSCallbackObject<JSGlobalObject>::createStructure(
+                                 *globalData, jsNull()));
   ExecState* exec = globalObject->globalExec();
   JSValue prototype = globalObjectClass->prototype(exec);
   if (!prototype)
@@ -151,10 +150,9 @@ void JSGlobalContextRelease(JSGlobalContextRef ctx) {
   // nothing
   //   (specifically that is more protects, which we assume come from other
   //   JSGlobalContextRefs).
-  if (releasingContextGroup) {
-    globalData.clearBuiltinStructures();
+  if (releasingContextGroup)
     globalData.heap.destroy();
-  } else if (releasingGlobalObject)
+  else if (releasingGlobalObject)
     globalData.heap.collectAllGarbage();
 
   globalData.deref();

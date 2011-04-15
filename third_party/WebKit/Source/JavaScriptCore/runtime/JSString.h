@@ -185,7 +185,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
   };
 
   ALWAYS_INLINE JSString(JSGlobalData* globalData, const UString& value)
-      : JSCell(*globalData, globalData->stringStructure.get()),
+      : JSCell(globalData->stringStructure.get()),
         m_length(value.length()),
         m_value(value),
         m_fiberCount(0) {
@@ -195,7 +195,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
 
   enum HasOtherOwnerType { HasOtherOwner };
   JSString(JSGlobalData* globalData, const UString& value, HasOtherOwnerType)
-      : JSCell(*globalData, globalData->stringStructure.get()),
+      : JSCell(globalData->stringStructure.get()),
         m_length(value.length()),
         m_value(value),
         m_fiberCount(0) {
@@ -204,14 +204,14 @@ class JS_EXPORTCLASS JSString : public JSCell {
   JSString(JSGlobalData* globalData,
            PassRefPtr<StringImpl> value,
            HasOtherOwnerType)
-      : JSCell(*globalData, globalData->stringStructure.get()),
+      : JSCell(globalData->stringStructure.get()),
         m_length(value->length()),
         m_value(value),
         m_fiberCount(0) {
     ASSERT(!m_value.isNull());
   }
   JSString(JSGlobalData* globalData, PassRefPtr<RopeImpl> rope)
-      : JSCell(*globalData, globalData->stringStructure.get()),
+      : JSCell(globalData->stringStructure.get()),
         m_length(rope->length()),
         m_fiberCount(1) {
     m_other.m_fibers[0] = rope.leakRef();
@@ -222,7 +222,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
            unsigned fiberCount,
            JSString* s1,
            JSString* s2)
-      : JSCell(*globalData, globalData->stringStructure.get()),
+      : JSCell(globalData->stringStructure.get()),
         m_length(s1->length() + s2->length()),
         m_fiberCount(fiberCount) {
     ASSERT(fiberCount <= s_maxInternalRopeLength);
@@ -237,7 +237,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
            unsigned fiberCount,
            JSString* s1,
            const UString& u2)
-      : JSCell(*globalData, globalData->stringStructure.get()),
+      : JSCell(globalData->stringStructure.get()),
         m_length(s1->length() + u2.length()),
         m_fiberCount(fiberCount) {
     ASSERT(fiberCount <= s_maxInternalRopeLength);
@@ -252,7 +252,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
            unsigned fiberCount,
            const UString& u1,
            JSString* s2)
-      : JSCell(*globalData, globalData->stringStructure.get()),
+      : JSCell(globalData->stringStructure.get()),
         m_length(u1.length() + s2->length()),
         m_fiberCount(fiberCount) {
     ASSERT(fiberCount <= s_maxInternalRopeLength);
@@ -266,7 +266,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
   // value must require a fiberCount of at least one implies that the length
   // for each value must be exactly 1!
   JSString(ExecState* exec, JSValue v1, JSValue v2, JSValue v3)
-      : JSCell(exec->globalData(), exec->globalData().stringStructure.get()),
+      : JSCell(exec->globalData().stringStructure.get()),
         m_length(0),
         m_fiberCount(s_maxInternalRopeLength) {
     unsigned index = 0;
@@ -278,7 +278,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
 
   // This constructor constructs a new string by concatenating u1 & u2.
   JSString(JSGlobalData* globalData, const UString& u1, const UString& u2)
-      : JSCell(*globalData, globalData->stringStructure.get()),
+      : JSCell(globalData->stringStructure.get()),
         m_length(u1.length() + u2.length()),
         m_fiberCount(2) {
     unsigned index = 0;
@@ -292,7 +292,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
            const UString& u1,
            const UString& u2,
            const UString& u3)
-      : JSCell(*globalData, globalData->stringStructure.get()),
+      : JSCell(globalData->stringStructure.get()),
         m_length(u1.length() + u2.length() + u3.length()),
         m_fiberCount(s_maxInternalRopeLength) {
     unsigned index = 0;
@@ -306,7 +306,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
            const UString& value,
            JSStringFinalizerCallback finalizer,
            void* context)
-      : JSCell(*globalData, globalData->stringStructure.get()),
+      : JSCell(globalData->stringStructure.get()),
         m_length(value.length()),
         m_value(value),
         m_fiberCount(0) {
@@ -356,7 +356,8 @@ class JS_EXPORTCLASS JSString : public JSCell {
 
   JSValue replaceCharacter(ExecState*, UChar, const UString& replacement);
 
-  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
     return Structure::create(
         globalData, proto,
         TypeInfo(StringType, OverridesGetOwnPropertySlot | NeedsThisConversion),
@@ -364,7 +365,8 @@ class JS_EXPORTCLASS JSString : public JSCell {
   }
 
  private:
-  JSString(VPtrStealingHackType) : JSCell(VPtrStealingHack), m_fiberCount(0) {}
+  enum VPtrStealingHackType { VPtrStealingHack };
+  JSString(VPtrStealingHackType) : JSCell(0), m_fiberCount(0) {}
 
   void resolveRope(ExecState*) const;
   JSString* substringFromRope(ExecState*, unsigned offset, unsigned length);

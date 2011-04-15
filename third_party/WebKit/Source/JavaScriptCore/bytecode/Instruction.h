@@ -67,30 +67,26 @@ struct PolymorphicAccessStructureList {
   struct PolymorphicStubInfo {
     bool isChain;
     PolymorphicAccessStructureListStubRoutineType stubRoutine;
-    WriteBarrier<Structure> base;
+    Structure* base;
     union {
-      WriteBarrierBase<Structure> proto;
+      Structure* proto;
       WriteBarrierBase<StructureChain> chain;
     } u;
 
-    void set(JSGlobalData& globalData,
-             JSCell* owner,
-             PolymorphicAccessStructureListStubRoutineType _stubRoutine,
+    void set(PolymorphicAccessStructureListStubRoutineType _stubRoutine,
              Structure* _base) {
       stubRoutine = _stubRoutine;
-      base.set(globalData, owner, _base);
-      u.proto.clear();
+      base = _base;
+      u.proto = 0;
       isChain = false;
     }
 
-    void set(JSGlobalData& globalData,
-             JSCell* owner,
-             PolymorphicAccessStructureListStubRoutineType _stubRoutine,
+    void set(PolymorphicAccessStructureListStubRoutineType _stubRoutine,
              Structure* _base,
              Structure* _proto) {
       stubRoutine = _stubRoutine;
-      base.set(globalData, owner, _base);
-      u.proto.set(globalData, owner, _proto);
+      base = _base;
+      u.proto = _proto;
       isChain = false;
     }
 
@@ -100,27 +96,23 @@ struct PolymorphicAccessStructureList {
              Structure* _base,
              StructureChain* _chain) {
       stubRoutine = _stubRoutine;
-      base.set(globalData, owner, _base);
+      base = _base;
       u.chain.set(globalData, owner, _chain);
       isChain = true;
     }
   } list[POLYMORPHIC_LIST_CACHE_SIZE];
 
   PolymorphicAccessStructureList(
-      JSGlobalData& globalData,
-      JSCell* owner,
       PolymorphicAccessStructureListStubRoutineType stubRoutine,
       Structure* firstBase) {
-    list[0].set(globalData, owner, stubRoutine, firstBase);
+    list[0].set(stubRoutine, firstBase);
   }
 
   PolymorphicAccessStructureList(
-      JSGlobalData& globalData,
-      JSCell* owner,
       PolymorphicAccessStructureListStubRoutineType stubRoutine,
       Structure* firstBase,
       Structure* firstProto) {
-    list[0].set(globalData, owner, stubRoutine, firstBase, firstProto);
+    list[0].set(stubRoutine, firstBase, firstProto);
   }
 
   PolymorphicAccessStructureList(
@@ -132,14 +124,25 @@ struct PolymorphicAccessStructureList {
     list[0].set(globalData, owner, stubRoutine, firstBase, firstChain);
   }
 
+  void derefStructures(int count) {
+    for (int i = 0; i < count; ++i) {
+      PolymorphicStubInfo& info = list[i];
+
+      ASSERT(info.base);
+      info.base->deref();
+
+      if (info.u.proto) {
+        if (!info.isChain)
+          info.u.proto->deref();
+      }
+    }
+  }
+
   void markAggregate(MarkStack& markStack, int count) {
     for (int i = 0; i < count; ++i) {
       PolymorphicStubInfo& info = list[i];
       ASSERT(info.base);
 
-      markStack.append(&info.base);
-      if (info.u.proto && !info.isChain)
-        markStack.append(&info.u.proto);
       if (info.u.chain && info.isChain)
         markStack.append(&info.u.chain);
     }
@@ -163,10 +166,7 @@ struct Instruction {
     u.operand = operand;
   }
 
-  Instruction(JSGlobalData& globalData, JSCell* owner, Structure* structure) {
-    u.structure.clear();
-    u.structure.set(globalData, owner, structure);
-  }
+  Instruction(Structure* structure) { u.structure = structure; }
   Instruction(JSGlobalData& globalData,
               JSCell* owner,
               StructureChain* structureChain) {
@@ -187,7 +187,7 @@ struct Instruction {
   union {
     Opcode opcode;
     int operand;
-    WriteBarrierBase<Structure> structure;
+    Structure* structure;
     WriteBarrierBase<StructureChain> structureChain;
     WriteBarrierBase<JSCell> jsCell;
     PolymorphicAccessStructureList* polymorphicStructures;
@@ -196,7 +196,6 @@ struct Instruction {
 
  private:
   Instruction(StructureChain*);
-  Instruction(Structure*);
 };
 
 }  // namespace JSC

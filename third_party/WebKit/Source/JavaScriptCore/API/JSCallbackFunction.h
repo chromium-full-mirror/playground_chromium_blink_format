@@ -42,7 +42,8 @@ class JSCallbackFunction : public InternalFunction {
 
   // InternalFunction mish-mashes constructor and function behavior -- we should
   // refactor the code so this override isn't necessary
-  static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);

@@ -44,9 +44,7 @@ namespace JSC {
 class InterruptedExecutionError : public JSNonFinalObject {
  public:
   InterruptedExecutionError(JSGlobalData* globalData)
-      : JSNonFinalObject(*globalData,
-                         globalData->interruptedExecutionErrorStructure.get()) {
-  }
+      : JSNonFinalObject(globalData->interruptedExecutionErrorStructure) {}
 
   virtual ComplType exceptionType() const { return Interrupted; }
 
@@ -62,8 +60,7 @@ JSObject* createInterruptedExecutionException(JSGlobalData* globalData) {
 class TerminatedExecutionError : public JSNonFinalObject {
  public:
   TerminatedExecutionError(JSGlobalData* globalData)
-      : JSNonFinalObject(*globalData,
-                         globalData->terminatedExecutionErrorStructure.get()) {}
+      : JSNonFinalObject(globalData->terminatedExecutionErrorStructure) {}
 
   virtual ComplType exceptionType() const { return Terminated; }
 

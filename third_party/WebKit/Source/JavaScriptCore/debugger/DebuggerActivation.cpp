@@ -33,7 +33,6 @@ namespace JSC {
 DebuggerActivation::DebuggerActivation(JSGlobalData& globalData,
                                        JSObject* activation)
     : JSNonFinalObject(
-          globalData,
           DebuggerActivation::createStructure(globalData, jsNull())) {
   ASSERT(activation);
   ASSERT(activation->isActivationObject());

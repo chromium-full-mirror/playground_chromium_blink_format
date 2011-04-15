@@ -37,12 +37,14 @@ ASSERT_CLASS_FITS_IN_CELL(InternalFunction);
 const ClassInfo InternalFunction::s_info = {
     "Function", &JSObjectWithGlobalObject::s_info, 0, 0};
 
-InternalFunction::InternalFunction(VPtrStealingHackType)
-    : JSObjectWithGlobalObject(VPtrStealingHack) {}
+InternalFunction::InternalFunction(NonNullPassRefPtr<Structure> structure)
+    : JSObjectWithGlobalObject(structure) {
+  ASSERT(inherits(&s_info));
+}
 
 InternalFunction::InternalFunction(JSGlobalData* globalData,
                                    JSGlobalObject* globalObject,
-                                   Structure* structure,
+                                   NonNullPassRefPtr<Structure> structure,
                                    const Identifier& name)
     : JSObjectWithGlobalObject(globalObject, structure) {
   ASSERT(inherits(&s_info));

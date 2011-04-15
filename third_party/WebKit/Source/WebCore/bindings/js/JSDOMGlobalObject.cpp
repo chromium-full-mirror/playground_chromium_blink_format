@@ -43,13 +43,10 @@ namespace WebCore {
 const ClassInfo JSDOMGlobalObject::s_info = {"DOMGlobalObject",
                                              &JSGlobalObject::s_info, 0, 0};
 
-JSDOMGlobalObject::JSDOMGlobalObject(JSGlobalData& globalData,
-                                     Structure* structure,
+JSDOMGlobalObject::JSDOMGlobalObject(NonNullPassRefPtr<Structure> structure,
                                      PassRefPtr<DOMWrapperWorld> world,
                                      JSObject* thisValue)
-    : JSGlobalObject(globalData, structure, thisValue),
-      m_currentEvent(0),
-      m_world(world) {
+    : JSGlobalObject(structure, thisValue), m_currentEvent(0), m_world(world) {
   ASSERT(inherits(&s_info));
 }
 
@@ -58,7 +55,7 @@ void JSDOMGlobalObject::markChildren(MarkStack& markStack) {
 
   JSDOMStructureMap::iterator end = structures().end();
   for (JSDOMStructureMap::iterator it = structures().begin(); it != end; ++it)
-    markStack.append(&it->second);
+    it->second->markAggregate(markStack);
 
   JSDOMConstructorMap::iterator end2 = constructors().end();
   for (JSDOMConstructorMap::iterator it2 = constructors().begin(); it2 != end2;

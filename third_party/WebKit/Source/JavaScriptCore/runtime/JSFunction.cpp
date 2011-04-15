@@ -55,11 +55,16 @@ bool JSFunction::isHostFunctionNonInline() const {
   return isHostFunction();
 }
 
-JSFunction::JSFunction(VPtrStealingHackType) : Base(VPtrStealingHack) {}
+JSFunction::JSFunction(NonNullPassRefPtr<Structure> structure,
+                       VPtrHackExecutable* executable)
+    : Base(structure) {
+  ASSERT(inherits(&s_info));
+  m_executable.setWithoutWriteBarrier(executable);
+}
 
 JSFunction::JSFunction(ExecState* exec,
                        JSGlobalObject* globalObject,
-                       Structure* structure,
+                       NonNullPassRefPtr<Structure> structure,
                        int length,
                        const Identifier& name,
                        NativeExecutable* thunk)
@@ -76,7 +81,7 @@ JSFunction::JSFunction(ExecState* exec,
 
 JSFunction::JSFunction(ExecState* exec,
                        JSGlobalObject* globalObject,
-                       Structure* structure,
+                       NonNullPassRefPtr<Structure> structure,
                        int length,
                        const Identifier& name,
                        NativeFunction func)

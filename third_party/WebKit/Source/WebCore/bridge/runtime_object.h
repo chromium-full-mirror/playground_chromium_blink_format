@@ -35,7 +35,10 @@ namespace Bindings {
 
 class RuntimeObject : public JSObjectWithGlobalObject {
  public:
-  RuntimeObject(ExecState*, JSGlobalObject*, Structure*, PassRefPtr<Instance>);
+  RuntimeObject(ExecState*,
+                JSGlobalObject*,
+                NonNullPassRefPtr<Structure>,
+                PassRefPtr<Instance>);
   virtual ~RuntimeObject();
 
   virtual bool getOwnPropertySlot(ExecState*,
@@ -71,8 +74,8 @@ class RuntimeObject : public JSObjectWithGlobalObject {
     return globalObject->objectPrototype();
   }
 
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);

@@ -34,14 +34,14 @@ class NativeErrorConstructor : public InternalFunction {
  public:
   NativeErrorConstructor(ExecState*,
                          JSGlobalObject*,
-                         Structure*,
-                         Structure* prototypeStructure,
+                         NonNullPassRefPtr<Structure> structure,
+                         NonNullPassRefPtr<Structure> prototypeStructure,
                          const UString&);
 
   static const ClassInfo s_info;
 
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
+  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
+                                               JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
@@ -50,13 +50,10 @@ class NativeErrorConstructor : public InternalFunction {
   Structure* errorStructure() { return m_errorStructure.get(); }
 
  private:
-  static const unsigned StructureFlags =
-      OverridesMarkChildren | InternalFunction::StructureFlags;
   virtual ConstructType getConstructData(ConstructData&);
   virtual CallType getCallData(CallData&);
-  virtual void markChildren(MarkStack&);
 
-  WriteBarrier<Structure> m_errorStructure;
+  RefPtr<Structure> m_errorStructure;
 };
 
 }  // namespace JSC

@@ -178,7 +178,7 @@ class StrictModeTypeErrorFunction : public InternalFunction {
  public:
   StrictModeTypeErrorFunction(ExecState* exec,
                               JSGlobalObject* globalObject,
-                              Structure* structure,
+                              NonNullPassRefPtr<Structure> structure,
                               const UString& message)
       : InternalFunction(&exec->globalData(),
                          globalObject,

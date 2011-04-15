@@ -30,7 +30,7 @@ class BooleanPrototype : public BooleanObject {
  public:
   BooleanPrototype(ExecState*,
                    JSGlobalObject*,
-                   Structure*,
+                   NonNullPassRefPtr<Structure>,
                    Structure* functionStructure);
 };
 

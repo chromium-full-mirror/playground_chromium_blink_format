@@ -72,10 +72,13 @@ class JSByteArray : public JSNonFinalObject {
       setIndex(i, byteValue);
   }
 
-  JSByteArray(ExecState*, Structure*, WTF::ByteArray* storage);
-  static Structure* createStructure(JSGlobalData&,
-                                    JSValue prototype,
-                                    const JSC::ClassInfo* = &s_defaultInfo);
+  JSByteArray(ExecState*,
+              NonNullPassRefPtr<Structure>,
+              WTF::ByteArray* storage);
+  static PassRefPtr<Structure> createStructure(
+      JSGlobalData&,
+      JSValue prototype,
+      const JSC::ClassInfo* = &s_defaultInfo);
 
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier& propertyName,
@@ -113,7 +116,10 @@ class JSByteArray : public JSNonFinalObject {
                                          JSObject::StructureFlags;
 
  private:
-  JSByteArray(VPtrStealingHackType) : JSNonFinalObject(VPtrStealingHack) {}
+  enum VPtrStealingHackType { VPtrStealingHack };
+  JSByteArray(VPtrStealingHackType)
+      : JSNonFinalObject(
+            Structure::create(Structure::VPtrStealingHack, &s_info)) {}
 
   RefPtr<WTF::ByteArray> m_storage;
 };
