@@ -42,8 +42,9 @@ class ScriptWrappable {
 
   void setWrapper(JSC::JSGlobalData& globalData,
                   DOMObject* wrapper,
-                  JSC::WeakHandleOwner* wrapperOwner) {
-    m_wrapper.set(globalData, wrapper, wrapperOwner);
+                  JSC::WeakHandleOwner* wrapperOwner,
+                  void* context) {
+    m_wrapper.set(globalData, wrapper, wrapperOwner, context);
   }
 
   void clearWrapper() { m_wrapper.clear(); }
