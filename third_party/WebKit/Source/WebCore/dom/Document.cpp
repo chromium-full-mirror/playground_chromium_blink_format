@@ -428,12 +428,7 @@ Document::Document(Frame* frame, const KURL& url, bool isXHTML, bool isHTML)
       m_isXHTML(isXHTML),
       m_isHTML(isHTML),
       m_usesViewSourceStyles(false),
-      m_sawElementsInKnownNamespaces(false)
-#if USE(JSC)
-      ,
-      m_normalWorldWrapperCache(0)
-#endif
-      ,
+      m_sawElementsInKnownNamespaces(false),
       m_usingGeolocation(false),
       m_eventQueue(EventQueue::create(this))
 #if ENABLE(WML)
@@ -543,10 +538,6 @@ Document::~Document() {
 
   removeAllEventListeners();
 
-#if USE(JSC)
-  destroyAllWrapperCaches();
-#endif
-
   // Currently we believe that Document can never outlive the parser.
   // Although the Document may be replaced synchronously, DocumentParsers
   // generally keep at least one reference to an Element which would in turn
@@ -650,32 +641,6 @@ MediaQueryMatcher* Document::mediaQueryMatcher() {
     m_mediaQueryMatcher = MediaQueryMatcher::create(this);
   return m_mediaQueryMatcher.get();
 }
-
-#if USE(JSC)
-Document::JSWrapperCache* Document::createWrapperCache(DOMWrapperWorld* world) {
-  JSWrapperCache* wrapperCache = new JSWrapperCache;
-  m_wrapperCacheMap.set(world, wrapperCache);
-  if (world->isNormal()) {
-    ASSERT(!m_normalWorldWrapperCache);
-    m_normalWorldWrapperCache = wrapperCache;
-  }
-  world->didCreateWrapperCache(this);
-  return wrapperCache;
-}
-
-void Document::destroyWrapperCache(DOMWrapperWorld* world) {
-  Document::JSWrapperCache* wrappers = wrapperCacheMap().take(world);
-  ASSERT(wrappers);
-  delete wrappers;
-  world->didDestroyWrapperCache(this);
-}
-
-void Document::destroyAllWrapperCaches() {
-  JSWrapperCacheMap& wrapperCacheMap = this->wrapperCacheMap();
-  while (!wrapperCacheMap.isEmpty())
-    destroyWrapperCache(wrapperCacheMap.begin()->first);
-}
-#endif
 
 void Document::setCompatibilityMode(CompatibilityMode mode) {
   if (m_compatibilityModeLocked || mode == m_compatibilityMode)

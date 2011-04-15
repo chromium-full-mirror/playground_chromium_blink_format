@@ -129,7 +129,7 @@ createWrapperInline(ExecState* exec,
                     JSDOMGlobalObject* globalObject,
                     Node* node) {
   ASSERT(node);
-  ASSERT(!getCachedDOMNodeWrapper(exec, node->document(), node));
+  ASSERT(!getCachedDOMNodeWrapper(exec, node));
 
   JSNode* wrapper;
   switch (node->nodeType()) {
