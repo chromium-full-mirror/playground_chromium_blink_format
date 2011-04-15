@@ -48,7 +48,7 @@ class QWEBKIT_EXPORT QWKPage : public QObject {
     WebActionCount
   };
 
-  class ViewportAttributes {
+  class QWEBKIT_EXPORT ViewportAttributes {
    public:
     ViewportAttributes();
     ViewportAttributes(const QWKPage::ViewportAttributes& other);
