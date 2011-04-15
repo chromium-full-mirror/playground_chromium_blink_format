@@ -556,6 +556,20 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                    new ApplyPropertyColorBase(&RenderStyle::outlineColor,
                                               &RenderStyle::color,
                                               &RenderStyle::setOutlineColor));
+
+  setPropertyValue(CSSPropertyOverflowX,
+                   new ApplyPropertyDefault<EOverflow>(
+                       &RenderStyle::overflowX, &RenderStyle::setOverflowX,
+                       &RenderStyle::initialOverflowX));
+  setPropertyValue(CSSPropertyOverflowY,
+                   new ApplyPropertyDefault<EOverflow>(
+                       &RenderStyle::overflowY, &RenderStyle::setOverflowY,
+                       &RenderStyle::initialOverflowY));
+  setPropertyValue(
+      CSSPropertyOverflow,
+      new ApplyPropertyExpanding(propertyValue(CSSPropertyOverflowX),
+                                 propertyValue(CSSPropertyOverflowY)));
+
   setPropertyValue(CSSPropertyWebkitColumnRuleColor,
                    new ApplyPropertyColorBase(
                        &RenderStyle::columnRuleColor, &RenderStyle::color,
