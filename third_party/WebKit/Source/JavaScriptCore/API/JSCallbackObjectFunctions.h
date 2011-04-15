@@ -52,7 +52,7 @@ inline JSCallbackObject<Base>* JSCallbackObject<Base>::asCallbackObject(
 template <class Base>
 JSCallbackObject<Base>::JSCallbackObject(ExecState* exec,
                                          JSGlobalObject* globalObject,
-                                         NonNullPassRefPtr<Structure> structure,
+                                         Structure* structure,
                                          JSClassRef jsClass,
                                          void* data)
     : Base(globalObject, structure),
@@ -65,9 +65,10 @@ JSCallbackObject<Base>::JSCallbackObject(ExecState* exec,
 // FIXME: Move this into a separate JSGlobalCallbackObject class derived from
 // this one.
 template <class Base>
-JSCallbackObject<Base>::JSCallbackObject(JSClassRef jsClass,
-                                         NonNullPassRefPtr<Structure> structure)
-    : Base(structure),
+JSCallbackObject<Base>::JSCallbackObject(JSGlobalData& globalData,
+                                         JSClassRef jsClass,
+                                         Structure* structure)
+    : Base(globalData, structure),
       m_callbackObjectData(adoptPtr(new JSCallbackObjectData(0, jsClass))) {
   ASSERT(Base::inherits(&s_info));
   ASSERT(Base::isGlobalObject());

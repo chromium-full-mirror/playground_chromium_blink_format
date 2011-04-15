@@ -31,7 +31,7 @@ class RegExpPrototype : public RegExpObject {
  public:
   RegExpPrototype(ExecState*,
                   JSGlobalObject*,
-                  NonNullPassRefPtr<Structure>,
+                  Structure*,
                   Structure* functionStructure);
 };
 

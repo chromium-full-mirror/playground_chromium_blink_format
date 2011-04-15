@@ -32,7 +32,7 @@ namespace WebCore {
 class DOMObject : public JSC::JSObjectWithGlobalObject {
  protected:
   explicit DOMObject(JSC::JSGlobalObject* globalObject,
-                     NonNullPassRefPtr<JSC::Structure> structure)
+                     JSC::Structure* structure)
       : JSObjectWithGlobalObject(globalObject, structure) {}
 
 #ifndef NDEBUG

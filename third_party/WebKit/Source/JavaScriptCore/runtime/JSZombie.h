@@ -27,19 +27,21 @@
 #define JSZombie_h
 
 #include "JSCell.h"
+#include "Structure.h"
 
 #if ENABLE(JSC_ZOMBIES)
 namespace JSC {
 
 class JSZombie : public JSCell {
  public:
-  JSZombie(const ClassInfo* oldInfo, Structure* structure)
-      : JSCell(structure), m_oldInfo(oldInfo) {
+  JSZombie(JSGlobalData& globalData,
+           const ClassInfo* oldInfo,
+           Structure* structure)
+      : JSCell(globalData, structure), m_oldInfo(oldInfo) {
     ASSERT(inherits(&s_info));
   }
 
   virtual bool isZombie() const { return true; }
-  static Structure* leakedZombieStructure(JSGlobalData&);
 
   virtual bool isGetterSetter() const {
     ASSERT_NOT_REACHED();
@@ -125,9 +127,9 @@ class JSZombie : public JSCell {
     return false;
   }
 
-  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
-                                               JSValue prototype) {
-    return Structure::create(globalData, prototype, TypeInfo(ObjectType, 0),
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSValue prototype) {
+    return Structure::create(globalData, prototype, TypeInfo(LeafType, 0),
                              AnonymousSlotCount, &s_info);
   }
 

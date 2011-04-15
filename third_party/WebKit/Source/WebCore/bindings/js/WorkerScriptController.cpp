@@ -59,6 +59,7 @@ WorkerScriptController::WorkerScriptController(WorkerContext* workerContext)
 
 WorkerScriptController::~WorkerScriptController() {
   m_workerContextWrapper.clear();  // Unprotect the global object.
+  m_globalData->clearBuiltinStructures();
   m_globalData->heap.destroy();
 }
 
@@ -70,27 +71,27 @@ void WorkerScriptController::initScript() {
   // Explicitly protect the global object's prototype so it isn't collected
   // when we allocate the global object. (Once the global object is fully
   // constructed, it can mark its own prototype.)
-  RefPtr<Structure> workerContextPrototypeStructure =
+  Structure* workerContextPrototypeStructure =
       JSWorkerContextPrototype::createStructure(*m_globalData, jsNull());
   Strong<JSWorkerContextPrototype> workerContextPrototype(
       *m_globalData, new (m_globalData.get()) JSWorkerContextPrototype(
-                         0, workerContextPrototypeStructure.release()));
+                         *m_globalData, 0, workerContextPrototypeStructure));
 
   if (m_workerContext->isDedicatedWorkerContext()) {
-    RefPtr<Structure> dedicatedContextPrototypeStructure =
+    Structure* dedicatedContextPrototypeStructure =
         JSDedicatedWorkerContextPrototype::createStructure(
             *m_globalData, workerContextPrototype.get());
     Strong<JSDedicatedWorkerContextPrototype> dedicatedContextPrototype(
         *m_globalData,
         new (m_globalData.get()) JSDedicatedWorkerContextPrototype(
-            0, dedicatedContextPrototypeStructure.release()));
-    RefPtr<Structure> structure = JSDedicatedWorkerContext::createStructure(
+            *m_globalData, 0, dedicatedContextPrototypeStructure));
+    Structure* structure = JSDedicatedWorkerContext::createStructure(
         *m_globalData, dedicatedContextPrototype.get());
 
     m_workerContextWrapper.set(
-        *m_globalData,
-        new (m_globalData.get()) JSDedicatedWorkerContext(
-            structure.release(), m_workerContext->toDedicatedWorkerContext()));
+        *m_globalData, new (m_globalData.get()) JSDedicatedWorkerContext(
+                           *m_globalData, structure,
+                           m_workerContext->toDedicatedWorkerContext()));
     workerContextPrototype->putAnonymousValue(*m_globalData, 0,
                                               m_workerContextWrapper.get());
     dedicatedContextPrototype->putAnonymousValue(*m_globalData, 0,
@@ -98,19 +99,19 @@ void WorkerScriptController::initScript() {
 #if ENABLE(SHARED_WORKERS)
   } else {
     ASSERT(m_workerContext->isSharedWorkerContext());
-    RefPtr<Structure> sharedContextPrototypeStructure =
+    Structure* sharedContextPrototypeStructure =
         JSSharedWorkerContextPrototype::createStructure(
             *m_globalData, workerContextPrototype.get());
     Strong<JSSharedWorkerContextPrototype> sharedContextPrototype(
         *m_globalData, new (m_globalData.get()) JSSharedWorkerContextPrototype(
-                           0, sharedContextPrototypeStructure.release()));
-    RefPtr<Structure> structure = JSSharedWorkerContext::createStructure(
+                           *m_globalData, 0, sharedContextPrototypeStructure));
+    Structure* structure = JSSharedWorkerContext::createStructure(
         *m_globalData, sharedContextPrototype.get());
 
-    m_workerContextWrapper.set(
-        *m_globalData,
-        new (m_globalData.get()) JSSharedWorkerContext(
-            structure.release(), m_workerContext->toSharedWorkerContext()));
+    m_workerContextWrapper.set(*m_globalData,
+                               new (m_globalData.get()) JSSharedWorkerContext(
+                                   *m_globalData, structure,
+                                   m_workerContext->toSharedWorkerContext()));
     workerContextPrototype->putAnonymousValue(*m_globalData, 0,
                                               m_workerContextWrapper.get());
     sharedContextPrototype->putAnonymousValue(*m_globalData, 0,

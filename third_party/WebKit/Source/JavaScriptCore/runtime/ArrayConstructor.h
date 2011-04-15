@@ -32,7 +32,7 @@ class ArrayConstructor : public InternalFunction {
  public:
   ArrayConstructor(ExecState*,
                    JSGlobalObject*,
-                   NonNullPassRefPtr<Structure>,
+                   Structure*,
                    ArrayPrototype*,
                    Structure*);
 

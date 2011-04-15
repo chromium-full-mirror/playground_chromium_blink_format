@@ -46,7 +46,7 @@ const ClassInfo RuntimeMethod::s_info = {"RuntimeMethod",
 
 RuntimeMethod::RuntimeMethod(ExecState* exec,
                              JSGlobalObject* globalObject,
-                             NonNullPassRefPtr<Structure> structure,
+                             Structure* structure,
                              const Identifier& ident,
                              Bindings::MethodList& m)
     // Callers will need to pass in the right global object corresponding to

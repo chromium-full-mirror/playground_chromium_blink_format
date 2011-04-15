@@ -47,13 +47,13 @@ class JSFunction : public JSObjectWithGlobalObject {
  public:
   JSFunction(ExecState*,
              JSGlobalObject*,
-             NonNullPassRefPtr<Structure>,
+             Structure*,
              int length,
              const Identifier&,
              NativeFunction);
   JSFunction(ExecState*,
              JSGlobalObject*,
-             NonNullPassRefPtr<Structure>,
+             Structure*,
              int length,
              const Identifier&,
              NativeExecutable*);
@@ -81,8 +81,8 @@ class JSFunction : public JSObjectWithGlobalObject {
 
   static JS_EXPORTDATA const ClassInfo s_info;
 
-  static PassRefPtr<Structure> createStructure(JSGlobalData& globalData,
-                                               JSValue prototype) {
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(ObjectType, StructureFlags),
                              AnonymousSlotCount, &s_info);
@@ -100,7 +100,7 @@ class JSFunction : public JSObjectWithGlobalObject {
       JSObject::StructureFlags;
 
  private:
-  JSFunction(NonNullPassRefPtr<Structure>, VPtrHackExecutable*);
+  explicit JSFunction(VPtrStealingHackType);
 
   bool isHostFunctionNonInline() const;
 

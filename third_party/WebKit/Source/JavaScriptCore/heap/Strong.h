@@ -29,9 +29,11 @@
 #include "Assertions.h"
 #include "Handle.h"
 #include "HandleHeap.h"
-#include "JSGlobalData.h"
 
 namespace JSC {
+
+class JSGlobalData;
+HandleSlot allocateGlobalHandle(JSGlobalData&);
 
 // A strongly referenced handle that prevents the object it points to from being
 // garbage collected.
@@ -46,12 +48,12 @@ class Strong : public Handle<T> {
   Strong() : Handle<T>() {}
 
   Strong(JSGlobalData& globalData, ExternalType value = ExternalType())
-      : Handle<T>(globalData.allocateGlobalHandle()) {
+      : Handle<T>(allocateGlobalHandle(globalData)) {
     set(value);
   }
 
   Strong(JSGlobalData& globalData, Handle<T> handle)
-      : Handle<T>(globalData.allocateGlobalHandle()) {
+      : Handle<T>(allocateGlobalHandle(globalData)) {
     set(handle.get());
   }
 
@@ -82,7 +84,7 @@ class Strong : public Handle<T> {
 
   void set(JSGlobalData& globalData, ExternalType value) {
     if (!slot())
-      setSlot(globalData.allocateGlobalHandle());
+      setSlot(allocateGlobalHandle(globalData));
     set(value);
   }
 
@@ -122,7 +124,6 @@ class Strong : public Handle<T> {
   void set(ExternalType externalType) {
     ASSERT(slot());
     JSValue value = HandleTypes<T>::toJSValue(externalType);
-    ASSERT(!value || !value.isCell() || Heap::isMarked(value.asCell()));
     HandleHeap::heapFor(slot())->writeBarrier(slot(), value);
     *slot() = value;
   }

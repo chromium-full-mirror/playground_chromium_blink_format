@@ -50,7 +50,7 @@ ASSERT_CLASS_FITS_IN_CELL(StringConstructor);
 
 StringConstructor::StringConstructor(ExecState* exec,
                                      JSGlobalObject* globalObject,
-                                     NonNullPassRefPtr<Structure> structure,
+                                     Structure* structure,
                                      Structure* functionStructure,
                                      StringPrototype* stringPrototype)
     : InternalFunction(

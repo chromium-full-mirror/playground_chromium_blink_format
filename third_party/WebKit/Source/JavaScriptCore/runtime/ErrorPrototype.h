@@ -32,7 +32,7 @@ class ErrorPrototype : public ErrorInstance {
  public:
   ErrorPrototype(ExecState*,
                  JSGlobalObject*,
-                 NonNullPassRefPtr<Structure>,
+                 Structure*,
                  Structure* functionStructure);
 };
 

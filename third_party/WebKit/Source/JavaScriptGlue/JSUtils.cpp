@@ -165,7 +165,8 @@ JSValue JSObjectKJSValue(JSUserObject* ptr) {
     if (!handled) {
       ExecState* exec = getThreadGlobalExecState();
       result = new (exec)
-          UserObjectImp(getThreadGlobalObject()->userObjectStructure(), ptr);
+          UserObjectImp(exec->globalData(),
+                        getThreadGlobalObject()->userObjectStructure(), ptr);
     }
   }
   return result;

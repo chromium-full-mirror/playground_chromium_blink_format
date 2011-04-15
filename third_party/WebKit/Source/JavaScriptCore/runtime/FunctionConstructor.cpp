@@ -41,7 +41,7 @@ ASSERT_CLASS_FITS_IN_CELL(FunctionConstructor);
 
 FunctionConstructor::FunctionConstructor(ExecState* exec,
                                          JSGlobalObject* globalObject,
-                                         NonNullPassRefPtr<Structure> structure,
+                                         Structure* structure,
                                          FunctionPrototype* functionPrototype)
     : InternalFunction(
           &exec->globalData(),

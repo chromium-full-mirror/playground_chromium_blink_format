@@ -41,7 +41,7 @@ const ClassInfo JSCallbackConstructor::s_info = {
 
 JSCallbackConstructor::JSCallbackConstructor(
     JSGlobalObject* globalObject,
-    NonNullPassRefPtr<Structure> structure,
+    Structure* structure,
     JSClassRef jsClass,
     JSObjectCallAsConstructorCallback callback)
     : JSObjectWithGlobalObject(globalObject, structure),

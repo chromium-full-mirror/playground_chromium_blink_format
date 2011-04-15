@@ -42,7 +42,8 @@ class JSWorkerContextBase : public JSDOMGlobalObject {
   typedef JSDOMGlobalObject Base;
 
  public:
-  JSWorkerContextBase(NonNullPassRefPtr<JSC::Structure>,
+  JSWorkerContextBase(JSC::JSGlobalData&,
+                      JSC::Structure*,
                       PassRefPtr<WorkerContext>);
   virtual ~JSWorkerContextBase();
 
@@ -51,9 +52,8 @@ class JSWorkerContextBase : public JSDOMGlobalObject {
   WorkerContext* impl() const { return m_impl.get(); }
   virtual ScriptExecutionContext* scriptExecutionContext() const;
 
-  static PassRefPtr<JSC::Structure> createStructure(
-      JSC::JSGlobalData& globalData,
-      JSC::JSValue prototype) {
+  static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
+                                         JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);

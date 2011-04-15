@@ -22,6 +22,7 @@
 #define PropertyMapHashTable_h
 
 #include "UString.h"
+#include "WriteBarrier.h"
 #include <wtf/HashTable.h>
 #include <wtf/PassOwnPtr.h>
 #include <wtf/Vector.h>
@@ -244,8 +245,8 @@ inline PropertyTable::PropertyTable(unsigned initialCapacity)
   ASSERT(isPowerOf2(m_indexSize));
 }
 
-inline PropertyTable::PropertyTable(JSGlobalData&,
-                                    JSCell*,
+inline PropertyTable::PropertyTable(JSGlobalData& globalData,
+                                    JSCell* owner,
                                     const PropertyTable& other)
     : m_indexSize(other.m_indexSize),
       m_indexMask(other.m_indexMask),
@@ -257,8 +258,10 @@ inline PropertyTable::PropertyTable(JSGlobalData&,
   memcpy(m_index, other.m_index, dataSize());
 
   iterator end = this->end();
-  for (iterator iter = begin(); iter != end; ++iter)
+  for (iterator iter = begin(); iter != end; ++iter) {
     iter->key->ref();
+    writeBarrier(globalData, owner, iter->specificValue.get());
+  }
 
   // Copy the m_deletedOffsets vector.
   Vector<unsigned>* otherDeletedOffsets = other.m_deletedOffsets.get();
@@ -266,8 +269,8 @@ inline PropertyTable::PropertyTable(JSGlobalData&,
     m_deletedOffsets.set(new Vector<unsigned>(*otherDeletedOffsets));
 }
 
-inline PropertyTable::PropertyTable(JSGlobalData&,
-                                    JSCell*,
+inline PropertyTable::PropertyTable(JSGlobalData& globalData,
+                                    JSCell* owner,
                                     unsigned initialCapacity,
                                     const PropertyTable& other)
     : m_indexSize(sizeForCapacity(initialCapacity)),
@@ -283,6 +286,7 @@ inline PropertyTable::PropertyTable(JSGlobalData&,
     ASSERT(canInsert());
     reinsert(*iter);
     iter->key->ref();
+    writeBarrier(globalData, owner, iter->specificValue.get());
   }
 
   // Copy the m_deletedOffsets vector.
