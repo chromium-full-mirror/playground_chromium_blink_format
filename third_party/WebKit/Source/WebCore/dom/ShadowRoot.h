@@ -27,13 +27,13 @@
 #ifndef ShadowRoot_h
 #define ShadowRoot_h
 
-#include "DocumentFragment.h"
+#include "TreeScope.h"
 
 namespace WebCore {
 
 class Document;
 
-class ShadowRoot : public DocumentFragment {
+class ShadowRoot : public TreeScope {
  public:
   static PassRefPtr<ShadowRoot> create(Document*);
 
@@ -42,11 +42,21 @@ class ShadowRoot : public DocumentFragment {
 
  private:
   ShadowRoot(Document*);
+  virtual ~ShadowRoot();
+
   virtual String nodeName() const;
+  virtual NodeType nodeType() const;
+  virtual PassRefPtr<Node> cloneNode(bool deep);
+  virtual bool childTypeAllowed(NodeType) const;
 };
 
 inline PassRefPtr<ShadowRoot> ShadowRoot::create(Document* document) {
   return adoptRef(new ShadowRoot(document));
+}
+
+inline ShadowRoot* toShadowRoot(Node* node) {
+  ASSERT(!node || node->isShadowBoundary());
+  return static_cast<ShadowRoot*>(node);
 }
 
 }  // namespace
