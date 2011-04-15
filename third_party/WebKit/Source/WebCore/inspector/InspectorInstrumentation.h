@@ -151,6 +151,14 @@ class InspectorInstrumentation {
                                          unsigned long identifier,
                                          DocumentLoader*,
                                          const ResourceResponse&);
+  static void continueWithPolicyDownload(Frame*,
+                                         DocumentLoader*,
+                                         unsigned long identifier,
+                                         const ResourceResponse&);
+  static void continueWithPolicyIgnore(Frame*,
+                                       DocumentLoader*,
+                                       unsigned long identifier,
+                                       const ResourceResponse&);
   static void didReceiveContentLength(Frame*,
                                       unsigned long identifier,
                                       int dataLength,
@@ -374,6 +382,19 @@ class InspectorInstrumentation {
       unsigned long identifier,
       DocumentLoader*,
       const ResourceResponse&);
+  static void didReceiveResourceResponseButCanceledImpl(
+      Frame*,
+      DocumentLoader*,
+      unsigned long identifier,
+      const ResourceResponse&);
+  static void continueWithPolicyDownloadImpl(Frame*,
+                                             DocumentLoader*,
+                                             unsigned long identifier,
+                                             const ResourceResponse&);
+  static void continueWithPolicyIgnoreImpl(Frame*,
+                                           DocumentLoader*,
+                                           unsigned long identifier,
+                                           const ResourceResponse&);
   static void didReceiveContentLengthImpl(InspectorAgent*,
                                           unsigned long identifier,
                                           int dataLength,
@@ -937,6 +958,30 @@ inline void InspectorInstrumentation::didReceiveResourceResponse(
   // Call this unconditionally so that we're able to log to console with no
   // front-end attached.
   didReceiveResourceResponseImpl(cookie, identifier, loader, response);
+#endif
+}
+
+inline void InspectorInstrumentation::continueWithPolicyDownload(
+    Frame* frame,
+    DocumentLoader* loader,
+    unsigned long identifier,
+    const ResourceResponse& r) {
+#if ENABLE(INSPECTOR)
+  if (inspectorAgentWithFrontendForFrame(frame))
+    InspectorInstrumentation::continueWithPolicyDownloadImpl(frame, loader,
+                                                             identifier, r);
+#endif
+}
+
+inline void InspectorInstrumentation::continueWithPolicyIgnore(
+    Frame* frame,
+    DocumentLoader* loader,
+    unsigned long identifier,
+    const ResourceResponse& r) {
+#if ENABLE(INSPECTOR)
+  if (inspectorAgentWithFrontendForFrame(frame))
+    InspectorInstrumentation::continueWithPolicyIgnoreImpl(frame, loader,
+                                                           identifier, r);
 #endif
 }
 
