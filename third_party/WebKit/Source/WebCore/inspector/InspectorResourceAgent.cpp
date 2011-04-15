@@ -264,18 +264,17 @@ static PassRefPtr<InspectorObject> buildObjectForResourceResponse(
     responseObject->setObject(
         "headers",
         buildObjectForHeaders(response.resourceLoadInfo()->responseHeaders));
-    if (!response.resourceLoadInfo()->rawResponseHeadersText.isEmpty())
+    if (!response.resourceLoadInfo()->responseHeadersText.isEmpty())
       responseObject->setString(
-          "rawHeadersText",
-          response.resourceLoadInfo()->rawResponseHeadersText);
+          "headersText", response.resourceLoadInfo()->responseHeadersText);
 
     responseObject->setObject(
         "requestHeaders",
         buildObjectForHeaders(response.resourceLoadInfo()->requestHeaders));
-    if (!response.resourceLoadInfo()->rawRequestHeadersText.isEmpty())
+    if (!response.resourceLoadInfo()->requestHeadersText.isEmpty())
       responseObject->setString(
-          "rawRequestHeadersText",
-          response.resourceLoadInfo()->rawRequestHeadersText);
+          "requestHeadersText",
+          response.resourceLoadInfo()->requestHeadersText);
   } else
     responseObject->setObject(
         "headers", buildObjectForHeaders(response.httpHeaderFields()));
