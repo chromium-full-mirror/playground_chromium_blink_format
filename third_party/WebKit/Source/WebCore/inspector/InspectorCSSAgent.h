@@ -80,12 +80,10 @@ class InspectorCSSAgent : public InspectorDOMAgent::DOMListener {
                      RefPtr<InspectorObject>* result);
   void getStyleSheetText(ErrorString*,
                          const String& styleSheetId,
-                         String* url,
                          String* result);
   void setStyleSheetText(ErrorString*,
                          const String& styleSheetId,
-                         const String& text,
-                         bool* success);
+                         const String& text);
   void setPropertyText(ErrorString*,
                        const RefPtr<InspectorObject>& styleId,
                        int propertyIndex,
@@ -124,7 +122,7 @@ class InspectorCSSAgent : public InspectorDOMAgent::DOMListener {
 
   InspectorStyleSheet* bindStyleSheet(CSSStyleSheet*);
   InspectorStyleSheet* viaInspectorStyleSheet(Document*, bool createIfAbsent);
-  InspectorStyleSheet* styleSheetForId(ErrorString*, const String&);
+  InspectorStyleSheet* assertStyleSheetForId(ErrorString*, const String&);
   String detectOrigin(CSSStyleSheet* pageStyleSheet, Document* ownerDocument);
 
   PassRefPtr<InspectorArray> buildArrayForRuleList(CSSRuleList* ruleList);

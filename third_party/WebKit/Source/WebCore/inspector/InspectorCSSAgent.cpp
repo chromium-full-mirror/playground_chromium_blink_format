@@ -319,7 +319,7 @@ void InspectorCSSAgent::getStyleSheet(
     const String& styleSheetId,
     RefPtr<InspectorObject>* styleSheetObject) {
   InspectorStyleSheet* inspectorStyleSheet =
-      styleSheetForId(errorString, styleSheetId);
+      assertStyleSheetForId(errorString, styleSheetId);
   if (!inspectorStyleSheet)
     return;
 
@@ -328,30 +328,27 @@ void InspectorCSSAgent::getStyleSheet(
 
 void InspectorCSSAgent::getStyleSheetText(ErrorString* errorString,
                                           const String& styleSheetId,
-                                          String* url,
                                           String* result) {
   InspectorStyleSheet* inspectorStyleSheet =
-      styleSheetForId(errorString, styleSheetId);
+      assertStyleSheetForId(errorString, styleSheetId);
   if (!inspectorStyleSheet)
     return;
-  *url = inspectorStyleSheet->finalURL();
+
   inspectorStyleSheet->text(result);
 }
 
 void InspectorCSSAgent::setStyleSheetText(ErrorString* errorString,
                                           const String& styleSheetId,
-                                          const String& text,
-                                          bool* success) {
+                                          const String& text) {
   InspectorStyleSheet* inspectorStyleSheet =
-      styleSheetForId(errorString, styleSheetId);
-  if (!inspectorStyleSheet) {
-    *success = false;
+      assertStyleSheetForId(errorString, styleSheetId);
+  if (!inspectorStyleSheet)
     return;
-  }
 
-  *success = inspectorStyleSheet->setText(text);
-  if (*success)
+  if (inspectorStyleSheet->setText(text))
     inspectorStyleSheet->reparseStyleSheet(text);
+  else
+    *errorString = "Internal error setting style sheet text.";
 }
 
 void InspectorCSSAgent::setPropertyText(
@@ -365,7 +362,7 @@ void InspectorCSSAgent::setPropertyText(
   ASSERT(!compoundId.isEmpty());
 
   InspectorStyleSheet* inspectorStyleSheet =
-      styleSheetForId(errorString, compoundId.styleSheetId());
+      assertStyleSheetForId(errorString, compoundId.styleSheetId());
   if (!inspectorStyleSheet)
     return;
 
@@ -386,7 +383,7 @@ void InspectorCSSAgent::toggleProperty(
   ASSERT(!compoundId.isEmpty());
 
   InspectorStyleSheet* inspectorStyleSheet =
-      styleSheetForId(errorString, compoundId.styleSheetId());
+      assertStyleSheetForId(errorString, compoundId.styleSheetId());
   if (!inspectorStyleSheet)
     return;
 
@@ -406,7 +403,7 @@ void InspectorCSSAgent::setRuleSelector(
   ASSERT(!compoundId.isEmpty());
 
   InspectorStyleSheet* inspectorStyleSheet =
-      styleSheetForId(errorString, compoundId.styleSheetId());
+      assertStyleSheetForId(errorString, compoundId.styleSheetId());
   if (!inspectorStyleSheet)
     return;
 
@@ -551,7 +548,7 @@ InspectorStyleSheet* InspectorCSSAgent::viaInspectorStyleSheet(
   return inspectorStyleSheet.get();
 }
 
-InspectorStyleSheet* InspectorCSSAgent::styleSheetForId(
+InspectorStyleSheet* InspectorCSSAgent::assertStyleSheetForId(
     ErrorString* errorString,
     const String& styleSheetId) {
   IdToInspectorStyleSheet::iterator it =
