@@ -31,6 +31,7 @@
 #include "FindIndicator.h"
 #include "Logging.h"
 #include "NativeWebKeyboardEvent.h"
+#include "NativeWebMouseEvent.h"
 #include "Region.h"
 #include "RunLoop.h"
 #include "WKAPICast.h"
@@ -460,7 +461,7 @@ LRESULT WebView::onMouseEvent(HWND hWnd,
                               WPARAM wParam,
                               LPARAM lParam,
                               bool& handled) {
-  WebMouseEvent mouseEvent = WebEventFactory::createWebMouseEvent(
+  NativeWebMouseEvent mouseEvent = NativeWebMouseEvent(
       hWnd, message, wParam, lParam, m_wasActivatedByMouseEvent);
   setWasActivatedByMouseEvent(false);
 
