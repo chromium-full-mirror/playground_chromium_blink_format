@@ -92,7 +92,7 @@ short JSNodeFilterCondition::acceptNode(JSC::ExecState* exec,
 }
 
 bool JSNodeFilterCondition::WeakOwner::isReachableFromOpaqueRoots(
-    JSC::Handle<Unknown>,
+    JSC::Handle<JSC::Unknown>,
     void* context,
     MarkStack& markStack) {
   return markStack.containsOpaqueRoot(context);
