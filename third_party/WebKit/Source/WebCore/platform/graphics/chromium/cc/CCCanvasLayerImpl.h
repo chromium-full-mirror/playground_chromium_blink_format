@@ -42,7 +42,7 @@ class CCCanvasLayerImpl : public CCLayerImpl {
   typedef ProgramBinding<VertexShaderPosTex, FragmentShaderRGBATexFlipAlpha>
       Program;
 
-  virtual void draw();
+  virtual void draw(const IntRect&);
 
   virtual void dumpLayerProperties(TextStream&, int indent) const;
 

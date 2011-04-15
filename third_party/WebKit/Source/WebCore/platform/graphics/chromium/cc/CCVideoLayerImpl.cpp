@@ -67,7 +67,7 @@ void CCVideoLayerImpl::setTexture(size_t i,
   m_textures[i] = texture;
 }
 
-void CCVideoLayerImpl::draw() {
+void CCVideoLayerImpl::draw(const IntRect&) {
   if (m_skipsDraw)
     return;
 
