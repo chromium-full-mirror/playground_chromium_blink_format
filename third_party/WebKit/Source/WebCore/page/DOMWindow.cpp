@@ -733,7 +733,8 @@ void DOMWindow::requestFileSystem(
   AsyncFileSystem::Type fileSystemType =
       static_cast<AsyncFileSystem::Type>(type);
   if (fileSystemType != AsyncFileSystem::Temporary &&
-      fileSystemType != AsyncFileSystem::Persistent) {
+      fileSystemType != AsyncFileSystem::Persistent &&
+      fileSystemType != AsyncFileSystem::External) {
     DOMFileSystem::scheduleCallback(
         document, errorCallback,
         FileError::create(FileError::INVALID_MODIFICATION_ERR));
@@ -783,6 +784,9 @@ COMPILE_ASSERT(static_cast<int>(DOMWindow::TEMPORARY) ==
                enum_mismatch);
 COMPILE_ASSERT(static_cast<int>(DOMWindow::PERSISTENT) ==
                    static_cast<int>(AsyncFileSystem::Persistent),
+               enum_mismatch);
+COMPILE_ASSERT(static_cast<int>(DOMWindow::EXTERNAL) ==
+                   static_cast<int>(AsyncFileSystem::External),
                enum_mismatch);
 
 #endif

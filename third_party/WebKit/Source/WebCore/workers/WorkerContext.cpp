@@ -377,7 +377,8 @@ void WorkerContext::requestFileSystem(
   AsyncFileSystem::Type fileSystemType =
       static_cast<AsyncFileSystem::Type>(type);
   if (fileSystemType != AsyncFileSystem::Temporary &&
-      fileSystemType != AsyncFileSystem::Persistent) {
+      fileSystemType != AsyncFileSystem::Persistent &&
+      fileSystemType != AsyncFileSystem::External) {
     DOMFileSystem::scheduleCallback(
         this, errorCallback,
         FileError::create(FileError::INVALID_MODIFICATION_ERR));
@@ -403,7 +404,8 @@ PassRefPtr<DOMFileSystemSync> WorkerContext::requestFileSystemSync(
   AsyncFileSystem::Type fileSystemType =
       static_cast<AsyncFileSystem::Type>(type);
   if (fileSystemType != AsyncFileSystem::Temporary &&
-      fileSystemType != AsyncFileSystem::Persistent) {
+      fileSystemType != AsyncFileSystem::Persistent &&
+      fileSystemType != AsyncFileSystem::External) {
     ec = FileException::INVALID_MODIFICATION_ERR;
     return 0;
   }
@@ -486,6 +488,9 @@ COMPILE_ASSERT(static_cast<int>(WorkerContext::TEMPORARY) ==
                enum_mismatch);
 COMPILE_ASSERT(static_cast<int>(WorkerContext::PERSISTENT) ==
                    static_cast<int>(AsyncFileSystem::Persistent),
+               enum_mismatch);
+COMPILE_ASSERT(static_cast<int>(WorkerContext::EXTERNAL) ==
+                   static_cast<int>(AsyncFileSystem::External),
                enum_mismatch);
 #endif
 

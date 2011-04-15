@@ -449,6 +449,7 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
   enum FileSystemType {
     TEMPORARY,
     PERSISTENT,
+    EXTERNAL,
   };
   void requestFileSystem(int type,
                          long long size,

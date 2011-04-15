@@ -151,6 +151,7 @@ class WorkerContext : public RefCounted<WorkerContext>,
   enum FileSystemType {
     TEMPORARY,
     PERSISTENT,
+    EXTERNAL,
   };
   void requestFileSystem(int type,
                          long long size,
