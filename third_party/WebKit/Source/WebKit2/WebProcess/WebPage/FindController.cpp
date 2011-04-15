@@ -137,7 +137,7 @@ void FindController::findString(const String& string,
   if (!shouldShowOverlay) {
     if (m_findPageOverlay) {
       // Get rid of the overlay.
-      m_webPage->uninstallPageOverlay(m_findPageOverlay);
+      m_webPage->uninstallPageOverlay(m_findPageOverlay, false);
     }
 
     ASSERT(!m_findPageOverlay);
@@ -156,7 +156,7 @@ void FindController::findString(const String& string,
 
 void FindController::hideFindUI() {
   if (m_findPageOverlay)
-    m_webPage->uninstallPageOverlay(m_findPageOverlay);
+    m_webPage->uninstallPageOverlay(m_findPageOverlay, true);
 
   hideFindIndicator();
 }
