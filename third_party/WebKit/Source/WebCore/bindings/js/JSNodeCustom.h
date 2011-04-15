@@ -61,6 +61,15 @@ inline JSC::JSValue toJS(JSC::ExecState* exec,
 
   return createWrapper(exec, globalObject, node);
 }
+
+static inline Node* root(Node* node) {
+  if (node->inDocument())
+    return node->document();
+
+  while (node->parentNode())
+    node = node->parentNode();
+  return node;
+}
 }
 
 #endif  // JSDOMNodeCustom_h

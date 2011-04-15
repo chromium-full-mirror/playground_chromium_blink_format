@@ -129,16 +129,12 @@ JSNode* getCachedDOMNodeWrapper(JSC::ExecState*, Document*, Node*);
 void cacheDOMNodeWrapper(JSC::ExecState*, Document*, Node*, JSNode* wrapper);
 void updateDOMNodeDocument(Node*, Document* oldDocument, Document* newDocument);
 
-void markDOMNodesForDocument(JSC::MarkStack&, Document*);
 void markActiveObjectsForContext(JSC::MarkStack&,
                                  JSC::JSGlobalData&,
                                  ScriptExecutionContext*);
 void markDOMObjectWrapper(JSC::MarkStack&,
                           JSC::JSGlobalData& globalData,
                           void* object);
-void markDOMNodeWrapper(JSC::MarkStack& markStack,
-                        Document* document,
-                        Node* node);
 bool hasCachedDOMObjectWrapperUnchecked(JSC::JSGlobalData*, void* objectHandle);
 bool hasCachedDOMNodeWrapperUnchecked(Document*, Node*);
 
