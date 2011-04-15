@@ -151,6 +151,10 @@ class InspectorInstrumentation {
                                          unsigned long identifier,
                                          DocumentLoader*,
                                          const ResourceResponse&);
+  static void continueAfterXFrameOptionsDenied(Frame*,
+                                               DocumentLoader*,
+                                               unsigned long identifier,
+                                               const ResourceResponse&);
   static void continueWithPolicyDownload(Frame*,
                                          DocumentLoader*,
                                          unsigned long identifier,
@@ -387,6 +391,10 @@ class InspectorInstrumentation {
       DocumentLoader*,
       unsigned long identifier,
       const ResourceResponse&);
+  static void continueAfterXFrameOptionsDeniedImpl(Frame*,
+                                                   DocumentLoader*,
+                                                   unsigned long identifier,
+                                                   const ResourceResponse&);
   static void continueWithPolicyDownloadImpl(Frame*,
                                              DocumentLoader*,
                                              unsigned long identifier,
@@ -957,6 +965,18 @@ inline void InspectorInstrumentation::didReceiveResourceResponse(
   // Call this unconditionally so that we're able to log to console with no
   // front-end attached.
   didReceiveResourceResponseImpl(cookie, identifier, loader, response);
+#endif
+}
+
+inline void InspectorInstrumentation::continueAfterXFrameOptionsDenied(
+    Frame* frame,
+    DocumentLoader* loader,
+    unsigned long identifier,
+    const ResourceResponse& r) {
+#if ENABLE(INSPECTOR)
+  if (inspectorAgentWithFrontendForFrame(frame))
+    InspectorInstrumentation::continueAfterXFrameOptionsDeniedImpl(
+        frame, loader, identifier, r);
 #endif
 }
 

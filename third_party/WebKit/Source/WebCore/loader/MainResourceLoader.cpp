@@ -399,6 +399,9 @@ void MainResourceLoader::didReceiveResponse(const ResourceResponse& r) {
     String content = it->second;
     if (m_frame->loader()->shouldInterruptLoadForXFrameOptions(content,
                                                                r.url())) {
+      InspectorInstrumentation::continueAfterXFrameOptionsDenied(
+          m_frame.get(), documentLoader(), identifier(), r);
+
       cancel();
       return;
     }
