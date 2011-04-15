@@ -126,6 +126,7 @@ class SpeculativeJIT : public JITCodeGenerator {
 
  private:
   bool compile(Node&);
+  bool compile(BasicBlock&);
 
   // Add a speculation check without additional recovery.
   void speculationCheck(MacroAssembler::Jump jumpToFail) {
