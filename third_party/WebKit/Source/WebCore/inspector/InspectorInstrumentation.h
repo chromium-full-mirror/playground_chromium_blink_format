@@ -893,7 +893,7 @@ inline void InspectorInstrumentation::willSendRequest(
     ResourceRequest& request,
     const ResourceResponse& redirectResponse) {
 #if ENABLE(INSPECTOR)
-  if (InspectorAgent* ic = inspectorAgentWithFrontendForFrame(frame))
+  if (InspectorAgent* ic = inspectorAgentForFrame(frame))
     willSendRequestImpl(ic, identifier, loader, request, redirectResponse);
 #endif
 }
@@ -941,8 +941,7 @@ InspectorInstrumentation::willReceiveResourceResponse(
     unsigned long identifier,
     const ResourceResponse& response) {
 #if ENABLE(INSPECTOR)
-  if (InspectorAgent* inspectorAgent =
-          inspectorAgentWithFrontendForFrame(frame))
+  if (InspectorAgent* inspectorAgent = inspectorAgentForFrame(frame))
     return willReceiveResourceResponseImpl(inspectorAgent, identifier,
                                            response);
 #endif
@@ -991,8 +990,7 @@ inline void InspectorInstrumentation::didReceiveContentLength(
     int dataLength,
     int lengthReceived) {
 #if ENABLE(INSPECTOR)
-  if (InspectorAgent* inspectorAgent =
-          inspectorAgentWithFrontendForFrame(frame))
+  if (InspectorAgent* inspectorAgent = inspectorAgentForFrame(frame))
     didReceiveContentLengthImpl(inspectorAgent, identifier, dataLength,
                                 lengthReceived);
 #endif
@@ -1002,8 +1000,7 @@ inline void InspectorInstrumentation::didFinishLoading(Frame* frame,
                                                        unsigned long identifier,
                                                        double finishTime) {
 #if ENABLE(INSPECTOR)
-  if (InspectorAgent* inspectorAgent =
-          inspectorAgentWithFrontendForFrame(frame))
+  if (InspectorAgent* inspectorAgent = inspectorAgentForFrame(frame))
     didFinishLoadingImpl(inspectorAgent, identifier, finishTime);
 #endif
 }
@@ -1046,8 +1043,7 @@ inline void InspectorInstrumentation::domContentLoadedEventFired(
     Frame* frame,
     const KURL& url) {
 #if ENABLE(INSPECTOR)
-  if (InspectorAgent* inspectorAgent =
-          inspectorAgentWithFrontendForFrame(frame))
+  if (InspectorAgent* inspectorAgent = inspectorAgentForFrame(frame))
     domContentLoadedEventFiredImpl(inspectorAgent, frame, url);
 #endif
 }
@@ -1055,16 +1051,14 @@ inline void InspectorInstrumentation::domContentLoadedEventFired(
 inline void InspectorInstrumentation::loadEventFired(Frame* frame,
                                                      const KURL& url) {
 #if ENABLE(INSPECTOR)
-  if (InspectorAgent* inspectorAgent =
-          inspectorAgentWithFrontendForFrame(frame))
+  if (InspectorAgent* inspectorAgent = inspectorAgentForFrame(frame))
     loadEventFiredImpl(inspectorAgent, frame, url);
 #endif
 }
 
 inline void InspectorInstrumentation::frameDetachedFromParent(Frame* frame) {
 #if ENABLE(INSPECTOR)
-  if (InspectorAgent* inspectorAgent =
-          inspectorAgentWithFrontendForFrame(frame))
+  if (InspectorAgent* inspectorAgent = inspectorAgentForFrame(frame))
     frameDetachedFromParentImpl(inspectorAgent, frame);
 #endif
 }
@@ -1146,8 +1140,7 @@ inline void InspectorInstrumentation::didCreateWebSocket(
     const KURL& requestURL,
     const KURL& documentURL) {
 #if ENABLE(INSPECTOR)
-  if (InspectorAgent* inspectorAgent =
-          inspectorAgentWithFrontendForContext(context))
+  if (InspectorAgent* inspectorAgent = inspectorAgentForContext(context))
     didCreateWebSocketImpl(inspectorAgent, identifier, requestURL, documentURL);
 #endif
 }
@@ -1157,8 +1150,7 @@ inline void InspectorInstrumentation::willSendWebSocketHandshakeRequest(
     unsigned long identifier,
     const WebSocketHandshakeRequest& request) {
 #if ENABLE(INSPECTOR)
-  if (InspectorAgent* inspectorAgent =
-          inspectorAgentWithFrontendForContext(context))
+  if (InspectorAgent* inspectorAgent = inspectorAgentForContext(context))
     willSendWebSocketHandshakeRequestImpl(inspectorAgent, identifier, request);
 #endif
 }
@@ -1168,8 +1160,7 @@ inline void InspectorInstrumentation::didReceiveWebSocketHandshakeResponse(
     unsigned long identifier,
     const WebSocketHandshakeResponse& response) {
 #if ENABLE(INSPECTOR)
-  if (InspectorAgent* inspectorAgent =
-          inspectorAgentWithFrontendForContext(context))
+  if (InspectorAgent* inspectorAgent = inspectorAgentForContext(context))
     didReceiveWebSocketHandshakeResponseImpl(inspectorAgent, identifier,
                                              response);
 #endif
@@ -1179,8 +1170,7 @@ inline void InspectorInstrumentation::didCloseWebSocket(
     ScriptExecutionContext* context,
     unsigned long identifier) {
 #if ENABLE(INSPECTOR)
-  if (InspectorAgent* inspectorAgent =
-          inspectorAgentWithFrontendForContext(context))
+  if (InspectorAgent* inspectorAgent = inspectorAgentForContext(context))
     didCloseWebSocketImpl(inspectorAgent, identifier);
 #endif
 }
