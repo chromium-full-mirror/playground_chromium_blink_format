@@ -1298,7 +1298,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
   RoundedIntRect getRoundedBorderFor(const IntRect&) const;
   RoundedIntRect getRoundedInnerBorderWithBorderWidths(
-      const IntRect&,
+      const IntRect& outerRect,
+      const IntRect& innerRect,
       unsigned short topWidth,
       unsigned short bottomWidth,
       unsigned short leftWidth,

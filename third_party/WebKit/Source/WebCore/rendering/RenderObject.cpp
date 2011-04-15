@@ -1052,8 +1052,8 @@ void RenderObject::drawBoxSideFromPath(GraphicsContext* graphicsContext,
           borderRect, innerBorderTopWidth, innerBorderBottomWidth,
           innerBorderLeftWidth, innerBorderRightWidth);
       RoundedIntRect innerClip = style->getRoundedInnerBorderWithBorderWidths(
-          innerBorderInnerRect, innerBorderTopWidth, innerBorderBottomWidth,
-          innerBorderLeftWidth, innerBorderRightWidth);
+          borderRect, innerBorderInnerRect, innerBorderTopWidth,
+          innerBorderBottomWidth, innerBorderLeftWidth, innerBorderRightWidth);
       graphicsContext->addRoundedRectClip(innerClip);
       drawBoxSideFromPath(graphicsContext, borderRect, borderPath, thickness,
                           drawThickness, s, style, color, SOLID);
@@ -1065,8 +1065,8 @@ void RenderObject::drawBoxSideFromPath(GraphicsContext* graphicsContext,
           borderRect, outerBorderTopWidth, outerBorderBottomWidth,
           outerBorderLeftWidth, outerBorderRightWidth);
       RoundedIntRect outerClip = style->getRoundedInnerBorderWithBorderWidths(
-          outerBorderInnerRect, outerBorderTopWidth, outerBorderBottomWidth,
-          outerBorderLeftWidth, outerBorderRightWidth);
+          borderRect, outerBorderInnerRect, outerBorderTopWidth,
+          outerBorderBottomWidth, outerBorderLeftWidth, outerBorderRightWidth);
       graphicsContext->clipOutRoundedRect(outerClip);
       drawBoxSideFromPath(graphicsContext, borderRect, borderPath, thickness,
                           drawThickness, s, style, color, SOLID);
@@ -1098,7 +1098,7 @@ void RenderObject::drawBoxSideFromPath(GraphicsContext* graphicsContext,
       // Paint inner only
       graphicsContext->save();
       RoundedIntRect clipRect = style->getRoundedInnerBorderWithBorderWidths(
-          halfBorderRect, style->borderLeftWidth() / 2,
+          borderRect, halfBorderRect, style->borderLeftWidth() / 2,
           style->borderBottomWidth() / 2, style->borderLeftWidth() / 2,
           style->borderRightWidth() / 2);
       graphicsContext->addRoundedRectClip(clipRect);
