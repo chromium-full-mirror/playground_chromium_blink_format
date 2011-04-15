@@ -206,10 +206,12 @@ class QueueLocker {
 QNetworkReplyWrapper::QNetworkReplyWrapper(QNetworkReplyHandlerCallQueue* queue,
                                            QNetworkReply* reply,
                                            QObject* parent)
-    : QObject(parent), m_reply(reply), m_queue(queue) {
+    : QObject(parent),
+      m_reply(reply),
+      m_queue(queue),
+      m_responseContainsData(false) {
   Q_ASSERT(m_reply);
 
-  connect(m_reply, SIGNAL(metaDataChanged()), this, SLOT(receiveMetaData()));
   connect(m_reply, SIGNAL(readyRead()), this, SLOT(receiveMetaData()));
   connect(m_reply, SIGNAL(finished()), this, SLOT(receiveMetaData()));
 }
@@ -259,8 +261,10 @@ void QNetworkReplyWrapper::receiveMetaData() {
 
   m_queue->push(&QNetworkReplyHandler::sendResponseIfNeeded);
 
-  if (m_reply->bytesAvailable())
+  if (m_reply->bytesAvailable()) {
+    m_responseContainsData = true;
     m_queue->push(&QNetworkReplyHandler::forwardData);
+  }
 
   if (m_reply->isFinished()) {
     m_queue->push(&QNetworkReplyHandler::finish);
@@ -273,6 +277,8 @@ void QNetworkReplyWrapper::receiveMetaData() {
 }
 
 void QNetworkReplyWrapper::didReceiveReadyRead() {
+  if (m_reply->bytesAvailable())
+    m_responseContainsData = true;
   m_queue->push(&QNetworkReplyHandler::forwardData);
 }
 
@@ -312,8 +318,6 @@ QNetworkReplyHandler::QNetworkReplyHandler(ResourceHandle* handle,
       m_loadType(loadType),
       m_redirectionTries(gMaxRedirections),
       m_queue(this, deferred) {
-  resetState();
-
   const ResourceRequest& r = m_resourceHandle->firstRequest();
 
   if (r.httpMethod() == "GET")
@@ -339,16 +343,6 @@ QNetworkReplyHandler::QNetworkReplyHandler(ResourceHandle* handle,
   m_queue.push(&QNetworkReplyHandler::start);
 }
 
-void QNetworkReplyHandler::resetState() {
-  m_redirected = false;
-  m_responseContainsData = false;
-
-  if (m_replyWrapper) {
-    delete m_replyWrapper;
-    m_replyWrapper = 0;
-  }
-}
-
 void QNetworkReplyHandler::abort() {
   m_resourceHandle = 0;
   if (QNetworkReply* reply = release()) {
@@ -363,7 +357,6 @@ QNetworkReply* QNetworkReplyHandler::release() {
     return 0;
 
   QNetworkReply* reply = m_replyWrapper->release();
-  delete m_replyWrapper;
   m_replyWrapper = 0;
   return reply;
 }
@@ -386,19 +379,19 @@ void QNetworkReplyHandler::finish() {
 
   ResourceHandleClient* client = m_resourceHandle->client();
   if (!client) {
-    delete m_replyWrapper;
     m_replyWrapper = 0;
     return;
   }
 
-  if (m_redirected) {
-    resetState();
+  if (m_replyWrapper->wasRedirected()) {
+    m_replyWrapper = 0;
     m_queue.push(&QNetworkReplyHandler::start);
     return;
   }
 
   if (!m_replyWrapper->reply()->error() ||
-      shouldIgnoreHttpError(m_replyWrapper->reply(), m_responseContainsData))
+      shouldIgnoreHttpError(m_replyWrapper->reply(),
+                            m_replyWrapper->responseContainsData()))
     client->didFinishLoading(m_resourceHandle, 0);
   else {
     QUrl url = m_replyWrapper->reply()->url();
@@ -422,17 +415,16 @@ void QNetworkReplyHandler::finish() {
     }
   }
 
-  if (m_replyWrapper) {
-    delete m_replyWrapper;
-    m_replyWrapper = 0;
-  }
+  m_replyWrapper = 0;
 }
 
 void QNetworkReplyHandler::sendResponseIfNeeded() {
   ASSERT(m_replyWrapper && m_replyWrapper->reply() && !wasAborted());
 
   if (m_replyWrapper->reply()->error() &&
-      !shouldIgnoreHttpError(m_replyWrapper->reply(), m_responseContainsData))
+      m_replyWrapper->reply()
+          ->attribute(QNetworkRequest::HttpStatusCodeAttribute)
+          .isNull())
     return;
 
   ResourceHandleClient* client = m_resourceHandle->client();
@@ -521,9 +513,9 @@ void QNetworkReplyHandler::redirect(ResourceResponse& response,
         newUrl.host(), 400 /*bad request*/, newUrl.toString(),
         QCoreApplication::translate("QWebPage", "Redirection limit reached"));
     client->didFail(m_resourceHandle, error);
+    m_replyWrapper = 0;
     return;
   }
-  m_redirected = true;
 
   //  Status Code 301 (Moved Permanently), 302 (Moved Temporarily), 303 (See
   //  Other):
@@ -557,12 +549,8 @@ void QNetworkReplyHandler::redirect(ResourceResponse& response,
 }
 
 void QNetworkReplyHandler::forwardData() {
-  ASSERT(m_replyWrapper && m_replyWrapper->reply() && !wasAborted());
-
-  ASSERT(!m_redirected);
-
-  if (m_replyWrapper->reply()->bytesAvailable())
-    m_responseContainsData = true;
+  ASSERT(m_replyWrapper && m_replyWrapper->reply() && !wasAborted() &&
+         !m_replyWrapper->wasRedirected());
 
   QByteArray data =
       m_replyWrapper->reply()->read(m_replyWrapper->reply()->bytesAvailable());
@@ -663,7 +651,7 @@ void QNetworkReplyHandler::start() {
   if (!reply)
     return;
 
-  m_replyWrapper = new QNetworkReplyWrapper(&m_queue, reply, this);
+  m_replyWrapper = new QNetworkReplyWrapper(&m_queue, reply);
 
   if (m_loadType == SynchronousLoad && m_replyWrapper->reply()->isFinished()) {
     m_replyWrapper->synchronousLoad();
