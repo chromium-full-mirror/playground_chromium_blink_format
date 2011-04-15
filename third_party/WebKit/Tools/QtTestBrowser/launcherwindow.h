@@ -109,7 +109,15 @@ class WindowOptions {
         useTestFonts(false)
 #endif
         ,
-        printLoadedUrls(false) {
+        printLoadedUrls(false)
+#if defined(Q_OS_SYMBIAN)
+        ,
+        startMaximized(true)
+#else
+        ,
+        startMaximized(false)
+#endif
+  {
   }
 
   bool useGraphicsView;
@@ -134,6 +142,7 @@ class WindowOptions {
   bool printLoadedUrls;
   QUrl inspectorUrl;
   quint16 remoteInspectorPort;
+  bool startMaximized;
 };
 
 class LauncherWindow : public MainWindow {
