@@ -26,7 +26,7 @@
 #ifndef JSObjectWithGlobalObject_h
 #define JSObjectWithGlobalObject_h
 
-#include "JSObject.h"
+#include "JSGlobalObject.h"
 
 namespace JSC {
 
@@ -41,7 +41,9 @@ class JSObjectWithGlobalObject : public JSNonFinalObject {
                              AnonymousSlotCount, &s_info);
   }
 
-  JSGlobalObject* globalObject() const;
+  JSGlobalObject* globalObject() const {
+    return asGlobalObject((getAnonymousValue(GlobalObjectSlot).asCell()));
+  }
 
  protected:
   JSObjectWithGlobalObject(JSGlobalObject*, NonNullPassRefPtr<Structure>);

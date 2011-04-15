@@ -43,8 +43,4 @@ JSObjectWithGlobalObject::JSObjectWithGlobalObject(
                       globalObject);
 }
 
-JSGlobalObject* JSObjectWithGlobalObject::globalObject() const {
-  return asGlobalObject((getAnonymousValue(GlobalObjectSlot).asCell()));
-}
-
 }  // namespace JSC
