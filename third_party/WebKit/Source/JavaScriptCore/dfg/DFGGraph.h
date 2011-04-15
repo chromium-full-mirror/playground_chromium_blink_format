@@ -58,6 +58,7 @@ class Graph : public Vector<Node, 64> {
   // CodeBlock is optional, but may allow additional information to be dumped
   // (e.g. Identifier names).
   void dump(CodeBlock* = 0);
+  void dump(NodeIndex, CodeBlock* = 0);
 #endif
 
  private:

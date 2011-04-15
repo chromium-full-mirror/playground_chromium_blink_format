@@ -48,10 +48,6 @@ void JITCompiler::fillNumericToDouble(NodeIndex nodeIndex,
   Node& node = graph()[nodeIndex];
   MacroAssembler::RegisterID tempReg = gprToRegisterID(temporary);
 
-  // Arguments can't be know to be double, would need to have been a
-  // ValueToNumber node in the way!
-  ASSERT(!node.isArgument());
-
   if (node.isConstant()) {
     ASSERT(node.op == DoubleConstant);
     move(MacroAssembler::ImmPtr(reinterpret_cast<void*>(
@@ -77,10 +73,6 @@ void JITCompiler::fillNumericToDouble(NodeIndex nodeIndex,
 void JITCompiler::fillInt32ToInteger(NodeIndex nodeIndex, GPRReg gpr) {
   Node& node = graph()[nodeIndex];
 
-  // Arguments can't be know to be int32, would need to have been a ValueToInt32
-  // node in the way!
-  ASSERT(!node.isArgument());
-
   if (node.isConstant()) {
     ASSERT(node.op == Int32Constant);
     move(MacroAssembler::Imm32(valueOfInt32Constant(nodeIndex)),
@@ -99,11 +91,6 @@ void JITCompiler::fillInt32ToInteger(NodeIndex nodeIndex, GPRReg gpr) {
 // non-speculative.
 void JITCompiler::fillToJS(NodeIndex nodeIndex, GPRReg gpr) {
   Node& node = graph()[nodeIndex];
-
-  if (node.isArgument()) {
-    loadPtr(addressForArgument(node.argumentNumber()), gprToRegisterID(gpr));
-    return;
-  }
 
   if (node.isConstant()) {
     if (isInt32Constant(nodeIndex)) {
