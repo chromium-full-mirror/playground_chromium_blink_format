@@ -530,6 +530,28 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                    new ApplyPropertyColorBase(&RenderStyle::borderTopColor,
                                               &RenderStyle::color,
                                               &RenderStyle::setBorderTopColor));
+
+  setPropertyValue(
+      CSSPropertyBorderTopStyle,
+      new ApplyPropertyDefault<EBorderStyle>(&RenderStyle::borderTopStyle,
+                                             &RenderStyle::setBorderTopStyle,
+                                             &RenderStyle::initialBorderStyle));
+  setPropertyValue(
+      CSSPropertyBorderRightStyle,
+      new ApplyPropertyDefault<EBorderStyle>(&RenderStyle::borderRightStyle,
+                                             &RenderStyle::setBorderRightStyle,
+                                             &RenderStyle::initialBorderStyle));
+  setPropertyValue(
+      CSSPropertyBorderBottomStyle,
+      new ApplyPropertyDefault<EBorderStyle>(&RenderStyle::borderBottomStyle,
+                                             &RenderStyle::setBorderBottomStyle,
+                                             &RenderStyle::initialBorderStyle));
+  setPropertyValue(
+      CSSPropertyBorderLeftStyle,
+      new ApplyPropertyDefault<EBorderStyle>(&RenderStyle::borderLeftStyle,
+                                             &RenderStyle::setBorderLeftStyle,
+                                             &RenderStyle::initialBorderStyle));
+
   setPropertyValue(CSSPropertyOutlineColor,
                    new ApplyPropertyColorBase(&RenderStyle::outlineColor,
                                               &RenderStyle::color,
