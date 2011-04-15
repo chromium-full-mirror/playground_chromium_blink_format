@@ -41,7 +41,8 @@ JSValue toJS(ExecState* exec,
   if (!styleSheet)
     return jsNull();
 
-  DOMObject* wrapper = getCachedDOMObjectWrapper(exec, styleSheet);
+  DOMObject* wrapper =
+      getCachedDOMObjectWrapper(currentWorld(exec), styleSheet);
   if (wrapper)
     return wrapper;
 

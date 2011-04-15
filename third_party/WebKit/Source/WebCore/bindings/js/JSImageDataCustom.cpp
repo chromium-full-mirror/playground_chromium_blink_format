@@ -42,7 +42,7 @@ JSValue toJS(ExecState* exec,
   if (!imageData)
     return jsNull();
 
-  DOMObject* wrapper = getCachedDOMObjectWrapper(exec, imageData);
+  DOMObject* wrapper = getCachedDOMObjectWrapper(currentWorld(exec), imageData);
   if (wrapper)
     return wrapper;
 

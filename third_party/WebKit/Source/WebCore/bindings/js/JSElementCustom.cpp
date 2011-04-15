@@ -72,7 +72,7 @@ JSValue toJSNewlyCreated(ExecState* exec,
   if (!element)
     return jsNull();
 
-  ASSERT(!getCachedDOMNodeWrapper(exec, element));
+  ASSERT(!getCachedDOMNodeWrapper(currentWorld(exec), element));
 
   JSNode* wrapper;
   if (element->isHTMLElement())
