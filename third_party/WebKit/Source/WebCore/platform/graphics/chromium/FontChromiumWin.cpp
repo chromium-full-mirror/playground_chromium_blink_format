@@ -165,7 +165,8 @@ void TransparencyAwareFontPainter::initializeForGDI() {
 
   // Set up the DC, using the one from the transparency helper.
   if (m_transparency.platformContext()) {
-    m_hdc = m_transparency.platformContext()->canvas()->beginPlatformPaint();
+    m_hdc =
+        skia::BeginPlatformPaint(m_transparency.platformContext()->canvas());
     SetTextColor(m_hdc, skia::SkColorToCOLORREF(color));
     SetBkMode(m_hdc, TRANSPARENT);
   }
@@ -178,7 +179,7 @@ TransparencyAwareFontPainter::~TransparencyAwareFontPainter() {
   if (m_createdTransparencyLayer)
     m_graphicsContext->endTransparencyLayer();
   m_graphicsContext->restore();
-  m_platformContext->canvas()->endPlatformPaint();
+  skia::EndPlatformPaint(m_platformContext->canvas());
 }
 
 // Specialization for simple GlyphBuffer painting.
@@ -565,7 +566,7 @@ void Font::drawComplexText(GraphicsContext* graphicsContext,
   state.draw(graphicsContext, hdc, lroundf(point.x()),
              lroundf(point.y() - fontMetrics().ascent()), from, to);
 
-  context->canvas()->endPlatformPaint();
+  skia::EndPlatformPaint(context->canvas());
 }
 
 void Font::drawEmphasisMarksForComplexText(GraphicsContext* /* context */,
