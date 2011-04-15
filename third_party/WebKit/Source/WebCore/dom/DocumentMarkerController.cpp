@@ -41,7 +41,7 @@ static IntRect placeholderRectForMarker() {
 
 inline bool DocumentMarkerController::possiblyHasMarkers(
     DocumentMarker::MarkerTypes types) {
-  return m_possiblyExistingMarkerTypes & types;
+  return m_possiblyExistingMarkerTypes.intersects(types);
 }
 
 DocumentMarkerController::DocumentMarkerController()
@@ -99,7 +99,7 @@ void DocumentMarkerController::addMarker(Node* node, DocumentMarker newMarker) {
   if (newMarker.endOffset == newMarker.startOffset)
     return;
 
-  m_possiblyExistingMarkerTypes |= newMarker.type;
+  m_possiblyExistingMarkerTypes.add(newMarker.type);
 
   MarkerMapVectorPair* vectorPair = m_markers.get(node);
 
@@ -168,17 +168,15 @@ void DocumentMarkerController::addMarker(Node* node, DocumentMarker newMarker) {
 // the copies.  The shift is
 // useful if, e.g., the caller has created the dstNode from a non-prefix
 // substring of the srcNode.
-void DocumentMarkerController::copyMarkers(
-    Node* srcNode,
-    unsigned startOffset,
-    int length,
-    Node* dstNode,
-    int delta,
-    DocumentMarker::MarkerType markerType) {
+void DocumentMarkerController::copyMarkers(Node* srcNode,
+                                           unsigned startOffset,
+                                           int length,
+                                           Node* dstNode,
+                                           int delta) {
   if (length <= 0)
     return;
 
-  if (!possiblyHasMarkers(markerType))
+  if (!possiblyHasMarkers(DocumentMarker::AllMarkers()))
     return;
   ASSERT(!m_markers.isEmpty());
 
@@ -199,8 +197,7 @@ void DocumentMarkerController::copyMarkers(
       break;
 
     // skip marker that is before the specified range or is the wrong type
-    if (marker.endOffset < startOffset ||
-        (marker.type != markerType && markerType != DocumentMarker::AllMarkers))
+    if (marker.endOffset < startOffset)
       continue;
 
     // pin the marker to the specified range and apply the shift delta
@@ -252,7 +249,7 @@ void DocumentMarkerController::removeMarkers(
       break;
 
     // skip marker that is wrong type or before target
-    if (marker.endOffset <= startOffset || !(marker.type & markerTypes)) {
+    if (marker.endOffset <= startOffset || !markerTypes.contains(marker.type)) {
       i++;
       continue;
     }
@@ -322,7 +319,7 @@ DocumentMarker* DocumentMarkerController::markerContainingPoint(
       DocumentMarker& marker = markers[markerIndex];
 
       // skip marker that is wrong type
-      if (marker.type != markerType && markerType != DocumentMarker::AllMarkers)
+      if (marker.type != markerType)
         continue;
 
       IntRect& r = rects[markerIndex];
@@ -366,7 +363,7 @@ Vector<DocumentMarker> DocumentMarkerController::markersInRange(
     Vector<DocumentMarker>::const_iterator end = markers.end();
     for (Vector<DocumentMarker>::const_iterator it = markers.begin(); it != end;
          ++it) {
-      if (!(markerType & it->type))
+      if (markerType != it->type)
         continue;
       if (node == startContainer &&
           it->endOffset <= static_cast<unsigned>(range->startOffset()))
@@ -402,7 +399,7 @@ Vector<IntRect> DocumentMarkerController::renderedRectsForMarkers(
       DocumentMarker marker = markers[markerIndex];
 
       // skip marker that is wrong type
-      if (marker.type != markerType && markerType != DocumentMarker::AllMarkers)
+      if (marker.type != markerType)
         continue;
 
       IntRect r = rects[markerIndex];
@@ -444,7 +441,7 @@ void DocumentMarkerController::removeMarkers(
     removeMarkersFromMarkerMapVectorPair(node, vectorPair, markerTypes);
   }
 
-  m_possiblyExistingMarkerTypes &= ~markerTypes;
+  m_possiblyExistingMarkerTypes.remove(markerTypes);
 }
 
 // This function may release node and vectorPair.
@@ -452,7 +449,7 @@ void DocumentMarkerController::removeMarkersFromMarkerMapVectorPair(
     Node* node,
     MarkerMapVectorPair* vectorPair,
     DocumentMarker::MarkerTypes markerTypes) {
-  if (!~(markerTypes & DocumentMarker::AllMarkers)) {
+  if (markerTypes == DocumentMarker::AllMarkers()) {
     delete vectorPair;
     m_markers.remove(node);
     if (RenderObject* renderer = node->renderer())
@@ -466,7 +463,7 @@ void DocumentMarkerController::removeMarkersFromMarkerMapVectorPair(
       DocumentMarker marker = markers[i];
 
       // skip nodes that are not of the specified type
-      if (!(marker.type & markerTypes)) {
+      if (!markerTypes.contains(marker.type)) {
         ++i;
         continue;
       }
@@ -499,8 +496,8 @@ void DocumentMarkerController::removeMarkersFromMarkerMapVectorPair(
 }
 
 void DocumentMarkerController::repaintMarkers(
-    DocumentMarker::MarkerType markerType) {
-  if (!possiblyHasMarkers(markerType))
+    DocumentMarker::MarkerTypes markerTypes) {
+  if (!possiblyHasMarkers(markerTypes))
     return;
   ASSERT(!m_markers.isEmpty());
 
@@ -517,8 +514,7 @@ void DocumentMarkerController::repaintMarkers(
       DocumentMarker marker = markers[i];
 
       // skip nodes that are not of the specified type
-      if (marker.type == markerType ||
-          markerType == DocumentMarker::AllMarkers) {
+      if (markerTypes.contains(marker.type)) {
         nodeNeedsRepaint = true;
         break;
       }
@@ -575,12 +571,10 @@ void DocumentMarkerController::invalidateRenderedRectsForMarkersInRect(
   }
 }
 
-void DocumentMarkerController::shiftMarkers(
-    Node* node,
-    unsigned startOffset,
-    int delta,
-    DocumentMarker::MarkerType markerType) {
-  if (!possiblyHasMarkers(markerType))
+void DocumentMarkerController::shiftMarkers(Node* node,
+                                            unsigned startOffset,
+                                            int delta) {
+  if (!possiblyHasMarkers(DocumentMarker::AllMarkers()))
     return;
   ASSERT(!m_markers.isEmpty());
 
@@ -595,9 +589,7 @@ void DocumentMarkerController::shiftMarkers(
   bool docDirty = false;
   for (size_t i = 0; i != markers.size(); ++i) {
     DocumentMarker& marker = markers[i];
-    if (marker.startOffset >= startOffset &&
-        (markerType == DocumentMarker::AllMarkers ||
-         marker.type == markerType)) {
+    if (marker.startOffset >= startOffset) {
       ASSERT((int)marker.startOffset + delta >= 0);
       marker.startOffset += delta;
       marker.endOffset += delta;
@@ -614,7 +606,7 @@ void DocumentMarkerController::shiftMarkers(
 }
 
 void DocumentMarkerController::setMarkersActive(Range* range, bool active) {
-  if (!possiblyHasMarkers(DocumentMarker::AllMarkers))
+  if (!possiblyHasMarkers(DocumentMarker::AllMarkers()))
     return;
   ASSERT(!m_markers.isEmpty());
 
@@ -684,7 +676,7 @@ bool DocumentMarkerController::hasMarkers(
     Vector<DocumentMarker>::const_iterator end = markers.end();
     for (Vector<DocumentMarker>::const_iterator it = markers.begin(); it != end;
          ++it) {
-      if (!(markerTypes & it->type))
+      if (!markerTypes.contains(it->type))
         continue;
       if (node == startContainer &&
           it->endOffset <= static_cast<unsigned>(range->startOffset()))
@@ -729,7 +721,8 @@ void DocumentMarkerController::clearDescriptionOnMarkersIntersectingRange(
         break;
 
       // skip marker that is wrong type or before target
-      if (marker.endOffset <= startOffset || !(marker.type & markerTypes)) {
+      if (marker.endOffset <= startOffset ||
+          !markerTypes.contains(marker.type)) {
         i++;
         continue;
       }
