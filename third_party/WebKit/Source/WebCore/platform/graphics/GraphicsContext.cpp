@@ -727,7 +727,7 @@ void GraphicsContext::setPlatformStrokePattern(Pattern*) {}
 void GraphicsContext::setPlatformTextDrawingMode(TextDrawingModeFlags mode) {}
 #endif
 
-#if !PLATFORM(QT) && !PLATFORM(CAIRO) && !USE(SKIA) && !PLATFORM(HAIKU) && \
+#if !PLATFORM(QT) && !USE(CAIRO) && !USE(SKIA) && !PLATFORM(HAIKU) && \
     !PLATFORM(OPENVG)
 void GraphicsContext::setPlatformStrokeStyle(StrokeStyle) {}
 #endif

@@ -49,7 +49,7 @@ FontPlatformData::FontPlatformData(HFONT font,
 #if PLATFORM(CG)
       ,
       m_cgFont(0)
-#elif PLATFORM(CAIRO)
+#elif USE(CAIRO)
       ,
       m_scaledFont(0)
 #endif

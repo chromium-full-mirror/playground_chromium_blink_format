@@ -39,7 +39,7 @@
 
 #if PLATFORM(CG)
 typedef struct CGContext PlatformGraphicsContext;
-#elif PLATFORM(CAIRO)
+#elif USE(CAIRO)
 namespace WebCore {
 class ContextShadow;
 class PlatformContextCairo;
@@ -149,7 +149,7 @@ struct GraphicsContextState {
   GraphicsContextState()
       : strokeThickness(0),
         shadowBlur(0)
-#if PLATFORM(CAIRO)
+#if USE(CAIRO)
         ,
         globalAlpha(1)
 #endif
@@ -189,7 +189,7 @@ struct GraphicsContextState {
   float strokeThickness;
   float shadowBlur;
 
-#if PLATFORM(CAIRO)
+#if USE(CAIRO)
   float globalAlpha;
 #endif
   TextDrawingModeFlags textDrawingMode;
@@ -474,7 +474,7 @@ class GraphicsContext {
   void setMiterLimit(float);
 
   void setAlpha(float);
-#if PLATFORM(CAIRO)
+#if USE(CAIRO)
   float getAlpha();
 #endif
 
@@ -626,11 +626,11 @@ class GraphicsContext {
   void takeOwnershipOfPlatformContext();
 #endif
 
-#if PLATFORM(QT) || PLATFORM(CAIRO)
+#if PLATFORM(QT) || USE(CAIRO)
   ContextShadow* contextShadow();
 #endif
 
-#if PLATFORM(CAIRO)
+#if USE(CAIRO)
   GraphicsContext(cairo_t*);
 #endif
 
