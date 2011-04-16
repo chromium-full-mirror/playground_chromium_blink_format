@@ -1239,8 +1239,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
   void serviceScriptedAnimations(DOMTimeStamp);
 #endif
 
-  bool mayCauseFlashOfUnstyledContent() const;
-
   virtual EventTarget* errorEventTarget();
   virtual void logExceptionToConsole(const String& errorMessage,
                                      int lineNumber,
