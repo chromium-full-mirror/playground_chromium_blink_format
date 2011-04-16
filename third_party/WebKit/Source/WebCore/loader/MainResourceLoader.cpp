@@ -32,6 +32,7 @@
 #include "MainResourceLoader.h"
 
 #include "ApplicationCacheHost.h"
+#include "DOMWindow.h"
 #include "Document.h"
 #include "DocumentLoadTiming.h"
 #include "DocumentLoader.h"
@@ -401,6 +402,12 @@ void MainResourceLoader::didReceiveResponse(const ResourceResponse& r) {
                                                                r.url())) {
       InspectorInstrumentation::continueAfterXFrameOptionsDenied(
           m_frame.get(), documentLoader(), identifier(), r);
+      DEFINE_STATIC_LOCAL(String, consoleMessage,
+                          ("Refused to display document because display "
+                           "forbidden by X-Frame-Options.\n"));
+      m_frame->domWindow()->console()->addMessage(
+          JSMessageSource, LogMessageType, ErrorMessageLevel, consoleMessage, 1,
+          String());
 
       cancel();
       return;
