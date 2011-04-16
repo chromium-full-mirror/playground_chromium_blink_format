@@ -26,10 +26,6 @@
 #ifndef DFGNode_h
 #define DFGNode_h
 
-#if ENABLE(DFG_JIT)
-
-#include <wtf/Vector.h>
-
 // Emit various logging information for debugging, including dumping the
 // dataflow graphs.
 #define DFG_DEBUG_VERBOSE 0
@@ -45,6 +41,10 @@
 // Generate stats on how successful we were in making use of the DFG jit, and
 // remaining on the hot path.
 #define DFG_SUCCESS_STATS 0
+
+#if ENABLE(DFG_JIT)
+
+#include <wtf/Vector.h>
 
 namespace JSC {
 namespace DFG {
