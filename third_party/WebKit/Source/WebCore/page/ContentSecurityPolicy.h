@@ -48,6 +48,7 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
   bool allowJavaScriptURLs() const;
   bool allowInlineEventHandlers() const;
   bool allowInlineScript() const;
+  bool allowEval() const;
 
   bool allowScriptFromSource(const KURL&) const;
   bool allowObjectFromSource(const KURL&) const;

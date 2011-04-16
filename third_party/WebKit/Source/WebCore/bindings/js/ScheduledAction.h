@@ -36,6 +36,7 @@ class JSGlobalObject;
 namespace WebCore {
 
 class Document;
+class ContentSecurityPolicy;
 class ScriptExecutionContext;
 class WorkerContext;
 
@@ -49,7 +50,8 @@ class ScheduledAction {
 
  public:
   static PassOwnPtr<ScheduledAction> create(JSC::ExecState*,
-                                            DOMWrapperWorld* isolatedWorld);
+                                            DOMWrapperWorld* isolatedWorld,
+                                            ContentSecurityPolicy*);
 
   void execute(ScriptExecutionContext*);
 
