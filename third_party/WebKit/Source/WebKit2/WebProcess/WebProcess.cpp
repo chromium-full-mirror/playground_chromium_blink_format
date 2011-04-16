@@ -59,6 +59,7 @@
 #include <WebCore/Logging.h>
 #include <WebCore/MemoryCache.h>
 #include <WebCore/Page.h>
+#include <WebCore/PageCache.h>
 #include <WebCore/PageGroup.h>
 #include <WebCore/ResourceHandle.h>
 #include <WebCore/SchemeRegistry.h>
@@ -69,7 +70,6 @@
 #include <wtf/RandomNumber.h>
 
 #ifndef NDEBUG
-#include <WebCore/MemoryCache.h>
 #include <WebCore/GCController.h>
 #endif
 
@@ -295,6 +295,8 @@ void WebProcess::visitedLinkStateChanged(
       Page::visitedStateChanged(PageGroup::pageGroup(it->second->identifier()),
                                 linkHashes[i]);
   }
+
+  pageCache()->markPagesForVistedLinkStyleRecalc();
 }
 
 void WebProcess::allVisitedLinkStateChanged() {
@@ -307,6 +309,8 @@ void WebProcess::allVisitedLinkStateChanged() {
   for (; it != end; ++it)
     Page::allVisitedStateChanged(
         PageGroup::pageGroup(it->second->identifier()));
+
+  pageCache()->markPagesForVistedLinkStyleRecalc();
 }
 
 bool WebProcess::isLinkVisited(LinkHash linkHash) const {
