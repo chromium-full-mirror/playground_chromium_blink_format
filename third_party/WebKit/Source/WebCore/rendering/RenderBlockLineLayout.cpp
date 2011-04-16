@@ -870,6 +870,18 @@ inline BidiRun* RenderBlock::handleTrailingSpaces(
   return trailingSpaceRun;
 }
 
+void RenderBlock::appendFloatingObjectToLastLine(
+    FloatingObject* floatingObject) {
+  // Ensure that the float touches the line.
+  if (logicalBottomForFloat(floatingObject) <
+      lastRootBox()->blockLogicalHeight())
+    setLogicalHeightForFloat(floatingObject,
+                             lastRootBox()->blockLogicalHeight() -
+                                 logicalTopForFloat(floatingObject));
+
+  lastRootBox()->appendFloat(floatingObject->renderer());
+}
+
 void RenderBlock::layoutInlineChildren(bool relayoutChildren,
                                        int& repaintLogicalTop,
                                        int& repaintLogicalBottom) {
@@ -1224,7 +1236,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
         }
         for (; it != end; ++it) {
           FloatingObject* f = *it;
-          lastRootBox()->floats().append(f->m_renderer);
+          appendFloatingObjectToLastLine(f);
           ASSERT(f->m_renderer == floats[floatIndex].object);
           // If a float's geometry has changed, give up on syncing with clean
           // lines.
@@ -1329,7 +1341,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
         it = lastFloatIterator;
       }
       for (; it != end; ++it)
-        lastRootBox()->floats().append((*it)->m_renderer);
+        appendFloatingObjectToLastLine(*it);
       lastFloat = !floatingObjectSet.isEmpty() ? floatingObjectSet.last() : 0;
     }
     size_t floatCount = floats.size();
@@ -1408,6 +1420,7 @@ void RenderBlock::checkFloatsInCleanLine(RootInlineBox* line,
           isHorizontalWritingMode()
               ? max(floats[floatIndex].rect.height(), newSize.height())
               : max(floats[floatIndex].rect.width(), newSize.width());
+      floatHeight = min(floatHeight, numeric_limits<int>::max() - floatTop);
       line->markDirty();
       markLinesDirtyInBlockRange(line->blockLogicalHeight(),
                                  floatTop + floatHeight, line);

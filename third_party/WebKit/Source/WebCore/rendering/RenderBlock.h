@@ -726,6 +726,7 @@ class RenderBlock : public RenderBox {
   bool positionNewFloatOnLine(FloatingObject* newFloat,
                               FloatingObject* lastFloatFromPreviousLine,
                               LineWidth&);
+  void appendFloatingObjectToLastLine(FloatingObject*);
 
   // End of functions defined in RenderBlockLineLayout.cpp.
 
