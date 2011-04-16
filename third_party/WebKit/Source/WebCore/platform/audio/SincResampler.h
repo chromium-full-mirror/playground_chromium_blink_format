@@ -42,7 +42,7 @@ class SincResampler {
   // numberOfKernelOffsets is used for interpolation and is the number of
   // sub-sample kernel shifts.
   SincResampler(double scaleFactor,
-                unsigned kernelSize = 64,
+                unsigned kernelSize = 32,
                 unsigned numberOfKernelOffsets = 32);
 
   // Processes numberOfSourceFrames from source to produce numberOfSourceFrames
