@@ -55,6 +55,10 @@ RenderSVGText::RenderSVGText(SVGTextElement* node)
       m_needsPositioningValuesUpdate(true),
       m_needsTransformUpdate(true) {}
 
+bool RenderSVGText::isChildAllowed(RenderObject* child, RenderStyle*) const {
+  return child->isInline();
+}
+
 RenderSVGText* RenderSVGText::locateRenderSVGTextAncestor(RenderObject* start) {
   ASSERT(start);
   while (start && !start->isSVGText())
