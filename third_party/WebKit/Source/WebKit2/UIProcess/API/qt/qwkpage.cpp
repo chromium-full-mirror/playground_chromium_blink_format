@@ -122,10 +122,6 @@ void QWKPagePrivate::setViewportArguments(const ViewportArguments& args) {
   emit q->viewportChangeRequested();
 }
 
-void QWKPagePrivate::takeFocus(bool direction) {
-  emit q->focusNextPrevChild(direction);
-}
-
 PassOwnPtr<DrawingAreaProxy> QWKPagePrivate::createDrawingAreaProxy() {
   // FIXME: We should avoid this cast by decoupling the view from the page.
   QGraphicsWKView* wkView = static_cast<QGraphicsWKView*>(view);
@@ -415,6 +411,7 @@ QWKPage::QWKPage(QWKContext* context) : d(new QWKPagePrivate(this, context)) {
       qt_wk_createNewPage,
       qt_wk_showPage,
       qt_wk_close,
+      qt_wk_takeFocus,
       0, /* focus */
       0, /* unfocus */
       qt_wk_runJavaScriptAlert,

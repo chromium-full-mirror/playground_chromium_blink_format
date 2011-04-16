@@ -41,6 +41,9 @@
 extern "C" {
 #endif
 
+enum { kWKFocusDirectionBackward = 0, kWKFocusDirectionForward = 1 };
+typedef uint32_t WKFocusDirection;
+
 typedef void (*WKPageCallback)(WKPageRef page, const void* clientInfo);
 
 // FrameLoad Client
@@ -312,6 +315,9 @@ typedef WKStringRef (*WKPageRunJavaScriptPromptCallback)(
     WKStringRef defaultValue,
     WKFrameRef frame,
     const void* clientInfo);
+typedef void (*WKPageTakeFocusCallback)(WKPageRef page,
+                                        WKFocusDirection direction,
+                                        const void* clientInfo);
 typedef void (*WKPageFocusCallback)(WKPageRef page, const void* clientInfo);
 typedef void (*WKPageUnfocusCallback)(WKPageRef page, const void* clientInfo);
 typedef void (*WKPageSetStatusTextCallback)(WKPageRef page,
@@ -418,6 +424,7 @@ struct WKPageUIClient {
   WKPageCreateNewPageCallback createNewPage;
   WKPageCallback showPage;
   WKPageCallback close;
+  WKPageTakeFocusCallback takeFocus;
   WKPageFocusCallback focus;
   WKPageUnfocusCallback unfocus;
   WKPageRunJavaScriptAlertCallback runJavaScriptAlert;

@@ -64,7 +64,6 @@ class PageClientImpl : public PageClient {
   virtual void processDidCrash();
   virtual void pageClosed();
   virtual void didRelaunchProcess();
-  virtual void takeFocus(bool direction);
   virtual void toolTipChanged(const String& oldToolTip,
                               const String& newToolTip);
   virtual void setCursor(const WebCore::Cursor&);
