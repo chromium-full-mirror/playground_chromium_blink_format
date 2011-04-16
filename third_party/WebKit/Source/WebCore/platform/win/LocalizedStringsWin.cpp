@@ -27,14 +27,19 @@
 #include "LocalizedStrings.h"
 
 #include "WebCoreInstanceHandle.h"
-#include <CoreFoundation/CFBundle.h>
 #include <wtf/Assertions.h>
-#include <wtf/RetainPtr.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/Threading.h>
 #include <wtf/text/WTFString.h>
 
+#if USE(CF)
+#include <CoreFoundation/CFBundle.h>
+#include <wtf/RetainPtr.h>
+#endif
+
 namespace WebCore {
+
+#if USE(CF)
 
 static CFBundleRef createWebKitBundle() {
   if (CFBundleRef existingBundle =
@@ -71,9 +76,12 @@ static CFBundleRef webKitBundle() {
   return bundle;
 }
 
+#endif  // USE(CF)
+
 String localizedString(const char* key) {
   ASSERT(isMainThread());
 
+#if USE(CF)
   static CFStringRef notFound = CFSTR("localized string not found");
 
   RetainPtr<CFStringRef> keyString(
@@ -86,6 +94,10 @@ String localizedString(const char* key) {
                       "could not find localizable string %s in bundle", key);
 
   return result.get();
+#else
+  // FIXME: Implement localizedString() for !USE(CF).
+  return String::fromUTF8(key, strlen(key));
+#endif
 }
 
 }  // namespace WebCore
