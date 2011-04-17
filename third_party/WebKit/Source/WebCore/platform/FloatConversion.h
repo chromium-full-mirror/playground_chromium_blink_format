@@ -29,7 +29,7 @@
 #ifndef FloatConversion_h
 #define FloatConversion_h
 
-#if PLATFORM(CG)
+#if USE(CG)
 #include <CoreGraphics/CGBase.h>
 #endif
 
@@ -43,7 +43,7 @@ inline float narrowPrecisionToFloat(double number) {
   return static_cast<float>(number);
 }
 
-#if PLATFORM(CG)
+#if USE(CG)
 template <typename T>
 CGFloat narrowPrecisionToCGFloat(T);
 

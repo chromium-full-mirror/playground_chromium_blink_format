@@ -84,7 +84,7 @@ typedef const struct __CTFont* CTFontRef;
 typedef struct HFONT__* HFONT;
 #endif
 
-#if PLATFORM(CG) || USE(SKIA_ON_MAC_CHROME)
+#if USE(CG) || USE(SKIA_ON_MAC_CHROME)
 typedef struct CGFont* CGFontRef;
 #if OS(DARWIN)
 #ifndef BUILDING_ON_TIGER
@@ -121,7 +121,7 @@ class FontPlatformData {
         ,
         m_font(hashTableDeletedFontValue())
 #endif
-#if PLATFORM(CG) && (defined(BUILDING_ON_TIGER) || PLATFORM(WIN))
+#if USE(CG) && (defined(BUILDING_ON_TIGER) || PLATFORM(WIN))
         ,
         m_cgFont(0)
 #elif USE(CAIRO)
@@ -148,7 +148,7 @@ class FontPlatformData {
         ,
         m_font(0)
 #endif
-#if PLATFORM(CG) && (defined(BUILDING_ON_TIGER) || PLATFORM(WIN))
+#if USE(CG) && (defined(BUILDING_ON_TIGER) || PLATFORM(WIN))
         ,
         m_cgFont(0)
 #elif USE(CAIRO)
@@ -183,7 +183,7 @@ class FontPlatformData {
         ,
         m_font(0)
 #endif
-#if PLATFORM(CG) && (defined(BUILDING_ON_TIGER) || PLATFORM(WIN))
+#if USE(CG) && (defined(BUILDING_ON_TIGER) || PLATFORM(WIN))
         ,
         m_cgFont(0)
 #elif USE(CAIRO)
@@ -207,7 +207,7 @@ class FontPlatformData {
                    FontOrientation = Horizontal,
                    TextOrientation = TextOrientationVerticalRight,
                    FontWidthVariant = RegularWidth);
-#if PLATFORM(CG) || USE(SKIA_ON_MAC_CHROME)
+#if USE(CG) || USE(SKIA_ON_MAC_CHROME)
   FontPlatformData(CGFontRef cgFont,
                    float size,
                    bool syntheticBold,
@@ -232,7 +232,7 @@ class FontPlatformData {
                    bool syntheticBold,
                    bool syntheticOblique,
                    bool useGDI);
-#if PLATFORM(CG)
+#if USE(CG)
   FontPlatformData(HFONT,
                    CGFontRef,
                    float size,
@@ -255,7 +255,7 @@ class FontPlatformData {
   void setFont(NSFont*);
 #endif
 
-#if PLATFORM(CG) || USE(SKIA_ON_MAC_CHROME)
+#if USE(CG) || USE(SKIA_ON_MAC_CHROME)
 #if OS(DARWIN)
 #ifndef BUILDING_ON_TIGER
   CGFontRef cgFont() const { return m_cgFont.get(); }
@@ -293,7 +293,7 @@ class FontPlatformData {
 #if PLATFORM(WIN) && !USE(CAIRO)
     return m_font ? m_font->hash() : 0;
 #elif OS(DARWIN)
-#if PLATFORM(CG) || USE(SKIA_ON_MAC_CHROME)
+#if USE(CG) || USE(SKIA_ON_MAC_CHROME)
     ASSERT(m_font || !m_cgFont);
 #endif
     uintptr_t hashCodes[3] = {(uintptr_t)m_font, m_widthVariant,
@@ -377,7 +377,7 @@ class FontPlatformData {
   RefPtr<RefCountedGDIHandle<HFONT>> m_font;
 #endif
 
-#if PLATFORM(CG) || USE(SKIA_ON_MAC_CHROME)
+#if USE(CG) || USE(SKIA_ON_MAC_CHROME)
 #if PLATFORM(WIN)
   RetainPtr<CGFontRef> m_cgFont;
 #else

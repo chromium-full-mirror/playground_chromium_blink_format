@@ -27,7 +27,7 @@
 #include "config.h"
 #include "IntSize.h"
 
-#if PLATFORM(CG) || USE(SKIA_ON_MAC_CHROME)
+#if USE(CG) || USE(SKIA_ON_MAC_CHROME)
 
 #include <ApplicationServices/ApplicationServices.h>
 
@@ -42,4 +42,4 @@ IntSize::operator CGSize() const {
 }
 }
 
-#endif  // PLATFORM(CG)
+#endif  // USE(CG)

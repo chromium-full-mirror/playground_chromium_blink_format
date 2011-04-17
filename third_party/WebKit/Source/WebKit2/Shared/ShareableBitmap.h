@@ -33,7 +33,7 @@
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
 
-#if PLATFORM(CG)
+#if USE(CG)
 #include <wtf/RetainPtr.h>
 #endif
 
@@ -107,7 +107,7 @@ class ShareableBitmap : public RefCounted<ShareableBitmap> {
 
   bool isBackedBySharedMemory() const { return m_sharedMemory; }
 
-#if PLATFORM(CG)
+#if USE(CG)
   // This creates a copied CGImageRef (most likely a copy-on-write) of the
   // shareable bitmap.
   RetainPtr<CGImageRef> makeCGImageCopy();
@@ -126,7 +126,7 @@ class ShareableBitmap : public RefCounted<ShareableBitmap> {
     return size.width() * size.height() * 4;
   }
 
-#if PLATFORM(CG)
+#if USE(CG)
   static void releaseBitmapContextData(void* typelessBitmap,
                                        void* typelessData);
   static void releaseDataProviderData(void* typelessBitmap,

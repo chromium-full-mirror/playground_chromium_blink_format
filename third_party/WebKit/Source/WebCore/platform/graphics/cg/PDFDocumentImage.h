@@ -31,7 +31,7 @@
 #include "FloatRect.h"
 #include "GraphicsTypes.h"
 
-#if PLATFORM(CG)
+#if USE(CG)
 
 #include <ApplicationServices/ApplicationServices.h>
 
@@ -80,6 +80,6 @@ class PDFDocumentImage : public Image {
 };
 }
 
-#endif  // PLATFORM(CG)
+#endif  // USE(CG)
 
 #endif  // PDFDocumentImage_h

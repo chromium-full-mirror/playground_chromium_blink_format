@@ -2240,7 +2240,7 @@ void WebPage::drawRectToPDF(uint64_t frameID,
   if (coreFrame) {
     ASSERT(coreFrame->document()->printing());
 
-#if PLATFORM(CG)
+#if USE(CG)
     // FIXME: Use CGDataConsumerCreate with callbacks to avoid copying the data.
     RetainPtr<CGDataConsumerRef> pdfDataConsumer(
         AdoptCF, CGDataConsumerCreateWithCFData(pdfPageData.get()));
@@ -2281,7 +2281,7 @@ void WebPage::drawPagesToPDF(uint64_t frameID,
   if (coreFrame) {
     ASSERT(coreFrame->document()->printing());
 
-#if PLATFORM(CG)
+#if USE(CG)
     // FIXME: Use CGDataConsumerCreate with callbacks to avoid copying the data.
     RetainPtr<CGDataConsumerRef> pdfDataConsumer(
         AdoptCF, CGDataConsumerCreateWithCFData(pdfPageData.get()));

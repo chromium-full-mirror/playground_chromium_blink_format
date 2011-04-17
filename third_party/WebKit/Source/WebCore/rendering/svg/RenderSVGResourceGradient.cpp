@@ -37,7 +37,7 @@ namespace WebCore {
 RenderSVGResourceGradient::RenderSVGResourceGradient(SVGGradientElement* node)
     : RenderSVGResourceContainer(node),
       m_shouldCollectGradientAttributes(true)
-#if PLATFORM(CG)
+#if USE(CG)
       ,
       m_savedContext(0)
 #endif
@@ -77,7 +77,7 @@ void RenderSVGResourceGradient::removeClientFromCache(
                                         : ParentOnlyInvalidation);
 }
 
-#if PLATFORM(CG)
+#if USE(CG)
 static inline bool createMaskAndSwapContextForTextGradient(
     GraphicsContext*& context,
     GraphicsContext*& savedContext,
@@ -206,7 +206,7 @@ bool RenderSVGResourceGradient::applyResource(RenderObject* object,
 // bounding
 // box applied to the gradient space transform now, so the gradient shader can
 // use it.
-#if PLATFORM(CG)
+#if USE(CG)
     if (boundingBoxMode() && !objectBoundingBox.isEmpty() && !isPaintingText) {
 #else
     if (boundingBoxMode() && !objectBoundingBox.isEmpty()) {
@@ -232,7 +232,7 @@ bool RenderSVGResourceGradient::applyResource(RenderObject* object,
   context->save();
 
   if (isPaintingText) {
-#if PLATFORM(CG)
+#if USE(CG)
     if (!createMaskAndSwapContextForTextGradient(context, m_savedContext,
                                                  m_imageBuffer, object)) {
       context->restore();
@@ -272,7 +272,7 @@ void RenderSVGResourceGradient::postApplyResource(RenderObject* object,
   ASSERT(resourceMode != ApplyToDefaultMode);
 
   if (resourceMode & ApplyToTextMode) {
-#if PLATFORM(CG)
+#if USE(CG)
     // CG requires special handling for gradient on text
     if (m_savedContext && m_gradient.contains(object)) {
       GradientData* gradientData = m_gradient.get(object);

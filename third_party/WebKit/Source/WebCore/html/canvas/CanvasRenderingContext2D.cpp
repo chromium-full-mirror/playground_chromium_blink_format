@@ -1069,7 +1069,7 @@ void CanvasRenderingContext2D::strokeRect(float x,
   didDraw(boundingRect);
 }
 
-#if PLATFORM(CG)
+#if USE(CG)
 static inline CGSize adjustedShadowSize(CGFloat width, CGFloat height) {
   // Work around <rdar://problem/5539388> by ensuring that shadow offsets will
   // get truncated
@@ -1201,7 +1201,7 @@ void CanvasRenderingContext2D::setShadow(float width,
   GraphicsContext* dc = drawingContext();
   if (!dc)
     return;
-#if PLATFORM(CG)
+#if USE(CG)
   const CGFloat components[5] = {c, m, y, k, a};
   CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceCMYK();
   CGColorRef shadowColor = CGColorCreate(colorSpace, components);
@@ -2054,7 +2054,7 @@ void CanvasRenderingContext2D::drawTextInternal(const String& text,
   if (!fill)
     textRect.inflate(c->strokeThickness() / 2);
 
-#if PLATFORM(CG)
+#if USE(CG)
   CanvasStyle* drawStyle =
       fill ? state().m_fillStyle.get() : state().m_strokeStyle.get();
   if (drawStyle->canvasGradient() || drawStyle->canvasPattern()) {

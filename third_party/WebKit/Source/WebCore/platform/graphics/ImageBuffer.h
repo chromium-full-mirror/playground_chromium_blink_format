@@ -100,7 +100,7 @@ class ImageBuffer {
                                  const IntPoint& destPoint);
 
   String toDataURL(const String& mimeType, const double* quality = 0) const;
-#if !PLATFORM(CG)
+#if !USE(CG)
   AffineTransform baseTransform() const { return AffineTransform(); }
   void transformColorSpace(ColorSpace srcColorSpace, ColorSpace dstColorSpace);
   void platformTransformColorSpace(const Vector<int>&);
@@ -137,7 +137,7 @@ class ImageBuffer {
   bool m_accelerateRendering;
   OwnPtr<GraphicsContext> m_context;
 
-#if !PLATFORM(CG)
+#if !USE(CG)
   Vector<int> m_linearRgbLUT;
   Vector<int> m_deviceRgbLUT;
 #endif
@@ -150,7 +150,7 @@ class ImageBuffer {
               bool& success);
 };
 
-#if PLATFORM(CG) || USE(SKIA)
+#if USE(CG) || USE(SKIA)
 String ImageDataToDataURL(const ImageData& input,
                           const String& mimeType,
                           const double* quality);

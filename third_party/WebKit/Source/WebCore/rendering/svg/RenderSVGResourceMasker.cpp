@@ -177,7 +177,7 @@ void RenderSVGResourceMasker::drawContentIntoMaskImage(
 
   maskImageContext->restore();
 
-#if !PLATFORM(CG)
+#if !USE(CG)
   maskerData->maskImage->transformColorSpace(ColorSpaceDeviceRGB,
                                              ColorSpaceLinearRGB);
 #endif

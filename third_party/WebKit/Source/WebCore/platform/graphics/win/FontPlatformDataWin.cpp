@@ -46,7 +46,7 @@ FontPlatformData::FontPlatformData(HFONT font,
       m_orientation(Horizontal),
       m_textOrientation(TextOrientationVerticalRight),
       m_widthVariant(RegularWidth)
-#if PLATFORM(CG)
+#if USE(CG)
       ,
       m_cgFont(0)
 #elif USE(CAIRO)
