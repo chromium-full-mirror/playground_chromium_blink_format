@@ -175,7 +175,7 @@ static JSC::JSValue toJSArrayBufferView(JSC::ExecState* exec,
   if (!object)
     return JSC::jsNull();
 
-  if (DOMObject* wrapper =
+  if (JSDOMWrapper* wrapper =
           getCachedDOMObjectWrapper(currentWorld(exec), object))
     return wrapper;
 

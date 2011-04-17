@@ -38,10 +38,10 @@ namespace WebCore {
 
 class ScriptWrappable {
  public:
-  DOMObject* wrapper() const { return m_wrapper.get(); }
+  JSDOMWrapper* wrapper() const { return m_wrapper.get(); }
 
   void setWrapper(JSC::JSGlobalData& globalData,
-                  DOMObject* wrapper,
+                  JSDOMWrapper* wrapper,
                   JSC::WeakHandleOwner* wrapperOwner,
                   void* context) {
     m_wrapper.set(globalData, wrapper, wrapperOwner, context);
@@ -50,7 +50,7 @@ class ScriptWrappable {
   void clearWrapper() { m_wrapper.clear(); }
 
  private:
-  JSC::Weak<DOMObject> m_wrapper;
+  JSC::Weak<JSDOMWrapper> m_wrapper;
 };
 
 }  // namespace WebCore

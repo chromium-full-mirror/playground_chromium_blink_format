@@ -514,7 +514,7 @@ JSValue JSDOMWindow::lookupSetter(ExecState* exec,
 
 JSValue JSDOMWindow::history(ExecState* exec) const {
   History* history = impl()->history();
-  if (DOMObject* wrapper =
+  if (JSDOMWrapper* wrapper =
           getCachedDOMObjectWrapper(currentWorld(exec), history))
     return wrapper;
 
@@ -527,7 +527,7 @@ JSValue JSDOMWindow::history(ExecState* exec) const {
 
 JSValue JSDOMWindow::location(ExecState* exec) const {
   Location* location = impl()->location();
-  if (DOMObject* wrapper =
+  if (JSDOMWrapper* wrapper =
           getCachedDOMObjectWrapper(currentWorld(exec), location))
     return wrapper;
 

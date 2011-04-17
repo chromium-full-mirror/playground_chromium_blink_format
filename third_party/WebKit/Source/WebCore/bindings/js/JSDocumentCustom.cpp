@@ -66,7 +66,7 @@ JSValue JSDocument::location(ExecState* exec) const {
     return jsNull();
 
   Location* location = frame->domWindow()->location();
-  if (DOMObject* wrapper =
+  if (JSDOMWrapper* wrapper =
           getCachedDOMObjectWrapper(currentWorld(exec), location))
     return wrapper;
 
@@ -105,7 +105,7 @@ JSValue toJS(ExecState* exec,
   if (!document)
     return jsNull();
 
-  DOMObject* wrapper = getCachedDOMNodeWrapper(currentWorld(exec), document);
+  JSDOMWrapper* wrapper = getCachedDOMNodeWrapper(currentWorld(exec), document);
   if (wrapper)
     return wrapper;
 

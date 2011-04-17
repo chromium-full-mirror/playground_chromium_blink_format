@@ -144,7 +144,7 @@ JSValue toJS(ExecState* exec,
   if (!collection)
     return jsNull();
 
-  DOMObject* wrapper =
+  JSDOMWrapper* wrapper =
       getCachedDOMObjectWrapper(currentWorld(exec), collection);
 
   if (wrapper)
