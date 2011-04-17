@@ -290,7 +290,7 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
       break;
     }
 #if ENABLE(LINK_PREFETCH)
-    case CachedResource::LinkPrefetch:
+    case CachedResource::LinkResource:
       break;
 #endif
   }
