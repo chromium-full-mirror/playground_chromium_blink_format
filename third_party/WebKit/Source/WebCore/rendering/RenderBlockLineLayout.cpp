@@ -1306,7 +1306,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
       // float will
       // include the padding incorrectly. -dwh
       if (checkForFloatsFromLastLine) {
-        int bottomVisualOverflow = lastRootBox()->logicalTopLayoutOverflow();
+        int bottomVisualOverflow = lastRootBox()->logicalBottomVisualOverflow();
         int bottomLayoutOverflow = lastRootBox()->logicalBottomLayoutOverflow();
         TrailingFloatsRootInlineBox* trailingFloatsLineBox =
             new (renderArena()) TrailingFloatsRootInlineBox(this);
