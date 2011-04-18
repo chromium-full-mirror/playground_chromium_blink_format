@@ -1406,6 +1406,11 @@ static VisiblePosition nextWordBreakInBoxInsideBlockWithDifferentDirectionality(
                      Position::PositionIsOffsetInAnchor);
   wordBreak = nextWordPosition(wordBreak);
 
+  if (wordBreak == previousWordBreak) {
+    isLastWordBreakInBox = true;
+    return VisiblePosition();
+  }
+
   // Given RTL box "ABC DEF" either follows a LTR box or is the first visual box
   // in an LTR block as an example,
   // the visual display of the RTL box is: "(0)J(10)I(9)H(8) (7)F(6)E(5)D(4)
@@ -1416,8 +1421,7 @@ static VisiblePosition nextWordBreakInBoxInsideBlockWithDifferentDirectionality(
   // But nextWordPosition() of offset 7 is offset 11, which should be ignored,
   // and the position at offset 0 should be manually added as the last word
   // break within the box.
-  if (wordBreak != previousWordBreak &&
-      positionIsVisuallyOrderedInBoxInBlockWithDifferentDirectionality(
+  if (positionIsVisuallyOrderedInBoxInBlockWithDifferentDirectionality(
           wordBreak, box, offsetOfWordBreak)) {
     isLastWordBreakInBox = false;
     return wordBreak;
@@ -1476,62 +1480,22 @@ static void collectWordBreaksInBoxInsideBlockWithDifferntDirectionality(
   }
 }
 
-static void collectWordBreaksInBox(const InlineBox* box,
-                                   WordBoundaryVector& orderedWordBoundaries,
-                                   TextDirection blockDirection) {
-  if (box->direction() == blockDirection)
-    collectWordBreaksInBoxInsideBlockWithSameDirectionality(
-        box, orderedWordBoundaries);
-  else
-    collectWordBreaksInBoxInsideBlockWithDifferntDirectionality(
-        box, orderedWordBoundaries);
-}
-
-static VisiblePosition previousWordBoundaryInBox(const InlineBox* box,
-                                                 int offset) {
+static VisiblePosition previousWordBreakInBox(const InlineBox* box,
+                                              int offset,
+                                              TextDirection blockDirection) {
   int offsetOfWordBreak = 0;
   VisiblePosition wordBreak;
   while (true) {
-    wordBreak = previousWordBreakInBoxInsideBlockWithSameDirectionality(
-        box, wordBreak, offsetOfWordBreak);
+    if (box->direction() == blockDirection)
+      wordBreak = previousWordBreakInBoxInsideBlockWithSameDirectionality(
+          box, wordBreak, offsetOfWordBreak);
+    // FIXME: Implement the 'else' case when the box direction is not equal to
+    // the block direction.
     if (wordBreak.isNull())
       break;
     if (offset == invalidOffset || offsetOfWordBreak != offset)
       return wordBreak;
   }
-  return VisiblePosition();
-}
-
-static VisiblePosition nextWordBoundaryInBox(const InlineBox* box, int offset) {
-  int offsetOfWordBreak = 0;
-  VisiblePosition wordBreak;
-  bool isLastWordBreakInBox = false;
-  do {
-    wordBreak = nextWordBreakInBoxInsideBlockWithDifferentDirectionality(
-        box, wordBreak, offsetOfWordBreak, isLastWordBreakInBox);
-    if (wordBreak.isNotNull() &&
-        (offset == invalidOffset || offsetOfWordBreak != offset))
-      return wordBreak;
-  } while (!isLastWordBreakInBox);
-  return VisiblePosition();
-}
-
-static VisiblePosition visuallyLastWordBoundaryInBox(
-    const InlineBox* box,
-    int offset,
-    TextDirection blockDirection) {
-  WordBoundaryVector orderedWordBoundaries;
-  collectWordBreaksInBox(box, orderedWordBoundaries, blockDirection);
-  if (!orderedWordBoundaries.size())
-    return VisiblePosition();
-  if (offset == invalidOffset ||
-      orderedWordBoundaries[orderedWordBoundaries.size() - 1]
-              .offsetInInlineBox != offset)
-    return orderedWordBoundaries[orderedWordBoundaries.size() - 1]
-        .visiblePosition;
-  if (orderedWordBoundaries.size() > 1)
-    return orderedWordBoundaries[orderedWordBoundaries.size() - 2]
-        .visiblePosition;
   return VisiblePosition();
 }
 
@@ -1582,17 +1546,11 @@ static VisiblePosition leftWordBoundary(const InlineBox* box,
   VisiblePosition wordBreak;
   for (const InlineBox* adjacentBox = box; adjacentBox;
        adjacentBox = adjacentBox->prevLeafChild()) {
-    if (blockDirection == LTR) {
-      if (box->isLeftToRightDirection())
-        wordBreak = previousWordBoundaryInBox(
-            adjacentBox, adjacentBox == box ? offset : invalidOffset);
-      else
-        wordBreak = nextWordBoundaryInBox(
-            adjacentBox, adjacentBox == box ? offset : invalidOffset);
-    } else
-      wordBreak = visuallyLastWordBoundaryInBox(
+    if (blockDirection == LTR)
+      wordBreak = previousWordBreakInBox(
           adjacentBox, adjacentBox == box ? offset : invalidOffset,
           blockDirection);
+    // FIXME: Implement the "else" case.
     if (wordBreak.isNotNull())
       return wordBreak;
   }
@@ -1605,17 +1563,11 @@ static VisiblePosition rightWordBoundary(const InlineBox* box,
   VisiblePosition wordBreak;
   for (const InlineBox* adjacentBox = box; adjacentBox;
        adjacentBox = adjacentBox->nextLeafChild()) {
-    if (blockDirection == RTL) {
-      if (box->isLeftToRightDirection())
-        wordBreak = nextWordBoundaryInBox(
-            adjacentBox, adjacentBox == box ? offset : invalidOffset);
-      else
-        wordBreak = previousWordBoundaryInBox(
-            adjacentBox, adjacentBox == box ? offset : invalidOffset);
-    } else
-      wordBreak = visuallyLastWordBoundaryInBox(
+    if (blockDirection == RTL)
+      wordBreak = previousWordBreakInBox(
           adjacentBox, adjacentBox == box ? offset : invalidOffset,
           blockDirection);
+    // FIXME: Implement the "else" case.
     if (!wordBreak.isNull())
       return wordBreak;
   }
@@ -1685,7 +1637,12 @@ VisiblePosition leftWordPosition(const VisiblePosition& visiblePosition) {
     return wordBreak;
 
   WordBoundaryVector orderedWordBoundaries;
-  collectWordBreaksInBox(box, orderedWordBoundaries, blockDirection);
+  if (box->direction() == blockDirection)
+    collectWordBreaksInBoxInsideBlockWithSameDirectionality(
+        box, orderedWordBoundaries);
+  else
+    collectWordBreaksInBoxInsideBlockWithDifferntDirectionality(
+        box, orderedWordBoundaries);
 
   int index = box->isLeftToRightDirection()
                   ? greatestValueUnder(offset, blockDirection == LTR,
@@ -1727,8 +1684,12 @@ VisiblePosition rightWordPosition(const VisiblePosition& visiblePosition) {
     return wordBreak;
 
   WordBoundaryVector orderedWordBoundaries;
-  collectWordBreaksInBox(box, orderedWordBoundaries, blockDirection);
-
+  if (box->direction() == blockDirection)
+    collectWordBreaksInBoxInsideBlockWithSameDirectionality(
+        box, orderedWordBoundaries);
+  else
+    collectWordBreaksInBoxInsideBlockWithDifferntDirectionality(
+        box, orderedWordBoundaries);
   int index = box->isLeftToRightDirection()
                   ? smallestOffsetAbove(offset, blockDirection == LTR,
                                         orderedWordBoundaries)
