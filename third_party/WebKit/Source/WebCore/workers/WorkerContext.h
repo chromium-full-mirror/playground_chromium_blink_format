@@ -56,6 +56,7 @@ class ErrorCallback;
 class FileSystemCallback;
 class NotificationCenter;
 class ScheduledAction;
+class WorkerInspectorController;
 class WorkerLocation;
 class WorkerNavigator;
 class WorkerThread;
@@ -166,7 +167,11 @@ class WorkerContext : public RefCounted<WorkerContext>,
   PassRefPtr<EntrySync> resolveLocalFileSystemSyncURL(const String& url,
                                                       ExceptionCode&);
 #endif
-
+#if ENABLE(INSPECTOR)
+  WorkerInspectorController* workerInspectorController() {
+    return m_workerInspectorController.get();
+  }
+#endif
   // These methods are used for GC marking. See
   // JSWorkerContext::markChildren(MarkStack&) in
   // JSWorkerContextCustom.cpp.
@@ -232,6 +237,9 @@ class WorkerContext : public RefCounted<WorkerContext>,
 #endif
 #if ENABLE(BLOB)
   mutable RefPtr<DOMURL> m_domURL;
+#endif
+#if ENABLE(INSPECTOR)
+  OwnPtr<WorkerInspectorController> m_workerInspectorController;
 #endif
   bool m_closing;
   EventTargetData m_eventTargetData;
