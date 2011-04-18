@@ -59,4 +59,9 @@ void LayoutTestController::initializeWaitToDumpWatchdogTimerIfNeeded() {
                                          WTR::waitToDumpWatchdogTimerFired);
 }
 
+JSRetainPtr<JSStringRef> LayoutTestController::pathToLocalResource(
+    JSStringRef url) {
+  return JSStringRetain(url);  // TODO.
+}
+
 }  // namespace WTR
