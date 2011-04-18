@@ -33,38 +33,39 @@
 namespace DrawingAreaLegacyMessage {
 
 enum Kind {
-  // Called whenever the size of the drawing area needs to be updated.
-  SetSize,
+    // Called whenever the size of the drawing area needs to be updated.
+    SetSize,
 
-  // Called when the drawing area should stop painting.
-  SuspendPainting,
+    // Called when the drawing area should stop painting.
+    SuspendPainting,
 
-  // Called when the drawing area should start painting again.
-  ResumePainting,
+    // Called when the drawing area should start painting again.
+    ResumePainting,
 
-  // Called when an update chunk sent to the drawing area has been
-  // incorporated into the backing store.
-  DidUpdate,
+    // Called when an update chunk sent to the drawing area has been
+    // incorporated into the backing store.
+    DidUpdate,
 
 #if ENABLE(TILED_BACKING_STORE)
-  // Called to request a tile update.
-  RequestTileUpdate,
+    // Called to request a tile update.
+    RequestTileUpdate,
 
-  // Called to cancel a requested tile update.
-  CancelTileUpdate,
+    // Called to cancel a requested tile update.
+    CancelTileUpdate,
 
-  // Called to take a snapshot of the page contents.
-  TakeSnapshot,
+    // Called to take a snapshot of the page contents.
+    TakeSnapshot,
 #endif
 };
+
 }
 
 namespace CoreIPC {
 
-template <>
-struct MessageKindTraits<DrawingAreaLegacyMessage::Kind> {
-  static const MessageClass messageClass = MessageClassDrawingAreaLegacy;
+template<> struct MessageKindTraits<DrawingAreaLegacyMessage::Kind> { 
+    static const MessageClass messageClass = MessageClassDrawingAreaLegacy;
 };
+
 }
 
-#endif  // DrawingAreaMessageKinds_h
+#endif // DrawingAreaMessageKinds_h

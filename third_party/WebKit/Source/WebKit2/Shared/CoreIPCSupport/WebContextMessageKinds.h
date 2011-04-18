@@ -32,15 +32,19 @@
 
 namespace WebContextLegacyMessage {
 
-enum Kind { PostMessage, PostSynchronousMessage };
+enum Kind {
+    PostMessage,
+    PostSynchronousMessage
+};
+
 }
 
 namespace CoreIPC {
 
-template <>
-struct MessageKindTraits<WebContextLegacyMessage::Kind> {
-  static const MessageClass messageClass = MessageClassWebContextLegacy;
+template<> struct MessageKindTraits<WebContextLegacyMessage::Kind> {
+    static const MessageClass messageClass = MessageClassWebContextLegacy;
 };
+
 }
 
-#endif  // InjectedBundleMessageKinds_h
+#endif // InjectedBundleMessageKinds_h

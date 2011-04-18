@@ -33,23 +33,24 @@
 namespace DrawingAreaProxyLegacyMessage {
 
 enum Kind {
-  Update,
-  DidSetSize,
+    Update,
+    DidSetSize,
 #if ENABLE(TILED_BACKING_STORE)
-  Invalidate,
-  TileUpdated,
-  AllTileUpdatesProcessed,
-  SnapshotTaken,
+    Invalidate,
+    TileUpdated,
+    AllTileUpdatesProcessed,
+    SnapshotTaken,
 #endif
 };
+
 }
 
 namespace CoreIPC {
 
-template <>
-struct MessageKindTraits<DrawingAreaProxyLegacyMessage::Kind> {
-  static const MessageClass messageClass = MessageClassDrawingAreaProxyLegacy;
+template<> struct MessageKindTraits<DrawingAreaProxyLegacyMessage::Kind> { 
+    static const MessageClass messageClass = MessageClassDrawingAreaProxyLegacy;
 };
+
 }
 
-#endif  // DrawingAreaProxyMessageKinds_h
+#endif // DrawingAreaProxyMessageKinds_h

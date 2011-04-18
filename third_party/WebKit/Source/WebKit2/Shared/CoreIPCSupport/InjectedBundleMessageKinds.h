@@ -32,15 +32,18 @@
 
 namespace InjectedBundleMessage {
 
-enum Kind { PostMessage };
+enum Kind {
+    PostMessage
+};
+
 }
 
 namespace CoreIPC {
 
-template <>
-struct MessageKindTraits<InjectedBundleMessage::Kind> {
-  static const MessageClass messageClass = MessageClassInjectedBundle;
+template<> struct MessageKindTraits<InjectedBundleMessage::Kind> {
+    static const MessageClass messageClass = MessageClassInjectedBundle;
 };
+
 }
 
-#endif  // InjectedBundleMessageKinds_h
+#endif // InjectedBundleMessageKinds_h
