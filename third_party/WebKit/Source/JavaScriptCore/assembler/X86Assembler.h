@@ -1466,6 +1466,8 @@ class X86Assembler {
     return copy;
   }
 
+  void rewindToLabel(JmpDst rewindTo) { m_formatter.rewindToLabel(rewindTo); }
+
 #ifndef NDEBUG
   unsigned debugOffset() { return m_formatter.debugOffset(); }
 #endif
@@ -1787,6 +1789,10 @@ class X86Assembler {
     void* data() const { return m_buffer.data(); }
     void* executableCopy(ExecutablePool* allocator) {
       return m_buffer.executableCopy(allocator);
+    }
+
+    void rewindToLabel(JmpDst rewindTo) {
+      m_buffer.rewindToOffset(rewindTo.m_offset);
     }
 
 #ifndef NDEBUG
