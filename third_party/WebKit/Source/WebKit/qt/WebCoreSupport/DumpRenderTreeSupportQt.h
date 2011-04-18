@@ -264,6 +264,8 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
                                const QString& html,
                                const QUrl& baseUrl,
                                const QUrl& failingUrl);
+
+  static QVariant shadowRoot(const QWebElement&);
 };
 
 #endif

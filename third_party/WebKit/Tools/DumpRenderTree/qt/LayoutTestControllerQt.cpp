@@ -781,6 +781,10 @@ void LayoutTestController::setGeolocationPermission(bool allow) {
                                                         allow);
 }
 
+QVariant LayoutTestController::shadowRoot(const QWebElement& element) {
+  return DumpRenderTreeSupportQt::shadowRoot(element);
+}
+
 int LayoutTestController::numberOfPendingGeolocationPermissionRequests() {
   int pendingPermissionCount = 0;
   QList<WebCore::WebPage*> pages = m_drt->getAllPages();
