@@ -82,6 +82,9 @@ WK_EXPORT void WKContextSetLocalStorageDirectory(
 WK_EXPORT void WKContextDisableProcessTermination(WKContextRef context);
 WK_EXPORT void WKContextEnableProcessTermination(WKContextRef context);
 
+WK_EXPORT void _WKContextSetHTTPPipeliningEnabled(WKContextRef context,
+                                                  bool enabled);
+
 #ifdef __cplusplus
 }
 #endif

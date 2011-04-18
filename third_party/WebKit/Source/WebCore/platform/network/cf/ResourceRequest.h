@@ -81,6 +81,9 @@ class ResourceRequest : public ResourceRequestBase {
   void setStorageSession(CFURLStorageSessionRef);
 #endif
 
+  static bool httpPipeliningEnabled();
+  static void setHTTPPipeliningEnabled(bool);
+
  private:
   friend class ResourceRequestBase;
 
@@ -98,6 +101,8 @@ class ResourceRequest : public ResourceRequestBase {
 #else
   RetainPtr<NSURLRequest> m_nsRequest;
 #endif
+
+  static bool s_httpPipeliningEnabled;
 };
 
 struct CrossThreadResourceRequestData

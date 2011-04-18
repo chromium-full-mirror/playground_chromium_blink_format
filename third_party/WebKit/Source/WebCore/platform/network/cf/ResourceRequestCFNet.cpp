@@ -41,6 +41,8 @@
 
 namespace WebCore {
 
+bool ResourceRequest::s_httpPipeliningEnabled = false;
+
 #if USE(CFNETWORK)
 
 typedef void (*CFURLRequestSetContentDispositionEncodingFallbackArrayFunction)(
@@ -248,6 +250,14 @@ void ResourceRequest::setStorageSession(CFURLStorageSessionRef storageSession) {
 
 #endif  // USE(CFNETWORK)
 
+bool ResourceRequest::httpPipeliningEnabled() {
+  return s_httpPipeliningEnabled;
+}
+
+void ResourceRequest::setHTTPPipeliningEnabled(bool flag) {
+  s_httpPipeliningEnabled = flag;
+}
+
 unsigned initializeMaximumHTTPConnectionCountPerHost() {
   static const unsigned preferredConnectionCount = 6;
   static const unsigned unlimitedConnectionCount = 10000;
@@ -257,7 +267,7 @@ unsigned initializeMaximumHTTPConnectionCountPerHost() {
       wkInitializeMaximumHTTPConnectionCountPerHost(preferredConnectionCount);
 
 #if PLATFORM(MAC)
-  if (isHTTPPipeliningEnabled()) {
+  if (ResourceRequest::httpPipeliningEnabled()) {
     wkSetHTTPPipeliningMaximumPriority(ResourceLoadPriorityHighest);
     wkSetHTTPPipeliningMinimumFastLanePriority(ResourceLoadPriorityMedium);
     // When pipelining do not rate-limit requests sent from WebCore since
@@ -267,25 +277,6 @@ unsigned initializeMaximumHTTPConnectionCountPerHost() {
 #endif
 
   return maximumHTTPConnectionCountPerHost;
-}
-
-static inline bool readBooleanPreference(CFStringRef key) {
-  Boolean keyExistsAndHasValidFormat;
-  Boolean result = CFPreferencesGetAppBooleanValue(
-      key, kCFPreferencesCurrentApplication, &keyExistsAndHasValidFormat);
-  return keyExistsAndHasValidFormat ? result : false;
-}
-
-bool isHTTPPipeliningEnabled() {
-  static bool isEnabled =
-      readBooleanPreference(CFSTR("WebKitEnableHTTPPipelining"));
-  return isEnabled;
-}
-
-bool shouldForceHTTPPipeliningPriorityHigh() {
-  static bool shouldForcePriorityHigh =
-      readBooleanPreference(CFSTR("WebKitForceHTTPPipeliningPriorityHigh"));
-  return shouldForcePriorityHigh;
 }
 
 }  // namespace WebCore
