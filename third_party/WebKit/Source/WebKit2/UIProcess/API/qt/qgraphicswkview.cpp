@@ -50,6 +50,7 @@ struct QGraphicsWKViewPrivate {
   QGraphicsWKViewPrivate(QGraphicsWKView* view);
   WKPageRef pageRef() const { return page->pageRef(); }
 
+  void onToolTipChanged(const QString&);
   void onScaleChanged();
   void commitScale();
 
@@ -90,6 +91,8 @@ QGraphicsWKView::QGraphicsWKView(QWKContext* context,
           SLOT(focusNextPrevChildCallback(bool)));
   connect(d->page, SIGNAL(showContextMenu(QSharedPointer<QMenu>)), this,
           SLOT(showContextMenu(QSharedPointer<QMenu>)));
+  connect(d->page, SIGNAL(toolTipChanged(QString)), this,
+          SLOT(onToolTipChanged(QString)));
 }
 
 QGraphicsWKView::~QGraphicsWKView() {
@@ -404,6 +407,10 @@ void QGraphicsWKViewPrivate::onScaleChanged() {
   if (!m_isChangingScale)
     m_scaleCommitTimer.startOneShot(0.1);
 #endif
+}
+
+void QGraphicsWKViewPrivate::onToolTipChanged(const QString& toolTip) {
+  q->setToolTip(toolTip);
 }
 
 void QGraphicsWKViewPrivate::commitScale() {

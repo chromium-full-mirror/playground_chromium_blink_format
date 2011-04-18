@@ -124,6 +124,7 @@ class QWEBKIT_EXPORT QWKPage : public QObject {
 
  public:
   Q_SIGNAL void statusBarMessage(const QString&);
+  Q_SIGNAL void toolTipChanged(const QString&);
   Q_SIGNAL void titleChanged(const QString&);
   Q_SIGNAL void loadStarted();
   Q_SIGNAL void loadFinished(bool ok);
