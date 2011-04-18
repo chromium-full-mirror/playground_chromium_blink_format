@@ -229,10 +229,10 @@ class Structure : public JSCell {
                                            Structure*,
                                            DictionaryKind);
 
-  size_t put(JSGlobalData&,
-             const Identifier& propertyName,
-             unsigned attributes,
-             JSCell* specificValue);
+  size_t putSpecificValue(JSGlobalData&,
+                          const Identifier& propertyName,
+                          unsigned attributes,
+                          JSCell* specificValue);
   size_t remove(const Identifier& propertyName);
 
   void createPropertyMap(unsigned keyCount = 0);
