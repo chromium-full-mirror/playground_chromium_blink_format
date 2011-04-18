@@ -35,7 +35,7 @@ class KURL;
 namespace WebKit {
 
 class PluginInfoStore {
-  WTF_MAKE_NONCOPYABLE(PluginInfoStore)
+  WTF_MAKE_NONCOPYABLE(PluginInfoStore);
 
  public:
   PluginInfoStore();
