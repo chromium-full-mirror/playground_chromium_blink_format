@@ -36,6 +36,7 @@
 #include "ExceptionCode.h"
 #include "InspectorDatabaseResource.h"
 #include "InspectorFrontend.h"
+#include "InspectorState.h"
 #include "InspectorValues.h"
 #include "InstrumentingAgents.h"
 #include "SQLError.h"
@@ -51,6 +52,10 @@
 #include <wtf/Vector.h>
 
 namespace WebCore {
+
+namespace DatabaseAgentState {
+static const char databaseAgentEnabled[] = "databaseAgentEnabled";
+};
 
 class InspectorDatabaseAgent::FrontendProvider
     : public RefCounted<InspectorDatabaseAgent::FrontendProvider> {
@@ -268,8 +273,11 @@ void InspectorDatabaseAgent::clearResources() {
 }
 
 InspectorDatabaseAgent::InspectorDatabaseAgent(
-    InstrumentingAgents* instrumentingAgents)
-    : m_instrumentingAgents(instrumentingAgents), m_enabled(false) {
+    InstrumentingAgents* instrumentingAgents,
+    InspectorState* state)
+    : m_instrumentingAgents(instrumentingAgents),
+      m_inspectorState(state),
+      m_enabled(false) {
   m_instrumentingAgents->setInspectorDatabaseAgent(this);
 }
 
@@ -284,13 +292,15 @@ void InspectorDatabaseAgent::setFrontend(InspectorFrontend* frontend) {
 void InspectorDatabaseAgent::clearFrontend() {
   m_frontendProvider->clearFrontend();
   m_frontendProvider.clear();
-  m_enabled = false;
+  disable(0);
 }
 
 void InspectorDatabaseAgent::enable(ErrorString*) {
   if (m_enabled)
     return;
   m_enabled = true;
+  m_inspectorState->setBoolean(DatabaseAgentState::databaseAgentEnabled,
+                               m_enabled);
 
   DatabaseResourcesMap::iterator databasesEnd = m_resources.end();
   for (DatabaseResourcesMap::iterator it = m_resources.begin();
@@ -302,6 +312,13 @@ void InspectorDatabaseAgent::disable(ErrorString*) {
   if (!m_enabled)
     return;
   m_enabled = false;
+  m_inspectorState->setBoolean(DatabaseAgentState::databaseAgentEnabled,
+                               m_enabled);
+}
+
+void InspectorDatabaseAgent::restore() {
+  m_enabled =
+      m_inspectorState->getBoolean(DatabaseAgentState::databaseAgentEnabled);
 }
 
 void InspectorDatabaseAgent::getDatabaseTableNames(

@@ -39,6 +39,7 @@ class Database;
 class InspectorArray;
 class InspectorDatabaseResource;
 class InspectorFrontend;
+class InspectorState;
 class InstrumentingAgents;
 
 typedef String ErrorString;
@@ -48,8 +49,9 @@ class InspectorDatabaseAgent {
   class FrontendProvider;
 
   static PassOwnPtr<InspectorDatabaseAgent> create(
-      InstrumentingAgents* instrumentingAgents) {
-    return adoptPtr(new InspectorDatabaseAgent(instrumentingAgents));
+      InstrumentingAgents* instrumentingAgents,
+      InspectorState* state) {
+    return adoptPtr(new InspectorDatabaseAgent(instrumentingAgents, state));
   }
   ~InspectorDatabaseAgent();
 
@@ -57,6 +59,7 @@ class InspectorDatabaseAgent {
   void clearFrontend();
 
   void clearResources();
+  void restore();
 
   // Called from the front-end.
   void enable(ErrorString*);
@@ -79,12 +82,13 @@ class InspectorDatabaseAgent {
                        const String& version);
 
  private:
-  explicit InspectorDatabaseAgent(InstrumentingAgents*);
+  explicit InspectorDatabaseAgent(InstrumentingAgents*, InspectorState*);
 
   Database* databaseForId(int databaseId);
   InspectorDatabaseResource* findByFileName(const String& fileName);
 
   InstrumentingAgents* m_instrumentingAgents;
+  InspectorState* m_inspectorState;
   typedef HashMap<int, RefPtr<InspectorDatabaseResource>> DatabaseResourcesMap;
   DatabaseResourcesMap m_resources;
   RefPtr<FrontendProvider> m_frontendProvider;
