@@ -271,6 +271,16 @@ class InjectedBundlePage {
                                WKStringRef defaultValue,
                                WKBundleFrameRef);
 
+#if ENABLE(FULLSCREEN_API)
+  // Full Screen client
+  static bool supportsFullScreen(WKBundlePageRef,
+                                 WKFullScreenKeyboardRequestType);
+  static void enterFullScreenForElement(WKBundlePageRef,
+                                        WKBundleNodeHandleRef element);
+  static void exitFullScreenForElement(WKBundlePageRef,
+                                       WKBundleNodeHandleRef element);
+#endif
+
   // Editor client
   static bool shouldBeginEditing(WKBundlePageRef,
                                  WKBundleRangeHandleRef,
