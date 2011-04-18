@@ -31,32 +31,48 @@
 
 namespace WebCore {
 
-inline JSNode* getCachedDOMNodeWrapper(DOMWrapperWorld* world, Node* node) {
-  if (world->isNormal())
-    return static_cast<JSNode*>(node->wrapper());
-  return static_cast<JSNode*>(getCachedDOMObjectWrapper(world, node));
+class JSNodeOwner : public JSC::WeakHandleOwner {
+  virtual bool isReachableFromOpaqueRoots(JSC::Handle<JSC::Unknown>,
+                                          void* context,
+                                          JSC::MarkStack&);
+  virtual void finalize(JSC::Handle<JSC::Unknown>, void* context);
+};
+
+inline JSC::WeakHandleOwner* wrapperOwner(DOMWrapperWorld*, Node*) {
+  DEFINE_STATIC_LOCAL(JSNodeOwner, jsNodeOwner, ());
+  return &jsNodeOwner;
 }
 
-inline void cacheDOMNodeWrapper(DOMWrapperWorld* world,
-                                Node* node,
-                                JSNode* wrapper) {
-  ASSERT(wrapper);
-  if (world->isNormal()) {
-    node->setWrapper(*world->globalData(), wrapper, world->jsNodeHandleOwner(),
-                     node);
-    return;
-  }
-  cacheDOMObjectWrapper(world, node, wrapper);
+inline void* wrapperContext(DOMWrapperWorld* world, Node*) {
+  return world;
 }
 
-inline void uncacheDOMNodeWrapper(DOMWrapperWorld* world,
-                                  Node* node,
-                                  JSNode* jsNode) {
-  if (world->isNormal()) {
-    node->clearWrapper();
-    return;
-  }
-  uncacheDOMObjectWrapper(world, node, jsNode);
+inline JSDOMWrapper* getInlineCachedWrapper(DOMWrapperWorld* world,
+                                            Node* node) {
+  if (!world->isNormal())
+    return 0;
+  return node->wrapper();
+}
+
+inline bool setInlineCachedWrapper(DOMWrapperWorld* world,
+                                   Node* node,
+                                   JSDOMWrapper* wrapper) {
+  if (!world->isNormal())
+    return false;
+  ASSERT(!node->wrapper());
+  node->setWrapper(*world->globalData(), wrapper, wrapperOwner(world, node),
+                   wrapperContext(world, node));
+  return true;
+}
+
+inline bool clearInlineCachedWrapper(DOMWrapperWorld* world,
+                                     Node* node,
+                                     JSDOMWrapper* wrapper) {
+  if (!world->isNormal())
+    return false;
+  ASSERT_UNUSED(wrapper, node->wrapper() == wrapper);
+  node->clearWrapper();
+  return true;
 }
 
 JSC::JSValue createWrapper(JSC::ExecState*, JSDOMGlobalObject*, Node*);
@@ -67,7 +83,8 @@ inline JSC::JSValue toJS(JSC::ExecState* exec,
   if (!node)
     return JSC::jsNull();
 
-  JSNode* wrapper = getCachedDOMNodeWrapper(currentWorld(exec), node);
+  JSNode* wrapper =
+      static_cast<JSNode*>(getCachedWrapper(currentWorld(exec), node));
   if (wrapper)
     return wrapper;
 
