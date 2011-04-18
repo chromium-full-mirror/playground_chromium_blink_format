@@ -1032,7 +1032,7 @@ void FrameLoaderClientQt::dispatchWillSendRequest(
       url.host() != QLatin1String("255.255.255.255") &&
       url.host().toLower() != QLatin1String("localhost")) {
     printf("Blocked access to external URL %s\n",
-           qPrintable(drtDescriptionSuitableForTestResult(url)));
+           qPrintable(drtDescriptionSuitableForTestResult(newRequest.url())));
     newRequest.setURL(QUrl());
     return;
   }
