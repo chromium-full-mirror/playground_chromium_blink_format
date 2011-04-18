@@ -348,7 +348,7 @@ void InspectorCSSAgent::setStyleSheetText(ErrorString* errorString,
   if (inspectorStyleSheet->setText(text))
     inspectorStyleSheet->reparseStyleSheet(text);
   else
-    *errorString = "Internal error setting style sheet text.";
+    *errorString = "Internal error setting style sheet text";
 }
 
 void InspectorCSSAgent::setPropertyText(
@@ -366,8 +366,8 @@ void InspectorCSSAgent::setPropertyText(
   if (!inspectorStyleSheet)
     return;
 
-  bool success = inspectorStyleSheet->setPropertyText(compoundId, propertyIndex,
-                                                      text, overwrite);
+  bool success = inspectorStyleSheet->setPropertyText(
+      errorString, compoundId, propertyIndex, text, overwrite);
   if (success)
     *result = inspectorStyleSheet->buildObjectForStyle(
         inspectorStyleSheet->styleForId(compoundId));
@@ -387,8 +387,8 @@ void InspectorCSSAgent::toggleProperty(
   if (!inspectorStyleSheet)
     return;
 
-  bool success =
-      inspectorStyleSheet->toggleProperty(compoundId, propertyIndex, disable);
+  bool success = inspectorStyleSheet->toggleProperty(errorString, compoundId,
+                                                     propertyIndex, disable);
   if (success)
     *result = inspectorStyleSheet->buildObjectForStyle(
         inspectorStyleSheet->styleForId(compoundId));

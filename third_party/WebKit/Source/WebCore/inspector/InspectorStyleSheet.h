@@ -52,6 +52,8 @@ class Node;
 
 #if ENABLE(INSPECTOR)
 
+typedef String ErrorString;
+
 class InspectorCSSId {
  public:
   InspectorCSSId() {}
@@ -123,8 +125,11 @@ class InspectorStyle : public RefCounted<InspectorStyle> {
   CSSStyleDeclaration* cssStyle() const { return m_style.get(); }
   PassRefPtr<InspectorObject> buildObjectForStyle() const;
   bool hasDisabledProperties() const { return !m_disabledProperties.isEmpty(); }
-  bool setPropertyText(unsigned index, const String& text, bool overwrite);
-  bool toggleProperty(unsigned index, bool disable);
+  bool setPropertyText(ErrorString*,
+                       unsigned index,
+                       const String& text,
+                       bool overwrite);
+  bool toggleProperty(ErrorString*, unsigned index, bool disable);
 
  private:
   InspectorStyle(const InspectorCSSId& styleId,
@@ -180,11 +185,13 @@ class InspectorStyleSheet : public RefCounted<InspectorStyleSheet> {
   PassRefPtr<InspectorObject> buildObjectForStyleSheetInfo();
   PassRefPtr<InspectorObject> buildObjectForRule(CSSStyleRule*);
   PassRefPtr<InspectorObject> buildObjectForStyle(CSSStyleDeclaration*);
-  bool setPropertyText(const InspectorCSSId&,
+  bool setPropertyText(ErrorString*,
+                       const InspectorCSSId&,
                        unsigned propertyIndex,
                        const String& text,
                        bool overwrite);
-  bool toggleProperty(const InspectorCSSId&,
+  bool toggleProperty(ErrorString*,
+                      const InspectorCSSId&,
                       unsigned propertyIndex,
                       bool disable);
 
