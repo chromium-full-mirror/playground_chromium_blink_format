@@ -27,13 +27,12 @@
 #include "stdafx.h"
 #include "PrintWebUIDelegate.h"
 
+#include <WebKit/WebKitCOMAPI.h>
 #include <commctrl.h>
 #include <commdlg.h>
 #include <objbase.h>
 #include <shlwapi.h>
 #include <wininet.h>
-
-#include <WebKit/WebKitCOMAPI.h>
 
 static const int MARGIN = 20;
 
@@ -134,22 +133,22 @@ HRESULT PrintWebUIDelegate::drawHeaderInRect(
   // Turn off header for now.
   HDC dc = reinterpret_cast<HDC>(drawingContext);
 
-  HFONT hFont = (HFONT)::GetStockObject(ANSI_VAR_FONT);
-  HFONT hOldFont = (HFONT)::SelectObject(dc, hFont);
+  HGDIOBJ hFont = ::GetStockObject(ANSI_VAR_FONT);
+  HGDIOBJ hOldFont = ::SelectObject(dc, hFont);
 
-  LPCTSTR header(_T("[Sample Header]"));
-  int length = _tcslen(header);
+  LPCWSTR header = L"[Sample Header]";
+  size_t length = wcslen(header);
 
-  int rc = ::DrawText(dc, header, length, rect,
-                      DT_LEFT | DT_NOCLIP | DT_VCENTER | DT_SINGLELINE);
+  int rc = ::DrawTextW(dc, header, length, rect,
+                       DT_LEFT | DT_NOCLIP | DT_VCENTER | DT_SINGLELINE);
   ::SelectObject(dc, hOldFont);
 
   if (!rc)
     return E_FAIL;
 
   ::MoveToEx(dc, rect->left, rect->bottom, 0);
-  HPEN hPen = (HPEN)::GetStockObject(BLACK_PEN);
-  HPEN hOldPen = (HPEN)::SelectObject(dc, hPen);
+  HGDIOBJ hPen = ::GetStockObject(BLACK_PEN);
+  HGDIOBJ hOldPen = ::SelectObject(dc, hPen);
   ::LineTo(dc, rect->right, rect->bottom);
   ::SelectObject(dc, hOldPen);
 
@@ -167,22 +166,22 @@ HRESULT PrintWebUIDelegate::drawFooterInRect(
 
   HDC dc = reinterpret_cast<HDC>(drawingContext);
 
-  HFONT hFont = (HFONT)::GetStockObject(ANSI_VAR_FONT);
-  HFONT hOldFont = (HFONT)::SelectObject(dc, hFont);
+  HGDIOBJ hFont = ::GetStockObject(ANSI_VAR_FONT);
+  HGDIOBJ hOldFont = ::SelectObject(dc, hFont);
 
-  LPCTSTR footer(_T("[Sample Footer]"));
-  int length = _tcslen(footer);
+  LPCWSTR footer = L"[Sample Footer]";
+  size_t length = wcslen(footer);
 
   // Add a line, 1/10th inch above the footer text from left margin to right
   // margin.
   ::MoveToEx(dc, rect->left, rect->top, 0);
-  HPEN hPen = (HPEN)::GetStockObject(BLACK_PEN);
-  HPEN hOldPen = (HPEN)::SelectObject(dc, hPen);
+  HGDIOBJ hPen = ::GetStockObject(BLACK_PEN);
+  HGDIOBJ hOldPen = ::SelectObject(dc, hPen);
   ::LineTo(dc, rect->right, rect->top);
   ::SelectObject(dc, hOldPen);
 
-  int rc = ::DrawText(dc, footer, length, rect,
-                      DT_LEFT | DT_NOCLIP | DT_VCENTER | DT_SINGLELINE);
+  int rc = ::DrawTextW(dc, footer, length, rect,
+                       DT_LEFT | DT_NOCLIP | DT_VCENTER | DT_SINGLELINE);
   ::SelectObject(dc, hOldFont);
 
   if (!rc)
