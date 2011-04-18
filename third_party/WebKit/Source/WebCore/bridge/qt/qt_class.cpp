@@ -88,7 +88,7 @@ JSValue QtClass::fallbackObject(ExecState* exec,
       QtRuntimeMetaMethod* val = new (exec)
           QtRuntimeMetaMethod(exec, identifier, static_cast<QtInstance*>(inst),
                               index, normal, false);
-      qtinst->m_methods.insert(name, val);
+      qtinst->m_methods.insert(name, Global<JSObject>(exec->globalData(), val));
       return val;
     }
   }
@@ -109,7 +109,7 @@ JSValue QtClass::fallbackObject(ExecState* exec,
       QtRuntimeMetaMethod* val = new (exec)
           QtRuntimeMetaMethod(exec, identifier, static_cast<QtInstance*>(inst),
                               index, normal, false);
-      qtinst->m_methods.insert(name, val);
+      qtinst->m_methods.insert(name, Global<JSObject>(exec->globalData(), val));
       return val;
     }
   }
