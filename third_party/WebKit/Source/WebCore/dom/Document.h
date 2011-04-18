@@ -1187,9 +1187,9 @@ class Document : public TreeScope, public ScriptExecutionContext {
   const QualifiedName& idAttributeName() const { return m_idAttributeName; }
 
 #if ENABLE(FULLSCREEN_API)
-  bool webkitIsFullScreen() const { return m_isFullScreen; }
+  bool webkitIsFullScreen() const { return m_fullScreenElement.get(); }
   bool webkitFullScreenKeyboardInputAllowed() const {
-    return m_isFullScreen && m_areKeysEnabledInFullScreen;
+    return m_fullScreenElement.get() && m_areKeysEnabledInFullScreen;
   }
   Element* webkitCurrentFullScreenElement() const {
     return m_fullScreenElement.get();
@@ -1551,7 +1551,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
   QualifiedName m_idAttributeName;
 
 #if ENABLE(FULLSCREEN_API)
-  bool m_isFullScreen;
   bool m_areKeysEnabledInFullScreen;
   RefPtr<Element> m_fullScreenElement;
   RenderFullScreen* m_fullScreenRenderer;
