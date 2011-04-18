@@ -99,7 +99,7 @@ class QtInstance : public Instance {
   mutable QtClass* m_class;
   QPointer<QObject> m_object;
   QObject* m_hashkey;
-  mutable QHash<QByteArray, Global<JSObject>> m_methods;
+  mutable QHash<QByteArray, Strong<JSObject>> m_methods;
   mutable QHash<QString, QtField*> m_fields;
   mutable WriteBarrier<QtRuntimeMetaMethod> m_defaultMethod;
   QScriptEngine::ValueOwnership m_ownership;
