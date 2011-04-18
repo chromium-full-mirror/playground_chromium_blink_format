@@ -462,7 +462,7 @@ String getURL(const DragDataMap* data,
       AdoptCF, CFStringCreateWithCharacters(
                    kCFAllocatorDefault,
                    (const UniChar*)stringData.charactersWithNullTermination(),
-                   stringData.length()));
+                   wcslen(stringData.charactersWithNullTermination())));
   if (urlFromPath(pathAsCFString.get(), url) && title)
     *title = url;
 #endif
