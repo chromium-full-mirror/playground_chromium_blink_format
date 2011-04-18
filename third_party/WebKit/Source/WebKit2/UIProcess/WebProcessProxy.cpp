@@ -227,9 +227,11 @@ void WebProcessProxy::addBackForwardItem(
 #if ENABLE(PLUGIN_PROCESS)
 void WebProcessProxy::getPluginProcessConnection(
     const String& pluginPath,
-    CoreIPC::ArgumentEncoder* reply) {
-  PluginProcessManager::shared().getPluginProcessConnection(pluginPath, this,
-                                                            reply);
+    PassRefPtr<
+        Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>
+        reply) {
+  PluginProcessManager::shared().getPluginProcessConnection(
+      context()->pluginInfoStore(), pluginPath, reply);
 }
 #endif
 
@@ -275,22 +277,6 @@ CoreIPC::SyncReplyMode WebProcessProxy::didReceiveSyncMessage(
   if (messageID.is<CoreIPC::MessageClassWebProcessProxy>())
     return didReceiveSyncWebProcessProxyMessage(connection, messageID,
                                                 arguments, reply);
-
-#if ENABLE(PLUGIN_PROCESS)
-  if (messageID.is<CoreIPC::MessageClassWebProcessProxyLegacy>()) {
-    switch (messageID.get<WebProcessProxyLegacyMessage::Kind>()) {
-      case WebProcessProxyLegacyMessage::GetPluginProcessConnection: {
-        String pluginPath;
-
-        if (!arguments->decode(CoreIPC::Out(pluginPath)))
-          return CoreIPC::AutomaticReply;
-
-        getPluginProcessConnection(pluginPath, reply);
-        return CoreIPC::ManualReply;
-      }
-    }
-  }
-#endif
 
   if (messageID.is<CoreIPC::MessageClassWebContext>() ||
       messageID.is<CoreIPC::MessageClassWebContextLegacy>() ||

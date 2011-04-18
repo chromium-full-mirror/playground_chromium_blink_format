@@ -31,6 +31,7 @@
 #include "Connection.h"
 #include "PluginInfoStore.h"
 #include "ProcessLauncher.h"
+#include "WebProcessProxyMessages.h"
 #include <wtf/Deque.h>
 
 #if PLATFORM(MAC)
@@ -67,8 +68,9 @@ class PluginProcessProxy : CoreIPC::Connection::Client,
   // connection identifier will be
   // encoded in the given argument encoder and sent back to the connection of
   // the given web process.
-  void createWebProcessConnection(WebProcessProxy*,
-                                  CoreIPC::ArgumentEncoder* reply);
+  void getPluginProcessConnection(
+      PassRefPtr<
+          Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>);
 
   // Asks the plug-in process to get a list of domains for which the plug-in has
   // data stored.
@@ -139,7 +141,8 @@ class PluginProcessProxy : CoreIPC::Connection::Client,
   // The process launcher for the plug-in host process.
   RefPtr<ProcessLauncher> m_processLauncher;
 
-  Deque<std::pair<RefPtr<WebProcessProxy>, CoreIPC::ArgumentEncoder*>>
+  Deque<RefPtr<
+      Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>>
       m_pendingConnectionReplies;
 
   Vector<uint64_t> m_pendingGetSitesRequests;
