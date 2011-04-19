@@ -28,7 +28,7 @@
 
 #if !defined(BUILDING_ON_TIGER) && !defined(BUILDING_ON_LEOPARD) && \
     !defined(BUILDING_ON_SNOW_LEOPARD)
-#import <AppKit/NSTextChecker.h>
+#import <AppKit/NSSpellChecker.h>
 #import <WebCore/SpellingCorrectionController.h>
 #import <wtf/RetainPtr.h>
 
@@ -60,7 +60,7 @@ class CorrectionPanel {
   void handleAcceptedReplacement(NSString* acceptedReplacement,
                                  NSString* replaced,
                                  NSString* proposedReplacement,
-                                 NSCorrectionBubbleType);
+                                 NSCorrectionIndicatorType);
 
   bool m_wasDismissedExternally;
   WebCore::ReasonForDismissingCorrectionPanel m_reasonForDismissing;
