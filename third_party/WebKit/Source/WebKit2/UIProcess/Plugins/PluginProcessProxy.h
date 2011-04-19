@@ -83,6 +83,9 @@ class PluginProcessProxy : CoreIPC::Connection::Client,
                      uint64_t maxAgeInSeconds,
                      uint64_t callbackID);
 
+  // Terminates the plug-in process.
+  void terminate();
+
  private:
   PluginProcessProxy(PluginProcessManager*, const PluginInfoStore::Plugin&);
 

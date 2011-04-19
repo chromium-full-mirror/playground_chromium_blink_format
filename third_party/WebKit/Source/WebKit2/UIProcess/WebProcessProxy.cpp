@@ -232,6 +232,10 @@ void WebProcessProxy::getPluginProcessConnection(
   PluginProcessManager::shared().getPluginProcessConnection(
       context()->pluginInfoStore(), pluginPath, reply);
 }
+
+void WebProcessProxy::pluginSyncMessageSendTimedOut(const String& pluginPath) {
+  PluginProcessManager::shared().pluginSyncMessageSendTimedOut(pluginPath);
+}
 #endif
 
 void WebProcessProxy::didReceiveMessage(CoreIPC::Connection* connection,

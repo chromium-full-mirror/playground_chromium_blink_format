@@ -150,6 +150,7 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
       const String& pluginPath,
       PassRefPtr<
           Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>);
+  void pluginSyncMessageSendTimedOut(const String& pluginPath);
 #endif
 
   // CoreIPC::Connection::Client

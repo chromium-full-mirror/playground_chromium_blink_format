@@ -68,10 +68,13 @@ class PluginProcessManager {
                      uint64_t maxAgeInSeconds,
                      uint64_t callbackID);
 
+  void pluginSyncMessageSendTimedOut(const String& pluginPath);
+
  private:
   PluginProcessManager();
 
   PluginProcessProxy* getOrCreatePluginProcess(const PluginInfoStore::Plugin&);
+  PluginProcessProxy* pluginProcessWithPath(const String& pluginPath);
 
   Vector<PluginProcessProxy*> m_pluginProcesses;
 };
