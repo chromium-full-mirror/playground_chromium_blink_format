@@ -86,9 +86,11 @@ class Range : public RefCounted<Range> {
   static short compareBoundaryPoints(Node* containerA,
                                      int offsetA,
                                      Node* containerB,
-                                     int offsetB);
+                                     int offsetB,
+                                     ExceptionCode&);
   static short compareBoundaryPoints(const RangeBoundaryPoint& boundaryA,
-                                     const RangeBoundaryPoint& boundaryB);
+                                     const RangeBoundaryPoint& boundaryB,
+                                     ExceptionCode&);
   bool boundaryPointsValid() const;
   bool intersectsNode(Node* refNode, ExceptionCode&);
   void deleteContents(ExceptionCode&);
