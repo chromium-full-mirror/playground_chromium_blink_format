@@ -61,6 +61,7 @@ class DynamicNodeList : public NodeList {
 
   // Other methods (not part of DOM)
   void invalidateCache();
+  Node* rootNode() const { return m_rootNode.get(); }
 
  protected:
   DynamicNodeList(PassRefPtr<Node> rootNode);
@@ -73,6 +74,7 @@ class DynamicNodeList : public NodeList {
   bool m_ownsCaches;
 
  private:
+  virtual bool isDynamicNodeList() const;
   Node* itemForwardsFromCurrent(Node* start,
                                 unsigned offset,
                                 int remainingOffset) const;
