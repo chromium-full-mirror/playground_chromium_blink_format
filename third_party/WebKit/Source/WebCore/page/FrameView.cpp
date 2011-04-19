@@ -520,6 +520,8 @@ void FrameView::applyOverflowToViewport(RenderObject* o,
 
 void FrameView::calculateScrollbarModesForLayout(ScrollbarMode& hMode,
                                                  ScrollbarMode& vMode) {
+  m_viewportRenderer = 0;
+
   const HTMLFrameOwnerElement* owner = m_frame->ownerElement();
   if (owner && (owner->scrollingMode() == ScrollbarAlwaysOff)) {
     hMode = ScrollbarAlwaysOff;
