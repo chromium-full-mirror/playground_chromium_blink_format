@@ -40,13 +40,13 @@ namespace WebCore {
 
 UniscribeHelperTextRun::UniscribeHelperTextRun(const TextRun& run,
                                                const Font& font)
-    : UniscribeHelper(
-          run.characters(),
-          run.length(),
-          run.rtl(),
-          font.primaryFont()->platformData().hfont(),
-          font.primaryFont()->platformData().scriptCache(),
-          font.primaryFont()->platformData().scriptFontProperties()),
+    : UniscribeHelper(run.characters(),
+                      run.length(),
+                      run.rtl(),
+                      font.primaryFont()->platformData().hfont(),
+                      font.primaryFont()->platformData().scriptCache(),
+                      font.primaryFont()->platformData().scriptFontProperties(),
+                      font.primaryFont()->spaceGlyph()),
       m_font(&font),
       m_fontIndex(0) {
   setDirectionalOverride(run.directionalOverride());
@@ -75,7 +75,8 @@ UniscribeHelperTextRun::UniscribeHelperTextRun(
                       isRtl,
                       hfont,
                       scriptCache,
-                      fontProperties),
+                      fontProperties,
+                      0),
       m_font(0),
       m_fontIndex(-1) {}
 

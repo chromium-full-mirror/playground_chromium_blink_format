@@ -86,7 +86,8 @@ bool getDerivedFontData(const UChar* family,
                         LOGFONT*,
                         int* ascent,
                         HFONT*,
-                        SCRIPT_CACHE**);
+                        SCRIPT_CACHE**,
+                        WORD* spaceGlyph);
 
 enum {
   FontStyleNormal = 0,
