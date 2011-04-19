@@ -120,6 +120,7 @@ class GLES2Canvas {
   DrawingBuffer* drawingBuffer() const { return m_drawingBuffer; }
 
  private:
+  void applyState();
   void scissorClear(float x, float y, float width, float height);
   void drawTexturedRectTile(Texture* texture,
                             int tile,
@@ -145,7 +146,6 @@ class GLES2Canvas {
                     const float* kernel,
                     int kernelWidth);
 
-  void applyCompositeOperator(CompositeOperator);
   void tesselateAndFillPath(const Path&, const Color&);
   void fillPathInternal(const Path&, const Color&);
   void fillRectInternal(const FloatRect&, const Color&);
