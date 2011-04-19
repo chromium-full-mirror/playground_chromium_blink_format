@@ -29,15 +29,15 @@
 namespace WebCore {
 
 enum ResourceLoadPriority {
-  ResourceLoadPriorityVeryLow,
+  // The unresolved priority is here for the convenience of the clients. It
+  // should not be passed to the ResourceLoadScheduler.
+  ResourceLoadPriorityUnresolved = -1,
+  ResourceLoadPriorityVeryLow = 0,
   ResourceLoadPriorityLow,
   ResourceLoadPriorityMedium,
   ResourceLoadPriorityHigh,
   ResourceLoadPriorityLowest = ResourceLoadPriorityVeryLow,
   ResourceLoadPriorityHighest = ResourceLoadPriorityHigh,
-  // The unresolved priority is here for the convenience of the clients. It
-  // should not be passed to the ResourceLoadScheduler.
-  ResourceLoadPriorityUnresolved,
 };
 }
 
