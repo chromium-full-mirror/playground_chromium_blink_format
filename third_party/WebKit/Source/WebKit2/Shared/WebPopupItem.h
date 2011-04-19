@@ -37,7 +37,7 @@ class ArgumentEncoder;
 namespace WebKit {
 
 struct WebPopupItem {
-  enum Type { Seperator, Item };
+  enum Type { Separator, Item };
 
   WebPopupItem();
   WebPopupItem(Type);
@@ -48,7 +48,7 @@ struct WebPopupItem {
                const String& toolTip,
                const String& accessibilityText,
                bool isEnabled,
-               bool m_isLabel);
+               bool isLabel);
 
   void encode(CoreIPC::ArgumentEncoder*) const;
   static bool decode(CoreIPC::ArgumentDecoder*, WebPopupItem&);
