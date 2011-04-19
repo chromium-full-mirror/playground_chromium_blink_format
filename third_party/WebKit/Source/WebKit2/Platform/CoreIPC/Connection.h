@@ -99,7 +99,6 @@ class Connection : public ThreadSafeRefCounted<Connection> {
    public:
     virtual void didClose(Connection*) = 0;
     virtual void didReceiveInvalidMessage(Connection*, MessageID) = 0;
-    virtual void didFailToSendSyncMessage(Connection*) {}
 
 #if PLATFORM(WIN)
     virtual Vector<HWND>
@@ -135,6 +134,8 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   void
   setOnlySendMessagesAsDispatchWhenWaitingForSyncReplyWhenProcessingSuchAMessage(
       bool);
+  void setShouldExitOnSyncMessageSendFailure(
+      bool shouldExitOnSyncMessageSendFailure);
 
   // The set callback will be called on the connection work queue when the
   // connection is closed,
@@ -258,6 +259,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   void dispatchMessage(IncomingMessage&);
   void dispatchMessages();
   void dispatchSyncMessage(MessageID, ArgumentDecoder*);
+  void didFailToSendSyncMessage();
 
   // Can be called on any thread.
   void enqueueIncomingMessage(IncomingMessage&);
@@ -268,6 +270,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
 
   bool
       m_onlySendMessagesAsDispatchWhenWaitingForSyncReplyWhenProcessingSuchAMessage;
+  bool m_shouldExitOnSyncMessageSendFailure;
   DidCloseOnConnectionWorkQueueCallback m_didCloseOnConnectionWorkQueueCallback;
 
   bool m_isConnected;
