@@ -106,8 +106,8 @@ class WebPageGroupProxy;
 class WebPopupMenu;
 class WebWheelEvent;
 struct AttributedString;
+struct EditorState;
 struct PrintInfo;
-struct TextInputState;
 struct WebPageCreationParameters;
 struct WebPreferencesStore;
 
@@ -244,6 +244,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   WebFrame* mainFrame() const { return m_mainFrame.get(); }
   PassRefPtr<Plugin> createPlugin(const Plugin::Parameters&);
 
+  EditorState editorState() const;
+
   String renderTreeExternalRepresentation() const;
   void executeEditingCommand(const String& commandName, const String& argument);
   bool isEditingCommandEnabled(const String& commandName);
@@ -379,13 +381,13 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                       uint64_t selectionEnd,
                       uint64_t replacementRangeStart,
                       uint64_t replacementRangeEnd,
-                      TextInputState& newState);
-  void confirmComposition(TextInputState& newState);
+                      EditorState& newState);
+  void confirmComposition(EditorState& newState);
   void insertText(const String& text,
                   uint64_t replacementRangeStart,
                   uint64_t replacementRangeEnd,
                   bool& handled,
-                  TextInputState& newState);
+                  EditorState& newState);
   void getMarkedRange(uint64_t& location, uint64_t& length);
   void getSelectedRange(uint64_t& location, uint64_t& length);
   void getAttributedSubstringFromRange(uint64_t location,
@@ -397,7 +399,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
                                   WebCore::IntRect& resultRect);
   void executeKeypressCommands(const Vector<WebCore::KeypressCommand>&,
                                bool& handled,
-                               TextInputState& newState);
+                               EditorState& newState);
   void writeSelectionToPasteboard(
       const WTF::String& pasteboardName,
       const WTF::Vector<WTF::String>& pasteboardTypes,

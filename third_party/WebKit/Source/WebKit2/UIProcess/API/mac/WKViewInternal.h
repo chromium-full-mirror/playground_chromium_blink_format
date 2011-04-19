@@ -40,7 +40,6 @@ namespace WebKit {
 class DrawingAreaProxy;
 class FindIndicator;
 class LayerTreeContext;
-struct TextInputState;
 }
 
 @class WKFullScreenWindowController;
@@ -57,8 +56,7 @@ struct TextInputState;
                            enabled:(BOOL)isEnabled
                              state:(int)newState;
 - (BOOL)_interpretKeyEvent:(NSEvent*)theEvent
-    withCachedTextInputState:(const WebKit::TextInputState&)cachedTextInputState
-            savingCommandsTo:(Vector<WebCore::KeypressCommand>&)commands;
+          savingCommandsTo:(Vector<WebCore::KeypressCommand>&)commands;
 - (void)_resendKeyDownEvent:(NSEvent*)event;
 - (bool)_executeSavedCommandBySelector:(SEL)selector;
 - (NSRect)_convertToDeviceSpace:(NSRect)rect;

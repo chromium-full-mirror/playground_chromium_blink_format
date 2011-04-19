@@ -75,7 +75,6 @@ class PageClientImpl : public PageClient {
   virtual bool canUndoRedo(WebPageProxy::UndoOrRedo);
   virtual void executeUndoRedo(WebPageProxy::UndoOrRedo);
   virtual bool interpretKeyEvent(const NativeWebKeyboardEvent&,
-                                 const TextInputState&,
                                  Vector<WebCore::KeypressCommand>&);
   virtual bool executeSavedCommandBySelector(const String& selector);
   virtual void setDragImage(const WebCore::IntPoint& clientPosition,

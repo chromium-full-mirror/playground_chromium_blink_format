@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2010, 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,53 +23,36 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef SelectionState_h
-#define SelectionState_h
+#ifndef EditorState_h
+#define EditorState_h
 
 #include "ArgumentCoders.h"
 #include <wtf/NotFound.h>
 
 namespace WebKit {
 
-struct SelectionState {
-  SelectionState()
-      : isNone(true),
+struct EditorState {
+  EditorState()
+      : selectionIsNone(true),
+        selectionIsRange(false),
         isContentEditable(false),
         isContentRichlyEditable(false),
         isInPasswordField(false),
-        hasComposition(false),
-        selectedRangeStart(notFound),
-        selectedRangeLength(0) {}
+        hasComposition(false) {}
 
-  // Whether there is a selection at all. This will be false when there is a
-  // caret selection.
-  bool isNone;
-
-  // Whether the selection is in a content editable area.
+  bool selectionIsNone;  // This will be false when there is a caret selection.
+  bool selectionIsRange;
   bool isContentEditable;
-
-  // Whether the selection is in a rich content editable area.
   bool isContentRichlyEditable;
-
-  // Whether the selection is in a password field.
   bool isInPasswordField;
-
-  // Whether the selection has a composition.
   bool hasComposition;
-
-  // The start of the selected range.
-  uint64_t selectedRangeStart;
-
-  // The length of the selected range.
-  uint64_t selectedRangeLength;
 };
-
-}  // namespace WebKit
+}
 
 namespace CoreIPC {
 template <>
-struct ArgumentCoder<WebKit::SelectionState>
-    : SimpleArgumentCoder<WebKit::SelectionState> {};
+struct ArgumentCoder<WebKit::EditorState>
+    : SimpleArgumentCoder<WebKit::EditorState> {};
 };
 
-#endif  // SelectionState_h
+#endif  // EditorState_h
