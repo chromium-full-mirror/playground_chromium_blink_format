@@ -76,8 +76,7 @@ void StorageInfo::queryUsageAndQuota(
     WebFrameImpl* webFrame = WebFrameImpl::fromFrame(document->frame());
     webFrame->client()->queryStorageUsageAndQuota(
         webFrame, static_cast<WebStorageQuotaType>(storageType),
-        WebStorageQuotaCallbacksImpl::createForUsageCallback(successCallback,
-                                                             errorCallback));
+        new WebStorageQuotaCallbacksImpl(successCallback, errorCallback));
   } else if (errorCallback) {
     // FIXME: calling this on worker is not yet supported.
     fireStorageInfoErrorCallback(errorCallback, NOT_SUPPORTED_ERR);
@@ -102,8 +101,8 @@ void StorageInfo::requestQuota(
     WebFrameImpl* webFrame = WebFrameImpl::fromFrame(document->frame());
     webFrame->client()->requestStorageQuota(
         webFrame, static_cast<WebStorageQuotaType>(storageType),
-        newQuotaInBytes, WebStorageQuotaCallbacksImpl::createForQuotaCallback(
-                             successCallback, errorCallback));
+        newQuotaInBytes,
+        new WebStorageQuotaCallbacksImpl(successCallback, errorCallback));
   } else if (errorCallback) {
     // FIXME: calling this on worker is not yet supported.
     fireStorageInfoErrorCallback(errorCallback, NOT_SUPPORTED_ERR);

@@ -42,25 +42,15 @@ using namespace WebCore;
 
 namespace WebKit {
 
-WebStorageQuotaCallbacksImpl*
-WebStorageQuotaCallbacksImpl::createForUsageCallback(
+WebStorageQuotaCallbacksImpl::WebStorageQuotaCallbacksImpl(
     PassRefPtr<WebCore::StorageInfoUsageCallback> usageCallback,
-    PassRefPtr<WebCore::StorageInfoErrorCallback> errorCallback) {
-  // This class is self-destructed; returning a leaked pointer.
-  return adoptPtr(
-             new WebStorageQuotaCallbacksImpl(usageCallback, errorCallback))
-      .leakPtr();
-}
+    PassRefPtr<WebCore::StorageInfoErrorCallback> errorCallback)
+    : m_usageCallback(usageCallback), m_errorCallback(errorCallback) {}
 
-WebStorageQuotaCallbacksImpl*
-WebStorageQuotaCallbacksImpl::createForQuotaCallback(
+WebStorageQuotaCallbacksImpl::WebStorageQuotaCallbacksImpl(
     PassRefPtr<WebCore::StorageInfoQuotaCallback> quotaCallback,
-    PassRefPtr<WebCore::StorageInfoErrorCallback> errorCallback) {
-  // This class is self-destructed; returning a leaked pointer.
-  return adoptPtr(
-             new WebStorageQuotaCallbacksImpl(quotaCallback, errorCallback))
-      .leakPtr();
-}
+    PassRefPtr<WebCore::StorageInfoErrorCallback> errorCallback)
+    : m_quotaCallback(quotaCallback), m_errorCallback(errorCallback) {}
 
 WebStorageQuotaCallbacksImpl::~WebStorageQuotaCallbacksImpl() {}
 
@@ -87,16 +77,6 @@ void WebStorageQuotaCallbacksImpl::didFail(WebStorageQuotaError error) {
   }
   delete this;
 }
-
-WebStorageQuotaCallbacksImpl::WebStorageQuotaCallbacksImpl(
-    PassRefPtr<WebCore::StorageInfoUsageCallback> usageCallback,
-    PassRefPtr<WebCore::StorageInfoErrorCallback> errorCallback)
-    : m_usageCallback(usageCallback), m_errorCallback(errorCallback) {}
-
-WebStorageQuotaCallbacksImpl::WebStorageQuotaCallbacksImpl(
-    PassRefPtr<WebCore::StorageInfoQuotaCallback> quotaCallback,
-    PassRefPtr<WebCore::StorageInfoErrorCallback> errorCallback)
-    : m_quotaCallback(quotaCallback), m_errorCallback(errorCallback) {}
 
 }  // namespace WebKit
 
