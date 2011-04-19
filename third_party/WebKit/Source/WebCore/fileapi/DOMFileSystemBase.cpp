@@ -248,7 +248,7 @@ bool DOMFileSystemBase::getParent(const EntryBase* entry,
 
 bool DOMFileSystemBase::getFile(const EntryBase* base,
                                 const String& path,
-                                PassRefPtr<Flags> flags,
+                                PassRefPtr<WebKitFlags> flags,
                                 PassRefPtr<EntryCallback> successCallback,
                                 PassRefPtr<ErrorCallback> errorCallback) {
   String absolutePath;
@@ -268,7 +268,7 @@ bool DOMFileSystemBase::getFile(const EntryBase* base,
 
 bool DOMFileSystemBase::getDirectory(const EntryBase* base,
                                      const String& path,
-                                     PassRefPtr<Flags> flags,
+                                     PassRefPtr<WebKitFlags> flags,
                                      PassRefPtr<EntryCallback> successCallback,
                                      PassRefPtr<ErrorCallback> errorCallback) {
   String absolutePath;

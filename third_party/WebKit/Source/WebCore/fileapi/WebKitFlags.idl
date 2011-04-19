@@ -33,7 +33,7 @@ module storage {
         Conditional=FILE_SYSTEM,
         CanBeConstructed,
         NoStaticTables
-    ] Flags {
+    ] WebKitFlags {
         attribute boolean create;
         attribute boolean exclusive;
     };

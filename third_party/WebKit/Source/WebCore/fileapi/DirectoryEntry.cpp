@@ -50,7 +50,7 @@ PassRefPtr<DirectoryReader> DirectoryEntry::createReader() {
 }
 
 void DirectoryEntry::getFile(const String& path,
-                             PassRefPtr<Flags> flags,
+                             PassRefPtr<WebKitFlags> flags,
                              PassRefPtr<EntryCallback> successCallback,
                              PassRefPtr<ErrorCallback> errorCallbackRef) {
   RefPtr<ErrorCallback> errorCallback(errorCallbackRef);
@@ -61,7 +61,7 @@ void DirectoryEntry::getFile(const String& path,
 }
 
 void DirectoryEntry::getDirectory(const String& path,
-                                  PassRefPtr<Flags> flags,
+                                  PassRefPtr<WebKitFlags> flags,
                                   PassRefPtr<EntryCallback> successCallback,
                                   PassRefPtr<ErrorCallback> errorCallbackRef) {
   RefPtr<ErrorCallback> errorCallback(errorCallbackRef);

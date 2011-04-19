@@ -368,7 +368,7 @@ DOMURL* WorkerContext::webkitURL() const {
 #endif
 
 #if ENABLE(FILE_SYSTEM)
-void WorkerContext::requestFileSystem(
+void WorkerContext::webkitRequestFileSystem(
     int type,
     long long size,
     PassRefPtr<FileSystemCallback> successCallback,
@@ -396,7 +396,7 @@ void WorkerContext::requestFileSystem(
       FileSystemCallbacks::create(successCallback, errorCallback, this), false);
 }
 
-PassRefPtr<DOMFileSystemSync> WorkerContext::requestFileSystemSync(
+PassRefPtr<DOMFileSystemSync> WorkerContext::webkitRequestFileSystemSync(
     int type,
     long long size,
     ExceptionCode& ec) {
@@ -425,7 +425,7 @@ PassRefPtr<DOMFileSystemSync> WorkerContext::requestFileSystemSync(
   return helper.getResult(ec);
 }
 
-void WorkerContext::resolveLocalFileSystemURL(
+void WorkerContext::webkitResolveLocalFileSystemURL(
     const String& url,
     PassRefPtr<EntryCallback> successCallback,
     PassRefPtr<ErrorCallback> errorCallback) {
@@ -452,7 +452,7 @@ void WorkerContext::resolveLocalFileSystemURL(
                                               this, filePath));
 }
 
-PassRefPtr<EntrySync> WorkerContext::resolveLocalFileSystemSyncURL(
+PassRefPtr<EntrySync> WorkerContext::webkitResolveLocalFileSystemSyncURL(
     const String& url,
     ExceptionCode& ec) {
   ec = 0;

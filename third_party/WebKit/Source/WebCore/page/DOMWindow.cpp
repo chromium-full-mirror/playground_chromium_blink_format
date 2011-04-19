@@ -715,7 +715,7 @@ IDBFactory* DOMWindow::webkitIndexedDB() const {
 #endif
 
 #if ENABLE(FILE_SYSTEM)
-void DOMWindow::requestFileSystem(
+void DOMWindow::webkitRequestFileSystem(
     int type,
     long long size,
     PassRefPtr<FileSystemCallback> successCallback,
@@ -748,7 +748,7 @@ void DOMWindow::requestFileSystem(
       false);
 }
 
-void DOMWindow::resolveLocalFileSystemURL(
+void DOMWindow::webkitResolveLocalFileSystemURL(
     const String& url,
     PassRefPtr<EntryCallback> successCallback,
     PassRefPtr<ErrorCallback> errorCallback) {

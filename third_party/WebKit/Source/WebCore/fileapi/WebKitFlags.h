@@ -28,8 +28,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef Flags_h
-#define Flags_h
+#ifndef WebKitFlags_h
+#define WebKitFlags_h
 
 #if ENABLE(FILE_SYSTEM)
 
@@ -38,10 +38,11 @@
 
 namespace WebCore {
 
-class Flags : public RefCounted<Flags> {
+class WebKitFlags : public RefCounted<WebKitFlags> {
  public:
-  static PassRefPtr<Flags> create(bool create = false, bool exclusive = false) {
-    return adoptRef(new Flags(create, exclusive));
+  static PassRefPtr<WebKitFlags> create(bool create = false,
+                                        bool exclusive = false) {
+    return adoptRef(new WebKitFlags(create, exclusive));
   }
 
   bool isCreate() const { return m_create; }
@@ -50,7 +51,7 @@ class Flags : public RefCounted<Flags> {
   void setExclusive(bool exclusive) { m_exclusive = exclusive; }
 
  private:
-  Flags(bool create, bool exclusive)
+  WebKitFlags(bool create, bool exclusive)
       : m_create(create), m_exclusive(exclusive) {}
   bool m_create;
   bool m_exclusive;
@@ -60,4 +61,4 @@ class Flags : public RefCounted<Flags> {
 
 #endif  // ENABLE(FILE_SYSTEM)
 
-#endif  // Flags_h
+#endif  // WebKitFlags_h
