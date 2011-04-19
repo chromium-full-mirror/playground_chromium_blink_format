@@ -45,6 +45,8 @@ class ScriptExecutionContext;
 
 StorageInfo::StorageInfo() {}
 
+StorageInfo::~StorageInfo() {}
+
 #if !PLATFORM(CHROMIUM)
 void StorageInfo::queryUsageAndQuota(ScriptExecutionContext*,
                                      int,
@@ -61,8 +63,6 @@ void StorageInfo::requestQuota(ScriptExecutionContext*,
   notImplemented();
 }
 #endif
-
-StorageInfo::~StorageInfo() {}
 
 }  // namespace WebCore
 

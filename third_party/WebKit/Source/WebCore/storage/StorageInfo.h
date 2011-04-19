@@ -65,11 +65,10 @@ class StorageInfo : public RefCounted<StorageInfo> {
                     PassRefPtr<StorageInfoQuotaCallback>,
                     PassRefPtr<StorageInfoErrorCallback>);
 
- private:
-  StorageInfo();
   ~StorageInfo();
 
-  friend class RefCounted<StorageInfo>;
+ private:
+  StorageInfo();
 };
 
 }  // namespace WebCore
