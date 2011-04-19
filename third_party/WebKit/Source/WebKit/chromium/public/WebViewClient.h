@@ -131,6 +131,15 @@ class WebViewClient : virtual public WebWidgetClient {
     return false;
   }
 
+  // This method enumerates all the files in the path. It returns immediately
+  // and asynchronously invokes the WebFileChooserCompletion with all the
+  // files in the directory. Returns false if the WebFileChooserCompletion
+  // will never be called.
+  virtual bool enumerateChosenDirectory(const WebString& path,
+                                        WebFileChooserCompletion*) {
+    return false;
+  }
+
   // Navigational --------------------------------------------------------
 
   // These notifications bracket any loading that occurs in the WebView.
