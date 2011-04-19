@@ -125,6 +125,8 @@ void PluginProcessConnection::didClose(CoreIPC::Connection*) {
 void PluginProcessConnection::didReceiveInvalidMessage(CoreIPC::Connection*,
                                                        CoreIPC::MessageID) {}
 
+void PluginProcessConnection::syncMessageSendTimedOut(CoreIPC::Connection*) {}
+
 }  // namespace WebKit
 
 #endif  // ENABLE(PLUGIN_PROCESS)

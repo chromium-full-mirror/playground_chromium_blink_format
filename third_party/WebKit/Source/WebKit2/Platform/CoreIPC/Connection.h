@@ -99,6 +99,7 @@ class Connection : public ThreadSafeRefCounted<Connection> {
    public:
     virtual void didClose(Connection*) = 0;
     virtual void didReceiveInvalidMessage(Connection*, MessageID) = 0;
+    virtual void syncMessageSendTimedOut(Connection*) = 0;
 
 #if PLATFORM(WIN)
     virtual Vector<HWND>

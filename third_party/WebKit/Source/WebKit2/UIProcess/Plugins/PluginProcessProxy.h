@@ -95,6 +95,7 @@ class PluginProcessProxy : CoreIPC::Connection::Client,
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);
+  virtual void syncMessageSendTimedOut(CoreIPC::Connection*);
 
   // ProcessLauncher::Client
   virtual void didFinishLaunching(ProcessLauncher*,

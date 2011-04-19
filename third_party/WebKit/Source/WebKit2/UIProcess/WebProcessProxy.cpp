@@ -319,6 +319,8 @@ void WebProcessProxy::didReceiveInvalidMessage(CoreIPC::Connection*,
   terminate();
 }
 
+void WebProcessProxy::syncMessageSendTimedOut(CoreIPC::Connection*) {}
+
 void WebProcessProxy::didBecomeUnresponsive(ResponsivenessTimer*) {
   Vector<RefPtr<WebPageProxy>> pages;
   copyValuesToVector(m_pageMap, pages);

@@ -77,6 +77,7 @@ class PluginProcess : ChildProcess {
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);
+  virtual void syncMessageSendTimedOut(CoreIPC::Connection*);
 
   // Message handlers.
   void didReceivePluginProcessMessage(CoreIPC::Connection*,
