@@ -146,11 +146,11 @@ void AssociatedURLLoader::ClientAdapter::didReceiveData(const char* data,
 
 void AssociatedURLLoader::ClientAdapter::didReceiveCachedMetadata(
     const char* data,
-    int lengthReceived) {
+    int dataLength) {
   if (!m_client)
     return;
 
-  m_client->didReceiveCachedMetadata(m_loader, data, lengthReceived);
+  m_client->didReceiveCachedMetadata(m_loader, data, dataLength);
 }
 
 void AssociatedURLLoader::ClientAdapter::didFinishLoading(

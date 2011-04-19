@@ -62,7 +62,7 @@ class ResourceLoadNotifier {
   void didReceiveData(ResourceLoader*,
                       const char*,
                       int dataLength,
-                      int lengthReceived);
+                      int encodedDataLength);
   void didFinishLoad(ResourceLoader*, double finishTime);
   void didFailToLoad(ResourceLoader*, const ResourceError&);
 
@@ -79,7 +79,7 @@ class ResourceLoadNotifier {
   void dispatchDidReceiveContentLength(DocumentLoader*,
                                        unsigned long identifier,
                                        int dataLength,
-                                       int lengthReceived);
+                                       int encodedDataLength);
   void dispatchDidFinishLoading(DocumentLoader*,
                                 unsigned long identifier,
                                 double finishTime);
@@ -92,7 +92,7 @@ class ResourceLoadNotifier {
                                      unsigned long identifier,
                                      const ResourceResponse&,
                                      int dataLength,
-                                     int lengthReceived,
+                                     int encodedDataLength,
                                      const ResourceError&);
 
  private:

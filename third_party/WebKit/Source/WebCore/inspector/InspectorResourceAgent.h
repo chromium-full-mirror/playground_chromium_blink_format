@@ -114,7 +114,7 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
                           const ResourceResponse&);
   void didReceiveContentLength(unsigned long identifier,
                                int dataLength,
-                               int lengthReceived);
+                               int encodedDataLength);
   void didFinishLoading(unsigned long identifier, double finishTime);
   void didFailLoading(unsigned long identifier, const ResourceError&);
   void didLoadResourceFromMemoryCache(DocumentLoader*, const CachedResource*);

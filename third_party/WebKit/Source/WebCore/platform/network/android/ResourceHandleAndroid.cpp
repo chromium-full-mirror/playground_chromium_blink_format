@@ -119,7 +119,7 @@ class SyncLoader : public ResourceHandleClient {
   virtual void didReceiveData(ResourceHandle*,
                               const char* data,
                               int len,
-                              int lengthReceived) {
+                              int encodedDataLength) {
     m_data->append(data, len);
   }
 

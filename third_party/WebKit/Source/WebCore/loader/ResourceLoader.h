@@ -84,7 +84,7 @@ class ResourceLoader : public RefCounted<ResourceLoader>,
   virtual void didReceiveResponse(const ResourceResponse&);
   virtual void didReceiveData(const char*,
                               int,
-                              long long lengthReceived,
+                              long long encodedDataLength,
                               bool allAtOnce);
   virtual void didReceiveCachedMetadata(const char*, int) {}
   void willStopBufferingData(const char*, int);
@@ -114,7 +114,7 @@ class ResourceLoader : public RefCounted<ResourceLoader>,
   virtual void didReceiveData(ResourceHandle*,
                               const char*,
                               int,
-                              int lengthReceived);
+                              int encodedDataLength);
   virtual void didReceiveCachedMetadata(ResourceHandle*,
                                         const char* data,
                                         int length) {

@@ -141,7 +141,7 @@ class ApplicationCacheHost {
                                      const ResourceError&);
   void mainResourceDataReceived(const char* data,
                                 int length,
-                                long long lengthReceived,
+                                long long encodedDataLength,
                                 bool allAtOnce);
   void finishedLoadingMainResource();
   void failedLoadingMainResource();

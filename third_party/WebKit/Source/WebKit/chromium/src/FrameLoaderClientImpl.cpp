@@ -355,7 +355,7 @@ void FrameLoaderClientImpl::dispatchDidReceiveResponse(
 void FrameLoaderClientImpl::dispatchDidReceiveContentLength(
     DocumentLoader* loader,
     unsigned long identifier,
-    int lengthReceived) {}
+    int dataLength) {}
 
 // Called when a particular resource load completes
 void FrameLoaderClientImpl::dispatchDidFinishLoading(DocumentLoader* loader,

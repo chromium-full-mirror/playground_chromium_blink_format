@@ -103,7 +103,7 @@ class WebCoreSynchronousLoaderClient : public ResourceHandleClient {
   virtual void didReceiveData(ResourceHandle*,
                               const char*,
                               int,
-                              int /*lengthReceived*/);
+                              int /*encodedDataLength*/);
   virtual void didFinishLoading(ResourceHandle*, double /*finishTime*/);
   virtual void didFail(ResourceHandle*, const ResourceError&);
 
@@ -920,7 +920,7 @@ void WebCoreSynchronousLoaderClient::didReceiveResponse(
 void WebCoreSynchronousLoaderClient::didReceiveData(ResourceHandle*,
                                                     const char* data,
                                                     int length,
-                                                    int /*lengthReceived*/) {
+                                                    int /*encodedDataLength*/) {
   if (!m_data)
     m_data.adoptCF(CFDataCreateMutable(kCFAllocatorDefault, 0));
   CFDataAppendBytes(m_data.get(), reinterpret_cast<const UInt8*>(data), length);

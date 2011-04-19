@@ -1162,7 +1162,7 @@ void FrameLoaderClient::setTitle(const StringWithDirection& title,
 void FrameLoaderClient::dispatchDidReceiveContentLength(
     WebCore::DocumentLoader*,
     unsigned long identifier,
-    int lengthReceived) {
+    int dataLength) {
   notImplemented();
 }
 

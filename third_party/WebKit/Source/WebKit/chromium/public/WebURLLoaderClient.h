@@ -63,7 +63,7 @@ class WebURLLoaderClient {
   virtual void didReceiveData(WebURLLoader*,
                               const char* data,
                               int dataLength,
-                              int lengthReceived) {}
+                              int encodedDataLength) {}
 
   // Called when a chunk of renderer-generated metadata is received from the
   // cache.

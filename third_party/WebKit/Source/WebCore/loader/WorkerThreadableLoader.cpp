@@ -233,14 +233,11 @@ static void workerContextDidReceiveData(
   workerClientWrapper->didReceiveData(vectorData->data(), vectorData->size());
 }
 
-void WorkerThreadableLoader::MainThreadBridge::didReceiveData(
-    const char* data,
-    int lengthReceived) {
-  OwnPtr<Vector<char>> vector =
-      adoptPtr(new Vector<char>(lengthReceived));  // needs to be an OwnPtr for
-                                                   // usage with
-                                                   // createCallbackTask.
-  memcpy(vector->data(), data, lengthReceived);
+void WorkerThreadableLoader::MainThreadBridge::didReceiveData(const char* data,
+                                                              int dataLength) {
+  OwnPtr<Vector<char>> vector = adoptPtr(new Vector<char>(
+      dataLength));  // needs to be an OwnPtr for usage with createCallbackTask.
+  memcpy(vector->data(), data, dataLength);
   m_loaderProxy.postTaskForModeToWorkerContext(
       createCallbackTask(&workerContextDidReceiveData, m_workerClientWrapper,
                          vector.release()),
@@ -258,12 +255,10 @@ static void workerContextDidReceiveCachedMetadata(
 
 void WorkerThreadableLoader::MainThreadBridge::didReceiveCachedMetadata(
     const char* data,
-    int lengthReceived) {
-  OwnPtr<Vector<char>> vector =
-      adoptPtr(new Vector<char>(lengthReceived));  // needs to be an OwnPtr for
-                                                   // usage with
-                                                   // createCallbackTask.
-  memcpy(vector->data(), data, lengthReceived);
+    int dataLength) {
+  OwnPtr<Vector<char>> vector = adoptPtr(new Vector<char>(
+      dataLength));  // needs to be an OwnPtr for usage with createCallbackTask.
+  memcpy(vector->data(), data, dataLength);
   m_loaderProxy.postTaskForModeToWorkerContext(
       createCallbackTask(&workerContextDidReceiveCachedMetadata,
                          m_workerClientWrapper, vector.release()),

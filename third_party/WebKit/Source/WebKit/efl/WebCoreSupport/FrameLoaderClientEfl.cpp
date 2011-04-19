@@ -697,7 +697,7 @@ void FrameLoaderClientEfl::setTitle(const StringWithDirection& title,
 void FrameLoaderClientEfl::dispatchDidReceiveContentLength(
     DocumentLoader*,
     unsigned long identifier,
-    int lengthReceived) {
+    int dataLength) {
   notImplemented();
 }
 

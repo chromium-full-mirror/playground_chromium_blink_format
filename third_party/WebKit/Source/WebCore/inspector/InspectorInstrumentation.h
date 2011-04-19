@@ -166,7 +166,7 @@ class InspectorInstrumentation {
   static void didReceiveContentLength(Frame*,
                                       unsigned long identifier,
                                       int dataLength,
-                                      int lengthReceived);
+                                      int encodedDataLength);
   static void didFinishLoading(Frame*,
                                unsigned long identifier,
                                double finishTime);
@@ -406,7 +406,7 @@ class InspectorInstrumentation {
   static void didReceiveContentLengthImpl(InspectorAgent*,
                                           unsigned long identifier,
                                           int dataLength,
-                                          int lengthReceived);
+                                          int encodedDataLength);
   static void didFinishLoadingImpl(InspectorAgent*,
                                    unsigned long identifier,
                                    double finishTime);
@@ -1008,11 +1008,11 @@ inline void InspectorInstrumentation::didReceiveContentLength(
     Frame* frame,
     unsigned long identifier,
     int dataLength,
-    int lengthReceived) {
+    int encodedDataLength) {
 #if ENABLE(INSPECTOR)
   if (InspectorAgent* inspectorAgent = inspectorAgentForFrame(frame))
     didReceiveContentLengthImpl(inspectorAgent, identifier, dataLength,
-                                lengthReceived);
+                                encodedDataLength);
 #endif
 }
 

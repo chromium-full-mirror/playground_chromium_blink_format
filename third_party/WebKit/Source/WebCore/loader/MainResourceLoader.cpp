@@ -472,7 +472,7 @@ void MainResourceLoader::didReceiveResponse(const ResourceResponse& r) {
 
 void MainResourceLoader::didReceiveData(const char* data,
                                         int length,
-                                        long long lengthReceived,
+                                        long long encodedDataLength,
                                         bool allAtOnce) {
   ASSERT(data);
   ASSERT(length != 0);
@@ -497,7 +497,7 @@ void MainResourceLoader::didReceiveData(const char* data,
 
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
   documentLoader()->applicationCacheHost()->mainResourceDataReceived(
-      data, length, lengthReceived, allAtOnce);
+      data, length, encodedDataLength, allAtOnce);
 #endif
 
   // The additional processing can do anything including possibly removing the
@@ -507,7 +507,7 @@ void MainResourceLoader::didReceiveData(const char* data,
 
   m_timeOfLastDataReceived = currentTime();
 
-  ResourceLoader::didReceiveData(data, length, lengthReceived, allAtOnce);
+  ResourceLoader::didReceiveData(data, length, encodedDataLength, allAtOnce);
 }
 
 void MainResourceLoader::didFinishLoading(double finishTime) {

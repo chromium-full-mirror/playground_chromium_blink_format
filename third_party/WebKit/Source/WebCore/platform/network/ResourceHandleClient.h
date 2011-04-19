@@ -78,7 +78,7 @@ class ResourceHandleClient {
   virtual void didReceiveData(ResourceHandle*,
                               const char*,
                               int,
-                              int /*lengthReceived*/) {}
+                              int /*encodedDataLength*/) {}
   virtual void didReceiveCachedMetadata(ResourceHandle*, const char*, int) {}
   virtual void didFinishLoading(ResourceHandle*, double /*finishTime*/) {}
   virtual void didFail(ResourceHandle*, const ResourceError&) {}

@@ -85,7 +85,7 @@ class BlobResourceSynchronousLoader : public ResourceHandleClient {
   virtual void didReceiveData(ResourceHandle*,
                               const char*,
                               int,
-                              int /*lengthReceived*/);
+                              int /*encodedDataLength*/);
   virtual void didFinishLoading(ResourceHandle*, double /*finishTime*/);
   virtual void didFail(ResourceHandle*, const ResourceError&);
 

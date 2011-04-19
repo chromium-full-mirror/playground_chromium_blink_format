@@ -105,7 +105,7 @@ class FrameLoaderClientEfl : public FrameLoaderClient {
                                           const ResourceResponse&);
   virtual void dispatchDidReceiveContentLength(DocumentLoader*,
                                                unsigned long identifier,
-                                               int lengthReceived);
+                                               int dataLength);
   virtual void dispatchDidFinishLoading(DocumentLoader*,
                                         unsigned long identifier);
   virtual void dispatchDidFailLoading(DocumentLoader*,

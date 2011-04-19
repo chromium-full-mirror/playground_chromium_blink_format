@@ -93,12 +93,10 @@ class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
                            unsigned long long totalBytesToBeSent);
 
   virtual void didReceiveResponse(SubresourceLoader*, const ResourceResponse&);
-  virtual void didReceiveData(SubresourceLoader*,
-                              const char*,
-                              int lengthReceived);
+  virtual void didReceiveData(SubresourceLoader*, const char*, int dataLength);
   virtual void didReceiveCachedMetadata(SubresourceLoader*,
                                         const char*,
-                                        int lengthReceived);
+                                        int dataLength);
   virtual void didFinishLoading(SubresourceLoader*, double);
   virtual void didFail(SubresourceLoader*, const ResourceError&);
 

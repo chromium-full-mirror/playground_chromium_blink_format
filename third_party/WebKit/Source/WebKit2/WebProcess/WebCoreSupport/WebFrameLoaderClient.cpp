@@ -245,16 +245,16 @@ void WebFrameLoaderClient::dispatchDidReceiveResponse(
 void WebFrameLoaderClient::dispatchDidReceiveContentLength(
     DocumentLoader*,
     unsigned long identifier,
-    int lengthReceived) {
+    int dataLength) {
   WebPage* webPage = m_frame->page();
   if (!webPage)
     return;
 
   webPage->injectedBundleResourceLoadClient()
       .didReceiveContentLengthForResource(webPage, m_frame, identifier,
-                                          lengthReceived);
+                                          dataLength);
   webPage->send(Messages::WebPageProxy::DidReceiveContentLengthForResource(
-      m_frame->frameID(), identifier, lengthReceived));
+      m_frame->frameID(), identifier, dataLength));
 }
 
 void WebFrameLoaderClient::dispatchDidFinishLoading(DocumentLoader*,

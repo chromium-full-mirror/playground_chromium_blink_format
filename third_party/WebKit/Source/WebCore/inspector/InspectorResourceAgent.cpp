@@ -408,9 +408,9 @@ void InspectorResourceAgent::didReceiveResponse(
 
 void InspectorResourceAgent::didReceiveContentLength(unsigned long identifier,
                                                      int dataLength,
-                                                     int lengthReceived) {
+                                                     int encodedDataLength) {
   m_frontend->dataReceived(static_cast<int>(identifier), currentTime(),
-                           dataLength, lengthReceived);
+                           dataLength, encodedDataLength);
 }
 
 void InspectorResourceAgent::didFinishLoading(unsigned long identifier,

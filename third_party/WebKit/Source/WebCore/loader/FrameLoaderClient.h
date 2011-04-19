@@ -146,7 +146,7 @@ class FrameLoaderClient {
                                           const ResourceResponse&) = 0;
   virtual void dispatchDidReceiveContentLength(DocumentLoader*,
                                                unsigned long identifier,
-                                               int lengthReceived) = 0;
+                                               int dataLength) = 0;
   virtual void dispatchDidFinishLoading(DocumentLoader*,
                                         unsigned long identifier) = 0;
   virtual void dispatchDidFailLoading(DocumentLoader*,

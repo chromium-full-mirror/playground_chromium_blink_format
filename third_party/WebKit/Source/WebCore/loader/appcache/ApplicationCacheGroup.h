@@ -141,7 +141,7 @@ class ApplicationCacheGroup : ResourceHandleClient {
   virtual void didReceiveData(ResourceHandle*,
                               const char*,
                               int length,
-                              int lengthReceived);
+                              int encodedDataLength);
   virtual void didFinishLoading(ResourceHandle*, double finishTime);
   virtual void didFail(ResourceHandle*, const ResourceError&);
 

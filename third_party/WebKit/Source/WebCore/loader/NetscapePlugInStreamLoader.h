@@ -63,7 +63,7 @@ class NetscapePlugInStreamLoader : public ResourceLoader {
   virtual void didReceiveResponse(const ResourceResponse&);
   virtual void didReceiveData(const char*,
                               int,
-                              long long lengthReceived,
+                              long long encodedDataLength,
                               bool allAtOnce);
   virtual void didFinishLoading(double finishTime);
   virtual void didFail(const ResourceError&);

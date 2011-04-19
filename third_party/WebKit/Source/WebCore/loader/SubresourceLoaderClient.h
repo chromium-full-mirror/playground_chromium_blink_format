@@ -53,10 +53,10 @@ class SubresourceLoaderClient {
   }
   virtual void didReceiveData(SubresourceLoader*,
                               const char*,
-                              int /*lengthReceived*/) {}
+                              int /*dataLength*/) {}
   virtual void didReceiveCachedMetadata(SubresourceLoader*,
                                         const char*,
-                                        int /*lengthReceived*/) {}
+                                        int /*dataLength*/) {}
   virtual void didFinishLoading(SubresourceLoader*, double /*finishTime*/) {}
   virtual void didFail(SubresourceLoader*, const ResourceError&) {}
 

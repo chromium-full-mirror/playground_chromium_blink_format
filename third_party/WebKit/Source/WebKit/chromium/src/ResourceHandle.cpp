@@ -77,7 +77,7 @@ class ResourceHandleInternal : public WebURLLoaderClient {
   virtual void didReceiveData(WebURLLoader*,
                               const char* data,
                               int dataLength,
-                              int lengthReceived);
+                              int encodedDataLength);
 
   virtual void didReceiveCachedMetadata(WebURLLoader*,
                                         const char* data,
@@ -171,14 +171,14 @@ void ResourceHandleInternal::didReceiveResponse(
 void ResourceHandleInternal::didReceiveData(WebURLLoader*,
                                             const char* data,
                                             int dataLength,
-                                            int lengthReceived) {
+                                            int encodedDataLength) {
   ASSERT(m_client);
   if (m_state != ConnectionStateReceivedResponse &&
       m_state != ConnectionStateReceivingData)
     CRASH();
   m_state = ConnectionStateReceivingData;
 
-  m_client->didReceiveData(m_owner, data, dataLength, lengthReceived);
+  m_client->didReceiveData(m_owner, data, dataLength, encodedDataLength);
 }
 
 void ResourceHandleInternal::didReceiveCachedMetadata(WebURLLoader*,

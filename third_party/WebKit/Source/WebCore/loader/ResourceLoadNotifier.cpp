@@ -82,13 +82,13 @@ void ResourceLoadNotifier::didReceiveResponse(ResourceLoader* loader,
 void ResourceLoadNotifier::didReceiveData(ResourceLoader* loader,
                                           const char* data,
                                           int dataLength,
-                                          int lengthReceived) {
+                                          int encodedDataLength) {
   if (Page* page = m_frame->page())
     page->progress()->incrementProgress(loader->identifier(), data, dataLength);
 
   dispatchDidReceiveContentLength(loader->documentLoader(),
                                   loader->identifier(), dataLength,
-                                  lengthReceived);
+                                  encodedDataLength);
 }
 
 void ResourceLoadNotifier::didFinishLoad(ResourceLoader* loader,
@@ -161,12 +161,12 @@ void ResourceLoadNotifier::dispatchDidReceiveContentLength(
     DocumentLoader* loader,
     unsigned long identifier,
     int dataLength,
-    int lengthReceived) {
+    int encodedDataLength) {
   m_frame->loader()->client()->dispatchDidReceiveContentLength(
       loader, identifier, dataLength);
 
-  InspectorInstrumentation::didReceiveContentLength(m_frame, identifier,
-                                                    dataLength, lengthReceived);
+  InspectorInstrumentation::didReceiveContentLength(
+      m_frame, identifier, dataLength, encodedDataLength);
 }
 
 void ResourceLoadNotifier::dispatchDidFinishLoading(DocumentLoader* loader,
@@ -194,14 +194,14 @@ void ResourceLoadNotifier::sendRemainingDelegateMessages(
     unsigned long identifier,
     const ResourceResponse& response,
     int dataLength,
-    int lengthReceived,
+    int encodedDataLength,
     const ResourceError& error) {
   if (!response.isNull())
     dispatchDidReceiveResponse(loader, identifier, response);
 
   if (dataLength > 0)
     dispatchDidReceiveContentLength(loader, identifier, dataLength,
-                                    lengthReceived);
+                                    encodedDataLength);
 
   if (error.isNull())
     dispatchDidFinishLoading(loader, identifier, 0);

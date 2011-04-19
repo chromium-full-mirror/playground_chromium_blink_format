@@ -78,7 +78,7 @@ class FrameLoaderClientWinCE : public WebCore::FrameLoaderClient {
                                           const WebCore::ResourceResponse&);
   virtual void dispatchDidReceiveContentLength(WebCore::DocumentLoader*,
                                                unsigned long identifier,
-                                               int lengthReceived);
+                                               int dataLength);
   virtual void dispatchDidFinishLoading(WebCore::DocumentLoader*,
                                         unsigned long identifier);
   virtual void dispatchDidFailLoading(WebCore::DocumentLoader*,

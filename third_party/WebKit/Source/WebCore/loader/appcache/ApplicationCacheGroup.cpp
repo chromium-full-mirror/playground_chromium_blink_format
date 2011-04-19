@@ -624,8 +624,8 @@ void ApplicationCacheGroup::didReceiveResponse(
 void ApplicationCacheGroup::didReceiveData(ResourceHandle* handle,
                                            const char* data,
                                            int length,
-                                           int lengthReceived) {
-  UNUSED_PARAM(lengthReceived);
+                                           int encodedDataLength) {
+  UNUSED_PARAM(encodedDataLength);
 
 #if ENABLE(INSPECTOR)
   InspectorInstrumentation::didReceiveContentLength(

@@ -66,7 +66,7 @@ class SubresourceLoader : public ResourceLoader {
   virtual void didReceiveResponse(const ResourceResponse&);
   virtual void didReceiveData(const char*,
                               int,
-                              long long lengthReceived,
+                              long long encodedDataLength,
                               bool allAtOnce);
   virtual void didReceiveCachedMetadata(const char*, int);
   virtual void didFinishLoading(double finishTime);

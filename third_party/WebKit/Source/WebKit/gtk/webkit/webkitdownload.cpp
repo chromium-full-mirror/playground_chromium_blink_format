@@ -934,7 +934,7 @@ void DownloadClient::didReceiveResponse(ResourceHandle*,
 void DownloadClient::didReceiveData(ResourceHandle*,
                                     const char* data,
                                     int length,
-                                    int lengthReceived) {
+                                    int encodedDataLength) {
   webkit_download_received_data(m_download, data, length);
 }
 

@@ -800,7 +800,7 @@ void StreamingClient::didReceiveResponse(ResourceHandle*,
 void StreamingClient::didReceiveData(ResourceHandle* handle,
                                      const char* data,
                                      int length,
-                                     int lengthReceived) {
+                                     int encodedDataLength) {
   WebKitWebSrcPrivate* priv = m_src->priv;
 
   GST_LOG_OBJECT(m_src, "Have %d bytes of data", length);
