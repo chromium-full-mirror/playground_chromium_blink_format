@@ -41,7 +41,7 @@ namespace WebCore {
 
 class Event;
 class HTMLSourceElement;
-class MediaControlRootElement;
+class MediaControls;
 class MediaError;
 class KURL;
 class TimeRanges;
@@ -194,7 +194,7 @@ class HTMLMediaElement : public HTMLElement,
   bool closedCaptionsVisible() const;
   void setClosedCaptionsVisible(bool);
 
-  MediaControlRootElement* mediaControls();
+  MediaControls* mediaControls();
 
   bool processingUserGesture() const;
 
