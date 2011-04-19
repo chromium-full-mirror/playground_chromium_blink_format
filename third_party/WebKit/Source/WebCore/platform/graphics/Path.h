@@ -28,6 +28,7 @@
 #ifndef Path_h
 #define Path_h
 
+#include "RoundedIntRect.h"
 #include <wtf/FastAllocBase.h>
 #include <wtf/Forward.h>
 
@@ -148,6 +149,7 @@ class Path {
                       const FloatSize& topRightRadius,
                       const FloatSize& bottomLeftRadius,
                       const FloatSize& bottomRightRadius);
+  void addRoundedRect(const RoundedIntRect&);
 
   void translate(const FloatSize&);
 

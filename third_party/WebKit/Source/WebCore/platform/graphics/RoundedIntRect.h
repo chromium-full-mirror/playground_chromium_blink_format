@@ -112,6 +112,8 @@ class RoundedIntRect {
                            bool excludeLogicalLeftEdge,
                            bool excludeLogicalRightEdge);
 
+  bool isRenderable() const;
+
  private:
   IntRect m_rect;
   Radii m_radii;
