@@ -85,13 +85,13 @@ String SVGStyledElement::title() const {
   // find the right title.
   Node* parent = const_cast<SVGStyledElement*>(this);
   while (parent) {
-    if (!parent->isShadowRoot()) {
+    if (!parent->isSVGShadowRoot()) {
       parent = parent->parentNodeGuaranteedHostFree();
       continue;
     }
 
     // Get the <use> element.
-    Element* shadowParent = parent->shadowHost();
+    Element* shadowParent = parent->svgShadowHost();
     if (shadowParent && shadowParent->isSVGElement() &&
         shadowParent->hasTagName(SVGNames::useTag)) {
       SVGUseElement* useElement = static_cast<SVGUseElement*>(shadowParent);

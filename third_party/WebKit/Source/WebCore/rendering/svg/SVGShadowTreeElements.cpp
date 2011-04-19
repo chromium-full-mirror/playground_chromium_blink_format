@@ -51,23 +51,22 @@ SVGShadowTreeContainerElement::cloneElementWithoutAttributesAndChildren()
 }
 // SVGShadowTreeRootElement
 
-inline SVGShadowTreeRootElement::SVGShadowTreeRootElement(
-    Document* document,
-    SVGUseElement* shadowParent)
+inline SVGShadowTreeRootElement::SVGShadowTreeRootElement(Document* document,
+                                                          SVGUseElement* host)
     : SVGShadowTreeContainerElement(document) {
-  setShadowHost(shadowParent);
+  setParent(host);
   setInDocument();
 }
 
 PassRefPtr<SVGShadowTreeRootElement> SVGShadowTreeRootElement::create(
     Document* document,
-    SVGUseElement* shadowParent) {
-  return adoptRef(new SVGShadowTreeRootElement(document, shadowParent));
+    SVGUseElement* host) {
+  return adoptRef(new SVGShadowTreeRootElement(document, host));
 }
 
 void SVGShadowTreeRootElement::attachElement(PassRefPtr<RenderStyle> style,
                                              RenderArena* arena) {
-  ASSERT(shadowHost());
+  ASSERT(svgShadowHost());
 
   // Create the renderer with the specified style
   RenderObject* renderer = createRenderer(arena, style.get());
@@ -81,11 +80,11 @@ void SVGShadowTreeRootElement::attachElement(PassRefPtr<RenderStyle> style,
 
   // Add the renderer to the render tree
   if (renderer)
-    shadowHost()->renderer()->addChild(renderer);
+    svgShadowHost()->renderer()->addChild(renderer);
 }
 
-void SVGShadowTreeRootElement::clearShadowHost() {
-  setShadowHost(0);
+void SVGShadowTreeRootElement::clearSVGShadowHost() {
+  setParent(0);
 }
 }
 

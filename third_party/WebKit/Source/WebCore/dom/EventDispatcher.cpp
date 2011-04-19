@@ -68,10 +68,10 @@ static EventTarget* findElementInstance(Node* referenceNode) {
   // as a deeply cloned child of the 'use' element, except that events are
   // dispatched to the SVGElementInstance objects
   for (Node* n = referenceNode; n; n = n->parentNode()) {
-    if (!n->isShadowRoot() || !n->isSVGElement())
+    if (!n->isSVGShadowRoot() || !n->isSVGElement())
       continue;
 
-    Element* shadowTreeParentElement = n->shadowHost();
+    Element* shadowTreeParentElement = n->svgShadowHost();
     ASSERT(shadowTreeParentElement->hasTagName(SVGNames::useTag));
 
     if (SVGElementInstance* instance =
@@ -136,6 +136,10 @@ void EventDispatcher::dispatchSimulatedClick(Node* node,
   gNodesDispatchingSimulatedClicks->remove(node);
 }
 
+static inline bool isShadowRootOrSVGShadowRoot(const Node* node) {
+  return node->isShadowRoot() || node->isSVGShadowRoot();
+}
+
 PassRefPtr<EventTarget> EventDispatcher::adjustToShadowBoundaries(
     PassRefPtr<Node> relatedTarget,
     const Vector<Node*> relatedTargetAncestors) {
@@ -152,7 +156,7 @@ PassRefPtr<EventTarget> EventDispatcher::adjustToShadowBoundaries(
   for (Vector<Node*>::const_iterator i = relatedTargetAncestors.end() - 1;
        i >= relatedTargetAncestors.begin(); --i) {
     if (diverged) {
-      if ((*i)->isShadowRoot()) {
+      if (isShadowRootOrSVGShadowRoot(*i)) {
         firstDivergentBoundary = i + 1;
         break;
       }
@@ -166,7 +170,7 @@ PassRefPtr<EventTarget> EventDispatcher::adjustToShadowBoundaries(
 
     targetAncestor--;
 
-    if ((*i)->isShadowRoot())
+    if (isShadowRootOrSVGShadowRoot(*i))
       lowestCommonBoundary = targetAncestor;
 
     if ((*i) != (*targetAncestor).node())
@@ -175,7 +179,7 @@ PassRefPtr<EventTarget> EventDispatcher::adjustToShadowBoundaries(
 
   if (!diverged) {
     // The relatedTarget is a parent or shadowHost of the target.
-    if (m_node->isShadowRoot())
+    if (isShadowRootOrSVGShadowRoot(m_node.get()))
       lowestCommonBoundary = m_ancestors.begin();
   } else if ((*firstDivergentBoundary) == m_node.get()) {
     // Since ancestors does not contain target itself, we must account
@@ -230,7 +234,7 @@ PassRefPtr<EventTarget> EventDispatcher::adjustRelatedTarget(
   Vector<Node*> relatedTargetAncestors;
   Node* outermostShadowBoundary = relatedTarget.get();
   for (Node* n = outermostShadowBoundary; n; n = n->parentOrHostNode()) {
-    if (n->isShadowRoot())
+    if (isShadowRootOrSVGShadowRoot(n))
       outermostShadowBoundary = n->parentOrHostNode();
     if (!noCommonBoundary)
       relatedTargetAncestors.append(n);
@@ -266,10 +270,12 @@ void EventDispatcher::ensureEventAncestors(Event* event) {
   EventTarget* target = eventTargetRespectingSVGTargetRules(ancestor);
   bool shouldSkipNextAncestor = false;
   while (true) {
-    if (ancestor->isShadowRoot()) {
+    bool isSVGShadowRoot = ancestor->isSVGShadowRoot();
+    if (isSVGShadowRoot || ancestor->isShadowRoot()) {
       if (behavior == StayInsideShadowDOM)
         return;
-      ancestor = ancestor->shadowHost();
+      ancestor =
+          isSVGShadowRoot ? ancestor->svgShadowHost() : ancestor->shadowHost();
       if (!shouldSkipNextAncestor)
         target = ancestor;
     } else
@@ -280,8 +286,7 @@ void EventDispatcher::ensureEventAncestors(Event* event) {
 
 #if ENABLE(SVG)
     // Skip SVGShadowTreeRootElement.
-    shouldSkipNextAncestor =
-        ancestor->isSVGElement() && ancestor->isShadowRoot();
+    shouldSkipNextAncestor = ancestor->isSVGShadowRoot();
     if (shouldSkipNextAncestor)
       continue;
 #endif
