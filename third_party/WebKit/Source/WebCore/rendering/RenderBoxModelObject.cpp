@@ -576,6 +576,25 @@ int RenderBoxModelObject::paddingEnd(bool) const {
   return padding.calcMinValue(w);
 }
 
+RoundedIntRect RenderBoxModelObject::getBackgroundRoundedRect(
+    const IntRect& borderRect,
+    InlineFlowBox* box,
+    int inlineBoxWidth,
+    int inlineBoxHeight,
+    bool includeLogicalLeftEdge,
+    bool includeLogicalRightEdge) {
+  RoundedIntRect border = style()->getRoundedBorderFor(
+      borderRect, includeLogicalLeftEdge, includeLogicalRightEdge);
+  if (box && (box->nextLineBox() || box->prevLineBox())) {
+    RoundedIntRect segmentBorder = style()->getRoundedBorderFor(
+        IntRect(0, 0, inlineBoxWidth, inlineBoxHeight), includeLogicalLeftEdge,
+        includeLogicalRightEdge);
+    border.setRadii(segmentBorder.radii());
+  }
+
+  return border;
+}
+
 void RenderBoxModelObject::paintFillLayerExtended(
     const PaintInfo& paintInfo,
     const Color& color,
@@ -585,6 +604,8 @@ void RenderBoxModelObject::paintFillLayerExtended(
     int w,
     int h,
     InlineFlowBox* box,
+    int inlineBoxWidth,
+    int inlineBoxHeight,
     CompositeOperator op,
     RenderObject* backgroundObject) {
   GraphicsContext* context = paintInfo.context;
@@ -641,9 +662,9 @@ void RenderBoxModelObject::paintFillLayerExtended(
       return;
 
     if (hasRoundedBorder) {
-      RoundedIntRect border = style()->getRoundedBorderFor(borderRect);
-      border.excludeLogicalEdges(box && box->isHorizontal(), !includeLeftEdge,
-                                 !includeRightEdge);
+      RoundedIntRect border = getBackgroundRoundedRect(
+          borderRect, box, inlineBoxWidth, inlineBoxHeight, includeLeftEdge,
+          includeRightEdge);
       context->fillRoundedRect(border, bgColor, style()->colorSpace());
     } else
       context->fillRect(borderRect, bgColor, style()->colorSpace());
@@ -660,9 +681,9 @@ void RenderBoxModelObject::paintFillLayerExtended(
 
     context->save();
 
-    RoundedIntRect border = style()->getRoundedBorderFor(borderRect);
-    border.excludeLogicalEdges(box && box->isHorizontal(), !includeLeftEdge,
-                               !includeRightEdge);
+    RoundedIntRect border = getBackgroundRoundedRect(
+        borderRect, box, inlineBoxWidth, inlineBoxHeight, includeLeftEdge,
+        includeRightEdge);
     context->addRoundedRectClip(border);
     clippedToBorderRadius = true;
   }

@@ -1025,8 +1025,8 @@ void RenderBox::paintFillLayer(const PaintInfo& paintInfo,
                                int height,
                                CompositeOperator op,
                                RenderObject* backgroundObject) {
-  paintFillLayerExtended(paintInfo, c, fillLayer, tx, ty, width, height, 0, op,
-                         backgroundObject);
+  paintFillLayerExtended(paintInfo, c, fillLayer, tx, ty, width, height, 0, 0,
+                         0, op, backgroundObject);
 }
 
 #if USE(ACCELERATED_COMPOSITING)

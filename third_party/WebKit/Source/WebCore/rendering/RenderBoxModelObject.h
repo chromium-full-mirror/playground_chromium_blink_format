@@ -178,6 +178,8 @@ class RenderBoxModelObject : public RenderObject {
                               int width,
                               int height,
                               InlineFlowBox* = 0,
+                              int inlineBoxWidth = 0,
+                              int inlineBoxHeight = 0,
                               CompositeOperator = CompositeSourceOver,
                               RenderObject* backgroundObject = 0);
 
@@ -221,6 +223,13 @@ class RenderBoxModelObject : public RenderObject {
   virtual bool isBoxModelObject() const { return true; }
 
   IntSize calculateFillTileSize(const FillLayer*, IntSize scaledSize) const;
+
+  RoundedIntRect getBackgroundRoundedRect(const IntRect&,
+                                          InlineFlowBox*,
+                                          int inlineBoxWidth,
+                                          int inlineBoxHeight,
+                                          bool includeLogicalLeftEdge,
+                                          bool includeLogicalRightEdge);
 
   void clipBorderSidePolygon(GraphicsContext*,
                              const RoundedIntRect& outerBorder,
