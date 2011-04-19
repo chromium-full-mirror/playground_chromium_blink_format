@@ -80,9 +80,10 @@ void WKContextSetDownloadClient(WKContextRef contextRef,
   toImpl(contextRef)->initializeDownloadClient(wkClient);
 }
 
-void WKContextDownloadURLRequest(WKContextRef contextRef,
-                                 const WKURLRequestRef requestRef) {
-  toImpl(contextRef)->download(0, toImpl(requestRef)->resourceRequest());
+WKDownloadRef WKContextDownloadURLRequest(WKContextRef contextRef,
+                                          const WKURLRequestRef requestRef) {
+  return toAPI(
+      toImpl(contextRef)->download(0, toImpl(requestRef)->resourceRequest()));
 }
 
 void WKContextSetInitializationUserDataForInjectedBundle(
