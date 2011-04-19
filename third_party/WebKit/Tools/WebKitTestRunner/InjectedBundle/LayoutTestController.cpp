@@ -107,6 +107,7 @@ LayoutTestController::LayoutTestController()
       m_dumpStatusCallbacks(false),
       m_dumpTitleChanges(false),
       m_dumpPixels(true),
+      m_dumpFullScreenCallbacks(false),
       m_waitToDump(false),
       m_testRepaint(false),
       m_testRepaintSweepHorizontally(false),
