@@ -168,7 +168,7 @@ PassRefPtr<WebPageProxy> WebProcessProxy::createWebPage(
     WebPageGroup* pageGroup) {
   ASSERT(context->process() == this);
 
-  unsigned pageID = generatePageID();
+  uint64_t pageID = generatePageID();
   RefPtr<WebPageProxy> webPage =
       WebPageProxy::create(pageClient, this, pageGroup, pageID);
   m_pageMap.set(pageID, webPage.get());
