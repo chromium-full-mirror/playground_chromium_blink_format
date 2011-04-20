@@ -820,13 +820,38 @@ void RenderBox::paintRootBoxFillLayers(const PaintInfo& paintInfo) {
   // the RenderView's docTop/Left/Width/Height accessors.
   paintFillLayers(paintInfo, bgColor, bgLayer, view()->docLeft(),
                   view()->docTop(), view()->docWidth(), view()->docHeight(),
-                  CompositeSourceOver, bodyObject);
+                  BackgroundBleedNone, CompositeSourceOver, bodyObject);
 }
 
 void RenderBox::paintBoxDecorations(PaintInfo& paintInfo, int tx, int ty) {
   if (!paintInfo.shouldPaintWithinRoot(this))
     return;
   return paintBoxDecorationsWithSize(paintInfo, tx, ty, width(), height());
+}
+
+BackgroundBleedAvoidance RenderBox::determineBackgroundBleedAvoidance(
+    GraphicsContext* context) const {
+  if (context->paintingDisabled())
+    return BackgroundBleedNone;
+
+  const RenderStyle* style = this->style();
+
+  if (!style->hasBackground() || !style->hasBorder() ||
+      !style->hasBorderRadius())
+    return BackgroundBleedNone;
+
+  AffineTransform ctm = context->getCTM();
+  FloatSize contextScaling(ctm.xScale(), ctm.yScale());
+  if (borderObscuresBackgroundEdge(contextScaling))
+    return BackgroundBleedShrinkBackground;
+
+  // FIXME: there is one more strategy possible, for opaque backgrounds and
+  // translucent borders. In that case we could avoid using a transparency
+  // layer,
+  // and paint the border first, and then paint the background clipped to the
+  // inside of the border.
+
+  return BackgroundBleedUseTransparencyLayer;
 }
 
 void RenderBox::paintBoxDecorationsWithSize(PaintInfo& paintInfo,
@@ -843,6 +868,21 @@ void RenderBox::paintBoxDecorationsWithSize(PaintInfo& paintInfo,
   // should paint, since controls could have
   // custom shadows of their own.
   paintBoxShadow(paintInfo.context, tx, ty, width, height, style(), Normal);
+
+  BackgroundBleedAvoidance bleedAvoidance =
+      determineBackgroundBleedAvoidance(paintInfo.context);
+  if (bleedAvoidance == BackgroundBleedUseTransparencyLayer) {
+    // To avoid the background color bleeding out behind the border, we'll
+    // render background and border
+    // into a transparency layer, and then clip that in one go (which requires
+    // setting up the clip before
+    // beginning the layer).
+    RoundedIntRect border =
+        style()->getRoundedBorderFor(IntRect(tx, ty, width, height));
+    paintInfo.context->save();
+    paintInfo.context->addRoundedRectClip(border);
+    paintInfo.context->beginTransparencyLayer(1);
+  }
 
   // If we have a native theme appearance, paint that before painting our
   // background.
@@ -861,7 +901,7 @@ void RenderBox::paintBoxDecorationsWithSize(PaintInfo& paintInfo,
       // independent of the body.
       paintFillLayers(
           paintInfo, style()->visitedDependentColor(CSSPropertyBackgroundColor),
-          style()->backgroundLayers(), tx, ty, width, height);
+          style()->backgroundLayers(), tx, ty, width, height, bleedAvoidance);
     }
     if (style()->hasAppearance())
       theme()->paintDecorations(this, paintInfo,
@@ -875,7 +915,13 @@ void RenderBox::paintBoxDecorationsWithSize(PaintInfo& paintInfo,
         theme()->paintBorderOnly(this, paintInfo,
                                  IntRect(tx, ty, width, height)))) &&
       style()->hasBorder())
-    paintBorder(paintInfo.context, tx, ty, width, height, style());
+    paintBorder(paintInfo.context, tx, ty, width, height, style(),
+                bleedAvoidance);
+
+  if (bleedAvoidance == BackgroundBleedUseTransparencyLayer) {
+    paintInfo.context->endTransparencyLayer();
+    paintInfo.context->restore();
+  }
 }
 
 void RenderBox::paintMask(PaintInfo& paintInfo, int tx, int ty) {
@@ -968,7 +1014,7 @@ void RenderBox::paintMaskImages(const PaintInfo& paintInfo,
 
   if (allMaskImagesLoaded) {
     paintFillLayers(paintInfo, Color(), style()->maskLayers(), tx, ty, w, h,
-                    compositeOp);
+                    BackgroundBleedNone, compositeOp);
     paintNinePieceImage(paintInfo.context, tx, ty, w, h, style(),
                         style()->maskBoxImage(), compositeOp);
   }
@@ -1005,15 +1051,16 @@ void RenderBox::paintFillLayers(const PaintInfo& paintInfo,
                                 int ty,
                                 int width,
                                 int height,
+                                BackgroundBleedAvoidance bleedAvoidance,
                                 CompositeOperator op,
                                 RenderObject* backgroundObject) {
   if (!fillLayer)
     return;
 
-  paintFillLayers(paintInfo, c, fillLayer->next(), tx, ty, width, height, op,
-                  backgroundObject);
-  paintFillLayer(paintInfo, c, fillLayer, tx, ty, width, height, op,
-                 backgroundObject);
+  paintFillLayers(paintInfo, c, fillLayer->next(), tx, ty, width, height,
+                  bleedAvoidance, op, backgroundObject);
+  paintFillLayer(paintInfo, c, fillLayer, tx, ty, width, height, bleedAvoidance,
+                 op, backgroundObject);
 }
 
 void RenderBox::paintFillLayer(const PaintInfo& paintInfo,
@@ -1023,10 +1070,11 @@ void RenderBox::paintFillLayer(const PaintInfo& paintInfo,
                                int ty,
                                int width,
                                int height,
+                               BackgroundBleedAvoidance bleedAvoidance,
                                CompositeOperator op,
                                RenderObject* backgroundObject) {
-  paintFillLayerExtended(paintInfo, c, fillLayer, tx, ty, width, height, 0, 0,
-                         0, op, backgroundObject);
+  paintFillLayerExtended(paintInfo, c, fillLayer, tx, ty, width, height,
+                         bleedAvoidance, 0, 0, 0, op, backgroundObject);
 }
 
 #if USE(ACCELERATED_COMPOSITING)

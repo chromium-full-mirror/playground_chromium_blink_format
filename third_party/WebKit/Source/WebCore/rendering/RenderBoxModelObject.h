@@ -34,6 +34,12 @@ enum LinePositionMode { PositionOnContainingLine, PositionOfInteriorLineBoxes };
 enum LineDirectionMode { HorizontalLine, VerticalLine };
 typedef unsigned BorderEdgeFlags;
 
+enum BackgroundBleedAvoidance {
+  BackgroundBleedNone,
+  BackgroundBleedShrinkBackground,
+  BackgroundBleedUseTransparencyLayer
+};
+
 // This class is the base for all objects that adhere to the CSS box model as
 // described
 // at http://www.w3.org/TR/CSS21/box.html
@@ -151,6 +157,7 @@ class RenderBoxModelObject : public RenderObject {
                    int w,
                    int h,
                    const RenderStyle*,
+                   BackgroundBleedAvoidance = BackgroundBleedNone,
                    bool includeLogicalLeftEdge = true,
                    bool includeLogicalRightEdge = true);
   bool paintNinePieceImage(GraphicsContext*,
@@ -177,6 +184,7 @@ class RenderBoxModelObject : public RenderObject {
                               int ty,
                               int width,
                               int height,
+                              BackgroundBleedAvoidance,
                               InlineFlowBox* = 0,
                               int inlineBoxWidth = 0,
                               int inlineBoxHeight = 0,
@@ -210,6 +218,10 @@ class RenderBoxModelObject : public RenderObject {
                                         IntRect& destRect,
                                         IntPoint& phase,
                                         IntSize& tileSize);
+  void getBorderEdgeInfo(class BorderEdge[],
+                         bool includeLogicalLeftEdge = true,
+                         bool includeLogicalRightEdge = true) const;
+  bool borderObscuresBackgroundEdge(const FloatSize& contextScale) const;
 
   bool shouldPaintAtLowQuality(GraphicsContext*,
                                Image*,
@@ -247,6 +259,7 @@ class RenderBoxModelObject : public RenderObject {
                           BoxSide adjacentSide2,
                           const class BorderEdge[],
                           const Path*,
+                          BackgroundBleedAvoidance,
                           bool includeLogicalLeftEdge,
                           bool includeLogicalRightEdge,
                           bool antialias,
@@ -256,6 +269,7 @@ class RenderBoxModelObject : public RenderObject {
                                    const RoundedIntRect& outerBorder,
                                    const RoundedIntRect& innerBorder,
                                    const class BorderEdge[],
+                                   BackgroundBleedAvoidance,
                                    bool includeLogicalLeftEdge,
                                    bool includeLogicalRightEdge,
                                    bool antialias = false);
@@ -265,6 +279,7 @@ class RenderBoxModelObject : public RenderObject {
                         const RoundedIntRect& innerBorder,
                         const class BorderEdge[],
                         BorderEdgeFlags,
+                        BackgroundBleedAvoidance,
                         bool includeLogicalLeftEdge,
                         bool includeLogicalRightEdge,
                         bool antialias = false,
@@ -279,6 +294,7 @@ class RenderBoxModelObject : public RenderObject {
                            const RenderStyle*,
                            Color,
                            EBorderStyle,
+                           BackgroundBleedAvoidance,
                            bool includeLogicalLeftEdge,
                            bool includeLogicalRightEdge);
 

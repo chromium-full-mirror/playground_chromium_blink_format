@@ -582,7 +582,8 @@ class RenderBox : public RenderBoxModelObject {
                       int ty,
                       int width,
                       int height,
-                      CompositeOperator op,
+                      BackgroundBleedAvoidance,
+                      CompositeOperator,
                       RenderObject* backgroundObject);
   void paintFillLayers(const PaintInfo&,
                        const Color&,
@@ -591,6 +592,7 @@ class RenderBox : public RenderBoxModelObject {
                        int ty,
                        int width,
                        int height,
+                       BackgroundBleedAvoidance = BackgroundBleedNone,
                        CompositeOperator = CompositeSourceOver,
                        RenderObject* backgroundObject = 0);
 
@@ -679,6 +681,9 @@ class RenderBox : public RenderBoxModelObject {
   virtual void computePreferredLogicalWidths() {
     setPreferredLogicalWidthsDirty(false);
   }
+
+  BackgroundBleedAvoidance determineBackgroundBleedAvoidance(
+      GraphicsContext*) const;
 
  private:
   // The width/height of the contents + borders + padding.  The x/y location is
