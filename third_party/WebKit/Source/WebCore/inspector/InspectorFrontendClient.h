@@ -58,6 +58,8 @@ class InspectorFrontendClient {
   virtual void requestAttachWindow() = 0;
   virtual void requestDetachWindow() = 0;
   virtual void changeAttachedWindowHeight(unsigned) = 0;
+  virtual void saveAs(const WTF::String& fileName, const WTF::String& content) {
+  }
 
   virtual void inspectedURLChanged(const String&) = 0;
 
