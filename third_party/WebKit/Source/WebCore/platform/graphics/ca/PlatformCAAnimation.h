@@ -152,6 +152,11 @@ class PlatformCAAnimation : public RefCounted<PlatformCAAnimation> {
   PlatformCAAnimation(AnimationType, const String& keyPath);
   PlatformCAAnimation(PlatformAnimationRef);
 
+  void setActualStartTimeIfNeeded(CFTimeInterval t) {
+    if (beginTime() <= 0)
+      setBeginTime(t);
+  }
+
  private:
   AnimationType m_type;
 
