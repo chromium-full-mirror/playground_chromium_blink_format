@@ -108,6 +108,7 @@ class WebInspectorProxy : public APIObject {
   WebPageProxy* platformCreateInspectorPage();
   void platformOpen();
   void platformClose();
+  void platformBringToFront();
   void platformInspectedURLChanged(const String&);
 
   // Implemented the platform WebInspectorProxy file
@@ -118,6 +119,7 @@ class WebInspectorProxy : public APIObject {
                            WebPageCreationParameters&);
   void didLoadInspectorPage();
   void didClose();
+  void bringToFront();
   void inspectedURLChanged(const String&);
 
   static WebPageGroup* inspectorPageGroup();
