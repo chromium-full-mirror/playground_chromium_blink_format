@@ -45,7 +45,10 @@ class ShadowBlur {
   WTF_MAKE_NONCOPYABLE(ShadowBlur);
 
  public:
-  ShadowBlur(float radius, const FloatSize& offset, const Color&, ColorSpace);
+  ShadowBlur(const FloatSize& radius,
+             const FloatSize& offset,
+             const Color&,
+             ColorSpace);
 
   void setShadowsIgnoreTransforms(bool ignoreTransforms) {
     m_shadowsIgnoreTransforms = ignoreTransforms;
@@ -96,7 +99,7 @@ class ShadowBlur {
   void drawLayerPieces(GraphicsContext*,
                        const FloatRect& shadowBounds,
                        const RoundedIntRect::Radii&,
-                       float roundedRadius,
+                       const IntSize& roundedRadius,
                        const IntSize& templateSize,
                        ShadowDirection);
 
@@ -109,7 +112,7 @@ class ShadowBlur {
 
   Color m_color;
   ColorSpace m_colorSpace;
-  float m_blurRadius;
+  FloatSize m_blurRadius;
   FloatSize m_offset;
 
   ImageBuffer*
