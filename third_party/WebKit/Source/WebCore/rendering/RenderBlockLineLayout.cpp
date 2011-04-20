@@ -916,7 +916,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
   if (firstChild()) {
     // layout replaced elements
     bool endOfInline = false;
-    RenderObject* o = bidiFirst(this, 0, false);
+    RenderObject* o = bidiFirstNotSkippingInlines(this);
     Vector<FloatWithRect> floats;
     bool hasInlineChild = false;
     while (o) {
@@ -1570,7 +1570,7 @@ RootInlineBox* RenderBlock::determineStartPosition(
                                             style()->unicodeBidi() == Override,
                                             FromStyleOrDOM));
 
-    startObj = bidiFirst(this, &resolver);
+    startObj = bidiFirstSkippingInlines(this, &resolver);
   }
 
   resolver.setPosition(InlineIterator(this, startObj, pos));
