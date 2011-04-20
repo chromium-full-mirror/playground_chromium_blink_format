@@ -148,6 +148,7 @@ class TestShell {
   void setAcceleratedCompositingEnabled(bool enabled) {
     m_acceleratedCompositingEnabled = enabled;
   }
+  void setCompositeToTexture(bool enabled) { m_compositeToTexture = enabled; }
   void setForceCompositingMode(bool enabled) {
     m_forceCompositingMode = enabled;
   }
@@ -233,6 +234,7 @@ class TestShell {
   int m_timeout;  // timeout value in millisecond
   bool m_allowExternalPages;
   bool m_acceleratedCompositingEnabled;
+  bool m_compositeToTexture;
   bool m_forceCompositingMode;
   bool m_accelerated2dCanvasEnabled;
   WebPreferences m_prefs;

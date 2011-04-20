@@ -59,6 +59,8 @@ static const char optionEnableAcceleratedCompositing[] =
 static const char optionForceCompositingMode[] = "--force-compositing-mode";
 static const char optionEnableAccelerated2DCanvas[] =
     "--enable-accelerated-2d-canvas";
+static const char optionEnableCompositeToTexture[] =
+    "--enable-composite-to-texture";
 
 static const char optionStressOpt[] = "--stress-opt";
 static const char optionStressDeopt[] = "--stress-deopt";
@@ -132,6 +134,7 @@ int main(int argc, char* argv[]) {
   bool allowExternalPages = false;
   bool startupDialog = false;
   bool acceleratedCompositingEnabled = false;
+  bool compositeToTexture = false;
   bool forceCompositingMode = false;
   bool accelerated2DCanvasEnabled = false;
   bool stressOpt = false;
@@ -167,6 +170,8 @@ int main(int argc, char* argv[]) {
       hardwareAcceleratedGL = true;
     else if (argument == optionEnableAcceleratedCompositing)
       acceleratedCompositingEnabled = true;
+    else if (argument == optionEnableCompositeToTexture)
+      compositeToTexture = true;
     else if (argument == optionForceCompositingMode)
       forceCompositingMode = true;
     else if (argument == optionEnableAccelerated2DCanvas)
@@ -205,6 +210,7 @@ int main(int argc, char* argv[]) {
     TestShell shell(testShellMode);
     shell.setAllowExternalPages(allowExternalPages);
     shell.setAcceleratedCompositingEnabled(acceleratedCompositingEnabled);
+    shell.setCompositeToTexture(compositeToTexture);
     shell.setForceCompositingMode(forceCompositingMode);
     shell.setAccelerated2dCanvasEnabled(accelerated2DCanvasEnabled);
     shell.setJavaScriptFlags(javaScriptFlags);
