@@ -898,7 +898,7 @@ PluginView::PluginView(Frame* parentFrame,
       m_wmPrintHDC(0),
       m_haveUpdatedPluginWidget(false)
 #endif
-#if (PLATFORM(QT) && OS(WINDOWS)) || defined(XP_MACOSX)
+#if (PLATFORM(QT) && OS(WINDOWS)) || defined(XP_MACOSX) || PLATFORM(EFL)
       ,
       m_window(0)
 #endif
