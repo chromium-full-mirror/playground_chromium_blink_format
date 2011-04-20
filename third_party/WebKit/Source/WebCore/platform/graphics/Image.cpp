@@ -114,6 +114,8 @@ void Image::drawTiled(GraphicsContext* ctxt,
     return;
   }
 
+  ASSERT(!isBitmapImage() || static_cast<BitmapImage*>(this)->notSolidColor());
+
   FloatSize intrinsicTileSize = size();
   if (hasRelativeWidth())
     intrinsicTileSize.setWidth(scaledTileSize.width());
