@@ -35,6 +35,7 @@ namespace WebCore {
 
 class PopupMenuStyle {
  public:
+  enum PopupMenuType { SelectPopup, AutofillPopup };
   PopupMenuStyle(const Color& foreground,
                  const Color& background,
                  const Font& font,
@@ -42,7 +43,8 @@ class PopupMenuStyle {
                  bool isDisplayNone,
                  Length textIndent,
                  TextDirection textDirection,
-                 bool hasTextDirectionOverride)
+                 bool hasTextDirectionOverride,
+                 PopupMenuType menuType = SelectPopup)
       : m_foregroundColor(foreground),
         m_backgroundColor(background),
         m_font(font),
@@ -50,7 +52,8 @@ class PopupMenuStyle {
         m_isDisplayNone(isDisplayNone),
         m_textIndent(textIndent),
         m_textDirection(textDirection),
-        m_hasTextDirectionOverride(hasTextDirectionOverride) {}
+        m_hasTextDirectionOverride(hasTextDirectionOverride),
+        m_menuType(menuType) {}
 
   const Color& foregroundColor() const { return m_foregroundColor; }
   const Color& backgroundColor() const { return m_backgroundColor; }
@@ -60,6 +63,7 @@ class PopupMenuStyle {
   Length textIndent() const { return m_textIndent; }
   TextDirection textDirection() const { return m_textDirection; }
   bool hasTextDirectionOverride() const { return m_hasTextDirectionOverride; }
+  PopupMenuType menuType() const { return m_menuType; }
 
  private:
   Color m_foregroundColor;
@@ -70,6 +74,7 @@ class PopupMenuStyle {
   Length m_textIndent;
   TextDirection m_textDirection;
   bool m_hasTextDirectionOverride;
+  PopupMenuType m_menuType;
 };
 
 }  // namespace WebCore

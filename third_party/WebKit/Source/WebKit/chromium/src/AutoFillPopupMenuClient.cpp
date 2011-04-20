@@ -268,7 +268,8 @@ void AutoFillPopupMenuClient::initialize(HTMLInputElement* textField,
   m_regularStyle.set(new PopupMenuStyle(
       Color::black, Color::white, regularFont, true, false,
       Length(WebCore::Fixed), textField->renderer()->style()->direction(),
-      textField->renderer()->style()->unicodeBidi() == Override));
+      textField->renderer()->style()->unicodeBidi() == Override,
+      PopupMenuStyle::AutofillPopup));
 
   FontDescription warningFontDescription = regularFont.fontDescription();
   warningFontDescription.setItalic(true);
@@ -279,7 +280,8 @@ void AutoFillPopupMenuClient::initialize(HTMLInputElement* textField,
       Color::darkGray, m_regularStyle->backgroundColor(), warningFont,
       m_regularStyle->isVisible(), m_regularStyle->isDisplayNone(),
       m_regularStyle->textIndent(), m_regularStyle->textDirection(),
-      m_regularStyle->hasTextDirectionOverride()));
+      m_regularStyle->hasTextDirectionOverride(),
+      PopupMenuStyle::AutofillPopup));
 }
 
 void AutoFillPopupMenuClient::setSuggestions(const WebVector<WebString>& names,
