@@ -1088,6 +1088,7 @@ void Editor::unappliedEditing(PassRefPtr<EditCommand> cmd) {
 
   VisibleSelection newSelection(cmd->startingSelection());
   changeSelectionAfterCommand(newSelection, true, true);
+  m_spellingCorrector->respondToUnappliedEditing(cmd.get());
 
   m_lastEditCommand = 0;
   if (client())
@@ -2439,21 +2440,19 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
           selectionOffset > resultLocation + resultLength + 1)
         continue;
 
-      String replacedString;
+      String replacedString = plainText(rangeToReplace.get());
 
       // Don't correct spelling in an already-corrected word.
-      if (result->type == TextCheckingTypeCorrection) {
-        replacedString = plainText(rangeToReplace.get());
-        DocumentMarkerController* markers = m_frame->document()->markers();
-        if (markers->hasMarkers(rangeToReplace.get(),
-                                DocumentMarker::Replacement)) {
-          doReplacement = false;
+      DocumentMarkerController* markers = m_frame->document()->markers();
+      if (markers->hasMarkers(rangeToReplace.get(),
+                              DocumentMarker::Replacement)) {
+        doReplacement = false;
+        if (result->type == TextCheckingTypeCorrection)
           m_spellingCorrector->recordSpellcheckerResponseForModifiedCorrection(
               rangeToReplace.get(), replacedString, result->replacement);
-        } else if (markers->hasMarkers(rangeToReplace.get(),
-                                       DocumentMarker::RejectedCorrection))
-          doReplacement = false;
-      }
+      } else if (markers->hasMarkers(rangeToReplace.get(),
+                                     DocumentMarker::RejectedCorrection))
+        doReplacement = false;
 
       if (!(shouldPerformReplacement || shouldShowCorrectionPanel) ||
           !doReplacement)
@@ -2488,13 +2487,8 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
       } else if (canEdit() &&
                  shouldInsertText(result->replacement, rangeToReplace.get(),
                                   EditorInsertActionTyped)) {
-        if (result->type == TextCheckingTypeCorrection)
-          applyCommand(SpellingCorrectionCommand::create(rangeToReplace,
-                                                         result->replacement));
-        else {
-          m_frame->selection()->setSelection(selectionToReplace);
-          replaceSelectionWithText(result->replacement, false, false);
-        }
+        applyCommand(SpellingCorrectionCommand::create(rangeToReplace,
+                                                       result->replacement));
 
         if (AXObjectCache::accessibilityEnabled()) {
           if (Element* root =

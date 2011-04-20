@@ -60,6 +60,7 @@ class EditCommand : public RefCounted<EditCommand> {
 
   virtual bool isInsertTextCommand() const;
   virtual bool isTypingCommand() const;
+  virtual bool isCreateLinkCommand() const;
 
   virtual bool preservesTypingStyle() const;
 
