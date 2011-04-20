@@ -30,7 +30,7 @@
 
 #include "config.h"
 
-#include "GLES2Canvas.h"
+#include "GraphicsContextGPU.h"
 
 #include "DrawingBuffer.h"
 #include "FloatRect.h"
@@ -70,7 +70,7 @@ struct PathAndTransform {
   AffineTransform transform;
 };
 
-struct GLES2Canvas::State {
+struct GraphicsContextGPU::State {
   State()
       : m_fillColor(0, 0, 0, 255),
         m_shadowColor(0, 0, 0, 0),
@@ -176,9 +176,9 @@ class Cubic {
   FloatPoint m_a, m_b, m_c, m_d;
 };
 
-GLES2Canvas::GLES2Canvas(SharedGraphicsContext3D* context,
-                         DrawingBuffer* drawingBuffer,
-                         const IntSize& size)
+GraphicsContextGPU::GraphicsContextGPU(SharedGraphicsContext3D* context,
+                                       DrawingBuffer* drawingBuffer,
+                                       const IntSize& size)
     : m_size(size),
       m_context(context),
       m_drawingBuffer(drawingBuffer),
@@ -192,18 +192,18 @@ GLES2Canvas::GLES2Canvas(SharedGraphicsContext3D* context,
   m_state = &m_stateStack.last();
 }
 
-GLES2Canvas::~GLES2Canvas() {
+GraphicsContextGPU::~GraphicsContextGPU() {
   if (m_pathIndexBuffer)
     m_context->graphicsContext3D()->deleteBuffer(m_pathIndexBuffer);
   if (m_pathVertexBuffer)
     m_context->graphicsContext3D()->deleteBuffer(m_pathVertexBuffer);
 }
 
-void GLES2Canvas::bindFramebuffer() {
+void GraphicsContextGPU::bindFramebuffer() {
   m_drawingBuffer->bind();
 }
 
-void GLES2Canvas::clearRect(const FloatRect& rect) {
+void GraphicsContextGPU::clearRect(const FloatRect& rect) {
   bindFramebuffer();
   if (m_state->m_ctm.isIdentity() && !m_state->clippingEnabled()) {
     scissorClear(rect.x(), rect.y(), rect.width(), rect.height());
@@ -215,13 +215,16 @@ void GLES2Canvas::clearRect(const FloatRect& rect) {
   }
 }
 
-void GLES2Canvas::applyState() {
+void GraphicsContextGPU::applyState() {
   bindFramebuffer();
   m_context->applyCompositeOperator(m_state->m_compositeOp);
   applyClipping(m_state->clippingEnabled());
 }
 
-void GLES2Canvas::scissorClear(float x, float y, float width, float height) {
+void GraphicsContextGPU::scissorClear(float x,
+                                      float y,
+                                      float width,
+                                      float height) {
   int intX = static_cast<int>(x + 0.5f);
   int intY = static_cast<int>(y + 0.5f);
   int intWidth = static_cast<int>(x + width + 0.5f) - intX;
@@ -234,7 +237,7 @@ void GLES2Canvas::scissorClear(float x, float y, float width, float height) {
   m_context->disable(GraphicsContext3D::SCISSOR_TEST);
 }
 
-void GLES2Canvas::fillPath(const Path& path) {
+void GraphicsContextGPU::fillPath(const Path& path) {
   if (m_state->shadowActive()) {
     beginShadowDraw();
     fillPathInternal(path, m_state->m_shadowColor);
@@ -245,9 +248,9 @@ void GLES2Canvas::fillPath(const Path& path) {
   fillPathInternal(path, m_state->applyAlpha(m_state->m_fillColor));
 }
 
-void GLES2Canvas::fillRect(const FloatRect& rect,
-                           const Color& color,
-                           ColorSpace colorSpace) {
+void GraphicsContextGPU::fillRect(const FloatRect& rect,
+                                  const Color& color,
+                                  ColorSpace colorSpace) {
   if (m_state->shadowActive()) {
     beginShadowDraw();
     fillRectInternal(rect, m_state->m_shadowColor);
@@ -258,12 +261,13 @@ void GLES2Canvas::fillRect(const FloatRect& rect,
   fillRectInternal(rect, color);
 }
 
-void GLES2Canvas::fillRect(const FloatRect& rect) {
+void GraphicsContextGPU::fillRect(const FloatRect& rect) {
   fillRect(rect, m_state->applyAlpha(m_state->m_fillColor),
            ColorSpaceDeviceRGB);
 }
 
-void GLES2Canvas::fillRectInternal(const FloatRect& rect, const Color& color) {
+void GraphicsContextGPU::fillRectInternal(const FloatRect& rect,
+                                          const Color& color) {
   AffineTransform matrix(m_flipMatrix);
   matrix *= m_state->m_ctm;
   matrix.translate(rect.x(), rect.y());
@@ -274,51 +278,53 @@ void GLES2Canvas::fillRectInternal(const FloatRect& rect, const Color& color) {
   m_context->drawArrays(GraphicsContext3D::TRIANGLE_STRIP, 0, 4);
 }
 
-void GLES2Canvas::setFillColor(const Color& color, ColorSpace colorSpace) {
+void GraphicsContextGPU::setFillColor(const Color& color,
+                                      ColorSpace colorSpace) {
   m_state->m_fillColor = color;
 }
 
-void GLES2Canvas::setAlpha(float alpha) {
+void GraphicsContextGPU::setAlpha(float alpha) {
   m_state->m_alpha = alpha;
 }
 
-void GLES2Canvas::setShadowColor(const Color& color, ColorSpace) {
+void GraphicsContextGPU::setShadowColor(const Color& color, ColorSpace) {
   m_state->m_shadowColor = color;
 }
 
-void GLES2Canvas::setShadowOffset(const FloatSize& offset) {
+void GraphicsContextGPU::setShadowOffset(const FloatSize& offset) {
   m_state->m_shadowOffset = offset;
 }
 
-void GLES2Canvas::setShadowBlur(float shadowBlur) {
+void GraphicsContextGPU::setShadowBlur(float shadowBlur) {
   m_state->m_shadowBlur = shadowBlur;
 }
 
-void GLES2Canvas::setShadowsIgnoreTransforms(bool shadowsIgnoreTransforms) {
+void GraphicsContextGPU::setShadowsIgnoreTransforms(
+    bool shadowsIgnoreTransforms) {
   m_state->m_shadowsIgnoreTransforms = shadowsIgnoreTransforms;
 }
 
-void GLES2Canvas::translate(float x, float y) {
+void GraphicsContextGPU::translate(float x, float y) {
   m_state->m_ctm.translate(x, y);
 }
 
-void GLES2Canvas::rotate(float angleInRadians) {
+void GraphicsContextGPU::rotate(float angleInRadians) {
   m_state->m_ctm.rotate(angleInRadians * (180.0f / M_PI));
 }
 
-void GLES2Canvas::scale(const FloatSize& size) {
+void GraphicsContextGPU::scale(const FloatSize& size) {
   m_state->m_ctm.scale(size.width(), size.height());
 }
 
-void GLES2Canvas::concatCTM(const AffineTransform& affine) {
+void GraphicsContextGPU::concatCTM(const AffineTransform& affine) {
   m_state->m_ctm *= affine;
 }
 
-void GLES2Canvas::setCTM(const AffineTransform& affine) {
+void GraphicsContextGPU::setCTM(const AffineTransform& affine) {
   m_state->m_ctm = affine;
 }
 
-void GLES2Canvas::clipPath(const Path& path) {
+void GraphicsContextGPU::clipPath(const Path& path) {
   bindFramebuffer();
   checkGLError("bindFramebuffer");
   beginStencilDraw(GraphicsContext3D::INCR);
@@ -329,16 +335,16 @@ void GLES2Canvas::clipPath(const Path& path) {
   m_state->m_numClippingPaths++;
 }
 
-void GLES2Canvas::clipOut(const Path& path) {
-  ASSERT(!"clipOut is unsupported in GLES2Canvas.\n");
+void GraphicsContextGPU::clipOut(const Path& path) {
+  ASSERT(!"clipOut is unsupported in GraphicsContextGPU.\n");
 }
 
-void GLES2Canvas::save() {
+void GraphicsContextGPU::save() {
   m_stateStack.append(State(m_stateStack.last()));
   m_state = &m_stateStack.last();
 }
 
-void GLES2Canvas::restore() {
+void GraphicsContextGPU::restore() {
   ASSERT(!m_stateStack.isEmpty());
   const Vector<PathAndTransform>& clippingPaths = m_state->m_clippingPaths;
   if (!clippingPaths.isEmpty()) {
@@ -356,12 +362,12 @@ void GLES2Canvas::restore() {
   m_state = &m_stateStack.last();
 }
 
-void GLES2Canvas::drawTexturedRect(unsigned texture,
-                                   const IntSize& textureSize,
-                                   const FloatRect& srcRect,
-                                   const FloatRect& dstRect,
-                                   ColorSpace colorSpace,
-                                   CompositeOperator compositeOp) {
+void GraphicsContextGPU::drawTexturedRect(unsigned texture,
+                                          const IntSize& textureSize,
+                                          const FloatRect& srcRect,
+                                          const FloatRect& dstRect,
+                                          ColorSpace colorSpace,
+                                          CompositeOperator compositeOp) {
   bindFramebuffer();
   m_context->applyCompositeOperator(compositeOp);
   applyClipping(false);
@@ -374,23 +380,23 @@ void GLES2Canvas::drawTexturedRect(unsigned texture,
                    m_state->m_alpha);
 }
 
-void GLES2Canvas::drawTexturedRect(Texture* texture,
-                                   const FloatRect& srcRect,
-                                   const FloatRect& dstRect,
-                                   ColorSpace colorSpace,
-                                   CompositeOperator compositeOp) {
+void GraphicsContextGPU::drawTexturedRect(Texture* texture,
+                                          const FloatRect& srcRect,
+                                          const FloatRect& dstRect,
+                                          ColorSpace colorSpace,
+                                          CompositeOperator compositeOp) {
   drawTexturedRect(texture, srcRect, dstRect, m_state->m_ctm, m_state->m_alpha,
                    colorSpace, compositeOp, m_state->clippingEnabled());
 }
 
-void GLES2Canvas::drawTexturedRect(Texture* texture,
-                                   const FloatRect& srcRect,
-                                   const FloatRect& dstRect,
-                                   const AffineTransform& transform,
-                                   float alpha,
-                                   ColorSpace colorSpace,
-                                   CompositeOperator compositeOp,
-                                   bool clip) {
+void GraphicsContextGPU::drawTexturedRect(Texture* texture,
+                                          const FloatRect& srcRect,
+                                          const FloatRect& dstRect,
+                                          const AffineTransform& transform,
+                                          float alpha,
+                                          ColorSpace colorSpace,
+                                          CompositeOperator compositeOp,
+                                          bool clip) {
   bindFramebuffer();
   m_context->applyCompositeOperator(compositeOp);
   applyClipping(clip);
@@ -406,12 +412,12 @@ void GLES2Canvas::drawTexturedRect(Texture* texture,
   }
 }
 
-void GLES2Canvas::drawTexturedRectTile(Texture* texture,
-                                       int tile,
-                                       const FloatRect& srcRect,
-                                       const FloatRect& dstRect,
-                                       const AffineTransform& transform,
-                                       float alpha) {
+void GraphicsContextGPU::drawTexturedRectTile(Texture* texture,
+                                              int tile,
+                                              const FloatRect& srcRect,
+                                              const FloatRect& dstRect,
+                                              const AffineTransform& transform,
+                                              float alpha) {
   if (dstRect.isEmpty())
     return;
 
@@ -430,13 +436,13 @@ void GLES2Canvas::drawTexturedRectTile(Texture* texture,
                    dstRectIntersected, transform, alpha);
 }
 
-void GLES2Canvas::convolveRect(unsigned texture,
-                               const IntSize& textureSize,
-                               const FloatRect& srcRect,
-                               const FloatRect& dstRect,
-                               float imageIncrement[2],
-                               const float* kernel,
-                               int kernelWidth) {
+void GraphicsContextGPU::convolveRect(unsigned texture,
+                                      const IntSize& textureSize,
+                                      const FloatRect& srcRect,
+                                      const FloatRect& dstRect,
+                                      float imageIncrement[2],
+                                      const float* kernel,
+                                      int kernelWidth) {
   m_context->bindTexture(GraphicsContext3D::TEXTURE_2D, texture);
   m_context->texParameteri(GraphicsContext3D::TEXTURE_2D,
                            GraphicsContext3D::TEXTURE_WRAP_S,
@@ -484,11 +490,11 @@ static void buildKernel(float sigma, float* kernel, int kernelWidth) {
     kernel[i] *= scale;
 }
 
-void GLES2Canvas::drawTexturedQuad(const IntSize& textureSize,
-                                   const FloatRect& srcRect,
-                                   const FloatRect& dstRect,
-                                   const AffineTransform& transform,
-                                   float alpha) {
+void GraphicsContextGPU::drawTexturedQuad(const IntSize& textureSize,
+                                          const FloatRect& srcRect,
+                                          const FloatRect& dstRect,
+                                          const AffineTransform& transform,
+                                          float alpha) {
   AffineTransform matrix(m_flipMatrix);
   matrix *= transform;
   matrix.translate(dstRect.x(), dstRect.y());
@@ -505,11 +511,12 @@ void GLES2Canvas::drawTexturedQuad(const IntSize& textureSize,
   checkGLError("glDrawArrays");
 }
 
-void GLES2Canvas::drawTexturedQuadMitchell(const IntSize& textureSize,
-                                           const FloatRect& srcRect,
-                                           const FloatRect& dstRect,
-                                           const AffineTransform& transform,
-                                           float alpha) {
+void GraphicsContextGPU::drawTexturedQuadMitchell(
+    const IntSize& textureSize,
+    const FloatRect& srcRect,
+    const FloatRect& dstRect,
+    const AffineTransform& transform,
+    float alpha) {
   static const float mitchellCoefficients[16] = {
       0.0f / 18.0f,  1.0f / 18.0f,   16.0f / 18.0f,  1.0f / 18.0f,
       0.0f / 18.0f,  9.0f / 18.0f,   0.0f / 18.0f,   -9.0f / 18.0f,
@@ -544,18 +551,18 @@ void GLES2Canvas::drawTexturedQuadMitchell(const IntSize& textureSize,
   checkGLError("glDrawArrays");
 }
 
-void GLES2Canvas::setCompositeOperation(CompositeOperator op) {
+void GraphicsContextGPU::setCompositeOperation(CompositeOperator op) {
   m_state->m_compositeOp = op;
 }
 
-Texture* GLES2Canvas::createTexture(NativeImagePtr ptr,
-                                    Texture::Format format,
-                                    int width,
-                                    int height) {
+Texture* GraphicsContextGPU::createTexture(NativeImagePtr ptr,
+                                           Texture::Format format,
+                                           int width,
+                                           int height) {
   return m_context->createTexture(ptr, format, width, height);
 }
 
-Texture* GLES2Canvas::getTexture(NativeImagePtr ptr) {
+Texture* GraphicsContextGPU::getTexture(NativeImagePtr ptr) {
   return m_context->getTexture(ptr);
 }
 
@@ -618,7 +625,8 @@ static void combineData(GLdouble coords[3],
 
 typedef void (*TESSCB)();
 
-void GLES2Canvas::tesselateAndFillPath(const Path& path, const Color& color) {
+void GraphicsContextGPU::tesselateAndFillPath(const Path& path,
+                                              const Color& color) {
   if (!m_pathVertexBuffer)
     m_pathVertexBuffer = m_context->graphicsContext3D()->createBuffer();
   if (!m_pathIndexBuffer)
@@ -730,7 +738,8 @@ void GLES2Canvas::tesselateAndFillPath(const Path& path, const Color& color) {
       GraphicsContext3D::UNSIGNED_SHORT, 0);
 }
 
-void GLES2Canvas::fillPathInternal(const Path& path, const Color& color) {
+void GraphicsContextGPU::fillPathInternal(const Path& path,
+                                          const Color& color) {
   if (SharedGraphicsContext3D::useLoopBlinnForPathRendering()) {
     m_pathCache.clear();
     LoopBlinnPathProcessor processor;
@@ -776,14 +785,14 @@ void GLES2Canvas::fillPathInternal(const Path& path, const Color& color) {
   }
 }
 
-FloatRect GLES2Canvas::flipRect(const FloatRect& rect) {
+FloatRect GraphicsContextGPU::flipRect(const FloatRect& rect) {
   FloatRect flippedRect(rect);
   flippedRect.setY(m_size.height() - rect.y());
   flippedRect.setHeight(-rect.height());
   return flippedRect;
 }
 
-void GLES2Canvas::clearBorders(const FloatRect& rect, int width) {
+void GraphicsContextGPU::clearBorders(const FloatRect& rect, int width) {
   scissorClear(rect.x(), rect.y() - width, rect.width() + width, width);
   scissorClear(rect.maxX(), rect.y(), width, rect.height() + width);
   scissorClear(rect.x() - width, rect.maxY(), rect.width() + width, width);
@@ -791,7 +800,7 @@ void GLES2Canvas::clearBorders(const FloatRect& rect, int width) {
                rect.height() + width);
 }
 
-void GLES2Canvas::beginShadowDraw() {
+void GraphicsContextGPU::beginShadowDraw() {
   float offsetX = m_state->m_shadowOffset.width();
   float offsetY = m_state->m_shadowOffset.height();
   save();
@@ -816,7 +825,7 @@ void GLES2Canvas::beginShadowDraw() {
   }
 }
 
-void GLES2Canvas::endShadowDraw(const FloatRect& boundingBox) {
+void GraphicsContextGPU::endShadowDraw(const FloatRect& boundingBox) {
   if (m_state->m_shadowBlur > 0) {
     // Buffer 0 contains the primitive drawn with a hard shadow.
     DrawingBuffer* srcBuffer = m_context->getOffscreenBuffer(0, m_size);
@@ -919,7 +928,7 @@ void GLES2Canvas::endShadowDraw(const FloatRect& boundingBox) {
   restore();
 }
 
-void GLES2Canvas::beginStencilDraw(unsigned op) {
+void GraphicsContextGPU::beginStencilDraw(unsigned op) {
   // Turn on stencil test.
   m_context->enableStencil(true);
   checkGLError("enable STENCIL_TEST");
@@ -933,7 +942,7 @@ void GLES2Canvas::beginStencilDraw(unsigned op) {
   checkGLError("stencilOp");
 }
 
-void GLES2Canvas::applyClipping(bool enable) {
+void GraphicsContextGPU::applyClipping(bool enable) {
   m_context->enableStencil(enable);
   if (enable) {
     // Enable drawing only where stencil is non-zero.
@@ -948,7 +957,7 @@ void GLES2Canvas::applyClipping(bool enable) {
   }
 }
 
-void GLES2Canvas::checkGLError(const char* header) {
+void GraphicsContextGPU::checkGLError(const char* header) {
 #ifndef NDEBUG
   unsigned err;
   while ((err = m_context->getError()) != GraphicsContext3D::NO_ERROR) {
