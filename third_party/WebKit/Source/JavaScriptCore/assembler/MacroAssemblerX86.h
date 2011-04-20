@@ -94,12 +94,16 @@ class MacroAssemblerX86 : public MacroAssemblerX86Common {
     m_assembler.movl_rm(src, address);
   }
 
-  Jump branch32(Condition cond, AbsoluteAddress left, RegisterID right) {
+  Jump branch32(RelationalCondition cond,
+                AbsoluteAddress left,
+                RegisterID right) {
     m_assembler.cmpl_rm(right, left.m_ptr);
     return Jump(m_assembler.jCC(x86Condition(cond)));
   }
 
-  Jump branch32(Condition cond, AbsoluteAddress left, TrustedImm32 right) {
+  Jump branch32(RelationalCondition cond,
+                AbsoluteAddress left,
+                TrustedImm32 right) {
     m_assembler.cmpl_im(right.m_value, left.m_ptr);
     return Jump(m_assembler.jCC(x86Condition(cond)));
   }
@@ -117,7 +121,7 @@ class MacroAssemblerX86 : public MacroAssemblerX86Common {
     return DataLabelPtr(this);
   }
 
-  Jump branchPtrWithPatch(Condition cond,
+  Jump branchPtrWithPatch(RelationalCondition cond,
                           RegisterID left,
                           DataLabelPtr& dataLabel,
                           TrustedImmPtr initialRightValue = TrustedImmPtr(0)) {
@@ -126,7 +130,7 @@ class MacroAssemblerX86 : public MacroAssemblerX86Common {
     return Jump(m_assembler.jCC(x86Condition(cond)));
   }
 
-  Jump branchPtrWithPatch(Condition cond,
+  Jump branchPtrWithPatch(RelationalCondition cond,
                           Address left,
                           DataLabelPtr& dataLabel,
                           TrustedImmPtr initialRightValue = TrustedImmPtr(0)) {

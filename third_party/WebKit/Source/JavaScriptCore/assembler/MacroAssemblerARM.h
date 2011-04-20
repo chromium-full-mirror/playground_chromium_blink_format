@@ -45,7 +45,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
  public:
   typedef ARMRegisters::FPRegisterID FPRegisterID;
 
-  enum Condition {
+  enum RelationalCondition {
     Equal = ARMAssembler::EQ,
     NotEqual = ARMAssembler::NE,
     Above = ARMAssembler::HI,
@@ -55,7 +55,10 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     GreaterThan = ARMAssembler::GT,
     GreaterThanOrEqual = ARMAssembler::GE,
     LessThan = ARMAssembler::LT,
-    LessThanOrEqual = ARMAssembler::LE,
+    LessThanOrEqual = ARMAssembler::LE
+  };
+
+  enum ResultCondition {
     Overflow = ARMAssembler::VS,
     Signed = ARMAssembler::MI,
     Zero = ARMAssembler::EQ,
@@ -350,12 +353,12 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
       move(src, dest);
   }
 
-  Jump branch8(Condition cond, Address left, TrustedImm32 right) {
+  Jump branch8(RelationalCondition cond, Address left, TrustedImm32 right) {
     load8(left, ARMRegisters::S1);
     return branch32(cond, ARMRegisters::S1, right);
   }
 
-  Jump branch32(Condition cond,
+  Jump branch32(RelationalCondition cond,
                 RegisterID left,
                 RegisterID right,
                 int useConstantPool = 0) {
@@ -363,7 +366,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     return Jump(m_assembler.jmp(ARMCondition(cond), useConstantPool));
   }
 
-  Jump branch32(Condition cond,
+  Jump branch32(RelationalCondition cond,
                 RegisterID left,
                 TrustedImm32 right,
                 int useConstantPool = 0) {
@@ -381,34 +384,34 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     return Jump(m_assembler.jmp(ARMCondition(cond), useConstantPool));
   }
 
-  Jump branch32(Condition cond, RegisterID left, Address right) {
+  Jump branch32(RelationalCondition cond, RegisterID left, Address right) {
     load32(right, ARMRegisters::S1);
     return branch32(cond, left, ARMRegisters::S1);
   }
 
-  Jump branch32(Condition cond, Address left, RegisterID right) {
+  Jump branch32(RelationalCondition cond, Address left, RegisterID right) {
     load32(left, ARMRegisters::S1);
     return branch32(cond, ARMRegisters::S1, right);
   }
 
-  Jump branch32(Condition cond, Address left, TrustedImm32 right) {
+  Jump branch32(RelationalCondition cond, Address left, TrustedImm32 right) {
     load32(left, ARMRegisters::S1);
     return branch32(cond, ARMRegisters::S1, right);
   }
 
-  Jump branch32(Condition cond, BaseIndex left, TrustedImm32 right) {
+  Jump branch32(RelationalCondition cond, BaseIndex left, TrustedImm32 right) {
     load32(left, ARMRegisters::S1);
     return branch32(cond, ARMRegisters::S1, right);
   }
 
-  Jump branch32WithUnalignedHalfWords(Condition cond,
+  Jump branch32WithUnalignedHalfWords(RelationalCondition cond,
                                       BaseIndex left,
                                       TrustedImm32 right) {
     load32WithUnalignedHalfWords(left, ARMRegisters::S1);
     return branch32(cond, ARMRegisters::S1, right);
   }
 
-  Jump branch16(Condition cond, BaseIndex left, RegisterID right) {
+  Jump branch16(RelationalCondition cond, BaseIndex left, RegisterID right) {
     UNUSED_PARAM(cond);
     UNUSED_PARAM(left);
     UNUSED_PARAM(right);
@@ -416,27 +419,27 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     return jump();
   }
 
-  Jump branch16(Condition cond, BaseIndex left, TrustedImm32 right) {
+  Jump branch16(RelationalCondition cond, BaseIndex left, TrustedImm32 right) {
     load16(left, ARMRegisters::S0);
     move(right, ARMRegisters::S1);
     m_assembler.cmp_r(ARMRegisters::S0, ARMRegisters::S1);
     return m_assembler.jmp(ARMCondition(cond));
   }
 
-  Jump branchTest8(Condition cond,
+  Jump branchTest8(ResultCondition cond,
                    Address address,
                    TrustedImm32 mask = TrustedImm32(-1)) {
     load8(address, ARMRegisters::S1);
     return branchTest32(cond, ARMRegisters::S1, mask);
   }
 
-  Jump branchTest32(Condition cond, RegisterID reg, RegisterID mask) {
+  Jump branchTest32(ResultCondition cond, RegisterID reg, RegisterID mask) {
     ASSERT((cond == Zero) || (cond == NonZero));
     m_assembler.tst_r(reg, mask);
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
-  Jump branchTest32(Condition cond,
+  Jump branchTest32(ResultCondition cond,
                     RegisterID reg,
                     TrustedImm32 mask = TrustedImm32(-1)) {
     ASSERT((cond == Zero) || (cond == NonZero));
@@ -448,14 +451,14 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
-  Jump branchTest32(Condition cond,
+  Jump branchTest32(ResultCondition cond,
                     Address address,
                     TrustedImm32 mask = TrustedImm32(-1)) {
     load32(address, ARMRegisters::S1);
     return branchTest32(cond, ARMRegisters::S1, mask);
   }
 
-  Jump branchTest32(Condition cond,
+  Jump branchTest32(ResultCondition cond,
                     BaseIndex address,
                     TrustedImm32 mask = TrustedImm32(-1)) {
     load32(address, ARMRegisters::S1);
@@ -468,14 +471,14 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void jump(Address address) { load32(address, ARMRegisters::pc); }
 
-  Jump branchAdd32(Condition cond, RegisterID src, RegisterID dest) {
+  Jump branchAdd32(ResultCondition cond, RegisterID src, RegisterID dest) {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
     add32(src, dest);
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
-  Jump branchAdd32(Condition cond, TrustedImm32 imm, RegisterID dest) {
+  Jump branchAdd32(ResultCondition cond, TrustedImm32 imm, RegisterID dest) {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
     add32(imm, dest);
@@ -491,7 +494,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     m_assembler.cmp_r(ARMRegisters::S1, m_assembler.asr(dest, 31));
   }
 
-  Jump branchMul32(Condition cond, RegisterID src, RegisterID dest) {
+  Jump branchMul32(ResultCondition cond, RegisterID src, RegisterID dest) {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
     if (cond == Overflow) {
@@ -502,7 +505,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
-  Jump branchMul32(Condition cond,
+  Jump branchMul32(ResultCondition cond,
                    TrustedImm32 imm,
                    RegisterID src,
                    RegisterID dest) {
@@ -517,28 +520,28 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
-  Jump branchSub32(Condition cond, RegisterID src, RegisterID dest) {
+  Jump branchSub32(ResultCondition cond, RegisterID src, RegisterID dest) {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
     sub32(src, dest);
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
-  Jump branchSub32(Condition cond, TrustedImm32 imm, RegisterID dest) {
+  Jump branchSub32(ResultCondition cond, TrustedImm32 imm, RegisterID dest) {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
     sub32(imm, dest);
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
-  Jump branchNeg32(Condition cond, RegisterID srcDest) {
+  Jump branchNeg32(ResultCondition cond, RegisterID srcDest) {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
     neg32(srcDest);
     return Jump(m_assembler.jmp(ARMCondition(cond)));
   }
 
-  Jump branchOr32(Condition cond, RegisterID src, RegisterID dest) {
+  Jump branchOr32(ResultCondition cond, RegisterID src, RegisterID dest) {
     ASSERT((cond == Signed) || (cond == Zero) || (cond == NonZero));
     or32(src, dest);
     return Jump(m_assembler.jmp(ARMCondition(cond)));
@@ -565,54 +568,29 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
 
   void ret() { m_assembler.bx(linkRegister); }
 
-  void set32Compare32(Condition cond,
-                      RegisterID left,
-                      RegisterID right,
-                      RegisterID dest) {
+  void compare32(RelationalCondition cond,
+                 RegisterID left,
+                 RegisterID right,
+                 RegisterID dest) {
     m_assembler.cmp_r(left, right);
     m_assembler.mov_r(dest, ARMAssembler::getOp2(0));
     m_assembler.mov_r(dest, ARMAssembler::getOp2(1), ARMCondition(cond));
   }
 
-  void set32Compare32(Condition cond,
-                      RegisterID left,
-                      TrustedImm32 right,
-                      RegisterID dest) {
+  void compare32(RelationalCondition cond,
+                 RegisterID left,
+                 TrustedImm32 right,
+                 RegisterID dest) {
     m_assembler.cmp_r(left,
                       m_assembler.getImm(right.m_value, ARMRegisters::S0));
     m_assembler.mov_r(dest, ARMAssembler::getOp2(0));
     m_assembler.mov_r(dest, ARMAssembler::getOp2(1), ARMCondition(cond));
   }
 
-  void set8Compare32(Condition cond,
-                     RegisterID left,
-                     RegisterID right,
-                     RegisterID dest) {
-    // ARM doesn't have byte registers
-    set32Compare32(cond, left, right, dest);
-  }
-
-  void set8Compare32(Condition cond,
-                     Address left,
-                     RegisterID right,
-                     RegisterID dest) {
-    // ARM doesn't have byte registers
-    load32(left, ARMRegisters::S1);
-    set32Compare32(cond, ARMRegisters::S1, right, dest);
-  }
-
-  void set8Compare32(Condition cond,
-                     RegisterID left,
-                     TrustedImm32 right,
-                     RegisterID dest) {
-    // ARM doesn't have byte registers
-    set32Compare32(cond, left, right, dest);
-  }
-
-  void set32Test32(Condition cond,
-                   RegisterID reg,
-                   TrustedImm32 mask,
-                   RegisterID dest) {
+  void test32(ResultCondition cond,
+              RegisterID reg,
+              TrustedImm32 mask,
+              RegisterID dest) {
     if (mask.m_value == -1)
       m_assembler.cmp_r(0, reg);
     else
@@ -622,18 +600,18 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     m_assembler.mov_r(dest, ARMAssembler::getOp2(1), ARMCondition(cond));
   }
 
-  void set32Test32(Condition cond,
-                   Address address,
-                   TrustedImm32 mask,
-                   RegisterID dest) {
+  void test32(ResultCondition cond,
+              Address address,
+              TrustedImm32 mask,
+              RegisterID dest) {
     load32(address, ARMRegisters::S1);
-    set32Test32(cond, ARMRegisters::S1, mask, dest);
+    test32(cond, ARMRegisters::S1, mask, dest);
   }
 
-  void set32Test8(Condition cond,
-                  Address address,
-                  TrustedImm32 mask,
-                  RegisterID dest) {
+  void test8(ResultCondition cond,
+             Address address,
+             TrustedImm32 mask,
+             RegisterID dest) {
     load8(address, ARMRegisters::S1);
     set32Test32(cond, ARMRegisters::S1, mask, dest);
   }
@@ -669,12 +647,16 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     m_assembler.dtr_u(true, dest, ARMRegisters::S0, 0);
   }
 
-  Jump branch32(Condition cond, AbsoluteAddress left, RegisterID right) {
+  Jump branch32(RelationalCondition cond,
+                AbsoluteAddress left,
+                RegisterID right) {
     load32(left.m_ptr, ARMRegisters::S1);
     return branch32(cond, ARMRegisters::S1, right);
   }
 
-  Jump branch32(Condition cond, AbsoluteAddress left, TrustedImm32 right) {
+  Jump branch32(RelationalCondition cond,
+                AbsoluteAddress left,
+                TrustedImm32 right) {
     load32(left.m_ptr, ARMRegisters::S1);
     return branch32(cond, ARMRegisters::S1, right);
   }
@@ -712,7 +694,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     return dataLabel;
   }
 
-  Jump branchPtrWithPatch(Condition cond,
+  Jump branchPtrWithPatch(RelationalCondition cond,
                           RegisterID left,
                           DataLabelPtr& dataLabel,
                           TrustedImmPtr initialRightValue = TrustedImmPtr(0)) {
@@ -721,7 +703,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     return jump;
   }
 
-  Jump branchPtrWithPatch(Condition cond,
+  Jump branchPtrWithPatch(RelationalCondition cond,
                           Address left,
                           DataLabelPtr& dataLabel,
                           TrustedImmPtr initialRightValue = TrustedImmPtr(0)) {
@@ -884,7 +866,11 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
  protected:
-  ARMAssembler::Condition ARMCondition(Condition cond) {
+  ARMAssembler::Condition ARMCondition(RelationalCondition cond) {
+    return static_cast<ARMAssembler::Condition>(cond);
+  }
+
+  ARMAssembler::Condition ARMCondition(ResultCondition cond) {
     return static_cast<ARMAssembler::Condition>(cond);
   }
 

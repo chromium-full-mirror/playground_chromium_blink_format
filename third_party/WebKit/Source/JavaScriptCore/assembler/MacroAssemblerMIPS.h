@@ -54,7 +54,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
   // FP temp register
   static const FPRegisterID fpTempRegister = MIPSRegisters::f16;
 
-  enum Condition {
+  enum RelationalCondition {
     Equal,
     NotEqual,
     Above,
@@ -64,12 +64,10 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     GreaterThan,
     GreaterThanOrEqual,
     LessThan,
-    LessThanOrEqual,
-    Overflow,
-    Signed,
-    Zero,
-    NonZero
+    LessThanOrEqual
   };
+
+  enum ResultCondition { Overflow, Signed, Zero, NonZero };
 
   enum DoubleCondition {
     DoubleEqual,
@@ -810,7 +808,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
   // jz and jnz test whether the first operand is equal to zero, and take
   // an optional second operand of a mask under which to perform the test.
 
-  Jump branch8(Condition cond, Address left, TrustedImm32 right) {
+  Jump branch8(RelationalCondition cond, Address left, TrustedImm32 right) {
     // Make sure the immediate value is unsigned 8 bits.
     ASSERT(!(right.m_value & 0xFFFFFF00));
     load8(left, dataTempRegister);
@@ -818,7 +816,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return branch32(cond, dataTempRegister, immTempRegister);
   }
 
-  Jump branch32(Condition cond, RegisterID left, RegisterID right) {
+  Jump branch32(RelationalCondition cond, RegisterID left, RegisterID right) {
     if (cond == Equal || cond == Zero)
       return branchEqual(left, right);
     if (cond == NotEqual || cond == NonZero)
@@ -892,28 +890,28 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return Jump();
   }
 
-  Jump branch32(Condition cond, RegisterID left, TrustedImm32 right) {
+  Jump branch32(RelationalCondition cond, RegisterID left, TrustedImm32 right) {
     move(right, immTempRegister);
     return branch32(cond, left, immTempRegister);
   }
 
-  Jump branch32(Condition cond, RegisterID left, Address right) {
+  Jump branch32(RelationalCondition cond, RegisterID left, Address right) {
     load32(right, dataTempRegister);
     return branch32(cond, left, dataTempRegister);
   }
 
-  Jump branch32(Condition cond, Address left, RegisterID right) {
+  Jump branch32(RelationalCondition cond, Address left, RegisterID right) {
     load32(left, dataTempRegister);
     return branch32(cond, dataTempRegister, right);
   }
 
-  Jump branch32(Condition cond, Address left, TrustedImm32 right) {
+  Jump branch32(RelationalCondition cond, Address left, TrustedImm32 right) {
     load32(left, dataTempRegister);
     move(right, immTempRegister);
     return branch32(cond, dataTempRegister, immTempRegister);
   }
 
-  Jump branch32(Condition cond, BaseIndex left, TrustedImm32 right) {
+  Jump branch32(RelationalCondition cond, BaseIndex left, TrustedImm32 right) {
     load32(left, dataTempRegister);
     // Be careful that the previous load32() uses immTempRegister.
     // So, we need to put move() after load32().
@@ -921,7 +919,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return branch32(cond, dataTempRegister, immTempRegister);
   }
 
-  Jump branch32WithUnalignedHalfWords(Condition cond,
+  Jump branch32WithUnalignedHalfWords(RelationalCondition cond,
                                       BaseIndex left,
                                       TrustedImm32 right) {
     load32WithUnalignedHalfWords(left, dataTempRegister);
@@ -932,23 +930,27 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return branch32(cond, dataTempRegister, immTempRegister);
   }
 
-  Jump branch32(Condition cond, AbsoluteAddress left, RegisterID right) {
+  Jump branch32(RelationalCondition cond,
+                AbsoluteAddress left,
+                RegisterID right) {
     load32(left.m_ptr, dataTempRegister);
     return branch32(cond, dataTempRegister, right);
   }
 
-  Jump branch32(Condition cond, AbsoluteAddress left, TrustedImm32 right) {
+  Jump branch32(RelationalCondition cond,
+                AbsoluteAddress left,
+                TrustedImm32 right) {
     load32(left.m_ptr, dataTempRegister);
     move(right, immTempRegister);
     return branch32(cond, dataTempRegister, immTempRegister);
   }
 
-  Jump branch16(Condition cond, BaseIndex left, RegisterID right) {
+  Jump branch16(RelationalCondition cond, BaseIndex left, RegisterID right) {
     load16(left, dataTempRegister);
     return branch32(cond, dataTempRegister, right);
   }
 
-  Jump branch16(Condition cond, BaseIndex left, TrustedImm32 right) {
+  Jump branch16(RelationalCondition cond, BaseIndex left, TrustedImm32 right) {
     ASSERT(!(right.m_value & 0xFFFF0000));
     load16(left, dataTempRegister);
     // Be careful that the previous load16() uses immTempRegister.
@@ -957,7 +959,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return branch32(cond, dataTempRegister, immTempRegister);
   }
 
-  Jump branchTest32(Condition cond, RegisterID reg, RegisterID mask) {
+  Jump branchTest32(ResultCondition cond, RegisterID reg, RegisterID mask) {
     ASSERT((cond == Zero) || (cond == NonZero));
     m_assembler.andInsn(cmpTempRegister, reg, mask);
     if (cond == Zero)
@@ -965,7 +967,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return branchNotEqual(cmpTempRegister, MIPSRegisters::zero);
   }
 
-  Jump branchTest32(Condition cond,
+  Jump branchTest32(ResultCondition cond,
                     RegisterID reg,
                     TrustedImm32 mask = TrustedImm32(-1)) {
     ASSERT((cond == Zero) || (cond == NonZero));
@@ -978,21 +980,21 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return branchTest32(cond, reg, immTempRegister);
   }
 
-  Jump branchTest32(Condition cond,
+  Jump branchTest32(ResultCondition cond,
                     Address address,
                     TrustedImm32 mask = TrustedImm32(-1)) {
     load32(address, dataTempRegister);
     return branchTest32(cond, dataTempRegister, mask);
   }
 
-  Jump branchTest32(Condition cond,
+  Jump branchTest32(ResultCondition cond,
                     BaseIndex address,
                     TrustedImm32 mask = TrustedImm32(-1)) {
     load32(address, dataTempRegister);
     return branchTest32(cond, dataTempRegister, mask);
   }
 
-  Jump branchTest8(Condition cond,
+  Jump branchTest8(ResultCondition cond,
                    Address address,
                    TrustedImm32 mask = TrustedImm32(-1)) {
     load8(address, dataTempRegister);
@@ -1024,7 +1026,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
   // * jo operations branch if the (signed) arithmetic
   //   operation caused an overflow to occur.
 
-  Jump branchAdd32(Condition cond, RegisterID src, RegisterID dest) {
+  Jump branchAdd32(ResultCondition cond, RegisterID src, RegisterID dest) {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
     if (cond == Overflow) {
@@ -1071,12 +1073,12 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return Jump();
   }
 
-  Jump branchAdd32(Condition cond, TrustedImm32 imm, RegisterID dest) {
+  Jump branchAdd32(ResultCondition cond, TrustedImm32 imm, RegisterID dest) {
     move(imm, immTempRegister);
     return branchAdd32(cond, immTempRegister, dest);
   }
 
-  Jump branchMul32(Condition cond, RegisterID src, RegisterID dest) {
+  Jump branchMul32(ResultCondition cond, RegisterID src, RegisterID dest) {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
     if (cond == Overflow) {
@@ -1122,7 +1124,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return Jump();
   }
 
-  Jump branchMul32(Condition cond,
+  Jump branchMul32(ResultCondition cond,
                    TrustedImm32 imm,
                    RegisterID src,
                    RegisterID dest) {
@@ -1131,7 +1133,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return branchMul32(cond, immTempRegister, dest);
   }
 
-  Jump branchSub32(Condition cond, RegisterID src, RegisterID dest) {
+  Jump branchSub32(ResultCondition cond, RegisterID src, RegisterID dest) {
     ASSERT((cond == Overflow) || (cond == Signed) || (cond == Zero) ||
            (cond == NonZero));
     if (cond == Overflow) {
@@ -1178,12 +1180,12 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return Jump();
   }
 
-  Jump branchSub32(Condition cond, TrustedImm32 imm, RegisterID dest) {
+  Jump branchSub32(ResultCondition cond, TrustedImm32 imm, RegisterID dest) {
     move(imm, immTempRegister);
     return branchSub32(cond, immTempRegister, dest);
   }
 
-  Jump branchOr32(Condition cond, RegisterID src, RegisterID dest) {
+  Jump branchOr32(ResultCondition cond, RegisterID src, RegisterID dest) {
     ASSERT((cond == Signed) || (cond == Zero) || (cond == NonZero));
     if (cond == Signed) {
       or32(src, dest);
@@ -1244,25 +1246,10 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     m_assembler.nop();
   }
 
-  void set8Compare32(Condition cond,
-                     RegisterID left,
-                     RegisterID right,
-                     RegisterID dest) {
-    set32Compare32(cond, left, right, dest);
-  }
-
-  void set8Compare32(Condition cond,
-                     RegisterID left,
-                     TrustedImm32 right,
-                     RegisterID dest) {
-    move(right, immTempRegister);
-    set32Compare32(cond, left, immTempRegister, dest);
-  }
-
-  void set32Compare32(Condition cond,
-                      RegisterID left,
-                      RegisterID right,
-                      RegisterID dest) {
+  void compare32(RelationalCondition cond,
+                 RegisterID left,
+                 RegisterID right,
+                 RegisterID dest) {
     if (cond == Equal || cond == Zero) {
       m_assembler.xorInsn(dest, left, right);
       m_assembler.sltiu(dest, dest, 1);
@@ -1312,18 +1299,18 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     }
   }
 
-  void set32Compare32(Condition cond,
-                      RegisterID left,
-                      TrustedImm32 right,
-                      RegisterID dest) {
+  void compare32(RelationalCondition cond,
+                 RegisterID left,
+                 TrustedImm32 right,
+                 RegisterID dest) {
     move(right, immTempRegister);
-    set32Compare32(cond, left, immTempRegister, dest);
+    compare32(cond, left, immTempRegister, dest);
   }
 
-  void set32Test8(Condition cond,
-                  Address address,
-                  TrustedImm32 mask,
-                  RegisterID dest) {
+  void test8(ResultCondition cond,
+             Address address,
+             TrustedImm32 mask,
+             RegisterID dest) {
     ASSERT((cond == Zero) || (cond == NonZero));
     load8(address, dataTempRegister);
     if (mask.m_value == -1 && !m_fixedWidth) {
@@ -1341,10 +1328,10 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     }
   }
 
-  void set32Test32(Condition cond,
-                   Address address,
-                   TrustedImm32 mask,
-                   RegisterID dest) {
+  void test32(ResultCondition cond,
+              Address address,
+              TrustedImm32 mask,
+              RegisterID dest) {
     ASSERT((cond == Zero) || (cond == NonZero));
     load32(address, dataTempRegister);
     if (mask.m_value == -1 && !m_fixedWidth) {
@@ -1378,7 +1365,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return label;
   }
 
-  Jump branchPtrWithPatch(Condition cond,
+  Jump branchPtrWithPatch(RelationalCondition cond,
                           RegisterID left,
                           DataLabelPtr& dataLabel,
                           TrustedImmPtr initialRightValue = TrustedImmPtr(0)) {
@@ -1389,7 +1376,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return temp;
   }
 
-  Jump branchPtrWithPatch(Condition cond,
+  Jump branchPtrWithPatch(RelationalCondition cond,
                           Address left,
                           DataLabelPtr& dataLabel,
                           TrustedImmPtr initialRightValue = TrustedImmPtr(0)) {
