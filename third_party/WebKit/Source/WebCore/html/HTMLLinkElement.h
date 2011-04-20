@@ -82,6 +82,8 @@ class HTMLLinkElement : public HTMLElement, public CachedResourceClient {
     return m_disabledState == EnabledViaScript;
   }
   bool isIcon() const { return m_relAttribute.m_isIcon; }
+  bool disabled() const;
+  void setDisabled(bool);
 
  private:
   virtual void parseMappedAttribute(Attribute*);
