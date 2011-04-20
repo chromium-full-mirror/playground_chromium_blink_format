@@ -68,6 +68,7 @@ class InspectorFrontendClientLocal : public InspectorFrontendClient {
   virtual void requestAttachWindow();
   virtual void requestDetachWindow();
   virtual void changeAttachedWindowHeight(unsigned);
+  virtual void saveAs(const String&, const String&) {}
 
   virtual void attachWindow() = 0;
   virtual void detachWindow() = 0;
