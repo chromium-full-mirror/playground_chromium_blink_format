@@ -208,10 +208,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
     unsigned _text_align : 4;           // ETextAlign
     unsigned _text_transform : 2;       // ETextTransform
     unsigned _text_decorations : 4;
-    unsigned _cursor_style : 6;  // ECursor
-    unsigned _direction : 1;     // TextDirection
-    bool _border_collapse : 1;
-    unsigned _white_space : 3;    // EWhiteSpace
+    unsigned _cursor_style : 6;     // ECursor
+    unsigned _direction : 1;        // TextDirection
+    unsigned _border_collapse : 1;  // EBorderCollapse
+    unsigned _white_space : 3;      // EWhiteSpace
     unsigned _box_direction : 1;  // EBoxDirection (CSS3 box_direction property,
                                   // flexible box layout module)
     // 34 bits
@@ -758,8 +758,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return rareNonInheritedData->m_maskBoxImage;
   }
 
-  // returns true for collapsing borders, false for separate borders
-  bool borderCollapse() const { return inherited_flags._border_collapse; }
+  EBorderCollapse borderCollapse() const {
+    return static_cast<EBorderCollapse>(inherited_flags._border_collapse);
+  }
   short horizontalBorderSpacing() const {
     return inherited->horizontal_border_spacing;
   }
@@ -1463,7 +1464,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(rareNonInheritedData, m_mask.m_sizeLength, l)
   }
 
-  void setBorderCollapse(bool collapse) {
+  void setBorderCollapse(EBorderCollapse collapse) {
     inherited_flags._border_collapse = collapse;
   }
   void setHorizontalBorderSpacing(short v) {
@@ -1941,7 +1942,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   const Color visitedDependentColor(int colorProperty) const;
 
   // Initial values for all the properties
-  static bool initialBorderCollapse() { return false; }
+  static EBorderCollapse initialBorderCollapse() { return BSEPARATE; }
   static EBorderStyle initialBorderStyle() { return BNONE; }
   static NinePieceImage initialNinePieceImage() { return NinePieceImage(); }
   static LengthSize initialBorderRadius() {
