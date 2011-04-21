@@ -27,6 +27,7 @@
 #include "MouseEvent.h"
 #include "PlatformMouseEvent.h"
 #include "RenderSummary.h"
+#include "ShadowContentElement.h"
 
 namespace WebCore {
 
@@ -55,6 +56,8 @@ RenderObject* HTMLSummaryElement::createRenderer(RenderArena* arena,
 void HTMLSummaryElement::createShadowSubtree() {
   ExceptionCode ec = 0;
   ensureShadowRoot()->appendChild(DetailsMarkerControl::create(document()), ec,
+                                  true);
+  ensureShadowRoot()->appendChild(ShadowContentElement::create(document()), ec,
                                   true);
 }
 

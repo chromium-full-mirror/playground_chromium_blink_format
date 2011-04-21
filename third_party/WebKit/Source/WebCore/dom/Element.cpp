@@ -1356,6 +1356,8 @@ void Element::childrenChanged(bool changedByParser,
   else
     checkForSiblingStyleChanges(this, renderStyle(), false, beforeChange,
                                 afterChange, childCountDelta);
+  if (ShadowRoot* shadow = toShadowRoot(shadowRoot()))
+    shadow->hostChildrenChanged();
 }
 
 void Element::beginParsingChildren() {
