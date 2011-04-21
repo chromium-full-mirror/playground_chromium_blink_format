@@ -210,6 +210,7 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
     m_ignoreLoadStateChanges = delay;
   }
   void setNaturalSize(IntSize);
+  bool isLiveStream() const { return isinf(duration()); }
 
   enum MediaRenderingMode {
     MediaRenderingNone,
