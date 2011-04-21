@@ -1013,7 +1013,11 @@ GraphicsContext3D::GraphicsContext3D(GraphicsContext3D::Attributes,
                                      HostWindow*,
                                      bool) {}
 
-GraphicsContext3D::~GraphicsContext3D() {}
+GraphicsContext3D::~GraphicsContext3D() {
+  WebGLLayerChromium* canvasLayer = m_internal->platformLayer();
+  if (canvasLayer)
+    canvasLayer->setContext(0);
+}
 
 PassRefPtr<GraphicsContext3D> GraphicsContext3D::create(
     GraphicsContext3D::Attributes attrs,
