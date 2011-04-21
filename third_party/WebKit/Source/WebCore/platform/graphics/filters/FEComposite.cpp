@@ -248,16 +248,16 @@ void FEComposite::apply() {
           in->asImageBuffer(), ColorSpaceDeviceRGB,
           drawingRegionOfInputImage(in->absolutePaintRect()));
       break;
-    case FECOMPOSITE_OPERATOR_IN:
-      filterContext->save();
+    case FECOMPOSITE_OPERATOR_IN: {
+      GraphicsContextStateSaver stateSaver(*filterContext);
       filterContext->clipToImageBuffer(
           in2->asImageBuffer(),
           drawingRegionOfInputImage(in2->absolutePaintRect()));
       filterContext->drawImageBuffer(
           in->asImageBuffer(), ColorSpaceDeviceRGB,
           drawingRegionOfInputImage(in->absolutePaintRect()));
-      filterContext->restore();
       break;
+    }
     case FECOMPOSITE_OPERATOR_OUT:
       filterContext->drawImageBuffer(
           in->asImageBuffer(), ColorSpaceDeviceRGB,

@@ -158,7 +158,7 @@ void RenderEmbeddedObject::paintReplaced(PaintInfo& paintInfo, int tx, int ty) {
                                   replacementTextRect, font, run, textWidth))
     return;
 
-  context->save();
+  GraphicsContextStateSaver stateSaver(*context);
   context->clip(contentRect);
   context->setAlpha(m_missingPluginIndicatorIsPressed
                         ? replacementTextPressedRoundedRectOpacity
@@ -181,7 +181,6 @@ void RenderEmbeddedObject::paintReplaced(PaintInfo& paintInfo, int tx, int ty) {
                         : replacementTextTextOpacity);
   context->setFillColor(Color::black, style()->colorSpace());
   context->drawBidiText(font, run, FloatPoint(labelX, labelY));
-  context->restore();
 }
 
 bool RenderEmbeddedObject::getReplacementTextGeometry(

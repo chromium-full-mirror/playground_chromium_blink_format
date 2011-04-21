@@ -152,7 +152,7 @@ void RenderMathMLFraction::paint(PaintInfo& info, int tx, int ty) {
   tx += x();
   ty += y() + verticalOffset;
 
-  info.context->save();
+  GraphicsContextStateSaver stateSaver(*info.context);
 
   info.context->setStrokeThickness(m_lineThickness);
   info.context->setStrokeStyle(SolidStroke);
@@ -160,8 +160,6 @@ void RenderMathMLFraction::paint(PaintInfo& info, int tx, int ty) {
                                ColorSpaceSRGB);
 
   info.context->drawLine(IntPoint(tx, ty), IntPoint(tx + offsetWidth(), ty));
-
-  info.context->restore();
 }
 
 int RenderMathMLFraction::baselinePosition(

@@ -119,7 +119,8 @@ bool RenderMediaControls::paintMediaControlsPart(MediaControlElementType part,
                                                  const PaintInfo& paintInfo,
                                                  const IntRect& r) {
   static const int themeStyle = WKMediaControllerThemeQuickTime;
-  paintInfo.context->save();
+  GraphicsContextStateSaver stateSaver(*paintInfo.context);
+
   switch (part) {
     case MediaFullscreenButton:
       wkDrawMediaUIPart(WKMediaUIPartFullscreenButton, themeStyle,
@@ -224,7 +225,6 @@ bool RenderMediaControls::paintMediaControlsPart(MediaControlElementType part,
       ASSERT_NOT_REACHED();
       break;
   }
-  paintInfo.context->restore();
 
   return false;
 }

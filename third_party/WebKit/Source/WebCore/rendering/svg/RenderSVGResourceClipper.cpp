@@ -209,7 +209,7 @@ bool RenderSVGResourceClipper::applyClippingToContext(
 
     // The save/restore pair is needed for clipToImageBuffer - it doesn't work
     // without it on non-Cg platforms.
-    maskContext->save();
+    GraphicsContextStateSaver stateSaver(*maskContext);
     maskContext->translate(-clampedAbsoluteTargetRect.x(),
                            -clampedAbsoluteTargetRect.y());
     maskContext->concatCTM(absoluteTransform);
@@ -219,15 +219,12 @@ bool RenderSVGResourceClipper::applyClippingToContext(
             SVGResourcesCache::cachedResourcesForRenderObject(this)) {
       if (RenderSVGResourceClipper* clipper = resources->clipper()) {
         if (!clipper->applyClippingToContext(this, objectBoundingBox,
-                                             repaintRect, maskContext)) {
-          maskContext->restore();
+                                             repaintRect, maskContext))
           return false;
-        }
       }
     }
 
     drawContentIntoMaskImage(clipperData, objectBoundingBox);
-    maskContext->restore();
   }
 
   if (!clipperData->clipMaskImage)

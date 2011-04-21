@@ -242,7 +242,7 @@ void SVGInlineTextBox::paintSelectionBackground(PaintInfo& paintInfo) {
             fragment, fragmentStartPosition, fragmentEndPosition))
       continue;
 
-    paintInfo.context->save();
+    GraphicsContextStateSaver stateSaver(*paintInfo.context);
     fragment.buildFragmentTransform(fragmentTransform);
     if (!fragmentTransform.isIdentity())
       paintInfo.context->concatCTM(fragmentTransform);
@@ -254,7 +254,6 @@ void SVGInlineTextBox::paintSelectionBackground(PaintInfo& paintInfo) {
         backgroundColor, style->colorSpace());
 
     m_paintingResourceMode = ApplyToDefaultMode;
-    paintInfo.context->restore();
   }
 
   ASSERT(!m_paintingResource);
@@ -319,7 +318,7 @@ void SVGInlineTextBox::paint(PaintInfo& paintInfo, int, int, int, int) {
     SVGTextFragment& fragment = m_textFragments.at(i);
     ASSERT(!m_paintingResource);
 
-    paintInfo.context->save();
+    GraphicsContextStateSaver stateSaver(*paintInfo.context);
     fragment.buildFragmentTransform(fragmentTransform);
     if (!fragmentTransform.isIdentity())
       paintInfo.context->concatCTM(fragmentTransform);
@@ -353,7 +352,6 @@ void SVGInlineTextBox::paint(PaintInfo& paintInfo, int, int, int, int) {
       paintDecoration(paintInfo.context, LINE_THROUGH, fragment);
 
     m_paintingResourceMode = ApplyToDefaultMode;
-    paintInfo.context->restore();
   }
 
   ASSERT(!m_paintingResource);
@@ -625,7 +623,7 @@ void SVGInlineTextBox::paintDecorationWithStyle(
   float width = fragment.width;
   const FontMetrics& scaledFontMetrics = scaledFont.fontMetrics();
 
-  context->save();
+  GraphicsContextStateSaver stateSaver(*context);
   if (scalingFactor != 1) {
     width *= scalingFactor;
     decorationOrigin.scale(scalingFactor, scalingFactor);
@@ -647,8 +645,6 @@ void SVGInlineTextBox::paintDecorationWithStyle(
   if (acquirePaintingResource(context, scalingFactor, decorationRenderer,
                               decorationStyle))
     releasePaintingResource(context, &path);
-
-  context->restore();
 }
 
 void SVGInlineTextBox::paintTextWithShadows(GraphicsContext* context,

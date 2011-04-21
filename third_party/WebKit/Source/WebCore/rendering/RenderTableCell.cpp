@@ -1163,17 +1163,15 @@ void RenderTableCell::paintBackgroundsBehindCell(
         backgroundObject->hasLayer() &&
         (backgroundObject == this || backgroundObject == parent()) &&
         tableElt->collapseBorders();
+    GraphicsContextStateSaver stateSaver(*paintInfo.context, shouldClip);
     if (shouldClip) {
       IntRect clipRect(tx + borderLeft(), ty + borderTop(),
                        w - borderLeft() - borderRight(),
                        h - borderTop() - borderBottom());
-      paintInfo.context->save();
       paintInfo.context->clip(clipRect);
     }
     paintFillLayers(paintInfo, c, bgLayer, tx, ty, w, h, BackgroundBleedNone,
                     CompositeSourceOver, backgroundObject);
-    if (shouldClip)
-      paintInfo.context->restore();
   }
 }
 

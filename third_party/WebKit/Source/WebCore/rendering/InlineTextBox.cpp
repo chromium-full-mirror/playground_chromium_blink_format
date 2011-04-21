@@ -794,8 +794,7 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
     // For stroked painting, we have to change the text drawing mode.  It's
     // probably dangerous to leave that mutated as a side
     // effect, so only when we know we're stroking, do a save/restore.
-    if (textStrokeWidth > 0)
-      context->save();
+    GraphicsContextStateSaver stateSaver(*context, textStrokeWidth > 0);
 
     updateGraphicsContext(context, textFillColor, textStrokeColor,
                           textStrokeWidth, styleToUse->colorSpace());
@@ -841,15 +840,11 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
       if (combinedText)
         context->concatCTM(rotation(boxRect, Counterclockwise));
     }
-
-    if (textStrokeWidth > 0)
-      context->restore();
   }
 
   if ((paintSelectedTextOnly || paintSelectedTextSeparately) && sPos < ePos) {
     // paint only the text that is selected
-    if (selectionStrokeWidth > 0)
-      context->save();
+    GraphicsContextStateSaver stateSaver(*context, selectionStrokeWidth > 0);
 
     updateGraphicsContext(context, selectionFillColor, selectionStrokeColor,
                           selectionStrokeWidth, styleToUse->colorSpace());
@@ -881,8 +876,6 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
       if (combinedText)
         context->concatCTM(rotation(boxRect, Counterclockwise));
     }
-    if (selectionStrokeWidth > 0)
-      context->restore();
   }
 
   // Paint decorations
@@ -970,7 +963,7 @@ void InlineTextBox::paintSelection(GraphicsContext* context,
   if (textColor == c)
     c = Color(0xff - c.red(), 0xff - c.green(), 0xff - c.blue());
 
-  context->save();
+  GraphicsContextStateSaver stateSaver(*context);
   updateGraphicsContext(context, c, c, 0,
                         style->colorSpace());  // Don't draw text at all!
 
@@ -997,7 +990,6 @@ void InlineTextBox::paintSelection(GraphicsContext* context,
                     m_expansion, expansionBehavior(), !isLeftToRightDirection(),
                     m_dirOverride || style->visuallyOrdered()),
       localOrigin, selHeight, c, style->colorSpace(), sPos, ePos);
-  context->restore();
 }
 
 void InlineTextBox::paintCompositionBackground(GraphicsContext* context,
@@ -1013,7 +1005,7 @@ void InlineTextBox::paintCompositionBackground(GraphicsContext* context,
   if (sPos >= ePos)
     return;
 
-  context->save();
+  GraphicsContextStateSaver stateSaver(*context);
 
   Color c = Color(225, 221, 85);
 
@@ -1031,7 +1023,6 @@ void InlineTextBox::paintCompositionBackground(GraphicsContext* context,
                     expansionBehavior(), !isLeftToRightDirection(),
                     m_dirOverride || style->visuallyOrdered()),
       localOrigin, selHeight, c, style->colorSpace(), sPos, ePos);
-  context->restore();
 }
 
 #if PLATFORM(MAC)
@@ -1095,7 +1086,7 @@ void InlineTextBox::paintDecoration(GraphicsContext* context,
   bool setClip = false;
   int extraOffset = 0;
   if (!linesAreOpaque && shadow && shadow->next()) {
-    context->save();
+    context->save();  // FIXME: where is the balancing restore()?
     FloatRect clipRect(localOrigin, FloatSize(width, baseline + 2));
     for (const ShadowData* s = shadow; s; s = s->next()) {
       FloatRect shadowRect(localOrigin, FloatSize(width, baseline + 2));
@@ -1301,7 +1292,7 @@ void InlineTextBox::paintTextMatchMarker(GraphicsContext* pt,
         marker.activeMatch
             ? renderer()->theme()->platformActiveTextSearchHighlightColor()
             : renderer()->theme()->platformInactiveTextSearchHighlightColor();
-    pt->save();
+    GraphicsContextStateSaver stateSaver(*pt);
     updateGraphicsContext(pt, color, color, 0,
                           style->colorSpace());  // Don't draw text at all!
     pt->clip(FloatRect(boxOrigin.x(), boxOrigin.y() - deltaY, m_logicalWidth,
@@ -1309,7 +1300,6 @@ void InlineTextBox::paintTextMatchMarker(GraphicsContext* pt,
     pt->drawHighlightForText(font, run,
                              FloatPoint(boxOrigin.x(), boxOrigin.y() - deltaY),
                              selHeight, color, style->colorSpace(), sPos, ePos);
-    pt->restore();
   }
 }
 

@@ -109,7 +109,7 @@ void EllipsisBox::paintSelection(GraphicsContext* context,
   if (textColor == c)
     c = Color(0xff - c.red(), 0xff - c.green(), 0xff - c.blue());
 
-  context->save();
+  GraphicsContextStateSaver stateSaver(*context);
   int y = root()->selectionTop();
   int h = root()->selectionHeight();
   context->clip(IntRect(m_x + tx, y + ty, m_logicalWidth, h));
@@ -118,7 +118,6 @@ void EllipsisBox::paintSelection(GraphicsContext* context,
       TextRun(m_str.characters(), m_str.length(), false, 0, 0,
               TextRun::AllowTrailingExpansion, false, style->visuallyOrdered()),
       IntPoint(m_x + tx, m_y + ty + y), h, c, style->colorSpace());
-  context->restore();
 }
 
 bool EllipsisBox::nodeAtPoint(const HitTestRequest& request,

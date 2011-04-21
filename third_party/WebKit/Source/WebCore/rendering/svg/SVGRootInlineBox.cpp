@@ -59,7 +59,7 @@ void SVGRootInlineBox::paint(PaintInfo& paintInfo, int, int, int, int) {
     }
   }
 
-  childPaintInfo.context->save();
+  GraphicsContextStateSaver stateSaver(*childPaintInfo.context);
 
   if (SVGRenderSupport::prepareToRenderSVGContent(boxRenderer,
                                                   childPaintInfo)) {
@@ -75,7 +75,6 @@ void SVGRootInlineBox::paint(PaintInfo& paintInfo, int, int, int, int) {
 
   SVGRenderSupport::finishRenderSVGContent(boxRenderer, childPaintInfo,
                                            paintInfo.context);
-  childPaintInfo.context->restore();
 }
 
 void SVGRootInlineBox::computePerCharacterLayoutInformation() {

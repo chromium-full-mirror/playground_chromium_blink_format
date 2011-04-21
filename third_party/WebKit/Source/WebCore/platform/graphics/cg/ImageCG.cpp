@@ -193,7 +193,7 @@ void BitmapImage::draw(GraphicsContext* ctxt,
     return;
 
   CGContextRef context = ctxt->platformContext();
-  ctxt->save();
+  GraphicsContextStateSaver stateSaver(*ctxt);
 
   bool shouldUseSubimage = false;
 
@@ -266,7 +266,7 @@ void BitmapImage::draw(GraphicsContext* ctxt,
   // Draw the image.
   CGContextDrawImage(context, adjustedDestRect, image.get());
 
-  ctxt->restore();
+  stateSaver.restore();
 
   if (imageObserver())
     imageObserver()->didDraw(this);
@@ -296,7 +296,7 @@ void Image::drawPattern(GraphicsContext* ctxt,
     return;
 
   CGContextRef context = ctxt->platformContext();
-  ctxt->save();
+  GraphicsContextStateSaver stateSaver(*ctxt);
   CGContextClipToRect(context, destRect);
   ctxt->setCompositeOperation(op);
   CGContextTranslateCTM(context, destRect.x(),
@@ -390,10 +390,8 @@ void Image::drawPattern(GraphicsContext* ctxt,
                      CGRectMake(0, 0, tileRect.width(), tileRect.height()),
                      matrix, tileRect.width(), tileRect.height(),
                      kCGPatternTilingConstantSpacing, true, &patternCallbacks));
-    if (!pattern) {
-      ctxt->restore();
+    if (!pattern)
       return;
-    }
 
     RetainPtr<CGColorSpaceRef> patternSpace(AdoptCF,
                                             CGColorSpaceCreatePattern(0));
@@ -416,7 +414,7 @@ void Image::drawPattern(GraphicsContext* ctxt,
   }
 #endif
 
-  ctxt->restore();
+  stateSaver.restore();
 
   if (imageObserver())
     imageObserver()->didDraw(this);

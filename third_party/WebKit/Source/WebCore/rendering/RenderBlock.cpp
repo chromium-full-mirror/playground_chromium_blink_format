@@ -2722,7 +2722,7 @@ void RenderBlock::paintColumnContents(PaintInfo& paintInfo,
     info.rect.intersect(colRect);
 
     if (!info.rect.isEmpty()) {
-      context->save();
+      GraphicsContextStateSaver stateSaver(*context);
 
       // Each strip pushes a clip, since column boxes are specified as being
       // like overflow:hidden.
@@ -2737,8 +2737,6 @@ void RenderBlock::paintColumnContents(PaintInfo& paintInfo,
                         paintInfo.phase == PaintPhaseTextClip);
       else
         paintContents(info, finalX, finalY);
-
-      context->restore();
     }
 
     int blockDelta =
@@ -3187,7 +3185,8 @@ void RenderBlock::paintSelection(PaintInfo& paintInfo, int tx, int ty) {
     int lastTop = 0;
     int lastLeft = logicalLeftSelectionOffset(this, lastTop);
     int lastRight = logicalRightSelectionOffset(this, lastTop);
-    paintInfo.context->save();
+    GraphicsContextStateSaver stateSaver(*paintInfo.context);
+
     IntRect gapRectsBounds =
         selectionGaps(this, IntPoint(tx, ty), IntSize(), lastTop, lastLeft,
                       lastRight, &paintInfo);
@@ -3205,7 +3204,6 @@ void RenderBlock::paintSelection(PaintInfo& paintInfo, int tx, int ty) {
         layer->addBlockSelectionGapsBounds(gapRectsBounds);
       }
     }
-    paintInfo.context->restore();
   }
 }
 
