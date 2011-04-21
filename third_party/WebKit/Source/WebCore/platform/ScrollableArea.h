@@ -172,6 +172,7 @@ class ScrollableArea {
   }
   virtual bool shouldSuspendScrollAnimations() const { return true; }
   virtual void scrollbarStyleChanged() {}
+  virtual void setVisibleScrollerThumbRect(const IntRect&) {}
 
   virtual void disconnectFromPage() {}
 

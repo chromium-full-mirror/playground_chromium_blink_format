@@ -28,6 +28,7 @@
 
 #if ENABLE(SMOOTH_SCROLLING)
 
+#include "IntRect.h"
 #include "FloatPoint.h"
 #include "FloatSize.h"
 #include "ScrollAnimator.h"
@@ -85,6 +86,8 @@ class ScrollAnimatorMac : public ScrollAnimator {
   void startScrollbarPaintTimer();
   void stopScrollbarPaintTimer();
 #endif
+
+  void setVisibleScrollerThumbRect(const IntRect&);
 
  private:
   RetainPtr<id> m_scrollAnimationHelper;
@@ -150,6 +153,7 @@ class ScrollAnimatorMac : public ScrollAnimator {
 #endif
   bool m_drawingIntoLayer;
   bool m_haveScrolledSincePageLoad;
+  IntRect m_visibleScrollerThumbRect;
 };
 
 }  // namespace WebCore
