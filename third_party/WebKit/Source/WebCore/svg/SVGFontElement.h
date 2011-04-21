@@ -56,8 +56,7 @@ class SVGFontElement : public SVGStyledElement,
 
   void invalidateGlyphCache();
 
-  void getGlyphIdentifiersForString(const String&,
-                                    Vector<SVGGlyphIdentifier>&) const;
+  void getGlyphIdentifiersForString(const String&, Vector<SVGGlyph>&) const;
 
   float horizontalKerningForPairOfStringsAndGlyphs(const String& u1,
                                                    const String& g1,

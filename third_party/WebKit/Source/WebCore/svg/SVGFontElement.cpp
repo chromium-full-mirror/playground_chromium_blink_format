@@ -190,7 +190,7 @@ float SVGFontElement::verticalKerningForPairOfStringsAndGlyphs(
 
 void SVGFontElement::getGlyphIdentifiersForString(
     const String& string,
-    Vector<SVGGlyphIdentifier>& glyphs) const {
+    Vector<SVGGlyph>& glyphs) const {
   ensureGlyphCache();
   m_glyphMap.get(string, glyphs);
 }
