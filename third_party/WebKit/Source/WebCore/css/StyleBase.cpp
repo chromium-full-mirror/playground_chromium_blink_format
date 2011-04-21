@@ -23,6 +23,7 @@
 #include "config.h"
 #include "StyleBase.h"
 
+#include "CSSMutableStyleDeclaration.h"
 #include "Document.h"
 #include "Node.h"
 #include "StyleSheet.h"
@@ -36,6 +37,16 @@ String StyleBase::cssText() const {
 void StyleBase::checkLoaded() {
   if (parent())
     parent()->checkLoaded();
+}
+
+Node* StyleBase::node() {
+  if (isStyleSheet())
+    return static_cast<StyleSheet*>(this)->ownerNode();
+
+  if (isMutableStyleDeclaration())
+    return static_cast<CSSMutableStyleDeclaration*>(this)->node();
+
+  return 0;
 }
 
 StyleSheet* StyleBase::stylesheet() {

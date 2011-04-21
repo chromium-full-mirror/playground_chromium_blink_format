@@ -28,8 +28,9 @@
 
 namespace WebCore {
 
-class StyleSheet;
 class KURL;
+class Node;
+class StyleSheet;
 
 // Base class for most CSS DOM objects.
 
@@ -73,6 +74,7 @@ class StyleBase : public RefCounted<StyleBase> {
   virtual void insertedIntoParent() {}
 
   StyleSheet* stylesheet();
+  Node* node();
 
  protected:
   StyleBase(StyleBase* parent) : m_parent(parent) {}

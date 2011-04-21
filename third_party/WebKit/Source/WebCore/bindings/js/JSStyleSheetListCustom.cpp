@@ -35,15 +35,42 @@ using namespace JSC;
 
 namespace WebCore {
 
-void JSStyleSheetList::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
+class JSStyleSheetListOwner : public JSC::WeakHandleOwner {
+  virtual bool isReachableFromOpaqueRoots(JSC::Handle<JSC::Unknown>,
+                                          void* context,
+                                          JSC::MarkStack&);
+  virtual void finalize(JSC::Handle<JSC::Unknown>, void* context);
+};
 
-  StyleSheetList* list = impl();
-  JSGlobalData& globalData = *Heap::heap(this)->globalData();
+bool JSStyleSheetListOwner::isReachableFromOpaqueRoots(
+    JSC::Handle<JSC::Unknown> handle,
+    void*,
+    MarkStack& markStack) {
+  JSStyleSheetList* jsStyleSheetList =
+      static_cast<JSStyleSheetList*>(handle.get().asCell());
+  if (!jsStyleSheetList->hasCustomProperties())
+    return false;
+  Document* document = jsStyleSheetList->impl()->document();
+  if (!document)
+    return false;
+  return markStack.containsOpaqueRoot(document);
+}
 
-  unsigned length = list->length();
-  for (unsigned i = 0; i < length; ++i)
-    markDOMObjectWrapper(markStack, globalData, list->item(i));
+void JSStyleSheetListOwner::finalize(JSC::Handle<JSC::Unknown> handle,
+                                     void* context) {
+  JSStyleSheetList* jsStyleSheetList =
+      static_cast<JSStyleSheetList*>(handle.get().asCell());
+  DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
+  uncacheWrapper(world, jsStyleSheetList->impl(), jsStyleSheetList);
+}
+
+inline JSC::WeakHandleOwner* wrapperOwner(DOMWrapperWorld*, StyleSheetList*) {
+  DEFINE_STATIC_LOCAL(JSStyleSheetListOwner, jsStyleSheetListOwner, ());
+  return &jsStyleSheetListOwner;
+}
+
+inline void* wrapperContext(DOMWrapperWorld* world, StyleSheetList*) {
+  return world;
 }
 
 bool JSStyleSheetList::canGetItemsForName(ExecState*,
@@ -61,6 +88,12 @@ JSValue JSStyleSheetList::nameGetter(ExecState* exec,
       thisObj->impl()->getNamedItem(identifierToString(propertyName));
   ASSERT(element);
   return toJS(exec, element->sheet());
+}
+
+JSC::JSValue toJS(JSC::ExecState* exec,
+                  JSDOMGlobalObject* globalObject,
+                  StyleSheetList* impl) {
+  return wrap<JSStyleSheetList>(exec, globalObject, impl);
 }
 
 }  // namespace WebCore
