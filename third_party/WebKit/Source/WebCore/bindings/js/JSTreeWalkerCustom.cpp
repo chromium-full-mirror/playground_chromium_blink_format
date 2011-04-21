@@ -29,10 +29,10 @@ using namespace JSC;
 
 namespace WebCore {
 
-void JSTreeWalker::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
+void JSTreeWalker::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
 
   if (NodeFilter* filter = m_impl->filter())
-    markStack.addOpaqueRoot(filter);
+    visitor.addOpaqueRoot(filter);
 }
 }

@@ -273,12 +273,12 @@ class EvalExecutable : public ScriptExecutable {
 
  private:
   static const unsigned StructureFlags =
-      OverridesMarkChildren | ScriptExecutable::StructureFlags;
+      OverridesVisitChildren | ScriptExecutable::StructureFlags;
   static const ClassInfo s_info;
   EvalExecutable(ExecState*, const SourceCode&, bool);
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*);
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
 
   OwnPtr<EvalCodeBlock> m_evalCodeBlock;
 };
@@ -319,12 +319,12 @@ class ProgramExecutable : public ScriptExecutable {
 
  private:
   static const unsigned StructureFlags =
-      OverridesMarkChildren | ScriptExecutable::StructureFlags;
+      OverridesVisitChildren | ScriptExecutable::StructureFlags;
   static const ClassInfo s_info;
   ProgramExecutable(ExecState*, const SourceCode&);
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*);
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
 
   OwnPtr<ProgramCodeBlock> m_programCodeBlock;
 };
@@ -413,7 +413,7 @@ class FunctionExecutable : public ScriptExecutable {
   SharedSymbolTable* symbolTable() const { return m_symbolTable; }
 
   void discardCode();
-  void markChildren(MarkStack&);
+  void visitChildren(SlotVisitor&);
   static FunctionExecutable* fromGlobalCode(const Identifier&,
                                             ExecState*,
                                             Debugger*,
@@ -447,7 +447,7 @@ class FunctionExecutable : public ScriptExecutable {
   JSObject* compileForConstructInternal(ExecState*, ScopeChainNode*);
 
   static const unsigned StructureFlags =
-      OverridesMarkChildren | ScriptExecutable::StructureFlags;
+      OverridesVisitChildren | ScriptExecutable::StructureFlags;
   static const ClassInfo s_info;
   unsigned m_numCapturedVariables : 31;
   bool m_forceUsesArguments : 1;

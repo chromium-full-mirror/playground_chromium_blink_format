@@ -175,7 +175,7 @@ class EventTarget {
   bool isFiringEventListeners();
 
 #if USE(JSC)
-  void markJSEventListeners(JSC::MarkStack&);
+  void visitJSEventListeners(JSC::SlotVisitor&);
   void invalidateJSEventListeners(JSC::JSObject*);
 #endif
 
@@ -255,7 +255,7 @@ inline void allowEventDispatch() {}
 #endif
 
 #if USE(JSC)
-inline void EventTarget::markJSEventListeners(JSC::MarkStack& markStack) {
+inline void EventTarget::visitJSEventListeners(JSC::SlotVisitor& visitor) {
   EventTargetData* d = eventTargetData();
   if (!d)
     return;
@@ -265,7 +265,7 @@ inline void EventTarget::markJSEventListeners(JSC::MarkStack& markStack) {
        ++it) {
     EventListenerVector& entry = *it->second;
     for (size_t i = 0; i < entry.size(); ++i)
-      entry[i].listener->markJSFunction(markStack);
+      entry[i].listener->visitJSFunction(visitor);
   }
 }
 #endif

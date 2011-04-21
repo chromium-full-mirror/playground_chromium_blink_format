@@ -69,10 +69,10 @@ class JSDOMWindowShell : public JSC::JSNonFinalObject {
 
  private:
   static const unsigned StructureFlags =
-      JSC::OverridesGetOwnPropertySlot | JSC::OverridesMarkChildren |
+      JSC::OverridesGetOwnPropertySlot | JSC::OverridesVisitChildren |
       JSC::OverridesGetPropertyNames | Base::StructureFlags;
 
-  virtual void markChildren(JSC::MarkStack&);
+  virtual void visitChildren(JSC::SlotVisitor&);
   virtual JSC::UString className() const;
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier& propertyName,

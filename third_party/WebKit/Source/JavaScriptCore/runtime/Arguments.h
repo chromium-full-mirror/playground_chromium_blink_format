@@ -72,7 +72,7 @@ class Arguments : public JSNonFinalObject {
 
   static const ClassInfo s_info;
 
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
 
   void fillArgList(ExecState*, MarkedArgumentBuffer&);
 
@@ -100,7 +100,7 @@ class Arguments : public JSNonFinalObject {
 
  protected:
   static const unsigned StructureFlags =
-      OverridesGetOwnPropertySlot | OverridesMarkChildren |
+      OverridesGetOwnPropertySlot | OverridesVisitChildren |
       OverridesGetPropertyNames | JSObject::StructureFlags;
 
  private:

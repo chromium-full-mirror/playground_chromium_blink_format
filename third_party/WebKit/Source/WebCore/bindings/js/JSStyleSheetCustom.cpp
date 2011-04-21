@@ -70,9 +70,9 @@ inline void* wrapperContext(DOMWrapperWorld* world, StyleSheet*) {
   return world;
 }
 
-void JSStyleSheet::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
-  markStack.addOpaqueRoot(root(impl()));
+void JSStyleSheet::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
+  visitor.addOpaqueRoot(root(impl()));
 }
 
 JSValue toJS(ExecState* exec,

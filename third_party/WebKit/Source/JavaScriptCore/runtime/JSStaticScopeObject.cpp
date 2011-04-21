@@ -30,9 +30,9 @@
 namespace JSC {
 ASSERT_CLASS_FITS_IN_CELL(JSStaticScopeObject);
 
-void JSStaticScopeObject::markChildren(MarkStack& markStack) {
-  JSVariableObject::markChildren(markStack);
-  markStack.append(&m_registerStore);
+void JSStaticScopeObject::visitChildren(SlotVisitor& visitor) {
+  JSVariableObject::visitChildren(visitor);
+  visitor.append(&m_registerStore);
 }
 
 JSObject* JSStaticScopeObject::toThisObject(ExecState* exec) const {

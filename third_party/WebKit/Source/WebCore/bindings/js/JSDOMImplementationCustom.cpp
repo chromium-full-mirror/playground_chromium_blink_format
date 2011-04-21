@@ -36,12 +36,12 @@ using namespace JSC;
 
 namespace WebCore {
 
-void JSDOMImplementation::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
+void JSDOMImplementation::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
 
   Document* ownerDocument = impl()->ownerDocument();
   if (!ownerDocument)
     return;
-  markStack.addOpaqueRoot(ownerDocument);
+  visitor.addOpaqueRoot(ownerDocument);
 }
 }

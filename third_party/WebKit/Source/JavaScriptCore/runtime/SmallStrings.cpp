@@ -73,7 +73,7 @@ SmallStrings::SmallStrings() {
 
 SmallStrings::~SmallStrings() {}
 
-void SmallStrings::markChildren(HeapRootMarker& heapRootMarker) {
+void SmallStrings::visitChildren(HeapRootVisitor& heapRootMarker) {
   /*
      Our hypothesis is that small strings are very common. So, we cache them
      to avoid GC churn. However, in cases where this hypothesis turns out to

@@ -26,10 +26,10 @@ namespace JSC {
 
 ASSERT_CLASS_FITS_IN_CELL(JSWrapperObject);
 
-void JSWrapperObject::markChildren(MarkStack& markStack) {
-  JSObject::markChildren(markStack);
+void JSWrapperObject::visitChildren(SlotVisitor& visitor) {
+  JSObject::visitChildren(visitor);
   if (m_internalValue)
-    markStack.append(&m_internalValue);
+    visitor.append(&m_internalValue);
 }
 
 }  // namespace JSC

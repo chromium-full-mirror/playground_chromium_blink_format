@@ -70,11 +70,11 @@ class RegExpObject : public JSObjectWithGlobalObject {
 
  protected:
   static const unsigned StructureFlags =
-      OverridesMarkChildren | OverridesGetOwnPropertySlot |
+      OverridesVisitChildren | OverridesGetOwnPropertySlot |
       JSObjectWithGlobalObject::StructureFlags;
 
  private:
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
 
   bool match(ExecState*);
 

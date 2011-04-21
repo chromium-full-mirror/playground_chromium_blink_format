@@ -158,7 +158,7 @@ class QtRuntimeMethod : public InternalFunction {
  protected:
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | OverridesGetPropertyNames |
-      InternalFunction::StructureFlags | OverridesMarkChildren;
+      InternalFunction::StructureFlags | OverridesVisitChildren;
 
   QtRuntimeMethodData* d_func() const { return d_ptr; }
   QtRuntimeMethod(QtRuntimeMethodData* dd,
@@ -186,7 +186,7 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
       PropertyNameArray&,
       EnumerationMode mode = ExcludeDontEnumProperties);
 
-  virtual void markChildren(MarkStack& markStack);
+  virtual void visitChildren(SlotVisitor&);
 
  protected:
   QtRuntimeMetaMethodData* d_func() const {

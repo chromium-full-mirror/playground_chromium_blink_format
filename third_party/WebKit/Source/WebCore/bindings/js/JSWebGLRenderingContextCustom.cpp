@@ -195,12 +195,12 @@ static JSValue toJS(ExecState* exec,
   return jsNull();
 }
 
-void JSWebGLRenderingContext::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
+void JSWebGLRenderingContext::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
 
   WebGLRenderingContext* context = static_cast<WebGLRenderingContext*>(impl());
   for (int i = 0; i < context->getNumberOfExtensions(); ++i)
-    markDOMObjectWrapper(markStack, *Heap::heap(this)->globalData(),
+    markDOMObjectWrapper(visitor, *Heap::heap(this)->globalData(),
                          context->getExtensionNumber(i));
 }
 

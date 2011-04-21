@@ -122,7 +122,7 @@ class JSCell {
     return placementNewDestination;
   }
 
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
 #if ENABLE(JSC_ZOMBIES)
   virtual bool isZombie() const { return false; }
 #endif
@@ -184,8 +184,8 @@ inline Structure* JSCell::structure() const {
   return m_structure.get();
 }
 
-inline void JSCell::markChildren(MarkStack& markStack) {
-  markStack.append(&m_structure);
+inline void JSCell::visitChildren(SlotVisitor& visitor) {
+  visitor.append(&m_structure);
 }
 
 // --- JSValue inlines ----------------------------

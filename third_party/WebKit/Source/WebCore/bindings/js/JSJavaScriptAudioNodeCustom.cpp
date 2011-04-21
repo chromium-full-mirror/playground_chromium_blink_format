@@ -37,9 +37,9 @@ using namespace JSC;
 
 namespace WebCore {
 
-void JSJavaScriptAudioNode::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
-  static_cast<JavaScriptAudioNode*>(impl())->markJSEventListeners(markStack);
+void JSJavaScriptAudioNode::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
+  static_cast<JavaScriptAudioNode*>(impl())->markJSEventListeners(visitor);
 }
 
 }  // namespace WebCore

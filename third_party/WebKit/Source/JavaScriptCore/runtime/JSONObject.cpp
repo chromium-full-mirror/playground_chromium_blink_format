@@ -81,7 +81,7 @@ class Stringifier {
               const Local<Unknown>& space);
   Local<Unknown> stringify(Handle<Unknown>);
 
-  void markAggregate(MarkStack&);
+  void visitAggregate(SlotVisitor&);
 
  private:
   class Holder {

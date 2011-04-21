@@ -51,10 +51,10 @@ class NativeErrorConstructor : public InternalFunction {
 
  private:
   static const unsigned StructureFlags =
-      OverridesMarkChildren | InternalFunction::StructureFlags;
+      OverridesVisitChildren | InternalFunction::StructureFlags;
   virtual ConstructType getConstructData(ConstructData&);
   virtual CallType getCallData(CallData&);
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
 
   WriteBarrier<Structure> m_errorStructure;
 };

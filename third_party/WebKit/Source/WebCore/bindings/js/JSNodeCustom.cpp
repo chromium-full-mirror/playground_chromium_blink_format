@@ -110,7 +110,7 @@ static bool isObservable(JSNode* jsNode, Node* node, DOMWrapperWorld* world) {
   // the wrapper must be treated as observable, because future access to
   // those objects through the DOM must reflect those properties.
   // FIXME: It would be better if this logic could be in the node next to
-  // the custom markChildren functions rather than here.
+  // the custom visit functions rather than here.
   // Note that for some compound objects like stylesheets and
   // CSSStyleDeclarations,
   // we don't descend to check children for custom properties, and just
@@ -157,7 +157,7 @@ static bool isObservable(JSNode* jsNode, Node* node, DOMWrapperWorld* world) {
 static inline bool isReachableFromDOM(JSNode* jsNode,
                                       Node* node,
                                       DOMWrapperWorld* world,
-                                      MarkStack& markStack) {
+                                      SlotVisitor& visitor) {
   if (!node->inDocument()) {
     // If a wrapper is the last reference to an image or script element
     // that is loading but not in the document, the wrapper is observable
@@ -184,15 +184,15 @@ static inline bool isReachableFromDOM(JSNode* jsNode,
   }
 
   return isObservable(jsNode, node, world) &&
-         markStack.containsOpaqueRoot(root(node));
+         visitor.containsOpaqueRoot(root(node));
 }
 
 bool JSNodeOwner::isReachableFromOpaqueRoots(JSC::Handle<JSC::Unknown> handle,
                                              void* context,
-                                             MarkStack& markStack) {
+                                             SlotVisitor& visitor) {
   JSNode* jsNode = static_cast<JSNode*>(handle.get().asCell());
   DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
-  return isReachableFromDOM(jsNode, jsNode->impl(), world, markStack);
+  return isReachableFromDOM(jsNode, jsNode->impl(), world, visitor);
 }
 
 void JSNodeOwner::finalize(JSC::Handle<JSC::Unknown> handle, void* context) {
@@ -248,13 +248,13 @@ ScopeChainNode* JSNode::pushEventHandlerScope(ExecState*,
   return node;
 }
 
-void JSNode::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
+void JSNode::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
 
   Node* node = m_impl.get();
-  node->markJSEventListeners(markStack);
+  node->visitJSEventListeners(visitor);
 
-  markStack.addOpaqueRoot(root(node));
+  visitor.addOpaqueRoot(root(node));
 }
 
 static ALWAYS_INLINE JSValue

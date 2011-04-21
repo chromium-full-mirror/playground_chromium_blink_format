@@ -73,17 +73,17 @@ static inline void getClassPropertyNames(ExecState* exec,
   }
 }
 
-void JSObject::markChildren(MarkStack& markStack) {
+void JSObject::visitChildren(SlotVisitor& visitor) {
 #ifndef NDEBUG
   bool wasCheckingForDefaultMarkViolation =
-      markStack.m_isCheckingForDefaultMarkViolation;
-  markStack.m_isCheckingForDefaultMarkViolation = false;
+      visitor.m_isCheckingForDefaultMarkViolation;
+  visitor.m_isCheckingForDefaultMarkViolation = false;
 #endif
 
-  markChildrenDirect(markStack);
+  visitChildrenDirect(visitor);
 
 #ifndef NDEBUG
-  markStack.m_isCheckingForDefaultMarkViolation =
+  visitor.m_isCheckingForDefaultMarkViolation =
       wasCheckingForDefaultMarkViolation;
 #endif
 }

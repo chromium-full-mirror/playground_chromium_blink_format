@@ -97,7 +97,7 @@ class DOMConstructorObject : public JSDOMWrapperWithGlobalPointer {
 
  protected:
   static const unsigned StructureFlags =
-      JSC::ImplementsHasInstance | JSC::OverridesMarkChildren |
+      JSC::ImplementsHasInstance | JSC::OverridesVisitChildren |
       JSDOMWrapperWithGlobalPointer::StructureFlags;
   DOMConstructorObject(JSC::Structure* structure,
                        JSDOMGlobalObject* globalObject)
@@ -120,12 +120,10 @@ class DOMConstructorWithDocument : public DOMConstructorObject {
   }
 };
 
-void markActiveObjectsForContext(JSC::MarkStack&,
-                                 JSC::JSGlobalData&,
-                                 ScriptExecutionContext*);
-void markDOMObjectWrapper(JSC::MarkStack&,
-                          JSC::JSGlobalData& globalData,
-                          void* object);
+void visitActiveObjectsForContext(JSC::SlotVisitor&,
+                                  JSC::JSGlobalData&,
+                                  ScriptExecutionContext*);
+void markDOMObjectWrapper(JSC::SlotVisitor&, JSC::JSGlobalData&, void*);
 
 JSC::Structure* getCachedDOMStructure(JSDOMGlobalObject*,
                                       const JSC::ClassInfo*);

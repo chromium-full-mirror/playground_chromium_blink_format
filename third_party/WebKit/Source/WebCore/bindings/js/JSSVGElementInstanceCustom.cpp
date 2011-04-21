@@ -33,9 +33,9 @@
 
 namespace WebCore {
 
-void JSSVGElementInstance::markChildren(JSC::MarkStack& markStack) {
-  Base::markChildren(markStack);
-  markStack.addOpaqueRoot(root(impl()->correspondingElement()));
+void JSSVGElementInstance::visitChildren(JSC::SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
+  visitor.addOpaqueRoot(root(impl()->correspondingElement()));
 }
 
 }  // namespace WebCore

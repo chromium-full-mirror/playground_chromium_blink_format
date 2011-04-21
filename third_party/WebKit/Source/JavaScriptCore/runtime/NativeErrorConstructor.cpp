@@ -59,10 +59,10 @@ NativeErrorConstructor::NativeErrorConstructor(ExecState* exec,
   ASSERT(m_errorStructure->typeInfo().type() == ObjectType);
 }
 
-void NativeErrorConstructor::markChildren(MarkStack& markStack) {
-  InternalFunction::markChildren(markStack);
+void NativeErrorConstructor::visitChildren(SlotVisitor& visitor) {
+  InternalFunction::visitChildren(visitor);
   if (m_errorStructure)
-    markStack.append(&m_errorStructure);
+    visitor.append(&m_errorStructure);
 }
 
 static EncodedJSValue JSC_HOST_CALL

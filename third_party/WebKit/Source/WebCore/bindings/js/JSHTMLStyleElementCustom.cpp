@@ -32,10 +32,10 @@ using namespace JSC;
 
 namespace WebCore {
 
-void JSHTMLStyleElement::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
+void JSHTMLStyleElement::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
 
   if (StyleSheet* sheet = static_cast<HTMLStyleElement*>(impl())->sheet())
-    markDOMObjectWrapper(markStack, *Heap::heap(this)->globalData(), sheet);
+    markDOMObjectWrapper(visitor, *Heap::heap(this)->globalData(), sheet);
 }
 }

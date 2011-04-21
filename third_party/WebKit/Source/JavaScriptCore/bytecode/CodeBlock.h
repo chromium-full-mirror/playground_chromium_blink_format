@@ -202,7 +202,7 @@ class CodeBlock {
  public:
   virtual ~CodeBlock();
 
-  void markAggregate(MarkStack&);
+  void visitAggregate(SlotVisitor&);
 
   static void dumpStatistics();
 
@@ -580,7 +580,7 @@ class CodeBlock {
                       Vector<Instruction>::const_iterator&,
                       const char* op) const;
 #endif
-  void markStructures(MarkStack&, Instruction* vPC) const;
+  void visitStructures(SlotVisitor&, Instruction* vPC) const;
 
   void createRareDataIfNecessary() {
     if (!m_rareData)

@@ -36,9 +36,9 @@ using namespace JSC;
 
 namespace WebCore {
 
-void JSNodeFilter::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
-  markStack.addOpaqueRoot(impl());
+void JSNodeFilter::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
+  visitor.addOpaqueRoot(impl());
 }
 
 PassRefPtr<NodeFilter> toNodeFilter(JSGlobalData& globalData, JSValue value) {

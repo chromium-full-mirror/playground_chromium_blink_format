@@ -157,7 +157,7 @@ class QtPixmapRuntimeObject : public RuntimeObject {
 
  protected:
   static const unsigned StructureFlags =
-      RuntimeObject::StructureFlags | OverridesMarkChildren;
+      RuntimeObject::StructureFlags | OverridesVisitChildren;
 };
 
 QtPixmapRuntimeObject::QtPixmapRuntimeObject(ExecState* exec,

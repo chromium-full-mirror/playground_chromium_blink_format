@@ -40,11 +40,11 @@ DebuggerActivation::DebuggerActivation(JSGlobalData& globalData,
   m_activation.set(globalData, this, static_cast<JSActivation*>(activation));
 }
 
-void DebuggerActivation::markChildren(MarkStack& markStack) {
-  JSObject::markChildren(markStack);
+void DebuggerActivation::visitChildren(SlotVisitor& visitor) {
+  JSObject::visitChildren(visitor);
 
   if (m_activation)
-    markStack.append(&m_activation);
+    visitor.append(&m_activation);
 }
 
 UString DebuggerActivation::className() const {

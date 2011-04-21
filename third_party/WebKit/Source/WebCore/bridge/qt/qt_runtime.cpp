@@ -1466,13 +1466,13 @@ QtRuntimeMetaMethod::QtRuntimeMetaMethod(ExecState* exec,
   d->m_allowPrivate = allowPrivate;
 }
 
-void QtRuntimeMetaMethod::markChildren(MarkStack& markStack) {
-  QtRuntimeMethod::markChildren(markStack);
+void QtRuntimeMetaMethod::visitChildren(SlotVisitor& visitor) {
+  QtRuntimeMethod::visitChildren(visitor);
   QW_D(QtRuntimeMetaMethod);
   if (d->m_connect)
-    markStack.append(&d->m_connect);
+    visitor.append(&d->m_connect);
   if (d->m_disconnect)
-    markStack.append(&d->m_disconnect);
+    visitor.append(&d->m_disconnect);
 }
 
 EncodedJSValue QtRuntimeMetaMethod::call(ExecState* exec) {

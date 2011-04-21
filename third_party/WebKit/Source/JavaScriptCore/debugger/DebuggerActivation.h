@@ -36,7 +36,7 @@ class DebuggerActivation : public JSNonFinalObject {
  public:
   DebuggerActivation(JSGlobalData&, JSObject*);
 
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
   virtual UString className() const;
   virtual bool getOwnPropertySlot(ExecState*,
                                   const Identifier& propertyName,
@@ -77,7 +77,7 @@ class DebuggerActivation : public JSNonFinalObject {
 
  protected:
   static const unsigned StructureFlags = OverridesGetOwnPropertySlot |
-                                         OverridesMarkChildren |
+                                         OverridesVisitChildren |
                                          JSObject::StructureFlags;
 
  private:

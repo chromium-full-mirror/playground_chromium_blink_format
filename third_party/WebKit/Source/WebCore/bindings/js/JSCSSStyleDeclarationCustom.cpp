@@ -79,9 +79,9 @@ inline void* wrapperContext(DOMWrapperWorld* world, CSSStyleDeclaration*) {
   return world;
 }
 
-void JSCSSStyleDeclaration::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
-  markStack.addOpaqueRoot(root(impl()));
+void JSCSSStyleDeclaration::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
+  visitor.addOpaqueRoot(root(impl()));
 }
 
 // Check for a CSS prefix.

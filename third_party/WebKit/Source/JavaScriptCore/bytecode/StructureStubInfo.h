@@ -128,7 +128,7 @@ struct StructureStubInfo {
   }
 
   void deref();
-  void markAggregate(MarkStack&);
+  void visitAggregate(SlotVisitor&);
 
   bool seenOnce() { return seen; }
 

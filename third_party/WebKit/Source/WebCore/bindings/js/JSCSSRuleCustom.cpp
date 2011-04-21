@@ -80,9 +80,9 @@ inline void* wrapperContext(DOMWrapperWorld* world, CSSRule*) {
   return world;
 }
 
-void JSCSSRule::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
-  markStack.addOpaqueRoot(root(impl()));
+void JSCSSRule::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
+  visitor.addOpaqueRoot(root(impl()));
 }
 
 JSValue toJS(ExecState* exec, JSDOMGlobalObject* globalObject, CSSRule* rule) {

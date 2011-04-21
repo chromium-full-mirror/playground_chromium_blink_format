@@ -42,6 +42,7 @@
 namespace JSC {
 
 class MarkStack;
+typedef MarkStack SlotVisitor;
 
 class EvalCodeCache {
  public:
@@ -77,7 +78,7 @@ class EvalCodeCache {
 
   bool isEmpty() const { return m_cacheMap.isEmpty(); }
 
-  void markAggregate(MarkStack&);
+  void visitAggregate(SlotVisitor&);
 
  private:
   static const unsigned maxCacheableSourceLength = 256;

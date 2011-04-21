@@ -73,10 +73,10 @@ RegExpObject::RegExpObject(JSGlobalObject* globalObject,
 
 RegExpObject::~RegExpObject() {}
 
-void RegExpObject::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
+void RegExpObject::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
   if (UNLIKELY(!d->lastIndex.get().isInt32()))
-    markStack.append(&d->lastIndex);
+    visitor.append(&d->lastIndex);
 }
 
 bool RegExpObject::getOwnPropertySlot(ExecState* exec,

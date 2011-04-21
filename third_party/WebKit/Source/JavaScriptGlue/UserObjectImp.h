@@ -62,7 +62,7 @@ class UserObjectImp : public JSNonFinalObject {
   virtual double toNumber(ExecState* exec) const;
   virtual UString toString(ExecState* exec) const;
 
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
 
   JSUserObject* GetJSUserObject() const;
 
@@ -71,7 +71,7 @@ class UserObjectImp : public JSNonFinalObject {
     return Structure::create(
         globalData, prototype,
         TypeInfo(ObjectType, OverridesGetOwnPropertySlot |
-                                 OverridesMarkChildren |
+                                 OverridesVisitChildren |
                                  OverridesGetPropertyNames),
         AnonymousSlotCount, &s_info);
   }

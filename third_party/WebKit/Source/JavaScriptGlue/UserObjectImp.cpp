@@ -346,8 +346,8 @@ UString UserObjectImp::toString(ExecState* exec) const {
   return result;
 }
 
-void UserObjectImp::markChildren(MarkStack& markStack) {
-  JSObject::markChildren(markStack);
+void UserObjectImp::visitChildren(SlotVisitor& visitor) {
+  JSObject::visitChildren(visitor);
   if (fJSUserObject)
     fJSUserObject->Mark();
 }

@@ -159,7 +159,7 @@ class JSGlobalObject : public JSVariableObject {
  public:
   virtual ~JSGlobalObject();
 
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
 
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
@@ -313,7 +313,7 @@ class JSGlobalObject : public JSVariableObject {
   static const unsigned AnonymousSlotCount =
       JSVariableObject::AnonymousSlotCount + 1;
   static const unsigned StructureFlags =
-      OverridesGetOwnPropertySlot | OverridesMarkChildren |
+      OverridesGetOwnPropertySlot | OverridesVisitChildren |
       OverridesGetPropertyNames | JSVariableObject::StructureFlags;
 
   struct GlobalPropertyInfo {

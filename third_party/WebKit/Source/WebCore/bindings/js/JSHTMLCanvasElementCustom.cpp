@@ -40,13 +40,13 @@ using namespace JSC;
 
 namespace WebCore {
 
-void JSHTMLCanvasElement::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
+void JSHTMLCanvasElement::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
 
   HTMLCanvasElement* canvas = static_cast<HTMLCanvasElement*>(impl());
   JSGlobalData& globalData = *Heap::heap(this)->globalData();
 
-  markDOMObjectWrapper(markStack, globalData, canvas->renderingContext());
+  markDOMObjectWrapper(visitor, globalData, canvas->renderingContext());
 }
 
 JSValue JSHTMLCanvasElement::getContext(ExecState* exec) {

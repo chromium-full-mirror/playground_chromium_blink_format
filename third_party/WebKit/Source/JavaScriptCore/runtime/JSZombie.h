@@ -91,7 +91,7 @@ class JSZombie : public JSCell {
     ASSERT_NOT_REACHED();
     return 0;
   }
-  virtual void markChildren(MarkStack&) { ASSERT_NOT_REACHED(); }
+  virtual void visitChildren(SlotVisitor&) { ASSERT_NOT_REACHED(); }
   virtual void put(ExecState*, const Identifier&, JSValue, PutPropertySlot&) {
     ASSERT_NOT_REACHED();
   }

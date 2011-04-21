@@ -45,10 +45,10 @@ class JSWrapperObject : public JSNonFinalObject {
 
  protected:
   static const unsigned StructureFlags =
-      OverridesMarkChildren | JSNonFinalObject::StructureFlags;
+      OverridesVisitChildren | JSNonFinalObject::StructureFlags;
 
  private:
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
 
   WriteBarrier<Unknown> m_internalValue;
 };

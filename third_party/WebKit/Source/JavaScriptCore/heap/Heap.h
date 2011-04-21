@@ -36,7 +36,7 @@ namespace JSC {
 
 class GCActivityCallback;
 class GlobalCodeBlock;
-class HeapRootMarker;
+class HeapRootVisitor;
 class JSCell;
 class JSGlobalData;
 class JSValue;
@@ -46,6 +46,7 @@ class MarkedArgumentBuffer;
 class RegisterFile;
 class UString;
 class WeakGCHandlePool;
+typedef MarkStack SlotVisitor;
 
 typedef std::pair<JSValue, UString> ValueStringPair;
 typedef HashCountedSet<JSCell*> ProtectCountSet;
@@ -122,8 +123,8 @@ class Heap {
   void reportExtraMemoryCostSlowCase(size_t);
 
   void markRoots();
-  void markProtectedObjects(HeapRootMarker&);
-  void markTempSortVectors(HeapRootMarker&);
+  void markProtectedObjects(HeapRootVisitor&);
+  void markTempSortVectors(HeapRootVisitor&);
 
   enum SweepToggle { DoNotSweep, DoSweep };
   void reset(SweepToggle);

@@ -59,8 +59,7 @@ static EncodedJSValue JSC_HOST_CALL constructImage(ExecState* exec) {
             exec, "Image constructor associated document is unavailable"));
 
   // Calling toJS on the document causes the JS document wrapper to be
-  // added to the window object. This is done to ensure that
-  // JSDocument::markChildren
+  // added to the window object. This is done to ensure that JSDocument::visit
   // will be called, which will cause the image element to be marked if
   // necessary.
   toJS(exec, jsConstructor->globalObject(), document);

@@ -46,7 +46,7 @@ class JSActivation : public JSVariableObject {
   JSActivation(CallFrame*, FunctionExecutable*);
   virtual ~JSActivation();
 
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
 
   virtual bool isDynamicScope(bool& requiresDynamicChecks) const;
 
@@ -81,7 +81,7 @@ class JSActivation : public JSVariableObject {
  protected:
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | NeedsThisConversion |
-      OverridesMarkChildren | OverridesGetPropertyNames |
+      OverridesVisitChildren | OverridesGetPropertyNames |
       JSVariableObject::StructureFlags;
 
  private:

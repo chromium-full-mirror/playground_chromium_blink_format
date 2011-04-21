@@ -39,20 +39,20 @@ namespace WebCore {
 class JSNodeListOwner : public JSC::WeakHandleOwner {
   virtual bool isReachableFromOpaqueRoots(JSC::Handle<JSC::Unknown>,
                                           void* context,
-                                          JSC::MarkStack&);
+                                          JSC::SlotVisitor&);
   virtual void finalize(JSC::Handle<JSC::Unknown>, void* context);
 };
 
 bool JSNodeListOwner::isReachableFromOpaqueRoots(
     JSC::Handle<JSC::Unknown> handle,
     void*,
-    MarkStack& markStack) {
+    SlotVisitor& visitor) {
   JSNodeList* jsNodeList = static_cast<JSNodeList*>(handle.get().asCell());
   if (!jsNodeList->hasCustomProperties())
     return false;
   if (!jsNodeList->impl()->isDynamicNodeList())
     return false;
-  return markStack.containsOpaqueRoot(
+  return visitor.containsOpaqueRoot(
       root(static_cast<DynamicNodeList*>(jsNodeList->impl())->rootNode()));
 }
 

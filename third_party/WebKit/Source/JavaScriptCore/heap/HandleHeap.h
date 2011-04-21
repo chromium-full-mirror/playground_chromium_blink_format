@@ -34,18 +34,19 @@
 namespace JSC {
 
 class HandleHeap;
-class HeapRootMarker;
+class HeapRootVisitor;
 class JSGlobalData;
 class JSValue;
 class MarkStack;
 class TypeCounter;
+typedef MarkStack SlotVisitor;
 
 class WeakHandleOwner {
  public:
   virtual ~WeakHandleOwner();
   virtual bool isReachableFromOpaqueRoots(Handle<Unknown>,
                                           void* context,
-                                          MarkStack&);
+                                          SlotVisitor&);
   virtual void finalize(Handle<Unknown>, void* context);
 };
 
@@ -63,8 +64,8 @@ class HandleHeap {
   void makeWeak(HandleSlot, WeakHandleOwner* = 0, void* context = 0);
   HandleSlot copyWeak(HandleSlot);
 
-  void markStrongHandles(HeapRootMarker&);
-  void markWeakHandles(HeapRootMarker&);
+  void markStrongHandles(HeapRootVisitor&);
+  void markWeakHandles(HeapRootVisitor&);
   void finalizeWeakHandles();
 
   void writeBarrier(HandleSlot, const JSValue&);

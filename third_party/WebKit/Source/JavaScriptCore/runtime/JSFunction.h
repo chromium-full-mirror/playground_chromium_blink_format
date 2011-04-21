@@ -96,7 +96,7 @@ class JSFunction : public JSObjectWithGlobalObject {
  protected:
   const static unsigned StructureFlags =
       OverridesGetOwnPropertySlot | ImplementsHasInstance |
-      OverridesMarkChildren | OverridesGetPropertyNames |
+      OverridesVisitChildren | OverridesGetPropertyNames |
       JSObject::StructureFlags;
 
  private:
@@ -118,7 +118,7 @@ class JSFunction : public JSObjectWithGlobalObject {
                    PutPropertySlot&);
   virtual bool deleteProperty(ExecState*, const Identifier& propertyName);
 
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
 
   static JSValue argumentsGetter(ExecState*, JSValue, const Identifier&);
   static JSValue callerGetter(ExecState*, JSValue, const Identifier&);

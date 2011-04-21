@@ -47,12 +47,12 @@ class StructureChain : public JSCell {
         globalData, globalData.structureChainStructure.get(), head);
   }
   WriteBarrier<Structure>* head() { return m_vector.get(); }
-  void markChildren(MarkStack&);
+  void visitChildren(SlotVisitor&);
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSValue prototype) {
     return Structure::create(globalData, prototype,
-                             TypeInfo(CompoundType, OverridesMarkChildren), 0,
+                             TypeInfo(CompoundType, OverridesVisitChildren), 0,
                              &s_info);
   }
 

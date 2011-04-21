@@ -27,6 +27,7 @@
 #include "JSNamedNodeMap.h"
 
 #include "JSNode.h"
+
 #include "Element.h"
 #include "NamedNodeMap.h"
 
@@ -37,14 +38,14 @@ namespace WebCore {
 class JSNamedNodeMapOwner : public JSC::WeakHandleOwner {
   virtual bool isReachableFromOpaqueRoots(JSC::Handle<JSC::Unknown>,
                                           void* context,
-                                          JSC::MarkStack&);
+                                          JSC::SlotVisitor&);
   virtual void finalize(JSC::Handle<JSC::Unknown>, void* context);
 };
 
 bool JSNamedNodeMapOwner::isReachableFromOpaqueRoots(
     JSC::Handle<JSC::Unknown> handle,
     void*,
-    MarkStack& markStack) {
+    SlotVisitor& visitor) {
   JSNamedNodeMap* jsNamedNodeMap =
       static_cast<JSNamedNodeMap*>(handle.get().asCell());
   if (!jsNamedNodeMap->hasCustomProperties())
@@ -52,7 +53,7 @@ bool JSNamedNodeMapOwner::isReachableFromOpaqueRoots(
   Element* element = jsNamedNodeMap->impl()->element();
   if (!element)
     return false;
-  return markStack.containsOpaqueRoot(root(element));
+  return visitor.containsOpaqueRoot(root(element));
 }
 
 void JSNamedNodeMapOwner::finalize(JSC::Handle<JSC::Unknown> handle,
@@ -86,8 +87,8 @@ JSValue JSNamedNodeMap::nameGetter(ExecState* exec,
               thisObj->impl()->getNamedItem(identifierToString(propertyName)));
 }
 
-void JSNamedNodeMap::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
+void JSNamedNodeMap::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
 
   // We need to keep the wrapper for our underlying NamedNodeMap's element
   // alive because NamedNodeMap and Attr rely on the element for data, and
@@ -96,7 +97,7 @@ void JSNamedNodeMap::markChildren(MarkStack& markStack) {
   Element* element = impl()->element();
   if (!element)
     return;
-  markStack.addOpaqueRoot(root(element));
+  visitor.addOpaqueRoot(root(element));
 }
 
 JSC::JSValue toJS(JSC::ExecState* exec,

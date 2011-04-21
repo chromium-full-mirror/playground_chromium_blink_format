@@ -48,13 +48,13 @@ class JSPropertyNameIterator : public JSCell {
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSValue prototype) {
     return Structure::create(globalData, prototype,
-                             TypeInfo(CompoundType, OverridesMarkChildren),
+                             TypeInfo(CompoundType, OverridesVisitChildren),
                              AnonymousSlotCount, &s_info);
   }
 
   virtual bool isPropertyNameIterator() const { return true; }
 
-  virtual void markChildren(MarkStack&);
+  virtual void visitChildren(SlotVisitor&);
 
   bool getOffset(size_t i, int& offset) {
     if (i >= m_numCacheableSlots)

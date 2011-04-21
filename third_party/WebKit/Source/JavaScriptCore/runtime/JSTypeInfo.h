@@ -42,7 +42,7 @@ static const unsigned OverridesHasInstance = 1 << 2;
 static const unsigned ImplementsDefaultHasInstance = 1 << 3;
 static const unsigned NeedsThisConversion = 1 << 4;
 static const unsigned OverridesGetOwnPropertySlot = 1 << 5;
-static const unsigned OverridesMarkChildren = 1 << 6;
+static const unsigned OverridesVisitChildren = 1 << 6;
 static const unsigned OverridesGetPropertyNames = 1 << 7;
 static const unsigned IsJSFinalObject = 1 << 8;
 
@@ -52,7 +52,7 @@ class TypeInfo {
       : m_type(type), m_flags(flags & 0xFF), m_flags2(flags >> 8) {
     ASSERT(flags <= 0x1FF);
     ASSERT(type <= 0xFF);
-    ASSERT(type >= CompoundType || !(flags & OverridesMarkChildren));
+    ASSERT(type >= CompoundType || !(flags & OverridesVisitChildren));
     // ImplementsDefaultHasInstance means (ImplementsHasInstance &
     // !OverridesHasInstance)
     if ((m_flags & (ImplementsHasInstance | OverridesHasInstance)) ==
@@ -71,7 +71,9 @@ class TypeInfo {
   bool overridesGetOwnPropertySlot() const {
     return m_flags & OverridesGetOwnPropertySlot;
   }
-  bool overridesMarkChildren() const { return m_flags & OverridesMarkChildren; }
+  bool overridesVisitChildren() const {
+    return m_flags & OverridesVisitChildren;
+  }
   bool overridesGetPropertyNames() const {
     return m_flags & OverridesGetPropertyNames;
   }

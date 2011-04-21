@@ -39,13 +39,13 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-void JSAttr::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
+void JSAttr::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
 
   Element* element = impl()->ownerElement();
   if (!element)
     return;
-  markStack.addOpaqueRoot(root(element));
+  visitor.addOpaqueRoot(root(element));
 }
 
 }  // namespace WebCore

@@ -914,8 +914,8 @@ void JSArray::unshiftCount(ExecState* exec, int count) {
     vector[i].clear();
 }
 
-void JSArray::markChildren(MarkStack& markStack) {
-  markChildrenDirect(markStack);
+void JSArray::visitChildren(SlotVisitor& visitor) {
+  visitChildrenDirect(visitor);
 }
 
 static int compareNumbersForQSort(const void* a, const void* b) {

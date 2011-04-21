@@ -43,11 +43,11 @@ using namespace JSC;
 
 namespace WebCore {
 
-void JSSharedWorker::markChildren(MarkStack& markStack) {
-  Base::markChildren(markStack);
+void JSSharedWorker::visitChildren(SlotVisitor& visitor) {
+  Base::visitChildren(visitor);
 
   if (MessagePort* port = impl()->port())
-    markDOMObjectWrapper(markStack, *Heap::heap(this)->globalData(), port);
+    markDOMObjectWrapper(visitor, *Heap::heap(this)->globalData(), port);
 }
 
 EncodedJSValue JSC_HOST_CALL

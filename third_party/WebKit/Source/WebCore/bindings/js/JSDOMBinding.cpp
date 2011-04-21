@@ -131,8 +131,8 @@ const JSC::HashTable* getHashTableForGlobalData(
   return DOMObjectHashTableMap::mapFor(globalData).get(staticTable);
 }
 
-void markActiveObjectsForContext(
-    MarkStack& markStack,
+void visitActiveObjectsForContext(
+    SlotVisitor& visitor,
     JSGlobalData& globalData,
     ScriptExecutionContext* scriptExecutionContext) {
   // If an element has pending activity that may result in event listeners being
@@ -150,7 +150,7 @@ void markActiveObjectsForContext(
       // Generally, an active object with pending activity must have a wrapper
       // to mark its listeners.
       // However, some ActiveDOMObjects don't have JS wrappers.
-      markDOMObjectWrapper(markStack, globalData, iter->second);
+      markDOMObjectWrapper(visitor, globalData, iter->second);
     }
   }
 
@@ -162,11 +162,11 @@ void markActiveObjectsForContext(
     // If the message port is remotely entangled, then always mark it as in-use
     // because we can't determine reachability across threads.
     if (!(*iter)->locallyEntangledPort() || (*iter)->hasPendingActivity())
-      markDOMObjectWrapper(markStack, globalData, *iter);
+      markDOMObjectWrapper(visitor, globalData, *iter);
   }
 }
 
-void markDOMObjectWrapper(MarkStack& markStack,
+void markDOMObjectWrapper(SlotVisitor& visitor,
                           JSGlobalData& globalData,
                           void* object) {
   // FIXME: This could be changed to only mark wrappers that are "observable"
@@ -178,7 +178,7 @@ void markDOMObjectWrapper(MarkStack& markStack,
   for (JSGlobalDataWorldIterator worldIter(&globalData); worldIter;
        ++worldIter) {
     if (JSDOMWrapper* wrapper = worldIter->m_wrappers.get(object).get())
-      markStack.deprecatedAppend(reinterpret_cast<JSCell**>(&wrapper));
+      visitor.deprecatedAppend(reinterpret_cast<JSCell**>(&wrapper));
   }
 }
 
