@@ -47,6 +47,12 @@ class FEGaussianBlur : public FilterEffect {
 
   virtual TextStream& externalRepresentation(TextStream&, int indention) const;
 
+  static void calculateKernelSize(Filter*,
+                                  unsigned& kernelSizeX,
+                                  unsigned& kernelSizeY,
+                                  float stdX,
+                                  float stdY);
+
  private:
   FEGaussianBlur(Filter*, float, float);
 

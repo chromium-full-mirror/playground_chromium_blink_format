@@ -63,11 +63,12 @@ class ShadowBlur {
                        const FloatRect& holeRect,
                        const RoundedIntRect::Radii& holeRadii);
 
+  void blurLayerImage(unsigned char*, const IntSize&, int stride);
+
  private:
   void drawShadowBuffer(GraphicsContext*);
 
   void adjustBlurRadius(GraphicsContext*);
-  void blurLayerImage(unsigned char*, const IntSize&, int stride);
 
   enum ShadowDirection { OuterShadow, InnerShadow };
 

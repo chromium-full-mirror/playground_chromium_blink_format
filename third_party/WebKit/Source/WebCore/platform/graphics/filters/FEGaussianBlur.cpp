@@ -134,11 +134,11 @@ inline void kernelPosition(int boxBlur,
   }
 }
 
-inline void calculateKernelSize(Filter* filter,
-                                unsigned& kernelSizeX,
-                                unsigned& kernelSizeY,
-                                float stdX,
-                                float stdY) {
+void FEGaussianBlur::calculateKernelSize(Filter* filter,
+                                         unsigned& kernelSizeX,
+                                         unsigned& kernelSizeY,
+                                         float stdX,
+                                         float stdY) {
   stdX = filter->applyHorizontalScale(stdX);
   stdY = filter->applyVerticalScale(stdY);
 
