@@ -553,11 +553,11 @@ void PluginView::paint(GraphicsContext* context, const IntRect& dirtyRect) {
     // the document's window coordinates.
     IntPoint documentOriginInWindowCoordinates =
         parent()->contentsToWindow(IntPoint());
-    context->save();
+
+    GraphicsContextStateSaver stateSaver(*context);
     context->translate(-documentOriginInWindowCoordinates.x(),
                        -documentOriginInWindowCoordinates.y());
     m_plugin->paint(context, paintRectInWindowCoordinates);
-    context->restore();
   }
 }
 
