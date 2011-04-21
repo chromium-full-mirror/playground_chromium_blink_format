@@ -142,8 +142,8 @@ class QWebKitPlatformPlugin {
     FullScreenVideoPlayer
   };
 
-  virtual bool supportsExtension(Extension extension) const = 0;
-  virtual QObject* createExtension(Extension extension) const = 0;
+  virtual bool supportsExtension(Extension) const = 0;
+  virtual QObject* createExtension(Extension) const = 0;
 };
 
 QT_BEGIN_NAMESPACE
