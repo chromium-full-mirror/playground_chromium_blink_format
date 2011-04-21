@@ -41,8 +41,6 @@ namespace JSC {
 class ScriptExecutable;
 
 class SamplingFlags {
-  friend class JIT;
-
  public:
   static void start();
   static void stop();
@@ -71,6 +69,8 @@ class SamplingFlags {
    private:
     int m_flag;
   };
+
+  static const void* addressOfFlags() { return &s_flags; }
 
 #endif
  private:
