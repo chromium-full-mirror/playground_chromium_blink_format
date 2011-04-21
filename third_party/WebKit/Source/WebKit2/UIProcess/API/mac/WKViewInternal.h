@@ -40,6 +40,7 @@ namespace WebKit {
 class DrawingAreaProxy;
 class FindIndicator;
 class LayerTreeContext;
+struct EditorState;
 }
 
 @class WKFullScreenWindowController;
@@ -92,6 +93,9 @@ _didFinishLoadingDataForCustomRepresentationWithSuggestedFilename:
                    at:(NSPoint)clientPoint
              linkDrag:(BOOL)linkDrag;
 - (void)_updateSecureInputState;
+- (void)_updateTextInputStateIncludingSecureInputState:
+    (BOOL)updateSecureInputState;
+- (void)_resetTextInputState;
 
 - (void)_setDrawingAreaSize:(NSSize)size;
 

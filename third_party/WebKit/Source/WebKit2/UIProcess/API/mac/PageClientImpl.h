@@ -80,7 +80,8 @@ class PageClientImpl : public PageClient {
   virtual void setDragImage(const WebCore::IntPoint& clientPosition,
                             PassRefPtr<ShareableBitmap> dragImage,
                             bool isLinkDrag);
-  virtual void updateSecureInputState();
+  virtual void updateTextInputState(bool updateSecureInputState);
+  virtual void resetTextInputState();
 
   virtual WebCore::FloatRect convertToDeviceSpace(const WebCore::FloatRect&);
   virtual WebCore::FloatRect convertToUserSpace(const WebCore::FloatRect&);

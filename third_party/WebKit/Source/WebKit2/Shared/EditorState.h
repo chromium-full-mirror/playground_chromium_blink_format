@@ -38,7 +38,8 @@ struct EditorState {
         isContentEditable(false),
         isContentRichlyEditable(false),
         isInPasswordField(false),
-        hasComposition(false) {}
+        hasComposition(false),
+        shouldIgnoreCompositionSelectionChange(false) {}
 
   bool selectionIsNone;  // This will be false when there is a caret selection.
   bool selectionIsRange;
@@ -46,6 +47,7 @@ struct EditorState {
   bool isContentRichlyEditable;
   bool isInPasswordField;
   bool hasComposition;
+  bool shouldIgnoreCompositionSelectionChange;
 };
 }
 

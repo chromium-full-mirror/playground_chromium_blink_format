@@ -275,6 +275,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                       uint64_t replacementRangeStart,
                       uint64_t replacementRangeEnd);
   void confirmComposition();
+  void confirmCompositionWithoutDisturbingSelection();
   bool insertText(const String& text,
                   uint64_t replacementRangeStart,
                   uint64_t replacementRangeEnd);
