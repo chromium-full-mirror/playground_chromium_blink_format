@@ -60,6 +60,9 @@ enum GPRReg {
   gpr3,
   gpr4,
   gpr5,
+  gpr6,
+  gpr7,
+  gpr8,
   numberOfGPRs,
   InvalidGPRReg = 0xFFFFFFFF
 };
@@ -156,6 +159,9 @@ class JITCompiler : public MacroAssembler {
   static const RegisterID regT3 = X86Registers::ebx;
   static const RegisterID regT4 = X86Registers::edi;
   static const RegisterID regT5 = X86Registers::esi;
+  static const RegisterID regT6 = X86Registers::r8;
+  static const RegisterID regT7 = X86Registers::r9;
+  static const RegisterID regT8 = X86Registers::r10;
   static const FPRegisterID fpRegT0 = X86Registers::xmm0;
   static const FPRegisterID fpRegT1 = X86Registers::xmm1;
   static const FPRegisterID fpRegT2 = X86Registers::xmm2;
@@ -233,8 +239,8 @@ class JITCompiler : public MacroAssembler {
   // to machine register numbering (RegisterID/FPRegisterID).
   static RegisterID gprToRegisterID(GPRReg reg) {
     ASSERT(reg < numberOfGPRs);
-    static const RegisterID idForRegister[numberOfGPRs] = {regT0, regT1, regT2,
-                                                           regT3, regT4, regT5};
+    static const RegisterID idForRegister[numberOfGPRs] = {
+        regT0, regT1, regT2, regT3, regT4, regT5, regT6, regT7, regT8};
     return idForRegister[reg];
   }
   static FPRegisterID fprToRegisterID(FPRReg reg) {
