@@ -237,7 +237,7 @@ void RenderScrollbar::updateScrollbarPart(ScrollbarPart partType,
   RefPtr<RenderStyle> partStyle =
       !destroy
           ? getScrollbarPseudoStyle(partType, pseudoForScrollbarPart(partType))
-          : 0;
+          : PassRefPtr<RenderStyle>(0);
 
   bool needRenderer = !destroy && partStyle && partStyle->display() != NONE &&
                       partStyle->visibility() == VISIBLE;

@@ -4468,7 +4468,7 @@ void RenderLayer::updateScrollCornerStyle() {
       renderer()->hasOverflowClip()
           ? actualRenderer->getUncachedPseudoStyle(SCROLLBAR_CORNER,
                                                    actualRenderer->style())
-          : 0;
+          : PassRefPtr<RenderStyle>(0);
   if (corner) {
     if (!m_scrollCorner) {
       m_scrollCorner = new (renderer()->renderArena())
@@ -4489,7 +4489,7 @@ void RenderLayer::updateResizerStyle() {
   RefPtr<RenderStyle> resizer = renderer()->hasOverflowClip()
                                     ? actualRenderer->getUncachedPseudoStyle(
                                           RESIZER, actualRenderer->style())
-                                    : 0;
+                                    : PassRefPtr<RenderStyle>(0);
   if (resizer) {
     if (!m_resizer) {
       m_resizer = new (renderer()->renderArena())

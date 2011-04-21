@@ -200,7 +200,8 @@ static inline TransformOperations blendFunc(const AnimationBase* anim,
           (i < toSize) ? to.operations()[i].get() : 0;
       RefPtr<TransformOperation> blendedOp =
           toOp ? toOp->blend(fromOp.get(), progress)
-               : (fromOp ? fromOp->blend(0, progress, true) : 0);
+               : (fromOp ? fromOp->blend(0, progress, true)
+                         : PassRefPtr<TransformOperation>(0));
       if (blendedOp)
         result.operations().append(blendedOp);
       else {
