@@ -70,6 +70,8 @@ class InjectedBundleNodeHandle : public APIObject {
   PassRefPtr<InjectedBundleNodeHandle> htmlTableCellElementCellAbove();
 
   PassRefPtr<InjectedBundleNodeHandle> elementShadowRoot();
+  PassRefPtr<InjectedBundleNodeHandle> elementEnsureShadowRoot();
+  void elementRemoveShadowRoot();
 
   PassRefPtr<WebFrame> documentFrame();
   PassRefPtr<WebFrame> htmlFrameElementContentFrame();
