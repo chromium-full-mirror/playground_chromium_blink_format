@@ -235,6 +235,13 @@ WK_EXPORT void WKPreferencesSetFullScreenEnabled(
 WK_EXPORT bool WKPreferencesGetFullScreenEnabled(
     WKPreferencesRef preferencesRef);
 
+// Defaults to true.
+WK_EXPORT void WKPreferencesSetAVFoundationEnabled(
+    WKPreferencesRef preferencesRef,
+    bool enabled);
+WK_EXPORT bool WKPreferencesGetAVFoundationEnabled(
+    WKPreferencesRef preferencesRef);
+
 #ifdef __cplusplus
 }
 #endif

@@ -127,7 +127,11 @@ namespace WebKit {
                                                   macro(                            \
                                                       AllowFileAccessFromFileURLs,  \
                                                       allowFileAccessFromFileURLs,  \
-                                                      Bool, bool, false)
+                                                      Bool, bool, false)            \
+                                                      macro(                        \
+                                                          AVFoundationEnabled,      \
+                                                          isAVFoundationEnabled,    \
+                                                          Bool, bool, true)
 
 #define FOR_EACH_WEBKIT_DOUBLE_PREFERENCE(macro) \
   macro(PDFScaleFactor, pdfScaleFactor, Double, double, 0)
