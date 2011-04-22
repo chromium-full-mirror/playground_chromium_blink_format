@@ -57,7 +57,7 @@ void HandleHeap::grow() {
 void HandleHeap::markStrongHandles(HeapRootVisitor& heapRootMarker) {
   Node* end = m_strongList.end();
   for (Node* node = m_strongList.begin(); node != end; node = node->next())
-    heapRootMarker.mark(node->slot());
+    heapRootMarker.mark(node->slot()->toJSValueRef());
 }
 
 void HandleHeap::markWeakHandles(HeapRootVisitor& heapRootVisitor) {
@@ -66,7 +66,7 @@ void HandleHeap::markWeakHandles(HeapRootVisitor& heapRootVisitor) {
   Node* end = m_weakList.end();
   for (Node* node = m_weakList.begin(); node != end; node = node->next()) {
     ASSERT(isValidWeakNode(node));
-    JSCell* cell = node->slot()->asCell();
+    JSCell* cell = node->slot()->toJSValue().asCell();
     if (Heap::isMarked(cell))
       continue;
 
@@ -79,7 +79,7 @@ void HandleHeap::markWeakHandles(HeapRootVisitor& heapRootVisitor) {
             visitor))
       continue;
 
-    heapRootVisitor.mark(node->slot());
+    heapRootVisitor.mark(node->slot()->toJSValueRef());
   }
 }
 
@@ -89,7 +89,7 @@ void HandleHeap::finalizeWeakHandles() {
     m_nextToFinalize = node->next();
 
     ASSERT(isValidWeakNode(node));
-    JSCell* cell = node->slot()->asCell();
+    JSCell* cell = node->slot()->toJSValue().asCell();
     if (Heap::isMarked(cell))
       continue;
 
@@ -100,7 +100,7 @@ void HandleHeap::finalizeWeakHandles() {
         continue;
     }
 
-    *node->slot() = JSValue();
+    node->slot()->fromJSValue(JSValue());
     SentinelLinkedList<Node>::remove(node);
     m_immediateList.push(node);
   }
@@ -113,7 +113,8 @@ void HandleHeap::writeBarrier(HandleSlot slot, const JSValue& value) {
                               // finalization phase, since it would violate many
                               // GC invariants.
 
-  if (!value == !*slot && slot->isCell() == value.isCell())
+  if (!value == !slot->toJSValue() &&
+      slot->toJSValue().isCell() == value.isCell())
     return;
 
   Node* node = toNode(slot);
@@ -135,7 +136,7 @@ unsigned HandleHeap::protectedGlobalObjectCount() {
   unsigned count = 0;
   Node* end = m_strongList.end();
   for (Node* node = m_strongList.begin(); node != end; node = node->next()) {
-    JSValue value = *node->slot();
+    JSValue value = node->slot()->toJSValue();
     if (value.isObject() && asObject(value.asCell())->isGlobalObject())
       count++;
   }
@@ -147,7 +148,7 @@ bool HandleHeap::isValidWeakNode(Node* node) {
   if (!node->isWeak())
     return false;
 
-  JSValue value = *node->slot();
+  JSValue value = node->slot()->toJSValue();
   if (!value || !value.isCell())
     return false;
 

@@ -130,7 +130,7 @@ class WeakGCMap : private WeakHandleOwner {
       HandleHeap::heapFor(slot)->makeWeak(
           slot, this, FinalizerCallback::finalizerContextFor(key));
       HandleHeap::heapFor(slot)->writeBarrier(slot, value);
-      *slot = value;
+      slot->fromJSValue(value);
     }
     return iter;
   }
@@ -139,7 +139,7 @@ class WeakGCMap : private WeakHandleOwner {
     HandleSlot slot = iter.m_iterator->second;
     ASSERT(slot);
     HandleHeap::heapFor(slot)->writeBarrier(slot, value);
-    *slot = value;
+    slot->fromJSValue(value);
   }
 
   void set(JSGlobalData& globalData, const KeyType& key, ExternalType value) {
@@ -151,7 +151,7 @@ class WeakGCMap : private WeakHandleOwner {
       iter.first->second = slot;
     }
     HandleHeap::heapFor(slot)->writeBarrier(slot, value);
-    *slot = value;
+    slot->fromJSValue(value);
   }
 
   ExternalType take(const KeyType& key) {

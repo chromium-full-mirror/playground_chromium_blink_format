@@ -98,7 +98,7 @@ inline void Local<T>::set(ExternalType externalType) {
   ASSERT(!HandleTypes<T>::toJSValue(externalType) ||
          !HandleTypes<T>::toJSValue(externalType).isCell() ||
          Heap::isMarked(HandleTypes<T>::toJSValue(externalType).asCell()));
-  *slot() = externalType;
+  slot()->fromJSValue(externalType);
 }
 
 template <typename T, unsigned inlineCapacity = 0>

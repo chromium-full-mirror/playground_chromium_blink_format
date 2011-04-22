@@ -65,13 +65,15 @@ class HandleBase {
   friend class WeakGCMap;
 
  public:
-  bool operator!() const { return !m_slot || !*m_slot; }
+  bool operator!() const { return !m_slot || !m_slot->toJSValue(); }
 
   // This conversion operator allows implicit conversion to bool but not to
   // other integer types.
   typedef JSValue(HandleBase::*UnspecifiedBoolType);
   operator UnspecifiedBoolType*() const {
-    return (m_slot && *m_slot) ? reinterpret_cast<UnspecifiedBoolType*>(1) : 0;
+    return (m_slot && m_slot->toJSValue())
+               ? reinterpret_cast<UnspecifiedBoolType*>(1)
+               : 0;
   }
 
  protected:
@@ -90,7 +92,9 @@ template <typename T>
 struct HandleTypes {
   typedef T* ExternalType;
   static ExternalType getFromSlot(HandleSlot slot) {
-    return (slot && *slot) ? reinterpret_cast<ExternalType>(slot->asCell()) : 0;
+    return (slot && slot->toJSValue())
+               ? reinterpret_cast<ExternalType>(slot->toJSValue().asCell())
+               : 0;
   }
   static JSValue toJSValue(T* cell) { return reinterpret_cast<JSCell*>(cell); }
   template <typename U>
@@ -104,7 +108,7 @@ template <>
 struct HandleTypes<Unknown> {
   typedef JSValue ExternalType;
   static ExternalType getFromSlot(HandleSlot slot) {
-    return slot ? *slot : JSValue();
+    return slot ? slot->toJSValue() : JSValue();
   }
   static JSValue toJSValue(const JSValue& v) { return v; }
   template <typename U>

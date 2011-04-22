@@ -135,8 +135,8 @@ class StructureTransitionTable {
   Structure* singleTransition() const {
     ASSERT(isUsingSingleSlot());
     if (HandleSlot slot = this->slot()) {
-      if (*slot)
-        return reinterpret_cast<Structure*>(slot->asCell());
+      if (slot->toJSValue())
+        return reinterpret_cast<Structure*>(slot->toJSValue().asCell());
     }
     return 0;
   }
@@ -157,7 +157,7 @@ class StructureTransitionTable {
     }
     HandleHeap::heapFor(slot)->writeBarrier(
         slot, reinterpret_cast<JSCell*>(structure));
-    *slot = reinterpret_cast<JSCell*>(structure);
+    slot->fromJSValue(reinterpret_cast<JSCell*>(structure));
   }
 
   intptr_t m_data;

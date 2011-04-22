@@ -102,7 +102,7 @@ void JSCallbackObject<Base>::init(ExecState* exec) {
     HandleHeap::heapFor(slot)->makeWeak(slot, m_callbackObjectData.get(),
                                         classRef());
     HandleHeap::heapFor(slot)->writeBarrier(slot, this);
-    *slot = this;
+    slot->fromJSValue(this);
   }
 }
 
