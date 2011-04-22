@@ -85,7 +85,7 @@ class HTMLInputElement : public HTMLTextFormControlElement,
   void stepUp(ExceptionCode& ec) { stepUp(1, ec); }
   void stepDown(ExceptionCode& ec) { stepDown(1, ec); }
   // stepUp()/stepDown() for user-interaction.
-  bool isSteppable() const;
+  virtual bool isSteppable() const;
   void stepUpFromRenderer(int);
 
   bool isTextButton() const;
@@ -96,6 +96,7 @@ class HTMLInputElement : public HTMLTextFormControlElement,
   virtual bool isInputTypeHidden() const;
   virtual bool isPasswordField() const;
   virtual bool isCheckbox() const;
+  virtual bool isRangeControl() const;
 
   // FIXME: It's highly likely that any call site calling this function should
   // instead
@@ -246,7 +247,6 @@ class HTMLInputElement : public HTMLTextFormControlElement,
 
   virtual bool isTextFormControl() const { return isTextField(); }
 
-  virtual bool hasSpinButton() const;
   virtual bool canTriggerImplicitSubmission() const { return isTextField(); }
 
   virtual const AtomicString& formControlType() const;

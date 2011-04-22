@@ -73,7 +73,6 @@ class NumberInputType : public TextFieldInputType {
   virtual bool hasUnacceptableValue();
   virtual bool shouldRespectSpeechAttribute();
   virtual bool isNumberField() const;
-  virtual bool hasSpinButton();
 };
 
 }  // namespace WebCore
