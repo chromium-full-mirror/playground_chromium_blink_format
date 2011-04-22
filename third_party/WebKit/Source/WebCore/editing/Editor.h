@@ -504,12 +504,6 @@ class Editor {
                                    bool clearTypingStyle);
 
   Node* findEventTargetFromSelection() const;
-  void stopCorrectionPanelTimer();
-
-  void applyCorrectionPanelInfo(
-      const Vector<DocumentMarker::MarkerType>& markerTypesToAdd);
-  // Return true if correction was applied, false otherwise.
-  bool applyAutocorrectionBeforeTypingIfAppropriate();
 };
 
 inline void Editor::setStartNewKillRingSequence(bool flag) {

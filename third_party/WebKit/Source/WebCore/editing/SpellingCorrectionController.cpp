@@ -344,6 +344,8 @@ void SpellingCorrectionController::correctionPanelTimerFired(
           adjacentWords.toNormalizedRange().get(), 0);
     } break;
     case CorrectionPanelInfo::PanelTypeReversion: {
+      if (!m_correctionPanelInfo.rangeToBeReplaced)
+        break;
       m_correctionPanelInfo.isActive = true;
       m_correctionPanelInfo.replacedString =
           plainText(m_correctionPanelInfo.rangeToBeReplaced.get());
@@ -356,8 +358,9 @@ void SpellingCorrectionController::correctionPanelTimerFired(
             m_correctionPanelInfo.replacementString, Vector<String>());
     } break;
     case CorrectionPanelInfo::PanelTypeSpellingSuggestions: {
-      if (plainText(m_correctionPanelInfo.rangeToBeReplaced.get()) !=
-          m_correctionPanelInfo.replacedString)
+      if (!m_correctionPanelInfo.rangeToBeReplaced ||
+          plainText(m_correctionPanelInfo.rangeToBeReplaced.get()) !=
+              m_correctionPanelInfo.replacedString)
         break;
       String paragraphText = plainText(
           TextCheckingParagraph(m_correctionPanelInfo.rangeToBeReplaced)
@@ -467,7 +470,7 @@ void SpellingCorrectionController::respondToChangedSelection(
   size_t markerCount = markers.size();
   for (size_t i = 0; i < markerCount; ++i) {
     const DocumentMarker& marker = markers[i];
-    if (!shouldStartTimeFor(marker, endOffset))
+    if (!shouldStartTimerFor(marker, endOffset))
       continue;
     RefPtr<Range> wordRange = Range::create(
         m_frame->document(), node, marker.startOffset, node, marker.endOffset);
