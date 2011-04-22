@@ -187,6 +187,10 @@ PassRefPtr<Widget> SubframeLoader::loadMediaPlayerProxyPlugin(
     return 0;
   }
 
+  if (!m_frame->document()->contentSecurityPolicy()->allowMediaFromSource(
+          completedURL))
+    return 0;
+
   HTMLMediaElement* mediaElement = static_cast<HTMLMediaElement*>(node);
   RenderPart* renderer = toRenderPart(node->renderer());
   IntSize size;
@@ -239,6 +243,10 @@ PassRefPtr<Widget> SubframeLoader::createJavaAppletWidget(
       FrameLoader::reportLocalLoadFailed(m_frame, codeBaseURL.string());
       return 0;
     }
+
+    if (!element->document()->contentSecurityPolicy()->allowObjectFromSource(
+            codeBaseURL))
+      return 0;
   }
 
   if (baseURLString.isEmpty())
@@ -293,6 +301,11 @@ Frame* SubframeLoader::loadSubframe(HTMLFrameOwnerElement* ownerElement,
     FrameLoader::reportLocalLoadFailed(m_frame, url.string());
     return 0;
   }
+
+  if (!ownerElement->document()
+           ->contentSecurityPolicy()
+           ->allowChildFrameFromSource(url))
+    return 0;
 
   bool hideReferrer = SecurityOrigin::shouldHideReferrer(url, referrer);
   RefPtr<Frame> frame = m_frame->loader()->client()->createFrame(
@@ -402,6 +415,9 @@ bool SubframeLoader::loadPlugin(HTMLPlugInImageElement* pluginElement,
     FrameLoader::reportLocalLoadFailed(m_frame, url.string());
     return false;
   }
+
+  if (!document()->contentSecurityPolicy()->allowObjectFromSource(url))
+    return false;
 
   FrameLoader* frameLoader = m_frame->loader();
   frameLoader->checkIfRunInsecureContent(document()->securityOrigin(), url);

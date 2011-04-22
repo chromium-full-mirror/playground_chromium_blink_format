@@ -207,7 +207,17 @@ CachedResource* CachedResourceLoader::requestLinkResource(
 #endif
 
 bool CachedResourceLoader::canRequest(CachedResource::Type type,
-                                      const KURL& url) {
+                                      const KURL& url,
+                                      bool forPreload) {
+  if (!document()->securityOrigin()->canDisplay(url)) {
+    if (!forPreload)
+      FrameLoader::reportLocalLoadFailed(document()->frame(), url.string());
+    LOG(ResourceLoading,
+        "CachedResourceLoader::requestResource URL was not allowed by "
+        "SecurityOrigin::canDisplay");
+    return 0;
+  }
+
   // Some types of resources can be loaded only from the same origin.  Other
   // types of resources, like Images, Scripts, and CSS, can be loaded from
   // any URL.
@@ -238,6 +248,8 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
   // Note: Currently, we always allow mixed content, but we generate a
   //       callback to the FrameLoaderClient in case the embedder wants to
   //       update any security indicators.
+  //
+  // FIXME: Should we consider forPreload here?
   //
   switch (type) {
     case CachedResource::Script:
@@ -318,19 +330,8 @@ CachedResource* CachedResourceLoader::requestResource(
   if (!url.isValid())
     return 0;
 
-  if (!canRequest(type, url))
+  if (!canRequest(type, url, forPreload))
     return 0;
-
-  // FIXME: Figure out what is the correct way to merge this security check with
-  // the one above.
-  if (!document()->securityOrigin()->canDisplay(url)) {
-    if (!forPreload)
-      FrameLoader::reportLocalLoadFailed(document()->frame(), url.string());
-    LOG(ResourceLoading,
-        "CachedResourceLoader::requestResource URL was not allowed by "
-        "SecurityOrigin::canDisplay");
-    return 0;
-  }
 
   if (memoryCache()->disabled()) {
     DocumentResourceMap::iterator it = m_documentResources.find(url.string());
