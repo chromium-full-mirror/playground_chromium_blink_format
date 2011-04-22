@@ -56,7 +56,7 @@ JSValue JSScriptProfileNode::children(ExecState* exec) const {
        ++iter)
     list.append(toJS(exec, globalObject(), iter->get()));
 
-  return constructArray(exec, list);
+  return constructArray(exec, globalObject(), list);
 }
 
 #endif

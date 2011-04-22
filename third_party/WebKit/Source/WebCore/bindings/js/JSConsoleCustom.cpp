@@ -52,7 +52,7 @@ JSValue JSConsole::profiles(ExecState* exec) const {
        ++iter)
     list.append(toJS(exec, globalObject(), iter->get()));
 
-  return constructArray(exec, list);
+  return constructArray(exec, globalObject(), list);
 }
 
 JSValue JSConsole::profile(ExecState* exec) {
