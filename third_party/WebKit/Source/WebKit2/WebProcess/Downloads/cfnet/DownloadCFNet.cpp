@@ -27,8 +27,10 @@
 #include "Download.h"
 
 #include "DataReference.h"
+#include "DownloadAuthenticationClient.h"
 
 #pragma warning(push, 0)
+#include <WebCore/AuthenticationCF.h>
 #include <WebCore/DownloadBundle.h>
 #include <WebCore/LoaderRunLoopCF.h>
 #include <WebCore/NotImplemented.h>
@@ -78,6 +80,37 @@ static void didFinishCallback(CFURLDownloadRef download,
 static void didFailCallback(CFURLDownloadRef download,
                             CFErrorRef error,
                             const void* clientInfo);
+
+void Download::useCredential(const WebCore::AuthenticationChallenge& challenge,
+                             const WebCore::Credential& credential) {
+  if (!m_download)
+    return;
+  RetainPtr<CFURLCredentialRef> cfCredential(AdoptCF, createCF(credential));
+  CFURLDownloadUseCredential(m_download.get(), cfCredential.get(),
+                             challenge.cfURLAuthChallengeRef());
+}
+
+void Download::continueWithoutCredential(
+    const WebCore::AuthenticationChallenge& challenge) {
+  if (!m_download)
+    return;
+  CFURLDownloadUseCredential(m_download.get(), 0,
+                             challenge.cfURLAuthChallengeRef());
+}
+
+void Download::cancelAuthenticationChallenge(
+    const WebCore::AuthenticationChallenge&) {
+  if (!m_download)
+    return;
+  CFURLDownloadCancel(m_download.get());
+  m_download = 0;
+}
+
+DownloadAuthenticationClient* Download::authenticationClient() {
+  if (!m_authenticationClient)
+    m_authenticationClient = DownloadAuthenticationClient::create(this);
+  return m_authenticationClient.get();
+}
 
 void Download::start(WebPage*) {
   ASSERT(!m_download);
@@ -178,6 +211,8 @@ void Download::cancel() {
 
 void Download::platformInvalidate() {
   m_download = nullptr;
+  if (m_authenticationClient)
+    m_authenticationClient->detach();
 }
 
 void Download::didDecideDestination(const String& destination,
@@ -224,8 +259,9 @@ CFURLRequestRef willSendRequestCallback(CFURLDownloadRef,
 void didReceiveAuthenticationChallengeCallback(CFURLDownloadRef,
                                                CFURLAuthChallengeRef challenge,
                                                const void* clientInfo) {
-  // FIXME: implement.
-  notImplemented();
+  Download* download = downloadFromClientInfo(clientInfo);
+  download->didReceiveAuthenticationChallenge(
+      AuthenticationChallenge(challenge, download->authenticationClient()));
 }
 
 void didReceiveResponseCallback(CFURLDownloadRef,
@@ -291,17 +327,23 @@ void didFailCallback(CFURLDownloadRef,
 void Download::receivedCredential(
     const AuthenticationChallenge& authenticationChallenge,
     const Credential& credential) {
-  notImplemented();
+  ASSERT(authenticationChallenge.authenticationClient());
+  authenticationChallenge.authenticationClient()->receivedCredential(
+      authenticationChallenge, credential);
 }
 
 void Download::receivedRequestToContinueWithoutCredential(
     const AuthenticationChallenge& authenticationChallenge) {
-  notImplemented();
+  ASSERT(authenticationChallenge.authenticationClient());
+  authenticationChallenge.authenticationClient()
+      ->receivedRequestToContinueWithoutCredential(authenticationChallenge);
 }
 
 void Download::receivedCancellation(
     const AuthenticationChallenge& authenticationChallenge) {
-  notImplemented();
+  ASSERT(authenticationChallenge.authenticationClient());
+  authenticationChallenge.authenticationClient()->receivedCancellation(
+      authenticationChallenge);
 }
 
 }  // namespace WebKit
