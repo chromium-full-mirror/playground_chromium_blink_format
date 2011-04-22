@@ -179,7 +179,7 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
       LayerList& renderSurfaceLayerList,
       LayerList& layers);
 
-  void paintContentsRecursive(LayerChromium*);
+  void paintLayerContents(const LayerList&);
   void updateCompositorResourcesRecursive(LayerChromium*);
 
   void drawLayers(const LayerList& renderSurfaceLayerList);
