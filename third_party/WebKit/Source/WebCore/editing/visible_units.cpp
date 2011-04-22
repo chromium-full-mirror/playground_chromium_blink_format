@@ -1165,6 +1165,10 @@ VisiblePosition logicalStartOfLine(const VisiblePosition& c) {
   // Please refer to https://bugs.webkit.org/show_bug.cgi?id=49107 for detail.
   VisiblePosition visPos = logicalStartPositionForLine(c);
 
+  if (Node* editableRoot = highestEditableRoot(c.deepEquivalent())) {
+    if (!editableRoot->contains(visPos.deepEquivalent().containerNode()))
+      return firstPositionInNode(editableRoot);
+  }
   return c.honorEditableBoundaryAtOrBefore(visPos);
 }
 
@@ -1229,6 +1233,10 @@ VisiblePosition logicalEndOfLine(const VisiblePosition& c) {
   if (!inSameLogicalLine(c, visPos))
     visPos = visPos.previous();
 
+  if (Node* editableRoot = highestEditableRoot(c.deepEquivalent())) {
+    if (!editableRoot->contains(visPos.deepEquivalent().containerNode()))
+      return lastPositionInNode(editableRoot);
+  }
   return c.honorEditableBoundaryAtOrAfter(visPos);
 }
 
