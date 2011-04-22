@@ -709,9 +709,8 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
 
 void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator) {
   ASSERT(!m_compileIndex);
-  Vector<BasicBlock> blocks = m_jit.graph().m_blocks;
-  for (m_block = 0; m_block < blocks.size(); ++m_block)
-    compile(checkIterator, blocks[m_block]);
+  for (m_block = 0; m_block < m_jit.graph().m_blocks.size(); ++m_block)
+    compile(checkIterator, *m_jit.graph().m_blocks[m_block]);
   linkBranches();
 }
 }
