@@ -1988,7 +1988,7 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
     return;
   }
 
-#if PLATFORM(MAC) || PLATFORM(WIN)
+#if PLATFORM(MAC) || PLATFORM(WIN) || PLATFORM(QT)
   if (messageID.is<CoreIPC::MessageClassDrawingArea>()) {
     if (m_drawingArea)
       m_drawingArea->didReceiveDrawingAreaMessage(connection, messageID,

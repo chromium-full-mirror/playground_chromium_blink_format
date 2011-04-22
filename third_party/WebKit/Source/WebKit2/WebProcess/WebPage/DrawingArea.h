@@ -54,7 +54,7 @@ class DrawingArea {
                                         const WebPageCreationParameters&);
   virtual ~DrawingArea();
 
-#if PLATFORM(MAC) || PLATFORM(WIN)
+#if PLATFORM(MAC) || PLATFORM(WIN) || PLATFORM(QT)
   void didReceiveDrawingAreaMessage(CoreIPC::Connection*,
                                     CoreIPC::MessageID,
                                     CoreIPC::ArgumentDecoder*);

@@ -1409,7 +1409,7 @@ void WebPageProxy::setResizesToContentsUsingLayoutSize(
 void WebPageProxy::didReceiveMessage(CoreIPC::Connection* connection,
                                      CoreIPC::MessageID messageID,
                                      CoreIPC::ArgumentDecoder* arguments) {
-#if PLATFORM(MAC) || PLATFORM(WIN)
+#if PLATFORM(MAC) || PLATFORM(WIN) || PLATFORM(QT)
   if (messageID.is<CoreIPC::MessageClassDrawingAreaProxy>()) {
     m_drawingArea->didReceiveDrawingAreaProxyMessage(connection, messageID,
                                                      arguments);
