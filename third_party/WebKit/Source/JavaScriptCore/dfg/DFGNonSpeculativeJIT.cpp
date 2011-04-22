@@ -181,7 +181,6 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
   if (checkIterator.hasCheckAtIndex(m_compileIndex))
     trackEntry(m_jit.label());
 
-  checkConsistency();
   NodeType op = node.op;
 
   switch (op) {
@@ -677,8 +676,6 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
 
   if (node.hasResult() && node.mustGenerate())
     use(m_compileIndex);
-
-  checkConsistency();
 }
 
 void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
@@ -704,7 +701,9 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
     m_jit.breakpoint();
 #endif
 
+    checkConsistency();
     compile(checkIterator, node);
+    checkConsistency();
   }
 }
 

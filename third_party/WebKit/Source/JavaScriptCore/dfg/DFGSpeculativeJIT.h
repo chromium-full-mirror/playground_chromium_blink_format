@@ -103,7 +103,7 @@ class SpeculativeJIT : public JITCodeGenerator {
 
  public:
   SpeculativeJIT(JITCompiler& jit)
-      : JITCodeGenerator(jit, true), m_didTerminate(false) {}
+      : JITCodeGenerator(jit, true), m_compileOkay(true) {}
 
   bool compile();
 
@@ -123,8 +123,8 @@ class SpeculativeJIT : public JITCodeGenerator {
   GPRReg fillSpeculateCell(NodeIndex);
 
  private:
-  bool compile(Node&);
-  bool compile(BasicBlock&);
+  void compile(Node&);
+  void compile(BasicBlock&);
 
   bool isDoubleConstantWithInt32Value(NodeIndex nodeIndex, int32_t& out) {
     if (!m_jit.isDoubleConstant(nodeIndex))
@@ -183,7 +183,7 @@ class SpeculativeJIT : public JITCodeGenerator {
     // from the speculative
     // JIT we should probably rewind code generation and only produce the
     // non-speculative path.
-    m_didTerminate = true;
+    m_compileOkay = false;
     speculationCheck(m_jit.jump());
   }
 
@@ -196,8 +196,8 @@ class SpeculativeJIT : public JITCodeGenerator {
   // nodes
   // will make conflicting speculations about the same operand). In such cases
   // this
-  // flag is set, indicating no further code generation should take place.
-  bool m_didTerminate;
+  // flag is cleared, indicating no further code generation should take place.
+  bool m_compileOkay;
   // This vector tracks bail-outs from the speculative path to the
   // non-speculative one.
   SpeculationCheckVector m_speculationChecks;
