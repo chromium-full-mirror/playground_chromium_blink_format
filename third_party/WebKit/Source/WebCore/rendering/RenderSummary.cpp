@@ -21,6 +21,8 @@
 #include "config.h"
 #include "RenderSummary.h"
 
+#if ENABLE(DETAILS)
+
 #include "RenderDetails.h"
 
 namespace WebCore {
@@ -52,3 +54,5 @@ void RenderSummary::styleDidChange(StyleDifference diff,
   setReplaced(isInline());
 }
 }
+
+#endif

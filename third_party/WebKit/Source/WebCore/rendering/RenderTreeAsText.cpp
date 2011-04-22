@@ -395,6 +395,7 @@ void RenderTreeAsText::writeRenderObject(TextStream& ts,
        << " cs=" << c.colSpan() << "]";
   }
 
+#if ENABLE(DETAILS)
   if (o.isDetailsMarker()) {
     ts << ": ";
     switch (toRenderDetailsMarker(&o)->orientation()) {
@@ -412,6 +413,7 @@ void RenderTreeAsText::writeRenderObject(TextStream& ts,
         break;
     }
   }
+#endif
 
   if (o.isListMarker()) {
     String text = toRenderListMarker(&o)->text();

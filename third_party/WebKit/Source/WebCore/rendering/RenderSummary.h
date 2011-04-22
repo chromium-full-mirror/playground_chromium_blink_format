@@ -21,6 +21,8 @@
 #ifndef RenderSummary_h
 #define RenderSummary_h
 
+#if ENABLE(DETAILS)
+
 #include "RenderBlock.h"
 
 namespace WebCore {
@@ -49,5 +51,7 @@ inline RenderSummary* toRenderSummary(RenderObject* object) {
 // This will catch anyone doing an unnecessary cast.
 void toRenderSummary(const RenderSummary*);
 }
+
+#endif
 
 #endif  // RenderSummary_h

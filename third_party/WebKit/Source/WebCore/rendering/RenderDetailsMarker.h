@@ -21,6 +21,8 @@
 #ifndef RenderDetailsMarker_h
 #define RenderDetailsMarker_h
 
+#if ENABLE(DETAILS)
+
 #include "RenderBlock.h"
 
 namespace WebCore {
@@ -60,5 +62,7 @@ inline const RenderDetailsMarker* toRenderDetailsMarker(
 // This will catch anyone doing an unnecessary cast.
 void toRenderDetailsMarker(const RenderDetailsMarker*);
 }
+
+#endif
 
 #endif  // RenderDetailsMarker_h
