@@ -210,6 +210,9 @@ void JSGlobalObject::reset(JSValue prototype) {
   m_emptyObjectStructure.set(
       exec->globalData(), this,
       m_objectPrototype->inheritorID(exec->globalData()));
+  m_nullPrototypeObjectStructure.set(
+      exec->globalData(), this,
+      createEmptyObjectStructure(exec->globalData(), jsNull()));
 
   m_callbackFunctionStructure.set(
       exec->globalData(), this,
@@ -588,6 +591,7 @@ void JSGlobalObject::visitChildren(SlotVisitor& visitor) {
   visitIfNeeded(visitor, &m_callbackObjectStructure);
   visitIfNeeded(visitor, &m_dateStructure);
   visitIfNeeded(visitor, &m_emptyObjectStructure);
+  visitIfNeeded(visitor, &m_nullPrototypeObjectStructure);
   visitIfNeeded(visitor, &m_errorStructure);
   visitIfNeeded(visitor, &m_functionStructure);
   visitIfNeeded(visitor, &m_numberObjectStructure);
