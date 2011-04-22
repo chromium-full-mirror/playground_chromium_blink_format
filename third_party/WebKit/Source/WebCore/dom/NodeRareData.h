@@ -34,6 +34,7 @@
 
 namespace WebCore {
 
+class LabelsNodeList;
 class TreeScope;
 
 struct NodeListsNodeData {
@@ -59,7 +60,7 @@ struct NodeListsNodeData {
       TagNodeListCacheNS;
   TagNodeListCacheNS m_tagNodeListCacheNS;
 
-  RefPtr<DynamicNodeList> m_labelsNodeListCache;
+  LabelsNodeList* m_labelsNodeListCache;
 
   static PassOwnPtr<NodeListsNodeData> create() {
     return new NodeListsNodeData;
