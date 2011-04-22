@@ -37,15 +37,7 @@ inline void writeBarrier(JSGlobalData&, const JSCell*, JSValue) {}
 inline void writeBarrier(JSGlobalData&, const JSCell*, JSCell*) {}
 
 typedef enum {} Unknown;
-class OpaqueJSValue : private JSValue {
- public:
-  JSValue& toJSValue() { return *this; }
-  JSValue* toJSValueRef() { return this; }
-  void fromJSValue(const JSValue& value) {
-    *this = static_cast<const OpaqueJSValue&>(value);
-  }
-};
-typedef OpaqueJSValue* HandleSlot;
+typedef JSValue* HandleSlot;
 
 template <typename T>
 struct JSValueChecker {
