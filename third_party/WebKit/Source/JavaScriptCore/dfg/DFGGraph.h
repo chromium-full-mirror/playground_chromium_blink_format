@@ -40,6 +40,8 @@ namespace DFG {
 
 typedef uint32_t BlockIndex;
 
+typedef Vector<BlockIndex, 2> PredecessorList;
+
 struct BasicBlock {
   BasicBlock(unsigned bytecodeBegin, NodeIndex begin, NodeIndex end)
       : bytecodeBegin(bytecodeBegin), begin(begin), end(end) {}
@@ -51,6 +53,8 @@ struct BasicBlock {
   unsigned bytecodeBegin;
   NodeIndex begin;
   NodeIndex end;
+
+  PredecessorList m_predecessors;
 };
 
 //
@@ -95,6 +99,10 @@ class Graph : public Vector<Node, 64> {
             begin, m_blocks.size(), bytecodeBegin);
     ASSERT(block >= m_blocks.begin() && block < m_blocks.end());
     return static_cast<BlockIndex>(block - begin);
+  }
+
+  BasicBlock& blockForBytecodeOffset(unsigned bytecodeBegin) {
+    return m_blocks[blockIndexForBytecodeOffset(bytecodeBegin)];
   }
 
  private:
