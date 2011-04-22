@@ -48,13 +48,6 @@ using namespace JSC;
 
 namespace WebCore {
 
-class JSCSSRuleOwner : public JSC::WeakHandleOwner {
-  virtual bool isReachableFromOpaqueRoots(JSC::Handle<JSC::Unknown>,
-                                          void* context,
-                                          JSC::MarkStack&);
-  virtual void finalize(JSC::Handle<JSC::Unknown>, void* context);
-};
-
 bool JSCSSRuleOwner::isReachableFromOpaqueRoots(
     JSC::Handle<JSC::Unknown> handle,
     void*,
@@ -63,21 +56,6 @@ bool JSCSSRuleOwner::isReachableFromOpaqueRoots(
   if (!jsCSSRule->hasCustomProperties())
     return false;
   return markStack.containsOpaqueRoot(root(jsCSSRule->impl()));
-}
-
-void JSCSSRuleOwner::finalize(JSC::Handle<JSC::Unknown> handle, void* context) {
-  JSCSSRule* jsCSSRule = static_cast<JSCSSRule*>(handle.get().asCell());
-  DOMWrapperWorld* world = static_cast<DOMWrapperWorld*>(context);
-  uncacheWrapper(world, jsCSSRule->impl(), jsCSSRule);
-}
-
-inline JSC::WeakHandleOwner* wrapperOwner(DOMWrapperWorld*, CSSRule*) {
-  DEFINE_STATIC_LOCAL(JSCSSRuleOwner, jsCSSRuleOwner, ());
-  return &jsCSSRuleOwner;
-}
-
-inline void* wrapperContext(DOMWrapperWorld* world, CSSRule*) {
-  return world;
 }
 
 void JSCSSRule::visitChildren(SlotVisitor& visitor) {
