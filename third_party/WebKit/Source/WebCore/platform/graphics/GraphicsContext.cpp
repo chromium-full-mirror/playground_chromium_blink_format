@@ -75,6 +75,7 @@ GraphicsContext::GraphicsContext(
 }
 
 GraphicsContext::~GraphicsContext() {
+  ASSERT(m_stack.isEmpty());
   platformDestroy();
 }
 

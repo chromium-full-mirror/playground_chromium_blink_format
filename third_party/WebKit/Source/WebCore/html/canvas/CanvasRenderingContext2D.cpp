@@ -149,7 +149,19 @@ CanvasRenderingContext2D::CanvasRenderingContext2D(
 #endif
 }
 
-CanvasRenderingContext2D::~CanvasRenderingContext2D() {}
+CanvasRenderingContext2D::~CanvasRenderingContext2D() {
+#if !ASSERT_DISABLED
+  // Ensure that the state stack in the ImageBuffer's context
+  // is cleared before destruction, to avoid assertions in the
+  // GraphicsContext dtor.
+  if (size_t stackSize = m_stateStack.size()) {
+    if (GraphicsContext* context = drawingContext()) {
+      while (--stackSize)
+        context->restore();
+    }
+  }
+#endif
+}
 
 bool CanvasRenderingContext2D::isAccelerated() const {
 #if USE(IOSURFACE_CANVAS_BACKING_STORE)
