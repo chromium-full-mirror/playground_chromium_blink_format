@@ -113,6 +113,10 @@ double NumberInputType::maximum() const {
                        numeric_limits<float>::max());
 }
 
+bool NumberInputType::isSteppable() const {
+  return true;
+}
+
 bool NumberInputType::stepMismatch(const String& value, double step) const {
   double doubleValue;
   if (!parseToDoubleForNumberType(value, &doubleValue))

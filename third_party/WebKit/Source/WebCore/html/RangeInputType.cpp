@@ -116,6 +116,10 @@ double RangeInputType::maximum() const {
   return max;
 }
 
+bool RangeInputType::isSteppable() const {
+  return true;
+}
+
 bool RangeInputType::stepMismatch(const String&, double) const {
   // stepMismatch doesn't occur for type=range. RenderSlider guarantees the
   // value matches to step on user input, and sanitization takes care
