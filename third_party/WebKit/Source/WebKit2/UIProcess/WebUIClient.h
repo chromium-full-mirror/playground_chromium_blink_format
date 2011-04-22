@@ -137,6 +137,8 @@ class WebUIClient : public APIClient<WKPageUIClient> {
                                        const String& mimeType,
                                        const String& originatingURLString,
                                        WebData*);
+
+  bool shouldInterruptJavaScript(WebPageProxy*);
 };
 
 }  // namespace WebKit

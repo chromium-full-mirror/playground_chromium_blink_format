@@ -724,6 +724,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                            const String&,
                            const String&,
                            String& result);
+  void shouldInterruptJavaScript(bool& result);
   void setStatusText(const String&);
   void mouseDidMoveOverElement(uint32_t modifiers, CoreIPC::ArgumentDecoder*);
   void missingPluginButtonClicked(const String& mimeType,

@@ -402,4 +402,11 @@ void WebUIClient::saveDataToFileInDownloadsFolder(
       toURLRef(originatingURLString.impl()), toAPI(data), m_client.clientInfo);
 }
 
+bool WebUIClient::shouldInterruptJavaScript(WebPageProxy* page) {
+  if (!m_client.shouldInterruptJavaScript)
+    return false;
+
+  return m_client.shouldInterruptJavaScript(toAPI(page), m_client.clientInfo);
+}
+
 }  // namespace WebKit

@@ -417,6 +417,8 @@ typedef void (*WKPageSaveDataToFileInDownloadsFolderCallback)(
     WKURLRef originatingURL,
     WKDataRef data,
     const void* clientInfo);
+typedef bool (*WKPageShouldInterruptJavaScriptCallback)(WKPageRef page,
+                                                        const void* clientInfo);
 
 struct WKPageUIClient {
   int version;
@@ -460,6 +462,7 @@ struct WKPageUIClient {
   WKPageDidCompleteRubberBandForMainFrameCallback
       didCompleteRubberBandForMainFrame;
   WKPageSaveDataToFileInDownloadsFolderCallback saveDataToFileInDownloadsFolder;
+  WKPageShouldInterruptJavaScriptCallback shouldInterruptJavaScript;
 };
 typedef struct WKPageUIClient WKPageUIClient;
 
