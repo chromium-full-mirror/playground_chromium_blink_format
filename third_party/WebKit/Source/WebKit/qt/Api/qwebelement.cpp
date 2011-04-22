@@ -710,7 +710,7 @@ static bool setupScriptContext(WebCore::Element* element,
   if (!state)
     return false;
 
-  thisValue = toJS(state, element);
+  thisValue = toJS(state, deprecatedGlobalObjectForPrototype(state), element);
   if (!thisValue)
     return false;
 
