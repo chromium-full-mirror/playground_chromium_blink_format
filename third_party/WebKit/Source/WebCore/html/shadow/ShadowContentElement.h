@@ -45,7 +45,7 @@ class ShadowContentElement : public HTMLDivElement {
   ShadowContentElement(Document* document)
       : HTMLDivElement(HTMLNames::divTag, document) {}
 
-  static PassRefPtr<ShadowContentElement> create(Document*);
+  virtual bool shouldInclude(Node*) = 0;
 
  private:
   // FIXME: This should be replaced with tag-name checking once <content> is
@@ -54,11 +54,6 @@ class ShadowContentElement : public HTMLDivElement {
   virtual bool isShadowBoundary() const { return true; }
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*) { return 0; }
 };
-
-inline PassRefPtr<ShadowContentElement> ShadowContentElement::create(
-    Document* document) {
-  return adoptRef(new ShadowContentElement(document));
-}
 }
 
 #endif
