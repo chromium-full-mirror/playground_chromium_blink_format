@@ -1339,7 +1339,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   String m_baseTarget;
 
   RefPtr<DocumentType> m_docType;
-  mutable RefPtr<DOMImplementation> m_implementation;
+  OwnPtr<DOMImplementation> m_implementation;
 
   // Track the number of currently loading top-level stylesheets needed for
   // rendering.
