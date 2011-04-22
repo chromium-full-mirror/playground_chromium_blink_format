@@ -65,7 +65,8 @@ JSValue JSXSLTProcessor::transformToFragment(ExecState* exec) {
     WebCore::Node* node = static_cast<JSNode*>(asObject(nodeVal))->impl();
     Document* doc = static_cast<Document*>(
         static_cast<JSDocument*>(asObject(docVal))->impl());
-    return toJS(exec, impl()->transformToFragment(node, doc).get());
+    return toJS(exec, globalObject(),
+                impl()->transformToFragment(node, doc).get());
   }
   // Throw exception?
   return jsUndefined();
@@ -77,7 +78,7 @@ JSValue JSXSLTProcessor::transformToDocument(ExecState* exec) {
     JSNode* node = static_cast<JSNode*>(asObject(nodeVal));
     RefPtr<Document> resultDocument = impl()->transformToDocument(node->impl());
     if (resultDocument)
-      return toJS(exec, resultDocument.get());
+      return toJS(exec, globalObject(), resultDocument.get());
     return jsUndefined();
   }
   // Throw exception?

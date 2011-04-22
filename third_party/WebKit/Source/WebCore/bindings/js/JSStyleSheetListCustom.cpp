@@ -87,7 +87,7 @@ JSValue JSStyleSheetList::nameGetter(ExecState* exec,
   HTMLStyleElement* element =
       thisObj->impl()->getNamedItem(identifierToString(propertyName));
   ASSERT(element);
-  return toJS(exec, element->sheet());
+  return toJS(exec, thisObj->globalObject(), element->sheet());
 }
 
 JSC::JSValue toJS(JSC::ExecState* exec,

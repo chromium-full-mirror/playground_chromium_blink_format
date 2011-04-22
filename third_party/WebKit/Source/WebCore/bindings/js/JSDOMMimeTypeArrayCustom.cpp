@@ -42,7 +42,8 @@ JSValue JSDOMMimeTypeArray::nameGetter(ExecState* exec,
   JSDOMMimeTypeArray* thisObj =
       static_cast<JSDOMMimeTypeArray*>(asObject(slotBase));
   return toJS(
-      exec, thisObj->impl()->namedItem(identifierToAtomicString(propertyName)));
+      exec, thisObj->globalObject(),
+      thisObj->impl()->namedItem(identifierToAtomicString(propertyName)));
 }
 
 }  // namespace WebCore

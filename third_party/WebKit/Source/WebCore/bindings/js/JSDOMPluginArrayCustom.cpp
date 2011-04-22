@@ -42,7 +42,8 @@ JSValue JSDOMPluginArray::nameGetter(ExecState* exec,
   JSDOMPluginArray* thisObj =
       static_cast<JSDOMPluginArray*>(asObject(slotBase));
   return toJS(
-      exec, thisObj->impl()->namedItem(identifierToAtomicString(propertyName)));
+      exec, thisObj->globalObject(),
+      thisObj->impl()->namedItem(identifierToAtomicString(propertyName)));
 }
 
 }  // namespace WebCore

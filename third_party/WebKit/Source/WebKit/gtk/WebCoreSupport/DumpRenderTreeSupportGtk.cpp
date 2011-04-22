@@ -729,7 +729,8 @@ JSValueRef DumpRenderTreeSupportGtk::shadowRoot(JSContextRef context,
   if (!element)
     return JSValueMakeNull(context);
 
-  return toRef(exec, toJS(exec, element->shadowRoot()));
+  return toRef(exec, toJS(exec, deprecatedGlobalObjectForPrototype(exec),
+                          element->shadowRoot()));
 }
 
 JSValueRef DumpRenderTreeSupportGtk::ensureShadowRoot(JSContextRef context,
@@ -740,7 +741,8 @@ JSValueRef DumpRenderTreeSupportGtk::ensureShadowRoot(JSContextRef context,
   if (!element)
     return JSValueMakeNull(context);
 
-  return toRef(exec, toJS(exec, element->ensureShadowRoot()));
+  return toRef(exec, toJS(exec, deprecatedGlobalObjectForPrototype(exec),
+                          element->ensureShadowRoot()));
 }
 
 void DumpRenderTreeSupportGtk::removeShadowRoot(JSContextRef context,
