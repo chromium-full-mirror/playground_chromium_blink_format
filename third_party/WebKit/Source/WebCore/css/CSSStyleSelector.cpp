@@ -61,6 +61,7 @@
 #include "FrameView.h"
 #include "HTMLDocument.h"
 #include "HTMLElement.h"
+#include "HTMLFrameElementBase.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "HTMLTextAreaElement.h"
@@ -3299,6 +3300,9 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
         // child browsing
         // context's Document is in the fullscreen state has the 'full-screen'
         // pseudoclass applied.
+        if (e->isFrameElementBase() &&
+            static_cast<HTMLFrameElementBase*>(e)->containsFullScreenElement())
+          return true;
         if (!e->document()->webkitIsFullScreen())
           return false;
         if (e != e->document()->webkitCurrentFullScreenElement())
