@@ -1541,6 +1541,7 @@ void removeIterator(HashTableConstIterator<Key,
 
 template <typename HashTableType, typename ValueType>
 struct HashTableConstIteratorAdapter {
+  HashTableConstIteratorAdapter() {}
   HashTableConstIteratorAdapter(
       const typename HashTableType::const_iterator& impl)
       : m_impl(impl) {}
@@ -1560,6 +1561,7 @@ struct HashTableConstIteratorAdapter {
 
 template <typename HashTableType, typename ValueType>
 struct HashTableIteratorAdapter {
+  HashTableIteratorAdapter() {}
   HashTableIteratorAdapter(const typename HashTableType::iterator& impl)
       : m_impl(impl) {}
 
