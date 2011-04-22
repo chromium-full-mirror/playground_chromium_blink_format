@@ -582,6 +582,7 @@ class Node : public EventTarget,
   void notifyLocalNodeListsLabelChanged();
   void removeCachedClassNodeList(ClassNodeList*, const String&);
   void removeCachedNameNodeList(NameNodeList*, const String&);
+  void removeCachedTagNodeList(TagNodeList*, const AtomicString&);
   void removeCachedTagNodeList(TagNodeList*, const QualifiedName&);
   void removeCachedLabelsNodeList(DynamicNodeList*);
 
