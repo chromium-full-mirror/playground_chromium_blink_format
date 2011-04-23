@@ -138,6 +138,7 @@ class FrameView : public ScrollView {
   void resetScrollbars();
   void resetScrollbarsAndClearContentsSize();
   void detachCustomScrollbars();
+  virtual ScrollbarOverlayStyle recommendedScrollbarOverlayStyle();
 
   void clear();
 
