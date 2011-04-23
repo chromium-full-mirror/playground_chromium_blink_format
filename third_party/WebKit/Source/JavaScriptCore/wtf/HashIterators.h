@@ -48,6 +48,7 @@ struct HashTableConstIteratorAdapter<HashTableType,
   typedef HashTableConstValuesIterator<HashTableType, KeyType, MappedType>
       Values;
 
+  HashTableConstIteratorAdapter() {}
   HashTableConstIteratorAdapter(
       const typename HashTableType::const_iterator& impl)
       : m_impl(impl) {}
@@ -77,6 +78,7 @@ struct HashTableIteratorAdapter<HashTableType, std::pair<KeyType, MappedType>> {
   typedef HashTableKeysIterator<HashTableType, KeyType, MappedType> Keys;
   typedef HashTableValuesIterator<HashTableType, KeyType, MappedType> Values;
 
+  HashTableIteratorAdapter() {}
   HashTableIteratorAdapter(const typename HashTableType::iterator& impl)
       : m_impl(impl) {}
 
