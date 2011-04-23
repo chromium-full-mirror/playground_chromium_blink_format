@@ -100,7 +100,7 @@ typedef uint32_t ExceptionInfo;
               macro(ConvertThis, NodeResultJS)                                                                                      \
                                                                                                                                     \
       /* Nodes for local variable access. */                                                                                        \
-      macro(GetLocal, NodeResultJS) macro(SetLocal, NodeMustGenerate)                                                               \
+      macro(GetLocal, NodeResultJS) macro(SetLocal, 0) macro(Phi, 0)                                                                \
                                                                                                                                     \
       /* Nodes for bitwise operations. */                                                                                           \
       macro(BitAnd, NodeResultInt32) macro(BitOr, NodeResultInt32)                                                                  \
@@ -337,11 +337,12 @@ struct Node {
     m_virtualRegister = virtualRegister;
   }
 
+  bool shouldGenerate() { return m_refCount && op != Phi; }
+
   unsigned refCount() { return m_refCount; }
 
   // returns true when ref count passes from 0 to 1.
   bool ref() { return !m_refCount++; }
-  bool deref() { return !--m_refCount; }
 
   unsigned adjustedRefCount() {
     return mustGenerate() ? m_refCount - 1 : m_refCount;
