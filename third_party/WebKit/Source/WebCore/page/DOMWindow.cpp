@@ -386,9 +386,7 @@ bool DOMWindow::canShowModalDialogNow(const Frame* frame) {
 }
 
 DOMWindow::DOMWindow(Frame* frame)
-    : m_shouldPrintWhenFinishedLoading(false),
-      m_frame(frame),
-      m_printTimer(this, &DOMWindow::printTimerFired) {}
+    : m_shouldPrintWhenFinishedLoading(false), m_frame(frame) {}
 
 DOMWindow::~DOMWindow() {
   if (m_frame)
@@ -959,11 +957,6 @@ void DOMWindow::print() {
   }
   m_shouldPrintWhenFinishedLoading = false;
   page->chrome()->print(m_frame);
-}
-
-void DOMWindow::printTimerFired(Timer<DOMWindow>* timer) {
-  ASSERT_UNUSED(timer, timer == &m_printTimer);
-  print();
 }
 
 void DOMWindow::stop() {
@@ -1649,9 +1642,7 @@ void DOMWindow::releaseEvents() {
 void DOMWindow::finishedLoading() {
   if (m_shouldPrintWhenFinishedLoading) {
     m_shouldPrintWhenFinishedLoading = false;
-
-    m_printTimer.stop();
-    m_printTimer.startOneShot(0);
+    print();
   }
 }
 
