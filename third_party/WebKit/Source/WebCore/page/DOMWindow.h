@@ -456,6 +456,9 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
 
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
   DOMApplicationCache* applicationCache() const;
+  DOMApplicationCache* optionalApplicationCache() const {
+    return m_applicationCache.get();
+  }
 #endif
 
 #if ENABLE(ORIENTATION_EVENTS)
