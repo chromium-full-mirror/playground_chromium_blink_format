@@ -354,6 +354,12 @@ void LayoutTestController::setAllowFileAccessFromFileURLs(bool enabled) {
                                          enabled);
 }
 
+void LayoutTestController::setFrameFlatteningEnabled(bool enabled) {
+  WKBundleSetFrameFlatteningEnabled(InjectedBundle::shared().bundle(),
+                                    InjectedBundle::shared().pageGroup(),
+                                    enabled);
+}
+
 int LayoutTestController::numberOfPages(double pageWidthInPixels,
                                         double pageHeightInPixels) {
   WKBundleFrameRef mainFrame =

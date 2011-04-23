@@ -100,6 +100,7 @@ class InjectedBundle : public APIObject {
   void overrideAllowUniversalAccessFromFileURLsForTestRunner(WebPageGroupProxy*,
                                                              bool);
   void setAllowFileAccessFromFileURLs(WebPageGroupProxy*, bool);
+  void setFrameFlatteningEnabled(WebPageGroupProxy*, bool);
   int numberOfPages(WebFrame*, double, double);
   int pageNumberForElementById(WebFrame*, const String&, double, double);
   String

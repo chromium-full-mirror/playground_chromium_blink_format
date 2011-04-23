@@ -178,6 +178,12 @@ void WKBundleSetAllowFileAccessFromFileURLs(WKBundleRef bundleRef,
                                                     enabled);
 }
 
+void WKBundleSetFrameFlatteningEnabled(WKBundleRef bundleRef,
+                                       WKBundlePageGroupRef pageGroupRef,
+                                       bool enabled) {
+  toImpl(bundleRef)->setFrameFlatteningEnabled(toImpl(pageGroupRef), enabled);
+}
+
 void WKBundleReportException(JSContextRef context, JSValueRef exception) {
   InjectedBundle::reportException(context, exception);
 }
