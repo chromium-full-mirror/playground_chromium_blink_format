@@ -44,10 +44,9 @@ typedef uint32_t BlockIndex;
 // We track the get so that these may be shared, and we track the set to
 // retrieve the current value, and to reference the final definition.
 struct VariableRecord {
-  VariableRecord() : get(NoNode), set(NoNode) {}
+  VariableRecord() : value(NoNode) {}
 
-  NodeIndex get;
-  NodeIndex set;
+  NodeIndex value;
 };
 
 typedef Vector<BlockIndex, 2> PredecessorList;
