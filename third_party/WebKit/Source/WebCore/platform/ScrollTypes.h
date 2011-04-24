@@ -145,12 +145,6 @@ enum ScrollbarButtonsPlacement {
   ScrollbarButtonsDoubleBoth
 };
 
-enum ScrollbarOverlayStyle {
-  ScrollbarOverlayStyleDefault,
-  ScrollbarOverlayStyleDark,
-  ScrollbarOverlayStyleLight
-};
-
 typedef unsigned ScrollbarControlPartMask;
 }
 
