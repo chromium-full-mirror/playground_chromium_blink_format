@@ -55,12 +55,12 @@ struct BasicBlock {
   BasicBlock(unsigned bytecodeBegin,
              NodeIndex begin,
              unsigned numArguments,
-             unsigned numVariables)
+             unsigned numLocals)
       : bytecodeBegin(bytecodeBegin),
         begin(begin),
         end(NoNode),
         m_arguments(numArguments),
-        m_variables(numVariables) {}
+        m_locals(numLocals) {}
 
   static inline BlockIndex getBytecodeBegin(OwnPtr<BasicBlock>* block) {
     return (*block)->bytecodeBegin;
@@ -72,7 +72,7 @@ struct BasicBlock {
 
   PredecessorList m_predecessors;
   Vector<VariableRecord, 8> m_arguments;
-  Vector<VariableRecord, 8> m_variables;
+  Vector<VariableRecord, 16> m_locals;
 };
 
 //
