@@ -742,13 +742,14 @@ void LayoutTestController::shadowRoot(const CppArgumentList& arguments,
     return;
   }
 
-  WebNode shadowRoot = element.shadowRoot();
-  if (shadowRoot.isNull()) {
+  NPObject* shadowRoot = WebBindings::makeNode(element.shadowRoot());
+  if (!shadowRoot) {
     result->setNull();
     return;
   }
 
-  result->set(WebBindings::makeNode(shadowRoot));
+  result->set(shadowRoot);
+  WebBindings::releaseObject(shadowRoot);
 }
 
 void LayoutTestController::ensureShadowRoot(const CppArgumentList& arguments,
@@ -764,7 +765,14 @@ void LayoutTestController::ensureShadowRoot(const CppArgumentList& arguments,
     return;
   }
 
-  result->set(WebBindings::makeNode(element.ensureShadowRoot()));
+  NPObject* shadowRoot = WebBindings::makeNode(element.ensureShadowRoot());
+  if (!shadowRoot) {
+    result->setNull();
+    return;
+  }
+
+  result->set(shadowRoot);
+  WebBindings::releaseObject(shadowRoot);
 }
 
 void LayoutTestController::removeShadowRoot(const CppArgumentList& arguments,
