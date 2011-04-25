@@ -38,7 +38,7 @@ JSValue toJSNewlyCreated(ExecState* exec,
   if (!section)
     return jsNull();
 
-  return CREATE_DOM_NODE_WRAPPER(exec, globalObject, CDATASection, section);
+  return CREATE_DOM_WRAPPER(exec, globalObject, CDATASection, section);
 }
 
 }  // namespace WebCore
