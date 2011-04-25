@@ -345,8 +345,7 @@ class JSParser {
           m_isFunctionBoundary(false),
           m_isValidStrictMode(true),
           m_loopDepth(0),
-          m_switchDepth(0),
-          m_labels(0) {}
+          m_switchDepth(0) {}
 
     Scope(const Scope& rhs)
         : m_globalData(rhs.m_globalData),
@@ -359,8 +358,7 @@ class JSParser {
           m_isFunctionBoundary(rhs.m_isFunctionBoundary),
           m_isValidStrictMode(rhs.m_isValidStrictMode),
           m_loopDepth(rhs.m_loopDepth),
-          m_switchDepth(rhs.m_switchDepth),
-          m_labels(0) {
+          m_switchDepth(rhs.m_switchDepth) {
       if (rhs.m_labels) {
         m_labels = adoptPtr(new LabelStack);
 

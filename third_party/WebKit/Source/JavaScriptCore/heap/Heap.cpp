@@ -318,7 +318,8 @@ class TypeCounter {
   OwnPtr<TypeCountSet> m_typeCountSet;
 };
 
-inline TypeCounter::TypeCounter() : m_typeCountSet(new TypeCountSet) {}
+inline TypeCounter::TypeCounter()
+    : m_typeCountSet(adoptPtr(new TypeCountSet)) {}
 
 inline const char* TypeCounter::typeName(JSCell* cell) {
   if (cell->isString())
