@@ -97,6 +97,7 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
                                     Frame*,
                                     const KURL&,
                                     String* result);
+
   static PassRefPtr<SharedBuffer> resourceData(Frame*,
                                                const KURL&,
                                                String* textEncodingName);
@@ -126,6 +127,7 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   void loadEventFired();
   void didCommitLoad(DocumentLoader*);
   void frameDetachedFromParent(Frame*);
+  void applyUserAgentOverride(String* userAgent);
 
 #if ENABLE(WEB_SOCKETS)
   void didCreateWebSocket(unsigned long identifier, const KURL& requestURL);
@@ -148,6 +150,7 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
                           const String& url,
                           const bool* const base64Encode,
                           String* content);
+  void setUserAgentOverride(ErrorString*, const String& userAgent);
   void setExtraHeaders(ErrorString*, PassRefPtr<InspectorObject>);
 
  private:
@@ -162,6 +165,7 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   InspectorFrontend::Network* m_frontend;
   OwnPtr<InspectorFrontend::Network> m_mockFrontend;
   OwnPtr<InspectorFrontendProxy> m_inspectorFrontendProxy;
+  String m_userAgentOverride;
 };
 
 }  // namespace WebCore

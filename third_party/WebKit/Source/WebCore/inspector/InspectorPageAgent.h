@@ -61,9 +61,8 @@ class InspectorPageAgent {
   // Page API for InspectorFrontend
   void addScriptToEvaluateOnLoad(ErrorString*, const String& source);
   void removeAllScriptsToEvaluateOnLoad(ErrorString*);
-  void reloadPage(ErrorString*, const bool* const optionalIgnoreCache);
-  void openInInspectedWindow(ErrorString*, const String& url);
-  void setUserAgentOverride(ErrorString*, const String& userAgent);
+  void reload(ErrorString*, const bool* const optionalIgnoreCache);
+  void open(ErrorString*, const String& url, const bool* const inNewWindow);
   void getCookies(ErrorString*,
                   RefPtr<InspectorArray>* cookies,
                   WTF::String* cookiesString);
@@ -91,7 +90,6 @@ class InspectorPageAgent {
   InjectedScriptManager* m_injectedScriptManager;
   InspectorFrontend* m_frontend;
   Vector<String> m_scriptsToEvaluateOnLoad;
-  String m_userAgentOverride;
 };
 
 }  // namespace WebCore

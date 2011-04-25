@@ -455,8 +455,9 @@ void InspectorInstrumentation::didRecalculateStyleImpl(
 void InspectorInstrumentation::applyUserAgentOverrideImpl(
     InspectorAgent* inspectorAgent,
     String* userAgent) {
-  if (InspectorPageAgent* pageAgent = retrievePageAgent(inspectorAgent))
-    pageAgent->applyUserAgentOverride(userAgent);
+  if (InspectorResourceAgent* resourceAgent =
+          retrieveResourceAgent(inspectorAgent))
+    resourceAgent->applyUserAgentOverride(userAgent);
 }
 
 void InspectorInstrumentation::willSendRequestImpl(
