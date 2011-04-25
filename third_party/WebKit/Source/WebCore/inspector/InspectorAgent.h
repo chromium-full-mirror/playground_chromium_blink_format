@@ -70,6 +70,7 @@ class InspectorState;
 class InspectorStorageAgent;
 class InspectorTimelineAgent;
 class InspectorValue;
+class InspectorWorkerAgent;
 class InspectorWorkerResource;
 class InstrumentingAgents;
 class IntRect;
@@ -151,6 +152,9 @@ class InspectorAgent {
   InspectorApplicationCacheAgent* applicationCacheAgent() {
     return m_applicationCacheAgent.get();
   }
+#endif
+#if ENABLE(WORKERS)
+  InspectorWorkerAgent* workerAgent() { return m_workerAgent.get(); }
 #endif
 
   void didClearWindowObjectInWorld(Frame*, DOMWrapperWorld*);
@@ -235,6 +239,7 @@ class InspectorAgent {
 #if ENABLE(WORKERS)
   typedef HashMap<intptr_t, RefPtr<InspectorWorkerResource>> WorkersMap;
   WorkersMap m_workers;
+  OwnPtr<InspectorWorkerAgent> m_workerAgent;
 #endif
   bool m_canIssueEvaluateForTestInFrontend;
 };

@@ -54,6 +54,7 @@
 #include "InspectorState.h"
 #include "InspectorTimelineAgent.h"
 #include "InspectorValues.h"
+#include "InspectorWorkerAgent.h"
 #include "InspectorWorkerResource.h"
 #include "InstrumentingAgents.h"
 #include "Page.h"
@@ -173,6 +174,10 @@ InspectorAgent::InspectorAgent(Page* page,
                                          m_consoleAgent.get(),
                                          page,
                                          m_state.get()))
+#endif
+#if ENABLE(WORKERS)
+      ,
+      m_workerAgent(InspectorWorkerAgent::create(m_instrumentingAgents.get()))
 #endif
       ,
       m_canIssueEvaluateForTestInFrontend(false) {
@@ -294,6 +299,10 @@ void InspectorAgent::setFrontend(InspectorFrontend* inspectorFrontend) {
                                              worker->isSharedWorker());
   }
 #endif
+#if ENABLE(WORKERS)
+  m_workerAgent->setFrontend(m_frontend);
+#endif
+
   // Dispatch pending frontend commands
   issueEvaluateForTestCommands();
 }
@@ -332,6 +341,9 @@ void InspectorAgent::disconnectFrontend() {
   m_domStorageAgent->clearFrontend();
 #endif
   m_pageAgent->clearFrontend();
+#if ENABLE(WORKERS)
+  m_workerAgent->clearFrontend();
+#endif
 }
 
 void InspectorAgent::didCommitLoad() {

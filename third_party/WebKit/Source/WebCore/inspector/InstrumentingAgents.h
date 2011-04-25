@@ -50,6 +50,7 @@ class InspectorProfilerAgent;
 class InspectorResourceAgent;
 class InspectorRuntimeAgent;
 class InspectorTimelineAgent;
+class InspectorWorkerAgent;
 
 class InstrumentingAgents {
   WTF_MAKE_NONCOPYABLE(InstrumentingAgents);
@@ -82,6 +83,10 @@ class InstrumentingAgents {
         m_inspectorDebuggerAgent(0),
         m_inspectorBrowserDebuggerAgent(0),
         m_inspectorProfilerAgent(0)
+#endif
+#if ENABLE(WORKERS)
+        ,
+        m_inspectorWorkerAgent(0)
 #endif
   {
   }
@@ -182,6 +187,14 @@ class InstrumentingAgents {
     m_inspectorProfilerAgent = agent;
   }
 #endif
+#if ENABLE(WORKERS)
+  InspectorWorkerAgent* inspectorWorkerAgent() const {
+    return m_inspectorWorkerAgent;
+  }
+  void setInspectorWorkerAgent(InspectorWorkerAgent* agent) {
+    m_inspectorWorkerAgent = agent;
+  }
+#endif
 
  private:
   InspectorAgent* m_inspectorAgent;
@@ -205,6 +218,9 @@ class InstrumentingAgents {
   InspectorDebuggerAgent* m_inspectorDebuggerAgent;
   InspectorBrowserDebuggerAgent* m_inspectorBrowserDebuggerAgent;
   InspectorProfilerAgent* m_inspectorProfilerAgent;
+#endif
+#if ENABLE(WORKERS)
+  InspectorWorkerAgent* m_inspectorWorkerAgent;
 #endif
 };
 }

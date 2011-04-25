@@ -51,6 +51,7 @@
 #include "InspectorProfilerAgent.h"
 #include "InspectorResourceAgent.h"
 #include "InspectorTimelineAgent.h"
+#include "InspectorWorkerAgent.h"
 #include "InstrumentingAgents.h"
 #include "ScriptArguments.h"
 #include "ScriptCallStack.h"
@@ -908,6 +909,14 @@ void InspectorInstrumentation::didUseDOMStorageImpl(
 #endif
 
 #if ENABLE(WORKERS)
+void InspectorInstrumentation::didStartWorkerContextImpl(
+    InspectorAgent* inspectorAgent,
+    WorkerContextProxy* workerContextProxy) {
+  if (InspectorWorkerAgent* workerAgent =
+          inspectorAgent->instrumentingAgents()->inspectorWorkerAgent())
+    workerAgent->didStartWorkerContext(workerContextProxy);
+}
+
 void InspectorInstrumentation::didCreateWorkerImpl(
     InspectorAgent* inspectorAgent,
     intptr_t id,
