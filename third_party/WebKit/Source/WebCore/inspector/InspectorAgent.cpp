@@ -112,9 +112,9 @@ InspectorAgent::InspectorAgent(Page* page,
     : m_inspectedPage(page),
       m_client(client),
       m_frontend(0),
-      m_instrumentingAgents(new InstrumentingAgents()),
+      m_instrumentingAgents(adoptPtr(new InstrumentingAgents)),
       m_injectedScriptManager(injectedScriptManager),
-      m_state(new InspectorState(client)),
+      m_state(adoptPtr(new InspectorState(client))),
       m_pageAgent(InspectorPageAgent::create(m_instrumentingAgents.get(),
                                              page,
                                              injectedScriptManager)),
@@ -123,8 +123,8 @@ InspectorAgent::InspectorAgent(Page* page,
                                            m_client,
                                            m_state.get(),
                                            injectedScriptManager)),
-      m_cssAgent(
-          new InspectorCSSAgent(m_instrumentingAgents.get(), m_domAgent.get()))
+      m_cssAgent(adoptPtr(
+          new InspectorCSSAgent(m_instrumentingAgents.get(), m_domAgent.get())))
 #if ENABLE(DATABASE)
       ,
       m_databaseAgent(
@@ -142,8 +142,9 @@ InspectorAgent::InspectorAgent(Page* page,
                                          m_state.get()))
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
       ,
-      m_applicationCacheAgent(
-          new InspectorApplicationCacheAgent(m_instrumentingAgents.get(), page))
+      m_applicationCacheAgent(adoptPtr(
+          new InspectorApplicationCacheAgent(m_instrumentingAgents.get(),
+                                             page)))
 #endif
       ,
       m_resourceAgent(
@@ -152,11 +153,12 @@ InspectorAgent::InspectorAgent(Page* page,
                                          m_state.get())),
       m_runtimeAgent(
           adoptPtr(new PageRuntimeAgent(m_injectedScriptManager, page))),
-      m_consoleAgent(new InspectorConsoleAgent(m_instrumentingAgents.get(),
-                                               this,
-                                               m_state.get(),
-                                               injectedScriptManager,
-                                               m_domAgent.get()))
+      m_consoleAgent(
+          adoptPtr(new InspectorConsoleAgent(m_instrumentingAgents.get(),
+                                             this,
+                                             m_state.get(),
+                                             injectedScriptManager,
+                                             m_domAgent.get())))
 #if ENABLE(JAVASCRIPT_DEBUGGER)
       ,
       m_debuggerAgent(PageDebuggerAgent::create(m_instrumentingAgents.get(),
