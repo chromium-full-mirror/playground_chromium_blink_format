@@ -39,14 +39,6 @@ namespace WebCore {
 CanvasRenderingContext::CanvasRenderingContext(HTMLCanvasElement* canvas)
     : m_canvas(canvas) {}
 
-void CanvasRenderingContext::ref() {
-  m_canvas->ref();
-}
-
-void CanvasRenderingContext::deref() {
-  m_canvas->deref();
-}
-
 void CanvasRenderingContext::checkOrigin(const CanvasPattern* pattern) {
   if (canvas()->originClean() && pattern && !pattern->originClean())
     canvas()->setOriginTainted();

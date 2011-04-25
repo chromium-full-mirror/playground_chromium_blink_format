@@ -31,7 +31,8 @@
 
 namespace WebCore {
 
-OESTextureFloat::OESTextureFloat() : WebGLExtension() {}
+OESTextureFloat::OESTextureFloat(WebGLRenderingContext* context)
+    : WebGLExtension(context) {}
 
 OESTextureFloat::~OESTextureFloat() {}
 
@@ -39,8 +40,9 @@ WebGLExtension::ExtensionName OESTextureFloat::getName() const {
   return OESTextureFloatName;
 }
 
-PassRefPtr<OESTextureFloat> OESTextureFloat::create() {
-  return adoptRef(new OESTextureFloat);
+PassOwnPtr<OESTextureFloat> OESTextureFloat::create(
+    WebGLRenderingContext* context) {
+  return adoptPtr(new OESTextureFloat(context));
 }
 
 }  // namespace WebCore

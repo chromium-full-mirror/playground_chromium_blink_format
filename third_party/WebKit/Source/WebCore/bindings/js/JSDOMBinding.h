@@ -28,6 +28,8 @@
 #include "JSDOMWrapper.h"
 #include "DOMWrapperWorld.h"
 #include "Document.h"
+#include "Element.h"
+#include "StyleBase.h"
 #include <heap/Weak.h>
 #include <runtime/Completion.h>
 #include <runtime/Lookup.h>
@@ -41,6 +43,7 @@ class DebuggerCallFrame;
 
 namespace WebCore {
 
+class CSSValue;
 class Document;
 class Frame;
 class JSNode;
@@ -252,6 +255,26 @@ inline JSC::JSValue wrap(JSC::ExecState* exec,
     return wrapper;
   return createWrapper<WrapperClass>(exec, globalObject, domObject);
 }
+
+inline void* root(Node* node) {
+  if (node->inDocument())
+    return node->document();
+
+  while (node->parentNode())
+    node = node->parentNode();
+  return node;
+}
+
+inline void* root(StyleBase* styleBase) {
+  while (styleBase->parent())
+    styleBase = styleBase->parent();
+
+  if (Node* node = styleBase->node())
+    return root(node);
+  return styleBase;
+}
+
+HashMap<CSSValue*, void*>& cssValueRoots();
 
 const JSC::HashTable* getHashTableForGlobalData(
     JSC::JSGlobalData&,

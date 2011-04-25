@@ -39,6 +39,7 @@ class DOMMimeTypeArray : public RefCounted<DOMMimeTypeArray> {
   }
   ~DOMMimeTypeArray();
 
+  Frame* frame() { return m_frame; }
   void disconnectFrame() { m_frame = 0; }
 
   unsigned length() const;

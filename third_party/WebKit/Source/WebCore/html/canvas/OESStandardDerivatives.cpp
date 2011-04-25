@@ -31,7 +31,8 @@
 
 namespace WebCore {
 
-OESStandardDerivatives::OESStandardDerivatives() : WebGLExtension() {}
+OESStandardDerivatives::OESStandardDerivatives(WebGLRenderingContext* context)
+    : WebGLExtension(context) {}
 
 OESStandardDerivatives::~OESStandardDerivatives() {}
 
@@ -39,8 +40,9 @@ WebGLExtension::ExtensionName OESStandardDerivatives::getName() const {
   return OESStandardDerivativesName;
 }
 
-PassRefPtr<OESStandardDerivatives> OESStandardDerivatives::create() {
-  return adoptRef(new OESStandardDerivatives);
+PassOwnPtr<OESStandardDerivatives> OESStandardDerivatives::create(
+    WebGLRenderingContext* context) {
+  return adoptPtr(new OESStandardDerivatives(context));
 }
 
 }  // namespace WebCore
