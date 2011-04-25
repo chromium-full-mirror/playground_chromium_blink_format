@@ -360,11 +360,12 @@ class JS_EXPORTCLASS JSString : public JSCell {
     return Structure::create(
         globalData, proto,
         TypeInfo(StringType, OverridesGetOwnPropertySlot | NeedsThisConversion),
-        AnonymousSlotCount, 0);
+        AnonymousSlotCount, &s_info);
   }
 
  private:
   JSString(VPtrStealingHackType) : JSCell(VPtrStealingHack), m_fiberCount(0) {}
+  static const ClassInfo s_info;
 
   void resolveRope(ExecState*) const;
   void resolveRopeSlowCase(ExecState*, UChar*) const;

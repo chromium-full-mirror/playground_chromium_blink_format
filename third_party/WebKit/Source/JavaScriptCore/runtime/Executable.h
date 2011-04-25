@@ -268,7 +268,7 @@ class EvalExecutable : public ScriptExecutable {
   static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, 0);
+                             AnonymousSlotCount, &s_info);
   }
 
  private:
@@ -314,7 +314,7 @@ class ProgramExecutable : public ScriptExecutable {
   static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, 0);
+                             AnonymousSlotCount, &s_info);
   }
 
  private:
@@ -422,7 +422,7 @@ class FunctionExecutable : public ScriptExecutable {
   static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(CompoundType, StructureFlags),
-                             AnonymousSlotCount, 0);
+                             AnonymousSlotCount, &s_info);
   }
 
  private:

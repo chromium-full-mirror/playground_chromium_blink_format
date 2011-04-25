@@ -57,11 +57,12 @@ class GetterSetter : public JSCell {
                                     JSValue prototype) {
     return Structure::create(globalData, prototype,
                              TypeInfo(GetterSetterType, OverridesVisitChildren),
-                             AnonymousSlotCount, 0);
+                             AnonymousSlotCount, &s_info);
   }
 
  private:
   virtual bool isGetterSetter() const;
+  static const ClassInfo s_info;
 
   WriteBarrier<JSObject> m_getter;
   WriteBarrier<JSObject> m_setter;

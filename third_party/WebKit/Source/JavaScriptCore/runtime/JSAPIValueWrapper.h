@@ -43,7 +43,7 @@ class JSAPIValueWrapper : public JSCell {
         globalData, prototype,
         TypeInfo(CompoundType,
                  OverridesVisitChildren | OverridesGetPropertyNames),
-        AnonymousSlotCount, 0);
+        AnonymousSlotCount, &s_info);
   }
 
  private:
@@ -53,6 +53,7 @@ class JSAPIValueWrapper : public JSCell {
     m_value.set(exec->globalData(), this, value);
     ASSERT(!value.isCell());
   }
+  static const ClassInfo s_info;
 
   WriteBarrier<Unknown> m_value;
 };

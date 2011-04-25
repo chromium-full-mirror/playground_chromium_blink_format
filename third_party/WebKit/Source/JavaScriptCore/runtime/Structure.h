@@ -61,6 +61,7 @@ class Structure : public JSCell {
                            unsigned anonymousSlotCount,
                            const ClassInfo* classInfo) {
     ASSERT(globalData.structureStructure);
+    ASSERT(classInfo);
     return new (&globalData) Structure(globalData, prototype, typeInfo,
                                        anonymousSlotCount, classInfo);
   }
@@ -331,7 +332,7 @@ inline const ClassInfo* JSCell::classInfo() const {
 
 inline Structure* JSCell::createDummyStructure(JSGlobalData& globalData) {
   return Structure::create(globalData, jsNull(), TypeInfo(UnspecifiedType),
-                           AnonymousSlotCount, 0);
+                           AnonymousSlotCount, &s_dummyCellInfo);
 }
 
 inline bool JSValue::needsThisConversion() const {
