@@ -40,7 +40,7 @@ JSValue toJSNewlyCreated(ExecState* exec,
   if (!touch)
     return jsNull();
 
-  return CREATE_DOM_OBJECT_WRAPPER(exec, globalObject, Touch, touch);
+  return CREATE_DOM_WRAPPER(exec, globalObject, Touch, touch);
 }
 
 }  // namespace WebCore
