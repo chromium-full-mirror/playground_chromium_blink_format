@@ -94,7 +94,6 @@ struct CompositingState {
 
 RenderLayerCompositor::RenderLayerCompositor(RenderView* renderView)
     : m_renderView(renderView),
-      m_rootPlatformLayer(0),
       m_updateCompositingLayersTimer(
           this,
           &RenderLayerCompositor::updateCompositingLayersTimerFired),

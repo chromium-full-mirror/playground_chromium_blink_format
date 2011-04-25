@@ -415,11 +415,11 @@ struct ListHashSetTranslator {
 
 template <typename T, size_t inlineCapacity, typename U>
 inline ListHashSet<T, inlineCapacity, U>::ListHashSet()
-    : m_head(0), m_tail(0), m_allocator(new NodeAllocator) {}
+    : m_head(0), m_tail(0), m_allocator(adoptPtr(new NodeAllocator)) {}
 
 template <typename T, size_t inlineCapacity, typename U>
 inline ListHashSet<T, inlineCapacity, U>::ListHashSet(const ListHashSet& other)
-    : m_head(0), m_tail(0), m_allocator(new NodeAllocator) {
+    : m_head(0), m_tail(0), m_allocator(adoptPtr(new NodeAllocator)) {
   const_iterator end = other.end();
   for (const_iterator it = other.begin(); it != end; ++it)
     add(*it);
