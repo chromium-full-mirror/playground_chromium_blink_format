@@ -266,7 +266,7 @@ inline PropertyTable::PropertyTable(JSGlobalData& globalData,
   // Copy the m_deletedOffsets vector.
   Vector<unsigned>* otherDeletedOffsets = other.m_deletedOffsets.get();
   if (otherDeletedOffsets)
-    m_deletedOffsets.set(new Vector<unsigned>(*otherDeletedOffsets));
+    m_deletedOffsets = adoptPtr(new Vector<unsigned>(*otherDeletedOffsets));
 }
 
 inline PropertyTable::PropertyTable(JSGlobalData& globalData,
@@ -292,7 +292,7 @@ inline PropertyTable::PropertyTable(JSGlobalData& globalData,
   // Copy the m_deletedOffsets vector.
   Vector<unsigned>* otherDeletedOffsets = other.m_deletedOffsets.get();
   if (otherDeletedOffsets)
-    m_deletedOffsets.set(new Vector<unsigned>(*otherDeletedOffsets));
+    m_deletedOffsets = adoptPtr(new Vector<unsigned>(*otherDeletedOffsets));
 }
 
 inline PropertyTable::~PropertyTable() {
@@ -432,7 +432,7 @@ inline unsigned PropertyTable::getDeletedOffset() {
 
 inline void PropertyTable::addDeletedOffset(unsigned offset) {
   if (!m_deletedOffsets)
-    m_deletedOffsets.set(new Vector<unsigned>);
+    m_deletedOffsets = adoptPtr(new Vector<unsigned>);
   m_deletedOffsets->append(offset);
 }
 
