@@ -290,6 +290,9 @@ void DrawingAreaProxyImpl::sendUpdateBackingStoreState(
   if (m_isWaitingForDidUpdateBackingStoreState)
     return;
 
+  if (m_webPageProxy->viewSize().isEmpty())
+    return;
+
   m_isWaitingForDidUpdateBackingStoreState =
       respondImmediatelyOrNot == RespondImmediately;
   m_webPageProxy->process()->send(
