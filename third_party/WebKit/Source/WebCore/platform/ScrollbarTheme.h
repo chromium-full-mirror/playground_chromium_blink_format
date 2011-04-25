@@ -104,6 +104,10 @@ class ScrollbarTheme {
                                           const PlatformMouseEvent&) {
     return false;
   }
+  virtual bool shouldDragDocumentInsteadOfThumb(Scrollbar*,
+                                                const PlatformMouseEvent&) {
+    return false;
+  }
   virtual int thumbPosition(Scrollbar*) {
     return 0;
   }  // The position of the thumb relative to the track.

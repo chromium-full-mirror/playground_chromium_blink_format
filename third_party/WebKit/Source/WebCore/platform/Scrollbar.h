@@ -152,7 +152,7 @@ class Scrollbar : public Widget {
   ScrollDirection pressedPartScrollDirection();
   ScrollGranularity pressedPartScrollGranularity();
 
-  void moveThumb(int pos);
+  void moveThumb(int pos, bool draggingDocument = false);
 
   ScrollableArea* m_scrollableArea;
   ScrollbarOrientation m_orientation;
@@ -170,6 +170,8 @@ class Scrollbar : public Widget {
   ScrollbarPart m_hoveredPart;
   ScrollbarPart m_pressedPart;
   int m_pressedPos;
+  bool m_draggingDocument;
+  int m_documentDragPos;
 
   bool m_enabled;
 
