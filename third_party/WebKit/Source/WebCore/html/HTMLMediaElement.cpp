@@ -139,8 +139,7 @@ HTMLMediaElement::HTMLMediaElement(const QualifiedName& tagName,
       m_lastTimeUpdateEventMovieTime(numeric_limits<float>::max()),
       m_loadState(WaitingForSource),
       m_currentSourceNode(0),
-      m_nextChildNodeToConsider(0),
-      m_player(0)
+      m_nextChildNodeToConsider(0)
 #if ENABLE(PLUGIN_PROXY_FOR_VIDEO)
       ,
       m_proxyWidget(0)
