@@ -445,8 +445,8 @@ inline PassOwnPtr<PropertyTable> PropertyTable::copy(JSGlobalData& globalData,
   // can memcpy it,
   // save rehashing all keys.
   if (sizeForCapacity(newCapacity) == m_indexSize)
-    return new PropertyTable(globalData, owner, *this);
-  return new PropertyTable(globalData, owner, newCapacity, *this);
+    return adoptPtr(new PropertyTable(globalData, owner, *this));
+  return adoptPtr(new PropertyTable(globalData, owner, newCapacity, *this));
 }
 
 #ifndef NDEBUG
