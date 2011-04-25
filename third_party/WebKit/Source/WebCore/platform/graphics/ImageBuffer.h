@@ -64,8 +64,8 @@ class ImageBuffer {
       ColorSpace colorSpace = ColorSpaceDeviceRGB,
       RenderingMode renderingMode = Unaccelerated) {
     bool success = false;
-    OwnPtr<ImageBuffer> buf(
-        new ImageBuffer(size, colorSpace, renderingMode, success));
+    OwnPtr<ImageBuffer> buf =
+        adoptPtr(new ImageBuffer(size, colorSpace, renderingMode, success));
     if (success)
       return buf.release();
     return 0;
