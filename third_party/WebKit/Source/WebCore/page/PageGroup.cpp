@@ -267,10 +267,10 @@ void PageGroup::addUserScriptToWorld(DOMWrapperWorld* world,
                                      UserContentInjectedFrames injectedFrames) {
   ASSERT_ARG(world, world);
 
-  OwnPtr<UserScript> userScript(new UserScript(
+  OwnPtr<UserScript> userScript = adoptPtr(new UserScript(
       source, url, whitelist, blacklist, injectionTime, injectedFrames));
   if (!m_userScripts)
-    m_userScripts.set(new UserScriptMap);
+    m_userScripts = adoptPtr(new UserScriptMap);
   UserScriptVector*& scriptsInWorld =
       m_userScripts->add(world, 0).first->second;
   if (!scriptsInWorld)
@@ -289,10 +289,10 @@ void PageGroup::addUserStyleSheetToWorld(
     UserStyleInjectionTime injectionTime) {
   ASSERT_ARG(world, world);
 
-  OwnPtr<UserStyleSheet> userStyleSheet(new UserStyleSheet(
+  OwnPtr<UserStyleSheet> userStyleSheet = adoptPtr(new UserStyleSheet(
       source, url, whitelist, blacklist, injectedFrames, level));
   if (!m_userStyleSheets)
-    m_userStyleSheets.set(new UserStyleSheetMap);
+    m_userStyleSheets = adoptPtr(new UserStyleSheetMap);
   UserStyleSheetVector*& styleSheetsInWorld =
       m_userStyleSheets->add(world, 0).first->second;
   if (!styleSheetsInWorld)
