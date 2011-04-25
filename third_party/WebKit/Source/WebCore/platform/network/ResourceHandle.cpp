@@ -44,12 +44,12 @@ ResourceHandle::ResourceHandle(const ResourceRequest& request,
                                ResourceHandleClient* client,
                                bool defersLoading,
                                bool shouldContentSniff)
-    : d(new ResourceHandleInternal(
+    : d(adoptPtr(new ResourceHandleInternal(
           this,
           request,
           client,
           defersLoading,
-          shouldContentSniff && shouldContentSniffURL(request.url()))) {
+          shouldContentSniff && shouldContentSniffURL(request.url())))) {
   if (!request.url().isValid()) {
     scheduleFailure(InvalidURLFailure);
     return;

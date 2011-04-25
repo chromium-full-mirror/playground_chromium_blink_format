@@ -52,7 +52,7 @@ RuntimeMethod::RuntimeMethod(ExecState* exec,
     // Callers will need to pass in the right global object corresponding to
     // this native object "m".
     : InternalFunction(&exec->globalData(), globalObject, structure, ident),
-      _methodList(new MethodList(m)) {
+      _methodList(adoptPtr(new MethodList(m))) {
   ASSERT(inherits(&s_info));
 }
 
