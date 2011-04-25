@@ -149,8 +149,9 @@ class NullMediaPlayerPrivate : public MediaPlayerPrivateInterface {
   virtual bool hasSingleSecurityOrigin() const { return true; }
 };
 
-static MediaPlayerPrivateInterface* createNullMediaPlayer(MediaPlayer* player) {
-  return new NullMediaPlayerPrivate(player);
+static PassOwnPtr<MediaPlayerPrivateInterface> createNullMediaPlayer(
+    MediaPlayer* player) {
+  return adoptPtr(new NullMediaPlayerPrivate(player));
 }
 
 // engine support
