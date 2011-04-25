@@ -165,7 +165,7 @@ SimpleFontData* CSSFontFaceSource::getFontData(
             m_svgFontFaceElement = fontFaceElement;
           }
 
-          fontData.set(
+          fontData = adoptPtr(
               new SimpleFontData(adoptPtr(new SVGFontData(fontFaceElement)),
                                  fontDescription.computedPixelSize(),
                                  syntheticBold, syntheticItalic));
@@ -178,7 +178,7 @@ SimpleFontData* CSSFontFaceSource::getFontData(
         if (!m_font->ensureCustomFontData())
           return 0;
 
-        fontData.set(new SimpleFontData(
+        fontData = adoptPtr(new SimpleFontData(
             m_font->platformDataFromCustomData(
                 fontDescription.computedPixelSize(), syntheticBold,
                 syntheticItalic, fontDescription.orientation(),
@@ -191,7 +191,7 @@ SimpleFontData* CSSFontFaceSource::getFontData(
 #if ENABLE(SVG_FONTS)
       // In-Document SVG Fonts
       if (m_svgFontFaceElement)
-        fontData.set(new SimpleFontData(
+        fontData = adoptPtr(new SimpleFontData(
             adoptPtr(new SVGFontData(m_svgFontFaceElement.get())),
             fontDescription.computedPixelSize(), syntheticBold,
             syntheticItalic));
@@ -209,7 +209,8 @@ SimpleFontData* CSSFontFaceSource::getFontData(
     if (!tempData)
       tempData = fontCache()->getLastResortFallbackFont(fontDescription);
 
-    fontData.set(new SimpleFontData(tempData->platformData(), true, true));
+    fontData =
+        adoptPtr(new SimpleFontData(tempData->platformData(), true, true));
   }
 
   SimpleFontData* fontDataRawPtr = fontData.leakPtr();
