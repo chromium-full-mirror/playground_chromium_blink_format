@@ -124,7 +124,7 @@ class NodeRareData {
   EventTargetData* eventTargetData() { return m_eventTargetData.get(); }
   EventTargetData* ensureEventTargetData() {
     if (!m_eventTargetData)
-      m_eventTargetData.set(new EventTargetData);
+      m_eventTargetData = adoptPtr(new EventTargetData);
     return m_eventTargetData.get();
   }
 
