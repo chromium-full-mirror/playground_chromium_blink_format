@@ -162,7 +162,7 @@ bool RenderSVGResourceFilter::applyResource(RenderObject* object,
         object);  // Oops, have to rebuild, go through normal code path
   }
 
-  OwnPtr<FilterData> filterData(new FilterData);
+  OwnPtr<FilterData> filterData(adoptPtr(new FilterData));
   FloatRect targetBoundingBox = object->objectBoundingBox();
 
   SVGFilterElement* filterElement = static_cast<SVGFilterElement*>(node());

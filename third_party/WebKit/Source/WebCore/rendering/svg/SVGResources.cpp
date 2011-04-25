@@ -35,11 +35,7 @@
 
 namespace WebCore {
 
-SVGResources::SVGResources()
-    : m_clipperFilterMaskerData(0),
-      m_markerData(0),
-      m_fillStrokeData(0),
-      m_linkedResource(0) {}
+SVGResources::SVGResources() : m_linkedResource(0) {}
 
 static HashSet<AtomicStringImpl*>& clipperFilterMaskerTags() {
   DEFINE_STATIC_LOCAL(HashSet<AtomicStringImpl*>, s_tagList, ());

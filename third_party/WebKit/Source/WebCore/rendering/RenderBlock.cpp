@@ -133,12 +133,7 @@ RenderBlock::MarginInfo::MarginInfo(RenderBlock* block,
 // -------------------------------------------------------------------------------------------------------
 
 RenderBlock::RenderBlock(Node* node)
-    : RenderBox(node),
-      m_floatingObjects(0),
-      m_positionedObjects(0),
-      m_rareData(0),
-      m_lineHeight(-1),
-      m_beingDestroyed(false) {
+    : RenderBox(node), m_lineHeight(-1), m_beingDestroyed(false) {
   setChildrenInline(true);
 }
 
@@ -1247,7 +1242,8 @@ void RenderBlock::finishDelayUpdateScrollInfo() {
   if (gDelayUpdateScrollInfo == 0) {
     ASSERT(gDelayedUpdateScrollInfoSet);
 
-    OwnPtr<DelayedUpdateScrollInfoSet> infoSet(gDelayedUpdateScrollInfoSet);
+    OwnPtr<DelayedUpdateScrollInfoSet> infoSet(
+        adoptPtr(gDelayedUpdateScrollInfoSet));
     gDelayedUpdateScrollInfoSet = 0;
 
     for (DelayedUpdateScrollInfoSet::iterator it = infoSet->begin();
