@@ -57,6 +57,7 @@ class GraphicsContext;
 class InspectorClient;
 class InspectorDOMAgent;
 class InspectorFrontend;
+class InspectorPageAgent;
 class HitTestResult;
 class MatchJob;
 class HTMLElement;
@@ -64,7 +65,6 @@ class InspectorState;
 class InstrumentingAgents;
 class NameNodeMap;
 class Node;
-class Page;
 class RevalidateStyleAttributeTask;
 class ScriptValue;
 
@@ -96,12 +96,12 @@ class InspectorDOMAgent {
 
   static PassOwnPtr<InspectorDOMAgent> create(
       InstrumentingAgents* instrumentingAgents,
-      Page* page,
+      InspectorPageAgent* pageAgent,
       InspectorClient* client,
       InspectorState* inspectorState,
       InjectedScriptManager* injectedScriptManager) {
-    return adoptPtr(new InspectorDOMAgent(instrumentingAgents, page, client,
-                                          inspectorState,
+    return adoptPtr(new InspectorDOMAgent(instrumentingAgents, pageAgent,
+                                          client, inspectorState,
                                           injectedScriptManager));
   }
 
@@ -198,7 +198,7 @@ class InspectorDOMAgent {
 
  private:
   InspectorDOMAgent(InstrumentingAgents*,
-                    Page*,
+                    InspectorPageAgent*,
                     InspectorClient*,
                     InspectorState*,
                     InjectedScriptManager*);
@@ -245,7 +245,7 @@ class InspectorDOMAgent {
   void discardBindings();
 
   InstrumentingAgents* m_instrumentingAgents;
-  Page* m_inspectedPage;
+  InspectorPageAgent* m_pageAgent;
   InspectorClient* m_client;
   InspectorState* m_inspectorState;
   InjectedScriptManager* m_injectedScriptManager;
