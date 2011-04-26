@@ -31,18 +31,31 @@
 
 #include "AudioArray.h"
 
-#if OS(DARWIN)
+#if OS(DARWIN) && !USE(WEBAUDIO_FFMPEG)
+#define USE_ACCELERATE_FFT 1
+#else
+#define USE_ACCELERATE_FFT 0
+#endif
+
+#if USE_ACCELERATE_FFT
 #include <Accelerate/Accelerate.h>
 #endif
 
-#if !OS(DARWIN)
+#if !USE_ACCELERATE_FFT
+
 #if USE(WEBAUDIO_MKL)
 #include "mkl_dfti.h"
 #endif  // USE(WEBAUDIO_MKL)
+
 #if USE(WEBAUDIO_FFTW)
 #include "fftw3.h"
 #endif  // USE(WEBAUDIO_FFTW)
-#endif
+
+#if USE(WEBAUDIO_FFMPEG)
+struct RDFTContext;
+#endif  // USE(WEBAUDIO_FFMPEG)
+
+#endif  // !USE_ACCELERATE_FFT
 
 #include <wtf/PassOwnPtr.h>
 #include <wtf/Platform.h>
@@ -101,7 +114,7 @@ class FFTFrame {
                                       const FFTFrame& frame2,
                                       double x);
 
-#if OS(DARWIN)
+#if USE_ACCELERATE_FFT
   DSPSplitComplex& dspSplitComplex() { return m_frame; }
   DSPSplitComplex dspSplitComplex() const { return m_frame; }
 
@@ -114,7 +127,8 @@ class FFTFrame {
   DSPSplitComplex m_frame;
   AudioFloatArray m_realData;
   AudioFloatArray m_imagData;
-#else  // !OS(DARWIN)
+#else  // !USE_ACCELERATE_FFT
+
 #if USE(WEBAUDIO_MKL)
   // Interleaves the planar real and imaginary data and returns a
   // pointer to the resulting storage which can be used for in-place
@@ -132,6 +146,19 @@ class FFTFrame {
   AudioFloatArray m_realData;
   AudioFloatArray m_imagData;
 #endif  // USE(WEBAUDIO_MKL)
+
+#if USE(WEBAUDIO_FFMPEG)
+  static RDFTContext* contextForSize(unsigned fftSize, int trans);
+
+  RDFTContext* m_forwardContext;
+  RDFTContext* m_inverseContext;
+
+  float* getUpToDateComplexData();
+  AudioFloatArray m_complexData;
+  AudioFloatArray m_realData;
+  AudioFloatArray m_imagData;
+#endif  // USE(WEBAUDIO_FFMPEG)
+
 #if USE(WEBAUDIO_FFTW)
   fftwf_plan m_forwardPlan;
   fftwf_plan m_backwardPlan;
@@ -158,7 +185,8 @@ class FFTFrame {
                                     float*,
                                     float*);
 #endif  // USE(WEBAUDIO_FFTW)
-#endif  // !OS(DARWIN)
+
+#endif  // !USE_ACCELERATE_FFT
 };
 
 }  // namespace WebCore
