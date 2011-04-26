@@ -134,7 +134,8 @@ InspectorAgent::InspectorAgent(Page* page,
 #if ENABLE(DOM_STORAGE)
       ,
       m_domStorageAgent(
-          InspectorDOMStorageAgent::create(m_instrumentingAgents.get()))
+          InspectorDOMStorageAgent::create(m_instrumentingAgents.get(),
+                                           m_state.get()))
 #endif
       ,
       m_timelineAgent(
@@ -245,6 +246,10 @@ void InspectorAgent::restoreInspectorStateFromCookie(
 
 #if ENABLE(DATABASE)
   m_databaseAgent->restore();
+#endif
+
+#if ENABLE(DOM_STORAGE)
+  m_domStorageAgent->restore();
 #endif
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
