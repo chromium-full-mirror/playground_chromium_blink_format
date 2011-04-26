@@ -1078,9 +1078,6 @@ void ReplaceSelectionCommand::doApply() {
       insertionPos = positionInParentBeforeNode(startBlock);
   }
 
-  // Paste into run of tabs splits the tab span.
-  insertionPos = positionOutsideTabSpan(insertionPos);
-
   // Paste at start or end of link goes outside of link.
   insertionPos = positionAvoidingSpecialElementBoundary(insertionPos);
 
@@ -1099,6 +1096,9 @@ void ReplaceSelectionCommand::doApply() {
   // the same visible location, but
   // outside of preceding tags.
   insertionPos = positionAvoidingPrecedingNodes(insertionPos);
+
+  // Paste into run of tabs splits the tab span.
+  insertionPos = positionOutsideTabSpan(insertionPos);
 
   // If we are not trying to match the destination style we prefer a position
   // that is outside inline elements that provide style.
