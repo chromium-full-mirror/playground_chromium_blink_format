@@ -270,7 +270,7 @@ class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
                    const String& targetOrigin,
                    DOMWindow* source,
                    ExceptionCode&);
-  void postMessageTimerFired(PostMessageTimer*);
+  void postMessageTimerFired(PassOwnPtr<PostMessageTimer>);
 
   void scrollBy(int x, int y) const;
   void scrollTo(int x, int y) const;

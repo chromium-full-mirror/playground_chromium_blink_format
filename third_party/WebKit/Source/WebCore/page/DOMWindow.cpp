@@ -142,7 +142,10 @@ class PostMessageTimer : public TimerBase {
   SecurityOrigin* targetOrigin() const { return m_targetOrigin.get(); }
 
  private:
-  virtual void fired() { m_window->postMessageTimerFired(this); }
+  virtual void fired() {
+    m_window->postMessageTimerFired(adoptPtr(this));
+    // This object is deleted now.
+  }
 
   RefPtr<DOMWindow> m_window;
   RefPtr<SerializedScriptValue> m_message;
@@ -839,7 +842,7 @@ void DOMWindow::postMessage(PassRefPtr<SerializedScriptValue> message,
   timer->startOneShot(0);
 }
 
-void DOMWindow::postMessageTimerFired(PostMessageTimer* t) {
+void DOMWindow::postMessageTimerFired(PassOwnPtr<PostMessageTimer> t) {
   OwnPtr<PostMessageTimer> timer(t);
 
   if (!document())
