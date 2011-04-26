@@ -86,7 +86,7 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   }
   void setEditCommand(const std::string& name, const std::string& value);
   void clearEditCommand();
-  void setPendingExtraData(TestShellExtraData*);
+  void setPendingExtraData(PassOwnPtr<TestShellExtraData>);
 
   void paintRect(const WebKit::WebRect&);
   void updatePaintRect(const WebKit::WebRect&);

@@ -71,7 +71,7 @@ class CppVariantPropertyCallback : public CppBoundClass::PropertyCallback {
 
 class GetterPropertyCallback : public CppBoundClass::PropertyCallback {
  public:
-  GetterPropertyCallback(CppBoundClass::GetterCallback* callback)
+  GetterPropertyCallback(PassOwnPtr<CppBoundClass::GetterCallback> callback)
       : m_callback(callback) {}
 
   virtual bool getValue(CppVariant* value) {
@@ -283,7 +283,7 @@ void CppBoundClass::bindCallback(const string& name, Callback* callback) {
 }
 
 void CppBoundClass::bindGetterCallback(const string& name,
-                                       GetterCallback* callback) {
+                                       PassOwnPtr<GetterCallback> callback) {
   PropertyCallback* propertyCallback =
       callback ? new GetterPropertyCallback(callback) : 0;
   bindProperty(name, propertyCallback);
