@@ -973,7 +973,7 @@ void QDeclarativeWebView::setContentsScale(qreal scale) {
   emit contentsScaleChanged();
 }
 
-#if QT_VERSION >= 0x040703
+#if QT_VERSION >= 0x040704
 /*!
     \qmlproperty color WebView::backgroundColor
     \since QtWebKit 1.1
