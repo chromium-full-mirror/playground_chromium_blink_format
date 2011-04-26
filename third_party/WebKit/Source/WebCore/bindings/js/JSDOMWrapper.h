@@ -35,7 +35,7 @@ class JSDOMWrapper : public JSC::JSObjectWithGlobalObject {
  public:
   JSDOMGlobalObject* globalObject() const {
     return static_cast<JSDOMGlobalObject*>(
-        JSC::JSObjectWithGlobalObjects::globalObject());
+        JSC::JSObjectWithGlobalObject::globalObject());
   }
 
   ScriptExecutionContext* scriptExecutionContext() const {
