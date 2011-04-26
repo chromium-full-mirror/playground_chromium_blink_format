@@ -53,9 +53,7 @@ static inline const AtomicString& eventTypeForKeyboardEventType(
 }
 
 KeyboardEvent::KeyboardEvent()
-    : m_keyEvent(0),
-      m_keyLocation(DOM_KEY_LOCATION_STANDARD),
-      m_altGraphKey(false) {}
+    : m_keyLocation(DOM_KEY_LOCATION_STANDARD), m_altGraphKey(false) {}
 
 KeyboardEvent::KeyboardEvent(const PlatformKeyboardEvent& key,
                              AbstractView* view)
@@ -68,7 +66,7 @@ KeyboardEvent::KeyboardEvent(const PlatformKeyboardEvent& key,
                           key.altKey(),
                           key.shiftKey(),
                           key.metaKey()),
-      m_keyEvent(new PlatformKeyboardEvent(key)),
+      m_keyEvent(adoptPtr(new PlatformKeyboardEvent(key))),
       m_keyIdentifier(key.keyIdentifier()),
       m_keyLocation(key.isKeypad()
                         ? DOM_KEY_LOCATION_NUMPAD
@@ -97,7 +95,6 @@ KeyboardEvent::KeyboardEvent(const AtomicString& eventType,
                           altKey,
                           shiftKey,
                           metaKey),
-      m_keyEvent(0),
       m_keyIdentifier(keyIdentifier),
       m_keyLocation(keyLocation),
       m_altGraphKey(altGraphKey) {}
