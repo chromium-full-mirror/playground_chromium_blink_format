@@ -31,6 +31,8 @@
 #ifndef PlatformGestureRecognizer_h
 #define PlatformGestureRecognizer_h
 
+#include <wtf/PassOwnPtr.h>
+
 namespace WebCore {
 
 class EventHandler;
@@ -46,6 +48,7 @@ class PlatformGestureRecognizer {
   PlatformGestureRecognizer();
 
  public:
+  static PassOwnPtr<PlatformGestureRecognizer> create();
   virtual ~PlatformGestureRecognizer();
 
   // Invoked for each touch event that could contribute to the current gesture.
@@ -58,9 +61,6 @@ class PlatformGestureRecognizer {
   virtual bool processTouchEventForGesture(const PlatformTouchEvent&,
                                            EventHandler*,
                                            bool handled) = 0;
-
-  // Factory method for GestureManagers.
-  static PlatformGestureRecognizer* create();
 };
 
 }  // namespace WebCore
