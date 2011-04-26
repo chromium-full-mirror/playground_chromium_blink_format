@@ -502,15 +502,6 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                        propertyValue(CSSPropertyBackgroundRepeatY)));
 
   setPropertyValue(
-      CSSPropertyWebkitMaskSize,
-      new ApplyPropertyFillLayer<FillSize>(
-          CSSPropertyWebkitMaskSize, MaskFillLayer,
-          &RenderStyle::accessMaskLayers, &RenderStyle::maskLayers,
-          &FillLayer::isSizeSet, &FillLayer::size, &FillLayer::setSize,
-          &FillLayer::clearSize, &FillLayer::initialFillSize,
-          &CSSStyleSelector::mapFillSize));
-
-  setPropertyValue(
       CSSPropertyBackgroundColor,
       new ApplyPropertyColorBase(&RenderStyle::backgroundColor, 0,
                                  &RenderStyle::setBackgroundColor));
