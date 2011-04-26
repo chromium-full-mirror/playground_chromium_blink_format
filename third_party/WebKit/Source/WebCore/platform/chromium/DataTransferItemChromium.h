@@ -54,9 +54,6 @@ class DataTransferItemChromium : public DataTransferItem {
       const String& data,
       const String& type);
 
-  virtual String kind() const;
-  virtual String type() const;
-
   virtual void getAsString(PassRefPtr<StringCallback>);
   virtual PassRefPtr<Blob> getAsFile();
 
@@ -73,11 +70,8 @@ class DataTransferItemChromium : public DataTransferItem {
                            const String& type,
                            const String& data);
 
-  const RefPtr<Clipboard> m_owner;
   ScriptExecutionContext* m_context;
   const DataSource m_source;
-  const String m_kind;
-  const String m_type;
   const String m_data;
 };
 
