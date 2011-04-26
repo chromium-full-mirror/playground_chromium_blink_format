@@ -55,14 +55,14 @@ class ScopeTracer {
  private:
   const char* m_name;
   void* m_id;
-  OwnPtr<char*> m_extra;
+  OwnArrayPtr<char> m_extra;
 };
 
 inline ScopeTracer::ScopeTracer(const char* name, void* id, const char* extra)
     : m_name(name), m_id(id) {
   PlatformBridge::traceEventBegin(name, id, extra);
   if (extra)
-    m_extra = adoptPtr(strdup(extra));
+    m_extra = adoptArrayPtr(strdup(extra));
 }
 
 inline ScopeTracer::~ScopeTracer() {
