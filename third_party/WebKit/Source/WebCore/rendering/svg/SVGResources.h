@@ -141,7 +141,7 @@ class SVGResources {
     }
 
     static PassOwnPtr<ClipperFilterMaskerData> create() {
-      return new ClipperFilterMaskerData;
+      return adoptPtr(new ClipperFilterMaskerData);
     }
 
     RenderSVGResourceClipper* clipper;
@@ -156,7 +156,7 @@ class SVGResources {
   struct MarkerData {
     MarkerData() : markerStart(0), markerMid(0), markerEnd(0) {}
 
-    static PassOwnPtr<MarkerData> create() { return new MarkerData; }
+    static PassOwnPtr<MarkerData> create() { return adoptPtr(new MarkerData); }
 
     RenderSVGResourceMarker* markerStart;
     RenderSVGResourceMarker* markerMid;
@@ -171,7 +171,9 @@ class SVGResources {
   struct FillStrokeData {
     FillStrokeData() : fill(0), stroke(0) {}
 
-    static PassOwnPtr<FillStrokeData> create() { return new FillStrokeData; }
+    static PassOwnPtr<FillStrokeData> create() {
+      return adoptPtr(new FillStrokeData);
+    }
 
     RenderSVGResourceContainer* fill;
     RenderSVGResourceContainer* stroke;

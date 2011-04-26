@@ -107,36 +107,36 @@ void WorkerInspectorController::connectFrontend(
     InspectorFrontendChannel* channel) {
   ASSERT(!m_frontend);
   m_state->unmute();
-  m_frontend = new InspectorFrontend(channel);
-  m_backendDispatcher =
-      new InspectorBackendDispatcher(channel,
+  m_frontend = adoptPtr(new InspectorFrontend(channel));
+  m_backendDispatcher = adoptPtr(new InspectorBackendDispatcher(
+      channel,
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
-                                     0,  // InspectorApplicationCacheAgent
+      0,  // InspectorApplicationCacheAgent
 #endif
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-                                     0,  // InspectorBrowserDebuggerAgent
+      0,  // InspectorBrowserDebuggerAgent
 #endif
-                                     0,  // InspectorCSSAgent
-                                     0,  // InspectorConsoleAgent
-                                     0,  // InspectorDOMAgent
+      0,  // InspectorCSSAgent
+      0,  // InspectorConsoleAgent
+      0,  // InspectorDOMAgent
 #if ENABLE(DOM_STORAGE)
-                                     0,  // InspectorDOMStorageAgent
+      0,  // InspectorDOMStorageAgent
 #endif
 #if ENABLE(DATABASE)
-                                     0,  // InspectorDatabaseAgent
+      0,  // InspectorDatabaseAgent
 #endif
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-                                     m_debuggerAgent.get(),
+      m_debuggerAgent.get(),
 #endif
-                                     0,  // InspectorResourceAgent
-                                     0,  // InspectorPageAgent
+      0,  // InspectorResourceAgent
+      0,  // InspectorPageAgent
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-                                     0,  // InspectorProfilerAgent
+      0,  // InspectorProfilerAgent
 #endif
-                                     m_runtimeAgent.get(),
-                                     0,  // InspectorTimelineAgent
-                                     0   // InspectorWorkerAgent
-                                     );
+      m_runtimeAgent.get(),
+      0,  // InspectorTimelineAgent
+      0   // InspectorWorkerAgent
+      ));
 
   m_injectedScriptManager->injectedScriptHost()->setFrontend(m_frontend.get());
 #if ENABLE(JAVASCRIPT_DEBUGGER)

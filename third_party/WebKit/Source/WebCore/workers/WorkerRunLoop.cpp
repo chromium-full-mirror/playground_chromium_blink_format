@@ -182,7 +182,7 @@ void WorkerRunLoop::postTaskForMode(
 PassOwnPtr<WorkerRunLoop::Task> WorkerRunLoop::Task::create(
     PassOwnPtr<ScriptExecutionContext::Task> task,
     const String& mode) {
-  return new Task(task, mode);
+  return adoptPtr(new Task(task, mode));
 }
 
 void WorkerRunLoop::Task::performTask(ScriptExecutionContext* context) {

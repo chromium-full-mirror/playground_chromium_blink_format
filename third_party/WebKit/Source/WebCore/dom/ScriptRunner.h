@@ -29,6 +29,7 @@
 #include "CachedResourceHandle.h"
 #include "Timer.h"
 #include <wtf/Noncopyable.h>
+#include <wtf/PassOwnPtr.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/Vector.h>
 
@@ -45,7 +46,7 @@ class ScriptRunner {
 
  public:
   static PassOwnPtr<ScriptRunner> create(Document* document) {
-    return new ScriptRunner(document);
+    return adoptPtr(new ScriptRunner(document));
   }
   ~ScriptRunner();
 

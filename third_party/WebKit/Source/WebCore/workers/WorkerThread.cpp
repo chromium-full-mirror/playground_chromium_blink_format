@@ -67,7 +67,8 @@ struct WorkerThreadStartupData {
   static PassOwnPtr<WorkerThreadStartupData> create(const KURL& scriptURL,
                                                     const String& userAgent,
                                                     const String& sourceCode) {
-    return new WorkerThreadStartupData(scriptURL, userAgent, sourceCode);
+    return adoptPtr(
+        new WorkerThreadStartupData(scriptURL, userAgent, sourceCode));
   }
 
   KURL m_scriptURL;
@@ -180,7 +181,7 @@ void WorkerThread::runEventLoop() {
 class WorkerThreadShutdownFinishTask : public ScriptExecutionContext::Task {
  public:
   static PassOwnPtr<WorkerThreadShutdownFinishTask> create() {
-    return new WorkerThreadShutdownFinishTask();
+    return adoptPtr(new WorkerThreadShutdownFinishTask());
   }
 
   virtual void performTask(ScriptExecutionContext* context) {
@@ -198,7 +199,7 @@ class WorkerThreadShutdownFinishTask : public ScriptExecutionContext::Task {
 class WorkerThreadShutdownStartTask : public ScriptExecutionContext::Task {
  public:
   static PassOwnPtr<WorkerThreadShutdownStartTask> create() {
-    return new WorkerThreadShutdownStartTask();
+    return adoptPtr(new WorkerThreadShutdownStartTask());
   }
 
   virtual void performTask(ScriptExecutionContext* context) {
