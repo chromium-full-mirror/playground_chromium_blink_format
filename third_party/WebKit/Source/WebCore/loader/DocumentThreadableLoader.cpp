@@ -390,7 +390,7 @@ void DocumentThreadableLoader::preflightFailure(
     const String& url,
     const String& errorDescription) {
   m_actualRequest =
-      0;  // Prevent didFinishLoading() from bypassing access check.
+      nullptr;  // Prevent didFinishLoading() from bypassing access check.
   m_client->didFail(
       ResourceError(errorDomainWebKitInternal, 0, url, errorDescription));
 }
