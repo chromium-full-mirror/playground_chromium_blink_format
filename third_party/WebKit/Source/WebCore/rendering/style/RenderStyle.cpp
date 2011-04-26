@@ -802,28 +802,29 @@ void RenderStyle::setPageScaleTransform(float scale) {
   setTransformOriginY(Length(0, Fixed));
 }
 
-void RenderStyle::setTextShadow(PassOwnPtr<ShadowData> shadowData, bool add) {
-  ASSERT(!shadowData ||
-         (!shadowData->spread() && shadowData->style() == Normal));
+void RenderStyle::setTextShadow(ShadowData* val, bool add) {
+  ASSERT(!val || (!val->spread() && val->style() == Normal));
 
   StyleRareInheritedData* rareData = rareInheritedData.access();
   if (!add) {
-    rareData->textShadow = shadowData;
+    delete rareData->textShadow;
+    rareData->textShadow = val;
     return;
   }
 
-  rareData->textShadow = shadowData;
+  val->setNext(rareData->textShadow);
+  rareData->textShadow = val;
 }
 
-void RenderStyle::setBoxShadow(PassOwnPtr<ShadowData> shadowData, bool add) {
+void RenderStyle::setBoxShadow(ShadowData* shadowData, bool add) {
   StyleRareNonInheritedData* rareData = rareNonInheritedData.access();
   if (!add) {
-    rareData->m_boxShadow = shadowData;
+    rareData->m_boxShadow.set(shadowData);
     return;
   }
 
   shadowData->setNext(rareData->m_boxShadow.leakPtr());
-  rareData->m_boxShadow = shadowData;
+  rareData->m_boxShadow.set(shadowData);
 }
 
 static RoundedIntRect::Radii calcRadiiFor(const BorderData& border,

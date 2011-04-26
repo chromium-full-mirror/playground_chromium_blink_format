@@ -5733,8 +5733,8 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
                   : 0);
         return m_style->setBoxShadow(
             m_parentStyle->boxShadow()
-                ? adoptPtr(new ShadowData(*m_parentStyle->boxShadow()))
-                : PassOwnPtr<ShadowData>());
+                ? new ShadowData(*m_parentStyle->boxShadow())
+                : 0);
       }
       if (isInitial || primitiveValue)  // initial | none
         return id == CSSPropertyTextShadow ? m_style->setTextShadow(0)

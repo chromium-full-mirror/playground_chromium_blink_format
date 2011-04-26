@@ -390,8 +390,7 @@ class PropertyWrapperShadow : public PropertyWrapperBase {
  public:
   PropertyWrapperShadow(int prop,
                         const ShadowData* (RenderStyle::*getter)() const,
-                        void (RenderStyle::*setter)(PassOwnPtr<ShadowData>,
-                                                    bool))
+                        void (RenderStyle::*setter)(ShadowData*, bool))
       : PropertyWrapperBase(prop), m_getter(getter), m_setter(setter) {}
 
   virtual bool equals(const RenderStyle* a, const RenderStyle* b) const {
@@ -429,7 +428,7 @@ class PropertyWrapperShadow : public PropertyWrapperBase {
                                       property() == CSSPropertyWebkitBoxShadow,
                                       Color::transparent);
 
-    OwnPtr<ShadowData> newShadowData;
+    ShadowData* newShadowData = 0;
     ShadowData* lastShadow = 0;
 
     while (shadowA || shadowB) {
@@ -445,7 +444,7 @@ class PropertyWrapperShadow : public PropertyWrapperBase {
       ShadowData* blendedShadow =
           blendFunc(anim, srcShadow, dstShadow, progress);
       if (!lastShadow)
-        newShadowData = adoptPtr(blendedShadow);
+        newShadowData = blendedShadow;
       else
         lastShadow->setNext(blendedShadow);
 
@@ -455,12 +454,12 @@ class PropertyWrapperShadow : public PropertyWrapperBase {
       shadowB = shadowB ? shadowB->next() : 0;
     }
 
-    (dst->*m_setter)(newShadowData.release(), false);
+    (dst->*m_setter)(newShadowData, false);
   }
 
  private:
   const ShadowData* (RenderStyle::*m_getter)() const;
-  void (RenderStyle::*m_setter)(PassOwnPtr<ShadowData>, bool);
+  void (RenderStyle::*m_setter)(ShadowData*, bool);
 };
 
 class PropertyWrapperMaybeInvalidColor : public PropertyWrapperBase {
