@@ -72,12 +72,6 @@ JSString* jsNontrivialString(ExecState*, const char*);
 JSString* jsOwnedString(JSGlobalData*, const UString&);
 JSString* jsOwnedString(ExecState*, const UString&);
 
-typedef void (*JSStringFinalizerCallback)(JSString*, void* context);
-JSString* jsStringWithFinalizer(ExecState*,
-                                const UString&,
-                                JSStringFinalizerCallback callback,
-                                void* context);
-
 class JS_EXPORTCLASS JSString : public JSCell {
  public:
   friend class JIT;
@@ -103,7 +97,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
     void append(JSString* jsString) {
       if (jsString->isRope()) {
         for (unsigned i = 0; i < jsString->m_fiberCount; ++i)
-          append(jsString->m_other.m_fibers[i]);
+          append(jsString->m_fibers[i]);
       } else
         append(jsString->string());
     }
@@ -214,7 +208,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
       : JSCell(*globalData, globalData->stringStructure.get()),
         m_length(rope->length()),
         m_fiberCount(1) {
-    m_other.m_fibers[0] = rope.leakRef();
+    m_fibers[0] = rope.leakRef();
   }
   // This constructor constructs a new string by concatenating s1 & s2.
   // This should only be called with fiberCount <= 3.
@@ -302,32 +296,10 @@ class JS_EXPORTCLASS JSString : public JSCell {
     ASSERT(index <= s_maxInternalRopeLength);
   }
 
-  JSString(JSGlobalData* globalData,
-           const UString& value,
-           JSStringFinalizerCallback finalizer,
-           void* context)
-      : JSCell(*globalData, globalData->stringStructure.get()),
-        m_length(value.length()),
-        m_value(value),
-        m_fiberCount(0) {
-    ASSERT(!m_value.isNull());
-    // nasty hack because we can't union non-POD types
-    m_other.m_finalizerCallback = finalizer;
-    m_other.m_finalizerContext = context;
-    Heap::heap(this)->reportExtraMemoryCost(value.impl()->cost());
-  }
-
   ~JSString() {
     ASSERT(vptr() == JSGlobalData::jsStringVPtr);
-    if (!m_fiberCount) {
-      if (m_other.m_finalizerCallback)
-        m_other.m_finalizerCallback(this, m_other.m_finalizerContext);
-    } else {
-      unsigned i = 0;
-      do
-        RopeImpl::deref(m_other.m_fibers[i]);
-      while (++i < m_fiberCount);
-    }
+    for (unsigned i = 0; i < m_fiberCount; ++i)
+      RopeImpl::deref(m_fibers[i]);
   }
 
   const UString& value(ExecState* exec) const {
@@ -375,15 +347,15 @@ class JS_EXPORTCLASS JSString : public JSCell {
   void appendStringInConstruct(unsigned& index, const UString& string) {
     StringImpl* impl = string.impl();
     impl->ref();
-    m_other.m_fibers[index++] = impl;
+    m_fibers[index++] = impl;
   }
 
   void appendStringInConstruct(unsigned& index, JSString* jsString) {
     if (jsString->isRope()) {
       for (unsigned i = 0; i < jsString->m_fiberCount; ++i) {
-        RopeImpl::Fiber fiber = jsString->m_other.m_fibers[i];
+        RopeImpl::Fiber fiber = jsString->m_fibers[i];
         fiber->ref();
-        m_other.m_fibers[index++] = fiber;
+        m_fibers[index++] = fiber;
       }
     } else
       appendStringInConstruct(index, jsString->string());
@@ -402,7 +374,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
       UString u(v.toString(exec));
       StringImpl* impl = u.impl();
       impl->ref();
-      m_other.m_fibers[index++] = impl;
+      m_fibers[index++] = impl;
       m_length += u.length();
     }
   }
@@ -433,17 +405,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
   unsigned m_length;
   mutable UString m_value;
   mutable unsigned m_fiberCount;
-  // This structure exists to support a temporary workaround for a GC issue.
-  struct JSStringFinalizerStruct {
-    JSStringFinalizerStruct() : m_finalizerCallback(0) {}
-    union {
-      mutable FixedArray<RopeImpl::Fiber, s_maxInternalRopeLength> m_fibers;
-      struct {
-        JSStringFinalizerCallback m_finalizerCallback;
-        void* m_finalizerContext;
-      };
-    };
-  } m_other;
+  mutable FixedArray<RopeImpl::Fiber, s_maxInternalRopeLength> m_fibers;
 
   bool isRope() const { return m_fiberCount; }
   UString& string() {
@@ -457,10 +419,6 @@ class JS_EXPORTCLASS JSString : public JSCell {
   friend JSValue jsString(ExecState* exec, JSString* s1, const UString& u2);
   friend JSValue jsString(ExecState* exec, Register* strings, unsigned count);
   friend JSValue jsString(ExecState* exec, JSValue thisValue);
-  friend JSString* jsStringWithFinalizer(ExecState*,
-                                         const UString&,
-                                         JSStringFinalizerCallback callback,
-                                         void* context);
   friend JSString* jsSubstring(ExecState* exec,
                                JSString* s,
                                unsigned offset,
@@ -549,17 +507,6 @@ inline JSString* jsString(JSGlobalData* globalData, const UString& s) {
       return globalData->smallStrings.singleCharacterString(globalData, c);
   }
   return fixupVPtr(globalData, new (globalData) JSString(globalData, s));
-}
-
-inline JSString* jsStringWithFinalizer(ExecState* exec,
-                                       const UString& s,
-                                       JSStringFinalizerCallback callback,
-                                       void* context) {
-  ASSERT(s.length() &&
-         (s.length() > 1 || s.characters()[0] > maxSingleCharacterString));
-  JSGlobalData* globalData = &exec->globalData();
-  return fixupVPtr(globalData,
-                   new (globalData) JSString(globalData, s, callback, context));
 }
 
 inline JSString* jsSubstring(ExecState* exec,
