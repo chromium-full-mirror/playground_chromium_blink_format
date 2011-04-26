@@ -85,6 +85,7 @@ class LayerTilerChromium {
   void setTileSize(const IntSize& size);
   void setLayerRenderer(LayerRendererChromium* layerRenderer) {
     m_layerRenderer = layerRenderer;
+    reset();
   }
 
   bool skipsDraw() const { return m_skipsDraw; }
