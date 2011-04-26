@@ -238,7 +238,6 @@ void InspectorAgent::restoreInspectorStateFromCookie(
   m_state->loadFromCookie(inspectorStateCookie);
 
   m_frontend->inspector()->frontendReused();
-  m_pageAgent->restore();
 
   m_domAgent->restore();
   m_resourceAgent->restore();
