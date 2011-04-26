@@ -34,8 +34,6 @@ namespace WebCore {
 StyleRareNonInheritedData::StyleRareNonInheritedData()
     : lineClamp(RenderStyle::initialLineClamp()),
       opacity(RenderStyle::initialOpacity()),
-      m_content(0),
-      m_counterDirectives(0),
       userDrag(RenderStyle::initialUserDrag()),
       textOverflow(RenderStyle::initialTextOverflow()),
       marginBeforeCollapse(MCOLLAPSE),
@@ -52,9 +50,6 @@ StyleRareNonInheritedData::StyleRareNonInheritedData()
       m_runningAcceleratedAnimation(false)
 #endif
       ,
-      m_boxShadow(0),
-      m_animations(0),
-      m_transitions(0),
       m_mask(FillLayer(MaskFillLayer)),
       m_transformStyle3D(RenderStyle::initialTransformStyle3D()),
       m_backfaceVisibility(RenderStyle::initialBackfaceVisibility()),
@@ -74,8 +69,6 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
       marquee(o.marquee),
       m_multiCol(o.m_multiCol),
       m_transform(o.m_transform),
-      m_content(0),
-      m_counterDirectives(0),
       userDrag(o.userDrag),
       textOverflow(o.textOverflow),
       marginBeforeCollapse(o.marginBeforeCollapse),
@@ -91,10 +84,14 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
       m_runningAcceleratedAnimation(o.m_runningAcceleratedAnimation)
 #endif
       ,
-      m_boxShadow(o.m_boxShadow ? new ShadowData(*o.m_boxShadow) : 0),
+      m_boxShadow(o.m_boxShadow ? adoptPtr(new ShadowData(*o.m_boxShadow))
+                                : PassOwnPtr<ShadowData>()),
       m_boxReflect(o.m_boxReflect),
-      m_animations(o.m_animations ? new AnimationList(*o.m_animations) : 0),
-      m_transitions(o.m_transitions ? new AnimationList(*o.m_transitions) : 0),
+      m_animations(o.m_animations ? adoptPtr(new AnimationList(*o.m_animations))
+                                  : PassOwnPtr<AnimationList>()),
+      m_transitions(o.m_transitions
+                        ? adoptPtr(new AnimationList(*o.m_transitions))
+                        : PassOwnPtr<AnimationList>()),
       m_mask(o.m_mask),
       m_maskBoxImage(o.m_maskBoxImage),
       m_transformStyle3D(o.m_transformStyle3D),

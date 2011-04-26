@@ -63,7 +63,7 @@ class StyleRareInheritedData : public RefCounted<StyleRareInheritedData> {
   Color textFillColor;
   Color textEmphasisColor;
 
-  ShadowData*
+  OwnPtr<ShadowData>
       textShadow;  // Our text shadow information for shadowed text drawing.
   AtomicString
       highlight;  // Apple-specific extension for custom highlight rendering.
