@@ -102,7 +102,7 @@ WK_EXPORT void WKBundleOverrideXSSAuditorEnabledForTestRunner(
     WKBundleRef bundle,
     WKBundlePageGroupRef pageGroup,
     bool enabled);
-WK_EXPORT void WKBundleOverrideAllowUniversalAccessFromFileURLsForTestRunner(
+WK_EXPORT void WKBundleSetAllowUniversalAccessFromFileURLs(
     WKBundleRef bundle,
     WKBundlePageGroupRef pageGroup,
     bool enabled);

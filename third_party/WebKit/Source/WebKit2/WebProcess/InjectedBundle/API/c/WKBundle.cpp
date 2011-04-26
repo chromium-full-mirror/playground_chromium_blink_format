@@ -163,12 +163,12 @@ void WKBundleOverrideXSSAuditorEnabledForTestRunner(
       toImpl(pageGroupRef), enabled);
 }
 
-void WKBundleOverrideAllowUniversalAccessFromFileURLsForTestRunner(
+void WKBundleSetAllowUniversalAccessFromFileURLs(
     WKBundleRef bundleRef,
     WKBundlePageGroupRef pageGroupRef,
     bool enabled) {
-  toImpl(bundleRef)->overrideAllowUniversalAccessFromFileURLsForTestRunner(
-      toImpl(pageGroupRef), enabled);
+  toImpl(bundleRef)->setAllowUniversalAccessFromFileURLs(toImpl(pageGroupRef),
+                                                         enabled);
 }
 
 void WKBundleSetAllowFileAccessFromFileURLs(WKBundleRef bundleRef,

@@ -343,7 +343,7 @@ void LayoutTestController::setXSSAuditorEnabled(bool enabled) {
 }
 
 void LayoutTestController::setAllowUniversalAccessFromFileURLs(bool enabled) {
-  WKBundleOverrideAllowUniversalAccessFromFileURLsForTestRunner(
+  WKBundleSetAllowUniversalAccessFromFileURLs(
       InjectedBundle::shared().bundle(), InjectedBundle::shared().pageGroup(),
       enabled);
 }
