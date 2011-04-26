@@ -241,7 +241,7 @@ static bool tryDFGCompile(JSGlobalData* globalData,
     return false;
 #endif
 
-  DFG::Graph dfg;
+  DFG::Graph dfg(codeBlock->m_numParameters, codeBlock->m_numVars);
   if (!parse(dfg, globalData, codeBlock))
     return false;
 
