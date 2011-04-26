@@ -50,7 +50,7 @@ class ApplicationCacheHostInternal
     WebKit::WebFrameImpl* webFrame =
         WebKit::WebFrameImpl::fromFrame(host->m_documentLoader->frame());
     ASSERT(webFrame);
-    m_outerHost.set(
+    m_outerHost = adoptPtr(
         webFrame->client()->createApplicationCacheHost(webFrame, this));
   }
 
