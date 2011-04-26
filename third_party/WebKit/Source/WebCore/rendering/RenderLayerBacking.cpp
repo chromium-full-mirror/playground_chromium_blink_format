@@ -1031,6 +1031,7 @@ void RenderLayerBacking::updateImageContents() {
 
   // This is a no-op if the layer doesn't have an inner layer for the image.
   m_graphicsLayer->setContentsToImage(image);
+  updateDrawsContent();
 
   // Image animation is "lazy", in that it automatically stops unless someone is
   // drawing
