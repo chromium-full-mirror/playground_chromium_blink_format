@@ -69,7 +69,7 @@ class CrossThreadTask1 : public ScriptExecutionContext::Task {
   typedef typename CrossThreadTaskTraits<P1>::ParamType Param1;
 
   static PassOwnPtr<CrossThreadTask> create(Method method, Param1 parameter1) {
-    return new CrossThreadTask(method, parameter1);
+    return adoptPtr(new CrossThreadTask(method, parameter1));
   }
 
  private:
@@ -96,7 +96,7 @@ class CrossThreadTask2 : public ScriptExecutionContext::Task {
   static PassOwnPtr<CrossThreadTask> create(Method method,
                                             Param1 parameter1,
                                             Param2 parameter2) {
-    return new CrossThreadTask(method, parameter1, parameter2);
+    return adoptPtr(new CrossThreadTask(method, parameter1, parameter2));
   }
 
  private:
@@ -131,7 +131,8 @@ class CrossThreadTask3 : public ScriptExecutionContext::Task {
                                             Param1 parameter1,
                                             Param2 parameter2,
                                             Param3 parameter3) {
-    return new CrossThreadTask(method, parameter1, parameter2, parameter3);
+    return adoptPtr(
+        new CrossThreadTask(method, parameter1, parameter2, parameter3));
   }
 
  private:
@@ -177,8 +178,8 @@ class CrossThreadTask4 : public ScriptExecutionContext::Task {
                                             Param2 parameter2,
                                             Param3 parameter3,
                                             Param4 parameter4) {
-    return new CrossThreadTask(method, parameter1, parameter2, parameter3,
-                               parameter4);
+    return adoptPtr(new CrossThreadTask(method, parameter1, parameter2,
+                                        parameter3, parameter4));
   }
 
  private:
@@ -233,8 +234,8 @@ class CrossThreadTask5 : public ScriptExecutionContext::Task {
                                             Param3 parameter3,
                                             Param4 parameter4,
                                             Param5 parameter5) {
-    return new CrossThreadTask(method, parameter1, parameter2, parameter3,
-                               parameter4, parameter5);
+    return adoptPtr(new CrossThreadTask(method, parameter1, parameter2,
+                                        parameter3, parameter4, parameter5));
   }
 
  private:
@@ -296,8 +297,9 @@ class CrossThreadTask6 : public ScriptExecutionContext::Task {
                                             Param4 parameter4,
                                             Param5 parameter5,
                                             Param6 parameter6) {
-    return new CrossThreadTask(method, parameter1, parameter2, parameter3,
-                               parameter4, parameter5, parameter6);
+    return adoptPtr(new CrossThreadTask(method, parameter1, parameter2,
+                                        parameter3, parameter4, parameter5,
+                                        parameter6));
   }
 
  private:
@@ -380,8 +382,9 @@ class CrossThreadTask7 : public ScriptExecutionContext::Task {
                                             Param5 parameter5,
                                             Param6 parameter6,
                                             Param7 parameter7) {
-    return new CrossThreadTask(method, parameter1, parameter2, parameter3,
-                               parameter4, parameter5, parameter6, parameter7);
+    return adoptPtr(new CrossThreadTask(method, parameter1, parameter2,
+                                        parameter3, parameter4, parameter5,
+                                        parameter6, parameter7));
   }
 
  private:
@@ -473,9 +476,9 @@ class CrossThreadTask8 : public ScriptExecutionContext::Task {
                                             Param6 parameter6,
                                             Param7 parameter7,
                                             Param8 parameter8) {
-    return new CrossThreadTask(method, parameter1, parameter2, parameter3,
-                               parameter4, parameter5, parameter6, parameter7,
-                               parameter8);
+    return adoptPtr(new CrossThreadTask(method, parameter1, parameter2,
+                                        parameter3, parameter4, parameter5,
+                                        parameter6, parameter7, parameter8));
   }
 
  private:
