@@ -687,11 +687,11 @@ void ChromeClient::cancelGeolocationPermissionRequestForFrame(
 }
 
 bool ChromeClient::selectItemWritingDirectionIsNatural() {
-  return true;
+  return false;
 }
 
 bool ChromeClient::selectItemAlignmentFollowsMenuWritingDirection() {
-  return false;
+  return true;
 }
 
 PassRefPtr<WebCore::PopupMenu> ChromeClient::createPopupMenu(
