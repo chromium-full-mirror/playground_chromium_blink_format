@@ -147,7 +147,7 @@ void Worker::notifyFinished() {
                                              m_scriptLoader->identifier(),
                                              m_scriptLoader->script());
   }
-  m_scriptLoader = 0;
+  m_scriptLoader = nullptr;
 
   unsetPendingActivity(this);
 }

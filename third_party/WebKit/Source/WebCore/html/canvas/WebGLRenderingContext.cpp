@@ -363,10 +363,10 @@ PassOwnPtr<WebGLRenderingContext> WebGLRenderingContext::create(
     canvas->dispatchEvent(WebGLContextEvent::create(
         eventNames().webglcontextcreationerrorEvent, false, true,
         "Could not create a WebGL context."));
-    return 0;
+    return PassOwnPtr<WebGLRenderingContext>();
   }
 
-  return new WebGLRenderingContext(canvas, context, attributes);
+  return adoptPtr(new WebGLRenderingContext(canvas, context, attributes));
 }
 
 WebGLRenderingContext::WebGLRenderingContext(
@@ -477,7 +477,8 @@ void WebGLRenderingContext::setupFlags() {
 
 WebGLRenderingContext::~WebGLRenderingContext() {
   detachAndRemoveAllObjects();
-  m_context->setContextLostCallback(0);
+  m_context->setContextLostCallback(
+      PassOwnPtr<GraphicsContext3D::ContextLostCallback>());
 }
 
 void WebGLRenderingContext::markContextChanged() {
