@@ -231,14 +231,16 @@ class FontPlatformData {
                    float size,
                    bool syntheticBold,
                    bool syntheticOblique,
-                   bool useGDI);
+                   bool useGDI,
+                   FontOrientation = Horizontal);
 #if USE(CG)
   FontPlatformData(HFONT,
                    CGFontRef,
                    float size,
                    bool syntheticBold,
                    bool syntheticOblique,
-                   bool useGDI);
+                   bool useGDI,
+                   FontOrientation = Horizontal);
 #endif
 #endif
 #if USE(CAIRO)

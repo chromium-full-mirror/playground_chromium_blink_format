@@ -103,7 +103,7 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(
     int size,
     bool bold,
     bool italic,
-    FontOrientation,
+    FontOrientation orientation,
     TextOrientation,
     FontWidthVariant,
     FontRenderingMode renderingMode) {
@@ -111,12 +111,21 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(
   ASSERT(T2embedLibrary());
 
   LOGFONT& logFont = *static_cast<LOGFONT*>(malloc(sizeof(LOGFONT)));
-  if (m_name.isNull())
+  if (m_name.isNull()) {
     TTGetNewFontName(&m_fontReference, logFont.lfFaceName, LF_FACESIZE, 0, 0);
+    m_name = logFont.lfFaceName;
+  }
+
+  // Take the orientation into consideration. For vertical: add "@" in front of
+  // the family name. (Windows)
+  String newName;
+  if (orientation == Vertical && !m_name.startsWith("@"))
+    newName = "@" + m_name;
   else
-    memcpy(logFont.lfFaceName, m_name.charactersWithNullTermination(),
-           sizeof(logFont.lfFaceName[0]) *
-               min(static_cast<size_t>(LF_FACESIZE), 1 + m_name.length()));
+    newName = m_name;
+  memcpy(logFont.lfFaceName, newName.charactersWithNullTermination(),
+         sizeof(logFont.lfFaceName[0]) *
+             min(static_cast<size_t>(LF_FACESIZE), 1 + newName.length()));
 
   logFont.lfHeight = -size;
   if (renderingMode == NormalRenderingMode)
@@ -137,7 +146,7 @@ FontPlatformData FontCustomPlatformData::fontPlatformData(
 
   RetainPtr<CGFontRef> cgFont(AdoptCF, CGFontCreateWithPlatformFont(&logFont));
   return FontPlatformData(hfont, cgFont.get(), size, bold, italic,
-                          renderingMode == AlternateRenderingMode);
+                          renderingMode == AlternateRenderingMode, orientation);
 }
 
 // Streams the concatenation of a header and font data.
