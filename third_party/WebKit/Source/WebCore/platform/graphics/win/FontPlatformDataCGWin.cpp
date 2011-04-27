@@ -129,11 +129,10 @@ FontPlatformData::FontPlatformData(HFONT hfont,
                                    float size,
                                    bool bold,
                                    bool oblique,
-                                   bool useGDI,
-                                   FontOrientation orientation)
+                                   bool useGDI)
     : m_syntheticBold(bold),
       m_syntheticOblique(oblique),
-      m_orientation(orientation),
+      m_orientation(Horizontal),
       m_textOrientation(TextOrientationVerticalRight),
       m_size(size),
       m_widthVariant(RegularWidth),
