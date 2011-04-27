@@ -1530,7 +1530,7 @@ NSCachedURLResponse* WebFrameLoaderClient::willCacheResponse(
 }
 
 #endif
-#if USE(CFNETWORK)
+#if PLATFORM(WIN) && USE(CFNETWORK)
 bool WebFrameLoaderClient::shouldCacheResponse(DocumentLoader*,
                                                unsigned long identifier,
                                                const ResourceResponse&,

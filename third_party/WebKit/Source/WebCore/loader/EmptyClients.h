@@ -541,7 +541,9 @@ class EmptyFrameLoaderClient : public FrameLoaderClient {
     return response;
   }
 #endif
-#if USE(CFNETWORK)
+#if PLATFORM(WIN) && USE(CFNETWORK)
+  // FIXME: Windows should use willCacheResponse -
+  // <https://bugs.webkit.org/show_bug.cgi?id=57257>.
   virtual bool shouldCacheResponse(DocumentLoader*,
                                    unsigned long,
                                    const ResourceResponse&,

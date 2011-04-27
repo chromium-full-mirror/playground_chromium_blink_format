@@ -33,6 +33,8 @@
 
 namespace WebCore {
 
+#if PLATFORM(WIN)
+
 bool ResourceLoader::shouldCacheResponse(
     ResourceHandle*,
     CFCachedURLResponseRef cachedResponse) {
@@ -46,6 +48,8 @@ bool ResourceLoader::shouldCacheResponse(
       documentLoader(), identifier(), response, CFDataGetBytePtr(data),
       CFDataGetLength(data));
 }
+
+#endif
 
 }  // namespace WebCore
 
