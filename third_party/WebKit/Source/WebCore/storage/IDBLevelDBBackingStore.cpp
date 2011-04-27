@@ -120,7 +120,7 @@ static bool setUpMetadata(LevelDBDatabase* db) {
 
 IDBLevelDBBackingStore::IDBLevelDBBackingStore(String identifier,
                                                IDBFactoryBackendImpl* factory,
-                                               LevelDBDatabase* db)
+                                               PassOwnPtr<LevelDBDatabase> db)
     : m_identifier(identifier), m_factory(factory), m_db(db) {
   m_factory->addIDBBackingStore(identifier, this);
 }
@@ -140,31 +140,31 @@ PassRefPtr<IDBBackingStore> IDBLevelDBBackingStore::open(
   if (pathBase.isEmpty()) {
     ASSERT_NOT_REACHED();  // FIXME: We need to handle this case for incognito
                            // and DumpRenderTree.
-    return 0;
+    return PassRefPtr<IDBBackingStore>();
   }
 
   if (!makeAllDirectories(pathBase)) {
     LOG_ERROR("Unable to create IndexedDB database path %s",
               pathBase.utf8().data());
-    return 0;
+    return PassRefPtr<IDBBackingStore>();
   }
   // FIXME: We should eventually use the same LevelDB database for all origins.
   String path = pathByAppendingComponent(
       pathBase, securityOrigin->databaseIdentifier() + ".indexeddb.leveldb");
 
-  OwnPtr<LevelDBComparator> comparator(new Comparator());
-  LevelDBDatabase* db = LevelDBDatabase::open(path, comparator.get());
+  OwnPtr<LevelDBComparator> comparator = adoptPtr(new Comparator());
+  OwnPtr<LevelDBDatabase> db = LevelDBDatabase::open(path, comparator.get());
   if (!db)
-    return 0;
+    return PassRefPtr<IDBBackingStore>();
 
   // FIXME: Handle comparator name changes.
 
-  RefPtr<IDBLevelDBBackingStore> backingStore(
-      adoptRef(new IDBLevelDBBackingStore(fileIdentifier, factory, db)));
+  RefPtr<IDBLevelDBBackingStore> backingStore(adoptRef(
+      new IDBLevelDBBackingStore(fileIdentifier, factory, db.release())));
   backingStore->m_comparator = comparator.release();
 
   if (!setUpMetadata(backingStore->m_db.get()))
-    return 0;
+    return PassRefPtr<IDBBackingStore>();
 
   return backingStore.release();
 }
@@ -191,7 +191,7 @@ static int64_t getNewDatabaseId(LevelDBDatabase* db) {
   const Vector<char> freeListStartKey = DatabaseFreeListKey::encode(0);
   const Vector<char> freeListStopKey = DatabaseFreeListKey::encode(INT64_MAX);
 
-  OwnPtr<LevelDBIterator> it(db->newIterator());
+  OwnPtr<LevelDBIterator> it = db->createIterator();
   for (it->seek(freeListStartKey);
        it->isValid() && compareKeys(it->key(), freeListStopKey) < 0;
        it->next()) {
@@ -253,7 +253,7 @@ void IDBLevelDBBackingStore::getObjectStores(
   const Vector<char> stopKey =
       ObjectStoreMetaDataKey::encode(databaseId, INT64_MAX, 0);
 
-  OwnPtr<LevelDBIterator> it(m_db->newIterator());
+  OwnPtr<LevelDBIterator> it = m_db->createIterator();
   for (it->seek(startKey); it->isValid() && compareKeys(it->key(), stopKey) < 0;
        it->next()) {
     const char* p = it->key().begin();
@@ -313,7 +313,7 @@ static int64_t getNewObjectStoreId(LevelDBDatabase* db, int64_t databaseId) {
   const Vector<char> freeListStopKey =
       ObjectStoreFreeListKey::encode(databaseId, INT64_MAX);
 
-  OwnPtr<LevelDBIterator> it(db->newIterator());
+  OwnPtr<LevelDBIterator> it = db->createIterator();
   for (it->seek(freeListStartKey);
        it->isValid() && compareKeys(it->key(), freeListStopKey) < 0;
        it->next()) {
@@ -418,7 +418,7 @@ static bool deleteRange(LevelDBDatabase* db,
                         const Vector<char>& end) {
   // FIXME: LevelDB may be able to provide a bulk operation that we can do
   // first.
-  OwnPtr<LevelDBIterator> it(db->newIterator());
+  OwnPtr<LevelDBIterator> it = db->createIterator();
   for (it->seek(begin); it->isValid() && compareKeys(it->key(), end) < 0;
        it->next()) {
     if (!db->remove(it->key()))
@@ -594,7 +594,7 @@ double IDBLevelDBBackingStore::nextAutoIncrementNumber(int64_t databaseId,
   const Vector<char> stopKey =
       ObjectStoreDataKey::encode(databaseId, objectStoreId, maxIDBKey());
 
-  OwnPtr<LevelDBIterator> it(m_db->newIterator());
+  OwnPtr<LevelDBIterator> it = m_db->createIterator();
 
   int maxNumericKey = 0;
 
@@ -652,7 +652,7 @@ bool IDBLevelDBBackingStore::forEachObjectStoreRecord(
   const Vector<char> stopKey =
       ObjectStoreDataKey::encode(databaseId, objectStoreId, maxIDBKey());
 
-  OwnPtr<LevelDBIterator> it(m_db->newIterator());
+  OwnPtr<LevelDBIterator> it = m_db->createIterator();
   for (it->seek(startKey); it->isValid() && compareKeys(it->key(), stopKey) < 0;
        it->next()) {
     const char* p = it->key().begin();
@@ -690,7 +690,7 @@ void IDBLevelDBBackingStore::getIndexes(int64_t databaseId,
   const Vector<char> stopKey =
       IndexMetaDataKey::encode(databaseId, objectStoreId + 1, 0, 0);
 
-  OwnPtr<LevelDBIterator> it(m_db->newIterator());
+  OwnPtr<LevelDBIterator> it = m_db->createIterator();
   for (it->seek(startKey); it->isValid() && compareKeys(it->key(), stopKey) < 0;
        it->next()) {
     const char* p = it->key().begin();
@@ -734,7 +734,7 @@ static int64_t getNewIndexId(LevelDBDatabase* db,
   const Vector<char> stopKey =
       IndexFreeListKey::encode(databaseId, objectStoreId, INT64_MAX);
 
-  OwnPtr<LevelDBIterator> it(db->newIterator());
+  OwnPtr<LevelDBIterator> it = db->createIterator();
   for (it->seek(startKey); it->isValid() && compareKeys(it->key(), stopKey) < 0;
        it->next()) {
     const char* p = it->key().begin();
@@ -833,7 +833,7 @@ bool IDBLevelDBBackingStore::putIndexDataForRecord(
 static bool findGreatestKeyLessThan(LevelDBDatabase* db,
                                     const Vector<char>& target,
                                     Vector<char>& foundKey) {
-  OwnPtr<LevelDBIterator> it(db->newIterator());
+  OwnPtr<LevelDBIterator> it = db->createIterator();
   it->seek(target);
 
   if (!it->isValid()) {
@@ -897,7 +897,7 @@ PassRefPtr<IDBKey> IDBLevelDBBackingStore::getPrimaryKeyViaIndex(
     const IDBKey& key) {
   const Vector<char> leveldbKey =
       IndexDataKey::encode(databaseId, objectStoreId, indexId, key, 0);
-  OwnPtr<LevelDBIterator> it(m_db->newIterator());
+  OwnPtr<LevelDBIterator> it = m_db->createIterator();
   it->seek(leveldbKey);
 
   for (;;) {
@@ -935,7 +935,7 @@ bool IDBLevelDBBackingStore::keyExistsInIndex(int64_t databaseId,
                                               const IDBKey& key) {
   const Vector<char> levelDBKey =
       IndexDataKey::encode(databaseId, objectStoreId, indexId, key, 0);
-  OwnPtr<LevelDBIterator> it(m_db->newIterator());
+  OwnPtr<LevelDBIterator> it = m_db->createIterator();
 
   bool found = false;
 
@@ -988,7 +988,7 @@ class CursorImplCommon : public IDBBackingStore::Cursor {
 };
 
 bool CursorImplCommon::firstSeek() {
-  m_iterator = m_db->newIterator();
+  m_iterator = m_db->createIterator();
 
   if (m_forward)
     m_iterator->seek(m_lowKey);
@@ -1327,7 +1327,7 @@ bool IndexCursorImpl::loadCurrentRow() {
 static bool findLastIndexKeyEqualTo(LevelDBDatabase* db,
                                     const Vector<char>& target,
                                     Vector<char>& foundKey) {
-  OwnPtr<LevelDBIterator> it(db->newIterator());
+  OwnPtr<LevelDBIterator> it = db->createIterator();
   it->seek(target);
 
   if (!it->isValid())

@@ -148,7 +148,7 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
  private:
   IDBLevelDBBackingStore(String identifier,
                          IDBFactoryBackendImpl*,
-                         LevelDBDatabase*);
+                         PassOwnPtr<LevelDBDatabase>);
 
   String m_identifier;
   RefPtr<IDBFactoryBackendImpl> m_factory;
