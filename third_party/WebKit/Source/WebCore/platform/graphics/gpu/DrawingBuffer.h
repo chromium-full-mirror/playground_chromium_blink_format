@@ -42,7 +42,7 @@
 #include <wtf/RetainPtr.h>
 #endif
 
-#if ENABLE(SKIA_GPU)
+#if USE(SKIA)
 class GrContext;
 struct GrPlatformSurfaceDesc;
 #endif
@@ -112,7 +112,7 @@ class DrawingBuffer : public RefCounted<DrawingBuffer> {
   }
 #endif
 
-#if ENABLE(SKIA_GPU)
+#if USE(SKIA)
   void setGrContext(GrContext* ctx);
   void getGrPlatformSurfaceDesc(GrPlatformSurfaceDesc*);
 #endif
@@ -158,7 +158,7 @@ class DrawingBuffer : public RefCounted<DrawingBuffer> {
   RetainPtr<WebGLLayer> m_platformLayer;
 #endif
 
-#if ENABLE(SKIA_GPU)
+#if USE(SKIA)
   GrContext* m_grContext;
 #endif
 };
