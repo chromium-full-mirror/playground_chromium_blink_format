@@ -53,6 +53,7 @@ class InspectorState;
 class InspectorValue;
 class InstrumentingAgents;
 class ScriptDebugServer;
+class ScriptValue;
 
 typedef String ErrorString;
 
@@ -155,7 +156,9 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                                    int firstLine,
                                    int errorLine,
                                    const String& errorMessage);
-  virtual void didPause(ScriptState*);
+  virtual void didPause(ScriptState*,
+                        const ScriptValue& callFrames,
+                        const ScriptValue& exception);
   virtual void didContinue();
 
   PassRefPtr<InspectorObject> resolveBreakpoint(const String& breakpointId,
@@ -193,6 +196,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   InjectedScriptManager* m_injectedScriptManager;
   InspectorFrontend::Debugger* m_frontend;
   ScriptState* m_pausedScriptState;
+  ScriptValue m_currentCallStack;
   ScriptsMap m_scripts;
   BreakpointIdToDebugServerBreakpointIdsMap
       m_breakpointIdToDebugServerBreakpointIds;

@@ -36,6 +36,7 @@
 #include <wtf/Forward.h>
 
 namespace WebCore {
+class ScriptValue;
 
 class ScriptDebugListener {
  public:
@@ -52,7 +53,9 @@ class ScriptDebugListener {
                                    int firstLine,
                                    int errorLine,
                                    const String& errorMessage) = 0;
-  virtual void didPause(ScriptState*) = 0;
+  virtual void didPause(ScriptState*,
+                        const ScriptValue& callFrames,
+                        const ScriptValue& exception) = 0;
   virtual void didContinue() = 0;
 };
 

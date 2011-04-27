@@ -65,6 +65,7 @@ class InjectedScript {
                   const String& expression,
                   RefPtr<InspectorObject>* result);
   void evaluateOnCallFrame(ErrorString*,
+                           const ScriptValue& callFrames,
                            const String& callFrameId,
                            const String& expression,
                            const String& objectGroup,
@@ -82,7 +83,7 @@ class InjectedScript {
   void releaseObject(const String& objectId);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-  PassRefPtr<InspectorArray> callFrames();
+  PassRefPtr<InspectorArray> wrapCallFrames(const ScriptValue&);
 #endif
 
   PassRefPtr<InspectorObject> wrapObject(ScriptValue, const String& groupName);

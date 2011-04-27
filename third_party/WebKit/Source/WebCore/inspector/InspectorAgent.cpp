@@ -198,10 +198,6 @@ InspectorAgent::InspectorAgent(Page* page,
                                                           ,
                                                       m_domStorageAgent.get()
 #endif
-#if ENABLE(JAVASCRIPT_DEBUGGER)
-                                                          ,
-                                                      m_debuggerAgent.get()
-#endif
                                                           );
 }
 

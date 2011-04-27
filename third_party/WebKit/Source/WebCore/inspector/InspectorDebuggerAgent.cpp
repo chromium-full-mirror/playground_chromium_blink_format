@@ -39,6 +39,7 @@
 #include "InstrumentingAgents.h"
 #include "PlatformString.h"
 #include "ScriptDebugServer.h"
+#include "ScriptObject.h"
 #include <wtf/text/StringConcatenate.h>
 
 namespace WebCore {
@@ -321,7 +322,8 @@ void InspectorDebuggerAgent::editScriptSource(
     const String& sourceID,
     const String& newContent,
     RefPtr<InspectorArray>* newCallFrames) {
-  if (scriptDebugServer().editScriptSource(sourceID, newContent, error))
+  if (scriptDebugServer().editScriptSource(sourceID, newContent, error,
+                                           &m_currentCallStack))
     *newCallFrames = currentCallFrames();
 }
 
@@ -403,7 +405,8 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
       m_injectedScriptManager->injectedScriptForObjectId(callFrameId);
   if (!injectedScript.hasNoValue())
     injectedScript.evaluateOnCallFrame(
-        errorString, callFrameId, expression, objectGroup ? *objectGroup : "",
+        errorString, m_currentCallStack, callFrameId, expression,
+        objectGroup ? *objectGroup : "",
         includeCommandLineAPI ? *includeCommandLineAPI : false, result);
 }
 
@@ -416,7 +419,7 @@ PassRefPtr<InspectorArray> InspectorDebuggerAgent::currentCallFrames() {
     ASSERT_NOT_REACHED();
     return InspectorArray::create();
   }
-  return injectedScript.callFrames();
+  return injectedScript.wrapCallFrames(m_currentCallStack);
 }
 
 // JavaScriptDebugListener functions
@@ -465,13 +468,24 @@ void InspectorDebuggerAgent::failedToParseSource(const String& url,
                                   errorMessage);
 }
 
-void InspectorDebuggerAgent::didPause(ScriptState* scriptState) {
+void InspectorDebuggerAgent::didPause(ScriptState* scriptState,
+                                      const ScriptValue& callFrames,
+                                      const ScriptValue& exception) {
   ASSERT(scriptState && !m_pausedScriptState);
   m_pausedScriptState = scriptState;
+  m_currentCallStack = callFrames;
 
   if (!m_breakProgramDetails)
     m_breakProgramDetails = InspectorObject::create();
   m_breakProgramDetails->setValue("callFrames", currentCallFrames());
+
+  if (!exception.hasNoValue()) {
+    InjectedScript injectedScript =
+        m_injectedScriptManager->injectedScriptFor(scriptState);
+    if (!injectedScript.hasNoValue())
+      m_breakProgramDetails->setValue(
+          "exception", injectedScript.wrapObject(exception, "backtrace"));
+  }
 
   m_frontend->paused(m_breakProgramDetails);
   m_javaScriptPauseScheduled = false;
@@ -484,6 +498,7 @@ void InspectorDebuggerAgent::didPause(ScriptState* scriptState) {
 
 void InspectorDebuggerAgent::didContinue() {
   m_pausedScriptState = 0;
+  m_currentCallStack = ScriptValue();
   m_breakProgramDetails = 0;
   m_frontend->resumed();
 }
@@ -498,6 +513,7 @@ void InspectorDebuggerAgent::breakProgram(DebuggerEventType type,
 
 void InspectorDebuggerAgent::clear() {
   m_pausedScriptState = 0;
+  m_currentCallStack = ScriptValue();
   m_scripts.clear();
   m_breakpointIdToDebugServerBreakpointIds.clear();
   m_continueToLocationBreakpointId = String();

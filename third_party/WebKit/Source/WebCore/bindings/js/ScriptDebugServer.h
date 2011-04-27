@@ -50,8 +50,9 @@ class JSGlobalObject;
 }
 namespace WebCore {
 
-class ScriptDebugListener;
 class JavaScriptCallFrame;
+class ScriptDebugListener;
+class ScriptValue;
 
 class ScriptDebugServer : protected JSC::Debugger {
   WTF_MAKE_NONCOPYABLE(ScriptDebugServer);
@@ -87,12 +88,11 @@ class ScriptDebugServer : protected JSC::Debugger {
 
   bool editScriptSource(const String& sourceID,
                         const String& newContent,
-                        String* error);
+                        String* error,
+                        ScriptValue* newCallFrames);
 
   void recompileAllJSFunctionsSoon();
   virtual void recompileAllJSFunctions(Timer<ScriptDebugServer>* = 0) = 0;
-
-  JavaScriptCallFrame* currentCallFrame();
 
  protected:
   typedef HashSet<ScriptDebugListener*> ListenerSet;
