@@ -34,6 +34,10 @@
 #include <wtf/Forward.h>
 #include <wtf/OwnPtr.h>
 
+#if USE(ACCELERATED_COMPOSITING)
+#include "RenderLayerCompositor.h"  // For CompositingUpdateType
+#endif
+
 namespace WebCore {
 
 class Color;
@@ -107,7 +111,8 @@ class FrameView : public ScrollView {
 #endif
 
 #if USE(ACCELERATED_COMPOSITING)
-  void updateCompositingLayers();
+  void updateCompositingLayers(
+      CompositingUpdateType = CompositingUpdateAfterLayoutOrStyleChange);
   bool syncCompositingStateForThisFrame();
 
   // Called when changes to the GraphicsLayer hierarchy have to be synchronized
