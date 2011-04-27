@@ -69,7 +69,7 @@ class DefaultGCActivityCallback : public GCActivityCallback {
 #endif
 
  private:
-  OwnPtr<DefaultGCActivityCallbackPlatformData*> d;
+  OwnPtr<DefaultGCActivityCallbackPlatformData> d;
 };
 
 inline PassOwnPtr<DefaultGCActivityCallback> DefaultGCActivityCallback::create(
