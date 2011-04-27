@@ -341,24 +341,25 @@ void TestController::initialize(int argc, const char* argv[]) {
       0,  // didCommitLoadForFrame
       0,  // didFinishDocumentLoadForFrame
       didFinishLoadForFrame,
-      0,                // didFailLoadWithErrorForFrame
-      0,                // didSameDocumentNavigationForFrame
-      0,                // didReceiveTitleForFrame
-      0,                // didFirstLayoutForFrame
-      0,                // didFirstVisuallyNonEmptyLayoutForFrame
-      0,                // didRemoveFrameFromHierarchy
-      0,                // didDisplayInsecureContentForFrame
-      0,                // didRunInsecureContentForFrame
-      0,                // canAuthenticateAgainstProtectionSpaceInFrame
-      0,                // didReceiveAuthenticationChallengeInFrame
-      0,                // didStartProgress
-      0,                // didChangeProgress
-      0,                // didFinishProgress
-      0,                // didBecomeUnresponsive
-      0,                // didBecomeResponsive
-      processDidCrash,  // processDidCrash
-      0,                // didChangeBackForwardList
-      0                 // shouldGoToBackForwardListItem
+      0,  // didFailLoadWithErrorForFrame
+      0,  // didSameDocumentNavigationForFrame
+      0,  // didReceiveTitleForFrame
+      0,  // didFirstLayoutForFrame
+      0,  // didFirstVisuallyNonEmptyLayoutForFrame
+      0,  // didRemoveFrameFromHierarchy
+      0,  // didDisplayInsecureContentForFrame
+      0,  // didRunInsecureContentForFrame
+      0,  // canAuthenticateAgainstProtectionSpaceInFrame
+      0,  // didReceiveAuthenticationChallengeInFrame
+      0,  // didStartProgress
+      0,  // didChangeProgress
+      0,  // didFinishProgress
+      0,  // didBecomeUnresponsive
+      0,  // didBecomeResponsive
+      processDidCrash,
+      0,  // didChangeBackForwardList
+      0,  // shouldGoToBackForwardListItem
+      0   // didFailToInitializePlugin
   };
   WKPageSetPageLoaderClient(m_mainWebView->page(), &pageLoaderClient);
 }

@@ -277,4 +277,13 @@ bool WebLoaderClient::shouldGoToBackForwardListItem(
                                                 m_client.clientInfo);
 }
 
+void WebLoaderClient::didFailToInitializePlugin(WebPageProxy* page,
+                                                const String& mimeType) {
+  if (!m_client.didFailToInitializePlugin)
+    return;
+
+  m_client.didFailToInitializePlugin(toAPI(page), toAPI(mimeType.impl()),
+                                     m_client.clientInfo);
+}
+
 }  // namespace WebKit

@@ -104,6 +104,8 @@ class WebLoaderClient : public APIClient<WKPageLoaderClient> {
                                 WebBackForwardListItem* addedItem,
                                 Vector<RefPtr<APIObject>>* removedItems);
   bool shouldGoToBackForwardListItem(WebPageProxy*, WebBackForwardListItem*);
+
+  void didFailToInitializePlugin(WebPageProxy*, const String& mimeType);
 };
 
 }  // namespace WebKit

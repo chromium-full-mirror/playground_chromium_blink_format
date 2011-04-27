@@ -769,6 +769,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                                        bool hasVerticalScrollbar);
   void didChangeScrollOffsetPinningForMainFrame(bool pinnedToLeftSide,
                                                 bool pinnedToRightSide);
+  void didFailToInitializePlugin(const String& mimeType);
 
   void reattachToWebProcess();
   void reattachToWebProcessWithItem(WebBackForwardListItem*);
