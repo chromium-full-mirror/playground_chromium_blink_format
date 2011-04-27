@@ -526,7 +526,8 @@ static bool isElementPresentational(const Node* node) {
     return false;
   return !propertyMissingOrEqualToNone(style.get(),
                                        CSSPropertyTextDecoration) ||
-         !Editor::hasTransparentBackgroundColor(style.get());
+         (!node->isBlockFlow() &&
+          !Editor::hasTransparentBackgroundColor(style.get()));
 }
 
 static bool shouldIncludeWrapperForFullySelectedRoot(
