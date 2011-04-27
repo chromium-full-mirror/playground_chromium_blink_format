@@ -1,5 +1,8 @@
 /*
- * Copyright (C) 2006, 2007 Apple Inc.  All rights reserved.
+ * Copyright (C) 2006, 2007, 2008, 2009, 2010, 2011 Apple Inc.  All rights
+ * reserved.
+ * Copyright (C) 2009, 2010, 2011 Appcelerator, Inc. All rights reserved.
+ * Copyright (C) 2011 Brent Fulgham. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -869,6 +872,9 @@ class WebView : public IWebView,
   virtual HRESULT STDMETHODCALLTYPE setMinimumTimerInterval(
       /* [in] */ double);
 
+  virtual HRESULT STDMETHODCALLTYPE setUsesLayeredWindow(BOOL);
+  virtual HRESULT STDMETHODCALLTYPE usesLayeredWindow(BOOL*);
+
   // WebView
   bool shouldUseEmbeddedView(const WTF::String& mimeType) const;
 
@@ -914,6 +920,7 @@ class WebView : public IWebView,
   bool didClose() const { return m_didClose; }
 
   bool transparent() const { return m_transparent; }
+  bool usesLayeredWindow() const { return m_usesLayeredWindow; }
 
   bool onIMEStartComposition();
   bool onIMEComposition(LPARAM);
@@ -1011,6 +1018,8 @@ class WebView : public IWebView,
                           HDC = 0,
                           bool backingStoreCompletelyDirty = false,
                           WindowsToPaint = PaintWebViewOnly);
+
+  void performLayeredWindowUpdate();
 
   WebCore::DragOperation keyStateToDragOperation(DWORD grfKeyState) const;
 
@@ -1152,6 +1161,7 @@ class WebView : public IWebView,
 #endif
 
   bool m_nextDisplayIsSynchronous;
+  bool m_usesLayeredWindow;
 
   HCURSOR m_lastSetCursor;
 
