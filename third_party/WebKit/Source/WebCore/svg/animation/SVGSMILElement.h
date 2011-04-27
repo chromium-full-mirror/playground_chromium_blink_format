@@ -104,6 +104,8 @@ class SVGSMILElement : public SVGElement {
   void addBeginTime(SMILTime);
   void addEndTime(SMILTime);
 
+  void setInactive() { m_activeState = Inactive; }
+
  private:
   virtual void startedActiveInterval() = 0;
   virtual void updateAnimation(float percent,
