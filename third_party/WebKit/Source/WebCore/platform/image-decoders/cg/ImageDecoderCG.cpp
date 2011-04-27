@@ -86,7 +86,7 @@ static CGColorSpaceRef createColorSpace(const ColorProfile& colorProfile) {
       AdoptCF, CFDataCreate(kCFAllocatorDefault,
                             reinterpret_cast<const UInt8*>(colorProfile.data()),
                             colorProfile.size()));
-#if !defined(TARGETING_TIGER) && !defined(TARGETING_LEOPARD)
+#ifndef TARGETING_LEOPARD
   return CGColorSpaceCreateWithICCProfile(data.get());
 #else
   RetainPtr<CGDataProviderRef> profileDataProvider(

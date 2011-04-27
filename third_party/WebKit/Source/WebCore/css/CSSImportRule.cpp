@@ -72,7 +72,7 @@ void CSSImportRule::setCSSStyleSheet(const String& href,
       parent && parent->document() && parent->document()->settings() &&
       parent->document()->settings()->needsSiteSpecificQuirks();
 
-#if defined(BUILDING_ON_TIGER) || defined(BUILDING_ON_LEOPARD)
+#ifdef BUILDING_ON_LEOPARD
   if (enforceMIMEType && needsSiteSpecificQuirks) {
     // Covers both http and https, with or without "www."
     if (baseURL.string().contains("mcafee.com/japan/", false))

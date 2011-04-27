@@ -54,11 +54,9 @@ class KeyboardEvent;
 - (DOMDocumentFragment*)_documentFragmentFromPasteboard:
     (NSPasteboard*)pasteboard;
 - (NSEvent*)_mouseDownEvent;
-#ifndef BUILDING_ON_TIGER
 - (BOOL)isGrammarCheckingEnabled;
 - (void)setGrammarCheckingEnabled:(BOOL)flag;
 - (void)toggleGrammarChecking:(id)sender;
-#endif
 - (WebCore::CachedImage*)promisedDragTIFFDataSource;
 - (void)setPromisedDragTIFFDataSource:(WebCore::CachedImage*)source;
 - (void)_web_updateLayoutAndStyleIfNeededRecursive;

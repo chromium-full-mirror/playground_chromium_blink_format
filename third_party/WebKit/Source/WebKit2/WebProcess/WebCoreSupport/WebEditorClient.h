@@ -107,13 +107,9 @@ class WebEditorClient : public WebCore::EditorClient,
   virtual void setInsertionPasteboard(NSPasteboard*);
   virtual NSURL* canonicalizeURL(NSURL*);
   virtual NSURL* canonicalizeURLString(NSString*);
-#ifdef BUILDING_ON_TIGER
-  virtual NSArray* pasteboardTypesForSelection(WebCore::Frame*);
-#endif
 #endif
 
-#if PLATFORM(MAC) && !defined(BUILDING_ON_TIGER) && \
-    !defined(BUILDING_ON_LEOPARD)
+#if PLATFORM(MAC) && !defined(BUILDING_ON_LEOPARD)
   virtual void uppercaseWord();
   virtual void lowercaseWord();
   virtual void capitalizeWord();
@@ -153,8 +149,7 @@ class WebEditorClient : public WebCore::EditorClient,
                                     Vector<WebCore::GrammarDetail>&,
                                     int* badGrammarLocation,
                                     int* badGrammarLength);
-#if PLATFORM(MAC) && !defined(BUILDING_ON_TIGER) && \
-    !defined(BUILDING_ON_LEOPARD)
+#if PLATFORM(MAC) && !defined(BUILDING_ON_LEOPARD)
   virtual void checkTextOfParagraph(
       const UChar* text,
       int length,

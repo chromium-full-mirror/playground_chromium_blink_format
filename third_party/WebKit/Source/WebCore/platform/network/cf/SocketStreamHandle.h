@@ -67,7 +67,6 @@ class SocketStreamHandle : public ThreadSafeRefCounted<SocketStreamHandle>,
   void createStreams();
   void scheduleStreams();
   void chooseProxy();
-#ifndef BUILDING_ON_TIGER
   void chooseProxyFromArray(CFArrayRef);
   void executePACFileURL(CFURLRef);
   void removePACRunLoopSource();
@@ -77,7 +76,6 @@ class SocketStreamHandle : public ThreadSafeRefCounted<SocketStreamHandle>,
                                    CFErrorRef error);
   static void pacExecutionCallbackMainThread(void*);
   static CFStringRef copyPACExecutionDescription(void*);
-#endif
 
   bool shouldUseSSL() const { return m_url.protocolIs("wss"); }
   unsigned short port() const;
@@ -94,9 +92,7 @@ class SocketStreamHandle : public ThreadSafeRefCounted<SocketStreamHandle>,
   void readStreamCallback(CFStreamEventType);
   void writeStreamCallback(CFStreamEventType);
 
-#ifndef BUILDING_ON_TIGER
   void reportErrorToClient(CFErrorRef);
-#endif
 
   // No authentication for streams per se, but proxy may ask for credentials.
   virtual void receivedCredential(const AuthenticationChallenge&,

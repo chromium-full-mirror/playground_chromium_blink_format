@@ -205,7 +205,7 @@ CFStringRef createXMLStringFromWebArchiveData(CFDataRef webArchiveData) {
   CFErrorRef error = 0;
   CFPropertyListFormat format = kCFPropertyListBinaryFormat_v1_0;
 
-#if defined(BUILDING_ON_TIGER) || defined(BUILDING_ON_LEOPARD)
+#ifdef BUILDING_ON_LEOPARD
   CFIndex bytesCount = CFDataGetLength(webArchiveData);
   RetainPtr<CFReadStreamRef> readStream(
       AdoptCF, CFReadStreamCreateWithBytesNoCopy(
@@ -283,7 +283,7 @@ CFStringRef createXMLStringFromWebArchiveData(CFDataRef webArchiveData) {
 
   error = 0;
 
-#if defined(BUILDING_ON_TIGER) || defined(BUILDING_ON_LEOPARD)
+#ifdef BUILDING_ON_LEOPARD
   RetainPtr<CFDataRef> xmlData(
       AdoptCF,
       CFPropertyListCreateXMLData(kCFAllocatorDefault, propertyList.get()));

@@ -171,8 +171,7 @@ void ComplexTextController::collectComplexTextRunsForCharactersCoreText(
         WTF_ARRAY_LENGTH(optionKeys), &kCFCopyStringDictionaryKeyCallBacks,
         &kCFTypeDictionaryValueCallBacks);
 
-#if !defined(BUILDING_ON_TIGER) && !defined(BUILDING_ON_LEOPARD) && \
-    !defined(BUILDING_ON_SNOW_LEOPARD)
+#if !defined(BUILDING_ON_LEOPARD) && !defined(BUILDING_ON_SNOW_LEOPARD)
     ProviderInfo info = {cp, length,
                          fontData->getCFStringAttributes(
                              m_font.typesettingFeatures(),

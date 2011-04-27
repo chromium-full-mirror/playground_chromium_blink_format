@@ -99,13 +99,7 @@
 
 // Use a background thread to periodically scavenge memory to release back to
 // the system
-// https://bugs.webkit.org/show_bug.cgi?id=27900: don't turn this on for Tiger
-// until we have figured out why it caused a crash.
-#if defined(BUILDING_ON_TIGER)
-#define USE_BACKGROUND_THREAD_TO_SCAVENGE_MEMORY 0
-#else
 #define USE_BACKGROUND_THREAD_TO_SCAVENGE_MEMORY 1
-#endif
 
 #ifndef NDEBUG
 namespace WTF {
@@ -4728,13 +4722,12 @@ malloc_introspection_t jscore_fastmalloc_introspection = {
   &FastMallocZone::forceUnlock,
   &FastMallocZone::statistics
 
-#if !defined(BUILDING_ON_TIGER) && !defined(BUILDING_ON_LEOPARD)
+#ifndef BUILDING_ON_LEOPARD
   ,
   0  // zone_locked will not be called on the zone unless it advertises itself
      // as version five or higher.
 #endif
-#if !defined(BUILDING_ON_TIGER) && !defined(BUILDING_ON_LEOPARD) && \
-    !defined(BUILDING_ON_SNOW_LEOPARD)
+#if !defined(BUILDING_ON_LEOPARD) && !defined(BUILDING_ON_SNOW_LEOPARD)
   ,
   0,
   0,
