@@ -1890,7 +1890,7 @@ bool RenderBox::sizesToIntrinsicLogicalWidth(LogicalWidthType widthType) const {
        parent()->style()->boxAlign() != BSTRETCH))
     return true;
 
-  // Button, input, select, textarea, legend and datagrid treat
+  // Button, input, select, textarea, and legend treat
   // width value of 'auto' as 'intrinsic' unless it's in a
   // stretching vertical flexbox.
   // FIXME: Think about block-flow here.
@@ -1902,7 +1902,7 @@ bool RenderBox::sizesToIntrinsicLogicalWidth(LogicalWidthType widthType) const {
       node() &&
       (node()->hasTagName(inputTag) || node()->hasTagName(selectTag) ||
        node()->hasTagName(buttonTag) || node()->hasTagName(textareaTag) ||
-       node()->hasTagName(legendTag) || node()->hasTagName(datagridTag)))
+       node()->hasTagName(legendTag)))
     return true;
 
   return false;

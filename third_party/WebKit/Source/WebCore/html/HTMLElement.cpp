@@ -81,15 +81,13 @@ bool HTMLElement::ieForbidsInsertHTML() const {
   // for which no end tag should be serialized. It's unclear if the list for
   // IE compat and the list for serialization sanity are the same.
   if (hasLocalName(areaTag) || hasLocalName(baseTag) ||
-      hasLocalName(basefontTag) || hasLocalName(brTag) || hasLocalName(colTag)
-#if ENABLE(DATAGRID)
-      || hasLocalName(dcellTag) || hasLocalName(dcolTag)
-#endif
-      || hasLocalName(embedTag) || hasLocalName(frameTag) ||
-      hasLocalName(hrTag) || hasLocalName(imageTag) || hasLocalName(imgTag) ||
-      hasLocalName(inputTag) || hasLocalName(isindexTag) ||
-      hasLocalName(linkTag) || hasLocalName(metaTag) ||
-      hasLocalName(paramTag) || hasLocalName(sourceTag) || hasLocalName(wbrTag))
+      hasLocalName(basefontTag) || hasLocalName(brTag) ||
+      hasLocalName(colTag) || hasLocalName(embedTag) ||
+      hasLocalName(frameTag) || hasLocalName(hrTag) || hasLocalName(imageTag) ||
+      hasLocalName(imgTag) || hasLocalName(inputTag) ||
+      hasLocalName(isindexTag) || hasLocalName(linkTag) ||
+      hasLocalName(metaTag) || hasLocalName(paramTag) ||
+      hasLocalName(sourceTag) || hasLocalName(wbrTag))
     return true;
 // FIXME: I'm not sure why dashboard mode would want to change the
 // serialization of <canvas>, that seems like a bad idea.
