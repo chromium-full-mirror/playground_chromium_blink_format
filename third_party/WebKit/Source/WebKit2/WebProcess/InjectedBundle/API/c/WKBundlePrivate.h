@@ -137,6 +137,17 @@ WKBundlePageSizeAndMarginsInPixels(WKBundleRef bundle,
 WK_EXPORT bool WKBundleIsPageBoxVisible(WKBundleRef bundle,
                                         WKBundleFrameRef frameRef,
                                         int);
+WK_EXPORT void WKBundleAddOriginAccessWhitelistEntry(WKBundleRef bundle,
+                                                     WKStringRef,
+                                                     WKStringRef,
+                                                     WKStringRef,
+                                                     bool);
+WK_EXPORT void WKBundleRemoveOriginAccessWhitelistEntry(WKBundleRef bundle,
+                                                        WKStringRef,
+                                                        WKStringRef,
+                                                        WKStringRef,
+                                                        bool);
+WK_EXPORT void WKBundleResetOriginAccessWhitelists(WKBundleRef bundle);
 
 #ifdef __cplusplus
 }

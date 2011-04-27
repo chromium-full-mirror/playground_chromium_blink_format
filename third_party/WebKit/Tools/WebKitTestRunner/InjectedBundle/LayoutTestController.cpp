@@ -360,6 +360,28 @@ void LayoutTestController::setFrameFlatteningEnabled(bool enabled) {
                                     enabled);
 }
 
+void LayoutTestController::addOriginAccessWhitelistEntry(
+    JSStringRef sourceOrigin,
+    JSStringRef destinationProtocol,
+    JSStringRef destinationHost,
+    bool allowDestinationSubdomains) {
+  WKBundleAddOriginAccessWhitelistEntry(
+      InjectedBundle::shared().bundle(), toWK(sourceOrigin).get(),
+      toWK(destinationProtocol).get(), toWK(destinationHost).get(),
+      allowDestinationSubdomains);
+}
+
+void LayoutTestController::removeOriginAccessWhitelistEntry(
+    JSStringRef sourceOrigin,
+    JSStringRef destinationProtocol,
+    JSStringRef destinationHost,
+    bool allowDestinationSubdomains) {
+  WKBundleRemoveOriginAccessWhitelistEntry(
+      InjectedBundle::shared().bundle(), toWK(sourceOrigin).get(),
+      toWK(destinationProtocol).get(), toWK(destinationHost).get(),
+      allowDestinationSubdomains);
+}
+
 int LayoutTestController::numberOfPages(double pageWidthInPixels,
                                         double pageHeightInPixels) {
   WKBundleFrameRef mainFrame =
