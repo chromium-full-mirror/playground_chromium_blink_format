@@ -35,6 +35,7 @@ namespace WebCore {
 
 class Document;
 class DocumentFragment;
+class Element;
 class KURL;
 class Node;
 class Range;
@@ -68,6 +69,7 @@ String createFullMarkup(const Node*);
 String createFullMarkup(const Range*);
 
 String urlToMarkup(const KURL&, const String& title);
+String imageToMarkup(const KURL&, Element*);
 }
 
 #endif  // markup_h
