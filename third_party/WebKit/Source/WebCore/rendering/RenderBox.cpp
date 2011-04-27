@@ -837,7 +837,7 @@ BackgroundBleedAvoidance RenderBox::determineBackgroundBleedAvoidance(
   const RenderStyle* style = this->style();
 
   if (!style->hasBackground() || !style->hasBorder() ||
-      !style->hasBorderRadius())
+      !style->hasBorderRadius() || borderImageIsLoadedAndCanBeRendered())
     return BackgroundBleedNone;
 
   AffineTransform ctm = context->getCTM();

@@ -463,6 +463,7 @@ class RenderObject : public CachedResourceClient {
   bool hasLayer() const { return m_hasLayer; }
 
   bool hasBoxDecorations() const { return m_paintBackground; }
+  bool borderImageIsLoadedAndCanBeRendered() const;
   bool mustRepaintBackgroundOrBorder() const;
   bool hasBackground() const { return style()->hasBackground(); }
   bool needsLayout() const {
