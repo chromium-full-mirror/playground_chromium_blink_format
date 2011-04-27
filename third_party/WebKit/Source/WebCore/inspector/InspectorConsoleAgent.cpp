@@ -134,8 +134,8 @@ void InspectorConsoleAgent::addMessageToConsole(
     PassRefPtr<ScriptCallStack> callStack) {
   if (!m_inspectorAgent->enabled())
     return;
-  addConsoleMessage(
-      new ConsoleMessage(source, type, level, message, arguments, callStack));
+  addConsoleMessage(adoptPtr(
+      new ConsoleMessage(source, type, level, message, arguments, callStack)));
 }
 
 void InspectorConsoleAgent::addMessageToConsole(MessageSource source,
@@ -146,8 +146,8 @@ void InspectorConsoleAgent::addMessageToConsole(MessageSource source,
                                                 const String& sourceID) {
   if (!m_inspectorAgent->enabled())
     return;
-  addConsoleMessage(
-      new ConsoleMessage(source, type, level, message, lineNumber, sourceID));
+  addConsoleMessage(adoptPtr(
+      new ConsoleMessage(source, type, level, message, lineNumber, sourceID)));
 }
 
 void InspectorConsoleAgent::startTiming(const String& title) {
@@ -229,9 +229,9 @@ void InspectorConsoleAgent::didReceiveResponse(
         "Failed to load resource: the server responded with a status of ",
         String::number(response.httpStatusCode()), " (",
         response.httpStatusText(), ')');
-    addConsoleMessage(new ConsoleMessage(
+    addConsoleMessage(adoptPtr(new ConsoleMessage(
         OtherMessageSource, NetworkErrorMessageType, ErrorMessageLevel, message,
-        response.url().string(), identifier));
+        response.url().string(), identifier)));
   }
 }
 
@@ -244,9 +244,9 @@ void InspectorConsoleAgent::didFailLoading(unsigned long identifier,
   String message = "Failed to load resource";
   if (!error.localizedDescription().isEmpty())
     message += ": " + error.localizedDescription();
-  addConsoleMessage(new ConsoleMessage(
+  addConsoleMessage(adoptPtr(new ConsoleMessage(
       OtherMessageSource, NetworkErrorMessageType, ErrorMessageLevel, message,
-      error.failingURL(), identifier));
+      error.failingURL(), identifier)));
 }
 
 void InspectorConsoleAgent::setMonitoringXHREnabled(ErrorString*,

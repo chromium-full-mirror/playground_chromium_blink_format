@@ -45,7 +45,7 @@ void MessagePortChannel::createChannel(PassRefPtr<MessagePort> port1,
 
 PassOwnPtr<MessagePortChannel> MessagePortChannel::create(
     PassRefPtr<PlatformMessagePortChannel> channel) {
-  return new MessagePortChannel(channel);
+  return adoptPtr(new MessagePortChannel(channel));
 }
 
 MessagePortChannel::MessagePortChannel(
