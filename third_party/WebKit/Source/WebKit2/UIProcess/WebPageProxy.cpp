@@ -3349,6 +3349,8 @@ PassRefPtr<WebImage> WebPageProxy::createSnapshotOfVisibleContent() {
       Messages::WebPage::CreateSnapshotOfVisibleContent(),
       Messages::WebPage::CreateSnapshotOfVisibleContent::Reply(snapshotHandle),
       m_pageID, createSnapshotOfVisibleContentSyncMessageTimeout);
+  if (snapshotHandle.isNull())
+    return 0;
   return WebImage::create(ShareableBitmap::create(snapshotHandle));
 }
 
