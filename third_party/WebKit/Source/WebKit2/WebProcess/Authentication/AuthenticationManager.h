@@ -42,6 +42,7 @@ class Credential;
 namespace WebKit {
 
 class Download;
+class PlatformCertificateInfo;
 class WebFrame;
 
 class AuthenticationManager {
@@ -62,7 +63,8 @@ class AuthenticationManager {
       const WebCore::AuthenticationChallenge&);
 
   void useCredentialForChallenge(uint64_t challengeID,
-                                 const WebCore::Credential&);
+                                 const WebCore::Credential&,
+                                 const PlatformCertificateInfo&);
   void continueWithoutCredentialForChallenge(uint64_t challengeID);
   void cancelChallenge(uint64_t challengeID);
 
@@ -72,6 +74,10 @@ class AuthenticationManager {
   void didReceiveAuthenticationManagerMessage(CoreIPC::Connection*,
                                               CoreIPC::MessageID,
                                               CoreIPC::ArgumentDecoder*);
+
+  bool tryUsePlatformCertificateInfoForChallenge(
+      const WebCore::AuthenticationChallenge&,
+      const PlatformCertificateInfo&);
 
   typedef HashMap<uint64_t, WebCore::AuthenticationChallenge>
       AuthenticationChallengeMap;

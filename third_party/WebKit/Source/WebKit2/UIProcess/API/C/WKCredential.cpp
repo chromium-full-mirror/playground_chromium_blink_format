@@ -26,6 +26,7 @@
 #include "config.h"
 #include "WKCredential.h"
 
+#include "WebCertificateInfo.h"
 #include "WebCredential.h"
 #include "WebString.h"
 #include "WKAPICast.h"
@@ -41,6 +42,13 @@ WKCredentialRef WKCredentialCreate(WKStringRef username,
                                    WKCredentialPersistence persistence) {
   RefPtr<WebCredential> credential = WebCredential::create(
       toImpl(username), toImpl(password), toCredentialPersistence(persistence));
+  return toAPI(credential.release().releaseRef());
+}
+
+WKCredentialRef WKCredentialCreateWithCertificateInfo(
+    WKCertificateInfoRef certificateInfo) {
+  RefPtr<WebCredential> credential =
+      WebCredential::create(toImpl(certificateInfo));
   return toAPI(credential.release().releaseRef());
 }
 
