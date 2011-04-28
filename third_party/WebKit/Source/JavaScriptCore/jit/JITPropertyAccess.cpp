@@ -878,16 +878,10 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
   Jump failureCases1 = checkStructure(regT0, structure);
 
   // Check the prototype object's Structure had not changed.
-  const void* prototypeStructureAddress = protoObject->addressOfStructure();
-#if CPU(X86_64)
-  move(TrustedImmPtr(prototypeStructure), regT3);
+  move(TrustedImmPtr(protoObject), regT3);
   Jump failureCases2 =
-      branchPtr(NotEqual, AbsoluteAddress(prototypeStructureAddress), regT3);
-#else
-  Jump failureCases2 =
-      branchPtr(NotEqual, AbsoluteAddress(prototypeStructureAddress),
+      branchPtr(NotEqual, Address(regT3, JSCell::structureOffset()),
                 TrustedImmPtr(prototypeStructure));
-#endif
 
   bool needsStubLink = false;
 
@@ -1043,16 +1037,10 @@ void JIT::privateCompileGetByIdProtoList(
   Jump failureCases1 = checkStructure(regT0, structure);
 
   // Check the prototype object's Structure had not changed.
-  const void* prototypeStructureAddress = protoObject->addressOfStructure();
-#if CPU(X86_64)
-  move(TrustedImmPtr(prototypeStructure), regT3);
+  move(TrustedImmPtr(protoObject), regT3);
   Jump failureCases2 =
-      branchPtr(NotEqual, AbsoluteAddress(prototypeStructureAddress), regT3);
-#else
-  Jump failureCases2 =
-      branchPtr(NotEqual, AbsoluteAddress(prototypeStructureAddress),
+      branchPtr(NotEqual, Address(regT3, JSCell::structureOffset()),
                 TrustedImmPtr(prototypeStructure));
-#endif
 
   // Checks out okay!
   bool needsStubLink = false;
