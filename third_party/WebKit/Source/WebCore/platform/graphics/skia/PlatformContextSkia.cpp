@@ -211,12 +211,7 @@ PlatformContextSkia::PlatformContextSkia(SkCanvas* canvas)
     : m_canvas(canvas),
       m_printing(false),
       m_drawingToImageBuffer(false),
-      m_accelerationMode(NoAcceleration)
-#if ENABLE(ACCELERATED_2D_CANVAS)
-      ,
-      m_gpuCanvas(0)
-#endif
-      ,
+      m_accelerationMode(NoAcceleration),
       m_backingStoreState(None) {
   m_stateStack.append(State());
   m_state = &m_stateStack.last();

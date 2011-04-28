@@ -415,7 +415,7 @@ const TextRun& ComplexTextController::getNormalizedTextRun(
   normalizeSpacesAndMirrorChars(sourceText, originalRun.rtl(),
                                 normalizedBuffer.get(), normalizedBufferLength);
 
-  normalizedRun.set(new TextRun(originalRun));
+  normalizedRun = adoptPtr(new TextRun(originalRun));
   normalizedRun->setText(normalizedBuffer.get(), normalizedBufferLength);
   return *normalizedRun;
 }
