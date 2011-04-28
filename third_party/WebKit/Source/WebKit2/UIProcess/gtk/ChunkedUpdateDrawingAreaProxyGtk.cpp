@@ -30,6 +30,7 @@
 
 #include "RefPtrCairo.h"
 #include "UpdateChunk.h"
+#include "WebKitWebViewBase.h"
 #include "WebProcessProxy.h"
 #include "WebView.h"
 #include <WebCore/GtkVersioning.h>
@@ -40,7 +41,7 @@ using namespace WebCore;
 namespace WebKit {
 
 WebPageProxy* ChunkedUpdateDrawingAreaProxy::page() {
-  return m_webView->page();
+  return webkitWebViewBaseGetPage(m_webView);
 }
 
 void ChunkedUpdateDrawingAreaProxy::ensureBackingStore() {
@@ -48,7 +49,7 @@ void ChunkedUpdateDrawingAreaProxy::ensureBackingStore() {
     return;
 
   m_backingStoreImage = gdk_window_create_similar_surface(
-      gtk_widget_get_window(m_webView->window()), CAIRO_CONTENT_COLOR_ALPHA,
+      gtk_widget_get_window(GTK_WIDGET(m_webView)), CAIRO_CONTENT_COLOR_ALPHA,
       size().width(), size().height());
 }
 
@@ -86,7 +87,7 @@ void ChunkedUpdateDrawingAreaProxy::drawUpdateChunkIntoBackingStore(
                            updateChunkRect.y());
   cairo_paint(cr.get());
 
-  gtk_widget_queue_draw_area(m_webView->window(), updateChunkRect.x(),
+  gtk_widget_queue_draw_area(GTK_WIDGET(m_webView), updateChunkRect.x(),
                              updateChunkRect.y(), updateChunkRect.width(),
                              updateChunkRect.height());
 }
