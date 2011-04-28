@@ -39,8 +39,6 @@ WK_EXPORT WKViewRef WKViewCreate(WKContextRef context,
 
 WK_EXPORT WKPageRef WKViewGetPage(WKViewRef view);
 
-WK_EXPORT WKURLRef WKURLCreateWithURL(const char*);
-
 #ifdef __cplusplus
 }
 #endif
