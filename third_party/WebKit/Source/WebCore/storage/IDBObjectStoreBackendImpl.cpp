@@ -366,6 +366,10 @@ void IDBObjectStoreBackendImpl::deleteFunction(
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBKey> key = prpKey;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
+  if (key->type() == IDBKey::NullType) {
+    ec = IDBDatabaseException::DATA_ERR;
+    return;
+  }
 
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBObjectStoreBackendImpl::deleteInternal,
