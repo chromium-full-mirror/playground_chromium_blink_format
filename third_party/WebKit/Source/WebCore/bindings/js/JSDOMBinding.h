@@ -43,7 +43,6 @@ class DebuggerCallFrame;
 
 namespace WebCore {
 
-class CSSValue;
 class Document;
 class Frame;
 class JSNode;
@@ -231,8 +230,6 @@ inline void* root(StyleBase* styleBase) {
     return root(node);
   return styleBase;
 }
-
-HashMap<CSSValue*, void*>& cssValueRoots();
 
 const JSC::HashTable* getHashTableForGlobalData(
     JSC::JSGlobalData&,
