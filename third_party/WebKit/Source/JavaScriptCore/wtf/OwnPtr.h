@@ -30,7 +30,7 @@
 
 // Remove this once we make all WebKit code compatible with stricter rules about
 // OwnPtr.
-#if !PLATFORM(MAC)
+#if !PLATFORM(MAC) && !PLATFORM(CHROMIUM)
 #define LOOSE_OWN_PTR
 #endif
 
