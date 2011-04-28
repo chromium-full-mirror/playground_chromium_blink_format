@@ -64,7 +64,8 @@ typedef struct HICON__* HICON;
 typedef HICON HCURSOR;
 #endif
 
-#if PLATFORM(WIN) || PLATFORM(MAC) || PLATFORM(GTK) || PLATFORM(QT)
+#if PLATFORM(WIN) || PLATFORM(MAC) || PLATFORM(GTK) || PLATFORM(QT) || \
+    PLATFORM(EFL)
 #define WTF_USE_LAZY_NATIVE_CURSOR 1
 #endif
 
@@ -157,12 +158,7 @@ class Cursor {
 
   static const Cursor& fromType(Cursor::Type);
 
-  Cursor()
-#if !PLATFORM(EFL)
-      : m_platformCursor(0)
-#endif
-  {
-  }
+  Cursor() : m_platformCursor(0) {}
 
   Cursor(Image*, const IntPoint& hotSpot);
   Cursor(const Cursor&);
