@@ -31,8 +31,6 @@
 #include "config.h"
 #include "ScrollView.h"
 
-#if USE(NATIVE_GTK_MAIN_FRAME_SCROLLBAR)
-
 #include "ChromeClient.h"
 #include "FloatRect.h"
 #include "Frame.h"
@@ -63,7 +61,7 @@ PassRefPtr<Scrollbar> ScrollView::createScrollbar(
     ScrollbarOrientation orientation) {
   // If this is an interior frame scrollbar, we want to create a totally fake
   // scrollbar with no GtkAdjustment backing it.
-  if (parent())
+  if (parent() || (hostWindow() && !hostWindow()->platformPageClient()))
     return Scrollbar::createNativeScrollbar(this, orientation,
                                             RegularScrollbar);
 
@@ -250,5 +248,3 @@ void ScrollView::setScrollbarModes(ScrollbarMode horizontalMode,
     hostWindow()->scrollbarsModeDidChange();
 }
 }
-
-#endif  // USE(NATIVE_GTK_MAIN_FRAME_SCROLLBAR)
