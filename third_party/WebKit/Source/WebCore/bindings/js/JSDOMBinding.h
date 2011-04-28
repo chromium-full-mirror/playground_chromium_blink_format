@@ -217,8 +217,8 @@ inline void* root(Node* node) {
   if (node->inDocument())
     return node->document();
 
-  while (node->parentNode())
-    node = node->parentNode();
+  while (node->parentOrHostNode())
+    node = node->parentOrHostNode();
   return node;
 }
 
