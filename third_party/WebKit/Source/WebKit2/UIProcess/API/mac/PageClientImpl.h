@@ -147,6 +147,8 @@ class PageClientImpl : public PageClient {
 
   virtual float userSpaceScaleFactor() const;
 
+  virtual WKView* wkView() const { return m_wkView; }
+
   WKView* m_wkView;
   RetainPtr<WKEditorUndoTargetObjC> m_undoTarget;
 #if !defined(BUILDING_ON_SNOW_LEOPARD)
