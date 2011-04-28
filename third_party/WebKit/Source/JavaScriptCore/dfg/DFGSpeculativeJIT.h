@@ -83,7 +83,7 @@ struct SpeculationCheck {
     NodeIndex nodeIndex;
     DataFormat format;
   };
-  RegisterInfo m_gprInfo[numberOfGPRs];
+  RegisterInfo m_gprInfo[GPRInfo::numberOfRegisters];
   NodeIndex m_fprInfo[numberOfFPRs];
 };
 typedef SegmentedVector<SpeculationCheck, 16> SpeculationCheckVector;
@@ -249,20 +249,16 @@ class SpeculateIntegerOperand {
 
   NodeIndex index() const { return m_index; }
 
-  GPRReg gpr() {
-    if (m_gprOrInvalid == InvalidGPRReg)
-      m_gprOrInvalid = m_jit->fillSpeculateInt(index(), m_format);
-    return m_gprOrInvalid;
-  }
-
   DataFormat format() {
     gpr();  // m_format is set when m_gpr is locked.
     ASSERT(m_format == DataFormatInteger || m_format == DataFormatJSInteger);
     return m_format;
   }
 
-  MacroAssembler::RegisterID registerID() {
-    return JITCompiler::gprToRegisterID(gpr());
+  GPRReg gpr() {
+    if (m_gprOrInvalid == InvalidGPRReg)
+      m_gprOrInvalid = m_jit->fillSpeculateInt(index(), m_format);
+    return m_gprOrInvalid;
   }
 
  private:
@@ -294,10 +290,6 @@ class SpeculateStrictInt32Operand {
     return m_gprOrInvalid;
   }
 
-  MacroAssembler::RegisterID registerID() {
-    return JITCompiler::gprToRegisterID(gpr());
-  }
-
  private:
   SpeculativeJIT* m_jit;
   NodeIndex m_index;
@@ -324,10 +316,6 @@ class SpeculateCellOperand {
     if (m_gprOrInvalid == InvalidGPRReg)
       m_gprOrInvalid = m_jit->fillSpeculateCell(index());
     return m_gprOrInvalid;
-  }
-
-  MacroAssembler::RegisterID registerID() {
-    return JITCompiler::gprToRegisterID(gpr());
   }
 
  private:
