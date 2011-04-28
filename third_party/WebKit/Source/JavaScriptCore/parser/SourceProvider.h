@@ -44,7 +44,9 @@ class SourceProvider : public RefCounted<SourceProvider> {
       : m_url(url),
         m_validated(false),
         m_cache(cache ? cache : new SourceProviderCache),
-        m_cacheOwned(!cache) {}
+        m_cacheOwned(!cache) {
+    deprecatedTurnOffVerifier();
+  }
   virtual ~SourceProvider() {
     if (m_cacheOwned)
       delete m_cache;
