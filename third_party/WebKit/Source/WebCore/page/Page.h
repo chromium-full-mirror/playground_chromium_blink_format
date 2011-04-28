@@ -87,9 +87,6 @@ class StorageNamespace;
 #if ENABLE(NOTIFICATIONS)
 class NotificationPresenter;
 #endif
-#if ENABLE(WML)
-class WMLPageState;
-#endif
 
 typedef uint64_t LinkHash;
 
@@ -313,10 +310,6 @@ class Page {
   void setSessionStorage(PassRefPtr<StorageNamespace>);
 #endif
 
-#if ENABLE(WML)
-  WMLPageState* wmlPageState();
-#endif
-
   void setCustomHTMLTokenizerTimeDelay(double);
   bool hasCustomHTMLTokenizerTimeDelay() const {
     return m_customHTMLTokenizerTimeDelay != -1;
@@ -447,10 +440,6 @@ class Page {
 
 #if ENABLE(DOM_STORAGE)
   RefPtr<StorageNamespace> m_sessionStorage;
-#endif
-
-#if ENABLE(WML)
-  OwnPtr<WMLPageState> m_wmlPageState;
 #endif
 
 #if ENABLE(NOTIFICATIONS)

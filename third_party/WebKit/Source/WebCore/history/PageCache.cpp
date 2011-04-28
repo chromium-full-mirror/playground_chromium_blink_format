@@ -312,10 +312,6 @@ bool PageCache::canCachePageContainingThisFrame(Frame* frame) {
              ->applicationCacheHost()
              ->canCacheInPageCache()
 #endif
-#if ENABLE(WML)
-         && !frame->document()->containsWMLContent() &&
-         !frame->document()->isWMLDocument()
-#endif
          && frame->loader()->client()->canCachePage();
 }
 

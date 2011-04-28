@@ -68,7 +68,6 @@ typedef enum {
                              // WebCore::FrameLoadTypeRedirectWithLockedBackForwardList
   WebFrameLoadTypeReplace,
   WebFrameLoadTypeReloadFromOrigin,
-  WebFrameLoadTypeBackWMLDeckNotAccessible
 } WebFrameLoadType;
 
 @interface WebFrame (WebPrivate)

@@ -78,10 +78,6 @@ class BackForwardListImpl : public BackForwardList {
   void removeItem(HistoryItem*);
   HistoryItemVector& entries();
 
-#if ENABLE(WML)
-  virtual void clearWMLPageHistory();
-#endif
-
  private:
   BackForwardListImpl(Page*);
 

@@ -62,7 +62,6 @@ enum FrameLoadType {
                                                    // redirect.
   FrameLoadTypeReplace,
   FrameLoadTypeReloadFromOrigin,
-  FrameLoadTypeBackWMLDeckNotAccessible
 };
 
 enum NavigationType {

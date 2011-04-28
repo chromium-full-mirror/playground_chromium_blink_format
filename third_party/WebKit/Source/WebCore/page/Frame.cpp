@@ -110,10 +110,6 @@
 #include "TiledBackingStore.h"
 #endif
 
-#if ENABLE(WML)
-#include "WMLNames.h"
-#endif
-
 using namespace std;
 
 namespace WebCore {
@@ -180,10 +176,6 @@ inline Frame::Frame(Page* page,
   MathMLNames::init();
   XMLNSNames::init();
   XMLNames::init();
-
-#if ENABLE(WML)
-  WMLNames::init();
-#endif
 
   if (!ownerElement) {
 #if ENABLE(TILED_BACKING_STORE)

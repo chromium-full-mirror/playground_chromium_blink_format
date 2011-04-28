@@ -37,8 +37,7 @@ class FormDataBuilder {
   static TextEncoding encodingFromAcceptCharset(const String& acceptCharset,
                                                 Document* document);
 
-  // Helper functions used by HTMLFormElement/WMLGoElement for multi-part form
-  // data
+  // Helper functions used by HTMLFormElement for multi-part form data
   static Vector<char> generateUniqueBoundaryString();
   static void beginMultiPartHeader(Vector<char>&,
                                    const CString& boundary,
@@ -53,8 +52,7 @@ class FormDataBuilder {
                                               const CString& mimeType);
   static void finishMultiPartHeader(Vector<char>&);
 
-  // Helper functions used by HTMLFormElement/WMLGoElement for non multi-part
-  // form data
+  // Helper functions used by HTMLFormElement for non multi-part form data
   static void addKeyValuePairAsFormData(Vector<char>&,
                                         const CString& key,
                                         const CString& value);

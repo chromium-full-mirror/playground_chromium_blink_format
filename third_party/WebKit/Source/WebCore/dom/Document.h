@@ -444,9 +444,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
 #endif
   virtual bool isPluginDocument() const { return false; }
   virtual bool isMediaDocument() const { return false; }
-#if ENABLE(WML)
-  virtual bool isWMLDocument() const { return false; }
-#endif
 #if ENABLE(XHTMLMP)
   bool isXHTMLMPDocument() const;
   bool shouldProcessNoscriptElement() const {
@@ -1162,14 +1159,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
   void setUsingGeolocation(bool f) { m_usingGeolocation = f; }
   bool usingGeolocation() const { return m_usingGeolocation; };
 
-#if ENABLE(WML)
-  void setContainsWMLContent(bool value) { m_containsWMLContent = value; }
-  bool containsWMLContent() const { return m_containsWMLContent; }
-
-  void resetWMLPageState();
-  void initializeWMLPageState();
-#endif
-
   bool containsValidityStyleRules() const {
     return m_containsValidityStyleRules;
   }
@@ -1541,10 +1530,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
   bool m_usingGeolocation;
 
   RefPtr<EventQueue> m_eventQueue;
-
-#if ENABLE(WML)
-  bool m_containsWMLContent;
-#endif
 
   RefPtr<DocumentWeakReference> m_weakReference;
 

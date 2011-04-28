@@ -64,10 +64,6 @@ class WebBackForwardListProxy : public WebCore::BackForwardList {
 
   virtual void close();
 
-#if ENABLE(WML)
-  void clearWMLPageHistory();
-#endif
-
   WebPage* m_page;
 };
 

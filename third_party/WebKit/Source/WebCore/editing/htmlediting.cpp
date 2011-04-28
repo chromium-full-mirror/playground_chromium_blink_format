@@ -48,10 +48,6 @@
 #include <wtf/StdLibExtras.h>
 #include <wtf/unicode/CharacterNames.h>
 
-#if ENABLE(WML)
-#include "WMLNames.h"
-#endif
-
 using namespace std;
 
 namespace WebCore {
@@ -79,11 +75,8 @@ bool canHaveChildrenForEditing(const Node* node) {
          (!node->hasTagName(objectTag) ||
           static_cast<const HTMLObjectElement*>(node)->useFallbackContent()) &&
          !node->hasTagName(iframeTag) && !node->hasTagName(embedTag) &&
-         !node->hasTagName(appletTag) && !node->hasTagName(selectTag)
-#if ENABLE(WML)
-         && !node->hasTagName(WMLNames::doTag)
-#endif
-         && (!node->hasTagName(hrTag) || node->hasChildNodes());
+         !node->hasTagName(appletTag) && !node->hasTagName(selectTag) &&
+         (!node->hasTagName(hrTag) || node->hasChildNodes());
 }
 
 // Compare two positions, taking into account the possibility that one or both
