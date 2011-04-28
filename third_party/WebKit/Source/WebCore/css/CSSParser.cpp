@@ -7062,207 +7062,182 @@ static int cssPropertyID(const UChar* propertyName, unsigned length) {
       ++length;
     }
 
-    if (hasPrefix(buffer, length, "-webkit")) {
-      if (!strcmp(buffer, "-webkit-box-sizing")) {
-        // -webkit-box-sizing worked in Safari 4 and earlier.
-        const char* const boxSizing = "box-sizing";
-        name = boxSizing;
-        length = strlen(boxSizing);
-      } else if (!strcmp(buffer, "-webkit-opacity")) {
-        // Honor -webkit-opacity as a synonym for opacity.
-        // This was the only syntax that worked in Safari 1.1, and may be in use
-        // on some websites and widgets.
-        const char* const opacity = "opacity";
-        name = opacity;
-        length = strlen(opacity);
 #if PLATFORM(IOS)
-      } else if (!strcmp(buffer, "-webkit-hyphenate-locale")) {
-        // Worked in iOS 4.2.
-        const char* const webkitLocale = "-webkit-locale";
-        name = webkitLocale;
-        length = strlen(webkitLocale);
+    if (!strcmp(buffer, "-webkit-hyphenate-locale")) {
+      // Worked in iOS 4.2.
+      const char* const webkitLocale = "-webkit-locale";
+      name = webkitLocale;
+      length = strlen(webkitLocale);
 #endif
-      } else if (hasPrefix(buffer + 7, length - 7, "-border-")) {
-        // -webkit-border-*-*-radius worked in Safari 4 and earlier.
-        // -webkit-border-radius syntax
-        // differs from border-radius, so it is remains as a distinct property.
-        if (!strcmp(buffer + 15, "top-left-radius") ||
-            !strcmp(buffer + 15, "top-right-radius") ||
-            !strcmp(buffer + 15, "bottom-right-radius") ||
-            !strcmp(buffer + 15, "bottom-left-radius")) {
-          name = buffer + 8;
-          length -= 8;
-        }
+    }
+
+    const Property* hashTableEntry = findProperty(name, length);
+    return hashTableEntry ? hashTableEntry->id : 0;
+  }
+
+  int cssPropertyID(const String& string) {
+    return cssPropertyID(string.characters(), string.length());
+  }
+
+  int cssPropertyID(const CSSParserString& string) {
+    return cssPropertyID(string.characters, string.length);
+  }
+
+  int cssValueKeywordID(const CSSParserString& string) {
+    unsigned length = string.length;
+    if (!length)
+      return 0;
+    if (length > maxCSSValueKeywordLength)
+      return 0;
+
+    char buffer[maxCSSValueKeywordLength + 1 + 1];  // 1 to turn "apple"/"khtml"
+                                                    // into "webkit", 1 for null
+                                                    // character
+
+    for (unsigned i = 0; i != length; ++i) {
+      UChar c = string.characters[i];
+      if (c == 0 || c >= 0x7F)
+        return 0;  // illegal character
+      buffer[i] = WTF::toASCIILower(c);
+    }
+    buffer[length] = '\0';
+
+    if (buffer[0] == '-') {
+      // If the prefix is -apple- or -khtml-, change it to -webkit-.
+      // This makes the string one character longer.
+      if (hasPrefix(buffer, length, "-apple-") ||
+          hasPrefix(buffer, length, "-khtml-")) {
+        memmove(buffer + 7, buffer + 6, length + 1 - 6);
+        memcpy(buffer, "-webkit", 7);
+        ++length;
       }
     }
+
+    const Value* hashTableEntry = findValue(buffer, length);
+    return hashTableEntry ? hashTableEntry->id : 0;
   }
 
-  const Property* hashTableEntry = findProperty(name, length);
-  return hashTableEntry ? hashTableEntry->id : 0;
-}
+  // "ident" from the CSS tokenizer, minus backslash-escape sequences
+  static bool isCSSTokenizerIdentifier(const String& string) {
+    const UChar* p = string.characters();
+    const UChar* end = p + string.length();
 
-int cssPropertyID(const String& string) {
-  return cssPropertyID(string.characters(), string.length());
-}
+    // -?
+    if (p != end && p[0] == '-')
+      ++p;
 
-int cssPropertyID(const CSSParserString& string) {
-  return cssPropertyID(string.characters, string.length);
-}
-
-int cssValueKeywordID(const CSSParserString& string) {
-  unsigned length = string.length;
-  if (!length)
-    return 0;
-  if (length > maxCSSValueKeywordLength)
-    return 0;
-
-  char buffer[maxCSSValueKeywordLength + 1 + 1];  // 1 to turn "apple"/"khtml"
-                                                  // into "webkit", 1 for null
-                                                  // character
-
-  for (unsigned i = 0; i != length; ++i) {
-    UChar c = string.characters[i];
-    if (c == 0 || c >= 0x7F)
-      return 0;  // illegal character
-    buffer[i] = WTF::toASCIILower(c);
-  }
-  buffer[length] = '\0';
-
-  if (buffer[0] == '-') {
-    // If the prefix is -apple- or -khtml-, change it to -webkit-.
-    // This makes the string one character longer.
-    if (hasPrefix(buffer, length, "-apple-") ||
-        hasPrefix(buffer, length, "-khtml-")) {
-      memmove(buffer + 7, buffer + 6, length + 1 - 6);
-      memcpy(buffer, "-webkit", 7);
-      ++length;
-    }
-  }
-
-  const Value* hashTableEntry = findValue(buffer, length);
-  return hashTableEntry ? hashTableEntry->id : 0;
-}
-
-// "ident" from the CSS tokenizer, minus backslash-escape sequences
-static bool isCSSTokenizerIdentifier(const String& string) {
-  const UChar* p = string.characters();
-  const UChar* end = p + string.length();
-
-  // -?
-  if (p != end && p[0] == '-')
+    // {nmstart}
+    if (p == end || !(p[0] == '_' || p[0] >= 128 || isASCIIAlpha(p[0])))
+      return false;
     ++p;
 
-  // {nmstart}
-  if (p == end || !(p[0] == '_' || p[0] >= 128 || isASCIIAlpha(p[0])))
-    return false;
-  ++p;
+    // {nmchar}*
+    for (; p != end; ++p) {
+      if (!(p[0] == '_' || p[0] == '-' || p[0] >= 128 ||
+            isASCIIAlphanumeric(p[0])))
+        return false;
+    }
 
-  // {nmchar}*
-  for (; p != end; ++p) {
-    if (!(p[0] == '_' || p[0] == '-' || p[0] >= 128 ||
-          isASCIIAlphanumeric(p[0])))
-      return false;
+    return true;
   }
 
-  return true;
-}
+  // "url" from the CSS tokenizer, minus backslash-escape sequences
+  static bool isCSSTokenizerURL(const String& string) {
+    const UChar* p = string.characters();
+    const UChar* end = p + string.length();
 
-// "url" from the CSS tokenizer, minus backslash-escape sequences
-static bool isCSSTokenizerURL(const String& string) {
-  const UChar* p = string.characters();
-  const UChar* end = p + string.length();
-
-  for (; p != end; ++p) {
-    UChar c = p[0];
-    switch (c) {
-      case '!':
-      case '#':
-      case '$':
-      case '%':
-      case '&':
-        break;
-      default:
-        if (c < '*')
-          return false;
-        if (c <= '~')
+    for (; p != end; ++p) {
+      UChar c = p[0];
+      switch (c) {
+        case '!':
+        case '#':
+        case '$':
+        case '%':
+        case '&':
           break;
-        if (c < 128)
-          return false;
+        default:
+          if (c < '*')
+            return false;
+          if (c <= '~')
+            break;
+          if (c < 128)
+            return false;
+      }
     }
+
+    return true;
   }
 
-  return true;
-}
-
-// We use single quotes for now because markup.cpp uses double quotes.
-String quoteCSSString(const String& string) {
-  // For efficiency, we first pre-calculate the length of the quoted string,
-  // then we build the actual one.
-  // Please see below for the actual logic.
-  unsigned quotedStringSize = 2;  // Two quotes surrounding the entire string.
-  bool afterEscape = false;
-  for (unsigned i = 0; i < string.length(); ++i) {
-    UChar ch = string[i];
-    if (ch == '\\' || ch == '\'') {
-      quotedStringSize += 2;
-      afterEscape = false;
-    } else if (ch < 0x20 || ch == 0x7F) {
-      quotedStringSize += 2 + (ch >= 0x10);
-      afterEscape = true;
-    } else {
-      quotedStringSize +=
-          1 + (afterEscape && (isASCIIHexDigit(ch) || ch == ' '));
-      afterEscape = false;
+  // We use single quotes for now because markup.cpp uses double quotes.
+  String quoteCSSString(const String& string) {
+    // For efficiency, we first pre-calculate the length of the quoted string,
+    // then we build the actual one.
+    // Please see below for the actual logic.
+    unsigned quotedStringSize = 2;  // Two quotes surrounding the entire string.
+    bool afterEscape = false;
+    for (unsigned i = 0; i < string.length(); ++i) {
+      UChar ch = string[i];
+      if (ch == '\\' || ch == '\'') {
+        quotedStringSize += 2;
+        afterEscape = false;
+      } else if (ch < 0x20 || ch == 0x7F) {
+        quotedStringSize += 2 + (ch >= 0x10);
+        afterEscape = true;
+      } else {
+        quotedStringSize +=
+            1 + (afterEscape && (isASCIIHexDigit(ch) || ch == ' '));
+        afterEscape = false;
+      }
     }
+
+    StringBuffer buffer(quotedStringSize);
+    unsigned index = 0;
+    buffer[index++] = '\'';
+    afterEscape = false;
+    for (unsigned i = 0; i < string.length(); ++i) {
+      UChar ch = string[i];
+      if (ch == '\\' || ch == '\'') {
+        buffer[index++] = '\\';
+        buffer[index++] = ch;
+        afterEscape = false;
+      } else if (ch < 0x20 || ch == 0x7F) {  // Control characters.
+        buffer[index++] = '\\';
+        placeByteAsHexCompressIfPossible(ch, buffer, index, Lowercase);
+        afterEscape = true;
+      } else {
+        // Space character may be required to separate backslash-escape sequence
+        // and normal characters.
+        if (afterEscape && (isASCIIHexDigit(ch) || ch == ' '))
+          buffer[index++] = ' ';
+        buffer[index++] = ch;
+        afterEscape = false;
+      }
+    }
+    buffer[index++] = '\'';
+
+    ASSERT(quotedStringSize == index);
+    return String::adopt(buffer);
   }
 
-  StringBuffer buffer(quotedStringSize);
-  unsigned index = 0;
-  buffer[index++] = '\'';
-  afterEscape = false;
-  for (unsigned i = 0; i < string.length(); ++i) {
-    UChar ch = string[i];
-    if (ch == '\\' || ch == '\'') {
-      buffer[index++] = '\\';
-      buffer[index++] = ch;
-      afterEscape = false;
-    } else if (ch < 0x20 || ch == 0x7F) {  // Control characters.
-      buffer[index++] = '\\';
-      placeByteAsHexCompressIfPossible(ch, buffer, index, Lowercase);
-      afterEscape = true;
-    } else {
-      // Space character may be required to separate backslash-escape sequence
-      // and normal characters.
-      if (afterEscape && (isASCIIHexDigit(ch) || ch == ' '))
-        buffer[index++] = ' ';
-      buffer[index++] = ch;
-      afterEscape = false;
-    }
+  String quoteCSSStringIfNeeded(const String& string) {
+    return isCSSTokenizerIdentifier(string) ? string : quoteCSSString(string);
   }
-  buffer[index++] = '\'';
 
-  ASSERT(quotedStringSize == index);
-  return String::adopt(buffer);
-}
+  String quoteCSSURLIfNeeded(const String& string) {
+    return isCSSTokenizerURL(string) ? string : quoteCSSString(string);
+  }
 
-String quoteCSSStringIfNeeded(const String& string) {
-  return isCSSTokenizerIdentifier(string) ? string : quoteCSSString(string);
-}
-
-String quoteCSSURLIfNeeded(const String& string) {
-  return isCSSTokenizerURL(string) ? string : quoteCSSString(string);
-}
-
-bool isValidNthToken(const CSSParserString& token) {
-  // The tokenizer checks for the construct of an+b.
-  // nth can also accept "odd" or "even" but should not accept any other token.
-  return equalIgnoringCase(token, "odd") || equalIgnoringCase(token, "even");
-}
+  bool isValidNthToken(const CSSParserString& token) {
+    // The tokenizer checks for the construct of an+b.
+    // nth can also accept "odd" or "even" but should not accept any other
+    // token.
+    return equalIgnoringCase(token, "odd") || equalIgnoringCase(token, "even");
+  }
 
 #define YY_DECL int CSSParser::lex()
 #define yyconst const
-typedef int yy_state_type;
-typedef unsigned YY_CHAR;
+  typedef int yy_state_type;
+  typedef unsigned YY_CHAR;
 // The following line makes sure we treat non-Latin-1 Unicode characters
 // correctly.
 #define YY_SC_TO_UI(c) (c > 0xff ? 0xff : c)
