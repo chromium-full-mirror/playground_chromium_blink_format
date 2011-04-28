@@ -101,7 +101,7 @@ TextRunComponent::TextRunComponent(const UChar* start,
                 parentTextRun.allowsTrailingExpansion()
                     ? TextRun::AllowTrailingExpansion
                     : TextRun::ForbidTrailingExpansion,
-                parentTextRun.rtl(),
+                parentTextRun.direction(),
                 parentTextRun.directionalOverride()),
       m_offset(o),
       m_spaces(0) {
