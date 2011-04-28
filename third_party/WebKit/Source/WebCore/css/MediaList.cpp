@@ -131,7 +131,9 @@ void MediaList::deleteMedium(const String& oldMedium, ExceptionCode& ec) {
   } else if (m_fallback) {
     String medium = parseMediaDescriptor(oldMedium);
     if (!medium.isNull()) {
-      createdQuery = adoptPtr(new MediaQuery(MediaQuery::None, medium, 0));
+      createdQuery =
+          adoptPtr(new MediaQuery(MediaQuery::None, medium,
+                                  PassOwnPtr<MediaQuery::ExpressionVector>()));
       oldQuery = createdQuery.get();
     }
   }
@@ -185,7 +187,8 @@ void MediaList::setMediaText(const String& value, ExceptionCode& ec) {
           String mediaDescriptor = parseMediaDescriptor(medium);
           if (!mediaDescriptor.isNull())
             tempMediaList->m_queries.append(
-                new MediaQuery(MediaQuery::None, mediaDescriptor, 0));
+                new MediaQuery(MediaQuery::None, mediaDescriptor,
+                               PassOwnPtr<MediaQuery::ExpressionVector>()));
         } else {
           ec = SYNTAX_ERR;
           return;
@@ -229,7 +232,9 @@ void MediaList::appendMedium(const String& newMedium, ExceptionCode& ec) {
   } else if (m_fallback) {
     String medium = parseMediaDescriptor(newMedium);
     if (!medium.isNull()) {
-      m_queries.append(new MediaQuery(MediaQuery::None, medium, 0));
+      m_queries.append(
+          new MediaQuery(MediaQuery::None, medium,
+                         PassOwnPtr<MediaQuery::ExpressionVector>()));
       ec = 0;
     }
   }
