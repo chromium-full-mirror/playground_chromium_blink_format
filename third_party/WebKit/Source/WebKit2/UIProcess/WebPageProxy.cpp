@@ -680,8 +680,11 @@ void WebPageProxy::executeEditCommand(const String& commandName) {
 }
 
 #if PLATFORM(WIN)
-WebCore::IntRect WebPageProxy::firstRectForCharacterInSelectedRange(
+IntRect WebPageProxy::firstRectForCharacterInSelectedRange(
     int characterPosition) {
+  if (!isValid())
+    return IntRect();
+
   IntRect resultRect;
   process()->sendSync(
       Messages::WebPage::FirstRectForCharacterInSelectedRange(
@@ -693,6 +696,9 @@ WebCore::IntRect WebPageProxy::firstRectForCharacterInSelectedRange(
 }
 
 String WebPageProxy::getSelectedText() {
+  if (!isValid())
+    return String();
+
   String text;
   process()->sendSync(Messages::WebPage::GetSelectedText(),
                       Messages::WebPage::GetSelectedText::Reply(text),
@@ -701,6 +707,9 @@ String WebPageProxy::getSelectedText() {
 }
 
 bool WebPageProxy::gestureWillBegin(const IntPoint& point) {
+  if (!isValid())
+    return false;
+
   bool canBeginPanning = false;
   process()->sendSync(
       Messages::WebPage::GestureWillBegin(point),
@@ -3339,6 +3348,9 @@ void WebPageProxy::linkClicked(const String& url, const WebMouseEvent& event) {
 }
 
 PassRefPtr<WebImage> WebPageProxy::createSnapshotOfVisibleContent() {
+  if (!isValid())
+    return 0;
+
   ShareableBitmap::Handle snapshotHandle;
   // Do not wait for more than a second (arbitrary) for the WebProcess to get
   // the snapshot so
