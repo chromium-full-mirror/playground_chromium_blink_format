@@ -121,7 +121,7 @@ ReverbConvolver::ReverbConvolver(AudioChannel* impulseResponse,
     // at the same time
     int renderPhase = convolverRenderPhase + i * renderSliceSize;
 
-    OwnPtr<ReverbConvolverStage> stage(new ReverbConvolverStage(
+    OwnPtr<ReverbConvolverStage> stage = adoptPtr(new ReverbConvolverStage(
         response, totalResponseLength, reverbTotalLatency, stageOffset,
         stageSize, fftSize, renderPhase, renderSliceSize,
         &m_accumulationBuffer));
