@@ -157,9 +157,9 @@ void WorkerFileSystemCallbacksBridge::postOpenFileSystemToMainThread(
     long long size,
     bool create,
     const String& mode) {
-  dispatchTaskToMainThread(createCallbackTask(&openFileSystemOnMainThread,
-                                              commonClient, type, size, create,
-                                              this, mode));
+  dispatchTaskToMainThread(createCallbackTask(
+      &openFileSystemOnMainThread, AllowCrossThreadAccess(commonClient), type,
+      size, create, AllowCrossThreadAccess(this), mode));
 }
 
 void WorkerFileSystemCallbacksBridge::postMoveToMainThread(
@@ -168,7 +168,8 @@ void WorkerFileSystemCallbacksBridge::postMoveToMainThread(
     const String& destinationPath,
     const String& mode) {
   dispatchTaskToMainThread(createCallbackTask(
-      &moveOnMainThread, fileSystem, sourcePath, destinationPath, this, mode));
+      &moveOnMainThread, AllowCrossThreadAccess(fileSystem), sourcePath,
+      destinationPath, AllowCrossThreadAccess(this), mode));
 }
 
 void WorkerFileSystemCallbacksBridge::postCopyToMainThread(
@@ -177,7 +178,8 @@ void WorkerFileSystemCallbacksBridge::postCopyToMainThread(
     const String& destinationPath,
     const String& mode) {
   dispatchTaskToMainThread(createCallbackTask(
-      &copyOnMainThread, fileSystem, sourcePath, destinationPath, this, mode));
+      &copyOnMainThread, AllowCrossThreadAccess(fileSystem), sourcePath,
+      destinationPath, AllowCrossThreadAccess(this), mode));
 }
 
 void WorkerFileSystemCallbacksBridge::postRemoveToMainThread(
@@ -185,8 +187,9 @@ void WorkerFileSystemCallbacksBridge::postRemoveToMainThread(
     const String& path,
     const String& mode) {
   ASSERT(fileSystem);
-  dispatchTaskToMainThread(
-      createCallbackTask(&removeOnMainThread, fileSystem, path, this, mode));
+  dispatchTaskToMainThread(createCallbackTask(
+      &removeOnMainThread, AllowCrossThreadAccess(fileSystem), path,
+      AllowCrossThreadAccess(this), mode));
 }
 
 void WorkerFileSystemCallbacksBridge::postRemoveRecursivelyToMainThread(
@@ -194,8 +197,9 @@ void WorkerFileSystemCallbacksBridge::postRemoveRecursivelyToMainThread(
     const String& path,
     const String& mode) {
   ASSERT(fileSystem);
-  dispatchTaskToMainThread(createCallbackTask(&removeRecursivelyOnMainThread,
-                                              fileSystem, path, this, mode));
+  dispatchTaskToMainThread(createCallbackTask(
+      &removeRecursivelyOnMainThread, AllowCrossThreadAccess(fileSystem), path,
+      AllowCrossThreadAccess(this), mode));
 }
 
 void WorkerFileSystemCallbacksBridge::postReadMetadataToMainThread(
@@ -203,8 +207,9 @@ void WorkerFileSystemCallbacksBridge::postReadMetadataToMainThread(
     const String& path,
     const String& mode) {
   ASSERT(fileSystem);
-  dispatchTaskToMainThread(createCallbackTask(&readMetadataOnMainThread,
-                                              fileSystem, path, this, mode));
+  dispatchTaskToMainThread(createCallbackTask(
+      &readMetadataOnMainThread, AllowCrossThreadAccess(fileSystem), path,
+      AllowCrossThreadAccess(this), mode));
 }
 
 void WorkerFileSystemCallbacksBridge::postCreateFileToMainThread(
@@ -213,7 +218,8 @@ void WorkerFileSystemCallbacksBridge::postCreateFileToMainThread(
     bool exclusive,
     const String& mode) {
   dispatchTaskToMainThread(createCallbackTask(
-      &createFileOnMainThread, fileSystem, path, exclusive, this, mode));
+      &createFileOnMainThread, AllowCrossThreadAccess(fileSystem), path,
+      exclusive, AllowCrossThreadAccess(this), mode));
 }
 
 void WorkerFileSystemCallbacksBridge::postCreateDirectoryToMainThread(
@@ -223,7 +229,8 @@ void WorkerFileSystemCallbacksBridge::postCreateDirectoryToMainThread(
     const String& mode) {
   ASSERT(fileSystem);
   dispatchTaskToMainThread(createCallbackTask(
-      &createDirectoryOnMainThread, fileSystem, path, exclusive, this, mode));
+      &createDirectoryOnMainThread, AllowCrossThreadAccess(fileSystem), path,
+      exclusive, AllowCrossThreadAccess(this), mode));
 }
 
 void WorkerFileSystemCallbacksBridge::postFileExistsToMainThread(
@@ -231,8 +238,9 @@ void WorkerFileSystemCallbacksBridge::postFileExistsToMainThread(
     const String& path,
     const String& mode) {
   ASSERT(fileSystem);
-  dispatchTaskToMainThread(createCallbackTask(&fileExistsOnMainThread,
-                                              fileSystem, path, this, mode));
+  dispatchTaskToMainThread(createCallbackTask(
+      &fileExistsOnMainThread, AllowCrossThreadAccess(fileSystem), path,
+      AllowCrossThreadAccess(this), mode));
 }
 
 void WorkerFileSystemCallbacksBridge::postDirectoryExistsToMainThread(
@@ -240,8 +248,9 @@ void WorkerFileSystemCallbacksBridge::postDirectoryExistsToMainThread(
     const String& path,
     const String& mode) {
   ASSERT(fileSystem);
-  dispatchTaskToMainThread(createCallbackTask(&directoryExistsOnMainThread,
-                                              fileSystem, path, this, mode));
+  dispatchTaskToMainThread(createCallbackTask(
+      &directoryExistsOnMainThread, AllowCrossThreadAccess(fileSystem), path,
+      AllowCrossThreadAccess(this), mode));
 }
 
 void WorkerFileSystemCallbacksBridge::postReadDirectoryToMainThread(
@@ -249,8 +258,9 @@ void WorkerFileSystemCallbacksBridge::postReadDirectoryToMainThread(
     const String& path,
     const String& mode) {
   ASSERT(fileSystem);
-  dispatchTaskToMainThread(createCallbackTask(&readDirectoryOnMainThread,
-                                              fileSystem, path, this, mode));
+  dispatchTaskToMainThread(createCallbackTask(
+      &readDirectoryOnMainThread, AllowCrossThreadAccess(fileSystem), path,
+      AllowCrossThreadAccess(this), mode));
 }
 
 void WorkerFileSystemCallbacksBridge::openFileSystemOnMainThread(
@@ -380,7 +390,8 @@ void WorkerFileSystemCallbacksBridge::readDirectoryOnMainThread(
 
 void WorkerFileSystemCallbacksBridge::didFailOnMainThread(WebFileError error,
                                                           const String& mode) {
-  mayPostTaskToWorker(createCallbackTask(&didFailOnWorkerThread, this, error),
+  mayPostTaskToWorker(createCallbackTask(&didFailOnWorkerThread,
+                                         AllowCrossThreadAccess(this), error),
                       mode);
 }
 
@@ -388,31 +399,35 @@ void WorkerFileSystemCallbacksBridge::didOpenFileSystemOnMainThread(
     const String& name,
     const String& rootPath,
     const String& mode) {
-  mayPostTaskToWorker(createCallbackTask(&didOpenFileSystemOnWorkerThread, this,
-                                         name, rootPath),
-                      mode);
+  mayPostTaskToWorker(
+      createCallbackTask(&didOpenFileSystemOnWorkerThread,
+                         AllowCrossThreadAccess(this), name, rootPath),
+      mode);
 }
 
 void WorkerFileSystemCallbacksBridge::didSucceedOnMainThread(
     const String& mode) {
-  mayPostTaskToWorker(createCallbackTask(&didSucceedOnWorkerThread, this),
+  mayPostTaskToWorker(createCallbackTask(&didSucceedOnWorkerThread,
+                                         AllowCrossThreadAccess(this)),
                       mode);
 }
 
 void WorkerFileSystemCallbacksBridge::didReadMetadataOnMainThread(
     const WebFileInfo& info,
     const String& mode) {
-  mayPostTaskToWorker(
-      createCallbackTask(&didReadMetadataOnWorkerThread, this, info), mode);
+  mayPostTaskToWorker(createCallbackTask(&didReadMetadataOnWorkerThread,
+                                         AllowCrossThreadAccess(this), info),
+                      mode);
 }
 
 void WorkerFileSystemCallbacksBridge::didReadDirectoryOnMainThread(
     const WebVector<WebFileSystemEntry>& entries,
     bool hasMore,
     const String& mode) {
-  mayPostTaskToWorker(createCallbackTask(&didReadDirectoryOnWorkerThread, this,
-                                         entries, hasMore),
-                      mode);
+  mayPostTaskToWorker(
+      createCallbackTask(&didReadDirectoryOnWorkerThread,
+                         AllowCrossThreadAccess(this), entries, hasMore),
+      mode);
 }
 
 WorkerFileSystemCallbacksBridge::WorkerFileSystemCallbacksBridge(

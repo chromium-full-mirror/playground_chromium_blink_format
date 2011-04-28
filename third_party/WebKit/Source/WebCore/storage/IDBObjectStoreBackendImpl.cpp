@@ -512,7 +512,7 @@ PassRefPtr<IDBIndexBackendInterface> IDBObjectStoreBackendImpl::createIndex(
   RefPtr<IDBTransactionBackendInterface> transactionPtr = transaction;
   if (!transaction->scheduleTask(
           createCallbackTask(&IDBObjectStoreBackendImpl::createIndexInternal,
-                             objectStore, index, transaction),
+                             objectStore, index, transactionPtr),
           createCallbackTask(&IDBObjectStoreBackendImpl::removeIndexFromMap,
                              objectStore, index))) {
     ec = IDBDatabaseException::NOT_ALLOWED_ERR;
@@ -600,16 +600,17 @@ void IDBObjectStoreBackendImpl::openCursor(
     PassRefPtr<IDBKeyRange> prpRange,
     unsigned short direction,
     PassRefPtr<IDBCallbacks> prpCallbacks,
-    IDBTransactionBackendInterface* transactionPtr,
+    IDBTransactionBackendInterface* transaction,
     ExceptionCode& ec) {
   RefPtr<IDBObjectStoreBackendImpl> objectStore = this;
   RefPtr<IDBKeyRange> range = prpRange;
   RefPtr<IDBCallbacks> callbacks = prpCallbacks;
-  RefPtr<IDBTransactionBackendInterface> transaction = transactionPtr;
+  RefPtr<IDBTransactionBackendInterface> transactionPtr = transaction;
   if (!transaction->scheduleTask(createCallbackTask(
           &IDBObjectStoreBackendImpl::openCursorInternal, objectStore, range,
-          direction, callbacks, transaction)))
+          direction, callbacks, transactionPtr))) {
     ec = IDBDatabaseException::NOT_ALLOWED_ERR;
+  }
 }
 
 void IDBObjectStoreBackendImpl::openCursorInternal(

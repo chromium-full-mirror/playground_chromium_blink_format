@@ -84,7 +84,8 @@ void FileStreamProxy::startOnFileThread() {
   if (!client())
     return;
   m_stream->start();
-  m_context->postTask(createCallbackTask(&didStart, this));
+  m_context->postTask(
+      createCallbackTask(&didStart, AllowCrossThreadAccess(this)));
 }
 
 void FileStreamProxy::stop() {
@@ -104,7 +105,8 @@ static void derefProxyOnContext(ScriptExecutionContext*,
 
 void FileStreamProxy::stopOnFileThread() {
   m_stream->stop();
-  m_context->postTask(createCallbackTask(&derefProxyOnContext, this));
+  m_context->postTask(
+      createCallbackTask(&derefProxyOnContext, AllowCrossThreadAccess(this)));
 }
 
 static void didGetSize(ScriptExecutionContext*,
@@ -124,7 +126,8 @@ void FileStreamProxy::getSize(const String& path,
 void FileStreamProxy::getSizeOnFileThread(const String& path,
                                           double expectedModificationTime) {
   long long size = m_stream->getSize(path, expectedModificationTime);
-  m_context->postTask(createCallbackTask(&didGetSize, this, size));
+  m_context->postTask(
+      createCallbackTask(&didGetSize, AllowCrossThreadAccess(this), size));
 }
 
 static void didOpen(ScriptExecutionContext*,
@@ -145,7 +148,8 @@ void FileStreamProxy::openForReadOnFileThread(const String& path,
                                               long long offset,
                                               long long length) {
   bool success = m_stream->openForRead(path, offset, length);
-  m_context->postTask(createCallbackTask(&didOpen, this, success));
+  m_context->postTask(
+      createCallbackTask(&didOpen, AllowCrossThreadAccess(this), success));
 }
 
 void FileStreamProxy::openForWrite(const String& path) {
@@ -155,7 +159,8 @@ void FileStreamProxy::openForWrite(const String& path) {
 
 void FileStreamProxy::openForWriteOnFileThread(const String& path) {
   bool success = m_stream->openForWrite(path);
-  m_context->postTask(createCallbackTask(&didOpen, this, success));
+  m_context->postTask(
+      createCallbackTask(&didOpen, AllowCrossThreadAccess(this), success));
 }
 
 void FileStreamProxy::close() {
@@ -175,13 +180,15 @@ static void didRead(ScriptExecutionContext*,
 }
 
 void FileStreamProxy::read(char* buffer, int length) {
-  fileThread()->postTask(createFileThreadTask(
-      this, &FileStreamProxy::readOnFileThread, buffer, length));
+  fileThread()->postTask(
+      createFileThreadTask(this, &FileStreamProxy::readOnFileThread,
+                           AllowCrossThreadAccess(buffer), length));
 }
 
 void FileStreamProxy::readOnFileThread(char* buffer, int length) {
   int bytesRead = m_stream->read(buffer, length);
-  m_context->postTask(createCallbackTask(&didRead, this, bytesRead));
+  m_context->postTask(
+      createCallbackTask(&didRead, AllowCrossThreadAccess(this), bytesRead));
 }
 
 static void didWrite(ScriptExecutionContext*,
@@ -202,7 +209,8 @@ void FileStreamProxy::writeOnFileThread(const KURL& blobURL,
                                         long long position,
                                         int length) {
   int bytesWritten = m_stream->write(blobURL, position, length);
-  m_context->postTask(createCallbackTask(&didWrite, this, bytesWritten));
+  m_context->postTask(createCallbackTask(
+      &didWrite, AllowCrossThreadAccess(this), bytesWritten));
 }
 
 static void didTruncate(ScriptExecutionContext*,
@@ -219,7 +227,8 @@ void FileStreamProxy::truncate(long long position) {
 
 void FileStreamProxy::truncateOnFileThread(long long position) {
   bool success = m_stream->truncate(position);
-  m_context->postTask(createCallbackTask(&didTruncate, this, success));
+  m_context->postTask(
+      createCallbackTask(&didTruncate, AllowCrossThreadAccess(this), success));
 }
 
 }  // namespace WebCore

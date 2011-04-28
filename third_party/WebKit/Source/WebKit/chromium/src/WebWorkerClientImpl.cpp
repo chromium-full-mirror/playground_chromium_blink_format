@@ -135,9 +135,9 @@ void WebWorkerClientImpl::startWorkerContext(const KURL& scriptURL,
   if (m_askedToTerminate)
     return;
   if (!isMainThread()) {
-    WebWorkerBase::dispatchTaskToMainThread(
-        createCallbackTask(&startWorkerContextTask, this, scriptURL.string(),
-                           userAgent, sourceCode));
+    WebWorkerBase::dispatchTaskToMainThread(createCallbackTask(
+        &startWorkerContextTask, AllowCrossThreadAccess(this),
+        scriptURL.string(), userAgent, sourceCode));
     return;
   }
   m_webWorker->startWorkerContext(scriptURL, userAgent, sourceCode);
@@ -148,8 +148,8 @@ void WebWorkerClientImpl::terminateWorkerContext() {
     return;
   m_askedToTerminate = true;
   if (!isMainThread()) {
-    WebWorkerBase::dispatchTaskToMainThread(
-        createCallbackTask(&terminateWorkerContextTask, this));
+    WebWorkerBase::dispatchTaskToMainThread(createCallbackTask(
+        &terminateWorkerContextTask, AllowCrossThreadAccess(this)));
     return;
   }
   m_webWorker->terminateWorkerContext();
@@ -163,9 +163,9 @@ void WebWorkerClientImpl::postMessageToWorkerContext(
     return;
   ++m_unconfirmedMessageCount;
   if (!isMainThread()) {
-    WebWorkerBase::dispatchTaskToMainThread(
-        createCallbackTask(&postMessageToWorkerContextTask, this,
-                           message->toWireString(), channels));
+    WebWorkerBase::dispatchTaskToMainThread(createCallbackTask(
+        &postMessageToWorkerContextTask, AllowCrossThreadAccess(this),
+        message->toWireString(), channels));
     return;
   }
   WebMessagePortChannelArray webChannels(channels.get() ? channels->size() : 0);
@@ -190,8 +190,8 @@ void WebWorkerClientImpl::workerObjectDestroyed() {
   }
   // Even if this is called on the main thread, there could be a queued task for
   // this object, so don't delete it right away.
-  WebWorkerBase::dispatchTaskToMainThread(
-      createCallbackTask(&workerObjectDestroyedTask, this));
+  WebWorkerBase::dispatchTaskToMainThread(createCallbackTask(
+      &workerObjectDestroyedTask, AllowCrossThreadAccess(this)));
 }
 
 void WebWorkerClientImpl::postMessageToWorkerObject(
@@ -209,9 +209,9 @@ void WebWorkerClientImpl::postMessageToWorkerObject(
   }
 
   if (currentThread() != m_workerThreadId) {
-    m_scriptExecutionContext->postTask(
-        createCallbackTask(&postMessageToWorkerObjectTask, this,
-                           String(message), channels2.release()));
+    m_scriptExecutionContext->postTask(createCallbackTask(
+        &postMessageToWorkerObjectTask, AllowCrossThreadAccess(this),
+        String(message), channels2.release()));
     return;
   }
 
@@ -225,8 +225,8 @@ void WebWorkerClientImpl::postExceptionToWorkerObject(
     const WebString& sourceURL) {
   if (currentThread() != m_workerThreadId) {
     m_scriptExecutionContext->postTask(createCallbackTask(
-        &postExceptionToWorkerObjectTask, this, String(errorMessage),
-        lineNumber, String(sourceURL)));
+        &postExceptionToWorkerObjectTask, AllowCrossThreadAccess(this),
+        String(errorMessage), lineNumber, String(sourceURL)));
     return;
   }
 
@@ -247,8 +247,9 @@ void WebWorkerClientImpl::postConsoleMessageToWorkerObject(
     const WebString& sourceURL) {
   if (currentThread() != m_workerThreadId) {
     m_scriptExecutionContext->postTask(createCallbackTask(
-        &postConsoleMessageToWorkerObjectTask, this, sourceId, messageType,
-        messageLevel, String(message), lineNumber, String(sourceURL)));
+        &postConsoleMessageToWorkerObjectTask, AllowCrossThreadAccess(this),
+        sourceId, messageType, messageLevel, String(message), lineNumber,
+        String(sourceURL)));
     return;
   }
 
@@ -275,14 +276,15 @@ void WebWorkerClientImpl::confirmMessageFromWorkerObject(
   // unconfirmed_message_count_ can only be updated on the thread where it's
   // accessed.  Otherwise there are race conditions with v8's garbage
   // collection.
-  m_scriptExecutionContext->postTask(
-      createCallbackTask(&confirmMessageFromWorkerObjectTask, this));
+  m_scriptExecutionContext->postTask(createCallbackTask(
+      &confirmMessageFromWorkerObjectTask, AllowCrossThreadAccess(this)));
 }
 
 void WebWorkerClientImpl::reportPendingActivity(bool hasPendingActivity) {
   // See above comment in confirmMessageFromWorkerObject.
   m_scriptExecutionContext->postTask(
-      createCallbackTask(&reportPendingActivityTask, this, hasPendingActivity));
+      createCallbackTask(&reportPendingActivityTask,
+                         AllowCrossThreadAccess(this), hasPendingActivity));
 }
 
 void WebWorkerClientImpl::workerContextDestroyed() {}

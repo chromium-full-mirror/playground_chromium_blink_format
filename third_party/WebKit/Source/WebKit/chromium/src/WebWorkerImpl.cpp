@@ -117,9 +117,9 @@ void WebWorkerImpl::postMessageToWorkerContext(
     }
   }
 
-  workerThread()->runLoop().postTask(
-      createCallbackTask(&postMessageToWorkerContextTask, this, String(message),
-                         channels.release()));
+  workerThread()->runLoop().postTask(createCallbackTask(
+      &postMessageToWorkerContextTask, AllowCrossThreadAccess(this),
+      String(message), channels.release()));
 }
 
 void WebWorkerImpl::workerObjectDestroyed() {

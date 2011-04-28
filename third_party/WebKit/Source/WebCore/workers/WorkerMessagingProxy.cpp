@@ -325,8 +325,8 @@ void WorkerMessagingProxy::postConsoleMessageToWorkerObject(
     int lineNumber,
     const String& sourceURL) {
   m_scriptExecutionContext->postTask(
-      createCallbackTask(&postConsoleMessageTask, this, source, type, level,
-                         message, lineNumber, sourceURL));
+      createCallbackTask(&postConsoleMessageTask, AllowCrossThreadAccess(this),
+                         source, type, level, message, lineNumber, sourceURL));
 }
 
 void WorkerMessagingProxy::workerThreadCreated(

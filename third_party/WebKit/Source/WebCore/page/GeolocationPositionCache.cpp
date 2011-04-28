@@ -117,8 +117,8 @@ void GeolocationPositionCache::threadEntryPointImpl() {
 }
 
 void GeolocationPositionCache::triggerReadFromDatabase() {
-  m_queue.append(
-      createCallbackTask(&GeolocationPositionCache::readFromDatabase, this));
+  m_queue.append(createCallbackTask(&GeolocationPositionCache::readFromDatabase,
+                                    AllowCrossThreadAccess(this)));
 }
 
 void GeolocationPositionCache::readFromDatabase(
@@ -182,7 +182,8 @@ void GeolocationPositionCache::readFromDatabaseImpl() {
 }
 
 void GeolocationPositionCache::triggerWriteToDatabase() {
-  m_queue.append(createCallbackTask(writeToDatabase, this));
+  m_queue.append(
+      createCallbackTask(writeToDatabase, AllowCrossThreadAccess(this)));
 }
 
 void GeolocationPositionCache::writeToDatabase(

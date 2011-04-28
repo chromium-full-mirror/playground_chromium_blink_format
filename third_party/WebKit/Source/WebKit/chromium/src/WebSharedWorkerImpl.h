@@ -72,7 +72,6 @@ class WebSharedWorkerImpl : public WebWorkerBase, public WebSharedWorker {
   virtual ~WebSharedWorkerImpl();
 
   static void connectTask(WebCore::ScriptExecutionContext*,
-                          WebSharedWorkerImpl*,
                           PassOwnPtr<WebCore::MessagePortChannel>);
 
   WebCommonWorkerClient* m_client;
