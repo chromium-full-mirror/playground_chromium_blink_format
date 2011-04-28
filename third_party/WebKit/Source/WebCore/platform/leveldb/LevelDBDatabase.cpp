@@ -59,7 +59,6 @@ static Vector<char> makeVector(const std::string& s) {
   return res;
 }
 
-namespace {
 class ComparatorAdapter : public leveldb::Comparator {
  public:
   ComparatorAdapter(const LevelDBComparator* comparator)
@@ -79,7 +78,6 @@ class ComparatorAdapter : public leveldb::Comparator {
  private:
   const LevelDBComparator* m_comparator;
 };
-}
 
 LevelDBDatabase::LevelDBDatabase() {}
 
