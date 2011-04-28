@@ -199,7 +199,7 @@ IntRect InlineTextBox::selectionRect(int tx, int ty, int startPos, int endPos) {
 
   IntRect r = enclosingIntRect(f.selectionRectForText(
       TextRun(characters, len, textObj->allowTabs(), textPos(), m_expansion,
-              expansionBehavior(), !isLeftToRightDirection(), m_dirOverride),
+              expansionBehavior(), direction(), m_dirOverride),
       IntPoint(), selHeight, sPos, ePos));
 
   int logicalWidth = r.width();
@@ -764,7 +764,7 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
                                        characters, length);
 
   TextRun textRun(characters, length, textRenderer()->allowTabs(), textPos(),
-                  m_expansion, expansionBehavior(), !isLeftToRightDirection(),
+                  m_expansion, expansionBehavior(), direction(),
                   m_dirOverride || styleToUse->visuallyOrdered());
 
   int sPos = 0;
@@ -988,7 +988,7 @@ void InlineTextBox::paintSelection(GraphicsContext* context,
   context->clip(FloatRect(localOrigin, FloatSize(m_logicalWidth, selHeight)));
   context->drawHighlightForText(
       font, TextRun(characters, length, textRenderer()->allowTabs(), textPos(),
-                    m_expansion, expansionBehavior(), !isLeftToRightDirection(),
+                    m_expansion, expansionBehavior(), direction(),
                     m_dirOverride || style->visuallyOrdered()),
       localOrigin, selHeight, c, style->colorSpace(), sPos, ePos);
 }
@@ -1021,7 +1021,7 @@ void InlineTextBox::paintCompositionBackground(GraphicsContext* context,
   context->drawHighlightForText(
       font, TextRun(textRenderer()->text()->characters() + m_start, m_len,
                     textRenderer()->allowTabs(), textPos(), m_expansion,
-                    expansionBehavior(), !isLeftToRightDirection(),
+                    expansionBehavior(), direction(),
                     m_dirOverride || style->visuallyOrdered()),
       localOrigin, selHeight, c, style->colorSpace(), sPos, ePos);
 }
@@ -1206,7 +1206,7 @@ void InlineTextBox::paintSpellingOrGrammarMarker(GraphicsContext* pt,
     FloatPoint startPoint(boxOrigin.x(), boxOrigin.y() - deltaY);
     TextRun run(textRenderer()->text()->characters() + m_start, m_len,
                 textRenderer()->allowTabs(), textPos(), m_expansion,
-                expansionBehavior(), !isLeftToRightDirection(),
+                expansionBehavior(), direction(),
                 m_dirOverride || style->visuallyOrdered());
 
     // FIXME: Convert the document markers to float rects.
@@ -1273,7 +1273,7 @@ void InlineTextBox::paintTextMatchMarker(GraphicsContext* pt,
   int ePos = min(marker.endOffset - m_start, (unsigned)m_len);
   TextRun run(textRenderer()->text()->characters() + m_start, m_len,
               textRenderer()->allowTabs(), textPos(), m_expansion,
-              expansionBehavior(), !isLeftToRightDirection(),
+              expansionBehavior(), direction(),
               m_dirOverride || style->visuallyOrdered());
 
   // Always compute and store the rect associated with this marker. The computed
@@ -1316,7 +1316,7 @@ void InlineTextBox::computeRectForReplacementMarker(
   int ePos = min(marker.endOffset - m_start, (unsigned)m_len);
   TextRun run(textRenderer()->text()->characters() + m_start, m_len,
               textRenderer()->allowTabs(), textPos(), m_expansion,
-              expansionBehavior(), !isLeftToRightDirection(),
+              expansionBehavior(), direction(),
               m_dirOverride || style->visuallyOrdered());
   IntPoint startPoint = IntPoint(m_x, y);
 
@@ -1505,7 +1505,7 @@ int InlineTextBox::offsetForPosition(float lineOffset,
   int offset = f->offsetForPosition(
       TextRun(textRenderer()->text()->characters() + m_start, m_len,
               textRenderer()->allowTabs(), textPos(), m_expansion,
-              expansionBehavior(), !isLeftToRightDirection(),
+              expansionBehavior(), direction(),
               m_dirOverride || style->visuallyOrdered()),
       lineOffset - logicalLeft(), includePartialGlyphs);
   if (blockIsInOppositeDirection && (!offset || offset == m_len))
@@ -1526,11 +1526,11 @@ float InlineTextBox::positionForOffset(int offset) const {
   int to = !isLeftToRightDirection() ? m_len : offset - m_start;
   // FIXME: Do we need to add rightBearing here?
   return f
-      .selectionRectForText(TextRun(text->text()->characters() + m_start, m_len,
-                                    textRenderer()->allowTabs(), textPos(),
-                                    m_expansion, expansionBehavior(),
-                                    !isLeftToRightDirection(), m_dirOverride),
-                            IntPoint(logicalLeft(), 0), 0, from, to)
+      .selectionRectForText(
+          TextRun(text->text()->characters() + m_start, m_len,
+                  textRenderer()->allowTabs(), textPos(), m_expansion,
+                  expansionBehavior(), direction(), m_dirOverride),
+          IntPoint(logicalLeft(), 0), 0, from, to)
       .maxX();
 }
 

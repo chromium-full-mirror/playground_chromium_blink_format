@@ -25,6 +25,7 @@
 #define TextRun_h
 
 #include "PlatformString.h"
+#include "TextDirection.h"
 
 namespace WebCore {
 
@@ -49,7 +50,7 @@ class TextRun {
           float expansion = 0,
           ExpansionBehavior expansionBehavior = AllowTrailingExpansion |
                                                 ForbidLeadingExpansion,
-          bool rtl = false,
+          TextDirection direction = LTR,
           bool directionalOverride = false)
       : m_characters(c),
         m_len(len),
@@ -62,7 +63,7 @@ class TextRun {
 #endif
         ,
         m_allowTabs(allowTabs),
-        m_rtl(rtl),
+        m_direction(direction),
         m_directionalOverride(directionalOverride),
         m_disableSpacing(false)
 #if ENABLE(SVG_FONTS)
@@ -79,7 +80,7 @@ class TextRun {
           float expansion = 0,
           ExpansionBehavior expansionBehavior = AllowTrailingExpansion |
                                                 ForbidLeadingExpansion,
-          bool rtl = false,
+          TextDirection direction = LTR,
           bool directionalOverride = false)
       : m_characters(s.characters()),
         m_len(s.length()),
@@ -92,7 +93,7 @@ class TextRun {
 #endif
         ,
         m_allowTabs(allowTabs),
-        m_rtl(rtl),
+        m_direction(direction),
         m_directionalOverride(directionalOverride),
         m_disableSpacing(false)
 #if ENABLE(SVG_FONTS)
@@ -130,13 +131,14 @@ class TextRun {
   bool allowsTrailingExpansion() const {
     return m_expansionBehavior & AllowTrailingExpansion;
   }
-  bool rtl() const { return m_rtl; }
-  bool ltr() const { return !m_rtl; }
+  TextDirection direction() const { return m_direction; }
+  bool rtl() const { return m_direction == RTL; }
+  bool ltr() const { return m_direction == LTR; }
   bool directionalOverride() const { return m_directionalOverride; }
   bool spacingDisabled() const { return m_disableSpacing; }
 
   void disableSpacing() { m_disableSpacing = true; }
-  void setRTL(bool b) { m_rtl = b; }
+  void setDirection(TextDirection direction) { m_direction = direction; }
   void setDirectionalOverride(bool override) {
     m_directionalOverride = override;
   }
@@ -173,8 +175,9 @@ class TextRun {
   float m_horizontalGlyphStretch;
 #endif
   bool m_allowTabs;
-  bool m_rtl;
-  bool m_directionalOverride;
+  TextDirection m_direction;
+  bool m_directionalOverride;  // Was this direction set by an override
+                               // character.
   bool m_disableSpacing;
 
 #if ENABLE(SVG_FONTS)

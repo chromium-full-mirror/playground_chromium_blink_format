@@ -81,7 +81,7 @@ static TextRun constructTextRun(RenderSVGInlineText* text,
       ,
       0 /* padding, only relevant for justified text, not relevant for SVG */
       ,
-      TextRun::AllowTrailingExpansion, !style->isLeftToRightDirection(),
+      TextRun::AllowTrailingExpansion, style->direction(),
       style->unicodeBidi() == Override /* directionalOverride */);
 
 #if ENABLE(SVG_FONTS)

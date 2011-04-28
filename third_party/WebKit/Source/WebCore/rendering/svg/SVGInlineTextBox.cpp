@@ -457,7 +457,7 @@ TextRun SVGInlineTextBox::constructTextRun(
       ,
       0 /* padding, only relevant for justified text, not relevant for SVG */
       ,
-      TextRun::AllowTrailingExpansion, direction() == RTL,
+      TextRun::AllowTrailingExpansion, direction(),
       m_dirOverride || style->visuallyOrdered() /* directionalOverride */);
 
 #if ENABLE(SVG_FONTS)
