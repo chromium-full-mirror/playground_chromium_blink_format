@@ -36,33 +36,30 @@
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
-#include <wtf/ThreadRestrictionVerifier.h>
 #include <wtf/Vector.h>
 
 namespace WTF {
 
 #ifndef NDEBUG
-struct SameSizeAsRefCounted {
+struct StructWithIntAndTwoBools {
   int a;
   bool b;
   bool c;
-  ThreadRestrictionVerifier d;
-  // The debug version may get bigger.
 };
+static const size_t refCountedExtraDebugSize =
+    sizeof(StructWithIntAndTwoBools) - sizeof(int);
 #else
-struct SameSizeAsRefCounted {
-  int a;
-  // Don't add anything here because this should stay small.
-};
+static const size_t refCountedExtraDebugSize = 0;
 #endif
 
 COMPILE_ASSERT(sizeof(OwnPtr<int>) == sizeof(int*), OwnPtr_should_stay_small);
 COMPILE_ASSERT(sizeof(PassRefPtr<RefCounted<int>>) == sizeof(int*),
                PassRefPtr_should_stay_small);
-COMPILE_ASSERT(sizeof(RefCounted<int>) == sizeof(SameSizeAsRefCounted),
+COMPILE_ASSERT(sizeof(RefCounted<int>) ==
+                   sizeof(int) + refCountedExtraDebugSize,
                RefCounted_should_stay_small);
 COMPILE_ASSERT(sizeof(RefCountedCustomAllocated<int>) ==
-                   sizeof(SameSizeAsRefCounted),
+                   sizeof(int) + refCountedExtraDebugSize,
                RefCountedCustomAllocated_should_stay_small);
 COMPILE_ASSERT(sizeof(RefPtr<RefCounted<int>>) == sizeof(int*),
                RefPtr_should_stay_small);

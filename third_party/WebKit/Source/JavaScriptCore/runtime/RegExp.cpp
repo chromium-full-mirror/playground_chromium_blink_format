@@ -89,7 +89,6 @@ inline RegExp::RegExp(JSGlobalData* globalData,
       ,
       m_representation(adoptPtr(new RegExpRepresentation)) {
   m_state = compile(globalData);
-  deprecatedTurnOffVerifier();
 }
 
 RegExp::~RegExp() {}
