@@ -45,18 +45,22 @@ using namespace WebCore;
 
 namespace WebKit {
 
+WebPageProxy* WebView::page() const {
+  return webkitWebViewBaseGetPage(WEBKIT_WEB_VIEW_BASE(m_viewWidget));
+}
+
 void WebView::handleFocusInEvent(GtkWidget* widget) {
   if (!(m_isPageActive)) {
     m_isPageActive = true;
-    m_page->viewStateDidChange(WebPageProxy::ViewWindowIsActive);
+    page()->viewStateDidChange(WebPageProxy::ViewWindowIsActive);
   }
 
-  m_page->viewStateDidChange(WebPageProxy::ViewIsFocused);
+  page()->viewStateDidChange(WebPageProxy::ViewIsFocused);
 }
 
 void WebView::handleFocusOutEvent(GtkWidget* widget) {
   m_isPageActive = false;
-  m_page->viewStateDidChange(WebPageProxy::ViewWindowIsActive);
+  page()->viewStateDidChange(WebPageProxy::ViewWindowIsActive);
 }
 
 static void backspaceCallback(GtkWidget* widget, WebView* client) {
@@ -237,19 +241,10 @@ static const KeyPressEntry keyPressEntries[] = {
     {'\r', AltKey, "InsertNewline"}, {'\r', AltKey | ShiftKey, "InsertNewline"},
 };
 
-WebView::WebView(WebContext* context, WebPageGroup* pageGroup)
-    : m_isPageActive(true), m_nativeWidget(gtk_text_view_new()) {
-  m_page = context->createWebPage(this, pageGroup);
-
-  m_viewWidget =
-      static_cast<GtkWidget*>(g_object_new(WEBKIT_TYPE_WEB_VIEW_BASE, NULL));
-  ASSERT(m_viewWidget);
-
-  m_page->initializeWebPage();
-
-  WebKitWebViewBase* webViewWidget = WEBKIT_WEB_VIEW_BASE(m_viewWidget);
-  webkitWebViewBaseSetWebViewInstance(webViewWidget, this);
-
+WebView::WebView(GtkWidget* viewWidget)
+    : m_viewWidget(viewWidget),
+      m_isPageActive(true),
+      m_nativeWidget(gtk_text_view_new()) {
   g_signal_connect(m_nativeWidget.get(), "backspace",
                    G_CALLBACK(backspaceCallback), this);
   g_signal_connect(m_nativeWidget.get(), "cut-clipboard",
@@ -275,24 +270,24 @@ WebView::WebView(WebContext* context, WebPageGroup* pageGroup)
 WebView::~WebView() {}
 
 void WebView::paint(GtkWidget* widget, GdkRectangle rect, cairo_t* cr) {
-  m_page->drawingArea()->paint(IntRect(rect), cr);
+  page()->drawingArea()->paint(IntRect(rect), cr);
 }
 
 void WebView::setSize(GtkWidget*, IntSize windowSize) {
-  m_page->drawingArea()->setSize(windowSize, IntSize());
+  page()->drawingArea()->setSize(windowSize, IntSize());
 }
 
 void WebView::handleKeyboardEvent(GdkEventKey* event) {
-  m_page->handleKeyboardEvent(
+  page()->handleKeyboardEvent(
       NativeWebKeyboardEvent(reinterpret_cast<GdkEvent*>(event)));
 }
 
 void WebView::handleMouseEvent(GdkEvent* event, int currentClickCount) {
-  m_page->handleMouseEvent(NativeWebMouseEvent(event, currentClickCount));
+  page()->handleMouseEvent(NativeWebMouseEvent(event, currentClickCount));
 }
 
 void WebView::handleWheelEvent(GdkEventScroll* event) {
-  m_page->handleWheelEvent(WebEventFactory::createWebWheelEvent(event));
+  page()->handleWheelEvent(WebEventFactory::createWebWheelEvent(event));
 }
 
 void WebView::getEditorCommandsForKeyEvent(const NativeWebKeyboardEvent& event,
@@ -355,13 +350,13 @@ bool WebView::isActive() {
 }
 
 void WebView::close() {
-  m_page->close();
+  page()->close();
 }
 
 // PageClient's pure virtual functions
 PassOwnPtr<DrawingAreaProxy> WebView::createDrawingAreaProxy() {
   return ChunkedUpdateDrawingAreaProxy::create(
-      WEBKIT_WEB_VIEW_BASE(m_viewWidget), m_page.get());
+      WEBKIT_WEB_VIEW_BASE(m_viewWidget), page());
 }
 
 void WebView::setViewNeedsDisplay(const WebCore::IntRect&) {
