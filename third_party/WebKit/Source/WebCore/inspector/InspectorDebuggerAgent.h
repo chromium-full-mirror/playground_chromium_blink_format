@@ -120,7 +120,8 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                            const String& expression,
                            const String* const objectGroup,
                            const bool* const includeCommandLineAPI,
-                           RefPtr<InspectorObject>* result);
+                           RefPtr<InspectorObject>* result,
+                           bool* wasThrown);
 
   class Listener {
    public:

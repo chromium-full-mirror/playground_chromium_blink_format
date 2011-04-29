@@ -57,11 +57,13 @@ class InspectorRuntimeAgent {
                 const String& expression,
                 const String* const objectGroup,
                 const bool* const includeCommandLineAPI,
-                RefPtr<InspectorObject>* result);
+                RefPtr<InspectorObject>* result,
+                bool* wasThrown);
   void evaluateOn(ErrorString*,
                   const String& objectId,
                   const String& expression,
-                  RefPtr<InspectorObject>* result);
+                  RefPtr<InspectorObject>* result,
+                  bool* wasThrown);
   void releaseObject(ErrorString*, const String& objectId);
   void getProperties(ErrorString*,
                      const String& objectId,
