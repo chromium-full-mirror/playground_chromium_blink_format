@@ -1069,6 +1069,8 @@ void Element::recalcStyle(StyleChange change) {
                             : false;
   bool hasDirectAdjacentRules =
       currentStyle && currentStyle->childrenAffectedByDirectAdjacentRules();
+  bool hasIndirectAdjacentRules =
+      currentStyle && currentStyle->childrenAffectedByForwardPositionalRules();
 
   if ((change > NoChange || needsStyleRecalc())) {
     if (hasRareData())
@@ -1150,19 +1152,25 @@ void Element::recalcStyle(StyleChange change) {
   // to get the second case right
   // without doing way too much re-resolution.
   bool forceCheckOfNextElementSibling = false;
+  bool forceCheckOfAnyElementSibling = false;
   for (Node* n = firstChild(); n; n = n->nextSibling()) {
     bool childRulesChanged =
         n->needsStyleRecalc() && n->styleChangeType() == FullStyleChange;
-    if (forceCheckOfNextElementSibling && n->isElementNode())
+    if ((forceCheckOfNextElementSibling || forceCheckOfAnyElementSibling) &&
+        n->isElementNode())
       n->setNeedsStyleRecalc();
     if (change >= Inherit || n->isTextNode() || n->childNeedsStyleRecalc() ||
         n->needsStyleRecalc()) {
       parentPusher.push();
       n->recalcStyle(change);
     }
-    if (n->isElementNode())
+    if (n->isElementNode()) {
       forceCheckOfNextElementSibling =
           childRulesChanged && hasDirectAdjacentRules;
+      forceCheckOfAnyElementSibling =
+          forceCheckOfAnyElementSibling ||
+          (childRulesChanged && hasIndirectAdjacentRules);
+    }
   }
   // FIXME: This does not care about sibling combinators. Will be necessary in
   // XBL2 world.
