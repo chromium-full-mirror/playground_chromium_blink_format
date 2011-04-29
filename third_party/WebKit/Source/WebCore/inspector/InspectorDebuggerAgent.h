@@ -149,8 +149,10 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   virtual void didParseSource(const String& sourceID,
                               const String& url,
                               const String& data,
-                              int lineOffset,
-                              int columnOffset,
+                              int startLine,
+                              int startColumn,
+                              int endLine,
+                              int endColumn,
                               bool isContentScript);
   virtual void failedToParseSource(const String& url,
                                    const String& data,
@@ -169,22 +171,27 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
 
   class Script {
    public:
-    Script() : lineOffset(0), columnOffset(0), linesCount(0) {}
+    Script() : startLine(0), startColumn(0), endLine(0), endColumn(0) {}
 
     Script(const String& url,
            const String& data,
-           int lineOffset,
-           int columnOffset)
+           int startLine,
+           int startColumn,
+           int endLine,
+           int endColumn)
         : url(url),
           data(data),
-          lineOffset(lineOffset),
-          columnOffset(columnOffset),
-          linesCount(0) {}
+          startLine(startLine),
+          startColumn(startColumn),
+          endLine(endLine),
+          endColumn(endColumn) {}
 
     String url;
     String data;
-    int lineOffset;
-    int columnOffset;
+    int startLine;
+    int startColumn;
+    int endLine;
+    int endColumn;
     int linesCount;
   };
 

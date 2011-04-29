@@ -389,8 +389,10 @@ void ScriptDebugServer::dispatchDidParseSource(ScriptDebugListener* listener,
           object->Get(v8::String::New("name"))),
       toWebCoreStringWithNullOrUndefinedCheck(
           object->Get(v8::String::New("source"))),
-      object->Get(v8::String::New("lineOffset"))->ToInteger()->Value(),
-      object->Get(v8::String::New("columnOffset"))->ToInteger()->Value(),
+      object->Get(v8::String::New("startLine"))->ToInteger()->Value(),
+      object->Get(v8::String::New("startColumn"))->ToInteger()->Value(),
+      object->Get(v8::String::New("endLine"))->ToInteger()->Value(),
+      object->Get(v8::String::New("endColumn"))->ToInteger()->Value(),
       object->Get(v8::String::New("isContentScript"))->ToBoolean()->Value());
 }
 
