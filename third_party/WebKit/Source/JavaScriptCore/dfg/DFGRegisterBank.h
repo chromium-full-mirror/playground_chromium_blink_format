@@ -208,10 +208,10 @@ class RegisterBank {
 
     void release() const { m_bank->releaseAtIndex(m_index); }
 
-    RegID gpr() const { return BankInfo::toRegister(m_index); }
+    RegID regID() const { return BankInfo::toRegister(m_index); }
 
 #ifndef NDEBUG
-    const char* debugName() const { return BankInfo::debugName(gpr()); }
+    const char* debugName() const { return BankInfo::debugName(regID()); }
 #endif
 
     iterator& operator++() {
