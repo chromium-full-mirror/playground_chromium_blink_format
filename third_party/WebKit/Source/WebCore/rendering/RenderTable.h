@@ -249,6 +249,7 @@ class RenderTable : public RenderBlock {
 
   void subtractCaptionRect(IntRect&) const;
 
+  void recalcCaption(RenderBlock*) const;
   void recalcSections() const;
   void adjustLogicalHeightForCaption();
 
