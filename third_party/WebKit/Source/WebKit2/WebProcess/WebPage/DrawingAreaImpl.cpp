@@ -595,6 +595,9 @@ void DrawingAreaImpl::display(UpdateInfo& updateInfo) {
 
     RefPtr<ShareableBitmap> bitmap = ShareableBitmap::createShareable(
         bounds.size(), ShareableBitmap::SupportsAlpha);
+    if (!bitmap)
+      return;
+
     if (!bitmap->createHandle(updateInfo.bitmapHandle))
       return;
 
