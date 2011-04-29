@@ -147,6 +147,11 @@ GC3Dboolean Extensions3DChromium::isVertexArrayOES(Platform3DObject) {
 
 void Extensions3DChromium::bindVertexArrayOES(Platform3DObject) {}
 
+void Extensions3DChromium::setSwapBuffersCompleteCallbackCHROMIUM(
+    PassOwnPtr<SwapBuffersCompleteCallbackCHROMIUM> callback) {
+  m_internal->setSwapBuffersCompleteCallbackCHROMIUM(callback);
+}
+
 }  // namespace WebCore
 
 #endif  // ENABLE(WEBGL)
