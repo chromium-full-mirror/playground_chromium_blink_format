@@ -136,6 +136,11 @@ class InspectorInstrumentation {
                               DocumentLoader*,
                               ResourceRequest&,
                               const ResourceResponse& redirectResponse);
+  static void continueAfterPingLoader(Frame*,
+                                      unsigned long identifier,
+                                      DocumentLoader*,
+                                      ResourceRequest&,
+                                      const ResourceResponse&);
   static void markResourceAsCached(Page*, unsigned long identifier);
   static void didLoadResourceFromMemoryCache(Page*,
                                              DocumentLoader*,
@@ -374,6 +379,11 @@ class InspectorInstrumentation {
                                   DocumentLoader*,
                                   ResourceRequest&,
                                   const ResourceResponse& redirectResponse);
+  static void continueAfterPingLoaderImpl(InspectorAgent*,
+                                          unsigned long identifier,
+                                          DocumentLoader*,
+                                          ResourceRequest&,
+                                          const ResourceResponse&);
   static void markResourceAsCachedImpl(InspectorAgent*,
                                        unsigned long identifier);
   static void didLoadResourceFromMemoryCacheImpl(InspectorAgent*,
@@ -910,6 +920,19 @@ inline void InspectorInstrumentation::willSendRequest(
 #if ENABLE(INSPECTOR)
   if (InspectorAgent* ic = inspectorAgentForFrame(frame))
     willSendRequestImpl(ic, identifier, loader, request, redirectResponse);
+#endif
+}
+
+inline void InspectorInstrumentation::continueAfterPingLoader(
+    Frame* frame,
+    unsigned long identifier,
+    DocumentLoader* loader,
+    ResourceRequest& request,
+    const ResourceResponse& response) {
+#if ENABLE(INSPECTOR)
+  if (InspectorAgent* ic = inspectorAgentForFrame(frame))
+    InspectorInstrumentation::continueAfterPingLoaderImpl(
+        ic, identifier, loader, request, response);
 #endif
 }
 

@@ -68,7 +68,7 @@ class PingLoader : private ResourceHandleClient {
   ~PingLoader();
 
  private:
-  PingLoader(Frame*, const ResourceRequest&);
+  PingLoader(Frame*, ResourceRequest&);
 
   void didReceiveResponse(ResourceHandle*, const ResourceResponse&) {
     delete this;
