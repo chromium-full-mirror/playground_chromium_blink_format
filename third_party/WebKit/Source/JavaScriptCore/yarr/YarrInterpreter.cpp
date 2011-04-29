@@ -1951,8 +1951,7 @@ class ByteCompiler {
 
   void emitDisjunction(PatternDisjunction* disjunction,
                        unsigned inputCountAlreadyChecked = 0,
-                       unsigned parenthesesInputCountAlreadyChecked = 0,
-                       bool isParentheticalAssertion = false) {
+                       unsigned parenthesesInputCountAlreadyChecked = 0) {
     for (unsigned alt = 0; alt < disjunction->m_alternatives.size(); ++alt) {
       unsigned currentCountAlreadyChecked = inputCountAlreadyChecked;
 
@@ -1966,13 +1965,7 @@ class ByteCompiler {
       }
 
       unsigned minimumSize = alternative->m_minimumSize;
-      int countToCheck;
-
-      if (isParentheticalAssertion &&
-          parenthesesInputCountAlreadyChecked > minimumSize)
-        countToCheck = 0;
-      else
-        countToCheck = minimumSize - parenthesesInputCountAlreadyChecked;
+      int countToCheck = minimumSize - parenthesesInputCountAlreadyChecked;
 
       ASSERT(countToCheck >= 0);
       if (countToCheck) {
@@ -2098,8 +2091,8 @@ class ByteCompiler {
                                             term.invert(), term.frameLocation,
                                             alternativeFrameLocation);
             emitDisjunction(term.parentheses.disjunction,
-                            currentCountAlreadyChecked, positiveInputOffset,
-                            true);
+                            currentCountAlreadyChecked,
+                            positiveInputOffset - uncheckAmount);
             atomParentheticalAssertionEnd(
                 0, term.frameLocation, term.quantityCount, term.quantityType);
             if (uncheckAmount) {
