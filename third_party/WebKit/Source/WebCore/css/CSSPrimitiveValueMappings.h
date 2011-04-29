@@ -2851,10 +2851,10 @@ template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EShapeRendering e)
     : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
   switch (e) {
-    case IR_AUTO:
+    case SR_AUTO:
       m_value.ident = CSSValueAuto;
       break;
-    case IR_OPTIMIZESPEED:
+    case SR_OPTIMIZESPEED:
       m_value.ident = CSSValueOptimizespeed;
       break;
     case SR_CRISPEDGES:
