@@ -75,7 +75,8 @@ class ShadowBlur {
   IntRect calculateLayerBoundingRect(GraphicsContext*,
                                      const FloatRect& layerArea,
                                      const IntRect& clipRect);
-  IntSize templateSize(const RoundedIntRect::Radii&) const;
+  IntSize templateSize(const IntSize& blurredEdgeSize,
+                       const RoundedIntRect::Radii&) const;
 
   void drawRectShadowWithoutTiling(GraphicsContext*,
                                    const FloatRect&,
@@ -84,7 +85,8 @@ class ShadowBlur {
   void drawRectShadowWithTiling(GraphicsContext*,
                                 const FloatRect&,
                                 const RoundedIntRect::Radii&,
-                                const IntSize& shadowTemplateSize);
+                                const IntSize& shadowTemplateSize,
+                                const IntSize& blurredEdgeSize);
 
   void drawInsetShadowWithoutTiling(GraphicsContext*,
                                     const FloatRect&,
@@ -95,7 +97,8 @@ class ShadowBlur {
                                  const FloatRect&,
                                  const FloatRect& holeRect,
                                  const RoundedIntRect::Radii&,
-                                 const IntSize& shadowTemplateSize);
+                                 const IntSize& shadowTemplateSize,
+                                 const IntSize& blurredEdgeSize);
 
   void drawLayerPieces(GraphicsContext*,
                        const FloatRect& shadowBounds,
@@ -106,6 +109,8 @@ class ShadowBlur {
 
   void blurShadowBuffer(const IntSize& templateSize);
   void blurAndColorShadowBuffer(const IntSize& templateSize);
+
+  IntSize blurredEdgeSize() const;
 
   enum ShadowType { NoShadow, SolidShadow, BlurShadow };
 
