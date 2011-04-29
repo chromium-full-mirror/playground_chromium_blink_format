@@ -451,6 +451,7 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 #endif
 
   void replaceSelectionWithText(WebCore::Frame*, const String&);
+  void clearSelection();
 #if PLATFORM(WIN)
   void performDragControllerAction(uint64_t action,
                                    WebCore::IntPoint clientPosition,

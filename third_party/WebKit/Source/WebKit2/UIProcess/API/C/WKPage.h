@@ -624,6 +624,10 @@ WK_EXPORT bool WKPageCanDelete(WKPageRef page);
 WK_EXPORT bool WKPageHasSelectedRange(WKPageRef page);
 WK_EXPORT bool WKPageIsContentEditable(WKPageRef page);
 
+WK_EXPORT void WKPageSetMaintainsInactiveSelection(
+    WKPageRef page,
+    bool maintainsInactiveSelection);
+
 WK_EXPORT void WKPageFindString(WKPageRef page,
                                 WKStringRef string,
                                 WKFindOptions findOptions,

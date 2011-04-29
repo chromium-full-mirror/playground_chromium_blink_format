@@ -242,6 +242,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void setInitialFocus(bool);
   void setWindowResizerSize(const WebCore::IntSize&);
 
+  void clearSelection();
+
   void setViewNeedsDisplay(const WebCore::IntRect&);
   void displayView();
   void scrollView(const WebCore::IntRect& scrollRect,
@@ -268,6 +270,11 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   bool canDelete() const { return hasSelectedRange() && isContentEditable(); }
   bool hasSelectedRange() const { return m_editorState.selectionIsRange; }
   bool isContentEditable() const { return m_editorState.isContentEditable; }
+
+  bool maintainsInactiveSelection() const {
+    return m_maintainsInactiveSelection;
+  }
+  void setMaintainsInactiveSelection(bool);
 
 #if PLATFORM(MAC)
   void updateWindowIsVisible(bool windowIsVisible);
@@ -1014,6 +1021,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   bool m_canGoBack;
   bool m_canGoForward;
   RefPtr<WebBackForwardList> m_backForwardList;
+
+  bool m_maintainsInactiveSelection;
 
   String m_toolTip;
 
