@@ -57,6 +57,7 @@ class AnimationBase : public RefCounted<AnimationBase> {
 
   RenderObject* renderer() const { return m_object; }
   void clear() {
+    endAnimation();
     m_object = 0;
     m_compAnim = 0;
   }
