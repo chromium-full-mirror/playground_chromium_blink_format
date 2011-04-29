@@ -118,6 +118,10 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
   // faster than the Web process can handle.
   bool m_isWaitingForDidUpdateBackingStoreState;
 
+  // For a new Drawing Area don't draw anything until the WebProcess has sent
+  // over the first content.
+  bool m_hasReceivedFirstUpdate;
+
   bool m_isBackingStoreDiscardable;
   OwnPtr<BackingStore> m_backingStore;
 
