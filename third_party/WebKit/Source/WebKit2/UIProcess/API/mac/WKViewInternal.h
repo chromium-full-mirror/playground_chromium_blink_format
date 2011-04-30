@@ -104,4 +104,6 @@ _didFinishLoadingDataForCustomRepresentationWithSuggestedFilename:
 #if ENABLE(FULLSCREEN_API)
 - (WKFullScreenWindowController*)fullScreenWindowController;
 #endif
+
+- (void)_cacheWindowBottomCornerRect;
 @end
