@@ -178,10 +178,8 @@ class JIT : private JSInterfaceJIT {
  public:
   static JITCode compile(JSGlobalData* globalData,
                          CodeBlock* codeBlock,
-                         CodePtr* functionEntryArityCheck = 0,
-                         void* offsetBase = 0) {
-    return JIT(globalData, codeBlock, offsetBase)
-        .privateCompile(functionEntryArityCheck);
+                         CodePtr* functionEntryArityCheck = 0) {
+    return JIT(globalData, codeBlock).privateCompile(functionEntryArityCheck);
   }
 
   static void compileGetByIdProto(JSGlobalData* globalData,
@@ -289,7 +287,7 @@ class JIT : private JSInterfaceJIT {
       TrampolineStructure* trampolines) {
     if (!globalData->canUseJIT())
       return;
-    JIT jit(globalData, 0, 0);
+    JIT jit(globalData, 0);
     jit.privateCompileCTIMachineTrampolines(executablePool, globalData,
                                             trampolines);
   }
@@ -299,7 +297,7 @@ class JIT : private JSInterfaceJIT {
                                       NativeFunction func) {
     if (!globalData->canUseJIT())
       return CodePtr();
-    JIT jit(globalData, 0, 0);
+    JIT jit(globalData, 0);
     return jit.privateCompileCTINativeCall(executablePool, globalData, func);
   }
 
@@ -353,7 +351,7 @@ class JIT : private JSInterfaceJIT {
         : storeLocation(storeLocation), target(targetLocation) {}
   };
 
-  JIT(JSGlobalData*, CodeBlock* = 0, void* = 0);
+  JIT(JSGlobalData*, CodeBlock* = 0);
 
   void privateCompileMainPass();
   void privateCompileLinkPass();
@@ -1294,7 +1292,6 @@ class JIT : private JSInterfaceJIT {
   int m_uninterruptedConstantSequenceBegin;
 #endif
 #endif
-  void* m_linkerOffset;
   static CodePtr stringGetByValStubGenerator(JSGlobalData* globalData,
                                              ExecutablePool* pool);
 } JIT_CLASS_ALIGNMENT;

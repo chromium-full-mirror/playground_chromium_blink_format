@@ -82,7 +82,7 @@ JIT::CodePtr JIT::stringGetByValStubGenerator(JSGlobalData* globalData,
   jit.move(TrustedImm32(0), regT0);
   jit.ret();
 
-  LinkBuffer patchBuffer(&jit, pool, 0);
+  LinkBuffer patchBuffer(&jit, pool);
   return patchBuffer.finalizeCode().m_code;
 }
 
@@ -710,7 +710,7 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
   restoreArgumentReferenceForTrampoline();
   Call failureCall = tailRecursiveCall();
 
-  LinkBuffer patchBuffer(this, m_codeBlock->executablePool(), 0);
+  LinkBuffer patchBuffer(this, m_codeBlock->executablePool());
 
   patchBuffer.link(failureCall,
                    FunctionPtr(direct ? cti_op_put_by_id_direct_fail
@@ -829,7 +829,7 @@ void JIT::privateCompilePatchGetArrayLength(ReturnAddressPtr returnAddress) {
   emitFastArithIntToImmNoCheck(regT2, regT0);
   Jump success = jump();
 
-  LinkBuffer patchBuffer(this, m_codeBlock->executablePool(), 0);
+  LinkBuffer patchBuffer(this, m_codeBlock->executablePool());
 
   // Use the patch information to link the failure cases back to the original
   // slow case routine.
@@ -908,7 +908,7 @@ void JIT::privateCompileGetByIdProto(StructureStubInfo* stubInfo,
   } else
     compileGetDirectOffset(protoObject, regT0, cachedOffset);
   Jump success = jump();
-  LinkBuffer patchBuffer(this, m_codeBlock->executablePool(), 0);
+  LinkBuffer patchBuffer(this, m_codeBlock->executablePool());
 
   // Use the patch information to link the failure cases back to the original
   // slow case routine.
@@ -979,7 +979,7 @@ void JIT::privateCompileGetByIdSelfList(
     compileGetDirectOffset(regT0, regT0, structure, cachedOffset);
   Jump success = jump();
 
-  LinkBuffer patchBuffer(this, m_codeBlock->executablePool(), 0);
+  LinkBuffer patchBuffer(this, m_codeBlock->executablePool());
 
   if (needsStubLink) {
     for (Vector<CallRecord>::iterator iter = m_calls.begin();
@@ -1068,7 +1068,7 @@ void JIT::privateCompileGetByIdProtoList(
 
   Jump success = jump();
 
-  LinkBuffer patchBuffer(this, m_codeBlock->executablePool(), 0);
+  LinkBuffer patchBuffer(this, m_codeBlock->executablePool());
 
   if (needsStubLink) {
     for (Vector<CallRecord>::iterator iter = m_calls.begin();
@@ -1155,7 +1155,7 @@ void JIT::privateCompileGetByIdChainList(
     compileGetDirectOffset(protoObject, regT0, cachedOffset);
   Jump success = jump();
 
-  LinkBuffer patchBuffer(this, m_codeBlock->executablePool(), 0);
+  LinkBuffer patchBuffer(this, m_codeBlock->executablePool());
 
   if (needsStubLink) {
     for (Vector<CallRecord>::iterator iter = m_calls.begin();
@@ -1242,7 +1242,7 @@ void JIT::privateCompileGetByIdChain(StructureStubInfo* stubInfo,
     compileGetDirectOffset(protoObject, regT0, cachedOffset);
   Jump success = jump();
 
-  LinkBuffer patchBuffer(this, m_codeBlock->executablePool(), 0);
+  LinkBuffer patchBuffer(this, m_codeBlock->executablePool());
 
   if (needsStubLink) {
     for (Vector<CallRecord>::iterator iter = m_calls.begin();

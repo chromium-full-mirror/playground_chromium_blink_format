@@ -182,8 +182,7 @@ void JIT::privateCompileCTIMachineTrampolines(
   // All trampolines constructed! copy the code, link up calls, and set the
   // pointers on the Machine object.
   LinkBuffer patchBuffer(
-      this, m_globalData->executableAllocator.poolForSize(m_assembler.size()),
-      0);
+      this, m_globalData->executableAllocator.poolForSize(m_assembler.size()));
 
 #if ENABLE(JIT_OPTIMIZE_PROPERTY_ACCESS)
   patchBuffer.link(string_failureCases1Call,
@@ -535,7 +534,7 @@ JIT::CodePtr JIT::privateCompileCTINativeCall(
 
   // All trampolines constructed! copy the code, link up calls, and set the
   // pointers on the Machine object.
-  LinkBuffer patchBuffer(this, executablePool, 0);
+  LinkBuffer patchBuffer(this, executablePool);
 
   patchBuffer.link(nativeCall, FunctionPtr(func));
   patchBuffer.finalizeCode();
