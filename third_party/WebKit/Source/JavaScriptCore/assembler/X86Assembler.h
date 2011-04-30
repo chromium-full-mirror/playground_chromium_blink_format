@@ -258,8 +258,6 @@ class X86Assembler {
 
   X86Assembler() {}
 
-  size_t size() const { return m_formatter.size(); }
-
   // Stack operations:
 
   void push_r(RegisterID reg) { m_formatter.oneByteOp(OP_PUSH_EAX, reg); }
@@ -1130,7 +1128,7 @@ class X86Assembler {
 
   JmpSrc call(RegisterID dst) {
     m_formatter.oneByteOp(OP_GROUP5_Ev, GROUP5_OP_CALLN, dst);
-    return JmpSrc(m_formatter.size());
+    return JmpSrc(m_formatter.label());
   }
 
   void call_m(int offset, RegisterID base) {
@@ -1147,7 +1145,7 @@ class X86Assembler {
   // really shouldn't wrap this as a Jump, since it can't be linked. :-/
   JmpSrc jmp_r(RegisterID dst) {
     m_formatter.oneByteOp(OP_GROUP5_Ev, GROUP5_OP_JMPN, dst);
-    return JmpSrc(m_formatter.size());
+    return JmpSrc(m_formatter.label());
   }
 
   void jmp_m(int offset, RegisterID base) {
@@ -1367,7 +1365,9 @@ class X86Assembler {
 
   // Assembler admin methods:
 
-  JmpDst label() { return JmpDst(m_formatter.size()); }
+  size_t codeSize() const { return m_formatter.codeSize(); }
+
+  JmpDst label() { return JmpDst(m_formatter.label()); }
 
   static JmpDst labelFor(JmpSrc jump, intptr_t offset = 0) {
     return JmpDst(jump.m_offset + offset);
@@ -1461,9 +1461,7 @@ class X86Assembler {
   }
 
   void* executableCopy(ExecutablePool* allocator) {
-    void* copy = m_formatter.executableCopy(allocator);
-    ASSERT(copy);
-    return copy;
+    return m_formatter.executableCopy(allocator);
   }
 
   void rewindToLabel(JmpDst rewindTo) { m_formatter.rewindToLabel(rewindTo); }
@@ -1777,16 +1775,18 @@ class X86Assembler {
 
     JmpSrc immediateRel32() {
       m_buffer.putIntUnchecked(0);
-      return JmpSrc(m_buffer.size());
+      return JmpSrc(label());
     }
 
     // Administrative methods:
 
-    size_t size() const { return m_buffer.size(); }
+    size_t codeSize() const { return m_buffer.codeSize(); }
+    size_t label() const { return m_buffer.label(); }
     bool isAligned(int alignment) const {
       return m_buffer.isAligned(alignment);
     }
     void* data() const { return m_buffer.data(); }
+
     void* executableCopy(ExecutablePool* allocator) {
       return m_buffer.executableCopy(allocator);
     }

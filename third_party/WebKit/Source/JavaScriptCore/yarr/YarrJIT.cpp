@@ -2303,8 +2303,7 @@ class YarrGenerator : private MacroAssembler {
   void compile(JSGlobalData* globalData, YarrCodeBlock& jitObject) {
     generate();
 
-    LinkBuffer patchBuffer(this,
-                           globalData->regexAllocator.poolForSize(size()));
+    LinkBuffer patchBuffer(this, globalData->regexAllocator);
 
     for (unsigned i = 0; i < m_expressionState.m_backtrackRecords.size(); ++i)
       patchBuffer.patch(

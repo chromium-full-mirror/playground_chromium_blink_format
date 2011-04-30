@@ -183,8 +183,7 @@ void JIT::privateCompileCTIMachineTrampolines(
 
   // All trampolines constructed! copy the code, link up calls, and set the
   // pointers on the Machine object.
-  LinkBuffer patchBuffer(
-      this, m_globalData->executableAllocator.poolForSize(m_assembler.size()));
+  LinkBuffer patchBuffer(this, m_globalData->executableAllocator);
 
 #if ENABLE(JIT_OPTIMIZE_PROPERTY_ACCESS)
   patchBuffer.link(string_failureCases1Call,

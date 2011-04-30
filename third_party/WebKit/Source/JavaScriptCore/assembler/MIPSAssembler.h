@@ -422,9 +422,9 @@ class MIPSAssembler {
 
   void bc1f() { emitInst(0x45000000); }
 
-  JmpSrc newJmpSrc() { return JmpSrc(m_buffer.size()); }
+  JmpSrc newJmpSrc() { return JmpSrc(m_buffer.label()); }
 
-  void appendJump() { m_jumps.append(m_buffer.size()); }
+  void appendJump() { m_jumps.append(m_buffer.label()); }
 
   void addd(FPRegisterID fd, FPRegisterID fs, FPRegisterID ft) {
     emitInst(0x46200000 | (fd << OP_SH_FD) | (fs << OP_SH_FS) |
@@ -550,7 +550,7 @@ class MIPSAssembler {
 
   // General helpers
 
-  JmpDst label() { return JmpDst(m_buffer.size()); }
+  JmpDst label() { return JmpDst(m_buffer.label()); }
 
   JmpDst align(int alignment) {
     while (!m_buffer.isAligned(alignment))
@@ -586,7 +586,7 @@ class MIPSAssembler {
 
   // Assembler admin methods:
 
-  size_t size() const { return m_buffer.size(); }
+  size_t codeSize() const { return m_buffer.codeSize(); }
 
   void* executableCopy(ExecutablePool* allocator) {
     void* result = m_buffer.executableCopy(allocator);
@@ -707,7 +707,7 @@ class MIPSAssembler {
           reinterpret_cast<intptr_t>(newBase) + pos);
       insn = insn + 2;
       // Need to make sure we have 5 valid instructions after pos
-      if ((unsigned int)pos >= m_buffer.size() - 5 * sizeof(MIPSWord))
+      if ((unsigned int)pos >= m_buffer.codeSize() - 5 * sizeof(MIPSWord))
         continue;
 
       if ((*insn & 0xfc000000) == 0x08000000) {  // j

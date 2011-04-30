@@ -130,6 +130,10 @@ class AssemblerBufferWithConstantPool : public AssemblerBuffer {
     AssemblerBuffer::ensureSpace(insnSpace);
   }
 
+  void ensureSpaceForAnyOneInstruction() {
+    flushIfNoSpaceFor(maxInstructionSize, sizeof(uint64_t));
+  }
+
   bool isAligned(int alignment) {
     flushIfNoSpaceFor(alignment);
     return AssemblerBuffer::isAligned(alignment);
@@ -185,11 +189,9 @@ class AssemblerBufferWithConstantPool : public AssemblerBuffer {
   }
 
   int size() {
-    flushIfNoSpaceFor(maxInstructionSize, sizeof(uint64_t));
+    ensureSpaceForAnyOneInstruction();
     return AssemblerBuffer::size();
   }
-
-  int uncheckedSize() { return AssemblerBuffer::size(); }
 
   void* executableCopy(ExecutablePool* allocator) {
     flushConstantPool(false);

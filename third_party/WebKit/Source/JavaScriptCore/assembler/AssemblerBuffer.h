@@ -116,7 +116,9 @@ class AssemblerBuffer {
 
   void* data() const { return m_buffer; }
 
-  int size() const { return m_size; }
+  size_t codeSize() const { return m_size; }
+
+  unsigned label() const { return m_size; }
 
   void* executableCopy(ExecutablePool* allocator) {
     if (!m_size)

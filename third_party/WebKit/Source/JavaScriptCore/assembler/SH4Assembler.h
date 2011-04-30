@@ -1032,8 +1032,7 @@ class SH4Assembler {
     uint16_t opc = getOpcodeGroup3(MOVIMM_OPCODE, dst, 0);
 
     m_buffer.ensureSpace(maxInstructionSize, sizeof(uint32_t));
-    printInstr(getOpcodeGroup3(MOVIMM_OPCODE, dst, constant),
-               m_buffer.uncheckedSize());
+    printInstr(getOpcodeGroup3(MOVIMM_OPCODE, dst, constant), m_buffer.label());
     m_buffer.putShortWithConstantInt(opc, constant, true);
   }
 
@@ -1045,8 +1044,7 @@ class SH4Assembler {
     if (ensureSpace)
       m_buffer.ensureSpace(maxInstructionSize, sizeof(uint32_t));
 
-    printInstr(getOpcodeGroup3(MOVIMM_OPCODE, dst, constant),
-               m_buffer.uncheckedSize());
+    printInstr(getOpcodeGroup3(MOVIMM_OPCODE, dst, constant), m_buffer.label());
     m_buffer.putShortWithConstantInt(opc, constant);
   }
 
@@ -1059,20 +1057,20 @@ class SH4Assembler {
     branch(JSR_OPCODE, scr);
     nop();
     releaseScratch(scr);
-    return JmpSrc(m_buffer.uncheckedSize());
+    return JmpSrc(m_buffer.label());
   }
 
   JmpSrc call(RegisterID dst) {
     m_buffer.ensureSpace(maxInstructionSize + 2);
     branch(JSR_OPCODE, dst);
     nop();
-    return JmpSrc(m_buffer.uncheckedSize());
+    return JmpSrc(m_buffer.label());
   }
 
   JmpSrc jmp() {
     RegisterID scr = claimScratch();
     m_buffer.ensureSpace(maxInstructionSize + 4, sizeof(uint32_t));
-    int m_size = m_buffer.uncheckedSize();
+    int m_size = m_buffer.label();
     loadConstantUnReusable(0x0, scr);
     branch(BRAF_OPCODE, scr);
     nop();
@@ -1082,7 +1080,7 @@ class SH4Assembler {
 
   JmpSrc jmp(RegisterID dst) {
     jmpReg(dst);
-    return JmpSrc(m_buffer.uncheckedSize());
+    return JmpSrc(m_buffer.label());
   }
 
   void jmpReg(RegisterID dst) {
@@ -1092,13 +1090,13 @@ class SH4Assembler {
   }
 
   JmpSrc jne() {
-    int m_size = m_buffer.uncheckedSize();
+    int m_size = m_buffer.label();
     branch(BF_OPCODE, 0);
     return JmpSrc(m_size);
   }
 
   JmpSrc je() {
-    int m_size = m_buffer.uncheckedSize();
+    int m_size = m_buffer.label();
     branch(BT_OPCODE, 0);
     return JmpSrc(m_size);
   }
@@ -1108,7 +1106,10 @@ class SH4Assembler {
     oneShortOp(RTS_OPCODE, false);
   }
 
-  JmpDst label() { return JmpDst(m_buffer.size()); }
+  JmpDst label() {
+    m_buffer.ensureSpaceForAnyOneInstruction();
+    return JmpDst(m_buffer.label());
+  }
 
   int sizeOfConstantPool() { return m_buffer.sizeOfConstantPool(); }
 
@@ -1385,9 +1386,7 @@ class SH4Assembler {
   }
 
   void* executableCopy(ExecutablePool* allocator) {
-    void* copy = m_buffer.executableCopy(allocator);
-    ASSERT(copy);
-    return copy;
+    return m_buffer.executableCopy(allocator);
   }
 
   void prefix(uint16_t pre) { m_buffer.putByte(pre); }
@@ -1395,7 +1394,7 @@ class SH4Assembler {
   void oneShortOp(uint16_t opcode,
                   bool checksize = true,
                   bool isDouble = true) {
-    printInstr(opcode, m_buffer.uncheckedSize(), isDouble);
+    printInstr(opcode, m_buffer.label(), isDouble);
     if (checksize)
       m_buffer.ensureSpace(maxInstructionSize);
     m_buffer.putShortUnchecked(opcode);
@@ -1410,7 +1409,7 @@ class SH4Assembler {
   // Administrative methods
 
   void* data() const { return m_buffer.data(); }
-  int size() { return m_buffer.size(); }
+  size_t codeSize() const { return m_buffer.codeSize(); }
 
 #ifdef SH4_ASSEMBLER_TRACING
   static void printInstr(uint16_t opc,
