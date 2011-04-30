@@ -214,6 +214,13 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual PassRefPtr<WebCore::SearchPopupMenu> createSearchPopupMenu(
       WebCore::PopupMenuClient*) const;
 
+#if ENABLE(FULLSCREEN_API)
+  virtual bool supportsFullScreenForElement(const WebCore::Element*,
+                                            bool withKeyboard);
+  virtual void enterFullScreenForElement(WebCore::Element*);
+  virtual void exitFullScreenForElement(WebCore::Element*);
+#endif
+
  private:
   COMPtr<IWebUIDelegate> uiDelegate();
 

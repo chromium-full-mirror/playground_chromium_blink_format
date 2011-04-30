@@ -436,6 +436,9 @@ class WebPreferences : public IWebPreferences, public IWebPreferencesPrivate {
   virtual HRESULT STDMETHODCALLTYPE
       setLoadsSiteIconsIgnoringImageLoadingPreference(BOOL);
 
+  virtual HRESULT STDMETHODCALLTYPE setFullScreenEnabled(BOOL);
+  virtual HRESULT STDMETHODCALLTYPE isFullScreenEnabled(BOOL*);
+
   // WebPreferences
 
   // This method accesses a different preference key than
