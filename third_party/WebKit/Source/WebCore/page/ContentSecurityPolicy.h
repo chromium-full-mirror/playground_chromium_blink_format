@@ -74,6 +74,7 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
 
   void reportViolation(const String& directiveText,
                        const String& consoleMessage) const;
+  bool internalAllowEval() const;
 
   bool m_havePolicy;
   Document* m_document;

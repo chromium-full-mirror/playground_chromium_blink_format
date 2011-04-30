@@ -112,6 +112,8 @@ class JSGlobalObject : public JSVariableObject {
 
   SymbolTable m_symbolTable;
 
+  bool m_isEvalEnabled;
+
  public:
   void* operator new(size_t, JSGlobalData*);
 
@@ -123,7 +125,8 @@ class JSGlobalObject : public JSVariableObject {
         m_registerArraySize(0),
         m_globalScopeChain(),
         m_weakRandom(static_cast<unsigned>(
-            randomNumber() * (std::numeric_limits<unsigned>::max() + 1.0))) {
+            randomNumber() * (std::numeric_limits<unsigned>::max() + 1.0))),
+        m_isEvalEnabled(true) {
     COMPILE_ASSERT(JSGlobalObject::AnonymousSlotCount == 1,
                    JSGlobalObject_has_only_a_single_slot);
     putThisToAnonymousValue(0);
@@ -135,7 +138,8 @@ class JSGlobalObject : public JSVariableObject {
         m_registerArraySize(0),
         m_globalScopeChain(),
         m_weakRandom(static_cast<unsigned>(
-            randomNumber() * (std::numeric_limits<unsigned>::max() + 1.0))) {
+            randomNumber() * (std::numeric_limits<unsigned>::max() + 1.0))),
+        m_isEvalEnabled(true) {
     COMPILE_ASSERT(JSGlobalObject::AnonymousSlotCount == 1,
                    JSGlobalObject_has_only_a_single_slot);
     putThisToAnonymousValue(0);
@@ -150,7 +154,8 @@ class JSGlobalObject : public JSVariableObject {
         m_registerArraySize(0),
         m_globalScopeChain(),
         m_weakRandom(static_cast<unsigned>(
-            randomNumber() * (std::numeric_limits<unsigned>::max() + 1.0))) {
+            randomNumber() * (std::numeric_limits<unsigned>::max() + 1.0))),
+        m_isEvalEnabled(true) {
     COMPILE_ASSERT(JSGlobalObject::AnonymousSlotCount == 1,
                    JSGlobalObject_has_only_a_single_slot);
     putThisToAnonymousValue(0);
@@ -291,6 +296,9 @@ class JSGlobalObject : public JSVariableObject {
   virtual bool allowsAccessFrom(const JSGlobalObject*) const { return true; }
 
   virtual bool isDynamicScope(bool& requiresDynamicChecks) const;
+
+  void disableEval();
+  bool isEvalEnabled() { return m_isEvalEnabled; }
 
   void copyGlobalsFrom(RegisterFile&);
   void copyGlobalsTo(RegisterFile&);
