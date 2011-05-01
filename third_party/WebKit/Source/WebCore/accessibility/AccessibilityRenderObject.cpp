@@ -2825,7 +2825,7 @@ AccessibilityObject* AccessibilityRenderObject::accessibilityHitTest(
   // non-render children.
   result = result->elementAccessibilityHitTest(point);
 
-  if (result->accessibilityIsIgnored()) {
+  if (result && result->accessibilityIsIgnored()) {
     // If this element is the label of a control, a hit test should return the
     // control.
     AccessibilityObject* controlObject =
