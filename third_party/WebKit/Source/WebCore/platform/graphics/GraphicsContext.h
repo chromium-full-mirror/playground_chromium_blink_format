@@ -581,7 +581,7 @@ class GraphicsContext {
     WTF_MAKE_NONCOPYABLE(WindowsBitmap);
 
    public:
-    WindowsBitmap(HDC, IntSize);
+    WindowsBitmap(HDC, const IntSize&);
     ~WindowsBitmap();
 
     HDC hdc() const { return m_hdc; }
@@ -598,7 +598,7 @@ class GraphicsContext {
     DIBPixelData m_pixelData;
   };
 
-  WindowsBitmap* createWindowsBitmap(IntSize);
+  PassOwnPtr<WindowsBitmap> createWindowsBitmap(const IntSize&);
   // The bitmap should be non-premultiplied.
   void drawWindowsBitmap(WindowsBitmap*, const IntPoint&);
 #endif
