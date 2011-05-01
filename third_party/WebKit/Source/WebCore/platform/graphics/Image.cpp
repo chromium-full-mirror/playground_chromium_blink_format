@@ -114,8 +114,8 @@ void Image::drawTiled(GraphicsContext* ctxt,
     return;
   }
 
-// See <https://webkit.org/b/59041> and <https://webkit.org/b/59043>.
-#if !USE(SKIA) && !PLATFORM(WX)
+// See <https://webkit.org/b/59043>.
+#if !PLATFORM(WX)
   ASSERT(!isBitmapImage() || static_cast<BitmapImage*>(this)->notSolidColor());
 #endif
 
