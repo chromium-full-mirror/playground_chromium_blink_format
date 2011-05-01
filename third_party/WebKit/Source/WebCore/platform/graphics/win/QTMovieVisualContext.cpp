@@ -197,7 +197,8 @@ PassRefPtr<QTMovieVisualContext> QTMovieVisualContext::create(
 
 QTMovieVisualContext::QTMovieVisualContext(QTMovieVisualContextClient* client,
                                            QTPixelBuffer::Type contextType)
-    : m_private(new QTMovieVisualContextPriv(this, client, contextType)) {}
+    : m_private(
+          adoptPtr(new QTMovieVisualContextPriv(this, client, contextType))) {}
 
 QTMovieVisualContext::~QTMovieVisualContext() {}
 
