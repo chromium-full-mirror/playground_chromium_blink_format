@@ -275,12 +275,13 @@ FullscreenVideoController::FullscreenVideoController()
       m_timer(this, &FullscreenVideoController::timerFired)
 #if USE(ACCELERATED_COMPOSITING)
       ,
-      m_layerClient(new LayerClient(this)),
+      m_layerClient(adoptPtr(new LayerClient(this))),
       m_rootChild(PlatformCALayer::create(PlatformCALayer::LayerTypeLayer,
                                           m_layerClient.get()))
 #endif
       ,
-      m_fullscreenWindow(new MediaPlayerPrivateFullscreenWindow(this)) {
+      m_fullscreenWindow(
+          adoptPtr(new MediaPlayerPrivateFullscreenWindow(this))) {
 }
 
 FullscreenVideoController::~FullscreenVideoController() {
@@ -463,7 +464,7 @@ void FullscreenVideoController::createHUDWindow() {
   void* pixels;
   BitmapInfo bitmapInfo =
       BitmapInfo::createBottomUp(IntSize(windowWidth, windowHeight));
-  m_bitmap.set(
+  m_bitmap = adoptPtr(
       ::CreateDIBSection(0, &bitmapInfo, DIB_RGB_COLORS, &pixels, 0, 0));
 
   // Dirty the window so the HUD draws
