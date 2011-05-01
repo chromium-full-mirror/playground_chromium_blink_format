@@ -40,7 +40,7 @@
 namespace WebCore {
 
 struct FilterData {
-  FilterData() : savedContext(0), builded(false) {}
+  FilterData() : savedContext(0), builded(false), markedForRemoval(false) {}
 
   RefPtr<SVGFilter> filter;
   RefPtr<SVGFilterBuilder> builder;
@@ -49,7 +49,8 @@ struct FilterData {
   AffineTransform shearFreeAbsoluteTransform;
   FloatRect boundaries;
   FloatSize scale;
-  bool builded;
+  bool builded : 1;
+  bool markedForRemoval : 1;
 };
 
 class GraphicsContext;

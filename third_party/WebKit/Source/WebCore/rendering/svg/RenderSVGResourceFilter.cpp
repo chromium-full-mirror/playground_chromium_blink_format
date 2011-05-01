@@ -84,8 +84,12 @@ void RenderSVGResourceFilter::removeClientFromCache(RenderObject* client,
                                                     bool markForInvalidation) {
   ASSERT(client);
 
-  if (m_filter.contains(client))
-    delete m_filter.take(client);
+  if (FilterData* filterData = m_filter.get(client)) {
+    if (filterData->savedContext)
+      filterData->markedForRemoval = true;
+    else
+      delete m_filter.take(client);
+  }
 
   markClientForInvalidation(client, markForInvalidation
                                         ? BoundariesInvalidation
@@ -296,10 +300,15 @@ void RenderSVGResourceFilter::postApplyResource(RenderObject* object,
   UNUSED_PARAM(resourceMode);
 #endif
 
-  if (!m_filter.contains(object))
+  FilterData* filterData = m_filter.get(object);
+  if (!filterData)
     return;
 
-  FilterData* filterData = m_filter.get(object);
+  if (filterData->markedForRemoval) {
+    delete m_filter.take(object);
+    return;
+  }
+
   if (!filterData->builded) {
     if (!filterData->savedContext) {
       removeClientFromCache(object);
