@@ -188,7 +188,7 @@ void PluginProxy::geometryDidChange(const IntRect& frameRect,
 
   m_frameRect = frameRect;
 
-  if (!needsBackingStore()) {
+  if (m_frameRect.isEmpty() || !needsBackingStore()) {
     ShareableBitmap::Handle pluginBackingStoreHandle;
     m_connection->connection()->send(
         Messages::PluginControllerProxy::GeometryDidChange(
