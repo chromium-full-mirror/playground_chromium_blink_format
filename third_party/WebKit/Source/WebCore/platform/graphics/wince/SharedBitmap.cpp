@@ -69,8 +69,7 @@ SharedBitmap::SharedBitmap(const IntSize& size,
       m_transparentColor(RGB(0, 0, 0)),
       m_pixels(0),
       m_hasAlpha(false),
-      m_validHeight(abs(size.height())),
-      m_hbitmap(0) {
+      m_validHeight(abs(size.height())) {
 #ifndef NDEBUG
   sharedBitmapLeakCounter.increment();
 #endif
