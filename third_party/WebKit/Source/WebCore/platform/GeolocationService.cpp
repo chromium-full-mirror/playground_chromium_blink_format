@@ -36,7 +36,7 @@
 namespace WebCore {
 
 #if !ENABLE(GEOLOCATION) || ENABLE(CLIENT_BASED_GEOLOCATION)
-static GeolocationService* createGeolocationServiceNull(
+static PassOwnPtr<GeolocationService> createGeolocationServiceNull(
     GeolocationServiceClient*) {
   return 0;
 }
@@ -50,7 +50,7 @@ GeolocationService::FactoryFunction* GeolocationService::s_mockFactoryFunction =
     &GeolocationServiceMock::create;
 #endif
 
-GeolocationService* GeolocationService::create(
+PassOwnPtr<GeolocationService> GeolocationService::create(
     GeolocationServiceClient* client) {
   return (*s_factoryFunction)(client);
 }

@@ -38,7 +38,7 @@ void freeOwnedGPtr<GeoclueAccuracy>(GeoclueAccuracy* accuracy) {
 
 namespace WebCore {
 
-GeolocationService* GeolocationServiceGtk::create(
+PassOwnPtr<GeolocationService> GeolocationServiceGtk::create(
     GeolocationServiceClient* client) {
   return new GeolocationServiceGtk(client);
 }

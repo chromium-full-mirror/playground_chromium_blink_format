@@ -27,6 +27,7 @@
 #define GeolocationService_h
 
 #include <wtf/Noncopyable.h>
+#include <wtf/PassOwnPtr.h>
 
 namespace WebCore {
 
@@ -46,7 +47,7 @@ class GeolocationService {
   WTF_MAKE_NONCOPYABLE(GeolocationService);
 
  public:
-  static GeolocationService* create(GeolocationServiceClient*);
+  static PassOwnPtr<GeolocationService> create(GeolocationServiceClient*);
   virtual ~GeolocationService() {}
 
   virtual bool startUpdating(PositionOptions*) { return false; }
@@ -62,7 +63,8 @@ class GeolocationService {
   void errorOccurred();
 
   static void useMock();
-  typedef GeolocationService*(FactoryFunction)(GeolocationServiceClient*);
+  typedef PassOwnPtr<GeolocationService>(FactoryFunction)(
+      GeolocationServiceClient*);
   static void setCustomMockFactory(FactoryFunction);
 
  protected:

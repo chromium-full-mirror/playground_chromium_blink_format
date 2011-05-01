@@ -31,7 +31,7 @@ namespace WebCore {
 GeolocationService::FactoryFunction* GeolocationService::s_factoryFunction =
     &GeolocationServiceEfl::create;
 
-GeolocationService* GeolocationServiceEfl::create(
+PassOwnPtr<GeolocationService> GeolocationServiceEfl::create(
     GeolocationServiceClient* client) {
   return new GeolocationServiceEfl(client);
 }
