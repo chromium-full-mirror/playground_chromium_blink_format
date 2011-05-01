@@ -111,10 +111,8 @@ void History::stateObjectAdded(PassRefPtr<SerializedScriptValue> data,
     return;
 
   KURL fullURL = urlForState(urlString);
-  RefPtr<SecurityOrigin> origin = SecurityOrigin::create(fullURL);
   if (!fullURL.isValid() ||
-      !m_frame->document()->securityOrigin()->isSameSchemeHostPort(
-          origin.get())) {
+      !m_frame->document()->securityOrigin()->canRequest(fullURL)) {
     ec = SECURITY_ERR;
     return;
   }
