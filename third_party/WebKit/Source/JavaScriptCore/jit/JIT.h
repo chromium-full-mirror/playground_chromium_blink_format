@@ -1206,6 +1206,8 @@ class JIT : private JSInterfaceJIT {
   bool isOperandConstantImmediateInt(unsigned src);
   bool isOperandConstantImmediateChar(unsigned src);
 
+  bool atJumpTarget();
+
   Jump getSlowCase(Vector<SlowCaseEntry>::iterator& iter) {
     return iter++->from;
   }
@@ -1283,8 +1285,8 @@ class JIT : private JSInterfaceJIT {
   RegisterID m_mappedPayload;
 #else
   int m_lastResultBytecodeRegister;
-  unsigned m_jumpTargetsPosition;
 #endif
+  unsigned m_jumpTargetsPosition;
 
 #ifndef NDEBUG
 #if defined(ASSEMBLER_HAS_CONSTANT_POOL) && ASSEMBLER_HAS_CONSTANT_POOL
