@@ -68,7 +68,12 @@ SVGStyledElement::SVGStyledElement(const QualifiedName& tagName,
                                    Document* document)
     : SVGElement(tagName, document) {}
 
-SVGStyledElement::~SVGStyledElement() {}
+SVGStyledElement::~SVGStyledElement() {
+  if (needsPendingResourceHandling() && hasPendingResources() && document())
+    document()->accessSVGExtensions()->removeElementFromPendingResources(this);
+
+  ASSERT(!hasPendingResources());
+}
 
 String SVGStyledElement::title() const {
   // According to spec, we should not return titles when hovering over root
@@ -365,11 +370,40 @@ void SVGStyledElement::attach() {
 void SVGStyledElement::insertedIntoDocument() {
   SVGElement::insertedIntoDocument();
   updateRelativeLengthsInformation();
+
+  Document* document = this->document();
+  if (!needsPendingResourceHandling() || !document)
+    return;
+
+  SVGDocumentExtensions* extensions = document->accessSVGExtensions();
+  String resourceId = getIdAttribute();
+  if (!extensions->hasPendingResources(resourceId))
+    return;
+
+  OwnPtr<SVGDocumentExtensions::SVGPendingElements> clients(
+      extensions->removePendingResource(resourceId));
+  ASSERT(!clients->isEmpty());
+
+  const SVGDocumentExtensions::SVGPendingElements::const_iterator end =
+      clients->end();
+  for (SVGDocumentExtensions::SVGPendingElements::const_iterator it =
+           clients->begin();
+       it != end; ++it) {
+    ASSERT((*it)->hasPendingResources());
+    (*it)->buildPendingResource();
+    (*it)->setHasPendingResources(false);
+  }
 }
 
 void SVGStyledElement::removedFromDocument() {
   updateRelativeLengthsInformation(false, this);
   SVGElement::removedFromDocument();
+
+  Document* document = this->document();
+  if (!needsPendingResourceHandling() || !document)
+    return;
+
+  document->accessSVGExtensions()->removeElementFromPendingResources(this);
 }
 
 void SVGStyledElement::childrenChanged(bool changedByParser,
@@ -428,6 +462,14 @@ bool SVGStyledElement::instanceUpdatesBlocked() const {
 void SVGStyledElement::setInstanceUpdatesBlocked(bool value) {
   if (hasRareSVGData())
     rareSVGData()->setInstanceUpdatesBlocked(value);
+}
+
+bool SVGStyledElement::hasPendingResources() const {
+  return hasRareSVGData() && rareSVGData()->hasPendingResources();
+}
+
+void SVGStyledElement::setHasPendingResources(bool value) {
+  ensureRareSVGData()->setHasPendingResources(value);
 }
 
 AffineTransform SVGStyledElement::localCoordinateSpaceTransform(

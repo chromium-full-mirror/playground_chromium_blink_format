@@ -39,7 +39,8 @@ class SVGElementRareData {
   SVGElementRareData()
       : m_cursorElement(0),
         m_cursorImageValue(0),
-        m_instancesUpdatesBlocked(false) {}
+        m_instancesUpdatesBlocked(false),
+        m_hasPendingResources(false) {}
 
   typedef HashMap<const SVGElement*, SVGElementRareData*> SVGElementRareDataMap;
 
@@ -64,6 +65,9 @@ class SVGElementRareData {
     m_instancesUpdatesBlocked = value;
   }
 
+  bool hasPendingResources() const { return m_hasPendingResources; }
+  void setHasPendingResources(bool value) { m_hasPendingResources = value; }
+
   SVGCursorElement* cursorElement() const { return m_cursorElement; }
   void setCursorElement(SVGCursorElement* cursorElement) {
     m_cursorElement = cursorElement;
@@ -79,6 +83,7 @@ class SVGElementRareData {
   SVGCursorElement* m_cursorElement;
   CSSCursorImageValue* m_cursorImageValue;
   bool m_instancesUpdatesBlocked : 1;
+  bool m_hasPendingResources : 1;
 };
 }
 

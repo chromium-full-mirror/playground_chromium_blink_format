@@ -72,7 +72,7 @@ void RenderSVGShadowTreeRootContainer::updateFromElement() {
   // element to be asked to buildPendingResource(), this will call us again,
   // with m_recreateTrue=true.
   if ((shouldRecreateTree || !hadExistingTree) &&
-      !useElement->isPendingResource()) {
+      !useElement->hasPendingResources()) {
     useElement->buildShadowAndInstanceTree(m_shadowRoot.get());
 
     // Attach shadow root element

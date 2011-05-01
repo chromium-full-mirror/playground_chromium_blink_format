@@ -118,7 +118,6 @@ class SVGElement : public StyledElement {
   virtual void parseMappedAttribute(Attribute*);
 
   virtual void finishParsingChildren();
-  virtual void insertedIntoDocument();
   virtual void attributeChanged(Attribute*, bool preserveDecls = false);
   virtual bool childShouldCreateRenderer(Node*) const;
 
@@ -133,9 +132,6 @@ class SVGElement : public StyledElement {
   virtual bool rendererIsNeeded(RenderStyle*) { return false; }
 
   virtual bool isSupported(StringImpl* feature, StringImpl* version) const;
-
-  virtual bool needsPendingResourceHandling() const { return true; }
-  virtual void buildPendingResource() {}
 
   void mapInstanceToElement(SVGElementInstance*);
   void removeInstanceMapping(SVGElementInstance*);
