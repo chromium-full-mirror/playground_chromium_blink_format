@@ -43,7 +43,7 @@ WebInspectorFrontendClient::WebInspectorFrontendClient(WebPage* page,
                                                        WebPage* inspectorPage)
     : InspectorFrontendClientLocal(page->corePage()->inspectorController(),
                                    inspectorPage->corePage(),
-                                   new Settings()),
+                                   adoptPtr(new Settings())),
       m_page(page) {}
 
 void WebInspectorFrontendClient::frontendLoaded() {
