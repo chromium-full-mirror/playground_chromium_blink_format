@@ -30,6 +30,7 @@
 #include "MediaPlayerPrivateAVFoundation.h"
 
 #include "ApplicationCacheHost.h"
+#include "ApplicationCacheResource.h"
 #include "DocumentLoader.h"
 #include "FrameView.h"
 #include "GraphicsContext.h"
@@ -45,31 +46,26 @@ using namespace std;
 
 namespace WebCore {
 
-static const float invalidTime = -1.0f;
-
 MediaPlayerPrivateAVFoundation::MediaPlayerPrivateAVFoundation(
     MediaPlayer* player)
     : m_player(player),
       m_queuedNotifications(),
       m_queueMutex(),
-      m_mainThreadCallPending(false),
       m_networkState(MediaPlayer::Empty),
       m_readyState(MediaPlayer::HaveNothing),
       m_preload(MediaPlayer::Auto),
       m_scaleFactor(1, 1),
       m_cachedMaxTimeLoaded(0),
       m_cachedMaxTimeSeekable(0),
-      m_cachedDuration(invalidTime),
-      m_reportedDuration(invalidTime),
-      m_seekTo(invalidTime),
+      m_cachedDuration(invalidTime()),
+      m_reportedDuration(invalidTime()),
+      m_seekTo(invalidTime()),
       m_requestedRate(1),
-      m_delayCallbacks(false),
-      m_havePreparedToPlay(false),
+      m_delayCallbacks(0),
+      m_mainThreadCallPending(false),
       m_assetIsPlayable(false),
       m_visible(false),
-      m_videoFrameHasDrawn(false),
       m_loadingMetadata(false),
-      m_delayingLoad(false),
       m_isAllowedToRender(false),
       m_cachedHasAudio(false),
       m_cachedHasVideo(false),
@@ -178,16 +174,6 @@ bool MediaPlayerPrivateAVFoundation::hasSetUpVideoRendering() const {
   return hasLayerRenderer() || hasContextRenderer();
 }
 
-void MediaPlayerPrivateAVFoundation::resumeLoad() {
-  LOG(Media, "MediaPlayerPrivateAVFoundation::resumeLoad(%p)", this);
-
-  ASSERT(m_delayingLoad);
-  m_delayingLoad = false;
-
-  if (m_assetURL.length())
-    prepareToPlay();
-}
-
 void MediaPlayerPrivateAVFoundation::load(const String& url) {
   LOG(Media, "MediaPlayerPrivateAVFoundation::load(%p)", this);
 
@@ -200,22 +186,13 @@ void MediaPlayerPrivateAVFoundation::load(const String& url) {
     m_player->readyStateChanged();
   }
 
-  m_videoFrameHasDrawn = false;
   m_assetURL = url;
 
   // Don't do any more work if the url is empty.
   if (!url.length())
     return;
 
-  if (m_preload == MediaPlayer::None) {
-    LOG(Media,
-        "MediaPlayerPrivateAVFoundation::load(%p) - preload==none so returning",
-        this);
-    m_delayingLoad = true;
-    return;
-  }
-
-  prepareToPlay();
+  setPreload(m_preload);
 }
 
 void MediaPlayerPrivateAVFoundation::playabilityKnown() {
@@ -246,26 +223,7 @@ void MediaPlayerPrivateAVFoundation::playabilityKnown() {
 void MediaPlayerPrivateAVFoundation::prepareToPlay() {
   LOG(Media, "MediaPlayerPrivateAVFoundation::prepareToPlay(%p)", this);
 
-  m_preload = MediaPlayer::Auto;
-  if (m_havePreparedToPlay)
-    return;
-  m_havePreparedToPlay = true;
-
-  m_delayingLoad = false;
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
-  Frame* frame = m_player->frameView() ? m_player->frameView()->frame() : 0;
-  ApplicationCacheHost* cacheHost =
-      frame ? frame->loader()->documentLoader()->applicationCacheHost() : 0;
-  ApplicationCacheResource* resource = 0;
-  if (cacheHost &&
-      cacheHost->shouldLoadResourceFromApplicationCache(
-          ResourceRequest(m_assetURL), resource) &&
-      resource)
-    createAVPlayerForCacheResource(resource);
-  else
-#endif
-    createAVPlayerForURL(m_assetURL);
-  checkPlayability();
+  setPreload(MediaPlayer::Auto);
 }
 
 void MediaPlayerPrivateAVFoundation::play() {
@@ -286,21 +244,20 @@ void MediaPlayerPrivateAVFoundation::pause() {
   platformPause();
 }
 
-void MediaPlayerPrivateAVFoundation::paint(GraphicsContext*, const IntRect&) {
-  // This is the base class, only need to remember that a frame has been drawn.
-  m_videoFrameHasDrawn = true;
-}
-
 float MediaPlayerPrivateAVFoundation::duration() const {
+  if (m_cachedDuration != invalidTime())
+    return m_cachedDuration;
+
   if (!metaDataAvailable())
     return 0;
 
-  if (m_cachedDuration == invalidTime) {
-    m_cachedDuration = platformDuration();
-    LOG(Media, "MediaPlayerPrivateAVFMac::duration(%p) - caching %f", this,
-        m_cachedDuration);
-  }
+  float duration = platformDuration();
+  if (!duration || duration == invalidTime())
+    return 0;
 
+  m_cachedDuration = duration;
+  LOG(Media, "MediaPlayerPrivateAVFMac::duration(%p) - caching %f", this,
+      m_cachedDuration);
   return m_cachedDuration;
 }
 
@@ -340,7 +297,7 @@ bool MediaPlayerPrivateAVFoundation::seeking() const {
   if (!metaDataAvailable())
     return false;
 
-  return m_seekTo != invalidTime;
+  return m_seekTo != invalidTime();
 }
 
 IntSize MediaPlayerPrivateAVFoundation::naturalSize() const {
@@ -447,14 +404,14 @@ void MediaPlayerPrivateAVFoundation::updateStates() {
   else {
     // -loadValuesAsynchronouslyForKeys:completionHandler: has invoked its
     // handler; test status of keys and determine state.
-    AVAssetStatus avAssetStatus = assetStatus();
+    AssetStatus avAssetStatus = assetStatus();
     ItemStatus itemStatus = playerItemStatus();
 
     m_assetIsPlayable = (avAssetStatus == MediaPlayerAVAssetStatusPlayable);
     if (m_readyState < MediaPlayer::HaveMetadata &&
         avAssetStatus > MediaPlayerAVAssetStatusLoading) {
       if (m_assetIsPlayable) {
-        if (itemStatus == MediaPlayerAVPlayerItemStatusUnknown) {
+        if (itemStatus <= MediaPlayerAVPlayerItemStatusUnknown) {
           if (avAssetStatus == MediaPlayerAVAssetStatusFailed ||
               m_preload > MediaPlayer::MetaData) {
             // We may have a playable asset that doesn't support inspection
@@ -465,11 +422,17 @@ void MediaPlayerPrivateAVFoundation::updateStates() {
             // ready to play immediately.
             m_networkState = MediaPlayer::Loading;
             prepareToPlay();
-          } else
+          } else {
+            // The asset is playable, but we don't want to load media data yet
+            // so don't allocate
+            // the player item. Even though we don't want to play yet, allocate
+            // a player so
+            // we can create a layer as soon as possible.
+            createAVPlayer();
             m_networkState = MediaPlayer::Idle;
+          }
         }
-        if (avAssetStatus == MediaPlayerAVAssetStatusLoaded)
-          m_readyState = MediaPlayer::HaveMetadata;
+        m_readyState = MediaPlayer::HaveMetadata;
       } else {
         // FIX ME: fetch the error associated with the @"playable" key to
         // distinguish between format
@@ -487,6 +450,7 @@ void MediaPlayerPrivateAVFoundation::updateStates() {
       else {
         float maxLoaded = maxTimeLoaded();
         switch (itemStatus) {
+          case MediaPlayerAVPlayerItemStatusDoesNotExist:
           case MediaPlayerAVPlayerItemStatusUnknown:
             break;
           case MediaPlayerAVPlayerItemStatusFailed:
@@ -495,8 +459,11 @@ void MediaPlayerPrivateAVFoundation::updateStates() {
           case MediaPlayerAVPlayerItemStatusPlaybackLikelyToKeepUp:
             m_readyState = MediaPlayer::HaveEnoughData;
             break;
-          case MediaPlayerAVPlayerItemStatusReadyToPlay:
+
           case MediaPlayerAVPlayerItemStatusPlaybackBufferFull:
+            m_networkState = MediaPlayer::Idle;
+
+          case MediaPlayerAVPlayerItemStatusReadyToPlay:
             // If the readyState is already HaveEnoughData, don't go lower
             // because of this state change.
             if (m_readyState == MediaPlayer::HaveEnoughData)
@@ -510,7 +477,8 @@ void MediaPlayerPrivateAVFoundation::updateStates() {
             break;
         }
 
-        if (itemStatus >= MediaPlayerAVPlayerItemStatusReadyToPlay)
+        if (itemStatus != MediaPlayerAVPlayerItemStatusPlaybackBufferFull &&
+            itemStatus >= MediaPlayerAVPlayerItemStatusReadyToPlay)
           m_networkState = (maxLoaded == duration()) ? MediaPlayer::Loaded
                                                      : MediaPlayer::Loading;
       }
@@ -523,6 +491,8 @@ void MediaPlayerPrivateAVFoundation::updateStates() {
 
   if (!m_haveReportedFirstVideoFrame && m_cachedHasVideo &&
       hasAvailableVideoFrame()) {
+    if (m_readyState < MediaPlayer::HaveCurrentData)
+      m_readyState = MediaPlayer::HaveCurrentData;
     m_haveReportedFirstVideoFrame = true;
     m_player->firstVideoFrameAvailable();
   }
@@ -557,16 +527,6 @@ void MediaPlayerPrivateAVFoundation::setVisible(bool visible) {
   platformSetVisible(visible);
 }
 
-bool MediaPlayerPrivateAVFoundation::hasAvailableVideoFrame() const {
-  if (currentRenderingMode() == MediaRenderingToLayer)
-    return videoLayerIsReadyToDisplay();
-
-  // When using the software renderer we hope someone will signal that a frame
-  // is available so we might as well
-  // wait until we know that a frame has been drawn.
-  return m_videoFrameHasDrawn;
-}
-
 void MediaPlayerPrivateAVFoundation::acceleratedRenderingStateChanged() {
   // Set up or change the rendering path if necessary.
   setUpVideoRendering();
@@ -574,6 +534,7 @@ void MediaPlayerPrivateAVFoundation::acceleratedRenderingStateChanged() {
 
 void MediaPlayerPrivateAVFoundation::metadataLoaded() {
   m_loadingMetadata = false;
+  tracksChanged();
   updateStates();
 }
 
@@ -598,7 +559,7 @@ void MediaPlayerPrivateAVFoundation::loadedTimeRangesChanged() {
   // so report duration changed when the estimate is upated.
   float dur = duration();
   if (dur != m_reportedDuration) {
-    if (m_reportedDuration != invalidTime)
+    if (m_reportedDuration != invalidTime())
       m_player->durationChanged();
     m_reportedDuration = dur;
   }
@@ -612,7 +573,7 @@ void MediaPlayerPrivateAVFoundation::timeChanged(double time) {
   LOG(Media, "MediaPlayerPrivateAVFoundation::timeChanged(%p) - time = %f",
       this, time);
 
-  if (m_seekTo == invalidTime)
+  if (m_seekTo == invalidTime())
     return;
 
   // AVFoundation may call our observer more than once during a seek, and we
@@ -626,7 +587,7 @@ void MediaPlayerPrivateAVFoundation::timeChanged(double time) {
   if ((currentRate > 0 && time >= m_seekTo) ||
       (currentRate < 0 && time <= m_seekTo) ||
       (abs(m_seekTo - time) <= smallSeekDelta)) {
-    m_seekTo = invalidTime;
+    m_seekTo = invalidTime();
     updateStates();
     m_player->timeChanged();
   }
@@ -638,7 +599,7 @@ void MediaPlayerPrivateAVFoundation::seekCompleted(bool finished) {
       finished);
 
   if (finished)
-    m_seekTo = invalidTime;
+    m_seekTo = invalidTime();
 }
 
 void MediaPlayerPrivateAVFoundation::didEnd() {
@@ -655,7 +616,6 @@ void MediaPlayerPrivateAVFoundation::didEnd() {
 }
 
 void MediaPlayerPrivateAVFoundation::repaint() {
-  m_videoFrameHasDrawn = true;
   m_player->repaint();
 }
 
@@ -672,8 +632,37 @@ MediaPlayer::MovieLoadType MediaPlayerPrivateAVFoundation::movieLoadType()
 
 void MediaPlayerPrivateAVFoundation::setPreload(MediaPlayer::Preload preload) {
   m_preload = preload;
-  if (m_delayingLoad && m_preload != MediaPlayer::None)
-    resumeLoad();
+  if (!m_assetURL.length())
+    return;
+
+  if (m_preload >= MediaPlayer::MetaData &&
+      assetStatus() == MediaPlayerAVAssetStatusDoesNotExist) {
+#if ENABLE(OFFLINE_WEB_APPLICATIONS)
+    Frame* frame = m_player->frameView() ? m_player->frameView()->frame() : 0;
+    ApplicationCacheHost* cacheHost =
+        frame ? frame->loader()->documentLoader()->applicationCacheHost() : 0;
+    ApplicationCacheResource* resource;
+    if (cacheHost &&
+        cacheHost->shouldLoadResourceFromApplicationCache(
+            ResourceRequest(m_assetURL), resource) &&
+        resource) {
+      // AVFoundation can't open arbitrary data pointers, so if this
+      // ApplicationCacheResource doesn't
+      // have a valid local path, just open the resource's original URL.
+      if (resource->path().isEmpty())
+        createAVAssetForURL(resource->url());
+      else
+        createAVAssetForCacheResource(resource);
+    } else
+#endif
+      createAVAssetForURL(m_assetURL);
+
+    checkPlayability();
+  }
+
+  if (m_preload == MediaPlayer::Auto &&
+      playerItemStatus() == MediaPlayerAVPlayerItemStatusDoesNotExist)
+    createAVPlayerItem();
 }
 
 void MediaPlayerPrivateAVFoundation::setDelayCallbacks(bool delay) {

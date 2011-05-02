@@ -316,6 +316,7 @@ class HTMLMediaElement : public HTMLElement,
   void mediaEngineError(PassRefPtr<MediaError> err);
   void cancelPendingEventsAndCallbacks();
   void waitForSourceChange();
+  void prepareToPlay();
 
   enum InvalidSourceAction { DoNothing, Complain };
   bool isSafeToLoadURL(const KURL&, InvalidSourceAction);
@@ -459,6 +460,7 @@ class HTMLMediaElement : public HTMLElement,
   bool m_dispatchingCanPlayEvent : 1;
   bool m_loadInitiatedByUserGesture : 1;
   bool m_completelyLoaded : 1;
+  bool m_havePreparedToPlay : 1;
 };
 
 }  // namespace
