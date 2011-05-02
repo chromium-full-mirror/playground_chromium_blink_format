@@ -423,7 +423,7 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
   static void linkCall(void* code, Call call, FunctionPtr function) {
     if (!call.isFlagSet(Call::Near))
       X86Assembler::linkPointer(
-          code, X86Assembler::labelFor(call.m_jmp, -REPTACH_OFFSET_CALL_R11),
+          code, call.m_jmp.labelAtOffset(-REPTACH_OFFSET_CALL_R11),
           function.value());
     else
       X86Assembler::linkCall(code, call.m_jmp, function.value());
