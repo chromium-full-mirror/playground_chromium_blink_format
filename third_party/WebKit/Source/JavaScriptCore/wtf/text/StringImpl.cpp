@@ -754,12 +754,12 @@ size_t StringImpl::reverseFindIgnoringCase(StringImpl* matchString,
   return delta;
 }
 
-bool StringImpl::endsWith(StringImpl* m_data, bool caseSensitive) {
-  ASSERT(m_data);
-  if (m_length >= m_data->m_length) {
-    unsigned start = m_length - m_data->m_length;
-    return (caseSensitive ? find(m_data, start)
-                          : findIgnoringCase(m_data, start)) == start;
+bool StringImpl::endsWith(StringImpl* matchString, bool caseSensitive) {
+  ASSERT(matchString);
+  if (m_length >= matchString->m_length) {
+    unsigned start = m_length - matchString->m_length;
+    return (caseSensitive ? find(matchString, start)
+                          : findIgnoringCase(matchString, start)) == start;
   }
   return false;
 }
