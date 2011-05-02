@@ -148,7 +148,7 @@ class MIPSAssembler {
  public:
   typedef MIPSRegisters::RegisterID RegisterID;
   typedef MIPSRegisters::FPRegisterID FPRegisterID;
-  typedef SegmentedVector<int, 64> Jumps;
+  typedef SegmentedVector<AssemblerLabel, 64> Jumps;
 
   MIPSAssembler() {}
 
@@ -517,7 +517,7 @@ class MIPSAssembler {
 
   // General helpers
 
-  AssemblerLabel label() { return AssemblerLabel(m_buffer.label()); }
+  AssemblerLabel label() { return m_buffer.label(); }
 
   AssemblerLabel align(int alignment) {
     while (!m_buffer.isAligned(alignment))
@@ -653,7 +653,7 @@ class MIPSAssembler {
     // Check each jump
     for (Jumps::Iterator iter = m_jumps.begin(); iter != m_jumps.end();
          ++iter) {
-      int pos = *iter;
+      int pos = iter->m_offset;
       MIPSWord* insn = reinterpret_cast<MIPSWord*>(
           reinterpret_cast<intptr_t>(newBase) + pos);
       insn = insn + 2;

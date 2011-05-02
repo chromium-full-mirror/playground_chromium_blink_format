@@ -103,7 +103,7 @@ class ARMAssembler {
   typedef ARMRegisters::RegisterID RegisterID;
   typedef ARMRegisters::FPRegisterID FPRegisterID;
   typedef AssemblerBufferWithConstantPool<2048, 4, 4, ARMAssembler> ARMBuffer;
-  typedef SegmentedVector<int, 64> Jumps;
+  typedef SegmentedVector<AssemblerLabel, 64> Jumps;
 
   ARMAssembler() {}
 
@@ -556,7 +556,7 @@ class ARMAssembler {
     mov_r(ARMRegisters::lr, ARMRegisters::pc, cc);
     bx(rm, cc);
 #endif
-    return AssemblerLabel(m_buffer.label());
+    return m_buffer.label();
   }
 
   static ARMWord lsl(int reg, ARMWord value) {
@@ -607,7 +607,7 @@ class ARMAssembler {
 
   AssemblerLabel label() {
     m_buffer.ensureSpaceForAnyOneInstruction();
-    return AssemblerLabel(m_buffer.label());
+    return m_buffer.label();
   }
 
   AssemblerLabel align(int alignment) {
@@ -623,7 +623,7 @@ class ARMAssembler {
     ensureSpace(sizeof(ARMWord), sizeof(ARMWord));
     m_jumps.append(m_buffer.label() | (useConstantPool & 0x1));
     ldr_un_imm(rd, InvalidBranchTarget, cc);
-    return AssemblerLabel(m_buffer.label());
+    return m_buffer.label();
   }
 
   AssemblerLabel jmp(Condition cc = AL, int useConstantPool = 0) {

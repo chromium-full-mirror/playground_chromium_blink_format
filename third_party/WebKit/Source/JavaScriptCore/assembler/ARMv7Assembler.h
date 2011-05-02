@@ -873,20 +873,20 @@ class ARMv7Assembler {
   // Only allowed in IT (if then) block if last instruction.
   AssemblerLabel b() {
     m_formatter.twoWordOp16Op16(OP_B_T4a, OP_B_T4b);
-    return AssemblerLabel(m_formatter.label());
+    return m_formatter.label();
   }
 
   // Only allowed in IT (if then) block if last instruction.
   AssemblerLabel blx(RegisterID rm) {
     ASSERT(rm != ARMRegisters::pc);
     m_formatter.oneWordOp8RegReg143(OP_BLX, rm, (RegisterID)8);
-    return AssemblerLabel(m_formatter.label());
+    return m_formatter.label();
   }
 
   // Only allowed in IT (if then) block if last instruction.
   AssemblerLabel bx(RegisterID rm) {
     m_formatter.oneWordOp8RegReg143(OP_BX, rm, (RegisterID)0);
-    return AssemblerLabel(m_formatter.label());
+    return m_formatter.label();
   }
 
   void bkpt(uint8_t imm = 0) { m_formatter.oneWordOp8Imm8(OP_BKPT, imm); }
@@ -1570,7 +1570,7 @@ class ARMv7Assembler {
     m_formatter.vfpOp(OP_VSUB_T2, OP_VSUB_T2b, true, rn, rd, rm);
   }
 
-  AssemblerLabel label() { return AssemblerLabel(m_formatter.label()); }
+  AssemblerLabel label() { return m_formatter.label(); }
 
   AssemblerLabel align(int alignment) {
     while (!m_formatter.isAligned(alignment))
@@ -2282,6 +2282,7 @@ class ARMv7Assembler {
     // Administrative methods:
 
     size_t codeSize() const { return m_buffer.codeSize(); }
+    AssemblerLabel label() const { return m_buffer.label(); }
     bool isAligned(int alignment) const {
       return m_buffer.isAligned(alignment);
     }
