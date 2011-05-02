@@ -130,9 +130,10 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
   virtual PassRefPtr<TimeRanges> buffered() const;
   virtual unsigned bytesLoaded() const;
   virtual void setSize(const IntSize&);
-  virtual void paint(GraphicsContext*, const IntRect&) = 0;
+  virtual void paint(GraphicsContext*, const IntRect&);
   virtual void paintCurrentFrameInContext(GraphicsContext*, const IntRect&) = 0;
   virtual void setPreload(MediaPlayer::Preload);
+  virtual bool hasAvailableVideoFrame() const;
 #if USE(ACCELERATED_COMPOSITING)
   virtual PlatformLayer* platformLayer() const { return 0; }
   virtual bool supportsAcceleratedRendering() const = 0;
@@ -146,15 +147,12 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
   virtual bool supportsFullscreen() const;
 
   // Required interfaces for concrete derived classes.
-  virtual void createAVAssetForURL(const String&) = 0;
-  virtual void createAVPlayer() = 0;
-  virtual void createAVPlayerItem() = 0;
+  virtual void createAVPlayerForURL(const String& url) = 0;
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
-  virtual void createAVAssetForCacheResource(ApplicationCacheResource*) = 0;
+  virtual void createAVPlayerForCacheResource(ApplicationCacheResource*) = 0;
 #endif
 
   enum ItemStatus {
-    MediaPlayerAVPlayerItemStatusDoesNotExist,
     MediaPlayerAVPlayerItemStatusUnknown,
     MediaPlayerAVPlayerItemStatusFailed,
     MediaPlayerAVPlayerItemStatusReadyToPlay,
@@ -164,8 +162,7 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
   };
   virtual ItemStatus playerItemStatus() const = 0;
 
-  enum AssetStatus {
-    MediaPlayerAVAssetStatusDoesNotExist,
+  enum AVAssetStatus {
     MediaPlayerAVAssetStatusUnknown,
     MediaPlayerAVAssetStatusLoading,
     MediaPlayerAVAssetStatusFailed,
@@ -173,7 +170,7 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
     MediaPlayerAVAssetStatusLoaded,
     MediaPlayerAVAssetStatusPlayable,
   };
-  virtual AssetStatus assetStatus() const = 0;
+  virtual AVAssetStatus assetStatus() const = 0;
 
   virtual void platformSetVisible(bool) = 0;
   virtual void platformPlay() = 0;
@@ -197,13 +194,13 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
 
   virtual void createVideoLayer() = 0;
   virtual void destroyVideoLayer() = 0;
-
-  virtual bool hasAvailableVideoFrame() const = 0;
+  virtual bool videoLayerIsReadyToDisplay() const = 0;
 
   virtual bool hasContextRenderer() const = 0;
   virtual bool hasLayerRenderer() const = 0;
 
  protected:
+  void resumeLoad();
   void updateStates();
 
   void setHasVideo(bool b) { m_cachedHasVideo = b; };
@@ -236,13 +233,12 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
 
   static void mainThreadCallback(void*);
 
-  float invalidTime() const { return -1.0f; }
-
  private:
   MediaPlayer* m_player;
 
   Vector<Notification> m_queuedNotifications;
   Mutex m_queueMutex;
+  bool m_mainThreadCallPending;
 
   mutable RefPtr<TimeRanges> m_cachedLoadedTimeRanges;
 
@@ -262,10 +258,12 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
   float m_seekTo;
   float m_requestedRate;
   int m_delayCallbacks;
-  bool m_mainThreadCallPending;
+  bool m_havePreparedToPlay;
   bool m_assetIsPlayable;
   bool m_visible;
+  bool m_videoFrameHasDrawn;
   bool m_loadingMetadata;
+  bool m_delayingLoad;
   bool m_isAllowedToRender;
   bool m_cachedHasAudio;
   bool m_cachedHasVideo;
