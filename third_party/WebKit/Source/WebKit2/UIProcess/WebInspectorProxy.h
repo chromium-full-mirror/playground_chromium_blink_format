@@ -121,7 +121,7 @@ class WebInspectorProxy : public APIObject
 
   WebPageProxy* platformCreateInspectorPage();
   void platformOpen();
-  void platformClose();
+  void platformDidClose();
   void platformBringToFront();
   void platformInspectedURLChanged(const String&);
   void platformAttach();
