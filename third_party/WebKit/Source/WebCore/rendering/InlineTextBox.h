@@ -103,6 +103,10 @@ class InlineTextBox : public InlineBox {
     return logicalOverflowRect().maxX();
   }
 
+#ifndef NDEBUG
+  virtual void showBox(int = 0) const;
+  virtual const char* boxName() const;
+#endif
  private:
   int selectionTop();
   int selectionBottom();

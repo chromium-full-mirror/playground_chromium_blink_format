@@ -307,6 +307,13 @@ class RenderBlock : public RenderBox {
                                      : borderTop() + paddingTop();
   }
 
+#ifndef NDEBUG
+  void showLineTreeAndMark(const InlineBox* = 0,
+                           const char* = 0,
+                           const InlineBox* = 0,
+                           const char* = 0,
+                           const RenderObject* = 0) const;
+#endif
  protected:
   // These functions are only used internally to manipulate the render tree
   // structure via remove/insert/appendChildNode.
