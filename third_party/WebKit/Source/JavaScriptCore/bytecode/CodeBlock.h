@@ -346,10 +346,12 @@ class CodeBlock {
 
 #if ENABLE(INTERPRETER)
   void addPropertyAccessInstruction(unsigned propertyAccessInstruction) {
-    m_propertyAccessInstructions.append(propertyAccessInstruction);
+    if (!m_globalData->canUseJIT())
+      m_propertyAccessInstructions.append(propertyAccessInstruction);
   }
   void addGlobalResolveInstruction(unsigned globalResolveInstruction) {
-    m_globalResolveInstructions.append(globalResolveInstruction);
+    if (!m_globalData->canUseJIT())
+      m_globalResolveInstructions.append(globalResolveInstruction);
   }
   bool hasGlobalResolveInstructionAtBytecodeOffset(unsigned bytecodeOffset);
 #endif
@@ -358,14 +360,16 @@ class CodeBlock {
     return m_structureStubInfos.size();
   }
   void addStructureStubInfo(const StructureStubInfo& stubInfo) {
-    m_structureStubInfos.append(stubInfo);
+    if (m_globalData->canUseJIT())
+      m_structureStubInfos.append(stubInfo);
   }
   StructureStubInfo& structureStubInfo(int index) {
     return m_structureStubInfos[index];
   }
 
   void addGlobalResolveInfo(unsigned globalResolveInstruction) {
-    m_globalResolveInfos.append(GlobalResolveInfo(globalResolveInstruction));
+    if (m_globalData->canUseJIT())
+      m_globalResolveInfos.append(GlobalResolveInfo(globalResolveInstruction));
   }
   GlobalResolveInfo& globalResolveInfo(int index) {
     return m_globalResolveInfos[index];
