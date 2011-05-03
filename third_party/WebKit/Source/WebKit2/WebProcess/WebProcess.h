@@ -185,6 +185,10 @@ class WebProcess : public ChildProcess {
                            uint64_t callbackID);
 #endif
 
+#if ENABLE(PLUGIN_PROCESS)
+  void pluginProcessCrashed(const String& pluginPath);
+#endif
+
   void startMemorySampler(const SandboxExtension::Handle&,
                           const String&,
                           const double);
