@@ -151,8 +151,8 @@ void QWKPagePrivate::scrollView(const WebCore::IntRect& scrollRect,
 }
 
 WebCore::IntSize QWKPagePrivate::viewSize() {
-  // FIXME: Implement.
-  return WebCore::IntSize();
+  return view ? WebCore::IntSize(view->boundingRect().size().toSize())
+              : WebCore::IntSize();
 }
 
 bool QWKPagePrivate::isViewWindowActive() {
