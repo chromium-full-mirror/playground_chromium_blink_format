@@ -1036,7 +1036,7 @@ void PluginView::pluginProcessCrashed() {
       toRenderEmbeddedObject(m_pluginElement->renderer());
   renderer->setShowsCrashedPluginIndicator();
 
-  invalidateRect(frameRect());
+  Widget::invalidate();
 }
 
 void PluginView::willSendEventToPlugin() {
