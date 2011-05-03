@@ -51,9 +51,6 @@ class TreeScope : public ContainerNode {
   void removeImageMap(HTMLMapElement*);
   HTMLMapElement* getImageMap(const String& url) const;
 
-  Element* getElementByAccessKey(const String& key) const;
-  void invalidateAccessKeyMap();
-
   void addNodeListCache() { ++m_numNodeListCaches; }
   void removeNodeListCache() {
     ASSERT(m_numNodeListCaches > 0);
@@ -84,9 +81,6 @@ class TreeScope : public ContainerNode {
 
   DocumentOrderedMap m_elementsById;
   DocumentOrderedMap m_imageMapsByName;
-
-  mutable HashMap<StringImpl*, Element*, CaseFoldingHash> m_elementsByAccessKey;
-  mutable bool m_accessKeyMapValid;
 
   unsigned m_numNodeListCaches;
 };

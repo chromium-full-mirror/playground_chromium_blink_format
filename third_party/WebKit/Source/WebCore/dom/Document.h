@@ -254,6 +254,9 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   Element* getElementById(const AtomicString& id) const;
 
+  Element* getElementByAccessKey(const String& key);
+  void invalidateAccessKeyMap();
+
   // DOM methods & attributes for Document
 
   DEFINE_ATTRIBUTE_EVENT_LISTENER(abort);
@@ -1291,6 +1294,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   void cacheDocumentElement() const;
 
+  void buildAccessKeyMap(ContainerNode* root);
+
   void createStyleSelector();
 
   PassRefPtr<NodeList> handleZeroPadding(const HitTestRequest&,
@@ -1518,6 +1523,9 @@ class Document : public TreeScope, public ScriptExecutionContext {
   HashSet<Element*> m_documentActivationCallbackElements;
   HashSet<Element*> m_mediaVolumeCallbackElements;
   HashSet<Element*> m_privateBrowsingStateChangedElements;
+
+  HashMap<StringImpl*, Element*, CaseFoldingHash> m_elementsByAccessKey;
+  bool m_accessKeyMapValid;
 
   bool m_useSecureKeyboardEntryWhenActive;
 
