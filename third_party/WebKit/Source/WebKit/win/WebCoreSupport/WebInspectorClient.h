@@ -77,7 +77,7 @@ class WebInspectorClient : public WebCore::InspectorClient {
   void loadSessionSetting(const WTF::String& key, WTF::String* value);
 
  private:
-  ~WebInspectorClient();
+  virtual ~WebInspectorClient();
   WTF::PassOwnPtr<WebCore::InspectorFrontendClientLocal::Settings>
   createFrontendSettings();
 
@@ -101,7 +101,7 @@ class WebInspectorFrontendClient : public WebCore::InspectorFrontendClientLocal,
                              HWND frontendWebViewHwnd,
                              WebInspectorClient*,
                              WTF::PassOwnPtr<Settings>);
-  ~WebInspectorFrontendClient();
+  virtual ~WebInspectorFrontendClient();
 
   virtual void frontendLoaded();
 
