@@ -932,7 +932,7 @@ void MediaPlayerPrivateQuickTimeVisualContext::retrieveCurrentImage() {
       if (requiredDllsAvailable()) {
         if (!m_imageQueue) {
           m_imageQueue =
-              new WKCAImageQueue(buffer.width(), buffer.height(), 30);
+              adoptPtr(new WKCAImageQueue(buffer.width(), buffer.height(), 30));
           m_imageQueue->setFlags(WKCAImageQueue::Fill, WKCAImageQueue::Fill);
           layer->setContents(m_imageQueue->get());
         }
@@ -1324,7 +1324,7 @@ void MediaPlayerPrivateQuickTimeVisualContext::destroyLayerForMovie() {
     m_transformLayer = 0;
 
   if (m_imageQueue)
-    m_imageQueue = 0;
+    m_imageQueue = nullptr;
 #endif
 }
 

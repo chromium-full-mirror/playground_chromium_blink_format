@@ -743,7 +743,7 @@ class EmptyContextMenuClient : public ContextMenuClient {
 
 #if USE(CROSS_PLATFORM_CONTEXT_MENUS)
   virtual PassOwnPtr<ContextMenu> customizeMenu(PassOwnPtr<ContextMenu>) {
-    return 0;
+    return nullptr;
   }
 #else
   virtual PlatformMenuDescription getCustomMenuFromDefaultItems(ContextMenu*) {

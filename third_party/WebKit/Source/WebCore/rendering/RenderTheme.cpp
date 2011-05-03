@@ -892,7 +892,7 @@ void RenderTheme::adjustCheckboxStyle(CSSStyleSelector*,
   // for now, we will not honor it.
   style->resetBorder();
 
-  style->setBoxShadow(0);
+  style->setBoxShadow(nullptr);
 }
 
 void RenderTheme::adjustRadioStyle(CSSStyleSelector*,
@@ -913,7 +913,7 @@ void RenderTheme::adjustRadioStyle(CSSStyleSelector*,
   // for now, we will not honor it.
   style->resetBorder();
 
-  style->setBoxShadow(0);
+  style->setBoxShadow(nullptr);
 }
 
 void RenderTheme::adjustButtonStyle(CSSStyleSelector*,

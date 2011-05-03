@@ -101,6 +101,7 @@ class WebInspectorFrontendClient : public WebCore::InspectorFrontendClientLocal,
                              HWND frontendWebViewHwnd,
                              WebInspectorClient*,
                              WTF::PassOwnPtr<Settings>);
+  ~WebInspectorFrontendClient();
 
   virtual void frontendLoaded();
 
@@ -122,8 +123,6 @@ class WebInspectorFrontendClient : public WebCore::InspectorFrontendClientLocal,
   virtual void loadSessionSetting(const WTF::String& key, WTF::String* value);
 
  private:
-  ~WebInspectorFrontendClient();
-
   void closeWindowWithoutNotifications();
   void showWindowWithoutNotifications();
 
