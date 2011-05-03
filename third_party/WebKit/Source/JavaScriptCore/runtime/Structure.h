@@ -125,18 +125,28 @@ class Structure : public JSCell {
     return m_dictionaryKind == UncachedDictionaryKind;
   }
 
-  const TypeInfo& typeInfo() const { return m_typeInfo; }
+  const TypeInfo& typeInfo() const {
+    ASSERT(structure()->classInfo() == &s_info);
+    return m_typeInfo;
+  }
 
   JSValue storedPrototype() const { return m_prototype.get(); }
   JSValue prototypeForLookup(ExecState*) const;
   StructureChain* prototypeChain(ExecState*) const;
   void visitChildren(SlotVisitor&);
 
-  Structure* previousID() const { return m_previous.get(); }
+  Structure* previousID() const {
+    ASSERT(structure()->classInfo() == &s_info);
+    return m_previous.get();
+  }
 
   void growPropertyStorageCapacity();
-  unsigned propertyStorageCapacity() const { return m_propertyStorageCapacity; }
+  unsigned propertyStorageCapacity() const {
+    ASSERT(structure()->classInfo() == &s_info);
+    return m_propertyStorageCapacity;
+  }
   unsigned propertyStorageSize() const {
+    ASSERT(structure()->classInfo() == &s_info);
     return m_anonymousSlotCount + (m_propertyTable
                                        ? m_propertyTable->propertyStorageSize()
                                        : static_cast<unsigned>(m_offset + 1));
@@ -153,6 +163,7 @@ class Structure : public JSCell {
              unsigned& attributes,
              JSCell*& specificValue) {
     ASSERT(!propertyName.isNull());
+    ASSERT(structure()->classInfo() == &s_info);
     return get(globalData, propertyName.impl(), attributes, specificValue);
   }
 
@@ -222,7 +233,7 @@ class Structure : public JSCell {
     return new (&globalData) Structure(globalData, structure);
   }
 
-  static const ClassInfo s_info;
+  static JS_EXPORTDATA const ClassInfo s_info;
 
   typedef enum {
     NoneDictionaryKind = 0,
@@ -248,6 +259,7 @@ class Structure : public JSCell {
   PassOwnPtr<PropertyTable> copyPropertyTable(JSGlobalData&, Structure* owner);
   void materializePropertyMap(JSGlobalData&);
   void materializePropertyMapIfNecessary(JSGlobalData& globalData) {
+    ASSERT(structure()->classInfo() == &s_info);
     if (!m_propertyTable && m_previous)
       materializePropertyMap(globalData);
   }
@@ -312,6 +324,7 @@ class Structure : public JSCell {
 
 inline size_t Structure::get(JSGlobalData& globalData,
                              const Identifier& propertyName) {
+  ASSERT(structure()->classInfo() == &s_info);
   materializePropertyMapIfNecessary(globalData);
   if (!m_propertyTable)
     return notFound;
