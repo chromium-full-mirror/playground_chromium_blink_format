@@ -43,13 +43,15 @@ class ClipboardQt : public Clipboard, public CachedResourceClient {
 
  public:
   static PassRefPtr<ClipboardQt> create(ClipboardAccessPolicy policy,
-                                        const QMimeData* readableClipboard) {
-    return adoptRef(new ClipboardQt(policy, readableClipboard));
+                                        const QMimeData* readableClipboard,
+                                        Frame* frame) {
+    return adoptRef(new ClipboardQt(policy, readableClipboard, frame));
   }
   static PassRefPtr<ClipboardQt> create(
       ClipboardAccessPolicy policy,
+      Frame* frame,
       ClipboardType clipboardType = CopyAndPaste) {
-    return adoptRef(new ClipboardQt(policy, clipboardType));
+    return adoptRef(new ClipboardQt(policy, clipboardType, frame));
   }
   virtual ~ClipboardQt();
 
@@ -79,16 +81,23 @@ class ClipboardQt : public Clipboard, public CachedResourceClient {
   QMimeData* clipboardData() const { return m_writableData; }
   void invalidateWritableData() { m_writableData = 0; }
 
+#if ENABLE(DATA_TRANSFER_ITEMS)
+  virtual PassRefPtr<DataTransferItems> items();
+#endif
+
  private:
-  ClipboardQt(ClipboardAccessPolicy, const QMimeData* readableClipboard);
+  ClipboardQt(ClipboardAccessPolicy,
+              const QMimeData* readableClipboard,
+              Frame*);
 
   // Clipboard is writable so it will create its own QMimeData object
-  ClipboardQt(ClipboardAccessPolicy, ClipboardType);
+  ClipboardQt(ClipboardAccessPolicy, ClipboardType, Frame*);
 
   void setDragImage(CachedImage*, Node*, const IntPoint& loc);
 
   const QMimeData* m_readableData;
   QMimeData* m_writableData;
+  Frame* m_frame;
 };
 }
 

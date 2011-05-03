@@ -40,8 +40,8 @@
 namespace WebCore {
 
 PassRefPtr<Clipboard> Editor::newGeneralClipboard(ClipboardAccessPolicy policy,
-                                                  Frame*) {
-  return ClipboardQt::create(policy);
+                                                  Frame* frame) {
+  return ClipboardQt::create(policy, frame);
 }
 
 }  // namespace WebCore
