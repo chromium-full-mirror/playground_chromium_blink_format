@@ -45,6 +45,7 @@ class RenderText;
 struct BidiRun;
 struct PaintInfo;
 class LineInfo;
+class RenderRubyRun;
 
 template <class Iterator, class Run>
 class BidiResolver;
@@ -701,6 +702,11 @@ class RenderBlock : public RenderBox {
   InlineFlowBox* createLineBoxes(RenderObject*,
                                  const LineInfo&,
                                  InlineBox* childBox);
+
+  void setMarginsForRubyRun(BidiRun*,
+                            RenderRubyRun*,
+                            RenderObject*,
+                            const LineInfo&);
 
   void computeInlineDirectionPositionsForLine(RootInlineBox*,
                                               const LineInfo&,
