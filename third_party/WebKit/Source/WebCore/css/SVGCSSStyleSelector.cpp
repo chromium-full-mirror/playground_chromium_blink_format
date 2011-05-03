@@ -554,7 +554,7 @@ void CSSStyleSelector::applySVGProperty(int id, CSSValue* value) {
                          ? new ShadowData(*m_parentStyle->svgStyle()->shadow())
                          : 0));
       if (isInitial || primitiveValue)  // initial | none
-        return svgstyle->setShadow(PassOwnPtr<ShadowData>());
+        return svgstyle->setShadow(nullptr);
 
       if (!value->isValueList())
         return;

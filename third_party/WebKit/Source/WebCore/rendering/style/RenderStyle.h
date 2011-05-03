@@ -1758,13 +1758,11 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
   void inheritAnimations(const AnimationList* parent) {
     rareNonInheritedData.access()->m_animations =
-        parent ? adoptPtr(new AnimationList(*parent))
-               : PassOwnPtr<AnimationList>();
+        parent ? adoptPtr(new AnimationList(*parent)) : nullptr;
   }
   void inheritTransitions(const AnimationList* parent) {
     rareNonInheritedData.access()->m_transitions =
-        parent ? adoptPtr(new AnimationList(*parent))
-               : PassOwnPtr<AnimationList>();
+        parent ? adoptPtr(new AnimationList(*parent)) : nullptr;
   }
   void adjustAnimations();
   void adjustTransitions();

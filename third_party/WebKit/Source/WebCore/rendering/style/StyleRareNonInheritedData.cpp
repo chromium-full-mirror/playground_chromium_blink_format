@@ -85,13 +85,13 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
 #endif
       ,
       m_boxShadow(o.m_boxShadow ? adoptPtr(new ShadowData(*o.m_boxShadow))
-                                : PassOwnPtr<ShadowData>()),
+                                : nullptr),
       m_boxReflect(o.m_boxReflect),
       m_animations(o.m_animations ? adoptPtr(new AnimationList(*o.m_animations))
-                                  : PassOwnPtr<AnimationList>()),
+                                  : nullptr),
       m_transitions(o.m_transitions
                         ? adoptPtr(new AnimationList(*o.m_transitions))
-                        : PassOwnPtr<AnimationList>()),
+                        : nullptr),
       m_mask(o.m_mask),
       m_maskBoxImage(o.m_maskBoxImage),
       m_transformStyle3D(o.m_transformStyle3D),

@@ -146,13 +146,13 @@ Page::Page(const PageClients& pageClients)
       m_deviceMotionController(RuntimeEnabledFeatures::deviceMotionEnabled()
                                    ? adoptPtr(new DeviceMotionController(
                                          pageClients.deviceMotionClient))
-                                   : PassOwnPtr<DeviceMotionController>()),
+                                   : nullptr),
       m_deviceOrientationController(
           RuntimeEnabledFeatures::deviceOrientationEnabled()
               ? adoptPtr(new DeviceOrientationController(
                     this,
                     pageClients.deviceOrientationClient))
-              : PassOwnPtr<DeviceOrientationController>())
+              : nullptr)
 #endif
 #if ENABLE(INPUT_SPEECH)
       ,

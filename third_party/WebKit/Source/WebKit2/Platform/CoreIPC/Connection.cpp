@@ -398,7 +398,7 @@ PassOwnPtr<ArgumentDecoder> Connection::waitForMessage(MessageID messageID,
     }
   }
 
-  return PassOwnPtr<ArgumentDecoder>();
+  return nullptr;
 }
 
 PassOwnPtr<ArgumentDecoder> Connection::sendSyncMessage(
@@ -411,7 +411,7 @@ PassOwnPtr<ArgumentDecoder> Connection::sendSyncMessage(
 
   if (!isValid()) {
     didFailToSendSyncMessage();
-    return PassOwnPtr<ArgumentDecoder>();
+    return nullptr;
   }
 
   // Push the pending sync reply information on our stack.
@@ -419,7 +419,7 @@ PassOwnPtr<ArgumentDecoder> Connection::sendSyncMessage(
     MutexLocker locker(m_syncReplyStateMutex);
     if (!m_shouldWaitForSyncReplies) {
       didFailToSendSyncMessage();
-      return PassOwnPtr<ArgumentDecoder>();
+      return nullptr;
     }
 
     m_pendingSyncReplies.append(PendingSyncReply(syncRequestID));
@@ -484,7 +484,7 @@ PassOwnPtr<ArgumentDecoder> Connection::waitForSyncReply(uint64_t syncRequestID,
     // get
     // any more incoming messages.
     if (!isValid())
-      return PassOwnPtr<ArgumentDecoder>();
+      return nullptr;
 
 // We didn't find a sync reply yet, keep waiting.
 #if PLATFORM(WIN)
@@ -500,7 +500,7 @@ PassOwnPtr<ArgumentDecoder> Connection::waitForSyncReply(uint64_t syncRequestID,
   if (m_client)
     m_client->syncMessageSendTimedOut(this);
 
-  return PassOwnPtr<ArgumentDecoder>();
+  return nullptr;
 }
 
 void Connection::processIncomingSyncReply(

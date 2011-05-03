@@ -102,7 +102,7 @@ void RenderTheme::adjustStyle(CSSStyleSelector* selector,
     return;
 
   // Never support box-shadow on native controls.
-  style->setBoxShadow(PassOwnPtr<ShadowData>());
+  style->setBoxShadow(nullptr);
 
 #if USE(NEW_THEME)
   switch (part) {
@@ -968,7 +968,7 @@ bool RenderTheme::paintInputFieldSpeechButton(RenderObject* object,
 void RenderTheme::adjustMeterStyle(CSSStyleSelector*,
                                    RenderStyle* style,
                                    Element*) const {
-  style->setBoxShadow(PassOwnPtr<ShadowData>());
+  style->setBoxShadow(nullptr);
 }
 
 IntSize RenderTheme::meterSizeForBounds(const RenderMeter*,

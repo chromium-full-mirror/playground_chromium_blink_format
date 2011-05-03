@@ -118,7 +118,7 @@ void ContextMenuController::showContextMenu(
 
 PassOwnPtr<ContextMenu> ContextMenuController::createContextMenu(Event* event) {
   if (!event->isMouseEvent())
-    return PassOwnPtr<ContextMenu>();
+    return nullptr;
 
   MouseEvent* mouseEvent = static_cast<MouseEvent*>(event);
   HitTestResult result(mouseEvent->absoluteLocation());
@@ -128,7 +128,7 @@ PassOwnPtr<ContextMenu> ContextMenuController::createContextMenu(Event* event) {
         mouseEvent->absoluteLocation(), false);
 
   if (!result.innerNonSharedNode())
-    return PassOwnPtr<ContextMenu>();
+    return nullptr;
 
   m_hitTestResult = result;
 

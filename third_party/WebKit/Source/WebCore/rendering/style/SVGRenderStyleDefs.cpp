@@ -124,8 +124,8 @@ StyleShadowSVGData::StyleShadowSVGData() {}
 
 StyleShadowSVGData::StyleShadowSVGData(const StyleShadowSVGData& other)
     : RefCounted<StyleShadowSVGData>(),
-      shadow(other.shadow ? adoptPtr(new ShadowData(*other.shadow))
-                          : PassOwnPtr<ShadowData>()) {}
+      shadow(other.shadow ? adoptPtr(new ShadowData(*other.shadow)) : nullptr) {
+}
 
 bool StyleShadowSVGData::operator==(const StyleShadowSVGData& other) const {
   if ((!shadow && other.shadow) || (shadow && !other.shadow))

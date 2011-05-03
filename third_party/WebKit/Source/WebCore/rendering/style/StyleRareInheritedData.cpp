@@ -63,7 +63,7 @@ StyleRareInheritedData::StyleRareInheritedData(const StyleRareInheritedData& o)
       textFillColor(o.textFillColor),
       textEmphasisColor(o.textEmphasisColor),
       textShadow(o.textShadow ? adoptPtr(new ShadowData(*o.textShadow))
-                              : PassOwnPtr<ShadowData>()),
+                              : nullptr),
       highlight(o.highlight),
       cursorData(o.cursorData),
       indent(o.indent),

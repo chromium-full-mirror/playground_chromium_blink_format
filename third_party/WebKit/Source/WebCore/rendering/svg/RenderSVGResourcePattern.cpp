@@ -290,7 +290,7 @@ PassOwnPtr<ImageBuffer> RenderSVGResourcePattern::createTileImage(
   if (!SVGImageBufferTools::createImageBuffer(absoluteTileBoundaries,
                                               clampedAbsoluteTileBoundaries,
                                               tileImage, ColorSpaceDeviceRGB))
-    return PassOwnPtr<ImageBuffer>();
+    return nullptr;
 
   GraphicsContext* tileImageContext = tileImage->context();
   ASSERT(tileImageContext);

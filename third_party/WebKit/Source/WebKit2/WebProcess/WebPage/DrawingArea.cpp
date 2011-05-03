@@ -49,7 +49,7 @@ PassOwnPtr<DrawingArea> DrawingArea::create(
 #if PLATFORM(MAC) || PLATFORM(WIN) || PLATFORM(QT)
       return DrawingAreaImpl::create(webPage, parameters);
 #else
-      return PassOwnPtr<DrawingArea>();
+      return nullptr;
 #endif
     case DrawingAreaTypeChunkedUpdate:
       return adoptPtr(new ChunkedUpdateDrawingArea(webPage));
@@ -59,7 +59,7 @@ PassOwnPtr<DrawingArea> DrawingArea::create(
 #endif
   }
 
-  return PassOwnPtr<DrawingArea>();
+  return nullptr;
 }
 
 DrawingArea::DrawingArea(DrawingAreaType type, WebPage* webPage)
