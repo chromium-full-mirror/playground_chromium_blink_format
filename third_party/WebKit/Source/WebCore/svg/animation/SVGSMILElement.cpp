@@ -426,7 +426,7 @@ void SVGSMILElement::attributeChanged(Attribute* attr, bool preserveDecls) {
 inline Element* SVGSMILElement::eventBaseFor(const Condition& condition) const {
   return condition.m_baseID.isEmpty()
              ? targetElement()
-             : document()->getElementById(condition.m_baseID);
+             : treeScope()->getElementById(condition.m_baseID);
 }
 
 void SVGSMILElement::connectConditions() {
@@ -447,7 +447,7 @@ void SVGSMILElement::connectConditions() {
                                   false);
     } else if (condition.m_type == Condition::Syncbase) {
       ASSERT(!condition.m_baseID.isEmpty());
-      condition.m_syncbase = document()->getElementById(condition.m_baseID);
+      condition.m_syncbase = treeScope()->getElementById(condition.m_baseID);
       if (!isSMILElement(condition.m_syncbase.get())) {
         condition.m_syncbase = 0;
         continue;
@@ -504,7 +504,7 @@ SVGElement* SVGSMILElement::targetElement() const {
   ContainerNode* target =
       href.isEmpty()
           ? parentNode()
-          : document()->getElementById(SVGURIReference::getTarget(href));
+          : treeScope()->getElementById(SVGURIReference::getTarget(href));
   if (!target || !target->isSVGElement())
     return 0;
 

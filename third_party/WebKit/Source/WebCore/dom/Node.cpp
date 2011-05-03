@@ -1852,7 +1852,7 @@ PassRefPtr<Element> Node::querySelector(const String& selectors,
   if (strictParsing && inDocument() && querySelectorList.hasOneSelector() &&
       querySelectorList.first()->m_match == CSSSelector::Id) {
     Element* element =
-        document()->getElementById(querySelectorList.first()->value());
+        treeScope()->getElementById(querySelectorList.first()->value());
     if (element && (isDocumentNode() || element->isDescendantOf(this)) &&
         selectorChecker.checkSelector(querySelectorList.first(), element))
       return element;

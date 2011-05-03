@@ -306,7 +306,7 @@ void SVGPatternElement::collectPatternAttributes(
     processedPatterns.add(current);
 
     // Respect xlink:href, take attributes from referenced element
-    Node* refNode = ownerDocument()->getElementById(
+    Node* refNode = treeScope()->getElementById(
         SVGURIReference::getTarget(current->href()));
     if (refNode && refNode->hasTagName(SVGNames::patternTag)) {
       current = static_cast<const SVGPatternElement*>(

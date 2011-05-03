@@ -23,7 +23,7 @@
 #include "CSSCursorImageValue.h"
 
 #include "CachedResourceLoader.h"
-#include "Document.h"
+#include "TreeScope.h"
 #include "PlatformString.h"
 #include <wtf/MathExtras.h>
 #include <wtf/UnusedParam.h>
@@ -44,9 +44,9 @@ static inline bool isSVGCursorIdentifier(const String& url) {
 
 static inline SVGCursorElement* resourceReferencedByCursorElement(
     const String& fragmentId,
-    Document* document) {
+    TreeScope* scope) {
   Element* element =
-      document->getElementById(SVGURIReference::getTarget(fragmentId));
+      scope->getElementById(SVGURIReference::getTarget(fragmentId));
   if (element && element->hasTagName(SVGNames::cursorTag))
     return static_cast<SVGCursorElement*>(element);
 
@@ -71,7 +71,7 @@ CSSCursorImageValue::~CSSCursorImageValue() {
     SVGElement* referencedElement = *it;
     referencedElement->cursorImageValueRemoved();
     if (SVGCursorElement* cursorElement = resourceReferencedByCursorElement(
-            url, referencedElement->document()))
+            url, referencedElement->treeScope()))
       cursorElement->removeClient(referencedElement);
   }
 #endif
@@ -89,7 +89,7 @@ bool CSSCursorImageValue::updateIfSVGCursorIsUsed(Element* element) {
     return false;
 
   if (SVGCursorElement* cursorElement =
-          resourceReferencedByCursorElement(url, element->document())) {
+          resourceReferencedByCursorElement(url, element->treeScope())) {
     // FIXME: This will override hot spot specified in CSS, which is probably
     // incorrect.
     float x = roundf(cursorElement->x().value(0));
@@ -119,6 +119,8 @@ StyleCachedImage* CSSCursorImageValue::cachedImage(
 
 #if ENABLE(SVG)
   if (isSVGCursorIdentifier(url) && loader && loader->document()) {
+    // FIXME: This will fail if the <cursor> element is in a shadow DOM (bug
+    // 59827)
     if (SVGCursorElement* cursorElement =
             resourceReferencedByCursorElement(url, loader->document()))
       url = cursorElement->href();
