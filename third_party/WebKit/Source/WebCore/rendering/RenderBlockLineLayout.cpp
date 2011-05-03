@@ -61,6 +61,33 @@ namespace WebCore {
 // We don't let our line box tree for a single line get any deeper than this.
 const unsigned cMaxLineDepth = 200;
 
+class LineInfo {
+ public:
+  LineInfo()
+      : m_isFirstLine(true),
+        m_isLastLine(false),
+        m_isEmpty(true),
+        m_previousLineBrokeCleanly(true) {}
+
+  bool isFirstLine() const { return m_isFirstLine; }
+  bool isLastLine() const { return m_isLastLine; }
+  bool isEmpty() const { return m_isEmpty; }
+  bool previousLineBrokeCleanly() const { return m_previousLineBrokeCleanly; }
+
+  void setFirstLine(bool firstLine) { m_isFirstLine = firstLine; }
+  void setLastLine(bool lastLine) { m_isLastLine = lastLine; }
+  void setEmpty(bool empty) { m_isEmpty = empty; }
+  void setPreviousLineBrokeCleanly(bool previousLineBrokeCleanly) {
+    m_previousLineBrokeCleanly = previousLineBrokeCleanly;
+  }
+
+ private:
+  bool m_isFirstLine;
+  bool m_isLastLine;
+  bool m_isEmpty;
+  bool m_previousLineBrokeCleanly;
+};
+
 static inline int borderPaddingMarginStart(RenderInline* child) {
   return child->marginStart() + child->paddingStart() + child->borderStart();
 }
@@ -225,7 +252,7 @@ static bool parentIsConstructedOrHaveNext(InlineFlowBox* parentBox) {
 }
 
 InlineFlowBox* RenderBlock::createLineBoxes(RenderObject* obj,
-                                            bool firstLine,
+                                            const LineInfo& lineInfo,
                                             InlineBox* childBox) {
   // See if we have an unconstructed line box for this object that is also
   // the last item on the line.
@@ -262,7 +289,7 @@ InlineFlowBox* RenderBlock::createLineBoxes(RenderObject* obj,
       InlineBox* newBox = createInlineBoxForRenderer(obj, obj == this);
       ASSERT(newBox->isInlineFlowBox());
       parentBox = static_cast<InlineFlowBox*>(newBox);
-      parentBox->setFirstLineStyleBit(firstLine);
+      parentBox->setFirstLineStyleBit(lineInfo.isFirstLine());
       parentBox->setIsHorizontal(isHorizontalWritingMode());
       if (!hasDefaultLineBoxContain)
         parentBox->clearDescendantsHaveSameLineHeightAndBaseline();
@@ -317,8 +344,7 @@ static bool reachedEndOfTextRenderer(const BidiRunList<BidiRun>& bidiRuns) {
 }
 
 RootInlineBox* RenderBlock::constructLine(BidiRunList<BidiRun>& bidiRuns,
-                                          bool firstLine,
-                                          bool lastLine) {
+                                          const LineInfo& lineInfo) {
   ASSERT(bidiRuns.firstRun());
 
   bool rootHasSelectedChildren = false;
@@ -349,7 +375,7 @@ RootInlineBox* RenderBlock::constructLine(BidiRunList<BidiRun>& bidiRuns,
     if (!parentBox || parentBox->renderer() != r->m_object->parent())
       // Create new inline boxes all the way back to the appropriate insertion
       // point.
-      parentBox = createLineBoxes(r->m_object->parent(), firstLine, box);
+      parentBox = createLineBoxes(r->m_object->parent(), lineInfo, box);
     else {
       // Append the inline box to this line.
       parentBox->addToLine(box);
@@ -388,7 +414,7 @@ RootInlineBox* RenderBlock::constructLine(BidiRunList<BidiRun>& bidiRuns,
           ? !reachedEndOfTextRenderer(bidiRuns)
           : true;
   lastLineBox()->determineSpacingForFlowBoxes(
-      lastLine, isLogicallyLastRunWrapped,
+      lineInfo.isLastLine(), isLogicallyLastRunWrapped,
       bidiRuns.logicallyLastRun()->m_object);
 
   // Now mark the line boxes as being constructed.
@@ -483,7 +509,7 @@ static void updateLogicalWidthForCenterAlignedBlock(
 
 void RenderBlock::computeInlineDirectionPositionsForLine(
     RootInlineBox* lineBox,
-    bool firstLine,
+    const LineInfo& lineInfo,
     BidiRun* firstRun,
     BidiRun* trailingSpaceRun,
     bool reachedEnd,
@@ -491,9 +517,11 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
     VerticalPositionCache& verticalPositionCache) {
   ETextAlign textAlign =
       textAlignmentForLine(!reachedEnd && !lineBox->endsWithBreak());
-  float logicalLeft = logicalLeftOffsetForLine(logicalHeight(), firstLine);
+  float logicalLeft =
+      logicalLeftOffsetForLine(logicalHeight(), lineInfo.isFirstLine());
   float availableLogicalWidth =
-      logicalRightOffsetForLine(logicalHeight(), firstLine) - logicalLeft;
+      logicalRightOffsetForLine(logicalHeight(), lineInfo.isFirstLine()) -
+      logicalLeft;
 
   bool needsWordSpacing = false;
   float totalLogicalWidth = lineBox->getFlowSpacingLogicalWidth();
@@ -525,7 +553,8 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
       if (int length = rt->textLength()) {
         if (!r->m_start && needsWordSpacing &&
             isSpaceOrNewline(rt->characters()[r->m_start]))
-          totalLogicalWidth += rt->style(firstLine)->font().wordSpacing();
+          totalLogicalWidth +=
+              rt->style(lineInfo.isFirstLine())->font().wordSpacing();
         needsWordSpacing = !isSpaceOrNewline(rt->characters()[r->m_stop - 1]) &&
                            r->m_stop == length;
       }
@@ -543,22 +572,24 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
             lineBox->verticalPositionForBox(r->m_box, verticalPositionCache);
         int rootDescent = includeRootLine
                               ? lineBox->renderer()
-                                    ->style(firstLine)
+                                    ->style(lineInfo.isFirstLine())
                                     ->font()
                                     .fontMetrics()
                                     .descent()
                               : 0;
         int rootAscent = includeRootLine
                              ? lineBox->renderer()
-                                   ->style(firstLine)
+                                   ->style(lineInfo.isFirstLine())
                                    ->font()
                                    .fontMetrics()
                                    .ascent()
                              : 0;
         int boxAscent =
-            rt->style(firstLine)->font().fontMetrics().ascent() - baselineShift;
-        int boxDescent = rt->style(firstLine)->font().fontMetrics().descent() +
-                         baselineShift;
+            rt->style(lineInfo.isFirstLine())->font().fontMetrics().ascent() -
+            baselineShift;
+        int boxDescent =
+            rt->style(lineInfo.isFirstLine())->font().fontMetrics().descent() +
+            baselineShift;
         if (boxAscent > rootDescent || boxDescent > rootAscent)
           glyphOverflow.computeBounds = true;
       }
@@ -566,13 +597,15 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
       int hyphenWidth = 0;
       if (static_cast<InlineTextBox*>(r->m_box)->hasHyphen()) {
         const AtomicString& hyphenString = rt->style()->hyphenString();
-        hyphenWidth = rt->style(firstLine)->font().width(
-            TextRun(hyphenString.characters(), hyphenString.length()));
+        hyphenWidth = rt->style(lineInfo.isFirstLine())
+                          ->font()
+                          .width(TextRun(hyphenString.characters(),
+                                         hyphenString.length()));
       }
-      r->m_box->setLogicalWidth(rt->width(r->m_start, r->m_stop - r->m_start,
-                                          totalLogicalWidth, firstLine,
-                                          &fallbackFonts, &glyphOverflow) +
-                                hyphenWidth);
+      r->m_box->setLogicalWidth(
+          rt->width(r->m_start, r->m_stop - r->m_start, totalLogicalWidth,
+                    lineInfo.isFirstLine(), &fallbackFonts, &glyphOverflow) +
+          hyphenWidth);
       if (!fallbackFonts.isEmpty()) {
         ASSERT(r->m_box->isText());
         GlyphOverflowAndFallbackFontsMap::iterator it =
@@ -614,7 +647,7 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
             }
           }
           toRenderRubyRun(renderBox)->getOverhang(
-              firstLine,
+              lineInfo.isFirstLine(),
               renderBox->style()->isLeftToRightDirection() ? previousObject
                                                            : nextObject,
               renderBox->style()->isLeftToRightDirection() ? nextObject
@@ -958,11 +991,10 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
     // We want to skip ahead to the first dirty line
     InlineBidiResolver resolver;
     unsigned floatIndex;
-    bool firstLine = true;
-    bool previousLineBrokeCleanly = true;
+    LineInfo lineInfo;
     RootInlineBox* startLine = determineStartPosition(
-        firstLine, fullLayout, previousLineBrokeCleanly, resolver, floats,
-        floatIndex, useRepaintBounds, repaintLogicalTop, repaintLogicalBottom);
+        lineInfo, fullLayout, resolver, floats, floatIndex, useRepaintBounds,
+        repaintLogicalTop, repaintLogicalBottom);
 
     if (fullLayout && hasInlineChild && !selfNeedsLayout()) {
       setNeedsLayout(true, false);  // Mark ourselves as needing a full layout.
@@ -1045,7 +1077,6 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
     bool checkForEndLineMatch = endLine;
     bool checkForFloatsFromLastLine = false;
 
-    bool isLineEmpty = true;
     bool paginated =
         view()->layoutState() && view()->layoutState()->isPaginated();
 
@@ -1063,7 +1094,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
 
       lineMidpointState.reset();
 
-      isLineEmpty = true;
+      lineInfo.setEmpty(true);
 
       EClear clear = CNONE;
       bool hyphenated;
@@ -1074,8 +1105,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
           (m_floatingObjects && !m_floatingObjects->set().isEmpty())
               ? m_floatingObjects->set().last()
               : 0;
-      end = findNextLineBreak(resolver, firstLine, isLineEmpty,
-                              lineBreakIteratorInfo, previousLineBrokeCleanly,
+      end = findNextLineBreak(resolver, lineInfo, lineBreakIteratorInfo,
                               hyphenated, &clear, lastFloatFromPreviousLine,
                               positionedObjects);
       if (resolver.position().atEnd()) {
@@ -1091,7 +1121,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
       }
       ASSERT(end != resolver.position());
 
-      if (isLineEmpty) {
+      if (lineInfo.isEmpty()) {
         if (lastRootBox())
           lastRootBox()->setLineBreakInfo(end.m_obj, end.m_pos,
                                           resolver.status());
@@ -1104,11 +1134,12 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
         // FIXME: This ownership is reversed. We should own the BidiRunList and
         // pass it to createBidiRunsForLine.
         BidiRunList<BidiRun>& bidiRuns = resolver.runs();
-        resolver.createBidiRunsForLine(end, override, previousLineBrokeCleanly);
+        resolver.createBidiRunsForLine(end, override,
+                                       lineInfo.previousLineBrokeCleanly());
         ASSERT(resolver.position() == end);
 
         BidiRun* trailingSpaceRun =
-            !previousLineBrokeCleanly
+            !lineInfo.previousLineBrokeCleanly()
                 ? handleTrailingSpaces(bidiRuns, resolver.context())
                 : 0;
 
@@ -1122,9 +1153,10 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
         if (bidiRuns.runCount()) {
           if (hyphenated)
             bidiRuns.logicallyLastRun()->m_hasHyphen = true;
-          lineBox = constructLine(bidiRuns, firstLine, !end.m_obj);
+          lineInfo.setLastLine(!end.m_obj);
+          lineBox = constructLine(bidiRuns, lineInfo);
           if (lineBox) {
-            lineBox->setEndsWithBreak(previousLineBrokeCleanly);
+            lineBox->setEndsWithBreak(lineInfo.previousLineBrokeCleanly());
 
 #if ENABLE(SVG)
             bool isSVGRootInlineBox = lineBox->isSVGRootInlineBox();
@@ -1137,7 +1169,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
             // Now we position all of our text runs horizontally.
             if (!isSVGRootInlineBox)
               computeInlineDirectionPositionsForLine(
-                  lineBox, firstLine, bidiRuns.firstRun(), trailingSpaceRun,
+                  lineBox, lineInfo, bidiRuns.firstRun(), trailingSpaceRun,
                   end.atEnd(), textBoxDataMap, verticalPositionCache);
 
             // Now position our text runs vertically.
@@ -1191,8 +1223,8 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
             int adjustment = 0;
             adjustLinePositionForPagination(lineBox, adjustment);
             if (adjustment) {
-              int oldLineWidth =
-                  availableLogicalWidthForLine(oldLogicalHeight, firstLine);
+              int oldLineWidth = availableLogicalWidthForLine(
+                  oldLogicalHeight, lineInfo.isFirstLine());
               lineBox->adjustBlockDirectionPosition(adjustment);
               if (useRepaintBounds)  // This can only be a positive adjustment,
                                      // so no need to update repaintTop.
@@ -1201,7 +1233,8 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
                         lineBox->logicalBottomVisualOverflow());
 
               if (availableLogicalWidthForLine(oldLogicalHeight + adjustment,
-                                               firstLine) != oldLineWidth) {
+                                               lineInfo.isFirstLine()) !=
+                  oldLineWidth) {
                 // We have to delete this line, remove all floats that got
                 // added, and let line layout re-run.
                 lineBox->deleteLine(renderArena());
@@ -1221,7 +1254,7 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
         for (size_t i = 0; i < positionedObjects.size(); ++i)
           setStaticPositions(this, positionedObjects[i]);
 
-        firstLine = false;
+        lineInfo.setFirstLine(false);
         newLine(clear);
       }
 
@@ -1434,9 +1467,8 @@ void RenderBlock::checkFloatsInCleanLine(RootInlineBox* line,
 }
 
 RootInlineBox* RenderBlock::determineStartPosition(
-    bool& firstLine,
+    LineInfo& lineInfo,
     bool& fullLayout,
-    bool& previousLineBrokeCleanly,
     InlineBidiResolver& resolver,
     Vector<FloatWithRect>& floats,
     unsigned& numCleanFloats,
@@ -1550,8 +1582,8 @@ RootInlineBox* RenderBlock::determineStartPosition(
     setLogicalHeight(savedLogicalHeight);
   }
 
-  firstLine = !last;
-  previousLineBrokeCleanly = !last || last->endsWithBreak();
+  lineInfo.setFirstLine(!last);
+  lineInfo.setPreviousLineBrokeCleanly(!last || last->endsWithBreak());
 
   if (last) {
     setLogicalHeight(last->blockLogicalHeight());
@@ -1712,8 +1744,7 @@ bool RenderBlock::matchedEndLine(const InlineBidiResolver& resolver,
 }
 
 static inline bool skipNonBreakingSpace(const InlineIterator& it,
-                                        bool isLineEmpty,
-                                        bool previousLineBrokeCleanly) {
+                                        const LineInfo& lineInfo) {
   if (it.m_obj->style()->nbspMode() != SPACE || it.current() != noBreakSpace)
     return false;
 
@@ -1724,18 +1755,17 @@ static inline bool skipNonBreakingSpace(const InlineIterator& it,
   // on a line after a clean line break (or on the first line, since
   // previousLineBrokeCleanly starts off
   // |true|).
-  if (isLineEmpty && previousLineBrokeCleanly)
+  if (lineInfo.isEmpty() && lineInfo.previousLineBrokeCleanly())
     return false;
 
   return true;
 }
 
 static inline bool shouldCollapseWhiteSpace(const RenderStyle* style,
-                                            bool isLineEmpty,
-                                            bool previousLineBrokeCleanly) {
+                                            const LineInfo& lineInfo) {
   return style->collapseWhiteSpace() ||
          (style->whiteSpace() == PRE_WRAP &&
-          (!isLineEmpty || !previousLineBrokeCleanly));
+          (!lineInfo.isEmpty() || !lineInfo.previousLineBrokeCleanly()));
 }
 
 static bool inlineFlowRequiresLineBox(RenderInline* flow) {
@@ -1748,9 +1778,8 @@ static bool inlineFlowRequiresLineBox(RenderInline* flow) {
          flow->hasInlineDirectionBordersPaddingOrMargin();
 }
 
-bool RenderBlock::requiresLineBox(const InlineIterator& it,
-                                  bool isLineEmpty,
-                                  bool previousLineBrokeCleanly) {
+static bool requiresLineBox(const InlineIterator& it,
+                            const LineInfo& lineInfo = LineInfo()) {
   if (it.m_obj->isFloatingOrPositioned())
     return false;
 
@@ -1758,26 +1787,21 @@ bool RenderBlock::requiresLineBox(const InlineIterator& it,
       !inlineFlowRequiresLineBox(toRenderInline(it.m_obj)))
     return false;
 
-  if (!shouldCollapseWhiteSpace(it.m_obj->style(), isLineEmpty,
-                                previousLineBrokeCleanly) ||
+  if (!shouldCollapseWhiteSpace(it.m_obj->style(), lineInfo) ||
       it.m_obj->isBR())
     return true;
 
   UChar current = it.current();
   return current != ' ' && current != '\t' && current != softHyphen &&
          (current != '\n' || it.m_obj->preservesNewline()) &&
-         !skipNonBreakingSpace(it, isLineEmpty, previousLineBrokeCleanly);
+         !skipNonBreakingSpace(it, lineInfo);
 }
 
-bool RenderBlock::generatesLineBoxesForInlineChild(
-    RenderObject* inlineObj,
-    bool isLineEmpty,
-    bool previousLineBrokeCleanly) {
+bool RenderBlock::generatesLineBoxesForInlineChild(RenderObject* inlineObj) {
   ASSERT(inlineObj->parent() == this);
 
   InlineIterator it(this, inlineObj, 0);
-  while (!it.atEnd() &&
-         !requiresLineBox(it, isLineEmpty, previousLineBrokeCleanly))
+  while (!it.atEnd() && !requiresLineBox(it))
     it.increment();
 
   return !it.atEnd();
@@ -1793,10 +1817,8 @@ bool RenderBlock::generatesLineBoxesForInlineChild(
 // NB. this function will insert any floating elements that would otherwise
 // be skipped but it will not position them.
 void RenderBlock::skipTrailingWhitespace(InlineIterator& iterator,
-                                         bool isLineEmpty,
-                                         bool previousLineBrokeCleanly) {
-  while (!iterator.atEnd() &&
-         !requiresLineBox(iterator, isLineEmpty, previousLineBrokeCleanly)) {
+                                         const LineInfo& lineInfo) {
+  while (!iterator.atEnd() && !requiresLineBox(iterator, lineInfo)) {
     RenderObject* object = iterator.m_obj;
     if (object->isFloating()) {
       insertFloatingObject(toRenderBox(object));
@@ -1808,13 +1830,11 @@ void RenderBlock::skipTrailingWhitespace(InlineIterator& iterator,
 
 void RenderBlock::skipLeadingWhitespace(
     InlineBidiResolver& resolver,
-    bool isLineEmpty,
-    bool previousLineBrokeCleanly,
+    const LineInfo& lineInfo,
     FloatingObject* lastFloatFromPreviousLine,
     LineWidth& width) {
   while (!resolver.position().atEnd() &&
-         !requiresLineBox(resolver.position(), isLineEmpty,
-                          previousLineBrokeCleanly)) {
+         !requiresLineBox(resolver.position(), lineInfo)) {
     RenderObject* object = resolver.position().m_obj;
     if (object->isFloating())
       positionNewFloatOnLine(insertFloatingObject(toRenderBox(object)),
@@ -2147,10 +2167,8 @@ void TrailingObjects::updateMidpointsForTrailingBoxes(
 
 InlineIterator RenderBlock::findNextLineBreak(
     InlineBidiResolver& resolver,
-    bool firstLine,
-    bool& isLineEmpty,
+    LineInfo& lineInfo,
     LineBreakIteratorInfo& lineBreakIteratorInfo,
-    bool& previousLineBrokeCleanly,
     bool& hyphenated,
     EClear* clear,
     FloatingObject* lastFloatFromPreviousLine,
@@ -2160,10 +2178,9 @@ InlineIterator RenderBlock::findNextLineBreak(
   bool appliedStartWidth = resolver.position().m_pos > 0;
   LineMidpointState& lineMidpointState = resolver.midpointState();
 
-  LineWidth width(this, firstLine);
+  LineWidth width(this, lineInfo.isFirstLine());
 
-  skipLeadingWhitespace(resolver, isLineEmpty, previousLineBrokeCleanly,
-                        lastFloatFromPreviousLine, width);
+  skipLeadingWhitespace(resolver, lineInfo, lastFloatFromPreviousLine, width);
 
   if (resolver.position().atEnd())
     return resolver.position();
@@ -2193,8 +2210,8 @@ InlineIterator RenderBlock::findNextLineBreak(
   int nextBreakable = resolver.position().m_nextBreakablePosition;
   bool atStart = true;
 
-  bool prevLineBrokeCleanly = previousLineBrokeCleanly;
-  previousLineBrokeCleanly = false;
+  bool startingNewParagraph = lineInfo.previousLineBrokeCleanly();
+  lineInfo.setPreviousLineBrokeCleanly(false);
 
   hyphenated = false;
 
@@ -2241,12 +2258,12 @@ InlineIterator RenderBlock::findNextLineBreak(
         // get collapsed away.  It only does this if the previous line broke
         // cleanly.  Otherwise the <br> has no effect on whether the line is
         // empty or not.
-        if (prevLineBrokeCleanly)
-          isLineEmpty = false;
+        if (startingNewParagraph)
+          lineInfo.setEmpty(false);
         trailingObjects.clear();
-        previousLineBrokeCleanly = true;
+        lineInfo.setPreviousLineBrokeCleanly(true);
 
-        if (!isLineEmpty && clear)
+        if (!lineInfo.isEmpty() && clear)
           *clear = o->style()->clear();
       }
       goto end;
@@ -2310,7 +2327,7 @@ InlineIterator RenderBlock::findNextLineBreak(
       // markers and
       // start ignoring spaces.
       if (inlineFlowRequiresLineBox(flowBox)) {
-        isLineEmpty = false;
+        lineInfo.setEmpty(false);
         if (ignoringSpaces) {
           trailingObjects.clear();
           addMidpoint(lineMidpointState,
@@ -2345,7 +2362,7 @@ InlineIterator RenderBlock::findNextLineBreak(
       if (ignoringSpaces)
         addMidpoint(lineMidpointState, InlineIterator(0, o, 0));
 
-      isLineEmpty = false;
+      lineInfo.setEmpty(false);
       ignoringSpaces = false;
       currentCharacterIsSpace = false;
       currentCharacterIsWS = false;
@@ -2382,7 +2399,7 @@ InlineIterator RenderBlock::findNextLineBreak(
       bool isSVGText = t->isSVGInlineText();
 #endif
 
-      RenderStyle* style = t->style(firstLine);
+      RenderStyle* style = t->style(lineInfo.isFirstLine());
       if (style->hasTextCombine() && o->isCombineText())
         toRenderCombineText(o)->combineText();
 
@@ -2436,7 +2453,7 @@ InlineIterator RenderBlock::findNextLineBreak(
             c == ' ' || c == '\t' || (!preserveNewline && (c == '\n'));
 
         if (!collapseWhiteSpace || !currentCharacterIsSpace)
-          isLineEmpty = false;
+          lineInfo.setEmpty(false);
 
         if (c == softHyphen && autoWrap && !hyphenWidth &&
             style->hyphens() != HyphensNone) {
@@ -2532,8 +2549,7 @@ InlineIterator RenderBlock::findNextLineBreak(
               if (!width.fitsOnLine(charWidth)) {
                 lineWasTooWide = true;
                 lBreak.moveTo(o, pos, nextBreakable);
-                skipTrailingWhitespace(lBreak, isLineEmpty,
-                                       previousLineBrokeCleanly);
+                skipTrailingWhitespace(lBreak, lineInfo);
               }
             }
             if (lineWasTooWide || !width.fitsOnLine()) {
@@ -2557,7 +2573,7 @@ InlineIterator RenderBlock::findNextLineBreak(
                               InlineIterator(0, o, pos));  // Start
                 }
                 lBreak.increment();
-                previousLineBrokeCleanly = true;
+                lineInfo.setPreviousLineBrokeCleanly(true);
               }
               if (lBreak.m_obj && lBreak.m_pos && lBreak.m_obj->isText() &&
                   toRenderText(lBreak.m_obj)->textLength() &&
@@ -2589,7 +2605,7 @@ InlineIterator RenderBlock::findNextLineBreak(
             }
             lBreak.moveTo(o, pos, nextBreakable);
             lBreak.increment();
-            previousLineBrokeCleanly = true;
+            lineInfo.setPreviousLineBrokeCleanly(true);
             return lBreak;
           }
 

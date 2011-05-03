@@ -44,6 +44,7 @@ class RenderText;
 
 struct BidiRun;
 struct PaintInfo;
+class LineInfo;
 
 template <class Iterator, class Run>
 class BidiResolver;
@@ -105,9 +106,7 @@ class RenderBlock : public RenderBox {
 
   RootInlineBox* createAndAppendRootInlineBox();
 
-  bool generatesLineBoxesForInlineChild(RenderObject*,
-                                        bool isLineEmpty = true,
-                                        bool previousLineBrokeCleanly = true);
+  bool generatesLineBoxesForInlineChild(RenderObject*);
 
   void markAllDescendantsWithFloatsForLayout(RenderBox* floatToRemove = 0,
                                              bool inLayout = true);
@@ -211,9 +210,6 @@ class RenderBlock : public RenderBox {
                                   int end,
                                   RenderObject*,
                                   InlineBidiResolver&);
-  static bool requiresLineBox(const InlineIterator&,
-                              bool isLineEmpty = true,
-                              bool previousLineBrokeCleanly = true);
 
   ColumnInfo* columnInfo() const;
   int columnGap() const;
@@ -666,9 +662,8 @@ class RenderBlock : public RenderBox {
                               size_t& floatIndex,
                               bool& encounteredNewFloat,
                               bool& dirtiedByFloat);
-  RootInlineBox* determineStartPosition(bool& firstLine,
+  RootInlineBox* determineStartPosition(LineInfo&,
                                         bool& fullLayout,
-                                        bool& previousLineBrokeCleanly,
                                         InlineBidiResolver&,
                                         Vector<FloatWithRect>& floats,
                                         unsigned& numCleanFloats,
@@ -689,33 +684,26 @@ class RenderBlock : public RenderBox {
                       int& repaintBottom,
                       int& repaintTop);
 
-  void skipTrailingWhitespace(InlineIterator&,
-                              bool isLineEmpty,
-                              bool previousLineBrokeCleanly);
+  void skipTrailingWhitespace(InlineIterator&, const LineInfo&);
   void skipLeadingWhitespace(InlineBidiResolver&,
-                             bool isLineEmpty,
-                             bool previousLineBrokeCleanly,
+                             const LineInfo&,
                              FloatingObject* lastFloatFromPreviousLine,
                              LineWidth&);
   typedef std::pair<RenderText*, LazyLineBreakIterator> LineBreakIteratorInfo;
   InlineIterator findNextLineBreak(InlineBidiResolver&,
-                                   bool firstLine,
-                                   bool& isLineEmpty,
+                                   LineInfo&,
                                    LineBreakIteratorInfo&,
-                                   bool& previousLineBrokeCleanly,
                                    bool& hyphenated,
                                    EClear*,
                                    FloatingObject* lastFloatFromPreviousLine,
                                    Vector<RenderBox*>& positionedObjects);
-  RootInlineBox* constructLine(BidiRunList<BidiRun>&,
-                               bool firstLine,
-                               bool lastLine);
+  RootInlineBox* constructLine(BidiRunList<BidiRun>&, const LineInfo&);
   InlineFlowBox* createLineBoxes(RenderObject*,
-                                 bool firstLine,
+                                 const LineInfo&,
                                  InlineBox* childBox);
 
   void computeInlineDirectionPositionsForLine(RootInlineBox*,
-                                              bool firstLine,
+                                              const LineInfo&,
                                               BidiRun* firstRun,
                                               BidiRun* trailingSpaceRun,
                                               bool reachedEnd,
