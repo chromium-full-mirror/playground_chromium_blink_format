@@ -80,7 +80,7 @@ CFDictionaryRef WebBackForwardList::createCFDictionaryRepresentation(
     if (filter &&
         !filter(toAPI(m_page), WKPageGetSessionHistoryURLValueType(),
                 toURLRef(m_entries[i]->originalURL().impl()), context)) {
-      if (i <= static_cast<size_t>(currentIndex))
+      if (i <= static_cast<size_t>(m_current))
         currentIndex--;
       continue;
     }
@@ -107,6 +107,8 @@ CFDictionaryRef WebBackForwardList::createCFDictionaryRepresentation(
                            &kCFTypeDictionaryValueCallBacks));
     CFArrayAppendValue(entries.get(), entryDictionary.get());
   }
+
+  ASSERT(currentIndex < CFArrayGetCount(entries.get()));
   RetainPtr<CFNumberRef> currentIndexNumber(
       AdoptCF, CFNumberCreate(0, kCFNumberIntType, &currentIndex));
 
