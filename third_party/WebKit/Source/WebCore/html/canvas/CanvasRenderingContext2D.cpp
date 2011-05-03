@@ -203,17 +203,17 @@ void CanvasRenderingContext2D::reset() {
         c->setSharedGraphicsContext3D(
             m_context3D.get(), m_drawingBuffer.get(),
             IntSize(canvas()->width(), canvas()->height()));
-#if USE(ACCELERATED_COMPOSITING)
-        RenderBox* renderBox = canvas()->renderBox();
-        if (renderBox && renderBox->hasLayer() &&
-            renderBox->layer()->hasAcceleratedCompositing())
-          renderBox->layer()->contentChanged(RenderLayer::CanvasChanged);
-#endif
       } else {
         c->setSharedGraphicsContext3D(0, 0, IntSize());
         m_drawingBuffer.clear();
         m_context3D.clear();
       }
+#if USE(ACCELERATED_COMPOSITING)
+      RenderBox* renderBox = canvas()->renderBox();
+      if (renderBox && renderBox->hasLayer() &&
+          renderBox->layer()->hasAcceleratedCompositing())
+        renderBox->layer()->contentChanged(RenderLayer::CanvasChanged);
+#endif
     }
   }
 #endif
