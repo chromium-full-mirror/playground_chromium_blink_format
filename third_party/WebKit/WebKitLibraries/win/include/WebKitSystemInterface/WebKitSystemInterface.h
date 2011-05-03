@@ -118,6 +118,9 @@ void wkCFURLCacheDeleteHostNamesInPersistentStore(CFArrayRef hostNames);
 
 unsigned wkInitializeMaximumHTTPConnectionCountPerHost(
     unsigned preferredConnectionCount);
+int wkGetHTTPPipeliningPriority(CFURLRequestRef);
+void wkSetHTTPPipeliningMaximumPriority(int maximumPriority);
+void wkSetHTTPPipeliningPriority(CFURLRequestRef, int priority);
 
 void wkSetCONNECTProxyForStream(CFReadStreamRef,
                                 CFStringRef proxyHost,
