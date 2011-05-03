@@ -151,6 +151,7 @@ void WebProcess::initialize(CoreIPC::Connection::Identifier serverIdentifier,
   m_connection->setDidCloseOnConnectionWorkQueueCallback(
       didCloseOnConnectionWorkQueue);
   m_connection->setShouldExitOnSyncMessageSendFailure(true);
+  m_connection->addQueueClient(this);
 
   m_connection->open();
 
@@ -573,6 +574,7 @@ void WebProcess::terminate() {
 #endif
 
   // Invalidate our connection.
+  m_connection->removeQueueClient(this);
   m_connection->invalidate();
   m_connection = nullptr;
 
@@ -705,6 +707,17 @@ void WebProcess::didReceiveInvalidMessage(CoreIPC::Connection*,
 }
 
 void WebProcess::syncMessageSendTimedOut(CoreIPC::Connection*) {}
+
+bool WebProcess::willProcessMessageOnClientRunLoop(
+    CoreIPC::Connection* connection,
+    CoreIPC::MessageID messageID,
+    CoreIPC::ArgumentDecoder* arguments) {
+  if (messageID.is<CoreIPC::MessageClassWebProcess>())
+    return willProcessWebProcessMessageOnClientRunLoop(connection, messageID,
+                                                       arguments);
+
+  return true;
+}
 
 WebFrame* WebProcess::webFrame(uint64_t frameID) const {
   return m_frameMap.get(frameID);
