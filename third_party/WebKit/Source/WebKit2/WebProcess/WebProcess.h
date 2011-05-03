@@ -42,12 +42,12 @@
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 
-#if PLATFORM(MAC)
-#include "MachPort.h"
-#endif
-
 #if PLATFORM(QT)
 class QNetworkAccessManager;
+#endif
+
+#if ENABLE(PLUGIN_PROCESS)
+#include "PluginProcessConnectionManager.h"
 #endif
 
 namespace WebCore {
@@ -128,6 +128,12 @@ class WebProcess : public ChildProcess {
   const String& localStorageDirectory() const {
     return m_localStorageDirectory;
   }
+
+#if ENABLE(PLUGIN_PROCESS)
+  PluginProcessConnectionManager& pluginProcessConnectionManager() {
+    return m_pluginProcessConnectionManager;
+  }
+#endif
 
  private:
   WebProcess();
@@ -256,6 +262,10 @@ class WebProcess : public ChildProcess {
 
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
   RefPtr<SandboxExtension> m_applicationCachePathExtension;
+#endif
+
+#if ENABLE(PLUGIN_PROCESS)
+  PluginProcessConnectionManager m_pluginProcessConnectionManager;
 #endif
 };
 
