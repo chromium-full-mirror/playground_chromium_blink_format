@@ -587,6 +587,11 @@ void Connection::processIncomingMessage(MessageID messageID,
   enqueueIncomingMessage(incomingMessage);
 }
 
+void Connection::postConnectionDidCloseOnConnectionWorkQueue() {
+  m_connectionQueue.scheduleWork(
+      WorkItem::create(this, &Connection::connectionDidClose));
+}
+
 void Connection::connectionDidClose() {
   // The connection is now invalid.
   platformInvalidate();

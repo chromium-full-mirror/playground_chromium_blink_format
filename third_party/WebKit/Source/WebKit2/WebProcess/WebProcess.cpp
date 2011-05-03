@@ -836,7 +836,7 @@ void WebProcess::clearPluginSiteData(const Vector<String>& pluginPaths,
 
 #if ENABLE(PLUGIN_PROCESS)
 void WebProcess::pluginProcessCrashed(const String& pluginPath) {
-  // FIXME: Implement.
+  m_pluginProcessConnectionManager.pluginProcessCrashed(pluginPath);
 }
 #endif
 

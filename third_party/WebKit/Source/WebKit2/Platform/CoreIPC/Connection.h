@@ -171,6 +171,8 @@ class Connection : public ThreadSafeRefCounted<Connection> {
 
   void setDefaultSyncMessageTimeout(double);
 
+  void postConnectionDidCloseOnConnectionWorkQueue();
+
   static const int DefaultTimeout = 0;
   static const int NoTimeout = -1;
 
