@@ -275,6 +275,7 @@ void WebPageProxy::reattachToWebProcessWithItem(WebBackForwardListItem* item) {
   process()->send(Messages::WebPage::GoToBackForwardItem(
                       item->itemID(), sandboxExtensionHandle),
                   m_pageID);
+  process()->responsivenessTimer()->start();
 }
 
 void WebPageProxy::initializeWebPage() {
@@ -366,6 +367,7 @@ bool WebPageProxy::tryClose() {
     return true;
 
   process()->send(Messages::WebPage::TryClose(), m_pageID);
+  process()->responsivenessTimer()->start();
   return false;
 }
 
@@ -393,6 +395,7 @@ void WebPageProxy::loadURL(const String& url) {
   initializeSandboxExtensionHandle(KURL(KURL(), url), sandboxExtensionHandle);
   process()->send(Messages::WebPage::LoadURL(url, sandboxExtensionHandle),
                   m_pageID);
+  process()->responsivenessTimer()->start();
 }
 
 void WebPageProxy::loadURLRequest(WebURLRequest* urlRequest) {
@@ -407,6 +410,7 @@ void WebPageProxy::loadURLRequest(WebURLRequest* urlRequest) {
   process()->send(Messages::WebPage::LoadURLRequest(
                       urlRequest->resourceRequest(), sandboxExtensionHandle),
                   m_pageID);
+  process()->responsivenessTimer()->start();
 }
 
 void WebPageProxy::loadHTMLString(const String& htmlString,
@@ -416,6 +420,7 @@ void WebPageProxy::loadHTMLString(const String& htmlString,
 
   process()->send(Messages::WebPage::LoadHTMLString(htmlString, baseURL),
                   m_pageID);
+  process()->responsivenessTimer()->start();
 }
 
 void WebPageProxy::loadAlternateHTMLString(const String& htmlString,
@@ -430,6 +435,7 @@ void WebPageProxy::loadAlternateHTMLString(const String& htmlString,
   process()->send(Messages::WebPage::LoadAlternateHTMLString(
                       htmlString, baseURL, unreachableURL),
                   m_pageID);
+  process()->responsivenessTimer()->start();
 }
 
 void WebPageProxy::loadPlainTextString(const String& string) {
@@ -437,12 +443,15 @@ void WebPageProxy::loadPlainTextString(const String& string) {
     reattachToWebProcess();
 
   process()->send(Messages::WebPage::LoadPlainTextString(string), m_pageID);
+  process()->responsivenessTimer()->start();
 }
 
 void WebPageProxy::stopLoading() {
   if (!isValid())
     return;
+
   process()->send(Messages::WebPage::StopLoading(), m_pageID);
+  process()->responsivenessTimer()->start();
 }
 
 void WebPageProxy::reload(bool reloadFromOrigin) {
@@ -455,6 +464,7 @@ void WebPageProxy::reload(bool reloadFromOrigin) {
   }
 
   process()->send(Messages::WebPage::Reload(reloadFromOrigin), m_pageID);
+  process()->responsivenessTimer()->start();
 }
 
 void WebPageProxy::goForward() {
@@ -476,6 +486,7 @@ void WebPageProxy::goForward() {
   process()->send(Messages::WebPage::GoForward(forwardItem->itemID(),
                                                sandboxExtensionHandle),
                   m_pageID);
+  process()->responsivenessTimer()->start();
 }
 
 bool WebPageProxy::canGoForward() const {
@@ -501,6 +512,7 @@ void WebPageProxy::goBack() {
   process()->send(
       Messages::WebPage::GoBack(backItem->itemID(), sandboxExtensionHandle),
       m_pageID);
+  process()->responsivenessTimer()->start();
 }
 
 bool WebPageProxy::canGoBack() const {
@@ -521,6 +533,7 @@ void WebPageProxy::goToBackForwardItem(WebBackForwardListItem* item) {
   process()->send(Messages::WebPage::GoToBackForwardItem(
                       item->itemID(), sandboxExtensionHandle),
                   m_pageID);
+  process()->responsivenessTimer()->start();
 }
 
 void WebPageProxy::didChangeBackForwardList(
