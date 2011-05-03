@@ -917,11 +917,422 @@ void RenderBlock::appendFloatingObjectToLastLine(
   lastRootBox()->appendFloat(floatingObject->renderer());
 }
 
+void RenderBlock::layoutRunsAndFloats(bool fullLayout,
+                                      bool hasInlineChild,
+                                      Vector<FloatWithRect>& floats,
+                                      int& repaintLogicalTop,
+                                      int& repaintLogicalBottom) {
+  // We want to skip ahead to the first dirty line
+  InlineBidiResolver resolver;
+  unsigned floatIndex;
+  LineInfo lineInfo;
+  bool useRepaintBounds = false;
+
+  RootInlineBox* startLine = determineStartPosition(
+      lineInfo, fullLayout, resolver, floats, floatIndex, useRepaintBounds,
+      repaintLogicalTop, repaintLogicalBottom);
+
+  // FIXME: This would make more sense outside of this function, but since
+  // determineStartPosition can change the fullLayout flag we have to do this
+  // here. Failure to call
+  // determineStartPosition first will break
+  // fast/repaint/line-flow-with-floats-9.html.
+  if (fullLayout && hasInlineChild && !selfNeedsLayout()) {
+    setNeedsLayout(true, false);  // Mark ourselves as needing a full layout.
+                                  // This way we'll repaint like
+    // we're supposed to.
+    RenderView* v = view();
+    if (v && !v->doingFullRepaint() && hasLayer()) {
+      // Because we waited until we were already inside layout to discover
+      // that the block really needed a full layout, we missed our chance to
+      // repaint the layer
+      // before layout started.  Luckily the layer has cached the repaint rect
+      // for its original
+      // position and size, and so we can use that to make a repaint happen now.
+      repaintUsingContainer(containerForRepaint(), layer()->repaintRect());
+    }
+  }
+
+  FloatingObject* lastFloat =
+      (m_floatingObjects && !m_floatingObjects->set().isEmpty())
+          ? m_floatingObjects->set().last()
+          : 0;
+
+  LineMidpointState& lineMidpointState = resolver.midpointState();
+
+  // We also find the first clean line and extract these lines.  We will add
+  // them back
+  // if we determine that we're able to synchronize after handling all our dirty
+  // lines.
+  InlineIterator cleanLineStart;
+  BidiStatus cleanLineBidiStatus;
+  int endLineLogicalTop = 0;
+  RootInlineBox* endLine =
+      (fullLayout || !startLine)
+          ? 0
+          : determineEndPosition(startLine, floats, floatIndex, cleanLineStart,
+                                 cleanLineBidiStatus, endLineLogicalTop);
+
+  if (startLine) {
+    if (!useRepaintBounds) {
+      useRepaintBounds = true;
+      repaintLogicalTop = logicalHeight();
+      repaintLogicalBottom = logicalHeight();
+    }
+    RenderArena* arena = renderArena();
+    RootInlineBox* box = startLine;
+    while (box) {
+      repaintLogicalTop =
+          min(repaintLogicalTop, box->logicalTopVisualOverflow());
+      repaintLogicalBottom =
+          max(repaintLogicalBottom, box->logicalBottomVisualOverflow());
+      RootInlineBox* next = box->nextRootBox();
+      box->deleteLine(arena);
+      box = next;
+    }
+  }
+
+  InlineIterator end = resolver.position();
+
+  if (!fullLayout && lastRootBox() && lastRootBox()->endsWithBreak()) {
+    // If the last line before the start line ends with a line break that clear
+    // floats,
+    // adjust the height accordingly.
+    // A line break can be either the first or the last object on a line,
+    // depending on its direction.
+    if (InlineBox* lastLeafChild = lastRootBox()->lastLeafChild()) {
+      RenderObject* lastObject = lastLeafChild->renderer();
+      if (!lastObject->isBR())
+        lastObject = lastRootBox()->firstLeafChild()->renderer();
+      if (lastObject->isBR()) {
+        EClear clear = lastObject->style()->clear();
+        if (clear != CNONE)
+          newLine(clear);
+      }
+    }
+  }
+
+  bool endLineMatched = false;
+  bool checkForEndLineMatch = endLine;
+  bool checkForFloatsFromLastLine = false;
+
+  bool paginated =
+      view()->layoutState() && view()->layoutState()->isPaginated();
+
+  LineBreakIteratorInfo lineBreakIteratorInfo;
+  VerticalPositionCache verticalPositionCache;
+
+  while (!end.atEnd()) {
+    // FIXME: Is this check necessary before the first iteration or can it be
+    // moved to the end?
+    if (checkForEndLineMatch &&
+        (endLineMatched = matchedEndLine(
+             resolver, cleanLineStart, cleanLineBidiStatus, endLine,
+             endLineLogicalTop, repaintLogicalBottom, repaintLogicalTop)))
+      break;
+
+    lineMidpointState.reset();
+
+    lineInfo.setEmpty(true);
+
+    EClear clear = CNONE;
+    bool hyphenated;
+    Vector<RenderBox*> positionedObjects;
+
+    InlineIterator oldEnd = end;
+    FloatingObject* lastFloatFromPreviousLine =
+        (m_floatingObjects && !m_floatingObjects->set().isEmpty())
+            ? m_floatingObjects->set().last()
+            : 0;
+    end =
+        findNextLineBreak(resolver, lineInfo, lineBreakIteratorInfo, hyphenated,
+                          &clear, lastFloatFromPreviousLine, positionedObjects);
+    if (resolver.position().atEnd()) {
+      // FIXME: We shouldn't be creating any runs in findNextLineBreak to begin
+      // with!
+      // Once BidiRunList is separated from BidiResolver this will not be
+      // needed.
+      resolver.runs().deleteRuns();
+      resolver.markCurrentRunEmpty();  // FIXME: This can probably be replaced
+                                       // by an ASSERT (or just removed).
+      checkForFloatsFromLastLine = true;
+      break;
+    }
+    ASSERT(end != resolver.position());
+
+    if (lineInfo.isEmpty()) {
+      if (lastRootBox())
+        lastRootBox()->setLineBreakInfo(end.m_obj, end.m_pos,
+                                        resolver.status());
+    } else {
+      VisualDirectionOverride override =
+          (style()->visuallyOrdered()
+               ? (style()->direction() == LTR ? VisualLeftToRightOverride
+                                              : VisualRightToLeftOverride)
+               : NoVisualOverride);
+      // FIXME: This ownership is reversed. We should own the BidiRunList and
+      // pass it to createBidiRunsForLine.
+      BidiRunList<BidiRun>& bidiRuns = resolver.runs();
+      resolver.createBidiRunsForLine(end, override,
+                                     lineInfo.previousLineBrokeCleanly());
+      ASSERT(resolver.position() == end);
+
+      BidiRun* trailingSpaceRun =
+          !lineInfo.previousLineBrokeCleanly()
+              ? handleTrailingSpaces(bidiRuns, resolver.context())
+              : 0;
+
+      // Now that the runs have been ordered, we create the line boxes.
+      // At the same time we figure out where border/padding/margin should be
+      // applied for
+      // inline flow boxes.
+
+      RootInlineBox* lineBox = 0;
+      int oldLogicalHeight = logicalHeight();
+      if (bidiRuns.runCount()) {
+        if (hyphenated)
+          bidiRuns.logicallyLastRun()->m_hasHyphen = true;
+        lineInfo.setLastLine(!end.m_obj);
+        lineBox = constructLine(bidiRuns, lineInfo);
+        if (lineBox) {
+          lineBox->setEndsWithBreak(lineInfo.previousLineBrokeCleanly());
+
+#if ENABLE(SVG)
+          bool isSVGRootInlineBox = lineBox->isSVGRootInlineBox();
+#else
+          bool isSVGRootInlineBox = false;
+#endif
+
+          GlyphOverflowAndFallbackFontsMap textBoxDataMap;
+
+          // Now we position all of our text runs horizontally.
+          if (!isSVGRootInlineBox)
+            computeInlineDirectionPositionsForLine(
+                lineBox, lineInfo, bidiRuns.firstRun(), trailingSpaceRun,
+                end.atEnd(), textBoxDataMap, verticalPositionCache);
+
+          // Now position our text runs vertically.
+          computeBlockDirectionPositionsForLine(lineBox, bidiRuns.firstRun(),
+                                                textBoxDataMap,
+                                                verticalPositionCache);
+
+#if ENABLE(SVG)
+          // SVG text layout code computes vertical & horizontal positions on
+          // its own.
+          // Note that we still need to execute
+          // computeVerticalPositionsForLine() as
+          // it calls InlineTextBox::positionLineBox(), which tracks whether the
+          // box
+          // contains reversed text or not. If we wouldn't do that editing and
+          // thus
+          // text selection in RTL boxes would not work as expected.
+          if (isSVGRootInlineBox) {
+            ASSERT(isSVGText());
+            static_cast<SVGRootInlineBox*>(lineBox)
+                ->computePerCharacterLayoutInformation();
+          }
+#endif
+
+          // Compute our overflow now.
+          lineBox->computeOverflow(lineBox->lineTop(), lineBox->lineBottom(),
+                                   textBoxDataMap);
+
+#if PLATFORM(MAC)
+          // Highlight acts as an overflow inflation.
+          if (style()->highlight() != nullAtom)
+            lineBox->addHighlightOverflow();
+#endif
+        }
+      }
+
+      bidiRuns.deleteRuns();
+      resolver.markCurrentRunEmpty();  // FIXME: This can probably be replaced
+                                       // by an ASSERT (or just removed).
+
+      if (lineBox) {
+        lineBox->setLineBreakInfo(end.m_obj, end.m_pos, resolver.status());
+        if (useRepaintBounds) {
+          repaintLogicalTop =
+              min(repaintLogicalTop, lineBox->logicalTopVisualOverflow());
+          repaintLogicalBottom =
+              max(repaintLogicalBottom, lineBox->logicalBottomVisualOverflow());
+        }
+
+        if (paginated) {
+          int adjustment = 0;
+          adjustLinePositionForPagination(lineBox, adjustment);
+          if (adjustment) {
+            int oldLineWidth = availableLogicalWidthForLine(
+                oldLogicalHeight, lineInfo.isFirstLine());
+            lineBox->adjustBlockDirectionPosition(adjustment);
+            if (useRepaintBounds)  // This can only be a positive adjustment, so
+                                   // no need to update repaintTop.
+              repaintLogicalBottom = max(
+                  repaintLogicalBottom, lineBox->logicalBottomVisualOverflow());
+
+            if (availableLogicalWidthForLine(oldLogicalHeight + adjustment,
+                                             lineInfo.isFirstLine()) !=
+                oldLineWidth) {
+              // We have to delete this line, remove all floats that got added,
+              // and let line layout re-run.
+              lineBox->deleteLine(renderArena());
+              removeFloatingObjectsBelow(lastFloatFromPreviousLine,
+                                         oldLogicalHeight);
+              setLogicalHeight(oldLogicalHeight + adjustment);
+              resolver.setPosition(oldEnd);
+              end = oldEnd;
+              continue;
+            }
+
+            setLogicalHeight(lineBox->blockLogicalHeight());
+          }
+        }
+      }
+
+      for (size_t i = 0; i < positionedObjects.size(); ++i)
+        setStaticPositions(this, positionedObjects[i]);
+
+      lineInfo.setFirstLine(false);
+      newLine(clear);
+    }
+
+    if (m_floatingObjects && lastRootBox()) {
+      FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+      FloatingObjectSetIterator it = floatingObjectSet.begin();
+      FloatingObjectSetIterator end = floatingObjectSet.end();
+      if (lastFloat) {
+        FloatingObjectSetIterator lastFloatIterator =
+            floatingObjectSet.find(lastFloat);
+        ASSERT(lastFloatIterator != end);
+        ++lastFloatIterator;
+        it = lastFloatIterator;
+      }
+      for (; it != end; ++it) {
+        FloatingObject* f = *it;
+        appendFloatingObjectToLastLine(f);
+        ASSERT(f->m_renderer == floats[floatIndex].object);
+        // If a float's geometry has changed, give up on syncing with clean
+        // lines.
+        if (floats[floatIndex].rect != f->frameRect())
+          checkForEndLineMatch = false;
+        floatIndex++;
+      }
+      lastFloat = !floatingObjectSet.isEmpty() ? floatingObjectSet.last() : 0;
+    }
+
+    lineMidpointState.reset();
+    resolver.setPosition(end);
+  }
+
+  if (endLine) {
+    if (endLineMatched) {
+      // Attach all the remaining lines, and then adjust their y-positions as
+      // needed.
+      int delta = logicalHeight() - endLineLogicalTop;
+      for (RootInlineBox* line = endLine; line; line = line->nextRootBox()) {
+        line->attachLine();
+        if (paginated) {
+          delta -= line->paginationStrut();
+          adjustLinePositionForPagination(line, delta);
+        }
+        if (delta) {
+          repaintLogicalTop =
+              min(repaintLogicalTop,
+                  line->logicalTopVisualOverflow() + min(delta, 0));
+          repaintLogicalBottom =
+              max(repaintLogicalBottom,
+                  line->logicalBottomVisualOverflow() + max(delta, 0));
+          line->adjustBlockDirectionPosition(delta);
+        }
+        if (Vector<RenderBox*>* cleanLineFloats = line->floatsPtr()) {
+          Vector<RenderBox*>::iterator end = cleanLineFloats->end();
+          for (Vector<RenderBox*>::iterator f = cleanLineFloats->begin();
+               f != end; ++f) {
+            insertFloatingObject(*f);
+            setLogicalHeight(logicalTopForChild(*f) - marginBeforeForChild(*f) +
+                             delta);
+            positionNewFloats();
+          }
+        }
+      }
+      setLogicalHeight(lastRootBox()->blockLogicalHeight());
+    } else {
+      // Delete all the remaining lines.
+      RootInlineBox* line = endLine;
+      RenderArena* arena = renderArena();
+      while (line) {
+        repaintLogicalTop =
+            min(repaintLogicalTop, line->logicalTopVisualOverflow());
+        repaintLogicalBottom =
+            max(repaintLogicalBottom, line->logicalBottomVisualOverflow());
+        RootInlineBox* next = line->nextRootBox();
+        line->deleteLine(arena);
+        line = next;
+      }
+    }
+  }
+  if (m_floatingObjects &&
+      (checkForFloatsFromLastLine || positionNewFloats()) && lastRootBox()) {
+    // In case we have a float on the last line, it might not be positioned up
+    // to now.
+    // This has to be done before adding in the bottom border/padding, or the
+    // float will
+    // include the padding incorrectly. -dwh
+    if (checkForFloatsFromLastLine) {
+      int bottomVisualOverflow = lastRootBox()->logicalBottomVisualOverflow();
+      int bottomLayoutOverflow = lastRootBox()->logicalBottomLayoutOverflow();
+      TrailingFloatsRootInlineBox* trailingFloatsLineBox =
+          new (renderArena()) TrailingFloatsRootInlineBox(this);
+      m_lineBoxes.appendLineBox(trailingFloatsLineBox);
+      trailingFloatsLineBox->setConstructed();
+      GlyphOverflowAndFallbackFontsMap textBoxDataMap;
+      VerticalPositionCache verticalPositionCache;
+      trailingFloatsLineBox->alignBoxesInBlockDirection(
+          logicalHeight(), textBoxDataMap, verticalPositionCache);
+      int blockLogicalHeight = logicalHeight();
+      IntRect logicalLayoutOverflow(0, blockLogicalHeight, 1,
+                                    bottomLayoutOverflow - blockLogicalHeight);
+      IntRect logicalVisualOverflow(0, blockLogicalHeight, 1,
+                                    bottomVisualOverflow - blockLogicalHeight);
+      trailingFloatsLineBox->setOverflowFromLogicalRects(
+          logicalLayoutOverflow, logicalVisualOverflow,
+          trailingFloatsLineBox->lineTop(),
+          trailingFloatsLineBox->lineBottom());
+      trailingFloatsLineBox->setBlockLogicalHeight(logicalHeight());
+    }
+
+    FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+    FloatingObjectSetIterator it = floatingObjectSet.begin();
+    FloatingObjectSetIterator end = floatingObjectSet.end();
+    if (lastFloat) {
+      FloatingObjectSetIterator lastFloatIterator =
+          floatingObjectSet.find(lastFloat);
+      ASSERT(lastFloatIterator != end);
+      ++lastFloatIterator;
+      it = lastFloatIterator;
+    }
+    for (; it != end; ++it)
+      appendFloatingObjectToLastLine(*it);
+    lastFloat = !floatingObjectSet.isEmpty() ? floatingObjectSet.last() : 0;
+  }
+  size_t floatCount = floats.size();
+  // Floats that did not have layout did not repaint when we laid them out. They
+  // would have
+  // painted by now if they had moved, but if they stayed at (0, 0), they still
+  // need to be
+  // painted.
+  for (size_t i = 0; i < floatCount; ++i) {
+    if (!floats[i].everHadLayout) {
+      RenderBox* f = floats[i].object;
+      if (!f->x() && !f->y() && f->checkForRepaintDuringLayout())
+        f->repaint();
+    }
+  }
+}
+
 void RenderBlock::layoutInlineChildren(bool relayoutChildren,
                                        int& repaintLogicalTop,
                                        int& repaintLogicalBottom) {
-  bool useRepaintBounds = false;
-
   m_overflow.clear();
 
   setLogicalHeight(borderBefore() + paddingBefore());
@@ -988,410 +1399,8 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
       o = bidiNext(this, o, 0, false, &endOfInline);
     }
 
-    // We want to skip ahead to the first dirty line
-    InlineBidiResolver resolver;
-    unsigned floatIndex;
-    LineInfo lineInfo;
-    RootInlineBox* startLine = determineStartPosition(
-        lineInfo, fullLayout, resolver, floats, floatIndex, useRepaintBounds,
-        repaintLogicalTop, repaintLogicalBottom);
-
-    if (fullLayout && hasInlineChild && !selfNeedsLayout()) {
-      setNeedsLayout(true, false);  // Mark ourselves as needing a full layout.
-                                    // This way we'll repaint like
-                                    // we're supposed to.
-      RenderView* v = view();
-      if (v && !v->doingFullRepaint() && hasLayer()) {
-        // Because we waited until we were already inside layout to discover
-        // that the block really needed a full layout, we missed our chance to
-        // repaint the layer
-        // before layout started.  Luckily the layer has cached the repaint rect
-        // for its original
-        // position and size, and so we can use that to make a repaint happen
-        // now.
-        repaintUsingContainer(containerForRepaint(), layer()->repaintRect());
-      }
-    }
-
-    FloatingObject* lastFloat =
-        (m_floatingObjects && !m_floatingObjects->set().isEmpty())
-            ? m_floatingObjects->set().last()
-            : 0;
-
-    LineMidpointState& lineMidpointState = resolver.midpointState();
-
-    // We also find the first clean line and extract these lines.  We will add
-    // them back
-    // if we determine that we're able to synchronize after handling all our
-    // dirty lines.
-    InlineIterator cleanLineStart;
-    BidiStatus cleanLineBidiStatus;
-    int endLineLogicalTop = 0;
-    RootInlineBox* endLine =
-        (fullLayout || !startLine)
-            ? 0
-            : determineEndPosition(startLine, floats, floatIndex,
-                                   cleanLineStart, cleanLineBidiStatus,
-                                   endLineLogicalTop);
-
-    if (startLine) {
-      if (!useRepaintBounds) {
-        useRepaintBounds = true;
-        repaintLogicalTop = logicalHeight();
-        repaintLogicalBottom = logicalHeight();
-      }
-      RenderArena* arena = renderArena();
-      RootInlineBox* box = startLine;
-      while (box) {
-        repaintLogicalTop =
-            min(repaintLogicalTop, box->logicalTopVisualOverflow());
-        repaintLogicalBottom =
-            max(repaintLogicalBottom, box->logicalBottomVisualOverflow());
-        RootInlineBox* next = box->nextRootBox();
-        box->deleteLine(arena);
-        box = next;
-      }
-    }
-
-    InlineIterator end = resolver.position();
-
-    if (!fullLayout && lastRootBox() && lastRootBox()->endsWithBreak()) {
-      // If the last line before the start line ends with a line break that
-      // clear floats,
-      // adjust the height accordingly.
-      // A line break can be either the first or the last object on a line,
-      // depending on its direction.
-      if (InlineBox* lastLeafChild = lastRootBox()->lastLeafChild()) {
-        RenderObject* lastObject = lastLeafChild->renderer();
-        if (!lastObject->isBR())
-          lastObject = lastRootBox()->firstLeafChild()->renderer();
-        if (lastObject->isBR()) {
-          EClear clear = lastObject->style()->clear();
-          if (clear != CNONE)
-            newLine(clear);
-        }
-      }
-    }
-
-    bool endLineMatched = false;
-    bool checkForEndLineMatch = endLine;
-    bool checkForFloatsFromLastLine = false;
-
-    bool paginated =
-        view()->layoutState() && view()->layoutState()->isPaginated();
-
-    LineBreakIteratorInfo lineBreakIteratorInfo;
-    VerticalPositionCache verticalPositionCache;
-
-    while (!end.atEnd()) {
-      // FIXME: Is this check necessary before the first iteration or can it be
-      // moved to the end?
-      if (checkForEndLineMatch &&
-          (endLineMatched = matchedEndLine(
-               resolver, cleanLineStart, cleanLineBidiStatus, endLine,
-               endLineLogicalTop, repaintLogicalBottom, repaintLogicalTop)))
-        break;
-
-      lineMidpointState.reset();
-
-      lineInfo.setEmpty(true);
-
-      EClear clear = CNONE;
-      bool hyphenated;
-      Vector<RenderBox*> positionedObjects;
-
-      InlineIterator oldEnd = end;
-      FloatingObject* lastFloatFromPreviousLine =
-          (m_floatingObjects && !m_floatingObjects->set().isEmpty())
-              ? m_floatingObjects->set().last()
-              : 0;
-      end = findNextLineBreak(resolver, lineInfo, lineBreakIteratorInfo,
-                              hyphenated, &clear, lastFloatFromPreviousLine,
-                              positionedObjects);
-      if (resolver.position().atEnd()) {
-        // FIXME: We shouldn't be creating any runs in findNextLineBreak to
-        // begin with!
-        // Once BidiRunList is separated from BidiResolver this will not be
-        // needed.
-        resolver.runs().deleteRuns();
-        resolver.markCurrentRunEmpty();  // FIXME: This can probably be replaced
-                                         // by an ASSERT (or just removed).
-        checkForFloatsFromLastLine = true;
-        break;
-      }
-      ASSERT(end != resolver.position());
-
-      if (lineInfo.isEmpty()) {
-        if (lastRootBox())
-          lastRootBox()->setLineBreakInfo(end.m_obj, end.m_pos,
-                                          resolver.status());
-      } else {
-        VisualDirectionOverride override =
-            (style()->visuallyOrdered()
-                 ? (style()->direction() == LTR ? VisualLeftToRightOverride
-                                                : VisualRightToLeftOverride)
-                 : NoVisualOverride);
-        // FIXME: This ownership is reversed. We should own the BidiRunList and
-        // pass it to createBidiRunsForLine.
-        BidiRunList<BidiRun>& bidiRuns = resolver.runs();
-        resolver.createBidiRunsForLine(end, override,
-                                       lineInfo.previousLineBrokeCleanly());
-        ASSERT(resolver.position() == end);
-
-        BidiRun* trailingSpaceRun =
-            !lineInfo.previousLineBrokeCleanly()
-                ? handleTrailingSpaces(bidiRuns, resolver.context())
-                : 0;
-
-        // Now that the runs have been ordered, we create the line boxes.
-        // At the same time we figure out where border/padding/margin should be
-        // applied for
-        // inline flow boxes.
-
-        RootInlineBox* lineBox = 0;
-        int oldLogicalHeight = logicalHeight();
-        if (bidiRuns.runCount()) {
-          if (hyphenated)
-            bidiRuns.logicallyLastRun()->m_hasHyphen = true;
-          lineInfo.setLastLine(!end.m_obj);
-          lineBox = constructLine(bidiRuns, lineInfo);
-          if (lineBox) {
-            lineBox->setEndsWithBreak(lineInfo.previousLineBrokeCleanly());
-
-#if ENABLE(SVG)
-            bool isSVGRootInlineBox = lineBox->isSVGRootInlineBox();
-#else
-            bool isSVGRootInlineBox = false;
-#endif
-
-            GlyphOverflowAndFallbackFontsMap textBoxDataMap;
-
-            // Now we position all of our text runs horizontally.
-            if (!isSVGRootInlineBox)
-              computeInlineDirectionPositionsForLine(
-                  lineBox, lineInfo, bidiRuns.firstRun(), trailingSpaceRun,
-                  end.atEnd(), textBoxDataMap, verticalPositionCache);
-
-            // Now position our text runs vertically.
-            computeBlockDirectionPositionsForLine(lineBox, bidiRuns.firstRun(),
-                                                  textBoxDataMap,
-                                                  verticalPositionCache);
-
-#if ENABLE(SVG)
-            // SVG text layout code computes vertical & horizontal positions on
-            // its own.
-            // Note that we still need to execute
-            // computeVerticalPositionsForLine() as
-            // it calls InlineTextBox::positionLineBox(), which tracks whether
-            // the box
-            // contains reversed text or not. If we wouldn't do that editing and
-            // thus
-            // text selection in RTL boxes would not work as expected.
-            if (isSVGRootInlineBox) {
-              ASSERT(isSVGText());
-              static_cast<SVGRootInlineBox*>(lineBox)
-                  ->computePerCharacterLayoutInformation();
-            }
-#endif
-
-            // Compute our overflow now.
-            lineBox->computeOverflow(lineBox->lineTop(), lineBox->lineBottom(),
-                                     textBoxDataMap);
-
-#if PLATFORM(MAC)
-            // Highlight acts as an overflow inflation.
-            if (style()->highlight() != nullAtom)
-              lineBox->addHighlightOverflow();
-#endif
-          }
-        }
-
-        bidiRuns.deleteRuns();
-        resolver.markCurrentRunEmpty();  // FIXME: This can probably be replaced
-                                         // by an ASSERT (or just removed).
-
-        if (lineBox) {
-          lineBox->setLineBreakInfo(end.m_obj, end.m_pos, resolver.status());
-          if (useRepaintBounds) {
-            repaintLogicalTop =
-                min(repaintLogicalTop, lineBox->logicalTopVisualOverflow());
-            repaintLogicalBottom = max(repaintLogicalBottom,
-                                       lineBox->logicalBottomVisualOverflow());
-          }
-
-          if (paginated) {
-            int adjustment = 0;
-            adjustLinePositionForPagination(lineBox, adjustment);
-            if (adjustment) {
-              int oldLineWidth = availableLogicalWidthForLine(
-                  oldLogicalHeight, lineInfo.isFirstLine());
-              lineBox->adjustBlockDirectionPosition(adjustment);
-              if (useRepaintBounds)  // This can only be a positive adjustment,
-                                     // so no need to update repaintTop.
-                repaintLogicalBottom =
-                    max(repaintLogicalBottom,
-                        lineBox->logicalBottomVisualOverflow());
-
-              if (availableLogicalWidthForLine(oldLogicalHeight + adjustment,
-                                               lineInfo.isFirstLine()) !=
-                  oldLineWidth) {
-                // We have to delete this line, remove all floats that got
-                // added, and let line layout re-run.
-                lineBox->deleteLine(renderArena());
-                removeFloatingObjectsBelow(lastFloatFromPreviousLine,
-                                           oldLogicalHeight);
-                setLogicalHeight(oldLogicalHeight + adjustment);
-                resolver.setPosition(oldEnd);
-                end = oldEnd;
-                continue;
-              }
-
-              setLogicalHeight(lineBox->blockLogicalHeight());
-            }
-          }
-        }
-
-        for (size_t i = 0; i < positionedObjects.size(); ++i)
-          setStaticPositions(this, positionedObjects[i]);
-
-        lineInfo.setFirstLine(false);
-        newLine(clear);
-      }
-
-      if (m_floatingObjects && lastRootBox()) {
-        FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
-        FloatingObjectSetIterator it = floatingObjectSet.begin();
-        FloatingObjectSetIterator end = floatingObjectSet.end();
-        if (lastFloat) {
-          FloatingObjectSetIterator lastFloatIterator =
-              floatingObjectSet.find(lastFloat);
-          ASSERT(lastFloatIterator != end);
-          ++lastFloatIterator;
-          it = lastFloatIterator;
-        }
-        for (; it != end; ++it) {
-          FloatingObject* f = *it;
-          appendFloatingObjectToLastLine(f);
-          ASSERT(f->m_renderer == floats[floatIndex].object);
-          // If a float's geometry has changed, give up on syncing with clean
-          // lines.
-          if (floats[floatIndex].rect != f->frameRect())
-            checkForEndLineMatch = false;
-          floatIndex++;
-        }
-        lastFloat = !floatingObjectSet.isEmpty() ? floatingObjectSet.last() : 0;
-      }
-
-      lineMidpointState.reset();
-      resolver.setPosition(end);
-    }
-
-    if (endLine) {
-      if (endLineMatched) {
-        // Attach all the remaining lines, and then adjust their y-positions as
-        // needed.
-        int delta = logicalHeight() - endLineLogicalTop;
-        for (RootInlineBox* line = endLine; line; line = line->nextRootBox()) {
-          line->attachLine();
-          if (paginated) {
-            delta -= line->paginationStrut();
-            adjustLinePositionForPagination(line, delta);
-          }
-          if (delta) {
-            repaintLogicalTop =
-                min(repaintLogicalTop,
-                    line->logicalTopVisualOverflow() + min(delta, 0));
-            repaintLogicalBottom =
-                max(repaintLogicalBottom,
-                    line->logicalBottomVisualOverflow() + max(delta, 0));
-            line->adjustBlockDirectionPosition(delta);
-          }
-          if (Vector<RenderBox*>* cleanLineFloats = line->floatsPtr()) {
-            Vector<RenderBox*>::iterator end = cleanLineFloats->end();
-            for (Vector<RenderBox*>::iterator f = cleanLineFloats->begin();
-                 f != end; ++f) {
-              insertFloatingObject(*f);
-              setLogicalHeight(logicalTopForChild(*f) -
-                               marginBeforeForChild(*f) + delta);
-              positionNewFloats();
-            }
-          }
-        }
-        setLogicalHeight(lastRootBox()->blockLogicalHeight());
-      } else {
-        // Delete all the remaining lines.
-        RootInlineBox* line = endLine;
-        RenderArena* arena = renderArena();
-        while (line) {
-          repaintLogicalTop =
-              min(repaintLogicalTop, line->logicalTopVisualOverflow());
-          repaintLogicalBottom =
-              max(repaintLogicalBottom, line->logicalBottomVisualOverflow());
-          RootInlineBox* next = line->nextRootBox();
-          line->deleteLine(arena);
-          line = next;
-        }
-      }
-    }
-    if (m_floatingObjects &&
-        (checkForFloatsFromLastLine || positionNewFloats()) && lastRootBox()) {
-      // In case we have a float on the last line, it might not be positioned up
-      // to now.
-      // This has to be done before adding in the bottom border/padding, or the
-      // float will
-      // include the padding incorrectly. -dwh
-      if (checkForFloatsFromLastLine) {
-        int bottomVisualOverflow = lastRootBox()->logicalBottomVisualOverflow();
-        int bottomLayoutOverflow = lastRootBox()->logicalBottomLayoutOverflow();
-        TrailingFloatsRootInlineBox* trailingFloatsLineBox =
-            new (renderArena()) TrailingFloatsRootInlineBox(this);
-        m_lineBoxes.appendLineBox(trailingFloatsLineBox);
-        trailingFloatsLineBox->setConstructed();
-        GlyphOverflowAndFallbackFontsMap textBoxDataMap;
-        VerticalPositionCache verticalPositionCache;
-        trailingFloatsLineBox->alignBoxesInBlockDirection(
-            logicalHeight(), textBoxDataMap, verticalPositionCache);
-        int blockLogicalHeight = logicalHeight();
-        IntRect logicalLayoutOverflow(
-            0, blockLogicalHeight, 1,
-            bottomLayoutOverflow - blockLogicalHeight);
-        IntRect logicalVisualOverflow(
-            0, blockLogicalHeight, 1,
-            bottomVisualOverflow - blockLogicalHeight);
-        trailingFloatsLineBox->setOverflowFromLogicalRects(
-            logicalLayoutOverflow, logicalVisualOverflow,
-            trailingFloatsLineBox->lineTop(),
-            trailingFloatsLineBox->lineBottom());
-        trailingFloatsLineBox->setBlockLogicalHeight(logicalHeight());
-      }
-
-      FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
-      FloatingObjectSetIterator it = floatingObjectSet.begin();
-      FloatingObjectSetIterator end = floatingObjectSet.end();
-      if (lastFloat) {
-        FloatingObjectSetIterator lastFloatIterator =
-            floatingObjectSet.find(lastFloat);
-        ASSERT(lastFloatIterator != end);
-        ++lastFloatIterator;
-        it = lastFloatIterator;
-      }
-      for (; it != end; ++it)
-        appendFloatingObjectToLastLine(*it);
-      lastFloat = !floatingObjectSet.isEmpty() ? floatingObjectSet.last() : 0;
-    }
-    size_t floatCount = floats.size();
-    // Floats that did not have layout did not repaint when we laid them out.
-    // They would have
-    // painted by now if they had moved, but if they stayed at (0, 0), they
-    // still need to be
-    // painted.
-    for (size_t i = 0; i < floatCount; ++i) {
-      if (!floats[i].everHadLayout) {
-        RenderBox* f = floats[i].object;
-        if (!f->x() && !f->y() && f->checkForRepaintDuringLayout())
-          f->repaint();
-      }
-    }
+    layoutRunsAndFloats(fullLayout, hasInlineChild, floats, repaintLogicalTop,
+                        repaintLogicalBottom);
   }
 
   // Expand the last line to accommodate Ruby and emphasis marks.
