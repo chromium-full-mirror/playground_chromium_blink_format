@@ -1021,28 +1021,27 @@ void SpeculativeJIT::checkArgumentTypes() {
   for (int i = 0; i < m_jit.codeBlock()->m_numParameters; ++i) {
     VirtualRegister virtualRegister =
         (VirtualRegister)(m_jit.codeBlock()->thisRegister() + i);
-    if (m_jit.graph().getPrediction(virtualRegister) == PredictInt32)
-      switch (m_jit.graph().getPrediction(virtualRegister)) {
-        case PredictInt32:
-          speculationCheck(m_jit.branchPtr(
-              MacroAssembler::Below, JITCompiler::addressFor(virtualRegister),
-              GPRInfo::tagTypeNumberRegister));
-          break;
+    switch (m_jit.graph().getPrediction(virtualRegister)) {
+      case PredictInt32:
+        speculationCheck(m_jit.branchPtr(
+            MacroAssembler::Below, JITCompiler::addressFor(virtualRegister),
+            GPRInfo::tagTypeNumberRegister));
+        break;
 
-        case PredictArray: {
-          GPRTemporary temp(this);
-          m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-          speculationCheck(m_jit.branchTestPtr(
-              MacroAssembler::NonZero, temp.gpr(), GPRInfo::tagMaskRegister));
-          speculationCheck(m_jit.branchPtr(
-              MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
-              MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
-          break;
-        }
-
-        default:
-          break;
+      case PredictArray: {
+        GPRTemporary temp(this);
+        m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
+        speculationCheck(m_jit.branchTestPtr(
+            MacroAssembler::NonZero, temp.gpr(), GPRInfo::tagMaskRegister));
+        speculationCheck(m_jit.branchPtr(
+            MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
+            MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
+        break;
       }
+
+      default:
+        break;
+    }
   }
 }
 
