@@ -98,7 +98,7 @@ PassOwnPtr<ConvolutionShader> ConvolutionShader::create(
   unsigned program =
       loadProgram(context, vertexShaderSource, fragmentShaderSource);
   if (!program)
-    return 0;
+    return nullptr;
   return new ConvolutionShader(context, program, kernelWidth);
 }
 
