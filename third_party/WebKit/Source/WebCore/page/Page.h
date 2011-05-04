@@ -67,6 +67,8 @@ class HistoryItem;
 class InspectorClient;
 class InspectorController;
 class MediaCanStartListener;
+class MediaStreamClient;
+class MediaStreamController;
 class Node;
 class PageGroup;
 class PluginData;
@@ -120,6 +122,7 @@ class Page {
     DeviceOrientationClient* deviceOrientationClient;
     RefPtr<BackForwardList> backForwardClient;
     SpeechInputClient* speechInputClient;
+    MediaStreamClient* mediaStreamClient;
   };
 
   Page(const PageClients&);
@@ -205,6 +208,11 @@ class Page {
   }
   DeviceOrientationController* deviceOrientationController() const {
     return m_deviceOrientationController.get();
+  }
+#endif
+#if ENABLE(MEDIA_STREAM)
+  MediaStreamController* mediaStreamController() const {
+    return m_mediaStreamController.get();
   }
 #endif
 #if ENABLE(INPUT_SPEECH)
@@ -390,6 +398,9 @@ class Page {
 #if ENABLE(DEVICE_ORIENTATION)
   OwnPtr<DeviceMotionController> m_deviceMotionController;
   OwnPtr<DeviceOrientationController> m_deviceOrientationController;
+#endif
+#if ENABLE(MEDIA_STREAM)
+  OwnPtr<MediaStreamController> m_mediaStreamController;
 #endif
 #if ENABLE(INPUT_SPEECH)
   SpeechInputClient* m_speechInputClient;
