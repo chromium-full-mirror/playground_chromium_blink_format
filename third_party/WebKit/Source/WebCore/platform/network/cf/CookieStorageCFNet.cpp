@@ -24,6 +24,8 @@
  */
 
 #include "config.h"
+#include "CookieStorage.h"
+
 #include "CookieStorageCFNet.h"
 
 #if USE(CFNETWORK)
@@ -40,54 +42,63 @@
 #include "PlatformStrategies.h"
 #endif
 
+#endif
+
+#if USE(CFNETWORK) || (USE(CFURLSTORAGESESSIONS) && PLATFORM(MAC))
+#include <wtf/StdLibExtras.h>
+#endif
+
 namespace WebCore {
 
-static RetainPtr<CFHTTPCookieStorageRef>& privateCookieStorage() {
+#if USE(CFNETWORK) || (USE(CFURLSTORAGESESSIONS) && PLATFORM(MAC))
+
+RetainPtr<CFHTTPCookieStorageRef>& privateBrowsingCookieStorage() {
   DEFINE_STATIC_LOCAL(RetainPtr<CFHTTPCookieStorageRef>, cookieStorage, ());
   return cookieStorage;
 }
 
+#endif
+
+#if USE(CFNETWORK)
+
 CFHTTPCookieStorageRef currentCookieStorage() {
   ASSERT(isMainThread());
 
-  if (CFHTTPCookieStorageRef cookieStorage = privateCookieStorage().get())
+  if (CFHTTPCookieStorageRef cookieStorage =
+          privateBrowsingCookieStorage().get())
     return cookieStorage;
   return wkGetDefaultHTTPCookieStorage();
-}
-
-CFHTTPCookieStorageRef privateBrowsingCookieStorage() {
-  return privateCookieStorage().get();
 }
 
 void setCurrentCookieStorage(CFHTTPCookieStorageRef cookieStorage) {
   ASSERT(isMainThread());
 
-  privateCookieStorage().adoptCF(cookieStorage);
+  privateBrowsingCookieStorage().adoptCF(cookieStorage);
 }
 
 void setCookieStoragePrivateBrowsingEnabled(bool enabled) {
   ASSERT(isMainThread());
 
   if (!enabled) {
-    privateCookieStorage() = nullptr;
+    privateBrowsingCookieStorage() = nullptr;
     return;
   }
 
 #if USE(CFURLSTORAGESESSIONS)
   if (CFURLStorageSessionRef privateStorageSession =
           ResourceHandle::privateBrowsingStorageSession())
-    privateCookieStorage().adoptCF(
+    privateBrowsingCookieStorage().adoptCF(
         wkCopyHTTPCookieStorage(privateStorageSession));
   else
 #endif
-    privateCookieStorage().adoptCF(wkCreateInMemoryHTTPCookieStorage());
+    privateBrowsingCookieStorage().adoptCF(wkCreateInMemoryHTTPCookieStorage());
 }
 
 CFHTTPCookieStorageRef defaultCookieStorage() {
   return wkGetDefaultHTTPCookieStorage();
 }
 
-static void notifyCookiesChangedOnMainThread(void* context) {
+static void notifyCookiesChangedOnMainThread(void*) {
   ASSERT(isMainThread());
 
 #if USE(PLATFORM_STRATEGIES)
@@ -95,8 +106,7 @@ static void notifyCookiesChangedOnMainThread(void* context) {
 #endif
 }
 
-static void notifyCookiesChanged(CFHTTPCookieStorageRef inStorage,
-                                 void* context) {
+static void notifyCookiesChanged(CFHTTPCookieStorageRef, void*) {
   callOnMainThread(notifyCookiesChangedOnMainThread, 0);
 }
 
@@ -140,6 +150,6 @@ void stopObservingCookieChanges() {
                                            kCFRunLoopCommonModes);
 }
 
-}  // namespace WebCore
-
 #endif  // USE(CFNETWORK)
+
+}  // namespace WebCore

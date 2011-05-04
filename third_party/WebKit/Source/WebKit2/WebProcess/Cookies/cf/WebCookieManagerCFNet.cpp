@@ -38,7 +38,7 @@ void WebCookieManager::platformSetHTTPCookieAcceptPolicy(
                                            policy);
 
   CFHTTPCookieStorageRef privateBrowsingCookieStorage =
-      WebCore::privateBrowsingCookieStorage();
+      WebCore::privateBrowsingCookieStorage().get();
   if (!privateBrowsingCookieStorage)
     return;
   CFHTTPCookieStorageSetCookieAcceptPolicy(privateBrowsingCookieStorage,
