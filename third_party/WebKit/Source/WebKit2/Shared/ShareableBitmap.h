@@ -127,6 +127,7 @@ class ShareableBitmap : public RefCounted<ShareableBitmap> {
   }
 
 #if USE(CG)
+  RetainPtr<CGImageRef> createCGImage(CGDataProviderRef) const;
   static void releaseBitmapContextData(void* typelessBitmap,
                                        void* typelessData);
   static void releaseDataProviderData(void* typelessBitmap,
