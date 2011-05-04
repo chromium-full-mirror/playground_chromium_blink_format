@@ -2387,17 +2387,20 @@ class FakeReply : public QNetworkReply {
       setHeader(QNetworkRequest::LocationHeader, QString("qrc:/test2.html"));
       setAttribute(QNetworkRequest::RedirectionTargetAttribute,
                    QUrl("qrc:/test2.html"));
+      QTimer::singleShot(0, this, SLOT(continueRedirect()));
     }
 #ifndef QT_NO_OPENSSL
-    else if (request.url() == QUrl("qrc:/fake-ssl-error.html"))
-      setError(QNetworkReply::SslHandshakeFailedError,
-               tr("Fake error !"));  // force a ssl error
+    else if (request.url() == QUrl("qrc:/fake-ssl-error.html")) {
+      setError(QNetworkReply::SslHandshakeFailedError, tr("Fake error!"));
+      QTimer::singleShot(0, this, SLOT(continueError()));
+    }
 #endif
-    else if (request.url().host() == QLatin1String("abcdef.abcdef"))
+    else if (request.url().host() == QLatin1String("abcdef.abcdef")) {
       setError(QNetworkReply::HostNotFoundError, tr("Invalid URL"));
+      QTimer::singleShot(0, this, SLOT(continueError()));
+    }
 
     open(QIODevice::ReadOnly);
-    QTimer::singleShot(0, this, SLOT(timeout()));
   }
   ~FakeReply() { close(); }
   virtual void abort() {}
@@ -2407,17 +2410,13 @@ class FakeReply : public QNetworkReply {
   qint64 readData(char*, qint64) { return 0; }
 
  private slots:
-  void timeout() {
-    if (request().url() == QUrl("qrc://test1.html"))
-      emit error(this->error());
-    else if (request().url() == QUrl("http://abcdef.abcdef/"))
-      emit metaDataChanged();
-#ifndef QT_NO_OPENSSL
-    else if (request().url() == QUrl("qrc:/fake-ssl-error.html"))
-      return;
-#endif
+  void continueRedirect() {
+    emit metaDataChanged();
+    emit finished();
+  }
 
-    emit readyRead();
+  void continueError() {
+    emit error(this->error());
     emit finished();
   }
 };
