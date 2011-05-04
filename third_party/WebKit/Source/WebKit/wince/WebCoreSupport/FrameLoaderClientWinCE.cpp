@@ -380,7 +380,7 @@ void FrameLoaderClientWinCE::dispatchDidReceiveTitle(
   notImplemented();
 }
 
-void FrameLoaderClientWinCE::dispatchDidChangeIcons() {
+void FrameLoaderClientWinCE::dispatchDidChangeIcons(WebCore::IconType) {
   notImplemented();
 }
 

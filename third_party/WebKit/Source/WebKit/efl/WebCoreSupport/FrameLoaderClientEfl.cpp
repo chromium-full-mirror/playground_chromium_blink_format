@@ -585,7 +585,7 @@ void FrameLoaderClientEfl::dispatchDidReceiveTitle(
   ewk_view_title_set(m_view, cs.data());
 }
 
-void FrameLoaderClientEfl::dispatchDidChangeIcons() {
+void FrameLoaderClientEfl::dispatchDidChangeIcons(WebCore::IconType) {
   notImplemented();
 }
 

@@ -1012,7 +1012,7 @@ void FrameLoaderClient::dispatchDidReceiveTitle(
   }
 }
 
-void FrameLoaderClient::dispatchDidChangeIcons() {
+void FrameLoaderClient::dispatchDidChangeIcons(WebCore::IconType) {
   notImplemented();
 }
 

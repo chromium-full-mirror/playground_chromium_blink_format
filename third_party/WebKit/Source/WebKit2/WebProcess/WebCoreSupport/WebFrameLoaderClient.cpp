@@ -476,7 +476,7 @@ void WebFrameLoaderClient::dispatchDidReceiveTitle(
       InjectedBundleUserMessageEncoder(userData.get())));
 }
 
-void WebFrameLoaderClient::dispatchDidChangeIcons() {
+void WebFrameLoaderClient::dispatchDidChangeIcons(WebCore::IconType) {
   notImplemented();
 }
 

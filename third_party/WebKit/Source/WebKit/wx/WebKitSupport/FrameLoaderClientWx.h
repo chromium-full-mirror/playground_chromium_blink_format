@@ -111,7 +111,7 @@ class FrameLoaderClientWx : public FrameLoaderClient {
   virtual void dispatchDidFinishLoad();
   virtual void dispatchDidFirstLayout();
   virtual void dispatchDidFirstVisuallyNonEmptyLayout();
-  virtual void dispatchDidChangeIcons();
+  virtual void dispatchDidChangeIcons(WebCore::IconType);
 
   virtual void dispatchShow();
   virtual void cancelPolicyCheck();

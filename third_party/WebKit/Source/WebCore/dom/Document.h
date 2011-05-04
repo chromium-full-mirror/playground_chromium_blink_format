@@ -35,6 +35,7 @@
 #include "Color.h"
 #include "DOMTimeStamp.h"
 #include "DocumentTiming.h"
+#include "IconURL.h"
 #include "QualifiedName.h"
 #include "ScriptExecutionContext.h"
 #include "StringWithDirection.h"
@@ -1047,8 +1048,9 @@ class Document : public TreeScope, public ScriptExecutionContext {
     m_hasNodesWithPlaceholderStyle = true;
   }
 
-  const String& iconURL() const { return m_iconURL; }
-  void setIconURL(const String& iconURL, const String& type);
+  IconURL iconURL(IconType) const;
+  void setIconURL(const String&, const String&, IconType);
+  void setIconURL(const IconURL&);
 
   void setUseSecureKeyboardEntryWhenActive(bool);
   bool useSecureKeyboardEntryWhenActive() const;
@@ -1518,7 +1520,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   bool m_createRenderers;
   bool m_inPageCache;
-  String m_iconURL;
+  IconURL m_iconURLs[ICON_COUNT];
 
   HashSet<Element*> m_documentActivationCallbackElements;
   HashSet<Element*> m_mediaVolumeCallbackElements;

@@ -31,6 +31,7 @@
 #define FrameLoaderClient_h
 
 #include "FrameLoaderTypes.h"
+#include "IconURL.h"
 #include "ScrollTypes.h"
 #include <wtf/Forward.h>
 #include <wtf/Vector.h>
@@ -172,7 +173,7 @@ class FrameLoaderClient {
   virtual void dispatchDidReceiveIcon() = 0;
   virtual void dispatchDidStartProvisionalLoad() = 0;
   virtual void dispatchDidReceiveTitle(const StringWithDirection&) = 0;
-  virtual void dispatchDidChangeIcons() = 0;
+  virtual void dispatchDidChangeIcons(IconType) = 0;
   virtual void dispatchDidCommitLoad() = 0;
   virtual void dispatchDidFailProvisionalLoad(const ResourceError&) = 0;
   virtual void dispatchDidFailLoad(const ResourceError&) = 0;
