@@ -26,6 +26,7 @@
 #include "config.h"
 #include "WebPageProxy.h"
 
+#include "NativeWebWheelEvent.h"
 #include "PageClient.h"
 #include "WebPopupMenuProxyWin.h"
 
@@ -81,6 +82,12 @@ void WebPageProxy::scheduleChildWindowGeometryUpdate(
   m_pageClient->scheduleChildWindowGeometryUpdate(
       reinterpret_cast<HWND>(window), rectInParentClientCoordinates,
       clipRectInChildClientCoordinates);
+}
+
+void WebPageProxy::wheelEventNotHandled(NativeWebWheelEvent& event) const {
+  const MSG* msg = event.nativeEvent();
+  ::PostMessage(::GetParent(nativeWindow()), msg->message, msg->wParam,
+                msg->lParam);
 }
 
 }  // namespace WebKit
