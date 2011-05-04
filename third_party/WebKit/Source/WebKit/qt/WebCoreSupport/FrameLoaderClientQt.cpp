@@ -44,6 +44,7 @@
 #include "HTMLFormElement.h"
 #include "HTMLPlugInElement.h"
 #include "HTTPParsers.h"
+#include "HTTPStatusCodes.h"
 #include "HistoryItem.h"
 #include "HitTestResult.h"
 #if ENABLE(ICONDATABASE)
@@ -1198,6 +1199,16 @@ void FrameLoaderClientQt::dispatchDecidePolicyForResponse(
     const WebCore::ResourceResponse& response,
     const WebCore::ResourceRequest&) {
   // We need to call directly here.
+  switch (response.httpStatusCode()) {
+    case HTTPResetContent:
+    // FIXME: a 205 response requires that the requester reset the document
+    // view.
+    // Fallthrough
+    case HTTPNoContent:
+      callPolicyFunction(function, PolicyIgnore);
+      return;
+  }
+
   if (WebCore::contentDispositionType(response.httpHeaderField(
           "Content-Disposition")) == WebCore::ContentDispositionAttachment)
     callPolicyFunction(function, PolicyDownload);
