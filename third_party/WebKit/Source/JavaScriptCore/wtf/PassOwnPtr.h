@@ -117,19 +117,23 @@ class PassOwnPtr {
   // double-destruction), so these equality operators should never be needed.
   template <typename U>
   bool operator==(const PassOwnPtr<U>&) {
-    COMPILE_ASSERT(sizeof(U) && false, OwnPtrs_should_never_be_equal);
+    COMPILE_ASSERT(!sizeof(U*), OwnPtrs_should_never_be_equal);
+    return false;
   }
   template <typename U>
   bool operator!=(const PassOwnPtr<U>&) {
-    COMPILE_ASSERT(sizeof(U) && false, OwnPtrs_should_never_be_equal);
+    COMPILE_ASSERT(!sizeof(U*), OwnPtrs_should_never_be_equal);
+    return false;
   }
   template <typename U>
   bool operator==(const OwnPtr<U>&) {
-    COMPILE_ASSERT(sizeof(U) && false, OwnPtrs_should_never_be_equal);
+    COMPILE_ASSERT(!sizeof(U*), OwnPtrs_should_never_be_equal);
+    return false;
   }
   template <typename U>
   bool operator!=(const OwnPtr<U>&) {
-    COMPILE_ASSERT(sizeof(U) && false, OwnPtrs_should_never_be_equal);
+    COMPILE_ASSERT(!sizeof(U*), OwnPtrs_should_never_be_equal);
+    return false;
   }
 
   mutable PtrType m_ptr;
