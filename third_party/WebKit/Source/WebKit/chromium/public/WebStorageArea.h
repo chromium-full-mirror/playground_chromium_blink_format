@@ -48,7 +48,7 @@ class WebStorageArea {
  public:
   virtual ~WebStorageArea() {}
 
-  enum Result { ResultOK = 0, ResultBlockedByQuota, ResultBlockedByPolicy };
+  enum Result { ResultOK = 0, ResultBlockedByQuota };
 
   // The number of key/value pairs in the storage area.
   virtual unsigned length() = 0;

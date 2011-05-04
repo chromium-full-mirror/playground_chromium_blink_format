@@ -66,9 +66,6 @@ bool DatabaseObserver::canEstablishDatabase(
     if (webView->permissionClient())
       return webView->permissionClient()->allowDatabase(
           webFrame, name, displayName, estimatedSize);
-    // FIXME(jam): remove this.
-    return webFrame->client()->allowDatabase(webFrame, name, displayName,
-                                             estimatedSize);
   } else {
     WorkerContext* workerContext =
         static_cast<WorkerContext*>(scriptExecutionContext);
