@@ -43,3 +43,10 @@ CGImageRef WKIconDatabaseTryGetCGImageForURL(WKIconDatabaseRef iconDatabaseRef,
                    static_cast<int>(size.width), static_cast<int>(size.height)))
              : 0;
 }
+
+CFArrayRef WKIconDatabaseTryCopyCGImageArrayForURL(
+    WKIconDatabaseRef iconDatabaseRef,
+    WKURLRef urlRef) {
+  Image* image = toImpl(iconDatabaseRef)->imageForPageURL(toWTFString(urlRef));
+  return image ? image->getCGImageArray().leakRef() : 0;
+}
