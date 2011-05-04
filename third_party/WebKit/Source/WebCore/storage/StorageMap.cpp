@@ -177,7 +177,8 @@ void StorageMap::importItem(const String& key, const String& value) {
   // to cross a thread boundary
   pair<HashMap<String, String>::iterator, bool> result =
       m_map.add(key.threadsafeCopy(), value.threadsafeCopy());
-  ASSERT(result.second);  // True if the key didn't exist previously.
+  ASSERT_UNUSED(result,
+                result.second);  // True if the key didn't exist previously.
 
   ASSERT(m_currentLength + key.length() >= m_currentLength);
   m_currentLength += key.length();

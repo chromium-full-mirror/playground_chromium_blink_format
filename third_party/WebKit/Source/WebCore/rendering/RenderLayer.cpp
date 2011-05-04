@@ -1212,7 +1212,7 @@ void RenderLayer::convertToLayerCoords(const RenderLayer* ancestorLayer,
 
       if (isFixedPositionedContainer(currLayer)) {
         fixedPositionContainerLayer = currLayer;
-        ASSERT(foundAncestor);
+        ASSERT_UNUSED(foundAncestor, foundAncestor);
         break;
       }
     }
