@@ -934,15 +934,8 @@ inline BidiRun* RenderBlock::handleTrailingSpaces(
 
 void RenderBlock::appendFloatingObjectToLastLine(
     FloatingObject* floatingObject) {
-  // Ensure that the float touches the line.
-  if (RootInlineBox* previousLine = lastRootBox()->prevRootBox()) {
-    if (logicalBottomForFloat(floatingObject) <
-        previousLine->blockLogicalHeight())
-      setLogicalHeightForFloat(floatingObject,
-                               previousLine->blockLogicalHeight() -
-                                   logicalTopForFloat(floatingObject));
-  }
-
+  ASSERT(!floatingObject->m_originatingLine);
+  floatingObject->m_originatingLine = lastRootBox();
   lastRootBox()->appendFloat(floatingObject->renderer());
 }
 
@@ -1277,7 +1270,9 @@ void RenderBlock::layoutRunsAndFloats(bool fullLayout,
           Vector<RenderBox*>::iterator end = cleanLineFloats->end();
           for (Vector<RenderBox*>::iterator f = cleanLineFloats->begin();
                f != end; ++f) {
-            insertFloatingObject(*f);
+            FloatingObject* floatingObject = insertFloatingObject(*f);
+            ASSERT(!floatingObject->m_originatingLine);
+            floatingObject->m_originatingLine = line;
             setLogicalHeight(logicalTopForChild(*f) - marginBeforeForChild(*f) +
                              delta);
             positionNewFloats();
@@ -1608,7 +1603,9 @@ RootInlineBox* RenderBlock::determineStartPosition(
         Vector<RenderBox*>::iterator end = cleanLineFloats->end();
         for (Vector<RenderBox*>::iterator f = cleanLineFloats->begin();
              f != end; ++f) {
-          insertFloatingObject(*f);
+          FloatingObject* floatingObject = insertFloatingObject(*f);
+          ASSERT(!floatingObject->m_originatingLine);
+          floatingObject->m_originatingLine = line;
           setLogicalHeight(logicalTopForChild(*f) - marginBeforeForChild(*f));
           positionNewFloats();
           ASSERT(floats[numCleanFloats].object == *f);
