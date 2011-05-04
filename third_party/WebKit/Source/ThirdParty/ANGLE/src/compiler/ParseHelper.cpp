@@ -289,6 +289,8 @@ bool TParseContext::precisionErrorCheck(int line,
         return true;
       }
       break;
+    default:
+      return false;
   }
   return false;
 }

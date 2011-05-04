@@ -73,6 +73,8 @@ class ConstantUnion {
           return true;
 
         break;
+      default:
+        return false;
     }
 
     return false;
