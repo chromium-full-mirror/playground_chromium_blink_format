@@ -99,6 +99,11 @@ WK_EXPORT void WKViewSetFindIndicatorCallback(
 WK_EXPORT WKViewFindIndicatorCallback
 WKViewGetFindIndicatorCallback(WKViewRef view, void** context);
 
+WK_EXPORT void WKViewSetDrawsTransparentBackground(
+    WKViewRef view,
+    bool drawsTransparentBackground);
+WK_EXPORT bool WKViewDrawsTransparentBackground(WKViewRef view);
+
 #ifdef __cplusplus
 }
 #endif
