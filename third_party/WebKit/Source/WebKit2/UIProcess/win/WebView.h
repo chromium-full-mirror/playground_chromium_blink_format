@@ -207,6 +207,8 @@ class WebView : public APIObject,
   HCURSOR cursorToShow() const;
   void updateNativeCursor();
 
+  void updateChildWindowGeometries();
+
   // PageClient
   virtual PassOwnPtr<DrawingAreaProxy> createDrawingAreaProxy();
   virtual void setViewNeedsDisplay(const WebCore::IntRect&);
@@ -265,6 +267,10 @@ class WebView : public APIObject,
                                                         unsigned maxMatchCount);
 
   virtual HWND nativeWindow();
+  virtual void scheduleChildWindowGeometryUpdate(
+      HWND,
+      const WebCore::IntRect& rectInParentClientCoordinates,
+      const WebCore::IntRect& clipRectInChildClientCoordinates);
 
   virtual void setGestureReachedScrollingLimit(bool limitReached) {
     m_gestureReachedScrollingLimit = limitReached;
@@ -325,6 +331,13 @@ class WebView : public APIObject,
   int m_overPanY;
 
   bool m_gestureReachedScrollingLimit;
+
+  struct ChildWindowGeometry {
+    WebCore::IntRect rectInParentClientCoordinates;
+    WebCore::IntRect clipRectInChildClientCoordinates;
+  };
+
+  HashMap<HWND, ChildWindowGeometry> m_childWindowGeometriesToUpdate;
 
 #if ENABLE(FULLSCREEN_API)
   OwnPtr<WebCore::FullScreenController> m_fullScreenController;

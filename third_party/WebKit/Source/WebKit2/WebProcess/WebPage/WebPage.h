@@ -292,6 +292,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   }
 #elif PLATFORM(WIN)
   HWND nativeWindow() const { return m_nativeWindow; }
+  void scheduleChildWindowGeometryUpdate(
+      HWND,
+      const WebCore::IntRect& rectInParentClientCoordinates,
+      const WebCore::IntRect& clipRectInChildClientCoordinates);
 #endif
 
   bool windowIsFocused() const;
