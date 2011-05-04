@@ -187,8 +187,7 @@ void NetscapePlugin::platformPaint(GraphicsContext* context,
 
   m_pluginController->willSendEventToPlugin();
 
-  // FIXME: Support transparent plugins.
-  LocalWindowsContext windowsContext(context, dirtyRect, false);
+  LocalWindowsContext windowsContext(context, dirtyRect, m_isTransparent);
 
   m_npWindow.type = NPWindowTypeDrawable;
   m_npWindow.window = windowsContext.hdc();
