@@ -39,8 +39,6 @@ class DOMObjectHashTableMap {
   static DOMObjectHashTableMap& mapFor(JSC::JSGlobalData&);
 
   ~DOMObjectHashTableMap() {
-    HashMap<const JSC::HashTable*, JSC::HashTable>::iterator mapEnd =
-        m_map.end();
     for (HashMap<const JSC::HashTable*, JSC::HashTable>::iterator iter =
              m_map.begin();
          iter != m_map.end(); ++iter)
