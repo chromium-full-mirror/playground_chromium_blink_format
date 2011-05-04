@@ -27,6 +27,7 @@
 #include "config.h"
 #include "WebPage.h"
 
+#include "NotImplemented.h"
 #include "WebEvent.h"
 #include <WebCore/FocusController.h>
 #include <WebCore/Frame.h>
@@ -283,19 +284,29 @@ bool WebPage::performDefaultBehaviorForKeyEvent(
   return true;
 }
 
-bool WebPage::platformHasLocalDataForURL(const WebCore::KURL&) {
-  // FIXME: Implement
+bool WebPage::platformHasLocalDataForURL(const KURL&) {
+  notImplemented();
   return false;
 }
 
-String WebPage::cachedResponseMIMETypeForURL(const WebCore::KURL&) {
-  // FIXME: Implement
+String WebPage::cachedResponseMIMETypeForURL(const KURL&) {
+  notImplemented();
   return String();
 }
 
-bool WebPage::platformCanHandleRequest(const WebCore::ResourceRequest&) {
-  // FIXME: Implement
+bool WebPage::platformCanHandleRequest(const ResourceRequest&) {
+  notImplemented();
   return true;
+}
+
+String WebPage::cachedSuggestedFilenameForURL(const KURL&) {
+  notImplemented();
+  return String();
+}
+
+PassRefPtr<SharedBuffer> WebPage::cachedResponseDataForURL(const KURL&) {
+  notImplemented();
+  return 0;
 }
 
 }  // namespace WebKit
