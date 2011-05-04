@@ -174,6 +174,7 @@ void CompositeAnimation::updateTransitions(RenderObject* renderer,
                                                   modifiedCurrentStyle.get());
             }
 #endif
+            animationController()->animationWillBeRemoved(implAnim);
             m_transitions.remove(prop);
             equal = false;
           }
