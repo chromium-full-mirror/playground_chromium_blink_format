@@ -813,7 +813,7 @@ void ContainerNode::cloneChildNodes(ContainerNode* clone) {
   // markup
   bool isEditorEnabled = false;
   if (document()->frame() && document()->frame()->editor()->canEdit()) {
-    SelectionController* selection = document()->frame()->selection();
+    FrameSelection* selection = document()->frame()->selection();
     Element* root = selection ? selection->rootEditableElement() : 0;
     isEditorEnabled = root && isDescendantOf(root);
 

@@ -32,29 +32,29 @@ namespace WebCore {
 
 SetSelectionCommand::SetSelectionCommand(
     const VisibleSelection& selection,
-    SelectionController::SetSelectionOptions options)
+    FrameSelection::SetSelectionOptions options)
     : SimpleEditCommand(selection.base().anchorNode()->document()),
       m_options(options),
       m_selectionToSet(selection) {}
 
 void SetSelectionCommand::doApply() {
-  SelectionController* selectionController = document()->frame()->selection();
-  ASSERT(selectionController);
+  FrameSelection* selection = document()->frame()->selection();
+  ASSERT(selection);
 
-  if (selectionController->shouldChangeSelection(m_selectionToSet) &&
+  if (selection->shouldChangeSelection(m_selectionToSet) &&
       m_selectionToSet.isNonOrphanedCaretOrRange()) {
-    selectionController->setSelection(m_selectionToSet, m_options);
+    selection->setSelection(m_selectionToSet, m_options);
     setEndingSelection(m_selectionToSet);
   }
 }
 
 void SetSelectionCommand::doUnapply() {
-  SelectionController* selectionController = document()->frame()->selection();
-  ASSERT(selectionController);
+  FrameSelection* selection = document()->frame()->selection();
+  ASSERT(selection);
 
-  if (selectionController->shouldChangeSelection(startingSelection()) &&
+  if (selection->shouldChangeSelection(startingSelection()) &&
       startingSelection().isNonOrphanedCaretOrRange())
-    selectionController->setSelection(startingSelection(), m_options);
+    selection->setSelection(startingSelection(), m_options);
 }
 
 }  // namespace WebCore

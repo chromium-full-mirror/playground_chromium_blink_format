@@ -315,9 +315,9 @@ void SpellingCorrectionController::respondToUnappliedSpellCorrection(
                                          corrected, correction);
   m_frame->document()->updateLayout();
   m_frame->selection()->setSelection(
-      selectionOfCorrected, SelectionController::CloseTyping |
-                                SelectionController::ClearTypingStyle |
-                                SelectionController::SpellCorrectionTriggered);
+      selectionOfCorrected, FrameSelection::CloseTyping |
+                                FrameSelection::ClearTypingStyle |
+                                FrameSelection::SpellCorrectionTriggered);
   RefPtr<Range> range = Range::create(m_frame->document(),
                                       m_frame->selection()->selection().start(),
                                       m_frame->selection()->selection().end());

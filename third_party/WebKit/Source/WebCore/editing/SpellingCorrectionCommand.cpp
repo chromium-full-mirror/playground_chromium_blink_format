@@ -99,9 +99,9 @@ void SpellingCorrectionCommand::doApply() {
     return;
 
   applyCommandToComposite(SetSelectionCommand::create(
-      m_selectionToBeCorrected, SelectionController::SpellCorrectionTriggered |
-                                    SelectionController::CloseTyping |
-                                    SelectionController::ClearTypingStyle));
+      m_selectionToBeCorrected, FrameSelection::SpellCorrectionTriggered |
+                                    FrameSelection::CloseTyping |
+                                    FrameSelection::ClearTypingStyle));
 #if SUPPORT_AUTOCORRECTION_PANEL
   applyCommandToComposite(SpellingCorrectionRecordUndoCommand::create(
       document(), m_corrected, m_correction));

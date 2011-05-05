@@ -33,12 +33,12 @@
 #include "Editor.h"
 #include "Element.h"
 #include "Frame.h"
+#include "FrameSelection.h"
 #include "HTMLNames.h"
 #include "InsertLineBreakCommand.h"
 #include "InsertParagraphSeparatorCommand.h"
 #include "InsertTextCommand.h"
 #include "RenderObject.h"
-#include "SelectionController.h"
 #include "TextIterator.h"
 #include "VisiblePosition.h"
 #include "htmlediting.h"
@@ -183,7 +183,7 @@ void TypingCommand::insertText(Document* document,
 }
 
 // FIXME: We shouldn't need to take selectionForInsertion. It should be
-// identical to SelectionController's current selection.
+// identical to FrameSelection's current selection.
 void TypingCommand::insertText(Document* document,
                                const String& text,
                                const VisibleSelection& selectionForInsertion,
@@ -542,14 +542,14 @@ void TypingCommand::deleteKeyPressed(TextGranularity granularity,
 
       m_smartDelete = false;
 
-      SelectionController selection;
+      FrameSelection selection;
       selection.setSelection(endingSelection());
-      selection.modify(SelectionController::AlterationExtend, DirectionBackward,
+      selection.modify(FrameSelection::AlterationExtend, DirectionBackward,
                        granularity);
       if (killRing && selection.isCaret() &&
           granularity != CharacterGranularity)
-        selection.modify(SelectionController::AlterationExtend,
-                         DirectionBackward, CharacterGranularity);
+        selection.modify(FrameSelection::AlterationExtend, DirectionBackward,
+                         CharacterGranularity);
 
       if (endingSelection()
               .visibleStart()
@@ -589,8 +589,8 @@ void TypingCommand::deleteKeyPressed(TextGranularity granularity,
           return;
         // Extend the selection backward into the last cell, then deletion will
         // handle the move.
-        selection.modify(SelectionController::AlterationExtend,
-                         DirectionBackward, granularity);
+        selection.modify(FrameSelection::AlterationExtend, DirectionBackward,
+                         granularity);
         // If the caret is just after a table, select the table and don't delete
         // anything.
       } else if (Node* table = isFirstPositionAfterTable(visibleStart)) {
@@ -676,14 +676,14 @@ void TypingCommand::forwardDeleteKeyPressed(TextGranularity granularity,
       // Handle delete at beginning-of-block case.
       // Do nothing in the case that the caret is at the start of a
       // root editable element or at the start of a document.
-      SelectionController selection;
+      FrameSelection selection;
       selection.setSelection(endingSelection());
-      selection.modify(SelectionController::AlterationExtend, DirectionForward,
+      selection.modify(FrameSelection::AlterationExtend, DirectionForward,
                        granularity);
       if (killRing && selection.isCaret() &&
           granularity != CharacterGranularity)
-        selection.modify(SelectionController::AlterationExtend,
-                         DirectionForward, CharacterGranularity);
+        selection.modify(FrameSelection::AlterationExtend, DirectionForward,
+                         CharacterGranularity);
 
       Position downstreamEnd = endingSelection().end().downstream();
       VisiblePosition visibleEnd = endingSelection().visibleEnd();
@@ -708,8 +708,8 @@ void TypingCommand::forwardDeleteKeyPressed(TextGranularity granularity,
       // the next paragraph (if any)
       if (granularity == ParagraphBoundary && selection.selection().isCaret() &&
           isEndOfParagraph(selection.selection().visibleEnd()))
-        selection.modify(SelectionController::AlterationExtend,
-                         DirectionForward, CharacterGranularity);
+        selection.modify(FrameSelection::AlterationExtend, DirectionForward,
+                         CharacterGranularity);
 
       selectionToDelete = selection.selection();
       if (!startingSelection().isRange() ||

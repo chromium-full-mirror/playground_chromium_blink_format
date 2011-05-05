@@ -40,7 +40,7 @@ class WebDOMRange;
 
 namespace WebCore {
 
-class SelectionController;
+class FrameSelection;
 }
 
 class WXDLLIMPEXP_WEBKIT wxWebKitSelection : public wxObject {
@@ -50,7 +50,7 @@ class WXDLLIMPEXP_WEBKIT wxWebKitSelection : public wxObject {
 
  public:
   wxWebKitSelection() {}
-  wxWebKitSelection(WebCore::SelectionController* selection)
+  wxWebKitSelection(WebCore::FrameSelection* selection)
       : m_selection(selection) {}
 
   wxWebKitSelection(const wxWebKitSelection&);
@@ -60,7 +60,7 @@ class WXDLLIMPEXP_WEBKIT wxWebKitSelection : public wxObject {
   WebDOMRange* GetAsRange();
 
  private:
-  WebCore::SelectionController* m_selection;
+  WebCore::FrameSelection* m_selection;
 };
 
 #endif

@@ -34,8 +34,8 @@
 #import "WebPreferencesPrivate.h"
 #import <WebCore/EditAction.h>
 #import <WebCore/FrameLoaderTypes.h>
+#import <WebCore/FrameSelection.h>
 #import <WebCore/Position.h>
-#import <WebCore/SelectionController.h>
 #import <WebCore/Settings.h>
 
 @class DOMCSSStyleDeclaration;
@@ -156,7 +156,7 @@ _createSubframeWithOwnerElement:(WebCore::HTMLFrameOwnerElement*)ownerElement
 
 - (DOMRange*)
 _rangeByAlteringCurrentSelection:
-    (WebCore::SelectionController::EAlteration)alteration
+    (WebCore::FrameSelection::EAlteration)alteration
                        direction:(WebCore::SelectionDirection)direction
                      granularity:(WebCore::TextGranularity)granularity;
 - (NSRange)_convertToNSRange:(WebCore::Range*)range;

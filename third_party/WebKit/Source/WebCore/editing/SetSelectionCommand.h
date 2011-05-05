@@ -27,7 +27,7 @@
 #define SetSelectionCommand_h
 
 #include "EditCommand.h"
-#include "SelectionController.h"
+#include "FrameSelection.h"
 
 namespace WebCore {
 
@@ -35,17 +35,17 @@ class SetSelectionCommand : public SimpleEditCommand {
  public:
   static PassRefPtr<SetSelectionCommand> create(
       const VisibleSelection& selection,
-      SelectionController::SetSelectionOptions options) {
+      FrameSelection::SetSelectionOptions options) {
     return adoptRef(new SetSelectionCommand(selection, options));
   }
 
  private:
   SetSelectionCommand(const VisibleSelection&,
-                      SelectionController::SetSelectionOptions);
+                      FrameSelection::SetSelectionOptions);
   virtual void doApply();
   virtual void doUnapply();
 
-  SelectionController::SetSelectionOptions m_options;
+  FrameSelection::SetSelectionOptions m_options;
   VisibleSelection m_selectionToSet;
 };
 

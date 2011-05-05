@@ -24,8 +24,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef SelectionController_h
-#define SelectionController_h
+#ifndef FrameSelection_h
+#define FrameSelection_h
 
 #include "EditingStyle.h"
 #include "IntRect.h"
@@ -52,8 +52,8 @@ enum DirectionalityPolicy {
   MakeDirectionalSelection
 };
 
-class SelectionController {
-  WTF_MAKE_NONCOPYABLE(SelectionController);
+class FrameSelection {
+  WTF_MAKE_NONCOPYABLE(FrameSelection);
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
@@ -70,7 +70,7 @@ class SelectionController {
   };
   typedef unsigned SetSelectionOptions;
 
-  SelectionController(Frame* = 0, bool isDragCaretController = false);
+  FrameSelection(Frame* = 0, bool isDragCaretController = false);
 
   Element* rootEditableElement() const {
     return m_selection.rootEditableElement();
@@ -273,7 +273,7 @@ class SelectionController {
 
   IntRect absoluteBoundsForLocalRect(const IntRect&) const;
 
-  void caretBlinkTimerFired(Timer<SelectionController>*);
+  void caretBlinkTimerFired(Timer<FrameSelection>*);
 
   void setUseSecureKeyboardEntry(bool);
 
@@ -286,7 +286,7 @@ class SelectionController {
 
   RefPtr<EditingStyle> m_typingStyle;
 
-  Timer<SelectionController> m_caretBlinkTimer;
+  Timer<FrameSelection> m_caretBlinkTimer;
 
   IntRect m_caretRect;       // caret rect in coords local to the renderer
                              // responsible for painting the caret
@@ -304,29 +304,28 @@ class SelectionController {
   bool m_caretPaint;
 };
 
-inline EditingStyle* SelectionController::typingStyle() const {
+inline EditingStyle* FrameSelection::typingStyle() const {
   return m_typingStyle.get();
 }
 
-inline void SelectionController::clearTypingStyle() {
+inline void FrameSelection::clearTypingStyle() {
   m_typingStyle.clear();
 }
 
-inline void SelectionController::setTypingStyle(
-    PassRefPtr<EditingStyle> style) {
+inline void FrameSelection::setTypingStyle(PassRefPtr<EditingStyle> style) {
   m_typingStyle = style;
 }
 
 #if !(PLATFORM(MAC) || PLATFORM(GTK) || PLATFORM(CHROMIUM))
-inline void SelectionController::notifyAccessibilityForSelectionChange() {}
+inline void FrameSelection::notifyAccessibilityForSelectionChange() {}
 #endif
 
 }  // namespace WebCore
 
 #ifndef NDEBUG
 // Outside the WebCore namespace for ease of invocation from gdb.
-void showTree(const WebCore::SelectionController&);
-void showTree(const WebCore::SelectionController*);
+void showTree(const WebCore::FrameSelection&);
+void showTree(const WebCore::FrameSelection*);
 #endif
 
-#endif  // SelectionController_h
+#endif  // FrameSelection_h

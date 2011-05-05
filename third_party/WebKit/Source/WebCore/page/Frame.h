@@ -34,9 +34,9 @@
 #include "Editor.h"
 #include "EventHandler.h"
 #include "FrameLoader.h"
+#include "FrameSelection.h"
 #include "FrameTree.h"
 #include "NavigationScheduler.h"
-#include "SelectionController.h"
 #include "ScriptController.h"
 #include "UserScriptTypes.h"
 
@@ -118,7 +118,7 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   EventHandler* eventHandler() const;
   FrameLoader* loader() const;
   NavigationScheduler* navigationScheduler() const;
-  SelectionController* selection() const;
+  FrameSelection* selection() const;
   FrameTree* tree() const;
   AnimationController* animation() const;
   ScriptController* script();
@@ -264,7 +264,7 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   ScriptController m_script;
 
   mutable Editor m_editor;
-  mutable SelectionController m_selectionController;
+  mutable FrameSelection m_selection;
   mutable EventHandler m_eventHandler;
   mutable AnimationController m_animationController;
 
@@ -333,8 +333,8 @@ inline Document* Frame::document() const {
   return m_doc.get();
 }
 
-inline SelectionController* Frame::selection() const {
-  return &m_selectionController;
+inline FrameSelection* Frame::selection() const {
+  return &m_selection;
 }
 
 inline Editor* Frame::editor() const {

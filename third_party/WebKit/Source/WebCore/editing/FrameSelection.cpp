@@ -24,7 +24,7 @@
  */
 
 #include "config.h"
-#include "SelectionController.h"
+#include "FrameSelection.h"
 
 #include "CharacterData.h"
 #include "DeleteSelectionCommand.h"
@@ -70,12 +70,11 @@ using namespace HTMLNames;
 
 const int NoXPosForVerticalArrowNavigation = INT_MIN;
 
-SelectionController::SelectionController(Frame* frame,
-                                         bool isDragCaretController)
+FrameSelection::FrameSelection(Frame* frame, bool isDragCaretController)
     : m_frame(frame),
       m_xPosForVerticalArrowNavigation(NoXPosForVerticalArrowNavigation),
       m_granularity(CharacterGranularity),
-      m_caretBlinkTimer(this, &SelectionController::caretBlinkTimerFired),
+      m_caretBlinkTimer(this, &FrameSelection::caretBlinkTimerFired),
       m_caretRectNeedsUpdate(true),
       m_absCaretBoundsDirty(true),
       m_isDragCaretController(isDragCaretController),
@@ -87,9 +86,9 @@ SelectionController::SelectionController(Frame* frame,
   setIsDirectional(false);
 }
 
-void SelectionController::moveTo(const VisiblePosition& pos,
-                                 bool userTriggered,
-                                 CursorAlignOnScroll align) {
+void FrameSelection::moveTo(const VisiblePosition& pos,
+                            bool userTriggered,
+                            CursorAlignOnScroll align) {
   SetSelectionOptions options = CloseTyping | ClearTypingStyle;
   if (userTriggered)
     options |= UserTriggered;
@@ -98,9 +97,9 @@ void SelectionController::moveTo(const VisiblePosition& pos,
                options, align);
 }
 
-void SelectionController::moveTo(const VisiblePosition& base,
-                                 const VisiblePosition& extent,
-                                 bool userTriggered) {
+void FrameSelection::moveTo(const VisiblePosition& base,
+                            const VisiblePosition& extent,
+                            bool userTriggered) {
   SetSelectionOptions options = CloseTyping | ClearTypingStyle;
   if (userTriggered)
     options |= UserTriggered;
@@ -109,18 +108,18 @@ void SelectionController::moveTo(const VisiblePosition& base,
                options);
 }
 
-void SelectionController::moveTo(const Position& pos,
-                                 EAffinity affinity,
-                                 bool userTriggered) {
+void FrameSelection::moveTo(const Position& pos,
+                            EAffinity affinity,
+                            bool userTriggered) {
   SetSelectionOptions options = CloseTyping | ClearTypingStyle;
   if (userTriggered)
     options |= UserTriggered;
   setSelection(VisibleSelection(pos, affinity), options);
 }
 
-void SelectionController::moveTo(const Range* r,
-                                 EAffinity affinity,
-                                 bool userTriggered) {
+void FrameSelection::moveTo(const Range* r,
+                            EAffinity affinity,
+                            bool userTriggered) {
   SetSelectionOptions options = CloseTyping | ClearTypingStyle;
   if (userTriggered)
     options |= UserTriggered;
@@ -130,22 +129,21 @@ void SelectionController::moveTo(const Range* r,
   setSelection(selection, options);
 }
 
-void SelectionController::moveTo(const Position& base,
-                                 const Position& extent,
-                                 EAffinity affinity,
-                                 bool userTriggered) {
+void FrameSelection::moveTo(const Position& base,
+                            const Position& extent,
+                            EAffinity affinity,
+                            bool userTriggered) {
   SetSelectionOptions options = CloseTyping | ClearTypingStyle;
   if (userTriggered)
     options |= UserTriggered;
   setSelection(VisibleSelection(base, extent, affinity), options);
 }
 
-void SelectionController::setSelection(
-    const VisibleSelection& s,
-    SetSelectionOptions options,
-    CursorAlignOnScroll align,
-    TextGranularity granularity,
-    DirectionalityPolicy directionalityPolicy) {
+void FrameSelection::setSelection(const VisibleSelection& s,
+                                  SetSelectionOptions options,
+                                  CursorAlignOnScroll align,
+                                  TextGranularity granularity,
+                                  DirectionalityPolicy directionalityPolicy) {
   m_granularity = granularity;
 
   bool closeTyping = options & CloseTyping;
@@ -168,7 +166,7 @@ void SelectionController::setSelection(
   }
 
   // <http://bugs.webkit.org/show_bug.cgi?id=23464>: Infinite recursion at
-  // SelectionController::setSelection
+  // FrameSelection::setSelection
   // if document->frame() == m_frame we can get into an infinite loop
   if (s.base().anchorNode()) {
     Document* document = s.base().anchorNode()->document();
@@ -246,7 +244,7 @@ static bool removingNodeRemovesPosition(Node* node, const Position& position) {
          element->contains(position.anchorNode()->shadowAncestorNode());
 }
 
-void SelectionController::nodeWillBeRemoved(Node* node) {
+void FrameSelection::nodeWillBeRemoved(Node* node) {
   if (isNone())
     return;
 
@@ -264,11 +262,11 @@ void SelectionController::nodeWillBeRemoved(Node* node) {
       removingNodeRemovesPosition(node, m_selection.end()));
 }
 
-void SelectionController::respondToNodeModification(Node* node,
-                                                    bool baseRemoved,
-                                                    bool extentRemoved,
-                                                    bool startRemoved,
-                                                    bool endRemoved) {
+void FrameSelection::respondToNodeModification(Node* node,
+                                               bool baseRemoved,
+                                               bool extentRemoved,
+                                               bool startRemoved,
+                                               bool endRemoved) {
   bool clearRenderTreeSelection = false;
   bool clearDOMTreeSelection = false;
 
@@ -347,10 +345,10 @@ static bool shouldRemovePositionAfterAdoptingTextReplacement(
   return false;
 }
 
-void SelectionController::textWillBeReplaced(CharacterData* node,
-                                             unsigned offset,
-                                             unsigned oldLength,
-                                             unsigned newLength) {
+void FrameSelection::textWillBeReplaced(CharacterData* node,
+                                        unsigned offset,
+                                        unsigned oldLength,
+                                        unsigned newLength) {
   // The fragment check is a performance optimization. See
   // http://trac.webkit.org/changeset/30062.
   if (isNone() || !node ||
@@ -393,19 +391,19 @@ void SelectionController::textWillBeReplaced(CharacterData* node,
                             shouldRemoveStart, shouldRemoveEnd);
 }
 
-void SelectionController::setIsDirectional(bool isDirectional) {
+void FrameSelection::setIsDirectional(bool isDirectional) {
   m_isDirectional =
       !m_frame ||
       m_frame->editor()->behavior().shouldConsiderSelectionAsDirectional() ||
       isDirectional;
 }
 
-TextDirection SelectionController::directionOfEnclosingBlock() {
+TextDirection FrameSelection::directionOfEnclosingBlock() {
   return WebCore::directionOfEnclosingBlock(m_selection.extent());
 }
 
-void SelectionController::willBeModified(EAlteration alter,
-                                         SelectionDirection direction) {
+void FrameSelection::willBeModified(EAlteration alter,
+                                    SelectionDirection direction) {
   if (alter != AlterationExtend)
     return;
 
@@ -455,8 +453,7 @@ void SelectionController::willBeModified(EAlteration alter,
   }
 }
 
-VisiblePosition SelectionController::positionForPlatform(
-    bool isGetStart) const {
+VisiblePosition FrameSelection::positionForPlatform(bool isGetStart) const {
   Settings* settings = m_frame ? m_frame->settings() : 0;
   if (settings && settings->editingBehaviorType() == EditingMacBehavior)
     return isGetStart ? m_selection.visibleStart() : m_selection.visibleEnd();
@@ -469,15 +466,15 @@ VisiblePosition SelectionController::positionForPlatform(
                                    : m_selection.visibleStart();
 }
 
-VisiblePosition SelectionController::startForPlatform() const {
+VisiblePosition FrameSelection::startForPlatform() const {
   return positionForPlatform(true);
 }
 
-VisiblePosition SelectionController::endForPlatform() const {
+VisiblePosition FrameSelection::endForPlatform() const {
   return positionForPlatform(false);
 }
 
-VisiblePosition SelectionController::modifyExtendingRight(
+VisiblePosition FrameSelection::modifyExtendingRight(
     TextGranularity granularity) {
   VisiblePosition pos(m_selection.extent(), m_selection.affinity());
 
@@ -521,7 +518,7 @@ VisiblePosition SelectionController::modifyExtendingRight(
   return pos;
 }
 
-VisiblePosition SelectionController::modifyExtendingForward(
+VisiblePosition FrameSelection::modifyExtendingForward(
     TextGranularity granularity) {
   VisiblePosition pos(m_selection.extent(), m_selection.affinity());
   switch (granularity) {
@@ -563,8 +560,7 @@ VisiblePosition SelectionController::modifyExtendingForward(
   return pos;
 }
 
-VisiblePosition SelectionController::modifyMovingRight(
-    TextGranularity granularity) {
+VisiblePosition FrameSelection::modifyMovingRight(TextGranularity granularity) {
   VisiblePosition pos;
   switch (granularity) {
     case CharacterGranularity:
@@ -599,7 +595,7 @@ VisiblePosition SelectionController::modifyMovingRight(
   return pos;
 }
 
-VisiblePosition SelectionController::modifyMovingForward(
+VisiblePosition FrameSelection::modifyMovingForward(
     TextGranularity granularity) {
   VisiblePosition pos;
   // FIXME: Stay in editable content for the less common granularities.
@@ -655,7 +651,7 @@ VisiblePosition SelectionController::modifyMovingForward(
   return pos;
 }
 
-VisiblePosition SelectionController::modifyExtendingLeft(
+VisiblePosition FrameSelection::modifyExtendingLeft(
     TextGranularity granularity) {
   VisiblePosition pos(m_selection.extent(), m_selection.affinity());
 
@@ -698,7 +694,7 @@ VisiblePosition SelectionController::modifyExtendingLeft(
   return pos;
 }
 
-VisiblePosition SelectionController::modifyExtendingBackward(
+VisiblePosition FrameSelection::modifyExtendingBackward(
     TextGranularity granularity) {
   VisiblePosition pos(m_selection.extent(), m_selection.affinity());
 
@@ -748,8 +744,7 @@ VisiblePosition SelectionController::modifyExtendingBackward(
   return pos;
 }
 
-VisiblePosition SelectionController::modifyMovingLeft(
-    TextGranularity granularity) {
+VisiblePosition FrameSelection::modifyMovingLeft(TextGranularity granularity) {
   VisiblePosition pos;
   switch (granularity) {
     case CharacterGranularity:
@@ -783,7 +778,7 @@ VisiblePosition SelectionController::modifyMovingLeft(
   return pos;
 }
 
-VisiblePosition SelectionController::modifyMovingBackward(
+VisiblePosition FrameSelection::modifyMovingBackward(
     TextGranularity granularity) {
   VisiblePosition pos;
   switch (granularity) {
@@ -837,17 +832,17 @@ static bool isBoundary(TextGranularity granularity) {
          granularity == DocumentBoundary;
 }
 
-bool SelectionController::modify(EAlteration alter,
-                                 SelectionDirection direction,
-                                 TextGranularity granularity,
-                                 bool userTriggered) {
+bool FrameSelection::modify(EAlteration alter,
+                            SelectionDirection direction,
+                            TextGranularity granularity,
+                            bool userTriggered) {
   if (userTriggered) {
-    SelectionController trialSelectionController;
-    trialSelectionController.setSelection(m_selection);
-    trialSelectionController.setIsDirectional(m_isDirectional);
-    trialSelectionController.modify(alter, direction, granularity, false);
+    FrameSelection trialFrameSelection;
+    trialFrameSelection.setSelection(m_selection);
+    trialFrameSelection.setIsDirectional(m_isDirectional);
+    trialFrameSelection.modify(alter, direction, granularity, false);
 
-    bool change = shouldChangeSelection(trialSelectionController.selection());
+    bool change = shouldChangeSelection(trialFrameSelection.selection());
     if (!change)
       return false;
   }
@@ -948,20 +943,20 @@ static bool absoluteCaretY(const VisiblePosition& c, int& y) {
   return true;
 }
 
-bool SelectionController::modify(EAlteration alter,
-                                 int verticalDistance,
-                                 bool userTriggered,
-                                 CursorAlignOnScroll align) {
+bool FrameSelection::modify(EAlteration alter,
+                            int verticalDistance,
+                            bool userTriggered,
+                            CursorAlignOnScroll align) {
   if (!verticalDistance)
     return false;
 
   if (userTriggered) {
-    SelectionController trialSelectionController;
-    trialSelectionController.setSelection(m_selection);
-    trialSelectionController.setIsDirectional(m_isDirectional);
-    trialSelectionController.modify(alter, verticalDistance, false);
+    FrameSelection trialFrameSelection;
+    trialFrameSelection.setSelection(m_selection);
+    trialFrameSelection.setIsDirectional(m_isDirectional);
+    trialFrameSelection.modify(alter, verticalDistance, false);
 
-    bool change = shouldChangeSelection(trialSelectionController.selection());
+    bool change = shouldChangeSelection(trialFrameSelection.selection());
     if (!change)
       return false;
   }
@@ -1034,7 +1029,7 @@ bool SelectionController::modify(EAlteration alter,
   return true;
 }
 
-int SelectionController::xPosForVerticalArrowNavigation(EPositionType type) {
+int FrameSelection::xPosForVerticalArrowNavigation(EPositionType type) {
   int x = 0;
 
   if (isNone())
@@ -1075,29 +1070,26 @@ int SelectionController::xPosForVerticalArrowNavigation(EPositionType type) {
   return x;
 }
 
-void SelectionController::clear() {
+void FrameSelection::clear() {
   m_granularity = CharacterGranularity;
   setSelection(VisibleSelection());
 }
 
-void SelectionController::setStart(const VisiblePosition& pos,
-                                   bool userTriggered) {
+void FrameSelection::setStart(const VisiblePosition& pos, bool userTriggered) {
   if (m_selection.isBaseFirst())
     setBase(pos, userTriggered);
   else
     setExtent(pos, userTriggered);
 }
 
-void SelectionController::setEnd(const VisiblePosition& pos,
-                                 bool userTriggered) {
+void FrameSelection::setEnd(const VisiblePosition& pos, bool userTriggered) {
   if (m_selection.isBaseFirst())
     setExtent(pos, userTriggered);
   else
     setBase(pos, userTriggered);
 }
 
-void SelectionController::setBase(const VisiblePosition& pos,
-                                  bool userTriggered) {
+void FrameSelection::setBase(const VisiblePosition& pos, bool userTriggered) {
   SetSelectionOptions options = CloseTyping | ClearTypingStyle;
   if (userTriggered)
     options |= UserTriggered;
@@ -1106,8 +1098,7 @@ void SelectionController::setBase(const VisiblePosition& pos,
                options);
 }
 
-void SelectionController::setExtent(const VisiblePosition& pos,
-                                    bool userTriggered) {
+void FrameSelection::setExtent(const VisiblePosition& pos, bool userTriggered) {
   SetSelectionOptions options = CloseTyping | ClearTypingStyle;
   if (userTriggered)
     options |= UserTriggered;
@@ -1116,29 +1107,29 @@ void SelectionController::setExtent(const VisiblePosition& pos,
                options);
 }
 
-void SelectionController::setBase(const Position& pos,
-                                  EAffinity affinity,
-                                  bool userTriggered) {
+void FrameSelection::setBase(const Position& pos,
+                             EAffinity affinity,
+                             bool userTriggered) {
   SetSelectionOptions options = CloseTyping | ClearTypingStyle;
   if (userTriggered)
     options |= UserTriggered;
   setSelection(VisibleSelection(pos, m_selection.extent(), affinity), options);
 }
 
-void SelectionController::setExtent(const Position& pos,
-                                    EAffinity affinity,
-                                    bool userTriggered) {
+void FrameSelection::setExtent(const Position& pos,
+                               EAffinity affinity,
+                               bool userTriggered) {
   SetSelectionOptions options = CloseTyping | ClearTypingStyle;
   if (userTriggered)
     options |= UserTriggered;
   setSelection(VisibleSelection(m_selection.base(), pos, affinity), options);
 }
 
-void SelectionController::setCaretRectNeedsUpdate(bool flag) {
+void FrameSelection::setCaretRectNeedsUpdate(bool flag) {
   m_caretRectNeedsUpdate = flag;
 }
 
-void SelectionController::updateCaretRect() {
+void FrameSelection::updateCaretRect() {
   if (isNone() || !m_selection.start().anchorNode()->inDocument() ||
       !m_selection.end().anchorNode()->inDocument()) {
     m_caretRect = IntRect();
@@ -1185,7 +1176,7 @@ void SelectionController::updateCaretRect() {
   m_caretRectNeedsUpdate = false;
 }
 
-RenderObject* SelectionController::caretRenderer() const {
+RenderObject* FrameSelection::caretRenderer() const {
   Node* node = m_selection.start().deprecatedNode();
   if (!node)
     return 0;
@@ -1200,15 +1191,14 @@ RenderObject* SelectionController::caretRenderer() const {
   return paintedByBlock ? renderer : renderer->containingBlock();
 }
 
-IntRect SelectionController::localCaretRect() {
+IntRect FrameSelection::localCaretRect() {
   if (m_caretRectNeedsUpdate)
     updateCaretRect();
 
   return m_caretRect;
 }
 
-IntRect SelectionController::absoluteBoundsForLocalRect(
-    const IntRect& rect) const {
+IntRect FrameSelection::absoluteBoundsForLocalRect(const IntRect& rect) const {
   RenderObject* caretPainter = caretRenderer();
   if (!caretPainter)
     return IntRect();
@@ -1220,7 +1210,7 @@ IntRect SelectionController::absoluteBoundsForLocalRect(
       .enclosingBoundingBox();
 }
 
-IntRect SelectionController::absoluteCaretBounds() {
+IntRect FrameSelection::absoluteCaretBounds() {
   recomputeCaretRect();
   return m_absCaretBounds;
 }
@@ -1236,12 +1226,12 @@ static IntRect repaintRectForCaret(IntRect caret) {
   return caret;
 }
 
-IntRect SelectionController::caretRepaintRect() const {
+IntRect FrameSelection::caretRepaintRect() const {
   return absoluteBoundsForLocalRect(
       repaintRectForCaret(localCaretRectForPainting()));
 }
 
-bool SelectionController::recomputeCaretRect() {
+bool FrameSelection::recomputeCaretRect() {
   if (!m_caretRectNeedsUpdate)
     return false;
 
@@ -1283,7 +1273,7 @@ bool SelectionController::recomputeCaretRect() {
   return true;
 }
 
-bool SelectionController::shouldRepaintCaret(const RenderView* view) const {
+bool FrameSelection::shouldRepaintCaret(const RenderView* view) const {
   ASSERT(view);
   Frame* frame = view->frameView()
                      ? view->frameView()->frame()
@@ -1293,7 +1283,7 @@ bool SelectionController::shouldRepaintCaret(const RenderView* view) const {
   return (caretBrowsing || isContentEditable());
 }
 
-void SelectionController::invalidateCaretRect() {
+void FrameSelection::invalidateCaretRect() {
   if (!isCaret())
     return;
 
@@ -1324,10 +1314,10 @@ void SelectionController::invalidateCaretRect() {
   }
 }
 
-void SelectionController::paintCaret(GraphicsContext* context,
-                                     int tx,
-                                     int ty,
-                                     const IntRect& clipRect) {
+void FrameSelection::paintCaret(GraphicsContext* context,
+                                int tx,
+                                int ty,
+                                const IntRect& clipRect) {
 #if ENABLE(TEXT_CARET)
   if (!m_caretVisible)
     return;
@@ -1362,7 +1352,7 @@ void SelectionController::paintCaret(GraphicsContext* context,
 #endif
 }
 
-void SelectionController::debugRenderer(RenderObject* r, bool selected) const {
+void FrameSelection::debugRenderer(RenderObject* r, bool selected) const {
   if (r->node()->isElementNode()) {
     Element* element = static_cast<Element*>(r->node());
     fprintf(stderr, "%s%s\n", selected ? "==> " : "    ",
@@ -1428,7 +1418,7 @@ void SelectionController::debugRenderer(RenderObject* r, bool selected) const {
   }
 }
 
-bool SelectionController::contains(const IntPoint& point) {
+bool FrameSelection::contains(const IntPoint& point) {
   Document* document = m_frame->document();
 
   // Treat a collapsed selection like no selection.
@@ -1467,7 +1457,7 @@ bool SelectionController::contains(const IntPoint& point) {
 // for the focus to move to another frame. So instead we call it from places
 // where we are selecting with the
 // mouse or the keyboard after setting the selection.
-void SelectionController::selectFrameElementInParentIfFullySelected() {
+void FrameSelection::selectFrameElementInParentIfFullySelected() {
   // Find the parent frame; if there is none, then we have nothing to do.
   Frame* parent = m_frame->tree()->parent();
   if (!parent)
@@ -1518,7 +1508,7 @@ void SelectionController::selectFrameElementInParentIfFullySelected() {
   }
 }
 
-void SelectionController::selectAll() {
+void FrameSelection::selectAll() {
   Document* document = m_frame->document();
 
   if (document->focusedNode() && document->focusedNode()->canSelectAll()) {
@@ -1544,9 +1534,9 @@ void SelectionController::selectAll() {
   notifyRendererOfSelectionChange(true);
 }
 
-bool SelectionController::setSelectedRange(Range* range,
-                                           EAffinity affinity,
-                                           bool closeTyping) {
+bool FrameSelection::setSelectedRange(Range* range,
+                                      EAffinity affinity,
+                                      bool closeTyping) {
   if (!range)
     return false;
 
@@ -1594,7 +1584,7 @@ bool SelectionController::setSelectedRange(Range* range,
   return true;
 }
 
-bool SelectionController::isInPasswordField() const {
+bool FrameSelection::isInPasswordField() const {
   ASSERT(start().isNull() ||
          start().anchorType() == Position::PositionIsOffsetInAnchor ||
          start().containerNode() ||
@@ -1613,13 +1603,13 @@ bool SelectionController::isInPasswordField() const {
   return static_cast<HTMLInputElement*>(startNode)->isPasswordField();
 }
 
-bool SelectionController::caretRendersInsideNode(Node* node) const {
+bool FrameSelection::caretRendersInsideNode(Node* node) const {
   if (!node)
     return false;
   return !isTableElement(node) && !editingIgnoresContent(node);
 }
 
-void SelectionController::focusedOrActiveStateChanged() {
+void FrameSelection::focusedOrActiveStateChanged() {
   bool activeAndFocused = isFocusedAndActive();
 
   // Because RenderObject::selectionBackgroundColor() and
@@ -1651,24 +1641,24 @@ void SelectionController::focusedOrActiveStateChanged() {
     setUseSecureKeyboardEntry(activeAndFocused);
 }
 
-void SelectionController::pageActivationChanged() {
+void FrameSelection::pageActivationChanged() {
   focusedOrActiveStateChanged();
 }
 
-void SelectionController::updateSecureKeyboardEntryIfActive() {
+void FrameSelection::updateSecureKeyboardEntryIfActive() {
   if (m_frame->document() && isFocusedAndActive())
     setUseSecureKeyboardEntry(
         m_frame->document()->useSecureKeyboardEntryWhenActive());
 }
 
-void SelectionController::setUseSecureKeyboardEntry(bool enable) {
+void FrameSelection::setUseSecureKeyboardEntry(bool enable) {
   if (enable)
     enableSecureTextInput();
   else
     disableSecureTextInput();
 }
 
-void SelectionController::setFocused(bool flag) {
+void FrameSelection::setFocused(bool flag) {
   if (m_focused == flag)
     return;
   m_focused = flag;
@@ -1676,12 +1666,12 @@ void SelectionController::setFocused(bool flag) {
   focusedOrActiveStateChanged();
 }
 
-bool SelectionController::isFocusedAndActive() const {
+bool FrameSelection::isFocusedAndActive() const {
   return m_focused && m_frame->page() &&
          m_frame->page()->focusController()->isActive();
 }
 
-void SelectionController::updateAppearance() {
+void FrameSelection::updateAppearance() {
   ASSERT(!m_isDragCaretController);
 
 #if ENABLE(TEXT_CARET)
@@ -1743,7 +1733,7 @@ void SelectionController::updateAppearance() {
 
   // We can get into a state where the selection endpoints map to the same
   // VisiblePosition when a selection is deleted
-  // because we don't yet notify the SelectionController of text removal.
+  // because we don't yet notify the FrameSelection of text removal.
   if (startPos.isNotNull() && endPos.isNotNull() &&
       selection.visibleStart() != selection.visibleEnd()) {
     RenderObject* startRenderer = startPos.deprecatedNode()->renderer();
@@ -1753,7 +1743,7 @@ void SelectionController::updateAppearance() {
   }
 }
 
-void SelectionController::setCaretVisible(bool flag) {
+void FrameSelection::setCaretVisible(bool flag) {
   if (m_caretVisible == flag)
     return;
   clearCaretRectIfNeeded();
@@ -1761,7 +1751,7 @@ void SelectionController::setCaretVisible(bool flag) {
   updateAppearance();
 }
 
-void SelectionController::clearCaretRectIfNeeded() {
+void FrameSelection::clearCaretRectIfNeeded() {
 #if ENABLE(TEXT_CARET)
   if (!m_caretPaint)
     return;
@@ -1770,7 +1760,7 @@ void SelectionController::clearCaretRectIfNeeded() {
 #endif
 }
 
-void SelectionController::caretBlinkTimerFired(Timer<SelectionController>*) {
+void FrameSelection::caretBlinkTimerFired(Timer<FrameSelection>*) {
 #if ENABLE(TEXT_CARET)
   ASSERT(m_caretVisible);
   ASSERT(isCaret());
@@ -1782,7 +1772,7 @@ void SelectionController::caretBlinkTimerFired(Timer<SelectionController>*) {
 #endif
 }
 
-void SelectionController::notifyRendererOfSelectionChange(bool userTriggered) {
+void FrameSelection::notifyRendererOfSelectionChange(bool userTriggered) {
   m_frame->document()->updateStyleIfNeeded();
 
   if (!rootEditableElement())
@@ -1809,7 +1799,7 @@ static bool isFrameElement(const Node* n) {
   return widget && widget->isFrameView();
 }
 
-void SelectionController::setFocusedNodeIfNeeded() {
+void FrameSelection::setFocusedNodeIfNeeded() {
   if (isNone() || !isFocused())
     return;
 
@@ -1843,13 +1833,12 @@ void SelectionController::setFocusedNodeIfNeeded() {
     m_frame->page()->focusController()->setFocusedNode(0, m_frame);
 }
 
-void SelectionController::paintDragCaret(GraphicsContext* p,
-                                         int tx,
-                                         int ty,
-                                         const IntRect& clipRect) const {
+void FrameSelection::paintDragCaret(GraphicsContext* p,
+                                    int tx,
+                                    int ty,
+                                    const IntRect& clipRect) const {
 #if ENABLE(TEXT_CARET)
-  SelectionController* dragCaretController =
-      m_frame->page()->dragCaretController();
+  FrameSelection* dragCaretController = m_frame->page()->dragCaretController();
   ASSERT(dragCaretController->selection().isCaret());
   if (dragCaretController->selection()
           .start()
@@ -1865,20 +1854,19 @@ void SelectionController::paintDragCaret(GraphicsContext* p,
 #endif
 }
 
-PassRefPtr<CSSMutableStyleDeclaration> SelectionController::copyTypingStyle()
-    const {
+PassRefPtr<CSSMutableStyleDeclaration> FrameSelection::copyTypingStyle() const {
   if (!m_typingStyle || !m_typingStyle->style())
     return 0;
   return m_typingStyle->style()->copy();
 }
 
-bool SelectionController::shouldDeleteSelection(
+bool FrameSelection::shouldDeleteSelection(
     const VisibleSelection& selection) const {
   return m_frame->editor()->client()->shouldDeleteRange(
       selection.toNormalizedRange().get());
 }
 
-FloatRect SelectionController::bounds(bool clipToVisibleContent) const {
+FloatRect FrameSelection::bounds(bool clipToVisibleContent) const {
   RenderView* root = m_frame->contentRenderer();
   FrameView* view = m_frame->view();
   if (!root || !view)
@@ -1890,7 +1878,7 @@ FloatRect SelectionController::bounds(bool clipToVisibleContent) const {
              : selectionRect;
 }
 
-void SelectionController::getClippedVisibleTextRectangles(
+void FrameSelection::getClippedVisibleTextRectangles(
     Vector<FloatRect>& rectangles) const {
   RenderView* root = m_frame->contentRenderer();
   if (!root)
@@ -1929,7 +1917,7 @@ static HTMLFormElement* scanForForm(Node* start) {
 
 // We look for either the form containing the current focus, or for one
 // immediately after it
-HTMLFormElement* SelectionController::currentForm() const {
+HTMLFormElement* FrameSelection::currentForm() const {
   // Start looking either at the active (first responder) node, or where the
   // selection is.
   Node* start = m_frame->document()->focusedNode();
@@ -1949,8 +1937,8 @@ HTMLFormElement* SelectionController::currentForm() const {
   return scanForForm(start);
 }
 
-void SelectionController::revealSelection(const ScrollAlignment& alignment,
-                                          bool revealExtent) {
+void FrameSelection::revealSelection(const ScrollAlignment& alignment,
+                                     bool revealExtent) {
   IntRect rect;
 
   switch (selectionType()) {
@@ -1979,7 +1967,7 @@ void SelectionController::revealSelection(const ScrollAlignment& alignment,
   }
 }
 
-void SelectionController::setSelectionFromNone() {
+void FrameSelection::setSelectionFromNone() {
   // Put a caret inside the body if the entire frame is editable (either the
   // entire WebView is editable or designMode is on for this document).
 
@@ -1997,7 +1985,7 @@ void SelectionController::setSelectionFromNone() {
         VisibleSelection(firstPositionInOrBeforeNode(node), DOWNSTREAM));
 }
 
-bool SelectionController::shouldChangeSelection(
+bool FrameSelection::shouldChangeSelection(
     const VisibleSelection& newSelection) const {
   return m_frame->editor()->shouldChangeSelection(
       selection(), newSelection, newSelection.affinity(), false);
@@ -2005,12 +1993,11 @@ bool SelectionController::shouldChangeSelection(
 
 #ifndef NDEBUG
 
-void SelectionController::formatForDebugger(char* buffer,
-                                            unsigned length) const {
+void FrameSelection::formatForDebugger(char* buffer, unsigned length) const {
   m_selection.formatForDebugger(buffer, length);
 }
 
-void SelectionController::showTreeForThis() const {
+void FrameSelection::showTreeForThis() const {
   m_selection.showTreeForThis();
 }
 
@@ -2019,11 +2006,11 @@ void SelectionController::showTreeForThis() const {
 
 #ifndef NDEBUG
 
-void showTree(const WebCore::SelectionController& sel) {
+void showTree(const WebCore::FrameSelection& sel) {
   sel.showTreeForThis();
 }
 
-void showTree(const WebCore::SelectionController* sel) {
+void showTree(const WebCore::FrameSelection* sel) {
   if (sel)
     sel->showTreeForThis();
 }
