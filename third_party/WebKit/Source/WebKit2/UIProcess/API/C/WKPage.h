@@ -340,6 +340,9 @@ typedef void (*WKPageMissingPluginButtonClickedCallback)(
 typedef void (*WKPageDidNotHandleKeyEventCallback)(WKPageRef page,
                                                    WKNativeEventPtr event,
                                                    const void* clientInfo);
+typedef void (*WKPageDidNotHandleWheelEventCallback)(WKPageRef page,
+                                                     WKNativeEventPtr event,
+                                                     const void* clientInfo);
 typedef bool (*WKPageGetToolbarsAreVisibleCallback)(WKPageRef page,
                                                     const void* clientInfo);
 typedef void (*WKPageSetToolbarsAreVisibleCallback)(WKPageRef page,
@@ -439,6 +442,7 @@ struct WKPageUIClient {
   WKPageMouseDidMoveOverElementCallback mouseDidMoveOverElement;
   WKPageMissingPluginButtonClickedCallback missingPluginButtonClicked;
   WKPageDidNotHandleKeyEventCallback didNotHandleKeyEvent;
+  WKPageDidNotHandleWheelEventCallback didNotHandleWheelEvent;
   WKPageGetToolbarsAreVisibleCallback toolbarsAreVisible;
   WKPageSetToolbarsAreVisibleCallback setToolbarsAreVisible;
   WKPageGetMenuBarIsVisibleCallback menuBarIsVisible;
