@@ -39,7 +39,7 @@
 #include "GraphicsContext.h"
 #include "InjectedScriptHost.h"
 #include "InjectedScriptManager.h"
-#include "InspectorBrowserDebuggerAgent.h"
+#include "InspectorDOMDebuggerAgent.h"
 #include "InspectorCSSAgent.h"
 #include "InspectorClient.h"
 #include "InspectorConsoleAgent.h"
@@ -166,12 +166,12 @@ InspectorAgent::InspectorAgent(Page* page,
                                                 m_state.get(),
                                                 page,
                                                 injectedScriptManager)),
-      m_browserDebuggerAgent(
-          InspectorBrowserDebuggerAgent::create(m_instrumentingAgents.get(),
-                                                m_state.get(),
-                                                m_domAgent.get(),
-                                                m_debuggerAgent.get(),
-                                                this)),
+      m_domDebuggerAgent(
+          InspectorDOMDebuggerAgent::create(m_instrumentingAgents.get(),
+                                            m_state.get(),
+                                            m_domAgent.get(),
+                                            m_debuggerAgent.get(),
+                                            this)),
       m_profilerAgent(
           InspectorProfilerAgent::create(m_instrumentingAgents.get(),
                                          m_consoleAgent.get(),
@@ -216,7 +216,7 @@ void InspectorAgent::inspectedPageDestroyed() {
   }
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-  m_browserDebuggerAgent.clear();
+  m_domDebuggerAgent.clear();
   m_debuggerAgent.clear();
 #endif
 
@@ -324,7 +324,7 @@ void InspectorAgent::disconnectFrontend() {
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   m_debuggerAgent->clearFrontend();
-  m_browserDebuggerAgent->clearFrontend();
+  m_domDebuggerAgent->clearFrontend();
   m_profilerAgent->clearFrontend();
 #endif
 

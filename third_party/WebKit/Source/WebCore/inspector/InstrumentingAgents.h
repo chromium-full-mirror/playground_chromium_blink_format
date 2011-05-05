@@ -39,7 +39,7 @@ namespace WebCore {
 class InspectorAgent;
 class InspectorApplicationCacheAgent;
 class InspectorPageAgent;
-class InspectorBrowserDebuggerAgent;
+class InspectorDOMDebuggerAgent;
 class InspectorCSSAgent;
 class InspectorConsoleAgent;
 class InspectorDOMAgent;
@@ -81,7 +81,7 @@ class InstrumentingAgents {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
         ,
         m_inspectorDebuggerAgent(0),
-        m_inspectorBrowserDebuggerAgent(0),
+        m_inspectorDOMDebuggerAgent(0),
         m_inspectorProfilerAgent(0)
 #endif
 #if ENABLE(WORKERS)
@@ -173,11 +173,11 @@ class InstrumentingAgents {
     m_inspectorDebuggerAgent = agent;
   }
 
-  InspectorBrowserDebuggerAgent* inspectorBrowserDebuggerAgent() const {
-    return m_inspectorBrowserDebuggerAgent;
+  InspectorDOMDebuggerAgent* inspectorDOMDebuggerAgent() const {
+    return m_inspectorDOMDebuggerAgent;
   }
-  void setInspectorBrowserDebuggerAgent(InspectorBrowserDebuggerAgent* agent) {
-    m_inspectorBrowserDebuggerAgent = agent;
+  void setInspectorDOMDebuggerAgent(InspectorDOMDebuggerAgent* agent) {
+    m_inspectorDOMDebuggerAgent = agent;
   }
 
   InspectorProfilerAgent* inspectorProfilerAgent() const {
@@ -216,7 +216,7 @@ class InstrumentingAgents {
 #endif
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   InspectorDebuggerAgent* m_inspectorDebuggerAgent;
-  InspectorBrowserDebuggerAgent* m_inspectorBrowserDebuggerAgent;
+  InspectorDOMDebuggerAgent* m_inspectorDOMDebuggerAgent;
   InspectorProfilerAgent* m_inspectorProfilerAgent;
 #endif
 #if ENABLE(WORKERS)

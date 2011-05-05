@@ -40,7 +40,7 @@
 #include "EventContext.h"
 #include "InspectorAgent.h"
 #include "InspectorApplicationCacheAgent.h"
-#include "InspectorBrowserDebuggerAgent.h"
+#include "InspectorDOMDebuggerAgent.h"
 #include "InspectorCSSAgent.h"
 #include "InspectorConsoleAgent.h"
 #include "InspectorDatabaseAgent.h"
@@ -114,10 +114,9 @@ void InspectorInstrumentation::willInsertDOMNodeImpl(
     Node* node,
     Node* parent) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-  if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->instrumentingAgents()
-              ->inspectorBrowserDebuggerAgent())
-    browserDebuggerAgent->willInsertDOMNode(node, parent);
+  if (InspectorDOMDebuggerAgent* domDebuggerAgent =
+          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+    domDebuggerAgent->willInsertDOMNode(node, parent);
 #endif
 }
 
@@ -127,10 +126,9 @@ void InspectorInstrumentation::didInsertDOMNodeImpl(
   if (InspectorDOMAgent* domAgent = inspectorAgent->domAgent())
     domAgent->didInsertDOMNode(node);
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-  if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->instrumentingAgents()
-              ->inspectorBrowserDebuggerAgent())
-    browserDebuggerAgent->didInsertDOMNode(node);
+  if (InspectorDOMDebuggerAgent* domDebuggerAgent =
+          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+    domDebuggerAgent->didInsertDOMNode(node);
 #endif
 }
 
@@ -138,10 +136,9 @@ void InspectorInstrumentation::willRemoveDOMNodeImpl(
     InspectorAgent* inspectorAgent,
     Node* node) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-  if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->instrumentingAgents()
-              ->inspectorBrowserDebuggerAgent())
-    browserDebuggerAgent->willRemoveDOMNode(node);
+  if (InspectorDOMDebuggerAgent* domDebuggerAgent =
+          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+    domDebuggerAgent->willRemoveDOMNode(node);
 #endif
 }
 
@@ -149,10 +146,9 @@ void InspectorInstrumentation::didRemoveDOMNodeImpl(
     InspectorAgent* inspectorAgent,
     Node* node) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-  if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->instrumentingAgents()
-              ->inspectorBrowserDebuggerAgent())
-    browserDebuggerAgent->didRemoveDOMNode(node);
+  if (InspectorDOMDebuggerAgent* domDebuggerAgent =
+          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+    domDebuggerAgent->didRemoveDOMNode(node);
 #endif
   if (InspectorDOMAgent* domAgent = inspectorAgent->domAgent())
     domAgent->didRemoveDOMNode(node);
@@ -162,10 +158,9 @@ void InspectorInstrumentation::willModifyDOMAttrImpl(
     InspectorAgent* inspectorAgent,
     Element* element) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-  if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->instrumentingAgents()
-              ->inspectorBrowserDebuggerAgent())
-    browserDebuggerAgent->willModifyDOMAttr(element);
+  if (InspectorDOMDebuggerAgent* domDebuggerAgent =
+          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+    domDebuggerAgent->willModifyDOMAttr(element);
 #endif
 }
 
@@ -211,10 +206,9 @@ void InspectorInstrumentation::willSendXMLHttpRequestImpl(
     InspectorAgent* inspectorAgent,
     const String& url) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-  if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->instrumentingAgents()
-              ->inspectorBrowserDebuggerAgent())
-    browserDebuggerAgent->willSendXMLHttpRequest(url);
+  if (InspectorDOMDebuggerAgent* domDebuggerAgent =
+          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+    domDebuggerAgent->willSendXMLHttpRequest(url);
 #endif
 }
 
@@ -999,11 +993,10 @@ void InspectorInstrumentation::pauseOnNativeEventIfNeeded(
     const String& eventName,
     bool synchronous) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
-  if (InspectorBrowserDebuggerAgent* browserDebuggerAgent =
-          inspectorAgent->instrumentingAgents()
-              ->inspectorBrowserDebuggerAgent())
-    browserDebuggerAgent->pauseOnNativeEventIfNeeded(categoryType, eventName,
-                                                     synchronous);
+  if (InspectorDOMDebuggerAgent* domDebuggerAgent =
+          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+    domDebuggerAgent->pauseOnNativeEventIfNeeded(categoryType, eventName,
+                                                 synchronous);
 #endif
 }
 
