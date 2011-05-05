@@ -353,7 +353,7 @@ void GraphicsContext::drawImage(Image* image,
             useLowQualityScale);
 }
 
-#if !OS(WINCE) || PLATFORM(QT)
+#if !OS(WINCE) || (PLATFORM(QT) && !HAVE(QRAWFONT))
 void GraphicsContext::drawText(const Font& font,
                                const TextRun& run,
                                const FloatPoint& point,

@@ -29,6 +29,9 @@
 #include "FontOrientation.h"
 #include <QFont>
 #include <QHash>
+#if HAVE(QRAWFONT)
+#include <QRawFont>
+#endif
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
 
@@ -47,15 +50,33 @@ class FontPlatformDataPrivate : public RefCounted<FontPlatformDataPrivate> {
   FontPlatformDataPrivate(const float size, const bool bold, const bool oblique)
       : size(size), bold(bold), oblique(oblique), isDeletedValue(false) {}
   FontPlatformDataPrivate(const QFont& font)
-      : font(font),
+      : font(font)
+#if HAVE(QRAWFONT)
+        ,
+        rawFont(QRawFont::fromFont(font, QFontDatabase::Any))
+#endif
+        ,
         size(font.pixelSize()),
         bold(font.bold()),
         oblique(false),
+        isDeletedValue(false) {
+  }
+#if HAVE(QRAWFONT)
+  FontPlatformDataPrivate(const QRawFont& rawFont)
+      : font(),
+        rawFont(rawFont),
+        size(rawFont.pixelSize()),
+        bold(rawFont.weight() >= QFont::Bold),
+        oblique(false),
         isDeletedValue(false) {}
+#endif
   FontPlatformDataPrivate(WTF::HashTableDeletedValueType)
       : isDeletedValue(true) {}
 
   QFont font;
+#if HAVE(QRAWFONT)
+  QRawFont rawFont;
+#endif
   float size;
   bool bold : 1;
   bool oblique : 1;
@@ -73,6 +94,11 @@ class FontPlatformData {
                    int letterSpacing = 0);
   FontPlatformData(const QFont& font)
       : m_data(adoptRef(new FontPlatformDataPrivate(font))) {}
+#if HAVE(QRAWFONT)
+  FontPlatformData(const FontPlatformData&, float size);
+  FontPlatformData(const QRawFont& rawFont)
+      : m_data(adoptRef(new FontPlatformDataPrivate(rawFont))) {}
+#endif
   FontPlatformData(WTF::HashTableDeletedValueType)
       : m_data(adoptRef(new FontPlatformDataPrivate())) {
     m_data->isDeletedValue = true;
@@ -90,6 +116,14 @@ class FontPlatformData {
       return QFont();
     return m_data->font;
   }
+#if HAVE(QRAWFONT)
+  QRawFont rawFont() const {
+    Q_ASSERT(!isHashTableDeletedValue());
+    if (!m_data)
+      return QRawFont();
+    return m_data->rawFont;
+  }
+#endif
   float size() const {
     Q_ASSERT(!isHashTableDeletedValue());
     if (!m_data)

@@ -140,7 +140,7 @@ SimpleFontData::SimpleFontData(PassOwnPtr<SVGFontData> svgFontData,
 }
 #endif
 
-#if !PLATFORM(QT)
+#if !(PLATFORM(QT) && !HAVE(QRAWFONT))
 // Estimates of avgCharWidth and maxCharWidth for platforms that don't support
 // accessing these values from the font.
 void SimpleFontData::initCharWidths() {
