@@ -70,14 +70,6 @@ DrawingBuffer::DrawingBuffer(GraphicsContext3D* context,
                          GraphicsContext3D::CLAMP_TO_EDGE);
   context->bindTexture(GraphicsContext3D::TEXTURE_2D, 0);
 
-  // Create the FBO
-  m_fbo = context->createFramebuffer();
-  ASSERT(m_fbo);
-  if (!m_fbo) {
-    clear();
-    return;
-  }
-
   createSecondaryBuffers();
   reset(size);
 }
