@@ -1107,6 +1107,8 @@ void RenderBlock::layoutRunsAndFloats(bool fullLayout,
   LineBreakIteratorInfo lineBreakIteratorInfo;
   VerticalPositionCache verticalPositionCache;
 
+  LineBreaker lineBreaker(this);
+
   while (!end.atEnd()) {
     // FIXME: Is this check necessary before the first iteration or can it be
     // moved to the end?
@@ -1120,18 +1122,13 @@ void RenderBlock::layoutRunsAndFloats(bool fullLayout,
 
     lineInfo.setEmpty(true);
 
-    EClear clear = CNONE;
-    bool hyphenated;
-    Vector<RenderBox*> positionedObjects;
-
     InlineIterator oldEnd = end;
     FloatingObject* lastFloatFromPreviousLine =
         (m_floatingObjects && !m_floatingObjects->set().isEmpty())
             ? m_floatingObjects->set().last()
             : 0;
-    end =
-        findNextLineBreak(resolver, lineInfo, lineBreakIteratorInfo, hyphenated,
-                          &clear, lastFloatFromPreviousLine, positionedObjects);
+    end = lineBreaker.nextLineBreak(resolver, lineInfo, lineBreakIteratorInfo,
+                                    lastFloatFromPreviousLine);
     if (resolver.position().atEnd()) {
       // FIXME: We shouldn't be creating any runs in findNextLineBreak to begin
       // with!
@@ -1168,7 +1165,7 @@ void RenderBlock::layoutRunsAndFloats(bool fullLayout,
               ? handleTrailingSpaces(bidiRuns, resolver.context())
               : 0;
 
-      if (bidiRuns.runCount() && hyphenated)
+      if (bidiRuns.runCount() && lineBreaker.lineWasHyphenated())
         bidiRuns.logicallyLastRun()->m_hasHyphen = true;
 
       // Now that the runs have been ordered, we create the line boxes.
@@ -1224,11 +1221,11 @@ void RenderBlock::layoutRunsAndFloats(bool fullLayout,
         }
       }
 
-      for (size_t i = 0; i < positionedObjects.size(); ++i)
-        setStaticPositions(this, positionedObjects[i]);
+      for (size_t i = 0; i < lineBreaker.positionedObjects().size(); ++i)
+        setStaticPositions(this, lineBreaker.positionedObjects()[i]);
 
       lineInfo.setFirstLine(false);
-      newLine(clear);
+      newLine(lineBreaker.clear());
     }
 
     if (m_floatingObjects && lastRootBox()) {
@@ -1857,26 +1854,27 @@ bool RenderBlock::generatesLineBoxesForInlineChild(RenderObject* inlineObj) {
 
 // FIXME: The entire concept of the skipTrailingWhitespace function is flawed,
 // since we really need to be building
-// line boxes even for containers that may ultimately collapse away.  Otherwise
+// line boxes even for containers that may ultimately collapse away. Otherwise
 // we'll never get positioned
-// elements quite right.  In other words, we need to build this function's work
+// elements quite right. In other words, we need to build this function's work
 // into the normal line
 // object iteration process.
 // NB. this function will insert any floating elements that would otherwise
 // be skipped but it will not position them.
-void RenderBlock::skipTrailingWhitespace(InlineIterator& iterator,
-                                         const LineInfo& lineInfo) {
+void RenderBlock::LineBreaker::skipTrailingWhitespace(
+    InlineIterator& iterator,
+    const LineInfo& lineInfo) {
   while (!iterator.atEnd() && !requiresLineBox(iterator, lineInfo)) {
     RenderObject* object = iterator.m_obj;
     if (object->isFloating()) {
-      insertFloatingObject(toRenderBox(object));
+      m_block->insertFloatingObject(toRenderBox(object));
     } else if (object->isPositioned())
-      setStaticPositions(this, toRenderBox(object));
+      setStaticPositions(m_block, toRenderBox(object));
     iterator.increment();
   }
 }
 
-void RenderBlock::skipLeadingWhitespace(
+void RenderBlock::LineBreaker::skipLeadingWhitespace(
     InlineBidiResolver& resolver,
     const LineInfo& lineInfo,
     FloatingObject* lastFloatFromPreviousLine,
@@ -1885,10 +1883,11 @@ void RenderBlock::skipLeadingWhitespace(
          !requiresLineBox(resolver.position(), lineInfo)) {
     RenderObject* object = resolver.position().m_obj;
     if (object->isFloating())
-      positionNewFloatOnLine(insertFloatingObject(toRenderBox(object)),
-                             lastFloatFromPreviousLine, width);
+      m_block->positionNewFloatOnLine(
+          m_block->insertFloatingObject(toRenderBox(object)),
+          lastFloatFromPreviousLine, width);
     else if (object->isPositioned())
-      setStaticPositions(this, toRenderBox(object));
+      setStaticPositions(m_block, toRenderBox(object));
     resolver.increment();
   }
   resolver.commitExplicitEmbedding();
@@ -2213,20 +2212,25 @@ void TrailingObjects::updateMidpointsForTrailingBoxes(
   }
 }
 
-InlineIterator RenderBlock::findNextLineBreak(
+void RenderBlock::LineBreaker::reset() {
+  m_positionedObjects.clear();
+  m_hyphenated = false;
+  m_clear = CNONE;
+}
+
+InlineIterator RenderBlock::LineBreaker::nextLineBreak(
     InlineBidiResolver& resolver,
     LineInfo& lineInfo,
     LineBreakIteratorInfo& lineBreakIteratorInfo,
-    bool& hyphenated,
-    EClear* clear,
-    FloatingObject* lastFloatFromPreviousLine,
-    Vector<RenderBox*>& positionedBoxes) {
-  ASSERT(resolver.position().root() == this);
+    FloatingObject* lastFloatFromPreviousLine) {
+  reset();
+
+  ASSERT(resolver.position().root() == m_block);
 
   bool appliedStartWidth = resolver.position().m_pos > 0;
   LineMidpointState& lineMidpointState = resolver.midpointState();
 
-  LineWidth width(this, lineInfo.isFirstLine());
+  LineWidth width(m_block, lineInfo.isFirstLine());
 
   skipLeadingWhitespace(resolver, lineInfo, lastFloatFromPreviousLine, width);
 
@@ -2259,8 +2263,6 @@ InlineIterator RenderBlock::findNextLineBreak(
   bool startingNewParagraph = lineInfo.previousLineBrokeCleanly();
   lineInfo.setPreviousLineBrokeCleanly(false);
 
-  hyphenated = false;
-
   bool autoWrapWasEverTrueOnLine = false;
   bool floatsFitOnLine = true;
 
@@ -2269,13 +2271,14 @@ InlineIterator RenderBlock::findNextLineBreak(
   // very specific circumstances (in order to match common WinIE renderings).
   // Not supporting the quirk has caused us to mis-render some real sites. (See
   // Bugzilla 10517.)
-  bool allowImagesToBreak = !document()->inQuirksMode() || !isTableCell() ||
-                            !style()->logicalWidth().isIntrinsicOrAuto();
+  bool allowImagesToBreak =
+      !m_block->document()->inQuirksMode() || !m_block->isTableCell() ||
+      !m_block->style()->logicalWidth().isIntrinsicOrAuto();
 
-  EWhiteSpace currWS = style()->whiteSpace();
+  EWhiteSpace currWS = m_block->style()->whiteSpace();
   EWhiteSpace lastWS = currWS;
   while (current.m_obj) {
-    RenderObject* next = bidiNext(this, current.m_obj);
+    RenderObject* next = bidiNext(m_block, current.m_obj);
 
     currWS = current.m_obj->isReplaced()
                  ? current.m_obj->parent()->style()->whiteSpace()
@@ -2311,20 +2314,21 @@ InlineIterator RenderBlock::findNextLineBreak(
         trailingObjects.clear();
         lineInfo.setPreviousLineBrokeCleanly(true);
 
-        if (!lineInfo.isEmpty() && clear)
-          *clear = current.m_obj->style()->clear();
+        if (!lineInfo.isEmpty())
+          m_clear = current.m_obj->style()->clear();
       }
       goto end;
     }
 
     if (current.m_obj->isFloating()) {
       RenderBox* floatBox = toRenderBox(current.m_obj);
-      FloatingObject* f = insertFloatingObject(floatBox);
+      FloatingObject* f = m_block->insertFloatingObject(floatBox);
       // check if it fits in the current line.
       // If it does, position it now, otherwise, position
       // it after moving to next line (in newLine() func)
-      if (floatsFitOnLine && width.fitsOnLine(logicalWidthForFloat(f))) {
-        positionNewFloatOnLine(f, lastFloatFromPreviousLine, width);
+      if (floatsFitOnLine &&
+          width.fitsOnLine(m_block->logicalWidthForFloat(f))) {
+        m_block->positionNewFloatOnLine(f, lastFloatFromPreviousLine, width);
         if (lBreak.m_obj == current.m_obj) {
           ASSERT(!lBreak.m_pos);
           lBreak.increment();
@@ -2337,11 +2341,11 @@ InlineIterator RenderBlock::findNextLineBreak(
       RenderBox* box = toRenderBox(current.m_obj);
       bool isInlineType = box->style()->isOriginalDisplayInlineType();
       if (!isInlineType)
-        box->layer()->setStaticInlinePosition(borderAndPaddingStart());
+        box->layer()->setStaticInlinePosition(m_block->borderAndPaddingStart());
       else {
         // If our original display was an INLINE type, then we can go ahead
         // and determine our static y position now.
-        box->layer()->setStaticBlockPosition(logicalHeight());
+        box->layer()->setStaticBlockPosition(m_block->logicalHeight());
       }
 
       // If we're ignoring spaces, we have to stop and include this object and
@@ -2355,7 +2359,7 @@ InlineIterator RenderBlock::findNextLineBreak(
         }
         trailingObjects.appendBoxIfNeeded(box);
       } else
-        positionedBoxes.append(box);
+        m_positionedObjects.append(box);
     } else if (current.m_obj->isRenderInline()) {
       // Right now, we should only encounter empty inlines here.
       ASSERT(!current.m_obj->firstChild());
@@ -2379,9 +2383,9 @@ InlineIterator RenderBlock::findNextLineBreak(
           addMidpoint(
               lineMidpointState,
               InlineIterator(0, current.m_obj, 0));  // Start ignoring again.
-        } else if (style()->collapseWhiteSpace() &&
+        } else if (m_block->style()->collapseWhiteSpace() &&
                    resolver.position().m_obj == current.m_obj &&
-                   shouldSkipWhitespaceAfterStartObject(this, current.m_obj,
+                   shouldSkipWhitespaceAfterStartObject(m_block, current.m_obj,
                                                         lineMidpointState)) {
           // Like with list markers, we start ignoring spaces to make sure that
           // any
@@ -2415,12 +2419,13 @@ InlineIterator RenderBlock::findNextLineBreak(
 
       // Optimize for a common case. If we can't find whitespace after the list
       // item, then this is all moot.
-      int replacedLogicalWidth =
-          logicalWidthForChild(replacedBox) + marginStartForChild(replacedBox) +
-          marginEndForChild(replacedBox) + inlineLogicalWidth(current.m_obj);
+      int replacedLogicalWidth = m_block->logicalWidthForChild(replacedBox) +
+                                 m_block->marginStartForChild(replacedBox) +
+                                 m_block->marginEndForChild(replacedBox) +
+                                 inlineLogicalWidth(current.m_obj);
       if (current.m_obj->isListMarker()) {
-        if (style()->collapseWhiteSpace() &&
-            shouldSkipWhitespaceAfterStartObject(this, current.m_obj,
+        if (m_block->style()->collapseWhiteSpace() &&
+            shouldSkipWhitespaceAfterStartObject(m_block, current.m_obj,
                                                  lineMidpointState)) {
           // Like with inline flows, we start ignoring spaces to make sure that
           // any
@@ -2610,8 +2615,8 @@ InlineIterator RenderBlock::findNextLineBreak(
                     width.currentWidth() - additionalTmpW,
                     width.availableWidth(), isFixedPitch, collapseWhiteSpace,
                     lastSpaceWordSpacing, lBreak,
-                    current.m_nextBreakablePosition, hyphenated);
-                if (hyphenated)
+                    current.m_nextBreakablePosition, m_hyphenated);
+                if (m_hyphenated)
                   goto end;
               }
               if (lBreak.atTextParagraphSeparator()) {
@@ -2633,7 +2638,7 @@ InlineIterator RenderBlock::findNextLineBreak(
                   toRenderText(lBreak.m_obj)->characters()[lBreak.m_pos - 1] ==
                       softHyphen &&
                   style->hyphens() != HyphensNone)
-                hyphenated = true;
+                m_hyphenated = true;
               goto end;  // Didn't fit. Jump to the end.
             } else {
               if (!betweenWords || (midWordBreak && !autoWrap))
@@ -2766,13 +2771,13 @@ InlineIterator RenderBlock::findNextLineBreak(
                          current.m_pos, width.currentWidth() - additionalTmpW,
                          width.availableWidth(), isFixedPitch,
                          collapseWhiteSpace, lastSpaceWordSpacing, lBreak,
-                         current.m_nextBreakablePosition, hyphenated);
+                         current.m_nextBreakablePosition, m_hyphenated);
 
-        if (!hyphenated && lBreak.previousInSameNode() == softHyphen &&
+        if (!m_hyphenated && lBreak.previousInSameNode() == softHyphen &&
             style->hyphens() != HyphensNone)
-          hyphenated = true;
+          m_hyphenated = true;
 
-        if (hyphenated)
+        if (m_hyphenated)
           goto end;
       }
     } else
@@ -2856,7 +2861,7 @@ end:
   if (lBreak == resolver.position() &&
       (!lBreak.m_obj || !lBreak.m_obj->isBR())) {
     // we just add as much as possible
-    if (style()->whiteSpace() == PRE) {
+    if (m_block->style()->whiteSpace() == PRE) {
       // FIXME: Don't really understand this case.
       if (current.m_pos) {
         // FIXME: This should call moveTo which would clear
