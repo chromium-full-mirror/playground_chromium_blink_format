@@ -857,7 +857,7 @@ double RenderThemeQt::animationDurationForProgressBar(
 void RenderThemeQt::adjustProgressBarStyle(CSSStyleSelector*,
                                            RenderStyle* style,
                                            Element*) const {
-  style->setBoxShadow(0);
+  style->setBoxShadow(nullptr);
 }
 
 bool RenderThemeQt::paintProgressBar(RenderObject* o,
@@ -967,7 +967,7 @@ bool RenderThemeQt::paintSliderTrack(RenderObject* o,
 void RenderThemeQt::adjustSliderTrackStyle(CSSStyleSelector*,
                                            RenderStyle* style,
                                            Element*) const {
-  style->setBoxShadow(0);
+  style->setBoxShadow(nullptr);
 }
 
 bool RenderThemeQt::paintSliderThumb(RenderObject* o,
@@ -981,7 +981,7 @@ bool RenderThemeQt::paintSliderThumb(RenderObject* o,
 void RenderThemeQt::adjustSliderThumbStyle(CSSStyleSelector*,
                                            RenderStyle* style,
                                            Element*) const {
-  style->setBoxShadow(0);
+  style->setBoxShadow(nullptr);
 }
 
 bool RenderThemeQt::paintSearchField(RenderObject* o,

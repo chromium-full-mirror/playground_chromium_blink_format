@@ -967,7 +967,7 @@ QString DumpRenderTreeSupportQt::pageProperty(QWebFrame* frame,
 void DumpRenderTreeSupportQt::addUserStyleSheet(QWebPage* page,
                                                 const QString& sourceCode) {
   page->handle()->page->group().addUserStyleSheetToWorld(
-      mainThreadNormalWorld(), sourceCode, QUrl(), 0, 0,
+      mainThreadNormalWorld(), sourceCode, QUrl(), nullptr, nullptr,
       WebCore::InjectInAllFrames);
 }
 
