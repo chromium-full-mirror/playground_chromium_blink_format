@@ -26,7 +26,9 @@ namespace WebCore {
 
 GraphicsLayerTextureMapper::GraphicsLayerTextureMapper(
     GraphicsLayerClient* client)
-    : GraphicsLayer(client), m_node(new TextureMapperNode()), m_changeMask(0) {}
+    : GraphicsLayer(client),
+      m_node(adoptPtr(new TextureMapperNode())),
+      m_changeMask(0) {}
 
 void GraphicsLayerTextureMapper::notifyChange(
     TextureMapperNode::ChangeMask changeMask) {
