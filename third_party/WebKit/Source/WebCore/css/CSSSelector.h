@@ -187,6 +187,7 @@ class CSSSelector {
 #if ENABLE(FULLSCREEN_API)
     PseudoFullScreen,
     PseudoFullScreenDocument,
+    PseudoFullScreenMediaDocument,
 #endif
     PseudoInRange,
     PseudoOutOfRange,

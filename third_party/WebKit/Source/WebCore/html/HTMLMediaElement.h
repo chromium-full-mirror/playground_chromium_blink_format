@@ -246,6 +246,8 @@ class HTMLMediaElement : public HTMLElement,
   DisplayMode displayMode() const { return m_displayMode; }
   virtual void setDisplayMode(DisplayMode mode) { m_displayMode = mode; }
 
+  virtual bool isMediaElement() const { return true; }
+
  private:
   virtual void attributeChanged(Attribute*, bool preserveDecls);
   virtual bool rendererIsNeeded(RenderStyle*);
