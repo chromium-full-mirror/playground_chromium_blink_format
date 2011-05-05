@@ -339,6 +339,7 @@ String WebPage::cachedSuggestedFilenameForURL(const KURL& url) {
 }
 
 PassRefPtr<SharedBuffer> WebPage::cachedResponseDataForURL(const KURL& url) {
+#if USE(CFNETWORK)
   RetainPtr<CFCachedURLResponseRef> cachedResponse =
       cachedResponseForURL(this, url);
   CFDataRef data = CFCachedURLResponseGetReceiverData(cachedResponse.get());
@@ -346,6 +347,9 @@ PassRefPtr<SharedBuffer> WebPage::cachedResponseDataForURL(const KURL& url) {
     return 0;
 
   return SharedBuffer::wrapCFData(data);
+#else
+  return 0;
+#endif
 }
 
 bool WebPage::platformCanHandleRequest(
