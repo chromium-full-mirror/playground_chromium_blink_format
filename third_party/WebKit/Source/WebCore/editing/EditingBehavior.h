@@ -77,6 +77,12 @@ class EditingBehavior {
     return m_type == EditingMacBehavior;
   }
 
+  // On Mac and Windows, pressing backspace (when it isn't handled otherwise)
+  // should navigate back.
+  bool shouldNavigateBackOnBackspace() const {
+    return m_type != EditingUnixBehavior;
+  }
+
  private:
   EditingBehaviorType m_type;
 };

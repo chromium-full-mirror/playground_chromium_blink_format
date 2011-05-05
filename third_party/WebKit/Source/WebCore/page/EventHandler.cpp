@@ -3214,6 +3214,9 @@ void EventHandler::defaultBackspaceEventHandler(KeyboardEvent* event) {
       event->altGraphKey())
     return;
 
+  if (!m_frame->editor()->behavior().shouldNavigateBackOnBackspace())
+    return;
+
   Page* page = m_frame->page();
   if (!page)
     return;
