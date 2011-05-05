@@ -65,6 +65,20 @@ QGraphicsWKView::QGraphicsWKView(QWKContext* context,
                                  BackingStoreType backingStoreType,
                                  QGraphicsItem* parent)
     : QGraphicsWidget(parent), d(new QGraphicsWKViewPrivate(this)) {
+  d->page = new QWKPage(context);
+  init(backingStoreType);
+}
+
+QGraphicsWKView::QGraphicsWKView(QWKContext* context,
+                                 WKPageGroupRef pageGroupRef,
+                                 BackingStoreType backingStoreType,
+                                 QGraphicsItem* parent)
+    : QGraphicsWidget(parent), d(new QGraphicsWKViewPrivate(this)) {
+  d->page = new QWKPage(context, pageGroupRef);
+  init(backingStoreType);
+}
+
+void QGraphicsWKView::init(BackingStoreType backingStoreType) {
   setFocusPolicy(Qt::StrongFocus);
   setAcceptHoverEvents(true);
 
@@ -73,7 +87,6 @@ QGraphicsWKView::QGraphicsWKView(QWKContext* context,
     connect(this, SIGNAL(scaleChanged()), this, SLOT(onScaleChanged()));
 #endif
 
-  d->page = new QWKPage(context);
   d->page->d->init(this, backingStoreType);
   connect(d->page, SIGNAL(titleChanged(QString)), this,
           SIGNAL(titleChanged(QString)));

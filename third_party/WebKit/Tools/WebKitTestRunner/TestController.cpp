@@ -403,6 +403,7 @@ bool TestController::resetStateToConsistentValues() {
   WKPreferencesSetFullScreenEnabled(preferences, true);
 #endif
 
+#if !PLATFORM(QT)
   static WKStringRef standardFontFamily =
       WKStringCreateWithUTF8CString("Times");
   static WKStringRef cursiveFontFamily =
@@ -420,6 +421,7 @@ bool TestController::resetStateToConsistentValues() {
   WKPreferencesSetFixedFontFamily(preferences, fixedFontFamily);
   WKPreferencesSetSansSerifFontFamily(preferences, sansSerifFontFamily);
   WKPreferencesSetSerifFontFamily(preferences, serifFontFamily);
+#endif
 
   m_mainWebView->focus();
 
