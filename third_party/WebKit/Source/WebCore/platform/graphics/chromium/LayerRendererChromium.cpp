@@ -92,11 +92,6 @@ static bool isScaleOrTranslation(const TransformationMatrix& m) {
          !m.m31() && !m.m32() && !m.m43() && m.m44();
 }
 
-bool LayerRendererChromium::compareLayerZ(const RefPtr<CCLayerImpl>& a,
-                                          const RefPtr<CCLayerImpl>& b) {
-  return a->drawDepth() < b->drawDepth();
-}
-
 PassRefPtr<LayerRendererChromium> LayerRendererChromium::create(
     PassRefPtr<GraphicsContext3D> context,
     PassOwnPtr<TilePaintInterface> contentPaint) {
@@ -685,6 +680,7 @@ void LayerRendererChromium::updatePropertiesAndRenderSurfaces(
   // style.
   // 3. The layer uses a mask
   // 4. The layer has a replica (used for reflections)
+  // 5. The layer doesn't preserve-3d but is the child of a layer which does.
   // If a layer preserves-3d then we don't create a RenderSurface for it to
   // avoid flattening
   // out its children. The opacity value of the children layers is multiplied by
@@ -696,7 +692,11 @@ void LayerRendererChromium::updatePropertiesAndRenderSurfaces(
       drawLayer->opacity() != 1 && !drawLayer->preserves3D();
   bool useSurfaceForMasking = drawLayer->maskLayer();
   bool useSurfaceForReflection = drawLayer->replicaLayer();
+  bool useSurfaceForFlatDescendants =
+      (drawLayer->superlayer() && drawLayer->superlayer()->preserves3D() &&
+       !drawLayer->preserves3D() && drawLayer->descendantsDrawsContent());
   if (useSurfaceForMasking || useSurfaceForReflection ||
+      useSurfaceForFlatDescendants ||
       ((useSurfaceForClipping || useSurfaceForOpacity) &&
        drawLayer->descendantsDrawsContent())) {
     RenderSurfaceChromium* renderSurface = drawLayer->renderSurface();
@@ -814,19 +814,6 @@ void LayerRendererChromium::updatePropertiesAndRenderSurfaces(
   // M[s] = M * Tr[-center]
   sublayerMatrix.translate3d(-bounds.width() * 0.5, -bounds.height() * 0.5, 0);
 
-  // Compute the depth value of the center of the layer which will be used when
-  // sorting the layers for the preserves-3d property.
-  const TransformationMatrix& layerDrawMatrix =
-      drawLayer->renderSurface() ? drawLayer->renderSurface()->m_drawTransform
-                                 : drawLayer->drawTransform();
-  if (drawLayer->superlayer()) {
-    if (!drawLayer->superlayer()->preserves3D())
-      drawLayer->setDrawDepth(drawLayer->superlayer()->drawDepth());
-    else
-      drawLayer->setDrawDepth(layerDrawMatrix.m43());
-  } else
-    drawLayer->setDrawDepth(0);
-
   LayerList& descendants =
       (drawLayer->renderSurface() ? drawLayer->renderSurface()->m_layerList
                                   : layerList);
@@ -912,13 +899,13 @@ void LayerRendererChromium::updatePropertiesAndRenderSurfaces(
     }
   }
 
-  // If preserves-3d then sort all the descendants by the Z coordinate of their
-  // center. If the preserves-3d property is also set on the superlayer then
+  // If preserves-3d then sort all the descendants in 3D so that they can be
+  // drawn from back to front. If the preserves-3d property is also set on the
+  // superlayer then
   // skip the sorting as the superlayer will sort all the descendants anyway.
   if (drawLayer->preserves3D() &&
       (!drawLayer->superlayer() || !drawLayer->superlayer()->preserves3D()))
-    std::stable_sort(&descendants.at(thisLayerIndex), descendants.end(),
-                     compareLayerZ);
+    m_layerSorter.sort(&descendants.at(thisLayerIndex), descendants.end());
 }
 
 void LayerRendererChromium::updateCompositorResourcesRecursive(
