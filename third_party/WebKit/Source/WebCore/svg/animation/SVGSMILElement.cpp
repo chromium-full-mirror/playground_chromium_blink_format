@@ -851,7 +851,6 @@ SMILTime SVGSMILElement::calculateNextProgressTime(SMILTime elapsed) const {
     // Same is true for <set>.
     SMILTime simpleDuration = this->simpleDuration();
     if (simpleDuration.isIndefinite() || hasTagName(SVGNames::setTag)) {
-      SMILTime repeatCount = this->repeatCount();
       SMILTime repeatingDurationEnd = m_intervalBegin + repeatingDuration();
       // We are supposed to do freeze semantics when repeating ends, even if the
       // element is still active.
