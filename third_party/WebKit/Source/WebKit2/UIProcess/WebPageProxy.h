@@ -738,7 +738,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                      uint64_t& newPageID,
                      WebPageCreationParameters&);
   void showPage();
-  void closePage();
+  void closePage(bool stopResponsivenessTimer);
   void runJavaScriptAlert(uint64_t frameID, const String&);
   void runJavaScriptConfirm(uint64_t frameID, const String&, bool& result);
   void runJavaScriptPrompt(uint64_t frameID,
