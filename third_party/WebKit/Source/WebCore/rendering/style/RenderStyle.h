@@ -1957,6 +1957,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   static ECaptionSide initialCaptionSide() { return CAPTOP; }
   static EClear initialClear() { return CNONE; }
+  static ColorSpace initialColorSpace() { return ColorSpaceDeviceRGB; }
   static TextDirection initialDirection() { return LTR; }
   static WritingMode initialWritingMode() { return TopToBottomWritingMode; }
   static TextCombine initialTextCombine() { return TextCombineNone; }
