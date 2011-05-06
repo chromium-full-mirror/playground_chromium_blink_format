@@ -148,6 +148,7 @@ class NetscapePlugin : public Plugin {
   void platformDestroy();
   bool platformInvalidate(const WebCore::IntRect&);
   void platformGeometryDidChange();
+  void platformVisibilityDidChange();
   void platformPaint(WebCore::GraphicsContext*,
                      const WebCore::IntRect& dirtyRect,
                      bool isSnapshot = false);
@@ -171,6 +172,7 @@ class NetscapePlugin : public Plugin {
   virtual bool isTransparent();
   virtual void geometryDidChange(const WebCore::IntRect& frameRect,
                                  const WebCore::IntRect& clipRect);
+  virtual void visibilityDidChange();
   virtual void frameDidFinishLoading(uint64_t requestID);
   virtual void frameDidFail(uint64_t requestID, bool wasCancelled);
   virtual void didEvaluateJavaScript(uint64_t requestID,
@@ -229,6 +231,7 @@ class NetscapePlugin : public Plugin {
                                           int nReserved,
                                           HWND,
                                           const RECT*);
+  void scheduleWindowedGeometryUpdate();
 #endif
 
   PluginController* m_pluginController;

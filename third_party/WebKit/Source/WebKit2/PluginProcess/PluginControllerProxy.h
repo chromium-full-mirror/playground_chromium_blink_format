@@ -94,6 +94,7 @@ class PluginControllerProxy : PluginController {
   void paint();
 
   // PluginController
+  virtual bool isPluginVisible();
   virtual void invalidate(const WebCore::IntRect&);
   virtual String userAgent();
   virtual void loadURL(uint64_t requestID,
