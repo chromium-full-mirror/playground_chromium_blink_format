@@ -151,6 +151,12 @@ class WebInputEvent {
     return type == TouchStart || type == TouchMove || type == TouchEnd ||
            type == TouchCancel;
   }
+
+  // Returns true if the WebInputEvent |type| should be handled as user gesture.
+  static bool isUserGestureEventType(int type) {
+    return isKeyboardEventType(type) || type == MouseDown || type == MouseUp ||
+           type == TouchStart || type == TouchEnd;
+  }
 };
 
 // WebKeyboardEvent -----------------------------------------------------------
