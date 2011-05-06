@@ -43,7 +43,7 @@ class FEFlood : public FilterEffect {
   virtual void dump();
 
   virtual void determineAbsolutePaintRect() {
-    setAbsolutePaintRect(maxEffectRect());
+    setAbsolutePaintRect(enclosingIntRect(maxEffectRect()));
   }
 
   virtual TextStream& externalRepresentation(TextStream&, int indention) const;

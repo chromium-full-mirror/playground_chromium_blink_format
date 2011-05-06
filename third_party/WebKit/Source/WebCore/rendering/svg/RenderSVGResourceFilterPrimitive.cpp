@@ -140,7 +140,7 @@ FloatRect RenderSVGResourceFilterPrimitive::determineFilterPrimitiveSubregion(
                                    filterResolution.height());
   absoluteSubregion.intersect(absoluteScaledFilterRegion);
 
-  effect->setMaxEffectRect(enclosingIntRect(absoluteSubregion));
+  effect->setMaxEffectRect(absoluteSubregion);
   return subregion;
 }
 

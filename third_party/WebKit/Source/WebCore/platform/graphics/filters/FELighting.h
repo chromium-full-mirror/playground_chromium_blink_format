@@ -46,7 +46,7 @@ class FELighting : public FilterEffect {
   virtual void apply();
 
   virtual void determineAbsolutePaintRect() {
-    setAbsolutePaintRect(maxEffectRect());
+    setAbsolutePaintRect(enclosingIntRect(maxEffectRect()));
   }
 
  protected:

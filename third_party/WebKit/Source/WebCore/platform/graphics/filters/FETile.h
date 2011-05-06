@@ -36,7 +36,7 @@ class FETile : public FilterEffect {
   virtual void dump();
 
   virtual void determineAbsolutePaintRect() {
-    setAbsolutePaintRect(maxEffectRect());
+    setAbsolutePaintRect(enclosingIntRect(maxEffectRect()));
   }
 
   virtual FilterEffectType filterEffectType() const {
