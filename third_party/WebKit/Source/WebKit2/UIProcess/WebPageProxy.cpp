@@ -555,7 +555,7 @@ bool WebPageProxy::canShowMIMEType(const String& mimeType) const {
 
   String newMimeType = mimeType;
   PluginInfoStore::Plugin plugin =
-      m_process->context()->pluginInfoStore()->findPlugin(newMimeType, KURL());
+      m_process->context()->pluginInfoStore().findPlugin(newMimeType, KURL());
   if (!plugin.path.isNull())
     return true;
 

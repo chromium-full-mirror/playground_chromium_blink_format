@@ -44,7 +44,7 @@ class WebPluginSiteDataManager::GetSitesWithDataState {
       : m_webPluginSiteDataManager(webPluginSiteDataManager),
         m_callbackID(callbackID),
         m_plugins(webPluginSiteDataManager->m_webContext->pluginInfoStore()
-                      ->plugins()) {}
+                      .plugins()) {}
 
   void getSitesWithDataForNextPlugin() {
     if (m_plugins.isEmpty()) {
@@ -89,7 +89,7 @@ class WebPluginSiteDataManager::ClearSiteDataState {
         m_maxAgeInSeconds(maxAgeInSeconds),
         m_callbackID(callbackID),
         m_plugins(webPluginSiteDataManager->m_webContext->pluginInfoStore()
-                      ->plugins()) {}
+                      .plugins()) {}
 
   void clearSiteDataForNextPlugin() {
     if (m_plugins.isEmpty()) {
@@ -164,8 +164,11 @@ void WebPluginSiteDataManager::getSitesWithData(
 #else
   m_webContext->relaunchProcessIfNecessary();
 
+  Vector<PluginInfoStore::Plugin> plugins =
+      m_webContext->pluginInfoStore().plugins();
   Vector<String> pluginPaths;
-  m_webContext->pluginInfoStore()->getPluginPaths(pluginPaths);
+  for (size_t i = 0; i < plugins.size(); ++i)
+    pluginPaths.append(plugins[i].path);
 
   // FIXME (Multi-WebProcess): When multi-process is enabled, we must always use
   // a plug-in process for this,
@@ -229,10 +232,13 @@ void WebPluginSiteDataManager::clearSiteData(
   m_pendingClearSiteData.set(callbackID, state);
   state->clearSiteDataForNextPlugin();
 #else
-
   m_webContext->relaunchProcessIfNecessary();
+
+  Vector<PluginInfoStore::Plugin> plugins =
+      m_webContext->pluginInfoStore().plugins();
   Vector<String> pluginPaths;
-  m_webContext->pluginInfoStore()->getPluginPaths(pluginPaths);
+  for (size_t i = 0; i < plugins.size(); ++i)
+    pluginPaths.append(plugins[i].path);
 
   // FIXME (Multi-WebProcess): When multi-process is enabled, we must always use
   // a plug-in process for this,

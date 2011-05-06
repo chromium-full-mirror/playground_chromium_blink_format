@@ -52,7 +52,7 @@ class PluginProcessManager {
   static PluginProcessManager& shared();
 
   void getPluginProcessConnection(
-      PluginInfoStore*,
+      PluginInfoStore&,
       const String& pluginPath,
       PassRefPtr<
           Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>);

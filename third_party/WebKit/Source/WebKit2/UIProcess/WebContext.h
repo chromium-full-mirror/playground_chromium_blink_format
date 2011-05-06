@@ -115,7 +115,7 @@ class WebContext : public APIObject {
 
   void setAdditionalPluginsDirectory(const String&);
 
-  PluginInfoStore* pluginInfoStore() { return &m_pluginInfoStore; }
+  PluginInfoStore& pluginInfoStore() { return m_pluginInfoStore; }
   String applicationCacheDirectory();
 
   void setAlwaysUsesComplexTextCodePath(bool);
@@ -238,7 +238,7 @@ class WebContext : public APIObject {
                              uint64_t frameID);
 
   // Plugins
-  void getPlugins(bool refresh, Vector<WebCore::PluginInfo>& plugins);
+  void getPlugins(bool refresh, Vector<WebCore::PluginInfo>&);
   void getPluginPath(const String& mimeType,
                      const String& urlString,
                      String& pluginPath);

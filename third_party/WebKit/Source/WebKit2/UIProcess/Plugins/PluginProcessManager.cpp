@@ -43,7 +43,7 @@ PluginProcessManager& PluginProcessManager::shared() {
 PluginProcessManager::PluginProcessManager() {}
 
 void PluginProcessManager::getPluginProcessConnection(
-    PluginInfoStore* pluginInfoStore,
+    PluginInfoStore& pluginInfoStore,
     const String& pluginPath,
     PassRefPtr<
         Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>
@@ -51,7 +51,7 @@ void PluginProcessManager::getPluginProcessConnection(
   ASSERT(!pluginPath.isNull());
 
   PluginInfoStore::Plugin plugin =
-      pluginInfoStore->infoForPluginWithPath(pluginPath);
+      pluginInfoStore.infoForPluginWithPath(pluginPath);
   PluginProcessProxy* pluginProcess = getOrCreatePluginProcess(plugin);
   pluginProcess->getPluginProcessConnection(reply);
 }
