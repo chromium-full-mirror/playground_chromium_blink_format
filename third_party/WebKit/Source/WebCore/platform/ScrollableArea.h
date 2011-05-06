@@ -94,7 +94,7 @@ class ScrollableArea {
     return ScrollbarOverlayStyleDefault;
   }
 
-  ScrollAnimator* scrollAnimator() const { return m_scrollAnimator.get(); }
+  ScrollAnimator* scrollAnimator() const;
   const IntPoint& scrollOrigin() const { return m_scrollOrigin; }
 
   virtual bool isActive() const = 0;
@@ -184,7 +184,7 @@ class ScrollableArea {
   friend class ScrollAnimator;
   void setScrollOffsetFromAnimation(const IntPoint&);
 
-  OwnPtr<ScrollAnimator> m_scrollAnimator;
+  mutable OwnPtr<ScrollAnimator> m_scrollAnimator;
   bool m_constrainsScrollingToContentEdge;
 
   bool m_inLiveResize;
