@@ -563,6 +563,8 @@ void WKDidEndScrollGesture(WKScrollbarPainterControllerRef);
 
 bool WKScrollbarPainterUsesOverlayScrollers(void);
 
+bool WKExecutableWasLinkedOnOrBeforeSnowLeopard(void);
+
 NSRange WKExtractWordDefinitionTokenRangeFromContextualString(
     NSString* contextString,
     NSRange range,
