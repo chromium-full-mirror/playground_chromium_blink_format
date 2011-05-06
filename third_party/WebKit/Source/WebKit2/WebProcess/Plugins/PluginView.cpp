@@ -1054,12 +1054,8 @@ HWND PluginView::nativeParentWindow() {
 }
 
 void PluginView::scheduleWindowedPluginGeometryUpdate(
-    HWND pluginWindow,
-    const IntRect& rectInParentClientCoordinates,
-    const IntRect& clipRectInPluginWindowCoordinates) {
-  m_webPage->scheduleChildWindowGeometryUpdate(
-      pluginWindow, rectInParentClientCoordinates,
-      clipRectInPluginWindowCoordinates);
+    const WindowGeometry& geometry) {
+  m_webPage->scheduleChildWindowGeometryUpdate(geometry);
 }
 #endif
 

@@ -28,6 +28,7 @@
 
 #include "PluginController.h"
 #include "WebEvent.h"
+#include "WindowGeometry.h"
 #include <WebCore/DefWndProcWindowClass.h>
 #include <WebCore/GraphicsContext.h>
 #include <WebCore/LocalWindowsContext.h>
@@ -154,8 +155,12 @@ void NetscapePlugin::platformGeometryDidChange() {
       m_window, 0, 0, 0, m_frameRect.width(), m_frameRect.height(),
       SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOOWNERZORDER | SWP_NOZORDER);
 
-  m_pluginController->scheduleWindowedPluginGeometryUpdate(
-      m_window, m_frameRect, clipRectInPluginWindowCoordinates);
+  WindowGeometry geometry;
+  geometry.window = m_window;
+  geometry.frame = m_frameRect;
+  geometry.clipRect = clipRectInPluginWindowCoordinates;
+
+  m_pluginController->scheduleWindowedPluginGeometryUpdate(geometry);
 }
 
 void NetscapePlugin::platformPaint(GraphicsContext* context,

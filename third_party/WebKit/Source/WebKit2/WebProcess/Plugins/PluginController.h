@@ -39,6 +39,10 @@ class KURL;
 
 namespace WebKit {
 
+#if PLATFORM(WIN)
+struct WindowGeometry;
+#endif
+
 class PluginController {
  public:
   // Tells the controller that the plug-in wants the given rect to be repainted.
@@ -108,10 +112,7 @@ class PluginController {
   // to the given
   // coordinates sometime soon. The controller will decide exactly when this
   // will happen.
-  virtual void scheduleWindowedPluginGeometryUpdate(
-      HWND,
-      const WebCore::IntRect& rectInParentClientCoordinates,
-      const WebCore::IntRect& clipRectInPluginWindowCoordinates) = 0;
+  virtual void scheduleWindowedPluginGeometryUpdate(const WindowGeometry&) = 0;
 #endif
 
 #if PLATFORM(MAC)

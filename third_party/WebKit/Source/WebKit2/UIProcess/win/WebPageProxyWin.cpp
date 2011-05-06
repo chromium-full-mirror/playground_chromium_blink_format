@@ -75,12 +75,8 @@ HWND WebPageProxy::nativeWindow() const {
 }
 
 void WebPageProxy::scheduleChildWindowGeometryUpdate(
-    uint64_t window,
-    const IntRect& rectInParentClientCoordinates,
-    const IntRect& clipRectInChildClientCoordinates) {
-  m_pageClient->scheduleChildWindowGeometryUpdate(
-      reinterpret_cast<HWND>(window), rectInParentClientCoordinates,
-      clipRectInChildClientCoordinates);
+    const WindowGeometry& geometry) {
+  m_pageClient->scheduleChildWindowGeometryUpdate(geometry);
 }
 
 }  // namespace WebKit

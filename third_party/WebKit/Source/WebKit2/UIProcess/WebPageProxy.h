@@ -112,6 +112,10 @@ struct PrintInfo;
 struct WebPageCreationParameters;
 struct WebPopupItem;
 
+#if PLATFORM(WIN)
+struct WindowGeometry;
+#endif
+
 #if ENABLE(GESTURE_EVENTS)
 class WebGestureEvent;
 #endif
@@ -967,10 +971,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void updateBackingStoreDiscardableState();
 
 #if PLATFORM(WIN)
-  void scheduleChildWindowGeometryUpdate(
-      uint64_t window,
-      const WebCore::IntRect& rectInParentClientCoordinates,
-      const WebCore::IntRect& clipRectInChildClientCoordinates);
+  void scheduleChildWindowGeometryUpdate(const WindowGeometry&);
 #endif
 
   PageClient* m_pageClient;
