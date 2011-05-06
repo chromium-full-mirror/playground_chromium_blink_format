@@ -232,6 +232,7 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindMethod("setAsynchronousSpellCheckingEnabled",
              &LayoutTestController::setAsynchronousSpellCheckingEnabled);
   bindMethod("shadowRoot", &LayoutTestController::shadowRoot);
+  bindMethod("shadowPseudoId", &LayoutTestController::shadowPseudoId);
   bindMethod("showWebInspector", &LayoutTestController::showWebInspector);
   bindMethod("simulateDesktopNotificationClick",
              &LayoutTestController::simulateDesktopNotificationClick);
@@ -785,6 +786,15 @@ void LayoutTestController::removeShadowRoot(const CppArgumentList& arguments,
     return;
 
   element.removeShadowRoot();
+}
+
+void LayoutTestController::shadowPseudoId(const CppArgumentList& arguments,
+                                          CppVariant* result) {
+  WebElement element;
+  if (!WebBindings::getElement(arguments[0].value.objectValue, &element))
+    result->setNull();
+  else
+    result->set(element.shadowPseudoId().utf8());
 }
 
 void LayoutTestController::showWebInspector(const CppArgumentList&,

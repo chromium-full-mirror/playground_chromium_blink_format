@@ -279,6 +279,7 @@ class LayoutTestController : public CppBoundClass {
   void shadowRoot(const CppArgumentList&, CppVariant*);
   void ensureShadowRoot(const CppArgumentList&, CppVariant*);
   void removeShadowRoot(const CppArgumentList&, CppVariant*);
+  void shadowPseudoId(const CppArgumentList&, CppVariant*);
 
   // The fallback method is called when a nonexistent method is called on
   // the layout test controller object.

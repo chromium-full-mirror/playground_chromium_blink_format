@@ -451,6 +451,12 @@ JSRetainPtr<JSStringRef> LayoutTestController::markerTextForListItem(
   return 0;
 }
 
+JSRetainPtr<JSStringRef> LayoutTestController::shadowPseudoId(
+    JSContextRef context,
+    JSValueRef nodeObject) const {
+  return 0;
+}
+
 JSValueRef LayoutTestController::computedStyleIncludingVisitedInfo(JSContextRef,
                                                                    JSValueRef) {
   return 0;

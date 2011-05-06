@@ -121,6 +121,7 @@ class DumpRenderTreeSupportGtk {
   static WTF::CString markerTextForListItem(WebKitWebFrame*,
                                             JSContextRef,
                                             JSValueRef nodeObject);
+  static WTF::CString shadowPseudoId(JSContextRef, JSValueRef nodeObject);
   static unsigned int numberOfActiveAnimations(WebKitWebFrame*);
   static void suspendAnimations(WebKitWebFrame*);
   static void resumeAnimations(WebKitWebFrame*);
