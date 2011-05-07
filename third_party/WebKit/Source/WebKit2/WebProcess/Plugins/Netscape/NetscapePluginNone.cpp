@@ -45,6 +45,8 @@ bool NetscapePlugin::platformInvalidate(const IntRect&) {
 
 void NetscapePlugin::platformGeometryDidChange() {}
 
+void NetscapePlugin::platformVisibilityDidChange() {}
+
 void NetscapePlugin::platformPaint(GraphicsContext*, const IntRect&, bool) {}
 
 bool NetscapePlugin::platformHandleMouseEvent(const WebMouseEvent&) {
