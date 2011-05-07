@@ -783,7 +783,14 @@ void FrameLoader::didBeginDocument(bool dispatch) {
         m_documentLoader->response().httpHeaderField("X-WebKit-CSP");
     if (!contentSecurityPolicy.isEmpty())
       m_frame->document()->contentSecurityPolicy()->didReceiveHeader(
-          contentSecurityPolicy);
+          contentSecurityPolicy, ContentSecurityPolicy::EnforcePolicy);
+
+    String reportOnlyContentSecurityPolicy =
+        m_documentLoader->response().httpHeaderField(
+            "X-WebKit-CSP-Report-Only");
+    if (!contentSecurityPolicy.isEmpty())
+      m_frame->document()->contentSecurityPolicy()->didReceiveHeader(
+          reportOnlyContentSecurityPolicy, ContentSecurityPolicy::ReportOnly);
   }
 
   history()->restoreDocumentState();

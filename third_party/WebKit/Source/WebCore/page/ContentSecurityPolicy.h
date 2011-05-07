@@ -42,7 +42,9 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
   }
   ~ContentSecurityPolicy();
 
-  void didReceiveHeader(const String&);
+  enum HeaderType { ReportOnly, EnforcePolicy };
+
+  void didReceiveHeader(const String&, HeaderType);
 
   bool allowJavaScriptURLs() const;
   bool allowInlineEventHandlers() const;
@@ -85,9 +87,12 @@ class ContentSecurityPolicy : public RefCounted<ContentSecurityPolicy> {
                                      const KURL&,
                                      const String& type) const;
 
+  bool denyIfEnforcingPolicy() const { return m_reportOnly; }
+
   bool m_havePolicy;
   Document* m_document;
 
+  bool m_reportOnly;
   OwnPtr<CSPDirective> m_defaultSrc;
   OwnPtr<CSPDirective> m_scriptSrc;
   OwnPtr<CSPDirective> m_objectSrc;
