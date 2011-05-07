@@ -363,6 +363,10 @@ void FrameLoaderClientQt::dispatchWillPerformClientRedirect(const KURL& url,
            qPrintable(drtDescriptionSuitableForTestResult(m_frame)),
            qPrintable(drtDescriptionSuitableForTestResult(url)));
 
+  if (dumpUserGestureInFrameLoaderCallbacks)
+    printf("%s - in willPerformClientRedirect\n",
+           qPrintable(drtPrintFrameUserGestureStatus(m_frame)));
+
   notImplemented();
 }
 

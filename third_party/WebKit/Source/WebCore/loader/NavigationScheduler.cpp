@@ -130,6 +130,10 @@ class ScheduledURLNavigation : public ScheduledNavigation {
     if (m_haveToldClient)
       return;
     m_haveToldClient = true;
+
+    UserGestureIndicator gestureIndicator(
+        wasUserGesture() ? DefinitelyProcessingUserGesture
+                         : DefinitelyNotProcessingUserGesture);
     frame->loader()->clientRedirected(KURL(ParsedURLString, m_url), delay(),
                                       currentTime() + timer->nextFireInterval(),
                                       lockBackForwardList());
@@ -138,6 +142,13 @@ class ScheduledURLNavigation : public ScheduledNavigation {
   virtual void didStopTimer(Frame* frame, bool newLoadInProgress) {
     if (!m_haveToldClient)
       return;
+
+    // Do not set a UserGestureIndicator because
+    // clientRedirectCancelledOrFinished() is also called from many places
+    // inside FrameLoader, where the gesture state is not set and is in
+    // fact unavailable. We need to be consistent with them, otherwise the
+    // gesture state will sometimes be set and sometimes not within
+    // dispatchDidCancelClientRedirect().
     frame->loader()->clientRedirectCancelledOrFinished(newLoadInProgress);
   }
 
@@ -289,6 +300,10 @@ class ScheduledFormSubmission : public ScheduledNavigation {
     if (m_haveToldClient)
       return;
     m_haveToldClient = true;
+
+    UserGestureIndicator gestureIndicator(
+        wasUserGesture() ? DefinitelyProcessingUserGesture
+                         : DefinitelyNotProcessingUserGesture);
     frame->loader()->clientRedirected(m_submission->requestURL(), delay(),
                                       currentTime() + timer->nextFireInterval(),
                                       lockBackForwardList());
@@ -297,6 +312,13 @@ class ScheduledFormSubmission : public ScheduledNavigation {
   virtual void didStopTimer(Frame* frame, bool newLoadInProgress) {
     if (!m_haveToldClient)
       return;
+
+    // Do not set a UserGestureIndicator because
+    // clientRedirectCancelledOrFinished() is also called from many places
+    // inside FrameLoader, where the gesture state is not set and is in
+    // fact unavailable. We need to be consistent with them, otherwise the
+    // gesture state will sometimes be set and sometimes not within
+    // dispatchDidCancelClientRedirect().
     frame->loader()->clientRedirectCancelledOrFinished(newLoadInProgress);
   }
 
