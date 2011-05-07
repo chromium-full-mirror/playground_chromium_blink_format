@@ -563,7 +563,7 @@ void Node::setShadowHost(Element* host) {
   setParent(host);
 }
 
-InputElement* Node::toInputElement() {
+HTMLInputElement* Node::toInputElement() {
   // If one of the below ASSERTs trigger, you are calling this function
   // directly or indirectly from a constructor or destructor of this object.
   // Don't do this!

@@ -282,9 +282,7 @@ void InputType::handleKeypressEvent(KeyboardEvent*) {}
 
 void InputType::handleKeyupEvent(KeyboardEvent*) {}
 
-void InputType::handleBeforeTextInsertedEvent(BeforeTextInsertedEvent* event) {
-  element()->handleBeforeTextInsertedEvent(event);
-}
+void InputType::handleBeforeTextInsertedEvent(BeforeTextInsertedEvent*) {}
 
 void InputType::handleWheelEvent(WheelEvent*) {}
 

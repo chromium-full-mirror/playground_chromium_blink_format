@@ -31,7 +31,7 @@
 
 namespace WebCore {
 
-class InputElement;
+class HTMLInputElement;
 class InputFieldSpeechButtonElement;
 class SearchFieldCancelButtonElement;
 class SearchFieldResultsButtonElement;
@@ -162,7 +162,7 @@ class RenderTextControlSingleLine : public RenderTextControl,
                                                 ScrollbarOrientation,
                                                 ScrollbarControlSize);
 
-  InputElement* inputElement() const;
+  HTMLInputElement* inputElement() const;
 
   virtual int textBlockInsetLeft() const;
   virtual int textBlockInsetRight() const;

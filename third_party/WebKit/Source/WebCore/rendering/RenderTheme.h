@@ -36,6 +36,7 @@
 namespace WebCore {
 
 class Element;
+class HTMLInputElement;
 class PopupMenu;
 class RenderMenuList;
 #if ENABLE(METER_TAG)
@@ -241,7 +242,7 @@ class RenderTheme : public RefCounted<RenderTheme> {
 #endif
 
   virtual bool shouldShowPlaceholderWhenFocused() const { return false; }
-  virtual bool shouldHaveSpinButton(InputElement*) const;
+  virtual bool shouldHaveSpinButton(HTMLInputElement*) const;
 
  protected:
   // The platform selection color.
