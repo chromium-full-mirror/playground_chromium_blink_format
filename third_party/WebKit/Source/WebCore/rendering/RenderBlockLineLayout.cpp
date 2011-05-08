@@ -620,29 +620,30 @@ static inline void computeExpansionForJustifiedText(
     unsigned expansionOpportunityCount,
     float& totalLogicalWidth,
     float availableLogicalWidth) {
-  if (expansionOpportunityCount && availableLogicalWidth > totalLogicalWidth) {
-    size_t i = 0;
-    for (BidiRun* r = firstRun; r; r = r->next()) {
-      if (!r->m_box || r == trailingSpaceRun)
-        continue;
+  if (!expansionOpportunityCount || availableLogicalWidth <= totalLogicalWidth)
+    return;
 
-      if (r->m_object->isText()) {
-        unsigned opportunitiesInRun = expansionOpportunities[i++];
+  size_t i = 0;
+  for (BidiRun* r = firstRun; r; r = r->next()) {
+    if (!r->m_box || r == trailingSpaceRun)
+      continue;
 
-        ASSERT(opportunitiesInRun <= expansionOpportunityCount);
+    if (r->m_object->isText()) {
+      unsigned opportunitiesInRun = expansionOpportunities[i++];
 
-        // Only justify text if whitespace is collapsed.
-        if (r->m_object->style()->collapseWhiteSpace()) {
-          InlineTextBox* textBox = static_cast<InlineTextBox*>(r->m_box);
-          float expansion = (availableLogicalWidth - totalLogicalWidth) *
-                            opportunitiesInRun / expansionOpportunityCount;
-          textBox->setExpansion(expansion);
-          totalLogicalWidth += expansion;
-        }
-        expansionOpportunityCount -= opportunitiesInRun;
-        if (!expansionOpportunityCount)
-          break;
+      ASSERT(opportunitiesInRun <= expansionOpportunityCount);
+
+      // Only justify text if whitespace is collapsed.
+      if (r->m_object->style()->collapseWhiteSpace()) {
+        InlineTextBox* textBox = static_cast<InlineTextBox*>(r->m_box);
+        int expansion = (availableLogicalWidth - totalLogicalWidth) *
+                        opportunitiesInRun / expansionOpportunityCount;
+        textBox->setExpansion(expansion);
+        totalLogicalWidth += expansion;
       }
+      expansionOpportunityCount -= opportunitiesInRun;
+      if (!expansionOpportunityCount)
+        break;
     }
   }
 }

@@ -154,7 +154,7 @@ class InlineTextBox : public InlineBox {
  public:
   virtual bool isLineBreak() const;
 
-  void setExpansion(float expansion) {
+  void setExpansion(int expansion) {
     m_logicalWidth -= m_expansion;
     m_expansion = expansion;
     m_logicalWidth += m_expansion;
