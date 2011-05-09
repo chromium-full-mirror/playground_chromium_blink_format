@@ -106,6 +106,9 @@ class HTMLSelectElement : public HTMLFormControlElementWithState,
 
   virtual void updateValidity() { setNeedsValidityCheck(); }
 
+  virtual bool canSelectAll() const;
+  virtual void selectAll();
+
  protected:
   HTMLSelectElement(const QualifiedName&, Document*, HTMLFormElement*);
 
@@ -114,8 +117,6 @@ class HTMLSelectElement : public HTMLFormControlElementWithState,
 
   virtual bool isKeyboardFocusable(KeyboardEvent*) const;
   virtual bool isMouseFocusable() const;
-  virtual bool canSelectAll() const;
-  virtual void selectAll();
 
   virtual void recalcStyle(StyleChange);
 
