@@ -718,6 +718,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   void platformDragEnded();
 
+  void setCanStartMediaTimerFired();
+
   static bool platformCanHandleRequest(const WebCore::ResourceRequest&);
 
   OwnPtr<WebCore::Page> m_page;
@@ -770,6 +772,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   RefPtr<WebCore::Node> m_gestureTargetNode;
 #endif
+
+  RunLoop::Timer<WebPage> m_setCanStartMediaTimer;
 
   HashMap<uint64_t, RefPtr<WebEditCommand>> m_editCommandMap;
 
