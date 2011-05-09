@@ -26,6 +26,7 @@
 #include "JSNavigator.h"
 
 #include "CallbackFunction.h"
+#include "ExceptionCode.h"
 #include "JSNavigatorUserMediaErrorCallback.h"
 #include "JSNavigatorUserMediaSuccessCallback.h"
 #include "Navigator.h"
@@ -56,8 +57,13 @@ JSValue JSNavigator::webkitGetUserMedia(ExecState* exec) {
   if (exec->hadException())
     return jsUndefined();
 
+  ExceptionCode ec;
   m_impl->webkitGetUserMedia(options, successCallback.release(),
-                             errorCallback.release());
+                             errorCallback.release(), ec);
+
+  if (ec)
+    setDOMException(exec, ec);
+
   return jsUndefined();
 }
 #endif  // ENABLE(MEDIA_STREAM)

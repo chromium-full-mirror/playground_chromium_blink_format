@@ -243,9 +243,10 @@ void Navigator::registerProtocolHandler(const String& scheme,
 
 #if ENABLE(MEDIA_STREAM)
 void Navigator::webkitGetUserMedia(
-    const String& options,
-    PassRefPtr<NavigatorUserMediaSuccessCallback> successCallback,
-    PassRefPtr<NavigatorUserMediaErrorCallback> errorCallback) {
+    const String&,
+    PassRefPtr<NavigatorUserMediaSuccessCallback>,
+    PassRefPtr<NavigatorUserMediaErrorCallback>,
+    ExceptionCode&) {
   // FIXME: implement a call to the media stream context when available.
 }
 #endif
