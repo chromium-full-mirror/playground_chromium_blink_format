@@ -742,7 +742,8 @@ void FrameLoaderClientImpl::dispatchDidReceiveTitle(
 
 void FrameLoaderClientImpl::dispatchDidChangeIcons(WebCore::IconType type) {
   if (m_webFrame->client())
-    m_webFrame->client()->didChangeIcons(m_webFrame);
+    m_webFrame->client()->didChangeIcons(
+        m_webFrame, static_cast<WebIconURL::WebIconType>(type));
 }
 
 void FrameLoaderClientImpl::dispatchDidCommitLoad() {
