@@ -1707,7 +1707,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setColumnBreakBefore(EPageBreak p) {
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_breakBefore, p);
   }
+  // For valid values of column-break-inside see
+  // http://www.w3.org/TR/css3-multicol/#break-before-break-after-break-inside
   void setColumnBreakInside(EPageBreak p) {
+    ASSERT(p == PBAUTO || p == PBAVOID);
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_breakInside, p);
   }
   void setColumnBreakAfter(EPageBreak p) {
