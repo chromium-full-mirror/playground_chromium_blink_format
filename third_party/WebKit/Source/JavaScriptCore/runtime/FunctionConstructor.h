@@ -48,6 +48,13 @@ JSObject* constructFunction(ExecState*,
                             int lineNumber);
 JSObject* constructFunction(ExecState*, JSGlobalObject*, const ArgList&);
 
+JSObject* constructFunctionSkippingEvalEnabledCheck(ExecState*,
+                                                    JSGlobalObject*,
+                                                    const ArgList&,
+                                                    const Identifier&,
+                                                    const UString&,
+                                                    int lineNumber);
+
 }  // namespace JSC
 
 #endif  // FunctionConstructor_h

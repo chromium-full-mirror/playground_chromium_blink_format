@@ -89,6 +89,20 @@ JSObject* constructFunction(ExecState* exec,
                             const Identifier& functionName,
                             const UString& sourceURL,
                             int lineNumber) {
+  if (!globalObject->isEvalEnabled())
+    return throwError(
+        exec, createEvalError(exec, "Function constructor is disabled"));
+  return constructFunctionSkippingEvalEnabledCheck(
+      exec, globalObject, args, functionName, sourceURL, lineNumber);
+}
+
+JSObject* constructFunctionSkippingEvalEnabledCheck(
+    ExecState* exec,
+    JSGlobalObject* globalObject,
+    const ArgList& args,
+    const Identifier& functionName,
+    const UString& sourceURL,
+    int lineNumber) {
   // Functions need to have a space following the opening { due to for web
   // compatibility
   // see https://bugs.webkit.org/show_bug.cgi?id=24350
