@@ -37,7 +37,9 @@ DEFINE_ANIMATED_NUMBER(SVGStopElement, SVGNames::offsetAttr, Offset, offset)
 
 inline SVGStopElement::SVGStopElement(const QualifiedName& tagName,
                                       Document* document)
-    : SVGStyledElement(tagName, document), m_offset(0) {}
+    : SVGStyledElement(tagName, document), m_offset(0) {
+  ASSERT(hasTagName(SVGNames::stopTag));
+}
 
 PassRefPtr<SVGStopElement> SVGStopElement::create(const QualifiedName& tagName,
                                                   Document* document) {

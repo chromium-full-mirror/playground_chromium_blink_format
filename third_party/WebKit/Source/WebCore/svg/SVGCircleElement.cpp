@@ -46,7 +46,9 @@ inline SVGCircleElement::SVGCircleElement(const QualifiedName& tagName,
     : SVGStyledTransformableElement(tagName, document),
       m_cx(LengthModeWidth),
       m_cy(LengthModeHeight),
-      m_r(LengthModeOther) {}
+      m_r(LengthModeOther) {
+  ASSERT(hasTagName(SVGNames::circleTag));
+}
 
 PassRefPtr<SVGCircleElement> SVGCircleElement::create(
     const QualifiedName& tagName,

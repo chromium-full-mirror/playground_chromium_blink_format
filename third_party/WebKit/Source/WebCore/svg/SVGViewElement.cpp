@@ -45,7 +45,9 @@ DEFINE_ANIMATED_PRESERVEASPECTRATIO(SVGViewElement,
 inline SVGViewElement::SVGViewElement(const QualifiedName& tagName,
                                       Document* document)
     : SVGStyledElement(tagName, document),
-      m_viewTarget(SVGNames::viewTargetAttr) {}
+      m_viewTarget(SVGNames::viewTargetAttr) {
+  ASSERT(hasTagName(SVGNames::viewTag));
+}
 
 PassRefPtr<SVGViewElement> SVGViewElement::create(const QualifiedName& tagName,
                                                   Document* document) {

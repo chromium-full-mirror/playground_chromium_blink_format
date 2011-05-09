@@ -37,7 +37,9 @@ DEFINE_ANIMATED_BOOLEAN(SVGMPathElement,
 
 inline SVGMPathElement::SVGMPathElement(const QualifiedName& tagName,
                                         Document* document)
-    : SVGElement(tagName, document) {}
+    : SVGElement(tagName, document) {
+  ASSERT(hasTagName(SVGNames::mpathTag));
+}
 
 PassRefPtr<SVGMPathElement> SVGMPathElement::create(
     const QualifiedName& tagName,

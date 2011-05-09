@@ -37,7 +37,9 @@ namespace WebCore {
 inline SVGStyleElement::SVGStyleElement(const QualifiedName& tagName,
                                         Document* document,
                                         bool createdByParser)
-    : SVGElement(tagName, document), StyleElement(document, createdByParser) {}
+    : SVGElement(tagName, document), StyleElement(document, createdByParser) {
+  ASSERT(hasTagName(SVGNames::styleTag));
+}
 
 SVGStyleElement::~SVGStyleElement() {
   if (m_sheet)

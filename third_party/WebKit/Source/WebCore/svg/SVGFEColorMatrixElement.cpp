@@ -45,7 +45,9 @@ inline SVGFEColorMatrixElement::SVGFEColorMatrixElement(
     const QualifiedName& tagName,
     Document* document)
     : SVGFilterPrimitiveStandardAttributes(tagName, document),
-      m_type(FECOLORMATRIX_TYPE_UNKNOWN) {}
+      m_type(FECOLORMATRIX_TYPE_UNKNOWN) {
+  ASSERT(hasTagName(SVGNames::feColorMatrixTag));
+}
 
 PassRefPtr<SVGFEColorMatrixElement> SVGFEColorMatrixElement::create(
     const QualifiedName& tagName,

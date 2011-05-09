@@ -79,7 +79,9 @@ inline SVGPatternElement::SVGPatternElement(const QualifiedName& tagName,
       m_width(LengthModeWidth),
       m_height(LengthModeHeight),
       m_patternUnits(SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX),
-      m_patternContentUnits(SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE) {}
+      m_patternContentUnits(SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE) {
+  ASSERT(hasTagName(SVGNames::patternTag));
+}
 
 PassRefPtr<SVGPatternElement> SVGPatternElement::create(
     const QualifiedName& tagName,

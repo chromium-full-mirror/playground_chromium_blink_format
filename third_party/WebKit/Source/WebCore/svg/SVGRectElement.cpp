@@ -51,7 +51,9 @@ inline SVGRectElement::SVGRectElement(const QualifiedName& tagName,
       m_width(LengthModeWidth),
       m_height(LengthModeHeight),
       m_rx(LengthModeWidth),
-      m_ry(LengthModeHeight) {}
+      m_ry(LengthModeHeight) {
+  ASSERT(hasTagName(SVGNames::rectTag));
+}
 
 PassRefPtr<SVGRectElement> SVGRectElement::create(const QualifiedName& tagName,
                                                   Document* document) {

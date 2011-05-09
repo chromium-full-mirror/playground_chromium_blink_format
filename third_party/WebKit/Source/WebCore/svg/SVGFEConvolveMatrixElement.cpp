@@ -88,7 +88,9 @@ inline SVGFEConvolveMatrixElement::SVGFEConvolveMatrixElement(
     const QualifiedName& tagName,
     Document* document)
     : SVGFilterPrimitiveStandardAttributes(tagName, document),
-      m_edgeMode(EDGEMODE_DUPLICATE) {}
+      m_edgeMode(EDGEMODE_DUPLICATE) {
+  ASSERT(hasTagName(SVGNames::feConvolveMatrixTag));
+}
 
 PassRefPtr<SVGFEConvolveMatrixElement> SVGFEConvolveMatrixElement::create(
     const QualifiedName& tagName,

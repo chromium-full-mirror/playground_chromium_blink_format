@@ -60,7 +60,9 @@ inline SVGFETurbulenceElement::SVGFETurbulenceElement(
     : SVGFilterPrimitiveStandardAttributes(tagName, document),
       m_numOctaves(1),
       m_stitchTiles(SVG_STITCHTYPE_NOSTITCH),
-      m_type(FETURBULENCE_TYPE_TURBULENCE) {}
+      m_type(FETURBULENCE_TYPE_TURBULENCE) {
+  ASSERT(hasTagName(SVGNames::feTurbulenceTag));
+}
 
 PassRefPtr<SVGFETurbulenceElement> SVGFETurbulenceElement::create(
     const QualifiedName& tagName,

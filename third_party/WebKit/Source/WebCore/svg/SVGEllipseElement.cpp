@@ -48,7 +48,9 @@ inline SVGEllipseElement::SVGEllipseElement(const QualifiedName& tagName,
       m_cx(LengthModeWidth),
       m_cy(LengthModeHeight),
       m_rx(LengthModeWidth),
-      m_ry(LengthModeHeight) {}
+      m_ry(LengthModeHeight) {
+  ASSERT(hasTagName(SVGNames::ellipseTag));
+}
 
 PassRefPtr<SVGEllipseElement> SVGEllipseElement::create(
     const QualifiedName& tagName,

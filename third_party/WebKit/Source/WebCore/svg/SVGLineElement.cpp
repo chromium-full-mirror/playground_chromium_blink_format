@@ -48,7 +48,9 @@ inline SVGLineElement::SVGLineElement(const QualifiedName& tagName,
       m_x1(LengthModeWidth),
       m_y1(LengthModeHeight),
       m_x2(LengthModeWidth),
-      m_y2(LengthModeHeight) {}
+      m_y2(LengthModeHeight) {
+  ASSERT(hasTagName(SVGNames::lineTag));
+}
 
 PassRefPtr<SVGLineElement> SVGLineElement::create(const QualifiedName& tagName,
                                                   Document* document) {

@@ -46,7 +46,9 @@ inline SVGFECompositeElement::SVGFECompositeElement(
     const QualifiedName& tagName,
     Document* document)
     : SVGFilterPrimitiveStandardAttributes(tagName, document),
-      m__operator(FECOMPOSITE_OPERATOR_OVER) {}
+      m__operator(FECOMPOSITE_OPERATOR_OVER) {
+  ASSERT(hasTagName(SVGNames::feCompositeTag));
+}
 
 PassRefPtr<SVGFECompositeElement> SVGFECompositeElement::create(
     const QualifiedName& tagName,

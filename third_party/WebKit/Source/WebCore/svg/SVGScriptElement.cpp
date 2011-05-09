@@ -45,7 +45,9 @@ inline SVGScriptElement::SVGScriptElement(const QualifiedName& tagName,
                                           bool wasInsertedByParser,
                                           bool alreadyStarted)
     : SVGElement(tagName, document),
-      ScriptElement(this, wasInsertedByParser, alreadyStarted) {}
+      ScriptElement(this, wasInsertedByParser, alreadyStarted) {
+  ASSERT(hasTagName(SVGNames::scriptTag));
+}
 
 PassRefPtr<SVGScriptElement> SVGScriptElement::create(
     const QualifiedName& tagName,

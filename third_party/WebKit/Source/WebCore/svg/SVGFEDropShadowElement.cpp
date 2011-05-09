@@ -53,7 +53,9 @@ inline SVGFEDropShadowElement::SVGFEDropShadowElement(
       m_dx(2),
       m_dy(2),
       m_stdDeviationX(2),
-      m_stdDeviationY(2) {}
+      m_stdDeviationY(2) {
+  ASSERT(hasTagName(SVGNames::feDropShadowTag));
+}
 
 PassRefPtr<SVGFEDropShadowElement> SVGFEDropShadowElement::create(
     const QualifiedName& tagName,

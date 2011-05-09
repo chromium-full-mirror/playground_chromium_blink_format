@@ -57,7 +57,9 @@ inline SVGImageElement::SVGImageElement(const QualifiedName& tagName,
       m_y(LengthModeHeight),
       m_width(LengthModeWidth),
       m_height(LengthModeHeight),
-      m_imageLoader(this) {}
+      m_imageLoader(this) {
+  ASSERT(hasTagName(SVGNames::imageTag));
+}
 
 PassRefPtr<SVGImageElement> SVGImageElement::create(
     const QualifiedName& tagName,

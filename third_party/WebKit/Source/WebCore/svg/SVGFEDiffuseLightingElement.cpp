@@ -60,7 +60,9 @@ inline SVGFEDiffuseLightingElement::SVGFEDiffuseLightingElement(
     Document* document)
     : SVGFilterPrimitiveStandardAttributes(tagName, document),
       m_diffuseConstant(1),
-      m_surfaceScale(1) {}
+      m_surfaceScale(1) {
+  ASSERT(hasTagName(SVGNames::feDiffuseLightingTag));
+}
 
 PassRefPtr<SVGFEDiffuseLightingElement> SVGFEDiffuseLightingElement::create(
     const QualifiedName& tagName,

@@ -43,7 +43,9 @@ DEFINE_ANIMATED_STRING(SVGFEComponentTransferElement,
 inline SVGFEComponentTransferElement::SVGFEComponentTransferElement(
     const QualifiedName& tagName,
     Document* document)
-    : SVGFilterPrimitiveStandardAttributes(tagName, document) {}
+    : SVGFilterPrimitiveStandardAttributes(tagName, document) {
+  ASSERT(hasTagName(SVGNames::feComponentTransferTag));
+}
 
 PassRefPtr<SVGFEComponentTransferElement> SVGFEComponentTransferElement::create(
     const QualifiedName& tagName,

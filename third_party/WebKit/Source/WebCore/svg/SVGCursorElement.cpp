@@ -42,7 +42,9 @@ inline SVGCursorElement::SVGCursorElement(const QualifiedName& tagName,
                                           Document* document)
     : SVGElement(tagName, document),
       m_x(LengthModeWidth),
-      m_y(LengthModeHeight) {}
+      m_y(LengthModeHeight) {
+  ASSERT(hasTagName(SVGNames::cursorTag));
+}
 
 PassRefPtr<SVGCursorElement> SVGCursorElement::create(
     const QualifiedName& tagName,

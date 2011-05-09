@@ -36,7 +36,9 @@ DEFINE_ANIMATED_BOOLEAN(SVGSwitchElement,
 
 inline SVGSwitchElement::SVGSwitchElement(const QualifiedName& tagName,
                                           Document* document)
-    : SVGStyledTransformableElement(tagName, document) {}
+    : SVGStyledTransformableElement(tagName, document) {
+  ASSERT(hasTagName(SVGNames::switchTag));
+}
 
 PassRefPtr<SVGSwitchElement> SVGSwitchElement::create(
     const QualifiedName& tagName,

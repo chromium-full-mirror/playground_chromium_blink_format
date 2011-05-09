@@ -77,7 +77,9 @@ inline SVGUseElement::SVGUseElement(const QualifiedName& tagName,
       m_width(LengthModeWidth),
       m_height(LengthModeHeight),
       m_updatesBlocked(false),
-      m_needsShadowTreeRecreation(false) {}
+      m_needsShadowTreeRecreation(false) {
+  ASSERT(hasTagName(SVGNames::useTag));
+}
 
 PassRefPtr<SVGUseElement> SVGUseElement::create(const QualifiedName& tagName,
                                                 Document* document) {

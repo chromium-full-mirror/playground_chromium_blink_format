@@ -52,7 +52,9 @@ inline SVGAnimateTransformElement::SVGAnimateTransformElement(
     Document* document)
     : SVGAnimationElement(tagName, document),
       m_type(SVGTransform::SVG_TRANSFORM_UNKNOWN),
-      m_baseIndexInTransformList(0) {}
+      m_baseIndexInTransformList(0) {
+  ASSERT(hasTagName(SVGNames::animateTransformTag));
+}
 
 PassRefPtr<SVGAnimateTransformElement> SVGAnimateTransformElement::create(
     const QualifiedName& tagName,

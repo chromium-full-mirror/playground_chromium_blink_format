@@ -22,6 +22,7 @@
 
 #if ENABLE(SVG)
 #include "SVGPolylineElement.h"
+#include "SVGNames.h"
 
 #include "Path.h"
 
@@ -29,7 +30,9 @@ namespace WebCore {
 
 inline SVGPolylineElement::SVGPolylineElement(const QualifiedName& tagName,
                                               Document* document)
-    : SVGPolyElement(tagName, document) {}
+    : SVGPolyElement(tagName, document) {
+  ASSERT(hasTagName(SVGNames::polylineTag));
+}
 
 PassRefPtr<SVGPolylineElement> SVGPolylineElement::create(
     const QualifiedName& tagName,

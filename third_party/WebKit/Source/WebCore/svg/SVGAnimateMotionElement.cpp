@@ -46,7 +46,9 @@ inline SVGAnimateMotionElement::SVGAnimateMotionElement(
     Document* document)
     : SVGAnimationElement(tagName, document),
       m_baseIndexInTransformList(0),
-      m_angle(0) {}
+      m_angle(0) {
+  ASSERT(hasTagName(animateMotionTag));
+}
 
 PassRefPtr<SVGAnimateMotionElement> SVGAnimateMotionElement::create(
     const QualifiedName& tagName,

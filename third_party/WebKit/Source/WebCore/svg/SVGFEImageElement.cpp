@@ -51,7 +51,9 @@ DEFINE_ANIMATED_BOOLEAN(SVGFEImageElement,
 
 inline SVGFEImageElement::SVGFEImageElement(const QualifiedName& tagName,
                                             Document* document)
-    : SVGFilterPrimitiveStandardAttributes(tagName, document) {}
+    : SVGFilterPrimitiveStandardAttributes(tagName, document) {
+  ASSERT(hasTagName(SVGNames::feImageTag));
+}
 
 PassRefPtr<SVGFEImageElement> SVGFEImageElement::create(
     const QualifiedName& tagName,

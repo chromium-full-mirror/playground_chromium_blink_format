@@ -38,7 +38,9 @@ DEFINE_ANIMATED_ENUMERATION(SVGFEBlendElement, SVGNames::modeAttr, Mode, mode)
 inline SVGFEBlendElement::SVGFEBlendElement(const QualifiedName& tagName,
                                             Document* document)
     : SVGFilterPrimitiveStandardAttributes(tagName, document),
-      m_mode(FEBLEND_MODE_NORMAL) {}
+      m_mode(FEBLEND_MODE_NORMAL) {
+  ASSERT(hasTagName(SVGNames::feBlendTag));
+}
 
 PassRefPtr<SVGFEBlendElement> SVGFEBlendElement::create(
     const QualifiedName& tagName,

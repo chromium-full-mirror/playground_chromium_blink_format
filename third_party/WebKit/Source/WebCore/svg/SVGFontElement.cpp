@@ -44,7 +44,9 @@ DEFINE_ANIMATED_BOOLEAN(SVGFontElement,
 
 inline SVGFontElement::SVGFontElement(const QualifiedName& tagName,
                                       Document* document)
-    : SVGStyledElement(tagName, document), m_isGlyphCacheValid(false) {}
+    : SVGStyledElement(tagName, document), m_isGlyphCacheValid(false) {
+  ASSERT(hasTagName(SVGNames::fontTag));
+}
 
 PassRefPtr<SVGFontElement> SVGFontElement::create(const QualifiedName& tagName,
                                                   Document* document) {

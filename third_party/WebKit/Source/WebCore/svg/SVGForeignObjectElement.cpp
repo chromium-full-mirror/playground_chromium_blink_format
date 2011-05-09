@@ -60,7 +60,9 @@ inline SVGForeignObjectElement::SVGForeignObjectElement(
       m_x(LengthModeWidth),
       m_y(LengthModeHeight),
       m_width(LengthModeWidth),
-      m_height(LengthModeHeight) {}
+      m_height(LengthModeHeight) {
+  ASSERT(hasTagName(SVGNames::foreignObjectTag));
+}
 
 PassRefPtr<SVGForeignObjectElement> SVGForeignObjectElement::create(
     const QualifiedName& tagName,
