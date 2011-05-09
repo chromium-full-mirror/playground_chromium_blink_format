@@ -55,6 +55,7 @@ class DeviceMotionController;
 class DeviceOrientationClient;
 class DeviceOrientationController;
 class Document;
+class DragCaretController;
 class DragClient;
 class DragController;
 class EditorClient;
@@ -180,7 +181,7 @@ class Page {
   }
 
   Chrome* chrome() const { return m_chrome.get(); }
-  FrameSelection* dragCaretController() const {
+  DragCaretController* dragCaretController() const {
     return m_dragCaretController.get();
   }
 #if ENABLE(DRAG_SUPPORT)
@@ -376,7 +377,7 @@ class Page {
   double minimumTimerInterval() const;
 
   OwnPtr<Chrome> m_chrome;
-  OwnPtr<FrameSelection> m_dragCaretController;
+  OwnPtr<DragCaretController> m_dragCaretController;
 
 #if ENABLE(ACCELERATED_2D_CANVAS)
   RefPtr<SharedGraphicsContext3D> m_sharedGraphicsContext3D;
