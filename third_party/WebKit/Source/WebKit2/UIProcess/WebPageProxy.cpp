@@ -696,9 +696,6 @@ void WebPageProxy::executeEditCommand(const String& commandName) {
 #if PLATFORM(WIN)
 IntRect WebPageProxy::firstRectForCharacterInSelectedRange(
     int characterPosition) {
-  if (!isValid())
-    return IntRect();
-
   IntRect resultRect;
   process()->sendSync(
       Messages::WebPage::FirstRectForCharacterInSelectedRange(
@@ -710,9 +707,6 @@ IntRect WebPageProxy::firstRectForCharacterInSelectedRange(
 }
 
 String WebPageProxy::getSelectedText() {
-  if (!isValid())
-    return String();
-
   String text;
   process()->sendSync(Messages::WebPage::GetSelectedText(),
                       Messages::WebPage::GetSelectedText::Reply(text),
@@ -721,9 +715,6 @@ String WebPageProxy::getSelectedText() {
 }
 
 bool WebPageProxy::gestureWillBegin(const IntPoint& point) {
-  if (!isValid())
-    return false;
-
   bool canBeginPanning = false;
   process()->sendSync(
       Messages::WebPage::GestureWillBegin(point),

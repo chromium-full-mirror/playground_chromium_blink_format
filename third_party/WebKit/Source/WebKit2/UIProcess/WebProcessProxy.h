@@ -239,6 +239,9 @@ bool WebProcessProxy::sendSync(const U& message,
                                const typename U::Reply& reply,
                                uint64_t destinationID,
                                double timeout) {
+  if (!m_connection)
+    return false;
+
   return m_connection->sendSync(message, reply, destinationID, timeout);
 }
 
