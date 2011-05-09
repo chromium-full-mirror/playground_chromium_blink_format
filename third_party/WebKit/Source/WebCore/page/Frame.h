@@ -130,6 +130,10 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
 
   void transferChildFrameToNewDocument();
 
+#if ENABLE(PAGE_VISIBILITY_API)
+  void dispatchVisibilityStateChangeEvent();
+#endif
+
   // ======== All public functions below this point are candidates to move out
   // of Frame into another class. ========
 

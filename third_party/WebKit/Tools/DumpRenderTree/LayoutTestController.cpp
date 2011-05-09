@@ -2442,6 +2442,48 @@ static JSValueRef setPluginsEnabledCallback(JSContextRef context,
   return JSValueMakeUndefined(context);
 }
 
+static JSValueRef setPageVisibilityCallback(JSContextRef context,
+                                            JSObjectRef function,
+                                            JSObjectRef thisObject,
+                                            size_t argumentCount,
+                                            const JSValueRef arguments[],
+                                            JSValueRef* exception) {
+  // Has mac & windows implementation
+  if (argumentCount < 1)
+    return JSValueMakeUndefined(context);
+
+  JSRetainPtr<JSStringRef> visibility(
+      Adopt, JSValueToStringCopy(context, arguments[0], exception));
+  ASSERT(!*exception);
+
+  size_t maxLength = JSStringGetMaximumUTF8CStringSize(visibility.get());
+  char* visibilityBuffer = new char[maxLength + 1];
+  JSStringGetUTF8CString(visibility.get(), visibilityBuffer, maxLength + 1);
+
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  controller->setPageVisibility(visibilityBuffer);
+  delete[] visibilityBuffer;
+
+  return JSValueMakeUndefined(context);
+}
+
+static JSValueRef resetPageVisibilityCallback(JSContextRef context,
+                                              JSObjectRef function,
+                                              JSObjectRef thisObject,
+                                              size_t argumentCount,
+                                              const JSValueRef arguments[],
+                                              JSValueRef* exception) {
+  // Has mac & windows implementation
+  if (argumentCount < 1)
+    return JSValueMakeUndefined(context);
+
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  controller->resetPageVisibility();
+  return JSValueMakeUndefined(context);
+}
+
 static JSValueRef setSmartInsertDeleteEnabledCallback(
     JSContextRef context,
     JSObjectRef function,
@@ -3408,6 +3450,8 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"repaintSweepHorizontally", repaintSweepHorizontallyCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"resetPageVisibility", resetPageVisibilityCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setAcceptsEditing", setAcceptsEditingCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setAllowUniversalAccessFromFileURLs",
@@ -3476,6 +3520,8 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setNewWindowsCopyBackForwardList",
        setNewWindowsCopyBackForwardListCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"setPageVisibility", setPageVisibilityCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setPOSIXLocale", setPOSIXLocaleCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},

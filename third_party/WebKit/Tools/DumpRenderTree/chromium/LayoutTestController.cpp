@@ -160,6 +160,7 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindMethod("removeShadowRoot", &LayoutTestController::removeShadowRoot);
   bindMethod("repaintSweepHorizontally",
              &LayoutTestController::repaintSweepHorizontally);
+  bindMethod("resetPageVisibility", &LayoutTestController::resetPageVisibility);
   bindMethod("resumeAnimations", &LayoutTestController::resumeAnimations);
   bindMethod("sampleSVGAnimationForElementAtTime",
              &LayoutTestController::sampleSVGAnimationForElementAtTime);
@@ -200,6 +201,7 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::setMockGeolocationPosition);
   bindMethod("addMockSpeechInputResult",
              &LayoutTestController::addMockSpeechInputResult);
+  bindMethod("setPageVisibility", &LayoutTestController::setPageVisibility);
   bindMethod("setPluginsEnabled", &LayoutTestController::setPluginsEnabled);
   bindMethod("setPopupBlockingEnabled",
              &LayoutTestController::setPopupBlockingEnabled);
@@ -1964,4 +1966,22 @@ void LayoutTestController::setPluginsEnabled(const CppArgumentList& arguments,
     m_shell->applyPreferences();
   }
   result->setNull();
+}
+
+void LayoutTestController::resetPageVisibility(const CppArgumentList& arguments,
+                                               CppVariant* result) {
+  m_shell->webView()->setVisibilityState(WebPageVisibilityStateVisible, true);
+}
+
+void LayoutTestController::setPageVisibility(const CppArgumentList& arguments,
+                                             CppVariant* result) {
+  if (arguments.size() > 0 && arguments[0].isString()) {
+    string newVisibility = arguments[0].toString();
+    if (newVisibility == "visible")
+      m_shell->webView()->setVisibilityState(WebPageVisibilityStateVisible,
+                                             false);
+    else if (newVisibility == "hidden")
+      m_shell->webView()->setVisibilityState(WebPageVisibilityStateHidden,
+                                             false);
+  }
 }

@@ -36,6 +36,7 @@
 #include "DOMTimeStamp.h"
 #include "DocumentTiming.h"
 #include "IconURL.h"
+#include "PageVisibilityState.h"
 #include "QualifiedName.h"
 #include "ScriptExecutionContext.h"
 #include "StringWithDirection.h"
@@ -313,6 +314,9 @@ class Document : public TreeScope, public ScriptExecutionContext {
 #if ENABLE(FULLSCREEN_API)
   DEFINE_ATTRIBUTE_EVENT_LISTENER(webkitfullscreenchange);
 #endif
+#if ENABLE(PAGE_VISIBILITY_API)
+  DEFINE_ATTRIBUTE_EVENT_LISTENER(webkitvisibilitystatechange);
+#endif
 
   ViewportArguments viewportArguments() const { return m_viewportArguments; }
 
@@ -407,6 +411,12 @@ class Document : public TreeScope, public ScriptExecutionContext {
   void setDocumentURI(const String&);
 
   virtual KURL baseURI() const;
+
+#if ENABLE(PAGE_VISIBILITY_API)
+  String webkitVisibilityState() const;
+  bool webkitIsVisible() const;
+  void dispatchVisibilityStateChangeEvent();
+#endif
 
   PassRefPtr<Node> adoptNode(PassRefPtr<Node> source, ExceptionCode&);
 
@@ -1304,6 +1314,10 @@ class Document : public TreeScope, public ScriptExecutionContext {
                                          HitTestResult&) const;
 
   void loadEventDelayTimerFired(Timer<Document>*);
+
+#if ENABLE(PAGE_VISIBILITY_API)
+  PageVisibilityState visibilityState() const;
+#endif
 
   int m_guardRefCount;
 
