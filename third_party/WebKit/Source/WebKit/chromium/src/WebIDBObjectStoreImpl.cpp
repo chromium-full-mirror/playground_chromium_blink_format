@@ -65,7 +65,7 @@ void WebIDBObjectStoreImpl::get(const WebIDBKey& key,
                                 WebIDBCallbacks* callbacks,
                                 const WebIDBTransaction& transaction,
                                 WebExceptionCode& ec) {
-  m_objectStore->get(key, IDBCallbacksProxy::create(callbacks),
+  m_objectStore->get(key, IDBCallbacksProxy::create(adoptPtr(callbacks)),
                      transaction.getIDBTransactionBackendInterface(), ec);
 }
 
@@ -77,7 +77,7 @@ void WebIDBObjectStoreImpl::put(const WebSerializedScriptValue& value,
                                 WebExceptionCode& ec) {
   m_objectStore->put(
       value, key, static_cast<IDBObjectStoreBackendInterface::PutMode>(putMode),
-      IDBCallbacksProxy::create(callbacks),
+      IDBCallbacksProxy::create(adoptPtr(callbacks)),
       transaction.getIDBTransactionBackendInterface(), ec);
 }
 
@@ -85,15 +85,15 @@ void WebIDBObjectStoreImpl::deleteFunction(const WebIDBKey& key,
                                            WebIDBCallbacks* callbacks,
                                            const WebIDBTransaction& transaction,
                                            WebExceptionCode& ec) {
-  m_objectStore->deleteFunction(key, IDBCallbacksProxy::create(callbacks),
-                                transaction.getIDBTransactionBackendInterface(),
-                                ec);
+  m_objectStore->deleteFunction(
+      key, IDBCallbacksProxy::create(adoptPtr(callbacks)),
+      transaction.getIDBTransactionBackendInterface(), ec);
 }
 
 void WebIDBObjectStoreImpl::clear(WebIDBCallbacks* callbacks,
                                   const WebIDBTransaction& transaction,
                                   WebExceptionCode& ec) {
-  m_objectStore->clear(IDBCallbacksProxy::create(callbacks),
+  m_objectStore->clear(IDBCallbacksProxy::create(adoptPtr(callbacks)),
                        transaction.getIDBTransactionBackendInterface(), ec);
 }
 
@@ -132,7 +132,7 @@ void WebIDBObjectStoreImpl::openCursor(const WebIDBKeyRange& keyRange,
                                        const WebIDBTransaction& transaction,
                                        WebExceptionCode& ec) {
   m_objectStore->openCursor(
-      keyRange, direction, IDBCallbacksProxy::create(callbacks),
+      keyRange, direction, IDBCallbacksProxy::create(adoptPtr(callbacks)),
       transaction.getIDBTransactionBackendInterface(), ec);
 }
 

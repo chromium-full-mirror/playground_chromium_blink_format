@@ -87,7 +87,8 @@ void WebIDBDatabaseImpl::deleteObjectStore(const WebString& name,
 void WebIDBDatabaseImpl::setVersion(const WebString& version,
                                     WebIDBCallbacks* callbacks,
                                     WebExceptionCode& ec) {
-  m_databaseBackend->setVersion(version, IDBCallbacksProxy::create(callbacks),
+  m_databaseBackend->setVersion(version,
+                                IDBCallbacksProxy::create(adoptPtr(callbacks)),
                                 m_databaseCallbacks, ec);
 }
 
@@ -114,7 +115,7 @@ void WebIDBDatabaseImpl::close() {
 
 void WebIDBDatabaseImpl::open(WebIDBDatabaseCallbacks* callbacks) {
   ASSERT(!m_databaseCallbacks);
-  m_databaseCallbacks = IDBDatabaseCallbacksProxy::create(callbacks);
+  m_databaseCallbacks = IDBDatabaseCallbacksProxy::create(adoptPtr(callbacks));
   m_databaseBackend->open(m_databaseCallbacks);
 }
 

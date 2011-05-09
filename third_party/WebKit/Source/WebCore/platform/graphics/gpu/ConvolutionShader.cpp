@@ -99,7 +99,7 @@ PassOwnPtr<ConvolutionShader> ConvolutionShader::create(
       loadProgram(context, vertexShaderSource, fragmentShaderSource);
   if (!program)
     return nullptr;
-  return new ConvolutionShader(context, program, kernelWidth);
+  return adoptPtr(new ConvolutionShader(context, program, kernelWidth));
 }
 
 void ConvolutionShader::use(const AffineTransform& transform,

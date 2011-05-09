@@ -81,12 +81,13 @@ IDBDatabaseBackendProxy::createObjectStore(
   // all implementations of IDB interfaces are proxy objects.
   IDBTransactionBackendProxy* transactionProxy =
       static_cast<IDBTransactionBackendProxy*>(transaction);
-  WebIDBObjectStore* objectStore = m_webIDBDatabase->createObjectStore(
-      name, keyPath, autoIncrement, *transactionProxy->getWebIDBTransaction(),
-      ec);
+  OwnPtr<WebIDBObjectStore> objectStore =
+      adoptPtr(m_webIDBDatabase->createObjectStore(
+          name, keyPath, autoIncrement,
+          *transactionProxy->getWebIDBTransaction(), ec));
   if (!objectStore)
     return 0;
-  return IDBObjectStoreBackendProxy::create(objectStore);
+  return IDBObjectStoreBackendProxy::create(objectStore.release());
 }
 
 void IDBDatabaseBackendProxy::deleteObjectStore(
@@ -115,13 +116,13 @@ PassRefPtr<IDBTransactionBackendInterface> IDBDatabaseBackendProxy::transaction(
     unsigned short mode,
     ExceptionCode& ec) {
   WebDOMStringList names(storeNames);
-  WebIDBTransaction* transaction =
-      m_webIDBDatabase->transaction(names, mode, ec);
+  OwnPtr<WebIDBTransaction> transaction =
+      adoptPtr(m_webIDBDatabase->transaction(names, mode, ec));
   if (!transaction) {
     ASSERT(ec);
     return 0;
   }
-  return IDBTransactionBackendProxy::create(transaction);
+  return IDBTransactionBackendProxy::create(transaction.release());
 }
 
 void IDBDatabaseBackendProxy::close(PassRefPtr<IDBDatabaseCallbacks>) {

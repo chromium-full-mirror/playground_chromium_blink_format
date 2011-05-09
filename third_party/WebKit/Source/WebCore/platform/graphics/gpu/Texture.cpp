@@ -124,7 +124,7 @@ PassRefPtr<Texture> Texture::create(GraphicsContext3D* context,
                                     tileBoundsWithBorder.height(), 0, glFormat,
                                     glType);
   }
-  return adoptRef(new Texture(context, textureIds.leakPtr(), format, width,
+  return adoptRef(new Texture(context, textureIds.release(), format, width,
                               height, maxTextureSize));
 }
 

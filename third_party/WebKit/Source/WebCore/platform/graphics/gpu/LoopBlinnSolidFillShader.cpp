@@ -43,7 +43,7 @@ PassOwnPtr<LoopBlinnSolidFillShader> LoopBlinnSolidFillShader::create(
                   generateFragment(type, SolidFill, antialiasType));
   if (!program)
     return nullptr;
-  return new LoopBlinnSolidFillShader(context, program);
+  return adoptPtr(new LoopBlinnSolidFillShader(context, program));
 }
 
 LoopBlinnSolidFillShader::LoopBlinnSolidFillShader(GraphicsContext3D* context,

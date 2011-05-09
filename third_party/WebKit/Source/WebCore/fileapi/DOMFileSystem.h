@@ -112,7 +112,7 @@ void DOMFileSystem::scheduleCallback(
   ASSERT(scriptExecutionContext->isContextThread());
   ASSERT(callback);
   scriptExecutionContext->postTask(
-      new DispatchCallbackTask<CB, CBArg>(callback, arg));
+      adoptPtr(new DispatchCallbackTask<CB, CBArg>(callback, arg)));
 }
 
 }  // namespace

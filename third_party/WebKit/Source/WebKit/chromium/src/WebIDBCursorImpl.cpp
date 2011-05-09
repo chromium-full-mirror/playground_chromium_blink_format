@@ -63,19 +63,21 @@ WebSerializedScriptValue WebIDBCursorImpl::value() const {
 void WebIDBCursorImpl::update(const WebSerializedScriptValue& value,
                               WebIDBCallbacks* callbacks,
                               WebExceptionCode& ec) {
-  m_idbCursorBackend->update(value, IDBCallbacksProxy::create(callbacks), ec);
+  m_idbCursorBackend->update(
+      value, IDBCallbacksProxy::create(adoptPtr(callbacks)), ec);
 }
 
 void WebIDBCursorImpl::continueFunction(const WebIDBKey& key,
                                         WebIDBCallbacks* callbacks,
                                         WebExceptionCode& ec) {
   m_idbCursorBackend->continueFunction(
-      key, IDBCallbacksProxy::create(callbacks), ec);
+      key, IDBCallbacksProxy::create(adoptPtr(callbacks)), ec);
 }
 
 void WebIDBCursorImpl::deleteFunction(WebIDBCallbacks* callbacks,
                                       WebExceptionCode& ec) {
-  m_idbCursorBackend->deleteFunction(IDBCallbacksProxy::create(callbacks), ec);
+  m_idbCursorBackend->deleteFunction(
+      IDBCallbacksProxy::create(adoptPtr(callbacks)), ec);
 }
 
 }  // namespace WebKit

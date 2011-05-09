@@ -111,8 +111,8 @@ void WorkerFileWriterCallbacksBridge::initOnMainThread(
     PassRefPtr<WorkerFileWriterCallbacksBridge> bridge,
     const String& path) {
   ASSERT(!bridge->m_writer);
-  bridge->m_writer =
-      webKitClient()->fileSystem()->createFileWriter(path, bridge.get());
+  bridge->m_writer = adoptPtr(
+      webKitClient()->fileSystem()->createFileWriter(path, bridge.get()));
 }
 
 void WorkerFileWriterCallbacksBridge::shutdownOnMainThread(

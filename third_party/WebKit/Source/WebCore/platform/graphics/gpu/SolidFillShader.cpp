@@ -54,7 +54,7 @@ PassOwnPtr<SolidFillShader> SolidFillShader::create(
                        Shader::NotAntialiased));
   if (!program)
     return nullptr;
-  return new SolidFillShader(context, program);
+  return adoptPtr(new SolidFillShader(context, program));
 }
 
 void SolidFillShader::use(const AffineTransform& transform,

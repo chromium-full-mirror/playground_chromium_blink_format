@@ -67,7 +67,7 @@ void WebIDBTransactionImpl::didCompleteTaskEvents() {
 void WebIDBTransactionImpl::setCallbacks(
     WebIDBTransactionCallbacks* callbacks) {
   RefPtr<IDBTransactionCallbacks> idbCallbacks =
-      IDBTransactionCallbacksProxy::create(callbacks);
+      IDBTransactionCallbacksProxy::create(adoptPtr(callbacks));
   m_backend->setCallbacks(idbCallbacks.get());
 }
 

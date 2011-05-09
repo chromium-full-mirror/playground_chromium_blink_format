@@ -61,7 +61,7 @@ void WebIDBFactoryImpl::open(const WebString& name,
                              unsigned long long maximumSize,
                              BackingStoreType backingStoreType) {
   m_idbFactoryBackend->open(
-      name, IDBCallbacksProxy::create(callbacks), origin, 0, dataDir,
+      name, IDBCallbacksProxy::create(adoptPtr(callbacks)), origin, 0, dataDir,
       maximumSize, static_cast<IDBFactoryBackendInterface::BackingStoreType>(
                        backingStoreType));
 }

@@ -201,10 +201,9 @@ void FileSystemCallbacks::didOpenFileSystem(
     PassOwnPtr<AsyncFileSystem> asyncFileSystem) {
   if (m_successCallback) {
     ASSERT(asyncFileSystem);
-    m_successCallback->handleEvent(
-        DOMFileSystem::create(m_scriptExecutionContext.get(), name,
-                              asyncFileSystem.leakPtr())
-            .get());
+    RefPtr<DOMFileSystem> fileSystem = DOMFileSystem::create(
+        m_scriptExecutionContext.get(), name, asyncFileSystem);
+    m_successCallback->handleEvent(fileSystem.get());
     m_scriptExecutionContext.clear();
   }
   m_successCallback.clear();
@@ -279,7 +278,7 @@ void ResolveURICallbacks::didOpenFileSystem(
   ASSERT(asyncFileSystem);
   RefPtr<DirectoryEntry> root =
       DOMFileSystem::create(m_scriptExecutionContext.get(), name,
-                            asyncFileSystem.leakPtr())
+                            asyncFileSystem)
           ->root();
   root->getDirectory(m_filePath, 0, m_successCallback,
                      ErrorCallbackWrapper::create(

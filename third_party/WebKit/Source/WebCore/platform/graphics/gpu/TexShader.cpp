@@ -54,7 +54,7 @@ PassOwnPtr<TexShader> TexShader::create(GraphicsContext3D* context) {
                        Shader::NotAntialiased));
   if (!program)
     return nullptr;
-  return new TexShader(context, program);
+  return adoptPtr(new TexShader(context, program));
 }
 
 void TexShader::use(const AffineTransform& transform,
