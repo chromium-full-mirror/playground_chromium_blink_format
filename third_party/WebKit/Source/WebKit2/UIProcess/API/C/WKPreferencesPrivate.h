@@ -52,7 +52,8 @@ enum WKEditableLinkBehavior {
 };
 typedef enum WKEditableLinkBehavior WKEditableLinkBehavior;
 
-// Defaults to kWKFontSmoothingLevelMedium.
+// Defaults to kWKFontSmoothingLevelWindows on Windows,
+// kWKFontSmoothingLevelMedium on other platforms.
 WK_EXPORT void WKPreferencesSetFontSmoothingLevel(WKPreferencesRef,
                                                   WKFontSmoothingLevel);
 WK_EXPORT WKFontSmoothingLevel
