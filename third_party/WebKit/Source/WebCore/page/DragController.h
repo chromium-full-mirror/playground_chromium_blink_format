@@ -79,9 +79,16 @@ class DragController {
   }
   DragSourceAction delegateDragSourceAction(const IntPoint& pagePoint);
 
+  Node* draggableNode(const Frame*,
+                      Node*,
+                      bool dhtmlOK,
+                      bool uaOK,
+                      int x,
+                      int y,
+                      bool& dhtmlWillDrag) const;
   bool mayStartDragAtEventLocation(const Frame*,
                                    const IntPoint& framePos,
-                                   Node*);
+                                   Node*) const;
   void dragEnded();
 
   void placeDragCaret(const IntPoint&);
