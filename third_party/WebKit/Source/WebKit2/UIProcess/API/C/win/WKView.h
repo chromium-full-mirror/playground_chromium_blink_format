@@ -99,6 +99,8 @@ WK_EXPORT void WKViewSetFindIndicatorCallback(
 WK_EXPORT WKViewFindIndicatorCallback
 WKViewGetFindIndicatorCallback(WKViewRef view, void** context);
 
+WK_EXPORT bool WKViewIsPageOverlayInstalled(WKViewRef view);
+
 WK_EXPORT void WKViewSetDrawsTransparentBackground(
     WKViewRef view,
     bool drawsTransparentBackground);

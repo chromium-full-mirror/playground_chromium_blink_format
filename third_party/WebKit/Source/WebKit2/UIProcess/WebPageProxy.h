@@ -432,6 +432,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
       bool fadeOut);
   void didFindString(const String&, uint32_t matchCount);
   void didFailToFindString(const String&);
+#if PLATFORM(WIN)
+  void didInstallOrUninstallPageOverlay(bool);
+#endif
 
   void getContentsAsString(PassRefPtr<StringCallback>);
   void getMainResourceDataOfFrame(WebFrameProxy*, PassRefPtr<DataCallback>);
