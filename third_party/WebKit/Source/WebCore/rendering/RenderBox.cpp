@@ -1012,7 +1012,7 @@ void RenderBox::paintMaskImages(const PaintInfo& paintInfo,
   if (allMaskImagesLoaded) {
     paintFillLayers(paintInfo, Color(), style()->maskLayers(), tx, ty, w, h,
                     BackgroundBleedNone, compositeOp);
-    paintNinePieceImage(paintInfo.context, tx, ty, w, h, style(),
+    paintNinePieceImage(paintInfo.context, IntRect(tx, ty, w, h), style(),
                         style()->maskBoxImage(), compositeOp);
   }
 

@@ -161,10 +161,7 @@ class RenderBoxModelObject : public RenderObject {
                    bool includeLogicalLeftEdge = true,
                    bool includeLogicalRightEdge = true);
   bool paintNinePieceImage(GraphicsContext*,
-                           int tx,
-                           int ty,
-                           int w,
-                           int h,
+                           const IntRect&,
                            const RenderStyle*,
                            const NinePieceImage&,
                            CompositeOperator = CompositeSourceOver);
