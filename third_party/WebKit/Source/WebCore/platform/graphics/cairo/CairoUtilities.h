@@ -51,6 +51,7 @@ void drawPatternToCairoContext(cairo_t* cr,
                                const FloatPoint& phase,
                                cairo_operator_t op,
                                const FloatRect& destRect);
+PassRefPtr<cairo_surface_t> copyCairoImageSurface(cairo_surface_t*);
 
 }  // namespace WebCore
 
