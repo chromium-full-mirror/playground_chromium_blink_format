@@ -303,6 +303,8 @@ class FrameView : public ScrollView {
 
   virtual bool shouldSuspendScrollAnimations() const;
 
+  void setAnimatorsAreActive(bool);
+
  protected:
   virtual bool scrollContentsFastPath(const IntSize& scrollDelta,
                                       const IntRect& rectToScroll,

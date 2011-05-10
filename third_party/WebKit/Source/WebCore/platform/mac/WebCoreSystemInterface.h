@@ -327,6 +327,8 @@ extern WKScrollbarPainterRef (*wkVerticalScrollbarPainterForController)(
     WKScrollbarPainterControllerRef);
 extern WKScrollbarPainterRef (*wkHorizontalScrollbarPainterForController)(
     WKScrollbarPainterControllerRef);
+extern int (*wkScrollbarPainterControllerStyle)(
+    WKScrollbarPainterControllerRef);
 extern void (*wkSetScrollbarPainterControllerStyle)(
     WKScrollbarPainterControllerRef,
     int newStyle);
