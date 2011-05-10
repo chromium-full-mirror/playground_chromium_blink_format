@@ -604,8 +604,7 @@ class RenderBox : public RenderBoxModelObject {
   void paintMaskImages(const PaintInfo&, int tx, int ty, int width, int height);
 
 #if PLATFORM(MAC)
-  void paintCustomHighlight(int tx,
-                            int ty,
+  void paintCustomHighlight(LayerOffset,
                             const AtomicString& type,
                             bool behindText);
 #endif

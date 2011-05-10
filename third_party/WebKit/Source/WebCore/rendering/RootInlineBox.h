@@ -126,8 +126,7 @@ class RootInlineBox : public InlineFlowBox {
 #if PLATFORM(MAC)
   void addHighlightOverflow();
   void paintCustomHighlight(PaintInfo&,
-                            int tx,
-                            int ty,
+                            LayerOffset,
                             const AtomicString& highlightType);
 #endif
 

@@ -291,7 +291,7 @@ void RenderScrollbar::paintPart(GraphicsContext* graphicsContext,
   RenderScrollbarPart* partRenderer = m_parts.get(partType);
   if (!partRenderer)
     return;
-  partRenderer->paintIntoRect(graphicsContext, x(), y(), rect);
+  partRenderer->paintIntoRect(graphicsContext, pos(), rect);
 }
 
 IntRect RenderScrollbar::buttonRect(ScrollbarPart partType) {
