@@ -199,7 +199,6 @@ void MediaPlayerPrivateAVFoundation::load(const String& url) {
 void MediaPlayerPrivateAVFoundation::playabilityKnown() {
   LOG(Media, "MediaPlayerPrivateAVFoundation::playabilityKnown(%p)", this);
 
-  updateStates();
   if (m_assetIsPlayable)
     return;
 
@@ -316,7 +315,8 @@ IntSize MediaPlayerPrivateAVFoundation::naturalSize() const {
 }
 
 void MediaPlayerPrivateAVFoundation::setNaturalSize(IntSize size) {
-  LOG(Media, "MediaPlayerPrivateAVFoundation:sizeChanged(%p) - size = %d x %d",
+  LOG(Media,
+      "MediaPlayerPrivateAVFoundation:setNaturalSize(%p) - size = %d x %d",
       this, size.width(), size.height());
 
   IntSize oldSize = m_cachedNaturalSize;
@@ -525,18 +525,15 @@ void MediaPlayerPrivateAVFoundation::acceleratedRenderingStateChanged() {
 void MediaPlayerPrivateAVFoundation::metadataLoaded() {
   m_loadingMetadata = false;
   tracksChanged();
-  updateStates();
 }
 
 void MediaPlayerPrivateAVFoundation::rateChanged() {
-  updateStates();
   m_player->rateChanged();
 }
 
 void MediaPlayerPrivateAVFoundation::loadedTimeRangesChanged() {
   m_cachedLoadedTimeRanges = 0;
   m_cachedMaxTimeLoaded = 0;
-  updateStates();
 
   // For some media files, reported duration is estimated and updated as media
   // is loaded
@@ -768,9 +765,11 @@ void MediaPlayerPrivateAVFoundation::dispatchNotification() {
       break;
     case Notification::ItemSeekableTimeRangesChanged:
       seekableTimeRangesChanged();
+      updateStates();
       break;
     case Notification::ItemLoadedTimeRangesChanged:
       loadedTimeRangesChanged();
+      updateStates();
       break;
     case Notification::ItemPresentationSizeChanged:
       sizeChanged();
@@ -786,6 +785,7 @@ void MediaPlayerPrivateAVFoundation::dispatchNotification() {
       updateStates();
       break;
     case Notification::PlayerRateChanged:
+      updateStates();
       rateChanged();
       break;
     case Notification::PlayerTimeChanged:
@@ -796,8 +796,10 @@ void MediaPlayerPrivateAVFoundation::dispatchNotification() {
       break;
     case Notification::AssetMetadataLoaded:
       metadataLoaded();
+      updateStates();
       break;
     case Notification::AssetPlayabilityKnown:
+      updateStates();
       playabilityKnown();
       break;
     case Notification::None:
