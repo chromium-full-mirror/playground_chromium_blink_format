@@ -428,7 +428,11 @@ class RenderObject : public CachedResourceClient {
     return m_isAnonymous &&
            (style()->display() == BLOCK || style()->display() == BOX) &&
            style()->styleType() == NOPSEUDO && isRenderBlock() &&
-           !isListMarker();
+           !isListMarker()
+#if ENABLE(FULLSCREEN_API)
+           && !isRenderFullScreen()
+#endif
+        ;
   }
   bool isAnonymousColumnsBlock() const {
     return style()->specifiesColumns() && isAnonymousBlock();
