@@ -49,7 +49,8 @@ void PlatformCanvas::resize(const IntSize& size) {
     return;
   m_size = size;
 #if USE(SKIA)
-  m_skiaCanvas = skia::CreateBitmapCanvas(size.width(), size.height(), false);
+  m_skiaCanvas =
+      adoptPtr(skia::CreateBitmapCanvas(size.width(), size.height(), false));
 #elif USE(CG)
   size_t bufferSize = size.width() * size.height() * 4;
   m_pixelData = adoptArrayPtr(new uint8_t[bufferSize]);
