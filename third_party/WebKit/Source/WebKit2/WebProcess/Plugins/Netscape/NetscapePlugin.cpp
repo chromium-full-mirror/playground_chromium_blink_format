@@ -292,6 +292,14 @@ void NetscapePlugin::setCookiesForURL(const String& urlString,
   m_pluginController->setCookiesForURL(urlString, cookieString);
 }
 
+bool NetscapePlugin::getAuthenticationInfo(
+    const ProtectionSpace& protectionSpace,
+    String& username,
+    String& password) {
+  return m_pluginController->getAuthenticationInfo(protectionSpace, username,
+                                                   password);
+}
+
 NPError NetscapePlugin::NPP_New(NPMIMEType pluginType,
                                 uint16_t mode,
                                 int16_t argc,
