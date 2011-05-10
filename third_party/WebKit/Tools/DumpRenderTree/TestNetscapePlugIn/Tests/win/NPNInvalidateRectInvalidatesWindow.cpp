@@ -111,7 +111,7 @@ NPError NPNInvalidateRectInvalidatesWindow::NPP_SetWindow(NPP instance,
   // window to
   // accumulate an update region when the DWM is disabled.
 
-  HWND testHarnessWindow = ::GetAncestor(window(), GA_ROOT);
+  HWND testHarnessWindow = this->testHarnessWindow();
   if (!testHarnessWindow) {
     pluginLog(instance, "Failed to get test harness window");
     return NPERR_GENERIC_ERROR;

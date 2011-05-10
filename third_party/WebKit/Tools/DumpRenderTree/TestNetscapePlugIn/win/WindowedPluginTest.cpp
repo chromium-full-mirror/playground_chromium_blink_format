@@ -33,6 +33,10 @@ static const wchar_t instancePointerProperty[] =
 WindowedPluginTest::WindowedPluginTest(NPP npp, const string& identifier)
     : PluginTest(npp, identifier), m_window(0), m_originalWndProc(0) {}
 
+HWND WindowedPluginTest::testHarnessWindow() const {
+  return ::GetAncestor(window(), GA_ROOT);
+}
+
 NPError WindowedPluginTest::NPP_SetWindow(NPP instance, NPWindow* window) {
   HWND newWindow = reinterpret_cast<HWND>(window->window);
   if (newWindow == m_window)
