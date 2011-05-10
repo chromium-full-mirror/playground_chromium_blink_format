@@ -28,7 +28,7 @@
 #include "CSSGradientValue.h"
 #include "CSSParserValues.h"
 #include "CSSPropertySourceData.h"
-#include "CSSSelectorList.h"
+#include "CSSSelector.h"
 #include "Color.h"
 #include "MediaQuery.h"
 #include <wtf/HashMap.h>
@@ -44,8 +44,7 @@ class CSSPrimitiveValueCache;
 class CSSProperty;
 class CSSRule;
 class CSSRuleList;
-class CSSSelector;
-class CSSStyleRule;
+class CSSSelectorList;
 class CSSStyleSheet;
 class CSSValue;
 class CSSValueList;
@@ -53,7 +52,6 @@ class Document;
 class MediaList;
 class MediaQueryExp;
 class StyleBase;
-class StyleList;
 class WebKitCSSKeyframeRule;
 class WebKitCSSKeyframesRule;
 
