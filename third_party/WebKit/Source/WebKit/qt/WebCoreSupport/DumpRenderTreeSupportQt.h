@@ -96,6 +96,7 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
   static QVariantList firstRectForCharacterRange(QWebPage* page,
                                                  int location,
                                                  int length);
+  static void confirmComposition(QWebPage*, const char* text);
 
   static bool pauseAnimation(QWebFrame*,
                              const QString& name,

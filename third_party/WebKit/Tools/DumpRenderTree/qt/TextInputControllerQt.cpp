@@ -154,3 +154,8 @@ QVariantList TextInputController::firstRectForCharacterRange(int location,
   return DumpRenderTreeSupportQt::firstRectForCharacterRange(
       qobject_cast<QWebPage*>(parent()), location, length);
 }
+
+void TextInputController::unmarkText() {
+  DumpRenderTreeSupportQt::confirmComposition(qobject_cast<QWebPage*>(parent()),
+                                              0);
+}
