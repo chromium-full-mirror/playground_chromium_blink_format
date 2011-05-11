@@ -281,6 +281,8 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::storeWebScriptObject);
   bindMethod("deleteAllLocalStorage",
              &LayoutTestController::deleteAllLocalStorage);
+  bindMethod("localStorageDiskUsageForOrigin",
+             &LayoutTestController::localStorageDiskUsageForOrigin);
   bindMethod("originsWithLocalStorage",
              &LayoutTestController::originsWithLocalStorage);
   bindMethod("deleteLocalStorageForOrigin",
@@ -1967,6 +1969,12 @@ void LayoutTestController::setValueForUser(const CppArgumentList& arguments,
 }
 
 void LayoutTestController::deleteAllLocalStorage(
+    const CppArgumentList& arguments,
+    CppVariant*) {
+  // Not Implemented
+}
+
+void LayoutTestController::localStorageDiskUsageForOrigin(
     const CppArgumentList& arguments,
     CppVariant*) {
   // Not Implemented
