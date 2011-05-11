@@ -61,7 +61,7 @@ void WebContext::platformInitializeWebProcess(
       CFURLCacheMemoryCapacity(cfurlCache.get());
 
   RetainPtr<CFStringRef> cfURLCachePath(AdoptCF,
-                                        wkCopyFoundationCacheDirectory(0));
+                                        wkCopyFoundationCacheDirectory());
   parameters.cfURLCachePath = String(cfURLCachePath.get());
   // Remove the ending '\' (necessary to have CFNetwork find the Cache file).
   ASSERT(parameters.cfURLCachePath.length());
@@ -72,8 +72,6 @@ void WebContext::platformInitializeWebProcess(
   parameters.uiProcessBundleIdentifier =
       String(reinterpret_cast<CFStringRef>(CFBundleGetValueForInfoDictionaryKey(
           CFBundleGetMainBundle(), kCFBundleIdentifierKey)));
-  parameters.serializedDefaultStorageSession.adoptCF(
-      wkCopySerializedDefaultStorageSession());
 #endif  // USE(CFURLSTORAGESESSIONS)
 
   parameters.initialHTTPCookieAcceptPolicy = m_initialHTTPCookieAcceptPolicy;
