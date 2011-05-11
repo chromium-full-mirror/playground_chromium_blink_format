@@ -245,7 +245,7 @@ inline PropertyTable::PropertyTable(unsigned initialCapacity)
   ASSERT(isPowerOf2(m_indexSize));
 }
 
-inline PropertyTable::PropertyTable(JSGlobalData& globalData,
+inline PropertyTable::PropertyTable(JSGlobalData&,
                                     JSCell* owner,
                                     const PropertyTable& other)
     : m_indexSize(other.m_indexSize),
@@ -260,7 +260,7 @@ inline PropertyTable::PropertyTable(JSGlobalData& globalData,
   iterator end = this->end();
   for (iterator iter = begin(); iter != end; ++iter) {
     iter->key->ref();
-    writeBarrier(globalData, owner, iter->specificValue.get());
+    Heap::writeBarrier(owner, iter->specificValue.get());
   }
 
   // Copy the m_deletedOffsets vector.
@@ -269,7 +269,7 @@ inline PropertyTable::PropertyTable(JSGlobalData& globalData,
     m_deletedOffsets = adoptPtr(new Vector<unsigned>(*otherDeletedOffsets));
 }
 
-inline PropertyTable::PropertyTable(JSGlobalData& globalData,
+inline PropertyTable::PropertyTable(JSGlobalData&,
                                     JSCell* owner,
                                     unsigned initialCapacity,
                                     const PropertyTable& other)
@@ -286,7 +286,7 @@ inline PropertyTable::PropertyTable(JSGlobalData& globalData,
     ASSERT(canInsert());
     reinsert(*iter);
     iter->key->ref();
-    writeBarrier(globalData, owner, iter->specificValue.get());
+    Heap::writeBarrier(owner, iter->specificValue.get());
   }
 
   // Copy the m_deletedOffsets vector.

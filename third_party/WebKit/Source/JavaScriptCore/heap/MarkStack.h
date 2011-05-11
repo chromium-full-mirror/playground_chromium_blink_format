@@ -26,9 +26,9 @@
 #ifndef MarkStack_h
 #define MarkStack_h
 
+#include "HandleTypes.h"
 #include "JSValue.h"
 #include "Register.h"
-#include "WriteBarrier.h"
 #include <wtf/HashSet.h>
 #include <wtf/Vector.h>
 #include <wtf/Noncopyable.h>
@@ -39,6 +39,8 @@ namespace JSC {
 class ConservativeRoots;
 class JSGlobalData;
 class Register;
+template <typename T>
+class WriteBarrierBase;
 
 enum MarkSetProperties { MayContainNullValues, NoNullValues };
 
@@ -62,21 +64,10 @@ class MarkStack {
   }
 
   template <typename T>
-  void append(WriteBarrierBase<T>*);
-
-  static void validateSet(JSValue*, size_t);
-  static void validateValue(JSValue);
-
-  void appendValues(WriteBarrierBase<Unknown>* barriers,
-                    size_t count,
-                    MarkSetProperties properties = NoNullValues) {
-    JSValue* values = barriers->slot();
-#if !ASSERT_DISABLED
-    validateSet(values, count);
-#endif
-    if (count)
-      m_markSets.append(MarkSet(values, values + count, properties));
-  }
+  inline void append(WriteBarrierBase<T>*);
+  inline void appendValues(WriteBarrierBase<Unknown>*,
+                           size_t count,
+                           MarkSetProperties = NoNullValues);
 
   void append(ConservativeRoots&);
 
@@ -90,6 +81,10 @@ class MarkStack {
  private:
   friend class HeapRootVisitor;  // Allowed to mark a JSValue* or JSCell**
                                  // directly.
+
+  static void validateSet(JSValue*, size_t);
+  static void validateValue(JSValue);
+
   void append(JSValue*);
   void append(JSValue*, size_t count);
   void append(JSCell**);
@@ -211,11 +206,6 @@ inline void MarkStack::append(JSValue* slot, size_t count) {
   validateSet(slot, count);
 #endif
   m_markSets.append(MarkSet(slot, slot + count, NoNullValues));
-}
-
-template <typename T>
-inline void MarkStack::append(WriteBarrierBase<T>* slot) {
-  internalAppend(*slot->slot());
 }
 
 ALWAYS_INLINE void MarkStack::append(JSValue* value) {
