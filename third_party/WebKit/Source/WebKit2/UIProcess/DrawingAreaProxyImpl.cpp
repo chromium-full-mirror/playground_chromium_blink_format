@@ -197,6 +197,10 @@ void DrawingAreaProxyImpl::didUpdateBackingStoreState(
 
   m_isWaitingForDidUpdateBackingStoreState = false;
 
+  // Stop the responsiveness timer that was started in
+  // sendUpdateBackingStoreState.
+  m_webPageProxy->process()->responsivenessTimer()->stop();
+
   if (m_nextBackingStoreStateID != m_currentBackingStoreStateID)
     sendUpdateBackingStoreState(RespondImmediately);
   else
@@ -303,6 +307,7 @@ void DrawingAreaProxyImpl::sendUpdateBackingStoreState(
 
   m_isWaitingForDidUpdateBackingStoreState =
       respondImmediatelyOrNot == RespondImmediately;
+
   m_webPageProxy->process()->send(
       Messages::DrawingArea::UpdateBackingStoreState(
           m_nextBackingStoreStateID,
@@ -310,6 +315,13 @@ void DrawingAreaProxyImpl::sendUpdateBackingStoreState(
           m_scrollOffset),
       m_webPageProxy->pageID());
   m_scrollOffset = IntSize();
+
+  if (m_isWaitingForDidUpdateBackingStoreState) {
+    // Start the responsiveness timer. We will stop it when we hear back from
+    // the WebProcess
+    // in didUpdateBackingStoreState.
+    m_webPageProxy->process()->responsivenessTimer()->start();
+  }
 
 #if USE(ACCELERATED_COMPOSITING)
   if (m_isWaitingForDidUpdateBackingStoreState &&
