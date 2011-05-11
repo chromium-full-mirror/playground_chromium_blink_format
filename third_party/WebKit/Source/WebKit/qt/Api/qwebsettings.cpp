@@ -56,7 +56,7 @@
 #include "NetworkStateNotifier.h"
 
 void QWEBKIT_EXPORT qt_networkAccessAllowed(bool isAllowed) {
-#if USE(QT_BEARER)
+#if ENABLE(QT_BEARER)
   WebCore::networkStateNotifier().setNetworkAccessAllowed(isAllowed);
 #endif
 }
@@ -189,7 +189,9 @@ void QWebSettingsPrivate::apply() {
         QWebSettings::AcceleratedCompositingEnabled,
         global->attributes.value(QWebSettings::AcceleratedCompositingEnabled));
 
-    settings->setAcceleratedCompositingEnabled(value);
+    settings->setAcceleratedCompositingFor3DTransformsEnabled(value);
+    settings->setAcceleratedCompositingForAnimationEnabled(value);
+    settings->setAcceleratedCompositingForVideoEnabled(value);
 #endif
 #if ENABLE(WEBGL)
     value =
@@ -197,6 +199,9 @@ void QWebSettingsPrivate::apply() {
                          global->attributes.value(QWebSettings::WebGLEnabled));
 
     settings->setWebGLEnabled(value);
+#if USE(ACCELERATED_COMPOSITING)
+    settings->setAcceleratedCompositingForCanvasEnabled(value);
+#endif
 #endif
 
     value = attributes.value(
