@@ -482,7 +482,7 @@ void WebView::setCacheModel(WebCacheModel cacheModel) {
 
   RetainPtr<CFURLCacheRef> cfurlCache(AdoptCF, CFURLCacheCopySharedURLCache());
   RetainPtr<CFStringRef> cfurlCacheDirectory(AdoptCF,
-                                             wkCopyFoundationCacheDirectory());
+                                             wkCopyFoundationCacheDirectory(0));
   if (!cfurlCacheDirectory)
     cfurlCacheDirectory.adoptCF(
         WebCore::localUserSpecificStorageDirectory().createCFString());

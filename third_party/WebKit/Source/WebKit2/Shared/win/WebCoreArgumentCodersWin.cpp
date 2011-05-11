@@ -29,7 +29,9 @@
 #if USE(CFNETWORK)
 #include "ArgumentCodersCF.h"
 #include "PlatformCertificateInfo.h"
+#include <CFNetwork/CFURLRequestPriv.h>
 #include <WebCore/CertificateCFWin.h>
+#include <WebCore/ResourceHandle.h>
 #include <WebKitSystemInterface/WebKitSystemInterface.h>
 #endif
 
@@ -76,8 +78,15 @@ bool decodeResourceRequest(ArgumentDecoder* decoder,
           dictionary.get(), CoreIPC::tokenNullTypeRef());
   if (!cfURLRequest)
     return false;
+  CFMutableURLRequestRef mutableCFURLRequest =
+      CFURLRequestCreateMutableCopy(0, cfURLRequest);
+  CFRelease(cfURLRequest);
+#if USE(CFURLSTORAGESESSIONS)
+  wkSetRequestStorageSession(WebCore::ResourceHandle::currentStorageSession(),
+                             mutableCFURLRequest);
+#endif
 
-  resourceRequest = WebCore::ResourceRequest(cfURLRequest);
+  resourceRequest = WebCore::ResourceRequest(mutableCFURLRequest);
   return true;
 #else
   return false;

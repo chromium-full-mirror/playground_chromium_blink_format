@@ -279,6 +279,10 @@ static RetainPtr<CFCachedURLResponseRef> cachedResponseForURL(WebPage* webPage,
       AdoptCF,
       CFURLRequestCreateMutable(
           0, cfURL.get(), kCFURLRequestCachePolicyReloadIgnoringCache, 60, 0));
+#if USE(CFURLSTORAGESESSIONS)
+  wkSetRequestStorageSession(ResourceHandle::currentStorageSession(),
+                             request.get());
+#endif
 
   RetainPtr<CFStringRef> userAgent(AdoptCF,
                                    webPage->userAgent().createCFString());
@@ -287,9 +291,9 @@ static RetainPtr<CFCachedURLResponseRef> cachedResponseForURL(WebPage* webPage,
 
   RetainPtr<CFURLCacheRef> cache;
 #if USE(CFURLSTORAGESESSIONS)
-  if (CFURLStorageSessionRef storageSession =
-          ResourceHandle::privateBrowsingStorageSession())
-    cache.adoptCF(wkCopyURLCache(storageSession));
+  if (CFURLStorageSessionRef currentStorageSession =
+          ResourceHandle::currentStorageSession())
+    cache.adoptCF(wkCopyURLCache(currentStorageSession));
   else
 #endif
     cache.adoptCF(CFURLCacheCopySharedURLCache());
