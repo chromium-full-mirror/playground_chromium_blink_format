@@ -254,6 +254,8 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindMethod("accessStoredWebScriptObject",
              &LayoutTestController::accessStoredWebScriptObject);
   bindMethod("addDisallowedURL", &LayoutTestController::addDisallowedURL);
+  bindMethod("applicationCacheDiskUsageForOrigin",
+             &LayoutTestController::applicationCacheDiskUsageForOrigin);
   bindMethod("callShouldCloseOnWebView",
              &LayoutTestController::callShouldCloseOnWebView);
   bindMethod("clearAllApplicationCaches",
@@ -929,6 +931,14 @@ void LayoutTestController::setApplicationCacheOriginQuota(
 void LayoutTestController::originsWithApplicationCache(const CppArgumentList&,
                                                        CppVariant* result) {
   // FIXME: Implement to support getting origins that have application caches.
+  result->setNull();
+}
+
+void LayoutTestController::applicationCacheDiskUsageForOrigin(
+    const CppArgumentList&,
+    CppVariant* result) {
+  // FIXME: Implement to support getting disk usage by all application cache for
+  // an origin.
   result->setNull();
 }
 

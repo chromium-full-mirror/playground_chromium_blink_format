@@ -614,6 +614,27 @@ static JSValueRef clearApplicationCacheForOriginCallback(
   return JSValueMakeUndefined(context);
 }
 
+static JSValueRef applicationCacheDiskUsageForOriginCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  if (argumentCount < 1)
+    return JSValueMakeUndefined(context);
+
+  JSRetainPtr<JSStringRef> originURL(
+      Adopt, JSValueToStringCopy(context, arguments[0], exception));
+  ASSERT(!*exception);
+
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+
+  return JSValueMakeNumber(
+      context, controller->applicationCacheDiskUsageForOrigin(originURL.get()));
+}
+
 static JSValueRef originsWithApplicationCacheCallback(
     JSContextRef context,
     JSObjectRef function,
@@ -3287,6 +3308,9 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"apiTestGoToCurrentBackForwardItem",
        apiTestGoToCurrentBackForwardItemCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"applicationCacheDiskUsageForOrigin",
+       applicationCacheDiskUsageForOriginCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"callShouldCloseOnWebView", callShouldCloseOnWebViewCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
