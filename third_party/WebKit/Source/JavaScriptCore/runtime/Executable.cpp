@@ -160,6 +160,13 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
   }
 #endif
 
+#if ENABLE(JIT)
+  Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_evalCodeBlock) +
+                                          m_jitCodeForCall.size());
+#else
+  Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_evalCodeBlock));
+#endif
+
   return 0;
 }
 
@@ -223,6 +230,13 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
       m_programCodeBlock->discardBytecode();
 #endif
   }
+#endif
+
+#if ENABLE(JIT)
+  Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_programCodeBlock) +
+                                          m_jitCodeForCall.size());
+#else
+  Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_programCodeBlock));
 #endif
 
   return 0;
@@ -323,6 +337,13 @@ JSObject* FunctionExecutable::compileForCallInternal(
   }
 #endif
 
+#if ENABLE(JIT)
+  Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForCall) +
+                                          m_jitCodeForCall.size());
+#else
+  Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForCall));
+#endif
+
   return 0;
 }
 
@@ -376,6 +397,13 @@ JSObject* FunctionExecutable::compileForConstructInternal(
       m_codeBlockForConstruct->discardBytecode();
 #endif
   }
+#endif
+
+#if ENABLE(JIT)
+  Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForConstruct) +
+                                          m_jitCodeForConstruct.size());
+#else
+  Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForConstruct));
 #endif
 
   return 0;
