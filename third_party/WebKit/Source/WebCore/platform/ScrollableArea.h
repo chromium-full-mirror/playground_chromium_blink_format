@@ -149,7 +149,7 @@ class ScrollableArea {
     ASSERT_NOT_REACHED();
     return IntPoint();
   }
-  virtual IntRect visibleContentRect(bool = false) const {
+  virtual IntRect visibleContentRect(bool /*includeScrollbars*/ = false) const {
     ASSERT_NOT_REACHED();
     return IntRect();
   }
