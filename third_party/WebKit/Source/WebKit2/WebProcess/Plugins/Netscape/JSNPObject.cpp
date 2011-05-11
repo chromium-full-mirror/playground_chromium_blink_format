@@ -70,8 +70,6 @@ JSNPObject::JSNPObject(JSGlobalObject* globalObject,
 JSNPObject::~JSNPObject() {
   if (!m_npObject)
     return;
-
-  m_objectMap->jsNPObjectDestroyed(this);
   releaseNPObject(m_npObject);
 }
 
