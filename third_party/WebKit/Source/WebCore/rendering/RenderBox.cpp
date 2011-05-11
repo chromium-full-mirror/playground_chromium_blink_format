@@ -914,7 +914,7 @@ void RenderBox::paintBoxDecorationsWithSize(PaintInfo& paintInfo,
         theme()->paintBorderOnly(this, paintInfo,
                                  IntRect(tx, ty, width, height)))) &&
       style()->hasBorder())
-    paintBorder(paintInfo.context, tx, ty, width, height, style(),
+    paintBorder(paintInfo.context, IntRect(tx, ty, width, height), style(),
                 bleedAvoidance);
 
   if (bleedAvoidance == BackgroundBleedUseTransparencyLayer)

@@ -152,10 +152,7 @@ class RenderBoxModelObject : public RenderObject {
   virtual void childBecameNonInline(RenderObject* /*child*/) {}
 
   void paintBorder(GraphicsContext*,
-                   int tx,
-                   int ty,
-                   int w,
-                   int h,
+                   const IntRect&,
                    const RenderStyle*,
                    BackgroundBleedAvoidance = BackgroundBleedNone,
                    bool includeLogicalLeftEdge = true,
