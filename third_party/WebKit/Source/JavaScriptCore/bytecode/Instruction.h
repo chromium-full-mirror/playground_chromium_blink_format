@@ -73,6 +73,8 @@ struct PolymorphicAccessStructureList {
       WriteBarrierBase<StructureChain> chain;
     } u;
 
+    PolymorphicStubInfo() { u.proto.clear(); }
+
     void set(JSGlobalData& globalData,
              JSCell* owner,
              PolymorphicAccessStructureListStubRoutineType _stubRoutine,
@@ -135,7 +137,11 @@ struct PolymorphicAccessStructureList {
   void visitAggregate(SlotVisitor& visitor, int count) {
     for (int i = 0; i < count; ++i) {
       PolymorphicStubInfo& info = list[i];
-      ASSERT(info.base);
+      if (!info.base) {
+        // We're being marked during initialisation of an entry
+        ASSERT(!info.u.proto);
+        continue;
+      }
 
       visitor.append(&info.base);
       if (info.u.proto && !info.isChain)
