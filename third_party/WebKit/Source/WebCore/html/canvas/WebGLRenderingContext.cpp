@@ -3256,7 +3256,7 @@ void WebGLRenderingContext::texImage2DBase(GC3Denum target,
       return;
     }
   }
-  if (!pixels && !isResourceSafe()) {
+  if (!pixels) {
     bool succeed = m_context->texImage2DResourceSafe(
         target, level, internalformat, width, height, border, format, type,
         m_unpackAlignment);

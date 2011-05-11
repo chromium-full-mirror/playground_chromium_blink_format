@@ -1021,6 +1021,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
 #endif
 
   int m_currentWidth, m_currentHeight;
+  bool m_isResourceSafe;
 
 #if PLATFORM(MAC)
   CGLContextObj m_contextObj;
