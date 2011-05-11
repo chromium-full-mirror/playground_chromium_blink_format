@@ -1905,6 +1905,7 @@ void DragCaretController::paintDragCaret(Frame* frame,
     paintCaret(m_position.deepEquivalent().deprecatedNode(), p, tx, ty,
                clipRect);
 #else
+  UNUSED_PARAM(frame);
   UNUSED_PARAM(p);
   UNUSED_PARAM(tx);
   UNUSED_PARAM(ty);
