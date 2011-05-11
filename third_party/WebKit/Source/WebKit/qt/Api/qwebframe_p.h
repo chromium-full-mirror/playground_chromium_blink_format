@@ -45,7 +45,7 @@ class FrameLoaderClientQt;
 class FrameView;
 class HTMLFrameOwnerElement;
 class Scrollbar;
-class TextureMapperContentLayer;
+class TextureMapperNode;
 }
 class QWebPage;
 
@@ -83,7 +83,7 @@ class QWebFramePrivate {
         marginHeight(-1)
 #if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
         ,
-        rootGraphicsLayer(0)
+        rootTextureMapperNode(0)
 #endif
   {
   }
@@ -130,7 +130,7 @@ class QWebFramePrivate {
   int marginWidth;
   int marginHeight;
 #if USE(ACCELERATED_COMPOSITING) && USE(TEXTURE_MAPPER)
-  WebCore::TextureMapperContentLayer* rootGraphicsLayer;
+  WebCore::TextureMapperNode* rootTextureMapperNode;
   OwnPtr<WebCore::TextureMapper> textureMapper;
 #endif
 
