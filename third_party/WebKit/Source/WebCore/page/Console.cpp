@@ -53,6 +53,8 @@ namespace WebCore {
 
 Console::Console(Frame* frame) : m_frame(frame) {}
 
+Console::~Console() {}
+
 Frame* Console::frame() const {
   return m_frame;
 }

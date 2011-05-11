@@ -30,12 +30,9 @@
 #ifndef InjectedScriptHost_h
 #define InjectedScriptHost_h
 
-#include "Console.h"
+#include "ConsoleTypes.h"
 #include "InspectorAgent.h"
-#include "PlatformString.h"
 #include "ScriptState.h"
-
-#include <wtf/HashMap.h>
 #include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
 
