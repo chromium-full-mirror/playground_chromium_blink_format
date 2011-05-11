@@ -166,6 +166,10 @@ CFURLRequestRef willSendRequest(CFURLConnectionRef conn,
               kCFCompareCaseInsensitive)) {
         RetainPtr<CFMutableURLRequestRef> mutableRequest(
             AdoptCF, CFURLRequestCreateMutableCopy(0, cfRequest));
+#if USE(CFURLSTORAGESESSIONS)
+        wkSetRequestStorageSession(ResourceHandle::currentStorageSession(),
+                                   mutableRequest.get());
+#endif
         CFURLRequestSetHTTPRequestMethod(mutableRequest.get(),
                                          lastHTTPMethod.get());
 
@@ -401,11 +405,9 @@ static CFURLRequestRef makeFinalRequest(const ResourceRequest& request,
                                         bool shouldContentSniff) {
   CFMutableURLRequestRef newRequest = CFURLRequestCreateMutableCopy(
       kCFAllocatorDefault, request.cfURLRequest());
-
 #if USE(CFURLSTORAGESESSIONS)
-  if (CFURLStorageSessionRef storageSession =
-          ResourceHandle::privateBrowsingStorageSession())
-    wkSetRequestStorageSession(storageSession, newRequest);
+  wkSetRequestStorageSession(ResourceHandle::currentStorageSession(),
+                             newRequest);
 #endif
 
   if (!shouldContentSniff)
@@ -610,8 +612,7 @@ void ResourceHandle::willSendRequest(ResourceRequest& request,
     request.clearHTTPAuthorization();
 
 #if USE(CFURLSTORAGESESSIONS)
-  if (CFURLStorageSessionRef storageSession = privateBrowsingStorageSession())
-    request.setStorageSession(storageSession);
+  request.setStorageSession(ResourceHandle::currentStorageSession());
 #endif
 
   client()->willSendRequest(this, request, redirectResponse);
@@ -899,7 +900,36 @@ String ResourceHandle::privateBrowsingStorageSessionIdentifierDefaultBase() {
           CFBundleGetMainBundle(), kCFBundleIdentifierKey)));
 }
 
+CFURLStorageSessionRef ResourceHandle::currentStorageSession() {
+  if (CFURLStorageSessionRef privateStorageSession =
+          privateBrowsingStorageSession())
+    return privateStorageSession;
+#if PLATFORM(WIN)
+  return defaultStorageSession();
+#else
+  return 0;
 #endif
+}
+
+#if PLATFORM(WIN)
+
+static RetainPtr<CFURLStorageSessionRef>& defaultCFURLStorageSession() {
+  DEFINE_STATIC_LOCAL(RetainPtr<CFURLStorageSessionRef>, storageSession, ());
+  return storageSession;
+}
+
+void ResourceHandle::setDefaultStorageSession(
+    CFURLStorageSessionRef storageSession) {
+  defaultCFURLStorageSession().adoptCF(storageSession);
+}
+
+CFURLStorageSessionRef ResourceHandle::defaultStorageSession() {
+  return defaultCFURLStorageSession().get();
+}
+
+#endif  // PLATFORM(WIN)
+
+#endif  // USE(CFURLSTORAGESESSIONS)
 
 void WebCoreSynchronousLoaderClient::willSendRequest(
     ResourceHandle* handle,
