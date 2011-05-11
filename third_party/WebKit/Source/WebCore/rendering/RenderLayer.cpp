@@ -2485,7 +2485,7 @@ void RenderLayer::paintScrollCorner(GraphicsContext* context,
   }
 
   if (m_scrollCorner) {
-    m_scrollCorner->paintIntoRect(context, LayerOffset(tx, ty), absRect);
+    m_scrollCorner->paintIntoRect(context, tx, ty, absRect);
     return;
   }
 
@@ -2517,7 +2517,7 @@ void RenderLayer::paintResizer(GraphicsContext* context,
   }
 
   if (m_resizer) {
-    m_resizer->paintIntoRect(context, LayerOffset(tx, ty), absRect);
+    m_resizer->paintIntoRect(context, tx, ty, absRect);
     return;
   }
 

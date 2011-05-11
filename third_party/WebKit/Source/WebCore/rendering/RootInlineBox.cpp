@@ -173,7 +173,8 @@ void RootInlineBox::addHighlightOverflow() {
 }
 
 void RootInlineBox::paintCustomHighlight(PaintInfo& paintInfo,
-                                         LayerOffset layerOffset,
+                                         int tx,
+                                         int ty,
                                          const AtomicString& highlightType) {
   if (!paintInfo.shouldPaintWithinRoot(renderer()) ||
       renderer()->style()->visibility() != VISIBLE ||
@@ -188,8 +189,8 @@ void RootInlineBox::paintCustomHighlight(PaintInfo& paintInfo,
     return;
 
   // Get the inflated rect so that we can properly hit test.
-  FloatRect rootRect(layerOffset.x() + x(), layerOffset.y() + selectionTop(),
-                     logicalWidth(), selectionHeight());
+  FloatRect rootRect(tx + x(), ty + selectionTop(), logicalWidth(),
+                     selectionHeight());
   FloatRect inflatedRect = page->chrome()->client()->customHighlightRect(
       renderer()->node(), highlightType, rootRect);
   if (inflatedRect.intersects(paintInfo.rect))
@@ -210,8 +211,7 @@ void RootInlineBox::paint(PaintInfo& paintInfo,
   RenderStyle* styleToUse = renderer()->style(m_firstLine);
   if (styleToUse->highlight() != nullAtom &&
       !paintInfo.context->paintingDisabled())
-    paintCustomHighlight(paintInfo, LayerOffset(tx, ty),
-                         styleToUse->highlight());
+    paintCustomHighlight(paintInfo, tx, ty, styleToUse->highlight());
 #endif
 }
 

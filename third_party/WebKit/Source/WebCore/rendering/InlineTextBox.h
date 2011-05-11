@@ -219,7 +219,7 @@ class InlineTextBox : public InlineBox {
                                  const FloatPoint& boxOrigin,
                                  const CompositionUnderline&);
 #if PLATFORM(MAC)
-  void paintCustomHighlight(LayerOffset, const AtomicString& type);
+  void paintCustomHighlight(int tx, int ty, const AtomicString& type);
 #endif
 
  private:

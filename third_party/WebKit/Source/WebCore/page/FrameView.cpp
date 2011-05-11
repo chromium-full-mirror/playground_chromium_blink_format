@@ -2276,7 +2276,8 @@ void FrameView::paintScrollCorner(GraphicsContext* context,
   }
 
   if (m_scrollCorner) {
-    m_scrollCorner->paintIntoRect(context, cornerRect.location(), cornerRect);
+    m_scrollCorner->paintIntoRect(context, cornerRect.x(), cornerRect.y(),
+                                  cornerRect);
     return;
   }
 
