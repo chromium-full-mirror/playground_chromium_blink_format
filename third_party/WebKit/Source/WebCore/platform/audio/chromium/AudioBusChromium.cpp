@@ -44,7 +44,7 @@ PassOwnPtr<AudioBus> AudioBus::loadPlatformResource(const char* name,
   OwnPtr<AudioBus> audioBus =
       PlatformBridge::loadPlatformAudioResource(name, sampleRate);
   if (!audioBus.get())
-    return 0;
+    return nullptr;
 
   // If the bus is already at the requested sample-rate then return as is.
   if (audioBus->sampleRate() == sampleRate)
@@ -63,7 +63,7 @@ PassOwnPtr<AudioBus> createBusFromInMemoryAudioFile(const void* data,
   OwnPtr<AudioBus> audioBus = PlatformBridge::decodeAudioFileData(
       static_cast<const char*>(data), dataSize, sampleRate);
   if (!audioBus.get())
-    return 0;
+    return nullptr;
 
   // If the bus needs no conversion then return as is.
   if ((!mixToMono || audioBus->numberOfChannels() == 1) &&

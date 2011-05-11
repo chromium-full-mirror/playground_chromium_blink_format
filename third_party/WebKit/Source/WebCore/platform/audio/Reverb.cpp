@@ -137,7 +137,7 @@ void Reverb::initialize(AudioBus* impulseResponseBuffer,
   // repeatedly allocating it in the process() method.
   // It can be bad to allocate memory in a real-time thread.
   if (numResponseChannels == 4)
-    m_tempBuffer = new AudioBus(2, MaxFrameSize);
+    m_tempBuffer = adoptPtr(new AudioBus(2, MaxFrameSize));
 }
 
 void Reverb::process(AudioBus* sourceBus,

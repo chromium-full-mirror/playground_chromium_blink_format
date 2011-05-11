@@ -196,7 +196,7 @@ PassOwnPtr<HRTFElevation> HRTFElevation::createForSubject(
       elevation >= -45 && elevation <= 90 && (elevation / 15) * 15 == elevation;
   ASSERT(isElevationGood);
   if (!isElevationGood)
-    return 0;
+    return nullptr;
 
   OwnPtr<HRTFKernelList> kernelListL =
       adoptPtr(new HRTFKernelList(NumberOfTotalAzimuths));
@@ -214,7 +214,7 @@ PassOwnPtr<HRTFElevation> HRTFElevation::createForSubject(
         rawIndex * AzimuthSpacing, actualElevation, sampleRate, subjectName,
         kernelListL->at(interpolatedIndex), kernelListR->at(interpolatedIndex));
     if (!success)
-      return 0;
+      return nullptr;
 
     interpolatedIndex += InterpolationFactor;
   }
@@ -247,7 +247,7 @@ PassOwnPtr<HRTFElevation> HRTFElevation::createByInterpolatingSlices(
     double sampleRate) {
   ASSERT(hrtfElevation1 && hrtfElevation2);
   if (!hrtfElevation1 || !hrtfElevation2)
-    return 0;
+    return nullptr;
 
   ASSERT(x >= 0.0 && x < 1.0);
 
