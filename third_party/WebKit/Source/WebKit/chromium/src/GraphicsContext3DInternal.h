@@ -406,7 +406,7 @@ class GraphicsContext3DInternal {
                                               GC3Dsizei width,
                                               GC3Dsizei height);
 
-  // Latch support
+  // GL_CHROMIUM_latch
   void getParentToChildLatchCHROMIUM(GC3Duint* latchId);
   void getChildToParentLatchCHROMIUM(GC3Duint* latchId);
   void waitLatchCHROMIUM(GC3Duint latchId);
@@ -415,6 +415,9 @@ class GraphicsContext3DInternal {
   // GL_CHROMIUM_swapbuffers_complete_callback
   void setSwapBuffersCompleteCallbackCHROMIUM(
       PassOwnPtr<Extensions3DChromium::SwapBuffersCompleteCallbackCHROMIUM>);
+
+  // GL_CHROMIUM_rate_limit_offscreen_context
+  void rateLimitOffscreenContextCHROMIUM();
 
  private:
   OwnPtr<WebKit::WebGraphicsContext3D> m_impl;
