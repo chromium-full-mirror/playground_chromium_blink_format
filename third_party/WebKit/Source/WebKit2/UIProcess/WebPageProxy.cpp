@@ -1719,6 +1719,7 @@ void WebPageProxy::didSameDocumentNavigationForFrame(
   WebFrameProxy* frame = process()->webFrame(frameID);
   MESSAGE_CHECK(frame);
 
+  clearPendingAPIRequestURL();
   frame->didSameDocumentNavigation(url);
 
   m_loaderClient.didSameDocumentNavigationForFrame(
