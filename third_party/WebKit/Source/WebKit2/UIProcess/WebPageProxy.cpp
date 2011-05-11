@@ -3205,7 +3205,8 @@ void WebPageProxy::exceededDatabaseQuota(uint64_t frameID,
                                          const String& databaseName,
                                          const String& displayName,
                                          uint64_t currentQuota,
-                                         uint64_t currentUsage,
+                                         uint64_t currentOriginUsage,
+                                         uint64_t currentDatabaseUsage,
                                          uint64_t expectedUsage,
                                          uint64_t& newQuota) {
   WebFrameProxy* frame = process()->webFrame(frameID);
@@ -3216,7 +3217,7 @@ void WebPageProxy::exceededDatabaseQuota(uint64_t frameID,
 
   newQuota = m_uiClient.exceededDatabaseQuota(
       this, frame, origin.get(), databaseName, displayName, currentQuota,
-      currentUsage, expectedUsage);
+      currentOriginUsage, currentDatabaseUsage, expectedUsage);
 }
 
 void WebPageProxy::requestGeolocationPermissionForFrame(

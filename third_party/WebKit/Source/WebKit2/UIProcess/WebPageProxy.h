@@ -782,7 +782,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                              const String& databaseName,
                              const String& displayName,
                              uint64_t currentQuota,
-                             uint64_t currentUsage,
+                             uint64_t currentOriginUsage,
+                             uint64_t currentDatabaseUsage,
                              uint64_t expectedUsage,
                              uint64_t& newQuota);
   void requestGeolocationPermissionForFrame(uint64_t geolocationID,

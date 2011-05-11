@@ -380,7 +380,8 @@ typedef unsigned long long (*WKPageExceededDatabaseQuotaCallback)(
     WKStringRef databaseName,
     WKStringRef displayName,
     unsigned long long currentQuota,
-    unsigned long long currentUsage,
+    unsigned long long currentOriginUsage,
+    unsigned long long currentDatabaseUsage,
     unsigned long long expectedUsage,
     const void* clientInfo);
 typedef void (*WKPageRunOpenPanelCallback)(
