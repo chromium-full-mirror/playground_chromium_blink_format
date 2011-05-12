@@ -451,6 +451,8 @@ class Editor {
                                   int length) const;
   void updateMarkersForWordsAffectedByEditing(
       bool onlyHandleWordsContainingSelection);
+  void deletedAutocorrectionAtPosition(const Position&,
+                                       const String& originalString);
 
  private:
   Frame* m_frame;

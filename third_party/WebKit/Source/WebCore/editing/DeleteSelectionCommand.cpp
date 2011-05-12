@@ -28,6 +28,7 @@
 
 #include "Document.h"
 #include "DocumentFragment.h"
+#include "DocumentMarkerController.h"
 #include "EditingBoundary.h"
 #include "Editor.h"
 #include "EditorClient.h"
@@ -667,8 +668,9 @@ void DeleteSelectionCommand::fixupWhitespace() {
     Text* textNode = static_cast<Text*>(m_leadingWhitespace.deprecatedNode());
     ASSERT(!textNode->renderer() ||
            textNode->renderer()->style()->collapseWhiteSpace());
-    replaceTextInNode(textNode, m_leadingWhitespace.deprecatedEditingOffset(),
-                      1, nonBreakingSpaceString());
+    replaceTextInNodePreservingMarkers(
+        textNode, m_leadingWhitespace.deprecatedEditingOffset(), 1,
+        nonBreakingSpaceString());
   }
   if (m_trailingWhitespace.isNotNull() &&
       !m_trailingWhitespace.isRenderedCharacter() &&
@@ -676,8 +678,9 @@ void DeleteSelectionCommand::fixupWhitespace() {
     Text* textNode = static_cast<Text*>(m_trailingWhitespace.deprecatedNode());
     ASSERT(!textNode->renderer() ||
            textNode->renderer()->style()->collapseWhiteSpace());
-    replaceTextInNode(textNode, m_trailingWhitespace.deprecatedEditingOffset(),
-                      1, nonBreakingSpaceString());
+    replaceTextInNodePreservingMarkers(
+        textNode, m_trailingWhitespace.deprecatedEditingOffset(), 1,
+        nonBreakingSpaceString());
   }
 }
 
@@ -913,6 +916,30 @@ void DeleteSelectionCommand::clearTransientState() {
   m_trailingWhitespace.clear();
 }
 
+String DeleteSelectionCommand::
+    originalStringForAutocorrectionAtBeginningOfSelection() {
+  if (!m_selectionToDelete.isRange())
+    return String();
+
+  VisiblePosition startOfSelection = m_selectionToDelete.start();
+  if (!isStartOfWord(startOfSelection))
+    return String();
+
+  RefPtr<Range> rangeOfFirstCharacter =
+      Range::create(document(), startOfSelection.deepEquivalent(),
+                    startOfSelection.next().deepEquivalent());
+  Vector<DocumentMarker> markers = document()->markers()->markersInRange(
+      rangeOfFirstCharacter.get(), DocumentMarker::Autocorrected);
+  for (size_t i = 0; i < markers.size(); ++i) {
+    const DocumentMarker& marker = markers[i];
+    int startOffset = marker.startOffset;
+    if (startOffset ==
+        startOfSelection.deepEquivalent().offsetInContainerNode())
+      return marker.description;
+  }
+  return String();
+}
+
 void DeleteSelectionCommand::doApply() {
   // If selection has not been set to a custom selection when the command was
   // created,
@@ -922,6 +949,9 @@ void DeleteSelectionCommand::doApply() {
 
   if (!m_selectionToDelete.isNonOrphanedRange())
     return;
+
+  String originalString =
+      originalStringForAutocorrectionAtBeginningOfSelection();
 
   // If the deletion is occurring in a text field, and we're not deleting to
   // replace the selection, then let the frame call across the bridge to notify
@@ -994,6 +1024,12 @@ void DeleteSelectionCommand::doApply() {
   rebalanceWhitespaceAt(m_endingPosition);
 
   calculateTypingStyleAfterDelete();
+
+  if (!originalString.isEmpty()) {
+    if (Frame* frame = document()->frame())
+      frame->editor()->deletedAutocorrectionAtPosition(m_endingPosition,
+                                                       originalString);
+  }
 
   setEndingSelection(VisibleSelection(m_endingPosition, affinity));
   clearTransientState();
