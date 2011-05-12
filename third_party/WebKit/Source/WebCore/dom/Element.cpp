@@ -146,7 +146,8 @@ PassRefPtr<DocumentFragment> Element::deprecatedCreateContextualFragment(
   RefPtr<Node> nextNode;
   for (RefPtr<Node> node = fragment->firstChild(); node; node = nextNode) {
     nextNode = node->nextSibling();
-    if (node->hasTagName(htmlTag) || node->hasTagName(bodyTag)) {
+    if (node->hasTagName(htmlTag) || node->hasTagName(headTag) ||
+        node->hasTagName(bodyTag)) {
       HTMLElement* element = toHTMLElement(node.get());
       Node* firstChild = element->firstChild();
       if (firstChild)
@@ -160,9 +161,6 @@ PassRefPtr<DocumentFragment> Element::deprecatedCreateContextualFragment(
         ASSERT(!ignoredExceptionCode);
       }
       fragment->removeChild(element, ignoredExceptionCode);
-      ASSERT(!ignoredExceptionCode);
-    } else if (node->hasTagName(headTag)) {
-      fragment->removeChild(node.get(), ignoredExceptionCode);
       ASSERT(!ignoredExceptionCode);
     }
   }
