@@ -836,6 +836,12 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                      new ApplyPropertyLength<AutoEnabled>(
                          &RenderStyle::marginLeft, &RenderStyle::setMarginLeft,
                          &RenderStyle::initialMargin));
+  setPropertyHandler(CSSPropertyMargin,
+                     new ApplyPropertyExpandingSuppressValue(
+                         propertyHandler(CSSPropertyMarginTop),
+                         propertyHandler(CSSPropertyMarginRight),
+                         propertyHandler(CSSPropertyMarginBottom),
+                         propertyHandler(CSSPropertyMarginLeft)));
 
   setPropertyHandler(CSSPropertyPaddingTop,
                      new ApplyPropertyLength<>(&RenderStyle::paddingTop,
@@ -853,6 +859,12 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                      new ApplyPropertyLength<>(&RenderStyle::paddingLeft,
                                                &RenderStyle::setPaddingLeft,
                                                &RenderStyle::initialPadding));
+  setPropertyHandler(CSSPropertyPadding,
+                     new ApplyPropertyExpandingSuppressValue(
+                         propertyHandler(CSSPropertyPaddingTop),
+                         propertyHandler(CSSPropertyPaddingRight),
+                         propertyHandler(CSSPropertyPaddingBottom),
+                         propertyHandler(CSSPropertyPaddingLeft)));
 
   setPropertyHandler(
       CSSPropertyWebkitPerspectiveOriginX,
