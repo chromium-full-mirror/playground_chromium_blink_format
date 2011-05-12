@@ -156,7 +156,7 @@ class Widget : public RefCounted<Widget> {
   int width() const { return frameRect().width(); }
   int height() const { return frameRect().height(); }
   IntSize size() const { return frameRect().size(); }
-  IntPoint pos() const { return frameRect().location(); }
+  IntPoint location() const { return frameRect().location(); }
 
   virtual void setFrameRect(const IntRect&);
   virtual void setBoundsSize(const IntSize&);
@@ -168,7 +168,7 @@ class Widget : public RefCounted<Widget> {
     setBoundsSize(IntSize(w, h));
   }
   void resize(const IntSize& s) {
-    setFrameRect(IntRect(pos(), s));
+    setFrameRect(IntRect(location(), s));
     setBoundsSize(s);
   }
   void move(int x, int y) { setFrameRect(IntRect(x, y, width(), height())); }
