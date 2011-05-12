@@ -74,6 +74,7 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   ~LayerRendererChromium();
 
   GraphicsContext3D* context();
+  bool contextSupportsMapSub() const { return m_contextSupportsMapSub; }
 
   void invalidateRootLayerRect(const IntRect& dirtyRect);
 
@@ -277,6 +278,7 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   bool m_childContextsWereCopied;
 
   bool m_contextSupportsLatch;
+  bool m_contextSupportsMapSub;
 
   bool m_animating;
 
