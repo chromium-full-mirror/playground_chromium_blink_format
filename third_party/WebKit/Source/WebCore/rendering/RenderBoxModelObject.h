@@ -201,10 +201,7 @@ class RenderBoxModelObject : public RenderObject {
 
  protected:
   void calculateBackgroundImageGeometry(const FillLayer*,
-                                        int tx,
-                                        int ty,
-                                        int w,
-                                        int h,
+                                        const IntRect& paintRect,
                                         IntRect& destRect,
                                         IntPoint& phase,
                                         IntSize& tileSize);
