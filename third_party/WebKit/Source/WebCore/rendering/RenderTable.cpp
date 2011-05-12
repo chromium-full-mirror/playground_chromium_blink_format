@@ -630,8 +630,7 @@ void RenderTable::paintBoxDecorations(PaintInfo& paintInfo, int tx, int ty) {
     // independent of the body.
     paintFillLayers(paintInfo,
                     style()->visitedDependentColor(CSSPropertyBackgroundColor),
-                    style()->backgroundLayers(), rect.x(), rect.y(),
-                    rect.width(), rect.height());
+                    style()->backgroundLayers(), rect);
 
   paintBoxShadow(paintInfo.context, rect.x(), rect.y(), rect.width(),
                  rect.height(), style(), Inset);

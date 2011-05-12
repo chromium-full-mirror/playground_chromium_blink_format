@@ -148,7 +148,7 @@ void RenderFieldset::paintBoxDecorations(PaintInfo& paintInfo, int tx, int ty) {
 
   paintFillLayers(paintInfo,
                   style()->visitedDependentColor(CSSPropertyBackgroundColor),
-                  style()->backgroundLayers(), tx, ty, w, h);
+                  style()->backgroundLayers(), IntRect(tx, ty, w, h));
   paintBoxShadow(paintInfo.context, tx, ty, w, h, style(), Inset);
 
   if (!style()->hasBorder())
