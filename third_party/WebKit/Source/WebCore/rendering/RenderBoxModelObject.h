@@ -163,10 +163,7 @@ class RenderBoxModelObject : public RenderObject {
                            const NinePieceImage&,
                            CompositeOperator = CompositeSourceOver);
   void paintBoxShadow(GraphicsContext*,
-                      int tx,
-                      int ty,
-                      int w,
-                      int h,
+                      const IntRect&,
                       const RenderStyle*,
                       ShadowStyle,
                       bool includeLogicalLeftEdge = true,

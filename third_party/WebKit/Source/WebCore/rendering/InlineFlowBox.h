@@ -141,10 +141,7 @@ class InlineFlowBox : public InlineBox {
   void paintBoxShadow(GraphicsContext*,
                       RenderStyle*,
                       ShadowStyle,
-                      int tx,
-                      int ty,
-                      int w,
-                      int h);
+                      const IntRect&);
   virtual void paint(PaintInfo&, int tx, int ty, int lineTop, int lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,

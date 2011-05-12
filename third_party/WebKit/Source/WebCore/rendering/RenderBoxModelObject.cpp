@@ -2512,10 +2512,7 @@ static inline IntRect areaCastingShadowInHole(const IntRect& holeRect,
 }
 
 void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
-                                          int tx,
-                                          int ty,
-                                          int w,
-                                          int h,
+                                          const IntRect& paintRect,
                                           const RenderStyle* s,
                                           ShadowStyle shadowStyle,
                                           bool includeLogicalLeftEdge,
@@ -2526,12 +2523,11 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
   if (context->paintingDisabled() || !s->boxShadow())
     return;
 
-  IntRect borderRect(tx, ty, w, h);
   RoundedIntRect border =
       (shadowStyle == Inset)
-          ? s->getRoundedInnerBorderFor(borderRect, includeLogicalLeftEdge,
+          ? s->getRoundedInnerBorderFor(paintRect, includeLogicalLeftEdge,
                                         includeLogicalRightEdge)
-          : s->getRoundedBorderFor(borderRect, includeLogicalLeftEdge,
+          : s->getRoundedBorderFor(paintRect, includeLogicalLeftEdge,
                                    includeLogicalRightEdge);
 
   bool hasBorderRadius = s->hasBorderRadius();
@@ -2570,9 +2566,9 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
       // Move the fill just outside the clip, adding 1 pixel separation so that
       // the fill does not
       // bleed in (due to antialiasing) if the context is transformed.
-      IntSize extraOffset(
-          w + max(0, shadowOffset.width()) + shadowBlur + 2 * shadowSpread + 1,
-          0);
+      IntSize extraOffset(paintRect.width() + max(0, shadowOffset.width()) +
+                              shadowBlur + 2 * shadowSpread + 1,
+                          0);
       shadowOffset -= extraOffset;
       fillRect.move(extraOffset);
 
@@ -2673,8 +2669,8 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
       } else
         context->clip(border.rect());
 
-      IntSize extraOffset(2 * w + max(0, shadowOffset.width()) + shadowBlur -
-                              2 * shadowSpread + 1,
+      IntSize extraOffset(2 * paintRect.width() + max(0, shadowOffset.width()) +
+                              shadowBlur - 2 * shadowSpread + 1,
                           0);
       context->translate(extraOffset.width(), extraOffset.height());
       shadowOffset -= extraOffset;
