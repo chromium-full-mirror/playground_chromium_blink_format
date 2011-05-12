@@ -64,13 +64,13 @@ void SimpleFontData::platformCharWidthInit() {
 
 void SimpleFontData::platformDestroy() {}
 
-SimpleFontData* SimpleFontData::scaledFontData(
+PassOwnPtr<SimpleFontData> SimpleFontData::scaledFontData(
     const FontDescription& fontDescription,
     float scaleFactor) const {
   FontDescription desc = FontDescription(fontDescription);
   desc.setSpecifiedSize(scaleFactor * fontDescription.computedSize());
   FontPlatformData fontPlatformData(desc, desc.family().family());
-  return new SimpleFontData(fontPlatformData, isCustomFont(), false);
+  return adoptPtr(new SimpleFontData(fontPlatformData, isCustomFont(), false));
 }
 
 SimpleFontData* SimpleFontData::smallCapsFontData(
