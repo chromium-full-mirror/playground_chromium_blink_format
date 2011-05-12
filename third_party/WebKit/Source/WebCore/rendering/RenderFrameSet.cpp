@@ -413,6 +413,16 @@ void RenderFrameSet::layOutAxis(GridAxis& axis,
   }
 }
 
+void RenderFrameSet::notifyFrameEdgeInfoChanged() {
+  if (needsLayout())
+    return;
+  // FIXME: We should only recompute the edge info with respect to the frame
+  // that changed
+  // and its adjacent frame(s) instead of recomputing the edge info for the
+  // entire frameset.
+  computeEdgeInfo();
+}
+
 void RenderFrameSet::fillFromEdgeInfo(const FrameEdgeInfo& edgeInfo,
                                       int r,
                                       int c) {

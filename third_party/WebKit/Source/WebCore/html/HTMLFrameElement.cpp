@@ -38,8 +38,7 @@ inline HTMLFrameElement::HTMLFrameElement(const QualifiedName& tagName,
                                           Document* document)
     : HTMLFrameElementBase(tagName, document),
       m_frameBorder(true),
-      m_frameBorderSet(false),
-      m_noResize(false) {
+      m_frameBorderSet(false) {
   ASSERT(hasTagName(frameTag));
 }
 
@@ -67,14 +66,16 @@ static inline HTMLFrameSetElement* containingFrameSetElement(Node* node) {
   return 0;
 }
 
+bool HTMLFrameElement::noResize() const {
+  return hasAttribute(noresizeAttr);
+}
+
 void HTMLFrameElement::attach() {
   HTMLFrameElementBase::attach();
 
   if (HTMLFrameSetElement* frameSetElement = containingFrameSetElement(this)) {
     if (!m_frameBorderSet)
       m_frameBorder = frameSetElement->hasFrameBorder();
-    if (!m_noResize)
-      m_noResize = frameSetElement->noResize();
   }
 }
 
@@ -84,10 +85,8 @@ void HTMLFrameElement::parseMappedAttribute(Attribute* attr) {
     m_frameBorderSet = !attr->isNull();
     // FIXME: If we are already attached, this has no effect.
   } else if (attr->name() == noresizeAttr) {
-    m_noResize = true;
-    // FIXME: If we are already attached, this has no effect.
-    // FIXME: Since this does not check attr->isNull(), it can
-    // never reset m_noResize to false if the attribute is removed.
+    if (renderer())
+      renderer()->updateFromElement();
   } else
     HTMLFrameElementBase::parseMappedAttribute(attr);
 }

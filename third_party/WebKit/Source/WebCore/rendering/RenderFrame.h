@@ -40,6 +40,8 @@ class RenderFrame : public RenderFrameBase {
   virtual const char* renderName() const { return "RenderFrame"; }
   virtual bool isFrame() const { return true; }
 
+  virtual void updateFromElement();
+
   virtual void viewCleared();
 };
 
