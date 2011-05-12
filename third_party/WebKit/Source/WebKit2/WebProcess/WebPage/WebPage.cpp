@@ -597,6 +597,10 @@ void WebPage::goToBackForwardItem(
   m_page->goToItem(item, FrameLoadTypeIndexedBackForward);
 }
 
+void WebPage::tryRestoreScrollPosition() {
+  m_page->mainFrame()->loader()->history()->restoreScrollPositionAndViewState();
+}
+
 void WebPage::layoutIfNeeded() {
   if (m_mainFrame->coreFrame()->view())
     m_mainFrame->coreFrame()->view()->updateLayoutAndStyleIfNeededRecursive();

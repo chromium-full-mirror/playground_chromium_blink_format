@@ -227,6 +227,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   bool canGoBack() const;
 
   void goToBackForwardItem(WebBackForwardListItem*);
+  void tryRestoreScrollPosition();
   void didChangeBackForwardList(WebBackForwardListItem* addedItem,
                                 Vector<RefPtr<APIObject>>* removedItems);
   void shouldGoToBackForwardListItem(uint64_t itemID,

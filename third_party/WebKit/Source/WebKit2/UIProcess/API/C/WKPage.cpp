@@ -127,6 +127,10 @@ void WKPageGoToBackForwardListItem(WKPageRef pageRef,
   toImpl(pageRef)->goToBackForwardItem(toImpl(itemRef));
 }
 
+void WKPageTryRestoreScrollPosition(WKPageRef pageRef) {
+  toImpl(pageRef)->tryRestoreScrollPosition();
+}
+
 WKBackForwardListRef WKPageGetBackForwardList(WKPageRef pageRef) {
   return toAPI(toImpl(pageRef)->backForwardList());
 }
