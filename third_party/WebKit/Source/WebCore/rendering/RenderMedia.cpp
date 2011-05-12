@@ -72,8 +72,8 @@ void RenderMedia::layout() {
                                     hasTransform() || hasReflection() ||
                                         style()->isFlippedBlocksWritingMode());
 
-  controlsRenderer->setLocation(borderLeft() + paddingLeft(),
-                                borderTop() + paddingTop());
+  controlsRenderer->setLocation(IntPoint(borderLeft(), borderTop()) +
+                                IntSize(paddingLeft(), paddingTop()));
   controlsRenderer->style()->setHeight(Length(newSize.height(), Fixed));
   controlsRenderer->style()->setWidth(Length(newSize.width(), Fixed));
   controlsRenderer->setNeedsLayout(true, false);
