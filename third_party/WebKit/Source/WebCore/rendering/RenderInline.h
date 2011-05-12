@@ -212,7 +212,8 @@ class RenderInline : public RenderBoxModelObject {
                            int ty,
                            const IntRect& prevLine,
                            const IntRect& thisLine,
-                           const IntRect& nextLine);
+                           const IntRect& nextLine,
+                           const Color);
   RenderBoxModelObject* continuationBefore(RenderObject* beforeChild);
 
   RenderObjectChildList m_children;
