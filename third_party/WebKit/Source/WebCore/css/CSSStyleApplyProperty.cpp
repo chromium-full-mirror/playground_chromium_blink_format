@@ -41,6 +41,8 @@ using namespace std;
 
 namespace WebCore {
 
+enum ExpandValueBehavior { SuppressValue = 0, ExpandValue };
+template <ExpandValueBehavior expandValue>
 class ApplyPropertyExpanding : public ApplyPropertyBase {
  public:
   ApplyPropertyExpanding(ApplyPropertyBase* one = 0,
@@ -65,25 +67,15 @@ class ApplyPropertyExpanding : public ApplyPropertyBase {
   }
 
   virtual void applyValue(CSSStyleSelector* selector, CSSValue* value) const {
+    if (!expandValue)
+      return;
+
     for (ApplyPropertyBase* const* e = m_propertyMap; *e; e++)
       (*e)->applyValue(selector, value);
   }
 
  private:
   ApplyPropertyBase* m_propertyMap[5];
-};
-
-class ApplyPropertyExpandingSuppressValue : public ApplyPropertyExpanding {
- public:
-  ApplyPropertyExpandingSuppressValue(ApplyPropertyBase* one = 0,
-                                      ApplyPropertyBase* two = 0,
-                                      ApplyPropertyBase* three = 0,
-                                      ApplyPropertyBase* four = 0)
-      : ApplyPropertyExpanding(one, two, three, four) {}
-
-  virtual void applyValue(CSSStyleSelector*, CSSValue*) const {
-    ASSERT_NOT_REACHED();
-  }
 };
 
 template <typename T>
@@ -476,7 +468,7 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
           &FillLayer::initialFillYPosition,
           &CSSStyleSelector::mapFillYPosition));
   setPropertyHandler(CSSPropertyBackgroundPosition,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyBackgroundPositionX),
                          propertyHandler(CSSPropertyBackgroundPositionY)));
 
@@ -497,7 +489,7 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
           &FillLayer::clearRepeatY, &FillLayer::initialFillRepeatY,
           &CSSStyleSelector::mapFillRepeatY));
   setPropertyHandler(CSSPropertyBackgroundRepeat,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyBackgroundRepeatX),
                          propertyHandler(CSSPropertyBackgroundRepeatY)));
 
@@ -584,7 +576,7 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
           &FillLayer::initialFillYPosition,
           &CSSStyleSelector::mapFillYPosition));
   setPropertyHandler(CSSPropertyWebkitMaskPosition,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyWebkitMaskPositionX),
                          propertyHandler(CSSPropertyWebkitMaskPositionY)));
 
@@ -605,7 +597,7 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
           &FillLayer::clearRepeatY, &FillLayer::initialFillRepeatY,
           &CSSStyleSelector::mapFillRepeatY));
   setPropertyHandler(CSSPropertyWebkitMaskRepeat,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyBackgroundRepeatX),
                          propertyHandler(CSSPropertyBackgroundRepeatY)));
 
@@ -680,46 +672,46 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                                             &RenderStyle::initialBorderWidth));
 
   setPropertyHandler(CSSPropertyBorderTop,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyBorderTopColor),
                          propertyHandler(CSSPropertyBorderTopStyle),
                          propertyHandler(CSSPropertyBorderTopWidth)));
   setPropertyHandler(CSSPropertyBorderRight,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyBorderRightColor),
                          propertyHandler(CSSPropertyBorderRightStyle),
                          propertyHandler(CSSPropertyBorderRightWidth)));
   setPropertyHandler(CSSPropertyBorderBottom,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyBorderBottomColor),
                          propertyHandler(CSSPropertyBorderBottomStyle),
                          propertyHandler(CSSPropertyBorderBottomWidth)));
   setPropertyHandler(CSSPropertyBorderLeft,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyBorderLeftColor),
                          propertyHandler(CSSPropertyBorderLeftStyle),
                          propertyHandler(CSSPropertyBorderLeftWidth)));
 
   setPropertyHandler(CSSPropertyBorderStyle,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyBorderTopStyle),
                          propertyHandler(CSSPropertyBorderRightStyle),
                          propertyHandler(CSSPropertyBorderBottomStyle),
                          propertyHandler(CSSPropertyBorderLeftStyle)));
   setPropertyHandler(CSSPropertyBorderWidth,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyBorderTopWidth),
                          propertyHandler(CSSPropertyBorderRightWidth),
                          propertyHandler(CSSPropertyBorderBottomWidth),
                          propertyHandler(CSSPropertyBorderLeftWidth)));
   setPropertyHandler(CSSPropertyBorderColor,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyBorderTopColor),
                          propertyHandler(CSSPropertyBorderRightColor),
                          propertyHandler(CSSPropertyBorderBottomColor),
                          propertyHandler(CSSPropertyBorderLeftColor)));
   setPropertyHandler(CSSPropertyBorder,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyBorderStyle),
                          propertyHandler(CSSPropertyBorderWidth),
                          propertyHandler(CSSPropertyBorderColor)));
@@ -737,10 +729,10 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                      new ApplyPropertyDefault<EOverflow>(
                          &RenderStyle::overflowY, &RenderStyle::setOverflowY,
                          &RenderStyle::initialOverflowY));
-  setPropertyHandler(
-      CSSPropertyOverflow,
-      new ApplyPropertyExpanding(propertyHandler(CSSPropertyOverflowX),
-                                 propertyHandler(CSSPropertyOverflowY)));
+  setPropertyHandler(CSSPropertyOverflow,
+                     new ApplyPropertyExpanding<ExpandValue>(
+                         propertyHandler(CSSPropertyOverflowX),
+                         propertyHandler(CSSPropertyOverflowY)));
 
   setPropertyHandler(
       CSSPropertyWebkitColumnRuleColor,
@@ -837,7 +829,7 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                          &RenderStyle::marginLeft, &RenderStyle::setMarginLeft,
                          &RenderStyle::initialMargin));
   setPropertyHandler(CSSPropertyMargin,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyMarginTop),
                          propertyHandler(CSSPropertyMarginRight),
                          propertyHandler(CSSPropertyMarginBottom),
@@ -860,7 +852,7 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                                                &RenderStyle::setPaddingLeft,
                                                &RenderStyle::initialPadding));
   setPropertyHandler(CSSPropertyPadding,
-                     new ApplyPropertyExpandingSuppressValue(
+                     new ApplyPropertyExpanding<SuppressValue>(
                          propertyHandler(CSSPropertyPaddingTop),
                          propertyHandler(CSSPropertyPaddingRight),
                          propertyHandler(CSSPropertyPaddingBottom),
