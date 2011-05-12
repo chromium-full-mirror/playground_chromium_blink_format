@@ -147,7 +147,8 @@ static bool verifyAndGetDestinationPathForCopyOrMove(const EntryBase* source,
   return true;
 }
 
-static bool pathToAbsolutePath(const EntryBase* base,
+static bool pathToAbsolutePath(AsyncFileSystem::Type type,
+                               const EntryBase* base,
                                String path,
                                String& absolutePath) {
   ASSERT(base);
@@ -156,7 +157,9 @@ static bool pathToAbsolutePath(const EntryBase* base,
     path = DOMFilePath::append(base->fullPath(), path);
   absolutePath = DOMFilePath::removeExtraParentReferences(path);
 
-  if (!DOMFilePath::isValidPath(absolutePath))
+  if ((type == AsyncFileSystem::Temporary ||
+       type == AsyncFileSystem::Persistent) &&
+      !DOMFilePath::isValidPath(absolutePath))
     return false;
   return true;
 }
@@ -252,7 +255,7 @@ bool DOMFileSystemBase::getFile(const EntryBase* base,
                                 PassRefPtr<EntryCallback> successCallback,
                                 PassRefPtr<ErrorCallback> errorCallback) {
   String absolutePath;
-  if (!pathToAbsolutePath(base, path, absolutePath))
+  if (!pathToAbsolutePath(m_asyncFileSystem->type(), base, path, absolutePath))
     return false;
 
   String platformPath = m_asyncFileSystem->virtualToPlatformPath(absolutePath);
@@ -272,7 +275,7 @@ bool DOMFileSystemBase::getDirectory(const EntryBase* base,
                                      PassRefPtr<EntryCallback> successCallback,
                                      PassRefPtr<ErrorCallback> errorCallback) {
   String absolutePath;
-  if (!pathToAbsolutePath(base, path, absolutePath))
+  if (!pathToAbsolutePath(m_asyncFileSystem->type(), base, path, absolutePath))
     return false;
 
   String platformPath = m_asyncFileSystem->virtualToPlatformPath(absolutePath);
