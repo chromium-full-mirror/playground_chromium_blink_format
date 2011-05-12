@@ -95,13 +95,18 @@ bool PluginProxy::initialize(PluginController* pluginController,
 
   // Ask the plug-in process to create a plug-in.
   bool result = false;
+  bool isAcceleratedCompositingEnabled = false;
+#if USE(ACCELERATED_COMPOSITING)
+  isAcceleratedCompositingEnabled =
+      pluginController->isAcceleratedCompositingEnabled();
+#endif
 
   uint32_t remoteLayerClientID = 0;
   if (!m_connection->connection()->sendSync(
           Messages::WebProcessConnection::CreatePlugin(
               m_pluginInstanceID, parameters, pluginController->userAgent(),
               pluginController->isPrivateBrowsingEnabled(),
-              pluginController->isAcceleratedCompositingEnabled()),
+              isAcceleratedCompositingEnabled),
           Messages::WebProcessConnection::CreatePlugin::Reply(
               result, remoteLayerClientID),
           0) ||
