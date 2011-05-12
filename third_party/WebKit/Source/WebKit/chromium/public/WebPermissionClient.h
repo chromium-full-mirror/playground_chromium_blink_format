@@ -47,6 +47,9 @@ class WebPermissionClient {
     return true;
   }
 
+  // Controls whether access to File System is allowed for this frame.
+  virtual bool allowFileSystem(WebFrame*) { return true; }
+
   // Controls whether images are allowed for this frame.
   virtual bool allowImages(WebFrame*, bool enabledPerSettings) {
     return enabledPerSettings;

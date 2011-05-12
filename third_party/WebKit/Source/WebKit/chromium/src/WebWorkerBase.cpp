@@ -61,6 +61,7 @@ namespace WebKit {
 #if ENABLE(WORKERS)
 
 static const char allowDatabaseMode[] = "allowDatabaseMode";
+static const char allowFileSystemMode[] = "allowFileSystemMode";
 static const char openFileSystemMode[] = "openFileSystemMode";
 
 namespace {
@@ -132,6 +133,69 @@ class AllowDatabaseMainThreadBridge
 
   static void didComplete(WebCore::ScriptExecutionContext* context,
                           PassRefPtr<AllowDatabaseMainThreadBridge> bridge,
+                          bool result) {
+    bridge->m_result = result;
+  }
+
+  bool m_result;
+  Mutex m_mutex;
+  WebWorkerBase* m_worker;
+  WTF::String m_mode;
+};
+
+// This class is used to route the result of the WebWorkerBase::allowFileSystem
+// call back to the worker context.
+class AllowFileSystemMainThreadBridge
+    : public ThreadSafeRefCounted<AllowFileSystemMainThreadBridge> {
+ public:
+  static PassRefPtr<AllowFileSystemMainThreadBridge> create(
+      WebWorkerBase* worker,
+      const WTF::String& mode,
+      WebCommonWorkerClient* commonClient) {
+    return adoptRef(
+        new AllowFileSystemMainThreadBridge(worker, mode, commonClient));
+  }
+
+  // These methods are invoked on the worker context.
+  void cancel() {
+    MutexLocker locker(m_mutex);
+    m_worker = 0;
+  }
+
+  bool result() { return m_result; }
+
+  // This method is invoked on the main thread.
+  void signalCompleted(bool result) {
+    MutexLocker locker(m_mutex);
+    if (m_worker)
+      m_worker->postTaskForModeToWorkerContext(
+          createCallbackTask(&didComplete, AllowCrossThreadAccess(this),
+                             result),
+          m_mode);
+  }
+
+ private:
+  AllowFileSystemMainThreadBridge(WebWorkerBase* worker,
+                                  const WTF::String& mode,
+                                  WebCommonWorkerClient* commonClient)
+      : m_worker(worker), m_mode(mode) {
+    worker->dispatchTaskToMainThread(createCallbackTask(
+        &allowFileSystemTask, AllowCrossThreadAccess(commonClient),
+        AllowCrossThreadAccess(this)));
+  }
+
+  static void allowFileSystemTask(
+      WebCore::ScriptExecutionContext* context,
+      WebCommonWorkerClient* commonClient,
+      PassRefPtr<AllowFileSystemMainThreadBridge> bridge) {
+    if (!commonClient)
+      bridge->signalCompleted(false);
+    else
+      bridge->signalCompleted(commonClient->allowFileSystem());
+  }
+
+  static void didComplete(WebCore::ScriptExecutionContext* context,
+                          PassRefPtr<AllowFileSystemMainThreadBridge> bridge,
                           bool result) {
     bridge->m_result = result;
   }
@@ -258,6 +322,29 @@ bool WebWorkerBase::allowDatabase(WebFrame*,
 }
 
 #if ENABLE(FILE_SYSTEM)
+
+bool WebWorkerBase::allowFileSystem() {
+  WorkerRunLoop& runLoop = m_workerThread->runLoop();
+  WorkerScriptController* controller =
+      WorkerScriptController::controllerForContext();
+  WorkerContext* workerContext = controller->workerContext();
+
+  // Create a unique mode just for this synchronous call.
+  String mode = allowFileSystemMode;
+  mode.append(String::number(runLoop.createUniqueId()));
+
+  RefPtr<AllowFileSystemMainThreadBridge> bridge =
+      AllowFileSystemMainThreadBridge::create(this, mode, commonClient());
+
+  // Either the bridge returns, or the queue gets terminated.
+  if (runLoop.runInMode(workerContext, mode) == MessageQueueTerminated) {
+    bridge->cancel();
+    return false;
+  }
+
+  return bridge->result();
+}
+
 void WebWorkerBase::openFileSystemForWorker(WebFileSystem::Type type,
                                             long long size,
                                             bool create,
