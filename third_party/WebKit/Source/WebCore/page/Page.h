@@ -118,7 +118,7 @@ class Page {
     EditorClient* editorClient;
     DragClient* dragClient;
     InspectorClient* inspectorClient;
-    PluginHalterClient* pluginHalterClient;
+    OwnPtr<PluginHalterClient> pluginHalterClient;
     GeolocationClient* geolocationClient;
     DeviceMotionClient* deviceMotionClient;
     DeviceOrientationClient* deviceOrientationClient;
@@ -127,7 +127,7 @@ class Page {
     MediaStreamClient* mediaStreamClient;
   };
 
-  Page(const PageClients&);
+  Page(PageClients&);
   ~Page();
 
   void setNeedsRecalcStyleInAllFrames();
