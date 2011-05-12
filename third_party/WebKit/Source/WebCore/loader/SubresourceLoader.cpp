@@ -69,7 +69,8 @@ PassRefPtr<SubresourceLoader> SubresourceLoader::create(
     SecurityCheckPolicy securityCheck,
     bool sendResourceLoadCallbacks,
     bool shouldContentSniff,
-    const String& optionalOutgoingReferrer) {
+    const String& optionalOutgoingReferrer,
+    bool shouldBufferData) {
   if (!frame)
     return 0;
 
@@ -112,6 +113,7 @@ PassRefPtr<SubresourceLoader> SubresourceLoader::create(
 
   RefPtr<SubresourceLoader> subloader(adoptRef(new SubresourceLoader(
       frame, client, sendResourceLoadCallbacks, shouldContentSniff)));
+  subloader->setShouldBufferData(shouldBufferData);
   subloader->documentLoader()->addSubresourceLoader(subloader.get());
   if (!subloader->init(newRequest))
     return 0;

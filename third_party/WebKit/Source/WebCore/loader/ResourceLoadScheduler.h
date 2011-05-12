@@ -59,7 +59,8 @@ class ResourceLoadScheduler {
       SecurityCheckPolicy = DoSecurityCheck,
       bool sendResourceLoadCallbacks = true,
       bool shouldContentSniff = true,
-      const String& optionalOutgoingReferrer = String());
+      const String& optionalOutgoingReferrer = String(),
+      bool shouldBufferData = true);
   PassRefPtr<NetscapePlugInStreamLoader> schedulePluginStreamLoad(
       Frame*,
       NetscapePlugInStreamLoaderClient*,

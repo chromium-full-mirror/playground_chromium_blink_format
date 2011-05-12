@@ -57,7 +57,8 @@ struct ThreadableLoaderOptions {
         sniffContent(false),
         allowCredentials(false),
         forcePreflight(false),
-        crossOriginRequestPolicy(DenyCrossOriginRequests) {}
+        crossOriginRequestPolicy(DenyCrossOriginRequests),
+        shouldBufferData(true) {}
   bool sendLoadCallbacks;
   bool sniffContent;
   bool allowCredentials;  // Whether HTTP credentials and cookies are sent with
@@ -65,6 +66,7 @@ struct ThreadableLoaderOptions {
   bool forcePreflight;    // If AccessControl is used, whether to force a
                           // preflight.
   CrossOriginRequestPolicy crossOriginRequestPolicy;
+  bool shouldBufferData;
 };
 
 // Useful for doing loader operations from any thread (not threadsafe,
