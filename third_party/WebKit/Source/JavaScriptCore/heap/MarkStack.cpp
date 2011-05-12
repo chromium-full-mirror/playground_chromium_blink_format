@@ -129,6 +129,7 @@ void MarkStack::drain() {
 #endif
 }
 
+#if ENABLE(GC_VALIDATION)
 void MarkStack::validateSet(JSValue* values, size_t count) {
   for (size_t i = 0; i < count; i++) {
     if (values[i])
@@ -155,5 +156,6 @@ void MarkStack::validateValue(JSValue value) {
       cell->structure()->JSCell::classInfo())
     CRASH();
 }
+#endif
 
 }  // namespace JSC
