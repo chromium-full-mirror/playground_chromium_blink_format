@@ -370,7 +370,7 @@ AccessibleBase::get_accKeyboardShortcut(VARIANT vChild, BSTR* shortcut) {
     if (modifiers & PlatformKeyboardEvent::MetaKey)
       accessKeyModifiers += "Win+";
   }
-  *shortcut = BString(accessKeyModifiers + accessKey).release();
+  *shortcut = BString(String(accessKeyModifiers + accessKey)).release();
   return S_OK;
 }
 

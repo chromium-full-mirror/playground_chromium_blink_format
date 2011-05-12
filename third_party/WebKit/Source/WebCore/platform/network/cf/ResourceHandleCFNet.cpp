@@ -133,7 +133,7 @@ static void setDefaultMIMEType(CFURLResponseRef response) {
 
 static String encodeBasicAuthorization(const String& user,
                                        const String& password) {
-  return base64Encode((user + ":" + password).utf8());
+  return base64Encode(String(user + ":" + password).utf8());
 }
 
 CFURLRequestRef willSendRequest(CFURLConnectionRef conn,

@@ -735,9 +735,9 @@ static inline void handleElementAttributes(
                                ? AtomicString()
                                : toAtomicString(attributes[i].uri);
     AtomicString attrQName =
-        attrPrefix.isEmpty() ? toAtomicString(attributes[i].localname)
-                             : AtomicString(attrPrefix + ":" +
-                                            toString(attributes[i].localname));
+        attrPrefix.isEmpty()
+            ? toAtomicString(attributes[i].localname)
+            : attrPrefix + ":" + toString(attributes[i].localname);
 
     newElement->setAttributeNS(attrURI, attrQName, attrValue, ec,
                                scriptingPermission);
