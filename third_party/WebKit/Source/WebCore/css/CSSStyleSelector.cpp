@@ -3262,9 +3262,11 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
       case CSSSelector::PseudoFullScreenMediaDocument:
         if (!e->document()->webkitIsFullScreen())
           return false;
+#if ENABLE(VIDEO)
         if (!e->document()->webkitCurrentFullScreenElement() ||
             !e->document()->webkitCurrentFullScreenElement()->isMediaElement())
           return false;
+#endif
         return true;
       case CSSSelector::PseudoFullScreenDocument:
         // While a Document is in the fullscreen state, the
