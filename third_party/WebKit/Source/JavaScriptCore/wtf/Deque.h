@@ -33,6 +33,7 @@
 // FIXME: Could move what Vector and Deque share into a separate file.
 // Deque doesn't actually use Vector.
 
+#include "PassTraits.h"
 #include "Vector.h"
 
 namespace WTF {
@@ -57,6 +58,8 @@ class Deque {
   typedef DequeConstIterator<T, inlineCapacity> const_iterator;
   typedef DequeReverseIterator<T, inlineCapacity> reverse_iterator;
   typedef DequeConstReverseIterator<T, inlineCapacity> const_reverse_iterator;
+  typedef PassTraits<T> Pass;
+  typedef typename PassTraits<T>::PassType PassType;
 
   Deque();
   Deque(const Deque<T, inlineCapacity>&);
@@ -92,7 +95,7 @@ class Deque {
     ASSERT(m_start != m_end);
     return m_buffer.buffer()[m_start];
   }
-  T takeFirst();
+  PassType takeFirst();
 
   template <typename U>
   void append(const U&);
@@ -508,10 +511,11 @@ void Deque<T, inlineCapacity>::expandCapacity() {
 }
 
 template <typename T, size_t inlineCapacity>
-inline T Deque<T, inlineCapacity>::takeFirst() {
-  T oldFirst = first();
+inline typename Deque<T, inlineCapacity>::PassType
+Deque<T, inlineCapacity>::takeFirst() {
+  T oldFirst = Pass::transfer(first());
   removeFirst();
-  return oldFirst;
+  return Pass::transfer(oldFirst);
 }
 
 template <typename T, size_t inlineCapacity>
