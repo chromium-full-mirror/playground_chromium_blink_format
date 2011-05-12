@@ -79,7 +79,7 @@ void RenderReplica::paint(PaintInfo& paintInfo, int tx, int ty) {
             RenderLayer::PaintLayerTemporaryClipRects |
             RenderLayer::PaintLayerPaintingReflection);
   else if (paintInfo.phase == PaintPhaseMask)
-    paintMask(paintInfo, tx, ty);
+    paintMask(paintInfo, IntSize(tx, ty));
 }
 
 }  // namespace WebCore

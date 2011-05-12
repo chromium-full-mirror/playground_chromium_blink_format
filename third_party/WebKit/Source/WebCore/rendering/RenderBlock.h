@@ -504,7 +504,7 @@ class RenderBlock : public RenderBox {
                             int& repaintLogicalBottom);
   BidiRun* handleTrailingSpaces(BidiRunList<BidiRun>&, BidiContext*);
 
-  virtual void borderFitAdjust(int& x, int& w)
+  virtual void borderFitAdjust(IntRect&)
       const;  // Shrink the box in which the border paints if border-fit is set.
 
   virtual void updateBeforeAfterContent(PseudoId);

@@ -343,7 +343,7 @@ class RenderBox : public RenderBoxModelObject {
   int computeContentBoxLogicalWidth(int width) const;
   int computeContentBoxLogicalHeight(int height) const;
 
-  virtual void borderFitAdjust(int& /*x*/, int& /*w*/) const {
+  virtual void borderFitAdjust(IntRect&) const {
   }  // Shrink the box in which the border paints if border-fit is set.
 
   // Resolve auto margins in the inline direction of the containing block so
@@ -496,7 +496,7 @@ class RenderBox : public RenderBoxModelObject {
     ASSERT_NOT_REACHED();
   }
   virtual void paintBoxDecorations(PaintInfo&, int tx, int ty);
-  virtual void paintMask(PaintInfo&, int tx, int ty);
+  virtual void paintMask(PaintInfo&, IntSize);
   virtual void imageChanged(WrappedImagePtr, const IntRect* = 0);
 
   // Called when a positioned object moves but doesn't necessarily change size.
@@ -595,7 +595,7 @@ class RenderBox : public RenderBoxModelObject {
                                    int ty,
                                    int width,
                                    int height);
-  void paintMaskImages(const PaintInfo&, int tx, int ty, int width, int height);
+  void paintMaskImages(const PaintInfo&, const IntRect&);
 
 #if PLATFORM(MAC)
   void paintCustomHighlight(int tx,

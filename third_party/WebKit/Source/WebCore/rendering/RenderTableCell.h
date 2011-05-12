@@ -162,7 +162,7 @@ class RenderTableCell : public RenderBlock {
   virtual void computeLogicalWidth();
 
   virtual void paintBoxDecorations(PaintInfo&, int tx, int ty);
-  virtual void paintMask(PaintInfo&, int tx, int ty);
+  virtual void paintMask(PaintInfo&, IntSize);
 
   virtual IntSize offsetFromContainer(RenderObject*, const IntPoint&) const;
   virtual IntRect clippedOverflowRectForRepaint(
