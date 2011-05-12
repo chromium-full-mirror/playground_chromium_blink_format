@@ -145,6 +145,9 @@ class Event : public RefCounted<Event> {
 #if ENABLE(INPUT_SPEECH)
   virtual bool isSpeechInputEvent() const;
 #endif
+#if ENABLE(WEB_SOCKETS)
+  virtual bool isCloseEvent() const;
+#endif
   bool fromUserGesture();
 
   bool propagationStopped() const {
