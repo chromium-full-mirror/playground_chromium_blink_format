@@ -839,6 +839,9 @@ JSValue Interpreter::execute(ProgramExecutable* program,
                              ScopeChainNode* scopeChain,
                              JSObject* thisObj) {
   ASSERT(!scopeChain->globalData->exception);
+  ASSERT(!callFrame->globalData().isCollectorBusy());
+  if (callFrame->globalData().isCollectorBusy())
+    return jsNull();
 
   if (m_reentryDepth >= MaxSmallThreadReentryDepth &&
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
@@ -909,6 +912,9 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
                                  JSValue thisValue,
                                  const ArgList& args) {
   ASSERT(!callFrame->hadException());
+  ASSERT(!callFrame->globalData().isCollectorBusy());
+  if (callFrame->globalData().isCollectorBusy())
+    return jsNull();
 
   if (m_reentryDepth >= MaxSmallThreadReentryDepth &&
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
@@ -1013,6 +1019,11 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
                                         const ConstructData& constructData,
                                         const ArgList& args) {
   ASSERT(!callFrame->hadException());
+  ASSERT(!callFrame->globalData().isCollectorBusy());
+  // We throw in this case because we have to return something "valid" but we're
+  // already in an invalid state.
+  if (callFrame->globalData().isCollectorBusy())
+    return checkedReturn(throwStackOverflowError(callFrame));
 
   if (m_reentryDepth >= MaxSmallThreadReentryDepth &&
       m_reentryDepth >= callFrame->globalData().maxReentryDepth)
@@ -1179,6 +1190,9 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
 }
 
 JSValue Interpreter::execute(CallFrameClosure& closure) {
+  ASSERT(!closure.oldCallFrame->globalData().isCollectorBusy());
+  if (closure.oldCallFrame->globalData().isCollectorBusy())
+    return jsNull();
   closure.resetCallFrame();
   Profiler** profiler = Profiler::enabledProfilerReference();
   if (*profiler)
@@ -1234,6 +1248,9 @@ JSValue Interpreter::execute(EvalExecutable* eval,
                              int globalRegisterOffset,
                              ScopeChainNode* scopeChain) {
   ASSERT(!scopeChain->globalData->exception);
+  ASSERT(!callFrame->globalData().isCollectorBusy());
+  if (callFrame->globalData().isCollectorBusy())
+    return jsNull();
 
   DynamicGlobalObjectScope globalObjectScope(*scopeChain->globalData,
                                              scopeChain->globalObject.get());
