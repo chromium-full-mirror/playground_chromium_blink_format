@@ -451,8 +451,12 @@ void StorageTracker::syncDeleteOrigin(const String& originIdentifier) {
     return;
 
   String path = databasePathForOrigin(originIdentifier);
-
-  ASSERT(!path.isEmpty());
+  if (path.isEmpty()) {
+    // It is possible to get a request from the API to delete the storage for an
+    // origin that
+    // has no such storage.
+    return;
+  }
 
   SQLiteStatement deleteStatement(m_database,
                                   "DELETE FROM Origins where origin=?");
