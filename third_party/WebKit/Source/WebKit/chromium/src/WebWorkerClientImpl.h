@@ -118,7 +118,7 @@ class WebWorkerClientImpl : public WebCore::WorkerContextProxy,
     ASSERT_NOT_REACHED();
     return true;
   }
-  virtual bool allowFileSystem(WebFrame*) {
+  virtual bool allowFileSystem() {
     ASSERT_NOT_REACHED();
     return true;
   }
