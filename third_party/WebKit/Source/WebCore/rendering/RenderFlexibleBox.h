@@ -50,7 +50,7 @@ class RenderFlexibleBox : public RenderBlock {
   virtual bool isFlexingChildren() const { return m_flexingChildren; }
   virtual bool isStretchingChildren() const { return m_stretchingChildren; }
 
-  void placeChild(RenderBox* child, IntPoint location);
+  void placeChild(RenderBox* child, const IntPoint& location);
 
  protected:
   int allowedChildFlex(RenderBox* child, bool expanding, unsigned group);

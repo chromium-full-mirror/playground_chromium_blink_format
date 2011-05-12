@@ -1045,7 +1045,7 @@ void RenderFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
   }
 }
 
-void RenderFlexibleBox::placeChild(RenderBox* child, IntPoint location) {
+void RenderFlexibleBox::placeChild(RenderBox* child, const IntPoint& location) {
   IntRect oldRect = child->frameRect();
 
   // Place the child.
