@@ -260,11 +260,9 @@ void PluginProxy::frameDidFail(uint64_t requestID, bool wasCancelled) {
 }
 
 void PluginProxy::didEvaluateJavaScript(uint64_t requestID,
-                                        const WTF::String& requestURLString,
                                         const WTF::String& result) {
   m_connection->connection()->send(
-      Messages::PluginControllerProxy::DidEvaluateJavaScript(
-          requestID, requestURLString, result),
+      Messages::PluginControllerProxy::DidEvaluateJavaScript(requestID, result),
       m_pluginInstanceID);
 }
 

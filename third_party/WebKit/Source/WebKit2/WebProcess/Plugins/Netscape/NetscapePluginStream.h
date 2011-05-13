@@ -48,9 +48,11 @@ class NetscapePluginStream : public RefCounted<NetscapePluginStream> {
   static PassRefPtr<NetscapePluginStream> create(
       PassRefPtr<NetscapePlugin> plugin,
       uint64_t streamID,
+      const String& requestURLString,
       bool sendNotification,
       void* notificationData) {
-    return adoptRef(new NetscapePluginStream(plugin, streamID, sendNotification,
+    return adoptRef(new NetscapePluginStream(plugin, streamID, requestURLString,
+                                             sendNotification,
                                              notificationData));
   }
   ~NetscapePluginStream();
@@ -67,8 +69,7 @@ class NetscapePluginStream : public RefCounted<NetscapePluginStream> {
   void didFinishLoading();
   void didFail(bool wasCancelled);
 
-  void sendJavaScriptStream(const String& requestURLString,
-                            const String& result);
+  void sendJavaScriptStream(const String& result);
 
   void stop(NPReason);
   NPError destroy(NPReason);
@@ -76,6 +77,7 @@ class NetscapePluginStream : public RefCounted<NetscapePluginStream> {
  private:
   NetscapePluginStream(PassRefPtr<NetscapePlugin>,
                        uint64_t streamID,
+                       const String& requestURLString,
                        bool sendNotification,
                        void* notificationData);
 
@@ -95,6 +97,7 @@ class NetscapePluginStream : public RefCounted<NetscapePluginStream> {
   RefPtr<NetscapePlugin> m_plugin;
   uint64_t m_streamID;
 
+  String m_requestURLString;
   bool m_sendNotification;
   void* m_notificationData;
 

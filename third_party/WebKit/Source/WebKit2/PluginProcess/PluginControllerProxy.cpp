@@ -449,11 +449,9 @@ void PluginControllerProxy::geometryDidChange(
   m_plugin->geometryDidChange(frameRect, clipRect);
 }
 
-void PluginControllerProxy::didEvaluateJavaScript(
-    uint64_t requestID,
-    const String& requestURLString,
-    const String& result) {
-  m_plugin->didEvaluateJavaScript(requestID, requestURLString, result);
+void PluginControllerProxy::didEvaluateJavaScript(uint64_t requestID,
+                                                  const String& result) {
+  m_plugin->didEvaluateJavaScript(requestID, result);
 }
 
 void PluginControllerProxy::streamDidReceiveResponse(

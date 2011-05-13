@@ -180,7 +180,7 @@ void NetscapePlugin::loadURL(const String& method,
     // The browser is going to send the data in a stream, create a plug-in
     // stream.
     RefPtr<NetscapePluginStream> pluginStream = NetscapePluginStream::create(
-        this, requestID, sendNotification, notificationData);
+        this, requestID, urlString, sendNotification, notificationData);
     ASSERT(!m_streams.contains(requestID));
 
     m_streams.set(requestID, pluginStream.release());
@@ -623,12 +623,11 @@ void NetscapePlugin::frameDidFail(uint64_t requestID, bool wasCancelled) {
 }
 
 void NetscapePlugin::didEvaluateJavaScript(uint64_t requestID,
-                                           const String& requestURLString,
                                            const String& result) {
   ASSERT(m_isStarted);
 
   if (NetscapePluginStream* pluginStream = streamFromID(requestID))
-    pluginStream->sendJavaScriptStream(requestURLString, result);
+    pluginStream->sendJavaScriptStream(result);
 }
 
 void NetscapePlugin::streamDidReceiveResponse(uint64_t streamID,
@@ -676,7 +675,8 @@ void NetscapePlugin::manualStreamDidReceiveResponse(const KURL& responseURL,
   ASSERT(m_loadManually);
   ASSERT(!m_manualStream);
 
-  m_manualStream = NetscapePluginStream::create(this, 0, false, 0);
+  m_manualStream =
+      NetscapePluginStream::create(this, 0, responseURL.string(), false, 0);
   m_manualStream->didReceiveResponse(responseURL, streamLength,
                                      lastModifiedTime, mimeType, headers);
 }

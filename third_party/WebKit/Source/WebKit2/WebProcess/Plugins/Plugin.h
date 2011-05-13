@@ -114,7 +114,6 @@ class Plugin : public RefCounted<Plugin> {
   // PluginController::loadURL) has been fulfilled and passes
   // back the result. If evaluating the script failed, result will be null.
   virtual void didEvaluateJavaScript(uint64_t requestID,
-                                     const String& requestURLString,
                                      const String& result) = 0;
 
   // Tells the plug-in that a stream has received its HTTP response.

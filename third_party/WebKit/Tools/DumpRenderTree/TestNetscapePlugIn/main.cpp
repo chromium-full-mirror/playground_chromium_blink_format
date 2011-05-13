@@ -421,7 +421,7 @@ NPError NPP_NewStream(NPP instance,
   if (obj->onStreamLoad)
     executeScript(obj, obj->onStreamLoad);
 
-  return NPERR_NO_ERROR;
+  return obj->pluginTest->NPP_NewStream(type, stream, seekable, stype);
 }
 
 NPError NPP_DestroyStream(NPP instance, NPStream* stream, NPReason reason) {
@@ -460,7 +460,8 @@ NPError NPP_DestroyStream(NPP instance, NPStream* stream, NPReason reason) {
 }
 
 int32_t NPP_WriteReady(NPP instance, NPStream* stream) {
-  return 4096;
+  PluginObject* obj = (PluginObject*)instance->pdata;
+  return obj->pluginTest->NPP_WriteReady(stream);
 }
 
 int32_t NPP_Write(NPP instance,
@@ -473,7 +474,7 @@ int32_t NPP_Write(NPP instance,
   if (obj->returnNegativeOneFromWrite)
     return -1;
 
-  return len;
+  return obj->pluginTest->NPP_Write(stream, offset, len, buffer);
 }
 
 void NPP_StreamAsFile(NPP instance, NPStream* stream, const char* fname) {}
@@ -763,6 +764,8 @@ void NPP_URLNotify(NPP instance,
                    NPReason reason,
                    void* notifyData) {
   PluginObject* obj = static_cast<PluginObject*>(instance->pdata);
+  if (obj->pluginTest->NPP_URLNotify(url, reason, notifyData))
+    return;
 
   if (obj->onURLNotify)
     executeScript(obj, obj->onURLNotify);
