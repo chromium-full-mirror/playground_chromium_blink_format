@@ -873,6 +873,7 @@ class CursorImplCommon : public IDBSQLiteBackingStore::Cursor {
   virtual PassRefPtr<IDBBackingStore::ObjectStoreRecordIdentifier>
   objectStoreRecordIdentifier() = 0;
   virtual int64_t indexDataId() = 0;
+  virtual void close() { m_query.finalize(); }
 
   virtual void loadCurrentRow() = 0;
   virtual bool currentRowExists() = 0;

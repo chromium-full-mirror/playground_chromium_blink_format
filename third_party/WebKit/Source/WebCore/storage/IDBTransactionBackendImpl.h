@@ -34,6 +34,7 @@
 #include "IDBTransactionCallbacks.h"
 #include "Timer.h"
 #include <wtf/Deque.h>
+#include <wtf/HashSet.h>
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
@@ -59,6 +60,8 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   virtual void setCallbacks(IDBTransactionCallbacks* callbacks) {
     m_callbacks = callbacks;
   }
+  virtual void registerOpenCursor(IDBCursorBackendImpl*);
+  virtual void unregisterOpenCursor(IDBCursorBackendImpl*);
 
   void run();
 
@@ -79,6 +82,7 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
 
   void taskTimerFired(Timer<IDBTransactionBackendImpl>*);
   void taskEventTimerFired(Timer<IDBTransactionBackendImpl>*);
+  void closeOpenCursors();
 
   RefPtr<DOMStringList> m_objectStoreNames;
   unsigned short m_mode;
@@ -97,6 +101,8 @@ class IDBTransactionBackendImpl : public IDBTransactionBackendInterface {
   Timer<IDBTransactionBackendImpl> m_taskTimer;
   Timer<IDBTransactionBackendImpl> m_taskEventTimer;
   int m_pendingEvents;
+
+  HashSet<IDBCursorBackendImpl*> m_openCursors;
 };
 
 }  // namespace WebCore

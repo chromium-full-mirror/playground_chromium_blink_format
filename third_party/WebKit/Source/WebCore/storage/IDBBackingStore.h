@@ -151,6 +151,7 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
     virtual PassRefPtr<ObjectStoreRecordIdentifier>
     objectStoreRecordIdentifier() = 0;
     virtual int64_t indexDataId() = 0;
+    virtual void close() = 0;
     virtual ~Cursor(){};
   };
 

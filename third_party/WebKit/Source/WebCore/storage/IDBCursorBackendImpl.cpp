@@ -51,9 +51,13 @@ IDBCursorBackendImpl::IDBCursorBackendImpl(
       m_direction(direction),
       m_cursorType(cursorType),
       m_transaction(transaction),
-      m_objectStore(objectStore) {}
+      m_objectStore(objectStore) {
+  m_transaction->registerOpenCursor(this);
+}
 
-IDBCursorBackendImpl::~IDBCursorBackendImpl() {}
+IDBCursorBackendImpl::~IDBCursorBackendImpl() {
+  m_transaction->unregisterOpenCursor(this);
+}
 
 unsigned short IDBCursorBackendImpl::direction() const {
   return m_direction;
@@ -128,6 +132,11 @@ void IDBCursorBackendImpl::deleteFunction(PassRefPtr<IDBCallbacks> prpCallbacks,
 
   m_objectStore->deleteFunction(m_cursor->primaryKey(), prpCallbacks,
                                 m_transaction.get(), ec);
+}
+
+void IDBCursorBackendImpl::close() {
+  if (m_cursor)
+    m_cursor->close();
 }
 
 }  // namespace WebCore

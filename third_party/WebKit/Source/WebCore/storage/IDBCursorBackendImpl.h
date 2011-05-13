@@ -69,6 +69,7 @@ class IDBCursorBackendImpl : public IDBCursorBackendInterface {
                                 PassRefPtr<IDBCallbacks>,
                                 ExceptionCode&);
   virtual void deleteFunction(PassRefPtr<IDBCallbacks>, ExceptionCode&);
+  void close();
 
  private:
   IDBCursorBackendImpl(PassRefPtr<IDBBackingStore::Cursor>,

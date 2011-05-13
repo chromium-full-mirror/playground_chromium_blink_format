@@ -958,6 +958,7 @@ class CursorImplCommon : public IDBBackingStore::Cursor {
   objectStoreRecordIdentifier() = 0;  // FIXME: I don't think this is actually
                                       // used, so drop it.
   virtual int64_t indexDataId() = 0;
+  virtual void close() {}
 
   virtual bool loadCurrentRow() = 0;
   bool firstSeek();
