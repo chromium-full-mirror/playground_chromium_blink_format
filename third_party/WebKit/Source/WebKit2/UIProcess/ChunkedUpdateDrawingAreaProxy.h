@@ -70,7 +70,7 @@ class ChunkedUpdateDrawingAreaProxy : public DrawingAreaProxy {
  private:
   ChunkedUpdateDrawingAreaProxy(PlatformWebView*, WebPageProxy*);
 
-  WebPageProxy* page();
+  WebPageProxy* page() const;
 
   // DrawingAreaProxy
   virtual void didReceiveMessage(CoreIPC::Connection*,
