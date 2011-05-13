@@ -46,22 +46,22 @@ void slowValidateCell(JSGlobalObject*);
 
 #if ENABLE(GC_VALIDATION)
 template <class T>
-static inline void validateCell(T cell) {
+inline void validateCell(T cell) {
   ASSERT_GC_OBJECT_INHERITS(cell, &WTF::RemovePointer<T>::Type::s_info);
 }
 
 template <>
-static inline void validateCell<JSCell*>(JSCell* cell) {
+inline void validateCell<JSCell*>(JSCell* cell) {
   slowValidateCell(cell);
 }
 
 template <>
-static inline void validateCell<JSGlobalObject*>(JSGlobalObject* globalObject) {
+inline void validateCell<JSGlobalObject*>(JSGlobalObject* globalObject) {
   slowValidateCell(globalObject);
 }
 #else
 template <class T>
-static inline void validateCell(T) {}
+inline void validateCell(T) {}
 #endif
 
 // We have a separate base class with no constructors for use in Unions.
