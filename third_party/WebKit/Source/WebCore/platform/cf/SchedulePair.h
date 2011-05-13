@@ -50,7 +50,7 @@ class SchedulePair : public RefCounted<SchedulePair> {
     return adoptRef(new SchedulePair(runLoop, mode));
   }
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) && !USE(CFNETWORK)
   static PassRefPtr<SchedulePair> create(NSRunLoop* runLoop, CFStringRef mode) {
     return adoptRef(new SchedulePair(runLoop, mode));
   }
@@ -65,7 +65,7 @@ class SchedulePair : public RefCounted<SchedulePair> {
  private:
   SchedulePair(CFRunLoopRef, CFStringRef);
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) && !USE(CFNETWORK)
   SchedulePair(NSRunLoop*, CFStringRef);
   RetainPtr<NSRunLoop*> m_nsRunLoop;
 #endif
