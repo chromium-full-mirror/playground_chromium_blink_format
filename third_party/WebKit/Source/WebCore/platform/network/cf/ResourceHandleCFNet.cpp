@@ -115,13 +115,13 @@ class WebCoreSynchronousLoaderClient : public ResourceHandleClient {
 };
 
 static HashSet<String>& allowsAnyHTTPSCertificateHosts() {
-  static HashSet<String> hosts;
-
+  DEFINE_STATIC_LOCAL(HashSet<String>, hosts, ());
   return hosts;
 }
 
 static HashMap<String, RetainPtr<CFDataRef>>& clientCerts() {
-  static HashMap<String, RetainPtr<CFDataRef>> certs;
+  typedef HashMap<String, RetainPtr<CFDataRef>> CertsMap;
+  DEFINE_STATIC_LOCAL(CertsMap, certs, ());
   return certs;
 }
 
@@ -136,10 +136,13 @@ static String encodeBasicAuthorization(const String& user,
   return base64Encode(String(user + ":" + password).utf8());
 }
 
-CFURLRequestRef willSendRequest(CFURLConnectionRef conn,
-                                CFURLRequestRef cfRequest,
-                                CFURLResponseRef cfRedirectResponse,
-                                const void* clientInfo) {
+static CFURLRequestRef willSendRequest(CFURLConnectionRef conn,
+                                       CFURLRequestRef cfRequest,
+                                       CFURLResponseRef cfRedirectResponse,
+                                       const void* clientInfo) {
+#if LOG_DISABLED
+  UNUSED_PARAM(conn);
+#endif
   ResourceHandle* handle =
       static_cast<ResourceHandle*>(const_cast<void*>(clientInfo));
 
@@ -210,9 +213,12 @@ CFURLRequestRef willSendRequest(CFURLConnectionRef conn,
   return cfRequest;
 }
 
-void didReceiveResponse(CFURLConnectionRef conn,
-                        CFURLResponseRef cfResponse,
-                        const void* clientInfo) {
+static void didReceiveResponse(CFURLConnectionRef conn,
+                               CFURLResponseRef cfResponse,
+                               const void* clientInfo) {
+#if LOG_DISABLED
+  UNUSED_PARAM(conn);
+#endif
   ResourceHandle* handle =
       static_cast<ResourceHandle*>(const_cast<void*>(clientInfo));
 
@@ -232,16 +238,19 @@ void didReceiveResponse(CFURLConnectionRef conn,
   handle->client()->didReceiveResponse(handle, cfResponse);
 }
 
-void didReceiveData(CFURLConnectionRef conn,
-                    CFDataRef data,
-                    CFIndex originalLength,
-                    const void* clientInfo) {
+static void didReceiveData(CFURLConnectionRef conn,
+                           CFDataRef data,
+                           CFIndex originalLength,
+                           const void* clientInfo) {
+#if LOG_DISABLED
+  UNUSED_PARAM(conn);
+#endif
   ResourceHandle* handle =
       static_cast<ResourceHandle*>(const_cast<void*>(clientInfo));
   const UInt8* bytes = CFDataGetBytePtr(data);
   CFIndex length = CFDataGetLength(data);
 
-  LOG(Network, "CFNet - didReceiveData(conn=%p, handle=%p, bytes=%d) (%s)",
+  LOG(Network, "CFNet - didReceiveData(conn=%p, handle=%p, bytes=%ld) (%s)",
       conn, handle, length,
       handle->firstRequest().url().string().utf8().data());
 
@@ -250,8 +259,8 @@ void didReceiveData(CFURLConnectionRef conn,
                                      originalLength);
 }
 
-static void didSendBodyData(CFURLConnectionRef conn,
-                            CFIndex bytesWritten,
+static void didSendBodyData(CFURLConnectionRef,
+                            CFIndex,
                             CFIndex totalBytesWritten,
                             CFIndex totalBytesExpectedToWrite,
                             const void* clientInfo) {
@@ -265,6 +274,9 @@ static void didSendBodyData(CFURLConnectionRef conn,
 
 static Boolean shouldUseCredentialStorageCallback(CFURLConnectionRef conn,
                                                   const void* clientInfo) {
+#if LOG_DISABLED
+  UNUSED_PARAM(conn);
+#endif
   ResourceHandle* handle = const_cast<ResourceHandle*>(
       static_cast<const ResourceHandle*>(clientInfo));
 
@@ -277,7 +289,10 @@ static Boolean shouldUseCredentialStorageCallback(CFURLConnectionRef conn,
   return handle->shouldUseCredentialStorage();
 }
 
-void didFinishLoading(CFURLConnectionRef conn, const void* clientInfo) {
+static void didFinishLoading(CFURLConnectionRef conn, const void* clientInfo) {
+#if LOG_DISABLED
+  UNUSED_PARAM(conn);
+#endif
   ResourceHandle* handle =
       static_cast<ResourceHandle*>(const_cast<void*>(clientInfo));
 
@@ -288,9 +303,12 @@ void didFinishLoading(CFURLConnectionRef conn, const void* clientInfo) {
     handle->client()->didFinishLoading(handle, 0);
 }
 
-void didFail(CFURLConnectionRef conn,
-             CFErrorRef error,
-             const void* clientInfo) {
+static void didFail(CFURLConnectionRef conn,
+                    CFErrorRef error,
+                    const void* clientInfo) {
+#if LOG_DISABLED
+  UNUSED_PARAM(conn);
+#endif
   ResourceHandle* handle =
       static_cast<ResourceHandle*>(const_cast<void*>(clientInfo));
 
@@ -338,9 +356,12 @@ static CFCachedURLResponseRef willCacheResponse(
   return cachedResponse;
 }
 
-void didReceiveChallenge(CFURLConnectionRef conn,
-                         CFURLAuthChallengeRef challenge,
-                         const void* clientInfo) {
+static void didReceiveChallenge(CFURLConnectionRef conn,
+                                CFURLAuthChallengeRef challenge,
+                                const void* clientInfo) {
+#if LOG_DISABLED
+  UNUSED_PARAM(conn);
+#endif
   ResourceHandle* handle =
       static_cast<ResourceHandle*>(const_cast<void*>(clientInfo));
   ASSERT(handle);
@@ -349,22 +370,6 @@ void didReceiveChallenge(CFURLConnectionRef conn,
 
   handle->didReceiveAuthenticationChallenge(
       AuthenticationChallenge(challenge, handle));
-}
-
-void addHeadersFromHashMap(CFMutableURLRequestRef request,
-                           const HTTPHeaderMap& requestHeaders) {
-  if (!requestHeaders.size())
-    return;
-
-  HTTPHeaderMap::const_iterator end = requestHeaders.end();
-  for (HTTPHeaderMap::const_iterator it = requestHeaders.begin(); it != end;
-       ++it) {
-    CFStringRef key = it->first.createCFString();
-    CFStringRef value = it->second.createCFString();
-    CFURLRequestSetHTTPHeaderFieldValue(request, key, value);
-    CFRelease(key);
-    CFRelease(value);
-  }
 }
 
 ResourceHandleInternal::~ResourceHandleInternal() {
@@ -378,27 +383,6 @@ ResourceHandleInternal::~ResourceHandleInternal() {
 ResourceHandle::~ResourceHandle() {
   LOG(Network, "CFNet - Destroying job %p (%s)", this,
       d->m_firstRequest.url().string().utf8().data());
-}
-
-CFArrayRef arrayFromFormData(const FormData& d) {
-  size_t size = d.elements().size();
-  CFMutableArrayRef a =
-      CFArrayCreateMutable(0, d.elements().size(), &kCFTypeArrayCallBacks);
-  for (size_t i = 0; i < size; ++i) {
-    const FormDataElement& e = d.elements()[i];
-    if (e.m_type == FormDataElement::data) {
-      CFDataRef data =
-          CFDataCreate(0, (const UInt8*)e.m_data.data(), e.m_data.size());
-      CFArrayAppendValue(a, data);
-      CFRelease(data);
-    } else {
-      ASSERT(e.m_type == FormDataElement::encodedFile);
-      CFStringRef filename = e.m_filename.createCFString();
-      CFArrayAppendValue(a, filename);
-      CFRelease(filename);
-    }
-  }
-  return a;
 }
 
 static CFURLRequestRef makeFinalRequest(const ResourceRequest& request,
@@ -436,8 +420,10 @@ static CFURLRequestRef makeFinalRequest(const ResourceRequest& request,
       sslProps.adoptCF(CFDictionaryCreateMutable(
           kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks,
           &kCFTypeDictionaryValueCallBacks));
+#if PLATFORM(WIN)
     wkSetClientCertificateInSSLProperties(sslProps.get(),
                                           (clientCert->second).get());
+#endif
   }
 
   if (sslProps)
@@ -866,7 +852,7 @@ bool ResourceHandle::loadsBlocked() {
   return false;
 }
 
-bool ResourceHandle::willLoadFromCache(ResourceRequest& request, Frame* frame) {
+bool ResourceHandle::willLoadFromCache(ResourceRequest& request, Frame*) {
   request.setCachePolicy(ReturnCacheDataDontLoad);
 
   CFURLResponseRef cfResponse = 0;
