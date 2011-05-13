@@ -1678,6 +1678,10 @@ void RenderInline::paintOutline(GraphicsContext* graphicsContext,
 
   Color outlineColor =
       styleToUse->visitedDependentColor(CSSPropertyOutlineColor);
+// FIXME: Using a transparency layer for rgba outlines exacerbates an existing
+// SKIA bug. The #if
+// below prevents this; it should be removed when
+// https://bugs.webkit.org/show_bug.cgi?id=60342 is fixed.
 #if !USE(SKIA)
   bool useTransparencyLayer = outlineColor.hasAlpha();
   if (useTransparencyLayer) {
@@ -1692,6 +1696,10 @@ void RenderInline::paintOutline(GraphicsContext* graphicsContext,
     paintOutlineForLine(graphicsContext, tx, ty, rects.at(i - 1), rects.at(i),
                         rects.at(i + 1), outlineColor);
 
+// FIXME: Using a transparency layer for rgba outlines exacerbates an existing
+// SKIA bug. The #if
+// below prevents this; it should be removed when
+// https://bugs.webkit.org/show_bug.cgi?id=60342 is fixed.
 #if !USE(SKIA)
   if (useTransparencyLayer)
     graphicsContext->endTransparencyLayer();
