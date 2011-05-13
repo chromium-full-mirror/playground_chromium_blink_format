@@ -2537,7 +2537,7 @@ void FrameView::forceLayout(bool allowSubtree) {
 void FrameView::forceLayoutForPagination(
     const FloatSize& pageSize,
     float maximumShrinkFactor,
-    Frame::AdjustViewSizeOrNot shouldAdjustViewSize) {
+    AdjustViewSizeOrNot shouldAdjustViewSize) {
   // Dumping externalRepresentation(m_frame->renderer()).ascii() is a good trick
   // to see
   // the state of things before and after the layout

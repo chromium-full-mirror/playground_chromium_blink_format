@@ -205,7 +205,7 @@ void PrintContext::begin(float width, float height) {
   m_frame->setPrinting(
       true, FloatSize(minLayoutWidth, minLayoutHeight),
       printingMaximumShrinkFactor / printingMinimumShrinkFactor,
-      Frame::AdjustViewSize);
+      AdjustViewSize);
 }
 
 float PrintContext::computeAutomaticScaleFactor(
@@ -257,7 +257,7 @@ void PrintContext::spoolRect(GraphicsContext& ctx, const IntRect& rect) {
 void PrintContext::end() {
   ASSERT(m_isPrinting);
   m_isPrinting = false;
-  m_frame->setPrinting(false, FloatSize(), 0, Frame::AdjustViewSize);
+  m_frame->setPrinting(false, FloatSize(), 0, AdjustViewSize);
 }
 
 static RenderBoxModelObject* enclosingBoxModelObject(RenderObject* object) {

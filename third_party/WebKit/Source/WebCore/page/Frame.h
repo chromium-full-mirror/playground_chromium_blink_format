@@ -29,6 +29,7 @@
 #ifndef Frame_h
 #define Frame_h
 
+#include "AdjustViewSizeOrNot.h"
 #include "AnimationController.h"
 #include "DragImage.h"
 #include "Editor.h"
@@ -160,7 +161,6 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
 
   Settings* settings() const;  // can be NULL
 
-  enum AdjustViewSizeOrNot { DoNotAdjustViewSize, AdjustViewSize };
   void setPrinting(bool printing,
                    const FloatSize& pageSize,
                    float maximumShrinkRatio,
