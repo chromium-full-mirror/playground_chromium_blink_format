@@ -28,6 +28,7 @@
 #ifndef PageClientImpl_h
 #define PageClientImpl_h
 
+#include "KeyBindingTranslator.h"
 #include "PageClient.h"
 #include "WebPageProxy.h"
 #include "WindowsKeyboardCodes.h"
@@ -44,10 +45,6 @@ class PageClientImpl : public PageClient {
   ~PageClientImpl();
   static PassOwnPtr<PageClientImpl> create(GtkWidget* viewWidget) {
     return adoptPtr(new PageClientImpl(viewWidget));
-  }
-
-  void addPendingEditorCommand(const char* command) {
-    m_pendingEditorCommands.append(WTF::String(command));
   }
 
  private:
@@ -112,8 +109,7 @@ class PageClientImpl : public PageClient {
 
   // Members of PageClientImpl class
   GtkWidget* m_viewWidget;
-  Vector<WTF::String> m_pendingEditorCommands;
-  GRefPtr<GtkWidget> m_nativeWidget;
+  WebCore::KeyBindingTranslator m_keyBindingTranslator;
 };
 
 }  // namespace WebKit
