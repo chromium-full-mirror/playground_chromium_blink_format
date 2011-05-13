@@ -106,10 +106,11 @@ void RenderReplaced::paint(PaintInfo& paintInfo, int tx, int ty) {
     return;
   }
 
+  IntRect paintRect = IntRect(IntPoint(tx, ty), size());
   if ((paintInfo.phase == PaintPhaseOutline ||
        paintInfo.phase == PaintPhaseSelfOutline) &&
       style()->outlineWidth())
-    paintOutline(paintInfo.context, tx, ty, width(), height());
+    paintOutline(paintInfo.context, paintRect);
 
   if (paintInfo.phase != PaintPhaseForeground &&
       paintInfo.phase != PaintPhaseSelection)
@@ -137,7 +138,7 @@ void RenderReplaced::paint(PaintInfo& paintInfo, int tx, int ty) {
       // foreground content that gets painted.
       paintInfo.context->save();
       paintInfo.context->addRoundedRectClip(
-          style()->getRoundedBorderFor(borderRect));
+          style()->getRoundedBorderFor(paintRect));
     }
   }
 
