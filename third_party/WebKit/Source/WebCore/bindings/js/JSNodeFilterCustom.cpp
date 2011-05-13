@@ -37,6 +37,10 @@ using namespace JSC;
 namespace WebCore {
 
 void JSNodeFilter::visitChildren(SlotVisitor& visitor) {
+  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
+  COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
+                 OverridesVisitChildrenWithoutSettingFlag);
+  ASSERT(structure()->typeInfo().overridesVisitChildren());
   Base::visitChildren(visitor);
   visitor.addOpaqueRoot(impl());
 }
