@@ -38,6 +38,7 @@
 #include "FrameLoader.h"
 #include "FrameLoaderClient.h"
 #include "HTMLFormElement.h"
+#include "SecurityOrigin.h"
 
 namespace WebCore {
 
@@ -105,6 +106,10 @@ void PolicyChecker::checkNewWindowPolicy(
     PassRefPtr<FormState> formState,
     const String& frameName,
     void* argument) {
+  if (m_frame->document() &&
+      m_frame->document()->securityOrigin()->isSandboxed(SandboxNavigation))
+    return continueAfterNavigationPolicy(PolicyIgnore);
+
   m_callback.set(request, formState, frameName, action, function, argument);
   m_frame->loader()->client()->dispatchDecidePolicyForNewWindowAction(
       &PolicyChecker::continueAfterNewWindowPolicy, action, request, formState,
