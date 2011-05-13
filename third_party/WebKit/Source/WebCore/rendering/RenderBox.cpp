@@ -210,7 +210,7 @@ void RenderBox::removeFloatingOrPositionedChildFromBlockLists() {
          curr = curr->parent()) {
       if (curr->isRenderBlock()) {
         RenderBlock* currBlock = toRenderBlock(curr);
-        if (currBlock->containsFloat(this))
+        if (!parentBlock || currBlock->containsFloat(this))
           parentBlock = currBlock;
       }
     }
