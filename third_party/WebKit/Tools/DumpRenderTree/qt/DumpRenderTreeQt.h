@@ -89,7 +89,6 @@ class DumpRenderTree : public QObject {
   void resetToConsistentStateBeforeTesting(const QUrl&);
 
   LayoutTestController* layoutTestController() const { return m_controller; }
-  EventSender* eventSender() const { return m_eventSender; }
   TextInputController* textInputController() const {
     return m_textInputController;
   }
@@ -193,6 +192,7 @@ class WebPage : public QWebPage {
   WebPage(QObject* parent, DumpRenderTree*);
   virtual ~WebPage();
   QWebInspector* webInspector();
+  EventSender* eventSender();
   void closeWebInspector();
 
   QWebPage* createWindow(QWebPage::WebWindowType);
@@ -237,6 +237,7 @@ class WebPage : public QWebPage {
 
  private:
   QWebInspector* m_webInspector;
+  EventSender* m_eventSender;
   QList<QWebFrame*> m_pendingGeolocationRequests;
   DumpRenderTree* m_drt;
 };

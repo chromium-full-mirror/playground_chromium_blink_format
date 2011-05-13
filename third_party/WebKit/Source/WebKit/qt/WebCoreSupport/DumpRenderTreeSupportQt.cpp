@@ -1176,6 +1176,10 @@ QString DumpRenderTreeSupportQt::layerTreeAsText(QWebFrame* frame) {
   return coreFrame->layerTreeAsText();
 }
 
+void DumpRenderTreeSupportQt::setView(QWebPage* page, QWidget* view) {
+  page->d->view = view;
+}
+
 // Provide a backward compatibility with previously exported private symbols as
 // of QtWebKit 4.6 release
 
