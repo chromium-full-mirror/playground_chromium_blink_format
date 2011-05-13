@@ -154,7 +154,7 @@ void SimpleFontData::platformCharWidthInit() {
 
 void SimpleFontData::platformDestroy() {}
 
-PassOwnPtr<SimpleFontData> SimpleFontData::scaledFontData(
+PassOwnPtr<SimpleFontData> SimpleFontData::createScaledFontData(
     const FontDescription& fontDescription,
     float scaleFactor) const {
   const float scaledSize =
@@ -169,7 +169,7 @@ SimpleFontData* SimpleFontData::smallCapsFontData(
     m_derivedFontData = DerivedFontData::create(isCustomFont());
   if (!m_derivedFontData->smallCaps)
     m_derivedFontData->smallCaps =
-        scaledFontData(fontDescription, smallCapsFraction);
+        createScaledFontData(fontDescription, smallCapsFraction);
 
   return m_derivedFontData->smallCaps.get();
 }
@@ -180,7 +180,7 @@ SimpleFontData* SimpleFontData::emphasisMarkFontData(
     m_derivedFontData = DerivedFontData::create(isCustomFont());
   if (!m_derivedFontData->emphasisMark)
     m_derivedFontData->emphasisMark =
-        scaledFontData(fontDescription, emphasisMarkFraction);
+        createScaledFontData(fontDescription, emphasisMarkFraction);
 
   return m_derivedFontData->emphasisMark.get();
 }
