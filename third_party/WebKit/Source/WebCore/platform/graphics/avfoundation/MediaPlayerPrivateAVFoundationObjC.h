@@ -56,6 +56,8 @@ class ApplicationCacheResource;
 class MediaPlayerPrivateAVFoundationObjC
     : public MediaPlayerPrivateAVFoundation {
  public:
+  ~MediaPlayerPrivateAVFoundationObjC();
+
   static void registerMediaEngine(MediaEngineRegistrar);
 
   void setAsset(id);
@@ -63,7 +65,6 @@ class MediaPlayerPrivateAVFoundationObjC
 
  private:
   MediaPlayerPrivateAVFoundationObjC(MediaPlayer*);
-  ~MediaPlayerPrivateAVFoundationObjC();
 
   // engine support
   static PassOwnPtr<MediaPlayerPrivateInterface> create(MediaPlayer*);
