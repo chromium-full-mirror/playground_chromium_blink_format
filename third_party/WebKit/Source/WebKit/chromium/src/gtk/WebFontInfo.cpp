@@ -157,10 +157,8 @@ void WebFontInfo::renderStyleForStrike(const char* family,
 
   out->setDefaults();
 
-  if (!match) {
-    FcPatternDestroy(match);
+  if (!match)
     return;
-  }
 
   FcBool b;
   int i;
