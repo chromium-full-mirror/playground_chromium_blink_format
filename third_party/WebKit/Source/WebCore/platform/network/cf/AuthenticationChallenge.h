@@ -54,9 +54,7 @@ class AuthenticationChallenge : public AuthenticationChallengeBase {
 #if USE(CFNETWORK)
   AuthenticationChallenge(CFURLAuthChallengeRef, AuthenticationClient*);
 
-  AuthenticationClient* authenticationClient() const {
-    return m_authenticationClient.get();
-  }
+  AuthenticationClient* authenticationClient() const;
   void setAuthenticationClient(AuthenticationClient* client) {
     m_authenticationClient = client;
   }

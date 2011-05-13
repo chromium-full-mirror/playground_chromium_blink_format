@@ -135,7 +135,7 @@ class ResourceHandle : public RefCounted<ResourceHandle>
   virtual void receivedCancellation(const AuthenticationChallenge&);
 #endif
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) && !USE(CFNETWORK)
   void didCancelAuthenticationChallenge(const AuthenticationChallenge&);
 #if USE(PROTECTION_SPACE_AUTH_CALLBACK)
   bool canAuthenticateAgainstProtectionSpace(const ProtectionSpace&);
@@ -144,10 +144,13 @@ class ResourceHandle : public RefCounted<ResourceHandle>
   WebCoreResourceHandleAsDelegate* delegate();
   void releaseDelegate();
   id releaseProxy();
+#endif
 
+#if PLATFORM(MAC)
   void schedule(SchedulePair*);
   void unschedule(SchedulePair*);
-#elif USE(CFNETWORK)
+#endif
+#if USE(CFNETWORK)
   CFURLConnectionRef connection() const;
   CFURLConnectionRef releaseConnectionForDownload();
   static void setHostAllowsAnyHTTPSCertificate(const String&);
