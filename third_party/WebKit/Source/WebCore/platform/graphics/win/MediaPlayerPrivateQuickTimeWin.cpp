@@ -80,8 +80,9 @@ SOFT_LINK(Wininet,
            DWORD_PTR dwReserved),
           (lpszUrl, lpszCookieName, lpszCookieData, dwFlags, dwReserved))
 
-MediaPlayerPrivateInterface* MediaPlayerPrivate::create(MediaPlayer* player) {
-  return new MediaPlayerPrivate(player);
+PassOwnPtr<MediaPlayerPrivateInterface> MediaPlayerPrivate::create(
+    MediaPlayer* player) {
+  return adoptPtr(new MediaPlayerPrivate(player));
 }
 
 void MediaPlayerPrivate::registerMediaEngine(MediaEngineRegistrar registrar) {

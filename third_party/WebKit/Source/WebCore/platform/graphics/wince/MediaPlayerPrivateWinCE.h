@@ -97,7 +97,7 @@ class MediaPlayerPrivate : public MediaPlayerPrivateInterface {
 #endif
 
   // engine support
-  static MediaPlayerPrivateInterface* create(MediaPlayer*);
+  static PassOwnPtr<MediaPlayerPrivateInterface> create(MediaPlayer*);
   static void getSupportedTypes(HashSet<String>& types);
   static MediaPlayer::SupportsType supportsType(const String& type,
                                                 const String& codecs);

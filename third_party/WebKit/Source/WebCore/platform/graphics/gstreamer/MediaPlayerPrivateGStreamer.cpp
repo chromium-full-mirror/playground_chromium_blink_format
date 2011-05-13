@@ -164,9 +164,9 @@ static void mediaPlayerPrivateRepaintCallback(
   playerPrivate->triggerRepaint(buffer);
 }
 
-MediaPlayerPrivateInterface* MediaPlayerPrivateGStreamer::create(
+PassOwnPtr<MediaPlayerPrivateInterface> MediaPlayerPrivateGStreamer::create(
     MediaPlayer* player) {
-  return new MediaPlayerPrivateGStreamer(player);
+  return adoptPtr(new MediaPlayerPrivateGStreamer(player));
 }
 
 void MediaPlayerPrivateGStreamer::registerMediaEngine(

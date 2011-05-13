@@ -48,7 +48,7 @@ class MediaPlayerPrivateQt : public QObject,
   Q_OBJECT
 
  public:
-  static MediaPlayerPrivateInterface* create(MediaPlayer* player);
+  static PassOwnPtr<MediaPlayerPrivateInterface> create(MediaPlayer*);
   ~MediaPlayerPrivateQt();
 
   static void registerMediaEngine(MediaEngineRegistrar);

@@ -175,9 +175,9 @@ class MediaPlayerPrivateQuickTimeVisualContext::VisualContextClient
   MediaPlayerPrivateQuickTimeVisualContext* m_parent;
 };
 
-MediaPlayerPrivateInterface* MediaPlayerPrivateQuickTimeVisualContext::create(
-    MediaPlayer* player) {
-  return new MediaPlayerPrivateQuickTimeVisualContext(player);
+PassOwnPtr<MediaPlayerPrivateInterface>
+MediaPlayerPrivateQuickTimeVisualContext::create(MediaPlayer* player) {
+  return adoptPtr(new MediaPlayerPrivateQuickTimeVisualContext(player));
 }
 
 void MediaPlayerPrivateQuickTimeVisualContext::registerMediaEngine(

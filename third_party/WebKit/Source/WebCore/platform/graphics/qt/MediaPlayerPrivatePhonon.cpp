@@ -125,9 +125,9 @@ MediaPlayerPrivatePhonon::MediaPlayerPrivatePhonon(MediaPlayer* player)
           SLOT(totalTimeChanged(qint64)));
 }
 
-MediaPlayerPrivateInterface* MediaPlayerPrivatePhonon::create(
+PassOwnPtr<MediaPlayerPrivateInterface> MediaPlayerPrivatePhonon::create(
     MediaPlayer* player) {
-  return new MediaPlayerPrivatePhonon(player);
+  return adoptPtr(new MediaPlayerPrivatePhonon(player));
 }
 
 void MediaPlayerPrivatePhonon::registerMediaEngine(
