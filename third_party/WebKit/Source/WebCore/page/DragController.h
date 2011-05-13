@@ -37,6 +37,7 @@ class Clipboard;
 class Document;
 class DragClient;
 class DragData;
+struct DragState;
 class Element;
 class Frame;
 class FrameSelection;
@@ -79,26 +80,16 @@ class DragController {
   }
   DragSourceAction delegateDragSourceAction(const IntPoint& pagePoint);
 
-  Node* draggableNode(const Frame*,
-                      Node*,
-                      bool dhtmlOK,
-                      bool uaOK,
-                      int x,
-                      int y,
-                      bool& dhtmlWillDrag) const;
-  bool mayStartDragAtEventLocation(const Frame*,
-                                   const IntPoint& framePos,
-                                   Node*) const;
+  Node* draggableNode(const Frame*, Node*, const IntPoint&, DragState&) const;
   void dragEnded();
 
   void placeDragCaret(const IntPoint&);
 
   bool startDrag(Frame* src,
-                 Clipboard*,
+                 const DragState&,
                  DragOperation srcOp,
                  const PlatformMouseEvent& dragEvent,
-                 const IntPoint& dragOrigin,
-                 bool isDHTMLDrag);
+                 const IntPoint& dragOrigin);
   static const IntSize& maxDragImageSize();
 
   static const int LinkDragBorderInset;
