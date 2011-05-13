@@ -171,7 +171,7 @@ class RenderTableCell : public RenderBlock {
                                      IntRect&,
                                      bool fixed = false);
 
-  void paintCollapsedBorder(GraphicsContext*, int x, int y, int w, int h);
+  void paintCollapsedBorder(GraphicsContext*, const IntRect&);
 
   int m_row;
   int m_column;
