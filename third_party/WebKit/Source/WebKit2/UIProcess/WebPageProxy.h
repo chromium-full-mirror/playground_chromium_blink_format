@@ -489,6 +489,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
                      const WebCore::IntPoint& dragPoint,
                      uint64_t okEffect,
                      const HashMap<UINT, Vector<String>>& dataMap,
+                     uint64_t fileSize,
+                     const String& pathname,
+                     const SharedMemory::Handle& fileContentHandle,
                      const WebCore::IntSize& dragImageSize,
                      const SharedMemory::Handle& dragImageHandle,
                      bool isLinkDrag);
