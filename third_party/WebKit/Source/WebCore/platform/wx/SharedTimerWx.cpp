@@ -46,9 +46,7 @@ class WebKitTimer : public wxTimer {
   virtual void Notify();
 };
 
-WebKitTimer::WebKitTimer() {
-  wxTimer::wxTimer();
-}
+WebKitTimer::WebKitTimer() {}
 
 WebKitTimer::~WebKitTimer() {}
 
