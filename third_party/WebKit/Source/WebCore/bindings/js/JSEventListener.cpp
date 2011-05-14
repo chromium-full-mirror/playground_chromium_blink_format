@@ -44,8 +44,7 @@ JSEventListener::JSEventListener(JSObject* function,
       m_isAttribute(isAttribute),
       m_isolatedWorld(isolatedWorld) {
   if (wrapper)
-    m_jsFunction.setMayBeNull(*m_isolatedWorld->globalData(), wrapper,
-                              function);
+    m_jsFunction.set(*m_isolatedWorld->globalData(), wrapper, function);
   else
     ASSERT(!function);
 }

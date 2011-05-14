@@ -335,10 +335,9 @@ class JS_EXPORTCLASS JSString : public JSCell {
         AnonymousSlotCount, &s_info);
   }
 
-  static const ClassInfo s_info;
-
  private:
   JSString(VPtrStealingHackType) : JSCell(VPtrStealingHack), m_fiberCount(0) {}
+  static const ClassInfo s_info;
 
   void resolveRope(ExecState*) const;
   void resolveRopeSlowCase(ExecState*, UChar*) const;

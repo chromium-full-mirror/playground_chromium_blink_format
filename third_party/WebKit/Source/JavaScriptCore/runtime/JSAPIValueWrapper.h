@@ -46,8 +46,6 @@ class JSAPIValueWrapper : public JSCell {
         AnonymousSlotCount, &s_info);
   }
 
-  static const ClassInfo s_info;
-
  private:
   JSAPIValueWrapper(ExecState* exec, JSValue value)
       : JSCell(exec->globalData(),
@@ -55,6 +53,7 @@ class JSAPIValueWrapper : public JSCell {
     m_value.set(exec->globalData(), this, value);
     ASSERT(!value.isCell());
   }
+  static const ClassInfo s_info;
 
   WriteBarrier<Unknown> m_value;
 };

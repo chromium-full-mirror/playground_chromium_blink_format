@@ -71,10 +71,9 @@ class ExecutableBase : public JSCell {
                              AnonymousSlotCount, &s_info);
   }
 
-  static const ClassInfo s_info;
-
  protected:
   static const unsigned StructureFlags = 0;
+  static const ClassInfo s_info;
   int m_numParametersForCall;
   int m_numParametersForConstruct;
 
@@ -134,8 +133,6 @@ class NativeExecutable : public ExecutableBase {
                              AnonymousSlotCount, &s_info);
   }
 
-  static const ClassInfo s_info;
-
  private:
 #if ENABLE(JIT)
   NativeExecutable(JSGlobalData& globalData,
@@ -170,6 +167,7 @@ class NativeExecutable : public ExecutableBase {
   // trampoline. It may be easier to make NativeFunction be passed 'this' as a
   // part of the ArgList.
   NativeFunction m_constructor;
+  static const ClassInfo s_info;
 };
 
 class ScriptExecutable : public ExecutableBase {
@@ -273,11 +271,10 @@ class EvalExecutable : public ScriptExecutable {
                              AnonymousSlotCount, &s_info);
   }
 
-  static const ClassInfo s_info;
-
  private:
   static const unsigned StructureFlags =
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
+  static const ClassInfo s_info;
   EvalExecutable(ExecState*, const SourceCode&, bool);
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*);
@@ -320,11 +317,10 @@ class ProgramExecutable : public ScriptExecutable {
                              AnonymousSlotCount, &s_info);
   }
 
-  static const ClassInfo s_info;
-
  private:
   static const unsigned StructureFlags =
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
+  static const ClassInfo s_info;
   ProgramExecutable(ExecState*, const SourceCode&);
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*);
@@ -429,8 +425,6 @@ class FunctionExecutable : public ScriptExecutable {
                              AnonymousSlotCount, &s_info);
   }
 
-  static const ClassInfo s_info;
-
  private:
   FunctionExecutable(JSGlobalData*,
                      const Identifier& name,
@@ -454,6 +448,7 @@ class FunctionExecutable : public ScriptExecutable {
 
   static const unsigned StructureFlags =
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
+  static const ClassInfo s_info;
   unsigned m_numCapturedVariables : 31;
   bool m_forceUsesArguments : 1;
 
