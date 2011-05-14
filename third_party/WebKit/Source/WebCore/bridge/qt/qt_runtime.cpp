@@ -1047,17 +1047,20 @@ QtRuntimeMethod::QtRuntimeMethod(QtRuntimeMethodData* dd,
       d_ptr(dd) {
   QW_D(QtRuntimeMethod);
   d->m_instance = inst;
+  d->m_finalizer.set(exec->globalData(), this, d);
 }
 
 QtRuntimeMethod::~QtRuntimeMethod() {
-  QW_D(QtRuntimeMethod);
-  d->m_instance->removeCachedMethod(this);
   delete d_ptr;
 }
 
 // ===============
 
 QtRuntimeMethodData::~QtRuntimeMethodData() {}
+
+void QtRuntimeMethodData::finalize(Handle<Unknown> value, void*) {
+  m_instance->removeCachedMethod(static_cast<JSObject*>(value.get().asCell()));
+}
 
 QtRuntimeMetaMethodData::~QtRuntimeMetaMethodData() {}
 
