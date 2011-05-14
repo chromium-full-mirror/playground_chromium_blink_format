@@ -381,7 +381,7 @@ void DrawingAreaProxyImpl::exitAcceleratedCompositingMode() {
 #endif
 
 void DrawingAreaProxyImpl::discardBackingStoreSoon() {
-  if (!m_isBackingStoreDiscardable)
+  if (!m_isBackingStoreDiscardable || m_discardBackingStoreTimer.isActive())
     return;
 
   // We'll wait this many seconds after the last paint before throwing away our
