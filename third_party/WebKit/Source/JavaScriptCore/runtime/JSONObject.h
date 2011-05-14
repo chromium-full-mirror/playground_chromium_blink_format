@@ -43,6 +43,8 @@ class JSONObject : public JSObjectWithGlobalObject {
                              AnonymousSlotCount, &s_info);
   }
 
+  static const ClassInfo s_info;
+
  protected:
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | JSObject::StructureFlags;
@@ -52,8 +54,6 @@ class JSONObject : public JSObjectWithGlobalObject {
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,
                                         PropertyDescriptor&);
-
-  static const ClassInfo s_info;
 };
 
 UString JSONStringify(ExecState* exec, JSValue value, unsigned indent);

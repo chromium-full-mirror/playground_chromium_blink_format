@@ -81,8 +81,9 @@ class JSPropertyNameIterator : public JSCell {
     return m_cachedPrototypeChain.get();
   }
 
- private:
   static const ClassInfo s_info;
+
+ private:
   JSPropertyNameIterator(ExecState*,
                          PropertyNameArrayData* propertyNameArrayData,
                          size_t numCacheableSlot);

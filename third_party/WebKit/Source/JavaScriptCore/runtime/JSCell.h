@@ -72,6 +72,7 @@ class JSCell {
   friend class ScopeChainNode;
   friend class Structure;
   friend class StructureChain;
+  enum CreatingEarlyCellTag { CreatingEarlyCell };
 
  protected:
   enum VPtrStealingHackType { VPtrStealingHack };
@@ -79,6 +80,7 @@ class JSCell {
  private:
   explicit JSCell(VPtrStealingHackType) {}
   JSCell(JSGlobalData&, Structure*);
+  JSCell(JSGlobalData&, Structure*, CreatingEarlyCellTag);
   virtual ~JSCell();
   static const ClassInfo s_dummyCellInfo;
 
@@ -157,6 +159,10 @@ class JSCell {
     return OBJECT_OFFSETOF(JSCell, m_structure);
   }
 
+#if ENABLE(GC_VALIDATION)
+  Structure* unvalidatedStructure() { return m_structure.unvalidatedGet(); }
+#endif
+
  protected:
   static const unsigned AnonymousSlotCount = 0;
 
@@ -174,6 +180,16 @@ class JSCell {
 
 inline JSCell::JSCell(JSGlobalData& globalData, Structure* structure)
     : m_structure(globalData, this, structure) {
+  ASSERT(m_structure);
+}
+
+inline JSCell::JSCell(JSGlobalData& globalData,
+                      Structure* structure,
+                      CreatingEarlyCellTag) {
+#if ENABLE(GC_VALIDATION)
+  if (structure)
+#endif
+    m_structure.setEarlyValue(globalData, this, structure);
   // Very first set of allocations won't have a real structure.
   ASSERT(m_structure || !globalData.dummyMarkableCellStructure);
 }

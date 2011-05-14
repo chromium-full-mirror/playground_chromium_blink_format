@@ -111,6 +111,8 @@ JSValue JSPropertyNameIterator::get(ExecState* exec, JSObject* base, size_t i) {
 }
 
 void JSPropertyNameIterator::visitChildren(SlotVisitor& visitor) {
+  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
+  ASSERT(structure()->typeInfo().overridesVisitChildren());
   visitor.appendValues(m_jsStrings.get(), m_jsStringsSize,
                        MayContainNullValues);
   if (m_cachedPrototypeChain)

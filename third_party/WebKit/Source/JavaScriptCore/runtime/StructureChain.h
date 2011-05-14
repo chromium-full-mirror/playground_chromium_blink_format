@@ -56,11 +56,12 @@ class StructureChain : public JSCell {
                              &s_info);
   }
 
+  static ClassInfo s_info;
+
  private:
   StructureChain(JSGlobalData&, Structure*, Structure* head);
   ~StructureChain();
   OwnArrayPtr<WriteBarrier<Structure>> m_vector;
-  static ClassInfo s_info;
 };
 
 }  // namespace JSC

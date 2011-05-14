@@ -43,7 +43,7 @@ class ScopeChainNode : public JSCell {
                  JSObject* globalThis)
       : JSCell(*globalData, globalData->scopeChainNodeStructure.get()),
         globalData(globalData),
-        next(*globalData, this, next),
+        next(*globalData, this, next, WriteBarrier<ScopeChainNode>::MayBeNull),
         object(*globalData, this, object),
         globalObject(*globalData, this, globalObject),
         globalThis(*globalData, this, globalThis) {
@@ -75,10 +75,10 @@ class ScopeChainNode : public JSCell {
                              AnonymousSlotCount, &s_info);
   }
   virtual void visitChildren(SlotVisitor&);
+  static JS_EXPORTDATA const ClassInfo s_info;
 
  private:
   static const unsigned StructureFlags = OverridesVisitChildren;
-  static const ClassInfo s_info;
 };
 
 inline ScopeChainNode* ScopeChainNode::push(JSObject* o) {
