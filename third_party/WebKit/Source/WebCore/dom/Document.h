@@ -257,6 +257,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   Element* getElementById(const AtomicString& id) const;
 
+  virtual bool canContainRangeEndPoint() const { return true; }
+
   Element* getElementByAccessKey(const String& key);
   void invalidateAccessKeyMap();
 

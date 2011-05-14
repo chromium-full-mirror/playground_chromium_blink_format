@@ -40,6 +40,8 @@ class DocumentFragment : public ContainerNode {
                 Element* contextElement,
                 FragmentScriptingPermission = FragmentScriptingAllowed);
 
+  virtual bool canContainRangeEndPoint() const { return true; }
+
  protected:
   DocumentFragment(Document*);
   virtual String nodeName() const;

@@ -51,6 +51,8 @@ class HTMLFrameElementBase : public HTMLFrameOwnerElement {
   };
 #endif
 
+  virtual bool canContainRangeEndPoint() const { return false; }
+
  protected:
   HTMLFrameElementBase(const QualifiedName&, Document*);
 

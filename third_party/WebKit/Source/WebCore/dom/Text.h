@@ -48,6 +48,8 @@ class Text : public CharacterData {
 
   virtual void attach();
 
+  virtual bool canContainRangeEndPoint() const { return true; }
+
  protected:
   Text(Document* document, const String& data)
       : CharacterData(document, data, CreateText) {}
