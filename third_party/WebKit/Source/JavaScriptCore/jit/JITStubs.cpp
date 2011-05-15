@@ -3858,8 +3858,8 @@ MacroAssemblerCodePtr JITThunks::ctiStub(JSGlobalData* globalData,
 NativeExecutable* JITThunks::hostFunctionStub(JSGlobalData* globalData,
                                               NativeFunction function) {
   std::pair<HostFunctionStubMap::iterator, bool> entry =
-      m_hostFunctionStubMap->add(function, Strong<NativeExecutable>());
-  if (entry.second)
+      m_hostFunctionStubMap->add(function, Weak<NativeExecutable>());
+  if (!*entry.first->second)
     entry.first->second.set(
         *globalData,
         NativeExecutable::create(
@@ -3873,8 +3873,8 @@ NativeExecutable* JITThunks::hostFunctionStub(JSGlobalData* globalData,
                                               NativeFunction function,
                                               ThunkGenerator generator) {
   std::pair<HostFunctionStubMap::iterator, bool> entry =
-      m_hostFunctionStubMap->add(function, Strong<NativeExecutable>());
-  if (entry.second) {
+      m_hostFunctionStubMap->add(function, Weak<NativeExecutable>());
+  if (!*entry.first->second) {
     MacroAssemblerCodePtr code =
         globalData->canUseJIT() ? generator(globalData, m_executablePool.get())
                                 : MacroAssemblerCodePtr();

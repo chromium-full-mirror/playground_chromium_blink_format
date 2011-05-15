@@ -59,6 +59,9 @@ class PutPropertySlot;
 class RegisterFile;
 class RegExp;
 
+template <typename T>
+class Weak;
+
 union JITStubArg {
   void* asPointer;
   EncodedJSValue asEncodedJSValue;
@@ -297,9 +300,6 @@ extern "C" EncodedJSValue ctiTrampoline(void* code,
                                         Profiler**,
                                         JSGlobalData*);
 
-template <typename T>
-class Strong;
-
 class JITThunks {
  public:
   JITThunks(JSGlobalData*);
@@ -358,7 +358,7 @@ class JITThunks {
  private:
   typedef HashMap<ThunkGenerator, MacroAssemblerCodePtr> CTIStubMap;
   CTIStubMap m_ctiStubMap;
-  typedef HashMap<NativeFunction, Strong<NativeExecutable>> HostFunctionStubMap;
+  typedef HashMap<NativeFunction, Weak<NativeExecutable>> HostFunctionStubMap;
   OwnPtr<HostFunctionStubMap> m_hostFunctionStubMap;
   RefPtr<ExecutablePool> m_executablePool;
 
