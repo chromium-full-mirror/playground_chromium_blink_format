@@ -1376,7 +1376,8 @@ void QWebPagePrivate::adjustPointForClicking(QMouseEvent*) {
 #if !defined(QT_NO_GRAPHICSVIEW)
 void QWebPagePrivate::adjustPointForClicking(QGraphicsSceneMouseEvent* ev) {
   QtPlatformPlugin platformPlugin;
-  QWebTouchModifier* touchModifier = platformPlugin.createTouchModifier();
+  OwnPtr<QWebTouchModifier> touchModifier =
+      platformPlugin.createTouchModifier();
   if (!touchModifier)
     return;
 
@@ -1389,8 +1390,7 @@ void QWebPagePrivate::adjustPointForClicking(QGraphicsSceneMouseEvent* ev) {
   unsigned leftPadding =
       touchModifier->hitTestPaddingForTouch(QWebTouchModifier::Left);
 
-  delete touchModifier;
-  touchModifier = 0;
+  touchModifier = nullptr;
 
   if (!topPadding && !rightPadding && !bottomPadding && !leftPadding)
     return;
