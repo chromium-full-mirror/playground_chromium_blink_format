@@ -108,6 +108,13 @@ class JSGlobalObject : public JSVariableObject {
   Debugger* m_debugger;
 
   WeakMapSet m_weakMaps;
+  Weak<JSGlobalObject> m_weakMapsFinalizer;
+  class WeakMapsFinalizer : public WeakHandleOwner {
+   public:
+    virtual void finalize(Handle<Unknown>, void* context);
+  };
+  static WeakMapsFinalizer* weakMapsFinalizer();
+
   WeakRandom m_weakRandom;
 
   SymbolTable m_symbolTable;
@@ -315,7 +322,11 @@ class JSGlobalObject : public JSVariableObject {
                              AnonymousSlotCount, &s_info);
   }
 
-  void registerWeakMap(OpaqueJSWeakObjectMap* map) { m_weakMaps.add(map); }
+  void registerWeakMap(OpaqueJSWeakObjectMap* map) {
+    if (!m_weakMapsFinalizer)
+      m_weakMapsFinalizer.set(globalData(), this, weakMapsFinalizer());
+    m_weakMaps.add(map);
+  }
 
   void deregisterWeakMap(OpaqueJSWeakObjectMap* map) { m_weakMaps.remove(map); }
 
