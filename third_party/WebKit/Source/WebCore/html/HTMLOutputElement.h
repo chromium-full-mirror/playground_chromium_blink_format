@@ -60,6 +60,7 @@ class HTMLOutputElement : public HTMLFormControlElement {
   virtual void parseMappedAttribute(Attribute*);
   virtual const AtomicString& formControlType() const;
   virtual bool isEnumeratable() const { return true; }
+  virtual bool supportsFocus() const;
   virtual void childrenChanged(bool createdByParser = false,
                                Node* beforeChange = 0,
                                Node* afterChange = 0,

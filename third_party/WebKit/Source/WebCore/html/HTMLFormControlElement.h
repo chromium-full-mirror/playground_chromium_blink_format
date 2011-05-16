@@ -129,6 +129,7 @@ class HTMLFormControlElement : public HTMLElement,
   virtual void removedFromDocument();
   virtual void willMoveToNewOwnerDocument();
 
+  virtual bool supportsFocus() const;
   virtual bool isKeyboardFocusable(KeyboardEvent*) const;
   virtual bool isMouseFocusable() const;
 
@@ -150,8 +151,6 @@ class HTMLFormControlElement : public HTMLElement,
   virtual void derefFormAssociatedElement() { deref(); }
 
   virtual bool isFormControlElement() const { return true; }
-
-  virtual bool supportsFocus() const;
 
   virtual short tabIndex() const;
 

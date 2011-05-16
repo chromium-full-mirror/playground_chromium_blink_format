@@ -66,6 +66,10 @@ RenderObject* HTMLProgressElement::createRenderer(RenderArena* arena,
   return new (arena) RenderProgress(this);
 }
 
+bool HTMLProgressElement::supportsFocus() const {
+  return Node::supportsFocus() && !disabled();
+}
+
 const AtomicString& HTMLProgressElement::formControlType() const {
   DEFINE_STATIC_LOCAL(const AtomicString, progress, ("progress"));
   return progress;
