@@ -57,6 +57,7 @@
 #include "ScriptCallStack.h"
 #include "ScriptProfile.h"
 #include "XMLHttpRequest.h"
+#include <wtf/StdLibExtras.h>
 #include <wtf/text/CString.h>
 
 namespace WebCore {
@@ -68,9 +69,9 @@ static const char* const setTimerEventName = "setTimer";
 static const char* const clearTimerEventName = "clearTimer";
 static const char* const timerFiredEventName = "timerFired";
 
-HashMap<Page*, InspectorAgent*>& InspectorInstrumentation::inspectorAgents() {
-  static HashMap<Page*, InspectorAgent*>& agents =
-      *new HashMap<Page*, InspectorAgent*>;
+InspectorInstrumentation::InstrumentingAgentsMap&
+InspectorInstrumentation::instrumentingAgents() {
+  DEFINE_STATIC_LOCAL(InstrumentingAgentsMap, agents, ());
   return agents;
 }
 
@@ -96,169 +97,165 @@ static bool eventHasListeners(const AtomicString& eventType,
 }
 
 void InspectorInstrumentation::didClearWindowObjectInWorldImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     Frame* frame,
     DOMWrapperWorld* world) {
-  if (InspectorPageAgent* pageAgent =
-          inspectorAgent->instrumentingAgents()->inspectorPageAgent())
+  if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
     pageAgent->didClearWindowObjectInWorld(frame, world);
-  inspectorAgent->didClearWindowObjectInWorld(frame, world);
+  if (InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent())
+    inspectorAgent->didClearWindowObjectInWorld(frame, world);
 }
 
 void InspectorInstrumentation::inspectedPageDestroyedImpl(
-    InspectorAgent* inspectorAgent) {
-  inspectorAgent->inspectedPageDestroyed();
+    InstrumentingAgents* instrumentingAgents) {
+  if (InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent())
+    inspectorAgent->inspectedPageDestroyed();
 }
 
 void InspectorInstrumentation::willInsertDOMNodeImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     Node* node,
     Node* parent) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDOMDebuggerAgent* domDebuggerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+          instrumentingAgents->inspectorDOMDebuggerAgent())
     domDebuggerAgent->willInsertDOMNode(node, parent);
 #endif
 }
 
 void InspectorInstrumentation::didInsertDOMNodeImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     Node* node) {
-  if (InspectorDOMAgent* domAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMAgent())
+  if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
     domAgent->didInsertDOMNode(node);
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDOMDebuggerAgent* domDebuggerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+          instrumentingAgents->inspectorDOMDebuggerAgent())
     domDebuggerAgent->didInsertDOMNode(node);
 #endif
 }
 
 void InspectorInstrumentation::willRemoveDOMNodeImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     Node* node) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDOMDebuggerAgent* domDebuggerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+          instrumentingAgents->inspectorDOMDebuggerAgent())
     domDebuggerAgent->willRemoveDOMNode(node);
 #endif
 }
 
 void InspectorInstrumentation::didRemoveDOMNodeImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     Node* node) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDOMDebuggerAgent* domDebuggerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+          instrumentingAgents->inspectorDOMDebuggerAgent())
     domDebuggerAgent->didRemoveDOMNode(node);
 #endif
-  if (InspectorDOMAgent* domAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMAgent())
+  if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
     domAgent->didRemoveDOMNode(node);
 }
 
 void InspectorInstrumentation::willModifyDOMAttrImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     Element* element) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDOMDebuggerAgent* domDebuggerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+          instrumentingAgents->inspectorDOMDebuggerAgent())
     domDebuggerAgent->willModifyDOMAttr(element);
 #endif
 }
 
 void InspectorInstrumentation::didModifyDOMAttrImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     Element* element) {
-  if (InspectorDOMAgent* domAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMAgent())
+  if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
     domAgent->didModifyDOMAttr(element);
 }
 
 void InspectorInstrumentation::didInvalidateStyleAttrImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     Node* node) {
-  if (InspectorDOMAgent* domAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMAgent())
+  if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
     domAgent->didInvalidateStyleAttr(node);
 }
 
 void InspectorInstrumentation::mouseDidMoveOverElementImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     const HitTestResult& result,
     unsigned modifierFlags) {
-  if (InspectorDOMAgent* domAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMAgent())
+  if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
     domAgent->mouseDidMoveOverElement(result, modifierFlags);
 }
 
 bool InspectorInstrumentation::handleMousePressImpl(
-    InspectorAgent* inspectorAgent) {
-  if (InspectorDOMAgent* domAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMAgent())
+    InstrumentingAgents* instrumentingAgents) {
+  if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
     return domAgent->handleMousePress();
   return false;
 }
 
 void InspectorInstrumentation::characterDataModifiedImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     CharacterData* characterData) {
-  if (InspectorDOMAgent* domAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMAgent())
+  if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
     domAgent->characterDataModified(characterData);
 }
 
 void InspectorInstrumentation::willSendXMLHttpRequestImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     const String& url) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDOMDebuggerAgent* domDebuggerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+          instrumentingAgents->inspectorDOMDebuggerAgent())
     domDebuggerAgent->willSendXMLHttpRequest(url);
 #endif
 }
 
 void InspectorInstrumentation::didScheduleResourceRequestImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     const String& url) {
   if (InspectorTimelineAgent* timelineAgent =
-          retrieveTimelineAgent(inspectorAgent))
+          instrumentingAgents->inspectorTimelineAgent())
     timelineAgent->didScheduleResourceRequest(url);
 }
 
 void InspectorInstrumentation::didInstallTimerImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     int timerId,
     int timeout,
     bool singleShot) {
-  pauseOnNativeEventIfNeeded(inspectorAgent, instrumentationEventCategoryType,
+  pauseOnNativeEventIfNeeded(instrumentingAgents,
+                             instrumentationEventCategoryType,
                              setTimerEventName, true);
   if (InspectorTimelineAgent* timelineAgent =
-          retrieveTimelineAgent(inspectorAgent))
+          instrumentingAgents->inspectorTimelineAgent())
     timelineAgent->didInstallTimer(timerId, timeout, singleShot);
 }
 
 void InspectorInstrumentation::didRemoveTimerImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     int timerId) {
-  pauseOnNativeEventIfNeeded(inspectorAgent, instrumentationEventCategoryType,
+  pauseOnNativeEventIfNeeded(instrumentingAgents,
+                             instrumentationEventCategoryType,
                              clearTimerEventName, true);
   if (InspectorTimelineAgent* timelineAgent =
-          retrieveTimelineAgent(inspectorAgent))
+          instrumentingAgents->inspectorTimelineAgent())
     timelineAgent->didRemoveTimer(timerId);
 }
 
 InspectorInstrumentationCookie InspectorInstrumentation::willCallFunctionImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     const String& scriptName,
     int scriptLine) {
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
-  if (timelineAgent) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent()) {
     timelineAgent->willCallFunction(scriptName, scriptLine);
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didCallFunctionImpl(
@@ -269,17 +266,18 @@ void InspectorInstrumentation::didCallFunctionImpl(
 
 InspectorInstrumentationCookie
 InspectorInstrumentation::willChangeXHRReadyStateImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     XMLHttpRequest* request) {
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
+  InspectorTimelineAgent* timelineAgent =
+      instrumentingAgents->inspectorTimelineAgent();
   if (timelineAgent &&
       request->hasEventListeners(eventNames().readystatechangeEvent)) {
     timelineAgent->willChangeXHRReadyState(request->url().string(),
                                            request->readyState());
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didChangeXHRReadyStateImpl(
@@ -289,22 +287,23 @@ void InspectorInstrumentation::didChangeXHRReadyStateImpl(
 }
 
 InspectorInstrumentationCookie InspectorInstrumentation::willDispatchEventImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     const Event& event,
     DOMWindow* window,
     Node* node,
     const Vector<EventContext>& ancestors) {
-  pauseOnNativeEventIfNeeded(inspectorAgent, listenerEventCategoryType,
+  pauseOnNativeEventIfNeeded(instrumentingAgents, listenerEventCategoryType,
                              event.type(), false);
 
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
+  InspectorTimelineAgent* timelineAgent =
+      instrumentingAgents->inspectorTimelineAgent();
   if (timelineAgent &&
       eventHasListeners(event.type(), window, node, ancestors)) {
     timelineAgent->willDispatchEvent(event);
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didDispatchEventImpl(
@@ -317,19 +316,20 @@ void InspectorInstrumentation::didDispatchEventImpl(
 
 InspectorInstrumentationCookie
 InspectorInstrumentation::willDispatchEventOnWindowImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     const Event& event,
     DOMWindow* window) {
-  pauseOnNativeEventIfNeeded(inspectorAgent, listenerEventCategoryType,
+  pauseOnNativeEventIfNeeded(instrumentingAgents, listenerEventCategoryType,
                              event.type(), false);
 
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
+  InspectorTimelineAgent* timelineAgent =
+      instrumentingAgents->inspectorTimelineAgent();
   if (timelineAgent && window->hasEventListeners(event.type())) {
     timelineAgent->willDispatchEvent(event);
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didDispatchEventOnWindowImpl(
@@ -341,16 +341,16 @@ void InspectorInstrumentation::didDispatchEventOnWindowImpl(
 }
 
 InspectorInstrumentationCookie InspectorInstrumentation::willEvaluateScriptImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     const String& url,
     int lineNumber) {
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
-  if (timelineAgent) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent()) {
     timelineAgent->willEvaluateScript(url, lineNumber);
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didEvaluateScriptImpl(
@@ -360,18 +360,19 @@ void InspectorInstrumentation::didEvaluateScriptImpl(
 }
 
 InspectorInstrumentationCookie InspectorInstrumentation::willFireTimerImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     int timerId) {
-  pauseOnNativeEventIfNeeded(inspectorAgent, instrumentationEventCategoryType,
+  pauseOnNativeEventIfNeeded(instrumentingAgents,
+                             instrumentationEventCategoryType,
                              timerFiredEventName, false);
 
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
-  if (timelineAgent) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent()) {
     timelineAgent->willFireTimer(timerId);
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didFireTimerImpl(
@@ -383,14 +384,14 @@ void InspectorInstrumentation::didFireTimerImpl(
 }
 
 InspectorInstrumentationCookie InspectorInstrumentation::willLayoutImpl(
-    InspectorAgent* inspectorAgent) {
+    InstrumentingAgents* instrumentingAgents) {
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
-  if (timelineAgent) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent()) {
     timelineAgent->willLayout();
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didLayoutImpl(
@@ -400,15 +401,16 @@ void InspectorInstrumentation::didLayoutImpl(
 }
 
 InspectorInstrumentationCookie InspectorInstrumentation::willLoadXHRImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     XMLHttpRequest* request) {
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
+  InspectorTimelineAgent* timelineAgent =
+      instrumentingAgents->inspectorTimelineAgent();
   if (timelineAgent && request->hasEventListeners(eventNames().loadEvent)) {
     timelineAgent->willLoadXHR(request->url());
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didLoadXHRImpl(
@@ -418,15 +420,15 @@ void InspectorInstrumentation::didLoadXHRImpl(
 }
 
 InspectorInstrumentationCookie InspectorInstrumentation::willPaintImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     const IntRect& rect) {
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
-  if (timelineAgent) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent()) {
     timelineAgent->willPaint(rect);
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didPaintImpl(
@@ -437,14 +439,14 @@ void InspectorInstrumentation::didPaintImpl(
 
 InspectorInstrumentationCookie
 InspectorInstrumentation::willRecalculateStyleImpl(
-    InspectorAgent* inspectorAgent) {
+    InstrumentingAgents* instrumentingAgents) {
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
-  if (timelineAgent) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent()) {
     timelineAgent->willRecalculateStyle();
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didRecalculateStyleImpl(
@@ -454,67 +456,69 @@ void InspectorInstrumentation::didRecalculateStyleImpl(
 }
 
 void InspectorInstrumentation::applyUserAgentOverrideImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     String* userAgent) {
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->applyUserAgentOverride(userAgent);
 }
 
 void InspectorInstrumentation::willSendRequestImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,
     DocumentLoader* loader,
     ResourceRequest& request,
     const ResourceResponse& redirectResponse) {
   if (InspectorTimelineAgent* timelineAgent =
-          retrieveTimelineAgent(inspectorAgent))
+          instrumentingAgents->inspectorTimelineAgent())
     timelineAgent->willSendResourceRequest(identifier, request);
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->willSendRequest(identifier, loader, request,
                                    redirectResponse);
 }
 
 void InspectorInstrumentation::continueAfterPingLoaderImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,
     DocumentLoader* loader,
     ResourceRequest& request,
     const ResourceResponse& response) {
-  willSendRequestImpl(inspectorAgent, identifier, loader, request, response);
+  willSendRequestImpl(instrumentingAgents, identifier, loader, request,
+                      response);
 }
 
 void InspectorInstrumentation::markResourceAsCachedImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier) {
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->markResourceAsCached(identifier);
 }
 
 void InspectorInstrumentation::didLoadResourceFromMemoryCacheImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     DocumentLoader* loader,
     const CachedResource* cachedResource) {
-  if (!inspectorAgent->enabled())
+  InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent();
+  if (!inspectorAgent || !inspectorAgent->enabled())
     return;
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->didLoadResourceFromMemoryCache(loader, cachedResource);
 }
 
 InspectorInstrumentationCookie
 InspectorInstrumentation::willReceiveResourceDataImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier) {
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
-  if (timelineAgent) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent()) {
     timelineAgent->willReceiveResourceData(identifier);
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didReceiveResourceDataImpl(
@@ -525,16 +529,17 @@ void InspectorInstrumentation::didReceiveResourceDataImpl(
 
 InspectorInstrumentationCookie
 InspectorInstrumentation::willReceiveResourceResponseImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,
     const ResourceResponse& response) {
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
+  InspectorTimelineAgent* timelineAgent =
+      instrumentingAgents->inspectorTimelineAgent();
   if (timelineAgent) {
     timelineAgent->willReceiveResourceResponse(identifier, response);
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didReceiveResourceResponseImpl(
@@ -546,17 +551,17 @@ void InspectorInstrumentation::didReceiveResourceResponseImpl(
     timelineAgent->didReceiveResourceResponse();
   if (!loader)
     return;
-  if (InspectorAgent* inspectorAgent =
-          inspectorAgentForFrame(loader->frame())) {
-    if (InspectorResourceAgent* resourceAgent =
-            retrieveResourceAgent(inspectorAgent))
-      resourceAgent->didReceiveResponse(identifier, loader, response);
-    if (InspectorConsoleAgent* consoleAgent =
-            inspectorAgent->instrumentingAgents()->inspectorConsoleAgent())
-      consoleAgent->didReceiveResponse(
-          identifier, response);  // This should come AFTER resource
-                                  // notification, front-end relies on this.
-  }
+  InstrumentingAgents* instrumentingAgents = cookie.first;
+  if (!instrumentingAgents)
+    return;
+  if (InspectorResourceAgent* resourceAgent =
+          instrumentingAgents->inspectorResourceAgent())
+    resourceAgent->didReceiveResponse(identifier, loader, response);
+  if (InspectorConsoleAgent* consoleAgent =
+          instrumentingAgents->inspectorConsoleAgent())
+    consoleAgent->didReceiveResponse(
+        identifier, response);  // This should come AFTER resource notification,
+                                // front-end relies on this.
 }
 
 void InspectorInstrumentation::didReceiveResourceResponseButCanceledImpl(
@@ -596,40 +601,40 @@ void InspectorInstrumentation::continueWithPolicyIgnoreImpl(
 }
 
 void InspectorInstrumentation::didReceiveContentLengthImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,
     int dataLength,
     int encodedDataLength) {
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->didReceiveContentLength(identifier, dataLength,
                                            encodedDataLength);
 }
 
 void InspectorInstrumentation::didFinishLoadingImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,
     double finishTime) {
   if (InspectorTimelineAgent* timelineAgent =
-          retrieveTimelineAgent(inspectorAgent))
+          instrumentingAgents->inspectorTimelineAgent())
     timelineAgent->didFinishLoadingResource(identifier, false, finishTime);
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->didFinishLoading(identifier, finishTime);
 }
 
 void InspectorInstrumentation::didFailLoadingImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,
     const ResourceError& error) {
   if (InspectorTimelineAgent* timelineAgent =
-          retrieveTimelineAgent(inspectorAgent))
+          instrumentingAgents->inspectorTimelineAgent())
     timelineAgent->didFinishLoadingResource(identifier, true, 0);
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->didFailLoading(identifier, error);
   if (InspectorConsoleAgent* consoleAgent =
-          inspectorAgent->instrumentingAgents()->inspectorConsoleAgent())
+          instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->didFailLoading(identifier, error);  // This should come AFTER
                                                       // resource notification,
                                                       // front-end relies on
@@ -637,32 +642,32 @@ void InspectorInstrumentation::didFailLoadingImpl(
 }
 
 void InspectorInstrumentation::resourceRetrievedByXMLHttpRequestImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,
     const String& sourceString,
     const String& url,
     const String& sendURL,
     unsigned sendLineNumber) {
   if (InspectorConsoleAgent* consoleAgent =
-          inspectorAgent->instrumentingAgents()->inspectorConsoleAgent())
+          instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->resourceRetrievedByXMLHttpRequest(url, sendURL,
                                                     sendLineNumber);
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->setInitialXHRContent(identifier, sourceString);
 }
 
 void InspectorInstrumentation::scriptImportedImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,
     const String& sourceString) {
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->setInitialScriptContent(identifier, sourceString);
 }
 
 void InspectorInstrumentation::domContentLoadedEventFiredImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     Frame* frame,
     const KURL& url) {
   DocumentLoader* documentLoader = frame->loader()->documentLoader();
@@ -672,30 +677,28 @@ void InspectorInstrumentation::domContentLoadedEventFiredImpl(
       url != documentLoader->requestURL())
     return;
 
-  inspectorAgent->domContentLoadedEventFired();
+  if (InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent())
+    inspectorAgent->domContentLoadedEventFired();
 
-  if (InspectorDOMAgent* domAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMAgent())
+  if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
     domAgent->mainFrameDOMContentLoaded();
 
   if (InspectorTimelineAgent* timelineAgent =
-          inspectorAgent->instrumentingAgents()->inspectorTimelineAgent())
+          instrumentingAgents->inspectorTimelineAgent())
     timelineAgent->didMarkDOMContentEvent();
 
-  if (InspectorPageAgent* pageAgent =
-          inspectorAgent->instrumentingAgents()->inspectorPageAgent())
+  if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
     pageAgent->domContentEventFired();
 }
 
 void InspectorInstrumentation::loadEventFiredImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     Frame* frame,
     const KURL& url) {
   DocumentLoader* documentLoader = frame->loader()->documentLoader();
   ASSERT(documentLoader);
 
-  if (InspectorDOMAgent* domAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMAgent())
+  if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
     domAgent->loadEventFired(documentLoader->frame()->document());
 
   if (frame->page()->mainFrame() != frame ||
@@ -703,30 +706,27 @@ void InspectorInstrumentation::loadEventFiredImpl(
     return;
 
   if (InspectorTimelineAgent* timelineAgent =
-          inspectorAgent->instrumentingAgents()->inspectorTimelineAgent())
+          instrumentingAgents->inspectorTimelineAgent())
     timelineAgent->didMarkLoadEvent();
 
-  if (InspectorPageAgent* pageAgent =
-          inspectorAgent->instrumentingAgents()->inspectorPageAgent())
+  if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
     pageAgent->loadEventFired();
 }
 
 void InspectorInstrumentation::frameDetachedFromParentImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     Frame* frame) {
-  if (InspectorPageAgent* pageAgent =
-          inspectorAgent->instrumentingAgents()->inspectorPageAgent())
+  if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
     pageAgent->frameDetached(frame);
 }
 
-void InspectorInstrumentation::didCommitLoadImpl(Page* page,
-                                                 InspectorAgent* inspectorAgent,
-                                                 DocumentLoader* loader) {
-  if (!inspectorAgent->enabled())
+void InspectorInstrumentation::didCommitLoadImpl(
+    InstrumentingAgents* instrumentingAgents,
+    Page* page,
+    DocumentLoader* loader) {
+  InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent();
+  if (!inspectorAgent || !inspectorAgent->enabled())
     return;
-
-  InstrumentingAgents* instrumentingAgents =
-      inspectorAgent->instrumentingAgents();
 
   if (InspectorPageAgent* pageAgent = instrumentingAgents->inspectorPageAgent())
     pageAgent->frameNavigated(loader);
@@ -771,16 +771,16 @@ void InspectorInstrumentation::didCommitLoadImpl(Page* page,
 }
 
 InspectorInstrumentationCookie InspectorInstrumentation::willWriteHTMLImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned int length,
     unsigned int startLine) {
   int timelineAgentId = 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(inspectorAgent);
-  if (timelineAgent) {
+  if (InspectorTimelineAgent* timelineAgent =
+          instrumentingAgents->inspectorTimelineAgent()) {
     timelineAgent->willWriteHTML(length, startLine);
     timelineAgentId = timelineAgent->id();
   }
-  return InspectorInstrumentationCookie(inspectorAgent, timelineAgentId);
+  return InspectorInstrumentationCookie(instrumentingAgents, timelineAgentId);
 }
 
 void InspectorInstrumentation::didWriteHTMLImpl(
@@ -791,7 +791,7 @@ void InspectorInstrumentation::didWriteHTMLImpl(
 }
 
 void InspectorInstrumentation::addMessageToConsoleImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     MessageSource source,
     MessageType type,
     MessageLevel level,
@@ -799,13 +799,13 @@ void InspectorInstrumentation::addMessageToConsoleImpl(
     PassRefPtr<ScriptArguments> arguments,
     PassRefPtr<ScriptCallStack> callStack) {
   if (InspectorConsoleAgent* consoleAgent =
-          inspectorAgent->instrumentingAgents()->inspectorConsoleAgent())
+          instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->addMessageToConsole(source, type, level, message, arguments,
                                       callStack);
 }
 
 void InspectorInstrumentation::addMessageToConsoleImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     MessageSource source,
     MessageType type,
     MessageLevel level,
@@ -813,42 +813,42 @@ void InspectorInstrumentation::addMessageToConsoleImpl(
     unsigned lineNumber,
     const String& sourceID) {
   if (InspectorConsoleAgent* consoleAgent =
-          inspectorAgent->instrumentingAgents()->inspectorConsoleAgent())
+          instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->addMessageToConsole(source, type, level, message, lineNumber,
                                       sourceID);
 }
 
 void InspectorInstrumentation::consoleCountImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     PassRefPtr<ScriptArguments> arguments,
     PassRefPtr<ScriptCallStack> stack) {
   if (InspectorConsoleAgent* consoleAgent =
-          inspectorAgent->instrumentingAgents()->inspectorConsoleAgent())
+          instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->count(arguments, stack);
 }
 
 void InspectorInstrumentation::startConsoleTimingImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     const String& title) {
   if (InspectorConsoleAgent* consoleAgent =
-          inspectorAgent->instrumentingAgents()->inspectorConsoleAgent())
+          instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->startTiming(title);
 }
 
 void InspectorInstrumentation::stopConsoleTimingImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     const String& title,
     PassRefPtr<ScriptCallStack> stack) {
   if (InspectorConsoleAgent* consoleAgent =
-          inspectorAgent->instrumentingAgents()->inspectorConsoleAgent())
+          instrumentingAgents->inspectorConsoleAgent())
     consoleAgent->stopTiming(title, stack);
 }
 
 void InspectorInstrumentation::consoleMarkTimelineImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     PassRefPtr<ScriptArguments> arguments) {
   if (InspectorTimelineAgent* timelineAgent =
-          retrieveTimelineAgent(inspectorAgent)) {
+          instrumentingAgents->inspectorTimelineAgent()) {
     String message;
     arguments->getFirstArgumentAsString(message);
     timelineAgent->didMarkTimeline(message);
@@ -857,22 +857,22 @@ void InspectorInstrumentation::consoleMarkTimelineImpl(
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
 void InspectorInstrumentation::addStartProfilingMessageToConsoleImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     const String& title,
     unsigned lineNumber,
     const String& sourceURL) {
   if (InspectorProfilerAgent* profilerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorProfilerAgent())
+          instrumentingAgents->inspectorProfilerAgent())
     profilerAgent->addStartProfilingMessageToConsole(title, lineNumber,
                                                      sourceURL);
 }
 
 void InspectorInstrumentation::addProfileImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     RefPtr<ScriptProfile> profile,
     PassRefPtr<ScriptCallStack> callStack) {
   if (InspectorProfilerAgent* profilerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorProfilerAgent()) {
+          instrumentingAgents->inspectorProfilerAgent()) {
     const ScriptCallFrame& lastCaller = callStack->at(0);
     profilerAgent->addProfile(profile, lastCaller.lineNumber(),
                               lastCaller.sourceURL());
@@ -880,19 +880,19 @@ void InspectorInstrumentation::addProfileImpl(
 }
 
 String InspectorInstrumentation::getCurrentUserInitiatedProfileNameImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     bool incrementProfileNumber) {
   if (InspectorProfilerAgent* profilerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorProfilerAgent())
+          instrumentingAgents->inspectorProfilerAgent())
     return profilerAgent->getCurrentUserInitiatedProfileName(
         incrementProfileNumber);
   return "";
 }
 
 bool InspectorInstrumentation::profilerEnabledImpl(
-    InspectorAgent* inspectorAgent) {
+    InstrumentingAgents* instrumentingAgents) {
   if (InspectorProfilerAgent* profilerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorProfilerAgent())
+          instrumentingAgents->inspectorProfilerAgent())
     return profilerAgent->enabled();
   return false;
 }
@@ -900,165 +900,157 @@ bool InspectorInstrumentation::profilerEnabledImpl(
 
 #if ENABLE(DATABASE)
 void InspectorInstrumentation::didOpenDatabaseImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     PassRefPtr<Database> database,
     const String& domain,
     const String& name,
     const String& version) {
-  if (!inspectorAgent->enabled())
+  InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent();
+  if (!inspectorAgent || !inspectorAgent->enabled())
     return;
   if (InspectorDatabaseAgent* dbAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDatabaseAgent())
+          instrumentingAgents->inspectorDatabaseAgent())
     dbAgent->didOpenDatabase(database, domain, name, version);
 }
 #endif
 
 #if ENABLE(DOM_STORAGE)
 void InspectorInstrumentation::didUseDOMStorageImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     StorageArea* storageArea,
     bool isLocalStorage,
     Frame* frame) {
-  if (!inspectorAgent->enabled())
+  InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent();
+  if (!inspectorAgent || !inspectorAgent->enabled())
     return;
   if (InspectorDOMStorageAgent* domStorageAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMStorageAgent())
+          instrumentingAgents->inspectorDOMStorageAgent())
     domStorageAgent->didUseDOMStorage(storageArea, isLocalStorage, frame);
 }
 #endif
 
 #if ENABLE(WORKERS)
 void InspectorInstrumentation::didStartWorkerContextImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     WorkerContextProxy* workerContextProxy) {
   if (InspectorWorkerAgent* workerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorWorkerAgent())
+          instrumentingAgents->inspectorWorkerAgent())
     workerAgent->didStartWorkerContext(workerContextProxy);
 }
 
 void InspectorInstrumentation::didCreateWorkerImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     intptr_t id,
     const String& url,
     bool isSharedWorker) {
-  inspectorAgent->didCreateWorker(id, url, isSharedWorker);
+  if (InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent())
+    inspectorAgent->didCreateWorker(id, url, isSharedWorker);
 }
 
 void InspectorInstrumentation::didDestroyWorkerImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     intptr_t id) {
-  inspectorAgent->didDestroyWorker(id);
+  if (InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent())
+    inspectorAgent->didDestroyWorker(id);
 }
 #endif
 
 #if ENABLE(WEB_SOCKETS)
 void InspectorInstrumentation::didCreateWebSocketImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,
     const KURL& requestURL,
     const KURL&) {
-  if (!inspectorAgent->enabled())
+  InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent();
+  if (!inspectorAgent || !inspectorAgent->enabled())
     return;
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->didCreateWebSocket(identifier, requestURL);
 }
 
 void InspectorInstrumentation::willSendWebSocketHandshakeRequestImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,
     const WebSocketHandshakeRequest& request) {
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->willSendWebSocketHandshakeRequest(identifier, request);
 }
 
 void InspectorInstrumentation::didReceiveWebSocketHandshakeResponseImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,
     const WebSocketHandshakeResponse& response) {
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->didReceiveWebSocketHandshakeResponse(identifier, response);
 }
 
 void InspectorInstrumentation::didCloseWebSocketImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     unsigned long identifier) {
   if (InspectorResourceAgent* resourceAgent =
-          retrieveResourceAgent(inspectorAgent))
+          instrumentingAgents->inspectorResourceAgent())
     resourceAgent->didCloseWebSocket(identifier);
 }
 #endif
 
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
 void InspectorInstrumentation::networkStateChangedImpl(
-    InspectorAgent* inspectorAgent) {
+    InstrumentingAgents* instrumentingAgents) {
   if (InspectorApplicationCacheAgent* applicationCacheAgent =
-          inspectorAgent->instrumentingAgents()
-              ->inspectorApplicationCacheAgent())
+          instrumentingAgents->inspectorApplicationCacheAgent())
     applicationCacheAgent->networkStateChanged();
 }
 
 void InspectorInstrumentation::updateApplicationCacheStatusImpl(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     Frame* frame) {
   if (InspectorApplicationCacheAgent* applicationCacheAgent =
-          inspectorAgent->instrumentingAgents()
-              ->inspectorApplicationCacheAgent())
+          instrumentingAgents->inspectorApplicationCacheAgent())
     applicationCacheAgent->updateApplicationCacheStatus(frame);
 }
 #endif
 
-bool InspectorInstrumentation::hasFrontend(InspectorAgent* inspectorAgent) {
-  return inspectorAgent->hasFrontend();
+bool InspectorInstrumentation::collectingHTMLParseErrors(
+    InstrumentingAgents* instrumentingAgents) {
+  if (InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent())
+    return inspectorAgent->hasFrontend();
+  return false;
 }
 
 void InspectorInstrumentation::pauseOnNativeEventIfNeeded(
-    InspectorAgent* inspectorAgent,
+    InstrumentingAgents* instrumentingAgents,
     const String& categoryType,
     const String& eventName,
     bool synchronous) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDOMDebuggerAgent* domDebuggerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDOMDebuggerAgent())
+          instrumentingAgents->inspectorDOMDebuggerAgent())
     domDebuggerAgent->pauseOnNativeEventIfNeeded(categoryType, eventName,
                                                  synchronous);
 #endif
 }
 
 void InspectorInstrumentation::cancelPauseOnNativeEvent(
-    InspectorAgent* inspectorAgent) {
+    InstrumentingAgents* instrumentingAgents) {
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDebuggerAgent* debuggerAgent =
-          inspectorAgent->instrumentingAgents()->inspectorDebuggerAgent())
+          instrumentingAgents->inspectorDebuggerAgent())
     debuggerAgent->cancelPauseOnNextStatement();
 #endif
-}
-
-InspectorTimelineAgent* InspectorInstrumentation::retrieveTimelineAgent(
-    InspectorAgent* inspectorAgent) {
-  return inspectorAgent->instrumentingAgents()->inspectorTimelineAgent();
 }
 
 InspectorTimelineAgent* InspectorInstrumentation::retrieveTimelineAgent(
     const InspectorInstrumentationCookie& cookie) {
   if (!cookie.first)
     return 0;
-  InspectorTimelineAgent* timelineAgent = retrieveTimelineAgent(cookie.first);
+  InspectorTimelineAgent* timelineAgent =
+      cookie.first->inspectorTimelineAgent();
   if (timelineAgent && timelineAgent->id() == cookie.second)
     return timelineAgent;
   return 0;
-}
-
-InspectorResourceAgent* InspectorInstrumentation::retrieveResourceAgent(
-    InspectorAgent* inspectorAgent) {
-  return inspectorAgent->instrumentingAgents()->inspectorResourceAgent();
-}
-
-InspectorPageAgent* InspectorInstrumentation::retrievePageAgent(
-    InspectorAgent* inspectorAgent) {
-  return inspectorAgent->instrumentingAgents()->inspectorPageAgent();
 }
 
 }  // namespace WebCore

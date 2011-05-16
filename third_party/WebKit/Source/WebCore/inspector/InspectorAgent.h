@@ -62,7 +62,6 @@ class InspectorAgent {
 
   bool enabled() const;
 
-  Page* inspectedPage() const { return m_inspectedPage; }
   KURL inspectedURL() const;
   KURL inspectedURLWithoutFragment() const;
   void reloadPage(ErrorString*, bool ignoreCache);
@@ -72,10 +71,6 @@ class InspectorAgent {
   InspectorFrontend* frontend() const { return m_frontend; }
   void clearFrontend();
   void restore();
-
-  InstrumentingAgents* instrumentingAgents() const {
-    return m_instrumentingAgents;
-  }
 
   void didClearWindowObjectInWorld(Frame*, DOMWrapperWorld*);
 
