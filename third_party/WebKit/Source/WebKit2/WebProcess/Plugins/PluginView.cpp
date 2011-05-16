@@ -1041,7 +1041,8 @@ bool PluginView::tryToShortCircuitInvoke(NPObject*,
                                          NPIdentifier methodName,
                                          const NPVariant* arguments,
                                          uint32_t argumentCount,
-                                         NPVariant* result) {
+                                         bool& returnValue,
+                                         NPVariant& result) {
   // Never try to short-circuit invoke in the web process.
   return false;
 }

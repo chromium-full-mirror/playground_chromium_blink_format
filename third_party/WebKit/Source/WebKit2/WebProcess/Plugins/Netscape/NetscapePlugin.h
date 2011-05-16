@@ -104,7 +104,8 @@ class NetscapePlugin : public Plugin {
                                NPIdentifier methodName,
                                const NPVariant* arguments,
                                uint32_t argumentCount,
-                               NPVariant* result);
+                               bool& returnValue,
+                               NPVariant& result);
 
   void cancelStreamLoad(NetscapePluginStream*);
   void removePluginStream(NetscapePluginStream*);

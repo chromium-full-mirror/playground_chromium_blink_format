@@ -314,7 +314,8 @@ bool PluginControllerProxy::tryToShortCircuitInvoke(NPObject*,
                                                     NPIdentifier methodName,
                                                     const NPVariant* arguments,
                                                     uint32_t argumentCount,
-                                                    NPVariant* result) {
+                                                    bool& returnValue,
+                                                    NPVariant& result) {
   return false;
 }
 

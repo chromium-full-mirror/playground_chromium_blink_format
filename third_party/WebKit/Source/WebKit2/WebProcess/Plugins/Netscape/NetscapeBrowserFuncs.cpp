@@ -671,9 +671,10 @@ static bool NPN_Invoke(NPP npp,
                        uint32_t argumentCount,
                        NPVariant* result) {
   if (RefPtr<NetscapePlugin> plugin = NetscapePlugin::fromNPP(npp)) {
+    bool returnValue;
     if (plugin->tryToShortCircuitInvoke(npObject, methodName, arguments,
-                                        argumentCount, result))
-      return true;
+                                        argumentCount, returnValue, *result))
+      return returnValue;
   }
 
   if (npObject->_class->invoke)

@@ -254,9 +254,10 @@ bool NetscapePlugin::tryToShortCircuitInvoke(NPObject* npObject,
                                              NPIdentifier methodName,
                                              const NPVariant* arguments,
                                              uint32_t argumentCount,
-                                             NPVariant* result) {
+                                             bool& returnValue,
+                                             NPVariant& result) {
   return m_pluginController->tryToShortCircuitInvoke(
-      npObject, methodName, arguments, argumentCount, result);
+      npObject, methodName, arguments, argumentCount, returnValue, result);
 }
 
 void NetscapePlugin::cancelStreamLoad(NetscapePluginStream* pluginStream) {

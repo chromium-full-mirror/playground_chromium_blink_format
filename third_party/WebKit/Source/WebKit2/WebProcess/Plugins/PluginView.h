@@ -152,7 +152,8 @@ class PluginView : public WebCore::PluginViewBase,
                                        NPIdentifier methodName,
                                        const NPVariant* arguments,
                                        uint32_t argumentCount,
-                                       NPVariant* result);
+                                       bool& returnValue,
+                                       NPVariant& result);
   virtual void setStatusbarText(const String&);
   virtual bool isAcceleratedCompositingEnabled();
   virtual void pluginProcessCrashed();

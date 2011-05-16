@@ -102,7 +102,8 @@ class PluginController {
                                        NPIdentifier methodName,
                                        const NPVariant* arguments,
                                        uint32_t argumentCount,
-                                       NPVariant* result) = 0;
+                                       bool& returnValue,
+                                       NPVariant& result) = 0;
 
   // Set the statusbar text.
   virtual void setStatusbarText(const String&) = 0;
