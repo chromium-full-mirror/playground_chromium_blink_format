@@ -42,10 +42,10 @@ static void didFailProvisionalLoadWithErrorForFrame(WKPageRef page,
                                                     WKErrorRef error,
                                                     WKTypeRef userData,
                                                     const void* clientInfo) {
-  TEST_ASSERT(WKFrameGetFrameLoadState(frame) == kWKFrameLoadStateFinished);
+  EXPECT_EQ(kWKFrameLoadStateFinished, WKFrameGetFrameLoadState(frame));
 
   WKURLRef url = WKFrameCopyProvisionalURL(frame);
-  TEST_ASSERT(!url);
+  EXPECT_NULL(url);
 
   testDone = true;
 }
