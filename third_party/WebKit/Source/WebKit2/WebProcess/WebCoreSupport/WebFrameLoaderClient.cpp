@@ -1350,6 +1350,11 @@ void WebFrameLoaderClient::transferLoadingResourceFromPage(
   notImplemented();
 }
 
+static String documentURL(Frame* frame) {
+  const KURL& url = frame->document()->url();
+  return url.hasPath() ? url.prettyURL() : url.prettyURL() + "/";
+}
+
 PassRefPtr<Widget> WebFrameLoaderClient::createPlugin(
     const IntSize&,
     HTMLPlugInElement* pluginElement,
@@ -1369,6 +1374,17 @@ PassRefPtr<Widget> WebFrameLoaderClient::createPlugin(
   parameters.values = paramValues;
   parameters.mimeType = mimeType;
   parameters.loadManually = loadManually;
+  parameters.documentURL = documentURL(m_frame->coreFrame());
+
+  Frame* mainFrame = webPage->mainFrame()->coreFrame();
+  if (m_frame->coreFrame() == mainFrame)
+    parameters.toplevelDocumentURL = parameters.documentURL;
+  else if (m_frame->coreFrame()->document()->securityOrigin()->canAccess(
+               mainFrame->document()->securityOrigin())) {
+    // We only want to set the toplevel document URL if the plug-in has access
+    // to it.
+    parameters.toplevelDocumentURL = documentURL(mainFrame);
+  }
 
   // <rdar://problem/8440903>: AppleConnect has a bug where it does not
   // understand the parameter names specified in the <object> element that
