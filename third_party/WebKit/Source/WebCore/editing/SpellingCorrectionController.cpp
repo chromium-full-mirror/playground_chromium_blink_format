@@ -343,7 +343,7 @@ void SpellingCorrectionController::correctionPanelTimerFired(
       VisiblePosition p = startOfWord(start, LeftWordIfOnBoundary);
       VisibleSelection adjacentWords = VisibleSelection(p, start);
       m_frame->editor()->markAllMisspellingsAndBadGrammarInRanges(
-          Editor::MarkSpelling | Editor::ShowCorrectionPanel,
+          TextCheckingTypeSpelling | TextCheckingTypeShowCorrectionPanel,
           adjacentWords.toNormalizedRange().get(), 0);
     } break;
     case CorrectionPanelInfo::PanelTypeReversion: {
