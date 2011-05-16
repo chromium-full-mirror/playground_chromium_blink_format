@@ -100,6 +100,12 @@ class NetscapePlugin : public Plugin {
   NPObject* windowScriptNPObject();
   NPObject* pluginElementNPObject();
 
+  bool tryToShortCircuitInvoke(NPObject*,
+                               NPIdentifier methodName,
+                               const NPVariant* arguments,
+                               uint32_t argumentCount,
+                               NPVariant* result);
+
   void cancelStreamLoad(NetscapePluginStream*);
   void removePluginStream(NetscapePluginStream*);
 
