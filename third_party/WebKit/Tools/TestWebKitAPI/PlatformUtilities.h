@@ -61,7 +61,7 @@ std::string toSTD(const char*);
 WKRetainPtr<WKStringRef> toWK(const char* utf8String);
 
 template <typename T, typename U>
-static inline ::testing::AssertionResult assertWKStrigEqual(
+static inline ::testing::AssertionResult assertWKStringEqual(
     const char* expected_expression,
     const char* actual_expression,
     T expected,
@@ -71,8 +71,9 @@ static inline ::testing::AssertionResult assertWKStrigEqual(
       Util::toSTD(actual).c_str());
 }
 
-#define EXPECT_WK_STREQ(expected, actual) \
-  EXPECT_PRED_FORMAT2(TestWebKitAPI::Util::assertWKStrigEqual, expected, actual)
+#define EXPECT_WK_STREQ(expected, actual)                                 \
+  EXPECT_PRED_FORMAT2(TestWebKitAPI::Util::assertWKStringEqual, expected, \
+                      actual)
 
 }  // namespace Util
 }  // namespace TestWebKitAPI
