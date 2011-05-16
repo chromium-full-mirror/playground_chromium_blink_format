@@ -49,10 +49,9 @@
 #include <wtf/StdLibExtras.h>
 #include <wtf/StringExtras.h>
 #include <wtf/Vector.h>
-#include <wtf/text/AtomicString.h>
 #include <wtf/text/CString.h>
 #include <wtf/text/StringBuilder.h>
-#include <wtf/text/StringConcatenate.h>
+#include <wtf/text/WTFString.h>
 #include <wtf/unicode/CharacterNames.h>
 
 namespace WebCore {
@@ -318,7 +317,7 @@ int WebSocketHandshake::readServerHandshake(const char* header, size_t len) {
     m_mode = Failed;
     m_context->addMessage(
         JSMessageSource, LogMessageType, ErrorMessageLevel,
-        makeString("Unexpected response code: ", String::number(statusCode)), 0,
+        "Unexpected response code: " + String::number(statusCode), 0,
         clientOrigin(), 0);
     return len;
   }

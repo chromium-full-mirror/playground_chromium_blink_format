@@ -35,7 +35,7 @@
 #include "PingLoader.h"
 #include "SecurityOrigin.h"
 #include "TextEncoding.h"
-#include <wtf/text/StringConcatenate.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
@@ -436,7 +436,7 @@ void CSPSourceList::addSourceUnsafeEval() {
 class CSPDirective {
  public:
   CSPDirective(const String& name, const String& value, SecurityOrigin* origin)
-      : m_sourceList(origin), m_text(makeString(name, " ", value)) {
+      : m_sourceList(origin), m_text(name + ' ' + value) {
     m_sourceList.parse(value);
   }
 
@@ -554,8 +554,8 @@ bool ContentSecurityPolicy::checkSourceAndReportViolation(
   if (!directive || directive->allows(url))
     return true;
   reportViolation(directive->text(),
-                  makeString("Refused to load ", type, " from '", url.string(),
-                             "' because of Content-Security-Policy.\n"));
+                  "Refused to load " + type + " from '" + url.string() +
+                      "' because of Content-Security-Policy.\n");
   return denyIfEnforcingPolicy();
 }
 
