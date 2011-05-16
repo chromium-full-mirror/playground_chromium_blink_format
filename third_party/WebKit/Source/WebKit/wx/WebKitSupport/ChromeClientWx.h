@@ -165,6 +165,11 @@ class ChromeClientWx : public ChromeClient {
   virtual PassRefPtr<SearchPopupMenu> createSearchPopupMenu(
       PopupMenuClient*) const;
 
+  virtual bool shouldRubberBandInDirection(WebCore::ScrollDirection) const {
+    return true;
+  }
+  virtual void numWheelEventHandlersChanged(unsigned) {}
+
  private:
   wxWebView* m_webView;
 };

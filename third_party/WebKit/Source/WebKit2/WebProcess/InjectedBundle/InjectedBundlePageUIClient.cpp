@@ -145,4 +145,11 @@ String InjectedBundlePageUIClient::generateFileForUpload(
   return generatedFilePath ? generatedFilePath->string() : String();
 }
 
+bool InjectedBundlePageUIClient::shouldRubberBandInDirection(
+    WebPage* page,
+    WKScrollDirection direction) const {
+  return m_client.shouldRubberBandInDirection(toAPI(page), direction,
+                                              m_client.clientInfo);
+}
+
 }  // namespace WebKit

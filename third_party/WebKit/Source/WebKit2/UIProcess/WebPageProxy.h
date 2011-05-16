@@ -233,6 +233,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void shouldGoToBackForwardListItem(uint64_t itemID,
                                      bool& shouldGoToBackForwardListItem);
 
+  bool willHandleHorizontalScrollEvents() const;
+
   bool canShowMIMEType(const String& mimeType) const;
 
   bool drawsBackground() const { return m_drawsBackground; }
@@ -801,6 +803,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void didChangeScrollOffsetPinningForMainFrame(bool pinnedToLeftSide,
                                                 bool pinnedToRightSide);
   void didFailToInitializePlugin(const String& mimeType);
+  void numWheelEventHandlersChanged(unsigned count) {
+    m_wheelEventHandlerCount = count;
+  }
 
   void reattachToWebProcess();
   void reattachToWebProcessWithItem(WebBackForwardListItem*);
@@ -1104,6 +1109,9 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   bool m_mainFrameHasHorizontalScrollbar;
   bool m_mainFrameHasVerticalScrollbar;
+  // This aggregated count of wheel handlers only includes horizontal scrollbars
+  // and JS wheel event handlers.
+  int m_wheelEventHandlerCount;
 
   bool m_mainFrameIsPinnedToLeftSide;
   bool m_mainFrameIsPinnedToRightSide;

@@ -237,6 +237,9 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   }
 #endif
 
+  // Should only be called on the main frame of a page.
+  void notifyChromeClientWheelEventHandlerCountChanged() const;
+
   // ========
 
  private:

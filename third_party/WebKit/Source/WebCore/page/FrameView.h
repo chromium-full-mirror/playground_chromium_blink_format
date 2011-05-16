@@ -83,6 +83,8 @@ class FrameView : public ScrollView {
   virtual PassRefPtr<Scrollbar> createScrollbar(ScrollbarOrientation);
 
   virtual bool avoidScrollbarCreation() const;
+  virtual void didAddHorizontalScrollbar(Scrollbar*);
+  virtual void willRemoveHorizontalScrollbar(Scrollbar*);
 
   virtual void setContentsSize(const IntSize&);
 
@@ -165,6 +167,7 @@ class FrameView : public ScrollView {
   void setScrollPosition(const IntPoint&);
   void scrollPositionChangedViaPlatformWidget();
   virtual void repaintFixedElementsAfterScrolling();
+  virtual bool shouldRubberBandInDirection(ScrollDirection) const;
 
   String mediaType() const;
   void setMediaType(const String&);

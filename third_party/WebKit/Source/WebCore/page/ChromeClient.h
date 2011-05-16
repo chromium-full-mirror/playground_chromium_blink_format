@@ -187,6 +187,7 @@ class ChromeClient {
   virtual void setToolTip(const String&, TextDirection) = 0;
 
   virtual void print(Frame*) = 0;
+  virtual bool shouldRubberBandInDirection(ScrollDirection) const = 0;
 
 #if ENABLE(DATABASE)
   virtual void exceededDatabaseQuota(Frame*, const String& databaseName) = 0;
@@ -365,6 +366,8 @@ class ChromeClient {
     NumDialogTypes = 4
   };
   virtual void willRunModalDialogDuringPageDismissal(const DialogType&) const {}
+
+  virtual void numWheelEventHandlersChanged(unsigned) = 0;
 
  protected:
   virtual ~ChromeClient() {}

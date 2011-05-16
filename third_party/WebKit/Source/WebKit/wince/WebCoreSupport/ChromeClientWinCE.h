@@ -205,6 +205,11 @@ class ChromeClientWinCE : public WebCore::ChromeClient {
   virtual PassRefPtr<WebCore::SearchPopupMenu> createSearchPopupMenu(
       WebCore::PopupMenuClient*) const;
 
+  virtual bool shouldRubberBandInDirection(WebCore::ScrollDirection) const {
+    return true;
+  }
+  virtual void numWheelEventHandlersChanged(unsigned) {}
+
  private:
   WebView* m_webView;
 };

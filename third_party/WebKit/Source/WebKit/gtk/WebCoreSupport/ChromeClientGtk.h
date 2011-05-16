@@ -175,6 +175,11 @@ class ChromeClient : public WebCore::ChromeClient {
   virtual void exitFullScreenForElement(WebCore::Element*);
 #endif
 
+  virtual bool shouldRubberBandInDirection(WebCore::ScrollDirection) const {
+    return true;
+  }
+  virtual void numWheelEventHandlersChanged(unsigned) {}
+
  private:
   WebKitWebView* m_webView;
   GtkAdjustmentWatcher m_adjustmentWatcher;

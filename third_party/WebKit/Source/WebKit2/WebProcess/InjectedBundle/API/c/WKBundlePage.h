@@ -69,6 +69,9 @@ enum {
 };
 typedef uint32_t WKFullScreenKeyboardRequestType;
 
+enum { WKScrollDirectionLeft, WKScrollDirectionRight };
+typedef uint32_t WKScrollDirection;
+
 // Loader Client
 typedef void (*WKBundlePageDidStartProvisionalLoadForFrameCallback)(
     WKBundlePageRef page,
@@ -357,6 +360,10 @@ typedef WKStringRef (*WKBundlePageGenerateFileForUploadCallback)(
     WKBundlePageRef page,
     WKStringRef originalFilePath,
     const void* clientInfo);
+typedef bool (*WKBundlePageShouldRubberBandInDirectionCallback)(
+    WKBundlePageRef page,
+    WKScrollDirection scrollDirection,
+    const void* clientInfo);
 
 struct WKBundlePageUIClient {
   int version;
@@ -371,6 +378,7 @@ struct WKBundlePageUIClient {
   WKBundlePagePaintCustomOverhangAreaCallback paintCustomOverhangArea;
   WKBundlePageGenerateFileForUploadCallback shouldGenerateFileForUpload;
   WKBundlePageGenerateFileForUploadCallback generateFileForUpload;
+  WKBundlePageShouldRubberBandInDirectionCallback shouldRubberBandInDirection;
 };
 typedef struct WKBundlePageUIClient WKBundlePageUIClient;
 
