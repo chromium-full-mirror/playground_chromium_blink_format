@@ -400,6 +400,7 @@ void ChromeClient::invalidateContentsAndWindow(const IntRect& updateRect,
 void ChromeClient::invalidateContentsForSlowScroll(const IntRect& updateRect,
                                                    bool immediate) {
   invalidateContentsAndWindow(updateRect, immediate);
+  m_adjustmentWatcher.updateAdjustmentsFromScrollbarsLater();
 }
 
 void ChromeClient::scroll(const IntSize& delta,
