@@ -1222,7 +1222,7 @@ inline void InspectorInstrumentation::didUseDOMStorage(Page* page,
 
 #if ENABLE(WORKERS)
 inline bool InspectorInstrumentation::willStartWorkerContext(
-    ScriptExecutionContext* context,
+    ScriptExecutionContext*,
     WorkerContextProxy*) {
   return false;
 }
