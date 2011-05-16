@@ -194,7 +194,7 @@ void WebProcessConnection::createPlugin(
   addPluginControllerProxy(pluginControllerProxy.release());
 
   // Now try to initialize the plug-in.
-  result = pluginControllerProxyPtr->initialize(creationParameters.parameters);
+  result = pluginControllerProxyPtr->initialize(creationParameters);
 
   if (!result)
     return;

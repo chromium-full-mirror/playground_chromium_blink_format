@@ -126,6 +126,7 @@ class PluginProxy : public Plugin {
   virtual PluginController* controller();
 
   bool needsBackingStore() const;
+  uint64_t windowNPObjectID();
 
   // Message handlers.
   void loadURL(uint64_t requestID,
@@ -143,7 +144,6 @@ class PluginProxy : public Plugin {
                              bool& returnValue,
                              String& username,
                              String& password);
-  void getWindowScriptNPObject(uint64_t& windowScriptNPObjectID);
   void getPluginElementNPObject(uint64_t& pluginElementNPObjectID);
   void evaluate(const NPVariantData& npObjectAsVariantData,
                 const String& scriptString,
