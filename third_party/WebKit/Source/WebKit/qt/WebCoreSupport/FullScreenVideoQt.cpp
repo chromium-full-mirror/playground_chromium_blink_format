@@ -130,22 +130,28 @@ FullScreenVideoQt::FullScreenVideoQt(ChromeClientQt* chromeClient)
 
 #if USE(QT_MULTIMEDIA)
   m_FullScreenVideoHandler =
-      m_chromeClient->m_platformPlugin.createFullScreenVideoHandler();
+      m_chromeClient->m_platformPlugin.createFullScreenVideoHandler().leakPtr();
   if (!m_FullScreenVideoHandler)
-    m_FullScreenVideoHandler = adoptPtr(new DefaultFullScreenVideoHandler);
+    m_FullScreenVideoHandler = new DefaultFullScreenVideoHandler;
 
   if (m_FullScreenVideoHandler)
-    connect(m_FullScreenVideoHandler.get(), SIGNAL(fullScreenClosed()), this,
+    connect(m_FullScreenVideoHandler, SIGNAL(fullScreenClosed()), this,
             SLOT(aboutToClose()));
 #endif
 
 #if USE(GSTREAMER)
-  m_FullScreenVideoHandlerGStreamer =
-      adoptPtr(new GStreamerFullScreenVideoHandler);
+  m_FullScreenVideoHandlerGStreamer = new GStreamerFullScreenVideoHandler;
 #endif
 }
 
-FullScreenVideoQt::~FullScreenVideoQt() {}
+FullScreenVideoQt::~FullScreenVideoQt() {
+#if USE(QT_MULTIMEDIA)
+  delete m_FullScreenVideoHandler;
+#endif
+#if USE(GSTREAMER)
+  delete m_FullScreenVideoHandlerGStreamer;
+#endif
+}
 
 void FullScreenVideoQt::enterFullScreenForNode(Node* node) {
   Q_ASSERT(node);
