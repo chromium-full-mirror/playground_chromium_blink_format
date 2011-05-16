@@ -40,7 +40,7 @@ class Attachment {
 #if PLATFORM(MAC)
     MachPortType,
     MachOOLMemoryType,
-#elif USE(UNIX_DOMAIN_SOCKETS)
+#elif USE(UNIX_DOMAIN_SOCKETS) || OS(SYMBIAN)
     MappedMemory
 #endif
   };
@@ -51,7 +51,7 @@ class Attachment {
              mach_msg_size_t size,
              mach_msg_copy_options_t copyOptions,
              bool deallocate);
-#elif USE(UNIX_DOMAIN_SOCKETS)
+#elif USE(UNIX_DOMAIN_SOCKETS) || OS(SYMBIAN)
   Attachment(int fileDescriptor, size_t);
 #endif
 
@@ -87,7 +87,7 @@ class Attachment {
     ASSERT(m_type == MachOOLMemoryType);
     return m_oolMemory.deallocate;
   }
-#elif USE(UNIX_DOMAIN_SOCKETS)
+#elif USE(UNIX_DOMAIN_SOCKETS) || OS(SYMBIAN)
   size_t size() const { return m_size; }
 
   int releaseFileDescriptor() {
@@ -119,7 +119,7 @@ class Attachment {
       bool deallocate;
     } m_oolMemory;
   };
-#elif USE(UNIX_DOMAIN_SOCKETS)
+#elif USE(UNIX_DOMAIN_SOCKETS) || OS(SYMBIAN)
   int m_fileDescriptor;
   size_t m_size;
 #endif
