@@ -486,7 +486,7 @@ bool DragController::concludeEditDrag(DragData* dragData) {
     return false;
   CachedResourceLoader* cachedResourceLoader =
       range->ownerDocument()->cachedResourceLoader();
-  cachedResourceLoader->setAllowStaleResources(true);
+  ResourceCacheValidationSuppressor validationSuppressor(cachedResourceLoader);
   if (dragIsMove(innerFrame->selection(), dragData) ||
       dragCaret.isContentRichlyEditable()) {
     bool chosePlainText = false;
@@ -495,7 +495,6 @@ bool DragController::concludeEditDrag(DragData* dragData) {
     if (!fragment ||
         !innerFrame->editor()->shouldInsertFragment(
             fragment, range, EditorInsertActionDropped)) {
-      cachedResourceLoader->setAllowStaleResources(false);
       return false;
     }
 
@@ -530,7 +529,6 @@ bool DragController::concludeEditDrag(DragData* dragData) {
     if (text.isEmpty() ||
         !innerFrame->editor()->shouldInsertText(text, range.get(),
                                                 EditorInsertActionDropped)) {
-      cachedResourceLoader->setAllowStaleResources(false);
       return false;
     }
 
@@ -543,7 +541,6 @@ bool DragController::concludeEditDrag(DragData* dragData) {
               ReplaceSelectionCommand::MatchStyle |
               ReplaceSelectionCommand::PreventNesting));
   }
-  cachedResourceLoader->setAllowStaleResources(false);
 
   return true;
 }
