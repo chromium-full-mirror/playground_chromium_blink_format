@@ -343,7 +343,6 @@ void DrawingAreaImpl::sendDidUpdateBackingStoreState() {
       (!m_layerTreeHost || m_layerTreeHost->participatesInDisplay()))
     display(updateInfo);
 
-#if USE(ACCELERATED_COMPOSITING)
   LayerTreeContext layerTreeContext;
 
   if (m_isPaintingSuspended ||
@@ -366,7 +365,6 @@ void DrawingAreaImpl::sendDidUpdateBackingStoreState() {
   m_webPage->send(Messages::DrawingAreaProxy::DidUpdateBackingStoreState(
       m_backingStoreStateID, updateInfo, layerTreeContext));
   m_compositingAccordingToProxyMessages = !layerTreeContext.isEmpty();
-#endif
 }
 
 void DrawingAreaImpl::didUpdate() {
