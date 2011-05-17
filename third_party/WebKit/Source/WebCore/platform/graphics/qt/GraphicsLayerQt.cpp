@@ -863,7 +863,7 @@ void GraphicsLayerQtImpl::flushChanges(bool recursive,
       case HTMLContentType:
         if (m_pendingContent.contentType != m_currentContent.contentType)
           update();
-        if (!m_state.drawsContent && m_layer->drawsContent())
+        else if (!m_state.drawsContent && m_layer->drawsContent())
           update();
 
         setFlag(ItemHasNoContents, !m_layer->drawsContent());
@@ -1460,6 +1460,8 @@ class AnimationQtBase : public QAbstractAnimation {
         m_keyframesName(name),
         m_fillsForwards(false) {}
 
+  virtual AnimatedPropertyID animatedProperty() const = 0;
+
   virtual void updateState(QAbstractAnimation::State newState,
                            QAbstractAnimation::State oldState) {
     QAbstractAnimation::updateState(newState, oldState);
@@ -1605,6 +1607,10 @@ class TransformAnimationQt : public AnimationQt<TransformOperations> {
       setCurrentTime(1);
   }
 
+  virtual AnimatedPropertyID animatedProperty() const {
+    return AnimatedPropertyWebkitTransform;
+  }
+
   // The idea is that we let WebCore manage the transform operations and Qt just
   // manage the
   // animation heartbeat and the bottom-line QTransform. We gain performance,
@@ -1689,6 +1695,10 @@ class OpacityAnimationQt : public AnimationQt<qreal> {
       setCurrentTime(1);
   }
 
+  virtual AnimatedPropertyID animatedProperty() const {
+    return AnimatedPropertyOpacity;
+  }
+
   virtual void applyFrame(const qreal& fromValue,
                           const qreal& toValue,
                           qreal progress) {
@@ -1739,8 +1749,11 @@ bool GraphicsLayerQt::addAnimation(const KeyframeValueList& values,
        ++it) {
     if (*it) {
       AnimationQtBase* curAnimation = static_cast<AnimationQtBase*>(it->data());
-      if (curAnimation && curAnimation->m_webkitAnimation == anim)
+      if (curAnimation && curAnimation->m_webkitAnimation == anim &&
+          values.property() == curAnimation->animatedProperty()) {
         newAnim = curAnimation;
+        break;
+      }
     }
   }
 
