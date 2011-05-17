@@ -105,7 +105,7 @@ void SVGInlineFlowBox::computeTextMatchMarkerRectForRenderer(
     const DocumentMarker& marker = *markerIt;
 
     // SVG is only interessted in the TextMatch marker, for now.
-    if (marker.type != DocumentMarker::TextMatch)
+    if (marker.type() != DocumentMarker::TextMatch)
       continue;
 
     FloatRect markerRect;
@@ -117,9 +117,9 @@ void SVGInlineFlowBox::computeTextMatchMarkerRectForRenderer(
       SVGInlineTextBox* textBox = static_cast<SVGInlineTextBox*>(box);
 
       int markerStartPosition =
-          max<int>(marker.startOffset - textBox->start(), 0);
+          max<int>(marker.startOffset() - textBox->start(), 0);
       int markerEndPosition =
-          min<int>(marker.endOffset - textBox->start(), textBox->len());
+          min<int>(marker.endOffset() - textBox->start(), textBox->len());
 
       if (markerStartPosition >= markerEndPosition)
         continue;
