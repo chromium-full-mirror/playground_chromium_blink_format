@@ -67,6 +67,7 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
   void displayInvalidatedRegion();
   void execCommand(JSStringRef name, JSStringRef value);
   bool findString(JSContextRef, JSStringRef, JSObjectRef optionsArray);
+  void goBack();
   JSValueRef originsWithApplicationCache(JSContextRef);
   long long applicationCacheDiskUsageForOrigin(JSStringRef name);
   bool isCommandEnabled(JSStringRef name);
@@ -123,6 +124,7 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
   void setDatabaseQuota(unsigned long long quota);
   void setDomainRelaxationForbiddenForURLScheme(bool forbidden,
                                                 JSStringRef scheme);
+  void setDefersLoading(bool);
   void setIconDatabaseEnabled(bool iconDatabaseEnabled);
   void setJavaScriptProfilingEnabled(bool profilingEnabled);
   void setJavaScriptCanAccessClipboard(bool flag);

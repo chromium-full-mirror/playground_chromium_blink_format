@@ -972,6 +972,19 @@ static JSValueRef counterValueForElementByIdCallback(
   return JSValueMakeString(context, counterValue.get());
 }
 
+static JSValueRef goBackCallback(JSContextRef context,
+                                 JSObjectRef function,
+                                 JSObjectRef thisObject,
+                                 size_t argumentCount,
+                                 const JSValueRef arguments[],
+                                 JSValueRef* exception) {
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  controller->goBack();
+
+  return JSValueMakeUndefined(context);
+}
+
 static JSValueRef grantDesktopNotificationPermissionCallback(
     JSContextRef context,
     JSObjectRef function,
@@ -1792,6 +1805,22 @@ static JSValueRef setDeferMainResourceDataLoadCallback(
       static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
   controller->setDeferMainResourceDataLoad(
       JSValueToBoolean(context, arguments[0]));
+
+  return JSValueMakeUndefined(context);
+}
+
+static JSValueRef setDefersLoadingCallback(JSContextRef context,
+                                           JSObjectRef function,
+                                           JSObjectRef thisObject,
+                                           size_t argumentCount,
+                                           const JSValueRef arguments[],
+                                           JSValueRef* exception) {
+  if (argumentCount < 1)
+    return JSValueMakeUndefined(context);
+
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  controller->setDefersLoading(JSValueToBoolean(context, arguments[0]));
 
   return JSValueMakeUndefined(context);
 }
@@ -3421,6 +3450,8 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"originsWithApplicationCache", originsWithApplicationCacheCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"goBack", goBackCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"grantDesktopNotificationPermission",
        grantDesktopNotificationPermissionCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
@@ -3534,6 +3565,8 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"setDatabaseQuota", setDatabaseQuotaCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setDeferMainResourceDataLoad", setDeferMainResourceDataLoadCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"setDefersLoading", setDefersLoadingCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setDomainRelaxationForbiddenForURLScheme",
        setDomainRelaxationForbiddenForURLSchemeCallback,
