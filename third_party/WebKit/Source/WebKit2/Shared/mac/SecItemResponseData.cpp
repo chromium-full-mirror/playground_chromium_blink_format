@@ -33,8 +33,8 @@ namespace WebKit {
 
 SecItemResponseData::SecItemResponseData() {}
 
-SecItemResponseData::SecItemResponseData(CFTypeRef resultObject,
-                                         OSStatus resultCode)
+SecItemResponseData::SecItemResponseData(OSStatus resultCode,
+                                         CFTypeRef resultObject)
     : m_resultObject(resultObject), m_resultCode(resultCode) {}
 
 void SecItemResponseData::encode(CoreIPC::ArgumentEncoder* encoder) const {

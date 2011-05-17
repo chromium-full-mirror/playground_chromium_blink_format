@@ -47,6 +47,11 @@ class KURL;
 
 namespace WebKit {
 
+#if PLATFORM(MAC)
+class SecItemRequestData;
+class SecItemResponseData;
+#endif
+
 class WebBackForwardListItem;
 class WebContext;
 class WebPageGroup;
@@ -151,6 +156,12 @@ class WebProcessProxy : public RefCounted<WebProcessProxy>,
       PassRefPtr<
           Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>);
   void pluginSyncMessageSendTimedOut(const String& pluginPath);
+#endif
+#if PLATFORM(MAC)
+  void secItemCopyMatching(const SecItemRequestData&, SecItemResponseData&);
+  void secItemAdd(const SecItemRequestData&, SecItemResponseData&);
+  void secItemUpdate(const SecItemRequestData&, SecItemResponseData&);
+  void secItemDelete(const SecItemRequestData&, SecItemResponseData&);
 #endif
 
   // CoreIPC::Connection::Client
