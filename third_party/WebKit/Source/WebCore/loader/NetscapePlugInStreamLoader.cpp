@@ -87,7 +87,7 @@ void NetscapePlugInStreamLoader::didReceiveResponse(
     return;
 
   if (response.httpStatusCode() < 100 || response.httpStatusCode() >= 400)
-    didCancel(frameLoader()->fileDoesNotExistError(response));
+    cancel(frameLoader()->fileDoesNotExistError(response));
 }
 
 void NetscapePlugInStreamLoader::didReceiveData(const char* data,
@@ -117,24 +117,16 @@ void NetscapePlugInStreamLoader::didFail(const ResourceError& error) {
   ResourceLoader::didFail(error);
 }
 
-void NetscapePlugInStreamLoader::didCancel(const ResourceError& error) {
-  RefPtr<NetscapePlugInStreamLoader> protect(this);
-
+void NetscapePlugInStreamLoader::willCancel(const ResourceError& error) {
   m_client->didFail(this, error);
+}
 
-  // If calling didFail spins the run loop the stream loader can reach the
-  // terminal state.
-  // If that's the case we just return early.
-  if (reachedTerminalState())
-    return;
-
+void NetscapePlugInStreamLoader::didCancel(const ResourceError&) {
   // We need to remove the stream loader after the call to didFail, since
   // didFail can
   // spawn a new run loop and if the loader has been removed it won't be
   // deferred when
   // the document loader is asked to defer loading.
   m_documentLoader->removePlugInStreamLoader(this);
-
-  ResourceLoader::didCancel(error);
 }
 }

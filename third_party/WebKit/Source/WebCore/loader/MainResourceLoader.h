@@ -78,6 +78,7 @@ class MainResourceLoader : public ResourceLoader {
  private:
   MainResourceLoader(Frame*);
 
+  virtual void willCancel(const ResourceError&);
   virtual void didCancel(const ResourceError&);
 
   bool loadNow(ResourceRequest&);
