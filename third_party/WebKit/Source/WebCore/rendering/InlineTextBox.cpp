@@ -1192,17 +1192,17 @@ void InlineTextBox::paintSpellingOrGrammarMarker(GraphicsContext* pt,
 
   // Determine whether we need to measure text
   bool markerSpansWholeBox = true;
-  if (m_start <= (int)marker.startOffset())
+  if (m_start <= (int)marker.startOffset)
     markerSpansWholeBox = false;
   if ((end() + 1) !=
-      marker.endOffset())  // end points at the last char, not past it
+      marker.endOffset)  // end points at the last char, not past it
     markerSpansWholeBox = false;
   if (m_truncation != cNoTruncation)
     markerSpansWholeBox = false;
 
   if (!markerSpansWholeBox || grammar) {
-    int startPosition = max<int>(marker.startOffset() - m_start, 0);
-    int endPosition = min<int>(marker.endOffset() - m_start, m_len);
+    int startPosition = max<int>(marker.startOffset - m_start, 0);
+    int endPosition = min<int>(marker.endOffset - m_start, m_len);
 
     if (m_truncation != cNoTruncation)
       endPosition = min<int>(endPosition, m_truncation);
@@ -1262,7 +1262,7 @@ void InlineTextBox::paintSpellingOrGrammarMarker(GraphicsContext* pt,
   }
   pt->drawLineForTextChecking(
       FloatPoint(boxOrigin.x() + start, boxOrigin.y() + underlineOffset), width,
-      textCheckingLineStyleForMarkerType(marker.type()));
+      textCheckingLineStyleForMarkerType(marker.type));
 }
 
 void InlineTextBox::paintTextMatchMarker(GraphicsContext* pt,
@@ -1278,8 +1278,8 @@ void InlineTextBox::paintTextMatchMarker(GraphicsContext* pt,
                    : logicalTop() - selectionTop();
   int selHeight = selectionHeight();
 
-  int sPos = max(marker.startOffset() - m_start, (unsigned)0);
-  int ePos = min(marker.endOffset() - m_start, (unsigned)m_len);
+  int sPos = max(marker.startOffset - m_start, (unsigned)0);
+  int ePos = min(marker.endOffset - m_start, (unsigned)m_len);
   TextRun run(textRenderer()->text()->characters() + m_start, m_len,
               textRenderer()->allowTabs(), textPos(), m_expansion,
               expansionBehavior(), direction(),
@@ -1298,7 +1298,7 @@ void InlineTextBox::paintTextMatchMarker(GraphicsContext* pt,
   // Optionally highlight the text
   if (renderer()->frame()->editor()->markedTextMatchesAreHighlighted()) {
     Color color =
-        marker.activeMatch()
+        marker.activeMatch
             ? renderer()->theme()->platformActiveTextSearchHighlightColor()
             : renderer()->theme()->platformInactiveTextSearchHighlightColor();
     GraphicsContextStateSaver stateSaver(*pt);
@@ -1321,8 +1321,8 @@ void InlineTextBox::computeRectForReplacementMarker(
   int y = selectionTop();
   int h = selectionHeight();
 
-  int sPos = max(marker.startOffset() - m_start, (unsigned)0);
-  int ePos = min(marker.endOffset() - m_start, (unsigned)m_len);
+  int sPos = max(marker.startOffset - m_start, (unsigned)0);
+  int ePos = min(marker.endOffset - m_start, (unsigned)m_len);
   TextRun run(textRenderer()->text()->characters() + m_start, m_len,
               textRenderer()->allowTabs(), textPos(), m_expansion,
               expansionBehavior(), direction(),
@@ -1360,7 +1360,7 @@ void InlineTextBox::paintDocumentMarkers(GraphicsContext* pt,
 
     // Paint either the background markers or the foreground markers, but not
     // both
-    switch (marker.type()) {
+    switch (marker.type) {
       case DocumentMarker::Grammar:
       case DocumentMarker::Spelling:
       case DocumentMarker::CorrectionIndicator:
@@ -1376,19 +1376,19 @@ void InlineTextBox::paintDocumentMarkers(GraphicsContext* pt,
         continue;
     }
 
-    if (marker.endOffset() <= start())
+    if (marker.endOffset <= start())
       // marker is completely before this run.  This might be a marker that sits
       // before the
       // first run we draw, or markers that were within runs we skipped due to
       // truncation.
       continue;
 
-    if (marker.startOffset() > end())
+    if (marker.startOffset > end())
       // marker is completely after this run, bail.  A later run will paint it.
       break;
 
     // marker intersects this run.  Paint it.
-    switch (marker.type()) {
+    switch (marker.type) {
       case DocumentMarker::Spelling:
         paintSpellingOrGrammarMarker(pt, boxOrigin, marker, style, font, false);
         break;
