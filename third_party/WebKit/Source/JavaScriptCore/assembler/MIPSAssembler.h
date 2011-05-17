@@ -643,6 +643,10 @@ class MIPSAssembler {
     ExecutableAllocator::cacheFlush(insn, 2 * sizeof(MIPSWord));
   }
 
+  static void repatchCompact(void* where, int32_t value) {
+    repatchInt32(where, value);
+  }
+
   static void repatchPointer(void* from, void* to) {
     repatchInt32(from, reinterpret_cast<int32_t>(to));
   }

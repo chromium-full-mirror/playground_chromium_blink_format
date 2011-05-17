@@ -486,7 +486,7 @@ void JIT::compileGetByIdHotPath(int,
                     patchOffsetGetByIdBranchToSlowCase)
 
   loadPtr(Address(regT0, OBJECT_OFFSETOF(JSObject, m_propertyStorage)), regT0);
-  DataLabel32 displacementLabel = loadPtrWithAddressOffsetPatch(
+  DataLabelCompact displacementLabel = loadPtrWithCompactAddressOffsetPatch(
       Address(regT0, patchGetByIdDefaultOffset), regT0);
   ASSERT_JIT_OFFSET_UNUSED(displacementLabel,
                            differenceBetween(hotPathBegin, displacementLabel),
@@ -586,7 +586,7 @@ void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
 
   loadPtr(Address(regT0, OBJECT_OFFSETOF(JSObject, m_propertyStorage)), regT0);
   DataLabel32 displacementLabel = storePtrWithAddressOffsetPatch(
-      regT1, Address(regT0, patchGetByIdDefaultOffset));
+      regT1, Address(regT0, patchPutByIdDefaultOffset));
 
   END_UNINTERRUPTED_SEQUENCE(sequencePutById);
 
@@ -753,7 +753,7 @@ void JIT::patchGetByIdSelf(CodeBlock* codeBlock,
   repatchBuffer.repatch(
       stubInfo->hotPathBegin.dataLabelPtrAtOffset(patchOffsetGetByIdStructure),
       structure);
-  repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabel32AtOffset(
+  repatchBuffer.repatch(stubInfo->hotPathBegin.dataLabelCompactAtOffset(
                             patchOffsetGetByIdPropertyMapOffset),
                         offset);
 }

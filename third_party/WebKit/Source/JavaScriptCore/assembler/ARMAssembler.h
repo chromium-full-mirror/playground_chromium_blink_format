@@ -692,6 +692,10 @@ class ARMAssembler {
                          reinterpret_cast<void*>(to));
   }
 
+  static void repatchCompact(void* where, int32_t value) {
+    repatchInt32(where, value);
+  }
+
   static void repatchPointer(void* from, void* to) {
     patchPointerInternal(reinterpret_cast<intptr_t>(from), to);
   }

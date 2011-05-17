@@ -235,6 +235,12 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
     return DataLabel32(this);
   }
 
+  DataLabelCompact loadPtrWithCompactAddressOffsetPatch(Address address,
+                                                        RegisterID dest) {
+    m_assembler.movq_mr_disp8(address.offset, address.base, dest);
+    return DataLabelCompact(this);
+  }
+
   void storePtr(RegisterID src, ImplicitAddress address) {
     m_assembler.movq_rm(src, address.offset, address.base);
   }

@@ -77,6 +77,10 @@ class RepatchBuffer {
     MacroAssembler::repatchInt32(dataLabel32, value);
   }
 
+  void repatch(CodeLocationDataLabelCompact dataLabelCompact, int32_t value) {
+    MacroAssembler::repatchCompact(dataLabelCompact, value);
+  }
+
   void repatch(CodeLocationDataLabelPtr dataLabelPtr, void* value) {
     MacroAssembler::repatchPointer(dataLabelPtr, value);
   }

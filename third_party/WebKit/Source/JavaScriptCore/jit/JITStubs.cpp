@@ -948,7 +948,9 @@ NEVER_INLINE void JITThunks::tryCacheGetByID(CallFrame* callFrame,
     // set this up, so derefStructures can do it's job.
     stubInfo->initGetByIdSelf(callFrame->globalData(),
                               codeBlock->ownerExecutable(), structure);
-    if (slot.cachedPropertyType() != PropertySlot::Value)
+    if ((slot.cachedPropertyType() != PropertySlot::Value) ||
+        ((slot.cachedOffset() * sizeof(JSValue)) >
+         (unsigned)MacroAssembler::MaximumCompactPtrAlignedAddressOffset))
       ctiPatchCallByReturnAddress(codeBlock, returnAddress,
                                   FunctionPtr(cti_op_get_by_id_self_fail));
     else

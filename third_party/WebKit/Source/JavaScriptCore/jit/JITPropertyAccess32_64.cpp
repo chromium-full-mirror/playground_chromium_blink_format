@@ -486,11 +486,11 @@ void JIT::compileGetByIdHotPath() {
                     patchOffsetGetByIdBranchToSlowCase);
 
   loadPtr(Address(regT0, OBJECT_OFFSETOF(JSObject, m_propertyStorage)), regT2);
-  DataLabel32 displacementLabel1 = loadPtrWithAddressOffsetPatch(
+  DataLabelCompact displacementLabel1 = loadPtrWithCompactAddressOffsetPatch(
       Address(regT2, patchGetByIdDefaultOffset), regT0);  // payload
   ASSERT_JIT_OFFSET(differenceBetween(hotPathBegin, displacementLabel1),
                     patchOffsetGetByIdPropertyMapOffset1);
-  DataLabel32 displacementLabel2 = loadPtrWithAddressOffsetPatch(
+  DataLabelCompact displacementLabel2 = loadPtrWithCompactAddressOffsetPatch(
       Address(regT2, patchGetByIdDefaultOffset), regT1);  // tag
   ASSERT_JIT_OFFSET(differenceBetween(hotPathBegin, displacementLabel2),
                     patchOffsetGetByIdPropertyMapOffset2);
@@ -583,9 +583,9 @@ void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
 
   loadPtr(Address(regT0, OBJECT_OFFSETOF(JSObject, m_propertyStorage)), regT0);
   DataLabel32 displacementLabel1 = storePtrWithAddressOffsetPatch(
-      regT2, Address(regT0, patchGetByIdDefaultOffset));  // payload
+      regT2, Address(regT0, patchPutByIdDefaultOffset));  // payload
   DataLabel32 displacementLabel2 = storePtrWithAddressOffsetPatch(
-      regT3, Address(regT0, patchGetByIdDefaultOffset));  // tag
+      regT3, Address(regT0, patchPutByIdDefaultOffset));  // tag
 
   END_UNINTERRUPTED_SEQUENCE(sequencePutById);
 
@@ -782,11 +782,11 @@ void JIT::patchGetByIdSelf(CodeBlock* codeBlock,
       stubInfo->hotPathBegin.dataLabelPtrAtOffset(patchOffsetGetByIdStructure),
       structure);
   repatchBuffer.repatch(
-      stubInfo->hotPathBegin.dataLabel32AtOffset(
+      stubInfo->hotPathBegin.dataLabelCompactAtOffset(
           patchOffsetGetByIdPropertyMapOffset1),
       offset + OBJECT_OFFSETOF(JSValue, u.asBits.payload));  // payload
   repatchBuffer.repatch(
-      stubInfo->hotPathBegin.dataLabel32AtOffset(
+      stubInfo->hotPathBegin.dataLabelCompactAtOffset(
           patchOffsetGetByIdPropertyMapOffset2),
       offset + OBJECT_OFFSETOF(JSValue, u.asBits.tag));  // tag
 }

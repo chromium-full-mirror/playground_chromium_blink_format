@@ -1803,6 +1803,10 @@ class ARMv7Assembler {
     setInt32(where, value);
   }
 
+  static void repatchCompact(void* where, int32_t value) {
+    repatchInt32(where, value);
+  }
+
   static void repatchPointer(void* where, void* value) {
     ASSERT(!(reinterpret_cast<intptr_t>(where) & 1));
 
