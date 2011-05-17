@@ -193,7 +193,7 @@ class RenderText : public RenderObject {
   virtual void layout() { ASSERT_NOT_REACHED(); }
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           IntPoint,
+                           const IntPoint&,
                            int,
                            int,
                            HitTestAction) {
