@@ -105,6 +105,12 @@ void qt_wk_setStatusText(WKPageRef page,
                          WKStringRef text,
                          const void* clientInfo);
 
+// IconDatabase client.
+void qt_wk_didChangeIconForPageURL(WKIconDatabaseRef,
+                                   WKURLRef,
+                                   const void* clientInfo);
+void qt_wk_didRemoveAllIcons(WKIconDatabaseRef, const void* clientInfo);
+
 #ifdef __cplusplus
 }
 #endif
