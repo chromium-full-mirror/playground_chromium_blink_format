@@ -38,6 +38,7 @@ class ColumnInfo;
 class InlineIterator;
 class LayoutStateMaintainer;
 class LazyLineBreakIterator;
+class LineLayoutState;
 class LineWidth;
 class RenderInline;
 class RenderText;
@@ -698,27 +699,24 @@ class RenderBlock : public RenderBox {
                               size_t& floatIndex,
                               bool& encounteredNewFloat,
                               bool& dirtiedByFloat);
-  RootInlineBox* determineStartPosition(LineInfo&,
-                                        bool& fullLayout,
+  RootInlineBox* determineStartPosition(LineLayoutState&,
+                                        LineInfo&,
                                         InlineBidiResolver&,
-                                        Vector<FloatWithRect>& floats,
+                                        Vector<FloatWithRect>&,
                                         unsigned& numCleanFloats,
-                                        bool& useRepaintBounds,
-                                        int& repaintTop,
-                                        int& repaintBottom);
+                                        bool& useRepaintBounds);
   RootInlineBox* determineEndPosition(RootInlineBox* startBox,
-                                      Vector<FloatWithRect>& floats,
+                                      Vector<FloatWithRect>&,
                                       size_t floatIndex,
                                       InlineIterator& cleanLineStart,
                                       BidiStatus& cleanLineBidiStatus,
                                       int& yPos);
-  bool matchedEndLine(const InlineBidiResolver&,
+  bool matchedEndLine(LineLayoutState&,
+                      const InlineBidiResolver&,
                       const InlineIterator& endLineStart,
                       const BidiStatus& endLineStatus,
                       RootInlineBox*& endLine,
-                      int& endYPos,
-                      int& repaintBottom,
-                      int& repaintTop);
+                      int& endYPos);
 
   RootInlineBox* constructLine(BidiRunList<BidiRun>&, const LineInfo&);
   InlineFlowBox* createLineBoxes(RenderObject*,
@@ -1050,11 +1048,9 @@ class RenderBlock : public RenderBox {
                                              LineInfo&,
                                              VerticalPositionCache&,
                                              BidiRun* trailingSpaceRun);
-  void layoutRunsAndFloats(bool fullLayout,
+  void layoutRunsAndFloats(LineLayoutState&,
                            bool hasInlineChild,
-                           Vector<FloatWithRect>&,
-                           int& repaintLogicalTop,
-                           int& repaintLogicalBottom);
+                           Vector<FloatWithRect>&);
 
   // Pagination routines.
   int nextPageLogicalTop(int logicalOffset)
