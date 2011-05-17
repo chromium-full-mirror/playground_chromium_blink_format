@@ -107,6 +107,7 @@ class WebFrame : public APIObject {
                                   double* green,
                                   double* blue,
                                   double* alpha);
+  bool containsAnyFormElements() const;
 
   static WebFrame* frameForContext(JSContextRef);
 
