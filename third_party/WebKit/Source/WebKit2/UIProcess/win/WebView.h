@@ -92,6 +92,8 @@ class WebView : public APIObject,
   void reapplyEditCommand(WebEditCommandProxy*);
   void unapplyEditCommand(WebEditCommandProxy*);
 
+  void setCustomDropTarget(IDropTarget*);
+
   // IUnknown
   virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid,
                                                    void** ppvObject);
