@@ -58,8 +58,7 @@ class RenderSVGForeignObject : public RenderSVGBlock {
                                 HitTestAction);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           int x,
-                           int y,
+                           const IntPoint& pointInContainer,
                            int tx,
                            int ty,
                            HitTestAction);

@@ -1232,8 +1232,7 @@ void RenderTableSection::splitColumn(int pos, int first) {
 // Hit Testing
 bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
                                      HitTestResult& result,
-                                     int xPos,
-                                     int yPos,
+                                     const IntPoint& pointInContainer,
                                      int tx,
                                      int ty,
                                      HitTestAction action) {
@@ -1247,7 +1246,8 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
   ty += y();
 
   if (hasOverflowClip() &&
-      !overflowClipRect(tx, ty).intersects(result.rectForPoint(xPos, yPos)))
+      !overflowClipRect(tx, ty).intersects(
+          result.rectForPoint(pointInContainer)))
     return false;
 
   if (m_hasOverflowingCell) {
@@ -1264,10 +1264,9 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
         IntPoint childPoint =
             flipForWritingMode(toRenderBox(child), IntPoint(tx, ty),
                                ParentToChildFlippingAdjustment);
-        if (child->nodeAtPoint(request, result, xPos, yPos, childPoint.x(),
-                               childPoint.y(), action)) {
-          updateHitTestResult(
-              result, IntPoint(xPos - childPoint.x(), yPos - childPoint.y()));
+        if (child->nodeAtPoint(request, result, pointInContainer,
+                               childPoint.x(), childPoint.y(), action)) {
+          updateHitTestResult(result, toPoint(pointInContainer - childPoint));
           return true;
         }
       }
@@ -1275,7 +1274,7 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
     return false;
   }
 
-  IntPoint location = IntPoint(xPos - tx, yPos - ty);
+  IntPoint location = pointInContainer - IntSize(tx, ty);
   if (style()->isFlippedBlocksWritingMode()) {
     if (style()->isHorizontalWritingMode())
       location.setY(height() - location.y());
@@ -1318,11 +1317,10 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
     RenderTableCell* cell = current.cells[i];
     IntPoint cellPoint = flipForWritingMode(cell, IntPoint(tx, ty),
                                             ParentToChildFlippingAdjustment);
-    if (static_cast<RenderObject*>(cell)->nodeAtPoint(request, result, xPos,
-                                                      yPos, cellPoint.x(),
-                                                      cellPoint.y(), action)) {
-      updateHitTestResult(result,
-                          IntPoint(xPos - cellPoint.x(), yPos - cellPoint.y()));
+    if (static_cast<RenderObject*>(cell)->nodeAtPoint(
+            request, result, pointInContainer, cellPoint.x(), cellPoint.y(),
+            action)) {
+      updateHitTestResult(result, toPoint(pointInContainer - cellPoint));
       return true;
     }
   }

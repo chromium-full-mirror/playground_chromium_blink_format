@@ -202,8 +202,7 @@ IntRect RenderTableRow::clippedOverflowRectForRepaint(
 // Hit Testing
 bool RenderTableRow::nodeAtPoint(const HitTestRequest& request,
                                  HitTestResult& result,
-                                 int x,
-                                 int y,
+                                 const IntPoint& pointInContainer,
                                  int tx,
                                  int ty,
                                  HitTestAction action) {
@@ -222,10 +221,10 @@ bool RenderTableRow::nodeAtPoint(const HitTestRequest& request,
       IntPoint cellPoint =
           flipForWritingMode(toRenderTableCell(child), IntPoint(tx, ty),
                              ParentToChildFlippingAdjustment);
-      if (child->nodeAtPoint(request, result, x, y, cellPoint.x(),
+      if (child->nodeAtPoint(request, result, pointInContainer, cellPoint.x(),
                              cellPoint.y(), action)) {
-        updateHitTestResult(result,
-                            IntPoint(x - cellPoint.x(), y - cellPoint.y()));
+        updateHitTestResult(
+            result, pointInContainer - IntSize(cellPoint.x(), cellPoint.y()));
         return true;
       }
     }

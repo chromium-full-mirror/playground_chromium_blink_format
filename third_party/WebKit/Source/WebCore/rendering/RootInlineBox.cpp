@@ -217,21 +217,21 @@ void RootInlineBox::paint(PaintInfo& paintInfo,
 
 bool RootInlineBox::nodeAtPoint(const HitTestRequest& request,
                                 HitTestResult& result,
-                                int x,
-                                int y,
+                                const IntPoint& pointInContainer,
                                 int tx,
                                 int ty,
                                 int lineTop,
                                 int lineBottom) {
   if (hasEllipsisBox() && visibleToHitTesting()) {
-    if (ellipsisBox()->nodeAtPoint(request, result, x, y, tx, ty, lineTop,
-                                   lineBottom)) {
-      renderer()->updateHitTestResult(result, IntPoint(x - tx, y - ty));
+    if (ellipsisBox()->nodeAtPoint(request, result, pointInContainer, tx, ty,
+                                   lineTop, lineBottom)) {
+      renderer()->updateHitTestResult(result,
+                                      pointInContainer - IntSize(tx, ty));
       return true;
     }
   }
-  return InlineFlowBox::nodeAtPoint(request, result, x, y, tx, ty, lineTop,
-                                    lineBottom);
+  return InlineFlowBox::nodeAtPoint(request, result, pointInContainer, tx, ty,
+                                    lineTop, lineBottom);
 }
 
 void RootInlineBox::adjustPosition(float dx, float dy) {

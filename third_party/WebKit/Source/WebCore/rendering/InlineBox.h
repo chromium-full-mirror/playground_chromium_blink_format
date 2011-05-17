@@ -147,8 +147,7 @@ class InlineBox {
   virtual void paint(PaintInfo&, int tx, int ty, int lineTop, int lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           int x,
-                           int y,
+                           const IntPoint& pointInContainer,
                            int tx,
                            int ty,
                            int lineTop,

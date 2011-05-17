@@ -125,8 +125,7 @@ void EllipsisBox::paintSelection(GraphicsContext* context,
 
 bool EllipsisBox::nodeAtPoint(const HitTestRequest& request,
                               HitTestResult& result,
-                              int x,
-                              int y,
+                              const IntPoint& pointInContainer,
                               int tx,
                               int ty,
                               int lineTop,
@@ -142,19 +141,21 @@ bool EllipsisBox::nodeAtPoint(const HitTestRequest& request,
         ty + style->fontMetrics().ascent() -
         (m_markupBox->y() +
          m_markupBox->renderer()->style(m_firstLine)->fontMetrics().ascent());
-    if (m_markupBox->nodeAtPoint(request, result, x, y, mtx, mty, lineTop,
-                                 lineBottom)) {
-      renderer()->updateHitTestResult(result, IntPoint(x - mtx, y - mty));
+    if (m_markupBox->nodeAtPoint(request, result, pointInContainer, mtx, mty,
+                                 lineTop, lineBottom)) {
+      renderer()->updateHitTestResult(result,
+                                      pointInContainer - IntSize(mtx, mty));
       return true;
     }
   }
 
   IntRect boundsRect = IntRect(tx, ty, m_logicalWidth, m_height);
   if (visibleToHitTesting() &&
-      boundsRect.intersects(result.rectForPoint(x, y))) {
-    renderer()->updateHitTestResult(result, IntPoint(x - tx, y - ty));
-    if (!result.addNodeToRectBasedTestResult(renderer()->node(), x, y,
-                                             boundsRect))
+      boundsRect.intersects(result.rectForPoint(pointInContainer))) {
+    renderer()->updateHitTestResult(result, pointInContainer - IntSize(tx, ty));
+    if (!result.addNodeToRectBasedTestResult(renderer()->node(),
+                                             pointInContainer.x(),
+                                             pointInContainer.y(), boundsRect))
       return true;
   }
 

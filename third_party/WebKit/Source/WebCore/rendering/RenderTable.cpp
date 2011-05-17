@@ -1282,8 +1282,7 @@ IntRect RenderTable::overflowClipRect(int tx,
 
 bool RenderTable::nodeAtPoint(const HitTestRequest& request,
                               HitTestResult& result,
-                              int xPos,
-                              int yPos,
+                              const IntPoint& pointInContainer,
                               int tx,
                               int ty,
                               HitTestAction action) {
@@ -1292,7 +1291,8 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request,
 
   // Check kids first.
   if (!hasOverflowClip() ||
-      overflowClipRect(tx, ty).intersects(result.rectForPoint(xPos, yPos))) {
+      overflowClipRect(tx, ty).intersects(
+          result.rectForPoint(pointInContainer))) {
     for (RenderObject* child = lastChild(); child;
          child = child->previousSibling()) {
       if (child->isBox() && !toRenderBox(child)->hasSelfPaintingLayer() &&
@@ -1300,10 +1300,9 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request,
         IntPoint childPoint =
             flipForWritingMode(toRenderBox(child), IntPoint(tx, ty),
                                ParentToChildFlippingAdjustment);
-        if (child->nodeAtPoint(request, result, xPos, yPos, childPoint.x(),
-                               childPoint.y(), action)) {
-          updateHitTestResult(
-              result, IntPoint(xPos - childPoint.x(), yPos - childPoint.y()));
+        if (child->nodeAtPoint(request, result, pointInContainer,
+                               childPoint.x(), childPoint.y(), action)) {
+          updateHitTestResult(result, toPoint(pointInContainer - childPoint));
           return true;
         }
       }
@@ -1314,10 +1313,11 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request,
   IntRect boundsRect = IntRect(tx, ty, width(), height());
   if (visibleToHitTesting() && (action == HitTestBlockBackground ||
                                 action == HitTestChildBlockBackground) &&
-      boundsRect.intersects(result.rectForPoint(xPos, yPos))) {
+      boundsRect.intersects(result.rectForPoint(pointInContainer))) {
     updateHitTestResult(result,
-                        flipForWritingMode(IntPoint(xPos - tx, yPos - ty)));
-    if (!result.addNodeToRectBasedTestResult(node(), xPos, yPos, boundsRect))
+                        flipForWritingMode(pointInContainer - IntSize(tx, ty)));
+    if (!result.addNodeToRectBasedTestResult(node(), pointInContainer.x(),
+                                             pointInContainer.y(), boundsRect))
       return true;
   }
 

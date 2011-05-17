@@ -139,8 +139,7 @@ class RenderInline : public RenderBoxModelObject {
 
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           int x,
-                           int y,
+                           const IntPoint& pointInContainer,
                            int tx,
                            int ty,
                            HitTestAction);

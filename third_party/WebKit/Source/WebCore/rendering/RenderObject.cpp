@@ -2352,31 +2352,31 @@ void RenderObject::updateDragState(bool dragOn) {
 
 bool RenderObject::hitTest(const HitTestRequest& request,
                            HitTestResult& result,
-                           const IntPoint& point,
+                           const IntPoint& pointInContainer,
                            int tx,
                            int ty,
                            HitTestFilter hitTestFilter) {
   bool inside = false;
   if (hitTestFilter != HitTestSelf) {
     // First test the foreground layer (lines and inlines).
-    inside = nodeAtPoint(request, result, point.x(), point.y(), tx, ty,
+    inside = nodeAtPoint(request, result, pointInContainer, tx, ty,
                          HitTestForeground);
 
     // Test floats next.
     if (!inside)
-      inside = nodeAtPoint(request, result, point.x(), point.y(), tx, ty,
-                           HitTestFloat);
+      inside =
+          nodeAtPoint(request, result, pointInContainer, tx, ty, HitTestFloat);
 
     // Finally test to see if the mouse is in the background (within a child
     // block's background).
     if (!inside)
-      inside = nodeAtPoint(request, result, point.x(), point.y(), tx, ty,
+      inside = nodeAtPoint(request, result, pointInContainer, tx, ty,
                            HitTestChildBlockBackgrounds);
   }
 
   // See if the mouse is inside us but not any of our descendants
   if (hitTestFilter != HitTestDescendants && !inside)
-    inside = nodeAtPoint(request, result, point.x(), point.y(), tx, ty,
+    inside = nodeAtPoint(request, result, pointInContainer, tx, ty,
                          HitTestBlockBackground);
 
   return inside;
@@ -2398,8 +2398,7 @@ void RenderObject::updateHitTestResult(HitTestResult& result,
 
 bool RenderObject::nodeAtPoint(const HitTestRequest&,
                                HitTestResult&,
-                               int /*x*/,
-                               int /*y*/,
+                               const IntPoint& /*pointInContainer*/,
                                int /*tx*/,
                                int /*ty*/,
                                HitTestAction) {

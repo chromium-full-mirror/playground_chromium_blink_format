@@ -354,7 +354,7 @@ bool RenderLineBoxList::hitTest(RenderBoxModelObject* renderer,
             renderer, curr->logicalTopVisualOverflow(root->lineTop()),
             curr->logicalBottomVisualOverflow(root->lineBottom()), rect, tx,
             ty)) {
-      bool inside = curr->nodeAtPoint(request, result, x, y, tx, ty,
+      bool inside = curr->nodeAtPoint(request, result, IntPoint(x, y), tx, ty,
                                       root->lineTop(), root->lineBottom());
       if (inside) {
         renderer->updateHitTestResult(result, IntPoint(x - tx, y - ty));

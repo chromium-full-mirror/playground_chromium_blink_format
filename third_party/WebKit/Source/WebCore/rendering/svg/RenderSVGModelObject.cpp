@@ -116,8 +116,7 @@ void RenderSVGModelObject::updateFromElement() {
 
 bool RenderSVGModelObject::nodeAtPoint(const HitTestRequest&,
                                        HitTestResult&,
-                                       int,
-                                       int,
+                                       const IntPoint&,
                                        int,
                                        int,
                                        HitTestAction) {

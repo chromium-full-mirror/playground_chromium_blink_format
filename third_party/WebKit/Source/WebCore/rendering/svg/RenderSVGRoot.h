@@ -83,8 +83,7 @@ class RenderSVGRoot : public RenderBox {
 
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           int x,
-                           int y,
+                           const IntPoint& pointInContainer,
                            int tx,
                            int ty,
                            HitTestAction);

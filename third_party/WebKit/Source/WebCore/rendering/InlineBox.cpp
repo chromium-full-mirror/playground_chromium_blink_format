@@ -228,8 +228,7 @@ void InlineBox::paint(PaintInfo& paintInfo,
 
 bool InlineBox::nodeAtPoint(const HitTestRequest& request,
                             HitTestResult& result,
-                            int x,
-                            int y,
+                            const IntPoint& pointInContainer,
                             int tx,
                             int ty,
                             int /* lineTop */,
@@ -239,7 +238,7 @@ bool InlineBox::nodeAtPoint(const HitTestRequest& request,
   // own stacking context.  (See Appendix E.2, section 6.4 on inline block/table
   // elements in the CSS2.1
   // specification.)
-  return renderer()->hitTest(request, result, IntPoint(x, y), tx, ty);
+  return renderer()->hitTest(request, result, pointInContainer, tx, ty);
 }
 
 const RootInlineBox* InlineBox::root() const {

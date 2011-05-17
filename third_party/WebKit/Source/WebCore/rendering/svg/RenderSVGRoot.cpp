@@ -347,12 +347,10 @@ void RenderSVGRoot::updateCachedBoundaries() {
 
 bool RenderSVGRoot::nodeAtPoint(const HitTestRequest& request,
                                 HitTestResult& result,
-                                int x,
-                                int y,
+                                const IntPoint& pointInContainer,
                                 int tx,
                                 int ty,
                                 HitTestAction hitTestAction) {
-  IntPoint pointInContainer(x, y);
   IntSize containerToParentOffset(tx, ty);
 
   IntPoint pointInParent = pointInContainer - containerToParentOffset;
@@ -373,7 +371,8 @@ bool RenderSVGRoot::nodeAtPoint(const HitTestRequest& request,
       // right?
       updateHitTestResult(result, pointInBorderBox);
       // FIXME: nodeAtFloatPoint() doesn't handle rect-based hit tests yet.
-      result.addNodeToRectBasedTestResult(child->node(), x, y);
+      result.addNodeToRectBasedTestResult(child->node(), pointInContainer.x(),
+                                          pointInContainer.y());
       return true;
     }
   }
