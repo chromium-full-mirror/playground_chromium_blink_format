@@ -34,8 +34,8 @@ namespace WebCore {
 
 class CCPluginLayerImpl : public CCLayerImpl {
  public:
-  static PassRefPtr<CCPluginLayerImpl> create(LayerChromium* owner) {
-    return adoptRef(new CCPluginLayerImpl(owner));
+  static PassRefPtr<CCPluginLayerImpl> create(LayerChromium* owner, int id) {
+    return adoptRef(new CCPluginLayerImpl(owner, id));
   }
   virtual ~CCPluginLayerImpl();
 
@@ -49,7 +49,7 @@ class CCPluginLayerImpl : public CCLayerImpl {
   void setTextureId(unsigned id) { m_textureId = id; }
 
  private:
-  explicit CCPluginLayerImpl(LayerChromium*);
+  CCPluginLayerImpl(LayerChromium*, int);
 
   unsigned m_textureId;
 };

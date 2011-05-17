@@ -209,10 +209,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
   // These exists just for debugging (via drawDebugBorder()).
   void setBorderColor(const Color&);
 
-#ifndef NDEBUG
-  int debugID() const { return m_debugID; }
-#endif
-
   void drawDebugBorder();
   String layerTreeAsText() const;
 
@@ -220,7 +216,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   // Everything from here down in the public section will move to CCLayerImpl.
   CCLayerImpl* ccLayerImpl();
-  void createCCLayerImplIfNeeded();
 
   static void drawTexturedQuad(GraphicsContext3D*,
                                const TransformationMatrix& projectionMatrix,
@@ -238,6 +233,8 @@ class LayerChromium : public RefCounted<LayerChromium> {
   // End calls that forward to the CCLayerImpl.
 
   typedef ProgramBinding<VertexShaderPos, FragmentShaderColor> BorderProgram;
+
+  int id() const { return m_layerId; }
 
  protected:
   GraphicsLayerChromium* m_owner;
@@ -270,12 +267,13 @@ class LayerChromium : public RefCounted<LayerChromium> {
   static const unsigned s_positionAttribLocation;
   static const unsigned s_texCoordAttribLocation;
 
+  friend class TreeSynchronizer;
   // Constructs a CCLayerImpl of the correct runtime type for this LayerChromium
   // type.
   virtual PassRefPtr<CCLayerImpl> createCCLayerImpl();
-
-  // For now, the LayerChromium directly owns its CCLayerImpl.
-  RefPtr<CCLayerImpl> m_ccLayerImpl;
+  // FIXME: Remove when https://bugs.webkit.org/show_bug.cgi?id=58830 is fixed.
+  void setCCLayerImpl(CCLayerImpl* impl) { m_ccLayerImpl = impl; }
+  int m_layerId;
 
  private:
   void setNeedsCommit();
@@ -295,9 +293,10 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   RefPtr<LayerRendererChromium> m_layerRenderer;
 
-#ifndef NDEBUG
-  int m_debugID;
-#endif
+  // Temporary forward weak pointer to the CCLayerImpl associated with this
+  // layer.
+  // FIXME: Remove when https://bugs.webkit.org/show_bug.cgi?id=58830 is fixed.
+  CCLayerImpl* m_ccLayerImpl;
 
   // Layer properties.
   IntSize m_bounds;

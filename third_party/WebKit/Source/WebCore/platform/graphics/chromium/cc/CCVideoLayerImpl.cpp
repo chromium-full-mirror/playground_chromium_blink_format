@@ -55,7 +55,8 @@ const float CCVideoLayerImpl::yuvAdjust[3] = {
     -0.0625f, -0.5f, -0.5f,
 };
 
-CCVideoLayerImpl::CCVideoLayerImpl(LayerChromium* owner) : CCLayerImpl(owner) {}
+CCVideoLayerImpl::CCVideoLayerImpl(LayerChromium* owner, int id)
+    : CCLayerImpl(owner, id) {}
 
 CCVideoLayerImpl::~CCVideoLayerImpl() {
   cleanupResources();

@@ -36,8 +36,8 @@
 
 namespace WebCore {
 
-CCPluginLayerImpl::CCPluginLayerImpl(LayerChromium* owner)
-    : CCLayerImpl(owner), m_textureId(0) {}
+CCPluginLayerImpl::CCPluginLayerImpl(LayerChromium* owner, int id)
+    : CCLayerImpl(owner, id), m_textureId(0) {}
 
 CCPluginLayerImpl::~CCPluginLayerImpl() {}
 
