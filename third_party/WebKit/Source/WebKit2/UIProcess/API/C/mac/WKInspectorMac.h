@@ -36,4 +36,4 @@ const NSInteger WKInspectorViewTag = 1000;
 }
 #endif
 
-#endif  // WKInspectorMac_h
+#endif // WKInspectorMac_h
