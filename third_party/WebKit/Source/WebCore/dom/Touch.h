@@ -45,9 +45,12 @@ class Touch : public RefCounted<Touch> {
                                   int screenX,
                                   int screenY,
                                   int pageX,
-                                  int pageY) {
-    return adoptRef(
-        new Touch(frame, target, identifier, screenX, screenY, pageX, pageY));
+                                  int pageY,
+                                  int radiusX,
+                                  int radiusY,
+                                  float rotationAngle) {
+    return adoptRef(new Touch(frame, target, identifier, screenX, screenY,
+                              pageX, pageY, radiusX, radiusY, rotationAngle));
   }
 
   EventTarget* target() const { return m_target.get(); }
@@ -58,6 +61,9 @@ class Touch : public RefCounted<Touch> {
   int screenY() const { return m_screenY; }
   int pageX() const { return m_pageX; }
   int pageY() const { return m_pageY; }
+  int webkitRadiusX() const { return m_radiusX; }
+  int webkitRadiusY() const { return m_radiusY; }
+  float webkitRotationAngle() const { return m_rotationAngle; }
 
  private:
   Touch(Frame* frame,
@@ -66,7 +72,10 @@ class Touch : public RefCounted<Touch> {
         int screenX,
         int screenY,
         int pageX,
-        int pageY);
+        int pageY,
+        int radiusX,
+        int radiusY,
+        float rotationAngle);
 
   RefPtr<EventTarget> m_target;
   unsigned m_identifier;
@@ -76,6 +85,9 @@ class Touch : public RefCounted<Touch> {
   int m_screenY;
   int m_pageX;
   int m_pageY;
+  int m_radiusX;
+  int m_radiusY;
+  float m_rotationAngle;
 };
 
 }  // namespace WebCore

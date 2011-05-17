@@ -58,7 +58,10 @@ Touch::Touch(Frame* frame,
              int screenX,
              int screenY,
              int pageX,
-             int pageY)
+             int pageY,
+             int radiusX,
+             int radiusY,
+             float rotationAngle)
     : m_target(target),
       m_identifier(identifier),
       m_clientX(pageX - contentsX(frame)),
@@ -66,7 +69,10 @@ Touch::Touch(Frame* frame,
       m_screenX(screenX),
       m_screenY(screenY),
       m_pageX(pageX),
-      m_pageY(pageY) {}
+      m_pageY(pageY),
+      m_radiusX(radiusX),
+      m_radiusY(radiusY),
+      m_rotationAngle(rotationAngle) {}
 
 }  // namespace WebCore
 

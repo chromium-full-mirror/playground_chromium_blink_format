@@ -1237,6 +1237,9 @@ class Document : public TreeScope, public ScriptExecutionContext {
                                 int pageY,
                                 int screenX,
                                 int screenY,
+                                int radiusX,
+                                int radiusY,
+                                float rotationAngle,
                                 ExceptionCode&) const;
   PassRefPtr<TouchList> createTouchList(ExceptionCode&) const;
 #endif

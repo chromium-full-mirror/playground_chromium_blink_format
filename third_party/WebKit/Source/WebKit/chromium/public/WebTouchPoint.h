@@ -40,7 +40,12 @@ class WebTouchPoint {
  public:
   enum Finger { FingerFirst, FingerSecond, FingerThird };
 
-  WebTouchPoint() : id(FingerFirst), state(StateUndefined) {}
+  WebTouchPoint()
+      : id(FingerFirst),
+        state(StateUndefined),
+        radiusX(0),
+        radiusY(0),
+        rotationAngle(0) {}
 
   enum State {
     StateUndefined,
@@ -55,6 +60,10 @@ class WebTouchPoint {
   State state;
   WebPoint screenPosition;
   WebPoint position;
+
+  int radiusX;
+  int radiusY;
+  float rotationAngle;
 };
 
 }  // namespace WebKit
