@@ -326,7 +326,7 @@ PlatformLayer* GraphicsLayerTextureMapper::platformLayer() const {
 }
 
 PassOwnPtr<GraphicsLayer> GraphicsLayer::create(GraphicsLayerClient* client) {
-  return new GraphicsLayerTextureMapper(client);
+  return adoptPtr(new GraphicsLayerTextureMapper(client));
 }
 
 bool GraphicsLayerTextureMapper::addAnimation(
