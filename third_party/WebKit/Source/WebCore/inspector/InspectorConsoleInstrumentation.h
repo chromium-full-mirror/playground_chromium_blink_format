@@ -61,12 +61,12 @@ inline void InspectorInstrumentation::addMessageToConsole(
     MessageLevel level,
     const String& message,
     unsigned lineNumber,
-    const String& sourceID) {
+    const String& sourceId) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))
     addMessageToConsoleImpl(instrumentingAgents, source, type, level, message,
-                            lineNumber, sourceID);
+                            lineNumber, sourceId);
 #endif
 }
 

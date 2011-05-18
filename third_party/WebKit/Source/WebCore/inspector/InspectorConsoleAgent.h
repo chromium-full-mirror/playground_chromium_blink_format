@@ -84,7 +84,7 @@ class InspectorConsoleAgent {
                            MessageLevel,
                            const String& message,
                            unsigned lineNumber,
-                           const String& sourceID);
+                           const String& sourceId);
 
   void startTiming(const String& title);
   void stopTiming(const String& title, PassRefPtr<ScriptCallStack>);
