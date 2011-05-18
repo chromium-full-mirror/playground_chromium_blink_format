@@ -151,6 +151,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   const HashTable* stringConstructorTable;
 
   Strong<Structure> structureStructure;
+  Strong<Structure> debuggerActivationStructure;
   Strong<Structure> activationStructure;
   Strong<Structure> interruptedExecutionErrorStructure;
   Strong<Structure> terminatedExecutionErrorStructure;

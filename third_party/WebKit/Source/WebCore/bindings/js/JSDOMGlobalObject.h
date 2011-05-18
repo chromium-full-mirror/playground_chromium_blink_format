@@ -99,8 +99,10 @@ inline JSC::JSObject* getDOMConstructor(JSC::ExecState* exec,
                                        .get(&ConstructorClass::s_info)
                                        .get())
     return constructor;
-  JSC::JSObject* constructor = new (exec)
-      ConstructorClass(exec, const_cast<JSDOMGlobalObject*>(globalObject));
+  JSC::JSObject* constructor = new (exec) ConstructorClass(
+      exec, ConstructorClass::createStructure(exec->globalData(),
+                                              globalObject->objectPrototype()),
+      const_cast<JSDOMGlobalObject*>(globalObject));
   ASSERT(!const_cast<JSDOMGlobalObject*>(globalObject)
               ->constructors()
               .contains(&ConstructorClass::s_info));
