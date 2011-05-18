@@ -41,7 +41,8 @@ class DetailsContentElement : public ShadowContentElement {
   static PassRefPtr<DetailsContentElement> create(Document*);
 
  private:
-  DetailsContentElement(Document* document) : ShadowContentElement(document) {}
+  DetailsContentElement(Document* document)
+      : ShadowContentElement(HTMLNames::divTag, document) {}
 
   virtual bool shouldInclude(Node*);
 };
@@ -62,7 +63,8 @@ class DetailsSummaryElement : public ShadowContentElement {
   static PassRefPtr<DetailsSummaryElement> create(Document*);
 
  private:
-  DetailsSummaryElement(Document* document) : ShadowContentElement(document) {}
+  DetailsSummaryElement(Document* document)
+      : ShadowContentElement(HTMLNames::divTag, document) {}
 
   virtual bool shouldInclude(Node*);
 };

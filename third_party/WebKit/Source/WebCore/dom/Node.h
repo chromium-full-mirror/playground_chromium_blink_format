@@ -495,6 +495,8 @@ class Node : public EventTarget,
   // the node's rendering object from the rendering tree and delete it.
   virtual void detach();
 
+  void forceReattach();
+
   virtual void willRemove();
   void createRendererIfNeeded();
   PassRefPtr<RenderStyle> styleForRenderer();
@@ -843,6 +845,13 @@ inline ContainerNode* Node::parentOrHostNode() const {
 inline ContainerNode* Node::parentNodeGuaranteedHostFree() const {
   ASSERT(!getFlag(IsShadowRootFlag) && !isSVGShadowRoot());
   return parentOrHostNode();
+}
+
+inline void Node::forceReattach() {
+  if (!attached())
+    return;
+  detach();
+  attach();
 }
 
 }  // namespace

@@ -30,6 +30,7 @@
 #include "PlatformMouseEvent.h"
 #include "RenderSummary.h"
 #include "ShadowContentElement.h"
+
 #include "ShadowRoot.h"
 
 namespace WebCore {
@@ -41,7 +42,8 @@ class SummaryContentElement : public ShadowContentElement {
   static PassRefPtr<SummaryContentElement> create(Document*);
 
  private:
-  SummaryContentElement(Document* document) : ShadowContentElement(document) {}
+  SummaryContentElement(Document* document)
+      : ShadowContentElement(HTMLNames::divTag, document) {}
 
   virtual bool shouldInclude(Node*) { return true; }
 };

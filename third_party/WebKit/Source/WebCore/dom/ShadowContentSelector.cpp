@@ -7,10 +7,6 @@
  *
  *     * Redistributions of source code must retain the above copyright
  * notice, this list of conditions and the following disclaimer.
- *     * Redistributions in binary form must reproduce the above
- * copyright notice, this list of conditions and the following disclaimer
- * in the documentation and/or other materials provided with the
- * distribution.
  *     * Neither the name of Google Inc. nor the names of its
  * contributors may be used to endorse or promote products derived from
  * this software without specific prior written permission.
@@ -28,34 +24,46 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef ShadowContentElement_h
-#define ShadowContentElement_h
+#include "config.h"
+#include "ShadowContentSelector.h"
 
-#include "HTMLDivElement.h"
-#include "HTMLNames.h"
-#include <wtf/Forward.h>
+#include "ShadowContentElement.h"
+#include "ShadowRoot.h"
 
 namespace WebCore {
 
-// NOTE: Current implementation doesn't support dynamic insertion/deletion of
-// ShadowContentElement.
-// You should create ShadowContentElement during the host construction.
-class ShadowContentElement : public HTMLDivElement {
- public:
-  ShadowContentElement(Document* document)
-      : HTMLDivElement(HTMLNames::divTag, document) {}
+ShadowContentSelector* ShadowContentSelector::s_currentInstance = 0;
 
-  virtual bool shouldInclude(Node*) = 0;
-  virtual void attach();
-
- private:
-  // FIXME: This should be replaced with tag-name checking once <content> is
-  // ready.
-  // See also http://webkit.org/b/56973
-  virtual bool isShadowBoundary() const { return true; }
-  virtual bool rendererIsNeeded(RenderStyle*) { return false; }
-  virtual RenderObject* createRenderer(RenderArena*, RenderStyle*) { return 0; }
-};
+ShadowContentSelector::ShadowContentSelector(ShadowRoot* shadowRoot)
+    : m_parent(s_currentInstance),
+      m_shadowRoot(shadowRoot),
+      m_activeElement(0) {
+  s_currentInstance = this;
+  for (Node* node = shadowRoot->shadowHost()->firstChild(); node;
+       node = node->nextSibling())
+    m_children.append(node);
 }
 
-#endif
+ShadowContentSelector::~ShadowContentSelector() {
+  ASSERT(s_currentInstance == this);
+  s_currentInstance = m_parent;
+}
+
+void ShadowContentSelector::attachChildrenFor(
+    ShadowContentElement* contentElement) {
+  m_activeElement = contentElement;
+
+  for (size_t i = 0; i < m_children.size(); ++i) {
+    Node* child = m_children[i].get();
+    if (!child)
+      continue;
+    if (!contentElement->shouldInclude(child))
+      continue;
+
+    child->forceReattach();
+    m_children[i] = 0;
+  }
+
+  m_activeElement = 0;
+}
+}
