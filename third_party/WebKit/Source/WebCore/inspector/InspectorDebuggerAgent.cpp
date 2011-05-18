@@ -338,7 +338,7 @@ void InspectorDebuggerAgent::editScriptSource(
 void InspectorDebuggerAgent::getScriptSource(ErrorString*,
                                              const String& sourceId,
                                              String* scriptSource) {
-  *scriptSource = m_scripts.get(sourceId).data;
+  *scriptSource = m_scripts.get(sourceId).source;
 }
 
 void InspectorDebuggerAgent::schedulePauseOnNextStatement(
@@ -438,21 +438,15 @@ PassRefPtr<InspectorArray> InspectorDebuggerAgent::currentCallFrames() {
 // JavaScriptDebugListener functions
 
 void InspectorDebuggerAgent::didParseSource(const String& sourceId,
-                                            const String& url,
-                                            const String& data,
-                                            int startLine,
-                                            int startColumn,
-                                            int endLine,
-                                            int endColumn,
-                                            bool isContentScript) {
+                                            const Script& script) {
   // Don't send script content to the front end until it's really needed.
-  m_frontend->scriptParsed(sourceId, url, startLine, startColumn, endLine,
-                           endColumn, isContentScript);
+  m_frontend->scriptParsed(sourceId, script.url, script.startLine,
+                           script.startColumn, script.endLine, script.endColumn,
+                           script.isContentScript);
 
-  m_scripts.set(sourceId,
-                Script(url, data, startLine, startColumn, endLine, endColumn));
+  m_scripts.set(sourceId, script);
 
-  if (url.isEmpty())
+  if (script.url.isEmpty())
     return;
 
   RefPtr<InspectorObject> breakpointsCookie =
@@ -462,7 +456,7 @@ void InspectorDebuggerAgent::didParseSource(const String& sourceId,
     RefPtr<InspectorObject> breakpointObject = it->second->asObject();
     String breakpointURL;
     breakpointObject->getString("url", &breakpointURL);
-    if (breakpointURL != url)
+    if (breakpointURL != script.url)
       continue;
     ScriptBreakpoint breakpoint;
     breakpointObject->getNumber("lineNumber", &breakpoint.lineNumber);
