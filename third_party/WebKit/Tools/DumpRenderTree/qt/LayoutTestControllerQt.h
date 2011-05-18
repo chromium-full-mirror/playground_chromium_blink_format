@@ -169,6 +169,7 @@ class LayoutTestController : public QObject {
   void setAutofilled(const QWebElement&, bool enable);
   void setJavaScriptProfilingEnabled(bool enable);
   void setTimelineProfilingEnabled(bool enable);
+  void setValueForUser(const QWebElement&, const QString& value);
   void setFixedContentsSize(int width, int height);
   void setPrivateBrowsingEnabled(bool enable);
   void setSpatialNavigationEnabled(bool enabled);
