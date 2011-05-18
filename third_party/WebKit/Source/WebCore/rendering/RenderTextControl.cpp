@@ -579,7 +579,7 @@ float RenderTextControl::getAvgCharWidth(AtomicString family) {
 
   const UChar ch = '0';
   return style()->font().width(
-      TextRun(&ch, 1, false, 0, 0, TextRun::AllowTrailingExpansion));
+      constructTextRunAllowTrailingExpansion(String(&ch, 1), style()));
 }
 
 float RenderTextControl::scaleEmToUnits(int x) const {

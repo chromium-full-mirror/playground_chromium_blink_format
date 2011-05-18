@@ -24,6 +24,7 @@
 #include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "PaintInfo.h"
+#include "RenderBlock.h"
 #include "RootInlineBox.h"
 #include "TextRun.h"
 
@@ -59,12 +60,10 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
       context->setFillColor(foreground, style->colorSpace());
   }
 
-  const String& str = m_str;
-  // FIXME: Why is this alwasy LTR?
+  // FIXME: Why is this always LTR? Fix by passing correct text run flags below.
   context->drawText(
       style->font(),
-      TextRun(str.characters(), str.length(), false, 0, 0,
-              TextRun::AllowTrailingExpansion, LTR, style->visuallyOrdered()),
+      RenderBlock::constructTextRunAllowTrailingExpansion(m_str, style),
       IntPoint(m_x + tx, m_y + ty + style->fontMetrics().ascent()));
 
   // Restore the regular fill color.
@@ -87,10 +86,9 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
 IntRect EllipsisBox::selectionRect(int tx, int ty) {
   RenderStyle* style = m_renderer->style(m_firstLine);
   const Font& f = style->font();
-  // FIXME: Why is this always LTR?
+  // FIXME: Why is this always LTR? Fix by passing correct text run flags below.
   return enclosingIntRect(f.selectionRectForText(
-      TextRun(m_str.characters(), m_str.length(), false, 0, 0,
-              TextRun::AllowTrailingExpansion, LTR, style->visuallyOrdered()),
+      RenderBlock::constructTextRunAllowTrailingExpansion(m_str, style),
       IntPoint(m_x + tx, m_y + ty + root()->selectionTop()),
       root()->selectionHeight()));
 }
@@ -115,11 +113,9 @@ void EllipsisBox::paintSelection(GraphicsContext* context,
   int y = root()->selectionTop();
   int h = root()->selectionHeight();
   context->clip(IntRect(m_x + tx, y + ty, m_logicalWidth, h));
-  // FIXME: Why is this always LTR?
+  // FIXME: Why is this always LTR? Fix by passing correct text run flags below.
   context->drawHighlightForText(
-      font,
-      TextRun(m_str.characters(), m_str.length(), false, 0, 0,
-              TextRun::AllowTrailingExpansion, LTR, style->visuallyOrdered()),
+      font, RenderBlock::constructTextRunAllowTrailingExpansion(m_str, style),
       IntPoint(m_x + tx, m_y + ty + y), h, c, style->colorSpace());
 }
 
