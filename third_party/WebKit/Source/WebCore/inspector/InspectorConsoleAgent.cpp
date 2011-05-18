@@ -143,11 +143,11 @@ void InspectorConsoleAgent::addMessageToConsole(MessageSource source,
                                                 MessageLevel level,
                                                 const String& message,
                                                 unsigned lineNumber,
-                                                const String& sourceID) {
+                                                const String& sourceId) {
   if (!m_inspectorAgent->enabled())
     return;
   addConsoleMessage(adoptPtr(
-      new ConsoleMessage(source, type, level, message, lineNumber, sourceID)));
+      new ConsoleMessage(source, type, level, message, lineNumber, sourceId)));
 }
 
 void InspectorConsoleAgent::startTiming(const String& title) {
