@@ -98,11 +98,11 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void continueToLocation(ErrorString*, PassRefPtr<InspectorObject> location);
 
   void editScriptSource(ErrorString*,
-                        const String& sourceId,
+                        const String& sourceID,
                         const String& newContent,
                         RefPtr<InspectorArray>* newCallFrames);
   void getScriptSource(ErrorString*,
-                       const String& sourceId,
+                       const String& sourceID,
                        String* scriptSource);
   void schedulePauseOnNextStatement(DebuggerEventType type,
                                     PassRefPtr<InspectorValue> data);
@@ -146,7 +146,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
 
   PassRefPtr<InspectorArray> currentCallFrames();
 
-  virtual void didParseSource(const String& sourceId,
+  virtual void didParseSource(const String& sourceID,
                               const String& url,
                               const String& data,
                               int startLine,

@@ -206,7 +206,7 @@ static bool parseLocation(ErrorString* errorString,
                           String* sourceId,
                           int* lineNumber,
                           int* columnNumber) {
-  if (!location->getString("sourceId", sourceId) ||
+  if (!location->getString("sourceID", sourceId) ||
       !location->getNumber("lineNumber", lineNumber)) {
     // FIXME: replace with input validation.
     *errorString = "sourceId and lineNumber are required.";
@@ -319,7 +319,7 @@ PassRefPtr<InspectorObject> InspectorDebuggerAgent::resolveBreakpoint(
   debugServerBreakpointIdsIterator->second.append(debugServerBreakpointId);
 
   RefPtr<InspectorObject> location = InspectorObject::create();
-  location->setString("sourceId", sourceId);
+  location->setString("sourceID", sourceId);
   location->setNumber("lineNumber", actualLineNumber);
   location->setNumber("columnNumber", actualColumnNumber);
   return location;
@@ -327,18 +327,18 @@ PassRefPtr<InspectorObject> InspectorDebuggerAgent::resolveBreakpoint(
 
 void InspectorDebuggerAgent::editScriptSource(
     ErrorString* error,
-    const String& sourceId,
+    const String& sourceID,
     const String& newContent,
     RefPtr<InspectorArray>* newCallFrames) {
-  if (scriptDebugServer().editScriptSource(sourceId, newContent, error,
+  if (scriptDebugServer().editScriptSource(sourceID, newContent, error,
                                            &m_currentCallStack))
     *newCallFrames = currentCallFrames();
 }
 
 void InspectorDebuggerAgent::getScriptSource(ErrorString*,
-                                             const String& sourceId,
+                                             const String& sourceID,
                                              String* scriptSource) {
-  *scriptSource = m_scripts.get(sourceId).data;
+  *scriptSource = m_scripts.get(sourceID).data;
 }
 
 void InspectorDebuggerAgent::schedulePauseOnNextStatement(
@@ -437,7 +437,7 @@ PassRefPtr<InspectorArray> InspectorDebuggerAgent::currentCallFrames() {
 
 // JavaScriptDebugListener functions
 
-void InspectorDebuggerAgent::didParseSource(const String& sourceId,
+void InspectorDebuggerAgent::didParseSource(const String& sourceID,
                                             const String& url,
                                             const String& data,
                                             int startLine,
@@ -446,10 +446,10 @@ void InspectorDebuggerAgent::didParseSource(const String& sourceId,
                                             int endColumn,
                                             bool isContentScript) {
   // Don't send script content to the front end until it's really needed.
-  m_frontend->scriptParsed(sourceId, url, startLine, startColumn, endLine,
+  m_frontend->scriptParsed(sourceID, url, startLine, startColumn, endLine,
                            endColumn, isContentScript);
 
-  m_scripts.set(sourceId,
+  m_scripts.set(sourceID,
                 Script(url, data, startLine, startColumn, endLine, endColumn));
 
   if (url.isEmpty())
@@ -469,7 +469,7 @@ void InspectorDebuggerAgent::didParseSource(const String& sourceId,
     breakpointObject->getNumber("columnNumber", &breakpoint.columnNumber);
     breakpointObject->getString("condition", &breakpoint.condition);
     RefPtr<InspectorObject> location =
-        resolveBreakpoint(it->first, sourceId, breakpoint);
+        resolveBreakpoint(it->first, sourceID, breakpoint);
     if (location)
       m_frontend->breakpointResolved(it->first, location);
   }
