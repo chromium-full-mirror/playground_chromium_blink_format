@@ -55,10 +55,10 @@ class RenderSVGResourceMasker : public RenderSVGResourceContainer {
   virtual FloatRect resourceBoundingBox(RenderObject*);
 
   SVGUnitTypes::SVGUnitType maskUnits() const {
-    return toUnitType(static_cast<SVGMaskElement*>(node())->maskUnits());
+    return static_cast<SVGMaskElement*>(node())->maskUnits();
   }
   SVGUnitTypes::SVGUnitType maskContentUnits() const {
-    return toUnitType(static_cast<SVGMaskElement*>(node())->maskContentUnits());
+    return static_cast<SVGMaskElement*>(node())->maskContentUnits();
   }
 
   virtual RenderSVGResourceType resourceType() const { return s_resourceType; }

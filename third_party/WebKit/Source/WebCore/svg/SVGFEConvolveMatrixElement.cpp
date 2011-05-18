@@ -66,9 +66,10 @@ DEFINE_ANIMATED_INTEGER(SVGFEConvolveMatrixElement,
                         TargetY,
                         targetY)
 DEFINE_ANIMATED_ENUMERATION(SVGFEConvolveMatrixElement,
-                            SVGNames::operatorAttr,
+                            SVGNames::edgeModeAttr,
                             EdgeMode,
-                            edgeMode)
+                            edgeMode,
+                            EdgeModeType)
 DEFINE_ANIMATED_NUMBER_MULTIPLE_WRAPPERS(SVGFEConvolveMatrixElement,
                                          SVGNames::kernelUnitLengthAttr,
                                          kernelUnitLengthXIdentifier(),
@@ -129,12 +130,10 @@ void SVGFEConvolveMatrixElement::parseMappedAttribute(Attribute* attr) {
       setOrderYBaseValue(y);
     }
   } else if (attr->name() == SVGNames::edgeModeAttr) {
-    if (value == "duplicate")
-      setEdgeModeBaseValue(EDGEMODE_DUPLICATE);
-    else if (value == "wrap")
-      setEdgeModeBaseValue(EDGEMODE_WRAP);
-    else if (value == "none")
-      setEdgeModeBaseValue(EDGEMODE_NONE);
+    EdgeModeType propertyValue =
+        SVGPropertyTraits<EdgeModeType>::fromString(attr->value());
+    if (propertyValue > 0)
+      setEdgeModeBaseValue(propertyValue);
   } else if (attr->name() == SVGNames::kernelMatrixAttr) {
     SVGNumberList newList;
     newList.parse(value);
@@ -168,7 +167,7 @@ bool SVGFEConvolveMatrixElement::setFilterEffectAttribute(
     const QualifiedName& attrName) {
   FEConvolveMatrix* convolveMatrix = static_cast<FEConvolveMatrix*>(effect);
   if (attrName == SVGNames::edgeModeAttr)
-    return convolveMatrix->setEdgeMode(static_cast<EdgeModeType>(edgeMode()));
+    return convolveMatrix->setEdgeMode(edgeMode());
   if (attrName == SVGNames::divisorAttr)
     return convolveMatrix->setDivisor(divisor());
   if (attrName == SVGNames::biasAttr)
@@ -213,6 +212,39 @@ void SVGFEConvolveMatrixElement::svgAttributeChanged(
   if (attrName == SVGNames::inAttr || attrName == SVGNames::orderAttr ||
       attrName == SVGNames::kernelMatrixAttr)
     invalidate();
+}
+
+void SVGFEConvolveMatrixElement::synchronizeProperty(
+    const QualifiedName& attrName) {
+  SVGFilterPrimitiveStandardAttributes::synchronizeProperty(attrName);
+
+  if (attrName == anyQName()) {
+    synchronizeEdgeMode();
+    synchronizeDivisor();
+    synchronizeBias();
+    synchronizeTargetX();
+    synchronizeTargetY();
+    synchronizeKernelUnitLengthX();
+    synchronizeKernelUnitLengthY();
+    synchronizePreserveAlpha();
+    return;
+  }
+
+  if (attrName == SVGNames::edgeModeAttr)
+    synchronizeEdgeMode();
+  else if (attrName == SVGNames::divisorAttr)
+    synchronizeDivisor();
+  else if (attrName == SVGNames::biasAttr)
+    synchronizeBias();
+  else if (attrName == SVGNames::targetXAttr)
+    synchronizeTargetX();
+  else if (attrName == SVGNames::targetYAttr)
+    synchronizeTargetY();
+  else if (attrName == SVGNames::kernelUnitLengthAttr) {
+    synchronizeKernelUnitLengthX();
+    synchronizeKernelUnitLengthY();
+  } else if (attrName == SVGNames::preserveAlphaAttr)
+    synchronizePreserveAlpha();
 }
 
 AttributeToPropertyTypeMap&
@@ -290,8 +322,7 @@ PassRefPtr<FilterEffect> SVGFEConvolveMatrixElement::build(
 
   RefPtr<FilterEffect> effect = FEConvolveMatrix::create(
       filter, IntSize(orderXValue, orderYValue), divisorValue, bias(),
-      IntPoint(targetXValue, targetYValue),
-      static_cast<EdgeModeType>(edgeMode()),
+      IntPoint(targetXValue, targetYValue), edgeMode(),
       FloatPoint(kernelUnitLengthX(), kernelUnitLengthX()), preserveAlpha(),
       kernelMatrix);
   effect->inputEffects().append(input1);

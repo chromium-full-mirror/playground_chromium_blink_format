@@ -30,7 +30,6 @@
 #include "RenderSVGResourceClipper.h"
 #include "SVGNames.h"
 #include "SVGTransformList.h"
-#include "SVGUnitTypes.h"
 
 namespace WebCore {
 
@@ -38,7 +37,8 @@ namespace WebCore {
 DEFINE_ANIMATED_ENUMERATION(SVGClipPathElement,
                             SVGNames::clipPathUnitsAttr,
                             ClipPathUnits,
-                            clipPathUnits)
+                            clipPathUnits,
+                            SVGUnitTypes::SVGUnitType)
 DEFINE_ANIMATED_BOOLEAN(SVGClipPathElement,
                         SVGNames::externalResourcesRequiredAttr,
                         ExternalResourcesRequired,
@@ -59,10 +59,10 @@ PassRefPtr<SVGClipPathElement> SVGClipPathElement::create(
 
 void SVGClipPathElement::parseMappedAttribute(Attribute* attr) {
   if (attr->name() == SVGNames::clipPathUnitsAttr) {
-    if (attr->value() == "userSpaceOnUse")
-      setClipPathUnitsBaseValue(SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE);
-    else if (attr->value() == "objectBoundingBox")
-      setClipPathUnitsBaseValue(SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
+    SVGUnitTypes::SVGUnitType propertyValue =
+        SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(attr->value());
+    if (propertyValue > 0)
+      setClipPathUnitsBaseValue(propertyValue);
   } else {
     if (SVGTests::parseMappedAttribute(attr))
       return;

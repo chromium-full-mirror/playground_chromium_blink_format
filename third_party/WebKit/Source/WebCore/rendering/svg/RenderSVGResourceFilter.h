@@ -81,10 +81,10 @@ class RenderSVGResourceFilter : public RenderSVGResourceContainer {
   PassRefPtr<SVGFilterBuilder> buildPrimitives(Filter*);
 
   SVGUnitTypes::SVGUnitType filterUnits() const {
-    return toUnitType(static_cast<SVGFilterElement*>(node())->filterUnits());
+    return static_cast<SVGFilterElement*>(node())->filterUnits();
   }
   SVGUnitTypes::SVGUnitType primitiveUnits() const {
-    return toUnitType(static_cast<SVGFilterElement*>(node())->primitiveUnits());
+    return static_cast<SVGFilterElement*>(node())->primitiveUnits();
   }
 
   void primitiveAttributeChanged(RenderObject*, const QualifiedName&);

@@ -39,7 +39,6 @@
 #include "SVGSVGElement.h"
 #include "SVGStyledTransformableElement.h"
 #include "SVGTransformable.h"
-#include "SVGUnitTypes.h"
 
 namespace WebCore {
 
@@ -51,11 +50,13 @@ DEFINE_ANIMATED_LENGTH(SVGPatternElement, SVGNames::heightAttr, Height, height)
 DEFINE_ANIMATED_ENUMERATION(SVGPatternElement,
                             SVGNames::patternUnitsAttr,
                             PatternUnits,
-                            patternUnits)
+                            patternUnits,
+                            SVGUnitTypes::SVGUnitType)
 DEFINE_ANIMATED_ENUMERATION(SVGPatternElement,
                             SVGNames::patternContentUnitsAttr,
                             PatternContentUnits,
-                            patternContentUnits)
+                            patternContentUnits,
+                            SVGUnitTypes::SVGUnitType)
 DEFINE_ANIMATED_TRANSFORM_LIST(SVGPatternElement,
                                SVGNames::patternTransformAttr,
                                PatternTransform,
@@ -91,17 +92,15 @@ PassRefPtr<SVGPatternElement> SVGPatternElement::create(
 
 void SVGPatternElement::parseMappedAttribute(Attribute* attr) {
   if (attr->name() == SVGNames::patternUnitsAttr) {
-    if (attr->value() == "userSpaceOnUse")
-      setPatternUnitsBaseValue(SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE);
-    else if (attr->value() == "objectBoundingBox")
-      setPatternUnitsBaseValue(SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
+    SVGUnitTypes::SVGUnitType propertyValue =
+        SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(attr->value());
+    if (propertyValue > 0)
+      setPatternUnitsBaseValue(propertyValue);
   } else if (attr->name() == SVGNames::patternContentUnitsAttr) {
-    if (attr->value() == "userSpaceOnUse")
-      setPatternContentUnitsBaseValue(
-          SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE);
-    else if (attr->value() == "objectBoundingBox")
-      setPatternContentUnitsBaseValue(
-          SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX);
+    SVGUnitTypes::SVGUnitType propertyValue =
+        SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(attr->value());
+    if (propertyValue > 0)
+      setPatternContentUnitsBaseValue(propertyValue);
   } else if (attr->name() == SVGNames::patternTransformAttr) {
     SVGTransformList newList;
     if (!SVGTransformable::parseTransformAttribute(newList, attr->value()))

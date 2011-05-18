@@ -164,8 +164,7 @@ bool SVGTextLayoutEngine::parentDefinesTextLength(RenderObject* parent) const {
         SVGTextContentElement::elementFromRenderer(currentParent);
     if (textContentElement) {
       SVGTextContentElement::SVGLengthAdjustType lengthAdjust =
-          static_cast<SVGTextContentElement::SVGLengthAdjustType>(
-              textContentElement->lengthAdjust());
+          textContentElement->lengthAdjust();
       if (lengthAdjust == SVGTextContentElement::LENGTHADJUST_SPACING &&
           textContentElement->specifiedTextLength().value(textContentElement) >
               0)
@@ -226,8 +225,7 @@ void SVGTextLayoutEngine::beginTextPathLayout(RenderObject* object,
 
   if (SVGTextContentElement* textContentElement =
           SVGTextContentElement::elementFromRenderer(textPath)) {
-    lengthAdjust = static_cast<SVGTextContentElement::SVGLengthAdjustType>(
-        textContentElement->lengthAdjust());
+    lengthAdjust = textContentElement->lengthAdjust();
     desiredTextLength =
         textContentElement->specifiedTextLength().value(textContentElement);
   }

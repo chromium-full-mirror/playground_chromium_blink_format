@@ -66,8 +66,7 @@ class RenderSVGResourceClipper : public RenderSVGResourceContainer {
   bool hitTestClipContent(const FloatRect&, const FloatPoint&);
 
   SVGUnitTypes::SVGUnitType clipPathUnits() const {
-    return toUnitType(
-        static_cast<SVGClipPathElement*>(node())->clipPathUnits());
+    return static_cast<SVGClipPathElement*>(node())->clipPathUnits();
   }
 
   static RenderSVGResourceType s_resourceType;

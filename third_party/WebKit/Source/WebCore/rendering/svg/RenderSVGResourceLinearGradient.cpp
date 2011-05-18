@@ -57,7 +57,8 @@ void RenderSVGResourceLinearGradient::buildGradient(
                                                  endPoint);
 
   gradientData->gradient = Gradient::create(startPoint, endPoint);
-  gradientData->gradient->setSpreadMethod(m_attributes.spreadMethod());
+  gradientData->gradient->setSpreadMethod(
+      platformSpreadMethodFromSVGType(m_attributes.spreadMethod()));
 
   // Add stops
   addStops(gradientData, m_attributes.stops());

@@ -135,8 +135,7 @@ void SVGTextChunkBuilder::addTextChunk(
     desiredTextLength =
         textContentElement->specifiedTextLength().value(textContentElement);
 
-    switch (static_cast<SVGTextContentElement::SVGLengthAdjustType>(
-        textContentElement->lengthAdjust())) {
+    switch (textContentElement->lengthAdjust()) {
       case SVGTextContentElement::LENGTHADJUST_UNKNOWN:
         break;
       case SVGTextContentElement::LENGTHADJUST_SPACING:

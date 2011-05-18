@@ -48,11 +48,13 @@ DEFINE_ANIMATED_NUMBER(SVGFETurbulenceElement, SVGNames::seedAttr, Seed, seed)
 DEFINE_ANIMATED_ENUMERATION(SVGFETurbulenceElement,
                             SVGNames::stitchTilesAttr,
                             StitchTiles,
-                            stitchTiles)
+                            stitchTiles,
+                            SVGStitchOptions)
 DEFINE_ANIMATED_ENUMERATION(SVGFETurbulenceElement,
                             SVGNames::typeAttr,
                             Type,
-                            type)
+                            type,
+                            TurbulenceType)
 
 inline SVGFETurbulenceElement::SVGFETurbulenceElement(
     const QualifiedName& tagName,
@@ -83,15 +85,15 @@ const AtomicString& SVGFETurbulenceElement::baseFrequencyYIdentifier() {
 void SVGFETurbulenceElement::parseMappedAttribute(Attribute* attr) {
   const String& value = attr->value();
   if (attr->name() == SVGNames::typeAttr) {
-    if (value == "fractalNoise")
-      setTypeBaseValue(FETURBULENCE_TYPE_FRACTALNOISE);
-    else if (value == "turbulence")
-      setTypeBaseValue(FETURBULENCE_TYPE_TURBULENCE);
+    TurbulenceType propertyValue =
+        SVGPropertyTraits<TurbulenceType>::fromString(value);
+    if (propertyValue > 0)
+      setTypeBaseValue(propertyValue);
   } else if (attr->name() == SVGNames::stitchTilesAttr) {
-    if (value == "stitch")
-      setStitchTilesBaseValue(SVG_STITCHTYPE_STITCH);
-    else if (value == "noStitch")
-      setStitchTilesBaseValue(SVG_STITCHTYPE_NOSTITCH);
+    SVGStitchOptions propertyValue =
+        SVGPropertyTraits<SVGStitchOptions>::fromString(value);
+    if (propertyValue > 0)
+      setStitchTilesBaseValue(propertyValue);
   } else if (attr->name() == SVGNames::baseFrequencyAttr) {
     float x, y;
     if (parseNumberOptionalNumber(value, x, y)) {
@@ -111,7 +113,7 @@ bool SVGFETurbulenceElement::setFilterEffectAttribute(
     const QualifiedName& attrName) {
   FETurbulence* turbulence = static_cast<FETurbulence*>(effect);
   if (attrName == SVGNames::typeAttr)
-    return turbulence->setType(static_cast<TurbulenceType>(type()));
+    return turbulence->setType(type());
   if (attrName == SVGNames::stitchTilesAttr)
     return turbulence->setStitchTiles(stitchTiles());
   if (attrName == SVGNames::baseFrequencyAttr)
@@ -189,10 +191,9 @@ PassRefPtr<FilterEffect> SVGFETurbulenceElement::build(SVGFilterBuilder*,
                                                        Filter* filter) {
   if (baseFrequencyX() < 0 || baseFrequencyY() < 0)
     return 0;
-
-  return FETurbulence::create(filter, static_cast<TurbulenceType>(type()),
-                              baseFrequencyX(), baseFrequencyY(), numOctaves(),
-                              seed(), stitchTiles() == SVG_STITCHTYPE_STITCH);
+  return FETurbulence::create(filter, type(), baseFrequencyX(),
+                              baseFrequencyY(), numOctaves(), seed(),
+                              stitchTiles() == SVG_STITCHTYPE_STITCH);
 }
 }
 

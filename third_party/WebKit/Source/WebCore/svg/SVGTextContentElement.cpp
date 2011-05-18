@@ -40,7 +40,8 @@ namespace WebCore {
 DEFINE_ANIMATED_ENUMERATION(SVGTextContentElement,
                             SVGNames::lengthAdjustAttr,
                             LengthAdjust,
-                            lengthAdjust)
+                            lengthAdjust,
+                            SVGTextContentElement::SVGLengthAdjustType)
 DEFINE_ANIMATED_BOOLEAN(SVGTextContentElement,
                         SVGNames::externalResourcesRequiredAttr,
                         ExternalResourcesRequired,
@@ -192,10 +193,10 @@ void SVGTextContentElement::selectSubString(unsigned charnum,
 
 void SVGTextContentElement::parseMappedAttribute(Attribute* attr) {
   if (attr->name() == SVGNames::lengthAdjustAttr) {
-    if (attr->value() == "spacing")
-      setLengthAdjustBaseValue(LENGTHADJUST_SPACING);
-    else if (attr->value() == "spacingAndGlyphs")
-      setLengthAdjustBaseValue(LENGTHADJUST_SPACINGANDGLYPHS);
+    SVGLengthAdjustType propertyValue =
+        SVGPropertyTraits<SVGLengthAdjustType>::fromString(attr->value());
+    if (propertyValue > 0)
+      setLengthAdjustBaseValue(propertyValue);
   } else if (attr->name() == SVGNames::textLengthAttr) {
     m_textLength.value = SVGLength(LengthModeOther, attr->value());
     if (m_textLength.value.value(this) < 0)
