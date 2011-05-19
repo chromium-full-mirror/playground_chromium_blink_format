@@ -114,7 +114,19 @@ class PageReservation : private PageBlock {
     ASSERT(isPageAligned(size));
     return PageReservation(
         OSAllocator::reserveUncommitted(size, usage, writable, executable),
-        size, writable, executable);
+        size, writable, executable, false);
+  }
+
+  static PageReservation reserveWithGuardPages(
+      size_t size,
+      OSAllocator::Usage usage = OSAllocator::UnknownUsage,
+      bool writable = true,
+      bool executable = false) {
+    ASSERT(isPageAligned(size));
+    return PageReservation(
+        OSAllocator::reserveUncommitted(size + pageSize() * 2, usage, writable,
+                                        executable, true),
+        size, writable, executable, true);
   }
 
   void deallocate() {
@@ -132,8 +144,12 @@ class PageReservation : private PageBlock {
   }
 
  private:
-  PageReservation(void* base, size_t size, bool writable, bool executable)
-      : PageBlock(base, size),
+  PageReservation(void* base,
+                  size_t size,
+                  bool writable,
+                  bool executable,
+                  bool hasGuardPages)
+      : PageBlock(base, size, hasGuardPages),
         m_committed(0),
         m_writable(writable),
         m_executable(executable) {}

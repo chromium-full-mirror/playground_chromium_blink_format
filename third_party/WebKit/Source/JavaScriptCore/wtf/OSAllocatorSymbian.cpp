@@ -76,7 +76,8 @@ static PageAllocatorSymbian* dataAllocatorInstance() {
 void* OSAllocator::reserveUncommitted(size_t reservationSize,
                                       Usage usage,
                                       bool,
-                                      bool executable) {
+                                      bool executable,
+                                      bool) {
   void* base = 0;
   if (executable)
     base = allocateCodeChunk(reservationSize);
@@ -111,7 +112,8 @@ void OSAllocator::decommit(void* address, size_t bytes) {
 void* OSAllocator::reserveAndCommit(size_t bytes,
                                     Usage usage,
                                     bool writable,
-                                    bool executable) {
+                                    bool executable,
+                                    bool) {
   void* base = reserveUncommitted(bytes, usage, writable, executable);
   commit(base, bytes, writable, executable);
   return base;

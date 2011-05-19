@@ -122,7 +122,7 @@ class PageAllocation : private PageBlock {
   }
 
  private:
-  PageAllocation(void* base, size_t size) : PageBlock(base, size) {}
+  PageAllocation(void* base, size_t size) : PageBlock(base, size, false) {}
 };
 
 }  // namespace WTF

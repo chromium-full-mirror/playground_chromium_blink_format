@@ -50,14 +50,15 @@ class PageAllocationAligned : private PageBlock {
 
  private:
 #if OS(DARWIN)
-  PageAllocationAligned(void* base, size_t size) : PageBlock(base, size) {}
+  PageAllocationAligned(void* base, size_t size)
+      : PageBlock(base, size, false) {}
 #else
   PageAllocationAligned(void* base,
                         size_t size,
                         void* reservationBase,
                         size_t reservationSize)
-      : PageBlock(base, size),
-        m_reservation(reservationBase, reservationSize) {}
+      : PageBlock(base, size, false),
+        m_reservation(reservationBase, reservationSize, false) {}
 
   PageBlock m_reservation;
 #endif

@@ -50,7 +50,8 @@ class OSAllocator {
   static void* reserveUncommitted(size_t,
                                   Usage = UnknownUsage,
                                   bool writable = true,
-                                  bool executable = false);
+                                  bool executable = false,
+                                  bool includesGuardPages = false);
   static void releaseDecommitted(void*, size_t);
 
   // These methods are symmetric; they commit or decommit a region of VM
@@ -70,7 +71,8 @@ class OSAllocator {
   static void* reserveAndCommit(size_t,
                                 Usage = UnknownUsage,
                                 bool writable = true,
-                                bool executable = false);
+                                bool executable = false,
+                                bool includesGuardPages = false);
   static void decommitAndRelease(void* base, size_t size);
 
   // These methods are akin to reserveAndCommit/decommitAndRelease, above -
