@@ -545,6 +545,12 @@ static void endPointsFromAngle(float angleDeg,
     return;
   }
 
+  if (angleDeg == 270) {
+    firstPoint.set(0, 0);
+    secondPoint.set(0, size.height());
+    return;
+  }
+
   float slope = tan(deg2rad(angleDeg));
 
   // We find the endpoint by computing the intersection of the line formed by
