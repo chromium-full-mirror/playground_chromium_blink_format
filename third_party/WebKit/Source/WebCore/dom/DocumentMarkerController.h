@@ -50,10 +50,10 @@ class DocumentMarkerController {
   ~DocumentMarkerController() { detach(); }
 
   void detach();
-  void addMarker(Range*,
-                 DocumentMarker::MarkerType,
-                 String description = String());
-  void addMarker(Node*, const DocumentMarker&);
+  void addMarker(Range*, DocumentMarker::MarkerType);
+  void addMarker(Range*, DocumentMarker::MarkerType, const String& description);
+  void addTextMatchMarker(Range*, bool activeMatch);
+
   void copyMarkers(Node* srcNode,
                    unsigned startOffset,
                    int length,
@@ -108,6 +108,8 @@ class DocumentMarkerController {
 #endif
 
  private:
+  void addMarker(Node*, const DocumentMarker&);
+
   typedef Vector<RenderedDocumentMarker> MarkerList;
   typedef HashMap<RefPtr<Node>, MarkerList*> MarkerMap;
   bool possiblyHasMarkers(DocumentMarker::MarkerTypes);
