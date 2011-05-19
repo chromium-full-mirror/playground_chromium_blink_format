@@ -78,7 +78,6 @@ void fillMessagePortArray(JSC::ExecState* exec,
   if (exec->hadException())
     return;
 
-  portArray.resize(length);
   for (unsigned i = 0; i < length; ++i) {
     JSValue value = object->get(exec, i);
     if (exec->hadException())
@@ -95,7 +94,7 @@ void fillMessagePortArray(JSC::ExecState* exec,
       throwTypeError(exec);
       return;
     }
-    portArray[i] = port.release();
+    portArray.append(port.release());
   }
 }
 
