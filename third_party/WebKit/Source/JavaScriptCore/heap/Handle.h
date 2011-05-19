@@ -54,6 +54,8 @@ template <typename KeyType,
 class WeakGCMap;
 
 class HandleBase {
+  template <typename T>
+  friend class Weak;
   friend class HandleHeap;
   friend struct JSCallbackObjectData;
   template <typename KeyType,
