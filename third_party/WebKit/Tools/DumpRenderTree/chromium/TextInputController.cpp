@@ -187,8 +187,8 @@ void TextInputController::firstRectForCharacterRange(
     CppVariant* result) {
   result->setNull();
 
-  WebFrame* mainFrame = getMainFrame();
-  if (!mainFrame)
+  WebFrame* frame = testShell->webView()->focusedFrame();
+  if (!frame)
     return;
 
   if (arguments.size() < 2 || !arguments[0].isNumber() ||
@@ -196,8 +196,8 @@ void TextInputController::firstRectForCharacterRange(
     return;
 
   WebRect rect;
-  if (!mainFrame->firstRectForCharacterRange(arguments[0].toInt32(),
-                                             arguments[1].toInt32(), rect))
+  if (!frame->firstRectForCharacterRange(arguments[0].toInt32(),
+                                         arguments[1].toInt32(), rect))
     return;
 
   Vector<int> intArray(4);
