@@ -53,6 +53,7 @@ class CanvasLayerChromium : public LayerChromium {
 
   bool m_textureChanged;
   unsigned m_textureId;
+  bool m_hasAlpha;
   bool m_premultipliedAlpha;
 };
 }
