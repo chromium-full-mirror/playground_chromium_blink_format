@@ -245,6 +245,8 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
                                 const QSize& deviceSize,
                                 const QSize& availableSize);
 
+  static void scalePageBy(QWebFrame*, float scale, const QPoint& origin);
+
   static QVariantList nodesFromRect(const QWebElement& document,
                                     int x,
                                     int y,
