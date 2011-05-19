@@ -322,11 +322,15 @@ bool PluginControllerProxy::tryToShortCircuitInvoke(NPObject* npObject,
                                                     uint32_t argumentCount,
                                                     bool& returnValue,
                                                     NPVariant& result) {
-  // Only try to short circuit evaluate for plug-ins that have the quirk
-  // specified.
+// Only try to short circuit evaluate for plug-ins that have the quirk
+// specified.
+#if PLUGIN_ARCHITECTURE(MAC)
   if (!PluginProcess::shared().netscapePluginModule()->pluginQuirks().contains(
           PluginQuirks::CanShortCircuitSomeNPRuntimeCallsDuringInitialization))
     return false;
+#else
+  return false;
+#endif
 
   // And only when we're in initialize.
   if (!inInitialize())
@@ -659,11 +663,15 @@ bool PluginControllerProxy::tryToShortCircuitEvaluate(
     NPObject* npObject,
     const String& scriptString,
     NPVariant* result) {
-  // Only try to short circuit evaluate for plug-ins that have the quirk
-  // specified.
+// Only try to short circuit evaluate for plug-ins that have the quirk
+// specified.
+#if PLUGIN_ARCHITECTURE(MAC)
   if (!PluginProcess::shared().netscapePluginModule()->pluginQuirks().contains(
           PluginQuirks::CanShortCircuitSomeNPRuntimeCallsDuringInitialization))
     return false;
+#else
+  return false;
+#endif
 
   // And only when we're in initialize.
   if (!inInitialize())
