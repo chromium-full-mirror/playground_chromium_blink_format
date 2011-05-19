@@ -259,6 +259,10 @@ class WebChromeClient : public WebCore::ChromeClient {
   virtual void setRootFullScreenLayer(WebCore::GraphicsLayer*);
 #endif
 
+#if PLATFORM(MAC)
+  virtual void makeFirstResponder();
+#endif
+
   virtual void dispatchViewportDataDidChange(
       const WebCore::ViewportArguments&) const;
 

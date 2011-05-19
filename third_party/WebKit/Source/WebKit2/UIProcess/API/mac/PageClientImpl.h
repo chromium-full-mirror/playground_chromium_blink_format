@@ -104,6 +104,8 @@ class PageClientImpl : public PageClient {
       uint64_t pluginComplexTextInputIdentifier,
       bool complexTextInputEnabled);
 
+  virtual void makeFirstResponder();
+
   virtual CGContextRef containingWindowGraphicsContext();
 
   virtual void didChangeScrollbarsForMainFrame() const;

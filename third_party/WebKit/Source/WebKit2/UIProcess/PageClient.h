@@ -124,6 +124,7 @@ class PageClient {
                             bool isLinkDrag) = 0;
   virtual void updateTextInputState(bool updateSecureInputState) = 0;
   virtual void resetTextInputState() = 0;
+  virtual void makeFirstResponder() = 0;
 #endif
 #if PLATFORM(WIN)
   virtual void compositionSelectionChanged(bool) = 0;

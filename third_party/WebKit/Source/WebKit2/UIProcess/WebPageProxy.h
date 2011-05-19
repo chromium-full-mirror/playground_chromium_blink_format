@@ -421,6 +421,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   bool writeSelectionToPasteboard(const String& pasteboardName,
                                   const Vector<String>& pasteboardTypes);
   bool readSelectionFromPasteboard(const String& pasteboardName);
+  void makeFirstResponder();
 #endif
 
   void viewScaleFactorDidChange(double);
