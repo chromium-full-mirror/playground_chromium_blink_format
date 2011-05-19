@@ -617,7 +617,7 @@ void handleMessageVariadic(ArgumentDecoder* argumentDecoder,
 template <typename T, typename C, typename MF>
 void handleMessageDelayed(Connection* connection,
                           ArgumentDecoder* argumentDecoder,
-                          ArgumentEncoder* replyEncoder,
+                          OwnPtr<ArgumentEncoder>& replyEncoder,
                           C* object,
                           MF function) {
   typename T::DecodeType::ValueType arguments;
@@ -625,7 +625,7 @@ void handleMessageDelayed(Connection* connection,
     return;
 
   RefPtr<typename T::DelayedReply> delayedReply = adoptRef(
-      new typename T::DelayedReply(connection, adoptPtr(replyEncoder)));
+      new typename T::DelayedReply(connection, replyEncoder.release()));
   callMemberFunction(arguments, delayedReply.release(), object, function);
 }
 

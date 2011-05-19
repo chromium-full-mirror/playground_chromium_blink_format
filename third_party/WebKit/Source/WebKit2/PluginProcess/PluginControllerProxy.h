@@ -69,11 +69,11 @@ class PluginControllerProxy : PluginController {
   void didReceivePluginControllerProxyMessage(CoreIPC::Connection*,
                                               CoreIPC::MessageID,
                                               CoreIPC::ArgumentDecoder*);
-  CoreIPC::SyncReplyMode didReceiveSyncPluginControllerProxyMessage(
+  void didReceiveSyncPluginControllerProxyMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
       CoreIPC::ArgumentDecoder*,
-      CoreIPC::ArgumentEncoder*);
+      OwnPtr<CoreIPC::ArgumentEncoder>&);
 
 #if PLATFORM(MAC)
   uint32_t remoteLayerClientID() const;

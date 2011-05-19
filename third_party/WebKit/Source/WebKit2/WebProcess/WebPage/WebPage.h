@@ -200,10 +200,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
-  CoreIPC::SyncReplyMode didReceiveSyncMessage(CoreIPC::Connection*,
-                                               CoreIPC::MessageID,
-                                               CoreIPC::ArgumentDecoder*,
-                                               CoreIPC::ArgumentEncoder*);
+  void didReceiveSyncMessage(CoreIPC::Connection*,
+                             CoreIPC::MessageID,
+                             CoreIPC::ArgumentDecoder*,
+                             OwnPtr<CoreIPC::ArgumentEncoder>&);
 
   // -- InjectedBundle methods
   void initializeInjectedBundleContextMenuClient(
@@ -558,11 +558,10 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void didReceiveWebPageMessage(CoreIPC::Connection*,
                                 CoreIPC::MessageID,
                                 CoreIPC::ArgumentDecoder*);
-  CoreIPC::SyncReplyMode didReceiveSyncWebPageMessage(
-      CoreIPC::Connection*,
-      CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*,
-      CoreIPC::ArgumentEncoder*);
+  void didReceiveSyncWebPageMessage(CoreIPC::Connection*,
+                                    CoreIPC::MessageID,
+                                    CoreIPC::ArgumentDecoder*,
+                                    OwnPtr<CoreIPC::ArgumentEncoder>&);
 
 #if !PLATFORM(MAC)
   static const char* interpretKeyEvent(const WebCore::KeyboardEvent*);

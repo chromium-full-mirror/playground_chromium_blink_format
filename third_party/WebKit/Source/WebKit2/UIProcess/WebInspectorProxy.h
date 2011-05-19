@@ -105,11 +105,11 @@ class WebInspectorProxy : public APIObject
   void didReceiveWebInspectorProxyMessage(CoreIPC::Connection*,
                                           CoreIPC::MessageID,
                                           CoreIPC::ArgumentDecoder*);
-  CoreIPC::SyncReplyMode didReceiveSyncWebInspectorProxyMessage(
+  void didReceiveSyncWebInspectorProxyMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
       CoreIPC::ArgumentDecoder*,
-      CoreIPC::ArgumentEncoder*);
+      OwnPtr<CoreIPC::ArgumentEncoder>&);
 #endif
 
   static bool isInspectorPage(WebPageProxy*);

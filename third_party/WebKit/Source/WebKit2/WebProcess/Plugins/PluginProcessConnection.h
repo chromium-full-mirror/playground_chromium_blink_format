@@ -74,11 +74,10 @@ class PluginProcessConnection : public RefCounted<PluginProcessConnection>,
   virtual void didReceiveMessage(CoreIPC::Connection*,
                                  CoreIPC::MessageID,
                                  CoreIPC::ArgumentDecoder*);
-  virtual CoreIPC::SyncReplyMode didReceiveSyncMessage(
-      CoreIPC::Connection*,
-      CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*,
-      CoreIPC::ArgumentEncoder*);
+  virtual void didReceiveSyncMessage(CoreIPC::Connection*,
+                                     CoreIPC::MessageID,
+                                     CoreIPC::ArgumentDecoder*,
+                                     OwnPtr<CoreIPC::ArgumentEncoder>&);
   virtual void didClose(CoreIPC::Connection*);
   virtual void didReceiveInvalidMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID);

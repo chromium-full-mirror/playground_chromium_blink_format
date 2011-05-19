@@ -2113,12 +2113,11 @@ void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
   didReceiveWebPageMessage(connection, messageID, arguments);
 }
 
-CoreIPC::SyncReplyMode WebPage::didReceiveSyncMessage(
-    CoreIPC::Connection* connection,
-    CoreIPC::MessageID messageID,
-    CoreIPC::ArgumentDecoder* arguments,
-    CoreIPC::ArgumentEncoder* reply) {
-  return didReceiveSyncWebPageMessage(connection, messageID, arguments, reply);
+void WebPage::didReceiveSyncMessage(CoreIPC::Connection* connection,
+                                    CoreIPC::MessageID messageID,
+                                    CoreIPC::ArgumentDecoder* arguments,
+                                    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
+  didReceiveSyncWebPageMessage(connection, messageID, arguments, reply);
 }
 
 InjectedBundleBackForwardList* WebPage::backForwardList() {

@@ -282,13 +282,12 @@ void WebIconDatabase::didReceiveMessage(CoreIPC::Connection* connection,
   didReceiveWebIconDatabaseMessage(connection, messageID, decoder);
 }
 
-CoreIPC::SyncReplyMode WebIconDatabase::didReceiveSyncMessage(
+void WebIconDatabase::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
     CoreIPC::ArgumentDecoder* decoder,
-    CoreIPC::ArgumentEncoder* reply) {
-  return didReceiveSyncWebIconDatabaseMessage(connection, messageID, decoder,
-                                              reply);
+    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
+  didReceiveSyncWebIconDatabaseMessage(connection, messageID, decoder, reply);
 }
 
 }  // namespace WebKit

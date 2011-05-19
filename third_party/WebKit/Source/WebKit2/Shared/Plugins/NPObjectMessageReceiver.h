@@ -50,11 +50,11 @@ class NPObjectMessageReceiver {
                                                     NPObject*);
   ~NPObjectMessageReceiver();
 
-  CoreIPC::SyncReplyMode didReceiveSyncNPObjectMessageReceiverMessage(
+  void didReceiveSyncNPObjectMessageReceiverMessage(
       CoreIPC::Connection*,
       CoreIPC::MessageID,
       CoreIPC::ArgumentDecoder*,
-      CoreIPC::ArgumentEncoder*);
+      OwnPtr<CoreIPC::ArgumentEncoder>&);
 
   Plugin* plugin() const { return m_plugin; }
   NPObject* npObject() const { return m_npObject; }

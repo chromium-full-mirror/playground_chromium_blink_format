@@ -59,13 +59,13 @@ void WebFullScreenManagerProxy::didReceiveMessage(
   didReceiveWebFullScreenManagerProxyMessage(connection, messageID, arguments);
 }
 
-CoreIPC::SyncReplyMode WebFullScreenManagerProxy::didReceiveSyncMessage(
+void WebFullScreenManagerProxy::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
     CoreIPC::ArgumentDecoder* arguments,
-    CoreIPC::ArgumentEncoder* reply) {
-  return didReceiveSyncWebFullScreenManagerProxyMessage(connection, messageID,
-                                                        arguments, reply);
+    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
+  didReceiveSyncWebFullScreenManagerProxyMessage(connection, messageID,
+                                                 arguments, reply);
 }
 
 void WebFullScreenManagerProxy::willEnterFullScreen() {

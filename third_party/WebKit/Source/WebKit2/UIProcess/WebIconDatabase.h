@@ -95,10 +95,10 @@ class WebIconDatabase : public APIObject, public WebCore::IconDatabaseClient {
   void didReceiveMessage(CoreIPC::Connection*,
                          CoreIPC::MessageID,
                          CoreIPC::ArgumentDecoder*);
-  CoreIPC::SyncReplyMode didReceiveSyncMessage(CoreIPC::Connection*,
-                                               CoreIPC::MessageID,
-                                               CoreIPC::ArgumentDecoder*,
-                                               CoreIPC::ArgumentEncoder*);
+  void didReceiveSyncMessage(CoreIPC::Connection*,
+                             CoreIPC::MessageID,
+                             CoreIPC::ArgumentDecoder*,
+                             OwnPtr<CoreIPC::ArgumentEncoder>&);
 
  private:
   WebIconDatabase(WebContext*);
@@ -108,11 +108,10 @@ class WebIconDatabase : public APIObject, public WebCore::IconDatabaseClient {
   void didReceiveWebIconDatabaseMessage(CoreIPC::Connection*,
                                         CoreIPC::MessageID,
                                         CoreIPC::ArgumentDecoder*);
-  CoreIPC::SyncReplyMode didReceiveSyncWebIconDatabaseMessage(
-      CoreIPC::Connection*,
-      CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*,
-      CoreIPC::ArgumentEncoder*);
+  void didReceiveSyncWebIconDatabaseMessage(CoreIPC::Connection*,
+                                            CoreIPC::MessageID,
+                                            CoreIPC::ArgumentDecoder*,
+                                            OwnPtr<CoreIPC::ArgumentEncoder>&);
 
   WebContext* m_webContext;
 

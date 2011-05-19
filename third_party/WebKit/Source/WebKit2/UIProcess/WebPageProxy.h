@@ -509,7 +509,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void didReceiveSyncMessage(CoreIPC::Connection*,
                              CoreIPC::MessageID,
                              CoreIPC::ArgumentDecoder*,
-                             CoreIPC::ArgumentEncoder*);
+                             OwnPtr<CoreIPC::ArgumentEncoder>&);
 
   void processDidBecomeUnresponsive();
   void processDidBecomeResponsive();
@@ -640,11 +640,10 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void didReceiveWebPageProxyMessage(CoreIPC::Connection*,
                                      CoreIPC::MessageID,
                                      CoreIPC::ArgumentDecoder*);
-  CoreIPC::SyncReplyMode didReceiveSyncWebPageProxyMessage(
-      CoreIPC::Connection*,
-      CoreIPC::MessageID,
-      CoreIPC::ArgumentDecoder*,
-      CoreIPC::ArgumentEncoder*);
+  void didReceiveSyncWebPageProxyMessage(CoreIPC::Connection*,
+                                         CoreIPC::MessageID,
+                                         CoreIPC::ArgumentDecoder*,
+                                         OwnPtr<CoreIPC::ArgumentEncoder>&);
 
   void didCreateMainFrame(uint64_t frameID);
   void didCreateSubframe(uint64_t frameID, uint64_t parentFrameID);

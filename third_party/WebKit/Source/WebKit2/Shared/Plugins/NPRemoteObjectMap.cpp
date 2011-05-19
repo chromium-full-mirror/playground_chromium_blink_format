@@ -226,17 +226,17 @@ void NPRemoteObjectMap::pluginDestroyed(Plugin* plugin) {
   }
 }
 
-CoreIPC::SyncReplyMode NPRemoteObjectMap::didReceiveSyncMessage(
+void NPRemoteObjectMap::didReceiveSyncMessage(
     CoreIPC::Connection* connection,
     CoreIPC::MessageID messageID,
     CoreIPC::ArgumentDecoder* arguments,
-    CoreIPC::ArgumentEncoder* reply) {
+    OwnPtr<CoreIPC::ArgumentEncoder>& reply) {
   NPObjectMessageReceiver* messageReceiver =
       m_registeredNPObjects.get(arguments->destinationID());
   if (!messageReceiver)
-    return CoreIPC::AutomaticReply;
+    return;
 
-  return messageReceiver->didReceiveSyncNPObjectMessageReceiverMessage(
+  messageReceiver->didReceiveSyncNPObjectMessageReceiverMessage(
       connection, messageID, arguments, reply);
 }
 
