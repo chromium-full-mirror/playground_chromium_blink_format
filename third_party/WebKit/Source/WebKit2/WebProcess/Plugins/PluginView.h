@@ -56,7 +56,7 @@ class PluginView : public WebCore::PluginViewBase,
                                        PassRefPtr<Plugin>,
                                        const Plugin::Parameters&);
 
-  WebCore::Frame* frame();
+  WebCore::Frame* frame() const;
 
   bool isBeingDestroyed() const { return m_isBeingDestroyed; }
 
