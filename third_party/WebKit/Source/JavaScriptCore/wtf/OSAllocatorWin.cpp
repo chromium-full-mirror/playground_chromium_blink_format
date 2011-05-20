@@ -39,7 +39,8 @@ static inline DWORD protection(bool writable, bool executable) {
 void* OSAllocator::reserveUncommitted(size_t bytes,
                                       Usage,
                                       bool writable,
-                                      bool executable) {
+                                      bool executable,
+                                      bool) {
   void* result =
       VirtualAlloc(0, bytes, MEM_RESERVE, protection(writable, executable));
   if (!result)
@@ -50,7 +51,8 @@ void* OSAllocator::reserveUncommitted(size_t bytes,
 void* OSAllocator::reserveAndCommit(size_t bytes,
                                     Usage,
                                     bool writable,
-                                    bool executable) {
+                                    bool executable,
+                                    bool) {
   void* result = VirtualAlloc(0, bytes, MEM_RESERVE | MEM_COMMIT,
                               protection(writable, executable));
   if (!result)
