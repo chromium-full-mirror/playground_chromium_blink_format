@@ -41,6 +41,11 @@ class JSZombie : public JSCell {
     ASSERT(inherits(&s_info));
   }
 
+  ~JSZombie() {
+    /* Zombie cells should never been reused. */
+    ASSERT_NOT_REACHED();
+  }
+
   virtual bool isZombie() const { return true; }
 
   virtual bool isGetterSetter() const {
