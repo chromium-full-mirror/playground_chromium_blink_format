@@ -44,7 +44,7 @@
 
 namespace WebCore {
 
-class Node;
+class ContainerNode;
 class CachedScript;
 class CachedResourceLoader;
 class DocumentFragment;
@@ -52,6 +52,7 @@ class Document;
 class Element;
 class FrameView;
 class PendingCallbacks;
+class Text;
 
 #if !USE(QXMLSTREAM)
 class XMLParserContext : public RefCounted<XMLParserContext> {
@@ -184,7 +185,7 @@ class XMLDocumentParser : public ScriptableDocumentParser,
  private:
   void initializeParserContext(const char* chunk = 0);
 
-  void pushCurrentNode(Node*);
+  void pushCurrentNode(ContainerNode*);
   void popCurrentNode();
   void clearCurrentNodeStack();
 
@@ -211,8 +212,10 @@ class XMLDocumentParser : public ScriptableDocumentParser,
   OwnPtr<PendingCallbacks> m_pendingCallbacks;
   Vector<xmlChar> m_bufferedText;
 #endif
-  Node* m_currentNode;
-  Vector<Node*> m_currentNodeStack;
+  ContainerNode* m_currentNode;
+  Vector<ContainerNode*> m_currentNodeStack;
+
+  RefPtr<Text> m_leafTextNode;
 
   bool m_sawError;
   bool m_sawCSS;
