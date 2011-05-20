@@ -142,8 +142,10 @@ void dispatchFunctionsFromMainThread() {
     }
 
     invocation.function(invocation.context);
-    if (invocation.syncFlag)
+    if (invocation.syncFlag) {
+      MutexLocker locker(mainThreadFunctionQueueMutex());
       invocation.syncFlag->signal();
+    }
 
     // If we are running accumulated functions for too long so UI may become
     // unresponsive, we need to
