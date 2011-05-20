@@ -237,6 +237,10 @@ void InspectorProfilerAgent::getProfile(
       *profileObject = createProfileHeader(*it->second);
       (*profileObject)
           ->setObject("head", it->second->buildInspectorObjectForHead());
+      if (it->second->bottomUpHead())
+        (*profileObject)
+            ->setObject("bottomUpHead",
+                        it->second->buildInspectorObjectForBottomUpHead());
     }
   } else if (type == HeapProfileType) {
     HeapSnapshotsMap::iterator it = m_snapshots.find(uid);
