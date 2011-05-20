@@ -49,11 +49,12 @@ class QuotaTracker {
       const String& databaseName,
       unsigned long long* databaseSize,
       unsigned long long* spaceAvailable);
-  void updateDatabaseSizeAndSpaceAvailableToOrigin(
-      const String& originIdentifier,
-      const String& databaseName,
-      unsigned long long databaseSize,
-      unsigned long long spaceAvailable);
+  void updateDatabaseSize(const String& originIdentifier,
+                          const String& databaseName,
+                          unsigned long long databaseSize);
+  void updateSpaceAvailableToOrigin(const String& originIdentifier,
+                                    unsigned long long spaceAvailable);
+  void resetSpaceAvailableToOrigin(const String& originIdentifier);
 
  private:
   QuotaTracker() {}

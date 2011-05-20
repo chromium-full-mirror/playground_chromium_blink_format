@@ -154,6 +154,12 @@ class WebKitClient {
     return 0;
   }
 
+  // Returns the space available for the given origin
+  virtual long long databaseGetSpaceAvailableForOrigin(
+      const WebKit::WebString& originIdentifier) {
+    return 0;
+  }
+
   // Indexed Database ----------------------------------------------------
 
   virtual WebIDBFactory* idbFactory() { return 0; }
