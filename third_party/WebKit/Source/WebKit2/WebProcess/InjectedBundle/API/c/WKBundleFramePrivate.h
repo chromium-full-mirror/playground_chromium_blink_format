@@ -49,7 +49,12 @@ WK_EXPORT unsigned WKBundleFrameGetNumberOfActiveAnimations(
     WKBundleFrameRef frame);
 WK_EXPORT bool WKBundleFramePauseAnimationOnElementWithId(
     WKBundleFrameRef frame,
-    WKStringRef name,
+    WKStringRef animationName,
+    WKStringRef elementID,
+    double time);
+WK_EXPORT bool WKBundleFramePauseTransitionOnElementWithId(
+    WKBundleFrameRef frame,
+    WKStringRef propertyName,
     WKStringRef elementID,
     double time);
 WK_EXPORT void WKBundleFrameSuspendAnimations(WKBundleFrameRef frame);
