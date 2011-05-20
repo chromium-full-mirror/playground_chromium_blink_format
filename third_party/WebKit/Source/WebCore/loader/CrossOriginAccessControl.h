@@ -27,6 +27,7 @@
 #ifndef CrossOriginAccessControl_h
 #define CrossOriginAccessControl_h
 
+#include "ResourceRequest.h"
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -41,6 +42,13 @@ bool isOnAccessControlSimpleRequestMethodWhitelist(const String&);
 bool isOnAccessControlSimpleRequestHeaderWhitelist(const String& name,
                                                    const String& value);
 bool isOnAccessControlResponseHeaderWhitelist(const String&);
+
+void updateRequestForAccessControl(ResourceRequest&,
+                                   SecurityOrigin*,
+                                   bool allowCredentials);
+ResourceRequest createAccessControlPreflightRequest(const ResourceRequest&,
+                                                    SecurityOrigin*,
+                                                    bool allowCredentials);
 
 bool passesAccessControlCheck(const ResourceResponse&,
                               bool includeCredentials,
