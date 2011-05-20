@@ -288,6 +288,7 @@ void WebProcessProxy::didReceiveSyncMessage(
       messageID.is<CoreIPC::MessageClassDownloadProxy>() ||
       messageID.is<CoreIPC::MessageClassWebIconDatabase>()) {
     m_context->didReceiveSyncMessage(connection, messageID, arguments, reply);
+    return;
   }
 
   uint64_t pageID = arguments->destinationID();
