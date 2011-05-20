@@ -33,6 +33,9 @@ class SVGPathTraversalStateBuilder : public SVGPathConsumer {
   SVGPathTraversalStateBuilder();
 
   unsigned long pathSegmentIndex();
+  float totalLength();
+  FloatPoint currentPoint();
+
   void setCurrentTraversalState(PathTraversalState* traversalState) {
     m_traversalState = traversalState;
   }
