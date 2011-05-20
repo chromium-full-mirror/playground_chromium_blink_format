@@ -623,7 +623,9 @@ StyleDifference RenderStyle::diff(
       rareInheritedData->textEmphasisColor !=
           other->rareInheritedData->textEmphasisColor ||
       rareInheritedData->textEmphasisFill !=
-          other->rareInheritedData->textEmphasisFill)
+          other->rareInheritedData->textEmphasisFill ||
+      rareInheritedData->m_imageRendering !=
+          other->rareInheritedData->m_imageRendering)
     return StyleDifferenceRepaint;
 
 #if USE(ACCELERATED_COMPOSITING)

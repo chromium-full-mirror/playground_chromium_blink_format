@@ -46,9 +46,6 @@ enum ETextAnchor { TA_START, TA_MIDDLE, TA_END };
 enum EColorInterpolation { CI_AUTO, CI_SRGB, CI_LINEARRGB };
 
 enum EColorRendering { CR_AUTO, CR_OPTIMIZESPEED, CR_OPTIMIZEQUALITY };
-
-enum EImageRendering { IR_AUTO, IR_OPTIMIZESPEED, IR_OPTIMIZEQUALITY };
-
 enum EShapeRendering {
   SR_AUTO,
   SR_OPTIMIZESPEED,

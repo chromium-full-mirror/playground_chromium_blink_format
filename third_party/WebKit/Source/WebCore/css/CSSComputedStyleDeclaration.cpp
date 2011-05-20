@@ -77,15 +77,16 @@ static const int computedProperties[] = {
     CSSPropertyDisplay, CSSPropertyEmptyCells, CSSPropertyFloat,
     CSSPropertyFontFamily, CSSPropertyFontSize, CSSPropertyFontStyle,
     CSSPropertyFontVariant, CSSPropertyFontWeight, CSSPropertyHeight,
-    CSSPropertyLeft, CSSPropertyLetterSpacing, CSSPropertyLineHeight,
-    CSSPropertyListStyleImage, CSSPropertyListStylePosition,
-    CSSPropertyListStyleType, CSSPropertyMarginBottom, CSSPropertyMarginLeft,
-    CSSPropertyMarginRight, CSSPropertyMarginTop, CSSPropertyMaxHeight,
-    CSSPropertyMaxWidth, CSSPropertyMinHeight, CSSPropertyMinWidth,
-    CSSPropertyOpacity, CSSPropertyOrphans, CSSPropertyOutlineColor,
-    CSSPropertyOutlineStyle, CSSPropertyOutlineWidth, CSSPropertyOverflowX,
-    CSSPropertyOverflowY, CSSPropertyPaddingBottom, CSSPropertyPaddingLeft,
-    CSSPropertyPaddingRight, CSSPropertyPaddingTop, CSSPropertyPageBreakAfter,
+    CSSPropertyImageRendering, CSSPropertyLeft, CSSPropertyLetterSpacing,
+    CSSPropertyLineHeight, CSSPropertyListStyleImage,
+    CSSPropertyListStylePosition, CSSPropertyListStyleType,
+    CSSPropertyMarginBottom, CSSPropertyMarginLeft, CSSPropertyMarginRight,
+    CSSPropertyMarginTop, CSSPropertyMaxHeight, CSSPropertyMaxWidth,
+    CSSPropertyMinHeight, CSSPropertyMinWidth, CSSPropertyOpacity,
+    CSSPropertyOrphans, CSSPropertyOutlineColor, CSSPropertyOutlineStyle,
+    CSSPropertyOutlineWidth, CSSPropertyOverflowX, CSSPropertyOverflowY,
+    CSSPropertyPaddingBottom, CSSPropertyPaddingLeft, CSSPropertyPaddingRight,
+    CSSPropertyPaddingTop, CSSPropertyPageBreakAfter,
     CSSPropertyPageBreakBefore, CSSPropertyPageBreakInside,
     CSSPropertyPointerEvents, CSSPropertyPosition, CSSPropertyResize,
     CSSPropertyRight, CSSPropertySpeak, CSSPropertyTableLayout,
@@ -154,9 +155,9 @@ static const int computedProperties[] = {
     CSSPropertyLightingColor, CSSPropertyStopColor, CSSPropertyStopOpacity,
     CSSPropertyColorInterpolation, CSSPropertyColorInterpolationFilters,
     CSSPropertyColorRendering, CSSPropertyFill, CSSPropertyFillOpacity,
-    CSSPropertyFillRule, CSSPropertyImageRendering, CSSPropertyMarkerEnd,
-    CSSPropertyMarkerMid, CSSPropertyMarkerStart, CSSPropertyShapeRendering,
-    CSSPropertyStroke, CSSPropertyStrokeDasharray, CSSPropertyStrokeDashoffset,
+    CSSPropertyFillRule, CSSPropertyMarkerEnd, CSSPropertyMarkerMid,
+    CSSPropertyMarkerStart, CSSPropertyShapeRendering, CSSPropertyStroke,
+    CSSPropertyStrokeDasharray, CSSPropertyStrokeDashoffset,
     CSSPropertyStrokeLinecap, CSSPropertyStrokeLinejoin,
     CSSPropertyStrokeMiterlimit, CSSPropertyStrokeOpacity,
     CSSPropertyStrokeWidth, CSSPropertyAlignmentBaseline,
@@ -1258,6 +1259,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       if (style->borderFit() == BorderFitBorder)
         return primitiveValueCache->createIdentifierValue(CSSValueBorder);
       return primitiveValueCache->createIdentifierValue(CSSValueLines);
+    case CSSPropertyImageRendering:
+      return CSSPrimitiveValue::create(style->imageRendering());
     case CSSPropertyLeft:
       return getPositionOffsetValue(style.get(), CSSPropertyLeft,
                                     primitiveValueCache);
@@ -1990,7 +1993,6 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyFill:
     case CSSPropertyFillOpacity:
     case CSSPropertyFillRule:
-    case CSSPropertyImageRendering:
     case CSSPropertyMarker:
     case CSSPropertyMarkerEnd:
     case CSSPropertyMarkerMid:
