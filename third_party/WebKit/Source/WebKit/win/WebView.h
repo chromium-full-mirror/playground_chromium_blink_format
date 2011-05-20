@@ -1111,6 +1111,7 @@ class WebView : public IWebView,
   virtual void fullScreenClientDidEnterFullScreen();
   virtual void fullScreenClientWillExitFullScreen();
   virtual void fullScreenClientDidExitFullScreen();
+  virtual void fullScreenClientForceRepaint();
 #endif
 
   ULONG m_refCount;
