@@ -110,6 +110,8 @@ class DECLSPEC_UUID("{A3676398-4485-4a9d-87DC-CB5A40E6351D}") WebFrame
   virtual HRESULT STDMETHODCALLTYPE DOMDocument(
       /* [retval][out] */ IDOMDocument** document);
 
+  virtual HRESULT STDMETHODCALLTYPE DOMWindow(/* [retval][out] */ IDOMWindow**);
+
   virtual HRESULT STDMETHODCALLTYPE frameElement(
       /* [retval][out] */ IDOMHTMLElement** frameElement);
 
