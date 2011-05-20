@@ -69,7 +69,7 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
                     public WebKit::WebFrameClient,
                     public NavigationHost {
  public:
-  WebViewHost(TestShell* shell);
+  WebViewHost(TestShell*);
   ~WebViewHost();
   void setWebWidget(WebKit::WebWidget*);
   WebKit::WebView* webView() const;
@@ -328,7 +328,7 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   void setAddressBarURL(const WebKit::WebURL&);
 
   // In the Mac code, this is called to trigger the end of a test after the
-  // page has finished loading.  From here, we can generate the dump for the
+  // page has finished loading. From here, we can generate the dump for the
   // test.
   void locationChangeDone(WebKit::WebFrame*);
 
@@ -351,8 +351,8 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   // don't actually want to open the mail program.
   bool m_policyDelegateEnabled;
 
-  // Toggles the behavior of the policy delegate.  If true, then navigations
-  // will be allowed.  Otherwise, they will be ignored (dropped).
+  // Toggles the behavior of the policy delegate. If true, then navigations
+  // will be allowed. Otherwise, they will be ignored (dropped).
   bool m_policyDelegateIsPermissive;
 
   // If true, the policy delegate will signal layout test completion.
@@ -368,7 +368,7 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   // This is non-0 IFF a load is in progress.
   WebKit::WebFrame* m_topLoadingFrame;
 
-  // For tracking session history.  See RenderView.
+  // For tracking session history. See RenderView.
   int m_pageId;
   int m_lastPageIdUpdated;
 

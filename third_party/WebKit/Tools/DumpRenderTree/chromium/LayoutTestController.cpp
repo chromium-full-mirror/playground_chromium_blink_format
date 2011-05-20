@@ -76,7 +76,7 @@ LayoutTestController::LayoutTestController(TestShell* shell)
       m_showDebugLayerTree(false),
       m_workQueue(this) {
   // Initialize the map that associates methods of this class with the names
-  // they will use when called by JavaScript.  The actual binding of those
+  // they will use when called by JavaScript. The actual binding of those
   // names to their methods will be done by calling bindToJavaScript() (defined
   // by CppBoundClass, the parent to LayoutTestController).
   bindMethod("addFileToPasteboardOnDrag",
@@ -337,9 +337,8 @@ void LayoutTestController::WorkQueue::processWork() {
 
 void LayoutTestController::WorkQueue::reset() {
   m_frozen = false;
-  while (!m_queue.isEmpty()) {
+  while (!m_queue.isEmpty())
     delete m_queue.takeFirst();
-  }
 }
 
 void LayoutTestController::WorkQueue::addWork(WorkItem* work) {
@@ -1025,7 +1024,7 @@ void LayoutTestController::pathToLocalResource(const CppArgumentList& arguments,
   }
 #endif
 
-  // Some layout tests use file://// which we resolve as a UNC path.  Normalize
+  // Some layout tests use file://// which we resolve as a UNC path. Normalize
   // them to just file:///.
   string lowerUrl = url;
   transform(lowerUrl.begin(), lowerUrl.end(), lowerUrl.begin(), ::tolower);

@@ -94,8 +94,8 @@ void TestNavigationController::reload() {
   // Base the navigation on where we are now...
   int currentIndex = currentEntryIndex();
 
-  // If we are no where, then we can't reload.  TODO(darin): We should add a
-  // CanReload method.
+  // If we are no where, then we can't reload.
+  // FIXME: We should add a CanReload method.
   if (currentIndex == -1)
     return;
 
@@ -125,7 +125,7 @@ void TestNavigationController::goToIndex(int index) {
 
 void TestNavigationController::loadEntry(TestNavigationEntry* entry) {
   // When navigating to a new page, we don't know for sure if we will actually
-  // end up leaving the current page.  The new page load could for example
+  // end up leaving the current page. The new page load could for example
   // result in a download or a 'no content' response (e.g., a mailto: URL).
   discardPendingEntry();
   m_pendingEntry = entry;
@@ -173,7 +173,7 @@ void TestNavigationController::didNavigateToEntry(TestNavigationEntry* entry) {
 
   // Otherwise, we just need to update an existing entry with matching PageID.
   // If the existing entry corresponds to the entry which is pending, then we
-  // must update the current entry index accordingly.  When navigating to the
+  // must update the current entry index accordingly. When navigating to the
   // same URL, a new PageID is not created.
 
   int existingEntryIndex = entryIndexWithPageID(entry->pageID());

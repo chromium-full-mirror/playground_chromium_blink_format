@@ -93,7 +93,7 @@ class CppBoundClass {
   CppVariant* getAsCppVariant();
 
   // Given a WebFrame, BindToJavascript builds the NPObject that will represent
-  // the class and binds it to the frame's window under the given name.  This
+  // the class and binds it to the frame's window under the given name. This
   // should generally be called from the WebView delegate's
   // WindowObjectCleared(). A class so bound will be accessible to JavaScript
   // as window.<classname>. The owner of the CppBoundObject is responsible for
@@ -101,7 +101,7 @@ class CppBoundClass {
   // afterwards.
   void bindToJavascript(WebKit::WebFrame*, const WebKit::WebString& classname);
 
-  // Used by a test.  Returns true if a method with name |name| exists,
+  // Used by a test. Returns true if a method with the specified name exists,
   // regardless of whether a fallback is registered.
   bool isMethodRegistered(const std::string&) const;
 
@@ -151,7 +151,8 @@ class CppBoundClass {
   void bindCallback(const std::string&, Callback*);
 
   // A wrapper for bindCallback, to simplify the common case of binding a
-  // method on the current object.  Though not verified here, |method|
+  // method on the current object. Though not verified here, the method
+  // parameter
   // must be a method of this CppBoundClass subclass.
   template <class T>
   void bindMethod(const std::string& name,
@@ -165,7 +166,8 @@ class CppBoundClass {
   void bindGetterCallback(const std::string&, PassOwnPtr<GetterCallback>);
 
   // A wrapper for BindGetterCallback, to simplify the common case of binding a
-  // property on the current object.  Though not verified here, |method|
+  // property on the current object. Though not verified here, the method
+  // parameter
   // must be a method of this CppBoundClass subclass.
   template <class T>
   void bindProperty(const std::string& name, void (T::*method)(CppVariant*)) {
@@ -196,7 +198,7 @@ class CppBoundClass {
   }
 
   // A wrapper for BindFallbackCallback, to simplify the common case of
-  // binding a method on the current object.  Though not verified here,
+  // binding a method on the current object. Though not verified here,
   // |method| must be a method of this CppBoundClass subclass.
   // Passing 0 for |method| clears out any existing binding.
   template <class T>
@@ -235,7 +237,7 @@ class CppBoundClass {
   bool getProperty(NPIdentifier, NPVariant* result) const;
   bool setProperty(NPIdentifier, const NPVariant*);
 
-  // A lazily-initialized CppVariant representing this class.  We retain 1
+  // A lazily-initialized CppVariant representing this class. We retain 1
   // reference to this object, and it is released on deletion.
   CppVariant m_selfVariant;
 

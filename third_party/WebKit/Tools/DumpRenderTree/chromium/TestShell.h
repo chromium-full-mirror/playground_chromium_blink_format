@@ -109,7 +109,7 @@ class TestShell {
   void waitTestFinished();
 
   // Operations to the main window.
-  void loadURL(const WebKit::WebURL& url);
+  void loadURL(const WebKit::WebURL&);
   void reload();
   void goToOffset(int offset);
   int navigationEntryCount() const;
@@ -162,7 +162,7 @@ class TestShell {
     m_acceleratedDrawingEnabled = enabled;
   }
 #if defined(OS_WIN)
-  // Access to the finished event.  Used by the static WatchDog thread.
+  // Access to the finished event. Used by the static WatchDog thread.
   HANDLE finishedEvent() { return m_finishedEvent; }
 #endif
 

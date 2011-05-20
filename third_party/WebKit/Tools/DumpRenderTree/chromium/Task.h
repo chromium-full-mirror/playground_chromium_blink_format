@@ -61,7 +61,7 @@ class TaskList {
   TaskList() {}
   ~TaskList() { revokeAll(); }
   void registerTask(WebTask* task) { m_tasks.append(task); }
-  void unregisterTask(WebTask* task);
+  void unregisterTask(WebTask*);
   void revokeAll();
 
  private:
@@ -90,7 +90,7 @@ class MethodTask : public WebTask {
   T* m_object;
 };
 
-void postTask(WebTask* task);
-void postDelayedTask(WebTask* task, int64_t ms);
+void postTask(WebTask*);
+void postDelayedTask(WebTask*, int64_t ms);
 
 #endif  // Task_h
