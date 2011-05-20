@@ -27,7 +27,6 @@
 #define PathTraversalState_h
 
 #include "FloatPoint.h"
-#include <wtf/Vector.h>
 
 namespace WebCore {
 
