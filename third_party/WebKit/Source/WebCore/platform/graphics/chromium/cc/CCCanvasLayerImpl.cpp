@@ -63,7 +63,7 @@ void CCCanvasLayerImpl::draw(const IntRect&) {
     GLC(context,
         context->blendFunc(sfactor, GraphicsContext3D::ONE_MINUS_SRC_ALPHA));
   }
-  layerRenderer()->useShader(program->program());
+  GLC(context, context->useProgram(program->program()));
   GLC(context,
       context->uniform1i(program->fragmentShader().samplerLocation(), 0));
   LayerChromium::drawTexturedQuad(context, layerRenderer()->projectionMatrix(),

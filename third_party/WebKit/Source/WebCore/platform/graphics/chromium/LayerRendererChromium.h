@@ -121,8 +121,6 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
     return m_projectionMatrix;
   }
 
-  void useShader(unsigned);
-
   bool checkTextureSize(const IntSize&);
 
   const GeometryBinding* sharedGeometry() const {
@@ -233,7 +231,6 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
 
   bool m_hardwareCompositing;
 
-  unsigned m_currentShader;
   RenderSurfaceChromium* m_currentRenderSurface;
 
   unsigned m_offscreenFramebufferId;

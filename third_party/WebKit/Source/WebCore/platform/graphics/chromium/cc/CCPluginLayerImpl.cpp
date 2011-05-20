@@ -67,7 +67,7 @@ void CCPluginLayerImpl::draw(const IntRect&) {
                                       GraphicsContext3D::TEXTURE_WRAP_T,
                                       GraphicsContext3D::CLAMP_TO_EDGE));
 
-  layerRenderer()->useShader(program->program());
+  GLC(context, context->useProgram(program->program()));
   GLC(context,
       context->uniform1i(program->fragmentShader().samplerLocation(), 0));
   LayerChromium::drawTexturedQuad(context, layerRenderer()->projectionMatrix(),

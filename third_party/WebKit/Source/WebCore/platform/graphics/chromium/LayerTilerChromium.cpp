@@ -352,7 +352,7 @@ void LayerTilerChromium::draw(const IntRect& contentRect,
 
   GraphicsContext3D* context = layerRendererContext();
   const LayerTilerChromium::Program* program = layerRenderer()->tilerProgram();
-  layerRenderer()->useShader(program->program());
+  GLC(context, context->useProgram(program->program()));
   GLC(context,
       context->uniform1i(program->fragmentShader().samplerLocation(), 0));
 
