@@ -40,6 +40,7 @@ class EventsCollector {
   EventsCollector();
   ~EventsCollector() {}
   void addEvent(const String& message);
+  void clear();
   void sendCollectedEvents(InspectorFrontendChannel*);
 
  private:

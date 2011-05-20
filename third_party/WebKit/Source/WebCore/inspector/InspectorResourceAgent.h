@@ -121,7 +121,8 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   void didCloseWebSocket(unsigned long identifier);
 #endif
 
-  bool backgroundEventsCollectionEnabled();
+  void isBackgroundEventsCollectionEnabled(ErrorString*, bool* enabled);
+  void setBackgroundEventsCollectionEnabled(ErrorString*, bool enabled);
 
   // Called from frontend
   void enable(ErrorString*);
@@ -134,15 +135,17 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
                          InspectorPageAgent*,
                          InspectorState*);
 
+  bool isBackgroundEventsCollectionEnabled();
   void enable();
+  void initializeBackgroundCollection();
 
   InstrumentingAgents* m_instrumentingAgents;
   InspectorPageAgent* m_pageAgent;
   InspectorState* m_state;
-  OwnPtr<EventsCollector> m_eventsCollector;
   InspectorFrontend::Network* m_frontend;
-  OwnPtr<InspectorFrontend::Network> m_mockFrontend;
+  OwnPtr<EventsCollector> m_eventsCollector;
   OwnPtr<InspectorFrontendProxy> m_inspectorFrontendProxy;
+  OwnPtr<InspectorFrontend::Network> m_mockFrontend;
   String m_userAgentOverride;
 };
 
