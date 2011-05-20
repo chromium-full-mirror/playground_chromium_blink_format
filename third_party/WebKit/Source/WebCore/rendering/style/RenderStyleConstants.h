@@ -513,13 +513,6 @@ enum TextEmphasisPosition {
   TextEmphasisPositionUnder
 };
 
-enum EImageRendering {
-  ImageRenderingAuto,
-  ImageRenderingOptimizeSpeed,
-  ImageRenderingOptimizeQuality,
-  ImageRenderingOptimizeContrast
-};
-
 }  // namespace WebCore
 
 #endif  // RenderStyleConstants_h

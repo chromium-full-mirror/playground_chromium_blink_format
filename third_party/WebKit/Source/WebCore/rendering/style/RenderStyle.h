@@ -1168,10 +1168,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
            writingMode() == BottomToTopWritingMode;
   }
 
-  EImageRendering imageRendering() const {
-    return static_cast<EImageRendering>(rareInheritedData->m_imageRendering);
-  }
-
   ESpeak speak() { return static_cast<ESpeak>(rareInheritedData->speak); }
 
   // attribute setter methods
@@ -1422,9 +1418,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   void setEffectiveZoom(float f) {
     SET_VAR(rareInheritedData, m_effectiveZoom, f)
-  }
-  void setImageRendering(EImageRendering v) {
-    SET_VAR(rareInheritedData, m_imageRendering, v)
   }
 
   void setWhiteSpace(EWhiteSpace v) { inherited_flags._white_space = v; }
@@ -2088,7 +2081,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static LineBoxContain initialLineBoxContain() {
     return LineBoxContainBlock | LineBoxContainInline | LineBoxContainReplaced;
   }
-  static EImageRendering initialImageRendering() { return ImageRenderingAuto; }
 
   // Keep these at the end.
   static LineClampValue initialLineClamp() { return LineClampValue(); }

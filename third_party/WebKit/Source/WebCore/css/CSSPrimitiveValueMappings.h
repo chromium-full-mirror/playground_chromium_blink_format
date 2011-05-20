@@ -2888,17 +2888,14 @@ template <>
 inline CSSPrimitiveValue::CSSPrimitiveValue(EImageRendering e)
     : m_type(CSS_IDENT), m_hasCachedCSSText(false) {
   switch (e) {
-    case ImageRenderingAuto:
+    case IR_AUTO:
       m_value.ident = CSSValueAuto;
       break;
-    case ImageRenderingOptimizeSpeed:
+    case IR_OPTIMIZESPEED:
       m_value.ident = CSSValueOptimizespeed;
       break;
-    case ImageRenderingOptimizeQuality:
+    case IR_OPTIMIZEQUALITY:
       m_value.ident = CSSValueOptimizequality;
-      break;
-    case ImageRenderingOptimizeContrast:
-      m_value.ident = CSSValueWebkitOptimizeContrast;
       break;
   }
 }
@@ -2907,16 +2904,14 @@ template <>
 inline CSSPrimitiveValue::operator EImageRendering() const {
   switch (m_value.ident) {
     case CSSValueAuto:
-      return ImageRenderingAuto;
+      return IR_AUTO;
     case CSSValueOptimizespeed:
-      return ImageRenderingOptimizeSpeed;
+      return IR_OPTIMIZESPEED;
     case CSSValueOptimizequality:
-      return ImageRenderingOptimizeQuality;
-    case CSSValueWebkitOptimizeContrast:
-      return ImageRenderingOptimizeContrast;
+      return IR_OPTIMIZEQUALITY;
     default:
       ASSERT_NOT_REACHED();
-      return ImageRenderingAuto;
+      return IR_AUTO;
   }
 }
 

@@ -102,7 +102,7 @@ class HTMLCanvasElement : public HTMLElement {
   // Used for rendering
   void didDraw(const FloatRect&);
 
-  void paint(GraphicsContext*, const IntRect&, bool useLowQualityScale = false);
+  void paint(GraphicsContext*, const IntRect&);
 
   GraphicsContext* drawingContext() const;
   GraphicsContext* existingDrawingContext() const;

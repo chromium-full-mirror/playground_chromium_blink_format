@@ -69,6 +69,7 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
   }
   static EColorRendering initialColorRendering() { return CR_AUTO; }
   static WindRule initialFillRule() { return RULE_NONZERO; }
+  static EImageRendering initialImageRendering() { return IR_AUTO; }
   static LineJoin initialJoinStyle() { return MiterJoin; }
   static EShapeRendering initialShapeRendering() { return SR_AUTO; }
   static ETextAnchor initialTextAnchor() { return TA_START; }
@@ -163,6 +164,9 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
     svg_inherited_flags._colorRendering = val;
   }
   void setFillRule(WindRule val) { svg_inherited_flags._fillRule = val; }
+  void setImageRendering(EImageRendering val) {
+    svg_inherited_flags._imageRendering = val;
+  }
   void setJoinStyle(LineJoin val) { svg_inherited_flags._joinStyle = val; }
   void setShapeRendering(EShapeRendering val) {
     svg_inherited_flags._shapeRendering = val;
@@ -326,6 +330,9 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
     return (EColorRendering)svg_inherited_flags._colorRendering;
   }
   WindRule fillRule() const { return (WindRule)svg_inherited_flags._fillRule; }
+  EImageRendering imageRendering() const {
+    return (EImageRendering)svg_inherited_flags._imageRendering;
+  }
   LineJoin joinStyle() const {
     return (LineJoin)svg_inherited_flags._joinStyle;
   }
@@ -398,6 +405,7 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
   struct InheritedFlags {
     bool operator==(const InheritedFlags& other) const {
       return (_colorRendering == other._colorRendering) &&
+             (_imageRendering == other._imageRendering) &&
              (_shapeRendering == other._shapeRendering) &&
              (_clipRule == other._clipRule) && (_fillRule == other._fillRule) &&
              (_capStyle == other._capStyle) &&
@@ -416,6 +424,7 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
     }
 
     unsigned _colorRendering : 2;              // EColorRendering
+    unsigned _imageRendering : 2;              // EImageRendering
     unsigned _shapeRendering : 2;              // EShapeRendering
     unsigned _clipRule : 1;                    // WindRule
     unsigned _fillRule : 1;                    // WindRule
@@ -475,6 +484,7 @@ class SVGRenderStyle : public RefCounted<SVGRenderStyle> {
     svg_inherited_flags._clipRule = initialClipRule();
     svg_inherited_flags._colorRendering = initialColorRendering();
     svg_inherited_flags._fillRule = initialFillRule();
+    svg_inherited_flags._imageRendering = initialImageRendering();
     svg_inherited_flags._shapeRendering = initialShapeRendering();
     svg_inherited_flags._textAnchor = initialTextAnchor();
     svg_inherited_flags._capStyle = initialCapStyle();
