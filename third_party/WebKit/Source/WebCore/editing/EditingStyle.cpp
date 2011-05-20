@@ -95,6 +95,7 @@ static PassRefPtr<CSSMutableStyleDeclaration> editingStyleFromComputedStyle(
 static RefPtr<CSSMutableStyleDeclaration> getPropertiesNotIn(
     CSSStyleDeclaration* styleWithRedundantProperties,
     CSSStyleDeclaration* baseStyle);
+static RGBA32 getRGBAFontColor(CSSStyleDeclaration*);
 
 class HTMLElementEquivalent {
  public:
@@ -798,6 +799,9 @@ void EditingStyle::prepareToApplyAt(
   }
 
   style->m_mutableStyle->diff(m_mutableStyle.get());
+  if (getRGBAFontColor(m_mutableStyle.get()) ==
+      getRGBAFontColor(style->m_mutableStyle.get()))
+    m_mutableStyle->removeProperty(CSSPropertyColor);
 
   // if alpha value is zero, we don't add the background color.
   RefPtr<CSSValue> backgroundColor =
