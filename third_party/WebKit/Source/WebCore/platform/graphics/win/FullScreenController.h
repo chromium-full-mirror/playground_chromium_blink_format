@@ -46,6 +46,8 @@ class FullScreenController {
 
   bool isFullScreen() const;
 
+  void close();
+
  protected:
   void enterFullScreenRepaintCompleted();
   void exitFullScreenRepaintCompleted();

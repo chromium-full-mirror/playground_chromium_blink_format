@@ -70,6 +70,7 @@ class IntRect;
     (const WebKit::LayerTreeContext&)context;
 - (void)exitAcceleratedCompositingMode;
 - (WebCore::IntRect)getFullScreenRect;
+- (void)close;
 
 @end
 
