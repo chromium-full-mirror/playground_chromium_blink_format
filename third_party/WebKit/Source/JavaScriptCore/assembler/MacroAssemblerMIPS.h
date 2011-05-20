@@ -1647,6 +1647,8 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return branchDouble(DoubleEqualOrUnordered, reg, scratch);
   }
 
+  void nop() { m_assembler.nop(); }
+
  private:
   // If m_fixedWidth is true, we will generate a fixed number of instructions.
   // Otherwise, we can emit any number of instructions.

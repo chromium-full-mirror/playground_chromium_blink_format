@@ -786,6 +786,8 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
       move(src, dest);
   }
 
+  void nop() { m_assembler.nop(); }
+
   // Forwards / external control flow operations:
   //
   // This set of jump and conditional branch operations return a Jump

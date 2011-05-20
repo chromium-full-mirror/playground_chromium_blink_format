@@ -873,6 +873,8 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
     return branchDouble(DoubleEqualOrUnordered, reg, scratch);
   }
 
+  void nop() { m_assembler.nop(); }
+
  protected:
   ARMAssembler::Condition ARMCondition(RelationalCondition cond) {
     return static_cast<ARMAssembler::Condition>(cond);

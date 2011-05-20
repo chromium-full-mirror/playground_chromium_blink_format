@@ -61,6 +61,8 @@ class WeakRandom {
 
   double get() { return advance() / (UINT_MAX + 1.0); }
 
+  unsigned getUint32() { return advance(); }
+
  private:
   unsigned advance() {
     m_high = (m_high << 16) + (m_high >> 16);

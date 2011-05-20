@@ -1128,6 +1128,8 @@ class MacroAssemblerX86Common : public AbstractMacroAssembler<X86Assembler> {
                                             X86Assembler::ConditionA - cond);
   }
 
+  void nop() { m_assembler.nop(); }
+
  protected:
   X86Assembler::Condition x86Condition(RelationalCondition cond) {
     return static_cast<X86Assembler::Condition>(cond);
