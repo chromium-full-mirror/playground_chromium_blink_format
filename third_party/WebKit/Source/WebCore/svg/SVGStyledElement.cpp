@@ -346,6 +346,8 @@ void SVGStyledElement::svgAttributeChanged(const QualifiedName& attrName) {
     // resources by id in SVGDocumentExtensions
     if (object && object->isSVGResourceContainer())
       object->toRenderSVGResourceContainer()->idChanged();
+    if (inDocument())
+      buildPendingResourcesIfNeeded();
   }
 
   // Invalidate all SVGElementInstances associated with us
@@ -369,7 +371,10 @@ void SVGStyledElement::attach() {
 void SVGStyledElement::insertedIntoDocument() {
   SVGElement::insertedIntoDocument();
   updateRelativeLengthsInformation();
+  buildPendingResourcesIfNeeded();
+}
 
+void SVGStyledElement::buildPendingResourcesIfNeeded() const {
   Document* document = this->document();
   if (!needsPendingResourceHandling() || !document)
     return;
