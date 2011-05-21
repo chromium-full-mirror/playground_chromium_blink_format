@@ -213,7 +213,8 @@ static PassRefPtr<Range> makeSearchRange(const Position& pos) {
 }
 
 bool VisibleSelection::isAll(EditingBoundaryCrossingRule rule) const {
-  return !shadowTreeRootNode() && visibleStart().previous(rule).isNull() &&
+  return !nonBoundaryShadowTreeRootNode() &&
+         visibleStart().previous(rule).isNull() &&
          visibleEnd().next(rule).isNull();
 }
 
@@ -475,8 +476,8 @@ void VisibleSelection::adjustSelectionToAvoidCrossingShadowBoundaries() {
   if (m_base.isNull() || m_start.isNull() || m_end.isNull())
     return;
 
-  Node* startRootNode = m_start.anchorNode()->shadowTreeRootNode();
-  Node* endRootNode = m_end.anchorNode()->shadowTreeRootNode();
+  Node* startRootNode = m_start.anchorNode()->nonBoundaryShadowTreeRootNode();
+  Node* endRootNode = m_end.anchorNode()->nonBoundaryShadowTreeRootNode();
 
   if (!startRootNode && !endRootNode)
     return;
@@ -485,12 +486,14 @@ void VisibleSelection::adjustSelectionToAvoidCrossingShadowBoundaries() {
     return;
 
   if (m_baseIsFirst) {
-    m_extent = startRootNode ? lastPositionInNode(startRootNode)
-                             : positionBeforeNode(endRootNode->shadowHost());
+    m_extent = startRootNode
+                   ? lastPositionInNode(startRootNode)
+                   : positionBeforeNode(endRootNode->shadowAncestorNode());
     m_end = m_extent;
   } else {
-    m_extent = endRootNode ? firstPositionInNode(endRootNode)
-                           : positionAfterNode(startRootNode->shadowHost());
+    m_extent = endRootNode
+                   ? firstPositionInNode(endRootNode)
+                   : positionAfterNode(startRootNode->shadowAncestorNode());
     m_start = m_extent;
   }
 }
@@ -636,9 +639,9 @@ Element* VisibleSelection::rootEditableElement() const {
   return editableRootForPosition(start());
 }
 
-Node* VisibleSelection::shadowTreeRootNode() const {
+Node* VisibleSelection::nonBoundaryShadowTreeRootNode() const {
   return start().deprecatedNode()
-             ? start().deprecatedNode()->shadowTreeRootNode()
+             ? start().deprecatedNode()->nonBoundaryShadowTreeRootNode()
              : 0;
 }
 

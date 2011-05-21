@@ -38,32 +38,30 @@ class SpeechInput;
 
 class TextControlInnerElement : public HTMLDivElement {
  public:
-  static PassRefPtr<TextControlInnerElement> create(HTMLElement* shadowParent);
-  virtual void detach();
-
-  void attachInnerElement(Node*, PassRefPtr<RenderStyle>, RenderArena*);
+  static PassRefPtr<TextControlInnerElement> create(Document*);
 
  protected:
-  TextControlInnerElement(Document*, HTMLElement* shadowParent = 0);
+  TextControlInnerElement(Document*);
+  virtual PassRefPtr<RenderStyle> styleForRenderer();
 
  private:
   virtual bool isMouseFocusable() const { return false; }
 };
 
-class TextControlInnerTextElement : public TextControlInnerElement {
+class TextControlInnerTextElement : public HTMLDivElement {
  public:
-  static PassRefPtr<TextControlInnerTextElement> create(
-      Document*,
-      HTMLElement* shadowParent);
+  static PassRefPtr<TextControlInnerTextElement> create(Document*);
 
   virtual void defaultEventHandler(Event*);
 
  private:
-  TextControlInnerTextElement(Document*, HTMLElement* shadowParent);
+  TextControlInnerTextElement(Document*);
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
+  virtual PassRefPtr<RenderStyle> styleForRenderer();
+  virtual bool isMouseFocusable() const { return false; }
 };
 
-class SearchFieldResultsButtonElement : public TextControlInnerElement {
+class SearchFieldResultsButtonElement : public HTMLDivElement {
  public:
   static PassRefPtr<SearchFieldResultsButtonElement> create(Document*);
 
@@ -71,9 +69,11 @@ class SearchFieldResultsButtonElement : public TextControlInnerElement {
 
  private:
   SearchFieldResultsButtonElement(Document*);
+  virtual PassRefPtr<RenderStyle> styleForRenderer();
+  virtual bool isMouseFocusable() const { return false; }
 };
 
-class SearchFieldCancelButtonElement : public TextControlInnerElement {
+class SearchFieldCancelButtonElement : public HTMLDivElement {
  public:
   static PassRefPtr<SearchFieldCancelButtonElement> create(Document*);
 
@@ -81,13 +81,14 @@ class SearchFieldCancelButtonElement : public TextControlInnerElement {
 
  private:
   SearchFieldCancelButtonElement(Document*);
-
+  virtual PassRefPtr<RenderStyle> styleForRenderer();
   virtual void detach();
+  virtual bool isMouseFocusable() const { return false; }
 
   bool m_capturing;
 };
 
-class SpinButtonElement : public TextControlInnerElement {
+class SpinButtonElement : public HTMLDivElement {
  public:
   enum UpDownState {
     Indeterminate,  // Hovered, but the event is not handled.
@@ -95,12 +96,14 @@ class SpinButtonElement : public TextControlInnerElement {
     Up,
   };
 
-  static PassRefPtr<SpinButtonElement> create(HTMLElement*);
+  static PassRefPtr<SpinButtonElement> createInner(Document*);
+  static PassRefPtr<SpinButtonElement> createOuter(Document*);
   UpDownState upDownState() const { return m_upDownState; }
 
  private:
-  SpinButtonElement(HTMLElement*);
+  SpinButtonElement(Document*, bool isInner);
 
+  virtual PassRefPtr<RenderStyle> styleForRenderer();
   virtual void detach();
   virtual bool isSpinButtonElement() const { return true; }
   // FIXME: shadowAncestorNode() should be const.
@@ -119,7 +122,9 @@ class SpinButtonElement : public TextControlInnerElement {
   void stopRepeatingTimer();
   void repeatingTimerFired(Timer<SpinButtonElement>*);
   virtual void setHovered(bool = true);
+  virtual bool isMouseFocusable() const { return false; }
 
+  bool m_isInner;
   bool m_capturing;
   UpDownState m_upDownState;
   UpDownState m_pressStartingState;
@@ -128,7 +133,7 @@ class SpinButtonElement : public TextControlInnerElement {
 
 #if ENABLE(INPUT_SPEECH)
 
-class InputFieldSpeechButtonElement : public TextControlInnerElement,
+class InputFieldSpeechButtonElement : public HTMLDivElement,
                                       public SpeechInputListener {
  public:
   enum SpeechInputState {
@@ -137,7 +142,7 @@ class InputFieldSpeechButtonElement : public TextControlInnerElement,
     Recognizing,
   };
 
-  static PassRefPtr<InputFieldSpeechButtonElement> create(HTMLElement*);
+  static PassRefPtr<InputFieldSpeechButtonElement> create(Document*);
   virtual ~InputFieldSpeechButtonElement();
 
   virtual void detach();
@@ -151,9 +156,12 @@ class InputFieldSpeechButtonElement : public TextControlInnerElement,
   void setRecognitionResult(int, const SpeechInputResultArray&);
 
  private:
-  InputFieldSpeechButtonElement(HTMLElement*);
+  InputFieldSpeechButtonElement(Document*);
   SpeechInput* speechInput();
   void setState(SpeechInputState state);
+  virtual PassRefPtr<RenderStyle> styleForRenderer();
+  virtual bool isMouseFocusable() const { return false; }
+  virtual void attach();
 
   bool m_capturing;
   SpeechInputState m_state;

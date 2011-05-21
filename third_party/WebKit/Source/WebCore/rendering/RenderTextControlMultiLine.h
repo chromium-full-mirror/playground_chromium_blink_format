@@ -32,6 +32,8 @@ class RenderTextControlMultiLine : public RenderTextControl {
   RenderTextControlMultiLine(Node*, bool);
   virtual ~RenderTextControlMultiLine();
 
+  virtual HTMLElement* innerTextElement() const;
+
   void forwardEvent(Event*);
 
  private:
