@@ -50,6 +50,8 @@ class PathTraversalState {
                       const FloatPoint& newControl2,
                       const FloatPoint& newEnd);
 
+  void processSegment();
+
  public:
   PathTraversalAction m_action;
   bool m_success;
