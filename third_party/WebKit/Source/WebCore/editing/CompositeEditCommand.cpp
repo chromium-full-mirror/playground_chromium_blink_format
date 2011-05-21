@@ -327,8 +327,9 @@ void CompositeEditCommand::inputText(const String& text,
 void CompositeEditCommand::insertTextIntoNode(PassRefPtr<Text> node,
                                               unsigned offset,
                                               const String& text) {
-  applyCommandToComposite(
-      InsertIntoTextNodeCommand::create(node, offset, text));
+  if (!text.isEmpty())
+    applyCommandToComposite(
+        InsertIntoTextNodeCommand::create(node, offset, text));
 }
 
 void CompositeEditCommand::deleteTextFromNode(PassRefPtr<Text> node,
@@ -344,8 +345,9 @@ void CompositeEditCommand::replaceTextInNode(PassRefPtr<Text> node,
                                              const String& replacementText) {
   applyCommandToComposite(
       DeleteFromTextNodeCommand::create(node.get(), offset, count));
-  applyCommandToComposite(
-      InsertIntoTextNodeCommand::create(node, offset, replacementText));
+  if (!replacementText.isEmpty())
+    applyCommandToComposite(
+        InsertIntoTextNodeCommand::create(node, offset, replacementText));
 }
 
 void CompositeEditCommand::replaceTextInNodePreservingMarkers(

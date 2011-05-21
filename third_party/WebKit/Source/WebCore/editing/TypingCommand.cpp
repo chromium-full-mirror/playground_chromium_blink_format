@@ -210,9 +210,6 @@ void TypingCommand::insertText(Document* document,
     }
   }
 
-  if (newText.isEmpty())
-    return;
-
   // Set the starting and ending selection appropriately if we are using a
   // selection
   // that is different from the current selection.  In the future, we should
