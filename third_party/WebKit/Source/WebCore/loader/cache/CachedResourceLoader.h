@@ -78,6 +78,7 @@ class CachedResourceLoader {
 #endif
 #if ENABLE(LINK_PREFETCH)
   CachedResource* requestLinkResource(
+      CachedResource::Type,
       const String& url,
       ResourceLoadPriority priority = ResourceLoadPriorityUnresolved);
 #endif

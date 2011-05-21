@@ -73,8 +73,12 @@ static CachedResource* createResource(CachedResource::Type type,
       return new CachedXSLStyleSheet(url.string());
 #endif
 #if ENABLE(LINK_PREFETCH)
-    case CachedResource::LinkResource:
-      return new CachedResource(url.string(), CachedResource::LinkResource);
+    case CachedResource::LinkPrefetch:
+      return new CachedResource(url.string(), CachedResource::LinkPrefetch);
+    case CachedResource::LinkPrerender:
+      return new CachedResource(url.string(), CachedResource::LinkPrerender);
+    case CachedResource::LinkSubresource:
+      return new CachedResource(url.string(), CachedResource::LinkSubresource);
 #endif
   }
   ASSERT_NOT_REACHED();
@@ -199,10 +203,14 @@ CachedXSLStyleSheet* CachedResourceLoader::requestXSLStyleSheet(
 
 #if ENABLE(LINK_PREFETCH)
 CachedResource* CachedResourceLoader::requestLinkResource(
+    CachedResource::Type type,
     const String& url,
     ResourceLoadPriority priority) {
   ASSERT(frame());
-  return requestResource(CachedResource::LinkResource, url, String(), priority);
+  ASSERT(type == CachedResource::LinkPrefetch ||
+         type == CachedResource::LinkPrerender ||
+         type == CachedResource::LinkSubresource);
+  return requestResource(type, url, String(), priority);
 }
 #endif
 
@@ -227,7 +235,9 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
     case CachedResource::Script:
     case CachedResource::FontResource:
 #if ENABLE(LINK_PREFETCH)
-    case CachedResource::LinkResource:
+    case CachedResource::LinkPrefetch:
+    case CachedResource::LinkPrerender:
+    case CachedResource::LinkSubresource:
 #endif
       // These types of resources can be loaded from any origin.
       // FIXME: Are we sure about CachedResource::FontResource?
@@ -276,7 +286,9 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
       break;
     }
 #if ENABLE(LINK_PREFETCH)
-    case CachedResource::LinkResource:
+    case CachedResource::LinkPrefetch:
+    case CachedResource::LinkPrerender:
+    case CachedResource::LinkSubresource:
       // Prefetch cannot affect the current document.
       break;
 #endif
@@ -305,7 +317,9 @@ bool CachedResourceLoader::canRequest(CachedResource::Type type,
       break;
     }
 #if ENABLE(LINK_PREFETCH)
-    case CachedResource::LinkResource:
+    case CachedResource::LinkPrefetch:
+    case CachedResource::LinkPrerender:
+    case CachedResource::LinkSubresource:
       break;
 #endif
   }

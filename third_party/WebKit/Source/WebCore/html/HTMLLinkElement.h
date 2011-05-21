@@ -45,6 +45,7 @@ class HTMLLinkElement : public HTMLElement, public CachedResourceClient {
     bool m_isDNSPrefetch;
 #if ENABLE(LINK_PREFETCH)
     bool m_isLinkPrefetch;
+    bool m_isLinkPrerender;
     bool m_isLinkSubresource;
 #endif
 
@@ -56,6 +57,7 @@ class HTMLLinkElement : public HTMLElement, public CachedResourceClient {
 #if ENABLE(LINK_PREFETCH)
           ,
           m_isLinkPrefetch(false),
+          m_isLinkPrerender(false),
           m_isLinkSubresource(false)
 #endif
     {

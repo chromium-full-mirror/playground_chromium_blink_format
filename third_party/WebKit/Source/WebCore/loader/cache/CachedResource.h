@@ -71,7 +71,9 @@ class CachedResource {
 #endif
 #if ENABLE(LINK_PREFETCH)
     ,
-    LinkResource
+    LinkPrefetch,
+    LinkPrerender,
+    LinkSubresource
 #endif
   };
 
@@ -150,7 +152,8 @@ class CachedResource {
   virtual bool isImage() const { return false; }
   bool isLinkResource() const {
 #if ENABLE(LINK_PREFETCH)
-    return type() == LinkResource;
+    return type() == LinkPrefetch || type() == LinkPrerender ||
+           type() == LinkSubresource;
 #else
     return false;
 #endif
