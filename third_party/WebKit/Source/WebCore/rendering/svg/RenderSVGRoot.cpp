@@ -371,8 +371,7 @@ bool RenderSVGRoot::nodeAtPoint(const HitTestRequest& request,
       // right?
       updateHitTestResult(result, pointInBorderBox);
       // FIXME: nodeAtFloatPoint() doesn't handle rect-based hit tests yet.
-      result.addNodeToRectBasedTestResult(child->node(), pointInContainer.x(),
-                                          pointInContainer.y());
+      result.addNodeToRectBasedTestResult(child->node(), pointInContainer);
       return true;
     }
   }

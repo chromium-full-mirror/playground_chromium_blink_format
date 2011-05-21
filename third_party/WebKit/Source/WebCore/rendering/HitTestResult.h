@@ -107,7 +107,6 @@ class HitTestResult {
 
   // Rect-based hit test related methods.
   bool isRectBasedTest() const { return m_isRectBased; }
-  IntRect rectForPoint(int x, int y) const;
   IntRect rectForPoint(const IntPoint&) const;
   static IntRect rectForPoint(const IntPoint&,
                               unsigned topPadding,
@@ -123,10 +122,11 @@ class HitTestResult {
   // rect is fully
   // enclosed by the boundaries of a node.
   bool addNodeToRectBasedTestResult(Node*,
-                                    int x,
-                                    int y,
+                                    const IntPoint& pointInContainer,
                                     const IntRect& = IntRect());
-  bool addNodeToRectBasedTestResult(Node*, int x, int y, const FloatRect&);
+  bool addNodeToRectBasedTestResult(Node*,
+                                    const IntPoint& pointInContainer,
+                                    const FloatRect&);
   void append(const HitTestResult&);
 
   // If m_rectBasedTestResult is 0 then set it to a new NodeSet. Return
@@ -162,11 +162,6 @@ class HitTestResult {
   int m_leftPadding;
   mutable OwnPtr<NodeSet> m_rectBasedTestResult;
 };
-
-inline IntRect HitTestResult::rectForPoint(int x, int y) const {
-  return rectForPoint(IntPoint(x, y), m_topPadding, m_rightPadding,
-                      m_bottomPadding, m_leftPadding);
-}
 
 // Formula:
 // x = p.x() - rightPadding

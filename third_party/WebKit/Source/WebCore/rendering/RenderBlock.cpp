@@ -4675,8 +4675,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
                                localOffset.height())) {
     updateHitTestResult(result, pointInContainer - localOffset);
     // FIXME: isPointInOverflowControl() doesn't handle rect-based tests yet.
-    if (!result.addNodeToRectBasedTestResult(node(), pointInContainer.x(),
-                                             pointInContainer.y()))
+    if (!result.addNodeToRectBasedTestResult(node(), pointInContainer))
       return true;
   }
 
@@ -4729,8 +4728,8 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
         boundsRect.intersects(result.rectForPoint(pointInContainer))) {
       updateHitTestResult(result,
                           flipForWritingMode(pointInContainer - localOffset));
-      if (!result.addNodeToRectBasedTestResult(
-              node(), pointInContainer.x(), pointInContainer.y(), boundsRect))
+      if (!result.addNodeToRectBasedTestResult(node(), pointInContainer,
+                                               boundsRect))
         return true;
     }
   }
@@ -4813,7 +4812,7 @@ bool RenderBlock::hitTestColumns(const HitTestRequest& request,
       currLogicalTopOffset += blockDelta;
     colRect.move(tx, ty);
 
-    if (colRect.intersects(result.rectForPoint(x, y))) {
+    if (colRect.intersects(result.rectForPoint(IntPoint(x, y)))) {
       // The point is inside this column.
       // Adjust tx and ty to change where we hit test.
 
@@ -4823,7 +4822,7 @@ bool RenderBlock::hitTestColumns(const HitTestRequest& request,
       int finalX = tx + offset.width();
       int finalY = ty + offset.height();
       if (result.isRectBasedTest() &&
-          !colRect.contains(result.rectForPoint(x, y)))
+          !colRect.contains(result.rectForPoint(IntPoint(x, y))))
         hitTestContents(request, result, x, y, finalX, finalY, hitTestAction);
       else
         return hitTestContents(request, result, x, y, finalX, finalY,

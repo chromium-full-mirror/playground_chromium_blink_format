@@ -1312,8 +1312,8 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request,
       boundsRect.intersects(result.rectForPoint(pointInContainer))) {
     updateHitTestResult(result,
                         flipForWritingMode(pointInContainer - IntSize(tx, ty)));
-    if (!result.addNodeToRectBasedTestResult(node(), pointInContainer.x(),
-                                             pointInContainer.y(), boundsRect))
+    if (!result.addNodeToRectBasedTestResult(node(), pointInContainer,
+                                             boundsRect))
       return true;
   }
 

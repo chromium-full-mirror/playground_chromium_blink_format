@@ -380,8 +380,7 @@ bool InlineTextBox::nodeAtPoint(const HitTestRequest&,
     renderer()->updateHitTestResult(
         result, flipForWritingMode(pointInContainer - IntSize(tx, ty)));
     if (!result.addNodeToRectBasedTestResult(renderer()->node(),
-                                             pointInContainer.x(),
-                                             pointInContainer.y(), rect))
+                                             pointInContainer, rect))
       return true;
   }
   return false;

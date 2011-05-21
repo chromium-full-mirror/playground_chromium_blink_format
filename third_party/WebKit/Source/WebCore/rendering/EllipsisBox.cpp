@@ -150,8 +150,7 @@ bool EllipsisBox::nodeAtPoint(const HitTestRequest& request,
       boundsRect.intersects(result.rectForPoint(pointInContainer))) {
     renderer()->updateHitTestResult(result, pointInContainer - IntSize(tx, ty));
     if (!result.addNodeToRectBasedTestResult(renderer()->node(),
-                                             pointInContainer.x(),
-                                             pointInContainer.y(), boundsRect))
+                                             pointInContainer, boundsRect))
       return true;
   }
 
