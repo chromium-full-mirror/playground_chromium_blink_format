@@ -37,6 +37,7 @@ class SVGFEColorMatrixElement : public SVGFilterPrimitiveStandardAttributes {
  private:
   SVGFEColorMatrixElement(const QualifiedName&, Document*);
 
+  bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual bool setFilterEffectAttribute(FilterEffect*, const QualifiedName&);
   virtual void svgAttributeChanged(const QualifiedName&);

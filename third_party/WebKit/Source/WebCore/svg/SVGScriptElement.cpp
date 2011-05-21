@@ -28,6 +28,7 @@
 #include "Event.h"
 #include "EventNames.h"
 #include "HTMLNames.h"
+#include "SVGElementInstance.h"
 #include "SVGNames.h"
 #include "ScriptEventListener.h"
 
@@ -57,30 +58,59 @@ PassRefPtr<SVGScriptElement> SVGScriptElement::create(
       new SVGScriptElement(tagName, document, insertedByParser, false));
 }
 
-void SVGScriptElement::parseMappedAttribute(Attribute* attr) {
-  const QualifiedName& attrName = attr->name();
+bool SVGScriptElement::isSupportedAttribute(const QualifiedName& attrName) {
+  DEFINE_STATIC_LOCAL(HashSet<QualifiedName>, supportedAttributes, ());
+  if (supportedAttributes.isEmpty()) {
+    SVGURIReference::addSupportedAttributes(supportedAttributes);
+    SVGExternalResourcesRequired::addSupportedAttributes(supportedAttributes);
+    supportedAttributes.add(SVGNames::typeAttr);
+    supportedAttributes.add(HTMLNames::onerrorAttr);
+  }
+  return supportedAttributes.contains(attrName);
+}
 
-  if (attrName == SVGNames::typeAttr)
+void SVGScriptElement::parseMappedAttribute(Attribute* attr) {
+  if (!isSupportedAttribute(attr->name())) {
+    SVGElement::parseMappedAttribute(attr);
+    return;
+  }
+
+  if (attr->name() == SVGNames::typeAttr) {
     setType(attr->value());
-  else if (attr->name() == HTMLNames::onerrorAttr)
+    return;
+  }
+
+  if (attr->name() == HTMLNames::onerrorAttr) {
     setAttributeEventListener(eventNames().errorEvent,
                               createAttributeEventListener(this, attr));
-  else {
-    if (SVGURIReference::parseMappedAttribute(attr))
-      return;
-    if (SVGExternalResourcesRequired::parseMappedAttribute(attr))
-      return;
-
-    SVGElement::parseMappedAttribute(attr);
+    return;
   }
+
+  if (SVGURIReference::parseMappedAttribute(attr))
+    return;
+  if (SVGExternalResourcesRequired::parseMappedAttribute(attr))
+    return;
+
+  ASSERT_NOT_REACHED();
 }
 
 void SVGScriptElement::svgAttributeChanged(const QualifiedName& attrName) {
-  SVGElement::svgAttributeChanged(attrName);
+  if (!isSupportedAttribute(attrName)) {
+    SVGElement::svgAttributeChanged(attrName);
+    return;
+  }
 
-  if (SVGURIReference::isKnownAttribute(attrName))
+  SVGElementInstance::InvalidationGuard invalidationGuard(this);
+
+  if (attrName == SVGNames::typeAttr || attrName == HTMLNames::onerrorAttr)
+    return;
+
+  if (SVGURIReference::isKnownAttribute(attrName)) {
     handleSourceAttribute(href());
-  else if (SVGExternalResourcesRequired::isKnownAttribute(attrName)) {
+    return;
+  }
+
+  if (SVGExternalResourcesRequired::isKnownAttribute(attrName)) {
     // Handle dynamic updates of the 'externalResourcesRequired' attribute. Only
     // possible case: changing from 'true' to 'false'
     // causes an immediate dispatch of the SVGLoad event. If the attribute value
@@ -93,22 +123,36 @@ void SVGScriptElement::svgAttributeChanged(const QualifiedName& attrName) {
 
       sendSVGLoadEventIfPossible();
     }
+    return;
   }
+
+  ASSERT_NOT_REACHED();
 }
 
 void SVGScriptElement::synchronizeProperty(const QualifiedName& attrName) {
-  SVGElement::synchronizeProperty(attrName);
-
   if (attrName == anyQName()) {
     synchronizeExternalResourcesRequired();
+    synchronizeHref();
+    SVGElement::synchronizeProperty(attrName);
+    return;
+  }
+
+  if (!isSupportedAttribute(attrName)) {
+    SVGElement::synchronizeProperty(attrName);
+    return;
+  }
+
+  if (SVGExternalResourcesRequired::isKnownAttribute(attrName)) {
+    synchronizeExternalResourcesRequired();
+    return;
+  }
+
+  if (SVGURIReference::isKnownAttribute(attrName)) {
     synchronizeHref();
     return;
   }
 
-  if (SVGExternalResourcesRequired::isKnownAttribute(attrName))
-    synchronizeExternalResourcesRequired();
-  else if (SVGURIReference::isKnownAttribute(attrName))
-    synchronizeHref();
+  ASSERT_NOT_REACHED();
 }
 
 AttributeToPropertyTypeMap& SVGScriptElement::attributeToPropertyTypeMap() {

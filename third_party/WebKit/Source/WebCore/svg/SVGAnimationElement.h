@@ -61,6 +61,7 @@ class SVGAnimationElement : public SVGSMILElement,
  protected:
   SVGAnimationElement(const QualifiedName&, Document*);
 
+  bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
 
   enum CalcMode {

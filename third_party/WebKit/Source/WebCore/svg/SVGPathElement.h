@@ -184,6 +184,7 @@ class SVGPathElement : public SVGStyledTransformableElement,
 
   virtual bool isValid() const { return SVGTests::isValid(); }
 
+  bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual void synchronizeProperty(const QualifiedName&);
   virtual void svgAttributeChanged(const QualifiedName&);

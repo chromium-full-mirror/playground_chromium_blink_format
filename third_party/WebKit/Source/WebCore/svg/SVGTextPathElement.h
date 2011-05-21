@@ -59,6 +59,7 @@ class SVGTextPathElement : public SVGTextContentElement,
 
   virtual void insertedIntoDocument();
 
+  bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
   virtual void synchronizeProperty(const QualifiedName&);

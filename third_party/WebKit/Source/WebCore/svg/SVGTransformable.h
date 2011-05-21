@@ -55,8 +55,6 @@ class SVGTransformable : virtual public SVGLocatable {
     return animatedLocalTransform();
   }
   virtual AffineTransform animatedLocalTransform() const = 0;
-
-  bool isKnownAttribute(const QualifiedName&);
 };
 
 }  // namespace WebCore

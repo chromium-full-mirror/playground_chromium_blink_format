@@ -35,6 +35,7 @@ class SVGTextPositioningElement : public SVGTextContentElement {
  protected:
   SVGTextPositioningElement(const QualifiedName&, Document*);
 
+  bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,

@@ -41,6 +41,11 @@ bool SVGExternalResourcesRequired::isKnownAttribute(
     const QualifiedName& attrName) {
   return attrName == SVGNames::externalResourcesRequiredAttr;
 }
+
+void SVGExternalResourcesRequired::addSupportedAttributes(
+    HashSet<QualifiedName>& supportedAttributes) {
+  supportedAttributes.add(SVGNames::externalResourcesRequiredAttr);
+}
 }
 
 #endif  // ENABLE(SVG)
