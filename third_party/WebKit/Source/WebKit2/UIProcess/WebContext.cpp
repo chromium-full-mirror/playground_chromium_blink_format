@@ -134,7 +134,7 @@ WebContext::WebContext(ProcessModel processModel,
 #endif
       ,
       m_processTerminationEnabled(true) {
-#ifndef NDEBUG
+#if !LOG_DISABLED
   WebKit::initializeLogChannelsIfNecessary();
 #endif
 
