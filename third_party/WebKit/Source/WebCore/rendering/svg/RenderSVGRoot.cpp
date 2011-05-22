@@ -378,7 +378,8 @@ bool RenderSVGRoot::nodeAtPoint(const HitTestRequest& request,
 
   // If we didn't early exit above, we've just hit the container <svg> element.
   // Unlike SVG 1.1, 2nd Edition allows container elements to be hit.
-  if (hitTestAction == HitTestBlockBackground) {
+  if (hitTestAction == HitTestBlockBackground &&
+      style()->pointerEvents() != PE_NONE) {
     // Only return true here, if the last hit testing phase 'BlockBackground' is
     // executed. If we'd return true in the 'Foreground' phase,
     // hit testing would stop immediately. For SVG only trees this doesn't
