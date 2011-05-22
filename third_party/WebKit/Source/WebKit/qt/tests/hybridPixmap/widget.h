@@ -57,6 +57,7 @@ class Widget : public QWidget {
   void imageSlot(const QImage&);
   void pixmapSlot(const QPixmap&);
   void randomSlot(const QPixmap&);
+  QImage abcImage(int format);
 
  signals:
   void testComplete();
@@ -68,6 +69,7 @@ class Widget : public QWidget {
 
  private:
   Ui::Widget* ui;
+  QImage abcFilledImage;
 };
 
 #endif  // widget_h
