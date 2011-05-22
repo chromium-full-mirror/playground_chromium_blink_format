@@ -2146,8 +2146,12 @@ class TrailingObjects {
   void setTrailingWhitespace(RenderText*);
   void clear();
   void appendBoxIfNeeded(RenderBox*);
+
+  enum CollapseFirstSpaceOrNot { DoNotCollapseFirstSpace, CollapseFirstSpace };
+
   void updateMidpointsForTrailingBoxes(LineMidpointState&,
-                                       const InlineIterator& lBreak);
+                                       const InlineIterator& lBreak,
+                                       CollapseFirstSpaceOrNot);
 
  private:
   RenderText* m_whitespace;
@@ -2173,7 +2177,8 @@ inline void TrailingObjects::appendBoxIfNeeded(RenderBox* box) {
 
 void TrailingObjects::updateMidpointsForTrailingBoxes(
     LineMidpointState& lineMidpointState,
-    const InlineIterator& lBreak) {
+    const InlineIterator& lBreak,
+    CollapseFirstSpaceOrNot collapseFirstSpace) {
   if (!m_whitespace)
     return;
 
@@ -2190,7 +2195,8 @@ void TrailingObjects::updateMidpointsForTrailingBoxes(
          --trailingSpaceMidpoint) {
     }
     ASSERT(trailingSpaceMidpoint >= 0);
-    lineMidpointState.midpoints[trailingSpaceMidpoint].m_pos--;
+    if (collapseFirstSpace == CollapseFirstSpace)
+      lineMidpointState.midpoints[trailingSpaceMidpoint].m_pos--;
 
     // Now make sure every single trailingPositionedBox following the
     // trailingSpaceMidpoint properly stops and starts
@@ -2212,6 +2218,7 @@ void TrailingObjects::updateMidpointsForTrailingBoxes(
     }
   } else if (!lBreak.m_obj) {
     ASSERT(m_whitespace->isText());
+    ASSERT(collapseFirstSpace == CollapseFirstSpace);
     // Add a new end midpoint that stops right at the very end.
     unsigned length = m_whitespace->textLength();
     unsigned pos = length >= 2 ? length - 2 : UINT_MAX;
@@ -2718,6 +2725,9 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
               // spaces. Create a midpoint to terminate the run
               // before the second space.
               addMidpoint(lineMidpointState, ignoreStart);
+              trailingObjects.updateMidpointsForTrailingBoxes(
+                  lineMidpointState, InlineIterator(),
+                  TrailingObjects::DoNotCollapseFirstSpace);
             }
           }
         } else if (ignoringSpaces) {
@@ -2899,7 +2909,8 @@ end:
   // Sanity check our midpoints.
   checkMidpoints(lineMidpointState, lBreak);
 
-  trailingObjects.updateMidpointsForTrailingBoxes(lineMidpointState, lBreak);
+  trailingObjects.updateMidpointsForTrailingBoxes(
+      lineMidpointState, lBreak, TrailingObjects::CollapseFirstSpace);
 
   // We might have made lBreak an iterator that points past the end
   // of the object. Do this adjustment to make it point to the start
