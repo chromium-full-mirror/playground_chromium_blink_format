@@ -62,10 +62,15 @@ bool SVGFEFloodElement::setFilterEffectAttribute(
 
 PassRefPtr<FilterEffect> SVGFEFloodElement::build(SVGFilterBuilder*,
                                                   Filter* filter) {
-  RefPtr<RenderStyle> filterStyle = styleForRenderer();
+  RenderObject* renderer = this->renderer();
+  if (!renderer)
+    return 0;
 
-  Color color = filterStyle->svgStyle()->floodColor();
-  float opacity = filterStyle->svgStyle()->floodOpacity();
+  ASSERT(renderer->style());
+  const SVGRenderStyle* svgStyle = renderer->style()->svgStyle();
+
+  Color color = svgStyle->floodColor();
+  float opacity = svgStyle->floodOpacity();
 
   return FEFlood::create(filter, color, opacity);
 }

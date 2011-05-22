@@ -311,9 +311,12 @@ PassRefPtr<FilterEffect> SVGFESpecularLightingElement::build(
   if (!lightSource)
     return 0;
 
-  RefPtr<RenderStyle> filterStyle = styleForRenderer();
+  RenderObject* renderer = this->renderer();
+  if (!renderer)
+    return 0;
 
-  Color color = filterStyle->svgStyle()->lightingColor();
+  ASSERT(renderer->style());
+  Color color = renderer->style()->svgStyle()->lightingColor();
 
   RefPtr<FilterEffect> effect = FESpecularLighting::create(
       filter, color, surfaceScale(), specularConstant(), specularExponent(),

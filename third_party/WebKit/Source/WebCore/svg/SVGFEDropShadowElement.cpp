@@ -193,7 +193,6 @@ PassRefPtr<FilterEffect> SVGFEDropShadowElement::build(
     return 0;
 
   ASSERT(renderer->style());
-  ASSERT(renderer->style()->svgStyle());
   const SVGRenderStyle* svgStyle = renderer->style()->svgStyle();
 
   Color color = svgStyle->floodColor();
