@@ -616,6 +616,7 @@ void LayoutTestController::setCustomPolicyDelegate(bool enabled,
 }
 
 void LayoutTestController::waitForPolicyDelegate() {
+  setCustomPolicyDelegate(true);
   m_waitForPolicy = true;
   waitUntilDone();
 }
