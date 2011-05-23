@@ -100,6 +100,7 @@ class InjectedBundle : public APIObject {
   void setAllowUniversalAccessFromFileURLs(WebPageGroupProxy*, bool);
   void setAllowFileAccessFromFileURLs(WebPageGroupProxy*, bool);
   void setFrameFlatteningEnabled(WebPageGroupProxy*, bool);
+  void setJavaScriptCanAccessClipboard(WebPageGroupProxy*, bool);
   void addOriginAccessWhitelistEntry(const String&,
                                      const String&,
                                      const String&,

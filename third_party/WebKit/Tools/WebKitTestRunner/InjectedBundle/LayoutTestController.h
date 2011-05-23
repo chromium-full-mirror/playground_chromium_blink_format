@@ -88,6 +88,7 @@ class LayoutTestController : public JSWrappable {
   void setAllowUniversalAccessFromFileURLs(bool);
   void setAllowFileAccessFromFileURLs(bool);
   void setFrameFlatteningEnabled(bool);
+  void setJavaScriptCanAccessClipboard(bool);
   void addOriginAccessWhitelistEntry(JSStringRef sourceOrigin,
                                      JSStringRef destinationProtocol,
                                      JSStringRef destinationHost,

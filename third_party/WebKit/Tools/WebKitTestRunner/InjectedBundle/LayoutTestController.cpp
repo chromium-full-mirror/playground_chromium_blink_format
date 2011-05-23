@@ -373,6 +373,12 @@ void LayoutTestController::setFrameFlatteningEnabled(bool enabled) {
                                     enabled);
 }
 
+void LayoutTestController::setJavaScriptCanAccessClipboard(bool enabled) {
+  WKBundleSetJavaScriptCanAccessClipboard(InjectedBundle::shared().bundle(),
+                                          InjectedBundle::shared().pageGroup(),
+                                          enabled);
+}
+
 void LayoutTestController::addOriginAccessWhitelistEntry(
     JSStringRef sourceOrigin,
     JSStringRef destinationProtocol,
