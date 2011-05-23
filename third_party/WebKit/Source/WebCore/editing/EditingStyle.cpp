@@ -95,7 +95,6 @@ static PassRefPtr<CSSMutableStyleDeclaration> editingStyleFromComputedStyle(
 static RefPtr<CSSMutableStyleDeclaration> getPropertiesNotIn(
     CSSStyleDeclaration* styleWithRedundantProperties,
     CSSStyleDeclaration* baseStyle);
-static RGBA32 getRGBAFontColor(CSSStyleDeclaration*);
 
 class HTMLElementEquivalent {
  public:
@@ -298,9 +297,10 @@ EditingStyle::EditingStyle(Node* node, PropertiesToInclude propertiesToInclude)
   init(node, propertiesToInclude);
 }
 
-EditingStyle::EditingStyle(const Position& position)
+EditingStyle::EditingStyle(const Position& position,
+                           PropertiesToInclude propertiesToInclude)
     : m_shouldUseFixedDefaultFontSize(false), m_fontSizeDelta(NoFontDelta) {
-  init(position.deprecatedNode(), OnlyInheritableProperties);
+  init(position.deprecatedNode(), propertiesToInclude);
 }
 
 EditingStyle::EditingStyle(const CSSStyleDeclaration* style)
@@ -319,6 +319,28 @@ EditingStyle::EditingStyle(int propertyID, const String& value)
 
 EditingStyle::~EditingStyle() {}
 
+static RGBA32 cssValueToRGBA(CSSValue* colorValue) {
+  if (!colorValue || !colorValue->isPrimitiveValue())
+    return Color::transparent;
+
+  CSSPrimitiveValue* primitiveColor =
+      static_cast<CSSPrimitiveValue*>(colorValue);
+  if (primitiveColor->primitiveType() == CSSPrimitiveValue::CSS_RGBCOLOR)
+    return primitiveColor->getRGBA32Value();
+
+  RGBA32 rgba = 0;
+  CSSParser::parseColor(rgba, colorValue->cssText());
+  return rgba;
+}
+
+static inline RGBA32 getRGBAFontColor(CSSStyleDeclaration* style) {
+  return cssValueToRGBA(style->getPropertyCSSValue(CSSPropertyColor).get());
+}
+
+static inline RGBA32 rgbaBackgroundColorInEffect(Node* node) {
+  return cssValueToRGBA(backgroundColorInEffect(node).get());
+}
+
 void EditingStyle::init(Node* node, PropertiesToInclude propertiesToInclude) {
   if (isTabSpanTextNode(node))
     node = tabSpanNode(node)->parentNode();
@@ -331,6 +353,11 @@ void EditingStyle::init(Node* node, PropertiesToInclude propertiesToInclude) {
       propertiesToInclude == AllProperties && computedStyleAtPosition
           ? computedStyleAtPosition->copy()
           : editingStyleFromComputedStyle(computedStyleAtPosition);
+
+  if (propertiesToInclude == InheritablePropertiesAndBackgroundColorInEffect) {
+    if (RefPtr<CSSValue> value = backgroundColorInEffect(node))
+      m_mutableStyle->setProperty(CSSPropertyBackgroundColor, value->cssText());
+  }
 
   if (node && node->computedStyle()) {
     RenderStyle* renderStyle = node->computedStyle();
@@ -567,6 +594,7 @@ static const int textOnlyProperties[] = {
 TriState EditingStyle::triStateOfStyle(
     CSSStyleDeclaration* styleToCompare,
     ShouldIgnoreTextOnlyProperties shouldIgnoreTextOnlyProperties) const {
+  // FIXME: take care of background-color in effect
   RefPtr<CSSMutableStyleDeclaration> difference =
       getPropertiesNotIn(m_mutableStyle.get(), styleToCompare);
 
@@ -789,7 +817,8 @@ void EditingStyle::prepareToApplyAt(
   // If this function was modified in the future to delete all redundant
   // properties, then add a boolean value to indicate
   // which one of editingStyleAtPosition or computedStyle is called.
-  RefPtr<EditingStyle> style = EditingStyle::create(position);
+  RefPtr<EditingStyle> style = EditingStyle::create(
+      position, InheritablePropertiesAndBackgroundColorInEffect);
 
   RefPtr<CSSValue> unicodeBidi;
   RefPtr<CSSValue> direction;
@@ -803,15 +832,11 @@ void EditingStyle::prepareToApplyAt(
       getRGBAFontColor(style->m_mutableStyle.get()))
     m_mutableStyle->removeProperty(CSSPropertyColor);
 
-  // if alpha value is zero, we don't add the background color.
-  RefPtr<CSSValue> backgroundColor =
-      m_mutableStyle->getPropertyCSSValue(CSSPropertyBackgroundColor);
-  if (backgroundColor && backgroundColor->isPrimitiveValue() &&
-      !alphaChannel(static_cast<CSSPrimitiveValue*>(backgroundColor.get())
-                        ->getRGBA32Value())) {
-    ExceptionCode ec;
-    m_mutableStyle->removeProperty(CSSPropertyBackgroundColor, ec);
-  }
+  if (hasTransparentBackgroundColor(m_mutableStyle.get()) ||
+      cssValueToRGBA(
+          m_mutableStyle->getPropertyCSSValue(CSSPropertyBackgroundColor)
+              .get()) == rgbaBackgroundColorInEffect(position.containerNode()))
+    m_mutableStyle->removeProperty(CSSPropertyBackgroundColor);
 
   if (unicodeBidi && unicodeBidi->isPrimitiveValue()) {
     m_mutableStyle->setProperty(
@@ -923,6 +948,7 @@ StyleChange::StyleChange(EditingStyle* style, const Position& position)
     return;
 
   RefPtr<CSSComputedStyleDeclaration> computedStyle = position.computedStyle();
+  // FIXME: take care of background-color in effect
   RefPtr<CSSMutableStyleDeclaration> mutableStyle =
       getPropertiesNotIn(style->style(), computedStyle.get());
 
@@ -962,24 +988,6 @@ static void setTextDecorationProperty(CSSMutableStyleDeclaration* style,
     ASSERT(!style->getPropertyPriority(propertyID));
     style->removeProperty(propertyID);
   }
-}
-
-static RGBA32 getRGBAFontColor(CSSStyleDeclaration* style) {
-  RefPtr<CSSValue> colorValue = style->getPropertyCSSValue(CSSPropertyColor);
-  if (!colorValue || !colorValue->isPrimitiveValue())
-    return Color::transparent;
-
-  CSSPrimitiveValue* primitiveColor =
-      static_cast<CSSPrimitiveValue*>(colorValue.get());
-  if (primitiveColor->primitiveType() == CSSPrimitiveValue::CSS_RGBCOLOR)
-    return primitiveColor->getRGBA32Value();
-
-  // Need to take care of named color such as green and black
-  // This code should be removed after
-  // https://bugs.webkit.org/show_bug.cgi?id=28282 is fixed.
-  RGBA32 rgba = 0;
-  CSSParser::parseColor(rgba, colorValue->cssText());
-  return rgba;
 }
 
 void StyleChange::extractTextStyles(Document* document,
@@ -1137,6 +1145,7 @@ RefPtr<CSSMutableStyleDeclaration> getPropertiesNotIn(
   ASSERT(baseStyle);
   RefPtr<CSSMutableStyleDeclaration> result =
       styleWithRedundantProperties->copy();
+
   baseStyle->diff(result.get());
 
   RefPtr<CSSValue> baseTextDecorationsInEffect =
@@ -1198,6 +1207,31 @@ int legacyFontSizeFromCSSValue(Document* document,
       value->getIdent() <= CSSValueWebkitXxxLarge)
     return value->getIdent() - CSSValueXSmall + 1;
 
+  return 0;
+}
+
+bool hasTransparentBackgroundColor(CSSStyleDeclaration* style) {
+  RefPtr<CSSValue> cssValue =
+      style->getPropertyCSSValue(CSSPropertyBackgroundColor);
+  if (!cssValue)
+    return true;
+
+  if (!cssValue->isPrimitiveValue())
+    return false;
+  CSSPrimitiveValue* value = static_cast<CSSPrimitiveValue*>(cssValue.get());
+
+  if (value->primitiveType() == CSSPrimitiveValue::CSS_RGBCOLOR)
+    return !alphaChannel(value->getRGBA32Value());
+
+  return value->getIdent() == CSSValueTransparent;
+}
+
+PassRefPtr<CSSValue> backgroundColorInEffect(Node* node) {
+  for (Node* ancestor = node; ancestor; ancestor = ancestor->parentNode()) {
+    RefPtr<CSSComputedStyleDeclaration> ancestorStyle = computedStyle(ancestor);
+    if (!hasTransparentBackgroundColor(ancestorStyle.get()))
+      return ancestorStyle->getPropertyCSSValue(CSSPropertyBackgroundColor);
+  }
   return 0;
 }
 }
