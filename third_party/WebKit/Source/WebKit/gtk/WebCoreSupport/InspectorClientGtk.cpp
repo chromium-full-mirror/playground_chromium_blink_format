@@ -47,8 +47,10 @@ namespace {
 
 class InspectorFrontendSettingsGtk
     : public InspectorFrontendClientLocal::Settings {
- private:
+ public:
   virtual ~InspectorFrontendSettingsGtk() {}
+
+ private:
 #ifdef HAVE_GSETTINGS
   static bool shouldIgnoreSetting(const String& key) {
     // GSettings considers trying to fetch or set a setting that is
