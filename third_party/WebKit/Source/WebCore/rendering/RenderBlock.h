@@ -810,28 +810,24 @@ class RenderBlock : public RenderBox {
 
   virtual bool hitTestColumns(const HitTestRequest&,
                               HitTestResult&,
-                              int x,
-                              int y,
+                              const IntPoint& pointInContainer,
                               int tx,
                               int ty,
                               HitTestAction);
   virtual bool hitTestContents(const HitTestRequest&,
                                HitTestResult&,
-                               int x,
-                               int y,
+                               const IntPoint& pointInContainer,
                                int tx,
                                int ty,
                                HitTestAction);
   bool hitTestFloats(const HitTestRequest&,
                      HitTestResult&,
-                     int x,
-                     int y,
+                     const IntPoint& pointInContainer,
                      int tx,
                      int ty);
 
   virtual bool isPointInOverflowControl(HitTestResult&,
-                                        int x,
-                                        int y,
+                                        const IntPoint& pointInContainer,
                                         int tx,
                                         int ty);
 

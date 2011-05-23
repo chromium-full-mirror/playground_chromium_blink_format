@@ -4642,14 +4642,14 @@ int RenderBlock::getClearDelta(RenderBox* child, int yPos) {
 }
 
 bool RenderBlock::isPointInOverflowControl(HitTestResult& result,
-                                           int _x,
-                                           int _y,
-                                           int _tx,
-                                           int _ty) {
+                                           const IntPoint& pointInContainer,
+                                           int tx,
+                                           int ty) {
   if (!scrollsOverflow())
     return false;
 
-  return layer()->hitTestOverflowControls(result, IntPoint(_x - _tx, _y - _ty));
+  return layer()->hitTestOverflowControls(result,
+                                          pointInContainer - IntSize(tx, ty));
 }
 
 bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
@@ -4670,8 +4670,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
 
   if ((hitTestAction == HitTestBlockBackground ||
        hitTestAction == HitTestChildBlockBackground) &&
-      isPointInOverflowControl(result, pointInContainer.x(),
-                               pointInContainer.y(), localOffset.width(),
+      isPointInOverflowControl(result, pointInContainer, localOffset.width(),
                                localOffset.height())) {
     updateHitTestResult(result, pointInContainer - localOffset);
     // FIXME: isPointInOverflowControl() doesn't handle rect-based tests yet.
@@ -4700,20 +4699,19 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
 
     // Hit test contents if we don't have columns.
     if (!hasColumns()) {
-      if (hitTestContents(request, result, pointInContainer.x(),
-                          pointInContainer.y(), scrolledOffset.width(),
-                          scrolledOffset.height(), hitTestAction)) {
+      if (hitTestContents(request, result, pointInContainer,
+                          scrolledOffset.width(), scrolledOffset.height(),
+                          hitTestAction)) {
         updateHitTestResult(result, pointInContainer - localOffset);
         return true;
       }
       if (hitTestAction == HitTestFloat &&
-          hitTestFloats(request, result, pointInContainer.x(),
-                        pointInContainer.y(), scrolledOffset.width(),
-                        scrolledOffset.height()))
+          hitTestFloats(request, result, pointInContainer,
+                        scrolledOffset.width(), scrolledOffset.height()))
         return true;
-    } else if (hitTestColumns(request, result, pointInContainer.x(),
-                              pointInContainer.y(), scrolledOffset.width(),
-                              scrolledOffset.height(), hitTestAction)) {
+    } else if (hitTestColumns(request, result, pointInContainer,
+                              scrolledOffset.width(), scrolledOffset.height(),
+                              hitTestAction)) {
       updateHitTestResult(result, pointInContainer - localOffset);
       return true;
     }
@@ -4739,8 +4737,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
 
 bool RenderBlock::hitTestFloats(const HitTestRequest& request,
                                 HitTestResult& result,
-                                int x,
-                                int y,
+                                const IntPoint& pointInContainer,
                                 int tx,
                                 int ty) {
   if (!m_floatingObjects)
@@ -4764,10 +4761,9 @@ bool RenderBlock::hitTestFloats(const HitTestRequest& request,
                     floatingObject->m_renderer->y();
       IntPoint childPoint = flipFloatForWritingMode(
           floatingObject, IntPoint(tx + xOffset, ty + yOffset));
-      if (floatingObject->m_renderer->hitTest(request, result, IntPoint(x, y),
+      if (floatingObject->m_renderer->hitTest(request, result, pointInContainer,
                                               childPoint.x(), childPoint.y())) {
-        updateHitTestResult(result,
-                            IntPoint(x - childPoint.x(), y - childPoint.y()));
+        updateHitTestResult(result, pointInContainer - toSize(childPoint));
         return true;
       }
     }
@@ -4778,8 +4774,7 @@ bool RenderBlock::hitTestFloats(const HitTestRequest& request,
 
 bool RenderBlock::hitTestColumns(const HitTestRequest& request,
                                  HitTestResult& result,
-                                 int x,
-                                 int y,
+                                 const IntPoint& pointInContainer,
                                  int tx,
                                  int ty,
                                  HitTestAction hitTestAction) {
@@ -4812,7 +4807,7 @@ bool RenderBlock::hitTestColumns(const HitTestRequest& request,
       currLogicalTopOffset += blockDelta;
     colRect.move(tx, ty);
 
-    if (colRect.intersects(result.rectForPoint(IntPoint(x, y)))) {
+    if (colRect.intersects(result.rectForPoint(pointInContainer))) {
       // The point is inside this column.
       // Adjust tx and ty to change where we hit test.
 
@@ -4822,13 +4817,15 @@ bool RenderBlock::hitTestColumns(const HitTestRequest& request,
       int finalX = tx + offset.width();
       int finalY = ty + offset.height();
       if (result.isRectBasedTest() &&
-          !colRect.contains(result.rectForPoint(IntPoint(x, y))))
-        hitTestContents(request, result, x, y, finalX, finalY, hitTestAction);
+          !colRect.contains(result.rectForPoint(pointInContainer)))
+        hitTestContents(request, result, pointInContainer, finalX, finalY,
+                        hitTestAction);
       else
-        return hitTestContents(request, result, x, y, finalX, finalY,
-                               hitTestAction) ||
+        return hitTestContents(request, result, pointInContainer, finalX,
+                               finalY, hitTestAction) ||
                (hitTestAction == HitTestFloat &&
-                hitTestFloats(request, result, x, y, finalX, finalY));
+                hitTestFloats(request, result, pointInContainer, finalX,
+                              finalY));
     }
   }
 
@@ -4837,14 +4834,13 @@ bool RenderBlock::hitTestColumns(const HitTestRequest& request,
 
 bool RenderBlock::hitTestContents(const HitTestRequest& request,
                                   HitTestResult& result,
-                                  int x,
-                                  int y,
+                                  const IntPoint& pointInContainer,
                                   int tx,
                                   int ty,
                                   HitTestAction hitTestAction) {
   if (childrenInline() && !isTable()) {
     // We have to hit-test our line boxes.
-    if (m_lineBoxes.hitTest(this, request, result, IntPoint(x, y), tx, ty,
+    if (m_lineBoxes.hitTest(this, request, result, pointInContainer, tx, ty,
                             hitTestAction))
       return true;
   } else {
@@ -4857,7 +4853,7 @@ bool RenderBlock::hitTestContents(const HitTestRequest& request,
       IntPoint childPoint = flipForWritingMode(child, IntPoint(tx, ty),
                                                ParentToChildFlippingAdjustment);
       if (!child->hasSelfPaintingLayer() && !child->isFloating() &&
-          child->nodeAtPoint(request, result, IntPoint(x, y), childPoint.x(),
+          child->nodeAtPoint(request, result, pointInContainer, childPoint.x(),
                              childPoint.y(), childHitTest))
         return true;
     }
