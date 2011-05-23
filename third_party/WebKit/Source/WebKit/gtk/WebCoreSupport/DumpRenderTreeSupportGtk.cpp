@@ -376,7 +376,7 @@ void DumpRenderTreeSupportGtk::addUserStyleSheet(WebKitWebFrame* frame,
   WebKitWebView* webView = getViewFromFrame(frame);
   Page* page = core(webView);
   page->group().addUserStyleSheetToWorld(
-      mainThreadNormalWorld(), sourceCode, KURL(), 0, 0,
+      mainThreadNormalWorld(), sourceCode, KURL(), nullptr, nullptr,
       allFrames ? InjectInAllFrames : InjectInTopFrameOnly);
 }
 
