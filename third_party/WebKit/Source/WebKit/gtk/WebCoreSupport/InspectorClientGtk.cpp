@@ -141,10 +141,12 @@ void InspectorClient::openInspectorFrontend(InspectorController* controller) {
   gtk_widget_show(GTK_WIDGET(inspectorWebView));
 
   m_frontendPage = core(inspectorWebView);
-  m_frontendClient = new InspectorFrontendClient(
-      m_inspectedWebView, inspectorWebView, webInspector, m_frontendPage, this);
+  OwnPtr<InspectorFrontendClient> frontendClient =
+      adoptPtr(new InspectorFrontendClient(m_inspectedWebView, inspectorWebView,
+                                           webInspector, m_frontendPage, this));
+  m_frontendClient = frontendClient.get();
   m_frontendPage->inspectorController()->setInspectorFrontendClient(
-      m_frontendClient);
+      frontendClient.release());
 
   // The inspector must be in it's own PageGroup to avoid deadlock while
   // debugging.
@@ -195,7 +197,7 @@ InspectorFrontendClient::InspectorFrontendClient(
     : InspectorFrontendClientLocal(
           core(inspectedWebView)->inspectorController(),
           inspectorPage,
-          new InspectorFrontendSettingsGtk()),
+          adoptPtr(new InspectorFrontendSettingsGtk())),
       m_inspectorWebView(inspectorWebView),
       m_inspectedWebView(inspectedWebView),
       m_webInspector(webInspector),
