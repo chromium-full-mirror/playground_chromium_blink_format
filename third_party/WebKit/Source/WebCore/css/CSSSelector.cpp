@@ -165,6 +165,8 @@ PseudoId CSSSelector::pseudoId(PseudoType type) {
       return FULL_SCREEN_DOCUMENT;
     case PseudoFullScreenMediaDocument:
       return FULL_SCREEN_MEDIA_DOCUMENT;
+    case PseudoAnimatingFullScreenTransition:
+      return ANIMATING_FULL_SCREEN_TRANSITION;
 #endif
 
     case PseudoInputListButton:
@@ -339,6 +341,8 @@ nameToPseudoTypeMap() {
                       ("-webkit-full-screen-document"));
   DEFINE_STATIC_LOCAL(AtomicString, fullScreenMediaDocument,
                       ("-webkit-full-screen-media-document"));
+  DEFINE_STATIC_LOCAL(AtomicString, animatingFullScreenTransition,
+                      ("-webkit-animating-full-screen-transition"));
 #endif
   DEFINE_STATIC_LOCAL(AtomicString, inRange, ("in-range"));
   DEFINE_STATIC_LOCAL(AtomicString, outOfRange, ("out-of-range"));
@@ -450,6 +454,8 @@ nameToPseudoTypeMap() {
                           CSSSelector::PseudoFullScreenDocument);
     nameToPseudoType->set(fullScreenMediaDocument.impl(),
                           CSSSelector::PseudoFullScreenMediaDocument);
+    nameToPseudoType->set(animatingFullScreenTransition.impl(),
+                          CSSSelector::PseudoAnimatingFullScreenTransition);
 #endif
     nameToPseudoType->set(inRange.impl(), CSSSelector::PseudoInRange);
     nameToPseudoType->set(outOfRange.impl(), CSSSelector::PseudoOutOfRange);
@@ -561,6 +567,7 @@ void CSSSelector::extractPseudoType() const {
     case PseudoFullScreen:
     case PseudoFullScreenDocument:
     case PseudoFullScreenMediaDocument:
+    case PseudoAnimatingFullScreenTransition:
 #endif
     case PseudoInRange:
     case PseudoOutOfRange:

@@ -188,6 +188,7 @@ class CSSSelector {
     PseudoFullScreen,
     PseudoFullScreenDocument,
     PseudoFullScreenMediaDocument,
+    PseudoAnimatingFullScreenTransition,
 #endif
     PseudoInRange,
     PseudoOutOfRange,
