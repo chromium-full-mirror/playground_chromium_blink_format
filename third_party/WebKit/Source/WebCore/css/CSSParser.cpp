@@ -4471,6 +4471,9 @@ static bool parseColorIntOrPercentage(const UChar*& string,
     localValue = newValue;
   }
 
+  if (current == end)
+    return false;
+
   if (expect == CSSPrimitiveValue::CSS_NUMBER &&
       (*current == '.' || *current == '%'))
     return false;
