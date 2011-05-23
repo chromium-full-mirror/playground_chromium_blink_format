@@ -426,13 +426,13 @@ bool RenderThemeGtk::paintCapsLockIndicator(RenderObject* renderObject,
 void RenderThemeGtk::adjustSliderTrackStyle(CSSStyleSelector*,
                                             RenderStyle* style,
                                             Element*) const {
-  style->setBoxShadow(0);
+  style->setBoxShadow(nullptr);
 }
 
 void RenderThemeGtk::adjustSliderThumbStyle(CSSStyleSelector*,
                                             RenderStyle* style,
                                             Element*) const {
-  style->setBoxShadow(0);
+  style->setBoxShadow(nullptr);
 }
 
 double RenderThemeGtk::caretBlinkInterval() const {
@@ -695,7 +695,7 @@ bool RenderThemeGtk::paintMediaCurrentTime(RenderObject* renderObject,
 void RenderThemeGtk::adjustProgressBarStyle(CSSStyleSelector*,
                                             RenderStyle* style,
                                             Element*) const {
-  style->setBoxShadow(0);
+  style->setBoxShadow(nullptr);
 }
 
 // These values have been copied from RenderThemeChromiumSkia.cpp
