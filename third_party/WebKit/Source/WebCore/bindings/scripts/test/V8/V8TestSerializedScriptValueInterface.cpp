@@ -95,6 +95,8 @@ v8::Handle<v8::Object> V8TestSerializedScriptValueInterface::wrapSlow(
       impl->value());
   v8::Persistent<v8::Object> wrapperHandle =
       v8::Persistent<v8::Object>::New(wrapper);
+  if (!hasDependentLifetime)
+    wrapperHandle.MarkIndependent();
   getDOMObjectMap().set(impl, wrapperHandle);
   return wrapper;
 }

@@ -1739,6 +1739,8 @@ v8::Handle<v8::Object> V8TestObj::wrapSlow(TestObj* impl) {
   impl->ref();
   v8::Persistent<v8::Object> wrapperHandle =
       v8::Persistent<v8::Object>::New(wrapper);
+  if (!hasDependentLifetime)
+    wrapperHandle.MarkIndependent();
   getDOMObjectMap().set(impl, wrapperHandle);
   return wrapper;
 }
