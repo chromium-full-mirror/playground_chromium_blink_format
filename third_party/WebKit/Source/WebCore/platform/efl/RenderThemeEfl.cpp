@@ -1146,7 +1146,7 @@ void RenderThemeEfl::systemFont(int propId,
 void RenderThemeEfl::adjustProgressBarStyle(CSSStyleSelector* selector,
                                             RenderStyle* style,
                                             Element* element) const {
-  style->setBoxShadow(0);
+  style->setBoxShadow(nullptr);
 }
 
 bool RenderThemeEfl::paintProgressBar(RenderObject* object,
