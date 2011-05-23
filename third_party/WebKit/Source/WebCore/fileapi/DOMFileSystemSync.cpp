@@ -148,7 +148,7 @@ PassRefPtr<File> DOMFileSystemSync::createFile(const FileEntrySync* fileEntry,
   }
   if (!result->m_path.isEmpty())
     platformPath = result->m_path;
-  return File::create(platformPath);
+  return File::createWithName(platformPath, fileEntry->name());
 }
 
 namespace {

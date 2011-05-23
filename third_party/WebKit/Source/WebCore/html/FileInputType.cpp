@@ -173,7 +173,7 @@ void FileInputType::setFileList(const Vector<String>& paths) {
       // script.
       String relativePath =
           paths[i].substring(1 + rootPath.length()).replace('\\', '/');
-      m_fileList->append(File::create(relativePath, paths[i]));
+      m_fileList->append(File::createWithRelativePath(paths[i], relativePath));
     }
     return;
   }
