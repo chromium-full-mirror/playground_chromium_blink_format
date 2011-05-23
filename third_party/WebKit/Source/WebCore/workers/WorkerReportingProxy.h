@@ -53,7 +53,9 @@ class WorkerReportingProxy {
                                                 const String& message,
                                                 int lineNumber,
                                                 const String& sourceURL) = 0;
-
+#if ENABLE(INSPECTOR)
+  virtual void postMessageToPageInspector(const String&) = 0;
+#endif
   // Invoked when close() is invoked on the worker context.
   virtual void workerContextClosed() = 0;
 

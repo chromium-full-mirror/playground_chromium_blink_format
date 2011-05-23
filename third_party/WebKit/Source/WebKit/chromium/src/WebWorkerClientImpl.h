@@ -36,6 +36,7 @@
 #include "WebFileSystem.h"
 #include "WebWorkerClient.h"
 #include "WorkerContextProxy.h"
+#include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
 #include <wtf/RefPtr.h>
 
@@ -73,6 +74,10 @@ class WebWorkerClientImpl : public WebCore::WorkerContextProxy,
       PassOwnPtr<WebCore::MessagePortChannelArray> channels);
   virtual bool hasPendingActivity() const;
   virtual void workerObjectDestroyed();
+
+  virtual void connectToInspector(WorkerContextProxy::PageInspector*);
+  virtual void disconnectFromInspector();
+  virtual void sendMessageToInspector(const String&);
 
   // WebWorkerClient methods:
   // These are called on the main WebKit thread.
@@ -122,6 +127,8 @@ class WebWorkerClientImpl : public WebCore::WorkerContextProxy,
     ASSERT_NOT_REACHED();
     return true;
   }
+
+  virtual void dispatchDevToolsMessage(const WebString&);
 
  private:
   virtual ~WebWorkerClientImpl();
@@ -186,6 +193,7 @@ class WebWorkerClientImpl : public WebCore::WorkerContextProxy,
   unsigned m_unconfirmedMessageCount;
   bool m_workerContextHadPendingActivity;
   ThreadIdentifier m_workerThreadId;
+  WorkerContextProxy::PageInspector* m_pageInspector;
 };
 
 }  // namespace WebKit;

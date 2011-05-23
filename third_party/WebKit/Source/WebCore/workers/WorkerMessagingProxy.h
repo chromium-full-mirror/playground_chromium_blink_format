@@ -79,6 +79,9 @@ class WorkerMessagingProxy : public WorkerContextProxy,
                                                 const String& message,
                                                 int lineNumber,
                                                 const String& sourceURL);
+#if ENABLE(INSPECTOR)
+  virtual void postMessageToPageInspector(const String&);
+#endif
   virtual void confirmMessageFromWorkerObject(bool hasPendingActivity);
   virtual void reportPendingActivity(bool hasPendingActivity);
   virtual void workerContextClosed();

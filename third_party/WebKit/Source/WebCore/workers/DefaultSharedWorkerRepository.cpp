@@ -98,6 +98,9 @@ class SharedWorkerProxy : public ThreadSafeRefCounted<SharedWorkerProxy>,
                                                 const String& message,
                                                 int lineNumber,
                                                 const String& sourceURL);
+#if ENABLE(INSPECTOR)
+  virtual void postMessageToPageInspector(const String&);
+#endif
   virtual void workerContextClosed();
   virtual void workerContextDestroyed();
 
@@ -229,6 +232,10 @@ void SharedWorkerProxy::postConsoleMessageToWorkerObject(
                                          level, message, lineNumber,
                                          sourceURL));
 }
+
+#if ENABLE(INSPECTOR)
+void SharedWorkerProxy::postMessageToPageInspector(const String&) {}
+#endif
 
 void SharedWorkerProxy::workerContextClosed() {
   if (isClosing())
