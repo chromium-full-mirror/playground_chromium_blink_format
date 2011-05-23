@@ -251,13 +251,13 @@ inline Position positionInParentBeforeNode(const Node* node) {
   // node (which is likely an error)
   // Specifically, editing/deleting/delete-ligature-001.html crashes with
   // ASSERT(node->parentNode())
-  return Position(node->nonShadowBoundaryParentNode(), node->nodeIndex(),
+  return Position(node->parentNode(), node->nodeIndex(),
                   Position::PositionIsOffsetInAnchor);
 }
 
 inline Position positionInParentAfterNode(const Node* node) {
-  ASSERT(node->nonShadowBoundaryParentNode());
-  return Position(node->nonShadowBoundaryParentNode(), node->nodeIndex() + 1,
+  ASSERT(node->parentNode());
+  return Position(node->parentNode(), node->nodeIndex() + 1,
                   Position::PositionIsOffsetInAnchor);
 }
 

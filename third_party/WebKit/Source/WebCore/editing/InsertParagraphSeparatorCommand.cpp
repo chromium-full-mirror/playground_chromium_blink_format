@@ -178,7 +178,7 @@ void InsertParagraphSeparatorCommand::doApply() {
   Position canonicalPos = VisiblePosition(insertionPosition).deepEquivalent();
   Element* startBlock = static_cast<Element*>(startBlockNode);
   if (!startBlockNode || !startBlockNode->isElementNode() ||
-      !startBlock->nonShadowBoundaryParentNode() || isTableCell(startBlock) ||
+      !startBlock->parentNode() || isTableCell(startBlock) ||
       startBlock->hasTagName(formTag)
       // FIXME: If the node is hidden, we don't have a canonical position so we
       // will do the wrong thing for tables and <hr>.
