@@ -78,6 +78,7 @@ class InspectorFrontendClient : public WebCore::InspectorFrontendClientLocal {
                           WebKitWebInspector* webInspector,
                           WebCore::Page* inspectorPage,
                           InspectorClient* inspectorClient);
+  virtual ~InspectorFrontendClient();
 
   void disconnectInspectorClient() { m_inspectorClient = 0; }
 
@@ -99,8 +100,6 @@ class InspectorFrontendClient : public WebCore::InspectorFrontendClientLocal {
   virtual void inspectedURLChanged(const WTF::String& newURL);
 
  private:
-  virtual ~InspectorFrontendClient();
-
   WebKitWebView* m_inspectorWebView;
   WebKitWebView* m_inspectedWebView;
   WebKitWebInspector* m_webInspector;
