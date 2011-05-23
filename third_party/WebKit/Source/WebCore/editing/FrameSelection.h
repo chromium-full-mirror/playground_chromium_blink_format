@@ -149,7 +149,6 @@ class FrameSelection : private CaretBase {
   bool isContentRichlyEditable() const {
     return m_selection.isContentRichlyEditable();
   }
-  Node* shadowTreeRootNode() const { return m_selection.shadowTreeRootNode(); }
 
   void moveTo(const Range*, EAffinity, bool userTriggered = false);
   void moveTo(const VisiblePosition&,

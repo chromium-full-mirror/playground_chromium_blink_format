@@ -29,6 +29,8 @@
 #include "HTMLNames.h"
 #include "HTMLTextAreaElement.h"
 #include "HitTestResult.h"
+#include "ShadowRoot.h"
+#include "TextControlInnerElements.h"
 
 namespace WebCore {
 
@@ -39,6 +41,10 @@ RenderTextControlMultiLine::RenderTextControlMultiLine(Node* node,
 RenderTextControlMultiLine::~RenderTextControlMultiLine() {
   if (node() && node()->inDocument())
     static_cast<HTMLTextAreaElement*>(node())->rendererWillBeDestroyed();
+}
+
+HTMLElement* RenderTextControlMultiLine::innerTextElement() const {
+  return toHTMLElement(toElement(node())->shadowRoot()->firstChild());
 }
 
 void RenderTextControlMultiLine::subtreeHasChanged() {
@@ -107,7 +113,6 @@ int RenderTextControlMultiLine::baselinePosition(
 }
 
 void RenderTextControlMultiLine::updateFromElement() {
-  createSubtreeIfNeeded(0);
   RenderTextControl::updateFromElement();
 
   setInnerTextValue(static_cast<HTMLTextAreaElement*>(node())->value());

@@ -44,7 +44,9 @@
 #include "RenderStyle.h"
 #include "RenderTextControlMultiLine.h"
 #include "ScriptEventListener.h"
+#include "ShadowRoot.h"
 #include "Text.h"
+#include "TextControlInnerElements.h"
 #include "TextIterator.h"
 #include "VisibleSelection.h"
 #include <wtf/StdLibExtras.h>
@@ -82,7 +84,16 @@ PassRefPtr<HTMLTextAreaElement> HTMLTextAreaElement::create(
     const QualifiedName& tagName,
     Document* document,
     HTMLFormElement* form) {
-  return adoptRef(new HTMLTextAreaElement(tagName, document, form));
+  RefPtr<HTMLTextAreaElement> textArea =
+      adoptRef(new HTMLTextAreaElement(tagName, document, form));
+  textArea->createShadowSubtree();
+  return textArea.release();
+}
+
+void HTMLTextAreaElement::createShadowSubtree() {
+  ExceptionCode ec = 0;
+  ensureShadowRoot()->appendChild(
+      TextControlInnerTextElement::create(document()), ec);
 }
 
 const AtomicString& HTMLTextAreaElement::formControlType() const {
