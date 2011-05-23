@@ -822,7 +822,7 @@ void ContainerNode::childrenChanged(bool changedByParser,
                         childCountDelta);
   if (!changedByParser && childCountDelta)
     document()->nodeChildrenChanged(this);
-  if (document()->hasNodeListCaches())
+  if (treeScope()->hasNodeListCaches())
     notifyNodeListsChildrenChanged();
 }
 
