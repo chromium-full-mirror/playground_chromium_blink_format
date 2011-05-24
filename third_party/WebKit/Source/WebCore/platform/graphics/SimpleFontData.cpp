@@ -58,7 +58,7 @@ SimpleFontData::SimpleFontData(const FontPlatformData& platformData,
   platformCharWidthInit();
 }
 
-SimpleFontData::SimpleFontData(PassOwnPtr<SimpleFontData::FontData> fontData,
+SimpleFontData::SimpleFontData(PassOwnPtr<AdditionalFontData> fontData,
                                int size,
                                bool syntheticBold,
                                bool syntheticItalic)

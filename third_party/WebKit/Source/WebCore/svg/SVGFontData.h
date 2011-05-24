@@ -26,7 +26,7 @@
 
 namespace WebCore {
 
-class SVGFontData : public SimpleFontData::FontData {
+class SVGFontData : public SimpleFontData::AdditionalFontData {
  public:
   static PassOwnPtr<SVGFontData> create(SVGFontFaceElement* element) {
     return adoptPtr(new SVGFontData(element));
@@ -34,7 +34,6 @@ class SVGFontData : public SimpleFontData::FontData {
 
   virtual ~SVGFontData() {}
 
-  virtual bool isSVGFontData() const { return true; }
   virtual void initializeFontData(SimpleFontData*, int size);
 
   SVGFontFaceElement* svgFontFaceElement() const {
