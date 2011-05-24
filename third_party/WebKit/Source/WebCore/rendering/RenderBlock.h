@@ -28,6 +28,7 @@
 #include "RenderBox.h"
 #include "RenderLineBoxList.h"
 #include "RootInlineBox.h"
+#include "TextRun.h"
 #include <wtf/OwnPtr.h>
 #include <wtf/ListHashSet.h>
 
@@ -222,14 +223,23 @@ class RenderBlock : public RenderBox {
                                   RenderObject*,
                                   InlineBidiResolver&);
 
-  static TextRun constructTextRunAllowTrailingExpansion(
+  static TextRun constructTextRun(
+      RenderObject* context,
+      const Font&,
       const String&,
       RenderStyle*,
+      TextRun::ExpansionBehavior = TextRun::AllowTrailingExpansion |
+                                   TextRun::ForbidLeadingExpansion,
       TextRunFlags = DefaultTextRunFlags);
-  static TextRun constructTextRunAllowTrailingExpansion(
+
+  static TextRun constructTextRun(
+      RenderObject* context,
+      const Font&,
       const UChar*,
       int length,
       RenderStyle*,
+      TextRun::ExpansionBehavior = TextRun::AllowTrailingExpansion |
+                                   TextRun::ForbidLeadingExpansion,
       TextRunFlags = DefaultTextRunFlags);
 
   ColumnInfo* columnInfo() const;

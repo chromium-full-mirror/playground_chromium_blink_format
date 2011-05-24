@@ -113,8 +113,11 @@ class InlineTextBox : public InlineBox {
   int selectionBottom();
   int selectionHeight();
 
-  TextRun constructTextRun(RenderStyle*, BufferForAppendingHyphen* = 0) const;
   TextRun constructTextRun(RenderStyle*,
+                           const Font&,
+                           BufferForAppendingHyphen* = 0) const;
+  TextRun constructTextRun(RenderStyle*,
+                           const Font&,
                            const UChar*,
                            int length,
                            BufferForAppendingHyphen* = 0) const;

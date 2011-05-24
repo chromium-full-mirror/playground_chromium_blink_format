@@ -49,8 +49,9 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
     setShadow = true;
   }
 
+  const Font& font = style->font();
   if (selectionState() != RenderObject::SelectionNone) {
-    paintSelection(context, tx, ty, style, style->font());
+    paintSelection(context, tx, ty, style, font);
 
     // Select the correct color for painting the text.
     Color foreground = paintInfo.forceBlackText
@@ -62,8 +63,8 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
 
   // FIXME: Why is this always LTR? Fix by passing correct text run flags below.
   context->drawText(
-      style->font(),
-      RenderBlock::constructTextRunAllowTrailingExpansion(m_str, style),
+      font, RenderBlock::constructTextRun(renderer(), font, m_str, style,
+                                          TextRun::AllowTrailingExpansion),
       IntPoint(m_x + tx, m_y + ty + style->fontMetrics().ascent()));
 
   // Restore the regular fill color.
@@ -85,10 +86,11 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
 
 IntRect EllipsisBox::selectionRect(int tx, int ty) {
   RenderStyle* style = m_renderer->style(m_firstLine);
-  const Font& f = style->font();
+  const Font& font = style->font();
   // FIXME: Why is this always LTR? Fix by passing correct text run flags below.
-  return enclosingIntRect(f.selectionRectForText(
-      RenderBlock::constructTextRunAllowTrailingExpansion(m_str, style),
+  return enclosingIntRect(font.selectionRectForText(
+      RenderBlock::constructTextRun(renderer(), font, m_str, style,
+                                    TextRun::AllowTrailingExpansion),
       IntPoint(m_x + tx, m_y + ty + root()->selectionTop()),
       root()->selectionHeight()));
 }
@@ -115,7 +117,8 @@ void EllipsisBox::paintSelection(GraphicsContext* context,
   context->clip(IntRect(m_x + tx, y + ty, m_logicalWidth, h));
   // FIXME: Why is this always LTR? Fix by passing correct text run flags below.
   context->drawHighlightForText(
-      font, RenderBlock::constructTextRunAllowTrailingExpansion(m_str, style),
+      font, RenderBlock::constructTextRun(renderer(), font, m_str, style,
+                                          TextRun::AllowTrailingExpansion),
       IntPoint(m_x + tx, m_y + ty + y), h, c, style->colorSpace());
 }
 

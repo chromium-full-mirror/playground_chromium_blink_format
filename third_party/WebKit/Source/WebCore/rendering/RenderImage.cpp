@@ -40,7 +40,6 @@
 #include "Page.h"
 #include "RenderLayer.h"
 #include "RenderView.h"
-#include "TextRun.h"
 #include <wtf/UnusedParam.h>
 
 using namespace std;
@@ -102,7 +101,9 @@ bool RenderImage::setImageSizeForAltText(CachedImage* newImage /* = 0 */) {
   // we have an alt and the user meant it (its not a text we invented)
   if (!m_altText.isEmpty()) {
     const Font& font = style()->font();
-    IntSize textSize(min(font.width(TextRun(m_altText)), maxAltTextWidth),
+    IntSize textSize(min(font.width(RenderBlock::constructTextRun(
+                             this, font, m_altText, style())),
+                         maxAltTextWidth),
                      min(font.fontMetrics().height(), maxAltTextHeight));
     imageSize = imageSize.expandedTo(textSize);
   }
@@ -292,7 +293,8 @@ void RenderImage::paintReplaced(PaintInfo& paintInfo, int tx, int ty) {
 
         // Only draw the alt text if it'll fit within the content box,
         // and only if it fits above the error image.
-        TextRun textRun(text);
+        TextRun textRun =
+            RenderBlock::constructTextRun(this, font, text, style());
         int textWidth = font.width(textRun);
         if (errorPictureDrawn) {
           if (usableWidth >= textWidth && fontMetrics.height() <= imageY)
