@@ -72,6 +72,7 @@ class WorkerThreadableWebSocketChannel
   virtual bool send(const String& message);
   virtual unsigned long bufferedAmount() const;
   virtual void close();
+  virtual void fail(const String& reason);
   virtual void disconnect();  // Will suppress didClose().
   virtual void suspend();
   virtual void resume();
@@ -107,6 +108,7 @@ class WorkerThreadableWebSocketChannel
     void send(const String& message);
     void bufferedAmount();
     void close();
+    void fail(const String& reason);
     void disconnect();
     void suspend();
     void resume();
@@ -146,6 +148,7 @@ class WorkerThreadableWebSocketChannel
     bool send(const String& message);
     unsigned long bufferedAmount();
     void close();
+    void fail(const String& reason);
     void disconnect();
     void suspend();
     void resume();
@@ -200,6 +203,9 @@ class WorkerThreadableWebSocketChannel
                              const String& message);
   static void mainThreadBufferedAmount(ScriptExecutionContext*, Peer*);
   static void mainThreadClose(ScriptExecutionContext*, Peer*);
+  static void mainThreadFail(ScriptExecutionContext*,
+                             Peer*,
+                             const String& reason);
   static void mainThreadDestroy(ScriptExecutionContext*, Peer*);
   static void mainThreadSuspend(ScriptExecutionContext*, Peer*);
   static void mainThreadResume(ScriptExecutionContext*, Peer*);

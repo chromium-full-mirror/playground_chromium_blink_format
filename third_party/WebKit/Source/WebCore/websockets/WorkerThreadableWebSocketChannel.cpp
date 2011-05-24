@@ -91,6 +91,11 @@ void WorkerThreadableWebSocketChannel::close() {
     m_bridge->close();
 }
 
+void WorkerThreadableWebSocketChannel::fail(const String& reason) {
+  if (m_bridge)
+    m_bridge->fail(reason);
+}
+
 void WorkerThreadableWebSocketChannel::disconnect() {
   m_bridge->disconnect();
   m_bridge.clear();
@@ -179,6 +184,13 @@ void WorkerThreadableWebSocketChannel::Peer::close() {
     return;
   m_mainWebSocketChannel->close();
   m_mainWebSocketChannel = 0;
+}
+
+void WorkerThreadableWebSocketChannel::Peer::fail(const String& reason) {
+  ASSERT(isMainThread());
+  if (!m_mainWebSocketChannel)
+    return;
+  m_mainWebSocketChannel->fail(reason);
 }
 
 void WorkerThreadableWebSocketChannel::Peer::disconnect() {
@@ -391,6 +403,24 @@ void WorkerThreadableWebSocketChannel::Bridge::close() {
   m_loaderProxy.postTaskToLoader(
       createCallbackTask(&WorkerThreadableWebSocketChannel::mainThreadClose,
                          AllowCrossThreadAccess(m_peer)));
+}
+
+void WorkerThreadableWebSocketChannel::mainThreadFail(
+    ScriptExecutionContext* context,
+    Peer* peer,
+    const String& reason) {
+  ASSERT(isMainThread());
+  ASSERT_UNUSED(context, context->isDocument());
+  ASSERT(peer);
+
+  peer->fail(reason);
+}
+
+void WorkerThreadableWebSocketChannel::Bridge::fail(const String& reason) {
+  ASSERT(m_peer);
+  m_loaderProxy.postTaskToLoader(
+      createCallbackTask(&WorkerThreadableWebSocketChannel::mainThreadFail,
+                         AllowCrossThreadAccess(m_peer), reason));
 }
 
 void WorkerThreadableWebSocketChannel::mainThreadDestroy(
