@@ -66,7 +66,6 @@ class RealtimeAnalyserNode : public AudioNode {
     return m_analyser.smoothingTimeConstant();
   }
 
-#if ENABLE(WEBGL)
   void getFloatFrequencyData(Float32Array* array) {
     m_analyser.getFloatFrequencyData(array);
   }
@@ -76,7 +75,6 @@ class RealtimeAnalyserNode : public AudioNode {
   void getByteTimeDomainData(Uint8Array* array) {
     m_analyser.getByteTimeDomainData(array);
   }
-#endif
 
  private:
   RealtimeAnalyserNode(AudioContext*, double sampleRate);
