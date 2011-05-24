@@ -56,23 +56,23 @@ JSAudioContextConstructor::constructJSAudioContext(ExecState* exec) {
   JSAudioContextConstructor* jsConstructor =
       static_cast<JSAudioContextConstructor*>(exec->callee());
   if (!jsConstructor)
-    return throwError(
+    return throwVMError(
         exec, createReferenceError(
                   exec, "AudioContext constructor callee is unavailable"));
 
   ScriptExecutionContext* scriptExecutionContext =
       jsConstructor->scriptExecutionContext();
   if (!scriptExecutionContext)
-    return throwError(exec,
-                      createReferenceError(exec,
-                                           "AudioContext constructor script "
-                                           "execution context is unavailable"));
+    return throwVMError(
+        exec, createReferenceError(exec,
+                                   "AudioContext constructor script execution "
+                                   "context is unavailable"));
 
   if (!scriptExecutionContext->isDocument())
-    return throwError(exec, createReferenceError(
-                                exec,
-                                "AudioContext constructor called in a script "
-                                "execution context which is not a document"));
+    return throwVMError(exec, createReferenceError(
+                                  exec,
+                                  "AudioContext constructor called in a script "
+                                  "execution context which is not a document"));
 
   Document* document = static_cast<Document*>(scriptExecutionContext);
 
@@ -87,7 +87,8 @@ JSAudioContextConstructor::constructJSAudioContext(ExecState* exec) {
     // new AudioContext(in unsigned long numberOfChannels, in unsigned long
     // numberOfFrames, in float sampleRate);
     if (exec->argumentCount() < 3)
-      return throwError(exec, createSyntaxError(exec, "Not enough arguments"));
+      return throwVMError(exec,
+                          createSyntaxError(exec, "Not enough arguments"));
 
     unsigned numberOfChannels = exec->argument(0).toInt32(exec);
     unsigned numberOfFrames = exec->argument(1).toInt32(exec);
@@ -98,7 +99,7 @@ JSAudioContextConstructor::constructJSAudioContext(ExecState* exec) {
   }
 
   if (!audioContext.get())
-    return throwError(
+    return throwVMError(
         exec, createReferenceError(exec, "Error creating AudioContext"));
 
   return JSValue::encode(
