@@ -70,8 +70,6 @@ class RenderSVGImage : public RenderSVGModelObject {
   virtual void layout();
   virtual void paint(PaintInfo&, int parentX, int parentY);
 
-  virtual bool requiresLayer() const { return false; }
-
   virtual bool nodeAtFloatPoint(const HitTestRequest&,
                                 HitTestResult&,
                                 const FloatPoint& pointInParent,
