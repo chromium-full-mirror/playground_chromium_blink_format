@@ -133,10 +133,8 @@ RenderObject* HTMLPlugInImageElement::createRenderer(RenderArena* arena,
 void HTMLPlugInImageElement::recalcStyle(StyleChange ch) {
   // FIXME: Why is this necessary?  Manual re-attach is almost always wrong.
   if (!useFallbackContent() && needsWidgetUpdate() && renderer() &&
-      !isImageType()) {
-    detach();
-    attach();
-  }
+      !isImageType())
+    reattach();
   HTMLPlugInElement::recalcStyle(ch);
 }
 

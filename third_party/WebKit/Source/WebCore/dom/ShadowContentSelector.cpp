@@ -60,7 +60,7 @@ void ShadowContentSelector::attachChildrenFor(
     if (!contentElement->shouldInclude(child))
       continue;
 
-    child->forceReattach();
+    child->reattach();
     m_children[i] = 0;
   }
 
