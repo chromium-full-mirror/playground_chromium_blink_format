@@ -205,35 +205,34 @@ void Image::drawPattern(GraphicsContext* ctxt,
   ctxt->clip(
       IntRect(dstRect.x(), dstRect.y(), dstRect.width(), dstRect.height()));
 
-  float currentW = 0;
-  float currentH = 0;
+  float adjustedX = 0;
+  float adjustedY = 0;
+
+  adjustedX =
+      phase.x() - dstRect.x() * narrowPrecisionToFloat(patternTransform.a());
+  adjustedY =
+      (phase.y() - dstRect.y() * narrowPrecisionToFloat(patternTransform.d()));
 
 #if USE(WXGC)
   wxGraphicsContext* gc = context->GetGraphicsContext();
-
-  float adjustedX =
-      phase.x() + srcRect.x() * narrowPrecisionToFloat(patternTransform.a());
-  float adjustedY =
-      phase.y() + srcRect.y() * narrowPrecisionToFloat(patternTransform.d());
-
   gc->ConcatTransform(patternTransform);
 #else
   wxMemoryDC mydc;
   mydc.SelectObject(*bitmap);
 #endif
 
-  wxPoint origin(context->GetDeviceOrigin());
-  wxSize clientSize(context->GetSize());
+  float currentW = adjustedX;
+  float currentH = adjustedY;
 
-  while (currentW < dstRect.width() && currentW < clientSize.x - origin.x) {
-    while (currentH < dstRect.height() && currentH < clientSize.y - origin.y) {
+  while (currentW <= dstRect.x() + dstRect.width()) {
+    while (currentH <= dstRect.y() + dstRect.height()) {
 #if USE(WXGC)
 #if wxCHECK_VERSION(2, 9, 0)
-      gc->DrawBitmap(*bitmap, adjustedX + currentW, adjustedY + currentH,
-                     (wxDouble)srcRect.width(), (wxDouble)srcRect.height());
+      gc->DrawBitmap(*bitmap, currentW, currentH, (wxDouble)srcRect.width(),
+                     (wxDouble)srcRect.height());
 #else
-      gc->DrawGraphicsBitmap(*bitmap, adjustedX + currentW,
-                             adjustedY + currentH, (wxDouble)srcRect.width(),
+      gc->DrawGraphicsBitmap(*bitmap, currentW, currentH,
+                             (wxDouble)srcRect.width(),
                              (wxDouble)srcRect.height());
 #endif
 #else
@@ -245,7 +244,7 @@ void Image::drawPattern(GraphicsContext* ctxt,
       currentH += srcRect.height();
     }
     currentW += srcRect.width();
-    currentH = 0;
+    currentH = adjustedY;
   }
   ctxt->restore();
 
