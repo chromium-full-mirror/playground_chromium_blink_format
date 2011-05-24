@@ -30,7 +30,7 @@
 #include "DrawingAreaMessageKinds.h"
 #include "DrawingAreaProxyMessageKinds.h"
 #include "MessageID.h"
-#include "UpdateChunk.h"
+#include "UpdateInfo.h"
 #include "WebCoreArgumentCoders.h"
 #include "WebPageProxy.h"
 #include "WebProcessProxy.h"
@@ -131,17 +131,17 @@ void TiledDrawingAreaProxy::didReceiveMessage(
   switch (messageID.get<DrawingAreaProxyLegacyMessage::Kind>()) {
     case DrawingAreaProxyLegacyMessage::TileUpdated: {
       int tileID;
-      UpdateChunk updateChunk;
+      UpdateInfo updateInfo;
       float scale;
       unsigned pendingUpdateCount;
       if (!arguments->decode(
-              CoreIPC::Out(tileID, updateChunk, scale, pendingUpdateCount)))
+              CoreIPC::Out(tileID, updateInfo, scale, pendingUpdateCount)))
         return;
 
       TiledDrawingAreaTile* tile = m_tilesByID.get(tileID);
       ASSERT(!tile || tile->ID() == tileID);
       if (tile)
-        tile->updateFromChunk(&updateChunk, scale);
+        tile->incorporateUpdate(updateInfo, scale);
       tileBufferUpdateComplete();
       break;
     }
@@ -166,10 +166,11 @@ void TiledDrawingAreaProxy::didReceiveMessage(
       break;
     }
     case DrawingAreaProxyLegacyMessage::SnapshotTaken: {
-      UpdateChunk chunk;
-      if (!arguments->decode(CoreIPC::Out(chunk)))
+      ShareableBitmap::Handle handle;
+      if (!arguments->decode(CoreIPC::Out(handle)))
         return;
-      snapshotTaken(chunk);
+      RefPtr<ShareableBitmap> bitmap = ShareableBitmap::create(handle);
+      snapshotTaken(bitmap.get());
       break;
     }
     default:
@@ -187,7 +188,7 @@ void TiledDrawingAreaProxy::requestTileUpdate(int tileID,
 void TiledDrawingAreaProxy::waitUntilUpdatesComplete() {
   while (hasPendingUpdates()) {
     int tileID;
-    UpdateChunk updateChunk;
+    UpdateInfo updateInfo;
     float scale;
     unsigned pendingUpdateCount;
     static const double tileUpdateTimeout = 10.0;
@@ -198,12 +199,12 @@ void TiledDrawingAreaProxy::waitUntilUpdatesComplete() {
     if (!arguments)
       break;
     if (!arguments->decode(
-            CoreIPC::Out(tileID, updateChunk, scale, pendingUpdateCount)))
+            CoreIPC::Out(tileID, updateInfo, scale, pendingUpdateCount)))
       break;
     TiledDrawingAreaTile* tile = m_tilesByID.get(tileID);
     ASSERT(!tile || tile->ID() == tileID);
     if (tile)
-      tile->updateFromChunk(&updateChunk, scale);
+      tile->incorporateUpdate(updateInfo, scale);
   }
   tileBufferUpdateComplete();
 }

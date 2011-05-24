@@ -30,7 +30,7 @@
 
 #include "DrawingAreaMessageKinds.h"
 #include "DrawingAreaProxyMessageKinds.h"
-#include "UpdateChunk.h"
+#include "ShareableBitmap.h"
 #include "WKAPICast.h"
 #include "WebPageProxy.h"
 
@@ -59,8 +59,8 @@ WebPageProxy* TiledDrawingAreaProxy::page() {
   return toImpl(m_webView->page()->pageRef());
 }
 
-void TiledDrawingAreaProxy::snapshotTaken(UpdateChunk& chunk) {
-  emit m_webView->snapshotTaken(chunk.createImage());
+void TiledDrawingAreaProxy::snapshotTaken(ShareableBitmap* bitmap) {
+  emit m_webView->snapshotTaken(bitmap->createQImage());
 }
 
 }  // namespace WebKit
