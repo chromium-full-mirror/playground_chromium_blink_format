@@ -1098,34 +1098,6 @@ class Interpreter {
     return JSRegExpErrorNoMatch;
   }
 
-  void lookupForBeginChars() {
-    int character;
-    bool firstSingleCharFound;
-
-    while (true) {
-      if (input.isNotAvailableInput(2))
-        return;
-
-      firstSingleCharFound = false;
-
-      character = input.readPair();
-
-      for (unsigned i = 0; i < pattern->m_beginChars.size(); ++i) {
-        BeginChar bc = pattern->m_beginChars[i];
-
-        if (!firstSingleCharFound && bc.value <= 0xFFFF) {
-          firstSingleCharFound = true;
-          character &= 0xFFFF;
-        }
-
-        if ((character | bc.mask) == bc.value)
-          return;
-      }
-
-      input.next();
-    }
-  }
-
 #define MATCH_NEXT() \
   {                  \
     ++context->term; \
@@ -1139,16 +1111,12 @@ class Interpreter {
 #define currentTerm() (disjunction->terms[context->term])
   JSRegExpResult matchDisjunction(ByteDisjunction* disjunction,
                                   DisjunctionContext* context,
-                                  bool btrack = false,
-                                  bool isBody = false) {
+                                  bool btrack = false) {
     if (!--remainingMatchCount)
       return JSRegExpErrorHitLimit;
 
     if (btrack)
       BACKTRACK();
-
-    if (pattern->m_containsBeginChars && isBody)
-      lookupForBeginChars();
 
     context->matchBegin = input.getPos();
     context->term = 0;
@@ -1347,9 +1315,6 @@ class Interpreter {
 
         input.next();
 
-        if (pattern->m_containsBeginChars && isBody)
-          lookupForBeginChars();
-
         context->matchBegin = input.getPos();
 
         if (currentTerm().alternative.onceThrough)
@@ -1484,7 +1449,7 @@ class Interpreter {
         allocDisjunctionContext(pattern->m_body.get());
 
     JSRegExpResult result =
-        matchDisjunction(pattern->m_body.get(), context, false, true);
+        matchDisjunction(pattern->m_body.get(), context, false);
     if (result == JSRegExpMatch) {
       output[0] = context->matchBegin;
       output[1] = context->matchEnd;
