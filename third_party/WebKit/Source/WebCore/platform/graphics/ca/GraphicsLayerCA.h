@@ -76,6 +76,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   virtual void setPosition(const FloatPoint&);
   virtual void setAnchorPoint(const FloatPoint3D&);
   virtual void setSize(const FloatSize&);
+  virtual void setBoundsOrigin(const FloatPoint&);
 
   virtual void setTransform(const TransformationMatrix&);
 
@@ -325,7 +326,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   void updateLayerNames();
   void updateSublayerList();
   void updateLayerPosition();
-  void updateLayerSize();
+  void updateBounds();
   void updateAnchorPoint();
   void updateTransform();
   void updateChildrenTransform();
@@ -386,7 +387,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
                                // and size if tiling changes?
     PositionChanged = 1 << 3,
     AnchorPointChanged = 1 << 4,
-    SizeChanged = 1 << 5,
+    BoundsChanged = 1 << 5,
     TransformChanged = 1 << 6,
     ChildrenTransformChanged = 1 << 7,
     Preserves3DChanged = 1 << 8,
