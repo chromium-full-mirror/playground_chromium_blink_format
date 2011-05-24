@@ -2433,7 +2433,9 @@ void Editor::markAllMisspellingsAndBadGrammarInRanges(
         continue;
 
       if (shouldShowCorrectionPanel) {
-        ASSERT(SUPPORT_AUTOCORRECTION_PANEL);
+#if !USE(AUTOCORRECTION_PANEL)
+        ASSERT_NOT_REACHED();
+#endif
         // shouldShowCorrectionPanel can be true only when the panel is
         // available.
         if (resultLocation + resultLength == spellingRangeEndOffset) {

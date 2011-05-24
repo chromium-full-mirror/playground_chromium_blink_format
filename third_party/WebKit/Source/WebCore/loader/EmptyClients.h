@@ -709,7 +709,7 @@ class EmptyEditorClient : public EditorClient {
 #endif
   TextCheckerClient* textChecker() { return &m_textCheckerClient; }
 
-#if SUPPORT_AUTOCORRECTION_PANEL
+#if USE(AUTOCORRECTION_PANEL)
   virtual void showCorrectionPanel(CorrectionPanelInfo::PanelType,
                                    const FloatRect&,
                                    const String&,

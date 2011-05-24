@@ -37,7 +37,7 @@
 
 namespace WebCore {
 
-#if SUPPORT_AUTOCORRECTION_PANEL
+#if USE(AUTOCORRECTION_PANEL)
 // On Mac OS X, we use this command to keep track of user undoing a correction
 // for the first time.
 // This information is needed by spell checking service to update user specific
@@ -103,7 +103,7 @@ void SpellingCorrectionCommand::doApply() {
       m_selectionToBeCorrected, FrameSelection::SpellCorrectionTriggered |
                                     FrameSelection::CloseTyping |
                                     FrameSelection::ClearTypingStyle));
-#if SUPPORT_AUTOCORRECTION_PANEL
+#if USE(AUTOCORRECTION_PANEL)
   applyCommandToComposite(SpellingCorrectionRecordUndoCommand::create(
       document(), m_corrected, m_correction));
 #endif

@@ -160,7 +160,7 @@ class EditorClient {
     AutocorrectionReverted
   };
 
-#if SUPPORT_AUTOCORRECTION_PANEL
+#if USE(AUTOCORRECTION_PANEL)
   virtual void showCorrectionPanel(
       CorrectionPanelInfo::PanelType,
       const FloatRect& boundingBoxOfReplacedString,
