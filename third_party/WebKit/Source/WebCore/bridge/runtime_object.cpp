@@ -47,7 +47,9 @@ RuntimeObject::RuntimeObject(ExecState*,
   ASSERT(inherits(&s_info));
 }
 
-RuntimeObject::~RuntimeObject() {}
+RuntimeObject::~RuntimeObject() {
+  ASSERT(!m_instance);
+}
 
 void RuntimeObject::invalidate() {
   ASSERT(m_instance);
