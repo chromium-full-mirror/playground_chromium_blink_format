@@ -120,6 +120,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   virtual float valueForRange() const;
   virtual float maxValueForRange() const;
   virtual float minValueForRange() const;
+  virtual float stepValueForRange() const;
   virtual AccessibilityObject* selectedRadioButton();
   virtual AccessibilityObject* selectedTabItem();
   virtual int layoutCount() const;
@@ -283,6 +284,8 @@ class AccessibilityRenderObject : public AccessibilityObject {
   AccessibilityRole determineAriaRoleAttribute() const;
 
   bool isTabItemSelected() const;
+  void alterSliderValue(bool increase);
+  void changeValueByStep(bool increase);
   bool isNativeCheckboxOrRadio() const;
   IntRect checkboxOrRadioRect() const;
   void addRadioButtonGroupMembers(
