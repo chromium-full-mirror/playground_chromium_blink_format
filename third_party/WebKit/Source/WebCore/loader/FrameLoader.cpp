@@ -118,7 +118,7 @@
 #include "SVGViewSpec.h"
 #endif
 
-#if ENABLE(WEB_ARCHIVE)
+#if ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)
 #include "Archive.h"
 #include "ArchiveFactory.h"
 #endif
@@ -1085,10 +1085,10 @@ void FrameLoader::loadURLIntoChildFrame(const KURL& url,
                                         Frame* childFrame) {
   ASSERT(childFrame);
 
-#if ENABLE(WEB_ARCHIVE)
+#if ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)
   RefPtr<Archive> subframeArchive =
       activeDocumentLoader()->popArchiveForSubframe(
-          childFrame->tree()->uniqueName());
+          childFrame->tree()->uniqueName(), url);
   if (subframeArchive) {
     childFrame->loader()->loadArchive(subframeArchive.release());
     return;
@@ -1114,11 +1114,11 @@ void FrameLoader::loadURLIntoChildFrame(const KURL& url,
                                 0, 0);
 }
 
-#if ENABLE(WEB_ARCHIVE)
-void FrameLoader::loadArchive(PassRefPtr<Archive> prpArchive) {
-  RefPtr<Archive> archive = prpArchive;
+#if ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)
+void FrameLoader::loadArchive(PassRefPtr<Archive> archive) {
+  m_archive = archive;
 
-  ArchiveResource* mainResource = archive->mainResource();
+  ArchiveResource* mainResource = m_archive->mainResource();
   ASSERT(mainResource);
   if (!mainResource)
     return;
@@ -1133,10 +1133,10 @@ void FrameLoader::loadArchive(PassRefPtr<Archive> prpArchive) {
 
   RefPtr<DocumentLoader> documentLoader =
       m_client->createDocumentLoader(request, substituteData);
-  documentLoader->addAllArchiveResources(archive.get());
+  documentLoader->addAllArchiveResources(m_archive.get());
   load(documentLoader.get());
 }
-#endif  // ENABLE(WEB_ARCHIVE)
+#endif  // ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)
 
 ObjectContentType FrameLoader::defaultObjectContentType(
     const KURL& url,
@@ -2011,7 +2011,7 @@ void FrameLoader::stopAllLoaders(
 
   setProvisionalDocumentLoader(0);
 
-#if ENABLE(WEB_ARCHIVE)
+#if ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)
   if (m_documentLoader)
     m_documentLoader->clearArchiveResources();
 #endif
@@ -2565,23 +2565,24 @@ void FrameLoader::finishedLoadingDocument(DocumentLoader* loader) {
     return;
 #endif
 
-#if !ENABLE(WEB_ARCHIVE)
+#if !ENABLE(WEB_ARCHIVE) && !ENABLE(MHTML)
   m_client->finishedLoading(loader);
 #else
   // Give archive machinery a crack at this document. If the MIME type is not an
   // archive type, it will return 0.
-  RefPtr<Archive> archive = ArchiveFactory::create(
-      loader->mainResourceData().get(), loader->responseMIMEType());
-  if (!archive) {
+  m_archive = ArchiveFactory::create(loader->response().url(),
+                                     loader->mainResourceData().get(),
+                                     loader->responseMIMEType());
+  if (!m_archive) {
     m_client->finishedLoading(loader);
     return;
   }
 
   // FIXME: The remainder of this function should be moved to DocumentLoader.
 
-  loader->addAllArchiveResources(archive.get());
+  loader->addAllArchiveResources(m_archive.get());
 
-  ArchiveResource* mainResource = archive->mainResource();
+  ArchiveResource* mainResource = m_archive->mainResource();
   loader->setParsedArchiveData(mainResource->data());
 
   loader->writer()->setMIMEType(mainResource->mimeType());

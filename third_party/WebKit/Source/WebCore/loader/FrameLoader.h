@@ -138,7 +138,7 @@ class FrameLoader {
             const String& frameName,
             bool lockHistory);  // Called by WebPluginController.
 
-#if ENABLE(WEB_ARCHIVE)
+#if ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)
   void loadArchive(PassRefPtr<Archive>);
 #endif
 
@@ -402,6 +402,10 @@ class FrameLoader {
 
   NetworkingContext* networkingContext() const;
 
+#if ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)
+  Archive* archive() const { return m_archive.get(); }
+#endif
+
  private:
   void checkTimerFired(Timer<FrameLoader>*);
 
@@ -616,6 +620,10 @@ class FrameLoader {
   SandboxFlags m_forcedSandboxFlags;
 
   RefPtr<FrameNetworkingContext> m_networkingContext;
+
+#if ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)
+  RefPtr<Archive> m_archive;
+#endif
 
   KURL m_previousUrl;
 };

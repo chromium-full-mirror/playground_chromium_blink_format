@@ -32,8 +32,11 @@
 #include "MIMETypeRegistry.h"
 #include "PlatformString.h"
 
-#if USE(CF) && !PLATFORM(QT)
+#if USE(CF) && !PLATFORM(QT) && ENABLE(WEB_ARCHIVE)
 #include "LegacyWebArchive.h"
+#endif
+#if ENABLE(MHTML)
+#include "MHTMLArchive.h"
 #endif
 
 #include <wtf/HashMap.h>
@@ -42,7 +45,7 @@
 
 namespace WebCore {
 
-typedef PassRefPtr<Archive> RawDataCreationFunction(SharedBuffer*);
+typedef PassRefPtr<Archive> RawDataCreationFunction(const KURL&, SharedBuffer*);
 typedef HashMap<String, RawDataCreationFunction*, CaseFoldingHash>
     ArchiveMIMETypesMap;
 
@@ -50,8 +53,9 @@ typedef HashMap<String, RawDataCreationFunction*, CaseFoldingHash>
 // subclasses
 // of Archive. This adaptor makes the functions have a uniform return type.
 template <typename ArchiveClass>
-static PassRefPtr<Archive> archiveFactoryCreate(SharedBuffer* buffer) {
-  return ArchiveClass::create(buffer);
+static PassRefPtr<Archive> archiveFactoryCreate(const KURL& url,
+                                                SharedBuffer* buffer) {
+  return ArchiveClass::create(url, buffer);
 }
 
 static ArchiveMIMETypesMap& archiveMIMETypes() {
@@ -61,9 +65,12 @@ static ArchiveMIMETypesMap& archiveMIMETypes() {
   if (initialized)
     return mimeTypes;
 
-#if USE(CF)
+#if ENABLE(WEB_ARCHIVE) && USE(CF)
   mimeTypes.set("application/x-webarchive",
                 archiveFactoryCreate<LegacyWebArchive>);
+#endif
+#if ENABLE(MHTML)
+  mimeTypes.set("multipart/related", archiveFactoryCreate<MHTMLArchive>);
 #endif
 
   initialized = true;
@@ -74,11 +81,12 @@ bool ArchiveFactory::isArchiveMimeType(const String& mimeType) {
   return !mimeType.isEmpty() && archiveMIMETypes().contains(mimeType);
 }
 
-PassRefPtr<Archive> ArchiveFactory::create(SharedBuffer* data,
+PassRefPtr<Archive> ArchiveFactory::create(const KURL& url,
+                                           SharedBuffer* data,
                                            const String& mimeType) {
   RawDataCreationFunction* function =
       mimeType.isEmpty() ? 0 : archiveMIMETypes().get(mimeType);
-  return function ? function(data) : PassRefPtr<Archive>(0);
+  return function ? function(url, data) : PassRefPtr<Archive>(0);
 }
 
 void ArchiveFactory::registerKnownArchiveMIMETypes() {
