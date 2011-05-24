@@ -78,7 +78,7 @@ class SVGMarkerElement : public SVGStyledElement,
                                int childCountDelta = 0);
 
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
-  virtual bool rendererIsNeeded(RenderStyle*) { return true; }
+  virtual bool rendererIsNeeded(const NodeRenderingContext&) { return true; }
 
   virtual bool selfHasRelativeLengths() const;
 

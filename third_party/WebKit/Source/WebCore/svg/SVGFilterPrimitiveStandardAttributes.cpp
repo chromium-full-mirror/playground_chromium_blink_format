@@ -245,9 +245,9 @@ RenderObject* SVGFilterPrimitiveStandardAttributes::createRenderer(
 }
 
 bool SVGFilterPrimitiveStandardAttributes::rendererIsNeeded(
-    RenderStyle* style) {
+    const NodeRenderingContext& context) {
   if (parentNode() && (parentNode()->hasTagName(SVGNames::filterTag)))
-    return SVGStyledElement::rendererIsNeeded(style);
+    return SVGStyledElement::rendererIsNeeded(context);
 
   return false;
 }

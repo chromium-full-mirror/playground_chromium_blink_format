@@ -126,7 +126,7 @@ String SVGStyledElement::title() const {
   return String();
 }
 
-bool SVGStyledElement::rendererIsNeeded(RenderStyle* style) {
+bool SVGStyledElement::rendererIsNeeded(const NodeRenderingContext& context) {
   // http://www.w3.org/TR/SVG/extend.html#PrivateData
   // Prevent anything other than SVG renderers from appearing in our render tree
   // Spec: SVG allows inclusion of elements from foreign namespaces anywhere
@@ -134,7 +134,7 @@ bool SVGStyledElement::rendererIsNeeded(RenderStyle* style) {
   // unknown
   // elements in the DOM but will otherwise ignore unknown elements.
   if (!parentNode() || parentNode()->isSVGElement())
-    return StyledElement::rendererIsNeeded(style);
+    return StyledElement::rendererIsNeeded(context);
 
   return false;
 }

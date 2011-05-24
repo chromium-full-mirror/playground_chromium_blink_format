@@ -48,7 +48,7 @@ PassRefPtr<HTMLFrameElement> HTMLFrameElement::create(
   return adoptRef(new HTMLFrameElement(tagName, document));
 }
 
-bool HTMLFrameElement::rendererIsNeeded(RenderStyle*) {
+bool HTMLFrameElement::rendererIsNeeded(const NodeRenderingContext&) {
   // For compatibility, frames render even when display: none is set.
   return isURLAllowed();
 }

@@ -36,7 +36,7 @@ PassRefPtr<EditingText> EditingText::create(Document* document,
   return adoptRef(new EditingText(document, data));
 }
 
-bool EditingText::rendererIsNeeded(RenderStyle*) {
+bool EditingText::rendererIsNeeded(const NodeRenderingContext&) {
   return true;
 }
 

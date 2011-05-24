@@ -140,7 +140,7 @@ RenderObject* SVGGElement::createRenderer(RenderArena* arena,
   return new (arena) RenderSVGTransformableContainer(this);
 }
 
-bool SVGGElement::rendererIsNeeded(RenderStyle*) {
+bool SVGGElement::rendererIsNeeded(const NodeRenderingContext&) {
   return parentNode() && parentNode()->isSVGElement();
 }
 }

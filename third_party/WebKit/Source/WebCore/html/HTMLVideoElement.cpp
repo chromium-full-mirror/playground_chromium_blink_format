@@ -56,8 +56,8 @@ PassRefPtr<HTMLVideoElement> HTMLVideoElement::create(
   return adoptRef(new HTMLVideoElement(tagName, document));
 }
 
-bool HTMLVideoElement::rendererIsNeeded(RenderStyle* style) {
-  return HTMLElement::rendererIsNeeded(style);
+bool HTMLVideoElement::rendererIsNeeded(const NodeRenderingContext& context) {
+  return HTMLElement::rendererIsNeeded(context);
 }
 
 #if !ENABLE(PLUGIN_PROXY_FOR_VIDEO)

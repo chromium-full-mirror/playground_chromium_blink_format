@@ -36,7 +36,7 @@ class SVGDescElement : public SVGStyledElement, public SVGLangSpace {
  private:
   SVGDescElement(const QualifiedName&, Document*);
 
-  virtual bool rendererIsNeeded(RenderStyle*) { return false; }
+  virtual bool rendererIsNeeded(const NodeRenderingContext&) { return false; }
 };
 
 }  // namespace WebCore

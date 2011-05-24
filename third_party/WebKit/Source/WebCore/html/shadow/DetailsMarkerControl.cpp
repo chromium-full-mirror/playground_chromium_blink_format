@@ -49,9 +49,10 @@ RenderObject* DetailsMarkerControl::createRenderer(RenderArena* arena,
   return new (arena) RenderDetailsMarker(this);
 }
 
-bool DetailsMarkerControl::rendererIsNeeded(RenderStyle* style) {
+bool DetailsMarkerControl::rendererIsNeeded(
+    const NodeRenderingContext& context) {
   return summaryElement()->isMainSummary() &&
-         HTMLDivElement::rendererIsNeeded(style);
+         HTMLDivElement::rendererIsNeeded(context);
 }
 
 const AtomicString& DetailsMarkerControl::shadowPseudoId() const {

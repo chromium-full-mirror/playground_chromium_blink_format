@@ -41,7 +41,7 @@ class SVGTitleElement : public SVGStyledElement, public SVGLangSpace {
                                Node* afterChange = 0,
                                int childCountDelta = 0);
 
-  virtual bool rendererIsNeeded(RenderStyle*) { return false; }
+  virtual bool rendererIsNeeded(const NodeRenderingContext&) { return false; }
 
   virtual void fillAttributeToPropertyTypeMap();
   virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
