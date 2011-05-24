@@ -54,6 +54,8 @@ class CallbackTask1 : public ScriptExecutionContext::Task {
 
   class Scheduler {
    public:
+    virtual ~Scheduler() {}
+
     bool scheduleCallback(ScriptExecutionContext* context,
                           PassRefPtr<ArgumentType> data) {
       if (context) {

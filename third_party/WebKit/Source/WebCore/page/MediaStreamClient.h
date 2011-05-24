@@ -54,6 +54,9 @@ class MediaStreamClient {
                               GenerateStreamOptionFlags,
                               PassRefPtr<SecurityOrigin>) = 0;
 
+  // Stop a generated stream.
+  virtual void stopGeneratedStream(const String& streamLabel) = 0;
+
  protected:
   virtual ~MediaStreamClient() {}
 };

@@ -41,12 +41,14 @@
 namespace WebCore {
 
 class Frame;
+class GeneratedStream;
 class MediaStreamController;
 class NavigatorUserMediaErrorCallback;
 class NavigatorUserMediaSuccessCallback;
 class Page;
 class ScriptExecutionContext;
 class SecurityOrigin;
+class Stream;
 
 class MediaStreamFrameController {
   WTF_MAKE_NONCOPYABLE(MediaStreamFrameController);
@@ -112,17 +114,24 @@ class MediaStreamFrameController {
   class StreamClient : public ClientBase<String> {
    public:
     StreamClient(MediaStreamFrameController* frameController,
-                 const String& label)
-        : ClientBase<String>(frameController, label) {}
+                 const String& label,
+                 bool isGeneratedStream)
+        : ClientBase<String>(frameController, label),
+          m_isGeneratedStream(isGeneratedStream) {}
+
     virtual ~StreamClient() { unregister(); }
 
     virtual bool isStream() const { return true; }
+
+    // Accessed by the destructor.
+    virtual bool isGeneratedStream() const { return m_isGeneratedStream; }
 
     // Stream has ended for some external reason.
     virtual void streamEnded() = 0;
 
    private:
     virtual void unregister() { unregisterClient(this); }
+    bool m_isGeneratedStream;
   };
 
   MediaStreamFrameController(Frame*);
@@ -145,6 +154,9 @@ class MediaStreamFrameController {
                       PassRefPtr<NavigatorUserMediaErrorCallback>,
                       ExceptionCode&);
 
+  // Stop a generated stream.
+  void stopGeneratedStream(const String& streamLabel);
+
   // --- Calls coming back from the controller. --- //
 
   // Report the generation of a new local stream.
@@ -153,6 +165,9 @@ class MediaStreamFrameController {
   // Report a failure in the generation of a new stream.
   void streamGenerationFailed(int requestId,
                               NavigatorUserMediaError::ErrorCode);
+
+  // Report the end of a stream for external reasons.
+  void streamFailed(const String& streamLabel);
 
  private:
   class Request;
@@ -196,6 +211,7 @@ class MediaStreamFrameController {
 
   void unregister(StreamClient*);
   MediaStreamController* pageController() const;
+  Stream* getStreamFromLabel(const String&) const;
 
   RequestMap m_requests;
   StreamMap m_streams;
