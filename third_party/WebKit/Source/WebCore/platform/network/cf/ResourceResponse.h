@@ -43,7 +43,7 @@ namespace WebCore {
 
 class ResourceResponse : public ResourceResponseBase {
  public:
-  ResourceResponse() : m_initLevel(AllFields) {}
+  ResourceResponse() : m_initLevel(CommonAndUncommonFields) {}
 
 #if USE(CFNETWORK)
   ResourceResponse(CFURLResponseRef cfResponse)
@@ -67,7 +67,7 @@ class ResourceResponse : public ResourceResponseBase {
                              expectedLength,
                              textEncodingName,
                              filename),
-        m_initLevel(AllFields) {}
+        m_initLevel(CommonAndUncommonFields) {}
 
   unsigned memoryUsage() const {
     // FIXME: Find some programmatic lighweight way to calculate
