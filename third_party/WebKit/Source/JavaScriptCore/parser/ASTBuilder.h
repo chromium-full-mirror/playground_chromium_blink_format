@@ -102,6 +102,8 @@ class ASTBuilder {
   static const bool CreatesAST = true;
   static const bool NeedsFreeVariableInfo = true;
   static const bool CanUseFunctionCache = true;
+  static const int DontBuildKeywords = 0;
+  static const int DontBuildStrings = 0;
 
   ExpressionNode* makeBinaryNode(int token,
                                  std::pair<ExpressionNode*, BinaryOpInfo>,
@@ -265,12 +267,12 @@ class ASTBuilder {
   }
 
   ExpressionNode* createDotAccess(ExpressionNode* base,
-                                  const Identifier& property,
+                                  const Identifier* property,
                                   int start,
                                   int divot,
                                   int end) {
     DotAccessorNode* node =
-        new (m_globalData) DotAccessorNode(m_globalData, base, property);
+        new (m_globalData) DotAccessorNode(m_globalData, base, *property);
     setExceptionLocation(node, start, divot, end);
     return node;
   }

@@ -26,6 +26,7 @@
 #ifndef SyntaxChecker_h
 #define SyntaxChecker_h
 
+#include "Lexer.h"
 #include <yarr/YarrSyntaxChecker.h>
 
 namespace JSC {
@@ -116,6 +117,8 @@ class SyntaxChecker {
   static const bool CreatesAST = false;
   static const bool NeedsFreeVariableInfo = false;
   static const bool CanUseFunctionCache = true;
+  static const unsigned DontBuildKeywords = Lexer::DontBuildKeywords;
+  static const unsigned DontBuildStrings = Lexer::DontBuildStrings;
 
   int createSourceElements() { return 1; }
   ExpressionType makeFunctionCallNode(int, int, int, int, int) {
@@ -171,7 +174,7 @@ class SyntaxChecker {
     return BracketExpr;
   }
   ExpressionType createDotAccess(ExpressionType,
-                                 const Identifier&,
+                                 const Identifier*,
                                  int,
                                  int,
                                  int) {
@@ -212,9 +215,9 @@ class SyntaxChecker {
   Property createProperty(const Identifier* name,
                           int,
                           PropertyNode::Type type) {
-    ASSERT(name);
     if (!complete)
       return Property(type);
+    ASSERT(name);
     return Property(name, type);
   }
   template <bool complete>

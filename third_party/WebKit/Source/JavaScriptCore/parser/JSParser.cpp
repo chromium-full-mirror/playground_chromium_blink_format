@@ -73,6 +73,11 @@ namespace JSC {
     if (!consume(tokenType))     \
       fail();                    \
   } while (0)
+#define consumeOrFailWithFlags(tokenType, flags) \
+  do {                                           \
+    if (!consume(tokenType, flags))              \
+      fail();                                    \
+  } while (0)
 #define matchOrFail(tokenType) \
   do {                         \
     if (!match(tokenType))     \
@@ -127,7 +132,7 @@ class JSParser {
     bool m_isLoop;
   };
 
-  void next(Lexer::LexType lexType = Lexer::IdentifyReservedWords) {
+  void next(unsigned lexType = 0) {
     m_lastLine = m_token.m_info.line;
     m_lastTokenEnd = m_token.m_info.endOffset;
     m_lexer->setLastLineNumber(m_lastLine);
@@ -137,10 +142,10 @@ class JSParser {
 
   bool nextTokenIsColon() { return m_lexer->nextTokenIsColon(); }
 
-  bool consume(JSTokenType expected) {
+  bool consume(JSTokenType expected, unsigned flags = 0) {
     bool result = m_token.m_type == expected;
     failIfFalse(result);
-    next();
+    next(flags);
     return result;
   }
 
@@ -852,7 +857,7 @@ TreeExpression JSParser::parseVarDeclarationList(
     if (hasInitializer) {
       int varDivot = tokenStart() + 1;
       initStart = tokenStart();
-      next();  // consume '='
+      next(TreeBuilder::DontBuildStrings);  // consume '='
       int initialAssignments = m_assignmentCount;
       TreeExpression initializer = parseAssignmentExpression(context);
       initEnd = lastTokenEnd();
@@ -888,7 +893,7 @@ TreeConstDeclList JSParser::parseConstDeclarationList(TreeBuilder& context) {
                   (hasInitializer ? DeclarationStacks::HasInitializer : 0));
     TreeExpression initializer = 0;
     if (hasInitializer) {
-      next();  // consume '='
+      next(TreeBuilder::DontBuildStrings);  // consume '='
       initializer = parseAssignmentExpression(context);
     }
     tail = context.appendConstDecl(tail, name, initializer);
@@ -1647,7 +1652,7 @@ TreeExpression JSParser::parseExpression(TreeBuilder& context) {
   failIfFalse(right);
   typename TreeBuilder::Comma commaNode = context.createCommaExpr(node, right);
   while (match(COMMA)) {
-    next();
+    next(TreeBuilder::DontBuildStrings);
     right = parseAssignmentExpression(context);
     failIfFalse(right);
     context.appendToComma(commaNode, right);
@@ -1716,7 +1721,7 @@ TreeExpression JSParser::parseAssignmentExpression(TreeBuilder& context) {
                                   m_assignmentCount, op);
     start = tokenStart();
     m_assignmentCount++;
-    next();
+    next(TreeBuilder::DontBuildStrings);
     if (strictMode() && m_lastIdentifier && context.isResolve(lhs)) {
       failIfTrueIfStrict(m_globalData->propertyNames->eval ==
                          *m_lastIdentifier);
@@ -1752,9 +1757,9 @@ TreeExpression JSParser::parseConditionalExpression(TreeBuilder& context) {
     return cond;
   m_nonTrivialExpressionCount++;
   m_nonLHSCount++;
-  next();
+  next(TreeBuilder::DontBuildStrings);
   TreeExpression lhs = parseAssignmentExpression(context);
-  consumeOrFail(COLON);
+  consumeOrFailWithFlags(COLON, TreeBuilder::DontBuildStrings);
 
   TreeExpression rhs = parseAssignmentExpression(context);
   failIfFalse(rhs);
@@ -1792,7 +1797,7 @@ TreeExpression JSParser::parseBinaryExpression(TreeBuilder& context) {
     m_nonTrivialExpressionCount++;
     m_nonLHSCount++;
     int operatorToken = m_token.m_type;
-    next();
+    next(TreeBuilder::DontBuildStrings);
 
     while (operatorStackDepth &&
            context.operatorStackHasHigherPrecedence(operatorStackDepth,
@@ -1830,7 +1835,13 @@ TreeProperty JSParser::parseProperty(TreeBuilder& context) {
       wasIdent = true;
     case STRING: {
       const Identifier* ident = m_token.m_data.ident;
-      next(Lexer::IgnoreReservedWords);
+      if (complete ||
+          (wasIdent && (*ident == m_globalData->propertyNames->get ||
+                        *ident == m_globalData->propertyNames->set)))
+        next(Lexer::IgnoreReservedWords);
+      else
+        next(Lexer::IgnoreReservedWords | TreeBuilder::DontBuildKeywords);
+
       if (match(COLON)) {
         next();
         TreeExpression node = parseAssignmentExpression(context);
@@ -1878,7 +1889,7 @@ TreeProperty JSParser::parseProperty(TreeBuilder& context) {
 template <class TreeBuilder>
 TreeExpression JSParser::parseObjectLiteral(TreeBuilder& context) {
   int startOffset = m_token.m_data.intValue;
-  consumeOrFail(OPENBRACE);
+  consumeOrFailWithFlags(OPENBRACE, TreeBuilder::DontBuildStrings);
 
   if (match(CLOSEBRACE)) {
     next();
@@ -1896,7 +1907,7 @@ TreeExpression JSParser::parseObjectLiteral(TreeBuilder& context) {
   TreePropertyList propertyList = context.createPropertyList(property);
   TreePropertyList tail = propertyList;
   while (match(COMMA)) {
-    next();
+    next(TreeBuilder::DontBuildStrings);
     // allow extra comma, see http://bugs.webkit.org/show_bug.cgi?id=5939
     if (match(CLOSEBRACE))
       break;
@@ -1966,15 +1977,15 @@ TreeExpression JSParser::parseStrictObjectLiteral(TreeBuilder& context) {
 
 template <class TreeBuilder>
 TreeExpression JSParser::parseArrayLiteral(TreeBuilder& context) {
-  consumeOrFail(OPENBRACKET);
+  consumeOrFailWithFlags(OPENBRACKET, TreeBuilder::DontBuildStrings);
 
   int elisions = 0;
   while (match(COMMA)) {
-    next();
+    next(TreeBuilder::DontBuildStrings);
     elisions++;
   }
   if (match(CLOSEBRACKET)) {
-    next();
+    next(TreeBuilder::DontBuildStrings);
     return context.createArray(elisions);
   }
 
@@ -1985,7 +1996,7 @@ TreeExpression JSParser::parseArrayLiteral(TreeBuilder& context) {
   typename TreeBuilder::ElementList tail = elementList;
   elisions = 0;
   while (match(COMMA)) {
-    next();
+    next(TreeBuilder::DontBuildStrings);
     elisions = 0;
 
     while (match(COMMA)) {
@@ -1994,7 +2005,7 @@ TreeExpression JSParser::parseArrayLiteral(TreeBuilder& context) {
     }
 
     if (match(CLOSEBRACKET)) {
-      next();
+      next(TreeBuilder::DontBuildStrings);
       return context.createArray(elisions, elementList);
     }
     TreeExpression elem = parseAssignmentExpression(context);
@@ -2087,9 +2098,9 @@ TreeExpression JSParser::parsePrimaryExpression(TreeBuilder& context) {
 
 template <class TreeBuilder>
 TreeArguments JSParser::parseArguments(TreeBuilder& context) {
-  consumeOrFail(OPENPAREN);
+  consumeOrFailWithFlags(OPENPAREN, TreeBuilder::DontBuildStrings);
   if (match(CLOSEPAREN)) {
-    next();
+    next(TreeBuilder::DontBuildStrings);
     return context.createArguments();
   }
   TreeExpression firstArg = parseAssignmentExpression(context);
@@ -2098,7 +2109,7 @@ TreeArguments JSParser::parseArguments(TreeBuilder& context) {
   TreeArgumentsList argList = context.createArgumentsList(firstArg);
   TreeArgumentsList tail = argList;
   while (match(COMMA)) {
-    next();
+    next(TreeBuilder::DontBuildStrings);
     TreeExpression arg = parseAssignmentExpression(context);
     failIfFalse(arg);
     tail = context.createArgumentsList(tail, arg);
@@ -2179,11 +2190,11 @@ TreeExpression JSParser::parseMemberExpression(TreeBuilder& context) {
       case DOT: {
         m_nonTrivialExpressionCount++;
         int expressionEnd = lastTokenEnd();
-        next(Lexer::IgnoreReservedWords);
+        next(Lexer::IgnoreReservedWords | TreeBuilder::DontBuildKeywords);
         matchOrFail(IDENT);
         base =
-            context.createDotAccess(base, *m_token.m_data.ident,
-                                    expressionStart, expressionEnd, tokenEnd());
+            context.createDotAccess(base, m_token.m_data.ident, expressionStart,
+                                    expressionEnd, tokenEnd());
         next();
         break;
       }

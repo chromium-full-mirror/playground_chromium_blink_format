@@ -55,10 +55,14 @@ class Lexer {
   bool isReparsing() const { return m_isReparsing; }
 
   // Functions for the parser itself.
-  enum LexType { IdentifyReservedWords, IgnoreReservedWords };
+  enum LexType {
+    IgnoreReservedWords = 1,
+    DontBuildStrings = 2,
+    DontBuildKeywords = 4
+  };
   JSTokenType lex(JSTokenData* lvalp,
                   JSTokenInfo* llocp,
-                  LexType,
+                  unsigned,
                   bool strictMode);
   bool nextTokenIsColon();
   int lineNumber() const { return m_lineNumber; }
@@ -116,7 +120,9 @@ class Lexer {
 
   ALWAYS_INLINE bool lastTokenWasRestrKeyword() const;
 
-  ALWAYS_INLINE JSTokenType parseIdentifier(JSTokenData*, LexType);
+  template <bool shouldBuildIdentifiers>
+  ALWAYS_INLINE JSTokenType parseIdentifier(JSTokenData*, unsigned);
+  template <bool shouldBuildStrings>
   ALWAYS_INLINE bool parseString(JSTokenData* lvalp, bool strictMode);
   ALWAYS_INLINE void parseHex(double& returnValue);
   ALWAYS_INLINE bool parseOctal(double& returnValue);
