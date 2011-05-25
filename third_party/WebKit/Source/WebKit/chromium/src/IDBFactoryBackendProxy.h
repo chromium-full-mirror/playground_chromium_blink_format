@@ -54,7 +54,6 @@ class IDBFactoryBackendProxy : public WebCore::IDBFactoryBackendInterface {
                     const String& dataDir,
                     int64_t maximumSize,
                     BackingStoreType);
-  virtual void setEnableMigration(bool);
 
  private:
   IDBFactoryBackendProxy();

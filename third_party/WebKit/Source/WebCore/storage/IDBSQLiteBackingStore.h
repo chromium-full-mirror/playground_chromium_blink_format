@@ -139,11 +139,6 @@ class IDBSQLiteBackingStore : public IDBBackingStore {
                                              IDBCursor::Direction);
 
   virtual PassRefPtr<Transaction> createTransaction();
-  virtual IDBFactoryBackendInterface::BackingStoreType backingStoreType() {
-    return IDBFactoryBackendInterface::SQLiteBackingStore;
-  }
-
-  static bool backingStoreExists(SecurityOrigin*, const String& pathBase);
 
  private:
   IDBSQLiteBackingStore(String identifier, IDBFactoryBackendImpl*);

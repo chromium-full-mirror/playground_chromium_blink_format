@@ -54,11 +54,7 @@ class IDBFactoryBackendInterface
   static PassRefPtr<IDBFactoryBackendInterface> create();
   virtual ~IDBFactoryBackendInterface() {}
 
-  enum BackingStoreType {
-    DefaultBackingStore,
-    LevelDBBackingStore,
-    SQLiteBackingStore
-  };
+  enum BackingStoreType { DefaultBackingStore, LevelDBBackingStore };
 
   virtual void open(const String& name,
                     PassRefPtr<IDBCallbacks>,
@@ -67,7 +63,6 @@ class IDBFactoryBackendInterface
                     const String& dataDir,
                     int64_t maximumSize,
                     BackingStoreType) = 0;
-  virtual void setEnableMigration(bool) = 0;
 };
 
 }  // namespace WebCore

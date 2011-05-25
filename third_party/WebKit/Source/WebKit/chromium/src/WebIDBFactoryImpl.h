@@ -53,7 +53,6 @@ class WebIDBFactoryImpl : public WebIDBFactory {
                     const WebString& dataDir,
                     unsigned long long maximumSize,
                     BackingStoreType);
-  virtual void setEnableMigration(bool);
 
  private:
   WTF::RefPtr<WebCore::IDBFactoryBackendInterface> m_idbFactoryBackend;

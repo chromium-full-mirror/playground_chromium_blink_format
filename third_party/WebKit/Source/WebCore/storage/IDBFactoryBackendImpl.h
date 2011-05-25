@@ -61,14 +61,9 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
                     const String& dataDir,
                     int64_t maximumSize,
                     BackingStoreType);
-  virtual void setEnableMigration(bool);
 
  private:
   IDBFactoryBackendImpl();
-  bool migrate(const String& name,
-               SecurityOrigin*,
-               const String& dataDir,
-               int64_t maximumSize);
 
   typedef HashMap<String, IDBDatabaseBackendImpl*> IDBDatabaseBackendMap;
   IDBDatabaseBackendMap m_databaseBackendMap;
@@ -77,8 +72,6 @@ class IDBFactoryBackendImpl : public IDBFactoryBackendInterface {
   IDBBackingStoreMap m_backingStoreMap;
 
   RefPtr<IDBTransactionCoordinator> m_transactionCoordinator;
-
-  bool m_migrateEnabled;
 
   // Only one instance of the factory should exist at any given time.
   static IDBFactoryBackendImpl* idbFactoryBackendImpl;

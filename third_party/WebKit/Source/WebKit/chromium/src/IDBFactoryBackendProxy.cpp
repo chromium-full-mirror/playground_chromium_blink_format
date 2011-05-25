@@ -82,10 +82,6 @@ void IDBFactoryBackendProxy::open(const String& name,
       static_cast<WebIDBFactory::BackingStoreType>(backingStoreType));
 }
 
-void IDBFactoryBackendProxy::setEnableMigration(bool enable) {
-  m_webIDBFactory->setEnableMigration(enable);
-}
-
 }  // namespace WebKit
 
 #endif  // ENABLE(INDEXED_DATABASE)

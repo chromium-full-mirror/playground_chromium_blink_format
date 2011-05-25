@@ -44,8 +44,7 @@
 namespace WebCore {
 
 IDBFactoryBackendImpl::IDBFactoryBackendImpl()
-    : m_transactionCoordinator(IDBTransactionCoordinator::create()),
-      m_migrateEnabled(false) {}
+    : m_transactionCoordinator(IDBTransactionCoordinator::create()) {}
 
 IDBFactoryBackendImpl::~IDBFactoryBackendImpl() {}
 
@@ -79,46 +78,18 @@ void IDBFactoryBackendImpl::open(const String& name,
   IDBDatabaseBackendMap::iterator it =
       m_databaseBackendMap.find(uniqueIdentifier);
   if (it != m_databaseBackendMap.end()) {
-    // Also check that backing store types match: this is important for
-    // migration.
-    if ((backingStoreType == DefaultBackingStore) ||
-        (backingStoreType == it->second->backingStore()->backingStoreType())) {
-      callbacks->onSuccess(it->second);
-      return;
-    }
+    callbacks->onSuccess(it->second);
+    return;
   }
 
   // FIXME: Everything from now on should be done on another thread.
 
   RefPtr<IDBBackingStore> backingStore;
   IDBBackingStoreMap::iterator it2 = m_backingStoreMap.find(fileIdentifier);
-  if (it2 != m_backingStoreMap.end() &&
-      (backingStoreType == it2->second->backingStoreType()))
+  if (it2 != m_backingStoreMap.end())
     backingStore = it2->second;
   else {
-#if ENABLE(LEVELDB)
-    if (m_migrateEnabled) {
-      bool hasSQLBackend = IDBSQLiteBackingStore::backingStoreExists(
-          securityOrigin.get(), dataDir);
-      bool hasLevelDbBackend = IDBLevelDBBackingStore::backingStoreExists(
-          securityOrigin.get(), dataDir);
-
-      if (hasSQLBackend && hasLevelDbBackend)
-        backingStoreType = LevelDBBackingStore;
-
-      // Migration: if the database exists and is SQLite we want to migrate it
-      // to LevelDB.
-      if (hasSQLBackend && !hasLevelDbBackend) {
-        if (migrate(name, securityOrigin.get(), dataDir, maximumSize))
-          backingStoreType = LevelDBBackingStore;
-        else
-          backingStoreType = DefaultBackingStore;
-      }
-    }
-#endif
-
-    if (backingStoreType == DefaultBackingStore ||
-        backingStoreType == SQLiteBackingStore)
+    if (backingStoreType == DefaultBackingStore)
       backingStore = IDBSQLiteBackingStore::open(
           securityOrigin.get(), dataDir, maximumSize, fileIdentifier, this);
 #if ENABLE(LEVELDB)
@@ -139,18 +110,6 @@ void IDBFactoryBackendImpl::open(const String& name,
                                      uniqueIdentifier);
   callbacks->onSuccess(databaseBackend.get());
   m_databaseBackendMap.set(uniqueIdentifier, databaseBackend.get());
-}
-
-void IDBFactoryBackendImpl::setEnableMigration(bool enabled) {
-  m_migrateEnabled = enabled;
-}
-
-bool IDBFactoryBackendImpl::migrate(const String& name,
-                                    SecurityOrigin* securityOrigin,
-                                    const String& dataDir,
-                                    int64_t maximumSize) {
-  // FIXME: Implement migration.
-  return false;
 }
 
 }  // namespace WebCore

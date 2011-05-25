@@ -144,11 +144,6 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                                              IDBCursor::Direction);
 
   virtual PassRefPtr<Transaction> createTransaction();
-  virtual IDBFactoryBackendInterface::BackingStoreType backingStoreType() {
-    return IDBFactoryBackendInterface::LevelDBBackingStore;
-  }
-
-  static bool backingStoreExists(SecurityOrigin*, const String& pathBase);
 
  private:
   IDBLevelDBBackingStore(String identifier,
