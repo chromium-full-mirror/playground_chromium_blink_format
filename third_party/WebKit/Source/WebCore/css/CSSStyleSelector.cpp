@@ -1035,7 +1035,7 @@ EInsideLink CSSStyleSelector::SelectorChecker::determineLinkStateSlowCase(
 bool CSSStyleSelector::SelectorChecker::checkSelector(CSSSelector* sel,
                                                       Element* element) const {
   PseudoId dynamicPseudo = NOPSEUDO;
-  return checkSelector(sel, element, 0, dynamicPseudo, false, false) ==
+  return checkSelector(sel, element, dynamicPseudo, false, false) ==
          SelectorMatches;
 }
 
@@ -2273,8 +2273,8 @@ inline bool CSSStyleSelector::checkSelector(const RuleData& ruleData) {
 
   // Slow path.
   SelectorMatch match = m_checker.checkSelector(
-      ruleData.selector(), m_element, &m_selectorAttrs, m_dynamicPseudo, false,
-      false, style(), m_parentNode ? m_parentNode->renderStyle() : 0);
+      ruleData.selector(), m_element, m_dynamicPseudo, false, false, style(),
+      m_parentNode ? m_parentNode->renderStyle() : 0);
   if (match != SelectorMatches)
     return false;
   if (m_checker.m_pseudoStyle != NOPSEUDO &&
@@ -2426,7 +2426,6 @@ CSSStyleSelector::SelectorMatch
 CSSStyleSelector::SelectorChecker::checkSelector(
     CSSSelector* sel,
     Element* e,
-    HashSet<AtomicStringImpl*>* selectorAttrs,
     PseudoId& dynamicPseudo,
     bool isSubSelector,
     bool encounteredLink,
@@ -2441,8 +2440,8 @@ CSSStyleSelector::SelectorChecker::checkSelector(
 #endif
 
   // first selector has to match
-  if (!checkOneSelector(sel, e, selectorAttrs, dynamicPseudo, isSubSelector,
-                        encounteredLink, elementStyle, elementParentStyle))
+  if (!checkOneSelector(sel, e, dynamicPseudo, isSubSelector, encounteredLink,
+                        elementStyle, elementParentStyle))
     return SelectorFailsLocally;
 
   // The rest of the selectors has to match
@@ -2478,8 +2477,8 @@ CSSStyleSelector::SelectorChecker::checkSelector(
         if (!n || !n->isElementNode())
           return SelectorFailsCompletely;
         e = static_cast<Element*>(n);
-        SelectorMatch match = checkSelector(
-            sel, e, selectorAttrs, dynamicPseudo, false, encounteredLink);
+        SelectorMatch match =
+            checkSelector(sel, e, dynamicPseudo, false, encounteredLink);
         if (match != SelectorFailsLocally)
           return match;
       }
@@ -2489,8 +2488,7 @@ CSSStyleSelector::SelectorChecker::checkSelector(
       if (!n || !n->isElementNode())
         return SelectorFailsCompletely;
       e = static_cast<Element*>(n);
-      return checkSelector(sel, e, selectorAttrs, dynamicPseudo, false,
-                           encounteredLink);
+      return checkSelector(sel, e, dynamicPseudo, false, encounteredLink);
     }
     case CSSSelector::DirectAdjacent: {
       if (!m_collectRulesOnly && e->parentNode() &&
@@ -2507,8 +2505,7 @@ CSSStyleSelector::SelectorChecker::checkSelector(
         return SelectorFailsLocally;
       e = static_cast<Element*>(n);
       m_matchVisitedPseudoClass = false;
-      return checkSelector(sel, e, selectorAttrs, dynamicPseudo, false,
-                           encounteredLink);
+      return checkSelector(sel, e, dynamicPseudo, false, encounteredLink);
     }
     case CSSSelector::IndirectAdjacent:
       if (!m_collectRulesOnly && e->parentNode() &&
@@ -2526,8 +2523,8 @@ CSSStyleSelector::SelectorChecker::checkSelector(
           return SelectorFailsLocally;
         e = static_cast<Element*>(n);
         m_matchVisitedPseudoClass = false;
-        SelectorMatch match = checkSelector(
-            sel, e, selectorAttrs, dynamicPseudo, false, encounteredLink);
+        SelectorMatch match =
+            checkSelector(sel, e, dynamicPseudo, false, encounteredLink);
         if (match != SelectorFailsLocally)
           return match;
       };
@@ -2543,15 +2540,14 @@ CSSStyleSelector::SelectorChecker::checkSelector(
              dynamicPseudo == SCROLLBAR_CORNER || dynamicPseudo == RESIZER) &&
             sel->m_match == CSSSelector::PseudoClass))
         return SelectorFailsCompletely;
-      return checkSelector(sel, e, selectorAttrs, dynamicPseudo, true,
-                           encounteredLink, elementStyle, elementParentStyle);
+      return checkSelector(sel, e, dynamicPseudo, true, encounteredLink,
+                           elementStyle, elementParentStyle);
     case CSSSelector::ShadowDescendant: {
       Node* shadowHostNode = e->shadowAncestorNode();
       if (shadowHostNode == e || !shadowHostNode->isElementNode())
         return SelectorFailsCompletely;
       e = static_cast<Element*>(shadowHostNode);
-      return checkSelector(sel, e, selectorAttrs, dynamicPseudo, false,
-                           encounteredLink);
+      return checkSelector(sel, e, dynamicPseudo, false, encounteredLink);
     }
   }
 
@@ -2630,7 +2626,6 @@ static bool htmlAttributeHasCaseInsensitiveValue(const QualifiedName& attr) {
 bool CSSStyleSelector::SelectorChecker::checkOneSelector(
     CSSSelector* sel,
     Element* e,
-    HashSet<AtomicStringImpl*>* selectorAttrs,
     PseudoId& dynamicPseudo,
     bool isSubSelector,
     bool encounteredLink,
@@ -2664,8 +2659,6 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
                                                         // attributes so input
                                                         // form controls can
                                                         // share style.
-      if (selectorAttrs)
-        selectorAttrs->add(attr.localName().impl());
     }
 
     const AtomicString& value = e->getAttribute(attr);
@@ -2746,9 +2739,8 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
         // the parser enforces that this never occurs
         ASSERT(subSel->pseudoType() != CSSSelector::PseudoNot);
 
-        if (!checkOneSelector(subSel, e, selectorAttrs, dynamicPseudo, true,
-                              encounteredLink, elementStyle,
-                              elementParentStyle))
+        if (!checkOneSelector(subSel, e, dynamicPseudo, true, encounteredLink,
+                              elementStyle, elementParentStyle))
           return true;
       }
     } else if (dynamicPseudo != NOPSEUDO &&
@@ -3093,8 +3085,8 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
       case CSSSelector::PseudoAny:
         for (CSSSelector* selector = sel->selectorList()->first(); selector;
              selector = CSSSelectorList::next(selector)) {
-          if (checkSelector(selector, e, selectorAttrs, dynamicPseudo, true,
-                            encounteredLink, elementStyle,
+          if (checkSelector(selector, e, dynamicPseudo, true, encounteredLink,
+                            elementStyle,
                             elementParentStyle) == SelectorMatches)
             return true;
         }
@@ -3605,6 +3597,21 @@ static inline void collectFeaturesFromSelector(
     const CSSSelector* selector) {
   if (selector->m_match == CSSSelector::Id && !selector->value().isEmpty())
     features.idsInRules.add(selector->value().impl());
+  if (selector->hasAttribute()) {
+    switch (selector->m_match) {
+      case CSSSelector::Exact:
+      case CSSSelector::Set:
+      case CSSSelector::List:
+      case CSSSelector::Hyphen:
+      case CSSSelector::Contain:
+      case CSSSelector::Begin:
+      case CSSSelector::End:
+        features.attrsInRules.add(selector->attribute().localName().impl());
+        break;
+      default:
+        break;
+    }
+  }
   switch (selector->pseudoType()) {
     case CSSSelector::PseudoFirstLine:
       features.usesFirstLineRules = true;
@@ -4684,7 +4691,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
               m_style->setContent(m_element->getAttribute(attr).impl(), didSet);
               didSet = true;
               // register the fact that the attribute value affects the style
-              m_selectorAttrs.add(attr.localName().impl());
+              m_features.attrsInRules.add(attr.localName().impl());
               break;
             }
             case CSSPrimitiveValue::CSS_URI: {
@@ -7221,7 +7228,7 @@ Color CSSStyleSelector::getColorFromPrimitiveValue(
 
 bool CSSStyleSelector::hasSelectorForAttribute(
     const AtomicString& attrname) const {
-  return m_selectorAttrs.contains(attrname.impl());
+  return m_features.attrsInRules.contains(attrname.impl());
 }
 
 void CSSStyleSelector::addViewportDependentMediaQueryResult(

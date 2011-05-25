@@ -237,6 +237,7 @@ class CSSStyleSelector {
     Features();
     ~Features();
     HashSet<AtomicStringImpl*> idsInRules;
+    HashSet<AtomicStringImpl*> attrsInRules;
     OwnPtr<RuleSet> siblingRules;
     bool usesFirstLineRules;
     bool usesBeforeAfterRules;
@@ -331,7 +332,6 @@ class CSSStyleSelector {
     bool checkSelector(CSSSelector*, Element*) const;
     SelectorMatch checkSelector(CSSSelector*,
                                 Element*,
-                                HashSet<AtomicStringImpl*>* selectorAttrs,
                                 PseudoId& dynamicPseudo,
                                 bool isSubSelector,
                                 bool encounteredLink,
@@ -339,7 +339,6 @@ class CSSStyleSelector {
                                 RenderStyle* elementParentStyle = 0) const;
     bool checkOneSelector(CSSSelector*,
                           Element*,
-                          HashSet<AtomicStringImpl*>* selectorAttrs,
                           PseudoId& dynamicPseudo,
                           bool isSubSelector,
                           bool encounteredLink,
@@ -449,7 +448,6 @@ class CSSStyleSelector {
   bool m_matchAuthorAndUserStyles;
 
   RefPtr<CSSFontSelector> m_fontSelector;
-  HashSet<AtomicStringImpl*> m_selectorAttrs;
   Vector<CSSMutableStyleDeclaration*> m_additionalAttributeStyleDecls;
   Vector<MediaQueryResult*> m_viewportDependentMediaQueryResults;
 
