@@ -84,6 +84,10 @@ class ResourceRequest : public ResourceRequestBase {
   static bool httpPipeliningEnabled();
   static void setHTTPPipeliningEnabled(bool);
 
+#if PLATFORM(MAC)
+  static bool useQuickLookResourceCachingQuirks();
+#endif
+
  private:
   friend class ResourceRequestBase;
 
