@@ -260,13 +260,13 @@ String StyledMarkupAccumulator::stringValueForRange(const Node* node,
 }
 
 static PassRefPtr<CSSMutableStyleDeclaration> styleFromMatchedRulesForElement(
-    Element* element,
-    bool authorOnly = true) {
+    Element* element) {
   RefPtr<CSSMutableStyleDeclaration> style =
       CSSMutableStyleDeclaration::create();
   RefPtr<CSSRuleList> matchedRules =
-      element->document()->styleSelector()->styleRulesForElement(element,
-                                                                 authorOnly);
+      element->document()->styleSelector()->styleRulesForElement(
+          element, CSSStyleSelector::AuthorCSSRules |
+                       CSSStyleSelector::CrossOriginCSSRules);
   if (matchedRules) {
     for (unsigned i = 0; i < matchedRules->length(); i++) {
       if (matchedRules->item(i)->type() == CSSRule::STYLE_RULE) {

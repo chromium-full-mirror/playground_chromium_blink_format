@@ -1284,18 +1284,22 @@ PassRefPtr<CSSStyleDeclaration> DOMWindow::getComputedStyle(
   return computedStyle(elt, false, pseudoElt);
 }
 
-PassRefPtr<CSSRuleList> DOMWindow::getMatchedCSSRules(Element* elt,
+PassRefPtr<CSSRuleList> DOMWindow::getMatchedCSSRules(Element* element,
                                                       const String&,
                                                       bool authorOnly) const {
   if (!m_frame)
     return 0;
 
-  Settings* settings = m_frame->settings();
+  unsigned rulesToInclude = CSSStyleSelector::AuthorCSSRules;
+  if (!authorOnly)
+    rulesToInclude |= CSSStyleSelector::UAAndUserCSSRules;
+  if (Settings* settings = m_frame->settings()) {
+    if (settings->crossOriginCheckInGetMatchedCSSRulesDisabled())
+      rulesToInclude |= CSSStyleSelector::CrossOriginCSSRules;
+  }
+
   return m_frame->document()->styleSelector()->styleRulesForElement(
-      elt, authorOnly, false,
-      settings && settings->crossOriginCheckInGetMatchedCSSRulesDisabled()
-          ? AllCSSRules
-          : SameOriginCSSRulesOnly);
+      element, rulesToInclude);
 }
 
 PassRefPtr<WebKitPoint> DOMWindow::webkitConvertPointFromNodeToPage(

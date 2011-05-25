@@ -2207,19 +2207,14 @@ void CSSStyleSelector::cacheBorderAndBackground() {
 
 PassRefPtr<CSSRuleList> CSSStyleSelector::styleRulesForElement(
     Element* e,
-    bool authorOnly,
-    bool includeEmptyRules,
-    CSSRuleFilter filter) {
-  return pseudoStyleRulesForElement(e, NOPSEUDO, authorOnly, includeEmptyRules,
-                                    filter);
+    unsigned rulesToInclude) {
+  return pseudoStyleRulesForElement(e, NOPSEUDO, rulesToInclude);
 }
 
 PassRefPtr<CSSRuleList> CSSStyleSelector::pseudoStyleRulesForElement(
     Element* e,
     PseudoId pseudoId,
-    bool authorOnly,
-    bool includeEmptyRules,
-    CSSRuleFilter filter) {
+    unsigned rulesToInclude) {
   if (!e || !e->document()->haveStylesheetsLoaded())
     return 0;
 
@@ -2228,7 +2223,7 @@ PassRefPtr<CSSRuleList> CSSStyleSelector::pseudoStyleRulesForElement(
   initElement(e);
   initForStyleResolve(e, 0, pseudoId);
 
-  if (!authorOnly) {
+  if (rulesToInclude & UAAndUserCSSRules) {
     int firstUARule = -1, lastUARule = -1;
     // First we match rules from the user agent sheet.
     matchUARules(firstUARule, lastUARule);
@@ -2237,17 +2232,17 @@ PassRefPtr<CSSRuleList> CSSStyleSelector::pseudoStyleRulesForElement(
     if (m_matchAuthorAndUserStyles) {
       int firstUserRule = -1, lastUserRule = -1;
       matchRules(m_userStyle.get(), firstUserRule, lastUserRule,
-                 includeEmptyRules);
+                 rulesToInclude & EmptyCSSRules);
     }
   }
 
   if (m_matchAuthorAndUserStyles) {
-    m_checker.m_sameOriginOnly = (filter == SameOriginCSSRulesOnly);
+    m_checker.m_sameOriginOnly = !(rulesToInclude & CrossOriginCSSRules);
 
     // Check the rules in author sheets.
     int firstAuthorRule = -1, lastAuthorRule = -1;
     matchRules(m_authorStyle.get(), firstAuthorRule, lastAuthorRule,
-               includeEmptyRules);
+               rulesToInclude & EmptyCSSRules);
 
     m_checker.m_sameOriginOnly = false;
   }

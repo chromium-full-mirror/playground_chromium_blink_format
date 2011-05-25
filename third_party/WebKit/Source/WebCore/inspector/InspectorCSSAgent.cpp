@@ -216,7 +216,7 @@ void InspectorCSSAgent::getStylesForNode(ErrorString* errorString,
 
   CSSStyleSelector* selector = element->ownerDocument()->styleSelector();
   RefPtr<CSSRuleList> matchedRules =
-      selector->styleRulesForElement(element, false, true);
+      selector->styleRulesForElement(element, CSSStyleSelector::AllCSSRules);
   resultObject->setArray("matchedCSSRules",
                          buildArrayForRuleList(matchedRules.get()));
 
@@ -227,8 +227,8 @@ void InspectorCSSAgent::getStylesForNode(ErrorString* errorString,
   for (PseudoId pseudoId = FIRST_PUBLIC_PSEUDOID;
        pseudoId < AFTER_LAST_INTERNAL_PSEUDOID;
        pseudoId = static_cast<PseudoId>(pseudoId + 1)) {
-    RefPtr<CSSRuleList> matchedRules =
-        selector->pseudoStyleRulesForElement(element, pseudoId, false, true);
+    RefPtr<CSSRuleList> matchedRules = selector->pseudoStyleRulesForElement(
+        element, pseudoId, CSSStyleSelector::AllCSSRules);
     if (matchedRules && matchedRules->length()) {
       RefPtr<InspectorObject> pseudoStyles = InspectorObject::create();
       pseudoStyles->setNumber("pseudoId", static_cast<int>(pseudoId));
@@ -256,7 +256,8 @@ void InspectorCSSAgent::getStylesForNode(ErrorString* errorString,
     CSSStyleSelector* parentSelector =
         parentElement->ownerDocument()->styleSelector();
     RefPtr<CSSRuleList> parentMatchedRules =
-        parentSelector->styleRulesForElement(parentElement, false, true);
+        parentSelector->styleRulesForElement(parentElement,
+                                             CSSStyleSelector::AllCSSRules);
     parentStyle->setArray("matchedCSSRules",
                           buildArrayForRuleList(parentMatchedRules.get()));
     inheritedStyles->pushObject(parentStyle.release());
