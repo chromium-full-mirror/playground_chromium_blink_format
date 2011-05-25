@@ -82,15 +82,18 @@ class InputType {
   virtual const AtomicString& formControlType() const = 0;
   virtual bool canChangeFromAnotherType() const;
 
-  // Type query functions
+// Type query functions
 
-  // Any time we are using one of these functions it's best to refactor
-  // to add a virtual function to allow the input type object to do the
-  // work instead, or at least make a query function that asks a higher
-  // level question. These functions make the HTMLInputElement class
-  // inflexible because it's harder to add new input types if there is
-  // scattered code with special cases for various types.
+// Any time we are using one of these functions it's best to refactor
+// to add a virtual function to allow the input type object to do the
+// work instead, or at least make a query function that asks a higher
+// level question. These functions make the HTMLInputElement class
+// inflexible because it's harder to add new input types if there is
+// scattered code with special cases for various types.
 
+#if ENABLE(INPUT_COLOR)
+  virtual bool isColorControl() const;
+#endif  // ENABLE(INPUT_COLOR)
   virtual bool isCheckbox() const;
   virtual bool isEmailField() const;
   virtual bool isFileUpload() const;
@@ -268,7 +271,9 @@ namespace InputTypeNames {
 
 const AtomicString& button();
 const AtomicString& checkbox();
+#if ENABLE(INPUT_COLOR)
 const AtomicString& color();
+#endif
 const AtomicString& date();
 const AtomicString& datetime();
 const AtomicString& datetimelocal();
