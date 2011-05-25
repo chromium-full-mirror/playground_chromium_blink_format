@@ -44,6 +44,7 @@
 #include "WebElement.h"
 #include "WebFrame.h"
 #include "WebGeolocationClientMock.h"
+#include "WebIDBFactory.h"
 #include "WebInputElement.h"
 #include "WebKit.h"
 #include "WebNotificationPresenter.h"
@@ -81,6 +82,8 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   // by CppBoundClass, the parent to LayoutTestController).
   bindMethod("addFileToPasteboardOnDrag",
              &LayoutTestController::addFileToPasteboardOnDrag);
+  bindMethod("addMockSpeechInputResult",
+             &LayoutTestController::addMockSpeechInputResult);
   bindMethod("addOriginAccessWhitelistEntry",
              &LayoutTestController::addOriginAccessWhitelistEntry);
   bindMethod("addUserScript", &LayoutTestController::addUserScript);
@@ -203,8 +206,8 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::setMockGeolocationError);
   bindMethod("setMockGeolocationPosition",
              &LayoutTestController::setMockGeolocationPosition);
-  bindMethod("addMockSpeechInputResult",
-             &LayoutTestController::addMockSpeechInputResult);
+  bindMethod("setOverrideIndexedDBBackingStore",
+             &LayoutTestController::setOverrideIndexedDBBackingStore);
   bindMethod("setPageVisibility", &LayoutTestController::setPageVisibility);
   bindMethod("setPluginsEnabled", &LayoutTestController::setPluginsEnabled);
   bindMethod("setPopupBlockingEnabled",
@@ -1235,6 +1238,34 @@ void LayoutTestController::setIconDatabaseEnabled(const CppArgumentList&,
   result->setNull();
 }
 
+void LayoutTestController::setOverrideIndexedDBBackingStore(
+    const CppArgumentList& arguments,
+    CppVariant* result) {
+  result->setNull();
+#if ENABLE(INDEXED_DATABASE)
+  if (arguments.size() < 1 || !arguments[0].isString())
+    return;
+  string name = arguments[0].toString();
+  if (name == "sqlite")
+    WebIDBFactory::setOverrideBackingStoreType(
+        WebIDBFactory::SQLiteBackingStore);
+  else if (name == "default")
+    WebIDBFactory::setOverrideBackingStoreType(
+        WebIDBFactory::DefaultBackingStore);
+  else if (name == "leveldb") {
+    WebIDBFactory::setOverrideBackingStoreType(
+        WebIDBFactory::LevelDBBackingStore);
+
+    m_tempFolder = adoptPtr(webkit_support::CreateScopedTempDirectory());
+    if (m_tempFolder) {
+      if (m_tempFolder->CreateUniqueTempDir())
+        WebIDBFactory::setTemporaryDatabaseFolder(
+            WebString::fromUTF8(m_tempFolder->path().c_str()));
+    }
+  }
+#endif
+}
+
 void LayoutTestController::callShouldCloseOnWebView(const CppArgumentList&,
                                                     CppVariant* result) {
   result->set(m_shell->webView()->dispatchBeforeUnloadEvent());
@@ -1630,6 +1661,7 @@ void LayoutTestController::clearAllDatabases(const CppArgumentList& arguments,
                                              CppVariant* result) {
   result->setNull();
   webkit_support::ClearAllDatabases();
+  m_tempFolder.clear();
 }
 
 void LayoutTestController::setDatabaseQuota(const CppArgumentList& arguments,
