@@ -54,7 +54,10 @@ class RegExp : public RefCounted<RegExp> {
   }
   const char* errorMessage() const { return m_constructionError; }
 
-  int match(const UString&, int startOffset, Vector<int, 32>* ovector = 0);
+  int match(JSGlobalData&,
+            const UString&,
+            int startOffset,
+            Vector<int, 32>* ovector = 0);
   unsigned numSubpatterns() const { return m_numSubpatterns; }
 
 #if ENABLE(REGEXP_TRACING)
@@ -64,9 +67,14 @@ class RegExp : public RefCounted<RegExp> {
  private:
   RegExp(JSGlobalData* globalData, const UString& pattern, RegExpFlags);
 
-  enum RegExpState { ParseError, JITCode, ByteCode } m_state;
+  enum RegExpState { ParseError, JITCode, ByteCode, NotCompiled } m_state;
 
-  RegExpState compile(JSGlobalData*);
+  void compile(JSGlobalData*);
+  void compileIfNecessary(JSGlobalData& globalData) {
+    if (m_representation)
+      return;
+    compile(&globalData);
+  }
 
 #if ENABLE(YARR_JIT_DEBUG)
   void matchCompareWithInterpreter(const UString&,
