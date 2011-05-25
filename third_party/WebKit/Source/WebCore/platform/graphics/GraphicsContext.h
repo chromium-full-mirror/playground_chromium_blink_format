@@ -148,12 +148,7 @@ enum InterpolationQuality {
 struct GraphicsContextState {
   GraphicsContextState()
       : strokeThickness(0),
-        shadowBlur(0)
-#if USE(CAIRO)
-        ,
-        globalAlpha(1)
-#endif
-        ,
+        shadowBlur(0),
         textDrawingMode(TextModeFill),
         strokeColor(Color::black),
         fillColor(Color::black),
@@ -189,9 +184,6 @@ struct GraphicsContextState {
   float strokeThickness;
   float shadowBlur;
 
-#if USE(CAIRO)
-  float globalAlpha;
-#endif
   TextDrawingModeFlags textDrawingMode;
 
   Color strokeColor;
@@ -474,9 +466,6 @@ class GraphicsContext {
   void setMiterLimit(float);
 
   void setAlpha(float);
-#if USE(CAIRO)
-  float getAlpha();
-#endif
 
   void setCompositeOperation(CompositeOperator);
   CompositeOperator compositeOperation() const;

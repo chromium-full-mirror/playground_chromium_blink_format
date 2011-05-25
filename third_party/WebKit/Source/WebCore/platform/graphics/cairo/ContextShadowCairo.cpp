@@ -218,6 +218,7 @@ void ContextShadow::drawRectShadow(GraphicsContext* context,
       max(bottomLeftRadius.height(), bottomRightRadius.height());
 
   cairo_t* cr = context->platformContext()->cr();
+  float globalAlpha = context->platformContext()->globalAlpha();
 
   // drawShadowedRect still does not work with rotations.
   // https://bugs.webkit.org/show_bug.cgi?id=45042
@@ -226,7 +227,7 @@ void ContextShadow::drawRectShadow(GraphicsContext* context,
       (internalShadowHeight > rect.height()) || (m_type != BlurShadow)) {
     drawRectShadowWithoutTiling(context, rect, topLeftRadius, topRightRadius,
                                 bottomLeftRadius, bottomRightRadius,
-                                context->getAlpha());
+                                globalAlpha);
     return;
   }
 
@@ -257,7 +258,7 @@ void ContextShadow::drawRectShadow(GraphicsContext* context,
        m_sourceRect.width() * m_sourceRect.height())) {
     drawRectShadowWithoutTiling(context, rect, topLeftRadius, topRightRadius,
                                 bottomLeftRadius, bottomRightRadius,
-                                context->getAlpha());
+                                globalAlpha);
     return;
   }
 
@@ -282,7 +283,7 @@ void ContextShadow::drawRectShadow(GraphicsContext* context,
                       bottomLeftRadius, bottomRightRadius);
   appendWebCorePathToCairoContext(m_layerContext, path);
 
-  cairo_set_source_rgba(m_layerContext, 0, 0, 0, context->getAlpha());
+  cairo_set_source_rgba(m_layerContext, 0, 0, 0, globalAlpha);
   cairo_fill(m_layerContext);
 
   // Blur the image.
