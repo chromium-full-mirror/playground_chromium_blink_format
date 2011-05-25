@@ -132,12 +132,7 @@ class ResourceResponseBase {
   static bool compare(const ResourceResponse&, const ResourceResponse&);
 
  protected:
-  enum InitLevel {
-    Uninitialized,
-    CommonFieldsOnly,
-    CommonAndUncommonFields,
-    AllFields
-  };
+  enum InitLevel { Uninitialized, CommonFieldsOnly, AllFields };
 
   ResourceResponseBase();
   ResourceResponseBase(const KURL& url,
