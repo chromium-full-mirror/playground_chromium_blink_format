@@ -44,14 +44,11 @@ class Register;
 template <typename T>
 class WriteBarrierBase;
 
-enum MarkSetProperties { MayContainNullValues, NoNullValues };
-
 struct MarkSet {
-  MarkSet(JSValue* values, JSValue* end, MarkSetProperties);
+  MarkSet(JSValue* values, JSValue* end);
 
   JSValue* m_values;
   JSValue* m_end;
-  MarkSetProperties m_properties;
 };
 
 template <typename T>
@@ -94,9 +91,7 @@ class MarkStack {
 
   template <typename T>
   inline void append(WriteBarrierBase<T>*);
-  inline void appendValues(WriteBarrierBase<Unknown>*,
-                           size_t count,
-                           MarkSetProperties = NoNullValues);
+  inline void appendValues(WriteBarrierBase<Unknown>*, size_t count);
 
   bool addOpaqueRoot(void*);
   bool containsOpaqueRoot(void*);
@@ -159,10 +154,8 @@ inline int MarkStack::opaqueRootCount() {
   return m_opaqueRoots.size();
 }
 
-inline MarkSet::MarkSet(JSValue* values,
-                        JSValue* end,
-                        MarkSetProperties properties)
-    : m_values(values), m_end(end), m_properties(properties) {
+inline MarkSet::MarkSet(JSValue* values, JSValue* end)
+    : m_values(values), m_end(end) {
   ASSERT(values);
 }
 
@@ -250,7 +243,7 @@ inline void MarkStack::append(JSValue* slot, size_t count) {
 #if ENABLE(GC_VALIDATION)
   validateSet(slot, count);
 #endif
-  m_markSets.append(MarkSet(slot, slot + count, NoNullValues));
+  m_markSets.append(MarkSet(slot, slot + count));
 }
 
 ALWAYS_INLINE void MarkStack::append(JSValue* value) {

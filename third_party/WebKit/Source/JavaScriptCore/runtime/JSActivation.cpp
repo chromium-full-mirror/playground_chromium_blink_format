@@ -79,7 +79,7 @@ void JSActivation::visitChildren(SlotVisitor& visitor) {
   // Skip the call frame, which sits between the parameters and vars.
   visitor.appendValues(registerArray + m_numParametersMinusThis +
                            RegisterFile::CallFrameHeaderSize,
-                       m_numCapturedVars, MayContainNullValues);
+                       m_numCapturedVars);
 }
 
 inline bool JSActivation::symbolTableGet(const Identifier& propertyName,
