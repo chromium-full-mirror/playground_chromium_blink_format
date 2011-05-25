@@ -69,7 +69,7 @@ class SearchFieldResultsButtonElement : public HTMLDivElement {
 
  private:
   SearchFieldResultsButtonElement(Document*);
-  virtual PassRefPtr<RenderStyle> styleForRenderer();
+  virtual const AtomicString& shadowPseudoId() const;
   virtual bool isMouseFocusable() const { return false; }
 };
 
@@ -81,7 +81,7 @@ class SearchFieldCancelButtonElement : public HTMLDivElement {
 
  private:
   SearchFieldCancelButtonElement(Document*);
-  virtual PassRefPtr<RenderStyle> styleForRenderer();
+  virtual const AtomicString& shadowPseudoId() const;
   virtual void detach();
   virtual bool isMouseFocusable() const { return false; }
 
@@ -103,7 +103,7 @@ class SpinButtonElement : public HTMLDivElement {
  private:
   SpinButtonElement(Document*, bool isInner);
 
-  virtual PassRefPtr<RenderStyle> styleForRenderer();
+  virtual const AtomicString& shadowPseudoId() const;
   virtual void detach();
   virtual bool isSpinButtonElement() const { return true; }
   virtual bool isEnabledFormControl() const {
@@ -154,7 +154,7 @@ class InputFieldSpeechButtonElement : public HTMLDivElement,
   InputFieldSpeechButtonElement(Document*);
   SpeechInput* speechInput();
   void setState(SpeechInputState state);
-  virtual PassRefPtr<RenderStyle> styleForRenderer();
+  virtual const AtomicString& shadowPseudoId() const;
   virtual bool isMouseFocusable() const { return false; }
   virtual void attach();
 

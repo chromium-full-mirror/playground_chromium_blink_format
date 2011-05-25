@@ -122,10 +122,24 @@ SearchFieldResultsButtonElement::create(Document* document) {
   return adoptRef(new SearchFieldResultsButtonElement(document));
 }
 
-PassRefPtr<RenderStyle> SearchFieldResultsButtonElement::styleForRenderer() {
-  RenderTextControlSingleLine* parentRenderer =
-      toRenderTextControlSingleLine(shadowAncestorNode()->renderer());
-  return parentRenderer->createResultsButtonStyle(parentRenderer->style());
+const AtomicString& SearchFieldResultsButtonElement::shadowPseudoId() const {
+  DEFINE_STATIC_LOCAL(AtomicString, resultsId,
+                      ("-webkit-search-results-button"));
+  DEFINE_STATIC_LOCAL(AtomicString, resultsDecorationId,
+                      ("-webkit-search-results-decoration"));
+  DEFINE_STATIC_LOCAL(AtomicString, decorationId,
+                      ("-webkit-search-decoration"));
+  Node* host = shadowAncestorNode();
+  if (!host)
+    return resultsId;
+  if (HTMLInputElement* input = host->toInputElement()) {
+    if (input->maxResults() < 0)
+      return decorationId;
+    if (input->maxResults() > 0)
+      return resultsId;
+    return resultsDecorationId;
+  }
+  return resultsId;
 }
 
 void SearchFieldResultsButtonElement::defaultEventHandler(Event* event) {
@@ -160,10 +174,9 @@ SearchFieldCancelButtonElement::create(Document* document) {
   return adoptRef(new SearchFieldCancelButtonElement(document));
 }
 
-PassRefPtr<RenderStyle> SearchFieldCancelButtonElement::styleForRenderer() {
-  RenderTextControlSingleLine* parentRenderer =
-      toRenderTextControlSingleLine(shadowAncestorNode()->renderer());
-  return parentRenderer->createCancelButtonStyle(parentRenderer->style());
+const AtomicString& SearchFieldCancelButtonElement::shadowPseudoId() const {
+  DEFINE_STATIC_LOCAL(AtomicString, pseudoId, ("-webkit-search-cancel-button"));
+  return pseudoId;
 }
 
 void SearchFieldCancelButtonElement::detach() {
@@ -230,11 +243,12 @@ PassRefPtr<SpinButtonElement> SpinButtonElement::createOuter(
   return adoptRef(new SpinButtonElement(document, false));
 }
 
-PassRefPtr<RenderStyle> SpinButtonElement::styleForRenderer() {
-  RenderTextControlSingleLine* parentRenderer =
-      toRenderTextControlSingleLine(shadowAncestorNode()->renderer());
-  return m_isInner ? parentRenderer->createInnerSpinButtonStyle()
-                   : parentRenderer->createOuterSpinButtonStyle();
+const AtomicString& SpinButtonElement::shadowPseudoId() const {
+  DEFINE_STATIC_LOCAL(AtomicString, innerPseudoId,
+                      ("-webkit-inner-spin-button"));
+  DEFINE_STATIC_LOCAL(AtomicString, outerPseudoId,
+                      ("-webkit-outer-spin-button"));
+  return m_isInner ? innerPseudoId : outerPseudoId;
 }
 
 void SpinButtonElement::detach() {
@@ -516,10 +530,9 @@ void InputFieldSpeechButtonElement::detach() {
   HTMLDivElement::detach();
 }
 
-PassRefPtr<RenderStyle> InputFieldSpeechButtonElement::styleForRenderer() {
-  RenderTextControlSingleLine* parentRenderer =
-      toRenderTextControlSingleLine(shadowAncestorNode()->renderer());
-  return parentRenderer->createSpeechButtonStyle();
+const AtomicString& InputFieldSpeechButtonElement::shadowPseudoId() const {
+  DEFINE_STATIC_LOCAL(AtomicString, pseudoId, ("-webkit-input-speech-button"));
+  return pseudoId;
 }
 
 #endif  // ENABLE(INPUT_SPEECH)
