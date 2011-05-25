@@ -171,11 +171,11 @@ class MemoryCache {
   }
 
   void pruneToPercentage(float targetPercentLive) {
-    PruneDeadResourcesToPercentage(targetPercentLive);  // Prune dead first, in
+    pruneDeadResourcesToPercentage(targetPercentLive);  // Prune dead first, in
                                                         // case it was
                                                         // "borrowing" capacity
                                                         // from live.
-    PruneLiveResourcesToPercentage(targetPercentLive);
+    pruneLiveResourcesToPercentage(targetPercentLive);
   }
 
   void setDeadDecodedDataDeletionInterval(double interval) {
@@ -234,8 +234,9 @@ class MemoryCache {
   // pages.
   void pruneDeadResources();  // Automatically decide how much to prune.
   void pruneLiveResources();
-  void PruneDeadResourcesToPercentage(float prunePercentage);
-  void PruneLiveResourcesToPercentage(float prunePercentage);
+  void pruneDeadResourcesToPercentage(
+      float prunePercentage);  // Prune to % current size
+  void pruneLiveResourcesToPercentage(float prunePercentage);
   void pruneDeadResourcesToSize(unsigned targetSize);
   void pruneLiveResourcesToSize(unsigned targetSize);
 
