@@ -259,8 +259,12 @@ WKStringRef WKBundlePageSizeAndMarginsInPixels(WKBundleRef bundleRef,
       marginBottom, marginLeft));
 }
 
-WK_EXPORT bool WKBundleIsPageBoxVisible(WKBundleRef bundleRef,
-                                        WKBundleFrameRef frameRef,
-                                        int pageIndex) {
+bool WKBundleIsPageBoxVisible(WKBundleRef bundleRef,
+                              WKBundleFrameRef frameRef,
+                              int pageIndex) {
   return toImpl(bundleRef)->isPageBoxVisible(toImpl(frameRef), pageIndex);
+}
+
+bool WKBundleIsProcessingUserGesture(WKBundleRef) {
+  return InjectedBundle::isProcessingUserGesture();
 }

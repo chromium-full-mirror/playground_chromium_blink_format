@@ -164,6 +164,8 @@ class InjectedBundle : public APIObject {
 
   static void reportException(JSContextRef, JSValueRef exception);
 
+  static bool isProcessingUserGesture();
+
  private:
   InjectedBundle(const String&);
 
