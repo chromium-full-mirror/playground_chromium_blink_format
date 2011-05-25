@@ -162,10 +162,11 @@ void ProcessingInstruction::checkStyleSheet() {
       m_loading = true;
       document()->addPendingSheet();
 
+      ResourceRequest request(document()->completeURL(href));
 #if ENABLE(XSLT)
       if (m_isXSL)
         m_cachedSheet =
-            document()->cachedResourceLoader()->requestXSLStyleSheet(url);
+            document()->cachedResourceLoader()->requestXSLStyleSheet(request);
       else
 #endif
       {
@@ -174,7 +175,7 @@ void ProcessingInstruction::checkStyleSheet() {
           charset = document()->charset();
 
         m_cachedSheet =
-            document()->cachedResourceLoader()->requestCSSStyleSheet(url,
+            document()->cachedResourceLoader()->requestCSSStyleSheet(request,
                                                                      charset);
       }
       if (m_cachedSheet)

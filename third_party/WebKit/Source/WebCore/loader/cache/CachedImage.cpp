@@ -52,8 +52,8 @@ using std::max;
 
 namespace WebCore {
 
-CachedImage::CachedImage(const String& url)
-    : CachedResource(url, ImageResource),
+CachedImage::CachedImage(const ResourceRequest& resourceRequest)
+    : CachedResource(resourceRequest, ImageResource),
       m_image(0),
       m_decodedDataDeletionTimer(this,
                                  &CachedImage::decodedDataDeletionTimerFired),
@@ -62,7 +62,7 @@ CachedImage::CachedImage(const String& url)
 }
 
 CachedImage::CachedImage(Image* image)
-    : CachedResource(String(), ImageResource),
+    : CachedResource(ResourceRequest(), ImageResource),
       m_image(image),
       m_decodedDataDeletionTimer(this,
                                  &CachedImage::decodedDataDeletionTimerFired),
@@ -214,7 +214,7 @@ void CachedImage::checkShouldPaintBrokenImage() {
     return;
 
   m_shouldPaintBrokenImage = frame->loader()->client()->shouldPaintBrokenImage(
-      KURL(ParsedURLString, m_url));
+      m_resourceRequest.url());
 }
 
 void CachedImage::clear() {

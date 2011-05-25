@@ -63,24 +63,24 @@ class CachedResourceLoader {
   CachedResourceLoader(Document*);
   ~CachedResourceLoader();
 
-  CachedImage* requestImage(const String& url);
+  CachedImage* requestImage(ResourceRequest&);
   CachedCSSStyleSheet* requestCSSStyleSheet(
-      const String& url,
+      ResourceRequest&,
       const String& charset,
-      ResourceLoadPriority priority = ResourceLoadPriorityUnresolved);
-  CachedCSSStyleSheet* requestUserCSSStyleSheet(const String& url,
+      ResourceLoadPriority = ResourceLoadPriorityUnresolved);
+  CachedCSSStyleSheet* requestUserCSSStyleSheet(ResourceRequest&,
                                                 const String& charset);
-  CachedScript* requestScript(const String& url, const String& charset);
-  CachedFont* requestFont(const String& url);
+  CachedScript* requestScript(ResourceRequest&, const String& charset);
+  CachedFont* requestFont(ResourceRequest&);
 
 #if ENABLE(XSLT)
-  CachedXSLStyleSheet* requestXSLStyleSheet(const String& url);
+  CachedXSLStyleSheet* requestXSLStyleSheet(ResourceRequest&);
 #endif
 #if ENABLE(LINK_PREFETCH)
   CachedResource* requestLinkResource(
       CachedResource::Type,
-      const String& url,
-      ResourceLoadPriority priority = ResourceLoadPriorityUnresolved);
+      ResourceRequest&,
+      ResourceLoadPriority = ResourceLoadPriorityUnresolved);
 #endif
 
   // Logs an access denied message to the console for the specified URL.
@@ -120,7 +120,7 @@ class CachedResourceLoader {
   void clearPreloads();
   void clearPendingPreloads();
   void preload(CachedResource::Type,
-               const String& url,
+               ResourceRequest&,
                const String& charset,
                bool referencedFromBody);
   void checkForPendingPreloads();
@@ -129,18 +129,18 @@ class CachedResourceLoader {
  private:
   CachedResource* requestResource(
       CachedResource::Type,
-      const String& url,
+      ResourceRequest&,
       const String& charset,
-      ResourceLoadPriority priority = ResourceLoadPriorityUnresolved,
+      ResourceLoadPriority = ResourceLoadPriorityUnresolved,
       bool isPreload = false);
   CachedResource* revalidateResource(CachedResource*,
                                      ResourceLoadPriority priority);
   CachedResource* loadResource(CachedResource::Type,
-                               const KURL&,
+                               ResourceRequest&,
                                const String& charset,
-                               ResourceLoadPriority priority);
+                               ResourceLoadPriority);
   void requestPreload(CachedResource::Type,
-                      const String& url,
+                      ResourceRequest& url,
                       const String& charset);
 
   enum RevalidationPolicy { Use, Revalidate, Reload, Load };
@@ -168,7 +168,7 @@ class CachedResourceLoader {
   OwnPtr<ListHashSet<CachedResource*>> m_preloads;
   struct PendingPreload {
     CachedResource::Type m_type;
-    String m_url;
+    ResourceRequest m_request;
     String m_charset;
   };
   Deque<PendingPreload> m_pendingPreloads;

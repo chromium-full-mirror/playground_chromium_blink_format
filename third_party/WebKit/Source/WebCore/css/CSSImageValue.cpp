@@ -22,6 +22,7 @@
 #include "CSSImageValue.h"
 
 #include "CSSValueKeywords.h"
+#include "Document.h"
 #include "MemoryCache.h"
 #include "CachedImage.h"
 #include "CachedResourceLoader.h"
@@ -64,7 +65,8 @@ StyleCachedImage* CSSImageValue::cachedImage(CachedResourceLoader* loader,
   if (!m_accessedImage) {
     m_accessedImage = true;
 
-    if (CachedImage* cachedImage = loader->requestImage(url)) {
+    ResourceRequest request(loader->document()->completeURL(url));
+    if (CachedImage* cachedImage = loader->requestImage(request)) {
       cachedImage->addClient(this);
       m_image = StyleCachedImage::create(cachedImage);
     }

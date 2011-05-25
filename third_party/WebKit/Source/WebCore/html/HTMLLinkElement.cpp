@@ -285,9 +285,10 @@ void HTMLLinkElement::process() {
     } else if (m_relAttribute.m_isLinkPrerender)
       type = CachedResource::LinkPrerender;
 
+    ResourceRequest linkRequest(document()->completeURL(m_url));
     m_cachedLinkResource =
-        document()->cachedResourceLoader()->requestLinkResource(type, m_url,
-                                                                priority);
+        document()->cachedResourceLoader()->requestLinkResource(
+            type, linkRequest, priority);
     if (m_cachedLinkResource)
       m_cachedLinkResource->addClient(this);
   }
@@ -337,8 +338,9 @@ void HTMLLinkElement::process() {
     // low priority.
     ResourceLoadPriority priority =
         blocking ? ResourceLoadPriorityUnresolved : ResourceLoadPriorityVeryLow;
+    ResourceRequest request(document()->completeURL(m_url));
     m_cachedSheet = document()->cachedResourceLoader()->requestCSSStyleSheet(
-        m_url, charset, priority);
+        request, charset, priority);
 
     if (m_cachedSheet)
       m_cachedSheet->addClient(this);
