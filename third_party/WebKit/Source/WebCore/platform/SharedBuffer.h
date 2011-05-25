@@ -36,7 +36,7 @@
 #include <wtf/RetainPtr.h>
 #endif
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || (PLATFORM(QT) && USE(QTKIT))
 #ifdef __OBJC__
 @class NSData;
 #else
@@ -73,7 +73,7 @@ class SharedBuffer : public RefCounted<SharedBuffer> {
 
   ~SharedBuffer();
 
-#if PLATFORM(MAC)
+#if PLATFORM(MAC) || (PLATFORM(QT) && USE(QTKIT))
   NSData* createNSData();
   static PassRefPtr<SharedBuffer> wrapNSData(NSData* data);
 #endif

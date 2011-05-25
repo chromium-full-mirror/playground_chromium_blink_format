@@ -85,6 +85,7 @@ CFURLRef KURL::createCFURL() const {
   return result;
 }
 
+#if !(PLATFORM(QT) && USE(QTKIT))
 String KURL::fileSystemPath() const {
   RetainPtr<CFURLRef> cfURL(AdoptCF, createCFURL());
   if (!cfURL)
@@ -99,4 +100,5 @@ String KURL::fileSystemPath() const {
                                 CFURLCopyFileSystemPath(cfURL.get(), pathStyle))
       .get();
 }
+#endif
 }
