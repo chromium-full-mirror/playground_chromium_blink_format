@@ -1201,7 +1201,15 @@ class Document : public TreeScope, public ScriptExecutionContext {
   Element* webkitCurrentFullScreenElement() const {
     return m_fullScreenElement.get();
   }
-  void webkitRequestFullScreenForElement(Element*, unsigned short flags);
+
+  enum FullScreenCheckType{
+      EnforceIFrameAllowFulScreenRequirement,
+      ExemptIFrameAllowFulScreenRequirement,
+  };
+
+  void requestFullScreenForElement(Element*,
+                                   unsigned short flags,
+                                   FullScreenCheckType);
   void webkitCancelFullScreen();
 
   void webkitWillEnterFullScreenForElement(Element*);
