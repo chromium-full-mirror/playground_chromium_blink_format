@@ -478,10 +478,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
     return m_styleSelector.get();
   }
 
-  bool usesViewSourceStyles() const { return m_usesViewSourceStyles; }
-  void setUsesViewSourceStyles(bool usesViewSourceStyles) {
-    m_usesViewSourceStyles = usesViewSourceStyles;
-  }
+  bool isViewSource() const { return m_isViewSource; }
+  void setIsViewSource(bool);
 
   bool sawElementsInKnownNamespaces() const {
     return m_sawElementsInKnownNamespaces;
@@ -1564,7 +1562,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   bool m_isXHTML;
   bool m_isHTML;
 
-  bool m_usesViewSourceStyles;
+  bool m_isViewSource;
   bool m_sawElementsInKnownNamespaces;
 
   bool m_usingGeolocation;
