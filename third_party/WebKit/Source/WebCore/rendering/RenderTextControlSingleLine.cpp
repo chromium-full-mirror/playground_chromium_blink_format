@@ -419,7 +419,7 @@ bool RenderTextControlSingleLine::nodeAtPoint(const HitTestRequest& request,
   RenderBox* innerTextRenderer = innerTextElement()->renderBox();
 
   IntPoint localPoint = result.localPoint();
-  localPoint.move(-innerBlockRenderer->x(), -innerBlockRenderer->y());
+  localPoint.move(-innerBlockRenderer->location());
 
   int textLeft = tx + x() + innerBlockRenderer->x() + innerTextRenderer->x();
   if (resultsButton && resultsButton->renderer() &&
@@ -446,7 +446,7 @@ bool RenderTextControlSingleLine::nodeAtPoint(const HitTestRequest& request,
 
   if (innerNode) {
     result.setInnerNode(innerNode);
-    localPoint.move(-innerNode->renderBox()->x(), -innerNode->renderBox()->y());
+    localPoint.move(-innerNode->renderBox()->location());
   }
 
   result.setLocalPoint(localPoint);

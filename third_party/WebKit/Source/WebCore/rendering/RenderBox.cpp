@@ -1427,7 +1427,7 @@ IntSize RenderBox::offsetFromContainer(RenderObject* o,
         IntRect columnRect(frameRect());
         toRenderBlock(o)->flipForWritingModeIncludingColumns(columnRect);
         offset += IntSize(columnRect.location().x(), columnRect.location().y());
-        columnRect.move(point.x(), point.y());
+        columnRect.move(point);
         o->adjustForColumns(offset, columnRect.location());
       } else
         offset += locationOffsetIncludingFlipping();
@@ -1571,7 +1571,7 @@ void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
       if (style()->position() == RelativePosition && layer())
         rect.move(layer()->relativePositionOffset());
 
-      rect.move(x(), y());
+      rect.move(location());
       rect.move(layoutState->m_paintOffset);
       if (layoutState->m_clipped)
         rect.intersect(layoutState->m_clipRect);
@@ -3588,7 +3588,7 @@ IntRect RenderBox::localCaretRect(InlineBox* box,
     *extraWidthToEndOfLine = x() + width() - rect.maxX();
 
   // Move to local coords
-  rect.move(-x(), -y());
+  rect.move(-location());
   return rect;
 }
 

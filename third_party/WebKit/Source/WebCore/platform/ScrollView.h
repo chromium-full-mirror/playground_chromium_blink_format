@@ -330,7 +330,7 @@ class ScrollView : public Widget, public ScrollableArea {
     IntPoint newPoint = point;
     if (!isScrollViewScrollbar(child))
       newPoint = point - scrollOffset();
-    newPoint.move(child->x(), child->y());
+    newPoint.move(child->location());
     return newPoint;
   }
 
@@ -339,7 +339,7 @@ class ScrollView : public Widget, public ScrollableArea {
     IntPoint newPoint = point;
     if (!isScrollViewScrollbar(child))
       newPoint = point + scrollOffset();
-    newPoint.move(-child->x(), -child->y());
+    newPoint.move(-child->location());
     return newPoint;
   }
 

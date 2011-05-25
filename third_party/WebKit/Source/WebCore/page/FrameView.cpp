@@ -2165,7 +2165,7 @@ void FrameView::invalidateScrollbarRect(Scrollbar* scrollbar,
                                         const IntRect& rect) {
   // Add in our offset within the FrameView.
   IntRect dirtyRect = rect;
-  dirtyRect.move(scrollbar->x(), scrollbar->y());
+  dirtyRect.move(scrollbar->location());
   invalidateRect(dirtyRect);
 }
 
@@ -2661,7 +2661,7 @@ IntRect FrameView::convertFromRenderer(const RenderObject* renderer,
                      .enclosingBoundingBox();
 
   // Convert from page ("absolute") to FrameView coordinates.
-  rect.move(-scrollX(), -scrollY());
+  rect.move(-scrollPosition());
 
   return rect;
 }
@@ -2671,7 +2671,7 @@ IntRect FrameView::convertToRenderer(const RenderObject* renderer,
   IntRect rect = viewRect;
 
   // Convert from FrameView coords into page ("absolute") coordinates.
-  rect.move(scrollX(), scrollY());
+  rect.move(scrollPosition());
 
   // FIXME: we don't have a way to map an absolute rect down to a local quad, so
   // just
@@ -2687,7 +2687,7 @@ IntPoint FrameView::convertFromRenderer(const RenderObject* renderer,
       rendererPoint, false, true /* use transforms */));
 
   // Convert from page ("absolute") to FrameView coordinates.
-  point.move(-scrollX(), -scrollY());
+  point.move(-scrollPosition());
   return point;
 }
 
