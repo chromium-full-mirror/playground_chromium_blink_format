@@ -69,7 +69,7 @@ class RenderSVGPath : public RenderSVGModelObject {
 
   virtual void layout();
   virtual void paint(PaintInfo&, int parentX, int parentY);
-  virtual void addFocusRingRects(Vector<IntRect>&, int tx, int ty);
+  virtual void addFocusRingRects(Vector<IntRect>&, const IntPoint&);
 
   virtual bool nodeAtFloatPoint(const HitTestRequest&,
                                 HitTestResult&,

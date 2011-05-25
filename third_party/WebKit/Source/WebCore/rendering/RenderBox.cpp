@@ -515,9 +515,10 @@ IntRect RenderBox::outlineBoundsForRepaint(
   return box;
 }
 
-void RenderBox::addFocusRingRects(Vector<IntRect>& rects, int tx, int ty) {
-  if (width() && height())
-    rects.append(IntRect(tx, ty, width(), height()));
+void RenderBox::addFocusRingRects(Vector<IntRect>& rects,
+                                  const IntPoint& additionalOffset) {
+  if (!size().isEmpty())
+    rects.append(IntRect(additionalOffset, size()));
 }
 
 IntRect RenderBox::reflectionBox() const {

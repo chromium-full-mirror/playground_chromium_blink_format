@@ -1087,7 +1087,7 @@ void RenderObject::paintFocusRing(GraphicsContext* context,
                                   int ty,
                                   RenderStyle* style) {
   Vector<IntRect> focusRingRects;
-  addFocusRingRects(focusRingRects, tx, ty);
+  addFocusRingRects(focusRingRects, IntPoint(tx, ty));
   if (style->outlineStyleIsAuto())
     context->drawFocusRing(
         focusRingRects, style->outlineWidth(), style->outlineOffset(),
@@ -1222,7 +1222,7 @@ void RenderObject::absoluteFocusRingQuads(Vector<FloatQuad>& quads) {
   // implicitly assumes that. This doesn't work correctly with transformed
   // descendants.
   FloatPoint absolutePoint = localToAbsolute();
-  addFocusRingRects(rects, absolutePoint.x(), absolutePoint.y());
+  addFocusRingRects(rects, flooredIntPoint(absolutePoint));
   size_t count = rects.size();
   for (size_t i = 0; i < count; ++i) {
     IntRect rect = rects[i];

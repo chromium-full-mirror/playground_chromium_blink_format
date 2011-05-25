@@ -71,7 +71,7 @@ class RenderTextControlSingleLine : public RenderTextControl,
   virtual void subtreeHasChanged();
   virtual void paint(PaintInfo&, int tx, int ty);
   virtual void paintBoxDecorations(PaintInfo&, int tx, int ty);
-  virtual void addFocusRingRects(Vector<IntRect>&, int tx, int ty);
+  virtual void addFocusRingRects(Vector<IntRect>&, const IntPoint&);
   virtual void layout();
 
   virtual bool nodeAtPoint(const HitTestRequest&,

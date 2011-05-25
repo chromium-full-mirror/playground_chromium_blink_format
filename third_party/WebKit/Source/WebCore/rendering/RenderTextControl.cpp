@@ -624,10 +624,9 @@ void RenderTextControl::selectionChanged(bool userTriggered) {
 }
 
 void RenderTextControl::addFocusRingRects(Vector<IntRect>& rects,
-                                          int tx,
-                                          int ty) {
-  if (width() && height())
-    rects.append(IntRect(tx, ty, width(), height()));
+                                          const IntPoint& additionalOffset) {
+  if (!size().isEmpty())
+    rects.append(IntRect(additionalOffset, size()));
 }
 
 void RenderTextControl::updatePlaceholderVisibility(
