@@ -108,6 +108,7 @@ class HTMLObjectElement : public HTMLPlugInImageElement,
                            String& url,
                            String& serviceType);
 
+  bool shouldAllowQuickTimeClassIdQuirk();
   bool hasValidClassId();
 
   virtual void refFormAssociatedElement() { ref(); }
