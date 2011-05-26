@@ -315,6 +315,13 @@ struct WKBundlePageResourceLoadClient {
 };
 typedef struct WKBundlePageResourceLoadClient WKBundlePageResourceLoadClient;
 
+enum {
+  WKBundlePageUIElementVisibilityUnknown,
+  WKBundlePageUIElementVisible,
+  WKBundlePageUIElementHidden
+};
+typedef uint32_t WKBundlePageUIElementVisibility;
+
 // UI Client
 typedef void (*WKBundlePageWillAddMessageToConsoleCallback)(
     WKBundlePageRef page,
@@ -364,6 +371,15 @@ typedef bool (*WKBundlePageShouldRubberBandInDirectionCallback)(
     WKBundlePageRef page,
     WKScrollDirection scrollDirection,
     const void* clientInfo);
+typedef WKBundlePageUIElementVisibility (*WKBundlePageStatusBarIsVisible)(
+    WKBundlePageRef page,
+    const void* clientInfo);
+typedef WKBundlePageUIElementVisibility (*WKBundlePageMenuBarIsVisible)(
+    WKBundlePageRef page,
+    const void* clientInfo);
+typedef WKBundlePageUIElementVisibility (*WKBundlePageToolbarsAreVisible)(
+    WKBundlePageRef page,
+    const void* clientInfo);
 
 struct WKBundlePageUIClient {
   int version;
@@ -379,6 +395,9 @@ struct WKBundlePageUIClient {
   WKBundlePageGenerateFileForUploadCallback shouldGenerateFileForUpload;
   WKBundlePageGenerateFileForUploadCallback generateFileForUpload;
   WKBundlePageShouldRubberBandInDirectionCallback shouldRubberBandInDirection;
+  WKBundlePageStatusBarIsVisible statusBarIsVisible;
+  WKBundlePageMenuBarIsVisible menuBarIsVisible;
+  WKBundlePageToolbarsAreVisible toolbarsAreVisible;
 };
 typedef struct WKBundlePageUIClient WKBundlePageUIClient;
 
