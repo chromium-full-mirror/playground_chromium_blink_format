@@ -63,7 +63,7 @@ class SmallStrings {
 
   StringImpl* singleCharacterStringRep(unsigned char character);
 
-  void visitChildren(HeapRootVisitor&);
+  void finalizeSmallStrings();
   void clear();
 
   unsigned count() const;
