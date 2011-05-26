@@ -154,13 +154,10 @@ void JIT::emit_op_get_by_id(Instruction* currentInstruction) {
   stubCall.addArgument(base);
   stubCall.addArgument(TrustedImmPtr(&(m_codeBlock->identifier(ident))));
   stubCall.call(dst);
-
-  m_propertyAccessInstructionIndex++;
 }
 
 void JIT::emitSlow_op_get_by_id(Instruction*,
                                 Vector<SlowCaseEntry>::iterator&) {
-  m_propertyAccessInstructionIndex++;
   ASSERT_NOT_REACHED();
 }
 
@@ -174,13 +171,10 @@ void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
   stubCall.addArgument(TrustedImmPtr(&(m_codeBlock->identifier(ident))));
   stubCall.addArgument(value);
   stubCall.call();
-
-  m_propertyAccessInstructionIndex++;
 }
 
 void JIT::emitSlow_op_put_by_id(Instruction*,
                                 Vector<SlowCaseEntry>::iterator&) {
-  m_propertyAccessInstructionIndex++;
   ASSERT_NOT_REACHED();
 }
 
@@ -202,7 +196,7 @@ void JIT::emit_op_method_check(Instruction* currentInstruction) {
   // Do the method check - check the object & its prototype's structure inline
   // (this is the common case).
   m_methodCallCompilationInfo.append(
-      MethodCallCompilationInfo(m_propertyAccessInstructionIndex));
+      MethodCallCompilationInfo(m_propertyAccessCompilationInfo.size()));
   MethodCallCompilationInfo& info = m_methodCallCompilationInfo.last();
 
   int dst = currentInstruction[1].u.operand;
@@ -471,9 +465,8 @@ void JIT::compileGetByIdHotPath() {
   BEGIN_UNINTERRUPTED_SEQUENCE(sequenceGetByIdHotPath);
 
   Label hotPathBegin(this);
-  m_propertyAccessCompilationInfo[m_propertyAccessInstructionIndex]
-      .hotPathBegin = hotPathBegin;
-  m_propertyAccessInstructionIndex++;
+  m_propertyAccessCompilationInfo.append(PropertyStubCompilationInfo());
+  m_propertyAccessCompilationInfo.last().hotPathBegin = hotPathBegin;
 
   DataLabelPtr structureToCompare;
   Jump structureCheck = branchPtrWithPatch(
@@ -546,9 +539,8 @@ void JIT::compileGetByIdSlowCase(int dst,
 
   // Track the location of the call; this will be used to recover patch
   // information.
-  m_propertyAccessCompilationInfo[m_propertyAccessInstructionIndex]
+  m_propertyAccessCompilationInfo[m_propertyAccessInstructionIndex++]
       .callReturnLocation = call;
-  m_propertyAccessInstructionIndex++;
 }
 
 void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
@@ -568,9 +560,8 @@ void JIT::emit_op_put_by_id(Instruction* currentInstruction) {
   BEGIN_UNINTERRUPTED_SEQUENCE(sequencePutById);
 
   Label hotPathBegin(this);
-  m_propertyAccessCompilationInfo[m_propertyAccessInstructionIndex]
-      .hotPathBegin = hotPathBegin;
-  m_propertyAccessInstructionIndex++;
+  m_propertyAccessCompilationInfo.append(PropertyStubCompilationInfo());
+  m_propertyAccessCompilationInfo.last().hotPathBegin = hotPathBegin;
 
   // It is important that the following instruction plants a 32bit immediate, in
   // order that it can be patched over.
@@ -613,9 +604,8 @@ void JIT::emitSlow_op_put_by_id(Instruction* currentInstruction,
 
   // Track the location of the call; this will be used to recover patch
   // information.
-  m_propertyAccessCompilationInfo[m_propertyAccessInstructionIndex]
+  m_propertyAccessCompilationInfo[m_propertyAccessInstructionIndex++]
       .callReturnLocation = call;
-  m_propertyAccessInstructionIndex++;
 }
 
 // Compile a store into an object's property storage.  May overwrite base.

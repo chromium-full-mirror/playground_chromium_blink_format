@@ -810,10 +810,7 @@ class JIT : private JSInterfaceJIT {
 #endif
 
 #if ENABLE(JIT_OPTIMIZE_PROPERTY_ACCESS)
-  void compileGetByIdHotPath(int resultVReg,
-                             int baseVReg,
-                             Identifier* ident,
-                             unsigned propertyAccessInstructionIndex);
+  void compileGetByIdHotPath(int baseVReg, Identifier*);
   void compileGetByIdSlowCase(int resultVReg,
                               int baseVReg,
                               Identifier* ident,
