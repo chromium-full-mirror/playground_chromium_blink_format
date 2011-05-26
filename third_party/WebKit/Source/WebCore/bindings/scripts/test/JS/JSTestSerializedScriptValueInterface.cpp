@@ -74,6 +74,7 @@ class JSTestSerializedScriptValueInterfaceConstructor
     : public DOMConstructorObject {
  public:
   JSTestSerializedScriptValueInterfaceConstructor(JSC::ExecState*,
+                                                  JSC::Structure*,
                                                   JSDOMGlobalObject*);
 
   virtual bool getOwnPropertySlot(JSC::ExecState*,
@@ -83,9 +84,8 @@ class JSTestSerializedScriptValueInterfaceConstructor
                                         const JSC::Identifier&,
                                         JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
-  static PassRefPtr<JSC::Structure> createStructure(
-      JSC::JSGlobalData& globalData,
-      JSC::JSValue prototype) {
+  static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
+                                         JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
@@ -105,12 +105,9 @@ const ClassInfo JSTestSerializedScriptValueInterfaceConstructor::s_info = {
 JSTestSerializedScriptValueInterfaceConstructor::
     JSTestSerializedScriptValueInterfaceConstructor(
         ExecState* exec,
+        Structure* structure,
         JSDOMGlobalObject* globalObject)
-    : DOMConstructorObject(
-          JSTestSerializedScriptValueInterfaceConstructor::createStructure(
-              globalObject->globalData(),
-              globalObject->objectPrototype()),
-          globalObject) {
+    : DOMConstructorObject(structure, globalObject) {
   ASSERT(inherits(&s_info));
   putDirect(
       exec->globalData(), exec->propertyNames().prototype,
@@ -123,7 +120,7 @@ bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertySlot(
     const Identifier& propertyName,
     PropertySlot& slot) {
   return getStaticValueSlot<JSTestSerializedScriptValueInterfaceConstructor,
-                            DOMObject>(
+                            JSDOMWrapper>(
       exec, &JSTestSerializedScriptValueInterfaceConstructorTable, this,
       propertyName, slot);
 }
@@ -133,7 +130,7 @@ bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertyDescriptor(
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
   return getStaticValueDescriptor<
-      JSTestSerializedScriptValueInterfaceConstructor, DOMObject>(
+      JSTestSerializedScriptValueInterfaceConstructor, JSDOMWrapper>(
       exec, &JSTestSerializedScriptValueInterfaceConstructorTable, this,
       propertyName, descriptor);
 }
@@ -166,14 +163,14 @@ JSObject* JSTestSerializedScriptValueInterfacePrototype::self(
 }
 
 const ClassInfo JSTestSerializedScriptValueInterface::s_info = {
-    "TestSerializedScriptValueInterface", &DOMObjectWithGlobalPointer::s_info,
+    "TestSerializedScriptValueInterface", &JSDOMWrapper::s_info,
     &JSTestSerializedScriptValueInterfaceTable, 0};
 
 JSTestSerializedScriptValueInterface::JSTestSerializedScriptValueInterface(
-    NonNullPassRefPtr<Structure> structure,
+    Structure* structure,
     JSDOMGlobalObject* globalObject,
     PassRefPtr<TestSerializedScriptValueInterface> impl)
-    : DOMObjectWithGlobalPointer(structure, globalObject), m_impl(impl) {
+    : JSDOMWrapper(structure, globalObject), m_impl(impl) {
   ASSERT(inherits(&s_info));
 }
 
@@ -181,7 +178,7 @@ JSObject* JSTestSerializedScriptValueInterface::createPrototype(
     ExecState* exec,
     JSGlobalObject* globalObject) {
   return new (exec) JSTestSerializedScriptValueInterfacePrototype(
-      globalObject,
+      exec->globalData(), globalObject,
       JSTestSerializedScriptValueInterfacePrototype::createStructure(
           globalObject->globalData(), globalObject->objectPrototype()));
 }
@@ -190,6 +187,7 @@ bool JSTestSerializedScriptValueInterface::getOwnPropertySlot(
     ExecState* exec,
     const Identifier& propertyName,
     PropertySlot& slot) {
+  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
   return getStaticValueSlot<JSTestSerializedScriptValueInterface, Base>(
       exec, &JSTestSerializedScriptValueInterfaceTable, this, propertyName,
       slot);
@@ -199,6 +197,7 @@ bool JSTestSerializedScriptValueInterface::getOwnPropertyDescriptor(
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
+  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
   return getStaticValueDescriptor<JSTestSerializedScriptValueInterface, Base>(
       exec, &JSTestSerializedScriptValueInterfaceTable, this, propertyName,
       descriptor);
@@ -236,10 +235,10 @@ JSValue JSTestSerializedScriptValueInterface::getConstructor(
 
 JSC::JSValue toJS(JSC::ExecState* exec,
                   JSDOMGlobalObject* globalObject,
-                  TestSerializedScriptValueInterface* object) {
-  return getDOMObjectWrapper<JSTestSerializedScriptValueInterface>(
-      exec, globalObject, object);
+                  TestSerializedScriptValueInterface* impl) {
+  return wrap<JSTestSerializedScriptValueInterface>(exec, globalObject, impl);
 }
+
 TestSerializedScriptValueInterface* toTestSerializedScriptValueInterface(
     JSC::JSValue value) {
   return value.inherits(&JSTestSerializedScriptValueInterface::s_info)

@@ -65,7 +65,9 @@ static JSC_CONST_HASHTABLE HashTable JSTestInterfaceConstructorTable = {
     1, 0, JSTestInterfaceConstructorTableValues, 0};
 class JSTestInterfaceConstructor : public DOMConstructorObject {
  public:
-  JSTestInterfaceConstructor(JSC::ExecState*, JSDOMGlobalObject*);
+  JSTestInterfaceConstructor(JSC::ExecState*,
+                             JSC::Structure*,
+                             JSDOMGlobalObject*);
 
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier&,
@@ -74,9 +76,8 @@ class JSTestInterfaceConstructor : public DOMConstructorObject {
                                         const JSC::Identifier&,
                                         JSC::PropertyDescriptor&);
   static const JSC::ClassInfo s_info;
-  static PassRefPtr<JSC::Structure> createStructure(
-      JSC::JSGlobalData& globalData,
-      JSC::JSValue prototype) {
+  static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
+                                         JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
@@ -97,11 +98,9 @@ const ClassInfo JSTestInterfaceConstructor::s_info = {
 
 JSTestInterfaceConstructor::JSTestInterfaceConstructor(
     ExecState* exec,
+    Structure* structure,
     JSDOMGlobalObject* globalObject)
-    : DOMConstructorObject(JSTestInterfaceConstructor::createStructure(
-                               globalObject->globalData(),
-                               globalObject->objectPrototype()),
-                           globalObject) {
+    : DOMConstructorObject(structure, globalObject) {
   ASSERT(inherits(&s_info));
   putDirect(exec->globalData(), exec->propertyNames().prototype,
             JSTestInterfacePrototype::self(exec, globalObject),
@@ -112,7 +111,7 @@ bool JSTestInterfaceConstructor::getOwnPropertySlot(
     ExecState* exec,
     const Identifier& propertyName,
     PropertySlot& slot) {
-  return getStaticValueSlot<JSTestInterfaceConstructor, DOMObject>(
+  return getStaticValueSlot<JSTestInterfaceConstructor, JSDOMWrapper>(
       exec, &JSTestInterfaceConstructorTable, this, propertyName, slot);
 }
 
@@ -120,7 +119,7 @@ bool JSTestInterfaceConstructor::getOwnPropertyDescriptor(
     ExecState* exec,
     const Identifier& propertyName,
     PropertyDescriptor& descriptor) {
-  return getStaticValueDescriptor<JSTestInterfaceConstructor, DOMObject>(
+  return getStaticValueDescriptor<JSTestInterfaceConstructor, JSDOMWrapper>(
       exec, &JSTestInterfaceConstructorTable, this, propertyName, descriptor);
 }
 
@@ -165,21 +164,20 @@ JSObject* JSTestInterfacePrototype::self(ExecState* exec,
   return getDOMPrototype<JSTestInterface>(exec, globalObject);
 }
 
-const ClassInfo JSTestInterface::s_info = {"TestInterface",
-                                           &DOMObjectWithGlobalPointer::s_info,
-                                           &JSTestInterfaceTable, 0};
+const ClassInfo JSTestInterface::s_info = {
+    "TestInterface", &JSDOMWrapper::s_info, &JSTestInterfaceTable, 0};
 
-JSTestInterface::JSTestInterface(NonNullPassRefPtr<Structure> structure,
+JSTestInterface::JSTestInterface(Structure* structure,
                                  JSDOMGlobalObject* globalObject,
                                  PassRefPtr<TestInterface> impl)
-    : DOMObjectWithGlobalPointer(structure, globalObject), m_impl(impl) {
+    : JSDOMWrapper(structure, globalObject), m_impl(impl) {
   ASSERT(inherits(&s_info));
 }
 
 JSObject* JSTestInterface::createPrototype(ExecState* exec,
                                            JSGlobalObject* globalObject) {
   return new (exec) JSTestInterfacePrototype(
-      globalObject,
+      exec->globalData(), globalObject,
       JSTestInterfacePrototype::createStructure(
           globalObject->globalData(), globalObject->objectPrototype()));
 }
@@ -187,6 +185,7 @@ JSObject* JSTestInterface::createPrototype(ExecState* exec,
 bool JSTestInterface::getOwnPropertySlot(ExecState* exec,
                                          const Identifier& propertyName,
                                          PropertySlot& slot) {
+  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
   return getStaticValueSlot<JSTestInterface, Base>(exec, &JSTestInterfaceTable,
                                                    this, propertyName, slot);
 }
@@ -194,6 +193,7 @@ bool JSTestInterface::getOwnPropertySlot(ExecState* exec,
 bool JSTestInterface::getOwnPropertyDescriptor(ExecState* exec,
                                                const Identifier& propertyName,
                                                PropertyDescriptor& descriptor) {
+  ASSERT_GC_OBJECT_INHERITS(this, &s_info);
   return getStaticValueDescriptor<JSTestInterface, Base>(
       exec, &JSTestInterfaceTable, this, propertyName, descriptor);
 }
@@ -214,9 +214,10 @@ JSValue JSTestInterface::getConstructor(ExecState* exec,
 
 JSC::JSValue toJS(JSC::ExecState* exec,
                   JSDOMGlobalObject* globalObject,
-                  TestInterface* object) {
-  return getDOMObjectWrapper<JSTestInterface>(exec, globalObject, object);
+                  TestInterface* impl) {
+  return wrap<JSTestInterface>(exec, globalObject, impl);
 }
+
 TestInterface* toTestInterface(JSC::JSValue value) {
   return value.inherits(&JSTestInterface::s_info)
              ? static_cast<JSTestInterface*>(asObject(value))->impl()

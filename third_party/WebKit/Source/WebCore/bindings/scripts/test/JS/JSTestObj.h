@@ -30,13 +30,11 @@ namespace WebCore {
 
 class TestObj;
 
-class JSTestObj : public DOMObjectWithGlobalPointer {
-  typedef DOMObjectWithGlobalPointer Base;
+class JSTestObj : public JSDOMWrapper {
+  typedef JSDOMWrapper Base;
 
  public:
-  JSTestObj(NonNullPassRefPtr<JSC::Structure>,
-            JSDOMGlobalObject*,
-            PassRefPtr<TestObj>);
+  JSTestObj(JSC::Structure*, JSDOMGlobalObject*, PassRefPtr<TestObj>);
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier& propertyName,
@@ -50,9 +48,8 @@ class JSTestObj : public DOMObjectWithGlobalPointer {
                    JSC::PutPropertySlot&);
   static const JSC::ClassInfo s_info;
 
-  static PassRefPtr<JSC::Structure> createStructure(
-      JSC::JSGlobalData& globalData,
-      JSC::JSValue prototype) {
+  static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
+                                         JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
@@ -92,16 +89,16 @@ class JSTestObjPrototype : public JSC::JSObjectWithGlobalObject {
   virtual bool getOwnPropertyDescriptor(JSC::ExecState*,
                                         const JSC::Identifier&,
                                         JSC::PropertyDescriptor&);
-  static PassRefPtr<JSC::Structure> createStructure(
-      JSC::JSGlobalData& globalData,
-      JSC::JSValue prototype) {
+  static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
+                                         JSC::JSValue prototype) {
     return JSC::Structure::create(
         globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
   }
-  JSTestObjPrototype(JSC::JSGlobalObject* globalObject,
-                     NonNullPassRefPtr<JSC::Structure> structure)
-      : JSC::JSObjectWithGlobalObject(globalObject, structure) {}
+  JSTestObjPrototype(JSC::JSGlobalData& globalData,
+                     JSC::JSGlobalObject* globalObject,
+                     JSC::Structure* structure)
+      : JSC::JSObjectWithGlobalObject(globalData, globalObject, structure) {}
 
  protected:
   static const unsigned StructureFlags =
