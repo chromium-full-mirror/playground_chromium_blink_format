@@ -95,7 +95,7 @@ IntRect AccessibilityListBoxOption::elementRect() const {
   int index = listBoxOptionIndex();
   if (index != -1)
     rect = toRenderListBox(listBoxRenderer)
-               ->itemBoundingBoxRect(parentRect.x(), parentRect.y(), index);
+               ->itemBoundingBoxRect(parentRect.location(), index);
 
   return rect;
 }
