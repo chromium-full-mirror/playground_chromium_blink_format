@@ -742,7 +742,7 @@ class RenderLayer : public ScrollableArea {
   // into account
   IntPoint absoluteToContents(const IntPoint&) const;
 
-  void positionOverflowControls(int tx, int ty);
+  void positionOverflowControls(const IntSize&);
   void updateScrollCornerStyle();
   void updateResizerStyle();
 
