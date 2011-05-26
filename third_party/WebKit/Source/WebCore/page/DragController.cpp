@@ -836,7 +836,7 @@ bool DragController::startDrag(Frame* src,
     }
     doSystemDrag(dragImage, dragLoc, dragOrigin, clipboard, src, false);
   } else if (!imageURL.isEmpty() && node && node->isElementNode() && image &&
-             (m_dragSourceAction & DragSourceActionImage)) {
+             !image->isNull() && (m_dragSourceAction & DragSourceActionImage)) {
     // We shouldn't be starting a drag for an image that can't provide an
     // extension.
     // This is an early detection for problems encountered later upon drop.
