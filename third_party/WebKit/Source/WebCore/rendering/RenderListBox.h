@@ -67,7 +67,7 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
 
   virtual bool hasControlClip() const { return true; }
   virtual void paintObject(PaintInfo&, int tx, int ty);
-  virtual IntRect controlClipRect(int tx, int ty) const;
+  virtual IntRect controlClipRect(const IntPoint&) const;
 
   virtual bool isPointInOverflowControl(HitTestResult&,
                                         const IntPoint& pointInContainer,

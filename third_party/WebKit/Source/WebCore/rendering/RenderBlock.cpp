@@ -4690,8 +4690,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
   bool checkChildren =
       !useClip ||
       (hasControlClip()
-           ? controlClipRect(localOffset.width(), localOffset.height())
-                 .intersects(hitTestArea)
+           ? controlClipRect(toPoint(localOffset)).intersects(hitTestArea)
            : overflowClipRect(localOffset.width(), localOffset.height(),
                               IncludeOverlayScrollbarSize)
                  .intersects(hitTestArea));

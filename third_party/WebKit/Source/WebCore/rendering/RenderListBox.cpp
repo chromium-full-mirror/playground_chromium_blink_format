@@ -457,7 +457,7 @@ void RenderListBox::paintItemBackground(PaintInfo& paintInfo,
                                 ? element->renderStyle()->colorSpace()
                                 : style()->colorSpace();
     IntRect itemRect = itemBoundingBoxRect(IntPoint(tx, ty), listIndex);
-    itemRect.intersect(controlClipRect(tx, ty));
+    itemRect.intersect(controlClipRect(IntPoint(tx, ty)));
     paintInfo.context->fillRect(itemRect, backColor, colorSpace);
   }
 }
@@ -722,9 +722,9 @@ bool RenderListBox::nodeAtPoint(const HitTestRequest& request,
   return true;
 }
 
-IntRect RenderListBox::controlClipRect(int tx, int ty) const {
+IntRect RenderListBox::controlClipRect(const IntPoint& additionalOffset) const {
   IntRect clipRect = contentBoxRect();
-  clipRect.move(tx, ty);
+  clipRect.move(additionalOffset);
   return clipRect;
 }
 
