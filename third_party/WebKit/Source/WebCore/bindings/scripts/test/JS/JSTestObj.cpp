@@ -1424,7 +1424,7 @@ jsTestObjPrototypeFunctionOptionsObject(ExecState* exec) {
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
-  int argsCount = exec->argumentCount();
+  size_t argsCount = exec->argumentCount();
   if (argsCount <= 1) {
     imp->optionsObject(oo);
     return JSValue::encode(jsUndefined());
@@ -1584,7 +1584,7 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndOptionalArg(ExecState* exec) {
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
-  int argsCount = exec->argumentCount();
+  size_t argsCount = exec->argumentCount();
   if (argsCount <= 1) {
     imp->withDynamicFrameAndOptionalArg(dynamicFrame, intArg);
     return JSValue::encode(jsUndefined());
@@ -1633,7 +1633,7 @@ jsTestObjPrototypeFunctionWithDynamicFrameAndUserGestureASAD(ExecState* exec) {
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
-  int argsCount = exec->argumentCount();
+  size_t argsCount = exec->argumentCount();
   if (argsCount <= 1) {
     imp->withDynamicFrameAndUserGestureASAD(dynamicFrame, intArg);
     return JSValue::encode(jsUndefined());
@@ -1738,7 +1738,7 @@ jsTestObjPrototypeFunctionMethodWithOptionalArg(ExecState* exec) {
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
 
-  int argsCount = exec->argumentCount();
+  size_t argsCount = exec->argumentCount();
   if (argsCount <= 0) {
     imp->methodWithOptionalArg();
     return JSValue::encode(jsUndefined());
@@ -1765,7 +1765,7 @@ jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndOptionalArg(
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
-  int argsCount = exec->argumentCount();
+  size_t argsCount = exec->argumentCount();
   if (argsCount <= 1) {
     imp->methodWithNonOptionalArgAndOptionalArg(nonOpt);
     return JSValue::encode(jsUndefined());
@@ -1792,7 +1792,7 @@ jsTestObjPrototypeFunctionMethodWithNonOptionalArgAndTwoOptionalArgs(
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
-  int argsCount = exec->argumentCount();
+  size_t argsCount = exec->argumentCount();
   if (argsCount <= 1) {
     imp->methodWithNonOptionalArgAndTwoOptionalArgs(nonOpt);
     return JSValue::encode(jsUndefined());
@@ -1904,7 +1904,7 @@ jsTestObjPrototypeFunctionOverloadedMethod2(ExecState* exec) {
   if (exec->hadException())
     return JSValue::encode(jsUndefined());
 
-  int argsCount = exec->argumentCount();
+  size_t argsCount = exec->argumentCount();
   if (argsCount <= 1) {
     imp->overloadedMethod(objArg);
     return JSValue::encode(jsUndefined());
@@ -2021,7 +2021,7 @@ jsTestObjPrototypeFunctionClassMethodWithOptional(ExecState* exec) {
   ASSERT_GC_OBJECT_INHERITS(castedThis, &JSTestObj::s_info);
   TestObj* imp = static_cast<TestObj*>(castedThis->impl());
 
-  int argsCount = exec->argumentCount();
+  size_t argsCount = exec->argumentCount();
   if (argsCount <= 0) {
     JSC::JSValue result = jsNumber(imp->classMethodWithOptional());
     return JSValue::encode(result);
