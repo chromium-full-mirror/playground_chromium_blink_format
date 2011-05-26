@@ -53,9 +53,7 @@ MarkedBlock::MarkedBlock(const PageAllocationAligned& allocation,
                          size_t cellSize)
     : m_nextAtom(firstAtom()),
       m_allocation(allocation),
-      m_heap(&globalData->heap),
-      m_prev(0),
-      m_next(0) {
+      m_heap(&globalData->heap) {
   m_atomsPerCell = (cellSize + atomSize - 1) / atomSize;
   m_endAtom = atomsPerBlock - m_atomsPerCell + 1;
 
