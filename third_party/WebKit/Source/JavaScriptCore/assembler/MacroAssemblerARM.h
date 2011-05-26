@@ -949,7 +949,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   friend class RepatchBuffer;
 
   static void linkCall(void* code, Call call, FunctionPtr function) {
-    ARMAssembler::linkCall(code, call.m_jmp, function.value());
+    ARMAssembler::linkCall(code, call.m_label, function.value());
   }
 
   static void repatchCall(CodeLocationCall call,

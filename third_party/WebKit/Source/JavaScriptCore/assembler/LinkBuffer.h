@@ -103,12 +103,12 @@ class LinkBuffer {
 
   void link(Call call, FunctionPtr function) {
     ASSERT(call.isFlagSet(Call::Linkable));
-    call.m_jmp = applyOffset(call.m_jmp);
+    call.m_label = applyOffset(call.m_label);
     MacroAssembler::linkCall(code(), call, function);
   }
 
   void link(Jump jump, CodeLocationLabel label) {
-    jump.m_jmp = applyOffset(jump.m_jmp);
+    jump.m_label = applyOffset(jump.m_label);
     MacroAssembler::linkJump(code(), jump, label);
   }
 
@@ -134,14 +134,14 @@ class LinkBuffer {
     ASSERT(call.isFlagSet(Call::Linkable));
     ASSERT(!call.isFlagSet(Call::Near));
     return CodeLocationCall(
-        MacroAssembler::getLinkerAddress(code(), applyOffset(call.m_jmp)));
+        MacroAssembler::getLinkerAddress(code(), applyOffset(call.m_label)));
   }
 
   CodeLocationNearCall locationOfNearCall(Call call) {
     ASSERT(call.isFlagSet(Call::Linkable));
     ASSERT(call.isFlagSet(Call::Near));
     return CodeLocationNearCall(
-        MacroAssembler::getLinkerAddress(code(), applyOffset(call.m_jmp)));
+        MacroAssembler::getLinkerAddress(code(), applyOffset(call.m_label)));
   }
 
   CodeLocationLabel locationOf(Label label) {
@@ -167,7 +167,7 @@ class LinkBuffer {
   // This method obtains the return address of the call, given as an offset from
   // the start of the code.
   unsigned returnAddressOffset(Call call) {
-    call.m_jmp = applyOffset(call.m_jmp);
+    call.m_label = applyOffset(call.m_label);
     return MacroAssembler::getLinkerCallReturnOffset(call);
   }
 
