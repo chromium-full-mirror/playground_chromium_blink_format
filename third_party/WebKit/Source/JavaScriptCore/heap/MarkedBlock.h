@@ -25,7 +25,6 @@
 #define MarkedBlock_h
 
 #include <wtf/Bitmap.h>
-#include <wtf/DoublyLinkedList.h>
 #include <wtf/PageAllocationAligned.h>
 #include <wtf/StdLibExtras.h>
 
@@ -39,9 +38,7 @@ typedef uintptr_t Bits;
 
 static const size_t KB = 1024;
 
-class MarkedBlock : public DoublyLinkedListNode<MarkedBlock> {
-  friend class DoublyLinkedListNode<MarkedBlock>;
-
+class MarkedBlock {
  public:
   static const size_t atomSize =
       sizeof(double);  // Ensures natural alignment for all built-in types.
@@ -54,6 +51,11 @@ class MarkedBlock : public DoublyLinkedListNode<MarkedBlock> {
   static size_t firstAtom();
 
   Heap* heap() const;
+
+  void setPrev(MarkedBlock*);
+  void setNext(MarkedBlock*);
+  MarkedBlock* prev() const;
+  MarkedBlock* next() const;
 
   void* allocate();
   void reset();
@@ -122,6 +124,22 @@ inline MarkedBlock* MarkedBlock::blockFor(const void* p) {
 
 inline Heap* MarkedBlock::heap() const {
   return m_heap;
+}
+
+inline void MarkedBlock::setPrev(MarkedBlock* prev) {
+  m_prev = prev;
+}
+
+inline void MarkedBlock::setNext(MarkedBlock* next) {
+  m_next = next;
+}
+
+inline MarkedBlock* MarkedBlock::prev() const {
+  return m_prev;
+}
+
+inline MarkedBlock* MarkedBlock::next() const {
+  return m_next;
 }
 
 inline void MarkedBlock::reset() {

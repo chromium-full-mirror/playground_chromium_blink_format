@@ -28,94 +28,38 @@
 
 namespace WTF {
 
-// This class allows nodes to share code without dictating data member layout.
-template <typename T>
-class DoublyLinkedListNode {
- public:
-  DoublyLinkedListNode();
-
-  void setPrev(T*);
-  void setNext(T*);
-
-  T* prev() const;
-  T* next() const;
-};
-
-template <typename T>
-inline DoublyLinkedListNode<T>::DoublyLinkedListNode() {
-  setPrev(0);
-  setNext(0);
-}
-
-template <typename T>
-inline void DoublyLinkedListNode<T>::setPrev(T* prev) {
-  static_cast<T*>(this)->m_prev = prev;
-}
-
-template <typename T>
-inline void DoublyLinkedListNode<T>::setNext(T* next) {
-  static_cast<T*>(this)->m_next = next;
-}
-
-template <typename T>
-inline T* DoublyLinkedListNode<T>::prev() const {
-  return static_cast<const T*>(this)->m_prev;
-}
-
-template <typename T>
-inline T* DoublyLinkedListNode<T>::next() const {
-  return static_cast<const T*>(this)->m_next;
-}
-
-template <typename T>
+template <typename Node>
 class DoublyLinkedList {
  public:
   DoublyLinkedList();
 
-  bool isEmpty() const;
-  size_t size() const;  // This is O(n).
-  void clear();
+  bool isEmpty();
 
-  T* head() const;
-  T* removeHead();
+  Node* head();
 
-  void append(T*);
-  void remove(T*);
+  void append(Node*);
+  void remove(Node*);
 
  private:
-  T* m_head;
-  T* m_tail;
+  Node* m_head;
+  Node* m_tail;
 };
 
-template <typename T>
-inline DoublyLinkedList<T>::DoublyLinkedList() : m_head(0), m_tail(0) {}
+template <typename Node>
+inline DoublyLinkedList<Node>::DoublyLinkedList() : m_head(0), m_tail(0) {}
 
-template <typename T>
-inline bool DoublyLinkedList<T>::isEmpty() const {
+template <typename Node>
+inline bool DoublyLinkedList<Node>::isEmpty() {
   return !m_head;
 }
 
-template <typename T>
-inline size_t DoublyLinkedList<T>::size() const {
-  size_t size = 0;
-  for (T* node = m_head; node; node = node->next())
-    ++size;
-  return size;
-}
-
-template <typename T>
-inline void DoublyLinkedList<T>::clear() {
-  m_head = 0;
-  m_tail = 0;
-}
-
-template <typename T>
-inline T* DoublyLinkedList<T>::head() const {
+template <typename Node>
+inline Node* DoublyLinkedList<Node>::head() {
   return m_head;
 }
 
-template <typename T>
-inline void DoublyLinkedList<T>::append(T* node) {
+template <typename Node>
+inline void DoublyLinkedList<Node>::append(Node* node) {
   if (!m_tail) {
     ASSERT(!m_head);
     m_head = node;
@@ -132,8 +76,8 @@ inline void DoublyLinkedList<T>::append(T* node) {
   m_tail = node;
 }
 
-template <typename T>
-inline void DoublyLinkedList<T>::remove(T* node) {
+template <typename Node>
+inline void DoublyLinkedList<Node>::remove(Node* node) {
   if (node->prev()) {
     ASSERT(node != m_head);
     node->prev()->setNext(node->next());
@@ -151,17 +95,8 @@ inline void DoublyLinkedList<T>::remove(T* node) {
   }
 }
 
-template <typename T>
-inline T* DoublyLinkedList<T>::removeHead() {
-  T* node = head();
-  if (node)
-    remove(node);
-  return node;
-}
-
 }  // namespace WTF
 
-using WTF::DoublyLinkedListNode;
 using WTF::DoublyLinkedList;
 
 #endif
