@@ -252,6 +252,12 @@ class WebFrame {
                                             unsigned numSources,
                                             int extensionGroup) = 0;
 
+  // Associates an isolated world (see above for description) with a security
+  // origin. XMLHttpRequest instances used in that world will be considered
+  // to come from that origin, not the frame's.
+  virtual void setIsolatedWorldSecurityOrigin(int worldId,
+                                              const WebSecurityOrigin&) = 0;
+
   // Logs to the console associated with this frame.
   virtual void addMessageToConsole(const WebConsoleMessage&) = 0;
 

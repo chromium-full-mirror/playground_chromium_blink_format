@@ -85,8 +85,7 @@ DocumentThreadableLoader::DocumentThreadableLoader(
       m_document(document),
       m_options(options),
       m_optionalOutgoingReferrer(optionalOutgoingReferrer),
-      m_sameOriginRequest(
-          document->securityOrigin()->canRequest(request.url())),
+      m_sameOriginRequest(securityOrigin()->canRequest(request.url())),
       m_async(blockingBehavior == LoadAsynchronously) {
   ASSERT(document);
   ASSERT(client);
@@ -110,8 +109,7 @@ DocumentThreadableLoader::DocumentThreadableLoader(
 
   OwnPtr<ResourceRequest> crossOriginRequest =
       adoptPtr(new ResourceRequest(request));
-  updateRequestForAccessControl(*crossOriginRequest,
-                                m_document->securityOrigin(),
+  updateRequestForAccessControl(*crossOriginRequest, securityOrigin(),
                                 m_options.allowCredentials);
 
   if (!m_options.forcePreflight &&
@@ -122,7 +120,7 @@ DocumentThreadableLoader::DocumentThreadableLoader(
     m_actualRequest = crossOriginRequest.release();
 
     if (CrossOriginPreflightResultCache::shared().canSkipPreflight(
-            document->securityOrigin()->toString(), m_actualRequest->url(),
+            securityOrigin()->toString(), m_actualRequest->url(),
             m_options.allowCredentials, m_actualRequest->httpMethod(),
             m_actualRequest->httpHeaderFields()))
       preflightSuccess();
@@ -153,7 +151,7 @@ void DocumentThreadableLoader::makeSimpleCrossOriginAccessRequest(
 void DocumentThreadableLoader::makeCrossOriginAccessRequestWithPreflight(
     const ResourceRequest& request) {
   ResourceRequest preflightRequest = createAccessControlPreflightRequest(
-      request, m_document->securityOrigin(), m_options.allowCredentials);
+      request, securityOrigin(), m_options.allowCredentials);
   loadRequest(preflightRequest, DoSecurityCheck);
 }
 
@@ -214,7 +212,7 @@ void DocumentThreadableLoader::didReceiveResponse(
   String accessControlErrorDescription;
   if (m_actualRequest) {
     if (!passesAccessControlCheck(response, m_options.allowCredentials,
-                                  m_document->securityOrigin(),
+                                  securityOrigin(),
                                   accessControlErrorDescription)) {
       preflightFailure(response.url(), accessControlErrorDescription);
       return;
@@ -233,13 +231,13 @@ void DocumentThreadableLoader::didReceiveResponse(
     }
 
     CrossOriginPreflightResultCache::shared().appendEntry(
-        m_document->securityOrigin()->toString(), m_actualRequest->url(),
+        securityOrigin()->toString(), m_actualRequest->url(),
         preflightResult.release());
   } else {
     if (!m_sameOriginRequest &&
         m_options.crossOriginRequestPolicy == UseAccessControl) {
       if (!passesAccessControlCheck(response, m_options.allowCredentials,
-                                    m_document->securityOrigin(),
+                                    securityOrigin(),
                                     accessControlErrorDescription)) {
         m_client->didFail(ResourceError(errorDomainWebKitInternal, 0,
                                         response.url().string(),
@@ -350,7 +348,7 @@ void DocumentThreadableLoader::preflightSuccess() {
   OwnPtr<ResourceRequest> actualRequest;
   actualRequest.swap(m_actualRequest);
 
-  actualRequest->setHTTPOrigin(m_document->securityOrigin()->toString());
+  actualRequest->setHTTPOrigin(securityOrigin()->toString());
 
   // It should be ok to skip the security check since we already asked about the
   // preflight request.
@@ -441,7 +439,12 @@ bool DocumentThreadableLoader::isAllowedRedirect(const KURL& url) {
   // that processes redirects doesn't know about access control and expects a
   // synchronous answer from its client about whether
   // a redirect should proceed.
-  return m_sameOriginRequest && m_document->securityOrigin()->canRequest(url);
+  return m_sameOriginRequest && securityOrigin()->canRequest(url);
+}
+
+SecurityOrigin* DocumentThreadableLoader::securityOrigin() const {
+  return m_options.securityOrigin ? m_options.securityOrigin.get()
+                                  : m_document->securityOrigin();
 }
 
 }  // namespace WebCore

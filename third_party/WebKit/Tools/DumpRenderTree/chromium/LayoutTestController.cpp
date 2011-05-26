@@ -122,6 +122,8 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::evaluateInWebInspector);
   bindMethod("evaluateScriptInIsolatedWorld",
              &LayoutTestController::evaluateScriptInIsolatedWorld);
+  bindMethod("setIsolatedWorldSecurityOrigin",
+             &LayoutTestController::setIsolatedWorldSecurityOrigin);
   bindMethod("execCommand", &LayoutTestController::execCommand);
   bindMethod("grantDesktopNotificationPermission",
              &LayoutTestController::grantDesktopNotificationPermission);
@@ -1414,6 +1416,20 @@ void LayoutTestController::evaluateScriptInIsolatedWorld(
         arguments[0].toInt32(), &source, 1, 1);
   }
   result->setNull();
+}
+
+void LayoutTestController::setIsolatedWorldSecurityOrigin(
+    const CppArgumentList& arguments,
+    CppVariant* result) {
+  result->setNull();
+
+  if (arguments.size() != 2 || !arguments[0].isNumber() ||
+      !arguments[1].isString())
+    return;
+
+  m_shell->webView()->focusedFrame()->setIsolatedWorldSecurityOrigin(
+      arguments[0].toInt32(),
+      WebSecurityOrigin::createFromString(cppVariantToWebString(arguments[1])));
 }
 
 void LayoutTestController::setAllowUniversalAccessFromFileURLs(
