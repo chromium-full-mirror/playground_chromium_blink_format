@@ -31,12 +31,10 @@ class RegExpObject : public JSObjectWithGlobalObject {
  public:
   typedef JSObjectWithGlobalObject Base;
 
-  RegExpObject(JSGlobalObject*, Structure*, RegExp*);
+  RegExpObject(JSGlobalObject*, Structure*, NonNullPassRefPtr<RegExp>);
   virtual ~RegExpObject();
 
-  void setRegExp(JSGlobalData& globalData, RegExp* r) {
-    d->regExp.set(globalData, this, r);
-  }
+  void setRegExp(PassRefPtr<RegExp> r) { d->regExp = r; }
   RegExp* regExp() const { return d->regExp.get(); }
 
   void setLastIndex(size_t lastIndex) {
@@ -84,14 +82,11 @@ class RegExpObject : public JSObjectWithGlobalObject {
     WTF_MAKE_FAST_ALLOCATED;
 
    public:
-    RegExpObjectData(JSGlobalData& globalData,
-                     RegExpObject* owner,
-                     RegExp* regExp)
-        : regExp(globalData, owner, regExp) {
+    RegExpObjectData(NonNullPassRefPtr<RegExp> regExp) : regExp(regExp) {
       lastIndex.setWithoutWriteBarrier(jsNumber(0));
     }
 
-    WriteBarrier<RegExp> regExp;
+    RefPtr<RegExp> regExp;
     WriteBarrier<Unknown> lastIndex;
   };
 #if COMPILER(MSVC)

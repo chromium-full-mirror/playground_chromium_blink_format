@@ -57,7 +57,7 @@ class Profiler;
 class PropertySlot;
 class PutPropertySlot;
 class RegisterFile;
-class RegExpHolder;
+class RegExp;
 
 template <typename T>
 class Weak;
@@ -75,7 +75,7 @@ union JITStubArg {
   FunctionExecutable* function() {
     return static_cast<FunctionExecutable*>(asPointer);
   }
-  RegExpHolder* regExp() { return static_cast<RegExpHolder*>(asPointer); }
+  RegExp* regExp() { return static_cast<RegExp*>(asPointer); }
   JSPropertyNameIterator* propertyNameIterator() {
     return static_cast<JSPropertyNameIterator*>(asPointer);
   }

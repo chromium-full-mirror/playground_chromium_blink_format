@@ -298,14 +298,11 @@ void JSGlobalObject::reset(JSValue prototype) {
       exec->globalData(), this,
       DateInstance::createStructure(exec->globalData(), m_datePrototype.get()));
 
-  RegExp* emptyRegex = RegExp::create(&exec->globalData(), "", NoFlags);
-
   m_regExpPrototype.set(
       exec->globalData(), this,
       new (exec) RegExpPrototype(
-          exec, this, RegExpPrototype::createStructure(exec->globalData(),
-                                                       m_objectPrototype.get()),
-          emptyRegex));
+          exec, this, RegExpPrototype::createStructure(
+                          exec->globalData(), m_objectPrototype.get())));
   m_regExpStructure.set(exec->globalData(), this,
                         RegExpObject::createStructure(exec->globalData(),
                                                       m_regExpPrototype.get()));

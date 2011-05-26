@@ -1128,7 +1128,7 @@ class CloneDeserializer : CloneBase {
           return JSValue();
         RegExpFlags reFlags = regExpFlags(flags->ustring());
         ASSERT(reFlags != InvalidFlags);
-        RegExp* regExp =
+        RefPtr<RegExp> regExp =
             RegExp::create(&m_exec->globalData(), pattern->ustring(), reFlags);
         return new (m_exec)
             RegExpObject(m_exec->lexicalGlobalObject(),

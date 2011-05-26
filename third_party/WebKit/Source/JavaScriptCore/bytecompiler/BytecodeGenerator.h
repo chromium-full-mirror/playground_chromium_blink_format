@@ -329,7 +329,7 @@ class BytecodeGenerator {
                                       unsigned index,
                                       bool shouldNullCheck);
   RegisterID* emitNewFunctionExpression(RegisterID* dst, FuncExprNode* func);
-  RegisterID* emitNewRegExp(RegisterID* dst, RegExp*);
+  RegisterID* emitNewRegExp(RegisterID* dst, PassRefPtr<RegExp> regExp);
 
   RegisterID* emitMove(RegisterID* dst, RegisterID* src);
 
@@ -608,7 +608,7 @@ class BytecodeGenerator {
 
   unsigned addConstant(const Identifier&);
   RegisterID* addConstantValue(JSValue);
-  unsigned addRegExp(RegExp*);
+  unsigned addRegExp(PassRefPtr<RegExp>);
 
   FunctionExecutable* makeFunction(ExecState* exec, FunctionBodyNode* body) {
     return FunctionExecutable::create(exec, body->ident(), body->source(),

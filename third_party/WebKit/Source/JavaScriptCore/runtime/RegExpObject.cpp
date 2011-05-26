@@ -65,10 +65,9 @@ const ClassInfo RegExpObject::s_info = {
 
 RegExpObject::RegExpObject(JSGlobalObject* globalObject,
                            Structure* structure,
-                           RegExp* regExp)
+                           NonNullPassRefPtr<RegExp> regExp)
     : JSObjectWithGlobalObject(globalObject, structure),
-      d(adoptPtr(
-          new RegExpObjectData(globalObject->globalData(), this, regExp))) {
+      d(adoptPtr(new RegExpObjectData(regExp))) {
   ASSERT(inherits(&s_info));
 }
 
@@ -80,8 +79,6 @@ void RegExpObject::visitChildren(SlotVisitor& visitor) {
                  OverridesVisitChildrenWithoutSettingFlag);
   ASSERT(structure()->typeInfo().overridesVisitChildren());
   Base::visitChildren(visitor);
-  if (d->regExp)
-    visitor.append(&d->regExp);
   if (UNLIKELY(!d->lastIndex.get().isInt32()))
     visitor.append(&d->lastIndex);
 }

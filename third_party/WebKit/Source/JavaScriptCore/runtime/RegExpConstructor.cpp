@@ -376,12 +376,13 @@ JSObject* constructRegExp(ExecState* exec,
                     exec, "Invalid flags supplied to RegExp constructor."));
   }
 
-  RegExp* regExp =
+  RefPtr<RegExp> regExp =
       exec->globalData().regExpCache()->lookupOrCreate(pattern, flags);
   if (!regExp->isValid())
     return throwError(exec, createSyntaxError(exec, regExp->errorMessage()));
-  return new (exec) RegExpObject(exec->lexicalGlobalObject(),
-                                 globalObject->regExpStructure(), regExp);
+  return new (exec)
+      RegExpObject(exec->lexicalGlobalObject(), globalObject->regExpStructure(),
+                   regExp.release());
 }
 
 static EncodedJSValue JSC_HOST_CALL
