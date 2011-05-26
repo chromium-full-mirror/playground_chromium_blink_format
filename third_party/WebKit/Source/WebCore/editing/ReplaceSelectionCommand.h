@@ -88,7 +88,7 @@ class ReplaceSelectionCommand : public CompositeEditCommand {
 
   void removeUnrenderedTextNodesAtEnds();
 
-  void negateStyleRulesThatAffectAppearance();
+  void removeRedundantStylesAndKeepStyleSpanInline();
   void handleStyleSpans();
   void copyStyleToChildren(Node* parentNode,
                            const CSSMutableStyleDeclaration* parentStyle);
