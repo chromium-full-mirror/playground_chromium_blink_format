@@ -482,7 +482,7 @@ class RenderObject : public CachedResourceClient {
   }
   bool selfNeedsLayout() const { return m_needsLayout; }
   bool needsPositionedMovementLayout() const {
-    return m_needsPositionedMovementLayout;
+    return m_needsPositionedMovementLayout || m_needsSimplifiedNormalFlowLayout;
   }
   bool needsPositionedMovementLayoutOnly() const {
     return m_needsPositionedMovementLayout && !m_needsLayout &&
