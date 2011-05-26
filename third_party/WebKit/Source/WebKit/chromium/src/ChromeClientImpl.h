@@ -128,6 +128,8 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium {
   virtual PlatformPageClient platformPageClient() const { return 0; }
   virtual void contentsSizeChanged(WebCore::Frame*,
                                    const WebCore::IntSize&) const;
+  virtual void contentsPreferredSizeChanged(WebCore::Frame*,
+                                            const WebCore::IntSize&) const;
   virtual void scrollRectIntoView(const WebCore::IntRect&,
                                   const WebCore::ScrollView*) const {}
   virtual void scrollbarsModeDidChange() const;
