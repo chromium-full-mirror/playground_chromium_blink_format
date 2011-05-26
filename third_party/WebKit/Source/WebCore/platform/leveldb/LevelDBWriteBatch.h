@@ -23,60 +23,40 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "LevelDBIterator.h"
+#ifndef LevelDBWriteBatch_h
+#define LevelDBWriteBatch_h
 
 #if ENABLE(LEVELDB)
 
-#include <leveldb/iterator.h>
-#include <leveldb/slice.h>
+#include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
-#include <wtf/text/CString.h>
-#include <wtf/text/WTFString.h>
+
+namespace leveldb {
+class WriteBatch;
+}
 
 namespace WebCore {
 
-LevelDBIterator::~LevelDBIterator() {}
+class LevelDBSlice;
 
-LevelDBIterator::LevelDBIterator(PassOwnPtr<leveldb::Iterator> it)
-    : m_iterator(it) {}
+// Wrapper around leveldb::WriteBatch.
+// This class holds a collection of updates to apply atomically to a database.
+class LevelDBWriteBatch {
+ public:
+  static PassOwnPtr<LevelDBWriteBatch> create();
+  ~LevelDBWriteBatch();
 
-static leveldb::Slice makeSlice(const Vector<char>& value) {
-  return leveldb::Slice(value.data(), value.size());
+  void put(const LevelDBSlice& key, const LevelDBSlice& value);
+  void remove(const LevelDBSlice& key);  // Add remove operation to the batch.
+  void clear();
+
+ private:
+  friend class LevelDBDatabase;
+  LevelDBWriteBatch();
+
+  OwnPtr<leveldb::WriteBatch> m_writeBatch;
+};
 }
-
-static LevelDBSlice makeLevelDBSlice(leveldb::Slice s) {
-  return LevelDBSlice(s.data(), s.data() + s.size());
-}
-
-bool LevelDBIterator::isValid() const {
-  return m_iterator->Valid();
-}
-
-void LevelDBIterator::seekToLast() {
-  m_iterator->SeekToLast();
-}
-
-void LevelDBIterator::seek(const Vector<char>& target) {
-  m_iterator->Seek(makeSlice(target));
-}
-
-void LevelDBIterator::next() {
-  m_iterator->Next();
-}
-
-void LevelDBIterator::prev() {
-  m_iterator->Prev();
-}
-
-LevelDBSlice LevelDBIterator::key() const {
-  return makeLevelDBSlice(m_iterator->key());
-}
-
-LevelDBSlice LevelDBIterator::value() const {
-  return makeLevelDBSlice(m_iterator->value());
-}
-
-}  // namespace WebCore
 
 #endif  // ENABLE(LEVELDB)
+#endif  // LevelDBWriteBatch_h
