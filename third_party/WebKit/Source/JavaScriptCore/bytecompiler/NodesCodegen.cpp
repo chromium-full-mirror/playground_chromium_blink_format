@@ -133,8 +133,8 @@ RegisterID* RegExpNode::emitBytecode(BytecodeGenerator& generator,
     return 0;
   return generator.emitNewRegExp(
       generator.finalDestination(dst),
-      generator.globalData()->regExpCache()->lookupOrCreate(
-          m_pattern.ustring(), regExpFlags(m_flags.ustring())));
+      RegExp::create(generator.globalData(), m_pattern.ustring(),
+                     regExpFlags(m_flags.ustring())));
 }
 
 // ------------------------------ ThisNode -------------------------------------

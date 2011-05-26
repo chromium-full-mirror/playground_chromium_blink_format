@@ -59,6 +59,8 @@ class RegExp : public JSCell {
             Vector<int, 32>* ovector = 0);
   unsigned numSubpatterns() const { return m_numSubpatterns; }
 
+  bool hasCode() { return m_representation; }
+
   void invalidateCode();
 
 #if ENABLE(REGEXP_TRACING)
@@ -73,7 +75,10 @@ class RegExp : public JSCell {
 
   static JS_EXPORTDATA const ClassInfo s_info;
 
+  RegExpKey key() { return RegExpKey(m_flags, m_patternString); }
+
  private:
+  friend class RegExpCache;
   RegExp(JSGlobalData* globalData, const UString& pattern, RegExpFlags);
 
   enum RegExpState { ParseError, JITCode, ByteCode, NotCompiled } m_state;
