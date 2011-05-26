@@ -36,7 +36,7 @@
 #include "JSGlobalObject.h"
 #include "JumpTable.h"
 #include "Nodes.h"
-#include "RegExp.h"
+#include "RegExpObject.h"
 #include "UString.h"
 #include <wtf/FastAllocBase.h>
 #include <wtf/PassOwnPtr.h>
@@ -480,10 +480,11 @@ class CodeBlock {
     return m_functionExprs[index].get();
   }
 
-  unsigned addRegExp(PassRefPtr<RegExp> r) {
+  unsigned addRegExp(RegExp* r) {
     createRareDataIfNecessary();
     unsigned size = m_rareData->m_regexps.size();
-    m_rareData->m_regexps.append(r);
+    m_rareData->m_regexps.append(
+        WriteBarrier<RegExp>(*m_globalData, ownerExecutable(), r));
     return size;
   }
   RegExp* regexp(int index) const {
@@ -643,7 +644,7 @@ class CodeBlock {
     Vector<HandlerInfo> m_exceptionHandlers;
 
     // Rare Constants
-    Vector<RefPtr<RegExp>> m_regexps;
+    Vector<WriteBarrier<RegExp>> m_regexps;
 
     // Jump Tables
     Vector<SimpleJumpTable> m_immediateSwitchJumpTables;

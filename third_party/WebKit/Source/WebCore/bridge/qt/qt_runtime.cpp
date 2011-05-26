@@ -905,12 +905,12 @@ JSValue convertQVariantToValue(ExecState* exec,
                               ? FlagIgnoreCase
                               : NoFlags;
 
-      RefPtr<JSC::RegExp> regExp =
+      JSC::RegExp* regExp =
           JSC::RegExp::create(&exec->globalData(), pattern, flags);
       if (regExp->isValid())
         return new (exec) RegExpObject(
             exec->lexicalGlobalObject(),
-            exec->lexicalGlobalObject()->regExpStructure(), regExp.release());
+            exec->lexicalGlobalObject()->regExpStructure(), regExp);
       return jsNull();
     }
   }
