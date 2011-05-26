@@ -379,6 +379,12 @@ void LayoutTestController::setJavaScriptCanAccessClipboard(bool enabled) {
                                           enabled);
 }
 
+void LayoutTestController::setPrivateBrowsingEnabled(bool enabled) {
+  WKBundleSetPrivateBrowsingEnabled(InjectedBundle::shared().bundle(),
+                                    InjectedBundle::shared().pageGroup(),
+                                    enabled);
+}
+
 void LayoutTestController::addOriginAccessWhitelistEntry(
     JSStringRef sourceOrigin,
     JSStringRef destinationProtocol,

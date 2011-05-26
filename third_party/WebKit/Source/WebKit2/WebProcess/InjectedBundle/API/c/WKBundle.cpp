@@ -191,6 +191,12 @@ void WKBundleSetJavaScriptCanAccessClipboard(WKBundleRef bundleRef,
                                                      enabled);
 }
 
+void WKBundleSetPrivateBrowsingEnabled(WKBundleRef bundleRef,
+                                       WKBundlePageGroupRef pageGroupRef,
+                                       bool enabled) {
+  toImpl(bundleRef)->setPrivateBrowsingEnabled(toImpl(pageGroupRef), enabled);
+}
+
 void WKBundleAddOriginAccessWhitelistEntry(WKBundleRef bundleRef,
                                            WKStringRef sourceOrigin,
                                            WKStringRef destinationProtocol,

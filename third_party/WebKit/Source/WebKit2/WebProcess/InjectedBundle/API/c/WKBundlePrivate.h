@@ -117,6 +117,9 @@ WK_EXPORT void WKBundleSetJavaScriptCanAccessClipboard(
     WKBundleRef bundle,
     WKBundlePageGroupRef pageGroup,
     bool enabled);
+WK_EXPORT void WKBundleSetPrivateBrowsingEnabled(WKBundleRef bundle,
+                                                 WKBundlePageGroupRef pageGroup,
+                                                 bool enabled);
 WK_EXPORT void WKBundleClearAllDatabases(WKBundleRef bundle);
 WK_EXPORT void WKBundleSetDatabaseQuota(WKBundleRef bundle, uint64_t);
 WK_EXPORT int WKBundleNumberOfPages(WKBundleRef bundle,
