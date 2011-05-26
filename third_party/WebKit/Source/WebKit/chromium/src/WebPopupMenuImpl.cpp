@@ -125,8 +125,6 @@ void WebPopupMenuImpl::close() {
   deref();  // Balances ref() from WebWidget::Create
 }
 
-void WebPopupMenuImpl::willStartLiveResize() {}
-
 void WebPopupMenuImpl::resize(const WebSize& newSize) {
   if (m_size == newSize)
     return;
@@ -142,8 +140,6 @@ void WebPopupMenuImpl::resize(const WebSize& newSize) {
     m_client->didInvalidateRect(damagedRect);
   }
 }
-
-void WebPopupMenuImpl::willEndLiveResize() {}
 
 void WebPopupMenuImpl::animate() {}
 
