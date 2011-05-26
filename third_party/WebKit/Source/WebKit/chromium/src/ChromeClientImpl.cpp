@@ -547,13 +547,6 @@ void ChromeClientImpl::contentsSizeChanged(Frame* frame,
     webframe->client()->didChangeContentsSize(webframe, size);
 }
 
-void ChromeClientImpl::contentsPreferredSizeChanged(Frame* frame,
-                                                    const IntSize& size) const {
-  WebFrameImpl* webframe = WebFrameImpl::fromFrame(frame);
-  if (webframe->client())
-    webframe->client()->didChangeContentsPreferredSize(webframe, size);
-}
-
 void ChromeClientImpl::scrollbarsModeDidChange() const {}
 
 void ChromeClientImpl::mouseDidMoveOverElement(const HitTestResult& result,
