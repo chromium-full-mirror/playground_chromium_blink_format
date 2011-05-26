@@ -464,6 +464,10 @@ class String {
     return m_impl.isHashTableDeletedValue();
   }
 
+#ifndef NDEBUG
+  void show();
+#endif
+
  private:
   RefPtr<StringImpl> m_impl;
 };

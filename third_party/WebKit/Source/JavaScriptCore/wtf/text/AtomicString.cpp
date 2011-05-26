@@ -369,4 +369,10 @@ AtomicString AtomicString::fromUTF8Internal(const char* charactersStart,
   return atomicString;
 }
 
+#ifndef NDEBUG
+void AtomicString::show() {
+  m_string.show();
+}
+#endif
+
 }  // namespace WTF
