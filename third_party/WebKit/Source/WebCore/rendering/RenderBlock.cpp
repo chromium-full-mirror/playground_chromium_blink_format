@@ -2653,6 +2653,9 @@ void RenderBlock::paint(PaintInfo& paintInfo, int tx, int ty) {
 }
 
 void RenderBlock::paintColumnRules(PaintInfo& paintInfo, int tx, int ty) {
+  if (paintInfo.context->paintingDisabled())
+    return;
+
   const Color& ruleColor =
       style()->visitedDependentColor(CSSPropertyWebkitColumnRuleColor);
   bool ruleTransparent = style()->columnRuleIsTransparent();
@@ -2672,6 +2675,10 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo, int tx, int ty) {
   int ruleAdd = logicalLeftOffsetForContent();
   int ruleLogicalLeft =
       style()->isLeftToRightDirection() ? 0 : contentLogicalWidth();
+
+  const AffineTransform& currentCTM = paintInfo.context->getCTM();
+  bool antialias = !currentCTM.isIdentityOrTranslationOrFlipped();
+
   for (unsigned i = 0; i < colCount; i++) {
     IntRect colRect = columnRectAt(colInfo, i);
 
@@ -2702,7 +2709,7 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo, int tx, int ty) {
       drawLineForBoxSide(paintInfo.context, ruleLeft, ruleTop, ruleRight,
                          ruleBottom,
                          style()->isLeftToRightDirection() ? BSLeft : BSRight,
-                         ruleColor, ruleStyle, 0, 0);
+                         ruleColor, ruleStyle, 0, 0, antialias);
     }
 
     ruleLogicalLeft = currLogicalLeftOffset;

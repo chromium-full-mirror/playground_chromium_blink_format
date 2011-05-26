@@ -1664,6 +1664,9 @@ void RenderInline::paintOutline(GraphicsContext* graphicsContext,
     }
   }
 
+  if (graphicsContext->paintingDisabled())
+    return;
+
   if (styleToUse->outlineStyleIsAuto() || styleToUse->outlineStyle() == BNONE)
     return;
 
@@ -1719,6 +1722,9 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
   int ow = styleToUse->outlineWidth();
   EBorderStyle os = styleToUse->outlineStyle();
 
+  const AffineTransform& currentCTM = graphicsContext->getCTM();
+  bool antialias = !currentCTM.isIdentityOrTranslationOrFlipped();
+
   int offset = style()->outlineOffset();
 
   int t = ty + thisline.y() - offset;
@@ -1745,7 +1751,8 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
                      (nextline.isEmpty() || thisline.x() <= nextline.x() ||
                               (nextline.maxX() - 1) <= thisline.x()
                           ? ow
-                          : -ow));
+                          : -ow),
+                     antialias);
 
   // right edge
   drawLineForBoxSide(
@@ -1766,21 +1773,24 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
       (nextline.isEmpty() || nextline.maxX() <= thisline.maxX() ||
                (thisline.maxX() - 1) <= nextline.x()
            ? ow
-           : -ow));
+           : -ow),
+      antialias);
   // upper edge
   if (thisline.x() < lastline.x())
     drawLineForBoxSide(
         graphicsContext, l - ow, t - ow,
         min(r + ow, (lastline.isEmpty() ? 1000000 : tx + lastline.x())), t,
         BSTop, outlineColor, os, ow,
-        (!lastline.isEmpty() && tx + lastline.x() + 1 < r + ow) ? -ow : ow);
+        (!lastline.isEmpty() && tx + lastline.x() + 1 < r + ow) ? -ow : ow,
+        antialias);
 
   if (lastline.maxX() < thisline.maxX())
     drawLineForBoxSide(
         graphicsContext,
         max(lastline.isEmpty() ? -1000000 : tx + lastline.maxX(), l - ow),
         t - ow, r + ow, t, BSTop, outlineColor, os,
-        (!lastline.isEmpty() && l - ow < tx + lastline.maxX()) ? -ow : ow, ow);
+        (!lastline.isEmpty() && l - ow < tx + lastline.maxX()) ? -ow : ow, ow,
+        antialias);
 
   // lower edge
   if (thisline.x() < nextline.x())
@@ -1788,14 +1798,16 @@ void RenderInline::paintOutlineForLine(GraphicsContext* graphicsContext,
         graphicsContext, l - ow, b,
         min(r + ow, !nextline.isEmpty() ? tx + nextline.x() + 1 : 1000000),
         b + ow, BSBottom, outlineColor, os, ow,
-        (!nextline.isEmpty() && tx + nextline.x() + 1 < r + ow) ? -ow : ow);
+        (!nextline.isEmpty() && tx + nextline.x() + 1 < r + ow) ? -ow : ow,
+        antialias);
 
   if (nextline.maxX() < thisline.maxX())
     drawLineForBoxSide(
         graphicsContext,
         max(!nextline.isEmpty() ? tx + nextline.maxX() : -1000000, l - ow), b,
         r + ow, b + ow, BSBottom, outlineColor, os,
-        (!nextline.isEmpty() && l - ow < tx + nextline.maxX()) ? -ow : ow, ow);
+        (!nextline.isEmpty() && l - ow < tx + nextline.maxX()) ? -ow : ow, ow,
+        antialias);
 }
 
 #if ENABLE(DASHBOARD_SUPPORT)
