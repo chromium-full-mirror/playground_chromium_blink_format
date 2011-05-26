@@ -65,7 +65,7 @@ class NumberInputType : public TextFieldInputType {
                                                 unsigned*) const;
   virtual String serialize(double) const;
   virtual double acceptableError(double) const;
-  virtual void handleBlurEvent();
+  virtual void willBlur();
   virtual String visibleValue() const;
   virtual String convertFromVisibleValue(const String&) const;
   virtual bool isAcceptableValue(const String&);

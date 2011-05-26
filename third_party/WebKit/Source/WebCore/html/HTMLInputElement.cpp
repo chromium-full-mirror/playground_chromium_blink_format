@@ -482,9 +482,12 @@ void HTMLInputElement::handleFocusEvent() {
     document()->setUseSecureKeyboardEntryWhenActive(true);
 }
 
-void HTMLInputElement::handleBlurEvent() {
-  m_inputType->handleBlurEvent();
+void HTMLInputElement::willBlur() {
+  m_inputType->willBlur();
+  HTMLTextFormControlElement::willBlur();
+}
 
+void HTMLInputElement::handleBlurEvent() {
   if (!isTextField())
     return;
   Frame* frame = document()->frame();

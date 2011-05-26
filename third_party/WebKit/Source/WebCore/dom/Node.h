@@ -639,6 +639,7 @@ class Node : public EventTarget,
                               bool showPressedLook = true);
 
   virtual void dispatchFocusEvent();
+  virtual void willBlur();
   virtual void dispatchBlurEvent();
   virtual void dispatchChangeEvent();
   virtual void dispatchInputEvent();
