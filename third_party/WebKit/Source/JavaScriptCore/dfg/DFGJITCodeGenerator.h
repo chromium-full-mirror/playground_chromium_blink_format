@@ -141,8 +141,8 @@ class JITCodeGenerator {
   // in the GenerationInfo.
   void silentSpillGPR(VirtualRegister spillMe, GPRReg exclude = InvalidGPRReg) {
     GenerationInfo& info = m_generationInfo[spillMe];
-    ASSERT(info.registerFormat() != DataFormatNone &&
-           info.registerFormat() != DataFormatDouble);
+    ASSERT(info.registerFormat() != DataFormatNone);
+    ASSERT(info.registerFormat() != DataFormatDouble);
 
     if (!info.needsSpill() || (info.gpr() == exclude))
       return;
@@ -177,8 +177,8 @@ class JITCodeGenerator {
 
     NodeIndex nodeIndex = info.nodeIndex();
     Node& node = m_jit.graph()[nodeIndex];
-    ASSERT(info.registerFormat() != DataFormatNone &&
-           info.registerFormat() != DataFormatDouble);
+    ASSERT(info.registerFormat() != DataFormatNone);
+    ASSERT(info.registerFormat() != DataFormatDouble);
     DataFormat registerFormat = info.registerFormat();
 
     if (registerFormat == DataFormatInteger) {
@@ -794,8 +794,8 @@ class JITCodeGenerator {
     m_jit.moveDouble(FPRInfo::returnValueFPR, result);
   }
 
-  void appendCallWithExceptionCheck(const FunctionPtr& function) {
-    m_jit.appendCallWithExceptionCheck(
+  JITCompiler::Call appendCallWithExceptionCheck(const FunctionPtr& function) {
+    return m_jit.appendCallWithExceptionCheck(
         function, m_jit.graph()[m_compileIndex].exceptionInfo);
   }
 

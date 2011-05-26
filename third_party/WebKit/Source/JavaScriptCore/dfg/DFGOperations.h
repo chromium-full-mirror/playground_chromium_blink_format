@@ -31,10 +31,8 @@
 #include <dfg/DFGJITCompiler.h>
 
 namespace JSC {
-
-class Identifier;
-
 namespace DFG {
+extern "C" {
 
 // These typedefs provide typechecking when generating calls out to helper
 // routines;
@@ -75,6 +73,9 @@ EncodedJSValue operationGetByVal(ExecState*,
 EncodedJSValue operationGetById(ExecState*,
                                 EncodedJSValue encodedBase,
                                 Identifier*);
+EncodedJSValue operationGetByIdOptimize(ExecState*,
+                                        EncodedJSValue encodedBase,
+                                        Identifier*);
 void operationPutByValStrict(ExecState*,
                              EncodedJSValue encodedBase,
                              EncodedJSValue encodedProperty,
@@ -129,6 +130,8 @@ DFGHandler lookupExceptionHandler(ExecState*, ReturnAddressPtr faultLocation);
 double dfgConvertJSValueToNumber(ExecState*, EncodedJSValue);
 int32_t dfgConvertJSValueToInt32(ExecState*, EncodedJSValue);
 bool dfgConvertJSValueToBoolean(ExecState*, EncodedJSValue);
+
+}  // extern "C"
 }
 }  // namespace JSC::DFG
 
