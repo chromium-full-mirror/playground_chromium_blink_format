@@ -410,7 +410,7 @@ Structure* Structure::addPropertyTransition(JSGlobalData& globalData,
   if (structure->m_propertyTable) {
     if (structure->m_isPinnedPropertyTable)
       transition->m_propertyTable = structure->m_propertyTable->copy(
-          globalData, 0, structure->m_propertyTable->size() + 1);
+          globalData, transition, structure->m_propertyTable->size() + 1);
     else
       transition->m_propertyTable = structure->m_propertyTable.release();
   } else {
