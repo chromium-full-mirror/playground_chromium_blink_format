@@ -428,7 +428,8 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
           antialias(true),
           premultipliedAlpha(true),
           canRecoverFromContextLoss(true),
-          preserveDrawingBuffer(false) {}
+          preserveDrawingBuffer(false),
+          noExtensions(false) {}
 
     bool alpha;
     bool depth;
@@ -437,6 +438,7 @@ class GraphicsContext3D : public RefCounted<GraphicsContext3D> {
     bool premultipliedAlpha;
     bool canRecoverFromContextLoss;
     bool preserveDrawingBuffer;
+    bool noExtensions;
   };
 
   enum RenderStyle { RenderOffscreen, RenderDirectlyToHostWindow };

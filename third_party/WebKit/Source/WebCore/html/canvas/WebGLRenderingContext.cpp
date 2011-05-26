@@ -358,6 +358,7 @@ PassOwnPtr<WebGLRenderingContext> WebGLRenderingContext::create(
       attributes.antialias = false;
   }
 
+  attributes.noExtensions = true;
   RefPtr<GraphicsContext3D> context(
       GraphicsContext3D::create(attributes, hostWindow));
 
