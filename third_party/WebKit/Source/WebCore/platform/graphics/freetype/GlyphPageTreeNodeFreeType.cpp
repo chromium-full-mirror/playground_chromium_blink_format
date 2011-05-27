@@ -49,8 +49,11 @@ bool GlyphPage::fill(unsigned offset,
   if (bufferLength > GlyphPage::size)
     return false;
 
-  FT_Face face =
-      cairo_ft_scaled_font_lock_face(fontData->platformData().scaledFont());
+  cairo_scaled_font_t* scaledFont = fontData->platformData().scaledFont();
+  if (!scaledFont)
+    return false;
+
+  FT_Face face = cairo_ft_scaled_font_lock_face(scaledFont);
   if (!face)
     return false;
 
@@ -65,8 +68,7 @@ bool GlyphPage::fill(unsigned offset,
     }
   }
 
-  cairo_ft_scaled_font_unlock_face(fontData->platformData().scaledFont());
-
+  cairo_ft_scaled_font_unlock_face(scaledFont);
   return haveGlyphs;
 }
 }
