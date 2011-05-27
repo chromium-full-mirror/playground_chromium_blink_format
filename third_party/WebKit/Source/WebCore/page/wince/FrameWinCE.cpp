@@ -93,8 +93,7 @@ void computePageRectsForFrame(Frame* frame,
   }
 
   float currPageHeight = pageHeight / userScaleFactor;
-  float docHeight = root->layer()->height();
-  float docWidth = root->layer()->width();
+  float docHeight = root->layer()->size().height();
   float currPageWidth = pageWidth / userScaleFactor;
 
   // always return at least one page, since empty files should print a blank
