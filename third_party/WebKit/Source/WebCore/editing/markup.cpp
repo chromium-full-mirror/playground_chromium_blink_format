@@ -689,7 +689,7 @@ String createMarkup(const Range* range,
   if (parentOfLastClosed && parentOfLastClosed->renderer()) {
     RefPtr<EditingStyle> style = EditingStyle::create(
         parentOfLastClosed,
-        EditingStyle::InheritablePropertiesAndBackgroundColorInEffect);
+        EditingStyle::EditingInheritablePropertiesAndBackgroundColorInEffect);
 
     // Styles that Mail blockquotes contribute should only be placed on the Mail
     // blockquote, to help

@@ -60,8 +60,8 @@ class EditingStyle : public RefCounted<EditingStyle> {
  public:
   enum PropertiesToInclude {
     AllProperties,
-    OnlyInheritableProperties,
-    InheritablePropertiesAndBackgroundColorInEffect
+    OnlyEditingInheritableProperties,
+    EditingInheritablePropertiesAndBackgroundColorInEffect
   };
   enum ShouldPreserveWritingDirection {
     PreserveWritingDirection,
@@ -79,13 +79,15 @@ class EditingStyle : public RefCounted<EditingStyle> {
 
   static PassRefPtr<EditingStyle> create(
       Node* node,
-      PropertiesToInclude propertiesToInclude = OnlyInheritableProperties) {
+      PropertiesToInclude propertiesToInclude =
+          OnlyEditingInheritableProperties) {
     return adoptRef(new EditingStyle(node, propertiesToInclude));
   }
 
   static PassRefPtr<EditingStyle> create(
       const Position& position,
-      PropertiesToInclude propertiesToInclude = OnlyInheritableProperties) {
+      PropertiesToInclude propertiesToInclude =
+          OnlyEditingInheritableProperties) {
     return adoptRef(new EditingStyle(position, propertiesToInclude));
   }
 

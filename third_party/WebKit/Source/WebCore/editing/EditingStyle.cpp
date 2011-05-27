@@ -50,11 +50,8 @@ namespace WebCore {
 // Editing style properties must be preserved during editing operation.
 // e.g. when a user inserts a new paragraph, all properties listed here must be
 // copied to the new paragraph.
-// FIXME: The current editingStyleProperties contains all inheritableProperties
-// but we may not need to preserve all inheritable properties
-static const int editingStyleProperties[] = {
+static const int editingInheritableProperties[] = {
     // CSS inheritable properties
-    CSSPropertyBorderCollapse,
     CSSPropertyColor,
     CSSPropertyFontFamily,
     CSSPropertyFontSize,
@@ -70,20 +67,19 @@ static const int editingStyleProperties[] = {
     CSSPropertyWhiteSpace,
     CSSPropertyWidows,
     CSSPropertyWordSpacing,
-    CSSPropertyWebkitBorderHorizontalSpacing,
-    CSSPropertyWebkitBorderVerticalSpacing,
     CSSPropertyWebkitTextDecorationsInEffect,
     CSSPropertyWebkitTextFillColor,
     CSSPropertyWebkitTextSizeAdjust,
     CSSPropertyWebkitTextStrokeColor,
     CSSPropertyWebkitTextStrokeWidth,
 };
-size_t numEditingStyleProperties = WTF_ARRAY_LENGTH(editingStyleProperties);
+size_t numEditingInheritableProperties =
+    WTF_ARRAY_LENGTH(editingInheritableProperties);
 
 static PassRefPtr<CSSMutableStyleDeclaration> copyEditingProperties(
     CSSStyleDeclaration* style) {
-  return style->copyPropertiesInSet(editingStyleProperties,
-                                    numEditingStyleProperties);
+  return style->copyPropertiesInSet(editingInheritableProperties,
+                                    numEditingInheritableProperties);
 }
 
 static PassRefPtr<CSSMutableStyleDeclaration> editingStyleFromComputedStyle(
@@ -355,7 +351,8 @@ void EditingStyle::init(Node* node, PropertiesToInclude propertiesToInclude) {
           ? computedStyleAtPosition->copy()
           : editingStyleFromComputedStyle(computedStyleAtPosition);
 
-  if (propertiesToInclude == InheritablePropertiesAndBackgroundColorInEffect) {
+  if (propertiesToInclude ==
+      EditingInheritablePropertiesAndBackgroundColorInEffect) {
     if (RefPtr<CSSValue> value = backgroundColorInEffect(node))
       m_mutableStyle->setProperty(CSSPropertyBackgroundColor, value->cssText());
   }
@@ -822,7 +819,7 @@ void EditingStyle::prepareToApplyAt(
   // properties, then add a boolean value to indicate
   // which one of editingStyleAtPosition or computedStyle is called.
   RefPtr<EditingStyle> style = EditingStyle::create(
-      position, InheritablePropertiesAndBackgroundColorInEffect);
+      position, EditingInheritablePropertiesAndBackgroundColorInEffect);
 
   RefPtr<CSSValue> unicodeBidi;
   RefPtr<CSSValue> direction;
