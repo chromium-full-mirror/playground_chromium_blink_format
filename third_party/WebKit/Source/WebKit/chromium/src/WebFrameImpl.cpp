@@ -714,7 +714,7 @@ void WebFrameImpl::executeScript(const WebScriptSource& source) {
 }
 
 void WebFrameImpl::executeScriptInIsolatedWorld(
-    int worldId,
+    int worldID,
     const WebScriptSource* sourcesIn,
     unsigned numSources,
     int extensionGroup) {
@@ -728,13 +728,13 @@ void WebFrameImpl::executeScriptInIsolatedWorld(
         ScriptSourceCode(sourcesIn[i].code, sourcesIn[i].url, position));
   }
 
-  m_frame->script()->evaluateInIsolatedWorld(worldId, sources, extensionGroup);
+  m_frame->script()->evaluateInIsolatedWorld(worldID, sources, extensionGroup);
 }
 
 void WebFrameImpl::setIsolatedWorldSecurityOrigin(
-    int worldId,
+    int worldID,
     const WebSecurityOrigin& securityOrigin) {
-  m_frame->script()->setIsolatedWorldSecurityOrigin(worldId,
+  m_frame->script()->setIsolatedWorldSecurityOrigin(worldID,
                                                     securityOrigin.get());
 }
 

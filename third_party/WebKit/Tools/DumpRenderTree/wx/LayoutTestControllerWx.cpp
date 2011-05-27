@@ -406,7 +406,7 @@ void LayoutTestController::removeAllVisitedLinks() {
 void LayoutTestController::setTimelineProfilingEnabled(bool enabled) {}
 
 void LayoutTestController::evaluateScriptInIsolatedWorld(
-    unsigned worldId,
+    unsigned worldID,
     JSObjectRef globalObject,
     JSStringRef script) {}
 

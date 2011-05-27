@@ -101,11 +101,11 @@ class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
   virtual NPObject* windowObject() const;
   virtual void bindToWindowObject(const WebString& name, NPObject*);
   virtual void executeScript(const WebScriptSource&);
-  virtual void executeScriptInIsolatedWorld(int worldId,
+  virtual void executeScriptInIsolatedWorld(int worldID,
                                             const WebScriptSource* sources,
                                             unsigned numSources,
                                             int extensionGroup);
-  virtual void setIsolatedWorldSecurityOrigin(int worldId,
+  virtual void setIsolatedWorldSecurityOrigin(int worldID,
                                               const WebSecurityOrigin&);
   virtual void addMessageToConsole(const WebConsoleMessage&);
   virtual void collectGarbage();

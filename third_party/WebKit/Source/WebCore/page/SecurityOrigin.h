@@ -196,12 +196,12 @@ class SecurityOrigin : public ThreadSafeRefCounted<SecurityOrigin> {
 
   static void addOriginAccessWhitelistEntry(const SecurityOrigin& sourceOrigin,
                                             const String& destinationProtocol,
-                                            const String& destinationDomains,
+                                            const String& destinationDomain,
                                             bool allowDestinationSubdomains);
   static void removeOriginAccessWhitelistEntry(
       const SecurityOrigin& sourceOrigin,
       const String& destinationProtocol,
-      const String& destinationDomains,
+      const String& destinationDomain,
       bool allowDestinationSubdomains);
   static void resetOriginAccessWhitelists();
 

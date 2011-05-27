@@ -449,7 +449,7 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
   void closeWebInspector();
   void setTimelineProfilingEnabled(bool enabled);
   void evaluateInWebInspector(long callId, JSStringRef script);
-  void evaluateScriptInIsolatedWorld(unsigned worldId,
+  void evaluateScriptInIsolatedWorld(unsigned worldID,
                                      JSObjectRef globalObject,
                                      JSStringRef script);
 

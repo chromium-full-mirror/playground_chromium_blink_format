@@ -527,7 +527,7 @@ bool SecurityOrigin::allowSubstituteDataAccessToLocal() {
 void SecurityOrigin::addOriginAccessWhitelistEntry(
     const SecurityOrigin& sourceOrigin,
     const String& destinationProtocol,
-    const String& destinationDomains,
+    const String& destinationDomain,
     bool allowDestinationSubdomains) {
   ASSERT(isMainThread());
   ASSERT(!sourceOrigin.isEmpty());
@@ -541,7 +541,7 @@ void SecurityOrigin::addOriginAccessWhitelistEntry(
     result.first->second = new OriginAccessWhiteList;
 
   OriginAccessWhiteList* list = result.first->second;
-  list->append(OriginAccessEntry(destinationProtocol, destinationDomains,
+  list->append(OriginAccessEntry(destinationProtocol, destinationDomain,
                                  allowDestinationSubdomains
                                      ? OriginAccessEntry::AllowSubdomains
                                      : OriginAccessEntry::DisallowSubdomains));
@@ -550,7 +550,7 @@ void SecurityOrigin::addOriginAccessWhitelistEntry(
 void SecurityOrigin::removeOriginAccessWhitelistEntry(
     const SecurityOrigin& sourceOrigin,
     const String& destinationProtocol,
-    const String& destinationDomains,
+    const String& destinationDomain,
     bool allowDestinationSubdomains) {
   ASSERT(isMainThread());
   ASSERT(!sourceOrigin.isEmpty());
@@ -565,7 +565,7 @@ void SecurityOrigin::removeOriginAccessWhitelistEntry(
 
   OriginAccessWhiteList* list = it->second;
   size_t index = list->find(OriginAccessEntry(
-      destinationProtocol, destinationDomains,
+      destinationProtocol, destinationDomain,
       allowDestinationSubdomains ? OriginAccessEntry::AllowSubdomains
                                  : OriginAccessEntry::DisallowSubdomains));
   if (index == notFound)
