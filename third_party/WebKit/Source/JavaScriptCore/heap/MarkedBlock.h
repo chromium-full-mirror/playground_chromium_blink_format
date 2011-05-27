@@ -71,10 +71,10 @@ class MarkedBlock : public DoublyLinkedListNode<MarkedBlock> {
   size_t size();
   size_t capacity();
 
-  bool contains(const void*);
   size_t atomNumber(const void*);
   bool isMarked(const void*);
   bool testAndSetMarked(const void*);
+  bool testAndClearMarked(const void*);
   void setMarked(const void*);
 
   template <typename Functor>
@@ -156,16 +156,6 @@ inline size_t MarkedBlock::capacity() {
   return m_allocation.size();
 }
 
-inline bool MarkedBlock::contains(const void* p) {
-  ASSERT(p && isAtomAligned(p) && atomNumber(p) < atomsPerBlock);
-
-  // Even though we physically contain p, we only logically contain p if p
-  // points to a live cell. (Claiming to contain a dead cell would trick the
-  // conservative garbage collector into resurrecting the cell in a zombie
-  // state.)
-  return isMarked(p);
-}
-
 inline size_t MarkedBlock::atomNumber(const void* p) {
   return (reinterpret_cast<uintptr_t>(p) - reinterpret_cast<uintptr_t>(this)) /
          atomSize;
@@ -177,6 +167,10 @@ inline bool MarkedBlock::isMarked(const void* p) {
 
 inline bool MarkedBlock::testAndSetMarked(const void* p) {
   return m_marks.testAndSet(atomNumber(p));
+}
+
+inline bool MarkedBlock::testAndClearMarked(const void* p) {
+  return m_marks.testAndClear(atomNumber(p));
 }
 
 inline void MarkedBlock::setMarked(const void* p) {
