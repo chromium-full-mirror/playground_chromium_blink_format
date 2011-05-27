@@ -91,7 +91,7 @@ class HTMLMediaElement : public HTMLElement,
 
   // network state
   void setSrc(const String&);
-  String currentSrc() const;
+  const KURL& currentSrc() const { return m_currentSrc; }
 
   enum NetworkState {
     NETWORK_EMPTY,
@@ -384,7 +384,7 @@ class HTMLMediaElement : public HTMLElement,
   NetworkState m_networkState;
   ReadyState m_readyState;
   ReadyState m_readyStateMaximum;
-  String m_currentSrc;
+  KURL m_currentSrc;
 
   RefPtr<MediaError> m_error;
 

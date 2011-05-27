@@ -85,12 +85,14 @@ using namespace std;
 namespace WebCore {
 
 #if !LOG_DISABLED
-static String urlForLogging(const String& url) {
+static const char* urlForLogging(const KURL& url) {
   static const unsigned maximumURLLengthForLogging = 128;
 
-  if (url.length() < maximumURLLengthForLogging)
-    return url;
-  return url.substring(0, maximumURLLengthForLogging) + "...";
+  if (url.string().length() < maximumURLLengthForLogging)
+    return url.string().utf8().data();
+  return String(url.string().substring(0, maximumURLLengthForLogging) + "...")
+      .utf8()
+      .data();
 }
 
 static const char* boolString(bool val) {
@@ -474,10 +476,6 @@ void HTMLMediaElement::setSrc(const String& url) {
   setAttribute(srcAttr, url);
 }
 
-String HTMLMediaElement::currentSrc() const {
-  return m_currentSrc;
-}
-
 HTMLMediaElement::NetworkState HTMLMediaElement::networkState() const {
   return m_networkState;
 }
@@ -703,8 +701,7 @@ void HTMLMediaElement::loadResource(const KURL& initialURL,
   ASSERT(isSafeToLoadURL(initialURL, Complain));
 
   LOG(Media, "HTMLMediaElement::loadResource(%s, %s)",
-      urlForLogging(initialURL.string()).utf8().data(),
-      contentType.raw().utf8().data());
+      urlForLogging(initialURL), contentType.raw().utf8().data());
 
   Frame* frame = document()->frame();
   if (!frame)
@@ -720,7 +717,7 @@ void HTMLMediaElement::loadResource(const KURL& initialURL,
   m_currentSrc = url;
 
   LOG(Media, "HTMLMediaElement::loadResource - m_currentSrc -> %s",
-      urlForLogging(m_currentSrc).utf8().data());
+      urlForLogging(m_currentSrc));
 
   if (m_sendProgressEvents)
     startProgressEventTimer();
@@ -738,7 +735,7 @@ void HTMLMediaElement::loadResource(const KURL& initialURL,
   m_player->setPreservesPitch(m_webkitPreservesPitch);
   updateVolume();
 
-  m_player->load(m_currentSrc, contentType);
+  m_player->load(m_currentSrc.string(), contentType);
 
   // If there is no poster to display, allow the media engine to render video
   // frames as soon as
@@ -754,7 +751,7 @@ bool HTMLMediaElement::isSafeToLoadURL(const KURL& url,
   if (!url.isValid()) {
     LOG(Media,
         "HTMLMediaElement::isSafeToLoadURL(%s) -> FALSE because url is invalid",
-        urlForLogging(url.string()).utf8().data());
+        urlForLogging(url));
     return false;
   }
 
@@ -765,7 +762,7 @@ bool HTMLMediaElement::isSafeToLoadURL(const KURL& url,
     LOG(Media,
         "HTMLMediaElement::isSafeToLoadURL(%s) -> FALSE rejected by "
         "SecurityOrigin",
-        urlForLogging(url.string()).utf8().data());
+        urlForLogging(url));
     return false;
   }
 
@@ -1797,7 +1794,7 @@ KURL HTMLMediaElement::selectNextSourceChild(
 #if !LOG_DISABLED
     if (shouldLog)
       LOG(Media, "HTMLMediaElement::selectNextSourceChild - 'src' is %s",
-          urlForLogging(mediaURL).utf8().data());
+          urlForLogging(mediaURL));
 #endif
     if (mediaURL.isEmpty())
       goto check_again;
@@ -1854,8 +1851,7 @@ KURL HTMLMediaElement::selectNextSourceChild(
 #if !LOG_DISABLED
   if (shouldLog)
     LOG(Media, "HTMLMediaElement::selectNextSourceChild -> %p, %s",
-        m_currentSourceNode,
-        canUse ? urlForLogging(mediaURL.string()).utf8().data() : "");
+        m_currentSourceNode, canUse ? urlForLogging(mediaURL) : "");
 #endif
   return canUse ? mediaURL : KURL();
 }
@@ -1867,7 +1863,7 @@ void HTMLMediaElement::sourceWasAdded(HTMLSourceElement* source) {
   if (source->hasTagName(sourceTag)) {
     KURL url = source->getNonEmptyURLAttribute(srcAttr);
     LOG(Media, "HTMLMediaElement::sourceWasAdded - 'src' is %s",
-        urlForLogging(url).utf8().data());
+        urlForLogging(url));
   }
 #endif
 
@@ -1921,7 +1917,7 @@ void HTMLMediaElement::sourceWillBeRemoved(HTMLSourceElement* source) {
   if (source->hasTagName(sourceTag)) {
     KURL url = source->getNonEmptyURLAttribute(srcAttr);
     LOG(Media, "HTMLMediaElement::sourceWillBeRemoved - 'src' is %s",
-        urlForLogging(url).utf8().data());
+        urlForLogging(url));
   }
 #endif
 
@@ -2517,10 +2513,10 @@ void HTMLMediaElement::getPluginProxyParams(KURL& url,
   if (!isSafeToLoadURL(url, Complain))
     url = selectNextSourceChild(0, DoNothing);
 
-  m_currentSrc = url.string();
+  m_currentSrc = url;
   if (url.isValid() && frame && frame->loader()->willLoadMediaElementURL(url)) {
     names.append("_media_element_src_");
-    values.append(m_currentSrc);
+    values.append(m_currentSrc.string());
   }
 }
 
