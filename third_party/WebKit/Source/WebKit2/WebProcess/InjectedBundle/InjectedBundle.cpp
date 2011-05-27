@@ -165,6 +165,15 @@ void InjectedBundle::setPrivateBrowsingEnabled(WebPageGroupProxy* pageGroup,
     (*iter)->settings()->setPrivateBrowsingEnabled(enabled);
 }
 
+void InjectedBundle::setAuthorAndUserStylesEnabled(WebPageGroupProxy* pageGroup,
+                                                   bool enabled) {
+  const HashSet<Page*>& pages =
+      PageGroup::pageGroup(pageGroup->identifier())->pages();
+  for (HashSet<Page*>::iterator iter = pages.begin(); iter != pages.end();
+       ++iter)
+    (*iter)->settings()->setAuthorAndUserStylesEnabled(enabled);
+}
+
 void InjectedBundle::addOriginAccessWhitelistEntry(
     const String& sourceOrigin,
     const String& destinationProtocol,

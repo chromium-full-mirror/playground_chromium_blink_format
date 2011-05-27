@@ -197,6 +197,13 @@ void WKBundleSetPrivateBrowsingEnabled(WKBundleRef bundleRef,
   toImpl(bundleRef)->setPrivateBrowsingEnabled(toImpl(pageGroupRef), enabled);
 }
 
+void WKBundleSetAuthorAndUserStylesEnabled(WKBundleRef bundleRef,
+                                           WKBundlePageGroupRef pageGroupRef,
+                                           bool enabled) {
+  toImpl(bundleRef)->setAuthorAndUserStylesEnabled(toImpl(pageGroupRef),
+                                                   enabled);
+}
+
 void WKBundleAddOriginAccessWhitelistEntry(WKBundleRef bundleRef,
                                            WKStringRef sourceOrigin,
                                            WKStringRef destinationProtocol,

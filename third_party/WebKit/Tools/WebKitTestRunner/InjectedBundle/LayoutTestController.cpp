@@ -385,6 +385,12 @@ void LayoutTestController::setPrivateBrowsingEnabled(bool enabled) {
                                     enabled);
 }
 
+void LayoutTestController::setAuthorAndUserStylesEnabled(bool enabled) {
+  WKBundleSetAuthorAndUserStylesEnabled(InjectedBundle::shared().bundle(),
+                                        InjectedBundle::shared().pageGroup(),
+                                        enabled);
+}
+
 void LayoutTestController::addOriginAccessWhitelistEntry(
     JSStringRef sourceOrigin,
     JSStringRef destinationProtocol,
