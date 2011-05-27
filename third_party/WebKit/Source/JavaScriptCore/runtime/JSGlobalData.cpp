@@ -185,9 +185,13 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
                           ? wtfThreadData().currentIdentifierTable()
                           : createIdentifierTable()),
       propertyNames(new CommonIdentifiers(this)),
-      emptyList(new MarkedArgumentBuffer),
+      emptyList(new MarkedArgumentBuffer)
+#if ENABLE(ASSEMBLER)
+      ,
       executableAllocator(*this),
-      regexAllocator(*this),
+      regexAllocator(*this)
+#endif
+      ,
       lexer(new Lexer(this)),
       parser(new Parser),
       interpreter(0),
