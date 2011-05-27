@@ -2078,7 +2078,12 @@ void WebPage::windowAndViewFramesChanged(
 #endif
 
 bool WebPage::windowIsFocused() const {
-  return m_page->focusController()->isActive();
+#if PLATFORM(MAC)
+  if (!m_windowIsVisible)
+    return false;
+#endif
+  return m_page->focusController()->isFocused() &&
+         m_page->focusController()->isActive();
 }
 
 void WebPage::didReceiveMessage(CoreIPC::Connection* connection,
