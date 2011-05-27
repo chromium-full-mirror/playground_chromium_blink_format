@@ -183,6 +183,7 @@ void WorkerThreadableWebSocketChannel::Peer::close() {
   if (!m_mainWebSocketChannel)
     return;
   m_mainWebSocketChannel->close();
+  m_mainWebSocketChannel = 0;
 }
 
 void WorkerThreadableWebSocketChannel::Peer::fail(const String& reason) {
@@ -245,40 +246,21 @@ void WorkerThreadableWebSocketChannel::Peer::didReceiveMessage(
       m_taskMode);
 }
 
-static void workerContextDidStartClosingHandshake(
-    ScriptExecutionContext* context,
-    RefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper) {
-  ASSERT_UNUSED(context, context->isWorkerContext());
-  workerClientWrapper->didStartClosingHandshake();
-}
-
-void WorkerThreadableWebSocketChannel::Peer::didStartClosingHandshake() {
-  ASSERT(isMainThread());
-  m_loaderProxy.postTaskForModeToWorkerContext(
-      createCallbackTask(&workerContextDidStartClosingHandshake,
-                         m_workerClientWrapper),
-      m_taskMode);
-}
-
 static void workerContextDidClose(
     ScriptExecutionContext* context,
     RefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
-    unsigned long unhandledBufferedAmount,
-    WebSocketChannelClient::ClosingHandshakeCompletionStatus
-        closingHandshakeCompletion) {
+    unsigned long unhandledBufferedAmount) {
   ASSERT_UNUSED(context, context->isWorkerContext());
-  workerClientWrapper->didClose(unhandledBufferedAmount,
-                                closingHandshakeCompletion);
+  workerClientWrapper->didClose(unhandledBufferedAmount);
 }
 
 void WorkerThreadableWebSocketChannel::Peer::didClose(
-    unsigned long unhandledBufferedAmount,
-    ClosingHandshakeCompletionStatus closingHandshakeCompletion) {
+    unsigned long unhandledBufferedAmount) {
   ASSERT(isMainThread());
   m_mainWebSocketChannel = 0;
   m_loaderProxy.postTaskForModeToWorkerContext(
       createCallbackTask(&workerContextDidClose, m_workerClientWrapper,
-                         unhandledBufferedAmount, closingHandshakeCompletion),
+                         unhandledBufferedAmount),
       m_taskMode);
 }
 

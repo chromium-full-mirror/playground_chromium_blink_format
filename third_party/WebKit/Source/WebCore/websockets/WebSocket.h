@@ -95,9 +95,7 @@ class WebSocket : public RefCounted<WebSocket>,
   virtual void didConnect();
   virtual void didReceiveMessage(const String& message);
   virtual void didReceiveMessageError();
-  virtual void didStartClosingHandshake();
-  virtual void didClose(unsigned long unhandledBufferedAmount,
-                        ClosingHandshakeCompletionStatus);
+  virtual void didClose(unsigned long unhandledBufferedAmount);
 
  private:
   WebSocket(ScriptExecutionContext*);

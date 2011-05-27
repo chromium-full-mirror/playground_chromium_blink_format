@@ -48,7 +48,7 @@ SocketStreamHandleBase::SocketStreamState SocketStreamHandleBase::state()
 }
 
 bool SocketStreamHandleBase::send(const char* data, int length) {
-  if (m_state == Connecting || m_state == Closing)
+  if (m_state == Connecting)
     return false;
   if (!m_buffer.isEmpty()) {
     if (m_buffer.size() + length > bufferSize) {
@@ -73,15 +73,6 @@ bool SocketStreamHandleBase::send(const char* data, int length) {
 }
 
 void SocketStreamHandleBase::close() {
-  if (m_state == Closed)
-    return;
-  m_state = Closing;
-  if (!m_buffer.isEmpty())
-    return;
-  disconnect();
-}
-
-void SocketStreamHandleBase::disconnect() {
   RefPtr<SocketStreamHandle> protect(static_cast<SocketStreamHandle*>(
       this));  // platformClose calls the client, which may make the handle get
                // deallocated immediately.
@@ -96,16 +87,10 @@ void SocketStreamHandleBase::setClient(SocketStreamHandleClient* client) {
 }
 
 bool SocketStreamHandleBase::sendPendingData() {
-  if (m_state != Open && m_state != Closing)
+  if (m_state != Open)
     return false;
-  if (m_buffer.isEmpty()) {
-    if (m_state == Open)
-      return false;
-    if (m_state == Closing) {
-      disconnect();
-      return false;
-    }
-  }
+  if (m_buffer.isEmpty())
+    return false;
   int bytesWritten = platformSend(m_buffer.data(), m_buffer.size());
   if (bytesWritten <= 0)
     return false;
