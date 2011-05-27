@@ -95,6 +95,7 @@ static void openFileSystemHelper(ScriptExecutionContext* context,
           create == CreateIfNotPresent,
           new WebFileSystemCallbacksImpl(callbacks, type));
   } else {
+#if ENABLE(WORKERS)
     WorkerContext* workerContext = static_cast<WorkerContext*>(context);
     WorkerLoaderProxy* workerLoaderProxy =
         &workerContext->thread()->workerLoaderProxy();
@@ -107,6 +108,9 @@ static void openFileSystemHelper(ScriptExecutionContext* context,
           create == CreateIfNotPresent,
           new WebFileSystemCallbacksImpl(callbacks, type, context, synchronous),
           synchronous);
+#else
+    ASSERT_NOT_REACHED();
+#endif
   }
 
   if (!allowed) {
