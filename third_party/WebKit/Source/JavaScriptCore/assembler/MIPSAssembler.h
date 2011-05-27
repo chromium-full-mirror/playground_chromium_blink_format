@@ -539,8 +539,8 @@ class MIPSAssembler {
 
   size_t codeSize() const { return m_buffer.codeSize(); }
 
-  void* executableCopy(ExecutablePool* allocator) {
-    void* result = m_buffer.executableCopy(allocator);
+  void* executableCopy(JSGlobalData& globalData, ExecutablePool* allocator) {
+    void* result = m_buffer.executableCopy(globalData, allocator);
     if (!result)
       return 0;
 

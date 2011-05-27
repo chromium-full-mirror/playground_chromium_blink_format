@@ -126,8 +126,9 @@ class SpecializedThunkJIT : public JSInterfaceJIT {
     ret();
   }
 
-  MacroAssemblerCodePtr finalize(MacroAssemblerCodePtr fallback) {
-    LinkBuffer patchBuffer(this, m_pool.get());
+  MacroAssemblerCodePtr finalize(JSGlobalData& globalData,
+                                 MacroAssemblerCodePtr fallback) {
+    LinkBuffer patchBuffer(globalData, this, m_pool.get());
     patchBuffer.link(m_failures, CodeLocationLabel(fallback));
     return patchBuffer.finalizeCode().m_code;
   }

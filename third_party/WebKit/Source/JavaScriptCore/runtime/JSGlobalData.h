@@ -276,6 +276,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   void clearBuiltinStructures();
 
   bool isCollectorBusy() { return heap.isBusy(); }
+  void releaseExecutableMemory();
 
  private:
   JSGlobalData(GlobalDataType, ThreadStackType);

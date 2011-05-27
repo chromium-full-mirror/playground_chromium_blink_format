@@ -90,7 +90,7 @@ MacroAssemblerCodePtr charCodeAtThunkGenerator(JSGlobalData* globalData,
   SpecializedThunkJIT jit(1, globalData, pool);
   stringCharLoad(jit);
   jit.returnInt32(SpecializedThunkJIT::regT0);
-  return jit.finalize(globalData->jitStubs->ctiNativeCall());
+  return jit.finalize(*globalData, globalData->jitStubs->ctiNativeCall());
 }
 
 MacroAssemblerCodePtr charAtThunkGenerator(JSGlobalData* globalData,
@@ -100,7 +100,7 @@ MacroAssemblerCodePtr charAtThunkGenerator(JSGlobalData* globalData,
   charToString(jit, globalData, SpecializedThunkJIT::regT0,
                SpecializedThunkJIT::regT0, SpecializedThunkJIT::regT1);
   jit.returnJSCell(SpecializedThunkJIT::regT0);
-  return jit.finalize(globalData->jitStubs->ctiNativeCall());
+  return jit.finalize(*globalData, globalData->jitStubs->ctiNativeCall());
 }
 
 MacroAssemblerCodePtr fromCharCodeThunkGenerator(JSGlobalData* globalData,
@@ -111,7 +111,7 @@ MacroAssemblerCodePtr fromCharCodeThunkGenerator(JSGlobalData* globalData,
   charToString(jit, globalData, SpecializedThunkJIT::regT0,
                SpecializedThunkJIT::regT0, SpecializedThunkJIT::regT1);
   jit.returnJSCell(SpecializedThunkJIT::regT0);
-  return jit.finalize(globalData->jitStubs->ctiNativeCall());
+  return jit.finalize(*globalData, globalData->jitStubs->ctiNativeCall());
 }
 
 MacroAssemblerCodePtr sqrtThunkGenerator(JSGlobalData* globalData,
@@ -124,7 +124,7 @@ MacroAssemblerCodePtr sqrtThunkGenerator(JSGlobalData* globalData,
                          SpecializedThunkJIT::regT0);
   jit.sqrtDouble(SpecializedThunkJIT::fpRegT0, SpecializedThunkJIT::fpRegT0);
   jit.returnDouble(SpecializedThunkJIT::fpRegT0);
-  return jit.finalize(globalData->jitStubs->ctiNativeCall());
+  return jit.finalize(*globalData, globalData->jitStubs->ctiNativeCall());
 }
 
 static const double oneConstant = 1.0;
@@ -195,7 +195,7 @@ MacroAssemblerCodePtr powThunkGenerator(JSGlobalData* globalData,
   } else
     jit.appendFailure(nonIntExponent);
 
-  return jit.finalize(globalData->jitStubs->ctiNativeCall());
+  return jit.finalize(*globalData, globalData->jitStubs->ctiNativeCall());
 }
 }
 

@@ -44,6 +44,7 @@ class RegExpCache : private WeakHandleOwner {
 
  public:
   RegExpCache(JSGlobalData* globalData);
+  void invalidateCode();
 
  private:
   static const unsigned maxStrongCacheablePatternLength = 256;

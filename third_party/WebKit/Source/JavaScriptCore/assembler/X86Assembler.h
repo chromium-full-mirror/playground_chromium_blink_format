@@ -1420,8 +1420,8 @@ class X86Assembler {
     return b.m_offset - a.m_offset;
   }
 
-  void* executableCopy(ExecutablePool* allocator) {
-    return m_formatter.executableCopy(allocator);
+  void* executableCopy(JSGlobalData& globalData, ExecutablePool* allocator) {
+    return m_formatter.executableCopy(globalData, allocator);
   }
 
   void rewindToLabel(AssemblerLabel rewindTo) {
@@ -1775,8 +1775,8 @@ class X86Assembler {
     }
     void* data() const { return m_buffer.data(); }
 
-    void* executableCopy(ExecutablePool* allocator) {
-      return m_buffer.executableCopy(allocator);
+    void* executableCopy(JSGlobalData& globalData, ExecutablePool* allocator) {
+      return m_buffer.executableCopy(globalData, allocator);
     }
 
     void rewindToLabel(AssemblerLabel rewindTo) {

@@ -96,6 +96,9 @@ inline size_t roundUpAllocationSize(size_t request, size_t granularity) {
 
 namespace JSC {
 
+class JSGlobalData;
+void releaseExecutableMemory(JSGlobalData&);
+
 class ExecutablePool : public RefCounted<ExecutablePool> {
  public:
 #if ENABLE(EXECUTABLE_ALLOCATOR_DEMAND)
@@ -115,11 +118,11 @@ class ExecutablePool : public RefCounted<ExecutablePool> {
 #endif
   typedef Vector<Allocation, 2> AllocationList;
 
-  static PassRefPtr<ExecutablePool> create(size_t n) {
-    return adoptRef(new ExecutablePool(n));
+  static PassRefPtr<ExecutablePool> create(JSGlobalData& globalData, size_t n) {
+    return adoptRef(new ExecutablePool(globalData, n));
   }
 
-  void* alloc(size_t n) {
+  void* alloc(JSGlobalData& globalData, size_t n) {
     ASSERT(m_freePtr <= m_end);
 
     // Round 'n' up to a multiple of word size; if all allocations are of
@@ -134,7 +137,7 @@ class ExecutablePool : public RefCounted<ExecutablePool> {
 
     // Insufficient space to allocate in the existing pool
     // so we need allocate into a new pool
-    return poolAllocate(n);
+    return poolAllocate(globalData, n);
   }
 
   void tryShrink(void* allocation, size_t oldSize, size_t newSize) {
@@ -158,9 +161,9 @@ class ExecutablePool : public RefCounted<ExecutablePool> {
   static Allocation systemAlloc(size_t n);
   static void systemRelease(Allocation& alloc);
 
-  ExecutablePool(size_t n);
+  ExecutablePool(JSGlobalData&, size_t n);
 
-  void* poolAllocate(size_t n);
+  void* poolAllocate(JSGlobalData&, size_t n);
 
   char* m_freePtr;
   char* m_end;
@@ -171,10 +174,10 @@ class ExecutableAllocator {
   enum ProtectionSetting { Writable, Executable };
 
  public:
-  ExecutableAllocator() {
+  ExecutableAllocator(JSGlobalData& globalData) {
     if (isValid())
       m_smallAllocationPool =
-          ExecutablePool::create(JIT_ALLOCATOR_LARGE_ALLOC_SIZE);
+          ExecutablePool::create(globalData, JIT_ALLOCATOR_LARGE_ALLOC_SIZE);
 #if !ENABLE(INTERPRETER)
     else
       CRASH();
@@ -185,7 +188,7 @@ class ExecutableAllocator {
 
   static bool underMemoryPressure();
 
-  PassRefPtr<ExecutablePool> poolForSize(size_t n) {
+  PassRefPtr<ExecutablePool> poolForSize(JSGlobalData& globalData, size_t n) {
     // Try to fit in the existing small allocator
     ASSERT(m_smallAllocationPool);
     if (n < m_smallAllocationPool->available())
@@ -193,11 +196,11 @@ class ExecutableAllocator {
 
     // If the request is large, we just provide a unshared allocator
     if (n > JIT_ALLOCATOR_LARGE_ALLOC_SIZE)
-      return ExecutablePool::create(n);
+      return ExecutablePool::create(globalData, n);
 
     // Create a new allocator
     RefPtr<ExecutablePool> pool =
-        ExecutablePool::create(JIT_ALLOCATOR_LARGE_ALLOC_SIZE);
+        ExecutablePool::create(globalData, JIT_ALLOCATOR_LARGE_ALLOC_SIZE);
 
     // If the new allocator will result in more free space than in
     // the current small allocator, then we will use it instead
@@ -325,9 +328,13 @@ class ExecutableAllocator {
   RefPtr<ExecutablePool> m_smallAllocationPool;
 };
 
-inline ExecutablePool::ExecutablePool(size_t n) {
+inline ExecutablePool::ExecutablePool(JSGlobalData& globalData, size_t n) {
   size_t allocSize = roundUpAllocationSize(n, pageSize());
   Allocation mem = systemAlloc(allocSize);
+  if (!mem.base()) {
+    releaseExecutableMemory(globalData);
+    mem = systemAlloc(allocSize);
+  }
   m_pools.append(mem);
   m_freePtr = static_cast<char*>(mem.base());
   if (!m_freePtr)
@@ -335,12 +342,16 @@ inline ExecutablePool::ExecutablePool(size_t n) {
   m_end = m_freePtr + allocSize;
 }
 
-inline void* ExecutablePool::poolAllocate(size_t n) {
+inline void* ExecutablePool::poolAllocate(JSGlobalData& globalData, size_t n) {
   size_t allocSize = roundUpAllocationSize(n, pageSize());
 
   Allocation result = systemAlloc(allocSize);
-  if (!result.base())
-    CRASH();  // Failed to allocate
+  if (!result.base()) {
+    releaseExecutableMemory(globalData);
+    result = systemAlloc(allocSize);
+    if (!result.base())
+      CRASH();  // Failed to allocate
+  }
 
   ASSERT(m_end >= m_freePtr);
   if ((allocSize - n) > static_cast<size_t>(m_end - m_freePtr)) {
