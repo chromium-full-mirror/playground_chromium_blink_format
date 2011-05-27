@@ -154,8 +154,8 @@ class JSCallbackObject : public Base {
 
  protected:
   static const unsigned StructureFlags =
-      OverridesGetOwnPropertySlot | ImplementsHasInstance |
-      OverridesHasInstance | OverridesVisitChildren |
+      ProhibitsPropertyCaching | OverridesGetOwnPropertySlot |
+      ImplementsHasInstance | OverridesHasInstance | OverridesVisitChildren |
       OverridesGetPropertyNames | Base::StructureFlags;
 
  private:
