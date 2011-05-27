@@ -27,6 +27,7 @@
 #include "DocumentMarkerController.h"
 #include "GraphicsContext.h"
 #include "RenderSVGInlineText.h"
+#include "RenderedDocumentMarker.h"
 #include "SVGInlineTextBox.h"
 #include "SVGRenderSupport.h"
 
@@ -96,16 +97,16 @@ void SVGInlineFlowBox::computeTextMatchMarkerRectForRenderer(
 
   AffineTransform fragmentTransform;
   Document* document = textRenderer->document();
-  Vector<DocumentMarker> markers =
-      document->markers()->markersForNode(textRenderer->node());
+  Vector<DocumentMarker*> markers =
+      document->markers()->markersFor(textRenderer->node());
 
-  Vector<DocumentMarker>::iterator markerEnd = markers.end();
-  for (Vector<DocumentMarker>::iterator markerIt = markers.begin();
+  Vector<DocumentMarker*>::iterator markerEnd = markers.end();
+  for (Vector<DocumentMarker*>::iterator markerIt = markers.begin();
        markerIt != markerEnd; ++markerIt) {
-    const DocumentMarker& marker = *markerIt;
+    DocumentMarker* marker = *markerIt;
 
     // SVG is only interessted in the TextMatch marker, for now.
-    if (marker.type() != DocumentMarker::TextMatch)
+    if (marker->type() != DocumentMarker::TextMatch)
       continue;
 
     FloatRect markerRect;
@@ -117,9 +118,9 @@ void SVGInlineFlowBox::computeTextMatchMarkerRectForRenderer(
       SVGInlineTextBox* textBox = static_cast<SVGInlineTextBox*>(box);
 
       int markerStartPosition =
-          max<int>(marker.startOffset() - textBox->start(), 0);
+          max<int>(marker->startOffset() - textBox->start(), 0);
       int markerEndPosition =
-          min<int>(marker.endOffset() - textBox->start(), textBox->len());
+          min<int>(marker->endOffset() - textBox->start(), textBox->len());
 
       if (markerStartPosition >= markerEndPosition)
         continue;
@@ -148,8 +149,7 @@ void SVGInlineFlowBox::computeTextMatchMarkerRectForRenderer(
       }
     }
 
-    document->markers()->setRenderedRectForMarker(
-        node, marker,
+    toRenderedDocumentMarker(marker)->setRenderedRect(
         textRenderer->localToAbsoluteQuad(markerRect).enclosingBoundingBox());
   }
 }
