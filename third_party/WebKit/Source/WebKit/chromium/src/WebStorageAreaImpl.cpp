@@ -64,8 +64,7 @@ void WebStorageAreaImpl::setItem(const WebString& key,
                                  const WebString& value,
                                  const WebURL& url,
                                  Result& result,
-                                 WebString& oldValue,
-                                 WebFrame*) {
+                                 WebString& oldValue) {
   int exceptionCode = 0;
 
   ScopedStorageEventURL scope(url);

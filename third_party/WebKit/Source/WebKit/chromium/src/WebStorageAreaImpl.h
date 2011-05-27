@@ -47,10 +47,9 @@ class WebStorageAreaImpl : public WebStorageArea {
   virtual WebString getItem(const WebString& key);
   virtual void setItem(const WebString& key,
                        const WebString& value,
-                       const WebURL& url,
-                       Result& result,
-                       WebString& oldValue,
-                       WebFrame*);
+                       const WebURL&,
+                       Result&,
+                       WebString& oldValue);
   virtual void removeItem(const WebString& key,
                           const WebURL& url,
                           WebString& oldValue);

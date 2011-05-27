@@ -85,7 +85,7 @@ String StorageAreaProxy::setItem(const String& key,
     ec = QUOTA_EXCEEDED_ERR;
   else {
     m_storageArea->setItem(key, value, frame->document()->url(), result,
-                           oldValue, webFrame);
+                           oldValue);
     ec = (result == WebKit::WebStorageArea::ResultOK) ? 0 : QUOTA_EXCEEDED_ERR;
     String oldValueString = oldValue;
     if (oldValueString != value && result == WebKit::WebStorageArea::ResultOK)
