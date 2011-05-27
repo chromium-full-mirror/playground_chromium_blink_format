@@ -46,6 +46,7 @@ class Clipboard : public RefCounted<Clipboard> {
     CopyAndPaste,
     DragAndDrop,
   };
+
   static PassRefPtr<Clipboard> create(ClipboardAccessPolicy, DragData*, Frame*);
 
   virtual ~Clipboard() {}
@@ -99,6 +100,8 @@ class Clipboard : public RefCounted<Clipboard> {
   void setSourceOperation(DragOperation);
   void setDestinationOperation(DragOperation);
 
+  bool hasDropZoneType(const String&);
+
   void setDragHasStarted() { m_dragStarted = true; }
 
 #if ENABLE(DATA_TRANSFER_ITEMS)
@@ -111,6 +114,9 @@ class Clipboard : public RefCounted<Clipboard> {
   bool dragStarted() const { return m_dragStarted; }
 
  private:
+  bool hasFileOfType(const String&) const;
+  bool hasStringOfType(const String&) const;
+
   ClipboardAccessPolicy m_policy;
   String m_dropEffect;
   String m_effectAllowed;
@@ -122,6 +128,10 @@ class Clipboard : public RefCounted<Clipboard> {
   CachedResourceHandle<CachedImage> m_dragImage;
   RefPtr<Node> m_dragImageElement;
 };
+
+DragOperation convertDropZoneOperationToDragOperation(
+    const String& dragOperation);
+String convertDragOperationToDropZoneOperation(DragOperation);
 
 }  // namespace WebCore
 
