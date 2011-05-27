@@ -427,8 +427,8 @@ IntSize HTMLCanvasElement::convertToValidDeviceSize(float width,
   return IntSize(width, height);
 }
 
-const SecurityOrigin& HTMLCanvasElement::securityOrigin() const {
-  return *document()->securityOrigin();
+SecurityOrigin* HTMLCanvasElement::securityOrigin() const {
+  return document()->securityOrigin();
 }
 
 CSSStyleSelector* HTMLCanvasElement::styleSelector() {
