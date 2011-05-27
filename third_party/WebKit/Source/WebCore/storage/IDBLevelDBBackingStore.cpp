@@ -993,13 +993,15 @@ class CursorImplCommon : public IDBBackingStore::Cursor {
                    bool lowOpen,
                    const Vector<char>& highKey,
                    bool highOpen,
-                   bool forward)
+                   bool forward,
+                   bool unique)
       : m_transaction(transaction),
         m_lowKey(lowKey),
         m_lowOpen(lowOpen),
         m_highKey(highKey),
         m_highOpen(highOpen),
-        m_forward(forward) {}
+        m_forward(forward),
+        m_unique(unique) {}
   virtual ~CursorImplCommon() {}
 
   LevelDBTransaction* m_transaction;
@@ -1009,6 +1011,7 @@ class CursorImplCommon : public IDBBackingStore::Cursor {
   Vector<char> m_highKey;
   bool m_highOpen;
   bool m_forward;
+  bool m_unique;
   RefPtr<IDBKey> m_currentKey;
 };
 
@@ -1066,6 +1069,7 @@ bool CursorImplCommon::firstSeek() {
 
 bool CursorImplCommon::continueFunction(const IDBKey* key) {
   // FIXME: This shares a lot of code with firstSeek.
+  RefPtr<IDBKey> previousKey = m_currentKey;
 
   for (;;) {
     if (m_forward)
@@ -1108,7 +1112,8 @@ bool CursorImplCommon::continueFunction(const IDBKey* key) {
       }
     }
 
-    // FIXME: Obey the uniqueness constraint (and test for it!)
+    if (m_unique && m_currentKey->isEqual(previousKey.get()))
+      continue;
 
     break;
   }
@@ -1124,9 +1129,10 @@ class ObjectStoreCursorImpl : public CursorImplCommon {
       bool lowOpen,
       const Vector<char>& highKey,
       bool highOpen,
-      bool forward) {
-    return adoptRef(new ObjectStoreCursorImpl(transaction, lowKey, lowOpen,
-                                              highKey, highOpen, forward));
+      bool forward,
+      bool unique) {
+    return adoptRef(new ObjectStoreCursorImpl(
+        transaction, lowKey, lowOpen, highKey, highOpen, forward, unique));
   }
 
   // CursorImplCommon
@@ -1148,13 +1154,15 @@ class ObjectStoreCursorImpl : public CursorImplCommon {
                         bool lowOpen,
                         const Vector<char>& highKey,
                         bool highOpen,
-                        bool forward)
+                        bool forward,
+                        bool unique)
       : CursorImplCommon(transaction,
                          lowKey,
                          lowOpen,
                          highKey,
                          highOpen,
-                         forward) {}
+                         forward,
+                         unique) {}
 
   String m_currentValue;
 };
@@ -1191,9 +1199,10 @@ class IndexKeyCursorImpl : public CursorImplCommon {
                                                bool lowOpen,
                                                const Vector<char>& highKey,
                                                bool highOpen,
-                                               bool forward) {
+                                               bool forward,
+                                               bool unique) {
     return adoptRef(new IndexKeyCursorImpl(transaction, lowKey, lowOpen,
-                                           highKey, highOpen, forward));
+                                           highKey, highOpen, forward, unique));
   }
 
   // CursorImplCommon
@@ -1219,13 +1228,15 @@ class IndexKeyCursorImpl : public CursorImplCommon {
                      bool lowOpen,
                      const Vector<char>& highKey,
                      bool highOpen,
-                     bool forward)
+                     bool forward,
+                     bool unique)
       : CursorImplCommon(transaction,
                          lowKey,
                          lowOpen,
                          highKey,
                          highOpen,
-                         forward) {}
+                         forward,
+                         unique) {}
 
   RefPtr<IDBKey> m_primaryKey;
 };
@@ -1281,9 +1292,10 @@ class IndexCursorImpl : public CursorImplCommon {
                                             bool lowOpen,
                                             const Vector<char>& highKey,
                                             bool highOpen,
-                                            bool forward) {
+                                            bool forward,
+                                            bool unique) {
     return adoptRef(new IndexCursorImpl(transaction, lowKey, lowOpen, highKey,
-                                        highOpen, forward));
+                                        highOpen, forward, unique));
   }
 
   // CursorImplCommon
@@ -1306,13 +1318,15 @@ class IndexCursorImpl : public CursorImplCommon {
                   bool lowOpen,
                   const Vector<char>& highKey,
                   bool highOpen,
-                  bool forward)
+                  bool forward,
+                  bool unique)
       : CursorImplCommon(transaction,
                          lowKey,
                          lowOpen,
                          highKey,
                          highOpen,
-                         forward) {}
+                         forward,
+                         unique) {}
 
   RefPtr<IDBKey> m_primaryKey;
   String m_value;
@@ -1393,6 +1407,8 @@ IDBLevelDBBackingStore::openObjectStoreCursor(int64_t databaseId,
   bool upperBound = range && range->upper();
   bool forward = (direction == IDBCursor::NEXT_NO_DUPLICATE ||
                   direction == IDBCursor::NEXT);
+  bool unique = (direction == IDBCursor::NEXT_NO_DUPLICATE ||
+                 direction == IDBCursor::PREV_NO_DUPLICATE);
 
   bool lowerOpen, upperOpen;
   Vector<char> startKey, stopKey;
@@ -1424,9 +1440,9 @@ IDBLevelDBBackingStore::openObjectStoreCursor(int64_t databaseId,
     upperOpen = range->upperOpen();
   }
 
-  RefPtr<ObjectStoreCursorImpl> cursor =
-      ObjectStoreCursorImpl::create(m_currentTransaction.get(), startKey,
-                                    lowerOpen, stopKey, upperOpen, forward);
+  RefPtr<ObjectStoreCursorImpl> cursor = ObjectStoreCursorImpl::create(
+      m_currentTransaction.get(), startKey, lowerOpen, stopKey, upperOpen,
+      forward, unique);
   if (!cursor->firstSeek())
     return 0;
 
@@ -1444,6 +1460,8 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexKeyCursor(
   bool upperBound = range && range->upper();
   bool forward = (direction == IDBCursor::NEXT_NO_DUPLICATE ||
                   direction == IDBCursor::NEXT);
+  bool unique = (direction == IDBCursor::NEXT_NO_DUPLICATE ||
+                 direction == IDBCursor::PREV_NO_DUPLICATE);
 
   bool lowerOpen, upperOpen;
   Vector<char> startKey, stopKey;
@@ -1479,9 +1497,9 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexKeyCursor(
     upperOpen = range->upperOpen();
   }
 
-  RefPtr<IndexKeyCursorImpl> cursor =
-      IndexKeyCursorImpl::create(m_currentTransaction.get(), startKey,
-                                 lowerOpen, stopKey, upperOpen, forward);
+  RefPtr<IndexKeyCursorImpl> cursor = IndexKeyCursorImpl::create(
+      m_currentTransaction.get(), startKey, lowerOpen, stopKey, upperOpen,
+      forward, unique);
   if (!cursor->firstSeek())
     return 0;
 
@@ -1499,6 +1517,8 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexCursor(
   bool upperBound = range && range->upper();
   bool forward = (direction == IDBCursor::NEXT_NO_DUPLICATE ||
                   direction == IDBCursor::NEXT);
+  bool unique = (direction == IDBCursor::NEXT_NO_DUPLICATE ||
+                 direction == IDBCursor::PREV_NO_DUPLICATE);
 
   bool lowerOpen, upperOpen;
   Vector<char> startKey, stopKey;
@@ -1536,7 +1556,7 @@ PassRefPtr<IDBBackingStore::Cursor> IDBLevelDBBackingStore::openIndexCursor(
 
   RefPtr<IndexCursorImpl> cursor =
       IndexCursorImpl::create(m_currentTransaction.get(), startKey, lowerOpen,
-                              stopKey, upperOpen, forward);
+                              stopKey, upperOpen, forward, unique);
   if (!cursor->firstSeek())
     return 0;
 
