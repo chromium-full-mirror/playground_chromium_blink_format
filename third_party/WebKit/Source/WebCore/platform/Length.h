@@ -156,6 +156,7 @@ struct Length {
   bool isIntrinsicOrAuto() const {
     return type() == Auto || type() == MinIntrinsic || type() == Intrinsic;
   }
+  bool isSpecified() const { return type() == Fixed || type() == Percent; }
 
   Length blend(const Length& from, float progress) const {
     // Blend two lengths to produce a new length that is in between them.  Used
