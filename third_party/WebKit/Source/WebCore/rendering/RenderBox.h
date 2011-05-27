@@ -172,6 +172,9 @@ class RenderBox : public RenderBoxModelObject {
     return m_overflow ? m_overflow->maxXLayoutOverflow()
                       : borderLeft() + clientWidth();
   }
+  IntSize maxLayoutOverflow() const {
+    return IntSize(maxXLayoutOverflow(), maxYLayoutOverflow());
+  }
   int logicalLeftLayoutOverflow() const {
     return style()->isHorizontalWritingMode() ? minXLayoutOverflow()
                                               : minYLayoutOverflow();
