@@ -404,6 +404,7 @@ CachedResource* CachedResourceLoader::revalidateResource(
   // Copy the URL out of the resource to be revalidated in case it gets deleted
   // by the remove() call below.
   String url = resource->url();
+  bool urlProtocolIsData = resource->url().protocolIsData();
   CachedResource* newResource = createResource(
       resource->type(), resource->resourceRequest(), resource->encoding());
 
@@ -417,7 +418,8 @@ CachedResource* CachedResourceLoader::revalidateResource(
   newResource->setLoadPriority(priority);
   newResource->load(this);
 
-  m_validatedURLs.add(url);
+  if (!urlProtocolIsData)
+    m_validatedURLs.add(url);
   return newResource;
 }
 
@@ -458,7 +460,8 @@ CachedResource* CachedResourceLoader::loadResource(
     return 0;
   }
 
-  m_validatedURLs.add(request.url());
+  if (!request.url().protocolIsData())
+    m_validatedURLs.add(request.url());
   return resource;
 }
 
