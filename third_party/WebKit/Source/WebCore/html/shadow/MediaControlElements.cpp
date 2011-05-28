@@ -74,6 +74,13 @@ MediaControlElement::MediaControlElement(HTMLMediaElement* mediaElement)
     : HTMLDivElement(divTag, mediaElement->document()),
       m_mediaElement(mediaElement) {}
 
+void* MediaControlElement::preDispatchEventHandler(Event* event) {
+  if (event->type() == eventNames().clickEvent)
+    event->stopPropagation();
+
+  return 0;
+}
+
 static const String& displayString() {
   DEFINE_STATIC_LOCAL(String, s, ("display"));
   return s;
@@ -186,20 +193,21 @@ RenderObject* MediaControlVolumeSliderContainerElement::createRenderer(
   return new (arena) RenderMediaVolumeSliderContainer(this);
 }
 
-void MediaControlVolumeSliderContainerElement::defaultEventHandler(
+void* MediaControlVolumeSliderContainerElement::preDispatchEventHandler(
     Event* event) {
   if (!event->isMouseEvent() || event->type() != eventNames().mouseoutEvent)
-    return;
+    return 0;
 
   // Poor man's mouseleave event detection.
   MouseEvent* mouseEvent = static_cast<MouseEvent*>(event);
   if (!mouseEvent->relatedTarget() || !mouseEvent->relatedTarget()->toNode())
-    return;
+    return 0;
 
   if (this->containsIncludingShadowDOM(mouseEvent->relatedTarget()->toNode()))
-    return;
+    return 0;
 
   hide();
+  return 0;
 }
 
 MediaControlElementType MediaControlVolumeSliderContainerElement::displayType()
@@ -310,13 +318,13 @@ inline MediaControlMuteButtonElement::MediaControlMuteButtonElement(
     MediaControlElementType displayType)
     : MediaControlInputElement(mediaElement, displayType) {}
 
-void MediaControlMuteButtonElement::defaultEventHandler(Event* event) {
+void* MediaControlMuteButtonElement::preDispatchEventHandler(Event* event) {
   if (event->type() == eventNames().clickEvent) {
     mediaElement()->setMuted(!mediaElement()->muted());
-    event->setDefaultHandled();
+    event->stopPropagation();
   }
 
-  HTMLInputElement::defaultEventHandler(event);
+  return 0;
 }
 
 void MediaControlMuteButtonElement::changedMute() {
@@ -346,11 +354,12 @@ MediaControlPanelMuteButtonElement::create(HTMLMediaElement* mediaElement,
   return button.release();
 }
 
-void MediaControlPanelMuteButtonElement::defaultEventHandler(Event* event) {
+void* MediaControlPanelMuteButtonElement::preDispatchEventHandler(
+    Event* event) {
   if (event->type() == eventNames().mouseoverEvent)
     m_controls->showVolumeSlider();
 
-  MediaControlMuteButtonElement::defaultEventHandler(event);
+  return 0;
 }
 
 const AtomicString& MediaControlPanelMuteButtonElement::shadowPseudoId() const {
@@ -394,13 +403,13 @@ PassRefPtr<MediaControlPlayButtonElement> MediaControlPlayButtonElement::create(
   return button.release();
 }
 
-void MediaControlPlayButtonElement::defaultEventHandler(Event* event) {
+void* MediaControlPlayButtonElement::preDispatchEventHandler(Event* event) {
   if (event->type() == eventNames().clickEvent) {
     mediaElement()->togglePlayState();
     updateDisplayType();
-    event->setDefaultHandled();
+    event->stopPropagation();
   }
-  HTMLInputElement::defaultEventHandler(event);
+  return 0;
 }
 
 void MediaControlPlayButtonElement::updateDisplayType() {
@@ -423,7 +432,7 @@ inline MediaControlSeekButtonElement::MediaControlSeekButtonElement(
       m_capturing(false),
       m_seekTimer(this, &MediaControlSeekButtonElement::seekTimerFired) {}
 
-void MediaControlSeekButtonElement::defaultEventHandler(Event* event) {
+void* MediaControlSeekButtonElement::preDispatchEventHandler(Event* event) {
   if (event->type() == eventNames().mousedownEvent) {
     if (Frame* frame = document()->frame()) {
       m_capturing = true;
@@ -431,7 +440,7 @@ void MediaControlSeekButtonElement::defaultEventHandler(Event* event) {
     }
     mediaElement()->pause(event->fromUserGesture());
     m_seekTimer.startRepeating(cSeekRepeatDelay);
-    event->setDefaultHandled();
+    event->stopPropagation();
   } else if (event->type() == eventNames().mouseupEvent) {
     if (m_capturing)
       if (Frame* frame = document()->frame()) {
@@ -447,10 +456,10 @@ void MediaControlSeekButtonElement::defaultEventHandler(Event* event) {
       }
       m_seekTimer.stop();
       m_seeking = false;
-      event->setDefaultHandled();
+      event->stopPropagation();
     }
   }
-  HTMLInputElement::defaultEventHandler(event);
+  return 0;
 }
 
 void MediaControlSeekButtonElement::seekTimerFired(
@@ -524,12 +533,12 @@ MediaControlRewindButtonElement::create(HTMLMediaElement* mediaElement) {
   return button.release();
 }
 
-void MediaControlRewindButtonElement::defaultEventHandler(Event* event) {
+void* MediaControlRewindButtonElement::preDispatchEventHandler(Event* event) {
   if (event->type() == eventNames().clickEvent) {
     mediaElement()->rewind(30);
-    event->setDefaultHandled();
+    event->stopPropagation();
   }
-  HTMLInputElement::defaultEventHandler(event);
+  return 0;
 }
 
 const AtomicString& MediaControlRewindButtonElement::shadowPseudoId() const {
@@ -554,13 +563,13 @@ MediaControlReturnToRealtimeButtonElement::create(
   return button.release();
 }
 
-void MediaControlReturnToRealtimeButtonElement::defaultEventHandler(
+void* MediaControlReturnToRealtimeButtonElement::preDispatchEventHandler(
     Event* event) {
   if (event->type() == eventNames().clickEvent) {
     mediaElement()->returnToRealtime();
-    event->setDefaultHandled();
+    event->stopPropagation();
   }
-  HTMLInputElement::defaultEventHandler(event);
+  return 0;
 }
 
 const AtomicString& MediaControlReturnToRealtimeButtonElement::shadowPseudoId()
@@ -587,17 +596,17 @@ MediaControlToggleClosedCaptionsButtonElement::create(
   return button.release();
 }
 
-void MediaControlToggleClosedCaptionsButtonElement::defaultEventHandler(
+void* MediaControlToggleClosedCaptionsButtonElement::preDispatchEventHandler(
     Event* event) {
   if (event->type() == eventNames().clickEvent) {
     mediaElement()->setClosedCaptionsVisible(
         !mediaElement()->closedCaptionsVisible());
     setChecked(mediaElement()->closedCaptionsVisible());
     updateDisplayType();
-    event->setDefaultHandled();
+    event->stopPropagation();
   }
 
-  HTMLInputElement::defaultEventHandler(event);
+  return 0;
 }
 
 void MediaControlToggleClosedCaptionsButtonElement::updateDisplayType() {
@@ -633,13 +642,13 @@ PassRefPtr<MediaControlTimelineElement> MediaControlTimelineElement::create(
   return timeline.release();
 }
 
-void MediaControlTimelineElement::defaultEventHandler(Event* event) {
+void* MediaControlTimelineElement::preDispatchEventHandler(Event* event) {
   // Left button is 0. Rejects mouse events not from left button.
   if (event->isMouseEvent() && static_cast<MouseEvent*>(event)->button())
-    return;
+    return 0;
 
   if (!attached())
-    return;
+    return 0;
 
   if (event->type() == eventNames().mousedownEvent)
     mediaElement()->beginScrubbing();
@@ -649,7 +658,7 @@ void MediaControlTimelineElement::defaultEventHandler(Event* event) {
   if (event->type() == eventNames().mouseoverEvent ||
       event->type() == eventNames().mouseoutEvent ||
       event->type() == eventNames().mousemoveEvent)
-    return;
+    return 0;
 
   float time = narrowPrecisionToFloat(value().toDouble());
   if (time != mediaElement()->currentTime()) {
@@ -665,6 +674,7 @@ void MediaControlTimelineElement::defaultEventHandler(Event* event) {
 
   if (event->type() == eventNames().mouseupEvent)
     mediaElement()->endScrubbing();
+  return 0;
 }
 
 void MediaControlTimelineElement::setPosition(float currentTime) {
@@ -697,20 +707,20 @@ MediaControlVolumeSliderElement::create(HTMLMediaElement* mediaElement) {
   return slider.release();
 }
 
-void MediaControlVolumeSliderElement::defaultEventHandler(Event* event) {
+void* MediaControlVolumeSliderElement::preDispatchEventHandler(Event* event) {
   // Left button is 0. Rejects mouse events not from left button.
   if (event->isMouseEvent() && static_cast<MouseEvent*>(event)->button())
-    return;
+    return 0;
 
   if (!attached())
-    return;
+    return 0;
 
   MediaControlInputElement::defaultEventHandler(event);
 
   if (event->type() == eventNames().mouseoverEvent ||
       event->type() == eventNames().mouseoutEvent ||
       event->type() == eventNames().mousemoveEvent)
-    return;
+    return 0;
 
   float volume = narrowPrecisionToFloat(value().toDouble());
   if (volume != mediaElement()->volume()) {
@@ -718,6 +728,7 @@ void MediaControlVolumeSliderElement::defaultEventHandler(Event* event) {
     mediaElement()->setVolume(volume, ec);
     ASSERT(!ec);
   }
+  return 0;
 }
 
 void MediaControlVolumeSliderElement::setVolume(float volume) {
@@ -776,7 +787,8 @@ MediaControlFullscreenButtonElement::create(HTMLMediaElement* mediaElement,
   return button.release();
 }
 
-void MediaControlFullscreenButtonElement::defaultEventHandler(Event* event) {
+void* MediaControlFullscreenButtonElement::preDispatchEventHandler(
+    Event* event) {
   if (event->type() == eventNames().clickEvent) {
 #if ENABLE(FULLSCREEN_API)
     // Only use the new full screen API if the fullScreenEnabled setting has
@@ -797,9 +809,9 @@ void MediaControlFullscreenButtonElement::defaultEventHandler(Event* event) {
     } else
 #endif
       mediaElement()->enterFullscreen();
-    event->setDefaultHandled();
+    event->stopPropagation();
   }
-  HTMLInputElement::defaultEventHandler(event);
+  return 0;
 }
 
 const AtomicString& MediaControlFullscreenButtonElement::shadowPseudoId()
@@ -824,14 +836,14 @@ MediaControlFullscreenVolumeMinButtonElement::create(
   return button.release();
 }
 
-void MediaControlFullscreenVolumeMinButtonElement::defaultEventHandler(
+void* MediaControlFullscreenVolumeMinButtonElement::preDispatchEventHandler(
     Event* event) {
   if (event->type() == eventNames().clickEvent) {
     ExceptionCode code = 0;
     mediaElement()->setVolume(0, code);
-    event->setDefaultHandled();
+    event->stopPropagation();
   }
-  HTMLInputElement::defaultEventHandler(event);
+  return 0;
 }
 
 const AtomicString&
@@ -856,14 +868,14 @@ MediaControlFullscreenVolumeMaxButtonElement::create(
   return button.release();
 }
 
-void MediaControlFullscreenVolumeMaxButtonElement::defaultEventHandler(
+void* MediaControlFullscreenVolumeMaxButtonElement::preDispatchEventHandler(
     Event* event) {
   if (event->type() == eventNames().clickEvent) {
     ExceptionCode code = 0;
     mediaElement()->setVolume(1, code);
-    event->setDefaultHandled();
+    event->stopPropagation();
   }
-  HTMLInputElement::defaultEventHandler(event);
+  return 0;
 }
 
 const AtomicString&
