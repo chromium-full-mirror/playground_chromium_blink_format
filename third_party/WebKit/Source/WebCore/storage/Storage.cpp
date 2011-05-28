@@ -55,7 +55,7 @@ unsigned Storage::length() const {
       m_frame->page()->settings()->privateBrowsingEnabled())
     return 0;
 
-  return m_storageArea->length();
+  return m_storageArea->length(m_frame);
 }
 
 String Storage::key(unsigned index) const {
@@ -63,7 +63,7 @@ String Storage::key(unsigned index) const {
       m_frame->page()->settings()->privateBrowsingEnabled())
     return String();
 
-  return m_storageArea->key(index);
+  return m_storageArea->key(index, m_frame);
 }
 
 String Storage::getItem(const String& key) const {
@@ -71,7 +71,7 @@ String Storage::getItem(const String& key) const {
       m_frame->page()->settings()->privateBrowsingEnabled())
     return String();
 
-  return m_storageArea->getItem(key);
+  return m_storageArea->getItem(key, m_frame);
 }
 
 void Storage::setItem(const String& key,
@@ -103,7 +103,7 @@ bool Storage::contains(const String& key) const {
       m_frame->page()->settings()->privateBrowsingEnabled())
     return false;
 
-  return m_storageArea->contains(key);
+  return m_storageArea->contains(key, m_frame);
 }
 }
 
