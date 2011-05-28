@@ -158,8 +158,11 @@ bool JSCallbackObject<Base>::getOwnPropertySlot(ExecState* exec,
     if (OpaqueJSClassStaticValuesTable* staticValues =
             jsClass->staticValues(exec)) {
       if (staticValues->contains(propertyName.impl())) {
-        slot.setCustom(this, staticValueGetter);
-        return true;
+        JSValue value = getStaticValue(exec, propertyName);
+        if (value) {
+          slot.setValue(value);
+          return true;
+        }
       }
     }
 
@@ -245,11 +248,7 @@ void JSCallbackObject<Base>::put(ExecState* exec,
             throwError(exec, toJS(exec, exception));
           if (result || exception)
             return;
-        } else
-          throwError(
-              exec,
-              createReferenceError(
-                  exec, "Attempt to set a property that is not settable."));
+        }
       }
     }
 
@@ -562,17 +561,12 @@ bool JSCallbackObject<Base>::inherits(JSClassRef c) const {
 }
 
 template <class Base>
-JSValue JSCallbackObject<Base>::staticValueGetter(
-    ExecState* exec,
-    JSValue slotBase,
-    const Identifier& propertyName) {
-  JSCallbackObject* thisObj = asCallbackObject(slotBase);
-
-  JSObjectRef thisRef = toRef(thisObj);
+JSValue JSCallbackObject<Base>::getStaticValue(ExecState* exec,
+                                               const Identifier& propertyName) {
+  JSObjectRef thisRef = toRef(this);
   RefPtr<OpaqueJSString> propertyNameRef;
 
-  for (JSClassRef jsClass = thisObj->classRef(); jsClass;
-       jsClass = jsClass->parentClass)
+  for (JSClassRef jsClass = classRef(); jsClass; jsClass = jsClass->parentClass)
     if (OpaqueJSClassStaticValuesTable* staticValues =
             jsClass->staticValues(exec))
       if (StaticValueEntry* entry = staticValues->get(propertyName.impl()))
@@ -594,11 +588,7 @@ JSValue JSCallbackObject<Base>::staticValueGetter(
             return toJS(exec, value);
         }
 
-  return throwError(
-      exec,
-      createReferenceError(
-          exec,
-          "Static value property defined with NULL getProperty callback."));
+  return JSValue();
 }
 
 template <class Base>
