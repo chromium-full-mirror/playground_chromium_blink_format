@@ -487,7 +487,7 @@ void ChromeClientQt::mouseDidMoveOverElement(const HitTestResult& result,
     lastHoverURL = result.absoluteLinkURL();
     lastHoverTitle = result.title(dir);
     lastHoverContent = result.textContent();
-    emit m_webPage->linkHovered(lastHoverURL.prettyURL(), lastHoverTitle,
+    emit m_webPage->linkHovered(lastHoverURL.string(), lastHoverTitle,
                                 lastHoverContent);
   }
 }

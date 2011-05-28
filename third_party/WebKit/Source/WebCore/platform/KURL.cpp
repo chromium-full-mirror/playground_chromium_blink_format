@@ -923,7 +923,7 @@ void KURL::setPath(const String& s) {
         m_string.substring(m_pathEnd));
 }
 
-String KURL::prettyURL() const {
+String KURL::deprecatedString() const {
   if (!m_isValid)
     return m_string;
 

@@ -52,7 +52,7 @@ enum {
 ResourceError cancelledError(const ResourceRequest& request) {
   ResourceError error = ResourceError(
       "QtNetwork", QNetworkReply::OperationCanceledError,
-      request.url().prettyURL(),
+      request.url().string(),
       QCoreApplication::translate("QWebFrame", "Request cancelled", 0,
                                   QCoreApplication::UnicodeUTF8));
   error.setIsCancellation(true);
@@ -61,7 +61,7 @@ ResourceError cancelledError(const ResourceRequest& request) {
 
 ResourceError blockedError(const ResourceRequest& request) {
   return ResourceError(
-      "WebKit", WebKitErrorCannotUseRestrictedPort, request.url().prettyURL(),
+      "WebKit", WebKitErrorCannotUseRestrictedPort, request.url().string(),
       QCoreApplication::translate("QWebFrame", "Request blocked", 0,
                                   QCoreApplication::UnicodeUTF8));
 }
