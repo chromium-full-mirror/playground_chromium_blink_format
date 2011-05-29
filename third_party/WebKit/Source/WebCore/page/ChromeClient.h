@@ -371,6 +371,8 @@ class ChromeClient {
 
   virtual void numWheelEventHandlersChanged(unsigned) = 0;
 
+  virtual void setRenderTreeSize(size_t) {}
+
  protected:
   virtual ~ChromeClient() {}
 };
