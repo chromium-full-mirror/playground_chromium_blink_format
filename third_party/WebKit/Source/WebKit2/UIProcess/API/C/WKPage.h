@@ -564,6 +564,8 @@ WKPageGetFocusedFrame(WKPageRef page);  // The focused frame may be inactive.
 WK_EXPORT WKFrameRef WKPageGetFrameSetLargestFrame(WKPageRef page);
 WK_EXPORT double WKPageGetEstimatedProgress(WKPageRef page);
 
+WK_EXPORT uint64_t WKPageGetRenderTreeSize(WKPageRef page);
+
 WK_EXPORT void WKPageSetMemoryCacheClientCallsEnabled(
     WKPageRef page,
     bool memoryCacheClientCallsEnabled);

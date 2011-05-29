@@ -622,6 +622,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   // should be removed as soon as possible.
   PassRefPtr<WebImage> createSnapshotOfVisibleContent();
 
+  uint64_t renderTreeSize() const { return m_renderTreeSize; }
+
  private:
   WebPageProxy(PageClient*,
                PassRefPtr<WebProcessProxy>,
@@ -992,6 +994,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void scheduleChildWindowGeometryUpdate(const WindowGeometry&);
 #endif
 
+  void setRenderTreeSize(uint64_t treeSize) { m_renderTreeSize = treeSize; }
+
   PageClient* m_pageClient;
   WebLoaderClient m_loaderClient;
   WebPolicyClient m_policyClient;
@@ -1122,6 +1126,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   bool m_mainFrameIsPinnedToRightSide;
 
   WebCore::IntRect m_visibleScrollerThumbRect;
+
+  uint64_t m_renderTreeSize;
 
   static WKPageDebugPaintFlags s_debugPaintFlags;
 };
