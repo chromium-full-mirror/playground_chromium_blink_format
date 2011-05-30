@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008, 2009, 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2008, 2009, 2010, 2011 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -87,7 +87,6 @@ class MediaControlElement : public HTMLDivElement {
   MediaControlElement(HTMLMediaElement*);
 
  private:
-  virtual void* preDispatchEventHandler(Event*);
   virtual bool isMediaControlElement() const { return true; }
 
   HTMLMediaElement* m_mediaElement;
@@ -129,7 +128,7 @@ class MediaControlVolumeSliderContainerElement : public MediaControlElement {
  private:
   MediaControlVolumeSliderContainerElement(HTMLMediaElement*);
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
   virtual MediaControlElementType displayType() const;
   virtual const AtomicString& shadowPseudoId() const;
 };
@@ -185,7 +184,7 @@ class MediaControlMuteButtonElement : public MediaControlInputElement {
 
  protected:
   MediaControlMuteButtonElement(HTMLMediaElement*, MediaControlElementType);
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
 
  private:
   virtual void updateDisplayType();
@@ -203,7 +202,7 @@ class MediaControlPanelMuteButtonElement
  private:
   MediaControlPanelMuteButtonElement(HTMLMediaElement*, MediaControls*);
 
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
   virtual const AtomicString& shadowPseudoId() const;
 
   MediaControls* m_controls;
@@ -229,7 +228,7 @@ class MediaControlPlayButtonElement : public MediaControlInputElement {
  public:
   static PassRefPtr<MediaControlPlayButtonElement> create(HTMLMediaElement*);
 
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
   virtual void updateDisplayType();
 
  private:
@@ -242,7 +241,7 @@ class MediaControlPlayButtonElement : public MediaControlInputElement {
 
 class MediaControlSeekButtonElement : public MediaControlInputElement {
  public:
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
 
  protected:
   MediaControlSeekButtonElement(HTMLMediaElement*, MediaControlElementType);
@@ -293,7 +292,7 @@ class MediaControlRewindButtonElement : public MediaControlInputElement {
  public:
   static PassRefPtr<MediaControlRewindButtonElement> create(HTMLMediaElement*);
 
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
 
  private:
   MediaControlRewindButtonElement(HTMLMediaElement*);
@@ -309,7 +308,7 @@ class MediaControlReturnToRealtimeButtonElement
   static PassRefPtr<MediaControlReturnToRealtimeButtonElement> create(
       HTMLMediaElement*);
 
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
 
  private:
   MediaControlReturnToRealtimeButtonElement(HTMLMediaElement*);
@@ -325,7 +324,7 @@ class MediaControlToggleClosedCaptionsButtonElement
   static PassRefPtr<MediaControlToggleClosedCaptionsButtonElement> create(
       HTMLMediaElement*);
 
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
   virtual void updateDisplayType();
 
  private:
@@ -341,7 +340,7 @@ class MediaControlTimelineElement : public MediaControlInputElement {
   static PassRefPtr<MediaControlTimelineElement> create(HTMLMediaElement*,
                                                         MediaControls*);
 
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
   void setPosition(float);
   void setDuration(float);
 
@@ -359,7 +358,7 @@ class MediaControlVolumeSliderElement : public MediaControlInputElement {
  public:
   static PassRefPtr<MediaControlVolumeSliderElement> create(HTMLMediaElement*);
 
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
   void setVolume(float);
 
  protected:
@@ -377,7 +376,7 @@ class MediaControlFullscreenButtonElement : public MediaControlInputElement {
       HTMLMediaElement*,
       MediaControls*);
 
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
 
  private:
   MediaControlFullscreenButtonElement(HTMLMediaElement*, MediaControls*);
@@ -409,7 +408,7 @@ class MediaControlFullscreenVolumeMinButtonElement
   static PassRefPtr<MediaControlFullscreenVolumeMinButtonElement> create(
       HTMLMediaElement*);
 
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
 
  private:
   MediaControlFullscreenVolumeMinButtonElement(HTMLMediaElement*);
@@ -425,7 +424,7 @@ class MediaControlFullscreenVolumeMaxButtonElement
   static PassRefPtr<MediaControlFullscreenVolumeMaxButtonElement> create(
       HTMLMediaElement*);
 
-  virtual void* preDispatchEventHandler(Event*);
+  virtual void defaultEventHandler(Event*);
 
  private:
   MediaControlFullscreenVolumeMaxButtonElement(HTMLMediaElement*);
