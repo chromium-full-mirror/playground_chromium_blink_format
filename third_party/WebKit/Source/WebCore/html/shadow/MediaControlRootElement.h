@@ -96,6 +96,8 @@ class MediaControlRootElement : public MediaControls {
   void updateTimeDisplay();
   void updateStatusDisplay();
 
+  virtual bool shouldHideControls();
+
  private:
   MediaControlRootElement(HTMLMediaElement*);
 

@@ -163,6 +163,8 @@ class HTMLMediaElement : public HTMLElement,
   void beginScrubbing();
   void endScrubbing();
 
+  void stopHideFullscreenControlsTimer();
+
   bool canPlay() const;
 
   float percentLoaded() const;
@@ -300,8 +302,10 @@ class HTMLMediaElement : public HTMLElement,
   void asyncEventTimerFired(Timer<HTMLMediaElement>*);
   void progressEventTimerFired(Timer<HTMLMediaElement>*);
   void playbackProgressTimerFired(Timer<HTMLMediaElement>*);
+  void hideFullscreenControlsTimerFired(Timer<HTMLMediaElement>*);
   void startPlaybackProgressTimer();
   void startProgressEventTimer();
+  void startHideFullscreenControlsTimer();
   void stopPeriodicTimers();
 
   void seek(float time, ExceptionCode&);
@@ -378,6 +382,7 @@ class HTMLMediaElement : public HTMLElement,
   Timer<HTMLMediaElement> m_asyncEventTimer;
   Timer<HTMLMediaElement> m_progressEventTimer;
   Timer<HTMLMediaElement> m_playbackProgressTimer;
+  Timer<HTMLMediaElement> m_hideFullscreenControlsTimer;
   Vector<RefPtr<Event>> m_pendingEvents;
   RefPtr<TimeRanges> m_playedTimeRanges;
 
