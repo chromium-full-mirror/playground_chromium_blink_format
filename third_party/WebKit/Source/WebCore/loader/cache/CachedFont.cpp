@@ -92,7 +92,7 @@ void CachedFont::data(PassRefPtr<SharedBuffer> data, bool allDataReceived) {
 void CachedFont::beginLoadIfNeeded(CachedResourceLoader* dl) {
   if (!m_loadInitiated) {
     m_loadInitiated = true;
-    dl->load(this, false);
+    CachedResource::load(dl);
   }
 }
 

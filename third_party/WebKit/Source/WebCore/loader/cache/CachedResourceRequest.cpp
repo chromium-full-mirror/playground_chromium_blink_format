@@ -142,12 +142,9 @@ PassRefPtr<CachedResourceRequest> CachedResourceRequest::load(
     // revalidation?
     LOG(ResourceLoading, "Cannot start loading '%s'",
         resource->url().string().latin1().data());
-    cachedResourceLoader->decrementRequestCount(resource);
-    cachedResourceLoader->loadFinishing();
     if (resource->resourceToRevalidate())
       memoryCache()->revalidationFailed(resource);
     resource->error(CachedResource::LoadError);
-    cachedResourceLoader->loadDone(0);
     return 0;
   }
   request->m_loader = loader;
