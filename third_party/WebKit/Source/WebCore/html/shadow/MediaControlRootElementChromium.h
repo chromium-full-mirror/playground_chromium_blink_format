@@ -84,6 +84,8 @@ class MediaControlRootElementChromium : public MediaControls {
   void updateTimeDisplay();
   void updateStatusDisplay();
 
+  virtual bool shouldHideControls();
+
  private:
   MediaControlRootElementChromium(HTMLMediaElement*);
 
