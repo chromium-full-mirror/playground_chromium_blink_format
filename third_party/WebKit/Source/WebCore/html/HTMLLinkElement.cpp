@@ -499,8 +499,10 @@ void HTMLLinkElement::onloadTimerFired(Timer<HTMLLinkElement>* timer) {
 }
 
 void HTMLLinkElement::notifyFinished(CachedResource* resource) {
-  m_onloadTimer.startOneShot(0);
-  ASSERT(m_cachedLinkResource.get() == resource);
+  ASSERT(m_cachedLinkResource.get() == resource ||
+         m_cachedSheet.get() == resource);
+  if (m_cachedLinkResource.get() == resource)
+    m_onloadTimer.startOneShot(0);
 }
 #endif
 
