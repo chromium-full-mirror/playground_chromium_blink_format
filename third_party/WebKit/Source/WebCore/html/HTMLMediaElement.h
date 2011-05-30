@@ -258,6 +258,9 @@ class HTMLMediaElement : public HTMLElement,
 
   virtual void defaultEventHandler(Event*);
 
+  virtual void didBecomeFullscreenElement();
+  virtual void willStopBeingFullscreenElement();
+
   // ActiveDOMObject functions.
   virtual bool canSuspend() const;
   virtual void suspend(ReasonForSuspension);
