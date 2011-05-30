@@ -36,6 +36,7 @@
 #include "ScopedEventQueue.h"
 #include "WindowEventContext.h"
 #include <wtf/RefPtr.h>
+#include <wtf/UnusedParam.h>
 
 #if ENABLE(SVG)
 #include "SVGElementInstance.h"
@@ -421,6 +422,8 @@ EventDispatchBehavior EventDispatcher::determineDispatchBehavior(
         shadowRoot->shadowHost() == element)
       return StayInsideShadowDOM;
   }
+#else
+  UNUSED_PARAM(shadowRoot);
 #endif
 
   // Per XBL 2.0 spec, mutation events should never cross shadow DOM boundary:
