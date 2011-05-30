@@ -53,13 +53,7 @@ HTMLFrameElementBase::HTMLFrameElementBase(const QualifiedName& tagName,
       m_checkInDocumentTimer(this,
                              &HTMLFrameElementBase::checkInDocumentTimerFired),
       m_viewSource(false),
-      m_remainsAliveOnRemovalFromTree(false)
-#if ENABLE(FULLSCREEN_API)
-      ,
-      m_containsFullScreenElement(false)
-#endif
-{
-}
+      m_remainsAliveOnRemovalFromTree(false) {}
 
 bool HTMLFrameElementBase::isURLAllowed() const {
   if (m_URL.isEmpty())
@@ -291,11 +285,6 @@ void HTMLFrameElementBase::willRemove() {
 #if ENABLE(FULLSCREEN_API)
 bool HTMLFrameElementBase::allowFullScreen() const {
   return hasAttribute(webkitallowfullscreenAttr);
-}
-
-void HTMLFrameElementBase::setContainsFullScreenElement(bool contains) {
-  m_containsFullScreenElement = contains;
-  setNeedsStyleRecalc(SyntheticStyleChange);
 }
 #endif
 

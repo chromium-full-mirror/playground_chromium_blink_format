@@ -45,10 +45,6 @@ class HTMLFrameElementBase : public HTMLFrameOwnerElement {
   void setRemainsAliveOnRemovalFromTree(bool);
 #if ENABLE(FULLSCREEN_API)
   virtual bool allowFullScreen() const;
-  virtual void setContainsFullScreenElement(bool);
-  virtual bool containsFullScreenElement() const {
-    return m_containsFullScreenElement;
-  };
 #endif
 
   virtual bool canContainRangeEndPoint() const { return false; }
@@ -101,10 +97,6 @@ class HTMLFrameElementBase : public HTMLFrameOwnerElement {
 
   bool m_viewSource;
   bool m_remainsAliveOnRemovalFromTree;
-
-#if ENABLE(FULLSCREEN_API)
-  bool m_containsFullScreenElement;
-#endif
 };
 
 }  // namespace WebCore

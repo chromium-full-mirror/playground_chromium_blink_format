@@ -384,6 +384,8 @@ class Element : public ContainerNode {
   enum {ALLOW_KEYBOARD_INPUT = 1};
 
   void webkitRequestFullScreen(unsigned short flags);
+  virtual bool containsFullScreenElement() const;
+  virtual void setContainsFullScreenElement(bool);
 #endif
 
   virtual bool isSpellCheckingEnabled() const;
@@ -396,6 +398,7 @@ class Element : public ContainerNode {
           ConstructionType type)
       : ContainerNode(document, type), m_tagName(tagName) {}
 
+  virtual void willRemove();
   virtual void insertedIntoDocument();
   virtual void removedFromDocument();
   virtual void insertedIntoTree(bool);
