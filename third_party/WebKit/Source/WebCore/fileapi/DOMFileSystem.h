@@ -110,9 +110,9 @@ void DOMFileSystem::scheduleCallback(
     PassRefPtr<CB> callback,
     PassRefPtr<CBArg> arg) {
   ASSERT(scriptExecutionContext->isContextThread());
-  ASSERT(callback);
-  scriptExecutionContext->postTask(
-      adoptPtr(new DispatchCallbackTask<CB, CBArg>(callback, arg)));
+  if (callback)
+    scriptExecutionContext->postTask(
+        adoptPtr(new DispatchCallbackTask<CB, CBArg>(callback, arg)));
 }
 
 }  // namespace
