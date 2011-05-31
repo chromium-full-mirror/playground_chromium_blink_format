@@ -132,7 +132,8 @@ class ApplicationCacheStorage {
   void deleteTables();
   bool writeDataToUniqueFileInDirectory(SharedBuffer*,
                                         const String& directory,
-                                        String& outFilename);
+                                        String& outFilename,
+                                        const String& fileExtension);
 
   void loadManifestHostHashes();
 
