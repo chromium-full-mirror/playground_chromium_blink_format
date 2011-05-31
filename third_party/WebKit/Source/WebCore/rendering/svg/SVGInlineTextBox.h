@@ -47,7 +47,7 @@ class SVGInlineTextBox : public InlineTextBox {
   virtual float positionForOffset(int offset) const;
 
   void paintSelectionBackground(PaintInfo&);
-  virtual void paint(PaintInfo&, int tx, int ty, int lineTop, int lineBottom);
+  virtual void paint(PaintInfo&, const IntPoint&, int lineTop, int lineBottom);
   virtual IntRect selectionRect(int absx,
                                 int absy,
                                 int startPosition,

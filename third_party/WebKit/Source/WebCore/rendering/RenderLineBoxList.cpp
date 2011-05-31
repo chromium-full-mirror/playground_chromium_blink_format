@@ -294,7 +294,7 @@ void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
 
     if (lineIntersectsDirtyRect(renderer, curr, info, tx, ty)) {
       RootInlineBox* root = curr->root();
-      curr->paint(info, tx, ty, root->lineTop(), root->lineBottom());
+      curr->paint(info, IntPoint(tx, ty), root->lineTop(), root->lineBottom());
     }
   }
 

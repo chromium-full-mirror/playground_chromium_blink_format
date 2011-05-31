@@ -1170,14 +1170,13 @@ bool InlineFlowBox::nodeAtPoint(const HitTestRequest& request,
 }
 
 void InlineFlowBox::paint(PaintInfo& paintInfo,
-                          int tx,
-                          int ty,
+                          const IntPoint& paintOffset,
                           int lineTop,
                           int lineBottom) {
   IntRect overflowRect(visualOverflowRect(lineTop, lineBottom));
   overflowRect.inflate(renderer()->maximalOutlineSize(paintInfo.phase));
   flipForWritingMode(overflowRect);
-  overflowRect.move(tx, ty);
+  overflowRect.move(paintOffset);
 
   if (!paintInfo.rect.intersects(overflowRect))
     return;
@@ -1228,11 +1227,11 @@ void InlineFlowBox::paint(PaintInfo& paintInfo,
           paintInfo.outlineObjects->add(inlineFlow);
       }
     } else if (paintInfo.phase == PaintPhaseMask) {
-      paintMask(paintInfo, tx, ty);
+      paintMask(paintInfo, paintOffset.x(), paintOffset.y());
       return;
     } else {
       // Paint our background, border and box-shadow.
-      paintBoxDecorations(paintInfo, tx, ty);
+      paintBoxDecorations(paintInfo, paintOffset.x(), paintOffset.y());
     }
   }
 
@@ -1251,7 +1250,7 @@ void InlineFlowBox::paint(PaintInfo& paintInfo,
     for (InlineBox* curr = firstChild(); curr; curr = curr->nextOnLine()) {
       if (curr->renderer()->isText() ||
           !curr->boxModelObject()->hasSelfPaintingLayer())
-        curr->paint(childInfo, tx, ty, lineTop, lineBottom);
+        curr->paint(childInfo, paintOffset, lineTop, lineBottom);
     }
   }
 }

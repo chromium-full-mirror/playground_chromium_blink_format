@@ -104,8 +104,7 @@ class RootInlineBox : public InlineFlowBox {
   EllipsisBox* ellipsisBox() const;
 
   void paintEllipsisBox(PaintInfo&,
-                        int tx,
-                        int ty,
+                        const IntPoint&,
                         int lineTop,
                         int lineBottom) const;
 
@@ -131,7 +130,7 @@ class RootInlineBox : public InlineFlowBox {
                             const AtomicString& highlightType);
 #endif
 
-  virtual void paint(PaintInfo&, int tx, int ty, int lineTop, int lineBottom);
+  virtual void paint(PaintInfo&, const IntPoint&, int lineTop, int lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            const IntPoint& pointInContainer,

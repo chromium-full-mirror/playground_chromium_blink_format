@@ -31,8 +31,7 @@
 namespace WebCore {
 
 void EllipsisBox::paint(PaintInfo& paintInfo,
-                        int tx,
-                        int ty,
+                        const IntPoint& paintOffset,
                         int lineTop,
                         int lineBottom) {
   GraphicsContext* context = paintInfo.context;
@@ -51,7 +50,7 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
 
   const Font& font = style->font();
   if (selectionState() != RenderObject::SelectionNone) {
-    paintSelection(context, tx, ty, style, font);
+    paintSelection(context, paintOffset.x(), paintOffset.y(), style, font);
 
     // Select the correct color for painting the text.
     Color foreground = paintInfo.forceBlackText
@@ -65,7 +64,8 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
   context->drawText(
       font, RenderBlock::constructTextRun(renderer(), font, m_str, style,
                                           TextRun::AllowTrailingExpansion),
-      IntPoint(m_x + tx, m_y + ty + style->fontMetrics().ascent()));
+      IntPoint(m_x + paintOffset.x(),
+               m_y + paintOffset.y() + style->fontMetrics().ascent()));
 
   // Restore the regular fill color.
   if (textColor != context->fillColor())
@@ -76,11 +76,15 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
 
   if (m_markupBox) {
     // Paint the markup box
-    tx += m_x + m_logicalWidth - m_markupBox->x();
-    ty += m_y + style->fontMetrics().ascent() -
-          (m_markupBox->y() +
-           m_markupBox->renderer()->style(m_firstLine)->fontMetrics().ascent());
-    m_markupBox->paint(paintInfo, tx, ty, lineTop, lineBottom);
+    IntPoint adjustedPaintOffset = paintOffset;
+    adjustedPaintOffset.move(
+        m_x + m_logicalWidth - m_markupBox->x(),
+        m_y + style->fontMetrics().ascent() - (m_markupBox->y() +
+                                               m_markupBox->renderer()
+                                                   ->style(m_firstLine)
+                                                   ->fontMetrics()
+                                                   .ascent()));
+    m_markupBox->paint(paintInfo, adjustedPaintOffset, lineTop, lineBottom);
   }
 }
 
