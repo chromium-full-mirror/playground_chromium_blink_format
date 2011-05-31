@@ -80,8 +80,10 @@ void Font::drawGlyphs(GraphicsContext* graphicsContext,
   // that
   // will hopefully be folded into wx once the API has solidified.
   // see platform/wx/wxcode/<platform> for the implementations.
+  graphicsContext->save();
   drawTextWithSpacing(graphicsContext, font, color, glyphBuffer, from,
                       numGlyphs, point);
+  graphicsContext->restore();
 }
 
 FloatRect Font::selectionRectForComplexText(const TextRun& run,

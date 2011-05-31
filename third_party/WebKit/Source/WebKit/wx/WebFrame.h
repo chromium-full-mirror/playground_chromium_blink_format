@@ -115,6 +115,7 @@ class WXDLLIMPEXP_WEBKIT wxWebFrame {
   bool GoForward();
   void Stop();
   void Reload();
+  void Print();
 
   bool CanGoBack();
   bool CanGoForward();

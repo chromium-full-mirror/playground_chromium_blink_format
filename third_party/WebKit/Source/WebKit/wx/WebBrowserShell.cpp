@@ -97,6 +97,7 @@ EVT_MENU(ID_EDIT, wxWebBrowserShell::OnEdit)
 EVT_MENU(ID_RUN_SCRIPT, wxWebBrowserShell::OnRunScript)
 EVT_MENU(ID_EDIT_COMMAND, wxWebBrowserShell::OnEditCommand)
 EVT_MENU(ID_GET_EDIT_COMMAND_STATE, wxWebBrowserShell::OnGetEditCommandState)
+EVT_MENU(wxID_PRINT, wxWebBrowserShell::OnPrint)
 END_EVENT_TABLE()
 
 wxWebBrowserShell::wxWebBrowserShell(const wxString& title)
@@ -107,6 +108,8 @@ wxWebBrowserShell::wxWebBrowserShell(const wxString& title)
   fileMenu->Append(ID_NEW_WINDOW, _T("New Window\tCTRL+N"));
   fileMenu->Append(ID_LOADFILE, _T("Open File...\tCTRL+O"));
   fileMenu->Append(ID_LOADURL, _("Open Location...\tCTRL+L"));
+  fileMenu->AppendSeparator();
+  fileMenu->Append(wxID_PRINT, _("Print..."));
   fileMenu->Append(wxID_EXIT, _T("E&xit\tAlt-X"), _T("Quit this program"));
 
   wxMenu* editMenu = new wxMenu;
@@ -386,4 +389,9 @@ void wxWebBrowserShell::OnGetEditCommandState(wxCommandEvent& myEvent) {
     }
     dialog->Destroy();
   }
+}
+
+void wxWebBrowserShell::OnPrint(wxCommandEvent& myEvent) {
+  if (webview && webview->GetMainFrame())
+    webview->GetMainFrame()->Print();
 }

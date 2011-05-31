@@ -70,6 +70,7 @@ class WXDLLIMPEXP_WEBKIT wxWebBrowserShell : public wxFrame {
   void OnReload(wxCommandEvent& event);
   void OnBrowse(wxCommandEvent& event);
   void OnEdit(wxCommandEvent& event);
+  void OnPrint(wxCommandEvent& myEvent);
 
   void OnMakeTextLarger(wxCommandEvent& event);
   void OnMakeTextSmaller(wxCommandEvent& event);
