@@ -75,7 +75,17 @@ class MediaControls : public HTMLDivElement {
 
  private:
   MediaControls();
+
+  virtual bool isMediaControls() const { return true; }
 };
+
+inline MediaControls* toMediaControls(Node* node) {
+  ASSERT(!node || node->isMediaControls());
+  return static_cast<MediaControls*>(node);
+}
+
+// This will catch anyone doing an unneccessary cast.
+void toMediaControls(const Node*);
 }
 
 #endif
