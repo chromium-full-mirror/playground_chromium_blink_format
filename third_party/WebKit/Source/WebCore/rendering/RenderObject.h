@@ -981,7 +981,7 @@ class RenderObject : public CachedResourceClient {
                           int adjbw2,
                           bool antialias = false);
 
-  void paintFocusRing(GraphicsContext*, int tx, int ty, RenderStyle*);
+  void paintFocusRing(GraphicsContext*, const IntPoint&, RenderStyle*);
   void paintOutline(GraphicsContext*, const IntRect&);
   void addPDFURLRect(GraphicsContext*, const IntRect&);
 

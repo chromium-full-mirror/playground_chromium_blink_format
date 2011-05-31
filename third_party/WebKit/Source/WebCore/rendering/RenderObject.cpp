@@ -1083,11 +1083,10 @@ void RenderObject::drawArcForBoxSide(GraphicsContext* graphicsContext,
 #endif
 
 void RenderObject::paintFocusRing(GraphicsContext* context,
-                                  int tx,
-                                  int ty,
+                                  const IntPoint& paintOffset,
                                   RenderStyle* style) {
   Vector<IntRect> focusRingRects;
-  addFocusRingRects(focusRingRects, IntPoint(tx, ty));
+  addFocusRingRects(focusRingRects, paintOffset);
   if (style->outlineStyleIsAuto())
     context->drawFocusRing(
         focusRingRects, style->outlineWidth(), style->outlineOffset(),
@@ -1127,7 +1126,7 @@ void RenderObject::paintOutline(GraphicsContext* graphicsContext,
     if (!theme()->supportsFocusRing(styleToUse)) {
       // Only paint the focus ring by hand if the theme isn't able to draw the
       // focus ring.
-      paintFocusRing(graphicsContext, paintRect.x(), paintRect.y(), styleToUse);
+      paintFocusRing(graphicsContext, paintRect.location(), styleToUse);
     }
   }
 

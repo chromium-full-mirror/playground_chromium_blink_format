@@ -1659,7 +1659,7 @@ void RenderInline::paintOutline(GraphicsContext* graphicsContext,
     if (!theme()->supportsFocusRing(styleToUse)) {
       // Only paint the focus ring by hand if the theme isn't able to draw the
       // focus ring.
-      paintFocusRing(graphicsContext, tx, ty, styleToUse);
+      paintFocusRing(graphicsContext, IntPoint(tx, ty), styleToUse);
     }
   }
 
