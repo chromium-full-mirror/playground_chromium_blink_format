@@ -75,7 +75,10 @@ CCLayerImpl::CCLayerImpl(LayerChromium* owner, int id)
       m_debugBorderWidth(0),
       m_layerRenderer(0) {}
 
-CCLayerImpl::~CCLayerImpl() {}
+CCLayerImpl::~CCLayerImpl() {
+  if (m_owner)
+    m_owner->setCCLayerImpl(0);
+}
 
 void CCLayerImpl::addChild(PassRefPtr<CCLayerImpl> child) {
   child->setParent(this);

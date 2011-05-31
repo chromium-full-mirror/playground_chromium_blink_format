@@ -268,6 +268,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   static const unsigned s_texCoordAttribLocation;
 
   friend class TreeSynchronizer;
+  friend class CCLayerImpl;
   // Constructs a CCLayerImpl of the correct runtime type for this LayerChromium
   // type.
   virtual PassRefPtr<CCLayerImpl> createCCLayerImpl();
