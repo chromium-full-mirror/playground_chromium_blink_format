@@ -54,6 +54,8 @@ class LayerTreeHostCA : public LayerTreeHost, WebCore::GraphicsLayerClient {
   // LayerTreeHostCA
   virtual void didPerformScheduledLayerFlush();
 
+  bool m_layerFlushSchedulingEnabled;
+
  private:
   // LayerTreeHost.
   virtual const LayerTreeContext& layerTreeContext();
