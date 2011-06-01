@@ -1170,10 +1170,8 @@ void RenderLayerBacking::paintIntoLayer(
   m_owningLayer->calculateRects(rootLayer, paintDirtyRect, layerBounds,
                                 damageRect, clipRectToApply, outlineRect);
 
-  int x = layerBounds.x();  // layerBounds is computed relative to rootLayer
-  int y = layerBounds.y();
-  int tx = x - m_owningLayer->renderBoxX();
-  int ty = y - m_owningLayer->renderBoxY();
+  int tx = layerBounds.x() - m_owningLayer->renderBoxX();
+  int ty = layerBounds.y() - m_owningLayer->renderBoxY();
 
   // If this layer's renderer is a child of the paintingRoot, we render
   // unconditionally, which
@@ -1204,7 +1202,8 @@ void RenderLayerBacking::paintIntoLayer(
     // z-index.  We paint after we painted the background/border, so that the
     // scrollbars will
     // sit above the background/border.
-    m_owningLayer->paintOverflowControls(context, x, y, damageRect);
+    m_owningLayer->paintOverflowControls(context, layerBounds.location(),
+                                         damageRect);
 
     // Restore the clip.
     restoreClip(context, paintDirtyRect, damageRect);

@@ -277,8 +277,7 @@ class RenderLayer : public ScrollableArea {
   IntSize offsetFromResizeCorner(const IntPoint& absolutePoint) const;
 
   void paintOverflowControls(GraphicsContext*,
-                             int tx,
-                             int ty,
+                             const IntPoint&,
                              const IntRect& damageRect,
                              bool paintingOverlayControls = false);
   void paintScrollCorner(GraphicsContext*,

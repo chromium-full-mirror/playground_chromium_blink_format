@@ -2649,7 +2649,8 @@ void RenderBlock::paint(PaintInfo& paintInfo, int tx, int ty) {
       (phase == PaintPhaseBlockBackground ||
        phase == PaintPhaseChildBlockBackground) &&
       paintInfo.shouldPaintWithinRoot(this))
-    layer()->paintOverflowControls(paintInfo.context, tx, ty, paintInfo.rect);
+    layer()->paintOverflowControls(paintInfo.context, IntPoint(tx, ty),
+                                   paintInfo.rect);
 }
 
 void RenderBlock::paintColumnRules(PaintInfo& paintInfo, int tx, int ty) {
