@@ -1500,6 +1500,7 @@ void Editor::setBaseWritingDirection(WritingDirection direction) {
     toHTMLElement(focusedNode)
         ->setAttribute(
             dirAttr, direction == LeftToRightWritingDirection ? "ltr" : "rtl");
+    focusedNode->dispatchInputEvent();
     frame()->document()->updateStyleIfNeeded();
     return;
   }

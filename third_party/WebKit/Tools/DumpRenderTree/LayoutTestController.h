@@ -503,6 +503,8 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
 
   void setMinimumTimerInterval(double);
 
+  void setTextDirection(JSStringRef);
+
  private:
   LayoutTestController(const std::string& testPathOrURL,
                        const std::string& expectedPixelHash);

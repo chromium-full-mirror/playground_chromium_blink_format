@@ -1604,3 +1604,7 @@ void LayoutTestController::setMinimumTimerInterval(
 
   viewPrivate->setMinimumTimerInterval(minimumTimerInterval);
 }
+
+void LayoutTestController::setTextDirection(JSStringRef direction) {
+  // FIXME: Implement.
+}

@@ -1026,3 +1026,7 @@ void LayoutTestController::setMinimumTimerInterval(
   DumpRenderTreeSupportGtk::setMinimumTimerInterval(webView,
                                                     minimumTimerInterval);
 }
+
+void LayoutTestController::setTextDirection(JSStringRef direction) {
+  // FIXME: Implement.
+}
