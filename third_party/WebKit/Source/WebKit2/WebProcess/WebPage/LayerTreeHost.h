@@ -41,6 +41,10 @@ class LayerTreeContext;
 class UpdateInfo;
 class WebPage;
 
+#if PLATFORM(WIN)
+struct WindowGeometry;
+#endif
+
 class LayerTreeHost : public RefCounted<LayerTreeHost> {
  public:
   static PassRefPtr<LayerTreeHost> create(WebPage*);
@@ -82,6 +86,10 @@ class LayerTreeHost : public RefCounted<LayerTreeHost> {
     return 0;
   }
   virtual void display(UpdateInfo&) { ASSERT_NOT_REACHED(); }
+
+#if PLATFORM(WIN)
+  virtual void scheduleChildWindowGeometryUpdate(const WindowGeometry&) = 0;
+#endif
 
  protected:
   explicit LayerTreeHost(WebPage*);

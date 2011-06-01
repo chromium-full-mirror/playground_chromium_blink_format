@@ -26,35 +26,34 @@
 #include "config.h"
 #include "LayerTreeContext.h"
 
-#include <WebCore/NotImplemented.h>
+#include "ArgumentCoders.h"
 
 namespace WebKit {
 
-LayerTreeContext::LayerTreeContext() {
-  notImplemented();
+LayerTreeContext::LayerTreeContext() : window(0) {}
+
+LayerTreeContext::~LayerTreeContext() {}
+
+void LayerTreeContext::encode(CoreIPC::ArgumentEncoder* encoder) const {
+  encoder->encodeUInt64(reinterpret_cast<uint64_t>(window));
 }
 
-LayerTreeContext::~LayerTreeContext() {
-  notImplemented();
-}
+bool LayerTreeContext::decode(CoreIPC::ArgumentDecoder* decoder,
+                              LayerTreeContext& context) {
+  uint64_t window;
+  if (!decoder->decode(window))
+    return false;
 
-void LayerTreeContext::encode(CoreIPC::ArgumentEncoder*) const {
-  notImplemented();
-}
-
-bool LayerTreeContext::decode(CoreIPC::ArgumentDecoder*, LayerTreeContext&) {
-  notImplemented();
+  context.window = reinterpret_cast<HWND>(window);
   return true;
 }
 
 bool LayerTreeContext::isEmpty() const {
-  notImplemented();
-  return true;
+  return !window;
 }
 
-bool operator==(const LayerTreeContext&, const LayerTreeContext&) {
-  notImplemented();
-  return true;
+bool operator==(const LayerTreeContext& a, const LayerTreeContext& b) {
+  return a.window == b.window;
 }
 
 }  // namespace WebKit

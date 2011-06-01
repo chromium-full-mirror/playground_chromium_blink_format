@@ -33,6 +33,8 @@ namespace WebKit {
 
 struct WindowGeometry;
 
+enum BringToTopOrNot { BringToTop, DoNotBringToTop };
+
 class CoalescedWindowGeometriesUpdater {
   WTF_MAKE_NONCOPYABLE(CoalescedWindowGeometriesUpdater);
 
@@ -41,7 +43,7 @@ class CoalescedWindowGeometriesUpdater {
   ~CoalescedWindowGeometriesUpdater();
 
   void addPendingUpdate(const WindowGeometry&);
-  void updateGeometries();
+  void updateGeometries(BringToTopOrNot);
 
  private:
   HashMap<HWND, WindowGeometry> m_geometries;
