@@ -285,8 +285,7 @@ class RenderLayer : public ScrollableArea {
                          const IntPoint&,
                          const IntRect& damageRect);
   void paintResizer(GraphicsContext*,
-                    int tx,
-                    int ty,
+                    const IntPoint&,
                     const IntRect& damageRect);
 
   void updateScrollInfoAfterLayout();

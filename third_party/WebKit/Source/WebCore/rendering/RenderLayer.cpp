@@ -2510,7 +2510,7 @@ void RenderLayer::paintOverflowControls(GraphicsContext* context,
   paintScrollCorner(context, IntPoint(offsetX, offsetY), damageRect);
 
   // Paint our resizer last, since it sits on top of the scroll corner.
-  paintResizer(context, offsetX, offsetY, damageRect);
+  paintResizer(context, IntPoint(offsetX, offsetY), damageRect);
 }
 
 void RenderLayer::paintScrollCorner(GraphicsContext* context,
@@ -2542,8 +2542,7 @@ void RenderLayer::paintScrollCorner(GraphicsContext* context,
 }
 
 void RenderLayer::paintResizer(GraphicsContext* context,
-                               int tx,
-                               int ty,
+                               const IntPoint& paintOffset,
                                const IntRect& damageRect) {
   if (renderer()->style()->resize() == RESIZE_NONE)
     return;
@@ -2551,9 +2550,8 @@ void RenderLayer::paintResizer(GraphicsContext* context,
   RenderBox* box = renderBox();
   ASSERT(box);
 
-  IntRect cornerRect = resizerCornerRect(this, box->borderBoxRect());
-  IntRect absRect = IntRect(cornerRect.x() + tx, cornerRect.y() + ty,
-                            cornerRect.width(), cornerRect.height());
+  IntRect absRect = resizerCornerRect(this, box->borderBoxRect());
+  absRect.move(paintOffset);
   if (!absRect.intersects(damageRect))
     return;
 
@@ -2563,7 +2561,8 @@ void RenderLayer::paintResizer(GraphicsContext* context,
   }
 
   if (m_resizer) {
-    m_resizer->paintIntoRect(context, tx, ty, absRect);
+    m_resizer->paintIntoRect(context, paintOffset.x(), paintOffset.y(),
+                             absRect);
     return;
   }
 
