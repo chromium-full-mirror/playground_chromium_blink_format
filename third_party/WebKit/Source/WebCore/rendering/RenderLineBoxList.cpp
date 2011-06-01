@@ -142,8 +142,7 @@ bool RenderLineBoxList::rangeIntersectsRect(RenderBoxModelObject* renderer,
                                             int logicalTop,
                                             int logicalBottom,
                                             const IntRect& rect,
-                                            int tx,
-                                            int ty) const {
+                                            const IntPoint& offset) const {
   RenderBox* block;
   if (renderer->isBox())
     block = toRenderBox(renderer);
@@ -155,12 +154,12 @@ bool RenderLineBoxList::rangeIntersectsRect(RenderBoxModelObject* renderer,
   physicalStart = min(physicalStart, physicalEnd);
 
   if (renderer->style()->isHorizontalWritingMode()) {
-    physicalStart += ty;
+    physicalStart += offset.y();
     if (physicalStart >= rect.maxY() ||
         physicalStart + physicalExtent <= rect.y())
       return false;
   } else {
-    physicalStart += tx;
+    physicalStart += offset.x();
     if (physicalStart >= rect.maxX() ||
         physicalStart + physicalExtent <= rect.x())
       return false;
@@ -171,8 +170,7 @@ bool RenderLineBoxList::rangeIntersectsRect(RenderBoxModelObject* renderer,
 
 bool RenderLineBoxList::anyLineIntersectsRect(RenderBoxModelObject* renderer,
                                               const IntRect& rect,
-                                              int tx,
-                                              int ty,
+                                              const IntPoint& offset,
                                               bool usePrintRect,
                                               int outlineSize) const {
   // We can check the first box and last box and avoid painting/hit testing if
@@ -195,14 +193,13 @@ bool RenderLineBoxList::anyLineIntersectsRect(RenderBoxModelObject* renderer,
   int logicalTop = firstLineTop - outlineSize;
   int logicalBottom = outlineSize + lastLineBottom;
 
-  return rangeIntersectsRect(renderer, logicalTop, logicalBottom, rect, tx, ty);
+  return rangeIntersectsRect(renderer, logicalTop, logicalBottom, rect, offset);
 }
 
 bool RenderLineBoxList::lineIntersectsDirtyRect(RenderBoxModelObject* renderer,
                                                 InlineFlowBox* box,
                                                 const PaintInfo& paintInfo,
-                                                int tx,
-                                                int ty) const {
+                                                const IntPoint& offset) const {
   RootInlineBox* root = box->root();
   int logicalTop = min(box->logicalTopVisualOverflow(root->lineTop()),
                        root->selectionTop()) -
@@ -211,7 +208,7 @@ bool RenderLineBoxList::lineIntersectsDirtyRect(RenderBoxModelObject* renderer,
                       renderer->maximalOutlineSize(paintInfo.phase);
 
   return rangeIntersectsRect(renderer, logicalTop, logicalBottom,
-                             paintInfo.rect, tx, ty);
+                             paintInfo.rect, offset);
 }
 
 void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
@@ -246,8 +243,8 @@ void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
   RenderView* v = renderer->view();
   bool usePrintRect = !v->printRect().isEmpty();
   int outlineSize = renderer->maximalOutlineSize(paintInfo.phase);
-  if (!anyLineIntersectsRect(renderer, paintInfo.rect, tx, ty, usePrintRect,
-                             outlineSize))
+  if (!anyLineIntersectsRect(renderer, paintInfo.rect, IntPoint(tx, ty),
+                             usePrintRect, outlineSize))
     return;
 
   PaintInfo info(paintInfo);
@@ -292,7 +289,7 @@ void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
       }
     }
 
-    if (lineIntersectsDirtyRect(renderer, curr, info, tx, ty)) {
+    if (lineIntersectsDirtyRect(renderer, curr, info, IntPoint(tx, ty))) {
       RootInlineBox* root = curr->root();
       curr->paint(info, IntPoint(tx, ty), root->lineTop(), root->lineBottom());
     }
@@ -338,7 +335,7 @@ bool RenderLineBoxList::hitTest(RenderBoxModelObject* renderer,
                     pointInContainer.y(),
                     result.rightPadding() + result.leftPadding() + 1, 1);
 
-  if (!anyLineIntersectsRect(renderer, rect, tx, ty))
+  if (!anyLineIntersectsRect(renderer, rect, IntPoint(tx, ty)))
     return false;
 
   // See if our root lines contain the point.  If so, then we hit test
@@ -349,8 +346,8 @@ bool RenderLineBoxList::hitTest(RenderBoxModelObject* renderer,
     RootInlineBox* root = curr->root();
     if (rangeIntersectsRect(
             renderer, curr->logicalTopVisualOverflow(root->lineTop()),
-            curr->logicalBottomVisualOverflow(root->lineBottom()), rect, tx,
-            ty)) {
+            curr->logicalBottomVisualOverflow(root->lineBottom()), rect,
+            IntPoint(tx, ty))) {
       bool inside = curr->nodeAtPoint(request, result, pointInContainer, tx, ty,
                                       root->lineTop(), root->lineBottom());
       if (inside) {

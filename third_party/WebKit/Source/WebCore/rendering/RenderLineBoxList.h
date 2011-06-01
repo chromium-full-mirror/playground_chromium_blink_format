@@ -70,21 +70,18 @@ class RenderLineBoxList {
  private:
   bool anyLineIntersectsRect(RenderBoxModelObject*,
                              const IntRect&,
-                             int tx,
-                             int ty,
+                             const IntPoint&,
                              bool usePrintRect = false,
                              int outlineSize = 0) const;
   bool lineIntersectsDirtyRect(RenderBoxModelObject*,
                                InlineFlowBox*,
                                const PaintInfo&,
-                               int tx,
-                               int ty) const;
+                               const IntPoint&) const;
   bool rangeIntersectsRect(RenderBoxModelObject*,
                            int logicalTop,
                            int logicalBottom,
                            const IntRect&,
-                           int tx,
-                           int ty) const;
+                           const IntPoint&) const;
 
   // For block flows, each box represents the root inline box for a line in the
   // paragraph.
