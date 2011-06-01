@@ -52,10 +52,8 @@ TouchEvent::TouchEvent(TouchList* touches,
                         true,
                         view,
                         0,
-                        screenX,
-                        screenY,
-                        pageX,
-                        pageY,
+                        IntPoint(screenX, screenY),
+                        IntPoint(pageX, pageY),
                         ctrlKey,
                         altKey,
                         shiftKey,
@@ -87,13 +85,12 @@ void TouchEvent::initTouchEvent(TouchList* touches,
   m_touches = touches;
   m_targetTouches = targetTouches;
   m_changedTouches = changedTouches;
-  m_screenX = screenX;
-  m_screenY = screenY;
+  m_screenLocation = IntPoint(screenX, screenY);
   m_ctrlKey = ctrlKey;
   m_altKey = altKey;
   m_shiftKey = shiftKey;
   m_metaKey = metaKey;
-  initCoordinates(clientX, clientY);
+  initCoordinates(IntPoint(clientX, clientY));
 }
 
 }  // namespace WebCore

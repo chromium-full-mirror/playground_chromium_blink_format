@@ -71,10 +71,8 @@ MouseEvent::MouseEvent(const AtomicString& eventType,
                         cancelable,
                         view,
                         detail,
-                        screenX,
-                        screenY,
-                        pageX,
-                        pageY,
+                        IntPoint(screenX, screenY),
+                        IntPoint(pageX, pageY),
                         ctrlKey,
                         altKey,
                         shiftKey,
@@ -107,8 +105,7 @@ void MouseEvent::initMouseEvent(const AtomicString& type,
 
   initUIEvent(type, canBubble, cancelable, view, detail);
 
-  m_screenX = screenX;
-  m_screenY = screenY;
+  m_screenLocation = IntPoint(screenX, screenY);
   m_ctrlKey = ctrlKey;
   m_altKey = altKey;
   m_shiftKey = shiftKey;
@@ -117,7 +114,7 @@ void MouseEvent::initMouseEvent(const AtomicString& type,
   m_buttonDown = button != (unsigned short)-1;
   m_relatedTarget = relatedTarget;
 
-  initCoordinates(clientX, clientY);
+  initCoordinates(IntPoint(clientX, clientY));
 
   // FIXME: m_isSimulated is not set to false here.
   // FIXME: m_clipboard is not set to 0 here.
@@ -202,9 +199,8 @@ SimulatedMouseEvent::SimulatedMouseEvent(const AtomicString& eventType,
 
   if (this->underlyingEvent() && this->underlyingEvent()->isMouseEvent()) {
     MouseEvent* mouseEvent = static_cast<MouseEvent*>(this->underlyingEvent());
-    m_screenX = mouseEvent->screenX();
-    m_screenY = mouseEvent->screenY();
-    initCoordinates(mouseEvent->clientX(), mouseEvent->clientY());
+    m_screenLocation = mouseEvent->screenLocation();
+    initCoordinates(mouseEvent->clientLocation());
   }
 }
 
