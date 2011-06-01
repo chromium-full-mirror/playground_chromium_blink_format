@@ -53,7 +53,8 @@ namespace {
 void fireStorageInfoErrorCallback(
     PassRefPtr<StorageInfoErrorCallback> errorCallback,
     ExceptionCode ec) {
-  ASSERT(errorCallback);
+  if (!errorCallback)
+    return;
   ExceptionCodeDescription description;
   getExceptionCodeDescription(ec, description);
   errorCallback->handleEvent(DOMCoreException::create(description).get());
@@ -78,7 +79,7 @@ void StorageInfo::queryUsageAndQuota(
     webFrame->client()->queryStorageUsageAndQuota(
         webFrame, static_cast<WebStorageQuotaType>(storageType),
         new WebStorageQuotaCallbacksImpl(successCallback, errorCallback));
-  } else if (errorCallback) {
+  } else {
     // FIXME: calling this on worker is not yet supported.
     fireStorageInfoErrorCallback(errorCallback, NOT_SUPPORTED_ERR);
   }
@@ -104,7 +105,7 @@ void StorageInfo::requestQuota(
         webFrame, static_cast<WebStorageQuotaType>(storageType),
         newQuotaInBytes,
         new WebStorageQuotaCallbacksImpl(successCallback, errorCallback));
-  } else if (errorCallback) {
+  } else {
     // FIXME: calling this on worker is not yet supported.
     fireStorageInfoErrorCallback(errorCallback, NOT_SUPPORTED_ERR);
   }
