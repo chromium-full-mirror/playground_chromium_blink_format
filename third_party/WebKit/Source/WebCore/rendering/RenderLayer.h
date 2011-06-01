@@ -282,8 +282,7 @@ class RenderLayer : public ScrollableArea {
                              const IntRect& damageRect,
                              bool paintingOverlayControls = false);
   void paintScrollCorner(GraphicsContext*,
-                         int tx,
-                         int ty,
+                         const IntPoint&,
                          const IntRect& damageRect);
   void paintResizer(GraphicsContext*,
                     int tx,
