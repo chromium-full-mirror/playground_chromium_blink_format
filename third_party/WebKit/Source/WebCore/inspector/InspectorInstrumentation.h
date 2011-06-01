@@ -258,7 +258,8 @@ class InspectorInstrumentation {
                                      WorkerContextProxy*);
   static void didStartWorkerContext(ScriptExecutionContext*,
                                     WorkerContextProxy*,
-                                    bool paused);
+                                    bool paused,
+                                    const KURL&);
   static void didCreateWorker(ScriptExecutionContext*,
                               intptr_t id,
                               const String& url,
@@ -510,7 +511,8 @@ class InspectorInstrumentation {
 
 #if ENABLE(WORKERS)
   static void didStartWorkerContextImpl(InstrumentingAgents*,
-                                        WorkerContextProxy*);
+                                        WorkerContextProxy*,
+                                        const KURL&);
   static void didCreateWorkerImpl(InstrumentingAgents*,
                                   intptr_t id,
                                   const String& url,
@@ -1230,14 +1232,15 @@ inline bool InspectorInstrumentation::willStartWorkerContext(
 inline void InspectorInstrumentation::didStartWorkerContext(
     ScriptExecutionContext* context,
     WorkerContextProxy* proxy,
-    bool paused) {
+    bool paused,
+    const KURL& url) {
 #if ENABLE(INSPECTOR)
   if (!paused)
     return;
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
-    didStartWorkerContextImpl(instrumentingAgents, proxy);
+    didStartWorkerContextImpl(instrumentingAgents, proxy, url);
 #endif
 }
 

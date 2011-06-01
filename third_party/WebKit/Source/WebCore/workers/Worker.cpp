@@ -142,7 +142,8 @@ void Worker::notifyFinished() {
         scriptExecutionContext()->userAgent(m_scriptLoader->url()),
         m_scriptLoader->script());
     InspectorInstrumentation::didStartWorkerContext(
-        scriptExecutionContext(), m_contextProxy, shouldStartPaused);
+        scriptExecutionContext(), m_contextProxy, shouldStartPaused,
+        m_scriptLoader->url());
     InspectorInstrumentation::scriptImported(scriptExecutionContext(),
                                              m_scriptLoader->identifier(),
                                              m_scriptLoader->script());

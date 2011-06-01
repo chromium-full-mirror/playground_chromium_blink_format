@@ -930,10 +930,11 @@ void InspectorInstrumentation::didUseDOMStorageImpl(
 #if ENABLE(WORKERS)
 void InspectorInstrumentation::didStartWorkerContextImpl(
     InstrumentingAgents* instrumentingAgents,
-    WorkerContextProxy* workerContextProxy) {
+    WorkerContextProxy* workerContextProxy,
+    const KURL& url) {
   if (InspectorWorkerAgent* workerAgent =
           instrumentingAgents->inspectorWorkerAgent())
-    workerAgent->didStartWorkerContext(workerContextProxy);
+    workerAgent->didStartWorkerContext(workerContextProxy, url);
 }
 
 void InspectorInstrumentation::didCreateWorkerImpl(
