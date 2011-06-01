@@ -253,6 +253,8 @@ EventSender::EventSender(TestShell* shell) : m_shell(shell) {
   bindMethod("contextClick", &EventSender::contextClick);
   bindMethod("continuousMouseScrollBy", &EventSender::continuousMouseScrollBy);
   bindMethod("dispatchMessage", &EventSender::dispatchMessage);
+  bindMethod("dumpFilenameBeingDragged",
+             &EventSender::dumpFilenameBeingDragged);
   bindMethod("enableDOMUIEventLogging", &EventSender::enableDOMUIEventLogging);
   bindMethod("fireKeyboardEventsToElement",
              &EventSender::fireKeyboardEventsToElement);
@@ -337,6 +339,12 @@ void EventSender::doDragDrop(const WebDragData& dragData,
 
   // Finish processing events.
   replaySavedEvents();
+}
+
+void EventSender::dumpFilenameBeingDragged(const CppArgumentList&,
+                                           CppVariant*) {
+  printf("Filename being dragged: %s\n",
+         currentDragData.fileContentFilename().utf8().data());
 }
 
 WebMouseEvent::Button EventSender::getButtonTypeFromButtonNumber(
