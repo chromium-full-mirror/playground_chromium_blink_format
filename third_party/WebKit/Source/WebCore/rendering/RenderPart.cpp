@@ -109,33 +109,23 @@ RenderSVGRoot* RenderPart::embeddedSVGContentRenderer() const {
 }
 
 int RenderPart::computeEmbeddedDocumentReplacedWidth(
-    bool includeMaxWidth,
-    RenderStyle* contentRenderStyle) const {
-  int logicalWidth =
-      computeReplacedLogicalWidthUsing(contentRenderStyle->logicalWidth());
-  int minLogicalWidth =
-      computeReplacedLogicalWidthUsing(contentRenderStyle->logicalMinWidth());
-  int maxLogicalWidth =
-      !includeMaxWidth || contentRenderStyle->logicalMaxWidth().isUndefined()
-          ? logicalWidth
-          : computeReplacedLogicalWidthUsing(
-                contentRenderStyle->logicalMaxWidth());
-  int width = max(minLogicalWidth, min(logicalWidth, maxLogicalWidth));
-  return width;
+    RenderSVGRoot* contentRenderer,
+    bool includeMaxWidth) const {
+  ASSERT(contentRenderer);
+  ASSERT(contentRenderer->style());
+  return computeReplacedLogicalWidthRespectingMinMaxWidth(
+      computeReplacedLogicalWidthUsing(
+          contentRenderer->style()->logicalWidth()),
+      includeMaxWidth);
 }
 
 int RenderPart::computeEmbeddedDocumentReplacedHeight(
-    RenderStyle* contentRenderStyle) const {
-  int logicalHeight =
-      computeReplacedLogicalHeightUsing(contentRenderStyle->logicalHeight());
-  int minLogicalHeight =
-      computeReplacedLogicalHeightUsing(contentRenderStyle->logicalMinHeight());
-  int maxLogicalHeight = contentRenderStyle->logicalMaxHeight().isUndefined()
-                             ? logicalHeight
-                             : computeReplacedLogicalHeightUsing(
-                                   contentRenderStyle->logicalMaxHeight());
-  int height = max(minLogicalHeight, min(logicalHeight, maxLogicalHeight));
-  return height;
+    RenderSVGRoot* contentRenderer) const {
+  ASSERT(contentRenderer);
+  ASSERT(contentRenderer->style());
+  return computeReplacedLogicalHeightRespectingMinMaxHeight(
+      computeReplacedLogicalHeightUsing(
+          contentRenderer->style()->logicalHeight()));
 }
 
 int RenderPart::computeReplacedLogicalWidth(bool includeMaxWidth) const {
@@ -161,8 +151,8 @@ int RenderPart::computeReplacedLogicalWidth(bool includeMaxWidth) const {
     // element also has an intrinsic width, then that intrinsic width is the
     // used value of 'width'.
     if (heightIsAuto && hasIntrinsicWidth)
-      return computeEmbeddedDocumentReplacedWidth(includeMaxWidth,
-                                                  contentRenderStyle);
+      return computeEmbeddedDocumentReplacedWidth(contentRenderer,
+                                                  includeMaxWidth);
 
     bool hasIntrinsicHeight = contentRenderStyle->height().isFixed();
     if (!intrinsicRatio.isEmpty()) {
@@ -205,8 +195,8 @@ int RenderPart::computeReplacedLogicalWidth(bool includeMaxWidth) const {
     // an intrinsic width, then that intrinsic width is the used value of
     // 'width'.
     if (hasIntrinsicWidth)
-      return computeEmbeddedDocumentReplacedWidth(includeMaxWidth,
-                                                  contentRenderStyle);
+      return computeEmbeddedDocumentReplacedWidth(contentRenderer,
+                                                  includeMaxWidth);
   }
 
   // Otherwise, if 'width' has a computed value of 'auto', but none of the
@@ -241,7 +231,7 @@ int RenderPart::computeReplacedLogicalHeight() const {
     // element also has an intrinsic height, then that intrinsic height is the
     // used value of 'height'.
     if (widthIsAuto && hasIntrinsicHeight)
-      return computeEmbeddedDocumentReplacedHeight(contentRenderStyle);
+      return computeEmbeddedDocumentReplacedHeight(contentRenderer);
 
     // Otherwise, if 'height' has a computed value of 'auto', and the element
     // has an intrinsic ratio then the used value of 'height' is:
@@ -258,7 +248,7 @@ int RenderPart::computeReplacedLogicalHeight() const {
     // has an intrinsic height, then that intrinsic height is the used value of
     // 'height'.
     if (hasIntrinsicHeight)
-      return computeEmbeddedDocumentReplacedHeight(contentRenderStyle);
+      return computeEmbeddedDocumentReplacedHeight(contentRenderer);
   }
 
   // Otherwise, if 'height' has a computed value of 'auto', but none of the
