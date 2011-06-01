@@ -1411,13 +1411,13 @@ String Document::webkitVisibilityState() const {
   return pageVisibilityStateString(visibilityState());
 }
 
-bool Document::webkitIsVisible() const {
-  return visibilityState() == PageVisibilityStateVisible;
+bool Document::webkitHidden() const {
+  return visibilityState() != PageVisibilityStateVisible;
 }
 
 void Document::dispatchVisibilityStateChangeEvent() {
-  dispatchEvent(Event::create(eventNames().webkitvisibilitystatechangeEvent,
-                              false, false));
+  dispatchEvent(
+      Event::create(eventNames().webkitvisibilitychangeEvent, false, false));
 }
 #endif
 
