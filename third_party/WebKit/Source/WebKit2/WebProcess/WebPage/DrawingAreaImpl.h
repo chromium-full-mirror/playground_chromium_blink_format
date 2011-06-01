@@ -65,6 +65,10 @@ class DrawingAreaImpl : public DrawingArea {
                                  CoreIPC::MessageID,
                                  CoreIPC::ArgumentDecoder*);
 
+#if PLATFORM(WIN)
+  virtual void scheduleChildWindowGeometryUpdate(const WindowGeometry&);
+#endif
+
   // CoreIPC message handlers.
   virtual void updateBackingStoreState(uint64_t backingStoreStateID,
                                        bool respondImmediately,

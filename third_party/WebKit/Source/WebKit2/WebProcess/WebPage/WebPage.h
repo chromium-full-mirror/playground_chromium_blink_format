@@ -112,10 +112,6 @@ struct PrintInfo;
 struct WebPageCreationParameters;
 struct WebPreferencesStore;
 
-#if PLATFORM(WIN)
-struct WindowGeometry;
-#endif
-
 #if ENABLE(GESTURE_EVENTS)
 class WebGestureEvent;
 #endif
@@ -300,7 +296,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   }
 #elif PLATFORM(WIN)
   HWND nativeWindow() const { return m_nativeWindow; }
-  void scheduleChildWindowGeometryUpdate(const WindowGeometry&);
 #endif
 
   bool windowIsFocused() const;
