@@ -252,6 +252,7 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   }
   bool deferMainResourceDataLoad() const { return m_deferMainResourceDataLoad; }
 
+#if PLATFORM(MAC)
   void didTellClientAboutLoad(const String& url) {
     if (!url.isEmpty())
       m_resourcesClientKnowsAbout.add(url);
@@ -259,6 +260,8 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   bool haveToldClientAboutLoad(const String& url) {
     return m_resourcesClientKnowsAbout.contains(url);
   }
+#endif
+
   void recordMemoryCacheLoadForFutureClientNotification(const String& url);
   void takeMemoryCacheLoadsForClientNotification(Vector<String>& loads);
 
@@ -360,7 +363,9 @@ class DocumentLoader : public RefCounted<DocumentLoader> {
   RefPtr<SharedBuffer> m_parsedArchiveData;
 #endif
 
+#if PLATFORM(MAC)
   HashSet<String> m_resourcesClientKnowsAbout;
+#endif
   Vector<String> m_resourcesLoadedFromMemoryCacheForClientNotification;
 
   String m_clientRedirectSourceForHistory;
