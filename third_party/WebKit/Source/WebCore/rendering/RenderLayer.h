@@ -383,8 +383,9 @@ class RenderLayer : public ScrollableArea {
 #endif
 
   void convertToLayerCoords(const RenderLayer* ancestorLayer,
-                            int& x,
-                            int& y) const;
+                            IntPoint& location) const;
+  void convertToLayerCoords(const RenderLayer* ancestorLayer,
+                            IntRect& rect) const;
 
   bool hasAutoZIndex() const { return renderer()->style()->hasAutoZIndex(); }
   int zIndex() const { return renderer()->style()->zIndex(); }
