@@ -69,9 +69,13 @@ PassRefPtr<CCLayerImpl> TreeSynchronizer::synchronizeTreeRecursive(
 
   if (LayerChromium* maskLayer = layer->maskLayer())
     ccLayerImpl->setMaskLayer(synchronizeTreeRecursive(maskLayer, map));
+  else
+    ccLayerImpl->setMaskLayer(0);
 
   if (LayerChromium* replicaLayer = layer->replicaLayer())
     ccLayerImpl->setReplicaLayer(synchronizeTreeRecursive(replicaLayer, map));
+  else
+    ccLayerImpl->setReplicaLayer(0);
 
   layer->setCCLayerImpl(ccLayerImpl.get());
 
