@@ -94,6 +94,10 @@ enum ExceptionType {
   ,
   IDBDatabaseExceptionType
 #endif
+#if ENABLE(BLOB) || ENABLE(FILE_SYSTEM)
+  ,
+  OperationNotAllowedExceptionType
+#endif
 };
 
 struct ExceptionCodeDescription {
