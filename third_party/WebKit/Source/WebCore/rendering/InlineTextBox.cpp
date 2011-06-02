@@ -643,8 +643,7 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
 #if PLATFORM(MAC)
     // Custom highlighters go behind everything else.
     if (styleToUse->highlight() != nullAtom && !context->paintingDisabled())
-      paintCustomHighlight(adjustedPaintOffset.x(), adjustedPaintOffset.y(),
-                           styleToUse->highlight());
+      paintCustomHighlight(adjustedPaintOffset, styleToUse->highlight());
 #endif
 
     if (containsComposition && !useCustomUnderlines)
@@ -1030,8 +1029,7 @@ void InlineTextBox::paintCompositionBackground(GraphicsContext* context,
 
 #if PLATFORM(MAC)
 
-void InlineTextBox::paintCustomHighlight(int tx,
-                                         int ty,
+void InlineTextBox::paintCustomHighlight(const IntPoint& paintOffset,
                                          const AtomicString& type) {
   Frame* frame = renderer()->frame();
   if (!frame)
@@ -1041,9 +1039,10 @@ void InlineTextBox::paintCustomHighlight(int tx,
     return;
 
   RootInlineBox* r = root();
-  FloatRect rootRect(tx + r->x(), ty + selectionTop(), r->logicalWidth(),
-                     selectionHeight());
-  FloatRect textRect(tx + x(), rootRect.y(), logicalWidth(), rootRect.height());
+  FloatRect rootRect(paintOffset.x() + r->x(), paintOffset.y() + selectionTop(),
+                     r->logicalWidth(), selectionHeight());
+  FloatRect textRect(paintOffset.x() + x(), rootRect.y(), logicalWidth(),
+                     rootRect.height());
 
   page->chrome()->client()->paintCustomHighlight(
       renderer()->node(), type, textRect, rootRect, true, false);

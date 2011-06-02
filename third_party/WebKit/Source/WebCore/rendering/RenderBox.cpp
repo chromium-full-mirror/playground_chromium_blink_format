@@ -1155,8 +1155,7 @@ bool RenderBox::repaintLayerRectsForImage(WrappedImagePtr image,
 
 #if PLATFORM(MAC)
 
-void RenderBox::paintCustomHighlight(int tx,
-                                     int ty,
+void RenderBox::paintCustomHighlight(const IntPoint& paintOffset,
                                      const AtomicString& type,
                                      bool behindText) {
   Frame* frame = this->frame();
@@ -1169,13 +1168,16 @@ void RenderBox::paintCustomHighlight(int tx,
   InlineBox* boxWrap = inlineBoxWrapper();
   RootInlineBox* r = boxWrap ? boxWrap->root() : 0;
   if (r) {
-    FloatRect rootRect(tx + r->x(), ty + r->selectionTop(), r->logicalWidth(),
+    FloatRect rootRect(paintOffset.x() + r->x(),
+                       paintOffset.y() + r->selectionTop(), r->logicalWidth(),
                        r->selectionHeight());
-    FloatRect imageRect(tx + x(), rootRect.y(), width(), rootRect.height());
+    FloatRect imageRect(paintOffset.x() + x(), rootRect.y(), width(),
+                        rootRect.height());
     page->chrome()->client()->paintCustomHighlight(node(), type, imageRect,
                                                    rootRect, behindText, false);
   } else {
-    FloatRect imageRect(tx + x(), ty + y(), width(), height());
+    FloatRect imageRect(paintOffset.x() + x(), paintOffset.y() + y(), width(),
+                        height());
     page->chrome()->client()->paintCustomHighlight(
         node(), type, imageRect, imageRect, behindText, false);
   }
