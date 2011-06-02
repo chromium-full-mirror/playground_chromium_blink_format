@@ -60,6 +60,9 @@ class HTMLStyleElement : public HTMLElement, private StyleElement {
 
   virtual bool isLoading() const { return StyleElement::isLoading(); }
   virtual bool sheetLoaded() { return StyleElement::sheetLoaded(document()); }
+  virtual void startLoadingDynamicSheet() {
+    StyleElement::startLoadingDynamicSheet(document());
+  }
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 

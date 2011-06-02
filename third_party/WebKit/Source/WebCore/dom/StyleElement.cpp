@@ -176,4 +176,9 @@ bool StyleElement::sheetLoaded(Document* document) {
   document->removePendingSheet();
   return true;
 }
+
+void StyleElement::startLoadingDynamicSheet(Document* document) {
+  ASSERT(document);
+  document->addPendingSheet();
+}
 }

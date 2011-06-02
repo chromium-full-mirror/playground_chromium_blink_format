@@ -100,6 +100,7 @@ class CSSStyleSheet : public StyleSheet {
   virtual bool isLoading();
 
   virtual void checkLoaded();
+  void startLoadingDynamicSheet();
 
   Document* document();
 
