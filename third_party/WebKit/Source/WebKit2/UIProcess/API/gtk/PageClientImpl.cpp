@@ -37,6 +37,7 @@
 #include "WebEventFactory.h"
 #include "WebKitWebViewBasePrivate.h"
 #include "WebPageProxy.h"
+#include "WebPopupMenuProxyGtk.h"
 #include <WebCore/GtkUtilities.h>
 #include <wtf/text/WTFString.h>
 
@@ -185,9 +186,8 @@ void PageClientImpl::didNotHandleWheelEvent(const NativeWebWheelEvent&) {
 }
 
 PassRefPtr<WebPopupMenuProxy> PageClientImpl::createPopupMenuProxy(
-    WebPageProxy*) {
-  notImplemented();
-  return 0;
+    WebPageProxy* page) {
+  return WebPopupMenuProxyGtk::create(m_viewWidget, page);
 }
 
 PassRefPtr<WebContextMenuProxy> PageClientImpl::createContextMenuProxy(
