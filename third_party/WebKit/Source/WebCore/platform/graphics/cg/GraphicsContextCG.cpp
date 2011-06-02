@@ -831,7 +831,9 @@ void GraphicsContext::fillRoundedRect(const IntRect& rect,
   bool equalHeights = (topLeft.height() == bottomLeft.height() &&
                        bottomLeft.height() == topRight.height() &&
                        topRight.height() == bottomRight.height());
-  if (equalWidths && equalHeights && topLeft.width() * 2 == rect.width() &&
+  bool hasCustomFill = m_state.fillGradient || m_state.fillPattern;
+  if (!hasCustomFill && equalWidths && equalHeights &&
+      topLeft.width() * 2 == rect.width() &&
       topLeft.height() * 2 == rect.height())
     CGContextFillEllipseInRect(context, rect);
   else {
