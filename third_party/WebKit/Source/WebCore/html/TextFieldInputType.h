@@ -49,9 +49,6 @@ class TextFieldInputType : public InputType {
   virtual HTMLElement* innerSpinButtonElement() const {
     return m_innerSpinButton;
   }
-  virtual HTMLElement* outerSpinButtonElement() const {
-    return m_outerSpinButton;
-  }
 #if ENABLE(INPUT_SPEECH)
   virtual HTMLElement* speechButtonElement() const { return m_speechButton; }
 #endif
@@ -79,7 +76,6 @@ class TextFieldInputType : public InputType {
 
   HTMLElement* m_innerText;
   HTMLElement* m_innerSpinButton;
-  HTMLElement* m_outerSpinButton;
 #if ENABLE(INPUT_SPEECH)
   HTMLElement* m_speechButton;
 #endif

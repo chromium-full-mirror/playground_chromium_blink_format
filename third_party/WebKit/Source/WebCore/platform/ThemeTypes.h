@@ -82,7 +82,6 @@ enum ControlPart {
   MenulistTextPart,
   MenulistTextFieldPart,
   MeterPart,
-  OuterSpinButtonPart,
   ProgressBarPart,
   ProgressBarValuePart,
   SliderHorizontalPart,

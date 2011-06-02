@@ -600,7 +600,6 @@ class RenderBox : public RenderBoxModelObject {
                        CompositeOperator = CompositeSourceOver,
                        RenderObject* backgroundObject = 0);
 
-  void paintBoxDecorationsWithSize(PaintInfo&, IntRect);
   void paintMaskImages(const PaintInfo&, const IntRect&);
 
 #if PLATFORM(MAC)

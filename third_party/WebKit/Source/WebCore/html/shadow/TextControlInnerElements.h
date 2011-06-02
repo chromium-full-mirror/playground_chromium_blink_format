@@ -96,12 +96,11 @@ class SpinButtonElement : public HTMLDivElement {
     Up,
   };
 
-  static PassRefPtr<SpinButtonElement> createInner(Document*);
-  static PassRefPtr<SpinButtonElement> createOuter(Document*);
+  static PassRefPtr<SpinButtonElement> create(Document*);
   UpDownState upDownState() const { return m_upDownState; }
 
  private:
-  SpinButtonElement(Document*, bool isInner);
+  SpinButtonElement(Document*);
 
   virtual const AtomicString& shadowPseudoId() const;
   virtual void detach();
@@ -119,7 +118,6 @@ class SpinButtonElement : public HTMLDivElement {
   virtual void setHovered(bool = true);
   virtual bool isMouseFocusable() const { return false; }
 
-  bool m_isInner;
   bool m_capturing;
   UpDownState m_upDownState;
   UpDownState m_pressStartingState;

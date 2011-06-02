@@ -293,14 +293,6 @@ class RenderTheme : public RefCounted<RenderTheme> {
                                     const IntRect&) {
     return true;
   }
-  virtual void adjustOuterSpinButtonStyle(CSSStyleSelector*,
-                                          RenderStyle*,
-                                          Element*) const;
-  virtual bool paintOuterSpinButton(RenderObject*,
-                                    const PaintInfo&,
-                                    const IntRect&) {
-    return true;
-  }
 #endif
 
   virtual void adjustTextFieldStyle(CSSStyleSelector*,
