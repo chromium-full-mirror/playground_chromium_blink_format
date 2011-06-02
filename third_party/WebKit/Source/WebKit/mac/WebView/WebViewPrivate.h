@@ -885,5 +885,16 @@ _removeOriginAccessWhitelistEntryWithSourceOrigin:(NSString*)sourceOrigin
                  fromDataSource:(WebDataSource*)dataSource;
 @end
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// This is a C function to avoid calling +[WebView initialize].
+void WebInstallMemoryPressureHandler(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #undef WebNSInteger
 #undef WebNSUInteger
