@@ -32,8 +32,10 @@ using namespace JSC;
 
 namespace WebCore {
 
-void JSDOMWrapper::virtualFunctionToPreventWeakVtable() {
-  ASSERT_NOT_REACHED();
-}
+#ifndef NDEBUG
+
+JSDOMWrapper::~JSDOMWrapper() {}
+
+#endif
 
 }  // namespace WebCore
