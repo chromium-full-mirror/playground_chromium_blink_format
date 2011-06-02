@@ -39,8 +39,7 @@ class EllipsisBox : public InlineBox {
               bool isVertical,
               InlineBox* markupBox)
       : InlineBox(obj,
-                  0,
-                  y,
+                  FloatPoint(0, y),
                   width,
                   firstLine,
                   true,

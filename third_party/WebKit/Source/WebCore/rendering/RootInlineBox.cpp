@@ -116,7 +116,7 @@ void RootInlineBox::placeEllipsis(const AtomicString& ellipsisStr,
 
   // FIXME: Do we need an RTL version of this?
   if (ltr && (x() + logicalWidth() + ellipsisWidth) <= blockRightEdge) {
-    ellipsisBox->m_x = x() + logicalWidth();
+    ellipsisBox->setX(x() + logicalWidth());
     return;
   }
 
@@ -126,8 +126,8 @@ void RootInlineBox::placeEllipsis(const AtomicString& ellipsisStr,
   // not painting (as being
   // truncated).
   bool foundBox = false;
-  ellipsisBox->m_x = placeEllipsisBox(ltr, blockLeftEdge, blockRightEdge,
-                                      ellipsisWidth, foundBox);
+  ellipsisBox->setX(placeEllipsisBox(ltr, blockLeftEdge, blockRightEdge,
+                                     ellipsisWidth, foundBox));
 }
 
 float RootInlineBox::placeEllipsisBox(bool ltr,

@@ -241,7 +241,7 @@ VisiblePosition RenderSVGText::positionForPoint(
     return createVisiblePosition(0, DOWNSTREAM);
 
   return closestBox->renderer()->positionForPoint(
-      IntPoint(pointInContents.x(), closestBox->m_y));
+      IntPoint(pointInContents.x(), closestBox->y()));
 }
 
 void RenderSVGText::absoluteQuads(Vector<FloatQuad>& quads) {
