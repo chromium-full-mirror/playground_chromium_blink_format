@@ -4970,7 +4970,8 @@ VisiblePosition RenderBlock::positionForPointWithInlineChildren(
 
   if (closestBox) {
     if (moveCaretToBoundary &&
-        pointInLogicalContents.y() < firstRootBoxWithChildren->selectionTop()) {
+        pointInLogicalContents.y() < firstRootBoxWithChildren->selectionTop() &&
+        pointInLogicalContents.y() < firstRootBoxWithChildren->logicalTop()) {
       // y coordinate is above first root line box, so return the start of the
       // first
       return VisiblePosition(
