@@ -39,6 +39,7 @@ class IntRect;
 class KeyboardEvent;
 class Node;
 class Page;
+class TreeScope;
 
 class FocusController {
   WTF_MAKE_NONCOPYABLE(FocusController);
@@ -68,6 +69,8 @@ class FocusController {
                                    KeyboardEvent*,
                                    bool initialFocus);
 
+  Node* deepFocusableNode(FocusDirection, Node*, KeyboardEvent*);
+
   bool advanceFocusDirectionallyInContainer(Node* container,
                                             const IntRect& startingRect,
                                             FocusDirection,
@@ -83,6 +86,38 @@ class FocusController {
   bool m_isActive;
   bool m_isFocused;
   bool m_isChangingFocusedFrame;
+
+  // Searches through the document, starting from start node, for the next
+  // selectable element that comes after start node.
+  // The order followed is as specified in section 17.11.1 of the HTML4 spec,
+  // which is elements with tab indexes
+  // first (from lowest to highest), and then elements without tab indexes (in
+  // document order).
+  //
+  // @param within The tree scope where a search is executed.
+  // @param start The node from which to start searching. The node before this
+  // will be focused. May be null.
+  //
+  // @return The focus node that comes after start node.
+  //
+  // See http://www.w3.org/TR/html4/interact/forms.html#h-17.11.1
+  Node* nextFocusableNode(TreeScope* within, Node* start, KeyboardEvent*);
+
+  // Searches through the document, starting from start node, for the previous
+  // selectable element that comes before start node.
+  // The order followed is as specified in section 17.11.1 of the HTML4 spec,
+  // which is elements with tab indexes
+  // first (from lowest to highest), and then elements without tab indexes (in
+  // document order).
+  //
+  // @param within The tree scope where a search is executed.
+  // @param start The node from which to start searching. The node before this
+  // will be focused. May be null.
+  //
+  // @return The focus node that comes before start node.
+  //
+  // See http://www.w3.org/TR/html4/interact/forms.html#h-17.11.1
+  Node* previousFocusableNode(TreeScope* within, Node* start, KeyboardEvent*);
 };
 
 }  // namespace WebCore
