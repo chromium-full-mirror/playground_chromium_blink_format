@@ -951,8 +951,7 @@ void DragController::doImageDrag(Element* element,
                         DragIconBottomInset);
   }
 
-  dragImageOffset.setX(mouseDownPoint.x() + origin.x());
-  dragImageOffset.setY(mouseDownPoint.y() + origin.y());
+  dragImageOffset = mouseDownPoint + origin;
   doSystemDrag(dragImage, dragImageOffset, dragOrigin, clipboard, frame, false);
 
   deleteDragImage(dragImage);
