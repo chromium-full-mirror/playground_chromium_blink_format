@@ -51,6 +51,11 @@ class JSDOMWrapper : public JSC::JSObjectWithGlobalObject {
   }
 
  protected:
+  // An inline function cannot be the first non-abstract virtual function
+  // declared
+  // in the class as it results in the vtable being generated as a weak symbol.
+  virtual void virtualFunctionToPreventWeakVtable();
+
   explicit JSDOMWrapper(JSC::Structure* structure,
                         JSC::JSGlobalObject* globalObject)
       : JSObjectWithGlobalObject(globalObject, structure) {
@@ -61,10 +66,6 @@ class JSDOMWrapper : public JSC::JSObjectWithGlobalObject {
     // 27640.
     // ASSERT(globalObject->scriptExecutionContext());
   }
-
-#ifndef NDEBUG
-  virtual ~JSDOMWrapper();
-#endif
 };
 
 }  // namespace WebCore
