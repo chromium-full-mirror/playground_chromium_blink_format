@@ -68,8 +68,7 @@ class CaretBase {
   bool shouldRepaintCaret(const RenderView*, bool isContentEditable) const;
   void paintCaret(Node*,
                   GraphicsContext*,
-                  int tx,
-                  int ty,
+                  const IntPoint&,
                   const IntRect& clipRect) const;
   RenderObject* caretRenderer(Node*) const;
 
@@ -104,8 +103,7 @@ class DragCaretController : private CaretBase {
   RenderObject* caretRenderer() const;
   void paintDragCaret(Frame*,
                       GraphicsContext*,
-                      int tx,
-                      int ty,
+                      const IntPoint&,
                       const IntRect& clipRect) const;
 
   bool isContentEditable() const { return m_position.rootEditableElement(); }
@@ -257,7 +255,7 @@ class FrameSelection : private CaretBase {
   void clearCaretRectIfNeeded();
   bool recomputeCaretRect();
   void invalidateCaretRect();
-  void paintCaret(GraphicsContext*, int tx, int ty, const IntRect& clipRect);
+  void paintCaret(GraphicsContext*, const IntPoint&, const IntRect& clipRect);
 
   // Used to suspend caret blinking while the mouse is down.
   void setCaretBlinkingSuspended(bool suspended) {
@@ -287,8 +285,7 @@ class FrameSelection : private CaretBase {
   void notifyRendererOfSelectionChange(bool userTriggered);
 
   void paintDragCaret(GraphicsContext*,
-                      int tx,
-                      int ty,
+                      const IntPoint&,
                       const IntRect& clipRect) const;
 
   EditingStyle* typingStyle() const;
