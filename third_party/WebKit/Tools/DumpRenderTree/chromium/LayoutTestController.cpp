@@ -198,6 +198,8 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::setIconDatabaseEnabled);
   bindMethod("setJavaScriptCanAccessClipboard",
              &LayoutTestController::setJavaScriptCanAccessClipboard);
+  bindMethod("setJavaScriptProfilingEnabled",
+             &LayoutTestController::setJavaScriptProfilingEnabled);
   bindMethod("setMinimumTimerInterval",
              &LayoutTestController::setMinimumTimerInterval);
   bindMethod("setMockDeviceOrientation",
@@ -1777,6 +1779,16 @@ void LayoutTestController::logErrorToConsole(const std::string& text) {
       WebConsoleMessage(WebConsoleMessage::LevelError,
                         WebString::fromUTF8(text)),
       WebString(), 0);
+}
+
+void LayoutTestController::setJavaScriptProfilingEnabled(
+    const CppArgumentList& arguments,
+    CppVariant* result) {
+  result->setNull();
+  if (arguments.size() < 1 || !arguments[0].isBool())
+    return;
+  m_shell->drtDevToolsAgent()->setJavaScriptProfilingEnabled(
+      arguments[0].toBoolean());
 }
 
 void LayoutTestController::setTimelineProfilingEnabled(
