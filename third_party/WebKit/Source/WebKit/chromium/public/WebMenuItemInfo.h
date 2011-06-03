@@ -55,6 +55,7 @@ struct WebMenuItemInfo {
         checked(false) {}
 
   WebString label;
+  WebString toolTip;
   Type type;
   unsigned action;
   WebTextDirection textDirection;
