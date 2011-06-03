@@ -3489,22 +3489,16 @@ void FrameLoader::loadedResourceFromMemoryCache(
   if (!page)
     return;
 
-  if (!resource->sendResourceLoadCallbacks())
+  if (!resource->sendResourceLoadCallbacks() ||
+      m_documentLoader->haveToldClientAboutLoad(resource->url()))
     return;
-
-#if PLATFORM(MAC)
-  if (m_documentLoader->haveToldClientAboutLoad(resource->url()))
-    return;
-#endif
 
   if (!page->areMemoryCacheClientCallsEnabled()) {
     InspectorInstrumentation::didLoadResourceFromMemoryCache(
         page, m_documentLoader.get(), resource);
     m_documentLoader->recordMemoryCacheLoadForFutureClientNotification(
         resource->url());
-#if PLATFORM(MAC)
     m_documentLoader->didTellClientAboutLoad(resource->url());
-#endif
     return;
   }
 
@@ -3514,9 +3508,7 @@ void FrameLoader::loadedResourceFromMemoryCache(
           resource->encodedSize())) {
     InspectorInstrumentation::didLoadResourceFromMemoryCache(
         page, m_documentLoader.get(), resource);
-#if PLATFORM(MAC)
     m_documentLoader->didTellClientAboutLoad(resource->url());
-#endif
     return;
   }
 
