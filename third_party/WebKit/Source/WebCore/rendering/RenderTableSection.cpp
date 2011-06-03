@@ -981,10 +981,9 @@ static inline bool compareCellPositions(RenderTableCell* elem1,
 
 void RenderTableSection::paintCell(RenderTableCell* cell,
                                    PaintInfo& paintInfo,
-                                   int tx,
-                                   int ty) {
-  IntPoint cellPoint = flipForWritingMode(cell, IntPoint(tx, ty),
-                                          ParentToChildFlippingAdjustment);
+                                   const IntPoint& paintOffset) {
+  IntPoint cellPoint =
+      flipForWritingMode(cell, paintOffset, ParentToChildFlippingAdjustment);
   PaintPhase paintPhase = paintInfo.phase;
   RenderTableRow* row = toRenderTableRow(cell->parent());
 
@@ -1107,7 +1106,7 @@ void RenderTableSection::paintObject(PaintInfo& paintInfo, int tx, int ty) {
           if (!cell || (r > startrow && primaryCellAt(r - 1, c) == cell) ||
               (c > startcol && primaryCellAt(r, c - 1) == cell))
             continue;
-          paintCell(cell, paintInfo, tx, ty);
+          paintCell(cell, paintInfo, IntPoint(tx, ty));
         }
       }
     } else {
@@ -1135,7 +1134,7 @@ void RenderTableSection::paintObject(PaintInfo& paintInfo, int tx, int ty) {
       int size = cells.size();
       // Paint the cells.
       for (int i = 0; i < size; ++i)
-        paintCell(cells[i], paintInfo, tx, ty);
+        paintCell(cells[i], paintInfo, IntPoint(tx, ty));
     }
   }
 }

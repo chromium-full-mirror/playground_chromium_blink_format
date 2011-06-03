@@ -135,7 +135,7 @@ class RenderTableSection : public RenderBox {
   virtual void removeChild(RenderObject* oldChild);
 
   virtual void paint(PaintInfo&, int tx, int ty);
-  virtual void paintCell(RenderTableCell*, PaintInfo&, int tx, int ty);
+  virtual void paintCell(RenderTableCell*, PaintInfo&, const IntPoint&);
   virtual void paintObject(PaintInfo&, int tx, int ty);
 
   virtual void imageChanged(WrappedImagePtr, const IntRect* = 0);
