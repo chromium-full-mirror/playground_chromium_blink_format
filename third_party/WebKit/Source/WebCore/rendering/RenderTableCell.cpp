@@ -1127,8 +1127,7 @@ void RenderTableCell::paintCollapsedBorder(GraphicsContext* graphicsContext,
 
 void RenderTableCell::paintBackgroundsBehindCell(
     PaintInfo& paintInfo,
-    int tx,
-    int ty,
+    const IntPoint& paintOffset,
     RenderObject* backgroundObject) {
   if (!paintInfo.shouldPaintWithinRoot(this))
     return;
@@ -1144,13 +1143,9 @@ void RenderTableCell::paintBackgroundsBehindCell(
       !firstChild())
     return;
 
-  if (backgroundObject != this) {
-    tx += x();
-    ty += y();
-  }
-
-  int w = width();
-  int h = height();
+  IntPoint adjustedPaintOffset = paintOffset;
+  if (backgroundObject != this)
+    adjustedPaintOffset.move(location());
 
   Color c = backgroundObject->style()->visitedDependentColor(
       CSSPropertyBackgroundColor);
@@ -1165,12 +1160,13 @@ void RenderTableCell::paintBackgroundsBehindCell(
         tableElt->collapseBorders();
     GraphicsContextStateSaver stateSaver(*paintInfo.context, shouldClip);
     if (shouldClip) {
-      IntRect clipRect(tx + borderLeft(), ty + borderTop(),
-                       w - borderLeft() - borderRight(),
-                       h - borderTop() - borderBottom());
+      IntRect clipRect(adjustedPaintOffset.x() + borderLeft(),
+                       adjustedPaintOffset.y() + borderTop(),
+                       width() - borderLeft() - borderRight(),
+                       height() - borderTop() - borderBottom());
       paintInfo.context->clip(clipRect);
     }
-    paintFillLayers(paintInfo, c, bgLayer, IntRect(tx, ty, w, h),
+    paintFillLayers(paintInfo, c, bgLayer, IntRect(adjustedPaintOffset, size()),
                     BackgroundBleedNone, CompositeSourceOver, backgroundObject);
   }
 }
@@ -1189,7 +1185,7 @@ void RenderTableCell::paintBoxDecorations(PaintInfo& paintInfo,
   paintBoxShadow(paintInfo.context, paintRect, style(), Normal);
 
   // Paint our cell background.
-  paintBackgroundsBehindCell(paintInfo, paintOffset.x(), paintOffset.y(), this);
+  paintBackgroundsBehindCell(paintInfo, paintOffset, this);
 
   paintBoxShadow(paintInfo.context, paintRect, style(), Inset);
 

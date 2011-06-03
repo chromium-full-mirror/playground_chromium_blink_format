@@ -102,8 +102,7 @@ class RenderTableCell : public RenderBlock {
   virtual void paint(PaintInfo&, int tx, int ty);
 
   void paintBackgroundsBehindCell(PaintInfo&,
-                                  int tx,
-                                  int ty,
+                                  const IntPoint&,
                                   RenderObject* backgroundObject);
 
   int cellBaselinePosition() const;
