@@ -35,6 +35,8 @@
 
 namespace WebCore {
 
+class ContainerNode;
+
 // The class represents types of which UI contain text fields.
 // It supports not only the types for BaseTextInputType but also type=number.
 class TextFieldInputType : public InputType {
@@ -45,23 +47,22 @@ class TextFieldInputType : public InputType {
   void handleKeydownEventForSpinButton(KeyboardEvent*);
   void handleWheelEventForSpinButton(WheelEvent*);
 
-  virtual HTMLElement* innerTextElement() const { return m_innerText; }
-  virtual HTMLElement* innerSpinButtonElement() const {
-    return m_innerSpinButton;
-  }
+  virtual HTMLElement* innerTextElement() const;
+  virtual HTMLElement* innerSpinButtonElement() const;
 #if ENABLE(INPUT_SPEECH)
-  virtual HTMLElement* speechButtonElement() const { return m_speechButton; }
+  virtual HTMLElement* speechButtonElement() const;
 #endif
 
  protected:
-  virtual void createShadowSubtree();
-  virtual void destroyShadowSubtree();
-  void setInnerTextElement(HTMLElement* element) { m_innerText = element; }
+  const AtomicString& innerTextId() const;
 #if ENABLE(INPUT_SPEECH)
-  void setSpeechButtonElement(HTMLElement* element) {
-    m_speechButton = element;
-  }
+  const AtomicString& speechButtonId() const;
 #endif
+  static void appendChildAndSetId(ContainerNode*,
+                                  PassRefPtr<HTMLElement>,
+                                  const AtomicString&);
+  virtual void createShadowSubtree();
+  HTMLElement* getShadowElementById(const AtomicString&) const;
 
  private:
   virtual bool isTextField() const;
@@ -73,12 +74,6 @@ class TextFieldInputType : public InputType {
   virtual bool shouldUseInputMethod() const;
   virtual String sanitizeValue(const String&);
   virtual bool shouldRespectListAttribute();
-
-  HTMLElement* m_innerText;
-  HTMLElement* m_innerSpinButton;
-#if ENABLE(INPUT_SPEECH)
-  HTMLElement* m_speechButton;
-#endif
 };
 
 }  // namespace WebCore
