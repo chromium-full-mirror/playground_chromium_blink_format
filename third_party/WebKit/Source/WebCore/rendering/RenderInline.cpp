@@ -1106,10 +1106,10 @@ IntRect RenderInline::culledInlineVisualOverflowBoundingBox() const {
         IntRect logicalRect =
             currBox->logicalVisualOverflowRectForPropagation(style());
         if (isHorizontal) {
-          logicalRect.move(currBox->location());
+          logicalRect.moveBy(currBox->location());
           result.uniteIfNonZero(logicalRect);
         } else {
-          logicalRect.move(currBox->location());
+          logicalRect.moveBy(currBox->location());
           result.uniteIfNonZero(logicalRect.transposedRect());
         }
       }

@@ -247,7 +247,7 @@ void ScrollbarThemeComposite::invalidatePart(Scrollbar* scrollbar,
         result = thumbRect;
     }
   }
-  result.move(-scrollbar->location());
+  result.moveBy(-scrollbar->location());
   scrollbar->invalidateRect(result);
 }
 

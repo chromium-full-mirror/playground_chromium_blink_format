@@ -92,7 +92,7 @@ bool RenderInputSpeech::paintInputFieldSpeechButton(RenderObject* object,
   // Move the rect into partRenderer's coords.
   buttonRect.move(offsetFromInputRenderer);
   // Account for the local drawing offset.
-  buttonRect.move(rect.location());
+  buttonRect.moveBy(rect.location());
 
   DEFINE_STATIC_LOCAL(RefPtr<Image>, imageStateNormal,
                       (Image::loadPlatformResource("inputSpeech")));

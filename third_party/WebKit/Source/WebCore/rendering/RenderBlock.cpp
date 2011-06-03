@@ -3273,7 +3273,7 @@ IntRect RenderBlock::logicalRectToPhysicalRect(
     result = IntRect(logicalRect.y(), logicalRect.x(), logicalRect.height(),
                      logicalRect.width());
   flipForWritingMode(result);
-  result.move(rootBlockPhysicalPosition);
+  result.moveBy(rootBlockPhysicalPosition);
   return result;
 }
 
@@ -3294,7 +3294,7 @@ GapRects RenderBlock::selectionGaps(RenderBlock* rootBlock,
         IntRect(offsetFromRootBlock.width(), offsetFromRootBlock.height(),
                 width(), height());
     rootBlock->flipForWritingMode(flippedBlockRect);
-    flippedBlockRect.move(rootBlockPhysicalPosition);
+    flippedBlockRect.moveBy(rootBlockPhysicalPosition);
     clipOutPositionedObjects(paintInfo, flippedBlockRect.location(),
                              m_positionedObjects.get());
     if (isBody() || isRoot())  // The <body> must make sure to examine its

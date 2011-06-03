@@ -480,7 +480,7 @@ IntRect RenderLayerCompositor::calculateCompositedBounds(
   if (layer->renderer()->hasOverflowClip() || layer->renderer()->hasMask()) {
     IntPoint ancestorRelOffset;
     layer->convertToLayerCoords(ancestorLayer, ancestorRelOffset);
-    boundingBoxRect.move(ancestorRelOffset);
+    boundingBoxRect.moveBy(ancestorRelOffset);
     return boundingBoxRect;
   }
 
@@ -535,7 +535,7 @@ IntRect RenderLayerCompositor::calculateCompositedBounds(
 
   IntPoint ancestorRelOffset;
   layer->convertToLayerCoords(ancestorLayer, ancestorRelOffset);
-  unionBounds.move(ancestorRelOffset);
+  unionBounds.moveBy(ancestorRelOffset);
 
   return unionBounds;
 }
@@ -559,7 +559,7 @@ void RenderLayerCompositor::layerWillBeRemoved(RenderLayer* parent,
 
     IntPoint offset;
     child->convertToLayerCoords(compLayer, offset);
-    compBounds.move(offset);
+    compBounds.moveBy(offset);
 
     compLayer->setBackingNeedsRepaintInRect(compBounds);
 
@@ -1583,7 +1583,7 @@ static void paintScrollbar(Scrollbar* scrollbar,
   const IntRect& scrollbarRect = scrollbar->frameRect();
   context.translate(-scrollbarRect.x(), -scrollbarRect.y());
   IntRect transformedClip = clip;
-  transformedClip.move(scrollbarRect.location());
+  transformedClip.moveBy(scrollbarRect.location());
   scrollbar->paint(&context, transformedClip);
   context.restore();
 }
@@ -1603,7 +1603,7 @@ void RenderLayerCompositor::paintContents(const GraphicsLayer* graphicsLayer,
     context.save();
     context.translate(-scrollCorner.x(), -scrollCorner.y());
     IntRect transformedClip = clip;
-    transformedClip.move(scrollCorner.location());
+    transformedClip.moveBy(scrollCorner.location());
     m_renderView->frameView()->paintScrollCorner(&context, transformedClip);
     context.restore();
   }

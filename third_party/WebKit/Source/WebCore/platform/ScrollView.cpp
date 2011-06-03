@@ -1034,11 +1034,11 @@ void ScrollView::paint(GraphicsContext* context, const IntRect& rect) {
     GraphicsContextStateSaver stateSaver(*context);
 
     context->translate(x(), y());
-    documentDirtyRect.move(-location());
+    documentDirtyRect.moveBy(-location());
 
     if (!paintsEntireContents()) {
       context->translate(-scrollX(), -scrollY());
-      documentDirtyRect.move(scrollPosition());
+      documentDirtyRect.moveBy(scrollPosition());
 
       context->clip(visibleContentRect());
     }
@@ -1063,7 +1063,7 @@ void ScrollView::paint(GraphicsContext* context, const IntRect& rect) {
     IntRect scrollViewDirtyRect = rect;
     scrollViewDirtyRect.intersect(frameRect());
     context->translate(x(), y());
-    scrollViewDirtyRect.move(-location());
+    scrollViewDirtyRect.moveBy(-location());
 
     paintScrollbars(context, scrollViewDirtyRect);
   }
@@ -1182,7 +1182,7 @@ IntRect ScrollView::convertFromScrollbarToContainingView(
     const IntRect& localRect) const {
   // Scrollbars won't be transformed within us
   IntRect newRect = localRect;
-  newRect.move(scrollbar->location());
+  newRect.moveBy(scrollbar->location());
   return newRect;
 }
 
@@ -1191,7 +1191,7 @@ IntRect ScrollView::convertFromContainingViewToScrollbar(
     const IntRect& parentRect) const {
   IntRect newRect = parentRect;
   // Scrollbars won't be transformed within us
-  newRect.move(-scrollbar->location());
+  newRect.moveBy(-scrollbar->location());
   return newRect;
 }
 
