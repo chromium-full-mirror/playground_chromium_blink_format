@@ -113,8 +113,8 @@ int RenderPart::computeEmbeddedDocumentReplacedWidth(
     bool includeMaxWidth) const {
   ASSERT(contentRenderer);
   ASSERT(contentRenderer->style());
-  return computeReplacedLogicalWidthRespectingMinMaxWidth(
-      computeReplacedLogicalWidthUsing(
+  return contentRenderer->computeReplacedLogicalWidthRespectingMinMaxWidth(
+      contentRenderer->computeReplacedLogicalWidthUsing(
           contentRenderer->style()->logicalWidth()),
       includeMaxWidth);
 }
@@ -123,8 +123,8 @@ int RenderPart::computeEmbeddedDocumentReplacedHeight(
     RenderSVGRoot* contentRenderer) const {
   ASSERT(contentRenderer);
   ASSERT(contentRenderer->style());
-  return computeReplacedLogicalHeightRespectingMinMaxHeight(
-      computeReplacedLogicalHeightUsing(
+  return contentRenderer->computeReplacedLogicalHeightRespectingMinMaxHeight(
+      contentRenderer->computeReplacedLogicalHeightUsing(
           contentRenderer->style()->logicalHeight()));
 }
 
