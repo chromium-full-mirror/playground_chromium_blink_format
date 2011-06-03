@@ -276,7 +276,7 @@ void RenderListBox::paintObject(PaintInfo& paintInfo, int tx, int ty) {
     int index = m_indexOffset;
     while (index < listItemsSize &&
            index <= m_indexOffset + numVisibleItems()) {
-      paintItemForeground(paintInfo, tx, ty, index);
+      paintItemForeground(paintInfo, IntPoint(tx, ty), index);
       index++;
     }
   }
@@ -300,7 +300,7 @@ void RenderListBox::paintObject(PaintInfo& paintInfo, int tx, int ty) {
       int index = m_indexOffset;
       while (index < listItemsSize &&
              index <= m_indexOffset + numVisibleItems()) {
-        paintItemBackground(paintInfo, tx, ty, index);
+        paintItemBackground(paintInfo, IntPoint(tx, ty), index);
         index++;
       }
       break;
@@ -369,8 +369,7 @@ static IntSize itemOffsetForAlignment(TextRun textRun,
 }
 
 void RenderListBox::paintItemForeground(PaintInfo& paintInfo,
-                                        int tx,
-                                        int ty,
+                                        const IntPoint& paintOffset,
                                         int listIndex) {
   SelectElement* select = toSelectElement(static_cast<Element*>(node()));
   const Vector<Element*>& listItems = select->listItems();
@@ -412,7 +411,7 @@ void RenderListBox::paintItemForeground(PaintInfo& paintInfo,
   TextRun textRun(string, length, false, 0, 0, TextRun::AllowTrailingExpansion,
                   itemStyle->direction(), itemStyle->unicodeBidi() == Override);
   Font itemFont = style()->font();
-  IntRect r = itemBoundingBoxRect(IntPoint(tx, ty), listIndex);
+  IntRect r = itemBoundingBoxRect(paintOffset, listIndex);
   r.move(itemOffsetForAlignment(textRun, itemStyle, itemFont, r));
 
   if (isOptionGroupElement(element)) {
@@ -428,8 +427,7 @@ void RenderListBox::paintItemForeground(PaintInfo& paintInfo,
 }
 
 void RenderListBox::paintItemBackground(PaintInfo& paintInfo,
-                                        int tx,
-                                        int ty,
+                                        const IntPoint& paintOffset,
                                         int listIndex) {
   SelectElement* select = toSelectElement(static_cast<Element*>(node()));
   const Vector<Element*>& listItems = select->listItems();
@@ -456,8 +454,8 @@ void RenderListBox::paintItemBackground(PaintInfo& paintInfo,
     ColorSpace colorSpace = element->renderStyle()
                                 ? element->renderStyle()->colorSpace()
                                 : style()->colorSpace();
-    IntRect itemRect = itemBoundingBoxRect(IntPoint(tx, ty), listIndex);
-    itemRect.intersect(controlClipRect(IntPoint(tx, ty)));
+    IntRect itemRect = itemBoundingBoxRect(paintOffset, listIndex);
+    itemRect.intersect(controlClipRect(paintOffset));
     paintInfo.context->fillRect(itemRect, backColor, colorSpace);
   }
 }
