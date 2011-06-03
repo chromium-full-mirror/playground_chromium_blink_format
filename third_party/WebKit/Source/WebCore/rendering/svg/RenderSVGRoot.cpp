@@ -314,8 +314,7 @@ void RenderSVGRoot::paint(PaintInfo& paintInfo, int parentX, int parentY) {
       (paintInfo.phase == PaintPhaseBlockBackground ||
        paintInfo.phase == PaintPhaseChildBlockBackground) &&
       isVisible)
-    paintBoxDecorations(paintInfo, borderBoxOriginInContainer.x(),
-                        borderBoxOriginInContainer.y());
+    paintBoxDecorations(paintInfo, borderBoxOriginInContainer);
 
   if (paintInfo.phase == PaintPhaseBlockBackground)
     return;

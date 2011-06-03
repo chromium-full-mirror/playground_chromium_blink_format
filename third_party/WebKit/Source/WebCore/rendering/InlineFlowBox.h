@@ -126,7 +126,7 @@ class InlineFlowBox : public InlineBox {
 
   IntRect roundedFrameRect() const;
 
-  virtual void paintBoxDecorations(PaintInfo&, int tx, int ty);
+  virtual void paintBoxDecorations(PaintInfo&, const IntPoint&);
   virtual void paintMask(PaintInfo&, int tx, int ty);
   void paintFillLayers(const PaintInfo&,
                        const Color&,
@@ -380,6 +380,7 @@ class InlineFlowBox : public InlineBox {
   void addReplacedChildOverflow(const InlineBox*,
                                 IntRect& logicalLayoutOverflow,
                                 IntRect& logicalVisualOverflow);
+  void constrainToLineTopAndBottomIfNeeded(IntRect&) const;
 
  protected:
   OwnPtr<RenderOverflow> m_overflow;

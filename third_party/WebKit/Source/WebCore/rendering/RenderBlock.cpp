@@ -2890,7 +2890,7 @@ void RenderBlock::paintObject(PaintInfo& paintInfo, int tx, int ty) {
        paintPhase == PaintPhaseChildBlockBackground) &&
       style()->visibility() == VISIBLE) {
     if (hasBoxDecorations())
-      paintBoxDecorations(paintInfo, tx, ty);
+      paintBoxDecorations(paintInfo, IntPoint(tx, ty));
     if (hasColumns())
       paintColumnRules(paintInfo, tx, ty);
   }

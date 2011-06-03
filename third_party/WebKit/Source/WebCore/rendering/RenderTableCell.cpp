@@ -1176,8 +1176,7 @@ void RenderTableCell::paintBackgroundsBehindCell(
 }
 
 void RenderTableCell::paintBoxDecorations(PaintInfo& paintInfo,
-                                          int tx,
-                                          int ty) {
+                                          const IntPoint& paintOffset) {
   if (!paintInfo.shouldPaintWithinRoot(this))
     return;
 
@@ -1186,11 +1185,11 @@ void RenderTableCell::paintBoxDecorations(PaintInfo& paintInfo,
       !firstChild())
     return;
 
-  IntRect paintRect = IntRect(IntPoint(tx, ty), size());
+  IntRect paintRect = IntRect(paintOffset, size());
   paintBoxShadow(paintInfo.context, paintRect, style(), Normal);
 
   // Paint our cell background.
-  paintBackgroundsBehindCell(paintInfo, tx, ty, this);
+  paintBackgroundsBehindCell(paintInfo, paintOffset.x(), paintOffset.y(), this);
 
   paintBoxShadow(paintInfo.context, paintRect, style(), Inset);
 
