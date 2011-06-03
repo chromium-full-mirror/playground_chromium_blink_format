@@ -597,7 +597,7 @@ QVariantMap DumpRenderTreeSupportQt::computedStyleIncludingVisitedInfo(
 
   RefPtr<WebCore::CSSComputedStyleDeclaration> style =
       computedStyle(webElement, true);
-  for (int i = 0; i < style->length(); i++) {
+  for (unsigned i = 0; i < style->length(); i++) {
     QString name = style->item(i);
     QString value = (static_cast<WebCore::CSSStyleDeclaration*>(style.get()))
                         ->getPropertyValue(name);
@@ -1029,7 +1029,7 @@ QVariantList DumpRenderTreeSupportQt::nodesFromRect(const QWebElement& document,
     return res;
   RefPtr<NodeList> nodes =
       doc->nodesFromRect(x, y, top, right, bottom, left, ignoreClipping);
-  for (int i = 0; i < nodes->length(); i++) {
+  for (unsigned i = 0; i < nodes->length(); i++) {
     // QWebElement will be null if the Node is not an HTML Element
     if (nodes->item(i)->isHTMLElement())
       res << QVariant::fromValue(QWebElement(nodes->item(i)));
