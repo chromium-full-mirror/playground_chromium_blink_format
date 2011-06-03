@@ -114,6 +114,7 @@ class DatabaseFreeListKey {
                             const char* limit,
                             DatabaseFreeListKey* result);
   static Vector<char> encode(int64_t databaseId);
+  static Vector<char> encodeMaxKey();
   int64_t databaseId() const;
   int compare(const DatabaseFreeListKey& other) const;
 
@@ -157,6 +158,7 @@ class ObjectStoreMetaDataKey {
   static Vector<char> encode(int64_t databaseId,
                              int64_t objectStoreId,
                              int64_t metaDataType);
+  static Vector<char> encodeMaxKey(int64_t databaseId);
   int64_t objectStoreId() const;
   int64_t metaDataType() const;
   int compare(const ObjectStoreMetaDataKey& other);
@@ -176,6 +178,7 @@ class IndexMetaDataKey {
                              int64_t objectStoreId,
                              int64_t indexId,
                              unsigned char metaDataType);
+  static Vector<char> encodeMaxKey(int64_t databaseId, int64_t objectStoreId);
   int compare(const IndexMetaDataKey& other);
   int64_t indexId() const;
   unsigned char metaDataType() const { return m_metaDataType; }
@@ -193,6 +196,7 @@ class ObjectStoreFreeListKey {
                             const char* limit,
                             ObjectStoreFreeListKey* result);
   static Vector<char> encode(int64_t databaseId, int64_t objectStoreId);
+  static Vector<char> encodeMaxKey(int64_t databaseId);
   int64_t objectStoreId() const;
   int compare(const ObjectStoreFreeListKey& other);
 
@@ -209,6 +213,7 @@ class IndexFreeListKey {
   static Vector<char> encode(int64_t databaseId,
                              int64_t objectStoreId,
                              int64_t indexId);
+  static Vector<char> encodeMaxKey(int64_t databaseId, int64_t objectStoreId);
   int compare(const IndexFreeListKey& other);
   int64_t objectStoreId() const;
   int64_t indexId() const;
