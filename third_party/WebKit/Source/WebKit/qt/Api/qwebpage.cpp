@@ -1143,6 +1143,8 @@ void QWebPagePrivate::inputMethodEvent(QInputMethodEvent* ev) {
         }
         break;
       }
+      default:
+        break;
     }
   }
 
@@ -1221,7 +1223,7 @@ void QWebPagePrivate::dynamicPropertyChangeEvent(
         {"Heavy", 0.1, 2, 10, 1}};
 
     QString p = q->property("_q_RepaintThrottlingPreset").toString();
-    for (int i = 0; i < sizeof(presets) / sizeof(presets[0]); i++) {
+    for (size_t i = 0; i < sizeof(presets) / sizeof(presets[0]); i++) {
       if (p == QLatin1String(presets[i].name)) {
         FrameView::setRepaintThrottlingDeferredRepaintDelay(
             presets[i].deferredRepaintDelay);
@@ -3160,9 +3162,10 @@ QAction* QWebPage::action(WebAction action) const {
     case AlignRight:
       text = tr("Align Right");
       break;
-
     case NoWebAction:
       return 0;
+    default:
+      break;
   }
 
   if (text.isEmpty())
