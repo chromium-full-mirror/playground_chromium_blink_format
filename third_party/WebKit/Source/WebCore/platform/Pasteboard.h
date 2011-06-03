@@ -126,8 +126,6 @@ class Pasteboard {
 #endif
 
 #if PLATFORM(GTK)
-  void setHelper(PasteboardHelper*);
-  PasteboardHelper* helper();
   ~Pasteboard();
 #endif
 
@@ -154,10 +152,6 @@ class Pasteboard {
 
 #if PLATFORM(CHROMIUM)
   PasteboardPrivate p;
-#endif
-
-#if PLATFORM(GTK)
-  PasteboardHelper* m_helper;
 #endif
 };
 

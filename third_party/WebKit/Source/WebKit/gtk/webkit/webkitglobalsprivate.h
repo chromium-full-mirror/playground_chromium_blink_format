@@ -32,12 +32,6 @@
   ((GParamFlags)(G_PARAM_READWRITE | G_PARAM_STATIC_NAME | \
                  G_PARAM_STATIC_NICK | G_PARAM_STATIC_BLURB))
 
-namespace WebKit {
-
-class PasteboardHelperGtk;
-PasteboardHelperGtk* pasteboardHelperInstance();
-}
-
 extern "C" {
 
 void webkitInit();

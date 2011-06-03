@@ -81,7 +81,6 @@ class ClipboardGtk : public Clipboard, public CachedResourceClient {
 
   virtual bool hasData();
 
-  PasteboardHelper* helper() { return m_helper; }
   PassRefPtr<DataObjectGtk> dataObject() { return m_dataObject; }
 
  private:
@@ -93,7 +92,6 @@ class ClipboardGtk : public Clipboard, public CachedResourceClient {
 
   RefPtr<DataObjectGtk> m_dataObject;
   GtkClipboard* m_clipboard;
-  PasteboardHelper* m_helper;
   Frame* m_frame;
 };
 }

@@ -109,7 +109,8 @@ void DragClient::startDrag(DragImageRef image,
   WebKitWebView* webView = webkit_web_frame_get_web_view(kit(frame));
   RefPtr<DataObjectGtk> dataObject = clipboardGtk->dataObject();
   GRefPtr<GtkTargetList> targetList(
-      clipboardGtk->helper()->targetListForDataObject(dataObject.get()));
+      PasteboardHelper::defaultPasteboardHelper()->targetListForDataObject(
+          dataObject.get()));
   GOwnPtr<GdkEvent> currentEvent(gtk_get_current_event());
 
   GdkDragContext* context = gtk_drag_begin(

@@ -64,25 +64,30 @@ static void initGdkAtoms() {
       "<meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\">";
 }
 
-PasteboardHelper::PasteboardHelper() : m_targetList(gtk_target_list_new(0, 0)) {
+PasteboardHelper* PasteboardHelper::defaultPasteboardHelper() {
+  DEFINE_STATIC_LOCAL(PasteboardHelper, defaultHelper, ());
+  return &defaultHelper;
+}
+
+PasteboardHelper::PasteboardHelper()
+    : m_targetList(gtk_target_list_new(0, 0)),
+      m_usePrimarySelectionClipboard(false) {
   initGdkAtoms();
+
+  gtk_target_list_add_text_targets(m_targetList,
+                                   PasteboardHelper::TargetTypeText);
+  gtk_target_list_add(m_targetList, markupAtom, 0,
+                      PasteboardHelper::TargetTypeMarkup);
+  gtk_target_list_add_uri_targets(m_targetList,
+                                  PasteboardHelper::TargetTypeURIList);
+  gtk_target_list_add(m_targetList, netscapeURLAtom, 0,
+                      PasteboardHelper::TargetTypeNetscapeURL);
+  gtk_target_list_add_image_targets(m_targetList,
+                                    PasteboardHelper::TargetTypeImage, TRUE);
 }
 
 PasteboardHelper::~PasteboardHelper() {
   gtk_target_list_unref(m_targetList);
-}
-
-void PasteboardHelper::initializeTargetList() {
-  gtk_target_list_add_text_targets(m_targetList,
-                                   getIdForTargetType(TargetTypeText));
-  gtk_target_list_add(m_targetList, markupAtom, 0,
-                      getIdForTargetType(TargetTypeMarkup));
-  gtk_target_list_add_uri_targets(m_targetList,
-                                  getIdForTargetType(TargetTypeURIList));
-  gtk_target_list_add(m_targetList, netscapeURLAtom, 0,
-                      getIdForTargetType(TargetTypeNetscapeURL));
-  gtk_target_list_add_image_targets(m_targetList,
-                                    getIdForTargetType(TargetTypeImage), TRUE);
 }
 
 static inline GtkWidget* widgetFromFrame(Frame* frame) {
@@ -97,7 +102,7 @@ static inline GtkWidget* widgetFromFrame(Frame* frame) {
 }
 
 GtkClipboard* PasteboardHelper::getCurrentClipboard(Frame* frame) {
-  if (usePrimarySelectionClipboard(widgetFromFrame(frame)))
+  if (m_usePrimarySelectionClipboard)
     return getPrimarySelectionClipboard(frame);
   return getClipboard(frame);
 }
@@ -157,11 +162,11 @@ void PasteboardHelper::getClipboardContents(GtkClipboard* clipboard) {
 void PasteboardHelper::fillSelectionData(GtkSelectionData* selectionData,
                                          guint info,
                                          DataObjectGtk* dataObject) {
-  if (info == getIdForTargetType(TargetTypeText))
+  if (info == TargetTypeText)
     gtk_selection_data_set_text(selectionData, dataObject->text().utf8().data(),
                                 -1);
 
-  else if (info == getIdForTargetType(TargetTypeMarkup)) {
+  else if (info == TargetTypeMarkup) {
     // Some Linux applications refuse to accept pasted markup unless it is
     // prefixed by a content-type meta tag.
     CString markup = String(gMarkupPrefix + dataObject->markup()).utf8();
@@ -169,14 +174,13 @@ void PasteboardHelper::fillSelectionData(GtkSelectionData* selectionData,
                            reinterpret_cast<const guchar*>(markup.data()),
                            markup.length() + 1);
 
-  } else if (info == getIdForTargetType(TargetTypeURIList)) {
+  } else if (info == TargetTypeURIList) {
     CString uriList = dataObject->uriList().utf8();
     gtk_selection_data_set(selectionData, uriListAtom, 8,
                            reinterpret_cast<const guchar*>(uriList.data()),
                            uriList.length() + 1);
 
-  } else if (info == getIdForTargetType(TargetTypeNetscapeURL) &&
-             dataObject->hasURL()) {
+  } else if (info == TargetTypeNetscapeURL && dataObject->hasURL()) {
     String url(dataObject->url());
     String result(url);
     result.append("\n");
@@ -191,7 +195,7 @@ void PasteboardHelper::fillSelectionData(GtkSelectionData* selectionData,
                            reinterpret_cast<const guchar*>(resultData.get()),
                            strlen(resultData.get()) + 1);
 
-  } else if (info == getIdForTargetType(TargetTypeImage))
+  } else if (info == TargetTypeImage)
     gtk_selection_data_set_pixbuf(selectionData, dataObject->image());
 }
 
@@ -200,22 +204,18 @@ GtkTargetList* PasteboardHelper::targetListForDataObject(
   GtkTargetList* list = gtk_target_list_new(0, 0);
 
   if (dataObject->hasText())
-    gtk_target_list_add_text_targets(list, getIdForTargetType(TargetTypeText));
+    gtk_target_list_add_text_targets(list, TargetTypeText);
 
   if (dataObject->hasMarkup())
-    gtk_target_list_add(list, markupAtom, 0,
-                        getIdForTargetType(TargetTypeMarkup));
+    gtk_target_list_add(list, markupAtom, 0, TargetTypeMarkup);
 
   if (dataObject->hasURIList()) {
-    gtk_target_list_add_uri_targets(list,
-                                    getIdForTargetType(TargetTypeURIList));
-    gtk_target_list_add(list, netscapeURLAtom, 0,
-                        getIdForTargetType(TargetTypeNetscapeURL));
+    gtk_target_list_add_uri_targets(list, TargetTypeURIList);
+    gtk_target_list_add(list, netscapeURLAtom, 0, TargetTypeNetscapeURL);
   }
 
   if (dataObject->hasImage())
-    gtk_target_list_add_image_targets(list, getIdForTargetType(TargetTypeImage),
-                                      TRUE);
+    gtk_target_list_add_image_targets(list, TargetTypeImage, TRUE);
 
   return list;
 }
@@ -260,8 +260,7 @@ Vector<GdkAtom> PasteboardHelper::dropAtomsForContext(GtkWidget* widget,
 
   // For images, try to find the most applicable image type.
   GRefPtr<GtkTargetList> list(gtk_target_list_new(0, 0));
-  gtk_target_list_add_image_targets(list.get(),
-                                    getIdForTargetType(TargetTypeImage), TRUE);
+  gtk_target_list_add_image_targets(list.get(), TargetTypeImage, TRUE);
   GdkAtom atom = gtk_drag_dest_find_target(widget, context, list.get());
   if (atom != GDK_NONE)
     dropAtoms.append(atom);
@@ -277,7 +276,7 @@ static void getClipboardContentsCallback(GtkClipboard* clipboard,
                                          gpointer data) {
   DataObjectGtk* dataObject = DataObjectGtk::forClipboard(clipboard);
   ASSERT(dataObject);
-  Pasteboard::generalPasteboard()->helper()->fillSelectionData(
+  PasteboardHelper::defaultPasteboardHelper()->fillSelectionData(
       selectionData, info, dataObject);
 }
 

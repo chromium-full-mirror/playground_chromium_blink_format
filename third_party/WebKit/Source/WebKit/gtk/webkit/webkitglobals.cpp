@@ -277,8 +277,6 @@ void webkitInit() {
 
   PageGroup::setShouldTrackVisitedLinks(true);
 
-  Pasteboard::generalPasteboard()->setHelper(
-      WebKit::pasteboardHelperInstance());
   GOwnPtr<gchar> iconDatabasePath(
       g_build_filename(g_get_user_data_dir(), "webkit", "icondatabase", NULL));
   webkit_icon_database_set_path(webkit_get_icon_database(),
@@ -301,11 +299,4 @@ void webkitInit() {
   soup_session_add_feature_by_type(session, SOUP_TYPE_CONTENT_DECODER);
 }
 
-namespace WebKit {
-
-PasteboardHelperGtk* pasteboardHelperInstance() {
-  static PasteboardHelperGtk* helper = new PasteboardHelperGtk();
-  return helper;
-}
-
-} /** end namespace WebKit */
+namespace WebKit {} /** end namespace WebKit */
