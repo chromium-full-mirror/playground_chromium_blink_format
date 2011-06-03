@@ -36,6 +36,7 @@
 #include "DOMTimeStamp.h"
 #include "DocumentTiming.h"
 #include "IconURL.h"
+#include "IntRect.h"
 #include "PageVisibilityState.h"
 #include "QualifiedName.h"
 #include "ScriptExecutionContext.h"
@@ -1554,6 +1555,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
   Timer<Document> m_fullScreenChangeDelayTimer;
   Deque<RefPtr<Element>> m_fullScreenChangeEventTargetQueue;
   bool m_isAnimatingFullScreen;
+  IntRect m_savedPlaceholderFrameRect;
+  RefPtr<RenderStyle> m_savedPlaceholderRenderStyle;
 #endif
 
   int m_loadEventDelayCount;
