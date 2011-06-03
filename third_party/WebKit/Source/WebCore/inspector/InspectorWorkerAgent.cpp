@@ -36,6 +36,7 @@
 
 #include "InspectorFrontend.h"
 #include "InspectorFrontendChannel.h"
+#include "InspectorState.h"
 #include "InspectorValues.h"
 #include "InstrumentingAgents.h"
 #include "KURL.h"
@@ -44,6 +45,10 @@
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
+
+namespace WorkerAgentState {
+static const char autoconnectToWorkers[] = "autoconnectToWorkers";
+};
 
 class InspectorWorkerAgent::WorkerFrontendChannel
     : public WorkerContextProxy::PageInspector {
@@ -54,7 +59,7 @@ class InspectorWorkerAgent::WorkerFrontendChannel
         m_proxy(proxy),
         m_id(s_nextId++),
         m_connected(false) {}
-  virtual ~WorkerFrontendChannel() { disconnectFromWorkerContext(); }
+  virtual ~WorkerFrontendChannel() {}
 
   int id() const { return m_id; }
   WorkerContextProxy* proxy() const { return m_proxy; }
@@ -95,13 +100,18 @@ class InspectorWorkerAgent::WorkerFrontendChannel
 int InspectorWorkerAgent::WorkerFrontendChannel::s_nextId = 1;
 
 PassOwnPtr<InspectorWorkerAgent> InspectorWorkerAgent::create(
-    InstrumentingAgents* instrumentingAgents) {
-  return adoptPtr(new InspectorWorkerAgent(instrumentingAgents));
+    InstrumentingAgents* instrumentingAgents,
+    InspectorState* inspectorState) {
+  return adoptPtr(
+      new InspectorWorkerAgent(instrumentingAgents, inspectorState));
 }
 
 InspectorWorkerAgent::InspectorWorkerAgent(
-    InstrumentingAgents* instrumentingAgents)
-    : m_instrumentingAgents(instrumentingAgents), m_inspectorFrontend(0) {}
+    InstrumentingAgents* instrumentingAgents,
+    InspectorState* inspectorState)
+    : m_instrumentingAgents(instrumentingAgents),
+      m_inspectorFrontend(0),
+      m_inspectorState(inspectorState) {}
 
 InspectorWorkerAgent::~InspectorWorkerAgent() {}
 
@@ -114,7 +124,12 @@ void InspectorWorkerAgent::setFrontend(InspectorFrontend* frontend) {
 void InspectorWorkerAgent::clearFrontend() {
   m_inspectorFrontend = 0;
   m_instrumentingAgents->setInspectorWorkerAgent(0);
-  deleteAllValues(m_idToChannel);
+  m_inspectorState->setBoolean(WorkerAgentState::autoconnectToWorkers, false);
+  for (WorkerChannels::iterator it = m_idToChannel.begin();
+       it != m_idToChannel.end(); ++it) {
+    it->second->disconnectFromWorkerContext();
+    delete it->second;
+  }
   m_idToChannel.clear();
 }
 
@@ -146,6 +161,10 @@ void InspectorWorkerAgent::sendMessageToWorker(
     *error = "Worker is gone";
 }
 
+void InspectorWorkerAgent::setAutoconnectToWorkers(ErrorString*, bool value) {
+  m_inspectorState->setBoolean(WorkerAgentState::autoconnectToWorkers, value);
+}
+
 void InspectorWorkerAgent::didStartWorkerContext(
     WorkerContextProxy* workerContextProxy,
     const KURL& url) {
@@ -154,7 +173,24 @@ void InspectorWorkerAgent::didStartWorkerContext(
   m_idToChannel.set(channel->id(), channel);
 
   ASSERT(m_inspectorFrontend);
-  m_inspectorFrontend->worker()->workerCreated(channel->id(), url.string());
+  bool autoconnectToWorkers =
+      m_inspectorState->getBoolean(WorkerAgentState::autoconnectToWorkers);
+  if (autoconnectToWorkers)
+    channel->connectToWorkerContext();
+  m_inspectorFrontend->worker()->workerCreated(channel->id(), url.string(),
+                                               autoconnectToWorkers);
+}
+
+void InspectorWorkerAgent::workerContextTerminated(WorkerContextProxy* proxy) {
+  for (WorkerChannels::iterator it = m_idToChannel.begin();
+       it != m_idToChannel.end(); ++it) {
+    if (proxy == it->second->proxy()) {
+      m_inspectorFrontend->worker()->workerTerminated(it->first);
+      delete it->second;
+      m_idToChannel.remove(it);
+      return;
+    }
+  }
 }
 
 }  // namespace WebCore

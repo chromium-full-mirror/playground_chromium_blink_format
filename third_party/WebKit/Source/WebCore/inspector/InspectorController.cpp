@@ -157,7 +157,8 @@ InspectorController::InspectorController(Page* page,
 #endif
 #if ENABLE(WORKERS)
       ,
-      m_workerAgent(InspectorWorkerAgent::create(m_instrumentingAgents.get()))
+      m_workerAgent(InspectorWorkerAgent::create(m_instrumentingAgents.get(),
+                                                 m_state.get()))
 #endif
       ,
       m_page(page),

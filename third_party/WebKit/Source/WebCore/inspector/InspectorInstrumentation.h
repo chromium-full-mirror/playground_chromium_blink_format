@@ -265,6 +265,8 @@ class InspectorInstrumentation {
                               const String& url,
                               bool isSharedWorker);
   static void didDestroyWorker(ScriptExecutionContext*, intptr_t id);
+  static void workerContextTerminated(ScriptExecutionContext*,
+                                      WorkerContextProxy*);
 #endif
 
 #if ENABLE(WEB_SOCKETS)
@@ -518,6 +520,8 @@ class InspectorInstrumentation {
                                   const String& url,
                                   bool isSharedWorker);
   static void didDestroyWorkerImpl(InstrumentingAgents*, intptr_t id);
+  static void workerContextTerminatedImpl(InstrumentingAgents*,
+                                          WorkerContextProxy*);
 #endif
 
 #if ENABLE(WEB_SOCKETS)
@@ -1267,6 +1271,17 @@ inline void InspectorInstrumentation::didDestroyWorker(
     didDestroyWorkerImpl(instrumentingAgents, id);
 #endif
 }
+
+inline void InspectorInstrumentation::workerContextTerminated(
+    ScriptExecutionContext* context,
+    WorkerContextProxy* proxy) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForContext(context))
+    workerContextTerminatedImpl(instrumentingAgents, proxy);
+#endif
+}
+
 #endif
 
 #if ENABLE(WEB_SOCKETS)
