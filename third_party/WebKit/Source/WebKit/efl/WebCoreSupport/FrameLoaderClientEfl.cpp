@@ -853,15 +853,8 @@ void FrameLoaderClientEfl::setMainDocumentError(DocumentLoader* loader,
   m_hasSentResponseToPlugin = false;
 }
 
-void FrameLoaderClientEfl::startDownload(const ResourceRequest& request) {
-  if (!m_view)
-    return;
-
-  CString url = request.url().prettyURL().utf8();
-  Ewk_Download download;
-
-  download.url = url.data();
-  ewk_view_download_request(m_view, &download);
+void FrameLoaderClientEfl::startDownload(const ResourceRequest&) {
+  notImplemented();
 }
 
 void FrameLoaderClientEfl::updateGlobalHistory() {
