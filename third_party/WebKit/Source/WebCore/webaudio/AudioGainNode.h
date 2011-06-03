@@ -66,6 +66,8 @@ class AudioGainNode : public AudioNode {
   double m_lastGain;  // for de-zippering
   RefPtr<AudioGain> m_gain;
 
+  AudioFloatArray m_sampleAccurateGainValues;
+
   // This synchronizes live channel count changes which require an
   // uninitialization / re-initialization.
   // FIXME: this can go away when we implement optimization for mixing with gain
