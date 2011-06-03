@@ -25,6 +25,7 @@
  */
 
 #include "config.h"
+#if USE(ICU_UNICODE)
 #include "TextCodecICU.h"
 
 #include "ThreadGlobalData.h"
@@ -520,3 +521,4 @@ CString TextCodecICU::encode(const UChar* characters,
 }
 
 }  // namespace WebCore
+#endif
