@@ -109,7 +109,6 @@ class QWEBKIT_EXPORT QWebPage : public QObject {
     OpenImageInNewWindow,
     DownloadImageToDisk,
     CopyImageToClipboard,
-    CopyImageUrlToClipboard,
 
     Back,
     Forward,
@@ -182,6 +181,8 @@ class QWEBKIT_EXPORT QWebPage : public QObject {
     AlignRight,
 
     StopScheduledPageRefresh,
+
+    CopyImageUrlToClipboard,
 
     WebActionCount
   };
