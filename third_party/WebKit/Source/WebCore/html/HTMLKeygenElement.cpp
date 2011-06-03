@@ -56,6 +56,11 @@ class KeygenSelectElement : public HTMLSelectElement {
  protected:
   KeygenSelectElement(Document* document)
       : HTMLSelectElement(selectTag, document, 0) {}
+
+ private:
+  virtual PassRefPtr<Element> cloneElementWithoutAttributesAndChildren() const {
+    return create(document());
+  }
 };
 
 inline HTMLKeygenElement::HTMLKeygenElement(const QualifiedName& tagName,
