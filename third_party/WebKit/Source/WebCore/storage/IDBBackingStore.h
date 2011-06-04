@@ -172,6 +172,7 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
 
   class Transaction : public RefCounted<Transaction> {
    public:
+    virtual ~Transaction() {}
     virtual void begin() = 0;
     virtual void commit() = 0;
     virtual void rollback() = 0;
