@@ -224,7 +224,7 @@ class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
   virtual WebString layerTreeAsText(bool showDebugInfo = false) const;
 
   static PassRefPtr<WebFrameImpl> create(WebFrameClient* client);
-  ~WebFrameImpl();
+  virtual ~WebFrameImpl();
 
   // Called by the WebViewImpl to initialize its main frame:
   void initializeAsMainFrame(WebViewImpl*);
