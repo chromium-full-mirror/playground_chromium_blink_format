@@ -102,7 +102,7 @@ void RenderMathMLSubSup::addChild(RenderObject* child,
 
 void RenderMathMLSubSup::stretchToHeight(int height) {
   RenderObject* base = firstChild();
-  if (!base)
+  if (!base || !base->firstChild())
     return;
 
   if (base->firstChild()->isRenderMathMLBlock()) {
@@ -183,6 +183,9 @@ int RenderMathMLSubSup::baselinePosition(
   switch (m_kind) {
     case SubSup:
       base = base->firstChild();
+      if (!base)
+        break;
+
       if (m_scripts && base->isBoxModelObject()) {
         RenderBoxModelObject* box = toRenderBoxModelObject(base);
 
