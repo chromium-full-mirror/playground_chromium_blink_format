@@ -54,6 +54,8 @@ class VoidCallbackClient : public WebNotificationPermissionCallback {
   VoidCallbackClient(PassRefPtr<VoidCallback> callback)
       : m_callback(callback) {}
 
+  virtual ~VoidCallbackClient() {}
+
   virtual void permissionRequestComplete() {
     if (m_callback)
       m_callback->handleEvent();
