@@ -237,7 +237,8 @@ float AudioParamTimeline::valuesForTimeRangeImpl(float startTime,
     fillToFrame = min(fillToFrame, numberOfValues);
 
     ParamEvent::Type nextEventType =
-        nextEvent ? nextEvent->type() : ParamEvent::LastType /* unknown */;
+        nextEvent ? static_cast<ParamEvent::Type>(nextEvent->type())
+                  : ParamEvent::LastType /* unknown */;
 
     // First handle linear and exponential ramps which require looking ahead to
     // the next event.
