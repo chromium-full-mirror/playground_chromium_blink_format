@@ -3785,8 +3785,7 @@ void RenderLayer::calculateClipRects(
 
     if (renderer()->hasOverflowClip()) {
       IntRect newOverflowClip =
-          toRenderBox(renderer())
-              ->overflowClipRect(offset.x(), offset.y(), relevancy);
+          toRenderBox(renderer())->overflowClipRect(offset, relevancy);
       clipRects.setOverflowClipRect(
           intersection(newOverflowClip, clipRects.overflowClipRect()));
       if (renderer()->isPositioned() || renderer()->isRelPositioned())
@@ -3871,8 +3870,7 @@ void RenderLayer::calculateRects(
     // This layer establishes a clip of some kind.
     if (renderer()->hasOverflowClip())
       foregroundRect.intersect(
-          toRenderBox(renderer())
-              ->overflowClipRect(offset.x(), offset.y(), relevancy));
+          toRenderBox(renderer())->overflowClipRect(offset, relevancy));
     if (renderer()->hasClip()) {
       // Clip applies to *us* as well, so go ahead and update the damageRect.
       IntRect newPosClip =
@@ -3946,7 +3944,7 @@ void RenderLayer::repaintBlockSelectionGaps() {
   IntRect rect = m_blockSelectionGapsBounds;
   rect.move(-scrolledContentOffset());
   if (renderer()->hasOverflowClip())
-    rect.intersect(toRenderBox(renderer())->overflowClipRect(0, 0));
+    rect.intersect(toRenderBox(renderer())->overflowClipRect(IntPoint()));
   if (renderer()->hasClip())
     rect.intersect(toRenderBox(renderer())->clipRect(0, 0));
   if (!rect.isEmpty())

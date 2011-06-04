@@ -240,9 +240,8 @@ class RenderTable : public RenderBlock {
   virtual void computeLogicalWidth();
 
   virtual IntRect overflowClipRect(
-      int tx,
-      int ty,
-      OverlayScrollbarSizeRelevancy relevancy = IgnoreOverlayScrollbarSize);
+      const IntPoint& location,
+      OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize);
 
   virtual void addOverflowFromChildren();
 

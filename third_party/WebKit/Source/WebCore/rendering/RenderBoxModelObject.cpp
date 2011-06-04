@@ -711,7 +711,7 @@ void RenderBoxModelObject::paintFillLayerExtended(
   IntRect scrolledPaintRect = rect;
   if (clippedWithLocalScrolling) {
     // Clip to the overflow area.
-    context->clip(toRenderBox(this)->overflowClipRect(rect.x(), rect.y()));
+    context->clip(toRenderBox(this)->overflowClipRect(rect.location()));
 
     // Adjust the paint rect to reflect a scrolled content box with borders at
     // the ends.

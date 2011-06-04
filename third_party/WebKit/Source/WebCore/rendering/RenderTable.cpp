@@ -1250,10 +1250,9 @@ int RenderTable::firstLineBoxBaseline() const {
          firstNonEmptySection->firstLineBoxBaseline();
 }
 
-IntRect RenderTable::overflowClipRect(int tx,
-                                      int ty,
+IntRect RenderTable::overflowClipRect(const IntPoint& location,
                                       OverlayScrollbarSizeRelevancy relevancy) {
-  IntRect rect = RenderBlock::overflowClipRect(tx, ty, relevancy);
+  IntRect rect = RenderBlock::overflowClipRect(location, relevancy);
 
   // If we have a caption, expand the clip to include the caption.
   // FIXME: Technically this is wrong, but it's virtually impossible to fix this
@@ -1267,10 +1266,10 @@ IntRect RenderTable::overflowClipRect(int tx,
   if (m_caption) {
     if (style()->isHorizontalWritingMode()) {
       rect.setHeight(height());
-      rect.setY(ty);
+      rect.setY(location.y());
     } else {
       rect.setWidth(width());
-      rect.setX(tx);
+      rect.setX(location.x());
     }
   }
 
@@ -1288,8 +1287,8 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request,
 
   // Check kids first.
   if (!hasOverflowClip() ||
-      overflowClipRect(tx, ty).intersects(
-          result.rectForPoint(pointInContainer))) {
+      overflowClipRect(IntPoint(tx, ty))
+          .intersects(result.rectForPoint(pointInContainer))) {
     for (RenderObject* child = lastChild(); child;
          child = child->previousSibling()) {
       if (child->isBox() && !toRenderBox(child)->hasSelfPaintingLayer() &&

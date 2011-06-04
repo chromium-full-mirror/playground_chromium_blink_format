@@ -4691,8 +4691,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
       !useClip ||
       (hasControlClip()
            ? controlClipRect(toPoint(localOffset)).intersects(hitTestArea)
-           : overflowClipRect(localOffset.width(), localOffset.height(),
-                              IncludeOverlayScrollbarSize)
+           : overflowClipRect(toPoint(localOffset), IncludeOverlayScrollbarSize)
                  .intersects(hitTestArea));
   if (checkChildren) {
     // Hit test descendants first.
