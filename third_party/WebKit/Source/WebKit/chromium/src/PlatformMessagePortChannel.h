@@ -68,7 +68,7 @@ class PlatformMessagePortChannel
   // Releases ownership of the contained web channel.
   WebKit::WebMessagePortChannel* webChannelRelease();
 
-  ~PlatformMessagePortChannel();
+  virtual ~PlatformMessagePortChannel();
 
  private:
   PlatformMessagePortChannel();
