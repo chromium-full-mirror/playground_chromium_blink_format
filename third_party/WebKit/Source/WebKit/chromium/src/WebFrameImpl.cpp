@@ -307,6 +307,8 @@ class ChromePrintContext : public PrintContext {
   ChromePrintContext(Frame* frame)
       : PrintContext(frame), m_printedPageWidth(0) {}
 
+  virtual ~ChromePrintContext() {}
+
   virtual void begin(float width, float height) {
     ASSERT(!m_printedPageWidth);
     m_printedPageWidth = width;
@@ -371,6 +373,8 @@ class ChromePluginPrintContext : public ChromePrintContext {
         m_plugin(plugin),
         m_pageCount(0),
         m_printerDPI(printerDPI) {}
+
+  virtual ~ChromePluginPrintContext() {}
 
   virtual void begin(float width, float height) {}
 
