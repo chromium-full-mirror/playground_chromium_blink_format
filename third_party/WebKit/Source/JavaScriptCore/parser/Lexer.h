@@ -123,7 +123,8 @@ class Lexer {
   enum ShiftType { DoBoundsCheck, DoNotBoundsCheck };
   template <int shiftAmount, ShiftType shouldBoundsCheck>
   void internalShift();
-  ALWAYS_INLINE JSTokenType parseKeyword();
+  template <bool shouldCreateIdentifier>
+  ALWAYS_INLINE JSTokenType parseKeyword(JSTokenData*);
   template <bool shouldBuildIdentifiers>
   ALWAYS_INLINE JSTokenType parseIdentifier(JSTokenData*, unsigned);
   template <bool shouldBuildStrings>
