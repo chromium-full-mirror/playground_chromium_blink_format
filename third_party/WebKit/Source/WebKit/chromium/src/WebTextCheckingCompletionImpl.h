@@ -45,6 +45,8 @@ class WebTextCheckingCompletionImpl : public WebTextCheckingCompletion {
                                 WebCore::SpellChecker* spellchecker)
       : m_identifier(identifier), m_spellChecker(spellchecker) {}
 
+  virtual ~WebTextCheckingCompletionImpl() {}
+
   virtual void didFinishCheckingText(const WebVector<WebTextCheckingResult>&);
 
  private:
