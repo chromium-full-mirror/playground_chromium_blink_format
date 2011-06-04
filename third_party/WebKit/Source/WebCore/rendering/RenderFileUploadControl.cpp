@@ -219,8 +219,7 @@ PassRefPtr<RenderStyle> RenderFileUploadControl::createButtonStyle(
 }
 
 void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
-                                          int tx,
-                                          int ty) {
+                                          const IntPoint& paintOffset) {
   if (style()->visibility() != VISIBLE)
     return;
   ASSERT(m_fileChooser);
@@ -230,7 +229,7 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
   if (paintInfo.phase == PaintPhaseForeground ||
       paintInfo.phase == PaintPhaseChildBlockBackgrounds) {
     IntRect clipRect(
-        tx + borderLeft(), ty + borderTop(),
+        paintOffset.x() + borderLeft(), paintOffset.y() + borderTop(),
         width() - borderLeft() - borderRight(),
         height() - borderBottom() - borderTop() + buttonShadowHeight);
     if (clipRect.isEmpty())
@@ -247,7 +246,7 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
         RespectDirection | RespectDirectionOverride);
 
     // Determine where the filename should be placed
-    int contentLeft = tx + borderLeft() + paddingLeft();
+    int contentLeft = paintOffset.x() + borderLeft() + paddingLeft();
     int buttonAndIconWidth =
         m_button->renderBox()->width() + afterButtonSpacing +
         (m_fileChooser->icon() ? iconWidth + iconFilenameSpacing : 0);
@@ -275,8 +274,8 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
 
     if (m_fileChooser->icon()) {
       // Determine where the icon should be placed
-      int iconY =
-          ty + borderTop() + paddingTop() + (contentHeight() - iconHeight) / 2;
+      int iconY = paintOffset.y() + borderTop() + paddingTop() +
+                  (contentHeight() - iconHeight) / 2;
       int iconX;
       if (style()->isLeftToRightDirection())
         iconX =
@@ -292,7 +291,7 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
   }
 
   // Paint the children.
-  RenderBlock::paintObject(paintInfo, tx, ty);
+  RenderBlock::paintObject(paintInfo, paintOffset);
 }
 
 void RenderFileUploadControl::computePreferredLogicalWidths() {
