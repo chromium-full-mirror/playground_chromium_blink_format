@@ -132,7 +132,7 @@ class JSParser {
     bool m_isLoop;
   };
 
-  void next(unsigned lexType = 0) {
+  ALWAYS_INLINE void next(unsigned lexType = 0) {
     m_lastLine = m_token.m_info.line;
     m_lastTokenEnd = m_token.m_info.endOffset;
     m_lexer->setLastLineNumber(m_lastLine);
@@ -140,22 +140,24 @@ class JSParser {
         m_lexer->lex(&m_token.m_data, &m_token.m_info, lexType, strictMode());
   }
 
-  bool nextTokenIsColon() { return m_lexer->nextTokenIsColon(); }
+  ALWAYS_INLINE bool nextTokenIsColon() { return m_lexer->nextTokenIsColon(); }
 
-  bool consume(JSTokenType expected, unsigned flags = 0) {
+  ALWAYS_INLINE bool consume(JSTokenType expected, unsigned flags = 0) {
     bool result = m_token.m_type == expected;
     failIfFalse(result);
     next(flags);
     return result;
   }
 
-  bool match(JSTokenType expected) { return m_token.m_type == expected; }
+  ALWAYS_INLINE bool match(JSTokenType expected) {
+    return m_token.m_type == expected;
+  }
 
-  int tokenStart() { return m_token.m_info.startOffset; }
+  ALWAYS_INLINE int tokenStart() { return m_token.m_info.startOffset; }
 
-  int tokenLine() { return m_token.m_info.line; }
+  ALWAYS_INLINE int tokenLine() { return m_token.m_info.line; }
 
-  int tokenEnd() { return m_token.m_info.endOffset; }
+  ALWAYS_INLINE int tokenEnd() { return m_token.m_info.endOffset; }
 
   void startLoop() { currentScope()->startLoop(); }
   void endLoop() { currentScope()->endLoop(); }
