@@ -116,9 +116,7 @@ ScriptController::ScriptController(Frame* frame)
 {
 }
 
-ScriptController::~ScriptController() {
-  m_proxy->disconnectFrame();
-}
+ScriptController::~ScriptController() {}
 
 void ScriptController::clearScriptObjects() {
   PluginObjectMap::iterator it = m_pluginObjects.begin();
