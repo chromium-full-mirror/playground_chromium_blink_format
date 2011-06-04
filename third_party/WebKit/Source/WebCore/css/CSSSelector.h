@@ -170,7 +170,6 @@ class CSSSelector {
     PseudoSingleButton,
     PseudoNoButton,
     PseudoSelection,
-    PseudoFileUploadButton,
     PseudoInputListButton,
     PseudoLeftPage,
     PseudoRightPage,
