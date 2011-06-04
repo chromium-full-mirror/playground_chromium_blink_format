@@ -61,6 +61,8 @@ class ResourceHandleInternal : public WebURLLoaderClient {
         m_client(client),
         m_state(ConnectionStateNew) {}
 
+  virtual ~ResourceHandleInternal() {}
+
   void start();
   void cancel();
   void setDefersLoading(bool);
