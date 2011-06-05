@@ -952,9 +952,10 @@ WebCore::ResourceError FrameLoaderClientQt::pluginWillHandleLoadError(
                                   QCoreApplication::UnicodeUTF8));
 }
 
-bool FrameLoaderClientQt::shouldFallBack(const WebCore::ResourceError&) {
-  notImplemented();
-  return false;
+bool FrameLoaderClientQt::shouldFallBack(const WebCore::ResourceError& error) {
+  return !(
+      error.isCancellation() ||
+      (error.errorCode() == WebKitErrorFrameLoadInterruptedByPolicyChange));
 }
 
 WTF::PassRefPtr<WebCore::DocumentLoader>
