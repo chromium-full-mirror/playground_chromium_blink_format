@@ -301,7 +301,7 @@ void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
     for (ListHashSet<RenderInline*>::iterator it = info.outlineObjects->begin();
          it != end; ++it) {
       RenderInline* flow = *it;
-      flow->paintOutline(info.context, tx, ty);
+      flow->paintOutline(info.context, IntPoint(tx, ty));
     }
     info.outlineObjects->clear();
   }

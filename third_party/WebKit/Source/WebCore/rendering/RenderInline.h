@@ -84,7 +84,7 @@ class RenderInline : public RenderBoxModelObject {
   IntSize relativePositionedInlineOffset(const RenderBox* child) const;
 
   virtual void addFocusRingRects(Vector<IntRect>&, const IntPoint&);
-  void paintOutline(GraphicsContext*, int tx, int ty);
+  void paintOutline(GraphicsContext*, const IntPoint&);
 
   using RenderBoxModelObject::continuation;
   using RenderBoxModelObject::setContinuation;
@@ -207,8 +207,7 @@ class RenderInline : public RenderBoxModelObject {
   static RenderInline* cloneInline(RenderInline* src);
 
   void paintOutlineForLine(GraphicsContext*,
-                           int tx,
-                           int ty,
+                           const IntPoint&,
                            const IntRect& prevLine,
                            const IntRect& thisLine,
                            const IntRect& nextLine,
