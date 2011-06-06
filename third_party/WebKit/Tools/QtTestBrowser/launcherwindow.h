@@ -214,6 +214,8 @@ class LauncherWindow : public MainWindow {
   void showUserAgentDialog();
 
   void printURL(const QUrl&);
+  void downloadRequest(const QNetworkRequest&);
+  void fileDownloadFinished();
 
  public slots:
   LauncherWindow* newWindow();
@@ -246,6 +248,7 @@ class LauncherWindow : public MainWindow {
   QAction* m_formatMenuAction;
 
   QPropertyAnimation* m_zoomAnimation;
+  QNetworkReply* m_reply;
   QList<QTouchEvent::TouchPoint> m_touchPoints;
   bool m_touchMocking;
 
