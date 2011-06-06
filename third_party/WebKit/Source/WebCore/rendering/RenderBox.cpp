@@ -657,11 +657,11 @@ bool RenderBox::logicalScroll(ScrollLogicalDirection direction,
 }
 
 bool RenderBox::canBeScrolledAndHasScrollableArea() const {
-  return canBeProgramaticallyScrolled(false) &&
+  return canBeProgramaticallyScrolled() &&
          (scrollHeight() != clientHeight() || scrollWidth() != clientWidth());
 }
 
-bool RenderBox::canBeProgramaticallyScrolled(bool) const {
+bool RenderBox::canBeProgramaticallyScrolled() const {
   return (hasOverflowClip() &&
           (scrollsOverflow() || (node() && node()->rendererIsEditable()))) ||
          (node() && node()->isDocumentNode());

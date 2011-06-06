@@ -1457,12 +1457,10 @@ void RenderLayer::scrollTo(int x, int y) {
 }
 
 void RenderLayer::scrollRectToVisible(const IntRect& rect,
-                                      bool scrollToAnchor,
                                       const ScrollAlignment& alignX,
                                       const ScrollAlignment& alignY) {
   RenderLayer* parentLayer = 0;
   IntRect newRect = rect;
-  int xOffset = 0, yOffset = 0;
 
   // We may end up propagating a scroll event. It is important that we suspend
   // events until
@@ -1497,8 +1495,8 @@ void RenderLayer::scrollRectToVisible(const IntRect& rect,
                 rect.width(), rect.height());
     IntRect r = getRectToExpose(layerBounds, exposeRect, alignX, alignY);
 
-    xOffset = r.x() - absPos.x();
-    yOffset = r.y() - absPos.y();
+    int xOffset = r.x() - absPos.x();
+    int yOffset = r.y() - absPos.y();
     // Adjust offsets if they're outside of the allowable range.
     xOffset = max(0, min(scrollWidth() - layerBounds.width(), xOffset));
     yOffset = max(0, min(scrollHeight() - layerBounds.height(), yOffset));
@@ -1513,15 +1511,15 @@ void RenderLayer::scrollRectToVisible(const IntRect& rect,
       newRect.setY(rect.y() - diffY);
     }
   } else if (!parentLayer && renderer()->isBox() &&
-             renderBox()->canBeProgramaticallyScrolled(scrollToAnchor)) {
+             renderBox()->canBeProgramaticallyScrolled()) {
     if (frameView) {
       if (renderer()->document() && renderer()->document()->ownerElement() &&
           renderer()->document()->ownerElement()->renderer()) {
         IntRect viewRect = frameView->visibleContentRect();
         IntRect r = getRectToExpose(viewRect, rect, alignX, alignY);
 
-        xOffset = r.x();
-        yOffset = r.y();
+        int xOffset = r.x();
+        int yOffset = r.y();
         // Adjust offsets if they're outside of the allowable range.
         xOffset = max(0, min(frameView->contentsWidth(), xOffset));
         yOffset = max(0, min(frameView->contentsHeight(), yOffset));
@@ -1555,7 +1553,7 @@ void RenderLayer::scrollRectToVisible(const IntRect& rect,
   }
 
   if (parentLayer)
-    parentLayer->scrollRectToVisible(newRect, scrollToAnchor, alignX, alignY);
+    parentLayer->scrollRectToVisible(newRect, alignX, alignY);
 
   if (frameView)
     frameView->resumeScheduledEvents();
@@ -1663,7 +1661,7 @@ void RenderLayer::autoscroll() {
 
   IntPoint currentDocumentPosition = frameView->windowToContents(
       frame->eventHandler()->currentMousePosition());
-  scrollRectToVisible(IntRect(currentDocumentPosition, IntSize(1, 1)), false,
+  scrollRectToVisible(IntRect(currentDocumentPosition, IntSize(1, 1)),
                       ScrollAlignment::alignToEdgeIfNeeded,
                       ScrollAlignment::alignToEdgeIfNeeded);
 }

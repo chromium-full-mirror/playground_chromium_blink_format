@@ -266,11 +266,11 @@ void Element::scrollIntoView(bool alignToTop) {
   // Align to the top / bottom and to the closest edge.
   if (alignToTop)
     renderer()->enclosingLayer()->scrollRectToVisible(
-        bounds, false, ScrollAlignment::alignToEdgeIfNeeded,
+        bounds, ScrollAlignment::alignToEdgeIfNeeded,
         ScrollAlignment::alignTopAlways);
   else
     renderer()->enclosingLayer()->scrollRectToVisible(
-        bounds, false, ScrollAlignment::alignToEdgeIfNeeded,
+        bounds, ScrollAlignment::alignToEdgeIfNeeded,
         ScrollAlignment::alignBottomAlways);
 }
 
@@ -283,11 +283,11 @@ void Element::scrollIntoViewIfNeeded(bool centerIfNeeded) {
   IntRect bounds = getRect();
   if (centerIfNeeded)
     renderer()->enclosingLayer()->scrollRectToVisible(
-        bounds, false, ScrollAlignment::alignCenterIfNeeded,
+        bounds, ScrollAlignment::alignCenterIfNeeded,
         ScrollAlignment::alignCenterIfNeeded);
   else
     renderer()->enclosingLayer()->scrollRectToVisible(
-        bounds, false, ScrollAlignment::alignToEdgeIfNeeded,
+        bounds, ScrollAlignment::alignToEdgeIfNeeded,
         ScrollAlignment::alignToEdgeIfNeeded);
 }
 

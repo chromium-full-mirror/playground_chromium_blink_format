@@ -100,7 +100,7 @@ class RenderTextControl : public RenderBlock {
 
   virtual void addFocusRingRects(Vector<IntRect>&, const IntPoint&);
 
-  virtual bool canBeProgramaticallyScrolled(bool) const { return true; }
+  virtual bool canBeProgramaticallyScrolled() const { return true; }
 
   virtual bool requiresForcedStyleRecalcPropagation() const { return true; }
 

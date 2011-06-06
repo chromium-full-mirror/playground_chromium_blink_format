@@ -244,7 +244,6 @@ class RenderLayer : public ScrollableArea {
   void scrollToYOffset(int y) { scrollToOffset(scrollXOffset(), y); }
   void scrollRectToVisible(
       const IntRect&,
-      bool scrollToAnchor = false,
       const ScrollAlignment& alignX = ScrollAlignment::alignCenterIfNeeded,
       const ScrollAlignment& alignY = ScrollAlignment::alignCenterIfNeeded);
 

@@ -2018,7 +2018,7 @@ void FrameSelection::revealSelection(const ScrollAlignment& alignment,
     // See <rdar://problem/4799899>.
     if (RenderLayer* layer =
             start.deprecatedNode()->renderer()->enclosingLayer()) {
-      layer->scrollRectToVisible(rect, false, alignment, alignment);
+      layer->scrollRectToVisible(rect, alignment, alignment);
       updateAppearance();
     }
   }
