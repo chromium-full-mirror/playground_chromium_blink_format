@@ -63,8 +63,7 @@ class RenderLineBoxList {
                const HitTestRequest&,
                HitTestResult&,
                const IntPoint& pointInContainer,
-               int tx,
-               int ty,
+               const IntPoint& accumulatedOffset,
                HitTestAction) const;
 
  private:

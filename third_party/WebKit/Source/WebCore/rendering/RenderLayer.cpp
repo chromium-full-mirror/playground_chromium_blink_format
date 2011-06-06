@@ -3490,9 +3490,10 @@ bool RenderLayer::hitTestContents(const HitTestRequest& request,
                                   const IntRect& layerBounds,
                                   const IntPoint& hitTestPoint,
                                   HitTestFilter hitTestFilter) const {
-  if (!renderer()->hitTest(request, result, hitTestPoint,
-                           layerBounds.x() - renderBoxX(),
-                           layerBounds.y() - renderBoxY(), hitTestFilter)) {
+  if (!renderer()->hitTest(
+          request, result, hitTestPoint,
+          toPoint(layerBounds.location() - renderBoxLocation()),
+          hitTestFilter)) {
     // It's wrong to set innerNode, but then claim that you didn't hit anything,
     // unless it is
     // a rect-based test.

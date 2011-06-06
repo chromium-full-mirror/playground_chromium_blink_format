@@ -311,8 +311,7 @@ bool RenderLineBoxList::hitTest(RenderBoxModelObject* renderer,
                                 const HitTestRequest& request,
                                 HitTestResult& result,
                                 const IntPoint& pointInContainer,
-                                int tx,
-                                int ty,
+                                const IntPoint& accumulatedOffset,
                                 HitTestAction hitTestAction) const {
   if (hitTestAction != HitTestForeground)
     return false;
@@ -335,7 +334,7 @@ bool RenderLineBoxList::hitTest(RenderBoxModelObject* renderer,
                     pointInContainer.y(),
                     result.rightPadding() + result.leftPadding() + 1, 1);
 
-  if (!anyLineIntersectsRect(renderer, rect, IntPoint(tx, ty)))
+  if (!anyLineIntersectsRect(renderer, rect, accumulatedOffset))
     return false;
 
   // See if our root lines contain the point.  If so, then we hit test
@@ -347,12 +346,13 @@ bool RenderLineBoxList::hitTest(RenderBoxModelObject* renderer,
     if (rangeIntersectsRect(
             renderer, curr->logicalTopVisualOverflow(root->lineTop()),
             curr->logicalBottomVisualOverflow(root->lineBottom()), rect,
-            IntPoint(tx, ty))) {
-      bool inside = curr->nodeAtPoint(request, result, pointInContainer, tx, ty,
-                                      root->lineTop(), root->lineBottom());
+            accumulatedOffset)) {
+      bool inside = curr->nodeAtPoint(
+          request, result, pointInContainer, accumulatedOffset.x(),
+          accumulatedOffset.y(), root->lineTop(), root->lineBottom());
       if (inside) {
-        renderer->updateHitTestResult(result,
-                                      pointInContainer - IntSize(tx, ty));
+        renderer->updateHitTestResult(
+            result, toPoint(pointInContainer - accumulatedOffset));
         return true;
       }
     }

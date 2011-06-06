@@ -4765,7 +4765,7 @@ bool RenderBlock::hitTestFloats(const HitTestRequest& request,
       IntPoint childPoint = flipFloatForWritingMode(
           floatingObject, IntPoint(tx + xOffset, ty + yOffset));
       if (floatingObject->m_renderer->hitTest(request, result, pointInContainer,
-                                              childPoint.x(), childPoint.y())) {
+                                              childPoint)) {
         updateHitTestResult(result, pointInContainer - toSize(childPoint));
         return true;
       }
@@ -4843,8 +4843,8 @@ bool RenderBlock::hitTestContents(const HitTestRequest& request,
                                   HitTestAction hitTestAction) {
   if (childrenInline() && !isTable()) {
     // We have to hit-test our line boxes.
-    if (m_lineBoxes.hitTest(this, request, result, pointInContainer, tx, ty,
-                            hitTestAction))
+    if (m_lineBoxes.hitTest(this, request, result, pointInContainer,
+                            IntPoint(tx, ty), hitTestAction))
       return true;
   } else {
     // Hit test our children.
