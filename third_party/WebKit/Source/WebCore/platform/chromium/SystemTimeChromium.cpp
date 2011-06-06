@@ -33,12 +33,22 @@
 
 #include "NotImplemented.h"
 #include "PlatformBridge.h"
+#include <wtf/CurrentTime.h>
 
 namespace WebCore {
 
 // Get the current time in seconds since epoch.
 double currentTime() {
   return PlatformBridge::currentTime();
+}
+
+double monotonicallyIncreasingTime() {
+  static double lastTime = 0;
+  double currentTimeNow = currentTime();
+  if (currentTimeNow < lastTime)
+    return lastTime;
+  lastTime = currentTimeNow;
+  return currentTimeNow;
 }
 
 float userIdleTime() {
