@@ -2752,7 +2752,7 @@ void RenderBlock::paintColumnContents(PaintInfo& paintInfo,
       int finalX = tx + offset.width();
       int finalY = ty + offset.height();
       if (paintingFloats)
-        paintFloats(info, finalX, finalY,
+        paintFloats(info, IntPoint(finalX, finalY),
                     paintInfo.phase == PaintPhaseSelection ||
                         paintInfo.phase == PaintPhaseTextClip);
       else
@@ -2780,10 +2780,11 @@ void RenderBlock::paintContents(PaintInfo& paintInfo, int tx, int ty) {
   if (childrenInline())
     m_lineBoxes.paint(this, paintInfo, tx, ty);
   else
-    paintChildren(paintInfo, tx, ty);
+    paintChildren(paintInfo, IntPoint(tx, ty));
 }
 
-void RenderBlock::paintChildren(PaintInfo& paintInfo, int tx, int ty) {
+void RenderBlock::paintChildren(PaintInfo& paintInfo,
+                                const IntPoint& paintOffset) {
   PaintPhase newPhase = (paintInfo.phase == PaintPhaseChildOutlines)
                             ? PaintPhaseOutline
                             : paintInfo.phase;
@@ -2809,26 +2810,27 @@ void RenderBlock::paintChildren(PaintInfo& paintInfo, int tx, int ty) {
     bool checkBeforeAlways =
         !childrenInline() &&
         (usePrintRect && child->style()->pageBreakBefore() == PBALWAYS);
-    if (checkBeforeAlways && (ty + child->y()) > paintInfo.rect.y() &&
-        (ty + child->y()) < paintInfo.rect.maxY()) {
-      view()->setBestTruncatedAt(ty + child->y(), this, true);
+    int absoluteChildY = paintOffset.y() + child->y();
+    if (checkBeforeAlways && absoluteChildY > paintInfo.rect.y() &&
+        absoluteChildY < paintInfo.rect.maxY()) {
+      view()->setBestTruncatedAt(absoluteChildY, this, true);
       return;
     }
 
     if (!child->isFloating() && child->isReplaced() && usePrintRect &&
         child->height() <= renderView->printRect().height()) {
       // Paginate block-level replaced elements.
-      if (ty + child->y() + child->height() > renderView->printRect().maxY()) {
-        if (ty + child->y() < renderView->truncatedAt())
-          renderView->setBestTruncatedAt(ty + child->y(), child);
+      if (absoluteChildY + child->height() > renderView->printRect().maxY()) {
+        if (absoluteChildY < renderView->truncatedAt())
+          renderView->setBestTruncatedAt(absoluteChildY, child);
         // If we were able to truncate, don't paint.
-        if (ty + child->y() >= renderView->truncatedAt())
+        if (absoluteChildY >= renderView->truncatedAt())
           break;
       }
     }
 
-    IntPoint childPoint = flipForWritingMode(child, IntPoint(tx, ty),
-                                             ParentToChildFlippingAdjustment);
+    IntPoint childPoint =
+        flipForWritingMode(child, paintOffset, ParentToChildFlippingAdjustment);
     if (!child->hasSelfPaintingLayer() && !child->isFloating())
       child->paint(info, childPoint.x(), childPoint.y());
 
@@ -2837,9 +2839,9 @@ void RenderBlock::paintChildren(PaintInfo& paintInfo, int tx, int ty) {
         !childrenInline() &&
         (usePrintRect && child->style()->pageBreakAfter() == PBALWAYS);
     if (checkAfterAlways &&
-        (ty + child->y() + child->height()) > paintInfo.rect.y() &&
-        (ty + child->y() + child->height()) < paintInfo.rect.maxY()) {
-      view()->setBestTruncatedAt(ty + child->y() + child->height() +
+        (absoluteChildY + child->height()) > paintInfo.rect.y() &&
+        (absoluteChildY + child->height()) < paintInfo.rect.maxY()) {
+      view()->setBestTruncatedAt(absoluteChildY + child->height() +
                                      max(0, child->collapsedMarginAfter()),
                                  this, true);
       return;
@@ -2934,7 +2936,7 @@ void RenderBlock::paintObject(PaintInfo& paintInfo,
       paintColumnContents(paintInfo, scrolledOffset.x(), scrolledOffset.y(),
                           true);
     else
-      paintFloats(paintInfo, scrolledOffset.x(), scrolledOffset.y(),
+      paintFloats(paintInfo, scrolledOffset,
                   paintPhase == PaintPhaseSelection ||
                       paintPhase == PaintPhaseTextClip);
   }
@@ -3006,8 +3008,7 @@ IntPoint RenderBlock::flipFloatForWritingMode(const FloatingObject* child,
 }
 
 void RenderBlock::paintFloats(PaintInfo& paintInfo,
-                              int tx,
-                              int ty,
+                              const IntPoint& paintOffset,
                               bool preservePhase) {
   if (!m_floatingObjects)
     return;
@@ -3023,10 +3024,10 @@ void RenderBlock::paintFloats(PaintInfo& paintInfo,
       currentPaintInfo.phase =
           preservePhase ? paintInfo.phase : PaintPhaseBlockBackground;
       IntPoint childPoint = flipFloatForWritingMode(
-          r,
-          IntPoint(
-              tx + xPositionForFloatIncludingMargin(r) - r->m_renderer->x(),
-              ty + yPositionForFloatIncludingMargin(r) - r->m_renderer->y()));
+          r, IntPoint(paintOffset.x() + xPositionForFloatIncludingMargin(r) -
+                          r->m_renderer->x(),
+                      paintOffset.y() + yPositionForFloatIncludingMargin(r) -
+                          r->m_renderer->y()));
       r->m_renderer->paint(currentPaintInfo, childPoint.x(), childPoint.y());
       if (!preservePhase) {
         currentPaintInfo.phase = PaintPhaseChildBlockBackgrounds;
@@ -3042,7 +3043,8 @@ void RenderBlock::paintFloats(PaintInfo& paintInfo,
   }
 }
 
-void RenderBlock::paintEllipsisBoxes(PaintInfo& paintInfo, int tx, int ty) {
+void RenderBlock::paintEllipsisBoxes(PaintInfo& paintInfo,
+                                     const IntPoint& paintOffset) {
   if (!paintInfo.shouldPaintWithinRoot(this) || !firstLineBox())
     return;
 
@@ -3050,7 +3052,7 @@ void RenderBlock::paintEllipsisBoxes(PaintInfo& paintInfo, int tx, int ty) {
       paintInfo.phase == PaintPhaseForeground) {
     // We can check the first box and last box and avoid painting if we don't
     // intersect.
-    int yPos = ty + firstLineBox()->y();
+    int yPos = paintOffset.y() + firstLineBox()->y();
     int h = lastLineBox()->y() + lastLineBox()->logicalHeight() -
             firstLineBox()->y();
     if (yPos >= paintInfo.rect.maxY() || yPos + h <= paintInfo.rect.y())
@@ -3062,11 +3064,11 @@ void RenderBlock::paintEllipsisBoxes(PaintInfo& paintInfo, int tx, int ty) {
     // based off positions of our first line box or our last line box.
     for (RootInlineBox* curr = firstRootBox(); curr;
          curr = curr->nextRootBox()) {
-      yPos = ty + curr->y();
+      yPos = paintOffset.y() + curr->y();
       h = curr->logicalHeight();
       if (curr->ellipsisBox() && yPos < paintInfo.rect.maxY() &&
           yPos + h > paintInfo.rect.y())
-        curr->paintEllipsisBox(paintInfo, IntPoint(tx, ty), curr->lineTop(),
+        curr->paintEllipsisBox(paintInfo, paintOffset, curr->lineTop(),
                                curr->lineBottom());
     }
   }
