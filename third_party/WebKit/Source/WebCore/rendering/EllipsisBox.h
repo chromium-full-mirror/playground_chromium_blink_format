@@ -73,8 +73,7 @@ class EllipsisBox : public InlineBox {
     return m_selectionState;
   }
   void paintSelection(GraphicsContext*,
-                      int tx,
-                      int ty,
+                      const IntPoint&,
                       RenderStyle*,
                       const Font&);
 

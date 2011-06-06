@@ -50,7 +50,7 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
 
   const Font& font = style->font();
   if (selectionState() != RenderObject::SelectionNone) {
-    paintSelection(context, paintOffset.x(), paintOffset.y(), style, font);
+    paintSelection(context, paintOffset, style, font);
 
     // Select the correct color for painting the text.
     Color foreground = paintInfo.forceBlackText
@@ -100,8 +100,7 @@ IntRect EllipsisBox::selectionRect(int tx, int ty) {
 }
 
 void EllipsisBox::paintSelection(GraphicsContext* context,
-                                 int tx,
-                                 int ty,
+                                 const IntPoint& paintOffset,
                                  RenderStyle* style,
                                  const Font& font) {
   Color textColor = style->visitedDependentColor(CSSPropertyColor);
@@ -118,12 +117,14 @@ void EllipsisBox::paintSelection(GraphicsContext* context,
   GraphicsContextStateSaver stateSaver(*context);
   int top = root()->selectionTop();
   int h = root()->selectionHeight();
-  context->clip(IntRect(x() + tx, top + ty, m_logicalWidth, h));
+  context->clip(
+      IntRect(x() + paintOffset.x(), top + paintOffset.y(), m_logicalWidth, h));
   // FIXME: Why is this always LTR? Fix by passing correct text run flags below.
   context->drawHighlightForText(
       font, RenderBlock::constructTextRun(renderer(), font, m_str, style,
                                           TextRun::AllowTrailingExpansion),
-      IntPoint(x() + tx, y() + ty + top), h, c, style->colorSpace());
+      IntPoint(x() + paintOffset.x(), y() + paintOffset.y() + top), h, c,
+      style->colorSpace());
 }
 
 bool EllipsisBox::nodeAtPoint(const HitTestRequest& request,
