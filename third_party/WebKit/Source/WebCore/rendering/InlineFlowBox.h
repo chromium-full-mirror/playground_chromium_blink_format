@@ -127,7 +127,7 @@ class InlineFlowBox : public InlineBox {
   IntRect roundedFrameRect() const;
 
   virtual void paintBoxDecorations(PaintInfo&, const IntPoint&);
-  virtual void paintMask(PaintInfo&, int tx, int ty);
+  virtual void paintMask(PaintInfo&, const IntPoint&);
   void paintFillLayers(const PaintInfo&,
                        const Color&,
                        const FillLayer*,
