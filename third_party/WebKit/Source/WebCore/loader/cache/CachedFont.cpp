@@ -29,7 +29,7 @@
 
 // FIXME: This should really be a blacklist instead of a whitelist
 #if USE(CG) || PLATFORM(QT) || PLATFORM(GTK) ||                         \
-    (PLATFORM(CHROMIUM) && (!OS(DARWIN) || USE(SKIA_MAC_ON_CHROME))) || \
+    (PLATFORM(CHROMIUM) && (!OS(DARWIN) || USE(SKIA_ON_MAC_CHROME))) || \
     PLATFORM(HAIKU) || OS(WINCE) || PLATFORM(ANDROID) || PLATFORM(BREWMP)
 #define STORE_FONT_CUSTOM_PLATFORM_DATA
 #endif
