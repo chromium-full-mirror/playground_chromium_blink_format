@@ -214,8 +214,10 @@ class LauncherWindow : public MainWindow {
   void showUserAgentDialog();
 
   void printURL(const QUrl&);
+#if !defined(QT_NO_FILEDIALOG) && !defined(QT_NO_MESSAGEBOX)
   void downloadRequest(const QNetworkRequest&);
   void fileDownloadFinished();
+#endif
 
  public slots:
   LauncherWindow* newWindow();
@@ -248,7 +250,9 @@ class LauncherWindow : public MainWindow {
   QAction* m_formatMenuAction;
 
   QPropertyAnimation* m_zoomAnimation;
+#if !defined(QT_NO_FILEDIALOG) && !defined(QT_NO_MESSAGEBOX)
   QNetworkReply* m_reply;
+#endif
   QList<QTouchEvent::TouchPoint> m_touchPoints;
   bool m_touchMocking;
 
