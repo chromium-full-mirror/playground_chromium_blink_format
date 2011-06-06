@@ -2072,6 +2072,9 @@ void LayoutTestController::setPageVisibility(const CppArgumentList& arguments,
     else if (newVisibility == "hidden")
       m_shell->webView()->setVisibilityState(WebPageVisibilityStateHidden,
                                              false);
+    else if (newVisibility == "prerender")
+      m_shell->webView()->setVisibilityState(WebPageVisibilityStatePrerender,
+                                             false);
   }
 }
 

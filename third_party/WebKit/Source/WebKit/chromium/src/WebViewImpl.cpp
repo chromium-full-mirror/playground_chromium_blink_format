@@ -2540,7 +2540,8 @@ void WebViewImpl::setVisibilityState(WebPageVisibilityState visibilityState,
     return;
 
   ASSERT(visibilityState == WebPageVisibilityStateVisible ||
-         visibilityState == WebPageVisibilityStateHidden);
+         visibilityState == WebPageVisibilityStateHidden ||
+         visibilityState == WebPageVisibilityStatePrerender);
   m_page->setVisibilityState(
       static_cast<PageVisibilityState>(static_cast<int>(visibilityState)),
       isInitialState);
