@@ -46,7 +46,6 @@ enum CompositeOperator {
   CompositeDestinationAtop,
   CompositeXOR,
   CompositePlusDarker,
-  CompositeHighlight,
   CompositePlusLighter
 };
 
