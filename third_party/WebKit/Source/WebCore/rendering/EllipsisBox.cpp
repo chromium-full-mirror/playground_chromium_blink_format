@@ -88,15 +88,14 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
   }
 }
 
-IntRect EllipsisBox::selectionRect(int tx, int ty) {
+IntRect EllipsisBox::selectionRect() {
   RenderStyle* style = m_renderer->style(m_firstLine);
   const Font& font = style->font();
   // FIXME: Why is this always LTR? Fix by passing correct text run flags below.
   return enclosingIntRect(font.selectionRectForText(
       RenderBlock::constructTextRun(renderer(), font, m_str, style,
                                     TextRun::AllowTrailingExpansion),
-      IntPoint(x() + tx, y() + ty + root()->selectionTop()),
-      root()->selectionHeight()));
+      IntPoint(x(), y() + root()->selectionTop()), root()->selectionHeight()));
 }
 
 void EllipsisBox::paintSelection(GraphicsContext* context,

@@ -65,7 +65,7 @@ class EllipsisBox : public InlineBox {
   void setSelectionState(RenderObject::SelectionState s) {
     m_selectionState = s;
   }
-  IntRect selectionRect(int tx, int ty);
+  IntRect selectionRect();
 
  private:
   virtual int height() const { return m_height; }

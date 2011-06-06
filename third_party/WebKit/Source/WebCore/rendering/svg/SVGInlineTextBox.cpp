@@ -122,10 +122,7 @@ FloatRect SVGInlineTextBox::selectionRectForTextFragment(
   return selectionRect;
 }
 
-IntRect SVGInlineTextBox::selectionRect(int,
-                                        int,
-                                        int startPosition,
-                                        int endPosition) {
+IntRect SVGInlineTextBox::selectionRect(int startPosition, int endPosition) {
   int boxStart = start();
   startPosition = max(startPosition - boxStart, 0);
   endPosition = min(endPosition - boxStart, static_cast<int>(len()));

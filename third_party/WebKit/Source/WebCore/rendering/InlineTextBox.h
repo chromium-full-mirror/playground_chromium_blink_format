@@ -127,7 +127,7 @@ class InlineTextBox : public InlineBox {
     return IntRect(x(), y(), width(), height());
   }
 
-  virtual IntRect selectionRect(int absx, int absy, int startPos, int endPos);
+  virtual IntRect selectionRect(int startPos, int endPos);
   bool isSelected(int startPos, int endPos) const;
   void selectionStartEnd(int& sPos, int& ePos);
 
