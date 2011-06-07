@@ -128,15 +128,6 @@ typedef void (*WKBundlePageDidReceiveTitleForFrameCallback)(
     WKBundleFrameRef frame,
     WKTypeRef* userData,
     const void* clientInfo);
-typedef void (*WKBundlePageDidFirstLayoutForFrame)(WKBundlePageRef page,
-                                                   WKBundleFrameRef frame,
-                                                   WKTypeRef* userData,
-                                                   const void* clientInfo);
-typedef void (*WKBundlePageDidFirstVisuallyNonEmptyLayoutForFrame)(
-    WKBundlePageRef page,
-    WKBundleFrameRef frame,
-    WKTypeRef* userData,
-    const void* clientInfo);
 typedef void (*WKBundlePageDidRemoveFrameFromHierarchyCallback)(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
@@ -152,7 +143,19 @@ typedef void (*WKBundlePageDidRunInsecureContentForFrameCallback)(
     WKBundleFrameRef frame,
     WKTypeRef* userData,
     const void* clientInfo);
-// FIXME: There are no WKPage equivilent of these functions yet.
+typedef void (*WKBundlePageDidFirstLayoutForFrameCallback)(
+    WKBundlePageRef page,
+    WKBundleFrameRef frame,
+    WKTypeRef* userData,
+    const void* clientInfo);
+typedef void (*WKBundlePageDidFirstVisuallyNonEmptyLayoutForFrameCallback)(
+    WKBundlePageRef page,
+    WKBundleFrameRef frame,
+    WKTypeRef* userData,
+    const void* clientInfo);
+typedef void (*WKBundlePageDidLayoutForFrameCallback)(WKBundlePageRef page,
+                                                      WKBundleFrameRef frame,
+                                                      const void* clientInfo);
 typedef void (*WKBundlePageDidClearWindowObjectForFrameCallback)(
     WKBundlePageRef page,
     WKBundleFrameRef frame,
@@ -191,16 +194,14 @@ struct WKBundlePageLoaderClient {
   WKBundlePageDidSameDocumentNavigationForFrameCallback
       didSameDocumentNavigationForFrame;
   WKBundlePageDidReceiveTitleForFrameCallback didReceiveTitleForFrame;
-  WKBundlePageDidFirstLayoutForFrame didFirstLayoutForFrame;
-  WKBundlePageDidFirstVisuallyNonEmptyLayoutForFrame
+  WKBundlePageDidFirstLayoutForFrameCallback didFirstLayoutForFrame;
+  WKBundlePageDidFirstVisuallyNonEmptyLayoutForFrameCallback
       didFirstVisuallyNonEmptyLayoutForFrame;
   WKBundlePageDidRemoveFrameFromHierarchyCallback didRemoveFrameFromHierarchy;
   WKBundlePageDidDisplayInsecureContentForFrameCallback
       didDisplayInsecureContentForFrame;
   WKBundlePageDidRunInsecureContentForFrameCallback
       didRunInsecureContentForFrame;
-
-  // FIXME: There are no WKPage equivilent of these functions yet.
   WKBundlePageDidClearWindowObjectForFrameCallback didClearWindowObjectForFrame;
   WKBundlePageDidCancelClientRedirectForFrameCallback
       didCancelClientRedirectForFrame;
@@ -208,6 +209,7 @@ struct WKBundlePageLoaderClient {
       willPerformClientRedirectForFrame;
   WKBundlePageDidHandleOnloadEventsForFrameCallback
       didHandleOnloadEventsForFrame;
+  WKBundlePageDidLayoutForFrameCallback didLayoutForFrame;
 };
 typedef struct WKBundlePageLoaderClient WKBundlePageLoaderClient;
 
@@ -371,15 +373,15 @@ typedef bool (*WKBundlePageShouldRubberBandInDirectionCallback)(
     WKBundlePageRef page,
     WKScrollDirection scrollDirection,
     const void* clientInfo);
-typedef WKBundlePageUIElementVisibility (*WKBundlePageStatusBarIsVisible)(
+typedef WKBundlePageUIElementVisibility (
+    *WKBundlePageStatusBarIsVisibleCallback)(WKBundlePageRef page,
+                                             const void* clientInfo);
+typedef WKBundlePageUIElementVisibility (*WKBundlePageMenuBarIsVisibleCallback)(
     WKBundlePageRef page,
     const void* clientInfo);
-typedef WKBundlePageUIElementVisibility (*WKBundlePageMenuBarIsVisible)(
-    WKBundlePageRef page,
-    const void* clientInfo);
-typedef WKBundlePageUIElementVisibility (*WKBundlePageToolbarsAreVisible)(
-    WKBundlePageRef page,
-    const void* clientInfo);
+typedef WKBundlePageUIElementVisibility (
+    *WKBundlePageToolbarsAreVisibleCallback)(WKBundlePageRef page,
+                                             const void* clientInfo);
 
 struct WKBundlePageUIClient {
   int version;
@@ -395,9 +397,9 @@ struct WKBundlePageUIClient {
   WKBundlePageGenerateFileForUploadCallback shouldGenerateFileForUpload;
   WKBundlePageGenerateFileForUploadCallback generateFileForUpload;
   WKBundlePageShouldRubberBandInDirectionCallback shouldRubberBandInDirection;
-  WKBundlePageStatusBarIsVisible statusBarIsVisible;
-  WKBundlePageMenuBarIsVisible menuBarIsVisible;
-  WKBundlePageToolbarsAreVisible toolbarsAreVisible;
+  WKBundlePageStatusBarIsVisibleCallback statusBarIsVisible;
+  WKBundlePageMenuBarIsVisibleCallback menuBarIsVisible;
+  WKBundlePageToolbarsAreVisibleCallback toolbarsAreVisible;
 };
 typedef struct WKBundlePageUIClient WKBundlePageUIClient;
 

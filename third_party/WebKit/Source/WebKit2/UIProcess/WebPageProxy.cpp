@@ -185,7 +185,8 @@ WebPageProxy::WebPageProxy(PageClient* pageClient,
       m_mainFrameHasHorizontalScrollbar(false),
       m_mainFrameHasVerticalScrollbar(false),
       m_mainFrameIsPinnedToLeftSide(false),
-      m_mainFrameIsPinnedToRightSide(false) {
+      m_mainFrameIsPinnedToRightSide(false),
+      m_renderTreeSize(0) {
 #ifndef NDEBUG
   webPageProxyCounter.increment();
 #endif

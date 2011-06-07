@@ -76,10 +76,6 @@ class InjectedBundlePageLoaderClient
                                const String&,
                                WebFrame*,
                                RefPtr<APIObject>& userData);
-  void didFirstLayoutForFrame(WebPage*, WebFrame*, RefPtr<APIObject>& userData);
-  void didFirstVisuallyNonEmptyLayoutForFrame(WebPage*,
-                                              WebFrame*,
-                                              RefPtr<APIObject>& userData);
   void didRemoveFrameFromHierarchy(WebPage*,
                                    WebFrame*,
                                    RefPtr<APIObject>& userData);
@@ -89,6 +85,12 @@ class InjectedBundlePageLoaderClient
   void didRunInsecureContentForFrame(WebPage*,
                                      WebFrame*,
                                      RefPtr<APIObject>& userData);
+
+  void didFirstLayoutForFrame(WebPage*, WebFrame*, RefPtr<APIObject>& userData);
+  void didFirstVisuallyNonEmptyLayoutForFrame(WebPage*,
+                                              WebFrame*,
+                                              RefPtr<APIObject>& userData);
+  void didLayoutForFrame(WebPage*, WebFrame*);
 
   void didClearWindowObjectForFrame(WebPage*,
                                     WebFrame*,

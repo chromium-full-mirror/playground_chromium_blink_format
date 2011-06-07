@@ -252,6 +252,8 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   EditorState editorState() const;
 
   String renderTreeExternalRepresentation() const;
+  uint64_t renderTreeSize() const;
+
   void executeEditingCommand(const String& commandName, const String& argument);
   bool isEditingCommandEnabled(const String& commandName);
   void clearMainFrameName();
