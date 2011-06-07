@@ -370,7 +370,10 @@ extern BOOL (*wkGetBytesFromAXTextMarker)(CFTypeRef textMarker,
                                           size_t length);
 extern AXUIElementRef (*wkCreateAXUIElementRef)(id element);
 
-typedef const struct __CFURLStorageSession* CFURLStorageSessionRef;
+#if defined(BUILDING_ON_SNOW_LEOPARD) || defined(BUILDING_ON_LEOPARD)
+typedef struct __CFURLStorageSession* CFURLStorageSessionRef;
+#endif
+
 extern CFURLStorageSessionRef (*wkCreatePrivateStorageSession)(CFStringRef);
 extern NSURLRequest* (*wkCopyRequestWithStorageSession)(CFURLStorageSessionRef,
                                                         NSURLRequest*);
