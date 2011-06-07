@@ -826,8 +826,7 @@ class RenderBlock : public RenderBox {
   virtual bool hitTestContents(const HitTestRequest&,
                                HitTestResult&,
                                const IntPoint& pointInContainer,
-                               int tx,
-                               int ty,
+                               const IntPoint& accumulatedOffset,
                                HitTestAction);
   bool hitTestFloats(const HitTestRequest&,
                      HitTestResult&,

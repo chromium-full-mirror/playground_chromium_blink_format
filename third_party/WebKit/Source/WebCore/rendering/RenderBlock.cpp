@@ -4702,8 +4702,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
     // Hit test contents if we don't have columns.
     if (!hasColumns()) {
       if (hitTestContents(request, result, pointInContainer,
-                          scrolledOffset.width(), scrolledOffset.height(),
-                          hitTestAction)) {
+                          toPoint(scrolledOffset), hitTestAction)) {
         updateHitTestResult(result, pointInContainer - localOffset);
         return true;
       }
@@ -4820,11 +4819,11 @@ bool RenderBlock::hitTestColumns(const HitTestRequest& request,
       int finalY = ty + offset.height();
       if (result.isRectBasedTest() &&
           !colRect.contains(result.rectForPoint(pointInContainer)))
-        hitTestContents(request, result, pointInContainer, finalX, finalY,
-                        hitTestAction);
+        hitTestContents(request, result, pointInContainer,
+                        IntPoint(finalX, finalY), hitTestAction);
       else
-        return hitTestContents(request, result, pointInContainer, finalX,
-                               finalY, hitTestAction) ||
+        return hitTestContents(request, result, pointInContainer,
+                               IntPoint(finalX, finalY), hitTestAction) ||
                (hitTestAction == HitTestFloat &&
                 hitTestFloats(request, result, pointInContainer, finalX,
                               finalY));
@@ -4837,13 +4836,12 @@ bool RenderBlock::hitTestColumns(const HitTestRequest& request,
 bool RenderBlock::hitTestContents(const HitTestRequest& request,
                                   HitTestResult& result,
                                   const IntPoint& pointInContainer,
-                                  int tx,
-                                  int ty,
+                                  const IntPoint& accumulatedOffset,
                                   HitTestAction hitTestAction) {
   if (childrenInline() && !isTable()) {
     // We have to hit-test our line boxes.
     if (m_lineBoxes.hitTest(this, request, result, pointInContainer,
-                            IntPoint(tx, ty), hitTestAction))
+                            accumulatedOffset, hitTestAction))
       return true;
   } else {
     // Hit test our children.
@@ -4852,7 +4850,7 @@ bool RenderBlock::hitTestContents(const HitTestRequest& request,
       childHitTest = HitTestChildBlockBackground;
     for (RenderBox* child = lastChildBox(); child;
          child = child->previousSiblingBox()) {
-      IntPoint childPoint = flipForWritingMode(child, IntPoint(tx, ty),
+      IntPoint childPoint = flipForWritingMode(child, accumulatedOffset,
                                                ParentToChildFlippingAdjustment);
       if (!child->hasSelfPaintingLayer() && !child->isFloating() &&
           child->nodeAtPoint(request, result, pointInContainer, childPoint.x(),
