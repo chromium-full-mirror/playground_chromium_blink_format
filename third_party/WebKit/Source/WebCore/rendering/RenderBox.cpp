@@ -465,9 +465,8 @@ void RenderBox::setScrollTop(int newTop) {
     layer()->scrollToYOffset(newTop);
 }
 
-void RenderBox::absoluteRects(Vector<IntRect>& rects,
-                              const IntPoint& accumulatedOffset) {
-  rects.append(IntRect(accumulatedOffset, size()));
+void RenderBox::absoluteRects(Vector<IntRect>& rects, int tx, int ty) {
+  rects.append(IntRect(tx, ty, width(), height()));
 }
 
 void RenderBox::absoluteQuads(Vector<FloatQuad>& quads) {
