@@ -67,6 +67,8 @@ class TestShellPrinter : public TestEventPrinter {
   void handleTestFooter(bool dumpedAnything) const;
 };
 
+TestEventPrinter::~TestEventPrinter() {}
+
 PassOwnPtr<TestEventPrinter> TestEventPrinter::createDRTPrinter() {
   return adoptPtr(new DRTPrinter);
 }

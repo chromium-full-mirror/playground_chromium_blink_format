@@ -70,7 +70,7 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
                     public NavigationHost {
  public:
   WebViewHost(TestShell*);
-  ~WebViewHost();
+  virtual ~WebViewHost();
   void setWebWidget(WebKit::WebWidget*);
   WebKit::WebView* webView() const;
   WebKit::WebWidget* webWidget() const;
