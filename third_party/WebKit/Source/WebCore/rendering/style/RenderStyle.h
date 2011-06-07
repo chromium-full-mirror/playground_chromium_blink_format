@@ -105,7 +105,7 @@ class ShadowData;
 class StyleImage;
 class TransformationMatrix;
 
-struct ContentData;
+class ContentData;
 
 typedef Vector<RefPtr<RenderStyle>, 4> PseudoStyleCache;
 
@@ -1842,6 +1842,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFloodOpacity(float f) { accessSVGStyle()->setFloodOpacity(f); }
 #endif
 
+  bool hasContent() const { return contentData(); }
   const ContentData* contentData() const {
     return rareNonInheritedData->m_content.get();
   }
@@ -1851,7 +1852,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
             *const_cast<RenderStyle*>(otherStyle)->rareNonInheritedData);
   }
   void clearContent();
-  void setContent(PassRefPtr<StringImpl>, bool add = false);
+  void setContent(const String&, bool add = false);
   void setContent(PassRefPtr<StyleImage>, bool add = false);
   void setContent(PassOwnPtr<CounterContent>, bool add = false);
   void setContent(QuoteType, bool add = false);
@@ -2155,10 +2156,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return rareInheritedData->textStrokeColor;
   }
 
-  const Color colorIncludingFallback(int colorProperty,
-                                     EBorderStyle borderStyle) const;
+  const Color colorIncludingFallback(int colorProperty, EBorderStyle) const;
 
-  ContentData* prepareToSetContent(StringImpl*, bool add);
+  void appendContent(PassOwnPtr<ContentData>);
 };
 
 inline int adjustForAbsoluteZoom(int value, const RenderStyle* style) {

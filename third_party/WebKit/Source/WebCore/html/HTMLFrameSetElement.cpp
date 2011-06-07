@@ -187,7 +187,7 @@ bool HTMLFrameSetElement::rendererIsNeeded(
 
 RenderObject* HTMLFrameSetElement::createRenderer(RenderArena* arena,
                                                   RenderStyle* style) {
-  if (style->contentData())
+  if (style->hasContent())
     return RenderObject::createObject(this, style);
 
   return new (arena) RenderFrameSet(this);
