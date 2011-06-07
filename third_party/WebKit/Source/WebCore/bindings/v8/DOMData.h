@@ -32,7 +32,6 @@
 #define DOMData_h
 
 #include "DOMDataStore.h"
-#include "StaticDOMDataStore.h"
 #include "V8DOMWrapper.h"
 
 namespace WebCore {
@@ -52,7 +51,7 @@ class DOMData {
   virtual ~DOMData();
 
   static DOMData* getCurrent();
-  DOMDataStore& getStore() { return getMainThreadStore(); }
+  virtual DOMDataStore& getStore() = 0;
 
   template <typename T>
   static void handleWeakObject(DOMDataStore::DOMWrapperMapType,
@@ -64,9 +63,7 @@ class DOMData {
       DOMDataStore* store,
       AbstractWeakReferenceMap<T, v8::Object>& domMap);
 
-  static DOMDataStore& getCurrentMainThreadStore() {
-    return getCurrent()->getMainThreadStore();
-  }
+  ThreadIdentifier owningThread() const { return m_owningThread; }
 
  private:
   static void derefObject(WrapperTypeInfo* type, void* domObject);
@@ -84,20 +81,19 @@ class DOMData {
     }
   };
 
-  DOMDataStore& getMainThreadStore();
-  StaticDOMDataStore m_defaultStore;
+  ThreadIdentifier m_owningThread;
 };
 
 template <typename T>
 void DOMData::handleWeakObject(DOMDataStore::DOMWrapperMapType mapType,
                                v8::Persistent<v8::Object> v8Object,
                                T* domObject) {
-  ASSERT(WTF::isMainThread());
   WrapperTypeInfo* type = V8DOMWrapper::domWrapperType(v8Object);
   DOMDataList& list = DOMDataStore::allStores();
   bool found = false;
   for (size_t i = 0; i < list.size(); ++i) {
     DOMDataStore* store = list[i];
+    ASSERT(store->domData()->owningThread() == WTF::currentThread());
 
     DOMWrapperMap<T>* domMap =
         static_cast<DOMWrapperMap<T>*>(store->getDOMWrapperMap(mapType));

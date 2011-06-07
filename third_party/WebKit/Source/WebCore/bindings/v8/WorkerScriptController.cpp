@@ -55,7 +55,7 @@ WorkerScriptController::WorkerScriptController(WorkerContext* workerContext)
       m_executionForbidden(false) {}
 
 WorkerScriptController::~WorkerScriptController() {
-  removeAllDOMObjects();
+  removeAllDOMObjectsInCurrentThread();
 }
 
 ScriptValue WorkerScriptController::evaluate(
