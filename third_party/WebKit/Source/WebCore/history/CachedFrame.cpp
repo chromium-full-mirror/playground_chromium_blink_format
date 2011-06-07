@@ -192,11 +192,6 @@ CachedFrame::CachedFrame(Frame* frame) : CachedFrameBase(frame) {
         "DocumentLoader %p\n",
         m_url.string().utf8().data(), m_documentLoader.get());
 #endif
-
-#if ENABLE(TOUCH_EVENTS)
-  if (m_document->hasListenerType(Document::TOUCH_LISTENER))
-    m_document->page()->chrome()->client()->needTouchEvents(false);
-#endif
 }
 
 void CachedFrame::open() {
