@@ -356,7 +356,7 @@ bool RenderTextControlSingleLine::nodeAtPoint(const HitTestRequest& request,
   // inner text element so that it gains focus.
   if (result.innerNode()->isDescendantOf(innerTextElement()) ||
       result.innerNode() == node())
-    hitInnerTextElement(result, pointInContainer, tx, ty);
+    hitInnerTextElement(result, pointInContainer, IntPoint(tx, ty));
 
   // If we found a spin button, we're done.
   HTMLElement* innerSpinButton = innerSpinButtonElement();

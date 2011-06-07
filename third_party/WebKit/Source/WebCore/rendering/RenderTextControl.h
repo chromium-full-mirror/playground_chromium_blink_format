@@ -68,8 +68,7 @@ class RenderTextControl : public RenderBlock {
 
   void hitInnerTextElement(HitTestResult&,
                            const IntPoint& pointInContainer,
-                           int tx,
-                           int ty);
+                           const IntPoint& accumulatedOffset);
   void forwardEvent(Event*);
 
   int textBlockWidth() const;
