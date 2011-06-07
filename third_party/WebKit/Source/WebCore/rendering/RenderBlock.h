@@ -415,7 +415,7 @@ class RenderBlock : public RenderBox {
 
   void layoutPositionedObjects(bool relayoutChildren);
 
-  virtual void paint(PaintInfo&, int tx, int ty);
+  virtual void paint(PaintInfo&, const IntPoint&);
   virtual void paintObject(PaintInfo&, const IntPoint&);
 
   int logicalRightOffsetForLine(int position,

@@ -58,7 +58,7 @@ class RenderLineBoxList {
   void dirtyLineBoxes();
   void dirtyLinesFromChangedChild(RenderObject* parent, RenderObject* child);
 
-  void paint(RenderBoxModelObject*, PaintInfo&, int x, int y) const;
+  void paint(RenderBoxModelObject*, PaintInfo&, const IntPoint&) const;
   bool hitTest(RenderBoxModelObject*,
                const HitTestRequest&,
                HitTestResult&,

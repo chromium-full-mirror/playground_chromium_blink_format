@@ -324,8 +324,8 @@ void RenderImage::paintReplaced(PaintInfo& paintInfo,
   }
 }
 
-void RenderImage::paint(PaintInfo& paintInfo, int tx, int ty) {
-  RenderReplaced::paint(paintInfo, tx, ty);
+void RenderImage::paint(PaintInfo& paintInfo, const IntPoint& paintOffset) {
+  RenderReplaced::paint(paintInfo, paintOffset);
 
   if (paintInfo.phase == PaintPhaseOutline)
     paintAreaElementFocusRing(paintInfo);

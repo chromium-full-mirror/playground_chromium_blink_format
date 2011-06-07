@@ -62,7 +62,7 @@ class RenderListItem : public RenderBlock {
   virtual void destroy();
 
   virtual bool isEmpty() const;
-  virtual void paint(PaintInfo&, int tx, int ty);
+  virtual void paint(PaintInfo&, const IntPoint&);
 
   virtual void layout();
   virtual void computePreferredLogicalWidths();

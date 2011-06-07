@@ -136,7 +136,7 @@ void RenderSVGResourceMarker::draw(PaintInfo& paintInfo,
   PaintInfo info(paintInfo);
   GraphicsContextStateSaver stateSaver(*info.context);
   info.applyTransform(transform);
-  RenderSVGContainer::paint(info, 0, 0);
+  RenderSVGContainer::paint(info, IntPoint());
 }
 
 AffineTransform RenderSVGResourceMarker::markerContentTransformation(

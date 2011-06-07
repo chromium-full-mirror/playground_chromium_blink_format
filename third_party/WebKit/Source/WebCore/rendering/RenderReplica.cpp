@@ -58,13 +58,12 @@ void RenderReplica::computePreferredLogicalWidths() {
   setPreferredLogicalWidthsDirty(false);
 }
 
-void RenderReplica::paint(PaintInfo& paintInfo, int tx, int ty) {
+void RenderReplica::paint(PaintInfo& paintInfo, const IntPoint& paintOffset) {
   if (paintInfo.phase != PaintPhaseForeground &&
       paintInfo.phase != PaintPhaseMask)
     return;
 
-  tx += x();
-  ty += y();
+  IntPoint adjustedPaintOffset = paintOffset + location();
 
   if (paintInfo.phase == PaintPhaseForeground)
     // Turn around and paint the parent layer. Use temporary clipRects, so that
@@ -79,7 +78,7 @@ void RenderReplica::paint(PaintInfo& paintInfo, int tx, int ty) {
             RenderLayer::PaintLayerTemporaryClipRects |
             RenderLayer::PaintLayerPaintingReflection);
   else if (paintInfo.phase == PaintPhaseMask)
-    paintMask(paintInfo, IntPoint(tx, ty));
+    paintMask(paintInfo, adjustedPaintOffset);
 }
 
 }  // namespace WebCore

@@ -614,7 +614,7 @@ class RenderObject : public CachedResourceClient {
   void updateFillImages(const FillLayer*, const FillLayer*);
   void updateImage(StyleImage*, StyleImage*);
 
-  virtual void paint(PaintInfo&, int tx, int ty);
+  virtual void paint(PaintInfo&, const IntPoint&);
 
   // Recursive function that computes the size and position of this object and
   // all its descendants.

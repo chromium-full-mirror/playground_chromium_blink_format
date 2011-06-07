@@ -233,7 +233,7 @@ bool RenderTableRow::nodeAtPoint(const HitTestRequest& request,
   return false;
 }
 
-void RenderTableRow::paint(PaintInfo& paintInfo, int tx, int ty) {
+void RenderTableRow::paint(PaintInfo& paintInfo, const IntPoint& paintOffset) {
   ASSERT(hasSelfPaintingLayer());
   if (!layer())
     return;
@@ -244,10 +244,10 @@ void RenderTableRow::paint(PaintInfo& paintInfo, int tx, int ty) {
       if (paintInfo.phase == PaintPhaseBlockBackground ||
           paintInfo.phase == PaintPhaseChildBlockBackground) {
         RenderTableCell* cell = toRenderTableCell(child);
-        cell->paintBackgroundsBehindCell(paintInfo, IntPoint(tx, ty), this);
+        cell->paintBackgroundsBehindCell(paintInfo, paintOffset, this);
       }
       if (!toRenderBox(child)->hasSelfPaintingLayer())
-        child->paint(paintInfo, tx, ty);
+        child->paint(paintInfo, paintOffset);
     }
   }
 }

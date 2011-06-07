@@ -1167,8 +1167,8 @@ void RenderLayerBacking::paintIntoLayer(
   m_owningLayer->calculateRects(rootLayer, paintDirtyRect, layerBounds,
                                 damageRect, clipRectToApply, outlineRect);
 
-  int tx = layerBounds.x() - m_owningLayer->renderBoxX();
-  int ty = layerBounds.y() - m_owningLayer->renderBoxY();
+  IntPoint paintOffset =
+      toPoint(layerBounds.location() - m_owningLayer->renderBoxLocation());
 
   // If this layer's renderer is a child of the paintingRoot, we render
   // unconditionally, which
@@ -1192,7 +1192,7 @@ void RenderLayerBacking::paintIntoLayer(
 
     PaintInfo info(context, damageRect, PaintPhaseBlockBackground, false,
                    paintingRootForRenderer, 0);
-    renderer()->paint(info, tx, ty);
+    renderer()->paint(info, paintOffset);
 
     // Our scrollbar widgets paint exactly when we tell them to, so that they
     // work properly with
@@ -1221,17 +1221,17 @@ void RenderLayerBacking::paintIntoLayer(
         context, clipRectToApply,
         selectionOnly ? PaintPhaseSelection : PaintPhaseChildBlockBackgrounds,
         forceBlackText, paintingRootForRenderer, 0);
-    renderer()->paint(paintInfo, tx, ty);
+    renderer()->paint(paintInfo, paintOffset);
 
     if (!selectionOnly) {
       paintInfo.phase = PaintPhaseFloat;
-      renderer()->paint(paintInfo, tx, ty);
+      renderer()->paint(paintInfo, paintOffset);
 
       paintInfo.phase = PaintPhaseForeground;
-      renderer()->paint(paintInfo, tx, ty);
+      renderer()->paint(paintInfo, paintOffset);
 
       paintInfo.phase = PaintPhaseChildOutlines;
-      renderer()->paint(paintInfo, tx, ty);
+      renderer()->paint(paintInfo, paintOffset);
     }
 
     // Now restore our clip.
@@ -1242,7 +1242,7 @@ void RenderLayerBacking::paintIntoLayer(
       PaintInfo paintInfo(context, outlineRect, PaintPhaseSelfOutline, false,
                           paintingRootForRenderer, 0);
       setClip(context, paintDirtyRect, outlineRect);
-      renderer()->paint(paintInfo, tx, ty);
+      renderer()->paint(paintInfo, paintOffset);
       restoreClip(context, paintDirtyRect, outlineRect);
     }
 
@@ -1263,7 +1263,7 @@ void RenderLayerBacking::paintIntoLayer(
       // Paint the mask.
       PaintInfo paintInfo(context, damageRect, PaintPhaseMask, false,
                           paintingRootForRenderer, 0);
-      renderer()->paint(paintInfo, tx, ty);
+      renderer()->paint(paintInfo, paintOffset);
 
       // Restore the clip.
       restoreClip(context, paintDirtyRect, damageRect);

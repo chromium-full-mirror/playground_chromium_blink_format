@@ -48,7 +48,7 @@ class RenderMathMLBlock : public RenderBlock {
   virtual void stretchToHeight(int height);
 
 #if ENABLE(DEBUG_MATH_LAYOUT)
-  virtual void paint(PaintInfo&, int tx, int ty);
+  virtual void paint(PaintInfo&, const IntPoint&);
 #endif
 
  protected:

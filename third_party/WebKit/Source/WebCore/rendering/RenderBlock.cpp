@@ -2615,8 +2615,8 @@ void RenderBlock::repaintOverhangingFloats(bool paintAllDescendants) {
   }
 }
 
-void RenderBlock::paint(PaintInfo& paintInfo, int tx, int ty) {
-  IntPoint adjustedOffset = location() + IntSize(tx, ty);
+void RenderBlock::paint(PaintInfo& paintInfo, const IntPoint& paintOffset) {
+  IntPoint adjustedPaintOffset = paintOffset + location();
 
   PaintPhase phase = paintInfo.phase;
 
@@ -2628,15 +2628,15 @@ void RenderBlock::paint(PaintInfo& paintInfo, int tx, int ty) {
     IntRect overflowBox = visualOverflowRect();
     flipForWritingMode(overflowBox);
     overflowBox.inflate(maximalOutlineSize(paintInfo.phase));
-    overflowBox.moveBy(adjustedOffset);
+    overflowBox.moveBy(adjustedPaintOffset);
     if (!overflowBox.intersects(paintInfo.rect))
       return;
   }
 
-  bool pushedClip = pushContentsClip(paintInfo, adjustedOffset);
-  paintObject(paintInfo, adjustedOffset);
+  bool pushedClip = pushContentsClip(paintInfo, adjustedPaintOffset);
+  paintObject(paintInfo, adjustedPaintOffset);
   if (pushedClip)
-    popContentsClip(paintInfo, phase, adjustedOffset);
+    popContentsClip(paintInfo, phase, adjustedPaintOffset);
 
   // Our scrollbar widgets paint exactly when we tell them to, so that they work
   // properly with
@@ -2647,7 +2647,7 @@ void RenderBlock::paint(PaintInfo& paintInfo, int tx, int ty) {
       (phase == PaintPhaseBlockBackground ||
        phase == PaintPhaseChildBlockBackground) &&
       paintInfo.shouldPaintWithinRoot(this))
-    layer()->paintOverflowControls(paintInfo.context, adjustedOffset,
+    layer()->paintOverflowControls(paintInfo.context, adjustedPaintOffset,
                                    paintInfo.rect);
 }
 
@@ -2779,7 +2779,7 @@ void RenderBlock::paintContents(PaintInfo& paintInfo,
     return;
 
   if (childrenInline())
-    m_lineBoxes.paint(this, paintInfo, paintOffset.x(), paintOffset.y());
+    m_lineBoxes.paint(this, paintInfo, paintOffset);
   else
     paintChildren(paintInfo, paintOffset);
 }
@@ -2833,7 +2833,7 @@ void RenderBlock::paintChildren(PaintInfo& paintInfo,
     IntPoint childPoint =
         flipForWritingMode(child, paintOffset, ParentToChildFlippingAdjustment);
     if (!child->hasSelfPaintingLayer() && !child->isFloating())
-      child->paint(info, childPoint.x(), childPoint.y());
+      child->paint(info, childPoint);
 
     // Check for page-break-after: always, and if it's set, break and bail.
     bool checkAfterAlways =
@@ -3026,16 +3026,16 @@ void RenderBlock::paintFloats(PaintInfo& paintInfo,
                           r->m_renderer->x(),
                       paintOffset.y() + yPositionForFloatIncludingMargin(r) -
                           r->m_renderer->y()));
-      r->m_renderer->paint(currentPaintInfo, childPoint.x(), childPoint.y());
+      r->m_renderer->paint(currentPaintInfo, childPoint);
       if (!preservePhase) {
         currentPaintInfo.phase = PaintPhaseChildBlockBackgrounds;
-        r->m_renderer->paint(currentPaintInfo, childPoint.x(), childPoint.y());
+        r->m_renderer->paint(currentPaintInfo, childPoint);
         currentPaintInfo.phase = PaintPhaseFloat;
-        r->m_renderer->paint(currentPaintInfo, childPoint.x(), childPoint.y());
+        r->m_renderer->paint(currentPaintInfo, childPoint);
         currentPaintInfo.phase = PaintPhaseForeground;
-        r->m_renderer->paint(currentPaintInfo, childPoint.x(), childPoint.y());
+        r->m_renderer->paint(currentPaintInfo, childPoint);
         currentPaintInfo.phase = PaintPhaseOutline;
-        r->m_renderer->paint(currentPaintInfo, childPoint.x(), childPoint.y());
+        r->m_renderer->paint(currentPaintInfo, childPoint);
       }
     }
   }

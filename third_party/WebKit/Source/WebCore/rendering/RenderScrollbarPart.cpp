@@ -164,11 +164,10 @@ void RenderScrollbarPart::imageChanged(WrappedImagePtr image,
 }
 
 void RenderScrollbarPart::paintIntoRect(GraphicsContext* graphicsContext,
-                                        int tx,
-                                        int ty,
+                                        const IntPoint& paintOffset,
                                         const IntRect& rect) {
   // Make sure our dimensions match the rect.
-  setLocation(rect.location() - IntSize(tx, ty));
+  setLocation(rect.location() - toSize(paintOffset));
   setWidth(rect.width());
   setHeight(rect.height());
 
@@ -178,14 +177,14 @@ void RenderScrollbarPart::paintIntoRect(GraphicsContext* graphicsContext,
   // Now do the paint.
   PaintInfo paintInfo(graphicsContext, rect, PaintPhaseBlockBackground, false,
                       0, 0);
-  paint(paintInfo, tx, ty);
+  paint(paintInfo, paintOffset);
   paintInfo.phase = PaintPhaseChildBlockBackgrounds;
-  paint(paintInfo, tx, ty);
+  paint(paintInfo, paintOffset);
   paintInfo.phase = PaintPhaseFloat;
-  paint(paintInfo, tx, ty);
+  paint(paintInfo, paintOffset);
   paintInfo.phase = PaintPhaseForeground;
-  paint(paintInfo, tx, ty);
+  paint(paintInfo, paintOffset);
   paintInfo.phase = PaintPhaseOutline;
-  paint(paintInfo, tx, ty);
+  paint(paintInfo, paintOffset);
 }
 }

@@ -92,8 +92,8 @@ void RenderMathMLRoot::addChild(RenderObject* child, RenderObject*) {
   }
 }
 
-void RenderMathMLRoot::paint(PaintInfo& info, int tx, int ty) {
-  RenderMathMLBlock::paint(info, tx, ty);
+void RenderMathMLRoot::paint(PaintInfo& info, const IntPoint& paintOffset) {
+  RenderMathMLBlock::paint(info, paintOffset);
 
   if (info.context->paintingDisabled())
     return;
@@ -101,8 +101,7 @@ void RenderMathMLRoot::paint(PaintInfo& info, int tx, int ty) {
   if (!firstChild() || !lastChild())
     return;
 
-  tx += x();
-  ty += y();
+  IntPoint adjustedPaintOffset = paintOffset + location();
 
   RenderBoxModelObject* indexBox = toRenderBoxModelObject(lastChild());
 
@@ -140,15 +139,17 @@ void RenderMathMLRoot::paint(PaintInfo& info, int tx, int ty) {
   width += topStartShift;
 
   int rootPad = static_cast<int>(gRootPadding * style()->fontSize());
-  int start = tx + indexWidth + gRadicalLeftMargin +
+  int start = adjustedPaintOffset.x() + indexWidth + gRadicalLeftMargin +
               style()->paddingLeft().value() - rootPad;
-  ty += style()->paddingTop().value() - rootPad;
+  adjustedPaintOffset.setY(adjustedPaintOffset.y() +
+                           style()->paddingTop().value() - rootPad);
 
-  FloatPoint topStart(start - topStartShift, ty);
+  FloatPoint topStart(start - topStartShift, paintOffset.y());
   FloatPoint bottomLeft(start - gRadicalBottomPointXPos * frontWidth,
-                        ty + maxHeight + gRadicalBasePad);
-  FloatPoint topLeft(start - gRadicalTopLeftPointXPos * frontWidth,
-                     ty + gRadicalTopLeftPointYPos * maxHeight);
+                        adjustedPaintOffset.y() + maxHeight + gRadicalBasePad);
+  FloatPoint topLeft(
+      start - gRadicalTopLeftPointXPos * frontWidth,
+      adjustedPaintOffset.y() + gRadicalTopLeftPointYPos * maxHeight);
   FloatPoint leftEnd(start - frontWidth,
                      topLeft.y() + gRadicalLeftEndYShift * style()->fontSize());
 
@@ -163,7 +164,7 @@ void RenderMathMLRoot::paint(PaintInfo& info, int tx, int ty) {
 
   Path root;
 
-  root.moveTo(FloatPoint(topStart.x() + width, ty));
+  root.moveTo(FloatPoint(topStart.x() + width, adjustedPaintOffset.y()));
   // draw top
   root.addLineTo(topStart);
   // draw from top left corner to bottom point of radical

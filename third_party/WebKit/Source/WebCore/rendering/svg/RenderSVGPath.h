@@ -68,7 +68,7 @@ class RenderSVGPath : public RenderSVGModelObject {
   virtual const char* renderName() const { return "RenderSVGPath"; }
 
   virtual void layout();
-  virtual void paint(PaintInfo&, int parentX, int parentY);
+  virtual void paint(PaintInfo&, const IntPoint&);
   virtual void addFocusRingRects(Vector<IntRect>&, const IntPoint&);
 
   virtual bool nodeAtFloatPoint(const HitTestRequest&,

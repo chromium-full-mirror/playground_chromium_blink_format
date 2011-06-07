@@ -1092,14 +1092,15 @@ IntRect RenderListMarker::localSelectionRect() {
   return IntRect(newLogicalTop, 0, root->selectionHeight(), height());
 }
 
-void RenderListMarker::paint(PaintInfo& paintInfo, int tx, int ty) {
+void RenderListMarker::paint(PaintInfo& paintInfo,
+                             const IntPoint& paintOffset) {
   if (paintInfo.phase != PaintPhaseForeground)
     return;
 
   if (style()->visibility() != VISIBLE)
     return;
 
-  IntPoint boxOrigin(tx + x(), ty + y());
+  IntPoint boxOrigin(paintOffset + location());
   IntRect overflowRect(visualOverflowRect());
   overflowRect.moveBy(boxOrigin);
   overflowRect.inflate(maximalOutlineSize(paintInfo.phase));
@@ -1118,7 +1119,7 @@ void RenderListMarker::paint(PaintInfo& paintInfo, int tx, int ty) {
 #if PLATFORM(MAC)
     if (style()->highlight() != nullAtom &&
         !paintInfo.context->paintingDisabled())
-      paintCustomHighlight(IntPoint(tx, ty), style()->highlight(), true);
+      paintCustomHighlight(paintOffset, style()->highlight(), true);
 #endif
     context->drawImage(m_image->image(this, marker.size()).get(),
                        style()->colorSpace(), marker);
@@ -1135,7 +1136,7 @@ void RenderListMarker::paint(PaintInfo& paintInfo, int tx, int ty) {
   // FIXME: paint gap between marker and list item proper
   if (style()->highlight() != nullAtom &&
       !paintInfo.context->paintingDisabled())
-    paintCustomHighlight(IntPoint(tx, ty), style()->highlight(), true);
+    paintCustomHighlight(paintOffset, style()->highlight(), true);
 #endif
 
   if (selectionState() != SelectionNone) {

@@ -1247,7 +1247,7 @@ IntRect RenderObject::paintingRootRect(IntRect& topLevelRect) {
   return result;
 }
 
-void RenderObject::paint(PaintInfo& /*paintInfo*/, int /*tx*/, int /*ty*/) {}
+void RenderObject::paint(PaintInfo&, const IntPoint&) {}
 
 RenderBoxModelObject* RenderObject::containerForRepaint() const {
 #if USE(ACCELERATED_COMPOSITING)
