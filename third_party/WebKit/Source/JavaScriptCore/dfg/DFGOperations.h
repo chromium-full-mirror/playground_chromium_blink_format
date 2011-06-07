@@ -84,6 +84,10 @@ void operationPutByValNonStrict(ExecState*,
                                 EncodedJSValue encodedBase,
                                 EncodedJSValue encodedProperty,
                                 EncodedJSValue encodedValue);
+void operationPutByValBeyondArrayBounds(ExecState*,
+                                        JSArray*,
+                                        int32_t index,
+                                        EncodedJSValue encodedValue);
 void operationPutByIdStrict(ExecState*,
                             EncodedJSValue encodedValue,
                             EncodedJSValue encodedBase,
