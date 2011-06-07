@@ -207,8 +207,8 @@ class TextureMapperNode {
                                const TransformOperations* start,
                                const TransformOperations* end,
                                double);
-  bool hasRunningOpacityAnimation() const;
-  bool hasRunningTransformAnimation() const;
+  bool hasOpacityAnimation() const;
+  bool hasTransformAnimation() const;
 
   struct TransformData {
     TransformationMatrix target;
