@@ -2616,8 +2616,7 @@ void RenderBlock::repaintOverhangingFloats(bool paintAllDescendants) {
 }
 
 void RenderBlock::paint(PaintInfo& paintInfo, int tx, int ty) {
-  tx += x();
-  ty += y();
+  IntPoint adjustedOffset = location() + IntSize(tx, ty);
 
   PaintPhase phase = paintInfo.phase;
 
@@ -2629,15 +2628,15 @@ void RenderBlock::paint(PaintInfo& paintInfo, int tx, int ty) {
     IntRect overflowBox = visualOverflowRect();
     flipForWritingMode(overflowBox);
     overflowBox.inflate(maximalOutlineSize(paintInfo.phase));
-    overflowBox.move(tx, ty);
+    overflowBox.moveBy(adjustedOffset);
     if (!overflowBox.intersects(paintInfo.rect))
       return;
   }
 
-  bool pushedClip = pushContentsClip(paintInfo, IntPoint(tx, ty));
-  paintObject(paintInfo, IntPoint(tx, ty));
+  bool pushedClip = pushContentsClip(paintInfo, adjustedOffset);
+  paintObject(paintInfo, adjustedOffset);
   if (pushedClip)
-    popContentsClip(paintInfo, phase, IntPoint(tx, ty));
+    popContentsClip(paintInfo, phase, adjustedOffset);
 
   // Our scrollbar widgets paint exactly when we tell them to, so that they work
   // properly with
@@ -2648,7 +2647,7 @@ void RenderBlock::paint(PaintInfo& paintInfo, int tx, int ty) {
       (phase == PaintPhaseBlockBackground ||
        phase == PaintPhaseChildBlockBackground) &&
       paintInfo.shouldPaintWithinRoot(this))
-    layer()->paintOverflowControls(paintInfo.context, IntPoint(tx, ty),
+    layer()->paintOverflowControls(paintInfo.context, adjustedOffset,
                                    paintInfo.rect);
 }
 
