@@ -349,7 +349,7 @@ class WebViewImpl : public WebView, public RefCounted<WebViewImpl> {
   enum DragAction { DragEnter, DragOver };
 
   WebViewImpl(WebViewClient*);
-  ~WebViewImpl();
+  virtual ~WebViewImpl();
 
   // Returns true if the event was actually processed.
   bool keyEventDefault(const WebKeyboardEvent&);
