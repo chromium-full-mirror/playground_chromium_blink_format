@@ -540,7 +540,7 @@ const SimpleFontData* FontCache::getFontDataForCharacters(
   // So, we have to use '<=" rather than '<' to see if we found a font
   // covering the character.
   if (i <= numFonts)
-    return getCachedFontData(data);
+    return getCachedFontData(data, DoNotRetain);
 
   return 0;
 }

@@ -50,6 +50,10 @@ class FontSelector;
 class SimpleFontData;
 
 class FontCache {
+  friend class FontCachePurgePreventer;
+
+  enum ShouldRetain { Retain, DoNotRetain };
+
   WTF_MAKE_NONCOPYABLE(FontCache);
   WTF_MAKE_FAST_ALLOCATED;
 
@@ -60,8 +64,6 @@ class FontCache {
   void releaseFontData(const SimpleFontData*);
 
   // This method is implemented by the platform.
-  // FIXME: Font data returned by this method never go inactive because callers
-  // don't track and release them.
   const SimpleFontData* getFontDataForCharacters(const Font&,
                                                  const UChar* characters,
                                                  int length);
@@ -84,9 +86,10 @@ class FontCache {
 
   void getTraitsInFamily(const AtomicString&, Vector<unsigned>&);
 
-  SimpleFontData* getCachedFontData(const FontDescription& fontDescription,
-                                    const AtomicString& family,
-                                    bool checkingAlternateName = false);
+  SimpleFontData* getCachedFontData(const FontDescription&,
+                                    const AtomicString&,
+                                    bool checkingAlternateName = false,
+                                    ShouldRetain = Retain);
   SimpleFontData* getLastResortFallbackFont(const FontDescription&);
 
   void addClient(FontSelector*);
@@ -103,6 +106,15 @@ class FontCache {
   FontCache();
   ~FontCache();
 
+  void disablePurging() { m_purgePreventCount++; }
+  void enablePurging() {
+    ASSERT(m_purgePreventCount);
+    if (!--m_purgePreventCount)
+      purgeInactiveFontDataIfNeeded();
+  }
+
+  void purgeInactiveFontDataIfNeeded();
+
   // FIXME: This method should eventually be removed.
   FontPlatformData* getCachedFontPlatformData(
       const FontDescription&,
@@ -114,7 +126,11 @@ class FontCache {
   FontPlatformData* createFontPlatformData(const FontDescription&,
                                            const AtomicString& family);
 
-  SimpleFontData* getCachedFontData(const FontPlatformData*);
+  SimpleFontData* getCachedFontData(const FontPlatformData*,
+                                    ShouldRetain = Retain);
+
+  // Don't purge if this count is > 0;
+  int m_purgePreventCount;
 
   friend class SimpleFontData;  // For getCachedFontData(const
                                 // FontPlatformData*)
@@ -123,6 +139,12 @@ class FontCache {
 
 // Get the global fontCache.
 FontCache* fontCache();
+
+class FontCachePurgePreventer {
+ public:
+  FontCachePurgePreventer() { fontCache()->disablePurging(); }
+  ~FontCachePurgePreventer() { fontCache()->enablePurging(); }
+};
 }
 
 #endif

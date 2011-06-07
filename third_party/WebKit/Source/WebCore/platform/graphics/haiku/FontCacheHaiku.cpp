@@ -49,7 +49,7 @@ const SimpleFontData* FontCache::getFontDataForCharacters(
     const UChar* characters,
     int length) {
   FontPlatformData data(font.fontDescription(), font.family().family());
-  return getCachedFontData(&data);
+  return getCachedFontData(&data, DoNotRetain);
 }
 
 SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {

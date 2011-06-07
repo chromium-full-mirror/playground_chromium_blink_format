@@ -32,6 +32,7 @@
 #include "WebPreferences.h"
 
 #include <WebCore/Font.h>
+#include <WebCore/FontCache.h>
 #include <WebCore/FontDescription.h>
 #include <WebCore/FontSelector.h>
 #include <WebCore/GraphicsContext.h>
@@ -162,6 +163,8 @@ unsigned CenterTruncateStringToWidth(LPCTSTR text,
                                      WCHAR* buffer) {
   ASSERT(buffer);
 
+  FontCachePurgePreventer fontCachePurgePreventer;
+
   String result = StringTruncator::centerTruncate(String(text, length), width,
                                                   makeFont(description));
   memcpy(buffer, result.characters(), result.length() * sizeof(UChar));
@@ -175,6 +178,8 @@ unsigned RightTruncateStringToWidth(LPCTSTR text,
                                     float width,
                                     WCHAR* buffer) {
   ASSERT(buffer);
+
+  FontCachePurgePreventer fontCachePurgePreventer;
 
   String result = StringTruncator::rightTruncate(String(text, length), width,
                                                  makeFont(description));

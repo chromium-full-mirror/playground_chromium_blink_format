@@ -24,6 +24,7 @@
 
 #if ENABLE(SVG)
 #include "FloatConversion.h"
+#include "FontCache.h"
 #include "GraphicsContext.h"
 #include "InlineFlowBox.h"
 #include "RenderBlock.h"
@@ -96,6 +97,8 @@ FloatRect SVGInlineTextBox::selectionRectForTextFragment(
     RenderStyle* style) {
   ASSERT(startPosition < endPosition);
   ASSERT(style);
+
+  FontCachePurgePreventer fontCachePurgePreventer;
 
   RenderSVGInlineText* textRenderer =
       toRenderSVGInlineText(this->textRenderer());

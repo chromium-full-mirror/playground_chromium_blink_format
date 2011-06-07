@@ -319,7 +319,7 @@ const SimpleFontData* FontCache::getFontDataForCharacters(
       FontPlatformData* result =
           getCachedFontPlatformData(font.fontDescription(), familyName);
       if (result)
-        fontData = getCachedFontData(result);
+        fontData = getCachedFontData(result, false);
     }
 
     SelectObject(hdc, oldFont);
