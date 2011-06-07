@@ -40,8 +40,8 @@ class NSURLRequest;
 #endif
 #endif
 
-#if USE(CFURLSTORAGESESSIONS) && defined(BUILDING_ON_SNOW_LEOPARD)
-typedef struct __CFURLStorageSession* CFURLStorageSessionRef;
+#if USE(CFURLSTORAGESESSIONS)
+typedef const struct __CFURLStorageSession* CFURLStorageSessionRef;
 #endif
 
 namespace WebCore {
@@ -77,7 +77,7 @@ class ResourceRequest : public ResourceRequestBase {
   NSURLRequest* nsURLRequest() const;
 #endif
 
-#if USE(CFURLSTORAGESESSIONS) && defined(BUILDING_ON_SNOW_LEOPARD)
+#if USE(CFURLSTORAGESESSIONS)
   void setStorageSession(CFURLStorageSessionRef);
 #endif
 
