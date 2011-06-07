@@ -33,7 +33,6 @@
 
 #include "DOMData.h"
 #include "DOMDataStore.h"
-#include "MainThreadDOMData.h"
 #include "ScopedDOMDataStore.h"
 
 namespace WebCore {
@@ -46,12 +45,8 @@ DOMDataStoreHandle::~DOMDataStoreHandle() {}
 static bool fasterDOMStoreAccess = false;
 
 static inline DOMDataStore& getDOMDataStore() {
-  if (LIKELY(fasterDOMStoreAccess)) {
-    ASSERT(WTF::isMainThread());
-    return MainThreadDOMData::getCurrentMainThreadStore();
-  }
-
-  return DOMData::getCurrent()->getStore();
+  ASSERT(WTF::isMainThread());
+  return DOMData::getCurrentMainThreadStore();
 }
 
 void enableFasterDOMStoreAccess() {
@@ -103,44 +98,37 @@ void removeAllDOMObjectsInCurrentThread() {
                                              store.activeDomObjectMap());
 }
 
-void visitDOMNodesInCurrentThread(DOMWrapperMap<Node>::Visitor* visitor) {
+void visitDOMNodes(DOMWrapperMap<Node>::Visitor* visitor) {
   v8::HandleScope scope;
 
-  WTF::MutexLocker locker(DOMDataStore::allStoresMutex());
+  ASSERT(WTF::isMainThread());
   DOMDataList& list = DOMDataStore::allStores();
   for (size_t i = 0; i < list.size(); ++i) {
     DOMDataStore* store = list[i];
-    if (!store->domData()->owningThread() == WTF::currentThread())
-      continue;
 
     store->domNodeMap().visit(store, visitor);
   }
 }
 
-void visitDOMObjectsInCurrentThread(DOMWrapperMap<void>::Visitor* visitor) {
+void visitDOMObjects(DOMWrapperMap<void>::Visitor* visitor) {
   v8::HandleScope scope;
 
-  WTF::MutexLocker locker(DOMDataStore::allStoresMutex());
+  ASSERT(WTF::isMainThread());
   DOMDataList& list = DOMDataStore::allStores();
   for (size_t i = 0; i < list.size(); ++i) {
     DOMDataStore* store = list[i];
-    if (!store->domData()->owningThread() == WTF::currentThread())
-      continue;
 
     store->domObjectMap().visit(store, visitor);
   }
 }
 
-void visitActiveDOMObjectsInCurrentThread(
-    DOMWrapperMap<void>::Visitor* visitor) {
+void visitActiveDOMObjects(DOMWrapperMap<void>::Visitor* visitor) {
   v8::HandleScope scope;
 
-  WTF::MutexLocker locker(DOMDataStore::allStoresMutex());
+  ASSERT(WTF::isMainThread());
   DOMDataList& list = DOMDataStore::allStores();
   for (size_t i = 0; i < list.size(); ++i) {
     DOMDataStore* store = list[i];
-    if (!store->domData()->owningThread() == WTF::currentThread())
-      continue;
 
     store->activeDomObjectMap().visit(store, visitor);
   }
@@ -148,16 +136,14 @@ void visitActiveDOMObjectsInCurrentThread(
 
 #if ENABLE(SVG)
 
-void visitDOMSVGElementInstancesInCurrentThread(
+void visitDOMSVGElementInstances(
     DOMWrapperMap<SVGElementInstance>::Visitor* visitor) {
   v8::HandleScope scope;
 
-  WTF::MutexLocker locker(DOMDataStore::allStoresMutex());
+  ASSERT(WTF::isMainThread());
   DOMDataList& list = DOMDataStore::allStores();
   for (size_t i = 0; i < list.size(); ++i) {
     DOMDataStore* store = list[i];
-    if (!store->domData()->owningThread() == WTF::currentThread())
-      continue;
 
     store->domSvgElementInstanceMap().visit(store, visitor);
   }
