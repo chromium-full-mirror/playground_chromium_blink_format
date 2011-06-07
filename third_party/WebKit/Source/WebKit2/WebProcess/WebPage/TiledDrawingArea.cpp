@@ -116,6 +116,7 @@ void TiledDrawingArea::suspendPainting() {
 
   m_shouldPaint = false;
   m_displayTimer.stop();
+  m_tileUpdateTimer.stop();
 }
 
 void TiledDrawingArea::resumePainting() {
@@ -125,6 +126,8 @@ void TiledDrawingArea::resumePainting() {
 
   // Display if needed.
   display();
+  if (!m_pendingUpdates.isEmpty())
+    scheduleTileUpdate();
 }
 
 void TiledDrawingArea::didUpdate() {
@@ -150,6 +153,16 @@ void TiledDrawingArea::updateTile(int tileID,
       CoreIPC::In(tileID, updateInfo, scale, pendingUpdateCount));
 }
 
+void TiledDrawingArea::scheduleTileUpdate() {
+  if (!m_shouldPaint)
+    return;
+
+  if (m_tileUpdateTimer.isActive())
+    return;
+
+  m_tileUpdateTimer.startOneShot(0);
+}
+
 void TiledDrawingArea::tileUpdateTimerFired() {
   ASSERT(!m_pendingUpdates.isEmpty());
 
@@ -164,7 +177,7 @@ void TiledDrawingArea::tileUpdateTimerFired() {
         DrawingAreaProxyLegacyMessage::AllTileUpdatesProcessed,
         m_webPage->pageID(), CoreIPC::In());
   else
-    m_tileUpdateTimer.startOneShot(0.001);
+    scheduleTileUpdate();
 }
 
 void TiledDrawingArea::didReceiveMessage(CoreIPC::Connection*,
@@ -211,8 +224,7 @@ void TiledDrawingArea::didReceiveMessage(CoreIPC::Connection*,
         it->second.dirtyRect.unite(update.dirtyRect);
       else {
         m_pendingUpdates.add(update.tileID, update);
-        if (!m_tileUpdateTimer.isActive())
-          m_tileUpdateTimer.startOneShot(0);
+        scheduleTileUpdate();
       }
       break;
     }
