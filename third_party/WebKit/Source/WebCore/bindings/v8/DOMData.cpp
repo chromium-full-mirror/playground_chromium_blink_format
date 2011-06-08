@@ -30,25 +30,29 @@
 
 #include "config.h"
 #include "DOMData.h"
-
-#include "ChildThreadDOMData.h"
-#include "MainThreadDOMData.h"
+#include "V8IsolatedContext.h"
 #include "WebGLContextAttributes.h"
 #include "WebGLUniformLocation.h"
 
 namespace WebCore {
 
-DOMData::DOMData() : m_owningThread(WTF::currentThread()) {}
+DOMData::DOMData() : m_defaultStore(this) {}
 
 DOMData::~DOMData() {}
 
 DOMData* DOMData::getCurrent() {
-  if (WTF::isMainThread())
-    return MainThreadDOMData::getCurrent();
+  DEFINE_STATIC_LOCAL(DOMData, mainThreadDOMData, ());
+  return &mainThreadDOMData;
+}
 
-  DEFINE_STATIC_LOCAL(WTF::ThreadSpecific<ChildThreadDOMData>,
-                      childThreadDOMData, ());
-  return childThreadDOMData;
+DOMDataStore& DOMData::getMainThreadStore() {
+  // This is broken out as a separate non-virtual method from getStore()
+  // so that it can be inlined by getCurrentMainThreadStore, which is
+  // a hot spot in Dromaeo DOM tests.
+  V8IsolatedContext* context = V8IsolatedContext::getEntered();
+  if (UNLIKELY(context != 0))
+    return *context->world()->domDataStore();
+  return m_defaultStore;
 }
 
 void DOMData::derefObject(WrapperTypeInfo* type, void* domObject) {
