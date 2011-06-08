@@ -39,6 +39,7 @@
 #include <WebCore/DatabaseDetails.h>
 #include <WebCore/Editor.h>
 #include <WebCore/EditorClient.h>
+#include <WebCore/FloatPoint3D.h>
 #include <WebCore/FloatRect.h>
 #include <WebCore/GraphicsContext.h>
 #include <WebCore/IdentityTransformOperation.h>
@@ -83,6 +84,9 @@ struct ArgumentCoder<WebCore::ViewportArguments>
 template <>
 struct ArgumentCoder<WebCore::FloatPoint>
     : SimpleArgumentCoder<WebCore::FloatPoint> {};
+template <>
+struct ArgumentCoder<WebCore::FloatPoint3D>
+    : SimpleArgumentCoder<WebCore::FloatPoint3D> {};
 template <>
 struct ArgumentCoder<WebCore::FloatSize>
     : SimpleArgumentCoder<WebCore::FloatSize> {};
