@@ -1672,33 +1672,6 @@ static bool positionIsInsideBox(const VisiblePosition& wordBreak,
          offsetOfWordBreak != box->caretMinOffset();
 }
 
-static VisiblePosition positionBeforeNextWord(const VisiblePosition& position) {
-  VisiblePosition positionAfterCurrentWord;
-  if (nextWordPosition(previousWordPosition(position)) == position)
-    positionAfterCurrentWord = position;
-  else
-    positionAfterCurrentWord = nextWordPosition(position);
-  VisiblePosition positionAfterNextWord =
-      nextWordPosition(positionAfterCurrentWord);
-  if (positionAfterCurrentWord == positionAfterNextWord)
-    return positionAfterCurrentWord;
-  return previousWordPosition(positionAfterNextWord);
-}
-
-static VisiblePosition positionAfterPreviousWord(
-    const VisiblePosition& position) {
-  VisiblePosition positionBeforeCurrentWord;
-  if (previousWordPosition(nextWordPosition(position)) == position)
-    positionBeforeCurrentWord = position;
-  else
-    positionBeforeCurrentWord = previousWordPosition(position);
-  VisiblePosition positionBeforePreviousWord =
-      previousWordPosition(positionBeforeCurrentWord);
-  if (positionBeforeCurrentWord == positionBeforePreviousWord)
-    return positionBeforeCurrentWord;
-  return nextWordPosition(positionBeforePreviousWord);
-}
-
 VisiblePosition leftWordPosition(const VisiblePosition& visiblePosition) {
   InlineBox* box;
   int offset;
@@ -1719,18 +1692,13 @@ VisiblePosition leftWordPosition(const VisiblePosition& visiblePosition) {
     return leftWordBoundary(box, offset, blockDirection);
 
   VisiblePosition wordBreak;
-  if (box->direction() == blockDirection) {
-    if (blockDirection == RTL)
-      wordBreak = positionBeforeNextWord(visiblePosition);
-    else
+  if (blockDirection == LTR) {
+    if (box->direction() == blockDirection)
       wordBreak = previousWordPosition(visiblePosition);
-  } else {
-    if (blockDirection == RTL)
-      wordBreak = positionAfterPreviousWord(visiblePosition);
     else
       wordBreak = nextWordPosition(visiblePosition);
   }
-  if (positionIsInsideBox(wordBreak, box))
+  if (wordBreak.isNotNull() && positionIsInsideBox(wordBreak, box))
     return wordBreak;
 
   WordBoundaryVector orderedWordBoundaries;
@@ -1761,18 +1729,13 @@ VisiblePosition rightWordPosition(const VisiblePosition& visiblePosition) {
                              blockDirection);
 
   VisiblePosition wordBreak;
-  if (box->direction() == blockDirection) {
-    if (blockDirection == LTR)
-      wordBreak = positionBeforeNextWord(visiblePosition);
-    else
+  if (blockDirection == RTL) {
+    if (box->direction() == blockDirection)
       wordBreak = previousWordPosition(visiblePosition);
-  } else {
-    if (blockDirection == LTR)
-      wordBreak = positionAfterPreviousWord(visiblePosition);
     else
       wordBreak = nextWordPosition(visiblePosition);
   }
-  if (positionIsInsideBox(wordBreak, box))
+  if (wordBreak.isNotNull() && positionIsInsideBox(wordBreak, box))
     return wordBreak;
 
   WordBoundaryVector orderedWordBoundaries;
