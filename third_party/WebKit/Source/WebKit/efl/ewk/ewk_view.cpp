@@ -1924,14 +1924,6 @@ Eina_Bool ewk_view_zoom_set(Evas_Object* o,
     return EINA_FALSE;
   }
 
-  if (cx >= sd->view.w)
-    cx = sd->view.w - 1;
-  if (cy >= sd->view.h)
-    cy = sd->view.h - 1;
-  if (cx < 0)
-    cx = 0;
-  if (cy < 0)
-    cy = 0;
   _ewk_view_zoom_animated_mark_stop(sd);
   return sd->api->zoom_set(sd, zoom, cx, cy);
 }
@@ -2004,15 +1996,6 @@ Eina_Bool ewk_view_zoom_weak_set(Evas_Object* o,
         (double)zoom);
     return EINA_FALSE;
   }
-
-  if (cx >= sd->view.w)
-    cx = sd->view.w - 1;
-  if (cy >= sd->view.h)
-    cy = sd->view.h - 1;
-  if (cx < 0)
-    cx = 0;
-  if (cy < 0)
-    cy = 0;
 
   sd->animated_zoom.zoom.start = ewk_frame_zoom_get(sd->main_frame);
   sd->animated_zoom.zoom.end = zoom;
