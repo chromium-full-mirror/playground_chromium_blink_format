@@ -402,6 +402,16 @@ class FrameLoaderClient {
   virtual bool allowImages(bool enabledPerSettings) {
     return enabledPerSettings;
   }
+  virtual bool allowDisplayingInsecureContent(bool enabledPerSettings,
+                                              SecurityOrigin*,
+                                              const KURL&) {
+    return enabledPerSettings;
+  }
+  virtual bool allowRunningInsecureContent(bool enabledPerSettings,
+                                           SecurityOrigin*,
+                                           const KURL&) {
+    return enabledPerSettings;
+  }
 
   // This callback notifies the client that the frame was about to run
   // JavaScript but did not because allowJavaScript returned false. We

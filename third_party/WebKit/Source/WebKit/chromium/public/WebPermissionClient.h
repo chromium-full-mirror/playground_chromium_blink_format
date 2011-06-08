@@ -36,6 +36,7 @@ namespace WebKit {
 class WebFrame;
 class WebSecurityOrigin;
 class WebString;
+class WebURL;
 
 class WebPermissionClient {
  public:
@@ -69,6 +70,22 @@ class WebPermissionClient {
 
   // Controls whether scripts are allowed to execute for this frame.
   virtual bool allowScript(WebFrame*, bool enabledPerSettings) {
+    return enabledPerSettings;
+  }
+
+  // Controls whether insecrure content is allowed to display for this frame.
+  virtual bool allowDisplayingInsecureContent(WebFrame*,
+                                              bool enabledPerSettings,
+                                              const WebSecurityOrigin&,
+                                              const WebURL&) {
+    return enabledPerSettings;
+  }
+
+  // Controls whether insecrure scripts are allowed to execute for this frame.
+  virtual bool allowRunningInsecureContent(WebFrame*,
+                                           bool enabledPerSettings,
+                                           const WebSecurityOrigin&,
+                                           const WebURL&) {
     return enabledPerSettings;
   }
 
