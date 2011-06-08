@@ -150,6 +150,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   // We should not call this for types with no string value such as CHECKBOX and
   // RADIO.
   bool isValidValue(const String&) const;
+  bool hasDirtyValue() const { return !m_valueIfDirty.isNull(); };
 
   String sanitizeValue(const String&) const;
 
@@ -350,7 +351,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 #endif
 
   AtomicString m_name;
-  String m_value;
+  String m_valueIfDirty;
   String m_suggestedValue;
   int m_size;
   int m_maxLength;
