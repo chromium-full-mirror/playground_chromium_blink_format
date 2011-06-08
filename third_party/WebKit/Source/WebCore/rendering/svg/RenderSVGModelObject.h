@@ -60,7 +60,8 @@ class RenderSVGModelObject : public RenderObject {
       RenderBoxModelObject* repaintContainer,
       IntPoint*) const;
 
-  virtual void absoluteRects(Vector<IntRect>&, int tx, int ty);
+  virtual void absoluteRects(Vector<IntRect>&,
+                             const IntPoint& accumulatedOffset);
   virtual void absoluteQuads(Vector<FloatQuad>&);
 
   virtual void destroy();

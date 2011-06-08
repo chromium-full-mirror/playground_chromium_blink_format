@@ -895,7 +895,8 @@ class RenderBlock : public RenderBox {
   int logicalLeftSelectionOffset(RenderBlock* rootBlock, int position);
   int logicalRightSelectionOffset(RenderBlock* rootBlock, int position);
 
-  virtual void absoluteRects(Vector<IntRect>&, int tx, int ty);
+  virtual void absoluteRects(Vector<IntRect>&,
+                             const IntPoint& accumulatedOffset);
   virtual void absoluteQuads(Vector<FloatQuad>&);
 
   int desiredColumnWidth() const;

@@ -273,10 +273,11 @@ PassRefPtr<StringImpl> RenderText::originalText() const {
   return (e && e->isTextNode()) ? static_cast<Text*>(e)->dataImpl() : 0;
 }
 
-void RenderText::absoluteRects(Vector<IntRect>& rects, int tx, int ty) {
+void RenderText::absoluteRects(Vector<IntRect>& rects,
+                               const IntPoint& accumulatedOffset) {
   for (InlineTextBox* box = firstTextBox(); box; box = box->nextTextBox())
     rects.append(enclosingIntRect(
-        FloatRect(tx + box->x(), ty + box->y(), box->width(), box->height())));
+        FloatRect(accumulatedOffset + box->topLeft(), box->size())));
 }
 
 void RenderText::absoluteRectsForRange(Vector<IntRect>& rects,
