@@ -32,6 +32,8 @@
 
 namespace WebCore {
 
+class IDBFactoryBackendImpl;
+
 class IDBSQLiteBackingStore : public IDBBackingStore {
  public:
   static PassRefPtr<IDBBackingStore> open(SecurityOrigin*,
@@ -139,6 +141,12 @@ class IDBSQLiteBackingStore : public IDBBackingStore {
                                              IDBCursor::Direction);
 
   virtual PassRefPtr<Transaction> createTransaction();
+  virtual IDBFactoryBackendInterface::BackingStoreType backingStoreType()
+      const {
+    return IDBFactoryBackendInterface::SQLiteBackingStore;
+  }
+
+  static bool backingStoreExists(SecurityOrigin*, const String& pathBase);
 
  private:
   IDBSQLiteBackingStore(String identifier, IDBFactoryBackendImpl*);

@@ -54,7 +54,11 @@ class IDBFactoryBackendInterface
   static PassRefPtr<IDBFactoryBackendInterface> create();
   virtual ~IDBFactoryBackendInterface() {}
 
-  enum BackingStoreType { DefaultBackingStore, LevelDBBackingStore };
+  enum BackingStoreType {
+    DefaultBackingStore,
+    LevelDBBackingStore,
+    SQLiteBackingStore
+  };
 
   virtual void open(const String& name,
                     PassRefPtr<IDBCallbacks>,

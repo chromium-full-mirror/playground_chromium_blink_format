@@ -37,6 +37,7 @@ namespace WebCore {
 class LevelDBComparator;
 class LevelDBDatabase;
 class LevelDBTransaction;
+class IDBFactoryBackendImpl;
 
 class IDBLevelDBBackingStore : public IDBBackingStore {
  public:
@@ -145,6 +146,12 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
                                              IDBCursor::Direction);
 
   virtual PassRefPtr<Transaction> createTransaction();
+  virtual IDBFactoryBackendInterface::BackingStoreType backingStoreType()
+      const {
+    return IDBFactoryBackendInterface::LevelDBBackingStore;
+  }
+
+  static bool backingStoreExists(SecurityOrigin*, const String& pathBase);
 
  private:
   IDBLevelDBBackingStore(String identifier,
