@@ -43,7 +43,7 @@ const SimpleFontData* FontCache::getFontDataForCharacters(
     int length) {
   SimpleFontData* fontData = 0;
   fontData = getCachedFontData(font.fontDescription(), font.family().family(),
-                               false, false);
+                               false, DoNotRetain);
   if (!fontData->containsCharacters(characters, length))
     fontData = getSimilarFontPlatformData(font);
   if (!fontData->containsCharacters(characters, length))
