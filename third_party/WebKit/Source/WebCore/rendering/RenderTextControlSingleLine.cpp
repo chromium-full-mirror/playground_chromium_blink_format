@@ -333,8 +333,7 @@ void RenderTextControlSingleLine::layout() {
 bool RenderTextControlSingleLine::nodeAtPoint(const HitTestRequest& request,
                                               HitTestResult& result,
                                               const IntPoint& pointInContainer,
-                                              int tx,
-                                              int ty,
+                                              const IntPoint& accumulatedOffset,
                                               HitTestAction hitTestAction) {
   // If we're within the text control, we want to act as if we've hit the inner
   // text block element, in case the point
@@ -345,8 +344,8 @@ bool RenderTextControlSingleLine::nodeAtPoint(const HitTestRequest& request,
   // and act as if we've hit the close block if we're to the right of the inner
   // text block.
 
-  if (!RenderTextControl::nodeAtPoint(request, result, pointInContainer, tx, ty,
-                                      hitTestAction))
+  if (!RenderTextControl::nodeAtPoint(request, result, pointInContainer,
+                                      accumulatedOffset, hitTestAction))
     return false;
 
   // If we hit a node inside the inner text element, say that we hit that
@@ -356,7 +355,7 @@ bool RenderTextControlSingleLine::nodeAtPoint(const HitTestRequest& request,
   // inner text element so that it gains focus.
   if (result.innerNode()->isDescendantOf(innerTextElement()) ||
       result.innerNode() == node())
-    hitInnerTextElement(result, pointInContainer, IntPoint(tx, ty));
+    hitInnerTextElement(result, pointInContainer, accumulatedOffset);
 
   // If we found a spin button, we're done.
   HTMLElement* innerSpinButton = innerSpinButtonElement();
@@ -383,7 +382,8 @@ bool RenderTextControlSingleLine::nodeAtPoint(const HitTestRequest& request,
   IntPoint localPoint = result.localPoint();
   localPoint.move(-innerBlockRenderer->location());
 
-  int textLeft = tx + x() + innerBlockRenderer->x() + innerTextRenderer->x();
+  int textLeft = accumulatedOffset.x() + x() + innerBlockRenderer->x() +
+                 innerTextRenderer->x();
   if (resultsButton && resultsButton->renderer() &&
       pointInContainer.x() < textLeft)
     innerNode = resultsButton;
@@ -391,7 +391,7 @@ bool RenderTextControlSingleLine::nodeAtPoint(const HitTestRequest& request,
 #if ENABLE(INPUT_SPEECH)
   if (!innerNode && speechButtonElement() &&
       speechButtonElement()->renderer()) {
-    int buttonLeft = tx + x() + innerBlockRenderer->x() +
+    int buttonLeft = accumulatedOffset.x() + x() + innerBlockRenderer->x() +
                      innerBlockRenderer->width() -
                      speechButtonElement()->renderBox()->width();
     if (pointInContainer.x() >= buttonLeft)

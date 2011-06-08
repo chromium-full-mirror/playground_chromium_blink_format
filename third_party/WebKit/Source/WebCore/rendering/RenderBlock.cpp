@@ -4659,15 +4659,15 @@ bool RenderBlock::isPointInOverflowControl(HitTestResult& result,
 bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
                               HitTestResult& result,
                               const IntPoint& pointInContainer,
-                              int tx,
-                              int ty,
+                              const IntPoint& accumulatedOffset,
                               HitTestAction hitTestAction) {
-  IntSize localOffset(tx + x(), ty + y());
+  IntPoint adjustedLocation(accumulatedOffset + location());
+  IntSize localOffset = toSize(adjustedLocation);
 
   if (!isRenderView()) {
     // Check if we need to do anything at all.
     IntRect overflowBox = visualOverflowRect();
-    overflowBox.move(localOffset);
+    overflowBox.moveBy(adjustedLocation);
     if (!overflowBox.intersects(result.rectForPoint(pointInContainer)))
       return false;
   }
@@ -4689,8 +4689,8 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
   bool checkChildren =
       !useClip ||
       (hasControlClip()
-           ? controlClipRect(toPoint(localOffset)).intersects(hitTestArea)
-           : overflowClipRect(toPoint(localOffset), IncludeOverlayScrollbarSize)
+           ? controlClipRect(adjustedLocation).intersects(hitTestArea)
+           : overflowClipRect(adjustedLocation, IncludeOverlayScrollbarSize)
                  .intersects(hitTestArea));
   if (checkChildren) {
     // Hit test descendants first.
@@ -4720,8 +4720,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
   // Now hit test our background
   if (hitTestAction == HitTestBlockBackground ||
       hitTestAction == HitTestChildBlockBackground) {
-    IntRect boundsRect(localOffset.width(), localOffset.height(), width(),
-                       height());
+    IntRect boundsRect(adjustedLocation, size());
     if (visibleToHitTesting() &&
         boundsRect.intersects(result.rectForPoint(pointInContainer))) {
       updateHitTestResult(result,
@@ -4850,8 +4849,8 @@ bool RenderBlock::hitTestContents(const HitTestRequest& request,
       IntPoint childPoint = flipForWritingMode(child, accumulatedOffset,
                                                ParentToChildFlippingAdjustment);
       if (!child->hasSelfPaintingLayer() && !child->isFloating() &&
-          child->nodeAtPoint(request, result, pointInContainer, childPoint.x(),
-                             childPoint.y(), childHitTest))
+          child->nodeAtPoint(request, result, pointInContainer, childPoint,
+                             childHitTest))
         return true;
     }
   }

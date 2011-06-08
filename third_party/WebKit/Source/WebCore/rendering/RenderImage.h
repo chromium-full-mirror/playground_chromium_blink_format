@@ -88,8 +88,7 @@ class RenderImage : public RenderReplaced {
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            const IntPoint& pointInContainer,
-                           int tx,
-                           int ty,
+                           const IntPoint& accumulatedOffset,
                            HitTestAction);
 
   virtual int computeReplacedLogicalWidth(bool includeMaxWidth = true) const;

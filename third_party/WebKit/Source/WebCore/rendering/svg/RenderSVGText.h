@@ -60,8 +60,7 @@ class RenderSVGText : public RenderSVGBlock {
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            const IntPoint& pointInContainer,
-                           int tx,
-                           int ty,
+                           const IntPoint& accumulatedOffset,
                            HitTestAction);
   virtual bool nodeAtFloatPoint(const HitTestRequest&,
                                 HitTestResult&,

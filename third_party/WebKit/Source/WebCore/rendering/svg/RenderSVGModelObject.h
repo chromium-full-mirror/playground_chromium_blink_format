@@ -79,8 +79,7 @@ class RenderSVGModelObject : public RenderObject {
   bool nodeAtPoint(const HitTestRequest&,
                    HitTestResult&,
                    const IntPoint& pointInContainer,
-                   int dxParentToContainer,
-                   int dyParentToContainer,
+                   const IntPoint& accumulatedOffset,
                    HitTestAction);
 };
 }

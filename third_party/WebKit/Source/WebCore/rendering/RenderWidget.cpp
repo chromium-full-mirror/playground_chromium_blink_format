@@ -404,12 +404,11 @@ RenderWidget* RenderWidget::find(const Widget* widget) {
 bool RenderWidget::nodeAtPoint(const HitTestRequest& request,
                                HitTestResult& result,
                                const IntPoint& pointInContainer,
-                               int tx,
-                               int ty,
+                               const IntPoint& accumulatedOffset,
                                HitTestAction action) {
   bool hadResult = result.innerNode();
   bool inside = RenderReplaced::nodeAtPoint(request, result, pointInContainer,
-                                            tx, ty, action);
+                                            accumulatedOffset, action);
 
   // Check to see if we are really over the widget itself (and not just in the
   // border/padding area).

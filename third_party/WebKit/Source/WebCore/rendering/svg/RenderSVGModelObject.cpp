@@ -117,8 +117,7 @@ void RenderSVGModelObject::updateFromElement() {
 bool RenderSVGModelObject::nodeAtPoint(const HitTestRequest&,
                                        HitTestResult&,
                                        const IntPoint&,
-                                       int,
-                                       int,
+                                       const IntPoint&,
                                        HitTestAction) {
   ASSERT_NOT_REACHED();
   return false;

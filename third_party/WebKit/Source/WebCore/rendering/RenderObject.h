@@ -643,8 +643,7 @@ class RenderObject : public CachedResourceClient {
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            const IntPoint& pointInContainer,
-                           int tx,
-                           int ty,
+                           const IntPoint& accumulatedOffset,
                            HitTestAction);
   virtual void updateHitTestResult(HitTestResult&, const IntPoint&);
 

@@ -227,8 +227,7 @@ void InlineBox::paint(PaintInfo& paintInfo,
 bool InlineBox::nodeAtPoint(const HitTestRequest& request,
                             HitTestResult& result,
                             const IntPoint& pointInContainer,
-                            int tx,
-                            int ty,
+                            const IntPoint& accumulatedOffset,
                             int /* lineTop */,
                             int /*lineBottom*/) {
   // Hit test all phases of replaced elements atomically, as though the replaced
@@ -237,7 +236,7 @@ bool InlineBox::nodeAtPoint(const HitTestRequest& request,
   // elements in the CSS2.1
   // specification.)
   return renderer()->hitTest(request, result, pointInContainer,
-                             IntPoint(tx, ty));
+                             accumulatedOffset);
 }
 
 const RootInlineBox* InlineBox::root() const {

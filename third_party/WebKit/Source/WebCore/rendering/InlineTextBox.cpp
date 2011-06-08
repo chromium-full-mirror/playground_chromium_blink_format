@@ -369,20 +369,20 @@ bool InlineTextBox::isLineBreak() const {
 bool InlineTextBox::nodeAtPoint(const HitTestRequest&,
                                 HitTestResult& result,
                                 const IntPoint& pointInContainer,
-                                int tx,
-                                int ty,
+                                const IntPoint& accumulatedOffset,
                                 int /* lineTop */,
                                 int /*lineBottom*/) {
   if (isLineBreak())
     return false;
 
   FloatPoint boxOrigin = locationIncludingFlipping();
-  boxOrigin.move(tx, ty);
+  boxOrigin.moveBy(accumulatedOffset);
   FloatRect rect(boxOrigin, IntSize(width(), height()));
   if (m_truncation != cFullTruncation && visibleToHitTesting() &&
       rect.intersects(result.rectForPoint(pointInContainer))) {
     renderer()->updateHitTestResult(
-        result, flipForWritingMode(pointInContainer - IntSize(tx, ty)));
+        result,
+        flipForWritingMode(pointInContainer - toSize(accumulatedOffset)));
     if (!result.addNodeToRectBasedTestResult(renderer()->node(),
                                              pointInContainer, rect))
       return true;

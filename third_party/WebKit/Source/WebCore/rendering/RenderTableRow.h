@@ -62,8 +62,7 @@ class RenderTableRow : public RenderBox {
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            const IntPoint& pointInContainer,
-                           int tx,
-                           int ty,
+                           const IntPoint& accumulatedOffset,
                            HitTestAction);
 
   // The only time rows get a layer is when they have transparency.
