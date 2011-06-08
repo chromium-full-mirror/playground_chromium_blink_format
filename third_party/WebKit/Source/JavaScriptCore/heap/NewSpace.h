@@ -21,8 +21,8 @@
  *
  */
 
-#ifndef MarkedSpace_h
-#define MarkedSpace_h
+#ifndef NewSpace_h
+#define NewSpace_h
 
 #include "MachineStackMarker.h"
 #include "MarkedBlock.h"
@@ -167,4 +167,4 @@ inline void MarkedSpace::SizeClass::resetAllocator() {
 
 }  // namespace JSC
 
-#endif  // MarkedSpace_h
+#endif  // NewSpace_h
