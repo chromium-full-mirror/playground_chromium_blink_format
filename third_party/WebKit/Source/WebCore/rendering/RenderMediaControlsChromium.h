@@ -40,7 +40,7 @@ class RenderMediaControlsChromium {
                                      RenderObject*,
                                      const PaintInfo&,
                                      const IntRect&);
-  static void adjustMediaSliderThumbSize(RenderObject*);
+  static void adjustMediaSliderThumbSize(RenderStyle*);
 };
 
 }  // namespace WebCore

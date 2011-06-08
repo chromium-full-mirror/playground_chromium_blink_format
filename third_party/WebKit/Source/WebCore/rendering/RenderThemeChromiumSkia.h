@@ -119,7 +119,7 @@ class RenderThemeChromiumSkia : public RenderTheme {
   virtual bool paintMediaVolumeSliderTrack(RenderObject*,
                                            const PaintInfo&,
                                            const IntRect&);
-  virtual void adjustSliderThumbSize(RenderObject*) const;
+  virtual void adjustSliderThumbSize(RenderStyle*) const;
   virtual bool paintMediaSliderThumb(RenderObject*,
                                      const PaintInfo&,
                                      const IntRect&);

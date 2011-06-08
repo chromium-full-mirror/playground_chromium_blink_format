@@ -1076,6 +1076,7 @@ bool RenderThemeSafari::paintSliderTrack(RenderObject* o,
 void RenderThemeSafari::adjustSliderThumbStyle(CSSStyleSelector* selector,
                                                RenderStyle* style,
                                                Element* e) const {
+  RenderTheme::adjustSliderThumbStyle(selector, style, e);
   style->setBoxShadow(nullptr);
 }
 
@@ -1102,15 +1103,15 @@ bool RenderThemeSafari::paintSliderThumb(RenderObject* o,
 const int sliderThumbWidth = 15;
 const int sliderThumbHeight = 15;
 
-void RenderThemeSafari::adjustSliderThumbSize(RenderObject* o) const {
-  if (o->style()->appearance() == SliderThumbHorizontalPart ||
-      o->style()->appearance() == SliderThumbVerticalPart) {
-    o->style()->setWidth(Length(sliderThumbWidth, Fixed));
-    o->style()->setHeight(Length(sliderThumbHeight, Fixed));
+void RenderThemeSafari::adjustSliderThumbSize(RenderStyle* style) const {
+  if (style->appearance() == SliderThumbHorizontalPart ||
+      style->appearance() == SliderThumbVerticalPart) {
+    style->setWidth(Length(sliderThumbWidth, Fixed));
+    style->setHeight(Length(sliderThumbHeight, Fixed));
   }
 #if ENABLE(VIDEO)
-  else if (o->style()->appearance() == MediaSliderThumbPart)
-    RenderMediaControls::adjustMediaSliderThumbSize(o);
+  else if (style->appearance() == MediaSliderThumbPart)
+    RenderMediaControls::adjustMediaSliderThumbSize(style);
 #endif
 }
 

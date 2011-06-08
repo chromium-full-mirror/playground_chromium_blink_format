@@ -115,7 +115,7 @@ class RenderThemeWin : public RenderTheme {
   virtual bool paintSliderThumb(RenderObject* o,
                                 const PaintInfo& i,
                                 const IntRect& r);
-  virtual void adjustSliderThumbSize(RenderObject*) const;
+  virtual void adjustSliderThumbSize(RenderStyle*) const;
 
   virtual bool popupOptionSupportsTextIndent() const { return true; }
 

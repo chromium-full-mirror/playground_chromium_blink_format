@@ -34,7 +34,7 @@ class RenderThemeChromiumMac : public RenderThemeMac {
 
  protected:
 #if ENABLE(VIDEO)
-  virtual void adjustMediaSliderThumbSize(RenderObject*) const;
+  virtual void adjustMediaSliderThumbSize(RenderStyle*) const;
   virtual bool paintMediaPlayButton(RenderObject*,
                                     const PaintInfo&,
                                     const IntRect&);

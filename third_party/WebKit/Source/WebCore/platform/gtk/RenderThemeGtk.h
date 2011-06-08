@@ -188,12 +188,12 @@ class RenderThemeGtk : public RenderTheme {
                                       RenderStyle*,
                                       Element*) const;
 
-  virtual void adjustSliderThumbSize(RenderObject* object) const;
+  virtual void adjustSliderThumbSize(RenderStyle*) const;
 
 #if ENABLE(VIDEO)
   void initMediaColors();
   void initMediaButtons();
-  void adjustMediaSliderThumbSize(RenderObject*) const;
+  void adjustMediaSliderThumbSize(RenderStyle*) const;
   virtual bool hasOwnDisabledStateHandlingFor(ControlPart) const {
     return true;
   }

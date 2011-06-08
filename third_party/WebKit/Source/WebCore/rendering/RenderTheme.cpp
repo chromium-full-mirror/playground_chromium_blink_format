@@ -1004,9 +1004,11 @@ void RenderTheme::adjustSliderTrackStyle(CSSStyleSelector*,
 
 void RenderTheme::adjustSliderThumbStyle(CSSStyleSelector*,
                                          RenderStyle*,
-                                         Element*) const {}
+                                         Element*) const {
+  // FIXME: Should call adjustSliderThumbSize().
+}
 
-void RenderTheme::adjustSliderThumbSize(RenderObject*) const {}
+void RenderTheme::adjustSliderThumbSize(RenderStyle*) const {}
 
 void RenderTheme::adjustSearchFieldStyle(CSSStyleSelector*,
                                          RenderStyle*,
