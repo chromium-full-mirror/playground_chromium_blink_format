@@ -168,9 +168,6 @@ void QtInstance::put(JSObject* object,
 }
 
 void QtInstance::removeCachedMethod(JSObject* method) {
-  if (m_defaultMethod.get() == method)
-    m_defaultMethod.clear();
-
   for (QHash<QByteArray, WriteBarrier<JSObject>>::Iterator
            it = m_methods.begin(),
            end = m_methods.end();
@@ -207,8 +204,6 @@ RuntimeObject* QtInstance::newRuntimeObject(ExecState* exec) {
 }
 
 void QtInstance::visitAggregate(SlotVisitor& visitor) {
-  if (m_defaultMethod)
-    visitor.append(&m_defaultMethod);
   for (QHash<QByteArray, WriteBarrier<JSObject>>::Iterator
            it = m_methods.begin(),
            end = m_methods.end();
