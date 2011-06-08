@@ -54,7 +54,7 @@ class MarkedSpace {
 
   struct SizeClass {
     SizeClass();
-    void reset();
+    void resetAllocator();
 
     MarkedBlock* nextBlock;
     DoublyLinkedList<MarkedBlock> blockList;
@@ -72,7 +72,7 @@ class MarkedSpace {
 
   void clearMarks();
   void markRoots();
-  void reset();
+  void resetAllocator();
   void sweep();
   void shrink();
 
@@ -161,7 +161,7 @@ inline void* MarkedSpace::allocate(SizeClass& sizeClass) {
 
 inline MarkedSpace::SizeClass::SizeClass() : nextBlock(0), cellSize(0) {}
 
-inline void MarkedSpace::SizeClass::reset() {
+inline void MarkedSpace::SizeClass::resetAllocator() {
   nextBlock = blockList.head();
 }
 

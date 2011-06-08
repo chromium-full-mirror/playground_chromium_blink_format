@@ -57,7 +57,7 @@ class MarkedBlock : public DoublyLinkedListNode<MarkedBlock> {
   Heap* heap() const;
 
   void* allocate();
-  void reset();
+  void resetAllocator();
   void sweep();
 
   bool isEmpty();
@@ -125,7 +125,7 @@ inline Heap* MarkedBlock::heap() const {
   return m_heap;
 }
 
-inline void MarkedBlock::reset() {
+inline void MarkedBlock::resetAllocator() {
   m_nextAtom = firstAtom();
 }
 
