@@ -55,13 +55,13 @@ void HandleHeap::grow() {
   }
 }
 
-void HandleHeap::markStrongHandles(HeapRootVisitor& heapRootMarker) {
+void HandleHeap::visitStrongHandles(HeapRootVisitor& heapRootVisitor) {
   Node* end = m_strongList.end();
   for (Node* node = m_strongList.begin(); node != end; node = node->next())
-    heapRootMarker.mark(node->slot());
+    heapRootVisitor.visit(node->slot());
 }
 
-void HandleHeap::markWeakHandles(HeapRootVisitor& heapRootVisitor) {
+void HandleHeap::visitWeakHandles(HeapRootVisitor& heapRootVisitor) {
   SlotVisitor& visitor = heapRootVisitor.visitor();
 
   Node* end = m_weakList.end();
@@ -80,7 +80,7 @@ void HandleHeap::markWeakHandles(HeapRootVisitor& heapRootVisitor) {
             visitor))
       continue;
 
-    heapRootVisitor.mark(node->slot());
+    heapRootVisitor.visit(node->slot());
   }
 }
 
