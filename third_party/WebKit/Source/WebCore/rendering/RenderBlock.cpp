@@ -4711,8 +4711,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
                         scrolledOffset.width(), scrolledOffset.height()))
         return true;
     } else if (hitTestColumns(request, result, pointInContainer,
-                              scrolledOffset.width(), scrolledOffset.height(),
-                              hitTestAction)) {
+                              toPoint(scrolledOffset), hitTestAction)) {
       updateHitTestResult(result, pointInContainer - localOffset);
       return true;
     }
@@ -4776,8 +4775,7 @@ bool RenderBlock::hitTestFloats(const HitTestRequest& request,
 bool RenderBlock::hitTestColumns(const HitTestRequest& request,
                                  HitTestResult& result,
                                  const IntPoint& pointInContainer,
-                                 int tx,
-                                 int ty,
+                                 const IntPoint& accumulatedOffset,
                                  HitTestAction hitTestAction) {
   // We need to do multiple passes, breaking up our hit testing into strips.
   ColumnInfo* colInfo = columnInfo();
@@ -4806,27 +4804,26 @@ bool RenderBlock::hitTestColumns(const HitTestRequest& request,
       currLogicalTopOffset -= blockDelta;
     else
       currLogicalTopOffset += blockDelta;
-    colRect.move(tx, ty);
+    colRect.moveBy(accumulatedOffset);
 
     if (colRect.intersects(result.rectForPoint(pointInContainer))) {
       // The point is inside this column.
-      // Adjust tx and ty to change where we hit test.
+      // Adjust accumulatedOffset to change where we hit test.
 
       IntSize offset =
           isHorizontal ? IntSize(currLogicalLeftOffset, currLogicalTopOffset)
                        : IntSize(currLogicalTopOffset, currLogicalLeftOffset);
-      int finalX = tx + offset.width();
-      int finalY = ty + offset.height();
+      IntPoint finalLocation = accumulatedOffset + offset;
       if (result.isRectBasedTest() &&
           !colRect.contains(result.rectForPoint(pointInContainer)))
-        hitTestContents(request, result, pointInContainer,
-                        IntPoint(finalX, finalY), hitTestAction);
+        hitTestContents(request, result, pointInContainer, finalLocation,
+                        hitTestAction);
       else
-        return hitTestContents(request, result, pointInContainer,
-                               IntPoint(finalX, finalY), hitTestAction) ||
+        return hitTestContents(request, result, pointInContainer, finalLocation,
+                               hitTestAction) ||
                (hitTestAction == HitTestFloat &&
-                hitTestFloats(request, result, pointInContainer, finalX,
-                              finalY));
+                hitTestFloats(request, result, pointInContainer,
+                              finalLocation.x(), finalLocation.y()));
     }
   }
 
