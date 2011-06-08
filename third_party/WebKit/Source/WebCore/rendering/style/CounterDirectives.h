@@ -35,8 +35,8 @@ struct CounterDirectives {
   CounterDirectives() : m_reset(false), m_increment(false) {}
 
   bool m_reset;
-  int m_resetValue;
   bool m_increment;
+  int m_resetValue;
   int m_incrementValue;
 };
 
@@ -47,6 +47,8 @@ inline bool operator!=(const CounterDirectives& a, const CounterDirectives& b) {
 
 typedef HashMap<RefPtr<AtomicStringImpl>, CounterDirectives>
     CounterDirectiveMap;
+
+PassOwnPtr<CounterDirectiveMap> clone(const CounterDirectiveMap&);
 
 }  // namespace WebCore
 
