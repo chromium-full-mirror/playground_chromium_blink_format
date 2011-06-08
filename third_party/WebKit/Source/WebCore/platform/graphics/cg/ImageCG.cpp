@@ -261,7 +261,8 @@ void BitmapImage::draw(GraphicsContext* ctxt,
           FloatSize(selfSize.width() / xScale, selfSize.height() / yScale));
     }
 
-    CGContextClipToRect(context, destRect);
+    if (!destRect.contains(adjustedDestRect))
+      CGContextClipToRect(context, destRect);
   }
 
   // If the image is only partially loaded, then shrink the destination rect
