@@ -35,7 +35,7 @@ class JSValue;
 class SourceProvider;
 class UString;
 
-class Debugger {
+class JS_EXPORT_PRIVATE Debugger {
  public:
   virtual ~Debugger();
 
