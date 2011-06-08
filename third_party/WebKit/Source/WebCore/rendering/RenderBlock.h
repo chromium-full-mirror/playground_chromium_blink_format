@@ -830,8 +830,7 @@ class RenderBlock : public RenderBox {
   bool hitTestFloats(const HitTestRequest&,
                      HitTestResult&,
                      const IntPoint& pointInContainer,
-                     int tx,
-                     int ty);
+                     const IntPoint& accumulatedOffset);
 
   virtual bool isPointInOverflowControl(HitTestResult&,
                                         const IntPoint& pointInContainer,

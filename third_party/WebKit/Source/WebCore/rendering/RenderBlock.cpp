@@ -4708,7 +4708,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
       }
       if (hitTestAction == HitTestFloat &&
           hitTestFloats(request, result, pointInContainer,
-                        scrolledOffset.width(), scrolledOffset.height()))
+                        toPoint(scrolledOffset)))
         return true;
     } else if (hitTestColumns(request, result, pointInContainer,
                               toPoint(scrolledOffset), hitTestAction)) {
@@ -4738,14 +4738,14 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
 bool RenderBlock::hitTestFloats(const HitTestRequest& request,
                                 HitTestResult& result,
                                 const IntPoint& pointInContainer,
-                                int tx,
-                                int ty) {
+                                const IntPoint& accumulatedOffset) {
   if (!m_floatingObjects)
     return false;
 
+  IntPoint adjustedLocation = accumulatedOffset;
   if (isRenderView()) {
-    tx += toRenderView(this)->frameView()->scrollX();
-    ty += toRenderView(this)->frameView()->scrollY();
+    adjustedLocation +=
+        toSize(toRenderView(this)->frameView()->scrollPosition());
   }
 
   FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
@@ -4760,7 +4760,7 @@ bool RenderBlock::hitTestFloats(const HitTestRequest& request,
       int yOffset = yPositionForFloatIncludingMargin(floatingObject) -
                     floatingObject->m_renderer->y();
       IntPoint childPoint = flipFloatForWritingMode(
-          floatingObject, IntPoint(tx + xOffset, ty + yOffset));
+          floatingObject, adjustedLocation + IntSize(xOffset, yOffset));
       if (floatingObject->m_renderer->hitTest(request, result, pointInContainer,
                                               childPoint)) {
         updateHitTestResult(result, pointInContainer - toSize(childPoint));
@@ -4823,7 +4823,7 @@ bool RenderBlock::hitTestColumns(const HitTestRequest& request,
                                hitTestAction) ||
                (hitTestAction == HitTestFloat &&
                 hitTestFloats(request, result, pointInContainer,
-                              finalLocation.x(), finalLocation.y()));
+                              finalLocation));
     }
   }
 
