@@ -3295,7 +3295,7 @@ static void webkit_web_view_update_settings(WebKitWebView* webView) {
   if (enableSpellChecking) {
     WebKit::EditorClient* client =
         static_cast<WebKit::EditorClient*>(core(webView)->editorClient());
-    static_cast<WebKit::TextCheckerClientEnchant*>(client->textChecker())
+    static_cast<WebKit::TextCheckerClientGtk*>(client->textChecker())
         ->updateSpellCheckingLanguage(defaultSpellCheckingLanguages);
   }
 #endif
@@ -3436,7 +3436,7 @@ static void webkit_web_view_settings_notify(WebKitWebSettings* webSettings,
     if (enableSpellChecking) {
       WebKit::EditorClient* client =
           static_cast<WebKit::EditorClient*>(core(webView)->editorClient());
-      static_cast<WebKit::TextCheckerClientEnchant*>(client->textChecker())
+      static_cast<WebKit::TextCheckerClientGtk*>(client->textChecker())
           ->updateSpellCheckingLanguage(g_value_get_string(&value));
     }
   }
