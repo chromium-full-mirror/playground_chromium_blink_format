@@ -468,16 +468,17 @@ void RenderListBox::paintItemBackground(PaintInfo& paintInfo,
   }
 }
 
-bool RenderListBox::isPointInOverflowControl(HitTestResult& result,
-                                             const IntPoint& pointInContainer,
-                                             int tx,
-                                             int ty) {
+bool RenderListBox::isPointInOverflowControl(
+    HitTestResult& result,
+    const IntPoint& pointInContainer,
+    const IntPoint& accumulatedOffset) {
   if (!m_vBar)
     return false;
 
-  IntRect vertRect(tx + width() - borderRight() - m_vBar->width(),
-                   ty + borderTop(), m_vBar->width(),
-                   height() - borderTop() - borderBottom());
+  IntRect vertRect(
+      accumulatedOffset.x() + width() - borderRight() - m_vBar->width(),
+      accumulatedOffset.y() + borderTop(), m_vBar->width(),
+      height() - borderTop() - borderBottom());
 
   if (vertRect.contains(pointInContainer)) {
     result.setScrollbar(m_vBar.get());

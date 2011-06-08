@@ -4647,13 +4647,12 @@ int RenderBlock::getClearDelta(RenderBox* child, int yPos) {
 
 bool RenderBlock::isPointInOverflowControl(HitTestResult& result,
                                            const IntPoint& pointInContainer,
-                                           int tx,
-                                           int ty) {
+                                           const IntPoint& accumulatedOffset) {
   if (!scrollsOverflow())
     return false;
 
-  return layer()->hitTestOverflowControls(result,
-                                          pointInContainer - IntSize(tx, ty));
+  return layer()->hitTestOverflowControls(
+      result, pointInContainer - toSize(accumulatedOffset));
 }
 
 bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
@@ -4674,8 +4673,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
 
   if ((hitTestAction == HitTestBlockBackground ||
        hitTestAction == HitTestChildBlockBackground) &&
-      isPointInOverflowControl(result, pointInContainer, localOffset.width(),
-                               localOffset.height())) {
+      isPointInOverflowControl(result, pointInContainer, adjustedLocation)) {
     updateHitTestResult(result, pointInContainer - localOffset);
     // FIXME: isPointInOverflowControl() doesn't handle rect-based tests yet.
     if (!result.addNodeToRectBasedTestResult(node(), pointInContainer))

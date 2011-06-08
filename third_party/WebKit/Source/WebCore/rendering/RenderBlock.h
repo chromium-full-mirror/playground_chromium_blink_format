@@ -833,8 +833,7 @@ class RenderBlock : public RenderBox {
 
   virtual bool isPointInOverflowControl(HitTestResult&,
                                         const IntPoint& pointInContainer,
-                                        int tx,
-                                        int ty);
+                                        const IntPoint& accumulatedOffset);
 
   void computeInlinePreferredLogicalWidths();
   void computeBlockPreferredLogicalWidths();
