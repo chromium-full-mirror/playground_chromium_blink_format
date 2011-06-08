@@ -148,6 +148,9 @@ class Event : public RefCounted<Event> {
 #if ENABLE(WEB_SOCKETS)
   virtual bool isCloseEvent() const;
 #endif
+#if ENABLE(MEDIA_STREAM)
+  virtual bool isStreamEvent() const;
+#endif
   bool fromUserGesture();
 
   bool propagationStopped() const {
