@@ -184,7 +184,7 @@ class CachedResource {
   }
   bool inLiveDecodedResourcesList() { return m_inLiveDecodedResourcesList; }
 
-  void setRequest(CachedResourceRequest*);
+  void stopLoading();
 
   SharedBuffer* data() const {
     ASSERT(!m_purgeableData);
@@ -276,7 +276,7 @@ class CachedResource {
 
   ResourceRequest m_resourceRequest;
   String m_accept;
-  CachedResourceRequest* m_request;
+  OwnPtr<CachedResourceRequest> m_request;
   ResourceLoadPriority m_loadPriority;
 
   ResourceResponse m_response;
