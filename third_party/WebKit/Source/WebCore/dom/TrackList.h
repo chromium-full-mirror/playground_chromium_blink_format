@@ -66,7 +66,11 @@ class Track : public RefCounted<Track> {
 
 typedef Vector<RefPtr<Track>> TrackVector;
 
-class TrackList : public RefCounted<TrackList>, public EventTarget {
+class TrackList : public RefCounted<TrackList>,
+#if ENABLE(MEDIA_STREAM)
+                  public MediaStreamFrameController::GenericClient,
+#endif
+                  public EventTarget {
  public:
   static PassRefPtr<TrackList> create(const TrackVector&);
   virtual ~TrackList();
@@ -80,6 +84,12 @@ class TrackList : public RefCounted<TrackList>, public EventTarget {
   DEFINE_ATTRIBUTE_EVENT_LISTENER(change);
 
   virtual void clear();
+
+#if ENABLE(MEDIA_STREAM)
+  void associateStream(const String& streamLabel);
+  const String& associatedStreamLabel() const;
+  virtual void trackFailed(unsigned long index);
+#endif
 
   // EventTarget implementation.
   virtual TrackList* toTrackList();
@@ -130,6 +140,10 @@ class TrackList : public RefCounted<TrackList>, public EventTarget {
 
   EventTargetData m_eventTargetData;
   TrackVector m_tracks;
+
+#if ENABLE(MEDIA_STREAM)
+  String m_associatedStreamLabel;
+#endif
 };
 
 }  // namespace WebCore
