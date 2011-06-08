@@ -40,8 +40,13 @@ class Int16Array : public IntegralTypedArrayBase<short> {
                                        unsigned byteOffset,
                                        unsigned length);
 
-  using TypedArrayBase<short>::set;
-  using IntegralTypedArrayBase<short>::set;
+  // Can’t use "using" here due to a bug in the RVCT compiler.
+  void set(TypedArrayBase<short>* array, unsigned offset, ExceptionCode& ec) {
+    TypedArrayBase<short>::set(array, offset, ec);
+  }
+  void set(unsigned index, double value) {
+    IntegralTypedArrayBase<short>::set(index, value);
+  }
 
   PassRefPtr<Int16Array> subarray(int start) const;
   PassRefPtr<Int16Array> subarray(int start, int end) const;

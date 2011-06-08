@@ -40,7 +40,10 @@ class Float64Array : public TypedArrayBase<double> {
                                          unsigned byteOffset,
                                          unsigned length);
 
-  using TypedArrayBase<double>::set;
+  // Can’t use "using" here due to a bug in the RVCT compiler.
+  void set(TypedArrayBase<double>* array, unsigned offset, ExceptionCode& ec) {
+    return TypedArrayBase<double>::set(array, offset, ec);
+  }
 
   void set(unsigned index, double value) {
     if (index >= TypedArrayBase<double>::m_length)
