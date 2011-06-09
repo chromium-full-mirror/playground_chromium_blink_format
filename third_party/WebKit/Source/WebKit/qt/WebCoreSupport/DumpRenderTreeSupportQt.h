@@ -280,6 +280,8 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
   static QString shadowPseudoId(const QWebElement&);
 
   static QString layerTreeAsText(QWebFrame*);
+
+  static void injectInternalsObject(QWebFrame*);
 };
 
 #endif

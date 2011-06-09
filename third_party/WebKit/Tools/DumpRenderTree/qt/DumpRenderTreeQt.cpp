@@ -769,6 +769,7 @@ void DumpRenderTree::initJSObjects() {
                                      m_gcController);
   frame->addToJavaScriptWindowObject(QLatin1String("plainText"),
                                      m_plainTextController);
+  DumpRenderTreeSupportQt::injectInternalsObject(frame);
 }
 
 void DumpRenderTree::showPage() {
