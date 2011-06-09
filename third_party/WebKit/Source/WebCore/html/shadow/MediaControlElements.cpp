@@ -52,8 +52,7 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-HTMLMediaElement* toParentMediaElement(RenderObject* o) {
-  Node* node = o->node();
+HTMLMediaElement* toParentMediaElement(Node* node) {
   Node* mediaNode = node ? node->shadowAncestorNode() : 0;
   if (!mediaNode || (!mediaNode->hasTagName(HTMLNames::videoTag) &&
                      !mediaNode->hasTagName(HTMLNames::audioTag)))

@@ -91,6 +91,18 @@ RenderObject* SliderThumbElement::createRenderer(RenderArena* arena,
   return new (arena) RenderSliderThumb(this);
 }
 
+bool SliderThumbElement::isEnabledFormControl() const {
+  return hostInput()->isEnabledFormControl();
+}
+
+bool SliderThumbElement::isReadOnlyFormControl() const {
+  return hostInput()->isReadOnlyFormControl();
+}
+
+Node* SliderThumbElement::focusDelegate() {
+  return hostInput();
+}
+
 void SliderThumbElement::dragFrom(const IntPoint& point) {
   setPositionFromPoint(point);
   startDragging();
@@ -191,9 +203,12 @@ void SliderThumbElement::detach() {
   HTMLDivElement::detach();
 }
 
-HTMLInputElement* SliderThumbElement::hostInput() {
-  ASSERT(parentNode());
-  return static_cast<HTMLInputElement*>(parentNode()->shadowHost());
+HTMLInputElement* SliderThumbElement::hostInput() const {
+  // Only HTMLInputElement creates SliderThumbElement instances as its shadow
+  // nodes.
+  // So, shadowAncestorNode() must be an HTMLInputElement.
+  HTMLInputElement* input = shadowAncestorNode()->toInputElement();
+  return input;
 }
 
 const AtomicString& SliderThumbElement::shadowPseudoId() const {

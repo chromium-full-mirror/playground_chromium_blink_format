@@ -178,10 +178,10 @@ static bool paintMediaSlider(RenderObject* object,
 static bool paintMediaSliderThumb(RenderObject* object,
                                   const PaintInfo& paintInfo,
                                   const IntRect& rect) {
-  if (!object->parent()->isSlider())
-    return false;
-
-  HTMLMediaElement* mediaElement = toParentMediaElement(object->parent());
+  ASSERT(object->node());
+  Node* hostNode = object->node()->shadowAncestorNode();
+  ASSERT(hostNode);
+  HTMLMediaElement* mediaElement = toParentMediaElement(hostNode);
   if (!mediaElement)
     return false;
 
@@ -216,9 +216,6 @@ static bool paintMediaVolumeSlider(RenderObject* object,
 static bool paintMediaVolumeSliderThumb(RenderObject* object,
                                         const PaintInfo& paintInfo,
                                         const IntRect& rect) {
-  if (!object->parent()->isSlider())
-    return false;
-
   static Image* mediaVolumeSliderThumb =
       platformResource("mediaVolumeSliderThumb");
   return paintMediaButton(paintInfo.context, rect, mediaVolumeSliderThumb);
