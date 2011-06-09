@@ -118,6 +118,8 @@ class WebThemeControlDRTWin {
     DownArrowType,
     HorizontalSliderTrackType,
     HorizontalSliderThumbType,
+    VerticalSliderTrackType,
+    VerticalSliderThumbType,
     DropDownButtonType,
     ProgressBarType
   };
