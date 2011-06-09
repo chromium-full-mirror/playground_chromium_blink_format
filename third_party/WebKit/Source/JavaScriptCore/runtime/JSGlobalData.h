@@ -233,7 +233,6 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
 
   HashMap<OpaqueJSClass*, OpaqueJSClassContextData*> opaqueJSClassData;
 
-  unsigned globalObjectCount;
   JSGlobalObject* dynamicGlobalObject;
 
   HashSet<JSObject*> stringRecursionCheckVisitedObjects;
