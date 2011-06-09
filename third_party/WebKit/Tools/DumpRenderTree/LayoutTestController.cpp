@@ -3248,6 +3248,20 @@ static JSValueRef getWorkerThreadCountCallback(JSContextRef context,
   return JSValueMakeNumber(context, controller->workerThreadCount());
 }
 
+#if PLATFORM(MAC) || PLATFORM(GTK) || PLATFORM(WIN)
+static JSValueRef getPlatformNameCallback(JSContextRef context,
+                                          JSObjectRef thisObject,
+                                          JSStringRef propertyName,
+                                          JSValueRef* exception) {
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  JSRetainPtr<JSStringRef> platformName(controller->platformName());
+  if (!platformName.get())
+    return JSValueMakeUndefined(context);
+  return JSValueMakeString(context, platformName.get());
+}
+#endif
+
 static bool setGlobalFlagCallback(JSContextRef context,
                                   JSObjectRef thisObject,
                                   JSStringRef propertyName,
@@ -3348,13 +3362,18 @@ JSClassRef LayoutTestController::getJSClass() {
 
 JSStaticValue* LayoutTestController::staticValues() {
   static JSStaticValue staticValues[] = {
-      {"globalFlag", getGlobalFlagCallback, setGlobalFlagCallback,
-       kJSPropertyAttributeNone},
-      {"webHistoryItemCount", getWebHistoryItemCountCallback, 0,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"workerThreadCount", getWorkerThreadCountCallback, 0,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {0, 0, 0, 0}};
+    {"globalFlag", getGlobalFlagCallback, setGlobalFlagCallback,
+     kJSPropertyAttributeNone},
+    {"webHistoryItemCount", getWebHistoryItemCountCallback, 0,
+     kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+    {"workerThreadCount", getWorkerThreadCountCallback, 0,
+     kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+#if PLATFORM(MAC) || PLATFORM(GTK) || PLATFORM(WIN)
+    {"platformName", getPlatformNameCallback, 0,
+     kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+#endif
+    {0, 0, 0, 0}
+  };
   return staticValues;
 }
 
