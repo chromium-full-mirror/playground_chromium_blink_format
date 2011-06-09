@@ -144,7 +144,7 @@ void CompositeEditCommand::insertNodeAfter(PassRefPtr<Node> insertChild,
   ASSERT(!refChild->hasTagName(bodyTag));
   ContainerNode* parent = refChild->parentNode();
   ASSERT(parent);
-  ASSERT(!parent->isShadowBoundary());
+  ASSERT(!parent->isShadowRoot());
   if (parent->lastChild() == refChild)
     appendNode(insertChild, parent);
   else {

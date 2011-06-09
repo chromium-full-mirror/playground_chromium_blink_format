@@ -272,7 +272,7 @@ static HTMLInputElement* asFileInput(Node* node) {
 
   // If this is a button inside of the a file input, move up to the file input.
   if (inputElement && inputElement->isTextButton() &&
-      inputElement->treeScope()->isShadowBoundary())
+      inputElement->treeScope()->isShadowRoot())
     inputElement = inputElement->treeScope()->shadowHost()->toInputElement();
 
   return inputElement && inputElement->isFileUpload() ? inputElement : 0;
