@@ -60,9 +60,10 @@ class WebURLResponsePrivateImpl : public WebURLResponsePrivate {
     m_resourceResponse = &m_resourceResponseAllocation;
   }
 
-  virtual ~WebURLResponsePrivateImpl() {}
-
   virtual void dispose() { delete this; }
+
+ private:
+  virtual ~WebURLResponsePrivateImpl() {}
 
   ResourceResponse m_resourceResponseAllocation;
 };
