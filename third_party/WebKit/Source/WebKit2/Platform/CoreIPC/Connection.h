@@ -203,10 +203,6 @@ class Connection : public ThreadSafeRefCounted<Connection> {
                           const T& arguments,
                           const U& reply,
                           double timeout = NoTimeout);
-  template <typename E>
-  PassOwnPtr<ArgumentDecoder> deprecatedWaitFor(E messageID,
-                                                uint64_t destinationID,
-                                                double timeout);
 
  private:
   template <typename T>
@@ -472,14 +468,6 @@ bool Connection::deprecatedSend(E messageID,
   argumentEncoder->encode(arguments);
 
   return sendMessage(MessageID(messageID), argumentEncoder.release());
-}
-
-template <typename E>
-inline PassOwnPtr<ArgumentDecoder> Connection::deprecatedWaitFor(
-    E messageID,
-    uint64_t destinationID,
-    double timeout) {
-  return waitForMessage(MessageID(messageID), destinationID, timeout);
 }
 
 }  // namespace CoreIPC
