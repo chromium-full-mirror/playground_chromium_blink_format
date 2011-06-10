@@ -298,8 +298,9 @@ void WebWorkerClientImpl::confirmMessageFromWorkerObject(
   // unconfirmed_message_count_ can only be updated on the thread where it's
   // accessed.  Otherwise there are race conditions with v8's garbage
   // collection.
-  m_scriptExecutionContext->postTask(createCallbackTask(
-      &confirmMessageFromWorkerObjectTask, AllowCrossThreadAccess(this)));
+  m_scriptExecutionContext->postTask(
+      createCallbackTask(&confirmMessageFromWorkerObjectTask,
+                         AllowCrossThreadAccess(this), hasPendingActivity));
 }
 
 void WebWorkerClientImpl::reportPendingActivity(bool hasPendingActivity) {
@@ -408,8 +409,10 @@ void WebWorkerClientImpl::postConsoleMessageToWorkerObjectTask(
 
 void WebWorkerClientImpl::confirmMessageFromWorkerObjectTask(
     ScriptExecutionContext* context,
-    WebWorkerClientImpl* thisPtr) {
+    WebWorkerClientImpl* thisPtr,
+    bool hasPendingActivity) {
   thisPtr->m_unconfirmedMessageCount--;
+  thisPtr->m_workerContextHadPendingActivity = hasPendingActivity;
 }
 
 void WebWorkerClientImpl::reportPendingActivityTask(
