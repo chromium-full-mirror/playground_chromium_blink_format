@@ -138,6 +138,8 @@ enum EBorderPrecedence {
   BCELL
 };
 
+enum OutlineIsAuto { AUTO_OFF = 0, AUTO_ON };
+
 enum EPosition {
   StaticPosition,
   RelativePosition,

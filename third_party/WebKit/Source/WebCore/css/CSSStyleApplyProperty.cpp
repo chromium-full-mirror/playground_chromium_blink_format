@@ -814,6 +814,16 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                          RenderStyle::initialTextOrientation()));
   setPropertyHandler(CSSPropertyFontWeight, new ApplyPropertyFontWeight());
 
+  setPropertyHandler(
+      CSSPropertyOutlineStyle,
+      new ApplyPropertyExpanding<ExpandValue>(
+          new ApplyPropertyDefault<OutlineIsAuto>(
+              &RenderStyle::outlineStyleIsAuto,
+              &RenderStyle::setOutlineStyleIsAuto,
+              &RenderStyle::initialOutlineStyleIsAuto),
+          new ApplyPropertyDefault<EBorderStyle>(
+              &RenderStyle::outlineStyle, &RenderStyle::setOutlineStyle,
+              &RenderStyle::initialBorderStyle)));
   setPropertyHandler(CSSPropertyOutlineColor,
                      new ApplyPropertyColor<InheritFromParent>(
                          &RenderStyle::outlineColor,
