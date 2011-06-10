@@ -27,6 +27,7 @@
 #include "HandleHeap.h"
 #include "HandleStack.h"
 #include "MarkStack.h"
+#include "MarkedBlockSet.h"
 #include "NewSpace.h"
 #include <wtf/Forward.h>
 #include <wtf/HashCountedSet.h>
@@ -92,8 +93,6 @@ class Heap {
   void protect(JSValue);
   bool unprotect(JSValue);  // True when the protect count drops to 0.
 
-  bool contains(const void*);
-
   size_t size();
   size_t capacity();
   size_t objectCount();
@@ -158,7 +157,7 @@ class Heap {
 
   OperationInProgress m_operationInProgress;
   NewSpace m_newSpace;
-  HashSet<MarkedBlock*> m_blocks;
+  MarkedBlockSet m_blocks;
 
   size_t m_extraCost;
 
@@ -210,17 +209,6 @@ inline void Heap::writeBarrier(const JSCell*, JSValue) {}
 
 inline void Heap::writeBarrier(const JSCell*, JSCell*) {}
 
-inline bool Heap::contains(const void* x) {
-  if (!MarkedBlock::isAtomAligned(x))
-    return false;
-
-  MarkedBlock* block = MarkedBlock::blockFor(x);
-  if (!block || !m_blocks.contains(block))
-    return false;
-
-  return true;
-}
-
 inline void Heap::reportExtraMemoryCost(size_t cost) {
   if (cost > minExtraCost)
     reportExtraMemoryCostSlowCase(cost);
@@ -246,8 +234,8 @@ inline typename Functor::ReturnType Heap::forEachProtectedCell() {
 
 template <typename Functor>
 inline typename Functor::ReturnType Heap::forEachCell(Functor& functor) {
-  BlockIterator end = m_blocks.end();
-  for (BlockIterator it = m_blocks.begin(); it != end; ++it)
+  BlockIterator end = m_blocks.set().end();
+  for (BlockIterator it = m_blocks.set().begin(); it != end; ++it)
     (*it)->forEachCell(functor);
   return functor.returnValue();
 }
@@ -260,8 +248,8 @@ inline typename Functor::ReturnType Heap::forEachCell() {
 
 template <typename Functor>
 inline typename Functor::ReturnType Heap::forEachBlock(Functor& functor) {
-  BlockIterator end = m_blocks.end();
-  for (BlockIterator it = m_blocks.begin(); it != end; ++it)
+  BlockIterator end = m_blocks.set().end();
+  for (BlockIterator it = m_blocks.set().begin(); it != end; ++it)
     functor(*it);
   return functor.returnValue();
 }
