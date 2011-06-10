@@ -55,6 +55,7 @@ class SVGUseElement : public SVGStyledTransformableElement,
   SVGUseElement(const QualifiedName&, Document*);
 
   virtual bool isValid() const { return SVGTests::isValid(); }
+  virtual bool supportsFocus() const { return true; }
 
   virtual void insertedIntoDocument();
   virtual void removedFromDocument();
