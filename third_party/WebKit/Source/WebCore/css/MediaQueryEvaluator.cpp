@@ -339,7 +339,7 @@ static bool device_heightMediaFeatureEval(CSSValue* value,
     return value->isPrimitiveValue() &&
            compareValue(
                static_cast<int>(sg.height()),
-               static_cast<CSSPrimitiveValue*>(value)->computeLengthInt(
+               static_cast<CSSPrimitiveValue*>(value)->computeLength<int>(
                    style, rootStyle),
                op);
   }
@@ -359,7 +359,7 @@ static bool device_widthMediaFeatureEval(CSSValue* value,
     return value->isPrimitiveValue() &&
            compareValue(
                static_cast<int>(sg.width()),
-               static_cast<CSSPrimitiveValue*>(value)->computeLengthInt(
+               static_cast<CSSPrimitiveValue*>(value)->computeLength<int>(
                    style, rootStyle),
                op);
   }
@@ -379,7 +379,7 @@ static bool heightMediaFeatureEval(CSSValue* value,
     return value->isPrimitiveValue() &&
            compareValue(
                view->layoutHeight(),
-               static_cast<CSSPrimitiveValue*>(value)->computeLengthInt(
+               static_cast<CSSPrimitiveValue*>(value)->computeLength<int>(
                    style, rootStyle),
                op);
 
@@ -397,7 +397,7 @@ static bool widthMediaFeatureEval(CSSValue* value,
     return value->isPrimitiveValue() &&
            compareValue(
                view->layoutWidth(),
-               static_cast<CSSPrimitiveValue*>(value)->computeLengthInt(
+               static_cast<CSSPrimitiveValue*>(value)->computeLength<int>(
                    style, rootStyle),
                op);
 

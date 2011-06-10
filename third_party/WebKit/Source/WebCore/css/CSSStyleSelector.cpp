@@ -3719,7 +3719,7 @@ static Length convertToLength(CSSPrimitiveValue* primitiveValue,
     } else if (CSSPrimitiveValue::isUnitTypeLength(type)) {
       if (toFloat)
         l = Length(
-            primitiveValue->computeLengthDouble(style, rootStyle, multiplier),
+            primitiveValue->computeLength<double>(style, rootStyle, multiplier),
             Fixed);
       else
         l = Length(primitiveValue->computeLengthIntForLength(style, rootStyle,
@@ -4151,7 +4151,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
                                  HorizontalBorderSpacing)
       if (!primitiveValue)
         return;
-      short spacing = primitiveValue->computeLengthShort(
+      short spacing = primitiveValue->computeLength<short>(
           style(), m_rootElementStyle, zoomFactor);
       m_style->setHorizontalBorderSpacing(spacing);
       return;
@@ -4160,7 +4160,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
       HANDLE_INHERIT_AND_INITIAL(verticalBorderSpacing, VerticalBorderSpacing)
       if (!primitiveValue)
         return;
-      short spacing = primitiveValue->computeLengthShort(
+      short spacing = primitiveValue->computeLength<short>(
           style(), m_rootElementStyle, zoomFactor);
       m_style->setVerticalBorderSpacing(spacing);
       return;
@@ -4237,7 +4237,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
       } else {
         if (!primitiveValue)
           return;
-        width = primitiveValue->computeLengthInt(
+        width = primitiveValue->computeLength<int>(
             style(), m_rootElementStyle,
             useSVGZoomRules(m_element) ? 1.0f : zoomFactor);
       }
@@ -4375,8 +4375,8 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
              type != CSSPrimitiveValue::CSS_EXS &&
              type != CSSPrimitiveValue::CSS_REMS));
         if (CSSPrimitiveValue::isUnitTypeLength(type))
-          size = primitiveValue->computeLengthFloat(m_parentStyle,
-                                                    m_rootElementStyle, true);
+          size = primitiveValue->computeLength<float>(
+              m_parentStyle, m_rootElementStyle, 1.0, true);
         else if (type == CSSPrimitiveValue::CSS_PERCENTAGE)
           size = (primitiveValue->getFloatValue() * oldSize) / 100.0f;
         else
@@ -5075,7 +5075,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         radiusWidth =
             Length(max(intMinForLength,
                        min(intMaxForLength,
-                           pair->first()->computeLengthInt(
+                           pair->first()->computeLength<int>(
                                style(), m_rootElementStyle, zoomFactor))),
                    Fixed);
       if (pair->second()->primitiveType() == CSSPrimitiveValue::CSS_PERCENTAGE)
@@ -5084,7 +5084,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         radiusHeight =
             Length(max(intMinForLength,
                        min(intMaxForLength,
-                           pair->second()->computeLengthInt(
+                           pair->second()->computeLength<int>(
                                style(), m_rootElementStyle, zoomFactor))),
                    Fixed);
       int width = radiusWidth.value();
@@ -5119,7 +5119,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
 
     case CSSPropertyOutlineOffset:
       HANDLE_INHERIT_AND_INITIAL(outlineOffset, OutlineOffset)
-      m_style->setOutlineOffset(primitiveValue->computeLengthInt(
+      m_style->setOutlineOffset(primitiveValue->computeLength<int>(
           style(), m_rootElementStyle, zoomFactor));
       return;
     case CSSPropertyImageRendering:
@@ -5156,16 +5156,16 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
           continue;
         ShadowValue* item =
             static_cast<ShadowValue*>(list->itemWithoutBoundsCheck(i));
-        int x =
-            item->x->computeLengthInt(style(), m_rootElementStyle, zoomFactor);
-        int y =
-            item->y->computeLengthInt(style(), m_rootElementStyle, zoomFactor);
+        int x = item->x->computeLength<int>(style(), m_rootElementStyle,
+                                            zoomFactor);
+        int y = item->y->computeLength<int>(style(), m_rootElementStyle,
+                                            zoomFactor);
         int blur = item->blur
-                       ? item->blur->computeLengthInt(
+                       ? item->blur->computeLength<int>(
                              style(), m_rootElementStyle, zoomFactor)
                        : 0;
         int spread = item->spread
-                         ? item->spread->computeLengthInt(
+                         ? item->spread->computeLength<int>(
                                style(), m_rootElementStyle, zoomFactor)
                          : 0;
         ShadowStyle shadowStyle =
@@ -5319,7 +5319,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         m_style->setHasNormalColumnGap();
         return;
       }
-      m_style->setColumnGap(primitiveValue->computeLengthFloat(
+      m_style->setColumnGap(primitiveValue->computeLength<float>(
           style(), m_rootElementStyle, zoomFactor));
       return;
     }
@@ -5339,7 +5339,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         m_style->setHasAutoColumnWidth();
         return;
       }
-      m_style->setColumnWidth(primitiveValue->computeLengthFloat(
+      m_style->setColumnWidth(primitiveValue->computeLength<float>(
           style(), m_rootElementStyle, zoomFactor));
       return;
     }
@@ -5644,13 +5644,13 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
             result *= 3;
           else if (primitiveValue->getIdent() == CSSValueThick)
             result *= 5;
-          width =
-              CSSPrimitiveValue::create(result, CSSPrimitiveValue::CSS_EMS)
-                  ->computeLengthFloat(style(), m_rootElementStyle, zoomFactor);
+          width = CSSPrimitiveValue::create(result, CSSPrimitiveValue::CSS_EMS)
+                      ->computeLength<float>(style(), m_rootElementStyle,
+                                             zoomFactor);
           break;
         }
         default:
-          width = primitiveValue->computeLengthFloat(
+          width = primitiveValue->computeLength<float>(
               style(), m_rootElementStyle, zoomFactor);
           break;
       }
@@ -5709,7 +5709,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         perspectiveValue =
             CSSPrimitiveValue::create(primitiveValue->getDoubleValue(),
                                       CSSPrimitiveValue::CSS_PX)
-                ->computeLengthFloat(style(), m_rootElementStyle, zoomFactor);
+                ->computeLength<float>(style(), m_rootElementStyle, zoomFactor);
       } else
         return;
 

@@ -166,7 +166,7 @@ void CSSGradientValue::addStops(Gradient* gradient,
             stop.m_position->getFloatValue(CSSPrimitiveValue::CSS_PERCENTAGE) /
             100;
       else if (CSSPrimitiveValue::isUnitTypeLength(type)) {
-        float length = stop.m_position->computeLengthFloat(
+        float length = stop.m_position->computeLength<float>(
             style, rootStyle, style->effectiveZoom());
         if (!computedGradientLength) {
           FloatSize gradientSize(gradientStart - gradientEnd);
@@ -429,7 +429,7 @@ static float positionFromValue(CSSPrimitiveValue* value,
       }
 
     default:
-      return value->computeLengthFloat(style, rootStyle, zoomFactor);
+      return value->computeLength<float>(style, rootStyle, zoomFactor);
   }
 }
 
@@ -707,7 +707,7 @@ float CSSRadialGradientValue::resolveRadius(CSSPrimitiveValue* radius,
            radius->primitiveType() == CSSPrimitiveValue::CSS_PERCENTAGE)
     result = *widthOrHeight * radius->getFloatValue() / 100;
   else
-    result = radius->computeLengthFloat(style, rootStyle, zoomFactor);
+    result = radius->computeLength<float>(style, rootStyle, zoomFactor);
 
   return result;
 }

@@ -374,7 +374,7 @@ class ApplyPropertyWidth : public ApplyPropertyDefaultBase<unsigned short> {
         width = 5;
         break;
       case CSSValueInvalid:
-        width = primitiveValue->computeLengthShort(
+        width = primitiveValue->computeLength<short>(
             selector->style(), selector->rootElementStyle(),
             selector->style()->effectiveZoom());
         // CSS2 box model does not allow negative lengths for borders.
