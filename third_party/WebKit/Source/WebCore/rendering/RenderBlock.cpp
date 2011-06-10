@@ -7390,7 +7390,7 @@ TextRun RenderBlock::constructTextRun(RenderObject* context,
   ASSERT(style);
 
   TextDirection textDirection = LTR;
-  bool directionalOverride = style->visuallyOrdered();
+  bool directionalOverride = style->rtlOrdering() == VisualOrder;
   if (flags != DefaultTextRunFlags) {
     if (flags & RespectDirection)
       textDirection = style->direction();

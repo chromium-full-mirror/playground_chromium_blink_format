@@ -518,6 +518,8 @@ enum EImageRendering {
   ImageRenderingOptimizeContrast
 };
 
+enum Order { LogicalOrder = 0, VisualOrder };
+
 }  // namespace WebCore
 
 #endif  // RenderStyleConstants_h

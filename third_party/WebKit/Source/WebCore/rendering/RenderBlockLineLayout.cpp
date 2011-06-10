@@ -380,7 +380,7 @@ RootInlineBox* RenderBlock::constructLine(BidiRunList<BidiRun>& bidiRuns,
       parentBox->addToLine(box);
     }
 
-    bool visuallyOrdered = r->m_object->style()->visuallyOrdered();
+    bool visuallyOrdered = r->m_object->style()->rtlOrdering() == VisualOrder;
     box->setBidiLevel(r->level());
 
     if (box->isInlineTextBox()) {
@@ -1190,7 +1190,7 @@ void RenderBlock::layoutRunsAndFloats(LineLayoutState& layoutState,
                                         resolver.status());
     } else {
       VisualDirectionOverride override =
-          (style()->visuallyOrdered()
+          (style()->rtlOrdering() == VisualOrder
                ? (style()->direction() == LTR ? VisualLeftToRightOverride
                                               : VisualRightToLeftOverride)
                : NoVisualOverride);
