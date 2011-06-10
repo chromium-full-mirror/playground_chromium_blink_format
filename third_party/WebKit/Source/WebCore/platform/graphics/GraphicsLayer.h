@@ -421,6 +421,15 @@ class GraphicsLayer {
 
   bool usingTiledLayer() const { return m_usingTiledLayer; }
 
+#if PLATFORM(QT)
+  // This allows several alternative GraphicsLayer implementations in the same
+  // port,
+  // e.g. if a different GraphicsLayer implementation is needed in WebKit1 vs.
+  // WebKit2.
+  typedef PassOwnPtr<GraphicsLayer> GraphicsLayerFactory(GraphicsLayerClient*);
+  static void setGraphicsLayerFactory(GraphicsLayerFactory);
+#endif
+
  protected:
   typedef Vector<TransformOperation::OperationType> TransformOperationList;
   // Given a list of TransformAnimationValues, return an array of transform
@@ -492,6 +501,10 @@ class GraphicsLayer {
   IntRect m_contentsRect;
 
   int m_repaintCount;
+
+#if PLATFORM(QT)
+  static GraphicsLayer::GraphicsLayerFactory* s_graphicsLayerFactory;
+#endif
 };
 
 }  // namespace WebCore
