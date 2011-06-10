@@ -305,7 +305,6 @@ class RenderLayerCompositor : public GraphicsLayerClient {
 
   void updateOverflowControlsLayers();
 
-  void scheduleNeedsStyleRecalc(Element*);
   void notifyIFramesOfCompositingChange();
 
   // Whether a running transition or animation enforces the need for a

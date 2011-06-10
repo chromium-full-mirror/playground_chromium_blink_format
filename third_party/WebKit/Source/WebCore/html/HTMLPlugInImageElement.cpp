@@ -194,7 +194,7 @@ void HTMLPlugInImageElement::willMoveToNewOwnerDocument() {
   HTMLPlugInElement::willMoveToNewOwnerDocument();
 }
 
-void HTMLPlugInImageElement::updateWidgetCallback(Node* n) {
+void HTMLPlugInImageElement::updateWidgetCallback(Node* n, unsigned) {
   static_cast<HTMLPlugInImageElement*>(n)->updateWidgetIfNecessary();
 }
 
