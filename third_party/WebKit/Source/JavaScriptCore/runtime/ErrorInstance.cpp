@@ -31,7 +31,7 @@ ErrorInstance::ErrorInstance(JSGlobalData* globalData, Structure* structure)
     : JSNonFinalObject(*globalData, structure), m_appendSourceToMessage(false) {
   ASSERT(inherits(&s_info));
   putDirect(*globalData, globalData->propertyNames->message,
-            jsString(globalData, ""));
+            jsString(globalData, ""), DontEnum);
 }
 
 ErrorInstance::ErrorInstance(JSGlobalData* globalData,
@@ -40,7 +40,7 @@ ErrorInstance::ErrorInstance(JSGlobalData* globalData,
     : JSNonFinalObject(*globalData, structure), m_appendSourceToMessage(false) {
   ASSERT(inherits(&s_info));
   putDirect(*globalData, globalData->propertyNames->message,
-            jsString(globalData, message));
+            jsString(globalData, message), DontEnum);
 }
 
 ErrorInstance* ErrorInstance::create(JSGlobalData* globalData,

@@ -39,9 +39,9 @@ NativeErrorPrototype::NativeErrorPrototype(ExecState* exec,
                                            NativeErrorConstructor* constructor)
     : JSObjectWithGlobalObject(globalObject, structure) {
   putDirect(exec->globalData(), exec->propertyNames().name,
-            jsString(exec, nameAndMessage), 0);
+            jsString(exec, nameAndMessage), DontEnum);
   putDirect(exec->globalData(), exec->propertyNames().message,
-            jsString(exec, nameAndMessage), 0);
+            jsString(exec, nameAndMessage), DontEnum);
   putDirect(exec->globalData(), exec->propertyNames().constructor, constructor,
             DontEnum);
 }
