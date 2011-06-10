@@ -507,9 +507,10 @@ void FrameLoader::stop() {
   // checkCompleted().
   RefPtr<Frame> protector(m_frame);
 
-  if (m_frame->document()->parser())
-    m_frame->document()->parser()->stopParsing();
-  m_frame->document()->finishParsing();
+  if (DocumentParser* parser = m_frame->document()->parser()) {
+    parser->stopParsing();
+    parser->finish();
+  }
 
   if (m_iconLoader)
     m_iconLoader->stopLoading();
