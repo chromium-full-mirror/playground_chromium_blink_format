@@ -196,9 +196,17 @@ bool parseStringToken(const UChar* start,
   return false;
 }
 
-Token parseToken(const UChar* start, const UChar* end, const UChar** tokenEnd) {
+Token parseToken(const UChar* start,
+                 const UChar* end,
+                 const UChar** tokenStart,
+                 const UChar** tokenEnd) {
+  while (start < end && u_isspace(*start))
+    ++start;
+
   if (start == end)
     return INVALID_TOKEN;
+
+  *tokenStart = start;
 
   switch (*start) {
     case 'n':
@@ -335,8 +343,9 @@ PassRefPtr<InspectorValue> buildValue(const UChar* start,
     return 0;
 
   RefPtr<InspectorValue> result;
+  const UChar* tokenStart;
   const UChar* tokenEnd;
-  Token token = parseToken(start, end, &tokenEnd);
+  Token token = parseToken(start, end, &tokenStart, &tokenEnd);
   switch (token) {
     case INVALID_TOKEN:
       return 0;
@@ -351,7 +360,7 @@ PassRefPtr<InspectorValue> buildValue(const UChar* start,
       break;
     case NUMBER: {
       bool ok;
-      double value = charactersToDouble(start, tokenEnd - start, &ok);
+      double value = charactersToDouble(tokenStart, tokenEnd - tokenStart, &ok);
       if (!ok)
         return 0;
       result = InspectorBasicValue::create(value);
@@ -359,7 +368,7 @@ PassRefPtr<InspectorValue> buildValue(const UChar* start,
     }
     case STRING: {
       String value;
-      bool ok = decodeString(start + 1, tokenEnd - 1, &value);
+      bool ok = decodeString(tokenStart + 1, tokenEnd - 1, &value);
       if (!ok)
         return 0;
       result = InspectorString::create(value);
@@ -368,7 +377,7 @@ PassRefPtr<InspectorValue> buildValue(const UChar* start,
     case ARRAY_BEGIN: {
       RefPtr<InspectorArray> array = InspectorArray::create();
       start = tokenEnd;
-      token = parseToken(start, end, &tokenEnd);
+      token = parseToken(start, end, &tokenStart, &tokenEnd);
       while (token != ARRAY_END) {
         RefPtr<InspectorValue> arrayNode =
             buildValue(start, end, &tokenEnd, depth + 1);
@@ -378,10 +387,10 @@ PassRefPtr<InspectorValue> buildValue(const UChar* start,
 
         // After a list value, we expect a comma or the end of the list.
         start = tokenEnd;
-        token = parseToken(start, end, &tokenEnd);
+        token = parseToken(start, end, &tokenStart, &tokenEnd);
         if (token == LIST_SEPARATOR) {
           start = tokenEnd;
-          token = parseToken(start, end, &tokenEnd);
+          token = parseToken(start, end, &tokenStart, &tokenEnd);
           if (token == ARRAY_END)
             return 0;
         } else if (token != ARRAY_END) {
@@ -397,16 +406,16 @@ PassRefPtr<InspectorValue> buildValue(const UChar* start,
     case OBJECT_BEGIN: {
       RefPtr<InspectorObject> object = InspectorObject::create();
       start = tokenEnd;
-      token = parseToken(start, end, &tokenEnd);
+      token = parseToken(start, end, &tokenStart, &tokenEnd);
       while (token != OBJECT_END) {
         if (token != STRING)
           return 0;
         String key;
-        if (!decodeString(start + 1, tokenEnd - 1, &key))
+        if (!decodeString(tokenStart + 1, tokenEnd - 1, &key))
           return 0;
         start = tokenEnd;
 
-        token = parseToken(start, end, &tokenEnd);
+        token = parseToken(start, end, &tokenStart, &tokenEnd);
         if (token != OBJECT_PAIR_SEPARATOR)
           return 0;
         start = tokenEnd;
@@ -420,10 +429,10 @@ PassRefPtr<InspectorValue> buildValue(const UChar* start,
 
         // After a key/value pair, we expect a comma or the end of the
         // object.
-        token = parseToken(start, end, &tokenEnd);
+        token = parseToken(start, end, &tokenStart, &tokenEnd);
         if (token == LIST_SEPARATOR) {
           start = tokenEnd;
-          token = parseToken(start, end, &tokenEnd);
+          token = parseToken(start, end, &tokenStart, &tokenEnd);
           if (token == OBJECT_END)
             return 0;
         } else if (token != OBJECT_END) {
