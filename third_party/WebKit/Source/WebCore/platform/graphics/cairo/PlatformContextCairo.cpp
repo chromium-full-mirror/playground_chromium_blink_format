@@ -67,7 +67,8 @@ class PlatformContextCairo::State {
   float m_globalAlpha;
 };
 
-PlatformContextCairo::PlatformContextCairo(cairo_t* cr) : m_cr(cr) {
+PlatformContextCairo::PlatformContextCairo(cairo_t* cr)
+    : m_cr(cr), m_imageInterpolationQuality(InterpolationDefault) {
   m_stateStack.append(State());
   m_state = &m_stateStack.last();
 }
