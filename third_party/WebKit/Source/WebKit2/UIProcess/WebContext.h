@@ -202,6 +202,7 @@ class WebContext : public APIObject {
   }
 
   void ensureWebProcess();
+  void warmInitialProcess();
 
   bool shouldTerminate(WebProcessProxy*);
 
