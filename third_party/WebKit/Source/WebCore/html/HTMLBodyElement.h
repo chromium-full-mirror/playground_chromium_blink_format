@@ -74,6 +74,8 @@ class HTMLBodyElement : public HTMLElement {
   virtual void parseMappedAttribute(Attribute*);
 
   virtual void insertedIntoDocument();
+  virtual void removedFromDocument();
+  virtual void didMoveToNewOwnerDocument();
 
   void createLinkDecl();
 
@@ -91,8 +93,6 @@ class HTMLBodyElement : public HTMLElement {
   virtual int scrollWidth() const;
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
-
-  virtual void didMoveToNewOwnerDocument();
 
   RefPtr<CSSMutableStyleDeclaration> m_linkDecl;
 };
