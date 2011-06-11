@@ -300,7 +300,7 @@ inline bool JSValue::getPrimitiveNumber(ExecState* exec,
     return true;
   }
   ASSERT(isUndefined());
-  number = nonInlineNaN();
+  number = std::numeric_limits<double>::quiet_NaN();
   value = *this;
   return true;
 }
@@ -324,7 +324,7 @@ ALWAYS_INLINE double JSValue::toNumber(ExecState* exec) const {
     return asCell()->toNumber(exec);
   if (isTrue())
     return 1.0;
-  return isUndefined() ? nonInlineNaN()
+  return isUndefined() ? std::numeric_limits<double>::quiet_NaN()
                        : 0;  // null and false both convert to 0.
 }
 

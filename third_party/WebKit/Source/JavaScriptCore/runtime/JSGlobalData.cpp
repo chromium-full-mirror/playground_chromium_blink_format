@@ -197,7 +197,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       interpreter(0),
       heap(this),
       dynamicGlobalObject(0),
-      cachedUTCOffset(NaN),
+      cachedUTCOffset(std::numeric_limits<double>::quiet_NaN()),
       maxReentryDepth(threadStackType == ThreadStackTypeSmall
                           ? MaxSmallThreadReentryDepth
                           : MaxLargeThreadReentryDepth),
@@ -445,10 +445,10 @@ NativeExecutable* JSGlobalData::getHostFunction(NativeFunction function) {
 JSGlobalData::ClientData::~ClientData() {}
 
 void JSGlobalData::resetDateCache() {
-  cachedUTCOffset = NaN;
+  cachedUTCOffset = std::numeric_limits<double>::quiet_NaN();
   dstOffsetCache.reset();
   cachedDateString = UString();
-  cachedDateStringValue = NaN;
+  cachedDateStringValue = std::numeric_limits<double>::quiet_NaN();
   dateInstanceCache.reset();
 }
 

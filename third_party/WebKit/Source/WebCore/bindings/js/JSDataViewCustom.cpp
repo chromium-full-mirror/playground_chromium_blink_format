@@ -97,7 +97,7 @@ static JSValue getDataViewMember(ExecState* exec,
       double value = (type == AccessDataViewMemberAsFloat32)
                          ? imp->getFloat32(byteOffset, littleEndian, ec)
                          : imp->getFloat64(byteOffset, littleEndian, ec);
-      result = isnan(value) ? JSValue(nonInlineNaN()) : jsNumber(value);
+      result = isnan(value) ? jsNaN() : jsNumber(value);
       break;
     }
     default:

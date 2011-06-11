@@ -60,7 +60,7 @@ ALWAYS_INLINE JSValue JSValue::toJSNumber(ExecState* exec) const {
 }
 
 inline JSValue jsNaN() {
-  return JSValue(nonInlineNaN());
+  return JSValue(std::numeric_limits<double>::quiet_NaN());
 }
 
 inline bool JSValue::getNumber(double& result) const {
