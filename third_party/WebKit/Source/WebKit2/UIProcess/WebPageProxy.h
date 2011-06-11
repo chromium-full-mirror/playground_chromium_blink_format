@@ -808,7 +808,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void requestGeolocationPermissionForFrame(uint64_t geolocationID,
                                             uint64_t frameID,
                                             String originIdentifier);
-  void runModal() { m_uiClient.runModal(this); }
+  void runModal();
   void didCompleteRubberBandForMainFrame(const WebCore::IntSize&);
   void notifyScrollerThumbIsVisibleInRect(const WebCore::IntRect&);
   void didChangeScrollbarsForMainFrame(bool hasHorizontalScrollbar,
