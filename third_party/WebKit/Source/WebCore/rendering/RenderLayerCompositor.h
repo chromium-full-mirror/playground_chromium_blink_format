@@ -294,6 +294,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   void removeCompositedChildren(RenderLayer*);
 
   bool layerHas3DContent(const RenderLayer*) const;
+  bool hasNonIdentity3DTransform(RenderObject*) const;
 
   void ensureRootPlatformLayer();
   void destroyRootPlatformLayer();
