@@ -4811,7 +4811,7 @@ void Document::webkitWillEnterFullScreenForElement(Element* element) {
   // setFullScreenRenderer()
   // during layout.
   RenderObject* renderer = m_fullScreenElement->renderer();
-  bool shouldCreatePlaceholder = m_fullScreenElement->renderer()->isBox();
+  bool shouldCreatePlaceholder = renderer && renderer->isBox();
   if (shouldCreatePlaceholder) {
     m_savedPlaceholderFrameRect = toRenderBox(renderer)->frameRect();
     m_savedPlaceholderRenderStyle = RenderStyle::clone(renderer->style());

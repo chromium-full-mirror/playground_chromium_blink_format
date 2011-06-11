@@ -319,6 +319,7 @@ class RenderObject : public CachedResourceClient {
   virtual bool isCanvas() const { return false; }
 #if ENABLE(FULLSCREEN_API)
   virtual bool isRenderFullScreen() const { return false; }
+  virtual bool isRenderFullScreenPlaceholder() const { return false; }
 #endif
 
   bool isRoot() const { return document()->documentElement() == m_node; }
@@ -430,7 +431,7 @@ class RenderObject : public CachedResourceClient {
            style()->styleType() == NOPSEUDO && isRenderBlock() &&
            !isListMarker()
 #if ENABLE(FULLSCREEN_API)
-           && !isRenderFullScreen()
+           && !isRenderFullScreen() && !isRenderFullScreenPlaceholder()
 #endif
         ;
   }
