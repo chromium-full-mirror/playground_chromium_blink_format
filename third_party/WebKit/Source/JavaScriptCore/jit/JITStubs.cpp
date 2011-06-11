@@ -812,8 +812,6 @@ JITThunks::JITThunks(JSGlobalData* globalData)
 
 JITThunks::~JITThunks() {}
 
-#if ENABLE(JIT_OPTIMIZE_PROPERTY_ACCESS)
-
 NEVER_INLINE void JITThunks::tryCachePutByID(CallFrame* callFrame,
                                              CodeBlock* codeBlock,
                                              ReturnAddressPtr returnAddress,
@@ -1010,8 +1008,6 @@ NEVER_INLINE void JITThunks::tryCacheGetByID(CallFrame* callFrame,
                            codeBlock, stubInfo, structure, prototypeChain,
                            count, propertyName, slot, offset, returnAddress);
 }
-
-#endif  // ENABLE(JIT_OPTIMIZE_PROPERTY_ACCESS)
 
 #ifndef NDEBUG
 
@@ -1517,8 +1513,6 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_id_generic) {
   return JSValue::encode(result);
 }
 
-#if ENABLE(JIT_OPTIMIZE_PROPERTY_ACCESS)
-
 DEFINE_STUB_FUNCTION(void, op_put_by_id) {
   STUB_INIT_STACK_FRAME(stackFrame);
   CallFrame* callFrame = stackFrame.callFrame;
@@ -1970,8 +1964,6 @@ DEFINE_STUB_FUNCTION(EncodedJSValue, op_get_by_id_string_fail) {
   return JSValue::encode(result);
 }
 
-#endif  // ENABLE(JIT_OPTIMIZE_PROPERTY_ACCESS)
-
 DEFINE_STUB_FUNCTION(void, op_check_has_instance) {
   STUB_INIT_STACK_FRAME(stackFrame);
 
@@ -2263,7 +2255,6 @@ DEFINE_STUB_FUNCTION(void*, op_construct_arityCheck) {
   return callFrame;
 }
 
-#if ENABLE(JIT_OPTIMIZE_CALL)
 DEFINE_STUB_FUNCTION(void*, vm_lazyLinkCall) {
   STUB_INIT_STACK_FRAME(stackFrame);
   CallFrame* callFrame = stackFrame.callFrame;
@@ -2349,7 +2340,6 @@ DEFINE_STUB_FUNCTION(void*, vm_lazyLinkConstruct) {
 
   return codePtr.executableAddress();
 }
-#endif  // !ENABLE(JIT_OPTIMIZE_CALL)
 
 DEFINE_STUB_FUNCTION(JSObject*, op_push_activation) {
   STUB_INIT_STACK_FRAME(stackFrame);

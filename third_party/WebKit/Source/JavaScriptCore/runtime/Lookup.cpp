@@ -86,7 +86,7 @@ void setUpStaticFunctionSlot(ExecState* exec,
     JSFunction* function;
     JSGlobalObject* globalObject =
         asGlobalObject(thisObj->getAnonymousValue(0).asCell());
-#if ENABLE(JIT) && ENABLE(JIT_OPTIMIZE_NATIVE_CALL)
+#if ENABLE(JIT)
     if (entry->generator())
       function = new (exec)
           JSFunction(exec, globalObject, globalObject->functionStructure(),

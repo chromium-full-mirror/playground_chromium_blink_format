@@ -459,10 +459,8 @@ void JIT::privateCompileSlowCases() {
     emitJumpSlowToHot(jump(), 0);
   }
 
-#if ENABLE(JIT_OPTIMIZE_PROPERTY_ACCESS)
   ASSERT(m_propertyAccessInstructionIndex ==
          m_propertyAccessCompilationInfo.size());
-#endif
   ASSERT(m_callLinkInfoIndex == m_codeBlock->numberOfCallLinkInfos());
 
 #ifndef NDEBUG
@@ -610,7 +608,6 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck) {
     patchBuffer.patch(iter->storeLocation,
                       patchBuffer.locationOf(iter->target).executableAddress());
 
-#if ENABLE(JIT_OPTIMIZE_PROPERTY_ACCESS)
   m_codeBlock->setNumberOfStructureStubInfos(
       m_propertyAccessCompilationInfo.size());
   for (unsigned i = 0; i < m_propertyAccessCompilationInfo.size(); ++i) {
@@ -620,8 +617,6 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck) {
     info.hotPathBegin =
         patchBuffer.locationOf(m_propertyAccessCompilationInfo[i].hotPathBegin);
   }
-#endif
-#if ENABLE(JIT_OPTIMIZE_CALL)
   for (unsigned i = 0; i < m_codeBlock->numberOfCallLinkInfos(); ++i) {
     CallLinkInfo& info = m_codeBlock->callLinkInfo(i);
     info.callReturnLocation = patchBuffer.locationOfNearCall(
@@ -631,7 +626,6 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck) {
     info.hotPathOther = patchBuffer.locationOfNearCall(
         m_callStructureStubCompilationInfo[i].hotPathOther);
   }
-#endif
   unsigned methodCallCount = m_methodCallCompilationInfo.size();
   m_codeBlock->addMethodCallLinkInfos(methodCallCount);
   for (unsigned i = 0; i < methodCallCount; ++i) {
@@ -650,8 +644,6 @@ JITCode JIT::privateCompile(CodePtr* functionEntryArityCheck) {
 
   return patchBuffer.finalizeCode();
 }
-
-#if ENABLE(JIT_OPTIMIZE_CALL)
 
 void JIT::linkCall(JSFunction* callee,
                    CodeBlock* callerCodeBlock,
@@ -704,7 +696,6 @@ void JIT::linkConstruct(JSFunction* callee,
   repatchBuffer.relink(callLinkInfo->callReturnLocation,
                        globalData->jitStubs->ctiVirtualConstruct());
 }
-#endif  // ENABLE(JIT_OPTIMIZE_CALL)
 
 }  // namespace JSC
 

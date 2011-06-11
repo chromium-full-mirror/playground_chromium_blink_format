@@ -509,14 +509,12 @@ class JIT : private JSInterfaceJIT {
   void linkSlowCaseIfNotJSCell(Vector<SlowCaseEntry>::iterator&,
                                unsigned virtualRegisterIndex);
 
-#if ENABLE(JIT_OPTIMIZE_PROPERTY_ACCESS)
   void compileGetByIdHotPath();
   void compileGetByIdSlowCase(int resultVReg,
                               int baseVReg,
                               Identifier* ident,
                               Vector<SlowCaseEntry>::iterator& iter,
                               bool isMethodCheck = false);
-#endif
   void compileGetDirectOffset(RegisterID base,
                               RegisterID resultTag,
                               RegisterID resultPayload,
@@ -809,14 +807,12 @@ class JIT : private JSInterfaceJIT {
                                     OperandTypes);
 #endif
 
-#if ENABLE(JIT_OPTIMIZE_PROPERTY_ACCESS)
   void compileGetByIdHotPath(int baseVReg, Identifier*);
   void compileGetByIdSlowCase(int resultVReg,
                               int baseVReg,
                               Identifier* ident,
                               Vector<SlowCaseEntry>::iterator& iter,
                               bool isMethodCheck = false);
-#endif
   void compileGetDirectOffset(RegisterID base,
                               RegisterID result,
                               Structure* structure,
