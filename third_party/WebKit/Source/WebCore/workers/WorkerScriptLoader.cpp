@@ -33,12 +33,16 @@
 
 #include "CrossThreadTask.h"
 #include "ResourceRequest.h"
+#include "ResourceResponse.h"
 #include "ScriptExecutionContext.h"
 #include "SecurityOrigin.h"
+#include "TextResourceDecoder.h"
 #include "WorkerContext.h"
 #include "WorkerScriptLoaderClient.h"
 #include "WorkerThreadableLoader.h"
+
 #include <wtf/OwnPtr.h>
+#include <wtf/RefPtr.h>
 #include <wtf/UnusedParam.h>
 
 namespace WebCore {
@@ -46,6 +50,8 @@ namespace WebCore {
 WorkerScriptLoader::WorkerScriptLoader(
     ResourceRequestBase::TargetType targetType)
     : m_client(0), m_failed(false), m_identifier(0), m_targetType(targetType) {}
+
+WorkerScriptLoader::~WorkerScriptLoader() {}
 
 void WorkerScriptLoader::loadSynchronously(
     ScriptExecutionContext* scriptExecutionContext,
@@ -87,6 +93,9 @@ void WorkerScriptLoader::loadAsynchronously(
   options.crossOriginRequestPolicy = crossOriginRequestPolicy;
   options.sendLoadCallbacks = true;
 
+  // During create, callbacks may happen which remove the last reference to this
+  // object.
+  RefPtr<WorkerScriptLoader> protect(this);
   m_threadableLoader =
       ThreadableLoader::create(scriptExecutionContext, this, *request, options);
 }
