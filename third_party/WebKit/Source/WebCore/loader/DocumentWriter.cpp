@@ -204,10 +204,7 @@ void DocumentWriter::reportDataReceived() {
   m_frame->document()->recalcStyle(Node::Force);
 }
 
-void DocumentWriter::addData(const char* bytes, int length) {
-  if (length == -1)
-    length = strlen(bytes);
-
+void DocumentWriter::addData(const char* bytes, size_t length) {
   m_parser->appendBytes(this, bytes, length);
 }
 
