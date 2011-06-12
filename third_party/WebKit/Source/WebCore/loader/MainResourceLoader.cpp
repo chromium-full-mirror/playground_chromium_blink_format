@@ -119,12 +119,12 @@ void MainResourceLoader::didCancel(const ResourceError& error) {
   frameLoader()->receivedMainResourceError(error, true);
 }
 
-ResourceError MainResourceLoader::interruptionForPolicyChangeError() const {
-  return frameLoader()->interruptionForPolicyChangeError(request());
+ResourceError MainResourceLoader::interruptForPolicyChangeError() const {
+  return frameLoader()->client()->interruptForPolicyChangeError(request());
 }
 
 void MainResourceLoader::stopLoadingForPolicyChange() {
-  ResourceError error = interruptionForPolicyChangeError();
+  ResourceError error = interruptForPolicyChangeError();
   error.setIsCancellation(true);
   cancel(error);
 }
@@ -286,7 +286,8 @@ void MainResourceLoader::continueAfterContentPolicy(PolicyAction contentPolicy,
           (equalIgnoringCase("application/x-webarchive", mimeType) ||
            equalIgnoringCase("multipart/related", mimeType)) &&
           !m_substituteData.isValid() && !url.isLocalFile();
-      if (!frameLoader()->canShowMIMEType(mimeType) || isRemoteWebArchive) {
+      if (!frameLoader()->client()->canShowMIMEType(mimeType) ||
+          isRemoteWebArchive) {
         frameLoader()->policyChecker()->cannotShowMIMEType(r);
         // Check reachedTerminalState since the load may have already been
         // cancelled inside of _handleUnimplementablePolicyWithErrorCode::.
@@ -310,7 +311,7 @@ void MainResourceLoader::continueAfterContentPolicy(PolicyAction contentPolicy,
                                         m_handle.get()->firstRequest(), r);
       // It might have gone missing
       if (frameLoader())
-        receivedError(interruptionForPolicyChangeError());
+        receivedError(interruptForPolicyChangeError());
       return;
 
     case PolicyIgnore:
@@ -352,7 +353,8 @@ void MainResourceLoader::continueAfterContentPolicy(PolicyAction contentPolicy,
       if (frameLoader() && !frameLoader()->isStopping())
         didFinishLoading(0);
     } else if (shouldLoadAsEmptyDocument(url) ||
-               frameLoader()->representationExistsForURLScheme(url.protocol()))
+               frameLoader()->client()->representationExistsForURLScheme(
+                   url.protocol()))
       didFinishLoading(0);
   }
 }
@@ -572,7 +574,8 @@ void MainResourceLoader::didFail(const ResourceError& error) {
 void MainResourceLoader::handleEmptyLoad(const KURL& url, bool forURLScheme) {
   String mimeType;
   if (forURLScheme)
-    mimeType = frameLoader()->generatedMIMETypeForURLScheme(url.protocol());
+    mimeType =
+        frameLoader()->client()->generatedMIMETypeForURLScheme(url.protocol());
   else
     mimeType = "text/html";
 
@@ -644,7 +647,8 @@ bool MainResourceLoader::loadNow(ResourceRequest& r) {
   if (m_substituteData.isValid())
     handleDataLoadSoon(r);
   else if (shouldLoadEmpty ||
-           frameLoader()->representationExistsForURLScheme(url.protocol()))
+           frameLoader()->client()->representationExistsForURLScheme(
+               url.protocol()))
     handleEmptyLoad(url, !shouldLoadEmpty);
   else
     m_handle = ResourceHandle::create(m_frame->loader()->networkingContext(), r,
