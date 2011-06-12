@@ -216,9 +216,11 @@ class Font {
                   int to,
                   const FloatPoint&) const;
   void drawGlyphBuffer(GraphicsContext*,
+                       const TextRun&,
                        const GlyphBuffer&,
                        const FloatPoint&) const;
-  void drawEmphasisMarks(GraphicsContext* context,
+  void drawEmphasisMarks(GraphicsContext*,
+                         const TextRun&,
                          const GlyphBuffer&,
                          const AtomicString&,
                          const FloatPoint&) const;

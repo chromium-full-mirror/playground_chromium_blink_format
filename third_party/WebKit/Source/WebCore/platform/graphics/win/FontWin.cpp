@@ -119,7 +119,7 @@ void Font::drawComplexText(GraphicsContext* context,
 
   // Draw the glyph buffer now at the starting point returned in startX.
   FloatPoint startPoint(startX, point.y());
-  drawGlyphBuffer(context, glyphBuffer, startPoint);
+  drawGlyphBuffer(context, run, glyphBuffer, startPoint);
 }
 
 void Font::drawEmphasisMarksForComplexText(GraphicsContext* context,
@@ -135,7 +135,7 @@ void Font::drawEmphasisMarksForComplexText(GraphicsContext* context,
   if (glyphBuffer.isEmpty())
     return;
 
-  drawEmphasisMarks(context, glyphBuffer, mark,
+  drawEmphasisMarks(context, run, glyphBuffer, mark,
                     FloatPoint(point.x() + initialAdvance, point.y()));
 }
 

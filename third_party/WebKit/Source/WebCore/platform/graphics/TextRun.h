@@ -56,6 +56,7 @@ class TextRun {
           TextDirection direction = LTR,
           bool directionalOverride = false)
       : m_characters(c),
+        m_charactersLength(len),
         m_len(len),
         m_xpos(xpos),
         m_expansion(expansion),
@@ -80,6 +81,7 @@ class TextRun {
           TextDirection direction = LTR,
           bool directionalOverride = false)
       : m_characters(s.characters()),
+        m_charactersLength(s.length()),
         m_len(s.length()),
         m_xpos(xpos),
         m_expansion(expansion),
@@ -106,10 +108,14 @@ class TextRun {
 
   const UChar* characters() const { return m_characters; }
   int length() const { return m_len; }
+  int charactersLength() const { return m_charactersLength; }
 
   void setText(const UChar* c, int len) {
     m_characters = c;
     m_len = len;
+  }
+  void setCharactersLength(int charactersLength) {
+    m_charactersLength = charactersLength;
   }
 
 #if ENABLE(SVG)
@@ -184,6 +190,8 @@ class TextRun {
 
  private:
   const UChar* m_characters;
+  int m_charactersLength;  // Marks the end of the m_characters buffer. Default
+                           // equals to m_len.
   int m_len;
 
   // m_xpos is the x position relative to the left start of the text line, not

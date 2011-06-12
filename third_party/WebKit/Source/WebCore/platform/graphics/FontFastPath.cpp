@@ -407,7 +407,7 @@ void Font::drawSimpleText(GraphicsContext* context,
     return;
 
   FloatPoint startPoint(startX, point.y());
-  drawGlyphBuffer(context, glyphBuffer, startPoint);
+  drawGlyphBuffer(context, run, glyphBuffer, startPoint);
 }
 
 void Font::drawEmphasisMarksForSimpleText(GraphicsContext* context,
@@ -423,11 +423,12 @@ void Font::drawEmphasisMarksForSimpleText(GraphicsContext* context,
   if (glyphBuffer.isEmpty())
     return;
 
-  drawEmphasisMarks(context, glyphBuffer, mark,
+  drawEmphasisMarks(context, run, glyphBuffer, mark,
                     FloatPoint(point.x() + initialAdvance, point.y()));
 }
 
 void Font::drawGlyphBuffer(GraphicsContext* context,
+                           const TextRun&,
                            const GlyphBuffer& glyphBuffer,
                            const FloatPoint& point) const {
   // Draw each contiguous run of glyphs that use the same font data.
@@ -474,6 +475,7 @@ inline static float offsetToMiddleOfGlyphAtIndex(const GlyphBuffer& glyphBuffer,
 }
 
 void Font::drawEmphasisMarks(GraphicsContext* context,
+                             const TextRun& run,
                              const GlyphBuffer& glyphBuffer,
                              const AtomicString& mark,
                              const FloatPoint& point) const {
@@ -507,7 +509,7 @@ void Font::drawEmphasisMarks(GraphicsContext* context,
       glyphBuffer.glyphAt(glyphBuffer.size() - 1) ? markGlyph : spaceGlyph,
       markFontData, 0);
 
-  drawGlyphBuffer(context, markBuffer, startPoint);
+  drawGlyphBuffer(context, run, markBuffer, startPoint);
 }
 
 float Font::floatWidthForSimpleText(

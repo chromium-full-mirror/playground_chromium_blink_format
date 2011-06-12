@@ -688,6 +688,9 @@ ALWAYS_INLINE float RenderText::widthFromCache(
   TextRun run =
       RenderBlock::constructTextRun(const_cast<RenderText*>(this), f,
                                     text()->characters() + start, len, style());
+  run.setCharactersLength(textLength() - start);
+  ASSERT(run.charactersLength() >= run.length());
+
   run.setAllowTabs(allowTabs());
   run.setXPos(xPos);
   return f.width(run, fallbackFonts, glyphOverflow);
@@ -1001,6 +1004,9 @@ void RenderText::computePreferredLogicalWidths(
       } else {
         TextRun run =
             RenderBlock::constructTextRun(this, f, txt + i, 1, style());
+        run.setCharactersLength(len - i);
+        ASSERT(run.charactersLength() >= run.length());
+
         run.setAllowTabs(allowTabs());
         run.setXPos(leadWidth + currMaxWidth);
 
@@ -1392,6 +1398,9 @@ float RenderText::width(unsigned from,
     TextRun run = RenderBlock::constructTextRun(const_cast<RenderText*>(this),
                                                 f, text()->characters() + from,
                                                 len, style());
+    run.setCharactersLength(textLength() - from);
+    ASSERT(run.charactersLength() >= run.length());
+
     run.setAllowTabs(allowTabs());
     run.setXPos(xPos);
     w = f.width(run, fallbackFonts, glyphOverflow);
