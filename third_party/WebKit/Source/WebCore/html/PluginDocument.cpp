@@ -54,7 +54,7 @@ class PluginDocumentParser : public RawDataDocumentParser {
   PluginDocumentParser(Document* document)
       : RawDataDocumentParser(document), m_embedElement(0) {}
 
-  virtual void appendBytes(DocumentWriter*, const char*, int, bool);
+  virtual void appendBytes(DocumentWriter*, const char*, int);
 
   void createDocumentStructure();
 
@@ -98,10 +98,7 @@ void PluginDocumentParser::createDocumentStructure() {
   body->appendChild(embedElement, ec);
 }
 
-void PluginDocumentParser::appendBytes(DocumentWriter*,
-                                       const char*,
-                                       int,
-                                       bool) {
+void PluginDocumentParser::appendBytes(DocumentWriter*, const char*, int) {
   if (m_embedElement)
     return;
 

@@ -41,7 +41,7 @@ class SinkDocumentParser : public RawDataDocumentParser {
       : RawDataDocumentParser(document) {}
 
   // Ignore all data.
-  virtual void appendBytes(DocumentWriter*, const char*, int, bool) {}
+  virtual void appendBytes(DocumentWriter*, const char*, int) {}
 };
 
 SinkDocument::SinkDocument(Frame* frame, const KURL& url)
