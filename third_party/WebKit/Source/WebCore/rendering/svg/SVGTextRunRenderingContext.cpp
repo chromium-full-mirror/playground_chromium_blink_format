@@ -80,8 +80,6 @@ static inline RenderObject* firstParentRendererForNonTextNode(
   ASSERT(renderer);
   RenderObject* newRenderer =
       renderer->isText() ? renderer->parent() : renderer;
-  ASSERT(newRenderer->node());
-  ASSERT(newRenderer->node()->isElementNode());
   return newRenderer;
 }
 
@@ -145,7 +143,7 @@ struct SVGTextRunWalker {
     bool haveAltGlyph = false;
     SVGGlyph altGlyphIdentifier;
     Node* node = parentRenderObject->node();
-    if (node->hasTagName(SVGNames::altGlyphTag)) {
+    if (node && node->hasTagName(SVGNames::altGlyphTag)) {
       if (SVGGlyphElement* glyphElement =
               static_cast<SVGAltGlyphElement*>(node)->glyphElement()) {
         haveAltGlyph = true;
@@ -301,8 +299,11 @@ static float floatWidthOfSubStringUsingSVGFont(const Font& font,
     RenderObject* parentRenderObject =
         firstParentRendererForNonTextNode(renderObject);
 
-    String language =
-        toElement(parentRenderObject->node())->getAttribute(XMLNames::langAttr);
+    String language;
+    if (SVGElement* element =
+            static_cast<SVGElement*>(parentRenderObject->node()))
+      language = element->getAttribute(XMLNames::langAttr);
+
     bool isVerticalText =
         isVerticalWritingMode(parentRenderObject->style()->svgStyle());
 
@@ -404,8 +405,10 @@ void SVGTextRunRenderingContext::drawTextUsingSVGFont(const Font& font,
         charsConsumed, glyphName);
     FloatPoint glyphOrigin;
 
-    Node* node = parentRenderObject->node();
-    String language = toElement(node)->getAttribute(XMLNames::langAttr);
+    String language;
+    if (SVGElement* element =
+            static_cast<SVGElement*>(parentRenderObject->node()))
+      language = element->getAttribute(XMLNames::langAttr);
 
     RenderStyle* parentRenderObjectStyle = parentRenderObject->style();
     bool isVerticalText =
