@@ -941,8 +941,8 @@ void TextureMapperNode::syncAnimations(GraphicsLayerTextureMapper* layer) {
 
     double totalRunningTime = WTF::currentTime() - animation->startTime;
     RefPtr<Animation> anim = animation->animation;
-    double normalizedValue =
-        normalizedAnimationValue(totalRunningTime, anim->duration(), true);
+    double normalizedValue = normalizedAnimationValue(
+        totalRunningTime, anim->duration(), anim->direction());
 
     if (anim->iterationCount() != Animation::IterationCountInfinite &&
         totalRunningTime >= anim->duration() * anim->iterationCount()) {
