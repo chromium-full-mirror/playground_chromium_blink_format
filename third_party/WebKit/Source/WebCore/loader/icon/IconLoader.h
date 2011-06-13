@@ -49,7 +49,7 @@ class IconLoader : private SubresourceLoaderClient {
   void stopLoading();
 
  private:
-  IconLoader(Frame*);
+  explicit IconLoader(Frame*);
 
   virtual void didReceiveResponse(SubresourceLoader*, const ResourceResponse&);
   virtual void didReceiveData(SubresourceLoader*, const char*, int);
@@ -67,7 +67,7 @@ class IconLoader : private SubresourceLoaderClient {
 
   RefPtr<SubresourceLoader> m_resourceLoader;
   bool m_loadIsInProgress;
-};  // class IconLoader
+};
 
 }  // namespace WebCore
 

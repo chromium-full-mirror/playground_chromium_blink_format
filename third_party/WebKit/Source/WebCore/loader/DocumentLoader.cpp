@@ -847,9 +847,9 @@ void DocumentLoader::transferLoadingResourcesFromPage(Page* oldPage) {
 
 void DocumentLoader::iconLoadDecisionAvailable() {
   if (m_frame)
-    m_frame->loader()->iconLoadDecisionReceived(
+    m_frame->loader()->icon()->loadDecisionReceived(
         iconDatabase().synchronousLoadDecisionForIconURL(
-            KURL(frameLoader()->iconURL()), this));
+            frameLoader()->icon()->url(), this));
 }
 
 static void iconLoadDecisionCallback(IconLoadDecision decision, void* context) {
@@ -868,7 +868,7 @@ void DocumentLoader::continueIconLoadWithDecision(IconLoadDecision decision) {
   ASSERT(m_iconLoadDecisionCallback);
   m_iconLoadDecisionCallback = 0;
   if (m_frame)
-    m_frame->loader()->continueIconLoadWithDecision(decision);
+    m_frame->loader()->icon()->continueLoadWithDecision(decision);
 }
 
 static void iconDataCallback(SharedBuffer*, void*) {

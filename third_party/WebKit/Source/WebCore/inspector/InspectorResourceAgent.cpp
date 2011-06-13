@@ -269,7 +269,7 @@ void InspectorResourceAgent::didReceiveResponse(
                                     cachedResource->response().mimeType());
     }
     if (equalIgnoringFragmentIdentifier(response.url(),
-                                        loader->frameLoader()->iconURL()))
+                                        loader->frameLoader()->icon()->url()))
       type = InspectorPageAgent::ImageResource;
     else if (equalIgnoringFragmentIdentifier(response.url(), loader->url()) &&
              type == InspectorPageAgent::OtherResource)
