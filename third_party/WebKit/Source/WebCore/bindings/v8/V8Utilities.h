@@ -59,7 +59,6 @@ void transferHiddenDependency(v8::Handle<v8::Object>,
                               v8::Local<v8::Value> newValue,
                               int cacheIndex);
 
-bool processingUserGesture();
 bool shouldAllowNavigation(Frame*);
 KURL completeURL(const String& relativeURL);
 

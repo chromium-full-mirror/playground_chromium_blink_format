@@ -322,7 +322,6 @@ JSC::JSValue objectToStringFunctionGetter(JSC::ExecState*,
                                           const JSC::Identifier& propertyName);
 
 Frame* toDynamicFrame(JSC::ExecState*);
-bool processingUserGesture();
 
 inline JSC::JSValue jsString(JSC::ExecState* exec, const String& s) {
   StringImpl* stringImpl = s.impl();

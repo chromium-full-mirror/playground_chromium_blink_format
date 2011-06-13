@@ -1692,7 +1692,7 @@ void DOMWindow::setLocation(const String& urlString,
       activeFrame->document()->securityOrigin(), completedURL,
       activeFrame->loader()->outgoingReferrer(),
       locking != LockHistoryBasedOnGestureState ||
-          !activeFrame->script()->anyPageIsProcessingUserGesture(),
+          !ScriptController::processingUserGesture(),
       locking != LockHistoryBasedOnGestureState);
 }
 
@@ -1800,9 +1800,10 @@ Frame* DOMWindow::createWindow(const String& urlString,
     newFrame->loader()->changeLocation(activeWindow->securityOrigin(),
                                        completedURL, referrer, false, false);
   else if (!urlString.isEmpty()) {
+    bool lockHistory = !ScriptController::processingUserGesture();
     newFrame->navigationScheduler()->scheduleLocationChange(
         activeWindow->securityOrigin(), completedURL.string(), referrer,
-        !activeFrame->script()->anyPageIsProcessingUserGesture(), false);
+        lockHistory, false);
   }
 
   return newFrame;
@@ -1855,12 +1856,11 @@ PassRefPtr<DOMWindow> DOMWindow::open(const String& urlString,
     // For whatever reason, Firefox uses the first window rather than the active
     // window to
     // determine the outgoing referrer. We replicate that behavior here.
+    bool lockHistory = !ScriptController::processingUserGesture();
     targetFrame->navigationScheduler()->scheduleLocationChange(
         activeFrame->document()->securityOrigin(),
         firstFrame->document()->completeURL(urlString).string(),
-        firstFrame->loader()->outgoingReferrer(),
-        !activeFrame->script()->anyPageIsProcessingUserGesture(), false);
-
+        firstFrame->loader()->outgoingReferrer(), lockHistory, false);
     return targetFrame->domWindow();
   }
 

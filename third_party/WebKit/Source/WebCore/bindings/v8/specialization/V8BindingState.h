@@ -55,8 +55,6 @@ class State<V8Binding> : public State<GenericBinding> {
   Frame* activeFrame();
   Frame* firstFrame();
 
-  bool processingUserGesture();
-
   // FIXME: This should be shared in BindingSecurity
   bool allowsAccessFromFrame(Frame*);
 

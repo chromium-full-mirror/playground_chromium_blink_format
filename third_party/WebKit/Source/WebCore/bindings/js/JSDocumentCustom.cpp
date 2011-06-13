@@ -80,10 +80,10 @@ void JSDocument::setLocation(ExecState* exec, JSValue value) {
       asJSDOMWindow(exec->dynamicGlobalObject())->impl()->frame();
   str = activeFrame->document()->completeURL(str).string();
 
+  bool lockHistory = !ScriptController::processingUserGesture();
   frame->navigationScheduler()->scheduleLocationChange(
       lexicalFrame->document()->securityOrigin(), str,
-      activeFrame->loader()->outgoingReferrer(),
-      !activeFrame->script()->anyPageIsProcessingUserGesture(), false);
+      activeFrame->loader()->outgoingReferrer(), lockHistory, false);
 }
 
 JSValue toJS(ExecState* exec,

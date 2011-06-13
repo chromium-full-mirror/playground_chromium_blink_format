@@ -299,10 +299,7 @@ void HTMLFormElement::submit() {
 }
 
 void HTMLFormElement::submitFromJavaScript() {
-  Frame* frame = document()->frame();
-  if (!frame)
-    return;
-  submit(0, false, frame->script()->anyPageIsProcessingUserGesture(),
+  submit(0, false, ScriptController::processingUserGesture(),
          SubmittedByJavaScript);
 }
 
@@ -345,9 +342,9 @@ void HTMLFormElement::submit(Event* event,
   if (needButtonActivation && firstSuccessfulSubmitButton)
     firstSuccessfulSubmitButton->setActivatedSubmit(true);
 
-  frame->loader()->submitForm(FormSubmission::create(this, m_attributes, event,
-                                                     !processingUserGesture,
-                                                     formSubmissionTrigger));
+  bool lockHistory = !processingUserGesture;
+  frame->loader()->submitForm(FormSubmission::create(
+      this, m_attributes, event, lockHistory, formSubmissionTrigger));
 
   if (needButtonActivation && firstSuccessfulSubmitButton)
     firstSuccessfulSubmitButton->setActivatedSubmit(false);
