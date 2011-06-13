@@ -42,6 +42,7 @@ class DRTPrinter : public TestEventPrinter {
   void handleTimedOut() const;
   void handleTextHeader() const;
   void handleTextFooter() const;
+  void handleAudioHeader() const;
   void handleImage(const char* actualHash,
                    const char* expectedHash,
                    const unsigned char* imageData,
@@ -58,6 +59,7 @@ class TestShellPrinter : public TestEventPrinter {
   void handleTimedOut() const;
   void handleTextHeader() const;
   void handleTextFooter() const;
+  void handleAudioHeader() const;
   void handleImage(const char* actualHash,
                    const char* expectedHash,
                    const unsigned char* imageData,
@@ -92,6 +94,11 @@ void DRTPrinter::handleTextHeader() const {
 
 void DRTPrinter::handleTextFooter() const {
   printf("#EOF\n");
+}
+
+void DRTPrinter::handleAudioHeader() const {
+  printf("Content-Type: audio/wav\n");
+  printf("Content-Transfer-Encoding: base64\n");
 }
 
 void DRTPrinter::handleImage(const char* actualHash,
@@ -134,6 +141,11 @@ void TestShellPrinter::handleTimedOut() const {
 void TestShellPrinter::handleTextHeader() const {}
 
 void TestShellPrinter::handleTextFooter() const {}
+
+void TestShellPrinter::handleAudioHeader() const {
+  printf("Content-Type: audio/wav\n");
+  printf("Content-Transfer-Encoding: base64\n");
+}
 
 void TestShellPrinter::handleImage(const char* actualHash,
                                    const char*,

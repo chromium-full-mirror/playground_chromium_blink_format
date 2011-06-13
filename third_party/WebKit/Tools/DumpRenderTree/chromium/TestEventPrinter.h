@@ -43,6 +43,7 @@ class TestEventPrinter {
   virtual void handleTimedOut() const = 0;
   virtual void handleTextHeader() const = 0;
   virtual void handleTextFooter() const = 0;
+  virtual void handleAudioHeader() const = 0;
   virtual void handleImage(const char* actualHash,
                            const char* expectedHash,
                            const unsigned char* imageData,

@@ -195,6 +195,7 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindMethod("setDomainRelaxationForbiddenForURLScheme",
              &LayoutTestController::setDomainRelaxationForbiddenForURLScheme);
   bindMethod("setEditingBehavior", &LayoutTestController::setEditingBehavior);
+  bindMethod("setEncodedAudioData", &LayoutTestController::setEncodedAudioData);
   bindMethod("setGeolocationPermission",
              &LayoutTestController::setGeolocationPermission);
   bindMethod("setIconDatabaseEnabled",
@@ -648,6 +649,7 @@ void LayoutTestController::reset() {
     m_shell->webView()->removeAllUserContent();
   }
   m_dumpAsText = false;
+  m_dumpAsAudio = false;
   m_dumpEditingCallbacks = false;
   m_dumpFrameLoadCallbacks = false;
   m_dumpUserGestureInFrameLoadCallbacks = false;
@@ -2131,4 +2133,14 @@ void LayoutTestController::setTextDirection(const CppArgumentList& arguments,
     return;
 
   m_shell->webView()->setTextDirection(direction);
+}
+
+void LayoutTestController::setEncodedAudioData(const CppArgumentList& arguments,
+                                               CppVariant* result) {
+  result->setNull();
+  if (arguments.size() < 1 || !arguments[0].isString())
+    return;
+
+  m_encodedAudioData = arguments[0].toString();
+  setShouldDumpAsAudio(true);
 }
