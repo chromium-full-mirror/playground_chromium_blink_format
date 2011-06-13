@@ -1810,6 +1810,8 @@ void HTMLInputElement::addSpellcheckRange(unsigned long start,
 }
 
 void HTMLInputElement::removeSpellcheckRange(RefPtr<SpellcheckRange> range) {
+  if (!range)
+    return;
   document()->markers()->removeUserSpellingMarker(this, range->start(),
                                                   range->length());
 }

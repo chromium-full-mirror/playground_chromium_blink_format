@@ -470,6 +470,8 @@ void HTMLTextAreaElement::addSpellcheckRange(unsigned long start,
 }
 
 void HTMLTextAreaElement::removeSpellcheckRange(RefPtr<SpellcheckRange> range) {
+  if (!range)
+    return;
   document()->markers()->removeUserSpellingMarker(this, range->start(),
                                                   range->length());
 }

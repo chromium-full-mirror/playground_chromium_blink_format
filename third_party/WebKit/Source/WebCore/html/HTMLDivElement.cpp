@@ -94,6 +94,8 @@ void HTMLDivElement::addSpellcheckRange(unsigned long start,
 }
 
 void HTMLDivElement::removeSpellcheckRange(RefPtr<SpellcheckRange> range) {
+  if (!range)
+    return;
   document()->markers()->removeUserSpellingMarker(this, range->start(),
                                                   range->length());
 }
