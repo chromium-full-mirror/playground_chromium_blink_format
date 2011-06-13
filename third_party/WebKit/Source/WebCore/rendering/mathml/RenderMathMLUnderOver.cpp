@@ -156,7 +156,7 @@ void RenderMathMLUnderOver::layout() {
         // base)
         // FIXME: bases that ascend higher than the line box intrude into the
         // over
-        if (!over->firstChild()->isBoxModelObject())
+        if (!over->firstChild() || !over->firstChild()->isBoxModelObject())
           break;
 
         int overSpacing = static_cast<int>(
@@ -189,7 +189,7 @@ void RenderMathMLUnderOver::layout() {
         int baseHeight = getOffsetHeight(base);
         // actual base
         base = base->firstChild();
-        if (!base->isBoxModelObject())
+        if (!base || !base->isBoxModelObject())
           break;
 
         // FIXME: We need to look at the space between a single maximum height
@@ -221,7 +221,7 @@ void RenderMathMLUnderOver::layout() {
         // base)
         // FIXME: bases that ascend higher than the line box intrude into the
         // over
-        if (!over->firstChild()->isBoxModelObject())
+        if (!over->firstChild() || !over->firstChild()->isBoxModelObject())
           break;
         int overSpacing = static_cast<int>(
             gOverSpacingAdjustment *
@@ -243,7 +243,7 @@ void RenderMathMLUnderOver::layout() {
           int baseHeight = getOffsetHeight(base);
           // actual base
           base = base->firstChild();
-          if (!base->isBoxModelObject())
+          if (!base || !base->isBoxModelObject())
             break;
 
           // FIXME: We need to look at the space between a single maximum height
@@ -254,8 +254,8 @@ void RenderMathMLUnderOver::layout() {
                                  AlphabeticBaseline, true, HorizontalLine);
 
           RenderObject* under = lastChild();
-          if (under && under->firstChild()->isRenderInline() &&
-              underSpacing > 0)
+          if (under && under->firstChild() &&
+              under->firstChild()->isRenderInline() && underSpacing > 0)
             under->style()->setMarginTop(Length(-underSpacing, Fixed));
         }
       }
@@ -309,7 +309,7 @@ int RenderMathMLUnderOver::nonOperatorHeight() const {
   int nonOperators = 0;
   for (RenderObject* current = firstChild(); current;
        current = current->nextSibling()) {
-    if (current->firstChild()->isRenderMathMLBlock()) {
+    if (current->firstChild() && current->firstChild()->isRenderMathMLBlock()) {
       RenderMathMLBlock* block = toRenderMathMLBlock(current->firstChild());
       if (!block->isRenderMathMLOperator())
         nonOperators += getOffsetHeight(current);
