@@ -86,14 +86,12 @@ using namespace std;
 namespace WebCore {
 
 #if !LOG_DISABLED
-static const char* urlForLogging(const KURL& url) {
+static String urlForLogging(const KURL& url) {
   static const unsigned maximumURLLengthForLogging = 128;
 
   if (url.string().length() < maximumURLLengthForLogging)
-    return url.string().utf8().data();
-  return String(url.string().substring(0, maximumURLLengthForLogging) + "...")
-      .utf8()
-      .data();
+    return url.string();
+  return url.string().substring(0, maximumURLLengthForLogging) + "...";
 }
 
 static const char* boolString(bool val) {
@@ -703,7 +701,7 @@ void HTMLMediaElement::loadResource(const KURL& initialURL,
   ASSERT(isSafeToLoadURL(initialURL, Complain));
 
   LOG(Media, "HTMLMediaElement::loadResource(%s, %s)",
-      urlForLogging(initialURL), contentType.raw().utf8().data());
+      urlForLogging(initialURL).utf8().data(), contentType.raw().utf8().data());
 
   Frame* frame = document()->frame();
   if (!frame)
@@ -719,7 +717,7 @@ void HTMLMediaElement::loadResource(const KURL& initialURL,
   m_currentSrc = url;
 
   LOG(Media, "HTMLMediaElement::loadResource - m_currentSrc -> %s",
-      urlForLogging(m_currentSrc));
+      urlForLogging(m_currentSrc).utf8().data());
 
   if (m_sendProgressEvents)
     startProgressEventTimer();
@@ -753,7 +751,7 @@ bool HTMLMediaElement::isSafeToLoadURL(const KURL& url,
   if (!url.isValid()) {
     LOG(Media,
         "HTMLMediaElement::isSafeToLoadURL(%s) -> FALSE because url is invalid",
-        urlForLogging(url));
+        urlForLogging(url).utf8().data());
     return false;
   }
 
@@ -764,7 +762,7 @@ bool HTMLMediaElement::isSafeToLoadURL(const KURL& url,
     LOG(Media,
         "HTMLMediaElement::isSafeToLoadURL(%s) -> FALSE rejected by "
         "SecurityOrigin",
-        urlForLogging(url));
+        urlForLogging(url).utf8().data());
     return false;
   }
 
@@ -1795,7 +1793,7 @@ KURL HTMLMediaElement::selectNextSourceChild(
 #if !LOG_DISABLED
     if (shouldLog)
       LOG(Media, "HTMLMediaElement::selectNextSourceChild - 'src' is %s",
-          urlForLogging(mediaURL));
+          urlForLogging(mediaURL).utf8().data());
 #endif
     if (mediaURL.isEmpty())
       goto check_again;
@@ -1852,7 +1850,8 @@ KURL HTMLMediaElement::selectNextSourceChild(
 #if !LOG_DISABLED
   if (shouldLog)
     LOG(Media, "HTMLMediaElement::selectNextSourceChild -> %p, %s",
-        m_currentSourceNode, canUse ? urlForLogging(mediaURL) : "");
+        m_currentSourceNode,
+        canUse ? urlForLogging(mediaURL).utf8().data() : "");
 #endif
   return canUse ? mediaURL : KURL();
 }
@@ -1864,7 +1863,7 @@ void HTMLMediaElement::sourceWasAdded(HTMLSourceElement* source) {
   if (source->hasTagName(sourceTag)) {
     KURL url = source->getNonEmptyURLAttribute(srcAttr);
     LOG(Media, "HTMLMediaElement::sourceWasAdded - 'src' is %s",
-        urlForLogging(url));
+        urlForLogging(url).utf8().data());
   }
 #endif
 
@@ -1918,7 +1917,7 @@ void HTMLMediaElement::sourceWillBeRemoved(HTMLSourceElement* source) {
   if (source->hasTagName(sourceTag)) {
     KURL url = source->getNonEmptyURLAttribute(srcAttr);
     LOG(Media, "HTMLMediaElement::sourceWillBeRemoved - 'src' is %s",
-        urlForLogging(url));
+        urlForLogging(url).utf8().data());
   }
 #endif
 
