@@ -404,7 +404,8 @@ class EmptyFrameLoaderClient : public FrameLoaderClient {
   virtual ResourceError cannotShowURLError(const ResourceRequest&) {
     return ResourceError("", 0, "", "");
   }
-  virtual ResourceError interruptForPolicyChangeError(const ResourceRequest&) {
+  virtual ResourceError interruptedForPolicyChangeError(
+      const ResourceRequest&) {
     return ResourceError("", 0, "", "");
   }
 

@@ -193,7 +193,7 @@ class FrameLoaderClientImpl : public WebCore::FrameLoaderClient {
       const WebCore::ResourceRequest&);
   virtual WebCore::ResourceError cannotShowURLError(
       const WebCore::ResourceRequest&);
-  virtual WebCore::ResourceError interruptForPolicyChangeError(
+  virtual WebCore::ResourceError interruptedForPolicyChangeError(
       const WebCore::ResourceRequest&);
   virtual WebCore::ResourceError cannotShowMIMETypeError(
       const WebCore::ResourceResponse&);

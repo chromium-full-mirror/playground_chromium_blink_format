@@ -538,7 +538,7 @@ ResourceError FrameLoaderClientWinCE::cannotShowURLError(
   return ResourceError();
 }
 
-ResourceError FrameLoaderClientWinCE::interruptForPolicyChangeError(
+ResourceError FrameLoaderClientWinCE::interruptedForPolicyChangeError(
     const WebCore::ResourceRequest&) {
   return ResourceError();
 }

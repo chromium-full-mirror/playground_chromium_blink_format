@@ -1100,9 +1100,9 @@ ResourceError WebFrameLoaderClient::cannotShowURLError(
   return WebKit::cannotShowURLError(request);
 }
 
-ResourceError WebFrameLoaderClient::interruptForPolicyChangeError(
+ResourceError WebFrameLoaderClient::interruptedForPolicyChangeError(
     const ResourceRequest& request) {
-  return WebKit::interruptForPolicyChangeError(request);
+  return WebKit::interruptedForPolicyChangeError(request);
 }
 
 ResourceError WebFrameLoaderClient::cannotShowMIMETypeError(

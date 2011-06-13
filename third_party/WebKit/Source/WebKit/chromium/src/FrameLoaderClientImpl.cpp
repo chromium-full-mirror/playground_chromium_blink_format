@@ -1195,7 +1195,7 @@ ResourceError FrameLoaderClientImpl::cannotShowURLError(
       m_webFrame, WrappedResourceRequest(request));
 }
 
-ResourceError FrameLoaderClientImpl::interruptForPolicyChangeError(
+ResourceError FrameLoaderClientImpl::interruptedForPolicyChangeError(
     const ResourceRequest& request) {
   return ResourceError(internalErrorDomain, PolicyChangeError,
                        request.url().string(), String());

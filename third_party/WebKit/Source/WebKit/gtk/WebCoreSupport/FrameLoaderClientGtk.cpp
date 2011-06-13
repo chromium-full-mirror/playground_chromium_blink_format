@@ -1312,7 +1312,7 @@ ResourceError FrameLoaderClient::cannotShowURLError(
                        request.url().string(), _("URL cannot be shown"));
 }
 
-ResourceError FrameLoaderClient::interruptForPolicyChangeError(
+ResourceError FrameLoaderClient::interruptedForPolicyChangeError(
     const ResourceRequest& request) {
   return ResourceError(
       g_quark_to_string(WEBKIT_POLICY_ERROR),

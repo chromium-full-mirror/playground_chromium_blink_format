@@ -351,7 +351,7 @@ class DECLSPEC_UUID("{A3676398-4485-4a9d-87DC-CB5A40E6351D}") WebFrame
   virtual WebCore::ResourceError blockedError(const WebCore::ResourceRequest&);
   virtual WebCore::ResourceError cannotShowURLError(
       const WebCore::ResourceRequest&);
-  virtual WebCore::ResourceError interruptForPolicyChangeError(
+  virtual WebCore::ResourceError interruptedForPolicyChangeError(
       const WebCore::ResourceRequest&);
   virtual WebCore::ResourceError cannotShowMIMETypeError(
       const WebCore::ResourceResponse&);

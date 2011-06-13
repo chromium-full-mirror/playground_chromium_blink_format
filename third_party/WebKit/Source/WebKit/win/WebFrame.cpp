@@ -1672,7 +1672,7 @@ ResourceError WebFrame::cannotShowURLError(const ResourceRequest& request) {
                        request.url().string(), String());
 }
 
-ResourceError WebFrame::interruptForPolicyChangeError(
+ResourceError WebFrame::interruptedForPolicyChangeError(
     const ResourceRequest& request) {
   // FIXME: Need to implement the String descriptions for errors in the
   // WebKitErrorDomain and have them localized

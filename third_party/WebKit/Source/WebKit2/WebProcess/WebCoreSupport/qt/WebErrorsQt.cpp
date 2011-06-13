@@ -73,7 +73,7 @@ ResourceError cannotShowURLError(const ResourceRequest& request) {
                                   QCoreApplication::UnicodeUTF8));
 }
 
-ResourceError interruptForPolicyChangeError(const ResourceRequest& request) {
+ResourceError interruptedForPolicyChangeError(const ResourceRequest& request) {
   return ResourceError(
       "WebKit", WebKitErrorFrameLoadInterruptedByPolicyChange,
       request.url().string(),

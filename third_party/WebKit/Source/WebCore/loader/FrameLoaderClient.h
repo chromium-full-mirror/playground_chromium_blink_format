@@ -252,7 +252,7 @@ class FrameLoaderClient {
   virtual ResourceError cancelledError(const ResourceRequest&) = 0;
   virtual ResourceError blockedError(const ResourceRequest&) = 0;
   virtual ResourceError cannotShowURLError(const ResourceRequest&) = 0;
-  virtual ResourceError interruptForPolicyChangeError(
+  virtual ResourceError interruptedForPolicyChangeError(
       const ResourceRequest&) = 0;
 
   virtual ResourceError cannotShowMIMETypeError(const ResourceResponse&) = 0;

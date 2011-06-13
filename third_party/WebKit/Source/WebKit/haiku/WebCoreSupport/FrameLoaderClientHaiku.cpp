@@ -477,7 +477,7 @@ WebCore::ResourceError FrameLoaderClientHaiku::cannotShowURLError(
                        request.url().string(), String());
 }
 
-WebCore::ResourceError FrameLoaderClientHaiku::interruptForPolicyChangeError(
+WebCore::ResourceError FrameLoaderClientHaiku::interruptedForPolicyChangeError(
     const WebCore::ResourceRequest& request) {
   notImplemented();
   return ResourceError(String(), WebKitErrorFrameLoadInterruptedByPolicyChange,

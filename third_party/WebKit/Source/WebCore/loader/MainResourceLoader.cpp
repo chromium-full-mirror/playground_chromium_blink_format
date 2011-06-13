@@ -119,12 +119,12 @@ void MainResourceLoader::didCancel(const ResourceError& error) {
   frameLoader()->receivedMainResourceError(error, true);
 }
 
-ResourceError MainResourceLoader::interruptForPolicyChangeError() const {
-  return frameLoader()->client()->interruptForPolicyChangeError(request());
+ResourceError MainResourceLoader::interruptedForPolicyChangeError() const {
+  return frameLoader()->client()->interruptedForPolicyChangeError(request());
 }
 
 void MainResourceLoader::stopLoadingForPolicyChange() {
-  ResourceError error = interruptForPolicyChangeError();
+  ResourceError error = interruptedForPolicyChangeError();
   error.setIsCancellation(true);
   cancel(error);
 }
@@ -311,7 +311,7 @@ void MainResourceLoader::continueAfterContentPolicy(PolicyAction contentPolicy,
                                         m_handle.get()->firstRequest(), r);
       // It might have gone missing
       if (frameLoader())
-        receivedError(interruptForPolicyChangeError());
+        receivedError(interruptedForPolicyChangeError());
       return;
 
     case PolicyIgnore:

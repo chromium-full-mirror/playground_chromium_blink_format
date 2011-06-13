@@ -915,7 +915,7 @@ WebCore::ResourceError FrameLoaderClientQt::cannotShowURLError(
                                   QCoreApplication::UnicodeUTF8));
 }
 
-WebCore::ResourceError FrameLoaderClientQt::interruptForPolicyChangeError(
+WebCore::ResourceError FrameLoaderClientQt::interruptedForPolicyChangeError(
     const WebCore::ResourceRequest& request) {
   return ResourceError(
       "WebKitErrorDomain", WebKitErrorFrameLoadInterruptedByPolicyChange,

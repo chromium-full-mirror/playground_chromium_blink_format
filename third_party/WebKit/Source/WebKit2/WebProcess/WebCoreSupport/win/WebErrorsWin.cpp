@@ -59,7 +59,7 @@ ResourceError cannotShowURLError(const ResourceRequest& request) {
                        request.url().string(), String());
 }
 
-ResourceError interruptForPolicyChangeError(const ResourceRequest& request) {
+ResourceError interruptedForPolicyChangeError(const ResourceRequest& request) {
   return ResourceError(WebError::webKitErrorDomain(),
                        kWKErrorCodeFrameLoadInterruptedByPolicyChange,
                        request.url().string(), String());

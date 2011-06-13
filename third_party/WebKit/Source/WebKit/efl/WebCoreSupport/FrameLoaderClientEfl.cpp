@@ -790,7 +790,7 @@ ResourceError FrameLoaderClientEfl::cannotShowURLError(
                        request.url().string(), "Cannot show URL");
 }
 
-ResourceError FrameLoaderClientEfl::interruptForPolicyChangeError(
+ResourceError FrameLoaderClientEfl::interruptedForPolicyChangeError(
     const ResourceRequest& request) {
   return ResourceError("Error", WebKitErrorFrameLoadInterruptedByPolicyChange,
                        request.url().string(),

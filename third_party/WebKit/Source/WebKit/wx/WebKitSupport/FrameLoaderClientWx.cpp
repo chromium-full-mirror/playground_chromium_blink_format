@@ -552,7 +552,7 @@ WebCore::ResourceError FrameLoaderClientWx::cannotShowURLError(
                        request.url().string(), String());
 }
 
-WebCore::ResourceError FrameLoaderClientWx::interruptForPolicyChangeError(
+WebCore::ResourceError FrameLoaderClientWx::interruptedForPolicyChangeError(
     const WebCore::ResourceRequest& request) {
   notImplemented();
   return ResourceError(String(), WebKitErrorFrameLoadInterruptedByPolicyChange,

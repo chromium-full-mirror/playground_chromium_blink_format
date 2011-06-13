@@ -214,7 +214,7 @@ class FrameLoaderClientWinCE : public WebCore::FrameLoaderClient {
   virtual WebCore::ResourceError blockedError(const WebCore::ResourceRequest&);
   virtual WebCore::ResourceError cannotShowURLError(
       const WebCore::ResourceRequest&);
-  virtual WebCore::ResourceError interruptForPolicyChangeError(
+  virtual WebCore::ResourceError interruptedForPolicyChangeError(
       const WebCore::ResourceRequest&);
 
   virtual WebCore::ResourceError cannotShowMIMETypeError(

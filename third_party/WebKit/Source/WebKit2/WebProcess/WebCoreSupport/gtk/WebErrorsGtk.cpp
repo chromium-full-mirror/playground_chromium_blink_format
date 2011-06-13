@@ -56,7 +56,7 @@ ResourceError cannotShowURLError(const ResourceRequest& request) {
                        request.url().string(), _("URL cannot be shown"));
 }
 
-ResourceError interruptForPolicyChangeError(const ResourceRequest& request) {
+ResourceError interruptedForPolicyChangeError(const ResourceRequest& request) {
   return ResourceError(
       g_quark_to_string(WEBKIT_POLICY_ERROR),
       WEBKIT_POLICY_ERROR_FRAME_LOAD_INTERRUPTED_BY_POLICY_CHANGE,
