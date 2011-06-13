@@ -112,7 +112,7 @@ static QString drtDescriptionSuitableForTestResult(
 }
 
 static QString drtPrintFrameUserGestureStatus(WebCore::Frame* frame) {
-  if (ScriptController::processingUserGesture())
+  if (WebCore::ScriptController::processingUserGesture())
     return QString::fromLatin1("Frame with user gesture \"%1\"")
         .arg(QLatin1String("true"));
   return QString::fromLatin1("Frame with user gesture \"%1\"")
