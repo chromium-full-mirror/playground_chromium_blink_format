@@ -4,6 +4,7 @@
  * Copyright (C) 2007 Eric Seidel <eric@webkit.org>
  * Copyright (C) 2008 Apple Inc. All rights reserved.
  * Copyright (C) 2008 Cameron McCormack <cam@mcc.id.au>
+ * Copyright (C) Research In Motion Limited 2011. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -37,6 +38,23 @@
 
 namespace WebCore {
 
+enum AnimationMode {
+  NoAnimation,
+  FromToAnimation,
+  FromByAnimation,
+  ToAnimation,
+  ByAnimation,
+  ValuesAnimation,
+  PathAnimation  // Used by AnimateMotion.
+};
+
+enum CalcMode {
+  CalcModeDiscrete,
+  CalcModeLinear,
+  CalcModePaced,
+  CalcModeSpline
+};
+
 class ConditionEventListener;
 class TimeContainer;
 
@@ -58,19 +76,16 @@ class SVGAnimationElement : public SVGSMILElement,
 
   static bool isTargetAttributeCSSProperty(SVGElement*, const QualifiedName&);
 
+  bool isAdditive() const;
+  bool isAccumulated() const;
+  AnimationMode animationMode() const;
+  CalcMode calcMode() const;
+
  protected:
   SVGAnimationElement(const QualifiedName&, Document*);
 
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
-
-  enum CalcMode {
-    CalcModeDiscrete,
-    CalcModeLinear,
-    CalcModePaced,
-    CalcModeSpline
-  };
-  CalcMode calcMode() const;
 
   enum AttributeType { AttributeTypeCSS, AttributeTypeXML, AttributeTypeAuto };
   AttributeType attributeType() const;
@@ -79,22 +94,8 @@ class SVGAnimationElement : public SVGSMILElement,
   String byValue() const;
   String fromValue() const;
 
-  enum AnimationMode {
-    NoAnimation,
-    ToAnimation,
-    ByAnimation,
-    ValuesAnimation,
-    FromToAnimation,
-    FromByAnimation,
-    PathAnimation
-  };
-  AnimationMode animationMode() const;
-
   String targetAttributeBaseValue() const;
   void setTargetAttributeAnimatedValue(const String&);
-
-  bool isAdditive() const;
-  bool isAccumulated() const;
 
   // from SVGSMILElement
   virtual void startedActiveInterval();

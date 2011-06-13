@@ -45,6 +45,7 @@ enum SVGLengthType {
 
 enum SVGLengthMode { LengthModeWidth = 0, LengthModeHeight, LengthModeOther };
 
+class QualifiedName;
 class SVGElement;
 
 class SVGLength {
@@ -86,6 +87,7 @@ class SVGLength {
 
   String valueAsString() const;
   void setValueAsString(const String&, ExceptionCode&);
+  void setValueAsString(const String&, SVGLengthMode);
 
   void newValueSpecifiedUnits(unsigned short,
                               float valueInSpecifiedUnits,
@@ -103,6 +105,8 @@ class SVGLength {
 
   static SVGLength fromCSSPrimitiveValue(CSSPrimitiveValue*);
   static PassRefPtr<CSSPrimitiveValue> toCSSPrimitiveValue(const SVGLength&);
+  static SVGLengthMode lengthModeForAnimatedLengthAttribute(
+      const QualifiedName&);
 
  private:
   bool determineViewport(const SVGElement* context,
