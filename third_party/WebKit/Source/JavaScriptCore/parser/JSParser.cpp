@@ -140,6 +140,14 @@ class JSParser {
         m_lexer->lex(&m_token.m_data, &m_token.m_info, lexType, strictMode());
   }
 
+  ALWAYS_INLINE void nextExpectIdentifier(unsigned lexType = 0) {
+    m_lastLine = m_token.m_info.line;
+    m_lastTokenEnd = m_token.m_info.endOffset;
+    m_lexer->setLastLineNumber(m_lastLine);
+    m_token.m_type = m_lexer->lexExpectIdentifier(
+        &m_token.m_data, &m_token.m_info, lexType, strictMode());
+  }
+
   ALWAYS_INLINE bool nextTokenIsColon() { return m_lexer->nextTokenIsColon(); }
 
   ALWAYS_INLINE bool consume(JSTokenType expected, unsigned flags = 0) {
@@ -1840,9 +1848,10 @@ TreeProperty JSParser::parseProperty(TreeBuilder& context) {
       if (complete ||
           (wasIdent && (*ident == m_globalData->propertyNames->get ||
                         *ident == m_globalData->propertyNames->set)))
-        next(Lexer::IgnoreReservedWords);
+        nextExpectIdentifier(Lexer::IgnoreReservedWords);
       else
-        next(Lexer::IgnoreReservedWords | TreeBuilder::DontBuildKeywords);
+        nextExpectIdentifier(Lexer::IgnoreReservedWords |
+                             TreeBuilder::DontBuildKeywords);
 
       if (match(COLON)) {
         next();
@@ -2192,7 +2201,8 @@ TreeExpression JSParser::parseMemberExpression(TreeBuilder& context) {
       case DOT: {
         m_nonTrivialExpressionCount++;
         int expressionEnd = lastTokenEnd();
-        next(Lexer::IgnoreReservedWords | TreeBuilder::DontBuildKeywords);
+        nextExpectIdentifier(Lexer::IgnoreReservedWords |
+                             TreeBuilder::DontBuildKeywords);
         matchOrFail(IDENT);
         base =
             context.createDotAccess(base, m_token.m_data.ident, expressionStart,
