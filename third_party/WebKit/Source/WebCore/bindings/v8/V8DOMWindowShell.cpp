@@ -295,6 +295,8 @@ bool V8DOMWindowShell::initContextIfNeeded() {
 
     ScriptProfiler::initialize();
 
+    V8BindingPerIsolateData::ensureInitialized(v8::Isolate::GetCurrent());
+
     isV8Initialized = true;
   }
 
