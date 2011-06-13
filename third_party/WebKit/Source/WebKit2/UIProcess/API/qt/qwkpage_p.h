@@ -80,6 +80,7 @@ class QWKPagePrivate : WebKit::PageClient {
   virtual void executeUndoRedo(WebPageProxy::UndoOrRedo);
   virtual WebCore::FloatRect convertToDeviceSpace(const WebCore::FloatRect&);
   virtual WebCore::FloatRect convertToUserSpace(const WebCore::FloatRect&);
+  virtual WebCore::IntPoint screenToWindow(const WebCore::IntPoint&);
   virtual WebCore::IntRect windowToScreen(const WebCore::IntRect&);
 
   virtual void doneWithKeyEvent(const WebKit::NativeWebKeyboardEvent&,

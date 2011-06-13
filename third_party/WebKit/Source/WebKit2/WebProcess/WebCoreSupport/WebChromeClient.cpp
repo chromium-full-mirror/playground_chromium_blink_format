@@ -445,9 +445,8 @@ void WebChromeClient::delegatedScrollRequested(const IntPoint& scrollOffset) {
 }
 #endif
 
-IntPoint WebChromeClient::screenToWindow(const IntPoint&) const {
-  notImplemented();
-  return IntPoint();
+IntPoint WebChromeClient::screenToWindow(const IntPoint& point) const {
+  return m_page->screenToWindow(point);
 }
 
 IntRect WebChromeClient::windowToScreen(const IntRect& rect) const {
