@@ -177,7 +177,8 @@ Position Position::parentAnchoredEquivalent() const {
       (m_anchorType == PositionIsAfterAnchor ||
        static_cast<unsigned>(m_offset) == m_anchorNode->childNodeCount()) &&
       (editingIgnoresContent(m_anchorNode.get()) ||
-       isTableElement(m_anchorNode.get()))) {
+       isTableElement(m_anchorNode.get())) &&
+      containerNode()) {
     return positionInParentAfterNode(m_anchorNode.get());
   }
 
