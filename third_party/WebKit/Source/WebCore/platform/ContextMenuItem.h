@@ -43,6 +43,7 @@ class NSMenuItem;
 typedef struct tagMENUITEMINFOW MENUITEMINFO;
 #elif PLATFORM(GTK)
 typedef struct _GtkMenuItem GtkMenuItem;
+typedef struct _GtkAction GtkAction;
 #elif PLATFORM(QT)
 #include <QAction>
 #elif PLATFORM(WX)
@@ -255,6 +256,10 @@ class ContextMenuItem {
   bool enabled() const;
 
   void setSubMenu(ContextMenu*);
+
+#if PLATFORM(GTK)
+  GtkAction* gtkAction() const;
+#endif
 
 #if USE(CROSS_PLATFORM_CONTEXT_MENUS)
 #if PLATFORM(WIN)

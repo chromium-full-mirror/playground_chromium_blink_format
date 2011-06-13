@@ -33,7 +33,7 @@
 #include "NativeWebMouseEvent.h"
 #include "NotImplemented.h"
 #include "WebContext.h"
-#include "WebContextMenuProxy.h"
+#include "WebContextMenuProxyGtk.h"
 #include "WebEventFactory.h"
 #include "WebKitWebViewBasePrivate.h"
 #include "WebPageProxy.h"
@@ -191,9 +191,8 @@ PassRefPtr<WebPopupMenuProxy> PageClientImpl::createPopupMenuProxy(
 }
 
 PassRefPtr<WebContextMenuProxy> PageClientImpl::createContextMenuProxy(
-    WebPageProxy*) {
-  notImplemented();
-  return 0;
+    WebPageProxy* page) {
+  return WebContextMenuProxyGtk::create(m_viewWidget, page);
 }
 
 void PageClientImpl::setFindIndicator(PassRefPtr<FindIndicator>, bool fadeOut) {
