@@ -56,7 +56,7 @@ class MediaDocumentParser : public RawDataDocumentParser {
   MediaDocumentParser(Document* document)
       : RawDataDocumentParser(document), m_mediaElement(0) {}
 
-  virtual void appendBytes(DocumentWriter*, const char*, int);
+  virtual void appendBytes(DocumentWriter*, const char*, size_t);
 
   void createDocumentStructure();
 
@@ -103,7 +103,7 @@ void MediaDocumentParser::createDocumentStructure() {
       ->setShouldBufferData(false);
 }
 
-void MediaDocumentParser::appendBytes(DocumentWriter*, const char*, int) {
+void MediaDocumentParser::appendBytes(DocumentWriter*, const char*, size_t) {
   if (m_mediaElement)
     return;
 
