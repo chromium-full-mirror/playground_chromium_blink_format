@@ -332,6 +332,7 @@ class LayoutTestController : public QObject {
   void observeStorageTrackerNotifications(unsigned number);
   void syncLocalStorage();
   QString layerTreeAsText();
+  void setTextDirection(const QString& directionName);
 
  private slots:
   void processWork();
