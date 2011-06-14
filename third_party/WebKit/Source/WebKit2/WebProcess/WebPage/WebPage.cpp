@@ -879,6 +879,9 @@ PassRefPtr<WebImage> WebPage::snapshotInViewCoordinates(const IntRect& rect,
                               PaintBehaviorFlattenCompositingLayers);
 
   RefPtr<WebImage> snapshot = WebImage::create(rect.size(), options);
+  if (!snapshot->bitmap())
+    return 0;
+
   OwnPtr<WebCore::GraphicsContext> graphicsContext =
       snapshot->bitmap()->createGraphicsContext();
 
@@ -913,6 +916,9 @@ PassRefPtr<WebImage> WebPage::scaledSnapshotInDocumentCoordinates(
                    ceil(rect.height() * scaleFactor));
 
   RefPtr<WebImage> snapshot = WebImage::create(size, options);
+  if (!snapshot->bitmap())
+    return 0;
+
   OwnPtr<WebCore::GraphicsContext> graphicsContext =
       snapshot->bitmap()->createGraphicsContext();
   graphicsContext->save();
@@ -940,9 +946,13 @@ void WebPage::createSnapshotOfVisibleContent(
   FrameView* frameView = m_mainFrame->coreFrame()->view();
   if (!frameView)
     return;
+
   IntRect contentRect = frameView->visibleContentRect(false);
   RefPtr<WebImage> snapshotImage = scaledSnapshotInDocumentCoordinates(
       contentRect, 1, ImageOptionsShareable);
+  if (!snapshotImage->bitmap())
+    return;
+
   snapshotImage->bitmap()->createHandle(snapshotHandle);
 }
 
