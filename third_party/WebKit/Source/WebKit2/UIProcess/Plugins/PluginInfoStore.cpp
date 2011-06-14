@@ -85,7 +85,7 @@ void PluginInfoStore::loadPluginsIfNecessary() {
   // Then load plug-ins that are not in the standard plug-ins directories.
   addFromVector(uniquePluginPaths, individualPluginPaths());
 
-  Vector<Plugin> plugins;
+  Vector<PluginModuleInfo> plugins;
 
   PathHashSet::const_iterator end = uniquePluginPaths.end();
   for (PathHashSet::const_iterator it = uniquePluginPaths.begin(); it != end;
@@ -96,9 +96,9 @@ void PluginInfoStore::loadPluginsIfNecessary() {
   m_pluginListIsUpToDate = true;
 }
 
-void PluginInfoStore::loadPlugin(Vector<Plugin>& plugins,
+void PluginInfoStore::loadPlugin(Vector<PluginModuleInfo>& plugins,
                                  const String& pluginPath) {
-  Plugin plugin;
+  PluginModuleInfo plugin;
 
   if (!getPluginInfo(pluginPath, plugin))
     return;
@@ -122,7 +122,7 @@ PluginModuleInfo PluginInfoStore::findPluginForMIMEType(
   ASSERT(!mimeType.isNull());
 
   for (size_t i = 0; i < m_plugins.size(); ++i) {
-    const Plugin& plugin = m_plugins[i];
+    const PluginModuleInfo& plugin = m_plugins[i];
 
     for (size_t j = 0; j < plugin.info.mimes.size(); ++j) {
       const MimeClassInfo& mimeClassInfo = plugin.info.mimes[j];
@@ -131,7 +131,7 @@ PluginModuleInfo PluginInfoStore::findPluginForMIMEType(
     }
   }
 
-  return Plugin();
+  return PluginModuleInfo();
 }
 
 PluginModuleInfo PluginInfoStore::findPluginForExtension(
@@ -140,7 +140,7 @@ PluginModuleInfo PluginInfoStore::findPluginForExtension(
   ASSERT(!extension.isNull());
 
   for (size_t i = 0; i < m_plugins.size(); ++i) {
-    const Plugin& plugin = m_plugins[i];
+    const PluginModuleInfo& plugin = m_plugins[i];
 
     for (size_t j = 0; j < plugin.info.mimes.size(); ++j) {
       const MimeClassInfo& mimeClassInfo = plugin.info.mimes[j];
@@ -156,7 +156,7 @@ PluginModuleInfo PluginInfoStore::findPluginForExtension(
     }
   }
 
-  return Plugin();
+  return PluginModuleInfo();
 }
 
 static inline String pathExtension(const KURL& url) {
@@ -177,13 +177,13 @@ String PluginInfoStore::getMIMETypeForExtension(const String& extension) {
 }
 #endif
 
-PluginInfoStore::Plugin PluginInfoStore::findPlugin(String& mimeType,
-                                                    const KURL& url) {
+PluginModuleInfo PluginInfoStore::findPlugin(String& mimeType,
+                                             const KURL& url) {
   loadPluginsIfNecessary();
 
   // First, check if we can get the plug-in based on its MIME type.
   if (!mimeType.isNull()) {
-    Plugin plugin = findPluginForMIMEType(mimeType);
+    PluginModuleInfo plugin = findPluginForMIMEType(mimeType);
     if (!plugin.path.isNull())
       return plugin;
   }
@@ -191,7 +191,7 @@ PluginInfoStore::Plugin PluginInfoStore::findPlugin(String& mimeType,
   // Next, check if any plug-ins claim to support the URL extension.
   String extension = pathExtension(url).lower();
   if (!extension.isNull() && mimeType.isEmpty()) {
-    Plugin plugin = findPluginForExtension(extension, mimeType);
+    PluginModuleInfo plugin = findPluginForExtension(extension, mimeType);
     if (!plugin.path.isNull())
       return plugin;
 
@@ -199,7 +199,7 @@ PluginInfoStore::Plugin PluginInfoStore::findPlugin(String& mimeType,
     // specific manner and use that.
     String extensionMimeType = getMIMETypeForExtension(extension);
     if (!extensionMimeType.isNull()) {
-      Plugin plugin = findPluginForMIMEType(extensionMimeType);
+      PluginModuleInfo plugin = findPluginForMIMEType(extensionMimeType);
       if (!plugin.path.isNull()) {
         mimeType = extensionMimeType;
         return plugin;
@@ -207,10 +207,10 @@ PluginInfoStore::Plugin PluginInfoStore::findPlugin(String& mimeType,
     }
   }
 
-  return Plugin();
+  return PluginModuleInfo();
 }
 
-PluginInfoStore::Plugin PluginInfoStore::infoForPluginWithPath(
+PluginModuleInfo PluginInfoStore::infoForPluginWithPath(
     const String& pluginPath) const {
   for (size_t i = 0; i < m_plugins.size(); ++i) {
     if (m_plugins[i].path == pluginPath)
@@ -218,7 +218,7 @@ PluginInfoStore::Plugin PluginInfoStore::infoForPluginWithPath(
   }
 
   ASSERT_NOT_REACHED();
-  return Plugin();
+  return PluginModuleInfo();
 }
 
 }  // namespace WebKit

@@ -52,7 +52,7 @@ PassOwnPtr<PluginProcessProxy> PluginProcessProxy::create(
 
 PluginProcessProxy::PluginProcessProxy(
     PluginProcessManager* PluginProcessManager,
-    const PluginInfoStore::Plugin& pluginInfo)
+    const PluginModuleInfo& pluginInfo)
     : m_pluginProcessManager(PluginProcessManager),
       m_pluginInfo(pluginInfo),
       m_numPendingConnectionRequests(0)

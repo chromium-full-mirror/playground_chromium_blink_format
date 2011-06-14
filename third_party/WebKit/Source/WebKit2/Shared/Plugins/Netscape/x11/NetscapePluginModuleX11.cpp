@@ -65,7 +65,7 @@ void NetscapePluginModule::applyX11QuirksBeforeLoad() {
 }
 
 bool NetscapePluginModule::getPluginInfo(const String& pluginPath,
-                                         PluginInfoStore::Plugin& plugin) {
+                                         PluginModuleInfo& plugin) {
   // We are loading the plugin here since it does not seem to be a standardized
   // way to
   // get the needed informations from a UNIX plugin without loading it.
