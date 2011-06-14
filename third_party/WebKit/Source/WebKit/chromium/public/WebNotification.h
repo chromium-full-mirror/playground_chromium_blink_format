@@ -44,6 +44,10 @@ class PassRefPtr;
 }
 #endif
 
+namespace WTF {
+class AtomicString;
+}
+
 namespace WebKit {
 
 class WebNotificationPrivate;
@@ -112,6 +116,7 @@ class WebNotification {
 
  private:
   void assign(WebNotificationPrivate*);
+  void dispatchEvent(const WTF::AtomicString& type);
   WebNotificationPrivate* m_private;
 };
 
