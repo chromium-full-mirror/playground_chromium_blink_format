@@ -1456,9 +1456,7 @@ void WebPage::runJavaScriptInMainFrame(const String& script,
                        ->globalExec(),
                    resultValue),
              0)))
-      dataReference =
-          CoreIPC::DataReference(serializedResultValue->data().data(),
-                                 serializedResultValue->data().size());
+      dataReference = serializedResultValue->data();
   }
 
   send(Messages::WebPageProxy::ScriptValueCallback(dataReference, callbackID));
