@@ -321,7 +321,8 @@ class BytecodeGenerator {
 
   RegisterID* emitNewObject(RegisterID* dst);
   RegisterID* emitNewArray(RegisterID* dst,
-                           ElementNode*);  // stops at first elision
+                           ElementNode*,
+                           unsigned length);  // stops at first elision
 
   RegisterID* emitNewFunction(RegisterID* dst, FunctionBodyNode* body);
   RegisterID* emitLazyNewFunction(RegisterID* dst, FunctionBodyNode* body);
@@ -609,6 +610,8 @@ class BytecodeGenerator {
   unsigned addConstant(const Identifier&);
   RegisterID* addConstantValue(JSValue);
   unsigned addRegExp(RegExp*);
+
+  unsigned addImmediateBuffer(unsigned length);
 
   FunctionExecutable* makeFunction(ExecState* exec, FunctionBodyNode* body) {
     return FunctionExecutable::create(exec, body->ident(), body->source(),
