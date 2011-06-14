@@ -400,6 +400,8 @@ class CSSStyleSelector {
 
   void mapNinePieceImage(CSSPropertyID, CSSValue*, NinePieceImage&);
 
+  bool canShareStyleWithControl(StyledElement*) const;
+
   void applyProperty(int id, CSSValue*);
   void applyPageSizeProperty(CSSValue*);
   bool pageSizeFromName(CSSPrimitiveValue*,
