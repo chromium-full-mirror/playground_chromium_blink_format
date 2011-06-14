@@ -369,10 +369,10 @@ static Vector<FloatRect> divideIntoTiles(const FloatRect& rect) {
 }
 
 static void collectCompositingInfoForThisLayer(
-    GraphicsLayer* layer,
+    GraphicsLayer* graphicsLayer,
     WebLayerTreeInfo& outInfo,
     Vector<WebGraphicsLayer*>& outLayers) {
-  WebGraphicsLayer* layer = toWebGraphicsLayer(layer);
+  WebGraphicsLayer* layer = toWebGraphicsLayer(graphicsLayer);
   if (!layer)
     return;
   if (!layer->isModified())
