@@ -48,10 +48,6 @@ void webkitWebViewBaseCreateWebPage(WebKitWebViewBase*,
 
 void webkitWebViewBaseSetTooltipText(WebKitWebViewBase*, const char*);
 
-void webkitWebViewBaseShowContextMenu(WebKitWebViewBase*,
-                                      GtkMenu*,
-                                      const WebCore::IntPoint&);
-
 G_END_DECLS
 
 #endif  // WebKitWebViewBasePrivate_h
