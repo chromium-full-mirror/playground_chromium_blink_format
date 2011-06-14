@@ -95,44 +95,44 @@ class WorkerFileSystemCallbacksBridge
                                       bool create,
                                       const String& mode);
   void postMoveToMainThread(WebFileSystem*,
-                            const String& srcPath,
-                            const String& destPath,
+                            const WebCore::KURL& srcPath,
+                            const WebCore::KURL& destPath,
                             const String& mode);
   void postCopyToMainThread(WebFileSystem*,
-                            const String& srcPath,
-                            const String& destPath,
+                            const WebCore::KURL& srcPath,
+                            const WebCore::KURL& destPath,
                             const String& mode);
   void postRemoveToMainThread(WebFileSystem*,
-                              const String& path,
+                              const WebCore::KURL& path,
                               const String& mode);
   void postRemoveRecursivelyToMainThread(WebFileSystem*,
-                                         const String& path,
+                                         const WebCore::KURL& path,
                                          const String& mode);
   void postReadMetadataToMainThread(WebFileSystem*,
-                                    const String& path,
+                                    const WebCore::KURL& path,
                                     const String& mode);
   void postCreateFileToMainThread(WebFileSystem*,
-                                  const String& path,
+                                  const WebCore::KURL& path,
                                   bool exclusive,
                                   const String& mode);
   void postCreateDirectoryToMainThread(WebFileSystem*,
-                                       const String& path,
+                                       const WebCore::KURL& path,
                                        bool exclusive,
                                        const String& mode);
   void postFileExistsToMainThread(WebFileSystem*,
-                                  const String& path,
+                                  const WebCore::KURL& path,
                                   const String& mode);
   void postDirectoryExistsToMainThread(WebFileSystem*,
-                                       const String& path,
+                                       const WebCore::KURL& path,
                                        const String& mode);
   void postReadDirectoryToMainThread(WebFileSystem*,
-                                     const String& path,
+                                     const WebCore::KURL& path,
                                      const String& mode);
 
   // Callback methods that are called on the main thread.
   void didFailOnMainThread(WebFileError, const String& mode);
   void didOpenFileSystemOnMainThread(const String& name,
-                                     const String& rootPath,
+                                     const WebCore::KURL& rootURL,
                                      const String& mode);
   void didSucceedOnMainThread(const String& mode);
   void didReadMetadataOnMainThread(const WebFileInfo&, const String& mode);
@@ -155,56 +155,56 @@ class WorkerFileSystemCallbacksBridge
                                          const String& mode);
   static void moveOnMainThread(WebCore::ScriptExecutionContext*,
                                WebFileSystem*,
-                               const String& srcPath,
-                               const String& destPath,
+                               const WebCore::KURL& srcPath,
+                               const WebCore::KURL& destPath,
                                WorkerFileSystemCallbacksBridge*,
                                const String& mode);
   static void copyOnMainThread(WebCore::ScriptExecutionContext*,
                                WebFileSystem*,
-                               const String& srcPath,
-                               const String& destPath,
+                               const WebCore::KURL& srcPath,
+                               const WebCore::KURL& destPath,
                                WorkerFileSystemCallbacksBridge*,
                                const String& mode);
   static void removeOnMainThread(WebCore::ScriptExecutionContext*,
                                  WebFileSystem*,
-                                 const String& path,
+                                 const WebCore::KURL& path,
                                  WorkerFileSystemCallbacksBridge*,
                                  const String& mode);
   static void removeRecursivelyOnMainThread(WebCore::ScriptExecutionContext*,
                                             WebFileSystem*,
-                                            const String& path,
+                                            const WebCore::KURL& path,
                                             WorkerFileSystemCallbacksBridge*,
                                             const String& mode);
   static void readMetadataOnMainThread(WebCore::ScriptExecutionContext*,
                                        WebFileSystem*,
-                                       const String& path,
+                                       const WebCore::KURL& path,
                                        WorkerFileSystemCallbacksBridge*,
                                        const String& mode);
   static void createFileOnMainThread(WebCore::ScriptExecutionContext*,
                                      WebFileSystem*,
-                                     const String& path,
+                                     const WebCore::KURL& path,
                                      bool exclusive,
                                      WorkerFileSystemCallbacksBridge*,
                                      const String& mode);
   static void createDirectoryOnMainThread(WebCore::ScriptExecutionContext*,
                                           WebFileSystem*,
-                                          const String& path,
+                                          const WebCore::KURL& path,
                                           bool exclusive,
                                           WorkerFileSystemCallbacksBridge*,
                                           const String& mode);
   static void fileExistsOnMainThread(WebCore::ScriptExecutionContext*,
                                      WebFileSystem*,
-                                     const String& path,
+                                     const WebCore::KURL& path,
                                      WorkerFileSystemCallbacksBridge*,
                                      const String& mode);
   static void directoryExistsOnMainThread(WebCore::ScriptExecutionContext*,
                                           WebFileSystem*,
-                                          const String& path,
+                                          const WebCore::KURL& path,
                                           WorkerFileSystemCallbacksBridge*,
                                           const String& mode);
   static void readDirectoryOnMainThread(WebCore::ScriptExecutionContext*,
                                         WebFileSystem*,
-                                        const String& path,
+                                        const WebCore::KURL& path,
                                         WorkerFileSystemCallbacksBridge*,
                                         const String& mode);
 
@@ -217,7 +217,7 @@ class WorkerFileSystemCallbacksBridge
   static void didOpenFileSystemOnWorkerThread(WebCore::ScriptExecutionContext*,
                                               WorkerFileSystemCallbacksBridge*,
                                               const String& name,
-                                              const String& rootPath);
+                                              const WebCore::KURL& rootPath);
   static void didSucceedOnWorkerThread(WebCore::ScriptExecutionContext*,
                                        WorkerFileSystemCallbacksBridge*);
   static void didReadMetadataOnWorkerThread(WebCore::ScriptExecutionContext*,

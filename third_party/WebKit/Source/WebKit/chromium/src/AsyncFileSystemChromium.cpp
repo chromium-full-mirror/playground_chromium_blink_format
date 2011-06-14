@@ -50,9 +50,10 @@ bool AsyncFileSystem::isAvailable() {
 }
 
 AsyncFileSystemChromium::AsyncFileSystemChromium(AsyncFileSystem::Type type,
-                                                 const String& rootPath)
-    : AsyncFileSystem(type, rootPath),
-      m_webFileSystem(WebKit::webKitClient()->fileSystem()) {
+                                                 const KURL& rootURL)
+    : AsyncFileSystem(type),
+      m_webFileSystem(WebKit::webKitClient()->fileSystem()),
+      m_filesystemRootURL(rootURL) {
   ASSERT(m_webFileSystem);
 }
 
@@ -62,7 +63,8 @@ void AsyncFileSystemChromium::move(
     const String& sourcePath,
     const String& destinationPath,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
-  m_webFileSystem->move(sourcePath, destinationPath,
+  m_webFileSystem->move(virtualPathToFileSystemURL(sourcePath),
+                        virtualPathToFileSystemURL(destinationPath),
                         new WebKit::WebFileSystemCallbacksImpl(callbacks));
 }
 
@@ -70,14 +72,15 @@ void AsyncFileSystemChromium::copy(
     const String& sourcePath,
     const String& destinationPath,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
-  m_webFileSystem->copy(sourcePath, destinationPath,
+  m_webFileSystem->copy(virtualPathToFileSystemURL(sourcePath),
+                        virtualPathToFileSystemURL(destinationPath),
                         new WebKit::WebFileSystemCallbacksImpl(callbacks));
 }
 
 void AsyncFileSystemChromium::remove(
     const String& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
-  m_webFileSystem->remove(path,
+  m_webFileSystem->remove(virtualPathToFileSystemURL(path),
                           new WebKit::WebFileSystemCallbacksImpl(callbacks));
 }
 
@@ -85,14 +88,16 @@ void AsyncFileSystemChromium::removeRecursively(
     const String& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   m_webFileSystem->removeRecursively(
-      path, new WebKit::WebFileSystemCallbacksImpl(callbacks));
+      virtualPathToFileSystemURL(path),
+      new WebKit::WebFileSystemCallbacksImpl(callbacks));
 }
 
 void AsyncFileSystemChromium::readMetadata(
     const String& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   m_webFileSystem->readMetadata(
-      path, new WebKit::WebFileSystemCallbacksImpl(callbacks));
+      virtualPathToFileSystemURL(path),
+      new WebKit::WebFileSystemCallbacksImpl(callbacks));
 }
 
 void AsyncFileSystemChromium::createFile(
@@ -100,7 +105,8 @@ void AsyncFileSystemChromium::createFile(
     bool exclusive,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   m_webFileSystem->createFile(
-      path, exclusive, new WebKit::WebFileSystemCallbacksImpl(callbacks));
+      virtualPathToFileSystemURL(path), exclusive,
+      new WebKit::WebFileSystemCallbacksImpl(callbacks));
 }
 
 void AsyncFileSystemChromium::createDirectory(
@@ -108,35 +114,39 @@ void AsyncFileSystemChromium::createDirectory(
     bool exclusive,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   m_webFileSystem->createDirectory(
-      path, exclusive, new WebKit::WebFileSystemCallbacksImpl(callbacks));
+      virtualPathToFileSystemURL(path), exclusive,
+      new WebKit::WebFileSystemCallbacksImpl(callbacks));
 }
 
 void AsyncFileSystemChromium::fileExists(
     const String& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   m_webFileSystem->fileExists(
-      path, new WebKit::WebFileSystemCallbacksImpl(callbacks));
+      virtualPathToFileSystemURL(path),
+      new WebKit::WebFileSystemCallbacksImpl(callbacks));
 }
 
 void AsyncFileSystemChromium::directoryExists(
     const String& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   m_webFileSystem->directoryExists(
-      path, new WebKit::WebFileSystemCallbacksImpl(callbacks));
+      virtualPathToFileSystemURL(path),
+      new WebKit::WebFileSystemCallbacksImpl(callbacks));
 }
 
 void AsyncFileSystemChromium::readDirectory(
     const String& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
   m_webFileSystem->readDirectory(
-      path, new WebKit::WebFileSystemCallbacksImpl(callbacks));
+      virtualPathToFileSystemURL(path),
+      new WebKit::WebFileSystemCallbacksImpl(callbacks));
 }
 
 class FileWriterHelperCallbacks : public WebKit::WebFileSystemCallbacks {
  public:
   FileWriterHelperCallbacks(
       AsyncFileWriterClient* client,
-      const String& path,
+      const KURL& path,
       WebKit::WebFileSystem* webFileSystem,
       PassOwnPtr<WebCore::AsyncFileSystemCallbacks> callbacks)
       : m_client(client),
@@ -172,7 +182,7 @@ class FileWriterHelperCallbacks : public WebKit::WebFileSystemCallbacks {
     delete this;
   }
   virtual void didOpenFileSystem(const WebKit::WebString& name,
-                                 const WebKit::WebString& rootPath) {
+                                 const WebKit::WebURL& rootURL) {
     ASSERT_NOT_REACHED();
     delete this;
   }
@@ -185,7 +195,7 @@ class FileWriterHelperCallbacks : public WebKit::WebFileSystemCallbacks {
 
  private:
   AsyncFileWriterClient* m_client;
-  String m_path;
+  KURL m_path;
   WebKit::WebFileSystem* m_webFileSystem;
   OwnPtr<WebCore::AsyncFileSystemCallbacks> m_callbacks;
 };
@@ -194,9 +204,19 @@ void AsyncFileSystemChromium::createWriter(
     AsyncFileWriterClient* client,
     const String& path,
     PassOwnPtr<AsyncFileSystemCallbacks> callbacks) {
+  KURL pathAsURL = virtualPathToFileSystemURL(path);
   m_webFileSystem->readMetadata(
-      path,
-      new FileWriterHelperCallbacks(client, path, m_webFileSystem, callbacks));
+      pathAsURL, new FileWriterHelperCallbacks(client, pathAsURL,
+                                               m_webFileSystem, callbacks));
+}
+
+KURL AsyncFileSystemChromium::virtualPathToFileSystemURL(
+    const String& virtualPath) const {
+  ASSERT(!m_filesystemRootURL.isEmpty());
+  KURL url = m_filesystemRootURL;
+  // Remove the extra leading slash.
+  url.setPath(url.path() + virtualPath.substring(1));
+  return url;
 }
 
 }  // namespace WebCore

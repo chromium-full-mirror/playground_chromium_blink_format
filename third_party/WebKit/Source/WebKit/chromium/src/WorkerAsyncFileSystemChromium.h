@@ -40,6 +40,7 @@
 
 namespace WebKit {
 class WebFileSystem;
+class WebURL;
 class WebWorkerBase;
 class WorkerFileSystemCallbacksBridge;
 }
@@ -54,10 +55,10 @@ class WorkerAsyncFileSystemChromium : public AsyncFileSystem {
  public:
   static PassOwnPtr<AsyncFileSystem> create(ScriptExecutionContext* context,
                                             AsyncFileSystem::Type type,
-                                            const String& rootPath,
+                                            const WebKit::WebURL& rootURL,
                                             bool synchronous) {
-    return adoptPtr(new WorkerAsyncFileSystemChromium(context, type, rootPath,
-                                                      synchronous));
+    return adoptPtr(
+        new WorkerAsyncFileSystemChromium(context, type, rootURL, synchronous));
   }
 
   virtual ~WorkerAsyncFileSystemChromium();
@@ -95,12 +96,16 @@ class WorkerAsyncFileSystemChromium : public AsyncFileSystem {
  private:
   WorkerAsyncFileSystemChromium(ScriptExecutionContext*,
                                 AsyncFileSystem::Type,
-                                const String& rootPath,
+                                const WebKit::WebURL& rootURL,
                                 bool synchronous);
 
   PassRefPtr<WebKit::WorkerFileSystemCallbacksBridge>
       createWorkerFileSystemCallbacksBridge(
           PassOwnPtr<AsyncFileSystemCallbacks>);
+
+  // Converts a given absolute virtual path to a full origin-qualified
+  // FileSystem URL.
+  KURL virtualPathToFileSystemURL(const String& virtualPath) const;
 
   ScriptExecutionContext* m_scriptExecutionContext;
   WebKit::WebFileSystem* m_webFileSystem;
@@ -109,6 +114,7 @@ class WorkerAsyncFileSystemChromium : public AsyncFileSystem {
   RefPtr<WebKit::WorkerFileSystemCallbacksBridge> m_bridgeForCurrentOperation;
   String m_modeForCurrentOperation;
   bool m_synchronous;
+  KURL m_filesystemRootURL;
 };
 
 }  // namespace WebCore

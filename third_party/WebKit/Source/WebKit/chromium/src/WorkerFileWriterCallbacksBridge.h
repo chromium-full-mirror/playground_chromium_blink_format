@@ -33,6 +33,7 @@
 
 #if ENABLE(FILE_SYSTEM) && ENABLE(WORKERS)
 
+#include "KURL.h"
 #include "WebFileError.h"
 #include "WebFileWriterClient.h"
 #include "WorkerContext.h"
@@ -56,6 +57,7 @@ namespace WebKit {
 class WebFileSystem;
 class WebFileWriter;
 class WebFileWriterClient;
+class WebURL;
 class WebWorkerBase;
 
 // This class is used as a mechanism to bridge calls between threads.
@@ -90,7 +92,7 @@ class WorkerFileWriterCallbacksBridge
   virtual void notifyStop();
 
   static PassRefPtr<WorkerFileWriterCallbacksBridge> create(
-      const String& path,
+      const WebCore::KURL& path,
       WebCore::WorkerLoaderProxy* proxy,
       WebCore::ScriptExecutionContext* workerContext,
       WebCore::AsyncFileWriterClient* client) {
@@ -122,12 +124,12 @@ class WorkerFileWriterCallbacksBridge
   bool waitForOperationToComplete();
 
  private:
-  WorkerFileWriterCallbacksBridge(const String& path,
+  WorkerFileWriterCallbacksBridge(const WebCore::KURL& path,
                                   WebCore::WorkerLoaderProxy*,
                                   WebCore::ScriptExecutionContext*,
                                   WebCore::AsyncFileWriterClient*);
 
-  void postInitToMainThread(const String& path);
+  void postInitToMainThread(const WebCore::KURL& path);
 
   // Methods that are to be called on the main thread.
   static void writeOnMainThread(WebCore::ScriptExecutionContext*,
@@ -141,7 +143,7 @@ class WorkerFileWriterCallbacksBridge
                                 PassRefPtr<WorkerFileWriterCallbacksBridge>);
   static void initOnMainThread(WebCore::ScriptExecutionContext*,
                                PassRefPtr<WorkerFileWriterCallbacksBridge>,
-                               const String& path);
+                               const WebCore::KURL& path);
   static void shutdownOnMainThread(WebCore::ScriptExecutionContext*,
                                    PassRefPtr<WorkerFileWriterCallbacksBridge>);
 

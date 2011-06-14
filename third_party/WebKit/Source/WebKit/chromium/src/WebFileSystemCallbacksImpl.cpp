@@ -87,20 +87,20 @@ void WebFileSystemCallbacksImpl::didReadDirectory(
 }
 
 void WebFileSystemCallbacksImpl::didOpenFileSystem(const WebString& name,
-                                                   const WebString& path) {
+                                                   const WebURL& rootURL) {
   // This object is intended to delete itself on exit.
   OwnPtr<WebFileSystemCallbacksImpl> callbacks = adoptPtr(this);
 
 #if ENABLE(WORKERS)
   if (m_context && m_context->isWorkerContext()) {
     m_callbacks->didOpenFileSystem(
-        name, WorkerAsyncFileSystemChromium::create(m_context, m_type, path,
+        name, WorkerAsyncFileSystemChromium::create(m_context, m_type, rootURL,
                                                     m_synchronous));
     return;
   }
 #endif
-  m_callbacks->didOpenFileSystem(name,
-                                 AsyncFileSystemChromium::create(m_type, path));
+  m_callbacks->didOpenFileSystem(
+      name, AsyncFileSystemChromium::create(m_type, rootURL));
 }
 
 void WebFileSystemCallbacksImpl::didFail(WebFileError error) {

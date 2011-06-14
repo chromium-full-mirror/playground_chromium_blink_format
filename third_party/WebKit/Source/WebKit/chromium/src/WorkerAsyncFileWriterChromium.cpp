@@ -52,7 +52,7 @@ namespace WebCore {
 
 WorkerAsyncFileWriterChromium::WorkerAsyncFileWriterChromium(
     WebFileSystem* webFileSystem,
-    const String& path,
+    const WebURL& path,
     WorkerContext* workerContext,
     AsyncFileWriterClient* client,
     WriterType type)

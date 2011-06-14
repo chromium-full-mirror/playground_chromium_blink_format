@@ -32,7 +32,7 @@
 #define WebFileSystem_h
 
 #include "WebCommon.h"
-#include "WebString.h"
+#include "WebURL.h"
 
 namespace WebKit {
 
@@ -55,8 +55,8 @@ class WebFileSystem {
   // WebFileSystemCallbacks::didSucceed() must be called when the operation is
   // completed successfully.
   // WebFileSystemCallbacks::didFail() must be called otherwise.
-  virtual void move(const WebString& srcPath,
-                    const WebString& destPath,
+  virtual void move(const WebURL& srcPath,
+                    const WebURL& destPath,
                     WebFileSystemCallbacks*) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
@@ -65,8 +65,8 @@ class WebFileSystem {
   // WebFileSystemCallbacks::didSucceed() must be called when the operation is
   // completed successfully.
   // WebFileSystemCallbacks::didFail() must be called otherwise.
-  virtual void copy(const WebString& srcPath,
-                    const WebString& destPath,
+  virtual void copy(const WebURL& srcPath,
+                    const WebURL& destPath,
                     WebFileSystemCallbacks*) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
@@ -76,7 +76,7 @@ class WebFileSystem {
   // WebFileSystemCallbacks::didSucceed() must be called when the operation is
   // completed successfully.
   // WebFileSystemCallbacks::didFail() must be called otherwise.
-  virtual void remove(const WebString& path, WebFileSystemCallbacks*) {
+  virtual void remove(const WebURL& path, WebFileSystemCallbacks*) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
 
@@ -84,8 +84,7 @@ class WebFileSystem {
   // WebFileSystemCallbacks::didSucceed() must be called when the operation is
   // completed successfully.
   // WebFileSystemCallbacks::didFail() must be called otherwise.
-  virtual void removeRecursively(const WebString& path,
-                                 WebFileSystemCallbacks*) {
+  virtual void removeRecursively(const WebURL& path, WebFileSystemCallbacks*) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
 
@@ -94,7 +93,7 @@ class WebFileSystem {
   // WebFileSystemCallbacks::didReadMetadata() must be called with a valid
   // metadata when the retrieval is completed successfully.
   // WebFileSystemCallbacks::didFail() must be called otherwise.
-  virtual void readMetadata(const WebString& path, WebFileSystemCallbacks*) {
+  virtual void readMetadata(const WebURL& path, WebFileSystemCallbacks*) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
 
@@ -107,7 +106,7 @@ class WebFileSystem {
   // WebFileSystemCallbacks::didSucceed() must be called when the operation is
   // completed successfully.
   // WebFileSystemCallbacks::didFail() must be called otherwise.
-  virtual void createFile(const WebString& path,
+  virtual void createFile(const WebURL& path,
                           bool exclusive,
                           WebFileSystemCallbacks*) {
     WEBKIT_ASSERT_NOT_REACHED();
@@ -122,7 +121,7 @@ class WebFileSystem {
   // WebFileSystemCallbacks::didSucceed() must be called when
   // the operation is completed successfully.
   // WebFileSystemCallbacks::didFail() must be called otherwise.
-  virtual void createDirectory(const WebString& path,
+  virtual void createDirectory(const WebURL& path,
                                bool exclusive,
                                WebFileSystemCallbacks*) {
     WEBKIT_ASSERT_NOT_REACHED();
@@ -132,7 +131,7 @@ class WebFileSystem {
   // WebFileSystemCallbacks::didSucceed() must be called when the operation is
   // completed successfully.
   // WebFileSystemCallbacks::didFail() must be called otherwise.
-  virtual void fileExists(const WebString& path, WebFileSystemCallbacks*) {
+  virtual void fileExists(const WebURL& path, WebFileSystemCallbacks*) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
 
@@ -140,7 +139,7 @@ class WebFileSystem {
   // WebFileSystemCallbacks::didSucceed() must be called when the operation is
   // completed successfully.
   // WebFileSystemCallbacks::didFail() must be called otherwise.
-  virtual void directoryExists(const WebString& path, WebFileSystemCallbacks*) {
+  virtual void directoryExists(const WebURL& path, WebFileSystemCallbacks*) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
 
@@ -148,13 +147,13 @@ class WebFileSystem {
   // WebFileSystemCallbacks::didReadDirectory() must be called when the
   // operation is completed successfully.
   // WebFileSystemCallbacks::didFail() must be called otherwise.
-  virtual void readDirectory(const WebString& path, WebFileSystemCallbacks*) {
+  virtual void readDirectory(const WebURL& path, WebFileSystemCallbacks*) {
     WEBKIT_ASSERT_NOT_REACHED();
   }
 
   // Creates a WebFileWriter that can be used to write to the given file.
   // This is a fast, synchronous call, and should not stat the filesystem.
-  virtual WebFileWriter* createFileWriter(const WebString& path,
+  virtual WebFileWriter* createFileWriter(const WebURL& path,
                                           WebFileWriterClient*) {
     WEBKIT_ASSERT_NOT_REACHED();
     return 0;

@@ -48,6 +48,7 @@ namespace WebKit {
 struct WebFileInfo;
 struct WebFileSystemEntry;
 class WebString;
+class WebURL;
 
 class WebFileSystemCallbacksImpl : public WebFileSystemCallbacks {
  public:
@@ -62,8 +63,7 @@ class WebFileSystemCallbacksImpl : public WebFileSystemCallbacks {
   virtual void didReadMetadata(const WebFileInfo& info);
   virtual void didReadDirectory(const WebVector<WebFileSystemEntry>& entries,
                                 bool hasMore);
-  virtual void didOpenFileSystem(const WebString& name,
-                                 const WebString& rootPath);
+  virtual void didOpenFileSystem(const WebString& name, const WebURL& rootURL);
   virtual void didFail(WebFileError error);
 
  private:

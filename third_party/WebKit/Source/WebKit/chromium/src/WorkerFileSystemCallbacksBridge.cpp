@@ -34,11 +34,13 @@
 #if ENABLE(FILE_SYSTEM) && ENABLE(WORKERS)
 
 #include "CrossThreadTask.h"
+#include "KURL.h"
 #include "WebCommonWorkerClient.h"
 #include "WebFileInfo.h"
 #include "WebFileSystemCallbacks.h"
 #include "WebFileSystemEntry.h"
 #include "WebString.h"
+#include "WebURL.h"
 #include "WebWorkerBase.h"
 #include "WorkerContext.h"
 #include "WorkerScriptController.h"
@@ -101,8 +103,8 @@ class MainThreadFileSystemCallbacks : public WebFileSystemCallbacks {
 
   virtual ~MainThreadFileSystemCallbacks() {}
 
-  virtual void didOpenFileSystem(const WebString& name, const WebString& path) {
-    m_bridge->didOpenFileSystemOnMainThread(name, path, m_mode);
+  virtual void didOpenFileSystem(const WebString& name, const WebURL& rootURL) {
+    m_bridge->didOpenFileSystemOnMainThread(name, rootURL, m_mode);
     delete this;
   }
 
@@ -164,8 +166,8 @@ void WorkerFileSystemCallbacksBridge::postOpenFileSystemToMainThread(
 
 void WorkerFileSystemCallbacksBridge::postMoveToMainThread(
     WebFileSystem* fileSystem,
-    const String& sourcePath,
-    const String& destinationPath,
+    const KURL& sourcePath,
+    const KURL& destinationPath,
     const String& mode) {
   dispatchTaskToMainThread(createCallbackTask(
       &moveOnMainThread, AllowCrossThreadAccess(fileSystem), sourcePath,
@@ -174,8 +176,8 @@ void WorkerFileSystemCallbacksBridge::postMoveToMainThread(
 
 void WorkerFileSystemCallbacksBridge::postCopyToMainThread(
     WebFileSystem* fileSystem,
-    const String& sourcePath,
-    const String& destinationPath,
+    const KURL& sourcePath,
+    const KURL& destinationPath,
     const String& mode) {
   dispatchTaskToMainThread(createCallbackTask(
       &copyOnMainThread, AllowCrossThreadAccess(fileSystem), sourcePath,
@@ -184,7 +186,7 @@ void WorkerFileSystemCallbacksBridge::postCopyToMainThread(
 
 void WorkerFileSystemCallbacksBridge::postRemoveToMainThread(
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     const String& mode) {
   ASSERT(fileSystem);
   dispatchTaskToMainThread(createCallbackTask(
@@ -194,7 +196,7 @@ void WorkerFileSystemCallbacksBridge::postRemoveToMainThread(
 
 void WorkerFileSystemCallbacksBridge::postRemoveRecursivelyToMainThread(
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     const String& mode) {
   ASSERT(fileSystem);
   dispatchTaskToMainThread(createCallbackTask(
@@ -204,7 +206,7 @@ void WorkerFileSystemCallbacksBridge::postRemoveRecursivelyToMainThread(
 
 void WorkerFileSystemCallbacksBridge::postReadMetadataToMainThread(
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     const String& mode) {
   ASSERT(fileSystem);
   dispatchTaskToMainThread(createCallbackTask(
@@ -214,7 +216,7 @@ void WorkerFileSystemCallbacksBridge::postReadMetadataToMainThread(
 
 void WorkerFileSystemCallbacksBridge::postCreateFileToMainThread(
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     bool exclusive,
     const String& mode) {
   dispatchTaskToMainThread(createCallbackTask(
@@ -224,7 +226,7 @@ void WorkerFileSystemCallbacksBridge::postCreateFileToMainThread(
 
 void WorkerFileSystemCallbacksBridge::postCreateDirectoryToMainThread(
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     bool exclusive,
     const String& mode) {
   ASSERT(fileSystem);
@@ -235,7 +237,7 @@ void WorkerFileSystemCallbacksBridge::postCreateDirectoryToMainThread(
 
 void WorkerFileSystemCallbacksBridge::postFileExistsToMainThread(
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     const String& mode) {
   ASSERT(fileSystem);
   dispatchTaskToMainThread(createCallbackTask(
@@ -245,7 +247,7 @@ void WorkerFileSystemCallbacksBridge::postFileExistsToMainThread(
 
 void WorkerFileSystemCallbacksBridge::postDirectoryExistsToMainThread(
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     const String& mode) {
   ASSERT(fileSystem);
   dispatchTaskToMainThread(createCallbackTask(
@@ -255,7 +257,7 @@ void WorkerFileSystemCallbacksBridge::postDirectoryExistsToMainThread(
 
 void WorkerFileSystemCallbacksBridge::postReadDirectoryToMainThread(
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     const String& mode) {
   ASSERT(fileSystem);
   dispatchTaskToMainThread(createCallbackTask(
@@ -283,8 +285,8 @@ void WorkerFileSystemCallbacksBridge::openFileSystemOnMainThread(
 void WorkerFileSystemCallbacksBridge::moveOnMainThread(
     WebCore::ScriptExecutionContext*,
     WebFileSystem* fileSystem,
-    const String& sourcePath,
-    const String& destinationPath,
+    const KURL& sourcePath,
+    const KURL& destinationPath,
     WorkerFileSystemCallbacksBridge* bridge,
     const String& mode) {
   fileSystem->move(
@@ -295,8 +297,8 @@ void WorkerFileSystemCallbacksBridge::moveOnMainThread(
 void WorkerFileSystemCallbacksBridge::copyOnMainThread(
     WebCore::ScriptExecutionContext*,
     WebFileSystem* fileSystem,
-    const String& sourcePath,
-    const String& destinationPath,
+    const KURL& sourcePath,
+    const KURL& destinationPath,
     WorkerFileSystemCallbacksBridge* bridge,
     const String& mode) {
   fileSystem->copy(
@@ -307,7 +309,7 @@ void WorkerFileSystemCallbacksBridge::copyOnMainThread(
 void WorkerFileSystemCallbacksBridge::removeOnMainThread(
     WebCore::ScriptExecutionContext*,
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     WorkerFileSystemCallbacksBridge* bridge,
     const String& mode) {
   fileSystem->remove(
@@ -317,7 +319,7 @@ void WorkerFileSystemCallbacksBridge::removeOnMainThread(
 void WorkerFileSystemCallbacksBridge::removeRecursivelyOnMainThread(
     WebCore::ScriptExecutionContext*,
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     WorkerFileSystemCallbacksBridge* bridge,
     const String& mode) {
   fileSystem->removeRecursively(
@@ -327,7 +329,7 @@ void WorkerFileSystemCallbacksBridge::removeRecursivelyOnMainThread(
 void WorkerFileSystemCallbacksBridge::readMetadataOnMainThread(
     WebCore::ScriptExecutionContext*,
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     WorkerFileSystemCallbacksBridge* bridge,
     const String& mode) {
   fileSystem->readMetadata(
@@ -337,7 +339,7 @@ void WorkerFileSystemCallbacksBridge::readMetadataOnMainThread(
 void WorkerFileSystemCallbacksBridge::createFileOnMainThread(
     WebCore::ScriptExecutionContext*,
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     bool exclusive,
     WorkerFileSystemCallbacksBridge* bridge,
     const String& mode) {
@@ -349,7 +351,7 @@ void WorkerFileSystemCallbacksBridge::createFileOnMainThread(
 void WorkerFileSystemCallbacksBridge::createDirectoryOnMainThread(
     WebCore::ScriptExecutionContext*,
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     bool exclusive,
     WorkerFileSystemCallbacksBridge* bridge,
     const String& mode) {
@@ -361,7 +363,7 @@ void WorkerFileSystemCallbacksBridge::createDirectoryOnMainThread(
 void WorkerFileSystemCallbacksBridge::fileExistsOnMainThread(
     WebCore::ScriptExecutionContext*,
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     WorkerFileSystemCallbacksBridge* bridge,
     const String& mode) {
   fileSystem->fileExists(
@@ -371,7 +373,7 @@ void WorkerFileSystemCallbacksBridge::fileExistsOnMainThread(
 void WorkerFileSystemCallbacksBridge::directoryExistsOnMainThread(
     WebCore::ScriptExecutionContext*,
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     WorkerFileSystemCallbacksBridge* bridge,
     const String& mode) {
   fileSystem->directoryExists(
@@ -381,7 +383,7 @@ void WorkerFileSystemCallbacksBridge::directoryExistsOnMainThread(
 void WorkerFileSystemCallbacksBridge::readDirectoryOnMainThread(
     WebCore::ScriptExecutionContext*,
     WebFileSystem* fileSystem,
-    const String& path,
+    const KURL& path,
     WorkerFileSystemCallbacksBridge* bridge,
     const String& mode) {
   fileSystem->readDirectory(
@@ -397,11 +399,11 @@ void WorkerFileSystemCallbacksBridge::didFailOnMainThread(WebFileError error,
 
 void WorkerFileSystemCallbacksBridge::didOpenFileSystemOnMainThread(
     const String& name,
-    const String& rootPath,
+    const KURL& rootURL,
     const String& mode) {
   mayPostTaskToWorker(
       createCallbackTask(&didOpenFileSystemOnWorkerThread,
-                         AllowCrossThreadAccess(this), name, rootPath),
+                         AllowCrossThreadAccess(this), name, rootURL),
       mode);
 }
 
@@ -457,8 +459,8 @@ void WorkerFileSystemCallbacksBridge::didOpenFileSystemOnWorkerThread(
     ScriptExecutionContext*,
     WorkerFileSystemCallbacksBridge* bridge,
     const String& name,
-    const String& rootPath) {
-  bridge->m_callbacksOnWorkerThread->didOpenFileSystem(name, rootPath);
+    const KURL& rootURL) {
+  bridge->m_callbacksOnWorkerThread->didOpenFileSystem(name, rootURL);
 }
 
 void WorkerFileSystemCallbacksBridge::didSucceedOnWorkerThread(

@@ -109,7 +109,7 @@ void WorkerFileWriterCallbacksBridge::abortOnMainThread(
 void WorkerFileWriterCallbacksBridge::initOnMainThread(
     ScriptExecutionContext*,
     PassRefPtr<WorkerFileWriterCallbacksBridge> bridge,
-    const String& path) {
+    const KURL& path) {
   ASSERT(!bridge->m_writer);
   bridge->m_writer = adoptPtr(
       webKitClient()->fileSystem()->createFileWriter(path, bridge.get()));
@@ -140,7 +140,7 @@ void WorkerFileWriterCallbacksBridge::didTruncate() {
 static const char fileWriterOperationsMode[] = "fileWriterOperationsMode";
 
 WorkerFileWriterCallbacksBridge::WorkerFileWriterCallbacksBridge(
-    const String& path,
+    const KURL& path,
     WorkerLoaderProxy* proxy,
     ScriptExecutionContext* scriptExecutionContext,
     AsyncFileWriterClient* client)
@@ -161,7 +161,7 @@ WorkerFileWriterCallbacksBridge::WorkerFileWriterCallbacksBridge(
   postInitToMainThread(path);
 }
 
-void WorkerFileWriterCallbacksBridge::postInitToMainThread(const String& path) {
+void WorkerFileWriterCallbacksBridge::postInitToMainThread(const KURL& path) {
   dispatchTaskToMainThread(createCallbackTask(
       &initOnMainThread, AllowCrossThreadAccess(this), path));
 }

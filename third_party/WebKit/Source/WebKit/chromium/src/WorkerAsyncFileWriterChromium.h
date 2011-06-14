@@ -39,6 +39,7 @@
 namespace WebKit {
 class WebFileSystem;
 class WebFileWriter;
+class WebURL;
 class WorkerFileWriterCallbacksBridge;
 }
 
@@ -63,7 +64,7 @@ class WorkerAsyncFileWriterChromium : public AsyncFileWriter {
 
   static PassOwnPtr<WorkerAsyncFileWriterChromium> create(
       WebKit::WebFileSystem* webFileSystem,
-      const String& path,
+      const WebKit::WebURL& path,
       WorkerContext* workerContext,
       AsyncFileWriterClient* client,
       WriterType type) {
@@ -81,7 +82,7 @@ class WorkerAsyncFileWriterChromium : public AsyncFileWriter {
 
  private:
   WorkerAsyncFileWriterChromium(WebKit::WebFileSystem*,
-                                const String& path,
+                                const WebKit::WebURL& path,
                                 WorkerContext*,
                                 AsyncFileWriterClient*,
                                 WriterType);
