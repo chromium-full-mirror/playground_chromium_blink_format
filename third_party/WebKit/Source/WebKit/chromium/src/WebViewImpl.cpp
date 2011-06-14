@@ -2429,6 +2429,8 @@ void WebViewImpl::setIsAcceleratedCompositingActive(bool active) {
 
     m_client->didActivateAcceleratedCompositing(true);
   } else {
+    TRACE_EVENT("WebViewImpl::setIsAcceleratedCompositingActive(true)", this,
+                0);
     RefPtr<GraphicsContext3D> context =
         m_temporaryOnscreenGraphicsContext3D.release();
     if (!context) {
