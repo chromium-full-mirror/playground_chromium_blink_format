@@ -277,7 +277,7 @@ class LayoutTestController : public QObject {
   void abortModal() {}
   bool hasSpellingMarker(int from, int length);
 
-  QVariantList nodesFromRect(const QWebElement& document,
+  QVariantList nodesFromRect(const QVariantMap& document,
                              int x,
                              int y,
                              unsigned top,

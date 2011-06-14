@@ -27,6 +27,7 @@
 #include <QVariant>
 
 namespace WebCore {
+class Document;
 class Text;
 class Node;
 }
@@ -200,7 +201,7 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
   static QString markerTextForListItem(const QWebElement& listItem);
   static QVariantMap computedStyleIncludingVisitedInfo(
       const QWebElement& element);
-  static QString plainText(const QVariant& rng);
+  static QString plainText(const QVariantMap& range);
 
   static void dumpFrameLoader(bool b);
   static void dumpUserGestureInFrameLoader(bool b);
@@ -251,7 +252,7 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
 
   static void scalePageBy(QWebFrame*, float scale, const QPoint& origin);
 
-  static QVariantList nodesFromRect(const QWebElement& document,
+  static QVariantList nodesFromRect(const QVariantMap& document,
                                     int x,
                                     int y,
                                     unsigned top,
@@ -282,6 +283,10 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
   static QString layerTreeAsText(QWebFrame*);
 
   static void injectInternalsObject(QWebFrame*);
+
+ private:
+  static WebCore::Document* getCoreDocumentFromVariantMap(
+      const QVariantMap& document);
 };
 
 #endif
