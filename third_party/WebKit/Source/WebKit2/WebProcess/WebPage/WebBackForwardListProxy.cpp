@@ -88,7 +88,7 @@ static void updateBackForwardItem(uint64_t itemID, HistoryItem* item) {
   WebProcess::shared().connection()->send(
       Messages::WebProcessProxy::AddBackForwardItem(
           itemID, item->originalURLString(), item->urlString(), item->title(),
-          encoder.data()),
+          encoder.dataReference()),
       0);
 }
 
