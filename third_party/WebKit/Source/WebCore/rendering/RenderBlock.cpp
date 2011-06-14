@@ -722,7 +722,7 @@ RenderBlock* RenderBlock::columnsBlockForSpanningElement(
       !isAnonymousColumnSpanBlock()) {
     if (style()->specifiesColumns())
       columnsBlockAncestor = this;
-    else if (parent() && parent()->isRenderBlock())
+    else if (!isInline() && parent() && parent()->isRenderBlock())
       columnsBlockAncestor =
           toRenderBlock(parent())->containingColumnsBlock(false);
   }
