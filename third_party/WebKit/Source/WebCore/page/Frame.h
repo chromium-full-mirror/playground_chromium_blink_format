@@ -165,6 +165,8 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
                    const FloatSize& pageSize,
                    float maximumShrinkRatio,
                    AdjustViewSizeOrNot);
+  FloatSize resizePageRectsKeepingRatio(const FloatSize& originalSize,
+                                        const FloatSize& expectedSize);
 
   bool inViewSourceMode() const;
   void setInViewSourceMode(bool = true);

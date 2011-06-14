@@ -463,8 +463,8 @@ class DECLSPEC_UUID("{A3676398-4485-4a9d-87DC-CB5A40E6351D}") WebFrame
   const Vector<WebCore::IntRect>& computePageRects(HDC printDC);
   void setPrinting(bool printing,
                    float minPageWidth,
-                   float maxPageWidth,
                    float minPageHeight,
+                   float maximumShrinkRatio,
                    bool adjustViewSize);
   void headerAndFooterHeights(float*, float*);
   WebCore::IntRect printerMarginRect(HDC);
