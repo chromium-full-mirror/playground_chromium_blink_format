@@ -181,10 +181,11 @@ RegisterID* ArrayNode::emitBytecode(BytecodeGenerator& generator,
   }
 
   if (!firstPutElement && !m_elision)
-    return generator.emitNewArray(generator.finalDestination(dst), m_element);
+    return generator.emitNewArray(generator.finalDestination(dst), m_element,
+                                  length);
 
   RefPtr<RegisterID> array =
-      generator.emitNewArray(generator.tempDestination(dst), m_element);
+      generator.emitNewArray(generator.tempDestination(dst), m_element, length);
 
   for (ElementNode* n = firstPutElement; n; n = n->next()) {
     RegisterID* value = generator.emitNode(n->value());
