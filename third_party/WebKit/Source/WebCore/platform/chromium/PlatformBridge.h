@@ -293,6 +293,7 @@ class PlatformBridge {
 
   // SystemTime ---------------------------------------------------------
   static double currentTime();
+  static double monotonicallyIncreasingTime();
 
 // Theming ------------------------------------------------------------
 #if OS(WINDOWS)
