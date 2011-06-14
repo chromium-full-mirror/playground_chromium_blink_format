@@ -928,16 +928,16 @@ void AnimationBase::ensurePropertyMap() {
     gPropertyWrappers->append(new PropertyWrapper<float>(
         CSSPropertyWebkitTransformOriginZ, &RenderStyle::transformOriginZ,
         &RenderStyle::setTransformOriginZ));
-    gPropertyWrappers->append(new PropertyWrapper<const LengthSize&>(
+    gPropertyWrappers->append(new PropertyWrapper<LengthSize>(
         CSSPropertyBorderTopLeftRadius, &RenderStyle::borderTopLeftRadius,
         &RenderStyle::setBorderTopLeftRadius));
-    gPropertyWrappers->append(new PropertyWrapper<const LengthSize&>(
+    gPropertyWrappers->append(new PropertyWrapper<LengthSize>(
         CSSPropertyBorderTopRightRadius, &RenderStyle::borderTopRightRadius,
         &RenderStyle::setBorderTopRightRadius));
-    gPropertyWrappers->append(new PropertyWrapper<const LengthSize&>(
+    gPropertyWrappers->append(new PropertyWrapper<LengthSize>(
         CSSPropertyBorderBottomLeftRadius, &RenderStyle::borderBottomLeftRadius,
         &RenderStyle::setBorderBottomLeftRadius));
-    gPropertyWrappers->append(new PropertyWrapper<const LengthSize&>(
+    gPropertyWrappers->append(new PropertyWrapper<LengthSize>(
         CSSPropertyBorderBottomRightRadius,
         &RenderStyle::borderBottomRightRadius,
         &RenderStyle::setBorderBottomRightRadius));

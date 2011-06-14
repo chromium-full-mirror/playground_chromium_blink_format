@@ -488,16 +488,14 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
   const NinePieceImage& borderImage() const { return surround->border.image(); }
 
-  const LengthSize& borderTopLeftRadius() const {
-    return surround->border.topLeft();
-  }
-  const LengthSize& borderTopRightRadius() const {
+  LengthSize borderTopLeftRadius() const { return surround->border.topLeft(); }
+  LengthSize borderTopRightRadius() const {
     return surround->border.topRight();
   }
-  const LengthSize& borderBottomLeftRadius() const {
+  LengthSize borderBottomLeftRadius() const {
     return surround->border.bottomLeft();
   }
-  const LengthSize& borderBottomRightRadius() const {
+  LengthSize borderBottomRightRadius() const {
     return surround->border.bottomRight();
   }
   bool hasBorderRadius() const { return surround->border.hasBorderRadius(); }
@@ -1283,20 +1281,20 @@ class RenderStyle : public RefCounted<RenderStyle> {
     SET_VAR(surround, border.m_image, b)
   }
 
-  void setBorderTopLeftRadius(const LengthSize& s) {
+  void setBorderTopLeftRadius(LengthSize s) {
     SET_VAR(surround, border.m_topLeft, s)
   }
-  void setBorderTopRightRadius(const LengthSize& s) {
+  void setBorderTopRightRadius(LengthSize s) {
     SET_VAR(surround, border.m_topRight, s)
   }
-  void setBorderBottomLeftRadius(const LengthSize& s) {
+  void setBorderBottomLeftRadius(LengthSize s) {
     SET_VAR(surround, border.m_bottomLeft, s)
   }
-  void setBorderBottomRightRadius(const LengthSize& s) {
+  void setBorderBottomRightRadius(LengthSize s) {
     SET_VAR(surround, border.m_bottomRight, s)
   }
 
-  void setBorderRadius(const LengthSize& s) {
+  void setBorderRadius(LengthSize s) {
     setBorderTopLeftRadius(s);
     setBorderTopRightRadius(s);
     setBorderBottomLeftRadius(s);
