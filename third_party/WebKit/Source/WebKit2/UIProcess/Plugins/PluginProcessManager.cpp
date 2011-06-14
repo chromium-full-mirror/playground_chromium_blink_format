@@ -43,7 +43,7 @@ PluginProcessManager& PluginProcessManager::shared() {
 PluginProcessManager::PluginProcessManager() {}
 
 void PluginProcessManager::getPluginProcessConnection(
-    PluginInfoStore& pluginInfoStore,
+    const PluginInfoStore& pluginInfoStore,
     const String& pluginPath,
     PassRefPtr<
         Messages::WebProcessProxy::GetPluginProcessConnection::DelayedReply>
@@ -65,7 +65,7 @@ void PluginProcessManager::removePluginProcessProxy(
 }
 
 void PluginProcessManager::getSitesWithData(
-    const PluginInfoStore::Plugin& plugin,
+    const PluginModuleInfo& plugin,
     WebPluginSiteDataManager* webPluginSiteDataManager,
     uint64_t callbackID) {
   PluginProcessProxy* pluginProcess = getOrCreatePluginProcess(plugin);
@@ -73,7 +73,7 @@ void PluginProcessManager::getSitesWithData(
 }
 
 void PluginProcessManager::clearSiteData(
-    const PluginInfoStore::Plugin& plugin,
+    const PluginModuleInfo& plugin,
     WebPluginSiteDataManager* webPluginSiteDataManager,
     const Vector<String>& sites,
     uint64_t flags,
@@ -103,7 +103,7 @@ PluginProcessProxy* PluginProcessManager::pluginProcessWithPath(
 }
 
 PluginProcessProxy* PluginProcessManager::getOrCreatePluginProcess(
-    const PluginInfoStore::Plugin& plugin) {
+    const PluginModuleInfo& plugin) {
   if (PluginProcessProxy* pluginProcess = pluginProcessWithPath(plugin.path))
     return pluginProcess;
 
