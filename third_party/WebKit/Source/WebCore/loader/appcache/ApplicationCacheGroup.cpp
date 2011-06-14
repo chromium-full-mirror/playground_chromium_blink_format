@@ -189,7 +189,7 @@ void ApplicationCacheGroup::selectCache(Frame* frame,
       // because "foreign" entries are never picked during navigation.
       frame->navigationScheduler()->scheduleLocationChange(
           frame->document()->securityOrigin(), documentLoader->url(),
-          frame->loader()->referrer(), true);
+          frame->loader()->referrer());
     }
 
     return;
