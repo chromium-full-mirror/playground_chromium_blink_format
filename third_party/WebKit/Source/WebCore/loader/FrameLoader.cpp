@@ -3154,7 +3154,7 @@ void FrameLoader::continueLoadAfterNavigationPolicy(
   if (!m_frame->page())
     return;
 
-#if ENABLE(JAVASCRIPT_DEBUGGER) && USE(JSC) && ENABLE(INSPECTOR)
+#if ENABLE(JAVASCRIPT_DEBUGGER) && ENABLE(INSPECTOR)
   if (Page* page = m_frame->page()) {
     if (page->mainFrame() == m_frame)
       m_frame->page()->inspectorController()->resume();
