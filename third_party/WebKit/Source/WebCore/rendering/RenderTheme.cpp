@@ -998,9 +998,9 @@ void RenderTheme::adjustSliderTrackStyle(CSSStyleSelector*,
                                          Element*) const {}
 
 void RenderTheme::adjustSliderThumbStyle(CSSStyleSelector*,
-                                         RenderStyle*,
+                                         RenderStyle* style,
                                          Element*) const {
-  // FIXME: Should call adjustSliderThumbSize().
+  adjustSliderThumbSize(style);
 }
 
 void RenderTheme::adjustSliderThumbSize(RenderStyle*) const {}
