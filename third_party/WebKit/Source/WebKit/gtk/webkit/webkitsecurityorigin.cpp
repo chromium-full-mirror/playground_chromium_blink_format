@@ -231,7 +231,7 @@ static void webkit_security_origin_init(WebKitSecurityOrigin* securityOrigin) {
  *
  * Since: 1.1.14
  **/
-G_CONST_RETURN gchar* webkit_security_origin_get_protocol(
+const gchar* webkit_security_origin_get_protocol(
     WebKitSecurityOrigin* securityOrigin) {
   g_return_val_if_fail(WEBKIT_IS_SECURITY_ORIGIN(securityOrigin), NULL);
 
@@ -254,7 +254,7 @@ G_CONST_RETURN gchar* webkit_security_origin_get_protocol(
  *
  * Since: 1.1.14
  **/
-G_CONST_RETURN gchar* webkit_security_origin_get_host(
+const gchar* webkit_security_origin_get_host(
     WebKitSecurityOrigin* securityOrigin) {
   g_return_val_if_fail(WEBKIT_IS_SECURITY_ORIGIN(securityOrigin), NULL);
 

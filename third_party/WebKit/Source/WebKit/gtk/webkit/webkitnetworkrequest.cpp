@@ -215,8 +215,7 @@ void webkit_network_request_set_uri(WebKitNetworkRequest* request,
  *
  * Since: 1.0.0
  */
-G_CONST_RETURN gchar* webkit_network_request_get_uri(
-    WebKitNetworkRequest* request) {
+const gchar* webkit_network_request_get_uri(WebKitNetworkRequest* request) {
   g_return_val_if_fail(WEBKIT_IS_NETWORK_REQUEST(request), NULL);
 
   WebKitNetworkRequestPrivate* priv = request->priv;

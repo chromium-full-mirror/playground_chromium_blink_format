@@ -68,7 +68,7 @@ WEBKIT_API WebKitNetworkResponse* webkit_network_response_new(const gchar* uri);
 WEBKIT_API void webkit_network_response_set_uri(WebKitNetworkResponse* response,
                                                 const gchar* uri);
 
-WEBKIT_API G_CONST_RETURN gchar* webkit_network_response_get_uri(
+WEBKIT_API const gchar* webkit_network_response_get_uri(
     WebKitNetworkResponse* response);
 
 WEBKIT_API SoupMessage* webkit_network_response_get_message(

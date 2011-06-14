@@ -281,7 +281,7 @@ WebKitNetworkRequest* webkit_web_data_source_get_request(
  *
  * Since: 1.1.14
  */
-G_CONST_RETURN gchar* webkit_web_data_source_get_encoding(
+const gchar* webkit_web_data_source_get_encoding(
     WebKitWebDataSource* webDataSource) {
   g_return_val_if_fail(WEBKIT_IS_WEB_DATA_SOURCE(webDataSource), NULL);
 
@@ -393,7 +393,7 @@ WebKitWebResource* webkit_web_data_source_get_main_resource(
  *
  * Since: 1.1.14
  */
-G_CONST_RETURN gchar* webkit_web_data_source_get_unreachable_uri(
+const gchar* webkit_web_data_source_get_unreachable_uri(
     WebKitWebDataSource* webDataSource) {
   g_return_val_if_fail(WEBKIT_IS_WEB_DATA_SOURCE(webDataSource), NULL);
 

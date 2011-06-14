@@ -319,7 +319,7 @@ WebKitWebHistoryItem* webkit_web_history_item_new_with_data(
  *
  * Returns: the page title of @web_history_item
  */
-G_CONST_RETURN gchar* webkit_web_history_item_get_title(
+const gchar* webkit_web_history_item_get_title(
     WebKitWebHistoryItem* webHistoryItem) {
   g_return_val_if_fail(WEBKIT_IS_WEB_HISTORY_ITEM(webHistoryItem), NULL);
 
@@ -341,7 +341,7 @@ G_CONST_RETURN gchar* webkit_web_history_item_get_title(
  *
  * Return value: the alternate title of @web_history_item
  */
-G_CONST_RETURN gchar* webkit_web_history_item_get_alternate_title(
+const gchar* webkit_web_history_item_get_alternate_title(
     WebKitWebHistoryItem* webHistoryItem) {
   g_return_val_if_fail(WEBKIT_IS_WEB_HISTORY_ITEM(webHistoryItem), NULL);
 
@@ -382,7 +382,7 @@ void webkit_web_history_item_set_alternate_title(
  *
  * Return value: the URI of @web_history_item
  */
-G_CONST_RETURN gchar* webkit_web_history_item_get_uri(
+const gchar* webkit_web_history_item_get_uri(
     WebKitWebHistoryItem* webHistoryItem) {
   g_return_val_if_fail(WEBKIT_IS_WEB_HISTORY_ITEM(webHistoryItem), NULL);
 
@@ -404,7 +404,7 @@ G_CONST_RETURN gchar* webkit_web_history_item_get_uri(
  *
  * Return value: the original URI of @web_history_item
  */
-G_CONST_RETURN gchar* webkit_web_history_item_get_original_uri(
+const gchar* webkit_web_history_item_get_original_uri(
     WebKitWebHistoryItem* webHistoryItem) {
   g_return_val_if_fail(WEBKIT_IS_WEB_HISTORY_ITEM(webHistoryItem), NULL);
 
@@ -466,7 +466,7 @@ WebKitWebHistoryItem* webkit_web_history_item_copy(WebKitWebHistoryItem* self) {
 
 /* private methods */
 
-G_CONST_RETURN gchar* webkit_web_history_item_get_target(
+const gchar* webkit_web_history_item_get_target(
     WebKitWebHistoryItem* webHistoryItem) {
   g_return_val_if_fail(WEBKIT_IS_WEB_HISTORY_ITEM(webHistoryItem), NULL);
 
