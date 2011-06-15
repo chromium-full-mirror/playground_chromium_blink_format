@@ -26,30 +26,35 @@
 #include "config.h"
 #include "LayerTreeContext.h"
 
-#include "ArgumentDecoder.h"
-#include "ArgumentEncoder.h"
+#include "NotImplemented.h"
 
 namespace WebKit {
 
-LayerTreeContext::LayerTreeContext() : webLayerID(0) {}
-
-LayerTreeContext::~LayerTreeContext() {}
-
-void LayerTreeContext::encode(CoreIPC::ArgumentEncoder* encoder) const {
-  encoder->encode(webLayerID);
+LayerTreeContext::LayerTreeContext() {
+  notImplemented();
 }
 
-bool LayerTreeContext::decode(CoreIPC::ArgumentDecoder* decoder,
-                              LayerTreeContext& context) {
-  return decoder->decode(context.webLayerID);
+LayerTreeContext::~LayerTreeContext() {
+  notImplemented();
+}
+
+void LayerTreeContext::encode(CoreIPC::ArgumentEncoder*) const {
+  notImplemented();
+}
+
+bool LayerTreeContext::decode(CoreIPC::ArgumentDecoder*, LayerTreeContext&) {
+  notImplemented();
+  return true;
 }
 
 bool LayerTreeContext::isEmpty() const {
-  return !webLayerID;
+  notImplemented();
+  return true;
 }
 
-bool operator==(const LayerTreeContext& a, const LayerTreeContext& b) {
-  return a.webLayerID == b.webLayerID;
+bool operator==(const LayerTreeContext&, const LayerTreeContext&) {
+  notImplemented();
+  return true;
 }
 
 }  // namespace WebKit
