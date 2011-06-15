@@ -188,6 +188,10 @@ class InspectorInstrumentation {
                                                 const String& url,
                                                 const String& sendURL,
                                                 unsigned sendLineNumber);
+  static void didReceiveXHRResponse(ScriptExecutionContext*,
+                                    unsigned long identifier);
+  static void willLoadXHRSynchronously(ScriptExecutionContext*);
+  static void didLoadXHRSynchronously(ScriptExecutionContext*);
   static void scriptImported(ScriptExecutionContext*,
                              unsigned long identifier,
                              const String& sourceString);
@@ -441,6 +445,10 @@ class InspectorInstrumentation {
                                                     const String& url,
                                                     const String& sendURL,
                                                     unsigned sendLineNumber);
+  static void didReceiveXHRResponseImpl(InstrumentingAgents*,
+                                        unsigned long identifier);
+  static void willLoadXHRSynchronouslyImpl(InstrumentingAgents*);
+  static void didLoadXHRSynchronouslyImpl(InstrumentingAgents*);
   static void scriptImportedImpl(InstrumentingAgents*,
                                  unsigned long identifier,
                                  const String& sourceString);
@@ -1134,6 +1142,34 @@ inline void InspectorInstrumentation::resourceRetrievedByXMLHttpRequest(
     resourceRetrievedByXMLHttpRequestImpl(instrumentingAgents, identifier,
                                           sourceString, url, sendURL,
                                           sendLineNumber);
+#endif
+}
+
+inline void InspectorInstrumentation::didReceiveXHRResponse(
+    ScriptExecutionContext* context,
+    unsigned long identifier) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForContext(context))
+    didReceiveXHRResponseImpl(instrumentingAgents, identifier);
+#endif
+}
+
+inline void InspectorInstrumentation::willLoadXHRSynchronously(
+    ScriptExecutionContext* context) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForContext(context))
+    willLoadXHRSynchronouslyImpl(instrumentingAgents);
+#endif
+}
+
+inline void InspectorInstrumentation::didLoadXHRSynchronously(
+    ScriptExecutionContext* context) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForContext(context))
+    didLoadXHRSynchronouslyImpl(instrumentingAgents);
 #endif
 }
 
