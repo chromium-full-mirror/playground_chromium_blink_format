@@ -32,6 +32,8 @@
 
 #include "V8Performance.h"
 
+#if ENABLE(WEB_TIMING)
+
 #include "Performance.h"
 #include "V8Binding.h"
 #include "V8BindingMacros.h"
@@ -48,3 +50,5 @@ v8::Handle<v8::Value> V8Performance::memoryAccessorGetter(
 }
 
 }  // namespace WebCore
+
+#endif  // ENABLE(WEB_TIMING)
