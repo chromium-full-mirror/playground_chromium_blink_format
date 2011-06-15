@@ -39,8 +39,9 @@ class RenderSVGRoot : public RenderBox {
   explicit RenderSVGRoot(SVGStyledElement*);
   virtual ~RenderSVGRoot();
 
-  void computeIntrinsicRatioInformation(FloatSize& intrinsicRatio,
-                                        bool& isPercentageIntrinsicSize) const;
+  virtual void computeIntrinsicRatioInformation(
+      FloatSize& intrinsicRatio,
+      bool& isPercentageIntrinsicSize) const;
   const RenderObjectChildList* children() const { return &m_children; }
   RenderObjectChildList* children() { return &m_children; }
 
