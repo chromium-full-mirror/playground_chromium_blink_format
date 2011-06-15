@@ -44,7 +44,7 @@ class ThreadableLoaderClient {
   virtual void didSendData(unsigned long long /*bytesSent*/,
                            unsigned long long /*totalBytesToBeSent*/) {}
 
-  virtual void didReceiveResponse(unsigned long identifier,
+  virtual void didReceiveResponse(unsigned long /*identifier*/,
                                   const ResourceResponse&) {}
   virtual void didReceiveData(const char*, int /*dataLength*/) {}
   virtual void didReceiveCachedMetadata(const char*, int /*dataLength*/) {}
@@ -53,8 +53,9 @@ class ThreadableLoaderClient {
   virtual void didFail(const ResourceError&) {}
   virtual void didFailRedirectCheck() {}
 
-  virtual void didReceiveAuthenticationCancellation(unsigned long identifier,
-                                                    const ResourceResponse&) {}
+  virtual void didReceiveAuthenticationCancellation(
+      unsigned long /*identifier*/,
+      const ResourceResponse&) {}
 
   virtual bool isDocumentThreadableLoaderClient() { return false; }
 
