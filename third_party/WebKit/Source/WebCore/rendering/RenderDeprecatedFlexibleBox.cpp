@@ -23,7 +23,7 @@
  */
 
 #include "config.h"
-#include "RenderFlexibleBox.h"
+#include "RenderDeprecatedFlexibleBox.h"
 
 #include "RenderLayer.h"
 #include "RenderView.h"
@@ -36,7 +36,8 @@ namespace WebCore {
 
 class FlexBoxIterator {
  public:
-  FlexBoxIterator(RenderFlexibleBox* parent) : m_box(parent), m_lastOrdinal(1) {
+  FlexBoxIterator(RenderDeprecatedFlexibleBox* parent)
+      : m_box(parent), m_lastOrdinal(1) {
     if (m_box->style()->boxOrient() == HORIZONTAL &&
         !m_box->style()->isLeftToRightDirection())
       m_forward = m_box->style()->boxDirection() != BNORMAL;
@@ -93,19 +94,20 @@ class FlexBoxIterator {
   }
 
  private:
-  RenderFlexibleBox* m_box;
+  RenderDeprecatedFlexibleBox* m_box;
   RenderBox* m_currentChild;
   bool m_forward;
   unsigned int m_currentOrdinal;
   unsigned int m_lastOrdinal;
 };
 
-RenderFlexibleBox::RenderFlexibleBox(Node* node) : RenderBlock(node) {
+RenderDeprecatedFlexibleBox::RenderDeprecatedFlexibleBox(Node* node)
+    : RenderBlock(node) {
   setChildrenInline(false);  // All of our children must be block-level
   m_flexingChildren = m_stretchingChildren = false;
 }
 
-RenderFlexibleBox::~RenderFlexibleBox() {}
+RenderDeprecatedFlexibleBox::~RenderDeprecatedFlexibleBox() {}
 
 static int marginWidthForChild(RenderBox* child) {
   // A margin basically has three types: fixed, percentage, and auto (variable).
@@ -121,7 +123,7 @@ static int marginWidthForChild(RenderBox* child) {
   return margin;
 }
 
-void RenderFlexibleBox::calcHorizontalPrefWidths() {
+void RenderDeprecatedFlexibleBox::calcHorizontalPrefWidths() {
   for (RenderBox* child = firstChildBox(); child;
        child = child->nextSiblingBox()) {
     // Positioned children and collapsed children don't affect the min/max
@@ -135,7 +137,7 @@ void RenderFlexibleBox::calcHorizontalPrefWidths() {
   }
 }
 
-void RenderFlexibleBox::calcVerticalPrefWidths() {
+void RenderDeprecatedFlexibleBox::calcVerticalPrefWidths() {
   for (RenderBox* child = firstChildBox(); child;
        child = child->nextSiblingBox()) {
     // Positioned children and collapsed children don't affect the min/max
@@ -152,7 +154,7 @@ void RenderFlexibleBox::calcVerticalPrefWidths() {
   }
 }
 
-void RenderFlexibleBox::computePreferredLogicalWidths() {
+void RenderDeprecatedFlexibleBox::computePreferredLogicalWidths() {
   ASSERT(preferredLogicalWidthsDirty());
 
   if (style()->width().isFixed() && style()->width().value() > 0)
@@ -203,8 +205,9 @@ void RenderFlexibleBox::computePreferredLogicalWidths() {
   setPreferredLogicalWidthsDirty(false);
 }
 
-void RenderFlexibleBox::layoutBlock(bool relayoutChildren,
-                                    int /*pageHeight FIXME: Implement */) {
+void RenderDeprecatedFlexibleBox::layoutBlock(
+    bool relayoutChildren,
+    int /*pageHeight FIXME: Implement */) {
   ASSERT(needsLayout());
 
   if (!relayoutChildren && simplifiedLayout())
@@ -322,7 +325,7 @@ static void gatherFlexChildrenInfo(FlexBoxIterator& iterator,
   }
 }
 
-void RenderFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
+void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
   int toAdd = borderBottom() + paddingBottom() + horizontalScrollbarHeight();
   int yPos = borderTop() + paddingTop();
   int xPos = borderLeft() + paddingLeft();
@@ -641,7 +644,7 @@ void RenderFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
     setHeight(oldHeight);
 }
 
-void RenderFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
+void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
   int yPos = borderTop() + paddingTop();
   int toAdd = borderBottom() + paddingBottom() + horizontalScrollbarHeight();
   bool heightSpecified = false;
@@ -924,8 +927,8 @@ void RenderFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
     setHeight(oldHeight);
 }
 
-void RenderFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
-                                       bool relayoutChildren) {
+void RenderDeprecatedFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
+                                                 bool relayoutChildren) {
   int maxLineCount = 0;
   for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
     if (child->isPositioned())
@@ -1046,7 +1049,8 @@ void RenderFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
   }
 }
 
-void RenderFlexibleBox::placeChild(RenderBox* child, const IntPoint& location) {
+void RenderDeprecatedFlexibleBox::placeChild(RenderBox* child,
+                                             const IntPoint& location) {
   IntRect oldRect = child->frameRect();
 
   // Place the child.
@@ -1061,9 +1065,9 @@ void RenderFlexibleBox::placeChild(RenderBox* child, const IntPoint& location) {
     child->repaintDuringLayoutIfMoved(oldRect);
 }
 
-int RenderFlexibleBox::allowedChildFlex(RenderBox* child,
-                                        bool expanding,
-                                        unsigned int group) {
+int RenderDeprecatedFlexibleBox::allowedChildFlex(RenderBox* child,
+                                                  bool expanding,
+                                                  unsigned int group) {
   if (child->isPositioned() || child->style()->boxFlex() == 0.0f ||
       child->style()->boxFlexGroup() != group)
     return 0;
@@ -1121,16 +1125,16 @@ int RenderFlexibleBox::allowedChildFlex(RenderBox* child,
   return 0;
 }
 
-const char* RenderFlexibleBox::renderName() const {
+const char* RenderDeprecatedFlexibleBox::renderName() const {
   if (isFloating())
-    return "RenderFlexibleBox (floating)";
+    return "RenderDeprecatedFlexibleBox (floating)";
   if (isPositioned())
-    return "RenderFlexibleBox (positioned)";
+    return "RenderDeprecatedFlexibleBox (positioned)";
   if (isAnonymous())
-    return "RenderFlexibleBox (generated)";
+    return "RenderDeprecatedFlexibleBox (generated)";
   if (isRelPositioned())
-    return "RenderFlexibleBox (relative positioned)";
-  return "RenderFlexibleBox";
+    return "RenderDeprecatedFlexibleBox (relative positioned)";
+  return "RenderDeprecatedFlexibleBox";
 }
 
 }  // namespace WebCore

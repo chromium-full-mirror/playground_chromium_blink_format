@@ -21,7 +21,7 @@
 #ifndef RenderButton_h
 #define RenderButton_h
 
-#include "RenderFlexibleBox.h"
+#include "RenderDeprecatedFlexibleBox.h"
 #include "Timer.h"
 #include <wtf/OwnPtr.h>
 
@@ -34,7 +34,7 @@ class RenderTextFragment;
 // For inputs, they will also generate an anonymous RenderText and keep its
 // style and content up
 // to date as the button changes.
-class RenderButton : public RenderFlexibleBox {
+class RenderButton : public RenderDeprecatedFlexibleBox {
  public:
   explicit RenderButton(Node*);
   virtual ~RenderButton();

@@ -42,7 +42,7 @@
 #include "MediaControls.h"
 #include "MouseEvent.h"
 #include "Page.h"
-#include "RenderFlexibleBox.h"
+#include "RenderDeprecatedFlexibleBox.h"
 #include "RenderMedia.h"
 #include "RenderSlider.h"
 #include "RenderTheme.h"
@@ -971,7 +971,7 @@ MediaControlFullscreenVolumeMaxButtonElement::shadowPseudoId() const {
 
 // ----------------------------
 
-class RenderMediaControlTimeDisplay : public RenderFlexibleBox {
+class RenderMediaControlTimeDisplay : public RenderDeprecatedFlexibleBox {
  public:
   RenderMediaControlTimeDisplay(Node*);
 
@@ -980,14 +980,14 @@ class RenderMediaControlTimeDisplay : public RenderFlexibleBox {
 };
 
 RenderMediaControlTimeDisplay::RenderMediaControlTimeDisplay(Node* node)
-    : RenderFlexibleBox(node) {}
+    : RenderDeprecatedFlexibleBox(node) {}
 
 // We want the timeline slider to be at least 100 pixels wide.
 // FIXME: Eliminate hard-coded widths altogether.
 static const int minWidthToDisplayTimeDisplays = 45 + 100 + 45;
 
 void RenderMediaControlTimeDisplay::layout() {
-  RenderFlexibleBox::layout();
+  RenderDeprecatedFlexibleBox::layout();
   RenderBox* timelineContainerBox = parentBox();
   while (timelineContainerBox && timelineContainerBox->isAnonymous())
     timelineContainerBox = timelineContainerBox->parentBox();
