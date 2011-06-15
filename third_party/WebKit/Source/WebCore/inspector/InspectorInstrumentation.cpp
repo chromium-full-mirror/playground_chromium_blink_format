@@ -795,6 +795,14 @@ void InspectorInstrumentation::didCommitLoadImpl(
     pageAgent->frameNavigated(loader);
 }
 
+void InspectorInstrumentation::frameDestroyedImpl(
+    InstrumentingAgents* instrumentingAgents,
+    Frame* frame) {
+  if (InspectorPageAgent* inspectorPageAgent =
+          instrumentingAgents->inspectorPageAgent())
+    inspectorPageAgent->frameDestroyed(frame);
+}
+
 InspectorInstrumentationCookie InspectorInstrumentation::willWriteHTMLImpl(
     InstrumentingAgents* instrumentingAgents,
     unsigned int length,
