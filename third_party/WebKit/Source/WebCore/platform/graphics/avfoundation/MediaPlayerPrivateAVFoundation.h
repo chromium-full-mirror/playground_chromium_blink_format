@@ -35,8 +35,6 @@
 
 namespace WebCore {
 
-class ApplicationCacheResource;
-
 class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
  public:
   virtual void repaint();
@@ -148,9 +146,6 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
   virtual void createAVAssetForURL(const String&) = 0;
   virtual void createAVPlayer() = 0;
   virtual void createAVPlayerItem() = 0;
-#if ENABLE(OFFLINE_WEB_APPLICATIONS)
-  virtual void createAVAssetForCacheResource(ApplicationCacheResource*) = 0;
-#endif
 
   enum ItemStatus {
     MediaPlayerAVPlayerItemStatusDoesNotExist,

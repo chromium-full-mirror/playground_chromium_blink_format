@@ -57,8 +57,6 @@ class WebCoreMovieObserver;
 
 namespace WebCore {
 
-class ApplicationCacheResource;
-
 class MediaPlayerPrivateQTKit : public MediaPlayerPrivateInterface {
  public:
   ~MediaPlayerPrivateQTKit();
@@ -149,7 +147,6 @@ class MediaPlayerPrivateQTKit : public MediaPlayerPrivateInterface {
 
   void createQTMovie(const String& url);
   void createQTMovie(NSURL*, NSDictionary* movieAttributes);
-  void createQTMovie(ApplicationCacheResource*);
 
   enum MediaRenderingMode {
     MediaRenderingNone,
