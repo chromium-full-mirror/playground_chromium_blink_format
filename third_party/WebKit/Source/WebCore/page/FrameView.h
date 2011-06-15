@@ -313,7 +313,7 @@ class FrameView : public ScrollView {
 
   virtual bool shouldSuspendScrollAnimations() const;
 
-  void setAnimatorsAreActive(bool);
+  void setAnimatorsAreActive();
 
  protected:
   virtual bool scrollContentsFastPath(const IntSize& scrollDelta,
@@ -369,6 +369,7 @@ class FrameView : public ScrollView {
   virtual void didStartAnimatedScroll() const;
   virtual void didCompleteAnimatedScroll() const;
   virtual void setVisibleScrollerThumbRect(const IntRect&);
+  virtual bool isOnActivePage() const;
 #if USE(ACCELERATED_COMPOSITING)
   virtual GraphicsLayer* layerForHorizontalScrollbar() const;
   virtual GraphicsLayer* layerForVerticalScrollbar() const;
