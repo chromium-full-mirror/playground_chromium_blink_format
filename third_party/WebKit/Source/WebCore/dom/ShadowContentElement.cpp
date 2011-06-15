@@ -33,9 +33,21 @@ namespace WebCore {
 
 void ShadowContentElement::attach() {
   ASSERT(!firstChild());  // Currently doesn't support any light child.
-  Element::attach();
+  StyledElement::attach();
   if (ShadowContentSelector* selector =
-          ShadowContentSelector::currentInstance())
-    selector->attachChildrenFor(this);
+          ShadowContentSelector::currentInstance()) {
+    selector->willAttachContentFor(this);
+    selector->selectInclusion(m_inclusions);
+    for (size_t i = 0; i < m_inclusions.size(); ++i)
+      m_inclusions[i]->detach();
+    for (size_t i = 0; i < m_inclusions.size(); ++i)
+      m_inclusions[i]->attach();
+    selector->didAttachContent();
+  }
+}
+
+void ShadowContentElement::detach() {
+  m_inclusions.clear();
+  StyledElement::detach();
 }
 }
