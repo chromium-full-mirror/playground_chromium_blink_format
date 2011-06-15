@@ -184,7 +184,6 @@ struct ArgumentCoder<WebCore::Credential> {
 
 void encodeImage(ArgumentEncoder*, WebCore::Image*);
 bool decodeImage(ArgumentDecoder*, RefPtr<WebCore::Image>&);
-RefPtr<WebCore::Image> createImage(WebKit::ShareableBitmap*);
 
 template <>
 struct ArgumentCoder<WebCore::Cursor> {
