@@ -41,9 +41,9 @@ WK_EXPORT WKSecurityOriginRef WKSecurityOriginCreate(WKStringRef protocol,
                                                      int port);
 
 WK_EXPORT WKStringRef
-WKSecurityOriginGetProtocol(WKSecurityOriginRef securityOrigin);
+WKSecurityOriginCopyProtocol(WKSecurityOriginRef securityOrigin);
 WK_EXPORT WKStringRef
-WKSecurityOriginGetHost(WKSecurityOriginRef securityOrigin);
+WKSecurityOriginCopyHost(WKSecurityOriginRef securityOrigin);
 WK_EXPORT unsigned short WKSecurityOriginGetPort(
     WKSecurityOriginRef securityOrigin);
 
