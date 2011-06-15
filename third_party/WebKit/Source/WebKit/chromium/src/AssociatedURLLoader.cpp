@@ -66,7 +66,7 @@ class AssociatedURLLoader::ClientAdapter
   virtual void willSendRequest(ResourceRequest& /*newRequest*/,
                                const ResourceResponse& /*redirectResponse*/);
 
-  virtual void didReceiveResponse(unsigned long, const ResourceResponse&);
+  virtual void didReceiveResponse(const ResourceResponse&);
   virtual void didReceiveData(const char*, int /*dataLength*/);
   virtual void didReceiveCachedMetadata(const char*, int /*dataLength*/);
   virtual void didFinishLoading(unsigned long /*identifier*/,
@@ -130,7 +130,6 @@ void AssociatedURLLoader::ClientAdapter::didSendData(
 }
 
 void AssociatedURLLoader::ClientAdapter::didReceiveResponse(
-    unsigned long,
     const ResourceResponse& response) {
   WrappedResourceResponse wrappedResponse(response);
   m_client->didReceiveResponse(m_loader, wrappedResponse);

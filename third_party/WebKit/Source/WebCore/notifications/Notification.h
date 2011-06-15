@@ -116,13 +116,12 @@ class Notification : public RefCounted<Notification>,
   // Deprecated. Use functions from NotificationCenter.
   void detachPresenter() {}
 
-  virtual void didReceiveResponse(unsigned long, const ResourceResponse&);
+  virtual void didReceiveResponse(const ResourceResponse&);
   virtual void didReceiveData(const char* data, int dataLength);
   virtual void didFinishLoading(unsigned long identifier, double finishTime);
   virtual void didFail(const ResourceError&);
   virtual void didFailRedirectCheck();
-  virtual void didReceiveAuthenticationCancellation(unsigned long,
-                                                    const ResourceResponse&);
+  virtual void didReceiveAuthenticationCancellation(const ResourceResponse&);
 
  private:
   Notification(const KURL&,
