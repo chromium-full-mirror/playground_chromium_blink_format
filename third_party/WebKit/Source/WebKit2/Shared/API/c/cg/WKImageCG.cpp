@@ -35,11 +35,8 @@ using namespace WebKit;
 using namespace WebCore;
 
 CGImageRef WKImageCreateCGImage(WKImageRef imageRef) {
-  if (!imageRef)
-    return 0;
-
   WebImage* webImage = toImpl(imageRef);
-  if (!webImage || !webImage->bitmap())
+  if (!webImage->bitmap())
     return 0;
 
   return webImage->bitmap()->makeCGImageCopy().leakRef();
@@ -53,7 +50,7 @@ WKImageRef WKImageCreateFromCGImage(CGImageRef imageRef,
   IntSize imageSize(CGImageGetWidth(imageRef), CGImageGetHeight(imageRef));
   RefPtr<WebImage> webImage =
       WebImage::create(imageSize, toImageOptions(options));
-  if (!webImage || !webImage->bitmap())
+  if (!webImage->bitmap())
     return 0;
 
   OwnPtr<GraphicsContext> graphicsContext =
