@@ -265,6 +265,7 @@ struct ArgumentCoder<WebCore::TextCheckingResult> {
   static bool decode(ArgumentDecoder*, WebCore::TextCheckingResult&);
 };
 
+#if PLATFORM(QT)
 template <>
 struct ArgumentCoder<RefPtr<WebCore::TimingFunction>> {
   static void encode(ArgumentEncoder*, const RefPtr<WebCore::TimingFunction>&);
@@ -289,6 +290,7 @@ struct ArgumentCoder<WebCore::Animation> {
   static void encode(ArgumentEncoder*, const WebCore::Animation&);
   static bool decode(ArgumentDecoder*, WebCore::Animation&);
 };
+#endif
 
 }  // namespace CoreIPC
 

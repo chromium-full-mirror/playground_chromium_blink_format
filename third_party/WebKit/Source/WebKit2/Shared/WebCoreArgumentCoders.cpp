@@ -441,6 +441,7 @@ bool ArgumentCoder<TextCheckingResult>::decode(ArgumentDecoder* decoder,
   return true;
 }
 
+#if PLATFORM(QT)
 void ArgumentCoder<RefPtr<TimingFunction>>::encode(
     ArgumentEncoder* encoder,
     const RefPtr<TimingFunction>& function) {
@@ -796,5 +797,6 @@ bool ArgumentCoder<Animation>::decode(ArgumentDecoder* decoder,
 
   return true;
 }
+#endif
 
 }  // namespace CoreIPC
