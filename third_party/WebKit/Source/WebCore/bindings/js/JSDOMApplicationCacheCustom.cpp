@@ -49,7 +49,7 @@ JSValue JSDOMApplicationCache::hasItem(ExecState* exec) {
   if (!frame)
     return jsUndefined();
   const KURL& url =
-      frame->loader()->completeURL(exec->argument(0).toString(exec));
+      frame->document()->completeURL(exec->argument(0).toString(exec));
 
   ExceptionCode ec = 0;
   bool result = impl()->hasItem(url, ec);
@@ -62,7 +62,7 @@ JSValue JSDOMApplicationCache::add(ExecState* exec) {
   if (!frame)
     return jsUndefined();
   const KURL& url =
-      frame->loader()->completeURL(exec->argument(0).toString(exec));
+      frame->document()->completeURL(exec->argument(0).toString(exec));
 
   ExceptionCode ec = 0;
   impl()->add(url, ec);
@@ -75,7 +75,7 @@ JSValue JSDOMApplicationCache::remove(ExecState* exec) {
   if (!frame)
     return jsUndefined();
   const KURL& url =
-      frame->loader()->completeURL(exec->argument(0).toString(exec));
+      frame->document()->completeURL(exec->argument(0).toString(exec));
 
   ExceptionCode ec = 0;
   impl()->remove(url, ec);

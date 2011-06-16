@@ -335,9 +335,10 @@ void InspectorPageAgent::open(ErrorString*,
     frame = mainFrame;
 
   UserGestureIndicator indicator(DefinitelyProcessingUserGesture);
+  // FIXME: Why does one use mainFrame and the other frame?
   frame->loader()->changeLocation(mainFrame->document()->securityOrigin(),
-                                  frame->loader()->completeURL(url), "", false,
-                                  false);
+                                  frame->document()->completeURL(url), "",
+                                  false, false);
 }
 
 static PassRefPtr<InspectorObject> buildObjectForCookie(const Cookie& cookie) {

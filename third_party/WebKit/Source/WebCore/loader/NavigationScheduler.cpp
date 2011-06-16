@@ -416,7 +416,8 @@ void NavigationScheduler::scheduleLocationChange(
   KURL parsedURL(ParsedURLString, url);
   if (parsedURL.hasFragmentIdentifier() &&
       equalIgnoringFragmentIdentifier(m_frame->document()->url(), parsedURL)) {
-    loader->changeLocation(securityOrigin, loader->completeURL(url), referrer,
+    loader->changeLocation(securityOrigin,
+                           m_frame->document()->completeURL(url), referrer,
                            lockHistory, lockBackForwardList);
     return;
   }
