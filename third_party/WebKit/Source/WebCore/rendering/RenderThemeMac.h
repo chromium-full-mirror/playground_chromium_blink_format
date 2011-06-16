@@ -264,7 +264,7 @@ class RenderThemeMac : public RenderTheme {
  private:
   virtual String fileListNameForWidth(const Vector<String>& filenames,
                                       const Font&,
-                                      int width) const;
+                                      int width);
 
   IntRect inflateRect(const IntRect&,
                       const IntSize&,
