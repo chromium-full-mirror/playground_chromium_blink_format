@@ -255,6 +255,10 @@ class RenderThemeGtk : public RenderTheme {
                                     const IntRect&);
 
  private:
+  virtual String fileListNameForWidth(const Vector<String>& filenames,
+                                      const Font&,
+                                      int width);
+
   void platformInit();
   static void setTextInputBorders(RenderStyle*);
   static double getScreenDPI();
