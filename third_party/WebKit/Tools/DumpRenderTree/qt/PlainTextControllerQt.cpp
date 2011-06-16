@@ -35,6 +35,6 @@
 
 PlainTextController::PlainTextController(QWebPage* parent) : QObject(parent) {}
 
-QString PlainTextController::plainText(const QVariantMap& range) {
+QString PlainTextController::plainText(const QVariant& range) {
   return DumpRenderTreeSupportQt::plainText(range);
 }

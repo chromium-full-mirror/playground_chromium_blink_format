@@ -923,7 +923,7 @@ bool LayoutTestController::hasSpellingMarker(int, int) {
   return false;
 }
 
-QVariantList LayoutTestController::nodesFromRect(const QVariantMap& document,
+QVariantList LayoutTestController::nodesFromRect(const QWebElement& document,
                                                  int x,
                                                  int y,
                                                  unsigned top,

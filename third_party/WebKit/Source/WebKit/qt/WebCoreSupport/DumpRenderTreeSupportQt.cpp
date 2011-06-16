@@ -1007,27 +1007,15 @@ void DumpRenderTreeSupportQt::simulateDesktopNotificationClick(
 #endif
 }
 
-QString DumpRenderTreeSupportQt::plainText(const QVariantMap& range) {
-  QVariant v = range.value(QLatin1String("startContainer"));
-  ASSERT(v.isValid());
-  QWebElement startContainer = qvariant_cast<QWebElement>(v);
-  return startContainer.toPlainText();
+QString DumpRenderTreeSupportQt::plainText(const QVariant& range) {
+  QMap<QString, QVariant> map = range.toMap();
+  QVariant startContainer = map.value(QLatin1String("startContainer"));
+  map = startContainer.toMap();
+
+  return map.value(QLatin1String("innerText")).toString();
 }
 
-WebCore::Document* DumpRenderTreeSupportQt::getCoreDocumentFromVariantMap(
-    const QVariantMap& document) {
-  QVariant v = document.value(QLatin1String("documentElement"));
-  ASSERT(v.isValid());
-  QWebElement documentElement = qvariant_cast<QWebElement>(v);
-
-  WebCore::Element* element = documentElement.m_element;
-  if (!element)
-    return 0;
-
-  return element->document();
-}
-
-QVariantList DumpRenderTreeSupportQt::nodesFromRect(const QVariantMap& document,
+QVariantList DumpRenderTreeSupportQt::nodesFromRect(const QWebElement& document,
                                                     int x,
                                                     int y,
                                                     unsigned top,
@@ -1036,7 +1024,11 @@ QVariantList DumpRenderTreeSupportQt::nodesFromRect(const QVariantMap& document,
                                                     unsigned left,
                                                     bool ignoreClipping) {
   QVariantList res;
-  Document* doc = getCoreDocumentFromVariantMap(document);
+  WebCore::Element* webElement = document.m_element;
+  if (!webElement)
+    return res;
+
+  Document* doc = webElement->document();
   if (!doc)
     return res;
   RefPtr<NodeList> nodes =
