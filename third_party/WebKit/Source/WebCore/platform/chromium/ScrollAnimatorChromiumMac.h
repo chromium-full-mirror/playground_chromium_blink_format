@@ -74,12 +74,18 @@ class ScrollAnimatorChromiumMac : public ScrollAnimator {
   void immediateScrollByDeltaX(float deltaX);
   void immediateScrollByDeltaY(float deltaY);
 
+  void immediateScrollToPointForScrollAnimation(const FloatPoint& newPosition);
+
   void setIsDrawingIntoLayer(bool b) { m_drawingIntoLayer = b; }
   bool isDrawingIntoLayer() const { return m_drawingIntoLayer; }
 
   bool haveScrolledSincePageLoad() const { return m_haveScrolledSincePageLoad; }
 
+  virtual void setIsActive();
+
 #if USE(WK_SCROLLBAR_PAINTER)
+  void updateScrollerStyle();
+
   bool scrollbarPaintTimerIsActive() const;
   void startScrollbarPaintTimer();
   void stopScrollbarPaintTimer();
@@ -119,6 +125,11 @@ class ScrollAnimatorChromiumMac : public ScrollAnimator {
   virtual void didAddHorizontalScrollbar(Scrollbar*);
   virtual void willRemoveHorizontalScrollbar(Scrollbar*);
 
+  void setNeedsScrollerStyleUpdate(bool needsUpdate) {
+    m_needsScrollerStyleUpdate = needsUpdate;
+  }
+  bool needsScrollerStyleUpdate() const { return m_needsScrollerStyleUpdate; }
+
   float adjustScrollXPositionIfNecessary(float) const;
   float adjustScrollYPositionIfNecessary(float) const;
   FloatPoint adjustScrollPositionIfNecessary(const FloatPoint&) const;
@@ -137,7 +148,12 @@ class ScrollAnimatorChromiumMac : public ScrollAnimator {
   bool m_momentumScrollInProgress;
   bool m_ignoreMomentumScrolls;
 
-  CFTimeInterval m_lastMomemtumScrollTimestamp;
+  bool m_scrollerInitiallyPinnedOnLeft;
+  bool m_scrollerInitiallyPinnedOnRight;
+  int m_cumulativeHorizontalScroll;
+  bool m_didCumulativeHorizontalScrollEverSwitchToOppositeDirectionOfPin;
+
+  CFTimeInterval m_lastMomentumScrollTimestamp;
   FloatSize m_overflowScrollDelta;
   FloatSize m_stretchScrollForce;
   FloatSize m_momentumVelocity;
@@ -151,6 +167,7 @@ class ScrollAnimatorChromiumMac : public ScrollAnimator {
 #endif
   bool m_drawingIntoLayer;
   bool m_haveScrolledSincePageLoad;
+  bool m_needsScrollerStyleUpdate;
   IntRect m_visibleScrollerThumbRect;
 };
 

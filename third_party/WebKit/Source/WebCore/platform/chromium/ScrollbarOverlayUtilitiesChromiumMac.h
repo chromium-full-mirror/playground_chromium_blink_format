@@ -110,6 +110,8 @@ WKScrollbarPainterRef wkVerticalScrollbarPainterForController(
     WKScrollbarPainterControllerRef);
 WKScrollbarPainterRef wkHorizontalScrollbarPainterForController(
     WKScrollbarPainterControllerRef);
+NSScrollerStyle wkScrollbarPainterControllerStyle(
+    WKScrollbarPainterControllerRef);
 
 #endif  // USE(WK_SCROLLBAR_PAINTER)
 
