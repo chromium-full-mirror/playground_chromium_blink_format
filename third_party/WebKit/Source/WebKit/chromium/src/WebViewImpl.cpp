@@ -1780,9 +1780,9 @@ void WebViewImpl::performMediaPlayerAction(const WebMediaPlayerAction& action,
   switch (action.type) {
     case WebMediaPlayerAction::Play:
       if (action.enable)
-        mediaElement->play(mediaElement->processingUserGesture());
+        mediaElement->play();
       else
-        mediaElement->pause(mediaElement->processingUserGesture());
+        mediaElement->pause();
       break;
     case WebMediaPlayerAction::Mute:
       mediaElement->setMuted(action.enable);

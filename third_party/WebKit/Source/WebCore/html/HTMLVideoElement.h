@@ -45,7 +45,7 @@ class HTMLVideoElement : public HTMLMediaElement {
   unsigned videoHeight() const;
 
   // Fullscreen
-  void webkitEnterFullscreen(bool isUserGesture, ExceptionCode&);
+  void webkitEnterFullscreen(ExceptionCode&);
   void webkitExitFullscreen();
   bool webkitSupportsFullscreen();
   bool webkitDisplayingFullscreen();
@@ -53,9 +53,7 @@ class HTMLVideoElement : public HTMLMediaElement {
   // FIXME: Maintain "FullScreen" capitalization scheme for backwards
   // compatibility.
   // https://bugs.webkit.org/show_bug.cgi?id=36081
-  void webkitEnterFullScreen(bool isUserGesture, ExceptionCode& ec) {
-    webkitEnterFullscreen(isUserGesture, ec);
-  }
+  void webkitEnterFullScreen(ExceptionCode& ec) { webkitEnterFullscreen(ec); }
   void webkitExitFullScreen() { webkitExitFullscreen(); }
 
 #if ENABLE(MEDIA_STATISTICS)
