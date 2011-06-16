@@ -211,19 +211,17 @@ void WorkerThreadableLoader::MainThreadBridge::didSendData(
 static void workerContextDidReceiveResponse(
     ScriptExecutionContext* context,
     RefPtr<ThreadableLoaderClientWrapper> workerClientWrapper,
-    unsigned long identifier,
     PassOwnPtr<CrossThreadResourceResponseData> responseData) {
   ASSERT_UNUSED(context, context->isWorkerContext());
   OwnPtr<ResourceResponse> response(ResourceResponse::adopt(responseData));
-  workerClientWrapper->didReceiveResponse(identifier, *response);
+  workerClientWrapper->didReceiveResponse(*response);
 }
 
 void WorkerThreadableLoader::MainThreadBridge::didReceiveResponse(
-    unsigned long identifier,
     const ResourceResponse& response) {
   m_loaderProxy.postTaskForModeToWorkerContext(
       createCallbackTask(&workerContextDidReceiveResponse,
-                         m_workerClientWrapper, identifier, response),
+                         m_workerClientWrapper, response),
       m_taskMode);
 }
 
@@ -317,20 +315,17 @@ void WorkerThreadableLoader::MainThreadBridge::didFailRedirectCheck() {
 static void workerContextDidReceiveAuthenticationCancellation(
     ScriptExecutionContext* context,
     RefPtr<ThreadableLoaderClientWrapper> workerClientWrapper,
-    unsigned long identifier,
     PassOwnPtr<CrossThreadResourceResponseData> responseData) {
   ASSERT_UNUSED(context, context->isWorkerContext());
   OwnPtr<ResourceResponse> response(ResourceResponse::adopt(responseData));
-  workerClientWrapper->didReceiveAuthenticationCancellation(identifier,
-                                                            *response);
+  workerClientWrapper->didReceiveAuthenticationCancellation(*response);
 }
 
 void WorkerThreadableLoader::MainThreadBridge::
-    didReceiveAuthenticationCancellation(unsigned long identifier,
-                                         const ResourceResponse& response) {
+    didReceiveAuthenticationCancellation(const ResourceResponse& response) {
   m_loaderProxy.postTaskForModeToWorkerContext(
       createCallbackTask(&workerContextDidReceiveAuthenticationCancellation,
-                         m_workerClientWrapper, identifier, response),
+                         m_workerClientWrapper, response),
       m_taskMode);
 }
 

@@ -112,8 +112,7 @@ PassOwnPtr<ResourceRequest> WorkerScriptLoader::createResourceRequest() {
   return request.release();
 }
 
-void WorkerScriptLoader::didReceiveResponse(unsigned long /*identifier*/,
-                                            const ResourceResponse& response) {
+void WorkerScriptLoader::didReceiveResponse(const ResourceResponse& response) {
   if (response.httpStatusCode() / 100 != 2 && response.httpStatusCode()) {
     m_failed = true;
     return;
@@ -167,7 +166,6 @@ void WorkerScriptLoader::didFailRedirectCheck() {
 }
 
 void WorkerScriptLoader::didReceiveAuthenticationCancellation(
-    unsigned long /*identifier*/,
     const ResourceResponse&) {
   notifyError();
 }

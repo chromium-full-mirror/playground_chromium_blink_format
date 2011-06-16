@@ -697,13 +697,9 @@ void XMLHttpRequest::createRequest(ExceptionCode& ec) {
       // and they are referenced by the JavaScript wrapper.
       setPendingActivity(this);
     }
-  } else {
-    InspectorInstrumentation::willLoadXHRSynchronously(
-        scriptExecutionContext());
+  } else
     ThreadableLoader::loadResourceSynchronously(scriptExecutionContext(),
                                                 request, *this, options);
-    InspectorInstrumentation::didLoadXHRSynchronously(scriptExecutionContext());
-  }
 
   if (!m_exceptionCode && m_error)
     m_exceptionCode = XMLHttpRequestException::NETWORK_ERR;
@@ -1076,11 +1072,7 @@ void XMLHttpRequest::didSendData(unsigned long long bytesSent,
   }
 }
 
-void XMLHttpRequest::didReceiveResponse(unsigned long identifier,
-                                        const ResourceResponse& response) {
-  InspectorInstrumentation::didReceiveXHRResponse(scriptExecutionContext(),
-                                                  identifier);
-
+void XMLHttpRequest::didReceiveResponse(const ResourceResponse& response) {
   m_response = response;
   m_responseEncoding = extractCharsetFromMediaType(m_mimeTypeOverride);
   if (m_responseEncoding.isEmpty())
@@ -1088,7 +1080,6 @@ void XMLHttpRequest::didReceiveResponse(unsigned long identifier,
 }
 
 void XMLHttpRequest::didReceiveAuthenticationCancellation(
-    unsigned long,
     const ResourceResponse& failureResponse) {
   m_response = failureResponse;
 }

@@ -109,7 +109,6 @@ class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
   virtual void receivedCancellation(SubresourceLoader*,
                                     const AuthenticationChallenge&);
 
-  void didReceiveResponse(unsigned long identifier, const ResourceResponse&);
   void didFinishLoading(unsigned long identifier, double finishTime);
   void makeSimpleCrossOriginAccessRequest(const ResourceRequest& request);
   void makeCrossOriginAccessRequestWithPreflight(
