@@ -125,7 +125,7 @@ void SVGFontFaceElement::parseMappedAttribute(Attribute* attr) {
 }
 
 unsigned SVGFontFaceElement::unitsPerEm() const {
-  const AtomicString& value = getAttribute(units_per_emAttr);
+  const AtomicString& value = fastGetAttribute(units_per_emAttr);
   if (value.isEmpty())
     return gDefaultUnitsPerEm;
 
@@ -133,7 +133,7 @@ unsigned SVGFontFaceElement::unitsPerEm() const {
 }
 
 int SVGFontFaceElement::xHeight() const {
-  return static_cast<int>(ceilf(getAttribute(x_heightAttr).toFloat()));
+  return static_cast<int>(ceilf(fastGetAttribute(x_heightAttr).toFloat()));
 }
 
 float SVGFontFaceElement::horizontalOriginX() const {
@@ -146,7 +146,7 @@ float SVGFontFaceElement::horizontalOriginX() const {
   // glyphs in the font.)
   // If the attribute is not specified, the effect is as if a value of "0" were
   // specified.
-  return m_fontElement->getAttribute(horiz_origin_xAttr).toFloat();
+  return m_fontElement->fastGetAttribute(horiz_origin_xAttr).toFloat();
 }
 
 float SVGFontFaceElement::horizontalOriginY() const {
@@ -159,7 +159,7 @@ float SVGFontFaceElement::horizontalOriginY() const {
   // glyphs in the font.)
   // If the attribute is not specified, the effect is as if a value of "0" were
   // specified.
-  return m_fontElement->getAttribute(horiz_origin_yAttr).toFloat();
+  return m_fontElement->fastGetAttribute(horiz_origin_yAttr).toFloat();
 }
 
 float SVGFontFaceElement::horizontalAdvanceX() const {
@@ -171,7 +171,7 @@ float SVGFontFaceElement::horizontalAdvanceX() const {
   // widths are required to be non-negative, even if the glyph is typically
   // rendered right-to-left,
   // as in Hebrew and Arabic scripts.
-  return m_fontElement->getAttribute(horiz_adv_xAttr).toFloat();
+  return m_fontElement->fastGetAttribute(horiz_adv_xAttr).toFloat();
 }
 
 float SVGFontFaceElement::verticalOriginX() const {
@@ -183,7 +183,8 @@ float SVGFontFaceElement::verticalOriginX() const {
   // drawing vertically oriented text. If the attribute is not specified, the
   // effect is as if the attribute
   // were set to half of the effective value of attribute horiz-adv-x.
-  const AtomicString& value = m_fontElement->getAttribute(vert_origin_xAttr);
+  const AtomicString& value =
+      m_fontElement->fastGetAttribute(vert_origin_xAttr);
   if (value.isEmpty())
     return horizontalAdvanceX() / 2.0f;
 
@@ -199,7 +200,8 @@ float SVGFontFaceElement::verticalOriginY() const {
   // drawing vertically oriented text. If the attribute is not specified, the
   // effect is as if the attribute
   // were set to the position specified by the font's ascent attribute.
-  const AtomicString& value = m_fontElement->getAttribute(vert_origin_yAttr);
+  const AtomicString& value =
+      m_fontElement->fastGetAttribute(vert_origin_yAttr);
   if (value.isEmpty())
     return ascent();
 
@@ -214,7 +216,7 @@ float SVGFontFaceElement::verticalAdvanceY() const {
   // orientation. If the attribute is
   // not specified, the effect is as if a value equivalent of one em were
   // specified (see units-per-em).
-  const AtomicString& value = m_fontElement->getAttribute(vert_adv_yAttr);
+  const AtomicString& value = m_fontElement->fastGetAttribute(vert_adv_yAttr);
   if (value.isEmpty())
     return 1.0f;
 
@@ -229,13 +231,13 @@ int SVGFontFaceElement::ascent() const {
   // the effect is as if the attribute were set to the difference between the
   // units-per-em value and the
   // vert-origin-y value for the corresponding font.
-  const AtomicString& ascentValue = getAttribute(ascentAttr);
+  const AtomicString& ascentValue = fastGetAttribute(ascentAttr);
   if (!ascentValue.isEmpty())
     return static_cast<int>(ceilf(ascentValue.toFloat()));
 
   if (m_fontElement) {
     const AtomicString& vertOriginY =
-        m_fontElement->getAttribute(vert_origin_yAttr);
+        m_fontElement->fastGetAttribute(vert_origin_yAttr);
     if (!vertOriginY.isEmpty())
       return static_cast<int>(unitsPerEm()) -
              static_cast<int>(ceilf(vertOriginY.toFloat()));
@@ -252,7 +254,7 @@ int SVGFontFaceElement::descent() const {
   // attribute is not specified,
   // the effect is as if the attribute were set to the vert-origin-y value for
   // the corresponding font.
-  const AtomicString& descentValue = getAttribute(descentAttr);
+  const AtomicString& descentValue = fastGetAttribute(descentAttr);
   if (!descentValue.isEmpty()) {
     // 14 different W3C SVG 1.1 testcases use a negative descent value,
     // where a positive was meant to be used  Including:
@@ -264,7 +266,7 @@ int SVGFontFaceElement::descent() const {
 
   if (m_fontElement) {
     const AtomicString& vertOriginY =
-        m_fontElement->getAttribute(vert_origin_yAttr);
+        m_fontElement->fastGetAttribute(vert_origin_yAttr);
     if (!vertOriginY.isEmpty())
       return static_cast<int>(ceilf(vertOriginY.toFloat()));
   }
