@@ -56,6 +56,7 @@ bool decode(ArgumentDecoder*, RetainPtr<NSNumber>&);
 // NSString
 void encode(ArgumentEncoder*, NSString*);
 bool decode(ArgumentDecoder*, RetainPtr<NSString>&);
-}
+
+}  // namespace CoreIPC
 
 #endif  // ArgumentCodersMac_h
