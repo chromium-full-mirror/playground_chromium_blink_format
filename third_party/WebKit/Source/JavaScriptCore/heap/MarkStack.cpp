@@ -49,7 +49,7 @@ void MarkStack::append(ConservativeRoots& conservativeRoots) {
     internalAppend(roots[i]);
 }
 
-inline void MarkStack::visitChildren(JSCell* cell) {
+inline void SlotVisitor::visitChildren(JSCell* cell) {
   ASSERT(Heap::isMarked(cell));
   if (cell->structure()->typeInfo().type() < CompoundType) {
     cell->JSCell::visitChildren(*this);
@@ -76,7 +76,7 @@ inline void MarkStack::visitChildren(JSCell* cell) {
   cell->visitChildren(*this);
 }
 
-void MarkStack::drain() {
+void SlotVisitor::drain() {
 #if !ASSERT_DISABLED
   ASSERT(!m_isDraining);
   m_isDraining = true;

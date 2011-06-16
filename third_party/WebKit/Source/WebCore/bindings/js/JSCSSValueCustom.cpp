@@ -48,7 +48,7 @@ namespace WebCore {
 bool JSCSSValueOwner::isReachableFromOpaqueRoots(
     JSC::Handle<JSC::Unknown> handle,
     void* context,
-    MarkStack& markStack) {
+    SlotVisitor& visitor) {
   JSCSSValue* jsCSSValue = static_cast<JSCSSValue*>(handle.get().asCell());
   if (!jsCSSValue->hasCustomProperties())
     return false;
@@ -56,7 +56,7 @@ bool JSCSSValueOwner::isReachableFromOpaqueRoots(
   void* root = world->m_cssValueRoots.get(jsCSSValue->impl());
   if (!root)
     return false;
-  return markStack.containsOpaqueRoot(root);
+  return visitor.containsOpaqueRoot(root);
 }
 
 void JSCSSValueOwner::finalize(JSC::Handle<JSC::Unknown> handle,
