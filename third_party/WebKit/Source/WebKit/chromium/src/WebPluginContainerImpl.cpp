@@ -366,10 +366,16 @@ void WebPluginContainerImpl::loadFrameRequest(const WebURLRequest& request,
 
   FrameLoadRequest frameRequest(frame->document()->securityOrigin(),
                                 request.toResourceRequest(), target);
-  UserGestureIndicator gestureIndicator(request.hasUserGesture()
-                                            ? DefinitelyProcessingUserGesture
-                                            : PossiblyProcessingUserGesture);
-  frame->loader()->loadFrameRequest(frameRequest, false, false, 0, 0,
+
+  UserGestureIndicator gestureIndicator(
+      request.hasUserGesture() ? DefinitelyProcessingUserGesture
+                               : DefinitelyNotProcessingUserGesture);
+
+  frame->loader()->loadFrameRequest(frameRequest,
+                                    false,  // lock history
+                                    false,  // lock back forward list
+                                    0,      // event
+                                    0,      // form state
                                     SendReferrer);
 }
 

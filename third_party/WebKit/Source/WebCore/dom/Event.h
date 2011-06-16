@@ -151,6 +151,8 @@ class Event : public RefCounted<Event> {
 #if ENABLE(MEDIA_STREAM)
   virtual bool isStreamEvent() const;
 #endif
+  bool fromUserGesture();
+
   bool propagationStopped() const {
     return m_propagationStopped || m_immediatePropagationStopped;
   }

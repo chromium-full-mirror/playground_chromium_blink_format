@@ -383,7 +383,7 @@ void HTMLMediaElement::insertedIntoDocument() {
 void HTMLMediaElement::removedFromDocument() {
   LOG(Media, "HTMLMediaElement::removedFromDocument");
   if (m_networkState > NETWORK_EMPTY)
-    pause();
+    pause(processingUserGesture());
   if (m_isFullscreen)
     exitFullscreen();
   HTMLElement::removedFromDocument();
@@ -507,14 +507,14 @@ String HTMLMediaElement::canPlayType(const String& mimeType) const {
   return canPlay;
 }
 
-void HTMLMediaElement::load(ExceptionCode& ec) {
-  LOG(Media, "HTMLMediaElement::load()");
+void HTMLMediaElement::load(bool isUserGesture, ExceptionCode& ec) {
+  LOG(Media, "HTMLMediaElement::load(isUserGesture : %s)",
+      boolString(isUserGesture));
 
-  if (m_restrictions & RequireUserGestureForLoadRestriction &&
-      !ScriptController::processingUserGesture())
+  if (m_restrictions & RequireUserGestureForLoadRestriction && !isUserGesture)
     ec = INVALID_STATE_ERR;
   else {
-    m_loadInitiatedByUserGesture = ScriptController::processingUserGesture();
+    m_loadInitiatedByUserGesture = isUserGesture;
     prepareForLoad();
     loadInternal();
   }
@@ -1526,21 +1526,23 @@ void HTMLMediaElement::setPreload(const String& preload) {
   setAttribute(preloadAttr, preload);
 }
 
-void HTMLMediaElement::play() {
-  LOG(Media, "HTMLMediaElement::play()");
+void HTMLMediaElement::play(bool isUserGesture) {
+  LOG(Media, "HTMLMediaElement::play(isUserGesture : %s)",
+      boolString(isUserGesture));
 
   if (m_restrictions & RequireUserGestureForRateChangeRestriction &&
-      !ScriptController::processingUserGesture())
+      !isUserGesture)
     return;
 
-  Settings* settings = document()->settings();
+  Document* doc = document();
+  Settings* settings = doc->settings();
   if (settings && settings->needsSiteSpecificQuirks() &&
       m_dispatchingCanPlayEvent && !m_loadInitiatedByUserGesture) {
     // It should be impossible to be processing the canplay event while handling
     // a user gesture
     // since it is dispatched asynchronously.
-    ASSERT(!ScriptController::processingUserGesture());
-    String host = document()->baseURL().host();
+    ASSERT(!isUserGesture);
+    String host = doc->baseURL().host();
     if (host.endsWith(".npr.org", false) || equalIgnoringCase(host, "npr.org"))
       return;
   }
@@ -1575,11 +1577,12 @@ void HTMLMediaElement::playInternal() {
   updatePlayState();
 }
 
-void HTMLMediaElement::pause() {
-  LOG(Media, "HTMLMediaElement::pause()");
+void HTMLMediaElement::pause(bool isUserGesture) {
+  LOG(Media, "HTMLMediaElement::pause(isUserGesture : %s)",
+      boolString(isUserGesture));
 
   if (m_restrictions & RequireUserGestureForRateChangeRestriction &&
-      !ScriptController::processingUserGesture())
+      !isUserGesture)
     return;
 
   pauseInternal();
@@ -1702,7 +1705,7 @@ void HTMLMediaElement::beginScrubbing() {
       // pause first. Do
       // a "hard pause" so an event is generated, since we want to stay paused
       // after scrubbing finishes.
-      pause();
+      pause(processingUserGesture());
     } else {
       // Not at the end but we still want to pause playback so the media engine
       // doesn't try to
@@ -2466,7 +2469,7 @@ void HTMLMediaElement::resume() {
     //  immediately afterwards).
     // This behavior is not specified but it seems like a sensible thing to do.
     ExceptionCode ec;
-    load(ec);
+    load(processingUserGesture(), ec);
   }
 
   if (renderer())
@@ -2499,6 +2502,16 @@ void HTMLMediaElement::defaultEventHandler(Event* event) {
 #else
   HTMLElement::defaultEventHandler(event);
 #endif
+}
+
+// FIXME: We should remove this function in favor of just calling
+// ScriptController::processingUserGesture().
+bool HTMLMediaElement::processingUserGesture() const {
+  // FIXME: We should remove this check, but it seems to be needed to stop
+  // some media tests from crashing.
+  if (!document()->frame())
+    return true;
+  return ScriptController::processingUserGesture();
 }
 
 #if ENABLE(PLUGIN_PROXY_FOR_VIDEO)

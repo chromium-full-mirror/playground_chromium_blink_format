@@ -41,16 +41,20 @@ class UserGestureIndicator {
 
  public:
   static bool processingUserGesture() {
-    return s_state == DefinitelyProcessingUserGesture;
+    return s_processingUserGesture == DefinitelyProcessingUserGesture;
+  }
+  static ProcessingUserGestureState getUserGestureState() {
+    return s_processingUserGesture;
   }
 
   explicit UserGestureIndicator(ProcessingUserGestureState);
   ~UserGestureIndicator();
 
  private:
-  static ProcessingUserGestureState s_state;
-  ProcessingUserGestureState m_previousState;
+  static ProcessingUserGestureState s_processingUserGesture;
+  ProcessingUserGestureState m_previousValue;
 };
-}
 
-#endif
+}  // namespace WebCore
+
+#endif  // UserGestureIndicator_h

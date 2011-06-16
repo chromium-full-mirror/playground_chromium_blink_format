@@ -105,7 +105,7 @@ class HTMLMediaElement : public HTMLElement,
   void setPreload(const String&);
 
   PassRefPtr<TimeRanges> buffered() const;
-  void load(ExceptionCode&);
+  void load(bool isUserGesture, ExceptionCode&);
   String canPlayType(const String& mimeType) const;
 
   // ready state
@@ -138,8 +138,8 @@ class HTMLMediaElement : public HTMLElement,
   void setAutoplay(bool b);
   bool loop() const;
   void setLoop(bool b);
-  void play();
-  void pause();
+  void play(bool isUserGesture);
+  void pause(bool isUserGesture);
 
   // captions
   bool webkitHasClosedCaptions() const;
@@ -195,6 +195,8 @@ class HTMLMediaElement : public HTMLElement,
   void setClosedCaptionsVisible(bool);
 
   MediaControls* mediaControls();
+
+  bool processingUserGesture() const;
 
   void sourceWillBeRemoved(HTMLSourceElement*);
   void sourceWasAdded(HTMLSourceElement*);
