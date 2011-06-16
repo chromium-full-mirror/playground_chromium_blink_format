@@ -384,6 +384,13 @@ class CodeBlock {
     return m_methodCallLinkInfos[index];
   }
 #endif
+  unsigned globalResolveInfoCount() const {
+#if ENABLE(JIT)
+    if (m_globalData->canUseJIT())
+      return m_globalResolveInfos.size();
+#endif
+    return 0;
+  }
 
   // Exception handling support
 

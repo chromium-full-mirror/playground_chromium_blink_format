@@ -593,6 +593,7 @@ class BytecodeGenerator {
   void addParameter(const Identifier&, int parameterIndex);
 
   void preserveLastVar();
+  bool shouldAvoidResolveGlobal();
 
   RegisterID& registerFor(int index) {
     if (index >= 0)

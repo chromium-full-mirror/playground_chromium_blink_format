@@ -1271,6 +1271,13 @@ RegisterID* BytecodeGenerator::emitInstanceOf(RegisterID* dst,
   return dst;
 }
 
+static const unsigned maxGlobalResolves = 128;
+
+bool BytecodeGenerator::shouldAvoidResolveGlobal() {
+  return m_codeBlock->globalResolveInfoCount() > maxGlobalResolves &&
+         !m_labelScopes.size();
+}
+
 RegisterID* BytecodeGenerator::emitResolve(RegisterID* dst,
                                            const Identifier& property) {
   size_t depth = 0;
@@ -1285,6 +1292,10 @@ RegisterID* BytecodeGenerator::emitResolve(RegisterID* dst,
     instructions().append(dst->index());
     instructions().append(addConstant(property));
     return dst;
+  }
+  if (shouldAvoidResolveGlobal()) {
+    globalObject = 0;
+    requiresDynamicChecks = true;
   }
 
   if (globalObject) {
@@ -1447,7 +1458,12 @@ RegisterID* BytecodeGenerator::emitResolveWithBase(RegisterID* baseDst,
     emitGetScopedVar(propDst, depth, index, globalObject);
     return baseDst;
   }
-
+  if (shouldAvoidResolveGlobal()) {
+    emitOpcode(op_resolve);
+    instructions().append(propDst->index());
+    instructions().append(addConstant(property));
+    return baseDst;
+  }
 #if ENABLE(JIT)
   m_codeBlock->addGlobalResolveInfo(instructions().size());
 #endif
