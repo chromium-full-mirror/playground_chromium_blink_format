@@ -237,10 +237,6 @@ class RenderThemeQt : public RenderTheme {
   }
 
  private:
-  virtual String fileListNameForWidth(const Vector<String>& filenames,
-                                      const Font&,
-                                      int width);
-
   void paintMediaBackground(QPainter* painter, const IntRect& r) const;
   double mediaControlsBaselineOpacity() const;
   QColor getMediaControlForegroundColor(RenderObject* o = 0) const;
@@ -248,6 +244,10 @@ class RenderThemeQt : public RenderTheme {
   void computeSizeBasedOnStyle(RenderStyle* renderStyle) const;
 
  private:
+  virtual String fileListNameForWidth(const Vector<String>& filenames,
+                                      const Font&,
+                                      int width);
+
   bool supportsFocus(ControlPart) const;
 
   ControlPart initializeCommonQStyleOptions(QStyleOption&, RenderObject*) const;
