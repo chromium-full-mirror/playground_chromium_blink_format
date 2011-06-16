@@ -187,7 +187,8 @@ void Notification::stopLoading() {
   m_loader->cancel();
 }
 
-void Notification::didReceiveResponse(const ResourceResponse& response) {
+void Notification::didReceiveResponse(unsigned long,
+                                      const ResourceResponse& response) {
   int status = response.httpStatusCode();
   if (status && (status < 200 || status > 299)) {
     stopLoading();
@@ -213,6 +214,7 @@ void Notification::didFailRedirectCheck() {
 }
 
 void Notification::didReceiveAuthenticationCancellation(
+    unsigned long,
     const ResourceResponse&) {
   finishLoading();
 }
