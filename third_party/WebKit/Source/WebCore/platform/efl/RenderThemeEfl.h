@@ -267,6 +267,8 @@ class RenderThemeEfl : public RenderTheme {
   virtual bool paintProgressBar(RenderObject*,
                                 const PaintInfo&,
                                 const IntRect&);
+  virtual double animationRepeatIntervalForProgressBar(RenderProgress*) const;
+  virtual double animationDurationForProgressBar(RenderProgress*) const;
 #endif
 
 #if ENABLE(VIDEO)
