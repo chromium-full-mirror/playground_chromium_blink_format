@@ -62,8 +62,7 @@ class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
       Document*,
       ThreadableLoaderClient*,
       const ResourceRequest&,
-      const ThreadableLoaderOptions&,
-      const String& optionalOutgoingReferrer = String());
+      const ThreadableLoaderOptions&);
   virtual ~DocumentThreadableLoader();
 
   virtual void cancel();
@@ -83,8 +82,7 @@ class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
                            ThreadableLoaderClient*,
                            BlockingBehavior,
                            const ResourceRequest&,
-                           const ThreadableLoaderOptions&,
-                           const String& optionalOutgoingReferrer);
+                           const ThreadableLoaderOptions&);
 
   virtual void willSendRequest(SubresourceLoader*,
                                ResourceRequest&,
@@ -126,7 +124,6 @@ class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
   ThreadableLoaderClient* m_client;
   Document* m_document;
   ThreadableLoaderOptions m_options;
-  String m_optionalOutgoingReferrer;
   bool m_sameOriginRequest;
   bool m_async;
   OwnPtr<ResourceRequest>

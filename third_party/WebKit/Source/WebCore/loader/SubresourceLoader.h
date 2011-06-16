@@ -48,7 +48,6 @@ class SubresourceLoader : public ResourceLoader {
       SecurityCheckPolicy = DoSecurityCheck,
       bool sendResourceLoadCallbacks = true,
       bool shouldContentSniff = true,
-      const String& optionalOutgoingReferrer = String(),
       bool shouldBufferData = true);
 
   void clearClient() { m_client = 0; }
