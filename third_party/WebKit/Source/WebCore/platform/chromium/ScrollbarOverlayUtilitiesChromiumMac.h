@@ -59,12 +59,6 @@ void wkScrollbarPainterPaint(WKScrollbarPainterRef,
                              double value,
                              CGFloat proportion,
                              NSRect frameRect);
-void wkScrollbarPainterPaintTrack(WKScrollbarPainterRef,
-                                  bool enabled,
-                                  double value,
-                                  CGFloat proportion,
-                                  NSRect frameRect);
-void wkScrollbarPainterPaintKnob(WKScrollbarPainterRef);
 int wkScrollbarMinimumThumbLength(WKScrollbarPainterRef);
 void wkScrollbarPainterSetDelegate(WKScrollbarPainterRef,
                                    id scrollbarPainterDelegate);
