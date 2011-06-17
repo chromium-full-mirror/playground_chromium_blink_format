@@ -45,6 +45,9 @@ class QWEBKIT_EXPORT QWKPage : public QObject {
     Paste,
     SelectAll,
 
+    Undo,
+    Redo,
+
     WebActionCount
   };
 
