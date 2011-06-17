@@ -954,6 +954,8 @@ inline void CSSStyleSelector::initForStyleResolve(Element* e,
   m_ruleList = 0;
 
   m_fontDirty = false;
+
+  m_forcePseudoClassMask = DoNotForcePseudoClassMask;
 }
 
 static inline const AtomicString* linkAttribute(Node* node) {
@@ -2237,14 +2239,17 @@ void CSSStyleSelector::cacheBorderAndBackground() {
 
 PassRefPtr<CSSRuleList> CSSStyleSelector::styleRulesForElement(
     Element* e,
-    unsigned rulesToInclude) {
-  return pseudoStyleRulesForElement(e, NOPSEUDO, rulesToInclude);
+    unsigned rulesToInclude,
+    unsigned forcePseudoClassMask) {
+  return pseudoStyleRulesForElement(e, NOPSEUDO, rulesToInclude,
+                                    forcePseudoClassMask);
 }
 
 PassRefPtr<CSSRuleList> CSSStyleSelector::pseudoStyleRulesForElement(
     Element* e,
     PseudoId pseudoId,
-    unsigned rulesToInclude) {
+    unsigned rulesToInclude,
+    unsigned forcePseudoClassMask) {
   if (!e || !e->document()->haveStylesheetsLoaded())
     return 0;
 
@@ -2252,6 +2257,7 @@ PassRefPtr<CSSRuleList> CSSStyleSelector::pseudoStyleRulesForElement(
 
   initElement(e);
   initForStyleResolve(e, 0, pseudoId);
+  m_forcePseudoClassMask = forcePseudoClassMask;
 
   if (rulesToInclude & UAAndUserCSSRules) {
     int firstUARule = -1, lastUARule = -1;
@@ -2278,6 +2284,7 @@ PassRefPtr<CSSRuleList> CSSStyleSelector::pseudoStyleRulesForElement(
   }
 
   m_checker.m_collectRulesOnly = false;
+  m_forcePseudoClassMask = DoNotForcePseudoClassMask;
 
   return m_ruleList.release();
 }
@@ -2302,9 +2309,10 @@ inline bool CSSStyleSelector::checkSelector(const RuleData& ruleData) {
   }
 
   // Slow path.
-  SelectorMatch match = m_checker.checkSelector(
-      ruleData.selector(), m_element, m_dynamicPseudo, false, false, style(),
-      m_parentNode ? m_parentNode->renderStyle() : 0);
+  SelectorMatch match =
+      m_checker.checkSelector(ruleData.selector(), m_element, m_dynamicPseudo,
+                              false, false, m_forcePseudoClassMask, style(),
+                              m_parentNode ? m_parentNode->renderStyle() : 0);
   if (match != SelectorMatches)
     return false;
   if (m_checker.m_pseudoStyle != NOPSEUDO &&
@@ -2459,6 +2467,7 @@ CSSStyleSelector::SelectorChecker::checkSelector(
     PseudoId& dynamicPseudo,
     bool isSubSelector,
     bool encounteredLink,
+    unsigned forcePseudoClassMask,
     RenderStyle* elementStyle,
     RenderStyle* elementParentStyle) const {
 #if ENABLE(SVG)
@@ -2471,7 +2480,7 @@ CSSStyleSelector::SelectorChecker::checkSelector(
 
   // first selector has to match
   if (!checkOneSelector(sel, e, dynamicPseudo, isSubSelector, encounteredLink,
-                        elementStyle, elementParentStyle))
+                        forcePseudoClassMask, elementStyle, elementParentStyle))
     return SelectorFailsLocally;
 
   // The rest of the selectors has to match
@@ -2508,7 +2517,8 @@ CSSStyleSelector::SelectorChecker::checkSelector(
           return SelectorFailsCompletely;
         e = static_cast<Element*>(n);
         SelectorMatch match =
-            checkSelector(sel, e, dynamicPseudo, false, encounteredLink);
+            checkSelector(sel, e, dynamicPseudo, false, encounteredLink,
+                          forcePseudoClassMask);
         if (match != SelectorFailsLocally)
           return match;
       }
@@ -2518,7 +2528,8 @@ CSSStyleSelector::SelectorChecker::checkSelector(
       if (!n || !n->isElementNode())
         return SelectorFailsCompletely;
       e = static_cast<Element*>(n);
-      return checkSelector(sel, e, dynamicPseudo, false, encounteredLink);
+      return checkSelector(sel, e, dynamicPseudo, false, encounteredLink,
+                           forcePseudoClassMask);
     }
     case CSSSelector::DirectAdjacent: {
       if (!m_collectRulesOnly && e->parentNode() &&
@@ -2535,7 +2546,8 @@ CSSStyleSelector::SelectorChecker::checkSelector(
         return SelectorFailsLocally;
       e = static_cast<Element*>(n);
       m_matchVisitedPseudoClass = false;
-      return checkSelector(sel, e, dynamicPseudo, false, encounteredLink);
+      return checkSelector(sel, e, dynamicPseudo, false, encounteredLink,
+                           forcePseudoClassMask);
     }
     case CSSSelector::IndirectAdjacent:
       if (!m_collectRulesOnly && e->parentNode() &&
@@ -2554,7 +2566,8 @@ CSSStyleSelector::SelectorChecker::checkSelector(
         e = static_cast<Element*>(n);
         m_matchVisitedPseudoClass = false;
         SelectorMatch match =
-            checkSelector(sel, e, dynamicPseudo, false, encounteredLink);
+            checkSelector(sel, e, dynamicPseudo, false, encounteredLink,
+                          forcePseudoClassMask);
         if (match != SelectorFailsLocally)
           return match;
       };
@@ -2571,13 +2584,15 @@ CSSStyleSelector::SelectorChecker::checkSelector(
             sel->m_match == CSSSelector::PseudoClass))
         return SelectorFailsCompletely;
       return checkSelector(sel, e, dynamicPseudo, true, encounteredLink,
-                           elementStyle, elementParentStyle);
+                           forcePseudoClassMask, elementStyle,
+                           elementParentStyle);
     case CSSSelector::ShadowDescendant: {
       Node* shadowHostNode = e->shadowAncestorNode();
       if (shadowHostNode == e || !shadowHostNode->isElementNode())
         return SelectorFailsCompletely;
       e = static_cast<Element*>(shadowHostNode);
-      return checkSelector(sel, e, dynamicPseudo, false, encounteredLink);
+      return checkSelector(sel, e, dynamicPseudo, false, encounteredLink,
+                           forcePseudoClassMask);
     }
   }
 
@@ -2659,6 +2674,7 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
     PseudoId& dynamicPseudo,
     bool isSubSelector,
     bool encounteredLink,
+    unsigned forcePseudoClassMask,
     RenderStyle* elementStyle,
     RenderStyle* elementParentStyle) const {
   ASSERT(e);
@@ -2770,7 +2786,8 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
         ASSERT(subSel->pseudoType() != CSSSelector::PseudoNot);
 
         if (!checkOneSelector(subSel, e, dynamicPseudo, true, encounteredLink,
-                              elementStyle, elementParentStyle))
+                              forcePseudoClassMask, elementStyle,
+                              elementParentStyle))
           return true;
       }
     } else if (dynamicPseudo != NOPSEUDO &&
@@ -2786,8 +2803,28 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
         return !m_document->page()->focusController()->isActive();
     }
 
+    CSSSelector::PseudoType pseudoType = sel->pseudoType();
+
+    // Check forced pseudo class mask first.
+    if (forcePseudoClassMask != DoNotForcePseudoClassMask) {
+      switch (pseudoType) {
+        case CSSSelector::PseudoLink:
+          return forcePseudoClassMask & ForceLink;
+        case CSSSelector::PseudoVisited:
+          return forcePseudoClassMask & ForceVisited;
+        case CSSSelector::PseudoFocus:
+          return forcePseudoClassMask & ForceFocus;
+        case CSSSelector::PseudoHover:
+          return forcePseudoClassMask & ForceHover;
+        case CSSSelector::PseudoActive:
+          return forcePseudoClassMask & ForceActive;
+        default:
+          break;
+      }
+    }
+
     // Normal element pseudo class checking.
-    switch (sel->pseudoType()) {
+    switch (pseudoType) {
       // Pseudo classes:
       case CSSSelector::PseudoNot:
         break;  // Already handled up above.
@@ -3116,7 +3153,7 @@ bool CSSStyleSelector::SelectorChecker::checkOneSelector(
         for (CSSSelector* selector = sel->selectorList()->first(); selector;
              selector = CSSSelectorList::next(selector)) {
           if (checkSelector(selector, e, dynamicPseudo, true, encounteredLink,
-                            elementStyle,
+                            forcePseudoClassMask, elementStyle,
                             elementParentStyle) == SelectorMatches)
             return true;
         }
