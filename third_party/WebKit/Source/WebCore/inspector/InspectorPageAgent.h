@@ -54,6 +54,7 @@ class InstrumentingAgents;
 class KURL;
 class Page;
 class RegularExpression;
+class SharedBuffer;
 
 typedef String ErrorString;
 
@@ -76,14 +77,15 @@ class InspectorPageAgent {
                                                Page*,
                                                InjectedScriptManager*);
 
+  static bool sharedBufferContent(PassRefPtr<SharedBuffer>,
+                                  const String& textEncodingName,
+                                  bool withBase64Encode,
+                                  String* result);
   static void resourceContent(ErrorString*,
                               Frame*,
                               const KURL&,
+                              bool base64Encode,
                               String* result);
-  static void resourceContentBase64(ErrorString*,
-                                    Frame*,
-                                    const KURL&,
-                                    String* result);
 
   static PassRefPtr<SharedBuffer> resourceData(Frame*,
                                                const KURL&,

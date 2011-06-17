@@ -1131,7 +1131,8 @@ bool InspectorStyleSheet::resourceStyleSheetText(String* result) const {
 
   String error;
   InspectorPageAgent::resourceContent(&error, ownerDocument()->frame(),
-                                      m_pageStyleSheet->finalURL(), result);
+                                      m_pageStyleSheet->finalURL(), false,
+                                      result);
   return error.isEmpty();
 }
 

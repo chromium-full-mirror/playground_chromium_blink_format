@@ -177,9 +177,11 @@ class InspectorInstrumentation {
                                       int dataLength,
                                       int encodedDataLength);
   static void didFinishLoading(Frame*,
+                               DocumentLoader*,
                                unsigned long identifier,
                                double finishTime);
   static void didFailLoading(Frame*,
+                             DocumentLoader*,
                              unsigned long identifier,
                              const ResourceError&);
   static void resourceRetrievedByXMLHttpRequest(ScriptExecutionContext*,
@@ -436,9 +438,11 @@ class InspectorInstrumentation {
                                           int encodedDataLength);
   static void didFinishLoadingImpl(InstrumentingAgents*,
                                    unsigned long identifier,
+                                   DocumentLoader*,
                                    double finishTime);
   static void didFailLoadingImpl(InstrumentingAgents*,
                                  unsigned long identifier,
+                                 DocumentLoader*,
                                  const ResourceError&);
   static void resourceRetrievedByXMLHttpRequestImpl(InstrumentingAgents*,
                                                     unsigned long identifier,
@@ -1111,23 +1115,25 @@ inline void InspectorInstrumentation::didReceiveContentLength(
 }
 
 inline void InspectorInstrumentation::didFinishLoading(Frame* frame,
+                                                       DocumentLoader* loader,
                                                        unsigned long identifier,
                                                        double finishTime) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
-    didFinishLoadingImpl(instrumentingAgents, identifier, finishTime);
+    didFinishLoadingImpl(instrumentingAgents, identifier, loader, finishTime);
 #endif
 }
 
 inline void InspectorInstrumentation::didFailLoading(
     Frame* frame,
+    DocumentLoader* loader,
     unsigned long identifier,
     const ResourceError& error) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
-    didFailLoadingImpl(instrumentingAgents, identifier, error);
+    didFailLoadingImpl(instrumentingAgents, identifier, loader, error);
 #endif
 }
 

@@ -112,12 +112,24 @@ static bool prepareCachedResourceBuffer(CachedResource* cachedResource,
   return true;
 }
 
-static bool decodeCachedResource(CachedResource* cachedResource,
-                                 String* result) {
+static bool cachedResourceContent(CachedResource* cachedResource,
+                                  bool withBase64Encode,
+                                  String* result) {
   bool hasZeroSize;
   bool prepared = prepareCachedResourceBuffer(cachedResource, &hasZeroSize);
   if (!prepared)
     return false;
+
+  if (withBase64Encode) {
+    RefPtr<SharedBuffer> buffer =
+        hasZeroSize ? SharedBuffer::create() : cachedResource->data();
+
+    if (!buffer)
+      return false;
+
+    *result = base64Encode(buffer->data(), buffer->size());
+    return true;
+  }
 
   if (cachedResource) {
     switch (cachedResource->type()) {
@@ -140,10 +152,29 @@ static bool decodeCachedResource(CachedResource* cachedResource,
   return false;
 }
 
-static bool decodeMainResource(Frame* frame, String* result) {
-  String textEncodingName = frame->document()->inputEncoding();
+static bool mainResourceContent(Frame* frame,
+                                bool withBase64Encode,
+                                String* result) {
   RefPtr<SharedBuffer> buffer =
       frame->loader()->documentLoader()->mainResourceData();
+  if (!buffer)
+    return false;
+  String textEncodingName = frame->document()->inputEncoding();
+
+  return InspectorPageAgent::sharedBufferContent(buffer, textEncodingName,
+                                                 withBase64Encode, result);
+}
+
+// static
+bool InspectorPageAgent::sharedBufferContent(PassRefPtr<SharedBuffer> buffer,
+                                             const String& textEncodingName,
+                                             bool withBase64Encode,
+                                             String* result) {
+  if (withBase64Encode) {
+    *result = base64Encode(buffer->data(), buffer->size());
+    return true;
+  }
+
   return decodeSharedBuffer(buffer, textEncodingName, result);
 }
 
@@ -155,9 +186,11 @@ PassOwnPtr<InspectorPageAgent> InspectorPageAgent::create(
       new InspectorPageAgent(instrumentingAgents, page, injectedScriptManager));
 }
 
+// static
 void InspectorPageAgent::resourceContent(ErrorString* errorString,
                                          Frame* frame,
                                          const KURL& url,
+                                         bool base64Encode,
                                          String* result) {
   if (!frame) {
     *errorString = "No frame to get resource content for";
@@ -166,59 +199,22 @@ void InspectorPageAgent::resourceContent(ErrorString* errorString,
 
   FrameLoader* frameLoader = frame->loader();
   DocumentLoader* loader = frameLoader->documentLoader();
-  RefPtr<SharedBuffer> buffer;
-  bool success = false;
-  if (equalIgnoringFragmentIdentifier(url, loader->url()))
-    success = decodeMainResource(frame, result);
-  if (!success)
-    success = decodeCachedResource(cachedResource(frame, url), result);
 
-  if (!success)
-    *errorString = "No resource with given URL found";
-}
-
-void InspectorPageAgent::resourceContentBase64(ErrorString* errorString,
-                                               Frame* frame,
-                                               const KURL& url,
-                                               String* result) {
-  String textEncodingName;
-  RefPtr<SharedBuffer> data =
-      InspectorPageAgent::resourceData(frame, url, &textEncodingName);
-  if (!data) {
-    *result = String();
-    *errorString = "No resource with given URL found";
+  if (!loader) {
+    *errorString = "No documentLoader for frame to get resource content for";
     return;
   }
 
-  *result = base64Encode(data->data(), data->size());
-}
-
-PassRefPtr<SharedBuffer> InspectorPageAgent::resourceData(
-    Frame* frame,
-    const KURL& url,
-    String* textEncodingName) {
   RefPtr<SharedBuffer> buffer;
-  FrameLoader* frameLoader = frame->loader();
-  DocumentLoader* loader = frameLoader->documentLoader();
-  if (equalIgnoringFragmentIdentifier(url, loader->url())) {
-    *textEncodingName = frame->document()->inputEncoding();
-    buffer = frameLoader->documentLoader()->mainResourceData();
-    if (buffer)
-      return buffer;
-  }
+  bool success = false;
+  if (equalIgnoringFragmentIdentifier(url, loader->url()))
+    success = mainResourceContent(frame, base64Encode, result);
+  if (!success)
+    success =
+        cachedResourceContent(cachedResource(frame, url), base64Encode, result);
 
-  CachedResource* cachedResource =
-      InspectorPageAgent::cachedResource(frame, url);
-  if (!cachedResource)
-    return 0;
-
-  bool hasZeroSize;
-  bool prepared = prepareCachedResourceBuffer(cachedResource, &hasZeroSize);
-  if (!prepared)
-    return 0;
-
-  *textEncodingName = cachedResource->encoding();
-  return hasZeroSize ? SharedBuffer::create() : cachedResource->data();
+  if (!success)
+    *errorString = "No resource with given URL found";
 }
 
 CachedResource* InspectorPageAgent::cachedResource(Frame* frame,
@@ -464,12 +460,9 @@ void InspectorPageAgent::getResourceContent(
     *errorString = "No frame for given id found";
     return;
   }
-  if (optionalBase64Encode ? *optionalBase64Encode : false)
-    InspectorPageAgent::resourceContentBase64(
-        errorString, frame, KURL(ParsedURLString, url), content);
-  else
-    InspectorPageAgent::resourceContent(errorString, frame,
-                                        KURL(ParsedURLString, url), content);
+  bool base64Encode = optionalBase64Encode ? *optionalBase64Encode : false;
+  resourceContent(errorString, frame, KURL(ParsedURLString, url), base64Encode,
+                  content);
 }
 
 static String createSearchRegexSource(const String& text) {
@@ -539,7 +532,7 @@ void InspectorPageAgent::searchInResources(
       switch (InspectorPageAgent::cachedResourceType(*cachedResource)) {
         case InspectorPageAgent::StylesheetResource:
         case InspectorPageAgent::ScriptResource:
-          if (decodeCachedResource(cachedResource, &content)) {
+          if (cachedResourceContent(cachedResource, false, &content)) {
             int matchesCount = countRegularExpressionMatches(regex, content);
             if (matchesCount)
               result->pushValue(buildObjectForSearchMatch(
@@ -550,7 +543,7 @@ void InspectorPageAgent::searchInResources(
           break;
       }
     }
-    if (decodeMainResource(frame, &content)) {
+    if (mainResourceContent(frame, false, &content)) {
       int matchesCount = countRegularExpressionMatches(regex, content);
       if (matchesCount)
         result->pushValue(buildObjectForSearchMatch(

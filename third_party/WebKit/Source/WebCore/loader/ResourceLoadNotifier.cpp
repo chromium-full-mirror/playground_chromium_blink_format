@@ -108,8 +108,8 @@ void ResourceLoadNotifier::didFailToLoad(ResourceLoader* loader,
     m_frame->loader()->client()->dispatchDidFailLoading(
         loader->documentLoader(), loader->identifier(), error);
 
-  InspectorInstrumentation::didFailLoading(m_frame, loader->identifier(),
-                                           error);
+  InspectorInstrumentation::didFailLoading(m_frame, loader->documentLoader(),
+                                           loader->identifier(), error);
 }
 
 void ResourceLoadNotifier::assignIdentifierToInitialRequest(
@@ -174,7 +174,8 @@ void ResourceLoadNotifier::dispatchDidFinishLoading(DocumentLoader* loader,
                                                     double finishTime) {
   m_frame->loader()->client()->dispatchDidFinishLoading(loader, identifier);
 
-  InspectorInstrumentation::didFinishLoading(m_frame, identifier, finishTime);
+  InspectorInstrumentation::didFinishLoading(m_frame, loader, identifier,
+                                             finishTime);
 }
 
 void ResourceLoadNotifier::dispatchTransferLoadingResourceFromPage(
