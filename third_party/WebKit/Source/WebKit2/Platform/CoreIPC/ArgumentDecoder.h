@@ -53,9 +53,6 @@ class ArgumentDecoder {
   // the ArgumentDecoder object.
   bool decodeVariableLengthByteArray(DataReference&);
 
-  bool decodeBytes(Vector<uint8_t>&);
-  bool decodeBytes(uint8_t*, size_t);
-
   bool decodeBool(bool&);
   bool decodeUInt32(uint32_t&);
   bool decodeUInt64(uint64_t&);
