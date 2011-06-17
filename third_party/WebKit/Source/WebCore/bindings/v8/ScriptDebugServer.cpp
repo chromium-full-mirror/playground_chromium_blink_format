@@ -36,6 +36,7 @@
 #include "DebuggerScriptSource.h"
 #include "JavaScriptCallFrame.h"
 #include "ScriptDebugListener.h"
+#include "ScriptObject.h"
 #include "V8Binding.h"
 #include "V8JavaScriptCallFrame.h"
 #include <wtf/StdLibExtras.h>
@@ -227,7 +228,8 @@ void ScriptDebugServer::stepOutOfFunction() {
 bool ScriptDebugServer::editScriptSource(const String& sourceID,
                                          const String& newContent,
                                          String* error,
-                                         ScriptValue* newCallFrames) {
+                                         ScriptValue* newCallFrames,
+                                         ScriptObject* result) {
   ensureDebuggerScriptCompiled();
   v8::HandleScope scope;
 
@@ -242,7 +244,7 @@ bool ScriptDebugServer::editScriptSource(const String& sourceID,
 
   v8::TryCatch tryCatch;
   tryCatch.SetVerbose(false);
-  v8::Handle<v8::Value> result =
+  v8::Handle<v8::Value> v8result =
       function->Call(m_debuggerScript.get(), 2, argv);
   if (tryCatch.HasCaught()) {
     v8::Local<v8::Message> message = tryCatch.Message();
@@ -252,7 +254,9 @@ bool ScriptDebugServer::editScriptSource(const String& sourceID,
       *error = "Unknown error.";
     return false;
   }
-  ASSERT(!result.IsEmpty());
+  ASSERT(!v8result.IsEmpty());
+  if (v8result->IsObject())
+    *result = ScriptObject(ScriptState::current(), v8result->ToObject());
 
   // Call stack may have changed after if the edited function was on the stack.
   if (isPaused())

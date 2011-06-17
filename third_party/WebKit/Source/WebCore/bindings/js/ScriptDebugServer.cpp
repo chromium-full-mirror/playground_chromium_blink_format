@@ -190,7 +190,8 @@ void ScriptDebugServer::stepOutOfFunction() {
 bool ScriptDebugServer::editScriptSource(const String&,
                                          const String&,
                                          String*,
-                                         ScriptValue*) {
+                                         ScriptValue*,
+                                         ScriptObject*) {
   // FIXME(40300): implement this.
   return false;
 }

@@ -46,6 +46,7 @@
 namespace WebCore {
 
 class ScriptDebugListener;
+class ScriptObject;
 class ScriptValue;
 
 class ScriptDebugServer {
@@ -80,7 +81,8 @@ class ScriptDebugServer {
   bool editScriptSource(const String& sourceID,
                         const String& newContent,
                         String* error,
-                        ScriptValue* newCallFrames);
+                        ScriptValue* newCallFrames,
+                        ScriptObject* result);
 
   void recompileAllJSFunctionsSoon() {}
   void recompileAllJSFunctions(Timer<ScriptDebugServer>* = 0) {}

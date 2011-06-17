@@ -325,14 +325,31 @@ PassRefPtr<InspectorObject> InspectorDebuggerAgent::resolveBreakpoint(
   return location;
 }
 
+static PassRefPtr<InspectorObject> scriptToInspectorObject(
+    ScriptObject scriptObject) {
+  if (scriptObject.hasNoValue())
+    return 0;
+  RefPtr<InspectorValue> value =
+      scriptObject.toInspectorValue(scriptObject.scriptState());
+  if (!value)
+    return 0;
+  return value->asObject();
+}
+
 void InspectorDebuggerAgent::editScriptSource(
     ErrorString* error,
     const String& sourceId,
     const String& newContent,
-    RefPtr<InspectorArray>* newCallFrames) {
-  if (scriptDebugServer().editScriptSource(sourceId, newContent, error,
-                                           &m_currentCallStack))
-    *newCallFrames = currentCallFrames();
+    RefPtr<InspectorArray>* newCallFrames,
+    RefPtr<InspectorObject>* result) {
+  ScriptObject resultObject;
+  if (!scriptDebugServer().editScriptSource(sourceId, newContent, error,
+                                            &m_currentCallStack, &resultObject))
+    return;
+  *newCallFrames = currentCallFrames();
+  RefPtr<InspectorObject> object = scriptToInspectorObject(resultObject);
+  if (object)
+    *result = object;
 }
 
 void InspectorDebuggerAgent::getScriptSource(ErrorString*,
