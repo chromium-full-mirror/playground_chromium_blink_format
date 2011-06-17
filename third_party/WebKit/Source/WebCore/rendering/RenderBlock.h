@@ -806,6 +806,7 @@ class RenderBlock : public RenderBox {
     return parent() && !hasColumns() && containsFloats() &&
            lowestFloatLogicalBottom() > logicalHeight();
   }
+  bool hasOverhangingFloat(RenderBox*);
   void addIntrudingFloats(RenderBlock* prev, int xoffset, int yoffset);
   int addOverhangingFloats(RenderBlock* child,
                            int xoffset,
