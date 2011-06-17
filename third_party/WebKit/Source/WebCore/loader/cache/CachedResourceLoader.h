@@ -118,6 +118,7 @@ class CachedResourceLoader {
                bool referencedFromBody);
   void checkForPendingPreloads();
   void printPreloadStats();
+  bool checkInsecureContent(CachedResource::Type, const KURL&) const;
 
  private:
   CachedResource* requestResource(
