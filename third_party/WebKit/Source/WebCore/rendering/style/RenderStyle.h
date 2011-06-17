@@ -2160,7 +2160,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return rareInheritedData->textStrokeColor;
   }
 
-  const Color colorIncludingFallback(int colorProperty, EBorderStyle) const;
+  const Color colorIncludingFallback(int colorProperty) const;
 
   void appendContent(PassOwnPtr<ContentData>);
 };
