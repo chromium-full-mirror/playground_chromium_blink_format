@@ -227,6 +227,7 @@ void ScriptDebugServer::stepOutOfFunction() {
 
 bool ScriptDebugServer::editScriptSource(const String& sourceID,
                                          const String& newContent,
+                                         bool preview,
                                          String* error,
                                          ScriptValue* newCallFrames,
                                          ScriptObject* result) {
@@ -240,12 +241,13 @@ bool ScriptDebugServer::editScriptSource(const String& sourceID,
 
   v8::Handle<v8::Function> function = v8::Local<v8::Function>::Cast(
       m_debuggerScript.get()->Get(v8::String::New("editScriptSource")));
-  v8::Handle<v8::Value> argv[] = {v8String(sourceID), v8String(newContent)};
+  v8::Handle<v8::Value> argv[] = {v8String(sourceID), v8String(newContent),
+                                  v8Boolean(preview)};
 
   v8::TryCatch tryCatch;
   tryCatch.SetVerbose(false);
   v8::Handle<v8::Value> v8result =
-      function->Call(m_debuggerScript.get(), 2, argv);
+      function->Call(m_debuggerScript.get(), 3, argv);
   if (tryCatch.HasCaught()) {
     v8::Local<v8::Message> message = tryCatch.Message();
     if (!message.IsEmpty())
@@ -259,7 +261,7 @@ bool ScriptDebugServer::editScriptSource(const String& sourceID,
     *result = ScriptObject(ScriptState::current(), v8result->ToObject());
 
   // Call stack may have changed after if the edited function was on the stack.
-  if (isPaused())
+  if (!preview && isPaused())
     *newCallFrames = currentCallFrame();
   return true;
 }

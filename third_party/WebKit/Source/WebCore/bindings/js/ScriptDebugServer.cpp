@@ -189,6 +189,7 @@ void ScriptDebugServer::stepOutOfFunction() {
 
 bool ScriptDebugServer::editScriptSource(const String&,
                                          const String&,
+                                         bool,
                                          String*,
                                          ScriptValue*,
                                          ScriptObject*) {

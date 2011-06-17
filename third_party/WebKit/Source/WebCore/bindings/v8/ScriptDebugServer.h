@@ -80,6 +80,7 @@ class ScriptDebugServer {
 
   bool editScriptSource(const String& sourceID,
                         const String& newContent,
+                        bool preview,
                         String* error,
                         ScriptValue* newCallFrames,
                         ScriptObject* result);
