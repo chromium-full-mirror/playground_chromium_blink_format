@@ -33,6 +33,7 @@
 #include "SegmentedString.h"
 #include <wtf/HashMap.h>
 #include <wtf/OwnPtr.h>
+#include <wtf/text/CString.h>
 #include <wtf/text/StringHash.h>
 
 #if USE(QXMLSTREAM)
@@ -58,10 +59,10 @@ class Text;
 class XMLParserContext : public RefCounted<XMLParserContext> {
  public:
   static PassRefPtr<XMLParserContext> createMemoryParser(xmlSAXHandlerPtr,
-                                                         void*,
-                                                         const char*);
+                                                         void* userData,
+                                                         const CString& chunk);
   static PassRefPtr<XMLParserContext> createStringParser(xmlSAXHandlerPtr,
-                                                         void*);
+                                                         void* userData);
   ~XMLParserContext();
   xmlParserCtxtPtr context() const { return m_context; }
 
@@ -183,7 +184,7 @@ class XMLDocumentParser : public ScriptableDocumentParser,
   void endDocument();
 #endif
  private:
-  void initializeParserContext(const char* chunk = 0);
+  void initializeParserContext(const CString& chunk = CString());
 
   void pushCurrentNode(ContainerNode*);
   void popCurrentNode();
