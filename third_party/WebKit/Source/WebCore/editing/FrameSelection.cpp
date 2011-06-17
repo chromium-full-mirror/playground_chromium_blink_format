@@ -560,10 +560,12 @@ VisiblePosition FrameSelection::modifyExtendingForward(
       pos = nextSentencePosition(pos);
       break;
     case LineGranularity:
-      pos = nextLinePosition(pos, xPosForVerticalArrowNavigation(EXTENT));
+      pos = nextLinePosition(
+          pos, lineDirectionPointForBlockDirectionNavigation(EXTENT));
       break;
     case ParagraphGranularity:
-      pos = nextParagraphPosition(pos, xPosForVerticalArrowNavigation(EXTENT));
+      pos = nextParagraphPosition(
+          pos, lineDirectionPointForBlockDirectionNavigation(EXTENT));
       break;
     case SentenceBoundary:
       pos = endOfSentence(endForPlatform());
@@ -650,12 +652,14 @@ VisiblePosition FrameSelection::modifyMovingForward(
       // nextLinePosition!)
       pos = endForPlatform();
       if (!isRange() || !isStartOfLine(pos))
-        pos = nextLinePosition(pos, xPosForVerticalArrowNavigation(START));
+        pos = nextLinePosition(
+            pos, lineDirectionPointForBlockDirectionNavigation(START));
       break;
     }
     case ParagraphGranularity:
-      pos = nextParagraphPosition(endForPlatform(),
-                                  xPosForVerticalArrowNavigation(START));
+      pos = nextParagraphPosition(
+          endForPlatform(),
+          lineDirectionPointForBlockDirectionNavigation(START));
       break;
     case SentenceBoundary:
       pos = endOfSentence(endForPlatform());
@@ -744,11 +748,12 @@ VisiblePosition FrameSelection::modifyExtendingBackward(
       pos = previousSentencePosition(pos);
       break;
     case LineGranularity:
-      pos = previousLinePosition(pos, xPosForVerticalArrowNavigation(EXTENT));
+      pos = previousLinePosition(
+          pos, lineDirectionPointForBlockDirectionNavigation(EXTENT));
       break;
     case ParagraphGranularity:
-      pos = previousParagraphPosition(pos,
-                                      xPosForVerticalArrowNavigation(EXTENT));
+      pos = previousParagraphPosition(
+          pos, lineDirectionPointForBlockDirectionNavigation(EXTENT));
       break;
     case SentenceBoundary:
       pos = startOfSentence(startForPlatform());
@@ -826,12 +831,14 @@ VisiblePosition FrameSelection::modifyMovingBackward(
           VisiblePosition(m_selection.extent(), m_selection.affinity()));
       break;
     case LineGranularity:
-      pos = previousLinePosition(startForPlatform(),
-                                 xPosForVerticalArrowNavigation(START));
+      pos = previousLinePosition(
+          startForPlatform(),
+          lineDirectionPointForBlockDirectionNavigation(START));
       break;
     case ParagraphGranularity:
-      pos = previousParagraphPosition(startForPlatform(),
-                                      xPosForVerticalArrowNavigation(START));
+      pos = previousParagraphPosition(
+          startForPlatform(),
+          lineDirectionPointForBlockDirectionNavigation(START));
       break;
     case SentenceBoundary:
       pos = startOfSentence(startForPlatform());
@@ -921,7 +928,7 @@ bool FrameSelection::modify(EAlteration alter,
   // be
   // the requested position type if there were no xPosForVerticalArrowNavigation
   // set.
-  int x = xPosForVerticalArrowNavigation(START);
+  int x = lineDirectionPointForBlockDirectionNavigation(START);
 
   switch (alter) {
     case AlterationMove:
@@ -1001,12 +1008,12 @@ bool FrameSelection::modify(EAlteration alter,
     case AlterationMove:
       pos = VisiblePosition(up ? m_selection.start() : m_selection.end(),
                             m_selection.affinity());
-      xPos = xPosForVerticalArrowNavigation(up ? START : END);
+      xPos = lineDirectionPointForBlockDirectionNavigation(up ? START : END);
       m_selection.setAffinity(up ? UPSTREAM : DOWNSTREAM);
       break;
     case AlterationExtend:
       pos = VisiblePosition(m_selection.extent(), m_selection.affinity());
-      xPos = xPosForVerticalArrowNavigation(EXTENT);
+      xPos = lineDirectionPointForBlockDirectionNavigation(EXTENT);
       m_selection.setAffinity(DOWNSTREAM);
       break;
   }
@@ -1057,7 +1064,8 @@ bool FrameSelection::modify(EAlteration alter,
   return true;
 }
 
-int FrameSelection::xPosForVerticalArrowNavigation(EPositionType type) {
+int FrameSelection::lineDirectionPointForBlockDirectionNavigation(
+    EPositionType type) {
   int x = 0;
 
   if (isNone())
@@ -1089,7 +1097,7 @@ int FrameSelection::xPosForVerticalArrowNavigation(EPositionType type) {
     // becomes visibility:hidden
     // after the selection is created and before this function is called.
     x = visiblePosition.isNotNull()
-            ? visiblePosition.xOffsetForVerticalNavigation()
+            ? visiblePosition.lineDirectionPointForBlockDirectionNavigation()
             : 0;
     m_xPosForVerticalArrowNavigation = x;
   } else

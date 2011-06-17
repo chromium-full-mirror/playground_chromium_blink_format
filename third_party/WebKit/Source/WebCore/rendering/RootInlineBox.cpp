@@ -539,6 +539,15 @@ static bool isEditableLeaf(InlineBox* leaf) {
          leaf->renderer()->node()->rendererIsEditable();
 }
 
+InlineBox* RootInlineBox::closestLeafChildForPoint(
+    const IntPoint& pointInContents,
+    bool onlyEditableLeaves) {
+  return closestLeafChildForLogicalLeftPosition(
+      block()->isHorizontalWritingMode() ? pointInContents.x()
+                                         : pointInContents.y(),
+      onlyEditableLeaves);
+}
+
 InlineBox* RootInlineBox::closestLeafChildForLogicalLeftPosition(
     int leftPosition,
     bool onlyEditableLeaves) {

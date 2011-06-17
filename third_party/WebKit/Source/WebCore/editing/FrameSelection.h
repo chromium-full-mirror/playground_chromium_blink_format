@@ -327,7 +327,7 @@ class FrameSelection : private CaretBase {
   VisiblePosition modifyMovingLeft(TextGranularity);
   VisiblePosition modifyMovingBackward(TextGranularity);
 
-  int xPosForVerticalArrowNavigation(EPositionType);
+  int lineDirectionPointForBlockDirectionNavigation(EPositionType);
 
   void notifyAccessibilityForSelectionChange();
 

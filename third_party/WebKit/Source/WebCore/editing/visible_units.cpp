@@ -559,8 +559,26 @@ static Node* enclosingNodeWithNonInlineRenderer(Node* n) {
   return 0;
 }
 
+static inline IntPoint absoluteLineDirectionPointToLocalPointInBlock(
+    RootInlineBox* root,
+    int lineDirectionPoint) {
+  ASSERT(root);
+  RenderBlock* containingBlock = root->block();
+  FloatPoint absoluteBlockPoint =
+      containingBlock->localToAbsolute(FloatPoint());
+  if (containingBlock->hasOverflowClip())
+    absoluteBlockPoint -= containingBlock->layer()->scrolledContentOffset();
+
+  if (root->block()->isHorizontalWritingMode())
+    return IntPoint(lineDirectionPoint - absoluteBlockPoint.x(),
+                    root->blockDirectionPointInLine());
+
+  return IntPoint(root->selectionTop(),
+                  lineDirectionPoint - absoluteBlockPoint.y());
+}
+
 VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
-                                     int x) {
+                                     int lineDirectionPoint) {
   Position p = visiblePosition.deepEquivalent();
   Node* node = p.deprecatedNode();
   Node* highestRoot = highestEditableRoot(p);
@@ -573,7 +591,6 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
   if (!renderer)
     return VisiblePosition();
 
-  RenderBlock* containingBlock = 0;
   RootInlineBox* root = 0;
   InlineBox* box;
   int ignoredCaretOffset;
@@ -582,9 +599,7 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
     root = box->root()->prevRootBox();
     // We want to skip zero height boxes.
     // This could happen in case it is a TrailingFloatsRootInlineBox.
-    if (root && root->logicalHeight())
-      containingBlock = renderer->containingBlock();
-    else
+    if (!root || !root->logicalHeight())
       root = 0;
   }
 
@@ -610,7 +625,6 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
           if (box) {
             // previous root line box found
             root = box->root();
-            containingBlock = n->renderer()->containingBlock();
             break;
           }
 
@@ -623,17 +637,15 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition,
 
   if (root) {
     // FIXME: Can be wrong for multi-column layout and with transforms.
-    FloatPoint absPos = containingBlock->localToAbsolute(FloatPoint());
-    if (containingBlock->hasOverflowClip())
-      absPos -= containingBlock->layer()->scrolledContentOffset();
-    RenderObject* renderer = root->closestLeafChildForLogicalLeftPosition(
-                                     x - absPos.x(), isEditablePosition(p))
-                                 ->renderer();
+    IntPoint pointInLine =
+        absoluteLineDirectionPointToLocalPointInBlock(root, lineDirectionPoint);
+    RenderObject* renderer =
+        root->closestLeafChildForPoint(pointInLine, isEditablePosition(p))
+            ->renderer();
     Node* node = renderer->node();
     if (node && editingIgnoresContent(node))
       return positionInParentBeforeNode(node);
-    return renderer->positionForPoint(
-        IntPoint(x - absPos.x(), root->blockDirectionPointInLine()));
+    return renderer->positionForPoint(pointInLine);
   }
 
   // Could not find a previous line. This means we must already be on the first
@@ -677,7 +689,7 @@ static Node* nextLeafWithSameEditability(Node* node) {
 }
 
 VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
-                                 int x) {
+                                 int lineDirectionPoint) {
   Position p = visiblePosition.deepEquivalent();
   Node* node = p.deprecatedNode();
   Node* highestRoot = highestEditableRoot(p);
@@ -690,7 +702,6 @@ VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
   if (!renderer)
     return VisiblePosition();
 
-  RenderBlock* containingBlock = 0;
   RootInlineBox* root = 0;
   InlineBox* box;
   int ignoredCaretOffset;
@@ -699,9 +710,7 @@ VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
     root = box->root()->nextRootBox();
     // We want to skip zero height boxes.
     // This could happen in case it is a TrailingFloatsRootInlineBox.
-    if (root && root->logicalHeight())
-      containingBlock = renderer->containingBlock();
-    else
+    if (!root || !root->logicalHeight())
       root = 0;
   }
 
@@ -724,7 +733,6 @@ VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
         if (box) {
           // next root line box found
           root = box->root();
-          containingBlock = n->renderer()->containingBlock();
           break;
         }
 
@@ -736,17 +744,15 @@ VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition,
 
   if (root) {
     // FIXME: Can be wrong for multi-column layout and with transforms.
-    FloatPoint absPos = containingBlock->localToAbsolute(FloatPoint());
-    if (containingBlock->hasOverflowClip())
-      absPos -= containingBlock->layer()->scrolledContentOffset();
-    RenderObject* renderer = root->closestLeafChildForLogicalLeftPosition(
-                                     x - absPos.x(), isEditablePosition(p))
-                                 ->renderer();
+    IntPoint pointInLine =
+        absoluteLineDirectionPointToLocalPointInBlock(root, lineDirectionPoint);
+    RenderObject* renderer =
+        root->closestLeafChildForPoint(pointInLine, isEditablePosition(p))
+            ->renderer();
     Node* node = renderer->node();
     if (node && editingIgnoresContent(node))
       return positionInParentBeforeNode(node);
-    return renderer->positionForPoint(
-        IntPoint(x - absPos.x(), root->blockDirectionPointInLine()));
+    return renderer->positionForPoint(pointInLine);
   }
 
   // Could not find a next line. This means we must already be on the last line.
