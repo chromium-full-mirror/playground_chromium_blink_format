@@ -61,7 +61,7 @@ createBitmapContextFromWebView(bool, bool, bool, bool drawSelectionRect) {
 #endif
 
   if (drawSelectionRect) {
-    GdkRectangle rectangle;
+    cairo_rectangle_int_t rectangle;
     DumpRenderTreeSupportGtk::rectangleForSelection(mainFrame, &rectangle);
 
     cairo_set_line_width(context, 1.0);
