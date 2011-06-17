@@ -128,7 +128,9 @@ class Lexer {
   template <bool shouldCreateIdentifier>
   ALWAYS_INLINE JSTokenType parseKeyword(JSTokenData*);
   template <bool shouldBuildIdentifiers>
-  ALWAYS_INLINE JSTokenType parseIdentifier(JSTokenData*, unsigned);
+  ALWAYS_INLINE JSTokenType parseIdentifier(JSTokenData*,
+                                            unsigned,
+                                            bool strictMode);
   template <bool shouldBuildStrings>
   ALWAYS_INLINE bool parseString(JSTokenData*, bool strictMode);
   ALWAYS_INLINE void parseHex(double& returnValue);
