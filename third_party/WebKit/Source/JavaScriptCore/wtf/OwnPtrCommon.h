@@ -50,6 +50,11 @@ typedef struct IMemGroup IMemGroup;
 typedef struct IMemSpace IMemSpace;
 #endif
 
+#if PLATFORM(EFL)
+typedef struct _Ecore_Evas Ecore_Evas;
+typedef struct _Evas_Object Evas_Object;
+#endif
+
 namespace WTF {
 
 template <typename T>
@@ -77,6 +82,11 @@ void deleteOwnedPtr(ISSL*);
 void deleteOwnedPtr(ISocket*);
 void deleteOwnedPtr(IMemGroup*);
 void deleteOwnedPtr(IMemSpace*);
+#endif
+
+#if PLATFORM(EFL)
+void deleteOwnedPtr(Ecore_Evas*);
+void deleteOwnedPtr(Evas_Object*);
 #endif
 
 }  // namespace WTF
