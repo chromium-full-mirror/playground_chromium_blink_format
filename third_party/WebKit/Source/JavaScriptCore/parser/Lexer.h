@@ -97,8 +97,6 @@ class Lexer {
                                   unsigned,
                                   bool strictMode);
 
-  bool isKeyword(const Identifier&);
-
  private:
   friend class JSGlobalData;
 
