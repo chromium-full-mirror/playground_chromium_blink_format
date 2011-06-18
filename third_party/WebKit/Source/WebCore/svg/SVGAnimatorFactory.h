@@ -21,6 +21,7 @@
 #define SVGAnimatorFactory_h
 
 #if ENABLE(SVG) && ENABLE(SVG_ANIMATION)
+#include "SVGAnimatedAngle.h"
 #include "SVGAnimatedLength.h"
 
 namespace WebCore {
@@ -33,6 +34,9 @@ class SVGAnimatorFactory {
       const QualifiedName& attributeName) {
     // FIXME: Add animation support for all SVG units.
     switch (attributeType) {
+      case AnimatedAngle:
+        return adoptPtr(
+            new SVGAnimatedAngleAnimator(contextElement, attributeName));
       case AnimatedLength:
         return adoptPtr(
             new SVGAnimatedLengthAnimator(contextElement, attributeName));
