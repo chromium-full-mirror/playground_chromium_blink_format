@@ -159,8 +159,8 @@ class WebChromeClient : public WebCore::ChromeClient {
                                        const WebCore::FloatRect&);
 
   virtual void runOpenPanel(WebCore::Frame*, PassRefPtr<WebCore::FileChooser>);
-  virtual void chooseIconForFiles(const Vector<WTF::String>&,
-                                  WebCore::FileChooser*);
+  virtual void loadIconForFiles(const Vector<WTF::String>&,
+                                WebCore::FileIconLoader*);
 
   virtual void setCursor(const WebCore::Cursor&);
   virtual void setLastSetCursorToCurrentCursor();

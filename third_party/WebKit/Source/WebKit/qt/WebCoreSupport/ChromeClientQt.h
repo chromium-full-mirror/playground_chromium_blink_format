@@ -46,6 +46,7 @@ class QWebPage;
 namespace WebCore {
 
 class FileChooser;
+class FileIconLoader;
 class FloatRect;
 class Page;
 struct FrameLoadRequest;
@@ -189,7 +190,7 @@ class ChromeClientQt : public ChromeClient {
   FullScreenVideoQt* fullScreenVideo();
 #endif
   virtual void runOpenPanel(Frame*, PassRefPtr<FileChooser>);
-  virtual void chooseIconForFiles(const Vector<String>&, FileChooser*);
+  virtual void loadIconForFiles(const Vector<String>&, FileIconLoader*);
 
   virtual void formStateDidChange(const Node*) {}
 

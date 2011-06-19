@@ -30,6 +30,7 @@
 #include "DumpRenderTreeSupportGtk.h"
 #include "Element.h"
 #include "FileChooser.h"
+#include "FileIconLoader.h"
 #include "FileSystem.h"
 #include "FloatRect.h"
 #include "FrameLoadRequest.h"
@@ -645,9 +646,9 @@ void ChromeClient::runOpenPanel(Frame*,
   gtk_widget_destroy(dialog);
 }
 
-void ChromeClient::chooseIconForFiles(const Vector<WTF::String>& filenames,
-                                      WebCore::FileChooser* chooser) {
-  chooser->iconLoaded(Icon::createIconForFiles(filenames));
+void ChromeClient::loadIconForFiles(const Vector<WTF::String>& filenames,
+                                    WebCore::FileIconLoader* loader) {
+  loader->notifyFinished(Icon::createIconForFiles(filenames));
 }
 
 void ChromeClient::dispatchViewportDataDidChange(

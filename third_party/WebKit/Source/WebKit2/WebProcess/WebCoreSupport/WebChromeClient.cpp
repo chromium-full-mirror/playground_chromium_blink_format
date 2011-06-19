@@ -46,6 +46,7 @@
 #include "WebSearchPopupMenu.h"
 #include <WebCore/DatabaseTracker.h>
 #include <WebCore/FileChooser.h>
+#include <WebCore/FileIconLoader.h>
 #include <WebCore/Frame.h>
 #include <WebCore/FrameLoader.h>
 #include <WebCore/FrameView.h>
@@ -701,9 +702,9 @@ void WebChromeClient::runOpenPanel(Frame* frame,
       parameters));
 }
 
-void WebChromeClient::chooseIconForFiles(const Vector<String>& filenames,
-                                         FileChooser* chooser) {
-  chooser->iconLoaded(Icon::createIconForFiles(filenames));
+void WebChromeClient::loadIconForFiles(const Vector<String>& filenames,
+                                       FileIconLoader* loader) {
+  loader->notifyFinished(Icon::createIconForFiles(filenames));
 }
 
 void WebChromeClient::setCursor(const WebCore::Cursor& cursor) {

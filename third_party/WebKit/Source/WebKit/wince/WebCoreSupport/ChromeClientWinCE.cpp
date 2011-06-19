@@ -26,6 +26,7 @@
 #include "ChromeClientWinCE.h"
 
 #include "FileChooser.h"
+#include "FileIconLoader.h"
 #include "Icon.h"
 #include "NotImplemented.h"
 #include "NavigationAction.h"
@@ -311,9 +312,9 @@ void ChromeClientWinCE::runOpenPanel(Frame*,
   notImplemented();
 }
 
-void ChromeClientWinCE::chooseIconForFiles(const Vector<String>& filenames,
-                                           FileChooser* chooser) {
-  chooser->iconLoaded(Icon::createIconForFiles(filenames));
+void ChromeClientWinCE::loadIconForFiles(const Vector<String>& filenames,
+                                         FileIconLoader* loader) {
+  loader->notifyFinished(Icon::createIconForFiles(filenames));
 }
 
 void ChromeClientWinCE::setCursor(const Cursor&) {

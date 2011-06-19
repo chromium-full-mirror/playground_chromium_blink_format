@@ -34,6 +34,7 @@
 #include "DatabaseTracker.h"
 #include "Document.h"
 #include "FileChooser.h"
+#include "FileIconLoader.h"
 #include "Frame.h"
 #include "FrameLoadRequest.h"
 #include "FrameLoader.h"
@@ -594,9 +595,9 @@ void ChromeClientQt::runOpenPanel(Frame* frame,
   }
 }
 
-void ChromeClientQt::chooseIconForFiles(const Vector<String>& filenames,
-                                        FileChooser* chooser) {
-  chooser->iconLoaded(Icon::createIconForFiles(filenames));
+void ChromeClientQt::loadIconForFiles(const Vector<String>& filenames,
+                                      FileIconLoader* loader) {
+  loader->notifyFinished(Icon::createIconForFiles(filenames));
 }
 
 void ChromeClientQt::setCursor(const Cursor& cursor) {

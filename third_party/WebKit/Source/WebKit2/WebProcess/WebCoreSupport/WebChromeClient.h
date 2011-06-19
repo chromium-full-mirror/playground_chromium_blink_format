@@ -210,7 +210,8 @@ class WebChromeClient : public WebCore::ChromeClient {
       WebCore::Geolocation*);
 
   virtual void runOpenPanel(WebCore::Frame*, PassRefPtr<WebCore::FileChooser>);
-  virtual void chooseIconForFiles(const Vector<String>&, WebCore::FileChooser*);
+  virtual void loadIconForFiles(const Vector<String>&,
+                                WebCore::FileIconLoader*);
 
   virtual void setCursor(const WebCore::Cursor&);
 

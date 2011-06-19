@@ -42,6 +42,7 @@
 #include <WebCore/ContextMenu.h>
 #include <WebCore/Cursor.h>
 #include <WebCore/FileChooser.h>
+#include <WebCore/FileIconLoader.h>
 #include <WebCore/FloatRect.h>
 #include <WebCore/Frame.h>
 #include <WebCore/FrameLoadRequest.h>
@@ -812,9 +813,9 @@ void WebChromeClient::runOpenPanel(Frame*,
   // buffer is too small.  For now, this will fail silently.
 }
 
-void WebChromeClient::chooseIconForFiles(const Vector<WTF::String>& filenames,
-                                         WebCore::FileChooser* chooser) {
-  chooser->iconLoaded(Icon::createIconForFiles(filenames));
+void WebChromeClient::loadIconForFiles(const Vector<WTF::String>& filenames,
+                                       WebCore::FileIconLoader* loader) {
+  loader->notifyFinished(Icon::createIconForFiles(filenames));
 }
 
 void WebChromeClient::setCursor(const Cursor& cursor) {
