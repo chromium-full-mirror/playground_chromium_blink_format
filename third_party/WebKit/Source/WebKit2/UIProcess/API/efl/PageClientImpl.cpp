@@ -144,6 +144,11 @@ FloatRect PageClientImpl::convertToUserSpace(const FloatRect& viewRect) {
   return viewRect;
 }
 
+IntPoint PageClientImpl::screenToWindow(const IntPoint& point) {
+  notImplemented();
+  return point;
+}
+
 IntRect PageClientImpl::windowToScreen(const IntRect&) {
   notImplemented();
   return IntRect();
@@ -168,6 +173,16 @@ PassRefPtr<WebContextMenuProxy> PageClientImpl::createContextMenuProxy(
 void PageClientImpl::setFindIndicator(PassRefPtr<FindIndicator>, bool) {
   notImplemented();
 }
+
+#if USE(ACCELERATED_COMPOSITING)
+void PageClientImpl::enterAcceleratedCompositingMode(const LayerTreeContext&) {
+  notImplemented();
+}
+
+void PageClientImpl::exitAcceleratedCompositingMode() {
+  notImplemented();
+}
+#endif  // USE(ACCELERATED_COMPOSITING)
 
 void PageClientImpl::didChangeScrollbarsForMainFrame() const {
   notImplemented();
