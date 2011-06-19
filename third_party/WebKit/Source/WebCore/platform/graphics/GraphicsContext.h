@@ -296,6 +296,7 @@ class GraphicsContext {
   void fillRect(const FloatRect&);
   void fillRect(const FloatRect&, const Color&, ColorSpace);
   void fillRect(const FloatRect&, Generator&);
+  void fillRect(const FloatRect&, const Color&, ColorSpace, CompositeOperator);
   void fillRoundedRect(const IntRect&,
                        const IntSize& topLeft,
                        const IntSize& topRight,
