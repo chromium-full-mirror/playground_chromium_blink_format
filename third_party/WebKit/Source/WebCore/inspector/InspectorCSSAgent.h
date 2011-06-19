@@ -85,18 +85,18 @@ class InspectorCSSAgent : public InspectorDOMAgent::DOMListener {
                          const String& styleSheetId,
                          const String& text);
   void setPropertyText(ErrorString*,
-                       const RefPtr<InspectorObject>& styleId,
+                       InspectorObject* styleId,
                        int propertyIndex,
                        const String& text,
                        bool overwrite,
                        RefPtr<InspectorObject>* result);
   void toggleProperty(ErrorString*,
-                      const RefPtr<InspectorObject>& styleId,
+                      InspectorObject* styleId,
                       int propertyIndex,
                       bool disable,
                       RefPtr<InspectorObject>* result);
   void setRuleSelector(ErrorString*,
-                       const RefPtr<InspectorObject>& ruleId,
+                       InspectorObject* ruleId,
                        const String& selector,
                        RefPtr<InspectorObject>* result);
   void addRule(ErrorString*,

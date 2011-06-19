@@ -64,7 +64,7 @@ class InspectorProfilerAgent {
                                                    InspectorState*);
   virtual ~InspectorProfilerAgent();
 
-  void addProfile(PassRefPtr<ScriptProfile> prpProfile,
+  void addProfile(PassRefPtr<ScriptProfile>,
                   unsigned lineNumber,
                   const String& sourceURL);
   void addProfileFinishedMessageToConsole(PassRefPtr<ScriptProfile>,

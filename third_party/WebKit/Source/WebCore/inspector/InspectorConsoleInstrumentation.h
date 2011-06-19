@@ -128,7 +128,7 @@ inline void InspectorInstrumentation::addStartProfilingMessageToConsole(
 
 inline void InspectorInstrumentation::addProfile(
     Page* page,
-    RefPtr<ScriptProfile> profile,
+    PassRefPtr<ScriptProfile> profile,
     PassRefPtr<ScriptCallStack> callStack) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =

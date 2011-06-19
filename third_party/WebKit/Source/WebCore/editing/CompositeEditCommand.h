@@ -86,7 +86,7 @@ class CompositeEditCommand : public EditCommand {
   void mergeIdenticalElements(PassRefPtr<Element>, PassRefPtr<Element>);
   void rebalanceWhitespace();
   void rebalanceWhitespaceAt(const Position&);
-  void rebalanceWhitespaceOnTextSubstring(RefPtr<Text>,
+  void rebalanceWhitespaceOnTextSubstring(PassRefPtr<Text>,
                                           int startOffset,
                                           int endOffset);
   void prepareWhitespaceAtPositionForSplit(Position&);

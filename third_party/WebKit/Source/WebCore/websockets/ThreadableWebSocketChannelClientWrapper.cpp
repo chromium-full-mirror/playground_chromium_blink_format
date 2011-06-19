@@ -148,7 +148,7 @@ void ThreadableWebSocketChannelClientWrapper::processPendingTasks() {
 
 void ThreadableWebSocketChannelClientWrapper::didConnectCallback(
     ScriptExecutionContext* context,
-    RefPtr<ThreadableWebSocketChannelClientWrapper> wrapper) {
+    ThreadableWebSocketChannelClientWrapper* wrapper) {
   ASSERT_UNUSED(context, !context);
   if (wrapper->m_client)
     wrapper->m_client->didConnect();
@@ -156,7 +156,7 @@ void ThreadableWebSocketChannelClientWrapper::didConnectCallback(
 
 void ThreadableWebSocketChannelClientWrapper::didReceiveMessageCallback(
     ScriptExecutionContext* context,
-    RefPtr<ThreadableWebSocketChannelClientWrapper> wrapper,
+    ThreadableWebSocketChannelClientWrapper* wrapper,
     String message) {
   ASSERT_UNUSED(context, !context);
   if (wrapper->m_client)
@@ -165,7 +165,7 @@ void ThreadableWebSocketChannelClientWrapper::didReceiveMessageCallback(
 
 void ThreadableWebSocketChannelClientWrapper::didStartClosingHandshakeCallback(
     ScriptExecutionContext* context,
-    RefPtr<ThreadableWebSocketChannelClientWrapper> wrapper) {
+    ThreadableWebSocketChannelClientWrapper* wrapper) {
   ASSERT_UNUSED(context, !context);
   if (wrapper->m_client)
     wrapper->m_client->didStartClosingHandshake();
@@ -173,7 +173,7 @@ void ThreadableWebSocketChannelClientWrapper::didStartClosingHandshakeCallback(
 
 void ThreadableWebSocketChannelClientWrapper::didCloseCallback(
     ScriptExecutionContext* context,
-    RefPtr<ThreadableWebSocketChannelClientWrapper> wrapper,
+    ThreadableWebSocketChannelClientWrapper* wrapper,
     unsigned long unhandledBufferedAmount,
     WebSocketChannelClient::ClosingHandshakeCompletionStatus
         closingHandshakeCompletion) {
