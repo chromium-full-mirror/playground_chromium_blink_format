@@ -58,6 +58,9 @@ class WebCoreSynchronousLoader : public ResourceHandleClient {
                            Vector<char>& data)
       : m_error(error), m_response(response), m_data(data) {}
 
+  virtual void willSendRequest(ResourceHandle*,
+                               ResourceRequest&,
+                               const ResourceResponse&);
   virtual void didReceiveResponse(ResourceHandle*,
                                   const ResourceResponse& response) {
     m_response = response;
@@ -78,6 +81,21 @@ class WebCoreSynchronousLoader : public ResourceHandleClient {
   ResourceResponse& m_response;
   Vector<char>& m_data;
 };
+
+void WebCoreSynchronousLoader::willSendRequest(
+    ResourceHandle* handle,
+    ResourceRequest& request,
+    const ResourceResponse& /*redirectResponse*/) {
+  // FIXME: This needs to be fixed to follow the redirect correctly even for
+  // cross-domain requests.
+  if (!protocolHostAndPortAreEqual(handle->firstRequest().url(),
+                                   request.url())) {
+    ASSERT(m_error.isNull());
+    m_error.setIsCancellation(true);
+    request = ResourceRequest();
+    return;
+  }
+}
 
 ResourceHandleInternal::~ResourceHandleInternal() {}
 
