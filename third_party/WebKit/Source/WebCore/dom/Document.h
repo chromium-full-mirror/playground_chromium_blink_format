@@ -1213,6 +1213,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
                                 int radiusX,
                                 int radiusY,
                                 float rotationAngle,
+                                float force,
                                 ExceptionCode&) const;
   PassRefPtr<TouchList> createTouchList(ExceptionCode&) const;
 #endif

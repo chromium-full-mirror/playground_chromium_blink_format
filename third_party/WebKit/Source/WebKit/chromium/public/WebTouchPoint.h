@@ -45,7 +45,8 @@ class WebTouchPoint {
         state(StateUndefined),
         radiusX(0),
         radiusY(0),
-        rotationAngle(0) {}
+        rotationAngle(0),
+        force(0) {}
 
   enum State {
     StateUndefined,
@@ -64,6 +65,7 @@ class WebTouchPoint {
   int radiusX;
   int radiusY;
   float rotationAngle;
+  float force;
 };
 
 }  // namespace WebKit
