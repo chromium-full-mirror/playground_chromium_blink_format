@@ -500,7 +500,7 @@ class FrameLoader {
 
   void provisionalLoadStarted();
 
-  bool didOpenURL(const KURL&);
+  bool didOpenURL();
 
   void scheduleCheckCompleted();
   void scheduleCheckLoadComplete();
@@ -552,7 +552,7 @@ class FrameLoader {
 
   RefPtr<SerializedScriptValue> m_pendingStateObject;
 
-  KURL m_workingURL;
+  bool m_hasReceivedFirstData;
 
   bool m_needsClear;
 

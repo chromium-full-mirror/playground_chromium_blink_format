@@ -201,6 +201,7 @@ FrameLoader::FrameLoader(Frame* frame, FrameLoaderClient* client)
       m_pageDismissalEventBeingDispatched(false),
       m_isComplete(false),
       m_isLoadingMainResource(false),
+      m_hasReceivedFirstData(false),
       m_needsClear(false),
       m_checkTimer(this, &FrameLoader::checkTimerFired),
       m_shouldCallCheckCompleted(false),
@@ -478,7 +479,7 @@ void FrameLoader::stopLoading(UnloadEventPolicy unloadEventPolicy) {
     m_frame->document()->setParsing(false);
   }
 
-  m_workingURL = KURL();
+  m_hasReceivedFirstData = true;
 
   if (Document* doc = m_frame->document()) {
     // FIXME: HTML5 doesn't tell us to set the state to complete when aborting,
@@ -524,7 +525,7 @@ bool FrameLoader::closeURL() {
   return true;
 }
 
-bool FrameLoader::didOpenURL(const KURL& url) {
+bool FrameLoader::didOpenURL() {
   if (m_frame->navigationScheduler()->redirectScheduledDuringLoad()) {
     // A redirect was scheduled before the document was created.
     // This can happen when one frame changes another frame's location.
@@ -548,10 +549,7 @@ bool FrameLoader::didOpenURL(const KURL& url) {
       window->setDefaultStatus(String());
     }
   }
-  m_workingURL = url;
-  if (m_workingURL.protocolInHTTPFamily() && !m_workingURL.host().isEmpty() &&
-      m_workingURL.path().isEmpty())
-    m_workingURL.setPath("/");
+  m_hasReceivedFirstData = false;
 
   started();
 
@@ -637,7 +635,13 @@ void FrameLoader::clear(bool clearWindowProperties,
 }
 
 void FrameLoader::receivedFirstData() {
-  activeDocumentLoader()->writer()->begin(m_workingURL, false);
+  KURL workingURL = activeDocumentLoader()->documentURL();
+#if ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)
+  if (m_archive)
+    workingURL = m_archive->mainResource()->url();
+#endif
+
+  activeDocumentLoader()->writer()->begin(workingURL, false);
   activeDocumentLoader()->writer()->setDocumentWasLoadedAsPartOfNavigation();
 
   dispatchDidCommitLoad();
@@ -650,18 +654,18 @@ void FrameLoader::receivedFirstData() {
       m_client->dispatchDidReceiveTitle(ptitle);
   }
 
-  m_workingURL = KURL();
+  m_hasReceivedFirstData = true;
 
-  double delay;
-  String url;
   if (!m_documentLoader)
     return;
   if (m_frame->document()->isViewSource())
     return;
+
+  double delay;
+  String url;
   if (!parseHTTPRefresh(m_documentLoader->response().httpHeaderField("Refresh"),
                         false, delay, url))
     return;
-
   if (url.isEmpty())
     url = m_frame->document()->url().string();
   else
@@ -1057,7 +1061,7 @@ void FrameLoader::resetMultipleFormSubmissionProtection() {
 }
 
 void FrameLoader::willSetEncoding() {
-  if (!m_workingURL.isEmpty())
+  if (!m_hasReceivedFirstData)
     receivedFirstData();
 }
 
@@ -1965,17 +1969,8 @@ void FrameLoader::commitProvisionalLoad() {
       m_client->dispatchDidReceiveTitle(title);
 
     checkCompleted();
-  } else {
-    KURL url = pdl->substituteData().responseURL();
-    if (url.isEmpty())
-      url = pdl->url();
-    if (url.isEmpty())
-      url = pdl->responseURL();
-    if (url.isEmpty())
-      url = blankURL();
-
-    didOpenURL(url);
-  }
+  } else
+    didOpenURL();
 
   LOG(Loading,
       "WebCoreLoading %s: Finished committing provisional load to URL %s",
@@ -2240,11 +2235,12 @@ void FrameLoader::open(CachedFrameBase& cachedFrame) {
 
   KURL url = cachedFrame.url();
 
+  // FIXME: I suspect this block of code doesn't do anything.
   if (url.protocolInHTTPFamily() && !url.host().isEmpty() &&
       url.path().isEmpty())
     url.setPath("/");
 
-  m_workingURL = url;
+  m_hasReceivedFirstData = false;
 
   started();
   clear(true, true, cachedFrame.isMainFrame());
@@ -2340,7 +2336,7 @@ void FrameLoader::finishedLoadingDocument(DocumentLoader* loader) {
   loader->writer()->setMIMEType(mainResource->mimeType());
 
   closeURL();
-  didOpenURL(mainResource->url());
+  didOpenURL();
 
   ASSERT(m_frame->document());
   String userChosenEncoding = documentLoader()->overrideEncoding();
