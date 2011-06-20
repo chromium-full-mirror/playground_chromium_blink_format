@@ -940,17 +940,18 @@ PassRefPtr<InspectorStyle> InspectorStyleSheet::inspectorStyleForId(
   if (!style)
     return 0;
 
-  if (RefPtr<InspectorStyle> inspectorStyle = m_inspectorStyles.get(style))
+  InspectorStyleMap::iterator it = m_inspectorStyles.find(style);
+  if (it == m_inspectorStyles.end()) {
+    RefPtr<InspectorStyle> inspectorStyle =
+        InspectorStyle::create(id, style, this);
     return inspectorStyle.release();
-
-  return InspectorStyle::create(id, style, this);
+  }
+  return it->second;
 }
 
 void InspectorStyleSheet::rememberInspectorStyle(
-    PassRefPtr<InspectorStyle> prpInspectorStyle) {
-  RefPtr<InspectorStyle> inspectorStyle = prpInspectorStyle;
-  CSSStyleDeclaration* cssStyle = inspectorStyle->cssStyle();
-  m_inspectorStyles.set(cssStyle, inspectorStyle.release());
+    RefPtr<InspectorStyle> inspectorStyle) {
+  m_inspectorStyles.set(inspectorStyle->cssStyle(), inspectorStyle);
 }
 
 void InspectorStyleSheet::forgetInspectorStyle(CSSStyleDeclaration* style) {

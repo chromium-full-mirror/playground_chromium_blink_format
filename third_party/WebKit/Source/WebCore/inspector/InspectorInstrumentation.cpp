@@ -904,7 +904,7 @@ void InspectorInstrumentation::addStartProfilingMessageToConsoleImpl(
 
 void InspectorInstrumentation::addProfileImpl(
     InstrumentingAgents* instrumentingAgents,
-    PassRefPtr<ScriptProfile> profile,
+    RefPtr<ScriptProfile> profile,
     PassRefPtr<ScriptCallStack> callStack) {
   if (InspectorProfilerAgent* profilerAgent =
           instrumentingAgents->inspectorProfilerAgent()) {

@@ -238,7 +238,7 @@ class InspectorInstrumentation {
                                                 unsigned lineNumber,
                                                 const String& sourceURL);
   static void addProfile(Page*,
-                         PassRefPtr<ScriptProfile>,
+                         RefPtr<ScriptProfile>,
                          PassRefPtr<ScriptCallStack>);
   static String getCurrentUserInitiatedProfileName(Page*,
                                                    bool incrementProfileNumber);
@@ -502,7 +502,7 @@ class InspectorInstrumentation {
                                                     unsigned lineNumber,
                                                     const String& sourceURL);
   static void addProfileImpl(InstrumentingAgents*,
-                             PassRefPtr<ScriptProfile>,
+                             RefPtr<ScriptProfile>,
                              PassRefPtr<ScriptCallStack>);
   static String getCurrentUserInitiatedProfileNameImpl(
       InstrumentingAgents*,
