@@ -892,7 +892,7 @@ JSValue Interpreter::execute(ProgramExecutable* program,
               PropertySlot slot(globalObject);
               if (!globalObject->getPropertySlot(
                       callFrame, JSONPPath[i].m_pathEntryName, slot)) {
-                if (i)
+                if (entry)
                   return throwError(callFrame,
                                     createUndefinedVariableError(
                                         globalObject->globalExec(),
