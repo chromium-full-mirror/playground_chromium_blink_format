@@ -891,10 +891,14 @@ JSValue Interpreter::execute(ProgramExecutable* program,
             if (i == 0) {
               PropertySlot slot(globalObject);
               if (!globalObject->getPropertySlot(
-                      callFrame, JSONPPath[i].m_pathEntryName, slot))
-                return throwError(callFrame, createUndefinedVariableError(
-                                                 globalObject->globalExec(),
-                                                 JSONPPath[i].m_pathEntryName));
+                      callFrame, JSONPPath[i].m_pathEntryName, slot)) {
+                if (i)
+                  return throwError(callFrame,
+                                    createUndefinedVariableError(
+                                        globalObject->globalExec(),
+                                        JSONPPath[i].m_pathEntryName));
+                goto failedJSONP;
+              }
               baseObject =
                   slot.getValue(callFrame, JSONPPath[i].m_pathEntryName);
             } else
@@ -938,7 +942,7 @@ JSValue Interpreter::execute(ProgramExecutable* program,
     }
     return result;
   }
-
+failedJSONP:
   JSObject* error = program->compile(callFrame, scopeChain);
   if (error)
     return checkedReturn(throwError(callFrame, error));
