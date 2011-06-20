@@ -115,7 +115,7 @@ class WXDLLIMPEXP_WEBKIT wxWebFrame {
   bool GoForward();
   void Stop();
   void Reload();
-  void Print();
+  void Print(bool showDialog = true);
 
   bool CanGoBack();
   bool CanGoForward();
@@ -183,5 +183,7 @@ class WXDLLIMPEXP_WEBKIT wxWebFrame {
   bool m_beingDestroyed;
   WebFramePrivate* m_impl;
 };
+
+wxWebFrame* kit(WebCore::Frame*);
 
 #endif  // ifndef WXWEBFRAME_H
