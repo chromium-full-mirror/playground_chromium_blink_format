@@ -64,6 +64,9 @@ typedef unsigned RenderAsTextBehavior;
 String externalRepresentation(
     Frame*,
     RenderAsTextBehavior = RenderAsTextBehaviorNormal);
+String externalRepresentation(
+    Element*,
+    RenderAsTextBehavior = RenderAsTextBehaviorNormal);
 void write(TextStream&,
            const RenderObject&,
            int indent = 0,

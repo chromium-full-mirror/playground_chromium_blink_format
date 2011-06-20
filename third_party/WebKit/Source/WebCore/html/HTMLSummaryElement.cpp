@@ -44,8 +44,6 @@ class SummaryContentElement : public ShadowContentElement {
  private:
   SummaryContentElement(Document* document)
       : ShadowContentElement(HTMLNames::divTag, document) {}
-
-  virtual bool shouldInclude(Node*) { return true; }
 };
 
 PassRefPtr<SummaryContentElement> SummaryContentElement::create(
