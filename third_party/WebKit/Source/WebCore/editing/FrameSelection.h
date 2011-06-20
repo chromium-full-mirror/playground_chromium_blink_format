@@ -194,8 +194,10 @@ class FrameSelection : private CaretBase {
               SelectionDirection,
               TextGranularity,
               bool userTriggered = false);
+  enum VerticalDirection { DirectionUp, DirectionDown };
   bool modify(EAlteration,
-              int verticalDistance,
+              unsigned verticalDistance,
+              VerticalDirection,
               bool userTriggered = false,
               CursorAlignOnScroll = AlignCursorOnScrollIfNeeded);
   TextGranularity granularity() const { return m_granularity; }
