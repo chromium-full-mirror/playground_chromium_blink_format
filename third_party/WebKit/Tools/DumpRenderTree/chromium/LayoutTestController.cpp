@@ -228,8 +228,6 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::setStopProvisionalFrameLoads);
   bindMethod("setTabKeyCyclesThroughElements",
              &LayoutTestController::setTabKeyCyclesThroughElements);
-  bindMethod("setTimelineProfilingEnabled",
-             &LayoutTestController::setTimelineProfilingEnabled);
   bindMethod("setUserStyleSheetEnabled",
              &LayoutTestController::setUserStyleSheetEnabled);
   bindMethod("setUserStyleSheetLocation",
@@ -1824,16 +1822,6 @@ void LayoutTestController::setJavaScriptProfilingEnabled(
   if (arguments.size() < 1 || !arguments[0].isBool())
     return;
   m_shell->drtDevToolsAgent()->setJavaScriptProfilingEnabled(
-      arguments[0].toBoolean());
-}
-
-void LayoutTestController::setTimelineProfilingEnabled(
-    const CppArgumentList& arguments,
-    CppVariant* result) {
-  result->setNull();
-  if (arguments.size() < 1 || !arguments[0].isBool())
-    return;
-  m_shell->drtDevToolsAgent()->setTimelineProfilingEnabled(
       arguments[0].toBoolean());
 }
 

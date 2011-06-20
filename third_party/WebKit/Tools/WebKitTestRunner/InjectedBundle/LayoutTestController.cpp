@@ -577,12 +577,6 @@ void LayoutTestController::setJavaScriptProfilingEnabled(bool enabled) {
       enabled);
 }
 
-void LayoutTestController::setTimelineProfilingEnabled(bool enabled) {
-  WKBundleInspectorSetPageProfilingEnabled(
-      WKBundlePageGetInspector(InjectedBundle::shared().page()->page()),
-      enabled);
-}
-
 typedef WTF::HashMap<unsigned, WKRetainPtr<WKBundleScriptWorldRef>> WorldMap;
 static WorldMap& worldMap() {
   static WorldMap& map = *new WorldMap;

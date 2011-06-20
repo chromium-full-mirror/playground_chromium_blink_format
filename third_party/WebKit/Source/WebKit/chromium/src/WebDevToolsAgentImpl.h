@@ -83,7 +83,6 @@ class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
   virtual void setJavaScriptProfilingEnabled(bool);
   virtual void setRuntimeProperty(const WebString& name,
                                   const WebString& value);
-  virtual void setTimelineProfilingEnabled(bool enable);
 
   // InspectorClient implementation.
   virtual void inspectorDestroyed();
