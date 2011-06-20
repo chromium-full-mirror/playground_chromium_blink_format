@@ -45,6 +45,7 @@ typedef struct __CFReadStream* CFReadStreamRef;
 typedef struct __CFRunLoop* CFRunLoopRef;
 typedef struct __CFHTTPMessage* CFHTTPMessageRef;
 typedef struct _CFURLResponse* CFURLResponseRef;
+typedef const struct _CFURLRequest* CFURLRequestRef;
 typedef const struct __CTLine* CTLineRef;
 typedef const struct __CTTypesetter* CTTypesetterRef;
 typedef const struct __AXUIElement* AXUIElementRef;
@@ -229,9 +230,9 @@ extern void (*wkSignalCFReadStreamError)(CFReadStreamRef stream,
 extern void (*wkSignalCFReadStreamHasBytes)(CFReadStreamRef stream);
 extern unsigned (*wkInitializeMaximumHTTPConnectionCountPerHost)(
     unsigned preferredConnectionCount);
-extern int (*wkGetHTTPPipeliningPriority)(NSURLRequest*);
+extern int (*wkGetHTTPPipeliningPriority)(CFURLRequestRef);
 extern void (*wkSetHTTPPipeliningMaximumPriority)(int maximumPriority);
-extern void (*wkSetHTTPPipeliningPriority)(NSMutableURLRequest*, int priority);
+extern void (*wkSetHTTPPipeliningPriority)(CFURLRequestRef, int priority);
 extern void (*wkSetHTTPPipeliningMinimumFastLanePriority)(int priority);
 extern void (*wkSetCONNECTProxyForStream)(CFReadStreamRef,
                                           CFStringRef proxyHost,
