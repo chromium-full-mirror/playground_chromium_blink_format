@@ -128,8 +128,7 @@ bool V8TestCallback::callbackWithClass2Param(Class2* class2Param,
                          scriptExecutionContext());
 }
 
-bool V8TestCallback::callbackWithStringList(
-    PassRefPtr<DOMStringList> listParam) {
+bool V8TestCallback::callbackWithStringList(RefPtr<DOMStringList> listParam) {
   if (!canInvokeCallback())
     return true;
 
