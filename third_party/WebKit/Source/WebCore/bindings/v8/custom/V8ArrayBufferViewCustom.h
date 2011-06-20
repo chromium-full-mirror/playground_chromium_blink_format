@@ -79,7 +79,7 @@ v8::Handle<v8::Value> constructWebGLArrayWithArrayBufferArgument(
   if (hasIndexer)
     args.Holder()->SetIndexedPropertiesToExternalArrayData(
         array.get()->baseAddress(), arrayType, array.get()->length());
-  return toV8(array.release(), args.Holder());
+  return toV8(array.release(), args.Holder(), MarkIndependent);
 }
 
 // Template function used by the ArrayBufferView*Constructor callbacks.
@@ -106,7 +106,7 @@ v8::Handle<v8::Value> constructWebGLArray(const v8::Arguments& args,
     // Do not call SetIndexedPropertiesToExternalArrayData on this
     // object. Not only is there no point from a performance
     // perspective, but doing so causes errors in the subset() case.
-    return toV8(array.release(), args.Holder());
+    return toV8(array.release(), args.Holder(), MarkIndependent);
   }
 
   // Supported constructors:
@@ -170,7 +170,7 @@ v8::Handle<v8::Value> constructWebGLArray(const v8::Arguments& args,
   V8DOMWrapper::setDOMWrapper(args.Holder(), type, array.get());
   args.Holder()->SetIndexedPropertiesToExternalArrayData(
       array.get()->baseAddress(), arrayType, array.get()->length());
-  return toV8(array.release(), args.Holder());
+  return toV8(array.release(), args.Holder(), MarkIndependent);
 }
 
 template <class CPlusPlusArrayType, class JavaScriptWrapperArrayType>
