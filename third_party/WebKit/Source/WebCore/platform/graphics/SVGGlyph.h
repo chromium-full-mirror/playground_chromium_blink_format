@@ -41,7 +41,7 @@ struct SVGGlyph {
   enum ArabicForm { None = 0, Isolated, Terminal, Initial, Medial };
 
   SVGGlyph()
-      : isPartOfLigature(false),
+      : isValid(false),
         orientation(Both),
         arabicForm(None),
         priority(0),
@@ -59,9 +59,8 @@ struct SVGGlyph {
   }
 
   bool operator==(const SVGGlyph& other) const {
-    return isPartOfLigature == other.isPartOfLigature &&
-           orientation == other.orientation && arabicForm == other.arabicForm &&
-           tableEntry == other.tableEntry &&
+    return isValid == other.isValid && orientation == other.orientation &&
+           arabicForm == other.arabicForm && tableEntry == other.tableEntry &&
            unicodeStringLength == other.unicodeStringLength &&
            glyphName == other.glyphName &&
            horizontalAdvanceX == other.horizontalAdvanceX &&
@@ -71,7 +70,7 @@ struct SVGGlyph {
            languages == other.languages;
   }
 
-  bool isPartOfLigature : 1;
+  bool isValid : 1;
 
   unsigned orientation : 2;  // Orientation
   unsigned arabicForm : 3;   // ArabicForm

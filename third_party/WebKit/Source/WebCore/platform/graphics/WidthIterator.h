@@ -22,9 +22,7 @@
 #ifndef WidthIterator_h
 #define WidthIterator_h
 
-#include "SVGGlyph.h"
 #include <wtf/HashSet.h>
-#include <wtf/Vector.h>
 #include <wtf/unicode/Unicode.h>
 
 namespace WebCore {
@@ -33,7 +31,6 @@ class Font;
 class GlyphBuffer;
 class SimpleFontData;
 class TextRun;
-struct GlyphData;
 
 struct WidthIterator {
   WidthIterator(const Font*,
@@ -42,7 +39,7 @@ struct WidthIterator {
                 bool accountForGlyphBounds = false,
                 bool forTextEmphasis = false);
 
-  unsigned advance(int to, GlyphBuffer* = 0);
+  void advance(int to, GlyphBuffer* = 0);
   bool advanceOneCharacter(float& width, GlyphBuffer* = 0);
 
   float maxGlyphBoundingBoxY() const {
@@ -62,15 +59,6 @@ struct WidthIterator {
     return m_lastGlyphOverflow;
   }
 
-  const TextRun& run() const { return m_run; }
-  float runWidthSoFar() const { return m_runWidthSoFar; }
-
-#if ENABLE(SVG_FONTS)
-  String lastGlyphName() const { return m_lastGlyphName; }
-  void setLastGlyphName(const String& name) { m_lastGlyphName = name; }
-  Vector<SVGGlyph::ArabicForm>& arabicForms() { return m_arabicForms; }
-#endif
-
   const Font* m_font;
 
   const TextRun& m_run;
@@ -82,16 +70,7 @@ struct WidthIterator {
   float m_expansionPerOpportunity;
   bool m_isAfterExpansion;
 
-#if ENABLE(SVG_FONTS)
-  String m_lastGlyphName;
-  Vector<SVGGlyph::ArabicForm> m_arabicForms;
-#endif
-
  private:
-  GlyphData glyphDataForCharacter(UChar32,
-                                  bool mirror,
-                                  int currentCharacter,
-                                  unsigned& advanceLength);
   UChar32 normalizeVoicingMarks(int currentCharacter);
 
   HashSet<const SimpleFontData*>* m_fallbackFonts;

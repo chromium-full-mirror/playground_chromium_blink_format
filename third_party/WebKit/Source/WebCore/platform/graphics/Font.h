@@ -104,7 +104,10 @@ class Font {
   float width(const TextRun&,
               HashSet<const SimpleFontData*>* fallbackFonts = 0,
               GlyphOverflow* = 0) const;
-  float width(const TextRun&, int& charsConsumed, String& glyphName) const;
+  float width(const TextRun&,
+              int extraCharsAvailable,
+              int& charsConsumed,
+              String& glyphName) const;
 
   int offsetForPosition(const TextRun&,
                         float position,
@@ -166,10 +169,6 @@ class Font {
   GlyphData glyphDataForCharacter(UChar32,
                                   bool mirror,
                                   FontDataVariant = AutoVariant) const;
-  std::pair<GlyphData, GlyphPage*> glyphDataAndPageForCharacter(
-      UChar32,
-      bool mirror,
-      FontDataVariant = AutoVariant) const;
   bool primaryFontHasGlyphForCharacter(UChar32) const;
 
   static bool isCJKIdeograph(UChar32);
@@ -278,7 +277,6 @@ class Font {
                                         int to) const;
 
   friend struct WidthIterator;
-  friend class SVGTextRunRenderingContext;
 
  public:
   // Useful for debugging the different font rendering code paths.
@@ -314,7 +312,6 @@ class Font {
   static String normalizeSpaces(const UChar*, unsigned length);
 
   bool needsTranscoding() const { return m_needsTranscoding; }
-  FontFallbackList* fontList() const { return m_fontList.get(); }
 
  private:
   bool loadingCustomFonts() const {

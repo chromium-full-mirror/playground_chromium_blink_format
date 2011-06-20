@@ -30,18 +30,23 @@ namespace WebCore {
 SVGTextMetrics::SVGTextMetrics() : m_width(0), m_height(0), m_length(0) {}
 
 SVGTextMetrics::SVGTextMetrics(RenderSVGInlineText* textRenderer,
-                               const TextRun& run) {
+                               const TextRun& run,
+                               unsigned position,
+                               unsigned textLength) {
   ASSERT(textRenderer);
 
   float scalingFactor = textRenderer->scalingFactor();
   ASSERT(scalingFactor);
 
   const Font& scaledFont = textRenderer->scaledFont();
+
+  int extraCharsAvailable = textLength - (position + run.length());
   int length = 0;
 
   // Calculate width/height using the scaled font, divide this result by the
   // scalingFactor afterwards.
-  m_width = scaledFont.width(run, length, m_glyph.name) / scalingFactor;
+  m_width = scaledFont.width(run, extraCharsAvailable, length, m_glyph.name) /
+            scalingFactor;
   m_height = scaledFont.fontMetrics().floatHeight() / scalingFactor;
 
   m_glyph.unicodeString = String(run.characters(), length);
@@ -84,11 +89,6 @@ static TextRun constructTextRun(RenderSVGInlineText* text,
 
   // We handle letter & word spacing ourselves.
   run.disableSpacing();
-
-  // Propagate the maximum length of the characters buffer to the TextRun, even
-  // when we're only processing a substring.
-  run.setCharactersLength(text->textLength() - position);
-  ASSERT(run.charactersLength() >= run.length());
   return run;
 }
 
@@ -97,7 +97,8 @@ SVGTextMetrics SVGTextMetrics::measureCharacterRange(RenderSVGInlineText* text,
                                                      unsigned length) {
   ASSERT(text);
   return SVGTextMetrics(
-      text, constructTextRun(text, text->characters(), position, length));
+      text, constructTextRun(text, text->characters(), position, length),
+      position, text->textLength());
 }
 }
 

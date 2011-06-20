@@ -44,17 +44,10 @@ namespace WebCore {
 GlyphData Font::glyphDataForCharacter(UChar32 c,
                                       bool mirror,
                                       FontDataVariant variant) const {
-  return glyphDataAndPageForCharacter(c, mirror, variant).first;
-}
-
-std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
-    UChar32 c,
-    bool mirror,
-    FontDataVariant variant) const {
   ASSERT(isMainThread());
 
   if (variant == AutoVariant) {
-    if (m_fontDescription.smallCaps() && !primaryFont()->isSVGFont()) {
+    if (m_fontDescription.smallCaps()) {
       UChar32 upperC = toUpper(c);
       if (upperC != c) {
         c = upperC;
@@ -90,7 +83,7 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
         if (data.fontData &&
             (data.fontData->platformData().orientation() == Horizontal ||
              data.fontData->isTextOrientationFallback()))
-          return make_pair(data, page);
+          return data;
 
         if (data.fontData) {
           if (isCJKIdeographOrSymbol(c)) {
@@ -110,7 +103,7 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
               GlyphPageTreeNode* verticalRightNode =
                   GlyphPageTreeNode::getRootChild(verticalRightFontData,
                                                   pageNumber);
-              GlyphPage* verticalRightPage = verticalRightNode->page();
+              const GlyphPage* verticalRightPage = verticalRightNode->page();
               if (verticalRightPage) {
                 GlyphData verticalRightData =
                     verticalRightPage->glyphDataForCharacter(c);
@@ -118,11 +111,11 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
                 // the font has a vertical-right glyph baked
                 // into it.
                 if (data.glyph != verticalRightData.glyph)
-                  return make_pair(data, page);
+                  return data;
                 // The glyphs are identical, meaning that we should just use the
                 // horizontal glyph.
                 if (verticalRightData.fontData)
-                  return make_pair(verticalRightData, verticalRightPage);
+                  return verticalRightData;
               }
             } else if (m_fontDescription.textOrientation() ==
                        TextOrientationUpright) {
@@ -130,26 +123,26 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
                   data.fontData->uprightOrientationFontData();
               GlyphPageTreeNode* uprightNode =
                   GlyphPageTreeNode::getRootChild(uprightFontData, pageNumber);
-              GlyphPage* uprightPage = uprightNode->page();
+              const GlyphPage* uprightPage = uprightNode->page();
               if (uprightPage) {
                 GlyphData uprightData = uprightPage->glyphDataForCharacter(c);
                 // If the glyphs are the same, then we know we can just use the
                 // horizontal glyph rotated vertically to be upright.
                 if (data.glyph == uprightData.glyph)
-                  return make_pair(data, page);
+                  return data;
                 // The glyphs are distinct, meaning that the font has a
                 // vertical-right glyph baked into it. We can't use that
                 // glyph, so we fall back to the upright data and use the
                 // horizontal glyph.
                 if (uprightData.fontData)
-                  return make_pair(uprightData, uprightPage);
+                  return uprightData;
               }
             }
 
             // Shouldn't be possible to even reach this point.
             ASSERT_NOT_REACHED();
           }
-          return make_pair(data, page);
+          return data;
         }
 
         if (node->isSystemFallback())
@@ -175,22 +168,22 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
           const SimpleFontData* variantFontData =
               data.fontData->variantFontData(m_fontDescription, variant);
           if (!variantFontData)
-            return make_pair(data, page);
+            return data;
 
           GlyphPageTreeNode* variantNode =
               GlyphPageTreeNode::getRootChild(variantFontData, pageNumber);
-          GlyphPage* variantPage = variantNode->page();
+          const GlyphPage* variantPage = variantNode->page();
           if (variantPage) {
             GlyphData data = variantPage->glyphDataForCharacter(c);
             if (data.fontData)
-              return make_pair(data, variantPage);
+              return data;
           }
 
           // Do not attempt system fallback off the variantFontData. This is the
           // very unlikely case that
           // a font has the lowercase character but the small caps font does not
           // have its uppercase version.
-          return make_pair(variantFontData->missingGlyphData(), page);
+          return variantFontData->missingGlyphData();
         }
 
         if (node->isSystemFallback())
@@ -253,14 +246,14 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
       page->setGlyphDataForCharacter(c, c, characterFontData);
       characterFontData->setMaxGlyphPageTreeLevel(
           max(characterFontData->maxGlyphPageTreeLevel(), node->level()));
-      return make_pair(page->glyphDataForCharacter(c), page);
+      return page->glyphDataForCharacter(c);
 #else
       page->setGlyphDataForCharacter(c, data.glyph, data.fontData);
       data.fontData->setMaxGlyphPageTreeLevel(
           max(data.fontData->maxGlyphPageTreeLevel(), node->level()));
 #endif
     }
-    return make_pair(data, page);
+    return data;
   }
 
   // Even system fallback can fail; use the missing glyph in that case.
@@ -273,14 +266,14 @@ std::pair<GlyphData, GlyphPage*> Font::glyphDataAndPageForCharacter(
     page->setGlyphDataForCharacter(c, c, data.fontData);
     data.fontData->setMaxGlyphPageTreeLevel(
         max(data.fontData->maxGlyphPageTreeLevel(), node->level()));
-    return make_pair(page->glyphDataForCharacter(c), page);
+    return page->glyphDataForCharacter(c);
 #else
     page->setGlyphDataForCharacter(c, data.glyph, data.fontData);
     data.fontData->setMaxGlyphPageTreeLevel(
         max(data.fontData->maxGlyphPageTreeLevel(), node->level()));
 #endif
   }
-  return make_pair(data, page);
+  return data;
 }
 
 bool Font::primaryFontHasGlyphForCharacter(UChar32 character) const {
@@ -300,6 +293,12 @@ bool Font::getEmphasisMarkGlyphData(const AtomicString& mark,
                                     GlyphData& glyphData) const {
   if (mark.isEmpty())
     return false;
+
+#if ENABLE(SVG_FONTS)
+  // FIXME: Implement for SVG fonts.
+  if (primaryFont()->isSVGFont())
+    return false;
+#endif
 
   UChar32 character = mark[0];
 
@@ -429,7 +428,7 @@ void Font::drawEmphasisMarksForSimpleText(GraphicsContext* context,
 }
 
 void Font::drawGlyphBuffer(GraphicsContext* context,
-                           const TextRun& run,
+                           const TextRun&,
                            const GlyphBuffer& glyphBuffer,
                            const FloatPoint& point) const {
   // Draw each contiguous run of glyphs that use the same font data.
@@ -439,23 +438,12 @@ void Font::drawGlyphBuffer(GraphicsContext* context,
   float nextX = startPoint.x();
   int lastFrom = 0;
   int nextGlyph = 0;
-#if ENABLE(SVG_FONTS)
-  TextRun::RenderingContext* renderingContext = run.renderingContext();
-#endif
   while (nextGlyph < glyphBuffer.size()) {
     const SimpleFontData* nextFontData = glyphBuffer.fontDataAt(nextGlyph);
     FloatSize nextOffset = glyphBuffer.offsetAt(nextGlyph);
-
     if (nextFontData != fontData || nextOffset != offset) {
-#if ENABLE(SVG_FONTS)
-      if (renderingContext && fontData->isSVGFont())
-        renderingContext->drawSVGGlyphs(context, run, fontData, glyphBuffer,
-                                        lastFrom, nextGlyph - lastFrom,
-                                        startPoint);
-      else
-#endif
-        drawGlyphs(context, fontData, glyphBuffer, lastFrom,
-                   nextGlyph - lastFrom, startPoint);
+      drawGlyphs(context, fontData, glyphBuffer, lastFrom, nextGlyph - lastFrom,
+                 startPoint);
 
       lastFrom = nextGlyph;
       fontData = nextFontData;
@@ -466,14 +454,8 @@ void Font::drawGlyphBuffer(GraphicsContext* context,
     nextGlyph++;
   }
 
-#if ENABLE(SVG_FONTS)
-  if (renderingContext && fontData->isSVGFont())
-    renderingContext->drawSVGGlyphs(context, run, fontData, glyphBuffer,
-                                    lastFrom, nextGlyph - lastFrom, startPoint);
-  else
-#endif
-    drawGlyphs(context, fontData, glyphBuffer, lastFrom, nextGlyph - lastFrom,
-               startPoint);
+  drawGlyphs(context, fontData, glyphBuffer, lastFrom, nextGlyph - lastFrom,
+             startPoint);
 }
 
 inline static float offsetToMiddleOfGlyph(const SimpleFontData* fontData,

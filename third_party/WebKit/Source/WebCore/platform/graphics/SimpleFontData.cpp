@@ -59,11 +59,10 @@ SimpleFontData::SimpleFontData(const FontPlatformData& platformData,
 }
 
 SimpleFontData::SimpleFontData(PassOwnPtr<AdditionalFontData> fontData,
-                               float fontSize,
+                               int size,
                                bool syntheticBold,
                                bool syntheticItalic)
-    : m_platformData(
-          FontPlatformData(fontSize, syntheticBold, syntheticItalic)),
+    : m_platformData(FontPlatformData(size, syntheticBold, syntheticItalic)),
       m_fontData(fontData),
       m_treatAsFixedPitch(false),
       m_isCustomFont(true),
@@ -71,7 +70,7 @@ SimpleFontData::SimpleFontData(PassOwnPtr<AdditionalFontData> fontData,
       m_isTextOrientationFallback(false),
       m_isBrokenIdeographFallback(false),
       m_hasVerticalGlyphs(false) {
-  m_fontData->initializeFontData(this, fontSize);
+  m_fontData->initializeFontData(this, size);
 }
 
 #if !(PLATFORM(QT) && !HAVE(QRAWFONT))
