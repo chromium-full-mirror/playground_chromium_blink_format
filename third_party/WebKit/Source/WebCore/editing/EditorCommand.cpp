@@ -798,7 +798,7 @@ static bool executeMoveBackward(Frame* frame,
                                 EditorCommandSource,
                                 const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionBackward,
-                             CharacterGranularity, true);
+                             CharacterGranularity, UserTriggered);
   return true;
 }
 
@@ -807,7 +807,8 @@ static bool executeMoveBackwardAndModifySelection(Frame* frame,
                                                   EditorCommandSource,
                                                   const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend,
-                             DirectionBackward, CharacterGranularity, true);
+                             DirectionBackward, CharacterGranularity,
+                             UserTriggered);
   return true;
 }
 
@@ -816,7 +817,8 @@ static bool executeMoveDown(Frame* frame,
                             EditorCommandSource,
                             const String&) {
   return frame->selection()->modify(FrameSelection::AlterationMove,
-                                    DirectionForward, LineGranularity, true);
+                                    DirectionForward, LineGranularity,
+                                    UserTriggered);
 }
 
 static bool executeMoveDownAndModifySelection(Frame* frame,
@@ -824,7 +826,7 @@ static bool executeMoveDownAndModifySelection(Frame* frame,
                                               EditorCommandSource,
                                               const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionForward,
-                             LineGranularity, true);
+                             LineGranularity, UserTriggered);
   return true;
 }
 
@@ -833,7 +835,7 @@ static bool executeMoveForward(Frame* frame,
                                EditorCommandSource,
                                const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionForward,
-                             CharacterGranularity, true);
+                             CharacterGranularity, UserTriggered);
   return true;
 }
 
@@ -842,7 +844,7 @@ static bool executeMoveForwardAndModifySelection(Frame* frame,
                                                  EditorCommandSource,
                                                  const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionForward,
-                             CharacterGranularity, true);
+                             CharacterGranularity, UserTriggered);
   return true;
 }
 
@@ -851,7 +853,8 @@ static bool executeMoveLeft(Frame* frame,
                             EditorCommandSource,
                             const String&) {
   return frame->selection()->modify(FrameSelection::AlterationMove,
-                                    DirectionLeft, CharacterGranularity, true);
+                                    DirectionLeft, CharacterGranularity,
+                                    UserTriggered);
 }
 
 static bool executeMoveLeftAndModifySelection(Frame* frame,
@@ -859,7 +862,7 @@ static bool executeMoveLeftAndModifySelection(Frame* frame,
                                               EditorCommandSource,
                                               const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionLeft,
-                             CharacterGranularity, true);
+                             CharacterGranularity, UserTriggered);
   return true;
 }
 
@@ -870,9 +873,9 @@ static bool executeMovePageDown(Frame* frame,
   unsigned distance = verticalScrollDistance(frame);
   if (!distance)
     return false;
-  return frame->selection()->modify(FrameSelection::AlterationMove, distance,
-                                    FrameSelection::DirectionDown, true,
-                                    FrameSelection::AlignCursorOnScrollAlways);
+  return frame->selection()->modify(
+      FrameSelection::AlterationMove, distance, FrameSelection::DirectionDown,
+      UserTriggered, FrameSelection::AlignCursorOnScrollAlways);
 }
 
 static bool executeMovePageDownAndModifySelection(Frame* frame,
@@ -882,9 +885,9 @@ static bool executeMovePageDownAndModifySelection(Frame* frame,
   unsigned distance = verticalScrollDistance(frame);
   if (!distance)
     return false;
-  return frame->selection()->modify(FrameSelection::AlterationExtend, distance,
-                                    FrameSelection::DirectionDown, true,
-                                    FrameSelection::AlignCursorOnScrollAlways);
+  return frame->selection()->modify(
+      FrameSelection::AlterationExtend, distance, FrameSelection::DirectionDown,
+      UserTriggered, FrameSelection::AlignCursorOnScrollAlways);
 }
 
 static bool executeMovePageUp(Frame* frame,
@@ -895,7 +898,7 @@ static bool executeMovePageUp(Frame* frame,
   if (!distance)
     return false;
   return frame->selection()->modify(FrameSelection::AlterationMove, distance,
-                                    FrameSelection::DirectionUp, true,
+                                    FrameSelection::DirectionUp, UserTriggered,
                                     FrameSelection::AlignCursorOnScrollAlways);
 }
 
@@ -907,7 +910,7 @@ static bool executeMovePageUpAndModifySelection(Frame* frame,
   if (!distance)
     return false;
   return frame->selection()->modify(FrameSelection::AlterationExtend, distance,
-                                    FrameSelection::DirectionUp, true,
+                                    FrameSelection::DirectionUp, UserTriggered,
                                     FrameSelection::AlignCursorOnScrollAlways);
 }
 
@@ -916,7 +919,8 @@ static bool executeMoveRight(Frame* frame,
                              EditorCommandSource,
                              const String&) {
   return frame->selection()->modify(FrameSelection::AlterationMove,
-                                    DirectionRight, CharacterGranularity, true);
+                                    DirectionRight, CharacterGranularity,
+                                    UserTriggered);
 }
 
 static bool executeMoveRightAndModifySelection(Frame* frame,
@@ -924,7 +928,7 @@ static bool executeMoveRightAndModifySelection(Frame* frame,
                                                EditorCommandSource,
                                                const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionRight,
-                             CharacterGranularity, true);
+                             CharacterGranularity, UserTriggered);
   return true;
 }
 
@@ -933,7 +937,7 @@ static bool executeMoveToBeginningOfDocument(Frame* frame,
                                              EditorCommandSource,
                                              const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionBackward,
-                             DocumentBoundary, true);
+                             DocumentBoundary, UserTriggered);
   return true;
 }
 
@@ -943,7 +947,8 @@ static bool executeMoveToBeginningOfDocumentAndModifySelection(
     EditorCommandSource,
     const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend,
-                             DirectionBackward, DocumentBoundary, true);
+                             DirectionBackward, DocumentBoundary,
+                             UserTriggered);
   return true;
 }
 
@@ -952,7 +957,7 @@ static bool executeMoveToBeginningOfLine(Frame* frame,
                                          EditorCommandSource,
                                          const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionBackward,
-                             LineBoundary, true);
+                             LineBoundary, UserTriggered);
   return true;
 }
 
@@ -961,7 +966,7 @@ static bool executeMoveToBeginningOfLineAndModifySelection(Frame* frame,
                                                            EditorCommandSource,
                                                            const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend,
-                             DirectionBackward, LineBoundary, true);
+                             DirectionBackward, LineBoundary, UserTriggered);
   return true;
 }
 
@@ -970,7 +975,7 @@ static bool executeMoveToBeginningOfParagraph(Frame* frame,
                                               EditorCommandSource,
                                               const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionBackward,
-                             ParagraphBoundary, true);
+                             ParagraphBoundary, UserTriggered);
   return true;
 }
 
@@ -980,7 +985,8 @@ static bool executeMoveToBeginningOfParagraphAndModifySelection(
     EditorCommandSource,
     const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend,
-                             DirectionBackward, ParagraphBoundary, true);
+                             DirectionBackward, ParagraphBoundary,
+                             UserTriggered);
   return true;
 }
 
@@ -989,7 +995,7 @@ static bool executeMoveToBeginningOfSentence(Frame* frame,
                                              EditorCommandSource,
                                              const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionBackward,
-                             SentenceBoundary, true);
+                             SentenceBoundary, UserTriggered);
   return true;
 }
 
@@ -999,7 +1005,8 @@ static bool executeMoveToBeginningOfSentenceAndModifySelection(
     EditorCommandSource,
     const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend,
-                             DirectionBackward, SentenceBoundary, true);
+                             DirectionBackward, SentenceBoundary,
+                             UserTriggered);
   return true;
 }
 
@@ -1008,7 +1015,7 @@ static bool executeMoveToEndOfDocument(Frame* frame,
                                        EditorCommandSource,
                                        const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionForward,
-                             DocumentBoundary, true);
+                             DocumentBoundary, UserTriggered);
   return true;
 }
 
@@ -1017,7 +1024,7 @@ static bool executeMoveToEndOfDocumentAndModifySelection(Frame* frame,
                                                          EditorCommandSource,
                                                          const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionForward,
-                             DocumentBoundary, true);
+                             DocumentBoundary, UserTriggered);
   return true;
 }
 
@@ -1026,7 +1033,7 @@ static bool executeMoveToEndOfSentence(Frame* frame,
                                        EditorCommandSource,
                                        const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionForward,
-                             SentenceBoundary, true);
+                             SentenceBoundary, UserTriggered);
   return true;
 }
 
@@ -1035,7 +1042,7 @@ static bool executeMoveToEndOfSentenceAndModifySelection(Frame* frame,
                                                          EditorCommandSource,
                                                          const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionForward,
-                             SentenceBoundary, true);
+                             SentenceBoundary, UserTriggered);
   return true;
 }
 
@@ -1044,7 +1051,7 @@ static bool executeMoveToEndOfLine(Frame* frame,
                                    EditorCommandSource,
                                    const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionForward,
-                             LineBoundary, true);
+                             LineBoundary, UserTriggered);
   return true;
 }
 
@@ -1053,7 +1060,7 @@ static bool executeMoveToEndOfLineAndModifySelection(Frame* frame,
                                                      EditorCommandSource,
                                                      const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionForward,
-                             LineBoundary, true);
+                             LineBoundary, UserTriggered);
   return true;
 }
 
@@ -1062,7 +1069,7 @@ static bool executeMoveToEndOfParagraph(Frame* frame,
                                         EditorCommandSource,
                                         const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionForward,
-                             ParagraphBoundary, true);
+                             ParagraphBoundary, UserTriggered);
   return true;
 }
 
@@ -1071,7 +1078,7 @@ static bool executeMoveToEndOfParagraphAndModifySelection(Frame* frame,
                                                           EditorCommandSource,
                                                           const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionForward,
-                             ParagraphBoundary, true);
+                             ParagraphBoundary, UserTriggered);
   return true;
 }
 
@@ -1080,7 +1087,8 @@ static bool executeMoveParagraphBackwardAndModifySelection(Frame* frame,
                                                            EditorCommandSource,
                                                            const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend,
-                             DirectionBackward, ParagraphGranularity, true);
+                             DirectionBackward, ParagraphGranularity,
+                             UserTriggered);
   return true;
 }
 
@@ -1089,7 +1097,7 @@ static bool executeMoveParagraphForwardAndModifySelection(Frame* frame,
                                                           EditorCommandSource,
                                                           const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionForward,
-                             ParagraphGranularity, true);
+                             ParagraphGranularity, UserTriggered);
   return true;
 }
 
@@ -1098,7 +1106,8 @@ static bool executeMoveUp(Frame* frame,
                           EditorCommandSource,
                           const String&) {
   return frame->selection()->modify(FrameSelection::AlterationMove,
-                                    DirectionBackward, LineGranularity, true);
+                                    DirectionBackward, LineGranularity,
+                                    UserTriggered);
 }
 
 static bool executeMoveUpAndModifySelection(Frame* frame,
@@ -1106,7 +1115,7 @@ static bool executeMoveUpAndModifySelection(Frame* frame,
                                             EditorCommandSource,
                                             const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend,
-                             DirectionBackward, LineGranularity, true);
+                             DirectionBackward, LineGranularity, UserTriggered);
   return true;
 }
 
@@ -1115,7 +1124,7 @@ static bool executeMoveWordBackward(Frame* frame,
                                     EditorCommandSource,
                                     const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionBackward,
-                             WordGranularity, true);
+                             WordGranularity, UserTriggered);
   return true;
 }
 
@@ -1124,7 +1133,7 @@ static bool executeMoveWordBackwardAndModifySelection(Frame* frame,
                                                       EditorCommandSource,
                                                       const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend,
-                             DirectionBackward, WordGranularity, true);
+                             DirectionBackward, WordGranularity, UserTriggered);
   return true;
 }
 
@@ -1133,7 +1142,7 @@ static bool executeMoveWordForward(Frame* frame,
                                    EditorCommandSource,
                                    const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionForward,
-                             WordGranularity, true);
+                             WordGranularity, UserTriggered);
   return true;
 }
 
@@ -1142,7 +1151,7 @@ static bool executeMoveWordForwardAndModifySelection(Frame* frame,
                                                      EditorCommandSource,
                                                      const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionForward,
-                             WordGranularity, true);
+                             WordGranularity, UserTriggered);
   return true;
 }
 
@@ -1151,7 +1160,7 @@ static bool executeMoveWordLeft(Frame* frame,
                                 EditorCommandSource,
                                 const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionLeft,
-                             WordGranularity, true);
+                             WordGranularity, UserTriggered);
   return true;
 }
 
@@ -1160,7 +1169,7 @@ static bool executeMoveWordLeftAndModifySelection(Frame* frame,
                                                   EditorCommandSource,
                                                   const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionLeft,
-                             WordGranularity, true);
+                             WordGranularity, UserTriggered);
   return true;
 }
 
@@ -1169,7 +1178,7 @@ static bool executeMoveWordRight(Frame* frame,
                                  EditorCommandSource,
                                  const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionRight,
-                             WordGranularity, true);
+                             WordGranularity, UserTriggered);
   return true;
 }
 
@@ -1178,7 +1187,7 @@ static bool executeMoveWordRightAndModifySelection(Frame* frame,
                                                    EditorCommandSource,
                                                    const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionRight,
-                             WordGranularity, true);
+                             WordGranularity, UserTriggered);
   return true;
 }
 
@@ -1187,7 +1196,7 @@ static bool executeMoveToLeftEndOfLine(Frame* frame,
                                        EditorCommandSource,
                                        const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionLeft,
-                             LineBoundary, true);
+                             LineBoundary, UserTriggered);
   return true;
 }
 
@@ -1196,7 +1205,7 @@ static bool executeMoveToLeftEndOfLineAndModifySelection(Frame* frame,
                                                          EditorCommandSource,
                                                          const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionLeft,
-                             LineBoundary, true);
+                             LineBoundary, UserTriggered);
   return true;
 }
 
@@ -1205,7 +1214,7 @@ static bool executeMoveToRightEndOfLine(Frame* frame,
                                         EditorCommandSource,
                                         const String&) {
   frame->selection()->modify(FrameSelection::AlterationMove, DirectionRight,
-                             LineBoundary, true);
+                             LineBoundary, UserTriggered);
   return true;
 }
 
@@ -1214,7 +1223,7 @@ static bool executeMoveToRightEndOfLineAndModifySelection(Frame* frame,
                                                           EditorCommandSource,
                                                           const String&) {
   frame->selection()->modify(FrameSelection::AlterationExtend, DirectionRight,
-                             LineBoundary, true);
+                             LineBoundary, UserTriggered);
   return true;
 }
 

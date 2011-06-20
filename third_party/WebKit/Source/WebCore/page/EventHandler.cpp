@@ -829,7 +829,7 @@ bool EventHandler::handleMouseReleaseEvent(
     handled = true;
   }
 
-  m_frame->selection()->notifyRendererOfSelectionChange(true);
+  m_frame->selection()->notifyRendererOfSelectionChange(UserTriggered);
 
   m_frame->selection()->selectFrameElementInParentIfFullySelected();
 
@@ -2899,7 +2899,7 @@ static void handleKeyboardSelectionMovement(FrameSelection* selection,
   FrameSelection::EAlteration alternation =
       event->getModifierState("Shift") ? FrameSelection::AlterationExtend
                                        : FrameSelection::AlterationMove;
-  selection->modify(alternation, direction, granularity, true);
+  selection->modify(alternation, direction, granularity, UserTriggered);
   event->setDefaultHandled();
 }
 
