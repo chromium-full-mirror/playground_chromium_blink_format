@@ -71,6 +71,7 @@ typedef struct _NSRect NSRect;
 @class AVAsset;
 @class NSArray;
 @class NSButtonCell;
+@class NSControl;
 @class NSData;
 @class NSDate;
 @class NSEvent;
@@ -86,12 +87,14 @@ typedef struct _NSRect NSRect;
 @class NSURLRequest;
 @class NSURLResponse;
 @class NSView;
+@class NSWindow;
 @class QTMovie;
 @class QTMovieView;
 #else
 class AVAsset;
 class NSArray;
 class NSButtonCell;
+class NSControl;
 class NSData;
 class NSDate;
 class NSEvent;
@@ -108,6 +111,7 @@ class NSTextFieldCell;
 class NSURLConnection;
 class NSURLResponse;
 class NSView;
+class NSWindow;
 class QTMovie;
 class QTMovieView;
 #endif
@@ -184,6 +188,10 @@ extern void (*wkMeasureMediaUIPart)(int part,
                                     int themeStyle,
                                     CGRect* bounds,
                                     CGSize* naturalSize);
+extern NSView* (*wkCreateMediaUIBackgroundView)(void);
+extern NSControl* (*wkCreateMediaUIControl)(int);
+extern void (*wkWindowSetAlpha)(NSWindow*, float);
+extern void (*wkWindowSetScaledFrame)(NSWindow*, NSRect, NSRect);
 extern BOOL (*wkMediaControllerThemeAvailable)(int themeStyle);
 extern void (*wkPopupMenu)(NSMenu*,
                            NSPoint location,
