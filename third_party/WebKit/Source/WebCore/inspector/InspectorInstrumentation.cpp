@@ -179,6 +179,9 @@ void InspectorInstrumentation::didInvalidateStyleAttrImpl(
     Node* node) {
   if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
     domAgent->didInvalidateStyleAttr(node);
+  if (InspectorDOMDebuggerAgent* domDebuggerAgent =
+          instrumentingAgents->inspectorDOMDebuggerAgent())
+    domDebuggerAgent->didInvalidateStyleAttr(node);
 }
 
 void InspectorInstrumentation::mouseDidMoveOverElementImpl(

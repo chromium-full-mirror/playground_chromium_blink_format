@@ -77,6 +77,7 @@ class InspectorDOMDebuggerAgent : public InspectorDebuggerAgent::Listener {
 
   // InspectorInstrumentation API
   void willInsertDOMNode(Node*, Node* parent);
+  void didInvalidateStyleAttr(Node*);
   void didInsertDOMNode(Node*);
   void willRemoveDOMNode(Node*);
   void didRemoveDOMNode(Node*);
