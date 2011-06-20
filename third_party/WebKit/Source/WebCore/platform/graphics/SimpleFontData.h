@@ -63,6 +63,7 @@ namespace WebCore {
 
 class FontDescription;
 class SharedBuffer;
+struct WidthIterator;
 
 enum FontDataVariant {
   AutoVariant,
@@ -81,7 +82,19 @@ class SimpleFontData : public FontData {
    public:
     virtual ~AdditionalFontData() {}
 
-    virtual void initializeFontData(SimpleFontData*, int) = 0;
+    virtual void initializeFontData(SimpleFontData*, float fontSize) = 0;
+    virtual float widthForSVGGlyph(Glyph, float fontSize) const = 0;
+    virtual bool fillSVGGlyphPage(GlyphPage*,
+                                  unsigned offset,
+                                  unsigned length,
+                                  UChar* buffer,
+                                  unsigned bufferLength,
+                                  const SimpleFontData*) const = 0;
+    virtual bool applySVGGlyphSelection(WidthIterator&,
+                                        GlyphData&,
+                                        bool mirror,
+                                        int currentCharacter,
+                                        unsigned& advanceLength) const = 0;
   };
 
   // Used to create platform fonts.
@@ -92,7 +105,7 @@ class SimpleFontData : public FontData {
 
   // Used to create SVG Fonts.
   SimpleFontData(PassOwnPtr<AdditionalFontData>,
-                 int size,
+                 float fontSize,
                  bool syntheticBold,
                  bool syntheticItalic);
 
@@ -337,7 +350,11 @@ ALWAYS_INLINE float SimpleFontData::widthForGlyph(Glyph glyph) const {
   if (width != cGlyphSizeUnknown)
     return width;
 
-  width = platformWidthForGlyph(glyph);
+  if (m_fontData)
+    width = m_fontData->widthForSVGGlyph(glyph, m_platformData.size());
+  else
+    width = platformWidthForGlyph(glyph);
+
   m_glyphToWidthMap.setMetricsForGlyph(glyph, width);
   return width;
 }
