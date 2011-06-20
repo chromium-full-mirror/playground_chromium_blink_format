@@ -62,7 +62,6 @@ class PassOwnArrayPtr {
 
   PtrType get() const { return m_ptr; }
 
-  void clear();
   PtrType leakPtr() const WARN_UNUSED_RETURN;
 
   T& operator*() const {
@@ -87,13 +86,10 @@ class PassOwnArrayPtr {
   }
 #endif
 
-  PassOwnArrayPtr& operator=(const PassOwnArrayPtr<T>&);
-  PassOwnArrayPtr& operator=(std::nullptr_t) {
-    clear();
+  PassOwnArrayPtr& operator=(const PassOwnArrayPtr&) {
+    COMPILE_ASSERT(!sizeof(T*), PassOwnArrayPtr_should_never_be_assigned_to);
     return *this;
   }
-  template <typename U>
-  PassOwnArrayPtr& operator=(const PassOwnArrayPtr<U>&);
 
   template <typename U>
   friend PassOwnArrayPtr<U> adoptArrayPtr(U*);
@@ -105,41 +101,11 @@ class PassOwnArrayPtr {
 };
 
 template <typename T>
-inline void PassOwnArrayPtr<T>::clear() {
-  PtrType ptr = m_ptr;
-  m_ptr = 0;
-  deleteOwnedArrayPtr(ptr);
-}
-
-template <typename T>
 inline typename PassOwnArrayPtr<T>::PtrType PassOwnArrayPtr<T>::leakPtr()
     const {
   PtrType ptr = m_ptr;
   m_ptr = 0;
   return ptr;
-}
-
-template <typename T>
-inline PassOwnArrayPtr<T>& PassOwnArrayPtr<T>::operator=(
-    const PassOwnArrayPtr<T>& optr) {
-  PtrType ptr = m_ptr;
-  m_ptr = optr.leakPtr();
-  ASSERT(!ptr || m_ptr != ptr);
-  if (ptr)
-    deleteOwnedArrayPtr(ptr);
-  return *this;
-}
-
-template <typename T>
-template <typename U>
-inline PassOwnArrayPtr<T>& PassOwnArrayPtr<T>::operator=(
-    const PassOwnArrayPtr<U>& optr) {
-  PtrType ptr = m_ptr;
-  m_ptr = optr.leakPtr();
-  ASSERT(!ptr || m_ptr != ptr);
-  if (ptr)
-    deleteOwnedArrayPtr(ptr);
-  return *this;
 }
 
 template <typename T, typename U>
