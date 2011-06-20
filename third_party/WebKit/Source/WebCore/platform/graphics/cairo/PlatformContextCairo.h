@@ -32,6 +32,8 @@
 
 namespace WebCore {
 
+class GraphicsContextState;
+
 // Much like PlatformContextSkia in the Skia port, this class holds information
 // that
 // would normally be private to GraphicsContext, except that we want to allow
@@ -67,6 +69,10 @@ class PlatformContextCairo {
   InterpolationQuality imageInterpolationQuality() const {
     return m_imageInterpolationQuality;
   }
+
+  enum PatternAdjustment { NoAdjustment, AdjustPatternForGlobalAlpha };
+  void prepareForFilling(const GraphicsContextState&, PatternAdjustment);
+  void prepareForStroking(const GraphicsContextState&);
 
  private:
   RefPtr<cairo_t> m_cr;
