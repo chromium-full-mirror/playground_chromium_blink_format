@@ -754,7 +754,7 @@ void InlineFlowBox::placeBoxesInBlockDirection(int top,
         else
           hasAnnotationsAfter = true;
 
-        RenderRubyRun* rubyRun = static_cast<RenderRubyRun*>(curr->renderer());
+        RenderRubyRun* rubyRun = toRenderRubyRun(curr->renderer());
         if (RenderRubyBase* rubyBase = rubyRun->rubyBase()) {
           int bottomRubyBaseLeading =
               (curr->logicalHeight() - rubyBase->logicalBottom()) +
@@ -1614,7 +1614,7 @@ int InlineFlowBox::computeOverAnnotationAdjustment(int allowedPosition) const {
               allowedPosition));
 
     if (curr->renderer()->isReplaced() && curr->renderer()->isRubyRun()) {
-      RenderRubyRun* rubyRun = static_cast<RenderRubyRun*>(curr->renderer());
+      RenderRubyRun* rubyRun = toRenderRubyRun(curr->renderer());
       RenderRubyText* rubyText = rubyRun->rubyText();
       if (!rubyText)
         continue;
