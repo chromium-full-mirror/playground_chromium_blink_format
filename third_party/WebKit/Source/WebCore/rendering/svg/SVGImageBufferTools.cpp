@@ -136,7 +136,7 @@ FloatRect SVGImageBufferTools::clampedAbsoluteTargetRectForRenderer(
 
   const RenderSVGRoot* svgRoot = SVGRenderSupport::findTreeRootObject(renderer);
   FloatRect clampedAbsoluteTargetRect = absoluteTargetRect;
-  clampedAbsoluteTargetRect.intersect(svgRoot->contentBoxRect());
+  clampedAbsoluteTargetRect.intersect(svgRoot->frameRect());
   return clampedAbsoluteTargetRect;
 }
 }
