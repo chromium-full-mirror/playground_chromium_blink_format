@@ -52,15 +52,15 @@ void Parser::parse(JSGlobalData* globalData,
   Lexer& lexer = *globalData->lexer;
   lexer.setCode(*m_source, m_arena);
 
-  const char* parseError =
+  UString parseError =
       jsParse(globalData, parameters, strictness, mode, m_source);
   int lineNumber = lexer.lineNumber();
   bool lexError = lexer.sawError();
   lexer.clear();
 
-  if (parseError || lexError) {
+  if (!parseError.isNull() || lexError) {
     *errLine = lineNumber;
-    *errMsg = parseError ? parseError : "Parse error";
+    *errMsg = !parseError.isNull() ? parseError : "Parse error";
     m_sourceElements = 0;
   }
 }
