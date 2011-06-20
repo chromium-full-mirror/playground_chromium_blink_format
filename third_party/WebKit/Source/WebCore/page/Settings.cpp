@@ -193,7 +193,12 @@ Settings::Settings(Page* page)
       m_forceCompositingMode(false),
       m_shouldInjectUserScriptsInInitialEmptyDocument(false),
       m_allowDisplayOfInsecureContent(true),
-      m_allowRunningOfInsecureContent(true),
+      m_allowRunningOfInsecureContent(true)
+#if ENABLE(SMOOTH_SCROLLING)
+      ,
+      m_scrollAnimatorEnabled(false)
+#endif
+      ,
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired) {
