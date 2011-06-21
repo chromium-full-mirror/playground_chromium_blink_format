@@ -288,6 +288,15 @@ static inline bool isBadChar(unsigned char c) {
   return characterClassTable[c] & BadChar;
 }
 
+static inline bool isSchemeCharacterMatchIgnoringCase(char character,
+                                                      char schemeCharacter) {
+  ASSERT(isSchemeChar(character));
+  ASSERT(schemeCharacter & 0x20);
+  ASSERT(isASCIILower(schemeCharacter) ||
+         (!isASCIIUpper(schemeCharacter) && isSchemeChar(schemeCharacter)));
+  return (character | 0x20) == schemeCharacter;
+}
+
 static inline int hexDigitValue(UChar c) {
   ASSERT(isASCIIHexDigit(c));
   if (c < 'A')
@@ -749,7 +758,8 @@ bool KURL::protocolIs(const char* protocol) const {
 
   // Do the comparison without making a new string object.
   for (int i = 0; i < m_schemeEnd; ++i) {
-    if (!protocol[i] || !isLetterMatchIgnoringCase(m_string[i], protocol[i]))
+    if (!protocol[i] ||
+        !isSchemeCharacterMatchIgnoringCase(m_string[i], protocol[i]))
       return false;
   }
   return !protocol[m_schemeEnd];  // We should have consumed all characters in
