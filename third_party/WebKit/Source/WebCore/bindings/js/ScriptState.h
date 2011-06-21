@@ -41,6 +41,7 @@ class JSGlobalObject;
 }
 
 namespace WebCore {
+class DOMWindow;
 class DOMWrapperWorld;
 class Frame;
 class Node;
@@ -64,6 +65,8 @@ class ScriptStateProtectedPtr {
  private:
   JSC::Strong<JSC::JSGlobalObject> m_globalObject;
 };
+
+DOMWindow* domWindowFromScriptState(ScriptState*);
 
 ScriptState* mainWorldScriptState(Frame*);
 

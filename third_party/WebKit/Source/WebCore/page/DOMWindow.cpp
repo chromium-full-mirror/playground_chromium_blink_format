@@ -680,6 +680,7 @@ NotificationCenter* DOMWindow::webkitNotifications() const {
 #endif
 
 void DOMWindow::pageDestroyed() {
+  InspectorInstrumentation::frameWindowDiscarded(m_frame, this);
 #if ENABLE(NOTIFICATIONS)
   // Clearing Notifications requests involves accessing the client so it must be
   // done

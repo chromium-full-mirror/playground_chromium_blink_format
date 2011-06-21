@@ -38,6 +38,7 @@
 
 namespace WebCore {
 
+class DOMWindow;
 class InjectedScript;
 class InjectedScriptHost;
 class InspectorObject;
@@ -60,6 +61,7 @@ class InjectedScriptManager {
   InjectedScript injectedScriptForId(long);
   InjectedScript injectedScriptForObjectId(const String& objectId);
   void discardInjectedScripts();
+  void discardInjectedScriptsFor(DOMWindow*);
   void releaseObjectGroup(const String& objectGroup);
 
  private:
