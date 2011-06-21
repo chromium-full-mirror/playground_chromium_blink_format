@@ -78,6 +78,8 @@ class ScrollbarThemeChromiumMac : public ScrollbarThemeComposite {
   virtual bool shouldDragDocumentInsteadOfThumb(Scrollbar*,
                                                 const PlatformMouseEvent&);
 
+  virtual void paintTickmarks(GraphicsContext*, Scrollbar*, const IntRect&);
+
  public:
   void preferencesChanged();
 };
