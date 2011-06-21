@@ -456,7 +456,7 @@ class JSParser {
     }
   }
 
-  ALWAYS_INLINE void updateErrorMessage() {
+  NEVER_INLINE void updateErrorMessage() {
     m_error = true;
     const char* name = getTokenName(m_token.m_type);
     if (!name)
@@ -466,7 +466,7 @@ class JSParser {
           UString(String::format("Unexpected token '%s'", name).impl());
   }
 
-  ALWAYS_INLINE void updateErrorMessage(JSTokenType expectedToken) {
+  NEVER_INLINE void updateErrorMessage(JSTokenType expectedToken) {
     m_error = true;
     const char* name = getTokenName(expectedToken);
     if (!name)
@@ -476,9 +476,9 @@ class JSParser {
           UString(String::format("Expected token '%s'", name).impl());
   }
 
-  ALWAYS_INLINE void updateErrorWithNameAndMessage(const char* beforeMsg,
-                                                   UString name,
-                                                   const char* afterMsg) {
+  NEVER_INLINE void updateErrorWithNameAndMessage(const char* beforeMsg,
+                                                  UString name,
+                                                  const char* afterMsg) {
     m_error = true;
     String prefix(beforeMsg);
     String postfix(afterMsg);
@@ -489,7 +489,7 @@ class JSParser {
     m_errorMessage = prefix.impl();
   }
 
-  ALWAYS_INLINE void updateErrorMessage(const char* msg) {
+  NEVER_INLINE void updateErrorMessage(const char* msg) {
     m_error = true;
     m_errorMessage = UString(msg);
   }
