@@ -117,6 +117,7 @@ class WebFrameImpl : public WebFrame, public RefCounted<WebFrameImpl> {
                                               const WebSecurityOrigin&);
   virtual void addMessageToConsole(const WebConsoleMessage&);
   virtual void collectGarbage();
+  virtual bool checkIfRunInsecureContent(const WebURL&) const;
 #if WEBKIT_USING_V8
   virtual v8::Handle<v8::Value> executeScriptAndReturnValue(
       const WebScriptSource&);
