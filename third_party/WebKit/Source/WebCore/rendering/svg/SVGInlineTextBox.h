@@ -110,6 +110,13 @@ class SVGInlineTextBox : public InlineTextBox {
                  bool hasSelection,
                  bool paintSelectedTextOnly);
 
+  virtual bool nodeAtPoint(const HitTestRequest&,
+                           HitTestResult&,
+                           const IntPoint& pointInContainer,
+                           const IntPoint& accumulatedOffset,
+                           int lineTop,
+                           int lineBottom);
+
  private:
   int m_logicalHeight;
   int m_paintingResourceMode;
