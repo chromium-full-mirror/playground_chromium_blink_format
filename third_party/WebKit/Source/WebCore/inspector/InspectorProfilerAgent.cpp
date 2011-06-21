@@ -380,7 +380,7 @@ class HeapSnapshotProgress : public ScriptProfiler::HeapSnapshotProgress {
 };
 };
 
-void InspectorProfilerAgent::takeHeapSnapshot(ErrorString*, bool detailed) {
+void InspectorProfilerAgent::takeHeapSnapshot(ErrorString*) {
   String title =
       makeString(UserInitiatedProfileName, '.',
                  String::number(m_nextUserInitiatedHeapSnapshotNumber));
@@ -388,7 +388,7 @@ void InspectorProfilerAgent::takeHeapSnapshot(ErrorString*, bool detailed) {
 
   HeapSnapshotProgress progress(m_frontend);
   RefPtr<ScriptHeapSnapshot> snapshot =
-      ScriptProfiler::takeHeapSnapshot(title, detailed ? &progress : 0);
+      ScriptProfiler::takeHeapSnapshot(title, &progress);
   if (snapshot) {
     m_snapshots.add(snapshot->uid(), snapshot);
     if (m_frontend)
