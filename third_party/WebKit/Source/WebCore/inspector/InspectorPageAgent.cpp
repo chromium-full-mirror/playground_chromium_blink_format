@@ -113,14 +113,17 @@ static bool prepareCachedResourceBuffer(CachedResource* cachedResource,
 }
 
 bool InspectorPageAgent::cachedResourceContent(CachedResource* cachedResource,
-                                               bool withBase64Encode,
-                                               String* result) {
+                                               String* result,
+                                               bool* base64Encoded) {
+  ResourceType type = cachedResourceType(*cachedResource);
+  *base64Encoded = type != StylesheetResource && type != ScriptResource;
+
   bool hasZeroSize;
   bool prepared = prepareCachedResourceBuffer(cachedResource, &hasZeroSize);
   if (!prepared)
     return false;
 
-  if (withBase64Encode) {
+  if (*base64Encoded) {
     RefPtr<SharedBuffer> buffer =
         hasZeroSize ? SharedBuffer::create() : cachedResource->data();
 
@@ -190,8 +193,8 @@ PassOwnPtr<InspectorPageAgent> InspectorPageAgent::create(
 void InspectorPageAgent::resourceContent(ErrorString* errorString,
                                          Frame* frame,
                                          const KURL& url,
-                                         bool base64Encode,
-                                         String* result) {
+                                         String* result,
+                                         bool* base64Encoded) {
   if (!frame) {
     *errorString = "No frame to get resource content for";
     return;
@@ -207,11 +210,14 @@ void InspectorPageAgent::resourceContent(ErrorString* errorString,
 
   RefPtr<SharedBuffer> buffer;
   bool success = false;
-  if (equalIgnoringFragmentIdentifier(url, loader->url()))
-    success = mainResourceContent(frame, base64Encode, result);
+  if (equalIgnoringFragmentIdentifier(url, loader->url())) {
+    *base64Encoded = false;
+    success = mainResourceContent(frame, *base64Encoded, result);
+  }
+
   if (!success)
-    success =
-        cachedResourceContent(cachedResource(frame, url), base64Encode, result);
+    success = cachedResourceContent(cachedResource(frame, url), result,
+                                    base64Encoded);
 
   if (!success)
     *errorString = "No resource with given URL found";
@@ -449,20 +455,18 @@ void InspectorPageAgent::getResourceTree(ErrorString*,
   *object = buildObjectForFrameTree(m_page->mainFrame());
 }
 
-void InspectorPageAgent::getResourceContent(
-    ErrorString* errorString,
-    const String& frameId,
-    const String& url,
-    const bool* const optionalBase64Encode,
-    String* content) {
+void InspectorPageAgent::getResourceContent(ErrorString* errorString,
+                                            const String& frameId,
+                                            const String& url,
+                                            String* content,
+                                            bool* base64Encoded) {
   Frame* frame = frameForId(frameId);
   if (!frame) {
     *errorString = "No frame for given id found";
     return;
   }
-  bool base64Encode = optionalBase64Encode ? *optionalBase64Encode : false;
-  resourceContent(errorString, frame, KURL(ParsedURLString, url), base64Encode,
-                  content);
+  resourceContent(errorString, frame, KURL(ParsedURLString, url), content,
+                  base64Encoded);
 }
 
 static String createSearchRegexSource(const String& text) {
@@ -525,6 +529,7 @@ void InspectorPageAgent::searchInResources(
   for (Frame* frame = m_page->mainFrame(); frame;
        frame = frame->tree()->traverseNext(m_page->mainFrame())) {
     String content;
+    bool base64Encoded;
     Vector<CachedResource*> allResources = cachedResourcesForFrame(frame);
     for (Vector<CachedResource*>::const_iterator it = allResources.begin();
          it != allResources.end(); ++it) {
@@ -532,7 +537,8 @@ void InspectorPageAgent::searchInResources(
       switch (InspectorPageAgent::cachedResourceType(*cachedResource)) {
         case InspectorPageAgent::StylesheetResource:
         case InspectorPageAgent::ScriptResource:
-          if (cachedResourceContent(cachedResource, false, &content)) {
+          if (cachedResourceContent(cachedResource, &content, &base64Encoded)) {
+            ASSERT(!base64Encoded);
             int matchesCount = countRegularExpressionMatches(regex, content);
             if (matchesCount)
               result->pushValue(buildObjectForSearchMatch(

@@ -140,8 +140,8 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   void setExtraHeaders(ErrorString*, PassRefPtr<InspectorObject>);
   void getResourceContent(ErrorString*,
                           unsigned long identifier,
-                          const bool* const base64Encode,
-                          String* content);
+                          String* content,
+                          bool* base64Encoded);
   void clearCache(ErrorString*, const String* const optionalPreservedLoaderId);
 
  private:
