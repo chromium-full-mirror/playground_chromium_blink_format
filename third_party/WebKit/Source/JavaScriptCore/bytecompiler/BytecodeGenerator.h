@@ -516,6 +516,8 @@ class BytecodeGenerator {
 
   bool isStrictMode() const { return m_codeBlock->isStrictMode(); }
 
+  ScopeChainNode* scopeChain() const { return m_scopeChain.get(); }
+
  private:
   void emitOpcode(OpcodeID);
   void retrieveLastBinaryOp(int& dstIndex, int& src1Index, int& src2Index);
