@@ -63,6 +63,13 @@ class PageCache {
 
   void markPagesForVistedLinkStyleRecalc();
 
+#if USE(ACCELERATED_COMPOSITING)
+  bool shouldClearBackingStores() const { return m_shouldClearBackingStores; }
+  void setShouldClearBackingStores(bool flag) {
+    m_shouldClearBackingStores = flag;
+  }
+#endif
+
  private:
   typedef HashSet<RefPtr<CachedPage>> CachedPageSet;
 
@@ -89,6 +96,10 @@ class PageCache {
 
   Timer<PageCache> m_autoreleaseTimer;
   CachedPageSet m_autoreleaseSet;
+
+#if USE(ACCELERATED_COMPOSITING)
+  bool m_shouldClearBackingStores;
+#endif
 };
 
 // Function to obtain the global page cache.

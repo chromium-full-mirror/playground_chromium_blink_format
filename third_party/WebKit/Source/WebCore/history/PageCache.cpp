@@ -256,7 +256,13 @@ PageCache::PageCache()
       m_head(0),
       m_tail(0),
       m_autoreleaseTimer(this,
-                         &PageCache::releaseAutoreleasedPagesNowOrReschedule) {}
+                         &PageCache::releaseAutoreleasedPagesNowOrReschedule)
+#if USE(ACCELERATED_COMPOSITING)
+      ,
+      m_shouldClearBackingStores(false)
+#endif
+{
+}
 
 bool PageCache::canCachePageContainingThisFrame(Frame* frame) {
   for (Frame* child = frame->tree()->firstChild(); child;
