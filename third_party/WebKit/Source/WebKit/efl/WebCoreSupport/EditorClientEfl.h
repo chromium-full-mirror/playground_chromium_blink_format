@@ -97,7 +97,7 @@ class EditorClientEfl : public EditorClient, public TextCheckerClient {
   virtual void undo();
   virtual void redo();
 
-  virtual const char* interpretKeyEvent(const KeyboardEvent* event);
+  virtual const char* interpretKeyEvent(const KeyboardEvent*);
   virtual bool handleEditingKeyboardEvent(KeyboardEvent*);
   virtual void handleKeyboardEvent(KeyboardEvent*);
   virtual void handleInputMethodKeydown(KeyboardEvent*);
