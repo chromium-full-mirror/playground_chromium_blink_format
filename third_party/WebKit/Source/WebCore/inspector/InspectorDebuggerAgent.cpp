@@ -336,7 +336,7 @@ static PassRefPtr<InspectorObject> scriptToInspectorObject(
   return value->asObject();
 }
 
-void InspectorDebuggerAgent::editScriptSource(
+void InspectorDebuggerAgent::setScriptSource(
     ErrorString* error,
     const String& sourceId,
     const String& newContent,
@@ -345,9 +345,9 @@ void InspectorDebuggerAgent::editScriptSource(
     RefPtr<InspectorObject>* result) {
   bool previewOnly = preview && *preview;
   ScriptObject resultObject;
-  if (!scriptDebugServer().editScriptSource(sourceId, newContent, previewOnly,
-                                            error, &m_currentCallStack,
-                                            &resultObject))
+  if (!scriptDebugServer().setScriptSource(sourceId, newContent, previewOnly,
+                                           error, &m_currentCallStack,
+                                           &resultObject))
     return;
   *newCallFrames = currentCallFrames();
   RefPtr<InspectorObject> object = scriptToInspectorObject(resultObject);
