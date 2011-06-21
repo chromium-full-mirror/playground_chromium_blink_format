@@ -1501,7 +1501,8 @@ void InspectorDOMAgent::pushNodeByPathToFrontend(ErrorString*,
 }
 
 PassRefPtr<InspectorObject> InspectorDOMAgent::resolveNode(Node* node) {
-  Document* document = node->ownerDocument();
+  Document* document =
+      node->isDocumentNode() ? node->document() : node->ownerDocument();
   Frame* frame = document ? document->frame() : 0;
   if (!frame)
     return 0;
