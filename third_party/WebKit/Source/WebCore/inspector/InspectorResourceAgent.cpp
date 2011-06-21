@@ -271,6 +271,8 @@ void InspectorResourceAgent::didReceiveResponse(
       if (response.mimeType().isEmpty())
         resourceResponse->setString("mimeType",
                                     cachedResource->response().mimeType());
+
+      m_resourcesData->addCachedResource(identifier, cachedResource);
     }
     if (equalIgnoringFragmentIdentifier(response.url(),
                                         loader->frameLoader()->icon()->url()))
@@ -528,12 +530,13 @@ void InspectorResourceAgent::getResourceContent(
       return;
   }
 
-  if (!resourceData->frameId().isNull() && !resourceData->url().isNull())
-    m_pageAgent->getResourceContent(errorString, resourceData->frameId(),
-                                    resourceData->url(), optionalBase64Encode,
-                                    content);
-  else
-    *errorString = "No data found for resource with given identifier";
+  if (resourceData->cachedResource()) {
+    if (InspectorPageAgent::cachedResourceContent(
+            resourceData->cachedResource(), base64Encode, content))
+      return;
+  }
+
+  *errorString = "No data found for resource with given identifier";
 }
 
 void InspectorResourceAgent::mainFrameNavigated(DocumentLoader* loader) {

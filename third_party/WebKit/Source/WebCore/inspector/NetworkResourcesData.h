@@ -82,6 +82,11 @@ class NetworkResourcesData {
       m_textEncodingName = textEncodingName;
     }
 
+    CachedResource* cachedResource() const { return m_cachedResource.get(); }
+    void setCachedResource(CachedResource* cachedResource) {
+      m_cachedResource = cachedResource;
+    }
+
    private:
     unsigned long m_identifier;
     String m_loaderId;
@@ -94,6 +99,7 @@ class NetworkResourcesData {
 
     RefPtr<SharedBuffer> m_buffer;
     String m_textEncodingName;
+    CachedResourceHandle<CachedResource> m_cachedResource;
   };
 
   NetworkResourcesData();
@@ -108,6 +114,7 @@ class NetworkResourcesData {
                        InspectorPageAgent::ResourceType);
   InspectorPageAgent::ResourceType resourceType(unsigned long identifier);
   void addResourceContent(unsigned long identifier, const String& content);
+  void addCachedResource(unsigned long identifier, CachedResource*);
   void addResourceSharedBuffer(unsigned long identifier,
                                PassRefPtr<SharedBuffer>,
                                const String& textEncodingName);

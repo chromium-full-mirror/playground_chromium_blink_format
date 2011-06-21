@@ -77,6 +77,9 @@ class InspectorPageAgent {
                                                Page*,
                                                InjectedScriptManager*);
 
+  static bool cachedResourceContent(CachedResource*,
+                                    bool withBase64Encode,
+                                    String* result);
   static bool sharedBufferContent(PassRefPtr<SharedBuffer>,
                                   const String& textEncodingName,
                                   bool withBase64Encode,
