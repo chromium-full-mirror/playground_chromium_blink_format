@@ -269,6 +269,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
                               RenderLayer*,
                               IntRect& layerBounds,
                               bool& boundsComputed);
+  void addToOverlapMapRecursive(OverlapMap&, RenderLayer*);
   static bool overlapsCompositedLayers(OverlapMap&, const IntRect& layerBounds);
 
   void updateCompositingLayersTimerFired(Timer<RenderLayerCompositor>*);
