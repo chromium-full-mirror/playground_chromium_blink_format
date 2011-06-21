@@ -121,7 +121,7 @@ void WorkerContextExecutionProxy::initV8IfNeeded() {
                                        kWorkerMaxStackSize / sizeof(uint32_t*));
   v8::SetResourceConstraints(&resource_constraints);
 
-  V8BindingPerIsolateData::create(v8::Isolate::GetCurrent());
+  V8BindingPerIsolateData::ensureInitialized(v8::Isolate::GetCurrent());
 
   v8Initialized = true;
 }
