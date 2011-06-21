@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2002-2010 The ANGLE Project Authors. All rights reserved.
+// Copyright (c) 2002-2011 The ANGLE Project Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 //
@@ -14,6 +14,7 @@
 #include <limits>
 
 #include "common/debug.h"
+#include "common/version.h"
 
 #include "libGLESv2/main.h"
 #include "libGLESv2/mathutil.h"
@@ -27,20 +28,41 @@
 #include "libGLESv2/Shader.h"
 #include "libGLESv2/Texture.h"
 
+bool validImageSize(GLint level, GLsizei width, GLsizei height) {
+  if (level < 0 || width < 0 || height < 0) {
+    return false;
+  }
+
+  if (gl::getContext() && gl::getContext()->supportsNonPower2Texture()) {
+    return true;
+  }
+
+  if (level == 0) {
+    return true;
+  }
+
+  if (gl::isPow2(width) && gl::isPow2(height)) {
+    return true;
+  }
+
+  return false;
+}
+
 extern "C" {
 
 void __stdcall glActiveTexture(GLenum texture) {
-  TRACE("(GLenum texture = 0x%X)", texture);
+  EVENT("(GLenum texture = 0x%X)", texture);
 
   try {
-    if (texture < GL_TEXTURE0 ||
-        texture > GL_TEXTURE0 + gl::MAX_TEXTURE_IMAGE_UNITS - 1) {
-      return error(GL_INVALID_ENUM);
-    }
-
     gl::Context* context = gl::getContext();
 
     if (context) {
+      if (texture < GL_TEXTURE0 ||
+          texture > GL_TEXTURE0 +
+                        context->getMaximumCombinedTextureImageUnits() - 1) {
+        return error(GL_INVALID_ENUM);
+      }
+
       context->setActiveSampler(texture - GL_TEXTURE0);
     }
   } catch (std::bad_alloc&) {
@@ -49,7 +71,7 @@ void __stdcall glActiveTexture(GLenum texture) {
 }
 
 void __stdcall glAttachShader(GLuint program, GLuint shader) {
-  TRACE("(GLuint program = %d, GLuint shader = %d)", program, shader);
+  EVENT("(GLuint program = %d, GLuint shader = %d)", program, shader);
 
   try {
     gl::Context* context = gl::getContext();
@@ -86,7 +108,7 @@ void __stdcall glAttachShader(GLuint program, GLuint shader) {
 void __stdcall glBindAttribLocation(GLuint program,
                                     GLuint index,
                                     const GLchar* name) {
-  TRACE(
+  EVENT(
       "(GLuint program = %d, GLuint index = %d, const GLchar* name = 0x%0.8p)",
       program, index, name);
 
@@ -120,7 +142,7 @@ void __stdcall glBindAttribLocation(GLuint program,
 }
 
 void __stdcall glBindBuffer(GLenum target, GLuint buffer) {
-  TRACE("(GLenum target = 0x%X, GLuint buffer = %d)", target, buffer);
+  EVENT("(GLenum target = 0x%X, GLuint buffer = %d)", target, buffer);
 
   try {
     gl::Context* context = gl::getContext();
@@ -143,7 +165,7 @@ void __stdcall glBindBuffer(GLenum target, GLuint buffer) {
 }
 
 void __stdcall glBindFramebuffer(GLenum target, GLuint framebuffer) {
-  TRACE("(GLenum target = 0x%X, GLuint framebuffer = %d)", target, framebuffer);
+  EVENT("(GLenum target = 0x%X, GLuint framebuffer = %d)", target, framebuffer);
 
   try {
     if (target != GL_FRAMEBUFFER && target != GL_DRAW_FRAMEBUFFER_ANGLE &&
@@ -168,7 +190,7 @@ void __stdcall glBindFramebuffer(GLenum target, GLuint framebuffer) {
 }
 
 void __stdcall glBindRenderbuffer(GLenum target, GLuint renderbuffer) {
-  TRACE("(GLenum target = 0x%X, GLuint renderbuffer = %d)", target,
+  EVENT("(GLenum target = 0x%X, GLuint renderbuffer = %d)", target,
         renderbuffer);
 
   try {
@@ -187,7 +209,7 @@ void __stdcall glBindRenderbuffer(GLenum target, GLuint renderbuffer) {
 }
 
 void __stdcall glBindTexture(GLenum target, GLuint texture) {
-  TRACE("(GLenum target = 0x%X, GLuint texture = %d)", target, texture);
+  EVENT("(GLenum target = 0x%X, GLuint texture = %d)", target, texture);
 
   try {
     gl::Context* context = gl::getContext();
@@ -220,7 +242,7 @@ void __stdcall glBlendColor(GLclampf red,
                             GLclampf green,
                             GLclampf blue,
                             GLclampf alpha) {
-  TRACE(
+  EVENT(
       "(GLclampf red = %f, GLclampf green = %f, GLclampf blue = %f, GLclampf "
       "alpha = %f)",
       red, green, blue, alpha);
@@ -242,7 +264,7 @@ void __stdcall glBlendEquation(GLenum mode) {
 }
 
 void __stdcall glBlendEquationSeparate(GLenum modeRGB, GLenum modeAlpha) {
-  TRACE("(GLenum modeRGB = 0x%X, GLenum modeAlpha = 0x%X)", modeRGB, modeAlpha);
+  EVENT("(GLenum modeRGB = 0x%X, GLenum modeAlpha = 0x%X)", modeRGB, modeAlpha);
 
   try {
     switch (modeRGB) {
@@ -281,7 +303,7 @@ void __stdcall glBlendFuncSeparate(GLenum srcRGB,
                                    GLenum dstRGB,
                                    GLenum srcAlpha,
                                    GLenum dstAlpha) {
-  TRACE(
+  EVENT(
       "(GLenum srcRGB = 0x%X, GLenum dstRGB = 0x%X, GLenum srcAlpha = 0x%X, "
       "GLenum dstAlpha = 0x%X)",
       srcRGB, dstRGB, srcAlpha, dstAlpha);
@@ -398,7 +420,7 @@ void __stdcall glBufferData(GLenum target,
                             GLsizeiptr size,
                             const GLvoid* data,
                             GLenum usage) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLsizeiptr size = %d, const GLvoid* data = "
       "0x%0.8p, GLenum usage = %d)",
       target, size, data, usage);
@@ -448,7 +470,7 @@ void __stdcall glBufferSubData(GLenum target,
                                GLintptr offset,
                                GLsizeiptr size,
                                const GLvoid* data) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLintptr offset = %d, GLsizeiptr size = %d, "
       "const GLvoid* data = 0x%0.8p)",
       target, offset, size, data);
@@ -494,7 +516,7 @@ void __stdcall glBufferSubData(GLenum target,
 }
 
 GLenum __stdcall glCheckFramebufferStatus(GLenum target) {
-  TRACE("(GLenum target = 0x%X)", target);
+  EVENT("(GLenum target = 0x%X)", target);
 
   try {
     if (target != GL_FRAMEBUFFER && target != GL_DRAW_FRAMEBUFFER_ANGLE &&
@@ -522,7 +544,7 @@ GLenum __stdcall glCheckFramebufferStatus(GLenum target) {
 }
 
 void __stdcall glClear(GLbitfield mask) {
-  TRACE("(GLbitfield mask = %X)", mask);
+  EVENT("(GLbitfield mask = %X)", mask);
 
   try {
     gl::Context* context = gl::getContext();
@@ -539,7 +561,7 @@ void __stdcall glClearColor(GLclampf red,
                             GLclampf green,
                             GLclampf blue,
                             GLclampf alpha) {
-  TRACE(
+  EVENT(
       "(GLclampf red = %f, GLclampf green = %f, GLclampf blue = %f, GLclampf "
       "alpha = %f)",
       red, green, blue, alpha);
@@ -556,7 +578,7 @@ void __stdcall glClearColor(GLclampf red,
 }
 
 void __stdcall glClearDepthf(GLclampf depth) {
-  TRACE("(GLclampf depth = %f)", depth);
+  EVENT("(GLclampf depth = %f)", depth);
 
   try {
     gl::Context* context = gl::getContext();
@@ -570,7 +592,7 @@ void __stdcall glClearDepthf(GLclampf depth) {
 }
 
 void __stdcall glClearStencil(GLint s) {
-  TRACE("(GLint s = %d)", s);
+  EVENT("(GLint s = %d)", s);
 
   try {
     gl::Context* context = gl::getContext();
@@ -587,7 +609,7 @@ void __stdcall glColorMask(GLboolean red,
                            GLboolean green,
                            GLboolean blue,
                            GLboolean alpha) {
-  TRACE(
+  EVENT(
       "(GLboolean red = %d, GLboolean green = %d, GLboolean blue = %d, "
       "GLboolean alpha = %d)",
       red, green, blue, alpha);
@@ -605,7 +627,7 @@ void __stdcall glColorMask(GLboolean red,
 }
 
 void __stdcall glCompileShader(GLuint shader) {
-  TRACE("(GLuint shader = %d)", shader);
+  EVENT("(GLuint shader = %d)", shader);
 
   try {
     gl::Context* context = gl::getContext();
@@ -636,7 +658,7 @@ void __stdcall glCompressedTexImage2D(GLenum target,
                                       GLint border,
                                       GLsizei imageSize,
                                       const GLvoid* data) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLint level = %d, GLenum internalformat = 0x%X, "
       "GLsizei width = %d, "
       "GLsizei height = %d, GLint border = %d, GLsizei imageSize = %d, const "
@@ -644,12 +666,7 @@ void __stdcall glCompressedTexImage2D(GLenum target,
       target, level, internalformat, width, height, border, imageSize, data);
 
   try {
-    if (level < 0) {
-      return error(GL_INVALID_VALUE);
-    }
-
-    if (width < 0 || height < 0 || (level > 0 && !gl::isPow2(width)) ||
-        (level > 0 && !gl::isPow2(height)) || border != 0 || imageSize < 0) {
+    if (!validImageSize(level, width, height) || border != 0 || imageSize < 0) {
       return error(GL_INVALID_VALUE);
     }
 
@@ -754,7 +771,7 @@ void __stdcall glCompressedTexSubImage2D(GLenum target,
                                          GLenum format,
                                          GLsizei imageSize,
                                          const GLvoid* data) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLint level = %d, GLint xoffset = %d, GLint "
       "yoffset = %d, "
       "GLsizei width = %d, GLsizei height = %d, GLenum format = 0x%X, "
@@ -766,13 +783,8 @@ void __stdcall glCompressedTexSubImage2D(GLenum target,
       return error(GL_INVALID_ENUM);
     }
 
-    if (level < 0) {
-      return error(GL_INVALID_VALUE);
-    }
-
-    if (xoffset < 0 || yoffset < 0 || width < 0 || height < 0 ||
-        (level > 0 && !gl::isPow2(width)) ||
-        (level > 0 && !gl::isPow2(height)) || imageSize < 0) {
+    if (xoffset < 0 || yoffset < 0 || !validImageSize(level, width, height) ||
+        imageSize < 0) {
       return error(GL_INVALID_VALUE);
     }
 
@@ -864,18 +876,14 @@ void __stdcall glCopyTexImage2D(GLenum target,
                                 GLsizei width,
                                 GLsizei height,
                                 GLint border) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLint level = %d, GLenum internalformat = 0x%X, "
       "GLint x = %d, GLint y = %d, GLsizei width = %d, GLsizei height = %d, "
       "GLint border = %d)",
       target, level, internalformat, x, y, width, height, border);
 
   try {
-    if (level < 0 || width < 0 || height < 0) {
-      return error(GL_INVALID_VALUE);
-    }
-
-    if (level > 0 && (!gl::isPow2(width) || !gl::isPow2(height))) {
+    if (!validImageSize(level, width, height)) {
       return error(GL_INVALID_VALUE);
     }
 
@@ -924,7 +932,7 @@ void __stdcall glCopyTexImage2D(GLenum target,
       }
 
       gl::Colorbuffer* source = framebuffer->getColorbuffer();
-      GLenum colorbufferFormat = source->getFormat();
+      GLenum colorbufferFormat = source->getInternalFormat();
 
       // [OpenGL ES 2.0.24] table 3.9
       switch (internalformat) {
@@ -973,7 +981,8 @@ void __stdcall glCopyTexImage2D(GLenum target,
           return error(GL_INVALID_OPERATION);
         }
 
-        texture->copyImage(level, internalformat, x, y, width, height, source);
+        texture->copyImage(level, internalformat, x, y, width, height,
+                           framebuffer);
       } else if (gl::IsCubemapTextureTarget(target)) {
         gl::TextureCubeMap* texture = context->getTextureCubeMap();
 
@@ -982,7 +991,7 @@ void __stdcall glCopyTexImage2D(GLenum target,
         }
 
         texture->copyImage(target, level, internalformat, x, y, width, height,
-                           source);
+                           framebuffer);
       } else
         UNREACHABLE();
     }
@@ -999,7 +1008,7 @@ void __stdcall glCopyTexSubImage2D(GLenum target,
                                    GLint y,
                                    GLsizei width,
                                    GLsizei height) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLint level = %d, GLint xoffset = %d, GLint "
       "yoffset = %d, "
       "GLint x = %d, GLint y = %d, GLsizei width = %d, GLsizei height = %d)",
@@ -1042,7 +1051,7 @@ void __stdcall glCopyTexSubImage2D(GLenum target,
       }
 
       gl::Colorbuffer* source = framebuffer->getColorbuffer();
-      GLenum colorbufferFormat = source->getFormat();
+      GLenum colorbufferFormat = source->getInternalFormat();
       gl::Texture* texture = NULL;
 
       if (target == GL_TEXTURE_2D) {
@@ -1056,7 +1065,7 @@ void __stdcall glCopyTexSubImage2D(GLenum target,
         return error(GL_INVALID_OPERATION);
       }
 
-      GLenum textureFormat = texture->getFormat();
+      GLenum textureFormat = texture->getInternalFormat();
 
       // [OpenGL ES 2.0.24] table 3.9
       switch (textureFormat) {
@@ -1094,7 +1103,7 @@ void __stdcall glCopyTexSubImage2D(GLenum target,
       }
 
       texture->copySubImage(target, level, xoffset, yoffset, x, y, width,
-                            height, source);
+                            height, framebuffer);
     }
   }
 
@@ -1104,7 +1113,7 @@ void __stdcall glCopyTexSubImage2D(GLenum target,
 }
 
 GLuint __stdcall glCreateProgram(void) {
-  TRACE("()");
+  EVENT("()");
 
   try {
     gl::Context* context = gl::getContext();
@@ -1120,7 +1129,7 @@ GLuint __stdcall glCreateProgram(void) {
 }
 
 GLuint __stdcall glCreateShader(GLenum type) {
-  TRACE("(GLenum type = 0x%X)", type);
+  EVENT("(GLenum type = 0x%X)", type);
 
   try {
     gl::Context* context = gl::getContext();
@@ -1142,7 +1151,7 @@ GLuint __stdcall glCreateShader(GLenum type) {
 }
 
 void __stdcall glCullFace(GLenum mode) {
-  TRACE("(GLenum mode = 0x%X)", mode);
+  EVENT("(GLenum mode = 0x%X)", mode);
 
   try {
     switch (mode) {
@@ -1164,7 +1173,7 @@ void __stdcall glCullFace(GLenum mode) {
 }
 
 void __stdcall glDeleteBuffers(GLsizei n, const GLuint* buffers) {
-  TRACE("(GLsizei n = %d, const GLuint* buffers = 0x%0.8p)", n, buffers);
+  EVENT("(GLsizei n = %d, const GLuint* buffers = 0x%0.8p)", n, buffers);
 
   try {
     if (n < 0) {
@@ -1184,7 +1193,7 @@ void __stdcall glDeleteBuffers(GLsizei n, const GLuint* buffers) {
 }
 
 void __stdcall glDeleteFencesNV(GLsizei n, const GLuint* fences) {
-  TRACE("(GLsizei n = %d, const GLuint* fences = 0x%0.8p)", n, fences);
+  EVENT("(GLsizei n = %d, const GLuint* fences = 0x%0.8p)", n, fences);
 
   try {
     if (n < 0) {
@@ -1204,7 +1213,7 @@ void __stdcall glDeleteFencesNV(GLsizei n, const GLuint* fences) {
 }
 
 void __stdcall glDeleteFramebuffers(GLsizei n, const GLuint* framebuffers) {
-  TRACE("(GLsizei n = %d, const GLuint* framebuffers = 0x%0.8p)", n,
+  EVENT("(GLsizei n = %d, const GLuint* framebuffers = 0x%0.8p)", n,
         framebuffers);
 
   try {
@@ -1227,7 +1236,7 @@ void __stdcall glDeleteFramebuffers(GLsizei n, const GLuint* framebuffers) {
 }
 
 void __stdcall glDeleteProgram(GLuint program) {
-  TRACE("(GLuint program = %d)", program);
+  EVENT("(GLuint program = %d)", program);
 
   try {
     if (program == 0) {
@@ -1253,7 +1262,7 @@ void __stdcall glDeleteProgram(GLuint program) {
 }
 
 void __stdcall glDeleteRenderbuffers(GLsizei n, const GLuint* renderbuffers) {
-  TRACE("(GLsizei n = %d, const GLuint* renderbuffers = 0x%0.8p)", n,
+  EVENT("(GLsizei n = %d, const GLuint* renderbuffers = 0x%0.8p)", n,
         renderbuffers);
 
   try {
@@ -1274,7 +1283,7 @@ void __stdcall glDeleteRenderbuffers(GLsizei n, const GLuint* renderbuffers) {
 }
 
 void __stdcall glDeleteShader(GLuint shader) {
-  TRACE("(GLuint shader = %d)", shader);
+  EVENT("(GLuint shader = %d)", shader);
 
   try {
     if (shader == 0) {
@@ -1300,7 +1309,7 @@ void __stdcall glDeleteShader(GLuint shader) {
 }
 
 void __stdcall glDeleteTextures(GLsizei n, const GLuint* textures) {
-  TRACE("(GLsizei n = %d, const GLuint* textures = 0x%0.8p)", n, textures);
+  EVENT("(GLsizei n = %d, const GLuint* textures = 0x%0.8p)", n, textures);
 
   try {
     if (n < 0) {
@@ -1322,7 +1331,7 @@ void __stdcall glDeleteTextures(GLsizei n, const GLuint* textures) {
 }
 
 void __stdcall glDepthFunc(GLenum func) {
-  TRACE("(GLenum func = 0x%X)", func);
+  EVENT("(GLenum func = 0x%X)", func);
 
   try {
     switch (func) {
@@ -1350,7 +1359,7 @@ void __stdcall glDepthFunc(GLenum func) {
 }
 
 void __stdcall glDepthMask(GLboolean flag) {
-  TRACE("(GLboolean flag = %d)", flag);
+  EVENT("(GLboolean flag = %d)", flag);
 
   try {
     gl::Context* context = gl::getContext();
@@ -1364,7 +1373,7 @@ void __stdcall glDepthMask(GLboolean flag) {
 }
 
 void __stdcall glDepthRangef(GLclampf zNear, GLclampf zFar) {
-  TRACE("(GLclampf zNear = %f, GLclampf zFar = %f)", zNear, zFar);
+  EVENT("(GLclampf zNear = %f, GLclampf zFar = %f)", zNear, zFar);
 
   try {
     gl::Context* context = gl::getContext();
@@ -1378,7 +1387,7 @@ void __stdcall glDepthRangef(GLclampf zNear, GLclampf zFar) {
 }
 
 void __stdcall glDetachShader(GLuint program, GLuint shader) {
-  TRACE("(GLuint program = %d, GLuint shader = %d)", program, shader);
+  EVENT("(GLuint program = %d, GLuint shader = %d)", program, shader);
 
   try {
     gl::Context* context = gl::getContext();
@@ -1416,7 +1425,7 @@ void __stdcall glDetachShader(GLuint program, GLuint shader) {
 }
 
 void __stdcall glDisable(GLenum cap) {
-  TRACE("(GLenum cap = 0x%X)", cap);
+  EVENT("(GLenum cap = 0x%X)", cap);
 
   try {
     gl::Context* context = gl::getContext();
@@ -1460,7 +1469,7 @@ void __stdcall glDisable(GLenum cap) {
 }
 
 void __stdcall glDisableVertexAttribArray(GLuint index) {
-  TRACE("(GLuint index = %d)", index);
+  EVENT("(GLuint index = %d)", index);
 
   try {
     if (index >= gl::MAX_VERTEX_ATTRIBS) {
@@ -1478,7 +1487,7 @@ void __stdcall glDisableVertexAttribArray(GLuint index) {
 }
 
 void __stdcall glDrawArrays(GLenum mode, GLint first, GLsizei count) {
-  TRACE("(GLenum mode = 0x%X, GLint first = %d, GLsizei count = %d)", mode,
+  EVENT("(GLenum mode = 0x%X, GLint first = %d, GLsizei count = %d)", mode,
         first, count);
 
   try {
@@ -1500,7 +1509,7 @@ void __stdcall glDrawElements(GLenum mode,
                               GLsizei count,
                               GLenum type,
                               const GLvoid* indices) {
-  TRACE(
+  EVENT(
       "(GLenum mode = 0x%X, GLsizei count = %d, GLenum type = 0x%X, const "
       "GLvoid* indices = 0x%0.8p)",
       mode, count, type, indices);
@@ -1534,7 +1543,7 @@ void __stdcall glDrawElements(GLenum mode,
 }
 
 void __stdcall glEnable(GLenum cap) {
-  TRACE("(GLenum cap = 0x%X)", cap);
+  EVENT("(GLenum cap = 0x%X)", cap);
 
   try {
     gl::Context* context = gl::getContext();
@@ -1578,7 +1587,7 @@ void __stdcall glEnable(GLenum cap) {
 }
 
 void __stdcall glEnableVertexAttribArray(GLuint index) {
-  TRACE("(GLuint index = %d)", index);
+  EVENT("(GLuint index = %d)", index);
 
   try {
     if (index >= gl::MAX_VERTEX_ATTRIBS) {
@@ -1596,7 +1605,7 @@ void __stdcall glEnableVertexAttribArray(GLuint index) {
 }
 
 void __stdcall glFinishFenceNV(GLuint fence) {
-  TRACE("(GLuint fence = %d)", fence);
+  EVENT("(GLuint fence = %d)", fence);
 
   try {
     gl::Context* context = gl::getContext();
@@ -1616,7 +1625,7 @@ void __stdcall glFinishFenceNV(GLuint fence) {
 }
 
 void __stdcall glFinish(void) {
-  TRACE("()");
+  EVENT("()");
 
   try {
     gl::Context* context = gl::getContext();
@@ -1630,7 +1639,7 @@ void __stdcall glFinish(void) {
 }
 
 void __stdcall glFlush(void) {
-  TRACE("()");
+  EVENT("()");
 
   try {
     gl::Context* context = gl::getContext();
@@ -1647,7 +1656,7 @@ void __stdcall glFramebufferRenderbuffer(GLenum target,
                                          GLenum attachment,
                                          GLenum renderbuffertarget,
                                          GLuint renderbuffer) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLenum attachment = 0x%X, GLenum "
       "renderbuffertarget = 0x%X, "
       "GLuint renderbuffer = %d)",
@@ -1701,7 +1710,7 @@ void __stdcall glFramebufferTexture2D(GLenum target,
                                       GLenum textarget,
                                       GLuint texture,
                                       GLint level) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLenum attachment = 0x%X, GLenum textarget = "
       "0x%X, "
       "GLuint texture = %d, GLint level = %d)",
@@ -1797,7 +1806,7 @@ void __stdcall glFramebufferTexture2D(GLenum target,
 }
 
 void __stdcall glFrontFace(GLenum mode) {
-  TRACE("(GLenum mode = 0x%X)", mode);
+  EVENT("(GLenum mode = 0x%X)", mode);
 
   try {
     switch (mode) {
@@ -1818,7 +1827,7 @@ void __stdcall glFrontFace(GLenum mode) {
 }
 
 void __stdcall glGenBuffers(GLsizei n, GLuint* buffers) {
-  TRACE("(GLsizei n = %d, GLuint* buffers = 0x%0.8p)", n, buffers);
+  EVENT("(GLsizei n = %d, GLuint* buffers = 0x%0.8p)", n, buffers);
 
   try {
     if (n < 0) {
@@ -1838,7 +1847,7 @@ void __stdcall glGenBuffers(GLsizei n, GLuint* buffers) {
 }
 
 void __stdcall glGenerateMipmap(GLenum target) {
-  TRACE("(GLenum target = 0x%X)", target);
+  EVENT("(GLenum target = 0x%X)", target);
 
   try {
     gl::Context* context = gl::getContext();
@@ -1871,7 +1880,7 @@ void __stdcall glGenerateMipmap(GLenum target) {
 }
 
 void __stdcall glGenFencesNV(GLsizei n, GLuint* fences) {
-  TRACE("(GLsizei n = %d, GLuint* fences = 0x%0.8p)", n, fences);
+  EVENT("(GLsizei n = %d, GLuint* fences = 0x%0.8p)", n, fences);
 
   try {
     if (n < 0) {
@@ -1891,7 +1900,7 @@ void __stdcall glGenFencesNV(GLsizei n, GLuint* fences) {
 }
 
 void __stdcall glGenFramebuffers(GLsizei n, GLuint* framebuffers) {
-  TRACE("(GLsizei n = %d, GLuint* framebuffers = 0x%0.8p)", n, framebuffers);
+  EVENT("(GLsizei n = %d, GLuint* framebuffers = 0x%0.8p)", n, framebuffers);
 
   try {
     if (n < 0) {
@@ -1911,7 +1920,7 @@ void __stdcall glGenFramebuffers(GLsizei n, GLuint* framebuffers) {
 }
 
 void __stdcall glGenRenderbuffers(GLsizei n, GLuint* renderbuffers) {
-  TRACE("(GLsizei n = %d, GLuint* renderbuffers = 0x%0.8p)", n, renderbuffers);
+  EVENT("(GLsizei n = %d, GLuint* renderbuffers = 0x%0.8p)", n, renderbuffers);
 
   try {
     if (n < 0) {
@@ -1931,7 +1940,7 @@ void __stdcall glGenRenderbuffers(GLsizei n, GLuint* renderbuffers) {
 }
 
 void __stdcall glGenTextures(GLsizei n, GLuint* textures) {
-  TRACE("(GLsizei n = %d, GLuint* textures =  0x%0.8p)", n, textures);
+  EVENT("(GLsizei n = %d, GLuint* textures =  0x%0.8p)", n, textures);
 
   try {
     if (n < 0) {
@@ -1957,7 +1966,7 @@ void __stdcall glGetActiveAttrib(GLuint program,
                                  GLint* size,
                                  GLenum* type,
                                  GLchar* name) {
-  TRACE(
+  EVENT(
       "(GLuint program = %d, GLuint index = %d, GLsizei bufsize = %d, GLsizei "
       "*length = 0x%0.8p, "
       "GLint *size = 0x%0.8p, GLenum *type = %0.8p, GLchar *name = %0.8p)",
@@ -2000,7 +2009,7 @@ void __stdcall glGetActiveUniform(GLuint program,
                                   GLint* size,
                                   GLenum* type,
                                   GLchar* name) {
-  TRACE(
+  EVENT(
       "(GLuint program = %d, GLuint index = %d, GLsizei bufsize = %d, "
       "GLsizei* length = 0x%0.8p, GLint* size = 0x%0.8p, GLenum* type = "
       "0x%0.8p, GLchar* name = 0x%0.8p)",
@@ -2039,7 +2048,7 @@ void __stdcall glGetAttachedShaders(GLuint program,
                                     GLsizei maxcount,
                                     GLsizei* count,
                                     GLuint* shaders) {
-  TRACE(
+  EVENT(
       "(GLuint program = %d, GLsizei maxcount = %d, GLsizei* count = 0x%0.8p, "
       "GLuint* shaders = 0x%0.8p)",
       program, maxcount, count, shaders);
@@ -2070,7 +2079,7 @@ void __stdcall glGetAttachedShaders(GLuint program,
 }
 
 int __stdcall glGetAttribLocation(GLuint program, const GLchar* name) {
-  TRACE("(GLuint program = %d, const GLchar* name = %s)", program, name);
+  EVENT("(GLuint program = %d, const GLchar* name = %s)", program, name);
 
   try {
     gl::Context* context = gl::getContext();
@@ -2100,7 +2109,7 @@ int __stdcall glGetAttribLocation(GLuint program, const GLchar* name) {
 }
 
 void __stdcall glGetBooleanv(GLenum pname, GLboolean* params) {
-  TRACE("(GLenum pname = 0x%X, GLboolean* params = 0x%0.8p)", pname, params);
+  EVENT("(GLenum pname = 0x%X, GLboolean* params = 0x%0.8p)", pname, params);
 
   try {
     gl::Context* context = gl::getContext();
@@ -2155,7 +2164,7 @@ void __stdcall glGetBooleanv(GLenum pname, GLboolean* params) {
 void __stdcall glGetBufferParameteriv(GLenum target,
                                       GLenum pname,
                                       GLint* params) {
-  TRACE("(GLenum target = 0x%X, GLenum pname = 0x%X, GLint* params = 0x%0.8p)",
+  EVENT("(GLenum target = 0x%X, GLenum pname = 0x%X, GLint* params = 0x%0.8p)",
         target, pname, params);
 
   try {
@@ -2197,7 +2206,7 @@ void __stdcall glGetBufferParameteriv(GLenum target,
 }
 
 GLenum __stdcall glGetError(void) {
-  TRACE("()");
+  EVENT("()");
 
   gl::Context* context = gl::getContext();
 
@@ -2209,7 +2218,7 @@ GLenum __stdcall glGetError(void) {
 }
 
 void __stdcall glGetFenceivNV(GLuint fence, GLenum pname, GLint* params) {
-  TRACE("(GLuint fence = %d, GLenum pname = 0x%X, GLint *params = 0x%0.8p)",
+  EVENT("(GLuint fence = %d, GLenum pname = 0x%X, GLint *params = 0x%0.8p)",
         fence, pname, params);
 
   try {
@@ -2230,7 +2239,7 @@ void __stdcall glGetFenceivNV(GLuint fence, GLenum pname, GLint* params) {
 }
 
 void __stdcall glGetFloatv(GLenum pname, GLfloat* params) {
-  TRACE("(GLenum pname = 0x%X, GLfloat* params = 0x%0.8p)", pname, params);
+  EVENT("(GLenum pname = 0x%X, GLfloat* params = 0x%0.8p)", pname, params);
 
   try {
     gl::Context* context = gl::getContext();
@@ -2283,7 +2292,7 @@ void __stdcall glGetFramebufferAttachmentParameteriv(GLenum target,
                                                      GLenum attachment,
                                                      GLenum pname,
                                                      GLint* params) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLenum attachment = 0x%X, GLenum pname = 0x%X, "
       "GLint* params = 0x%0.8p)",
       target, attachment, pname, params);
@@ -2380,7 +2389,7 @@ void __stdcall glGetFramebufferAttachmentParameteriv(GLenum target,
 }
 
 void __stdcall glGetIntegerv(GLenum pname, GLint* params) {
-  TRACE("(GLenum pname = 0x%X, GLint* params = 0x%0.8p)", pname, params);
+  EVENT("(GLenum pname = 0x%X, GLint* params = 0x%0.8p)", pname, params);
 
   try {
     gl::Context* context = gl::getContext();
@@ -2437,7 +2446,7 @@ void __stdcall glGetIntegerv(GLenum pname, GLint* params) {
 }
 
 void __stdcall glGetProgramiv(GLuint program, GLenum pname, GLint* params) {
-  TRACE("(GLuint program = %d, GLenum pname = %d, GLint* params = 0x%0.8p)",
+  EVENT("(GLuint program = %d, GLenum pname = %d, GLint* params = 0x%0.8p)",
         program, pname, params);
 
   try {
@@ -2491,7 +2500,7 @@ void __stdcall glGetProgramInfoLog(GLuint program,
                                    GLsizei bufsize,
                                    GLsizei* length,
                                    GLchar* infolog) {
-  TRACE(
+  EVENT(
       "(GLuint program = %d, GLsizei bufsize = %d, GLsizei* length = 0x%0.8p, "
       "GLchar* infolog = 0x%0.8p)",
       program, bufsize, length, infolog);
@@ -2520,7 +2529,7 @@ void __stdcall glGetProgramInfoLog(GLuint program,
 void __stdcall glGetRenderbufferParameteriv(GLenum target,
                                             GLenum pname,
                                             GLint* params) {
-  TRACE("(GLenum target = 0x%X, GLenum pname = 0x%X, GLint* params = 0x%0.8p)",
+  EVENT("(GLenum target = 0x%X, GLenum pname = 0x%X, GLint* params = 0x%0.8p)",
         target, pname, params);
 
   try {
@@ -2546,64 +2555,33 @@ void __stdcall glGetRenderbufferParameteriv(GLenum target,
           *params = renderbuffer->getHeight();
           break;
         case GL_RENDERBUFFER_INTERNAL_FORMAT:
-          *params = renderbuffer->getFormat();
+          *params = renderbuffer->getInternalFormat();
           break;
         case GL_RENDERBUFFER_RED_SIZE:
-          if (renderbuffer->isColorbuffer()) {
-            *params = static_cast<gl::Colorbuffer*>(renderbuffer->getStorage())
-                          ->getRedSize();
-          } else {
-            *params = 0;
-          }
+          *params = renderbuffer->getRedSize();
           break;
         case GL_RENDERBUFFER_GREEN_SIZE:
-          if (renderbuffer->isColorbuffer()) {
-            *params = static_cast<gl::Colorbuffer*>(renderbuffer->getStorage())
-                          ->getGreenSize();
-          } else {
-            *params = 0;
-          }
+          *params = renderbuffer->getGreenSize();
           break;
         case GL_RENDERBUFFER_BLUE_SIZE:
-          if (renderbuffer->isColorbuffer()) {
-            *params = static_cast<gl::Colorbuffer*>(renderbuffer->getStorage())
-                          ->getBlueSize();
-          } else {
-            *params = 0;
-          }
+          *params = renderbuffer->getBlueSize();
           break;
         case GL_RENDERBUFFER_ALPHA_SIZE:
-          if (renderbuffer->isColorbuffer()) {
-            *params = static_cast<gl::Colorbuffer*>(renderbuffer->getStorage())
-                          ->getAlphaSize();
-          } else {
-            *params = 0;
-          }
+          *params = renderbuffer->getAlphaSize();
           break;
         case GL_RENDERBUFFER_DEPTH_SIZE:
-          if (renderbuffer->isDepthbuffer()) {
-            *params = static_cast<gl::Depthbuffer*>(renderbuffer->getStorage())
-                          ->getDepthSize();
-          } else {
-            *params = 0;
-          }
+          *params = renderbuffer->getDepthSize();
           break;
         case GL_RENDERBUFFER_STENCIL_SIZE:
-          if (renderbuffer->isStencilbuffer()) {
-            *params =
-                static_cast<gl::Stencilbuffer*>(renderbuffer->getStorage())
-                    ->getStencilSize();
-          } else {
-            *params = 0;
-          }
+          *params = renderbuffer->getStencilSize();
           break;
-        case GL_RENDERBUFFER_SAMPLES_ANGLE: {
+        case GL_RENDERBUFFER_SAMPLES_ANGLE:
           if (context->getMaxSupportedSamples() != 0) {
-            *params = renderbuffer->getStorage()->getSamples();
+            *params = renderbuffer->getSamples();
           } else {
             return error(GL_INVALID_ENUM);
           }
-        } break;
+          break;
         default:
           return error(GL_INVALID_ENUM);
       }
@@ -2614,7 +2592,7 @@ void __stdcall glGetRenderbufferParameteriv(GLenum target,
 }
 
 void __stdcall glGetShaderiv(GLuint shader, GLenum pname, GLint* params) {
-  TRACE("(GLuint shader = %d, GLenum pname = %d, GLint* params = 0x%0.8p)",
+  EVENT("(GLuint shader = %d, GLenum pname = %d, GLint* params = 0x%0.8p)",
         shader, pname, params);
 
   try {
@@ -2656,7 +2634,7 @@ void __stdcall glGetShaderInfoLog(GLuint shader,
                                   GLsizei bufsize,
                                   GLsizei* length,
                                   GLchar* infolog) {
-  TRACE(
+  EVENT(
       "(GLuint shader = %d, GLsizei bufsize = %d, GLsizei* length = 0x%0.8p, "
       "GLchar* infolog = 0x%0.8p)",
       shader, bufsize, length, infolog);
@@ -2686,7 +2664,7 @@ void __stdcall glGetShaderPrecisionFormat(GLenum shadertype,
                                           GLenum precisiontype,
                                           GLint* range,
                                           GLint* precision) {
-  TRACE(
+  EVENT(
       "(GLenum shadertype = 0x%X, GLenum precisiontype = 0x%X, GLint* range = "
       "0x%0.8p, GLint* precision = 0x%0.8p)",
       shadertype, precisiontype, range, precision);
@@ -2731,7 +2709,7 @@ void __stdcall glGetShaderSource(GLuint shader,
                                  GLsizei bufsize,
                                  GLsizei* length,
                                  GLchar* source) {
-  TRACE(
+  EVENT(
       "(GLuint shader = %d, GLsizei bufsize = %d, GLsizei* length = 0x%0.8p, "
       "GLchar* source = 0x%0.8p)",
       shader, bufsize, length, source);
@@ -2758,20 +2736,20 @@ void __stdcall glGetShaderSource(GLuint shader,
 }
 
 const GLubyte* __stdcall glGetString(GLenum name) {
-  TRACE("(GLenum name = 0x%X)", name);
+  EVENT("(GLenum name = 0x%X)", name);
 
   try {
     gl::Context* context = gl::getContext();
 
     switch (name) {
       case GL_VENDOR:
-        return (GLubyte*)"TransGaming Inc.";
+        return (GLubyte*)"Google Inc.";
       case GL_RENDERER:
         return (GLubyte*)"ANGLE";
       case GL_VERSION:
-        return (GLubyte*)"OpenGL ES 2.0 (git-devel "__DATE__ " " __TIME__")";
+        return (GLubyte*)"OpenGL ES 2.0 (ANGLE " VERSION_STRING ")";
       case GL_SHADING_LANGUAGE_VERSION:
-        return (GLubyte*)"OpenGL ES GLSL ES 1.00 (git-devel "__DATE__ " " __TIME__")";
+        return (GLubyte*)"OpenGL ES GLSL ES 1.00 (ANGLE " VERSION_STRING ")";
       case GL_EXTENSIONS:
         return (GLubyte*)((context != NULL) ? context->getExtensionString()
                                             : "");
@@ -2788,7 +2766,7 @@ const GLubyte* __stdcall glGetString(GLenum name) {
 void __stdcall glGetTexParameterfv(GLenum target,
                                    GLenum pname,
                                    GLfloat* params) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLenum pname = 0x%X, GLfloat* params = 0x%0.8p)",
       target, pname, params);
 
@@ -2832,7 +2810,7 @@ void __stdcall glGetTexParameterfv(GLenum target,
 }
 
 void __stdcall glGetTexParameteriv(GLenum target, GLenum pname, GLint* params) {
-  TRACE("(GLenum target = 0x%X, GLenum pname = 0x%X, GLint* params = 0x%0.8p)",
+  EVENT("(GLenum target = 0x%X, GLenum pname = 0x%X, GLint* params = 0x%0.8p)",
         target, pname, params);
 
   try {
@@ -2875,7 +2853,7 @@ void __stdcall glGetTexParameteriv(GLenum target, GLenum pname, GLint* params) {
 }
 
 void __stdcall glGetUniformfv(GLuint program, GLint location, GLfloat* params) {
-  TRACE("(GLuint program = %d, GLint location = %d, GLfloat* params = 0x%0.8p)",
+  EVENT("(GLuint program = %d, GLint location = %d, GLfloat* params = 0x%0.8p)",
         program, location, params);
 
   try {
@@ -2902,7 +2880,7 @@ void __stdcall glGetUniformfv(GLuint program, GLint location, GLfloat* params) {
 }
 
 void __stdcall glGetUniformiv(GLuint program, GLint location, GLint* params) {
-  TRACE("(GLuint program = %d, GLint location = %d, GLint* params = 0x%0.8p)",
+  EVENT("(GLuint program = %d, GLint location = %d, GLint* params = 0x%0.8p)",
         program, location, params);
 
   try {
@@ -2933,7 +2911,7 @@ void __stdcall glGetUniformiv(GLuint program, GLint location, GLint* params) {
 }
 
 int __stdcall glGetUniformLocation(GLuint program, const GLchar* name) {
-  TRACE("(GLuint program = %d, const GLchar* name = 0x%0.8p)", program, name);
+  EVENT("(GLuint program = %d, const GLchar* name = 0x%0.8p)", program, name);
 
   try {
     gl::Context* context = gl::getContext();
@@ -2969,7 +2947,7 @@ int __stdcall glGetUniformLocation(GLuint program, const GLchar* name) {
 void __stdcall glGetVertexAttribfv(GLuint index,
                                    GLenum pname,
                                    GLfloat* params) {
-  TRACE("(GLuint index = %d, GLenum pname = 0x%X, GLfloat* params = 0x%0.8p)",
+  EVENT("(GLuint index = %d, GLenum pname = 0x%X, GLfloat* params = 0x%0.8p)",
         index, pname, params);
 
   try {
@@ -3017,7 +2995,7 @@ void __stdcall glGetVertexAttribfv(GLuint index,
 }
 
 void __stdcall glGetVertexAttribiv(GLuint index, GLenum pname, GLint* params) {
-  TRACE("(GLuint index = %d, GLenum pname = 0x%X, GLint* params = 0x%0.8p)",
+  EVENT("(GLuint index = %d, GLenum pname = 0x%X, GLint* params = 0x%0.8p)",
         index, pname, params);
 
   try {
@@ -3070,7 +3048,7 @@ void __stdcall glGetVertexAttribiv(GLuint index, GLenum pname, GLint* params) {
 void __stdcall glGetVertexAttribPointerv(GLuint index,
                                          GLenum pname,
                                          GLvoid** pointer) {
-  TRACE("(GLuint index = %d, GLenum pname = 0x%X, GLvoid** pointer = 0x%0.8p)",
+  EVENT("(GLuint index = %d, GLenum pname = 0x%X, GLvoid** pointer = 0x%0.8p)",
         index, pname, pointer);
 
   try {
@@ -3093,7 +3071,7 @@ void __stdcall glGetVertexAttribPointerv(GLuint index,
 }
 
 void __stdcall glHint(GLenum target, GLenum mode) {
-  TRACE("(GLenum target = 0x%X, GLenum mode = 0x%X)", target, mode);
+  EVENT("(GLenum target = 0x%X, GLenum mode = 0x%X)", target, mode);
 
   try {
     switch (mode) {
@@ -3124,7 +3102,7 @@ void __stdcall glHint(GLenum target, GLenum mode) {
 }
 
 GLboolean __stdcall glIsBuffer(GLuint buffer) {
-  TRACE("(GLuint buffer = %d)", buffer);
+  EVENT("(GLuint buffer = %d)", buffer);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3144,7 +3122,7 @@ GLboolean __stdcall glIsBuffer(GLuint buffer) {
 }
 
 GLboolean __stdcall glIsEnabled(GLenum cap) {
-  TRACE("(GLenum cap = 0x%X)", cap);
+  EVENT("(GLenum cap = 0x%X)", cap);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3181,7 +3159,7 @@ GLboolean __stdcall glIsEnabled(GLenum cap) {
 }
 
 GLboolean __stdcall glIsFenceNV(GLuint fence) {
-  TRACE("(GLuint fence = %d)", fence);
+  EVENT("(GLuint fence = %d)", fence);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3203,7 +3181,7 @@ GLboolean __stdcall glIsFenceNV(GLuint fence) {
 }
 
 GLboolean __stdcall glIsFramebuffer(GLuint framebuffer) {
-  TRACE("(GLuint framebuffer = %d)", framebuffer);
+  EVENT("(GLuint framebuffer = %d)", framebuffer);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3223,7 +3201,7 @@ GLboolean __stdcall glIsFramebuffer(GLuint framebuffer) {
 }
 
 GLboolean __stdcall glIsProgram(GLuint program) {
-  TRACE("(GLuint program = %d)", program);
+  EVENT("(GLuint program = %d)", program);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3243,7 +3221,7 @@ GLboolean __stdcall glIsProgram(GLuint program) {
 }
 
 GLboolean __stdcall glIsRenderbuffer(GLuint renderbuffer) {
-  TRACE("(GLuint renderbuffer = %d)", renderbuffer);
+  EVENT("(GLuint renderbuffer = %d)", renderbuffer);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3264,7 +3242,7 @@ GLboolean __stdcall glIsRenderbuffer(GLuint renderbuffer) {
 }
 
 GLboolean __stdcall glIsShader(GLuint shader) {
-  TRACE("(GLuint shader = %d)", shader);
+  EVENT("(GLuint shader = %d)", shader);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3284,7 +3262,7 @@ GLboolean __stdcall glIsShader(GLuint shader) {
 }
 
 GLboolean __stdcall glIsTexture(GLuint texture) {
-  TRACE("(GLuint texture = %d)", texture);
+  EVENT("(GLuint texture = %d)", texture);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3304,7 +3282,7 @@ GLboolean __stdcall glIsTexture(GLuint texture) {
 }
 
 void __stdcall glLineWidth(GLfloat width) {
-  TRACE("(GLfloat width = %f)", width);
+  EVENT("(GLfloat width = %f)", width);
 
   try {
     if (width <= 0.0f) {
@@ -3322,7 +3300,7 @@ void __stdcall glLineWidth(GLfloat width) {
 }
 
 void __stdcall glLinkProgram(GLuint program) {
-  TRACE("(GLuint program = %d)", program);
+  EVENT("(GLuint program = %d)", program);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3346,7 +3324,7 @@ void __stdcall glLinkProgram(GLuint program) {
 }
 
 void __stdcall glPixelStorei(GLenum pname, GLint param) {
-  TRACE("(GLenum pname = 0x%X, GLint param = %d)", pname, param);
+  EVENT("(GLenum pname = 0x%X, GLint param = %d)", pname, param);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3379,7 +3357,7 @@ void __stdcall glPixelStorei(GLenum pname, GLint param) {
 }
 
 void __stdcall glPolygonOffset(GLfloat factor, GLfloat units) {
-  TRACE("(GLfloat factor = %f, GLfloat units = %f)", factor, units);
+  EVENT("(GLfloat factor = %f, GLfloat units = %f)", factor, units);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3399,7 +3377,7 @@ void __stdcall glReadPixels(GLint x,
                             GLenum format,
                             GLenum type,
                             GLvoid* pixels) {
-  TRACE(
+  EVENT(
       "(GLint x = %d, GLint y = %d, GLsizei width = %d, GLsizei height = %d, "
       "GLenum format = 0x%X, GLenum type = 0x%X, GLvoid* pixels = 0x%0.8p)",
       x, y, width, height, format, type, pixels);
@@ -3451,7 +3429,7 @@ void __stdcall glReadPixels(GLint x,
 }
 
 void __stdcall glReleaseShaderCompiler(void) {
-  TRACE("()");
+  EVENT("()");
 
   try {
     gl::Shader::releaseCompiler();
@@ -3465,7 +3443,7 @@ void __stdcall glRenderbufferStorageMultisampleANGLE(GLenum target,
                                                      GLenum internalformat,
                                                      GLsizei width,
                                                      GLsizei height) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLsizei samples = %d, GLenum internalformat = "
       "0x%X, GLsizei width = %d, GLsizei height = %d)",
       target, samples, internalformat, width, height);
@@ -3541,7 +3519,7 @@ void __stdcall glRenderbufferStorage(GLenum target,
 }
 
 void __stdcall glSampleCoverage(GLclampf value, GLboolean invert) {
-  TRACE("(GLclampf value = %f, GLboolean invert = %d)", value, invert);
+  EVENT("(GLclampf value = %f, GLboolean invert = %d)", value, invert);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3555,7 +3533,7 @@ void __stdcall glSampleCoverage(GLclampf value, GLboolean invert) {
 }
 
 void __stdcall glSetFenceNV(GLuint fence, GLenum condition) {
-  TRACE("(GLuint fence = %d, GLenum condition = 0x%X)", fence, condition);
+  EVENT("(GLuint fence = %d, GLenum condition = 0x%X)", fence, condition);
 
   try {
     if (condition != GL_ALL_COMPLETED_NV) {
@@ -3579,7 +3557,7 @@ void __stdcall glSetFenceNV(GLuint fence, GLenum condition) {
 }
 
 void __stdcall glScissor(GLint x, GLint y, GLsizei width, GLsizei height) {
-  TRACE("(GLint x = %d, GLint y = %d, GLsizei width = %d, GLsizei height = %d)",
+  EVENT("(GLint x = %d, GLint y = %d, GLsizei width = %d, GLsizei height = %d)",
         x, y, width, height);
 
   try {
@@ -3602,7 +3580,7 @@ void __stdcall glShaderBinary(GLsizei n,
                               GLenum binaryformat,
                               const GLvoid* binary,
                               GLsizei length) {
-  TRACE(
+  EVENT(
       "(GLsizei n = %d, const GLuint* shaders = 0x%0.8p, GLenum binaryformat = "
       "0x%X, "
       "const GLvoid* binary = 0x%0.8p, GLsizei length = %d)",
@@ -3620,7 +3598,7 @@ void __stdcall glShaderSource(GLuint shader,
                               GLsizei count,
                               const GLchar** string,
                               const GLint* length) {
-  TRACE(
+  EVENT(
       "(GLuint shader = %d, GLsizei count = %d, const GLchar** string = "
       "0x%0.8p, const GLint* length = 0x%0.8p)",
       shader, count, string, length);
@@ -3658,7 +3636,7 @@ void __stdcall glStencilFuncSeparate(GLenum face,
                                      GLenum func,
                                      GLint ref,
                                      GLuint mask) {
-  TRACE(
+  EVENT(
       "(GLenum face = 0x%X, GLenum func = 0x%X, GLint ref = %d, GLuint mask = "
       "%d)",
       face, func, ref, mask);
@@ -3708,7 +3686,7 @@ void __stdcall glStencilMask(GLuint mask) {
 }
 
 void __stdcall glStencilMaskSeparate(GLenum face, GLuint mask) {
-  TRACE("(GLenum face = 0x%X, GLuint mask = %d)", face, mask);
+  EVENT("(GLenum face = 0x%X, GLuint mask = %d)", face, mask);
 
   try {
     switch (face) {
@@ -3744,7 +3722,7 @@ void __stdcall glStencilOpSeparate(GLenum face,
                                    GLenum fail,
                                    GLenum zfail,
                                    GLenum zpass) {
-  TRACE(
+  EVENT(
       "(GLenum face = 0x%X, GLenum fail = 0x%X, GLenum zfail = 0x%X, GLenum "
       "zpas = 0x%Xs)",
       face, fail, zfail, zpass);
@@ -3818,7 +3796,7 @@ void __stdcall glStencilOpSeparate(GLenum face,
 }
 
 GLboolean __stdcall glTestFenceNV(GLuint fence) {
-  TRACE("(GLuint fence = %d)", fence);
+  EVENT("(GLuint fence = %d)", fence);
 
   try {
     gl::Context* context = gl::getContext();
@@ -3848,7 +3826,7 @@ void __stdcall glTexImage2D(GLenum target,
                             GLenum format,
                             GLenum type,
                             const GLvoid* pixels) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLint level = %d, GLint internalformat = %d, "
       "GLsizei width = %d, GLsizei height = %d, "
       "GLint border = %d, GLenum format = 0x%X, GLenum type = 0x%X, const "
@@ -3857,11 +3835,7 @@ void __stdcall glTexImage2D(GLenum target,
       pixels);
 
   try {
-    if (level < 0 || width < 0 || height < 0) {
-      return error(GL_INVALID_VALUE);
-    }
-
-    if (level > 0 && (!gl::isPow2(width) || !gl::isPow2(height))) {
+    if (!validImageSize(level, width, height)) {
       return error(GL_INVALID_VALUE);
     }
 
@@ -3869,7 +3843,7 @@ void __stdcall glTexImage2D(GLenum target,
       return error(GL_INVALID_OPERATION);
     }
 
-    switch (internalformat) {
+    switch (format) {
       case GL_ALPHA:
       case GL_LUMINANCE:
       case GL_LUMINANCE_ALPHA:
@@ -3954,8 +3928,8 @@ void __stdcall glTexImage2D(GLenum target,
           return error(GL_INVALID_ENUM);
       }
 
-      if (internalformat == GL_COMPRESSED_RGB_S3TC_DXT1_EXT ||
-          internalformat == GL_COMPRESSED_RGBA_S3TC_DXT1_EXT) {
+      if (format == GL_COMPRESSED_RGB_S3TC_DXT1_EXT ||
+          format == GL_COMPRESSED_RGBA_S3TC_DXT1_EXT) {
         if (context->supportsCompressedTextures()) {
           return error(GL_INVALID_OPERATION);
         } else {
@@ -3980,7 +3954,7 @@ void __stdcall glTexImage2D(GLenum target,
           return error(GL_INVALID_OPERATION);
         }
 
-        texture->setImage(level, internalformat, width, height, format, type,
+        texture->setImage(level, width, height, format, type,
                           context->getUnpackAlignment(), pixels);
       } else {
         gl::TextureCubeMap* texture = context->getTextureCubeMap();
@@ -3991,28 +3965,28 @@ void __stdcall glTexImage2D(GLenum target,
 
         switch (target) {
           case GL_TEXTURE_CUBE_MAP_POSITIVE_X:
-            texture->setImagePosX(level, internalformat, width, height, format,
-                                  type, context->getUnpackAlignment(), pixels);
+            texture->setImagePosX(level, width, height, format, type,
+                                  context->getUnpackAlignment(), pixels);
             break;
           case GL_TEXTURE_CUBE_MAP_NEGATIVE_X:
-            texture->setImageNegX(level, internalformat, width, height, format,
-                                  type, context->getUnpackAlignment(), pixels);
+            texture->setImageNegX(level, width, height, format, type,
+                                  context->getUnpackAlignment(), pixels);
             break;
           case GL_TEXTURE_CUBE_MAP_POSITIVE_Y:
-            texture->setImagePosY(level, internalformat, width, height, format,
-                                  type, context->getUnpackAlignment(), pixels);
+            texture->setImagePosY(level, width, height, format, type,
+                                  context->getUnpackAlignment(), pixels);
             break;
           case GL_TEXTURE_CUBE_MAP_NEGATIVE_Y:
-            texture->setImageNegY(level, internalformat, width, height, format,
-                                  type, context->getUnpackAlignment(), pixels);
+            texture->setImageNegY(level, width, height, format, type,
+                                  context->getUnpackAlignment(), pixels);
             break;
           case GL_TEXTURE_CUBE_MAP_POSITIVE_Z:
-            texture->setImagePosZ(level, internalformat, width, height, format,
-                                  type, context->getUnpackAlignment(), pixels);
+            texture->setImagePosZ(level, width, height, format, type,
+                                  context->getUnpackAlignment(), pixels);
             break;
           case GL_TEXTURE_CUBE_MAP_NEGATIVE_Z:
-            texture->setImageNegZ(level, internalformat, width, height, format,
-                                  type, context->getUnpackAlignment(), pixels);
+            texture->setImageNegZ(level, width, height, format, type,
+                                  context->getUnpackAlignment(), pixels);
             break;
           default:
             UNREACHABLE();
@@ -4035,7 +4009,7 @@ void __stdcall glTexParameterfv(GLenum target,
 }
 
 void __stdcall glTexParameteri(GLenum target, GLenum pname, GLint param) {
-  TRACE("(GLenum target = 0x%X, GLenum pname = 0x%X, GLint param = %d)", target,
+  EVENT("(GLenum target = 0x%X, GLenum pname = 0x%X, GLint param = %d)", target,
         pname, param);
 
   try {
@@ -4100,7 +4074,7 @@ void __stdcall glTexSubImage2D(GLenum target,
                                GLenum format,
                                GLenum type,
                                const GLvoid* pixels) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLint level = %d, GLint xoffset = %d, GLint "
       "yoffset = %d, "
       "GLsizei width = %d, GLsizei height = %d, GLenum format = 0x%X, GLenum "
@@ -4158,7 +4132,7 @@ void __stdcall glTexSubImage2D(GLenum target,
           return error(GL_INVALID_OPERATION);
         }
 
-        if (format != texture->getFormat()) {
+        if (format != texture->getInternalFormat()) {
           return error(GL_INVALID_OPERATION);
         }
 
@@ -4168,14 +4142,6 @@ void __stdcall glTexSubImage2D(GLenum target,
         gl::TextureCubeMap* texture = context->getTextureCubeMap();
 
         if (!texture) {
-          return error(GL_INVALID_OPERATION);
-        }
-
-        if (texture->isCompressed()) {
-          return error(GL_INVALID_OPERATION);
-        }
-
-        if (format != texture->getFormat()) {
           return error(GL_INVALID_OPERATION);
         }
 
@@ -4195,7 +4161,7 @@ void __stdcall glUniform1f(GLint location, GLfloat x) {
 }
 
 void __stdcall glUniform1fv(GLint location, GLsizei count, const GLfloat* v) {
-  TRACE("(GLint location = %d, GLsizei count = %d, const GLfloat* v = 0x%0.8p)",
+  EVENT("(GLint location = %d, GLsizei count = %d, const GLfloat* v = 0x%0.8p)",
         location, count, v);
 
   try {
@@ -4230,7 +4196,7 @@ void __stdcall glUniform1i(GLint location, GLint x) {
 }
 
 void __stdcall glUniform1iv(GLint location, GLsizei count, const GLint* v) {
-  TRACE("(GLint location = %d, GLsizei count = %d, const GLint* v = 0x%0.8p)",
+  EVENT("(GLint location = %d, GLsizei count = %d, const GLint* v = 0x%0.8p)",
         location, count, v);
 
   try {
@@ -4267,7 +4233,7 @@ void __stdcall glUniform2f(GLint location, GLfloat x, GLfloat y) {
 }
 
 void __stdcall glUniform2fv(GLint location, GLsizei count, const GLfloat* v) {
-  TRACE("(GLint location = %d, GLsizei count = %d, const GLfloat* v = 0x%0.8p)",
+  EVENT("(GLint location = %d, GLsizei count = %d, const GLfloat* v = 0x%0.8p)",
         location, count, v);
 
   try {
@@ -4304,7 +4270,7 @@ void __stdcall glUniform2i(GLint location, GLint x, GLint y) {
 }
 
 void __stdcall glUniform2iv(GLint location, GLsizei count, const GLint* v) {
-  TRACE("(GLint location = %d, GLsizei count = %d, const GLint* v = 0x%0.8p)",
+  EVENT("(GLint location = %d, GLsizei count = %d, const GLint* v = 0x%0.8p)",
         location, count, v);
 
   try {
@@ -4341,7 +4307,7 @@ void __stdcall glUniform3f(GLint location, GLfloat x, GLfloat y, GLfloat z) {
 }
 
 void __stdcall glUniform3fv(GLint location, GLsizei count, const GLfloat* v) {
-  TRACE("(GLint location = %d, GLsizei count = %d, const GLfloat* v = 0x%0.8p)",
+  EVENT("(GLint location = %d, GLsizei count = %d, const GLfloat* v = 0x%0.8p)",
         location, count, v);
 
   try {
@@ -4378,7 +4344,7 @@ void __stdcall glUniform3i(GLint location, GLint x, GLint y, GLint z) {
 }
 
 void __stdcall glUniform3iv(GLint location, GLsizei count, const GLint* v) {
-  TRACE("(GLint location = %d, GLsizei count = %d, const GLint* v = 0x%0.8p)",
+  EVENT("(GLint location = %d, GLsizei count = %d, const GLint* v = 0x%0.8p)",
         location, count, v);
 
   try {
@@ -4419,7 +4385,7 @@ void __stdcall glUniform4f(GLint location,
 }
 
 void __stdcall glUniform4fv(GLint location, GLsizei count, const GLfloat* v) {
-  TRACE("(GLint location = %d, GLsizei count = %d, const GLfloat* v = 0x%0.8p)",
+  EVENT("(GLint location = %d, GLsizei count = %d, const GLfloat* v = 0x%0.8p)",
         location, count, v);
 
   try {
@@ -4456,7 +4422,7 @@ void __stdcall glUniform4i(GLint location, GLint x, GLint y, GLint z, GLint w) {
 }
 
 void __stdcall glUniform4iv(GLint location, GLsizei count, const GLint* v) {
-  TRACE("(GLint location = %d, GLsizei count = %d, const GLint* v = 0x%0.8p)",
+  EVENT("(GLint location = %d, GLsizei count = %d, const GLint* v = 0x%0.8p)",
         location, count, v);
 
   try {
@@ -4490,7 +4456,7 @@ void __stdcall glUniformMatrix2fv(GLint location,
                                   GLsizei count,
                                   GLboolean transpose,
                                   const GLfloat* value) {
-  TRACE(
+  EVENT(
       "(GLint location = %d, GLsizei count = %d, GLboolean transpose = %d, "
       "const GLfloat* value = 0x%0.8p)",
       location, count, transpose, value);
@@ -4526,7 +4492,7 @@ void __stdcall glUniformMatrix3fv(GLint location,
                                   GLsizei count,
                                   GLboolean transpose,
                                   const GLfloat* value) {
-  TRACE(
+  EVENT(
       "(GLint location = %d, GLsizei count = %d, GLboolean transpose = %d, "
       "const GLfloat* value = 0x%0.8p)",
       location, count, transpose, value);
@@ -4562,7 +4528,7 @@ void __stdcall glUniformMatrix4fv(GLint location,
                                   GLsizei count,
                                   GLboolean transpose,
                                   const GLfloat* value) {
-  TRACE(
+  EVENT(
       "(GLint location = %d, GLsizei count = %d, GLboolean transpose = %d, "
       "const GLfloat* value = 0x%0.8p)",
       location, count, transpose, value);
@@ -4595,7 +4561,7 @@ void __stdcall glUniformMatrix4fv(GLint location,
 }
 
 void __stdcall glUseProgram(GLuint program) {
-  TRACE("(GLuint program = %d)", program);
+  EVENT("(GLuint program = %d)", program);
 
   try {
     gl::Context* context = gl::getContext();
@@ -4623,7 +4589,7 @@ void __stdcall glUseProgram(GLuint program) {
 }
 
 void __stdcall glValidateProgram(GLuint program) {
-  TRACE("(GLuint program = %d)", program);
+  EVENT("(GLuint program = %d)", program);
 
   try {
     gl::Context* context = gl::getContext();
@@ -4647,7 +4613,7 @@ void __stdcall glValidateProgram(GLuint program) {
 }
 
 void __stdcall glVertexAttrib1f(GLuint index, GLfloat x) {
-  TRACE("(GLuint index = %d, GLfloat x = %f)", index, x);
+  EVENT("(GLuint index = %d, GLfloat x = %f)", index, x);
 
   try {
     if (index >= gl::MAX_VERTEX_ATTRIBS) {
@@ -4666,7 +4632,7 @@ void __stdcall glVertexAttrib1f(GLuint index, GLfloat x) {
 }
 
 void __stdcall glVertexAttrib1fv(GLuint index, const GLfloat* values) {
-  TRACE("(GLuint index = %d, const GLfloat* values = 0x%0.8p)", index, values);
+  EVENT("(GLuint index = %d, const GLfloat* values = 0x%0.8p)", index, values);
 
   try {
     if (index >= gl::MAX_VERTEX_ATTRIBS) {
@@ -4685,7 +4651,7 @@ void __stdcall glVertexAttrib1fv(GLuint index, const GLfloat* values) {
 }
 
 void __stdcall glVertexAttrib2f(GLuint index, GLfloat x, GLfloat y) {
-  TRACE("(GLuint index = %d, GLfloat x = %f, GLfloat y = %f)", index, x, y);
+  EVENT("(GLuint index = %d, GLfloat x = %f, GLfloat y = %f)", index, x, y);
 
   try {
     if (index >= gl::MAX_VERTEX_ATTRIBS) {
@@ -4704,7 +4670,7 @@ void __stdcall glVertexAttrib2f(GLuint index, GLfloat x, GLfloat y) {
 }
 
 void __stdcall glVertexAttrib2fv(GLuint index, const GLfloat* values) {
-  TRACE("(GLuint index = %d, const GLfloat* values = 0x%0.8p)", index, values);
+  EVENT("(GLuint index = %d, const GLfloat* values = 0x%0.8p)", index, values);
 
   try {
     if (index >= gl::MAX_VERTEX_ATTRIBS) {
@@ -4723,7 +4689,7 @@ void __stdcall glVertexAttrib2fv(GLuint index, const GLfloat* values) {
 }
 
 void __stdcall glVertexAttrib3f(GLuint index, GLfloat x, GLfloat y, GLfloat z) {
-  TRACE("(GLuint index = %d, GLfloat x = %f, GLfloat y = %f, GLfloat z = %f)",
+  EVENT("(GLuint index = %d, GLfloat x = %f, GLfloat y = %f, GLfloat z = %f)",
         index, x, y, z);
 
   try {
@@ -4743,7 +4709,7 @@ void __stdcall glVertexAttrib3f(GLuint index, GLfloat x, GLfloat y, GLfloat z) {
 }
 
 void __stdcall glVertexAttrib3fv(GLuint index, const GLfloat* values) {
-  TRACE("(GLuint index = %d, const GLfloat* values = 0x%0.8p)", index, values);
+  EVENT("(GLuint index = %d, const GLfloat* values = 0x%0.8p)", index, values);
 
   try {
     if (index >= gl::MAX_VERTEX_ATTRIBS) {
@@ -4766,7 +4732,7 @@ void __stdcall glVertexAttrib4f(GLuint index,
                                 GLfloat y,
                                 GLfloat z,
                                 GLfloat w) {
-  TRACE(
+  EVENT(
       "(GLuint index = %d, GLfloat x = %f, GLfloat y = %f, GLfloat z = %f, "
       "GLfloat w = %f)",
       index, x, y, z, w);
@@ -4788,7 +4754,7 @@ void __stdcall glVertexAttrib4f(GLuint index,
 }
 
 void __stdcall glVertexAttrib4fv(GLuint index, const GLfloat* values) {
-  TRACE("(GLuint index = %d, const GLfloat* values = 0x%0.8p)", index, values);
+  EVENT("(GLuint index = %d, const GLfloat* values = 0x%0.8p)", index, values);
 
   try {
     if (index >= gl::MAX_VERTEX_ATTRIBS) {
@@ -4811,7 +4777,7 @@ void __stdcall glVertexAttribPointer(GLuint index,
                                      GLboolean normalized,
                                      GLsizei stride,
                                      const GLvoid* ptr) {
-  TRACE(
+  EVENT(
       "(GLuint index = %d, GLint size = %d, GLenum type = 0x%X, "
       "GLboolean normalized = %d, GLsizei stride = %d, const GLvoid* ptr = "
       "0x%0.8p)",
@@ -4854,7 +4820,7 @@ void __stdcall glVertexAttribPointer(GLuint index,
 }
 
 void __stdcall glViewport(GLint x, GLint y, GLsizei width, GLsizei height) {
-  TRACE("(GLint x = %d, GLint y = %d, GLsizei width = %d, GLsizei height = %d)",
+  EVENT("(GLint x = %d, GLint y = %d, GLsizei width = %d, GLsizei height = %d)",
         x, y, width, height);
 
   try {
@@ -4882,7 +4848,7 @@ void __stdcall glBlitFramebufferANGLE(GLint srcX0,
                                       GLint dstY1,
                                       GLbitfield mask,
                                       GLenum filter) {
-  TRACE(
+  EVENT(
       "(GLint srcX0 = %d, GLint srcY0 = %d, GLint srcX1 = %d, GLint srcY1 = "
       "%d, "
       "GLint dstX0 = %d, GLint dstY0 = %d, GLint dstX1 = %d, GLint dstY1 = %d, "
@@ -4937,7 +4903,7 @@ void __stdcall glTexImage3DOES(GLenum target,
                                GLenum format,
                                GLenum type,
                                const GLvoid* pixels) {
-  TRACE(
+  EVENT(
       "(GLenum target = 0x%X, GLint level = %d, GLenum internalformat = 0x%X, "
       "GLsizei width = %d, GLsizei height = %d, GLsizei depth = %d, GLint "
       "border = %d, "
@@ -4990,5 +4956,23 @@ __eglMustCastToProperFunctionPointerType __stdcall glGetProcAddress(
   }
 
   return NULL;
+}
+
+void __stdcall glBindTexImage(egl::Surface* surface) {
+  EVENT("(egl::Surface* surface = 0x%0.8p)", surface);
+
+  try {
+    gl::Context* context = gl::getContext();
+
+    if (context) {
+      gl::Texture2D* textureObject = context->getTexture2D();
+
+      if (textureObject) {
+        textureObject->bindTexImage(surface);
+      }
+    }
+  } catch (std::bad_alloc&) {
+    return error(GL_OUT_OF_MEMORY);
+  }
 }
 }

@@ -59,6 +59,7 @@ typedef struct Options_Rec {
   int DumpAtomTable;
 } Options;
 
+#define MAX_IF_NESTING 64
 struct CPPStruct_Rec {
   // Public members
   SourceLoc*
@@ -84,8 +85,9 @@ struct CPPStruct_Rec {
   SourceLoc ltokenLoc;
   int ifdepth;  // current #if-#else-#endif nesting in the cpp.c file
                 // (pre-processor)
-  int elsedepth[64];  // Keep a track of #if depth..Max allowed is 64.
-  int elsetracker;    //#if-#else and #endif constructs...Counter.
+  int elsedepth[MAX_IF_NESTING];  // Keep a track of #if depth..Max allowed is
+                                  // 64.
+  int elsetracker;  //#if-#else and #endif constructs...Counter.
   const char* ErrMsg;
   int CompileError;  // Indicate compile error when #error, #else,#elif
                      // mismatch.

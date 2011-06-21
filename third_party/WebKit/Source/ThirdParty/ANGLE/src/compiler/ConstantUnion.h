@@ -32,26 +32,11 @@ class ConstantUnion {
   float getFConst() const { return fConst; }
   bool getBConst() const { return bConst; }
 
-  bool operator==(const int i) const {
-    if (i == iConst)
-      return true;
+  bool operator==(const int i) const { return i == iConst; }
 
-    return false;
-  }
+  bool operator==(const float f) const { return f == fConst; }
 
-  bool operator==(const float f) const {
-    if (f == fConst)
-      return true;
-
-    return false;
-  }
-
-  bool operator==(const bool b) const {
-    if (b == bConst)
-      return true;
-
-    return false;
-  }
+  bool operator==(const bool b) const { return b == bConst; }
 
   bool operator==(const ConstantUnion& constant) const {
     if (constant.type != type)
@@ -59,20 +44,11 @@ class ConstantUnion {
 
     switch (type) {
       case EbtInt:
-        if (constant.iConst == iConst)
-          return true;
-
-        break;
+        return constant.iConst == iConst;
       case EbtFloat:
-        if (constant.fConst == fConst)
-          return true;
-
-        break;
+        return constant.fConst == fConst;
       case EbtBool:
-        if (constant.bConst == bConst)
-          return true;
-
-        break;
+        return constant.bConst == bConst;
       default:
         return false;
     }
@@ -94,18 +70,11 @@ class ConstantUnion {
     assert(type == constant.type);
     switch (type) {
       case EbtInt:
-        if (iConst > constant.iConst)
-          return true;
-
-        return false;
+        return iConst > constant.iConst;
       case EbtFloat:
-        if (fConst > constant.fConst)
-          return true;
-
-        return false;
+        return fConst > constant.fConst;
       default:
-        assert(false && "Default missing");
-        return false;
+        return false;  // Invalid operation, handled at semantic analysis
     }
 
     return false;
@@ -115,18 +84,11 @@ class ConstantUnion {
     assert(type == constant.type);
     switch (type) {
       case EbtInt:
-        if (iConst < constant.iConst)
-          return true;
-
-        return false;
+        return iConst < constant.iConst;
       case EbtFloat:
-        if (fConst < constant.fConst)
-          return true;
-
-        return false;
+        return fConst < constant.fConst;
       default:
-        assert(false && "Default missing");
-        return false;
+        return false;  // Invalid operation, handled at semantic analysis
     }
 
     return false;

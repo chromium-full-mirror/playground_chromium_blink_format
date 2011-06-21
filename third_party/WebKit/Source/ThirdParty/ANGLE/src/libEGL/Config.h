@@ -29,7 +29,9 @@ class Config {
          EGLint maxSwapInterval,
          D3DFORMAT renderTargetFormat,
          D3DFORMAT depthStencilFormat,
-         EGLint multiSample);
+         EGLint multiSample,
+         EGLint texWidth,
+         EGLint texHeight);
 
   void setDefaults();
   void set(D3DDISPLAYMODE displayMode,
@@ -37,7 +39,9 @@ class Config {
            EGLint maxSwapInterval,
            D3DFORMAT renderTargetFormat,
            D3DFORMAT depthStencilFormat,
-           EGLint multiSample);
+           EGLint multiSample,
+           EGLint texWidth,
+           EGLint texHeight);
   EGLConfig getHandle() const;
 
   const D3DDISPLAYMODE mDisplayMode;
@@ -113,7 +117,9 @@ class ConfigSet {
            EGLint maxSwapInterval,
            D3DFORMAT renderTargetFormat,
            D3DFORMAT depthStencilFormat,
-           EGLint multiSample);
+           EGLint multiSample,
+           EGLint texWidth,
+           EGLint texHeight);
   size_t size() const;
   bool getConfigs(EGLConfig* configs,
                   const EGLint* attribList,

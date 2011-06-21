@@ -15,12 +15,12 @@ static DWORD currentTLS = TLS_OUT_OF_INDEXES;
 BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved) {
   switch (reason) {
     case DLL_PROCESS_ATTACH: {
-#ifndef NDEBUG
-      FILE* debug = fopen("debug.txt", "rt");
+#if !defined(ANGLE_DISABLE_TRACE)
+      FILE* debug = fopen(TRACE_OUTPUT_FILE, "rt");
 
       if (debug) {
         fclose(debug);
-        debug = fopen("debug.txt", "wt");  // Erase
+        debug = fopen(TRACE_OUTPUT_FILE, "wt");  // Erase
         fclose(debug);
       }
 #endif

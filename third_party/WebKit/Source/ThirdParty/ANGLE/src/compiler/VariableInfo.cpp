@@ -87,40 +87,47 @@ static ShDataType getVariableDataType(const TType& type) {
 
 static void getBuiltInVariableInfo(const TType& type,
                                    const TString& name,
+                                   const TString& mappedName,
                                    TVariableInfoList& infoList);
 static void getUserDefinedVariableInfo(const TType& type,
                                        const TString& name,
+                                       const TString& mappedName,
                                        TVariableInfoList& infoList);
 
 // Returns info for an attribute or uniform.
 static void getVariableInfo(const TType& type,
                             const TString& name,
+                            const TString& mappedName,
                             TVariableInfoList& infoList) {
   if (type.getBasicType() == EbtStruct) {
     if (type.isArray()) {
       for (int i = 0; i < type.getArraySize(); ++i) {
         TString lname = name + arrayBrackets(i);
-        getUserDefinedVariableInfo(type, lname, infoList);
+        TString lmappedName = mappedName + arrayBrackets(i);
+        getUserDefinedVariableInfo(type, lname, lmappedName, infoList);
       }
     } else {
-      getUserDefinedVariableInfo(type, name, infoList);
+      getUserDefinedVariableInfo(type, name, mappedName, infoList);
     }
   } else {
-    getBuiltInVariableInfo(type, name, infoList);
+    getBuiltInVariableInfo(type, name, mappedName, infoList);
   }
 }
 
 void getBuiltInVariableInfo(const TType& type,
                             const TString& name,
+                            const TString& mappedName,
                             TVariableInfoList& infoList) {
   ASSERT(type.getBasicType() != EbtStruct);
 
   TVariableInfo varInfo;
   if (type.isArray()) {
     varInfo.name = (name + "[0]").c_str();
+    varInfo.mappedName = (mappedName + "[0]").c_str();
     varInfo.size = type.getArraySize();
   } else {
     varInfo.name = name.c_str();
+    varInfo.mappedName = mappedName.c_str();
     varInfo.size = 1;
   }
   varInfo.type = getVariableDataType(type);
@@ -129,14 +136,15 @@ void getBuiltInVariableInfo(const TType& type,
 
 void getUserDefinedVariableInfo(const TType& type,
                                 const TString& name,
+                                const TString& mappedName,
                                 TVariableInfoList& infoList) {
   ASSERT(type.getBasicType() == EbtStruct);
 
-  TString lname = name + ".";
   const TTypeList* structure = type.getStruct();
   for (size_t i = 0; i < structure->size(); ++i) {
     const TType* fieldType = (*structure)[i].type;
-    getVariableInfo(*fieldType, lname + fieldType->getFieldName(), infoList);
+    getVariableInfo(*fieldType, name + "." + fieldType->getFieldName(),
+                    mappedName + "." + fieldType->getFieldName(), infoList);
   }
 }
 
@@ -184,7 +192,8 @@ bool CollectAttribsUniforms::visitAggregate(Visit, TIntermAggregate* node) {
           // cannot be initialized in a shader, we must have only
           // TIntermSymbol nodes in the sequence.
           ASSERT(variable != NULL);
-          getVariableInfo(variable->getType(), variable->getSymbol(), infoList);
+          getVariableInfo(variable->getType(), variable->getOriginalSymbol(),
+                          variable->getSymbol(), infoList);
         }
       }
       break;

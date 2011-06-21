@@ -8,6 +8,7 @@
 #include "compiler/ParseHelper.h"
 #include "compiler/ShHandle.h"
 #include "compiler/ValidateLimitations.h"
+#include "compiler/MapLongVariableNames.h"
 
 namespace {
 bool InitializeSymbolTable(const TBuiltInStrings& builtInStrings,
@@ -18,8 +19,10 @@ bool InitializeSymbolTable(const TBuiltInStrings& builtInStrings,
                            TSymbolTable& symbolTable) {
   TIntermediate intermediate(infoSink);
   TExtensionBehavior extBehavior;
+  // The builtins deliberately don't specify precisions for the function
+  // arguments and return types. For that reason we don't try to check them.
   TParseContext parseContext(symbolTable, extBehavior, intermediate, type, spec,
-                             infoSink);
+                             0, false, NULL, infoSink);
 
   GlobalParseContext = &parseContext;
 
@@ -112,9 +115,19 @@ bool TCompiler::compile(const char* const shaderStrings[],
   if (shaderSpec == SH_WEBGL_SPEC)
     compileOptions |= SH_VALIDATE_LOOP_INDEXING;
 
+  // First string is path of source file if flag is set. The actual source
+  // follows.
+  const char* sourcePath = NULL;
+  int firstSource = 0;
+  if (compileOptions & SH_SOURCE_PATH) {
+    sourcePath = shaderStrings[0];
+    ++firstSource;
+  }
+
   TIntermediate intermediate(infoSink);
   TParseContext parseContext(symbolTable, extensionBehavior, intermediate,
-                             shaderType, shaderSpec, infoSink);
+                             shaderType, shaderSpec, compileOptions, true,
+                             sourcePath, infoSink);
   GlobalParseContext = &parseContext;
 
   // We preserve symbols at the built-in level from compile-to-compile.
@@ -125,7 +138,8 @@ bool TCompiler::compile(const char* const shaderStrings[],
 
   // Parse shader.
   bool success =
-      (PaParseStrings(numStrings, shaderStrings, NULL, &parseContext) == 0) &&
+      (PaParseStrings(numStrings - firstSource, &shaderStrings[firstSource],
+                      NULL, &parseContext) == 0) &&
       (parseContext.treeRoot != NULL);
   if (success) {
     TIntermNode* root = parseContext.treeRoot;
@@ -134,14 +148,20 @@ bool TCompiler::compile(const char* const shaderStrings[],
     if (success && (compileOptions & SH_VALIDATE_LOOP_INDEXING))
       success = validateLimitations(root);
 
+    // Call mapLongVariableNames() before collectAttribsUniforms() so in
+    // collectAttribsUniforms() we already have the mapped symbol names and
+    // we could composite mapped and original variable names.
+    if (compileOptions & SH_MAP_LONG_VARIABLE_NAMES)
+      mapLongVariableNames(root);
+
+    if (success && (compileOptions & SH_ATTRIBUTES_UNIFORMS))
+      collectAttribsUniforms(root);
+
     if (success && (compileOptions & SH_INTERMEDIATE_TREE))
       intermediate.outputTree(root);
 
     if (success && (compileOptions & SH_OBJECT_CODE))
       translate(root);
-
-    if (success && (compileOptions & SH_ATTRIBUTES_UNIFORMS))
-      collectAttribsUniforms(root);
   }
 
   // Cleanup memory.
@@ -180,4 +200,17 @@ bool TCompiler::validateLimitations(TIntermNode* root) {
 void TCompiler::collectAttribsUniforms(TIntermNode* root) {
   CollectAttribsUniforms collect(attribs, uniforms);
   root->traverse(&collect);
+}
+
+void TCompiler::mapLongVariableNames(TIntermNode* root) {
+  MapLongVariableNames map(varyingLongNameMap);
+  root->traverse(&map);
+}
+
+int TCompiler::getMappedNameMaxLength() const {
+  return MAX_IDENTIFIER_NAME_SIZE + 1;
+}
+
+const TExtensionBehavior& TCompiler::getExtensionBehavior() const {
+  return extensionBehavior;
 }

@@ -35,7 +35,8 @@ static void getVariableInfo(ShShaderInfo varType,
                             int* length,
                             int* size,
                             ShDataType* type,
-                            char* name) {
+                            char* name,
+                            char* mappedName) {
   if (!handle || !size || !type || !name)
     return;
   ASSERT((varType == SH_ACTIVE_ATTRIBUTES) || (varType == SH_ACTIVE_UNIFORMS));
@@ -57,6 +58,8 @@ static void getVariableInfo(ShShaderInfo varType,
   *size = varInfo.size;
   *type = varInfo.type;
   strcpy(name, varInfo.name.c_str());
+  if (mappedName)
+    strcpy(mappedName, varInfo.mappedName.c_str());
 }
 
 //
@@ -103,12 +106,13 @@ void ShInitBuiltInResources(ShBuiltInResources* resources) {
 //
 ShHandle ShConstructCompiler(ShShaderType type,
                              ShShaderSpec spec,
+                             ShShaderOutput output,
                              const ShBuiltInResources* resources) {
   if (!InitThread())
     return 0;
 
   TShHandleBase* base =
-      static_cast<TShHandleBase*>(ConstructCompiler(type, spec));
+      static_cast<TShHandleBase*>(ConstructCompiler(type, spec, output));
   TCompiler* compiler = base->getAsCompiler();
   if (compiler == 0)
     return 0;
@@ -186,7 +190,9 @@ void ShGetInfo(const ShHandle handle, ShShaderInfo pname, int* params) {
     case SH_ACTIVE_ATTRIBUTE_MAX_LENGTH:
       *params = getVariableMaxLength(compiler->getAttribs());
       break;
-
+    case SH_MAPPED_NAME_MAX_LENGTH:
+      *params = compiler->getMappedNameMaxLength();
+      break;
     default:
       UNREACHABLE();
   }
@@ -229,9 +235,10 @@ void ShGetActiveAttrib(const ShHandle handle,
                        int* length,
                        int* size,
                        ShDataType* type,
-                       char* name) {
-  getVariableInfo(SH_ACTIVE_ATTRIBUTES, handle, index, length, size, type,
-                  name);
+                       char* name,
+                       char* mappedName) {
+  getVariableInfo(SH_ACTIVE_ATTRIBUTES, handle, index, length, size, type, name,
+                  mappedName);
 }
 
 void ShGetActiveUniform(const ShHandle handle,
@@ -239,6 +246,8 @@ void ShGetActiveUniform(const ShHandle handle,
                         int* length,
                         int* size,
                         ShDataType* type,
-                        char* name) {
-  getVariableInfo(SH_ACTIVE_UNIFORMS, handle, index, length, size, type, name);
+                        char* name,
+                        char* mappedName) {
+  getVariableInfo(SH_ACTIVE_UNIFORMS, handle, index, length, size, type, name,
+                  mappedName);
 }
