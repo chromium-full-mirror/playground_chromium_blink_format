@@ -130,6 +130,8 @@ class QWKPagePrivate : WebKit::PageClient {
   void updateNavigationActions();
   void updateEditorActions();
 
+  QWidget* ownerWidget();
+
   void _q_webActionTriggered(bool checked);
 
   void touchEvent(QTouchEvent*);
