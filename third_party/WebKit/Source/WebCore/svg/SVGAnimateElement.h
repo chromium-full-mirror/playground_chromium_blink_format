@@ -47,6 +47,8 @@ class SVGAnimateElement : public SVGAnimationElement {
                             const QualifiedName&,
                             String& value);
 
+  AnimatedAttributeType determineAnimatedAttributeType(SVGElement*) const;
+
  protected:
   SVGAnimateElement(const QualifiedName&, Document*);
 
@@ -75,7 +77,6 @@ class SVGAnimateElement : public SVGAnimationElement {
   };
 
   virtual bool hasValidAttributeType() const;
-  AnimatedAttributeType determineAnimatedAttributeType(SVGElement*) const;
   AnimatedAttributeType m_animatedAttributeType;
 
   AnimatedPropertyValueType m_fromPropertyValueType;
