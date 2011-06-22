@@ -504,11 +504,10 @@ void InspectorResourceAgent::initializeBackgroundCollection() {
       adoptPtr(new InspectorFrontend::Network(m_inspectorFrontendProxy.get()));
 }
 
-void InspectorResourceAgent::getResourceContent(
-    ErrorString* errorString,
-    unsigned long identifier,
-    const bool* const optionalBase64Encode,
-    String* content) {
+void InspectorResourceAgent::getResourceContent(ErrorString* errorString,
+                                                unsigned long identifier,
+                                                String* content,
+                                                bool* base64Encoded) {
   NetworkResourcesData::ResourceData* resourceData =
       m_resourcesData->data(identifier);
   if (!resourceData) {
@@ -516,23 +515,23 @@ void InspectorResourceAgent::getResourceContent(
     return;
   }
 
-  bool base64Encode = optionalBase64Encode ? *optionalBase64Encode : false;
-
   if (resourceData->hasContent()) {
+    *base64Encoded = false;
     *content = resourceData->content();
     return;
   }
 
   if (resourceData->buffer() && !resourceData->textEncodingName().isNull()) {
+    *base64Encoded = false;
     if (InspectorPageAgent::sharedBufferContent(
             resourceData->buffer(), resourceData->textEncodingName(),
-            base64Encode, content))
+            *base64Encoded, content))
       return;
   }
 
   if (resourceData->cachedResource()) {
     if (InspectorPageAgent::cachedResourceContent(
-            resourceData->cachedResource(), base64Encode, content))
+            resourceData->cachedResource(), content, base64Encoded))
       return;
   }
 

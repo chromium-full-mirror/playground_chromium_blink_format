@@ -78,8 +78,8 @@ class InspectorPageAgent {
                                                InjectedScriptManager*);
 
   static bool cachedResourceContent(CachedResource*,
-                                    bool withBase64Encode,
-                                    String* result);
+                                    String* result,
+                                    bool* base64Encoded);
   static bool sharedBufferContent(PassRefPtr<SharedBuffer>,
                                   const String& textEncodingName,
                                   bool withBase64Encode,
@@ -87,8 +87,8 @@ class InspectorPageAgent {
   static void resourceContent(ErrorString*,
                               Frame*,
                               const KURL&,
-                              bool base64Encode,
-                              String* result);
+                              String* result,
+                              bool* base64Encoded);
 
   static PassRefPtr<SharedBuffer> resourceData(Frame*,
                                                const KURL&,
@@ -113,8 +113,8 @@ class InspectorPageAgent {
   void getResourceContent(ErrorString*,
                           const String& frameId,
                           const String& url,
-                          const bool* const base64Encode,
-                          String* content);
+                          String* content,
+                          bool* base64Encoded);
   void searchInResources(ErrorString*,
                          const String&,
                          const bool* const caseSensitive,
