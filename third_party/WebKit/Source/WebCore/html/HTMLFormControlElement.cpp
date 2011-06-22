@@ -533,7 +533,7 @@ HTMLTextFormControlElement::~HTMLTextFormControlElement() {}
 void HTMLTextFormControlElement::insertedIntoDocument() {
   HTMLFormControlElement::insertedIntoDocument();
   String initialValue = value();
-  setTextAsOfLastFormControlChangeEvent(initialValue.isNull() ? String("")
+  setTextAsOfLastFormControlChangeEvent(initialValue.isNull() ? emptyString()
                                                               : initialValue);
 }
 

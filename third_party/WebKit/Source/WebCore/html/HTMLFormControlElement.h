@@ -234,7 +234,8 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   void updatePlaceholderVisibility(bool);
 
   virtual void parseMappedAttribute(Attribute*);
-  virtual void setTextAsOfLastFormControlChangeEvent(String text) {
+
+  void setTextAsOfLastFormControlChangeEvent(const String& text) {
     m_textAsOfLastFormControlChangeEvent = text;
   }
 
