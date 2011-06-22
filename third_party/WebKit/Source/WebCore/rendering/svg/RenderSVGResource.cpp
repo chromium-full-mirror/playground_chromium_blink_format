@@ -125,7 +125,8 @@ static inline RenderSVGResource* requestPaintingResource(
   SVGResources* resources =
       SVGResourcesCache::cachedResourcesForRenderObject(object);
   if (!resources) {
-    if (!inheritColorFromParentStyleIfNeeded(object, applyToFill, color))
+    if (paintType == SVGPaint::SVG_PAINTTYPE_URI_NONE ||
+        !inheritColorFromParentStyleIfNeeded(object, applyToFill, color))
       return 0;
 
     colorResource->setColor(color);

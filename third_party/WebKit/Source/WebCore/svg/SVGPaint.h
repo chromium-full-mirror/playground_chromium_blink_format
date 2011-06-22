@@ -75,6 +75,12 @@ class SVGPaint : public SVGColor {
     return paint.release();
   }
 
+  static PassRefPtr<SVGPaint> createURIAndNone(const String& uri) {
+    RefPtr<SVGPaint> paint =
+        adoptRef(new SVGPaint(SVG_PAINTTYPE_URI_NONE, uri));
+    return paint.release();
+  }
+
   const SVGPaintType& paintType() const { return m_paintType; }
   String uri() const { return m_uri; }
 
