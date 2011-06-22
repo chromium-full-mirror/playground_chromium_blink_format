@@ -435,9 +435,8 @@ void Chrome::cancelGeolocationPermissionRequestForFrame(
 }
 
 #if ENABLE(DIRECTORY_UPLOAD)
-void Chrome::enumerateChosenDirectory(const String& path,
-                                      FileChooser* fileChooser) {
-  m_client->enumerateChosenDirectory(path, fileChooser);
+void Chrome::enumerateChosenDirectory(FileChooser* fileChooser) {
+  m_client->enumerateChosenDirectory(fileChooser);
 }
 #endif
 
