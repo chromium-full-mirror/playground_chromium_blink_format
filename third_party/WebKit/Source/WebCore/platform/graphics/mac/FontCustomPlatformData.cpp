@@ -27,14 +27,14 @@
 #include "WOFFFileFormat.h"
 #include <ApplicationServices/ApplicationServices.h>
 
-#if USE(SKIA_ON_MAC_CHROMIUM)
+#if USE(SKIA_ON_MAC_CHROME)
 #include "SkStream.h"
 #include "SkTypeface.h"
 #endif
 
 namespace WebCore {
 
-#if USE(SKIA_ON_MAC_CHROMIUM)
+#if USE(SKIA_ON_MAC_CHROME)
 class RemoteFontStream : public SkStream {
  public:
   explicit RemoteFontStream(PassRefPtr<SharedBuffer> buffer)
@@ -74,7 +74,7 @@ FontCustomPlatformData::~FontCustomPlatformData() {
   if (m_atsContainer)
     ATSFontDeactivate(m_atsContainer, NULL, kATSOptionFlagsDefault);
 #endif
-#if USE(SKIA_ON_MAC_CHROMIUM)
+#if USE(SKIA_ON_MAC_CHROME)
   SkSafeUnref(m_typeface);
 #endif
   CGFontRelease(m_cgFont);
@@ -165,7 +165,7 @@ FontCustomPlatformData* createFontCustomPlatformData(SharedBuffer* buffer) {
 
   FontCustomPlatformData* fontCustomPlatformData =
       new FontCustomPlatformData(containerRef, cgFontRef.releaseRef());
-#if USE(SKIA_ON_MAC_CHROMIUM)
+#if USE(SKIA_ON_MAC_CHROME)
   RemoteFontStream* stream = new RemoteFontStream(buffer);
   fontCustomPlatformData->m_typeface = SkTypeface::CreateFromStream(stream);
 #endif
