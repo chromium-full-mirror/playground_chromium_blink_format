@@ -29,6 +29,7 @@
 #define AudioContext_h
 
 #include "ActiveDOMObject.h"
+#include "AsyncAudioDecoder.h"
 #include "AudioBus.h"
 #include "AudioDestinationNode.h"
 #include "EventListener.h"
@@ -47,6 +48,7 @@ namespace WebCore {
 
 class ArrayBuffer;
 class AudioBuffer;
+class AudioBufferCallback;
 class AudioBufferSourceNode;
 class AudioChannelMerger;
 class AudioChannelSplitter;
@@ -107,6 +109,12 @@ class AudioContext : public ActiveDOMObject,
                                        double sampleRate);
   PassRefPtr<AudioBuffer> createBuffer(ArrayBuffer* arrayBuffer,
                                        bool mixToMono);
+
+  // Asynchronous audio file data decoding.
+  void decodeAudioData(ArrayBuffer*,
+                       PassRefPtr<AudioBufferCallback>,
+                       PassRefPtr<AudioBufferCallback>,
+                       ExceptionCode& ec);
 
   // Keep track of this buffer so we can release memory after the context is
   // shut down...
@@ -329,6 +337,8 @@ class AudioContext : public ActiveDOMObject,
   RefPtr<AudioBuffer> m_renderTarget;
 
   bool m_isOfflineContext;
+
+  AsyncAudioDecoder m_audioDecoder;
 };
 
 }  // WebCore
