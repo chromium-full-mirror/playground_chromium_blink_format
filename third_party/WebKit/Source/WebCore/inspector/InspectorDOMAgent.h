@@ -145,7 +145,10 @@ class InspectorDOMAgent {
                      const String& whitespaceTrimmedQuery,
                      const bool* const runSynchronously);
   void cancelSearch(ErrorString*);
-  void resolveNode(ErrorString*, int nodeId, RefPtr<InspectorObject>* result);
+  void resolveNode(ErrorString*,
+                   int nodeId,
+                   const String* const objectGroup,
+                   RefPtr<InspectorObject>* result);
   void getAttributes(ErrorString*,
                      const RefPtr<InspectorArray>& nodeIds,
                      RefPtr<InspectorArray>* result);
@@ -180,7 +183,7 @@ class InspectorDOMAgent {
 
   String documentURLString(Document*) const;
 
-  PassRefPtr<InspectorObject> resolveNode(Node*);
+  PassRefPtr<InspectorObject> resolveNode(Node*, const String& objectGroup);
   bool handleMousePress();
   bool searchingForNodeInPage() const;
   void mouseDidMoveOverElement(const HitTestResult&, unsigned modifierFlags);

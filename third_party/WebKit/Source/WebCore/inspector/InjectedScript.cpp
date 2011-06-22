@@ -175,8 +175,9 @@ PassRefPtr<InspectorObject> InjectedScript::wrapObject(
   return r.toInspectorValue(m_injectedScriptObject.scriptState())->asObject();
 }
 
-PassRefPtr<InspectorObject> InjectedScript::wrapNode(Node* node) {
-  return wrapObject(nodeAsScriptValue(node), "");
+PassRefPtr<InspectorObject> InjectedScript::wrapNode(Node* node,
+                                                     const String& groupName) {
+  return wrapObject(nodeAsScriptValue(node), groupName);
 }
 
 void InjectedScript::inspectNode(Node* node) {

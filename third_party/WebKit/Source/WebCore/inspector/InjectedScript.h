@@ -90,7 +90,7 @@ class InjectedScript {
 #endif
 
   PassRefPtr<InspectorObject> wrapObject(ScriptValue, const String& groupName);
-  PassRefPtr<InspectorObject> wrapNode(Node*);
+  PassRefPtr<InspectorObject> wrapNode(Node*, const String& groupName);
   void inspectNode(Node*);
   void releaseObjectGroup(const String&);
   ScriptState* scriptState() const {
