@@ -144,7 +144,7 @@ class SimpleFontData : public FontData {
   float spaceWidth() const { return m_spaceWidth; }
   void setSpaceWidth(float spaceWidth) { m_spaceWidth = spaceWidth; }
 
-#if USE(CG) || USE(CAIRO) || PLATFORM(WX) || USE(SKIA_ON_MAC_CHROME)
+#if USE(CG) || USE(CAIRO) || PLATFORM(WX) || USE(SKIA_ON_MAC_CHROMIUM)
   float syntheticBoldOffset() const { return m_syntheticBoldOffset; }
 #endif
 
@@ -283,7 +283,7 @@ class SimpleFontData : public FontData {
 
   mutable OwnPtr<DerivedFontData> m_derivedFontData;
 
-#if USE(CG) || USE(CAIRO) || PLATFORM(WX) || USE(SKIA_ON_MAC_CHROME)
+#if USE(CG) || USE(CAIRO) || PLATFORM(WX) || USE(SKIA_ON_MAC_CHROMIUM)
   float m_syntheticBoldOffset;
 #endif
 
