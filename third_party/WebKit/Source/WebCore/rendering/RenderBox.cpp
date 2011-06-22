@@ -3598,7 +3598,7 @@ VisiblePosition RenderBox::positionForPoint(const IntPoint& point) {
   // offset 0
   if (!firstChild())
     return createVisiblePosition(node() ? firstPositionInOrBeforeNode(node())
-                                        : Position(0, 0));
+                                        : Position());
 
   int xPos = point.x();
   int yPos = point.y();

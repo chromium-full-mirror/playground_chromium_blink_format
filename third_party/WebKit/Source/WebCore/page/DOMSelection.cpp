@@ -192,7 +192,7 @@ void DOMSelection::collapse(Node* node, int offset, ExceptionCode& ec) {
 
   // FIXME: Eliminate legacy editing positions
   m_frame->selection()->moveTo(
-      VisiblePosition(Position(node, offset), DOWNSTREAM));
+      VisiblePosition(createLegacyEditingPosition(node, offset), DOWNSTREAM));
 }
 
 void DOMSelection::collapseToEnd(ExceptionCode& ec) {
@@ -246,10 +246,10 @@ void DOMSelection::setBaseAndExtent(Node* baseNode,
     return;
 
   // FIXME: Eliminate legacy editing positions
-  VisiblePosition visibleBase =
-      VisiblePosition(Position(baseNode, baseOffset), DOWNSTREAM);
-  VisiblePosition visibleExtent =
-      VisiblePosition(Position(extentNode, extentOffset), DOWNSTREAM);
+  VisiblePosition visibleBase = VisiblePosition(
+      createLegacyEditingPosition(baseNode, baseOffset), DOWNSTREAM);
+  VisiblePosition visibleExtent = VisiblePosition(
+      createLegacyEditingPosition(extentNode, extentOffset), DOWNSTREAM);
 
   m_frame->selection()->moveTo(visibleBase, visibleExtent);
 }
@@ -267,7 +267,7 @@ void DOMSelection::setPosition(Node* node, int offset, ExceptionCode& ec) {
 
   // FIXME: Eliminate legacy editing positions
   m_frame->selection()->moveTo(
-      VisiblePosition(Position(node, offset), DOWNSTREAM));
+      VisiblePosition(createLegacyEditingPosition(node, offset), DOWNSTREAM));
 }
 
 void DOMSelection::modify(const String& alterString,
@@ -344,7 +344,7 @@ void DOMSelection::extend(Node* node, int offset, ExceptionCode& ec) {
 
   // FIXME: Eliminate legacy editing positions
   m_frame->selection()->setExtent(
-      VisiblePosition(Position(node, offset), DOWNSTREAM));
+      VisiblePosition(createLegacyEditingPosition(node, offset), DOWNSTREAM));
 }
 
 PassRefPtr<Range> DOMSelection::getRangeAt(int index, ExceptionCode& ec) {

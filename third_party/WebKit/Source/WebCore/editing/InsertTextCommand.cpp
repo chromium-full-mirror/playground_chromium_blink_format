@@ -88,7 +88,8 @@ bool InsertTextCommand::performTrivialReplace(const String& text,
       end.offsetInContainerNode() - start.offsetInContainerNode(), text);
 
   Position endPosition(start.containerNode(),
-                       start.offsetInContainerNode() + text.length());
+                       start.offsetInContainerNode() + text.length(),
+                       Position::PositionIsOffsetInAnchor);
 
   // We could have inserted a part of composed character sequence,
   // so we are basically treating ending selection as a range to avoid
