@@ -73,6 +73,7 @@ class CSSParser {
                          bool strict);
   static bool parseColor(RGBA32& color, const String&, bool strict = false);
   static bool parseSystemColor(RGBA32& color, const String&, Document*);
+  PassRefPtr<CSSValue> parseValidPrimitive(int propId, CSSParserValue*);
   bool parseColor(CSSMutableStyleDeclaration*, const String&);
   bool parseDeclaration(CSSMutableStyleDeclaration*,
                         const String&,
@@ -200,6 +201,8 @@ class CSSParser {
   bool parseBorderRadius(int propId, bool important);
 
   bool parseReflect(int propId, bool important);
+
+  bool parseFlex(int propId, bool important);
 
   // Image generators
   bool parseCanvas(RefPtr<CSSValue>&);
