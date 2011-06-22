@@ -43,7 +43,7 @@
 
 #if PLATFORM(GTK)
 #include <RefPtrCairo.h>
-#include <WebCore/GtkWidgetBackingStore.h>
+#include <WebCore/WidgetBackingStore.h>
 #endif
 
 namespace WebCore {
@@ -99,7 +99,7 @@ class BackingStore {
 #elif PLATFORM(QT)
   QPixmap m_pixmap;
 #elif PLATFORM(GTK)
-  OwnPtr<WebCore::GtkWidgetBackingStore> m_backingStore;
+  OwnPtr<WebCore::WidgetBackingStore> m_backingStore;
 #endif
 };
 
