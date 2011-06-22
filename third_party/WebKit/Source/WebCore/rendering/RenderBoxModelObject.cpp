@@ -1640,8 +1640,10 @@ void RenderBoxModelObject::paintBorder(GraphicsContext* graphicsContext,
       continue;
     }
 
-    if (!currEdge.width)
+    if (!currEdge.width) {
+      allEdgesVisible = false;
       continue;
+    }
 
     if (firstVisibleEdge == -1)
       firstVisibleEdge = i;
