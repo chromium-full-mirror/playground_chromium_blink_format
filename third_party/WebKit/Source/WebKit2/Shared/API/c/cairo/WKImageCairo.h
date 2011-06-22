@@ -1,5 +1,6 @@
 /*
- * Copyright (C) 2011 Apple Inc. All rights reserved.
+ * Copyright (C) 2010 Apple Inc. All rights reserved.
+ * Copyright (C) 2011 Igalia S.L.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,11 +24,25 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "config.h"
-#include "TestInvocation.h"
+#ifndef WKImageCairo_h
+#define WKImageCairo_h
 
-namespace WTR {
+#include <WebKit2/WKBase.h>
+#include <WebKit2/WKImage.h>
 
-void TestInvocation::dumpPixelsAndCompareWithExpected(WKImageRef image) {}
+typedef _cairo_surface cairo_surface_t;
 
-}  // namespace WTR
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+WK_EXPORT cairo_surface_t* WKImageCreateCairoSurface(WKImageRef image);
+
+WK_EXPORT WKImageRef WKImageCreateFromCairoSurface(cairo_surface_t* surface,
+                                                   WKImageOptions options);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* WKImageCairo_h */
