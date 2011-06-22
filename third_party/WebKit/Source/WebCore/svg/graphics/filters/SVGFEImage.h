@@ -34,7 +34,7 @@ class Image;
 class FEImage : public FilterEffect {
  public:
   static PassRefPtr<FEImage> create(Filter*,
-                                    RefPtr<Image>,
+                                    PassRefPtr<Image>,
                                     const SVGPreserveAspectRatio&);
 
   void setAbsoluteSubregion(const FloatRect& absoluteSubregion) {
@@ -53,7 +53,7 @@ class FEImage : public FilterEffect {
   virtual TextStream& externalRepresentation(TextStream&, int indention) const;
 
  private:
-  FEImage(Filter*, RefPtr<Image>, const SVGPreserveAspectRatio&);
+  FEImage(Filter*, PassRefPtr<Image>, const SVGPreserveAspectRatio&);
 
   RefPtr<Image> m_image;
   SVGPreserveAspectRatio m_preserveAspectRatio;

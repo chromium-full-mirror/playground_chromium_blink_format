@@ -41,12 +41,12 @@ class SVGFilterBuilder : public RefCounted<SVGFilterBuilder> {
     return adoptRef(new SVGFilterBuilder(filter));
   }
 
-  void add(const AtomicString& id, RefPtr<FilterEffect> effect);
+  void add(const AtomicString& id, PassRefPtr<FilterEffect>);
 
   FilterEffect* getEffectById(const AtomicString& id) const;
   FilterEffect* lastEffect() const { return m_lastEffect.get(); }
 
-  void appendEffectToEffectReferences(RefPtr<FilterEffect>, RenderObject*);
+  void appendEffectToEffectReferences(PassRefPtr<FilterEffect>, RenderObject*);
 
   inline FilterEffectSet& effectReferences(FilterEffect* effect) {
     // Only allowed for effects belongs to this builder.

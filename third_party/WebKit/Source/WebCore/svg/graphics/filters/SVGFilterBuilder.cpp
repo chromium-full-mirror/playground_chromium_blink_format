@@ -31,7 +31,7 @@
 
 namespace WebCore {
 
-SVGFilterBuilder::SVGFilterBuilder(Filter* filter) : m_lastEffect(0) {
+SVGFilterBuilder::SVGFilterBuilder(Filter* filter) {
   m_builtinEffects.add(SourceGraphic::effectName(),
                        SourceGraphic::create(filter));
   m_builtinEffects.add(SourceAlpha::effectName(), SourceAlpha::create(filter));
@@ -39,7 +39,7 @@ SVGFilterBuilder::SVGFilterBuilder(Filter* filter) : m_lastEffect(0) {
 }
 
 void SVGFilterBuilder::add(const AtomicString& id,
-                           RefPtr<FilterEffect> effect) {
+                           PassRefPtr<FilterEffect> effect) {
   if (id.isEmpty()) {
     m_lastEffect = effect;
     return;
@@ -67,20 +67,21 @@ FilterEffect* SVGFilterBuilder::getEffectById(const AtomicString& id) const {
 }
 
 void SVGFilterBuilder::appendEffectToEffectReferences(
-    RefPtr<FilterEffect> effectReference,
+    PassRefPtr<FilterEffect> prpEffect,
     RenderObject* object) {
-  // The effect must be a newly created filter effect.
-  ASSERT(!m_effectReferences.contains(effectReference));
-  ASSERT(object && !m_effectRenderer.contains(object));
-  m_effectReferences.add(effectReference, FilterEffectSet());
+  RefPtr<FilterEffect> effect = prpEffect;
 
-  FilterEffect* effect = effectReference.get();
+  // The effect must be a newly created filter effect.
+  ASSERT(!m_effectReferences.contains(effect));
+  ASSERT(object && !m_effectRenderer.contains(object));
+  m_effectReferences.add(effect, FilterEffectSet());
+
   unsigned numberOfInputEffects = effect->inputEffects().size();
 
   // It is not possible to add the same value to a set twice.
   for (unsigned i = 0; i < numberOfInputEffects; ++i)
-    effectReferences(effect->inputEffect(i)).add(effect);
-  m_effectRenderer.add(object, effectReference.get());
+    effectReferences(effect->inputEffect(i)).add(effect.get());
+  m_effectRenderer.add(object, effect.get());
 }
 
 void SVGFilterBuilder::clearEffects() {
