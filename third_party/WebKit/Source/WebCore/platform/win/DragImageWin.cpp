@@ -28,6 +28,7 @@
 
 #include "CachedImage.h"
 #include "Font.h"
+#include "FontCache.h"
 #include "FontDescription.h"
 #include "FontSelector.h"
 #include "Frame.h"
@@ -131,6 +132,7 @@ DragImageRef createDragImageForLink(KURL& url,
 
   const Font* labelFont;
   const Font* urlFont;
+  FontCachePurgePreventer fontCachePurgePreventer;
 
   if (frame->settings() &&
       frame->settings()->fontRenderingMode() == AlternateRenderingMode) {

@@ -26,6 +26,7 @@
 #include "WebCoreTextRenderer.h"
 
 #include "Font.h"
+#include "FontCache.h"
 #include "FontDescription.h"
 #include "GraphicsContext.h"
 #include "StringTruncator.h"
@@ -52,6 +53,8 @@ static void doDrawTextAtPoint(GraphicsContext& context,
                               const Font& font,
                               const Color& color,
                               int underlinedIndex) {
+  FontCachePurgePreventer fontCachePurgePreventer;
+
   TextRun run(text.characters(), text.length());
 
   context.setFillColor(color, ColorSpaceDeviceRGB);
@@ -113,6 +116,8 @@ void WebCoreDrawDoubledTextAtPoint(GraphicsContext& context,
 }
 
 float WebCoreTextFloatWidth(const String& text, const Font& font) {
+  FontCachePurgePreventer fontCachePurgePreventer;
+
   return StringTruncator::width(text, font);
 }
 
