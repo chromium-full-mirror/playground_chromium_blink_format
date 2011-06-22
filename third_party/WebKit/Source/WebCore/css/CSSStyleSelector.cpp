@@ -4477,24 +4477,12 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
       m_style->setZIndex(clampToInteger(primitiveValue->getDoubleValue()));
       return;
     }
-    case CSSPropertyWidows: {
-      HANDLE_INHERIT_AND_INITIAL(widows, Widows)
-      if (!primitiveValue ||
-          primitiveValue->primitiveType() != CSSPrimitiveValue::CSS_NUMBER)
-        return;
-      m_style->setWidows(primitiveValue->getIntValue());
+    case CSSPropertyWidows:
+      HANDLE_INHERIT_AND_INITIAL_AND_PRIMITIVE(widows, Widows)
       return;
-    }
-
-    case CSSPropertyOrphans: {
-      HANDLE_INHERIT_AND_INITIAL(orphans, Orphans)
-      if (!primitiveValue ||
-          primitiveValue->primitiveType() != CSSPrimitiveValue::CSS_NUMBER)
-        return;
-      m_style->setOrphans(primitiveValue->getIntValue());
+    case CSSPropertyOrphans:
+      HANDLE_INHERIT_AND_INITIAL_AND_PRIMITIVE(orphans, Orphans)
       return;
-    }
-
     // length, percent, number
     case CSSPropertyLineHeight: {
       HANDLE_INHERIT_AND_INITIAL(lineHeight, LineHeight)
