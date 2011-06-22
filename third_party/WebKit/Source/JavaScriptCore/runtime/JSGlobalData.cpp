@@ -211,7 +211,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       exclusiveThread(0)
 #endif
 {
-  interpreter = new Interpreter(*this);
+  interpreter = new Interpreter;
   if (globalDataType == Default)
     m_stack = wtfThreadData().stack();
 

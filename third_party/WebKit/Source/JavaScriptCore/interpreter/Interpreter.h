@@ -70,7 +70,7 @@ class Interpreter {
   friend class CachedCall;
 
  public:
-  Interpreter(JSGlobalData&);
+  Interpreter();
 
   RegisterFile& registerFile() { return m_registerFile; }
 

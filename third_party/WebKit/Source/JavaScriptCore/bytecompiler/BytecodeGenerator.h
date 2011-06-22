@@ -582,15 +582,8 @@ class BytecodeGenerator {
     return newRegister();
   }
 
-  // Returns the RegisterID corresponding to ident.
-  RegisterID* addGlobalVar(const Identifier& ident, bool isConstant) {
-    RegisterID* local;
-    addGlobalVar(ident, isConstant, local);
-    return local;
-  }
-  // Returns true if a new RegisterID was added, false if a pre-existing
-  // RegisterID was re-used.
-  bool addGlobalVar(const Identifier&, bool isConstant, RegisterID*&);
+  // Returns the index of the added var.
+  int addGlobalVar(const Identifier&, bool isConstant);
 
   void addParameter(const Identifier&, int parameterIndex);
 
@@ -601,13 +594,9 @@ class BytecodeGenerator {
     if (index >= 0)
       return m_calleeRegisters[index];
 
-    if (m_parameters.size()) {
-      ASSERT(!m_globals.size());
-      return m_parameters[index + m_parameters.size() +
-                          RegisterFile::CallFrameHeaderSize];
-    }
-
-    return m_globals[-index - 1];
+    ASSERT(m_parameters.size());
+    return m_parameters[index + m_parameters.size() +
+                        RegisterFile::CallFrameHeaderSize];
   }
 
   unsigned addConstant(const Identifier&);
@@ -644,11 +633,26 @@ class BytecodeGenerator {
   SymbolTable& symbolTable() { return *m_symbolTable; }
 
   bool shouldOptimizeLocals() {
-    return (m_codeType != EvalCode) && !m_dynamicScopeDepth;
+    if (m_dynamicScopeDepth)
+      return false;
+
+    if (m_codeType != FunctionCode)
+      return false;
+
+    return true;
   }
+
   bool canOptimizeNonLocals() {
-    return (m_codeType == FunctionCode) && !m_dynamicScopeDepth &&
-           !m_codeBlock->usesEval();
+    if (m_dynamicScopeDepth)
+      return false;
+
+    if (m_codeType == EvalCode)
+      return false;
+
+    if (m_codeType == FunctionCode && m_codeBlock->usesEval())
+      return false;
+
+    return true;
   }
 
   RegisterID* emitThrowExpressionTooDeepException();
@@ -676,7 +680,6 @@ class BytecodeGenerator {
   SegmentedVector<RegisterID, 32> m_constantPoolRegisters;
   SegmentedVector<RegisterID, 32> m_calleeRegisters;
   SegmentedVector<RegisterID, 32> m_parameters;
-  SegmentedVector<RegisterID, 32> m_globals;
   SegmentedVector<Label, 32> m_labels;
   SegmentedVector<LabelScope, 8> m_labelScopes;
   RefPtr<RegisterID> m_lastVar;
@@ -689,7 +692,6 @@ class BytecodeGenerator {
   Vector<SwitchInfo> m_switchContextStack;
   Vector<ForInContext> m_forInContextStack;
 
-  int m_nextGlobalIndex;
   int m_firstConstantIndex;
   int m_nextConstantOffset;
   unsigned m_globalConstantIndex;
