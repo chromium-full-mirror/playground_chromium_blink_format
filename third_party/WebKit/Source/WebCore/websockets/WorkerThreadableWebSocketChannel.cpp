@@ -114,7 +114,7 @@ void WorkerThreadableWebSocketChannel::resume() {
 }
 
 WorkerThreadableWebSocketChannel::Peer::Peer(
-    PassRefPtr<ThreadableWebSocketChannelClientWrapper> clientWrapper,
+    RefPtr<ThreadableWebSocketChannelClientWrapper> clientWrapper,
     WorkerLoaderProxy& loaderProxy,
     ScriptExecutionContext* context,
     const String& taskMode,
@@ -286,7 +286,7 @@ void WorkerThreadableWebSocketChannel::Bridge::setWebSocketChannel(
     ScriptExecutionContext* context,
     Bridge* thisPtr,
     Peer* peer,
-    PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper) {
+    RefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper) {
   ASSERT_UNUSED(context, context->isWorkerContext());
   thisPtr->m_peer = peer;
   workerClientWrapper->setSyncMethodDone();
@@ -295,7 +295,7 @@ void WorkerThreadableWebSocketChannel::Bridge::setWebSocketChannel(
 void WorkerThreadableWebSocketChannel::Bridge::mainThreadCreateWebSocketChannel(
     ScriptExecutionContext* context,
     Bridge* thisPtr,
-    PassRefPtr<ThreadableWebSocketChannelClientWrapper> clientWrapper,
+    RefPtr<ThreadableWebSocketChannelClientWrapper> clientWrapper,
     const String& taskMode,
     const KURL& url,
     const String& protocol) {

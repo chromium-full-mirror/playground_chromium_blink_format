@@ -93,7 +93,7 @@ class WorkerThreadableWebSocketChannel
 
    public:
     static Peer* create(
-        PassRefPtr<ThreadableWebSocketChannelClientWrapper> clientWrapper,
+        RefPtr<ThreadableWebSocketChannelClientWrapper> clientWrapper,
         WorkerLoaderProxy& loaderProxy,
         ScriptExecutionContext* context,
         const String& taskMode,
@@ -120,7 +120,7 @@ class WorkerThreadableWebSocketChannel
                           ClosingHandshakeCompletionStatus);
 
    private:
-    Peer(PassRefPtr<ThreadableWebSocketChannelClientWrapper>,
+    Peer(RefPtr<ThreadableWebSocketChannelClientWrapper>,
          WorkerLoaderProxy&,
          ScriptExecutionContext*,
          const String& taskMode,
@@ -169,13 +169,13 @@ class WorkerThreadableWebSocketChannel
         ScriptExecutionContext*,
         Bridge* thisPtr,
         Peer*,
-        PassRefPtr<ThreadableWebSocketChannelClientWrapper>);
+        RefPtr<ThreadableWebSocketChannelClientWrapper>);
 
     // Executed on the main thread to create a Peer for this bridge.
     static void mainThreadCreateWebSocketChannel(
         ScriptExecutionContext*,
         Bridge* thisPtr,
-        PassRefPtr<ThreadableWebSocketChannelClientWrapper>,
+        RefPtr<ThreadableWebSocketChannelClientWrapper>,
         const String& taskMode,
         const KURL&,
         const String& protocol);

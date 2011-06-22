@@ -35,7 +35,7 @@
 namespace WebCore {
 
 FEImage::FEImage(Filter* filter,
-                 PassRefPtr<Image> image,
+                 RefPtr<Image> image,
                  const SVGPreserveAspectRatio& preserveAspectRatio)
     : FilterEffect(filter),
       m_image(image),
@@ -43,7 +43,7 @@ FEImage::FEImage(Filter* filter,
 
 PassRefPtr<FEImage> FEImage::create(
     Filter* filter,
-    PassRefPtr<Image> image,
+    RefPtr<Image> image,
     const SVGPreserveAspectRatio& preserveAspectRatio) {
   return adoptRef(new FEImage(filter, image, preserveAspectRatio));
 }

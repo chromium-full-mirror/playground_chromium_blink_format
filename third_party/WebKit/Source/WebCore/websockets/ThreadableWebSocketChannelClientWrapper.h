@@ -76,18 +76,19 @@ class ThreadableWebSocketChannelClientWrapper
   ThreadableWebSocketChannelClientWrapper(WebSocketChannelClient*);
 
   void processPendingTasks();
-  static void didConnectCallback(ScriptExecutionContext*,
-                                 ThreadableWebSocketChannelClientWrapper*);
+  static void didConnectCallback(
+      ScriptExecutionContext*,
+      RefPtr<ThreadableWebSocketChannelClientWrapper>);
   static void didReceiveMessageCallback(
       ScriptExecutionContext*,
-      ThreadableWebSocketChannelClientWrapper*,
+      RefPtr<ThreadableWebSocketChannelClientWrapper>,
       String message);
   static void didStartClosingHandshakeCallback(
       ScriptExecutionContext*,
-      ThreadableWebSocketChannelClientWrapper*);
+      RefPtr<ThreadableWebSocketChannelClientWrapper>);
   static void didCloseCallback(
       ScriptExecutionContext*,
-      ThreadableWebSocketChannelClientWrapper*,
+      RefPtr<ThreadableWebSocketChannelClientWrapper>,
       unsigned long unhandledBufferedAmount,
       WebSocketChannelClient::ClosingHandshakeCompletionStatus);
 
