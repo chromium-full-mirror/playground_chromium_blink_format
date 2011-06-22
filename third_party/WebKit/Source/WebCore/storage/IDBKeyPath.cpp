@@ -152,6 +152,13 @@ IDBKeyPathLexer::TokenType IDBKeyPathLexer::lexNumber(
   return TokenNumber;
 }
 
+bool IDBIsValidKeyPath(const String& keyPath) {
+  IDBKeyPathParseError error;
+  Vector<IDBKeyPathElement> keyPathElements;
+  IDBParseKeyPath(keyPath, keyPathElements, error);
+  return error == IDBKeyPathParseErrorNone;
+}
+
 void IDBParseKeyPath(const String& keyPath,
                      Vector<IDBKeyPathElement>& elements,
                      IDBKeyPathParseError& error) {
