@@ -60,19 +60,22 @@ class HTMLTreeBuilder {
   static PassOwnPtr<HTMLTreeBuilder> create(HTMLDocumentParser* parser,
                                             HTMLDocument* document,
                                             bool reportErrors,
-                                            bool usePreHTML5ParserQuirks) {
+                                            bool usePreHTML5ParserQuirks,
+                                            unsigned maximumDOMTreeDepth) {
     return adoptPtr(new HTMLTreeBuilder(parser, document, reportErrors,
-                                        usePreHTML5ParserQuirks));
+                                        usePreHTML5ParserQuirks,
+                                        maximumDOMTreeDepth));
   }
   static PassOwnPtr<HTMLTreeBuilder> create(
       HTMLDocumentParser* parser,
       DocumentFragment* fragment,
       Element* contextElement,
       FragmentScriptingPermission scriptingPermission,
-      bool usePreHTML5ParserQuirks) {
-    return adoptPtr(new HTMLTreeBuilder(parser, fragment, contextElement,
-                                        scriptingPermission,
-                                        usePreHTML5ParserQuirks));
+      bool usePreHTML5ParserQuirks,
+      unsigned maximumDOMTreeDepth) {
+    return adoptPtr(new HTMLTreeBuilder(
+        parser, fragment, contextElement, scriptingPermission,
+        usePreHTML5ParserQuirks, maximumDOMTreeDepth));
   }
   ~HTMLTreeBuilder();
 
@@ -127,15 +130,17 @@ class HTMLTreeBuilder {
     AfterAfterFramesetMode,
   };
 
-  HTMLTreeBuilder(HTMLDocumentParser* parser,
+  HTMLTreeBuilder(HTMLDocumentParser*,
                   HTMLDocument*,
                   bool reportErrors,
-                  bool usePreHTML5ParserQuirks);
-  HTMLTreeBuilder(HTMLDocumentParser* parser,
+                  bool usePreHTML5ParserQuirks,
+                  unsigned maximumDOMTreeDepth);
+  HTMLTreeBuilder(HTMLDocumentParser*,
                   DocumentFragment*,
                   Element* contextElement,
                   FragmentScriptingPermission,
-                  bool usePreHTML5ParserQuirks);
+                  bool usePreHTML5ParserQuirks,
+                  unsigned maximumDOMTreeDepth);
 
   void processToken(AtomicHTMLToken&);
 

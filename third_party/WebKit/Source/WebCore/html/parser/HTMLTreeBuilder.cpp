@@ -249,10 +249,11 @@ class HTMLTreeBuilder::ExternalCharacterTokenBuffer {
 HTMLTreeBuilder::HTMLTreeBuilder(HTMLDocumentParser* parser,
                                  HTMLDocument* document,
                                  bool reportErrors,
-                                 bool usePreHTML5ParserQuirks)
+                                 bool usePreHTML5ParserQuirks,
+                                 unsigned maximumDOMTreeDepth)
     : m_framesetOk(true),
       m_document(document),
-      m_tree(document),
+      m_tree(document, maximumDOMTreeDepth),
       m_reportErrors(reportErrors),
       m_isPaused(false),
       m_insertionMode(InitialMode),
@@ -270,11 +271,12 @@ HTMLTreeBuilder::HTMLTreeBuilder(
     DocumentFragment* fragment,
     Element* contextElement,
     FragmentScriptingPermission scriptingPermission,
-    bool usePreHTML5ParserQuirks)
+    bool usePreHTML5ParserQuirks,
+    unsigned maximumDOMTreeDepth)
     : m_framesetOk(true),
       m_fragmentContext(fragment, contextElement, scriptingPermission),
       m_document(fragment->document()),
-      m_tree(fragment, scriptingPermission),
+      m_tree(fragment, scriptingPermission, maximumDOMTreeDepth),
       m_reportErrors(false)  // FIXME: Why not report errors in fragments?
       ,
       m_isPaused(false),

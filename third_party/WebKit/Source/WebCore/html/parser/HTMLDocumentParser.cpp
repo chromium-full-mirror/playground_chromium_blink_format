@@ -85,7 +85,8 @@ HTMLDocumentParser::HTMLDocumentParser(HTMLDocument* document,
       m_treeBuilder(HTMLTreeBuilder::create(this,
                                             document,
                                             reportErrors,
-                                            usePreHTML5ParserQuirks(document))),
+                                            usePreHTML5ParserQuirks(document),
+                                            maximumDOMTreeDepth(document))),
       m_parserScheduler(HTMLParserScheduler::create(this)),
       m_xssAuditor(this),
       m_endWasDelayed(false),
@@ -100,12 +101,13 @@ HTMLDocumentParser::HTMLDocumentParser(
     : ScriptableDocumentParser(fragment->document()),
       m_tokenizer(
           HTMLTokenizer::create(usePreHTML5ParserQuirks(fragment->document()))),
-      m_treeBuilder(HTMLTreeBuilder::create(
-          this,
-          fragment,
-          contextElement,
-          scriptingPermission,
-          usePreHTML5ParserQuirks(fragment->document()))),
+      m_treeBuilder(
+          HTMLTreeBuilder::create(this,
+                                  fragment,
+                                  contextElement,
+                                  scriptingPermission,
+                                  usePreHTML5ParserQuirks(fragment->document()),
+                                  maximumDOMTreeDepth(fragment->document()))),
       m_xssAuditor(this),
       m_endWasDelayed(false),
       m_pumpSessionNestingLevel(0) {
@@ -566,6 +568,13 @@ bool HTMLDocumentParser::usePreHTML5ParserQuirks(Document* document) {
   ASSERT(document);
   return document->settings() &&
          document->settings()->usePreHTML5ParserQuirks();
+}
+
+unsigned HTMLDocumentParser::maximumDOMTreeDepth(Document* document) {
+  ASSERT(document);
+  return document->settings()
+             ? document->settings()->maximumHTMLParserDOMTreeDepth()
+             : Settings::defaultMaximumHTMLParserDOMTreeDepth;
 }
 
 void HTMLDocumentParser::suspendScheduledTasks() {
