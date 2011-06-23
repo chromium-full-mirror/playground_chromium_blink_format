@@ -31,6 +31,7 @@ namespace WebCore {
 class FileList;
 class HTMLDataListElement;
 class HTMLOptionElement;
+class Icon;
 class InputType;
 class KURL;
 
@@ -176,7 +177,6 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   String valueWithDefault() const;
 
   void setValueFromRenderer(const String&);
-  void setFileListFromRenderer(const Vector<String>&);
 
   bool canHaveSelection() const;
 
@@ -217,6 +217,8 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   void setAutofilled(bool = true);
 
   FileList* files();
+  void receiveDroppedFiles(const Vector<String>&);
+  Icon* icon() const;
 
   void addSearchResult();
   void onSearch();
@@ -241,6 +243,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 
   bool lastChangeWasUserEdit() const;
   void cacheSelection(int start, int end);
+  void notifyFormStateChanged();
 
   static const int maximumLength;
 
@@ -342,7 +345,6 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 #if ENABLE(DATALIST)
   HTMLDataListElement* dataList() const;
 #endif
-  void notifyFormStateChanged();
   void parseMaxLengthAttribute(Attribute*);
   void updateValueIfNeeded();
 #if ENABLE(WCSS)
