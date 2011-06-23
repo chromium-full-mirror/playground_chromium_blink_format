@@ -105,6 +105,7 @@ class CompositeEditCommand : public EditCommand {
                          unsigned offset,
                          unsigned count,
                          const String& replacementText);
+  Position replaceSelectedTextInNode(const String&);
   void replaceTextInNodePreservingMarkers(PassRefPtr<Text>,
                                           unsigned offset,
                                           unsigned count,

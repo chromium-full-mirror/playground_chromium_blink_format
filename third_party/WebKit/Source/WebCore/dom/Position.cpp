@@ -104,6 +104,14 @@ Position::Position(PassRefPtr<Node> anchorNode,
   ASSERT(anchorType == PositionIsOffsetInAnchor);
 }
 
+Position::Position(PassRefPtr<Text> textNode, unsigned offset)
+    : m_anchorNode(textNode),
+      m_offset(static_cast<int>(offset)),
+      m_anchorType(PositionIsOffsetInAnchor),
+      m_isLegacyEditingPosition(false) {
+  ASSERT(m_anchorNode);
+}
+
 void Position::moveToPosition(PassRefPtr<Node> node, int offset) {
   ASSERT(!editingIgnoresContent(node.get()));
   ASSERT(anchorType() == PositionIsOffsetInAnchor || m_isLegacyEditingPosition);
