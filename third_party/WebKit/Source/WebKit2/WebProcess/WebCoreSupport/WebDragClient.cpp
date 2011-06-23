@@ -52,7 +52,7 @@ DragSourceAction WebDragClient::dragSourceActionMaskForPoint(
   return DragSourceActionAny;
 }
 
-#if !PLATFORM(MAC) && !PLATFORM(WIN)
+#if !PLATFORM(MAC) && !PLATFORM(WIN) && !PLATFORM(QT)
 void WebDragClient::startDrag(DragImageRef,
                               const IntPoint&,
                               const IntPoint&,

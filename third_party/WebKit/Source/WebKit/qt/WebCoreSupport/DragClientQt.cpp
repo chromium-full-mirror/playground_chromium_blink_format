@@ -27,7 +27,9 @@
 #include "DragClientQt.h"
 
 #include "ClipboardQt.h"
+#include "DragController.h"
 #include "Frame.h"
+#include "Page.h"
 #include "PlatformMouseEvent.h"
 #include "qwebpage.h"
 
@@ -108,6 +110,7 @@ void DragClientQt::startDrag(DragImageRef dragImage,
     frame->eventHandler()->dragSourceEndedAt(
         me, dropActionToDragOperation(actualDropAction));
   }
+  frame->page()->dragController()->dragEnded();
 #endif
 }
 
