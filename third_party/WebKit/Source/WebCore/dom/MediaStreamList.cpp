@@ -25,38 +25,35 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef StreamList_h
-#define StreamList_h
+#include "config.h"
+#include "MediaStreamList.h"
 
 #if ENABLE(MEDIA_STREAM)
 
-#include <wtf/Forward.h>
-#include <wtf/PassRefPtr.h>
-#include <wtf/RefCounted.h>
-#include <wtf/RefPtr.h>
+#include "MediaStreamContainer.h"
 
 namespace WebCore {
 
-class Stream;
-class StreamContainer;
+PassRefPtr<MediaStreamList> MediaStreamList::create(
+    PassRefPtr<MediaStreamContainer> streams) {
+  return adoptRef(new MediaStreamList(streams));
+}
 
-class StreamList : public RefCounted<StreamList> {
- public:
-  static PassRefPtr<StreamList> create(PassRefPtr<StreamContainer> streams);
-  virtual ~StreamList();
+MediaStreamList::MediaStreamList(PassRefPtr<MediaStreamContainer> streams)
+    : m_streams(streams) {}
 
-  // DOM methods & attributes for StreamList
-  virtual unsigned length() const;
-  virtual PassRefPtr<Stream> item(unsigned index) const;
+MediaStreamList::~MediaStreamList() {}
 
- private:
-  StreamList(PassRefPtr<StreamContainer> streams);
+unsigned MediaStreamList::length() const {
+  return m_streams->length();
+}
 
-  RefPtr<StreamContainer> m_streams;
-};
+PassRefPtr<MediaStream> MediaStreamList::item(unsigned index) const {
+  if (index < m_streams->length())
+    return m_streams->item(index);
+  return PassRefPtr<MediaStream>();
+}
 
 }  // namespace WebCore
 
 #endif  // ENABLE(MEDIA_STREAM)
-
-#endif  // StreamList_h

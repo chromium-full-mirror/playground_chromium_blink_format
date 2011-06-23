@@ -45,26 +45,26 @@ class StreamEvent : public Event {
   static PassRefPtr<StreamEvent> create(const AtomicString& type,
                                         bool canBubble,
                                         bool cancelable,
-                                        PassRefPtr<Stream>);
+                                        PassRefPtr<MediaStream>);
 
   void initStreamEvent(const AtomicString& type,
                        bool canBubble,
                        bool cancelable,
-                       PassRefPtr<Stream>);
+                       PassRefPtr<MediaStream>);
 
   // From EventTarget.
-  virtual bool isStreamEvent() const { return true; }
+  virtual bool isMediaStreamEvent() const { return true; }
 
-  PassRefPtr<Stream> stream() const;
+  PassRefPtr<MediaStream> stream() const;
 
  private:
   StreamEvent();
   StreamEvent(const AtomicString& type,
               bool canBubble,
               bool cancelable,
-              PassRefPtr<Stream>);
+              PassRefPtr<MediaStream>);
 
-  RefPtr<Stream> m_stream;
+  RefPtr<MediaStream> m_stream;
 };
 
 }  // namespace WebCore

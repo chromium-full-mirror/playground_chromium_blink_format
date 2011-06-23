@@ -27,9 +27,9 @@ module core {
         LegacyDefaultOptionalArguments,
         Conditional=MEDIA_STREAM,
         EventTarget
-    ] Stream {
+    ] MediaStream {
         readonly attribute DOMString label;
-        // FIXME: implement the record method when StreamRecorder is available.
+        // FIXME: implement the record method when MediaStreamRecorder is available.
 
         const unsigned short LIVE = 1;
         const unsigned short ENDED = 2;

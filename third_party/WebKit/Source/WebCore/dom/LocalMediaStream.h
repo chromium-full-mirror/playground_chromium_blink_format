@@ -25,12 +25,12 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef GeneratedStream_h
-#define GeneratedStream_h
+#ifndef LocalMediaStream_h
+#define LocalMediaStream_h
 
 #if ENABLE(MEDIA_STREAM)
 
-#include "Stream.h"
+#include "MediaStream.h"
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -38,14 +38,14 @@ namespace WebCore {
 class ExclusiveTrackList;
 class MultipleTrackList;
 
-class GeneratedStream : public Stream {
+class LocalMediaStream : public MediaStream {
  public:
-  static PassRefPtr<GeneratedStream> create(
+  static PassRefPtr<LocalMediaStream> create(
       MediaStreamFrameController*,
       const String& label,
       PassRefPtr<MultipleTrackList> audioTracks,
       PassRefPtr<ExclusiveTrackList> videoTracks);
-  virtual ~GeneratedStream();
+  virtual ~LocalMediaStream();
 
   void stop();
 
@@ -57,13 +57,13 @@ class GeneratedStream : public Stream {
   virtual void streamEnded();
 
   // EventTarget.
-  virtual GeneratedStream* toGeneratedStream();
+  virtual LocalMediaStream* toLocalMediaStream();
 
  private:
-  GeneratedStream(MediaStreamFrameController*,
-                  const String& label,
-                  PassRefPtr<MultipleTrackList> audioTracks,
-                  PassRefPtr<ExclusiveTrackList> videoTracks);
+  LocalMediaStream(MediaStreamFrameController*,
+                   const String& label,
+                   PassRefPtr<MultipleTrackList> audioTracks,
+                   PassRefPtr<ExclusiveTrackList> videoTracks);
   class DispatchUpdateTask;
   friend class DispatchUpdateTask;
 
@@ -77,4 +77,4 @@ class GeneratedStream : public Stream {
 
 #endif  // ENABLE(MEDIA_STREAM)
 
-#endif  // GeneratedStream_h
+#endif  // LocalMediaStream_h

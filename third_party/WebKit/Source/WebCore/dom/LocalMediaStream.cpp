@@ -26,7 +26,7 @@
  */
 
 #include "config.h"
-#include "GeneratedStream.h"
+#include "LocalMediaStream.h"
 
 #if ENABLE(MEDIA_STREAM)
 
@@ -39,13 +39,13 @@
 
 namespace WebCore {
 
-class GeneratedStream::DispatchUpdateTask
+class LocalMediaStream::DispatchUpdateTask
     : public ScriptExecutionContext::Task {
  public:
-  typedef void (GeneratedStream::*Callback)();
+  typedef void (LocalMediaStream::*Callback)();
 
   static PassOwnPtr<DispatchUpdateTask> create(
-      PassRefPtr<GeneratedStream> object,
+      PassRefPtr<LocalMediaStream> object,
       Callback callback) {
     return adoptPtr(new DispatchUpdateTask(object, callback));
   }
@@ -55,27 +55,27 @@ class GeneratedStream::DispatchUpdateTask
   }
 
  public:
-  DispatchUpdateTask(PassRefPtr<GeneratedStream> object, Callback callback)
+  DispatchUpdateTask(PassRefPtr<LocalMediaStream> object, Callback callback)
       : m_object(object), m_callback(callback) {}
 
-  RefPtr<GeneratedStream> m_object;
+  RefPtr<LocalMediaStream> m_object;
   Callback m_callback;
 };
 
-PassRefPtr<GeneratedStream> GeneratedStream::create(
+PassRefPtr<LocalMediaStream> LocalMediaStream::create(
     MediaStreamFrameController* frameController,
     const String& label,
     PassRefPtr<MultipleTrackList> audioTracks,
     PassRefPtr<ExclusiveTrackList> videoTracks) {
   return adoptRef(
-      new GeneratedStream(frameController, label, audioTracks, videoTracks));
+      new LocalMediaStream(frameController, label, audioTracks, videoTracks));
 }
 
-GeneratedStream::GeneratedStream(MediaStreamFrameController* frameController,
-                                 const String& label,
-                                 PassRefPtr<MultipleTrackList> audioTracks,
-                                 PassRefPtr<ExclusiveTrackList> videoTracks)
-    : Stream(frameController, label, true),
+LocalMediaStream::LocalMediaStream(MediaStreamFrameController* frameController,
+                                   const String& label,
+                                   PassRefPtr<MultipleTrackList> audioTracks,
+                                   PassRefPtr<ExclusiveTrackList> videoTracks)
+    : MediaStream(frameController, label, true),
       m_audioTracks(audioTracks),
       m_videoTracks(videoTracks) {
   ASSERT(m_audioTracks);
@@ -84,36 +84,36 @@ GeneratedStream::GeneratedStream(MediaStreamFrameController* frameController,
   m_videoTracks->associateStream(label);
 }
 
-GeneratedStream::~GeneratedStream() {}
+LocalMediaStream::~LocalMediaStream() {}
 
-GeneratedStream* GeneratedStream::toGeneratedStream() {
+LocalMediaStream* LocalMediaStream::toLocalMediaStream() {
   return this;
 }
 
-void GeneratedStream::detachEmbedder() {
+void LocalMediaStream::detachEmbedder() {
   // Assuming we should stop any live streams when losing access to the
   // embedder.
   stop();
 
-  Stream::detachEmbedder();
+  MediaStream::detachEmbedder();
 }
 
-void GeneratedStream::streamEnded() {
+void LocalMediaStream::streamEnded() {
   m_audioTracks->clear();
   m_videoTracks->clear();
 
-  Stream::streamEnded();
+  MediaStream::streamEnded();
 }
 
-PassRefPtr<MultipleTrackList> GeneratedStream::audioTracks() const {
+PassRefPtr<MultipleTrackList> LocalMediaStream::audioTracks() const {
   return m_audioTracks;
 }
 
-PassRefPtr<ExclusiveTrackList> GeneratedStream::videoTracks() const {
+PassRefPtr<ExclusiveTrackList> LocalMediaStream::videoTracks() const {
   return m_videoTracks;
 }
 
-void GeneratedStream::stop() {
+void LocalMediaStream::stop() {
   if (!mediaStreamFrameController() || m_readyState == ENDED)
     return;
 
@@ -130,10 +130,10 @@ void GeneratedStream::stop() {
 
   ASSERT(scriptExecutionContext()->isContextThread());
   scriptExecutionContext()->postTask(
-      DispatchUpdateTask::create(this, &GeneratedStream::onStop));
+      DispatchUpdateTask::create(this, &LocalMediaStream::onStop));
 }
 
-void GeneratedStream::onStop() {
+void LocalMediaStream::onStop() {
   dispatchEvent(Event::create(eventNames().endedEvent, false, false));
 }
 

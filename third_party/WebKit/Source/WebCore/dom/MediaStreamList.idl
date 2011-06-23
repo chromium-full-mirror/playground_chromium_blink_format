@@ -28,8 +28,8 @@ module core {
         LegacyDefaultOptionalArguments,
         Conditional=MEDIA_STREAM,
         HasIndexGetter
-    ] StreamList {
-        Stream item(in [IsIndex] unsigned long index);
+    ] MediaStreamList {
+        MediaStream item(in [IsIndex] unsigned long index);
 
         readonly attribute unsigned long length;
     };
