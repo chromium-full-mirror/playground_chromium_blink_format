@@ -149,7 +149,7 @@ QWKPagePrivate::QWKPagePrivate(QWKPage* qq,
 {
   memset(actions, 0, sizeof(actions));
   page = context->d->context->createWebPage(this, toImpl(pageGroupRef));
-  history = QWKHistoryPrivate::createHistory(page->backForwardList());
+  history = QWKHistoryPrivate::createHistory(q, page->backForwardList());
 }
 
 QWKPagePrivate::~QWKPagePrivate() {
