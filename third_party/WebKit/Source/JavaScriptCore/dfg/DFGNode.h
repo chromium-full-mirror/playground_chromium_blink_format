@@ -98,10 +98,7 @@ typedef uint32_t ExceptionInfo;
 // populate NodeId, NodeType below.
 #define FOR_EACH_DFG_OP(macro)                                                                                                      \
   /* Nodes for constants. */                                                                                                        \
-  macro(JSConstant, NodeResultJS | NodeIsConstant)                                                                                  \
-      macro(Int32Constant, NodeResultJS | NodeIsConstant)                                                                           \
-          macro(DoubleConstant, NodeResultJS | NodeIsConstant)                                                                      \
-              macro(ConvertThis, NodeResultJS)                                                                                      \
+  macro(JSConstant, NodeResultJS) macro(ConvertThis, NodeResultJS)                                                                  \
                                                                                                                                     \
       /* Nodes for local variable access. */                                                                                        \
       macro(GetLocal, NodeResultJS) macro(SetLocal, 0) macro(Phi, 0)                                                                \
@@ -113,11 +110,10 @@ typedef uint32_t ExceptionInfo;
                   BitURShift, NodeResultInt32) /* Bitwise operators call                                                            \
                                                   ToInt32 on their operands.                                                        \
                                                   */                                                                                \
-      macro(NumberToInt32, NodeResultInt32) macro(                                                                                  \
-          ValueToInt32,                                                                                                             \
-          NodeResultInt32 | NodeMustGenerate) /* Used to box the result of                                                          \
-                                                 URShift nodes (result has                                                          \
-                                                 range 0..2^32-1). */                                                               \
+      macro(ValueToInt32,                                                                                                           \
+            NodeResultInt32 | NodeMustGenerate) /* Used to box the result of                                                        \
+                                                   URShift nodes (result has                                                        \
+                                                   range 0..2^32-1). */                                                             \
       macro(UInt32ToNumber, NodeResultDouble)                                                                                       \
                                                                                                                                     \
       /* Nodes for arithmetic operations. */                                                                                        \
@@ -127,8 +123,7 @@ typedef uint32_t ExceptionInfo;
                   ArithMod, NodeResultDouble) /* Arithmetic operators call                                                          \
                                                  ToNumber on their operands.                                                        \
                                                  */                                                                                 \
-      macro(Int32ToNumber, NodeResultDouble)                                                                                        \
-          macro(ValueToNumber, NodeResultDouble | NodeMustGenerate)                                                                 \
+      macro(ValueToNumber, NodeResultDouble | NodeMustGenerate)                                                                     \
                                                                                                                                     \
       /* Add of values may either be arithmetic, or result in string                                                                \
          concatenation. */                                                                                                          \
@@ -242,13 +237,12 @@ struct Node {
         child3(child3),
         m_virtualRegister(InvalidVirtualRegister),
         m_refCount(0),
-        m_opInfo(imm1.m_value) {
-    m_constantValue.opInfo2 = imm2.m_value;
-  }
+        m_opInfo(imm1.m_value),
+        m_opInfo2(imm2.m_value) {}
 
   bool mustGenerate() { return op & NodeMustGenerate; }
 
-  bool isConstant() { return op & NodeIsConstant; }
+  bool isConstant() { return op == JSConstant; }
 
   unsigned constantNumber() {
     ASSERT(isConstant());
@@ -293,26 +287,6 @@ struct Node {
     return !hasJSResult();
   }
 
-  int32_t int32Constant() {
-    ASSERT(op == Int32Constant);
-    return m_constantValue.asInt32;
-  }
-
-  void setInt32Constant(int32_t value) {
-    ASSERT(op == Int32Constant);
-    m_constantValue.asInt32 = value;
-  }
-
-  double numericConstant() {
-    ASSERT(op == DoubleConstant);
-    return m_constantValue.asDouble;
-  }
-
-  void setDoubleConstant(double value) {
-    ASSERT(op == DoubleConstant);
-    m_constantValue.asDouble = value;
-  }
-
   bool isJump() { return op & NodeIsJump; }
 
   bool isBranch() { return op & NodeIsBranch; }
@@ -326,7 +300,7 @@ struct Node {
 
   unsigned notTakenBytecodeOffset() {
     ASSERT(isBranch());
-    return m_constantValue.opInfo2;
+    return m_opInfo2;
   }
 
   VirtualRegister virtualRegister() {
@@ -366,14 +340,8 @@ struct Node {
   // The number of uses of the result of this operation (+1 for 'must generate'
   // nodes, which have side-effects).
   unsigned m_refCount;
-  // An immediate value, accesses type-checked via accessors above.
-  unsigned m_opInfo;
-  // The value of an int32/double constant.
-  union {
-    int32_t asInt32;
-    double asDouble;
-    unsigned opInfo2;
-  } m_constantValue;
+  // Immediate values, accesses type-checked via accessors above.
+  unsigned m_opInfo, m_opInfo2;
 };
 }
 }  // namespace JSC::DFG
