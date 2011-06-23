@@ -63,7 +63,7 @@ class DataTransferItem : public RefCounted<DataTransferItem> {
   virtual PassRefPtr<Blob> getAsFile() = 0;
 
  protected:
-  DataTransferItem(RefPtr<Clipboard> owner,
+  DataTransferItem(PassRefPtr<Clipboard> owner,
                    const String& kind,
                    const String& type);
   Clipboard* owner();

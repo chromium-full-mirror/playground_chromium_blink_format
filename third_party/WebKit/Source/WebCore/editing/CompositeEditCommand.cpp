@@ -513,9 +513,11 @@ void CompositeEditCommand::rebalanceWhitespaceAt(const Position& position) {
 }
 
 void CompositeEditCommand::rebalanceWhitespaceOnTextSubstring(
-    RefPtr<Text> textNode,
+    PassRefPtr<Text> prpTextNode,
     int startOffset,
     int endOffset) {
+  RefPtr<Text> textNode = prpTextNode;
+
   String text = textNode->data();
   ASSERT(!text.isEmpty());
 
@@ -548,7 +550,7 @@ void CompositeEditCommand::rebalanceWhitespaceOnTextSubstring(
           (unsigned)downstream == text.length());
 
   if (string != rebalancedString)
-    replaceTextInNodePreservingMarkers(textNode, upstream, length,
+    replaceTextInNodePreservingMarkers(textNode.release(), upstream, length,
                                        rebalancedString);
 }
 
