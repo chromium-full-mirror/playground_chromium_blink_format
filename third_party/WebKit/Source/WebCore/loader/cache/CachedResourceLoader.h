@@ -110,6 +110,7 @@ class CachedResourceLoader {
   void decrementRequestCount(const CachedResource*);
   int requestCount();
 
+  bool isPreloaded(const String& urlString) const;
   void clearPreloads();
   void clearPendingPreloads();
   void preload(CachedResource::Type,
