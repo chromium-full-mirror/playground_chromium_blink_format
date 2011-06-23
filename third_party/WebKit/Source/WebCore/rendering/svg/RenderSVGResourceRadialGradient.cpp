@@ -37,10 +37,10 @@ RenderSVGResourceRadialGradient::RenderSVGResourceRadialGradient(
 
 RenderSVGResourceRadialGradient::~RenderSVGResourceRadialGradient() {}
 
-void RenderSVGResourceRadialGradient::collectGradientAttributes(
+bool RenderSVGResourceRadialGradient::collectGradientAttributes(
     SVGGradientElement* gradientElement) {
   m_attributes = RadialGradientAttributes();
-  static_cast<SVGRadialGradientElement*>(gradientElement)
+  return static_cast<SVGRadialGradientElement*>(gradientElement)
       ->collectGradientAttributes(m_attributes);
 }
 

@@ -34,7 +34,7 @@ class SVGLinearGradientElement : public SVGGradientElement {
   static PassRefPtr<SVGLinearGradientElement> create(const QualifiedName&,
                                                      Document*);
 
-  void collectGradientAttributes(LinearGradientAttributes&);
+  bool collectGradientAttributes(LinearGradientAttributes&);
   void calculateStartEndPoints(const LinearGradientAttributes&,
                                FloatPoint& startPoint,
                                FloatPoint& endPoint);

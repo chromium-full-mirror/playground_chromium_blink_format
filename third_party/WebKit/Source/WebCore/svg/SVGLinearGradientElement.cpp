@@ -184,7 +184,7 @@ RenderObject* SVGLinearGradientElement::createRenderer(RenderArena* arena,
   return new (arena) RenderSVGResourceLinearGradient(this);
 }
 
-void SVGLinearGradientElement::collectGradientAttributes(
+bool SVGLinearGradientElement::collectGradientAttributes(
     LinearGradientAttributes& attributes) {
   HashSet<SVGGradientElement*> processedGradients;
 
@@ -192,6 +192,9 @@ void SVGLinearGradientElement::collectGradientAttributes(
   SVGGradientElement* current = this;
 
   while (current) {
+    if (!current->renderer())
+      return false;
+
     if (!attributes.hasSpreadMethod() &&
         current->hasAttribute(SVGNames::spreadMethodAttr))
       attributes.setSpreadMethod(current->spreadMethod());
@@ -251,6 +254,8 @@ void SVGLinearGradientElement::collectGradientAttributes(
     } else
       current = 0;
   }
+
+  return true;
 }
 
 void SVGLinearGradientElement::calculateStartEndPoints(

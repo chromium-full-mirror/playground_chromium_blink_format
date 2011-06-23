@@ -202,7 +202,7 @@ RenderObject* SVGRadialGradientElement::createRenderer(RenderArena* arena,
   return new (arena) RenderSVGResourceRadialGradient(this);
 }
 
-void SVGRadialGradientElement::collectGradientAttributes(
+bool SVGRadialGradientElement::collectGradientAttributes(
     RadialGradientAttributes& attributes) {
   HashSet<SVGGradientElement*> processedGradients;
 
@@ -210,6 +210,9 @@ void SVGRadialGradientElement::collectGradientAttributes(
   SVGGradientElement* current = this;
 
   while (current) {
+    if (!current->renderer())
+      return false;
+
     if (!attributes.hasSpreadMethod() &&
         current->hasAttribute(SVGNames::spreadMethodAttr))
       attributes.setSpreadMethod(current->spreadMethod());
@@ -279,6 +282,8 @@ void SVGRadialGradientElement::collectGradientAttributes(
 
   if (!attributes.hasFy())
     attributes.setFy(attributes.cy());
+
+  return true;
 }
 
 void SVGRadialGradientElement::calculateFocalCenterPointsAndRadius(

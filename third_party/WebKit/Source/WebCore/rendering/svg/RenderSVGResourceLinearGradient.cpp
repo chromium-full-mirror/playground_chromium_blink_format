@@ -37,10 +37,10 @@ RenderSVGResourceLinearGradient::RenderSVGResourceLinearGradient(
 
 RenderSVGResourceLinearGradient::~RenderSVGResourceLinearGradient() {}
 
-void RenderSVGResourceLinearGradient::collectGradientAttributes(
+bool RenderSVGResourceLinearGradient::collectGradientAttributes(
     SVGGradientElement* gradientElement) {
   m_attributes = LinearGradientAttributes();
-  static_cast<SVGLinearGradientElement*>(gradientElement)
+  return static_cast<SVGLinearGradientElement*>(gradientElement)
       ->collectGradientAttributes(m_attributes);
 }
 

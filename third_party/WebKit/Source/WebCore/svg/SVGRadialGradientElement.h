@@ -34,7 +34,7 @@ class SVGRadialGradientElement : public SVGGradientElement {
   static PassRefPtr<SVGRadialGradientElement> create(const QualifiedName&,
                                                      Document*);
 
-  void collectGradientAttributes(RadialGradientAttributes&);
+  bool collectGradientAttributes(RadialGradientAttributes&);
   void calculateFocalCenterPointsAndRadius(const RadialGradientAttributes&,
                                            FloatPoint& focalPoint,
                                            FloatPoint& centerPoint,
