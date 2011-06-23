@@ -235,7 +235,9 @@ TextBreakIterator* wordBreakIterator(const UChar* string, int length) {
 static bool createdLineBreakIterator = false;
 static TextBreakIterator* staticLineBreakIterator;
 
-TextBreakIterator* acquireLineBreakIterator(const UChar* string, int length) {
+TextBreakIterator* acquireLineBreakIterator(const UChar* string,
+                                            int length,
+                                            const AtomicString&) {
   TextBreakIterator* lineBreakIterator = 0;
   if (!createdLineBreakIterator || staticLineBreakIterator) {
     setUpIterator(createdLineBreakIterator, staticLineBreakIterator, UBRK_LINE,

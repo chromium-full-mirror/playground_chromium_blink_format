@@ -2578,7 +2578,8 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
 
         if (lineBreakIteratorInfo.first != t) {
           lineBreakIteratorInfo.first = t;
-          lineBreakIteratorInfo.second.reset(t->characters(), t->textLength());
+          lineBreakIteratorInfo.second.reset(t->characters(), t->textLength(),
+                                             style->locale());
         }
 
         bool betweenWords =
