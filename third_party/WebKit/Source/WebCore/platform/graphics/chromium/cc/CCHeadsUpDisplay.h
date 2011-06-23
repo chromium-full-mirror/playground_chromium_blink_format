@@ -66,7 +66,7 @@ class CCHeadsUpDisplay {
   bool enabled() const { return m_showPlatformLayerTree || m_showFPSCounter; }
   void draw();
 
-  typedef ProgramBinding<VertexShaderPosTex, FragmentShaderBGRATexAlpha>
+  typedef ProgramBinding<VertexShaderPosTex, FragmentShaderRGBATexSwizzleAlpha>
       Program;
 
  private:

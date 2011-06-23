@@ -74,6 +74,7 @@ class LayerTextureUpdaterBitmap : public LayerTextureUpdaterCanvas {
   virtual Orientation orientation() {
     return LayerTextureUpdater::BottomUpOrientation;
   }
+  virtual SampledTexelFormat sampledTexelFormat(GC3Denum textureFormat);
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
                                int borderTexels);
@@ -97,6 +98,7 @@ class LayerTextureUpdaterSkPicture : public LayerTextureUpdaterCanvas {
   virtual Orientation orientation() {
     return LayerTextureUpdater::TopDownOrientation;
   }
+  virtual SampledTexelFormat sampledTexelFormat(GC3Denum textureFormat);
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
                                int borderTexels);

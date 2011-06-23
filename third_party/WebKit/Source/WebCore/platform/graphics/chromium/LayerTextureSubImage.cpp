@@ -52,17 +52,21 @@ void LayerTextureSubImage::upload(const uint8_t* image,
                                   const IntRect& imageRect,
                                   const IntRect& sourceRect,
                                   const IntRect& destRect,
+                                  GC3Denum format,
                                   GraphicsContext3D* context) {
   if (m_useMapTexSubImage)
-    uploadWithMapTexSubImage(image, imageRect, sourceRect, destRect, context);
+    uploadWithMapTexSubImage(image, imageRect, sourceRect, destRect, format,
+                             context);
   else
-    uploadWithTexSubImage(image, imageRect, sourceRect, destRect, context);
+    uploadWithTexSubImage(image, imageRect, sourceRect, destRect, format,
+                          context);
 }
 
 void LayerTextureSubImage::uploadWithTexSubImage(const uint8_t* image,
                                                  const IntRect& imageRect,
                                                  const IntRect& sourceRect,
                                                  const IntRect& destRect,
+                                                 GC3Denum format,
                                                  GraphicsContext3D* context) {
   TRACE_EVENT("LayerTextureSubImage::uploadWithTexSubImage", this, 0);
   if (!m_subImage)
@@ -88,8 +92,7 @@ void LayerTextureSubImage::uploadWithTexSubImage(const uint8_t* image,
   }
   context->texSubImage2D(GraphicsContext3D::TEXTURE_2D, 0, destRect.x(),
                          destRect.y(), destRect.width(), destRect.height(),
-                         GraphicsContext3D::RGBA,
-                         GraphicsContext3D::UNSIGNED_BYTE, pixelSource);
+                         format, GraphicsContext3D::UNSIGNED_BYTE, pixelSource);
 }
 
 void LayerTextureSubImage::uploadWithMapTexSubImage(
@@ -97,6 +100,7 @@ void LayerTextureSubImage::uploadWithMapTexSubImage(
     const IntRect& imageRect,
     const IntRect& sourceRect,
     const IntRect& destRect,
+    GC3Denum format,
     GraphicsContext3D* context) {
   TRACE_EVENT("LayerTextureSubImage::uploadWithMapTexSubImage", this, 0);
   // Offset from image-rect to source-rect.
@@ -109,11 +113,12 @@ void LayerTextureSubImage::uploadWithMapTexSubImage(
   uint8_t* pixelDest =
       static_cast<uint8_t*>(extensions->mapTexSubImage2DCHROMIUM(
           GraphicsContext3D::TEXTURE_2D, 0, destRect.x(), destRect.y(),
-          destRect.width(), destRect.height(), GraphicsContext3D::RGBA,
+          destRect.width(), destRect.height(), format,
           GraphicsContext3D::UNSIGNED_BYTE, Extensions3DChromium::WRITE_ONLY));
 
   if (!pixelDest) {
-    uploadWithTexSubImage(image, imageRect, sourceRect, destRect, context);
+    uploadWithTexSubImage(image, imageRect, sourceRect, destRect, format,
+                          context);
     return;
   }
 

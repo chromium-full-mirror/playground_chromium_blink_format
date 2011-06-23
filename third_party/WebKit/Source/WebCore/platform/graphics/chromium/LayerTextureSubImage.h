@@ -28,6 +28,7 @@
 
 #if USE(ACCELERATED_COMPOSITING)
 
+#include "GraphicsTypes3D.h"
 #include "IntRect.h"
 #include "IntSize.h"
 #include <wtf/OwnArrayPtr.h>
@@ -46,6 +47,7 @@ class LayerTextureSubImage {
               const IntRect& imageRect,
               const IntRect& sourceRect,
               const IntRect& destRect,
+              GC3Denum format,
               GraphicsContext3D*);
 
  private:
@@ -53,11 +55,13 @@ class LayerTextureSubImage {
                              const IntRect& imageRect,
                              const IntRect& sourceRect,
                              const IntRect& destRect,
+                             GC3Denum format,
                              GraphicsContext3D*);
   void uploadWithMapTexSubImage(const uint8_t* image,
                                 const IntRect& imageRect,
                                 const IntRect& sourceRect,
                                 const IntRect& destRect,
+                                GC3Denum format,
                                 GraphicsContext3D*);
 
   bool m_useMapTexSubImage;

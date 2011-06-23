@@ -40,6 +40,7 @@
 #include "LayerTexture.h"
 #include "LayerTextureSubImage.h"
 #include "LayerTextureUpdater.h"
+#include "PlatformColor.h"
 
 namespace WebCore {
 
@@ -55,6 +56,12 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
 
   virtual Orientation orientation() {
     return LayerTextureUpdater::BottomUpOrientation;
+  }
+
+  virtual SampledTexelFormat sampledTexelFormat(GC3Denum textureFormat) {
+    return PlatformColor::sameComponentOrder(textureFormat)
+               ? LayerTextureUpdater::SampledTexelFormatRGBA
+               : LayerTextureUpdater::SampledTexelFormatBGRA;
   }
 
   virtual void prepareToUpdate(const IntRect& contentRect,
@@ -78,7 +85,7 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
     clippedDestRect.setSize(clippedSourceRect.size());
 
     m_texSubImage.upload(m_image.pixels(), imageRect(), clippedSourceRect,
-                         clippedDestRect, context());
+                         clippedDestRect, texture->format(), context());
   }
 
  private:
