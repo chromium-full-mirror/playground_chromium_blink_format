@@ -1297,7 +1297,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
 
   void cacheDocumentElement() const;
 
-  void buildAccessKeyMap(ContainerNode* root);
+  void buildAccessKeyMap(TreeScope* root);
 
   void createStyleSelector();
 

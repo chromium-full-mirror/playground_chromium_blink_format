@@ -2315,15 +2315,15 @@ static void traverseTreeAndMark(const String& baseIndent,
     fprintf(stderr, "%s", indent.utf8().data());
     node->showNode();
 
-    ContainerNode* shadow = shadowRoot(const_cast<Node*>(node));
+    ContainerNode* rootNode = shadowRoot(const_cast<Node*>(node));
 
-    if (!shadow && node->renderer() && node->renderer()->isTextControl())
-      shadow =
+    if (!rootNode && node->renderer() && node->renderer()->isTextControl())
+      rootNode =
           static_cast<RenderTextControl*>(node->renderer())->innerTextElement();
 
-    if (shadow) {
+    if (rootNode) {
       indent += "\t";
-      traverseTreeAndMark(indent, shadow, markedNode1, markedLabel1,
+      traverseTreeAndMark(indent, rootNode, markedNode1, markedLabel1,
                           markedNode2, markedLabel2);
     }
   }
