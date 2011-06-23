@@ -55,22 +55,19 @@ const int defaultWidthNumChars = 34;
 const int buttonShadowHeight = 2;
 
 RenderFileUploadControl::RenderFileUploadControl(HTMLInputElement* input)
-    : RenderBlock(input), m_iconLoader(FileIconLoader::create(this)) {
+    : RenderBlock(input) {
   ASSERT(input->files());
   requestIcon(input->files()->filenames());
 }
 
-RenderFileUploadControl::~RenderFileUploadControl() {
-  m_iconLoader->disconnectClient();
-}
+RenderFileUploadControl::~RenderFileUploadControl() {}
 
-void RenderFileUploadControl::requestIcon(
-    const Vector<String>& filenames) const {
+void RenderFileUploadControl::requestIcon(const Vector<String>& filenames) {
   if (!filenames.size())
     return;
 
   if (Chrome* chrome = this->chrome())
-    chrome->loadIconForFiles(filenames, m_iconLoader.get());
+    chrome->loadIconForFiles(filenames, newFileIconLoader());
 }
 
 void RenderFileUploadControl::filesChosen(const Vector<String>& filenames) {
