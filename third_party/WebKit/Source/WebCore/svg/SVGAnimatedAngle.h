@@ -22,8 +22,8 @@
 
 #if ENABLE(SVG)
 #include "SVGAngle.h"
-#include "SVGAnimateElement.h"
 #include "SVGAnimatedPropertyTearOff.h"
+#include "SVGAnimatedTypeAnimator.h"
 
 namespace WebCore {
 
@@ -42,9 +42,11 @@ typedef SVGAnimatedPropertyTearOff<SVGAngle> SVGAnimatedAngle;
                            LowerProperty)
 
 #if ENABLE(SVG_ANIMATION)
+class SVGAnimationElement;
+
 class SVGAnimatedAngleAnimator : public SVGAnimatedTypeAnimator {
  public:
-  SVGAnimatedAngleAnimator(SVGElement* contextElement, const QualifiedName&);
+  SVGAnimatedAngleAnimator(SVGAnimationElement*, SVGElement*);
   virtual ~SVGAnimatedAngleAnimator() {}
 
   virtual PassOwnPtr<SVGAnimatedType> constructFromString(const String&);
@@ -57,16 +59,12 @@ class SVGAnimatedAngleAnimator : public SVGAnimatedTypeAnimator {
                                         OwnPtr<SVGAnimatedType>& toValue,
                                         const String& fromString,
                                         const String& byString);
-  virtual void calculateAnimatedValue(SVGSMILElement*,
-                                      float percentage,
+  virtual void calculateAnimatedValue(float percentage,
                                       unsigned repeatCount,
                                       OwnPtr<SVGAnimatedType>& fromValue,
                                       OwnPtr<SVGAnimatedType>& toValue,
-                                      OwnPtr<SVGAnimatedType>& animatedValue,
-                                      bool fromPropertyInherits,
-                                      bool toPropertyInherits);
-  virtual float calculateDistance(SVGSMILElement*,
-                                  const String& fromString,
+                                      OwnPtr<SVGAnimatedType>& animatedValue);
+  virtual float calculateDistance(const String& fromString,
                                   const String& toString);
 };
 }  // namespace WebCore

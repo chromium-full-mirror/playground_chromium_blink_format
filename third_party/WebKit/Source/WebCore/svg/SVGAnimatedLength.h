@@ -21,8 +21,8 @@
 #define SVGAnimatedLength_h
 
 #if ENABLE(SVG)
-#include "SVGAnimateElement.h"
 #include "SVGAnimatedPropertyTearOff.h"
+#include "SVGAnimatedTypeAnimator.h"
 #include "SVGLength.h"
 
 namespace WebCore {
@@ -41,9 +41,11 @@ typedef SVGAnimatedPropertyTearOff<SVGLength> SVGAnimatedLength;
                            LowerProperty)
 
 #if ENABLE(SVG_ANIMATION)
+class SVGAnimationElement;
+
 class SVGAnimatedLengthAnimator : public SVGAnimatedTypeAnimator {
  public:
-  SVGAnimatedLengthAnimator(SVGElement* contextElement, const QualifiedName&);
+  SVGAnimatedLengthAnimator(SVGAnimationElement*, SVGElement*);
   virtual ~SVGAnimatedLengthAnimator() {}
 
   virtual PassOwnPtr<SVGAnimatedType> constructFromString(const String&);
@@ -56,16 +58,12 @@ class SVGAnimatedLengthAnimator : public SVGAnimatedTypeAnimator {
                                         OwnPtr<SVGAnimatedType>& toValue,
                                         const String& fromString,
                                         const String& byString);
-  virtual void calculateAnimatedValue(SVGSMILElement*,
-                                      float percentage,
+  virtual void calculateAnimatedValue(float percentage,
                                       unsigned repeatCount,
                                       OwnPtr<SVGAnimatedType>& fromValue,
                                       OwnPtr<SVGAnimatedType>& toValue,
-                                      OwnPtr<SVGAnimatedType>& animatedValue,
-                                      bool fromPropertyInherits,
-                                      bool toPropertyInherits);
-  virtual float calculateDistance(SVGSMILElement*,
-                                  const String& fromString,
+                                      OwnPtr<SVGAnimatedType>& animatedValue);
+  virtual float calculateDistance(const String& fromString,
                                   const String& toString);
 
  private:

@@ -22,15 +22,19 @@
 #if ENABLE(SVG) && ENABLE(SVG_ANIMATION)
 #include "SVGAnimatedNumber.h"
 
+#include "SVGAnimateElement.h"
 #include "SVGParserUtilities.h"
 
 using namespace std;
 
 namespace WebCore {
 
-SVGAnimatedNumberAnimator::SVGAnimatedNumberAnimator(SVGElement* contextElement,
-                                                     const QualifiedName&)
-    : SVGAnimatedTypeAnimator(AnimatedNumber, contextElement) {}
+SVGAnimatedNumberAnimator::SVGAnimatedNumberAnimator(
+    SVGAnimationElement* animationElement,
+    SVGElement* contextElement)
+    : SVGAnimatedTypeAnimator(AnimatedNumber,
+                              animationElement,
+                              contextElement) {}
 
 PassOwnPtr<SVGAnimatedType> SVGAnimatedNumberAnimator::constructFromString(
     const String& string) {
@@ -47,6 +51,12 @@ void SVGAnimatedNumberAnimator::calculateFromAndToValues(
     OwnPtr<SVGAnimatedType>& to,
     const String& fromString,
     const String& toString) {
+  ASSERT(m_contextElement);
+  ASSERT(m_animationElement);
+  SVGAnimateElement* animationElement =
+      static_cast<SVGAnimateElement*>(m_animationElement);
+  animationElement->determinePropertyValueTypes(fromString, toString);
+
   from = constructFromString(fromString);
   to = constructFromString(toString);
 }
@@ -57,6 +67,10 @@ void SVGAnimatedNumberAnimator::calculateFromAndByValues(
     const String& fromString,
     const String& byString) {
   ASSERT(m_contextElement);
+  ASSERT(m_animationElement);
+  SVGAnimateElement* animationElement =
+      static_cast<SVGAnimateElement*>(m_animationElement);
+  animationElement->determinePropertyValueTypes(fromString, byString);
 
   from = constructFromString(fromString);
   to = constructFromString(byString);
@@ -65,18 +79,15 @@ void SVGAnimatedNumberAnimator::calculateFromAndByValues(
 }
 
 void SVGAnimatedNumberAnimator::calculateAnimatedValue(
-    SVGSMILElement* smilElement,
     float percentage,
     unsigned repeatCount,
     OwnPtr<SVGAnimatedType>& from,
     OwnPtr<SVGAnimatedType>& to,
-    OwnPtr<SVGAnimatedType>& animated,
-    bool fromPropertyInherits,
-    bool toPropertyInherits) {
-  ASSERT(smilElement);
+    OwnPtr<SVGAnimatedType>& animated) {
+  ASSERT(m_animationElement);
   ASSERT(m_contextElement);
   SVGAnimateElement* animationElement =
-      static_cast<SVGAnimateElement*>(smilElement);
+      static_cast<SVGAnimateElement*>(m_animationElement);
 
   AnimationMode animationMode = animationElement->animationMode();
   // To animation uses contributions from the lower priority animations as the
@@ -88,13 +99,13 @@ void SVGAnimatedNumberAnimator::calculateAnimatedValue(
   // Replace 'inherit' by their computed property values.
   float& fromNumber = from->number();
   float& toNumber = to->number();
-  if (fromPropertyInherits) {
+  if (animationElement->fromPropertyValueType() == InheritValue) {
     String fromNumberString;
     animationElement->adjustForInheritance(
         m_contextElement, animationElement->attributeName(), fromNumberString);
     parseNumberFromString(fromNumberString, fromNumber);
   }
-  if (toPropertyInherits) {
+  if (animationElement->toPropertyValueType() == InheritValue) {
     String toNumberString;
     animationElement->adjustForInheritance(
         m_contextElement, animationElement->attributeName(), toNumberString);
@@ -121,8 +132,7 @@ void SVGAnimatedNumberAnimator::calculateAnimatedValue(
     animatedNumber = number;
 }
 
-float SVGAnimatedNumberAnimator::calculateDistance(SVGSMILElement*,
-                                                   const String& fromString,
+float SVGAnimatedNumberAnimator::calculateDistance(const String& fromString,
                                                    const String& toString) {
   ASSERT(m_contextElement);
   float from = 0;

@@ -22,13 +22,15 @@
 #if ENABLE(SVG) && ENABLE(SVG_ANIMATION)
 #include "SVGAnimatedRect.h"
 
+#include "SVGAnimateElement.h"
 #include "SVGParserUtilities.h"
 
 namespace WebCore {
 
-SVGAnimatedRectAnimator::SVGAnimatedRectAnimator(SVGElement* contextElement,
-                                                 const QualifiedName&)
-    : SVGAnimatedTypeAnimator(AnimatedRect, contextElement) {}
+SVGAnimatedRectAnimator::SVGAnimatedRectAnimator(
+    SVGAnimationElement* animationElement,
+    SVGElement* contextElement)
+    : SVGAnimatedTypeAnimator(AnimatedRect, animationElement, contextElement) {}
 
 PassOwnPtr<SVGAnimatedType> SVGAnimatedRectAnimator::constructFromString(
     const String& string) {
@@ -61,19 +63,16 @@ void SVGAnimatedRectAnimator::calculateFromAndByValues(
 }
 
 void SVGAnimatedRectAnimator::calculateAnimatedValue(
-    SVGSMILElement* smilElement,
     float percentage,
     unsigned repeatCount,
     OwnPtr<SVGAnimatedType>& from,
     OwnPtr<SVGAnimatedType>& to,
-    OwnPtr<SVGAnimatedType>& animated,
-    bool,
-    bool) {
-  ASSERT(smilElement);
+    OwnPtr<SVGAnimatedType>& animated) {
+  ASSERT(m_animationElement);
   ASSERT(m_contextElement);
 
   SVGAnimateElement* animationElement =
-      static_cast<SVGAnimateElement*>(smilElement);
+      static_cast<SVGAnimateElement*>(m_animationElement);
   AnimationMode animationMode = animationElement->animationMode();
   // To animation uses contributions from the lower priority animations as the
   // base value.
@@ -110,9 +109,7 @@ void SVGAnimatedRectAnimator::calculateAnimatedValue(
     animatedRect = newRect;
 }
 
-float SVGAnimatedRectAnimator::calculateDistance(SVGSMILElement*,
-                                                 const String&,
-                                                 const String&) {
+float SVGAnimatedRectAnimator::calculateDistance(const String&, const String&) {
   // FIXME: Distance calculation is not possible for SVGRect right now. We need
   // the distance of for every single value.
   return -1;
