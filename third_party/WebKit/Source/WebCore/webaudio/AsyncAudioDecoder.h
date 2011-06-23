@@ -46,6 +46,8 @@ class AudioBufferCallback;
 // decoded PCM data in an AudioBuffer.
 
 class AsyncAudioDecoder {
+  WTF_MAKE_NONCOPYABLE(AsyncAudioDecoder);
+
  public:
   AsyncAudioDecoder();
   ~AsyncAudioDecoder();
@@ -61,14 +63,20 @@ class AsyncAudioDecoder {
     WTF_MAKE_NONCOPYABLE(DecodingTask);
 
    public:
+    static PassOwnPtr<DecodingTask> create(
+        ArrayBuffer* audioData,
+        double sampleRate,
+        PassRefPtr<AudioBufferCallback> successCallback,
+        PassRefPtr<AudioBufferCallback> errorCallback);
+
+    void decode();
+
+   private:
     DecodingTask(ArrayBuffer* audioData,
                  double sampleRate,
                  PassRefPtr<AudioBufferCallback> successCallback,
                  PassRefPtr<AudioBufferCallback> errorCallback);
 
-    void decode();
-
-   private:
     ArrayBuffer* audioData() { return m_audioData.get(); }
     double sampleRate() const { return m_sampleRate; }
     AudioBufferCallback* successCallback() { return m_successCallback.get(); }
