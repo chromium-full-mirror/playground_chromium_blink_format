@@ -180,7 +180,7 @@ class MacroAssemblerCodePtr {
   }
 #endif
 
-  bool operator!() { return !m_value; }
+  bool operator!() const { return !m_value; }
 
  private:
   void* m_value;

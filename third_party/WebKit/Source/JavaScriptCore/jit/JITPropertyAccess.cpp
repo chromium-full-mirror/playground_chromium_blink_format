@@ -687,38 +687,6 @@ void JIT::patchGetByIdSelf(CodeBlock* codeBlock,
                         offset);
 }
 
-void JIT::patchMethodCallProto(JSGlobalData& globalData,
-                               CodeBlock* codeBlock,
-                               MethodCallLinkInfo& methodCallLinkInfo,
-                               JSFunction* callee,
-                               Structure* structure,
-                               JSObject* proto,
-                               ReturnAddressPtr returnAddress) {
-  RepatchBuffer repatchBuffer(codeBlock);
-
-  ASSERT(!methodCallLinkInfo.cachedStructure);
-  methodCallLinkInfo.cachedStructure.set(
-      globalData, codeBlock->ownerExecutable(), structure);
-
-  Structure* prototypeStructure = proto->structure();
-  methodCallLinkInfo.cachedPrototypeStructure.set(
-      globalData, codeBlock->ownerExecutable(), prototypeStructure);
-
-  repatchBuffer.repatch(methodCallLinkInfo.structureLabel, structure);
-  repatchBuffer.repatch(methodCallLinkInfo.structureLabel.dataLabelPtrAtOffset(
-                            patchOffsetMethodCheckProtoObj),
-                        proto);
-  repatchBuffer.repatch(methodCallLinkInfo.structureLabel.dataLabelPtrAtOffset(
-                            patchOffsetMethodCheckProtoStruct),
-                        prototypeStructure);
-  repatchBuffer.repatch(methodCallLinkInfo.structureLabel.dataLabelPtrAtOffset(
-                            patchOffsetMethodCheckPutFunction),
-                        callee);
-
-  repatchBuffer.relinkCallerToFunction(returnAddress,
-                                       FunctionPtr(cti_op_get_by_id));
-}
-
 void JIT::patchPutByIdReplace(CodeBlock* codeBlock,
                               StructureStubInfo* stubInfo,
                               Structure* structure,
@@ -1291,6 +1259,38 @@ void JIT::testPrototype(JSValue prototype, JumpList& failureCases) {
   failureCases.append(
       branchPtr(NotEqual, Address(regT3, JSCell::structureOffset()),
                 TrustedImmPtr(prototype.asCell()->structure())));
+}
+
+void JIT::patchMethodCallProto(JSGlobalData& globalData,
+                               CodeBlock* codeBlock,
+                               MethodCallLinkInfo& methodCallLinkInfo,
+                               JSFunction* callee,
+                               Structure* structure,
+                               JSObject* proto,
+                               ReturnAddressPtr returnAddress) {
+  RepatchBuffer repatchBuffer(codeBlock);
+
+  ASSERT(!methodCallLinkInfo.cachedStructure);
+  CodeLocationDataLabelPtr structureLocation =
+      methodCallLinkInfo.cachedStructure.location();
+  methodCallLinkInfo.cachedStructure.set(
+      globalData, structureLocation, codeBlock->ownerExecutable(), structure);
+
+  Structure* prototypeStructure = proto->structure();
+  methodCallLinkInfo.cachedPrototypeStructure.set(
+      globalData,
+      structureLocation.dataLabelPtrAtOffset(patchOffsetMethodCheckProtoStruct),
+      codeBlock->ownerExecutable(), prototypeStructure);
+  methodCallLinkInfo.cachedPrototype.set(
+      globalData,
+      structureLocation.dataLabelPtrAtOffset(patchOffsetMethodCheckProtoObj),
+      codeBlock->ownerExecutable(), proto);
+  methodCallLinkInfo.cachedFunction.set(
+      globalData,
+      structureLocation.dataLabelPtrAtOffset(patchOffsetMethodCheckPutFunction),
+      codeBlock->ownerExecutable(), callee);
+  repatchBuffer.relinkCallerToFunction(returnAddress,
+                                       FunctionPtr(cti_op_get_by_id));
 }
 
 }  // namespace JSC
