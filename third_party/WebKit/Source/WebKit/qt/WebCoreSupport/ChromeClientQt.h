@@ -182,7 +182,7 @@ class ChromeClientQt : public ChromeClient {
   virtual void needTouchEvents(bool) {}
 #endif
 
-#if ENABLE(VIDEO) && (USE(GSTREAMER) || USE(QT_MULTIMEDIA))
+#if ENABLE(VIDEO) && (USE(GSTREAMER) || USE(QT_MULTIMEDIA) || USE(QTKIT))
   virtual bool supportsFullscreenForNode(const Node*);
   virtual void enterFullscreenForNode(Node*);
   virtual void exitFullscreenForNode(Node*);
@@ -228,7 +228,7 @@ class ChromeClientQt : public ChromeClient {
   bool menuBarVisible;
   QEventLoop* m_eventLoop;
 
-#if ENABLE(VIDEO) && (USE(GSTREAMER) || USE(QT_MULTIMEDIA))
+#if ENABLE(VIDEO) && (USE(GSTREAMER) || USE(QT_MULTIMEDIA) || USE(QTKIT))
   FullScreenVideoQt* m_fullScreenVideo;
 #endif
 
