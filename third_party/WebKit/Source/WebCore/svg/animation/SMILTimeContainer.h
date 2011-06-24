@@ -74,7 +74,7 @@ class SMILTimeContainer : public RefCounted<SMILTimeContainer> {
   void startTimer(SMILTime fireTime, SMILTime minimumDelay = 0);
   void updateAnimations(SMILTime elapsed,
                         double nextManualSampleTime = 0,
-                        String nextSamplingTarget = String());
+                        const String& nextSamplingTarget = String());
 
   void updateDocumentOrderIndexes();
   void sortByPriority(Vector<SVGSMILElement*>& smilElements, SMILTime elapsed);

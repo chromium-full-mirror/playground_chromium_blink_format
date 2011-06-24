@@ -81,7 +81,7 @@ class ThreadableWebSocketChannelClientWrapper
   static void didReceiveMessageCallback(
       ScriptExecutionContext*,
       ThreadableWebSocketChannelClientWrapper*,
-      String message);
+      const String& message);
   static void didStartClosingHandshakeCallback(
       ScriptExecutionContext*,
       ThreadableWebSocketChannelClientWrapper*);

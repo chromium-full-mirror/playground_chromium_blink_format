@@ -154,7 +154,7 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
   static bool backingStoreExists(SecurityOrigin*, const String& pathBase);
 
  private:
-  IDBLevelDBBackingStore(String identifier,
+  IDBLevelDBBackingStore(const String& identifier,
                          IDBFactoryBackendImpl*,
                          PassOwnPtr<LevelDBDatabase>);
 

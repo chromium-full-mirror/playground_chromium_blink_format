@@ -2777,7 +2777,7 @@ void FrameLoader::addExtraFieldsToRequest(ResourceRequest& request,
 }
 
 void FrameLoader::addHTTPOriginIfNeeded(ResourceRequest& request,
-                                        String origin) {
+                                        const String& origin) {
   if (!request.httpOrigin().isEmpty())
     return;  // Request already has an Origin header.
 
@@ -2796,7 +2796,8 @@ void FrameLoader::addHTTPOriginIfNeeded(ResourceRequest& request,
   if (origin.isEmpty()) {
     // If we don't know what origin header to attach, we attach the value
     // for an empty origin.
-    origin = SecurityOrigin::createEmpty()->toString();
+    request.setHTTPOrigin(SecurityOrigin::createEmpty()->toString());
+    return;
   }
 
   request.setHTTPOrigin(origin);

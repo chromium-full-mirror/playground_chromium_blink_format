@@ -157,7 +157,7 @@ void ThreadableWebSocketChannelClientWrapper::didConnectCallback(
 void ThreadableWebSocketChannelClientWrapper::didReceiveMessageCallback(
     ScriptExecutionContext* context,
     ThreadableWebSocketChannelClientWrapper* wrapper,
-    String message) {
+    const String& message) {
   ASSERT_UNUSED(context, !context);
   if (wrapper->m_client)
     wrapper->m_client->didReceiveMessage(message);

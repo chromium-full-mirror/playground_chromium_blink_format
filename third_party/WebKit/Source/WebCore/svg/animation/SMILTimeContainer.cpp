@@ -218,7 +218,7 @@ void SMILTimeContainer::sampleAnimationAtTime(const String& elementId,
 
 void SMILTimeContainer::updateAnimations(SMILTime elapsed,
                                          double nextManualSampleTime,
-                                         String nextSamplingTarget) {
+                                         const String& nextSamplingTarget) {
   SMILTime earliersFireTime = SMILTime::unresolved();
 
   Vector<SVGSMILElement*> toAnimate;

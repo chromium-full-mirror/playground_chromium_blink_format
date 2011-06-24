@@ -156,7 +156,7 @@ void DatabaseTracker::getOpenDatabases(
 }
 
 void DatabaseTracker::getOpenDatabases(
-    String originIdentifier,
+    const String& originIdentifier,
     const String& name,
     HashSet<RefPtr<AbstractDatabase>>* databases) {
   MutexLocker openDatabaseMapLock(m_openDatabaseMapGuard);

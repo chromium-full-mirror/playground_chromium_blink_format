@@ -197,7 +197,7 @@ class DatabaseTracker {
   static void notifyDatabasesChanged(void*);
 #else
  public:
-  void getOpenDatabases(String originIdentifier,
+  void getOpenDatabases(const String& originIdentifier,
                         const String& name,
                         HashSet<RefPtr<AbstractDatabase>>* databases);
 
