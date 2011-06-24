@@ -47,7 +47,6 @@ class LayerTilerChromium {
   enum BorderTexelOption { HasBorderTexels, NoBorderTexels };
 
   static PassOwnPtr<LayerTilerChromium> create(LayerRendererChromium*,
-                                               PassOwnPtr<LayerTextureUpdater>,
                                                const IntSize& tileSize,
                                                BorderTexelOption);
 
@@ -58,14 +57,15 @@ class LayerTilerChromium {
   void invalidateEntireLayer();
 
   // Prepare data needed to update textures that instersect with contentRect.
-  void prepareToUpdate(const IntRect& contentRect);
+  void prepareToUpdate(const IntRect& contentRect, LayerTextureUpdater*);
   // Update invalid textures that intersect with contentRect provided in
   // prepareToUpdate().
-  void updateRect();
+  void updateRect(LayerTextureUpdater*);
   // Draw all tiles that intersect with the content rect.
   void draw(const IntRect& contentRect,
             const TransformationMatrix&,
-            float opacity);
+            float opacity,
+            LayerTextureUpdater*);
 
   int numTiles() const { return m_tilingData.numTiles(); }
 
@@ -90,7 +90,6 @@ class LayerTilerChromium {
 
  private:
   LayerTilerChromium(LayerRendererChromium*,
-                     PassOwnPtr<LayerTextureUpdater>,
                      const IntSize& tileSize,
                      BorderTexelOption);
 
@@ -127,7 +126,8 @@ class LayerTilerChromium {
   void drawTiles(const IntRect& contentRect,
                  const TransformationMatrix&,
                  float opacity,
-                 const T* program);
+                 const T* program,
+                 LayerTextureUpdater*);
 
   template <class T>
   void drawTexturedQuad(GraphicsContext3D*,
@@ -202,7 +202,6 @@ class LayerTilerChromium {
 
   TilingData m_tilingData;
 
-  OwnPtr<LayerTextureUpdater> m_textureUpdater;
   LayerRendererChromium* m_layerRenderer;
 };
 }

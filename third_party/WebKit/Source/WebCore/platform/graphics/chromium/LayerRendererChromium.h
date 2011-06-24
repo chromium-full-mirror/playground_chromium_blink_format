@@ -179,9 +179,6 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
                         PassOwnPtr<LayerPainterChromium> contentPaint,
                         bool accelerateDrawing);
 
-  PassOwnPtr<LayerTextureUpdater> createRootLayerTextureUpdater(
-      PassOwnPtr<LayerPainterChromium>);
-
   void updateLayers(LayerList& renderSurfaceLayerList);
   void updateRootLayerContents();
   void updatePropertiesAndRenderSurfaces(
@@ -228,6 +225,7 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   TransformationMatrix m_projectionMatrix;
 
   RefPtr<LayerChromium> m_rootLayer;
+  OwnPtr<LayerTextureUpdater> m_rootLayerTextureUpdater;
   OwnPtr<LayerTilerChromium> m_rootLayerContentTiler;
 
   bool m_hardwareCompositing;

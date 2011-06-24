@@ -38,9 +38,9 @@ class IntSize;
 class LayerTexture;
 
 class LayerTextureUpdater {
+  WTF_MAKE_NONCOPYABLE(LayerTextureUpdater);
+
  public:
-  explicit LayerTextureUpdater(GraphicsContext3D* context)
-      : m_context(context) {}
   virtual ~LayerTextureUpdater() {}
 
   enum Orientation { BottomUpOrientation, TopDownOrientation };
@@ -60,6 +60,9 @@ class LayerTextureUpdater {
                                  const IntRect& destRect) = 0;
 
  protected:
+  explicit LayerTextureUpdater(GraphicsContext3D* context)
+      : m_context(context) {}
+
   GraphicsContext3D* context() const { return m_context; }
 
  private:
