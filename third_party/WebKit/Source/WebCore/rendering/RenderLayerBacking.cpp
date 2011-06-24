@@ -403,8 +403,12 @@ void RenderLayerBacking::updateGraphicsLayerGeometry() {
     // position relative to it.
     IntRect clippingBox = clipBox(toRenderBox(compAncestor->renderer()));
     graphicsLayerParentLocation = clippingBox.location();
-  } else
+  } else if (compAncestor)
     graphicsLayerParentLocation = ancestorCompositingBounds.location();
+  else {
+    ASSERT(m_owningLayer->isRootLayer());
+    graphicsLayerParentLocation = renderer()->view()->documentRect().location();
+  }
 
   if (compAncestor && m_ancestorClippingLayer) {
     // Call calculateRects to get the backgroundRect which is what is used to
