@@ -199,6 +199,10 @@ Settings::Settings(Page* page)
       ,
       m_scrollAnimatorEnabled(false)
 #endif
+#if ENABLE(WEB_SOCKETS)
+      ,
+      m_useHixie76WebSocketProtocol(true)
+#endif
       ,
       m_loadsImagesAutomaticallyTimer(
           this,
