@@ -54,8 +54,10 @@ class Position {
  public:
   enum AnchorType {
     PositionIsOffsetInAnchor,
+    PositionIsBeforeAnchor,
     PositionIsAfterAnchor,
-    PositionIsBeforeAnchor
+    PositionIsBeforeChildren,
+    PositionIsAfterChildren,
   };
 
   Position()
@@ -117,7 +119,8 @@ class Position {
 
   // New code should not use this function.
   int deprecatedEditingOffset() const {
-    if (m_isLegacyEditingPosition || m_anchorType != PositionIsAfterAnchor)
+    if (m_isLegacyEditingPosition || (m_anchorType != PositionIsAfterAnchor &&
+                                      m_anchorType != PositionIsAfterChildren))
       return m_offset;
     return offsetForPositionAfterAnchor();
   }
@@ -239,7 +242,7 @@ class Position {
   // and m_offset > 0 as "after the anchor node".  See parentAnchoredEquivalent
   // for more info.
   int m_offset;
-  unsigned m_anchorType : 2;
+  unsigned m_anchorType : 3;
   bool m_isLegacyEditingPosition : 1;
 };
 
@@ -300,12 +303,16 @@ inline int lastOffsetInNode(Node* node) {
 // firstPositionInNode and lastPositionInNode return parent-anchored positions,
 // lastPositionInNode construction is O(n) due to childNodeCount()
 inline Position firstPositionInNode(Node* anchorNode) {
-  return Position(anchorNode, 0, Position::PositionIsOffsetInAnchor);
+  if (anchorNode->isTextNode())
+    return Position(anchorNode, 0, Position::PositionIsOffsetInAnchor);
+  return Position(anchorNode, Position::PositionIsBeforeChildren);
 }
 
 inline Position lastPositionInNode(Node* anchorNode) {
-  return Position(anchorNode, lastOffsetInNode(anchorNode),
-                  Position::PositionIsOffsetInAnchor);
+  if (anchorNode->isTextNode())
+    return Position(anchorNode, lastOffsetInNode(anchorNode),
+                    Position::PositionIsOffsetInAnchor);
+  return Position(anchorNode, Position::PositionIsAfterChildren);
 }
 
 }  // namespace WebCore
