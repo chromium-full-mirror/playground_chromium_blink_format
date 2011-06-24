@@ -287,7 +287,7 @@ InlineFlowBox* RenderBlock::createLineBoxes(RenderObject* obj,
       // made, we need to place it at the end of the current line.
       InlineBox* newBox = createInlineBoxForRenderer(obj, obj == this);
       ASSERT(newBox->isInlineFlowBox());
-      parentBox = static_cast<InlineFlowBox*>(newBox);
+      parentBox = toInlineFlowBox(newBox);
       parentBox->setFirstLineStyleBit(lineInfo.isFirstLine());
       parentBox->setIsHorizontal(isHorizontalWritingMode());
       if (!hasDefaultLineBoxContain)
@@ -384,7 +384,7 @@ RootInlineBox* RenderBlock::constructLine(BidiRunList<BidiRun>& bidiRuns,
     box->setBidiLevel(r->level());
 
     if (box->isInlineTextBox()) {
-      InlineTextBox* text = static_cast<InlineTextBox*>(box);
+      InlineTextBox* text = toInlineTextBox(box);
       text->setStart(r->m_start);
       text->setLen(r->m_stop - r->m_start);
       text->m_dirOverride = r->dirOverride(visuallyOrdered);
@@ -577,7 +577,7 @@ static inline void setLogicalWidthForTextRun(
   }
 
   int hyphenWidth = 0;
-  if (static_cast<InlineTextBox*>(run->m_box)->hasHyphen()) {
+  if (toInlineTextBox(run->m_box)->hasHyphen()) {
     const AtomicString& hyphenString = renderer->style()->hyphenString();
     const Font& font = renderer->style(lineInfo.isFirstLine())->font();
     hyphenWidth = font.width(RenderBlock::constructTextRun(
@@ -591,7 +591,7 @@ static inline void setLogicalWidthForTextRun(
     ASSERT(run->m_box->isText());
     GlyphOverflowAndFallbackFontsMap::iterator it =
         textBoxDataMap
-            .add(static_cast<InlineTextBox*>(run->m_box),
+            .add(toInlineTextBox(run->m_box),
                  make_pair(Vector<const SimpleFontData*>(), GlyphOverflow()))
             .first;
     ASSERT(it->second.first.isEmpty());
@@ -603,7 +603,7 @@ static inline void setLogicalWidthForTextRun(
     ASSERT(run->m_box->isText());
     GlyphOverflowAndFallbackFontsMap::iterator it =
         textBoxDataMap
-            .add(static_cast<InlineTextBox*>(run->m_box),
+            .add(toInlineTextBox(run->m_box),
                  make_pair(Vector<const SimpleFontData*>(), GlyphOverflow()))
             .first;
     it->second.second = glyphOverflow;
@@ -633,7 +633,7 @@ static inline void computeExpansionForJustifiedText(
 
       // Only justify text if whitespace is collapsed.
       if (r->m_object->style()->collapseWhiteSpace()) {
-        InlineTextBox* textBox = static_cast<InlineTextBox*>(r->m_box);
+        InlineTextBox* textBox = toInlineTextBox(r->m_box);
         int expansion = (availableLogicalWidth - totalLogicalWidth) *
                         opportunitiesInRun / expansionOpportunityCount;
         textBox->setExpansion(expansion);
@@ -679,8 +679,7 @@ void RenderBlock::computeInlineDirectionPositionsForLine(
       RenderText* rt = toRenderText(r->m_object);
       if (textAlign == JUSTIFY && r != trailingSpaceRun) {
         if (!isAfterExpansion)
-          static_cast<InlineTextBox*>(r->m_box)->setCanHaveLeadingExpansion(
-              true);
+          toInlineTextBox(r->m_box)->setCanHaveLeadingExpansion(true);
         unsigned opportunitiesInRun = Font::expansionOpportunityCount(
             rt->characters() + r->m_start, r->m_stop - r->m_start,
             r->m_box->direction(), isAfterExpansion);
