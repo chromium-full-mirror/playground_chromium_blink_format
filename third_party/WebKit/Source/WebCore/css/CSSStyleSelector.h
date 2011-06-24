@@ -36,6 +36,11 @@
 
 namespace WebCore {
 
+enum ESmartMinimumForFontSize {
+  DoNotUseSmartMinimumForFontSize,
+  UseSmartMinimumForFontFize
+};
+
 class CSSFontSelector;
 class CSSMutableStyleDeclaration;
 class CSSPageRule;
@@ -215,8 +220,16 @@ class CSSStyleSelector {
 
   void applyPropertyToStyle(int id, CSSValue*, RenderStyle*);
 
+  static float getComputedSizeFromSpecifiedSize(
+      Document*,
+      float zoomFactor,
+      bool isAbsoluteSize,
+      float specifiedSize,
+      ESmartMinimumForFontSize = UseSmartMinimumForFontFize);
+
  private:
   void setFontSize(FontDescription&, float size);
+
   static float getComputedSizeFromSpecifiedSize(Document*,
                                                 RenderStyle*,
                                                 bool isAbsoluteSize,
