@@ -157,7 +157,7 @@ void WebPopupMenuImpl::resize(const WebSize& newSize) {
 
 void WebPopupMenuImpl::willEndLiveResize() {}
 
-void WebPopupMenuImpl::animate() {}
+void WebPopupMenuImpl::animate(double) {}
 
 void WebPopupMenuImpl::layout() {}
 
