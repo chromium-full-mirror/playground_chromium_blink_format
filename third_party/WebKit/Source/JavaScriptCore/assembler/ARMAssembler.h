@@ -687,8 +687,8 @@ class ARMAssembler {
   // Read pointers
   static void* readPointer(void* from) {
     ARMWord* insn = reinterpret_cast<ARMWord*>(from);
-            ARMWord* addr = getLdrImmAddress(insn));
-            return *reinterpret_cast<void**>(addr);
+    ARMWord* addr = getLdrImmAddress(insn);
+    return *reinterpret_cast<void**>(addr);
   }
 
   // Patch pointers
