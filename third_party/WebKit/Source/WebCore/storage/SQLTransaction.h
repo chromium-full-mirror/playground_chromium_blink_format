@@ -118,7 +118,7 @@ class SQLTransaction : public ThreadSafeRefCounted<SQLTransaction> {
   void deliverTransactionErrorCallback();
   void cleanupAfterTransactionErrorCallback();
 
-#ifndef NDEBUG
+#if !LOG_DISABLED
   static const char* debugStepName(TransactionStepMethod);
 #endif
 

@@ -132,7 +132,7 @@ void SQLTransaction::enqueueStatement(PassRefPtr<SQLStatement> statement) {
   m_statementQueue.append(statement);
 }
 
-#ifndef NDEBUG
+#if !LOG_DISABLED
 const char* SQLTransaction::debugStepName(
     SQLTransaction::TransactionStepMethod step) {
   if (step == &SQLTransaction::acquireLock)

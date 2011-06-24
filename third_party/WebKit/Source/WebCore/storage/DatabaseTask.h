@@ -95,7 +95,7 @@ class DatabaseTask {
   Database* m_database;
   DatabaseTaskSynchronizer* m_synchronizer;
 
-#ifndef NDEBUG
+#if !LOG_DISABLED
   virtual const char* debugTaskName() const = 0;
   bool m_complete;
 #endif
@@ -121,7 +121,7 @@ class Database::DatabaseOpenTask : public DatabaseTask {
                    bool& success);
 
   virtual void doPerformTask();
-#ifndef NDEBUG
+#if !LOG_DISABLED
   virtual const char* debugTaskName() const;
 #endif
 
@@ -142,7 +142,7 @@ class Database::DatabaseCloseTask : public DatabaseTask {
   DatabaseCloseTask(Database*, DatabaseTaskSynchronizer*);
 
   virtual void doPerformTask();
-#ifndef NDEBUG
+#if !LOG_DISABLED
   virtual const char* debugTaskName() const;
 #endif
 };
@@ -161,7 +161,7 @@ class Database::DatabaseTransactionTask : public DatabaseTask {
   DatabaseTransactionTask(PassRefPtr<SQLTransaction>);
 
   virtual void doPerformTask();
-#ifndef NDEBUG
+#if !LOG_DISABLED
   virtual const char* debugTaskName() const;
 #endif
 
@@ -183,7 +183,7 @@ class Database::DatabaseTableNamesTask : public DatabaseTask {
                          Vector<String>& names);
 
   virtual void doPerformTask();
-#ifndef NDEBUG
+#if !LOG_DISABLED
   virtual const char* debugTaskName() const;
 #endif
 

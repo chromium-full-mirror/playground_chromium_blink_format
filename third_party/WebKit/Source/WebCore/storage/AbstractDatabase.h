@@ -36,7 +36,7 @@
 #include "SQLiteDatabase.h"
 #include <wtf/Forward.h>
 #include <wtf/ThreadSafeRefCounted.h>
-#ifndef NDEBUG
+#if !LOG_DISABLED
 #include "SecurityOrigin.h"
 #endif
 
@@ -113,7 +113,7 @@ class AbstractDatabase : public ThreadSafeRefCounted<AbstractDatabase> {
   unsigned long m_estimatedSize;
   String m_filename;
 
-#ifndef NDEBUG
+#if !LOG_DISABLED
   String databaseDebugName() const {
     return m_contextThreadSecurityOrigin->toString() + "::" + m_name;
   }
