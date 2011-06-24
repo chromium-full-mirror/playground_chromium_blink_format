@@ -1092,11 +1092,12 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
 }
 
 PassRefPtr<SerializedScriptValue> SerializedScriptValue::createFromWire(
-    String data) {
+    const String& data) {
   return adoptRef(new SerializedScriptValue(data));
 }
 
-PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(String data) {
+PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
+    const String& data) {
   Writer writer;
   writer.writeWebCoreString(data);
   String wireData = StringImpl::adopt(writer.data());
@@ -1172,7 +1173,7 @@ SerializedScriptValue::SerializedScriptValue(v8::Handle<v8::Value> value,
   m_data = String(StringImpl::adopt(writer.data())).crossThreadString();
 }
 
-SerializedScriptValue::SerializedScriptValue(String wireData) {
+SerializedScriptValue::SerializedScriptValue(const String& wireData) {
   m_data = wireData.crossThreadString();
 }
 

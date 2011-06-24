@@ -60,11 +60,11 @@ class BindingSecurity : public BindingSecurityBase {
   static bool allowPopUp(State<Binding>*);
   static bool allowSettingFrameSrcToJavascriptUrl(State<Binding>*,
                                                   HTMLFrameElementBase*,
-                                                  String value);
+                                                  const String& value);
   static bool allowSettingSrcToJavascriptURL(State<Binding>*,
                                              Element*,
-                                             String name,
-                                             String value);
+                                             const String& name,
+                                             const String& value);
 
   static bool shouldAllowNavigation(State<Binding>*, Frame*);
 
@@ -132,7 +132,7 @@ template <class Binding>
 bool BindingSecurity<Binding>::allowSettingFrameSrcToJavascriptUrl(
     State<Binding>* state,
     HTMLFrameElementBase* frame,
-    String value) {
+    const String& value) {
   if (protocolIsJavaScript(stripLeadingAndTrailingHTMLSpaces(value))) {
     Node* contentDoc = frame->contentDocument();
     if (contentDoc && !checkNodeSecurity(state, contentDoc))
@@ -145,8 +145,8 @@ template <class Binding>
 bool BindingSecurity<Binding>::allowSettingSrcToJavascriptURL(
     State<Binding>* state,
     Element* element,
-    String name,
-    String value) {
+    const String& name,
+    const String& value) {
   if ((element->hasTagName(HTMLNames::iframeTag) ||
        element->hasTagName(HTMLNames::frameTag)) &&
       equalIgnoringCase(name, "src"))
