@@ -43,7 +43,7 @@ class CSSPrimitiveValueCache : public RefCounted<CSSPrimitiveValueCache> {
   PassRefPtr<CSSPrimitiveValue> createColorValue(unsigned rgbValue);
   PassRefPtr<CSSPrimitiveValue> createValue(double value,
                                             CSSPrimitiveValue::UnitTypes);
-  PassRefPtr<CSSPrimitiveValue> createValue(String value,
+  PassRefPtr<CSSPrimitiveValue> createValue(const String& value,
                                             CSSPrimitiveValue::UnitTypes type) {
     return CSSPrimitiveValue::create(value, type);
   }
