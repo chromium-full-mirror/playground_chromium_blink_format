@@ -306,11 +306,6 @@ class LayoutTestController : public QObject {
 
   void setEditingBehavior(const QString& editingBehavior);
 
-  QVariant shadowRoot(const QWebElement&);
-  QVariant ensureShadowRoot(const QWebElement&);
-  void removeShadowRoot(const QWebElement&);
-  QString shadowPseudoId(const QWebElement&);
-
   void evaluateScriptInIsolatedWorld(int worldID, const QString& script);
   bool isPageBoxVisible(int pageIndex);
   QString pageSizeAndMarginsInPixels(int pageIndex,

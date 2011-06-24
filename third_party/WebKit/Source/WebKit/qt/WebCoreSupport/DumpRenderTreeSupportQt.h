@@ -273,11 +273,6 @@ class QWEBKIT_EXPORT DumpRenderTreeSupportQt {
                                const QUrl& baseUrl,
                                const QUrl& failingUrl);
 
-  static QVariant shadowRoot(const QWebElement&);
-  static QVariant ensureShadowRoot(const QWebElement&);
-  static void removeShadowRoot(const QWebElement&);
-  static QString shadowPseudoId(const QWebElement&);
-
   static QString layerTreeAsText(QWebFrame*);
 
   static void injectInternalsObject(QWebFrame*);

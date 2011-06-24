@@ -62,30 +62,6 @@ WKRect WKBundleNodeHandleGetElementBounds(
   return toAPI(toImpl(elementHandleRef)->elementBounds());
 }
 
-WKBundleNodeHandleRef WKBundleNodeHandleCopyElementShadowRoot(
-    WKBundleNodeHandleRef elementHandleRef) {
-  RefPtr<InjectedBundleNodeHandle> nodeHandle =
-      toImpl(elementHandleRef)->elementShadowRoot();
-  return toAPI(nodeHandle.release().releaseRef());
-}
-
-WKBundleNodeHandleRef WKBundleNodeHandleCopyElementEnsureShadowRoot(
-    WKBundleNodeHandleRef elementHandleRef) {
-  RefPtr<InjectedBundleNodeHandle> nodeHandle =
-      toImpl(elementHandleRef)->elementEnsureShadowRoot();
-  return toAPI(nodeHandle.release().releaseRef());
-}
-
-void WKBundleNodeHandleRemoveShadowRoot(
-    WKBundleNodeHandleRef elementHandleRef) {
-  toImpl(elementHandleRef)->elementRemoveShadowRoot();
-}
-
-WKStringRef WKBundleNodeHandleShadowPseudoId(
-    WKBundleNodeHandleRef elementHandleRef) {
-  return toCopiedAPI(toImpl(elementHandleRef)->elementShadowPseudoId());
-}
-
 void WKBundleNodeHandleSetHTMLInputElementValueForUser(
     WKBundleNodeHandleRef htmlInputElementHandleRef,
     WKStringRef valueRef) {

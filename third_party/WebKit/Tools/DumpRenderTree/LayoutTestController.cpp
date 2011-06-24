@@ -2602,48 +2602,6 @@ static JSValueRef setAsynchronousSpellCheckingEnabledCallback(
   return JSValueMakeUndefined(context);
 }
 
-static JSValueRef shadowRootCallback(JSContextRef context,
-                                     JSObjectRef function,
-                                     JSObjectRef thisObject,
-                                     size_t argumentCount,
-                                     const JSValueRef arguments[],
-                                     JSValueRef* exception) {
-  if (argumentCount != 1)
-    return JSValueMakeUndefined(context);
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
-  return controller->shadowRoot(context, arguments[0]);
-}
-
-static JSValueRef ensureShadowRootCallback(JSContextRef context,
-                                           JSObjectRef function,
-                                           JSObjectRef thisObject,
-                                           size_t argumentCount,
-                                           const JSValueRef arguments[],
-                                           JSValueRef* exception) {
-  if (argumentCount != 1)
-    return JSValueMakeUndefined(context);
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
-  return controller->ensureShadowRoot(context, arguments[0]);
-}
-
-static JSValueRef removeShadowRootCallback(JSContextRef context,
-                                           JSObjectRef function,
-                                           JSObjectRef thisObject,
-                                           size_t argumentCount,
-                                           const JSValueRef arguments[],
-                                           JSValueRef* exception) {
-  if (argumentCount != 1)
-    return JSValueMakeUndefined(context);
-
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
-  controller->removeShadowRoot(context, arguments[0]);
-
-  return JSValueMakeUndefined(context);
-}
-
 static JSValueRef showWebInspectorCallback(JSContextRef context,
                                            JSObjectRef function,
                                            JSObjectRef thisObject,
@@ -3185,22 +3143,6 @@ static JSValueRef setSerializeHTTPLoadsCallback(JSContextRef context,
   return JSValueMakeUndefined(context);
 }
 
-static JSValueRef shadowPseudoIdCallback(JSContextRef context,
-                                         JSObjectRef thisObject,
-                                         JSObjectRef,
-                                         size_t argumentCount,
-                                         const JSValueRef arguments[],
-                                         JSValueRef* exception) {
-  if (argumentCount < 1)
-    return JSValueMakeUndefined(context);
-
-  LayoutTestController* controller =
-      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
-
-  return JSValueMakeString(
-      context, controller->shadowPseudoId(context, arguments[0]).get());
-}
-
 // Static Values
 
 static JSValueRef getGlobalFlagCallback(JSContextRef context,
@@ -3454,8 +3396,6 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"encodeHostName", encodeHostNameCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"ensureShadowRoot", ensureShadowRootCallback,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"evaluateInWebInspector", evaluateInWebInspectorCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"evaluateScriptInIsolatedWorld", evaluateScriptInIsolatedWorldCallback,
@@ -3499,8 +3439,6 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"suspendAnimations", suspendAnimationsCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"resumeAnimations", resumeAnimationsCallback,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"removeShadowRoot", removeShadowRootCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"overridePreference", overridePreferenceCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
@@ -3675,8 +3613,6 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"setAsynchronousSpellCheckingEnabled",
        setAsynchronousSpellCheckingEnabledCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"shadowRoot", shadowRootCallback,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"showWebInspector", showWebInspectorCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"testOnscreen", testOnscreenCallback,
@@ -3711,8 +3647,6 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"setShouldPaintBrokenImage", setShouldPaintBrokenImageCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"setTextDirection", setTextDirectionCallback,
-       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
-      {"shadowPseudoId", shadowPseudoIdCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {0, 0, 0}};
 

@@ -71,10 +71,6 @@ class DumpRenderTreeSupportGtk {
 
   static void clearOpener(WebKitWebFrame*);
 
-  static JSValueRef shadowRoot(JSContextRef, JSValueRef);
-  static JSValueRef ensureShadowRoot(JSContextRef, JSValueRef);
-  static void removeShadowRoot(JSContextRef, JSValueRef);
-
   static WebKitDOMRange* jsValueToDOMRange(JSContextRef, JSValueRef);
 
   // FIXME: Move these to webkitwebframe.h once their API has been discussed.
@@ -121,7 +117,6 @@ class DumpRenderTreeSupportGtk {
   static WTF::CString markerTextForListItem(WebKitWebFrame*,
                                             JSContextRef,
                                             JSValueRef nodeObject);
-  static WTF::CString shadowPseudoId(JSContextRef, JSValueRef nodeObject);
   static unsigned int numberOfActiveAnimations(WebKitWebFrame*);
   static void suspendAnimations(WebKitWebFrame*);
   static void resumeAnimations(WebKitWebFrame*);

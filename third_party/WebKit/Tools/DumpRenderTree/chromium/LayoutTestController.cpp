@@ -121,7 +121,6 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindMethod("dumpTitleChanges", &LayoutTestController::dumpTitleChanges);
   bindMethod("elementDoesAutoCompleteForElementWithId",
              &LayoutTestController::elementDoesAutoCompleteForElementWithId);
-  bindMethod("ensureShadowRoot", &LayoutTestController::ensureShadowRoot);
   bindMethod("evaluateInWebInspector",
              &LayoutTestController::evaluateInWebInspector);
   bindMethod("evaluateScriptInIsolatedWorld",
@@ -163,7 +162,6 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindMethod("queueReload", &LayoutTestController::queueReload);
   bindMethod("removeOriginAccessWhitelistEntry",
              &LayoutTestController::removeOriginAccessWhitelistEntry);
-  bindMethod("removeShadowRoot", &LayoutTestController::removeShadowRoot);
   bindMethod("repaintSweepHorizontally",
              &LayoutTestController::repaintSweepHorizontally);
   bindMethod("resetPageVisibility", &LayoutTestController::resetPageVisibility);
@@ -244,8 +242,6 @@ LayoutTestController::LayoutTestController(TestShell* shell)
              &LayoutTestController::setXSSAuditorEnabled);
   bindMethod("setAsynchronousSpellCheckingEnabled",
              &LayoutTestController::setAsynchronousSpellCheckingEnabled);
-  bindMethod("shadowRoot", &LayoutTestController::shadowRoot);
-  bindMethod("shadowPseudoId", &LayoutTestController::shadowPseudoId);
   bindMethod("showWebInspector", &LayoutTestController::showWebInspector);
   bindMethod("simulateDesktopNotificationClick",
              &LayoutTestController::simulateDesktopNotificationClick);
@@ -748,73 +744,6 @@ void LayoutTestController::setAsynchronousSpellCheckingEnabled(
     m_shell->webView()->settings()->setAsynchronousSpellCheckingEnabled(
         cppVariantToBool(arguments[0]));
   result->setNull();
-}
-
-void LayoutTestController::shadowRoot(const CppArgumentList& arguments,
-                                      CppVariant* result) {
-  if (arguments.size() != 1 || !arguments[0].isObject()) {
-    result->setNull();
-    return;
-  }
-
-  WebElement element;
-  if (!WebBindings::getElement(arguments[0].value.objectValue, &element)) {
-    result->setNull();
-    return;
-  }
-
-  NPObject* shadowRoot = WebBindings::makeNode(element.shadowRoot());
-  if (!shadowRoot) {
-    result->setNull();
-    return;
-  }
-
-  result->set(shadowRoot);
-  WebBindings::releaseObject(shadowRoot);
-}
-
-void LayoutTestController::ensureShadowRoot(const CppArgumentList& arguments,
-                                            CppVariant* result) {
-  if (arguments.size() != 1 || !arguments[0].isObject()) {
-    result->setNull();
-    return;
-  }
-
-  WebElement element;
-  if (!WebBindings::getElement(arguments[0].value.objectValue, &element)) {
-    result->setNull();
-    return;
-  }
-
-  NPObject* shadowRoot = WebBindings::makeNode(element.ensureShadowRoot());
-  if (!shadowRoot) {
-    result->setNull();
-    return;
-  }
-
-  result->set(shadowRoot);
-  WebBindings::releaseObject(shadowRoot);
-}
-
-void LayoutTestController::removeShadowRoot(const CppArgumentList& arguments,
-                                            CppVariant* result) {
-  if (arguments.size() != 1 || !arguments[0].isObject())
-    return;
-
-  WebElement element;
-  if (!WebBindings::getElement(arguments[0].value.objectValue, &element))
-    return;
-
-  element.removeShadowRoot();
-}
-
-void LayoutTestController::shadowPseudoId(const CppArgumentList& arguments,
-                                          CppVariant* result) {
-  WebElement element;
-  if (!WebBindings::getElement(arguments[0].value.objectValue, &element))
-    result->setNull();
-  else
-    result->set(element.shadowPseudoId().utf8());
 }
 
 void LayoutTestController::showWebInspector(const CppArgumentList&,
