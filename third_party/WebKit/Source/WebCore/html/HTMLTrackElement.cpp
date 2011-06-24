@@ -45,6 +45,8 @@ inline HTMLTrackElement::HTMLTrackElement(const QualifiedName& tagName,
   ASSERT(hasTagName(trackTag));
 }
 
+HTMLTrackElement::~HTMLTrackElement() {}
+
 PassRefPtr<HTMLTrackElement> HTMLTrackElement::create(
     const QualifiedName& tagName,
     Document* document) {
@@ -111,6 +113,13 @@ void HTMLTrackElement::setIsDefault(bool isDefault) {
 
 bool HTMLTrackElement::isURLAttribute(Attribute* attribute) const {
   return attribute->name() == srcAttr;
+}
+
+void HTMLTrackElement::load(ScriptExecutionContext* context) {
+  m_track = LoadableTextTrack::create(kind(), label(), srclang(), isDefault());
+
+  if (hasAttribute(srcAttr))
+    m_track->load(getNonEmptyURLAttribute(srcAttr), context);
 }
 }
 

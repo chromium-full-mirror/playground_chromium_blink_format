@@ -29,21 +29,29 @@
 
 #include "MutableTextTrack.h"
 
-#include "MutableTextTrackImpl.h"
+#include "TextTrack.h"
+#include "TextTrackCue.h"
 
 namespace WebCore {
 
 MutableTextTrack::MutableTextTrack(const String& kind,
                                    const String& label,
-                                   const String& language) {
-  m_private = MutableTextTrackImpl::create(kind, label, language);
-}
+                                   const String& language)
+    : TextTrack(kind, label, language) {}
 
 void MutableTextTrack::addCue(PassRefPtr<TextTrackCue>) {
   // FIXME(62890): Implement.
 }
 
 void MutableTextTrack::removeCue(PassRefPtr<TextTrackCue>) {
+  // FIXME(62890): Implement.
+}
+
+void MutableTextTrack::newCuesLoaded() {
+  // FIXME(62890): Implement.
+}
+
+void MutableTextTrack::fetchNewestCues(Vector<TextTrackCue*>&) {
   // FIXME(62890): Implement.
 }
 
