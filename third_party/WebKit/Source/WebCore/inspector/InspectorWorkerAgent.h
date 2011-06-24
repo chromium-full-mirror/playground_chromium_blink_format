@@ -53,6 +53,7 @@ class InspectorWorkerAgent {
   ~InspectorWorkerAgent();
 
   void setFrontend(InspectorFrontend*);
+  void restore();
   void clearFrontend();
 
   // Called from InspectorInstrumentation
@@ -60,6 +61,7 @@ class InspectorWorkerAgent {
   void workerContextTerminated(WorkerContextProxy*);
 
   // Called from InspectorBackendDispatcher
+  void setWorkerInspectionEnabled(ErrorString*, bool value);
   void connectToWorker(ErrorString*, int workerId);
   void disconnectFromWorker(ErrorString*, int workerId);
   void sendMessageToWorker(ErrorString*,

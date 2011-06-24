@@ -263,11 +263,8 @@ class InspectorInstrumentation {
 #endif
 
 #if ENABLE(WORKERS)
-  static bool willStartWorkerContext(ScriptExecutionContext*,
-                                     WorkerContextProxy*);
   static void didStartWorkerContext(ScriptExecutionContext*,
                                     WorkerContextProxy*,
-                                    bool paused,
                                     const KURL&);
   static void didCreateWorker(ScriptExecutionContext*,
                               intptr_t id,
@@ -1295,20 +1292,11 @@ inline void InspectorInstrumentation::didUseDOMStorage(Page* page,
 #endif
 
 #if ENABLE(WORKERS)
-inline bool InspectorInstrumentation::willStartWorkerContext(
-    ScriptExecutionContext*,
-    WorkerContextProxy*) {
-  return false;
-}
-
 inline void InspectorInstrumentation::didStartWorkerContext(
     ScriptExecutionContext* context,
     WorkerContextProxy* proxy,
-    bool paused,
     const KURL& url) {
 #if ENABLE(INSPECTOR)
-  if (!paused)
-    return;
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
