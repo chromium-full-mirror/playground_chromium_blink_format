@@ -43,6 +43,7 @@ class SVGAnimatedType {
   static PassOwnPtr<SVGAnimatedType> createNumber(float*);
   static PassOwnPtr<SVGAnimatedType> createPointList(SVGPointList*);
   static PassOwnPtr<SVGAnimatedType> createRect(FloatRect*);
+  static PassOwnPtr<SVGAnimatedType> createString(String*);
 
   AnimatedAttributeType type() const { return m_type; }
 
@@ -52,6 +53,7 @@ class SVGAnimatedType {
   float& number();
   SVGPointList& pointList();
   FloatRect& rect();
+  String& string();
 
   String valueAsString();
   bool setValueAsString(const QualifiedName&, const String&);
@@ -71,6 +73,7 @@ class SVGAnimatedType {
     float* number;
     SVGPointList* pointList;
     FloatRect* rect;
+    String* string;
   } m_data;
 };
 
