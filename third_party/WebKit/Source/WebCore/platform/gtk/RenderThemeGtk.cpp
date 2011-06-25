@@ -776,8 +776,10 @@ String RenderThemeGtk::fileListNameForWidth(const Vector<String>& filenames,
     stringByAdoptingFileSystemRepresentation(systemBasename, string);
   } else if (filenames.size() > 1)
     return StringTruncator::rightTruncate(
-        multipleFileUploadText(filenames.size()), width, font);
+        multipleFileUploadText(filenames.size()), width, font,
+        StringTruncator::EnableRoundingHacks);
 
-  return StringTruncator::centerTruncate(string, width, font);
+  return StringTruncator::centerTruncate(string, width, font,
+                                         StringTruncator::EnableRoundingHacks);
 }
 }

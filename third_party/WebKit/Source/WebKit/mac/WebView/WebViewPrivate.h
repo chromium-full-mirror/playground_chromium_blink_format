@@ -388,6 +388,8 @@ backforward list.
 // call it.
 + (void)_setAlwaysUseATSU:(BOOL)f;
 
++ (void)_setAllowsRoundingHacks:(BOOL)allowsRoundingHacks;
+
 - (NSCachedURLResponse*)_cachedResponseForURL:(NSURL*)URL;
 
 #if ENABLE_DASHBOARD_SUPPORT

@@ -475,6 +475,8 @@ TextRun SVGInlineTextBox::constructTextRun(
   if (textRunNeedsRenderingContext(style->font()))
     run.setRenderingContext(SVGTextRunRenderingContext::create(text));
 
+  run.disableRoundingHacks();
+
   // We handle letter & word spacing ourselves.
   run.disableSpacing();
 

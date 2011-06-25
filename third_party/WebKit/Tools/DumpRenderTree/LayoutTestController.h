@@ -450,6 +450,7 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
   void evaluateScriptInIsolatedWorld(unsigned worldID,
                                      JSObjectRef globalObject,
                                      JSStringRef script);
+  void allowRoundingHacks();
 
   void setPOSIXLocale(JSStringRef locale);
 

@@ -582,3 +582,5 @@ void LayoutTestController::deleteLocalStorageForOrigin(JSStringRef URL) {
 void LayoutTestController::setTextDirection(JSStringRef direction) {
   // FIXME: Implement.
 }
+
+void LayoutTestController::allowRoundingHacks() {}

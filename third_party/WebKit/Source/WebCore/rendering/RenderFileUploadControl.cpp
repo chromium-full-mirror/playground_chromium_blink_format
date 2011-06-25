@@ -95,6 +95,7 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
     TextRun textRun = constructTextRun(
         this, font, displayedFilename, style(), TextRun::AllowTrailingExpansion,
         RespectDirection | RespectDirectionOverride);
+    textRun.disableRoundingHacks();
 
     // Determine where the filename should be placed
     int contentLeft = paintOffset.x() + borderLeft() + paddingLeft();

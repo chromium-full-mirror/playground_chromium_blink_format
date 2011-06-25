@@ -165,8 +165,9 @@ unsigned CenterTruncateStringToWidth(LPCTSTR text,
 
   FontCachePurgePreventer fontCachePurgePreventer;
 
-  String result = StringTruncator::centerTruncate(String(text, length), width,
-                                                  makeFont(description));
+  String result = StringTruncator::centerTruncate(
+      String(text, length), width, makeFont(description),
+      StringTruncator::EnableRoundingHacks);
   memcpy(buffer, result.characters(), result.length() * sizeof(UChar));
   buffer[result.length()] = '\0';
   return result.length();
@@ -181,8 +182,9 @@ unsigned RightTruncateStringToWidth(LPCTSTR text,
 
   FontCachePurgePreventer fontCachePurgePreventer;
 
-  String result = StringTruncator::rightTruncate(String(text, length), width,
-                                                 makeFont(description));
+  String result = StringTruncator::rightTruncate(
+      String(text, length), width, makeFont(description),
+      StringTruncator::EnableRoundingHacks);
   memcpy(buffer, result.characters(), result.length() * sizeof(UChar));
   buffer[result.length()] = '\0';
   return result.length();

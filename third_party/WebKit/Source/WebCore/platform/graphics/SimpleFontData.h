@@ -155,6 +155,7 @@ class SimpleFontData : public FontData {
   float platformWidthForGlyph(Glyph) const;
 
   float spaceWidth() const { return m_spaceWidth; }
+  float adjustedSpaceWidth() const { return m_adjustedSpaceWidth; }
   void setSpaceWidth(float spaceWidth) { m_spaceWidth = spaceWidth; }
 
 #if USE(CG) || USE(CAIRO) || PLATFORM(WX) || USE(SKIA_ON_MAC_CHROME)
@@ -274,6 +275,7 @@ class SimpleFontData : public FontData {
 
   Glyph m_spaceGlyph;
   float m_spaceWidth;
+  float m_adjustedSpaceWidth;
 
   Glyph m_zeroWidthSpaceGlyph;
 
