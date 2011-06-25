@@ -34,7 +34,19 @@ class SVGFontData : public SimpleFontData::AdditionalFontData {
 
   virtual ~SVGFontData() {}
 
-  virtual void initializeFontData(SimpleFontData*, int size);
+  virtual void initializeFontData(SimpleFontData*, float fontSize);
+  virtual float widthForSVGGlyph(Glyph, float fontSize) const;
+  virtual bool fillSVGGlyphPage(GlyphPage*,
+                                unsigned offset,
+                                unsigned length,
+                                UChar* buffer,
+                                unsigned bufferLength,
+                                const SimpleFontData*) const;
+  virtual bool applySVGGlyphSelection(WidthIterator&,
+                                      GlyphData&,
+                                      bool mirror,
+                                      int currentCharacter,
+                                      unsigned& advanceLength) const;
 
   SVGFontFaceElement* svgFontFaceElement() const {
     return m_svgFontFaceElement;
@@ -50,6 +62,19 @@ class SVGFontData : public SimpleFontData::AdditionalFontData {
 
  private:
   SVGFontData(SVGFontFaceElement*);
+
+  bool fillBMPGlyphs(SVGFontElement*,
+                     GlyphPage*,
+                     unsigned offset,
+                     unsigned length,
+                     UChar* buffer,
+                     const SimpleFontData*) const;
+  bool fillNonBMPGlyphs(SVGFontElement*,
+                        GlyphPage*,
+                        unsigned offset,
+                        unsigned length,
+                        UChar* buffer,
+                        const SimpleFontData*) const;
 
   // Ths SVGFontFaceElement is kept alive --
   // 1) in the external font case: by the CSSFontFaceSource, which holds a

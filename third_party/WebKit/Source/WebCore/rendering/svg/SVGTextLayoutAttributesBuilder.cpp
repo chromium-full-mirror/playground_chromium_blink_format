@@ -224,6 +224,22 @@ void SVGTextLayoutAttributesBuilder::propagateLayoutAttributes(
             SVGTextMetrics::measureCharacterRange(text, 0, textPosition + 1);
         SVGTextMetrics currentMetrics =
             SVGTextMetrics::measureCharacterRange(text, textPosition, 1);
+        metricsLength = currentMetrics.length();
+
+        // Eventually handle surrogate pairs here.
+        if (!metricsLength) {
+          if (textPosition + 1 == textLength)
+            break;
+
+          startToCurrentMetrics =
+              SVGTextMetrics::measureCharacterRange(text, 0, textPosition + 2);
+          currentMetrics =
+              SVGTextMetrics::measureCharacterRange(text, textPosition, 2);
+          metricsLength = currentMetrics.length();
+        }
+
+        if (!metricsLength)
+          break;
 
         // Frequent case for Arabic text: when measuring a single character the
         // arabic isolated form is taken
@@ -239,7 +255,6 @@ void SVGTextLayoutAttributesBuilder::propagateLayoutAttributes(
           currentMetrics.setWidth(runWidthAdvance);
 
         lastMetrics = startToCurrentMetrics;
-        metricsLength = currentMetrics.length();
 
         if (!preserveWhiteSpace && characterIsSpace(currentCharacter) &&
             characterIsSpaceOrNull(lastCharacter)) {
