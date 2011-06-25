@@ -82,7 +82,8 @@ class RenderSVGText : public RenderSVGBlock {
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool useTransforms,
                                    bool fixed,
-                                   TransformState&) const;
+                                   TransformState&,
+                                   bool* wasFixed = 0) const;
 
   virtual FloatRect objectBoundingBox() const { return frameRect(); }
   virtual FloatRect strokeBoundingBox() const;
