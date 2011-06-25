@@ -316,25 +316,29 @@ void DrawNodeHighlight(GraphicsContext& context,
         borderBox.height() + renderBox->marginTop() +
             renderBox->marginBottom());
 
+    FrameView* containingView = containingFrame->view();
     FloatQuad absContentQuad =
-        renderBox->localToAbsoluteQuad(FloatRect(contentBox));
+        containingView->convertFromRenderer(renderer, FloatRect(contentBox));
     FloatQuad absPaddingQuad =
-        renderBox->localToAbsoluteQuad(FloatRect(paddingBox));
+        containingView->convertFromRenderer(renderer, FloatRect(paddingBox));
     FloatQuad absBorderQuad =
-        renderBox->localToAbsoluteQuad(FloatRect(borderBox));
+        containingView->convertFromRenderer(renderer, FloatRect(borderBox));
     FloatQuad absMarginQuad =
-        renderBox->localToAbsoluteQuad(FloatRect(marginBox));
+        containingView->convertFromRenderer(renderer, FloatRect(marginBox));
 
-    absContentQuad.move(mainFrameOffset);
-    absPaddingQuad.move(mainFrameOffset);
-    absBorderQuad.move(mainFrameOffset);
-    absMarginQuad.move(mainFrameOffset);
+    absContentQuad =
+        containingView->convertToRootContainingView(absContentQuad);
+    absPaddingQuad =
+        containingView->convertToRootContainingView(absPaddingQuad);
+    absBorderQuad = containingView->convertToRootContainingView(absBorderQuad);
+    absMarginQuad = containingView->convertToRootContainingView(absMarginQuad);
 
     titleAnchorBox = absMarginQuad.enclosingBoundingBox();
 
     drawHighlightForBox(context, absContentQuad, absPaddingQuad, absBorderQuad,
                         absMarginQuad, mode);
   } else if (renderer->isRenderInline() || isSVGRenderer) {
+    // FIXME: Does not handle transformed content correctly.
     // FIXME: We should show margins/padding/border for inlines.
     Vector<FloatQuad> lineBoxQuads;
     renderer->absoluteQuads(lineBoxQuads);

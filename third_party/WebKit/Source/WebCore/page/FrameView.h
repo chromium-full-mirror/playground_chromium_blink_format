@@ -290,6 +290,11 @@ class FrameView : public ScrollView {
   virtual IntPoint convertToRenderer(const RenderObject*,
                                      const IntPoint&) const;
 
+  // Conversion with FloatQuads, to keep transformed coordinates.
+  virtual FloatQuad convertFromRenderer(const RenderObject*,
+                                        const FloatQuad&) const;
+  virtual FloatQuad convertToContainingView(const FloatQuad&) const;
+
   bool isFrameViewScrollCorner(RenderScrollbarPart* scrollCorner) const {
     return m_scrollCorner == scrollCorner;
   }
