@@ -381,11 +381,11 @@ class ARMThumbImmediate {
     ASSERT(isUInt8());
     return m_value.asInt;
   }
-  uint8_t getUInt9() {
+  uint16_t getUInt9() {
     ASSERT(isUInt9());
     return m_value.asInt;
   }
-  uint8_t getUInt10() {
+  uint16_t getUInt10() {
     ASSERT(isUInt10());
     return m_value.asInt;
   }
@@ -736,11 +736,12 @@ class ARMv7Assembler {
 
     if (rn == ARMRegisters::sp) {
       if (!(rd & 8) && imm.isUInt10()) {
-        m_formatter.oneWordOp5Reg3Imm8(OP_ADD_SP_imm_T1, rd,
-                                       imm.getUInt10() >> 2);
+        m_formatter.oneWordOp5Reg3Imm8(
+            OP_ADD_SP_imm_T1, rd, static_cast<uint8_t>(imm.getUInt10() >> 2));
         return;
       } else if ((rd == ARMRegisters::sp) && imm.isUInt9()) {
-        m_formatter.oneWordOp9Imm7(OP_ADD_SP_imm_T2, imm.getUInt9() >> 2);
+        m_formatter.oneWordOp9Imm7(OP_ADD_SP_imm_T2,
+                                   static_cast<uint8_t>(imm.getUInt9() >> 2));
         return;
       }
     } else if (!((rd | rn) & 8)) {
@@ -989,7 +990,8 @@ class ARMv7Assembler {
       m_formatter.oneWordOp5Imm5Reg3Reg3(OP_LDR_imm_T1, imm.getUInt7() >> 2, rn,
                                          rt);
     else if ((rn == ARMRegisters::sp) && !(rt & 8) && imm.isUInt10())
-      m_formatter.oneWordOp5Reg3Imm8(OP_LDR_imm_T2, rt, imm.getUInt10() >> 2);
+      m_formatter.oneWordOp5Reg3Imm8(
+          OP_LDR_imm_T2, rt, static_cast<uint8_t>(imm.getUInt10() >> 2));
     else
       m_formatter.twoWordOp12Reg4Reg4Imm12(OP_LDR_imm_T3, rn, rt,
                                            imm.getUInt12());
@@ -1328,7 +1330,8 @@ class ARMv7Assembler {
       m_formatter.oneWordOp5Imm5Reg3Reg3(OP_STR_imm_T1, imm.getUInt7() >> 2, rn,
                                          rt);
     else if ((rn == ARMRegisters::sp) && !(rt & 8) && imm.isUInt10())
-      m_formatter.oneWordOp5Reg3Imm8(OP_STR_imm_T2, rt, imm.getUInt10() >> 2);
+      m_formatter.oneWordOp5Reg3Imm8(
+          OP_STR_imm_T2, rt, static_cast<uint8_t>(imm.getUInt10() >> 2));
     else
       m_formatter.twoWordOp12Reg4Reg4Imm12(OP_STR_imm_T3, rn, rt,
                                            imm.getUInt12());
@@ -1388,7 +1391,8 @@ class ARMv7Assembler {
     ASSERT(imm.isValid());
 
     if ((rn == ARMRegisters::sp) && (rd == ARMRegisters::sp) && imm.isUInt9()) {
-      m_formatter.oneWordOp9Imm7(OP_SUB_SP_imm_T1, imm.getUInt9() >> 2);
+      m_formatter.oneWordOp9Imm7(OP_SUB_SP_imm_T1,
+                                 static_cast<uint8_t>(imm.getUInt9() >> 2));
       return;
     } else if (!((rd | rn) & 8)) {
       if (imm.isUInt3()) {
@@ -1450,7 +1454,8 @@ class ARMv7Assembler {
     ASSERT(imm.isValid());
 
     if ((rn == ARMRegisters::sp) && (rd == ARMRegisters::sp) && imm.isUInt9()) {
-      m_formatter.oneWordOp9Imm7(OP_SUB_SP_imm_T1, imm.getUInt9() >> 2);
+      m_formatter.oneWordOp9Imm7(OP_SUB_SP_imm_T1,
+                                 static_cast<uint8_t>(imm.getUInt9() >> 2));
       return;
     } else if (!((rd | rn) & 8)) {
       if (imm.isUInt3()) {
