@@ -30,6 +30,7 @@ class Color;
 class FloatRect;
 class SVGAngle;
 class SVGLength;
+class SVGNumberList;
 class SVGPointList;
 
 class SVGAnimatedType {
@@ -42,6 +43,7 @@ class SVGAnimatedType {
   static PassOwnPtr<SVGAnimatedType> createColor(Color*);
   static PassOwnPtr<SVGAnimatedType> createLength(SVGLength*);
   static PassOwnPtr<SVGAnimatedType> createNumber(float*);
+  static PassOwnPtr<SVGAnimatedType> createNumberList(SVGNumberList*);
   static PassOwnPtr<SVGAnimatedType> createPath(PassOwnPtr<SVGPathByteStream>);
   static PassOwnPtr<SVGAnimatedType> createPointList(SVGPointList*);
   static PassOwnPtr<SVGAnimatedType> createRect(FloatRect*);
@@ -53,6 +55,7 @@ class SVGAnimatedType {
   Color& color();
   SVGLength& length();
   float& number();
+  SVGNumberList& numberList();
   SVGPathByteStream* path();
   SVGPointList& pointList();
   FloatRect& rect();
@@ -74,6 +77,7 @@ class SVGAnimatedType {
     Color* color;
     SVGLength* length;
     float* number;
+    SVGNumberList* numberList;
     SVGPathByteStream* path;
     SVGPointList* pointList;
     FloatRect* rect;

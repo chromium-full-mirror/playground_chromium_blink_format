@@ -118,7 +118,6 @@ AnimatedAttributeType SVGAnimateElement::determineAnimatedAttributeType(
       return AnimatedAngle;
     case AnimatedBoolean:
     case AnimatedEnumeration:
-    case AnimatedNumberList:
     case AnimatedNumberOptionalNumber:
     case AnimatedLengthList:
     case AnimatedPreserveAspectRatio:
@@ -131,6 +130,8 @@ AnimatedAttributeType SVGAnimateElement::determineAnimatedAttributeType(
     case AnimatedInteger:
     case AnimatedNumber:
       return AnimatedNumber;
+    case AnimatedNumberList:
+      return AnimatedNumberList;
     case AnimatedPath:
       return AnimatedPath;
     case AnimatedPoints:
@@ -173,6 +174,7 @@ void SVGAnimateElement::calculateAnimatedValue(float percentage,
     case AnimatedColor:
     case AnimatedLength:
     case AnimatedNumber:
+    case AnimatedNumberList:
     case AnimatedPath:
     case AnimatedPoints:
     case AnimatedRect:
@@ -239,6 +241,7 @@ bool SVGAnimateElement::calculateFromAndToValues(const String& fromString,
     case AnimatedColor:
     case AnimatedLength:
     case AnimatedNumber:
+    case AnimatedNumberList:
     case AnimatedPath:
     case AnimatedPoints:
     case AnimatedRect:
@@ -266,6 +269,7 @@ bool SVGAnimateElement::calculateFromAndByValues(const String& fromString,
     case AnimatedColor:
     case AnimatedLength:
     case AnimatedNumber:
+    case AnimatedNumberList:
     case AnimatedPoints:
     case AnimatedRect:
     case AnimatedString:
@@ -291,6 +295,7 @@ void SVGAnimateElement::resetToBaseValue(const String& baseString) {
     case AnimatedColor:
     case AnimatedLength:
     case AnimatedNumber:
+    case AnimatedNumberList:
     case AnimatedPath:
     case AnimatedPoints:
     case AnimatedRect:
@@ -314,6 +319,7 @@ void SVGAnimateElement::applyResultsToTarget() {
     case AnimatedColor:
     case AnimatedLength:
     case AnimatedNumber:
+    case AnimatedNumberList:
     case AnimatedPath:
     case AnimatedPoints:
     case AnimatedRect:
@@ -339,6 +345,7 @@ float SVGAnimateElement::calculateDistance(const String& fromString,
     case AnimatedColor:
     case AnimatedLength:
     case AnimatedNumber:
+    case AnimatedNumberList:
     case AnimatedPath:
     case AnimatedPoints:
     case AnimatedRect:
