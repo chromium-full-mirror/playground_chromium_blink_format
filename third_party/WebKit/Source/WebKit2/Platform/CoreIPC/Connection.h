@@ -260,6 +260,9 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   void processIncomingMessage(MessageID, PassOwnPtr<ArgumentDecoder>);
   void processIncomingSyncReply(PassOwnPtr<ArgumentDecoder>);
 
+  void addQueueClientOnWorkQueue(QueueClient*);
+  void removeQueueClientOnWorkQueue(QueueClient*);
+
   bool canSendOutgoingMessages() const;
   bool platformCanSendOutgoingMessages() const;
   void sendOutgoingMessages();
@@ -291,7 +294,6 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   WorkQueue m_connectionQueue;
   RunLoop* m_clientRunLoop;
 
-  Mutex m_connectionQueueClientsMutex;
   Vector<QueueClient*> m_connectionQueueClients;
 
   unsigned m_inDispatchMessageCount;
