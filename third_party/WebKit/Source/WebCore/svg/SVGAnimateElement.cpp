@@ -118,7 +118,6 @@ AnimatedAttributeType SVGAnimateElement::determineAnimatedAttributeType(
       return AnimatedAngle;
     case AnimatedBoolean:
     case AnimatedEnumeration:
-    case AnimatedNumberOptionalNumber:
     case AnimatedLengthList:
     case AnimatedPreserveAspectRatio:
     case AnimatedString:
@@ -132,6 +131,8 @@ AnimatedAttributeType SVGAnimateElement::determineAnimatedAttributeType(
       return AnimatedNumber;
     case AnimatedNumberList:
       return AnimatedNumberList;
+    case AnimatedNumberOptionalNumber:
+      return AnimatedNumberOptionalNumber;
     case AnimatedPath:
       return AnimatedPath;
     case AnimatedPoints:
@@ -175,6 +176,7 @@ void SVGAnimateElement::calculateAnimatedValue(float percentage,
     case AnimatedLength:
     case AnimatedNumber:
     case AnimatedNumberList:
+    case AnimatedNumberOptionalNumber:
     case AnimatedPath:
     case AnimatedPoints:
     case AnimatedRect:
@@ -242,6 +244,7 @@ bool SVGAnimateElement::calculateFromAndToValues(const String& fromString,
     case AnimatedLength:
     case AnimatedNumber:
     case AnimatedNumberList:
+    case AnimatedNumberOptionalNumber:
     case AnimatedPath:
     case AnimatedPoints:
     case AnimatedRect:
@@ -270,6 +273,7 @@ bool SVGAnimateElement::calculateFromAndByValues(const String& fromString,
     case AnimatedLength:
     case AnimatedNumber:
     case AnimatedNumberList:
+    case AnimatedNumberOptionalNumber:
     case AnimatedPoints:
     case AnimatedRect:
     case AnimatedString:
@@ -296,6 +300,7 @@ void SVGAnimateElement::resetToBaseValue(const String& baseString) {
     case AnimatedLength:
     case AnimatedNumber:
     case AnimatedNumberList:
+    case AnimatedNumberOptionalNumber:
     case AnimatedPath:
     case AnimatedPoints:
     case AnimatedRect:
@@ -320,6 +325,7 @@ void SVGAnimateElement::applyResultsToTarget() {
     case AnimatedLength:
     case AnimatedNumber:
     case AnimatedNumberList:
+    case AnimatedNumberOptionalNumber:
     case AnimatedPath:
     case AnimatedPoints:
     case AnimatedRect:
@@ -346,6 +352,7 @@ float SVGAnimateElement::calculateDistance(const String& fromString,
     case AnimatedLength:
     case AnimatedNumber:
     case AnimatedNumberList:
+    case AnimatedNumberOptionalNumber:
     case AnimatedPath:
     case AnimatedPoints:
     case AnimatedRect:
