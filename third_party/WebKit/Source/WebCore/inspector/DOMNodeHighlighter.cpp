@@ -151,7 +151,7 @@ void drawElementTitle(GraphicsContext& context,
                       const IntRect& boundingBox,
                       const IntRect& anchorBox,
                       const FloatRect& overlayRect,
-                      WebCore::Settings* settings) {
+                      Settings* settings) {
   static const int rectInflatePx = 4;
   static const int fontHeightPx = 12;
   static const int borderWidthPx = 1;
@@ -353,7 +353,7 @@ void DrawNodeHighlight(GraphicsContext& context,
   if (!node->isElementNode())
     return;
 
-  WebCore::Settings* settings = containingFrame->settings();
+  Settings* settings = containingFrame->settings();
   if (mode == DOMNodeHighlighter::HighlightAll)
     drawElementTitle(context, node, boundingBox, titleAnchorBox, overlayRect,
                      settings);
