@@ -375,7 +375,7 @@ class HTMLMediaElement : public HTMLElement,
   void refreshCachedTime() const;
 
   bool hasMediaControls();
-  void ensureMediaControls();
+  bool createMediaControls();
 
   virtual void* preDispatchEventHandler(Event*);
 
