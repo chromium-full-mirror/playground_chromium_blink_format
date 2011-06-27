@@ -43,7 +43,7 @@ class SharedBufferChunkReader;
 // MHTML files.
 class MIMEHeader : public RefCounted<MIMEHeader> {
  public:
-  enum Encoding { QuotedPrintable, Base64, SevenBit, Unknown };
+  enum Encoding { QuotedPrintable, Base64, SevenBit, Binary, Unknown };
 
   static PassRefPtr<MIMEHeader> parseHeader(
       SharedBufferChunkReader* crLFLineReader);
