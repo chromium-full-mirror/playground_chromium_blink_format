@@ -28,7 +28,7 @@
 
 namespace WebCore {
 
-enum EUnicodeBidi { UBNormal, Embed, Override, Isolate };
+enum EUnicodeBidi { UBNormal, Embed, Override, Isolate, Plaintext };
 }
 
 #endif

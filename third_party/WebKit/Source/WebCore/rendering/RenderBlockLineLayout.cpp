@@ -113,6 +113,26 @@ static int inlineLogicalWidth(RenderObject* child,
   return extraWidth;
 }
 
+static void determineParagraphDirection(TextDirection& dir,
+                                        InlineIterator iter) {
+  while (!iter.atEnd()) {
+    if (iter.atParagraphSeparator())
+      return;
+    if (UChar current = iter.current()) {
+      Direction charDirection = direction(current);
+      if (charDirection == LeftToRight) {
+        dir = LTR;
+        return;
+      }
+      if (charDirection == RightToLeft || charDirection == RightToLeftArabic) {
+        dir = RTL;
+        return;
+      }
+    }
+    iter.increment();
+  }
+}
+
 static void checkMidpoints(LineMidpointState& lineMidpointState,
                            InlineIterator& lBreak) {
   // Check to see if our last midpoint is a start point beyond the line break.
@@ -1163,6 +1183,7 @@ void RenderBlock::layoutRunsAndFloats(LineLayoutState& layoutState,
     lineInfo.setEmpty(true);
 
     InlineIterator oldEnd = end;
+    bool isNewUBAParagraph = lineInfo.previousLineBrokeCleanly();
     FloatingObject* lastFloatFromPreviousLine =
         (m_floatingObjects && !m_floatingObjects->set().isEmpty())
             ? m_floatingObjects->set().last()
@@ -1193,6 +1214,14 @@ void RenderBlock::layoutRunsAndFloats(LineLayoutState& layoutState,
                ? (style()->direction() == LTR ? VisualLeftToRightOverride
                                               : VisualRightToLeftOverride)
                : NoVisualOverride);
+
+      if (isNewUBAParagraph && style()->unicodeBidi() == Plaintext &&
+          !resolver.context()->parent()) {
+        TextDirection direction = style()->direction();
+        determineParagraphDirection(direction, resolver.position());
+        resolver.setStatus(
+            BidiStatus(direction, style()->unicodeBidi() == Override));
+      }
       // FIXME: This ownership is reversed. We should own the BidiRunList and
       // pass it to createBidiRunsForLine.
       BidiRunList<BidiRun>& bidiRuns = resolver.runs();
@@ -1657,8 +1686,13 @@ RootInlineBox* RenderBlock::determineStartPosition(
         InlineIterator(this, last->lineBreakObj(), last->lineBreakPos()));
     resolver.setStatus(last->lineBreakBidiStatus());
   } else {
+    TextDirection direction = style()->direction();
+    if (style()->unicodeBidi() == Plaintext)
+      determineParagraphDirection(
+          direction,
+          InlineIterator(this, bidiFirstNotSkippingInlines(this), 0));
     resolver.setStatus(
-        BidiStatus(style()->direction(), style()->unicodeBidi() == Override));
+        BidiStatus(direction, style()->unicodeBidi() == Override));
     resolver.setPosition(
         InlineIterator(this, bidiFirstSkippingInlines(this, &resolver), 0));
   }
