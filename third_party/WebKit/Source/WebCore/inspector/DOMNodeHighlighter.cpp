@@ -252,10 +252,9 @@ void drawElementTitle(GraphicsContext& context,
 
 namespace DOMNodeHighlighter {
 
-void DrawNodeHighlight(GraphicsContext& context,
+void drawNodeHighlight(GraphicsContext& context,
                        Node* node,
                        HighlightMode mode) {
-  node->document()->updateLayoutIgnorePendingStylesheets();
   RenderObject* renderer = node->renderer();
   Frame* containingFrame = node->document()->frame();
 
