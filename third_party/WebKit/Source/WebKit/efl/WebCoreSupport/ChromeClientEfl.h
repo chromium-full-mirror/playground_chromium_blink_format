@@ -79,7 +79,7 @@ class ChromeClientEfl : public ChromeClient {
 
   virtual void createSelectPopup(PopupMenuClient*,
                                  int selected,
-                                 const IntRect& rect);
+                                 const IntRect&);
   virtual bool destroySelectPopup();
 
   virtual void setResizable(bool);
@@ -92,7 +92,7 @@ class ChromeClientEfl : public ChromeClient {
                                    const String& sourceID);
 
   virtual bool canRunBeforeUnloadConfirmPanel();
-  virtual bool runBeforeUnloadConfirmPanel(const String& message, Frame* frame);
+  virtual bool runBeforeUnloadConfirmPanel(const String& message, Frame*);
 
   virtual void closeWindowSoon();
 

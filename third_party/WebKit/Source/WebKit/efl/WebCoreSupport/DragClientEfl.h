@@ -48,7 +48,7 @@ class DragClientEfl : public WebCore::DragClient {
   virtual WebCore::DragSourceAction dragSourceActionMaskForPoint(
       const WebCore::IntPoint& windowPoint);
 
-  virtual void startDrag(WebCore::DragImageRef dragImage,
+  virtual void startDrag(WebCore::DragImageRef,
                          const WebCore::IntPoint& dragImageOrigin,
                          const WebCore::IntPoint& eventPos,
                          WebCore::Clipboard*,
