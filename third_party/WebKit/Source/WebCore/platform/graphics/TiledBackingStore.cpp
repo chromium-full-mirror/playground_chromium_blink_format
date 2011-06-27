@@ -30,6 +30,11 @@ namespace WebCore {
 static const int defaultTileWidth = 512;
 static const int defaultTileHeight = 512;
 
+static IntPoint innerBottomRight(const IntRect& rect) {
+  // Actually, the rect does not contain rect.maxX(). Refer to IntRect::contain.
+  return IntPoint(rect.maxX() - 1, rect.maxY() - 1);
+}
+
 TiledBackingStore::TiledBackingStore(TiledBackingStoreClient* client)
     : m_client(client),
       m_tileBufferUpdateTimer(
@@ -72,7 +77,7 @@ void TiledBackingStore::invalidate(const IntRect& contentsDirtyRect) {
 
   Tile::Coordinate topLeft = tileCoordinateForPoint(dirtyRect.location());
   Tile::Coordinate bottomRight =
-      tileCoordinateForPoint(IntPoint(dirtyRect.maxX(), dirtyRect.maxY()));
+      tileCoordinateForPoint(innerBottomRight(dirtyRect));
 
   for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
        ++yCoordinate) {
@@ -136,7 +141,7 @@ void TiledBackingStore::paint(GraphicsContext* context, const IntRect& rect) {
 
   Tile::Coordinate topLeft = tileCoordinateForPoint(dirtyRect.location());
   Tile::Coordinate bottomRight =
-      tileCoordinateForPoint(IntPoint(dirtyRect.maxX(), dirtyRect.maxY()));
+      tileCoordinateForPoint(innerBottomRight(dirtyRect));
 
   for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
        ++yCoordinate) {
@@ -242,7 +247,7 @@ void TiledBackingStore::createTiles() {
   unsigned requiredTileCount = 0;
   Tile::Coordinate topLeft = tileCoordinateForPoint(coverRect.location());
   Tile::Coordinate bottomRight =
-      tileCoordinateForPoint(IntPoint(coverRect.maxX(), coverRect.maxY()));
+      tileCoordinateForPoint(innerBottomRight(coverRect));
   for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
        ++yCoordinate) {
     for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
