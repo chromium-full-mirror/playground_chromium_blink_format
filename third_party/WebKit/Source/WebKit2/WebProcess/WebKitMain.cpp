@@ -159,9 +159,9 @@ static void pauseProcessIfNeeded(HMODULE module) {
   // web process's lifetime.
   const unsigned short highBitMaskShort = 0x8000;
   if (!getenv("WEBKIT2_PAUSE_WEB_PROCESS_ON_LAUNCH") &&
-      !(::GetKeyState(VK_CONTROL) & highBitMaskShort) &&
-      (::GetKeyState(VK_MENU) & highBitMaskShort) &&
-      (::GetKeyState(VK_SHIFT) & highBitMaskShort))
+      !((::GetKeyState(VK_CONTROL) & highBitMaskShort) &&
+        (::GetKeyState(VK_MENU) & highBitMaskShort) &&
+        (::GetKeyState(VK_SHIFT) & highBitMaskShort)))
     return;
 
   wchar_t path[MAX_PATH];
