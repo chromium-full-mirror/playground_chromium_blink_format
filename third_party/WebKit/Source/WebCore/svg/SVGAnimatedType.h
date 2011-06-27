@@ -23,8 +23,6 @@
 #if ENABLE(SVG) && ENABLE(SVG_ANIMATION)
 #include "SVGElement.h"
 
-using namespace std;
-
 namespace WebCore {
 
 class Color;
@@ -49,7 +47,7 @@ class SVGAnimatedType {
   static PassOwnPtr<SVGAnimatedType> createNumber(float*);
   static PassOwnPtr<SVGAnimatedType> createNumberList(SVGNumberList*);
   static PassOwnPtr<SVGAnimatedType> createNumberOptionalNumber(
-      pair<float, float>*);
+      std::pair<float, float>*);
   static PassOwnPtr<SVGAnimatedType> createPath(PassOwnPtr<SVGPathByteStream>);
   static PassOwnPtr<SVGAnimatedType> createPointList(SVGPointList*);
   static PassOwnPtr<SVGAnimatedType> createRect(FloatRect*);
@@ -63,7 +61,7 @@ class SVGAnimatedType {
   SVGLengthList& lengthList();
   float& number();
   SVGNumberList& numberList();
-  pair<float, float>& numberOptionalNumber();
+  std::pair<float, float>& numberOptionalNumber();
   SVGPathByteStream* path();
   SVGPointList& pointList();
   FloatRect& rect();
@@ -87,7 +85,7 @@ class SVGAnimatedType {
     SVGLengthList* lengthList;
     float* number;
     SVGNumberList* numberList;
-    pair<float, float>* numberOptionalNumber;
+    std::pair<float, float>* numberOptionalNumber;
     SVGPathByteStream* path;
     SVGPointList* pointList;
     FloatRect* rect;
