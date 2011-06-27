@@ -73,7 +73,6 @@ class CompositeEditCommand : public EditCommand {
   virtual void deleteTextFromNode(PassRefPtr<Text>,
                                   unsigned offset,
                                   unsigned count);
-  void inputText(const String&, bool selectInsertedText = false);
   void insertNodeAfter(PassRefPtr<Node>, PassRefPtr<Node> refChild);
   void insertNodeAt(PassRefPtr<Node>, const Position&);
   void insertNodeAtTabSpanPosition(PassRefPtr<Node>, const Position&);
