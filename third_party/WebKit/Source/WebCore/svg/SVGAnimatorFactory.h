@@ -30,6 +30,7 @@
 #include "SVGAnimatedNumberOptionalNumber.h"
 #include "SVGAnimatedPath.h"
 #include "SVGAnimatedPointList.h"
+#include "SVGAnimatedPreserveAspectRatio.h"
 #include "SVGAnimatedRect.h"
 #include "SVGAnimatedString.h"
 
@@ -75,6 +76,9 @@ class SVGAnimatorFactory {
       case AnimatedPoints:
         return adoptPtr(
             new SVGAnimatedPointListAnimator(animationElement, contextElement));
+      case AnimatedPreserveAspectRatio:
+        return adoptPtr(new SVGAnimatedPreserveAspectRatioAnimator(
+            animationElement, contextElement));
       case AnimatedRect:
         return adoptPtr(
             new SVGAnimatedRectAnimator(animationElement, contextElement));

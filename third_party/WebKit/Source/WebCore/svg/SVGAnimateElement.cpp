@@ -110,15 +110,12 @@ AnimatedAttributeType SVGAnimateElement::determineAnimatedAttributeType(
       (hasTagName(SVGNames::animateColorTag) && type != AnimatedColor))
     return AnimatedUnknown;
 
-  // FIXME: We need type specific animations in the future. Many animations
-  // marked as AnimatedString today will
-  // support continuous animations.
+  // FIXME: Animator for AnimatedBoolean and AnimatedEnumeration missing.
   switch (type) {
     case AnimatedAngle:
       return AnimatedAngle;
     case AnimatedBoolean:
     case AnimatedEnumeration:
-    case AnimatedPreserveAspectRatio:
     case AnimatedString:
       return AnimatedString;
     case AnimatedColor:
@@ -138,6 +135,8 @@ AnimatedAttributeType SVGAnimateElement::determineAnimatedAttributeType(
       return AnimatedPath;
     case AnimatedPoints:
       return AnimatedPoints;
+    case AnimatedPreserveAspectRatio:
+      return AnimatedPreserveAspectRatio;
     case AnimatedRect:
       return AnimatedRect;
     case AnimatedTransformList:
@@ -181,6 +180,7 @@ void SVGAnimateElement::calculateAnimatedValue(float percentage,
     case AnimatedNumberOptionalNumber:
     case AnimatedPath:
     case AnimatedPoints:
+    case AnimatedPreserveAspectRatio:
     case AnimatedRect:
     case AnimatedString: {
       ASSERT(m_animator);
@@ -250,6 +250,7 @@ bool SVGAnimateElement::calculateFromAndToValues(const String& fromString,
     case AnimatedNumberOptionalNumber:
     case AnimatedPath:
     case AnimatedPoints:
+    case AnimatedPreserveAspectRatio:
     case AnimatedRect:
     case AnimatedString:
       ensureAnimator()->calculateFromAndToValues(m_fromType, m_toType,
@@ -279,6 +280,7 @@ bool SVGAnimateElement::calculateFromAndByValues(const String& fromString,
     case AnimatedNumberList:
     case AnimatedNumberOptionalNumber:
     case AnimatedPoints:
+    case AnimatedPreserveAspectRatio:
     case AnimatedRect:
     case AnimatedString:
       ensureAnimator()->calculateFromAndByValues(m_fromType, m_toType,
@@ -308,6 +310,7 @@ void SVGAnimateElement::resetToBaseValue(const String& baseString) {
     case AnimatedNumberOptionalNumber:
     case AnimatedPath:
     case AnimatedPoints:
+    case AnimatedPreserveAspectRatio:
     case AnimatedRect:
     case AnimatedString: {
       if (!m_animatedType)
@@ -334,6 +337,7 @@ void SVGAnimateElement::applyResultsToTarget() {
     case AnimatedNumberOptionalNumber:
     case AnimatedPath:
     case AnimatedPoints:
+    case AnimatedPreserveAspectRatio:
     case AnimatedRect:
     case AnimatedString:
       valueToApply = m_animatedType->valueAsString();
@@ -362,6 +366,7 @@ float SVGAnimateElement::calculateDistance(const String& fromString,
     case AnimatedNumberOptionalNumber:
     case AnimatedPath:
     case AnimatedPoints:
+    case AnimatedPreserveAspectRatio:
     case AnimatedRect:
     case AnimatedString:
       return ensureAnimator()->calculateDistance(fromString, toString);
