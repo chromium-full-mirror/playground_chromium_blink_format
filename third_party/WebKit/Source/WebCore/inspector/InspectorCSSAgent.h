@@ -67,7 +67,8 @@ class InspectorCSSAgent : public InspectorDOMAgent::DOMListener {
   void reset();
   void getStylesForNode(ErrorString*,
                         int nodeId,
-                        RefPtr<InspectorObject>* result);
+                        const PassRefPtr<InspectorArray>* forcedPseudoClasses,
+                        PassRefPtr<InspectorObject>* result);
   void getInlineStyleForNode(ErrorString*,
                              int nodeId,
                              RefPtr<InspectorObject>* style);
