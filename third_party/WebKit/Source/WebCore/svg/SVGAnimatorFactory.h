@@ -24,6 +24,7 @@
 #include "SVGAnimatedAngle.h"
 #include "SVGAnimatedColor.h"
 #include "SVGAnimatedLength.h"
+#include "SVGAnimatedLengthList.h"
 #include "SVGAnimatedNumber.h"
 #include "SVGAnimatedNumberList.h"
 #include "SVGAnimatedNumberOptionalNumber.h"
@@ -56,6 +57,9 @@ class SVGAnimatorFactory {
       case AnimatedLength:
         return adoptPtr(
             new SVGAnimatedLengthAnimator(animationElement, contextElement));
+      case AnimatedLengthList:
+        return adoptPtr(new SVGAnimatedLengthListAnimator(animationElement,
+                                                          contextElement));
       case AnimatedNumber:
         return adoptPtr(
             new SVGAnimatedNumberAnimator(animationElement, contextElement));
