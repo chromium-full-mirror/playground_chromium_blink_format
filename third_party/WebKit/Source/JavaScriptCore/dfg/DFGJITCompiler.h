@@ -226,9 +226,9 @@ class JITCompiler : public MacroAssembler {
 
   void addPropertyAccess(JITCompiler::Call functionCall,
                          intptr_t deltaCheckToCall,
-                         intptr_t deltaCallToLoad) {
-    m_propertyAccesses.append(
-        PropertyAccessRecord(functionCall, deltaCheckToCall, deltaCallToLoad));
+                         intptr_t deltaCallToLoadOrStore) {
+    m_propertyAccesses.append(PropertyAccessRecord(
+        functionCall, deltaCheckToCall, deltaCallToLoadOrStore));
   }
 
  private:
@@ -258,14 +258,14 @@ class JITCompiler : public MacroAssembler {
   struct PropertyAccessRecord {
     PropertyAccessRecord(JITCompiler::Call functionCall,
                          intptr_t deltaCheckToCall,
-                         intptr_t deltaCallToLoad)
+                         intptr_t deltaCallToLoadOrStore)
         : m_functionCall(functionCall),
           m_deltaCheckToCall(deltaCheckToCall),
-          m_deltaCallToLoad(deltaCallToLoad) {}
+          m_deltaCallToLoadOrStore(deltaCallToLoadOrStore) {}
 
     JITCompiler::Call m_functionCall;
     intptr_t m_deltaCheckToCall;
-    intptr_t m_deltaCallToLoad;
+    intptr_t m_deltaCallToLoadOrStore;
   };
 
   Vector<PropertyAccessRecord, 4> m_propertyAccesses;

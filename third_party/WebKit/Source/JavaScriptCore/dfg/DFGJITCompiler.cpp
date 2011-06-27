@@ -442,7 +442,8 @@ void JITCompiler::compileFunction(JITCode& entry,
     info.callReturnLocation =
         linkBuffer.locationOf(m_propertyAccesses[i].m_functionCall);
     info.u.unset.deltaCheckToCall = m_propertyAccesses[i].m_deltaCheckToCall;
-    info.u.unset.deltaCallToLoad = m_propertyAccesses[i].m_deltaCallToLoad;
+    info.u.unset.deltaCallToLoadOrStore =
+        m_propertyAccesses[i].m_deltaCallToLoadOrStore;
   }
 
   // FIXME: switch the register file check & arity check over to DFGOpertaion

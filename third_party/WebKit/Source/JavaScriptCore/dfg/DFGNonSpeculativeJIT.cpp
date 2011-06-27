@@ -821,14 +821,16 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
     case PutById: {
       JSValueOperand base(this, node.child1);
       JSValueOperand value(this, node.child2);
+      GPRTemporary scratch(this, base);
       GPRReg valueGPR = value.gpr();
       GPRReg baseGPR = base.gpr();
-      flushRegisters();
 
-      callOperation(m_jit.codeBlock()->isStrictMode()
-                        ? operationPutByIdStrict
-                        : operationPutByIdNonStrict,
-                    valueGPR, baseGPR, identifier(node.identifierNumber()));
+      JITCompiler::Jump notCell = m_jit.branchTestPtr(
+          MacroAssembler::NonZero, baseGPR, GPRInfo::tagMaskRegister);
+
+      cachedPutById(baseGPR, valueGPR, scratch.gpr(), node.identifierNumber(),
+                    NotDirect, notCell);
+
       noResult(m_compileIndex);
       break;
     }
@@ -836,14 +838,16 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
     case PutByIdDirect: {
       JSValueOperand base(this, node.child1);
       JSValueOperand value(this, node.child2);
+      GPRTemporary scratch(this, base);
       GPRReg valueGPR = value.gpr();
       GPRReg baseGPR = base.gpr();
-      flushRegisters();
 
-      callOperation(m_jit.codeBlock()->isStrictMode()
-                        ? operationPutByIdDirectStrict
-                        : operationPutByIdDirectNonStrict,
-                    valueGPR, baseGPR, identifier(node.identifierNumber()));
+      JITCompiler::Jump notCell = m_jit.branchTestPtr(
+          MacroAssembler::NonZero, baseGPR, GPRInfo::tagMaskRegister);
+
+      cachedPutById(baseGPR, valueGPR, scratch.gpr(), node.identifierNumber(),
+                    Direct, notCell);
+
       noResult(m_compileIndex);
       break;
     }
