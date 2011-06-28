@@ -169,8 +169,9 @@ void RenderFileUploadControl::computePreferredLogicalWidths() {
     // characters
     // (using "0" as the nominal character).
     const UChar ch = '0';
+    const String str = String(&ch, 1);
     float charWidth = font.width(constructTextRun(
-        this, font, String(&ch, 1), style, TextRun::AllowTrailingExpansion));
+        this, font, str, style, TextRun::AllowTrailingExpansion));
     m_maxPreferredLogicalWidth = (int)ceilf(charWidth * defaultWidthNumChars);
   }
 
