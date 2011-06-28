@@ -146,7 +146,9 @@ class IDBSQLiteBackingStore : public IDBBackingStore {
     return IDBFactoryBackendInterface::SQLiteBackingStore;
   }
 
-  static bool backingStoreExists(SecurityOrigin*, const String& pathBase);
+  static bool backingStoreExists(SecurityOrigin*,
+                                 const String& name,
+                                 const String& pathBase);
 
  private:
   IDBSQLiteBackingStore(const String& identifier, IDBFactoryBackendImpl*);

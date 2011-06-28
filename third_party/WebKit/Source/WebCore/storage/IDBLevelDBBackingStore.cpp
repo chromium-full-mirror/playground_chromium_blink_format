@@ -1531,6 +1531,7 @@ void IDBLevelDBBackingStore::Transaction::rollback() {
 }
 
 bool IDBLevelDBBackingStore::backingStoreExists(SecurityOrigin* securityOrigin,
+                                                const String&,
                                                 const String& pathBaseArg) {
   String pathBase = pathBaseArg;
 
@@ -1541,12 +1542,8 @@ bool IDBLevelDBBackingStore::backingStoreExists(SecurityOrigin* securityOrigin,
   String path = pathByAppendingComponent(
       pathBase, securityOrigin->databaseIdentifier() + ".indexeddb.leveldb");
 
-  // FIXME: It would be more thorough to open the database here but also more
-  // expensive.
-  if (fileExists(path + "/CURRENT"))
-    return true;
-
-  return false;
+  // FIXME: this is checking for presence of the domain, not the database itself
+  return fileExists(path + "/CURRENT");
 }
 
 // FIXME: deleteDatabase should be part of IDBBackingStore.

@@ -151,7 +151,9 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
     return IDBFactoryBackendInterface::LevelDBBackingStore;
   }
 
-  static bool backingStoreExists(SecurityOrigin*, const String& pathBase);
+  static bool backingStoreExists(SecurityOrigin*,
+                                 const String& name,
+                                 const String& pathBase);
 
  private:
   IDBLevelDBBackingStore(const String& identifier,

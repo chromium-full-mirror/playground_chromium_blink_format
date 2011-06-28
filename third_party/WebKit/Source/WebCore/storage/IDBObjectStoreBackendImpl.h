@@ -112,6 +112,12 @@ class IDBObjectStoreBackendImpl : public IDBObjectStoreBackendInterface {
                           IDBTransactionBackendInterface*,
                           ExceptionCode&);
 
+  static bool populateIndex(IDBBackingStore&,
+                            int64_t databaseId,
+                            int64_t objectStoreId,
+                            int64_t indexId,
+                            const String& indexKeyPath);
+
  private:
   IDBObjectStoreBackendImpl(IDBBackingStore*,
                             int64_t databaseId,
