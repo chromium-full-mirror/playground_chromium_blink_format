@@ -465,7 +465,7 @@ class String {
   }
 
 #ifndef NDEBUG
-  void show();
+  void show() const;
 #endif
 
  private:

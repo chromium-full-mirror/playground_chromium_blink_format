@@ -370,7 +370,7 @@ AtomicString AtomicString::fromUTF8Internal(const char* charactersStart,
 }
 
 #ifndef NDEBUG
-void AtomicString::show() {
+void AtomicString::show() const {
   m_string.show();
 }
 #endif
