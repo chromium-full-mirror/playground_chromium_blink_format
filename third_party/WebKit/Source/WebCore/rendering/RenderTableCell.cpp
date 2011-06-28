@@ -1197,7 +1197,7 @@ void RenderTableCell::paintBoxDecorations(PaintInfo& paintInfo,
 }
 
 void RenderTableCell::paintMask(PaintInfo& paintInfo,
-                                const IntPoint& paintOffset) {
+                                const LayoutPoint& paintOffset) {
   if (style()->visibility() != VISIBLE || paintInfo.phase != PaintPhaseMask)
     return;
 
@@ -1206,7 +1206,7 @@ void RenderTableCell::paintMask(PaintInfo& paintInfo,
       !firstChild())
     return;
 
-  paintMaskImages(paintInfo, IntRect(paintOffset, size()));
+  paintMaskImages(paintInfo, LayoutRect(paintOffset, size()));
 }
 
 void RenderTableCell::scrollbarsChanged(bool horizontalScrollbarChanged,

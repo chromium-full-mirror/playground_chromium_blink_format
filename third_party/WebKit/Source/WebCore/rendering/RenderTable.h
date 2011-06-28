@@ -220,7 +220,7 @@ class RenderTable : public RenderBlock {
   virtual void paint(PaintInfo&, const IntPoint&);
   virtual void paintObject(PaintInfo&, const IntPoint&);
   virtual void paintBoxDecorations(PaintInfo&, const IntPoint&);
-  virtual void paintMask(PaintInfo&, const IntPoint&);
+  virtual void paintMask(PaintInfo&, const LayoutPoint&);
   virtual void layout();
   virtual void computePreferredLogicalWidths();
   virtual bool nodeAtPoint(const HitTestRequest&,

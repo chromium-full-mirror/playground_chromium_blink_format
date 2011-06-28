@@ -507,7 +507,7 @@ class RenderBox : public RenderBoxModelObject {
     ASSERT_NOT_REACHED();
   }
   virtual void paintBoxDecorations(PaintInfo&, const IntPoint&);
-  virtual void paintMask(PaintInfo&, const IntPoint&);
+  virtual void paintMask(PaintInfo&, const LayoutPoint&);
   virtual void imageChanged(WrappedImagePtr, const IntRect* = 0);
 
   // Called when a positioned object moves but doesn't necessarily change size.
@@ -606,7 +606,7 @@ class RenderBox : public RenderBoxModelObject {
                        CompositeOperator = CompositeSourceOver,
                        RenderObject* backgroundObject = 0);
 
-  void paintMaskImages(const PaintInfo&, const IntRect&);
+  void paintMaskImages(const PaintInfo&, const LayoutRect&);
 
 #if PLATFORM(MAC)
   void paintCustomHighlight(const IntPoint&,
