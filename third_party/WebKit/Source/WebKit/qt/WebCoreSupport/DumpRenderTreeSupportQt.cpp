@@ -1046,6 +1046,14 @@ void DumpRenderTreeSupportQt::addURLToRedirect(const QString& origin,
   FrameLoaderClientQt::URLsToRedirect[origin] = destination;
 }
 
+void DumpRenderTreeSupportQt::setInteractiveFormValidationEnabled(
+    QWebPage* page,
+    bool enable) {
+  Page* corePage = QWebPagePrivate::core(page);
+  if (corePage)
+    corePage->settings()->setInteractiveFormValidationEnabled(enable);
+}
+
 static QStringList iterateContextMenu(QMenu* menu) {
   if (!menu)
     return QStringList();

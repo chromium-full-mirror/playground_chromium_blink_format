@@ -481,6 +481,7 @@ DumpRenderTree::DumpRenderTree()
                    Qt::QueuedConnection);
 
   DumpRenderTreeSupportQt::setDumpRenderTreeModeEnabled(true);
+  DumpRenderTreeSupportQt::setInteractiveFormValidationEnabled(webPage(), true);
   QFocusEvent event(QEvent::FocusIn, Qt::ActiveWindowFocusReason);
   QApplication::sendEvent(m_mainView, &event);
 }
