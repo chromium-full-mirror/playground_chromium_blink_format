@@ -141,6 +141,8 @@ void JIT::compileOpCall(OpcodeID opcodeID,
                     patchOffsetOpCallCompareToJump);
   m_callStructureStubCompilationInfo[callLinkInfoIndex].hotPathBegin =
       addressOfLinkedFunctionCheck;
+  m_callStructureStubCompilationInfo[callLinkInfoIndex].isCall =
+      opcodeID != op_construct;
 
   // The following is the fast case, only used whan a callee can be linked.
 

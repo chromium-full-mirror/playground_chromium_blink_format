@@ -99,15 +99,20 @@ struct LineInfo {
 
 #if ENABLE(JIT)
 struct CallLinkInfo {
-  CallLinkInfo() : hasSeenShouldRepatch(false) {}
+  CallLinkInfo() : hasSeenShouldRepatch(false), isCall(false) {}
 
   CodeLocationNearCall callReturnLocation;
   CodeLocationDataLabelPtr hotPathBegin;
   CodeLocationNearCall hotPathOther;
   JITWriteBarrier<JSFunction> callee;
-  bool hasSeenShouldRepatch;
+  bool hasSeenShouldRepatch : 1;
+  bool isCall : 1;
 
   bool isLinked() { return callee; }
+  void unlink() {
+    hasSeenShouldRepatch = false;
+    callee.clear();
+  }
 
   bool seenOnce() { return hasSeenShouldRepatch; }
 
@@ -271,7 +276,10 @@ class CodeBlock {
                getJITCode().offsetOf(returnAddress.value()))
         ->bytecodeOffset;
   }
+
+  void unlinkCalls();
 #endif
+
 #if ENABLE(INTERPRETER)
   unsigned bytecodeOffset(Instruction* returnAddress) {
     return static_cast<Instruction*>(returnAddress) - instructions().begin();
@@ -344,6 +352,8 @@ class CodeBlock {
   unsigned lastJumpTarget() const { return m_jumpTargets.last(); }
 
   void createActivation(CallFrame*);
+
+  void clearEvalCache();
 
 #if ENABLE(INTERPRETER)
   void addPropertyAccessInstruction(unsigned propertyAccessInstruction) {

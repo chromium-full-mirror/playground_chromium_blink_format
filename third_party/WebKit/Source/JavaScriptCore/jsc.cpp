@@ -75,6 +75,7 @@ static bool fillBufferWithContentsOfFile(const UString& fileName,
 static EncodedJSValue JSC_HOST_CALL functionPrint(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionDebug(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionGC(ExecState*);
+static EncodedJSValue JSC_HOST_CALL functionReleaseExecutableMemory(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionVersion(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionRun(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionLoad(ExecState*);
@@ -159,6 +160,13 @@ GlobalObject::GlobalObject(JSGlobalData& globalData,
                     new (globalExec())
                         JSFunction(globalExec(), this, functionStructure(), 0,
                                    Identifier(globalExec(), "gc"), functionGC));
+#ifndef NDEBUG
+  putDirectFunction(globalExec(),
+                    new (globalExec()) JSFunction(
+                        globalExec(), this, functionStructure(), 0,
+                        Identifier(globalExec(), "releaseExecutableMemory"),
+                        functionReleaseExecutableMemory));
+#endif
   putDirectFunction(globalExec(),
                     new (globalExec()) JSFunction(
                         globalExec(), this, functionStructure(), 1,
@@ -224,6 +232,14 @@ EncodedJSValue JSC_HOST_CALL functionGC(ExecState* exec) {
   exec->heap()->collectAllGarbage();
   return JSValue::encode(jsUndefined());
 }
+
+#ifndef NDEBUG
+EncodedJSValue JSC_HOST_CALL functionReleaseExecutableMemory(ExecState* exec) {
+  JSLock lock(SilenceAssertionsOnly);
+  exec->globalData().releaseExecutableMemory();
+  return JSValue::encode(jsUndefined());
+}
+#endif
 
 EncodedJSValue JSC_HOST_CALL functionVersion(ExecState*) {
   // We need this function for compatibility with the Mozilla JS tests but for

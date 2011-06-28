@@ -235,6 +235,10 @@ class ScriptExecutable : public ExecutableBase {
   }
   bool isStrictMode() const { return m_features & StrictModeFeature; }
 
+  virtual void unlinkCalls() = 0;
+
+  static const ClassInfo s_info;
+
  protected:
   void recordParse(CodeFeatures features,
                    bool hasCapturedVariables,
@@ -295,6 +299,7 @@ class EvalExecutable : public ScriptExecutable {
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*);
   virtual void visitChildren(SlotVisitor&);
+  void unlinkCalls();
 
   OwnPtr<EvalCodeBlock> m_evalCodeBlock;
 };
@@ -342,6 +347,7 @@ class ProgramExecutable : public ScriptExecutable {
 
   JSObject* compileInternal(ExecState*, ScopeChainNode*);
   virtual void visitChildren(SlotVisitor&);
+  void unlinkCalls();
 
   OwnPtr<ProgramCodeBlock> m_programCodeBlock;
 };
@@ -469,6 +475,7 @@ class FunctionExecutable : public ScriptExecutable {
       OverridesVisitChildren | ScriptExecutable::StructureFlags;
   unsigned m_numCapturedVariables : 31;
   bool m_forceUsesArguments : 1;
+  void unlinkCalls();
 
   RefPtr<FunctionParameters> m_parameters;
   OwnPtr<FunctionCodeBlock> m_codeBlockForCall;
