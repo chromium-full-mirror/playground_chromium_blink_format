@@ -165,6 +165,13 @@ WK_EXPORT void WKPreferencesSetFileAccessFromFileURLsAllowed(
 WK_EXPORT bool WKPreferencesGetFileAccessFromFileURLsAllowed(
     WKPreferencesRef preferences);
 
+// Defaults to true.
+WK_EXPORT void WKPreferencesSetHixie76WebSocketProtocolEnabled(
+    WKPreferencesRef preferencesRef,
+    bool enabled);
+WK_EXPORT bool WKPreferencesGetHixie76WebSocketProtocolEnabled(
+    WKPreferencesRef preferencesRef);
+
 #ifdef __cplusplus
 }
 #endif
