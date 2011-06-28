@@ -100,6 +100,12 @@ class JITCodeGenerator {
       spill(spillMe);
     return gpr;
   }
+  GPRReg allocate(GPRReg specific) {
+    VirtualRegister spillMe = m_gprs.allocateSpecific(specific);
+    if (spillMe != InvalidVirtualRegister)
+      spill(spillMe);
+    return specific;
+  }
   FPRReg fprAllocate() {
     VirtualRegister spillMe;
     FPRReg fpr = m_fprs.allocate(spillMe);
@@ -989,6 +995,7 @@ class JSValueOperand {
 class GPRTemporary {
  public:
   GPRTemporary(JITCodeGenerator*);
+  GPRTemporary(JITCodeGenerator*, GPRReg specific);
   GPRTemporary(JITCodeGenerator*, SpeculateIntegerOperand&);
   GPRTemporary(JITCodeGenerator*,
                SpeculateIntegerOperand&,
@@ -1004,10 +1011,6 @@ class GPRTemporary {
     ASSERT(m_gpr != InvalidGPRReg);
     return m_gpr;
   }
-
- protected:
-  GPRTemporary(JITCodeGenerator* jit, GPRReg lockedGPR)
-      : m_jit(jit), m_gpr(lockedGPR) {}
 
  private:
   JITCodeGenerator* m_jit;
@@ -1042,13 +1045,8 @@ class FPRTemporary {
 
 class GPRResult : public GPRTemporary {
  public:
-  GPRResult(JITCodeGenerator* jit) : GPRTemporary(jit, lockedResult(jit)) {}
-
- private:
-  static GPRReg lockedResult(JITCodeGenerator* jit) {
-    jit->lock(GPRInfo::returnValueGPR);
-    return GPRInfo::returnValueGPR;
-  }
+  GPRResult(JITCodeGenerator* jit)
+      : GPRTemporary(jit, GPRInfo::returnValueGPR) {}
 };
 
 class FPRResult : public FPRTemporary {
