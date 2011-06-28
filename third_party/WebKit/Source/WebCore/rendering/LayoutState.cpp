@@ -36,8 +36,8 @@ namespace WebCore {
 
 LayoutState::LayoutState(LayoutState* prev,
                          RenderBox* renderer,
-                         const IntSize& offset,
-                         int pageLogicalHeight,
+                         const LayoutSize& offset,
+                         LayoutUnit pageLogicalHeight,
                          bool pageLogicalHeightChanged,
                          ColumnInfo* columnInfo)
     : m_columnInfo(columnInfo),
@@ -55,7 +55,7 @@ LayoutState::LayoutState(LayoutState* prev,
     // FIXME: This doesn't work correctly with transforms.
     FloatPoint fixedOffset =
         renderer->view()->localToAbsolute(FloatPoint(), true);
-    m_paintOffset = IntSize(fixedOffset.x(), fixedOffset.y()) + offset;
+    m_paintOffset = LayoutSize(fixedOffset.x(), fixedOffset.y()) + offset;
   } else
     m_paintOffset = prev->m_paintOffset + offset;
 
@@ -78,8 +78,9 @@ LayoutState::LayoutState(LayoutState* prev,
 
   if (renderer->hasOverflowClip()) {
     RenderLayer* layer = renderer->layer();
-    IntRect clipRect(toPoint(m_paintOffset) + renderer->view()->layoutDelta(),
-                     layer->size());
+    LayoutRect clipRect(
+        toPoint(m_paintOffset) + renderer->view()->layoutDelta(),
+        layer->size());
     if (m_clipped)
       m_clipRect.intersect(clipRect);
     else {
@@ -96,10 +97,10 @@ LayoutState::LayoutState(LayoutState* prev,
   // actually on,
   if (pageLogicalHeight || m_columnInfo) {
     m_pageLogicalHeight = pageLogicalHeight;
-    m_pageOffset = IntSize(m_layoutOffset.width() + renderer->borderLeft() +
-                               renderer->paddingLeft(),
-                           m_layoutOffset.height() + renderer->borderTop() +
-                               renderer->paddingTop());
+    m_pageOffset = LayoutSize(m_layoutOffset.width() + renderer->borderLeft() +
+                                  renderer->paddingLeft(),
+                              m_layoutOffset.height() + renderer->borderTop() +
+                                  renderer->paddingTop());
     m_pageLogicalHeightChanged = pageLogicalHeightChanged;
   } else {
     // If we don't establish a new page height, then propagate the old page
@@ -137,12 +138,12 @@ LayoutState::LayoutState(RenderObject* root)
   RenderObject* container = root->container();
   FloatPoint absContentPoint =
       container->localToAbsolute(FloatPoint(), false, true);
-  m_paintOffset = IntSize(absContentPoint.x(), absContentPoint.y());
+  m_paintOffset = LayoutSize(absContentPoint.x(), absContentPoint.y());
 
   if (container->hasOverflowClip()) {
     RenderLayer* layer = toRenderBoxModelObject(container)->layer();
     m_clipped = true;
-    m_clipRect = IntRect(toPoint(m_paintOffset), layer->size());
+    m_clipRect = LayoutRect(toPoint(m_paintOffset), layer->size());
     m_paintOffset -= layer->scrolledContentOffset();
   }
 }
@@ -177,11 +178,11 @@ void LayoutState::clearPaginationInformation() {
   m_columnInfo = m_next->m_columnInfo;
 }
 
-int LayoutState::pageLogicalOffset(int childLogicalOffset) const {
+LayoutUnit LayoutState::pageLogicalOffset(LayoutUnit childLogicalOffset) const {
   return m_layoutOffset.height() + childLogicalOffset - m_pageOffset.height();
 }
 
-void LayoutState::addForcedColumnBreak(int childLogicalOffset) {
+void LayoutState::addForcedColumnBreak(LayoutUnit childLogicalOffset) {
   if (!m_columnInfo || m_columnInfo->columnHeight())
     return;
   m_columnInfo->addForcedBreak(pageLogicalOffset(childLogicalOffset));
