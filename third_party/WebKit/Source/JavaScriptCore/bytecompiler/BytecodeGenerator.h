@@ -603,7 +603,7 @@ class BytecodeGenerator {
   RegisterID* addConstantValue(JSValue);
   unsigned addRegExp(RegExp*);
 
-  unsigned addImmediateBuffer(unsigned length);
+  unsigned addConstantBuffer(unsigned length);
 
   FunctionExecutable* makeFunction(ExecState* exec, FunctionBodyNode* body) {
     return FunctionExecutable::create(exec, body->ident(), body->source(),
@@ -619,6 +619,8 @@ class BytecodeGenerator {
                                       body->isStrictMode(), body->lineNo(),
                                       body->lastLine());
   }
+
+  JSString* addStringConstant(const Identifier&);
 
   void addLineInfo(unsigned lineNo) {
 #if !ENABLE(OPCODE_SAMPLING)
