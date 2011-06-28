@@ -1085,9 +1085,8 @@ void ReplaceSelectionCommand::doApply() {
     if (insertionPos.containerNode()->isTextNode() &&
         insertionPos.offsetInContainerNode() &&
         !insertionPos.atLastEditingPositionForNode()) {
-      splitTextNodeContainingElement(
-          static_cast<Text*>(insertionPos.containerNode()),
-          insertionPos.offsetInContainerNode());
+      splitTextNodeContainingElement(insertionPos.containerText(),
+                                     insertionPos.offsetInContainerNode());
       insertionPos = firstPositionInNode(insertionPos.containerNode());
     }
 

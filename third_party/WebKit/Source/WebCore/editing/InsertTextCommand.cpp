@@ -164,7 +164,7 @@ void InsertTextCommand::input(const String& text,
     ASSERT(startPosition.containerNode()->isTextNode());
     if (placeholder.isNotNull())
       removePlaceholderAt(placeholder);
-    RefPtr<Text> textNode = static_cast<Text*>(startPosition.containerNode());
+    RefPtr<Text> textNode = startPosition.containerText();
     const unsigned offset = startPosition.offsetInContainerNode();
 
     insertTextIntoNode(textNode, offset, text);

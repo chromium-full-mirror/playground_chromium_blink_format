@@ -330,7 +330,7 @@ Position CompositeEditCommand::replaceSelectedTextInNode(const String& text) {
       isTabSpanTextNode(start.containerNode()))
     return Position();
 
-  RefPtr<Text> textNode = static_cast<Text*>(start.containerNode());
+  RefPtr<Text> textNode = start.containerText();
   replaceTextInNode(textNode, start.offsetInContainerNode(),
                     end.offsetInContainerNode() - start.offsetInContainerNode(),
                     text);

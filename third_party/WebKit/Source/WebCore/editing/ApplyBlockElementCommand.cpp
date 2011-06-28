@@ -167,9 +167,6 @@ void ApplyBlockElementCommand::formatSelection(
 }
 
 static bool isNewLineAtPosition(const Position& position) {
-  if (position.anchorType() != Position::PositionIsOffsetInAnchor)
-    return false;
-
   Node* textNode = position.containerNode();
   int offset = position.offsetInContainerNode();
   if (!textNode || !textNode->isTextNode() || offset < 0 ||
@@ -200,14 +197,13 @@ void ApplyBlockElementCommand::rangeForParagraphSplittingTextNodesIfNeeded(
   start = startOfParagraph(endOfCurrentParagraph).deepEquivalent();
   end = endOfCurrentParagraph.deepEquivalent();
 
-  RenderStyle* startStyle = renderStyleOfEnclosingTextNode(start);
   bool isStartAndEndOnSameNode = false;
-  if (startStyle) {
+  if (RenderStyle* startStyle = renderStyleOfEnclosingTextNode(start)) {
     isStartAndEndOnSameNode = renderStyleOfEnclosingTextNode(end) &&
-                              start.deprecatedNode() == end.deprecatedNode();
+                              start.containerNode() == end.containerNode();
     bool isStartAndEndOfLastParagraphOnSameNode =
         renderStyleOfEnclosingTextNode(m_endOfLastParagraph) &&
-        start.deprecatedNode() == m_endOfLastParagraph.deprecatedNode();
+        start.containerNode() == m_endOfLastParagraph.containerNode();
 
     // Avoid obtanining the start of next paragraph for start
     if (startStyle->preserveNewline() && isNewLineAtPosition(start) &&
@@ -219,26 +215,23 @@ void ApplyBlockElementCommand::rangeForParagraphSplittingTextNodesIfNeeded(
     if (!startStyle->collapseWhiteSpace() &&
         start.offsetInContainerNode() > 0) {
       int startOffset = start.offsetInContainerNode();
-      splitTextNode(static_cast<Text*>(start.deprecatedNode()), startOffset);
-      start = firstPositionInOrBeforeNode(start.deprecatedNode());
+      Text* startText = start.containerText();
+      splitTextNode(startText, startOffset);
+      start = firstPositionInNode(startText);
       if (isStartAndEndOnSameNode) {
         ASSERT(end.offsetInContainerNode() >= startOffset);
-        end = Position(end.deprecatedNode(),
-                       end.offsetInContainerNode() - startOffset,
-                       Position::PositionIsOffsetInAnchor);
+        end = Position(startText, end.offsetInContainerNode() - startOffset);
       }
       if (isStartAndEndOfLastParagraphOnSameNode) {
         ASSERT(m_endOfLastParagraph.offsetInContainerNode() >= startOffset);
         m_endOfLastParagraph =
-            Position(m_endOfLastParagraph.deprecatedNode(),
-                     m_endOfLastParagraph.offsetInContainerNode() - startOffset,
-                     Position::PositionIsOffsetInAnchor);
+            Position(startText, m_endOfLastParagraph.offsetInContainerNode() -
+                                    startOffset);
       }
     }
   }
 
-  RenderStyle* endStyle = renderStyleOfEnclosingTextNode(end);
-  if (endStyle) {
+  if (RenderStyle* endStyle = renderStyleOfEnclosingTextNode(end)) {
     bool isEndAndEndOfLastParagraphOnSameNode =
         renderStyleOfEnclosingTextNode(m_endOfLastParagraph) &&
         end.deprecatedNode() == m_endOfLastParagraph.deprecatedNode();
@@ -248,8 +241,7 @@ void ApplyBlockElementCommand::rangeForParagraphSplittingTextNodesIfNeeded(
             end.containerNode()->maxCharacterOffset()) {
       int endOffset = end.offsetInContainerNode();
       if (!isNewLineAtPosition(end.previous()) && isNewLineAtPosition(end))
-        end = Position(end.deprecatedNode(), endOffset + 1,
-                       Position::PositionIsOffsetInAnchor);
+        end = Position(end.containerText(), endOffset + 1);
       if (isEndAndEndOfLastParagraphOnSameNode &&
           end.offsetInContainerNode() >=
               m_endOfLastParagraph.offsetInContainerNode())
@@ -260,24 +252,21 @@ void ApplyBlockElementCommand::rangeForParagraphSplittingTextNodesIfNeeded(
     if (!endStyle->collapseWhiteSpace() && end.offsetInContainerNode() &&
         end.offsetInContainerNode() <
             end.containerNode()->maxCharacterOffset()) {
-      splitTextNode(static_cast<Text*>(end.deprecatedNode()),
-                    end.offsetInContainerNode());
+      RefPtr<Text> endContainer = end.containerText();
+      splitTextNode(endContainer, end.offsetInContainerNode());
       if (isStartAndEndOnSameNode)
-        start = firstPositionInOrBeforeNode(
-            end.deprecatedNode()->previousSibling());
+        start = firstPositionInOrBeforeNode(endContainer->previousSibling());
       if (isEndAndEndOfLastParagraphOnSameNode) {
         if (m_endOfLastParagraph.offsetInContainerNode() ==
             end.offsetInContainerNode())
           m_endOfLastParagraph =
-              lastPositionInNode(end.deprecatedNode()->previousSibling());
+              lastPositionInOrAfterNode(endContainer->previousSibling());
         else
-          m_endOfLastParagraph =
-              Position(end.deprecatedNode(),
-                       m_endOfLastParagraph.offsetInContainerNode() -
-                           end.offsetInContainerNode(),
-                       Position::PositionIsOffsetInAnchor);
+          m_endOfLastParagraph = Position(
+              endContainer, m_endOfLastParagraph.offsetInContainerNode() -
+                                end.offsetInContainerNode());
       }
-      end = lastPositionInNode(end.deprecatedNode()->previousSibling());
+      end = lastPositionInNode(endContainer->previousSibling());
     }
   }
 }
@@ -294,10 +283,9 @@ ApplyBlockElementCommand::endOfNextParagrahSplittingTextNodesIfNeeded(
   if (!style)
     return endOfNextParagraph;
 
-  RefPtr<Node> containerNode = position.containerNode();
+  RefPtr<Text> text = position.containerText();
   if (!style->preserveNewline() || !position.offsetInContainerNode() ||
-      !isNewLineAtPosition(
-          Position(containerNode.get(), 0, Position::PositionIsOffsetInAnchor)))
+      !isNewLineAtPosition(firstPositionInNode(text.get())))
     return endOfNextParagraph;
 
   // \n at the beginning of the text node immediately following the current
@@ -305,38 +293,37 @@ ApplyBlockElementCommand::endOfNextParagrahSplittingTextNodesIfNeeded(
   // If endOfNextParagraph was pointing at this same text node,
   // endOfNextParagraph will be shifted by one paragraph.
   // Avoid this by splitting "\n"
-  splitTextNode(static_cast<Text*>(containerNode.get()), 1);
+  splitTextNode(text, 1);
 
-  if (start.anchorType() == Position::PositionIsOffsetInAnchor &&
-      containerNode.get() == start.containerNode()) {
+  if (text == start.containerNode() && text->previousSibling() &&
+      text->previousSibling()->isTextNode()) {
     ASSERT(start.offsetInContainerNode() < position.offsetInContainerNode());
-    start = Position(containerNode->previousSibling(),
-                     start.offsetInContainerNode(),
-                     Position::PositionIsOffsetInAnchor);
+    start = Position(static_cast<Text*>(text->previousSibling()),
+                     start.offsetInContainerNode());
   }
-  if (end.anchorType() == Position::PositionIsOffsetInAnchor &&
-      containerNode.get() == end.containerNode()) {
+  if (text == end.containerNode() && text->previousSibling() &&
+      text->previousSibling()->isTextNode()) {
     ASSERT(end.offsetInContainerNode() < position.offsetInContainerNode());
-    end =
-        Position(containerNode->previousSibling(), end.offsetInContainerNode(),
-                 Position::PositionIsOffsetInAnchor);
+    end = Position(static_cast<Text*>(text->previousSibling()),
+                   end.offsetInContainerNode());
   }
-  if (m_endOfLastParagraph.anchorType() == Position::PositionIsOffsetInAnchor &&
-      containerNode.get() == m_endOfLastParagraph.containerNode()) {
+  if (text == m_endOfLastParagraph.containerNode()) {
     if (m_endOfLastParagraph.offsetInContainerNode() <
-        position.offsetInContainerNode())
-      m_endOfLastParagraph =
-          Position(containerNode->previousSibling(),
-                   m_endOfLastParagraph.offsetInContainerNode(),
-                   Position::PositionIsOffsetInAnchor);
-    else
+        position.offsetInContainerNode()) {
+      // We can only fix endOfLastParagraph if the previous node was still text
+      // and hasn't been modified by script.
+      if (text->previousSibling()->isTextNode() &&
+          static_cast<unsigned>(m_endOfLastParagraph.offsetInContainerNode()) <=
+              static_cast<Text*>(text->previousSibling())->length())
+        m_endOfLastParagraph =
+            Position(static_cast<Text*>(text->previousSibling()),
+                     m_endOfLastParagraph.offsetInContainerNode());
+    } else
       m_endOfLastParagraph = Position(
-          containerNode, m_endOfLastParagraph.offsetInContainerNode() - 1,
-          Position::PositionIsOffsetInAnchor);
+          text.get(), m_endOfLastParagraph.offsetInContainerNode() - 1);
   }
 
-  return Position(containerNode.get(), position.offsetInContainerNode() - 1,
-                  Position::PositionIsOffsetInAnchor);
+  return Position(text.get(), position.offsetInContainerNode() - 1);
 }
 
 PassRefPtr<Element> ApplyBlockElementCommand::createBlockElement() const {
