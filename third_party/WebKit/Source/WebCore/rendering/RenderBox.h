@@ -594,14 +594,14 @@ class RenderBox : public RenderBoxModelObject {
   void paintFillLayer(const PaintInfo&,
                       const Color&,
                       const FillLayer*,
-                      const IntRect&,
+                      const LayoutRect&,
                       BackgroundBleedAvoidance,
                       CompositeOperator,
                       RenderObject* backgroundObject);
   void paintFillLayers(const PaintInfo&,
                        const Color&,
                        const FillLayer*,
-                       const IntRect&,
+                       const LayoutRect&,
                        BackgroundBleedAvoidance = BackgroundBleedNone,
                        CompositeOperator = CompositeSourceOver,
                        RenderObject* backgroundObject = 0);

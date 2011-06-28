@@ -1032,7 +1032,7 @@ IntRect RenderBox::maskClipRect() {
 void RenderBox::paintFillLayers(const PaintInfo& paintInfo,
                                 const Color& c,
                                 const FillLayer* fillLayer,
-                                const IntRect& rect,
+                                const LayoutRect& rect,
                                 BackgroundBleedAvoidance bleedAvoidance,
                                 CompositeOperator op,
                                 RenderObject* backgroundObject) {
@@ -1048,7 +1048,7 @@ void RenderBox::paintFillLayers(const PaintInfo& paintInfo,
 void RenderBox::paintFillLayer(const PaintInfo& paintInfo,
                                const Color& c,
                                const FillLayer* fillLayer,
-                               const IntRect& rect,
+                               const LayoutRect& rect,
                                BackgroundBleedAvoidance bleedAvoidance,
                                CompositeOperator op,
                                RenderObject* backgroundObject) {

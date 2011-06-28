@@ -171,10 +171,10 @@ class RenderBoxModelObject : public RenderObject {
   void paintFillLayerExtended(const PaintInfo&,
                               const Color&,
                               const FillLayer*,
-                              const IntRect&,
+                              const LayoutRect&,
                               BackgroundBleedAvoidance,
                               InlineFlowBox* = 0,
-                              const IntSize& = IntSize(),
+                              const LayoutSize& = LayoutSize(),
                               CompositeOperator = CompositeSourceOver,
                               RenderObject* backgroundObject = 0);
 

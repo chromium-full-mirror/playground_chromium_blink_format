@@ -131,12 +131,12 @@ class InlineFlowBox : public InlineBox {
   void paintFillLayers(const PaintInfo&,
                        const Color&,
                        const FillLayer*,
-                       const IntRect&,
+                       const LayoutRect&,
                        CompositeOperator = CompositeSourceOver);
   void paintFillLayer(const PaintInfo&,
                       const Color&,
                       const FillLayer*,
-                      const IntRect&,
+                      const LayoutRect&,
                       CompositeOperator = CompositeSourceOver);
   void paintBoxShadow(GraphicsContext*,
                       RenderStyle*,
