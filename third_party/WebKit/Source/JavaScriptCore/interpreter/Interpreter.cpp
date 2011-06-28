@@ -1848,11 +1848,11 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       int dst = vPC[1].u.operand;
       int firstArg = vPC[2].u.operand;
       int argCount = vPC[3].u.operand;
-        ArgList args(codeBlock->constantBufferfirstArg), argCount);
-        callFrame->uncheckedR(dst) = JSValue(constructArray(callFrame, args));
+      ArgList args(codeBlock->constantBuffer(firstArg), argCount);
+      callFrame->uncheckedR(dst) = JSValue(constructArray(callFrame, args));
 
-        vPC += OPCODE_LENGTH(op_new_array);
-        NEXT_INSTRUCTION();
+      vPC += OPCODE_LENGTH(op_new_array);
+      NEXT_INSTRUCTION();
     }
     DEFINE_OPCODE(op_new_regexp) {
       /* new_regexp dst(r) regExp(re)
