@@ -787,15 +787,15 @@ void RenderInline::culledInlineAbsoluteQuads(const RenderInline* container,
   }
 }
 
-int RenderInline::offsetLeft() const {
-  int x = RenderBoxModelObject::offsetLeft();
+LayoutUnit RenderInline::offsetLeft() const {
+  LayoutUnit x = RenderBoxModelObject::offsetLeft();
   if (InlineBox* firstBox = firstLineBoxIncludingCulling())
     x += firstBox->x();
   return x;
 }
 
-int RenderInline::offsetTop() const {
-  int y = RenderBoxModelObject::offsetTop();
+LayoutUnit RenderInline::offsetTop() const {
+  LayoutUnit y = RenderBoxModelObject::offsetTop();
   if (InlineBox* firstBox = firstLineBoxIncludingCulling())
     y += firstBox->y();
   return y;
