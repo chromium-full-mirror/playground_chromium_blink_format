@@ -29,7 +29,7 @@
 
 #include "FloatPoint.h"
 
-#if USE(CG) || USE(SKIA_ON_MAC_CHROMIUM)
+#if USE(CG) || USE(SKIA_ON_MAC_CHROME)
 typedef struct CGRect CGRect;
 #endif
 
@@ -199,7 +199,7 @@ class FloatRect {
                    const FloatPoint& p2,
                    const FloatPoint& p3);
 
-#if USE(CG) || USE(SKIA_ON_MAC_CHROMIUM)
+#if USE(CG) || USE(SKIA_ON_MAC_CHROME)
   FloatRect(const CGRect&);
   operator CGRect() const;
 #endif
