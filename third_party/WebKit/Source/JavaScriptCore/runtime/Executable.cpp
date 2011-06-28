@@ -178,8 +178,13 @@ JSObject* EvalExecutable::compileInternal(ExecState* exec,
 #endif
 
 #if ENABLE(JIT)
-  Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_evalCodeBlock) +
-                                          m_jitCodeForCall.size());
+#if ENABLE(INTERPRETER)
+  if (!m_jitCodeForCall)
+    Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_evalCodeBlock));
+  else
+#endif
+    Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_evalCodeBlock) +
+                                            m_jitCodeForCall.size());
 #else
   Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_evalCodeBlock));
 #endif
@@ -263,8 +268,13 @@ JSObject* ProgramExecutable::compileInternal(ExecState* exec,
 #endif
 
 #if ENABLE(JIT)
-  Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_programCodeBlock) +
-                                          m_jitCodeForCall.size());
+#if ENABLE(INTERPRETER)
+  if (!m_jitCodeForCall)
+    Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_programCodeBlock));
+  else
+#endif
+    Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_programCodeBlock) +
+                                            m_jitCodeForCall.size());
 #else
   Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_programCodeBlock));
 #endif
@@ -379,8 +389,13 @@ JSObject* FunctionExecutable::compileForCallInternal(
 #endif
 
 #if ENABLE(JIT)
-  Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForCall) +
-                                          m_jitCodeForCall.size());
+#if ENABLE(INTERPRETER)
+  if (!m_jitCodeForCall)
+    Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForCall));
+  else
+#endif
+    Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForCall) +
+                                            m_jitCodeForCall.size());
 #else
   Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForCall));
 #endif
@@ -441,8 +456,13 @@ JSObject* FunctionExecutable::compileForConstructInternal(
 #endif
 
 #if ENABLE(JIT)
-  Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForConstruct) +
-                                          m_jitCodeForConstruct.size());
+#if ENABLE(INTERPRETER)
+  if (!m_jitCodeForConstruct)
+    Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForConstruct));
+  else
+#endif
+    Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForConstruct) +
+                                            m_jitCodeForConstruct.size());
 #else
   Heap::heap(this)->reportExtraMemoryCost(sizeof(*m_codeBlockForConstruct));
 #endif
