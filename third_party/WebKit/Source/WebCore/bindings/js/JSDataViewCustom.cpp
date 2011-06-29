@@ -70,7 +70,7 @@ static JSValue getDataViewMember(ExecState* exec,
                                  DataView* imp,
                                  DataViewAccessType type) {
   if (exec->argumentCount() < 1)
-    return throwError(exec, createSyntaxError(exec, "Not enough arguments"));
+    return throwError(exec, createTypeError(exec, "Not enough arguments"));
   ExceptionCode ec = 0;
   unsigned byteOffset = exec->argument(0).toUInt32(exec);
   if (exec->hadException())
@@ -132,7 +132,7 @@ static JSValue setDataViewMember(ExecState* exec,
                                  DataView* imp,
                                  DataViewAccessType type) {
   if (exec->argumentCount() < 2)
-    return throwError(exec, createSyntaxError(exec, "Not enough arguments"));
+    return throwError(exec, createTypeError(exec, "Not enough arguments"));
   ExceptionCode ec = 0;
   unsigned byteOffset = exec->argument(0).toUInt32(exec);
   if (exec->hadException())
