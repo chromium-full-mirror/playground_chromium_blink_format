@@ -120,7 +120,7 @@ void Font::drawGlyphs(GraphicsContext* context,
                       int from,
                       int numGlyphs,
                       const FloatPoint& point) const {
-  if (!font->platformData().scaledFont())
+  if (!font->platformData().size())
     return;
 
   GlyphBufferGlyph* glyphs =
