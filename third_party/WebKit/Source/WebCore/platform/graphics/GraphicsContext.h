@@ -520,6 +520,7 @@ class GraphicsContext {
                          const FloatRect& destRect,
                          const IntSize& origSourceSize);
   void drawIcon(HICON icon, const IntRect& dstRect, UINT flags);
+  bool inTransparencyLayer() const { return false; }
   HDC getWindowsContext(const IntRect&,
                         bool supportAlphaBlend = false,
                         bool mayCreateBitmap = true);  // The passed in rect is
