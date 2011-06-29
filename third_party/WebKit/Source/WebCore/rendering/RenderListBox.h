@@ -137,8 +137,8 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
                                                         const IntPoint&) const;
   virtual Scrollbar* verticalScrollbar() const { return m_vBar.get(); }
   virtual IntSize contentsSize() const;
-  virtual int visibleHeight() const;
-  virtual int visibleWidth() const;
+  virtual LayoutUnit visibleHeight() const;
+  virtual LayoutUnit visibleWidth() const;
   virtual IntPoint currentMousePosition() const;
   virtual bool shouldSuspendScrollAnimations() const;
   virtual bool isOnActivePage() const;

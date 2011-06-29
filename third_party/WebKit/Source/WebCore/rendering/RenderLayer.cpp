@@ -1667,7 +1667,7 @@ void RenderLayer::autoscroll() {
 }
 
 void RenderLayer::resize(const PlatformMouseEvent& evt,
-                         const IntSize& oldOffset) {
+                         const LayoutSize& oldOffset) {
   // FIXME: This should be possible on generated content but is not right now.
   if (!inResizeMode() || !renderer()->hasOverflowClip() || !renderer()->node())
     return;
@@ -1689,20 +1689,21 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
 
   float zoomFactor = renderer->style()->effectiveZoom();
 
-  IntSize newOffset =
+  LayoutSize newOffset =
       offsetFromResizeCorner(document->view()->windowToContents(evt.pos()));
   newOffset.setWidth(newOffset.width() / zoomFactor);
   newOffset.setHeight(newOffset.height() / zoomFactor);
 
-  IntSize currentSize =
-      IntSize(renderer->width() / zoomFactor, renderer->height() / zoomFactor);
-  IntSize minimumSize = element->minimumSizeForResizing().shrunkTo(currentSize);
+  LayoutSize currentSize = LayoutSize(renderer->width() / zoomFactor,
+                                      renderer->height() / zoomFactor);
+  LayoutSize minimumSize =
+      element->minimumSizeForResizing().shrunkTo(currentSize);
   element->setMinimumSizeForResizing(minimumSize);
 
-  IntSize adjustedOldOffset =
-      IntSize(oldOffset.width() / zoomFactor, oldOffset.height() / zoomFactor);
+  LayoutSize adjustedOldOffset = LayoutSize(oldOffset.width() / zoomFactor,
+                                            oldOffset.height() / zoomFactor);
 
-  IntSize difference =
+  LayoutSize difference =
       (currentSize + newOffset - adjustedOldOffset).expandedTo(minimumSize) -
       currentSize;
 
@@ -1724,8 +1725,9 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
           String::number(renderer->marginRight() / zoomFactor) + "px", false,
           ec);
     }
-    int baseWidth = renderer->width() -
-                    (isBoxSizingBorder ? 0 : renderer->borderAndPaddingWidth());
+    LayoutUnit baseWidth =
+        renderer->width() -
+        (isBoxSizingBorder ? 0 : renderer->borderAndPaddingWidth());
     baseWidth = baseWidth / zoomFactor;
     style->setProperty(CSSPropertyWidth,
                        String::number(baseWidth + difference.width()) + "px",
@@ -1744,7 +1746,7 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
           String::number(renderer->marginBottom() / zoomFactor) + "px", false,
           ec);
     }
-    int baseHeight =
+    LayoutUnit baseHeight =
         renderer->height() -
         (isBoxSizingBorder ? 0 : renderer->borderAndPaddingHeight());
     baseHeight = baseHeight / zoomFactor;
@@ -1943,11 +1945,11 @@ IntSize RenderLayer::contentsSize() const {
                  const_cast<RenderLayer*>(this)->scrollHeight());
 }
 
-int RenderLayer::visibleHeight() const {
+LayoutUnit RenderLayer::visibleHeight() const {
   return m_layerSize.height();
 }
 
-int RenderLayer::visibleWidth() const {
+LayoutUnit RenderLayer::visibleWidth() const {
   return m_layerSize.width();
 }
 
@@ -2151,13 +2153,13 @@ int RenderLayer::horizontalScrollbarHeight(
   return m_hBar->height();
 }
 
-IntSize RenderLayer::offsetFromResizeCorner(
-    const IntPoint& absolutePoint) const {
+LayoutSize RenderLayer::offsetFromResizeCorner(
+    const LayoutPoint& absolutePoint) const {
   // Currently the resize corner is always the bottom right corner
   // FIXME: This assumes the location is 0, 0. Is this guaranteed to always be
   // the case?
-  IntPoint bottomRight = toPoint(size());
-  IntPoint localPoint = absoluteToContents(absolutePoint);
+  LayoutPoint bottomRight = toPoint(size());
+  LayoutPoint localPoint = absoluteToContents(absolutePoint);
   return localPoint - bottomRight;
 }
 
