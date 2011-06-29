@@ -325,7 +325,7 @@ void SVGRadialGradientElement::calculateFocalCenterPointsAndRadius(
 }
 
 bool SVGRadialGradientElement::selfHasRelativeLengths() const {
-  return cy().isRelative() || cy().isRelative() || r().isRelative() ||
+  return cx().isRelative() || cy().isRelative() || r().isRelative() ||
          fx().isRelative() || fy().isRelative();
 }
 }
