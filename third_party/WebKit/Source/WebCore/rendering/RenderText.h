@@ -132,10 +132,10 @@ class RenderText : public RenderObject {
                                  int caretOffset,
                                  int* extraWidthToEndOfLine = 0);
 
-  virtual int marginLeft() const {
+  virtual LayoutUnit marginLeft() const {
     return style()->marginLeft().calcMinValue(0);
   }
-  virtual int marginRight() const {
+  virtual LayoutUnit marginRight() const {
     return style()->marginRight().calcMinValue(0);
   }
 

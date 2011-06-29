@@ -159,13 +159,13 @@ class InlineFlowBox : public InlineBox {
   int marginBorderPaddingLogicalRight() const {
     return marginLogicalRight() + borderLogicalRight() + paddingLogicalRight();
   }
-  int marginLogicalLeft() const {
+  LayoutUnit marginLogicalLeft() const {
     if (!includeLogicalLeftEdge())
       return 0;
     return isHorizontal() ? boxModelObject()->marginLeft()
                           : boxModelObject()->marginTop();
   }
-  int marginLogicalRight() const {
+  LayoutUnit marginLogicalRight() const {
     if (!includeLogicalRightEdge())
       return 0;
     return isHorizontal() ? boxModelObject()->marginRight()

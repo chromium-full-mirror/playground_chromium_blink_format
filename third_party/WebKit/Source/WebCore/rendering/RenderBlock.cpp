@@ -7205,7 +7205,8 @@ int RenderBlock::collapsedMarginAfterForChild(RenderBox* child) const {
   return marginAfterForChild(child);
 }
 
-int RenderBlock::marginBeforeForChild(RenderBoxModelObject* child) const {
+LayoutUnit RenderBlock::marginBeforeForChild(
+    RenderBoxModelObject* child) const {
   switch (style()->writingMode()) {
     case TopToBottomWritingMode:
       return child->marginTop();
@@ -7220,7 +7221,7 @@ int RenderBlock::marginBeforeForChild(RenderBoxModelObject* child) const {
   return child->marginTop();
 }
 
-int RenderBlock::marginAfterForChild(RenderBoxModelObject* child) const {
+LayoutUnit RenderBlock::marginAfterForChild(RenderBoxModelObject* child) const {
   switch (style()->writingMode()) {
     case TopToBottomWritingMode:
       return child->marginBottom();
@@ -7235,7 +7236,7 @@ int RenderBlock::marginAfterForChild(RenderBoxModelObject* child) const {
   return child->marginBottom();
 }
 
-int RenderBlock::marginStartForChild(RenderBoxModelObject* child) const {
+LayoutUnit RenderBlock::marginStartForChild(RenderBoxModelObject* child) const {
   if (isHorizontalWritingMode())
     return style()->isLeftToRightDirection() ? child->marginLeft()
                                              : child->marginRight();
@@ -7243,7 +7244,7 @@ int RenderBlock::marginStartForChild(RenderBoxModelObject* child) const {
                                            : child->marginBottom();
 }
 
-int RenderBlock::marginEndForChild(RenderBoxModelObject* child) const {
+LayoutUnit RenderBlock::marginEndForChild(RenderBoxModelObject* child) const {
   if (isHorizontalWritingMode())
     return style()->isLeftToRightDirection() ? child->marginRight()
                                              : child->marginLeft();
@@ -7251,7 +7252,7 @@ int RenderBlock::marginEndForChild(RenderBoxModelObject* child) const {
                                            : child->marginTop();
 }
 
-void RenderBlock::setMarginStartForChild(RenderBox* child, int margin) {
+void RenderBlock::setMarginStartForChild(RenderBox* child, LayoutUnit margin) {
   if (isHorizontalWritingMode()) {
     if (style()->isLeftToRightDirection())
       child->setMarginLeft(margin);
@@ -7265,7 +7266,7 @@ void RenderBlock::setMarginStartForChild(RenderBox* child, int margin) {
   }
 }
 
-void RenderBlock::setMarginEndForChild(RenderBox* child, int margin) {
+void RenderBlock::setMarginEndForChild(RenderBox* child, LayoutUnit margin) {
   if (isHorizontalWritingMode()) {
     if (style()->isLeftToRightDirection())
       child->setMarginRight(margin);
@@ -7279,7 +7280,7 @@ void RenderBlock::setMarginEndForChild(RenderBox* child, int margin) {
   }
 }
 
-void RenderBlock::setMarginBeforeForChild(RenderBox* child, int margin) {
+void RenderBlock::setMarginBeforeForChild(RenderBox* child, LayoutUnit margin) {
   switch (style()->writingMode()) {
     case TopToBottomWritingMode:
       child->setMarginTop(margin);
@@ -7296,7 +7297,7 @@ void RenderBlock::setMarginBeforeForChild(RenderBox* child, int margin) {
   }
 }
 
-void RenderBlock::setMarginAfterForChild(RenderBox* child, int margin) {
+void RenderBlock::setMarginAfterForChild(RenderBox* child, LayoutUnit margin) {
   switch (style()->writingMode()) {
     case TopToBottomWritingMode:
       child->setMarginBottom(margin);
