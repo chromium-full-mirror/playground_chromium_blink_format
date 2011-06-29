@@ -649,8 +649,8 @@ class RenderLayer : public ScrollableArea {
 
   bool hitTestContents(const HitTestRequest&,
                        HitTestResult&,
-                       const IntRect& layerBounds,
-                       const IntPoint& hitTestPoint,
+                       const LayoutRect& layerBounds,
+                       const LayoutPoint& hitTestPoint,
                        HitTestFilter) const;
 
   void computeScrollDimensions(bool* needHBar = 0, bool* needVBar = 0);

@@ -3492,8 +3492,8 @@ RenderLayer* RenderLayer::hitTestLayer(
 
 bool RenderLayer::hitTestContents(const HitTestRequest& request,
                                   HitTestResult& result,
-                                  const IntRect& layerBounds,
-                                  const IntPoint& hitTestPoint,
+                                  const LayoutRect& layerBounds,
+                                  const LayoutPoint& hitTestPoint,
                                   HitTestFilter hitTestFilter) const {
   if (!renderer()->hitTest(
           request, result, hitTestPoint,

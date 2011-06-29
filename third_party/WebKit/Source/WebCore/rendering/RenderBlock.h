@@ -248,7 +248,7 @@ class RenderBlock : public RenderBox {
   // These two functions take the ColumnInfo* to avoid repeated lookups of the
   // info in the global HashMap.
   unsigned columnCount(ColumnInfo*) const;
-  IntRect columnRectAt(ColumnInfo*, unsigned) const;
+  LayoutRect columnRectAt(ColumnInfo*, unsigned) const;
 
   int paginationStrut() const {
     return m_rareData ? m_rareData->m_paginationStrut : 0;
@@ -674,14 +674,16 @@ class RenderBlock : public RenderBox {
       child->setHeight(logicalWidth);
   }
 
-  int xPositionForFloatIncludingMargin(const FloatingObject* child) const {
+  LayoutUnit xPositionForFloatIncludingMargin(
+      const FloatingObject* child) const {
     if (isHorizontalWritingMode())
       return child->x() + child->renderer()->marginLeft();
     else
       return child->x() + marginBeforeForChild(child->renderer());
   }
 
-  int yPositionForFloatIncludingMargin(const FloatingObject* child) const {
+  LayoutUnit yPositionForFloatIncludingMargin(
+      const FloatingObject* child) const {
     if (isHorizontalWritingMode())
       return child->y() + marginBeforeForChild(child->renderer());
     else
@@ -819,18 +821,18 @@ class RenderBlock : public RenderBox {
 
   virtual bool hitTestColumns(const HitTestRequest&,
                               HitTestResult&,
-                              const IntPoint& pointInContainer,
-                              const IntPoint& accumulatedOffset,
+                              const LayoutPoint& pointInContainer,
+                              const LayoutPoint& accumulatedOffset,
                               HitTestAction);
   virtual bool hitTestContents(const HitTestRequest&,
                                HitTestResult&,
-                               const IntPoint& pointInContainer,
-                               const IntPoint& accumulatedOffset,
+                               const LayoutPoint& pointInContainer,
+                               const LayoutPoint& accumulatedOffset,
                                HitTestAction);
   bool hitTestFloats(const HitTestRequest&,
                      HitTestResult&,
-                     const IntPoint& pointInContainer,
-                     const IntPoint& accumulatedOffset);
+                     const LayoutPoint& pointInContainer,
+                     const LayoutPoint& accumulatedOffset);
 
   virtual bool isPointInOverflowControl(HitTestResult&,
                                         const IntPoint& pointInContainer,
