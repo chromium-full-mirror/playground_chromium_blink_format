@@ -2716,8 +2716,7 @@ void FrameLoader::addExtraFieldsToRequest(ResourceRequest& request,
              request.isConditional())
     request.setCachePolicy(ReloadIgnoringCacheData);
   else if (isBackForwardLoadType(loadType) &&
-           m_stateMachine.committedFirstRealDocumentLoad() &&
-           !request.url().protocolIs("https"))
+           m_stateMachine.committedFirstRealDocumentLoad())
     request.setCachePolicy(ReturnCacheDataElseLoad);
 
   if (request.cachePolicy() == ReloadIgnoringCacheData) {
