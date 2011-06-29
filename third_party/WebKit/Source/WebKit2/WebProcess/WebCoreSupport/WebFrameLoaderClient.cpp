@@ -1355,9 +1355,14 @@ PassRefPtr<Frame> WebFrameLoaderClient::createFrame(
       WebFrame::createSubframe(webPage, name, ownerElement);
 
   Frame* coreSubframe = subframe->coreFrame();
+  if (!coreSubframe)
+    return 0;
 
   // The creation of the frame may have run arbitrary JavaScript that removed it
   // from the page already.
+  if (!coreSubframe->page())
+    return 0;
+
   m_frame->coreFrame()->loader()->loadURLIntoChildFrame(url, referrer,
                                                         coreSubframe);
 
