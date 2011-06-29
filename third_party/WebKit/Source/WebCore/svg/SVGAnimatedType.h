@@ -42,6 +42,7 @@ class SVGAnimatedType {
   virtual ~SVGAnimatedType();
 
   static PassOwnPtr<SVGAnimatedType> createAngle(SVGAngle*);
+  static PassOwnPtr<SVGAnimatedType> createBoolean(bool*);
   static PassOwnPtr<SVGAnimatedType> createColor(Color*);
   static PassOwnPtr<SVGAnimatedType> createLength(SVGLength*);
   static PassOwnPtr<SVGAnimatedType> createLengthList(SVGLengthList*);
@@ -59,6 +60,7 @@ class SVGAnimatedType {
   AnimatedAttributeType type() const { return m_type; }
 
   SVGAngle& angle();
+  bool& boolean();
   Color& color();
   SVGLength& length();
   SVGLengthList& lengthList();
@@ -86,6 +88,7 @@ class SVGAnimatedType {
     DataUnion() : length(0) {}
 
     SVGAngle* angle;
+    bool* boolean;
     Color* color;
     SVGLength* length;
     SVGLengthList* lengthList;

@@ -110,11 +110,12 @@ AnimatedAttributeType SVGAnimateElement::determineAnimatedAttributeType(
       (hasTagName(SVGNames::animateColorTag) && type != AnimatedColor))
     return AnimatedUnknown;
 
-  // FIXME: Animator for AnimatedBoolean and AnimatedEnumeration missing.
+  // FIXME: Animator for AnimatedEnumeration missing.
   switch (type) {
     case AnimatedAngle:
       return AnimatedAngle;
     case AnimatedBoolean:
+      return AnimatedBoolean;
     case AnimatedEnumeration:
     case AnimatedString:
       return AnimatedString;
@@ -172,6 +173,7 @@ void SVGAnimateElement::calculateAnimatedValue(float percentage,
     return;
   switch (m_animatedAttributeType) {
     case AnimatedAngle:
+    case AnimatedBoolean:
     case AnimatedColor:
     case AnimatedLength:
     case AnimatedLengthList:
@@ -242,6 +244,7 @@ bool SVGAnimateElement::calculateFromAndToValues(const String& fromString,
   m_animatedAttributeType = determineAnimatedAttributeType(targetElement);
   switch (m_animatedAttributeType) {
     case AnimatedAngle:
+    case AnimatedBoolean:
     case AnimatedColor:
     case AnimatedLength:
     case AnimatedLengthList:
@@ -273,6 +276,7 @@ bool SVGAnimateElement::calculateFromAndByValues(const String& fromString,
   m_animatedAttributeType = determineAnimatedAttributeType(targetElement);
   switch (m_animatedAttributeType) {
     case AnimatedAngle:
+    case AnimatedBoolean:
     case AnimatedColor:
     case AnimatedLength:
     case AnimatedLengthList:
@@ -302,6 +306,7 @@ void SVGAnimateElement::resetToBaseValue(const String& baseString) {
   m_animatedAttributeType = determineAnimatedAttributeType(targetElement);
   switch (m_animatedAttributeType) {
     case AnimatedAngle:
+    case AnimatedBoolean:
     case AnimatedColor:
     case AnimatedLength:
     case AnimatedLengthList:
@@ -329,6 +334,7 @@ void SVGAnimateElement::applyResultsToTarget() {
   String valueToApply;
   switch (m_animatedAttributeType) {
     case AnimatedAngle:
+    case AnimatedBoolean:
     case AnimatedColor:
     case AnimatedLength:
     case AnimatedLengthList:
@@ -358,6 +364,7 @@ float SVGAnimateElement::calculateDistance(const String& fromString,
   m_animatedAttributeType = determineAnimatedAttributeType(targetElement);
   switch (m_animatedAttributeType) {
     case AnimatedAngle:
+    case AnimatedBoolean:
     case AnimatedColor:
     case AnimatedLength:
     case AnimatedLengthList:

@@ -22,6 +22,7 @@
 
 #if ENABLE(SVG) && ENABLE(SVG_ANIMATION)
 #include "SVGAnimatedAngle.h"
+#include "SVGAnimatedBoolean.h"
 #include "SVGAnimatedColor.h"
 #include "SVGAnimatedLength.h"
 #include "SVGAnimatedLengthList.h"
@@ -47,11 +48,13 @@ class SVGAnimatorFactory {
     ASSERT(animationElement);
     ASSERT(contextElement);
 
-    // FIXME: Add animation support for all SVG units.
     switch (attributeType) {
       case AnimatedAngle:
         return adoptPtr(
             new SVGAnimatedAngleAnimator(animationElement, contextElement));
+      case AnimatedBoolean:
+        return adoptPtr(
+            new SVGAnimatedBooleanAnimator(animationElement, contextElement));
       case AnimatedColor:
         return adoptPtr(
             new SVGAnimatedColorAnimator(animationElement, contextElement));
@@ -61,6 +64,7 @@ class SVGAnimatorFactory {
       case AnimatedLengthList:
         return adoptPtr(new SVGAnimatedLengthListAnimator(animationElement,
                                                           contextElement));
+      case AnimatedInteger:  // Integer is animated as Number right now.
       case AnimatedNumber:
         return adoptPtr(
             new SVGAnimatedNumberAnimator(animationElement, contextElement));
@@ -85,10 +89,14 @@ class SVGAnimatorFactory {
       case AnimatedString:
         return adoptPtr(
             new SVGAnimatedStringAnimator(animationElement, contextElement));
-      default:
-        ASSERT_NOT_REACHED();
-        return nullptr;
+      case AnimatedEnumeration:    // FIXME: Implementation needed.
+      case AnimatedTransformList:  // FIXME: Implementation needed.
+      case AnimatedUnknown:
+        break;
     }
+
+    ASSERT_NOT_REACHED();
+    return nullptr;
   }
 
  private:
