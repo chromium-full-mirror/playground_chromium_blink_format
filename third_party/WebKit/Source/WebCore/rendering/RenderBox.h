@@ -508,7 +508,7 @@ class RenderBox : public RenderBoxModelObject {
   virtual void paintObject(PaintInfo&, const IntPoint&) {
     ASSERT_NOT_REACHED();
   }
-  virtual void paintBoxDecorations(PaintInfo&, const IntPoint&);
+  virtual void paintBoxDecorations(PaintInfo&, const LayoutPoint&);
   virtual void paintMask(PaintInfo&, const LayoutPoint&);
   virtual void imageChanged(WrappedImagePtr, const IntRect* = 0);
 

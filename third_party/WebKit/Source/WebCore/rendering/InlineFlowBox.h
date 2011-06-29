@@ -126,7 +126,7 @@ class InlineFlowBox : public InlineBox {
 
   IntRect roundedFrameRect() const;
 
-  virtual void paintBoxDecorations(PaintInfo&, const IntPoint&);
+  virtual void paintBoxDecorations(PaintInfo&, const LayoutPoint&);
   virtual void paintMask(PaintInfo&, const LayoutPoint&);
   void paintFillLayers(const PaintInfo&,
                        const Color&,
@@ -141,7 +141,7 @@ class InlineFlowBox : public InlineBox {
   void paintBoxShadow(GraphicsContext*,
                       RenderStyle*,
                       ShadowStyle,
-                      const IntRect&);
+                      const LayoutRect&);
   virtual void paint(PaintInfo&, const IntPoint&, int lineTop, int lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,

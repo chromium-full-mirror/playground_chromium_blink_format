@@ -2526,7 +2526,7 @@ static inline IntRect areaCastingShadowInHole(const IntRect& holeRect,
 }
 
 void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
-                                          const IntRect& paintRect,
+                                          const LayoutRect& paintRect,
                                           const RenderStyle* s,
                                           ShadowStyle shadowStyle,
                                           bool includeLogicalLeftEdge,
@@ -2555,9 +2555,9 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
     if (shadow->style() != shadowStyle)
       continue;
 
-    IntSize shadowOffset(shadow->x(), shadow->y());
-    int shadowBlur = shadow->blur();
-    int shadowSpread = shadow->spread();
+    LayoutSize shadowOffset(shadow->x(), shadow->y());
+    LayoutUnit shadowBlur = shadow->blur();
+    LayoutUnit shadowSpread = shadow->spread();
 
     if (shadowOffset.isZero() && !shadowBlur && !shadowSpread)
       continue;
@@ -2570,7 +2570,7 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
       if (fillRect.isEmpty())
         continue;
 
-      IntRect shadowRect(border.rect());
+      LayoutRect shadowRect(border.rect());
       shadowRect.inflate(shadowBlur + shadowSpread);
       shadowRect.move(shadowOffset);
 
@@ -2580,9 +2580,9 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
       // Move the fill just outside the clip, adding 1 pixel separation so that
       // the fill does not
       // bleed in (due to antialiasing) if the context is transformed.
-      IntSize extraOffset(paintRect.width() + max(0, shadowOffset.width()) +
-                              shadowBlur + 2 * shadowSpread + 1,
-                          0);
+      LayoutSize extraOffset(paintRect.width() + max(0, shadowOffset.width()) +
+                                 shadowBlur + 2 * shadowSpread + 1,
+                             0);
       shadowOffset -= extraOffset;
       fillRect.move(extraOffset);
 
@@ -2612,7 +2612,7 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
         fillRect.expandRadii(shadowSpread);
         context->fillRoundedRect(fillRect, Color::black, s->colorSpace());
       } else {
-        IntRect rectToClipOut = border.rect();
+        LayoutRect rectToClipOut = border.rect();
 
         // If the box is opaque, it is unnecessary to clip it out. However,
         // doing so saves time
@@ -2636,7 +2636,7 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
       }
     } else {
       // Inset shadow.
-      IntRect holeRect(border.rect());
+      LayoutRect holeRect(border.rect());
       holeRect.inflate(-shadowSpread);
 
       if (holeRect.isEmpty()) {
@@ -2670,8 +2670,8 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
       Color fillColor(shadowColor.red(), shadowColor.green(),
                       shadowColor.blue(), 255);
 
-      IntRect outerRect = areaCastingShadowInHole(border.rect(), shadowBlur,
-                                                  shadowSpread, shadowOffset);
+      LayoutRect outerRect = areaCastingShadowInHole(
+          border.rect(), shadowBlur, shadowSpread, shadowOffset);
       RoundedIntRect roundedHole(holeRect, border.radii());
 
       GraphicsContextStateSaver stateSaver(*context);
@@ -2683,9 +2683,10 @@ void RenderBoxModelObject::paintBoxShadow(GraphicsContext* context,
       } else
         context->clip(border.rect());
 
-      IntSize extraOffset(2 * paintRect.width() + max(0, shadowOffset.width()) +
-                              shadowBlur - 2 * shadowSpread + 1,
-                          0);
+      LayoutSize extraOffset(2 * paintRect.width() +
+                                 max(0, shadowOffset.width()) + shadowBlur -
+                                 2 * shadowSpread + 1,
+                             0);
       context->translate(extraOffset.width(), extraOffset.height());
       shadowOffset -= extraOffset;
 

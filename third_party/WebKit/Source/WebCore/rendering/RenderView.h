@@ -81,7 +81,7 @@ class RenderView : public RenderBlock {
       bool immediate = false);
 
   virtual void paint(PaintInfo&, const IntPoint&);
-  virtual void paintBoxDecorations(PaintInfo&, const IntPoint&);
+  virtual void paintBoxDecorations(PaintInfo&, const LayoutPoint&);
 
   enum SelectionRepaintMode { RepaintNewXOROld, RepaintNewMinusOld };
   void setSelection(RenderObject* start,
