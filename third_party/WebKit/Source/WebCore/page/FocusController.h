@@ -34,6 +34,7 @@
 namespace WebCore {
 
 struct FocusCandidate;
+class Element;
 class Frame;
 class IntRect;
 class KeyboardEvent;
@@ -63,6 +64,9 @@ class FocusController {
   void setFocused(bool);
   bool isFocused() const { return m_isFocused; }
 
+  bool transferFocusToElementInShadowRoot(Element* shadowHost,
+                                          bool restorePreviousSelection);
+
  private:
   bool advanceFocusDirectionally(FocusDirection, KeyboardEvent*);
   bool advanceFocusInDocumentOrder(FocusDirection,
@@ -73,8 +77,10 @@ class FocusController {
                                          TreeScope* startScope,
                                          Node* start,
                                          KeyboardEvent*);
-  Node* deepFocusableNode(FocusDirection, Node*, KeyboardEvent*);
-  Node* ownerOfTreeScope(TreeScope*);
+  Node* findFocusableNodeDecendingDownIntoFrameDocumentOrShadowRoot(
+      FocusDirection,
+      Node*,
+      KeyboardEvent*);
 
   // Searches through the given tree scope, starting from start node, for the
   // next/previous selectable element that comes after/before start node.
