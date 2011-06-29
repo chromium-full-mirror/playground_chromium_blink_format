@@ -91,8 +91,9 @@ class RenderImage : public RenderReplaced {
                            const IntPoint& accumulatedOffset,
                            HitTestAction);
 
-  virtual int computeReplacedLogicalWidth(bool includeMaxWidth = true) const;
-  virtual int computeReplacedLogicalHeight() const;
+  virtual LayoutUnit computeReplacedLogicalWidth(
+      bool includeMaxWidth = true) const;
+  virtual LayoutUnit computeReplacedLogicalHeight() const;
 
   IntSize imageSizeForError(CachedImage*) const;
   void imageDimensionsChanged(bool imageSizeChanged, const IntRect* = 0);

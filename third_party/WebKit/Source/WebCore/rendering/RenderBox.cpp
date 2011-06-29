@@ -1791,9 +1791,10 @@ void RenderBox::computeLogicalWidth() {
                                        cb->marginStartForChild(this));
 }
 
-int RenderBox::computeLogicalWidthUsing(LogicalWidthType widthType,
-                                        int availableLogicalWidth) {
-  int logicalWidthResult = logicalWidth();
+LayoutUnit RenderBox::computeLogicalWidthUsing(
+    LogicalWidthType widthType,
+    LayoutUnit availableLogicalWidth) {
+  LayoutUnit logicalWidthResult = logicalWidth();
   Length logicalWidth;
   if (widthType == LogicalWidth)
     logicalWidth = style()->logicalWidth();
@@ -1803,9 +1804,10 @@ int RenderBox::computeLogicalWidthUsing(LogicalWidthType widthType,
     logicalWidth = style()->logicalMaxWidth();
 
   if (logicalWidth.isIntrinsicOrAuto()) {
-    int marginStart =
+    LayoutUnit marginStart =
         style()->marginStart().calcMinValue(availableLogicalWidth);
-    int marginEnd = style()->marginEnd().calcMinValue(availableLogicalWidth);
+    LayoutUnit marginEnd =
+        style()->marginEnd().calcMinValue(availableLogicalWidth);
     if (availableLogicalWidth)
       logicalWidthResult = availableLogicalWidth - marginStart - marginEnd;
 
@@ -2002,16 +2004,17 @@ void RenderBox::computeLogicalHeight() {
       checkMinMaxHeight = false;
     }
 
-    int heightResult;
+    LayoutUnit heightResult;
     if (checkMinMaxHeight) {
       heightResult = computeLogicalHeightUsing(style()->logicalHeight());
       if (heightResult == -1)
         heightResult = logicalHeight();
-      int minH = computeLogicalHeightUsing(
+      LayoutUnit minH = computeLogicalHeightUsing(
           style()->logicalMinHeight());  // Leave as -1 if unset.
-      int maxH = style()->logicalMaxHeight().isUndefined()
-                     ? heightResult
-                     : computeLogicalHeightUsing(style()->logicalMaxHeight());
+      LayoutUnit maxH =
+          style()->logicalMaxHeight().isUndefined()
+              ? heightResult
+              : computeLogicalHeightUsing(style()->logicalMaxHeight());
       if (maxH == -1)
         maxH = heightResult;
       heightResult = min(maxH, heightResult);
@@ -2054,10 +2057,10 @@ void RenderBox::computeLogicalHeight() {
   if (stretchesToViewport() || paginatedContentNeedsBaseHeight) {
     // FIXME: Finish accounting for block flow here.
     // https://bugs.webkit.org/show_bug.cgi?id=46603
-    int margins = collapsedMarginBefore() + collapsedMarginAfter();
-    int visHeight;
+    LayoutUnit margins = collapsedMarginBefore() + collapsedMarginAfter();
+    LayoutUnit visHeight;
     if (document()->printing())
-      visHeight = static_cast<int>(view()->pageLogicalHeight());
+      visHeight = static_cast<LayoutUnit>(view()->pageLogicalHeight());
     else {
       if (isHorizontalWritingMode())
         visHeight = view()->viewHeight();
@@ -2067,16 +2070,16 @@ void RenderBox::computeLogicalHeight() {
     if (isRoot())
       setLogicalHeight(max(logicalHeight(), visHeight - margins));
     else {
-      int marginsBordersPadding = margins + parentBox()->marginBefore() +
-                                  parentBox()->marginAfter() +
-                                  parentBox()->borderAndPaddingLogicalHeight();
+      LayoutUnit marginsBordersPadding =
+          margins + parentBox()->marginBefore() + parentBox()->marginAfter() +
+          parentBox()->borderAndPaddingLogicalHeight();
       setLogicalHeight(max(logicalHeight(), visHeight - marginsBordersPadding));
     }
   }
 }
 
-int RenderBox::computeLogicalHeightUsing(const Length& h) {
-  int logicalHeight = -1;
+LayoutUnit RenderBox::computeLogicalHeightUsing(const Length& h) {
+  LayoutUnit logicalHeight = -1;
   if (!h.isAuto()) {
     if (h.isFixed())
       logicalHeight = h.value();
@@ -2090,8 +2093,8 @@ int RenderBox::computeLogicalHeightUsing(const Length& h) {
   return logicalHeight;
 }
 
-int RenderBox::computePercentageLogicalHeight(const Length& height) {
-  int result = -1;
+LayoutUnit RenderBox::computePercentageLogicalHeight(const Length& height) {
+  LayoutUnit result = -1;
 
   // In quirks mode, blocks with auto height are skipped, and we keep looking
   // for an enclosing
@@ -2177,7 +2180,7 @@ int RenderBox::computePercentageLogicalHeight(const Length& height) {
     // Don't allow this to affect the block' height() member variable, since
     // this
     // can get called while the block is still laying out its kids.
-    int oldHeight = cb->logicalHeight();
+    LayoutUnit oldHeight = cb->logicalHeight();
     cb->computeLogicalHeight();
     result = cb->contentLogicalHeight();
     cb->setLogicalHeight(oldHeight);
@@ -2201,25 +2204,26 @@ int RenderBox::computePercentageLogicalHeight(const Length& height) {
   return result;
 }
 
-int RenderBox::computeReplacedLogicalWidth(bool includeMaxWidth) const {
+LayoutUnit RenderBox::computeReplacedLogicalWidth(bool includeMaxWidth) const {
   return computeReplacedLogicalWidthRespectingMinMaxWidth(
       computeReplacedLogicalWidthUsing(style()->logicalWidth()),
       includeMaxWidth);
 }
 
-int RenderBox::computeReplacedLogicalWidthRespectingMinMaxWidth(
-    int logicalWidth,
+LayoutUnit RenderBox::computeReplacedLogicalWidthRespectingMinMaxWidth(
+    LayoutUnit logicalWidth,
     bool includeMaxWidth) const {
-  int minLogicalWidth =
+  LayoutUnit minLogicalWidth =
       computeReplacedLogicalWidthUsing(style()->logicalMinWidth());
-  int maxLogicalWidth =
+  LayoutUnit maxLogicalWidth =
       !includeMaxWidth || style()->logicalMaxWidth().isUndefined()
           ? logicalWidth
           : computeReplacedLogicalWidthUsing(style()->logicalMaxWidth());
   return max(minLogicalWidth, min(logicalWidth, maxLogicalWidth));
 }
 
-int RenderBox::computeReplacedLogicalWidthUsing(Length logicalWidth) const {
+LayoutUnit RenderBox::computeReplacedLogicalWidthUsing(
+    Length logicalWidth) const {
   switch (logicalWidth.type()) {
     case Fixed:
       return computeContentBoxLogicalWidth(logicalWidth.value());
@@ -2228,9 +2232,10 @@ int RenderBox::computeReplacedLogicalWidthUsing(Length logicalWidth) const {
       // element's block-flow is perpendicular to the
       // containing block's block-flow.
       // https://bugs.webkit.org/show_bug.cgi?id=46496
-      const int cw = isPositioned() ? containingBlockLogicalWidthForPositioned(
-                                          toRenderBoxModelObject(container()))
-                                    : containingBlockLogicalWidthForContent();
+      const LayoutUnit cw = isPositioned()
+                                ? containingBlockLogicalWidthForPositioned(
+                                      toRenderBoxModelObject(container()))
+                                : containingBlockLogicalWidthForContent();
       if (cw > 0)
         return computeContentBoxLogicalWidth(logicalWidth.calcMinValue(cw));
     }
@@ -2240,23 +2245,24 @@ int RenderBox::computeReplacedLogicalWidthUsing(Length logicalWidth) const {
   }
 }
 
-int RenderBox::computeReplacedLogicalHeight() const {
+LayoutUnit RenderBox::computeReplacedLogicalHeight() const {
   return computeReplacedLogicalHeightRespectingMinMaxHeight(
       computeReplacedLogicalHeightUsing(style()->logicalHeight()));
 }
 
-int RenderBox::computeReplacedLogicalHeightRespectingMinMaxHeight(
-    int logicalHeight) const {
-  int minLogicalHeight =
+LayoutUnit RenderBox::computeReplacedLogicalHeightRespectingMinMaxHeight(
+    LayoutUnit logicalHeight) const {
+  LayoutUnit minLogicalHeight =
       computeReplacedLogicalHeightUsing(style()->logicalMinHeight());
-  int maxLogicalHeight =
+  LayoutUnit maxLogicalHeight =
       style()->logicalMaxHeight().isUndefined()
           ? logicalHeight
           : computeReplacedLogicalHeightUsing(style()->logicalMaxHeight());
   return max(minLogicalHeight, min(logicalHeight, maxLogicalHeight));
 }
 
-int RenderBox::computeReplacedLogicalHeightUsing(Length logicalHeight) const {
+LayoutUnit RenderBox::computeReplacedLogicalHeightUsing(
+    Length logicalHeight) const {
   switch (logicalHeight.type()) {
     case Fixed:
       return computeContentBoxLogicalHeight(logicalHeight.value());
@@ -2274,9 +2280,9 @@ int RenderBox::computeReplacedLogicalHeightUsing(Length logicalHeight) const {
           !(cb->style()->top().isAuto() || cb->style()->bottom().isAuto())) {
         ASSERT(cb->isRenderBlock());
         RenderBlock* block = toRenderBlock(cb);
-        int oldHeight = block->height();
+        LayoutUnit oldHeight = block->height();
         block->computeLogicalHeight();
-        int newHeight =
+        LayoutUnit newHeight =
             block->computeContentBoxLogicalHeight(block->contentHeight());
         block->setHeight(oldHeight);
         return computeContentBoxLogicalHeight(
@@ -2287,7 +2293,7 @@ int RenderBox::computeReplacedLogicalHeightUsing(Length logicalHeight) const {
       // block-flow is perpendicular to the
       // containing block's block-flow.
       // https://bugs.webkit.org/show_bug.cgi?id=46496
-      int availableHeight;
+      LayoutUnit availableHeight;
       if (isPositioned())
         availableHeight = containingBlockLogicalHeightForPositioned(
             toRenderBoxModelObject(cb));

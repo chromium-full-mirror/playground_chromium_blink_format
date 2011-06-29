@@ -54,8 +54,8 @@ class RenderSVGRoot : public RenderBox {
   }
 
  private:
-  int computeIntrinsicWidth(int replacedWidth) const;
-  int computeIntrinsicHeight(int replacedHeight) const;
+  LayoutUnit computeIntrinsicWidth(LayoutUnit replacedWidth) const;
+  LayoutUnit computeIntrinsicHeight(LayoutUnit replacedHeight) const;
   void negotiateSizeWithHostDocumentIfNeeded();
 
   virtual RenderObjectChildList* virtualChildren() { return children(); }
@@ -67,8 +67,9 @@ class RenderSVGRoot : public RenderBox {
   virtual const char* renderName() const { return "RenderSVGRoot"; }
 
   virtual void computePreferredLogicalWidths();
-  virtual int computeReplacedLogicalWidth(bool includeMaxWidth = true) const;
-  virtual int computeReplacedLogicalHeight() const;
+  virtual LayoutUnit computeReplacedLogicalWidth(
+      bool includeMaxWidth = true) const;
+  virtual LayoutUnit computeReplacedLogicalHeight() const;
   virtual void layout();
   virtual void paint(PaintInfo&, const LayoutPoint&);
 

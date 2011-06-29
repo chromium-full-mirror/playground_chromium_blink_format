@@ -234,11 +234,11 @@ static bool shouldScaleColumns(RenderTable* table) {
   return scale;
 }
 
-void AutoTableLayout::computePreferredLogicalWidths(int& minWidth,
-                                                    int& maxWidth) {
+void AutoTableLayout::computePreferredLogicalWidths(LayoutUnit& minWidth,
+                                                    LayoutUnit& maxWidth) {
   fullRecalc();
 
-  int spanMaxLogicalWidth = calcEffectiveLogicalWidth();
+  LayoutUnit spanMaxLogicalWidth = calcEffectiveLogicalWidth();
   minWidth = 0;
   maxWidth = 0;
   float maxPercent = 0;
@@ -272,14 +272,20 @@ void AutoTableLayout::computePreferredLogicalWidths(int& minWidth,
 
   if (scaleColumns) {
     maxNonPercent = maxNonPercent * 100 / max(remainingPercent, epsilon);
+    // FIXME: Remove unnecessary rounding when layout is off ints:
+    // webkit.org/b/63656
     maxWidth =
-        max(maxWidth, static_cast<int>(min(maxNonPercent, INT_MAX / 2.0f)));
-    maxWidth = max(maxWidth, static_cast<int>(min(maxPercent, INT_MAX / 2.0f)));
+        max(maxWidth,
+            static_cast<int>(
+                min(maxNonPercent, numeric_limits<LayoutUnit>::max() / 2.0f)));
+    maxWidth = max(maxWidth,
+                   static_cast<int>(min(
+                       maxPercent, numeric_limits<LayoutUnit>::max() / 2.0f)));
   }
 
   maxWidth = max(maxWidth, spanMaxLogicalWidth);
 
-  int bordersPaddingAndSpacing =
+  LayoutUnit bordersPaddingAndSpacing =
       m_table->bordersPaddingAndSpacingInRowDirection();
   minWidth += bordersPaddingAndSpacing;
   maxWidth += bordersPaddingAndSpacing;

@@ -284,9 +284,11 @@ int RenderReplaced::computeReplacedLogicalWidth(bool includeMaxWidth) const {
           !heightIsAuto) {
         if (heightIsAuto) {
           if (contentRenderer) {
-            int logicalHeight =
+            LayoutUnit logicalHeight =
                 contentRenderer->computeReplacedLogicalHeightUsing(
                     contentRenderStyle->logicalHeight());
+            // FIXME: Remove unnecessary rounding when layout is off ints:
+            // webkit.org/b/63656
             return contentRenderer
                 ->computeReplacedLogicalWidthRespectingMinMaxWidth(
                     static_cast<int>(ceilf(logicalHeight *
@@ -294,8 +296,10 @@ int RenderReplaced::computeReplacedLogicalWidth(bool includeMaxWidth) const {
                                            intrinsicRatio.height())));
           }
         } else {
-          int logicalHeight =
+          LayoutUnit logicalHeight =
               computeReplacedLogicalHeightUsing(style()->logicalHeight());
+          // FIXME: Remove unnecessary rounding when layout is off ints:
+          // webkit.org/b/63656
           return computeReplacedLogicalWidthRespectingMinMaxWidth(
               static_cast<int>(ceilf(logicalHeight * intrinsicRatio.width() /
                                      intrinsicRatio.height())));
@@ -335,15 +339,18 @@ int RenderReplaced::computeReplacedLogicalWidth(bool includeMaxWidth) const {
         }
 
         // This solves above equation for 'width' (== logicalWidth).
-        int logicalWidth =
+        LayoutUnit logicalWidth =
             foundExplicitWidth
                 ? computeIntrinsicLogicalWidth(containingBlock, false)
                 : containingBlock->availableLogicalWidth();
-        int marginStart = style()->marginStart().calcMinValue(logicalWidth);
-        int marginEnd = style()->marginEnd().calcMinValue(logicalWidth);
+        LayoutUnit marginStart =
+            style()->marginStart().calcMinValue(logicalWidth);
+        LayoutUnit marginEnd = style()->marginEnd().calcMinValue(logicalWidth);
         logicalWidth = max(0, logicalWidth - (marginStart + marginEnd +
                                               (width() - clientWidth())));
         if (isPercentageIntrinsicSize)
+          // FIXME: Remove unnecessary rounding when layout is off ints:
+          // webkit.org/b/63656
           logicalWidth = static_cast<int>(
               ceilf(logicalWidth * intrinsicRatio.width() / 100));
         return computeReplacedLogicalWidthRespectingMinMaxWidth(logicalWidth);
@@ -417,6 +424,8 @@ int RenderReplaced::computeReplacedLogicalHeight() const {
     // has an intrinsic ratio then the used value of 'height' is:
     // (used width) / (intrinsic ratio)
     if (!intrinsicRatio.isEmpty() && !isPercentageIntrinsicSize)
+      // FIXME: Remove unnecessary rounding when layout is off ints:
+      // webkit.org/b/63656
       return computeReplacedLogicalHeightRespectingMinMaxHeight(
           static_cast<int>(ceilf(availableLogicalWidth() *
                                  intrinsicRatio.height() /
@@ -459,7 +468,7 @@ int RenderReplaced::calcAspectRatioLogicalHeight() const {
 void RenderReplaced::computePreferredLogicalWidths() {
   ASSERT(preferredLogicalWidthsDirty());
 
-  int borderAndPadding = borderAndPaddingWidth();
+  LayoutUnit borderAndPadding = borderAndPaddingWidth();
   m_maxPreferredLogicalWidth =
       computeReplacedLogicalWidth(false) + borderAndPadding;
 

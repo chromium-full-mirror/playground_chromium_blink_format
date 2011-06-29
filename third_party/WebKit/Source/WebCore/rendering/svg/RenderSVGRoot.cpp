@@ -110,8 +110,8 @@ void RenderSVGRoot::computeIntrinsicRatioInformation(
 void RenderSVGRoot::computePreferredLogicalWidths() {
   ASSERT(preferredLogicalWidthsDirty());
 
-  int borderAndPadding = borderAndPaddingWidth();
-  int width = computeReplacedLogicalWidth(false) + borderAndPadding;
+  LayoutUnit borderAndPadding = borderAndPaddingWidth();
+  LayoutUnit width = computeReplacedLogicalWidth(false) + borderAndPadding;
 
   if (style()->maxWidth().isFixed() &&
       style()->maxWidth().value() != undefinedLength)
@@ -130,15 +130,21 @@ void RenderSVGRoot::computePreferredLogicalWidths() {
   setPreferredLogicalWidthsDirty(false);
 }
 
-int RenderSVGRoot::computeIntrinsicWidth(int replacedWidth) const {
+LayoutUnit RenderSVGRoot::computeIntrinsicWidth(
+    LayoutUnit replacedWidth) const {
   if (!style()->width().isPercent())
     return replacedWidth;
+  // FIXME: Remove unnecessary rounding when layout is off ints:
+  // webkit.org/b/63656
   return static_cast<int>(ceilf(replacedWidth * style()->effectiveZoom()));
 }
 
-int RenderSVGRoot::computeIntrinsicHeight(int replacedHeight) const {
+LayoutUnit RenderSVGRoot::computeIntrinsicHeight(
+    LayoutUnit replacedHeight) const {
   if (!style()->height().isPercent())
     return replacedHeight;
+  // FIXME: Remove unnecessary rounding when layout is off ints:
+  // webkit.org/b/63656
   return static_cast<int>(ceilf(replacedHeight * style()->effectiveZoom()));
 }
 
@@ -167,8 +173,10 @@ void RenderSVGRoot::negotiateSizeWithHostDocumentIfNeeded() {
   }
 }
 
-int RenderSVGRoot::computeReplacedLogicalWidth(bool includeMaxWidth) const {
-  int replacedWidth = RenderBox::computeReplacedLogicalWidth(includeMaxWidth);
+LayoutUnit RenderSVGRoot::computeReplacedLogicalWidth(
+    bool includeMaxWidth) const {
+  LayoutUnit replacedWidth =
+      RenderBox::computeReplacedLogicalWidth(includeMaxWidth);
   Frame* frame = node() && node()->document() ? node()->document()->frame() : 0;
   if (!frame)
     return computeIntrinsicWidth(replacedWidth);
@@ -223,8 +231,8 @@ int RenderSVGRoot::computeReplacedLogicalWidth(bool includeMaxWidth) const {
       includeMaxWidth);
 }
 
-int RenderSVGRoot::computeReplacedLogicalHeight() const {
-  int replacedHeight = RenderBox::computeReplacedLogicalHeight();
+LayoutUnit RenderSVGRoot::computeReplacedLogicalHeight() const {
+  LayoutUnit replacedHeight = RenderBox::computeReplacedLogicalHeight();
 
   Frame* frame = node() && node()->document() ? node()->document()->frame() : 0;
   if (!frame)
@@ -267,7 +275,7 @@ void RenderSVGRoot::layout() {
   LayoutRepainter repainter(*this,
                             checkForRepaintDuringLayout() && needsLayout);
 
-  IntSize oldSize(width(), height());
+  LayoutSize oldSize(width(), height());
   negotiateSizeWithHostDocumentIfNeeded();
   computeLogicalWidth();
   computeLogicalHeight();

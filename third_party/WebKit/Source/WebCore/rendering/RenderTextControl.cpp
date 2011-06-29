@@ -607,7 +607,7 @@ void RenderTextControl::computePreferredLogicalWidths() {
             computeContentBoxLogicalWidth(style()->maxWidth().value()));
   }
 
-  int toAdd = borderAndPaddingWidth();
+  LayoutUnit toAdd = borderAndPaddingWidth();
 
   m_minPreferredLogicalWidth += toAdd;
   m_maxPreferredLogicalWidth += toAdd;

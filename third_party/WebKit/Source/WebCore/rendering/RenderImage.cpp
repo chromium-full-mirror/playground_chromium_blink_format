@@ -490,20 +490,21 @@ bool RenderImage::isLogicalHeightSpecified() const {
   return false;
 }
 
-int RenderImage::computeReplacedLogicalWidth(bool includeMaxWidth) const {
+LayoutUnit RenderImage::computeReplacedLogicalWidth(
+    bool includeMaxWidth) const {
   if (m_imageResource->imageHasRelativeWidth())
     if (RenderObject* cb = isPositioned() ? container() : containingBlock()) {
       if (cb->isBox())
         m_imageResource->setImageContainerSize(
-            IntSize(toRenderBox(cb)->availableWidth(),
-                    toRenderBox(cb)->availableHeight()));
+            LayoutSize(toRenderBox(cb)->availableWidth(),
+                       toRenderBox(cb)->availableHeight()));
     }
 
-  int logicalWidth;
+  LayoutUnit logicalWidth;
   if (isLogicalWidthSpecified())
     logicalWidth = computeReplacedLogicalWidthUsing(style()->logicalWidth());
   else if (m_imageResource->usesImageContainerSize()) {
-    IntSize size = m_imageResource->imageSize(style()->effectiveZoom());
+    LayoutSize size = m_imageResource->imageSize(style()->effectiveZoom());
     logicalWidth =
         style()->isHorizontalWritingMode() ? size.width() : size.height();
   } else if (m_imageResource->imageHasRelativeWidth())
@@ -516,12 +517,12 @@ int RenderImage::computeReplacedLogicalWidth(bool includeMaxWidth) const {
                                                           includeMaxWidth);
 }
 
-int RenderImage::computeReplacedLogicalHeight() const {
-  int logicalHeight;
+LayoutUnit RenderImage::computeReplacedLogicalHeight() const {
+  LayoutUnit logicalHeight;
   if (isLogicalHeightSpecified())
     logicalHeight = computeReplacedLogicalHeightUsing(style()->logicalHeight());
   else if (m_imageResource->usesImageContainerSize()) {
-    IntSize size = m_imageResource->imageSize(style()->effectiveZoom());
+    LayoutSize size = m_imageResource->imageSize(style()->effectiveZoom());
     logicalHeight =
         style()->isHorizontalWritingMode() ? size.height() : size.width();
   } else if (m_imageResource->imageHasRelativeHeight())
