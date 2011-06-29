@@ -42,7 +42,7 @@ class RenderSVGHiddenContainer : public RenderSVGContainer {
  private:
   virtual bool isSVGHiddenContainer() const { return true; }
 
-  virtual void paint(PaintInfo&, const IntPoint&);
+  virtual void paint(PaintInfo&, const LayoutPoint&);
 
   virtual IntRect clippedOverflowRectForRepaint(RenderBoxModelObject*) {
     return IntRect();

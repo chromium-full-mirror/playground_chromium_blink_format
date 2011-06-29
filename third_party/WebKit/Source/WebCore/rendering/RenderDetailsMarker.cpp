@@ -117,15 +117,15 @@ Path RenderDetailsMarker::getPath(const IntPoint& origin) const {
 }
 
 void RenderDetailsMarker::paint(PaintInfo& paintInfo,
-                                const IntPoint& paintOffset) {
+                                const LayoutPoint& paintOffset) {
   if (paintInfo.phase != PaintPhaseForeground ||
       style()->visibility() != VISIBLE) {
     RenderBlock::paint(paintInfo, paintOffset);
     return;
   }
 
-  IntPoint boxOrigin(paintOffset + location());
-  IntRect overflowRect(visualOverflowRect());
+  LayoutPoint boxOrigin(paintOffset + location());
+  LayoutRect overflowRect(visualOverflowRect());
   overflowRect.moveBy(boxOrigin);
   overflowRect.inflate(maximalOutlineSize(paintInfo.phase));
 

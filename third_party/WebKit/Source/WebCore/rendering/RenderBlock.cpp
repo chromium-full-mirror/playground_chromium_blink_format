@@ -2642,8 +2642,8 @@ void RenderBlock::repaintOverhangingFloats(bool paintAllDescendants) {
   }
 }
 
-void RenderBlock::paint(PaintInfo& paintInfo, const IntPoint& paintOffset) {
-  IntPoint adjustedPaintOffset = paintOffset + location();
+void RenderBlock::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
+  LayoutPoint adjustedPaintOffset = paintOffset + location();
 
   PaintPhase phase = paintInfo.phase;
 
@@ -2652,7 +2652,7 @@ void RenderBlock::paint(PaintInfo& paintInfo, const IntPoint& paintOffset) {
   // that the RenderView
   // paints the root's background.
   if (!isRoot()) {
-    IntRect overflowBox = visualOverflowRect();
+    LayoutRect overflowBox = visualOverflowRect();
     flipForWritingMode(overflowBox);
     overflowBox.inflate(maximalOutlineSize(paintInfo.phase));
     overflowBox.moveBy(adjustedPaintOffset);

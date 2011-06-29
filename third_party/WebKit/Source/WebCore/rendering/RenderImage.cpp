@@ -327,7 +327,7 @@ void RenderImage::paintReplaced(PaintInfo& paintInfo,
   }
 }
 
-void RenderImage::paint(PaintInfo& paintInfo, const IntPoint& paintOffset) {
+void RenderImage::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
   RenderReplaced::paint(paintInfo, paintOffset);
 
   if (paintInfo.phase == PaintPhaseOutline)

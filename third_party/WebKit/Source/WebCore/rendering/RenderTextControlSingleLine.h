@@ -65,7 +65,7 @@ class RenderTextControlSingleLine : public RenderTextControl,
   virtual bool isTextField() const { return true; }
 
   virtual void subtreeHasChanged();
-  virtual void paint(PaintInfo&, const IntPoint&);
+  virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual void layout();
 
   virtual bool nodeAtPoint(const HitTestRequest&,

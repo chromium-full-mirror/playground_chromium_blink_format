@@ -217,10 +217,10 @@ class RenderTable : public RenderBlock {
 
   virtual void removeChild(RenderObject* oldChild);
 
-  virtual void paint(PaintInfo&, const IntPoint&);
+  virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual void paintObject(PaintInfo&, const LayoutPoint&);
   virtual void paintBoxDecorations(PaintInfo&, const IntPoint&);
-  virtual void paintMask(PaintInfo&, const LayoutPoint&);
+  virtual void paintMask(PaintInfo&, const IntPoint&);
   virtual void layout();
   virtual void computePreferredLogicalWidths();
   virtual bool nodeAtPoint(const HitTestRequest&,

@@ -70,7 +70,7 @@ class RenderTableRow : public RenderBox {
     return isTransparent() || hasOverflowClip() || hasTransform() || hasMask();
   }
 
-  virtual void paint(PaintInfo&, const IntPoint&);
+  virtual void paint(PaintInfo&, const LayoutPoint&);
 
   virtual void imageChanged(WrappedImagePtr, const IntRect* = 0);
 

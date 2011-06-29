@@ -497,13 +497,13 @@ void RenderTable::setCellLogicalWidths() {
   }
 }
 
-void RenderTable::paint(PaintInfo& paintInfo, const IntPoint& paintOffset) {
-  IntPoint adjustedPaintOffset = paintOffset + location();
+void RenderTable::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
+  LayoutPoint adjustedPaintOffset = paintOffset + location();
 
   PaintPhase paintPhase = paintInfo.phase;
 
   if (!isRoot()) {
-    IntRect overflowBox = visualOverflowRect();
+    LayoutRect overflowBox = visualOverflowRect();
     flipForWritingMode(overflowBox);
     overflowBox.inflate(maximalOutlineSize(paintInfo.phase));
     overflowBox.moveBy(adjustedPaintOffset);

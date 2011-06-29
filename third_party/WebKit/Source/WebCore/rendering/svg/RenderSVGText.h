@@ -56,7 +56,7 @@ class RenderSVGText : public RenderSVGBlock {
   virtual const char* renderName() const { return "RenderSVGText"; }
   virtual bool isSVGText() const { return true; }
 
-  virtual void paint(PaintInfo&, const IntPoint&);
+  virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            const IntPoint& pointInContainer,

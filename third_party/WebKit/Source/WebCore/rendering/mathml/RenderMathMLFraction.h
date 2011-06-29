@@ -43,7 +43,7 @@ class RenderMathMLFraction : public RenderMathMLBlock {
       bool firstLine,
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const;
-  virtual void paint(PaintInfo&, const IntPoint&);
+  virtual void paint(PaintInfo&, const LayoutPoint&);
 
  protected:
   virtual void layout();

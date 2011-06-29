@@ -952,7 +952,7 @@ int RenderTableSection::firstLineBoxBaseline() const {
 }
 
 void RenderTableSection::paint(PaintInfo& paintInfo,
-                               const IntPoint& paintOffset) {
+                               const LayoutPoint& paintOffset) {
   // put this back in when all layout tests can handle it
   // ASSERT(!needsLayout());
   // avoid crashing on bugs that cause us to paint with dirty layout
@@ -965,7 +965,7 @@ void RenderTableSection::paint(PaintInfo& paintInfo,
   if (!totalRows || !totalCols)
     return;
 
-  IntPoint adjustedPaintOffset = paintOffset + location();
+  LayoutPoint adjustedPaintOffset = paintOffset + location();
 
   PaintPhase phase = paintInfo.phase;
   bool pushedClip = pushContentsClip(paintInfo, adjustedPaintOffset);

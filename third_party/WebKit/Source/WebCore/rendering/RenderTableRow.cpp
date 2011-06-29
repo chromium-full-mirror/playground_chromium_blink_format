@@ -231,7 +231,8 @@ bool RenderTableRow::nodeAtPoint(const HitTestRequest& request,
   return false;
 }
 
-void RenderTableRow::paint(PaintInfo& paintInfo, const IntPoint& paintOffset) {
+void RenderTableRow::paint(PaintInfo& paintInfo,
+                           const LayoutPoint& paintOffset) {
   ASSERT(hasSelfPaintingLayer());
   if (!layer())
     return;

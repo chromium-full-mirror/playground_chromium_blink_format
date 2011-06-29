@@ -129,7 +129,7 @@ void RenderEmbeddedObject::setMissingPluginIndicatorIsPressed(bool pressed) {
 }
 
 void RenderEmbeddedObject::paint(PaintInfo& paintInfo,
-                                 const IntPoint& paintOffset) {
+                                 const LayoutPoint& paintOffset) {
   if (pluginCrashedOrWasMissing()) {
     RenderReplaced::paint(paintInfo, paintOffset);
     return;

@@ -787,8 +787,8 @@ bool RenderBox::nodeAtPoint(const HitTestRequest& request,
 
 // --------------------- painting stuff -------------------------------
 
-void RenderBox::paint(PaintInfo& paintInfo, const IntPoint& paintOffset) {
-  IntPoint adjustedPaintOffset = paintOffset + location();
+void RenderBox::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
+  LayoutPoint adjustedPaintOffset = paintOffset + location();
   // default implementation. Just pass paint through to the children
   PaintInfo childInfo(paintInfo);
   childInfo.updatePaintingRootForChildren(this);

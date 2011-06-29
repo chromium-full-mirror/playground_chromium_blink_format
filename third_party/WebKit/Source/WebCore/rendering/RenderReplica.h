@@ -45,7 +45,7 @@ class RenderReplica : public RenderBox {
   virtual void layout();
   virtual void computePreferredLogicalWidths();
 
-  virtual void paint(PaintInfo&, const IntPoint&);
+  virtual void paint(PaintInfo&, const LayoutPoint&);
 
  private:
   virtual bool isReplica() const { return true; }

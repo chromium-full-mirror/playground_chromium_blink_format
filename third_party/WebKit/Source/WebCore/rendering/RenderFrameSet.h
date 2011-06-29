@@ -106,7 +106,7 @@ class RenderFrameSet : public RenderBox {
                            const IntPoint& pointInContainer,
                            const IntPoint& accumulatedOffset,
                            HitTestAction);
-  virtual void paint(PaintInfo&, const IntPoint&);
+  virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual bool isChildAllowed(RenderObject*, RenderStyle*) const;
 
   inline HTMLFrameSetElement* frameSet() const;
