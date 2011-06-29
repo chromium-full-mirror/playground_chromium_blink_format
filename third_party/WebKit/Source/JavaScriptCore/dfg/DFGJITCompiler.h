@@ -229,11 +229,11 @@ class JITCompiler : public MacroAssembler {
                          int16_t deltaCheckImmToCall,
                          int16_t deltaCallToStructCheck,
                          int16_t deltaCallToLoadOrStore,
-                         int16_t deltaCallToSlowCase = 0,
-                         int16_t deltaCallToDone = 0,
-                         int8_t baseGPR = 0,
-                         int8_t valueGPR = 0,
-                         int8_t scratchGPR = 0) {
+                         int16_t deltaCallToSlowCase,
+                         int16_t deltaCallToDone,
+                         int8_t baseGPR,
+                         int8_t valueGPR,
+                         int8_t scratchGPR) {
     m_propertyAccesses.append(PropertyAccessRecord(
         functionCall, deltaCheckImmToCall, deltaCallToStructCheck,
         deltaCallToLoadOrStore, deltaCallToSlowCase, deltaCallToDone, baseGPR,
