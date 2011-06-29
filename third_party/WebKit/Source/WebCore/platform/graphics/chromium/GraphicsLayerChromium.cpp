@@ -91,7 +91,8 @@ PassOwnPtr<GraphicsLayer> GraphicsLayer::create(GraphicsLayerClient* client) {
 GraphicsLayerChromium::GraphicsLayerChromium(GraphicsLayerClient* client)
     : GraphicsLayer(client),
       m_contentsLayerPurpose(NoContentsLayer),
-      m_contentsLayerHasBackgroundColor(false) {
+      m_contentsLayerHasBackgroundColor(false),
+      m_inSetChildren(false) {
   m_layer = ContentLayerChromium::create(this);
 
   updateDebugIndicators();
@@ -126,18 +127,20 @@ void GraphicsLayerChromium::updateNames() {
 
 bool GraphicsLayerChromium::setChildren(
     const Vector<GraphicsLayer*>& children) {
+  m_inSetChildren = true;
   bool childrenChanged = GraphicsLayer::setChildren(children);
-  // FIXME: GraphicsLayer::setChildren calls addChild() for each child, which
-  // will end up calling updateChildList() N times.
+
   if (childrenChanged)
     updateChildList();
+  m_inSetChildren = false;
 
   return childrenChanged;
 }
 
 void GraphicsLayerChromium::addChild(GraphicsLayer* childLayer) {
   GraphicsLayer::addChild(childLayer);
-  updateChildList();
+  if (!m_inSetChildren)
+    updateChildList();
 }
 
 void GraphicsLayerChromium::addChildAtIndex(GraphicsLayer* childLayer,
