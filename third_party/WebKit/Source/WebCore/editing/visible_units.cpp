@@ -906,7 +906,7 @@ VisiblePosition startOfParagraph(
   }
 
   if (type == Position::PositionIsOffsetInAnchor) {
-    ASSERT(type != Position::PositionIsOffsetInAnchor || !offset);
+    ASSERT(type == Position::PositionIsOffsetInAnchor || !offset);
     return VisiblePosition(Position(node, offset, type), DOWNSTREAM);
   }
 
