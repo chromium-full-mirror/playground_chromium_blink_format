@@ -45,6 +45,7 @@ class ElementRareData : public NodeRareData {
   IntSize m_minimumSizeForResizing;
   RefPtr<RenderStyle> m_computedStyle;
   ShadowRoot* m_shadowRoot;
+  AtomicString m_shadowPseudoId;
 
   OwnPtr<DatasetDOMStringMap> m_datasetDOMStringMap;
   OwnPtr<ClassList> m_classList;

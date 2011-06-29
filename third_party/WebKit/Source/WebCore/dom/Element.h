@@ -264,6 +264,7 @@ class Element : public ContainerNode {
   void removeShadowRoot();
 
   virtual const AtomicString& shadowPseudoId() const;
+  void setShadowPseudoId(const AtomicString&, ExceptionCode&);
 
   RenderStyle* computedStyle(PseudoId = NOPSEUDO);
 
@@ -574,10 +575,6 @@ inline const AtomicString& Element::getIdAttribute() const {
 
 inline void Element::setIdAttribute(const AtomicString& value) {
   setAttribute(document()->idAttributeName(), value);
-}
-
-inline const AtomicString& Element::shadowPseudoId() const {
-  return nullAtom;
 }
 
 inline Element* firstElementChild(const ContainerNode* container) {
