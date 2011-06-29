@@ -423,7 +423,7 @@ void RenderTextControlSingleLine::forwardEvent(Event* event) {
       if (RenderLayer* innerLayer = innerTextRenderer->layer())
         innerLayer->scrollToOffset(
             !style()->isLeftToRightDirection() ? innerLayer->scrollWidth() : 0,
-            0);
+            0, RenderLayer::ScrollOffsetClamped);
     }
 
     capsLockStateMayHaveChanged();

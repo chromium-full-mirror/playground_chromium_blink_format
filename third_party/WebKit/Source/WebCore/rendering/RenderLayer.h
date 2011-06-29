@@ -241,9 +241,19 @@ class RenderLayer : public ScrollableArea {
     return IntSize(scrollXOffset(), scrollYOffset());
   }
 
-  void scrollToOffset(int x, int y);
-  void scrollToXOffset(int x) { scrollToOffset(x, scrollYOffset()); }
-  void scrollToYOffset(int y) { scrollToOffset(scrollXOffset(), y); }
+  enum ScrollOffsetClamping { ScrollOffsetUnclamped, ScrollOffsetClamped };
+  void scrollToOffset(int x,
+                      int y,
+                      ScrollOffsetClamping = ScrollOffsetUnclamped);
+  void scrollToXOffset(int x,
+                       ScrollOffsetClamping clamp = ScrollOffsetUnclamped) {
+    scrollToOffset(x, scrollYOffset(), clamp);
+  }
+  void scrollToYOffset(int y,
+                       ScrollOffsetClamping clamp = ScrollOffsetUnclamped) {
+    scrollToOffset(scrollXOffset(), y, clamp);
+  }
+
   void scrollRectToVisible(
       const IntRect&,
       const ScrollAlignment& alignX = ScrollAlignment::alignCenterIfNeeded,
