@@ -301,8 +301,10 @@ void ScrollbarThemeWin::paintTrackPiece(GraphicsContext* context,
     }
   }
 
+#if OS(WINCE)
   if (!alphaBlend && !context->inTransparencyLayer())
     DIBPixelData::setRGBABitmapAlpha(windowsContext.hdc(), rect, 255);
+#endif
 }
 
 void ScrollbarThemeWin::paintButton(GraphicsContext* context,
@@ -358,8 +360,10 @@ void ScrollbarThemeWin::paintButton(GraphicsContext* context,
     ::DrawFrameControl(windowsContext.hdc(), &themeRect, DFC_SCROLL,
                        classicState);
 
+#if OS(WINCE)
   if (!alphaBlend && !context->inTransparencyLayer())
     DIBPixelData::setRGBABitmapAlpha(windowsContext.hdc(), rect, 255);
+#endif
 }
 
 static IntRect gripperRect(int thickness, const IntRect& thumbRect) {
@@ -426,8 +430,10 @@ void ScrollbarThemeWin::paintThumb(GraphicsContext* context,
   } else
     ::DrawEdge(hdc, &themeRect, EDGE_RAISED, BF_RECT | BF_MIDDLE);
 
+#if OS(WINCE)
   if (!alphaBlend && !context->inTransparencyLayer())
     DIBPixelData::setRGBABitmapAlpha(hdc, rect, 255);
+#endif
   context->releaseWindowsContext(hdc, rect, alphaBlend);
 }
 }
