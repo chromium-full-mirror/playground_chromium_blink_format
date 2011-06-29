@@ -695,8 +695,10 @@ static void drawControl(GraphicsContext* context,
     }
   }
 
+#if OS(WINCE)
   if (!alphaBlend && !context->inTransparencyLayer())
     DIBPixelData::setRGBABitmapAlpha(windowsContext.hdc(), r, 255);
+#endif
 }
 
 bool RenderThemeWin::paintButton(RenderObject* o,
