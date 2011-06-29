@@ -197,6 +197,14 @@ class ScrollableArea {
     return !horizontalScrollbar() ||
            scrollPosition(horizontalScrollbar()) >= maximumScrollPosition().x();
   }
+  bool isVerticalScrollerPinnedToMinimumPosition() const {
+    return !verticalScrollbar() ||
+           scrollPosition(verticalScrollbar()) <= minimumScrollPosition().y();
+  }
+  bool isVerticalScrollerPinnedToMaximumPosition() const {
+    return !verticalScrollbar() ||
+           scrollPosition(verticalScrollbar()) >= maximumScrollPosition().y();
+  }
 
   virtual bool shouldRubberBandInDirection(ScrollDirection) const {
     return true;
