@@ -443,15 +443,14 @@ void JITCompiler::compileFunction(JITCode& entry,
         linkBuffer.locationOf(m_propertyAccesses[i].m_functionCall);
     info.u.unset.deltaCheckImmToCall =
         m_propertyAccesses[i].m_deltaCheckImmToCall;
-    info.u.unset.deltaCallToStructCheck =
+    info.deltaCallToStructCheck =
         m_propertyAccesses[i].m_deltaCallToStructCheck;
     info.u.unset.deltaCallToLoadOrStore =
         m_propertyAccesses[i].m_deltaCallToLoadOrStore;
-    info.u.unset.deltaCallToSlowCase =
-        m_propertyAccesses[i].m_deltaCallToSlowCase;
-    info.u.unset.deltaCallToDone = m_propertyAccesses[i].m_deltaCallToDone;
-    info.u.unset.baseGPR = m_propertyAccesses[i].m_baseGPR;
-    info.u.unset.valueGPR = m_propertyAccesses[i].m_valueGPR;
+    info.deltaCallToSlowCase = m_propertyAccesses[i].m_deltaCallToSlowCase;
+    info.deltaCallToDone = m_propertyAccesses[i].m_deltaCallToDone;
+    info.baseGPR = m_propertyAccesses[i].m_baseGPR;
+    info.valueGPR = m_propertyAccesses[i].m_valueGPR;
     info.u.unset.scratchGPR = m_propertyAccesses[i].m_scratchGPR;
   }
 
