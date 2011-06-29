@@ -40,38 +40,43 @@ namespace WebCore {
 
 //=== generic helper functions to avoid excessive code duplication ===
 
-static inline bool isAnonymousRubyInlineBlock(RenderObject* object) {
-  ASSERT(!object->parent()->isRuby() || object->isRubyRun() ||
+static inline bool isAnonymousRubyInlineBlock(const RenderObject* object) {
+  ASSERT(!object || !object->parent()->isRuby() || object->isRubyRun() ||
          (object->isInline() &&
           (object->isBeforeContent() || object->isAfterContent())) ||
          (object->isAnonymous() && object->isRenderBlock() &&
           object->style()->display() == INLINE_BLOCK));
-  return object->parent()->isRuby() && object->isRenderBlock() &&
+
+  return object && object->parent()->isRuby() && object->isRenderBlock() &&
          !object->isRubyRun();
+}
+
+static inline bool isRubyBeforeBlock(const RenderObject* object) {
+  return isAnonymousRubyInlineBlock(object) && !object->previousSibling() &&
+         object->firstChild() &&
+         object->firstChild()->style()->styleType() == BEFORE;
+}
+
+static inline bool isRubyAfterBlock(const RenderObject* object) {
+  return isAnonymousRubyInlineBlock(object) && !object->nextSibling() &&
+         object->firstChild() &&
+         object->firstChild()->style()->styleType() == AFTER;
 }
 
 static inline RenderBlock* rubyBeforeBlock(const RenderObject* ruby) {
   RenderObject* child = ruby->firstChild();
-  return child && !child->isRubyRun() && child->isRenderBlock() &&
-                 child->style()->styleType() == BEFORE
-             ? toRenderBlock(child)
-             : 0;
+  return isRubyBeforeBlock(child) ? static_cast<RenderBlock*>(child) : 0;
 }
 
 static inline RenderBlock* rubyAfterBlock(const RenderObject* ruby) {
   RenderObject* child = ruby->lastChild();
-  return child && !child->isRubyRun() && child->isRenderBlock() &&
-                 child->style()->styleType() == AFTER
-             ? toRenderBlock(child)
-             : 0;
+  return isRubyAfterBlock(child) ? static_cast<RenderBlock*>(child) : 0;
 }
 
-static RenderBlock* createAnonymousRubyInlineBlock(RenderObject* ruby,
-                                                   PseudoId styleType) {
+static RenderBlock* createAnonymousRubyInlineBlock(RenderObject* ruby) {
   RefPtr<RenderStyle> newStyle =
       RenderStyle::createAnonymousStyle(ruby->style());
   newStyle->setDisplay(INLINE_BLOCK);
-  newStyle->setStyleType(styleType);
 
   RenderBlock* newBlock = new (ruby->renderArena())
       RenderBlock(ruby->document() /* anonymous box */);
@@ -85,13 +90,13 @@ static RenderRubyRun* lastRubyRun(const RenderObject* ruby) {
     child = child->previousSibling();
   ASSERT(!child || child->isRubyRun() || child->isBeforeContent() ||
          child == rubyBeforeBlock(ruby));
-  return child && child->isRubyRun() ? toRenderRubyRun(child) : 0;
+  return child && child->isRubyRun() ? static_cast<RenderRubyRun*>(child) : 0;
 }
 
 static inline RenderRubyRun* findRubyRunParent(RenderObject* child) {
   while (child && !child->isRubyRun())
     child = child->parent();
-  return toRenderRubyRun(child);
+  return static_cast<RenderRubyRun*>(child);
 }
 
 //=== ruby as inline object ===
@@ -111,7 +116,7 @@ void RenderRubyAsInline::addChild(RenderObject* child,
       // Wrap non-inline content with an anonymous inline-block.
       RenderBlock* beforeBlock = rubyBeforeBlock(this);
       if (!beforeBlock) {
-        beforeBlock = createAnonymousRubyInlineBlock(this, BEFORE);
+        beforeBlock = createAnonymousRubyInlineBlock(this);
         RenderInline::addChild(beforeBlock, firstChild());
       }
       beforeBlock->addChild(child);
@@ -126,7 +131,7 @@ void RenderRubyAsInline::addChild(RenderObject* child,
       // Wrap non-inline content with an anonymous inline-block.
       RenderBlock* afterBlock = rubyAfterBlock(this);
       if (!afterBlock) {
-        afterBlock = createAnonymousRubyInlineBlock(this, AFTER);
+        afterBlock = createAnonymousRubyInlineBlock(this);
         RenderInline::addChild(afterBlock);
       }
       afterBlock->addChild(child);
@@ -209,7 +214,7 @@ void RenderRubyAsBlock::addChild(RenderObject* child,
       // Wrap non-inline content with an anonymous inline-block.
       RenderBlock* beforeBlock = rubyBeforeBlock(this);
       if (!beforeBlock) {
-        beforeBlock = createAnonymousRubyInlineBlock(this, BEFORE);
+        beforeBlock = createAnonymousRubyInlineBlock(this);
         RenderBlock::addChild(beforeBlock, firstChild());
       }
       beforeBlock->addChild(child);
@@ -224,7 +229,7 @@ void RenderRubyAsBlock::addChild(RenderObject* child,
       // Wrap non-inline content with an anonymous inline-block.
       RenderBlock* afterBlock = rubyAfterBlock(this);
       if (!afterBlock) {
-        afterBlock = createAnonymousRubyInlineBlock(this, AFTER);
+        afterBlock = createAnonymousRubyInlineBlock(this);
         RenderBlock::addChild(afterBlock);
       }
       afterBlock->addChild(child);
