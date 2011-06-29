@@ -1167,7 +1167,7 @@ HRESULT WebFrame::elementDoesAutoComplete(IDOMElement* element, BOOL* result) {
     *result = false;
   else
     *result = inputElement->isTextField() && !inputElement->isPasswordField() &&
-              inputElement->autoComplete();
+              inputElement->shouldAutocomplete();
 
   return S_OK;
 }

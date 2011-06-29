@@ -664,7 +664,7 @@ bool DumpRenderTreeSupportQt::elementDoesAutoCompleteForElementWithId(
   HTMLInputElement* inputElement = static_cast<HTMLInputElement*>(coreNode);
 
   return inputElement->isTextField() && !inputElement->isPasswordField() &&
-         inputElement->autoComplete();
+         inputElement->shouldAutocomplete();
 }
 
 void DumpRenderTreeSupportQt::setEditingBehavior(
