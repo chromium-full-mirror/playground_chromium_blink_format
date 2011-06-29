@@ -451,6 +451,8 @@ class JIT : private JSInterfaceJIT {
 
   void testPrototype(JSValue, JumpList& failureCases);
 
+  void emitWriteBarrier(RegisterID owner, RegisterID scratch);
+
 #if USE(JSVALUE32_64)
   bool getOperandConstantImmediateInt(unsigned op1,
                                       unsigned op2,
