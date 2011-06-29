@@ -139,7 +139,7 @@ void RenderEmbeddedObject::paint(PaintInfo& paintInfo,
 }
 
 void RenderEmbeddedObject::paintReplaced(PaintInfo& paintInfo,
-                                         const IntPoint& paintOffset) {
+                                         const LayoutPoint& paintOffset) {
   if (!pluginCrashedOrWasMissing())
     return;
 

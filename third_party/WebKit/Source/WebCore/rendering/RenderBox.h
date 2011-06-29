@@ -505,7 +505,7 @@ class RenderBox : public RenderBoxModelObject {
                        PaintPhase originalPhase,
                        const IntPoint& accumulatedOffset);
 
-  virtual void paintObject(PaintInfo&, const IntPoint&) {
+  virtual void paintObject(PaintInfo&, const LayoutPoint&) {
     ASSERT_NOT_REACHED();
   }
   virtual void paintBoxDecorations(PaintInfo&, const LayoutPoint&);

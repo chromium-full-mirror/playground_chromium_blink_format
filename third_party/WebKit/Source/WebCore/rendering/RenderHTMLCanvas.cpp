@@ -54,8 +54,8 @@ bool RenderHTMLCanvas::requiresLayer() const {
 }
 
 void RenderHTMLCanvas::paintReplaced(PaintInfo& paintInfo,
-                                     const IntPoint& paintOffset) {
-  IntRect rect = contentBoxRect();
+                                     const LayoutPoint& paintOffset) {
+  LayoutRect rect = contentBoxRect();
   rect.moveBy(paintOffset);
   bool useLowQualityScale =
       style()->imageRendering() == ImageRenderingOptimizeContrast;

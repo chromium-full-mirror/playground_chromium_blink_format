@@ -518,7 +518,7 @@ void RenderTable::paint(PaintInfo& paintInfo, const IntPoint& paintOffset) {
 }
 
 void RenderTable::paintObject(PaintInfo& paintInfo,
-                              const IntPoint& paintOffset) {
+                              const LayoutPoint& paintOffset) {
   PaintPhase paintPhase = paintInfo.phase;
   if ((paintPhase == PaintPhaseBlockBackground ||
        paintPhase == PaintPhaseChildBlockBackground) &&
@@ -547,8 +547,8 @@ void RenderTable::paintObject(PaintInfo& paintInfo,
        child = child->nextSibling()) {
     if (child->isBox() && !toRenderBox(child)->hasSelfPaintingLayer() &&
         (child->isTableSection() || child == m_caption)) {
-      IntPoint childPoint = flipForWritingMode(toRenderBox(child), paintOffset,
-                                               ParentToChildFlippingAdjustment);
+      LayoutPoint childPoint = flipForWritingMode(
+          toRenderBox(child), paintOffset, ParentToChildFlippingAdjustment);
       child->paint(info, childPoint);
     }
   }
@@ -575,7 +575,7 @@ void RenderTable::paintObject(PaintInfo& paintInfo,
       for (RenderObject* child = firstChild(); child;
            child = child->nextSibling())
         if (child->isTableSection()) {
-          IntPoint childPoint =
+          LayoutPoint childPoint =
               flipForWritingMode(toRenderTableSection(child), paintOffset,
                                  ParentToChildFlippingAdjustment);
           child->paint(info, childPoint);
@@ -588,7 +588,7 @@ void RenderTable::paintObject(PaintInfo& paintInfo,
   if ((paintPhase == PaintPhaseOutline ||
        paintPhase == PaintPhaseSelfOutline) &&
       hasOutline() && style()->visibility() == VISIBLE)
-    paintOutline(paintInfo.context, IntRect(paintOffset, size()));
+    paintOutline(paintInfo.context, LayoutRect(paintOffset, size()));
 }
 
 void RenderTable::subtractCaptionRect(IntRect& rect) const {

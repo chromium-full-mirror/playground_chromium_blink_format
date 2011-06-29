@@ -194,7 +194,7 @@ bool RenderVideo::shouldDisplayVideo() const {
 }
 
 void RenderVideo::paintReplaced(PaintInfo& paintInfo,
-                                const IntPoint& paintOffset) {
+                                const LayoutPoint& paintOffset) {
   MediaPlayer* mediaPlayer = mediaElement()->player();
   bool displayingPoster = videoElement()->shouldDisplayPosterImage();
 
@@ -204,7 +204,7 @@ void RenderVideo::paintReplaced(PaintInfo& paintInfo,
     updatePlayer();
   }
 
-  IntRect rect = videoBox();
+  LayoutRect rect = videoBox();
   if (rect.isEmpty())
     return;
   rect.moveBy(paintOffset);

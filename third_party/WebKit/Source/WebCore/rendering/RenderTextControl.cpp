@@ -692,7 +692,7 @@ void RenderTextControl::paintPlaceholder(PaintInfo& paintInfo,
 }
 
 void RenderTextControl::paintObject(PaintInfo& paintInfo,
-                                    const IntPoint& paintOffset) {
+                                    const LayoutPoint& paintOffset) {
   if (m_placeholderVisible && paintInfo.phase == PaintPhaseForeground)
     paintPlaceholder(paintInfo, paintOffset);
 

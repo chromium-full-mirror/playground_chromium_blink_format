@@ -71,7 +71,7 @@ int RenderFileUploadControl::maxFilenameWidth() const {
 }
 
 void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
-                                          const IntPoint& paintOffset) {
+                                          const LayoutPoint& paintOffset) {
   if (style()->visibility() != VISIBLE)
     return;
 
@@ -79,7 +79,7 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
   GraphicsContextStateSaver stateSaver(*paintInfo.context, false);
   if (paintInfo.phase == PaintPhaseForeground ||
       paintInfo.phase == PaintPhaseChildBlockBackgrounds) {
-    IntRect clipRect(
+    LayoutRect clipRect(
         paintOffset.x() + borderLeft(), paintOffset.y() + borderTop(),
         width() - borderLeft() - borderRight(),
         height() - borderBottom() - borderTop() + buttonShadowHeight);
@@ -98,17 +98,17 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
     textRun.disableRoundingHacks();
 
     // Determine where the filename should be placed
-    int contentLeft = paintOffset.x() + borderLeft() + paddingLeft();
+    LayoutUnit contentLeft = paintOffset.x() + borderLeft() + paddingLeft();
     HTMLInputElement* button = uploadButton();
     if (!button)
       return;
 
     HTMLInputElement* input = static_cast<HTMLInputElement*>(node());
-    int buttonWidth = nodeWidth(button);
-    int buttonAndIconWidth =
+    LayoutUnit buttonWidth = nodeWidth(button);
+    LayoutUnit buttonAndIconWidth =
         buttonWidth + afterButtonSpacing +
         (input->icon() ? iconWidth + iconFilenameSpacing : 0);
-    int textX;
+    LayoutUnit textX;
     if (style()->isLeftToRightDirection())
       textX = contentLeft + buttonAndIconWidth;
     else
@@ -116,7 +116,7 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
               font.width(textRun);
     // We want to match the button's baseline
     RenderButton* buttonRenderer = toRenderButton(button->renderer());
-    int textY =
+    LayoutUnit textY =
         buttonRenderer->absoluteBoundingBoxRect().y() +
         buttonRenderer->marginTop() + buttonRenderer->borderTop() +
         buttonRenderer->paddingTop() +
@@ -128,13 +128,13 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
         style()->colorSpace());
 
     // Draw the filename
-    paintInfo.context->drawBidiText(font, textRun, IntPoint(textX, textY));
+    paintInfo.context->drawBidiText(font, textRun, LayoutPoint(textX, textY));
 
     if (input->icon()) {
       // Determine where the icon should be placed
-      int iconY = paintOffset.y() + borderTop() + paddingTop() +
-                  (contentHeight() - iconHeight) / 2;
-      int iconX;
+      LayoutUnit iconY = paintOffset.y() + borderTop() + paddingTop() +
+                         (contentHeight() - iconHeight) / 2;
+      LayoutUnit iconX;
       if (style()->isLeftToRightDirection())
         iconX = contentLeft + buttonWidth + afterButtonSpacing;
       else
@@ -143,7 +143,7 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
 
       // Draw the file icon
       input->icon()->paint(paintInfo.context,
-                           IntRect(iconX, iconY, iconWidth, iconHeight));
+                           LayoutRect(iconX, iconY, iconWidth, iconHeight));
     }
   }
 

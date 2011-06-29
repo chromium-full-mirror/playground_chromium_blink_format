@@ -2912,7 +2912,7 @@ void RenderBlock::paintCaret(PaintInfo& paintInfo,
 }
 
 void RenderBlock::paintObject(PaintInfo& paintInfo,
-                              const IntPoint& paintOffset) {
+                              const LayoutPoint& paintOffset) {
   PaintPhase paintPhase = paintInfo.phase;
 
   // 1. paint background, borders etc
@@ -2936,7 +2936,7 @@ void RenderBlock::paintObject(PaintInfo& paintInfo,
 
   // Adjust our painting position if we're inside a scrolled layer (e.g., an
   // overflow:auto div).
-  IntPoint scrolledOffset = paintOffset;
+  LayoutPoint scrolledOffset = paintOffset;
   if (hasOverflowClip())
     scrolledOffset.move(-layer()->scrolledContentOffset());
 

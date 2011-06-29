@@ -272,7 +272,7 @@ IntRect RenderListBox::itemBoundingBoxRect(const IntPoint& additionalOffset,
 }
 
 void RenderListBox::paintObject(PaintInfo& paintInfo,
-                                const IntPoint& paintOffset) {
+                                const LayoutPoint& paintOffset) {
   if (style()->visibility() != VISIBLE)
     return;
 
