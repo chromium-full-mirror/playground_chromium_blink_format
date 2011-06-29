@@ -260,6 +260,7 @@ class Element : public ContainerNode {
   virtual void recalcStyle(StyleChange = NoChange);
 
   ShadowRoot* shadowRoot() const;
+  void setShadowRoot(PassRefPtr<ShadowRoot>, ExceptionCode&);
   ShadowRoot* ensureShadowRoot();
   void removeShadowRoot();
 
