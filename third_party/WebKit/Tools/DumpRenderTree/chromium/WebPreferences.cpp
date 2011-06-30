@@ -109,6 +109,7 @@ void WebPreferences::reset() {
   legacyAccelerated2dCanvasEnabled = false;
   acceleratedDrawingEnabled = false;
   forceCompositingMode = false;
+  hixie76WebSocketProtocolEnabled = true;
 }
 
 void WebPreferences::applyTo(WebView* webView) {
@@ -164,6 +165,7 @@ void WebPreferences::applyTo(WebView* webView) {
   settings->setLegacyAccelerated2dCanvasEnabled(
       legacyAccelerated2dCanvasEnabled);
   settings->setAcceleratedDrawingEnabled(acceleratedDrawingEnabled);
+  settings->setHixie76WebSocketProtocolEnabled(hixie76WebSocketProtocolEnabled);
 
   // Fixed values.
   settings->setShouldPaintCustomScrollbars(true);
