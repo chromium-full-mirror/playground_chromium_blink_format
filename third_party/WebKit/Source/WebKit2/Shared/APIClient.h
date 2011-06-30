@@ -26,22 +26,37 @@
 #ifndef APIClient_h
 #define APIClient_h
 
+#include "APIClientTraits.h"
+
 namespace WebKit {
 
-template <typename T, int>
+template <typename ClientInterface, int currentVersion>
 class APIClient {
  public:
   APIClient() { initialize(0); }
 
-  void initialize(const T* client) {
-    if (client && !client->version)
+  void initialize(const ClientInterface* client) {
+    COMPILE_ASSERT(
+        sizeof(APIClientTraits<ClientInterface>::interfaceSizesByVersion) /
+                sizeof(size_t) ==
+            currentVersion + 1,
+        size_of_some_interfaces_are_unknown);
+
+    if (client && client->version == currentVersion) {
       m_client = *client;
-    else
-      memset(&m_client, 0, sizeof(m_client));
+      return;
+    }
+
+    memset(&m_client, 0, sizeof(m_client));
+
+    if (client)
+      memcpy(&m_client, client,
+             APIClientTraits<
+                 ClientInterface>::interfaceSizesByVersion[client->version]);
   }
 
  protected:
-  T m_client;
+  ClientInterface m_client;
 };
 
 }  // namespace WebKit
