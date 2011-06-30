@@ -81,7 +81,7 @@ void InjectedBundle::initialize(WKBundleRef bundle,
                                 WKTypeRef initializationUserData) {
   m_bundle = bundle;
 
-  WKBundleClient client = {0,
+  WKBundleClient client = {kWKBundleClientCurrentVersion,
                            this,
                            didCreatePage,
                            willDestroyPage,

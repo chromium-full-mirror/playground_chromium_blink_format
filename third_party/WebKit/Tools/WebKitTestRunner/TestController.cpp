@@ -148,7 +148,7 @@ WKPageRef TestController::createOtherPage(WKPageRef oldPage,
   view->resizeTo(800, 600);
 
   WKPageUIClient otherPageUIClient = {
-      0,
+      kWKPageUIClientCurrentVersion,
       view,
       createOtherPage,
       0,  // showPage
@@ -280,7 +280,8 @@ void TestController::initialize(int argc, const char* argv[]) {
   platformInitializeContext();
 
   WKContextInjectedBundleClient injectedBundleClient = {
-      0, this, didReceiveMessageFromInjectedBundle,
+      kWKContextInjectedBundleClientCurrentVersion, this,
+      didReceiveMessageFromInjectedBundle,
       didReceiveSynchronousMessageFromInjectedBundle};
   WKContextSetInjectedBundleClient(m_context.get(), &injectedBundleClient);
 
@@ -291,7 +292,7 @@ void TestController::initialize(int argc, const char* argv[]) {
       adoptPtr(new PlatformWebView(m_context.get(), m_pageGroup.get()));
 
   WKPageUIClient pageUIClient = {
-      0,
+      kWKPageUIClientCurrentVersion,
       this,
       createOtherPage,
       0,  // showPage
@@ -336,7 +337,7 @@ void TestController::initialize(int argc, const char* argv[]) {
   WKPageSetPageUIClient(m_mainWebView->page(), &pageUIClient);
 
   WKPageLoaderClient pageLoaderClient = {
-      0,
+      kWKPageLoaderClientCurrentVersion,
       this,
       0,  // didStartProvisionalLoadForFrame
       0,  // didReceiveServerRedirectForProvisionalLoadForFrame

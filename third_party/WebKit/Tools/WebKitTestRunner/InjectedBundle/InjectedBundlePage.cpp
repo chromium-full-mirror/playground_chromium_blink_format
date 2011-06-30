@@ -181,7 +181,7 @@ static ostream& operator<<(ostream& out, WKBundleFrameRef frame) {
 InjectedBundlePage::InjectedBundlePage(WKBundlePageRef page)
     : m_page(page), m_world(AdoptWK, WKBundleScriptWorldCreateWorld()) {
   WKBundlePageLoaderClient loaderClient = {
-      0,
+      kWKBundlePageLoaderClientCurrentVersion,
       this,
       didStartProvisionalLoadForFrame,
       didReceiveServerRedirectForProvisionalLoadForFrame,
@@ -206,7 +206,7 @@ InjectedBundlePage::InjectedBundlePage(WKBundlePageRef page)
   WKBundlePageSetPageLoaderClient(m_page, &loaderClient);
 
   WKBundlePageResourceLoadClient resourceLoadClient = {
-      0,
+      kWKBundlePageResourceLoadClientCurrentVersion,
       this,
       didInitiateLoadForResource,
       willSendRequestForFrame,
@@ -216,16 +216,17 @@ InjectedBundlePage::InjectedBundlePage(WKBundlePageRef page)
       didFailLoadForResource};
   WKBundlePageSetResourceLoadClient(m_page, &resourceLoadClient);
 
-  WKBundlePagePolicyClient policyClient = {0,
-                                           this,
-                                           decidePolicyForNavigationAction,
-                                           decidePolicyForNewWindowAction,
-                                           decidePolicyForResponse,
-                                           unableToImplementPolicy};
+  WKBundlePagePolicyClient policyClient = {
+      kWKBundlePagePolicyClientCurrentVersion,
+      this,
+      decidePolicyForNavigationAction,
+      decidePolicyForNewWindowAction,
+      decidePolicyForResponse,
+      unableToImplementPolicy};
   WKBundlePageSetPolicyClient(m_page, &policyClient);
 
   WKBundlePageUIClient uiClient = {
-      0,
+      kWKBundlePageUIClientCurrentVersion,
       this,
       willAddMessageToConsole,
       willSetStatusbarText,
@@ -244,24 +245,25 @@ InjectedBundlePage::InjectedBundlePage(WKBundlePageRef page)
   };
   WKBundlePageSetUIClient(m_page, &uiClient);
 
-  WKBundlePageEditorClient editorClient = {0,
-                                           this,
-                                           shouldBeginEditing,
-                                           shouldEndEditing,
-                                           shouldInsertNode,
-                                           shouldInsertText,
-                                           shouldDeleteRange,
-                                           shouldChangeSelectedRange,
-                                           shouldApplyStyle,
-                                           didBeginEditing,
-                                           didEndEditing,
-                                           didChange,
-                                           didChangeSelection};
+  WKBundlePageEditorClient editorClient = {
+      kWKBundlePageEditorClientCurrentVersion,
+      this,
+      shouldBeginEditing,
+      shouldEndEditing,
+      shouldInsertNode,
+      shouldInsertText,
+      shouldDeleteRange,
+      shouldChangeSelectedRange,
+      shouldApplyStyle,
+      didBeginEditing,
+      didEndEditing,
+      didChange,
+      didChangeSelection};
   WKBundlePageSetEditorClient(m_page, &editorClient);
 
 #if ENABLE(FULLSCREEN_API)
   WKBundlePageFullScreenClient fullScreenClient = {
-      0,
+      kWKBundlePageFullScreenClientCurrentVersion,
       this,
       supportsFullScreen,
       enterFullScreenForElement,
