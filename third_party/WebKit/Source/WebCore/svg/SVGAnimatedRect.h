@@ -69,8 +69,9 @@ class SVGAnimatedRectAnimator : public SVGAnimatedTypeAnimator {
 
   static bool parseSVGRect(const String&, FloatRect&);
 };
+#endif  // ENABLE(SVG_ANIMATION)
+
 }  // namespace WebCore
 
-#endif  // ENABLE(SVG_ANIMATION)
 #endif  // ENABLE(SVG)
 #endif

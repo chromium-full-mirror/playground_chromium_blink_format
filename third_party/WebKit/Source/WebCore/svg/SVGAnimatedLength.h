@@ -69,8 +69,9 @@ class SVGAnimatedLengthAnimator : public SVGAnimatedTypeAnimator {
  private:
   SVGLengthMode m_lengthMode;
 };
+#endif  // ENABLE(SVG_ANIMATION)
+
 }  // namespace WebCore
 
-#endif  // ENABLE(SVG_ANIMATION)
 #endif  // ENABLE(SVG)
 #endif

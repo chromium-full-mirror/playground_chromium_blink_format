@@ -80,8 +80,9 @@ class SVGAnimatedNumberAnimator : public SVGAnimatedTypeAnimator {
   virtual float calculateDistance(const String& fromString,
                                   const String& toString);
 };
+#endif  // ENABLE(SVG_ANIMATION)
+
 }  // namespace WebCore
 
-#endif  // ENABLE(SVG_ANIMATION)
 #endif  // ENABLE(SVG)
 #endif
