@@ -82,6 +82,7 @@ class WebPopupMenuProxyWin : public WebPopupMenuProxy,
   virtual WebCore::Scrollbar* verticalScrollbar() const {
     return m_scrollbar.get();
   }
+  virtual WebCore::ScrollableArea* enclosingScrollableArea() const { return 0; }
 
   // NOTE: This should only be called by the overriden setScrollOffset from
   // ScrollableArea.
