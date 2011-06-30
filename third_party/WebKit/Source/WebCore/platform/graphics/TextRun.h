@@ -209,6 +209,7 @@ class TextRun {
   }
 
   static void setAllowsRoundingHacks(bool);
+  static bool allowsRoundingHacks();
 
  private:
   static bool s_allowsRoundingHacks;

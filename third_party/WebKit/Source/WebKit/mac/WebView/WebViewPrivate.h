@@ -389,6 +389,7 @@ backforward list.
 + (void)_setAlwaysUseATSU:(BOOL)f;
 
 + (void)_setAllowsRoundingHacks:(BOOL)allowsRoundingHacks;
++ (BOOL)_allowsRoundingHacks;
 
 - (NSCachedURLResponse*)_cachedResponseForURL:(NSURL*)URL;
 
