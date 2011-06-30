@@ -740,6 +740,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   bool supportsFloatingPointTruncate() const { return s_isVFPPresent; }
 
   bool supportsFloatingPointSqrt() const { return s_isVFPPresent; }
+  bool supportsDoubleBitops() const { return false; }
 
   void loadDouble(ImplicitAddress address, FPRegisterID dest) {
     m_assembler.doubleTransfer(true, dest, address.base, address.offset);
@@ -794,6 +795,8 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   void sqrtDouble(FPRegisterID src, FPRegisterID dest) {
     m_assembler.vsqrt_f64_r(dest, src);
   }
+
+  void andnotDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
 
   void convertInt32ToDouble(RegisterID src, FPRegisterID dest) {
     m_assembler.vmov_vfp_r(dest << 1, src);
