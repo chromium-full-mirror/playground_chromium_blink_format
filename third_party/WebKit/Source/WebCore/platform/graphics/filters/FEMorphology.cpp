@@ -116,8 +116,8 @@ void FEMorphology::platformApplyGeneric(PaintingData* paintingData,
       extrema.clear();
       // Compute extremas for each columns
       for (int x = 0; x <= radiusX; ++x) {
-        unsigned char columnExtrema =
-            srcPixelArray->get(yStart * effectWidth + 4 * x + clrChannel);
+        unsigned char columnExtrema = srcPixelArray->get(
+            extremaStartY * effectWidth + 4 * x + clrChannel);
         for (int eY = extremaStartY + 1; eY < extremaEndY; ++eY) {
           unsigned char pixel =
               srcPixelArray->get(eY * effectWidth + 4 * x + clrChannel);

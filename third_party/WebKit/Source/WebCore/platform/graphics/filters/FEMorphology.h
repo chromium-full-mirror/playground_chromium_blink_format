@@ -79,7 +79,7 @@ class FEMorphology : public FilterEffect {
   static void platformApplyWorker(PlatformApplyParameters*);
 #endif
 
-  void platformApply(PaintingData*);
+  inline void platformApply(PaintingData*);
   inline void platformApplyGeneric(PaintingData*,
                                    const int yStart,
                                    const int yEnd);
