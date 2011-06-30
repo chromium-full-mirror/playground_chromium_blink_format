@@ -387,7 +387,7 @@ class RenderBox : public RenderBoxModelObject {
                                      IntRect&,
                                      bool fixed = false);
 
-  virtual void repaintDuringLayoutIfMoved(const IntRect&);
+  virtual void repaintDuringLayoutIfMoved(const LayoutRect&);
 
   virtual int containingBlockLogicalWidthForContent() const;
   int perpendicularContainingBlockLogicalHeight() const;

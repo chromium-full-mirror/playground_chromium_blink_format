@@ -1239,8 +1239,8 @@ void RenderObject::addAbsoluteRectForLayer(IntRect& result) {
     current->addAbsoluteRectForLayer(result);
 }
 
-IntRect RenderObject::paintingRootRect(IntRect& topLevelRect) {
-  IntRect result = absoluteBoundingBoxRect();
+LayoutRect RenderObject::paintingRootRect(LayoutRect& topLevelRect) {
+  LayoutRect result = absoluteBoundingBoxRect();
   topLevelRect = result;
   for (RenderObject* current = firstChild(); current;
        current = current->nextSibling())
@@ -1248,7 +1248,7 @@ IntRect RenderObject::paintingRootRect(IntRect& topLevelRect) {
   return result;
 }
 
-void RenderObject::paint(PaintInfo&, const IntPoint&) {}
+void RenderObject::paint(PaintInfo&, const LayoutPoint&) {}
 
 RenderBoxModelObject* RenderObject::containerForRepaint() const {
 #if USE(ACCELERATED_COMPOSITING)
@@ -1264,7 +1264,7 @@ RenderBoxModelObject* RenderObject::containerForRepaint() const {
 }
 
 void RenderObject::repaintUsingContainer(RenderBoxModelObject* repaintContainer,
-                                         const IntRect& r,
+                                         const LayoutRect& r,
                                          bool immediate) {
   if (!repaintContainer) {
     view()->repaintViewRectangle(r, immediate);
@@ -1278,7 +1278,7 @@ void RenderObject::repaintUsingContainer(RenderBoxModelObject* repaintContainer,
     bool viewHasCompositedLayer = v->hasLayer() && v->layer()->isComposited();
     if (!viewHasCompositedLayer ||
         v->layer()->backing()->paintingGoesToWindow()) {
-      IntRect repaintRectangle = r;
+      LayoutRect repaintRectangle = r;
       if (viewHasCompositedLayer && v->layer()->transform())
         repaintRectangle = v->layer()->transform()->mapRect(r);
       v->repaintViewRectangle(repaintRectangle, immediate);
@@ -1313,7 +1313,7 @@ void RenderObject::repaint(bool immediate) {
                         immediate);
 }
 
-void RenderObject::repaintRectangle(const IntRect& r, bool immediate) {
+void RenderObject::repaintRectangle(const LayoutRect& r, bool immediate) {
   // Don't repaint if we're unrooted (note that view() still returns the view
   // when unrooted)
   RenderView* view;
@@ -1323,7 +1323,7 @@ void RenderObject::repaintRectangle(const IntRect& r, bool immediate) {
   if (view->printing())
     return;  // Don't repaint if we're printing.
 
-  IntRect dirtyRect(r);
+  LayoutRect dirtyRect(r);
 
   // FIXME: layoutDelta needs to be applied in parts before/after transforms and
   // repaint containers. https://bugs.webkit.org/show_bug.cgi?id=23308
@@ -1337,10 +1337,10 @@ void RenderObject::repaintRectangle(const IntRect& r, bool immediate) {
 
 bool RenderObject::repaintAfterLayoutIfNeeded(
     RenderBoxModelObject* repaintContainer,
-    const IntRect& oldBounds,
-    const IntRect& oldOutlineBox,
-    const IntRect* newBoundsPtr,
-    const IntRect* newOutlineBoxRectPtr) {
+    const LayoutRect& oldBounds,
+    const LayoutRect& oldOutlineBox,
+    const LayoutRect* newBoundsPtr,
+    const LayoutRect* newOutlineBoxRectPtr) {
   RenderView* v = view();
   if (v->printing())
     return false;  // Don't repaint if we're printing.
@@ -1349,10 +1349,10 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
   // https://bugs.webkit.org/show_bug.cgi?id=37048
   // ASSERT(!newBoundsPtr || *newBoundsPtr ==
   // clippedOverflowRectForRepaint(repaintContainer));
-  IntRect newBounds = newBoundsPtr
-                          ? *newBoundsPtr
-                          : clippedOverflowRectForRepaint(repaintContainer);
-  IntRect newOutlineBox;
+  LayoutRect newBounds = newBoundsPtr
+                             ? *newBoundsPtr
+                             : clippedOverflowRectForRepaint(repaintContainer);
+  LayoutRect newOutlineBox;
 
   bool fullRepaint = selfNeedsLayout();
   // Presumably a background or a border exists if border-fit:lines was
@@ -1386,45 +1386,45 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
   if (newBounds == oldBounds && newOutlineBox == oldOutlineBox)
     return false;
 
-  int deltaLeft = newBounds.x() - oldBounds.x();
+  LayoutUnit deltaLeft = newBounds.x() - oldBounds.x();
   if (deltaLeft > 0)
-    repaintUsingContainer(
-        repaintContainer,
-        IntRect(oldBounds.x(), oldBounds.y(), deltaLeft, oldBounds.height()));
+    repaintUsingContainer(repaintContainer,
+                          LayoutRect(oldBounds.x(), oldBounds.y(), deltaLeft,
+                                     oldBounds.height()));
   else if (deltaLeft < 0)
-    repaintUsingContainer(
-        repaintContainer,
-        IntRect(newBounds.x(), newBounds.y(), -deltaLeft, newBounds.height()));
+    repaintUsingContainer(repaintContainer,
+                          LayoutRect(newBounds.x(), newBounds.y(), -deltaLeft,
+                                     newBounds.height()));
 
-  int deltaRight = newBounds.maxX() - oldBounds.maxX();
+  LayoutUnit deltaRight = newBounds.maxX() - oldBounds.maxX();
   if (deltaRight > 0)
     repaintUsingContainer(repaintContainer,
-                          IntRect(oldBounds.maxX(), newBounds.y(), deltaRight,
-                                  newBounds.height()));
+                          LayoutRect(oldBounds.maxX(), newBounds.y(),
+                                     deltaRight, newBounds.height()));
   else if (deltaRight < 0)
     repaintUsingContainer(repaintContainer,
-                          IntRect(newBounds.maxX(), oldBounds.y(), -deltaRight,
-                                  oldBounds.height()));
+                          LayoutRect(newBounds.maxX(), oldBounds.y(),
+                                     -deltaRight, oldBounds.height()));
 
-  int deltaTop = newBounds.y() - oldBounds.y();
+  LayoutUnit deltaTop = newBounds.y() - oldBounds.y();
   if (deltaTop > 0)
     repaintUsingContainer(
         repaintContainer,
-        IntRect(oldBounds.x(), oldBounds.y(), oldBounds.width(), deltaTop));
+        LayoutRect(oldBounds.x(), oldBounds.y(), oldBounds.width(), deltaTop));
   else if (deltaTop < 0)
     repaintUsingContainer(
         repaintContainer,
-        IntRect(newBounds.x(), newBounds.y(), newBounds.width(), -deltaTop));
+        LayoutRect(newBounds.x(), newBounds.y(), newBounds.width(), -deltaTop));
 
-  int deltaBottom = newBounds.maxY() - oldBounds.maxY();
+  LayoutUnit deltaBottom = newBounds.maxY() - oldBounds.maxY();
   if (deltaBottom > 0)
     repaintUsingContainer(repaintContainer,
-                          IntRect(newBounds.x(), oldBounds.maxY(),
-                                  newBounds.width(), deltaBottom));
+                          LayoutRect(newBounds.x(), oldBounds.maxY(),
+                                     newBounds.width(), deltaBottom));
   else if (deltaBottom < 0)
     repaintUsingContainer(repaintContainer,
-                          IntRect(oldBounds.x(), newBounds.maxY(),
-                                  oldBounds.width(), -deltaBottom));
+                          LayoutRect(oldBounds.x(), newBounds.maxY(),
+                                     oldBounds.width(), -deltaBottom));
 
   if (newOutlineBox == oldOutlineBox)
     return false;
@@ -1433,42 +1433,42 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
   // consist of possibly
   // two rectangles (but typically only one).
   RenderStyle* outlineStyle = outlineStyleForRepaint();
-  int ow = outlineStyle->outlineSize();
-  int width = abs(newOutlineBox.width() - oldOutlineBox.width());
+  LayoutUnit ow = outlineStyle->outlineSize();
+  LayoutUnit width = abs(newOutlineBox.width() - oldOutlineBox.width());
   if (width) {
-    int shadowLeft;
-    int shadowRight;
+    LayoutUnit shadowLeft;
+    LayoutUnit shadowRight;
     style()->getBoxShadowHorizontalExtent(shadowLeft, shadowRight);
 
-    int borderRight = isBox() ? toRenderBox(this)->borderRight() : 0;
-    int boxWidth = isBox() ? toRenderBox(this)->width() : 0;
-    int borderWidth =
+    LayoutUnit borderRight = isBox() ? toRenderBox(this)->borderRight() : 0;
+    LayoutUnit boxWidth = isBox() ? toRenderBox(this)->width() : 0;
+    LayoutUnit borderWidth =
         max(-outlineStyle->outlineOffset(),
             max(borderRight,
                 max(style()->borderTopRightRadius().width().calcValue(boxWidth),
                     style()->borderBottomRightRadius().width().calcValue(
                         boxWidth)))) +
         max(ow, shadowRight);
-    IntRect rightRect(newOutlineBox.x() +
-                          min(newOutlineBox.width(), oldOutlineBox.width()) -
-                          borderWidth,
-                      newOutlineBox.y(), width + borderWidth,
-                      max(newOutlineBox.height(), oldOutlineBox.height()));
-    int right = min(newBounds.maxX(), oldBounds.maxX());
+    LayoutRect rightRect(newOutlineBox.x() +
+                             min(newOutlineBox.width(), oldOutlineBox.width()) -
+                             borderWidth,
+                         newOutlineBox.y(), width + borderWidth,
+                         max(newOutlineBox.height(), oldOutlineBox.height()));
+    LayoutUnit right = min(newBounds.maxX(), oldBounds.maxX());
     if (rightRect.x() < right) {
       rightRect.setWidth(min(rightRect.width(), right - rightRect.x()));
       repaintUsingContainer(repaintContainer, rightRect);
     }
   }
-  int height = abs(newOutlineBox.height() - oldOutlineBox.height());
+  LayoutUnit height = abs(newOutlineBox.height() - oldOutlineBox.height());
   if (height) {
-    int shadowTop;
-    int shadowBottom;
+    LayoutUnit shadowTop;
+    LayoutUnit shadowBottom;
     style()->getBoxShadowVerticalExtent(shadowTop, shadowBottom);
 
-    int borderBottom = isBox() ? toRenderBox(this)->borderBottom() : 0;
-    int boxHeight = isBox() ? toRenderBox(this)->height() : 0;
-    int borderHeight =
+    LayoutUnit borderBottom = isBox() ? toRenderBox(this)->borderBottom() : 0;
+    LayoutUnit boxHeight = isBox() ? toRenderBox(this)->height() : 0;
+    LayoutUnit borderHeight =
         max(-outlineStyle->outlineOffset(),
             max(borderBottom,
                 max(style()->borderBottomLeftRadius().height().calcValue(
@@ -1476,12 +1476,12 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
                     style()->borderBottomRightRadius().height().calcValue(
                         boxHeight)))) +
         max(ow, shadowBottom);
-    IntRect bottomRect(
+    LayoutRect bottomRect(
         newOutlineBox.x(),
         min(newOutlineBox.maxY(), oldOutlineBox.maxY()) - borderHeight,
         max(newOutlineBox.width(), oldOutlineBox.width()),
         height + borderHeight);
-    int bottom = min(newBounds.maxY(), oldBounds.maxY());
+    LayoutUnit bottom = min(newBounds.maxY(), oldBounds.maxY());
     if (bottomRect.y() < bottom) {
       bottomRect.setHeight(min(bottomRect.height(), bottom - bottomRect.y()));
       repaintUsingContainer(repaintContainer, bottomRect);
@@ -1490,7 +1490,7 @@ bool RenderObject::repaintAfterLayoutIfNeeded(
   return false;
 }
 
-void RenderObject::repaintDuringLayoutIfMoved(const IntRect&) {}
+void RenderObject::repaintDuringLayoutIfMoved(const LayoutRect&) {}
 
 void RenderObject::repaintOverhangingFloats(bool) {}
 
