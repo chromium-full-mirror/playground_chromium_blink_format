@@ -183,6 +183,8 @@ struct WKPageLoaderClient {
 };
 typedef struct WKPageLoaderClient WKPageLoaderClient;
 
+enum { kWKPageLoaderClientCurrentVersion = 0 };
+
 // Policy Client.
 typedef void (*WKPageDecidePolicyForNavigationActionCallback)(
     WKPageRef page,
@@ -229,6 +231,8 @@ struct WKPagePolicyClient {
 };
 typedef struct WKPagePolicyClient WKPagePolicyClient;
 
+enum { kWKPagePolicyClientCurrentVersion = 0 };
+
 // Form Client.
 typedef void (*WKPageWillSubmitFormCallback)(
     WKPageRef page,
@@ -245,6 +249,8 @@ struct WKPageFormClient {
   WKPageWillSubmitFormCallback willSubmitForm;
 };
 typedef struct WKPageFormClient WKPageFormClient;
+
+enum { kWKPageFormClientCurrentVersion = 0 };
 
 // Resource Load Client.
 typedef void (*WKPageDidInitiateLoadForResourceCallback)(
@@ -297,6 +303,8 @@ struct WKPageResourceLoadClient {
   WKPageDidFailLoadForResourceCallback didFailLoadForResource;
 };
 typedef struct WKPageResourceLoadClient WKPageResourceLoadClient;
+
+enum { kWKPageResourceLoadClientCurrentVersion = 0 };
 
 // UI Client
 typedef WKPageRef (*WKPageCreateNewPageCallback)(WKPageRef page,
@@ -474,6 +482,8 @@ struct WKPageUIClient {
 };
 typedef struct WKPageUIClient WKPageUIClient;
 
+enum { kWKPageUIClientCurrentVersion = 0 };
+
 // Find client.
 typedef void (*WKPageDidFindStringCallback)(WKPageRef page,
                                             WKStringRef string,
@@ -495,6 +505,8 @@ struct WKPageFindClient {
   WKPageDidCountStringMatchesCallback didCountStringMatches;
 };
 typedef struct WKPageFindClient WKPageFindClient;
+
+enum { kWKPageFindClientCurrentVersion = 0 };
 
 enum { kWKMoreThanMaximumMatchCount = -1 };
 
@@ -518,6 +530,8 @@ struct WKPageContextMenuClient {
   WKPageCustomContextMenuItemSelectedCallback customContextMenuItemSelected;
 };
 typedef struct WKPageContextMenuClient WKPageContextMenuClient;
+
+enum { kWKPageContextMenuClientCurrentVersion = 0 };
 
 WK_EXPORT WKTypeID WKPageGetTypeID();
 

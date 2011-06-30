@@ -87,6 +87,8 @@ struct WKBundlePageOverlayClient {
 };
 typedef struct WKBundlePageOverlayClient WKBundlePageOverlayClient;
 
+enum { kWKBundlePageOverlayClientCurrentVersion = 0 };
+
 WK_EXPORT WKTypeID WKBundlePageOverlayGetTypeID();
 
 WK_EXPORT WKBundlePageOverlayRef
