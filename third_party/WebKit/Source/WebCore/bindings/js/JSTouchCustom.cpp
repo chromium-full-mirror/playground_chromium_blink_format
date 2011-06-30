@@ -24,9 +24,10 @@
  */
 
 #include "config.h"
-#include "JSTouch.h"
 
 #if ENABLE(TOUCH_EVENTS)
+
+#include "JSTouch.h"
 
 #include "Touch.h"
 
@@ -45,4 +46,4 @@ JSValue toJSNewlyCreated(ExecState* exec,
 
 }  // namespace WebCore
 
-#endif
+#endif  // ENABLE(TOUCH_EVENTS)
