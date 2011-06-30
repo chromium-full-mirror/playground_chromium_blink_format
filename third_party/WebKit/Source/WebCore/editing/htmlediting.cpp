@@ -1097,7 +1097,9 @@ int indexForVisiblePosition(const VisiblePosition& visiblePosition,
 VisiblePosition visiblePositionForIndex(int index, Element* scope) {
   RefPtr<Range> range =
       TextIterator::rangeFromLocationAndLength(scope, index, 0, true);
-  // indexForVisiblePosition can create a
+  // Check for an invalid index. Certain editing operations invalidate indices
+  // because
+  // of problems with TextIteratorEmitsCharactersBetweenAllVisiblePositions.
   if (!range)
     return VisiblePosition();
   return VisiblePosition(range->startPosition());
