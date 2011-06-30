@@ -36,7 +36,8 @@ class WebDatabaseManagerProxy;
 class WebSecurityOrigin;
 
 class WebDatabaseManagerProxyClient
-    : public APIClient<WKDatabaseManagerClient> {
+    : public APIClient<WKDatabaseManagerClient,
+                       kWKDatabaseManagerClientCurrentVersion> {
  public:
   void didModifyOrigin(WebDatabaseManagerProxy*, WebSecurityOrigin*);
   void didModifyDatabase(WebDatabaseManagerProxy*,

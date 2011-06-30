@@ -36,7 +36,9 @@ class APIObject;
 class WebContextMenuItemData;
 class WebPageProxy;
 
-class WebPageContextMenuClient : public APIClient<WKPageContextMenuClient> {
+class WebPageContextMenuClient
+    : public APIClient<WKPageContextMenuClient,
+                       kWKPageContextMenuClientCurrentVersion> {
  public:
   bool getContextMenuFromProposedMenu(
       WebPageProxy*,

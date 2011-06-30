@@ -41,7 +41,9 @@ class APIObject;
 class WebFrameProxy;
 class WebPageProxy;
 
-class WebResourceLoadClient : public APIClient<WKPageResourceLoadClient> {
+class WebResourceLoadClient
+    : public APIClient<WKPageResourceLoadClient,
+                       kWKPageResourceLoadClientCurrentVersion> {
  public:
   void didInitiateLoadForResource(WebPageProxy*,
                                   WebFrameProxy*,

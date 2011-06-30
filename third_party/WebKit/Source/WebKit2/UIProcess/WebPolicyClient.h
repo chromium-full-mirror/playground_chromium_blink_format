@@ -45,7 +45,8 @@ class WebPageProxy;
 class WebFrameProxy;
 class WebFramePolicyListenerProxy;
 
-class WebPolicyClient : public APIClient<WKPagePolicyClient> {
+class WebPolicyClient
+    : public APIClient<WKPagePolicyClient, kWKPagePolicyClientCurrentVersion> {
  public:
   bool decidePolicyForNavigationAction(WebPageProxy*,
                                        WebFrameProxy*,

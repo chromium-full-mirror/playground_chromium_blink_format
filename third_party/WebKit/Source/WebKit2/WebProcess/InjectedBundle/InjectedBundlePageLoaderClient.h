@@ -46,7 +46,8 @@ class WebPage;
 class WebFrame;
 
 class InjectedBundlePageLoaderClient
-    : public APIClient<WKBundlePageLoaderClient> {
+    : public APIClient<WKBundlePageLoaderClient,
+                       kWKBundlePageLoaderClientCurrentVersion> {
  public:
   void didStartProvisionalLoadForFrame(WebPage*,
                                        WebFrame*,

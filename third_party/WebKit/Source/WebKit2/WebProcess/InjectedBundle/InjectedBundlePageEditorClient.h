@@ -44,7 +44,8 @@ class WebFrame;
 class WebPage;
 
 class InjectedBundlePageEditorClient
-    : public APIClient<WKBundlePageEditorClient> {
+    : public APIClient<WKBundlePageEditorClient,
+                       kWKBundlePageEditorClientCurrentVersion> {
  public:
   bool shouldBeginEditing(WebPage*, WebCore::Range*);
   bool shouldEndEditing(WebPage*, WebCore::Range*);

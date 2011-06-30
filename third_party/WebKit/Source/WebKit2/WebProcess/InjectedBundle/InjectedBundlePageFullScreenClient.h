@@ -42,7 +42,8 @@ namespace WebKit {
 class WebPage;
 
 class InjectedBundlePageFullScreenClient
-    : public APIClient<WKBundlePageFullScreenClient> {
+    : public APIClient<WKBundlePageFullScreenClient,
+                       kWKBundlePageFullScreenClientCurrentVersion> {
  public:
   bool supportsFullScreen(WebPage*, bool withKeyboard);
   void enterFullScreenForElement(WebPage*, WebCore::Element*);

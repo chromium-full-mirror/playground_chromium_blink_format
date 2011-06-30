@@ -28,7 +28,7 @@
 
 namespace WebKit {
 
-template <typename T>
+template <typename T, int>
 class APIClient {
  public:
   APIClient() { initialize(0); }

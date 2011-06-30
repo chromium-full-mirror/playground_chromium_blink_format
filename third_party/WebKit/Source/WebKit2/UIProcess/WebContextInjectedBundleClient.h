@@ -36,7 +36,8 @@ class APIObject;
 class WebContext;
 
 class WebContextInjectedBundleClient
-    : public APIClient<WKContextInjectedBundleClient> {
+    : public APIClient<WKContextInjectedBundleClient,
+                       kWKContextInjectedBundleClientCurrentVersion> {
  public:
   void didReceiveMessageFromInjectedBundle(WebContext*,
                                            const String&,

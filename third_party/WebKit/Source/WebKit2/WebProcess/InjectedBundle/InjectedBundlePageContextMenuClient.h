@@ -42,7 +42,8 @@ class WebContextMenuItemData;
 class WebPage;
 
 class InjectedBundlePageContextMenuClient
-    : public APIClient<WKBundlePageContextMenuClient> {
+    : public APIClient<WKBundlePageContextMenuClient,
+                       kWKBundlePageContextMenuClientCurrentVersion> {
  public:
   bool getCustomMenuFromDefaultItems(
       WebPage*,

@@ -45,7 +45,8 @@ class WebPage;
 class WebFrame;
 
 class InjectedBundlePageResourceLoadClient
-    : public APIClient<WKBundlePageResourceLoadClient> {
+    : public APIClient<WKBundlePageResourceLoadClient,
+                       kWKBundlePageResourceLoadClientCurrentVersion> {
  public:
   void didInitiateLoadForResource(WebPage*,
                                   WebFrame*,

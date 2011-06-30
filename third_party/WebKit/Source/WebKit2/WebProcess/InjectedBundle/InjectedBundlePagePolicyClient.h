@@ -44,7 +44,8 @@ class WebFrame;
 class WebPage;
 
 class InjectedBundlePagePolicyClient
-    : public APIClient<WKBundlePagePolicyClient> {
+    : public APIClient<WKBundlePagePolicyClient,
+                       kWKBundlePagePolicyClientCurrentVersion> {
  public:
   WKBundlePagePolicyAction decidePolicyForNavigationAction(
       WebPage*,
