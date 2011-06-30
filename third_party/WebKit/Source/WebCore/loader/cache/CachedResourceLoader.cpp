@@ -128,7 +128,8 @@ CachedImage* CachedResourceLoader::requestImage(ResourceRequest& request) {
                                             settings->areImagesEnabled()))
       return 0;
 
-    if (f->loader()->pageDismissalEventBeingDispatched()) {
+    if (f->loader()->pageDismissalEventBeingDispatched() !=
+        FrameLoader::NoDismissal) {
       KURL requestURL = request.url();
       if (requestURL.isValid() &&
           canRequest(CachedResource::ImageResource, requestURL))
