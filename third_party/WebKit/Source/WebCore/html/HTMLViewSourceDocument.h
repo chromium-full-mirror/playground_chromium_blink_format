@@ -57,6 +57,7 @@ class HTMLViewSourceDocument : public HTMLDocument {
   void createContainingTable();
   PassRefPtr<Element> addSpanWithClassName(const AtomicString&);
   void addLine(const AtomicString& className);
+  void finishLine();
   void addText(const String& text, const AtomicString& className);
   int addRange(const String& source,
                int start,
