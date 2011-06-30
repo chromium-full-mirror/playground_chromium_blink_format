@@ -206,6 +206,11 @@ class ScrollableArea {
            scrollPosition(verticalScrollbar()) >= maximumScrollPosition().y();
   }
 
+  // Note that this only returns scrollable areas that can actually be scrolled.
+  virtual ScrollableArea* enclosingScrollableArea() const = 0;
+
+  bool isPinnedInDirection(const IntSize&) const;
+
   virtual bool shouldRubberBandInDirection(ScrollDirection) const {
     return true;
   }

@@ -64,6 +64,7 @@ class WebScrollbarImpl : public WebScrollbar, public WebCore::ScrollableArea {
                                        const WebCore::IntRect&);
   virtual void invalidateScrollCornerRect(const WebCore::IntRect&);
   virtual bool isActive() const;
+  virtual ScrollableArea* enclosingScrollableArea() const;
   virtual WebCore::IntRect scrollCornerRect() const {
     return WebCore::IntRect();
   }

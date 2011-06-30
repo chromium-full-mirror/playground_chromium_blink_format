@@ -97,6 +97,7 @@ class PopupMenuWin : public PopupMenu, private ScrollableArea {
   virtual void invalidateScrollbarRect(Scrollbar*, const IntRect&);
   virtual void invalidateScrollCornerRect(const WebCore::IntRect&) {}
   virtual bool isActive() const { return true; }
+  ScrollableArea* enclosingScrollableArea() const { return 0; }
   virtual bool isScrollCornerVisible() const { return false; }
   virtual WebCore::IntRect scrollCornerRect() const {
     return WebCore::IntRect();

@@ -64,6 +64,7 @@ class FramelessScrollView : public ScrollView {
   // ScrollableArea public methods:
   virtual void invalidateScrollbarRect(Scrollbar*, const IntRect&);
   virtual bool isActive() const;
+  virtual ScrollableArea* enclosingScrollableArea() const;
 
   // Widget public methods:
   virtual void invalidateRect(const IntRect&);
