@@ -42,7 +42,7 @@ class TextControlInnerElement : public HTMLDivElement {
 
  protected:
   TextControlInnerElement(Document*);
-  virtual PassRefPtr<RenderStyle> styleForRenderer();
+  virtual PassRefPtr<RenderStyle> styleForRenderer(const NodeRenderingContext&);
 
  private:
   virtual bool isMouseFocusable() const { return false; }
@@ -57,7 +57,7 @@ class TextControlInnerTextElement : public HTMLDivElement {
  private:
   TextControlInnerTextElement(Document*);
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
-  virtual PassRefPtr<RenderStyle> styleForRenderer();
+  virtual PassRefPtr<RenderStyle> styleForRenderer(const NodeRenderingContext&);
   virtual bool isMouseFocusable() const { return false; }
 };
 
