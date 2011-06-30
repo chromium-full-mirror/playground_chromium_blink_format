@@ -73,6 +73,7 @@ typedef struct _NSRect NSRect;
 @class NSArray;
 @class NSButtonCell;
 @class NSControl;
+@class NSCursor;
 @class NSData;
 @class NSDate;
 @class NSEvent;
@@ -96,6 +97,7 @@ class AVAsset;
 class NSArray;
 class NSButtonCell;
 class NSControl;
+class NSCursor;
 class NSData;
 class NSDate;
 class NSEvent;
@@ -285,7 +287,9 @@ extern CTLineRef (*wkCreateCTLineWithUniCharProvider)(
                               void*),
     void (*dispose)(const UniChar* chars, void*),
     void*);
+
 #if !defined(BUILDING_ON_LEOPARD) && !defined(BUILDING_ON_SNOW_LEOPARD)
+
 extern CTTypesetterRef (*wkCreateCTTypesetterWithUniCharProviderAndOptions)(
     const UniChar* (*provide)(CFIndex stringIndex,
                               CFIndex* charCount,
@@ -376,6 +380,9 @@ extern bool (*wkExecutableWasLinkedOnOrBeforeSnowLeopard)(void);
 extern CFStringRef (*wkCopyDefaultSearchProviderDisplayName)(void);
 
 extern NSURL* (*wkAVAssetResolvedURL)(AVAsset*);
+
+extern NSCursor* (*wkCursor)(const char*);
+
 #endif
 
 extern void (*wkUnregisterUniqueIdForElement)(id element);
