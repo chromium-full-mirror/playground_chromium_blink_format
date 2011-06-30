@@ -565,10 +565,6 @@ class WebGLRenderingContext : public CanvasRenderingContext {
 
   void addObject(WebGLObject*);
   void detachAndRemoveAllObjects();
-  WebGLTexture* findTexture(Platform3DObject);
-  WebGLRenderbuffer* findRenderbuffer(Platform3DObject);
-  WebGLBuffer* findBuffer(Platform3DObject);
-  WebGLShader* findShader(Platform3DObject);
 
   void markContextChanged();
   void cleanupAfterGraphicsCall(bool changed) {
@@ -634,7 +630,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
 
   bool m_needsUpdate;
   bool m_markedCanvasDirty;
-  HashSet<RefPtr<WebGLObject>> m_canvasObjects;
+  HashSet<WebGLObject*> m_canvasObjects;
 
   // List of bound VBO's. Used to maintain info about sizes for ARRAY_BUFFER and
   // stored values for ELEMENT_ARRAY_BUFFER
