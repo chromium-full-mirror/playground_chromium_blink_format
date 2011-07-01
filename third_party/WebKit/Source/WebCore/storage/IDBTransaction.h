@@ -53,7 +53,7 @@ class IDBTransaction : public IDBTransactionCallbacks,
       IDBDatabase*);
   virtual ~IDBTransaction();
 
-  enum Mode { READ_WRITE = 0, READ_ONLY = 1, VERSION_CHANGE = 2 };
+  enum Mode { READ_ONLY = 0, READ_WRITE = 1, VERSION_CHANGE = 2 };
 
   IDBTransactionBackendInterface* backend() const;
   bool finished() const;
