@@ -394,6 +394,8 @@ static bool tryCachePutByID(ExecState* exec,
                         failureCases);
       }
 
+      JITCodeGenerator::writeBarrier(stubJit, baseGPR, scratchGPR);
+
       stubJit.storePtr(
           MacroAssembler::TrustedImmPtr(structure),
           MacroAssembler::Address(baseGPR, JSCell::structureOffset()));

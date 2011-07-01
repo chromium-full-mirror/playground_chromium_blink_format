@@ -975,7 +975,7 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg valueReg = value.gpr();
       GPRReg scratchReg = scratch.gpr();
 
-      writeBarrier(baseReg, scratchReg);
+      writeBarrier(m_jit, baseReg, scratchReg);
 
       // Check that base is an array, and that property is contained within
       // m_vector (< m_vectorLength).
@@ -1052,7 +1052,7 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg baseReg = base.gpr();
       GPRReg scratchReg = scratch.gpr();
 
-      writeBarrier(baseReg, scratchReg);
+      writeBarrier(m_jit, baseReg, scratchReg);
 
       // Get the array storage.
       GPRReg storageReg = scratchReg;
@@ -1223,7 +1223,7 @@ void SpeculativeJIT::compile(Node& node) {
           MacroAssembler::TrustedImmPtr(m_jit.codeBlock()->globalObject()),
           globalObjectReg);
 
-      writeBarrier(globalObjectReg, scratchReg);
+      writeBarrier(m_jit, globalObjectReg, scratchReg);
 
       m_jit.loadPtr(MacroAssembler::Address(
                         globalObjectReg, JSVariableObject::offsetOfRegisters()),

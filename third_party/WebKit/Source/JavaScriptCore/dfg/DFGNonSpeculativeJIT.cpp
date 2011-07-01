@@ -858,7 +858,7 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
           MacroAssembler::TrustedImmPtr(m_jit.codeBlock()->globalObject()),
           globalObjectReg);
 
-      writeBarrier(globalObjectReg, scratchReg);
+      writeBarrier(m_jit, globalObjectReg, scratchReg);
 
       m_jit.loadPtr(MacroAssembler::Address(
                         globalObjectReg, JSVariableObject::offsetOfRegisters()),

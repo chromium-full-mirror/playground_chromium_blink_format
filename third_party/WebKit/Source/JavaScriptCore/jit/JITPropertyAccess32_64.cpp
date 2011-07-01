@@ -606,9 +606,10 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
     restoreReturnAddressBeforeReturn(regT3);
   }
 
-  storePtrWithWriteBarrier(TrustedImmPtr(newStructure), regT0,
-                           Address(regT0, JSCell::structureOffset()));
+  emitWriteBarrier(regT0, regT1);
 
+  storePtr(TrustedImmPtr(newStructure),
+           Address(regT0, JSCell::structureOffset()));
 #if CPU(MIPS) || CPU(SH4)
   // For MIPS, we don't add sizeof(void*) to the stack offset.
   load32(Address(stackPointerRegister,
@@ -629,8 +630,6 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
                      OBJECT_OFFSETOF(JSValue, u.asBits.tag)),
          regT2);
 #endif
-
-  // Write the value
   compilePutDirectOffset(regT0, regT2, regT3, newStructure, cachedOffset);
 
   ret();

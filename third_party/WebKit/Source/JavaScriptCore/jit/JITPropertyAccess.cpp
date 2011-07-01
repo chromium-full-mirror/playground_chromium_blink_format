@@ -632,10 +632,10 @@ void JIT::privateCompilePutByIdTransition(StructureStubInfo* stubInfo,
     restoreReturnAddressBeforeReturn(regT3);
   }
 
-  storePtrWithWriteBarrier(TrustedImmPtr(newStructure), regT0,
-                           Address(regT0, JSCell::structureOffset()));
+  emitWriteBarrier(regT0, regT2);
 
-  // write the value
+  storePtr(TrustedImmPtr(newStructure),
+           Address(regT0, JSCell::structureOffset()));
   compilePutDirectOffset(regT0, regT1, newStructure, cachedOffset);
 
   ret();

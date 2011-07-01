@@ -134,6 +134,8 @@ class JITCodeGenerator {
     return info.registerFormat() == DataFormatDouble;
   }
 
+  static void writeBarrier(MacroAssembler&, GPRReg ownerGPR, GPRReg scratchGPR);
+
   static GPRReg selectScratchGPR(GPRReg preserve1 = InvalidGPRReg,
                                  GPRReg preserve2 = InvalidGPRReg,
                                  GPRReg preserve3 = InvalidGPRReg) {
@@ -501,8 +503,6 @@ class JITCodeGenerator {
         ASSERT_NOT_REACHED();
     }
   }
-
-  void writeBarrier(GPRReg ownerGPR, GPRReg scratchGPR);
 
   void cachedGetById(GPRReg baseGPR,
                      GPRReg resultGPR,
