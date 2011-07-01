@@ -408,6 +408,8 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     m_assembler.sqrtd(dst, src);
   }
 
+  void andnotDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
+
   // Memory access operations:
   //
   // Loads are of the form load(address, destination) and stores of the form
@@ -731,6 +733,7 @@ class MacroAssemblerMIPS : public AbstractMacroAssembler<MIPSAssembler> {
     return false;
 #endif
   }
+  bool supportsDoubleBitops() const { return false; }
 
   // Stack manipulation operations:
   //
