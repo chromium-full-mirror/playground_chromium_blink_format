@@ -197,7 +197,11 @@ inline JSCell::JSCell(JSGlobalData& globalData,
   ASSERT(m_structure || !globalData.dummyMarkableCellStructure);
 }
 
-inline JSCell::~JSCell() {}
+inline JSCell::~JSCell() {
+#if ENABLE(GC_VALIDATION)
+  m_structure.clear();
+#endif
+}
 
 inline Structure* JSCell::structure() const {
   return m_structure.get();
@@ -358,11 +362,15 @@ inline bool JSValue::isZombie() const {
 #endif
 
 inline void* JSCell::operator new(size_t size, JSGlobalData* globalData) {
-  return globalData->heap.allocate(size);
+  JSCell* result = static_cast<JSCell*>(globalData->heap.allocate(size));
+  result->m_structure.clear();
+  return result;
 }
 
 inline void* JSCell::operator new(size_t size, ExecState* exec) {
-  return exec->heap()->allocate(size);
+  JSCell* result = static_cast<JSCell*>(exec->heap()->allocate(size));
+  result->m_structure.clear();
+  return result;
 }
 
 inline void destructor(JSCell* cell) {
