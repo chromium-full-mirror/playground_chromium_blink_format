@@ -53,6 +53,27 @@ static void setLoadsImagesAutomaticallyInAllFrames(Page* page) {
         page->settings()->loadsImagesAutomatically());
 }
 
+static inline void setGenericFontFamilyMap(ScriptFontFamilyMap& fontMap,
+                                           const AtomicString& family,
+                                           UScriptCode script,
+                                           Page* page) {
+  ScriptFontFamilyMap::iterator it = fontMap.find(static_cast<int>(script));
+  if (it != fontMap.end() && it->second == family)
+    return;
+  fontMap.set(static_cast<int>(script), family);
+  page->setNeedsRecalcStyleInAllFrames();
+}
+
+static inline const AtomicString& getGenericFontFamilyForScript(
+    const ScriptFontFamilyMap& fontMap,
+    UScriptCode script) {
+  ScriptFontFamilyMap::const_iterator it =
+      fontMap.find(static_cast<int>(script));
+  if (it != fontMap.end())
+    return it->second;
+  return emptyAtom;
+}
+
 #if USE(SAFARI_THEME)
 bool Settings::gShouldPaintNativeControls = true;
 #endif
@@ -212,52 +233,58 @@ Settings::Settings(Page* page)
   AtomicString::init();
 }
 
-void Settings::setStandardFontFamily(const AtomicString& standardFontFamily) {
-  if (standardFontFamily == m_standardFontFamily)
-    return;
-
-  m_standardFontFamily = standardFontFamily;
-  m_page->setNeedsRecalcStyleInAllFrames();
+const AtomicString& Settings::standardFontFamily(UScriptCode script) const {
+  return getGenericFontFamilyForScript(m_standardFontFamilyMap, script);
 }
 
-void Settings::setFixedFontFamily(const AtomicString& fixedFontFamily) {
-  if (m_fixedFontFamily == fixedFontFamily)
-    return;
-
-  m_fixedFontFamily = fixedFontFamily;
-  m_page->setNeedsRecalcStyleInAllFrames();
+void Settings::setStandardFontFamily(const AtomicString& family,
+                                     UScriptCode script) {
+  setGenericFontFamilyMap(m_standardFontFamilyMap, family, script, m_page);
 }
 
-void Settings::setSerifFontFamily(const AtomicString& serifFontFamily) {
-  if (m_serifFontFamily == serifFontFamily)
-    return;
-
-  m_serifFontFamily = serifFontFamily;
-  m_page->setNeedsRecalcStyleInAllFrames();
+const AtomicString& Settings::fixedFontFamily(UScriptCode script) const {
+  return getGenericFontFamilyForScript(m_fixedFontFamilyMap, script);
 }
 
-void Settings::setSansSerifFontFamily(const AtomicString& sansSerifFontFamily) {
-  if (m_sansSerifFontFamily == sansSerifFontFamily)
-    return;
-
-  m_sansSerifFontFamily = sansSerifFontFamily;
-  m_page->setNeedsRecalcStyleInAllFrames();
+void Settings::setFixedFontFamily(const AtomicString& family,
+                                  UScriptCode script) {
+  setGenericFontFamilyMap(m_fixedFontFamilyMap, family, script, m_page);
 }
 
-void Settings::setCursiveFontFamily(const AtomicString& cursiveFontFamily) {
-  if (m_cursiveFontFamily == cursiveFontFamily)
-    return;
-
-  m_cursiveFontFamily = cursiveFontFamily;
-  m_page->setNeedsRecalcStyleInAllFrames();
+const AtomicString& Settings::serifFontFamily(UScriptCode script) const {
+  return getGenericFontFamilyForScript(m_serifFontFamilyMap, script);
 }
 
-void Settings::setFantasyFontFamily(const AtomicString& fantasyFontFamily) {
-  if (m_fantasyFontFamily == fantasyFontFamily)
-    return;
+void Settings::setSerifFontFamily(const AtomicString& family,
+                                  UScriptCode script) {
+  setGenericFontFamilyMap(m_serifFontFamilyMap, family, script, m_page);
+}
 
-  m_fantasyFontFamily = fantasyFontFamily;
-  m_page->setNeedsRecalcStyleInAllFrames();
+const AtomicString& Settings::sansSerifFontFamily(UScriptCode script) const {
+  return getGenericFontFamilyForScript(m_sansSerifFontFamilyMap, script);
+}
+
+void Settings::setSansSerifFontFamily(const AtomicString& family,
+                                      UScriptCode script) {
+  setGenericFontFamilyMap(m_sansSerifFontFamilyMap, family, script, m_page);
+}
+
+const AtomicString& Settings::cursiveFontFamily(UScriptCode script) const {
+  return getGenericFontFamilyForScript(m_cursiveFontFamilyMap, script);
+}
+
+void Settings::setCursiveFontFamily(const AtomicString& family,
+                                    UScriptCode script) {
+  setGenericFontFamilyMap(m_cursiveFontFamilyMap, family, script, m_page);
+}
+
+const AtomicString& Settings::fantasyFontFamily(UScriptCode script) const {
+  return getGenericFontFamilyForScript(m_fantasyFontFamilyMap, script);
+}
+
+void Settings::setFantasyFontFamily(const AtomicString& family,
+                                    UScriptCode script) {
+  setGenericFontFamilyMap(m_fantasyFontFamilyMap, family, script, m_page);
 }
 
 void Settings::setMinimumFontSize(int minimumFontSize) {
