@@ -49,7 +49,11 @@ namespace WebCore {
 
 WorkerScriptLoader::WorkerScriptLoader(
     ResourceRequestBase::TargetType targetType)
-    : m_client(0), m_failed(false), m_identifier(0), m_targetType(targetType) {}
+    : m_client(0),
+      m_failed(false),
+      m_identifier(0),
+      m_targetType(targetType),
+      m_finishing(false) {}
 
 WorkerScriptLoader::~WorkerScriptLoader() {}
 
@@ -178,8 +182,11 @@ void WorkerScriptLoader::notifyError() {
 }
 
 void WorkerScriptLoader::notifyFinished() {
-  if (m_client)
-    m_client->notifyFinished();
+  if (!m_client || m_finishing)
+    return;
+
+  m_finishing = true;
+  m_client->notifyFinished();
 }
 
 }  // namespace WebCore
