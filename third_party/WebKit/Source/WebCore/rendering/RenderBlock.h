@@ -519,10 +519,10 @@ class RenderBlock : public RenderBox {
 
   virtual bool isSelfCollapsingBlock() const;
 
-  virtual int collapsedMarginBefore() const {
+  virtual LayoutUnit collapsedMarginBefore() const {
     return maxPositiveMarginBefore() - maxNegativeMarginBefore();
   }
-  virtual int collapsedMarginAfter() const {
+  virtual LayoutUnit collapsedMarginAfter() const {
     return maxPositiveMarginAfter() - maxNegativeMarginAfter();
   }
 

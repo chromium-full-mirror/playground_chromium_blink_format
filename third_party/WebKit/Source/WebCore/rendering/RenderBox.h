@@ -157,76 +157,70 @@ class RenderBox : public RenderBoxModelObject {
   // respectively are flipped when compared to their physical counterparts.  For
   // example minX is on the left in vertical-lr,
   // but it is on the right in vertical-rl.
-  IntRect layoutOverflowRect() const {
+  LayoutRect layoutOverflowRect() const {
     return m_overflow ? m_overflow->layoutOverflowRect() : clientBoxRect();
   }
-  int minYLayoutOverflow() const {
+  LayoutUnit minYLayoutOverflow() const {
     return m_overflow ? m_overflow->minYLayoutOverflow() : borderTop();
   }
-  int maxYLayoutOverflow() const {
+  LayoutUnit maxYLayoutOverflow() const {
     return m_overflow ? m_overflow->maxYLayoutOverflow()
                       : borderTop() + clientHeight();
   }
-  int minXLayoutOverflow() const {
+  LayoutUnit minXLayoutOverflow() const {
     return m_overflow ? m_overflow->minXLayoutOverflow() : borderLeft();
   }
-  int maxXLayoutOverflow() const {
+  LayoutUnit maxXLayoutOverflow() const {
     return m_overflow ? m_overflow->maxXLayoutOverflow()
                       : borderLeft() + clientWidth();
   }
-  IntSize maxLayoutOverflow() const {
-    return IntSize(maxXLayoutOverflow(), maxYLayoutOverflow());
+  LayoutSize maxLayoutOverflow() const {
+    return LayoutSize(maxXLayoutOverflow(), maxYLayoutOverflow());
   }
-  int logicalLeftLayoutOverflow() const {
+  LayoutUnit logicalLeftLayoutOverflow() const {
     return style()->isHorizontalWritingMode() ? minXLayoutOverflow()
                                               : minYLayoutOverflow();
   }
-  int logicalRightLayoutOverflow() const {
+  LayoutUnit logicalRightLayoutOverflow() const {
     return style()->isHorizontalWritingMode() ? maxXLayoutOverflow()
                                               : maxYLayoutOverflow();
   }
 
-  IntRect visualOverflowRect() const {
+  LayoutRect visualOverflowRect() const {
     return m_overflow ? m_overflow->visualOverflowRect() : borderBoxRect();
   }
-  int minYVisualOverflow() const {
+  LayoutUnit minYVisualOverflow() const {
     return m_overflow ? m_overflow->minYVisualOverflow() : 0;
   }
-  int maxYVisualOverflow() const {
+  LayoutUnit maxYVisualOverflow() const {
     return m_overflow ? m_overflow->maxYVisualOverflow() : height();
   }
-  int minXVisualOverflow() const {
+  LayoutUnit minXVisualOverflow() const {
     return m_overflow ? m_overflow->minXVisualOverflow() : 0;
   }
-  int maxXVisualOverflow() const {
+  LayoutUnit maxXVisualOverflow() const {
     return m_overflow ? m_overflow->maxXVisualOverflow() : width();
   }
-  int logicalLeftVisualOverflow() const {
+  LayoutUnit logicalLeftVisualOverflow() const {
     return style()->isHorizontalWritingMode() ? minXVisualOverflow()
                                               : minYVisualOverflow();
   }
-  int logicalRightVisualOverflow() const {
+  LayoutUnit logicalRightVisualOverflow() const {
     return style()->isHorizontalWritingMode() ? maxXVisualOverflow()
                                               : maxYVisualOverflow();
   }
 
-  void addLayoutOverflow(const IntRect&);
-  void addVisualOverflow(const IntRect&);
+  void addLayoutOverflow(const LayoutRect&);
+  void addVisualOverflow(const LayoutRect&);
 
   void addShadowOverflow();
   void addOverflowFromChild(RenderBox* child) {
-    addOverflowFromChild(child, IntSize(child->x(), child->y()));
+    addOverflowFromChild(child, child->locationOffset());
   }
-  void addOverflowFromChild(RenderBox* child, const IntSize& delta);
+  void addOverflowFromChild(RenderBox* child, const LayoutSize& delta);
   void clearLayoutOverflow();
 
   void updateLayerTransform();
-
-  void blockDirectionOverflow(bool isLineHorizontal,
-                              int& logicalTopLayoutOverflow,
-                              int& logicalBottomLayoutOverflow,
-                              int& logicalTopVisualOverflow,
-                              int& logicalBottomVisualOverflow);
 
   LayoutUnit contentWidth() const {
     return clientWidth() - paddingLeft() - paddingRight();
@@ -314,8 +308,8 @@ class RenderBox : public RenderBoxModelObject {
   // methods.
   enum MarginSign { PositiveMargin, NegativeMargin };
   virtual bool isSelfCollapsingBlock() const { return false; }
-  virtual int collapsedMarginBefore() const { return marginBefore(); }
-  virtual int collapsedMarginAfter() const { return marginAfter(); }
+  virtual LayoutUnit collapsedMarginBefore() const { return marginBefore(); }
+  virtual LayoutUnit collapsedMarginAfter() const { return marginAfter(); }
 
   virtual void absoluteRects(Vector<IntRect>&,
                              const IntPoint& accumulatedOffset);
