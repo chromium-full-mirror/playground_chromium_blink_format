@@ -834,8 +834,8 @@ void JIT::emit_op_resolve_global(Instruction* currentInstruction,
                    OBJECT_OFFSETOF(JSValue, u.asBits.tag)),
          regT1);  // tag
   emitStore(dst, regT1, regT0);
-  map(m_bytecodeOffset + dynamic ? OPCODE_LENGTH(op_resolve_global_dynamic)
-                                 : OPCODE_LENGTH(op_resolve_global),
+  map(m_bytecodeOffset + (dynamic ? OPCODE_LENGTH(op_resolve_global_dynamic)
+                                  : OPCODE_LENGTH(op_resolve_global)),
       dst, regT1, regT0);
 }
 
