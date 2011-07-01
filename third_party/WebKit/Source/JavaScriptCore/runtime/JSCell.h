@@ -197,11 +197,7 @@ inline JSCell::JSCell(JSGlobalData& globalData,
   ASSERT(m_structure || !globalData.dummyMarkableCellStructure);
 }
 
-inline JSCell::~JSCell() {
-#if ENABLE(GC_VALIDATION)
-  m_structure.clear();
-#endif
-}
+inline JSCell::~JSCell() {}
 
 inline Structure* JSCell::structure() const {
   return m_structure.get();
