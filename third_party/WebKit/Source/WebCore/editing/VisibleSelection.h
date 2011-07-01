@@ -93,6 +93,8 @@ class VisibleSelection {
   }
 
   bool isBaseFirst() const { return m_baseIsFirst; }
+  bool isDirectional() const { return m_isDirectional; }
+  void setIsDirectional(bool isDirectional) { m_isDirectional = isDirectional; }
 
   bool isAll(EditingBoundaryCrossingRule) const;
 
@@ -149,12 +151,15 @@ class VisibleSelection {
 
   // these are cached, can be recalculated by validate()
   SelectionType m_selectionType;  // None, Caret, Range
-  bool m_baseIsFirst;             // true if base is before the extent
+  bool m_baseIsFirst : 1;         // True if base is before the extent
+  bool m_isDirectional : 1;       // Non-directional ignores m_baseIsFirst and
+                             // selection always extends on shift + arrow key.
 };
 
 inline bool operator==(const VisibleSelection& a, const VisibleSelection& b) {
   return a.start() == b.start() && a.end() == b.end() &&
-         a.affinity() == b.affinity() && a.isBaseFirst() == b.isBaseFirst();
+         a.affinity() == b.affinity() && a.isBaseFirst() == b.isBaseFirst() &&
+         a.isDirectional() == b.isDirectional();
 }
 
 inline bool operator!=(const VisibleSelection& a, const VisibleSelection& b) {

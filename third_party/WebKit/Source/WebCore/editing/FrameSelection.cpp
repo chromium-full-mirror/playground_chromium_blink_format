@@ -92,9 +92,7 @@ FrameSelection::FrameSelection(Frame* frame)
       m_caretPaint(true),
       m_isCaretBlinkingSuspended(false),
       m_focused(frame && frame->page() &&
-                frame->page()->focusController()->focusedFrame() == frame) {
-  setIsDirectional(false);
-}
+                frame->page()->focusController()->focusedFrame() == frame) {}
 
 void FrameSelection::moveTo(const VisiblePosition& pos,
                             EUserTriggered userTriggered,
@@ -155,18 +153,22 @@ void DragCaretController::setCaretPosition(const VisiblePosition& position) {
     updateCaretRect(document, m_position);
 }
 
-void FrameSelection::setSelection(const VisibleSelection& s,
+static inline bool shouldAlwaysUseDirectionalSelection(Frame* frame) {
+  return !frame ||
+         frame->editor()->behavior().shouldConsiderSelectionAsDirectional();
+}
+
+void FrameSelection::setSelection(const VisibleSelection& newSelection,
                                   SetSelectionOptions options,
                                   CursorAlignOnScroll align,
-                                  TextGranularity granularity,
-                                  DirectionalityPolicy directionalityPolicy) {
-  m_granularity = granularity;
-
+                                  TextGranularity granularity) {
   bool closeTyping = options & CloseTyping;
   bool shouldClearTypingStyle = options & ClearTypingStyle;
   EUserTriggered userTriggered = selectionOptionsToUserTriggered(options);
 
-  setIsDirectional(directionalityPolicy == MakeDirectionalSelection);
+  VisibleSelection s = newSelection;
+  if (shouldAlwaysUseDirectionalSelection(m_frame))
+    s.setIsDirectional(true);
 
   if (!m_frame) {
     m_selection = s;
@@ -180,10 +182,13 @@ void FrameSelection::setSelection(const VisibleSelection& s,
     Document* document = s.base().anchorNode()->document();
     if (document && document->frame() && document->frame() != m_frame &&
         document != m_frame->document()) {
-      document->frame()->selection()->setSelection(s, options);
+      document->frame()->selection()->setSelection(s, options, align,
+                                                   granularity);
       return;
     }
   }
+
+  m_granularity = granularity;
 
   if (closeTyping)
     TypingCommand::closeTyping(m_frame->editor()->lastEditCommand());
@@ -409,13 +414,6 @@ void FrameSelection::textWillBeReplaced(CharacterData* node,
                             shouldRemoveStart, shouldRemoveEnd);
 }
 
-void FrameSelection::setIsDirectional(bool isDirectional) {
-  m_isDirectional =
-      !m_frame ||
-      m_frame->editor()->behavior().shouldConsiderSelectionAsDirectional() ||
-      isDirectional;
-}
-
 TextDirection FrameSelection::directionOfEnclosingBlock() {
   return WebCore::directionOfEnclosingBlock(m_selection.extent());
 }
@@ -430,7 +428,7 @@ void FrameSelection::willBeModified(EAlteration alter,
 
   bool baseIsStart = true;
 
-  if (m_isDirectional) {
+  if (m_selection.isDirectional()) {
     // Make base and extent match start and end so we extend the user-visible
     // selection.
     // This only matters for cases where base and extend point to different
@@ -864,7 +862,6 @@ bool FrameSelection::modify(EAlteration alter,
   if (userTriggered == UserTriggered) {
     FrameSelection trialFrameSelection;
     trialFrameSelection.setSelection(m_selection);
-    trialFrameSelection.setIsDirectional(m_isDirectional);
     trialFrameSelection.modify(alter, direction, granularity, NotUserTriggered);
 
     bool change = shouldChangeSelection(trialFrameSelection.selection());
@@ -954,7 +951,8 @@ bool FrameSelection::modify(EAlteration alter,
 
   setCaretRectNeedsUpdate();
 
-  setIsDirectional(alter == AlterationExtend);
+  m_selection.setIsDirectional(shouldAlwaysUseDirectionalSelection(m_frame) ||
+                               alter == AlterationExtend);
 
   return true;
 }
@@ -979,7 +977,6 @@ bool FrameSelection::modify(EAlteration alter,
   if (userTriggered == UserTriggered) {
     FrameSelection trialFrameSelection;
     trialFrameSelection.setSelection(m_selection);
-    trialFrameSelection.setIsDirectional(m_isDirectional);
     trialFrameSelection.modify(alter, verticalDistance, direction,
                                NotUserTriggered);
 
@@ -1051,7 +1048,8 @@ bool FrameSelection::modify(EAlteration alter,
   if (userTriggered == UserTriggered)
     m_granularity = CharacterGranularity;
 
-  setIsDirectional(alter == AlterationExtend);
+  m_selection.setIsDirectional(shouldAlwaysUseDirectionalSelection(m_frame) ||
+                               alter == AlterationExtend);
 
   return true;
 }

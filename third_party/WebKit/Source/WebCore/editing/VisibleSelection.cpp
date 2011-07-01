@@ -43,24 +43,29 @@ namespace WebCore {
 VisibleSelection::VisibleSelection()
     : m_affinity(DOWNSTREAM),
       m_selectionType(NoSelection),
-      m_baseIsFirst(true) {}
+      m_baseIsFirst(true),
+      m_isDirectional(true) {}
 
 VisibleSelection::VisibleSelection(const Position& pos, EAffinity affinity)
-    : m_base(pos), m_extent(pos), m_affinity(affinity) {
+    : m_base(pos), m_extent(pos), m_affinity(affinity), m_isDirectional(true) {
   validate();
 }
 
 VisibleSelection::VisibleSelection(const Position& base,
                                    const Position& extent,
                                    EAffinity affinity)
-    : m_base(base), m_extent(extent), m_affinity(affinity) {
+    : m_base(base),
+      m_extent(extent),
+      m_affinity(affinity),
+      m_isDirectional(true) {
   validate();
 }
 
 VisibleSelection::VisibleSelection(const VisiblePosition& pos)
     : m_base(pos.deepEquivalent()),
       m_extent(pos.deepEquivalent()),
-      m_affinity(pos.affinity()) {
+      m_affinity(pos.affinity()),
+      m_isDirectional(true) {
   validate();
 }
 
@@ -68,14 +73,16 @@ VisibleSelection::VisibleSelection(const VisiblePosition& base,
                                    const VisiblePosition& extent)
     : m_base(base.deepEquivalent()),
       m_extent(extent.deepEquivalent()),
-      m_affinity(base.affinity()) {
+      m_affinity(base.affinity()),
+      m_isDirectional(true) {
   validate();
 }
 
 VisibleSelection::VisibleSelection(const Range* range, EAffinity affinity)
     : m_base(range->startPosition()),
       m_extent(range->endPosition()),
-      m_affinity(affinity) {
+      m_affinity(affinity),
+      m_isDirectional(true) {
   validate();
 }
 

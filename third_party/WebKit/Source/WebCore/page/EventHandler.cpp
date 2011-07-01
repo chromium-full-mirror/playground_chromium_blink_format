@@ -297,10 +297,14 @@ static void setNonDirectionalSelectionIfNeeded(
     const VisibleSelection& newSelection,
     TextGranularity granularity) {
   ASSERT(selection);
-  if (selection->selection() != newSelection &&
-      selection->shouldChangeSelection(newSelection))
-    selection->setSelection(newSelection, granularity,
-                            MakeNonDirectionalSelection);
+  if (selection->selection() == newSelection ||
+      !selection->shouldChangeSelection(newSelection))
+    return;
+
+  VisibleSelection newNonDirectionalSelection = newSelection;
+  newNonDirectionalSelection.setIsDirectional(false);
+
+  selection->setSelection(newNonDirectionalSelection, granularity);
 }
 
 static inline bool dispatchSelectStart(Node* node) {
@@ -450,8 +454,6 @@ bool EventHandler::handleMousePressEventSingleClick(
   TextGranularity granularity = CharacterGranularity;
 
   if (extendSelection && newSelection.isCaretOrRange()) {
-    m_frame->selection()->setIsDirectional(false);
-
     ASSERT(m_frame->settings());
     if (m_frame->settings()->editingBehaviorType() == EditingMacBehavior) {
       // See <rdar://problem/3668157> REGRESSION (Mail): shift-click deselects
