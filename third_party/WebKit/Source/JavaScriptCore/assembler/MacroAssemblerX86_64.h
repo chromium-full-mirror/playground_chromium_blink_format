@@ -424,7 +424,6 @@ class MacroAssemblerX86_64 : public MacroAssemblerX86Common {
   // See comment on MacroAssemblerARMv7::supportsFloatingPointTruncate()
   bool supportsFloatingPointTruncate() const { return true; }
   bool supportsFloatingPointSqrt() const { return true; }
-  bool supportsDoubleBitops() const { return true; }
 
  private:
   friend class LinkBuffer;

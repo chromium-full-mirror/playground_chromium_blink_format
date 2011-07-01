@@ -557,7 +557,6 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   bool supportsFloatingPointTruncate() const { return false; }
 
   bool supportsFloatingPointSqrt() const { return false; }
-  bool supportsDoubleBitops() const { return false; }
 
   void loadDouble(ImplicitAddress address, FPRegisterID dest) {
     RegisterID base = address.base;
@@ -626,8 +625,6 @@ class MacroAssemblerARMv7 : public AbstractMacroAssembler<ARMv7Assembler> {
   }
 
   void sqrtDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
-
-  void andnotDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
 
   void convertInt32ToDouble(RegisterID src, FPRegisterID dest) {
     m_assembler.vmov(fpTempRegisterAsSingle(), src);

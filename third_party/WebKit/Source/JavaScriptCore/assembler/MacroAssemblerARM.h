@@ -170,11 +170,7 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   }
 
   void rshift32(TrustedImm32 imm, RegisterID dest) {
-    rshift32(dest, imm, dest);
-  }
-
-  void rshift32(RegisterID src, TrustedImm32 imm, RegisterID dest) {
-    m_assembler.movs_r(dest, m_assembler.asr(src, imm.m_value & 0x1f));
+    m_assembler.movs_r(dest, m_assembler.asr(dest, imm.m_value & 0x1f));
   }
 
   void urshift32(RegisterID shift_amount, RegisterID dest) {
@@ -744,7 +740,6 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   bool supportsFloatingPointTruncate() const { return s_isVFPPresent; }
 
   bool supportsFloatingPointSqrt() const { return s_isVFPPresent; }
-  bool supportsDoubleBitops() const { return false; }
 
   void loadDouble(ImplicitAddress address, FPRegisterID dest) {
     m_assembler.doubleTransfer(true, dest, address.base, address.offset);
@@ -799,8 +794,6 @@ class MacroAssemblerARM : public AbstractMacroAssembler<ARMAssembler> {
   void sqrtDouble(FPRegisterID src, FPRegisterID dest) {
     m_assembler.vsqrt_f64_r(dest, src);
   }
-
-  void andnotDouble(FPRegisterID, FPRegisterID) { ASSERT_NOT_REACHED(); }
 
   void convertInt32ToDouble(RegisterID src, FPRegisterID dest) {
     m_assembler.vmov_vfp_r(dest << 1, src);

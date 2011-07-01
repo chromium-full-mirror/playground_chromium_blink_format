@@ -291,7 +291,6 @@ inline JSInterfaceJIT::Jump JSInterfaceJIT::emitLoadDouble(
   done.link(this);
   return notInt;
 }
-
 #endif
 
 #if USE(JSVALUE64)
