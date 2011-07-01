@@ -556,6 +556,11 @@ void HistoryController::updateForSameDocumentNavigation() {
       ->loader()
       ->history()
       ->recursiveUpdateForSameDocumentNavigation();
+
+  if (m_currentItem) {
+    m_currentItem->setURL(m_frame->document()->url());
+    m_frame->loader()->client()->updateGlobalHistory();
+  }
 }
 
 void HistoryController::recursiveUpdateForSameDocumentNavigation() {
