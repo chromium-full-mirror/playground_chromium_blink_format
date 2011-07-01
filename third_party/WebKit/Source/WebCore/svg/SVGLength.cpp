@@ -135,6 +135,10 @@ SVGLength::SVGLength(const SVGElement* context,
   ASSERT(!ec);
 }
 
+SVGLength::SVGLength(const SVGLength& other)
+    : m_valueInSpecifiedUnits(other.m_valueInSpecifiedUnits),
+      m_unit(other.m_unit) {}
+
 void SVGLength::setValueAsString(const String& valueAsString,
                                  SVGLengthMode mode,
                                  ExceptionCode& ec) {
@@ -142,10 +146,6 @@ void SVGLength::setValueAsString(const String& valueAsString,
   m_unit = storeUnit(mode, LengthTypeNumber);
   setValueAsString(valueAsString, ec);
 }
-
-SVGLength::SVGLength(const SVGLength& other)
-    : m_valueInSpecifiedUnits(other.m_valueInSpecifiedUnits),
-      m_unit(other.m_unit) {}
 
 bool SVGLength::operator==(const SVGLength& other) const {
   return m_unit == other.m_unit &&
@@ -197,6 +197,15 @@ float SVGLength::value(const SVGElement* context, ExceptionCode& ec) const {
 
   ASSERT_NOT_REACHED();
   return 0;
+}
+
+void SVGLength::setValue(const SVGElement* context,
+                         float value,
+                         SVGLengthMode mode,
+                         SVGLengthType unitType,
+                         ExceptionCode& ec) {
+  m_unit = storeUnit(mode, unitType);
+  setValue(value, context, ec);
 }
 
 void SVGLength::setValue(float value,
