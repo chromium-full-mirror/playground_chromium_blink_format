@@ -67,6 +67,9 @@ class JSVariableObject : public JSNonFinalObject {
   WriteBarrier<Unknown>* const* addressOfRegisters() const {
     return &m_registers;
   }
+  static size_t offsetOfRegisters() {
+    return OBJECT_OFFSETOF(JSVariableObject, m_registers);
+  }
 
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSValue prototype) {

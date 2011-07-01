@@ -502,6 +502,8 @@ class JITCodeGenerator {
     }
   }
 
+  void writeBarrier(GPRReg ownerGPR, GPRReg scratchGPR);
+
   void cachedGetById(GPRReg baseGPR,
                      GPRReg resultGPR,
                      unsigned identifierNumber,

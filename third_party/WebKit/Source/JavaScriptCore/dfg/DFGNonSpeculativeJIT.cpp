@@ -821,7 +821,7 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
     case PutById: {
       JSValueOperand base(this, node.child1);
       JSValueOperand value(this, node.child2);
-      GPRTemporary scratch(this, base);
+      GPRTemporary scratch(this);
       GPRReg valueGPR = value.gpr();
       GPRReg baseGPR = base.gpr();
 
@@ -838,7 +838,7 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
     case PutByIdDirect: {
       JSValueOperand base(this, node.child1);
       JSValueOperand value(this, node.child2);
-      GPRTemporary scratch(this, base);
+      GPRTemporary scratch(this);
       GPRReg valueGPR = value.gpr();
       GPRReg baseGPR = base.gpr();
 
@@ -867,12 +867,23 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
 
     case PutGlobalVar: {
       JSValueOperand value(this, node.child1);
-      GPRTemporary temp(this);
+      GPRTemporary globalObject(this);
+      GPRTemporary scratch(this);
 
-      JSVariableObject* globalObject = m_jit.codeBlock()->globalObject();
-      m_jit.loadPtr(globalObject->addressOfRegisters(), temp.gpr());
+      GPRReg globalObjectReg = globalObject.gpr();
+      GPRReg scratchReg = scratch.gpr();
+
+      m_jit.move(
+          MacroAssembler::TrustedImmPtr(m_jit.codeBlock()->globalObject()),
+          globalObjectReg);
+
+      writeBarrier(globalObjectReg, scratchReg);
+
+      m_jit.loadPtr(MacroAssembler::Address(
+                        globalObjectReg, JSVariableObject::offsetOfRegisters()),
+                    scratchReg);
       m_jit.storePtr(value.gpr(), JITCompiler::addressForGlobalVar(
-                                      temp.gpr(), node.varNumber()));
+                                      scratchReg, node.varNumber()));
 
       noResult(m_compileIndex);
       break;

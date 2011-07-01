@@ -397,23 +397,26 @@ void JITCodeGenerator::cachedGetById(GPRReg baseGPR,
     unlock(scratchGPR);
 }
 
+void JITCodeGenerator::writeBarrier(GPRReg owner, GPRReg scratch) {
+  UNUSED_PARAM(owner);
+  UNUSED_PARAM(scratch);
+  ASSERT(owner != scratch);
+}
+
 void JITCodeGenerator::cachedPutById(GPRReg baseGPR,
                                      GPRReg valueGPR,
                                      GPRReg scratchGPR,
                                      unsigned identifierNumber,
                                      PutKind putKind,
                                      JITCompiler::Jump slowPathTarget) {
-  GPRReg slowPathScratch = scratchGPR;
-
-  if (scratchGPR == baseGPR)
-    slowPathScratch = tryAllocate();
-
   JITCompiler::DataLabelPtr structureToCompare;
   JITCompiler::Jump structureCheck = m_jit.branchPtrWithPatch(
       JITCompiler::NotEqual,
       JITCompiler::Address(baseGPR, JSCell::structureOffset()),
       structureToCompare,
       JITCompiler::TrustedImmPtr(reinterpret_cast<void*>(-1)));
+
+  writeBarrier(baseGPR, scratchGPR);
 
   m_jit.loadPtr(
       JITCompiler::Address(baseGPR, JSObject::offsetOfPropertyStorage()),
@@ -469,10 +472,7 @@ void JITCodeGenerator::cachedPutById(GPRReg baseGPR,
   m_jit.addPropertyAccess(
       functionCall, checkImmToCall, callToCheck, callToStore, callToSlowCase,
       callToDone, static_cast<int8_t>(baseGPR), static_cast<int8_t>(valueGPR),
-      static_cast<int8_t>(slowPathScratch));
-
-  if (scratchGPR == baseGPR && slowPathScratch != InvalidGPRReg)
-    unlock(slowPathScratch);
+      static_cast<int8_t>(scratchGPR));
 }
 
 #ifndef NDEBUG
