@@ -80,7 +80,7 @@ void WebIDBFactoryImpl::open(const WebString& name,
   }
 
   if (backingStoreType == DefaultBackingStore)
-    backingStoreType = SQLiteBackingStore;
+    backingStoreType = LevelDBBackingStore;
 
   if (dataDir.isEmpty() && backingStoreType == LevelDBBackingStore) {
     if (!tempDatabaseFolder.isEmpty()) {
