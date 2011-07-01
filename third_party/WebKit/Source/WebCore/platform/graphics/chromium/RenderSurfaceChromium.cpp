@@ -91,6 +91,12 @@ bool RenderSurfaceChromium::prepareContentsTexture() {
   return true;
 }
 
+void RenderSurfaceChromium::releaseContentsTexture() {
+  if (m_skipsDraw || !m_contentsTexture)
+    return;
+  m_contentsTexture->unreserve();
+}
+
 void RenderSurfaceChromium::drawSurface(
     CCLayerImpl* maskLayer,
     const TransformationMatrix& drawTransform) {
