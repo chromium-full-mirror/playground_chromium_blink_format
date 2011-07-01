@@ -66,7 +66,7 @@ class RenderSVGText : public RenderSVGBlock {
                                 HitTestResult&,
                                 const FloatPoint& pointInParent,
                                 HitTestAction);
-  virtual VisiblePosition positionForPoint(const IntPoint&);
+  virtual VisiblePosition positionForPoint(const LayoutPoint&);
 
   virtual bool requiresLayer() const { return false; }
   virtual void layout();

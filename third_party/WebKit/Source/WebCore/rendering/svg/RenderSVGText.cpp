@@ -226,7 +226,7 @@ bool RenderSVGText::nodeAtPoint(const HitTestRequest&,
 }
 
 VisiblePosition RenderSVGText::positionForPoint(
-    const IntPoint& pointInContents) {
+    const LayoutPoint& pointInContents) {
   RootInlineBox* rootBox = firstRootBox();
   if (!rootBox)
     return createVisiblePosition(0, DOWNSTREAM);
@@ -242,7 +242,7 @@ VisiblePosition RenderSVGText::positionForPoint(
     return createVisiblePosition(0, DOWNSTREAM);
 
   return closestBox->renderer()->positionForPoint(
-      IntPoint(pointInContents.x(), closestBox->y()));
+      LayoutPoint(pointInContents.x(), closestBox->y()));
 }
 
 void RenderSVGText::absoluteQuads(Vector<FloatQuad>& quads) {

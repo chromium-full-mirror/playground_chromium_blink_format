@@ -173,7 +173,7 @@ class RenderInline : public RenderBoxModelObject {
                                        bool useTransforms,
                                        TransformState&) const;
 
-  virtual VisiblePosition positionForPoint(const IntPoint&);
+  virtual VisiblePosition positionForPoint(const LayoutPoint&);
 
   virtual LayoutRect borderBoundingBox() const {
     LayoutRect boundingBox = linesBoundingBox();

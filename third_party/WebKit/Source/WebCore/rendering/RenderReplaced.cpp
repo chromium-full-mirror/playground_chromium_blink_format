@@ -493,7 +493,7 @@ unsigned RenderReplaced::caretMaxRenderedOffset() const {
   return 1;
 }
 
-VisiblePosition RenderReplaced::positionForPoint(const IntPoint& point) {
+VisiblePosition RenderReplaced::positionForPoint(const LayoutPoint& point) {
   InlineBox* box = inlineBoxWrapper();
   if (!box)
     return createVisiblePosition(0, DOWNSTREAM);
@@ -502,12 +502,12 @@ VisiblePosition RenderReplaced::positionForPoint(const IntPoint& point) {
 
   RootInlineBox* root = box->root();
 
-  int top = root->selectionTop();
-  int bottom = root->selectionBottom();
+  LayoutUnit top = root->selectionTop();
+  LayoutUnit bottom = root->selectionBottom();
 
-  int blockDirectionPosition =
+  LayoutUnit blockDirectionPosition =
       box->isHorizontal() ? point.y() + y() : point.x() + x();
-  int lineDirectionPosition =
+  LayoutUnit lineDirectionPosition =
       box->isHorizontal() ? point.x() + x() : point.y() + y();
 
   if (blockDirectionPosition < top)

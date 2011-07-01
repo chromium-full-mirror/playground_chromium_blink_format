@@ -148,7 +148,7 @@ class RenderBlock : public RenderBox {
                : logicalRightOffsetForLine(position, firstLine);
   }
 
-  virtual VisiblePosition positionForPoint(const IntPoint&);
+  virtual VisiblePosition positionForPoint(const LayoutPoint&);
 
   // Block flows subclass availableWidth to handle multi column layout
   // (shrinking the width available to children when laying out.)

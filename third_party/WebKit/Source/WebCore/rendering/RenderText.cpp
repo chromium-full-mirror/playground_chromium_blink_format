@@ -497,7 +497,7 @@ static bool lineDirectionPointFitsInBox(int pointLineDirection,
   return false;
 }
 
-VisiblePosition RenderText::positionForPoint(const IntPoint& point) {
+VisiblePosition RenderText::positionForPoint(const LayoutPoint& point) {
   if (!firstTextBox() || textLength() == 0)
     return createVisiblePosition(0, DOWNSTREAM);
 
@@ -505,9 +505,9 @@ VisiblePosition RenderText::positionForPoint(const IntPoint& point) {
   // account.
   int offset;
 
-  int pointLineDirection =
+  LayoutUnit pointLineDirection =
       firstTextBox()->isHorizontal() ? point.x() : point.y();
-  int pointBlockDirection =
+  LayoutUnit pointBlockDirection =
       firstTextBox()->isHorizontal() ? point.y() : point.x();
 
   // FIXME: We should be able to roll these special cases into the general cases
@@ -537,7 +537,7 @@ VisiblePosition RenderText::positionForPoint(const IntPoint& point) {
     RootInlineBox* rootBox = box->root();
     if (pointBlockDirection >= rootBox->selectionTop() ||
         pointBlockDirection >= rootBox->lineTop()) {
-      int bottom = rootBox->selectionBottom();
+      LayoutUnit bottom = rootBox->selectionBottom();
       if (rootBox->nextRootBox())
         bottom = min(bottom, rootBox->nextRootBox()->lineTop());
 

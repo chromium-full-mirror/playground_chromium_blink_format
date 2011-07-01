@@ -54,8 +54,8 @@ namespace WebCore {
 using namespace HTMLNames;
 
 VisiblePosition RenderTextControlInnerBlock::positionForPoint(
-    const IntPoint& point) {
-  IntPoint contentsPoint(point);
+    const LayoutPoint& point) {
+  LayoutPoint contentsPoint(point);
 
   // Multiline text controls have the scroll on shadowAncestorNode, so we need
   // to take that
