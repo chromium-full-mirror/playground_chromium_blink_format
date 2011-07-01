@@ -44,6 +44,7 @@ class SVGAnimatedType {
   static PassOwnPtr<SVGAnimatedType> createAngle(SVGAngle*);
   static PassOwnPtr<SVGAnimatedType> createBoolean(bool*);
   static PassOwnPtr<SVGAnimatedType> createColor(Color*);
+  static PassOwnPtr<SVGAnimatedType> createInteger(int*);
   static PassOwnPtr<SVGAnimatedType> createLength(SVGLength*);
   static PassOwnPtr<SVGAnimatedType> createLengthList(SVGLengthList*);
   static PassOwnPtr<SVGAnimatedType> createNumber(float*);
@@ -62,6 +63,7 @@ class SVGAnimatedType {
   SVGAngle& angle();
   bool& boolean();
   Color& color();
+  int& integer();
   SVGLength& length();
   SVGLengthList& lengthList();
   float& number();
@@ -90,6 +92,7 @@ class SVGAnimatedType {
     SVGAngle* angle;
     bool* boolean;
     Color* color;
+    int* integer;
     SVGLength* length;
     SVGLengthList* lengthList;
     float* number;
