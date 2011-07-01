@@ -217,7 +217,9 @@ void DrawingAreaProxyImpl::didUpdateBackingStoreState(
 #endif
 
   // If we have a backing store the right size, reuse it.
-  if (m_backingStore && m_backingStore->size() != updateInfo.viewSize)
+  if (m_backingStore &&
+      (m_backingStore->size() != updateInfo.viewSize ||
+       m_backingStore->scaleFactor() != updateInfo.scaleFactor))
     m_backingStore = nullptr;
   incorporateUpdate(updateInfo);
 }
@@ -257,7 +259,8 @@ void DrawingAreaProxyImpl::incorporateUpdate(const UpdateInfo& updateInfo) {
     return;
 
   if (!m_backingStore)
-    m_backingStore = BackingStore::create(updateInfo.viewSize, m_webPageProxy);
+    m_backingStore = BackingStore::create(
+        updateInfo.viewSize, updateInfo.scaleFactor, m_webPageProxy);
 
   m_backingStore->incorporateUpdate(updateInfo);
 

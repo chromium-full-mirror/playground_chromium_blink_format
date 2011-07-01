@@ -64,10 +64,18 @@ PassOwnPtr<GraphicsContext> ShareableBitmap::createGraphicsContext() {
 }
 
 void ShareableBitmap::paint(WebCore::GraphicsContext& context,
-                            const IntPoint& dstPoint,
-                            const IntRect& srcRect) {
-  paintImage(context.platformContext(), makeCGImageCopy().get(), dstPoint,
-             srcRect);
+                            const IntPoint& destination,
+                            const IntRect& source) {
+  paintImage(context.platformContext(), makeCGImageCopy().get(), 1, destination,
+             source);
+}
+
+void ShareableBitmap::paint(WebCore::GraphicsContext& context,
+                            float scaleFactor,
+                            const IntPoint& destination,
+                            const IntRect& source) {
+  paintImage(context.platformContext(), makeCGImageCopy().get(), scaleFactor,
+             destination, source);
 }
 
 #if !PLATFORM(WIN)
