@@ -22,25 +22,28 @@
  *
  */
 
-#ifndef StyleFlexibleBoxData_h
-#define StyleFlexibleBoxData_h
+#ifndef StyleDeprecatedFlexibleBoxData_h
+#define StyleDeprecatedFlexibleBoxData_h
 
 #include <wtf/RefCounted.h>
 #include <wtf/PassRefPtr.h>
 
 namespace WebCore {
 
-class StyleFlexibleBoxData : public RefCounted<StyleFlexibleBoxData> {
+class StyleDeprecatedFlexibleBoxData
+    : public RefCounted<StyleDeprecatedFlexibleBoxData> {
  public:
-  static PassRefPtr<StyleFlexibleBoxData> create() {
-    return adoptRef(new StyleFlexibleBoxData);
+  static PassRefPtr<StyleDeprecatedFlexibleBoxData> create() {
+    return adoptRef(new StyleDeprecatedFlexibleBoxData);
   }
-  PassRefPtr<StyleFlexibleBoxData> copy() const {
-    return adoptRef(new StyleFlexibleBoxData(*this));
+  PassRefPtr<StyleDeprecatedFlexibleBoxData> copy() const {
+    return adoptRef(new StyleDeprecatedFlexibleBoxData(*this));
   }
 
-  bool operator==(const StyleFlexibleBoxData& o) const;
-  bool operator!=(const StyleFlexibleBoxData& o) const { return !(*this == o); }
+  bool operator==(const StyleDeprecatedFlexibleBoxData&) const;
+  bool operator!=(const StyleDeprecatedFlexibleBoxData& o) const {
+    return !(*this == o);
+  }
 
   float flex;
   unsigned int flex_group;
@@ -52,10 +55,10 @@ class StyleFlexibleBoxData : public RefCounted<StyleFlexibleBoxData> {
   unsigned lines : 1;   // EBoxLines
 
  private:
-  StyleFlexibleBoxData();
-  StyleFlexibleBoxData(const StyleFlexibleBoxData&);
+  StyleDeprecatedFlexibleBoxData();
+  StyleDeprecatedFlexibleBoxData(const StyleDeprecatedFlexibleBoxData&);
 };
 
 }  // namespace WebCore
 
-#endif  // StyleFlexibleBoxData_h
+#endif  // StyleDeprecatedFlexibleBoxData_h
