@@ -874,26 +874,32 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<ControlPart>(rareNonInheritedData->m_appearance);
   }
   EBoxAlignment boxAlign() const {
-    return static_cast<EBoxAlignment>(rareNonInheritedData->flexibleBox->align);
+    return static_cast<EBoxAlignment>(
+        rareNonInheritedData->m_deprecatedFlexibleBox->align);
   }
   EBoxDirection boxDirection() const {
     return static_cast<EBoxDirection>(inherited_flags._box_direction);
   }
-  float boxFlex() { return rareNonInheritedData->flexibleBox->flex; }
+  float boxFlex() {
+    return rareNonInheritedData->m_deprecatedFlexibleBox->flex;
+  }
   unsigned int boxFlexGroup() const {
-    return rareNonInheritedData->flexibleBox->flex_group;
+    return rareNonInheritedData->m_deprecatedFlexibleBox->flex_group;
   }
   EBoxLines boxLines() {
-    return static_cast<EBoxLines>(rareNonInheritedData->flexibleBox->lines);
+    return static_cast<EBoxLines>(
+        rareNonInheritedData->m_deprecatedFlexibleBox->lines);
   }
   unsigned int boxOrdinalGroup() const {
-    return rareNonInheritedData->flexibleBox->ordinal_group;
+    return rareNonInheritedData->m_deprecatedFlexibleBox->ordinal_group;
   }
   EBoxOrient boxOrient() const {
-    return static_cast<EBoxOrient>(rareNonInheritedData->flexibleBox->orient);
+    return static_cast<EBoxOrient>(
+        rareNonInheritedData->m_deprecatedFlexibleBox->orient);
   }
   EBoxAlignment boxPack() const {
-    return static_cast<EBoxAlignment>(rareNonInheritedData->flexibleBox->pack);
+    return static_cast<EBoxAlignment>(
+        rareNonInheritedData->m_deprecatedFlexibleBox->pack);
   }
 
   const ShadowData* boxShadow() const {
@@ -920,17 +926,19 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   EBoxSizing boxSizing() const { return m_box->boxSizing(); }
   Length marqueeIncrement() const {
-    return rareNonInheritedData->marquee->increment;
+    return rareNonInheritedData->m_marquee->increment;
   }
-  int marqueeSpeed() const { return rareNonInheritedData->marquee->speed; }
-  int marqueeLoopCount() const { return rareNonInheritedData->marquee->loops; }
+  int marqueeSpeed() const { return rareNonInheritedData->m_marquee->speed; }
+  int marqueeLoopCount() const {
+    return rareNonInheritedData->m_marquee->loops;
+  }
   EMarqueeBehavior marqueeBehavior() const {
     return static_cast<EMarqueeBehavior>(
-        rareNonInheritedData->marquee->behavior);
+        rareNonInheritedData->m_marquee->behavior);
   }
   EMarqueeDirection marqueeDirection() const {
     return static_cast<EMarqueeDirection>(
-        rareNonInheritedData->marquee->direction);
+        rareNonInheritedData->m_marquee->direction);
   }
   EUserModify userModify() const {
     return static_cast<EUserModify>(rareInheritedData->userModify);
@@ -1588,26 +1596,28 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setBoxAlign(EBoxAlignment a) {
     ASSERT(a == BSTRETCH || a == BSTART || a == BCENTER || a == BEND ||
            a == BBASELINE);
-    SET_VAR(rareNonInheritedData.access()->flexibleBox, align, a);
+    SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, align, a);
   }
   void setBoxDirection(EBoxDirection d) { inherited_flags._box_direction = d; }
   void setBoxFlex(float f) {
-    SET_VAR(rareNonInheritedData.access()->flexibleBox, flex, f);
+    SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, flex, f);
   }
   void setBoxFlexGroup(unsigned int fg) {
-    SET_VAR(rareNonInheritedData.access()->flexibleBox, flex_group, fg);
+    SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, flex_group,
+            fg);
   }
   void setBoxLines(EBoxLines l) {
-    SET_VAR(rareNonInheritedData.access()->flexibleBox, lines, l);
+    SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, lines, l);
   }
   void setBoxOrdinalGroup(unsigned int og) {
-    SET_VAR(rareNonInheritedData.access()->flexibleBox, ordinal_group, og);
+    SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox,
+            ordinal_group, og);
   }
   void setBoxOrient(EBoxOrient o) {
-    SET_VAR(rareNonInheritedData.access()->flexibleBox, orient, o);
+    SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, orient, o);
   }
   void setBoxPack(EBoxAlignment p) {
-    SET_VAR(rareNonInheritedData.access()->flexibleBox, pack, p);
+    SET_VAR(rareNonInheritedData.access()->m_deprecatedFlexibleBox, pack, p);
   }
   void setBoxShadow(PassOwnPtr<ShadowData>, bool add = false);
   void setBoxReflect(PassRefPtr<StyleReflection> reflect) {
@@ -1616,19 +1626,19 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   void setBoxSizing(EBoxSizing s) { SET_VAR(m_box, m_boxSizing, s); }
   void setMarqueeIncrement(const Length& f) {
-    SET_VAR(rareNonInheritedData.access()->marquee, increment, f);
+    SET_VAR(rareNonInheritedData.access()->m_marquee, increment, f);
   }
   void setMarqueeSpeed(int f) {
-    SET_VAR(rareNonInheritedData.access()->marquee, speed, f);
+    SET_VAR(rareNonInheritedData.access()->m_marquee, speed, f);
   }
   void setMarqueeDirection(EMarqueeDirection d) {
-    SET_VAR(rareNonInheritedData.access()->marquee, direction, d);
+    SET_VAR(rareNonInheritedData.access()->m_marquee, direction, d);
   }
   void setMarqueeBehavior(EMarqueeBehavior b) {
-    SET_VAR(rareNonInheritedData.access()->marquee, behavior, b);
+    SET_VAR(rareNonInheritedData.access()->m_marquee, behavior, b);
   }
   void setMarqueeLoopCount(int i) {
-    SET_VAR(rareNonInheritedData.access()->marquee, loops, i);
+    SET_VAR(rareNonInheritedData.access()->m_marquee, loops, i);
   }
   void setUserModify(EUserModify u) {
     SET_VAR(rareInheritedData, userModify, u);
