@@ -68,6 +68,8 @@ void LayerTreeHostCA::initialize() {
   m_nonCompositedContentLayer->setContentsOpaque(
       m_webPage->drawsBackground() && !m_webPage->drawsTransparentBackground());
   m_nonCompositedContentLayer->setSize(m_webPage->size());
+  m_nonCompositedContentLayer->setContentsScale(
+      m_webPage->userSpaceScaleFactor());
   if (m_webPage->corePage()->settings()->acceleratedDrawingEnabled())
     m_nonCompositedContentLayer->setAcceleratesDrawing(true);
 
@@ -245,6 +247,7 @@ void LayerTreeHostCA::createPageOverlayLayer() {
 
   m_pageOverlayLayer->setDrawsContent(true);
   m_pageOverlayLayer->setSize(m_webPage->size());
+  m_pageOverlayLayer->setContentsScale(m_webPage->userSpaceScaleFactor());
 
   m_rootLayer->addChild(m_pageOverlayLayer.get());
 }
