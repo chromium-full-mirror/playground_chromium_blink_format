@@ -166,6 +166,8 @@ class WebBindings {
                                                int32_t& number,
                                                bool& isString);
 
+  // DumpRenderTree support -------------------------------------------------
+
   // Return true (success) if the given npobj is a range object.
   // If so, return that range as a WebRange object.
   WEBKIT_API static bool getRange(NPObject* range, WebRange*);
@@ -176,7 +178,6 @@ class WebBindings {
 
   WEBKIT_API static NPObject* makeIntArray(const WebVector<int>&);
   WEBKIT_API static NPObject* makeStringArray(const WebVector<WebString>&);
-  WEBKIT_API static NPObject* makeNode(const WebNode&);
 
   // Exceptions -------------------------------------------------------------
 
