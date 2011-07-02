@@ -516,7 +516,7 @@ class Settings {
   }
   bool usePreHTML5ParserQuirks() const { return m_usePreHTML5ParserQuirks; }
 
-  static const unsigned defaultMaximumHTMLParserDOMTreeDepth = 2048;
+  static const unsigned defaultMaximumHTMLParserDOMTreeDepth = 512;
   void setMaximumHTMLParserDOMTreeDepth(
       unsigned maximumHTMLParserDOMTreeDepth) {
     m_maximumHTMLParserDOMTreeDepth = maximumHTMLParserDOMTreeDepth;
