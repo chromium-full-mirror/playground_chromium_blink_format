@@ -169,7 +169,7 @@ void RenderMathMLSquareRoot::paint(PaintInfo& info,
 }
 
 void RenderMathMLSquareRoot::layout() {
-  int maxHeight = 0;
+  LayoutUnit maxHeight = 0;
 
   RenderObject* current = firstChild();
   while (current) {
@@ -187,9 +187,11 @@ void RenderMathMLSquareRoot::layout() {
   if (!maxHeight)
     maxHeight = style()->fontSize();
 
-  if (maxHeight > static_cast<int>(gThresholdBaseHeight * style()->fontSize()))
+  if (maxHeight >
+      static_cast<LayoutUnit>(gThresholdBaseHeight * style()->fontSize()))
     style()->setPaddingBottom(Length(
-        static_cast<int>(gRootBottomPadding * style()->fontSize()), Fixed));
+        static_cast<LayoutUnit>(gRootBottomPadding * style()->fontSize()),
+        Fixed));
 
   RenderBlock::layout();
 }

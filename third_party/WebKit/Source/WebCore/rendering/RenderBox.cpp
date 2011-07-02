@@ -407,7 +407,7 @@ void RenderBox::layout() {
     return;
   }
 
-  LayoutStateMaintainer statePusher(view(), this, IntSize(x(), y()),
+  LayoutStateMaintainer statePusher(view(), this, locationOffset(),
                                     style()->isFlippedBlocksWritingMode());
   while (child) {
     child->layoutIfNeeded();

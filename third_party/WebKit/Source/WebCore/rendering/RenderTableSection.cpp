@@ -411,7 +411,7 @@ int RenderTableSection::calcRowLogicalHeight() {
 void RenderTableSection::layout() {
   ASSERT(needsLayout());
 
-  LayoutStateMaintainer statePusher(view(), this, IntSize(x(), y()),
+  LayoutStateMaintainer statePusher(view(), this, locationOffset(),
                                     style()->isFlippedBlocksWritingMode());
   for (RenderObject* child = children()->firstChild(); child;
        child = child->nextSibling()) {
