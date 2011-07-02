@@ -154,7 +154,9 @@ typedef uint32_t ExceptionInfo;
                   macro(CompareStrictEq, NodeResultJS)                                                                              \
                                                                                                                                     \
       /* Nodes for misc operations. */                                                                                              \
-      macro(Breakpoint, NodeMustGenerate) macro(LogicalNot, NodeResultJS)                                                           \
+      macro(Breakpoint, NodeMustGenerate)                                                                                           \
+          macro(CheckHasInstance, NodeMustGenerate)                                                                                 \
+              macro(InstanceOf, NodeResultJS) macro(LogicalNot, NodeResultJS)                                                       \
                                                                                                                                     \
       /* Block terminals. */                                                                                                        \
       macro(Jump, NodeMustGenerate | NodeIsTerminal | NodeIsJump)                                                                   \
