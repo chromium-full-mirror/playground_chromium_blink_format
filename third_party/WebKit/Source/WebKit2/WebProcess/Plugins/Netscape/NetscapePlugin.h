@@ -176,7 +176,7 @@ class NetscapePlugin : public Plugin {
   void platformSetFocus(bool);
 
   // Plugin
-  virtual bool initialize(PluginController*, const Parameters&);
+  virtual bool initialize(const Parameters&);
   virtual void destroy();
   virtual void paint(WebCore::GraphicsContext*,
                      const WebCore::IntRect& dirtyRect);
@@ -234,8 +234,6 @@ class NetscapePlugin : public Plugin {
 
   bool supportsSnapshotting() const;
 
-  virtual PluginController* controller();
-
 #if PLUGIN_ARCHITECTURE(WIN)
   static BOOL WINAPI hookedTrackPopupMenu(HMENU,
                                           UINT uFlags,
@@ -247,7 +245,6 @@ class NetscapePlugin : public Plugin {
   void scheduleWindowedGeometryUpdate();
 #endif
 
-  PluginController* m_pluginController;
   uint64_t m_nextRequestID;
 
   typedef HashMap<uint64_t, std::pair<String, void*>> PendingURLNotifyMap;

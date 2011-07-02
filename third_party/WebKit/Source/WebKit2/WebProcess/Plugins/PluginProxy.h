@@ -68,7 +68,7 @@ class PluginProxy : public Plugin {
   explicit PluginProxy(const String& pluginPath);
 
   // Plugin
-  virtual bool initialize(PluginController*, const Parameters&);
+  virtual bool initialize(const Parameters&);
   virtual void destroy();
   virtual void paint(WebCore::GraphicsContext*,
                      const WebCore::IntRect& dirtyRect);
@@ -122,8 +122,6 @@ class PluginProxy : public Plugin {
 
   virtual void privateBrowsingStateChanged(bool);
 
-  virtual PluginController* controller();
-
   bool needsBackingStore() const;
   uint64_t windowNPObjectID();
 
@@ -160,8 +158,6 @@ class PluginProxy : public Plugin {
 
   RefPtr<PluginProcessConnection> m_connection;
   uint64_t m_pluginInstanceID;
-
-  PluginController* m_pluginController;
 
   // The plug-in rect in window coordinates.
   WebCore::IntRect m_frameRect;
