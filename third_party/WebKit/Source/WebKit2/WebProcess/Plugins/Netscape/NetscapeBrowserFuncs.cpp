@@ -826,10 +826,12 @@ static bool NPN_Enumerate(NPP npp,
   return false;
 }
 
-static void NPN_PluginThreadAsyncCall(NPP instance,
-                                      void (*func)(void*),
+static void NPN_PluginThreadAsyncCall(NPP npp,
+                                      void (*function)(void*),
                                       void* userData) {
-  notImplemented();
+  RefPtr<NetscapePlugin> plugin = NetscapePlugin::fromNPP(npp);
+
+  plugin->pluginThreadAsyncCall(function, userData);
 }
 
 static bool NPN_Construct(NPP npp,
