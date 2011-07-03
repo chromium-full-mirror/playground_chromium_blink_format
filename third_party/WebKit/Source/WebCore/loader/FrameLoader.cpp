@@ -1341,8 +1341,7 @@ void FrameLoader::loadURL(const KURL& newURL,
       m_quickRedirectComing = false;
       if (m_provisionalDocumentLoader)
         m_provisionalDocumentLoader->setIsClientRedirect(true);
-    } else if (sameURL && newLoadType != FrameLoadTypeReload &&
-               newLoadType != FrameLoadTypeReloadFromOrigin)
+    } else if (sameURL)
       // Example of this case are sites that reload the same URL with a
       // different cookie
       // driving the generated content, or a master frame with links that drive
