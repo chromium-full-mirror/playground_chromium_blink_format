@@ -95,6 +95,13 @@ class QWEBKIT_EXPORT QWebSettings {
     DefaultFontSize,
     DefaultFixedFontSize
   };
+#if QT_VERSION >= QT_VERSION_CHECK(4, 8, 0)
+  enum ThirdPartyCookiePolicy {
+    AlwaysAllowThirdPartyCookies,
+    AlwaysBlockThirdPartyCookies,
+    AllowThirdPartyWithExistingCookies
+  };
+#endif
 
   static QWebSettings* globalSettings();
 
@@ -148,6 +155,11 @@ class QWEBKIT_EXPORT QWebSettings {
   static void clearMemoryCaches();
 
   static void enablePersistentStorage(const QString& path = QString());
+
+#if QT_VERSION >= QT_VERSION_CHECK(4, 8, 0)
+  void setThirdPartyCookiePolicy(ThirdPartyCookiePolicy);
+  QWebSettings::ThirdPartyCookiePolicy thirdPartyCookiePolicy() const;
+#endif
 
   inline QWebSettingsPrivate* handle() const { return d; }
 
