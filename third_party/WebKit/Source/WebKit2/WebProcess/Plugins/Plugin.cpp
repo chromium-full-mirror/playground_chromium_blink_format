@@ -85,4 +85,10 @@ bool Plugin::initialize(PluginController* pluginController,
   return initialize(parameters);
 }
 
+void Plugin::destroyPlugin() {
+  destroy();
+
+  m_pluginController = 0;
+}
+
 }  // namespace WebKit
