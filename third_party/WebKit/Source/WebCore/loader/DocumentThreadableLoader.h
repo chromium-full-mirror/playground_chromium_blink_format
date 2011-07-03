@@ -128,6 +128,10 @@ class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
   bool m_async;
   OwnPtr<ResourceRequest>
       m_actualRequest;  // non-null during Access Control preflight checks
+
+#if ENABLE(INSPECTOR)
+  unsigned long m_preflightRequestIdentifier;
+#endif
 };
 
 }  // namespace WebCore
