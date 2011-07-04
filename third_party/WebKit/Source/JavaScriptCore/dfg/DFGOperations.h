@@ -147,6 +147,12 @@ bool operationCompareLess(ExecState*,
 bool operationCompareLessEq(ExecState*,
                             EncodedJSValue encodedOp1,
                             EncodedJSValue encodedOp2);
+bool operationCompareGreater(ExecState*,
+                             EncodedJSValue encodedOp1,
+                             EncodedJSValue encodedOp2);
+bool operationCompareGreaterEq(ExecState*,
+                               EncodedJSValue encodedOp1,
+                               EncodedJSValue encodedOp2);
 bool operationCompareEq(ExecState*,
                         EncodedJSValue encodedOp1,
                         EncodedJSValue encodedOp2);

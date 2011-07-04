@@ -469,26 +469,6 @@ inline BinaryOpNode::BinaryOpNode(JSGlobalData* globalData,
       m_opcodeID(opcodeID),
       m_rightHasAssignments(rightHasAssignments) {}
 
-inline ReverseBinaryOpNode::ReverseBinaryOpNode(JSGlobalData* globalData,
-                                                ExpressionNode* expr1,
-                                                ExpressionNode* expr2,
-                                                OpcodeID opcodeID,
-                                                bool rightHasAssignments)
-    : BinaryOpNode(globalData, expr1, expr2, opcodeID, rightHasAssignments) {}
-
-inline ReverseBinaryOpNode::ReverseBinaryOpNode(JSGlobalData* globalData,
-                                                ResultType type,
-                                                ExpressionNode* expr1,
-                                                ExpressionNode* expr2,
-                                                OpcodeID opcodeID,
-                                                bool rightHasAssignments)
-    : BinaryOpNode(globalData,
-                   type,
-                   expr1,
-                   expr2,
-                   opcodeID,
-                   rightHasAssignments) {}
-
 inline MultNode::MultNode(JSGlobalData* globalData,
                           ExpressionNode* expr1,
                           ExpressionNode* expr2,
@@ -593,12 +573,12 @@ inline GreaterNode::GreaterNode(JSGlobalData* globalData,
                                 ExpressionNode* expr1,
                                 ExpressionNode* expr2,
                                 bool rightHasAssignments)
-    : ReverseBinaryOpNode(globalData,
-                          ResultType::booleanType(),
-                          expr1,
-                          expr2,
-                          op_less,
-                          rightHasAssignments) {}
+    : BinaryOpNode(globalData,
+                   ResultType::booleanType(),
+                   expr1,
+                   expr2,
+                   op_greater,
+                   rightHasAssignments) {}
 
 inline LessEqNode::LessEqNode(JSGlobalData* globalData,
                               ExpressionNode* expr1,
@@ -615,12 +595,12 @@ inline GreaterEqNode::GreaterEqNode(JSGlobalData* globalData,
                                     ExpressionNode* expr1,
                                     ExpressionNode* expr2,
                                     bool rightHasAssignments)
-    : ReverseBinaryOpNode(globalData,
-                          ResultType::booleanType(),
-                          expr1,
-                          expr2,
-                          op_lesseq,
-                          rightHasAssignments) {}
+    : BinaryOpNode(globalData,
+                   ResultType::booleanType(),
+                   expr1,
+                   expr2,
+                   op_greatereq,
+                   rightHasAssignments) {}
 
 inline ThrowableBinaryOpNode::ThrowableBinaryOpNode(JSGlobalData* globalData,
                                                     ResultType type,

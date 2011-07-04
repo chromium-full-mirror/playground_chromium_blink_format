@@ -150,8 +150,10 @@ typedef uint32_t ExceptionInfo;
       /* Nodes for comparison operations. */                                                                                        \
       macro(CompareLess, NodeResultJS | NodeMustGenerate)                                                                           \
           macro(CompareLessEq, NodeResultJS | NodeMustGenerate)                                                                     \
-              macro(CompareEq, NodeResultJS | NodeMustGenerate)                                                                     \
-                  macro(CompareStrictEq, NodeResultJS)                                                                              \
+              macro(CompareGreater, NodeResultJS | NodeMustGenerate)                                                                \
+                  macro(CompareGreaterEq, NodeResultJS | NodeMustGenerate)                                                          \
+                      macro(CompareEq, NodeResultJS | NodeMustGenerate)                                                             \
+                          macro(CompareStrictEq, NodeResultJS)                                                                      \
                                                                                                                                     \
       /* Nodes for misc operations. */                                                                                              \
       macro(Breakpoint, NodeMustGenerate)                                                                                           \
