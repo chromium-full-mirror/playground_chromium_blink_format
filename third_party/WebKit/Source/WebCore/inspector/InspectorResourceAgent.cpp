@@ -149,6 +149,7 @@ static PassRefPtr<InspectorObject> buildObjectForResourceResponse(
     return 0;
 
   RefPtr<InspectorObject> responseObject = InspectorObject::create();
+  responseObject->setString("url", response.url().string());
   responseObject->setNumber("status",
                             response.resourceLoadInfo()
                                 ? response.resourceLoadInfo()->httpStatusCode
