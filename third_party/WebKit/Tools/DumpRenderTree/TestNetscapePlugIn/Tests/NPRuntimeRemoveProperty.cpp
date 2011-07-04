@@ -25,6 +25,8 @@
 
 #include "PluginTest.h"
 
+#include <string.h>
+
 using namespace std;
 
 class NPRuntimeRemoveProperty : public PluginTest {
