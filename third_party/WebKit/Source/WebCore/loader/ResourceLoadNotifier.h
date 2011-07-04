@@ -76,10 +76,11 @@ class ResourceLoadNotifier {
   void dispatchDidReceiveResponse(DocumentLoader*,
                                   unsigned long identifier,
                                   const ResourceResponse&);
-  void dispatchDidReceiveContentLength(DocumentLoader*,
-                                       unsigned long identifier,
-                                       int dataLength,
-                                       int encodedDataLength);
+  void dispatchDidReceiveData(DocumentLoader*,
+                              unsigned long identifier,
+                              const char* data,
+                              int dataLength,
+                              int encodedDataLength);
   void dispatchDidFinishLoading(DocumentLoader*,
                                 unsigned long identifier,
                                 double finishTime);
@@ -91,6 +92,7 @@ class ResourceLoadNotifier {
   void sendRemainingDelegateMessages(DocumentLoader*,
                                      unsigned long identifier,
                                      const ResourceResponse&,
+                                     const char* data,
                                      int dataLength,
                                      int encodedDataLength,
                                      const ResourceError&);

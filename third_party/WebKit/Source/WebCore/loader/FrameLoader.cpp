@@ -1540,7 +1540,8 @@ bool FrameLoader::willLoadMediaElementURL(KURL& url) {
   requestFromDelegate(request, identifier, error);
   notifier()->sendRemainingDelegateMessages(
       m_documentLoader.get(), identifier,
-      ResourceResponse(url, String(), -1, String(), String()), -1, -1, error);
+      ResourceResponse(url, String(), -1, String(), String()), 0, -1, -1,
+      error);
 
   url = request.url();
 
@@ -1985,7 +1986,7 @@ void FrameLoader::commitProvisionalLoad() {
       // happen in practice.
       // Could be an issue with a giant local file.
       notifier()->sendRemainingDelegateMessages(
-          m_documentLoader.get(), identifier, response,
+          m_documentLoader.get(), identifier, response, 0,
           static_cast<int>(response.expectedContentLength()), 0, error);
     }
 
@@ -2870,7 +2871,7 @@ unsigned long FrameLoader::loadResourceSynchronously(
           ? static_cast<int>(response.resourceLoadInfo()->encodedDataLength)
           : -1;
   notifier()->sendRemainingDelegateMessages(m_documentLoader.get(), identifier,
-                                            response, data.size(),
+                                            response, data.data(), data.size(),
                                             encodedDataLength, error);
   return identifier;
 }
@@ -3224,7 +3225,7 @@ void FrameLoader::loadedResourceFromMemoryCache(
   requestFromDelegate(request, identifier, error);
   InspectorInstrumentation::markResourceAsCached(page, identifier);
   notifier()->sendRemainingDelegateMessages(m_documentLoader.get(), identifier,
-                                            resource->response(),
+                                            resource->response(), 0,
                                             resource->encodedSize(), 0, error);
 }
 
