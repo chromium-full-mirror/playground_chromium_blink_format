@@ -64,8 +64,11 @@ void DrawingBuffer::clear() {
     return;
 
   m_context->makeContextCurrent();
-  m_context->deleteTexture(m_colorBuffer);
-  m_colorBuffer = 0;
+
+  if (m_colorBuffer) {
+    m_context->deleteTexture(m_colorBuffer);
+    m_colorBuffer = 0;
+  }
 
   if (m_multisampleColorBuffer) {
     m_context->deleteRenderbuffer(m_multisampleColorBuffer);
