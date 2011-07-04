@@ -125,7 +125,7 @@ void ResourceLoadNotifier::dispatchWillSendRequest(
     unsigned long identifier,
     ResourceRequest& request,
     const ResourceResponse& redirectResponse) {
-  StringImpl* oldRequestURL = request.url().string().impl();
+  String oldRequestURL = request.url().string();
   m_frame->loader()->documentLoader()->didTellClientAboutLoad(request.url());
 
   m_frame->loader()->client()->dispatchWillSendRequest(
@@ -133,7 +133,7 @@ void ResourceLoadNotifier::dispatchWillSendRequest(
 
   // If the URL changed, then we want to put that new URL in the "did tell
   // client" set too.
-  if (!request.isNull() && oldRequestURL != request.url().string().impl())
+  if (!request.isNull() && oldRequestURL != request.url().string())
     m_frame->loader()->documentLoader()->didTellClientAboutLoad(request.url());
 
   InspectorInstrumentation::willSendRequest(m_frame, identifier, loader,
