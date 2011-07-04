@@ -26,7 +26,6 @@
 #include "config.h"
 
 #if ENABLE(JIT)
-#if USE(JSVALUE64)
 #include "JIT.h"
 
 #include "CodeBlock.h"
@@ -46,6 +45,80 @@
 using namespace std;
 
 namespace JSC {
+
+void JIT::emit_op_jless(Instruction* currentInstruction) {
+  unsigned op1 = currentInstruction[1].u.operand;
+  unsigned op2 = currentInstruction[2].u.operand;
+  unsigned target = currentInstruction[3].u.operand;
+
+  emit_compareAndJump(op_jless, op1, op2, target, LessThan);
+}
+
+void JIT::emit_op_jlesseq(Instruction* currentInstruction) {
+  unsigned op1 = currentInstruction[1].u.operand;
+  unsigned op2 = currentInstruction[2].u.operand;
+  unsigned target = currentInstruction[3].u.operand;
+
+  emit_compareAndJump(op_jlesseq, op1, op2, target, LessThanOrEqual);
+}
+
+void JIT::emit_op_jnless(Instruction* currentInstruction) {
+  unsigned op1 = currentInstruction[1].u.operand;
+  unsigned op2 = currentInstruction[2].u.operand;
+  unsigned target = currentInstruction[3].u.operand;
+
+  emit_compareAndJump(op_jnless, op1, op2, target, GreaterThanOrEqual);
+}
+
+void JIT::emit_op_jnlesseq(Instruction* currentInstruction) {
+  unsigned op1 = currentInstruction[1].u.operand;
+  unsigned op2 = currentInstruction[2].u.operand;
+  unsigned target = currentInstruction[3].u.operand;
+
+  emit_compareAndJump(op_jnlesseq, op1, op2, target, GreaterThan);
+}
+
+void JIT::emitSlow_op_jless(Instruction* currentInstruction,
+                            Vector<SlowCaseEntry>::iterator& iter) {
+  unsigned op1 = currentInstruction[1].u.operand;
+  unsigned op2 = currentInstruction[2].u.operand;
+  unsigned target = currentInstruction[3].u.operand;
+
+  emit_compareAndJumpSlow(op1, op2, target, DoubleLessThan, cti_op_jless, false,
+                          iter);
+}
+
+void JIT::emitSlow_op_jlesseq(Instruction* currentInstruction,
+                              Vector<SlowCaseEntry>::iterator& iter) {
+  unsigned op1 = currentInstruction[1].u.operand;
+  unsigned op2 = currentInstruction[2].u.operand;
+  unsigned target = currentInstruction[3].u.operand;
+
+  emit_compareAndJumpSlow(op1, op2, target, DoubleLessThanOrEqual,
+                          cti_op_jlesseq, false, iter);
+}
+
+void JIT::emitSlow_op_jnless(Instruction* currentInstruction,
+                             Vector<SlowCaseEntry>::iterator& iter) {
+  unsigned op1 = currentInstruction[1].u.operand;
+  unsigned op2 = currentInstruction[2].u.operand;
+  unsigned target = currentInstruction[3].u.operand;
+
+  emit_compareAndJumpSlow(op1, op2, target, DoubleGreaterThanOrEqualOrUnordered,
+                          cti_op_jless, true, iter);
+}
+
+void JIT::emitSlow_op_jnlesseq(Instruction* currentInstruction,
+                               Vector<SlowCaseEntry>::iterator& iter) {
+  unsigned op1 = currentInstruction[1].u.operand;
+  unsigned op2 = currentInstruction[2].u.operand;
+  unsigned target = currentInstruction[3].u.operand;
+
+  emit_compareAndJumpSlow(op1, op2, target, DoubleGreaterThanOrUnordered,
+                          cti_op_jlesseq, true, iter);
+}
+
+#if USE(JSVALUE64)
 
 void JIT::emit_op_lshift(Instruction* currentInstruction) {
   unsigned result = currentInstruction[1].u.operand;
@@ -243,11 +316,11 @@ void JIT::emitSlow_op_urshift(Instruction* currentInstruction,
   stubCall.call(dst);
 }
 
-void JIT::emit_op_jnless(Instruction* currentInstruction) {
-  unsigned op1 = currentInstruction[1].u.operand;
-  unsigned op2 = currentInstruction[2].u.operand;
-  unsigned target = currentInstruction[3].u.operand;
-
+void JIT::emit_compareAndJump(OpcodeID,
+                              unsigned op1,
+                              unsigned op2,
+                              unsigned target,
+                              RelationalCondition condition) {
   // We generate inline code for the following cases in the fast path:
   // - int immediate to constant int immediate
   // - constant int immediate to int immediate
@@ -260,7 +333,7 @@ void JIT::emit_op_jnless(Instruction* currentInstruction) {
     emitLoadCharacterString(regT0, regT0, failures);
     addSlowCase(failures);
     addJump(
-        branch32(LessThanOrEqual, regT0,
+        branch32(commute(condition), regT0,
                  Imm32(asString(getConstantOperand(op1))->tryGetValue()[0])),
         target);
     return;
@@ -272,7 +345,7 @@ void JIT::emit_op_jnless(Instruction* currentInstruction) {
     emitLoadCharacterString(regT0, regT0, failures);
     addSlowCase(failures);
     addJump(
-        branch32(GreaterThanOrEqual, regT0,
+        branch32(condition, regT0,
                  Imm32(asString(getConstantOperand(op2))->tryGetValue()[0])),
         target);
     return;
@@ -281,27 +354,28 @@ void JIT::emit_op_jnless(Instruction* currentInstruction) {
     emitGetVirtualRegister(op1, regT0);
     emitJumpSlowCaseIfNotImmediateInteger(regT0);
     int32_t op2imm = getConstantOperandImmediateInt(op2);
-    addJump(branch32(GreaterThanOrEqual, regT0, Imm32(op2imm)), target);
+    addJump(branch32(condition, regT0, Imm32(op2imm)), target);
   } else if (isOperandConstantImmediateInt(op1)) {
     emitGetVirtualRegister(op2, regT1);
     emitJumpSlowCaseIfNotImmediateInteger(regT1);
     int32_t op1imm = getConstantOperandImmediateInt(op1);
-    addJump(branch32(LessThanOrEqual, regT1, Imm32(op1imm)), target);
+    addJump(branch32(commute(condition), regT1, Imm32(op1imm)), target);
   } else {
     emitGetVirtualRegisters(op1, regT0, op2, regT1);
     emitJumpSlowCaseIfNotImmediateInteger(regT0);
     emitJumpSlowCaseIfNotImmediateInteger(regT1);
 
-    addJump(branch32(GreaterThanOrEqual, regT0, regT1), target);
+    addJump(branch32(condition, regT0, regT1), target);
   }
 }
 
-void JIT::emitSlow_op_jnless(Instruction* currentInstruction,
-                             Vector<SlowCaseEntry>::iterator& iter) {
-  unsigned op1 = currentInstruction[1].u.operand;
-  unsigned op2 = currentInstruction[2].u.operand;
-  unsigned target = currentInstruction[3].u.operand;
-
+void JIT::emit_compareAndJumpSlow(unsigned op1,
+                                  unsigned op2,
+                                  unsigned target,
+                                  DoubleCondition condition,
+                                  int(JIT_STUB* stub)(STUB_ARGS_DECLARATION),
+                                  bool invert,
+                                  Vector<SlowCaseEntry>::iterator& iter) {
   // We generate inline code for the following cases in the slow path:
   // - floating-point number to constant int immediate
   // - constant int immediate to floating-point number
@@ -312,340 +386,7 @@ void JIT::emitSlow_op_jnless(Instruction* currentInstruction,
     linkSlowCase(iter);
     linkSlowCase(iter);
     linkSlowCase(iter);
-    JITStubCall stubCall(this, cti_op_jless);
-    stubCall.addArgument(op1, regT0);
-    stubCall.addArgument(op2, regT1);
-    stubCall.call();
-    emitJumpSlowToHot(branchTest32(Zero, regT0), target);
-    return;
-  }
-
-  if (isOperandConstantImmediateInt(op2)) {
-    linkSlowCase(iter);
-
-    if (supportsFloatingPoint()) {
-      Jump fail1 = emitJumpIfNotImmediateNumber(regT0);
-      addPtr(tagTypeNumberRegister, regT0);
-      movePtrToDouble(regT0, fpRegT0);
-
-      int32_t op2imm = getConstantOperand(op2).asInt32();
-      ;
-
-      move(Imm32(op2imm), regT1);
-      convertInt32ToDouble(regT1, fpRegT1);
-
-      emitJumpSlowToHot(
-          branchDouble(DoubleLessThanOrEqualOrUnordered, fpRegT1, fpRegT0),
-          target);
-
-      emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_jnless));
-
-      fail1.link(this);
-    }
-
-    JITStubCall stubCall(this, cti_op_jless);
-    stubCall.addArgument(regT0);
-    stubCall.addArgument(op2, regT2);
-    stubCall.call();
-    emitJumpSlowToHot(branchTest32(Zero, regT0), target);
-
-  } else if (isOperandConstantImmediateInt(op1)) {
-    linkSlowCase(iter);
-
-    if (supportsFloatingPoint()) {
-      Jump fail1 = emitJumpIfNotImmediateNumber(regT1);
-      addPtr(tagTypeNumberRegister, regT1);
-      movePtrToDouble(regT1, fpRegT1);
-
-      int32_t op1imm = getConstantOperand(op1).asInt32();
-      ;
-
-      move(Imm32(op1imm), regT0);
-      convertInt32ToDouble(regT0, fpRegT0);
-
-      emitJumpSlowToHot(
-          branchDouble(DoubleLessThanOrEqualOrUnordered, fpRegT1, fpRegT0),
-          target);
-
-      emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_jnless));
-
-      fail1.link(this);
-    }
-
-    JITStubCall stubCall(this, cti_op_jless);
-    stubCall.addArgument(op1, regT2);
-    stubCall.addArgument(regT1);
-    stubCall.call();
-    emitJumpSlowToHot(branchTest32(Zero, regT0), target);
-
-  } else {
-    linkSlowCase(iter);
-
-    if (supportsFloatingPoint()) {
-      Jump fail1 = emitJumpIfNotImmediateNumber(regT0);
-      Jump fail2 = emitJumpIfNotImmediateNumber(regT1);
-      Jump fail3 = emitJumpIfImmediateInteger(regT1);
-      addPtr(tagTypeNumberRegister, regT0);
-      addPtr(tagTypeNumberRegister, regT1);
-      movePtrToDouble(regT0, fpRegT0);
-      movePtrToDouble(regT1, fpRegT1);
-
-      emitJumpSlowToHot(
-          branchDouble(DoubleLessThanOrEqualOrUnordered, fpRegT1, fpRegT0),
-          target);
-
-      emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_jnless));
-
-      fail1.link(this);
-      fail2.link(this);
-      fail3.link(this);
-    }
-
-    linkSlowCase(iter);
-    JITStubCall stubCall(this, cti_op_jless);
-    stubCall.addArgument(regT0);
-    stubCall.addArgument(regT1);
-    stubCall.call();
-    emitJumpSlowToHot(branchTest32(Zero, regT0), target);
-  }
-}
-
-void JIT::emit_op_jless(Instruction* currentInstruction) {
-  unsigned op1 = currentInstruction[1].u.operand;
-  unsigned op2 = currentInstruction[2].u.operand;
-  unsigned target = currentInstruction[3].u.operand;
-
-  // We generate inline code for the following cases in the fast path:
-  // - int immediate to constant int immediate
-  // - constant int immediate to int immediate
-  // - int immediate to int immediate
-
-  if (isOperandConstantImmediateChar(op1)) {
-    emitGetVirtualRegister(op2, regT0);
-    addSlowCase(emitJumpIfNotJSCell(regT0));
-    JumpList failures;
-    emitLoadCharacterString(regT0, regT0, failures);
-    addSlowCase(failures);
-    addJump(
-        branch32(GreaterThan, regT0,
-                 Imm32(asString(getConstantOperand(op1))->tryGetValue()[0])),
-        target);
-    return;
-  }
-  if (isOperandConstantImmediateChar(op2)) {
-    emitGetVirtualRegister(op1, regT0);
-    addSlowCase(emitJumpIfNotJSCell(regT0));
-    JumpList failures;
-    emitLoadCharacterString(regT0, regT0, failures);
-    addSlowCase(failures);
-    addJump(
-        branch32(LessThan, regT0,
-                 Imm32(asString(getConstantOperand(op2))->tryGetValue()[0])),
-        target);
-    return;
-  }
-  if (isOperandConstantImmediateInt(op2)) {
-    emitGetVirtualRegister(op1, regT0);
-    emitJumpSlowCaseIfNotImmediateInteger(regT0);
-    int32_t op2imm = getConstantOperandImmediateInt(op2);
-    addJump(branch32(LessThan, regT0, Imm32(op2imm)), target);
-  } else if (isOperandConstantImmediateInt(op1)) {
-    emitGetVirtualRegister(op2, regT1);
-    emitJumpSlowCaseIfNotImmediateInteger(regT1);
-    int32_t op1imm = getConstantOperandImmediateInt(op1);
-    addJump(branch32(GreaterThan, regT1, Imm32(op1imm)), target);
-  } else {
-    emitGetVirtualRegisters(op1, regT0, op2, regT1);
-    emitJumpSlowCaseIfNotImmediateInteger(regT0);
-    emitJumpSlowCaseIfNotImmediateInteger(regT1);
-
-    addJump(branch32(LessThan, regT0, regT1), target);
-  }
-}
-
-void JIT::emitSlow_op_jless(Instruction* currentInstruction,
-                            Vector<SlowCaseEntry>::iterator& iter) {
-  unsigned op1 = currentInstruction[1].u.operand;
-  unsigned op2 = currentInstruction[2].u.operand;
-  unsigned target = currentInstruction[3].u.operand;
-
-  // We generate inline code for the following cases in the slow path:
-  // - floating-point number to constant int immediate
-  // - constant int immediate to floating-point number
-  // - floating-point number to floating-point number.
-  if (isOperandConstantImmediateChar(op1) ||
-      isOperandConstantImmediateChar(op2)) {
-    linkSlowCase(iter);
-    linkSlowCase(iter);
-    linkSlowCase(iter);
-    linkSlowCase(iter);
-    JITStubCall stubCall(this, cti_op_jless);
-    stubCall.addArgument(op1, regT0);
-    stubCall.addArgument(op2, regT1);
-    stubCall.call();
-    emitJumpSlowToHot(branchTest32(NonZero, regT0), target);
-    return;
-  }
-
-  if (isOperandConstantImmediateInt(op2)) {
-    linkSlowCase(iter);
-
-    if (supportsFloatingPoint()) {
-      Jump fail1 = emitJumpIfNotImmediateNumber(regT0);
-      addPtr(tagTypeNumberRegister, regT0);
-      movePtrToDouble(regT0, fpRegT0);
-
-      int32_t op2imm = getConstantOperand(op2).asInt32();
-
-      move(Imm32(op2imm), regT1);
-      convertInt32ToDouble(regT1, fpRegT1);
-
-      emitJumpSlowToHot(branchDouble(DoubleLessThan, fpRegT0, fpRegT1), target);
-
-      emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_jnless));
-
-      fail1.link(this);
-    }
-
-    JITStubCall stubCall(this, cti_op_jless);
-    stubCall.addArgument(regT0);
-    stubCall.addArgument(op2, regT2);
-    stubCall.call();
-    emitJumpSlowToHot(branchTest32(NonZero, regT0), target);
-
-  } else if (isOperandConstantImmediateInt(op1)) {
-    linkSlowCase(iter);
-
-    if (supportsFloatingPoint()) {
-      Jump fail1 = emitJumpIfNotImmediateNumber(regT1);
-      addPtr(tagTypeNumberRegister, regT1);
-      movePtrToDouble(regT1, fpRegT1);
-
-      int32_t op1imm = getConstantOperand(op1).asInt32();
-
-      move(Imm32(op1imm), regT0);
-      convertInt32ToDouble(regT0, fpRegT0);
-
-      emitJumpSlowToHot(branchDouble(DoubleLessThan, fpRegT0, fpRegT1), target);
-
-      emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_jnless));
-
-      fail1.link(this);
-    }
-
-    JITStubCall stubCall(this, cti_op_jless);
-    stubCall.addArgument(op1, regT2);
-    stubCall.addArgument(regT1);
-    stubCall.call();
-    emitJumpSlowToHot(branchTest32(NonZero, regT0), target);
-
-  } else {
-    linkSlowCase(iter);
-
-    if (supportsFloatingPoint()) {
-      Jump fail1 = emitJumpIfNotImmediateNumber(regT0);
-      Jump fail2 = emitJumpIfNotImmediateNumber(regT1);
-      Jump fail3 = emitJumpIfImmediateInteger(regT1);
-      addPtr(tagTypeNumberRegister, regT0);
-      addPtr(tagTypeNumberRegister, regT1);
-      movePtrToDouble(regT0, fpRegT0);
-      movePtrToDouble(regT1, fpRegT1);
-
-      emitJumpSlowToHot(branchDouble(DoubleLessThan, fpRegT0, fpRegT1), target);
-
-      emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_jnless));
-
-      fail1.link(this);
-      fail2.link(this);
-      fail3.link(this);
-    }
-
-    linkSlowCase(iter);
-    JITStubCall stubCall(this, cti_op_jless);
-    stubCall.addArgument(regT0);
-    stubCall.addArgument(regT1);
-    stubCall.call();
-    emitJumpSlowToHot(branchTest32(NonZero, regT0), target);
-  }
-}
-
-void JIT::emit_op_jlesseq(Instruction* currentInstruction, bool invert) {
-  unsigned op1 = currentInstruction[1].u.operand;
-  unsigned op2 = currentInstruction[2].u.operand;
-  unsigned target = currentInstruction[3].u.operand;
-
-  // We generate inline code for the following cases in the fast path:
-  // - int immediate to constant int immediate
-  // - constant int immediate to int immediate
-  // - int immediate to int immediate
-
-  if (isOperandConstantImmediateChar(op1)) {
-    emitGetVirtualRegister(op2, regT0);
-    addSlowCase(emitJumpIfNotJSCell(regT0));
-    JumpList failures;
-    emitLoadCharacterString(regT0, regT0, failures);
-    addSlowCase(failures);
-    addJump(
-        branch32(invert ? LessThan : GreaterThanOrEqual, regT0,
-                 Imm32(asString(getConstantOperand(op1))->tryGetValue()[0])),
-        target);
-    return;
-  }
-  if (isOperandConstantImmediateChar(op2)) {
-    emitGetVirtualRegister(op1, regT0);
-    addSlowCase(emitJumpIfNotJSCell(regT0));
-    JumpList failures;
-    emitLoadCharacterString(regT0, regT0, failures);
-    addSlowCase(failures);
-    addJump(
-        branch32(invert ? GreaterThan : LessThanOrEqual, regT0,
-                 Imm32(asString(getConstantOperand(op2))->tryGetValue()[0])),
-        target);
-    return;
-  }
-  if (isOperandConstantImmediateInt(op2)) {
-    emitGetVirtualRegister(op1, regT0);
-    emitJumpSlowCaseIfNotImmediateInteger(regT0);
-    int32_t op2imm = getConstantOperandImmediateInt(op2);
-    addJump(
-        branch32(invert ? GreaterThan : LessThanOrEqual, regT0, Imm32(op2imm)),
-        target);
-  } else if (isOperandConstantImmediateInt(op1)) {
-    emitGetVirtualRegister(op2, regT1);
-    emitJumpSlowCaseIfNotImmediateInteger(regT1);
-    int32_t op1imm = getConstantOperandImmediateInt(op1);
-    addJump(
-        branch32(invert ? LessThan : GreaterThanOrEqual, regT1, Imm32(op1imm)),
-        target);
-  } else {
-    emitGetVirtualRegisters(op1, regT0, op2, regT1);
-    emitJumpSlowCaseIfNotImmediateInteger(regT0);
-    emitJumpSlowCaseIfNotImmediateInteger(regT1);
-
-    addJump(branch32(invert ? GreaterThan : LessThanOrEqual, regT0, regT1),
-            target);
-  }
-}
-
-void JIT::emitSlow_op_jlesseq(Instruction* currentInstruction,
-                              Vector<SlowCaseEntry>::iterator& iter,
-                              bool invert) {
-  unsigned op1 = currentInstruction[1].u.operand;
-  unsigned op2 = currentInstruction[2].u.operand;
-  unsigned target = currentInstruction[3].u.operand;
-
-  // We generate inline code for the following cases in the slow path:
-  // - floating-point number to constant int immediate
-  // - constant int immediate to floating-point number
-  // - floating-point number to floating-point number.
-
-  if (isOperandConstantImmediateChar(op1) ||
-      isOperandConstantImmediateChar(op2)) {
-    linkSlowCase(iter);
-    linkSlowCase(iter);
-    linkSlowCase(iter);
-    linkSlowCase(iter);
-    JITStubCall stubCall(this, cti_op_jlesseq);
+    JITStubCall stubCall(this, stub);
     stubCall.addArgument(op1, regT0);
     stubCall.addArgument(op2, regT1);
     stubCall.call();
@@ -662,22 +403,18 @@ void JIT::emitSlow_op_jlesseq(Instruction* currentInstruction,
       movePtrToDouble(regT0, fpRegT0);
 
       int32_t op2imm = getConstantOperand(op2).asInt32();
-      ;
 
       move(Imm32(op2imm), regT1);
       convertInt32ToDouble(regT1, fpRegT1);
 
-      emitJumpSlowToHot(branchDouble(invert ? DoubleLessThanOrUnordered
-                                            : DoubleGreaterThanOrEqual,
-                                     fpRegT1, fpRegT0),
-                        target);
+      emitJumpSlowToHot(branchDouble(condition, fpRegT0, fpRegT1), target);
 
-      emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_jnlesseq));
+      emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_jnless));
 
       fail1.link(this);
     }
 
-    JITStubCall stubCall(this, cti_op_jlesseq);
+    JITStubCall stubCall(this, stub);
     stubCall.addArgument(regT0);
     stubCall.addArgument(op2, regT2);
     stubCall.call();
@@ -692,22 +429,18 @@ void JIT::emitSlow_op_jlesseq(Instruction* currentInstruction,
       movePtrToDouble(regT1, fpRegT1);
 
       int32_t op1imm = getConstantOperand(op1).asInt32();
-      ;
 
       move(Imm32(op1imm), regT0);
       convertInt32ToDouble(regT0, fpRegT0);
 
-      emitJumpSlowToHot(branchDouble(invert ? DoubleLessThanOrUnordered
-                                            : DoubleGreaterThanOrEqual,
-                                     fpRegT1, fpRegT0),
-                        target);
+      emitJumpSlowToHot(branchDouble(condition, fpRegT0, fpRegT1), target);
 
-      emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_jnlesseq));
+      emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_jnless));
 
       fail1.link(this);
     }
 
-    JITStubCall stubCall(this, cti_op_jlesseq);
+    JITStubCall stubCall(this, stub);
     stubCall.addArgument(op1, regT2);
     stubCall.addArgument(regT1);
     stubCall.call();
@@ -725,12 +458,9 @@ void JIT::emitSlow_op_jlesseq(Instruction* currentInstruction,
       movePtrToDouble(regT0, fpRegT0);
       movePtrToDouble(regT1, fpRegT1);
 
-      emitJumpSlowToHot(branchDouble(invert ? DoubleLessThanOrUnordered
-                                            : DoubleGreaterThanOrEqual,
-                                     fpRegT1, fpRegT0),
-                        target);
+      emitJumpSlowToHot(branchDouble(condition, fpRegT0, fpRegT1), target);
 
-      emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_jnlesseq));
+      emitJumpSlowToHot(jump(), OPCODE_LENGTH(op_jnless));
 
       fail1.link(this);
       fail2.link(this);
@@ -738,21 +468,12 @@ void JIT::emitSlow_op_jlesseq(Instruction* currentInstruction,
     }
 
     linkSlowCase(iter);
-    JITStubCall stubCall(this, cti_op_jlesseq);
+    JITStubCall stubCall(this, stub);
     stubCall.addArgument(regT0);
     stubCall.addArgument(regT1);
     stubCall.call();
     emitJumpSlowToHot(branchTest32(invert ? Zero : NonZero, regT0), target);
   }
-}
-
-void JIT::emit_op_jnlesseq(Instruction* currentInstruction) {
-  emit_op_jlesseq(currentInstruction, true);
-}
-
-void JIT::emitSlow_op_jnlesseq(Instruction* currentInstruction,
-                               Vector<SlowCaseEntry>::iterator& iter) {
-  emitSlow_op_jlesseq(currentInstruction, iter, true);
 }
 
 void JIT::emit_op_bitand(Instruction* currentInstruction) {
@@ -1308,7 +1029,8 @@ void JIT::emitSlow_op_sub(Instruction* currentInstruction,
 /* ------------------------------ END: OP_ADD, OP_SUB, OP_MUL
  * ------------------------------ */
 
+#endif  // USE(JSVALUE64)
+
 }  // namespace JSC
 
-#endif  // USE(JSVALUE64)
 #endif  // ENABLE(JIT)
