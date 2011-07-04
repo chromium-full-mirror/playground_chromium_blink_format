@@ -86,8 +86,9 @@ void ResourceLoadNotifier::didReceiveData(ResourceLoader* loader,
   if (Page* page = m_frame->page())
     page->progress()->incrementProgress(loader->identifier(), data, dataLength);
 
-  dispatchDidReceiveData(loader->documentLoader(), loader->identifier(), data,
-                         dataLength, encodedDataLength);
+  dispatchDidReceiveContentLength(loader->documentLoader(),
+                                  loader->identifier(), dataLength,
+                                  encodedDataLength);
 }
 
 void ResourceLoadNotifier::didFinishLoad(ResourceLoader* loader,
@@ -156,16 +157,16 @@ void ResourceLoadNotifier::dispatchDidReceiveResponse(
                                                        loader, r);
 }
 
-void ResourceLoadNotifier::dispatchDidReceiveData(DocumentLoader* loader,
-                                                  unsigned long identifier,
-                                                  const char* data,
-                                                  int dataLength,
-                                                  int encodedDataLength) {
+void ResourceLoadNotifier::dispatchDidReceiveContentLength(
+    DocumentLoader* loader,
+    unsigned long identifier,
+    int dataLength,
+    int encodedDataLength) {
   m_frame->loader()->client()->dispatchDidReceiveContentLength(
       loader, identifier, dataLength);
 
-  InspectorInstrumentation::didReceiveData(m_frame, identifier, data,
-                                           dataLength, encodedDataLength);
+  InspectorInstrumentation::didReceiveContentLength(
+      m_frame, identifier, dataLength, encodedDataLength);
 }
 
 void ResourceLoadNotifier::dispatchDidFinishLoading(DocumentLoader* loader,
@@ -193,7 +194,6 @@ void ResourceLoadNotifier::sendRemainingDelegateMessages(
     DocumentLoader* loader,
     unsigned long identifier,
     const ResourceResponse& response,
-    const char* data,
     int dataLength,
     int encodedDataLength,
     const ResourceError& error) {
@@ -201,8 +201,8 @@ void ResourceLoadNotifier::sendRemainingDelegateMessages(
     dispatchDidReceiveResponse(loader, identifier, response);
 
   if (dataLength > 0)
-    dispatchDidReceiveData(loader, identifier, data, dataLength,
-                           encodedDataLength);
+    dispatchDidReceiveContentLength(loader, identifier, dataLength,
+                                    encodedDataLength);
 
   if (error.isNull())
     dispatchDidFinishLoading(loader, identifier, 0);
