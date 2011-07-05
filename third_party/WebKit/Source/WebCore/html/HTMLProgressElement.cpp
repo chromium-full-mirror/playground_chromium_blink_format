@@ -122,15 +122,13 @@ void HTMLProgressElement::setMax(double max, ExceptionCode& ec) {
 }
 
 double HTMLProgressElement::position() const {
-  if (!hasAttribute(valueAttr))
+  if (!isDeterminate())
     return HTMLProgressElement::IndeterminatePosition;
   return value() / max();
 }
 
-bool HTMLProgressElement::isDeterminate() {
-  double currentPosition = position();
-  return (HTMLProgressElement::IndeterminatePosition != currentPosition &&
-          HTMLProgressElement::InvalidPosition != currentPosition);
+bool HTMLProgressElement::isDeterminate() const {
+  return fastHasAttribute(valueAttr);
 }
 
 void HTMLProgressElement::didElementStateChange() {
