@@ -54,6 +54,7 @@ typedef class WebCore::SurfaceOpenVG PlatformGraphicsContext;
 #include <QPainter>
 namespace WebCore {
 class ContextShadow;
+class ShadowBlur;
 }
 typedef QPainter PlatformGraphicsContext;
 #elif PLATFORM(WX)
@@ -620,8 +621,12 @@ class GraphicsContext {
   void takeOwnershipOfPlatformContext();
 #endif
 
-#if PLATFORM(QT) || USE(CAIRO)
+#if USE(CAIRO)
   ContextShadow* contextShadow();
+#endif
+
+#if PLATFORM(QT)
+  ShadowBlur* shadowBlur();
 #endif
 
 #if USE(CAIRO)

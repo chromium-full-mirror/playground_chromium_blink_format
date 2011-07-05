@@ -45,15 +45,28 @@ class ShadowBlur {
   WTF_MAKE_NONCOPYABLE(ShadowBlur);
 
  public:
+  enum ShadowType { NoShadow, SolidShadow, BlurShadow };
+
   ShadowBlur(const FloatSize& radius,
              const FloatSize& offset,
              const Color&,
              ColorSpace);
+  ShadowBlur();
+
+  void setShadowValues(const FloatSize&,
+                       const FloatSize&,
+                       const Color&,
+                       ColorSpace,
+                       bool ignoreTransforms = false);
 
   void setShadowsIgnoreTransforms(bool ignoreTransforms) {
     m_shadowsIgnoreTransforms = ignoreTransforms;
   }
   bool shadowsIgnoreTransforms() const { return m_shadowsIgnoreTransforms; }
+
+  GraphicsContext* beginShadowLayer(GraphicsContext*,
+                                    const FloatRect& layerArea);
+  void endShadowLayer(GraphicsContext*);
 
   void drawRectShadow(GraphicsContext*,
                       const FloatRect&,
@@ -65,7 +78,13 @@ class ShadowBlur {
 
   void blurLayerImage(unsigned char*, const IntSize&, int stride);
 
+  void clear();
+
+  ShadowType type() const { return m_type; }
+
  private:
+  void updateShadowBlurValues();
+
   void drawShadowBuffer(GraphicsContext*);
 
   void adjustBlurRadius(GraphicsContext*);
@@ -111,8 +130,6 @@ class ShadowBlur {
   void blurAndColorShadowBuffer(const IntSize& templateSize);
 
   IntSize blurredEdgeSize() const;
-
-  enum ShadowType { NoShadow, SolidShadow, BlurShadow };
 
   ShadowType m_type;
 
