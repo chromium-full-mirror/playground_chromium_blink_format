@@ -68,7 +68,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   // double pointer.
   // Returns false if there is no "allowed value step."
   bool getAllowedValueStep(double*) const;
-  bool getAllowedValueStepWithDecimalPlaces(double*, unsigned*) const;
+
   // For ValidityState.
   bool stepMismatch(const String&) const;
   String minimumString() const;
@@ -258,6 +258,7 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 
  private:
   enum AutoCompleteSetting { Uninitialized, On, Off };
+  enum AnyStepHandling { RejectAny, AnyIsDefaultStep };
 
   virtual void willMoveToNewOwnerDocument();
   virtual void didMoveToNewOwnerDocument();
@@ -339,9 +340,13 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 
   void updateType();
 
+  bool getAllowedValueStepWithDecimalPlaces(AnyStepHandling,
+                                            double*,
+                                            unsigned*) const;
+
   // Helper for stepUp()/stepDown().  Adds step value * count to the current
   // value.
-  void applyStep(double count, ExceptionCode&);
+  void applyStep(double count, AnyStepHandling, ExceptionCode&);
 
 #if ENABLE(DATALIST)
   HTMLDataListElement* dataList() const;
