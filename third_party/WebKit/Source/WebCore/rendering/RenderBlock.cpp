@@ -4116,6 +4116,17 @@ HashSet<RenderBox*>* RenderBlock::percentHeightDescendants() const {
                                       : 0;
 }
 
+#if !ASSERT_DISABLED
+bool RenderBlock::hasPercentHeightDescendant(RenderBox* descendant) {
+  ASSERT(descendant);
+  if (!gPercentHeightContainerMap)
+    return false;
+  HashSet<RenderBlock*>* containerSet =
+      gPercentHeightContainerMap->take(descendant);
+  return containerSet && containerSet->size();
+}
+#endif
+
 // FIXME: The logicalLeftOffsetForLine/logicalRightOffsetForLine functions are
 // very slow if there are many floats
 // present. We need to add a structure to floating objects to represent "lines"
