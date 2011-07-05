@@ -46,8 +46,6 @@ class StylePendingImage : public StyleImage {
 
   virtual WrappedImagePtr data() const { return m_value; }
 
-  virtual bool isPendingImage() const { return true; }
-
   virtual PassRefPtr<CSSValue> cssValue() const { return m_value; }
   CSSImageValue* cssImageValue() const { return m_value; }
 
@@ -66,7 +64,9 @@ class StylePendingImage : public StyleImage {
   }
 
  private:
-  StylePendingImage(CSSImageValue* value) : m_value(value) {}
+  StylePendingImage(CSSImageValue* value) : m_value(value) {
+    m_isPendingImage = true;
+  }
 
   CSSImageValue* m_value;  // Not retained; it owns us.
 };

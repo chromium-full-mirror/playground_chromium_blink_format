@@ -40,8 +40,6 @@ class StyleGeneratedImage : public StyleImage {
 
   virtual WrappedImagePtr data() const { return m_generator; }
 
-  virtual bool isGeneratedImage() const { return true; }
-
   virtual PassRefPtr<CSSValue> cssValue() const;
 
   virtual IntSize imageSize(const RenderObject*, float multiplier) const;
@@ -55,7 +53,9 @@ class StyleGeneratedImage : public StyleImage {
 
  private:
   StyleGeneratedImage(CSSImageGeneratorValue* val, bool fixedSize)
-      : m_generator(val), m_fixedSize(fixedSize) {}
+      : m_generator(val), m_fixedSize(fixedSize) {
+    m_isGeneratedImage = true;
+  }
 
   CSSImageGeneratorValue*
       m_generator;  // The generator holds a reference to us.

@@ -38,8 +38,6 @@ class StyleCachedImage : public StyleImage {
   }
   virtual WrappedImagePtr data() const { return m_image.get(); }
 
-  virtual bool isCachedImage() const { return true; }
-
   virtual PassRefPtr<CSSValue> cssValue() const;
 
   CachedImage* cachedImage() const { return m_image.get(); }
@@ -57,7 +55,9 @@ class StyleCachedImage : public StyleImage {
   virtual PassRefPtr<Image> image(RenderObject*, const IntSize&) const;
 
  private:
-  StyleCachedImage(CachedImage* image) : m_image(image) {}
+  StyleCachedImage(CachedImage* image) : m_image(image) {
+    m_isCachedImage = true;
+  }
 
   CachedResourceHandle<CachedImage> m_image;
 };
