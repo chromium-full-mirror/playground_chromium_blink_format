@@ -58,6 +58,11 @@ class Internals : public RefCounted<Internals> {
                                            int maximumResourcesContentSize,
                                            int maximumSingleResourceContentSize,
                                            ExceptionCode&);
+#else
+  void setInspectorResourcesDataSizeLimits(Document*,
+                                           int maximumResourcesContentSize,
+                                           int maximumSingleResourceContentSize,
+                                           ExceptionCode&) {}
 #endif
 
  private:
