@@ -174,10 +174,11 @@ class InspectorInstrumentation {
                                        DocumentLoader*,
                                        unsigned long identifier,
                                        const ResourceResponse&);
-  static void didReceiveContentLength(Frame*,
-                                      unsigned long identifier,
-                                      int dataLength,
-                                      int encodedDataLength);
+  static void didReceiveData(Frame*,
+                             unsigned long identifier,
+                             const char* data,
+                             int dataLength,
+                             int encodedDataLength);
   static void didFinishLoading(Frame*,
                                DocumentLoader*,
                                unsigned long identifier,
@@ -432,10 +433,11 @@ class InspectorInstrumentation {
                                            DocumentLoader*,
                                            unsigned long identifier,
                                            const ResourceResponse&);
-  static void didReceiveContentLengthImpl(InstrumentingAgents*,
-                                          unsigned long identifier,
-                                          int dataLength,
-                                          int encodedDataLength);
+  static void didReceiveDataImpl(InstrumentingAgents*,
+                                 unsigned long identifier,
+                                 const char* data,
+                                 int dataLength,
+                                 int encodedDataLength);
   static void didFinishLoadingImpl(InstrumentingAgents*,
                                    unsigned long identifier,
                                    DocumentLoader*,
@@ -1111,16 +1113,16 @@ inline void InspectorInstrumentation::continueWithPolicyIgnore(
 #endif
 }
 
-inline void InspectorInstrumentation::didReceiveContentLength(
-    Frame* frame,
-    unsigned long identifier,
-    int dataLength,
-    int encodedDataLength) {
+inline void InspectorInstrumentation::didReceiveData(Frame* frame,
+                                                     unsigned long identifier,
+                                                     const char* data,
+                                                     int dataLength,
+                                                     int encodedDataLength) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForFrame(frame))
-    didReceiveContentLengthImpl(instrumentingAgents, identifier, dataLength,
-                                encodedDataLength);
+    didReceiveDataImpl(instrumentingAgents, identifier, data, dataLength,
+                       encodedDataLength);
 #endif
 }
 

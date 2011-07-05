@@ -282,8 +282,8 @@ void DocumentThreadableLoader::didReceiveData(SubresourceLoader* loader,
 
 #if ENABLE(INSPECTOR)
   if (m_preflightRequestIdentifier)
-    InspectorInstrumentation::didReceiveContentLength(
-        m_document->frame(), m_preflightRequestIdentifier, 0, dataLength);
+    InspectorInstrumentation::didReceiveData(
+        m_document->frame(), m_preflightRequestIdentifier, 0, 0, dataLength);
 #endif
 
   // Preflight data should be invisible to clients.

@@ -611,15 +611,16 @@ void InspectorInstrumentation::continueWithPolicyIgnoreImpl(
   didReceiveResourceResponseButCanceledImpl(frame, loader, identifier, r);
 }
 
-void InspectorInstrumentation::didReceiveContentLengthImpl(
+void InspectorInstrumentation::didReceiveDataImpl(
     InstrumentingAgents* instrumentingAgents,
     unsigned long identifier,
+    const char* data,
     int dataLength,
     int encodedDataLength) {
   if (InspectorResourceAgent* resourceAgent =
           instrumentingAgents->inspectorResourceAgent())
-    resourceAgent->didReceiveContentLength(identifier, dataLength,
-                                           encodedDataLength);
+    resourceAgent->didReceiveData(identifier, data, dataLength,
+                                  encodedDataLength);
 }
 
 void InspectorInstrumentation::didFinishLoadingImpl(
