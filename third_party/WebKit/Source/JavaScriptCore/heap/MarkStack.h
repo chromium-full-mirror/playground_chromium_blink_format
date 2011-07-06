@@ -144,7 +144,8 @@ inline MarkStack::MarkStack(void* jsArrayVPtr)
       m_isCheckingForDefaultMarkViolation(false),
       m_isDraining(false)
 #endif
-{
+      ,
+      m_shouldUnlinkCalls(false) {
 }
 
 inline MarkStack::~MarkStack() {
