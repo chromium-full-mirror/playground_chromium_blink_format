@@ -131,8 +131,8 @@ bool CCLayerImpl::drawsContent() const {
   return m_owner->drawsContent();
 }
 
-void CCLayerImpl::draw(const IntRect& targetSurfaceRect) {
-  return m_owner->draw(targetSurfaceRect);
+void CCLayerImpl::draw() {
+  return m_owner->draw();
 }
 
 void CCLayerImpl::updateCompositorResources() {

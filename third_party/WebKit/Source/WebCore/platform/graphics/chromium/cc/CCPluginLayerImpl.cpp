@@ -41,7 +41,7 @@ CCPluginLayerImpl::CCPluginLayerImpl(LayerChromium* owner, int id)
 
 CCPluginLayerImpl::~CCPluginLayerImpl() {}
 
-void CCPluginLayerImpl::draw(const IntRect&) {
+void CCPluginLayerImpl::draw() {
   ASSERT(layerRenderer());
   const CCPluginLayerImpl::Program* program =
       layerRenderer()->pluginLayerProgram();

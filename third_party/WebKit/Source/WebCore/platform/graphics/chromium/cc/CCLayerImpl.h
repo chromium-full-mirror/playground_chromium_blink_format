@@ -72,7 +72,7 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
   int debugID() const { return m_debugID; }
 #endif
 
-  virtual void draw(const IntRect& contentRect);
+  virtual void draw();
   virtual void updateCompositorResources();
   void unreserveContentsTexture();
   void bindContentsTexture();
@@ -141,10 +141,13 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
 
   RenderSurfaceChromium* renderSurface() const { return m_renderSurface.get(); }
   void clearRenderSurface() { m_renderSurface.clear(); }
+
   float drawOpacity() const { return m_drawOpacity; }
   void setDrawOpacity(float opacity) { m_drawOpacity = opacity; }
+
   const IntRect& scissorRect() const { return m_scissorRect; }
   void setScissorRect(const IntRect& rect) { m_scissorRect = rect; }
+
   RenderSurfaceChromium* targetRenderSurface() const {
     return m_targetRenderSurface;
   }
@@ -152,10 +155,21 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
     m_targetRenderSurface = surface;
   }
 
-  bool doubleSided() const { return m_doubleSided; }
-  void setDoubleSided(bool doubleSided) { m_doubleSided = doubleSided; }
   const IntSize& bounds() const { return m_bounds; }
   void setBounds(const IntSize& bounds) { m_bounds = bounds; }
+
+  const IntSize& contentBounds() const { return m_contentBounds; }
+  void setContentBounds(const IntSize& contentBounds) {
+    m_contentBounds = contentBounds;
+  }
+
+  const IntRect& visibleLayerRect() const { return m_visibleLayerRect; }
+  void setVisibleLayerRect(const IntRect& visibleLayerRect) {
+    m_visibleLayerRect = visibleLayerRect;
+  }
+
+  bool doubleSided() const { return m_doubleSided; }
+  void setDoubleSided(bool doubleSided) { m_doubleSided = doubleSided; }
 
   // Returns the rect containtaining this layer in the current view's coordinate
   // system.
@@ -203,6 +217,8 @@ class CCLayerImpl : public RefCounted<CCLayerImpl> {
   FloatPoint m_anchorPoint;
   float m_anchorPointZ;
   IntSize m_bounds;
+  IntSize m_contentBounds;
+  IntRect m_visibleLayerRect;
 
   // Whether the "back" of this layer should draw.
   bool m_doubleSided;
