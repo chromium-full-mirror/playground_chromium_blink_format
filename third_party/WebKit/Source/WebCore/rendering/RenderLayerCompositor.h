@@ -182,6 +182,8 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   void didMoveOnscreen();
   void willMoveOffscreen();
 
+  void clearBackingForAllLayers();
+
   void didStartAcceleratedAnimation(CSSPropertyID);
 
 #if ENABLE(VIDEO)
@@ -259,6 +261,8 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   // Make or destroy the backing for this layer; returns true if backing
   // changed.
   bool updateBacking(RenderLayer*, CompositingChangeRepaint shouldRepaint);
+
+  void clearBackingForLayerIncludingDescendants(RenderLayer*);
 
   // Repaint the given rect (which is layer's coords), and regions of child
   // layers that intersect that rect.
