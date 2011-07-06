@@ -76,6 +76,10 @@ class LayerTilerChromium {
 
   bool skipsDraw() const { return m_skipsDraw; }
 
+  // Reserves all existing and valid tile textures to protect them from being
+  // recycled by the texture manager.
+  void protectTileTextures(const IntRect& contentRect);
+
   typedef ProgramBinding<VertexShaderPosTexTransform,
                          FragmentShaderRGBATexAlpha>
       Program;
