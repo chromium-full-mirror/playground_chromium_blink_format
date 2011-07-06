@@ -376,6 +376,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   }
   void setCustomUserAgent(const String&);
   const String& customUserAgent() const { return m_customUserAgent; }
+  static String standardUserAgent(const String& applicationName = String());
 
   bool supportsTextEncoding() const;
   void setCustomTextEncodingName(const String&);
@@ -968,8 +969,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void setComplexTextInputEnabled(uint64_t pluginComplexTextInputIdentifier,
                                   bool complexTextInputEnabled);
 #endif
-
-  static String standardUserAgent(const String& applicationName = String());
 
   void clearPendingAPIRequestURL() { m_pendingAPIRequestURL = String(); }
   void setPendingAPIRequestURL(const String& pendingAPIRequestURL) {

@@ -492,6 +492,12 @@ WKPageDebugPaintFlags WKPageGetDebugPaintFlags() {
   return WebPageProxy::debugPaintFlags();
 }
 
+WKStringRef WKPageCopyStandardUserAgentWithApplicationName(
+    WKStringRef applicationName) {
+  return toCopiedAPI(
+      WebPageProxy::standardUserAgent(toImpl(applicationName)->string()));
+}
+
 void WKPageValidateCommand(WKPageRef pageRef,
                            WKStringRef command,
                            void* context,
