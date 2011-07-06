@@ -62,8 +62,8 @@ class AliasTracker {
       // integer index (this is good enough; the speculative path will only
       // generate
       // optimized accesses to handle integer subscripts).
-      if (possibleAlias.child1 == base &&
-          equalIgnoringLaterNumericConversion(possibleAlias.child2, property))
+      if (possibleAlias.child1() == base &&
+          equalIgnoringLaterNumericConversion(possibleAlias.child2(), property))
         return m_candidateAliasGetByVal;
     }
     return NoNode;
@@ -94,6 +94,11 @@ class AliasTracker {
     m_candidateAliasGetByVal = NoNode;
   }
 
+  void recordCall(NodeIndex call) {
+    ASSERT_UNUSED(call, m_graph[call].op == Call);
+    m_candidateAliasGetByVal = NoNode;
+  }
+
  private:
   // This method returns true for arguments:
   //   - (X, X)
@@ -105,7 +110,7 @@ class AliasTracker {
       return true;
     Node& node2 = m_graph[op2];
     return (node2.op == ValueToNumber || node2.op == ValueToInt32) &&
-           op1 == node2.child1;
+           op1 == node2.child1();
   }
 
   // The graph, to look up potentially aliasing nodes.

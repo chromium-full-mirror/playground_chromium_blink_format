@@ -229,6 +229,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   JSValue exception;
 #if ENABLE(JIT)
   ReturnAddressPtr exceptionLocation;
+  JSValue hostCallReturnValue;
 #endif
 
   HashMap<OpaqueJSClass*, OpaqueJSClassContextData*> opaqueJSClassData;

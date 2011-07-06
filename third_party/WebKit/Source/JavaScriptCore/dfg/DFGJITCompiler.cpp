@@ -331,6 +331,7 @@ void JITCompiler::compileFunction(JITCode& entry,
     // generated.
     m_calls.clear();
     m_propertyAccesses.clear();
+    m_jsCalls.clear();
     rewindToLabel(speculativePathBegin);
 
     SpeculationCheckVector noChecks;
@@ -419,13 +420,15 @@ void JITCompiler::compileFunction(JITCode& entry,
 #endif
 
   // Link all calls out from the JIT code to their respective functions.
-  for (unsigned i = 0; i < m_calls.size(); ++i)
-    linkBuffer.link(m_calls[i].m_call, m_calls[i].m_function);
+  for (unsigned i = 0; i < m_calls.size(); ++i) {
+    if (m_calls[i].m_function.value())
+      linkBuffer.link(m_calls[i].m_call, m_calls[i].m_function);
+  }
 
   if (m_codeBlock->needsCallReturnIndices()) {
     m_codeBlock->callReturnIndexVector().reserveCapacity(exceptionCheckCount);
     for (unsigned i = 0; i < m_calls.size(); ++i) {
-      if (m_calls[i].m_exceptionCheck.isSet()) {
+      if (m_calls[i].m_handlesExceptions) {
         unsigned returnAddressOffset =
             linkBuffer.returnAddressOffset(m_calls[i].m_call);
         unsigned exceptionInfo = m_calls[i].m_exceptionInfo;
@@ -454,6 +457,16 @@ void JITCompiler::compileFunction(JITCode& entry,
     info.u.unset.scratchGPR = m_propertyAccesses[i].m_scratchGPR;
   }
 
+  m_codeBlock->setNumberOfCallLinkInfos(m_jsCalls.size());
+  for (unsigned i = 0; i < m_jsCalls.size(); ++i) {
+    CallLinkInfo& info = m_codeBlock->callLinkInfo(i);
+    info.isCall = m_jsCalls[i].m_isCall;
+    info.callReturnLocation =
+        CodeLocationLabel(linkBuffer.locationOf(m_jsCalls[i].m_slowCall));
+    info.hotPathBegin = linkBuffer.locationOf(m_jsCalls[i].m_targetToCheck);
+    info.hotPathOther = linkBuffer.locationOfNearCall(m_jsCalls[i].m_fastCall);
+  }
+
   // FIXME: switch the register file check & arity check over to DFGOpertaion
   // style calls, not JIT stubs.
   linkBuffer.link(callRegisterFileCheck, cti_register_file_check);
@@ -462,7 +475,7 @@ void JITCompiler::compileFunction(JITCode& entry,
                                       : cti_op_call_arityCheck);
 
   entryWithArityCheck = linkBuffer.locationOf(arityCheck);
-  entry = linkBuffer.finalizeCode();
+  entry = JITCode(linkBuffer.finalizeCode(), JITCode::DFGJIT);
 }
 
 #if DFG_JIT_ASSERT

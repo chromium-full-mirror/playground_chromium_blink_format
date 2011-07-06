@@ -159,6 +159,8 @@ bool operationCompareEq(ExecState*,
 bool operationCompareStrictEq(ExecState*,
                               EncodedJSValue encodedOp1,
                               EncodedJSValue encodedOp2);
+void* operationVirtualCall(ExecState*);
+void* operationLinkCall(ExecState*);
 
 // This method is used to lookup an exception hander, keyed by faultLocation,
 // which is

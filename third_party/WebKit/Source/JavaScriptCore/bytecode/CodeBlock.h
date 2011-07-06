@@ -101,7 +101,8 @@ struct LineInfo {
 struct CallLinkInfo {
   CallLinkInfo() : hasSeenShouldRepatch(false), isCall(false) {}
 
-  CodeLocationNearCall callReturnLocation;
+  CodeLocationLabel callReturnLocation;  // it's a near call in the old JIT, or
+                                         // a normal call in DFG
   CodeLocationDataLabelPtr hotPathBegin;
   CodeLocationNearCall hotPathOther;
   JITWriteBarrier<JSFunction> callee;
@@ -386,8 +387,8 @@ class CodeBlock {
   }
   bool hasGlobalResolveInfoAtBytecodeOffset(unsigned bytecodeOffset);
 
+  void setNumberOfCallLinkInfos(size_t size) { m_callLinkInfos.grow(size); }
   size_t numberOfCallLinkInfos() const { return m_callLinkInfos.size(); }
-  void addCallLinkInfo() { m_callLinkInfos.append(CallLinkInfo()); }
   CallLinkInfo& callLinkInfo(int index) { return m_callLinkInfos[index]; }
 
   void addMethodCallLinkInfos(unsigned n) { m_methodCallLinkInfos.grow(n); }

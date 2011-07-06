@@ -143,7 +143,7 @@ class SpeculativeJIT : public JITCodeGenerator {
 
     // Check if the lastNode is a branch on this node.
     Node& lastNode = m_jit.graph()[lastNodeIndex];
-    return lastNode.op == Branch && lastNode.child1 == m_compileIndex
+    return lastNode.op == Branch && lastNode.child1() == m_compileIndex
                ? lastNodeIndex
                : NoNode;
   }
