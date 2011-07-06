@@ -274,13 +274,13 @@ void AutoTableLayout::computePreferredLogicalWidths(LayoutUnit& minWidth,
     maxNonPercent = maxNonPercent * 100 / max(remainingPercent, epsilon);
     // FIXME: Remove unnecessary rounding when layout is off ints:
     // webkit.org/b/63656
-    maxWidth =
-        max(maxWidth,
-            static_cast<int>(
-                min(maxNonPercent, numeric_limits<LayoutUnit>::max() / 2.0f)));
-    maxWidth = max(maxWidth,
-                   static_cast<int>(min(
-                       maxPercent, numeric_limits<LayoutUnit>::max() / 2.0f)));
+    maxWidth = max<LayoutUnit>(
+        maxWidth,
+        static_cast<LayoutUnit>(
+            min(maxNonPercent, numeric_limits<LayoutUnit>::max() / 2.0f)));
+    maxWidth = max<LayoutUnit>(
+        maxWidth, static_cast<LayoutUnit>(min(
+                      maxPercent, numeric_limits<LayoutUnit>::max() / 2.0f)));
   }
 
   maxWidth = max(maxWidth, spanMaxLogicalWidth);
@@ -292,7 +292,7 @@ void AutoTableLayout::computePreferredLogicalWidths(LayoutUnit& minWidth,
 
   Length tableLogicalWidth = m_table->style()->logicalWidth();
   if (tableLogicalWidth.isFixed() && tableLogicalWidth.value() > 0) {
-    minWidth = max(minWidth, tableLogicalWidth.value());
+    minWidth = max<LayoutUnit>(minWidth, tableLogicalWidth.value());
     maxWidth = minWidth;
   } else if (!remainingPercent && maxNonPercent) {
     // if there was no remaining percent, maxWidth is invalid.
@@ -637,8 +637,8 @@ void AutoTableLayout::layout() {
           // handled in mozilla
           excess -= reduction;
           LayoutUnit newLogicalWidth =
-              max(m_layoutStruct[i].effectiveMinLogicalWidth,
-                  cellLogicalWidth - reduction);
+              max<LayoutUnit>(m_layoutStruct[i].effectiveMinLogicalWidth,
+                              cellLogicalWidth - reduction);
           available += cellLogicalWidth - newLogicalWidth;
           m_layoutStruct[i].computedLogicalWidth = newLogicalWidth;
         }
@@ -680,7 +680,7 @@ void AutoTableLayout::layout() {
       Length& logicalWidth = m_layoutStruct[i].effectiveLogicalWidth;
       if (logicalWidth.isAuto() && totalAuto &&
           !m_layoutStruct[i].emptyCellsOnly) {
-        LayoutUnit cellLogicalWidth = max(
+        LayoutUnit cellLogicalWidth = max<LayoutUnit>(
             m_layoutStruct[i].computedLogicalWidth,
             static_cast<LayoutUnit>(
                 available *

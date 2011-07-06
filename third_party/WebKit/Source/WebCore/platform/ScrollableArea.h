@@ -26,7 +26,7 @@
 #ifndef ScrollableArea_h
 #define ScrollableArea_h
 
-#include "IntRect.h"
+#include "LayoutTypes.h"
 #include "Scrollbar.h"
 #include <wtf/Vector.h>
 
@@ -153,11 +153,11 @@ class ScrollableArea {
     ASSERT_NOT_REACHED();
     return IntRect();
   }
-  virtual int visibleHeight() const {
+  virtual LayoutUnit visibleHeight() const {
     ASSERT_NOT_REACHED();
     return 0;
   }
-  virtual int visibleWidth() const {
+  virtual LayoutUnit visibleWidth() const {
     ASSERT_NOT_REACHED();
     return 0;
   }

@@ -212,9 +212,10 @@ static inline TransformOperations blendFunc(const AnimationBase* anim,
     }
   } else {
     // Convert the TransformOperations into matrices
-    IntSize size = anim->renderer()->isBox()
-                       ? toRenderBox(anim->renderer())->borderBoxRect().size()
-                       : IntSize();
+    LayoutSize size =
+        anim->renderer()->isBox()
+            ? toRenderBox(anim->renderer())->borderBoxRect().size()
+            : LayoutSize();
     TransformationMatrix fromT;
     TransformationMatrix toT;
     from.apply(size, fromT);
