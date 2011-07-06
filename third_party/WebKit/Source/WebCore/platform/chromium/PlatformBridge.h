@@ -105,6 +105,7 @@ class PlatformBridge {
                                 KURL*);
   static PassRefPtr<SharedBuffer> clipboardReadImage(
       PasteboardPrivate::ClipboardBuffer);
+  static uint64_t clipboardGetSequenceNumber();
 
   // Only the clipboardRead functions take a buffer argument because
   // Chromium currently uses a different technique to write to alternate
