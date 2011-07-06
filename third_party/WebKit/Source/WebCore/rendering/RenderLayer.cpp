@@ -3192,11 +3192,11 @@ static double computeZOffset(const HitTestingTransformState& transformState) {
 PassRefPtr<HitTestingTransformState> RenderLayer::createLocalTransformState(
     RenderLayer* rootLayer,
     RenderLayer* containerLayer,
-    const IntRect& hitTestRect,
-    const IntPoint& hitTestPoint,
+    const LayoutRect& hitTestRect,
+    const LayoutPoint& hitTestPoint,
     const HitTestingTransformState* containerTransformState) const {
   RefPtr<HitTestingTransformState> transformState;
-  IntPoint offset;
+  LayoutPoint offset;
   if (containerTransformState) {
     // If we're already computing transform state, then it's relative to the
     // container (which we know is non-null).
@@ -3273,8 +3273,8 @@ RenderLayer* RenderLayer::hitTestLayer(
     RenderLayer* containerLayer,
     const HitTestRequest& request,
     HitTestResult& result,
-    const IntRect& hitTestRect,
-    const IntPoint& hitTestPoint,
+    const LayoutRect& hitTestRect,
+    const LayoutPoint& hitTestPoint,
     bool appliedTransform,
     const HitTestingTransformState* transformState,
     double* zOffset) {
@@ -3290,7 +3290,7 @@ RenderLayer* RenderLayer::hitTestLayer(
                                ->frameView()
                                ->containsScrollableAreaWithOverlayScrollbars();
 
-  IntRect hitTestArea = result.rectForPoint(hitTestPoint);
+  LayoutRect hitTestArea = result.rectForPoint(hitTestPoint);
 
   // Apply a transform if we have one.
   if (transform() && !appliedTransform) {
@@ -3323,8 +3323,9 @@ RenderLayer* RenderLayer::hitTestLayer(
     // We can't just map hitTestPoint and hitTestRect because they may have been
     // flattened (losing z)
     // by our container.
-    IntPoint localPoint = roundedIntPoint(newTransformState->mappedPoint());
-    IntRect localHitTestRect;
+    LayoutPoint localPoint =
+        roundedLayoutPoint(newTransformState->mappedPoint());
+    LayoutRect localHitTestRect;
 #if USE(ACCELERATED_COMPOSITING)
     if (isComposited()) {
       // It doesn't make sense to project hitTestRect into the plane of this
@@ -3379,10 +3380,10 @@ RenderLayer* RenderLayer::hitTestLayer(
   }
 
   // Calculate the clip rects we should use.
-  IntRect layerBounds;
-  IntRect bgRect;
-  IntRect fgRect;
-  IntRect outlineRect;
+  LayoutRect layerBounds;
+  LayoutRect bgRect;
+  LayoutRect fgRect;
+  LayoutRect outlineRect;
   calculateRects(rootLayer, hitTestRect, layerBounds, bgRect, fgRect,
                  outlineRect, useTemporaryClipRects,
                  IncludeOverlayScrollbarSize);
@@ -3537,8 +3538,8 @@ RenderLayer* RenderLayer::hitTestList(
     RenderLayer* rootLayer,
     const HitTestRequest& request,
     HitTestResult& result,
-    const IntRect& hitTestRect,
-    const IntPoint& hitTestPoint,
+    const LayoutRect& hitTestRect,
+    const LayoutPoint& hitTestPoint,
     const HitTestingTransformState* transformState,
     double* zOffsetForDescendants,
     double* zOffset,
@@ -3587,8 +3588,8 @@ RenderLayer* RenderLayer::hitTestPaginatedChildLayer(
     RenderLayer* rootLayer,
     const HitTestRequest& request,
     HitTestResult& result,
-    const IntRect& hitTestRect,
-    const IntPoint& hitTestPoint,
+    const LayoutRect& hitTestRect,
+    const LayoutPoint& hitTestPoint,
     const HitTestingTransformState* transformState,
     double* zOffset) {
   Vector<RenderLayer*> columnLayers;
@@ -3614,8 +3615,8 @@ RenderLayer* RenderLayer::hitTestChildLayerColumns(
     RenderLayer* rootLayer,
     const HitTestRequest& request,
     HitTestResult& result,
-    const IntRect& hitTestRect,
-    const IntPoint& hitTestPoint,
+    const LayoutRect& hitTestRect,
+    const LayoutPoint& hitTestPoint,
     const HitTestingTransformState* transformState,
     double* zOffset,
     const Vector<RenderLayer*>& columnLayers,
@@ -3627,7 +3628,7 @@ RenderLayer* RenderLayer::hitTestChildLayerColumns(
   if (!columnBlock || !columnBlock->hasColumns())
     return 0;
 
-  IntPoint layerOffset;
+  LayoutPoint layerOffset;
   columnBlock->layer()->convertToLayerCoords(rootLayer, layerOffset);
 
   ColumnInfo* colInfo = columnBlock->columnInfo();
@@ -3635,12 +3636,12 @@ RenderLayer* RenderLayer::hitTestChildLayerColumns(
 
   // We have to go backwards from the last column to the first.
   bool isHorizontal = columnBlock->style()->isHorizontalWritingMode();
-  int logicalLeft = columnBlock->logicalLeftOffsetForContent();
-  int currLogicalTopOffset = 0;
+  LayoutUnit logicalLeft = columnBlock->logicalLeftOffsetForContent();
+  LayoutUnit currLogicalTopOffset = 0;
   int i;
   for (i = 0; i < colCount; i++) {
-    IntRect colRect = columnBlock->columnRectAt(colInfo, i);
-    int blockDelta = (isHorizontal ? colRect.height() : colRect.width());
+    LayoutRect colRect = columnBlock->columnRectAt(colInfo, i);
+    LayoutUnit blockDelta = (isHorizontal ? colRect.height() : colRect.width());
     if (columnBlock->style()->isFlippedBlocksWritingMode())
       currLogicalTopOffset += blockDelta;
     else
@@ -3648,23 +3649,23 @@ RenderLayer* RenderLayer::hitTestChildLayerColumns(
   }
   for (i = colCount - 1; i >= 0; i--) {
     // For each rect, we clip to the rect, and then we adjust our coords.
-    IntRect colRect = columnBlock->columnRectAt(colInfo, i);
+    LayoutRect colRect = columnBlock->columnRectAt(colInfo, i);
     columnBlock->flipForWritingMode(colRect);
-    int currLogicalLeftOffset =
+    LayoutUnit currLogicalLeftOffset =
         (isHorizontal ? colRect.x() : colRect.y()) - logicalLeft;
-    int blockDelta = (isHorizontal ? colRect.height() : colRect.width());
+    LayoutUnit blockDelta = (isHorizontal ? colRect.height() : colRect.width());
     if (columnBlock->style()->isFlippedBlocksWritingMode())
       currLogicalTopOffset -= blockDelta;
     else
       currLogicalTopOffset += blockDelta;
     colRect.moveBy(layerOffset);
 
-    IntRect localClipRect(hitTestRect);
+    LayoutRect localClipRect(hitTestRect);
     localClipRect.intersect(colRect);
 
-    IntSize offset = isHorizontal
-                         ? IntSize(currLogicalLeftOffset, currLogicalTopOffset)
-                         : IntSize(currLogicalTopOffset, currLogicalLeftOffset);
+    LayoutSize offset =
+        isHorizontal ? LayoutSize(currLogicalLeftOffset, currLogicalTopOffset)
+                     : LayoutSize(currLogicalTopOffset, currLogicalLeftOffset);
 
     if (!localClipRect.isEmpty() &&
         localClipRect.intersects(result.rectForPoint(hitTestPoint))) {
@@ -3701,8 +3702,9 @@ RenderLayer* RenderLayer::hitTestChildLayerColumns(
         newTransformState->translate(
             offset.width(), offset.height(),
             HitTestingTransformState::AccumulateTransform);
-        IntPoint localPoint = roundedIntPoint(newTransformState->mappedPoint());
-        IntRect localHitTestRect =
+        LayoutPoint localPoint =
+            roundedLayoutPoint(newTransformState->mappedPoint());
+        LayoutRect localHitTestRect =
             newTransformState->mappedQuad().enclosingBoundingBox();
         newTransformState->flatten();
 
@@ -3857,11 +3859,11 @@ IntRect RenderLayer::backgroundClipRect(
 
 void RenderLayer::calculateRects(
     const RenderLayer* rootLayer,
-    const IntRect& paintDirtyRect,
-    IntRect& layerBounds,
-    IntRect& backgroundRect,
-    IntRect& foregroundRect,
-    IntRect& outlineRect,
+    const LayoutRect& paintDirtyRect,
+    LayoutRect& layerBounds,
+    LayoutRect& backgroundRect,
+    LayoutRect& foregroundRect,
+    LayoutRect& outlineRect,
     bool temporaryClipRects,
     OverlayScrollbarSizeRelevancy relevancy) const {
   if (rootLayer != this && parent()) {
@@ -3874,9 +3876,9 @@ void RenderLayer::calculateRects(
   foregroundRect = backgroundRect;
   outlineRect = backgroundRect;
 
-  IntPoint offset;
+  LayoutPoint offset;
   convertToLayerCoords(rootLayer, offset);
-  layerBounds = IntRect(offset, size());
+  layerBounds = LayoutRect(offset, size());
 
   // Update the clip rects that will be passed to child layers.
   if (renderer()->hasOverflowClip() || renderer()->hasClip()) {
@@ -3886,7 +3888,7 @@ void RenderLayer::calculateRects(
           toRenderBox(renderer())->overflowClipRect(offset, relevancy));
     if (renderer()->hasClip()) {
       // Clip applies to *us* as well, so go ahead and update the damageRect.
-      IntRect newPosClip = toRenderBox(renderer())->clipRect(offset);
+      LayoutRect newPosClip = toRenderBox(renderer())->clipRect(offset);
       backgroundRect.intersect(newPosClip);
       foregroundRect.intersect(newPosClip);
       outlineRect.intersect(newPosClip);
@@ -3897,7 +3899,7 @@ void RenderLayer::calculateRects(
     // FIXME: This could be changed to just use generic visual overflow.
     // See https://bugs.webkit.org/show_bug.cgi?id=37467 for more information.
     if (const ShadowData* boxShadow = renderer()->style()->boxShadow()) {
-      IntRect overflow = layerBounds;
+      LayoutRect overflow = layerBounds;
       do {
         if (boxShadow->style() == Normal) {
           IntRect shadowRect = layerBounds;

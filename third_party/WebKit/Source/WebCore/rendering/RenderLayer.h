@@ -427,11 +427,11 @@ class RenderLayer : public ScrollableArea {
   // for painting/event handling.
   void calculateRects(
       const RenderLayer* rootLayer,
-      const IntRect& paintDirtyRect,
-      IntRect& layerBounds,
-      IntRect& backgroundRect,
-      IntRect& foregroundRect,
-      IntRect& outlineRect,
+      const LayoutRect& paintDirtyRect,
+      LayoutRect& layerBounds,
+      LayoutRect& backgroundRect,
+      LayoutRect& foregroundRect,
+      LayoutRect& outlineRect,
       bool temporaryClipRects = false,
       OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize) const;
 
@@ -615,8 +615,8 @@ class RenderLayer : public ScrollableArea {
                             RenderLayer* containerLayer,
                             const HitTestRequest& request,
                             HitTestResult& result,
-                            const IntRect& hitTestRect,
-                            const IntPoint& hitTestPoint,
+                            const LayoutRect& hitTestRect,
+                            const LayoutPoint& hitTestPoint,
                             bool appliedTransform,
                             const HitTestingTransformState* transformState = 0,
                             double* zOffset = 0);
@@ -625,8 +625,8 @@ class RenderLayer : public ScrollableArea {
       RenderLayer* rootLayer,
       const HitTestRequest& request,
       HitTestResult& result,
-      const IntRect& hitTestRect,
-      const IntPoint& hitTestPoint,
+      const LayoutRect& hitTestRect,
+      const LayoutPoint& hitTestPoint,
       const HitTestingTransformState* transformState,
       double* zOffsetForDescendants,
       double* zOffset,
@@ -637,8 +637,8 @@ class RenderLayer : public ScrollableArea {
       RenderLayer* rootLayer,
       const HitTestRequest& request,
       HitTestResult& result,
-      const IntRect& hitTestRect,
-      const IntPoint& hitTestPoint,
+      const LayoutRect& hitTestRect,
+      const LayoutPoint& hitTestPoint,
       const HitTestingTransformState* transformState,
       double* zOffset);
   RenderLayer* hitTestChildLayerColumns(
@@ -646,8 +646,8 @@ class RenderLayer : public ScrollableArea {
       RenderLayer* rootLayer,
       const HitTestRequest& request,
       HitTestResult& result,
-      const IntRect& hitTestRect,
-      const IntPoint& hitTestPoint,
+      const LayoutRect& hitTestRect,
+      const LayoutPoint& hitTestPoint,
       const HitTestingTransformState* transformState,
       double* zOffset,
       const Vector<RenderLayer*>& columnLayers,
@@ -656,8 +656,8 @@ class RenderLayer : public ScrollableArea {
   PassRefPtr<HitTestingTransformState> createLocalTransformState(
       RenderLayer* rootLayer,
       RenderLayer* containerLayer,
-      const IntRect& hitTestRect,
-      const IntPoint& hitTestPoint,
+      const LayoutRect& hitTestRect,
+      const LayoutPoint& hitTestPoint,
       const HitTestingTransformState* containerTransformState) const;
 
   bool hitTestContents(const HitTestRequest&,
