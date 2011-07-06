@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2010 Nokia Corporation and/or its subsidiary(-ies)
+    Copyright (C) 2011 Nokia Corporation and/or its subsidiary(-ies)
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Library General Public
@@ -17,36 +17,35 @@
     Boston, MA 02110-1301, USA.
 */
 
-#ifndef qwkcontext_h
-#define qwkcontext_h
+#include <QScopedPointer>
+#include <QtTest/QtTest>
+#include <qdesktopwebview.h>
+#include "../testwindow.h"
 
-#include "qwebkitglobal.h"
-#include <QObject>
-#include <WebKit2/WKContext.h>
-
-class QIcon;
-class QUrl;
-class QWKContextPrivate;
-
-class QWEBKIT_EXPORT QWKContext : public QObject {
+class tst_QDesktopWebView : public QObject {
   Q_OBJECT
- public:
-  QWKContext(QObject* parent = 0);
-  virtual ~QWKContext();
 
-  // Bridge from the C API
-  QWKContext(WKContextRef contextRef, QObject* parent = 0);
-
-  void setIconDatabasePath(const QString&);
-  QIcon iconForPageURL(const QUrl&) const;
-
- public:
-  Q_SIGNAL void iconChangedForPageURL(const QUrl&);
+ private slots:
+  void init();
+  void cleanup();
 
  private:
-  QWKContextPrivate* d;
-
-  friend class QWKPagePrivate;
+  inline QDesktopWebView* webView() const;
+  QScopedPointer<TestWindow> m_window;
 };
 
-#endif /* qwkcontext_h */
+void tst_QDesktopWebView::init() {
+  m_window.reset(new TestWindow(new QDesktopWebView()));
+}
+
+void tst_QDesktopWebView::cleanup() {
+  m_window.reset();
+}
+
+inline QDesktopWebView* tst_QDesktopWebView::webView() const {
+  return static_cast<QDesktopWebView*>(m_window->webView.data());
+}
+
+QTEST_MAIN(tst_QDesktopWebView)
+
+#include "tst_qdesktopwebview.moc"

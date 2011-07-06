@@ -25,46 +25,61 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#ifndef qwkhistory_p_h
-#define qwkhistory_p_h
+#ifndef qwkhistory_h
+#define qwkhistory_h
 
-#include <QSharedData>
+#include "WebKit2/WKBackForwardListItem.h"
 #include "qwebkitglobal.h"
-#include <WebKit2/WKBase.h>
-#include <WebKit2/WKRetainPtr.h>
-#include <wtf/PassRefPtr.h>
+#include <QObject>
+#include <QSharedData>
+
+class QWKHistoryPrivate;
+class QWKHistoryItemPrivate;
+class QUrl;
+class QString;
 
 namespace WebKit {
 class WebBackForwardList;
 }
 
-class QWKHistory;
-class QWKPage;
-
-class QWEBKIT_EXPORT QWKHistoryItemPrivate : public QSharedData {
+class QWEBKIT_EXPORT QWKHistoryItem {
  public:
-  ~QWKHistoryItemPrivate();
+  QWKHistoryItem(const QWKHistoryItem& other);
+  QWKHistoryItem& operator=(const QWKHistoryItem& other);
+
+  ~QWKHistoryItem();
+  QString title() const;
+  QUrl url() const;
 
  private:
-  QWKHistoryItemPrivate(WKBackForwardListItemRef listItem);
-  WKRetainPtr<WKBackForwardListItemRef> m_backForwardListItem;
+  QWKHistoryItem(WKBackForwardListItemRef);
+
+  QExplicitlySharedDataPointer<QWKHistoryItemPrivate> d;
 
   friend class QWKHistory;
-  friend class QWKHistoryItem;
+  friend class QWKHistoryItemPrivate;
 };
 
-class QWEBKIT_EXPORT QWKHistoryPrivate {
+class QWEBKIT_EXPORT QWKHistory : public QObject {
+  Q_OBJECT
  public:
-  static QWKHistory* createHistory(QWKPage*, WebKit::WebBackForwardList*);
+  int backListCount() const;
+  int forwardListCount() const;
+  int count() const;
+  QWKHistoryItem currentItem() const;
+  QWKHistoryItem backItem() const;
+  QWKHistoryItem forwardItem() const;
+  QWKHistoryItem itemAt(int index) const;
+  void goToItemAt(int index) const;
+  QList<QWKHistoryItem> backItems(int maxItems) const;
+  QList<QWKHistoryItem> forwardItems(int maxItems) const;
 
  private:
-  QWKHistoryPrivate(QWKPage*, WebKit::WebBackForwardList*);
-  ~QWKHistoryPrivate();
+  QWKHistory();
+  ~QWKHistory();
 
-  QWKPage* m_page;
-  WebKit::WebBackForwardList* m_backForwardList;
-
-  friend class QWKHistory;
+  QWKHistoryPrivate* d;
+  friend class QWKHistoryPrivate;
+  friend class QtWebPageProxy;
 };
-
-#endif /* qwkhistory_p_h */
+#endif /* qwkhistory_h */

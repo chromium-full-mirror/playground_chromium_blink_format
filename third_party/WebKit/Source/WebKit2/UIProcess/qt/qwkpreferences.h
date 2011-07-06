@@ -22,7 +22,6 @@
 
 #include "qwebkitglobal.h"
 
-class QWKPage;
 class QWKPreferencesPrivate;
 
 class QWEBKIT_EXPORT QWKPreferences {
@@ -70,7 +69,6 @@ class QWEBKIT_EXPORT QWKPreferences {
 
   QWKPreferencesPrivate* d;
 
-  friend class QWKPage;
   friend class QWKPreferencesPrivate;
 };
 

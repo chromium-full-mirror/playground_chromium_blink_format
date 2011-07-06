@@ -25,61 +25,47 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#ifndef qwkhistory_h
-#define qwkhistory_h
+#ifndef qwkhistory_p_h
+#define qwkhistory_p_h
 
-#include "WebKit2/WKBackForwardListItem.h"
-#include "qwebkitglobal.h"
-#include <QObject>
 #include <QSharedData>
-
-class QWKHistoryPrivate;
-class QWKHistoryItemPrivate;
-class QUrl;
-class QString;
+#include "qwebkitglobal.h"
+#include <WebKit2/WKBase.h>
+#include <WebKit2/WKRetainPtr.h>
+#include <wtf/PassRefPtr.h>
 
 namespace WebKit {
 class WebBackForwardList;
 }
 
-class QWEBKIT_EXPORT QWKHistoryItem {
- public:
-  QWKHistoryItem(const QWKHistoryItem& other);
-  QWKHistoryItem& operator=(const QWKHistoryItem& other);
+class QWKHistory;
+class QtWebPageProxy;
 
-  ~QWKHistoryItem();
-  QString title() const;
-  QUrl url() const;
+class QWEBKIT_EXPORT QWKHistoryItemPrivate : public QSharedData {
+ public:
+  ~QWKHistoryItemPrivate();
 
  private:
-  QWKHistoryItem(WKBackForwardListItemRef);
-
-  QExplicitlySharedDataPointer<QWKHistoryItemPrivate> d;
+  QWKHistoryItemPrivate(WKBackForwardListItemRef listItem);
+  WKRetainPtr<WKBackForwardListItemRef> m_backForwardListItem;
 
   friend class QWKHistory;
-  friend class QWKHistoryItemPrivate;
+  friend class QWKHistoryItem;
 };
 
-class QWEBKIT_EXPORT QWKHistory : public QObject {
-  Q_OBJECT
+class QWEBKIT_EXPORT QWKHistoryPrivate {
  public:
-  int backListCount() const;
-  int forwardListCount() const;
-  int count() const;
-  QWKHistoryItem currentItem() const;
-  QWKHistoryItem backItem() const;
-  QWKHistoryItem forwardItem() const;
-  QWKHistoryItem itemAt(int index) const;
-  void goToItemAt(int index) const;
-  QList<QWKHistoryItem> backItems(int maxItems) const;
-  QList<QWKHistoryItem> forwardItems(int maxItems) const;
+  static QWKHistory* createHistory(QtWebPageProxy*,
+                                   WebKit::WebBackForwardList*);
 
  private:
-  QWKHistory();
-  ~QWKHistory();
+  QWKHistoryPrivate(QtWebPageProxy*, WebKit::WebBackForwardList*);
+  ~QWKHistoryPrivate();
 
-  QWKHistoryPrivate* d;
-  friend class QWKHistoryPrivate;
-  friend class QWKPagePrivate;
+  QtWebPageProxy* m_page;
+  WebKit::WebBackForwardList* m_backForwardList;
+
+  friend class QWKHistory;
 };
-#endif /* qwkhistory_h */
+
+#endif /* qwkhistory_p_h */

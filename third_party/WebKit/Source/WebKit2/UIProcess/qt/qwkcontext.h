@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2011 Nokia Corporation and/or its subsidiary(-ies)
+    Copyright (C) 2010 Nokia Corporation and/or its subsidiary(-ies)
 
     This library is free software; you can redistribute it and/or
     modify it under the terms of the GNU Library General Public
@@ -17,40 +17,36 @@
     Boston, MA 02110-1301, USA.
 */
 
-#include <QScopedPointer>
-#include <QtTest/QtTest>
-#include <qwkcontext.h>
-#include <qwkpage.h>
+#ifndef qwkcontext_h
+#define qwkcontext_h
 
-class tst_QWKPage : public QObject {
+#include "qwebkitglobal.h"
+#include <QObject>
+#include <WebKit2/WKContext.h>
+
+class QIcon;
+class QUrl;
+class QWKContextPrivate;
+
+class QWEBKIT_EXPORT QWKContext : public QObject {
   Q_OBJECT
+ public:
+  QWKContext(QObject* parent = 0);
+  virtual ~QWKContext();
 
- private slots:
-  void init();
-  void cleanup();
+  // Bridge from the C API
+  QWKContext(WKContextRef contextRef, QObject* parent = 0);
 
-  void loadEmptyUrl();
+  void setIconDatabasePath(const QString&);
+  QIcon iconForPageURL(const QUrl&) const;
+
+ public:
+  Q_SIGNAL void iconChangedForPageURL(const QUrl&);
 
  private:
-  QScopedPointer<QWKContext> m_context;
-  QScopedPointer<QWKPage> m_page;
+  QWKContextPrivate* d;
+
+  friend class QtWebPageProxy;
 };
 
-void tst_QWKPage::init() {
-  m_context.reset(new QWKContext);
-  m_page.reset(new QWKPage(m_context.data()));
-}
-
-void tst_QWKPage::cleanup() {
-  m_page.reset();
-  m_context.reset();
-}
-
-void tst_QWKPage::loadEmptyUrl() {
-  m_page->load(QUrl());
-  m_page->load(QUrl(QLatin1String("")));
-}
-
-QTEST_MAIN(tst_QWKPage)
-
-#include "tst_qwkpage.moc"
+#endif /* qwkcontext_h */
