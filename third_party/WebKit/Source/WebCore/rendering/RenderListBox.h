@@ -111,8 +111,8 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
 
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const IntPoint& pointInContainer,
-                           const IntPoint& accumulatedOffset,
+                           const LayoutPoint& pointInContainer,
+                           const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
   // ScrollableArea interface.

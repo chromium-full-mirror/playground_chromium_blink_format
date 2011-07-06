@@ -225,8 +225,8 @@ class RenderTable : public RenderBlock {
   virtual void computePreferredLogicalWidths();
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const IntPoint& pointInContainer,
-                           const IntPoint& accumulatedOffset,
+                           const LayoutPoint& pointInContainer,
+                           const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
   virtual int firstLineBoxBaseline() const;

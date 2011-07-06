@@ -411,8 +411,8 @@ RenderWidget* RenderWidget::find(const Widget* widget) {
 
 bool RenderWidget::nodeAtPoint(const HitTestRequest& request,
                                HitTestResult& result,
-                               const IntPoint& pointInContainer,
-                               const IntPoint& accumulatedOffset,
+                               const LayoutPoint& pointInContainer,
+                               const LayoutPoint& accumulatedOffset,
                                HitTestAction action) {
   bool hadResult = result.innerNode();
   bool inside = RenderReplaced::nodeAtPoint(request, result, pointInContainer,

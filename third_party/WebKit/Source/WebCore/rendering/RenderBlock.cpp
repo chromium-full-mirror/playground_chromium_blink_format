@@ -4712,15 +4712,15 @@ bool RenderBlock::isPointInOverflowControl(HitTestResult& result,
 
 bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
                               HitTestResult& result,
-                              const IntPoint& pointInContainer,
-                              const IntPoint& accumulatedOffset,
+                              const LayoutPoint& pointInContainer,
+                              const LayoutPoint& accumulatedOffset,
                               HitTestAction hitTestAction) {
-  IntPoint adjustedLocation(accumulatedOffset + location());
-  IntSize localOffset = toSize(adjustedLocation);
+  LayoutPoint adjustedLocation(accumulatedOffset + location());
+  LayoutSize localOffset = toLayoutSize(adjustedLocation);
 
   if (!isRenderView()) {
     // Check if we need to do anything at all.
-    IntRect overflowBox = visualOverflowRect();
+    LayoutRect overflowBox = visualOverflowRect();
     overflowBox.moveBy(adjustedLocation);
     if (!overflowBox.intersects(result.rectForPoint(pointInContainer)))
       return false;
@@ -4738,7 +4738,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
   // If we have clipping, then we can't have any spillout.
   bool useOverflowClip = hasOverflowClip() && !hasSelfPaintingLayer();
   bool useClip = (hasControlClip() || useOverflowClip);
-  IntRect hitTestArea(result.rectForPoint(pointInContainer));
+  LayoutRect hitTestArea(result.rectForPoint(pointInContainer));
   bool checkChildren =
       !useClip ||
       (hasControlClip()
@@ -4747,7 +4747,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
                  .intersects(hitTestArea));
   if (checkChildren) {
     // Hit test descendants first.
-    IntSize scrolledOffset(localOffset);
+    LayoutSize scrolledOffset(localOffset);
     if (hasOverflowClip()) {
       scrolledOffset -= layer()->scrolledContentOffset();
     }
@@ -4755,16 +4755,16 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
     // Hit test contents if we don't have columns.
     if (!hasColumns()) {
       if (hitTestContents(request, result, pointInContainer,
-                          toPoint(scrolledOffset), hitTestAction)) {
+                          toLayoutPoint(scrolledOffset), hitTestAction)) {
         updateHitTestResult(result, pointInContainer - localOffset);
         return true;
       }
       if (hitTestAction == HitTestFloat &&
           hitTestFloats(request, result, pointInContainer,
-                        toPoint(scrolledOffset)))
+                        toLayoutPoint(scrolledOffset)))
         return true;
     } else if (hitTestColumns(request, result, pointInContainer,
-                              toPoint(scrolledOffset), hitTestAction)) {
+                              toLayoutPoint(scrolledOffset), hitTestAction)) {
       updateHitTestResult(result, pointInContainer - localOffset);
       return true;
     }
@@ -4773,7 +4773,7 @@ bool RenderBlock::nodeAtPoint(const HitTestRequest& request,
   // Now hit test our background
   if (hitTestAction == HitTestBlockBackground ||
       hitTestAction == HitTestChildBlockBackground) {
-    IntRect boundsRect(adjustedLocation, size());
+    LayoutRect boundsRect(adjustedLocation, size());
     if (visibleToHitTesting() &&
         boundsRect.intersects(result.rectForPoint(pointInContainer))) {
       updateHitTestResult(result,

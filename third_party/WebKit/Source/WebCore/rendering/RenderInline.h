@@ -140,8 +140,8 @@ class RenderInline : public RenderBoxModelObject {
 
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const IntPoint& pointInContainer,
-                           const IntPoint& accumulatedOffset,
+                           const LayoutPoint& pointInContainer,
+                           const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
   virtual bool requiresLayer() const {

@@ -103,8 +103,8 @@ class RenderFrameSet : public RenderBox {
   virtual void layout();
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const IntPoint& pointInContainer,
-                           const IntPoint& accumulatedOffset,
+                           const LayoutPoint& pointInContainer,
+                           const LayoutPoint& accumulatedOffset,
                            HitTestAction);
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual bool isChildAllowed(RenderObject*, RenderStyle*) const;

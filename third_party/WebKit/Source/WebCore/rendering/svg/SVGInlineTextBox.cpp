@@ -818,8 +818,8 @@ IntRect SVGInlineTextBox::calculateBoundaries() const {
 
 bool SVGInlineTextBox::nodeAtPoint(const HitTestRequest& request,
                                    HitTestResult& result,
-                                   const IntPoint& pointInContainer,
-                                   const IntPoint& accumulatedOffset,
+                                   const LayoutPoint& pointInContainer,
+                                   const LayoutPoint& accumulatedOffset,
                                    int,
                                    int) {
   // FIXME: integrate with InlineTextBox::nodeAtPoint better.
@@ -836,10 +836,10 @@ bool SVGInlineTextBox::nodeAtPoint(const HitTestRequest& request,
                                  !hitRules.requireFill))) {
       FloatPoint boxOrigin(x(), y());
       boxOrigin.moveBy(accumulatedOffset);
-      FloatRect rect(boxOrigin, IntSize(width(), height()));
+      FloatRect rect(boxOrigin, size());
       if (rect.intersects(result.rectForPoint(pointInContainer))) {
         renderer()->updateHitTestResult(
-            result, pointInContainer - toSize(accumulatedOffset));
+            result, pointInContainer - toLayoutSize(accumulatedOffset));
         if (!result.addNodeToRectBasedTestResult(renderer()->node(),
                                                  pointInContainer, rect))
           return true;

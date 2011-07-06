@@ -136,8 +136,8 @@ class RootInlineBox : public InlineFlowBox {
   virtual void paint(PaintInfo&, const IntPoint&, int lineTop, int lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const IntPoint& pointInContainer,
-                           const IntPoint& accumulatedOffset,
+                           const LayoutPoint& pointInContainer,
+                           const LayoutPoint& accumulatedOffset,
                            int lineTop,
                            int lineBottom);
 

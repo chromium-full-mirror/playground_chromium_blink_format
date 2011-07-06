@@ -72,8 +72,8 @@ class RenderWidget : public RenderReplaced, private OverlapTestRequestClient {
   virtual void setSelectionState(SelectionState);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const IntPoint& pointInContainer,
-                           const IntPoint& accumulatedOffset,
+                           const LayoutPoint& pointInContainer,
+                           const LayoutPoint& accumulatedOffset,
                            HitTestAction);
   virtual void setOverlapTestResult(bool);
 

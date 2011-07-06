@@ -70,8 +70,8 @@ class RenderTextControlSingleLine : public RenderTextControl,
 
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
-                           const IntPoint& pointInContainer,
-                           const IntPoint& accumulatedOffset,
+                           const LayoutPoint& pointInContainer,
+                           const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
   virtual void autoscroll();

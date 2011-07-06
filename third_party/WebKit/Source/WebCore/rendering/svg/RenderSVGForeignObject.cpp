@@ -158,15 +158,15 @@ bool RenderSVGForeignObject::nodeAtFloatPoint(const HitTestRequest& request,
       !m_viewport.contains(localPoint))
     return false;
 
-  IntPoint roundedLocalPoint = roundedIntPoint(localPoint);
-  return RenderBlock::nodeAtPoint(request, result, roundedLocalPoint,
-                                  IntPoint(), hitTestAction);
+  return RenderBlock::nodeAtPoint(request, result,
+                                  roundedLayoutPoint(localPoint), LayoutPoint(),
+                                  hitTestAction);
 }
 
 bool RenderSVGForeignObject::nodeAtPoint(const HitTestRequest&,
                                          HitTestResult&,
-                                         const IntPoint&,
-                                         const IntPoint&,
+                                         const LayoutPoint&,
+                                         const LayoutPoint&,
                                          HitTestAction) {
   ASSERT_NOT_REACHED();
   return false;

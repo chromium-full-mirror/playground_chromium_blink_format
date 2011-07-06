@@ -79,8 +79,8 @@ class RenderSVGModelObject : public RenderObject {
   // This method should never be called, SVG uses a different nodeAtPoint method
   bool nodeAtPoint(const HitTestRequest&,
                    HitTestResult&,
-                   const IntPoint& pointInContainer,
-                   const IntPoint& accumulatedOffset,
+                   const LayoutPoint& pointInContainer,
+                   const LayoutPoint& accumulatedOffset,
                    HitTestAction);
 };
 }

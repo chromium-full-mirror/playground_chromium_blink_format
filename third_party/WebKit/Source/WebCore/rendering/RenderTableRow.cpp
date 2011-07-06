@@ -202,8 +202,8 @@ IntRect RenderTableRow::clippedOverflowRectForRepaint(
 // Hit Testing
 bool RenderTableRow::nodeAtPoint(const HitTestRequest& request,
                                  HitTestResult& result,
-                                 const IntPoint& pointInContainer,
-                                 const IntPoint& accumulatedOffset,
+                                 const LayoutPoint& pointInContainer,
+                                 const LayoutPoint& accumulatedOffset,
                                  HitTestAction action) {
   // Table rows cannot ever be hit tested.  Effectively they do not exist.
   // Just forward to our children always.
@@ -217,12 +217,12 @@ bool RenderTableRow::nodeAtPoint(const HitTestRequest& request,
     // reasons anyway),
     // then we can remove this check.
     if (child->isTableCell() && !toRenderBox(child)->hasSelfPaintingLayer()) {
-      IntPoint cellPoint =
+      LayoutPoint cellPoint =
           flipForWritingMode(toRenderTableCell(child), accumulatedOffset,
                              ParentToChildFlippingAdjustment);
       if (child->nodeAtPoint(request, result, pointInContainer, cellPoint,
                              action)) {
-        updateHitTestResult(result, pointInContainer - toSize(cellPoint));
+        updateHitTestResult(result, pointInContainer - toLayoutSize(cellPoint));
         return true;
       }
     }

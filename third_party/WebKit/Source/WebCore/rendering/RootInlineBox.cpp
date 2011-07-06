@@ -214,15 +214,15 @@ void RootInlineBox::paint(PaintInfo& paintInfo,
 
 bool RootInlineBox::nodeAtPoint(const HitTestRequest& request,
                                 HitTestResult& result,
-                                const IntPoint& pointInContainer,
-                                const IntPoint& accumulatedOffset,
+                                const LayoutPoint& pointInContainer,
+                                const LayoutPoint& accumulatedOffset,
                                 int lineTop,
                                 int lineBottom) {
   if (hasEllipsisBox() && visibleToHitTesting()) {
     if (ellipsisBox()->nodeAtPoint(request, result, pointInContainer,
                                    accumulatedOffset, lineTop, lineBottom)) {
       renderer()->updateHitTestResult(
-          result, pointInContainer - toSize(accumulatedOffset));
+          result, pointInContainer - toLayoutSize(accumulatedOffset));
       return true;
     }
   }

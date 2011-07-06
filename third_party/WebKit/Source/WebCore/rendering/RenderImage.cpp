@@ -419,8 +419,8 @@ HTMLMapElement* RenderImage::imageMap() const {
 
 bool RenderImage::nodeAtPoint(const HitTestRequest& request,
                               HitTestResult& result,
-                              const IntPoint& pointInContainer,
-                              const IntPoint& accumulatedOffset,
+                              const LayoutPoint& pointInContainer,
+                              const LayoutPoint& accumulatedOffset,
                               HitTestAction hitTestAction) {
   HitTestResult tempResult(result.point(), result.topPadding(),
                            result.rightPadding(), result.bottomPadding(),
@@ -432,12 +432,14 @@ bool RenderImage::nodeAtPoint(const HitTestRequest& request,
     if (HTMLMapElement* map = imageMap()) {
       IntRect contentBox = contentBoxRect();
       float zoom = style()->effectiveZoom();
-      int mapX = lroundf((pointInContainer.x() - accumulatedOffset.x() -
-                          this->x() - contentBox.x()) /
-                         zoom);
-      int mapY = lroundf((pointInContainer.y() - accumulatedOffset.y() -
-                          this->y() - contentBox.y()) /
-                         zoom);
+      LayoutUnit mapX =
+          roundedLayoutUnit((pointInContainer.x() - accumulatedOffset.x() -
+                             this->x() - contentBox.x()) /
+                            zoom);
+      LayoutUnit mapY =
+          roundedLayoutUnit((pointInContainer.y() - accumulatedOffset.y() -
+                             this->y() - contentBox.y()) /
+                            zoom);
       if (map->mapMouseEvent(mapX, mapY, contentBox.size(), tempResult))
         tempResult.setInnerNonSharedNode(node());
     }
