@@ -184,6 +184,8 @@ class WXDLLIMPEXP_WEBKIT wxWebFrame {
   WebFramePrivate* m_impl;
 };
 
+#ifndef SWIG
 wxWebFrame* kit(WebCore::Frame*);
+#endif
 
 #endif  // ifndef WXWEBFRAME_H
