@@ -63,6 +63,7 @@ typedef void (*V_DFGOperation_EJJI)(ExecState*,
                                     EncodedJSValue,
                                     Identifier*);
 typedef double (*D_DFGOperation_DD)(double, double);
+typedef void* (*P_DFGOperation_E)(ExecState*);
 
 // These routines are provide callbacks out to C++ implementations of operations
 // too complex to JIT.
@@ -164,6 +165,8 @@ bool operationCompareStrictEq(ExecState*,
                               EncodedJSValue encodedOp2);
 void* operationVirtualCall(ExecState*);
 void* operationLinkCall(ExecState*);
+void* operationVirtualConstruct(ExecState*);
+void* operationLinkConstruct(ExecState*);
 
 // This method is used to lookup an exception hander, keyed by faultLocation,
 // which is

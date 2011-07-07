@@ -659,11 +659,12 @@ void dfgRepatchPutByID(ExecState* exec,
                    appropriatePutByIdFunction(slot, putKind));
 }
 
-void dfgLinkCall(ExecState* exec,
-                 CallLinkInfo& callLinkInfo,
-                 CodeBlock* calleeCodeBlock,
-                 JSFunction* callee,
-                 MacroAssemblerCodePtr codePtr) {
+void dfgLinkFor(ExecState* exec,
+                CallLinkInfo& callLinkInfo,
+                CodeBlock* calleeCodeBlock,
+                JSFunction* callee,
+                MacroAssemblerCodePtr codePtr,
+                CodeSpecializationKind kind) {
   CodeBlock* callerCodeBlock = exec->callerFrame()->codeBlock();
 
   RepatchBuffer repatchBuffer(callerCodeBlock);
@@ -678,8 +679,14 @@ void dfgLinkCall(ExecState* exec,
     repatchBuffer.relink(callLinkInfo.hotPathOther, codePtr);
   }
 
+  if (kind == CodeForCall) {
+    repatchBuffer.relink(CodeLocationCall(callLinkInfo.callReturnLocation),
+                         operationVirtualCall);
+    return;
+  }
+  ASSERT(kind == CodeForConstruct);
   repatchBuffer.relink(CodeLocationCall(callLinkInfo.callReturnLocation),
-                       operationVirtualCall);
+                       operationVirtualConstruct);
 }
 }
 }  // namespace JSC::DFG
