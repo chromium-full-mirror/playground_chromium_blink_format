@@ -40,7 +40,10 @@
 namespace WebCore {
 
 RenderSurfaceChromium::RenderSurfaceChromium(CCLayerImpl* owningLayer)
-    : m_owningLayer(owningLayer), m_maskLayer(0), m_skipsDraw(false) {}
+    : m_owningLayer(owningLayer),
+      m_maskLayer(0),
+      m_skipsDraw(false),
+      m_drawOpacity(1) {}
 
 RenderSurfaceChromium::~RenderSurfaceChromium() {
   cleanupResources();
