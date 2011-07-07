@@ -57,8 +57,8 @@ class RenderText : public RenderObject {
   InlineTextBox* createInlineTextBox();
   void dirtyLineBoxes(bool fullLayout);
 
-  virtual void absoluteRects(Vector<IntRect>&,
-                             const IntPoint& accumulatedOffset);
+  virtual void absoluteRects(Vector<LayoutRect>&,
+                             const LayoutPoint& accumulatedOffset);
   void absoluteRectsForRange(Vector<IntRect>&,
                              unsigned startOffset = 0,
                              unsigned endOffset = UINT_MAX,

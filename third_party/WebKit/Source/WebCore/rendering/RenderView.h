@@ -97,8 +97,8 @@ class RenderView : public RenderBlock {
 
   bool printing() const;
 
-  virtual void absoluteRects(Vector<IntRect>&,
-                             const IntPoint& accumulatedOffset);
+  virtual void absoluteRects(Vector<LayoutRect>&,
+                             const LayoutPoint& accumulatedOffset);
   virtual void absoluteQuads(Vector<FloatQuad>&);
 
 #if USE(ACCELERATED_COMPOSITING)

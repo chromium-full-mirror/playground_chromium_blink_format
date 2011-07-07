@@ -82,7 +82,8 @@ IntRect RenderSVGModelObject::outlineBoundsForRepaint(
   return containerRelativeQuad.enclosingBoundingBox();
 }
 
-void RenderSVGModelObject::absoluteRects(Vector<IntRect>&, const IntPoint&) {
+void RenderSVGModelObject::absoluteRects(Vector<LayoutRect>&,
+                                         const LayoutPoint&) {
   // This code path should never be taken for SVG, as we're assuming
   // useTransforms=true everywhere, absoluteQuads should be used.
   ASSERT_NOT_REACHED();

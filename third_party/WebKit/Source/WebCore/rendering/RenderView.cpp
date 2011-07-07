@@ -344,9 +344,9 @@ void RenderView::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
     rect = m_layer->transform()->mapRect(rect);
 }
 
-void RenderView::absoluteRects(Vector<IntRect>& rects,
-                               const IntPoint& accumulatedOffset) {
-  rects.append(IntRect(accumulatedOffset, m_layer->size()));
+void RenderView::absoluteRects(Vector<LayoutRect>& rects,
+                               const LayoutPoint& accumulatedOffset) {
+  rects.append(LayoutRect(accumulatedOffset, m_layer->size()));
 }
 
 void RenderView::absoluteQuads(Vector<FloatQuad>& quads) {
