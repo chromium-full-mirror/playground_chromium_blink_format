@@ -6916,8 +6916,8 @@ IntRect RenderBlock::localCaretRect(InlineBox* inlineBox,
   return IntRect(x, y, caretWidth, height);
 }
 
-void RenderBlock::addFocusRingRects(Vector<IntRect>& rects,
-                                    const IntPoint& additionalOffset) {
+void RenderBlock::addFocusRingRects(Vector<LayoutRect>& rects,
+                                    const LayoutPoint& additionalOffset) {
   // For blocks inside inlines, we go ahead and include margins so that we run
   // right up to the
   // inline boxes above and below us (thus getting merged with them to form a
@@ -6933,23 +6933,26 @@ void RenderBlock::addFocusRingRects(Vector<IntRect>& rects,
     bool prevInlineHasLineBox =
         toRenderInline(inlineElementContinuation()->node()->renderer())
             ->firstLineBox();
-    int topMargin = prevInlineHasLineBox ? collapsedMarginBefore() : 0;
-    int bottomMargin = nextInlineHasLineBox ? collapsedMarginAfter() : 0;
-    IntRect rect(additionalOffset.x(), additionalOffset.y() - topMargin,
-                 width(), height() + topMargin + bottomMargin);
+    float topMargin = prevInlineHasLineBox ? collapsedMarginBefore()
+                                           : static_cast<LayoutUnit>(0);
+    float bottomMargin = nextInlineHasLineBox ? collapsedMarginAfter()
+                                              : static_cast<LayoutUnit>(0);
+    LayoutRect rect(additionalOffset.x(), additionalOffset.y() - topMargin,
+                    width(), height() + topMargin + bottomMargin);
     if (!rect.isEmpty())
       rects.append(rect);
   } else if (width() && height())
-    rects.append(IntRect(additionalOffset, size()));
+    rects.append(LayoutRect(additionalOffset, size()));
 
   if (!hasOverflowClip() && !hasControlClip()) {
     for (RootInlineBox* curr = firstRootBox(); curr;
          curr = curr->nextRootBox()) {
-      int top = max(curr->lineTop(), curr->logicalTop());
-      int bottom =
+      LayoutUnit top = max(curr->lineTop(), curr->logicalTop());
+      LayoutUnit bottom =
           min(curr->lineBottom(), curr->logicalTop() + curr->logicalHeight());
-      IntRect rect(additionalOffset.x() + curr->x(), additionalOffset.y() + top,
-                   curr->logicalWidth(), bottom - top);
+      LayoutRect rect(additionalOffset.x() + curr->x(),
+                      additionalOffset.y() + top, curr->logicalWidth(),
+                      bottom - top);
       if (!rect.isEmpty())
         rects.append(rect);
     }
@@ -6971,7 +6974,7 @@ void RenderBlock::addFocusRingRects(Vector<IntRect>& rects,
 
   if (inlineElementContinuation())
     inlineElementContinuation()->addFocusRingRects(
-        rects, flooredIntPoint(
+        rects, flooredLayoutPoint(
                    additionalOffset +
                    inlineElementContinuation()->containingBlock()->location() -
                    location()));

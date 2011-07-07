@@ -63,7 +63,7 @@ class RenderSVGImage : public RenderSVGModelObject {
     return m_repaintBoundingBox;
   }
 
-  virtual void addFocusRingRects(Vector<IntRect>&, const IntPoint&);
+  virtual void addFocusRingRects(Vector<LayoutRect>&, const LayoutPoint&);
 
   virtual void imageChanged(WrappedImagePtr, const IntRect* = 0);
 

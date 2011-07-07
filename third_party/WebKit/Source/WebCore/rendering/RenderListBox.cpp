@@ -316,8 +316,8 @@ void RenderListBox::paintObject(PaintInfo& paintInfo,
   }
 }
 
-void RenderListBox::addFocusRingRects(Vector<IntRect>& rects,
-                                      const IntPoint& additionalOffset) {
+void RenderListBox::addFocusRingRects(Vector<LayoutRect>& rects,
+                                      const LayoutPoint& additionalOffset) {
   if (!isSpatialNavigationEnabled(frame()))
     return RenderBlock::addFocusRingRects(rects, additionalOffset);
 

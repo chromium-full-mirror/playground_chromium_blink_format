@@ -962,7 +962,7 @@ class RenderObject : public CachedResourceClient {
                                  const IntSize& offsetInContainer,
                                  TransformationMatrix&) const;
 
-  virtual void addFocusRingRects(Vector<IntRect>&, const IntPoint&){};
+  virtual void addFocusRingRects(Vector<LayoutRect>&, const LayoutPoint&){};
 
   IntRect absoluteOutlineBounds() const { return outlineBoundsForRepaint(0); }
 
