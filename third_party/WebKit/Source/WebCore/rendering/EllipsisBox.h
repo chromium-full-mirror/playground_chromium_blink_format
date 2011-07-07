@@ -54,7 +54,10 @@ class EllipsisBox : public InlineBox {
         m_markupBox(markupBox),
         m_selectionState(RenderObject::SelectionNone) {}
 
-  virtual void paint(PaintInfo&, const IntPoint&, int lineTop, int lineBottom);
+  virtual void paint(PaintInfo&,
+                     const LayoutPoint&,
+                     LayoutUnit lineTop,
+                     LayoutUnit lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            const LayoutPoint& pointInContainer,
@@ -72,7 +75,7 @@ class EllipsisBox : public InlineBox {
     return m_selectionState;
   }
   void paintSelection(GraphicsContext*,
-                      const IntPoint&,
+                      const LayoutPoint&,
                       RenderStyle*,
                       const Font&);
 

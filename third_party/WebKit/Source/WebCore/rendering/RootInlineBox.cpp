@@ -143,9 +143,9 @@ float RootInlineBox::placeEllipsisBox(bool ltr,
 }
 
 void RootInlineBox::paintEllipsisBox(PaintInfo& paintInfo,
-                                     const IntPoint& paintOffset,
-                                     int lineTop,
-                                     int lineBottom) const {
+                                     const LayoutPoint& paintOffset,
+                                     LayoutUnit lineTop,
+                                     LayoutUnit lineBottom) const {
   if (hasEllipsisBox() && paintInfo.shouldPaintWithinRoot(renderer()) &&
       renderer()->style()->visibility() == VISIBLE &&
       paintInfo.phase == PaintPhaseForeground)
@@ -172,7 +172,7 @@ void RootInlineBox::addHighlightOverflow() {
 }
 
 void RootInlineBox::paintCustomHighlight(PaintInfo& paintInfo,
-                                         const IntPoint& paintOffset,
+                                         const LayoutPoint& paintOffset,
                                          const AtomicString& highlightType) {
   if (!paintInfo.shouldPaintWithinRoot(renderer()) ||
       renderer()->style()->visibility() != VISIBLE ||
@@ -199,9 +199,9 @@ void RootInlineBox::paintCustomHighlight(PaintInfo& paintInfo,
 #endif
 
 void RootInlineBox::paint(PaintInfo& paintInfo,
-                          const IntPoint& paintOffset,
-                          int lineTop,
-                          int lineBottom) {
+                          const LayoutPoint& paintOffset,
+                          LayoutUnit lineTop,
+                          LayoutUnit lineBottom) {
   InlineFlowBox::paint(paintInfo, paintOffset, lineTop, lineBottom);
   paintEllipsisBox(paintInfo, paintOffset, lineTop, lineBottom);
 #if PLATFORM(MAC)

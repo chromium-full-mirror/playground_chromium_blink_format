@@ -188,15 +188,15 @@ void InlineBox::adjustPosition(float dx, float dy) {
 }
 
 void InlineBox::paint(PaintInfo& paintInfo,
-                      const IntPoint& paintOffset,
-                      int /* lineTop */,
-                      int /*lineBottom*/) {
+                      const LayoutPoint& paintOffset,
+                      LayoutUnit /* lineTop */,
+                      LayoutUnit /*lineBottom*/) {
   if (!paintInfo.shouldPaintWithinRoot(renderer()) ||
       (paintInfo.phase != PaintPhaseForeground &&
        paintInfo.phase != PaintPhaseSelection))
     return;
 
-  IntPoint childPoint = paintOffset;
+  LayoutPoint childPoint = paintOffset;
   if (parent()
           ->renderer()
           ->style()

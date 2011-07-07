@@ -165,8 +165,8 @@ void RenderScrollbarPart::imageChanged(WrappedImagePtr image,
 }
 
 void RenderScrollbarPart::paintIntoRect(GraphicsContext* graphicsContext,
-                                        const IntPoint& paintOffset,
-                                        const IntRect& rect) {
+                                        const LayoutPoint& paintOffset,
+                                        const LayoutRect& rect) {
   // Make sure our dimensions match the rect.
   setLocation(rect.location() - toSize(paintOffset));
   setWidth(rect.width());

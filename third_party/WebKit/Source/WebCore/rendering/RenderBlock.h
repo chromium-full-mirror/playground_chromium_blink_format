@@ -786,16 +786,16 @@ class RenderBlock : public RenderBox {
 
   // End of functions defined in RenderBlockLineLayout.cpp.
 
-  void paintFloats(PaintInfo&, const IntPoint&, bool preservePhase = false);
-  void paintContents(PaintInfo&, const IntPoint&);
+  void paintFloats(PaintInfo&, const LayoutPoint&, bool preservePhase = false);
+  void paintContents(PaintInfo&, const LayoutPoint&);
   void paintColumnContents(PaintInfo&,
-                           const IntPoint&,
+                           const LayoutPoint&,
                            bool paintFloats = false);
-  void paintColumnRules(PaintInfo&, const IntPoint&);
-  void paintChildren(PaintInfo&, const IntPoint&);
-  void paintEllipsisBoxes(PaintInfo&, const IntPoint&);
-  void paintSelection(PaintInfo&, const IntPoint&);
-  void paintCaret(PaintInfo&, const IntPoint&, CaretType);
+  void paintColumnRules(PaintInfo&, const LayoutPoint&);
+  void paintChildren(PaintInfo&, const LayoutPoint&);
+  void paintEllipsisBoxes(PaintInfo&, const LayoutPoint&);
+  void paintSelection(PaintInfo&, const LayoutPoint&);
+  void paintCaret(PaintInfo&, const LayoutPoint&, CaretType);
 
   FloatingObject* insertFloatingObject(RenderBox*);
   void removeFloatingObject(RenderBox*);

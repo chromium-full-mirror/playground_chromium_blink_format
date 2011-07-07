@@ -2680,7 +2680,7 @@ void RenderBlock::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset) {
 }
 
 void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
-                                   const IntPoint& paintOffset) {
+                                   const LayoutPoint& paintOffset) {
   if (paintInfo.context->paintingDisabled())
     return;
 
@@ -2688,8 +2688,8 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
       style()->visitedDependentColor(CSSPropertyWebkitColumnRuleColor);
   bool ruleTransparent = style()->columnRuleIsTransparent();
   EBorderStyle ruleStyle = style()->columnRuleStyle();
-  int ruleWidth = style()->columnRuleWidth();
-  int colGap = columnGap();
+  LayoutUnit ruleWidth = style()->columnRuleWidth();
+  LayoutUnit colGap = columnGap();
   bool renderRule =
       ruleStyle > BHIDDEN && !ruleTransparent && ruleWidth <= colGap;
   if (!renderRule)
@@ -2698,10 +2698,10 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
   // We need to do multiple passes, breaking up our child painting into strips.
   ColumnInfo* colInfo = columnInfo();
   unsigned colCount = columnCount(colInfo);
-  int currLogicalLeftOffset =
+  LayoutUnit currLogicalLeftOffset =
       style()->isLeftToRightDirection() ? 0 : contentLogicalWidth();
-  int ruleAdd = logicalLeftOffsetForContent();
-  int ruleLogicalLeft =
+  LayoutUnit ruleAdd = logicalLeftOffsetForContent();
+  LayoutUnit ruleLogicalLeft =
       style()->isLeftToRightDirection() ? 0 : contentLogicalWidth();
 
   const AffineTransform& currentCTM = paintInfo.context->getCTM();
@@ -2710,7 +2710,7 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
   for (unsigned i = 0; i < colCount; i++) {
     LayoutRect colRect = columnRectAt(colInfo, i);
 
-    int inlineDirectionSize =
+    LayoutUnit inlineDirectionSize =
         isHorizontalWritingMode() ? colRect.width() : colRect.height();
 
     // Move to the next position.
@@ -2724,18 +2724,20 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
 
     // Now paint the column rule.
     if (i < colCount - 1) {
-      int ruleLeft =
+      LayoutUnit ruleLeft =
           isHorizontalWritingMode()
               ? paintOffset.x() + ruleLogicalLeft - ruleWidth / 2 + ruleAdd
               : paintOffset.x() + borderBefore() + paddingBefore();
-      int ruleRight = isHorizontalWritingMode() ? ruleLeft + ruleWidth
-                                                : ruleLeft + contentWidth();
-      int ruleTop =
+      LayoutUnit ruleRight = isHorizontalWritingMode()
+                                 ? ruleLeft + ruleWidth
+                                 : ruleLeft + contentWidth();
+      LayoutUnit ruleTop =
           isHorizontalWritingMode()
               ? paintOffset.y() + borderTop() + paddingTop()
               : paintOffset.y() + ruleLogicalLeft - ruleWidth / 2 + ruleAdd;
-      int ruleBottom = isHorizontalWritingMode() ? ruleTop + contentHeight()
-                                                 : ruleTop + ruleWidth;
+      LayoutUnit ruleBottom = isHorizontalWritingMode()
+                                  ? ruleTop + contentHeight()
+                                  : ruleTop + ruleWidth;
       drawLineForBoxSide(paintInfo.context, ruleLeft, ruleTop, ruleRight,
                          ruleBottom,
                          style()->isLeftToRightDirection() ? BSLeft : BSRight,
@@ -2747,7 +2749,7 @@ void RenderBlock::paintColumnRules(PaintInfo& paintInfo,
 }
 
 void RenderBlock::paintColumnContents(PaintInfo& paintInfo,
-                                      const IntPoint& paintOffset,
+                                      const LayoutPoint& paintOffset,
                                       bool paintingFloats) {
   // We need to do multiple passes, breaking up our child painting into strips.
   GraphicsContext* context = paintInfo.context;
@@ -2755,17 +2757,18 @@ void RenderBlock::paintColumnContents(PaintInfo& paintInfo,
   unsigned colCount = columnCount(colInfo);
   if (!colCount)
     return;
-  int currLogicalTopOffset = 0;
+  LayoutUnit currLogicalTopOffset = 0;
   for (unsigned i = 0; i < colCount; i++) {
     // For each rect, we clip to the rect, and then we adjust our coords.
     LayoutRect colRect = columnRectAt(colInfo, i);
     flipForWritingMode(colRect);
-    int logicalLeftOffset =
+    LayoutUnit logicalLeftOffset =
         (isHorizontalWritingMode() ? colRect.x() : colRect.y()) -
         logicalLeftOffsetForContent();
-    IntSize offset = isHorizontalWritingMode()
-                         ? IntSize(logicalLeftOffset, currLogicalTopOffset)
-                         : IntSize(currLogicalTopOffset, logicalLeftOffset);
+    LayoutSize offset =
+        isHorizontalWritingMode()
+            ? LayoutSize(logicalLeftOffset, currLogicalTopOffset)
+            : LayoutSize(currLogicalTopOffset, logicalLeftOffset);
     colRect.moveBy(paintOffset);
     PaintInfo info(paintInfo);
     info.rect.intersect(colRect);
@@ -2778,7 +2781,7 @@ void RenderBlock::paintColumnContents(PaintInfo& paintInfo,
       context->clip(colRect);
 
       // Adjust our x and y when painting.
-      IntPoint adjustedPaintOffset = paintOffset + offset;
+      LayoutPoint adjustedPaintOffset = paintOffset + offset;
       if (paintingFloats)
         paintFloats(info, adjustedPaintOffset,
                     paintInfo.phase == PaintPhaseSelection ||
@@ -2787,7 +2790,7 @@ void RenderBlock::paintColumnContents(PaintInfo& paintInfo,
         paintContents(info, adjustedPaintOffset);
     }
 
-    int blockDelta =
+    LayoutUnit blockDelta =
         (isHorizontalWritingMode() ? colRect.height() : colRect.width());
     if (style()->isFlippedBlocksWritingMode())
       currLogicalTopOffset += blockDelta;
@@ -2797,7 +2800,7 @@ void RenderBlock::paintColumnContents(PaintInfo& paintInfo,
 }
 
 void RenderBlock::paintContents(PaintInfo& paintInfo,
-                                const IntPoint& paintOffset) {
+                                const LayoutPoint& paintOffset) {
   // Avoid painting descendants of the root element when stylesheets haven't
   // loaded.  This eliminates FOUC.
   // It's ok not to draw, because later on, when all the stylesheets do load,
@@ -2813,7 +2816,7 @@ void RenderBlock::paintContents(PaintInfo& paintInfo,
 }
 
 void RenderBlock::paintChildren(PaintInfo& paintInfo,
-                                const IntPoint& paintOffset) {
+                                const LayoutPoint& paintOffset) {
   PaintPhase newPhase = (paintInfo.phase == PaintPhaseChildOutlines)
                             ? PaintPhaseOutline
                             : paintInfo.phase;
@@ -2839,7 +2842,7 @@ void RenderBlock::paintChildren(PaintInfo& paintInfo,
     bool checkBeforeAlways =
         !childrenInline() &&
         (usePrintRect && child->style()->pageBreakBefore() == PBALWAYS);
-    int absoluteChildY = paintOffset.y() + child->y();
+    LayoutUnit absoluteChildY = paintOffset.y() + child->y();
     if (checkBeforeAlways && absoluteChildY > paintInfo.rect.y() &&
         absoluteChildY < paintInfo.rect.maxY()) {
       view()->setBestTruncatedAt(absoluteChildY, this, true);
@@ -2858,7 +2861,7 @@ void RenderBlock::paintChildren(PaintInfo& paintInfo,
       }
     }
 
-    IntPoint childPoint =
+    LayoutPoint childPoint =
         flipForWritingMode(child, paintOffset, ParentToChildFlippingAdjustment);
     if (!child->hasSelfPaintingLayer() && !child->isFloating())
       child->paint(info, childPoint);
@@ -2879,7 +2882,7 @@ void RenderBlock::paintChildren(PaintInfo& paintInfo,
 }
 
 void RenderBlock::paintCaret(PaintInfo& paintInfo,
-                             const IntPoint& paintOffset,
+                             const LayoutPoint& paintOffset,
                              CaretType type) {
   // Paint the caret if the FrameSelection says so or if caret browsing is
   // enabled
@@ -2900,7 +2903,7 @@ void RenderBlock::paintCaret(PaintInfo& paintInfo,
     // Convert the painting offset into the local coordinate system of this
     // renderer,
     // to match the localCaretRect computed by the FrameSelection
-    IntPoint adjustedPaintOffset = paintOffset;
+    LayoutPoint adjustedPaintOffset = paintOffset;
     offsetForContents(adjustedPaintOffset);
 
     if (type == CursorCaret)
@@ -2971,7 +2974,7 @@ void RenderBlock::paintObject(PaintInfo& paintInfo,
   if ((paintPhase == PaintPhaseOutline ||
        paintPhase == PaintPhaseSelfOutline) &&
       hasOutline() && style()->visibility() == VISIBLE)
-    paintOutline(paintInfo.context, IntRect(paintOffset, size()));
+    paintOutline(paintInfo.context, LayoutRect(paintOffset, size()));
 
   // 6. paint continuation outlines.
   if ((paintPhase == PaintPhaseOutline ||
@@ -3034,7 +3037,7 @@ IntPoint RenderBlock::flipFloatForWritingMode(const FloatingObject* child,
 }
 
 void RenderBlock::paintFloats(PaintInfo& paintInfo,
-                              const IntPoint& paintOffset,
+                              const LayoutPoint& paintOffset,
                               bool preservePhase) {
   if (!m_floatingObjects)
     return;
@@ -3049,11 +3052,11 @@ void RenderBlock::paintFloats(PaintInfo& paintInfo,
       PaintInfo currentPaintInfo(paintInfo);
       currentPaintInfo.phase =
           preservePhase ? paintInfo.phase : PaintPhaseBlockBackground;
-      IntPoint childPoint = flipFloatForWritingMode(
-          r, IntPoint(paintOffset.x() + xPositionForFloatIncludingMargin(r) -
-                          r->m_renderer->x(),
-                      paintOffset.y() + yPositionForFloatIncludingMargin(r) -
-                          r->m_renderer->y()));
+      LayoutPoint childPoint = flipFloatForWritingMode(
+          r, LayoutPoint(paintOffset.x() + xPositionForFloatIncludingMargin(r) -
+                             r->m_renderer->x(),
+                         paintOffset.y() + yPositionForFloatIncludingMargin(r) -
+                             r->m_renderer->y()));
       r->m_renderer->paint(currentPaintInfo, childPoint);
       if (!preservePhase) {
         currentPaintInfo.phase = PaintPhaseChildBlockBackgrounds;
@@ -3070,7 +3073,7 @@ void RenderBlock::paintFloats(PaintInfo& paintInfo,
 }
 
 void RenderBlock::paintEllipsisBoxes(PaintInfo& paintInfo,
-                                     const IntPoint& paintOffset) {
+                                     const LayoutPoint& paintOffset) {
   if (!paintInfo.shouldPaintWithinRoot(this) || !firstLineBox())
     return;
 
@@ -3078,9 +3081,9 @@ void RenderBlock::paintEllipsisBoxes(PaintInfo& paintInfo,
       paintInfo.phase == PaintPhaseForeground) {
     // We can check the first box and last box and avoid painting if we don't
     // intersect.
-    int yPos = paintOffset.y() + firstLineBox()->y();
-    int h = lastLineBox()->y() + lastLineBox()->logicalHeight() -
-            firstLineBox()->y();
+    LayoutUnit yPos = paintOffset.y() + firstLineBox()->y();
+    LayoutUnit h = lastLineBox()->y() + lastLineBox()->logicalHeight() -
+                   firstLineBox()->y();
     if (yPos >= paintInfo.rect.maxY() || yPos + h <= paintInfo.rect.y())
       return;
 
@@ -3150,7 +3153,7 @@ bool RenderBlock::paintsContinuationOutline(RenderInline* flow) {
 }
 
 void RenderBlock::paintContinuationOutlines(PaintInfo& info,
-                                            const IntPoint& paintOffset) {
+                                            const LayoutPoint& paintOffset) {
   ContinuationOutlineTableMap* table = continuationOutlineTable();
   if (table->isEmpty())
     return;
@@ -3159,7 +3162,7 @@ void RenderBlock::paintContinuationOutlines(PaintInfo& info,
   if (!continuations)
     return;
 
-  IntPoint accumulatedPaintOffset = paintOffset;
+  LayoutPoint accumulatedPaintOffset = paintOffset;
   // Paint each continuation outline.
   ListHashSet<RenderInline*>::iterator end = continuations->end();
   for (ListHashSet<RenderInline*>::iterator it = continuations->begin();
@@ -3233,20 +3236,21 @@ GapRects RenderBlock::selectionGapRectsForRepaint(
 }
 
 void RenderBlock::paintSelection(PaintInfo& paintInfo,
-                                 const IntPoint& paintOffset) {
+                                 const LayoutPoint& paintOffset) {
   if (shouldPaintSelectionGaps() && paintInfo.phase == PaintPhaseForeground) {
-    int lastTop = 0;
-    int lastLeft = logicalLeftSelectionOffset(this, lastTop);
-    int lastRight = logicalRightSelectionOffset(this, lastTop);
+    LayoutUnit lastTop = 0;
+    LayoutUnit lastLeft = logicalLeftSelectionOffset(this, lastTop);
+    LayoutUnit lastRight = logicalRightSelectionOffset(this, lastTop);
     GraphicsContextStateSaver stateSaver(*paintInfo.context);
 
-    IntRect gapRectsBounds = selectionGaps(
-        this, paintOffset, IntSize(), lastTop, lastLeft, lastRight, &paintInfo);
+    LayoutRect gapRectsBounds =
+        selectionGaps(this, paintOffset, LayoutSize(), lastTop, lastLeft,
+                      lastRight, &paintInfo);
     if (!gapRectsBounds.isEmpty()) {
       if (RenderLayer* layer = enclosingLayer()) {
         gapRectsBounds.moveBy(-paintOffset);
         if (!hasLayer()) {
-          IntRect localBounds(gapRectsBounds);
+          LayoutRect localBounds(gapRectsBounds);
           flipForWritingMode(localBounds);
           gapRectsBounds =
               localToContainerQuad(FloatRect(localBounds), layer->renderer())

@@ -981,8 +981,8 @@ static inline bool compareCellPositions(RenderTableCell* elem1,
 
 void RenderTableSection::paintCell(RenderTableCell* cell,
                                    PaintInfo& paintInfo,
-                                   const IntPoint& paintOffset) {
-  IntPoint cellPoint =
+                                   const LayoutPoint& paintOffset) {
+  LayoutPoint cellPoint =
       flipForWritingMode(cell, paintOffset, ParentToChildFlippingAdjustment);
   PaintPhase paintPhase = paintInfo.phase;
   RenderTableRow* row = toRenderTableRow(cell->parent());

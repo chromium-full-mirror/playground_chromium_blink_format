@@ -1130,7 +1130,7 @@ void RenderTableCell::paintCollapsedBorder(GraphicsContext* graphicsContext,
 
 void RenderTableCell::paintBackgroundsBehindCell(
     PaintInfo& paintInfo,
-    const IntPoint& paintOffset,
+    const LayoutPoint& paintOffset,
     RenderObject* backgroundObject) {
   if (!paintInfo.shouldPaintWithinRoot(this))
     return;
@@ -1146,7 +1146,7 @@ void RenderTableCell::paintBackgroundsBehindCell(
       !firstChild())
     return;
 
-  IntPoint adjustedPaintOffset = paintOffset;
+  LayoutPoint adjustedPaintOffset = paintOffset;
   if (backgroundObject != this)
     adjustedPaintOffset.move(location());
 
@@ -1163,13 +1163,14 @@ void RenderTableCell::paintBackgroundsBehindCell(
         tableElt->collapseBorders();
     GraphicsContextStateSaver stateSaver(*paintInfo.context, shouldClip);
     if (shouldClip) {
-      IntRect clipRect(adjustedPaintOffset.x() + borderLeft(),
-                       adjustedPaintOffset.y() + borderTop(),
-                       width() - borderLeft() - borderRight(),
-                       height() - borderTop() - borderBottom());
+      LayoutRect clipRect(adjustedPaintOffset.x() + borderLeft(),
+                          adjustedPaintOffset.y() + borderTop(),
+                          width() - borderLeft() - borderRight(),
+                          height() - borderTop() - borderBottom());
       paintInfo.context->clip(clipRect);
     }
-    paintFillLayers(paintInfo, c, bgLayer, IntRect(adjustedPaintOffset, size()),
+    paintFillLayers(paintInfo, c, bgLayer,
+                    LayoutRect(adjustedPaintOffset, size()),
                     BackgroundBleedNone, CompositeSourceOver, backgroundObject);
   }
 }

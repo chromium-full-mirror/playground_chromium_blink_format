@@ -56,7 +56,7 @@ class RenderReplaced : public RenderBox {
   void setHasIntrinsicSize() { m_hasIntrinsicSize = true; }
 
   virtual void paint(PaintInfo&, const LayoutPoint&);
-  bool shouldPaint(PaintInfo&, const IntPoint&);
+  bool shouldPaint(PaintInfo&, const LayoutPoint&);
   IntRect localSelectionRect(bool checkWhetherSelected = true)
       const;  // This is in local coordinates, but it's a physical rect (so the
               // top left corner is physical top left).

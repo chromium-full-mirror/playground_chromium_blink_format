@@ -535,9 +535,9 @@ static inline AffineTransform rotation(const FloatRect& boxRect,
 }
 
 void InlineTextBox::paint(PaintInfo& paintInfo,
-                          const IntPoint& paintOffset,
-                          int /*lineTop*/,
-                          int /*lineBottom*/) {
+                          const LayoutPoint& paintOffset,
+                          LayoutUnit /*lineTop*/,
+                          LayoutUnit /*lineBottom*/) {
   if (isLineBreak() || !paintInfo.shouldPaintWithinRoot(renderer()) ||
       renderer()->style()->visibility() != VISIBLE ||
       m_truncation == cFullTruncation || paintInfo.phase == PaintPhaseOutline ||
@@ -547,16 +547,18 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
   ASSERT(paintInfo.phase != PaintPhaseSelfOutline &&
          paintInfo.phase != PaintPhaseChildOutlines);
 
-  int logicalLeftSide = logicalLeftVisualOverflow();
-  int logicalRightSide = logicalRightVisualOverflow();
-  int logicalStart =
+  LayoutUnit logicalLeftSide = logicalLeftVisualOverflow();
+  LayoutUnit logicalRightSide = logicalRightVisualOverflow();
+  LayoutUnit logicalStart =
       logicalLeftSide + (isHorizontal() ? paintOffset.x() : paintOffset.y());
-  int logicalExtent = logicalRightSide - logicalLeftSide;
+  LayoutUnit logicalExtent = logicalRightSide - logicalLeftSide;
 
-  int paintEnd = isHorizontal() ? paintInfo.rect.maxX() : paintInfo.rect.maxY();
-  int paintStart = isHorizontal() ? paintInfo.rect.x() : paintInfo.rect.y();
+  LayoutUnit paintEnd =
+      isHorizontal() ? paintInfo.rect.maxX() : paintInfo.rect.maxY();
+  LayoutUnit paintStart =
+      isHorizontal() ? paintInfo.rect.x() : paintInfo.rect.y();
 
-  IntPoint adjustedPaintOffset = paintOffset;
+  LayoutPoint adjustedPaintOffset = paintOffset;
 
   if (logicalStart >= paintEnd || logicalStart + logicalExtent <= paintStart)
     return;
@@ -585,13 +587,13 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
       // NOTE: WebKit's behavior differs from that of IE which appears to just
       // overlay the ellipsis on top of the
       // truncated string i.e.  |Hello|CBA| -> |...lo|CBA|
-      int widthOfVisibleText =
+      LayoutUnit widthOfVisibleText =
           toRenderText(renderer())
               ->width(m_start, m_truncation, textPos(), m_firstLine);
-      int widthOfHiddenText = m_logicalWidth - widthOfVisibleText;
-      // FIXME: The hit testing logic also needs to take this translation int
+      LayoutUnit widthOfHiddenText = m_logicalWidth - widthOfVisibleText;
+      // FIXME: The hit testing logic also needs to take this translation into
       // account.
-      IntSize truncationOffset(
+      LayoutSize truncationOffset(
           isLeftToRightDirection() ? widthOfHiddenText : -widthOfHiddenText, 0);
       adjustedPaintOffset.move(isHorizontal()
                                    ? truncationOffset
@@ -608,7 +610,7 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
 
   FloatPoint boxOrigin = locationIncludingFlipping();
   boxOrigin.move(adjustedPaintOffset.x(), adjustedPaintOffset.y());
-  FloatRect boxRect(boxOrigin, IntSize(logicalWidth(), logicalHeight()));
+  FloatRect boxRect(boxOrigin, LayoutSize(logicalWidth(), logicalHeight()));
 
   RenderCombineText* combinedText =
       styleToUse->hasTextCombine() && textRenderer()->isCombineText() &&
@@ -1031,7 +1033,7 @@ void InlineTextBox::paintCompositionBackground(GraphicsContext* context,
 
 #if PLATFORM(MAC)
 
-void InlineTextBox::paintCustomHighlight(const IntPoint& paintOffset,
+void InlineTextBox::paintCustomHighlight(const LayoutPoint& paintOffset,
                                          const AtomicString& type) {
   Frame* frame = renderer()->frame();
   if (!frame)

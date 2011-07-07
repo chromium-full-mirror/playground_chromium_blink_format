@@ -31,9 +31,9 @@
 namespace WebCore {
 
 void EllipsisBox::paint(PaintInfo& paintInfo,
-                        const IntPoint& paintOffset,
-                        int lineTop,
-                        int lineBottom) {
+                        const LayoutPoint& paintOffset,
+                        LayoutUnit lineTop,
+                        LayoutUnit lineBottom) {
   GraphicsContext* context = paintInfo.context;
   RenderStyle* style = m_renderer->style(m_firstLine);
   Color textColor = style->visitedDependentColor(CSSPropertyColor);
@@ -42,7 +42,7 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
   bool setShadow = false;
   if (style->textShadow()) {
     context->setShadow(
-        IntSize(style->textShadow()->x(), style->textShadow()->y()),
+        LayoutSize(style->textShadow()->x(), style->textShadow()->y()),
         style->textShadow()->blur(), style->textShadow()->color(),
         style->colorSpace());
     setShadow = true;
@@ -64,8 +64,8 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
   context->drawText(
       font, RenderBlock::constructTextRun(renderer(), font, m_str, style,
                                           TextRun::AllowTrailingExpansion),
-      IntPoint(x() + paintOffset.x(),
-               y() + paintOffset.y() + style->fontMetrics().ascent()));
+      LayoutPoint(x() + paintOffset.x(),
+                  y() + paintOffset.y() + style->fontMetrics().ascent()));
 
   // Restore the regular fill color.
   if (textColor != context->fillColor())
@@ -76,7 +76,7 @@ void EllipsisBox::paint(PaintInfo& paintInfo,
 
   if (m_markupBox) {
     // Paint the markup box
-    IntPoint adjustedPaintOffset = paintOffset;
+    LayoutPoint adjustedPaintOffset = paintOffset;
     adjustedPaintOffset.move(
         x() + m_logicalWidth - m_markupBox->x(),
         y() + style->fontMetrics().ascent() - (m_markupBox->y() +
@@ -99,7 +99,7 @@ IntRect EllipsisBox::selectionRect() {
 }
 
 void EllipsisBox::paintSelection(GraphicsContext* context,
-                                 const IntPoint& paintOffset,
+                                 const LayoutPoint& paintOffset,
                                  RenderStyle* style,
                                  const Font& font) {
   Color textColor = style->visitedDependentColor(CSSPropertyColor);
@@ -114,8 +114,10 @@ void EllipsisBox::paintSelection(GraphicsContext* context,
     c = Color(0xff - c.red(), 0xff - c.green(), 0xff - c.blue());
 
   GraphicsContextStateSaver stateSaver(*context);
-  int top = root()->selectionTop();
-  int h = root()->selectionHeight();
+  LayoutUnit top = root()->selectionTop();
+  LayoutUnit h = root()->selectionHeight();
+  // FIXME: We'll need to apply the correct clip rounding here:
+  // https://bugs.webkit.org/show_bug.cgi?id=63656
   context->clip(
       IntRect(x() + paintOffset.x(), top + paintOffset.y(), m_logicalWidth, h));
   // FIXME: Why is this always LTR? Fix by passing correct text run flags below.

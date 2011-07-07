@@ -1164,7 +1164,7 @@ bool RenderBox::repaintLayerRectsForImage(WrappedImagePtr image,
 
 #if PLATFORM(MAC)
 
-void RenderBox::paintCustomHighlight(const IntPoint& paintOffset,
+void RenderBox::paintCustomHighlight(const LayoutPoint& paintOffset,
                                      const AtomicString& type,
                                      bool behindText) {
   Frame* frame = this->frame();

@@ -213,7 +213,7 @@ bool RenderLineBoxList::lineIntersectsDirtyRect(RenderBoxModelObject* renderer,
 
 void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
                               PaintInfo& paintInfo,
-                              const IntPoint& paintOffset) const {
+                              const LayoutPoint& paintOffset) const {
   // Only paint during the foreground/selection phases.
   if (paintInfo.phase != PaintPhaseForeground &&
       paintInfo.phase != PaintPhaseSelection &&
@@ -241,7 +241,7 @@ void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
   // NSViews.  Do not add any more code for this.
   RenderView* v = renderer->view();
   bool usePrintRect = !v->printRect().isEmpty();
-  int outlineSize = renderer->maximalOutlineSize(paintInfo.phase);
+  LayoutUnit outlineSize = renderer->maximalOutlineSize(paintInfo.phase);
   if (!anyLineIntersectsRect(renderer, paintInfo.rect, paintOffset,
                              usePrintRect, outlineSize))
     return;
@@ -260,9 +260,9 @@ void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
       // vertical
       // text pages, so we don't have to deal with vertical lines at all here.
       RootInlineBox* root = curr->root();
-      int topForPaginationCheck =
+      LayoutUnit topForPaginationCheck =
           curr->logicalTopVisualOverflow(root->lineTop());
-      int bottomForPaginationCheck = curr->logicalLeftVisualOverflow();
+      LayoutUnit bottomForPaginationCheck = curr->logicalLeftVisualOverflow();
       if (!curr->parent()) {
         // We're a root box.  Use lineTop and lineBottom as well here.
         topForPaginationCheck = min(topForPaginationCheck, root->lineTop());

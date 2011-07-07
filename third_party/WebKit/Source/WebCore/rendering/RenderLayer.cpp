@@ -2446,7 +2446,7 @@ void RenderLayer::updateScrollInfoAfterLayout() {
 }
 
 void RenderLayer::paintOverflowControls(GraphicsContext* context,
-                                        const IntPoint& paintOffset,
+                                        const LayoutPoint& paintOffset,
                                         const IntRect& damageRect,
                                         bool paintingOverlayControls) {
   // Don't do anything if we have no overflow.
@@ -2477,7 +2477,7 @@ void RenderLayer::paintOverflowControls(GraphicsContext* context,
   if (paintingOverlayControls && !hasOverlayScrollbars())
     return;
 
-  IntPoint adjustedPaintOffset = paintOffset;
+  LayoutPoint adjustedPaintOffset = paintOffset;
   if (paintingOverlayControls)
     adjustedPaintOffset = m_cachedOverlayScrollbarOffset;
 
@@ -2517,12 +2517,12 @@ void RenderLayer::paintOverflowControls(GraphicsContext* context,
 }
 
 void RenderLayer::paintScrollCorner(GraphicsContext* context,
-                                    const IntPoint& paintOffset,
-                                    const IntRect& damageRect) {
+                                    const LayoutPoint& paintOffset,
+                                    const LayoutRect& damageRect) {
   RenderBox* box = renderBox();
   ASSERT(box);
 
-  IntRect absRect = scrollCornerRect();
+  LayoutRect absRect = scrollCornerRect();
   absRect.moveBy(paintOffset);
   if (!absRect.intersects(damageRect))
     return;
@@ -2544,15 +2544,15 @@ void RenderLayer::paintScrollCorner(GraphicsContext* context,
 }
 
 void RenderLayer::paintResizer(GraphicsContext* context,
-                               const IntPoint& paintOffset,
-                               const IntRect& damageRect) {
+                               const LayoutPoint& paintOffset,
+                               const LayoutRect& damageRect) {
   if (renderer()->style()->resize() == RESIZE_NONE)
     return;
 
   RenderBox* box = renderBox();
   ASSERT(box);
 
-  IntRect absRect = resizerCornerRect(this, box->borderBoxRect());
+  LayoutRect absRect = resizerCornerRect(this, box->borderBoxRect());
   absRect.moveBy(paintOffset);
   if (!absRect.intersects(damageRect))
     return;
@@ -2570,8 +2570,8 @@ void RenderLayer::paintResizer(GraphicsContext* context,
   // Paint the resizer control.
   DEFINE_STATIC_LOCAL(RefPtr<Image>, resizeCornerImage,
                       (Image::loadPlatformResource("textAreaResizeCorner")));
-  IntPoint imagePoint(absRect.maxX() - resizeCornerImage->width(),
-                      absRect.maxY() - resizeCornerImage->height());
+  LayoutPoint imagePoint(absRect.maxX() - resizeCornerImage->width(),
+                         absRect.maxY() - resizeCornerImage->height());
   context->drawImage(resizeCornerImage.get(), box->style()->colorSpace(),
                      imagePoint);
 
@@ -2581,9 +2581,9 @@ void RenderLayer::paintResizer(GraphicsContext* context,
   if (!hasOverlayScrollbars() && (m_vBar || m_hBar)) {
     GraphicsContextStateSaver stateSaver(*context);
     context->clip(absRect);
-    IntRect largerCorner = absRect;
+    LayoutRect largerCorner = absRect;
     largerCorner.setSize(
-        IntSize(largerCorner.width() + 1, largerCorner.height() + 1));
+        LayoutSize(largerCorner.width() + 1, largerCorner.height() + 1));
     context->setStrokeColor(Color(makeRGB(217, 217, 217)), ColorSpaceDeviceRGB);
     context->setStrokeThickness(1.0f);
     context->setFillColor(Color::transparent, ColorSpaceDeviceRGB);

@@ -1168,10 +1168,10 @@ bool InlineFlowBox::nodeAtPoint(const HitTestRequest& request,
 }
 
 void InlineFlowBox::paint(PaintInfo& paintInfo,
-                          const IntPoint& paintOffset,
-                          int lineTop,
-                          int lineBottom) {
-  IntRect overflowRect(visualOverflowRect(lineTop, lineBottom));
+                          const LayoutPoint& paintOffset,
+                          LayoutUnit lineTop,
+                          LayoutUnit lineBottom) {
+  LayoutRect overflowRect(visualOverflowRect(lineTop, lineBottom));
   overflowRect.inflate(renderer()->maximalOutlineSize(paintInfo.phase));
   flipForWritingMode(overflowRect);
   overflowRect.moveBy(paintOffset);

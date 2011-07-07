@@ -108,9 +108,9 @@ class RootInlineBox : public InlineFlowBox {
   EllipsisBox* ellipsisBox() const;
 
   void paintEllipsisBox(PaintInfo&,
-                        const IntPoint&,
-                        int lineTop,
-                        int lineBottom) const;
+                        const LayoutPoint&,
+                        LayoutUnit lineTop,
+                        LayoutUnit lineBottom) const;
 
   virtual void clearTruncation();
 
@@ -129,11 +129,14 @@ class RootInlineBox : public InlineFlowBox {
 #if PLATFORM(MAC)
   void addHighlightOverflow();
   void paintCustomHighlight(PaintInfo&,
-                            const IntPoint&,
+                            const LayoutPoint&,
                             const AtomicString& highlightType);
 #endif
 
-  virtual void paint(PaintInfo&, const IntPoint&, int lineTop, int lineBottom);
+  virtual void paint(PaintInfo&,
+                     const LayoutPoint&,
+                     LayoutUnit lineTop,
+                     LayoutUnit lineBottom);
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            const LayoutPoint& pointInContainer,

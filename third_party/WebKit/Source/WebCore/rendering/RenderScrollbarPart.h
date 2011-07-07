@@ -45,7 +45,7 @@ class RenderScrollbarPart : public RenderBlock {
   virtual void layout();
   virtual void computePreferredLogicalWidths();
 
-  void paintIntoRect(GraphicsContext*, const IntPoint&, const IntRect&);
+  void paintIntoRect(GraphicsContext*, const LayoutPoint&, const LayoutRect&);
 
  protected:
   virtual void styleWillChange(StyleDifference diff,

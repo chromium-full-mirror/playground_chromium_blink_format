@@ -343,9 +343,9 @@ void RenderListBox::addFocusRingRects(Vector<LayoutRect>& rects,
 }
 
 void RenderListBox::paintScrollbar(PaintInfo& paintInfo,
-                                   const IntPoint& paintOffset) {
+                                   const LayoutPoint& paintOffset) {
   if (m_vBar) {
-    IntRect scrollRect(
+    LayoutRect scrollRect(
         paintOffset.x() + width() - borderRight() - m_vBar->width(),
         paintOffset.y() + borderTop(), m_vBar->width(),
         height() - (borderTop() + borderBottom()));
@@ -377,7 +377,7 @@ static IntSize itemOffsetForAlignment(TextRun textRun,
 }
 
 void RenderListBox::paintItemForeground(PaintInfo& paintInfo,
-                                        const IntPoint& paintOffset,
+                                        const LayoutPoint& paintOffset,
                                         int listIndex) {
   FontCachePurgePreventer fontCachePurgePreventer;
 
@@ -422,7 +422,7 @@ void RenderListBox::paintItemForeground(PaintInfo& paintInfo,
                   itemStyle->direction(), itemStyle->unicodeBidi() == Override,
                   TextRun::NoRounding);
   Font itemFont = style()->font();
-  IntRect r = itemBoundingBoxRect(paintOffset, listIndex);
+  LayoutRect r = itemBoundingBoxRect(paintOffset, listIndex);
   r.move(itemOffsetForAlignment(textRun, itemStyle, itemFont, r));
 
   if (isOptionGroupElement(element)) {
@@ -438,7 +438,7 @@ void RenderListBox::paintItemForeground(PaintInfo& paintInfo,
 }
 
 void RenderListBox::paintItemBackground(PaintInfo& paintInfo,
-                                        const IntPoint& paintOffset,
+                                        const LayoutPoint& paintOffset,
                                         int listIndex) {
   SelectElement* select = toSelectElement(static_cast<Element*>(node()));
   const Vector<Element*>& listItems = select->listItems();
@@ -465,7 +465,7 @@ void RenderListBox::paintItemBackground(PaintInfo& paintInfo,
     ColorSpace colorSpace = element->renderStyle()
                                 ? element->renderStyle()->colorSpace()
                                 : style()->colorSpace();
-    IntRect itemRect = itemBoundingBoxRect(paintOffset, listIndex);
+    LayoutRect itemRect = itemBoundingBoxRect(paintOffset, listIndex);
     itemRect.intersect(controlClipRect(paintOffset));
     paintInfo.context->fillRect(itemRect, backColor, colorSpace);
   }
