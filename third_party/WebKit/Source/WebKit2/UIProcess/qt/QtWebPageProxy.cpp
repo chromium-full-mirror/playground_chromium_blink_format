@@ -124,12 +124,8 @@ QtWebPageProxy::QtWebPageProxy(ViewInterface* viewInterface,
     : m_viewInterface(viewInterface),
       m_context(c),
       m_preferences(0),
-      m_createNewPageFn(0)
-#ifndef QT_NO_UNDOSTACK
-      ,
-      m_undoStack(adoptPtr(new QUndoStack(this)))
-#endif
-{
+      m_createNewPageFn(0),
+      m_undoStack(adoptPtr(new QUndoStack(this))) {
   ASSERT(viewInterface);
   memset(m_actions, 0, sizeof(m_actions));
   m_webPageProxy =
@@ -261,9 +257,7 @@ bool QtWebPageProxy::handleFocusOutEvent(QFocusEvent*) {
 }
 
 void QtWebPageProxy::setCursor(const WebCore::Cursor& cursor) {
-#ifndef QT_NO_CURSOR
   m_viewInterface->didChangeCursor(*cursor.platformCursor());
-#endif
 }
 
 void QtWebPageProxy::setViewNeedsDisplay(const WebCore::IntRect& rect) {
@@ -323,7 +317,6 @@ void QtWebPageProxy::toolTipChanged(const String&, const String& newTooltip) {
 void QtWebPageProxy::registerEditCommand(
     PassRefPtr<WebEditCommandProxy> command,
     WebPageProxy::UndoOrRedo undoOrRedo) {
-#ifndef QT_NO_UNDOSTACK
   if (undoOrRedo == WebPageProxy::Undo) {
     const WebUndoCommandQt* webUndoCommand =
         static_cast<const WebUndoCommandQt*>(
@@ -332,32 +325,23 @@ void QtWebPageProxy::registerEditCommand(
       return;
     m_undoStack->push(new WebUndoCommandQt(command));
   }
-#endif
 }
 
 void QtWebPageProxy::clearAllEditCommands() {
-#ifndef QT_NO_UNDOSTACK
   m_undoStack->clear();
-#endif
 }
 
 bool QtWebPageProxy::canUndoRedo(WebPageProxy::UndoOrRedo undoOrRedo) {
-#ifdef QT_NO_UNDOSTACK
-  return false;
-#else
   if (undoOrRedo == WebPageProxy::Undo)
     return m_undoStack->canUndo();
   return m_undoStack->canRedo();
-#endif
 }
 
 void QtWebPageProxy::executeUndoRedo(WebPageProxy::UndoOrRedo undoOrRedo) {
-#ifndef QT_NO_UNDOSTACK
   if (undoOrRedo == WebPageProxy::Undo)
     m_undoStack->undo();
   else
     m_undoStack->redo();
-#endif
 }
 
 FloatRect QtWebPageProxy::convertToDeviceSpace(const FloatRect& rect) {
@@ -449,9 +433,6 @@ void QtWebPageProxy::paint(QPainter* painter, QRect area) {
 }
 
 void QtWebPageProxy::updateAction(QtWebPageProxy::WebAction action) {
-#ifdef QT_NO_ACTION
-  Q_UNUSED(action)
-#else
   QAction* a = m_actions[action];
   if (!a)
     return;
@@ -484,7 +465,6 @@ void QtWebPageProxy::updateAction(QtWebPageProxy::WebAction action) {
 
   if (a->isCheckable())
     a->setChecked(checked);
-#endif  // QT_NO_ACTION
 }
 
 void QtWebPageProxy::updateNavigationActions() {
@@ -494,7 +474,6 @@ void QtWebPageProxy::updateNavigationActions() {
   updateAction(QtWebPageProxy::Reload);
 }
 
-#ifndef QT_NO_ACTION
 void QtWebPageProxy::webActionTriggered(bool checked) {
   QAction* a = qobject_cast<QAction*>(sender());
   if (!a)
@@ -503,7 +482,6 @@ void QtWebPageProxy::webActionTriggered(bool checked) {
       static_cast<QtWebPageProxy::WebAction>(a->data().toInt());
   triggerAction(action, checked);
 }
-#endif  // QT_NO_ACTION
 
 void QtWebPageProxy::didRelaunchProcess() {
   m_viewInterface->didRelaunchProcess();
@@ -593,7 +571,6 @@ void QtWebPageProxy::setResizesToContentsUsingLayoutSize(
 #endif
 }
 
-#ifndef QT_NO_ACTION
 void QtWebPageProxy::triggerAction(WebAction webAction, bool) {
   switch (webAction) {
     case Back:
@@ -618,9 +595,7 @@ void QtWebPageProxy::triggerAction(WebAction webAction, bool) {
       qtAction->isEnabled(), qtAction->isChecked());
   m_webPageProxy->contextMenuItemSelected(menuItemData);
 }
-#endif  // QT_NO_ACTION
 
-#ifndef QT_NO_ACTION
 QAction* QtWebPageProxy::action(WebAction action) const {
   if (action == QtWebPageProxy::NoWebAction || action >= WebActionCount)
     return 0;
@@ -676,7 +651,6 @@ QAction* QtWebPageProxy::action(WebAction action) const {
     case SelectAll:
       text = contextMenuItemTagSelectAll();
       break;
-#ifndef QT_NO_UNDOSTACK
     case Undo: {
       QAction* undoAction = m_undoStack->createUndoAction(mutableSelf);
       m_actions[action] = undoAction;
@@ -687,7 +661,6 @@ QAction* QtWebPageProxy::action(WebAction action) const {
       m_actions[action] = redoAction;
       return redoAction;
     }
-#endif
     default:
       return 0;
       break;
@@ -708,7 +681,6 @@ QAction* QtWebPageProxy::action(WebAction action) const {
   mutableSelf->updateAction(action);
   return a;
 }
-#endif  // QT_NO_ACTION
 
 void QtWebPageProxy::findZoomableAreaForPoint(const QPoint& point) {
   m_webPageProxy->findZoomableAreaForPoint(point);

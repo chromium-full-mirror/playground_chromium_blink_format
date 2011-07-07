@@ -239,9 +239,7 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
 
   CreateNewPageFn m_createNewPageFn;
 
-#ifndef QT_NO_UNDOSTACK
   OwnPtr<QUndoStack> m_undoStack;
-#endif
 };
 
 #endif /* QtWebPageProxy_h */
