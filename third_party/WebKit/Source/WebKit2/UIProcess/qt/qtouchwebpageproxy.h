@@ -41,6 +41,10 @@ class QTouchWebPageProxy : public QtWebPageProxy {
  private:
   virtual PassOwnPtr<DrawingAreaProxy> createDrawingAreaProxy();
   virtual void setViewportArguments(const WebCore::ViewportArguments&);
+#if ENABLE(TOUCH_EVENTS)
+  virtual void doneWithTouchEvent(const NativeWebTouchEvent&,
+                                  bool wasEventHandled);
+#endif
 
   TouchViewInterface* touchViewInterface() const {
     return static_cast<TouchViewInterface*>(m_viewInterface);
