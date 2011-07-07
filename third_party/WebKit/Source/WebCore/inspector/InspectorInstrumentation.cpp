@@ -179,9 +179,11 @@ void InspectorInstrumentation::didInvalidateStyleAttrImpl(
     Node* node) {
   if (InspectorDOMAgent* domAgent = instrumentingAgents->inspectorDOMAgent())
     domAgent->didInvalidateStyleAttr(node);
+#if ENABLE(JAVASCRIPT_DEBUGGER)
   if (InspectorDOMDebuggerAgent* domDebuggerAgent =
           instrumentingAgents->inspectorDOMDebuggerAgent())
     domDebuggerAgent->didInvalidateStyleAttr(node);
+#endif
 }
 
 void InspectorInstrumentation::frameWindowDiscardedImpl(
