@@ -88,8 +88,9 @@ class FlexBoxIterator {
           m_currentChild->style()->boxOrdinalGroup() > m_lastOrdinal)
         m_lastOrdinal = m_currentChild->style()->boxOrdinalGroup();
     } while (!m_currentChild ||
-             m_currentChild->style()->boxOrdinalGroup() != m_currentOrdinal ||
-             m_currentChild->style()->visibility() == COLLAPSE);
+             (!m_currentChild->isAnonymous() &&
+              (m_currentChild->style()->boxOrdinalGroup() != m_currentOrdinal ||
+               m_currentChild->style()->visibility() == COLLAPSE)));
     return m_currentChild;
   }
 
