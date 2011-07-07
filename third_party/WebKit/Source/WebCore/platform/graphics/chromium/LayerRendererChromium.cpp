@@ -521,7 +521,7 @@ void LayerRendererChromium::paintLayerContents(
 
 void LayerRendererChromium::drawLayers(
     const LayerList& renderSurfaceLayerList) {
-  if (m_viewportVisibleRect.isEmpty())
+  if (m_viewportVisibleRect.isEmpty() || !m_rootLayer)
     return;
 
   TRACE_EVENT("LayerRendererChromium::drawLayers", this, 0);
