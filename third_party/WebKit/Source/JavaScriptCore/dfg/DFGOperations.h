@@ -92,6 +92,9 @@ EncodedJSValue operationGetByIdBuildList(ExecState*,
 EncodedJSValue operationGetByIdOptimize(ExecState*,
                                         EncodedJSValue encodedBase,
                                         Identifier*);
+EncodedJSValue operationGetMethodOptimize(ExecState*,
+                                          EncodedJSValue encodedBase,
+                                          Identifier*);
 EncodedJSValue operationInstanceOf(ExecState*,
                                    EncodedJSValue value,
                                    EncodedJSValue base,

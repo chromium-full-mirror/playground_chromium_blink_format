@@ -145,8 +145,9 @@ typedef uint32_t ExceptionInfo;
           macro(GetById, NodeResultJS | NodeMustGenerate)                                                                           \
               macro(PutById, NodeMustGenerate)                                                                                      \
                   macro(PutByIdDirect, NodeMustGenerate)                                                                            \
-                      macro(GetGlobalVar, NodeResultJS | NodeMustGenerate)                                                          \
-                          macro(PutGlobalVar, NodeMustGenerate)                                                                     \
+                      macro(GetMethod, NodeResultJS | NodeMustGenerate)                                                             \
+                          macro(GetGlobalVar, NodeResultJS | NodeMustGenerate)                                                      \
+                              macro(PutGlobalVar, NodeMustGenerate)                                                                 \
                                                                                                                                     \
       /* Nodes for comparison operations. */                                                                                        \
       macro(CompareLess, NodeResultJS | NodeMustGenerate)                                                                           \
@@ -289,7 +290,8 @@ struct Node {
   }
 
   bool hasIdentifier() {
-    return op == GetById || op == PutById || op == PutByIdDirect;
+    return op == GetById || op == PutById || op == PutByIdDirect ||
+           op == GetMethod;
   }
 
   unsigned identifierNumber() {

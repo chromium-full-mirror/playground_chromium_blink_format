@@ -120,6 +120,9 @@ class JITWriteBarrier : public JITWriteBarrierBase {
     validateCell(value);
     JITWriteBarrierBase::set(globalData, location, owner, value);
   }
+  void set(JSGlobalData& globalData, JSCell* owner, T* value) {
+    set(globalData, location(), owner, value);
+  }
   T* get() const {
     T* result = static_cast<T*>(JITWriteBarrierBase::get());
     if (result)

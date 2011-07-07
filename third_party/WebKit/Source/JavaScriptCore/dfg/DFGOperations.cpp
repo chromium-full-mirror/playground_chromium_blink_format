@@ -243,12 +243,12 @@ EncodedJSValue operationGetById(ExecState* exec,
   return JSValue::encode(baseValue.get(exec, *propertyName, slot));
 }
 
-EncodedJSValue operationGetByIdOptimizeWithReturnAddress(ExecState*,
-                                                         EncodedJSValue,
-                                                         Identifier*,
-                                                         ReturnAddressPtr);
-FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetByIdOptimize);
-EncodedJSValue operationGetByIdOptimizeWithReturnAddress(
+EncodedJSValue operationGetMethodOptimizeWithReturnAddress(ExecState*,
+                                                           EncodedJSValue,
+                                                           Identifier*,
+                                                           ReturnAddressPtr);
+FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetMethodOptimize);
+EncodedJSValue operationGetMethodOptimizeWithReturnAddress(
     ExecState* exec,
     EncodedJSValue encodedBase,
     Identifier* propertyName,
@@ -257,11 +257,12 @@ EncodedJSValue operationGetByIdOptimizeWithReturnAddress(
   PropertySlot slot(baseValue);
   JSValue result = baseValue.get(exec, *propertyName, slot);
 
-  StructureStubInfo& stubInfo = exec->codeBlock()->getStubInfo(returnAddress);
-  if (stubInfo.seen)
-    dfgRepatchGetByID(exec, baseValue, *propertyName, slot, stubInfo);
+  MethodCallLinkInfo& methodInfo =
+      exec->codeBlock()->getMethodCallLinkInfo(returnAddress);
+  if (methodInfo.seenOnce())
+    dfgRepatchGetMethod(exec, baseValue, *propertyName, slot, methodInfo);
   else
-    stubInfo.seen = true;
+    methodInfo.setSeen();
 
   return JSValue::encode(result);
 }
@@ -282,6 +283,29 @@ EncodedJSValue operationGetByIdBuildListWithReturnAddress(
 
   StructureStubInfo& stubInfo = exec->codeBlock()->getStubInfo(returnAddress);
   dfgBuildGetByIDList(exec, baseValue, *propertyName, slot, stubInfo);
+
+  return JSValue::encode(result);
+}
+
+EncodedJSValue operationGetByIdOptimizeWithReturnAddress(ExecState*,
+                                                         EncodedJSValue,
+                                                         Identifier*,
+                                                         ReturnAddressPtr);
+FUNCTION_WRAPPER_WITH_ARG4_RETURN_ADDRESS(operationGetByIdOptimize);
+EncodedJSValue operationGetByIdOptimizeWithReturnAddress(
+    ExecState* exec,
+    EncodedJSValue encodedBase,
+    Identifier* propertyName,
+    ReturnAddressPtr returnAddress) {
+  JSValue baseValue = JSValue::decode(encodedBase);
+  PropertySlot slot(baseValue);
+  JSValue result = baseValue.get(exec, *propertyName, slot);
+
+  StructureStubInfo& stubInfo = exec->codeBlock()->getStubInfo(returnAddress);
+  if (stubInfo.seen)
+    dfgRepatchGetByID(exec, baseValue, *propertyName, slot, stubInfo);
+  else
+    stubInfo.seen = true;
 
   return JSValue::encode(result);
 }

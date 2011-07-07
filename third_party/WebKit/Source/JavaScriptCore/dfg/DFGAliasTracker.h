@@ -84,6 +84,11 @@ class AliasTracker {
     m_candidateAliasGetByVal = NoNode;
   }
 
+  void recordGetMethod(NodeIndex getMethod) {
+    ASSERT_UNUSED(getMethod, m_graph[getMethod].op == GetMethod);
+    m_candidateAliasGetByVal = NoNode;
+  }
+
   void recordPutById(NodeIndex putById) {
     ASSERT_UNUSED(putById, m_graph[putById].op == PutById);
     m_candidateAliasGetByVal = NoNode;
