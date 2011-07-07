@@ -257,8 +257,6 @@ class JSParser {
         return "continue";
       case FUNCTION:
         return "function";
-      case RETURN:
-        return 0;
       case IF:
         return "if";
       case THISTOKEN:
@@ -271,9 +269,6 @@ class JSParser {
         return "switch";
       case WITH:
         return "with";
-      case RESERVED_IF_STRICT:
-      case RESERVED:
-        return 0;
       case THROW:
         return "throw";
       case TRY:
@@ -302,22 +297,12 @@ class JSParser {
         return ",";
       case QUESTION:
         return "?";
-      case NUMBER:
-        return 0;
-      case IDENT:
-        return 0;
-      case STRING:
-        return 0;
       case SEMICOLON:
         return ";";
       case COLON:
         return ":";
       case DOT:
         return ".";
-      case ERRORTOK:
-        return 0;
-      case EOFTOK:
-        return 0;
       case EQUAL:
         return "=";
       case PLUSEQUAL:
@@ -404,6 +389,15 @@ class JSParser {
         return "/";
       case MOD:
         return "%";
+      case RETURN:
+      case RESERVED_IF_STRICT:
+      case RESERVED:
+      case NUMBER:
+      case IDENT:
+      case STRING:
+      case ERRORTOK:
+      case EOFTOK:
+        return 0;
       case LastUntaggedToken:
         break;
     }
@@ -414,6 +408,12 @@ class JSParser {
   ALWAYS_INLINE void updateErrorMessageSpecialCase(JSTokenType expectedToken) {
     String errorMessage;
     switch (expectedToken) {
+      case RESERVED_IF_STRICT:
+        errorMessage = "Use of reserved word '";
+        errorMessage += getToken().impl();
+        errorMessage += "' in strict mode";
+        m_errorMessage = errorMessage.impl();
+        return;
       case RESERVED:
         errorMessage = "Use of reserved word '";
         errorMessage += getToken().impl();
@@ -469,11 +469,15 @@ class JSParser {
   NEVER_INLINE void updateErrorMessage(JSTokenType expectedToken) {
     m_error = true;
     const char* name = getTokenName(expectedToken);
-    if (!name)
-      updateErrorMessageSpecialCase(expectedToken);
-    else
+    if (name)
       m_errorMessage =
           UString(String::format("Expected token '%s'", name).impl());
+    else {
+      if (!getTokenName(m_token.m_type))
+        updateErrorMessageSpecialCase(m_token.m_type);
+      else
+        updateErrorMessageSpecialCase(expectedToken);
+    }
   }
 
   NEVER_INLINE void updateErrorWithNameAndMessage(const char* beforeMsg,
