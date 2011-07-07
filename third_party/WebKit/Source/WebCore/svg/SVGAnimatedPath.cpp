@@ -75,11 +75,13 @@ void SVGAnimatedPathAnimator::calculateFromAndToValues(
   from = SVGAnimatedType::createPath(SVGPathByteStream::create());
 }
 
-void SVGAnimatedPathAnimator::calculateFromAndByValues(OwnPtr<SVGAnimatedType>&,
-                                                       OwnPtr<SVGAnimatedType>&,
-                                                       const String&,
-                                                       const String&) {
-  ASSERT_NOT_REACHED();
+void SVGAnimatedPathAnimator::calculateFromAndByValues(
+    OwnPtr<SVGAnimatedType>& from,
+    OwnPtr<SVGAnimatedType>& by,
+    const String& fromString,
+    const String& byString) {
+  // Fallback to from-to animation, since from-by animation does not make sense.
+  calculateFromAndToValues(from, by, fromString, byString);
 }
 
 void SVGAnimatedPathAnimator::calculateAnimatedValue(
