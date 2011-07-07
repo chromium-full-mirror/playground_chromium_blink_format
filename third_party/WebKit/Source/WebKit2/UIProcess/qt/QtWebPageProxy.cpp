@@ -124,8 +124,7 @@ QtWebPageProxy::QtWebPageProxy(ViewInterface* viewInterface,
     : m_viewInterface(viewInterface),
       m_context(c),
       m_preferences(0),
-      m_createNewPageFn(0),
-      m_isConnectedToEngine(true)
+      m_createNewPageFn(0)
 #ifndef QT_NO_UNDOSTACK
       ,
       m_undoStack(adoptPtr(new QUndoStack(this)))
@@ -507,13 +506,12 @@ void QtWebPageProxy::webActionTriggered(bool checked) {
 #endif  // QT_NO_ACTION
 
 void QtWebPageProxy::didRelaunchProcess() {
+  m_viewInterface->didRelaunchProcess();
   setDrawingAreaSize(m_viewInterface->drawingAreaSize());
-
-  m_isConnectedToEngine = true;
 }
 
 void QtWebPageProxy::processDidCrash() {
-  m_isConnectedToEngine = false;
+  m_viewInterface->processDidCrash();
 }
 
 void QtWebPageProxy::setActualVisibleContentsRect(const QRect& rect) const {
@@ -748,10 +746,6 @@ void QtWebPageProxy::startDrag(const WebCore::DragData& dragData,
 WebCore::IntRect QtWebPageProxy::viewportVisibleRect() const {
   // FIXME: TODO
   return IntRect();
-}
-
-bool QtWebPageProxy::isConnectedToEngine() const {
-  return m_isConnectedToEngine;
 }
 
 void QtWebPageProxy::setPageIsVisible(bool isVisible) {

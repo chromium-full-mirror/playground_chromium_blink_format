@@ -207,8 +207,6 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
 
   void findZoomableAreaForPoint(const QPoint&);
 
-  bool isConnectedToEngine() const;
-
   void setPageIsVisible(bool);
 
  public Q_SLOTS:
@@ -240,8 +238,6 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   mutable QWKPreferences* m_preferences;
 
   CreateNewPageFn m_createNewPageFn;
-
-  bool m_isConnectedToEngine;
 
 #ifndef QT_NO_UNDOSTACK
   OwnPtr<QUndoStack> m_undoStack;

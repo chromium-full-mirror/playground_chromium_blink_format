@@ -37,6 +37,8 @@ class QDesktopWebViewPrivate : public WebKit::ViewInterface {
   QDesktopWebView* q;
   QDesktopWebPageProxy page;
 
+  bool isCrashed;
+
  private:
   /* Implementation of ViewInterface */
   virtual void setViewNeedsDisplay(const QRect&);
@@ -68,6 +70,9 @@ class QDesktopWebViewPrivate : public WebKit::ViewInterface {
 
   virtual void showContextMenu(QSharedPointer<QMenu>);
   virtual void hideContextMenu();
+
+  virtual void processDidCrash();
+  virtual void didRelaunchProcess();
 
   QSharedPointer<QMenu> activeMenu;
 };
