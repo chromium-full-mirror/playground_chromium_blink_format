@@ -29,6 +29,7 @@
 
 #include "EditingStyle.h"
 #include "IntRect.h"
+#include "LayoutTypes.h"
 #include "Range.h"
 #include "ScrollBehavior.h"
 #include "Timer.h"
@@ -60,16 +61,16 @@ class CaretBase {
   void invalidateCaretRect(Node*, bool caretRectChanged = false);
   void clearCaretRect();
   bool updateCaretRect(Document*, const VisiblePosition& caretPosition);
-  IntRect absoluteBoundsForLocalRect(Node*, const IntRect&) const;
-  IntRect caretRepaintRect(Node*) const;
+  LayoutRect absoluteBoundsForLocalRect(Node*, const LayoutRect&) const;
+  LayoutRect caretRepaintRect(Node*) const;
   bool shouldRepaintCaret(const RenderView*, bool isContentEditable) const;
   void paintCaret(Node*,
                   GraphicsContext*,
-                  const IntPoint&,
-                  const IntRect& clipRect) const;
+                  const LayoutPoint&,
+                  const LayoutRect& clipRect) const;
   RenderObject* caretRenderer(Node*) const;
 
-  const IntRect& localCaretRectWithoutUpdate() const {
+  const LayoutRect& localCaretRectWithoutUpdate() const {
     return m_caretLocalRect;
   }
 
@@ -83,7 +84,7 @@ class CaretBase {
   CaretVisibility caretVisibility() const { return m_caretVisibility; }
 
  private:
-  IntRect m_caretLocalRect;     // caret rect in coords local to the renderer
+  LayoutRect m_caretLocalRect;  // caret rect in coords local to the renderer
                                 // responsible for painting the caret
   bool m_caretRectNeedsUpdate;  // true if m_caretRect (and m_absCaretBounds in
                                 // FrameSelection) need to be calculated
@@ -100,8 +101,8 @@ class DragCaretController : private CaretBase {
   RenderObject* caretRenderer() const;
   void paintDragCaret(Frame*,
                       GraphicsContext*,
-                      const IntPoint&,
-                      const IntRect& clipRect) const;
+                      const LayoutPoint&,
+                      const LayoutRect& clipRect) const;
 
   bool isContentEditable() const { return m_position.rootEditableElement(); }
   bool isContentRichlyEditable() const;
@@ -182,7 +183,7 @@ class FrameSelection : private CaretBase {
   // the frame you entirely selected.
   void selectFrameElementInParentIfFullySelected();
 
-  bool contains(const IntPoint&);
+  bool contains(const LayoutPoint&);
 
   VisibleSelection::SelectionType selectionType() const {
     return m_selection.selectionType();
@@ -221,10 +222,10 @@ class FrameSelection : private CaretBase {
   RenderObject* caretRenderer() const;
 
   // Caret rect local to the caret's renderer
-  IntRect localCaretRect();
+  LayoutRect localCaretRect();
 
   // Bounds of (possibly transformed) caret in absolute coords
-  IntRect absoluteCaretBounds();
+  LayoutRect absoluteCaretBounds();
   void setCaretRectNeedsUpdate() { CaretBase::setCaretRectNeedsUpdate(); }
 
   void willBeModified(EAlteration, SelectionDirection);
@@ -257,7 +258,9 @@ class FrameSelection : private CaretBase {
   void clearCaretRectIfNeeded();
   bool recomputeCaretRect();
   void invalidateCaretRect();
-  void paintCaret(GraphicsContext*, const IntPoint&, const IntRect& clipRect);
+  void paintCaret(GraphicsContext*,
+                  const LayoutPoint&,
+                  const LayoutRect& clipRect);
 
   // Used to suspend caret blinking while the mouse is down.
   void setCaretBlinkingSuspended(bool suspended) {
@@ -287,8 +290,8 @@ class FrameSelection : private CaretBase {
   void notifyRendererOfSelectionChange(EUserTriggered);
 
   void paintDragCaret(GraphicsContext*,
-                      const IntPoint&,
-                      const IntRect& clipRect) const;
+                      const LayoutPoint&,
+                      const LayoutRect& clipRect) const;
 
   EditingStyle* typingStyle() const;
   PassRefPtr<CSSMutableStyleDeclaration> copyTypingStyle() const;
@@ -329,7 +332,7 @@ class FrameSelection : private CaretBase {
   VisiblePosition modifyMovingLeft(TextGranularity);
   VisiblePosition modifyMovingBackward(TextGranularity);
 
-  int lineDirectionPointForBlockDirectionNavigation(EPositionType);
+  LayoutUnit lineDirectionPointForBlockDirectionNavigation(EPositionType);
 
   void notifyAccessibilityForSelectionChange();
 
@@ -343,7 +346,7 @@ class FrameSelection : private CaretBase {
 
   Frame* m_frame;
 
-  int m_xPosForVerticalArrowNavigation;
+  LayoutUnit m_xPosForVerticalArrowNavigation;
 
   VisibleSelection m_selection;
   TextGranularity m_granularity;
@@ -351,8 +354,8 @@ class FrameSelection : private CaretBase {
   RefPtr<EditingStyle> m_typingStyle;
 
   Timer<FrameSelection> m_caretBlinkTimer;
-  IntRect m_absCaretBounds;  // absolute bounding rect for the caret
-  IntRect m_absoluteCaretRepaintBounds;
+  LayoutRect m_absCaretBounds;  // absolute bounding rect for the caret
+  LayoutRect m_absoluteCaretRepaintBounds;
   bool m_absCaretBoundsDirty : 1;
   bool m_caretPaint : 1;
   bool m_isCaretBlinkingSuspended : 1;
