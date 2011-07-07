@@ -69,7 +69,7 @@ class RenderSVGResourceMarker : public RenderSVGResourceContainer {
 
   FloatPoint referencePoint() const;
   float angle() const;
-  SVGMarkerElement::SVGMarkerUnitsType markerUnits() const {
+  SVGMarkerUnitsType markerUnits() const {
     return static_cast<SVGMarkerElement*>(node())->markerUnits();
   }
 

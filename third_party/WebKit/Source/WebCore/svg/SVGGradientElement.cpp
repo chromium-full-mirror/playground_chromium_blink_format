@@ -43,7 +43,7 @@ DEFINE_ANIMATED_ENUMERATION(SVGGradientElement,
                             SVGNames::spreadMethodAttr,
                             SpreadMethod,
                             spreadMethod,
-                            SVGGradientElement::SVGSpreadMethodType)
+                            SVGSpreadMethodType)
 DEFINE_ANIMATED_ENUMERATION(SVGGradientElement,
                             SVGNames::gradientUnitsAttr,
                             GradientUnits,
@@ -62,7 +62,7 @@ DEFINE_ANIMATED_BOOLEAN(SVGGradientElement,
 SVGGradientElement::SVGGradientElement(const QualifiedName& tagName,
                                        Document* document)
     : SVGStyledElement(tagName, document),
-      m_spreadMethod(SVG_SPREADMETHOD_PAD),
+      m_spreadMethod(SVGSpreadMethodPad),
       m_gradientUnits(SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX) {}
 
 bool SVGGradientElement::isSupportedAttribute(const QualifiedName& attrName) {

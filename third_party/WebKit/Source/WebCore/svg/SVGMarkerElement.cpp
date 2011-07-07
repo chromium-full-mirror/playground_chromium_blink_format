@@ -49,7 +49,7 @@ DEFINE_ANIMATED_ENUMERATION(SVGMarkerElement,
                             SVGNames::markerUnitsAttr,
                             MarkerUnits,
                             markerUnits,
-                            SVGMarkerElement::SVGMarkerUnitsType)
+                            SVGMarkerUnitsType)
 DEFINE_ANIMATED_ANGLE_MULTIPLE_WRAPPERS(SVGMarkerElement,
                                         SVGNames::orientAttr,
                                         orientAngleIdentifier(),
@@ -72,8 +72,8 @@ inline SVGMarkerElement::SVGMarkerElement(const QualifiedName& tagName,
       m_refY(LengthModeHeight),
       m_markerWidth(LengthModeWidth, "3"),
       m_markerHeight(LengthModeHeight, "3"),
-      m_markerUnits(SVG_MARKERUNITS_STROKEWIDTH),
-      m_orientType(SVG_MARKER_ORIENT_ANGLE) {
+      m_markerUnits(SVGMarkerUnitsStrokeWidth),
+      m_orientType(SVGMarkerOrientAngle) {
   // Spec: If the markerWidth/markerHeight attribute is not specified, the
   // effect is as if a value of "3" were specified.
   ASSERT(hasTagName(SVGNames::markerTag));
@@ -159,7 +159,7 @@ void SVGMarkerElement::parseMappedAttribute(Attribute* attr) {
         SVGPropertyTraits<SVGMarkerOrientType>::fromString(value, angle);
     if (orientType > 0)
       setOrientTypeBaseValue(orientType);
-    if (orientType == SVG_MARKER_ORIENT_ANGLE)
+    if (orientType == SVGMarkerOrientAngle)
       setOrientAngleBaseValue(angle);
     return;
   }
@@ -292,7 +292,7 @@ void SVGMarkerElement::childrenChanged(bool changedByParser,
 }
 
 void SVGMarkerElement::setOrientToAuto() {
-  setOrientTypeBaseValue(SVG_MARKER_ORIENT_AUTO);
+  setOrientTypeBaseValue(SVGMarkerOrientAuto);
   setOrientAngleBaseValue(SVGAngle());
 
   if (RenderObject* object = renderer())
@@ -300,7 +300,7 @@ void SVGMarkerElement::setOrientToAuto() {
 }
 
 void SVGMarkerElement::setOrientToAngle(const SVGAngle& angle) {
-  setOrientTypeBaseValue(SVG_MARKER_ORIENT_ANGLE);
+  setOrientTypeBaseValue(SVGMarkerOrientAngle);
   setOrientAngleBaseValue(angle);
 
   if (RenderObject* object = renderer())
@@ -322,17 +322,16 @@ void SVGMarkerElement::synchronizeOrientType() {
     return;
 
   AtomicString value;
-  if (m_orientType.value == SVG_MARKER_ORIENT_AUTO)
+  if (m_orientType.value == SVGMarkerOrientAuto)
     value = "auto";
-  else if (m_orientType.value == SVG_MARKER_ORIENT_ANGLE)
+  else if (m_orientType.value == SVGMarkerOrientAngle)
     value = orientAngle().valueAsString();
 
   SVGAnimatedPropertySynchronizer<true>::synchronize(this, SVGNames::orientAttr,
                                                      value);
 }
 
-PassRefPtr<SVGAnimatedEnumerationPropertyTearOff<
-    SVGMarkerElement::SVGMarkerOrientType>>
+PassRefPtr<SVGAnimatedEnumerationPropertyTearOff<SVGMarkerOrientType>>
 SVGMarkerElement::orientTypeAnimated() {
   m_orientType.shouldSynchronize = true;
   return SVGAnimatedProperty::lookupOrCreateWrapper<

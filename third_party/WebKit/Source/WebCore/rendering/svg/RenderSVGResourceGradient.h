@@ -69,7 +69,7 @@ class RenderSVGResourceGradient : public RenderSVGResourceContainer {
   virtual void buildGradient(GradientData*, SVGGradientElement*) const = 0;
 
   GradientSpreadMethod platformSpreadMethodFromSVGType(
-      SVGGradientElement::SVGSpreadMethodType) const;
+      SVGSpreadMethodType) const;
 
  private:
   bool m_shouldCollectGradientAttributes : 1;
