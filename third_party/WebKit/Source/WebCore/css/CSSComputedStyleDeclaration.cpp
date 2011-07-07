@@ -147,7 +147,10 @@ static const int computedProperties[] = {
     CSSPropertyWebkitTransitionTimingFunction, CSSPropertyWebkitUserDrag,
     CSSPropertyWebkitUserModify, CSSPropertyWebkitUserSelect,
     CSSPropertyWebkitWritingMode
-
+#if ENABLE(CSS_REGIONS)
+    ,
+    CSSPropertyWebkitFlow
+#endif
 #if ENABLE(SVG)
     ,
     CSSPropertyClipPath, CSSPropertyClipRule, CSSPropertyMask,
@@ -1868,7 +1871,13 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
       return counterToCSSValue(style.get(), propertyID, primitiveValueCache);
     case CSSPropertyCounterReset:
       return counterToCSSValue(style.get(), propertyID, primitiveValueCache);
-
+#if ENABLE(CSS_REGIONS)
+    case CSSPropertyWebkitFlow:
+      if (style->flowThread().isNull())
+        return primitiveValueCache->createIdentifierValue(CSSValueAuto);
+      return primitiveValueCache->createValue(style->flowThread(),
+                                              CSSPrimitiveValue::CSS_STRING);
+#endif
     /* Shorthand properties, currently not supported see bug 13658*/
     case CSSPropertyBackground:
     case CSSPropertyBorder:

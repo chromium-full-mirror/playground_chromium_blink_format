@@ -336,6 +336,11 @@ StyleDifference RenderStyle::diff(
             other->rareNonInheritedData->textOverflow)
       return StyleDifferenceLayout;
 
+#if ENABLE(CSS_REGIONS)
+    if (rareNonInheritedData->m_flowThread !=
+        other->rareNonInheritedData->m_flowThread)
+      return StyleDifferenceLayout;
+#endif
     if (rareNonInheritedData->m_deprecatedFlexibleBox.get() !=
             other->rareNonInheritedData->m_deprecatedFlexibleBox.get() &&
         *rareNonInheritedData->m_deprecatedFlexibleBox.get() !=

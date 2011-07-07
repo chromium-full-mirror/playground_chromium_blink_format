@@ -146,6 +146,10 @@ class StyleRareNonInheritedData : public RefCounted<StyleRareNonInheritedData> {
   LengthSize m_pageSize;
   PageSizeType m_pageSizeType;
 
+#if ENABLE(CSS_REGIONS)
+  AtomicString m_flowThread;
+#endif
+
  private:
   StyleRareNonInheritedData();
   StyleRareNonInheritedData(const StyleRareNonInheritedData&);

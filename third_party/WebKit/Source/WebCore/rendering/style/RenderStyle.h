@@ -1089,7 +1089,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<TextCombine>(rareNonInheritedData->m_textCombine);
   }
   bool hasTextCombine() const { return textCombine() != TextCombineNone; }
-  // End CSS3 Getters
+// End CSS3 Getters
+
+#if ENABLE(CSS_REGIONS)
+  const AtomicString& flowThread() const {
+    return rareNonInheritedData->m_flowThread;
+  }
+#endif
 
   // Apple-specific property getter methods
   EPointerEvents pointerEvents() const {
@@ -1771,7 +1777,13 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setTextEmphasisPosition(TextEmphasisPosition position) {
     SET_VAR(rareInheritedData, textEmphasisPosition, position);
   }
-  // End CSS3 Setters
+// End CSS3 Setters
+
+#if ENABLE(CSS_REGIONS)
+  void setFlowThread(const AtomicString& flowThread) {
+    SET_VAR(rareNonInheritedData, m_flowThread, flowThread);
+  }
+#endif
 
   // Apple-specific property setters
   void setPointerEvents(EPointerEvents p) {
@@ -2104,6 +2116,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return LineBoxContainBlock | LineBoxContainInline | LineBoxContainReplaced;
   }
   static EImageRendering initialImageRendering() { return ImageRenderingAuto; }
+
+#if ENABLE(CSS_REGIONS)
+  static const AtomicString& initialFlowThread() { return nullAtom; }
+#endif
 
   // Keep these at the end.
   static LineClampValue initialLineClamp() { return LineClampValue(); }

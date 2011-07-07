@@ -57,7 +57,12 @@ StyleRareNonInheritedData::StyleRareNonInheritedData()
       m_perspectiveOriginX(RenderStyle::initialPerspectiveOriginX()),
       m_perspectiveOriginY(RenderStyle::initialPerspectiveOriginY()),
       m_pageSize(),
-      m_pageSizeType(PAGE_SIZE_AUTO) {
+      m_pageSizeType(PAGE_SIZE_AUTO)
+#if ENABLE(CSS_REGIONS)
+      ,
+      m_flowThread(RenderStyle::initialFlowThread())
+#endif
+{
 }
 
 StyleRareNonInheritedData::StyleRareNonInheritedData(
@@ -103,7 +108,12 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
       m_perspectiveOriginX(o.m_perspectiveOriginX),
       m_perspectiveOriginY(o.m_perspectiveOriginY),
       m_pageSize(o.m_pageSize),
-      m_pageSizeType(o.m_pageSizeType) {
+      m_pageSizeType(o.m_pageSizeType)
+#if ENABLE(CSS_REGIONS)
+      ,
+      m_flowThread(o.m_flowThread)
+#endif
+{
 }
 
 StyleRareNonInheritedData::~StyleRareNonInheritedData() {}
@@ -138,7 +148,11 @@ bool StyleRareNonInheritedData::operator==(
          (m_perspective == o.m_perspective) &&
          (m_perspectiveOriginX == o.m_perspectiveOriginX) &&
          (m_perspectiveOriginY == o.m_perspectiveOriginY) &&
-         (m_pageSize == o.m_pageSize) && (m_pageSizeType == o.m_pageSizeType);
+         (m_pageSize == o.m_pageSize) && (m_pageSizeType == o.m_pageSizeType)
+#if ENABLE(CSS_REGIONS)
+         && (m_flowThread == o.m_flowThread)
+#endif
+      ;
 }
 
 bool StyleRareNonInheritedData::contentDataEquivalent(
