@@ -890,13 +890,13 @@ VisiblePosition RenderInline::positionForPoint(const LayoutPoint& point) {
   return RenderBoxModelObject::positionForPoint(point);
 }
 
-IntRect RenderInline::linesBoundingBox() const {
+LayoutRect RenderInline::linesBoundingBox() const {
   if (!alwaysCreateLineBoxes()) {
     ASSERT(!firstLineBox());
-    return enclosingIntRect(culledInlineBoundingBox(this));
+    return enclosingLayoutRect(culledInlineBoundingBox(this));
   }
 
-  IntRect result;
+  LayoutRect result;
 
   // See <rdar://problem/5289721>, for an unknown reason the linked list here is
   // sometimes inconsistent, first is non-zero and last is zero.  We have been
@@ -926,7 +926,7 @@ IntRect RenderInline::linesBoundingBox() const {
                                : lastLineBox()->logicalBottom() - x;
     float height = isHorizontal ? lastLineBox()->logicalBottom() - y
                                 : logicalRightSide - logicalLeftSide;
-    result = enclosingIntRect(FloatRect(x, y, width, height));
+    result = enclosingLayoutRect(FloatRect(x, y, width, height));
   }
 
   return result;
@@ -1332,11 +1332,11 @@ void RenderInline::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
   o->computeRectForRepaint(repaintContainer, rect, fixed);
 }
 
-IntSize RenderInline::offsetFromContainer(RenderObject* container,
-                                          const IntPoint& point) const {
+LayoutSize RenderInline::offsetFromContainer(RenderObject* container,
+                                             const LayoutPoint& point) const {
   ASSERT(container == this->container());
 
-  IntSize offset;
+  LayoutSize offset;
   if (isRelPositioned())
     offset += relativePositionOffset();
 
@@ -1378,8 +1378,8 @@ void RenderInline::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                             roundedIntPoint(transformState.mappedPoint())) -
                         centerPoint);
 
-  IntSize containerOffset =
-      offsetFromContainer(o, roundedIntPoint(transformState.mappedPoint()));
+  LayoutSize containerOffset =
+      offsetFromContainer(o, roundedLayoutPoint(transformState.mappedPoint()));
 
   bool preserve3D =
       useTransforms && (o->style()->preserves3D() || style()->preserves3D());
@@ -1422,7 +1422,7 @@ void RenderInline::mapAbsoluteToLocalPoint(
 
   o->mapAbsoluteToLocalPoint(fixed, useTransforms, transformState);
 
-  IntSize containerOffset = offsetFromContainer(o, IntPoint());
+  LayoutSize containerOffset = offsetFromContainer(o, LayoutPoint());
 
   bool preserve3D =
       useTransforms && (o->style()->preserves3D() || style()->preserves3D());
@@ -1553,13 +1553,13 @@ int RenderInline::baselinePosition(FontBaseline baselineType,
              2;
 }
 
-IntSize RenderInline::relativePositionedInlineOffset(
+LayoutSize RenderInline::relativePositionedInlineOffset(
     const RenderBox* child) const {
   // FIXME: This function isn't right with mixed writing modes.
 
   ASSERT(isRelPositioned());
   if (!isRelPositioned())
-    return IntSize();
+    return LayoutSize();
 
   // When we have an enclosing relpositioned inline, we need to add in the
   // offset of the first line
@@ -1567,11 +1567,11 @@ IntSize RenderInline::relativePositionedInlineOffset(
   // positioned
   // relative to the inline itself.
 
-  IntSize logicalOffset;
-  int inlinePosition;
-  int blockPosition;
+  LayoutSize logicalOffset;
+  LayoutUnit inlinePosition;
+  LayoutUnit blockPosition;
   if (firstLineBox()) {
-    inlinePosition = lroundf(firstLineBox()->logicalLeft());
+    inlinePosition = roundedLayoutUnit(firstLineBox()->logicalLeft());
     blockPosition = firstLineBox()->logicalTop();
   } else {
     inlinePosition = layer()->staticInlinePosition();

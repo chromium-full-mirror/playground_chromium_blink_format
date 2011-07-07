@@ -2146,11 +2146,11 @@ FloatQuad RenderObject::localToContainerQuad(
   return transformState.lastPlanarQuad();
 }
 
-IntSize RenderObject::offsetFromContainer(RenderObject* o,
-                                          const IntPoint& point) const {
+LayoutSize RenderObject::offsetFromContainer(RenderObject* o,
+                                             const LayoutPoint& point) const {
   ASSERT(o == container());
 
-  IntSize offset;
+  LayoutSize offset;
 
   o->adjustForColumns(offset, point);
 
@@ -2160,10 +2160,10 @@ IntSize RenderObject::offsetFromContainer(RenderObject* o,
   return offset;
 }
 
-IntSize RenderObject::offsetFromAncestorContainer(
+LayoutSize RenderObject::offsetFromAncestorContainer(
     RenderObject* container) const {
-  IntSize offset;
-  IntPoint referencePoint;
+  LayoutSize offset;
+  LayoutPoint referencePoint;
   const RenderObject* currContainer = this;
   do {
     RenderObject* nextContainer = currContainer->container();
@@ -2172,7 +2172,7 @@ IntSize RenderObject::offsetFromAncestorContainer(
     if (!nextContainer)
       break;
     ASSERT(!currContainer->hasTransform());
-    IntSize currentOffset =
+    LayoutSize currentOffset =
         currContainer->offsetFromContainer(nextContainer, referencePoint);
     offset += currentOffset;
     referencePoint.move(currentOffset);
