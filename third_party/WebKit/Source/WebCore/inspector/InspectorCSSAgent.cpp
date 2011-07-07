@@ -244,8 +244,8 @@ void InspectorCSSAgent::getStylesForNode(
   resultObject->setObject("computedStyle",
                           computedInspectorStyle->buildObjectForStyle());
 
-  unsigned forcePseudoClassMask =
-      computePseudoClassMask(forcedPseudoClasses->get());
+  unsigned forcePseudoClassMask = computePseudoClassMask(
+      forcedPseudoClasses ? forcedPseudoClasses->get() : 0);
   CSSStyleSelector* selector = element->ownerDocument()->styleSelector();
   RefPtr<CSSRuleList> matchedRules = selector->styleRulesForElement(
       element, CSSStyleSelector::AllCSSRules, forcePseudoClassMask);
