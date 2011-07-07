@@ -125,7 +125,7 @@ class RenderText : public RenderObject {
 
   virtual bool canBeSelectionLeaf() const { return true; }
   virtual void setSelectionState(SelectionState s);
-  virtual IntRect selectionRectForRepaint(
+  virtual LayoutRect selectionRectForRepaint(
       RenderBoxModelObject* repaintContainer,
       bool clipToVisibleContent = true);
   virtual IntRect localCaretRect(InlineBox*,

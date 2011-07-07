@@ -3224,9 +3224,9 @@ GapRects RenderBlock::selectionGapRectsForRepaint(
   if (hasOverflowClip())
     offsetFromRepaintContainer -= layer()->scrolledContentOffset();
 
-  int lastTop = 0;
-  int lastLeft = logicalLeftSelectionOffset(this, lastTop);
-  int lastRight = logicalRightSelectionOffset(this, lastTop);
+  LayoutUnit lastTop = 0;
+  LayoutUnit lastLeft = logicalLeftSelectionOffset(this, lastTop);
+  LayoutUnit lastRight = logicalRightSelectionOffset(this, lastTop);
 
   return selectionGaps(this, offsetFromRepaintContainer, IntSize(), lastTop,
                        lastLeft, lastRight);
@@ -3303,22 +3303,23 @@ IntRect RenderBlock::logicalRectToPhysicalRect(
   return result;
 }
 
-GapRects RenderBlock::selectionGaps(RenderBlock* rootBlock,
-                                    const IntPoint& rootBlockPhysicalPosition,
-                                    const IntSize& offsetFromRootBlock,
-                                    int& lastLogicalTop,
-                                    int& lastLogicalLeft,
-                                    int& lastLogicalRight,
-                                    const PaintInfo* paintInfo) {
+GapRects RenderBlock::selectionGaps(
+    RenderBlock* rootBlock,
+    const LayoutPoint& rootBlockPhysicalPosition,
+    const LayoutSize& offsetFromRootBlock,
+    LayoutUnit& lastLogicalTop,
+    LayoutUnit& lastLogicalLeft,
+    LayoutUnit& lastLogicalRight,
+    const PaintInfo* paintInfo) {
   // IMPORTANT: Callers of this method that intend for painting to happen need
   // to do a save/restore.
   // Clip out floating and positioned objects when painting selection gaps.
   if (paintInfo) {
     // Note that we don't clip out overflow for positioned objects.  We just
     // stick to the border box.
-    IntRect flippedBlockRect =
-        IntRect(offsetFromRootBlock.width(), offsetFromRootBlock.height(),
-                width(), height());
+    LayoutRect flippedBlockRect(offsetFromRootBlock.width(),
+                                offsetFromRootBlock.height(), width(),
+                                height());
     rootBlock->flipForWritingMode(flippedBlockRect);
     flippedBlockRect.moveBy(rootBlockPhysicalPosition);
     clipOutPositionedObjects(paintInfo, flippedBlockRect.location(),
@@ -3337,7 +3338,7 @@ GapRects RenderBlock::selectionGaps(RenderBlock* rootBlock,
       for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
            ++it) {
         FloatingObject* r = *it;
-        IntRect floatBox = IntRect(
+        LayoutRect floatBox(
             offsetFromRootBlock.width() + xPositionForFloatIncludingMargin(r),
             offsetFromRootBlock.height() + yPositionForFloatIncludingMargin(r),
             r->m_renderer->width(), r->m_renderer->height());
@@ -3390,11 +3391,11 @@ GapRects RenderBlock::selectionGaps(RenderBlock* rootBlock,
 
 GapRects RenderBlock::inlineSelectionGaps(
     RenderBlock* rootBlock,
-    const IntPoint& rootBlockPhysicalPosition,
-    const IntSize& offsetFromRootBlock,
-    int& lastLogicalTop,
-    int& lastLogicalLeft,
-    int& lastLogicalRight,
+    const LayoutPoint& rootBlockPhysicalPosition,
+    const LayoutSize& offsetFromRootBlock,
+    LayoutUnit& lastLogicalTop,
+    LayoutUnit& lastLogicalLeft,
+    LayoutUnit& lastLogicalRight,
     const PaintInfo* paintInfo) {
   GapRects result;
 
@@ -3423,8 +3424,8 @@ GapRects RenderBlock::inlineSelectionGaps(
 
   // Now paint the gaps for the lines.
   for (; curr && curr->hasSelectedChildren(); curr = curr->nextRootBox()) {
-    int selTop = curr->selectionTop();
-    int selHeight = curr->selectionHeight();
+    LayoutUnit selTop = curr->selectionTop();
+    LayoutUnit selHeight = curr->selectionHeight();
 
     if (!containsStart && !lastSelectedLine &&
         selectionState() != SelectionStart && selectionState() != SelectionBoth)
@@ -3433,12 +3434,11 @@ GapRects RenderBlock::inlineSelectionGaps(
                                            lastLogicalLeft, lastLogicalRight,
                                            selTop, paintInfo));
 
-    IntRect logicalRect(curr->logicalLeft(), selTop, curr->logicalWidth(),
-                        selTop + selHeight);
+    LayoutRect logicalRect(curr->logicalLeft(), selTop, curr->logicalWidth(),
+                           selTop + selHeight);
     logicalRect.move(isHorizontalWritingMode()
                          ? offsetFromRootBlock
-                         : IntSize(offsetFromRootBlock.height(),
-                                   offsetFromRootBlock.width()));
+                         : offsetFromRootBlock.transposedSize());
     IntRect physicalRect = rootBlock->logicalRectToPhysicalRect(
         rootBlockPhysicalPosition, logicalRect);
     if (!paintInfo || (isHorizontalWritingMode() &&
@@ -3473,11 +3473,11 @@ GapRects RenderBlock::inlineSelectionGaps(
 
 GapRects RenderBlock::blockSelectionGaps(
     RenderBlock* rootBlock,
-    const IntPoint& rootBlockPhysicalPosition,
-    const IntSize& offsetFromRootBlock,
-    int& lastLogicalTop,
-    int& lastLogicalLeft,
-    int& lastLogicalRight,
+    const LayoutPoint& rootBlockPhysicalPosition,
+    const LayoutSize& offsetFromRootBlock,
+    LayoutUnit& lastLogicalTop,
+    LayoutUnit& lastLogicalLeft,
+    LayoutUnit& lastLogicalRight,
     const PaintInfo* paintInfo) {
   GapRects result;
 
@@ -3502,7 +3502,7 @@ GapRects RenderBlock::blockSelectionGaps(
       // If the relposition offset is anything other than 0, then treat this
       // just like an absolute positioned element.
       // Just disregard it completely.
-      IntSize relOffset = curr->layer()->relativePositionOffset();
+      LayoutSize relOffset = curr->layer()->relativePositionOffset();
       if (relOffset.width() || relOffset.height())
         continue;
     }
@@ -3560,104 +3560,107 @@ GapRects RenderBlock::blockSelectionGaps(
       // and recur.
       result.unite(toRenderBlock(curr)->selectionGaps(
           rootBlock, rootBlockPhysicalPosition,
-          IntSize(offsetFromRootBlock.width() + curr->x(),
-                  offsetFromRootBlock.height() + curr->y()),
+          LayoutSize(offsetFromRootBlock.width() + curr->x(),
+                     offsetFromRootBlock.height() + curr->y()),
           lastLogicalTop, lastLogicalLeft, lastLogicalRight, paintInfo));
   }
   return result;
 }
 
-IntRect RenderBlock::blockSelectionGap(
+LayoutRect RenderBlock::blockSelectionGap(
     RenderBlock* rootBlock,
-    const IntPoint& rootBlockPhysicalPosition,
-    const IntSize& offsetFromRootBlock,
-    int lastLogicalTop,
-    int lastLogicalLeft,
-    int lastLogicalRight,
-    int logicalBottom,
+    const LayoutPoint& rootBlockPhysicalPosition,
+    const LayoutSize& offsetFromRootBlock,
+    LayoutUnit lastLogicalTop,
+    LayoutUnit lastLogicalLeft,
+    LayoutUnit lastLogicalRight,
+    LayoutUnit logicalBottom,
     const PaintInfo* paintInfo) {
-  int logicalTop = lastLogicalTop;
-  int logicalHeight = blockDirectionOffset(rootBlock, offsetFromRootBlock) +
-                      logicalBottom - logicalTop;
-  if (logicalHeight <= 0)
-    return IntRect();
+  LayoutUnit logicalTop = lastLogicalTop;
+  LayoutUnit logicalHeight =
+      blockDirectionOffset(rootBlock, offsetFromRootBlock) + logicalBottom -
+      logicalTop;
+  if (logicalHeight <= static_cast<LayoutUnit>(0))
+    return LayoutRect();
 
   // Get the selection offsets for the bottom of the gap
-  int logicalLeft = max(lastLogicalLeft,
-                        logicalLeftSelectionOffset(rootBlock, logicalBottom));
-  int logicalRight = min(lastLogicalRight,
-                         logicalRightSelectionOffset(rootBlock, logicalBottom));
-  int logicalWidth = logicalRight - logicalLeft;
-  if (logicalWidth <= 0)
-    return IntRect();
+  LayoutUnit logicalLeft = max(
+      lastLogicalLeft, logicalLeftSelectionOffset(rootBlock, logicalBottom));
+  LayoutUnit logicalRight = min(
+      lastLogicalRight, logicalRightSelectionOffset(rootBlock, logicalBottom));
+  LayoutUnit logicalWidth = logicalRight - logicalLeft;
+  if (logicalWidth <= static_cast<LayoutUnit>(0))
+    return LayoutRect();
 
-  IntRect gapRect = rootBlock->logicalRectToPhysicalRect(
+  LayoutRect gapRect = rootBlock->logicalRectToPhysicalRect(
       rootBlockPhysicalPosition,
-      IntRect(logicalLeft, logicalTop, logicalWidth, logicalHeight));
+      LayoutRect(logicalLeft, logicalTop, logicalWidth, logicalHeight));
   if (paintInfo)
     paintInfo->context->fillRect(gapRect, selectionBackgroundColor(),
                                  style()->colorSpace());
   return gapRect;
 }
 
-IntRect RenderBlock::logicalLeftSelectionGap(
+LayoutRect RenderBlock::logicalLeftSelectionGap(
     RenderBlock* rootBlock,
-    const IntPoint& rootBlockPhysicalPosition,
-    const IntSize& offsetFromRootBlock,
+    const LayoutPoint& rootBlockPhysicalPosition,
+    const LayoutSize& offsetFromRootBlock,
     RenderObject* selObj,
-    int logicalLeft,
-    int logicalTop,
-    int logicalHeight,
+    LayoutUnit logicalLeft,
+    LayoutUnit logicalTop,
+    LayoutUnit logicalHeight,
     const PaintInfo* paintInfo) {
-  int rootBlockLogicalTop =
+  LayoutUnit rootBlockLogicalTop =
       blockDirectionOffset(rootBlock, offsetFromRootBlock) + logicalTop;
-  int rootBlockLogicalLeft =
+  LayoutUnit rootBlockLogicalLeft =
       max(logicalLeftSelectionOffset(rootBlock, logicalTop),
           logicalLeftSelectionOffset(rootBlock, logicalTop + logicalHeight));
-  int rootBlockLogicalRight = min(
+  LayoutUnit rootBlockLogicalRight = min(
       inlineDirectionOffset(rootBlock, offsetFromRootBlock) + logicalLeft,
       min(logicalRightSelectionOffset(rootBlock, logicalTop),
           logicalRightSelectionOffset(rootBlock, logicalTop + logicalHeight)));
-  int rootBlockLogicalWidth = rootBlockLogicalRight - rootBlockLogicalLeft;
-  if (rootBlockLogicalWidth <= 0)
-    return IntRect();
+  LayoutUnit rootBlockLogicalWidth =
+      rootBlockLogicalRight - rootBlockLogicalLeft;
+  if (rootBlockLogicalWidth <= static_cast<LayoutUnit>(0))
+    return LayoutRect();
 
-  IntRect gapRect = rootBlock->logicalRectToPhysicalRect(
+  LayoutRect gapRect = rootBlock->logicalRectToPhysicalRect(
       rootBlockPhysicalPosition,
-      IntRect(rootBlockLogicalLeft, rootBlockLogicalTop, rootBlockLogicalWidth,
-              logicalHeight));
+      LayoutRect(rootBlockLogicalLeft, rootBlockLogicalTop,
+                 rootBlockLogicalWidth, logicalHeight));
   if (paintInfo)
     paintInfo->context->fillRect(gapRect, selObj->selectionBackgroundColor(),
                                  selObj->style()->colorSpace());
   return gapRect;
 }
 
-IntRect RenderBlock::logicalRightSelectionGap(
+LayoutRect RenderBlock::logicalRightSelectionGap(
     RenderBlock* rootBlock,
-    const IntPoint& rootBlockPhysicalPosition,
-    const IntSize& offsetFromRootBlock,
+    const LayoutPoint& rootBlockPhysicalPosition,
+    const LayoutSize& offsetFromRootBlock,
     RenderObject* selObj,
     int logicalRight,
     int logicalTop,
     int logicalHeight,
     const PaintInfo* paintInfo) {
-  int rootBlockLogicalTop =
+  LayoutUnit rootBlockLogicalTop =
       blockDirectionOffset(rootBlock, offsetFromRootBlock) + logicalTop;
-  int rootBlockLogicalLeft = max(
+  LayoutUnit rootBlockLogicalLeft = max(
       inlineDirectionOffset(rootBlock, offsetFromRootBlock) + logicalRight,
       max(logicalLeftSelectionOffset(rootBlock, logicalTop),
           logicalLeftSelectionOffset(rootBlock, logicalTop + logicalHeight)));
-  int rootBlockLogicalRight =
+  LayoutUnit rootBlockLogicalRight =
       min(logicalRightSelectionOffset(rootBlock, logicalTop),
           logicalRightSelectionOffset(rootBlock, logicalTop + logicalHeight));
-  int rootBlockLogicalWidth = rootBlockLogicalRight - rootBlockLogicalLeft;
-  if (rootBlockLogicalWidth <= 0)
-    return IntRect();
+  LayoutUnit rootBlockLogicalWidth =
+      rootBlockLogicalRight - rootBlockLogicalLeft;
+  if (rootBlockLogicalWidth <= static_cast<LayoutUnit>(0))
+    return LayoutRect();
 
-  IntRect gapRect = rootBlock->logicalRectToPhysicalRect(
+  LayoutRect gapRect = rootBlock->logicalRectToPhysicalRect(
       rootBlockPhysicalPosition,
-      IntRect(rootBlockLogicalLeft, rootBlockLogicalTop, rootBlockLogicalWidth,
-              logicalHeight));
+      LayoutRect(rootBlockLogicalLeft, rootBlockLogicalTop,
+                 rootBlockLogicalWidth, logicalHeight));
   if (paintInfo)
     paintInfo->context->fillRect(gapRect, selObj->selectionBackgroundColor(),
                                  selObj->style()->colorSpace());
@@ -3676,9 +3679,9 @@ void RenderBlock::getSelectionGapInfo(SelectionState state,
              (state == RenderObject::SelectionEnd && !ltr);
 }
 
-int RenderBlock::logicalLeftSelectionOffset(RenderBlock* rootBlock,
-                                            int position) {
-  int logicalLeft = logicalLeftOffsetForLine(position, false);
+LayoutUnit RenderBlock::logicalLeftSelectionOffset(RenderBlock* rootBlock,
+                                                   LayoutUnit position) {
+  LayoutUnit logicalLeft = logicalLeftOffsetForLine(position, false);
   if (logicalLeft == logicalLeftOffsetForContent()) {
     if (rootBlock != this)
       // The border can potentially be further extended by our
@@ -3696,9 +3699,9 @@ int RenderBlock::logicalLeftSelectionOffset(RenderBlock* rootBlock,
   return logicalLeft;
 }
 
-int RenderBlock::logicalRightSelectionOffset(RenderBlock* rootBlock,
-                                             int position) {
-  int logicalRight = logicalRightOffsetForLine(position, false);
+LayoutUnit RenderBlock::logicalRightSelectionOffset(RenderBlock* rootBlock,
+                                                    LayoutUnit position) {
+  LayoutUnit logicalRight = logicalRightOffsetForLine(position, false);
   if (logicalRight == logicalRightOffsetForContent()) {
     if (rootBlock != this)
       // The border can potentially be further extended by our
@@ -4974,7 +4977,7 @@ static VisiblePosition positionForPointRespectingEditingBoundaries(
 }
 
 VisiblePosition RenderBlock::positionForPointWithInlineChildren(
-    const IntPoint& pointInLogicalContents) {
+    const LayoutPoint& pointInLogicalContents) {
   ASSERT(childrenInline());
 
   if (!firstRootBox())
@@ -5198,7 +5201,7 @@ void RenderBlock::setDesiredColumnCountAndWidth(int count, int width) {
   }
 }
 
-int RenderBlock::desiredColumnWidth() const {
+LayoutUnit RenderBlock::desiredColumnWidth() const {
   if (!hasColumns())
     return contentLogicalWidth();
   return gColumnInfoMap->get(this)->desiredColumnWidth();

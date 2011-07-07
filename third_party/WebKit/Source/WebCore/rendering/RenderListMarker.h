@@ -72,7 +72,7 @@ class RenderListMarker : public RenderBox {
   bool isText() const { return !isImage(); }
 
   virtual void setSelectionState(SelectionState);
-  virtual IntRect selectionRectForRepaint(
+  virtual LayoutRect selectionRectForRepaint(
       RenderBoxModelObject* repaintContainer,
       bool clipToVisibleContent = true);
   virtual bool canBeSelectionLeaf() const { return true; }

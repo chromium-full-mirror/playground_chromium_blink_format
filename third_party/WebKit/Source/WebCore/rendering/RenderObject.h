@@ -861,13 +861,13 @@ class RenderObject : public CachedResourceClient {
   // A single rectangle that encompasses all of the selected objects within this
   // object.  Used to determine the tightest
   // possible bounding box for the selection.
-  IntRect selectionRect(bool clipToVisibleContent = true) {
+  LayoutRect selectionRect(bool clipToVisibleContent = true) {
     return selectionRectForRepaint(0, clipToVisibleContent);
   }
-  virtual IntRect selectionRectForRepaint(
+  virtual LayoutRect selectionRectForRepaint(
       RenderBoxModelObject* /*repaintContainer*/,
       bool /*clipToVisibleContent*/ = true) {
-    return IntRect();
+    return LayoutRect();
   }
 
   // Whether or not an object can be part of the leaf elements of the selection.

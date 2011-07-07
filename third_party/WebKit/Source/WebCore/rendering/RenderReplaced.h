@@ -86,7 +86,7 @@ class RenderReplaced : public RenderBox {
 
   virtual bool canBeSelectionLeaf() const { return true; }
 
-  virtual IntRect selectionRectForRepaint(
+  virtual LayoutRect selectionRectForRepaint(
       RenderBoxModelObject* repaintContainer,
       bool clipToVisibleContent = true);
 

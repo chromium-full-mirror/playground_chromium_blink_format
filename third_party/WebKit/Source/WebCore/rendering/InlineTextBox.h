@@ -109,9 +109,9 @@ class InlineTextBox : public InlineBox {
   virtual const char* boxName() const;
 #endif
  private:
-  int selectionTop();
-  int selectionBottom();
-  int selectionHeight();
+  LayoutUnit selectionTop();
+  LayoutUnit selectionBottom();
+  LayoutUnit selectionHeight();
 
   TextRun constructTextRun(RenderStyle*,
                            const Font&,

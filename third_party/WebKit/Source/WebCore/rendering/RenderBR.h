@@ -39,10 +39,10 @@ class RenderBR : public RenderText {
 
   virtual const char* renderName() const { return "RenderBR"; }
 
-  virtual IntRect selectionRectForRepaint(
+  virtual LayoutRect selectionRectForRepaint(
       RenderBoxModelObject* /*repaintContainer*/,
       bool /*clipToVisibleContent*/) {
-    return IntRect();
+    return LayoutRect();
   }
 
   virtual float width(unsigned /*from*/,
