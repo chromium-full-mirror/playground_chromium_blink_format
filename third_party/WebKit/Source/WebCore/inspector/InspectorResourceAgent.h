@@ -51,6 +51,7 @@ class DocumentLoader;
 class EventsCollector;
 class Frame;
 class InspectorArray;
+class InspectorClient;
 class InspectorFrontend;
 class InspectorFrontendProxy;
 class InspectorObject;
@@ -77,9 +78,10 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   static PassRefPtr<InspectorResourceAgent> create(
       InstrumentingAgents* instrumentingAgents,
       InspectorPageAgent* pageAgent,
+      InspectorClient* client,
       InspectorState* state) {
-    return adoptRef(
-        new InspectorResourceAgent(instrumentingAgents, pageAgent, state));
+    return adoptRef(new InspectorResourceAgent(instrumentingAgents, pageAgent,
+                                               client, state));
   }
 
   void setFrontend(InspectorFrontend*);
@@ -150,9 +152,13 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
                           bool* base64Encoded);
   void clearCache(ErrorString*, const String* const optionalPreservedLoaderId);
 
+  void clearBrowserCache(ErrorString*);
+  void clearBrowserCookies(ErrorString*);
+
  private:
   InspectorResourceAgent(InstrumentingAgents*,
                          InspectorPageAgent*,
+                         InspectorClient*,
                          InspectorState*);
 
   bool isBackgroundEventsCollectionEnabled();
@@ -161,6 +167,7 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
 
   InstrumentingAgents* m_instrumentingAgents;
   InspectorPageAgent* m_pageAgent;
+  InspectorClient* m_client;
   InspectorState* m_state;
   InspectorFrontend::Network* m_frontend;
   OwnPtr<EventsCollector> m_eventsCollector;

@@ -128,6 +128,7 @@ InspectorController::InspectorController(Page* page,
       m_resourceAgent(
           InspectorResourceAgent::create(m_instrumentingAgents.get(),
                                          m_pageAgent.get(),
+                                         inspectorClient,
                                          m_state.get())),
       m_runtimeAgent(
           adoptPtr(new PageRuntimeAgent(m_injectedScriptManager.get(), page))),

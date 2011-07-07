@@ -57,6 +57,9 @@ class InspectorClientImpl : public WebCore::InspectorClient {
 
   virtual void updateInspectorStateCookie(const WTF::String&);
 
+  virtual void clearBrowserCache();
+  virtual void clearBrowserCookies();
+
  private:
   WebDevToolsAgentImpl* devToolsAgent();
 
