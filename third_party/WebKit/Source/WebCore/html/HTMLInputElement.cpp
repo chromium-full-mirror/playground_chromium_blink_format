@@ -82,9 +82,7 @@ HTMLInputElement::HTMLInputElement(const QualifiedName& tagName,
                                    bool createdByParser)
     : HTMLTextFormControlElement(tagName, document, form),
       m_size(defaultSize),
-      m_maxLength(maximumLength),
-      m_cachedSelectionStart(-1),
-      m_cachedSelectionEnd(-1)
+      m_maxLength(maximumLength)
 #if ENABLE(WCSS)
       ,
       m_inputFormatMask("*m"),
@@ -464,13 +462,10 @@ bool HTMLInputElement::isMouseFocusable() const {
 
 void HTMLInputElement::updateFocusAppearance(bool restorePreviousSelection) {
   if (isTextField()) {
-    if (!restorePreviousSelection || m_cachedSelectionStart == -1)
+    if (!restorePreviousSelection || !hasCachedSelectionStart())
       select();
-    else {
-      // Restore the cached selection.
-      WebCore::setSelectionRange(this, m_cachedSelectionStart,
-                                 m_cachedSelectionEnd);
-    }
+    else
+      restoreCachedSelection();
     if (document()->frame())
       document()->frame()->selection()->revealSelection();
   } else
@@ -1326,11 +1321,6 @@ void HTMLInputElement::unregisterForActivationCallbackIfNeeded() {
 
 bool HTMLInputElement::isRequiredFormControl() const {
   return m_inputType->supportsRequired() && required();
-}
-
-void HTMLInputElement::cacheSelection(int start, int end) {
-  m_cachedSelectionStart = start;
-  m_cachedSelectionEnd = end;
 }
 
 void HTMLInputElement::addSearchResult() {

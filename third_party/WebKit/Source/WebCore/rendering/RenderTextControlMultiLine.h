@@ -57,7 +57,6 @@ class RenderTextControlMultiLine : public RenderTextControl {
       LinePositionMode = PositionOnContainingLine) const;
 
   virtual void updateFromElement();
-  virtual void cacheSelection(int start, int end);
 
   virtual RenderStyle* textBaseStyle() const;
   virtual PassRefPtr<RenderStyle> createInnerTextStyle(
