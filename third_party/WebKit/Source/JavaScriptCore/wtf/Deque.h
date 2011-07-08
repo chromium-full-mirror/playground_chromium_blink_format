@@ -97,6 +97,15 @@ class Deque {
   }
   PassType takeFirst();
 
+  T& last() {
+    ASSERT(m_start != m_end);
+    return *(--end());
+  }
+  const T& last() const {
+    ASSERT(m_start != m_end);
+    return *(--end());
+  }
+
   template <typename U>
   void append(const U&);
   template <typename U>
