@@ -36,7 +36,6 @@
 #include "FloatRect.h"
 #include "Gradient.h"
 #include "GraphicsContextGPU.h"
-#include "GraphicsContextPlatformPrivate.h"
 #include "ImageBuffer.h"
 #include "IntRect.h"
 #include "NativeImageSkia.h"
@@ -221,17 +220,16 @@ void addCornerArc(SkPath* path,
 // This may be called with a NULL pointer to create a graphics context that has
 // no painting.
 void GraphicsContext::platformInit(PlatformGraphicsContext* gc) {
-  m_data = new GraphicsContextPlatformPrivate(gc);
-  setPaintingDisabled(!gc || !platformContext()->canvas());
+  // the caller owns the gc
+  m_data = gc;
+  setPaintingDisabled(!gc || !gc->canvas());
 }
 
-void GraphicsContext::platformDestroy() {
-  delete m_data;
-}
+void GraphicsContext::platformDestroy() {}
 
 PlatformGraphicsContext* GraphicsContext::platformContext() const {
   ASSERT(!paintingDisabled());
-  return m_data->context();
+  return m_data;
 }
 
 // State saving ----------------------------------------------------------------
