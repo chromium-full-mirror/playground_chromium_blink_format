@@ -2001,9 +2001,10 @@ String AccessibilityRenderObject::selectedText() const {
     return String();  // need to return something distinct from empty string
 
   if (isNativeTextControl()) {
-    HTMLTextFormControlElement* textControl =
-        toRenderTextControl(m_renderer)->textFormControlElement();
-    return textControl->selectedText();
+    RenderTextControl* textControl = toRenderTextControl(m_renderer);
+    return textControl->text().substring(
+        textControl->selectionStart(),
+        textControl->selectionEnd() - textControl->selectionStart());
   }
 
   if (ariaRoleAttribute() == UnknownRole)
@@ -2033,8 +2034,7 @@ PlainTextRange AccessibilityRenderObject::selectedTextRange() const {
 
   AccessibilityRole ariaRole = ariaRoleAttribute();
   if (isNativeTextControl() && ariaRole == UnknownRole) {
-    HTMLTextFormControlElement* textControl =
-        toRenderTextControl(m_renderer)->textFormControlElement();
+    RenderTextControl* textControl = toRenderTextControl(m_renderer);
     return PlainTextRange(
         textControl->selectionStart(),
         textControl->selectionEnd() - textControl->selectionStart());
@@ -2049,9 +2049,8 @@ PlainTextRange AccessibilityRenderObject::selectedTextRange() const {
 void AccessibilityRenderObject::setSelectedTextRange(
     const PlainTextRange& range) {
   if (isNativeTextControl()) {
-    HTMLTextFormControlElement* textControl =
-        toRenderTextControl(m_renderer)->textFormControlElement();
-    textControl->setSelectionRange(range.start, range.start + range.length);
+    setSelectionRange(m_renderer->node(), range.start,
+                      range.start + range.length);
     return;
   }
 
