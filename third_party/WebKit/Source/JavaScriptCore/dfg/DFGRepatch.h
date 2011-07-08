@@ -55,12 +55,11 @@ void dfgRepatchPutByID(ExecState*,
                        const PutPropertySlot&,
                        StructureStubInfo&,
                        PutKind);
-void dfgLinkFor(ExecState*,
-                CallLinkInfo&,
-                CodeBlock*,
-                JSFunction* callee,
-                MacroAssemblerCodePtr,
-                CodeSpecializationKind);
+void dfgLinkCall(ExecState*,
+                 CallLinkInfo&,
+                 CodeBlock*,
+                 JSFunction* callee,
+                 MacroAssemblerCodePtr);
 }
 }  // namespace JSC::DFG
 

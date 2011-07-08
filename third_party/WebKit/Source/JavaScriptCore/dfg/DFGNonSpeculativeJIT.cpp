@@ -1176,7 +1176,6 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
       break;
 
     case Call:
-    case Construct:
       emitCall(node);
       break;
   }
