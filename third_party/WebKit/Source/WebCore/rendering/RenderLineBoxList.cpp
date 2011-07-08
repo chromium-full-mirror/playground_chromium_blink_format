@@ -312,8 +312,8 @@ void RenderLineBoxList::paint(RenderBoxModelObject* renderer,
 bool RenderLineBoxList::hitTest(RenderBoxModelObject* renderer,
                                 const HitTestRequest& request,
                                 HitTestResult& result,
-                                const IntPoint& pointInContainer,
-                                const IntPoint& accumulatedOffset,
+                                const LayoutPoint& pointInContainer,
+                                const LayoutPoint& accumulatedOffset,
                                 HitTestAction hitTestAction) const {
   if (hitTestAction != HitTestForeground)
     return false;
@@ -327,7 +327,7 @@ bool RenderLineBoxList::hitTest(RenderBoxModelObject* renderer,
   if (!firstLineBox())
     return false;
 
-  IntRect rect =
+  LayoutRect rect =
       firstLineBox()->isHorizontal()
           ? IntRect(pointInContainer.x(),
                     pointInContainer.y() - result.topPadding(), 1,

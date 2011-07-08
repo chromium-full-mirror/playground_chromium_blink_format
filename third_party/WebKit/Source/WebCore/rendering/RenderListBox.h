@@ -70,8 +70,8 @@ class RenderListBox : public RenderBlock, private ScrollableArea {
   virtual IntRect controlClipRect(const IntPoint&) const;
 
   virtual bool isPointInOverflowControl(HitTestResult&,
-                                        const IntPoint& pointInContainer,
-                                        const IntPoint& accumulatedOffset);
+                                        const LayoutPoint& pointInContainer,
+                                        const LayoutPoint& accumulatedOffset);
 
   virtual bool scroll(ScrollDirection,
                       ScrollGranularity,

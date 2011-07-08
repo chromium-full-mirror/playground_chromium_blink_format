@@ -64,8 +64,8 @@ class RenderTextControl : public RenderBlock {
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
   void hitInnerTextElement(HitTestResult&,
-                           const IntPoint& pointInContainer,
-                           const IntPoint& accumulatedOffset);
+                           const LayoutPoint& pointInContainer,
+                           const LayoutPoint& accumulatedOffset);
   void forwardEvent(Event*);
 
   int textBlockWidth() const;

@@ -473,12 +473,12 @@ void RenderListBox::paintItemBackground(PaintInfo& paintInfo,
 
 bool RenderListBox::isPointInOverflowControl(
     HitTestResult& result,
-    const IntPoint& pointInContainer,
-    const IntPoint& accumulatedOffset) {
+    const LayoutPoint& pointInContainer,
+    const LayoutPoint& accumulatedOffset) {
   if (!m_vBar)
     return false;
 
-  IntRect vertRect(
+  LayoutRect vertRect(
       accumulatedOffset.x() + width() - borderRight() - m_vBar->width(),
       accumulatedOffset.y() + borderTop(), m_vBar->width(),
       height() - borderTop() - borderBottom());

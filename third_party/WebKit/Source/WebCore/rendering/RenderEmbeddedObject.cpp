@@ -186,7 +186,7 @@ void RenderEmbeddedObject::paintReplaced(PaintInfo& paintInfo,
 }
 
 bool RenderEmbeddedObject::getReplacementTextGeometry(
-    const IntPoint& accumulatedOffset,
+    const LayoutPoint& accumulatedOffset,
     FloatRect& contentRect,
     Path& path,
     FloatRect& replacementTextRect,

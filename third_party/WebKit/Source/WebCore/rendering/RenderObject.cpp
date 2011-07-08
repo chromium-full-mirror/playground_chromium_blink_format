@@ -2369,8 +2369,8 @@ void RenderObject::updateDragState(bool dragOn) {
 
 bool RenderObject::hitTest(const HitTestRequest& request,
                            HitTestResult& result,
-                           const IntPoint& pointInContainer,
-                           const IntPoint& accumulatedOffset,
+                           const LayoutPoint& pointInContainer,
+                           const LayoutPoint& accumulatedOffset,
                            HitTestFilter hitTestFilter) {
   bool inside = false;
   if (hitTestFilter != HitTestSelf) {

@@ -1195,7 +1195,7 @@ void RenderBox::paintCustomHighlight(const LayoutPoint& paintOffset,
 #endif
 
 bool RenderBox::pushContentsClip(PaintInfo& paintInfo,
-                                 const IntPoint& accumulatedOffset) {
+                                 const LayoutPoint& accumulatedOffset) {
   if (paintInfo.phase == PaintPhaseBlockBackground ||
       paintInfo.phase == PaintPhaseSelfOutline ||
       paintInfo.phase == PaintPhaseMask)
@@ -1226,7 +1226,7 @@ bool RenderBox::pushContentsClip(PaintInfo& paintInfo,
 
 void RenderBox::popContentsClip(PaintInfo& paintInfo,
                                 PaintPhase originalPhase,
-                                const IntPoint& accumulatedOffset) {
+                                const LayoutPoint& accumulatedOffset) {
   ASSERT(hasControlClip() ||
          (hasOverflowClip() && !layer()->isSelfPaintingLayer()));
 

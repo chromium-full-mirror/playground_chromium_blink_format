@@ -74,7 +74,7 @@ class RenderEmbeddedObject : public RenderPart {
 
   void setMissingPluginIndicatorIsPressed(bool);
   bool isInMissingPluginIndicator(MouseEvent*);
-  bool getReplacementTextGeometry(const IntPoint& accumulatedOffset,
+  bool getReplacementTextGeometry(const LayoutPoint& accumulatedOffset,
                                   FloatRect& contentRect,
                                   Path&,
                                   FloatRect& replacementTextRect,
