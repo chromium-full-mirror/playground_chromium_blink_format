@@ -32,7 +32,7 @@ MouseEventWithHitTestResults::MouseEventWithHitTestResults(
     const HitTestResult& hitTestResult)
     : m_event(event), m_hitTestResult(hitTestResult) {}
 
-const IntPoint MouseEventWithHitTestResults::localPoint() const {
+const LayoutPoint MouseEventWithHitTestResults::localPoint() const {
   return m_hitTestResult.localPoint();
 }
 

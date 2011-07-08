@@ -53,7 +53,7 @@ HitTestResult::HitTestResult()
       m_bottomPadding(0),
       m_leftPadding(0) {}
 
-HitTestResult::HitTestResult(const IntPoint& point)
+HitTestResult::HitTestResult(const LayoutPoint& point)
     : m_point(point),
       m_isOverWidget(false),
       m_isRectBased(false),
@@ -62,7 +62,7 @@ HitTestResult::HitTestResult(const IntPoint& point)
       m_bottomPadding(0),
       m_leftPadding(0) {}
 
-HitTestResult::HitTestResult(const IntPoint& centerPoint,
+HitTestResult::HitTestResult(const LayoutPoint& centerPoint,
                              unsigned topPadding,
                              unsigned rightPadding,
                              unsigned bottomPadding,
@@ -506,8 +506,8 @@ bool HitTestResult::isContentEditable() const {
 
 bool HitTestResult::addNodeToRectBasedTestResult(
     Node* node,
-    const IntPoint& pointInContainer,
-    const IntRect& rect) {
+    const LayoutPoint& pointInContainer,
+    const LayoutRect& rect) {
   // If it is not a rect-based hit test, this method has to be no-op.
   // Return false, so the hit test stops.
   if (!isRectBasedTest())
@@ -541,7 +541,7 @@ bool HitTestResult::addNodeToRectBasedTestResult(
 
 bool HitTestResult::addNodeToRectBasedTestResult(
     Node* node,
-    const IntPoint& pointInContainer,
+    const LayoutPoint& pointInContainer,
     const FloatRect& rect) {
   // If it is not a rect-based hit test, this method has to be no-op.
   // Return false, so the hit test stops.
@@ -595,20 +595,20 @@ void HitTestResult::append(const HitTestResult& other) {
   }
 }
 
-IntRect HitTestResult::rectForPoint(const IntPoint& point,
-                                    unsigned topPadding,
-                                    unsigned rightPadding,
-                                    unsigned bottomPadding,
-                                    unsigned leftPadding) {
-  IntPoint actualPoint(point);
-  actualPoint -= IntSize(leftPadding, topPadding);
+LayoutRect HitTestResult::rectForPoint(const LayoutPoint& point,
+                                       unsigned topPadding,
+                                       unsigned rightPadding,
+                                       unsigned bottomPadding,
+                                       unsigned leftPadding) {
+  LayoutPoint actualPoint(point);
+  actualPoint -= LayoutSize(leftPadding, topPadding);
 
   IntSize actualPadding(leftPadding + rightPadding, topPadding + bottomPadding);
   // As IntRect is left inclusive and right exclusive (seeing
   // IntRect::contains(x, y)), adding "1".
   actualPadding += IntSize(1, 1);
 
-  return IntRect(actualPoint, actualPadding);
+  return LayoutRect(actualPoint, actualPadding);
 }
 
 const HitTestResult::NodeSet& HitTestResult::rectBasedTestResult() const {
