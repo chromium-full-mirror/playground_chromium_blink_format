@@ -28,6 +28,10 @@
 class QTouchWebPage;
 class QTouchWebViewPrivate;
 
+namespace WebKit {
+class TouchViewInterface;
+}
+
 class QWEBKIT_EXPORT QTouchWebView : public QGraphicsWidget {
   Q_OBJECT
   Q_PROPERTY(QTouchWebPage* page READ page)
@@ -39,6 +43,7 @@ class QWEBKIT_EXPORT QTouchWebView : public QGraphicsWidget {
   QTouchWebPage* page();
 
  private:
+  friend class WebKit::TouchViewInterface;
   QTouchWebViewPrivate* d;
 };
 
