@@ -67,5 +67,6 @@ createBitmapContextFromWebView(bool, bool, bool, bool drawSelectionRect) {
     }
   }
 
-  return BitmapContext::createByAdoptingBitmapAndContext(0, context.get());
+  return BitmapContext::createByAdoptingBitmapAndContext(
+      0, context.release().leakRef());
 }
