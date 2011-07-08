@@ -302,9 +302,9 @@ class String {
     if (m_impl)
       m_impl = m_impl->upper();
   }
-  void makeSecure(UChar aChar) {
+  void fill(UChar c) {
     if (m_impl)
-      m_impl = m_impl->secure(aChar);
+      m_impl = m_impl->fill(c);
   }
 
   WTF_EXPORT_PRIVATE void truncate(unsigned len);
