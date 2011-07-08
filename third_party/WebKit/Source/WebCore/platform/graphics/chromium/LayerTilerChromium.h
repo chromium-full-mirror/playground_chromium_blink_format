@@ -135,6 +135,7 @@ class LayerTilerChromium {
 
   template <class T>
   void drawTexturedQuad(GraphicsContext3D*,
+                        const FloatQuad&,
                         const TransformationMatrix& projectionMatrix,
                         const TransformationMatrix& drawMatrix,
                         float width,
@@ -166,6 +167,7 @@ class LayerTilerChromium {
   Tile* tileAt(int, int) const;
   IntRect tileContentRect(const Tile*) const;
   IntRect tileLayerRect(const Tile*) const;
+  IntRect tileTexRect(const Tile*) const;
 
   GC3Denum m_textureFormat;
 
