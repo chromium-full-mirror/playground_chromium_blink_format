@@ -764,6 +764,11 @@ static PassRefPtr<CSSValue> contentToCSSValue(
           static_cast<const TextContentData*>(contentData)->text(),
           CSSPrimitiveValue::CSS_STRING));
   }
+#if ENABLE(CSS_REGIONS)
+  if (!style->regionThread().isNull())
+    list->append(primitiveValueCache->createValue(
+        style->regionThread(), CSSPrimitiveValue::CSS_STRING));
+#endif
   return list.release();
 }
 

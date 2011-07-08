@@ -1095,6 +1095,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   const AtomicString& flowThread() const {
     return rareNonInheritedData->m_flowThread;
   }
+  const AtomicString& regionThread() const {
+    return rareNonInheritedData->m_regionThread;
+  }
 #endif
 
   // Apple-specific property getter methods
@@ -1783,6 +1786,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFlowThread(const AtomicString& flowThread) {
     SET_VAR(rareNonInheritedData, m_flowThread, flowThread);
   }
+  void setRegionThread(const AtomicString& regionThread) {
+    SET_VAR(rareNonInheritedData, m_regionThread, regionThread);
+  }
 #endif
 
   // Apple-specific property setters
@@ -2119,6 +2125,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
 #if ENABLE(CSS_REGIONS)
   static const AtomicString& initialFlowThread() { return nullAtom; }
+  static const AtomicString& initialRegionThread() { return nullAtom; }
 #endif
 
   // Keep these at the end.
