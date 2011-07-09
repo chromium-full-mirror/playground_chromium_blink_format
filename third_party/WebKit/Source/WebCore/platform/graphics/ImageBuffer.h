@@ -99,6 +99,8 @@ class ImageBuffer {
                                  const IntRect& sourceRect,
                                  const IntPoint& destPoint);
 
+  void convertToLuminanceMask();
+
   String toDataURL(const String& mimeType, const double* quality = 0) const;
 #if !USE(CG)
   AffineTransform baseTransform() const { return AffineTransform(); }
@@ -127,6 +129,9 @@ class ImageBuffer {
                    ColorSpace styleColorSpace,
                    CompositeOperator,
                    const FloatRect& destRect);
+
+  inline void genericConvertToLuminanceMask();
+
   friend class GraphicsContext;
   friend class GeneratedImage;
 
