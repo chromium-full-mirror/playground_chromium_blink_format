@@ -58,6 +58,15 @@ DEFINE_ANIMATED_STRING(SVGFilterPrimitiveStandardAttributes,
                        Result,
                        result)
 
+BEGIN_REGISTER_ANIMATED_PROPERTIES(SVGFilterPrimitiveStandardAttributes)
+REGISTER_LOCAL_ANIMATED_PROPERTY(x)
+REGISTER_LOCAL_ANIMATED_PROPERTY(y)
+REGISTER_LOCAL_ANIMATED_PROPERTY(width)
+REGISTER_LOCAL_ANIMATED_PROPERTY(height)
+REGISTER_LOCAL_ANIMATED_PROPERTY(result)
+REGISTER_PARENT_ANIMATED_PROPERTIES(SVGStyledElement)
+END_REGISTER_ANIMATED_PROPERTIES
+
 SVGFilterPrimitiveStandardAttributes::SVGFilterPrimitiveStandardAttributes(
     const QualifiedName& tagName,
     Document* document)
@@ -70,6 +79,7 @@ SVGFilterPrimitiveStandardAttributes::SVGFilterPrimitiveStandardAttributes(
   // "0%" were specified.
   // Spec: If the width/height attribute is not specified, the effect is as if a
   // value of "100%" were specified.
+  registerAnimatedPropertiesForSVGFilterPrimitiveStandardAttributes();
 }
 
 bool SVGFilterPrimitiveStandardAttributes::isSupportedAttribute(
@@ -141,51 +151,6 @@ void SVGFilterPrimitiveStandardAttributes::svgAttributeChanged(
   invalidate();
 }
 
-void SVGFilterPrimitiveStandardAttributes::synchronizeProperty(
-    const QualifiedName& attrName) {
-  if (attrName == anyQName()) {
-    synchronizeX();
-    synchronizeY();
-    synchronizeWidth();
-    synchronizeHeight();
-    synchronizeResult();
-    SVGStyledElement::synchronizeProperty(attrName);
-    return;
-  }
-
-  if (!isSupportedAttribute(attrName)) {
-    SVGStyledElement::synchronizeProperty(attrName);
-    return;
-  }
-
-  if (attrName == SVGNames::xAttr) {
-    synchronizeX();
-    return;
-  }
-
-  if (attrName == SVGNames::yAttr) {
-    synchronizeY();
-    return;
-  }
-
-  if (attrName == SVGNames::widthAttr) {
-    synchronizeWidth();
-    return;
-  }
-
-  if (attrName == SVGNames::heightAttr) {
-    synchronizeHeight();
-    return;
-  }
-
-  if (attrName == SVGNames::resultAttr) {
-    synchronizeResult();
-    return;
-  }
-
-  ASSERT_NOT_REACHED();
-}
-
 void SVGFilterPrimitiveStandardAttributes::childrenChanged(
     bool changedByParser,
     Node* beforeChange,
@@ -224,18 +189,6 @@ void SVGFilterPrimitiveStandardAttributes::setStandardAttributes(
                            width().value(this), height().value(this));
 
   filterEffect->setEffectBoundaries(effectBBox);
-}
-
-void SVGFilterPrimitiveStandardAttributes::fillPassedAttributeToPropertyTypeMap(
-    AttributeToPropertyTypeMap& attributeToPropertyTypeMap) {
-  SVGStyledElement::fillPassedAttributeToPropertyTypeMap(
-      attributeToPropertyTypeMap);
-
-  attributeToPropertyTypeMap.set(SVGNames::xAttr, AnimatedLength);
-  attributeToPropertyTypeMap.set(SVGNames::yAttr, AnimatedLength);
-  attributeToPropertyTypeMap.set(SVGNames::widthAttr, AnimatedLength);
-  attributeToPropertyTypeMap.set(SVGNames::heightAttr, AnimatedLength);
-  attributeToPropertyTypeMap.set(SVGNames::resultAttr, AnimatedString);
 }
 
 RenderObject* SVGFilterPrimitiveStandardAttributes::createRenderer(

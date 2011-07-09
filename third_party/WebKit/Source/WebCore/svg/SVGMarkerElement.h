@@ -121,6 +121,8 @@ class SVGMarkerElement : public SVGStyledElement,
   void setOrientToAuto();
   void setOrientToAngle(const SVGAngle&);
 
+  static const SVGPropertyInfo* orientTypePropertyInfo();
+
  private:
   SVGMarkerElement(const QualifiedName&, Document*);
 
@@ -129,9 +131,6 @@ class SVGMarkerElement : public SVGStyledElement,
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
@@ -142,26 +141,28 @@ class SVGMarkerElement : public SVGStyledElement,
 
   virtual bool selfHasRelativeLengths() const;
 
+  void synchronizeOrientType();
+
   static const AtomicString& orientTypeIdentifier();
   static const AtomicString& orientAngleIdentifier();
 
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGMarkerElement)
   DECLARE_ANIMATED_LENGTH(RefX, refX)
   DECLARE_ANIMATED_LENGTH(RefY, refY)
   DECLARE_ANIMATED_LENGTH(MarkerWidth, markerWidth)
   DECLARE_ANIMATED_LENGTH(MarkerHeight, markerHeight)
   DECLARE_ANIMATED_ENUMERATION(MarkerUnits, markerUnits, SVGMarkerUnitsType)
   DECLARE_ANIMATED_ANGLE(OrientAngle, orientAngle)
-
-  // SVGExternalResourcesRequired
   DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
-
-  // SVGFitToViewBox
   DECLARE_ANIMATED_RECT(ViewBox, viewBox)
   DECLARE_ANIMATED_PRESERVEASPECTRATIO(PreserveAspectRatio, preserveAspectRatio)
+  END_DECLARE_ANIMATED_PROPERTIES
 
  public:
-  // Custom animated property: orientType
+  // Custom 'orientType' property.
+  static void synchronizeOrientType(void* contextElement);
+  static PassRefPtr<SVGAnimatedProperty> lookupOrCreateOrientTypeWrapper(
+      void* contextElement);
   SVGMarkerOrientType& orientType() const { return m_orientType.value; }
   SVGMarkerOrientType& orientTypeBaseValue() const {
     return m_orientType.value;
@@ -173,7 +174,6 @@ class SVGMarkerElement : public SVGStyledElement,
   orientTypeAnimated();
 
  private:
-  void synchronizeOrientType();
   mutable SVGSynchronizableAnimatedProperty<SVGMarkerOrientType> m_orientType;
 };
 }

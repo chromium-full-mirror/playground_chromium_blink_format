@@ -52,7 +52,7 @@ class SVGAnimateElement : public SVGAnimationElement {
                             const QualifiedName&,
                             String& value);
 
-  AnimatedAttributeType determineAnimatedAttributeType(SVGElement*) const;
+  AnimatedPropertyType determineAnimatedPropertyType(SVGElement*) const;
   void determinePropertyValueTypes(const String&, const String&);
 
   AnimatedPropertyValueType fromPropertyValueType() {
@@ -81,7 +81,7 @@ class SVGAnimateElement : public SVGAnimationElement {
   SVGAnimatedTypeAnimator* ensureAnimator();
 
   virtual bool hasValidAttributeType() const;
-  AnimatedAttributeType m_animatedAttributeType;
+  AnimatedPropertyType m_animatedPropertyType;
 
   AnimatedPropertyValueType m_fromPropertyValueType;
   AnimatedPropertyValueType m_toPropertyValueType;

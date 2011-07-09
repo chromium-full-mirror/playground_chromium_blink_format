@@ -41,7 +41,7 @@ namespace WebCore {
 SVGAnimateElement::SVGAnimateElement(const QualifiedName& tagName,
                                      Document* document)
     : SVGAnimationElement(tagName, document),
-      m_animatedAttributeType(AnimatedString),
+      m_animatedPropertyType(AnimatedString),
       m_fromPropertyValueType(RegularPropertyValue),
       m_toPropertyValueType(RegularPropertyValue) {
   ASSERT(hasTagName(SVGNames::animateTag) || hasTagName(SVGNames::setTag) ||
@@ -113,15 +113,20 @@ bool SVGAnimateElement::hasValidAttributeType() const {
   if (!targetElement)
     return false;
 
-  return determineAnimatedAttributeType(targetElement) != AnimatedUnknown;
+  return determineAnimatedPropertyType(targetElement) != AnimatedUnknown;
 }
 
-AnimatedAttributeType SVGAnimateElement::determineAnimatedAttributeType(
+AnimatedPropertyType SVGAnimateElement::determineAnimatedPropertyType(
     SVGElement* targetElement) const {
   ASSERT(targetElement);
 
-  AnimatedAttributeType type =
-      targetElement->animatedPropertyTypeForAttribute(attributeName());
+  Vector<AnimatedPropertyType> propertyTypes;
+  targetElement->animatedPropertyTypeForAttribute(attributeName(),
+                                                  propertyTypes);
+  if (propertyTypes.isEmpty())
+    return AnimatedUnknown;
+
+  AnimatedPropertyType type = propertyTypes[0];
   if (hasTagName(SVGNames::animateColorTag) && type != AnimatedColor)
     return AnimatedUnknown;
 
@@ -148,7 +153,7 @@ void SVGAnimateElement::determinePropertyValueTypes(const String& from,
   if (inheritsFromProperty(targetElement, attributeName(), to))
     m_toPropertyValueType = InheritValue;
 
-  if (m_animatedAttributeType != AnimatedColor)
+  if (m_animatedPropertyType != AnimatedColor)
     return;
 
   if (attributeValueIsCurrentColor(from))
@@ -162,9 +167,9 @@ void SVGAnimateElement::calculateAnimatedValue(float percentage,
                                                SVGSMILElement* resultElement) {
   ASSERT(resultElement);
   ASSERT(percentage >= 0 && percentage <= 1);
-  ASSERT(m_animatedAttributeType != AnimatedEnumeration);
-  ASSERT(m_animatedAttributeType != AnimatedTransformList);
-  ASSERT(m_animatedAttributeType != AnimatedUnknown);
+  ASSERT(m_animatedPropertyType != AnimatedEnumeration);
+  ASSERT(m_animatedPropertyType != AnimatedTransformList);
+  ASSERT(m_animatedPropertyType != AnimatedUnknown);
   ASSERT(m_animator);
   ASSERT(m_fromType);
   ASSERT(m_toType);
@@ -172,8 +177,8 @@ void SVGAnimateElement::calculateAnimatedValue(float percentage,
   SVGAnimateElement* resultAnimationElement =
       static_cast<SVGAnimateElement*>(resultElement);
   ASSERT(resultAnimationElement->m_animatedType);
-  ASSERT(resultAnimationElement->m_animatedAttributeType ==
-         m_animatedAttributeType);
+  ASSERT(resultAnimationElement->m_animatedPropertyType ==
+         m_animatedPropertyType);
   ASSERT(resultAnimationElement->hasTagName(SVGNames::animateTag) ||
          resultAnimationElement->hasTagName(SVGNames::animateColorTag) ||
          resultAnimationElement->hasTagName(SVGNames::setTag));
@@ -197,7 +202,7 @@ bool SVGAnimateElement::calculateFromAndToValues(const String& fromString,
   if (!targetElement)
     return false;
 
-  m_animatedAttributeType = determineAnimatedAttributeType(targetElement);
+  m_animatedPropertyType = determineAnimatedPropertyType(targetElement);
 
   ensureAnimator()->calculateFromAndToValues(m_fromType, m_toType, fromString,
                                              toString);
@@ -211,7 +216,7 @@ bool SVGAnimateElement::calculateFromAndByValues(const String& fromString,
     return false;
 
   ASSERT(!hasTagName(SVGNames::setTag));
-  m_animatedAttributeType = determineAnimatedAttributeType(targetElement);
+  m_animatedPropertyType = determineAnimatedPropertyType(targetElement);
 
   ensureAnimator()->calculateFromAndByValues(m_fromType, m_toType, fromString,
                                              byString);
@@ -221,7 +226,7 @@ bool SVGAnimateElement::calculateFromAndByValues(const String& fromString,
 void SVGAnimateElement::resetToBaseValue(const String& baseString) {
   SVGElement* targetElement = this->targetElement();
   ASSERT(targetElement);
-  m_animatedAttributeType = determineAnimatedAttributeType(targetElement);
+  m_animatedPropertyType = determineAnimatedPropertyType(targetElement);
 
   if (!m_animatedType)
     m_animatedType = ensureAnimator()->constructFromString(baseString);
@@ -230,9 +235,9 @@ void SVGAnimateElement::resetToBaseValue(const String& baseString) {
 }
 
 void SVGAnimateElement::applyResultsToTarget() {
-  ASSERT(m_animatedAttributeType != AnimatedEnumeration);
-  ASSERT(m_animatedAttributeType != AnimatedTransformList);
-  ASSERT(m_animatedAttributeType != AnimatedUnknown);
+  ASSERT(m_animatedPropertyType != AnimatedEnumeration);
+  ASSERT(m_animatedPropertyType != AnimatedTransformList);
+  ASSERT(m_animatedPropertyType != AnimatedUnknown);
   ASSERT(m_animatedType);
 
   setTargetAttributeAnimatedValue(m_animatedType->valueAsString());
@@ -245,7 +250,7 @@ float SVGAnimateElement::calculateDistance(const String& fromString,
   SVGElement* targetElement = this->targetElement();
   if (!targetElement)
     return -1;
-  m_animatedAttributeType = determineAnimatedAttributeType(targetElement);
+  m_animatedPropertyType = determineAnimatedPropertyType(targetElement);
 
   return ensureAnimator()->calculateDistance(fromString, toString);
 }
@@ -253,7 +258,7 @@ float SVGAnimateElement::calculateDistance(const String& fromString,
 SVGAnimatedTypeAnimator* SVGAnimateElement::ensureAnimator() {
   if (!m_animator)
     m_animator = SVGAnimatorFactory::create(this, targetElement(),
-                                            m_animatedAttributeType);
+                                            m_animatedPropertyType);
   return m_animator.get();
 }
 }

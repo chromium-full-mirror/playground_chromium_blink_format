@@ -56,8 +56,8 @@ class SVGStyledElement : public SVGElement, public SVGStylable {
   bool hasPendingResources() const;
   void setHasPendingResources(bool);
 
-  AnimatedAttributeType animatedPropertyTypeForCSSProperty(
-      const QualifiedName&);
+  virtual void animatedPropertyTypeForAttribute(const QualifiedName&,
+                                                Vector<AnimatedPropertyType>&);
   static bool isAnimatableCSSProperty(const QualifiedName&);
 
   virtual AffineTransform localCoordinateSpaceTransform(
@@ -68,15 +68,11 @@ class SVGStyledElement : public SVGElement, public SVGStylable {
 
  protected:
   SVGStyledElement(const QualifiedName&, Document*);
-
   virtual bool rendererIsNeeded(const NodeRenderingContext&);
 
   virtual bool mapToEntry(const QualifiedName&, MappedAttributeEntry&) const;
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-
-  void fillPassedAttributeToPropertyTypeMap(AttributeToPropertyTypeMap&);
 
   virtual void attach();
   virtual void insertedIntoDocument();
@@ -106,8 +102,9 @@ class SVGStyledElement : public SVGElement, public SVGStylable {
 
   HashSet<SVGStyledElement*> m_elementsWithRelativeLengths;
 
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGStyledElement)
   DECLARE_ANIMATED_STRING(ClassName, className)
+  END_DECLARE_ANIMATED_PROPERTIES
 };
 
 }  // namespace WebCore

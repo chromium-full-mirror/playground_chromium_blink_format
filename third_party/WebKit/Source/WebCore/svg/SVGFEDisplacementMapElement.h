@@ -79,12 +79,9 @@ class SVGFEDisplacementMapElement
   virtual bool setFilterEffectAttribute(FilterEffect*,
                                         const QualifiedName& attrName);
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
   virtual PassRefPtr<FilterEffect> build(SVGFilterBuilder*, Filter*);
 
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGFEDisplacementMapElement)
   DECLARE_ANIMATED_STRING(In1, in1)
   DECLARE_ANIMATED_STRING(In2, in2)
   DECLARE_ANIMATED_ENUMERATION(XChannelSelector,
@@ -94,6 +91,7 @@ class SVGFEDisplacementMapElement
                                yChannelSelector,
                                ChannelSelectorType)
   DECLARE_ANIMATED_NUMBER(Scale, scale)
+  END_DECLARE_ANIMATED_PROPERTIES
 };
 
 }  // namespace WebCore

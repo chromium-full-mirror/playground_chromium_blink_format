@@ -80,12 +80,9 @@ class SVGComponentTransferFunctionElement : public SVGElement {
   // FIXME: svgAttributeChanged missing.
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
-  virtual void synchronizeProperty(const QualifiedName&);
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
 
  private:
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGComponentTransferFunctionElement)
   DECLARE_ANIMATED_ENUMERATION(Type, type, ComponentTransferType)
   DECLARE_ANIMATED_NUMBER_LIST(TableValues, tableValues)
   DECLARE_ANIMATED_NUMBER(Slope, slope)
@@ -93,6 +90,7 @@ class SVGComponentTransferFunctionElement : public SVGElement {
   DECLARE_ANIMATED_NUMBER(Amplitude, amplitude)
   DECLARE_ANIMATED_NUMBER(Exponent, exponent)
   DECLARE_ANIMATED_NUMBER(Offset, offset)
+  END_DECLARE_ANIMATED_PROPERTIES
 };
 
 }  // namespace WebCore

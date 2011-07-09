@@ -37,13 +37,11 @@ class SVGFETileElement : public SVGFilterPrimitiveStandardAttributes {
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
   virtual PassRefPtr<FilterEffect> build(SVGFilterBuilder*, Filter*);
 
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGFETileElement)
   DECLARE_ANIMATED_STRING(In1, in1)
+  END_DECLARE_ANIMATED_PROPERTIES
 };
 
 }  // namespace WebCore

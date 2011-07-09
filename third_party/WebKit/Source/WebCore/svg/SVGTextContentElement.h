@@ -98,6 +98,7 @@ class SVGTextContentElement : public SVGStyledElement,
   // instead of m_textLength).
   SVGLength& specifiedTextLength() { return m_specifiedTextLength; }
   PassRefPtr<SVGAnimatedLength> textLengthAnimated();
+  static const SVGPropertyInfo* textLengthPropertyInfo();
 
  protected:
   SVGTextContentElement(const QualifiedName&, Document*);
@@ -107,8 +108,6 @@ class SVGTextContentElement : public SVGStyledElement,
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-  void fillPassedAttributeToPropertyTypeMap(AttributeToPropertyTypeMap&);
 
   virtual bool selfHasRelativeLengths() const;
   virtual void childrenChanged(bool changedByParser = false,
@@ -119,14 +118,28 @@ class SVGTextContentElement : public SVGStyledElement,
  private:
   virtual bool isTextContent() const { return true; }
 
-  // Animated property declarations
-  void synchronizeTextLength();
-  SVGLength m_specifiedTextLength;
+  // Custom 'textLength' property
+  static void synchronizeTextLength(void* contextElement);
+  static PassRefPtr<SVGAnimatedProperty> lookupOrCreateTextLengthWrapper(
+      void* contextElement);
   mutable SVGSynchronizableAnimatedProperty<SVGLength> m_textLength;
-  DECLARE_ANIMATED_ENUMERATION(LengthAdjust, lengthAdjust, SVGLengthAdjustType)
+  SVGLength m_specifiedTextLength;
 
-  // SVGExternalResourcesRequired
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGTextContentElement)
+  DECLARE_ANIMATED_ENUMERATION(LengthAdjust, lengthAdjust, SVGLengthAdjustType)
   DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
+  END_DECLARE_ANIMATED_PROPERTIES
+
+  // SVGTests
+  virtual void synchronizeRequiredFeatures() {
+    SVGTests::synchronizeRequiredFeatures(this);
+  }
+  virtual void synchronizeRequiredExtensions() {
+    SVGTests::synchronizeRequiredExtensions(this);
+  }
+  virtual void synchronizeSystemLanguage() {
+    SVGTests::synchronizeSystemLanguage(this);
+  }
 };
 
 }  // namespace WebCore

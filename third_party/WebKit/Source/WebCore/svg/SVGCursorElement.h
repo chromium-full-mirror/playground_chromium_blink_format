@@ -53,21 +53,26 @@ class SVGCursorElement : public SVGElement,
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGCursorElement)
   DECLARE_ANIMATED_LENGTH(X, x)
   DECLARE_ANIMATED_LENGTH(Y, y)
-
-  // SVGURIReference
   DECLARE_ANIMATED_STRING(Href, href)
-
-  // SVGExternalResourcesRequired
   DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
+  END_DECLARE_ANIMATED_PROPERTIES
+
+  // SVGTests
+  virtual void synchronizeRequiredFeatures() {
+    SVGTests::synchronizeRequiredFeatures(this);
+  }
+  virtual void synchronizeRequiredExtensions() {
+    SVGTests::synchronizeRequiredExtensions(this);
+  }
+  virtual void synchronizeSystemLanguage() {
+    SVGTests::synchronizeSystemLanguage(this);
+  }
 
   HashSet<SVGElement*> m_clients;
 };

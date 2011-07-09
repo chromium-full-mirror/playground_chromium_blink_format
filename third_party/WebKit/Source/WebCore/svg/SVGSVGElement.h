@@ -151,26 +151,31 @@ class SVGSVGElement : public SVGStyledLocatableElement,
   virtual void removedFromDocument();
 
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
 
   virtual bool selfHasRelativeLengths() const;
 
   void inheritViewAttributes(SVGViewElement*);
 
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGSVGElement)
   DECLARE_ANIMATED_LENGTH(X, x)
   DECLARE_ANIMATED_LENGTH(Y, y)
   DECLARE_ANIMATED_LENGTH(Width, width)
   DECLARE_ANIMATED_LENGTH(Height, height)
-
-  // SVGExternalResourcesRequired
   DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
-
-  // SVGFitToViewBox
   DECLARE_ANIMATED_RECT(ViewBox, viewBox)
   DECLARE_ANIMATED_PRESERVEASPECTRATIO(PreserveAspectRatio, preserveAspectRatio)
+  END_DECLARE_ANIMATED_PROPERTIES
+
+  // SVGTests
+  virtual void synchronizeRequiredFeatures() {
+    SVGTests::synchronizeRequiredFeatures(this);
+  }
+  virtual void synchronizeRequiredExtensions() {
+    SVGTests::synchronizeRequiredExtensions(this);
+  }
+  virtual void synchronizeSystemLanguage() {
+    SVGTests::synchronizeSystemLanguage(this);
+  }
 
   virtual void documentWillBecomeInactive();
   virtual void documentDidBecomeActive();

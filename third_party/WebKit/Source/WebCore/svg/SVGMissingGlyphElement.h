@@ -33,9 +33,6 @@ class SVGMissingGlyphElement : public SVGStyledElement {
  private:
   SVGMissingGlyphElement(const QualifiedName&, Document*);
 
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
-
   virtual bool rendererIsNeeded(const NodeRenderingContext&) { return false; }
 };
 
@@ -43,5 +40,3 @@ class SVGMissingGlyphElement : public SVGStyledElement {
 
 #endif  // ENABLE(SVG_FONTS)
 #endif
-
-// vim:ts=4:noet

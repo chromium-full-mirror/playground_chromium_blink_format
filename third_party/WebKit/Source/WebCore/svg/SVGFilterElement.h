@@ -54,9 +54,6 @@ class SVGFilterElement : public SVGStyledElement,
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
@@ -69,7 +66,7 @@ class SVGFilterElement : public SVGStyledElement,
   static const AtomicString& filterResXIdentifier();
   static const AtomicString& filterResYIdentifier();
 
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGFilterElement)
   DECLARE_ANIMATED_ENUMERATION(FilterUnits,
                                filterUnits,
                                SVGUnitTypes::SVGUnitType)
@@ -82,12 +79,9 @@ class SVGFilterElement : public SVGStyledElement,
   DECLARE_ANIMATED_LENGTH(Height, height)
   DECLARE_ANIMATED_INTEGER(FilterResX, filterResX)
   DECLARE_ANIMATED_INTEGER(FilterResY, filterResY)
-
-  // SVGURIReference
   DECLARE_ANIMATED_STRING(Href, href)
-
-  // SVGExternalResourcesRequired
   DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
+  END_DECLARE_ANIMATED_PROPERTIES
 };
 }
 

@@ -106,7 +106,6 @@ class SVGAnimationElement : public SVGSMILElement,
 
  private:
   virtual void attributeChanged(Attribute*, bool preserveDecls);
-  virtual void synchronizeProperty(const QualifiedName&);
 
   virtual bool calculateFromAndToValues(const String& fromString,
                                         const String& toString) = 0;
@@ -134,10 +133,20 @@ class SVGAnimationElement : public SVGSMILElement,
   float calculatePercentForSpline(float percent, unsigned splineIndex) const;
   unsigned calculateKeyTimesIndex(float percent) const;
 
-  // Animated property declarations
-
-  // SVGExternalResourcesRequired
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGAnimationElement)
   DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
+  END_DECLARE_ANIMATED_PROPERTIES
+
+  // SVGTests
+  virtual void synchronizeRequiredFeatures() {
+    SVGTests::synchronizeRequiredFeatures(this);
+  }
+  virtual void synchronizeRequiredExtensions() {
+    SVGTests::synchronizeRequiredExtensions(this);
+  }
+  virtual void synchronizeSystemLanguage() {
+    SVGTests::synchronizeSystemLanguage(this);
+  }
 
   bool m_animationValid;
 

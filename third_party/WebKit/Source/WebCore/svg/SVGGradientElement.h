@@ -92,8 +92,6 @@ class SVGGradientElement : public SVGStyledElement,
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-  void fillPassedAttributeToPropertyTypeMap(AttributeToPropertyTypeMap&);
 
  private:
   virtual bool needsPendingResourceHandling() const { return false; }
@@ -103,18 +101,15 @@ class SVGGradientElement : public SVGStyledElement,
                                Node* afterChange = 0,
                                int childCountDelta = 0);
 
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGGradientElement)
   DECLARE_ANIMATED_ENUMERATION(SpreadMethod, spreadMethod, SVGSpreadMethodType)
   DECLARE_ANIMATED_ENUMERATION(GradientUnits,
                                gradientUnits,
                                SVGUnitTypes::SVGUnitType)
   DECLARE_ANIMATED_TRANSFORM_LIST(GradientTransform, gradientTransform)
-
-  // SVGURIReference
   DECLARE_ANIMATED_STRING(Href, href)
-
-  // SVGExternalResourcesRequired
   DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
+  END_DECLARE_ANIMATED_PROPERTIES
 };
 
 }  // namespace WebCore

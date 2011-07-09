@@ -37,7 +37,7 @@ using namespace std;
 
 namespace WebCore {
 
-SVGAnimatedType::SVGAnimatedType(AnimatedAttributeType type) : m_type(type) {}
+SVGAnimatedType::SVGAnimatedType(AnimatedPropertyType type) : m_type(type) {}
 
 SVGAnimatedType::~SVGAnimatedType() {
   switch (m_type) {

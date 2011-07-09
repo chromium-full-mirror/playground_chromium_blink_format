@@ -60,9 +60,6 @@ class SVGPatternElement : public SVGStyledElement,
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
@@ -72,7 +69,7 @@ class SVGPatternElement : public SVGStyledElement,
 
   virtual bool selfHasRelativeLengths() const;
 
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGPatternElement)
   DECLARE_ANIMATED_LENGTH(X, x)
   DECLARE_ANIMATED_LENGTH(Y, y)
   DECLARE_ANIMATED_LENGTH(Width, width)
@@ -84,16 +81,22 @@ class SVGPatternElement : public SVGStyledElement,
                                patternContentUnits,
                                SVGUnitTypes::SVGUnitType)
   DECLARE_ANIMATED_TRANSFORM_LIST(PatternTransform, patternTransform)
-
-  // SVGURIReference
   DECLARE_ANIMATED_STRING(Href, href)
-
-  // SVGExternalResourcesRequired
   DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
-
-  // SVGPatternElement
   DECLARE_ANIMATED_RECT(ViewBox, viewBox)
   DECLARE_ANIMATED_PRESERVEASPECTRATIO(PreserveAspectRatio, preserveAspectRatio)
+  END_DECLARE_ANIMATED_PROPERTIES
+
+  // SVGTests
+  virtual void synchronizeRequiredFeatures() {
+    SVGTests::synchronizeRequiredFeatures(this);
+  }
+  virtual void synchronizeRequiredExtensions() {
+    SVGTests::synchronizeRequiredExtensions(this);
+  }
+  virtual void synchronizeSystemLanguage() {
+    SVGTests::synchronizeSystemLanguage(this);
+  }
 };
 
 }  // namespace WebCore

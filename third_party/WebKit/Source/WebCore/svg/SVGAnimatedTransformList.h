@@ -34,10 +34,9 @@ typedef SVGAnimatedTransformListPropertyTearOff SVGAnimatedTransformList;
 
 #define DEFINE_ANIMATED_TRANSFORM_LIST(OwnerType, DOMAttribute, UpperProperty, \
                                        LowerProperty)                          \
-  DEFINE_ANIMATED_LIST_PROPERTY(OwnerType, DOMAttribute,                       \
-                                DOMAttribute.localName(),                      \
-                                SVGAnimatedTransformList, SVGTransformList,    \
-                                UpperProperty, LowerProperty)
+  DEFINE_ANIMATED_PROPERTY(AnimatedTransformList, OwnerType, DOMAttribute,     \
+                           DOMAttribute.localName(), UpperProperty,            \
+                           LowerProperty)
 
 }  // namespace WebCore
 

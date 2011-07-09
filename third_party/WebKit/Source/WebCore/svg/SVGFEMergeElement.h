@@ -34,8 +34,6 @@ class SVGFEMergeElement : public SVGFilterPrimitiveStandardAttributes {
  private:
   SVGFEMergeElement(const QualifiedName&, Document*);
 
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
   virtual PassRefPtr<FilterEffect> build(SVGFilterBuilder*, Filter*);
 };
 

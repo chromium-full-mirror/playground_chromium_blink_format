@@ -50,9 +50,6 @@ class SVGMaskElement : public SVGStyledLocatableElement,
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
   virtual void childrenChanged(bool changedByParser = false,
                                Node* beforeChange = 0,
                                Node* afterChange = 0,
@@ -62,7 +59,7 @@ class SVGMaskElement : public SVGStyledLocatableElement,
 
   virtual bool selfHasRelativeLengths() const;
 
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGMaskElement)
   DECLARE_ANIMATED_ENUMERATION(MaskUnits, maskUnits, SVGUnitTypes::SVGUnitType)
   DECLARE_ANIMATED_ENUMERATION(MaskContentUnits,
                                maskContentUnits,
@@ -71,9 +68,19 @@ class SVGMaskElement : public SVGStyledLocatableElement,
   DECLARE_ANIMATED_LENGTH(Y, y)
   DECLARE_ANIMATED_LENGTH(Width, width)
   DECLARE_ANIMATED_LENGTH(Height, height)
-
-  // SVGExternalResourcesRequired
   DECLARE_ANIMATED_BOOLEAN(ExternalResourcesRequired, externalResourcesRequired)
+  END_DECLARE_ANIMATED_PROPERTIES
+
+  // SVGTests
+  virtual void synchronizeRequiredFeatures() {
+    SVGTests::synchronizeRequiredFeatures(this);
+  }
+  virtual void synchronizeRequiredExtensions() {
+    SVGTests::synchronizeRequiredExtensions(this);
+  }
+  virtual void synchronizeSystemLanguage() {
+    SVGTests::synchronizeSystemLanguage(this);
+  }
 };
 }
 

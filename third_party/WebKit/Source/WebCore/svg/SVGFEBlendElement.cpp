@@ -40,11 +40,19 @@ DEFINE_ANIMATED_ENUMERATION(SVGFEBlendElement,
                             mode,
                             BlendModeType)
 
+BEGIN_REGISTER_ANIMATED_PROPERTIES(SVGFEBlendElement)
+REGISTER_LOCAL_ANIMATED_PROPERTY(in1)
+REGISTER_LOCAL_ANIMATED_PROPERTY(in2)
+REGISTER_LOCAL_ANIMATED_PROPERTY(mode)
+REGISTER_PARENT_ANIMATED_PROPERTIES(SVGFilterPrimitiveStandardAttributes)
+END_REGISTER_ANIMATED_PROPERTIES
+
 inline SVGFEBlendElement::SVGFEBlendElement(const QualifiedName& tagName,
                                             Document* document)
     : SVGFilterPrimitiveStandardAttributes(tagName, document),
       m_mode(FEBLEND_MODE_NORMAL) {
   ASSERT(hasTagName(SVGNames::feBlendTag));
+  registerAnimatedPropertiesForSVGFEBlendElement();
 }
 
 PassRefPtr<SVGFEBlendElement> SVGFEBlendElement::create(
@@ -121,55 +129,6 @@ void SVGFEBlendElement::svgAttributeChanged(const QualifiedName& attrName) {
   }
 
   ASSERT_NOT_REACHED();
-}
-
-void SVGFEBlendElement::synchronizeProperty(const QualifiedName& attrName) {
-  if (attrName == anyQName()) {
-    synchronizeMode();
-    synchronizeIn1();
-    synchronizeIn2();
-    SVGFilterPrimitiveStandardAttributes::synchronizeProperty(attrName);
-    return;
-  }
-
-  if (!isSupportedAttribute(attrName)) {
-    SVGFilterPrimitiveStandardAttributes::synchronizeProperty(attrName);
-    return;
-  }
-
-  if (attrName == SVGNames::modeAttr) {
-    synchronizeMode();
-    return;
-  }
-
-  if (attrName == SVGNames::inAttr) {
-    synchronizeIn1();
-    return;
-  }
-
-  if (attrName == SVGNames::in2Attr) {
-    synchronizeIn2();
-    return;
-  }
-
-  ASSERT_NOT_REACHED();
-}
-
-AttributeToPropertyTypeMap& SVGFEBlendElement::attributeToPropertyTypeMap() {
-  DEFINE_STATIC_LOCAL(AttributeToPropertyTypeMap, s_attributeToPropertyTypeMap,
-                      ());
-  return s_attributeToPropertyTypeMap;
-}
-
-void SVGFEBlendElement::fillAttributeToPropertyTypeMap() {
-  AttributeToPropertyTypeMap& attributeToPropertyTypeMap =
-      this->attributeToPropertyTypeMap();
-
-  SVGFilterPrimitiveStandardAttributes::fillPassedAttributeToPropertyTypeMap(
-      attributeToPropertyTypeMap);
-  attributeToPropertyTypeMap.set(SVGNames::inAttr, AnimatedString);
-  attributeToPropertyTypeMap.set(SVGNames::in2Attr, AnimatedString);
-  attributeToPropertyTypeMap.set(SVGNames::modeAttr, AnimatedEnumeration);
 }
 
 PassRefPtr<FilterEffect> SVGFEBlendElement::build(

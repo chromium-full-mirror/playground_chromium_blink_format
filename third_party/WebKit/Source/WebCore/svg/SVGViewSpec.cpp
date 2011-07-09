@@ -37,8 +37,16 @@ DEFINE_ANIMATED_PRESERVEASPECTRATIO(SVGViewSpec,
                                     PreserveAspectRatio,
                                     preserveAspectRatio)
 
+BEGIN_REGISTER_ANIMATED_PROPERTIES(SVGViewSpec)
+REGISTER_LOCAL_ANIMATED_PROPERTY(viewBox)
+REGISTER_LOCAL_ANIMATED_PROPERTY(preserveAspectRatio)
+END_REGISTER_ANIMATED_PROPERTIES
+
 SVGViewSpec::SVGViewSpec(SVGElement* contextElement)
-    : m_contextElement(contextElement) {}
+    : m_contextElement(contextElement) {
+  ASSERT(m_contextElement);
+  registerAnimatedPropertiesForSVGViewSpec();
+}
 
 void SVGViewSpec::setTransform(const String& transform) {
   SVGTransformable::parseTransformAttribute(m_transform, transform);

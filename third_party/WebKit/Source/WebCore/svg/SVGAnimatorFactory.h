@@ -45,7 +45,7 @@ class SVGAnimatorFactory {
   static PassOwnPtr<SVGAnimatedTypeAnimator> create(
       SVGAnimationElement* animationElement,
       SVGElement* contextElement,
-      AnimatedAttributeType attributeType) {
+      AnimatedPropertyType attributeType) {
     ASSERT(animationElement);
     ASSERT(contextElement);
 

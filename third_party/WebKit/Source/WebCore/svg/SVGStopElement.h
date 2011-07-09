@@ -39,16 +39,14 @@ class SVGStopElement : public SVGStyledElement {
   bool isSupportedAttribute(const QualifiedName&);
   virtual void parseMappedAttribute(Attribute*);
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
 
   virtual bool isGradientStop() const { return true; }
 
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
 
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGStopElement)
   DECLARE_ANIMATED_NUMBER(Offset, offset)
+  END_DECLARE_ANIMATED_PROPERTIES
 };
 
 }  // namespace WebCore

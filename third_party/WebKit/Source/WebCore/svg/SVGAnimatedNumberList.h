@@ -36,9 +36,9 @@ typedef SVGAnimatedListPropertyTearOff<SVGNumberList> SVGAnimatedNumberList;
 
 #define DEFINE_ANIMATED_NUMBER_LIST(OwnerType, DOMAttribute, UpperProperty, \
                                     LowerProperty)                          \
-  DEFINE_ANIMATED_LIST_PROPERTY(                                            \
-      OwnerType, DOMAttribute, DOMAttribute.localName(),                    \
-      SVGAnimatedNumberList, SVGNumberList, UpperProperty, LowerProperty)
+  DEFINE_ANIMATED_PROPERTY(AnimatedNumberList, OwnerType, DOMAttribute,     \
+                           DOMAttribute.localName(), UpperProperty,         \
+                           LowerProperty)
 
 #if ENABLE(SVG_ANIMATION)
 class SVGAnimationElement;

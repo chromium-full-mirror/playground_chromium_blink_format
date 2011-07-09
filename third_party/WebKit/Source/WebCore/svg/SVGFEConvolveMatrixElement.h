@@ -77,9 +77,6 @@ class SVGFEConvolveMatrixElement : public SVGFilterPrimitiveStandardAttributes {
   virtual void parseMappedAttribute(Attribute*);
   virtual bool setFilterEffectAttribute(FilterEffect*, const QualifiedName&);
   virtual void svgAttributeChanged(const QualifiedName&);
-  virtual void synchronizeProperty(const QualifiedName&);
-  virtual void fillAttributeToPropertyTypeMap();
-  virtual AttributeToPropertyTypeMap& attributeToPropertyTypeMap();
   virtual PassRefPtr<FilterEffect> build(SVGFilterBuilder*, Filter*);
 
   static const AtomicString& orderXIdentifier();
@@ -87,7 +84,7 @@ class SVGFEConvolveMatrixElement : public SVGFilterPrimitiveStandardAttributes {
   static const AtomicString& kernelUnitLengthXIdentifier();
   static const AtomicString& kernelUnitLengthYIdentifier();
 
-  // Animated property declarations
+  BEGIN_DECLARE_ANIMATED_PROPERTIES(SVGFEConvolveMatrixElement)
   DECLARE_ANIMATED_STRING(In1, in1)
   DECLARE_ANIMATED_INTEGER(OrderX, orderX)
   DECLARE_ANIMATED_INTEGER(OrderY, orderY)
@@ -100,6 +97,7 @@ class SVGFEConvolveMatrixElement : public SVGFilterPrimitiveStandardAttributes {
   DECLARE_ANIMATED_NUMBER(KernelUnitLengthX, kernelUnitLengthX)
   DECLARE_ANIMATED_NUMBER(KernelUnitLengthY, kernelUnitLengthY)
   DECLARE_ANIMATED_BOOLEAN(PreserveAlpha, preserveAlpha)
+  END_DECLARE_ANIMATED_PROPERTIES
 };
 
 }  // namespace WebCore
