@@ -43,9 +43,6 @@ class SVGAnimatedStaticPropertyTearOff : public SVGAnimatedProperty {
   // FIXME: No animVal support.
   void setAnimVal(const PropertyType&) {}
 
- protected:
-  friend class SVGAnimatedProperty;
-
   static PassRefPtr<SVGAnimatedStaticPropertyTearOff<PropertyType>> create(
       SVGElement* contextElement,
       const QualifiedName& attributeName,
@@ -55,6 +52,7 @@ class SVGAnimatedStaticPropertyTearOff : public SVGAnimatedProperty {
         contextElement, attributeName, property));
   }
 
+ protected:
   SVGAnimatedStaticPropertyTearOff(SVGElement* contextElement,
                                    const QualifiedName& attributeName,
                                    PropertyType& property)
