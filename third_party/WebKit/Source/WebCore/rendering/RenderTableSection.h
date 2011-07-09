@@ -128,7 +128,7 @@ class RenderTableSection : public RenderBox {
 
   virtual bool isTableSection() const { return true; }
 
-  virtual void destroy();
+  virtual void willBeDestroyed();
 
   virtual void layout();
 

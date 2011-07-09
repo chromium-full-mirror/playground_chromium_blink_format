@@ -76,7 +76,6 @@ class RenderBlock : public RenderBox {
   const RenderObjectChildList* children() const { return &m_children; }
   RenderObjectChildList* children() { return &m_children; }
 
-  virtual void destroy();
   bool beingDestroyed() const { return m_beingDestroyed; }
 
   // These two functions are overridden for inline-block.
@@ -347,7 +346,10 @@ class RenderBlock : public RenderBox {
                            const char* = 0,
                            const RenderObject* = 0) const;
 #endif
+
  protected:
+  virtual void willBeDestroyed();
+
   // These functions are only used internally to manipulate the render tree
   // structure via remove/insert/appendChildNode.
   // Since they are typically called only to move objects around within

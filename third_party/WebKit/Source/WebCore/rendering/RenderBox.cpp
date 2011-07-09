@@ -183,23 +183,20 @@ void RenderBox::setMarginAfter(LayoutUnit margin) {
   }
 }
 
-void RenderBox::destroy() {
-  // A lot of the code in this function is just pasted into
-  // RenderWidget::destroy. If anything in this function changes,
-  // be sure to fix RenderWidget::destroy() as well.
-  if (hasOverrideSize())
-    gOverrideSizeMap->remove(this);
+void RenderBox::willBeDestroyed() {
+  clearOverrideSize();
 
   if (style() && (style()->logicalHeight().isPercent() ||
                   style()->logicalMinHeight().isPercent() ||
                   style()->logicalMaxHeight().isPercent()))
     RenderBlock::removePercentHeightDescendant(this);
+
   // If the following assertion fails, logicalHeight()/logicalMinHeight()/
   // logicalMaxHeight() values are changed from a percent value to a non-percent
   // value during laying out. It causes a use-after-free bug.
   ASSERT(!RenderBlock::hasPercentHeightDescendant(this));
 
-  RenderBoxModelObject::destroy();
+  RenderBoxModelObject::willBeDestroyed();
 }
 
 void RenderBox::removeFloatingOrPositionedChildFromBlockLists() {

@@ -49,8 +49,6 @@ class RenderText : public RenderObject {
   void attachTextBox(InlineTextBox*);
   void removeTextBox(InlineTextBox*);
 
-  virtual void destroy();
-
   StringImpl* text() const { return m_text.impl(); }
   String textWithoutTranscoding() const;
 
@@ -171,6 +169,8 @@ class RenderText : public RenderObject {
   void removeAndDestroyTextBoxes();
 
  protected:
+  virtual void willBeDestroyed();
+
   virtual void styleWillChange(StyleDifference, const RenderStyle*) {}
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 

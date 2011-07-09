@@ -33,7 +33,6 @@ class RenderSVGResourceContainer : public RenderSVGHiddenContainer,
   virtual ~RenderSVGResourceContainer();
 
   virtual void layout();
-  virtual void destroy();
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
   virtual bool isSVGResourceContainer() const { return true; }
@@ -66,6 +65,7 @@ class RenderSVGResourceContainer : public RenderSVGHiddenContainer,
   void removeClient(RenderObject*);
 
  private:
+  virtual void willBeDestroyed();
   void registerResource();
 
   AtomicString m_id;

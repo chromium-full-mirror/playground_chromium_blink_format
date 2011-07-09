@@ -371,9 +371,9 @@ void RenderSVGRoot::paint(PaintInfo& paintInfo,
                  LayoutRect(borderBoxOriginInContainer, size()));
 }
 
-void RenderSVGRoot::destroy() {
+void RenderSVGRoot::willBeDestroyed() {
   SVGResourcesCache::clientDestroyed(this);
-  RenderBox::destroy();
+  RenderBox::willBeDestroyed();
 }
 
 void RenderSVGRoot::styleWillChange(StyleDifference diff,

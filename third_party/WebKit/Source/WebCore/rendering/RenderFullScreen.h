@@ -37,7 +37,6 @@ namespace WebCore {
 class RenderFullScreen : public RenderDeprecatedFlexibleBox {
  public:
   RenderFullScreen(Node*);
-  virtual void destroy();
   virtual bool isRenderFullScreen() const { return true; }
   virtual const char* renderName() const { return "RenderFullScreen"; }
 
@@ -46,6 +45,9 @@ class RenderFullScreen : public RenderDeprecatedFlexibleBox {
   void createPlaceholder(PassRefPtr<RenderStyle>, const IntRect& frameRect);
 
   static PassRefPtr<RenderStyle> createFullScreenStyle();
+
+ private:
+  virtual void willBeDestroyed();
 
  protected:
   RenderBlock* m_placeholder;

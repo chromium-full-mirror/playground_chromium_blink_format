@@ -67,12 +67,12 @@ void RenderListItem::styleDidChange(StyleDifference diff,
   }
 }
 
-void RenderListItem::destroy() {
+void RenderListItem::willBeDestroyed() {
   if (m_marker) {
     m_marker->destroy();
     m_marker = 0;
   }
-  RenderBlock::destroy();
+  RenderBlock::willBeDestroyed();
 }
 
 static bool isList(Node* node) {

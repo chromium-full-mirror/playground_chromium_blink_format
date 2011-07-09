@@ -100,13 +100,13 @@ void RenderSVGInline::absoluteQuads(Vector<FloatQuad>& quads) {
         box->logicalWidth(), box->logicalHeight())));
 }
 
-void RenderSVGInline::destroy() {
+void RenderSVGInline::willBeDestroyed() {
   if (RenderSVGText* textRenderer =
           RenderSVGText::locateRenderSVGTextAncestor(this))
     textRenderer->setNeedsPositioningValuesUpdate();
 
   SVGResourcesCache::clientDestroyed(this);
-  RenderInline::destroy();
+  RenderInline::willBeDestroyed();
 }
 
 void RenderSVGInline::styleWillChange(StyleDifference diff,

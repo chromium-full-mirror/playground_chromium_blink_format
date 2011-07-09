@@ -992,6 +992,7 @@ class RenderObject : public CachedResourceClient {
 
   void adjustRectForOutlineAndShadow(IntRect&) const;
 
+  virtual void willBeDestroyed();
   void arenaDelete(RenderArena*, void* objectBase);
 
   virtual IntRect outlineBoundsForRepaint(

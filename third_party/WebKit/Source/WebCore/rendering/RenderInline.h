@@ -36,8 +36,6 @@ class RenderInline : public RenderBoxModelObject {
  public:
   explicit RenderInline(Node*);
 
-  virtual void destroy();
-
   virtual void addChild(RenderObject* newChild, RenderObject* beforeChild = 0);
 
   virtual LayoutUnit marginLeft() const;
@@ -96,6 +94,8 @@ class RenderInline : public RenderBoxModelObject {
   void updateAlwaysCreateLineBoxes();
 
  protected:
+  virtual void willBeDestroyed();
+
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
  private:

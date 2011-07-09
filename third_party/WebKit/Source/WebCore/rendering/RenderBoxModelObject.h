@@ -49,8 +49,6 @@ class RenderBoxModelObject : public RenderObject {
   RenderBoxModelObject(Node*);
   virtual ~RenderBoxModelObject();
 
-  virtual void destroy();
-
   LayoutUnit relativePositionOffsetX() const;
   LayoutUnit relativePositionOffsetY() const;
   LayoutSize relativePositionOffset() const {
@@ -188,8 +186,8 @@ class RenderBoxModelObject : public RenderObject {
       LineDirectionMode,
       LinePositionMode = PositionOnContainingLine) const = 0;
 
-  // Called by RenderObject::destroy() (and RenderWidget::destroy()) and is the
-  // only way layers should ever be destroyed
+  // Called by RenderObject::willBeDestroyed() and is the only way layers should
+  // ever be destroyed
   void destroyLayer();
 
   void highQualityRepaintTimerFired(Timer<RenderBoxModelObject>*);
@@ -197,6 +195,8 @@ class RenderBoxModelObject : public RenderObject {
   virtual void setSelectionState(SelectionState s);
 
  protected:
+  virtual void willBeDestroyed();
+
   void calculateBackgroundImageGeometry(const FillLayer*,
                                         const IntRect& paintRect,
                                         IntRect& destRect,

@@ -68,6 +68,7 @@ class RenderWidget : public RenderReplaced, private OverlapTestRequestClient {
  private:
   virtual bool isWidget() const { return true; }
 
+  virtual void willBeDestroyed();
   virtual void destroy();
   virtual void setSelectionState(SelectionState);
   virtual bool nodeAtPoint(const HitTestRequest&,
