@@ -134,6 +134,8 @@ class WXDLLIMPEXP_WEBKIT wxWebFrame {
   void Undo();
   void Redo();
 
+  wxString GetName();
+
   wxString GetPageSource();
   void SetPageSource(const wxString& source,
                      const wxString& baseUrl = wxEmptyString,
