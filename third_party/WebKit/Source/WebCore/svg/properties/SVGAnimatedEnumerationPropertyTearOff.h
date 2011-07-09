@@ -42,9 +42,6 @@ class SVGAnimatedEnumerationPropertyTearOff
     SVGAnimatedStaticPropertyTearOff<int>::setBaseVal(property, ec);
   }
 
- private:
-  friend class SVGAnimatedProperty;
-
   static PassRefPtr<SVGAnimatedEnumerationPropertyTearOff<EnumType>> create(
       SVGElement* contextElement,
       const QualifiedName& attributeName,
@@ -54,6 +51,7 @@ class SVGAnimatedEnumerationPropertyTearOff
         contextElement, attributeName, reinterpret_cast<int&>(property)));
   }
 
+ private:
   SVGAnimatedEnumerationPropertyTearOff(SVGElement* contextElement,
                                         const QualifiedName& attributeName,
                                         int& property)

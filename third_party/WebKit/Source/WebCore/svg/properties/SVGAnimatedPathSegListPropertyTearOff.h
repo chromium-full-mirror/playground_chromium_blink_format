@@ -54,9 +54,6 @@ class SVGAnimatedPathSegListPropertyTearOff
         ->removeItemFromList(segment, shouldSynchronizeWrappers);
   }
 
- private:
-  friend class SVGAnimatedProperty;
-
   static PassRefPtr<SVGAnimatedPathSegListPropertyTearOff> create(
       SVGElement* contextElement,
       const QualifiedName& attributeName,
@@ -66,6 +63,7 @@ class SVGAnimatedPathSegListPropertyTearOff
         contextElement, attributeName, values));
   }
 
+ private:
   SVGAnimatedPathSegListPropertyTearOff(SVGElement* contextElement,
                                         const QualifiedName& attributeName,
                                         SVGPathSegList& values)

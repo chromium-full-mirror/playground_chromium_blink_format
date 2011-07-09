@@ -42,9 +42,6 @@ class SVGAnimatedTransformListPropertyTearOff
     return m_animVal.get();
   }
 
- private:
-  friend class SVGAnimatedProperty;
-
   static PassRefPtr<SVGAnimatedTransformListPropertyTearOff> create(
       SVGElement* contextElement,
       const QualifiedName& attributeName,
@@ -54,6 +51,7 @@ class SVGAnimatedTransformListPropertyTearOff
         contextElement, attributeName, values));
   }
 
+ private:
   SVGAnimatedTransformListPropertyTearOff(SVGElement* contextElement,
                                           const QualifiedName& attributeName,
                                           SVGTransformList& values)
