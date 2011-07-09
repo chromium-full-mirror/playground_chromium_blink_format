@@ -127,6 +127,11 @@ class wxWebFramePrintout : public wxPrintout {
   void OnBeginPrinting() {
     wxPrinterDC* pdc = dynamic_cast<wxPrinterDC*>(GetDC());
     pdc->SetMapMode(wxMM_POINTS);
+    int pageWidth = 0;
+    int pageHeight = 0;
+    GetPageSizeMM(&pageWidth, &pageHeight);
+
+    InitializeWithPageSize(wxRect(0, 0, pageWidth, pageHeight));
   }
 
   void GetPageInfo(int* minPage, int* maxPage, int* pageFrom, int* pageTo) {
@@ -556,8 +561,8 @@ void wxWebFrame::Print(bool showDialog) {
 
   wxPrintDialogData printdata;
   printdata.GetPrintData().SetPrintMode(wxPRINT_MODE_PRINTER);
-  printdata.GetPrintData().SetPaperId(wxPAPER_LETTER);
   printdata.GetPrintData().SetNoCopies(1);
+  printdata.GetPrintData().ConvertFromNative();
 
   wxPageSetupDialogData pageSetup(printdata.GetPrintData());
 
@@ -576,19 +581,17 @@ void wxWebFrame::Print(bool showDialog) {
   printdata.SetFromPage(1);
   printdata.SetToPage(printout->GetPageCount());
 
-  wxPrintDialogData data(printdata);
-
   if (showDialog) {
-    wxPrintDialog dialog(0, &data);
+    wxPrintDialog dialog(0, &printdata);
     if (dialog.ShowModal() == wxID_OK) {
-      data = dialog.GetPrintDialogData();
-      printout->SetFirstPage(data.GetFromPage());
-      printout->SetLastPage(data.GetToPage());
+      wxPrintDialogData updatedPrintdata = dialog.GetPrintDialogData();
+      printout->SetFirstPage(updatedPrintdata.GetFromPage());
+      printout->SetLastPage(updatedPrintdata.GetToPage());
     } else
       return;
   }
 
-  wxPrinter printer(&data);
+  wxPrinter printer(&printdata);
 
   printer.Print(0, printout, false);
 
