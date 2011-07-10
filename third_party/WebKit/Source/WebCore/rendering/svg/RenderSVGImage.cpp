@@ -168,7 +168,7 @@ bool RenderSVGImage::nodeAtFloatPoint(const HitTestRequest& request,
 
     if (hitRules.canHitFill) {
       if (m_objectBoundingBox.contains(localPoint)) {
-        updateHitTestResult(result, roundedIntPoint(localPoint));
+        updateHitTestResult(result, roundedLayoutPoint(localPoint));
         return true;
       }
     }

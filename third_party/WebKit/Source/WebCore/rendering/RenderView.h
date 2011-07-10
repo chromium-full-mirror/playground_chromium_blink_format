@@ -146,7 +146,7 @@ class RenderView : public RenderBlock {
   }
   LayoutState* layoutState() const { return m_layoutState; }
 
-  virtual void updateHitTestResult(HitTestResult&, const IntPoint&);
+  virtual void updateHitTestResult(HitTestResult&, const LayoutPoint&);
 
   unsigned pageLogicalHeight() const { return m_pageLogicalHeight; }
   void setPageLogicalHeight(unsigned height) {

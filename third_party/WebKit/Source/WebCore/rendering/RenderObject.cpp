@@ -2399,7 +2399,7 @@ bool RenderObject::hitTest(const HitTestRequest& request,
 }
 
 void RenderObject::updateHitTestResult(HitTestResult& result,
-                                       const IntPoint& point) {
+                                       const LayoutPoint& point) {
   if (result.innerNode())
     return;
 

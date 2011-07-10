@@ -4823,7 +4823,8 @@ bool RenderBlock::hitTestFloats(const HitTestRequest& request,
           floatingObject, adjustedLocation + LayoutSize(xOffset, yOffset));
       if (floatingObject->m_renderer->hitTest(request, result, pointInContainer,
                                               childPoint)) {
-        updateHitTestResult(result, pointInContainer - toSize(childPoint));
+        updateHitTestResult(result,
+                            pointInContainer - toLayoutSize(childPoint));
         return true;
       }
     }
@@ -6812,7 +6813,7 @@ void RenderBlock::childBecameNonInline(RenderObject*) {
 }
 
 void RenderBlock::updateHitTestResult(HitTestResult& result,
-                                      const IntPoint& point) {
+                                      const LayoutPoint& point) {
   if (result.innerNode())
     return;
 

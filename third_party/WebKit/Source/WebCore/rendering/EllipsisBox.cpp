@@ -134,7 +134,8 @@ bool EllipsisBox::nodeAtPoint(const HitTestRequest& request,
                               const LayoutPoint& accumulatedOffset,
                               int lineTop,
                               int lineBottom) {
-  LayoutPoint adjustedLocation = accumulatedOffset + roundedIntPoint(topLeft());
+  LayoutPoint adjustedLocation =
+      accumulatedOffset + roundedLayoutPoint(topLeft());
 
   // Hit test the markup box.
   if (m_markupBox) {
@@ -145,9 +146,9 @@ bool EllipsisBox::nodeAtPoint(const HitTestRequest& request,
         (m_markupBox->y() +
          m_markupBox->renderer()->style(m_firstLine)->fontMetrics().ascent());
     if (m_markupBox->nodeAtPoint(request, result, pointInContainer,
-                                 IntPoint(mtx, mty), lineTop, lineBottom)) {
+                                 LayoutPoint(mtx, mty), lineTop, lineBottom)) {
       renderer()->updateHitTestResult(result,
-                                      pointInContainer - IntSize(mtx, mty));
+                                      pointInContainer - LayoutSize(mtx, mty));
       return true;
     }
   }

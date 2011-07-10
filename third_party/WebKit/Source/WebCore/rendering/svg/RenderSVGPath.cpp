@@ -292,7 +292,7 @@ bool RenderSVGPath::nodeAtFloatPoint(const HitTestRequest& request,
         (hitRules.canHitFill &&
          (svgStyle->hasFill() || !hitRules.requireFill) &&
          fillContains(localPoint, hitRules.requireFill, fillRule))) {
-      updateHitTestResult(result, roundedIntPoint(localPoint));
+      updateHitTestResult(result, roundedLayoutPoint(localPoint));
       return true;
     }
   }

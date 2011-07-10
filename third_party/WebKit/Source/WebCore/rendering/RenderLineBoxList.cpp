@@ -354,7 +354,7 @@ bool RenderLineBoxList::hitTest(RenderBoxModelObject* renderer,
                                       root->lineBottom());
       if (inside) {
         renderer->updateHitTestResult(
-            result, toPoint(pointInContainer - accumulatedOffset));
+            result, pointInContainer - toLayoutSize(accumulatedOffset));
         return true;
       }
     }

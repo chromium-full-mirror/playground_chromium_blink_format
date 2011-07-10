@@ -551,7 +551,7 @@ bool RenderSVGRoot::nodeAtPoint(const HitTestRequest& request,
     // to be able to detect hits on the background of a <div> element. If we'd
     // return true here in the 'Foreground' phase, we are not able
     // to detect these hits anymore.
-    updateHitTestResult(result, roundedIntPoint(localPoint));
+    updateHitTestResult(result, roundedLayoutPoint(localPoint));
     return true;
   }
 

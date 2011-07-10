@@ -752,7 +752,7 @@ bool RenderView::shouldDisableLayoutStateForSubtree(
 }
 
 void RenderView::updateHitTestResult(HitTestResult& result,
-                                     const IntPoint& point) {
+                                     const LayoutPoint& point) {
   if (result.innerNode())
     return;
 
