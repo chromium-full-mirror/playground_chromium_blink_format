@@ -820,8 +820,8 @@ bool SVGInlineTextBox::nodeAtPoint(const HitTestRequest& request,
                                    HitTestResult& result,
                                    const LayoutPoint& pointInContainer,
                                    const LayoutPoint& accumulatedOffset,
-                                   int,
-                                   int) {
+                                   LayoutUnit,
+                                   LayoutUnit) {
   // FIXME: integrate with InlineTextBox::nodeAtPoint better.
   ASSERT(!isLineBreak());
 

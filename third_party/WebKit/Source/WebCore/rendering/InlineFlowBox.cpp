@@ -653,18 +653,19 @@ void InlineFlowBox::computeLogicalBoxHeights(
   }
 }
 
-void InlineFlowBox::placeBoxesInBlockDirection(int top,
-                                               int maxHeight,
-                                               int maxAscent,
-                                               bool strictMode,
-                                               int& lineTop,
-                                               int& lineBottom,
-                                               bool& setLineTop,
-                                               int& lineTopIncludingMargins,
-                                               int& lineBottomIncludingMargins,
-                                               bool& hasAnnotationsBefore,
-                                               bool& hasAnnotationsAfter,
-                                               FontBaseline baselineType) {
+void InlineFlowBox::placeBoxesInBlockDirection(
+    int top,
+    int maxHeight,
+    int maxAscent,
+    bool strictMode,
+    LayoutUnit& lineTop,
+    LayoutUnit& lineBottom,
+    bool& setLineTop,
+    LayoutUnit& lineTopIncludingMargins,
+    LayoutUnit& lineBottomIncludingMargins,
+    bool& hasAnnotationsBefore,
+    bool& hasAnnotationsAfter,
+    FontBaseline baselineType) {
   bool isRootBox = isRootInlineBox();
   if (isRootBox) {
     const FontMetrics& fontMetrics =
@@ -672,7 +673,7 @@ void InlineFlowBox::placeBoxesInBlockDirection(int top,
     setLogicalTop(top + maxAscent - fontMetrics.ascent(baselineType));
   }
 
-  int adjustmentForChildrenWithSameLineHeightAndBaseline = 0;
+  LayoutUnit adjustmentForChildrenWithSameLineHeightAndBaseline = 0;
   if (descendantsHaveSameLineHeightAndBaseline()) {
     adjustmentForChildrenWithSameLineHeightAndBaseline = logicalTop();
     if (parent())
@@ -704,14 +705,14 @@ void InlineFlowBox::placeBoxesInBlockDirection(int top,
           !(inlineFlowBox->descendantsHaveSameLineHeightAndBaseline() &&
             inlineFlowBox->hasTextDescendants()))
         childAffectsTopBottomPos = false;
-      int posAdjust = maxAscent - curr->baselinePosition(baselineType);
+      LayoutUnit posAdjust = maxAscent - curr->baselinePosition(baselineType);
       curr->setLogicalTop(curr->logicalTop() + top + posAdjust);
     }
 
-    int newLogicalTop = curr->logicalTop();
-    int newLogicalTopIncludingMargins = newLogicalTop;
-    int boxHeight = curr->logicalHeight();
-    int boxHeightIncludingMargins = boxHeight;
+    LayoutUnit newLogicalTop = curr->logicalTop();
+    LayoutUnit newLogicalTopIncludingMargins = newLogicalTop;
+    LayoutUnit boxHeight = curr->logicalHeight();
+    LayoutUnit boxHeightIncludingMargins = boxHeight;
 
     if (curr->isText() || curr->isInlineFlowBox()) {
       const FontMetrics& fontMetrics =
@@ -730,9 +731,9 @@ void InlineFlowBox::placeBoxesInBlockDirection(int top,
     } else if (!curr->renderer()->isBR()) {
       RenderBox* box = toRenderBox(curr->renderer());
       newLogicalTopIncludingMargins = newLogicalTop;
-      int overSideMargin =
+      LayoutUnit overSideMargin =
           curr->isHorizontal() ? box->marginTop() : box->marginRight();
-      int underSideMargin =
+      LayoutUnit underSideMargin =
           curr->isHorizontal() ? box->marginBottom() : box->marginLeft();
       newLogicalTop += overSideMargin;
       boxHeightIncludingMargins += overSideMargin + underSideMargin;
@@ -754,12 +755,12 @@ void InlineFlowBox::placeBoxesInBlockDirection(int top,
 
         RenderRubyRun* rubyRun = toRenderRubyRun(curr->renderer());
         if (RenderRubyBase* rubyBase = rubyRun->rubyBase()) {
-          int bottomRubyBaseLeading =
+          LayoutUnit bottomRubyBaseLeading =
               (curr->logicalHeight() - rubyBase->logicalBottom()) +
               rubyBase->logicalHeight() -
               (rubyBase->lastRootBox() ? rubyBase->lastRootBox()->lineBottom()
                                        : 0);
-          int topRubyBaseLeading =
+          LayoutUnit topRubyBaseLeading =
               rubyBase->logicalTop() +
               (rubyBase->firstRootBox() ? rubyBase->firstRootBox()->lineTop()
                                         : 0);
@@ -831,7 +832,8 @@ void InlineFlowBox::placeBoxesInBlockDirection(int top,
   }
 }
 
-void InlineFlowBox::flipLinesInBlockDirection(int lineTop, int lineBottom) {
+void InlineFlowBox::flipLinesInBlockDirection(LayoutUnit lineTop,
+                                              LayoutUnit lineBottom) {
   // Flip the box on the line such that the top is now relative to the
   // lineBottom instead of the lineTop.
   setLogicalTop(lineBottom - (logicalTop() - lineTop) - logicalHeight());
@@ -1004,8 +1006,8 @@ inline void InlineFlowBox::addReplacedChildOverflow(
 }
 
 void InlineFlowBox::computeOverflow(
-    int lineTop,
-    int lineBottom,
+    LayoutUnit lineTop,
+    LayoutUnit lineBottom,
     GlyphOverflowAndFallbackFontsMap& textBoxDataMap) {
   // If we know we have no overflow, we can just bail.
   if (knownToHaveNoOverflow())
@@ -1016,9 +1018,9 @@ void InlineFlowBox::computeOverflow(
   // Layout overflow is used to determine scrolling extent, so it still includes
   // child layers and also factors in
   // transforms, relative positioning, etc.
-  IntRect logicalLayoutOverflow(enclosingIntRect(
+  LayoutRect logicalLayoutOverflow(enclosingLayoutRect(
       logicalFrameRectIncludingLineHeight(lineTop, lineBottom)));
-  IntRect logicalVisualOverflow(logicalLayoutOverflow);
+  LayoutRect logicalVisualOverflow(logicalLayoutOverflow);
 
   // box-shadow on root line boxes is applying to the block and not to the
   // lines.
@@ -1033,7 +1035,7 @@ void InlineFlowBox::computeOverflow(
       RenderText* rt = toRenderText(text->renderer());
       if (rt->isBR())
         continue;
-      IntRect textBoxOverflow(enclosingIntRect(text->logicalFrameRect()));
+      LayoutRect textBoxOverflow(enclosingLayoutRect(text->logicalFrameRect()));
       addTextBoxVisualOverflow(text, textBoxDataMap, textBoxOverflow);
       logicalVisualOverflow.unite(textBoxOverflow);
     } else if (curr->renderer()->isRenderInline()) {
@@ -1042,7 +1044,7 @@ void InlineFlowBox::computeOverflow(
       if (!flow->boxModelObject()->hasSelfPaintingLayer())
         logicalVisualOverflow.unite(
             flow->logicalVisualOverflowRect(lineTop, lineBottom));
-      IntRect childLayoutOverflow =
+      LayoutRect childLayoutOverflow =
           flow->logicalLayoutOverflowRect(lineTop, lineBottom);
       childLayoutOverflow.move(
           flow->boxModelObject()->relativePositionLogicalOffset());
@@ -1056,11 +1058,11 @@ void InlineFlowBox::computeOverflow(
                               lineTop, lineBottom);
 }
 
-void InlineFlowBox::setLayoutOverflow(const IntRect& rect,
-                                      int lineTop,
-                                      int lineBottom) {
-  IntRect frameBox =
-      enclosingIntRect(frameRectIncludingLineHeight(lineTop, lineBottom));
+void InlineFlowBox::setLayoutOverflow(const LayoutRect& rect,
+                                      LayoutUnit lineTop,
+                                      LayoutUnit lineBottom) {
+  LayoutRect frameBox =
+      enclosingLayoutRect(frameRectIncludingLineHeight(lineTop, lineBottom));
   if (frameBox.contains(rect) || rect.isEmpty())
     return;
 
@@ -1070,11 +1072,11 @@ void InlineFlowBox::setLayoutOverflow(const IntRect& rect,
   m_overflow->setLayoutOverflow(rect);
 }
 
-void InlineFlowBox::setVisualOverflow(const IntRect& rect,
-                                      int lineTop,
-                                      int lineBottom) {
-  IntRect frameBox =
-      enclosingIntRect(frameRectIncludingLineHeight(lineTop, lineBottom));
+void InlineFlowBox::setVisualOverflow(const LayoutRect& rect,
+                                      LayoutUnit lineTop,
+                                      LayoutUnit lineBottom) {
+  LayoutRect frameBox =
+      enclosingLayoutRect(frameRectIncludingLineHeight(lineTop, lineBottom));
   if (frameBox.contains(rect) || rect.isEmpty())
     return;
 
@@ -1085,18 +1087,18 @@ void InlineFlowBox::setVisualOverflow(const IntRect& rect,
 }
 
 void InlineFlowBox::setOverflowFromLogicalRects(
-    const IntRect& logicalLayoutOverflow,
-    const IntRect& logicalVisualOverflow,
-    int lineTop,
-    int lineBottom) {
-  IntRect layoutOverflow(isHorizontal()
-                             ? logicalLayoutOverflow
-                             : logicalLayoutOverflow.transposedRect());
+    const LayoutRect& logicalLayoutOverflow,
+    const LayoutRect& logicalVisualOverflow,
+    LayoutUnit lineTop,
+    LayoutUnit lineBottom) {
+  LayoutRect layoutOverflow(isHorizontal()
+                                ? logicalLayoutOverflow
+                                : logicalLayoutOverflow.transposedRect());
   setLayoutOverflow(layoutOverflow, lineTop, lineBottom);
 
-  IntRect visualOverflow(isHorizontal()
-                             ? logicalVisualOverflow
-                             : logicalVisualOverflow.transposedRect());
+  LayoutRect visualOverflow(isHorizontal()
+                                ? logicalVisualOverflow
+                                : logicalVisualOverflow.transposedRect());
   setVisualOverflow(visualOverflow, lineTop, lineBottom);
 }
 
@@ -1104,8 +1106,8 @@ bool InlineFlowBox::nodeAtPoint(const HitTestRequest& request,
                                 HitTestResult& result,
                                 const LayoutPoint& pointInContainer,
                                 const LayoutPoint& accumulatedOffset,
-                                int lineTop,
-                                int lineBottom) {
+                                LayoutUnit lineTop,
+                                LayoutUnit lineBottom) {
   LayoutRect overflowRect(visualOverflowRect(lineTop, lineBottom));
   flipForWritingMode(overflowRect);
   overflowRect.moveBy(accumulatedOffset);

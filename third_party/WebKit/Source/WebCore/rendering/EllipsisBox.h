@@ -62,8 +62,8 @@ class EllipsisBox : public InlineBox {
                            HitTestResult&,
                            const LayoutPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           int lineTop,
-                           int lineBottom);
+                           LayoutUnit lineTop,
+                           LayoutUnit lineBottom);
   void setSelectionState(RenderObject::SelectionState s) {
     m_selectionState = s;
   }

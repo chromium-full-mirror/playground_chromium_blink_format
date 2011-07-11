@@ -47,7 +47,10 @@ class SVGInlineTextBox : public InlineTextBox {
   virtual float positionForOffset(int offset) const;
 
   void paintSelectionBackground(PaintInfo&);
-  virtual void paint(PaintInfo&, const IntPoint&, int lineTop, int lineBottom);
+  virtual void paint(PaintInfo&,
+                     const LayoutPoint&,
+                     LayoutUnit lineTop,
+                     LayoutUnit lineBottom);
   virtual IntRect selectionRect(int startPosition, int endPosition);
 
   bool mapStartEndPositionsIntoFragmentCoordinates(const SVGTextFragment&,
@@ -114,8 +117,8 @@ class SVGInlineTextBox : public InlineTextBox {
                            HitTestResult&,
                            const LayoutPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           int lineTop,
-                           int lineBottom);
+                           LayoutUnit lineTop,
+                           LayoutUnit lineBottom);
 
  private:
   int m_logicalHeight;

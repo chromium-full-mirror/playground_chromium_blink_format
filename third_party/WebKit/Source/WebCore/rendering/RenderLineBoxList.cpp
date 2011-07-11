@@ -169,10 +169,10 @@ bool RenderLineBoxList::rangeIntersectsRect(RenderBoxModelObject* renderer,
 }
 
 bool RenderLineBoxList::anyLineIntersectsRect(RenderBoxModelObject* renderer,
-                                              const IntRect& rect,
-                                              const IntPoint& offset,
+                                              const LayoutRect& rect,
+                                              const LayoutPoint& offset,
                                               bool usePrintRect,
-                                              int outlineSize) const {
+                                              LayoutUnit outlineSize) const {
   // We can check the first box and last box and avoid painting/hit testing if
   // we don't
   // intersect.  This is a quick short-circuit that we can take to avoid walking
@@ -182,16 +182,16 @@ bool RenderLineBoxList::anyLineIntersectsRect(RenderBoxModelObject* renderer,
   // below the last line.
   RootInlineBox* firstRootBox = firstLineBox()->root();
   RootInlineBox* lastRootBox = lastLineBox()->root();
-  int firstLineTop =
+  LayoutUnit firstLineTop =
       firstLineBox()->logicalTopVisualOverflow(firstRootBox->lineTop());
   if (usePrintRect && !firstLineBox()->parent())
     firstLineTop = min(firstLineTop, firstLineBox()->root()->lineTop());
-  int lastLineBottom =
+  LayoutUnit lastLineBottom =
       lastLineBox()->logicalBottomVisualOverflow(lastRootBox->lineBottom());
   if (usePrintRect && !lastLineBox()->parent())
     lastLineBottom = max(lastLineBottom, lastLineBox()->root()->lineBottom());
-  int logicalTop = firstLineTop - outlineSize;
-  int logicalBottom = outlineSize + lastLineBottom;
+  LayoutUnit logicalTop = firstLineTop - outlineSize;
+  LayoutUnit logicalBottom = outlineSize + lastLineBottom;
 
   return rangeIntersectsRect(renderer, logicalTop, logicalBottom, rect, offset);
 }

@@ -132,8 +132,8 @@ bool EllipsisBox::nodeAtPoint(const HitTestRequest& request,
                               HitTestResult& result,
                               const LayoutPoint& pointInContainer,
                               const LayoutPoint& accumulatedOffset,
-                              int lineTop,
-                              int lineBottom) {
+                              LayoutUnit lineTop,
+                              LayoutUnit lineBottom) {
   LayoutPoint adjustedLocation =
       accumulatedOffset + roundedLayoutPoint(topLeft());
 

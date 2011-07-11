@@ -150,8 +150,8 @@ class InlineFlowBox : public InlineBox {
                            HitTestResult&,
                            const LayoutPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           int lineTop,
-                           int lineBottom);
+                           LayoutUnit lineTop,
+                           LayoutUnit lineBottom);
 
   virtual RenderLineBoxList* rendererLineBoxes() const;
 
@@ -229,27 +229,27 @@ class InlineFlowBox : public InlineBox {
                                  int& maxDescent,
                                  int maxPositionTop,
                                  int maxPositionBottom);
-  void placeBoxesInBlockDirection(int logicalTop,
-                                  int maxHeight,
-                                  int maxAscent,
+  void placeBoxesInBlockDirection(LayoutUnit logicalTop,
+                                  LayoutUnit maxHeight,
+                                  LayoutUnit maxAscent,
                                   bool strictMode,
-                                  int& lineTop,
-                                  int& lineBottom,
+                                  LayoutUnit& lineTop,
+                                  LayoutUnit& lineBottom,
                                   bool& setLineTop,
-                                  int& lineTopIncludingMargins,
-                                  int& lineBottomIncludingMargins,
+                                  LayoutUnit& lineTopIncludingMargins,
+                                  LayoutUnit& lineBottomIncludingMargins,
                                   bool& hasAnnotationsBefore,
                                   bool& hasAnnotationsAfter,
                                   FontBaseline);
-  void flipLinesInBlockDirection(int lineTop, int lineBottom);
+  void flipLinesInBlockDirection(LayoutUnit lineTop, LayoutUnit lineBottom);
   bool requiresIdeographicBaseline(
       const GlyphOverflowAndFallbackFontsMap&) const;
 
   int computeOverAnnotationAdjustment(int allowedPosition) const;
   int computeUnderAnnotationAdjustment(int allowedPosition) const;
 
-  void computeOverflow(int lineTop,
-                       int lineBottom,
+  void computeOverflow(LayoutUnit lineTop,
+                       LayoutUnit lineBottom,
                        GlyphOverflowAndFallbackFontsMap&);
 
   void removeChild(InlineBox* child);
@@ -281,7 +281,7 @@ class InlineFlowBox : public InlineBox {
   LayoutRect layoutOverflowRect(LayoutUnit lineTop,
                                 LayoutUnit lineBottom) const {
     return m_overflow ? m_overflow->layoutOverflowRect()
-                      : enclosingIntRect(
+                      : enclosingLayoutRect(
                             frameRectIncludingLineHeight(lineTop, lineBottom));
   }
   LayoutUnit logicalLeftLayoutOverflow() const {
@@ -317,7 +317,7 @@ class InlineFlowBox : public InlineBox {
   LayoutRect visualOverflowRect(LayoutUnit lineTop,
                                 LayoutUnit lineBottom) const {
     return m_overflow ? m_overflow->visualOverflowRect()
-                      : enclosingIntRect(
+                      : enclosingLayoutRect(
                             frameRectIncludingLineHeight(lineTop, lineBottom));
   }
   LayoutUnit logicalLeftVisualOverflow() const {

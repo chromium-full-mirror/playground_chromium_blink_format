@@ -496,7 +496,7 @@ int RenderTextControlSingleLine::preferredContentWidth(float charWidth) const {
 }
 
 void RenderTextControlSingleLine::adjustControlHeightBasedOnLineHeight(
-    int lineHeight) {
+    LayoutUnit lineHeight) {
   HTMLElement* resultsButton = resultsButtonElement();
   if (RenderBox* resultsRenderer =
           resultsButton ? resultsButton->renderBox() : 0) {

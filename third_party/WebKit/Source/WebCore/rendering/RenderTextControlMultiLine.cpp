@@ -94,7 +94,7 @@ int RenderTextControlMultiLine::preferredContentWidth(float charWidth) const {
 }
 
 void RenderTextControlMultiLine::adjustControlHeightBasedOnLineHeight(
-    int lineHeight) {
+    LayoutUnit lineHeight) {
   setHeight(height() +
             lineHeight * static_cast<HTMLTextAreaElement*>(node())->rows());
 }

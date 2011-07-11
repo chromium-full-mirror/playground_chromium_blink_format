@@ -148,8 +148,8 @@ class InlineBox {
                            HitTestResult&,
                            const LayoutPoint& pointInContainer,
                            const LayoutPoint& accumulatedOffset,
-                           int lineTop,
-                           int lineBottom);
+                           LayoutUnit lineTop,
+                           LayoutUnit lineBottom);
 
   InlineBox* next() const { return m_next; }
 

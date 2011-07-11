@@ -370,8 +370,8 @@ bool InlineTextBox::nodeAtPoint(const HitTestRequest&,
                                 HitTestResult& result,
                                 const LayoutPoint& pointInContainer,
                                 const LayoutPoint& accumulatedOffset,
-                                int /* lineTop */,
-                                int /*lineBottom*/) {
+                                LayoutUnit /* lineTop */,
+                                LayoutUnit /*lineBottom*/) {
   if (isLineBreak())
     return false;
 
