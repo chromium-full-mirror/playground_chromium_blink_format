@@ -82,10 +82,9 @@ void RenderSVGInline::mapLocalToContainer(
     RenderBoxModelObject* repaintContainer,
     bool useTransforms,
     bool fixed,
-    TransformState& transformState,
-    bool* wasFixed) const {
+    TransformState& transformState) const {
   SVGRenderSupport::mapLocalToContainer(this, repaintContainer, useTransforms,
-                                        fixed, transformState, wasFixed);
+                                        fixed, transformState);
 }
 
 void RenderSVGInline::absoluteQuads(Vector<FloatQuad>& quads) {

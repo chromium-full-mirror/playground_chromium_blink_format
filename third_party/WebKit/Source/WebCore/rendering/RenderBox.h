@@ -625,8 +625,7 @@ class RenderBox : public RenderBoxModelObject {
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool fixed,
                                    bool useTransforms,
-                                   TransformState&,
-                                   bool* wasFixed = 0) const;
+                                   TransformState&) const;
   virtual void mapAbsoluteToLocalPoint(bool fixed,
                                        bool useTransforms,
                                        TransformState&) const;

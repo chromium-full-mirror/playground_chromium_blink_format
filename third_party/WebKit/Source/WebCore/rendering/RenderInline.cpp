@@ -1352,8 +1352,7 @@ LayoutSize RenderInline::offsetFromContainer(RenderObject* container,
 void RenderInline::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                        bool fixed,
                                        bool useTransforms,
-                                       TransformState& transformState,
-                                       bool* wasFixed) const {
+                                       TransformState& transformState) const {
   if (repaintContainer == this)
     return;
 
@@ -1406,8 +1405,8 @@ void RenderInline::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
     return;
   }
 
-  o->mapLocalToContainer(repaintContainer, fixed, useTransforms, transformState,
-                         wasFixed);
+  o->mapLocalToContainer(repaintContainer, fixed, useTransforms,
+                         transformState);
 }
 
 void RenderInline::mapAbsoluteToLocalPoint(

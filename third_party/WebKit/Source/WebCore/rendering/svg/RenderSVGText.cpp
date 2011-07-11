@@ -95,10 +95,9 @@ void RenderSVGText::computeRectForRepaint(
 void RenderSVGText::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                         bool fixed,
                                         bool useTransforms,
-                                        TransformState& transformState,
-                                        bool* wasFixed) const {
-  SVGRenderSupport::mapLocalToContainer(
-      this, repaintContainer, fixed, useTransforms, transformState, wasFixed);
+                                        TransformState& transformState) const {
+  SVGRenderSupport::mapLocalToContainer(this, repaintContainer, fixed,
+                                        useTransforms, transformState);
 }
 
 static inline void recursiveUpdateScaledFont(RenderObject* start) {

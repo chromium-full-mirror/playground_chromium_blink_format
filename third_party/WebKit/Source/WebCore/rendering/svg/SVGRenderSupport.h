@@ -85,8 +85,7 @@ class SVGRenderSupport {
                                   RenderBoxModelObject* repaintContainer,
                                   bool useTransforms,
                                   bool fixed,
-                                  TransformState&,
-                                  bool* wasFixed = 0);
+                                  TransformState&);
 
   // Shared between SVG renderers and resources.
   static void applyStrokeStyleToContext(GraphicsContext*,

@@ -687,16 +687,14 @@ class RenderObject : public CachedResourceClient {
   // Convert a local quad to absolute coordinates, taking transforms into
   // account.
   FloatQuad localToAbsoluteQuad(const FloatQuad& quad,
-                                bool fixed = false,
-                                bool* wasFixed = 0) const {
-    return localToContainerQuad(quad, 0, fixed, wasFixed);
+                                bool fixed = false) const {
+    return localToContainerQuad(quad, 0, fixed);
   }
   // Convert a local quad into the coordinate system of container, taking
   // transforms into account.
   FloatQuad localToContainerQuad(const FloatQuad&,
                                  RenderBoxModelObject* repaintContainer,
-                                 bool fixed = false,
-                                 bool* wasFixed = 0) const;
+                                 bool fixed = false) const;
 
   // Return the offset from the container() renderer (excluding transforms). In
   // multi-column layout,
@@ -951,8 +949,7 @@ class RenderObject : public CachedResourceClient {
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool useTransforms,
                                    bool fixed,
-                                   TransformState&,
-                                   bool* wasFixed = 0) const;
+                                   TransformState&) const;
   virtual void mapAbsoluteToLocalPoint(bool fixed,
                                        bool useTransforms,
                                        TransformState&) const;

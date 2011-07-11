@@ -53,8 +53,7 @@ class RenderSVGInline : public RenderInline {
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool useTransforms,
                                    bool fixed,
-                                   TransformState&,
-                                   bool* wasFixed = 0) const;
+                                   TransformState&) const;
   virtual void absoluteQuads(Vector<FloatQuad>&);
 
  private:

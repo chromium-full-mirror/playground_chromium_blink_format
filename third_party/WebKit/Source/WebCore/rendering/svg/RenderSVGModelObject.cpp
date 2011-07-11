@@ -59,10 +59,9 @@ void RenderSVGModelObject::mapLocalToContainer(
     RenderBoxModelObject* repaintContainer,
     bool fixed,
     bool useTransforms,
-    TransformState& transformState,
-    bool* wasFixed) const {
-  SVGRenderSupport::mapLocalToContainer(
-      this, repaintContainer, fixed, useTransforms, transformState, wasFixed);
+    TransformState& transformState) const {
+  SVGRenderSupport::mapLocalToContainer(this, repaintContainer, fixed,
+                                        useTransforms, transformState);
 }
 
 // Copied from RenderBox, this method likely requires further refactoring to

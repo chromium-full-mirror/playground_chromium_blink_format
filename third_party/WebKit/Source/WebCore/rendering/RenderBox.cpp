@@ -1307,8 +1307,7 @@ int RenderBox::perpendicularContainingBlockLogicalHeight() const {
 void RenderBox::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                     bool fixed,
                                     bool useTransforms,
-                                    TransformState& transformState,
-                                    bool* wasFixed) const {
+                                    TransformState& transformState) const {
   if (repaintContainer == this)
     return;
 
@@ -1339,8 +1338,6 @@ void RenderBox::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
     fixed &= isFixedPos;
   } else
     fixed |= isFixedPos;
-  if (wasFixed)
-    *wasFixed = fixed;
 
   LayoutSize containerOffset =
       offsetFromContainer(o, roundedLayoutPoint(transformState.mappedPoint()));
@@ -1370,8 +1367,8 @@ void RenderBox::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
     return;
   }
 
-  o->mapLocalToContainer(repaintContainer, fixed, useTransforms, transformState,
-                         wasFixed);
+  o->mapLocalToContainer(repaintContainer, fixed, useTransforms,
+                         transformState);
 }
 
 void RenderBox::mapAbsoluteToLocalPoint(bool fixed,
