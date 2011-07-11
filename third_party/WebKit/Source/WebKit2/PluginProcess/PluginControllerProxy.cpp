@@ -662,6 +662,10 @@ void PluginControllerProxy::privateBrowsingStateChanged(
   m_plugin->privateBrowsingStateChanged(isPrivateBrowsingEnabled);
 }
 
+void PluginControllerProxy::getFormValue(bool& returnValue, String& formValue) {
+  returnValue = m_plugin->getFormValue(formValue);
+}
+
 bool PluginControllerProxy::tryToShortCircuitEvaluate(
     NPObject* npObject,
     const String& scriptString,
