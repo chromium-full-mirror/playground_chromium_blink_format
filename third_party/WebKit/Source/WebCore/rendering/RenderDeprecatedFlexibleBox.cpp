@@ -226,7 +226,7 @@ void RenderDeprecatedFlexibleBox::layoutBlock(
 
   m_overflow.clear();
 
-  if (previousSize != size() || (parent()->isFlexibleBox() &&
+  if (previousSize != size() || (parent()->isDeprecatedFlexibleBox() &&
                                  parent()->style()->boxOrient() == HORIZONTAL &&
                                  parent()->style()->boxAlign() == BSTRETCH))
     relayoutChildren = true;

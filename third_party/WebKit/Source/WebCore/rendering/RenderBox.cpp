@@ -218,7 +218,7 @@ void RenderBox::removeFloatingOrPositionedChildFromBlockLists() {
 
     if (parentBlock) {
       RenderObject* parent = parentBlock->parent();
-      if (parent && parent->isFlexibleBox())
+      if (parent && parent->isDeprecatedFlexibleBox())
         parentBlock = toRenderBlock(parent);
 
       parentBlock->markAllDescendantsWithFloatsForLayout(this, false);
@@ -1706,15 +1706,15 @@ void RenderBox::computeLogicalWidth() {
   // FIXME: Account for block-flow in flexible boxes.
   // https://bugs.webkit.org/show_bug.cgi?id=46418
   if (hasOverrideSize() && parent()->style()->boxOrient() == HORIZONTAL &&
-      parent()->isFlexibleBox() && parent()->isFlexingChildren()) {
+      parent()->isDeprecatedFlexibleBox() && parent()->isFlexingChildren()) {
     setLogicalWidth(overrideWidth());
     return;
   }
 
   // FIXME: Account for block-flow in flexible boxes.
   // https://bugs.webkit.org/show_bug.cgi?id=46418
-  bool inVerticalBox =
-      parent()->isFlexibleBox() && (parent()->style()->boxOrient() == VERTICAL);
+  bool inVerticalBox = parent()->isDeprecatedFlexibleBox() &&
+                       (parent()->style()->boxOrient() == VERTICAL);
   bool stretching = (parent()->style()->boxAlign() == BSTRETCH);
   bool treatAsReplaced =
       shouldComputeSizeAsReplaced() && (!inVerticalBox || !stretching);
@@ -1788,7 +1788,7 @@ void RenderBox::computeLogicalWidth() {
 
   if (!hasPerpendicularContainingBlock && containerLogicalWidth &&
       containerLogicalWidth != (logicalWidth() + marginStart() + marginEnd()) &&
-      !isFloating() && !isInline() && !cb->isFlexibleBox())
+      !isFloating() && !isInline() && !cb->isDeprecatedFlexibleBox())
     cb->setMarginEndForChild(this, containerLogicalWidth - logicalWidth() -
                                        cb->marginStartForChild(this));
 }
@@ -1860,7 +1860,7 @@ bool RenderBox::sizesToIntrinsicLogicalWidth(LogicalWidthType widthType) const {
   // widths.
   // FIXME: Think about block-flow here.
   // https://bugs.webkit.org/show_bug.cgi?id=46473
-  if (parent()->isFlexibleBox() &&
+  if (parent()->isDeprecatedFlexibleBox() &&
       (parent()->style()->boxOrient() == HORIZONTAL ||
        parent()->style()->boxAlign() != BSTRETCH))
     return true;
@@ -1871,7 +1871,7 @@ bool RenderBox::sizesToIntrinsicLogicalWidth(LogicalWidthType widthType) const {
   // FIXME: Think about block-flow here.
   // https://bugs.webkit.org/show_bug.cgi?id=46473
   if (logicalWidth.type() == Auto &&
-      !(parent()->isFlexibleBox() &&
+      !(parent()->isDeprecatedFlexibleBox() &&
         parent()->style()->boxOrient() == VERTICAL &&
         parent()->style()->boxAlign() == BSTRETCH) &&
       node() &&
@@ -1971,7 +1971,7 @@ void RenderBox::computeLogicalHeight() {
 
     // FIXME: Account for block-flow in flexible boxes.
     // https://bugs.webkit.org/show_bug.cgi?id=46418
-    bool inHorizontalBox = parent()->isFlexibleBox() &&
+    bool inHorizontalBox = parent()->isDeprecatedFlexibleBox() &&
                            parent()->style()->boxOrient() == HORIZONTAL;
     bool stretching = parent()->style()->boxAlign() == BSTRETCH;
     bool treatAsReplaced =
@@ -1983,7 +1983,7 @@ void RenderBox::computeLogicalHeight() {
     // grab our cached flexible height.
     // FIXME: Account for block-flow in flexible boxes.
     // https://bugs.webkit.org/show_bug.cgi?id=46418
-    if (hasOverrideSize() && parent()->isFlexibleBox() &&
+    if (hasOverrideSize() && parent()->isDeprecatedFlexibleBox() &&
         parent()->style()->boxOrient() == VERTICAL &&
         parent()->isFlexingChildren())
       h = Length(overrideHeight() - borderAndPaddingLogicalHeight(), Fixed);
@@ -1997,7 +1997,7 @@ void RenderBox::computeLogicalHeight() {
     // Block children of horizontal flexible boxes fill the height of the box.
     // FIXME: Account for block-flow in flexible boxes.
     // https://bugs.webkit.org/show_bug.cgi?id=46418
-    if (h.isAuto() && parent()->isFlexibleBox() &&
+    if (h.isAuto() && parent()->isDeprecatedFlexibleBox() &&
         parent()->style()->boxOrient() == HORIZONTAL &&
         parent()->isStretchingChildren()) {
       h = Length(parentBox()->contentLogicalHeight() - marginBefore() -
