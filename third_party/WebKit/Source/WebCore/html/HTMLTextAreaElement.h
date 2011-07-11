@@ -56,6 +56,8 @@ class HTMLTextAreaElement : public HTMLTextFormControlElement {
   bool tooLong(const String&, NeedsToCheckDirtyFlag) const;
   bool isValidValue(const String&) const;
 
+  virtual HTMLElement* innerTextElement() const;
+
   void rendererWillBeDestroyed();
 
   void setCols(int);

@@ -2513,9 +2513,12 @@ VisiblePosition AccessibilityRenderObject::visiblePositionForIndex(
 
 int AccessibilityRenderObject::indexForVisiblePosition(
     const VisiblePosition& pos) const {
-  if (isNativeTextControl())
+  if (isNativeTextControl()) {
+    HTMLTextFormControlElement* textControl =
+        toRenderTextControl(m_renderer)->textFormControlElement();
     return RenderTextControl::indexForVisiblePosition(
-        toRenderTextControl(m_renderer)->innerTextElement(), pos);
+        textControl->innerTextElement(), pos);
+  }
 
   if (!isTextControl())
     return 0;

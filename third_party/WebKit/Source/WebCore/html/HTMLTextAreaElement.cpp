@@ -288,6 +288,12 @@ String HTMLTextAreaElement::sanitizeUserInputValue(const String& proposedValue,
       numCharactersInGraphemeClusters(proposedValue, maxLength));
 }
 
+HTMLElement* HTMLTextAreaElement::innerTextElement() const {
+  Node* node = shadowRoot()->firstChild();
+  ASSERT(!node || node->hasTagName(divTag));
+  return static_cast<HTMLElement*>(node);
+}
+
 void HTMLTextAreaElement::rendererWillBeDestroyed() {
   updateValue();
 }
