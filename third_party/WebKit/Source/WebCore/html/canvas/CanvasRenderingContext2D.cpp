@@ -1630,7 +1630,8 @@ bool CanvasRenderingContext2D::shouldDisplayTransparencyElsewhere() const {
   // implement the specification's behavior.
   return state().m_globalComposite == CompositeSourceIn ||
          state().m_globalComposite == CompositeSourceOut ||
-         state().m_globalComposite == CompositeDestinationIn;
+         state().m_globalComposite == CompositeDestinationIn ||
+         state().m_globalComposite == CompositeDestinationAtop;
 }
 
 template <class T>
