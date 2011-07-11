@@ -27,6 +27,7 @@
 
 namespace WebCore {
 
+class HTMLTextFormControlElement;
 class VisibleSelection;
 class TextControlInnerElement;
 class TextControlInnerTextElement;
@@ -35,16 +36,13 @@ class RenderTextControl : public RenderBlock {
  public:
   virtual ~RenderTextControl();
 
+  HTMLTextFormControlElement* textFormControlElement();
   virtual HTMLElement* innerTextElement() const = 0;
   virtual PassRefPtr<RenderStyle> createInnerTextStyle(
       const RenderStyle* startStyle) const = 0;
 
   bool lastChangeWasUserEdit() const { return m_lastChangeWasUserEdit; }
   void setLastChangeWasUserEdit(bool lastChangeWasUserEdit);
-
-  int selectionStart() const;
-  int selectionEnd() const;
-  PassRefPtr<Range> selection(int start, int end) const;
 
   virtual void subtreeHasChanged();
   String text();
@@ -101,8 +99,6 @@ class RenderTextControl : public RenderBlock {
 
   virtual bool requiresForcedStyleRecalcPropagation() const { return true; }
 
-  bool hasVisibleTextArea() const;
-  friend void setSelectionRange(Node*, int start, int end);
   static bool isSelectableElement(HTMLElement*, Node*);
 
   virtual int textBlockInsetLeft() const = 0;
@@ -113,8 +109,6 @@ class RenderTextControl : public RenderBlock {
 
   bool m_lastChangeWasUserEdit;
 };
-
-void setSelectionRange(Node*, int start, int end);
 
 inline RenderTextControl* toRenderTextControl(RenderObject* object) {
   ASSERT(!object || object->isTextControl());
