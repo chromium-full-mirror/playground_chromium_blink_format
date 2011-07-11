@@ -70,6 +70,7 @@ typedef enum { WebCFMExecutableType, WebMachOExecutableType } WebExecutableType;
 
 - (WebExecutableType)executableType;
 - (NPPluginFuncs*)pluginFuncs;
+- (NPNetscapeFuncs*)browserFuncs;
 
 - (BOOL)supportsSnapshotting;
 
