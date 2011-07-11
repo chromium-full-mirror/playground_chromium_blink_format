@@ -49,7 +49,8 @@ class WebSocketHandshake {
   enum Mode { Incomplete, Normal, Failed, Connected };
   WebSocketHandshake(const KURL&,
                      const String& protocol,
-                     ScriptExecutionContext*);
+                     ScriptExecutionContext*,
+                     bool useHixie76Protocol);
   ~WebSocketHandshake();
 
   const KURL& url() const;
@@ -102,6 +103,7 @@ class WebSocketHandshake {
   String m_clientProtocol;
   bool m_secure;
   ScriptExecutionContext* m_context;
+  bool m_useHixie76Protocol;
 
   Mode m_mode;
 
