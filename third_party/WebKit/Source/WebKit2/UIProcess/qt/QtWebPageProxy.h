@@ -112,7 +112,7 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   virtual void pageClosed() {}
   virtual void didRelaunchProcess();
   virtual void didChangeContentsSize(const WebCore::IntSize&);
-  virtual void didFindZoomableArea(const WebCore::IntRect&);
+
   virtual void startDrag(const WebCore::DragData&,
                          PassRefPtr<ShareableBitmap> dragImage);
   virtual WebCore::IntRect viewportVisibleRect() const;
@@ -205,8 +205,6 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   void setPageAndTextZoomFactors(qreal pageZoomFactor, qreal textZoomFactor);
 
   QWKHistory* history() const;
-
-  void findZoomableAreaForPoint(const QPoint&);
 
   void setPageIsVisible(bool);
 

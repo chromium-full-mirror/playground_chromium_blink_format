@@ -37,6 +37,7 @@ class QTouchWebPageProxy : public QtWebPageProxy {
   virtual bool handleEvent(QEvent*);
 
   void setResizesToContentsUsingLayoutSize(const QSize& targetLayoutSize);
+  void findZoomableAreaForPoint(const QPoint&);
 
  protected:
   virtual void paintContent(QPainter* painter, const QRect& area);
@@ -49,6 +50,7 @@ class QTouchWebPageProxy : public QtWebPageProxy {
   virtual void doneWithTouchEvent(const NativeWebTouchEvent&,
                                   bool wasEventHandled);
 #endif
+  virtual void didFindZoomableArea(const WebCore::IntRect&);
 
   TouchViewInterface* touchViewInterface() const {
     return static_cast<TouchViewInterface*>(m_viewInterface);
