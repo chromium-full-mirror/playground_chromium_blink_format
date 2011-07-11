@@ -43,9 +43,6 @@
 #else
 class WKView;
 #endif
-#elif PLATFORM(QT)
-class QTouchWebPage;
-#include <QImage>
 #endif
 
 namespace WebKit {
@@ -59,7 +56,8 @@ typedef WKView PlatformWebView;
 class WebView;
 typedef WebView PlatformWebView;
 #elif PLATFORM(QT)
-typedef QTouchWebPage PlatformWebView;
+class TouchViewInterface;
+typedef TouchViewInterface PlatformWebView;
 #endif
 
 class TiledDrawingAreaProxy : public DrawingAreaProxy {
@@ -70,6 +68,7 @@ class TiledDrawingAreaProxy : public DrawingAreaProxy {
   TiledDrawingAreaProxy(PlatformWebView*, WebPageProxy*);
   virtual ~TiledDrawingAreaProxy();
 
+  void setVisibleArea(const WebCore::IntRect& visibleRect);
   float contentsScale() const { return m_contentsScale; }
   void setContentsScale(float);
 
@@ -106,7 +105,6 @@ class TiledDrawingAreaProxy : public DrawingAreaProxy {
 
  private:
   WebPageProxy* page();
-  WebCore::IntRect webViewVisibleRect();
   void updateWebView(const Vector<WebCore::IntRect>& paintedArea);
 
   // DrawingAreaProxy
@@ -121,8 +119,6 @@ class TiledDrawingAreaProxy : public DrawingAreaProxy {
                            float scale,
                            unsigned pendingUpdateCount);
   virtual void allTileUpdatesProcessed();
-
-  void adjustVisibleRect();
 
   void requestTileUpdate(int tileID, const WebCore::IntRect& dirtyRect);
 
@@ -186,7 +182,7 @@ class TiledDrawingAreaProxy : public DrawingAreaProxy {
   WebCore::FloatSize m_keepAreaMultiplier;
   WebCore::FloatSize m_coverAreaMultiplier;
 
-  WebCore::IntRect m_previousVisibleRect;
+  WebCore::IntRect m_visibleArea;
   float m_contentsScale;
 
   friend class TiledDrawingAreaTile;

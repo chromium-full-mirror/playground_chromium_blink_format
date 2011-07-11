@@ -582,7 +582,6 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
 #if PLATFORM(QT)
   void findZoomableAreaForPoint(const WebCore::IntPoint&);
-  WebCore::IntRect viewportVisibleRect();
 #endif
 
   void advanceToNextMisspelling(bool startBeforeSelection) const;

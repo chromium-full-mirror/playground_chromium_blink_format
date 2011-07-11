@@ -42,6 +42,9 @@ class QWEBKIT_EXPORT QTouchWebView : public QGraphicsWidget {
 
   QTouchWebPage* page();
 
+ protected:
+  void resizeEvent(QGraphicsSceneResizeEvent*);
+
  private:
   friend class WebKit::TouchViewInterface;
   QTouchWebViewPrivate* d;

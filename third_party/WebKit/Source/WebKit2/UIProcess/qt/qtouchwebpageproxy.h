@@ -25,7 +25,6 @@
 #include "QtPanGestureRecognizer.h"
 #include "QtWebPageProxy.h"
 #include "TouchViewInterface.h"
-#include "qtouchwebpage.h"
 #include <wtf/PassOwnPtr.h>
 
 using namespace WebKit;
@@ -36,6 +35,7 @@ class QTouchWebPageProxy : public QtWebPageProxy {
 
   virtual bool handleEvent(QEvent*);
 
+  void setVisibleArea(const QRectF&);
   void setResizesToContentsUsingLayoutSize(const QSize& targetLayoutSize);
   void findZoomableAreaForPoint(const QPoint&);
 
@@ -54,9 +54,6 @@ class QTouchWebPageProxy : public QtWebPageProxy {
 
   TouchViewInterface* touchViewInterface() const {
     return static_cast<TouchViewInterface*>(m_viewInterface);
-  }
-  QTouchWebPage* pageView() const {
-    return static_cast<QTouchWebPage*>(touchViewInterface()->pageView());
   }
 
   void touchEvent(QTouchEvent*);

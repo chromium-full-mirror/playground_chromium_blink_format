@@ -138,21 +138,6 @@ QAction* QTouchWebPage::navigationAction(QtWebKit::NavigationAction which) {
 QTouchWebPagePrivate::QTouchWebPagePrivate(QTouchWebPage* view)
     : q(view), page(0), m_isChangingScale(false) {}
 
-QRectF QTouchWebPage::visibleRect() const {
-  if (!scene())
-    return QRectF();
-
-  QList<QGraphicsView*> views = scene()->views();
-  if (views.isEmpty())
-    return QRectF();
-
-  QGraphicsView* graphicsView = views.at(0);
-  int xOffset = graphicsView->horizontalScrollBar()->value();
-  int yOffset = graphicsView->verticalScrollBar()->value();
-  return mapRectFromScene(
-      QRectF(QPointF(xOffset, yOffset), graphicsView->viewport()->size()));
-}
-
 void QTouchWebPagePrivate::prepareScaleChange() {
   ASSERT(!m_isChangingScale);
   m_isChangingScale = true;
@@ -176,6 +161,11 @@ void QTouchWebPagePrivate::setPage(QTouchWebPageProxy* page) {
   this->page = page;
   QObject::connect(page, SIGNAL(focusNextPrevChild(bool)), q,
                    SLOT(focusNextPrevChildCallback(bool)));
+}
+
+void QTouchWebPagePrivate::setViewportRect(const QRectF& viewportRect) {
+  const QRectF visibleArea = q->boundingRect().intersected(viewportRect);
+  page->setVisibleArea(visibleArea);
 }
 
 #include "moc_qtouchwebpage.cpp"
