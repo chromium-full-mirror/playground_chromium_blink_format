@@ -40,7 +40,7 @@ ASSERT_CLASS_FITS_IN_CELL(JSTestInterface);
 #define THUNK_GENERATOR(generator)
 #endif
 
-static const HashTableValue JSTestInterfaceTableValues[2] = {
+static const HashTableValue JSTestInterfaceTableValues[] = {
     {"constructor", DontEnum | ReadOnly,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestInterfaceConstructor),
@@ -57,7 +57,7 @@ static JSC_CONST_HASHTABLE HashTable JSTestInterfaceTable = {
 #define THUNK_GENERATOR(generator)
 #endif
 
-static const HashTableValue JSTestInterfaceConstructorTableValues[1] = {
+static const HashTableValue JSTestInterfaceConstructorTableValues[] = {
     {0, 0, 0, 0 THUNK_GENERATOR(0)}};
 
 #undef THUNK_GENERATOR
@@ -149,7 +149,7 @@ ConstructType JSTestInterfaceConstructor::getConstructData(
 #define THUNK_GENERATOR(generator)
 #endif
 
-static const HashTableValue JSTestInterfacePrototypeTableValues[1] = {
+static const HashTableValue JSTestInterfacePrototypeTableValues[] = {
     {0, 0, 0, 0 THUNK_GENERATOR(0)}};
 
 #undef THUNK_GENERATOR

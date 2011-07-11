@@ -41,7 +41,7 @@ ASSERT_CLASS_FITS_IN_CELL(JSTestMediaQueryListListener);
 #define THUNK_GENERATOR(generator)
 #endif
 
-static const HashTableValue JSTestMediaQueryListListenerTableValues[2] = {
+static const HashTableValue JSTestMediaQueryListListenerTableValues[] = {
     {"constructor", DontEnum | ReadOnly,
      (intptr_t) static_cast<PropertySlot::GetValueFunc>(
          jsTestMediaQueryListListenerConstructor),
@@ -59,7 +59,7 @@ static JSC_CONST_HASHTABLE HashTable JSTestMediaQueryListListenerTable = {
 #endif
 
 static const HashTableValue
-    JSTestMediaQueryListListenerConstructorTableValues[1] = {
+    JSTestMediaQueryListListenerConstructorTableValues[] = {
         {0, 0, 0, 0 THUNK_GENERATOR(0)}};
 
 #undef THUNK_GENERATOR
@@ -134,13 +134,12 @@ bool JSTestMediaQueryListListenerConstructor::getOwnPropertyDescriptor(
 #define THUNK_GENERATOR(generator)
 #endif
 
-static const HashTableValue
-    JSTestMediaQueryListListenerPrototypeTableValues[2] = {
-        {"method", DontDelete | Function,
-         (intptr_t) static_cast<NativeFunction>(
-             jsTestMediaQueryListListenerPrototypeFunctionMethod),
-         (intptr_t)1 THUNK_GENERATOR(0)},
-        {0, 0, 0, 0 THUNK_GENERATOR(0)}};
+static const HashTableValue JSTestMediaQueryListListenerPrototypeTableValues[] =
+    {{"method", DontDelete | Function,
+      (intptr_t) static_cast<NativeFunction>(
+          jsTestMediaQueryListListenerPrototypeFunctionMethod),
+      (intptr_t)1 THUNK_GENERATOR(0)},
+     {0, 0, 0, 0 THUNK_GENERATOR(0)}};
 
 #undef THUNK_GENERATOR
 static JSC_CONST_HASHTABLE HashTable

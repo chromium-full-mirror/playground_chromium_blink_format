@@ -41,7 +41,7 @@ ASSERT_CLASS_FITS_IN_CELL(JSTestSerializedScriptValueInterface);
 #define THUNK_GENERATOR(generator)
 #endif
 
-static const HashTableValue JSTestSerializedScriptValueInterfaceTableValues[3] =
+static const HashTableValue JSTestSerializedScriptValueInterfaceTableValues[] =
     {{"value", DontDelete | ReadOnly,
       (intptr_t) static_cast<PropertySlot::GetValueFunc>(
           jsTestSerializedScriptValueInterfaceValue),
@@ -63,7 +63,7 @@ static JSC_CONST_HASHTABLE HashTable JSTestSerializedScriptValueInterfaceTable =
 #endif
 
 static const HashTableValue
-    JSTestSerializedScriptValueInterfaceConstructorTableValues[1] = {
+    JSTestSerializedScriptValueInterfaceConstructorTableValues[] = {
         {0, 0, 0, 0 THUNK_GENERATOR(0)}};
 
 #undef THUNK_GENERATOR
@@ -143,7 +143,7 @@ bool JSTestSerializedScriptValueInterfaceConstructor::getOwnPropertyDescriptor(
 #endif
 
 static const HashTableValue
-    JSTestSerializedScriptValueInterfacePrototypeTableValues[1] = {
+    JSTestSerializedScriptValueInterfacePrototypeTableValues[] = {
         {0, 0, 0, 0 THUNK_GENERATOR(0)}};
 
 #undef THUNK_GENERATOR
