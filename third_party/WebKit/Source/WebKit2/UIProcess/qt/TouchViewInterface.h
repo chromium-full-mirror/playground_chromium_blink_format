@@ -23,6 +23,7 @@
 
 #include "ViewInterface.h"
 
+class QPointF;
 class QTouchWebPage;
 class QTouchWebView;
 
@@ -36,6 +37,10 @@ class TouchViewInterface : public ViewInterface {
   void panGestureRequestScroll(qreal deltaX, qreal deltaY);
   void panGestureEnded();
   void panGestureCancelled();
+
+  void pinchGestureStarted();
+  void pinchGestureRequestUpdate(const QPointF&, qreal);
+  void pinchGestureEnded();
 
  private:
   /* Implementation of ViewInterface */
@@ -74,6 +79,8 @@ class TouchViewInterface : public ViewInterface {
  private:
   QTouchWebView* const m_viewportView;
   QTouchWebPage* const m_pageView;
+
+  qreal m_pinchStartScale;
 };
 }
 
