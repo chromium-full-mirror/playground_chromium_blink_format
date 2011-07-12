@@ -85,6 +85,7 @@ class Heap {
 
   void* allocate(size_t);
   void* allocate(NewSpace::SizeClass&);
+  void notifyIsSafeToCollect() { m_isSafeToCollect = true; }
   void collectAllGarbage();
 
   void reportExtraMemoryCost(size_t cost);
@@ -148,6 +149,8 @@ class Heap {
   void markProtectedObjects(HeapRootVisitor&);
   void markTempSortVectors(HeapRootVisitor&);
 
+  void* tryAllocate(NewSpace::SizeClass&);
+
   enum SweepToggle { DoNotSweep, DoSweep };
   void collect(SweepToggle);
   void shrink();
@@ -173,6 +176,8 @@ class Heap {
   SlotVisitor m_slotVisitor;
   HandleHeap m_handleHeap;
   HandleStack m_handleStack;
+
+  bool m_isSafeToCollect;
 
   JSGlobalData* m_globalData;
 };

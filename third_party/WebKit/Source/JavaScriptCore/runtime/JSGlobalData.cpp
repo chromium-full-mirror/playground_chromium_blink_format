@@ -295,6 +295,8 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
 #endif
   jitStubs = adoptPtr(new JITThunks(this));
 #endif
+
+  heap.notifyIsSafeToCollect();
 }
 
 void JSGlobalData::clearBuiltinStructures() {
