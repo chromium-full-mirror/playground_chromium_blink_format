@@ -203,6 +203,8 @@ class LayoutTestController : public JSWrappable {
     m_willSendRequestReturnsNull = f;
   }
 
+  void setTextDirection(JSStringRef);
+
  private:
   static const double waitToDumpWatchdogTimerInterval;
 
