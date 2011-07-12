@@ -44,7 +44,8 @@
 
 LayoutTestController::LayoutTestController(const std::string& testPathOrURL,
                                            const std::string& expectedPixelHash)
-    : m_dumpApplicationCacheDelegateCallbacks(false),
+    : m_disallowIncreaseForApplicationCacheQuota(false),
+      m_dumpApplicationCacheDelegateCallbacks(false),
       m_dumpAsAudio(false),
       m_dumpAsPDF(false),
       m_dumpAsText(false),
@@ -97,6 +98,19 @@ PassRefPtr<LayoutTestController> LayoutTestController::create(
 }
 
 // Static Functions
+
+static JSValueRef disallowIncreaseForApplicationCacheQuotaCallback(
+    JSContextRef context,
+    JSObjectRef function,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+  controller->setDisallowIncreaseForApplicationCacheQuota(true);
+  return JSValueMakeUndefined(context);
+}
 
 static JSValueRef dumpApplicationCacheDelegateCallbacksCallback(
     JSContextRef context,
@@ -3357,6 +3371,9 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"decodeHostName", decodeHostNameCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"disableImageLoading", disableImageLoadingCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"disallowIncreaseForApplicationCacheQuota",
+       disallowIncreaseForApplicationCacheQuotaCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"dispatchPendingLoadRequests", dispatchPendingLoadRequestsCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},

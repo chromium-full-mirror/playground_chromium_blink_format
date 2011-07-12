@@ -4474,7 +4474,7 @@ quint64 QWebPage::bytesReceived() const {
 */
 /*!
     \fn void QWebPage::applicationCacheQuotaExceeded(QWebSecurityOrigin* origin,
-   quint64 defaultOriginQuota);
+   quint64 defaultOriginQuota, quint64 totalSpaceNeeded);
 
     This signal is emitted whenever the web site is asking to store data to the
    application cache

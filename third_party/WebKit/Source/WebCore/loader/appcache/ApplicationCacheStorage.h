@@ -73,6 +73,10 @@ class ApplicationCacheStorage {
                                             ApplicationCache*,
                                             int64_t& remainingSize);
   bool storeUpdatedQuotaForOrigin(const SecurityOrigin*, int64_t quota);
+  bool checkOriginQuota(ApplicationCacheGroup*,
+                        ApplicationCache* oldCache,
+                        ApplicationCache* newCache,
+                        int64_t& totalSpaceNeeded);
 
   ApplicationCacheGroup* cacheGroupForURL(
       const KURL&);  // Cache to load a main resource from.

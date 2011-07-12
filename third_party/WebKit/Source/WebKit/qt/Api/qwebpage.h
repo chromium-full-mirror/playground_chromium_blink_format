@@ -396,7 +396,8 @@ class QWEBKIT_EXPORT QWebPage : public QObject {
   void contentsChanged();
   void databaseQuotaExceeded(QWebFrame* frame, QString databaseName);
   void applicationCacheQuotaExceeded(QWebSecurityOrigin* origin,
-                                     quint64 defaultOriginQuota);
+                                     quint64 defaultOriginQuota,
+                                     quint64 totalSpaceNeeded);
 
   void saveFrameStateRequested(QWebFrame* frame, QWebHistoryItem* item);
   void restoreFrameStateRequested(QWebFrame* frame);

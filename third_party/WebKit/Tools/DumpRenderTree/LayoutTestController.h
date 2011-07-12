@@ -190,6 +190,13 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
     m_generatePixelResults = generatePixelResults;
   }
 
+  bool disallowIncreaseForApplicationCacheQuota() const {
+    return m_disallowIncreaseForApplicationCacheQuota;
+  }
+  void setDisallowIncreaseForApplicationCacheQuota(bool disallowIncrease) {
+    m_disallowIncreaseForApplicationCacheQuota = disallowIncrease;
+  }
+
   bool dumpApplicationCacheDelegateCallbacks() const {
     return m_dumpApplicationCacheDelegateCallbacks;
   }
@@ -510,6 +517,7 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
 
   void setGeolocationPermissionCommon(bool allow);
 
+  bool m_disallowIncreaseForApplicationCacheQuota;
   bool m_dumpApplicationCacheDelegateCallbacks;
   bool m_dumpAsAudio;
   bool m_dumpAsPDF;

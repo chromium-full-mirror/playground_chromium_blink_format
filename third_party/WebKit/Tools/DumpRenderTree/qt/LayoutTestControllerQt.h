@@ -59,6 +59,9 @@ class LayoutTestController : public QObject {
  public:
   LayoutTestController(WebCore::DumpRenderTree* drt);
 
+  bool shouldDisallowIncreaseForApplicationCacheQuota() const {
+    return m_disallowIncreaseForApplicationCacheQuota;
+  }
   bool shouldDumpAsText() const { return m_textDump; }
   bool shouldDumpBackForwardList() const { return m_dumpBackForwardList; }
   bool shouldDumpChildrenAsText() const { return m_dumpChildrenAsText; }
@@ -95,6 +98,9 @@ class LayoutTestController : public QObject {
 
  public slots:
   void maybeDump(bool ok);
+  void disallowIncreaseForApplicationCacheQuota() {
+    m_disallowIncreaseForApplicationCacheQuota = true;
+  }
   void dumpAsText() { m_textDump = true; }
   void dumpChildFramesAsText() { m_dumpChildrenAsText = true; }
   void dumpChildFrameScrollPositions() {
@@ -343,6 +349,7 @@ class LayoutTestController : public QObject {
  private:
   bool m_hasDumped;
   bool m_textDump;
+  bool m_disallowIncreaseForApplicationCacheQuota;
   bool m_dumpBackForwardList;
   bool m_dumpChildrenAsText;
   bool m_dumpChildFrameScrollPositions;
