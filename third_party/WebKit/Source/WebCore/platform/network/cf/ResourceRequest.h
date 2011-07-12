@@ -32,12 +32,12 @@
 #include <wtf/RetainPtr.h>
 #if USE(CFNETWORK)
 typedef const struct _CFURLRequest* CFURLRequestRef;
-#else
+#endif
+
 #ifdef __OBJC__
 @class NSURLRequest;
 #else
 class NSURLRequest;
-#endif
 #endif
 
 #if USE(CFURLSTORAGESESSIONS) && \
@@ -68,14 +68,26 @@ class ResourceRequest : public ResourceRequestBase {
   ResourceRequest() : ResourceRequestBase(KURL(), UseProtocolCachePolicy) {}
 
 #if USE(CFNETWORK)
+#if PLATFORM(MAC)
+  ResourceRequest(NSURLRequest*);
+  void updateNSURLRequest();
+#endif
+
   ResourceRequest(CFURLRequestRef cfRequest)
-      : ResourceRequestBase(), m_cfRequest(cfRequest) {}
+      : ResourceRequestBase(), m_cfRequest(cfRequest) {
+#if PLATFORM(MAC)
+    updateNSURLRequest();
+#endif
+  }
 
   CFURLRequestRef cfURLRequest() const;
 #else
   ResourceRequest(NSURLRequest* nsRequest)
       : ResourceRequestBase(), m_nsRequest(nsRequest) {}
 
+#endif
+
+#if PLATFORM(MAC)
   void applyWebArchiveHackForMail();
   NSURLRequest* nsURLRequest() const;
 #endif
@@ -105,7 +117,8 @@ class ResourceRequest : public ResourceRequestBase {
 
 #if USE(CFNETWORK)
   RetainPtr<CFURLRequestRef> m_cfRequest;
-#else
+#endif
+#if PLATFORM(MAC)
   RetainPtr<NSURLRequest> m_nsRequest;
 #endif
 
