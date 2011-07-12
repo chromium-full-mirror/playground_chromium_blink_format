@@ -229,6 +229,11 @@ class Document : public TreeScope, public ScriptExecutionContext {
   }
   virtual ~Document();
 
+  typedef ListHashSet<Element*, 64> FormElementListHashSet;
+  const FormElementListHashSet* getFormElements() const {
+    return &m_formElementsWithState;
+  }
+
   MediaQueryMatcher* mediaQueryMatcher();
 
   using TreeScope::ref;
@@ -1403,7 +1408,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
                                    // provide stylesheets to the document
                                    // (<link>, <style>, <?xml-stylesheet>)
 
-  typedef ListHashSet<Element*, 64> FormElementListHashSet;
   FormElementListHashSet m_formElementsWithState;
   typedef ListHashSet<RefPtr<FormAssociatedElement>, 32>
       FormAssociatedElementListHashSet;
