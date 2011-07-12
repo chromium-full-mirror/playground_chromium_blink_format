@@ -31,7 +31,7 @@
 #include "Generator.h"
 #include "ImageBuffer.h"
 #include "IntRect.h"
-#include "RoundedIntRect.h"
+#include "RoundedRect.h"
 #include "TextRun.h"
 
 using namespace std;
@@ -595,7 +595,7 @@ void GraphicsContext::clip(const IntRect& rect) {
 }
 #endif
 
-void GraphicsContext::addRoundedRectClip(const RoundedIntRect& rect) {
+void GraphicsContext::addRoundedRectClip(const RoundedRect& rect) {
   if (paintingDisabled())
     return;
 
@@ -604,7 +604,7 @@ void GraphicsContext::addRoundedRectClip(const RoundedIntRect& rect) {
   clip(path);
 }
 
-void GraphicsContext::clipOutRoundedRect(const RoundedIntRect& rect) {
+void GraphicsContext::clipOutRoundedRect(const RoundedRect& rect) {
   if (paintingDisabled())
     return;
 
@@ -657,7 +657,7 @@ void GraphicsContext::fillRect(const FloatRect& rect,
   setCompositeOperation(previousOperator);
 }
 
-void GraphicsContext::fillRoundedRect(const RoundedIntRect& rect,
+void GraphicsContext::fillRoundedRect(const RoundedRect& rect,
                                       const Color& color,
                                       ColorSpace colorSpace) {
   fillRoundedRect(rect.rect(), rect.radii().topLeft(), rect.radii().topRight(),
@@ -668,7 +668,7 @@ void GraphicsContext::fillRoundedRect(const RoundedIntRect& rect,
 #if !USE(CG)
 void GraphicsContext::fillRectWithRoundedHole(
     const IntRect& rect,
-    const RoundedIntRect& roundedHoleRect,
+    const RoundedRect& roundedHoleRect,
     const Color& color,
     ColorSpace colorSpace) {
   if (paintingDisabled())

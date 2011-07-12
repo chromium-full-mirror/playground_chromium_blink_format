@@ -87,7 +87,7 @@ class ScratchBuffer {
                            const Color& color,
                            ColorSpace colorSpace,
                            const FloatRect& shadowRect,
-                           const RoundedIntRect::Radii& radii) {
+                           const RoundedRect::Radii& radii) {
     m_lastWasInset = false;
     m_lastRadius = radius;
     m_lastColor = color;
@@ -101,7 +101,7 @@ class ScratchBuffer {
                                 ColorSpace colorSpace,
                                 const FloatRect& bounds,
                                 const FloatRect& shadowRect,
-                                const RoundedIntRect::Radii& radii) {
+                                const RoundedRect::Radii& radii) {
     m_lastWasInset = true;
     m_lastInsetBounds = bounds;
     m_lastRadius = radius;
@@ -115,7 +115,7 @@ class ScratchBuffer {
                          const Color& color,
                          ColorSpace colorSpace,
                          const FloatRect& shadowRect,
-                         const RoundedIntRect::Radii& radii) const {
+                         const RoundedRect::Radii& radii) const {
     if (m_lastWasInset)
       return false;
     return m_lastRadius == radius && m_lastColor == color &&
@@ -128,7 +128,7 @@ class ScratchBuffer {
                               ColorSpace colorSpace,
                               const FloatRect& bounds,
                               const FloatRect& shadowRect,
-                              const RoundedIntRect::Radii& radii) const {
+                              const RoundedRect::Radii& radii) const {
     if (!m_lastWasInset)
       return false;
     return m_lastRadius == radius && m_lastColor == color &&
@@ -162,7 +162,7 @@ class ScratchBuffer {
 
   FloatRect m_lastInsetBounds;
   FloatRect m_lastShadowRect;
-  RoundedIntRect::Radii m_lastRadii;
+  RoundedRect::Radii m_lastRadii;
   Color m_lastColor;
   ColorSpace m_lastColorSpace;
   FloatSize m_lastRadius;
@@ -514,7 +514,7 @@ void ShadowBlur::drawShadowBuffer(GraphicsContext* graphicsContext) {
 }
 
 static void computeSliceSizesFromRadii(const IntSize& twiceRadius,
-                                       const RoundedIntRect::Radii& radii,
+                                       const RoundedRect::Radii& radii,
                                        int& leftSlice,
                                        int& rightSlice,
                                        int& topSlice,
@@ -531,7 +531,7 @@ static void computeSliceSizesFromRadii(const IntSize& twiceRadius,
 }
 
 IntSize ShadowBlur::templateSize(const IntSize& radiusPadding,
-                                 const RoundedIntRect::Radii& radii) const {
+                                 const RoundedRect::Radii& radii) const {
   const int templateSideLength = 1;
 
   int leftSlice;
@@ -551,7 +551,7 @@ IntSize ShadowBlur::templateSize(const IntSize& radiusPadding,
 
 void ShadowBlur::drawRectShadow(GraphicsContext* graphicsContext,
                                 const FloatRect& shadowedRect,
-                                const RoundedIntRect::Radii& radii) {
+                                const RoundedRect::Radii& radii) {
   IntRect layerRect = calculateLayerBoundingRect(graphicsContext, shadowedRect,
                                                  graphicsContext->clipBounds());
   if (layerRect.isEmpty())
@@ -587,7 +587,7 @@ void ShadowBlur::drawRectShadow(GraphicsContext* graphicsContext,
 void ShadowBlur::drawInsetShadow(GraphicsContext* graphicsContext,
                                  const FloatRect& rect,
                                  const FloatRect& holeRect,
-                                 const RoundedIntRect::Radii& holeRadii) {
+                                 const RoundedRect::Radii& holeRadii) {
   IntRect layerRect = calculateLayerBoundingRect(graphicsContext, rect,
                                                  graphicsContext->clipBounds());
   if (layerRect.isEmpty())
@@ -622,7 +622,7 @@ void ShadowBlur::drawInsetShadow(GraphicsContext* graphicsContext,
 
 void ShadowBlur::drawRectShadowWithoutTiling(GraphicsContext* graphicsContext,
                                              const FloatRect& shadowedRect,
-                                             const RoundedIntRect::Radii& radii,
+                                             const RoundedRect::Radii& radii,
                                              const IntRect& layerRect) {
   m_layerImage = ScratchBuffer::shared().getScratchBuffer(layerRect.size());
   if (!m_layerImage)
@@ -666,7 +666,7 @@ void ShadowBlur::drawInsetShadowWithoutTiling(
     GraphicsContext* graphicsContext,
     const FloatRect& rect,
     const FloatRect& holeRect,
-    const RoundedIntRect::Radii& holeRadii,
+    const RoundedRect::Radii& holeRadii,
     const IntRect& layerRect) {
   m_layerImage = ScratchBuffer::shared().getScratchBuffer(layerRect.size());
   if (!m_layerImage)
@@ -748,7 +748,7 @@ void ShadowBlur::drawInsetShadowWithoutTiling(
 void ShadowBlur::drawInsetShadowWithTiling(GraphicsContext* graphicsContext,
                                            const FloatRect& rect,
                                            const FloatRect& holeRect,
-                                           const RoundedIntRect::Radii& radii,
+                                           const RoundedRect::Radii& radii,
                                            const IntSize& templateSize,
                                            const IntSize& edgeSize) {
   GraphicsContextStateSaver stateSaver(*graphicsContext);
@@ -823,7 +823,7 @@ void ShadowBlur::drawInsetShadowWithTiling(GraphicsContext* graphicsContext,
 
 void ShadowBlur::drawRectShadowWithTiling(GraphicsContext* graphicsContext,
                                           const FloatRect& shadowedRect,
-                                          const RoundedIntRect::Radii& radii,
+                                          const RoundedRect::Radii& radii,
                                           const IntSize& templateSize,
                                           const IntSize& edgeSize) {
   GraphicsContextStateSaver stateSaver(*graphicsContext);
@@ -877,7 +877,7 @@ void ShadowBlur::drawRectShadowWithTiling(GraphicsContext* graphicsContext,
 
 void ShadowBlur::drawLayerPieces(GraphicsContext* graphicsContext,
                                  const FloatRect& shadowBounds,
-                                 const RoundedIntRect::Radii& radii,
+                                 const RoundedRect::Radii& radii,
                                  const IntSize& bufferPadding,
                                  const IntSize& templateSize,
                                  ShadowDirection direction) {

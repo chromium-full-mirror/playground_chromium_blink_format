@@ -220,23 +220,23 @@ class RenderBoxModelObject : public RenderObject {
 
   IntSize calculateFillTileSize(const FillLayer*, IntSize scaledSize) const;
 
-  RoundedIntRect getBackgroundRoundedRect(const IntRect&,
-                                          InlineFlowBox*,
-                                          int inlineBoxWidth,
-                                          int inlineBoxHeight,
-                                          bool includeLogicalLeftEdge,
-                                          bool includeLogicalRightEdge);
+  RoundedRect getBackgroundRoundedRect(const LayoutRect&,
+                                       InlineFlowBox*,
+                                       LayoutUnit inlineBoxWidth,
+                                       LayoutUnit inlineBoxHeight,
+                                       bool includeLogicalLeftEdge,
+                                       bool includeLogicalRightEdge);
 
   void clipBorderSidePolygon(GraphicsContext*,
-                             const RoundedIntRect& outerBorder,
-                             const RoundedIntRect& innerBorder,
+                             const RoundedRect& outerBorder,
+                             const RoundedRect& innerBorder,
                              BoxSide,
                              bool firstEdgeMatches,
                              bool secondEdgeMatches);
   void paintOneBorderSide(GraphicsContext*,
                           const RenderStyle*,
-                          const RoundedIntRect& outerBorder,
-                          const RoundedIntRect& innerBorder,
+                          const RoundedRect& outerBorder,
+                          const RoundedRect& innerBorder,
                           const IntRect& sideRect,
                           BoxSide,
                           BoxSide adjacentSide1,
@@ -250,8 +250,8 @@ class RenderBoxModelObject : public RenderObject {
                           const Color* overrideColor = 0);
   void paintTranslucentBorderSides(GraphicsContext*,
                                    const RenderStyle*,
-                                   const RoundedIntRect& outerBorder,
-                                   const RoundedIntRect& innerBorder,
+                                   const RoundedRect& outerBorder,
+                                   const RoundedRect& innerBorder,
                                    const class BorderEdge[],
                                    BackgroundBleedAvoidance,
                                    bool includeLogicalLeftEdge,
@@ -259,8 +259,8 @@ class RenderBoxModelObject : public RenderObject {
                                    bool antialias = false);
   void paintBorderSides(GraphicsContext*,
                         const RenderStyle*,
-                        const RoundedIntRect& outerBorder,
-                        const RoundedIntRect& innerBorder,
+                        const RoundedRect& outerBorder,
+                        const RoundedRect& innerBorder,
                         const class BorderEdge[],
                         BorderEdgeFlags,
                         BackgroundBleedAvoidance,

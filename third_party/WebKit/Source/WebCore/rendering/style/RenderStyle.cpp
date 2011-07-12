@@ -850,22 +850,22 @@ void RenderStyle::setBoxShadow(PassOwnPtr<ShadowData> shadowData, bool add) {
   rareData->m_boxShadow = shadowData;
 }
 
-static RoundedIntRect::Radii calcRadiiFor(const BorderData& border,
-                                          int width,
-                                          int height) {
-  return RoundedIntRect::Radii(
-      IntSize(border.topLeft().width().calcValue(width),
-              border.topLeft().height().calcValue(height)),
-      IntSize(border.topRight().width().calcValue(width),
-              border.topRight().height().calcValue(height)),
-      IntSize(border.bottomLeft().width().calcValue(width),
-              border.bottomLeft().height().calcValue(height)),
-      IntSize(border.bottomRight().width().calcValue(width),
-              border.bottomRight().height().calcValue(height)));
+static RoundedRect::Radii calcRadiiFor(const BorderData& border,
+                                       int width,
+                                       int height) {
+  return RoundedRect::Radii(
+      LayoutSize(border.topLeft().width().calcValue(width),
+                 border.topLeft().height().calcValue(height)),
+      LayoutSize(border.topRight().width().calcValue(width),
+                 border.topRight().height().calcValue(height)),
+      LayoutSize(border.bottomLeft().width().calcValue(width),
+                 border.bottomLeft().height().calcValue(height)),
+      LayoutSize(border.bottomRight().width().calcValue(width),
+                 border.bottomRight().height().calcValue(height)));
 }
 
 static float calcConstraintScaleFor(const IntRect& rect,
-                                    const RoundedIntRect::Radii& radii) {
+                                    const RoundedRect::Radii& radii) {
   // Constrain corner radii using CSS3 rules:
   // http://www.w3.org/TR/css3-background/#the-border-radius
 
@@ -901,13 +901,13 @@ static float calcConstraintScaleFor(const IntRect& rect,
   return factor;
 }
 
-RoundedIntRect RenderStyle::getRoundedBorderFor(
+RoundedRect RenderStyle::getRoundedBorderFor(
     const IntRect& borderRect,
     bool includeLogicalLeftEdge,
     bool includeLogicalRightEdge) const {
-  RoundedIntRect roundedRect(borderRect);
+  RoundedRect roundedRect(borderRect);
   if (hasBorderRadius()) {
-    RoundedIntRect::Radii radii =
+    RoundedRect::Radii radii =
         calcRadiiFor(surround->border, borderRect.width(), borderRect.height());
     radii.scale(calcConstraintScaleFor(borderRect, radii));
     roundedRect.includeLogicalEdges(radii, isHorizontalWritingMode(),
@@ -917,7 +917,7 @@ RoundedIntRect RenderStyle::getRoundedBorderFor(
   return roundedRect;
 }
 
-RoundedIntRect RenderStyle::getRoundedInnerBorderFor(
+RoundedRect RenderStyle::getRoundedInnerBorderFor(
     const IntRect& borderRect,
     bool includeLogicalLeftEdge,
     bool includeLogicalRightEdge) const {
@@ -936,7 +936,7 @@ RoundedIntRect RenderStyle::getRoundedInnerBorderFor(
                                   includeLogicalRightEdge);
 }
 
-RoundedIntRect RenderStyle::getRoundedInnerBorderFor(
+RoundedRect RenderStyle::getRoundedInnerBorderFor(
     const IntRect& borderRect,
     int topWidth,
     int bottomWidth,
@@ -948,10 +948,10 @@ RoundedIntRect RenderStyle::getRoundedInnerBorderFor(
                     borderRect.width() - leftWidth - rightWidth,
                     borderRect.height() - topWidth - bottomWidth);
 
-  RoundedIntRect roundedRect(innerRect);
+  RoundedRect roundedRect(innerRect);
 
   if (hasBorderRadius()) {
-    RoundedIntRect::Radii radii = getRoundedBorderFor(borderRect).radii();
+    RoundedRect::Radii radii = getRoundedBorderFor(borderRect).radii();
     radii.shrink(topWidth, bottomWidth, leftWidth, rightWidth);
     roundedRect.includeLogicalEdges(radii, isHorizontalWritingMode(),
                                     includeLogicalLeftEdge,

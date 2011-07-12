@@ -740,7 +740,7 @@ void GraphicsContext::fillRect(const FloatRect& rect) {
     ShadowBlur contextShadow(FloatSize(shadowBlur, shadowBlur),
                              m_state.shadowOffset, m_state.shadowColor,
                              m_state.shadowColorSpace);
-    contextShadow.drawRectShadow(this, rect, RoundedIntRect::Radii());
+    contextShadow.drawRectShadow(this, rect, RoundedRect::Radii());
   }
 
   CGContextFillRect(context, rect);
@@ -776,7 +776,7 @@ void GraphicsContext::fillRect(const FloatRect& rect,
     ShadowBlur contextShadow(FloatSize(shadowBlur, shadowBlur),
                              m_state.shadowOffset, m_state.shadowColor,
                              m_state.shadowColorSpace);
-    contextShadow.drawRectShadow(this, rect, RoundedIntRect::Radii());
+    contextShadow.drawRectShadow(this, rect, RoundedRect::Radii());
   }
 
   CGContextFillRect(context, rect);
@@ -822,7 +822,7 @@ void GraphicsContext::fillRoundedRect(const IntRect& rect,
                              m_state.shadowColorSpace);
     contextShadow.drawRectShadow(
         this, rect,
-        RoundedIntRect::Radii(topLeft, topRight, bottomLeft, bottomRight));
+        RoundedRect::Radii(topLeft, topRight, bottomLeft, bottomRight));
   }
 
   bool equalWidths = (topLeft.width() == topRight.width() &&
@@ -851,7 +851,7 @@ void GraphicsContext::fillRoundedRect(const IntRect& rect,
 
 void GraphicsContext::fillRectWithRoundedHole(
     const IntRect& rect,
-    const RoundedIntRect& roundedHoleRect,
+    const RoundedRect& roundedHoleRect,
     const Color& color,
     ColorSpace colorSpace) {
   if (paintingDisabled())

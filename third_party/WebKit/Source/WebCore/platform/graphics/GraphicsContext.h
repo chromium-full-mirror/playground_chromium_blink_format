@@ -126,7 +126,7 @@ class GraphicsContextPlatformPrivate;
 #endif
 class ImageBuffer;
 class IntRect;
-class RoundedIntRect;
+class RoundedRect;
 class KURL;
 class SharedGraphicsContext3D;
 class TextRun;
@@ -308,9 +308,9 @@ class GraphicsContext {
                        const IntSize& bottomRight,
                        const Color&,
                        ColorSpace);
-  void fillRoundedRect(const RoundedIntRect&, const Color&, ColorSpace);
+  void fillRoundedRect(const RoundedRect&, const Color&, ColorSpace);
   void fillRectWithRoundedHole(const IntRect&,
-                               const RoundedIntRect& roundedHoleRect,
+                               const RoundedRect& roundedHoleRect,
                                const Color&,
                                ColorSpace);
 
@@ -392,10 +392,10 @@ class GraphicsContext {
 
   void clip(const IntRect&);
   void clip(const FloatRect&);
-  void addRoundedRectClip(const RoundedIntRect&);
+  void addRoundedRectClip(const RoundedRect&);
   void addInnerRoundedRectClip(const IntRect&, int thickness);
   void clipOut(const IntRect&);
-  void clipOutRoundedRect(const RoundedIntRect&);
+  void clipOutRoundedRect(const RoundedRect&);
   void clipPath(const Path&, WindRule);
   void clipConvexPolygon(size_t numPoints,
                          const FloatPoint*,

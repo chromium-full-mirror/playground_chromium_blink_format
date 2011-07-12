@@ -45,7 +45,7 @@
 #include "NinePieceImage.h"
 #include "OutlineValue.h"
 #include "RenderStyleConstants.h"
-#include "RoundedIntRect.h"
+#include "RoundedRect.h"
 #include "ShadowData.h"
 #include "StyleBackgroundData.h"
 #include "StyleBoxData.h"
@@ -1322,21 +1322,21 @@ class RenderStyle : public RefCounted<RenderStyle> {
         LengthSize(Length(s.width(), Fixed), Length(s.height(), Fixed)));
   }
 
-  RoundedIntRect getRoundedBorderFor(const IntRect& borderRect,
-                                     bool includeLogicalLeftEdge = true,
-                                     bool includeLogicalRightEdge = true) const;
-  RoundedIntRect getRoundedInnerBorderFor(
+  RoundedRect getRoundedBorderFor(const IntRect& borderRect,
+                                  bool includeLogicalLeftEdge = true,
+                                  bool includeLogicalRightEdge = true) const;
+  RoundedRect getRoundedInnerBorderFor(
       const IntRect& borderRect,
       bool includeLogicalLeftEdge = true,
       bool includeLogicalRightEdge = true) const;
 
-  RoundedIntRect getRoundedInnerBorderFor(const IntRect& borderRect,
-                                          int topWidth,
-                                          int bottomWidth,
-                                          int leftWidth,
-                                          int rightWidth,
-                                          bool includeLogicalLeftEdge,
-                                          bool includeLogicalRightEdge) const;
+  RoundedRect getRoundedInnerBorderFor(const IntRect& borderRect,
+                                       int topWidth,
+                                       int bottomWidth,
+                                       int leftWidth,
+                                       int rightWidth,
+                                       bool includeLogicalLeftEdge,
+                                       bool includeLogicalRightEdge) const;
 
   void setBorderLeftWidth(unsigned short v) {
     SET_VAR(surround, border.m_left.m_width, v)
