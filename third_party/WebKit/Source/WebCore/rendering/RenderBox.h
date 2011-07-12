@@ -329,8 +329,8 @@ class RenderBox : public RenderBoxModelObject {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
-  virtual int minPreferredLogicalWidth() const;
-  virtual int maxPreferredLogicalWidth() const;
+  virtual LayoutUnit minPreferredLogicalWidth() const;
+  virtual LayoutUnit maxPreferredLogicalWidth() const;
 
   LayoutSize overrideSize() const;
   LayoutUnit overrideWidth() const;
@@ -559,15 +559,15 @@ class RenderBox : public RenderBoxModelObject {
     ChildToParentFlippingAdjustment,
     ParentToChildFlippingAdjustment
   };
-  IntPoint flipForWritingMode(const RenderBox* child,
-                              const IntPoint&,
-                              FlippingAdjustment) const;
+  LayoutPoint flipForWritingMode(const RenderBox* child,
+                                 const LayoutPoint&,
+                                 FlippingAdjustment) const;
   int flipForWritingMode(int position) const;  // The offset is in the block
                                                // direction (y for horizontal
                                                // writing modes, x for vertical
                                                // writing modes).
   IntPoint flipForWritingMode(const IntPoint&) const;
-  IntPoint flipForWritingModeIncludingColumns(const IntPoint&) const;
+  LayoutPoint flipForWritingModeIncludingColumns(const LayoutPoint&) const;
   IntSize flipForWritingMode(const IntSize&) const;
   void flipForWritingMode(IntRect&) const;
   FloatPoint flipForWritingMode(const FloatPoint&) const;
@@ -704,11 +704,11 @@ class RenderBox : public RenderBoxModelObject {
 
   // The preferred logical width of the element if it were to break its lines at
   // every possible opportunity.
-  int m_minPreferredLogicalWidth;
+  LayoutUnit m_minPreferredLogicalWidth;
 
   // The preferred logical width of the element if it never breaks any lines at
   // all.
-  int m_maxPreferredLogicalWidth;
+  LayoutUnit m_maxPreferredLogicalWidth;
 
   // For inline replaced elements, the inline box that owns us.
   InlineBox* m_inlineBoxWrapper;

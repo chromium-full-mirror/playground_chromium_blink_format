@@ -238,7 +238,8 @@ int RenderReplaced::computeIntrinsicLogicalHeight(
           contentRenderer->style()->logicalHeight()));
 }
 
-int RenderReplaced::computeReplacedLogicalWidth(bool includeMaxWidth) const {
+LayoutUnit RenderReplaced::computeReplacedLogicalWidth(
+    bool includeMaxWidth) const {
   if (style()->logicalWidth().isSpecified())
     return computeReplacedLogicalWidthRespectingMinMaxWidth(
         computeReplacedLogicalWidthUsing(style()->logicalWidth()),
@@ -374,7 +375,7 @@ int RenderReplaced::computeReplacedLogicalWidth(bool includeMaxWidth) const {
       intrinsicLogicalWidth(), includeMaxWidth);
 }
 
-int RenderReplaced::computeReplacedLogicalHeight() const {
+LayoutUnit RenderReplaced::computeReplacedLogicalHeight() const {
   // 10.5 Content height: the 'height' property:
   // http://www.w3.org/TR/CSS21/visudet.html#propdef-height
   // If the height of the containing block is not specified explicitly (i.e., it

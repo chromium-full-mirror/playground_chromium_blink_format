@@ -684,14 +684,14 @@ bool RenderBox::needsPreferredWidthsRecalculation() const {
          style()->paddingEnd().isPercent();
 }
 
-int RenderBox::minPreferredLogicalWidth() const {
+LayoutUnit RenderBox::minPreferredLogicalWidth() const {
   if (preferredLogicalWidthsDirty())
     const_cast<RenderBox*>(this)->computePreferredLogicalWidths();
 
   return m_minPreferredLogicalWidth;
 }
 
-int RenderBox::maxPreferredLogicalWidth() const {
+LayoutUnit RenderBox::maxPreferredLogicalWidth() const {
   if (preferredLogicalWidthsDirty())
     const_cast<RenderBox*>(this)->computePreferredLogicalWidths();
 
@@ -1423,7 +1423,8 @@ LayoutSize RenderBox::offsetFromContainer(RenderObject* o,
         style()->position() != FixedPosition) {
       if (o->hasColumns()) {
         LayoutRect columnRect(frameRect());
-        toRenderBlock(o)->flipForWritingModeIncludingColumns(columnRect);
+        toRenderBlock(o)->adjustStartEdgeForWritingModeIncludingColumns(
+            columnRect);
         offset +=
             LayoutSize(columnRect.location().x(), columnRect.location().y());
         columnRect.moveBy(point);
@@ -2200,7 +2201,7 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(const Length& height) {
       // box model.  This is essential for sizing inside
       // table cells using percentage heights.
       result -= borderAndPaddingLogicalHeight();
-      result = max(0, result);
+      result = max<LayoutUnit>(0, result);
     }
   }
   return result;
@@ -3938,9 +3939,9 @@ IntRect RenderBox::layoutOverflowRectForPropagation(
   return rect;
 }
 
-IntPoint RenderBox::flipForWritingMode(const RenderBox* child,
-                                       const IntPoint& point,
-                                       FlippingAdjustment adjustment) const {
+LayoutPoint RenderBox::flipForWritingMode(const RenderBox* child,
+                                          const LayoutPoint& point,
+                                          FlippingAdjustment adjustment) const {
   if (!style()->isFlippedBlocksWritingMode())
     return point;
 
@@ -3948,11 +3949,11 @@ IntPoint RenderBox::flipForWritingMode(const RenderBox* child,
   // ends up in
   // the right place.
   if (isHorizontalWritingMode())
-    return IntPoint(
+    return LayoutPoint(
         point.x(),
         point.y() + height() - child->height() - child->y() -
             (adjustment == ParentToChildFlippingAdjustment ? child->y() : 0));
-  return IntPoint(
+  return LayoutPoint(
       point.x() + width() - child->width() - child->x() -
           (adjustment == ParentToChildFlippingAdjustment ? child->x() : 0),
       point.y());
@@ -3982,8 +3983,8 @@ IntPoint RenderBox::flipForWritingMode(const IntPoint& position) const {
              : IntPoint(width() - position.x(), position.y());
 }
 
-IntPoint RenderBox::flipForWritingModeIncludingColumns(
-    const IntPoint& point) const {
+LayoutPoint RenderBox::flipForWritingModeIncludingColumns(
+    const LayoutPoint& point) const {
   if (!hasColumns() || !style()->isFlippedBlocksWritingMode())
     return flipForWritingMode(point);
   return toRenderBlock(this)->flipForWritingModeIncludingColumns(point);

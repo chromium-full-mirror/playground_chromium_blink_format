@@ -263,7 +263,7 @@ int RenderListBox::baselinePosition(FontBaseline baselineType,
          baselineAdjustment;
 }
 
-IntRect RenderListBox::itemBoundingBoxRect(const IntPoint& additionalOffset,
+IntRect RenderListBox::itemBoundingBoxRect(const LayoutPoint& additionalOffset,
                                            int index) {
   return IntRect(additionalOffset.x() + borderLeft() + paddingLeft(),
                  additionalOffset.y() + borderTop() + paddingTop() +
