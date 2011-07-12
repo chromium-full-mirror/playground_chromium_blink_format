@@ -64,6 +64,7 @@ class QDesktopWebViewPrivate : public WebKit::ViewInterface {
   virtual void didChangeCursor(const QCursor&);
   virtual void loadDidBegin();
   virtual void loadDidSucceed();
+  virtual void loadDidFail(const QWebError&);
   virtual void didChangeLoadProgress(int);
 
   virtual void showContextMenu(QSharedPointer<QMenu>);

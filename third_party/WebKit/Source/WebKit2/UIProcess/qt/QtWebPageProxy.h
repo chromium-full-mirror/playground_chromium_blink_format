@@ -165,6 +165,7 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
 
   void loadDidBegin();
   void loadDidSucceed();
+  void loadDidFail(const QWebError&);
   void didChangeLoadProgress(int);
 
   void paint(QPainter* painter, QRect);

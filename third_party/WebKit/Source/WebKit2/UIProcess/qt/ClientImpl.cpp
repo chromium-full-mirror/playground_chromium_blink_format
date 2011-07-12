@@ -24,6 +24,8 @@
 #include "WKAPICast.h"
 #include "WKStringQt.h"
 #include "WKURLQt.h"
+#include "qweberror.h"
+#include "qweberror_p.h"
 #include <qwkcontext.h>
 #include <QtWebPageProxy.h>
 #include <WKFrame.h>
@@ -43,15 +45,23 @@ static QtWebPageProxy* toQtWebPageProxy(const void* clientInfo) {
   return 0;
 }
 
-static void loadFinished(WKFrameRef frame, const void* clientInfo, bool ok) {
+static void dispatchLoadSucceeded(WKFrameRef frame, const void* clientInfo) {
   if (!WKFrameIsMainFrame(frame))
     return;
-  if (ok)
-    toQtWebPageProxy(clientInfo)->loadDidSucceed();
-  else {
-    // FIXME: loadDidFail().
-  }
+
   toQtWebPageProxy(clientInfo)->updateNavigationActions();
+  toQtWebPageProxy(clientInfo)->loadDidSucceed();
+}
+
+static void dispatchLoadFailed(WKFrameRef frame,
+                               const void* clientInfo,
+                               WKErrorRef error) {
+  if (!WKFrameIsMainFrame(frame))
+    return;
+
+  toQtWebPageProxy(clientInfo)->updateNavigationActions();
+  toQtWebPageProxy(clientInfo)
+      ->loadDidFail(QWebErrorPrivate::createQWebError(error));
 }
 
 void qt_wk_didStartProvisionalLoadForFrame(WKPageRef page,
@@ -75,7 +85,7 @@ void qt_wk_didFailProvisionalLoadWithErrorForFrame(WKPageRef page,
                                                    WKErrorRef error,
                                                    WKTypeRef userData,
                                                    const void* clientInfo) {
-  loadFinished(frame, clientInfo, false);
+  dispatchLoadFailed(frame, clientInfo, error);
 }
 
 void qt_wk_didCommitLoadForFrame(WKPageRef page,
@@ -102,7 +112,7 @@ void qt_wk_didFinishLoadForFrame(WKPageRef page,
                                  WKFrameRef frame,
                                  WKTypeRef userData,
                                  const void* clientInfo) {
-  loadFinished(frame, clientInfo, true);
+  dispatchLoadSucceeded(frame, clientInfo);
 }
 
 void qt_wk_didFailLoadWithErrorForFrame(WKPageRef page,
@@ -110,7 +120,7 @@ void qt_wk_didFailLoadWithErrorForFrame(WKPageRef page,
                                         WKErrorRef error,
                                         WKTypeRef userData,
                                         const void* clientInfo) {
-  loadFinished(frame, clientInfo, false);
+  dispatchLoadFailed(frame, clientInfo, error);
 }
 
 void qt_wk_didReceiveTitleForFrame(WKPageRef page,
