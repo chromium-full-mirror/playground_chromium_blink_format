@@ -165,7 +165,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   void repaintCompositedLayersAbsoluteRect(const IntRect&);
 
   RenderLayer* rootRenderLayer() const;
-  GraphicsLayer* rootPlatformLayer() const;
+  GraphicsLayer* rootGraphicsLayer() const;
 
   enum RootLayerAttachment {
     RootLayerUnattached,
@@ -301,11 +301,11 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   bool layerHas3DContent(const RenderLayer*) const;
   bool hasNonIdentity3DTransform(RenderObject*) const;
 
-  void ensureRootPlatformLayer();
-  void destroyRootPlatformLayer();
+  void ensureRootLayer();
+  void destroyRootLayer();
 
-  void attachRootPlatformLayer(RootLayerAttachment);
-  void detachRootPlatformLayer();
+  void attachRootLayer(RootLayerAttachment);
+  void detachRootLayer();
 
   void rootLayerAttachmentChanged();
 
@@ -331,7 +331,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
 
  private:
   RenderView* m_renderView;
-  OwnPtr<GraphicsLayer> m_rootPlatformLayer;
+  OwnPtr<GraphicsLayer> m_rootContentLayer;
   Timer<RenderLayerCompositor> m_updateCompositingLayersTimer;
 
   bool m_hasAcceleratedCompositing;
