@@ -37,6 +37,10 @@ class RGBColor;
 class Rect;
 class RenderStyle;
 
+#if ENABLE(CSS_EXCLUSIONS)
+class CSSWrapShape;
+#endif
+
 struct Length;
 
 template <typename T, T max, T min>
@@ -100,7 +104,10 @@ class CSSPrimitiveValue : public CSSValue {
 
     // This is used internally for counter names (as opposed to counter values)
     CSS_COUNTER_NAME = 109,
-    CSS_FROM_FLOW = 110
+    CSS_FROM_FLOW = 110,
+
+    // This is used by the CSS Exclusions draft
+    CSS_SHAPE = 111
   };
 
   // This enum follows the CSSParser::Units enum augmented with UNIT_FREQUENCY
@@ -220,6 +227,12 @@ class CSSPrimitiveValue : public CSSValue {
     return m_type != CSS_DASHBOARD_REGION ? 0 : m_value.region;
   }
 
+#if ENABLE(CSS_EXCLUSIONS)
+  CSSWrapShape* getShapeValue() const {
+    return m_type != CSS_SHAPE ? 0 : m_value.shape;
+  }
+#endif
+
   int getIdent() const;
   template <typename T>
   inline operator T() const;  // Defined in CSSPrimitiveValueMappings.h
@@ -272,6 +285,9 @@ class CSSPrimitiveValue : public CSSValue {
   void init(PassRefPtr<Pair>);
   void init(PassRefPtr<DashboardRegion>);  // FIXME: Dashboard region should not
                                            // be a primitive value.
+#if ENABLE(CSS_EXCLUSIONS)
+  void init(PassRefPtr<CSSWrapShape>);
+#endif
   bool getDoubleValueInternal(UnitTypes targetUnitType, double* result) const;
 
   double computeLengthDouble(RenderStyle* currentStyle,
@@ -294,6 +310,9 @@ class CSSPrimitiveValue : public CSSValue {
     unsigned rgbcolor;
     Pair* pair;
     DashboardRegion* region;
+#if ENABLE(CSS_EXCLUSIONS)
+    CSSWrapShape* shape;
+#endif
   } m_value;
 };
 
