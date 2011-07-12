@@ -30,6 +30,13 @@
 #include "AtomicString.h"
 #endif
 
+// This macro is helpful for testing how many intermediate Strings are created
+// while evaluating an
+// expression containing operator+.
+#ifndef WTF_STRINGTYPEADAPTER_COPIED_WTF_STRING
+#define WTF_STRINGTYPEADAPTER_COPIED_WTF_STRING() ((void)0)
+#endif
+
 namespace WTF {
 
 template <typename StringType>
@@ -156,6 +163,8 @@ class StringTypeAdapter<String> {
     unsigned length = m_buffer.length();
     for (unsigned i = 0; i < length; ++i)
       destination[i] = data[i];
+
+    WTF_STRINGTYPEADAPTER_COPIED_WTF_STRING();
   }
 
  private:
