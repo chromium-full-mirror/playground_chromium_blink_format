@@ -31,12 +31,12 @@
 
 #if USE(CFNETWORK)
 typedef struct _CFURLResponse* CFURLResponseRef;
-#else
+#endif
+
 #ifdef __OBJC__
 @class NSURLResponse;
 #else
 class NSURLResponse;
-#endif
 #endif
 
 namespace WebCore {
@@ -50,6 +50,9 @@ class ResourceResponse : public ResourceResponseBase {
       : m_cfResponse(cfResponse), m_initLevel(Uninitialized) {
     m_isNull = !cfResponse;
   }
+#if PLATFORM(MAC)
+  ResourceResponse(NSURLResponse*);
+#endif
 #else
   ResourceResponse(NSURLResponse* nsResponse)
       : m_nsResponse(nsResponse), m_initLevel(Uninitialized) {
@@ -87,7 +90,8 @@ class ResourceResponse : public ResourceResponseBase {
 
 #if USE(CFNETWORK)
   CFURLResponseRef cfURLResponse() const;
-#else
+#endif
+#if PLATFORM(MAC)
   NSURLResponse* nsURLResponse() const;
 #endif
 
@@ -100,13 +104,17 @@ class ResourceResponse : public ResourceResponseBase {
     return data;
   }
   void doPlatformAdopt(PassOwnPtr<CrossThreadResourceResponseData>) {}
+#if PLATFORM(MAC)
+  void initNSURLResponse() const;
+#endif
 
   static bool platformCompare(const ResourceResponse& a,
                               const ResourceResponse& b);
 
 #if USE(CFNETWORK)
   mutable RetainPtr<CFURLResponseRef> m_cfResponse;
-#else
+#endif
+#if PLATFORM(MAC)
   mutable RetainPtr<NSURLResponse> m_nsResponse;
 #endif
   InitLevel m_initLevel;
