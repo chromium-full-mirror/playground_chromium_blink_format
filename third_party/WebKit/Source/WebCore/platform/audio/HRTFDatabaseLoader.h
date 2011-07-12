@@ -65,6 +65,8 @@ class HRTFDatabaseLoader : public RefCounted<HRTFDatabaseLoader> {
 
   HRTFDatabase* database() { return m_hrtfDatabase.get(); }
 
+  double databaseSampleRate() const { return m_databaseSampleRate; }
+
   // Called in asynchronous loading thread.
   void load();
 
@@ -82,8 +84,6 @@ class HRTFDatabaseLoader : public RefCounted<HRTFDatabaseLoader> {
   // asynchronous loading of the default database.
   // This must be called from the main thread.
   void loadAsynchronously();
-
-  double databaseSampleRate() const { return m_databaseSampleRate; }
 
   static HRTFDatabaseLoader* s_loader;  // singleton
   OwnPtr<HRTFDatabase> m_hrtfDatabase;

@@ -82,7 +82,8 @@ class AudioContext : public ActiveDOMObject,
       Document*,
       unsigned numberOfChannels,
       size_t numberOfFrames,
-      double sampleRate);
+      double sampleRate,
+      ExceptionCode&);
 
   virtual ~AudioContext();
 
