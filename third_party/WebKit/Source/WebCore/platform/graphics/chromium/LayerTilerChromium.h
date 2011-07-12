@@ -30,7 +30,6 @@
 
 #include "LayerChromium.h"
 #include "LayerTexture.h"
-#include "LayerTextureUpdater.h"
 #include "TilingData.h"
 #include <wtf/HashTraits.h>
 #include <wtf/RefCounted.h>
@@ -65,7 +64,8 @@ class LayerTilerChromium {
   // Draw all tiles that intersect with the content rect.
   void draw(const IntRect& contentRect,
             const TransformationMatrix&,
-            float opacity);
+            float opacity,
+            LayerTextureUpdater*);
 
   int numTiles() const { return m_tilingData.numTiles(); }
 
@@ -130,7 +130,8 @@ class LayerTilerChromium {
   void drawTiles(const IntRect& contentRect,
                  const TransformationMatrix&,
                  float opacity,
-                 const T* program);
+                 const T* program,
+                 LayerTextureUpdater*);
 
   template <class T>
   void drawTexturedQuad(GraphicsContext3D*,
@@ -205,8 +206,6 @@ class LayerTilerChromium {
   IntRect m_paintRect;
   IntRect m_updateRect;
 
-  LayerTextureUpdater::Orientation m_textureOrientation;
-  LayerTextureUpdater::SampledTexelFormat m_sampledTexelFormat;
   TilingData m_tilingData;
 
   LayerRendererChromium* m_layerRenderer;

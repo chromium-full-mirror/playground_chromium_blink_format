@@ -237,7 +237,8 @@ void LayerRendererChromium::drawRootLayer() {
   TransformationMatrix scroll;
   scroll.translate(-m_viewportVisibleRect.x(), -m_viewportVisibleRect.y());
 
-  m_rootLayerContentTiler->draw(m_viewportVisibleRect, scroll, 1.0f);
+  m_rootLayerContentTiler->draw(m_viewportVisibleRect, scroll, 1.0f,
+                                m_rootLayerTextureUpdater.get());
 }
 
 void LayerRendererChromium::setViewport(const IntRect& visibleRect,
