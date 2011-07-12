@@ -81,6 +81,12 @@ JSAudioContextConstructor::constructJSAudioContext(ExecState* exec) {
   if (!exec->argumentCount()) {
     // Constructor for default AudioContext which talks to audio hardware.
     audioContext = AudioContext::create(document);
+    if (!audioContext.get())
+      return throwVMError(
+          exec,
+          createSyntaxError(
+              exec,
+              "audio resources unavailable for AudioContext construction"));
   } else {
     // Constructor for offline (render-target) AudioContext which renders into
     // an AudioBuffer.

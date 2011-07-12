@@ -243,6 +243,8 @@ class AudioContext : public ActiveDOMObject,
   void startRendering();
   void fireCompletionEvent();
 
+  static unsigned s_hardwareContextCount;
+
  private:
   AudioContext(Document*);
   AudioContext(Document*,

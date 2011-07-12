@@ -67,6 +67,10 @@ v8::Handle<v8::Value> V8AudioContext::constructorCallback(
   if (!args.Length()) {
     // Constructor for default AudioContext which talks to audio hardware.
     audioContext = AudioContext::create(document);
+    if (!audioContext.get())
+      return throwError(
+          "audio resources unavailable for AudioContext construction",
+          V8Proxy::SyntaxError);
   } else {
     // Constructor for offline (render-target) AudioContext which renders into
     // an AudioBuffer.
