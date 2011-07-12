@@ -51,8 +51,8 @@ static int truncateFixedPointToInteger(HB_Fixed value) {
 }
 
 ComplexTextController::ComplexTextController(const TextRun& run,
-                                             unsigned startingX,
-                                             unsigned startingY,
+                                             int startingX,
+                                             int startingY,
                                              unsigned wordSpacing,
                                              unsigned letterSpacing,
                                              unsigned padding,
@@ -144,7 +144,7 @@ void ComplexTextController::setPadding(int padding) {
     m_padPerWordBreak = 0;
 }
 
-void ComplexTextController::reset(unsigned offset) {
+void ComplexTextController::reset(int offset) {
   m_indexOfNextScriptRun = 0;
   m_offsetX = offset;
 }
