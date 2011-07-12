@@ -329,6 +329,8 @@ void LayerTilerChromium::updateRect(LayerTextureUpdater* textureUpdater) {
     return;
 
   GraphicsContext3D* context = layerRendererContext();
+  m_textureOrientation = textureUpdater->orientation();
+  m_sampledTexelFormat = textureUpdater->sampledTexelFormat(m_textureFormat);
 
   int left, top, right, bottom;
   contentRectToTileIndices(m_updateRect, left, top, right, bottom);
@@ -398,19 +400,18 @@ void LayerTilerChromium::setLayerPosition(const IntPoint& layerPosition) {
 
 void LayerTilerChromium::draw(const IntRect& contentRect,
                               const TransformationMatrix& globalTransform,
-                              float opacity,
-                              LayerTextureUpdater* textureUpdater) {
+                              float opacity) {
   if (m_skipsDraw || !m_tiles.size() || contentRect.isEmpty())
     return;
 
-  switch (textureUpdater->sampledTexelFormat(m_textureFormat)) {
+  switch (m_sampledTexelFormat) {
     case LayerTextureUpdater::SampledTexelFormatRGBA:
       drawTiles(contentRect, globalTransform, opacity,
-                layerRenderer()->tilerProgram(), textureUpdater);
+                layerRenderer()->tilerProgram());
       break;
     case LayerTextureUpdater::SampledTexelFormatBGRA:
       drawTiles(contentRect, globalTransform, opacity,
-                layerRenderer()->tilerProgramSwizzle(), textureUpdater);
+                layerRenderer()->tilerProgramSwizzle());
       break;
     default:
       ASSERT_NOT_REACHED();
@@ -465,8 +466,7 @@ template <class T>
 void LayerTilerChromium::drawTiles(const IntRect& contentRect,
                                    const TransformationMatrix& globalTransform,
                                    float opacity,
-                                   const T* program,
-                                   LayerTextureUpdater* textureUpdater) {
+                                   const T* program) {
   GraphicsContext3D* context = layerRendererContext();
   GLC(context, context->useProgram(program->program()));
   GLC(context,
@@ -560,8 +560,7 @@ void LayerTilerChromium::drawTiles(const IntRect& contentRect,
       float texScaleY = tileRect.height() / tileHeight;
       // OpenGL coordinate system is bottom-up.
       // If tile texture is top-down, we need to flip the texture coordinates.
-      if (textureUpdater->orientation() ==
-          LayerTextureUpdater::TopDownOrientation) {
+      if (m_textureOrientation == LayerTextureUpdater::TopDownOrientation) {
         texTranslateY = 1.0 - texTranslateY;
         texScaleY *= -1.0;
       }
