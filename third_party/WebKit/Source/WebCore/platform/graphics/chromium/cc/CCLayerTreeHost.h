@@ -44,7 +44,6 @@ class CCLayerTreeHostClient {
  public:
   virtual void animateAndLayout(double frameBeginTime) = 0;
   virtual PassRefPtr<GraphicsContext3D> createLayerTreeHostContext3D() = 0;
-  virtual void updateLayers() = 0;
 
  protected:
   virtual ~CCLayerTreeHostClient() {}
@@ -65,8 +64,6 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 
   void setNeedsCommitAndRedraw();
   void setNeedsRedraw();
-
-  virtual void updateLayers();
 
  protected:
   virtual PassOwnPtr<CCLayerTreeHostImplProxy>

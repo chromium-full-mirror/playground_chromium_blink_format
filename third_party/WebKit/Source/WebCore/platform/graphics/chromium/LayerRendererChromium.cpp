@@ -259,7 +259,6 @@ void LayerRendererChromium::setViewport(const IntRect& visibleRect,
 }
 
 void LayerRendererChromium::updateLayers() {
-  CCLayerTreeHost::updateLayers();
   if (m_viewportVisibleRect.isEmpty())
     return;
 

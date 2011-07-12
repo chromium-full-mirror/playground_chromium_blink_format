@@ -81,8 +81,4 @@ void CCLayerTreeHost::setNeedsRedraw() {
   m_proxy->setNeedsRedraw();
 #endif
 }
-
-void CCLayerTreeHost::updateLayers() {
-  m_client->updateLayers();
-}
 }
