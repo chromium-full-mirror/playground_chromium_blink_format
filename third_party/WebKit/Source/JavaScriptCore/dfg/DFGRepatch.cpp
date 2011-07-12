@@ -522,6 +522,9 @@ static bool tryCachePutByID(ExecState* exec,
       repatchBuffer.relink(stubInfo.callReturnLocation,
                            appropriatePutByIdFunction(slot, putKind));
 
+      stubInfo.initPutByIdTransition(*globalData, codeBlock->ownerExecutable(),
+                                     oldStructure, structure, prototypeChain);
+
       return true;
     }
 
