@@ -70,8 +70,9 @@ void qt_wk_didStartProvisionalLoadForFrame(WKPageRef page,
                                            const void* clientInfo) {
   if (!WKFrameIsMainFrame(frame))
     return;
-  toQtWebPageProxy(clientInfo)->loadDidBegin();
+
   toQtWebPageProxy(clientInfo)->updateNavigationActions();
+  toQtWebPageProxy(clientInfo)->loadDidBegin();
 }
 
 void qt_wk_didReceiveServerRedirectForProvisionalLoadForFrame(
