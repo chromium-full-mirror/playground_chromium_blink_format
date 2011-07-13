@@ -99,6 +99,8 @@ PassOwnPtr<GraphicsLayer> RenderLayerBacking::createGraphicsLayer(
   OwnPtr<GraphicsLayer> graphicsLayer = GraphicsLayer::create(this);
 #ifndef NDEBUG
   graphicsLayer->setName(name);
+#else
+  UNUSED_PARAM(name);
 #endif
   return graphicsLayer.release();
 }
