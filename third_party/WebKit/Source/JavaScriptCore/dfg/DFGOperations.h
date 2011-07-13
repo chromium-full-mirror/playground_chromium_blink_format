@@ -90,6 +90,9 @@ EncodedJSValue operationGetById(ExecState*,
 EncodedJSValue operationGetByIdBuildList(ExecState*,
                                          EncodedJSValue encodedBase,
                                          Identifier*);
+EncodedJSValue operationGetByIdProtoBuildList(ExecState*,
+                                              EncodedJSValue encodedBase,
+                                              Identifier*);
 EncodedJSValue operationGetByIdOptimize(ExecState*,
                                         EncodedJSValue encodedBase,
                                         Identifier*);

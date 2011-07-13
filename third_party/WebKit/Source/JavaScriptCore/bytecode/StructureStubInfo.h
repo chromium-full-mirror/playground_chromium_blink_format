@@ -138,6 +138,7 @@ struct StructureStubInfo {
 #if ENABLE(DFG_JIT)
   int8_t baseGPR;
   int8_t valueGPR;
+  int8_t scratchGPR;
   int8_t deltaCallToDone;
   int8_t deltaCallToStructCheck;
   int8_t deltaCallToSlowCase;
@@ -147,7 +148,6 @@ struct StructureStubInfo {
     struct {
       int8_t deltaCheckImmToCall;
       int8_t deltaCallToLoadOrStore;
-      int8_t scratchGPR;
     } unset;
     struct {
       WriteBarrierBase<Structure> baseObjectStructure;

@@ -49,6 +49,11 @@ void dfgBuildGetByIDList(ExecState*,
                          const Identifier&,
                          const PropertySlot&,
                          StructureStubInfo&);
+void dfgBuildGetByIDProtoList(ExecState*,
+                              JSValue,
+                              const Identifier&,
+                              const PropertySlot&,
+                              StructureStubInfo&);
 void dfgRepatchPutByID(ExecState*,
                        JSValue,
                        const Identifier&,
