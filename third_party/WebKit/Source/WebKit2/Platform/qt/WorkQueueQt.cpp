@@ -58,10 +58,12 @@ class WorkQueue::WorkItemQt : public QObject {
       m_workItem->execute();
   }
 
-  virtual void timerEvent(QTimerEvent*) {
+  Q_SLOT void executeAndDelete() {
     execute();
     delete this;
   }
+
+  virtual void timerEvent(QTimerEvent*) { executeAndDelete(); }
 
   WorkQueue* m_queue;
   QObject* m_source;
@@ -101,7 +103,7 @@ void WorkQueue::scheduleWork(PassOwnPtr<WorkItem> item) {
   WorkQueue::WorkItemQt* itemQt =
       new WorkQueue::WorkItemQt(this, item.leakPtr());
   itemQt->moveToThread(m_workThread);
-  QMetaObject::invokeMethod(itemQt, "execute", Qt::QueuedConnection);
+  QMetaObject::invokeMethod(itemQt, "executeAndDelete", Qt::QueuedConnection);
 }
 
 void WorkQueue::scheduleWorkAfterDelay(PassOwnPtr<WorkItem> item,
