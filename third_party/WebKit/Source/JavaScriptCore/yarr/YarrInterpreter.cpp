@@ -216,6 +216,8 @@ class Interpreter {
 
     bool atEnd() { return pos == length; }
 
+    unsigned end() { return length; }
+
     bool checkInput(int count) {
       if ((pos + count) <= length) {
         pos += count;
@@ -1098,6 +1100,41 @@ class Interpreter {
     return JSRegExpErrorNoMatch;
   }
 
+  bool matchDotStarEnclosure(ByteTerm& term, DisjunctionContext* context) {
+    UNUSED_PARAM(term);
+    unsigned matchBegin = context->matchBegin;
+
+    if (matchBegin) {
+      for (matchBegin--; true; matchBegin--) {
+        if (testCharacterClass(pattern->newlineCharacterClass,
+                               input.reread(matchBegin))) {
+          ++matchBegin;
+          break;
+        }
+
+        if (!matchBegin)
+          break;
+      }
+    }
+
+    unsigned matchEnd = input.getPos();
+
+    for (; (matchEnd != input.end()) &&
+           (!testCharacterClass(pattern->newlineCharacterClass,
+                                input.reread(matchEnd)));
+         matchEnd++) {
+    }
+
+    if (((matchBegin && term.anchors.m_bol) ||
+         ((matchEnd != input.end()) && term.anchors.m_eol)) &&
+        !pattern->m_multiline)
+      return false;
+
+    context->matchBegin = matchBegin;
+    context->matchEnd = matchEnd;
+    return true;
+  }
+
 #define MATCH_NEXT() \
   {                  \
     ++context->term; \
@@ -1289,6 +1326,11 @@ class Interpreter {
       case ByteTerm::TypeUncheckInput:
         input.uncheckInput(currentTerm().checkInputCount);
         MATCH_NEXT();
+
+      case ByteTerm::TypeDotStarEnclosure:
+        if (matchDotStarEnclosure(currentTerm(), context))
+          return JSRegExpMatch;
+        BACKTRACK();
     }
 
     // We should never fall-through to here.
@@ -1413,6 +1455,9 @@ class Interpreter {
       case ByteTerm::TypeUncheckInput:
         input.checkInput(currentTerm().checkInputCount);
         BACKTRACK();
+
+      case ByteTerm::TypeDotStarEnclosure:
+        ASSERT_NOT_REACHED();
     }
 
     ASSERT_NOT_REACHED();
@@ -1703,6 +1748,11 @@ class ByteCompiler {
     m_bodyDisjunction->terms[beginTerm].atom.quantityType = quantityType;
     m_bodyDisjunction->terms[endTerm].atom.quantityCount = quantityCount;
     m_bodyDisjunction->terms[endTerm].atom.quantityType = quantityType;
+  }
+
+  void assertionDotStarEnclosure(bool bolAnchored, bool eolAnchored) {
+    m_bodyDisjunction->terms.append(
+        ByteTerm::DotStarEnclosure(bolAnchored, eolAnchored));
   }
 
   unsigned popParenthesesStack() {
@@ -2067,6 +2117,11 @@ class ByteCompiler {
             }
             break;
           }
+
+          case PatternTerm::TypeDotStarEnclosure:
+            assertionDotStarEnclosure(term.anchors.bolAnchor,
+                                      term.anchors.eolAnchor);
+            break;
         }
       }
     }

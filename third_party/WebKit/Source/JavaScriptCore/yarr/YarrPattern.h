@@ -89,6 +89,7 @@ struct PatternTerm {
     TypeForwardReference,
     TypeParenthesesSubpattern,
     TypeParentheticalAssertion,
+    TypeDotStarEnclosure,
   } type;
   bool m_capture : 1;
   bool m_invert : 1;
@@ -103,6 +104,10 @@ struct PatternTerm {
       bool isCopy;
       bool isTerminal;
     } parentheses;
+    struct {
+      bool bolAnchor : 1;
+      bool eolAnchor : 1;
+    } anchors;
   };
   QuantifierType quantityType;
   unsigned quantityCount;
@@ -150,6 +155,14 @@ struct PatternTerm {
   PatternTerm(unsigned spatternId)
       : type(TypeBackReference), m_capture(false), m_invert(false) {
     backReferenceSubpatternId = spatternId;
+    quantityType = QuantifierFixedCount;
+    quantityCount = 1;
+  }
+
+  PatternTerm(bool bolAnchor, bool eolAnchor)
+      : type(TypeDotStarEnclosure), m_capture(false), m_invert(false) {
+    anchors.bolAnchor = bolAnchor;
+    anchors.eolAnchor = eolAnchor;
     quantityType = QuantifierFixedCount;
     quantityCount = 1;
   }
