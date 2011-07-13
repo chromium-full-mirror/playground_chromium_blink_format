@@ -155,6 +155,8 @@ class RenderTableCell : public RenderBlock {
 
   virtual bool isTableCell() const { return true; }
 
+  virtual RenderBlock* containingBlock() const;
+
   virtual void willBeDestroyed();
 
   virtual void computeLogicalWidth();

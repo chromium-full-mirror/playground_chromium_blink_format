@@ -197,6 +197,8 @@ class RenderView : public RenderBlock {
  private:
   bool shouldRepaint(const IntRect& r) const;
 
+  virtual RenderBlock* containingBlock() const;
+
   // These functions may only be accessed by LayoutStateMaintainer.
   bool pushLayoutState(RenderBox* renderer,
                        const IntSize& offset,
