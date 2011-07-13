@@ -59,7 +59,6 @@ class EditCommand : public RefCounted<EditCommand> {
     return m_endingRootEditableElement.get();
   }
 
-  virtual bool isInsertTextCommand() const;
   virtual bool isTypingCommand() const;
   virtual bool isCreateLinkCommand() const;
 

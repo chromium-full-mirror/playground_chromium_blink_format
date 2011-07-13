@@ -38,10 +38,14 @@
 
 namespace WebCore {
 
-InsertTextCommand::InsertTextCommand(Document* document)
-    : CompositeEditCommand(document) {}
-
-void InsertTextCommand::doApply() {}
+InsertTextCommand::InsertTextCommand(Document* document,
+                                     const String& text,
+                                     bool selectInsertedText,
+                                     RebalanceType rebalanceType)
+    : CompositeEditCommand(document),
+      m_text(text),
+      m_selectInsertedText(selectInsertedText),
+      m_rebalanceType(rebalanceType) {}
 
 Position InsertTextCommand::positionInsideTextNode(const Position& p) {
   Position pos = p;
@@ -92,10 +96,8 @@ bool InsertTextCommand::performTrivialReplace(const String& text,
   return true;
 }
 
-void InsertTextCommand::input(const String& text,
-                              bool selectInsertedText,
-                              RebalanceType whitespaceRebalance) {
-  ASSERT(text.find('\n') == notFound);
+void InsertTextCommand::doApply() {
+  ASSERT(m_text.find('\n') == notFound);
 
   if (!endingSelection().isNonOrphanedCaretOrRange())
     return;
@@ -103,7 +105,7 @@ void InsertTextCommand::input(const String& text,
   // Delete the current selection.
   // FIXME: This delete operation blows away the typing style.
   if (endingSelection().isRange()) {
-    if (performTrivialReplace(text, selectInsertedText))
+    if (performTrivialReplace(m_text, m_selectInsertedText))
       return;
     deleteSelection(false, true, true, false);
   }
@@ -151,13 +153,13 @@ void InsertTextCommand::input(const String& text,
 
   Position endPosition;
 
-  if (text == "\t") {
+  if (m_text == "\t") {
     endPosition = insertTab(startPosition);
     startPosition = endPosition.previous();
     if (placeholder.isNotNull())
       removePlaceholderAt(placeholder);
   } else {
-    // Make sure the document is set up to receive text
+    // Make sure the document is set up to receive m_text
     startPosition = positionInsideTextNode(startPosition);
     ASSERT(startPosition.anchorType() == Position::PositionIsOffsetInAnchor);
     ASSERT(startPosition.containerNode());
@@ -167,19 +169,19 @@ void InsertTextCommand::input(const String& text,
     RefPtr<Text> textNode = startPosition.containerText();
     const unsigned offset = startPosition.offsetInContainerNode();
 
-    insertTextIntoNode(textNode, offset, text);
-    endPosition = Position(textNode, offset + text.length());
+    insertTextIntoNode(textNode, offset, m_text);
+    endPosition = Position(textNode, offset + m_text.length());
 
-    if (whitespaceRebalance == RebalanceLeadingAndTrailingWhitespaces) {
+    if (m_rebalanceType == RebalanceLeadingAndTrailingWhitespaces) {
       // The insertion may require adjusting adjacent whitespace, if it is
       // present.
       rebalanceWhitespaceAt(endPosition);
       // Rebalancing on both sides isn't necessary if we've inserted only
       // spaces.
-      if (!shouldRebalanceLeadingWhitespaceFor(text))
+      if (!shouldRebalanceLeadingWhitespaceFor(m_text))
         rebalanceWhitespaceAt(startPosition);
     } else {
-      ASSERT(whitespaceRebalance == RebalanceAllWhitespaces);
+      ASSERT(m_rebalanceType == RebalanceAllWhitespaces);
       if (canRebalance(startPosition) && canRebalance(endPosition))
         rebalanceWhitespaceOnTextSubstring(
             textNode, startPosition.offsetInContainerNode(),
@@ -204,7 +206,7 @@ void InsertTextCommand::input(const String& text,
       applyStyle(typingStyle.get());
   }
 
-  if (!selectInsertedText)
+  if (!m_selectInsertedText)
     setEndingSelection(VisibleSelection(endingSelection().end(),
                                         endingSelection().affinity()));
 }
@@ -245,9 +247,5 @@ Position InsertTextCommand::insertTab(const Position& pos) {
 
   // return the position following the new tab
   return lastPositionInNode(spanNode.get());
-}
-
-bool InsertTextCommand::isInsertTextCommand() const {
-  return true;
 }
 }

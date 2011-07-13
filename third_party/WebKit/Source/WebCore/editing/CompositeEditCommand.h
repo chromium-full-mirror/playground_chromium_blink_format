@@ -54,6 +54,8 @@ class CompositeEditCommand : public EditCommand {
   //
   void appendNode(PassRefPtr<Node>, PassRefPtr<ContainerNode> parent);
   void applyCommandToComposite(PassRefPtr<EditCommand>);
+  void applyCommandToComposite(PassRefPtr<CompositeEditCommand>,
+                               const VisibleSelection&);
   void applyStyle(const EditingStyle*, EditAction = EditActionChangeAttributes);
   void applyStyle(const EditingStyle*,
                   const Position& start,
