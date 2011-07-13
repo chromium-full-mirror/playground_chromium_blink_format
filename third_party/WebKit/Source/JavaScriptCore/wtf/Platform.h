@@ -692,7 +692,7 @@
 #define WTF_USE_PTHREADS 0
 #endif
 
-#if PLATFORM(WIN) && !OS(WINCE) && !PLATFORM(CHROMIUM) && !defined(WIN_CAIRO)
+#if PLATFORM(WIN) && !OS(WINCE) && !PLATFORM(CHROMIUM) && !PLATFORM(WIN_CAIRO)
 #define WTF_USE_CFNETWORK 1
 #endif
 
@@ -706,7 +706,7 @@
 #endif
 
 #if PLATFORM(WIN) && !OS(WINCE) && !PLATFORM(CHROMIUM) && \
-    !defined(WIN_CAIRO) && !PLATFORM(QT)
+    !PLATFORM(WIN_CAIRO) && !PLATFORM(QT)
 #define ENABLE_FULLSCREEN_API 1
 #endif
 
@@ -1136,7 +1136,7 @@
 
 /* Accelerated compositing */
 #if PLATFORM(MAC) || PLATFORM(IOS) || PLATFORM(QT) || \
-    (PLATFORM(WIN) && !OS(WINCE) && !defined(WIN_CAIRO)) || PLATFORM(EFL)
+    (PLATFORM(WIN) && !OS(WINCE) && !PLATFORM(WIN_CAIRO)) || PLATFORM(EFL)
 #define WTF_USE_ACCELERATED_COMPOSITING 1
 #endif
 
