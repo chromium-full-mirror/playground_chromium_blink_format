@@ -2004,7 +2004,8 @@ void CodeBlock::unlinkCalls() {
 #if ENABLE(DFG_JIT)
       repatchBuffer.relink(
           CodeLocationCall(m_callLinkInfos[i].callReturnLocation),
-          operationLinkCall);
+          m_callLinkInfos[i].isCall ? operationLinkCall
+                                    : operationLinkConstruct);
 #else
       ASSERT_NOT_REACHED();
 #endif
