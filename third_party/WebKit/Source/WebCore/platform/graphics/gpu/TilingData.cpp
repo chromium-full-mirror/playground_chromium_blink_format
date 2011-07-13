@@ -244,7 +244,7 @@ void TilingData::intersectDrawQuad(const FloatRect& srcRect,
                       srcRectIntersectedNormH * dstRect.height());
 }
 
-IntPoint TilingData::textureOffset(int, int) const {
+IntPoint TilingData::textureOffset() const {
   return IntPoint(m_borderTexels, m_borderTexels);
 }
 
