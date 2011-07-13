@@ -30,6 +30,8 @@
 #ifndef CSSWrapShapes_h
 #define CSSWrapShapes_h
 
+#if ENABLE(CSS_EXCLUSIONS)
+
 #include "CSSPrimitiveValue.h"
 #include "PlatformString.h"
 #include "WindRule.h"
@@ -166,10 +168,10 @@ class CSSWrapShapePolygon : public CSSWrapShape {
   }
 
   PassRefPtr<CSSPrimitiveValue> getXAt(unsigned i) {
-    return m_values.at(i << 1);
+    return m_values.at(i * 2);
   }
   PassRefPtr<CSSPrimitiveValue> getYAt(unsigned i) {
-    return m_values.at((i << 1) & 1);
+    return m_values.at(i * 2 + 1);
   }
 
   void setWindRule(WindRule w) { m_windRule = w; }
@@ -186,5 +188,7 @@ class CSSWrapShapePolygon : public CSSWrapShape {
 };
 
 }  // namespace WebCore
+
+#endif  // ENABLE(CSS_EXCLUSIONS)
 
 #endif  // CSSWrapShapes_h

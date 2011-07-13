@@ -58,6 +58,7 @@
 #include "CSSUnicodeRangeValue.h"
 #include "CSSValueKeywords.h"
 #include "CSSValueList.h"
+#include "CSSWrapShapes.h"
 #include "Counter.h"
 #include "Document.h"
 #include "FloatConversion.h"
@@ -82,10 +83,6 @@
 
 #if ENABLE(DASHBOARD_SUPPORT)
 #include "DashboardRegion.h"
-#endif
-
-#if ENABLE(CSS_EXCLUSIONS)
-#include "CSSWrapShapes.h"
 #endif
 
 #define YYDEBUG 0
@@ -3933,16 +3930,13 @@ PassRefPtr<CSSWrapShape> CSSParser::parseWrapShapeRect(
   if (args->size() != 7 && args->size() != 9 && args->size() != 11)
     return 0;
 
-  bool valid = true;
-
   RefPtr<CSSWrapShapeRect> shape = CSSWrapShapeRect::create();
 
   unsigned argumentNumber = 0;
   CSSParserValue* argument = args->current();
   while (argument) {
-    valid = validUnit(argument, FLength, m_strict);
-    if (!valid)
-      break;
+    if (!validUnit(argument, FLength, m_strict))
+      return 0;
 
     RefPtr<CSSPrimitiveValue> length = primitiveValueCache()->createValue(
         argument->fValue, (CSSPrimitiveValue::UnitTypes)argument->unit);
@@ -3969,17 +3963,15 @@ PassRefPtr<CSSWrapShape> CSSParser::parseWrapShapeRect(
     }
     argument = args->next();
     if (argument) {
-      if (argument->unit == CSSParserValue::Operator && argument->iValue == ',')
-        argument = args->next();
-      else {
-        valid = false;
-        break;
-      }
+      if (argument->unit != CSSParserValue::Operator || argument->iValue != ',')
+        return 0;
+
+      argument = args->next();
     }
     argumentNumber++;
   }
 
-  if (!valid || argumentNumber < 4)
+  if (argumentNumber < 4)
     return 0;
   return shape;
 }
@@ -3992,16 +3984,13 @@ PassRefPtr<CSSWrapShape> CSSParser::parseWrapShapeCircle(
   if (args->size() != 5)
     return 0;
 
-  bool valid = true;
-
   RefPtr<CSSWrapShapeCircle> shape = CSSWrapShapeCircle::create();
 
   unsigned argumentNumber = 0;
   CSSParserValue* argument = args->current();
   while (argument) {
-    valid = validUnit(argument, FLength, m_strict);
-    if (!valid)
-      break;
+    if (!validUnit(argument, FLength, m_strict))
+      return 0;
 
     RefPtr<CSSPrimitiveValue> length = primitiveValueCache()->createValue(
         argument->fValue, (CSSPrimitiveValue::UnitTypes)argument->unit);
@@ -4020,17 +4009,14 @@ PassRefPtr<CSSWrapShape> CSSParser::parseWrapShapeCircle(
 
     argument = args->next();
     if (argument) {
-      if (argument->unit == CSSParserValue::Operator && argument->iValue == ',')
-        argument = args->next();
-      else {
-        valid = false;
-        break;
-      }
+      if (argument->unit != CSSParserValue::Operator || argument->iValue != ',')
+        return 0;
+      argument = args->next();
     }
     argumentNumber++;
   }
 
-  if (!valid || argumentNumber < 3)
+  if (argumentNumber < 3)
     return 0;
   return shape;
 }
@@ -4043,15 +4029,12 @@ PassRefPtr<CSSWrapShape> CSSParser::parseWrapShapeEllipse(
   if (args->size() != 7)
     return 0;
 
-  bool valid = false;
-
   RefPtr<CSSWrapShapeEllipse> shape = CSSWrapShapeEllipse::create();
   unsigned argumentNumber = 0;
   CSSParserValue* argument = args->current();
   while (argument) {
-    valid = validUnit(argument, FLength, m_strict);
-    if (!valid)
-      break;
+    if (!validUnit(argument, FLength, m_strict))
+      return 0;
 
     RefPtr<CSSPrimitiveValue> length = primitiveValueCache()->createValue(
         argument->fValue, (CSSPrimitiveValue::UnitTypes)argument->unit);
@@ -4073,18 +4056,14 @@ PassRefPtr<CSSWrapShape> CSSParser::parseWrapShapeEllipse(
 
     argument = args->next();
     if (argument) {
-      if (argument && argument->unit == CSSParserValue::Operator &&
-          argument->iValue == ',')
-        argument = args->next();
-      else {
-        valid = false;
-        break;
-      }
+      if (argument->unit != CSSParserValue::Operator || argument->iValue != ',')
+        return 0;
+      argument = args->next();
     }
     argumentNumber++;
   }
 
-  if (!valid || argumentNumber < 4)
+  if (argumentNumber < 4)
     return 0;
   return shape;
 }
