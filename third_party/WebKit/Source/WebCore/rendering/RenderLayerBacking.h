@@ -173,8 +173,10 @@ class RenderLayerBacking : public GraphicsLayerClient {
   }
 
  private:
-  void createGraphicsLayer();
-  void destroyGraphicsLayer();
+  void createPrimaryGraphicsLayer();
+  void destroyGraphicsLayers();
+
+  PassOwnPtr<GraphicsLayer> createGraphicsLayer(const String&);
 
   RenderBoxModelObject* renderer() const { return m_owningLayer->renderer(); }
   RenderLayerCompositor* compositor() const {
