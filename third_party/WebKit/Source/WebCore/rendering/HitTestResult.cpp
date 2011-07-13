@@ -507,7 +507,7 @@ bool HitTestResult::isContentEditable() const {
 bool HitTestResult::addNodeToRectBasedTestResult(
     Node* node,
     const LayoutPoint& pointInContainer,
-    const LayoutRect& rect) {
+    const IntRect& rect) {
   // If it is not a rect-based hit test, this method has to be no-op.
   // Return false, so the hit test stops.
   if (!isRectBasedTest())

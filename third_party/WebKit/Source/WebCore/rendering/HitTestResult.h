@@ -120,7 +120,7 @@ class HitTestResult {
   // enclosed by the boundaries of a node.
   bool addNodeToRectBasedTestResult(Node*,
                                     const LayoutPoint& pointInContainer,
-                                    const LayoutRect& = IntRect());
+                                    const IntRect& = IntRect());
   bool addNodeToRectBasedTestResult(Node*,
                                     const LayoutPoint& pointInContainer,
                                     const FloatRect&);

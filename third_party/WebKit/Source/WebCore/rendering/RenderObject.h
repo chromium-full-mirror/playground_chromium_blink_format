@@ -649,7 +649,7 @@ class RenderObject : public CachedResourceClient {
                            HitTestAction);
   virtual void updateHitTestResult(HitTestResult&, const LayoutPoint&);
 
-  virtual VisiblePosition positionForPoint(const IntPoint&);
+  virtual VisiblePosition positionForPoint(const LayoutPoint&);
   VisiblePosition createVisiblePosition(int offset, EAffinity);
   VisiblePosition createVisiblePosition(const Position&);
 

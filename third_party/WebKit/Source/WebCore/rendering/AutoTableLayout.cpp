@@ -68,9 +68,10 @@ void AutoTableLayout::recalcColumn(int effCol) {
         if (cell->colSpan() == 1) {
           // A cell originates in this column.  Ensure we have
           // a min/max width of at least 1px for this column now.
-          columnLayout.minLogicalWidth =
-              max(columnLayout.minLogicalWidth, cellHasContent ? 1 : 0);
-          columnLayout.maxLogicalWidth = max(columnLayout.maxLogicalWidth, 1);
+          columnLayout.minLogicalWidth = max<LayoutUnit>(
+              columnLayout.minLogicalWidth, cellHasContent ? 1 : 0);
+          columnLayout.maxLogicalWidth =
+              max<LayoutUnit>(columnLayout.maxLogicalWidth, 1);
           if (cell->preferredLogicalWidthsDirty())
             cell->computePreferredLogicalWidths();
           columnLayout.minLogicalWidth = max(cell->minPreferredLogicalWidth(),
@@ -130,9 +131,10 @@ void AutoTableLayout::recalcColumn(int effCol) {
         } else if (!effCol || section->primaryCellAt(i, effCol - 1) != cell) {
           // This spanning cell originates in this column.  Ensure we have
           // a min/max width of at least 1px for this column now.
-          columnLayout.minLogicalWidth =
-              max(columnLayout.minLogicalWidth, cellHasContent ? 1 : 0);
-          columnLayout.maxLogicalWidth = max(columnLayout.maxLogicalWidth, 1);
+          columnLayout.minLogicalWidth = max<LayoutUnit>(
+              columnLayout.minLogicalWidth, cellHasContent ? 1 : 0);
+          columnLayout.maxLogicalWidth =
+              max<LayoutUnit>(columnLayout.maxLogicalWidth, 1);
           insertSpanCell(cell);
         }
       }
@@ -337,13 +339,13 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
     float cellMaxLogicalWidth =
         cell->maxPreferredLogicalWidth() + spacingInRowDirection;
     float totalPercent = 0;
-    int spanMinLogicalWidth = 0;
+    LayoutUnit spanMinLogicalWidth = 0;
     float spanMaxLogicalWidth = 0;
     bool allColsArePercent = true;
     bool allColsAreFixed = true;
     bool haveAuto = false;
     bool spanHasEmptyCellsOnly = true;
-    int fixedWidth = 0;
+    LayoutUnit fixedWidth = 0;
     while (lastCol < nEffCols && span > 0) {
       Layout& columnLayout = m_layoutStruct[lastCol];
       switch (columnLayout.logicalWidth.type()) {
@@ -433,7 +435,7 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
     if (cellMinLogicalWidth > spanMinLogicalWidth) {
       if (allColsAreFixed) {
         for (unsigned pos = effCol; fixedWidth > 0 && pos < lastCol; ++pos) {
-          int cellLogicalWidth =
+          LayoutUnit cellLogicalWidth =
               max(m_layoutStruct[pos].effectiveMinLogicalWidth,
                   cellMinLogicalWidth *
                       m_layoutStruct[pos].logicalWidth.value() / fixedWidth);
@@ -443,7 +445,7 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
         }
       } else {
         float remainingMaxLogicalWidth = spanMaxLogicalWidth;
-        int remainingMinLogicalWidth = spanMinLogicalWidth;
+        LayoutUnit remainingMinLogicalWidth = spanMinLogicalWidth;
 
         // Give min to variable first, to fixed second, and to others third.
         for (unsigned pos = effCol;
@@ -451,8 +453,8 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
           if (m_layoutStruct[pos].logicalWidth.isFixed() && haveAuto &&
               fixedWidth <= cellMinLogicalWidth) {
             int colMinLogicalWidth =
-                max(m_layoutStruct[pos].effectiveMinLogicalWidth,
-                    m_layoutStruct[pos].logicalWidth.value());
+                max<LayoutUnit>(m_layoutStruct[pos].effectiveMinLogicalWidth,
+                                m_layoutStruct[pos].logicalWidth.value());
             fixedWidth -= m_layoutStruct[pos].logicalWidth.value();
             remainingMinLogicalWidth -=
                 m_layoutStruct[pos].effectiveMinLogicalWidth;
@@ -469,7 +471,7 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
              ++pos) {
           if (!(m_layoutStruct[pos].logicalWidth.isFixed() && haveAuto &&
                 fixedWidth <= cellMinLogicalWidth)) {
-            int colMinLogicalWidth = max(
+            int colMinLogicalWidth = max<LayoutUnit>(
                 m_layoutStruct[pos].effectiveMinLogicalWidth,
                 static_cast<int>(remainingMaxLogicalWidth
                                      ? cellMinLogicalWidth *
@@ -478,10 +480,10 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
                                                    .effectiveMaxLogicalWidth) /
                                            remainingMaxLogicalWidth
                                      : cellMinLogicalWidth));
-            colMinLogicalWidth =
-                min(m_layoutStruct[pos].effectiveMinLogicalWidth +
-                        (cellMinLogicalWidth - remainingMinLogicalWidth),
-                    colMinLogicalWidth);
+            colMinLogicalWidth = min<LayoutUnit>(
+                m_layoutStruct[pos].effectiveMinLogicalWidth +
+                    (cellMinLogicalWidth - remainingMinLogicalWidth),
+                colMinLogicalWidth);
             remainingMaxLogicalWidth -=
                 m_layoutStruct[pos].effectiveMaxLogicalWidth;
             remainingMinLogicalWidth -=
@@ -496,7 +498,7 @@ int AutoTableLayout::calcEffectiveLogicalWidth() {
       if (cellMaxLogicalWidth > spanMaxLogicalWidth) {
         for (unsigned pos = effCol; spanMaxLogicalWidth >= 0 && pos < lastCol;
              ++pos) {
-          int colMaxLogicalWidth = max(
+          int colMaxLogicalWidth = max<LayoutUnit>(
               m_layoutStruct[pos].effectiveMaxLogicalWidth,
               static_cast<int>(
                   spanMaxLogicalWidth
@@ -620,8 +622,8 @@ void AutoTableLayout::layout() {
       Length& logicalWidth = m_layoutStruct[i].effectiveLogicalWidth;
       if (logicalWidth.isPercent()) {
         LayoutUnit cellLogicalWidth =
-            max(m_layoutStruct[i].effectiveMinLogicalWidth,
-                logicalWidth.calcMinValue(tableLogicalWidth));
+            max<LayoutUnit>(m_layoutStruct[i].effectiveMinLogicalWidth,
+                            logicalWidth.calcMinValue(tableLogicalWidth));
         available += m_layoutStruct[i].computedLogicalWidth - cellLogicalWidth;
         m_layoutStruct[i].computedLogicalWidth = cellLogicalWidth;
       }
