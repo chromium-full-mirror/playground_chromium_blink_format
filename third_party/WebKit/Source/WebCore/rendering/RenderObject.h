@@ -1099,9 +1099,6 @@ class RenderObject : public CachedResourceClient {
   unsigned m_selectionState : 3;  // SelectionState
   bool m_hasColumns : 1;
 
-  // from RenderTableCell
-  bool m_cellWidthChanged : 1;
-
  private:
   // Store state between styleWillChange and styleDidChange
   static bool s_affectsParentBlock;
