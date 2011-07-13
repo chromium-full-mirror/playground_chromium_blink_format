@@ -385,8 +385,6 @@ static void drawGlyphsWin(GraphicsContext* graphicsContext,
                           int from,
                           int numGlyphs,
                           const FloatPoint& point) {
-  graphicsContext->platformContext()->prepareForSoftwareDraw();
-
   TransparencyAwareGlyphPainter painter(graphicsContext, font, glyphBuffer,
                                         from, numGlyphs, point);
 
