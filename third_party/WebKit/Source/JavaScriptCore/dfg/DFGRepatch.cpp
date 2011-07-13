@@ -199,7 +199,7 @@ void dfgRepatchGetByID(ExecState* exec,
 static void dfgRepatchGetMethodFast(JSGlobalData* globalData,
                                     CodeBlock* codeBlock,
                                     MethodCallLinkInfo& methodInfo,
-                                    JSFunction* callee,
+                                    JSObjectWithGlobalObject* callee,
                                     Structure* structure,
                                     JSObject* slotBaseObject) {
   ScriptExecutable* owner = codeBlock->ownerExecutable();
@@ -233,7 +233,7 @@ static bool tryCacheGetMethod(ExecState* exec,
       (slotBaseObject = asObject(slot.slotBase()))
           ->getPropertySpecificValue(exec, propertyName, specific) &&
       specific) {
-    JSFunction* callee = (JSFunction*)specific;
+    JSObjectWithGlobalObject* callee = (JSObjectWithGlobalObject*)specific;
 
     // Since we're accessing a prototype in a loop, it's a good bet that it
     // should not be treated as a dictionary.

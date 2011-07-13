@@ -322,7 +322,7 @@ class JIT : private JSInterfaceJIT {
   static void patchMethodCallProto(JSGlobalData&,
                                    CodeBlock* codeblock,
                                    MethodCallLinkInfo&,
-                                   JSFunction*,
+                                   JSObjectWithGlobalObject*,
                                    Structure*,
                                    JSObject*,
                                    ReturnAddressPtr);
