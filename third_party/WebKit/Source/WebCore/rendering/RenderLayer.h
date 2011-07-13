@@ -775,7 +775,7 @@ class RenderLayer : public ScrollableArea {
   }
 #endif
 
-  void updateContentsScale(float);
+  void pageScaleFactorChanged(float);
 
   friend class RenderLayerBacking;
   friend class RenderLayerCompositor;

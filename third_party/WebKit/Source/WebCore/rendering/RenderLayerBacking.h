@@ -160,7 +160,7 @@ class RenderLayerBacking : public GraphicsLayerClient {
   // For informative purposes only.
   CompositingLayerType compositingLayerType() const;
 
-  void updateContentsScale(float);
+  void pageScaleFactorChanged(float);
 
   GraphicsLayer* layerForHorizontalScrollbar() const {
     return m_layerForHorizontalScrollbar.get();
