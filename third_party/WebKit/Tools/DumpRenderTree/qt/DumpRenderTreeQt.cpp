@@ -1078,7 +1078,7 @@ void DumpRenderTree::dumpApplicationCacheQuota(QWebSecurityOrigin* origin,
     printf(
         "UI DELEGATE APPLICATION CACHE CALLBACK: "
         "exceededApplicationCacheOriginQuotaForSecurityOrigin:{%s, %s, %i} "
-        "totalSpaceNeeded:~%llu",
+        "totalSpaceNeeded:~%llu\n",
         origin->scheme().toUtf8().data(), origin->host().toUtf8().data(),
         origin->port(), truncatedSpaceNeeded);
   }
