@@ -43,8 +43,16 @@ class LayerTextureUpdater {
  public:
   virtual ~LayerTextureUpdater() {}
 
-  enum Orientation { BottomUpOrientation, TopDownOrientation };
-  enum SampledTexelFormat { SampledTexelFormatRGBA, SampledTexelFormatBGRA };
+  enum Orientation {
+    BottomUpOrientation,
+    TopDownOrientation,
+    InvalidOrientation,
+  };
+  enum SampledTexelFormat {
+    SampledTexelFormatRGBA,
+    SampledTexelFormatBGRA,
+    SampledTexelFormatInvalid,
+  };
   // Returns the orientation of the texture uploaded by this interface.
   virtual Orientation orientation() = 0;
   // Returns the format of the texel uploaded by this interface.

@@ -209,7 +209,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
   virtual void setIsMask(bool) {}
   virtual void unreserveContentsTexture() {}
   virtual void bindContentsTexture() {}
-  virtual void draw() {}
 
   // These exists just for debugging (via drawDebugBorder()).
   void setBorderColor(const Color&);
@@ -220,7 +219,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
   void setBorderWidth(float);
 
   // Everything from here down in the public section will move to CCLayerImpl.
-  CCLayerImpl* ccLayerImpl();
+  CCLayerImpl* ccLayerImpl() const;
 
   static void drawTexturedQuad(GraphicsContext3D*,
                                const TransformationMatrix& projectionMatrix,
