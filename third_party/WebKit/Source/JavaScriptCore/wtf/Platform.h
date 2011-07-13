@@ -569,7 +569,7 @@
 #if (PLATFORM(GTK) || PLATFORM(IOS) || PLATFORM(MAC) || PLATFORM(WIN) || \
      (PLATFORM(QT) && (OS(DARWIN) || USE(PTHREAD_BASED_QT)) &&           \
       !ENABLE(SINGLE_THREADED))) &&                                      \
-    !defined(ENABLE_JSC_MULTIPLE_THREADS)
+    !OS(QNX) && !defined(ENABLE_JSC_MULTIPLE_THREADS)
 #define ENABLE_JSC_MULTIPLE_THREADS 1
 #endif
 
@@ -1019,7 +1019,7 @@
 #if !defined(ENABLE_JIT) &&                                            \
     (CPU(X86) || CPU(X86_64) || CPU(ARM) || CPU(MIPS)) &&              \
     (OS(DARWIN) || !COMPILER(GCC) || GCC_VERSION_AT_LEAST(4, 1, 0)) && \
-    !OS(WINCE)
+    !OS(WINCE) && !OS(QNX)
 #define ENABLE_JIT 1
 #endif
 
