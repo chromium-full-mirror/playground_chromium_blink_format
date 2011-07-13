@@ -757,15 +757,20 @@ void InlineTextBox::paint(PaintInfo& paintInfo,
   }
 
   int length = m_len;
+  int maximumLength;
   const UChar* characters;
-  if (!combinedText)
+  if (!combinedText) {
     characters = textRenderer()->text()->characters() + m_start;
-  else
+    maximumLength = textRenderer()->textLength() - m_start;
+  } else {
     combinedText->charactersToRender(m_start, characters, length);
+    maximumLength = length;
+  }
 
   BufferForAppendingHyphen charactersWithHyphen;
-  TextRun textRun = constructTextRun(styleToUse, font, characters, length,
-                                     hasHyphen() ? &charactersWithHyphen : 0);
+  TextRun textRun =
+      constructTextRun(styleToUse, font, characters, length, maximumLength,
+                       hasHyphen() ? &charactersWithHyphen : 0);
   if (hasHyphen())
     length = textRun.length();
 
@@ -981,6 +986,7 @@ void InlineTextBox::paintSelection(GraphicsContext* context,
   BufferForAppendingHyphen charactersWithHyphen;
   bool respectHyphen = ePos == length && hasHyphen();
   TextRun textRun = constructTextRun(style, font, characters, length,
+                                     textRenderer()->textLength() - length,
                                      respectHyphen ? &charactersWithHyphen : 0);
   if (respectHyphen)
     ePos = textRun.length();
@@ -1561,7 +1567,8 @@ TextRun InlineTextBox::constructTextRun(
   ASSERT(textRenderer->characters());
 
   return constructTextRun(style, font, textRenderer->characters() + start(),
-                          len(), charactersWithHyphen);
+                          len(), textRenderer->textLength() - start(),
+                          charactersWithHyphen);
 }
 
 TextRun InlineTextBox::constructTextRun(
@@ -1569,15 +1576,20 @@ TextRun InlineTextBox::constructTextRun(
     const Font& font,
     const UChar* characters,
     int length,
+    int maximumLength,
     BufferForAppendingHyphen* charactersWithHyphen) const {
   ASSERT(style);
 
   RenderText* textRenderer = this->textRenderer();
   ASSERT(textRenderer);
 
-  if (charactersWithHyphen)
+  if (charactersWithHyphen) {
     adjustCharactersAndLengthForHyphen(*charactersWithHyphen, style, characters,
                                        length);
+    maximumLength = length;
+  }
+
+  ASSERT(maximumLength >= length);
 
   TextRun run(characters, length, textRenderer->allowTabs(), textPos(),
               expansion(), expansionBehavior(), direction(),
@@ -1587,7 +1599,8 @@ TextRun InlineTextBox::constructTextRun(
 
   // Propagate the maximum length of the characters buffer to the TextRun, even
   // when we're only processing a substring.
-  run.setCharactersLength(textRenderer->textLength());
+  run.setCharactersLength(maximumLength);
+  ASSERT(run.charactersLength() >= run.length());
   return run;
 }
 

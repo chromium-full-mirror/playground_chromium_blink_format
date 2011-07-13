@@ -120,6 +120,7 @@ class InlineTextBox : public InlineBox {
                            const Font&,
                            const UChar*,
                            int length,
+                           int maximumLength,
                            BufferForAppendingHyphen* = 0) const;
 
  public:
