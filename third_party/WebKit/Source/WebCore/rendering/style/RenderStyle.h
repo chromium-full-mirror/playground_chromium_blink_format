@@ -849,19 +849,25 @@ class RenderStyle : public RefCounted<RenderStyle> {
   const ShadowData* textShadow() const {
     return rareInheritedData->textShadow.get();
   }
-  void getTextShadowExtent(int& top, int& right, int& bottom, int& left) const {
+  void getTextShadowExtent(LayoutUnit& top,
+                           LayoutUnit& right,
+                           LayoutUnit& bottom,
+                           LayoutUnit& left) const {
     getShadowExtent(textShadow(), top, right, bottom, left);
   }
-  void getTextShadowHorizontalExtent(int& left, int& right) const {
+  void getTextShadowHorizontalExtent(LayoutUnit& left,
+                                     LayoutUnit& right) const {
     getShadowHorizontalExtent(textShadow(), left, right);
   }
-  void getTextShadowVerticalExtent(int& top, int& bottom) const {
+  void getTextShadowVerticalExtent(LayoutUnit& top, LayoutUnit& bottom) const {
     getShadowVerticalExtent(textShadow(), top, bottom);
   }
-  void getTextShadowInlineDirectionExtent(int& logicalLeft, int& logicalRight) {
+  void getTextShadowInlineDirectionExtent(LayoutUnit& logicalLeft,
+                                          LayoutUnit& logicalRight) {
     getShadowInlineDirectionExtent(textShadow(), logicalLeft, logicalRight);
   }
-  void getTextShadowBlockDirectionExtent(int& logicalTop, int& logicalBottom) {
+  void getTextShadowBlockDirectionExtent(LayoutUnit& logicalTop,
+                                         LayoutUnit& logicalBottom) {
     getShadowBlockDirectionExtent(textShadow(), logicalTop, logicalBottom);
   }
 
@@ -905,19 +911,24 @@ class RenderStyle : public RefCounted<RenderStyle> {
   const ShadowData* boxShadow() const {
     return rareNonInheritedData->m_boxShadow.get();
   }
-  void getBoxShadowExtent(int& top, int& right, int& bottom, int& left) const {
+  void getBoxShadowExtent(LayoutUnit& top,
+                          LayoutUnit& right,
+                          LayoutUnit& bottom,
+                          LayoutUnit& left) const {
     getShadowExtent(boxShadow(), top, right, bottom, left);
   }
-  void getBoxShadowHorizontalExtent(int& left, int& right) const {
+  void getBoxShadowHorizontalExtent(LayoutUnit& left, LayoutUnit& right) const {
     getShadowHorizontalExtent(boxShadow(), left, right);
   }
-  void getBoxShadowVerticalExtent(int& top, int& bottom) const {
+  void getBoxShadowVerticalExtent(LayoutUnit& top, LayoutUnit& bottom) const {
     getShadowVerticalExtent(boxShadow(), top, bottom);
   }
-  void getBoxShadowInlineDirectionExtent(int& logicalLeft, int& logicalRight) {
+  void getBoxShadowInlineDirectionExtent(LayoutUnit& logicalLeft,
+                                         LayoutUnit& logicalRight) {
     getShadowInlineDirectionExtent(boxShadow(), logicalLeft, logicalRight);
   }
-  void getBoxShadowBlockDirectionExtent(int& logicalTop, int& logicalBottom) {
+  void getBoxShadowBlockDirectionExtent(LayoutUnit& logicalTop,
+                                        LayoutUnit& logicalBottom) {
     getShadowBlockDirectionExtent(boxShadow(), logicalTop, logicalBottom);
   }
 
@@ -2153,24 +2164,26 @@ class RenderStyle : public RefCounted<RenderStyle> {
     noninherited_flags._unicodeBidi = parent->noninherited_flags._unicodeBidi;
   }
   void getShadowExtent(const ShadowData*,
-                       int& top,
-                       int& right,
-                       int& bottom,
-                       int& left) const;
+                       LayoutUnit& top,
+                       LayoutUnit& right,
+                       LayoutUnit& bottom,
+                       LayoutUnit& left) const;
   void getShadowHorizontalExtent(const ShadowData*,
-                                 int& left,
-                                 int& right) const;
-  void getShadowVerticalExtent(const ShadowData*, int& top, int& bottom) const;
+                                 LayoutUnit& left,
+                                 LayoutUnit& right) const;
+  void getShadowVerticalExtent(const ShadowData*,
+                               LayoutUnit& top,
+                               LayoutUnit& bottom) const;
   void getShadowInlineDirectionExtent(const ShadowData* shadow,
-                                      int& logicalLeft,
-                                      int& logicalRight) const {
+                                      LayoutUnit& logicalLeft,
+                                      LayoutUnit& logicalRight) const {
     return isHorizontalWritingMode()
                ? getShadowHorizontalExtent(shadow, logicalLeft, logicalRight)
                : getShadowVerticalExtent(shadow, logicalLeft, logicalRight);
   }
   void getShadowBlockDirectionExtent(const ShadowData* shadow,
-                                     int& logicalTop,
-                                     int& logicalBottom) const {
+                                     LayoutUnit& logicalTop,
+                                     LayoutUnit& logicalBottom) const {
     return isHorizontalWritingMode()
                ? getShadowVerticalExtent(shadow, logicalTop, logicalBottom)
                : getShadowHorizontalExtent(shadow, logicalTop, logicalBottom);

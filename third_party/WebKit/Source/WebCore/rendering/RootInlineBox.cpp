@@ -253,8 +253,8 @@ void RootInlineBox::childRemoved(InlineBox* box) {
   }
 }
 
-int RootInlineBox::alignBoxesInBlockDirection(
-    int heightOfBlock,
+LayoutUnit RootInlineBox::alignBoxesInBlockDirection(
+    LayoutUnit heightOfBlock,
     GlyphOverflowAndFallbackFontsMap& textBoxDataMap,
     VerticalPositionCache& verticalPositionCache) {
 #if ENABLE(SVG)
@@ -263,10 +263,10 @@ int RootInlineBox::alignBoxesInBlockDirection(
     return 0;
 #endif
 
-  int maxPositionTop = 0;
-  int maxPositionBottom = 0;
-  int maxAscent = 0;
-  int maxDescent = 0;
+  LayoutUnit maxPositionTop = 0;
+  LayoutUnit maxPositionBottom = 0;
+  LayoutUnit maxAscent = 0;
+  LayoutUnit maxDescent = 0;
   bool setMaxAscent = false;
   bool setMaxDescent = false;
 
@@ -286,11 +286,11 @@ int RootInlineBox::alignBoxesInBlockDirection(
     adjustMaxAscentAndDescent(maxAscent, maxDescent, maxPositionTop,
                               maxPositionBottom);
 
-  int maxHeight = maxAscent + maxDescent;
-  int lineTop = heightOfBlock;
-  int lineBottom = heightOfBlock;
-  int lineTopIncludingMargins = heightOfBlock;
-  int lineBottomIncludingMargins = heightOfBlock;
+  LayoutUnit maxHeight = maxAscent + maxDescent;
+  LayoutUnit lineTop = heightOfBlock;
+  LayoutUnit lineBottom = heightOfBlock;
+  LayoutUnit lineTopIncludingMargins = heightOfBlock;
+  LayoutUnit lineBottomIncludingMargins = heightOfBlock;
   bool setLineTop = false;
   bool hasAnnotationsBefore = false;
   bool hasAnnotationsAfter = false;
@@ -311,7 +311,7 @@ int RootInlineBox::alignBoxesInBlockDirection(
     heightOfBlock += annotationsAdjustment;
   }
 
-  maxHeight = max(0, maxHeight);
+  maxHeight = max<LayoutUnit>(0, maxHeight);
 
   return heightOfBlock + maxHeight;
 }
@@ -355,10 +355,10 @@ int RootInlineBox::beforeAnnotationsAdjustment() const {
 
 GapRects RootInlineBox::lineSelectionGap(
     RenderBlock* rootBlock,
-    const IntPoint& rootBlockPhysicalPosition,
-    const IntSize& offsetFromRootBlock,
-    int selTop,
-    int selHeight,
+    const LayoutPoint& rootBlockPhysicalPosition,
+    const LayoutSize& offsetFromRootBlock,
+    LayoutUnit selTop,
+    LayoutUnit selHeight,
     const PaintInfo* paintInfo) {
   RenderObject::SelectionState lineState = selectionState();
 
@@ -393,19 +393,19 @@ GapRects RootInlineBox::lineSelectionGap(
   if (firstBox && firstBox != lastBox) {
     // Now fill in any gaps on the line that occurred between two selected
     // elements.
-    int lastLogicalLeft = firstBox->logicalRight();
+    LayoutUnit lastLogicalLeft = firstBox->logicalRight();
     bool isPreviousBoxSelected =
         firstBox->selectionState() != RenderObject::SelectionNone;
     for (InlineBox* box = firstBox->nextLeafChild(); box;
          box = box->nextLeafChild()) {
       if (box->selectionState() != RenderObject::SelectionNone) {
-        IntRect logicalRect(lastLogicalLeft, selTop,
-                            box->logicalLeft() - lastLogicalLeft, selHeight);
+        LayoutRect logicalRect(lastLogicalLeft, selTop,
+                               box->logicalLeft() - lastLogicalLeft, selHeight);
         logicalRect.move(renderer()->isHorizontalWritingMode()
                              ? offsetFromRootBlock
-                             : IntSize(offsetFromRootBlock.height(),
-                                       offsetFromRootBlock.width()));
-        IntRect gapRect = rootBlock->logicalRectToPhysicalRect(
+                             : LayoutSize(offsetFromRootBlock.height(),
+                                          offsetFromRootBlock.width()));
+        LayoutRect gapRect = rootBlock->logicalRectToPhysicalRect(
             rootBlockPhysicalPosition, logicalRect);
         if (isPreviousBoxSelected && gapRect.width() > 0 &&
             gapRect.height() > 0) {
@@ -669,8 +669,8 @@ static void setAscentAndDescent(int& ascent,
 void RootInlineBox::ascentAndDescentForBox(
     InlineBox* box,
     GlyphOverflowAndFallbackFontsMap& textBoxDataMap,
-    int& ascent,
-    int& descent,
+    LayoutUnit& ascent,
+    LayoutUnit& descent,
     bool& affectsAscent,
     bool& affectsDescent) const {
   bool ascentDescentSet = false;
@@ -714,11 +714,12 @@ void RootInlineBox::ascentAndDescentForBox(
         box->renderer()->style(m_firstLine)->font().primaryFont());
     for (size_t i = 0; i < usedFonts->size(); ++i) {
       const FontMetrics& fontMetrics = usedFonts->at(i)->fontMetrics();
-      int usedFontAscent = fontMetrics.ascent(baselineType());
-      int usedFontDescent = fontMetrics.descent(baselineType());
-      int halfLeading = (fontMetrics.lineSpacing() - fontMetrics.height()) / 2;
-      int usedFontAscentAndLeading = usedFontAscent + halfLeading;
-      int usedFontDescentAndLeading =
+      LayoutUnit usedFontAscent = fontMetrics.ascent(baselineType());
+      LayoutUnit usedFontDescent = fontMetrics.descent(baselineType());
+      LayoutUnit halfLeading =
+          (fontMetrics.lineSpacing() - fontMetrics.height()) / 2;
+      LayoutUnit usedFontAscentAndLeading = usedFontAscent + halfLeading;
+      LayoutUnit usedFontDescentAndLeading =
           fontMetrics.lineSpacing() - usedFontAscentAndLeading;
       if (includeFont) {
         setAscentAndDescent(ascent, descent, usedFontAscent, usedFontDescent,
@@ -806,7 +807,7 @@ void RootInlineBox::ascentAndDescentForBox(
   }
 }
 
-int RootInlineBox::verticalPositionForBox(
+LayoutUnit RootInlineBox::verticalPositionForBox(
     InlineBox* box,
     VerticalPositionCache& verticalPositionCache) {
   if (box->renderer()->isText())
@@ -825,7 +826,8 @@ int RootInlineBox::verticalPositionForBox(
   // Check the cache.
   bool isRenderInline = renderer->isRenderInline();
   if (isRenderInline && !firstLine) {
-    int verticalPosition = verticalPositionCache.get(renderer, baselineType());
+    LayoutUnit verticalPosition =
+        verticalPositionCache.get(renderer, baselineType());
     if (verticalPosition != PositionUndefined)
       return verticalPosition;
   }

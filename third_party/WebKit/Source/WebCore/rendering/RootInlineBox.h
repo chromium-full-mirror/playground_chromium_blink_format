@@ -67,9 +67,9 @@ class RootInlineBox : public InlineFlowBox {
     return max(lineTop(), selectionTop());
   }
 
-  int alignBoxesInBlockDirection(int heightOfBlock,
-                                 GlyphOverflowAndFallbackFontsMap&,
-                                 VerticalPositionCache&);
+  LayoutUnit alignBoxesInBlockDirection(LayoutUnit heightOfBlock,
+                                        GlyphOverflowAndFallbackFontsMap&,
+                                        VerticalPositionCache&);
   void setLineTopBottomPositions(LayoutUnit top, LayoutUnit bottom) {
     m_lineTop = top;
     m_lineBottom = bottom;
@@ -159,10 +159,10 @@ class RootInlineBox : public InlineFlowBox {
   InlineBox* lastSelectedBox();
 
   GapRects lineSelectionGap(RenderBlock* rootBlock,
-                            const IntPoint& rootBlockPhysicalPosition,
-                            const IntSize& offsetFromRootBlock,
-                            int selTop,
-                            int selHeight,
+                            const LayoutPoint& rootBlockPhysicalPosition,
+                            const LayoutSize& offsetFromRootBlock,
+                            LayoutUnit selTop,
+                            LayoutUnit selHeight,
                             const PaintInfo*);
 
   RenderBlock* block() const;
@@ -200,11 +200,11 @@ class RootInlineBox : public InlineFlowBox {
 
   void ascentAndDescentForBox(InlineBox*,
                               GlyphOverflowAndFallbackFontsMap&,
-                              int& ascent,
-                              int& descent,
+                              LayoutUnit& ascent,
+                              LayoutUnit& descent,
                               bool& affectsAscent,
                               bool& affectsDescent) const;
-  int verticalPositionForBox(InlineBox*, VerticalPositionCache&);
+  LayoutUnit verticalPositionForBox(InlineBox*, VerticalPositionCache&);
   bool includeLeadingForBox(InlineBox*) const;
   bool includeFontForBox(InlineBox*) const;
   bool includeGlyphsForBox(InlineBox*) const;

@@ -3643,9 +3643,9 @@ LayoutRect RenderBlock::logicalRightSelectionGap(
     const LayoutPoint& rootBlockPhysicalPosition,
     const LayoutSize& offsetFromRootBlock,
     RenderObject* selObj,
-    int logicalRight,
-    int logicalTop,
-    int logicalHeight,
+    LayoutUnit logicalRight,
+    LayoutUnit logicalTop,
+    LayoutUnit logicalHeight,
     const PaintInfo* paintInfo) {
   LayoutUnit rootBlockLogicalTop =
       blockDirectionOffset(rootBlock, offsetFromRootBlock) + logicalTop;

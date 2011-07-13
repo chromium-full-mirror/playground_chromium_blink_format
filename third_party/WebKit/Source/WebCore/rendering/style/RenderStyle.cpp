@@ -1172,10 +1172,10 @@ void RenderStyle::setBlendedFontSize(int size) {
 }
 
 void RenderStyle::getShadowExtent(const ShadowData* shadow,
-                                  int& top,
-                                  int& right,
-                                  int& bottom,
-                                  int& left) const {
+                                  LayoutUnit& top,
+                                  LayoutUnit& right,
+                                  LayoutUnit& bottom,
+                                  LayoutUnit& left) const {
   top = 0;
   right = 0;
   bottom = 0;
@@ -1194,8 +1194,8 @@ void RenderStyle::getShadowExtent(const ShadowData* shadow,
 }
 
 void RenderStyle::getShadowHorizontalExtent(const ShadowData* shadow,
-                                            int& left,
-                                            int& right) const {
+                                            LayoutUnit& left,
+                                            LayoutUnit& right) const {
   left = 0;
   right = 0;
 
@@ -1210,8 +1210,8 @@ void RenderStyle::getShadowHorizontalExtent(const ShadowData* shadow,
 }
 
 void RenderStyle::getShadowVerticalExtent(const ShadowData* shadow,
-                                          int& top,
-                                          int& bottom) const {
+                                          LayoutUnit& top,
+                                          LayoutUnit& bottom) const {
   top = 0;
   bottom = 0;
 
