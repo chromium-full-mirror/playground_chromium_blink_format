@@ -2516,8 +2516,7 @@ int AccessibilityRenderObject::indexForVisiblePosition(
   if (isNativeTextControl()) {
     HTMLTextFormControlElement* textControl =
         toRenderTextControl(m_renderer)->textFormControlElement();
-    return RenderTextControl::indexForVisiblePosition(
-        textControl->innerTextElement(), pos);
+    return textControl->indexForVisiblePosition(pos);
   }
 
   if (!isTextControl())

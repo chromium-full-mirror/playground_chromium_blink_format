@@ -29,7 +29,9 @@
 
 namespace WebCore {
 
+class Position;
 class RenderTextControl;
+class VisiblePosition;
 
 class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
  public:
@@ -46,6 +48,7 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   String strippedPlaceholder() const;
   bool placeholderShouldBeVisible() const;
 
+  int indexForVisiblePosition(const VisiblePosition&) const;
   int selectionStart() const;
   int selectionEnd() const;
   void setSelectionStart(int);
@@ -123,6 +126,8 @@ inline HTMLTextFormControlElement* toTextFormControl(Node* node) {
              ? static_cast<HTMLTextFormControlElement*>(node)
              : 0;
 }
+
+HTMLTextFormControlElement* enclosingTextFormControl(const Position&);
 
 }  // namespace
 

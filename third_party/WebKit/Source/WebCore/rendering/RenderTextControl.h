@@ -28,9 +28,6 @@
 namespace WebCore {
 
 class HTMLTextFormControlElement;
-class VisibleSelection;
-class TextControlInnerElement;
-class TextControlInnerTextElement;
 
 class RenderTextControl : public RenderBlock {
  public:
@@ -48,7 +45,6 @@ class RenderTextControl : public RenderBlock {
   String textWithHardLineBreaks();
 
   VisiblePosition visiblePositionForIndex(int index) const;
-  static int indexForVisiblePosition(HTMLElement*, const VisiblePosition&);
 
   void updatePlaceholderVisibility(bool, bool);
 
