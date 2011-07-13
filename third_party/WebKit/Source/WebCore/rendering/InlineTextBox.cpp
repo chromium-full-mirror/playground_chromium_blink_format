@@ -986,7 +986,7 @@ void InlineTextBox::paintSelection(GraphicsContext* context,
   BufferForAppendingHyphen charactersWithHyphen;
   bool respectHyphen = ePos == length && hasHyphen();
   TextRun textRun = constructTextRun(style, font, characters, length,
-                                     textRenderer()->textLength() - length,
+                                     textRenderer()->textLength() - m_start,
                                      respectHyphen ? &charactersWithHyphen : 0);
   if (respectHyphen)
     ePos = textRun.length();
