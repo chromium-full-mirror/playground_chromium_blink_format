@@ -46,7 +46,7 @@ namespace WebCore {
 //
 class StaticDOMDataStore : public DOMDataStore {
  public:
-  StaticDOMDataStore(DOMData*);
+  StaticDOMDataStore();
 
  private:
   IntrusiveDOMWrapperMap m_staticDomNodeMap;

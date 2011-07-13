@@ -47,7 +47,8 @@
 
 namespace WebCore {
 
-V8BindingPerIsolateData::V8BindingPerIsolateData(v8::Isolate* isolate) {}
+V8BindingPerIsolateData::V8BindingPerIsolateData(v8::Isolate* isolate)
+    : m_DOMDataStore(0) {}
 
 V8BindingPerIsolateData::~V8BindingPerIsolateData() {}
 

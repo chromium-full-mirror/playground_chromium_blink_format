@@ -32,6 +32,7 @@
 #include "DOMDataStore.h"
 
 #include "DOMData.h"
+#include "V8Binding.h"
 
 namespace WebCore {
 
@@ -81,7 +82,7 @@ namespace WebCore {
 //    all objects in the delayed queue and the thread map and deref all of
 //    them.
 
-DOMDataStore::DOMDataStore(DOMData* domData)
+DOMDataStore::DOMDataStore()
     : m_domNodeMap(0),
       m_domObjectMap(0),
       m_activeDomObjectMap(0)
@@ -89,8 +90,7 @@ DOMDataStore::DOMDataStore(DOMData* domData)
       ,
       m_domSvgElementInstanceMap(0)
 #endif
-      ,
-      m_domData(domData) {
+{
   DOMDataStore::allStores().append(this);
 }
 
@@ -99,8 +99,7 @@ DOMDataStore::~DOMDataStore() {
 }
 
 DOMDataList& DOMDataStore::allStores() {
-  DEFINE_STATIC_LOCAL(DOMDataList, staticDOMDataList, ());
-  return staticDOMDataList;
+  return V8BindingPerIsolateData::current()->allStores();
 }
 
 void* DOMDataStore::getDOMWrapperMap(DOMWrapperMapType type) {
