@@ -278,6 +278,7 @@ WTF_EXPORT_PRIVATE void WTFLogVerbose(const char* file,
 #if ASSERT_DISABLED
 
 #define ASSERT(assertion) ((void)0)
+#define ASSERT_AT(assertion, file, line, function) ((void)0)
 #define ASSERT_NOT_REACHED() ((void)0)
 
 #if COMPILER(INTEL) && !OS(WINDOWS) || COMPILER(RVCT)
@@ -299,6 +300,14 @@ inline void assertUnused(T& x) {
                                 #assertion);                             \
       CRASH();                                                           \
     }                                                                    \
+  while (0)
+
+#define ASSERT_AT(assertion, file, line, function)                 \
+  do                                                               \
+    if (!(assertion)) {                                            \
+      WTFReportAssertionFailure(file, line, function, #assertion); \
+      CRASH();                                                     \
+    }                                                              \
   while (0)
 
 #define ASSERT_NOT_REACHED()                                               \
