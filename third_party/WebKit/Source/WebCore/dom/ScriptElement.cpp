@@ -212,15 +212,6 @@ bool ScriptElement::prepareScript(const TextPosition1& scriptStartPosition,
           AboutToExecuteScript))
     return false;
 
-  // FIXME: This is non-standard. Remove this after
-  // https://bugs.webkit.org/show_bug.cgi?id=62412.
-  Node* ancestor = m_element->parentNode();
-  while (ancestor) {
-    if (ancestor->isSVGShadowRoot())
-      return false;
-    ancestor = ancestor->parentNode();
-  }
-
   if (!isScriptForEventSupported())
     return false;
 
