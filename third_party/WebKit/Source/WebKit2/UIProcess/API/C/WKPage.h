@@ -650,6 +650,7 @@ WK_EXPORT bool WKPageIsContentEditable(WKPageRef page);
 WK_EXPORT void WKPageSetMaintainsInactiveSelection(
     WKPageRef page,
     bool maintainsInactiveSelection);
+WK_EXPORT void WKPageCenterSelectionInVisibleArea(WKPageRef page);
 
 WK_EXPORT void WKPageFindString(WKPageRef page,
                                 WKStringRef string,
