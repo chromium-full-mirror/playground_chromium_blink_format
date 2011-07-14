@@ -43,7 +43,7 @@
 #include "SpellChecker.h"
 
 #include "DOMUtilitiesPrivate.h"
-#include "WebAutoFillClient.h"
+#include "WebAutofillClient.h"
 #include "WebEditingAction.h"
 #include "WebElement.h"
 #include "WebFrameClient.h"
@@ -611,15 +611,15 @@ void EditorClientImpl::handleInputMethodKeydown(KeyboardEvent* keyEvent) {
 
 void EditorClientImpl::textFieldDidBeginEditing(Element* element) {
   HTMLInputElement* inputElement = toHTMLInputElement(element);
-  if (m_webView->autoFillClient() && inputElement)
-    m_webView->autoFillClient()->textFieldDidBeginEditing(
+  if (m_webView->autofillClient() && inputElement)
+    m_webView->autofillClient()->textFieldDidBeginEditing(
         WebInputElement(inputElement));
 }
 
 void EditorClientImpl::textFieldDidEndEditing(Element* element) {
   HTMLInputElement* inputElement = toHTMLInputElement(element);
-  if (m_webView->autoFillClient() && inputElement)
-    m_webView->autoFillClient()->textFieldDidEndEditing(
+  if (m_webView->autofillClient() && inputElement)
+    m_webView->autofillClient()->textFieldDidEndEditing(
         WebInputElement(inputElement));
 
   // Notification that focus was lost.  Be careful with this, it's also sent
@@ -630,7 +630,7 @@ void EditorClientImpl::textFieldDidEndEditing(Element* element) {
   m_autofillTimer.stop();
 
   // Hide any showing popup.
-  m_webView->hideAutoFillPopup();
+  m_webView->hideAutofillPopup();
 
   if (!m_webView->client())
     return;  // The page is getting closed, don't fill the password.
@@ -655,8 +655,8 @@ void EditorClientImpl::textFieldDidEndEditing(Element* element) {
 void EditorClientImpl::textDidChangeInTextField(Element* element) {
   ASSERT(element->hasLocalName(HTMLNames::inputTag));
   HTMLInputElement* inputElement = static_cast<HTMLInputElement*>(element);
-  if (m_webView->autoFillClient())
-    m_webView->autoFillClient()->textFieldDidChange(
+  if (m_webView->autofillClient())
+    m_webView->autofillClient()->textFieldDidChange(
         WebInputElement(inputElement));
 
   // Note that we only show the autofill popup in this case if the caret is at
@@ -726,7 +726,7 @@ void EditorClientImpl::doAutofill(Timer<EditorClientImpl>* timer) {
         inputElement->selectionEnd() == static_cast<int>(value.length());
 
   if ((!args->autofillOnEmptyValue && value.isEmpty()) || !isCaretAtEnd) {
-    m_webView->hideAutoFillPopup();
+    m_webView->hideAutofillPopup();
     return;
   }
 
@@ -757,8 +757,8 @@ void EditorClientImpl::cancelPendingAutofill() {
 bool EditorClientImpl::doTextFieldCommandFromEvent(Element* element,
                                                    KeyboardEvent* event) {
   HTMLInputElement* inputElement = toHTMLInputElement(element);
-  if (m_webView->autoFillClient() && inputElement) {
-    m_webView->autoFillClient()->textFieldDidReceiveKeyDown(
+  if (m_webView->autofillClient() && inputElement) {
+    m_webView->autofillClient()->textFieldDidReceiveKeyDown(
         WebInputElement(inputElement), WebKeyboardEventBuilder(*event));
   }
 

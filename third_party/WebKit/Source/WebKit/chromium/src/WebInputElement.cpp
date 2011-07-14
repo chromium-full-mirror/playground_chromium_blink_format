@@ -104,8 +104,8 @@ bool WebInputElement::isAutofilled() const {
   return constUnwrap<HTMLInputElement>()->isAutofilled();
 }
 
-void WebInputElement::setAutofilled(bool autoFilled) {
-  unwrap<HTMLInputElement>()->setAutofilled(autoFilled);
+void WebInputElement::setAutofilled(bool autofilled) {
+  unwrap<HTMLInputElement>()->setAutofilled(autofilled);
 }
 
 void WebInputElement::setSelectionRange(int start, int end) {
