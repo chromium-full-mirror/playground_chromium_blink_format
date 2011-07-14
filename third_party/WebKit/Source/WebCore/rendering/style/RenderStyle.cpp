@@ -341,7 +341,9 @@ StyleDifference RenderStyle::diff(
     if (rareNonInheritedData->m_flowThread !=
             other->rareNonInheritedData->m_flowThread ||
         rareNonInheritedData->m_regionThread !=
-            other->rareNonInheritedData->m_regionThread)
+            other->rareNonInheritedData->m_regionThread ||
+        rareNonInheritedData->m_regionIndex !=
+            other->rareNonInheritedData->m_regionIndex)
       return StyleDifferenceLayout;
 #endif
     if (rareNonInheritedData->m_deprecatedFlexibleBox.get() !=
