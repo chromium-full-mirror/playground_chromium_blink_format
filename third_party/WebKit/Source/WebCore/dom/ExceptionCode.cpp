@@ -117,11 +117,13 @@ static const char* const rangeExceptionDescriptions[] = {
     "The container of an boundary-point of a Range was being set to either a "
     "node of an invalid type or a node with an ancestor of an invalid type."};
 
-static const char* const eventExceptionNames[] = {"UNSPECIFIED_EVENT_TYPE_ERR"};
+static const char* const eventExceptionNames[] = {"UNSPECIFIED_EVENT_TYPE_ERR",
+                                                  "DISPATCH_REQUEST_ERR"};
 
 static const char* const eventExceptionDescriptions[] = {
     "The Event's type was not specified by initializing the event before the "
-    "method was called."};
+    "method was called.",
+    "The Event object is already being dispatched."};
 
 static const char* const xmlHttpRequestExceptionNames[] = {"NETWORK_ERR",
                                                            "ABORT_ERR"};

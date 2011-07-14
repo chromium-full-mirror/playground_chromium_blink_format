@@ -43,7 +43,10 @@ class EventException : public ExceptionBase {
   static const int EventExceptionOffset = 100;
   static const int EventExceptionMax = 199;
 
-  enum EventExceptionCode { UNSPECIFIED_EVENT_TYPE_ERR = EventExceptionOffset };
+  enum EventExceptionCode {
+    UNSPECIFIED_EVENT_TYPE_ERR = EventExceptionOffset,
+    DISPATCH_REQUEST_ERR
+  };
 
  private:
   EventException(const ExceptionCodeDescription& description)

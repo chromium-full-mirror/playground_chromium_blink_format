@@ -181,6 +181,8 @@ class Event : public RefCounted<Event> {
 
   virtual Clipboard* clipboard() const { return 0; }
 
+  bool isBeingDispatched() const { return eventPhase(); }
+
  protected:
   Event();
   Event(const AtomicString& type, bool canBubble, bool cancelable);
