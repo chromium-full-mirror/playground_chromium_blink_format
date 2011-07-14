@@ -52,7 +52,6 @@ class NodeRenderingContext {
   RenderObject* parentRenderer() const;
   RenderObject* nextRenderer() const;
   RenderObject* previousRenderer() const;
-  ShadowContentElement* includer() const;
 
   RenderStyle* style() const;
   void setStyle(PassRefPtr<RenderStyle>);
@@ -81,7 +80,7 @@ class NodeRenderingContext {
   Node* m_node;
   ContainerNode* m_parentNodeForRenderingAndStyle;
   ShadowRoot* m_visualParentShadowRoot;
-  ShadowContentElement* m_includer;
+  ShadowContentElement* m_contentElement;
   RefPtr<RenderStyle> m_style;
 };
 
@@ -97,10 +96,6 @@ inline ContainerNode* NodeRenderingContext::parentNodeForRenderingAndStyle()
 
 inline RenderStyle* NodeRenderingContext::style() const {
   return m_style.get();
-}
-
-inline ShadowContentElement* NodeRenderingContext::includer() const {
-  return m_includer;
 }
 
 class NodeRendererFactory {
