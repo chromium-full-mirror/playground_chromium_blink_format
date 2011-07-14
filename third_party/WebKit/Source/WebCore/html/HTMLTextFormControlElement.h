@@ -41,6 +41,8 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
 
   virtual ~HTMLTextFormControlElement();
 
+  void forwardEvent(Event*);
+
   virtual void insertedIntoDocument();
 
   // The derived class should return true if placeholder processing is needed.
@@ -75,7 +77,6 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
 
  protected:
   HTMLTextFormControlElement(const QualifiedName&, Document*, HTMLFormElement*);
-
   void updatePlaceholderVisibility(bool);
   virtual void updatePlaceholderText() = 0;
 
