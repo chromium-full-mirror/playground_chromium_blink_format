@@ -30,6 +30,7 @@
 
 #include "Document.h"
 #include "NodeRareData.h"
+#include "ShadowContentElement.h"
 #include "ShadowContentSelector.h"
 
 namespace WebCore {
@@ -45,7 +46,9 @@ ShadowRoot::ShadowRoot(Document* document)
   ensureRareData()->setTreeScope(this);
 }
 
-ShadowRoot::~ShadowRoot() {}
+ShadowRoot::~ShadowRoot() {
+  ASSERT(!m_inclusions || m_inclusions->isEmpty());
+}
 
 String ShadowRoot::nodeName() const {
   return "#shadow-root";
@@ -86,11 +89,13 @@ void ShadowRoot::recalcStyle(StyleChange change) {
   clearChildNeedsStyleRecalc();
 }
 
-ShadowContentElement* ShadowRoot::activeContentElement() {
-  ShadowContentSelector* selector = ShadowContentSelector::currentInstance();
-  if (!selector || selector->shadowRoot() != this)
+ShadowContentElement* ShadowRoot::includerFor(Node* node) const {
+  if (!m_inclusions)
     return 0;
-  return selector->activeElement();
+  ShadowInclusion* found = m_inclusions->find(node);
+  if (!found)
+    return 0;
+  return found->includer();
 }
 
 void ShadowRoot::hostChildrenChanged() {
@@ -121,5 +126,15 @@ void ShadowRoot::setApplyAuthorSheets(bool value) {
 void ShadowRoot::attach() {
   ShadowContentSelector selector(this);
   TreeScope::attach();
+}
+
+ShadowInclusionSet* ShadowRoot::inclusions() const {
+  return m_inclusions.get();
+}
+
+ShadowInclusionSet* ShadowRoot::ensureInclusions() {
+  if (!m_inclusions)
+    m_inclusions = adoptPtr(new ShadowInclusionSet());
+  return m_inclusions.get();
 }
 }
