@@ -339,6 +339,8 @@ class HTMLInputElement : public HTMLTextFormControlElement {
 
   void updateType();
 
+  virtual void subtreeHasChanged();
+
   bool getAllowedValueStepWithDecimalPlaces(AnyStepHandling,
                                             double*,
                                             unsigned*) const;

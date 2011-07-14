@@ -90,6 +90,8 @@ class HTMLTextAreaElement : public HTMLTextFormControlElement {
 
   virtual void defaultEventHandler(Event*);
 
+  virtual void subtreeHasChanged();
+
   virtual bool isEnumeratable() const { return true; }
 
   virtual const AtomicString& formControlType() const;

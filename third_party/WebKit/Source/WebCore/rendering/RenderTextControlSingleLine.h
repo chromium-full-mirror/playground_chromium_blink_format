@@ -26,7 +26,6 @@
 
 #include "PopupMenuClient.h"
 #include "RenderTextControl.h"
-#include "Timer.h"
 
 namespace WebCore {
 
@@ -43,6 +42,7 @@ class RenderTextControlSingleLine : public RenderTextControl,
       const RenderStyle* startStyle) const;
   PassRefPtr<RenderStyle> createInnerBlockStyle(
       const RenderStyle* startStyle) const;
+  void updateCancelButtonVisibility() const;
 
   void addSearchResult();
   void stopSearchEventTimer();
@@ -58,7 +58,6 @@ class RenderTextControlSingleLine : public RenderTextControl,
   virtual IntRect controlClipRect(const IntPoint&) const;
   virtual bool isTextField() const { return true; }
 
-  virtual void subtreeHasChanged();
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual void layout();
 
@@ -96,12 +95,8 @@ class RenderTextControlSingleLine : public RenderTextControl,
 
   virtual RenderStyle* textBaseStyle() const;
 
-  void updateCancelButtonVisibility() const;
   EVisibility visibilityForCancelButton() const;
   const AtomicString& autosaveName() const;
-
-  void startSearchEventTimer();
-  void searchEventTimerFired(Timer<RenderTextControlSingleLine>*);
 
   // PopupMenuClient methods
   virtual void valueChanged(unsigned listIndex, bool fireEvents = true);
@@ -148,7 +143,6 @@ class RenderTextControlSingleLine : public RenderTextControl,
   bool m_searchPopupIsVisible;
   bool m_shouldDrawCapsLockIndicator;
   LayoutUnit m_desiredInnerTextHeight;
-  Timer<RenderTextControlSingleLine> m_searchEventTimer;
   RefPtr<SearchPopupMenu> m_searchPopup;
   Vector<String> m_recentSearches;
 };

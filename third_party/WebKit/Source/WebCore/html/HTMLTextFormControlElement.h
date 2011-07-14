@@ -91,6 +91,7 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   bool hasCachedSelectionEnd() const { return m_cachedSelectionEnd >= 0; }
 
   virtual void defaultEventHandler(Event*);
+  virtual void subtreeHasChanged();
 
  private:
   int computeSelectionStart() const;

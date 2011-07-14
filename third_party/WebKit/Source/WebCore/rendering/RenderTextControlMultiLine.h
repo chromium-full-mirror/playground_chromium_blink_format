@@ -35,8 +35,6 @@ class RenderTextControlMultiLine : public RenderTextControl {
  private:
   virtual bool isTextArea() const { return true; }
 
-  virtual void subtreeHasChanged();
-
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            const LayoutPoint& pointInContainer,
