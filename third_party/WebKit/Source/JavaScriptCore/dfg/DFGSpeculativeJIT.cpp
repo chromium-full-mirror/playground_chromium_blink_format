@@ -955,7 +955,7 @@ void SpeculativeJIT::compile(Node& node) {
           MacroAssembler::Address(baseReg, JSArray::vectorLengthOffset()));
 
       // Code to handle put beyond array bounds.
-      silentSpillAllRegisters(scratchReg, baseReg, propertyReg, valueReg);
+      silentSpillAllRegisters(scratchReg);
       setupStubArguments(baseReg, propertyReg, valueReg);
       m_jit.move(GPRInfo::callFrameRegister, GPRInfo::argumentGPR0);
       JITCompiler::Call functionCall =

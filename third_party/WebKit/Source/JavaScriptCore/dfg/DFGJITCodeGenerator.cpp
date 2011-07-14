@@ -371,7 +371,7 @@ JITCompiler::Call JITCodeGenerator::cachedGetById(
 
   JITCompiler::Label slowCase = m_jit.label();
 
-  silentSpillAllRegisters(resultGPR, baseGPR);
+  silentSpillAllRegisters(resultGPR);
   m_jit.move(baseGPR, GPRInfo::argumentGPR1);
   m_jit.move(JITCompiler::ImmPtr(identifier(identifierNumber)),
              GPRInfo::argumentGPR2);
@@ -458,7 +458,7 @@ void JITCodeGenerator::cachedPutById(GPRReg baseGPR,
 
   JITCompiler::Label slowCase = m_jit.label();
 
-  silentSpillAllRegisters(InvalidGPRReg, baseGPR, valueGPR);
+  silentSpillAllRegisters(InvalidGPRReg);
   setupTwoStubArgs<GPRInfo::argumentGPR1, GPRInfo::argumentGPR2>(valueGPR,
                                                                  baseGPR);
   m_jit.move(JITCompiler::ImmPtr(identifier(identifierNumber)),
