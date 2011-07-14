@@ -51,6 +51,7 @@
 #include "InstrumentingAgents.h"
 #include "KURL.h"
 #include "NetworkResourcesData.h"
+#include "Page.h"
 #include "ProgressTracker.h"
 #include "ResourceError.h"
 #include "ResourceRequest.h"
@@ -347,11 +348,17 @@ void InspectorResourceAgent::didFailLoading(unsigned long identifier,
 
 void InspectorResourceAgent::didLoadResourceFromMemoryCache(
     DocumentLoader* loader,
-    const CachedResource* resource) {
+    CachedResource* resource) {
+  String loaderId = m_pageAgent->loaderId(loader);
+  String frameId = m_pageAgent->frameId(loader->frame());
+  unsigned long identifier =
+      loader->frame()->page()->progress()->createUniqueIdentifier();
+  m_resourcesData->resourceCreated(identifier, loaderId);
+  m_resourcesData->addCachedResource(identifier, resource);
+
   m_frontend->resourceLoadedFromMemoryCache(
-      m_pageAgent->frameId(loader->frame()), m_pageAgent->loaderId(loader),
-      loader->url().string(), currentTime(),
-      buildObjectForCachedResource(*resource));
+      static_cast<int>(identifier), frameId, loaderId, loader->url().string(),
+      currentTime(), buildObjectForCachedResource(*resource));
 }
 
 void InspectorResourceAgent::setInitialScriptContent(

@@ -112,7 +112,7 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   void didFailLoading(unsigned long identifier,
                       DocumentLoader*,
                       const ResourceError&);
-  void didLoadResourceFromMemoryCache(DocumentLoader*, const CachedResource*);
+  void didLoadResourceFromMemoryCache(DocumentLoader*, CachedResource*);
   void mainFrameNavigated(DocumentLoader*);
   void setInitialScriptContent(unsigned long identifier,
                                const String& sourceString);

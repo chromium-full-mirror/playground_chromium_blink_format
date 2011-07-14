@@ -149,7 +149,7 @@ class InspectorInstrumentation {
   static void markResourceAsCached(Page*, unsigned long identifier);
   static void didLoadResourceFromMemoryCache(Page*,
                                              DocumentLoader*,
-                                             const CachedResource*);
+                                             CachedResource*);
   static InspectorInstrumentationCookie willReceiveResourceData(
       Frame*,
       unsigned long identifier);
@@ -402,7 +402,7 @@ class InspectorInstrumentation {
                                        unsigned long identifier);
   static void didLoadResourceFromMemoryCacheImpl(InstrumentingAgents*,
                                                  DocumentLoader*,
-                                                 const CachedResource*);
+                                                 CachedResource*);
   static InspectorInstrumentationCookie willReceiveResourceDataImpl(
       InstrumentingAgents*,
       unsigned long identifier);
@@ -1022,7 +1022,7 @@ inline void InspectorInstrumentation::markResourceAsCached(
 inline void InspectorInstrumentation::didLoadResourceFromMemoryCache(
     Page* page,
     DocumentLoader* loader,
-    const CachedResource* resource) {
+    CachedResource* resource) {
 #if ENABLE(INSPECTOR)
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForPage(page))

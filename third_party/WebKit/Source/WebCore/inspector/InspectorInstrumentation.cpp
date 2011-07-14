@@ -512,7 +512,7 @@ void InspectorInstrumentation::markResourceAsCachedImpl(
 void InspectorInstrumentation::didLoadResourceFromMemoryCacheImpl(
     InstrumentingAgents* instrumentingAgents,
     DocumentLoader* loader,
-    const CachedResource* cachedResource) {
+    CachedResource* cachedResource) {
   InspectorAgent* inspectorAgent = instrumentingAgents->inspectorAgent();
   if (!inspectorAgent || !inspectorAgent->enabled())
     return;

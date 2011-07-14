@@ -3195,8 +3195,7 @@ void FrameLoader::requestFromDelegate(ResourceRequest& request,
   request = newRequest;
 }
 
-void FrameLoader::loadedResourceFromMemoryCache(
-    const CachedResource* resource) {
+void FrameLoader::loadedResourceFromMemoryCache(CachedResource* resource) {
   Page* page = m_frame->page();
   if (!page)
     return;
