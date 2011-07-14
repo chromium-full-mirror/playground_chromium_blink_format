@@ -135,7 +135,6 @@ class CSSSelector {
     PseudoFullPageMedia,
     PseudoDefault,
     PseudoDisabled,
-    PseudoInputPlaceholder,
     PseudoOptional,
     PseudoRequired,
     PseudoReadOnly,

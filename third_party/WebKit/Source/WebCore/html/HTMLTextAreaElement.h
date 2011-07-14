@@ -79,6 +79,8 @@ class HTMLTextAreaElement : public HTMLTextFormControlElement {
   void setValueCommon(const String&);
 
   virtual bool supportsPlaceholder() const { return true; }
+  virtual HTMLElement* placeholderElement() const;
+  virtual void updatePlaceholderText();
   virtual bool isEmptyValue() const { return value().isEmpty(); }
 
   virtual bool isOptionalFormControl() const {
@@ -116,6 +118,7 @@ class HTMLTextAreaElement : public HTMLTextFormControlElement {
   int m_rows;
   int m_cols;
   WrapMethod m_wrap;
+  RefPtr<HTMLElement> m_placeholder;
   mutable String m_value;
   mutable bool m_isDirty;
   bool m_wasModifiedByUser;
