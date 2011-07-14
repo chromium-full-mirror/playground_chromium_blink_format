@@ -35,7 +35,9 @@
 #include "InspectorController.h"
 #include "InspectorFrontendClient.h"
 #include "InspectorFrontendHost.h"
+#if !PLATFORM(QT)
 #include "PlatformBridge.h"
+#endif
 #include "PlatformString.h"
 
 #include "V8Binding.h"
@@ -118,6 +120,7 @@ v8::Handle<v8::Value> V8InspectorFrontendHost::showContextMenuCallback(
   return v8::Undefined();
 }
 
+#if !PLATFORM(QT)
 static v8::Handle<v8::Value> histogramEnumeration(const char* name,
                                                   const v8::Arguments& args,
                                                   int boundaryValue) {
@@ -130,20 +133,33 @@ static v8::Handle<v8::Value> histogramEnumeration(const char* name,
 
   return v8::Undefined();
 }
+#endif
 
 v8::Handle<v8::Value> V8InspectorFrontendHost::recordActionTakenCallback(
     const v8::Arguments& args) {
+#if !PLATFORM(QT)
   return histogramEnumeration("DevTools.ActionTaken", args, 100);
+#else
+  return v8::Undefined();
+#endif
 }
 
 v8::Handle<v8::Value> V8InspectorFrontendHost::recordPanelShownCallback(
     const v8::Arguments& args) {
+#if !PLATFORM(QT)
   return histogramEnumeration("DevTools.PanelShown", args, 20);
+#else
+  return v8::Undefined();
+#endif
 }
 
 v8::Handle<v8::Value> V8InspectorFrontendHost::recordSettingChangedCallback(
     const v8::Arguments& args) {
+#if !PLATFORM(QT)
   return histogramEnumeration("DevTools.SettingChanged", args, 100);
+#else
+  return v8::Undefined();
+#endif
 }
 
 }  // namespace WebCore
