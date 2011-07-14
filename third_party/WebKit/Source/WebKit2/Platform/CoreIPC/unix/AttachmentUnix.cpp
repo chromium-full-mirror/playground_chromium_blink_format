@@ -33,10 +33,12 @@
 namespace CoreIPC {
 
 Attachment::Attachment(int fileDescriptor, size_t size)
-    : m_type(MappedMemory), m_fileDescriptor(fileDescriptor), m_size(size) {
-  ASSERT(m_fileDescriptor);
-  ASSERT(m_size);
-}
+    : m_type(MappedMemoryType),
+      m_fileDescriptor(fileDescriptor),
+      m_size(size) {}
+
+Attachment::Attachment(int fileDescriptor)
+    : m_type(SocketType), m_fileDescriptor(fileDescriptor), m_size(0) {}
 
 void Attachment::dispose() {
   if (m_fileDescriptor != -1)

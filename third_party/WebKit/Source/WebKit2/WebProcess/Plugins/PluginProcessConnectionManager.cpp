@@ -53,25 +53,25 @@ PluginProcessConnectionManager::getPluginProcessConnection(
       return m_pluginProcessConnections[i].get();
   }
 
-  CoreIPC::Connection::Identifier connectionIdentifier;
-#if PLATFORM(MAC)
-  CoreIPC::MachPort connectionMachPort;
-
+  CoreIPC::Attachment encodedConnectionIdentifier;
   if (!WebProcess::shared().connection()->sendSync(
           Messages::WebProcessProxy::GetPluginProcessConnection(pluginPath),
           Messages::WebProcessProxy::GetPluginProcessConnection::Reply(
-              connectionMachPort),
+              encodedConnectionIdentifier),
           0))
     return 0;
 
-  connectionIdentifier = connectionMachPort.port();
-#else
-  // FIXME: Implement.
-  connectionIdentifier = 0;
-  ASSERT_NOT_REACHED();
-#endif
+#if PLATFORM(MAC)
+  CoreIPC::Connection::Identifier connectionIdentifier =
+      encodedConnectionIdentifier.port();
   if (!connectionIdentifier)
     return 0;
+#elif USE(UNIX_DOMAIN_SOCKETS)
+  CoreIPC::Connection::Identifier connectionIdentifier =
+      encodedConnectionIdentifier.fileDescriptor();
+  if (connectionIdentifier == -1)
+    return 0;
+#endif
 
   RefPtr<PluginProcessConnection> pluginProcessConnection =
       PluginProcessConnection::create(this, pluginPath, connectionIdentifier);

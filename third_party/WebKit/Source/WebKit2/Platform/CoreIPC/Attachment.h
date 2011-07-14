@@ -41,7 +41,8 @@ class Attachment {
     MachPortType,
     MachOOLMemoryType,
 #elif USE(UNIX_DOMAIN_SOCKETS)
-    MappedMemory
+    SocketType,
+    MappedMemoryType
 #endif
   };
 
@@ -53,6 +54,7 @@ class Attachment {
              bool deallocate);
 #elif USE(UNIX_DOMAIN_SOCKETS)
   Attachment(int fileDescriptor, size_t);
+  Attachment(int fileDescriptor);
 #endif
 
   Type type() const { return m_type; }
