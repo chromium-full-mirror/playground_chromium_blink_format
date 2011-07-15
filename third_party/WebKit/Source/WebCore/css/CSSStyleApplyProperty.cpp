@@ -447,7 +447,7 @@ class ApplyPropertyComputeLength : public ApplyPropertyDefaultBase<T> {
       length = 0;
     }
 
-    setValue(selector->style(), length);
+    this->setValue(selector->style(), length);
   }
 };
 
