@@ -176,7 +176,7 @@ void RenderFieldset::paintBoxDecorations(PaintInfo& paintInfo,
                                         clipWidth, legend->height()));
   }
 
-  paintBorder(paintInfo.context, paintRect, style());
+  paintBorder(paintInfo, paintRect, style());
 }
 
 void RenderFieldset::paintMask(PaintInfo& paintInfo,

@@ -1406,7 +1406,7 @@ void InlineFlowBox::paintBoxDecorations(PaintInfo& paintInfo,
       // cases only a single call to draw is required.
       if (!hasBorderImage || (!prevLineBox() && !nextLineBox()))
         boxModelObject()->paintBorder(
-            context, paintRect, renderer()->style(), BackgroundBleedNone,
+            paintInfo, paintRect, renderer()->style(), BackgroundBleedNone,
             includeLogicalLeftEdge(), includeLogicalRightEdge());
       else {
         // We have a border image that spans multiple lines.
@@ -1440,7 +1440,7 @@ void InlineFlowBox::paintBoxDecorations(PaintInfo& paintInfo,
         GraphicsContextStateSaver stateSaver(*context);
         context->clip(paintRect);
         boxModelObject()->paintBorder(
-            context, LayoutRect(stripX, stripY, stripWidth, stripHeight),
+            paintInfo, LayoutRect(stripX, stripY, stripWidth, stripHeight),
             renderer()->style());
       }
     }

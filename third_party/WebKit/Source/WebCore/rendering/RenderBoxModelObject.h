@@ -155,7 +155,7 @@ class RenderBoxModelObject : public RenderObject {
 
   virtual void childBecameNonInline(RenderObject* /*child*/) {}
 
-  void paintBorder(GraphicsContext*,
+  void paintBorder(const PaintInfo&,
                    const IntRect&,
                    const RenderStyle*,
                    BackgroundBleedAvoidance = BackgroundBleedNone,

@@ -911,7 +911,7 @@ void RenderBox::paintBoxDecorations(PaintInfo& paintInfo,
        (!themePainted &&
         theme()->paintBorderOnly(this, paintInfo, paintRect))) &&
       style()->hasBorder())
-    paintBorder(paintInfo.context, paintRect, style(), bleedAvoidance);
+    paintBorder(paintInfo, paintRect, style(), bleedAvoidance);
 
   if (bleedAvoidance == BackgroundBleedUseTransparencyLayer)
     paintInfo.context->endTransparencyLayer();
