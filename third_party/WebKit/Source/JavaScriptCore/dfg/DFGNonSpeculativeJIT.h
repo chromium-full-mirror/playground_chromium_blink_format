@@ -81,9 +81,6 @@ class NonSpeculativeJIT : public JITCodeGenerator {
   void compile(SpeculationCheckIndexIterator&, Node&);
   void compile(SpeculationCheckIndexIterator&, BasicBlock&);
 
-  bool isKnownInteger(NodeIndex);
-  bool isKnownNumeric(NodeIndex);
-
   // These methods are used to plant calls out to C++
   // helper routines to convert between types.
   void valueToNumber(JSValueOperand&, GPRReg result);
@@ -103,7 +100,6 @@ class NonSpeculativeJIT : public JITCodeGenerator {
                             NodeIndex immChild,
                             bool commute);
   void basicArithOp(NodeType op, Node&);
-  void compare(Node&, MacroAssembler::RelationalCondition, Z_DFGOperation_EJJ);
 
   EntryLocationVector m_entryLocations;
 };
