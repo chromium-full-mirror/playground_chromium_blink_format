@@ -32,6 +32,7 @@ OldSpace::OldSpace(Heap* heap) : m_heap(heap) {}
 
 void OldSpace::addBlock(MarkedBlock* block) {
   m_blocks.append(block);
+  block->blessNewBlockForSlowPath();
 }
 
 void OldSpace::removeBlock(MarkedBlock* block) {

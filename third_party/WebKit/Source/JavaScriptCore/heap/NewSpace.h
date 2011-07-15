@@ -54,7 +54,10 @@ class NewSpace {
   struct SizeClass {
     SizeClass();
     void resetAllocator();
+    void canonicalizeBlock();
 
+    MarkedBlock::FreeCell* firstFreeCell;
+    MarkedBlock* currentBlock;
     MarkedBlock* nextBlock;
     DoublyLinkedList<MarkedBlock> blockList;
     size_t cellSize;
@@ -68,6 +71,8 @@ class NewSpace {
 
   void addBlock(SizeClass&, MarkedBlock*);
   void removeBlock(MarkedBlock*);
+
+  void canonicalizeBlocks();
 
   size_t waterMark();
   size_t highWaterMark();
@@ -117,15 +122,44 @@ inline NewSpace::SizeClass& NewSpace::sizeClassFor(size_t bytes) {
 }
 
 inline void* NewSpace::allocate(SizeClass& sizeClass) {
-  for (MarkedBlock*& block = sizeClass.nextBlock; block;
-       block = block->next()) {
-    if (void* result = block->allocate())
-      return result;
+  MarkedBlock::FreeCell* firstFreeCell = sizeClass.firstFreeCell;
+  if (!firstFreeCell) {
+    // There are two possibilities for why we got here:
+    // 1) We've exhausted the allocation cache for currentBlock, in which case
+    //    currentBlock == nextBlock, and we know that there is no reason to
+    //    repeat a lazy sweep of nextBlock because we won't find anything.
+    // 2) Allocation caches have been cleared, in which case nextBlock may
+    //    have (and most likely does have) free cells, so we almost certainly
+    //    should do a lazySweep for nextBlock. This also implies that
+    //    currentBlock == 0.
 
-    m_waterMark += block->capacity();
+    if (sizeClass.currentBlock) {
+      ASSERT(sizeClass.currentBlock == sizeClass.nextBlock);
+      m_waterMark += sizeClass.nextBlock->capacity();
+      sizeClass.nextBlock = sizeClass.nextBlock->next();
+      sizeClass.currentBlock = 0;
+    }
+
+    for (MarkedBlock*& block = sizeClass.nextBlock; block;
+         block = block->next()) {
+      firstFreeCell = block->lazySweep();
+      if (firstFreeCell) {
+        sizeClass.firstFreeCell = firstFreeCell;
+        sizeClass.currentBlock = block;
+        break;
+      }
+
+      m_waterMark += block->capacity();
+    }
+
+    if (!firstFreeCell)
+      return 0;
   }
 
-  return 0;
+  ASSERT(firstFreeCell);
+
+  sizeClass.firstFreeCell = firstFreeCell->next;
+  return firstFreeCell;
 }
 
 template <typename Functor>
@@ -157,10 +191,23 @@ inline typename Functor::ReturnType NewSpace::forEachBlock() {
   return forEachBlock(functor);
 }
 
-inline NewSpace::SizeClass::SizeClass() : nextBlock(0), cellSize(0) {}
+inline NewSpace::SizeClass::SizeClass()
+    : firstFreeCell(0), currentBlock(0), nextBlock(0), cellSize(0) {}
 
 inline void NewSpace::SizeClass::resetAllocator() {
   nextBlock = blockList.head();
+}
+
+inline void NewSpace::SizeClass::canonicalizeBlock() {
+  if (currentBlock) {
+    currentBlock->canonicalizeBlock(firstFreeCell);
+    firstFreeCell = 0;
+  }
+
+  ASSERT(!firstFreeCell);
+
+  currentBlock = 0;
+  firstFreeCell = 0;
 }
 
 }  // namespace JSC
