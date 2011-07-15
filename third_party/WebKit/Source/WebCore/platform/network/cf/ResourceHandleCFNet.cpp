@@ -857,10 +857,6 @@ void ResourceHandle::loadResourceSynchronously(
     return;
   }
 
-  RetainPtr<CFDictionaryRef> connectionProperties(
-      AdoptCF,
-      createConnectionProperties(storedCredentials == AllowStoredCredentials));
-
   handle->createCFURLConnection(
       storedCredentials == AllowStoredCredentials,
       ResourceHandle::shouldContentSniffURL(request.url()));
