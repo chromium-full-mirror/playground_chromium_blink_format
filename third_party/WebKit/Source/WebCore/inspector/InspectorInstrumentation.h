@@ -233,7 +233,7 @@ class InspectorInstrumentation {
   static void stopConsoleTiming(Page*,
                                 const String& title,
                                 PassRefPtr<ScriptCallStack>);
-  static void consoleMarkTimeline(Page*, PassRefPtr<ScriptArguments>);
+  static void consoleTimeStamp(Page*, PassRefPtr<ScriptArguments>);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   static void addStartProfilingMessageToConsole(Page*,
@@ -495,8 +495,8 @@ class InspectorInstrumentation {
   static void stopConsoleTimingImpl(InstrumentingAgents*,
                                     const String& title,
                                     PassRefPtr<ScriptCallStack>);
-  static void consoleMarkTimelineImpl(InstrumentingAgents*,
-                                      PassRefPtr<ScriptArguments>);
+  static void consoleTimeStampImpl(InstrumentingAgents*,
+                                   PassRefPtr<ScriptArguments>);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   static void addStartProfilingMessageToConsoleImpl(InstrumentingAgents*,

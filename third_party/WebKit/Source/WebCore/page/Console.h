@@ -94,6 +94,7 @@ class Console : public RefCounted<Console> {
   void timeEnd(const String&,
                PassRefPtr<ScriptArguments>,
                PassRefPtr<ScriptCallStack>);
+  void timeStamp(PassRefPtr<ScriptArguments>, PassRefPtr<ScriptCallStack>);
   void group(PassRefPtr<ScriptArguments>, PassRefPtr<ScriptCallStack>);
   void groupCollapsed(PassRefPtr<ScriptArguments>, PassRefPtr<ScriptCallStack>);
   void groupEnd();

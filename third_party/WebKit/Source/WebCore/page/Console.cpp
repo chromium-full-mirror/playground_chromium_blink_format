@@ -268,8 +268,8 @@ void Console::count(PassRefPtr<ScriptArguments> arguments,
 }
 
 void Console::markTimeline(PassRefPtr<ScriptArguments> arguments,
-                           PassRefPtr<ScriptCallStack>) {
-  InspectorInstrumentation::consoleMarkTimeline(page(), arguments);
+                           PassRefPtr<ScriptCallStack> callStack) {
+  InspectorInstrumentation::consoleTimeStamp(page(), arguments);
 }
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
@@ -327,6 +327,11 @@ void Console::timeEnd(const String& title,
                       PassRefPtr<ScriptArguments>,
                       PassRefPtr<ScriptCallStack> callStack) {
   InspectorInstrumentation::stopConsoleTiming(page(), title, callStack);
+}
+
+void Console::timeStamp(PassRefPtr<ScriptArguments> arguments,
+                        PassRefPtr<ScriptCallStack>) {
+  InspectorInstrumentation::consoleTimeStamp(page(), arguments);
 }
 
 void Console::group(PassRefPtr<ScriptArguments> arguments,

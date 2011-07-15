@@ -120,7 +120,7 @@ PassRefPtr<InspectorObject> TimelineRecordFactory::createEvaluateScriptData(
   return data.release();
 }
 
-PassRefPtr<InspectorObject> TimelineRecordFactory::createMarkTimelineData(
+PassRefPtr<InspectorObject> TimelineRecordFactory::createTimeStampData(
     const String& message) {
   RefPtr<InspectorObject> data = InspectorObject::create();
   data->setString("message", message);

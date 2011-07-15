@@ -71,7 +71,7 @@ class TimelineRecordFactory {
       const String&,
       double lineNumber);
 
-  static PassRefPtr<InspectorObject> createMarkTimelineData(const String&);
+  static PassRefPtr<InspectorObject> createTimeStampData(const String&);
 
   static PassRefPtr<InspectorObject> createResourceSendRequestData(
       unsigned long identifier,

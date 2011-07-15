@@ -893,14 +893,14 @@ void InspectorInstrumentation::stopConsoleTimingImpl(
     consoleAgent->stopTiming(title, stack);
 }
 
-void InspectorInstrumentation::consoleMarkTimelineImpl(
+void InspectorInstrumentation::consoleTimeStampImpl(
     InstrumentingAgents* instrumentingAgents,
     PassRefPtr<ScriptArguments> arguments) {
   if (InspectorTimelineAgent* timelineAgent =
           instrumentingAgents->inspectorTimelineAgent()) {
     String message;
     arguments->getFirstArgumentAsString(message);
-    timelineAgent->didMarkTimeline(message);
+    timelineAgent->didTimeStamp(message);
   }
 }
 
