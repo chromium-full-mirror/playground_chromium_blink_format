@@ -2130,7 +2130,7 @@ FloatQuad RenderObject::localToContainerQuad(
   // it will use that point as the reference point to decide which column's
   // transform to apply in multiple-column blocks.
   TransformState transformState(TransformState::ApplyTransformDirection,
-                                localQuad.boundingBox().center(), &localQuad);
+                                localQuad.boundingBox().center(), localQuad);
   mapLocalToContainer(repaintContainer, fixed, true, transformState);
   transformState.flatten();
 
