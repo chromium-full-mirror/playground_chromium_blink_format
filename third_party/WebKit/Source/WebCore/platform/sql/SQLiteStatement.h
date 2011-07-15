@@ -80,6 +80,7 @@ class SQLiteStatement {
   int columnCount();
 
   bool isColumnNull(int col);
+  bool isColumnDeclaredAsBlob(int col);
   String getColumnName(int col);
   SQLValue getColumnValue(int col);
   String getColumnText(int col);

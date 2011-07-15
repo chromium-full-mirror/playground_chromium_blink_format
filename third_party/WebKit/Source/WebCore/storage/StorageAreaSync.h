@@ -107,6 +107,7 @@ class StorageAreaSync : public RefCounted<StorageAreaSync> {
   mutable ThreadCondition m_importCondition;
   mutable bool m_importComplete;
   void markImported();
+  void migrateItemTableIfNeeded();
 };
 
 }  // namespace WebCore
