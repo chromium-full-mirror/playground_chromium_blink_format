@@ -268,7 +268,7 @@ void Console::count(PassRefPtr<ScriptArguments> arguments,
 }
 
 void Console::markTimeline(PassRefPtr<ScriptArguments> arguments,
-                           PassRefPtr<ScriptCallStack> callStack) {
+                           PassRefPtr<ScriptCallStack>) {
   InspectorInstrumentation::consoleTimeStamp(page(), arguments);
 }
 
