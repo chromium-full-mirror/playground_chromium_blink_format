@@ -237,6 +237,8 @@ class CSSStyleSelector {
                                                 bool useSVGZoomRules);
 
  public:
+  bool useSVGZoomRules();
+
   Color getColorFromPrimitiveValue(CSSPrimitiveValue*) const;
 
   bool hasSelectorForAttribute(const AtomicString&) const;
