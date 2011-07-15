@@ -55,6 +55,7 @@
 #include "WebCoreSystemInterface.h"
 #include "WebCoreURLResponse.h"
 #include <CFNetwork/CFURLConnectionPriv.h>
+#include <CFNetwork/CFURLRequestPriv.h>
 #endif
 
 #if PLATFORM(WIN)
@@ -1017,7 +1018,7 @@ void WebCoreSynchronousLoaderClient::willSendRequest(
   // cross-domain requests.
   if (!protocolHostAndPortAreEqual(handle->firstRequest().url(),
                                    request.url())) {
-    ASSERT(!m_error);
+    ASSERT(!m_error.cfError());
     RetainPtr<CFErrorRef> cfError(
         AdoptCF, CFErrorCreate(kCFAllocatorDefault, kCFErrorDomainCFNetwork,
                                kCFURLErrorBadServerResponse, 0));
