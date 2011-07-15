@@ -143,6 +143,7 @@ class AXObjectCache {
     AXValueChanged,
     AXScrolledToAnchor,
     AXLiveRegionChanged,
+    AXMenuListItemSelected,
     AXMenuListValueChanged,
     AXRowCountChanged,
     AXRowCollapsed,
