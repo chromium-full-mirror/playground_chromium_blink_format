@@ -22,7 +22,6 @@
 #include "config.h"
 #include "NativeErrorPrototype.h"
 
-#include "ErrorPrototype.h"
 #include "JSGlobalObject.h"
 #include "JSString.h"
 #include "NativeErrorConstructor.h"
@@ -37,7 +36,7 @@ NativeErrorPrototype::NativeErrorPrototype(ExecState* exec,
                                            Structure* structure,
                                            const UString& nameAndMessage,
                                            NativeErrorConstructor* constructor)
-    : JSObjectWithGlobalObject(globalObject, structure) {
+    : ErrorPrototype(exec, globalObject, structure) {
   putDirect(exec->globalData(), exec->propertyNames().name,
             jsString(exec, nameAndMessage), DontEnum);
   putDirect(exec->globalData(), exec->propertyNames().message,
