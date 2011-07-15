@@ -525,6 +525,8 @@ class JITCodeGenerator {
                        unsigned identifierNumber,
                        JITCompiler::Jump slowPathTarget = JITCompiler::Jump());
 
+  void emitBranch(Node&);
+
   MacroAssembler::Address addressOfCallData(int idx) {
     return MacroAssembler::Address(
         GPRInfo::callFrameRegister,
