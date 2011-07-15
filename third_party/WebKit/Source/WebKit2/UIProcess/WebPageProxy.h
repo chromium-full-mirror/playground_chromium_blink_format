@@ -458,6 +458,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void setFindIndicator(
       const WebCore::FloatRect& selectionRectInWindowCoordinates,
       const Vector<WebCore::FloatRect>& textRectsInSelectionRectCoordinates,
+      float contentImageScaleFactor,
       const ShareableBitmap::Handle& contentImageHandle,
       bool fadeOut);
   void didFindString(const String&, uint32_t matchCount);

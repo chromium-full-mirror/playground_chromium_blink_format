@@ -43,6 +43,7 @@ class FindIndicator : public RefCounted<FindIndicator> {
   static PassRefPtr<FindIndicator> create(
       const WebCore::FloatRect& selectionRectInWindowCoordinates,
       const Vector<WebCore::FloatRect>& textRectsInSelectionRectCoordinates,
+      float contentImageScaleFactor,
       const ShareableBitmap::Handle& contentImageHandle);
   ~FindIndicator();
 
@@ -62,10 +63,12 @@ class FindIndicator : public RefCounted<FindIndicator> {
  private:
   FindIndicator(const WebCore::FloatRect& selectionRect,
                 const Vector<WebCore::FloatRect>& textRects,
+                float contentImageScaleFactor,
                 PassRefPtr<ShareableBitmap> contentImage);
 
   WebCore::FloatRect m_selectionRectInWindowCoordinates;
   Vector<WebCore::FloatRect> m_textRectsInSelectionRectCoordinates;
+  float m_contentImageScaleFactor;
   RefPtr<ShareableBitmap> m_contentImage;
 };
 
