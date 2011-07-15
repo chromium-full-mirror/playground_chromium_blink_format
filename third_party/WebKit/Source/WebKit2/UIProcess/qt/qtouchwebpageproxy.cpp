@@ -93,7 +93,7 @@ void QTouchWebPageProxy::setVisibleArea(const QRectF& visibleArea) {
   // page is active if the page is suspended.
   IntRect contentVisibleArea =
       tiledDrawingArea->mapToContents(alignedVisibleArea);
-  m_webPageProxy->setActualVisibleContentRect(contentVisibleArea);
+  m_webPageProxy->setFixedVisibleContentRect(contentVisibleArea);
 }
 
 void QTouchWebPageProxy::setResizesToContentsUsingLayoutSize(

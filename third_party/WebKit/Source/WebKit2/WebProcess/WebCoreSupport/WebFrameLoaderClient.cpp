@@ -1265,7 +1265,7 @@ void WebFrameLoaderClient::transitionToCommittedForNewPage() {
 #if ENABLE(TILED_BACKING_STORE)
   IntSize currentVisibleContentSize =
       m_frame->coreFrame()->view()
-          ? m_frame->coreFrame()->view()->actualVisibleContentRect().size()
+          ? m_frame->coreFrame()->view()->visibleContentRect().size()
           : IntSize();
   m_frame->coreFrame()->createView(
       webPage->size(), backgroundColor, false,
@@ -1275,11 +1275,11 @@ void WebFrameLoaderClient::transitionToCommittedForNewPage() {
   if (isMainFrame && webPage->resizesToContentsEnabled()) {
     m_frame->coreFrame()->view()->setDelegatesScrolling(true);
     m_frame->coreFrame()->view()->setPaintsEntireContents(true);
+    // The HistoryController will update the scroll position later if needed.
+    m_frame->coreFrame()->view()->setFixedVisibleContentRect(
+        IntRect(IntPoint::zero(), currentVisibleContentSize));
   }
 
-  // The HistoryController will update the scroll position later if needed.
-  m_frame->coreFrame()->view()->setActualVisibleContentRect(
-      IntRect(IntPoint::zero(), currentVisibleContentSize));
 #else
   const ResourceResponse& response =
       m_frame->coreFrame()->loader()->documentLoader()->response();
