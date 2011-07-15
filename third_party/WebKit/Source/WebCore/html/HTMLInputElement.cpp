@@ -210,9 +210,6 @@ void HTMLInputElement::updateCheckedRadioButtons() {
       control->setNeedsValidityCheck();
     }
   }
-
-  if (renderer() && renderer()->style()->hasAppearance())
-    renderer()->theme()->stateChanged(renderer(), CheckedState);
 }
 
 bool HTMLInputElement::lastChangeWasUserEdit() const {
@@ -916,6 +913,8 @@ void HTMLInputElement::setChecked(bool nowChecked, bool sendChangeEvent) {
   setNeedsStyleRecalc();
   if (isRadioButton())
     updateCheckedRadioButtons();
+  if (renderer() && renderer()->style()->hasAppearance())
+    renderer()->theme()->stateChanged(renderer(), CheckedState);
   setNeedsValidityCheck();
 
   // Ideally we'd do this from the render tree (matching
