@@ -145,6 +145,9 @@ class SelectElement {
                                           Element*,
                                           Event*,
                                           HTMLFormElement*);
+  static bool platformHandleKeydownEvent(SelectElementData&,
+                                         Element*,
+                                         KeyboardEvent*);
   static void listBoxDefaultEventHandler(SelectElementData&,
                                          Element*,
                                          Event*,
