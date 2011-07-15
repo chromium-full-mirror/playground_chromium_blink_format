@@ -741,8 +741,7 @@ class RenderBlock : public RenderBox {
                                         LineInfo&,
                                         InlineBidiResolver&,
                                         Vector<FloatWithRect>&,
-                                        unsigned& numCleanFloats,
-                                        bool& useRepaintBounds);
+                                        unsigned& numCleanFloats);
   RootInlineBox* determineEndPosition(RootInlineBox* startBox,
                                       Vector<FloatWithRect>&,
                                       size_t floatIndex,
