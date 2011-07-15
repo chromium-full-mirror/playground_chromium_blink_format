@@ -308,7 +308,7 @@ bool NPJSObject::invoke(ExecState* exec,
 
   exec->globalData().timeoutChecker.start();
   JSValue value = JSC::call(exec, function, callType, callData,
-                            m_jsObject.get(), argumentList);
+                            m_jsObject->toThisObject(exec), argumentList);
   exec->globalData().timeoutChecker.stop();
 
   // Convert and return the result of the function call.

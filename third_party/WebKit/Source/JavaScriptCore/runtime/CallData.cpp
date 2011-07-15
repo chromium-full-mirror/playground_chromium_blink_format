@@ -39,6 +39,7 @@ JSValue call(ExecState* exec,
              JSValue thisValue,
              const ArgList& args) {
   ASSERT(callType == CallTypeJS || callType == CallTypeHost);
+  ASSERT(isValidThisObject(thisValue, exec));
   return exec->interpreter()->executeCall(exec, asObject(functionObject),
                                           callType, callData, thisValue, args);
 }

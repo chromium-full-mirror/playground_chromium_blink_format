@@ -370,6 +370,9 @@ class BytecodeGenerator {
   RegisterID* emitResolveWithBase(RegisterID* baseDst,
                                   RegisterID* propDst,
                                   const Identifier& property);
+  RegisterID* emitResolveWithThis(RegisterID* baseDst,
+                                  RegisterID* propDst,
+                                  const Identifier& property);
 
   void emitMethodCheck();
 

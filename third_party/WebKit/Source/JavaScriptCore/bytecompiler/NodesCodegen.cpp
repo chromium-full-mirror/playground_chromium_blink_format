@@ -360,7 +360,7 @@ RegisterID* EvalFunctionCallNode::emitBytecode(BytecodeGenerator& generator,
   RefPtr<RegisterID> func = generator.tempDestination(dst);
   CallArguments callArguments(generator, m_args);
   generator.emitExpressionInfo(divot() - startOffset() + 4, 4, 0);
-  generator.emitResolveWithBase(callArguments.thisRegister(), func.get(),
+  generator.emitResolveWithThis(callArguments.thisRegister(), func.get(),
                                 generator.propertyNames().eval);
   return generator.emitCallEval(generator.finalDestination(dst, func.get()),
                                 func.get(), callArguments, divot(),
@@ -414,7 +414,7 @@ RegisterID* FunctionCallResolveNode::emitBytecode(BytecodeGenerator& generator,
   int identifierStart = divot() - startOffset();
   generator.emitExpressionInfo(identifierStart + m_ident.length(),
                                m_ident.length(), 0);
-  generator.emitResolveWithBase(callArguments.thisRegister(), func.get(),
+  generator.emitResolveWithThis(callArguments.thisRegister(), func.get(),
                                 m_ident);
   return generator.emitCall(
       generator.finalDestinationOrIgnored(dst, func.get()), func.get(),

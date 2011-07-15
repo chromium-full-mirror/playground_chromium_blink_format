@@ -80,7 +80,7 @@ class JSVariableObject : public JSNonFinalObject {
 
  protected:
   static const unsigned StructureFlags =
-      OverridesGetPropertyNames | JSObject::StructureFlags;
+      OverridesGetPropertyNames | JSNonFinalObject::StructureFlags;
 
   JSVariableObject(JSGlobalData& globalData,
                    Structure* structure,

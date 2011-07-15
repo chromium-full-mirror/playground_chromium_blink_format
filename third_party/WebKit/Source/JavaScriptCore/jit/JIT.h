@@ -1021,7 +1021,6 @@ class JIT : private JSInterfaceJIT {
   void emit_op_get_callee(Instruction*);
   void emit_op_create_this(Instruction*);
   void emit_op_convert_this(Instruction*);
-  void emit_op_convert_this_strict(Instruction*);
   void emit_op_create_arguments(Instruction*);
   void emit_op_debug(Instruction*);
   void emit_op_del_by_id(Instruction*);
@@ -1106,6 +1105,7 @@ class JIT : private JSInterfaceJIT {
   void emit_op_resolve_global_dynamic(Instruction*);
   void emit_op_resolve_skip(Instruction*);
   void emit_op_resolve_with_base(Instruction*);
+  void emit_op_resolve_with_this(Instruction*);
   void emit_op_ret(Instruction*);
   void emit_op_ret_object_or_this(Instruction*);
   void emit_op_rshift(Instruction*);
@@ -1138,8 +1138,6 @@ class JIT : private JSInterfaceJIT {
   void emitSlow_op_call_varargs(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_construct(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_convert_this(Instruction*, Vector<SlowCaseEntry>::iterator&);
-  void emitSlow_op_convert_this_strict(Instruction*,
-                                       Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_div(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_eq(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_get_by_id(Instruction*, Vector<SlowCaseEntry>::iterator&);

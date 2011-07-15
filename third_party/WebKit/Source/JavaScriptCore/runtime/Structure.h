@@ -354,12 +354,6 @@ inline Structure* JSCell::createDummyStructure(JSGlobalData& globalData) {
                            AnonymousSlotCount, &s_dummyCellInfo);
 }
 
-inline bool JSValue::needsThisConversion() const {
-  if (UNLIKELY(!isCell()))
-    return true;
-  return asCell()->structure()->typeInfo().needsThisConversion();
-}
-
 ALWAYS_INLINE void MarkStack::internalAppend(JSCell* cell) {
   ASSERT(!m_isCheckingForDefaultMarkViolation);
   ASSERT(cell);

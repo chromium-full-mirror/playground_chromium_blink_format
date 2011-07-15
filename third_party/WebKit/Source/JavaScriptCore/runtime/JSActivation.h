@@ -80,7 +80,7 @@ class JSActivation : public JSVariableObject {
 
  protected:
   static const unsigned StructureFlags =
-      OverridesGetOwnPropertySlot | NeedsThisConversion |
+      IsEnvironmentRecord | OverridesGetOwnPropertySlot |
       OverridesVisitChildren | OverridesGetPropertyNames |
       JSVariableObject::StructureFlags;
 

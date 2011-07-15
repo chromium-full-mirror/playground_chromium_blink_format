@@ -109,9 +109,9 @@ class Interpreter {
                              const ConstructData&,
                              const ArgList&);
   JSValue execute(EvalExecutable* evalNode,
-                  CallFrame* exec,
-                  JSObject* thisObj,
-                  ScopeChainNode* scopeChain);
+                  CallFrame*,
+                  JSValue thisValue,
+                  ScopeChainNode*);
 
   JSValue retrieveArguments(CallFrame*, JSFunction*) const;
   JS_EXPORT_PRIVATE JSValue retrieveCaller(CallFrame*, JSFunction*) const;
@@ -156,7 +156,7 @@ class Interpreter {
 
   JSValue execute(EvalExecutable*,
                   CallFrame*,
-                  JSObject* thisObject,
+                  JSValue thisValue,
                   int globalRegisterOffset,
                   ScopeChainNode*);
 
@@ -173,6 +173,9 @@ class Interpreter {
                                          JSValue& exceptionValue);
   NEVER_INLINE void resolveBase(CallFrame*, Instruction* vPC);
   NEVER_INLINE bool resolveBaseAndProperty(CallFrame*,
+                                           Instruction*,
+                                           JSValue& exceptionValue);
+  NEVER_INLINE bool resolveThisAndProperty(CallFrame*,
                                            Instruction*,
                                            JSValue& exceptionValue);
   NEVER_INLINE ScopeChainNode* createExceptionScope(CallFrame*,
@@ -231,6 +234,12 @@ class Interpreter {
       m_opcodeIDTable;  // Maps Opcode => OpcodeID for decompiling
 #endif
 };
+
+// This value must not be an object that would require this conversion
+// (WebCore's global object).
+inline bool isValidThisObject(JSValue thisValue, ExecState* exec) {
+  return !thisValue.isObject() || thisValue.toThisObject(exec) == thisValue;
+}
 
 }  // namespace JSC
 

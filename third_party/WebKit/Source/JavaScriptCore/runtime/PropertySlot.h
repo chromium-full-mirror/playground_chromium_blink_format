@@ -190,8 +190,6 @@ class PropertySlot {
 
   unsigned index() const { return m_data.index; }
 
-  JSValue thisValue() const { return m_thisValue; }
-
   GetValueFunc customGetter() const {
     ASSERT(m_cachedPropertyType == Custom);
     return m_getValue;
