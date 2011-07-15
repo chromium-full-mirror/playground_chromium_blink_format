@@ -123,6 +123,7 @@ class ChromeClientWinCE : public WebCore::ChromeClient {
       const;  // Currently only Mac has a non empty implementation.
   virtual void scrollbarsModeDidChange() const;
   virtual void setCursor(const WebCore::Cursor&);
+  virtual void setCursorHiddenUntilMouseMoves(bool);
   // End methods used by HostWindow.
 
   virtual void mouseDidMoveOverElement(const WebCore::HitTestResult&,

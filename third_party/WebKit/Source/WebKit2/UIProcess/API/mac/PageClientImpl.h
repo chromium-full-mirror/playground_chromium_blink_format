@@ -67,6 +67,7 @@ class PageClientImpl : public PageClient {
   virtual void toolTipChanged(const String& oldToolTip,
                               const String& newToolTip);
   virtual void setCursor(const WebCore::Cursor&);
+  virtual void setCursorHiddenUntilMouseMoves(bool);
   virtual void setViewportArguments(const WebCore::ViewportArguments&);
 
   virtual void registerEditCommand(PassRefPtr<WebEditCommandProxy>,

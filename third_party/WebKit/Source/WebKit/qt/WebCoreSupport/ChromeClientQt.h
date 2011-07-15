@@ -196,6 +196,7 @@ class ChromeClientQt : public ChromeClient {
   virtual void formStateDidChange(const Node*) {}
 
   virtual void setCursor(const Cursor&);
+  virtual void setCursorHiddenUntilMouseMoves(bool) {}
 
   virtual void scrollRectIntoView(const IntRect&, const ScrollView*) const {}
 

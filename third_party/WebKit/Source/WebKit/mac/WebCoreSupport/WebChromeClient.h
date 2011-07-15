@@ -148,6 +148,7 @@ class WebChromeClient : public WebCore::ChromeClient {
                                 WebCore::FileIconLoader*);
 
   virtual void setCursor(const WebCore::Cursor&);
+  virtual void setCursorHiddenUntilMouseMoves(bool);
 
   virtual WebCore::FloatRect customHighlightRect(
       WebCore::Node*,

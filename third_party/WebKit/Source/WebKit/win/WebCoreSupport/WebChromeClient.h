@@ -164,6 +164,7 @@ class WebChromeClient : public WebCore::ChromeClient {
                                 WebCore::FileIconLoader*);
 
   virtual void setCursor(const WebCore::Cursor&);
+  virtual void setCursorHiddenUntilMouseMoves(bool);
   virtual void setLastSetCursorToCurrentCursor();
 
   virtual void formStateDidChange(const WebCore::Node*) {}
