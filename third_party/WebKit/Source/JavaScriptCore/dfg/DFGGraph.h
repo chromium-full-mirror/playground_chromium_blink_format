@@ -36,6 +36,7 @@
 namespace JSC {
 
 class CodeBlock;
+struct ExecState;
 
 namespace DFG {
 
@@ -158,6 +159,8 @@ class Graph : public Vector<Node, 64> {
 #ifndef NDEBUG
   static const char* opName(NodeType);
 #endif
+
+  void predictArgumentTypes(ExecState*);
 
   Vector<OwnPtr<BasicBlock>, 8> m_blocks;
   Vector<NodeIndex, 16> m_varArgChildren;
