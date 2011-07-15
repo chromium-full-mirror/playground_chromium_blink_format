@@ -1270,6 +1270,17 @@ VisiblePosition rightBoundaryOfLine(const VisiblePosition& c,
 
 static const int invalidOffset = -1;
 
+static bool positionIsInBox(const VisiblePosition& wordBreak,
+                            const InlineBox* box,
+                            int& offsetOfWordBreak) {
+  if (wordBreak.isNull())
+    return false;
+
+  InlineBox* boxOfWordBreak;
+  wordBreak.getInlineBoxAndOffset(boxOfWordBreak, offsetOfWordBreak);
+  return box == boxOfWordBreak;
+}
+
 static VisiblePosition previousWordBreakInBoxInsideBlockWithSameDirectionality(
     const InlineBox* box,
     const VisiblePosition& previousWordBreak,
@@ -1309,29 +1320,24 @@ static VisiblePosition previousWordBreakInBoxInsideBlockWithSameDirectionality(
 
     if ((box->isLeftToRightDirection() && box->nextLeafChild()) ||
         (!box->isLeftToRightDirection() && box->prevLeafChild())) {
-      VisiblePosition positionAfterWord = nextWordPosition(wordBreak);
-      VisiblePosition positionBeforeWord =
-          previousWordPosition(positionAfterWord);
+      VisiblePosition positionAfterWord =
+          nextBoundary(wordBreak, nextWordPositionBoundary);
+      if (positionAfterWord.isNotNull()) {
+        VisiblePosition positionBeforeWord =
+            previousBoundary(positionAfterWord, previousWordPositionBoundary);
 
-      InlineBox* boxContainingPreviousWordBreak;
-      positionBeforeWord.getInlineBoxAndOffset(boxContainingPreviousWordBreak,
-                                               offsetOfWordBreak);
-
-      if (boxContainingPreviousWordBreak == box)
-        return positionBeforeWord;
+        if (positionIsInBox(positionBeforeWord, box, offsetOfWordBreak))
+          return positionBeforeWord;
+      }
     }
   }
 
-  wordBreak = previousWordPosition(wordBreak);
+  wordBreak = previousBoundary(wordBreak, previousWordPositionBoundary);
   if (previousWordBreak == wordBreak)
     return VisiblePosition();
 
-  InlineBox* boxContainingPreviousWordBreak;
-  wordBreak.getInlineBoxAndOffset(boxContainingPreviousWordBreak,
-                                  offsetOfWordBreak);
-  if (boxContainingPreviousWordBreak != box)
-    return VisiblePosition();
-  return wordBreak;
+  return positionIsInBox(wordBreak, box, offsetOfWordBreak) ? wordBreak
+                                                            : VisiblePosition();
 }
 
 static VisiblePosition leftmostPositionInRTLBoxInLTRBlock(
@@ -1412,15 +1418,15 @@ static VisiblePosition lastWordBreakInBox(const InlineBox* box,
   if (boundaryPosition.isNull())
     return VisiblePosition();
 
-  VisiblePosition wordBreak = nextWordPosition(boundaryPosition);
-  if (wordBreak != boundaryPosition)
-    wordBreak = previousWordPosition(wordBreak);
+  VisiblePosition wordBreak =
+      nextBoundary(boundaryPosition, nextWordPositionBoundary);
+  if (wordBreak.isNull())
+    wordBreak = boundaryPosition;
+  else if (wordBreak != boundaryPosition)
+    wordBreak = previousBoundary(wordBreak, previousWordPositionBoundary);
 
-  InlineBox* boxOfWordBreak;
-  wordBreak.getInlineBoxAndOffset(boxOfWordBreak, offsetOfWordBreak);
-  if (boxOfWordBreak == box)
-    return wordBreak;
-  return VisiblePosition();
+  return positionIsInBox(wordBreak, box, offsetOfWordBreak) ? wordBreak
+                                                            : VisiblePosition();
 }
 
 static bool positionIsVisuallyOrderedInBoxInBlockWithDifferentDirectionality(
@@ -1428,12 +1434,9 @@ static bool positionIsVisuallyOrderedInBoxInBlockWithDifferentDirectionality(
     const InlineBox* box,
     int& offsetOfWordBreak) {
   int previousOffset = offsetOfWordBreak;
-  InlineBox* boxOfWordBreak;
-  wordBreak.getInlineBoxAndOffset(boxOfWordBreak, offsetOfWordBreak);
-  if (boxOfWordBreak == box &&
-      (previousOffset == invalidOffset || previousOffset < offsetOfWordBreak))
-    return true;
-  return false;
+  return positionIsInBox(wordBreak, box, offsetOfWordBreak) &&
+         (previousOffset == invalidOffset ||
+          previousOffset < offsetOfWordBreak);
 }
 
 static VisiblePosition nextWordBreakInBoxInsideBlockWithDifferentDirectionality(
@@ -1458,7 +1461,7 @@ static VisiblePosition nextWordBreakInBoxInsideBlockWithDifferentDirectionality(
           ? previousWordBreak
           : Position(box->renderer()->node(), box->caretMinOffset(),
                      Position::PositionIsOffsetInAnchor);
-  wordBreak = nextWordPosition(wordBreak);
+  wordBreak = nextBoundary(wordBreak, nextWordPositionBoundary);
 
   // Given RTL box "ABC DEF" either follows a LTR box or is the first visual box
   // in an LTR block as an example,
@@ -1678,17 +1681,21 @@ static VisiblePosition rightWordBoundary(const InlineBox* box,
 
 static bool positionIsInsideBox(const VisiblePosition& wordBreak,
                                 const InlineBox* box) {
-  InlineBox* boxOfWordBreak;
   int offsetOfWordBreak;
-  wordBreak.getInlineBoxAndOffset(boxOfWordBreak, offsetOfWordBreak);
-  return box == boxOfWordBreak && offsetOfWordBreak != box->caretMaxOffset() &&
+  return positionIsInBox(wordBreak, box, offsetOfWordBreak) &&
+         offsetOfWordBreak != box->caretMaxOffset() &&
          offsetOfWordBreak != box->caretMinOffset();
 }
 
-VisiblePosition leftWordPosition(const VisiblePosition& visiblePosition) {
+static VisiblePosition leftWordPositionAcrossBoundary(
+    const VisiblePosition& visiblePosition) {
   InlineBox* box;
   int offset;
   visiblePosition.getInlineBoxAndOffset(box, offset);
+
+  if (!box)
+    return VisiblePosition();
+
   TextDirection blockDirection =
       directionOfEnclosingBlock(visiblePosition.deepEquivalent());
 
@@ -1707,9 +1714,10 @@ VisiblePosition leftWordPosition(const VisiblePosition& visiblePosition) {
   VisiblePosition wordBreak;
   if (blockDirection == LTR) {
     if (box->direction() == blockDirection)
-      wordBreak = previousWordPosition(visiblePosition);
+      wordBreak =
+          previousBoundary(visiblePosition, previousWordPositionBoundary);
     else
-      wordBreak = nextWordPosition(visiblePosition);
+      wordBreak = nextBoundary(visiblePosition, nextWordPositionBoundary);
   }
   if (wordBreak.isNotNull() && positionIsInsideBox(wordBreak, box))
     return wordBreak;
@@ -1728,10 +1736,15 @@ VisiblePosition leftWordPosition(const VisiblePosition& visiblePosition) {
   return leftWordBoundary(box->prevLeafChild(), invalidOffset, blockDirection);
 }
 
-VisiblePosition rightWordPosition(const VisiblePosition& visiblePosition) {
+static VisiblePosition rightWordPositionAcrossBoundary(
+    const VisiblePosition& visiblePosition) {
   InlineBox* box;
   int offset;
   visiblePosition.getInlineBoxAndOffset(box, offset);
+
+  if (!box)
+    return VisiblePosition();
+
   TextDirection blockDirection =
       directionOfEnclosingBlock(visiblePosition.deepEquivalent());
 
@@ -1744,9 +1757,10 @@ VisiblePosition rightWordPosition(const VisiblePosition& visiblePosition) {
   VisiblePosition wordBreak;
   if (blockDirection == RTL) {
     if (box->direction() == blockDirection)
-      wordBreak = previousWordPosition(visiblePosition);
+      wordBreak =
+          previousBoundary(visiblePosition, previousWordPositionBoundary);
     else
-      wordBreak = nextWordPosition(visiblePosition);
+      wordBreak = nextBoundary(visiblePosition, nextWordPositionBoundary);
   }
   if (wordBreak.isNotNull() && positionIsInsideBox(wordBreak, box))
     return wordBreak;
@@ -1763,5 +1777,23 @@ VisiblePosition rightWordPosition(const VisiblePosition& visiblePosition) {
     return orderedWordBoundaries[index].visiblePosition;
 
   return rightWordBoundary(box->nextLeafChild(), invalidOffset, blockDirection);
+}
+
+VisiblePosition leftWordPosition(const VisiblePosition& visiblePosition) {
+  if (visiblePosition.isNull())
+    return VisiblePosition();
+
+  VisiblePosition leftWordBreak =
+      leftWordPositionAcrossBoundary(visiblePosition);
+  return visiblePosition.honorEditableBoundaryAtOrBefore(leftWordBreak);
+}
+
+VisiblePosition rightWordPosition(const VisiblePosition& visiblePosition) {
+  if (visiblePosition.isNull())
+    return VisiblePosition();
+
+  VisiblePosition rightWordBreak =
+      rightWordPositionAcrossBoundary(visiblePosition);
+  return visiblePosition.honorEditableBoundaryAtOrBefore(rightWordBreak);
 }
 }
