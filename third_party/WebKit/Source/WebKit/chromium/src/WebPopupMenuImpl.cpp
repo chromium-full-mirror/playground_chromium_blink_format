@@ -326,6 +326,8 @@ void WebPopupMenuImpl::scrollbarsModeDidChange() const {
 
 void WebPopupMenuImpl::setCursor(const WebCore::Cursor&) {}
 
+void WebPopupMenuImpl::setCursorHiddenUntilMouseMoves(bool) {}
+
 //-----------------------------------------------------------------------------
 // WebCore::FramelessScrollViewClient
 
