@@ -136,10 +136,9 @@ class HTMLInputElement : public HTMLTextFormControlElement {
   // control to draw in a way that hides the actual state.
   bool indeterminate() const { return m_isIndeterminate; }
   void setIndeterminate(bool);
-
-  // isChecked is used by the rendering tree/CSS while checked() is used by JS
-  // to determine checked state
-  virtual bool isChecked() const;
+  // shouldAppearChecked is used by the rendering tree/CSS while checked() is
+  // used by JS to determine checked state
+  bool shouldAppearChecked() const;
   virtual bool isIndeterminate() const { return indeterminate(); }
 
   int size() const;
