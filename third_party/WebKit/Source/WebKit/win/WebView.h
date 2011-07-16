@@ -1069,6 +1069,8 @@ class WebView : public IWebView,
                              WebCore::GraphicsContext&,
                              WebCore::GraphicsLayerPaintingPhase,
                              const WebCore::IntRect& inClip);
+  virtual float backingScaleFactor() const { return 1; }
+  virtual float pageScaleFactor() const { return 1; }
   virtual bool showDebugBorders() const;
   virtual bool showRepaintCounter() const;
 
