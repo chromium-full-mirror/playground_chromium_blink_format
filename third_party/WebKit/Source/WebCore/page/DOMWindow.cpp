@@ -1848,7 +1848,8 @@ PassRefPtr<DOMWindow> DOMWindow::open(const String& urlString,
     if (!activeFrame->loader()->shouldAllowNavigation(targetFrame))
       return 0;
 
-    if (isInsecureScriptAccess(activeWindow, urlString))
+    if (targetFrame->domWindow()->isInsecureScriptAccess(activeWindow,
+                                                         urlString))
       return targetFrame->domWindow();
 
     if (urlString.isEmpty())
