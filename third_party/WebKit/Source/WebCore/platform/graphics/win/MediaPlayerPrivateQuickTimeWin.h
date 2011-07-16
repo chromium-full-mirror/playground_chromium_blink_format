@@ -74,6 +74,8 @@ class MediaPlayerPrivate : public MediaPlayerPrivateInterface,
                              const IntRect& inClip);
   virtual void notifyAnimationStarted(const GraphicsLayer*, double time) {}
   virtual void notifySyncRequired(const GraphicsLayer*) {}
+  virtual float backingScaleFactor() const { return 1; }
+  virtual float pageScaleFactor() const { return 1; }
   virtual bool showDebugBorders() const { return false; }
   virtual bool showRepaintCounter() const { return false; }
 #endif
