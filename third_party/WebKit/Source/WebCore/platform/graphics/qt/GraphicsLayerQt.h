@@ -80,7 +80,7 @@ class GraphicsLayerQt : public GraphicsLayer {
   virtual void setContentsNeedsDisplay();
   virtual void setContentsToMedia(PlatformLayer*);
   virtual void setContentsToCanvas(PlatformLayer*);
-  virtual void setContentsBackgroundColor(const Color&);
+  virtual void setContentsToBackgroundColor(const Color&);
   virtual void setContentsOrientation(
       CompositingCoordinatesOrientation orientation);
   virtual void distributeOpacity(float);
