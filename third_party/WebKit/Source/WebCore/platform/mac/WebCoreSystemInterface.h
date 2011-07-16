@@ -317,6 +317,8 @@ extern WKScrollbarPainterRef (*wkMakeScrollbarReplacementPainter)(
     bool isHorizontal);
 extern void (*wkScrollbarPainterSetDelegate)(WKScrollbarPainterRef,
                                              id scrollbarPainterDelegate);
+extern void (*wkScrollbarPainterSetEnabled)(WKScrollbarPainterRef,
+                                            bool enabled);
 extern void (*wkScrollbarPainterPaint)(WKScrollbarPainterRef,
                                        bool enabled,
                                        double value,

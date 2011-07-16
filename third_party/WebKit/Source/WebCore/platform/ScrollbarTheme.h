@@ -44,6 +44,8 @@ class ScrollbarTheme {
   ScrollbarTheme() {}
   virtual ~ScrollbarTheme(){};
 
+  virtual void updateEnabledState(Scrollbar*){};
+
   virtual bool paint(Scrollbar*,
                      GraphicsContext*,
                      const IntRect& /*damageRect*/) {
