@@ -167,8 +167,8 @@ bool RenderSVGPath::shouldStrokeZeroLengthSubpath() const {
 FloatRect RenderSVGPath::zeroLengthSubpathRect() const {
   SVGElement* svgElement = static_cast<SVGElement*>(node());
   float strokeWidth = style()->svgStyle()->strokeWidth().value(svgElement);
-  return FloatRect(m_fillBoundingBox.x() - strokeWidth / 2.,
-                   m_fillBoundingBox.y() - strokeWidth / 2., strokeWidth,
+  return FloatRect(m_fillBoundingBox.x() - strokeWidth / 2,
+                   m_fillBoundingBox.y() - strokeWidth / 2, strokeWidth,
                    strokeWidth);
 }
 
