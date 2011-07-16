@@ -211,6 +211,8 @@ void RenderLayerCompositor::flushPendingLayerChanges() {
   m_flushingLayers = false;
 }
 
+void RenderLayerCompositor::didFlushChangesForLayer(RenderLayer*) {}
+
 RenderLayerCompositor*
 RenderLayerCompositor::enclosingCompositorFlushingLayers() const {
   if (!m_renderView->frameView())
@@ -1685,6 +1687,31 @@ void RenderLayerCompositor::paintContents(const GraphicsLayer* graphicsLayer,
   }
 }
 
+float RenderLayerCompositor::backingScaleFactor() const {
+  Frame* frame = m_renderView->frameView()->frame();
+  if (!frame)
+    return 1;
+  Page* page = frame->page();
+  if (!page)
+    return 1;
+  return page->chrome()->scaleFactor();
+}
+
+float RenderLayerCompositor::pageScaleFactor() const {
+  Frame* frame = m_renderView->frameView()->frame();
+  if (!frame)
+    return 1;
+  Page* page = frame->page();
+  if (!page)
+    return 1;
+  return page->mainFrame()->pageScaleFactor();
+}
+
+void RenderLayerCompositor::didCommitChangesForLayer(
+    const GraphicsLayer*) const {
+  // Nothing to do here yet.
+}
+
 static bool shouldCompositeOverflowControls(ScrollView* view) {
   if (view->platformWidget())
     return false;
@@ -1767,7 +1794,7 @@ void RenderLayerCompositor::ensureRootLayer() {
   if (!m_rootContentLayer) {
     m_rootContentLayer = GraphicsLayer::create(0);
 #ifndef NDEBUG
-    m_rootContentLayer->setName("Root platform");
+    m_rootContentLayer->setName("content root");
 #endif
     m_rootContentLayer->setSize(FloatSize(m_renderView->maxXLayoutOverflow(),
                                           m_renderView->maxYLayoutOverflow()));
@@ -1792,13 +1819,13 @@ void RenderLayerCompositor::ensureRootLayer() {
       // Create a clipping layer if this is an iframe
       m_clipLayer = GraphicsLayer::create(this);
 #ifndef NDEBUG
-      m_clipLayer->setName("iframe Clipping");
+      m_clipLayer->setName("frame clipping");
 #endif
       m_clipLayer->setMasksToBounds(true);
 
       m_scrollLayer = GraphicsLayer::create(this);
 #ifndef NDEBUG
-      m_scrollLayer->setName("iframe scrolling");
+      m_scrollLayer->setName("frame scrolling");
 #endif
 
       // Hook them up
@@ -2009,32 +2036,14 @@ bool RenderLayerCompositor::layerHas3DContent(const RenderLayer* layer) const {
   return false;
 }
 
-void RenderLayerCompositor::pageScaleFactorChanged(float scale,
-                                                   RenderLayer* layer) {
-  if (!layer)
-    layer = rootRenderLayer();
+void RenderLayerCompositor::pageScaleFactorChanged() {
+  // Start at the RenderView's layer, since that's where the scale is applied.
+  RenderLayer* viewLayer = m_renderView->layer();
+  if (!viewLayer->isComposited())
+    return;
 
-  layer->pageScaleFactorChanged(scale);
-
-  if (layer->isStackingContext()) {
-    if (Vector<RenderLayer*>* negZOrderList = layer->negZOrderList()) {
-      size_t listSize = negZOrderList->size();
-      for (size_t i = 0; i < listSize; ++i)
-        pageScaleFactorChanged(scale, negZOrderList->at(i));
-    }
-
-    if (Vector<RenderLayer*>* posZOrderList = layer->posZOrderList()) {
-      size_t listSize = posZOrderList->size();
-      for (size_t i = 0; i < listSize; ++i)
-        pageScaleFactorChanged(scale, posZOrderList->at(i));
-    }
-  }
-
-  if (Vector<RenderLayer*>* normalFlowList = layer->normalFlowList()) {
-    size_t listSize = normalFlowList->size();
-    for (size_t i = 0; i < listSize; ++i)
-      pageScaleFactorChanged(scale, normalFlowList->at(i));
-  }
+  if (GraphicsLayer* rootLayer = viewLayer->backing()->graphicsLayer())
+    rootLayer->notePageScaleFactorChangedIncludingDescendants();
 }
 
 }  // namespace WebCore

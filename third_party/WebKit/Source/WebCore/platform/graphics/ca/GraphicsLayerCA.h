@@ -58,9 +58,6 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   virtual PlatformLayer* platformLayer() const;
   virtual PlatformCALayer* platformCALayer() const { return primaryLayer(); }
 
-  virtual float contentsScale() const { return m_contentsScale; }
-  virtual void setContentsScale(float);
-
   virtual bool setChildren(const Vector<GraphicsLayer*>&);
   virtual void addChild(GraphicsLayer*);
   virtual void addChildAtIndex(GraphicsLayer*, int index);
@@ -124,6 +121,8 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   virtual void setDebugBorder(const Color&, float borderWidth);
 
   virtual void layerDidDisplay(PlatformLayer*);
+
+  virtual void pageScaleFactorChanged();
 
   void recursiveCommitChanges();
 
@@ -409,6 +408,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   typedef unsigned LayerChangeFlags;
   void noteLayerPropertyChanged(LayerChangeFlags flags);
   void noteSublayersChanged();
+  void noteChangesForScaleSensitiveProperties();
 
   void repaintLayerDirtyRects();
 
@@ -435,6 +435,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
 
   ContentsLayerPurpose m_contentsLayerPurpose;
   bool m_contentsLayerHasBackgroundColor : 1;
+  bool m_allowTiledLayer : 1;
 
   RetainPtr<CGImageRef> m_uncorrectedContentsImage;
   RetainPtr<CGImageRef> m_pendingContentsImage;
@@ -481,13 +482,9 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   AnimationsMap m_runningAnimations;
 
   Vector<FloatRect> m_dirtyRects;
+  FloatSize m_pixelAlignmentOffset;
 
   LayerChangeFlags m_uncommittedChanges;
-
-  float clampedContentsScaleForScale(float) const;
-  float m_contentsScale;
-
-  bool m_allowTiledLayer;
 };
 
 }  // namespace WebCore

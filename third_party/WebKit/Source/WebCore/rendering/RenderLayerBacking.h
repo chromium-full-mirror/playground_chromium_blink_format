@@ -152,6 +152,10 @@ class RenderLayerBacking : public GraphicsLayerClient {
                              GraphicsLayerPaintingPhase,
                              const IntRect& clip);
 
+  virtual float backingScaleFactor() const;
+  virtual float pageScaleFactor() const;
+  virtual void didCommitChangesForLayer(const GraphicsLayer*) const;
+
   virtual bool showDebugBorders() const;
   virtual bool showRepaintCounter() const;
 
@@ -159,8 +163,6 @@ class RenderLayerBacking : public GraphicsLayerClient {
 
   // For informative purposes only.
   CompositingLayerType compositingLayerType() const;
-
-  void pageScaleFactorChanged(float);
 
   GraphicsLayer* layerForHorizontalScrollbar() const {
     return m_layerForHorizontalScrollbar.get();
@@ -233,9 +235,6 @@ class RenderLayerBacking : public GraphicsLayerClient {
 
   static int graphicsLayerToCSSProperty(AnimatedPropertyID);
   static AnimatedPropertyID cssToGraphicsLayerProperty(int);
-
-  float pageScaleFactor() const;
-  float backingScaleFactor() const;
 
 #ifndef NDEBUG
   String nameForLayer() const;
