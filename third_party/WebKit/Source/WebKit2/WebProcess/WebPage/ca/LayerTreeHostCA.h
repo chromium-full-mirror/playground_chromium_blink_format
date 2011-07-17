@@ -81,7 +81,6 @@ class LayerTreeHostCA : public LayerTreeHost, WebCore::GraphicsLayerClient {
   virtual bool showDebugBorders() const;
   virtual bool showRepaintCounter() const;
   virtual float backingScaleFactor() const;
-  virtual float pageScaleFactor() const;
   virtual void didCommitChangesForLayer(const WebCore::GraphicsLayer*) const {}
 
   // LayerTreeHostCA
