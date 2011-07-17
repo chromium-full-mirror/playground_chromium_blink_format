@@ -1435,8 +1435,7 @@ JSValue Interpreter::execute(EvalExecutable* eval,
   newCallFrame->init(codeBlock, 0, scopeChain,
                      callFrame->addHostCallFrameFlag(),
                      codeBlock->m_numParameters, 0);
-  newCallFrame->uncheckedR(newCallFrame->hostThisRegister()) =
-      thisValue.toThisObject(newCallFrame);
+  newCallFrame->uncheckedR(newCallFrame->hostThisRegister()) = thisValue;
 
   Profiler** profiler = Profiler::enabledProfilerReference();
   if (*profiler)
@@ -5084,7 +5083,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       int thisRegister = vPC[1].u.operand;
       JSValue thisVal = callFrame->r(thisRegister).jsValue();
-      if (!thisVal.isCell() || thisVal.isString())
+      if (thisVal.isPrimitive())
         callFrame->uncheckedR(thisRegister) =
             JSValue(thisVal.toThisObject(callFrame));
 
