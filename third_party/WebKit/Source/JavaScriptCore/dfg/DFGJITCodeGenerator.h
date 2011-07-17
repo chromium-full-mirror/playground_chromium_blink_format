@@ -386,6 +386,8 @@ class JITCodeGenerator {
   bool isKnownInteger(NodeIndex);
   bool isKnownNumeric(NodeIndex);
 
+  bool isKnownNotInteger(NodeIndex);
+
   // Checks/accessors for constant values.
   bool isConstant(NodeIndex nodeIndex) { return m_jit.isConstant(nodeIndex); }
   bool isJSConstant(NodeIndex nodeIndex) {
@@ -550,6 +552,9 @@ class JITCodeGenerator {
                                     NodeIndex branchNodeIndex,
                                     MacroAssembler::RelationalCondition,
                                     Z_DFGOperation_EJJ helperFunction);
+  void nonSpeculativeNonPeepholeCompare(Node&,
+                                        MacroAssembler::RelationalCondition,
+                                        Z_DFGOperation_EJJ helperFunction);
   bool nonSpeculativeCompare(Node&,
                              MacroAssembler::RelationalCondition,
                              Z_DFGOperation_EJJ helperFunction);
