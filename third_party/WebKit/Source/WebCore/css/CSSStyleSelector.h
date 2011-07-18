@@ -400,6 +400,9 @@ class CSSStyleSelector {
     mutable HashSet<LinkHash, LinkHashHash> m_linksCheckedForVisitedState;
   };
 
+  StyleImage* styleImage(CSSPropertyID, CSSValue*);
+  StyleImage* cachedOrPendingFromValue(CSSPropertyID, CSSImageValue*);
+
  private:
   static RenderStyle* s_styleNotYetAvailable;
 
@@ -445,10 +448,6 @@ class CSSStyleSelector {
 #endif
 
   void loadPendingImages();
-
-  StyleImage* styleImage(CSSPropertyID, CSSValue* value);
-  StyleImage* cachedOrPendingFromValue(CSSPropertyID property,
-                                       CSSImageValue* value);
 
   // We collect the set of decls that match in |m_matchedDecls|.  We then walk
   // the
