@@ -160,7 +160,7 @@ bool RenderSVGPath::shouldStrokeZeroLengthSubpath() const {
   // ‘stroke-linecap’ property has a value of butt
   // but shall be stroked if the ‘stroke-linecap’ property has a value of round
   // or square
-  return style()->svgStyle()->capStyle() == SquareCap &&
+  return style()->svgStyle()->capStyle() != ButtCap &&
          !m_fillBoundingBox.width() && !m_fillBoundingBox.height();
 }
 
@@ -182,7 +182,10 @@ void RenderSVGPath::setupSquareCapPath(Path*& usePath, int& applyMode) {
   applyMode = ApplyToFillMode;
   usePath = &tempPath;
   usePath->clear();
-  usePath->addRect(zeroLengthSubpathRect());
+  if (style()->svgStyle()->capStyle() == SquareCap)
+    usePath->addRect(zeroLengthSubpathRect());
+  else
+    usePath->addEllipse(zeroLengthSubpathRect());
 }
 
 bool RenderSVGPath::setupNonScalingStrokePath(
