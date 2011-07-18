@@ -447,6 +447,11 @@ class JIT : private JSInterfaceJIT {
 
   void emitWriteBarrier(RegisterID owner, RegisterID scratch);
 
+  template <typename T>
+  void emitAllocateJSFinalObject(T structure,
+                                 RegisterID result,
+                                 RegisterID scratch);
+
 #if USE(JSVALUE32_64)
   bool getOperandConstantImmediateInt(unsigned op1,
                                       unsigned op2,
@@ -1138,6 +1143,7 @@ class JIT : private JSInterfaceJIT {
   void emitSlow_op_call_varargs(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_construct(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_convert_this(Instruction*, Vector<SlowCaseEntry>::iterator&);
+  void emitSlow_op_create_this(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_div(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_eq(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_get_by_id(Instruction*, Vector<SlowCaseEntry>::iterator&);
@@ -1177,6 +1183,7 @@ class JIT : private JSInterfaceJIT {
   void emitSlow_op_mul(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_negate(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_neq(Instruction*, Vector<SlowCaseEntry>::iterator&);
+  void emitSlow_op_new_object(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_not(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_nstricteq(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_post_dec(Instruction*, Vector<SlowCaseEntry>::iterator&);
