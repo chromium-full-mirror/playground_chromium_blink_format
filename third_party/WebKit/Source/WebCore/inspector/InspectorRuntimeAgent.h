@@ -43,6 +43,7 @@ class InjectedScriptManager;
 class InspectorArray;
 class InspectorObject;
 class InspectorValue;
+class ScriptDebugServer;
 
 typedef String ErrorString;
 
@@ -57,6 +58,7 @@ class InspectorRuntimeAgent {
                 const String& expression,
                 const String* const objectGroup,
                 const bool* const includeCommandLineAPI,
+                const bool* const doNotPauseOnExceptions,
                 RefPtr<InspectorObject>* result,
                 bool* wasThrown);
   void evaluateOn(ErrorString*,
@@ -75,12 +77,19 @@ class InspectorRuntimeAgent {
                         const String& expression);
   void releaseObjectGroup(ErrorString*, const String& objectGroup);
 
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+  void setScriptDebugServer(ScriptDebugServer*);
+#endif
+
  protected:
   explicit InspectorRuntimeAgent(InjectedScriptManager*);
   virtual ScriptState* getDefaultInspectedState() = 0;
 
  private:
   InjectedScriptManager* m_injectedScriptManager;
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+  ScriptDebugServer* m_scriptDebugServer;
+#endif
 };
 
 }  // namespace WebCore

@@ -38,11 +38,21 @@
 #include "InspectorValues.h"
 #include <wtf/PassRefPtr.h>
 
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+#include "ScriptDebugServer.h"
+#endif
+
 namespace WebCore {
 
 InspectorRuntimeAgent::InspectorRuntimeAgent(
     InjectedScriptManager* injectedScriptManager)
-    : m_injectedScriptManager(injectedScriptManager) {}
+    : m_injectedScriptManager(injectedScriptManager)
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+      ,
+      m_scriptDebugServer(0)
+#endif
+{
+}
 
 InspectorRuntimeAgent::~InspectorRuntimeAgent() {}
 
@@ -50,6 +60,7 @@ void InspectorRuntimeAgent::evaluate(ErrorString* errorString,
                                      const String& expression,
                                      const String* const objectGroup,
                                      const bool* const includeCommandLineAPI,
+                                     const bool* const doNotPauseOnExceptions,
                                      RefPtr<InspectorObject>* result,
                                      bool* wasThrown) {
   InjectedScript injectedScript =
@@ -58,10 +69,28 @@ void InspectorRuntimeAgent::evaluate(ErrorString* errorString,
     *errorString = "Inspected frame has gone";
     return;
   }
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+  ASSERT(m_scriptDebugServer);
+  bool pauseStateChanged = false;
+  ScriptDebugServer::PauseOnExceptionsState presentState =
+      m_scriptDebugServer->pauseOnExceptionsState();
+  if (doNotPauseOnExceptions && *doNotPauseOnExceptions &&
+      presentState != ScriptDebugServer::DontPauseOnExceptions) {
+    m_scriptDebugServer->setPauseOnExceptionsState(
+        ScriptDebugServer::DontPauseOnExceptions);
+    pauseStateChanged = true;
+  }
+#endif
+
   injectedScript.evaluate(
       errorString, expression, objectGroup ? *objectGroup : "",
       includeCommandLineAPI ? *includeCommandLineAPI : false, result,
       wasThrown);
+
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+  if (pauseStateChanged)
+    m_scriptDebugServer->setPauseOnExceptionsState(presentState);
+#endif
 }
 
 void InspectorRuntimeAgent::evaluateOn(ErrorString* errorString,
@@ -118,6 +147,13 @@ void InspectorRuntimeAgent::releaseObjectGroup(ErrorString*,
                                                const String& objectGroup) {
   m_injectedScriptManager->releaseObjectGroup(objectGroup);
 }
+
+#if ENABLE(JAVASCRIPT_DEBUGGER)
+void InspectorRuntimeAgent::setScriptDebugServer(
+    ScriptDebugServer* scriptDebugServer) {
+  m_scriptDebugServer = scriptDebugServer;
+}
+#endif
 
 }  // namespace WebCore
 
