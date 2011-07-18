@@ -38,9 +38,11 @@ void WebEditorClient::getEditorCommandsForKeyEvent(
   ASSERT(event->type() == eventNames().keydownEvent ||
          event->type() == eventNames().keypressEvent);
 
-  // First try to interpret the command in the UI and get the commands.
+  /* First try to interpret the command in the UI and get the commands.
+     UI needs to receive event type because only knows current
+     NativeWebKeyboardEvent.*/
   WebProcess::shared().connection()->sendSync(
-      Messages::WebPageProxy::GetEditorCommandsForKeyEvent(),
+      Messages::WebPageProxy::GetEditorCommandsForKeyEvent(event->type()),
       Messages::WebPageProxy::GetEditorCommandsForKeyEvent::Reply(
           pendingEditorCommands),
       m_page->pageID(), CoreIPC::Connection::NoTimeout);

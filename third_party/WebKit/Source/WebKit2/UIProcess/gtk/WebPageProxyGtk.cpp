@@ -45,8 +45,9 @@ String WebPageProxy::standardUserAgent(
 }
 
 void WebPageProxy::getEditorCommandsForKeyEvent(
+    const AtomicString& eventType,
     Vector<WTF::String>& commandsList) {
-  m_pageClient->getEditorCommandsForKeyEvent(m_keyEventQueue.first(),
+  m_pageClient->getEditorCommandsForKeyEvent(m_keyEventQueue.first(), eventType,
                                              commandsList);
 }
 
