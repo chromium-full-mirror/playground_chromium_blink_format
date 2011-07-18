@@ -32,6 +32,8 @@
 #include "Timer.h"
 #include <wtf/CurrentTime.h>
 
+using namespace std;
+
 namespace WebCore {
 
 // Fire timers for this length of time, and then quit to let the run loop
@@ -79,7 +81,9 @@ void ThreadTimers::updateSharedTimer() {
   if (m_firingTimers || m_timerHeap.isEmpty())
     m_sharedTimer->stop();
   else
-    m_sharedTimer->setFireTime(m_timerHeap.first()->m_nextFireTime);
+    m_sharedTimer->setFireInterval(
+        max(m_timerHeap.first()->m_nextFireTime - monotonicallyIncreasingTime(),
+            0.0));
 }
 
 void ThreadTimers::sharedTimerFired() {
@@ -93,7 +97,7 @@ void ThreadTimers::sharedTimerFiredInternal() {
     return;
   m_firingTimers = true;
 
-  double fireTime = currentTime();
+  double fireTime = monotonicallyIncreasingTime();
   double timeToQuit = fireTime + maxDurationOfFiringTimers;
 
   while (!m_timerHeap.isEmpty() &&
@@ -111,7 +115,7 @@ void ThreadTimers::sharedTimerFiredInternal() {
 
     // Catch the case where the timer asked timers to fire in a nested event
     // loop, or we are over time limit.
-    if (!m_firingTimers || timeToQuit < currentTime())
+    if (!m_firingTimers || timeToQuit < monotonicallyIncreasingTime())
       break;
   }
 

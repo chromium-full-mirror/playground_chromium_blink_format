@@ -59,14 +59,13 @@ void stopSharedTimer() {
   }
 }
 
-void addNewTimer(double fireTime) {
-  double interval = fireTime - currentTime();
+void addNewTimer(double interval) {
   stopSharedTimer();
 
   _sharedTimer = ecore_timer_loop_add(interval, timerEvent, 0);
 }
 
-void setSharedTimerFireTime(double fireTime) {
-  addNewTimer(fireTime);
+void setSharedTimerFireInterval(double interval) {
+  addNewTimer(interval);
 }
 }

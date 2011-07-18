@@ -34,8 +34,8 @@ void setSharedTimerFiredFunction(void (*f)()) {
   PlatformBridge::setSharedTimerFiredFunction(f);
 }
 
-void setSharedTimerFireTime(double fireTime) {
-  PlatformBridge::setSharedTimerFireTime(fireTime);
+void setSharedTimerFireInterval(double fireTime) {
+  PlatformBridge::setSharedTimerFireInterval(fireTime);
 }
 
 void stopSharedTimer() {

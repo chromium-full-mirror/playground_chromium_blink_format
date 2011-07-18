@@ -643,8 +643,8 @@ void PlatformBridge::setSharedTimerFiredFunction(void (*func)()) {
   webKitClient()->setSharedTimerFiredFunction(func);
 }
 
-void PlatformBridge::setSharedTimerFireTime(double fireTime) {
-  webKitClient()->setSharedTimerFireTime(fireTime);
+void PlatformBridge::setSharedTimerFireInterval(double interval) {
+  webKitClient()->setSharedTimerFireInterval(interval);
 }
 
 void PlatformBridge::stopSharedTimer() {

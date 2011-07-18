@@ -48,17 +48,10 @@ static gboolean timeout_cb(gpointer) {
   return FALSE;
 }
 
-void setSharedTimerFireTime(double fireTime) {
+void setSharedTimerFireInterval(double interval) {
   ASSERT(sharedTimerFiredFunction);
 
-  double interval = fireTime - currentTime();
-  guint intervalInMS;
-  if (interval < 0)
-    intervalInMS = 0;
-  else {
-    interval *= 1000;
-    intervalInMS = (guint)interval;
-  }
+  guint intervalInMS = static_cast<guint>(interval * 1000);
 
   stopSharedTimer();
   sharedTimer =
