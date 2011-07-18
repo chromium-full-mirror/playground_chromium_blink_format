@@ -385,6 +385,7 @@ class JITCodeGenerator {
 
   bool isKnownInteger(NodeIndex);
   bool isKnownNumeric(NodeIndex);
+  bool isKnownCell(NodeIndex);
 
   bool isKnownNotInteger(NodeIndex);
 
@@ -407,6 +408,11 @@ class JITCodeGenerator {
   }
   JSValue valueOfJSConstant(NodeIndex nodeIndex) {
     return m_jit.valueOfJSConstant(nodeIndex);
+  }
+  bool isNullConstant(NodeIndex nodeIndex) {
+    if (!isConstant(nodeIndex))
+      return false;
+    return valueOfJSConstant(nodeIndex).isNull();
   }
 
   Identifier* identifier(unsigned index) {
@@ -547,6 +553,13 @@ class JITCodeGenerator {
                        GPRReg resultGPR,
                        unsigned identifierNumber,
                        JITCompiler::Jump slowPathTarget = JITCompiler::Jump());
+
+  void nonSpeculativeNonPeepholeCompareNull(NodeIndex operand,
+                                            bool invert = false);
+  void nonSpeculativePeepholeBranchNull(NodeIndex operand,
+                                        NodeIndex branchNodeIndex,
+                                        bool invert = false);
+  bool nonSpeculativeCompareNull(Node&, NodeIndex operand, bool invert = false);
 
   void nonSpeculativePeepholeBranch(Node&,
                                     NodeIndex branchNodeIndex,
