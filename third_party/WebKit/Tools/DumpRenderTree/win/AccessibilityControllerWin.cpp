@@ -43,14 +43,16 @@ AccessibilityController::AccessibilityController()
     : m_focusEventHook(0),
       m_scrollingStartEventHook(0),
       m_valueChangeEventHook(0),
-      m_allEventsHook(0) {}
+      m_allEventsHook(0),
+      m_notificationsEventHook(0) {}
 
 AccessibilityController::~AccessibilityController() {
   setLogFocusEvents(false);
+  setLogAccessibilityEvents(false);
   setLogValueChangeEvents(false);
 
-  if (m_allEventsHook)
-    UnhookWinEvent(m_allEventsHook);
+  if (m_notificationsEventHook)
+    UnhookWinEvent(m_notificationsEventHook);
 
   for (HashMap<PlatformUIElement, JSObjectRef>::iterator it =
            m_notificationListeners.begin();
@@ -133,6 +135,10 @@ static void CALLBACK logEventProc(HWINEVENTHOOK,
   switch (event) {
     case EVENT_OBJECT_FOCUS:
       printf("Received focus event for object '%S'.\n", name.c_str());
+      break;
+
+    case EVENT_OBJECT_SELECTION:
+      printf("Received selection event for object '%S'.\n", name.c_str());
       break;
 
     case EVENT_OBJECT_VALUECHANGE: {
@@ -225,7 +231,27 @@ void AccessibilityController::setLogScrollingStartEvents(
   ASSERT(m_scrollingStartEventHook);
 }
 
-void AccessibilityController::setLogAccessibilityEvents(bool) {}
+void AccessibilityController::setLogAccessibilityEvents(
+    bool logAccessibilityEvents) {
+  if (!!m_allEventsHook == logAccessibilityEvents)
+    return;
+
+  if (!logAccessibilityEvents) {
+    UnhookWinEvent(m_allEventsHook);
+    m_allEventsHook = 0;
+    return;
+  }
+
+  // Ensure that accessibility is initialized for the WebView by querying for
+  // the root accessible object.
+  rootElement();
+
+  m_allEventsHook =
+      SetWinEventHook(EVENT_MIN, EVENT_MAX, GetModuleHandle(0), logEventProc,
+                      GetCurrentProcessId(), 0, WINEVENT_INCONTEXT);
+
+  ASSERT(m_allEventsHook);
+}
 
 static string stringEvent(DWORD event) {
   switch (event) {
@@ -317,8 +343,8 @@ void AccessibilityController::notificationReceived(PlatformUIElement element,
 void AccessibilityController::addNotificationListener(
     PlatformUIElement element,
     JSObjectRef functionCallback) {
-  if (!m_allEventsHook)
-    m_allEventsHook = SetWinEventHook(
+  if (!m_notificationsEventHook)
+    m_notificationsEventHook = SetWinEventHook(
         EVENT_MIN, EVENT_MAX, GetModuleHandle(0), notificationListenerProc,
         GetCurrentProcessId(), 0, WINEVENT_INCONTEXT);
 
