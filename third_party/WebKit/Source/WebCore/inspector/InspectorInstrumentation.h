@@ -205,6 +205,7 @@ class InspectorInstrumentation {
   static void frameDetachedFromParent(Frame*);
   static void didCommitLoad(Frame*, DocumentLoader*);
   static void frameDestroyed(Frame*);
+  static void loaderDetachedFromFrame(Frame*, DocumentLoader*);
 
   static InspectorInstrumentationCookie willWriteHTML(Document*,
                                                       unsigned int length,
@@ -466,6 +467,8 @@ class InspectorInstrumentation {
   static void frameDetachedFromParentImpl(InstrumentingAgents*, Frame*);
   static void didCommitLoadImpl(InstrumentingAgents*, Page*, DocumentLoader*);
   static void frameDestroyedImpl(InstrumentingAgents*, Frame*);
+  static void loaderDetachedFromFrameImpl(InstrumentingAgents*,
+                                          DocumentLoader*);
 
   static InspectorInstrumentationCookie willWriteHTMLImpl(
       InstrumentingAgents*,
@@ -1247,12 +1250,19 @@ inline void InspectorInstrumentation::didCommitLoad(Frame* frame,
 
 inline void InspectorInstrumentation::frameDestroyed(Frame* frame) {
 #if ENABLE(INSPECTOR)
-  Page* page = frame->page();
-  if (!page)
-    return;
   if (InstrumentingAgents* instrumentingAgents =
-          instrumentingAgentsForPage(page))
+          instrumentingAgentsForFrame(frame))
     frameDestroyedImpl(instrumentingAgents, frame);
+#endif
+}
+
+inline void InspectorInstrumentation::loaderDetachedFromFrame(
+    Frame* frame,
+    DocumentLoader* loader) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForFrame(frame))
+    loaderDetachedFromFrameImpl(instrumentingAgents, loader);
 #endif
 }
 

@@ -819,6 +819,14 @@ void InspectorInstrumentation::frameDestroyedImpl(
     inspectorPageAgent->frameDestroyed(frame);
 }
 
+void InspectorInstrumentation::loaderDetachedFromFrameImpl(
+    InstrumentingAgents* instrumentingAgents,
+    DocumentLoader* loader) {
+  if (InspectorPageAgent* inspectorPageAgent =
+          instrumentingAgents->inspectorPageAgent())
+    inspectorPageAgent->loaderDetachedFromFrame(loader);
+}
+
 InspectorInstrumentationCookie InspectorInstrumentation::willWriteHTMLImpl(
     InstrumentingAgents* instrumentingAgents,
     unsigned int length,

@@ -128,6 +128,7 @@ class InspectorPageAgent {
   void frameNavigated(DocumentLoader*);
   void frameDetached(Frame*);
   void frameDestroyed(Frame*);
+  void loaderDetachedFromFrame(DocumentLoader*);
 
   // Inspector Controller API
   void setFrontend(InspectorFrontend*);
@@ -156,6 +157,7 @@ class InspectorPageAgent {
   Vector<String> m_scriptsToEvaluateOnLoad;
   HashMap<Frame*, String> m_frameToIdentifier;
   HashMap<String, Frame*> m_identifierToFrame;
+  HashMap<DocumentLoader*, String> m_loaderToIdentifier;
 };
 
 }  // namespace WebCore
