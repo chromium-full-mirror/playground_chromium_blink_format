@@ -1923,7 +1923,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         goto vm_throw;
       }
       callFrame->uncheckedR(dst) = JSValue(RegExpObject::create(
-          globalData, callFrame->lexicalGlobalObject(),
+          *globalData, callFrame->lexicalGlobalObject(),
           callFrame->scopeChain()->globalObject->regExpStructure(), regExp));
 
       vPC += OPCODE_LENGTH(op_new_regexp);
@@ -3807,7 +3807,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         NEXT_INSTRUCTION();
       }
       if (!arguments) {
-        Arguments* arguments = Arguments::create(globalData, callFrame);
+        Arguments* arguments = Arguments::create(*globalData, callFrame);
         callFrame->uncheckedR(argumentsRegister) = JSValue(arguments);
         callFrame->uncheckedR(unmodifiedArgumentsRegister(argumentsRegister)) =
             JSValue(arguments);
@@ -5020,7 +5020,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       int activationReg = vPC[1].u.operand;
       if (!callFrame->r(activationReg).jsValue()) {
         JSActivation* activation = JSActivation::create(
-            globalData, callFrame,
+            *globalData, callFrame,
             static_cast<FunctionExecutable*>(codeBlock->ownerExecutable()));
         callFrame->r(activationReg) = JSValue(activation);
         callFrame->setScopeChain(callFrame->scopeChain()->push(activation));
@@ -5114,7 +5114,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       int dst = vPC[1].u.operand;
 
       if (!callFrame->r(dst).jsValue()) {
-        Arguments* arguments = Arguments::create(globalData, callFrame);
+        Arguments* arguments = Arguments::create(*globalData, callFrame);
         callFrame->uncheckedR(dst) = JSValue(arguments);
         callFrame->uncheckedR(unmodifiedArgumentsRegister(dst)) =
             JSValue(arguments);
