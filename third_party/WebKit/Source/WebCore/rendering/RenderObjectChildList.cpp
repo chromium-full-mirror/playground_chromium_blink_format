@@ -177,7 +177,7 @@ void RenderObjectChildList::appendChildNode(RenderObject* owner,
     RenderLayer* layer = 0;
     if (newChild->firstChild() || newChild->hasLayer()) {
       layer = owner->enclosingLayer();
-      newChild->addLayers(layer, newChild);
+      newChild->addLayers(layer);
     }
 
     // if the new child is visible but this object was not, tell the layer it
@@ -247,7 +247,7 @@ void RenderObjectChildList::insertChildNode(RenderObject* owner,
     RenderLayer* layer = 0;
     if (child->firstChild() || child->hasLayer()) {
       layer = owner->enclosingLayer();
-      child->addLayers(layer, child);
+      child->addLayers(layer);
     }
 
     // if the new child is visible but this object was not, tell the layer it
