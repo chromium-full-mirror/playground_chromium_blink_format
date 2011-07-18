@@ -1922,8 +1922,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
             callFrame, "Invalid flags supplied to RegExp constructor.");
         goto vm_throw;
       }
-      callFrame->uncheckedR(dst) = JSValue(new (globalData) RegExpObject(
-          callFrame->lexicalGlobalObject(),
+      callFrame->uncheckedR(dst) = JSValue(RegExpObject::create(
+          globalData, callFrame->lexicalGlobalObject(),
           callFrame->scopeChain()->globalObject->regExpStructure(), regExp));
 
       vPC += OPCODE_LENGTH(op_new_regexp);
@@ -3807,7 +3807,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         NEXT_INSTRUCTION();
       }
       if (!arguments) {
-        Arguments* arguments = new (globalData) Arguments(callFrame);
+        Arguments* arguments = Arguments::create(globalData, callFrame);
         callFrame->uncheckedR(argumentsRegister) = JSValue(arguments);
         callFrame->uncheckedR(unmodifiedArgumentsRegister(argumentsRegister)) =
             JSValue(arguments);
@@ -5019,8 +5019,8 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
       int activationReg = vPC[1].u.operand;
       if (!callFrame->r(activationReg).jsValue()) {
-        JSActivation* activation = new (globalData) JSActivation(
-            callFrame,
+        JSActivation* activation = JSActivation::create(
+            globalData, callFrame,
             static_cast<FunctionExecutable*>(codeBlock->ownerExecutable()));
         callFrame->r(activationReg) = JSValue(activation);
         callFrame->setScopeChain(callFrame->scopeChain()->push(activation));
@@ -5114,7 +5114,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       int dst = vPC[1].u.operand;
 
       if (!callFrame->r(dst).jsValue()) {
-        Arguments* arguments = new (globalData) Arguments(callFrame);
+        Arguments* arguments = Arguments::create(globalData, callFrame);
         callFrame->uncheckedR(dst) = JSValue(arguments);
         callFrame->uncheckedR(unmodifiedArgumentsRegister(dst)) =
             JSValue(arguments);
@@ -5606,13 +5606,15 @@ JSValue Interpreter::retrieveArguments(CallFrame* callFrame,
     if (JSValue arguments =
             functionCallFrame->uncheckedR(argumentsRegister).jsValue())
       return arguments;
-    JSValue arguments = JSValue(new (callFrame) Arguments(functionCallFrame));
+    JSValue arguments =
+        JSValue(Arguments::create(callFrame->globalData(), functionCallFrame));
     functionCallFrame->r(argumentsRegister) = arguments;
     functionCallFrame->r(realArgumentsRegister) = arguments;
     return arguments;
   }
 
-  Arguments* arguments = new (functionCallFrame) Arguments(functionCallFrame);
+  Arguments* arguments =
+      Arguments::create(functionCallFrame->globalData(), functionCallFrame);
   arguments->copyRegisters(functionCallFrame->globalData());
   return arguments;
 }

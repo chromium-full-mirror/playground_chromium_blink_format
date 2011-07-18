@@ -27,8 +27,14 @@
 namespace JSC {
 
 class BooleanObject : public JSWrapperObject {
+ protected:
+  BooleanObject(JSGlobalData&, Structure*);
+
  public:
-  explicit BooleanObject(JSGlobalData&, Structure*);
+  static BooleanObject* create(JSGlobalData& globalData, Structure* structure) {
+    return new (allocateCell<BooleanObject>(globalData.heap))
+        BooleanObject(globalData, structure);
+  }
 
   static const ClassInfo s_info;
 

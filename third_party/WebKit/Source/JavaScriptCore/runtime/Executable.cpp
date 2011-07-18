@@ -91,7 +91,7 @@ ProgramExecutable::~ProgramExecutable() {}
 const ClassInfo FunctionExecutable::s_info = {"FunctionExecutable",
                                               &ScriptExecutable::s_info, 0, 0};
 
-FunctionExecutable::FunctionExecutable(JSGlobalData* globalData,
+FunctionExecutable::FunctionExecutable(JSGlobalData& globalData,
                                        const Identifier& name,
                                        const SourceCode& source,
                                        bool forceUsesArguments,
@@ -99,7 +99,7 @@ FunctionExecutable::FunctionExecutable(JSGlobalData* globalData,
                                        bool inStrictContext,
                                        int firstLine,
                                        int lastLine)
-    : ScriptExecutable(globalData->functionExecutableStructure.get(),
+    : ScriptExecutable(globalData.functionExecutableStructure.get(),
                        globalData,
                        source,
                        inStrictContext),
@@ -548,7 +548,7 @@ FunctionExecutable* FunctionExecutable::fromGlobalCode(
   FunctionBodyNode* body = static_cast<FuncExprNode*>(funcExpr)->body();
   ASSERT(body);
 
-  return FunctionExecutable::create(&exec->globalData(), functionName,
+  return FunctionExecutable::create(exec->globalData(), functionName,
                                     body->source(), body->usesArguments(),
                                     body->parameters(), body->isStrictMode(),
                                     body->lineNo(), body->lastLine());

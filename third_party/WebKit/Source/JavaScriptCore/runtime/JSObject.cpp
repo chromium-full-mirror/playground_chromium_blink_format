@@ -373,7 +373,7 @@ void JSObject::defineGetter(ExecState* exec,
 
   JSGlobalData& globalData = exec->globalData();
   PutPropertySlot slot;
-  GetterSetter* getterSetter = new (exec) GetterSetter(exec);
+  GetterSetter* getterSetter = GetterSetter::create(exec);
   putDirectInternal(globalData, propertyName, getterSetter, attributes | Getter,
                     true, slot);
 
@@ -402,7 +402,7 @@ void JSObject::defineSetter(ExecState* exec,
   }
 
   PutPropertySlot slot;
-  GetterSetter* getterSetter = new (exec) GetterSetter(exec);
+  GetterSetter* getterSetter = GetterSetter::create(exec);
   putDirectInternal(exec->globalData(), propertyName, getterSetter,
                     attributes | Setter, true, slot);
 
@@ -712,7 +712,7 @@ static bool putDescriptor(ExecState* exec,
   if (descriptor.isGenericDescriptor() || descriptor.isDataDescriptor()) {
     if (descriptor.isGenericDescriptor() &&
         oldDescriptor.isAccessorDescriptor()) {
-      GetterSetter* accessor = new (exec) GetterSetter(exec);
+      GetterSetter* accessor = GetterSetter::create(exec);
       if (oldDescriptor.getter()) {
         attributes |= Getter;
         accessor->setGetter(exec->globalData(),

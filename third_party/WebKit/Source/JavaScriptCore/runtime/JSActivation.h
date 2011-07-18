@@ -40,10 +40,18 @@ class Arguments;
 class Register;
 
 class JSActivation : public JSVariableObject {
+ private:
   typedef JSVariableObject Base;
+  JSActivation(CallFrame*, FunctionExecutable*);
 
  public:
-  JSActivation(CallFrame*, FunctionExecutable*);
+  static JSActivation* create(JSGlobalData& globalData,
+                              CallFrame* callFrame,
+                              FunctionExecutable* funcExec) {
+    return new (allocateCell<JSActivation>(globalData.heap))
+        JSActivation(callFrame, funcExec);
+  }
+
   virtual ~JSActivation();
 
   virtual void visitChildren(SlotVisitor&);

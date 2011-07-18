@@ -45,7 +45,7 @@ NativeErrorConstructor::NativeErrorConstructor(ExecState* exec,
                        Identifier(exec, nameAndMessage)) {
   ASSERT(inherits(&s_info));
 
-  NativeErrorPrototype* prototype = new (exec) NativeErrorPrototype(
+  NativeErrorPrototype* prototype = NativeErrorPrototype::create(
       exec, globalObject, prototypeStructure, nameAndMessage, this);
 
   putDirect(exec->globalData(), exec->propertyNames().length, jsNumber(1),

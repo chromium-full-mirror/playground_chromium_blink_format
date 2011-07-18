@@ -613,7 +613,7 @@ JSValue JSCallbackObject<Base>::staticFunctionGetter(
               staticFunctions->get(propertyName.impl())) {
         if (JSObjectCallAsFunctionCallback callAsFunction =
                 entry->callAsFunction) {
-          JSObject* o = new (exec) JSCallbackFunction(
+          JSObject* o = JSCallbackFunction::create(
               exec, asGlobalObject(thisObj->getAnonymousValue(0)),
               callAsFunction, propertyName);
           thisObj->putDirect(exec->globalData(), propertyName, o,

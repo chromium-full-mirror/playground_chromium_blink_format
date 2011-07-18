@@ -105,10 +105,10 @@ constructWithStringConstructor(ExecState* exec) {
       asInternalFunction(exec->callee())->globalObject();
   if (!exec->argumentCount())
     return JSValue::encode(
-        new (exec) StringObject(exec, globalObject->stringObjectStructure()));
+        StringObject::create(exec, globalObject->stringObjectStructure()));
   return JSValue::encode(
-      new (exec) StringObject(exec, globalObject->stringObjectStructure(),
-                              exec->argument(0).toString(exec)));
+      StringObject::create(exec, globalObject->stringObjectStructure(),
+                           exec->argument(0).toString(exec)));
 }
 
 ConstructType StringConstructor::getConstructData(

@@ -923,10 +923,10 @@ JSValue convertQVariantToValue(ExecState* exec,
                               : NoFlags;
 
       JSC::RegExp* regExp =
-          JSC::RegExp::create(&exec->globalData(), pattern, flags);
+          JSC::RegExp::create(exec->globalData(), pattern, flags);
       if (regExp->isValid())
-        return new (exec) RegExpObject(
-            exec->lexicalGlobalObject(),
+        return RegExpObject::create(
+            exec, exec->lexicalGlobalObject(),
             exec->lexicalGlobalObject()->regExpStructure(), regExp);
       return jsNull();
     }
@@ -959,7 +959,7 @@ JSValue convertQVariantToValue(ExecState* exec,
     double ms =
         gregorianDateTimeToMS(exec, dt, time.msec(), /*inputIsUTC*/ false);
 
-    return new (exec) DateInstance(
+    return DateInstance::create(
         exec, exec->lexicalGlobalObject()->dateStructure(), trunc(ms));
   }
 

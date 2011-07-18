@@ -79,7 +79,7 @@ JSObjectRef JSObjectMake(JSContextRef ctx, JSClassRef jsClass, void* data) {
     return toRef(constructEmptyObject(exec));
 
   JSCallbackObject<JSObjectWithGlobalObject>* object =
-      new (exec) JSCallbackObject<JSObjectWithGlobalObject>(
+      JSCallbackObject<JSObjectWithGlobalObject>::create(
           exec, exec->lexicalGlobalObject(),
           exec->lexicalGlobalObject()->callbackObjectStructure(), jsClass,
           data);
@@ -99,8 +99,8 @@ JSObjectRef JSObjectMakeFunctionWithCallback(
   Identifier nameID = name ? name->identifier(&exec->globalData())
                            : Identifier(exec, "anonymous");
 
-  return toRef(new (exec) JSCallbackFunction(exec, exec->lexicalGlobalObject(),
-                                             callAsFunction, nameID));
+  return toRef(JSCallbackFunction::create(exec, exec->lexicalGlobalObject(),
+                                          callAsFunction, nameID));
 }
 
 JSObjectRef JSObjectMakeConstructor(
@@ -114,8 +114,8 @@ JSObjectRef JSObjectMakeConstructor(
   if (!jsPrototype)
     jsPrototype = exec->lexicalGlobalObject()->objectPrototype();
 
-  JSCallbackConstructor* constructor = new (exec) JSCallbackConstructor(
-      exec->lexicalGlobalObject(),
+  JSCallbackConstructor* constructor = JSCallbackConstructor::create(
+      exec, exec->lexicalGlobalObject(),
       exec->lexicalGlobalObject()->callbackConstructorStructure(), jsClass,
       callAsConstructor);
   constructor->putDirect(exec->globalData(), exec->propertyNames().prototype,

@@ -77,10 +77,10 @@ struct RegExpRepresentation {
   OwnPtr<Yarr::BytecodePattern> m_regExpBytecode;
 };
 
-RegExp::RegExp(JSGlobalData* globalData,
+RegExp::RegExp(JSGlobalData& globalData,
                const UString& patternString,
                RegExpFlags flags)
-    : JSCell(*globalData, globalData->regExpStructure.get()),
+    : JSCell(globalData, globalData.regExpStructure.get()),
       m_state(NotCompiled),
       m_patternString(patternString),
       m_flags(flags),
@@ -102,10 +102,17 @@ RegExp::RegExp(JSGlobalData* globalData,
 
 RegExp::~RegExp() {}
 
-RegExp* RegExp::create(JSGlobalData* globalData,
+RegExp* RegExp::createWithoutCaching(JSGlobalData& globalData,
+                                     const UString& patternString,
+                                     RegExpFlags flags) {
+  return new (allocateCell<RegExp>(globalData.heap))
+      RegExp(globalData, patternString, flags);
+}
+
+RegExp* RegExp::create(JSGlobalData& globalData,
                        const UString& patternString,
                        RegExpFlags flags) {
-  return globalData->regExpCache()->lookupOrCreate(patternString, flags);
+  return globalData.regExpCache()->lookupOrCreate(patternString, flags);
 }
 
 void RegExp::compile(JSGlobalData* globalData) {

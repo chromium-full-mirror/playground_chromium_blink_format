@@ -43,7 +43,7 @@ class StructureChain : public JSCell {
 
  public:
   static StructureChain* create(JSGlobalData& globalData, Structure* head) {
-    return new (&globalData) StructureChain(
+    return new (allocateCell<StructureChain>(globalData.heap)) StructureChain(
         globalData, globalData.structureChainStructure.get(), head);
   }
   WriteBarrier<Structure>* head() { return m_vector.get(); }

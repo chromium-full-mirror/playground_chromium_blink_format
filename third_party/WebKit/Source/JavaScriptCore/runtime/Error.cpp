@@ -41,7 +41,7 @@ static const char* sourceURLPropertyName = "sourceURL";
 
 JSObject* createError(JSGlobalObject* globalObject, const UString& message) {
   ASSERT(!message.isEmpty());
-  return ErrorInstance::create(&globalObject->globalData(),
+  return ErrorInstance::create(globalObject->globalData(),
                                globalObject->errorStructure(), message);
 }
 
@@ -49,7 +49,7 @@ JSObject* createEvalError(JSGlobalObject* globalObject,
                           const UString& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(
-      &globalObject->globalData(),
+      globalObject->globalData(),
       globalObject->evalErrorConstructor()->errorStructure(), message);
 }
 
@@ -57,7 +57,7 @@ JSObject* createRangeError(JSGlobalObject* globalObject,
                            const UString& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(
-      &globalObject->globalData(),
+      globalObject->globalData(),
       globalObject->rangeErrorConstructor()->errorStructure(), message);
 }
 
@@ -65,7 +65,7 @@ JSObject* createReferenceError(JSGlobalObject* globalObject,
                                const UString& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(
-      &globalObject->globalData(),
+      globalObject->globalData(),
       globalObject->referenceErrorConstructor()->errorStructure(), message);
 }
 
@@ -73,7 +73,7 @@ JSObject* createSyntaxError(JSGlobalObject* globalObject,
                             const UString& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(
-      &globalObject->globalData(),
+      globalObject->globalData(),
       globalObject->syntaxErrorConstructor()->errorStructure(), message);
 }
 
@@ -81,14 +81,14 @@ JSObject* createTypeError(JSGlobalObject* globalObject,
                           const UString& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(
-      &globalObject->globalData(),
+      globalObject->globalData(),
       globalObject->typeErrorConstructor()->errorStructure(), message);
 }
 
 JSObject* createURIError(JSGlobalObject* globalObject, const UString& message) {
   ASSERT(!message.isEmpty());
   return ErrorInstance::create(
-      &globalObject->globalData(),
+      globalObject->globalData(),
       globalObject->URIErrorConstructor()->errorStructure(), message);
 }
 
@@ -175,7 +175,7 @@ JSObject* throwSyntaxError(ExecState* exec) {
 }
 
 class StrictModeTypeErrorFunction : public InternalFunction {
- public:
+ private:
   StrictModeTypeErrorFunction(ExecState* exec,
                               JSGlobalObject* globalObject,
                               Structure* structure,
@@ -185,6 +185,15 @@ class StrictModeTypeErrorFunction : public InternalFunction {
                          structure,
                          exec->globalData().propertyNames->emptyIdentifier),
         m_message(message) {}
+
+ public:
+  static StrictModeTypeErrorFunction* create(ExecState* exec,
+                                             JSGlobalObject* globalObject,
+                                             Structure* structure,
+                                             const UString& message) {
+    return new (allocateCell<StrictModeTypeErrorFunction>(*exec->heap()))
+        StrictModeTypeErrorFunction(exec, globalObject, structure, message);
+  }
 
   static EncodedJSValue JSC_HOST_CALL constructThrowTypeError(ExecState* exec) {
     throwTypeError(
@@ -217,7 +226,7 @@ class StrictModeTypeErrorFunction : public InternalFunction {
 ASSERT_CLASS_FITS_IN_CELL(StrictModeTypeErrorFunction);
 
 JSValue createTypeErrorFunction(ExecState* exec, const UString& message) {
-  return new (exec) StrictModeTypeErrorFunction(
+  return StrictModeTypeErrorFunction::create(
       exec, exec->lexicalGlobalObject(),
       exec->lexicalGlobalObject()->internalFunctionStructure(), message);
 }

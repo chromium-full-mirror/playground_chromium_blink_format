@@ -39,7 +39,7 @@ RegExpFlags regExpFlags(const UString&);
 
 class RegExp : public JSCell {
  public:
-  static RegExp* create(JSGlobalData*, const UString& pattern, RegExpFlags);
+  static RegExp* create(JSGlobalData&, const UString& pattern, RegExpFlags);
   ~RegExp();
 
   bool global() const { return m_flags & FlagGlobal; }
@@ -79,7 +79,11 @@ class RegExp : public JSCell {
 
  private:
   friend class RegExpCache;
-  RegExp(JSGlobalData* globalData, const UString& pattern, RegExpFlags);
+  RegExp(JSGlobalData&, const UString&, RegExpFlags);
+
+  static RegExp* createWithoutCaching(JSGlobalData&,
+                                      const UString&,
+                                      RegExpFlags);
 
   enum RegExpState {
     ParseError,

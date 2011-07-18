@@ -27,8 +27,17 @@
 namespace JSC {
 
 class FunctionPrototype : public InternalFunction {
- public:
+ private:
   FunctionPrototype(ExecState*, JSGlobalObject*, Structure*);
+
+ public:
+  static FunctionPrototype* create(ExecState* exec,
+                                   JSGlobalObject* globalObject,
+                                   Structure* structure) {
+    return new (allocateCell<FunctionPrototype>(*exec->heap()))
+        FunctionPrototype(exec, globalObject, structure);
+  }
+
   void addFunctionProperties(ExecState*,
                              JSGlobalObject*,
                              Structure* functionStructure,

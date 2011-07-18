@@ -153,7 +153,7 @@ JSObject* constructDate(ExecState* exec,
     }
   }
 
-  return new (exec) DateInstance(exec, globalObject->dateStructure(), value);
+  return DateInstance::create(exec, globalObject->dateStructure(), value);
 }
 
 static EncodedJSValue JSC_HOST_CALL

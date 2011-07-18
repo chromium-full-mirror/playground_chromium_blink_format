@@ -42,10 +42,15 @@
 namespace JSC {
 
 class InterruptedExecutionError : public JSNonFinalObject {
+ private:
+  InterruptedExecutionError(JSGlobalData& globalData)
+      : JSNonFinalObject(globalData,
+                         globalData.interruptedExecutionErrorStructure.get()) {}
+
  public:
-  InterruptedExecutionError(JSGlobalData* globalData)
-      : JSNonFinalObject(*globalData,
-                         globalData->interruptedExecutionErrorStructure.get()) {
+  static InterruptedExecutionError* create(JSGlobalData& globalData) {
+    return new (allocateCell<InterruptedExecutionError>(globalData.heap))
+        InterruptedExecutionError(globalData);
   }
 
   virtual ComplType exceptionType() const { return Interrupted; }
@@ -56,14 +61,20 @@ class InterruptedExecutionError : public JSNonFinalObject {
 };
 
 JSObject* createInterruptedExecutionException(JSGlobalData* globalData) {
-  return new (globalData) InterruptedExecutionError(globalData);
+  return InterruptedExecutionError::create(*globalData);
 }
 
 class TerminatedExecutionError : public JSNonFinalObject {
+ private:
+  TerminatedExecutionError(JSGlobalData& globalData)
+      : JSNonFinalObject(globalData,
+                         globalData.terminatedExecutionErrorStructure.get()) {}
+
  public:
-  TerminatedExecutionError(JSGlobalData* globalData)
-      : JSNonFinalObject(*globalData,
-                         globalData->terminatedExecutionErrorStructure.get()) {}
+  static TerminatedExecutionError* create(JSGlobalData& globalData) {
+    return new (allocateCell<TerminatedExecutionError>(globalData.heap))
+        TerminatedExecutionError(globalData);
+  }
 
   virtual ComplType exceptionType() const { return Terminated; }
 
@@ -73,7 +84,7 @@ class TerminatedExecutionError : public JSNonFinalObject {
 };
 
 JSObject* createTerminatedExecutionException(JSGlobalData* globalData) {
-  return new (globalData) TerminatedExecutionError(globalData);
+  return TerminatedExecutionError::create(*globalData);
 }
 
 JSObject* createStackOverflowError(ExecState* exec) {

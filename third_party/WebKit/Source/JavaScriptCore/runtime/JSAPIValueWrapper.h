@@ -48,6 +48,11 @@ class JSAPIValueWrapper : public JSCell {
 
   static const ClassInfo s_info;
 
+  static JSAPIValueWrapper* create(ExecState* exec, JSValue value) {
+    return new (allocateCell<JSAPIValueWrapper>(*exec->heap()))
+        JSAPIValueWrapper(exec, value);
+  }
+
  private:
   JSAPIValueWrapper(ExecState* exec, JSValue value)
       : JSCell(exec->globalData(),
@@ -60,7 +65,7 @@ class JSAPIValueWrapper : public JSCell {
 };
 
 inline JSValue jsAPIValueWrapper(ExecState* exec, JSValue value) {
-  return new (exec) JSAPIValueWrapper(exec, value);
+  return JSAPIValueWrapper::create(exec, value);
 }
 
 }  // namespace JSC

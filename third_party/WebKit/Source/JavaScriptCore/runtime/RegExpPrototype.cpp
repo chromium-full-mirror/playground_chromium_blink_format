@@ -132,7 +132,7 @@ EncodedJSValue JSC_HOST_CALL regExpProtoFuncCompile(ExecState* exec) {
             exec, createSyntaxError(
                       exec, "Invalid flags supplied to RegExp constructor."));
     }
-    regExp = RegExp::create(&exec->globalData(), pattern, flags);
+    regExp = RegExp::create(exec->globalData(), pattern, flags);
   }
 
   if (!regExp->isValid())

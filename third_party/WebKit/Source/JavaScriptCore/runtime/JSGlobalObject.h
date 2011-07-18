@@ -122,8 +122,6 @@ class JSGlobalObject : public JSVariableObject {
   bool m_evalEnabled;
 
  public:
-  void* operator new(size_t, JSGlobalData*);
-
   explicit JSGlobalObject(JSGlobalData& globalData, Structure* structure)
       : JSVariableObject(globalData, structure, &m_symbolTable, 0),
         m_registerArraySize(0),
@@ -341,8 +339,6 @@ class JSGlobalObject : public JSVariableObject {
   void setRegisters(WriteBarrier<Unknown>* registers,
                     PassOwnArrayPtr<WriteBarrier<Unknown>> registerArray,
                     size_t count);
-
-  void* operator new(size_t);  // can only be allocated with JSGlobalData
 };
 
 JSGlobalObject* asGlobalObject(JSValue);
@@ -434,7 +430,7 @@ inline JSObject* constructEmptyObject(ExecState* exec) {
 
 inline JSArray* constructEmptyArray(ExecState* exec,
                                     JSGlobalObject* globalObject) {
-  return new (exec) JSArray(exec->globalData(), globalObject->arrayStructure());
+  return JSArray::create(exec->globalData(), globalObject->arrayStructure());
 }
 
 inline JSArray* constructEmptyArray(ExecState* exec) {
@@ -444,8 +440,8 @@ inline JSArray* constructEmptyArray(ExecState* exec) {
 inline JSArray* constructEmptyArray(ExecState* exec,
                                     JSGlobalObject* globalObject,
                                     unsigned initialLength) {
-  return new (exec) JSArray(exec->globalData(), globalObject->arrayStructure(),
-                            initialLength, CreateInitialized);
+  return JSArray::create(exec->globalData(), globalObject->arrayStructure(),
+                         initialLength, CreateInitialized);
 }
 
 inline JSArray* constructEmptyArray(ExecState* exec, unsigned initialLength) {
@@ -457,8 +453,8 @@ inline JSArray* constructArray(ExecState* exec,
                                JSValue singleItemValue) {
   MarkedArgumentBuffer values;
   values.append(singleItemValue);
-  return new (exec)
-      JSArray(exec->globalData(), globalObject->arrayStructure(), values);
+  return JSArray::create(exec->globalData(), globalObject->arrayStructure(),
+                         values);
 }
 
 inline JSArray* constructArray(ExecState* exec, JSValue singleItemValue) {
@@ -468,8 +464,8 @@ inline JSArray* constructArray(ExecState* exec, JSValue singleItemValue) {
 inline JSArray* constructArray(ExecState* exec,
                                JSGlobalObject* globalObject,
                                const ArgList& values) {
-  return new (exec)
-      JSArray(exec->globalData(), globalObject->arrayStructure(), values);
+  return JSArray::create(exec->globalData(), globalObject->arrayStructure(),
+                         values);
 }
 
 inline JSArray* constructArray(ExecState* exec, const ArgList& values) {

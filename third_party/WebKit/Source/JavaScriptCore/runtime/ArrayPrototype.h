@@ -28,8 +28,16 @@
 namespace JSC {
 
 class ArrayPrototype : public JSArray {
+ private:
+  ArrayPrototype(JSGlobalObject*, Structure*);
+
  public:
-  explicit ArrayPrototype(JSGlobalObject*, Structure*);
+  static ArrayPrototype* create(ExecState* exec,
+                                JSGlobalObject* globalObject,
+                                Structure* structure) {
+    return new (allocateCell<ArrayPrototype>(*exec->heap()))
+        ArrayPrototype(globalObject, structure);
+  }
 
   bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,

@@ -53,7 +53,7 @@ class ExecutableBase : public JSCell {
   static const int NUM_PARAMETERS_IS_HOST = 0;
   static const int NUM_PARAMETERS_NOT_COMPILED = -1;
 
- public:
+ protected:
   ExecutableBase(JSGlobalData& globalData,
                  Structure* structure,
                  int numParameters)
@@ -64,6 +64,14 @@ class ExecutableBase : public JSCell {
     Weak<ExecutableBase> finalizer(globalData, this, executableFinalizer());
     finalizer.leakHandle();
 #endif
+  }
+
+ public:
+  static ExecutableBase* create(JSGlobalData& globalData,
+                                Structure* structure,
+                                int numParameters) {
+    return new (allocateCell<ExecutableBase>(globalData.heap))
+        ExecutableBase(globalData, structure, numParameters);
   }
 
   bool isHostFunction() const {
@@ -164,9 +172,10 @@ class NativeExecutable : public ExecutableBase {
                                   MacroAssemblerCodePtr constructThunk,
                                   NativeFunction constructor) {
     if (!callThunk)
-      return new (&globalData) NativeExecutable(globalData, JITCode(), function,
-                                                JITCode(), constructor);
-    return new (&globalData)
+      return new (allocateCell<NativeExecutable>(globalData.heap))
+          NativeExecutable(globalData, JITCode(), function, JITCode(),
+                           constructor);
+    return new (allocateCell<NativeExecutable>(globalData.heap))
         NativeExecutable(globalData, JITCode::HostFunction(callThunk), function,
                          JITCode::HostFunction(constructThunk), constructor);
   }
@@ -174,7 +183,7 @@ class NativeExecutable : public ExecutableBase {
   static NativeExecutable* create(JSGlobalData& globalData,
                                   NativeFunction function,
                                   NativeFunction constructor) {
-    return new (&globalData)
+    return new (allocateCell<NativeExecutable>(globalData.heap))
         NativeExecutable(globalData, function, constructor);
   }
 #endif
@@ -230,14 +239,14 @@ class NativeExecutable : public ExecutableBase {
 class ScriptExecutable : public ExecutableBase {
  public:
   ScriptExecutable(Structure* structure,
-                   JSGlobalData* globalData,
+                   JSGlobalData& globalData,
                    const SourceCode& source,
                    bool isInStrictContext)
-      : ExecutableBase(*globalData, structure, NUM_PARAMETERS_NOT_COMPILED),
+      : ExecutableBase(globalData, structure, NUM_PARAMETERS_NOT_COMPILED),
         m_source(source),
         m_features(isInStrictContext ? StrictModeFeature : 0) {
 #if ENABLE(CODEBLOCK_SAMPLING)
-    if (SamplingTool* sampler = globalData->interpreter->sampler())
+    if (SamplingTool* sampler = globalData.interpreter->sampler())
       sampler->notifyOfScope(*globalData, this);
 #else
     UNUSED_PARAM(globalData);
@@ -318,7 +327,8 @@ class EvalExecutable : public ScriptExecutable {
   static EvalExecutable* create(ExecState* exec,
                                 const SourceCode& source,
                                 bool isInStrictContext) {
-    return new (exec) EvalExecutable(exec, source, isInStrictContext);
+    return new (allocateCell<EvalExecutable>(*exec->heap()))
+        EvalExecutable(exec, source, isInStrictContext);
   }
 
 #if ENABLE(JIT)
@@ -347,7 +357,8 @@ class EvalExecutable : public ScriptExecutable {
 class ProgramExecutable : public ScriptExecutable {
  public:
   static ProgramExecutable* create(ExecState* exec, const SourceCode& source) {
-    return new (exec) ProgramExecutable(exec, source);
+    return new (allocateCell<ProgramExecutable>(*exec->heap()))
+        ProgramExecutable(exec, source);
   }
 
   ~ProgramExecutable();
@@ -404,12 +415,12 @@ class FunctionExecutable : public ScriptExecutable {
                                     bool isInStrictContext,
                                     int firstLine,
                                     int lastLine) {
-    return new (exec)
+    return new (allocateCell<FunctionExecutable>(*exec->heap()))
         FunctionExecutable(exec, name, source, forceUsesArguments, parameters,
                            isInStrictContext, firstLine, lastLine);
   }
 
-  static FunctionExecutable* create(JSGlobalData* globalData,
+  static FunctionExecutable* create(JSGlobalData& globalData,
                                     const Identifier& name,
                                     const SourceCode& source,
                                     bool forceUsesArguments,
@@ -417,13 +428,13 @@ class FunctionExecutable : public ScriptExecutable {
                                     bool isInStrictContext,
                                     int firstLine,
                                     int lastLine) {
-    return new (globalData)
+    return new (allocateCell<FunctionExecutable>(globalData.heap))
         FunctionExecutable(globalData, name, source, forceUsesArguments,
                            parameters, isInStrictContext, firstLine, lastLine);
   }
 
   JSFunction* make(ExecState* exec, ScopeChainNode* scopeChain) {
-    return new (exec) JSFunction(exec, this, scopeChain);
+    return JSFunction::create(exec, this, scopeChain);
   }
 
   // Returns either call or construct bytecode. This can be appropriate
@@ -514,7 +525,7 @@ class FunctionExecutable : public ScriptExecutable {
   static const ClassInfo s_info;
 
  private:
-  FunctionExecutable(JSGlobalData*,
+  FunctionExecutable(JSGlobalData&,
                      const Identifier& name,
                      const SourceCode&,
                      bool forceUsesArguments,

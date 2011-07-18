@@ -56,17 +56,17 @@ void FunctionPrototype::addFunctionProperties(ExecState* exec,
                                               JSFunction** callFunction,
                                               JSFunction** applyFunction) {
   putDirectFunctionWithoutTransition(
-      exec, new (exec) JSFunction(exec, globalObject, functionStructure, 0,
-                                  exec->propertyNames().toString,
-                                  functionProtoFuncToString),
+      exec, JSFunction::create(exec, globalObject, functionStructure, 0,
+                               exec->propertyNames().toString,
+                               functionProtoFuncToString),
       DontEnum);
-  *applyFunction = new (exec)
-      JSFunction(exec, globalObject, functionStructure, 2,
-                 exec->propertyNames().apply, functionProtoFuncApply);
+  *applyFunction =
+      JSFunction::create(exec, globalObject, functionStructure, 2,
+                         exec->propertyNames().apply, functionProtoFuncApply);
   putDirectFunctionWithoutTransition(exec, *applyFunction, DontEnum);
   *callFunction =
-      new (exec) JSFunction(exec, globalObject, functionStructure, 1,
-                            exec->propertyNames().call, functionProtoFuncCall);
+      JSFunction::create(exec, globalObject, functionStructure, 1,
+                         exec->propertyNames().call, functionProtoFuncCall);
   putDirectFunctionWithoutTransition(exec, *callFunction, DontEnum);
 }
 

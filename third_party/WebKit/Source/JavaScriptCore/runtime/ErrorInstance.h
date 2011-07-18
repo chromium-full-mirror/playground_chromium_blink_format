@@ -37,7 +37,7 @@ class ErrorInstance : public JSNonFinalObject {
                              AnonymousSlotCount, &s_info);
   }
 
-  static ErrorInstance* create(JSGlobalData*, Structure*, const UString&);
+  static ErrorInstance* create(JSGlobalData&, Structure*, const UString&);
   static ErrorInstance* create(ExecState*, Structure*, JSValue message);
 
   bool appendSourceToMessage() { return m_appendSourceToMessage; }
@@ -47,8 +47,8 @@ class ErrorInstance : public JSNonFinalObject {
   virtual bool isErrorInstance() const { return true; }
 
  protected:
-  explicit ErrorInstance(JSGlobalData*, Structure*);
-  explicit ErrorInstance(JSGlobalData*, Structure*, const UString&);
+  explicit ErrorInstance(JSGlobalData&, Structure*);
+  explicit ErrorInstance(JSGlobalData&, Structure*, const UString&);
 
   bool m_appendSourceToMessage;
 };
