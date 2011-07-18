@@ -187,7 +187,7 @@ void TiledDrawingAreaProxy::invalidate(const IntRect& contentsDirtyRect) {
   TiledDrawingAreaTile::Coordinate bottomRight =
       tileCoordinateForPoint(innerBottomRight(dirtyRect));
 
-  IntRect coverRect = calculateCoverRect(m_visibleArea);
+  IntRect coverRect = calculateCoverRect(visibleRect());
 
   Vector<TiledDrawingAreaTile::Coordinate> tilesToRemove;
 
@@ -305,10 +305,10 @@ bool TiledDrawingAreaProxy::paint(const IntRect& rect,
   return true;
 }
 
-void TiledDrawingAreaProxy::setVisibleArea(
-    const WebCore::IntRect& visibleArea) {
-  if (m_visibleArea != visibleArea) {
-    m_visibleArea = visibleArea;
+void TiledDrawingAreaProxy::setVisibleContentRect(
+    const WebCore::IntRect& visibleContentRect) {
+  if (m_visibleContentRect != visibleContentRect) {
+    m_visibleContentRect = visibleContentRect;
     startTileCreationTimer();
   }
 }
@@ -370,14 +370,15 @@ IntRect TiledDrawingAreaProxy::calculateCoverRect(
 }
 
 void TiledDrawingAreaProxy::createTiles() {
-  if (m_visibleArea.isEmpty())
+  IntRect visibleRect = this->visibleRect();
+  if (visibleRect.isEmpty())
     return;
 
   // Resize tiles on edges in case the contents size has changed.
   bool didResizeTiles = resizeEdgeTiles();
 
   // Remove tiles outside out current maximum keep rect.
-  dropTilesOutsideRect(calculateKeepRect(m_visibleArea));
+  dropTilesOutsideRect(calculateKeepRect(visibleRect));
 
   // Search for the tile position closest to the viewport center that does not
   // yet contain a tile.
@@ -388,9 +389,9 @@ void TiledDrawingAreaProxy::createTiles() {
   unsigned requiredTileCount = 0;
   bool hasVisibleCheckers = false;
   TiledDrawingAreaTile::Coordinate topLeft =
-      tileCoordinateForPoint(m_visibleArea.location());
+      tileCoordinateForPoint(visibleRect.location());
   TiledDrawingAreaTile::Coordinate bottomRight =
-      tileCoordinateForPoint(innerBottomRight(m_visibleArea));
+      tileCoordinateForPoint(innerBottomRight(visibleRect));
   for (unsigned yCoordinate = topLeft.y(); yCoordinate <= bottomRight.y();
        ++yCoordinate) {
     for (unsigned xCoordinate = topLeft.x(); xCoordinate <= bottomRight.x();
@@ -398,7 +399,7 @@ void TiledDrawingAreaProxy::createTiles() {
       TiledDrawingAreaTile::Coordinate currentCoordinate(xCoordinate,
                                                          yCoordinate);
       // Distance is 0 for all currently visible tiles.
-      double distance = tileDistance(m_visibleArea, currentCoordinate);
+      double distance = tileDistance(visibleRect, currentCoordinate);
 
       RefPtr<TiledDrawingAreaTile> tile = tileAt(currentCoordinate);
       if (!distance && (!tile || !tile->isReadyToPaint()))
@@ -515,6 +516,10 @@ IntRect TiledDrawingAreaProxy::mapFromContents(const IntRect& rect) const {
 
 IntRect TiledDrawingAreaProxy::contentsRect() const {
   return mapFromContents(IntRect(IntPoint(0, 0), m_viewSize));
+}
+
+IntRect TiledDrawingAreaProxy::visibleRect() const {
+  return mapFromContents(m_visibleContentRect);
 }
 
 IntRect TiledDrawingAreaProxy::tileRectForCoordinate(
