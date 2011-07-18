@@ -672,7 +672,7 @@ void RenderBoxModelObject::paintFillLayerExtended(
 
   // Fast path for drawing simple color backgrounds.
   if (!isRoot && !clippedWithLocalScrolling && !shouldPaintBackgroundImage &&
-      isBorderFill) {
+      isBorderFill && !bgLayer->next()) {
     if (!colorVisible)
       return;
 
