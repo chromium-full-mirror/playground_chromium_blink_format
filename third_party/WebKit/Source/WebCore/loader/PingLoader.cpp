@@ -84,11 +84,12 @@ void PingLoader::sendPing(Frame* frame,
   RefPtr<SecurityOrigin> pingOrigin = SecurityOrigin::create(pingURL);
   FrameLoader::addHTTPOriginIfNeeded(request, sourceOrigin->toString());
   request.setHTTPHeaderField("Ping-To", destinationURL);
-  if (sourceOrigin->isSameSchemeHostPort(pingOrigin.get()))
+  if (!SecurityOrigin::shouldHideReferrer(
+          pingURL, frame->loader()->outgoingReferrer())) {
     request.setHTTPHeaderField("Ping-From", frame->document()->url());
-  else if (!SecurityOrigin::shouldHideReferrer(
-               pingURL, frame->loader()->outgoingReferrer()))
-    request.setHTTPReferrer(frame->loader()->outgoingReferrer());
+    if (!sourceOrigin->isSameSchemeHostPort(pingOrigin.get()))
+      request.setHTTPReferrer(frame->loader()->outgoingReferrer());
+  }
   OwnPtr<PingLoader> pingLoader = adoptPtr(new PingLoader(frame, request));
 
   // Leak the ping loader, since it will kill itself as soon as it receives a
