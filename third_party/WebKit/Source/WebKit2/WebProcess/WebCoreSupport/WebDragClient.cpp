@@ -61,6 +61,10 @@ void WebDragClient::startDrag(DragImageRef,
                               bool) {}
 #endif
 
+#if !PLATFORM(MAC)
+void WebDragClient::dragEnded() {}
+#endif
+
 void WebDragClient::dragControllerDestroyed() {
   delete this;
 }
