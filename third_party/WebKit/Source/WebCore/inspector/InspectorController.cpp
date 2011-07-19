@@ -35,6 +35,7 @@
 
 #include "Frame.h"
 #include "GraphicsContext.h"
+#include "IdentifiersFactory.h"
 #include "InjectedScriptHost.h"
 #include "InjectedScriptManager.h"
 #include "InspectorAgent.h"
@@ -396,8 +397,8 @@ void InspectorController::restoreInspectorStateFromCookie(
   m_inspectorAgent->restore();
 }
 
-void InspectorController::setAgentIdentifierPrefix(const String& prefix) {
-  m_pageAgent->setAgentIdentifierPrefix(prefix);
+void InspectorController::setProcessId(long processId) {
+  IdentifiersFactory::setProcessId(processId);
 }
 
 void InspectorController::evaluateForTestInFrontend(long callId,

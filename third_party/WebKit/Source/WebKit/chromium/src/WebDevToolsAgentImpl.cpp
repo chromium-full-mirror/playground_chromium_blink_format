@@ -293,8 +293,11 @@ void WebDevToolsAgentImpl::clearBrowserCookies() {
   m_client->clearBrowserCookies();
 }
 
-void WebDevToolsAgentImpl::setAgentIdentifierPrefix(const WebString& prefix) {
-  inspectorController()->setAgentIdentifierPrefix(prefix);
+// FIXME: remove once renamed to setProcessId downstream.
+void WebDevToolsAgentImpl::setAgentIdentifierPrefix(const WebString& prefix) {}
+
+void WebDevToolsAgentImpl::setProcessId(long processId) {
+  inspectorController()->setProcessId(processId);
 }
 
 void WebDevToolsAgentImpl::evaluateInWebInspector(long callId,

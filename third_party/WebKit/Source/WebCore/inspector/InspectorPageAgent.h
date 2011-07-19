@@ -133,7 +133,6 @@ class InspectorPageAgent {
   // Inspector Controller API
   void setFrontend(InspectorFrontend*);
   void clearFrontend();
-  void setAgentIdentifierPrefix(const String&);
 
   // Cross-agents API
   Frame* mainFrame();
@@ -144,8 +143,6 @@ class InspectorPageAgent {
  private:
   InspectorPageAgent(InstrumentingAgents*, Page*, InjectedScriptManager*);
 
-  String createIdentifier();
-
   PassRefPtr<InspectorObject> buildObjectForFrame(Frame*);
   PassRefPtr<InspectorObject> buildObjectForFrameTree(Frame*);
 
@@ -153,7 +150,6 @@ class InspectorPageAgent {
   Page* m_page;
   InjectedScriptManager* m_injectedScriptManager;
   InspectorFrontend::Page* m_frontend;
-  String m_agentIdentifierPrefix;
   Vector<String> m_scriptsToEvaluateOnLoad;
   HashMap<Frame*, String> m_frameToIdentifier;
   HashMap<String, Frame*> m_identifierToFrame;
