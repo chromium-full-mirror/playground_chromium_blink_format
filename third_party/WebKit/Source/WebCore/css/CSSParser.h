@@ -77,7 +77,8 @@ class CSSParser {
                          bool strict);
   static bool parseColor(RGBA32& color, const String&, bool strict = false);
   static bool parseSystemColor(RGBA32& color, const String&, Document*);
-  PassRefPtr<CSSValue> parseValidPrimitive(int propId, CSSParserValue*);
+  PassRefPtr<CSSPrimitiveValue> parseValidPrimitive(int propId,
+                                                    CSSParserValue*);
   bool parseColor(CSSMutableStyleDeclaration*, const String&);
   bool parseDeclaration(CSSMutableStyleDeclaration*,
                         const String&,
