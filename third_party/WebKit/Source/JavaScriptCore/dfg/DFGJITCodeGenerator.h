@@ -136,6 +136,25 @@ class JITCodeGenerator {
     return info.registerFormat() == DataFormatDouble;
   }
 
+  // Called on an operand once it has been consumed by a parent node.
+  void use(NodeIndex nodeIndex) {
+    VirtualRegister virtualRegister =
+        m_jit.graph()[nodeIndex].virtualRegister();
+    GenerationInfo& info = m_generationInfo[virtualRegister];
+
+    // use() returns true when the value becomes dead, and any
+    // associated resources may be freed.
+    if (!info.use())
+      return;
+
+    // Release the associated machine registers.
+    DataFormat registerFormat = info.registerFormat();
+    if (registerFormat == DataFormatDouble)
+      m_fprs.release(info.fpr());
+    else if (registerFormat != DataFormatNone)
+      m_gprs.release(info.gpr());
+  }
+
   static void writeBarrier(MacroAssembler&, GPRReg ownerGPR, GPRReg scratchGPR);
 
   static GPRReg selectScratchGPR(GPRReg preserve1 = InvalidGPRReg,
@@ -326,25 +345,6 @@ class JITCodeGenerator {
   }
   GPRReg boxDouble(FPRReg fpr) { return boxDouble(fpr, allocate()); }
   FPRReg unboxDouble(GPRReg gpr) { return unboxDouble(gpr, fprAllocate()); }
-
-  // Called on an operand once it has been consumed by a parent node.
-  void use(NodeIndex nodeIndex) {
-    VirtualRegister virtualRegister =
-        m_jit.graph()[nodeIndex].virtualRegister();
-    GenerationInfo& info = m_generationInfo[virtualRegister];
-
-    // use() returns true when the value becomes dead, and any
-    // associated resources may be freed.
-    if (!info.use())
-      return;
-
-    // Release the associated machine registers.
-    DataFormat registerFormat = info.registerFormat();
-    if (registerFormat == DataFormatDouble)
-      m_fprs.release(info.fpr());
-    else if (registerFormat != DataFormatNone)
-      m_gprs.release(info.gpr());
-  }
 
   // Spill a VirtualRegister to the RegisterFile.
   void spill(VirtualRegister spillMe) {
@@ -540,6 +540,7 @@ class JITCodeGenerator {
   JITCompiler::Call cachedGetById(
       GPRReg baseGPR,
       GPRReg resultGPR,
+      GPRReg scratchGPR,
       unsigned identifierNumber,
       JITCompiler::Jump slowPathTarget = JITCompiler::Jump(),
       NodeType = GetById);
@@ -551,6 +552,7 @@ class JITCodeGenerator {
                      JITCompiler::Jump slowPathTarget = JITCompiler::Jump());
   void cachedGetMethod(GPRReg baseGPR,
                        GPRReg resultGPR,
+                       GPRReg scratchGPR,
                        unsigned identifierNumber,
                        JITCompiler::Jump slowPathTarget = JITCompiler::Jump());
 
@@ -619,6 +621,9 @@ class JITCodeGenerator {
       info.initJSValue(nodeIndex, node.refCount(), reg, format);
     }
   }
+  void integerResult(GPRReg reg, NodeIndex nodeIndex, UseChildrenMode mode) {
+    integerResult(reg, nodeIndex, DataFormatInteger, mode);
+  }
   void noResult(NodeIndex nodeIndex, UseChildrenMode mode = CallUseChildren) {
     if (mode == UseChildrenCalledExplicitly)
       return;
@@ -652,6 +657,9 @@ class JITCodeGenerator {
     m_gprs.retain(reg, virtualRegister, SpillOrderJS);
     GenerationInfo& info = m_generationInfo[virtualRegister];
     info.initJSValue(nodeIndex, node.refCount(), reg, format);
+  }
+  void jsValueResult(GPRReg reg, NodeIndex nodeIndex, UseChildrenMode mode) {
+    jsValueResult(reg, nodeIndex, DataFormatJS, mode);
   }
   void doubleResult(FPRReg reg,
                     NodeIndex nodeIndex,
@@ -1019,6 +1027,8 @@ class IntegerOperand {
     return m_gprOrInvalid;
   }
 
+  void use() { m_jit->use(m_index); }
+
  private:
   JITCodeGenerator* m_jit;
   NodeIndex m_index;
@@ -1048,6 +1058,8 @@ class DoubleOperand {
     return m_fprOrInvalid;
   }
 
+  void use() { m_jit->use(m_index); }
+
  private:
   JITCodeGenerator* m_jit;
   NodeIndex m_index;
@@ -1075,6 +1087,8 @@ class JSValueOperand {
       m_gprOrInvalid = m_jit->fillJSValue(index());
     return m_gprOrInvalid;
   }
+
+  void use() { m_jit->use(m_index); }
 
  private:
   JITCodeGenerator* m_jit;

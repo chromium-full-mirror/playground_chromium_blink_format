@@ -60,6 +60,7 @@ EntryLocation::EntryLocation(MacroAssembler::Label entry,
 
 void NonSpeculativeJIT::valueToNumber(JSValueOperand& operand, GPRReg gpr) {
   GPRReg jsValueGpr = operand.gpr();
+  operand.use();
 
   JITCompiler::Jump isInteger = m_jit.branchPtr(
       MacroAssembler::AboveOrEqual, jsValueGpr, GPRInfo::tagTypeNumberRegister);
@@ -89,6 +90,7 @@ void NonSpeculativeJIT::valueToNumber(JSValueOperand& operand, GPRReg gpr) {
 
 void NonSpeculativeJIT::valueToInt32(JSValueOperand& operand, GPRReg result) {
   GPRReg jsValueGpr = operand.gpr();
+  operand.use();
 
   JITCompiler::Jump isInteger = m_jit.branchPtr(
       MacroAssembler::AboveOrEqual, jsValueGpr, GPRInfo::tagTypeNumberRegister);
@@ -131,6 +133,9 @@ void NonSpeculativeJIT::knownConstantArithOp(NodeType op,
   GPRReg regArgGPR = regArg.gpr();
   GPRTemporary result(this, regArg);
   GPRReg resultGPR = result.gpr();
+
+  regArg.use();
+  use(immChild);
 
   JITCompiler::Jump notInt;
 
@@ -238,7 +243,7 @@ void NonSpeculativeJIT::knownConstantArithOp(NodeType op,
 
   done.link(&m_jit);
 
-  jsValueResult(resultGPR, m_compileIndex);
+  jsValueResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
 }
 
 void NonSpeculativeJIT::basicArithOp(NodeType op, Node& node) {
@@ -251,6 +256,9 @@ void NonSpeculativeJIT::basicArithOp(NodeType op, Node& node) {
   GPRTemporary result(this);
 
   GPRReg resultGPR = result.gpr();
+
+  arg1.use();
+  arg2.use();
 
   JITCompiler::JumpList slowPath;
 
@@ -322,7 +330,7 @@ void NonSpeculativeJIT::basicArithOp(NodeType op, Node& node) {
 
   done.link(&m_jit);
 
-  jsValueResult(resultGPR, m_compileIndex);
+  jsValueResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
 }
 
 void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
@@ -474,15 +482,17 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
       if ((childInfo.registerFormat() | DataFormatJS) == DataFormatJSDouble) {
         DoubleOperand op1(this, node.child1());
         GPRTemporary result(this);
+        op1.use();
         numberToInt32(op1.fpr(), result.gpr());
-        integerResult(result.gpr(), m_compileIndex);
+        integerResult(result.gpr(), m_compileIndex,
+                      UseChildrenCalledExplicitly);
         break;
       }
 
       JSValueOperand op1(this, node.child1());
       GPRTemporary result(this, op1);
       valueToInt32(op1, result.gpr());
-      integerResult(result.gpr(), m_compileIndex);
+      integerResult(result.gpr(), m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -501,7 +511,7 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
       JSValueOperand op1(this, node.child1());
       GPRTemporary result(this);
       valueToNumber(op1, result.gpr());
-      jsValueResult(result.gpr(), m_compileIndex);
+      jsValueResult(result.gpr(), m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -564,6 +574,9 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
 
       FPRReg op1FPR = op1Double.fpr();
       FPRReg op2FPR = op2Double.fpr();
+
+      op1.use();
+      op2.use();
 
       JITCompiler::Jump firstOpNotInt;
       JITCompiler::Jump secondOpNotInt;
@@ -656,7 +669,8 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
 
       done.link(&m_jit);
 
-      jsValueResult(X86Registers::edx, m_compileIndex);
+      jsValueResult(X86Registers::edx, m_compileIndex,
+                    UseChildrenCalledExplicitly);
       break;
     }
 
@@ -666,6 +680,8 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
 
       GPRReg arg1GPR = arg1.gpr();
       GPRReg resultGPR = result.gpr();
+
+      arg1.use();
 
       m_jit.move(arg1GPR, resultGPR);
       m_jit.xorPtr(TrustedImm32(static_cast<int32_t>(ValueFalse)), resultGPR);
@@ -682,7 +698,7 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
       fastCase.link(&m_jit);
 
       m_jit.xorPtr(TrustedImm32(static_cast<int32_t>(ValueTrue)), resultGPR);
-      jsValueResult(resultGPR, m_compileIndex);
+      jsValueResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -743,6 +759,9 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
       GPRReg storageGPR = storage.gpr();
       GPRReg cleanIndexGPR = cleanIndex.gpr();
 
+      base.use();
+      property.use();
+
       JITCompiler::Jump baseNotCell = m_jit.branchTestPtr(
           MacroAssembler::NonZero, baseGPR, GPRInfo::tagMaskRegister);
 
@@ -791,7 +810,7 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
 
       done.link(&m_jit);
 
-      jsValueResult(storageGPR, m_compileIndex);
+      jsValueResult(storageGPR, m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -803,15 +822,18 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
       GPRReg arg1GPR = arg1.gpr();
       GPRReg arg2GPR = arg2.gpr();
       GPRReg arg3GPR = arg3.gpr();
+
+      arg1.use();
+      arg2.use();
+      arg3.use();
       flushRegisters();
 
-      GPRResult result(this);
       callOperation(m_jit.codeBlock()->isStrictMode()
                         ? operationPutByValStrict
                         : operationPutByValNonStrict,
                     arg1GPR, arg2GPR, arg3GPR);
 
-      noResult(m_compileIndex);
+      noResult(m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -820,13 +842,22 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
       GPRReg baseGPR = base.gpr();
       GPRTemporary result(this, base);
       GPRReg resultGPR = result.gpr();
+      GPRReg scratchGPR;
+
+      if (resultGPR == baseGPR)
+        scratchGPR = tryAllocate();
+      else
+        scratchGPR = resultGPR;
+
+      base.use();
 
       JITCompiler::Jump notCell = m_jit.branchTestPtr(
           MacroAssembler::NonZero, baseGPR, GPRInfo::tagMaskRegister);
 
-      cachedGetById(baseGPR, resultGPR, node.identifierNumber(), notCell);
+      cachedGetById(baseGPR, resultGPR, scratchGPR, node.identifierNumber(),
+                    notCell);
 
-      jsValueResult(resultGPR, m_compileIndex);
+      jsValueResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -835,13 +866,21 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
       GPRReg baseGPR = base.gpr();
       GPRTemporary result(this, base);
       GPRReg resultGPR = result.gpr();
+      GPRReg scratchGPR;
+      if (resultGPR == baseGPR)
+        scratchGPR = tryAllocate();
+      else
+        scratchGPR = resultGPR;
+
+      base.use();
 
       JITCompiler::Jump notCell = m_jit.branchTestPtr(
           MacroAssembler::NonZero, baseGPR, GPRInfo::tagMaskRegister);
 
-      cachedGetMethod(baseGPR, resultGPR, node.identifierNumber(), notCell);
+      cachedGetMethod(baseGPR, resultGPR, scratchGPR, node.identifierNumber(),
+                      notCell);
 
-      jsValueResult(resultGPR, m_compileIndex);
+      jsValueResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -851,14 +890,18 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
       GPRTemporary scratch(this);
       GPRReg valueGPR = value.gpr();
       GPRReg baseGPR = base.gpr();
+      GPRReg scratchGPR = scratch.gpr();
+
+      base.use();
+      value.use();
 
       JITCompiler::Jump notCell = m_jit.branchTestPtr(
           MacroAssembler::NonZero, baseGPR, GPRInfo::tagMaskRegister);
 
-      cachedPutById(baseGPR, valueGPR, scratch.gpr(), node.identifierNumber(),
+      cachedPutById(baseGPR, valueGPR, scratchGPR, node.identifierNumber(),
                     NotDirect, notCell);
 
-      noResult(m_compileIndex);
+      noResult(m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -869,13 +912,16 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
       GPRReg valueGPR = value.gpr();
       GPRReg baseGPR = base.gpr();
 
+      base.use();
+      value.use();
+
       JITCompiler::Jump notCell = m_jit.branchTestPtr(
           MacroAssembler::NonZero, baseGPR, GPRInfo::tagMaskRegister);
 
       cachedPutById(baseGPR, valueGPR, scratch.gpr(), node.identifierNumber(),
                     Direct, notCell);
 
-      noResult(m_compileIndex);
+      noResult(m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -1005,6 +1051,10 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
       GPRReg prototypeReg = prototype.gpr();
       GPRReg scratchReg = scratch.gpr();
 
+      value.use();
+      base.use();
+      prototype.use();
+
       // Check that operands are cells (base is checked by CheckHasInstance, so
       // we can just assert).
       MacroAssembler::Jump valueNotCell = m_jit.branchTestPtr(
@@ -1079,7 +1129,7 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
 
       wasNotInstance.link(&m_jit);
       wasNotDefaultHasInstance.link(&m_jit);
-      jsValueResult(scratchReg, m_compileIndex);
+      jsValueResult(scratchReg, m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 

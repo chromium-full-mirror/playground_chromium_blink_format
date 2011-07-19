@@ -403,16 +403,10 @@ bool JITCodeGenerator::isKnownNotInteger(NodeIndex nodeIndex) {
 JITCompiler::Call JITCodeGenerator::cachedGetById(
     GPRReg baseGPR,
     GPRReg resultGPR,
+    GPRReg scratchGPR,
     unsigned identifierNumber,
     JITCompiler::Jump slowPathTarget,
     NodeType nodeType) {
-  GPRReg scratchGPR;
-
-  if (resultGPR == baseGPR)
-    scratchGPR = tryAllocate();
-  else
-    scratchGPR = resultGPR;
-
   JITCompiler::DataLabelPtr structureToCompare;
   JITCompiler::Jump structureCheck = m_jit.branchPtrWithPatch(
       JITCompiler::NotEqual,
@@ -566,6 +560,7 @@ void JITCodeGenerator::cachedPutById(GPRReg baseGPR,
 
 void JITCodeGenerator::cachedGetMethod(GPRReg baseGPR,
                                        GPRReg resultGPR,
+                                       GPRReg scratchGPR,
                                        unsigned identifierNumber,
                                        JITCompiler::Jump slowPathTarget) {
   JITCompiler::Call slowCall;
@@ -590,8 +585,8 @@ void JITCodeGenerator::cachedGetMethod(GPRReg baseGPR,
   wrongStructure.link(&m_jit);
   wrongProtoStructure.link(&m_jit);
 
-  slowCall = cachedGetById(baseGPR, resultGPR, identifierNumber, slowPathTarget,
-                           GetMethod);
+  slowCall = cachedGetById(baseGPR, resultGPR, scratchGPR, identifierNumber,
+                           slowPathTarget, GetMethod);
 
   done.link(&m_jit);
 
@@ -746,16 +741,22 @@ void JITCodeGenerator::nonSpeculativePeepholeBranch(
   JITCompiler::JumpList slowPath;
 
   if (isKnownNotInteger(node.child1()) || isKnownNotInteger(node.child2())) {
-    flushRegisters();
-
     GPRResult result(this);
     GPRReg resultGPR = result.gpr();
+
+    arg1.use();
+    arg2.use();
+
+    flushRegisters();
 
     callOperation(helperFunction, resultGPR, arg1GPR, arg2GPR);
     addBranch(m_jit.branchTest8(callResultCondition, resultGPR), taken);
   } else {
     GPRTemporary result(this, arg2);
     GPRReg resultGPR = result.gpr();
+
+    arg1.use();
+    arg2.use();
 
     if (!isKnownInteger(node.child1()))
       slowPath.append(m_jit.branchPtr(MacroAssembler::Below, arg1GPR,
@@ -798,18 +799,24 @@ void JITCodeGenerator::nonSpeculativeNonPeepholeCompare(
   JITCompiler::JumpList slowPath;
 
   if (isKnownNotInteger(node.child1()) || isKnownNotInteger(node.child2())) {
-    flushRegisters();
-
     GPRResult result(this);
     GPRReg resultGPR = result.gpr();
+
+    arg1.use();
+    arg2.use();
+
+    flushRegisters();
 
     callOperation(helperFunction, resultGPR, arg1GPR, arg2GPR);
 
     m_jit.or32(TrustedImm32(ValueFalse), resultGPR);
-    jsValueResult(resultGPR, m_compileIndex);
+    jsValueResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
   } else {
     GPRTemporary result(this, arg2);
     GPRReg resultGPR = result.gpr();
+
+    arg1.use();
+    arg2.use();
 
     if (!isKnownInteger(node.child1()))
       slowPath.append(m_jit.branchPtr(MacroAssembler::Below, arg1GPR,
@@ -839,7 +846,7 @@ void JITCodeGenerator::nonSpeculativeNonPeepholeCompare(
 
     m_jit.or32(TrustedImm32(ValueFalse), resultGPR);
 
-    jsValueResult(resultGPR, m_compileIndex);
+    jsValueResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
   }
 }
 
@@ -853,8 +860,6 @@ bool JITCodeGenerator::nonSpeculativeCompare(
 
     nonSpeculativePeepholeBranch(node, branchNodeIndex, cond, helperFunction);
 
-    use(node.child1());
-    use(node.child2());
     m_compileIndex = branchNodeIndex;
 
     return true;
@@ -891,6 +896,9 @@ void JITCodeGenerator::nonSpeculativePeepholeStrictEq(Node& node,
 
   GPRTemporary result(this);
   GPRReg resultGPR = result.gpr();
+
+  arg1.use();
+  arg2.use();
 
   if (isKnownCell(node.child1()) && isKnownCell(node.child2())) {
     // see if we get lucky: if the arguments are cells and they reference the
@@ -955,6 +963,9 @@ void JITCodeGenerator::nonSpeculativeNonPeepholeStrictEq(Node& node,
 
   GPRTemporary result(this);
   GPRReg resultGPR = result.gpr();
+
+  arg1.use();
+  arg2.use();
 
   if (isKnownCell(node.child1()) && isKnownCell(node.child2())) {
     // see if we get lucky: if the arguments are cells and they reference the
@@ -1023,7 +1034,7 @@ void JITCodeGenerator::nonSpeculativeNonPeepholeStrictEq(Node& node,
     done2.link(&m_jit);
   }
 
-  jsValueResult(resultGPR, m_compileIndex);
+  jsValueResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
 }
 
 bool JITCodeGenerator::nonSpeculativeStrictEq(Node& node, bool invert) {
@@ -1038,8 +1049,6 @@ bool JITCodeGenerator::nonSpeculativeStrictEq(Node& node, bool invert) {
 
     nonSpeculativePeepholeStrictEq(node, branchNodeIndex, invert);
 
-    use(node.child1());
-    use(node.child2());
     m_compileIndex = branchNodeIndex;
 
     return true;
@@ -1056,6 +1065,8 @@ void JITCodeGenerator::emitBranch(Node& node) {
 
   GPRTemporary result(this);
   GPRReg resultGPR = result.gpr();
+
+  value.use();
 
   BlockIndex taken =
       m_jit.graph().blockIndexForBytecodeOffset(node.takenBytecodeOffset());
@@ -1089,7 +1100,7 @@ void JITCodeGenerator::emitBranch(Node& node) {
   if (notTaken != (m_block + 1))
     addBranch(m_jit.jump(), notTaken);
 
-  noResult(m_compileIndex);
+  noResult(m_compileIndex, UseChildrenCalledExplicitly);
 }
 
 void JITCodeGenerator::emitCall(Node& node) {

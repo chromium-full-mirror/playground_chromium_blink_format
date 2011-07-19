@@ -922,6 +922,11 @@ void SpeculativeJIT::compile(Node& node) {
         speculationCheck(m_jit.branchPtr(
             MacroAssembler::NotEqual, MacroAssembler::Address(baseReg),
             MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
+
+      base.use();
+      property.use();
+      value.use();
+
       MacroAssembler::Jump withinArrayBounds = m_jit.branch32(
           MacroAssembler::Below, propertyReg,
           MacroAssembler::Address(baseReg, JSArray::vectorLengthOffset()));
@@ -975,7 +980,7 @@ void SpeculativeJIT::compile(Node& node) {
 
       wasBeyondArrayBounds.link(&m_jit);
 
-      noResult(m_compileIndex);
+      noResult(m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -1063,11 +1068,20 @@ void SpeculativeJIT::compile(Node& node) {
       SpeculateCellOperand base(this, node.child1());
       GPRTemporary result(this, base);
 
+      GPRReg baseGPR = base.gpr();
       GPRReg resultGPR = result.gpr();
+      GPRReg scratchGPR;
 
-      cachedGetById(base.gpr(), resultGPR, node.identifierNumber());
+      if (resultGPR == baseGPR)
+        scratchGPR = tryAllocate();
+      else
+        scratchGPR = resultGPR;
 
-      jsValueResult(resultGPR, m_compileIndex);
+      base.use();
+
+      cachedGetById(baseGPR, resultGPR, scratchGPR, node.identifierNumber());
+
+      jsValueResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -1075,11 +1089,20 @@ void SpeculativeJIT::compile(Node& node) {
       SpeculateCellOperand base(this, node.child1());
       GPRTemporary result(this, base);
 
+      GPRReg baseGPR = base.gpr();
       GPRReg resultGPR = result.gpr();
+      GPRReg scratchGPR;
 
-      cachedGetMethod(base.gpr(), resultGPR, node.identifierNumber());
+      if (resultGPR == baseGPR)
+        scratchGPR = tryAllocate();
+      else
+        scratchGPR = resultGPR;
 
-      jsValueResult(resultGPR, m_compileIndex);
+      base.use();
+
+      cachedGetMethod(baseGPR, resultGPR, scratchGPR, node.identifierNumber());
+
+      jsValueResult(resultGPR, m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -1088,10 +1111,17 @@ void SpeculativeJIT::compile(Node& node) {
       JSValueOperand value(this, node.child2());
       GPRTemporary scratch(this);
 
-      cachedPutById(base.gpr(), value.gpr(), scratch.gpr(),
-                    node.identifierNumber(), NotDirect);
+      GPRReg baseGPR = base.gpr();
+      GPRReg valueGPR = value.gpr();
+      GPRReg scratchGPR = scratch.gpr();
 
-      noResult(m_compileIndex);
+      base.use();
+      value.use();
+
+      cachedPutById(baseGPR, valueGPR, scratchGPR, node.identifierNumber(),
+                    NotDirect);
+
+      noResult(m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
@@ -1100,10 +1130,17 @@ void SpeculativeJIT::compile(Node& node) {
       JSValueOperand value(this, node.child2());
       GPRTemporary scratch(this);
 
-      cachedPutById(base.gpr(), value.gpr(), scratch.gpr(),
-                    node.identifierNumber(), Direct);
+      GPRReg baseGPR = base.gpr();
+      GPRReg valueGPR = value.gpr();
+      GPRReg scratchGPR = scratch.gpr();
 
-      noResult(m_compileIndex);
+      base.use();
+      value.use();
+
+      cachedPutById(baseGPR, valueGPR, scratchGPR, node.identifierNumber(),
+                    Direct);
+
+      noResult(m_compileIndex, UseChildrenCalledExplicitly);
       break;
     }
 
