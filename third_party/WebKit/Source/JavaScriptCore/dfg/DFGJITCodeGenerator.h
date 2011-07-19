@@ -572,6 +572,12 @@ class JITCodeGenerator {
                              MacroAssembler::RelationalCondition,
                              Z_DFGOperation_EJJ helperFunction);
 
+  void nonSpeculativePeepholeStrictEq(Node&,
+                                      NodeIndex branchNodeIndex,
+                                      bool invert = false);
+  void nonSpeculativeNonPeepholeStrictEq(Node&, bool invert = false);
+  bool nonSpeculativeStrictEq(Node&, bool invert = false);
+
   void emitBranch(Node&);
 
   MacroAssembler::Address addressOfCallData(int idx) {

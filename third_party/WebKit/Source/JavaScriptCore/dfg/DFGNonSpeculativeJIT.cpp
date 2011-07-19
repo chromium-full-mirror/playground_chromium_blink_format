@@ -727,8 +727,7 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
       break;
 
     case CompareStrictEq:
-      if (nonSpeculativeCompare(node, MacroAssembler::Equal,
-                                operationCompareStrictEq))
+      if (nonSpeculativeStrictEq(node))
         return;
       break;
 

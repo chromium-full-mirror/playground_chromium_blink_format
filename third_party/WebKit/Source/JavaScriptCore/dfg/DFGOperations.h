@@ -163,6 +163,9 @@ bool operationCompareGreaterEq(ExecState*,
 bool operationCompareEq(ExecState*,
                         EncodedJSValue encodedOp1,
                         EncodedJSValue encodedOp2);
+bool operationCompareStrictEqCell(ExecState*,
+                                  EncodedJSValue encodedOp1,
+                                  EncodedJSValue encodedOp2);
 bool operationCompareStrictEq(ExecState*,
                               EncodedJSValue encodedOp1,
                               EncodedJSValue encodedOp2);
