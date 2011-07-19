@@ -62,7 +62,8 @@ StyleRareNonInheritedData::StyleRareNonInheritedData()
       ,
       m_flowThread(RenderStyle::initialFlowThread()),
       m_regionThread(RenderStyle::initialRegionThread()),
-      m_regionIndex(RenderStyle::initialRegionIndex())
+      m_regionIndex(RenderStyle::initialRegionIndex()),
+      m_regionOverflow(RenderStyle::initialRegionOverflow())
 #endif
 #if ENABLE(CSS_EXCLUSIONS)
       ,
@@ -119,7 +120,8 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
       ,
       m_flowThread(o.m_flowThread),
       m_regionThread(o.m_regionThread),
-      m_regionIndex(o.m_regionIndex)
+      m_regionIndex(o.m_regionIndex),
+      m_regionOverflow(o.m_regionOverflow)
 #endif
 #if ENABLE(CSS_EXCLUSIONS)
       ,
@@ -164,7 +166,8 @@ bool StyleRareNonInheritedData::operator==(
 #if ENABLE(CSS_REGIONS)
          && (m_flowThread == o.m_flowThread) &&
          (m_regionThread == o.m_regionThread) &&
-         (m_regionIndex == o.m_regionIndex)
+         (m_regionIndex == o.m_regionIndex) &&
+         (m_regionOverflow == o.m_regionOverflow)
 #endif
 #if ENABLE(CSS_EXCLUSIONS)
          && (m_wrapShape == o.m_wrapShape)

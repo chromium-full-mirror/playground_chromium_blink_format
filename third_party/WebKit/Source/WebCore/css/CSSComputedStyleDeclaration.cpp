@@ -149,7 +149,8 @@ static const int computedProperties[] = {
     CSSPropertyWebkitWritingMode
 #if ENABLE(CSS_REGIONS)
     ,
-    CSSPropertyWebkitFlow, CSSPropertyWebkitContentOrder
+    CSSPropertyWebkitFlow, CSSPropertyWebkitContentOrder,
+    CSSPropertyWebkitRegionOverflow
 #endif
 #if ENABLE(SVG)
     ,
@@ -1885,6 +1886,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
     case CSSPropertyWebkitContentOrder:
       return primitiveValueCache->createValue(style->regionIndex(),
                                               CSSPrimitiveValue::CSS_NUMBER);
+    case CSSPropertyWebkitRegionOverflow:
+      return primitiveValueCache->createValue(style->regionOverflow());
 #endif
     /* Shorthand properties, currently not supported see bug 13658*/
     case CSSPropertyBackground:
