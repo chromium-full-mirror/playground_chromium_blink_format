@@ -77,6 +77,7 @@ class AudioNode {
     NodeTypeChannelMerger,
     NodeTypeAnalyser,
     NodeTypeDynamicsCompressor,
+    NodeTypeWaveShaper,
     NodeTypeEnd
   };
 
