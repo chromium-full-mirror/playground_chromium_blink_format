@@ -34,6 +34,7 @@
 #if ENABLE(INSPECTOR)
 
 #include "Event.h"
+#include "IdentifiersFactory.h"
 #include "InspectorFrontend.h"
 #include "InspectorState.h"
 #include "InstrumentingAgents.h"
@@ -289,8 +290,9 @@ void InspectorTimelineAgent::willSendResourceRequest(
   pushGCEventRecords();
   RefPtr<InspectorObject> record =
       TimelineRecordFactory::createGenericRecord(WTF::currentTimeMS());
+  String resourceId = IdentifiersFactory::resourceId(identifier);
   record->setObject(
-      "data", TimelineRecordFactory::createResourceSendRequestData(identifier,
+      "data", TimelineRecordFactory::createResourceSendRequestData(resourceId,
                                                                    request));
   record->setString("type", TimelineRecordType::ResourceSendRequest);
   setHeapSizeStatistic(record.get());
@@ -298,8 +300,9 @@ void InspectorTimelineAgent::willSendResourceRequest(
 }
 
 void InspectorTimelineAgent::willReceiveResourceData(unsigned long identifier) {
+  String resourceId = IdentifiersFactory::resourceId(identifier);
   pushCurrentRecord(
-      TimelineRecordFactory::createReceiveResourceData(identifier),
+      TimelineRecordFactory::createReceiveResourceData(resourceId),
       TimelineRecordType::ResourceReceivedData);
 }
 
@@ -310,8 +313,9 @@ void InspectorTimelineAgent::didReceiveResourceData() {
 void InspectorTimelineAgent::willReceiveResourceResponse(
     unsigned long identifier,
     const ResourceResponse& response) {
+  String resourceId = IdentifiersFactory::resourceId(identifier);
   pushCurrentRecord(TimelineRecordFactory::createResourceReceiveResponseData(
-                        identifier, response),
+                        resourceId, response),
                     TimelineRecordType::ResourceReceiveResponse);
 }
 
@@ -327,8 +331,9 @@ void InspectorTimelineAgent::didFinishLoadingResource(unsigned long identifier,
   // the other case we will use currentTime.
   RefPtr<InspectorObject> record =
       TimelineRecordFactory::createGenericRecord(WTF::currentTimeMS());
+  String resourceId = IdentifiersFactory::resourceId(identifier);
   record->setObject("data", TimelineRecordFactory::createResourceFinishData(
-                                identifier, didFail, finishTime * 1000));
+                                resourceId, didFail, finishTime * 1000));
   record->setString("type", TimelineRecordType::ResourceFinish);
   setHeapSizeStatistic(record.get());
   m_frontend->eventRecorded(record.release());

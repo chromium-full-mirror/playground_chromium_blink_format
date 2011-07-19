@@ -56,8 +56,7 @@ ConsoleMessage::ConsoleMessage(MessageSource s,
       m_message(m),
       m_line(li),
       m_url(u),
-      m_repeatCount(1),
-      m_requestId(0) {}
+      m_repeatCount(1) {}
 
 ConsoleMessage::ConsoleMessage(MessageSource s,
                                MessageType t,
@@ -73,15 +72,14 @@ ConsoleMessage::ConsoleMessage(MessageSource s,
       m_callStack(callStack),
       m_line(0),
       m_url(),
-      m_repeatCount(1),
-      m_requestId(0) {}
+      m_repeatCount(1) {}
 
 ConsoleMessage::ConsoleMessage(MessageSource s,
                                MessageType t,
                                MessageLevel l,
                                const String& m,
                                const String& responseUrl,
-                               unsigned long identifier)
+                               const String& resourceId)
     : m_source(s),
       m_type(t),
       m_level(l),
@@ -89,7 +87,7 @@ ConsoleMessage::ConsoleMessage(MessageSource s,
       m_line(0),
       m_url(responseUrl),
       m_repeatCount(1),
-      m_requestId(identifier) {}
+      m_requestId(resourceId) {}
 
 ConsoleMessage::~ConsoleMessage() {}
 
@@ -162,7 +160,7 @@ void ConsoleMessage::addToFrontend(
   jsonObj->setNumber("repeatCount", static_cast<int>(m_repeatCount));
   jsonObj->setString("text", m_message);
   if (m_type == NetworkErrorMessageType)
-    jsonObj->setNumber("networkIdentifier", m_requestId);
+    jsonObj->setString("networkIdentifier", m_requestId);
   if (m_arguments && m_arguments->argumentCount()) {
     InjectedScript injectedScript =
         injectedScriptManager->injectedScriptFor(m_arguments->globalState());

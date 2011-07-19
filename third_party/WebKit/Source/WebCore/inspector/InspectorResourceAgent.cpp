@@ -41,6 +41,7 @@
 #include "Frame.h"
 #include "FrameLoader.h"
 #include "HTTPHeaderMap.h"
+#include "IdentifiersFactory.h"
 #include "InspectorClient.h"
 #include "InspectorFrontend.h"
 #include "InspectorFrontendChannel.h"
@@ -218,7 +219,8 @@ void InspectorResourceAgent::willSendRequest(
     DocumentLoader* loader,
     ResourceRequest& request,
     const ResourceResponse& redirectResponse) {
-  m_resourcesData->resourceCreated(identifier, m_pageAgent->loaderId(loader));
+  String resourceId = IdentifiersFactory::resourceId(identifier);
+  m_resourcesData->resourceCreated(resourceId, m_pageAgent->loaderId(loader));
 
   RefPtr<InspectorObject> headers =
       m_state->getObject(ResourceAgentState::extraRequestHeaders);
@@ -244,20 +246,22 @@ void InspectorResourceAgent::willSendRequest(
   else
     callStackValue = InspectorArray::create();
   m_frontend->requestWillBeSent(
-      static_cast<int>(identifier), m_pageAgent->frameId(loader->frame()),
+      resourceId, m_pageAgent->frameId(loader->frame()),
       m_pageAgent->loaderId(loader), loader->url().string(),
       buildObjectForResourceRequest(request), currentTime(), callStackValue,
       buildObjectForResourceResponse(redirectResponse));
 }
 
 void InspectorResourceAgent::markResourceAsCached(unsigned long identifier) {
-  m_frontend->resourceMarkedAsCached(static_cast<int>(identifier));
+  m_frontend->resourceMarkedAsCached(
+      IdentifiersFactory::resourceId(identifier));
 }
 
 void InspectorResourceAgent::didReceiveResponse(
     unsigned long identifier,
     DocumentLoader* loader,
     const ResourceResponse& response) {
+  String resourceId = IdentifiersFactory::resourceId(identifier);
   RefPtr<InspectorObject> resourceResponse =
       buildObjectForResourceResponse(response);
   InspectorPageAgent::ResourceType type = InspectorPageAgent::OtherResource;
@@ -275,7 +279,7 @@ void InspectorResourceAgent::didReceiveResponse(
         resourceResponse->setString("mimeType",
                                     cachedResource->response().mimeType());
 
-      m_resourcesData->addCachedResource(identifier, cachedResource);
+      m_resourcesData->addCachedResource(resourceId, cachedResource);
     }
     if (equalIgnoringFragmentIdentifier(response.url(),
                                         loader->frameLoader()->icon()->url()))
@@ -284,15 +288,15 @@ void InspectorResourceAgent::didReceiveResponse(
              type == InspectorPageAgent::OtherResource)
       type = InspectorPageAgent::DocumentResource;
     else if (m_loadingXHRSynchronously ||
-             m_resourcesData->resourceType(identifier) ==
+             m_resourcesData->resourceType(resourceId) ==
                  InspectorPageAgent::XHRResource)
       type = InspectorPageAgent::XHRResource;
 
     m_resourcesData->responseReceived(
-        identifier, m_pageAgent->frameId(loader->frame()), response);
+        resourceId, m_pageAgent->frameId(loader->frame()), response);
   }
-  m_resourcesData->setResourceType(identifier, type);
-  m_frontend->responseReceived(static_cast<int>(identifier), currentTime(),
+  m_resourcesData->setResourceType(resourceId, type);
+  m_frontend->responseReceived(resourceId, currentTime(),
                                InspectorPageAgent::resourceTypeString(type),
                                resourceResponse);
   // If we revalidated the resource and got Not modified, send content length
@@ -306,42 +310,45 @@ void InspectorResourceAgent::didReceiveData(unsigned long identifier,
                                             const char* data,
                                             int dataLength,
                                             int encodedDataLength) {
+  String resourceId = IdentifiersFactory::resourceId(identifier);
   if (data &&
-      m_resourcesData->resourceType(identifier) ==
+      m_resourcesData->resourceType(resourceId) ==
           InspectorPageAgent::OtherResource)
-    m_resourcesData->maybeAddResourceData(identifier, data, dataLength);
+    m_resourcesData->maybeAddResourceData(resourceId, data, dataLength);
 
-  m_frontend->dataReceived(static_cast<int>(identifier), currentTime(),
-                           dataLength, encodedDataLength);
+  m_frontend->dataReceived(resourceId, currentTime(), dataLength,
+                           encodedDataLength);
 }
 
 void InspectorResourceAgent::didFinishLoading(unsigned long identifier,
                                               DocumentLoader* loader,
                                               double finishTime) {
-  if (m_resourcesData->resourceType(identifier) ==
+  String resourceId = IdentifiersFactory::resourceId(identifier);
+  if (m_resourcesData->resourceType(resourceId) ==
       InspectorPageAgent::DocumentResource)
     m_resourcesData->addResourceSharedBuffer(
-        identifier, loader->frameLoader()->documentLoader()->mainResourceData(),
+        resourceId, loader->frameLoader()->documentLoader()->mainResourceData(),
         loader->frame()->document()->inputEncoding());
 
-  m_resourcesData->maybeDecodeDataToContent(identifier);
+  m_resourcesData->maybeDecodeDataToContent(resourceId);
 
   if (!finishTime)
     finishTime = currentTime();
 
-  m_frontend->loadingFinished(static_cast<int>(identifier), finishTime);
+  m_frontend->loadingFinished(resourceId, finishTime);
 }
 
 void InspectorResourceAgent::didFailLoading(unsigned long identifier,
                                             DocumentLoader* loader,
                                             const ResourceError& error) {
-  if (m_resourcesData->resourceType(identifier) ==
+  String resourceId = IdentifiersFactory::resourceId(identifier);
+  if (m_resourcesData->resourceType(resourceId) ==
       InspectorPageAgent::DocumentResource)
     m_resourcesData->addResourceSharedBuffer(
-        identifier, loader->frameLoader()->documentLoader()->mainResourceData(),
+        resourceId, loader->frameLoader()->documentLoader()->mainResourceData(),
         loader->frame()->document()->inputEncoding());
 
-  m_frontend->loadingFailed(static_cast<int>(identifier), currentTime(),
+  m_frontend->loadingFailed(resourceId, currentTime(),
                             error.localizedDescription(),
                             error.isCancellation());
 }
@@ -353,29 +360,33 @@ void InspectorResourceAgent::didLoadResourceFromMemoryCache(
   String frameId = m_pageAgent->frameId(loader->frame());
   unsigned long identifier =
       loader->frame()->page()->progress()->createUniqueIdentifier();
-  m_resourcesData->resourceCreated(identifier, loaderId);
-  m_resourcesData->addCachedResource(identifier, resource);
+  String resourceId = IdentifiersFactory::resourceId(identifier);
+  m_resourcesData->resourceCreated(resourceId, loaderId);
+  m_resourcesData->addCachedResource(resourceId, resource);
 
   m_frontend->resourceLoadedFromMemoryCache(
-      static_cast<int>(identifier), frameId, loaderId, loader->url().string(),
-      currentTime(), buildObjectForCachedResource(*resource));
+      resourceId, frameId, loaderId, loader->url().string(), currentTime(),
+      buildObjectForCachedResource(*resource));
 }
 
 void InspectorResourceAgent::setInitialScriptContent(
     unsigned long identifier,
     const String& sourceString) {
-  m_frontend->initialContentSet(static_cast<int>(identifier), sourceString,
+  m_frontend->initialContentSet(IdentifiersFactory::resourceId(identifier),
+                                sourceString,
                                 InspectorPageAgent::resourceTypeString(
                                     InspectorPageAgent::ScriptResource));
 }
 
 void InspectorResourceAgent::setInitialXHRContent(unsigned long identifier,
                                                   const String& sourceString) {
-  m_resourcesData->setResourceContent(identifier, sourceString);
+  m_resourcesData->setResourceContent(
+      IdentifiersFactory::resourceId(identifier), sourceString);
 }
 
 void InspectorResourceAgent::didReceiveXHRResponse(unsigned long identifier) {
-  m_resourcesData->setResourceType(identifier, InspectorPageAgent::XHRResource);
+  m_resourcesData->setResourceType(IdentifiersFactory::resourceId(identifier),
+                                   InspectorPageAgent::XHRResource);
 }
 
 void InspectorResourceAgent::willLoadXHRSynchronously() {
@@ -410,7 +421,7 @@ static String createReadableStringFromBinary(const unsigned char* value,
 
 void InspectorResourceAgent::didCreateWebSocket(unsigned long identifier,
                                                 const KURL& requestURL) {
-  m_frontend->webSocketCreated(static_cast<int>(identifier),
+  m_frontend->webSocketCreated(IdentifiersFactory::resourceId(identifier),
                                requestURL.string());
 }
 
@@ -423,8 +434,8 @@ void InspectorResourceAgent::willSendWebSocketHandshakeRequest(
   requestObject->setString(
       "requestKey3", createReadableStringFromBinary(
                          request.key3().value, sizeof(request.key3().value)));
-  m_frontend->webSocketWillSendHandshakeRequest(static_cast<int>(identifier),
-                                                currentTime(), requestObject);
+  m_frontend->webSocketWillSendHandshakeRequest(
+      IdentifiersFactory::resourceId(identifier), currentTime(), requestObject);
 }
 
 void InspectorResourceAgent::didReceiveWebSocketHandshakeResponse(
@@ -439,12 +450,14 @@ void InspectorResourceAgent::didReceiveWebSocketHandshakeResponse(
                             createReadableStringFromBinary(
                                 response.challengeResponse().value,
                                 sizeof(response.challengeResponse().value)));
-  m_frontend->webSocketHandshakeResponseReceived(static_cast<int>(identifier),
-                                                 currentTime(), responseObject);
+  m_frontend->webSocketHandshakeResponseReceived(
+      IdentifiersFactory::resourceId(identifier), currentTime(),
+      responseObject);
 }
 
 void InspectorResourceAgent::didCloseWebSocket(unsigned long identifier) {
-  m_frontend->webSocketClosed(static_cast<int>(identifier), currentTime());
+  m_frontend->webSocketClosed(IdentifiersFactory::resourceId(identifier),
+                              currentTime());
 }
 #endif  // ENABLE(WEB_SOCKETS)
 
@@ -529,11 +542,11 @@ void InspectorResourceAgent::initializeBackgroundCollection() {
 }
 
 void InspectorResourceAgent::getResourceContent(ErrorString* errorString,
-                                                unsigned long identifier,
+                                                const String& resourceId,
                                                 String* content,
                                                 bool* base64Encoded) {
   NetworkResourcesData::ResourceData const* resourceData =
-      m_resourcesData->data(identifier);
+      m_resourcesData->data(resourceId);
   if (!resourceData) {
     *errorString = "No resource with given identifier found";
     return;

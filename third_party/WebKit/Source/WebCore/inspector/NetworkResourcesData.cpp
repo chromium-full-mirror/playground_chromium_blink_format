@@ -46,9 +46,9 @@ static int maximumSingleResourceContentSize = 1000 * 1000;
 namespace WebCore {
 
 // ResourceData
-NetworkResourcesData::ResourceData::ResourceData(unsigned long identifier,
+NetworkResourcesData::ResourceData::ResourceData(const String& resourceId,
                                                  const String& loaderId)
-    : m_identifier(identifier),
+    : m_resourceId(resourceId),
       m_loaderId(loaderId),
       m_isContentPurged(false),
       m_type(InspectorPageAgent::OtherResource) {}
@@ -122,17 +122,17 @@ NetworkResourcesData::~NetworkResourcesData() {
   clear();
 }
 
-void NetworkResourcesData::resourceCreated(unsigned long identifier,
+void NetworkResourcesData::resourceCreated(const String& resourceId,
                                            const String& loaderId) {
-  ensureNoDataForIdentifier(identifier);
-  m_identifierToResourceDataMap.set(identifier,
-                                    new ResourceData(identifier, loaderId));
+  ensureNoDataForResourceId(resourceId);
+  m_resourceIdToResourceDataMap.set(resourceId,
+                                    new ResourceData(resourceId, loaderId));
 }
 
-void NetworkResourcesData::responseReceived(unsigned long identifier,
+void NetworkResourcesData::responseReceived(const String& resourceId,
                                             const String& frameId,
                                             const ResourceResponse& response) {
-  ResourceData* resourceData = m_identifierToResourceDataMap.get(identifier);
+  ResourceData* resourceData = m_resourceIdToResourceDataMap.get(resourceId);
   if (!resourceData)
     return;
   resourceData->setFrameId(frameId);
@@ -141,25 +141,25 @@ void NetworkResourcesData::responseReceived(unsigned long identifier,
 }
 
 void NetworkResourcesData::setResourceType(
-    unsigned long identifier,
+    const String& resourceId,
     InspectorPageAgent::ResourceType type) {
-  ResourceData* resourceData = m_identifierToResourceDataMap.get(identifier);
+  ResourceData* resourceData = m_resourceIdToResourceDataMap.get(resourceId);
   if (!resourceData)
     return;
   resourceData->setType(type);
 }
 
 InspectorPageAgent::ResourceType NetworkResourcesData::resourceType(
-    unsigned long identifier) {
-  ResourceData* resourceData = m_identifierToResourceDataMap.get(identifier);
+    const String& resourceId) {
+  ResourceData* resourceData = m_resourceIdToResourceDataMap.get(resourceId);
   if (!resourceData)
     return InspectorPageAgent::OtherResource;
   return resourceData->type();
 }
 
-void NetworkResourcesData::setResourceContent(unsigned long identifier,
+void NetworkResourcesData::setResourceContent(const String& resourceId,
                                               const String& content) {
-  ResourceData* resourceData = m_identifierToResourceDataMap.get(identifier);
+  ResourceData* resourceData = m_resourceIdToResourceDataMap.get(resourceId);
   if (!resourceData)
     return;
   int dataLength = 2 * content.length();
@@ -168,16 +168,16 @@ void NetworkResourcesData::setResourceContent(unsigned long identifier,
   if (resourceData->isContentPurged())
     return;
   if (ensureFreeSpace(dataLength) && !resourceData->isContentPurged()) {
-    m_identifiersDeque.append(identifier);
+    m_resourceIdsDeque.append(resourceId);
     resourceData->setContent(content);
     m_contentSize += dataLength;
   }
 }
 
-void NetworkResourcesData::maybeAddResourceData(unsigned long identifier,
+void NetworkResourcesData::maybeAddResourceData(const String& resourceId,
                                                 const char* data,
                                                 int dataLength) {
-  ResourceData* resourceData = m_identifierToResourceDataMap.get(identifier);
+  ResourceData* resourceData = m_resourceIdToResourceDataMap.get(resourceId);
   if (!resourceData)
     return;
   if (!resourceData->decoder())
@@ -188,14 +188,14 @@ void NetworkResourcesData::maybeAddResourceData(unsigned long identifier,
   if (resourceData->isContentPurged())
     return;
   if (ensureFreeSpace(dataLength) && !resourceData->isContentPurged()) {
-    m_identifiersDeque.append(identifier);
+    m_resourceIdsDeque.append(resourceId);
     resourceData->appendData(data, dataLength);
     m_contentSize += dataLength;
   }
 }
 
-void NetworkResourcesData::maybeDecodeDataToContent(unsigned long identifier) {
-  ResourceData* resourceData = m_identifierToResourceDataMap.get(identifier);
+void NetworkResourcesData::maybeDecodeDataToContent(const String& resourceId) {
+  ResourceData* resourceData = m_resourceIdToResourceDataMap.get(resourceId);
   if (!resourceData)
     return;
   if (!resourceData->hasData())
@@ -206,20 +206,20 @@ void NetworkResourcesData::maybeDecodeDataToContent(unsigned long identifier) {
     m_contentSize -= resourceData->purgeContent();
 }
 
-void NetworkResourcesData::addCachedResource(unsigned long identifier,
+void NetworkResourcesData::addCachedResource(const String& resourceId,
                                              CachedResource* cachedResource) {
-  if (!m_identifierToResourceDataMap.contains(identifier))
+  if (!m_resourceIdToResourceDataMap.contains(resourceId))
     return;
-  ResourceData* resourceData = m_identifierToResourceDataMap.get(identifier);
+  ResourceData* resourceData = m_resourceIdToResourceDataMap.get(resourceId);
 
   resourceData->setCachedResource(cachedResource);
 }
 
 void NetworkResourcesData::addResourceSharedBuffer(
-    unsigned long identifier,
+    const String& resourceId,
     PassRefPtr<SharedBuffer> buffer,
     const String& textEncodingName) {
-  ResourceData* resourceData = m_identifierToResourceDataMap.get(identifier);
+  ResourceData* resourceData = m_resourceIdToResourceDataMap.get(resourceId);
   if (!resourceData)
     return;
   resourceData->setBuffer(buffer);
@@ -227,19 +227,19 @@ void NetworkResourcesData::addResourceSharedBuffer(
 }
 
 NetworkResourcesData::ResourceData const* NetworkResourcesData::data(
-    unsigned long identifier) {
-  return m_identifierToResourceDataMap.get(identifier);
+    const String& resourceId) {
+  return m_resourceIdToResourceDataMap.get(resourceId);
 }
 
 void NetworkResourcesData::clear(const String& preservedLoaderId) {
-  m_identifiersDeque.clear();
+  m_resourceIdsDeque.clear();
   m_contentSize = 0;
 
   ResourceDataMap preservedMap;
 
   ResourceDataMap::iterator it;
-  ResourceDataMap::iterator end = m_identifierToResourceDataMap.end();
-  for (it = m_identifierToResourceDataMap.begin(); it != end; ++it) {
+  ResourceDataMap::iterator end = m_resourceIdToResourceDataMap.end();
+  for (it = m_resourceIdToResourceDataMap.begin(); it != end; ++it) {
     ResourceData* resourceData = it->second;
     if (!preservedLoaderId.isNull() &&
         resourceData->loaderId() == preservedLoaderId)
@@ -247,7 +247,7 @@ void NetworkResourcesData::clear(const String& preservedLoaderId) {
     else
       delete resourceData;
   }
-  m_identifierToResourceDataMap.swap(preservedMap);
+  m_resourceIdToResourceDataMap.swap(preservedMap);
 }
 
 void NetworkResourcesData::setResourcesDataSizeLimits(
@@ -258,13 +258,13 @@ void NetworkResourcesData::setResourcesDataSizeLimits(
   m_maximumSingleResourceContentSize = maximumSingleResourceContentSize;
 }
 
-void NetworkResourcesData::ensureNoDataForIdentifier(unsigned long identifier) {
-  ResourceData* resourceData = m_identifierToResourceDataMap.get(identifier);
+void NetworkResourcesData::ensureNoDataForResourceId(const String& resourceId) {
+  ResourceData* resourceData = m_resourceIdToResourceDataMap.get(resourceId);
   if (resourceData) {
     if (resourceData->hasContent() || resourceData->hasData())
       m_contentSize -= resourceData->purgeContent();
     delete resourceData;
-    m_identifierToResourceDataMap.remove(identifier);
+    m_resourceIdToResourceDataMap.remove(resourceId);
   }
 }
 
@@ -273,8 +273,8 @@ bool NetworkResourcesData::ensureFreeSpace(int size) {
     return false;
 
   while (size > m_maximumResourcesContentSize - m_contentSize) {
-    unsigned long identifier = m_identifiersDeque.takeFirst();
-    ResourceData* resourceData = m_identifierToResourceDataMap.get(identifier);
+    String resourceId = m_resourceIdsDeque.takeFirst();
+    ResourceData* resourceData = m_resourceIdToResourceDataMap.get(resourceId);
     if (resourceData)
       m_contentSize -= resourceData->purgeContent();
   }

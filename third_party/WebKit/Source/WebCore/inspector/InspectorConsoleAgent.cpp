@@ -33,6 +33,7 @@
 #include "Console.h"
 #include "ConsoleMessage.h"
 #include "DOMWindow.h"
+#include "IdentifiersFactory.h"
 #include "InjectedScriptHost.h"
 #include "InjectedScriptManager.h"
 #include "InspectorAgent.h"
@@ -245,9 +246,10 @@ void InspectorConsoleAgent::didReceiveResponse(
         "Failed to load resource: the server responded with a status of " +
         String::number(response.httpStatusCode()) + " (" +
         response.httpStatusText() + ')';
+    String resourceId = IdentifiersFactory::resourceId(identifier);
     addConsoleMessage(adoptPtr(new ConsoleMessage(
         OtherMessageSource, NetworkErrorMessageType, ErrorMessageLevel, message,
-        response.url().string(), identifier)));
+        response.url().string(), resourceId)));
   }
 }
 
@@ -260,9 +262,10 @@ void InspectorConsoleAgent::didFailLoading(unsigned long identifier,
   String message = "Failed to load resource";
   if (!error.localizedDescription().isEmpty())
     message += ": " + error.localizedDescription();
+  String resourceId = IdentifiersFactory::resourceId(identifier);
   addConsoleMessage(adoptPtr(new ConsoleMessage(
       OtherMessageSource, NetworkErrorMessageType, ErrorMessageLevel, message,
-      error.failingURL(), identifier)));
+      error.failingURL(), resourceId)));
 }
 
 void InspectorConsoleAgent::setMonitoringXHREnabled(ErrorString*,

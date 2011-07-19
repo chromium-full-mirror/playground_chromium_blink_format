@@ -70,7 +70,7 @@ class ConsoleMessage {
                  MessageLevel,
                  const String& m,
                  const String& responseUrl,
-                 unsigned long identifier);
+                 const String& resourceId);
   ~ConsoleMessage();
 
   void addToFrontend(InspectorFrontend::Console*, InjectedScriptManager*);
@@ -94,7 +94,7 @@ class ConsoleMessage {
   unsigned m_line;
   String m_url;
   unsigned m_repeatCount;
-  unsigned int m_requestId;
+  String m_requestId;
 };
 
 }  // namespace WebCore
