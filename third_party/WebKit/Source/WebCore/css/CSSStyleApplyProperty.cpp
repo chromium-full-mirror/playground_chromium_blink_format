@@ -1182,6 +1182,10 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
       new ApplyPropertyLength<>(&RenderStyle::perspectiveOriginY,
                                 &RenderStyle::setPerspectiveOriginY,
                                 &RenderStyle::initialPerspectiveOriginY));
+  setPropertyHandler(CSSPropertyWebkitPerspectiveOrigin,
+                     new ApplyPropertyExpanding<SuppressValue>(
+                         propertyHandler(CSSPropertyWebkitPerspectiveOriginX),
+                         propertyHandler(CSSPropertyWebkitPerspectiveOriginY)));
   setPropertyHandler(
       CSSPropertyWebkitTransformOriginX,
       new ApplyPropertyLength<>(&RenderStyle::transformOriginX,
