@@ -221,8 +221,10 @@ void ResourceLoader::clearResourceData() {
 
 void ResourceLoader::willSendRequest(ResourceRequest& request,
                                      const ResourceResponse& redirectResponse) {
+#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (!fastMallocSize(documentLoader()->applicationCacheHost()))
     CRASH();
+#endif
   if (!fastMallocSize(documentLoader()->frame()))
     CRASH();
   // Protect this in this delegate method since the additional processing can do
@@ -248,15 +250,19 @@ void ResourceLoader::willSendRequest(ResourceRequest& request,
 }
 
 void ResourceLoader::didSendData(unsigned long long, unsigned long long) {
+#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (!fastMallocSize(documentLoader()->applicationCacheHost()))
     CRASH();
+#endif
   if (!fastMallocSize(documentLoader()->frame()))
     CRASH();
 }
 
 void ResourceLoader::didReceiveResponse(const ResourceResponse& r) {
+#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (!fastMallocSize(documentLoader()->applicationCacheHost()))
     CRASH();
+#endif
   if (!fastMallocSize(documentLoader()->frame()))
     CRASH();
   ASSERT(!m_reachedTerminalState);
@@ -279,8 +285,10 @@ void ResourceLoader::didReceiveData(const char* data,
                                     int length,
                                     long long encodedDataLength,
                                     bool allAtOnce) {
+#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (!m_cancelled && !fastMallocSize(documentLoader()->applicationCacheHost()))
     CRASH();
+#endif
   if (!m_cancelled && !fastMallocSize(documentLoader()->frame()))
     CRASH();
   // The following assertions are not quite valid here, since a subclass
@@ -464,16 +472,20 @@ void ResourceLoader::didReceiveData(ResourceHandle*,
 }
 
 void ResourceLoader::didFinishLoading(ResourceHandle*, double finishTime) {
+#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (!fastMallocSize(documentLoader()->applicationCacheHost()))
     CRASH();
+#endif
   if (!fastMallocSize(documentLoader()->frame()))
     CRASH();
   didFinishLoading(finishTime);
 }
 
 void ResourceLoader::didFail(ResourceHandle*, const ResourceError& error) {
+#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (!fastMallocSize(documentLoader()->applicationCacheHost()))
     CRASH();
+#endif
   if (!fastMallocSize(documentLoader()->frame()))
     CRASH();
 #if ENABLE(OFFLINE_WEB_APPLICATIONS)
@@ -485,24 +497,30 @@ void ResourceLoader::didFail(ResourceHandle*, const ResourceError& error) {
 }
 
 void ResourceLoader::wasBlocked(ResourceHandle*) {
+#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (!fastMallocSize(documentLoader()->applicationCacheHost()))
     CRASH();
+#endif
   if (!fastMallocSize(documentLoader()->frame()))
     CRASH();
   didFail(blockedError());
 }
 
 void ResourceLoader::cannotShowURL(ResourceHandle*) {
+#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (!fastMallocSize(documentLoader()->applicationCacheHost()))
     CRASH();
+#endif
   if (!fastMallocSize(documentLoader()->frame()))
     CRASH();
   didFail(cannotShowURLError());
 }
 
 bool ResourceLoader::shouldUseCredentialStorage() {
+#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (!fastMallocSize(documentLoader()->applicationCacheHost()))
     CRASH();
+#endif
   if (!fastMallocSize(documentLoader()->frame()))
     CRASH();
   RefPtr<ResourceLoader> protector(this);
@@ -543,8 +561,10 @@ void ResourceLoader::receivedCancellation(const AuthenticationChallenge&) {
 
 void ResourceLoader::willCacheResponse(ResourceHandle*,
                                        CacheStoragePolicy& policy) {
+#if ENABLE(OFFLINE_WEB_APPLICATIONS)
   if (!fastMallocSize(documentLoader()->applicationCacheHost()))
     CRASH();
+#endif
   if (!fastMallocSize(documentLoader()->frame()))
     CRASH();
   // <rdar://problem/7249553> - There are reports of crashes with this method
