@@ -109,8 +109,12 @@ struct CallRecord {
 class JITCompiler : public MacroAssembler {
  public:
   JITCompiler(JSGlobalData* globalData, Graph& dfg, CodeBlock* codeBlock)
-      : m_globalData(globalData), m_graph(dfg), m_codeBlock(codeBlock) {}
+      : m_globalData(globalData),
+        m_graph(dfg),
+        m_codeBlock(codeBlock),
+        m_exceptionCheckCount(0) {}
 
+  void compile(JITCode& entry);
   void compileFunction(JITCode& entry,
                        MacroAssemblerCodePtr& entryWithArityCheck);
 
@@ -289,6 +293,11 @@ class JITCompiler : public MacroAssembler {
   }
 
  private:
+  // Internal implementation to compile.
+  void compileEntry();
+  void compileBody();
+  void link(LinkBuffer&);
+
   // These methods used in linking the speculative & non-speculative paths
   // together.
   void fillNumericToDouble(NodeIndex, FPRReg, GPRReg temporary);
@@ -310,7 +319,9 @@ class JITCompiler : public MacroAssembler {
   CodeBlock* m_codeBlock;
 
   // Vector of calls out from JIT code, including exception handler information.
+  // Count of the number of CallRecords with exception handlers.
   Vector<CallRecord> m_calls;
+  unsigned m_exceptionCheckCount;
 
   struct PropertyAccessRecord {
     PropertyAccessRecord(Call functionCall,
