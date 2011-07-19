@@ -250,7 +250,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
 
   FloatSize constrainedSize() const;
 
-  bool requiresTiledLayer(float pageScaleFactor, const FloatSize&) const;
+  bool requiresTiledLayer(float pageScaleFactor) const;
   void swapFromOrToTiledLayer(bool useTiledLayer,
                               float pageScaleFactor,
                               const FloatPoint& positionRelativeToBase);

@@ -1107,7 +1107,7 @@ void GraphicsLayerCA::updateGeometry(float pageScaleFactor,
   computePixelAlignment(pageScaleFactor, positionRelativeToBase, scaledPosition,
                         scaledSize, scaledAnchorPoint, pixelAlignmentOffset);
 
-  bool needTiledLayer = requiresTiledLayer(pageScaleFactor, scaledSize);
+  bool needTiledLayer = requiresTiledLayer(pageScaleFactor);
   if (needTiledLayer != m_usingTiledLayer)
     swapFromOrToTiledLayer(needTiledLayer, pageScaleFactor,
                            positionRelativeToBase);
@@ -1388,7 +1388,7 @@ GraphicsLayerCA::structuralLayerPurpose() const {
 void GraphicsLayerCA::updateLayerDrawsContent(
     float pageScaleFactor,
     const FloatPoint& positionRelativeToBase) {
-  bool needTiledLayer = requiresTiledLayer(pageScaleFactor, m_size);
+  bool needTiledLayer = requiresTiledLayer(pageScaleFactor);
   if (needTiledLayer != m_usingTiledLayer)
     swapFromOrToTiledLayer(needTiledLayer, pageScaleFactor,
                            positionRelativeToBase);
@@ -2233,7 +2233,7 @@ static float clampedContentsScaleForScale(float scale) {
 void GraphicsLayerCA::updateContentsScale(
     float pageScaleFactor,
     const FloatPoint& positionRelativeToBase) {
-  bool needTiledLayer = requiresTiledLayer(pageScaleFactor, m_size);
+  bool needTiledLayer = requiresTiledLayer(pageScaleFactor);
   if (needTiledLayer != m_usingTiledLayer)
     swapFromOrToTiledLayer(needTiledLayer, pageScaleFactor,
                            positionRelativeToBase);
@@ -2286,16 +2286,15 @@ FloatSize GraphicsLayerCA::constrainedSize() const {
   return constrainedSize;
 }
 
-bool GraphicsLayerCA::requiresTiledLayer(float pageScaleFactor,
-                                         const FloatSize& size) const {
+bool GraphicsLayerCA::requiresTiledLayer(float pageScaleFactor) const {
   if (!m_drawsContent || !m_allowTiledLayer)
     return false;
 
   float contentsScale = pageScaleFactor * backingScaleFactor();
 
   // FIXME: catch zero-size height or width here (or earlier)?
-  return size.width() * contentsScale > cMaxPixelDimension ||
-         size.height() * contentsScale > cMaxPixelDimension;
+  return m_size.width() * contentsScale > cMaxPixelDimension ||
+         m_size.height() * contentsScale > cMaxPixelDimension;
 }
 
 void GraphicsLayerCA::swapFromOrToTiledLayer(
