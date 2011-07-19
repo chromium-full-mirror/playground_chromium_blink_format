@@ -316,7 +316,7 @@ void ReplacementFragment::restoreTestRenderingNodesToFragment(
 }
 
 void ReplacementFragment::removeUnrenderedNodes(Node* holder) {
-  Vector<Node*> unrendered;
+  Vector<RefPtr<Node>> unrendered;
 
   for (Node* node = holder->firstChild(); node;
        node = node->traverseNextNode(holder))
