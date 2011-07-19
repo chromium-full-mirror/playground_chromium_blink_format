@@ -195,6 +195,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
         m_value(value),
         m_fiberCount(0) {
     ASSERT(!m_value.isNull());
+    Heap::heap(this)->reportExtraMemoryCost(value.impl()->cost());
   }
   JSString(JSGlobalData& globalData,
            PassRefPtr<StringImpl> value,
@@ -407,6 +408,7 @@ class JS_EXPORTCLASS JSString : public JSCell {
     StringImpl* impl = string.impl();
     impl->ref();
     m_fibers[index++] = impl;
+    Heap::heap(this)->reportExtraMemoryCost(string.impl()->cost());
   }
 
   void appendStringInConstruct(unsigned& index, JSString* jsString) {
