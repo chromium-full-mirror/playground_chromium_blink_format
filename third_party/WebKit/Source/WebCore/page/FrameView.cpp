@@ -2664,7 +2664,7 @@ void FrameView::forceLayoutForPagination(
     int docLogicalWidth = horizontalWritingMode ? root->documentRect().width()
                                                 : root->documentRect().height();
     if (docLogicalWidth > pageLogicalWidth) {
-      flooredPageLogicalWidth = std::min<int>(
+      flooredPageLogicalWidth = std::min<float>(
           docLogicalWidth, pageLogicalWidth * maximumShrinkFactor);
       if (pageLogicalHeight)
         root->setPageLogicalHeight(flooredPageLogicalWidth / pageSize.width() *
