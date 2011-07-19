@@ -66,6 +66,7 @@ class RenderReplaced : public RenderBox {
   int computeIntrinsicLogicalWidth(RenderBox* contentRenderer,
                                    bool includeMaxWidth) const;
   int computeIntrinsicLogicalHeight(RenderBox* contentRenderer) const;
+  bool logicalHeightIsAuto() const;
 
   virtual const char* renderName() const { return "RenderReplaced"; }
 
