@@ -189,6 +189,10 @@ HTMLMediaElement::HTMLMediaElement(const QualifiedName& tagName,
   document->registerForDocumentActivationCallbacks(this);
   document->registerForMediaVolumeCallbacks(this);
   document->registerForPrivateBrowsingStateChangedCallbacks(this);
+
+  if (document->settings() &&
+      document->settings()->mediaPlaybackRequiresUserGesture())
+    m_restrictions |= RequireUserGestureForRateChangeRestriction;
 }
 
 HTMLMediaElement::~HTMLMediaElement() {

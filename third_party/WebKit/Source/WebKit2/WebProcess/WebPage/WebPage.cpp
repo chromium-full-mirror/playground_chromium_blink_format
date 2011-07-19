@@ -1686,6 +1686,10 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
       WebPreferencesKey::compositingRepaintCountersVisibleKey()));
   settings->setWebGLEnabled(
       store.getBoolValueForKey(WebPreferencesKey::webGLEnabledKey()));
+  settings->setMediaPlaybackRequiresUserGesture(store.getBoolValueForKey(
+      WebPreferencesKey::mediaPlaybackRequiresUserGestureKey()));
+  settings->setMediaPlaybackAllowsInline(store.getBoolValueForKey(
+      WebPreferencesKey::mediaPlaybackAllowsInlineKey()));
 
 #if ENABLE(DATABASE)
   AbstractDatabase::setIsAvailable(

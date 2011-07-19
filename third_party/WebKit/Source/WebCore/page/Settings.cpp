@@ -225,6 +225,8 @@ Settings::Settings(Page* page)
       m_useHixie76WebSocketProtocol(true)
 #endif
       ,
+      m_mediaPlaybackRequiresUserGesture(false),
+      m_mediaPlaybackAllowsInline(true),
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired) {
