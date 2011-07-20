@@ -201,8 +201,8 @@ class RenderView : public RenderBlock {
 
   // These functions may only be accessed by LayoutStateMaintainer.
   bool pushLayoutState(RenderBox* renderer,
-                       const IntSize& offset,
-                       int pageHeight = 0,
+                       const LayoutSize& offset,
+                       LayoutUnit pageHeight = 0,
                        bool pageHeightChanged = false,
                        ColumnInfo* colInfo = 0) {
     // We push LayoutState even if layoutState is disabled because it stores
@@ -308,9 +308,9 @@ class LayoutStateMaintainer {
   // ctor to push now
   LayoutStateMaintainer(RenderView* view,
                         RenderBox* root,
-                        IntSize offset,
+                        LayoutSize offset,
                         bool disableState = false,
-                        int pageHeight = 0,
+                        LayoutUnit pageHeight = 0,
                         bool pageHeightChanged = false,
                         ColumnInfo* colInfo = 0)
       : m_view(view),
@@ -335,8 +335,8 @@ class LayoutStateMaintainer {
   }
 
   void push(RenderBox* root,
-            IntSize offset,
-            int pageHeight = 0,
+            LayoutSize offset,
+            LayoutUnit pageHeight = 0,
             bool pageHeightChanged = false,
             ColumnInfo* colInfo = 0) {
     ASSERT(!m_didStart);

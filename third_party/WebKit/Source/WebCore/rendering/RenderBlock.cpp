@@ -3171,7 +3171,7 @@ void RenderBlock::paintContinuationOutlines(PaintInfo& info,
     RenderInline* flow = *it;
     RenderBlock* block = flow->containingBlock();
     for (; block && block != this; block = block->containingBlock())
-      accumulatedPaintOffset.move(block->location());
+      accumulatedPaintOffset.moveBy(block->location());
     ASSERT(block);
     flow->paintOutline(info.context, accumulatedPaintOffset);
   }
@@ -3293,15 +3293,15 @@ static int inlineDirectionOffset(RenderBlock* rootBlock,
                                               : offsetFromRootBlock.height();
 }
 
-IntRect RenderBlock::logicalRectToPhysicalRect(
-    const IntPoint& rootBlockPhysicalPosition,
-    const IntRect& logicalRect) {
-  IntRect result;
+LayoutRect RenderBlock::logicalRectToPhysicalRect(
+    const LayoutPoint& rootBlockPhysicalPosition,
+    const LayoutRect& logicalRect) {
+  LayoutRect result;
   if (isHorizontalWritingMode())
     result = logicalRect;
   else
-    result = IntRect(logicalRect.y(), logicalRect.x(), logicalRect.height(),
-                     logicalRect.width());
+    result = LayoutRect(logicalRect.y(), logicalRect.x(), logicalRect.height(),
+                        logicalRect.width());
   flipForWritingMode(result);
   result.moveBy(rootBlockPhysicalPosition);
   return result;

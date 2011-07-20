@@ -2749,7 +2749,7 @@ IntPoint FrameView::convertFromRenderer(const RenderObject* renderer,
       rendererPoint, false, true /* use transforms */));
 
   // Convert from page ("absolute") to FrameView coordinates.
-  point.move(-scrollPosition());
+  point.moveBy(-scrollPosition());
   return point;
 }
 

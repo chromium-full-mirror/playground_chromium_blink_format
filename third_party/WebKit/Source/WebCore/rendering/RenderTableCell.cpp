@@ -115,8 +115,10 @@ Length RenderTableCell::styleOrColLogicalWidth() const {
     // way (even when specified on the cells).
     // See Bugzilla bug 8126 for details.
     if (colWidthSum.isFixed() && colWidthSum.value() > 0)
-      colWidthSum = Length(
-          max(0, colWidthSum.value() - borderAndPaddingLogicalWidth()), Fixed);
+      colWidthSum =
+          Length(max<LayoutUnit>(
+                     0, colWidthSum.value() - borderAndPaddingLogicalWidth()),
+                 Fixed);
     return colWidthSum;
   }
 
@@ -215,9 +217,9 @@ LayoutUnit RenderTableCell::paddingAfter(bool includeIntrinsicPadding) const {
 
 void RenderTableCell::setOverrideSizeFromRowHeight(int rowHeight) {
   clearIntrinsicPadding();
-  RenderBlock::setOverrideSize(
-      LayoutSize(0, max(0, rowHeight - borderBefore() - paddingBefore() -
-                               borderAfter() - paddingAfter())));
+  RenderBlock::setOverrideSize(LayoutSize(
+      0, max<LayoutUnit>(0, rowHeight - borderBefore() - paddingBefore() -
+                                borderAfter() - paddingAfter())));
 }
 
 LayoutSize RenderTableCell::offsetFromContainer(
@@ -1074,7 +1076,7 @@ void RenderTableCell::sortBorderStyles(CollapsedBorderStyles& borderStyles) {
 }
 
 void RenderTableCell::paintCollapsedBorder(GraphicsContext* graphicsContext,
-                                           const IntRect& paintRect) {
+                                           const LayoutRect& paintRect) {
   if (!table()->currentBorderStyle() || graphicsContext->paintingDisabled())
     return;
 
@@ -1150,7 +1152,7 @@ void RenderTableCell::paintBackgroundsBehindCell(
 
   LayoutPoint adjustedPaintOffset = paintOffset;
   if (backgroundObject != this)
-    adjustedPaintOffset.move(location());
+    adjustedPaintOffset.moveBy(location());
 
   Color c = backgroundObject->style()->visitedDependentColor(
       CSSPropertyBackgroundColor);

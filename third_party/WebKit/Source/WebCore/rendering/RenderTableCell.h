@@ -102,7 +102,7 @@ class RenderTableCell : public RenderBlock {
   virtual void paint(PaintInfo&, const LayoutPoint&);
 
   void paintBackgroundsBehindCell(PaintInfo&,
-                                  const IntPoint&,
+                                  const LayoutPoint&,
                                   RenderObject* backgroundObject);
 
   int cellBaselinePosition() const;
@@ -172,7 +172,7 @@ class RenderTableCell : public RenderBlock {
                                      IntRect&,
                                      bool fixed = false);
 
-  void paintCollapsedBorder(GraphicsContext*, const IntRect&);
+  void paintCollapsedBorder(GraphicsContext*, const LayoutRect&);
 
   int m_row;
   int m_column;

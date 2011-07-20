@@ -196,7 +196,7 @@ class RootInlineBox : public InlineFlowBox {
   bool hasAnnotationsBefore() const { return m_hasAnnotationsBefore; }
   bool hasAnnotationsAfter() const { return m_hasAnnotationsAfter; }
 
-  IntRect paddedLayoutOverflowRect(int endPadding) const;
+  LayoutRect paddedLayoutOverflowRect(LayoutUnit endPadding) const;
 
   void ascentAndDescentForBox(InlineBox*,
                               GlyphOverflowAndFallbackFontsMap&,
