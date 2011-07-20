@@ -97,6 +97,7 @@ class WebDevToolsAgentImpl : public WebDevToolsAgentPrivate,
 
   virtual void clearBrowserCache();
   virtual void clearBrowserCookies();
+  virtual void setCacheDisabled(bool);
 
   int hostId() { return m_hostId; }
 
