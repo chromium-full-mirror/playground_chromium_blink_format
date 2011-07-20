@@ -31,6 +31,7 @@
 #include "CachedResourceHandle.h"
 #include "CachePolicy.h"
 #include "ResourceLoadPriority.h"
+#include "Timer.h"
 #include <wtf/Deque.h>
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
@@ -147,6 +148,7 @@ class CachedResourceLoader {
   void notifyLoadedFromMemoryCache(CachedResource*);
   bool canRequest(CachedResource::Type, const KURL&, bool forPreload = false);
 
+  void garbageCollectDocumentResourcesTimerFired(Timer<CachedResourceLoader>*);
   void performPostLoadActions();
 
   HashSet<String> m_validatedURLs;
@@ -162,6 +164,8 @@ class CachedResourceLoader {
     String m_charset;
   };
   Deque<PendingPreload> m_pendingPreloads;
+
+  Timer<CachedResourceLoader> m_garbageCollectDocumentResourcesTimer;
 
   // 29 bits left
   bool m_autoLoadImages : 1;
