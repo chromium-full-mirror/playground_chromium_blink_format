@@ -58,7 +58,7 @@ void TextDocumentParser::insertFakePreElement() {
       "style", "word-wrap: break-word; white-space: pre-wrap;");
   RefPtr<NamedNodeMap> attributes = NamedNodeMap::create();
   attributes->insertAttribute(styleAttribute.release(), false);
-  AtomicHTMLToken fakePre(HTMLToken::StartTag, preTag.localName(),
+  AtomicHTMLToken fakePre(HTMLTokenTypes::StartTag, preTag.localName(),
                           attributes.release());
 
   treeBuilder()->constructTreeFromAtomicToken(fakePre);
