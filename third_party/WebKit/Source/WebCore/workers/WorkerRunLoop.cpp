@@ -52,7 +52,7 @@ class WorkerSharedTimer : public SharedTimer {
     m_sharedTimerFunction = function;
   }
   virtual void setFireInterval(double interval) {
-    m_nextFireTime = interval + monotonicallyIncreasingTime();
+    m_nextFireTime = interval + currentTime();
   }
   virtual void stop() { m_nextFireTime = 0; }
 

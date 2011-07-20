@@ -58,8 +58,10 @@ class RunLoop {
   void scheduleWork(PassOwnPtr<WorkItem>);
 
 #if PLATFORM(WIN)
-  // The absoluteTime is in seconds in terms of the monotonic clock. Dispatches
-  // sent (not posted) messages to the passed-in
+  // The absoluteTime is in seconds, starting on January 1, 1970. The time is
+  // assumed to use the
+  // same time zone as WTF::currentTime(). Dispatches sent (not posted) messages
+  // to the passed-in
   // set of HWNDs until the semaphore is signaled or absoluteTime is reached.
   // Returns true if the
   // semaphore is signaled, false otherwise.
