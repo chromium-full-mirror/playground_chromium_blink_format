@@ -546,6 +546,11 @@ class RenderBox : public RenderBoxModelObject {
            parent()->style()->writingMode() != style()->writingMode();
   }
 
+  bool isDeprecatedFlexItem() const {
+    return !isInline() && !isFloatingOrPositioned() && parent() &&
+           parent()->isDeprecatedFlexibleBox();
+  }
+
   virtual int lineHeight(bool firstLine,
                          LineDirectionMode,
                          LinePositionMode = PositionOnContainingLine) const;
