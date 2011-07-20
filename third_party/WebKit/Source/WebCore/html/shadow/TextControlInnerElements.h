@@ -98,6 +98,7 @@ class SpinButtonElement : public HTMLDivElement {
 
   static PassRefPtr<SpinButtonElement> create(Document*);
   UpDownState upDownState() const { return m_upDownState; }
+  virtual void releaseCapture();
 
  private:
   SpinButtonElement(Document*);
