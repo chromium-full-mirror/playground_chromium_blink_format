@@ -138,6 +138,8 @@ int MouseEvent::which() const {
   // For the Netscape "which" property, the return values for left, middle and
   // right mouse buttons are 1, 2, 3, respectively.
   // So we must add 1.
+  if (!m_buttonDown)
+    return 0;
   return m_button + 1;
 }
 
