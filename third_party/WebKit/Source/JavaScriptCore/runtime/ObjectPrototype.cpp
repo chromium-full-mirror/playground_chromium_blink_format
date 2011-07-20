@@ -210,8 +210,9 @@ EncodedJSValue JSC_HOST_CALL objectProtoFuncToLocaleString(ExecState* exec) {
 EncodedJSValue JSC_HOST_CALL objectProtoFuncToString(ExecState* exec) {
   JSValue thisValue = exec->hostThisValue();
   if (thisValue.isUndefinedOrNull())
-    return jsNontrivialString(
-        exec, thisValue.isUndefined() ? "[object Undefined]" : "[object Null]");
+    return JSValue::encode(jsNontrivialString(exec, thisValue.isUndefined()
+                                                        ? "[object Undefined]"
+                                                        : "[object Null]"));
   return JSValue::encode(jsMakeNontrivialString(
       exec, "[object ", thisValue.toObject(exec)->className(), "]"));
 }
