@@ -270,6 +270,13 @@ PlatformMenuDescription ContextMenuClientImpl::getCustomMenuFromDefaultItems(
 
   if (r.isContentEditable()) {
     data.isEditable = true;
+#if ENABLE(INPUT_SPEECH)
+    if (r.innerNonSharedNode()->hasTagName(HTMLNames::inputTag)) {
+      data.isSpeechInputEnabled =
+          static_cast<HTMLInputElement*>(r.innerNonSharedNode())
+              ->isSpeechEnabled();
+    }
+#endif
     if (m_webView->focusedWebCoreFrame()
             ->editor()
             ->isContinuousSpellCheckingEnabled()) {
