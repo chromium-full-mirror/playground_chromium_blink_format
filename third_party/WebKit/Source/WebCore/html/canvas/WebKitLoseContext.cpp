@@ -48,7 +48,11 @@ PassOwnPtr<WebKitLoseContext> WebKitLoseContext::create(
 }
 
 void WebKitLoseContext::loseContext() {
-  m_context->forceLostContext();
+  m_context->forceLostContext(WebGLRenderingContext::SyntheticLostContext);
+}
+
+void WebKitLoseContext::restoreContext() {
+  m_context->forceRestoreContext();
 }
 
 }  // namespace WebCore

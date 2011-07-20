@@ -41,6 +41,7 @@ class WebKitLoseContext : public WebGLExtension {
   virtual ExtensionName getName() const;
 
   void loseContext();
+  void restoreContext();
 
  private:
   WebKitLoseContext(WebGLRenderingContext*);

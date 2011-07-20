@@ -532,9 +532,16 @@ class WebGLRenderingContext : public CanvasRenderingContext {
 
   void viewport(GC3Dint x, GC3Dint y, GC3Dsizei width, GC3Dsizei height);
 
-  void forceLostContext();
-  void onLostContext();
-  void restoreContext();
+  // WEBKIT_lose_context support
+  enum LostContextMode {
+    // Lost context occurred at the graphics system level.
+    RealLostContext,
+
+    // Lost context provoked by WEBKIT_lose_context.
+    SyntheticLostContext
+  };
+  void forceLostContext(LostContextMode);
+  void forceRestoreContext();
 
   GraphicsContext3D* graphicsContext3D() const { return m_context.get(); }
 #if USE(ACCELERATED_COMPOSITING)
@@ -618,7 +625,7 @@ class WebGLRenderingContext : public CanvasRenderingContext {
 
   class WebGLRenderingContextRestoreTimer : public TimerBase {
    public:
-    WebGLRenderingContextRestoreTimer(WebGLRenderingContext* context)
+    explicit WebGLRenderingContextRestoreTimer(WebGLRenderingContext* context)
         : m_context(context) {}
 
    private:
@@ -948,8 +955,9 @@ class WebGLRenderingContext : public CanvasRenderingContext {
   bool simulateVertexAttrib0(GC3Dsizei numVertex);
   void restoreStatesAfterVertexAttrib0Simulation();
 
+  void loseContext();
   // Helper for restoration after context lost.
-  void maybeRestoreContext();
+  void maybeRestoreContext(LostContextMode);
 
   friend class WebGLStateRestorer;
 };
