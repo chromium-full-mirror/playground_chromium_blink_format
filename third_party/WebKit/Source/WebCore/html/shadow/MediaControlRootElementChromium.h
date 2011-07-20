@@ -89,7 +89,11 @@ class MediaControlRootElementChromium : public MediaControls {
  private:
   MediaControlRootElementChromium(HTMLMediaElement*);
 
+  virtual void defaultEventHandler(Event*);
+
   virtual const AtomicString& shadowPseudoId() const;
+
+  bool containsRelatedTarget(Event*);
 
   HTMLMediaElement* m_mediaElement;
 
@@ -103,6 +107,7 @@ class MediaControlRootElementChromium : public MediaControls {
   MediaControlPanelElement* m_panel;
 
   bool m_opaque;
+  bool m_isMouseOverControls;
 };
 }
 
