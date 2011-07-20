@@ -51,7 +51,7 @@ using namespace WebCore;
 
 JavaInstance::JavaInstance(jobject instance, PassRefPtr<RootObject> rootObject)
     : Instance(rootObject) {
-  m_instance = new JobjectWrapper(instance);
+  m_instance = JobjectWrapper::create(instance);
   m_class = 0;
 }
 
@@ -75,7 +75,7 @@ void JavaInstance::virtualEnd() {
 
 Class* JavaInstance::getClass() const {
   if (!m_class)
-    m_class = new JavaClass(m_instance->m_instance);
+    m_class = new JavaClass(m_instance->instance());
   return m_class;
 }
 
@@ -83,7 +83,7 @@ JSValue JavaInstance::stringValue(ExecState* exec) const {
   JSLock lock(SilenceAssertionsOnly);
 
   jstring stringValue = (jstring)callJNIMethod<jobject>(
-      m_instance->m_instance, "toString", "()Ljava/lang/String;");
+      m_instance->instance(), "toString", "()Ljava/lang/String;");
 
   // Should throw a JS exception, rather than returning ""? - but better than a
   // null dereference.
@@ -99,13 +99,13 @@ JSValue JavaInstance::stringValue(ExecState* exec) const {
 
 JSValue JavaInstance::numberValue(ExecState*) const {
   jdouble doubleValue =
-      callJNIMethod<jdouble>(m_instance->m_instance, "doubleValue", "()D");
+      callJNIMethod<jdouble>(m_instance->instance(), "doubleValue", "()D");
   return jsNumber(doubleValue);
 }
 
 JSValue JavaInstance::booleanValue() const {
   jboolean booleanValue =
-      callJNIMethod<jboolean>(m_instance->m_instance, "booleanValue", "()Z");
+      callJNIMethod<jboolean>(m_instance->instance(), "booleanValue", "()Z");
   return jsBoolean(booleanValue);
 }
 
@@ -207,7 +207,7 @@ JSValue JavaInstance::invokeMethod(ExecState* exec,
 
   bool handled = false;
   if (rootObject->nativeHandle()) {
-    jobject obj = m_instance->m_instance;
+    jobject obj = m_instance->instance();
     JSValue exceptionDescription;
     const char* callingURL = 0;  // FIXME, need to propagate calling URL to Java
     jmethodID methodId =
@@ -226,7 +226,7 @@ JSValue JavaInstance::invokeMethod(ExecState* exec,
 // Remove this guard once Bug 39476 is fixed.
 #if PLATFORM(ANDROID)
   if (!handled)
-    result = callJNIMethod(m_instance->m_instance, jMethod->returnType(),
+    result = callJNIMethod(m_instance->instance(), jMethod->returnType(),
                            jMethod->name().utf8().data(), jMethod->signature(),
                            jArgs.data());
 #endif
