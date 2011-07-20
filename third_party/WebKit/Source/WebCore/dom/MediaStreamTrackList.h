@@ -10,31 +10,53 @@
  *     notice, this list of conditions and the following disclaimer in the
  *     documentation and/or other materials provided with the distribution.
  *
- * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS'' AND ANY
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS'' AND
+ * ANY
  * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
  * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS BE LIABLE FOR ANY
+ * DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS BE LIABLE FOR
+ * ANY
  * DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
  * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON
  * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-module core {
+#ifndef MediaStreamTrackList_h
+#define MediaStreamTrackList_h
 
-    interface [
-        Conditional=MEDIA_STREAM|VIDEO_TRACK,
-        LegacyDefaultOptionalArguments,
-        GenerateNativeConverter,
-    ] ExclusiveTrackList : TrackList {
-        // FIXME: the spec says unsigned long, but -1 is used when nothing is selected.
-        // A bug has been already submitted to the spec draft.
-        // http://www.w3.org/Bugs/Public/show_bug.cgi?id=12600
-        readonly attribute long selectedIndex;
-        void select(in long index)
-            raises(DOMException);
-    };
+#if ENABLE(MEDIA_STREAM)
 
-}
+#include "MediaStreamTrack.h"
+#include <wtf/PassRefPtr.h>
+#include <wtf/RefCounted.h>
+#include <wtf/RefPtr.h>
+
+namespace WebCore {
+
+class MediaStreamTrackList : public RefCounted<MediaStreamTrackList> {
+ public:
+  static PassRefPtr<MediaStreamTrackList> create(const TrackVector& m_tracks);
+  virtual ~MediaStreamTrackList();
+
+  // DOM methods & attributes for MediaStreamTrackList
+  unsigned length() const;
+  PassRefPtr<MediaStreamTrack> item(unsigned index) const;
+
+  void associateStream(const String& label) { m_associatedStreamLabel = label; }
+
+ private:
+  MediaStreamTrackList(const TrackVector& m_tracks);
+
+  TrackVector m_tracks;
+  String m_associatedStreamLabel;
+};
+
+}  // namespace WebCore
+
+#endif  // ENABLE(MEDIA_STREAM)
+
+#endif  // MediaStreamTrackList_h

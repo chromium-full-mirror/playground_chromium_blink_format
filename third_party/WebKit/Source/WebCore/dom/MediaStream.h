@@ -33,6 +33,7 @@
 #include "EventNames.h"
 #include "EventTarget.h"
 #include "MediaStreamFrameController.h"
+#include "MediaStreamTrackList.h"
 #include "ScriptExecutionContext.h"
 #include <wtf/Forward.h>
 #include <wtf/PassRefPtr.h>
@@ -48,15 +49,17 @@ class MediaStream : public RefCounted<MediaStream>,
   enum { LIVE = 1, ENDED = 2 };
 
   static PassRefPtr<MediaStream> create(MediaStreamFrameController*,
-                                        const String& label);
+                                        const String& label,
+                                        PassRefPtr<MediaStreamTrackList> tracks,
+                                        bool isLocalMediaStream = false);
   virtual ~MediaStream();
-
-  // FIXME: implement the record method when MediaStreamRecorder is available.
 
   DEFINE_ATTRIBUTE_EVENT_LISTENER(ended);
 
   unsigned short readyState() const { return m_readyState; }
   const String& label() const { return clientId(); }
+
+  PassRefPtr<MediaStreamTrackList> tracks() { return m_tracks; }
 
   // MediaStreamFrameController::MediaStreamClient implementation.
   virtual void streamEnded();
@@ -71,7 +74,8 @@ class MediaStream : public RefCounted<MediaStream>,
  protected:
   MediaStream(MediaStreamFrameController*,
               const String& label,
-              bool isLocalMediaStream = false);
+              PassRefPtr<MediaStreamTrackList> tracks,
+              bool isLocalMediaStream);
 
   // EventTarget implementation.
   virtual EventTargetData* eventTargetData();
@@ -87,6 +91,8 @@ class MediaStream : public RefCounted<MediaStream>,
   virtual void derefEventTarget() { deref(); }
 
   EventTargetData m_eventTargetData;
+
+  RefPtr<MediaStreamTrackList> m_tracks;
 };
 
 }  // namespace WebCore

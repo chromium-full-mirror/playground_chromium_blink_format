@@ -25,45 +25,46 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef ExclusiveTrackList_h
-#define ExclusiveTrackList_h
+#ifndef MediaStreamTrack_h
+#define MediaStreamTrack_h
 
-#if ENABLE(MEDIA_STREAM) || ENABLE(VIDEO_TRACK)
+#if ENABLE(MEDIA_STREAM)
 
-#include "TrackList.h"
+#include "PlatformString.h"
+#include "MediaStreamFrameController.h"
+#include <wtf/PassRefPtr.h>
+#include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
 
 namespace WebCore {
 
-class ExclusiveTrackList : public TrackList {
+class MediaStreamTrack : public RefCounted<MediaStreamTrack>,
+                         public MediaStreamFrameController::GenericClient {
  public:
-  static const long NoSelection = -1;
+  static PassRefPtr<MediaStreamTrack> create(const String& id,
+                                             const String& kind,
+                                             const String& label);
+  virtual ~MediaStreamTrack();
 
-  static PassRefPtr<ExclusiveTrackList> create(
-      const TrackVector&,
-      long selectedIndex = NoSelection);
-  virtual ~ExclusiveTrackList();
+  const String& kind() const;
+  const String& label() const;
 
-  int selectedIndex() const { return m_selectedIndex; }
-  void select(long index, ExceptionCode&);
-
-  virtual void clear();
-
-#if ENABLE(MEDIA_STREAM)
-  virtual void trackFailed(unsigned long index);
-#endif
-
-  // EventTarget implementation.
-  virtual ExclusiveTrackList* toExclusiveTrackList();
+  bool enabled() const;
+  void setEnabled(bool enabled);
 
  private:
-  ExclusiveTrackList(const TrackVector&, long selectedIndex);
+  MediaStreamTrack(const String& id, const String& kind, const String& label);
 
-  long m_selectedIndex;
+  String m_id;
+  String m_kind;
+  String m_label;
+  bool m_enabled;
 };
+
+typedef Vector<RefPtr<MediaStreamTrack>> TrackVector;
 
 }  // namespace WebCore
 
-#endif  // ENABLE(MEDIA_STREAM) || ENABLE(VIDEO_TRACK)
+#endif  // ENABLE(MEDIA_STREAM)
 
-#endif  // ExclusiveTrackList_h
+#endif  // MediaStreamTrack_h

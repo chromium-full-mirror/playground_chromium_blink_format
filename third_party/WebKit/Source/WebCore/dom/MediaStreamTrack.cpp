@@ -25,45 +25,45 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef MultipleTrackList_h
-#define MultipleTrackList_h
+#include "config.h"
+#include "MediaStreamTrack.h"
 
-#if ENABLE(MEDIA_STREAM) || ENABLE(VIDEO_TRACK)
-
-#include "TrackList.h"
-#include <wtf/Vector.h>
+#if ENABLE(MEDIA_STREAM)
 
 namespace WebCore {
 
-typedef Vector<bool> EnabledTracks;
+PassRefPtr<MediaStreamTrack> MediaStreamTrack::create(const String& id,
+                                                      const String& kind,
+                                                      const String& label) {
+  return adoptRef(new MediaStreamTrack(id, kind, label));
+}
 
-class MultipleTrackList : public TrackList {
- public:
-  static PassRefPtr<MultipleTrackList> create(const TrackVector&,
-                                              const EnabledTracks&);
-  virtual ~MultipleTrackList();
+MediaStreamTrack::MediaStreamTrack(const String& id,
+                                   const String& kind,
+                                   const String& label)
+    : m_id(id), m_kind(kind), m_label(label), m_enabled(true) {}
 
-  bool isEnabled(unsigned long index, ExceptionCode&) const;
-  void enable(unsigned long index, ExceptionCode&);
-  void disable(unsigned long index, ExceptionCode&);
+MediaStreamTrack::~MediaStreamTrack() {}
 
-  virtual void clear();
+const String& MediaStreamTrack::kind() const {
+  return m_kind;
+}
 
-#if ENABLE(MEDIA_STREAM)
-  virtual void trackFailed(unsigned long index);
-#endif
+const String& MediaStreamTrack::label() const {
+  return m_label;
+}
 
-  // EventTarget implementation.
-  virtual MultipleTrackList* toMultipleTrackList();
+bool MediaStreamTrack::enabled() const {
+  return m_enabled;
+}
 
- private:
-  MultipleTrackList(const TrackVector&, const EnabledTracks&);
+void MediaStreamTrack::setEnabled(bool enabled) {
+  m_enabled = enabled;
 
-  Vector<bool> m_isEnabled;
-};
+  if (mediaStreamFrameController())
+    mediaStreamFrameController()->setMediaStreamTrackEnabled(m_id, enabled);
+}
 
 }  // namespace WebCore
 
-#endif  // ENABLE(MEDIA_STREAM) || ENABLE(VIDEO_TRACK)
-
-#endif  // MultipleTrackList_h
+#endif  // ENABLE(MEDIA_STREAM)
