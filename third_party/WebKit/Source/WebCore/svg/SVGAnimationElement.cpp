@@ -479,7 +479,7 @@ void SVGAnimationElement::currentValuesForValuesAnimation(
     float percent,
     float& effectivePercent,
     String& from,
-    String& to) const {
+    String& to) {
   unsigned valuesCount = m_values.size();
   ASSERT(m_animationValid);
   ASSERT(valuesCount > 1);
@@ -494,8 +494,7 @@ void SVGAnimationElement::currentValuesForValuesAnimation(
   CalcMode calcMode = this->calcMode();
   if (hasTagName(SVGNames::animateTag) ||
       hasTagName(SVGNames::animateColorTag)) {
-    const SVGAnimateElement* animateElement =
-        static_cast<const SVGAnimateElement*>(this);
+    SVGAnimateElement* animateElement = static_cast<SVGAnimateElement*>(this);
     AnimatedPropertyType attributeType =
         animateElement->determineAnimatedPropertyType(targetElement());
     // Fall back to discrete animations for Strings.

@@ -92,19 +92,18 @@ SVGElement* SVGTextElement::farthestViewportElement() const {
   return SVGTransformable::farthestViewportElement(this);
 }
 
-FloatRect SVGTextElement::getBBox(
-    StyleUpdateStrategy styleUpdateStrategy) const {
+FloatRect SVGTextElement::getBBox(StyleUpdateStrategy styleUpdateStrategy) {
   return SVGTransformable::getBBox(this, styleUpdateStrategy);
 }
 
 AffineTransform SVGTextElement::getCTM(
-    StyleUpdateStrategy styleUpdateStrategy) const {
+    StyleUpdateStrategy styleUpdateStrategy) {
   return SVGLocatable::computeCTM(this, SVGLocatable::NearestViewportScope,
                                   styleUpdateStrategy);
 }
 
 AffineTransform SVGTextElement::getScreenCTM(
-    StyleUpdateStrategy styleUpdateStrategy) const {
+    StyleUpdateStrategy styleUpdateStrategy) {
   return SVGLocatable::computeCTM(this, SVGLocatable::ScreenScope,
                                   styleUpdateStrategy);
 }

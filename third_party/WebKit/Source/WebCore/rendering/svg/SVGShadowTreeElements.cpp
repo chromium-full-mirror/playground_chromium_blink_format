@@ -45,8 +45,7 @@ FloatSize SVGShadowTreeContainerElement::containerTranslation() const {
 }
 
 PassRefPtr<Element>
-SVGShadowTreeContainerElement::cloneElementWithoutAttributesAndChildren()
-    const {
+SVGShadowTreeContainerElement::cloneElementWithoutAttributesAndChildren() {
   return adoptRef(new SVGShadowTreeContainerElement(document()));
 }
 // SVGShadowTreeRootElement

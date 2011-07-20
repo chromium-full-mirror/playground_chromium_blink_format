@@ -123,7 +123,7 @@ class SVGAnimationElement : public SVGSMILElement,
   void currentValuesForValuesAnimation(float percent,
                                        float& effectivePercent,
                                        String& from,
-                                       String& to) const;
+                                       String& to);
   void calculateKeyTimesForCalcModePaced();
   float calculatePercentFromKeyPoints(float percent) const;
   void currentValuesFromKeyPoints(float percent,

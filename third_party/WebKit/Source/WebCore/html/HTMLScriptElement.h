@@ -75,7 +75,7 @@ class HTMLScriptElement : public HTMLElement, public ScriptElement {
 
   virtual void dispatchLoadEvent();
 
-  PassRefPtr<Element> cloneElementWithoutAttributesAndChildren() const;
+  virtual PassRefPtr<Element> cloneElementWithoutAttributesAndChildren();
 };
 
 }  // namespace

@@ -239,14 +239,14 @@ bool HTMLFrameElementBase::isURLAttribute(Attribute* attr) const {
   return attr->name() == srcAttr;
 }
 
-int HTMLFrameElementBase::width() const {
+int HTMLFrameElementBase::width() {
   document()->updateLayoutIgnorePendingStylesheets();
   if (!renderBox())
     return 0;
   return renderBox()->width();
 }
 
-int HTMLFrameElementBase::height() const {
+int HTMLFrameElementBase::height() {
   document()->updateLayoutIgnorePendingStylesheets();
   if (!renderBox())
     return 0;

@@ -115,19 +115,19 @@ PassRefPtr<SVGAnimatedLength> SVGTextContentElement::textLengthAnimated() {
       lookupOrCreateTextLengthWrapper(this));
 }
 
-unsigned SVGTextContentElement::getNumberOfChars() const {
+unsigned SVGTextContentElement::getNumberOfChars() {
   document()->updateLayoutIgnorePendingStylesheets();
   return SVGTextQuery(renderer()).numberOfCharacters();
 }
 
-float SVGTextContentElement::getComputedTextLength() const {
+float SVGTextContentElement::getComputedTextLength() {
   document()->updateLayoutIgnorePendingStylesheets();
   return SVGTextQuery(renderer()).textLength();
 }
 
 float SVGTextContentElement::getSubStringLength(unsigned charnum,
                                                 unsigned nchars,
-                                                ExceptionCode& ec) const {
+                                                ExceptionCode& ec) {
   document()->updateLayoutIgnorePendingStylesheets();
 
   unsigned numberOfChars = getNumberOfChars();
@@ -139,9 +139,8 @@ float SVGTextContentElement::getSubStringLength(unsigned charnum,
   return SVGTextQuery(renderer()).subStringLength(charnum, nchars);
 }
 
-FloatPoint SVGTextContentElement::getStartPositionOfChar(
-    unsigned charnum,
-    ExceptionCode& ec) const {
+FloatPoint SVGTextContentElement::getStartPositionOfChar(unsigned charnum,
+                                                         ExceptionCode& ec) {
   document()->updateLayoutIgnorePendingStylesheets();
 
   if (charnum > getNumberOfChars()) {
@@ -152,9 +151,8 @@ FloatPoint SVGTextContentElement::getStartPositionOfChar(
   return SVGTextQuery(renderer()).startPositionOfCharacter(charnum);
 }
 
-FloatPoint SVGTextContentElement::getEndPositionOfChar(
-    unsigned charnum,
-    ExceptionCode& ec) const {
+FloatPoint SVGTextContentElement::getEndPositionOfChar(unsigned charnum,
+                                                       ExceptionCode& ec) {
   document()->updateLayoutIgnorePendingStylesheets();
 
   if (charnum > getNumberOfChars()) {
@@ -166,7 +164,7 @@ FloatPoint SVGTextContentElement::getEndPositionOfChar(
 }
 
 FloatRect SVGTextContentElement::getExtentOfChar(unsigned charnum,
-                                                 ExceptionCode& ec) const {
+                                                 ExceptionCode& ec) {
   document()->updateLayoutIgnorePendingStylesheets();
 
   if (charnum > getNumberOfChars()) {
@@ -178,7 +176,7 @@ FloatRect SVGTextContentElement::getExtentOfChar(unsigned charnum,
 }
 
 float SVGTextContentElement::getRotationOfChar(unsigned charnum,
-                                               ExceptionCode& ec) const {
+                                               ExceptionCode& ec) {
   document()->updateLayoutIgnorePendingStylesheets();
 
   if (charnum > getNumberOfChars()) {
@@ -189,14 +187,14 @@ float SVGTextContentElement::getRotationOfChar(unsigned charnum,
   return SVGTextQuery(renderer()).rotationOfCharacter(charnum);
 }
 
-int SVGTextContentElement::getCharNumAtPosition(const FloatPoint& point) const {
+int SVGTextContentElement::getCharNumAtPosition(const FloatPoint& point) {
   document()->updateLayoutIgnorePendingStylesheets();
   return SVGTextQuery(renderer()).characterNumberAtPosition(point);
 }
 
 void SVGTextContentElement::selectSubString(unsigned charnum,
                                             unsigned nchars,
-                                            ExceptionCode& ec) const {
+                                            ExceptionCode& ec) {
   unsigned numberOfChars = getNumberOfChars();
   if (charnum >= numberOfChars) {
     ec = INDEX_SIZE_ERR;

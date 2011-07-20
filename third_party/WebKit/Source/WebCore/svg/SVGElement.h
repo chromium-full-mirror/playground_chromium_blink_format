@@ -57,7 +57,7 @@ class SVGElement : public StyledElement {
   SVGSVGElement* ownerSVGElement() const;
   SVGElement* viewportElement() const;
 
-  SVGDocumentExtensions* accessDocumentSVGExtensions() const;
+  SVGDocumentExtensions* accessDocumentSVGExtensions();
 
   virtual bool isStyled() const { return false; }
   virtual bool isStyledTransformable() const { return false; }
@@ -85,7 +85,7 @@ class SVGElement : public StyledElement {
 
   bool boundingBox(
       FloatRect&,
-      SVGLocatable::StyleUpdateStrategy = SVGLocatable::AllowStyleUpdate) const;
+      SVGLocatable::StyleUpdateStrategy = SVGLocatable::AllowStyleUpdate);
 
   void setCursorElement(SVGCursorElement*);
   void cursorElementRemoved();

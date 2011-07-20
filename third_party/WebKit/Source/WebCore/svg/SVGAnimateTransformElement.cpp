@@ -62,7 +62,7 @@ PassRefPtr<SVGAnimateTransformElement> SVGAnimateTransformElement::create(
   return adoptRef(new SVGAnimateTransformElement(tagName, document));
 }
 
-bool SVGAnimateTransformElement::hasValidAttributeType() const {
+bool SVGAnimateTransformElement::hasValidAttributeType() {
   SVGElement* targetElement = this->targetElement();
   if (!targetElement)
     return false;

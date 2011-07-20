@@ -98,7 +98,7 @@ class SVGStyledElement : public SVGElement, public SVGStylable {
   virtual bool isKeyboardFocusable(KeyboardEvent*) const;
   virtual bool isMouseFocusable() const;
 
-  void buildPendingResourcesIfNeeded() const;
+  void buildPendingResourcesIfNeeded();
 
   HashSet<SVGStyledElement*> m_elementsWithRelativeLengths;
 

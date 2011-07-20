@@ -43,18 +43,18 @@ SVGElement* SVGStyledLocatableElement::farthestViewportElement() const {
 }
 
 FloatRect SVGStyledLocatableElement::getBBox(
-    StyleUpdateStrategy styleUpdateStrategy) const {
+    StyleUpdateStrategy styleUpdateStrategy) {
   return SVGLocatable::getBBox(this, styleUpdateStrategy);
 }
 
 AffineTransform SVGStyledLocatableElement::getCTM(
-    StyleUpdateStrategy styleUpdateStrategy) const {
+    StyleUpdateStrategy styleUpdateStrategy) {
   return SVGLocatable::computeCTM(this, SVGLocatable::NearestViewportScope,
                                   styleUpdateStrategy);
 }
 
 AffineTransform SVGStyledLocatableElement::getScreenCTM(
-    StyleUpdateStrategy styleUpdateStrategy) const {
+    StyleUpdateStrategy styleUpdateStrategy) {
   return SVGLocatable::computeCTM(this, SVGLocatable::ScreenScope,
                                   styleUpdateStrategy);
 }

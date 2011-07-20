@@ -205,7 +205,7 @@ void HTMLScriptElement::dispatchLoadEvent() {
 }
 
 PassRefPtr<Element>
-HTMLScriptElement::cloneElementWithoutAttributesAndChildren() const {
+HTMLScriptElement::cloneElementWithoutAttributesAndChildren() {
   return adoptRef(
       new HTMLScriptElement(tagQName(), document(), false, alreadyStarted()));
 }

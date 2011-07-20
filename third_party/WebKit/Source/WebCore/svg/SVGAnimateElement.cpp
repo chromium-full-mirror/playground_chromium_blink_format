@@ -108,7 +108,7 @@ void SVGAnimateElement::adjustForInheritance(SVGElement* targetElement,
     getPropertyValue(svgParent, attributeName, value);
 }
 
-bool SVGAnimateElement::hasValidAttributeType() const {
+bool SVGAnimateElement::hasValidAttributeType() {
   SVGElement* targetElement = this->targetElement();
   if (!targetElement)
     return false;

@@ -86,7 +86,7 @@ class HTMLAnchorElement : public HTMLElement {
 
   String getParameter(const String&) const;
 
-  String text() const;
+  String text();
 
   String toString() const;
 

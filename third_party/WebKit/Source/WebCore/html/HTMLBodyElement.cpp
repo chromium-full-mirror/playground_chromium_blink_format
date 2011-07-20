@@ -322,7 +322,7 @@ static int adjustForZoom(int value, Document* document) {
   return static_cast<int>(value / zoomFactor);
 }
 
-int HTMLBodyElement::scrollLeft() const {
+int HTMLBodyElement::scrollLeft() {
   // Update the document's layout.
   Document* document = this->document();
   document->updateLayoutIgnorePendingStylesheets();
@@ -345,7 +345,7 @@ void HTMLBodyElement::setScrollLeft(int scrollLeft) {
                view->scrollY()));
 }
 
-int HTMLBodyElement::scrollTop() const {
+int HTMLBodyElement::scrollTop() {
   // Update the document's layout.
   Document* document = this->document();
   document->updateLayoutIgnorePendingStylesheets();
@@ -367,7 +367,7 @@ void HTMLBodyElement::setScrollTop(int scrollTop) {
                                         frame->pageScaleFactor())));
 }
 
-int HTMLBodyElement::scrollHeight() const {
+int HTMLBodyElement::scrollHeight() {
   // Update the document's layout.
   Document* document = this->document();
   document->updateLayoutIgnorePendingStylesheets();
@@ -375,7 +375,7 @@ int HTMLBodyElement::scrollHeight() const {
   return view ? adjustForZoom(view->contentsHeight(), document) : 0;
 }
 
-int HTMLBodyElement::scrollWidth() const {
+int HTMLBodyElement::scrollWidth() {
   // Update the document's layout.
   Document* document = this->document();
   document->updateLayoutIgnorePendingStylesheets();

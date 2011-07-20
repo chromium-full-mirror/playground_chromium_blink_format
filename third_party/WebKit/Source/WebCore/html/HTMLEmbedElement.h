@@ -48,7 +48,7 @@ class HTMLEmbedElement : public HTMLPlugInImageElement {
   virtual bool isURLAttribute(Attribute*) const;
   virtual const QualifiedName& imageSourceAttributeName() const;
 
-  virtual RenderWidget* renderWidgetForJSBindings() const;
+  virtual RenderWidget* renderWidgetForJSBindings();
 
   virtual void updateWidget(PluginCreationOption);
 

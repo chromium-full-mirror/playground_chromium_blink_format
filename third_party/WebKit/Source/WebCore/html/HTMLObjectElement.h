@@ -92,7 +92,7 @@ class HTMLObjectElement : public HTMLPlugInImageElement,
   virtual bool isURLAttribute(Attribute*) const;
   virtual const QualifiedName& imageSourceAttributeName() const;
 
-  virtual RenderWidget* renderWidgetForJSBindings() const;
+  virtual RenderWidget* renderWidgetForJSBindings();
 
   virtual void addSubresourceAttributeURLs(ListHashSet<KURL>&) const;
 

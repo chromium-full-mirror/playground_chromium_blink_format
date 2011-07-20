@@ -61,7 +61,7 @@ SVGElement* SVGLocatable::farthestViewportElement(const SVGElement* element) {
   return farthest;
 }
 
-FloatRect SVGLocatable::getBBox(const SVGElement* element,
+FloatRect SVGLocatable::getBBox(SVGElement* element,
                                 StyleUpdateStrategy styleUpdateStrategy) {
   ASSERT(element);
   if (styleUpdateStrategy == AllowStyleUpdate)
@@ -75,7 +75,7 @@ FloatRect SVGLocatable::getBBox(const SVGElement* element,
 }
 
 AffineTransform SVGLocatable::computeCTM(
-    const SVGElement* element,
+    SVGElement* element,
     CTMScope mode,
     StyleUpdateStrategy styleUpdateStrategy) {
   ASSERT(element);
@@ -110,7 +110,7 @@ AffineTransform SVGLocatable::computeCTM(
 AffineTransform SVGLocatable::getTransformToElement(
     SVGElement* target,
     ExceptionCode& ec,
-    StyleUpdateStrategy styleUpdateStrategy) const {
+    StyleUpdateStrategy styleUpdateStrategy) {
   AffineTransform ctm = getCTM(styleUpdateStrategy);
 
   if (target && target->isStyledLocatable()) {

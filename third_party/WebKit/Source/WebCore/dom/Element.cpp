@@ -202,7 +202,7 @@ PassRefPtr<Element> Element::cloneElementWithoutChildren() {
   return clone.release();
 }
 
-PassRefPtr<Element> Element::cloneElementWithoutAttributesAndChildren() const {
+PassRefPtr<Element> Element::cloneElementWithoutAttributesAndChildren() {
   return document()->createElement(tagQName(), false);
 }
 
@@ -450,14 +450,14 @@ int Element::clientHeight() {
   return 0;
 }
 
-int Element::scrollLeft() const {
+int Element::scrollLeft() {
   document()->updateLayoutIgnorePendingStylesheets();
   if (RenderBox* rend = renderBox())
     return adjustForAbsoluteZoom(rend->scrollLeft(), rend);
   return 0;
 }
 
-int Element::scrollTop() const {
+int Element::scrollTop() {
   document()->updateLayoutIgnorePendingStylesheets();
   if (RenderBox* rend = renderBox())
     return adjustForAbsoluteZoom(rend->scrollTop(), rend);
@@ -478,21 +478,21 @@ void Element::setScrollTop(int newTop) {
         static_cast<int>(newTop * rend->style()->effectiveZoom()));
 }
 
-int Element::scrollWidth() const {
+int Element::scrollWidth() {
   document()->updateLayoutIgnorePendingStylesheets();
   if (RenderBox* rend = renderBox())
     return adjustForAbsoluteZoom(rend->scrollWidth(), rend);
   return 0;
 }
 
-int Element::scrollHeight() const {
+int Element::scrollHeight() {
   document()->updateLayoutIgnorePendingStylesheets();
   if (RenderBox* rend = renderBox())
     return adjustForAbsoluteZoom(rend->scrollHeight(), rend);
   return 0;
 }
 
-IntRect Element::boundsInWindowSpace() const {
+IntRect Element::boundsInWindowSpace() {
   document()->updateLayoutIgnorePendingStylesheets();
 
   FrameView* view = document()->view();
@@ -503,7 +503,7 @@ IntRect Element::boundsInWindowSpace() const {
 #if ENABLE(SVG)
   if (isSVGElement() && renderer()) {
     // Get the bounding rectangle from the SVG model.
-    const SVGElement* svgElement = static_cast<const SVGElement*>(this);
+    SVGElement* svgElement = static_cast<SVGElement*>(this);
     FloatRect localRect;
     if (svgElement->boundingBox(localRect))
       quads.append(renderer()->localToAbsoluteQuad(localRect));
@@ -526,7 +526,7 @@ IntRect Element::boundsInWindowSpace() const {
   return result;
 }
 
-PassRefPtr<ClientRectList> Element::getClientRects() const {
+PassRefPtr<ClientRectList> Element::getClientRects() {
   document()->updateLayoutIgnorePendingStylesheets();
 
   RenderBoxModelObject* renderBoxModelObject = this->renderBoxModelObject();
@@ -558,14 +558,14 @@ PassRefPtr<ClientRectList> Element::getClientRects() const {
   return ClientRectList::create(quads);
 }
 
-PassRefPtr<ClientRect> Element::getBoundingClientRect() const {
+PassRefPtr<ClientRect> Element::getBoundingClientRect() {
   document()->updateLayoutIgnorePendingStylesheets();
 
   Vector<FloatQuad> quads;
 #if ENABLE(SVG)
   if (isSVGElement() && renderer()) {
     // Get the bounding rectangle from the SVG model.
-    const SVGElement* svgElement = static_cast<const SVGElement*>(this);
+    SVGElement* svgElement = static_cast<SVGElement*>(this);
     FloatRect localRect;
     if (svgElement->boundingBox(localRect))
       quads.append(renderer()->localToAbsoluteQuad(localRect));
@@ -1746,7 +1746,7 @@ void Element::blur() {
   }
 }
 
-String Element::innerText() const {
+String Element::innerText() {
   // We need to update layout, since plainText uses line boxes in the render
   // tree.
   document()->updateLayoutIgnorePendingStylesheets();
@@ -1757,7 +1757,7 @@ String Element::innerText() const {
   return plainText(rangeOfContents(const_cast<Element*>(this)).get());
 }
 
-String Element::outerText() const {
+String Element::outerText() {
   // Getting outerText is the same as getting innerText, only
   // setting is different. You would think this should get the plain
   // text for the outer range, but this is wrong, <br> for instance

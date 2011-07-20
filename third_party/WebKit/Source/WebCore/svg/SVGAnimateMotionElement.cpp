@@ -56,7 +56,7 @@ PassRefPtr<SVGAnimateMotionElement> SVGAnimateMotionElement::create(
   return adoptRef(new SVGAnimateMotionElement(tagName, document));
 }
 
-bool SVGAnimateMotionElement::hasValidAttributeType() const {
+bool SVGAnimateMotionElement::hasValidAttributeType() {
   SVGElement* targetElement = this->targetElement();
   if (!targetElement)
     return false;

@@ -58,7 +58,7 @@ class KeygenSelectElement : public HTMLSelectElement {
       : HTMLSelectElement(selectTag, document, 0) {}
 
  private:
-  virtual PassRefPtr<Element> cloneElementWithoutAttributesAndChildren() const {
+  virtual PassRefPtr<Element> cloneElementWithoutAttributesAndChildren() {
     return create(document());
   }
 };

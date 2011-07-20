@@ -78,8 +78,8 @@ WebNamedNodeMap WebElement::attributes() const {
   return WebNamedNodeMap(m_private->attributes());
 }
 
-WebString WebElement::innerText() const {
-  return constUnwrap<Element>()->innerText();
+WebString WebElement::innerText() {
+  return unwrap<Element>()->innerText();
 }
 
 WebString WebElement::computeInheritedLanguage() const {

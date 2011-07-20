@@ -60,7 +60,7 @@ class SliderThumbElement : public HTMLDivElement {
  private:
   SliderThumbElement(Document*);
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
-  virtual PassRefPtr<Element> cloneElementWithoutAttributesAndChildren() const;
+  virtual PassRefPtr<Element> cloneElementWithoutAttributesAndChildren();
   virtual bool isEnabledFormControl() const;
   virtual bool isReadOnlyFormControl() const;
   virtual Node* focusDelegate();
@@ -80,7 +80,7 @@ inline PassRefPtr<SliderThumbElement> SliderThumbElement::create(
 }
 
 inline PassRefPtr<Element>
-SliderThumbElement::cloneElementWithoutAttributesAndChildren() const {
+SliderThumbElement::cloneElementWithoutAttributesAndChildren() {
   return create(document());
 }
 

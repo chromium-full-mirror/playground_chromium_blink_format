@@ -78,7 +78,7 @@ bool HTMLMapElement::mapMouseEvent(int x,
   return defaultArea;
 }
 
-HTMLImageElement* HTMLMapElement::imageElement() const {
+HTMLImageElement* HTMLMapElement::imageElement() {
   RefPtr<HTMLCollection> coll = document()->images();
   for (Node* curr = coll->firstItem(); curr; curr = coll->nextItem()) {
     if (!curr->hasTagName(imgTag))

@@ -421,7 +421,7 @@ void SVGSMILElement::attributeChanged(Attribute* attr, bool preserveDecls) {
   }
 }
 
-inline Element* SVGSMILElement::eventBaseFor(const Condition& condition) const {
+inline Element* SVGSMILElement::eventBaseFor(const Condition& condition) {
   return condition.m_baseID.isEmpty()
              ? targetElement()
              : treeScope()->getElementById(condition.m_baseID);
@@ -494,7 +494,7 @@ void SVGSMILElement::reschedule() {
     m_timeContainer->schedule(this);
 }
 
-SVGElement* SVGSMILElement::targetElement() const {
+SVGElement* SVGSMILElement::targetElement() {
   if (m_targetElement)
     return m_targetElement;
 
@@ -508,7 +508,7 @@ SVGElement* SVGSMILElement::targetElement() const {
 
   m_targetElement = static_cast<SVGElement*>(target);
   document()->accessSVGExtensions()->addAnimationElementToTarget(
-      const_cast<SVGSMILElement*>(this), m_targetElement);
+      this, m_targetElement);
   return m_targetElement;
 }
 
