@@ -4752,7 +4752,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
           }
           array->copyToRegisters(callFrame, callFrame->registers() + argsOffset,
                                  argCount);
-        } else if (asObject(arguments)->inherits(&JSArray::s_info)) {
+        } else {
           JSObject* argObject = asObject(arguments);
           argCount =
               argObject->get(callFrame, callFrame->propertyNames().length)
@@ -4771,10 +4771,6 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
             argsBuffer[i] = asObject(arguments)->get(callFrame, i);
             CHECK_FOR_EXCEPTION();
           }
-        } else {
-          exceptionValue = createInvalidParamError(
-              callFrame, "Function.prototype.apply", arguments);
-          goto vm_throw;
         }
       }
       CHECK_FOR_EXCEPTION();
