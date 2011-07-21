@@ -89,6 +89,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                           int lineNumber,
                           const int* const optionalColumnNumber,
                           const String* const optionalCondition,
+                          const bool* const optionalIsRegex,
                           String* breakpointId,
                           RefPtr<InspectorArray>* locations);
   void setBreakpoint(ErrorString*,
