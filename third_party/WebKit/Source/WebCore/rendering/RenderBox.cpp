@@ -349,6 +349,8 @@ void RenderBox::styleDidChange(StyleDifference diff,
       }
       setNeedsLayoutAndPrefWidthsRecalc();
     }
+
+    frame()->view()->recalculateScrollbarOverlayStyle();
   }
 }
 

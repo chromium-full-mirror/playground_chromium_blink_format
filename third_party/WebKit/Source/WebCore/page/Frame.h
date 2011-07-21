@@ -217,8 +217,6 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
                                       bool* resultIsInCellAbove);
   String matchLabelsAgainstElement(const Vector<String>& labels, Element*);
 
-  Color getDocumentBackgroundColor() const;
-
 #if PLATFORM(MAC)
   NSString* searchForLabelsBeforeElement(NSArray* labels,
                                          Element*,

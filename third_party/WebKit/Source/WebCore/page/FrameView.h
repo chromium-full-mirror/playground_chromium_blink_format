@@ -144,7 +144,7 @@ class FrameView : public ScrollView {
   void resetScrollbars();
   void resetScrollbarsAndClearContentsSize();
   void detachCustomScrollbars();
-  virtual ScrollbarOverlayStyle recommendedScrollbarOverlayStyle() const;
+  virtual void recalculateScrollbarOverlayStyle();
 
   void clear();
 
@@ -230,6 +230,8 @@ class FrameView : public ScrollView {
                                   const IntRect& verticalOverhangArea,
                                   const IntRect& dirtyRect);
   virtual void paintScrollCorner(GraphicsContext*, const IntRect& cornerRect);
+
+  Color documentBackgroundColor() const;
 
   static double currentPaintTimeStamp() {
     return sCurrentPaintTimeStamp;
