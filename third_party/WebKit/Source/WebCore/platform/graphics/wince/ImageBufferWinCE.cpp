@@ -110,7 +110,8 @@ GraphicsContext* ImageBuffer::context() const {
   return m_context.get();
 }
 
-PassRefPtr<Image> ImageBuffer::copyImage() const {
+PassRefPtr<Image> ImageBuffer::copyImage(BackingStoreCopy copyBehavior) const {
+  ASSERT(copyBehavior == CopyBackingStore);
   return adoptRef(new BufferedImage(&m_data));
 }
 
@@ -124,7 +125,7 @@ void ImageBuffer::draw(GraphicsContext* context,
                        const FloatRect& srcRect,
                        CompositeOperator op,
                        bool useLowQualityScale) {
-  RefPtr<Image> imageCopy = copyImage();
+  RefPtr<Image> imageCopy = copyImage(CopyBackingStore);
   context->drawImage(imageCopy.get(), styleColorSpace, destRect, srcRect, op,
                      useLowQualityScale);
 }
@@ -136,7 +137,7 @@ void ImageBuffer::drawPattern(GraphicsContext* context,
                               ColorSpace styleColorSpace,
                               CompositeOperator op,
                               const FloatRect& destRect) {
-  RefPtr<Image> imageCopy = copyImage();
+  RefPtr<Image> imageCopy = copyImage(CopyBackingStore);
   imageCopy->drawPattern(context, srcRect, patternTransform, phase,
                          styleColorSpace, op, destRect);
 }

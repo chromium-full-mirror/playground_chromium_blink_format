@@ -53,6 +53,11 @@ enum Multiply { Premultiplied, Unmultiplied };
 
 enum RenderingMode { Unaccelerated, Accelerated };
 
+enum BackingStoreCopy {
+  CopyBackingStore,     // Guarantee subsequent draws don't affect the copy.
+  DontCopyBackingStore  // Subsequent draws may affect the copy.
+};
+
 class ImageBuffer {
   WTF_MAKE_NONCOPYABLE(ImageBuffer);
   WTF_MAKE_FAST_ALLOCATED;
@@ -82,8 +87,7 @@ class ImageBuffer {
   GraphicsContext* context() const;
 
   bool isAccelerated() const { return m_accelerateRendering; }
-  PassRefPtr<Image> copyImage()
-      const;  // Return a new image that is a copy of the buffer.
+  PassRefPtr<Image> copyImage(BackingStoreCopy = CopyBackingStore) const;
 
   PassRefPtr<ByteArray> getUnmultipliedImageData(const IntRect&) const;
   PassRefPtr<ByteArray> getPremultipliedImageData(const IntRect&) const;
@@ -111,11 +115,14 @@ class ImageBuffer {
 #endif
 
  private:
+#if USE(CG)
+  NativeImagePtr copyNativeImage(BackingStoreCopy = CopyBackingStore) const;
+#endif
+
   void clip(GraphicsContext*, const FloatRect&) const;
 
-  // The draw method draws the contents of the buffer without copying it.
   void draw(GraphicsContext*,
-            ColorSpace styleColorSpace,
+            ColorSpace,
             const FloatRect& destRect,
             const FloatRect& srcRect = FloatRect(0, 0, -1, -1),
             CompositeOperator = CompositeSourceOver,

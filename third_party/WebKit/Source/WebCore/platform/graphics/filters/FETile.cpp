@@ -81,7 +81,8 @@ void FETile::apply() {
   tileImageContext->drawImageBuffer(in->asImageBuffer(), ColorSpaceDeviceRGB,
                                     in->absolutePaintRect().location());
 
-  RefPtr<Pattern> pattern = Pattern::create(tileImage->copyImage(), true, true);
+  RefPtr<Pattern> pattern =
+      Pattern::create(tileImage->copyImage(CopyBackingStore), true, true);
 
   AffineTransform patternTransform;
   patternTransform.translate(inMaxEffectLocation.x() - maxEffectLocation.x(),
