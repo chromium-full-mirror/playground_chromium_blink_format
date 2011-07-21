@@ -46,7 +46,8 @@ ScrollableArea::ScrollableArea()
     : m_constrainsScrollingToContentEdge(true),
       m_inLiveResize(false),
       m_verticalScrollElasticity(ScrollElasticityNone),
-      m_horizontalScrollElasticity(ScrollElasticityNone) {}
+      m_horizontalScrollElasticity(ScrollElasticityNone),
+      m_scrollbarOverlayStyle(ScrollbarOverlayStyleDefault) {}
 
 ScrollableArea::~ScrollableArea() {}
 
