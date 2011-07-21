@@ -1943,10 +1943,13 @@ int RenderBlock::collapseMargins(RenderBox* child, MarginInfo& marginInfo) {
   // If margins would pull us past the top of the next page, then we need to
   // pull back and pretend like the margins
   // collapsed into the page edge.
-  bool paginated = view()->layoutState()->isPaginated();
-  if (paginated && logicalTop > beforeCollapseLogicalTop) {
+  LayoutState* layoutState = view()->layoutState();
+  if (layoutState->isPaginated() && layoutState->pageLogicalHeight() &&
+      logicalTop > beforeCollapseLogicalTop) {
     int oldLogicalTop = logicalTop;
-    logicalTop = min(logicalTop, nextPageLogicalTop(beforeCollapseLogicalTop));
+    logicalTop =
+        min(logicalTop,
+            nextPageLogicalTopExcludingBoundaryPoint(beforeCollapseLogicalTop));
     setLogicalHeight(logicalHeight() + (logicalTop - oldLogicalTop));
   }
   return logicalTop;
@@ -2023,18 +2026,19 @@ int RenderBlock::estimateLogicalTopPosition(RenderBox* child,
     logicalTopEstimate += max(marginInfo.margin(), childMarginBefore);
   }
 
-  bool paginated = view()->layoutState()->isPaginated();
-
   // Adjust logicalTopEstimate down to the next page if the margins are so large
   // that we don't fit on the current
   // page.
-  if (paginated && logicalTopEstimate > logicalHeight())
+  LayoutState* layoutState = view()->layoutState();
+  if (layoutState->isPaginated() && layoutState->pageLogicalHeight() &&
+      logicalTopEstimate > logicalHeight())
     logicalTopEstimate =
-        min(logicalTopEstimate, nextPageLogicalTop(logicalHeight()));
+        min(logicalTopEstimate,
+            nextPageLogicalTopExcludingBoundaryPoint(logicalHeight()));
 
   logicalTopEstimate += getClearDelta(child, logicalTopEstimate);
 
-  if (paginated) {
+  if (layoutState->isPaginated()) {
     // If the object has a page or column break value of "before", then we
     // should shift to the top of the next page.
     logicalTopEstimate = applyBeforeBreak(child, logicalTopEstimate);
@@ -7043,7 +7047,26 @@ RenderBlock* RenderBlock::createAnonymousColumnSpanBlock() const {
   return newBox;
 }
 
-int RenderBlock::nextPageLogicalTop(int logicalOffset) const {
+int RenderBlock::nextPageLogicalTopExcludingBoundaryPoint(
+    int logicalOffset) const {
+  LayoutState* layoutState = view()->layoutState();
+  if (!layoutState->m_pageLogicalHeight)
+    return logicalOffset;
+
+  // The logicalOffset is in our coordinate space.  We can add in our pushed
+  // offset.
+  int pageLogicalHeight = layoutState->m_pageLogicalHeight;
+  IntSize delta = layoutState->m_layoutOffset - layoutState->m_pageOffset;
+  int offset = isHorizontalWritingMode() ? delta.height() : delta.width();
+  int remainingLogicalHeight =
+      (pageLogicalHeight - (offset + logicalOffset) % pageLogicalHeight) %
+      pageLogicalHeight;
+  return logicalOffset +
+         (remainingLogicalHeight ? remainingLogicalHeight : pageLogicalHeight);
+}
+
+int RenderBlock::nextPageLogicalTopIncludingBoundaryPoint(
+    int logicalOffset) const {
   LayoutState* layoutState = view()->layoutState();
   if (!layoutState->m_pageLogicalHeight)
     return logicalOffset;
@@ -7086,7 +7109,7 @@ int RenderBlock::applyBeforeBreak(RenderBox* child, int logicalOffset) {
   if (checkBeforeAlways && inNormalFlow(child)) {
     if (checkColumnBreaks)
       view()->layoutState()->addForcedColumnBreak(logicalOffset);
-    return nextPageLogicalTop(logicalOffset);
+    return nextPageLogicalTopIncludingBoundaryPoint(logicalOffset);
   }
   return logicalOffset;
 }
@@ -7109,7 +7132,7 @@ int RenderBlock::applyAfterBreak(RenderBox* child,
         true);  // Cause margins to be discarded for any following content.
     if (checkColumnBreaks)
       view()->layoutState()->addForcedColumnBreak(logicalOffset);
-    return nextPageLogicalTop(logicalOffset);
+    return nextPageLogicalTopIncludingBoundaryPoint(logicalOffset);
   }
   return logicalOffset;
 }
