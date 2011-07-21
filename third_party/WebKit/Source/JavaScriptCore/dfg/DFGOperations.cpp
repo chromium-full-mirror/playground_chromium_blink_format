@@ -595,34 +595,36 @@ static void* handleHostCall(ExecState* execCallee,
     }
 
     ASSERT(callType == CallTypeNone);
-  } else {
-    ASSERT(kind == CodeForConstruct);
+    exec->globalData().exception = createNotAFunctionError(exec, callee);
+    return 0;
+  }
 
-    ConstructData constructData;
-    ConstructType constructType = getConstructData(callee, constructData);
+  ASSERT(kind == CodeForConstruct);
 
-    ASSERT(constructType != ConstructTypeJS);
+  ConstructData constructData;
+  ConstructType constructType = getConstructData(callee, constructData);
 
-    if (constructType == ConstructTypeHost) {
-      if (!globalData->interpreter->registerFile().grow(
-              execCallee->registers())) {
-        globalData->exception = createStackOverflowError(exec);
-        return 0;
-      }
+  ASSERT(constructType != ConstructTypeJS);
 
-      execCallee->setScopeChain(exec->scopeChain());
-
-      globalData->hostCallReturnValue =
-          JSValue::decode(constructData.native.function(execCallee));
-
-      if (globalData->exception)
-        return 0;
-      return reinterpret_cast<void*>(getHostCallReturnValue);
+  if (constructType == ConstructTypeHost) {
+    if (!globalData->interpreter->registerFile().grow(
+            execCallee->registers())) {
+      globalData->exception = createStackOverflowError(exec);
+      return 0;
     }
 
-    ASSERT(constructType == ConstructTypeNone);
+    execCallee->setScopeChain(exec->scopeChain());
+
+    globalData->hostCallReturnValue =
+        JSValue::decode(constructData.native.function(execCallee));
+
+    if (globalData->exception)
+      return 0;
+    return reinterpret_cast<void*>(getHostCallReturnValue);
   }
-  exec->globalData().exception = createNotAFunctionError(exec, callee);
+
+  ASSERT(constructType == ConstructTypeNone);
+  exec->globalData().exception = createNotAConstructorError(exec, callee);
   return 0;
 }
 
