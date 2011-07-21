@@ -87,9 +87,7 @@ String ImageBuffer::toDataURL(const String&, const double*) const {
   return String();
 }
 
-PassRefPtr<Image> ImageBuffer::copyImage(
-    BackingStoreCopy copyPreference) const {
-  ASSERT(copyPreference == CopyBackingStore);
+PassRefPtr<Image> ImageBuffer::copyImage() const {
   notImplemented();
   return 0;
 }
@@ -104,7 +102,7 @@ void ImageBuffer::draw(GraphicsContext* context,
                        const FloatRect& srcRect,
                        CompositeOperator op,
                        bool useLowQualityScale) {
-  RefPtr<Image> imageCopy = copyImage(CopyBackingStore);
+  RefPtr<Image> imageCopy = copyImage();
   context->drawImage(imageCopy.get(), styleColorSpace, destRect, srcRect, op,
                      useLowQualityScale);
 }
@@ -116,7 +114,7 @@ void ImageBuffer::drawPattern(GraphicsContext* context,
                               ColorSpace styleColorSpace,
                               CompositeOperator op,
                               const FloatRect& destRect) {
-  RefPtr<Image> imageCopy = copyImage(CopyBackingStore);
+  RefPtr<Image> imageCopy = copyImage();
   imageCopy->drawPattern(context, srcRect, patternTransform, phase,
                          styleColorSpace, op, destRect);
 }

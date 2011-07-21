@@ -234,7 +234,7 @@ NativeImagePtr SVGImage::nativeImageForCurrentFrame() {
       return 0;
     draw(buffer->context(), rect(), rect(), ColorSpaceDeviceRGB,
          CompositeSourceOver);
-    m_frameCache = buffer->copyImage(CopyBackingStore);
+    m_frameCache = buffer->copyImage();
   }
   return m_frameCache->nativeImageForCurrentFrame();
 }
