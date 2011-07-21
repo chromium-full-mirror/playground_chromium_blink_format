@@ -3215,8 +3215,8 @@ PassRefPtr<HitTestingTransformState> RenderLayer::createLocalTransformState(
       containerLayer ? containerLayer->renderer() : 0;
   if (renderer()->shouldUseTransformFromContainer(containerRenderer)) {
     TransformationMatrix containerTransform;
-    renderer()->getTransformFromContainer(containerRenderer, toSize(offset),
-                                          containerTransform);
+    renderer()->getTransformFromContainer(
+        containerRenderer, toLayoutSize(offset), containerTransform);
     transformState->applyTransform(
         containerTransform, HitTestingTransformState::AccumulateTransform);
   } else {

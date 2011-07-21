@@ -2090,7 +2090,7 @@ bool RenderObject::shouldUseTransformFromContainer(
 
 void RenderObject::getTransformFromContainer(
     const RenderObject* containerObject,
-    const IntSize& offsetInContainer,
+    const LayoutSize& offsetInContainer,
     TransformationMatrix& transform) const {
   transform.makeIdentity();
   transform.translate(offsetInContainer.width(), offsetInContainer.height());

@@ -957,7 +957,7 @@ class RenderObject : public CachedResourceClient {
 
   bool shouldUseTransformFromContainer(const RenderObject* container) const;
   void getTransformFromContainer(const RenderObject* container,
-                                 const IntSize& offsetInContainer,
+                                 const LayoutSize& offsetInContainer,
                                  TransformationMatrix&) const;
 
   virtual void addFocusRingRects(Vector<LayoutRect>&, const LayoutPoint&){};
