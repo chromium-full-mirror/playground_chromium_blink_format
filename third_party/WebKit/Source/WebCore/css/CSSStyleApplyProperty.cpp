@@ -1287,5 +1287,15 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
       new ApplyPropertyLength<>(&RenderStyle::transformOriginY,
                                 &RenderStyle::setTransformOriginY,
                                 &RenderStyle::initialTransformOriginY));
+  setPropertyHandler(
+      CSSPropertyWebkitTransformOriginZ,
+      new ApplyPropertyComputeLength<float>(
+          &RenderStyle::transformOriginZ, &RenderStyle::setTransformOriginZ,
+          &RenderStyle::initialTransformOriginZ));
+  setPropertyHandler(CSSPropertyWebkitTransformOrigin,
+                     new ApplyPropertyExpanding<SuppressValue>(
+                         propertyHandler(CSSPropertyWebkitTransformOriginX),
+                         propertyHandler(CSSPropertyWebkitTransformOriginY),
+                         propertyHandler(CSSPropertyWebkitTransformOriginZ)));
 }
 }
