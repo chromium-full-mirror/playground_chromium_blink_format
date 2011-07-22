@@ -131,7 +131,8 @@ bool HTMLTextFormControlElement::placeholderShouldBeVisible() const {
          !isPlaceholderEmpty() &&
          (document()->focusedNode() != this ||
           (renderer() &&
-           renderer()->theme()->shouldShowPlaceholderWhenFocused()));
+           renderer()->theme()->shouldShowPlaceholderWhenFocused())) &&
+         (!renderer() || renderer()->style()->visibility() == VISIBLE);
 }
 
 void HTMLTextFormControlElement::updatePlaceholderVisibility(
