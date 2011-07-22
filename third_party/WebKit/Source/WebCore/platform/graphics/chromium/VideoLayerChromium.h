@@ -90,7 +90,6 @@ class VideoLayerChromium : public LayerChromium {
                      const void* data) const;
 
   void resetFrameParameters();
-  void saveCurrentFrame(VideoFrameChromium*);
 
   bool m_skipsDraw;
   VideoFrameChromium::Format m_frameFormat;

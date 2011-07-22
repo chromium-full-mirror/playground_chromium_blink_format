@@ -50,13 +50,6 @@ WebVideoFrame* VideoFrameChromiumImpl::toWebVideoFrame(
 VideoFrameChromiumImpl::VideoFrameChromiumImpl(WebVideoFrame* webVideoFrame)
     : m_webVideoFrame(webVideoFrame) {}
 
-VideoFrameChromium::SurfaceType VideoFrameChromiumImpl::surfaceType() const {
-  if (m_webVideoFrame)
-    return static_cast<VideoFrameChromium::SurfaceType>(
-        m_webVideoFrame->surfaceType());
-  return TypeSystemMemory;
-}
-
 VideoFrameChromium::Format VideoFrameChromiumImpl::format() const {
   if (m_webVideoFrame)
     return static_cast<VideoFrameChromium::Format>(m_webVideoFrame->format());
@@ -104,12 +97,6 @@ int VideoFrameChromiumImpl::stride(unsigned plane) const {
 const void* VideoFrameChromiumImpl::data(unsigned plane) const {
   if (m_webVideoFrame)
     return m_webVideoFrame->data(plane);
-  return 0;
-}
-
-unsigned VideoFrameChromiumImpl::texture(unsigned plane) const {
-  if (m_webVideoFrame)
-    return m_webVideoFrame->texture(plane);
   return 0;
 }
 
