@@ -102,8 +102,8 @@ static IconDatabaseClient* defaultClient() {
   return defaultClient;
 }
 
-static inline bool pageCanHaveIcon(const String& pageURL) {
-  return protocolIsInHTTPFamily(pageURL);
+bool IconDatabase::documentCanHaveIcon(const String& documentURL) const {
+  return !documentURL.isEmpty() && !protocolIs(documentURL, "about");
 }
 
 // ************************
@@ -231,7 +231,7 @@ Image* IconDatabase::synchronousIconForPageURL(const String& pageURLOriginal,
   // pageURLOriginal cannot be stored without being deep copied first.
   // We should go our of our way to only copy it if we have to store it
 
-  if (!isOpen() || !pageCanHaveIcon(pageURLOriginal))
+  if (!isOpen() || !documentCanHaveIcon(pageURLOriginal))
     return 0;
 
   MutexLocker locker(m_urlAndIconLock);
@@ -338,7 +338,7 @@ String IconDatabase::synchronousIconURLForPageURL(
   // Also, in the case we have a real answer for the caller, we must deep copy
   // that as well
 
-  if (!isOpen() || !pageCanHaveIcon(pageURLOriginal))
+  if (!isOpen() || !documentCanHaveIcon(pageURLOriginal))
     return String();
 
   MutexLocker locker(m_urlAndIconLock);
@@ -478,7 +478,7 @@ void IconDatabase::retainIconForPageURL(const String& pageURLOriginal) {
   // Cannot do anything with pageURLOriginal that would end up storing it
   // without deep copying first
 
-  if (!isEnabled() || !pageCanHaveIcon(pageURLOriginal))
+  if (!isEnabled() || !documentCanHaveIcon(pageURLOriginal))
     return;
 
   MutexLocker locker(m_urlAndIconLock);
@@ -525,7 +525,7 @@ void IconDatabase::releaseIconForPageURL(const String& pageURLOriginal) {
   // Cannot do anything with pageURLOriginal that would end up storing it
   // without deep copying first
 
-  if (!isEnabled() || !pageCanHaveIcon(pageURLOriginal))
+  if (!isEnabled() || !documentCanHaveIcon(pageURLOriginal))
     return;
 
   MutexLocker locker(m_urlAndIconLock);
@@ -687,7 +687,7 @@ void IconDatabase::setIconURLForPageURL(const String& iconURLOriginal,
 
   ASSERT(!iconURLOriginal.isEmpty());
 
-  if (!isOpen() || !pageCanHaveIcon(pageURLOriginal))
+  if (!isOpen() || !documentCanHaveIcon(pageURLOriginal))
     return;
 
   String iconURL, pageURL;
@@ -1007,7 +1007,7 @@ PageURLRecord* IconDatabase::getOrCreatePageURLRecord(const String& pageURL) {
   // m_urlAndIconLock before calling this method
   ASSERT(!m_urlAndIconLock.tryLock());
 
-  if (!pageCanHaveIcon(pageURL))
+  if (!documentCanHaveIcon(pageURL))
     return 0;
 
   PageURLRecord* pageRecord = m_pageURLToRecordMap.get(pageURL);
@@ -1050,7 +1050,7 @@ void IconDatabase::importIconURLForPageURL(const String& iconURL,
   // that neither of these URLs are empty
   ASSERT(!iconURL.isEmpty());
   ASSERT(!pageURL.isEmpty());
-  ASSERT(pageCanHaveIcon(pageURL));
+  ASSERT(documentCanHaveIcon(pageURL));
 
   setIconURLForPageURLInSQLDatabase(iconURL, pageURL);
 }
@@ -1417,7 +1417,8 @@ void IconDatabase::performURLImport() {
       // If database cleanup *is* allowed, we don't want to bother pulling in a
       // page url from disk that noone is actually interested
       // in - we'll prune it later instead!
-      if (!pageRecord && databaseCleanupCounter && pageCanHaveIcon(pageURL)) {
+      if (!pageRecord && databaseCleanupCounter &&
+          documentCanHaveIcon(pageURL)) {
         pageRecord = new PageURLRecord(pageURL);
         m_pageURLToRecordMap.set(pageURL, pageRecord);
       }
