@@ -33,7 +33,7 @@ namespace WebCore {
 
 class Document;
 class ShadowContentElement;
-class ShadowContentSelector;
+class ShadowInclusionSelector;
 
 class ShadowRoot : public TreeScope {
  public:
@@ -49,8 +49,8 @@ class ShadowRoot : public TreeScope {
   virtual bool applyAuthorSheets() const;
   void setApplyAuthorSheets(bool);
 
-  ShadowContentSelector* inclusions() const;
-  ShadowContentSelector* ensureInclusions();
+  ShadowInclusionSelector* inclusions() const;
+  ShadowInclusionSelector* ensureInclusions();
 
  private:
   ShadowRoot(Document*);
@@ -64,7 +64,7 @@ class ShadowRoot : public TreeScope {
   bool hasContentElement() const;
 
   bool m_applyAuthorSheets;
-  OwnPtr<ShadowContentSelector> m_inclusions;
+  OwnPtr<ShadowInclusionSelector> m_inclusions;
 };
 
 inline PassRefPtr<ShadowRoot> ShadowRoot::create(Document* document) {
