@@ -871,7 +871,8 @@ void FrameLoader::loadURLIntoChildFrame(const KURL& url,
   // content
   // of this child frame with whatever was there at that point.
   if (parentItem && parentItem->children().size() &&
-      isBackForwardLoadType(loadType())) {
+      isBackForwardLoadType(loadType()) &&
+      !m_frame->document()->loadEventFinished()) {
     HistoryItem* childItem =
         parentItem->childItemWithTarget(childFrame->tree()->uniqueName());
     if (childItem) {
