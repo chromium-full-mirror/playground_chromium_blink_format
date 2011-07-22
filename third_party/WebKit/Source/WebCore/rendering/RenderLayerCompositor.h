@@ -97,8 +97,7 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   // layers
   // at specific times.
   void scheduleLayerFlush();
-  void flushPendingLayerChanges();
-  bool isFlushingLayers() const { return m_flushingLayers; }
+  void flushPendingLayerChanges(bool isFlushRoot = true);
 
   // flushPendingLayerChanges() flushes the entire GraphicsLayer tree, which can
   // cross frame boundaries.
@@ -322,6 +321,8 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   void updateOverflowControlsLayers();
 
   void notifyIFramesOfCompositingChange();
+
+  bool isFlushingLayers() const { return m_flushingLayers; }
 
   // Whether a running transition or animation enforces the need for a
   // compositing layer.
