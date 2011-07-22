@@ -1685,7 +1685,7 @@ void DOMWindow::setLocation(const String& urlString,
   if (completedURL.isNull())
     return;
 
-  if (isInsecureScriptAccess(activeWindow, urlString))
+  if (isInsecureScriptAccess(activeWindow, completedURL))
     return;
 
   // We want a new history item if we are processing a user gesture.
@@ -1791,7 +1791,7 @@ Frame* DOMWindow::createWindow(const String& urlString,
   newFrame->loader()->setOpener(openerFrame);
   newFrame->page()->setOpenedByDOM();
 
-  if (newFrame->domWindow()->isInsecureScriptAccess(activeWindow, urlString))
+  if (newFrame->domWindow()->isInsecureScriptAccess(activeWindow, completedURL))
     return newFrame;
 
   if (function)
@@ -1848,8 +1848,10 @@ PassRefPtr<DOMWindow> DOMWindow::open(const String& urlString,
     if (!activeFrame->loader()->shouldAllowNavigation(targetFrame))
       return 0;
 
+    KURL completedURL = firstFrame->document()->completeURL(urlString);
+
     if (targetFrame->domWindow()->isInsecureScriptAccess(activeWindow,
-                                                         urlString))
+                                                         completedURL))
       return targetFrame->domWindow();
 
     if (urlString.isEmpty())
@@ -1860,8 +1862,7 @@ PassRefPtr<DOMWindow> DOMWindow::open(const String& urlString,
     // determine the outgoing referrer. We replicate that behavior here.
     bool lockHistory = !ScriptController::processingUserGesture();
     targetFrame->navigationScheduler()->scheduleLocationChange(
-        activeFrame->document()->securityOrigin(),
-        firstFrame->document()->completeURL(urlString).string(),
+        activeFrame->document()->securityOrigin(), completedURL,
         firstFrame->loader()->outgoingReferrer(), lockHistory, false);
     return targetFrame->domWindow();
   }
