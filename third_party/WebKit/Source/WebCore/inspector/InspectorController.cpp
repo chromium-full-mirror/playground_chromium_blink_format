@@ -228,7 +228,7 @@ void InspectorController::didClearWindowObjectInWorld(Frame* frame,
 
 void InspectorController::startTimelineProfiler() {
   ErrorString error;
-  m_timelineAgent->start(&error);
+  m_timelineAgent->start(&error, 0);
 }
 
 void InspectorController::stopTimelineProfiler() {
