@@ -598,6 +598,11 @@ class RenderBox : public RenderBoxModelObject {
   virtual void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
   virtual void updateBoxModelInfoFromStyle();
 
+  virtual bool backgroundIsObscured() const { return false; }
+  void paintBackground(const PaintInfo&,
+                       const LayoutRect&,
+                       BackgroundBleedAvoidance = BackgroundBleedNone);
+
   void paintFillLayer(const PaintInfo&,
                       const Color&,
                       const FillLayer*,

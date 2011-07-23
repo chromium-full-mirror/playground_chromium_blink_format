@@ -246,6 +246,7 @@ class RenderBoxModelObject : public RenderObject {
                          bool includeLogicalLeftEdge = true,
                          bool includeLogicalRightEdge = true) const;
   bool borderObscuresBackgroundEdge(const FloatSize& contextScale) const;
+  bool borderObscuresBackground() const;
 
   bool shouldPaintAtLowQuality(GraphicsContext*,
                                Image*,

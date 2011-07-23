@@ -162,6 +162,7 @@ class BitmapImage : public Image {
     return frameAtIndex(currentFrame());
   }
   bool frameHasAlphaAtIndex(size_t);
+  bool currentFrameHasAlpha() { return frameHasAlphaAtIndex(currentFrame()); }
 
 #if !ASSERT_DISABLED
   bool notSolidColor() {
