@@ -2341,6 +2341,7 @@ void GraphicsLayerCA::swapFromOrToTiledLayer(
   updateBackfaceVisibility();
   updateLayerBackgroundColor();
   updateContentsScale(pageScaleFactor, positionRelativeToBase);
+  updateAcceleratesDrawing();
   updateOpacityOnLayer();
 
 #ifndef NDEBUG
