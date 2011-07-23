@@ -80,7 +80,8 @@ class QPropertyAnimation;
 class WindowOptions {
  public:
   WindowOptions()
-      : useGraphicsView(false),
+      : useDiskCache(false),
+        useGraphicsView(false),
         useCompositing(true),
         useTiledBackingStore(false),
         useWebGL(false)
@@ -120,6 +121,7 @@ class WindowOptions {
   {
   }
 
+  bool useDiskCache;
   bool useGraphicsView;
   bool useCompositing;
   bool useTiledBackingStore;
@@ -181,6 +183,7 @@ class LauncherWindow : public MainWindow {
 
   void loadURLListFromFile();
 
+  void setDiskCache(bool enable);
   void setTouchMocking(bool on);
   void toggleWebView(bool graphicsBased);
   void toggleAcceleratedCompositing(bool toggle);
