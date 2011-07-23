@@ -54,13 +54,14 @@ class Text : public CharacterData {
   Text(Document* document, const String& data)
       : CharacterData(document, data, CreateText) {}
 
+  virtual void recalcStyle(StyleChange = NoChange);
+
  private:
   virtual String nodeName() const;
   virtual NodeType nodeType() const;
   virtual PassRefPtr<Node> cloneNode(bool deep);
   virtual bool rendererIsNeeded(const NodeRenderingContext&);
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*);
-  virtual void recalcStyle(StyleChange = NoChange);
   virtual bool childTypeAllowed(NodeType) const;
 
   virtual PassRefPtr<Text> virtualCreate(const String&);
