@@ -142,6 +142,7 @@ class CachedResourceLoader {
   enum RevalidationPolicy { Use, Revalidate, Reload, Load };
   RevalidationPolicy determineRevalidationPolicy(
       CachedResource::Type,
+      ResourceRequest&,
       bool forPreload,
       CachedResource* existingResource) const;
 

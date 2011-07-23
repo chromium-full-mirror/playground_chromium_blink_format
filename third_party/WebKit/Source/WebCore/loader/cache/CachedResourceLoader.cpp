@@ -368,7 +368,7 @@ CachedResource* CachedResourceLoader::requestResource(
   if (request.url() != url)
     request.setURL(url);
 
-  switch (determineRevalidationPolicy(type, forPreload, resource)) {
+  switch (determineRevalidationPolicy(type, request, forPreload, resource)) {
     case Load:
       resource = loadResource(type, request, charset, priority);
       break;
@@ -470,6 +470,7 @@ CachedResource* CachedResourceLoader::loadResource(
 CachedResourceLoader::RevalidationPolicy
 CachedResourceLoader::determineRevalidationPolicy(
     CachedResource::Type type,
+    ResourceRequest& request,
     bool forPreload,
     CachedResource* existingResource) const {
   if (!existingResource)
@@ -504,6 +505,20 @@ CachedResourceLoader::determineRevalidationPolicy(
     LOG(ResourceLoading,
         "CachedResourceLoader::determineRevalidationPolicy reloading due to "
         "Cache-control: no-store.");
+    return Reload;
+  }
+
+  // If credentials were sent with the previous request and won't be
+  // with this one, or vice versa, re-fetch the resource.
+  //
+  // This helps with the case where the server sends back
+  // "Access-Control-Allow-Origin: *" all the time, but some of the
+  // client's requests are made without CORS and some with.
+  if (existingResource->resourceRequest().allowCookies() !=
+      request.allowCookies()) {
+    LOG(ResourceLoading,
+        "CachedResourceLoader::determineRevalidationPolicy reloading due to "
+        "difference in credentials settings.");
     return Reload;
   }
 
