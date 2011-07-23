@@ -143,7 +143,7 @@ void DOMDataStore::weakActiveDOMObjectCallback(
 
 void DOMDataStore::weakNodeCallback(v8::Persistent<v8::Value> value,
                                     void* domObject) {
-  ASSERT(WTF::isMainThread());
+  ASSERT(isMainThread());
 
   Node* node = static_cast<Node*>(domObject);
   // Node wrappers must be JS objects.
