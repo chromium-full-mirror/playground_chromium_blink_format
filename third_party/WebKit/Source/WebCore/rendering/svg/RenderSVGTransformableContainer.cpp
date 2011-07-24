@@ -48,9 +48,11 @@ bool RenderSVGTransformableContainer::calculateLocalTransform() {
       !static_cast<SVGGElement*>(element)->isShadowTreeContainerElement())
     return needsUpdate;
 
-  FloatSize translation = static_cast<SVGShadowTreeContainerElement*>(element)
-                              ->containerTranslation();
-  if (!translation.width() && !translation.height())
+  SVGShadowTreeContainerElement* shadowElement =
+      static_cast<SVGShadowTreeContainerElement*>(element);
+  FloatSize translation = shadowElement->containerTranslation();
+  if (!shadowElement->containerOffsetChanged() && !translation.width() &&
+      !translation.height())
     return needsUpdate;
 
   // FIXME: Could optimize this case for use to avoid refetching the
@@ -59,6 +61,7 @@ bool RenderSVGTransformableContainer::calculateLocalTransform() {
     m_localTransform = element->animatedLocalTransform();
 
   m_localTransform.translate(translation.width(), translation.height());
+  shadowElement->setContainerOffsetChanged(false);
   return true;
 }
 }
