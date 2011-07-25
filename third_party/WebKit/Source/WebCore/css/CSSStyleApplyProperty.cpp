@@ -1103,6 +1103,11 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                      new ApplyPropertyColor<InheritFromParent>(
                          &RenderStyle::outlineColor,
                          &RenderStyle::setOutlineColor, &RenderStyle::color));
+  setPropertyHandler(
+      CSSPropertyOutlineOffset,
+      new ApplyPropertyComputeLength<int>(&RenderStyle::outlineOffset,
+                                          &RenderStyle::setOutlineOffset,
+                                          &RenderStyle::initialOutlineOffset));
 
   setPropertyHandler(CSSPropertyOverflowX,
                      new ApplyPropertyDefault<EOverflow>(
