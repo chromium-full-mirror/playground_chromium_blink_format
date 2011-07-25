@@ -1048,10 +1048,10 @@ bool CSSParser::parseValue(int propId, bool important) {
         validPrimitive = true;
       break;
 
-    case CSSPropertyFloat:  // left | right | none | inherit + center for buggy
-                            // CSS
+    case CSSPropertyFloat:  // left | right | none | positioned | center (for
+                            // buggy CSS, maps to none)
       if (id == CSSValueLeft || id == CSSValueRight || id == CSSValueNone ||
-          id == CSSValueCenter)
+          id == CSSValueCenter || id == CSSValueWebkitPositioned)
         validPrimitive = true;
       break;
 

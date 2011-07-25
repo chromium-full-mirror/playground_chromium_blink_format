@@ -545,7 +545,7 @@ void ReplaceSelectionCommand::removeRedundantStylesAndKeepStyleSpanInline() {
       if (isBlock(e))
         e->getInlineStyleDecl()->setProperty(CSSPropertyDisplay,
                                              CSSValueInline);
-      if (e->renderer() && e->renderer()->style()->floating() != FNONE)
+      if (e->renderer() && e->renderer()->style()->isFloating())
         e->getInlineStyleDecl()->setProperty(CSSPropertyFloat, CSSValueNone);
     } else if (node->isStyledElement()) {
       StyledElement* element = static_cast<StyledElement*>(node.get());

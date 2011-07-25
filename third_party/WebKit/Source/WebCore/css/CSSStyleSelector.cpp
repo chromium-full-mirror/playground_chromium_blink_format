@@ -1996,7 +1996,7 @@ void CSSStyleSelector::adjustRenderStyle(RenderStyle* style,
     if (!m_checker.m_strictParsing && e) {
       if (e->hasTagName(tdTag)) {
         style->setDisplay(TABLE_CELL);
-        style->setFloating(FNONE);
+        style->setFloating(NoFloat);
       } else if (e->hasTagName(tableTag))
         style->setDisplay(style->isDisplayInlineType() ? INLINE_TABLE : TABLE);
     }
@@ -2047,7 +2047,7 @@ void CSSStyleSelector::adjustRenderStyle(RenderStyle* style,
     if (style->display() != BLOCK && style->display() != TABLE &&
         style->display() != BOX &&
         (style->position() == AbsolutePosition ||
-         style->position() == FixedPosition || style->floating() != FNONE ||
+         style->position() == FixedPosition || style->isFloating() ||
          (e && e->document()->documentElement() == e))) {
       if (style->display() == INLINE_TABLE)
         style->setDisplay(TABLE);
@@ -2057,7 +2057,7 @@ void CSSStyleSelector::adjustRenderStyle(RenderStyle* style,
         // It is a WinIE bug that floated list items lose their bullets, so
         // we'll emulate the quirk,
         // but only in quirks mode.
-        if (!m_checker.m_strictParsing && style->floating() != FNONE)
+        if (!m_checker.m_strictParsing && style->isFloating())
           style->setDisplay(BLOCK);
       } else
         style->setDisplay(BLOCK);

@@ -146,7 +146,7 @@ enum EPosition {
   FixedPosition
 };
 
-enum EFloat { FNONE = 0, FLEFT, FRIGHT };
+enum EFloat { NoFloat, LeftFloat, RightFloat, PositionedFloat };
 
 enum EMarginCollapse { MCOLLAPSE, MSEPARATE, MDISCARD };
 
