@@ -98,7 +98,6 @@ void DRTPrinter::handleTextFooter() const {
 
 void DRTPrinter::handleAudioHeader() const {
   printf("Content-Type: audio/wav\n");
-  printf("Content-Transfer-Encoding: base64\n");
 }
 
 void DRTPrinter::handleImage(const char* actualHash,
@@ -144,7 +143,6 @@ void TestShellPrinter::handleTextFooter() const {}
 
 void TestShellPrinter::handleAudioHeader() const {
   printf("Content-Type: audio/wav\n");
-  printf("Content-Transfer-Encoding: base64\n");
 }
 
 void TestShellPrinter::handleImage(const char* actualHash,

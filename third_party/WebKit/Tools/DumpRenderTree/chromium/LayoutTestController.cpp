@@ -195,7 +195,7 @@ LayoutTestController::LayoutTestController(TestShell* shell)
   bindMethod("setDomainRelaxationForbiddenForURLScheme",
              &LayoutTestController::setDomainRelaxationForbiddenForURLScheme);
   bindMethod("setEditingBehavior", &LayoutTestController::setEditingBehavior);
-  bindMethod("setEncodedAudioData", &LayoutTestController::setEncodedAudioData);
+  bindMethod("setAudioData", &LayoutTestController::setAudioData);
   bindMethod("setGeolocationPermission",
              &LayoutTestController::setGeolocationPermission);
   bindMethod("setIconDatabaseEnabled",
@@ -2055,12 +2055,19 @@ void LayoutTestController::setTextDirection(const CppArgumentList& arguments,
   m_shell->webView()->setTextDirection(direction);
 }
 
-void LayoutTestController::setEncodedAudioData(const CppArgumentList& arguments,
-                                               CppVariant* result) {
+void LayoutTestController::setAudioData(const CppArgumentList& arguments,
+                                        CppVariant* result) {
   result->setNull();
-  if (arguments.size() < 1 || !arguments[0].isString())
+
+  if (arguments.size() < 1 || !arguments[0].isObject())
     return;
 
-  m_encodedAudioData = arguments[0].toString();
+  // Check that passed-in object is, in fact, an ArrayBufferView.
+  NPObject* npobject = NPVARIANT_TO_OBJECT(arguments[0]);
+  if (!npobject)
+    return;
+  if (!WebBindings::getArrayBufferView(npobject, &m_audioData))
+    return;
+
   setShouldDumpAsAudio(true);
 }
