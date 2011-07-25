@@ -881,7 +881,7 @@ EncodedJSValue JSC_HOST_CALL JSONProtoFuncParse(ExecState* exec) {
   JSValue unfiltered = jsonParser.tryLiteralParse();
   if (!unfiltered)
     return throwVMError(exec,
-                        createSyntaxError(exec, "Unable to parse JSON string"));
+                        createSyntaxError(exec, jsonParser.getErrorMessage()));
 
   if (exec->argumentCount() < 2)
     return JSValue::encode(unfiltered);
