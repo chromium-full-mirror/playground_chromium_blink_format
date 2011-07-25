@@ -209,7 +209,6 @@ class CachedResource {
     return !hasClients() && !m_request && !m_preloadCount && !m_handleCount &&
            !m_resourceToRevalidate && !m_proxyResource;
   }
-  bool hasOneHandle() const { return m_handleCount == 1; }
 
   bool isExpired() const;
 
