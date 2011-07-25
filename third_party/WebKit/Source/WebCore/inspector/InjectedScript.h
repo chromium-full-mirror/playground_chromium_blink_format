@@ -64,7 +64,7 @@ class InjectedScript {
   void callFunctionOn(ErrorString*,
                       const String& objectId,
                       const String& expression,
-                      const String& arguments,
+                      PassRefPtr<InspectorArray> arguments,
                       RefPtr<InspectorObject>* result,
                       bool* wasThrown);
   void evaluateOnCallFrame(ErrorString*,
