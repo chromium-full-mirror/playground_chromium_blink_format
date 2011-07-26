@@ -72,10 +72,6 @@ class InspectorRuntimeAgent {
                      const String& objectId,
                      bool ignoreHasOwnProperty,
                      RefPtr<InspectorArray>* result);
-  void setPropertyValue(ErrorString*,
-                        const String& objectId,
-                        const String& propertyName,
-                        const String& expression);
   void releaseObjectGroup(ErrorString*, const String& objectGroup);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)

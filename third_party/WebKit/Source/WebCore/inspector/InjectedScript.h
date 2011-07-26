@@ -80,10 +80,6 @@ class InjectedScript {
                      bool ignoreHasOwnProperty,
                      RefPtr<InspectorArray>* result);
   Node* nodeForObjectId(const String& objectId);
-  void setPropertyValue(ErrorString*,
-                        const String& objectId,
-                        const String& propertyName,
-                        const String& expression);
   void releaseObject(const String& objectId);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
