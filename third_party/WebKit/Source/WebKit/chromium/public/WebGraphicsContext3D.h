@@ -207,12 +207,6 @@ class WebGraphicsContext3D : public WebNonCopyable {
                                                       WGC3Dsizei width,
                                                       WGC3Dsizei height) = 0;
 
-  // GL_CHROMIUM_latch
-  virtual void getParentToChildLatchCHROMIUM(WGC3Duint* latchId) = 0;
-  virtual void getChildToParentLatchCHROMIUM(WGC3Duint* latchId) = 0;
-  virtual void waitLatchCHROMIUM(WGC3Duint latchId) = 0;
-  virtual void setLatchCHROMIUM(WGC3Duint latchId) = 0;
-
   // GL_CHROMIUM_swapbuffers_complete_callback
   virtual void setSwapBuffersCompleteCallbackCHROMIUM(
       WebGraphicsSwapBuffersCompleteCallbackCHROMIUM* callback) {}

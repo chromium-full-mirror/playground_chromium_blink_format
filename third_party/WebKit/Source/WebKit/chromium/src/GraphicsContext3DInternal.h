@@ -413,12 +413,6 @@ class GraphicsContext3DInternal {
                                               GC3Dsizei width,
                                               GC3Dsizei height);
 
-  // GL_CHROMIUM_latch
-  void getParentToChildLatchCHROMIUM(GC3Duint* latchId);
-  void getChildToParentLatchCHROMIUM(GC3Duint* latchId);
-  void waitLatchCHROMIUM(GC3Duint latchId);
-  void setLatchCHROMIUM(GC3Duint latchId);
-
   // GL_CHROMIUM_swapbuffers_complete_callback
   void setSwapBuffersCompleteCallbackCHROMIUM(
       PassOwnPtr<Extensions3DChromium::SwapBuffersCompleteCallbackCHROMIUM>);

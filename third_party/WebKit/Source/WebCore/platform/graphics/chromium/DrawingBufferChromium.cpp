@@ -137,9 +137,7 @@ void DrawingBuffer::publishToPlatformLayer() {
   // correct order relative to
   // other commands in the child context. This ensures that the parent texture
   // always contains a complete
-  // frame and not some intermediate result. LayerRendererChromium uses
-  // glSetLatch to make sure the child
-  // context completes before the parent context consumes the texture.
+  // frame and not some intermediate result.
   m_context->makeContextCurrent();
 #if USE(SKIA)
   if (m_grContext)
