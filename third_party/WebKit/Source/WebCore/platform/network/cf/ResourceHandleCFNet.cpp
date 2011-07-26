@@ -113,6 +113,10 @@ class WebCoreSynchronousLoaderClient : public ResourceHandleClient {
                               int /*encodedDataLength*/);
   virtual void didFinishLoading(ResourceHandle*, double /*finishTime*/);
   virtual void didFail(ResourceHandle*, const ResourceError&);
+#if USE(PROTECTION_SPACE_AUTH_CALLBACK)
+  virtual bool canAuthenticateAgainstProtectionSpace(ResourceHandle*,
+                                                     const ProtectionSpace&);
+#endif
 
   bool m_allowStoredCredentials;
   ResourceResponse& m_response;
@@ -413,6 +417,25 @@ static void didReceiveChallenge(CFURLConnectionRef conn,
       AuthenticationChallenge(challenge, handle));
 }
 
+#if USE(PROTECTION_SPACE_AUTH_CALLBACK)
+static Boolean canRespondToProtectionSpace(
+    CFURLConnectionRef conn,
+    CFURLProtectionSpaceRef protectionSpace,
+    const void* clientInfo) {
+#if LOG_DISABLED
+  UNUSED_PARAM(conn);
+#endif
+  ResourceHandle* handle =
+      static_cast<ResourceHandle*>(const_cast<void*>(clientInfo));
+  ASSERT(handle);
+
+  LOG(Network, "CFNet - canRespondToProtectionSpace(conn=%p, handle=%p (%s)",
+      conn, handle, handle->firstRequest().url().string().utf8().data());
+
+  return handle->canAuthenticateAgainstProtectionSpace(core(protectionSpace));
+}
+#endif
+
 ResourceHandleInternal::~ResourceHandleInternal() {
   if (m_connection) {
     LOG(Network, "CFNet - Cancelling connection %p (%s)", m_connection.get(),
@@ -562,7 +585,7 @@ void ResourceHandle::createCFURLConnection(bool shouldUseCredentialStorage,
   RetainPtr<CFURLRequestRef> request(
       AdoptCF, makeFinalRequest(firstRequest(), shouldContentSniff));
 
-#if HAVE(CFNETWORK_DATA_ARRAY_CALLBACK)
+#if HAVE(CFNETWORK_DATA_ARRAY_CALLBACK) && USE(PROTECTION_SPACE_AUTH_CALLBACK)
   CFURLConnectionClient_V6 client = {6,
                                      this,
                                      0,
@@ -579,7 +602,7 @@ void ResourceHandle::createCFURLConnection(bool shouldUseCredentialStorage,
                                      didSendBodyData,
                                      shouldUseCredentialStorageCallback,
                                      0,
-                                     0,
+                                     canRespondToProtectionSpace,
                                      0,
                                      didReceiveDataArray};
 #else
@@ -747,6 +770,17 @@ void ResourceHandle::didReceiveAuthenticationChallenge(
   if (client())
     client()->didReceiveAuthenticationChallenge(this, d->m_currentWebChallenge);
 }
+
+#if USE(PROTECTION_SPACE_AUTH_CALLBACK)
+bool ResourceHandle::canAuthenticateAgainstProtectionSpace(
+    const ProtectionSpace& protectionSpace) {
+  if (client())
+    return client()->canAuthenticateAgainstProtectionSpace(this,
+                                                           protectionSpace);
+
+  return false;
+}
+#endif
 
 void ResourceHandle::receivedCredential(
     const AuthenticationChallenge& challenge,
@@ -1073,6 +1107,15 @@ bool WebCoreSynchronousLoaderClient::shouldUseCredentialStorage(
   // globally forbidden.
   return m_allowStoredCredentials;
 }
+
+#if USE(PROTECTION_SPACE_AUTH_CALLBACK)
+bool WebCoreSynchronousLoaderClient::canAuthenticateAgainstProtectionSpace(
+    ResourceHandle*,
+    const ProtectionSpace&) {
+  // FIXME: We should ask FrameLoaderClient. <http://webkit.org/b/65196>
+  return true;
+}
+#endif
 
 #endif  // USE(CFNETWORK)
 
