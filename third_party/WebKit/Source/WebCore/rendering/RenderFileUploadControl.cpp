@@ -128,8 +128,6 @@ void RenderFileUploadControl::paintObject(PaintInfo& paintInfo,
     RenderButton* buttonRenderer = toRenderButton(button->renderer());
     LayoutUnit textY =
         buttonRenderer->absoluteBoundingBoxRect().y() +
-        buttonRenderer->marginTop() + buttonRenderer->borderTop() +
-        buttonRenderer->paddingTop() +
         buttonRenderer->baselinePosition(
             AlphabeticBaseline, true, HorizontalLine, PositionOnContainingLine);
 
