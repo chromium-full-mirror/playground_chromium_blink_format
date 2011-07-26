@@ -105,6 +105,7 @@ class FloatRect {
   void setHeight(float height) { m_size.setHeight(height); }
 
   bool isEmpty() const { return m_size.isEmpty(); }
+  bool isZero() const { return m_size.isZero(); }
 
   FloatPoint center() const {
     return FloatPoint(x() + width() / 2, y() + height() / 2);
