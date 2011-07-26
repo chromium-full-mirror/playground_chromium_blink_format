@@ -65,7 +65,8 @@ class FontDescription {
     SansSerifFamily,
     MonospaceFamily,
     CursiveFamily,
-    FantasyFamily
+    FantasyFamily,
+    PictographFamily
   };
 
   FontDescription()

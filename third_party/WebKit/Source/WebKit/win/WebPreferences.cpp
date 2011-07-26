@@ -202,6 +202,8 @@ void WebPreferences::initializeDefaultSettings() {
                        CFSTR("Comic Sans MS"));
   CFDictionaryAddValue(defaults, CFSTR(WebKitFantasyFontPreferenceKey),
                        CFSTR("Comic Sans MS"));
+  CFDictionaryAddValue(defaults, CFSTR(WebKitPictographFontPreferenceKey),
+                       CFSTR("Times New Roman"));
   CFDictionaryAddValue(defaults, CFSTR(WebKitMinimumFontSizePreferenceKey),
                        CFSTR("0"));
   CFDictionaryAddValue(
@@ -743,6 +745,18 @@ HRESULT STDMETHODCALLTYPE WebPreferences::fantasyFontFamily(
 HRESULT STDMETHODCALLTYPE WebPreferences::setFantasyFontFamily(
     /* [in] */ BSTR family) {
   setStringValue(CFSTR(WebKitFantasyFontPreferenceKey), family);
+  return S_OK;
+}
+
+HRESULT STDMETHODCALLTYPE WebPreferences::pictographFontFamily(
+    /* [retval][out] */ BSTR* family) {
+  *family = stringValueForKey(CFSTR(WebKitPictographFontPreferenceKey));
+  return (*family) ? S_OK : E_FAIL;
+}
+
+HRESULT STDMETHODCALLTYPE WebPreferences::setPictographFontFamily(
+    /* [in] */ BSTR family) {
+  setStringValue(CFSTR(WebKitPictographFontPreferenceKey), family);
   return S_OK;
 }
 

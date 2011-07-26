@@ -93,6 +93,12 @@ class WebPreferences : public IWebPreferences, public IWebPreferencesPrivate {
   virtual HRESULT STDMETHODCALLTYPE setFantasyFontFamily(
       /* [in] */ BSTR family);
 
+  virtual HRESULT STDMETHODCALLTYPE pictographFontFamily(
+      /* [retval][out] */ BSTR* family);
+
+  virtual HRESULT STDMETHODCALLTYPE setPictographFontFamily(
+      /* [in] */ BSTR family);
+
   virtual HRESULT STDMETHODCALLTYPE defaultFontSize(
       /* [retval][out] */ int* fontSize);
 

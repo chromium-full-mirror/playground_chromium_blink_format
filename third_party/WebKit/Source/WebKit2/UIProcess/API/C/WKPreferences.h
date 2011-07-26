@@ -149,6 +149,12 @@ WK_EXPORT void WKPreferencesSetFantasyFontFamily(
 WK_EXPORT WKStringRef
 WKPreferencesCopyFantasyFontFamily(WKPreferencesRef preferencesRef);
 
+WK_EXPORT void WKPreferencesSetPictographFontFamily(
+    WKPreferencesRef preferencesRef,
+    WKStringRef family);
+WK_EXPORT WKStringRef
+WKPreferencesCopyPictographFontFamily(WKPreferencesRef preferencesRef);
+
 // Defaults to 16.
 WK_EXPORT void WKPreferencesSetDefaultFontSize(WKPreferencesRef preferencesRef,
                                                uint32_t);
