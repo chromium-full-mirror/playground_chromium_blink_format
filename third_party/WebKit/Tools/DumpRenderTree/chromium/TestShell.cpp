@@ -479,7 +479,6 @@ void TestShell::dump() {
                stdout) != webArrayBufferView.byteLength())
       FATAL("Short write to stdout, disk full?\n");
     printf("\n");
-    printf("#EOF\n");
 
     m_printer->handleTestFooter(true);
 
