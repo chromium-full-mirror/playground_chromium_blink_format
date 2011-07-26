@@ -662,7 +662,8 @@ void FrameLoaderClientHaiku::dispatchUnableToImplementPolicy(
   notImplemented();
 }
 
-void FrameLoaderClientHaiku::startDownload(const ResourceRequest&) {
+void FrameLoaderClientHaiku::startDownload(const ResourceRequest&,
+                                           const String& /* suggestedName */) {
   notImplemented();
 }
 

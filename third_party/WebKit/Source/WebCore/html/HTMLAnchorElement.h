@@ -115,6 +115,8 @@ class HTMLAnchorElement : public HTMLElement {
 
   void sendPings(const KURL& destinationURL);
 
+  void handleClick(Event*);
+
   enum EventType {
     MouseEventWithoutShiftKey,
     MouseEventWithShiftKey,

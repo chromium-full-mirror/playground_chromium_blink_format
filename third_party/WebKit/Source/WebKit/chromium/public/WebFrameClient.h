@@ -128,6 +128,10 @@ class WebFrameClient {
   virtual void loadURLExternally(WebFrame*,
                                  const WebURLRequest&,
                                  WebNavigationPolicy) {}
+  virtual void loadURLExternally(WebFrame*,
+                                 const WebURLRequest&,
+                                 WebNavigationPolicy,
+                                 const WebString& downloadName) {}
 
   // Navigational queries ------------------------------------------------
 

@@ -223,6 +223,10 @@ class WebViewHost : public WebKit::WebSpellCheckClient,
   virtual void loadURLExternally(WebKit::WebFrame*,
                                  const WebKit::WebURLRequest&,
                                  WebKit::WebNavigationPolicy);
+  virtual void loadURLExternally(WebKit::WebFrame*,
+                                 const WebKit::WebURLRequest&,
+                                 WebKit::WebNavigationPolicy,
+                                 const WebKit::WebString& downloadName);
   virtual WebKit::WebNavigationPolicy decidePolicyForNavigation(
       WebKit::WebFrame*,
       const WebKit::WebURLRequest&,

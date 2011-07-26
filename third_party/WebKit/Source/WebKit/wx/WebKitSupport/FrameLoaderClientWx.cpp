@@ -756,7 +756,8 @@ void FrameLoaderClientWx::dispatchUnableToImplementPolicy(
   notImplemented();
 }
 
-void FrameLoaderClientWx::startDownload(const ResourceRequest&) {
+void FrameLoaderClientWx::startDownload(const ResourceRequest&,
+                                        const String& /* suggestedName */) {
   notImplemented();
 }
 

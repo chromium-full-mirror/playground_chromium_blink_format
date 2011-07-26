@@ -586,7 +586,8 @@ void FrameLoaderClientWinCE::setMainDocumentError(DocumentLoader*,
   m_hasSentResponseToPlugin = false;
 }
 
-void FrameLoaderClientWinCE::startDownload(const WebCore::ResourceRequest&) {
+void FrameLoaderClientWinCE::startDownload(const WebCore::ResourceRequest&,
+                                           const String& /* suggestedName */) {
   notImplemented();
 }
 

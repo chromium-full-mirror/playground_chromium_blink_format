@@ -389,7 +389,8 @@ class DECLSPEC_UUID("{A3676398-4485-4a9d-87DC-CB5A40E6351D}") WebFrame
       int length);
   virtual void dispatchDidFailProvisionalLoad(const WebCore::ResourceError&);
   virtual void dispatchDidFailLoad(const WebCore::ResourceError&);
-  virtual void startDownload(const WebCore::ResourceRequest&);
+  virtual void startDownload(const WebCore::ResourceRequest&,
+                             const String& suggestedName = String());
 
   virtual PassRefPtr<WebCore::Widget> createJavaAppletWidget(
       const WebCore::IntSize&,
