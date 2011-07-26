@@ -647,9 +647,11 @@ JSValue LiteralParser::parse(ParserState initialState) {
             return JSValue();
           case TokIdentifier:
             m_parseErrorMessage =
-                String::format(
-                    "Unexpected identifier \"%s\"",
-                    UString(m_lexer.currentToken().stringToken).ascii().data())
+                String::format("Unexpected identifier \"%s\"",
+                               UString(m_lexer.currentToken().stringToken,
+                                       m_lexer.currentToken().stringLength)
+                                   .ascii()
+                                   .data())
                     .impl();
             return JSValue();
           case TokColon:
