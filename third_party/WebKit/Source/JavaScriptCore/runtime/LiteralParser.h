@@ -42,6 +42,18 @@ class LiteralParser {
                 ParserMode mode)
       : m_exec(exec), m_lexer(characters, length, mode), m_mode(mode) {}
 
+  UString getErrorMessage() {
+    if (!m_lexer.getErrorMessage().isEmpty())
+      return String::format("JSON Parse error: %s",
+                            m_lexer.getErrorMessage().ascii().data())
+          .impl();
+    if (!m_parseErrorMessage.isEmpty())
+      return String::format("JSON Parse error: %s",
+                            m_parseErrorMessage.ascii().data())
+          .impl();
+    return "JSON Parse error: Unable to parse JSON string";
+  }
+
   JSValue tryLiteralParse() {
     m_lexer.next();
     JSValue result = parse(m_mode == StrictJSON ? StartParseExpression
@@ -128,7 +140,10 @@ class LiteralParser {
 
     const LiteralParserToken& currentToken() { return m_currentToken; }
 
+    UString getErrorMessage() { return m_lexErrorMessage; }
+
    private:
+    UString m_lexErrorMessage;
     template <ParserMode mode>
     TokenType lex(LiteralParserToken&);
     template <ParserMode mode, UChar terminator>
@@ -147,6 +162,7 @@ class LiteralParser {
   ExecState* m_exec;
   LiteralParser::Lexer m_lexer;
   ParserMode m_mode;
+  UString m_parseErrorMessage;
   static unsigned const MaximumCachableCharacter = 128;
   FixedArray<Identifier, MaximumCachableCharacter> m_shortIdentifiers;
   FixedArray<Identifier, MaximumCachableCharacter> m_recentIdentifiers;
