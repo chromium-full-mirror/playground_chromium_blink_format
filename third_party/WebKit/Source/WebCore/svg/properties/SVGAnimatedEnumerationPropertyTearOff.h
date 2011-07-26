@@ -51,6 +51,11 @@ class SVGAnimatedEnumerationPropertyTearOff
         contextElement, attributeName, reinterpret_cast<int&>(property)));
   }
 
+  EnumType& currentAnimatedValue() {
+    return reinterpret_cast<EnumType&>(
+        SVGAnimatedStaticPropertyTearOff<int>::currentAnimatedValue());
+  }
+
  private:
   SVGAnimatedEnumerationPropertyTearOff(SVGElement* contextElement,
                                         const QualifiedName& attributeName,

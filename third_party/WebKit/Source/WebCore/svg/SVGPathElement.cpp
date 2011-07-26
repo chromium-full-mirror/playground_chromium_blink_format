@@ -325,7 +325,8 @@ void SVGPathElement::svgAttributeChanged(const QualifiedName& attrName) {
 
   if (attrName == SVGNames::dAttr) {
     if (SVGAnimatedProperty::lookupWrapper<
-            SVGAnimatedPathSegListPropertyTearOff>(this, dPropertyInfo())) {
+            SVGPathElement, SVGAnimatedPathSegListPropertyTearOff, true>(
+            this, dPropertyInfo())) {
       SVGPathSegList newList(PathSegUnalteredRole);
       SVGPathParserFactory* factory = SVGPathParserFactory::self();
       factory->buildSVGPathSegListFromByteStream(m_pathByteStream.get(), this,

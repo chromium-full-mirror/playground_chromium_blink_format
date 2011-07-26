@@ -36,7 +36,7 @@ class SVGPathSegWithContext : public SVGPathSeg {
         return 0;
       case PathSegUnalteredRole:
         return SVGAnimatedProperty::lookupWrapper<
-            SVGAnimatedPathSegListPropertyTearOff>(
+            SVGPathElement, SVGAnimatedPathSegListPropertyTearOff, true>(
             m_element.get(), SVGPathElement::dPropertyInfo());
       case PathSegNormalizedRole:
         // FIXME: https://bugs.webkit.org/show_bug.cgi?id=15412 - Implement

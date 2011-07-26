@@ -97,6 +97,12 @@ class SVGPropertyTearOff : public SVGProperty {
 
   virtual SVGPropertyRole role() const { return m_role; }
 
+  void updateAnimVal(PropertyType* value) {
+    ASSERT(!m_valueIsCopy);
+    ASSERT(m_role == AnimValRole);
+    m_value = value;
+  }
+
  protected:
   SVGPropertyTearOff(SVGAnimatedProperty* animatedProperty,
                      SVGPropertyRole role,

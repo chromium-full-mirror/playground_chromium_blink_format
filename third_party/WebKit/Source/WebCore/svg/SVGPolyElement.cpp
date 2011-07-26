@@ -90,8 +90,8 @@ void SVGPolyElement::parseMappedAttribute(Attribute* attr) {
           "Problem parsing points=\"" + value + "\"");
 
     if (SVGAnimatedProperty* wrapper = SVGAnimatedProperty::lookupWrapper<
-            SVGAnimatedListPropertyTearOff<SVGPointList>>(this,
-                                                          pointsPropertyInfo()))
+            SVGPolyElement, SVGAnimatedListPropertyTearOff<SVGPointList>, true>(
+            this, pointsPropertyInfo()))
       static_cast<SVGAnimatedListPropertyTearOff<SVGPointList>*>(wrapper)
           ->detachListWrappers(newList.size());
 
