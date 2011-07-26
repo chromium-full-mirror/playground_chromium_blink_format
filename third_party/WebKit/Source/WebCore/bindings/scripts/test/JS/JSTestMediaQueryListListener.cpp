@@ -67,10 +67,20 @@ static JSC_CONST_HASHTABLE HashTable
     JSTestMediaQueryListListenerConstructorTable = {
         1, 0, JSTestMediaQueryListListenerConstructorTableValues, 0};
 class JSTestMediaQueryListListenerConstructor : public DOMConstructorObject {
- public:
+ private:
   JSTestMediaQueryListListenerConstructor(JSC::ExecState*,
                                           JSC::Structure*,
                                           JSDOMGlobalObject*);
+
+ public:
+  static JSTestMediaQueryListListenerConstructor* create(
+      JSC::ExecState* exec,
+      JSC::Structure* structure,
+      JSDOMGlobalObject* globalObject) {
+    return new (JSC::allocateCell<JSTestMediaQueryListListenerConstructor>(
+        *exec->heap()))
+        JSTestMediaQueryListListenerConstructor(exec, structure, globalObject);
+  }
 
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier&,
@@ -189,7 +199,7 @@ JSTestMediaQueryListListener::JSTestMediaQueryListListener(
 JSObject* JSTestMediaQueryListListener::createPrototype(
     ExecState* exec,
     JSGlobalObject* globalObject) {
-  return new (exec) JSTestMediaQueryListListenerPrototype(
+  return JSTestMediaQueryListListenerPrototype::create(
       exec->globalData(), globalObject,
       JSTestMediaQueryListListenerPrototype::createStructure(
           globalObject->globalData(), globalObject->objectPrototype()));

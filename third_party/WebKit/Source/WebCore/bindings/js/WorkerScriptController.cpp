@@ -74,7 +74,7 @@ void WorkerScriptController::initScript() {
   Structure* workerContextPrototypeStructure =
       JSWorkerContextPrototype::createStructure(*m_globalData, jsNull());
   Strong<JSWorkerContextPrototype> workerContextPrototype(
-      *m_globalData, new (m_globalData.get()) JSWorkerContextPrototype(
+      *m_globalData, JSWorkerContextPrototype::create(
                          *m_globalData, 0, workerContextPrototypeStructure));
 
   if (m_workerContext->isDedicatedWorkerContext()) {
@@ -83,13 +83,13 @@ void WorkerScriptController::initScript() {
             *m_globalData, workerContextPrototype.get());
     Strong<JSDedicatedWorkerContextPrototype> dedicatedContextPrototype(
         *m_globalData,
-        new (m_globalData.get()) JSDedicatedWorkerContextPrototype(
+        JSDedicatedWorkerContextPrototype::create(
             *m_globalData, 0, dedicatedContextPrototypeStructure));
     Structure* structure = JSDedicatedWorkerContext::createStructure(
         *m_globalData, dedicatedContextPrototype.get());
 
     m_workerContextWrapper.set(
-        *m_globalData, new (m_globalData.get()) JSDedicatedWorkerContext(
+        *m_globalData, JSDedicatedWorkerContext::create(
                            *m_globalData, structure,
                            m_workerContext->toDedicatedWorkerContext()));
     workerContextPrototype->putAnonymousValue(*m_globalData, 0,
@@ -103,13 +103,13 @@ void WorkerScriptController::initScript() {
         JSSharedWorkerContextPrototype::createStructure(
             *m_globalData, workerContextPrototype.get());
     Strong<JSSharedWorkerContextPrototype> sharedContextPrototype(
-        *m_globalData, new (m_globalData.get()) JSSharedWorkerContextPrototype(
+        *m_globalData, JSSharedWorkerContextPrototype::create(
                            *m_globalData, 0, sharedContextPrototypeStructure));
     Structure* structure = JSSharedWorkerContext::createStructure(
         *m_globalData, sharedContextPrototype.get());
 
     m_workerContextWrapper.set(*m_globalData,
-                               new (m_globalData.get()) JSSharedWorkerContext(
+                               JSSharedWorkerContext::create(
                                    *m_globalData, structure,
                                    m_workerContext->toSharedWorkerContext()));
     workerContextPrototype->putAnonymousValue(*m_globalData, 0,

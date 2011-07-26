@@ -58,8 +58,8 @@ JSValue JSDocument::location(ExecState* exec) const {
     return wrapper;
 
   JSLocation* jsLocation =
-      new (exec) JSLocation(getDOMStructure<JSLocation>(exec, globalObject()),
-                            globalObject(), location);
+      JSLocation::create(getDOMStructure<JSLocation>(exec, globalObject()),
+                         globalObject(), location);
   cacheWrapper(currentWorld(exec), location, jsLocation);
   return jsLocation;
 }

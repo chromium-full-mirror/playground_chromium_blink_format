@@ -24,21 +24,25 @@
 #if ENABLE(Condition1) || ENABLE(Condition2)
 
 #include "JSDOMBinding.h"
+#include "TestInterface.h"
 #include <runtime/JSGlobalObject.h>
 #include <runtime/JSObjectWithGlobalObject.h>
 #include <runtime/ObjectPrototype.h>
 
 namespace WebCore {
 
-class TestInterface;
-
 class JSTestInterface : public JSDOMWrapper {
   typedef JSDOMWrapper Base;
 
  public:
-  JSTestInterface(JSC::Structure*,
-                  JSDOMGlobalObject*,
-                  PassRefPtr<TestInterface>);
+  static JSTestInterface* create(JSC::Structure* structure,
+                                 JSDOMGlobalObject* globalObject,
+                                 PassRefPtr<TestInterface> impl) {
+    return new (
+        JSC::allocateCell<JSTestInterface>(globalObject->globalData().heap))
+        JSTestInterface(structure, globalObject, impl);
+  }
+
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier& propertyName,
@@ -62,6 +66,9 @@ class JSTestInterface : public JSDOMWrapper {
   RefPtr<TestInterface> m_impl;
 
  protected:
+  JSTestInterface(JSC::Structure*,
+                  JSDOMGlobalObject*,
+                  PassRefPtr<TestInterface>);
   static const unsigned StructureFlags =
       JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
 };
@@ -74,6 +81,13 @@ class JSTestInterfacePrototype : public JSC::JSObjectWithGlobalObject {
 
  public:
   static JSC::JSObject* self(JSC::ExecState*, JSC::JSGlobalObject*);
+  static JSTestInterfacePrototype* create(JSC::JSGlobalData& globalData,
+                                          JSC::JSGlobalObject* globalObject,
+                                          JSC::Structure* structure) {
+    return new (JSC::allocateCell<JSTestInterfacePrototype>(globalData.heap))
+        JSTestInterfacePrototype(globalData, globalObject, structure);
+  }
+
   static const JSC::ClassInfo s_info;
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSValue prototype) {
@@ -81,6 +95,8 @@ class JSTestInterfacePrototype : public JSC::JSObjectWithGlobalObject {
         globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
   }
+
+ private:
   JSTestInterfacePrototype(JSC::JSGlobalData& globalData,
                            JSC::JSGlobalObject* globalObject,
                            JSC::Structure* structure)

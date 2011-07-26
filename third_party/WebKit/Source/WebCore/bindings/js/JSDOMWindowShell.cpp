@@ -63,14 +63,13 @@ void JSDOMWindowShell::setWindow(PassRefPtr<DOMWindow> domWindow) {
       *JSDOMWindow::commonJSGlobalData(), jsNull());
   Strong<JSDOMWindowPrototype> prototype(
       *JSDOMWindow::commonJSGlobalData(),
-      new JSDOMWindowPrototype(*JSDOMWindow::commonJSGlobalData(), 0,
-                               prototypeStructure));
+      JSDOMWindowPrototype::create(*JSDOMWindow::commonJSGlobalData(), 0,
+                                   prototypeStructure));
 
   Structure* structure = JSDOMWindow::createStructure(
       *JSDOMWindow::commonJSGlobalData(), prototype.get());
-  JSDOMWindow* jsDOMWindow =
-      new (JSDOMWindow::commonJSGlobalData()) JSDOMWindow(
-          *JSDOMWindow::commonJSGlobalData(), structure, domWindow, this);
+  JSDOMWindow* jsDOMWindow = JSDOMWindow::create(
+      *JSDOMWindow::commonJSGlobalData(), structure, domWindow, this);
   prototype->putAnonymousValue(*JSDOMWindow::commonJSGlobalData(), 0,
                                jsDOMWindow);
   setWindow(*JSDOMWindow::commonJSGlobalData(), jsDOMWindow);

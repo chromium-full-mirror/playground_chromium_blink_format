@@ -49,8 +49,7 @@ JSValue JavaArray::convertJObjectToArray(ExecState* exec,
   if (type[0] != '[')
     return jsUndefined();
 
-  return new (exec)
-      RuntimeArray(exec, new JavaArray(anObject, type, rootObject));
+  return RuntimeArray::create(exec, new JavaArray(anObject, type, rootObject));
 }
 
 JavaArray::JavaArray(jobject array,

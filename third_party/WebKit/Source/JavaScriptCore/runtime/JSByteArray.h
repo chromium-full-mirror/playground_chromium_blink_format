@@ -72,7 +72,12 @@ class JSByteArray : public JSNonFinalObject {
       setIndex(i, byteValue);
   }
 
-  JSByteArray(ExecState*, Structure*, WTF::ByteArray* storage);
+ private:
+  JSByteArray(ExecState*, Structure*, ByteArray* storage);
+
+ public:
+  static JSByteArray* create(ExecState*, Structure*, ByteArray*);
+
   static Structure* createStructure(JSGlobalData&,
                                     JSValue prototype,
                                     const JSC::ClassInfo* = &s_defaultInfo);

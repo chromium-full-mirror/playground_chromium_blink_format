@@ -22,21 +22,26 @@
 #define JSTestMediaQueryListListener_h
 
 #include "JSDOMBinding.h"
+#include "TestMediaQueryListListener.h"
 #include <runtime/JSGlobalObject.h>
 #include <runtime/JSObjectWithGlobalObject.h>
 #include <runtime/ObjectPrototype.h>
 
 namespace WebCore {
 
-class TestMediaQueryListListener;
-
 class JSTestMediaQueryListListener : public JSDOMWrapper {
   typedef JSDOMWrapper Base;
 
  public:
-  JSTestMediaQueryListListener(JSC::Structure*,
-                               JSDOMGlobalObject*,
-                               PassRefPtr<TestMediaQueryListListener>);
+  static JSTestMediaQueryListListener* create(
+      JSC::Structure* structure,
+      JSDOMGlobalObject* globalObject,
+      PassRefPtr<TestMediaQueryListListener> impl) {
+    return new (JSC::allocateCell<JSTestMediaQueryListListener>(
+        globalObject->globalData().heap))
+        JSTestMediaQueryListListener(structure, globalObject, impl);
+  }
+
   static JSC::JSObject* createPrototype(JSC::ExecState*, JSC::JSGlobalObject*);
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier& propertyName,
@@ -60,6 +65,9 @@ class JSTestMediaQueryListListener : public JSDOMWrapper {
   RefPtr<TestMediaQueryListListener> m_impl;
 
  protected:
+  JSTestMediaQueryListListener(JSC::Structure*,
+                               JSDOMGlobalObject*,
+                               PassRefPtr<TestMediaQueryListListener>);
   static const unsigned StructureFlags =
       JSC::OverridesGetOwnPropertySlot | Base::StructureFlags;
 };
@@ -75,6 +83,16 @@ class JSTestMediaQueryListListenerPrototype
 
  public:
   static JSC::JSObject* self(JSC::ExecState*, JSC::JSGlobalObject*);
+  static JSTestMediaQueryListListenerPrototype* create(
+      JSC::JSGlobalData& globalData,
+      JSC::JSGlobalObject* globalObject,
+      JSC::Structure* structure) {
+    return new (JSC::allocateCell<JSTestMediaQueryListListenerPrototype>(
+        globalData.heap))
+        JSTestMediaQueryListListenerPrototype(globalData, globalObject,
+                                              structure);
+  }
+
   static const JSC::ClassInfo s_info;
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier&,
@@ -88,6 +106,8 @@ class JSTestMediaQueryListListenerPrototype
         globalData, prototype, JSC::TypeInfo(JSC::ObjectType, StructureFlags),
         AnonymousSlotCount, &s_info);
   }
+
+ private:
   JSTestMediaQueryListListenerPrototype(JSC::JSGlobalData& globalData,
                                         JSC::JSGlobalObject* globalObject,
                                         JSC::Structure* structure)

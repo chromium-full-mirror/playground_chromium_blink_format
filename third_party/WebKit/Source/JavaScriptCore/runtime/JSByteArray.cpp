@@ -43,6 +43,13 @@ JSByteArray::JSByteArray(ExecState* exec,
             jsNumber(m_storage->length()), ReadOnly | DontDelete);
 }
 
+JSByteArray* JSByteArray::create(ExecState* exec,
+                                 Structure* structure,
+                                 ByteArray* storage) {
+  return new (allocateCell<JSByteArray>(*exec->heap()))
+      JSByteArray(exec, structure, storage);
+}
+
 #if !ASSERT_DISABLED
 JSByteArray::~JSByteArray() {
   ASSERT(vptr() == JSGlobalData::jsByteArrayVPtr);

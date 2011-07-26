@@ -275,8 +275,16 @@ COMPILE_ASSERT(0x1abc == TestObj::CONST_VALUE_14,
                TestObjEnumCONST_VALUE_14IsWrongUseDontCheckEnums);
 
 class JSTestObjConstructor : public DOMConstructorObject {
- public:
+ private:
   JSTestObjConstructor(JSC::ExecState*, JSC::Structure*, JSDOMGlobalObject*);
+
+ public:
+  static JSTestObjConstructor* create(JSC::ExecState* exec,
+                                      JSC::Structure* structure,
+                                      JSDOMGlobalObject* globalObject) {
+    return new (JSC::allocateCell<JSTestObjConstructor>(*exec->heap()))
+        JSTestObjConstructor(exec, structure, globalObject);
+  }
 
   virtual bool getOwnPropertySlot(JSC::ExecState*,
                                   const JSC::Identifier&,
@@ -557,7 +565,7 @@ JSTestObj::JSTestObj(Structure* structure,
 
 JSObject* JSTestObj::createPrototype(ExecState* exec,
                                      JSGlobalObject* globalObject) {
-  return new (exec) JSTestObjPrototype(
+  return JSTestObjPrototype::create(
       exec->globalData(), globalObject,
       JSTestObjPrototype::createStructure(globalObject->globalData(),
                                           globalObject->objectPrototype()));

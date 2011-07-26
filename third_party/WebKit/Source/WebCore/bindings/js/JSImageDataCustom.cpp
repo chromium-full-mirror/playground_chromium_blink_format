@@ -54,10 +54,10 @@ JSValue toJS(ExecState* exec,
       Strong<Structure>, cpaStructure,
       (exec->globalData(), JSByteArray::createStructure(
                                exec->globalData(), jsNull(), &cpaClassInfo)));
-  wrapper->putDirect(exec->globalData(), dataName,
-                     new (exec) JSByteArray(exec, cpaStructure.get(),
-                                            imageData->data()->data()),
-                     DontDelete | ReadOnly);
+  wrapper->putDirect(
+      exec->globalData(), dataName,
+      JSByteArray::create(exec, cpaStructure.get(), imageData->data()->data()),
+      DontDelete | ReadOnly);
   exec->heap()->reportExtraMemoryCost(imageData->data()->length());
 
   return wrapper;
