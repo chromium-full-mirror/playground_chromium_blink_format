@@ -30,8 +30,10 @@
 
 #include "ContainerNode.h"
 #include "Node.h"
+#include "RenderFlowThread.h"
 #include "RenderFullScreen.h"
 #include "RenderObject.h"
+#include "RenderView.h"
 #include "ShadowContentElement.h"
 #include "ShadowInclusionSelector.h"
 #include "ShadowRoot.h"
@@ -45,7 +47,12 @@ NodeRenderingContext::NodeRenderingContext(Node* node)
       m_parentNodeForRenderingAndStyle(0),
       m_visualParentShadowRoot(0),
       m_includer(0),
-      m_style(0) {
+      m_style(0)
+#if ENABLE(CSS_REGIONS)
+      ,
+      m_parentFlowRenderer(0)
+#endif
+{
   ContainerNode* parent = m_node->parentOrHostNode();
   if (!parent)
     return;
@@ -85,12 +92,21 @@ NodeRenderingContext::NodeRenderingContext(Node* node, RenderStyle* style)
       m_parentNodeForRenderingAndStyle(0),
       m_visualParentShadowRoot(0),
       m_includer(0),
-      m_style(style) {}
+      m_style(style)
+#if ENABLE(CSS_REGIONS)
+      ,
+      m_parentFlowRenderer(0)
+#endif
+{
+}
 
 NodeRenderingContext::~NodeRenderingContext() {}
 
 void NodeRenderingContext::setStyle(PassRefPtr<RenderStyle> style) {
   m_style = style;
+#if ENABLE(CSS_REGIONS)
+  moveToFlowThreadIfNeeded();
+#endif
 }
 
 PassRefPtr<RenderStyle> NodeRenderingContext::releaseStyle() {
@@ -152,6 +168,11 @@ RenderObject* NodeRenderingContext::nextRenderer() const {
   if (RenderObject* renderer = m_node->renderer())
     return renderer->nextSibling();
 
+#if ENABLE(CSS_REGIONS)
+  if (m_parentFlowRenderer)
+    return m_parentFlowRenderer->nextRendererForNode(m_node);
+#endif
+
   if (m_phase == AttachContentForwarded) {
     if (RenderObject* found = nextRendererOf(m_includer, m_node))
       return found;
@@ -164,8 +185,15 @@ RenderObject* NodeRenderingContext::nextRenderer() const {
     return 0;
 
   for (Node* node = m_node->nextSibling(); node; node = node->nextSibling()) {
-    if (node->renderer())
+    if (node->renderer()) {
+#if ENABLE(CSS_REGIONS)
+      // Do not return elements that are attached to a different flow-thread.
+      if (node->renderer()->style() &&
+          !node->renderer()->style()->flowThread().isEmpty())
+        continue;
+#endif
       return node->renderer();
+    }
     if (node->isContentElement()) {
       if (RenderObject* first = firstRendererOf(toShadowContentElement(node)))
         return first;
@@ -180,6 +208,11 @@ RenderObject* NodeRenderingContext::previousRenderer() const {
   if (RenderObject* renderer = m_node->renderer())
     return renderer->previousSibling();
 
+#if ENABLE(CSS_REGIONS)
+  if (m_parentFlowRenderer)
+    return m_parentFlowRenderer->previousRendererForNode(m_node);
+#endif
+
   if (m_phase == AttachContentForwarded) {
     if (RenderObject* found = previousRendererOf(m_includer, m_node))
       return found;
@@ -190,8 +223,15 @@ RenderObject* NodeRenderingContext::previousRenderer() const {
   // however, when I tried adding it, several tests failed.
   for (Node* node = m_node->previousSibling(); node;
        node = node->previousSibling()) {
-    if (node->renderer())
+    if (node->renderer()) {
+#if ENABLE(CSS_REGIONS)
+      // Do not return elements that are attached to a different flow-thread.
+      if (node->renderer()->style() &&
+          !node->renderer()->style()->flowThread().isEmpty())
+        continue;
+#endif
       return node->renderer();
+    }
     if (node->isContentElement()) {
       if (RenderObject* last = lastRendererOf(toShadowContentElement(node)))
         return last;
@@ -206,6 +246,11 @@ RenderObject* NodeRenderingContext::parentRenderer() const {
     ASSERT(m_location == LocationUndetermined);
     return renderer->parent();
   }
+
+#if ENABLE(CSS_REGIONS)
+  if (m_parentFlowRenderer)
+    return m_parentFlowRenderer;
+#endif
 
   ASSERT(m_location != LocationUndetermined);
   return m_parentNodeForRenderingAndStyle
@@ -247,6 +292,18 @@ bool NodeRenderingContext::shouldCreateRenderer() const {
 
   return true;
 }
+
+#if ENABLE(CSS_REGIONS)
+void NodeRenderingContext::moveToFlowThreadIfNeeded() {
+  if (!m_node->isElementNode() || !m_style || m_style->flowThread().isEmpty())
+    return;
+
+  m_flowThread = m_style->flowThread();
+  ASSERT(m_node->document()->renderView());
+  m_parentFlowRenderer =
+      m_node->document()->renderView()->renderFlowThreadWithName(m_flowThread);
+}
+#endif
 
 NodeRendererFactory::NodeRendererFactory(Node* node) : m_context(node) {}
 
@@ -314,6 +371,15 @@ void NodeRendererFactory::createRendererIfNeeded() {
   RenderObject* parentRenderer = m_context.parentRenderer();
   RenderObject* nextRenderer = m_context.nextRenderer();
   RenderObject* newRenderer = createRendererAndStyle();
+
+#if ENABLE(CSS_REGIONS)
+  if (m_context.hasFlowThreadParent()) {
+    parentRenderer = m_context.parentFlowRenderer();
+    // Do not call m_context.nextRenderer() here, because it expects to have
+    // the renderer added to its parent already.
+    nextRenderer = m_context.parentFlowRenderer()->nextRendererForNode(node);
+  }
+#endif
 
 #if ENABLE(FULLSCREEN_API)
   if (document->webkitIsFullScreen() &&
