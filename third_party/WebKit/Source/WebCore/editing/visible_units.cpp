@@ -1301,8 +1301,9 @@ static VisiblePosition previousWordBreakInBoxInsideBlockWithSameDirectionality(
   if (hasSeenWordBreakInThisBox)
     wordBreak = previousWordBreak;
   else {
-    wordBreak = Position(box->renderer()->node(), box->caretMaxOffset(),
-                         Position::PositionIsOffsetInAnchor);
+    wordBreak = createPositionAvoidingIgnoredNode(box->renderer()->node(),
+                                                  box->caretMaxOffset());
+
     // Return the rightmost word boundary of LTR box or leftmost word boundary
     // of RTL box if
     // it is not in the previously visited boxes. For example, given a logical
@@ -1348,27 +1349,23 @@ static VisiblePosition leftmostPositionInRTLBoxInLTRBlock(
   InlineBox* nextLeaf = box->nextLeafChild();
 
   if (previousLeaf && !previousLeaf->isLeftToRightDirection())
-    return Position(node, box->caretMaxOffset(),
-                    Position::PositionIsOffsetInAnchor);
+    return createPositionAvoidingIgnoredNode(node, box->caretMaxOffset());
 
   if (nextLeaf && !nextLeaf->isLeftToRightDirection()) {
     if (previousLeaf)
-      return Position(previousLeaf->renderer()->node(),
-                      previousLeaf->caretMaxOffset(),
-                      Position::PositionIsOffsetInAnchor);
+      return createPositionAvoidingIgnoredNode(previousLeaf->renderer()->node(),
+                                               previousLeaf->caretMaxOffset());
 
     InlineBox* lastRTLLeaf;
     do {
       lastRTLLeaf = nextLeaf;
       nextLeaf = nextLeaf->nextLeafChild();
     } while (nextLeaf && !nextLeaf->isLeftToRightDirection());
-    return Position(lastRTLLeaf->renderer()->node(),
-                    lastRTLLeaf->caretMinOffset(),
-                    Position::PositionIsOffsetInAnchor);
+    return createPositionAvoidingIgnoredNode(lastRTLLeaf->renderer()->node(),
+                                             lastRTLLeaf->caretMinOffset());
   }
 
-  return Position(node, box->caretMinOffset(),
-                  Position::PositionIsOffsetInAnchor);
+  return createPositionAvoidingIgnoredNode(node, box->caretMinOffset());
 }
 
 static VisiblePosition rightmostPositionInLTRBoxInRTLBlock(
@@ -1379,26 +1376,23 @@ static VisiblePosition rightmostPositionInLTRBoxInRTLBlock(
   InlineBox* nextLeaf = box->nextLeafChild();
 
   if (nextLeaf && nextLeaf->isLeftToRightDirection())
-    return Position(node, box->caretMaxOffset(),
-                    Position::PositionIsOffsetInAnchor);
+    return createPositionAvoidingIgnoredNode(node, box->caretMaxOffset());
 
   if (previousLeaf && previousLeaf->isLeftToRightDirection()) {
     if (nextLeaf)
-      return Position(nextLeaf->renderer()->node(), nextLeaf->caretMaxOffset(),
-                      Position::PositionIsOffsetInAnchor);
+      return createPositionAvoidingIgnoredNode(nextLeaf->renderer()->node(),
+                                               nextLeaf->caretMaxOffset());
 
     InlineBox* firstLTRLeaf;
     do {
       firstLTRLeaf = previousLeaf;
       previousLeaf = previousLeaf->prevLeafChild();
     } while (previousLeaf && previousLeaf->isLeftToRightDirection());
-    return Position(firstLTRLeaf->renderer()->node(),
-                    firstLTRLeaf->caretMinOffset(),
-                    Position::PositionIsOffsetInAnchor);
+    return createPositionAvoidingIgnoredNode(firstLTRLeaf->renderer()->node(),
+                                             firstLTRLeaf->caretMinOffset());
   }
 
-  return Position(node, box->caretMinOffset(),
-                  Position::PositionIsOffsetInAnchor);
+  return createPositionAvoidingIgnoredNode(node, box->caretMinOffset());
 }
 
 static VisiblePosition lastWordBreakInBox(const InlineBox* box,
@@ -1459,8 +1453,9 @@ static VisiblePosition nextWordBreakInBoxInsideBlockWithDifferentDirectionality(
   VisiblePosition wordBreak =
       hasSeenWordBreakInThisBox
           ? previousWordBreak
-          : Position(box->renderer()->node(), box->caretMinOffset(),
-                     Position::PositionIsOffsetInAnchor);
+          : createPositionAvoidingIgnoredNode(box->renderer()->node(),
+                                              box->caretMinOffset());
+
   wordBreak = nextBoundary(wordBreak, nextWordPositionBoundary);
 
   // Given RTL box "ABC DEF" either follows a LTR box or is the first visual box
@@ -1633,12 +1628,104 @@ static int smallestOffsetAbove(
   return invalidOffset;
 }
 
+static const RenderBlock* blockWithPreviousLineBox(
+    const RenderBlock* startingBlock) {
+  for (const RenderBlock* block = startingBlock; block;
+       block = toRenderBlock(block->previousSibling())) {
+    if (block->childrenInline()) {
+      if (block->firstRootBox())
+        return block;
+    } else if (const RenderBlock* renderBlock =
+                   blockWithPreviousLineBox(toRenderBlock(block->lastChild())))
+      return renderBlock;
+  }
+  return 0;
+}
+
+static const RootInlineBox* previousRootInlineBox(const InlineBox* box) {
+  Node* node = box->renderer()->node();
+
+  for (RenderObject* renderer = node->renderer(); renderer;
+       renderer = renderer->parent()) {
+    if (renderer->isRenderBlock()) {
+      if (const RenderBlock* blockWithLineBoxes = blockWithPreviousLineBox(
+              toRenderBlock(renderer->previousSibling())))
+        return blockWithLineBoxes->lastRootBox();
+    }
+  }
+
+  return 0;
+}
+
+static const RenderBlock* blockWithNextLineBox(
+    const RenderBlock* startingBlock) {
+  for (const RenderBlock* block = startingBlock; block;
+       block = toRenderBlock(block->nextSibling())) {
+    if (block->childrenInline()) {
+      if (block->firstRootBox())
+        return block;
+    } else if (const RenderBlock* renderBlock =
+                   blockWithNextLineBox(toRenderBlock(block->firstChild())))
+      return renderBlock;
+  }
+  return 0;
+}
+
+static const RootInlineBox* nextRootInlineBox(const InlineBox* box) {
+  Node* node = box->renderer()->node();
+
+  for (RenderObject* renderer = node->renderer(); renderer;
+       renderer = renderer->parent()) {
+    if (renderer->isRenderBlock()) {
+      if (const RenderBlock* blockWithLineBoxes =
+              blockWithNextLineBox(toRenderBlock(renderer->nextSibling())))
+        return blockWithLineBoxes->firstRootBox();
+    }
+  }
+
+  return 0;
+}
+
+static const InlineBox* leftInlineBox(const InlineBox* box,
+                                      TextDirection blockDirection) {
+  if (box->prevLeafChild())
+    return box->prevLeafChild();
+
+  const RootInlineBox* rootBox = box->root();
+  const bool isBlockLTR = blockDirection == LTR;
+  const InlineFlowBox* leftLineBox =
+      isBlockLTR ? rootBox->prevLineBox() : rootBox->nextLineBox();
+  if (leftLineBox)
+    return leftLineBox->lastLeafChild();
+
+  const RootInlineBox* leftRootInlineBox =
+      isBlockLTR ? previousRootInlineBox(box) : nextRootInlineBox(box);
+  return leftRootInlineBox ? leftRootInlineBox->lastLeafChild() : 0;
+}
+
+static const InlineBox* rightInlineBox(const InlineBox* box,
+                                       TextDirection blockDirection) {
+  if (box->nextLeafChild())
+    return box->nextLeafChild();
+
+  const RootInlineBox* rootBox = box->root();
+  const bool isBlockLTR = blockDirection == LTR;
+  const InlineFlowBox* rightLineBox =
+      isBlockLTR ? rootBox->nextLineBox() : rootBox->prevLineBox();
+  if (rightLineBox)
+    return rightLineBox->firstLeafChild();
+
+  const RootInlineBox* rightRootInlineBox =
+      isBlockLTR ? nextRootInlineBox(box) : previousRootInlineBox(box);
+  return rightRootInlineBox ? rightRootInlineBox->firstLeafChild() : 0;
+}
+
 static VisiblePosition leftWordBoundary(const InlineBox* box,
                                         int offset,
                                         TextDirection blockDirection) {
   VisiblePosition wordBreak;
   for (const InlineBox* adjacentBox = box; adjacentBox;
-       adjacentBox = adjacentBox->prevLeafChild()) {
+       adjacentBox = leftInlineBox(adjacentBox, blockDirection)) {
     if (blockDirection == LTR) {
       if (adjacentBox->isLeftToRightDirection())
         wordBreak = previousWordBoundaryInBox(
@@ -1661,7 +1748,7 @@ static VisiblePosition rightWordBoundary(const InlineBox* box,
                                          TextDirection blockDirection) {
   VisiblePosition wordBreak;
   for (const InlineBox* adjacentBox = box; adjacentBox;
-       adjacentBox = adjacentBox->nextLeafChild()) {
+       adjacentBox = rightInlineBox(adjacentBox, blockDirection)) {
     if (blockDirection == RTL) {
       if (adjacentBox->isLeftToRightDirection())
         wordBreak = nextWordBoundaryInBox(
@@ -1706,7 +1793,7 @@ static VisiblePosition leftWordPositionAcrossBoundary(
   // when offset is at box's caretMinOffset and the direction is DirectionRight,
   // should it be taken care as a general case?
   if (offset == box->caretLeftmostOffset())
-    return leftWordBoundary(box->prevLeafChild(), invalidOffset,
+    return leftWordBoundary(leftInlineBox(box, blockDirection), invalidOffset,
                             blockDirection);
   if (offset == box->caretRightmostOffset())
     return leftWordBoundary(box, offset, blockDirection);
@@ -1733,7 +1820,8 @@ static VisiblePosition leftWordPositionAcrossBoundary(
   if (index != invalidOffset)
     return orderedWordBoundaries[index].visiblePosition;
 
-  return leftWordBoundary(box->prevLeafChild(), invalidOffset, blockDirection);
+  return leftWordBoundary(leftInlineBox(box, blockDirection), invalidOffset,
+                          blockDirection);
 }
 
 static VisiblePosition rightWordPositionAcrossBoundary(
@@ -1751,7 +1839,7 @@ static VisiblePosition rightWordPositionAcrossBoundary(
   if (offset == box->caretLeftmostOffset())
     return rightWordBoundary(box, offset, blockDirection);
   if (offset == box->caretRightmostOffset())
-    return rightWordBoundary(box->nextLeafChild(), invalidOffset,
+    return rightWordBoundary(rightInlineBox(box, blockDirection), invalidOffset,
                              blockDirection);
 
   VisiblePosition wordBreak;
@@ -1776,7 +1864,8 @@ static VisiblePosition rightWordPositionAcrossBoundary(
   if (index != invalidOffset)
     return orderedWordBoundaries[index].visiblePosition;
 
-  return rightWordBoundary(box->nextLeafChild(), invalidOffset, blockDirection);
+  return rightWordBoundary(rightInlineBox(box, blockDirection), invalidOffset,
+                           blockDirection);
 }
 
 VisiblePosition leftWordPosition(const VisiblePosition& visiblePosition) {
