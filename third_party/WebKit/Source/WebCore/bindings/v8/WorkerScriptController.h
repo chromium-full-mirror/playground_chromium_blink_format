@@ -33,6 +33,10 @@
 
 #if ENABLE(WORKERS)
 
+#include "ScopedDOMDataStore.h"
+#include "V8Binding.h"
+
+#include <v8.h>
 #include <wtf/OwnPtr.h>
 #include <wtf/Threading.h>
 
@@ -78,6 +82,8 @@ class WorkerScriptController {
  private:
   WorkerContext* m_workerContext;
   OwnPtr<WorkerContextExecutionProxy> m_proxy;
+  v8::Isolate* m_isolate;
+  ScopedDOMDataStore m_DOMDataStore;
   bool m_executionForbidden;
 };
 
