@@ -99,7 +99,6 @@ QtWebPageProxy::QtWebPageProxy(ViewInterface* viewInterface,
     : m_viewInterface(viewInterface),
       m_context(c),
       m_preferences(0),
-      m_createNewPageFn(0),
       m_undoStack(adoptPtr(new QUndoStack(this))) {
   ASSERT(viewInterface);
   memset(m_actions, 0, sizeof(m_actions));
@@ -143,17 +142,17 @@ void QtWebPageProxy::init() {
   WKPageSetPageLoaderClient(pageRef(), &loadClient);
 
   WKPageUIClient uiClient = {
-      0,    /* version */
-      this, /* clientInfo */
-      qt_wk_createNewPage,
-      qt_wk_showPage,
-      qt_wk_close,
-      qt_wk_takeFocus,
-      0, /* focus */
-      0, /* unfocus */
-      qt_wk_runJavaScriptAlert,
-      0, /* runJavaScriptConfirm */
-      0, /* runJavaScriptPrompt */
+      0,               /* version */
+      m_viewInterface, /* clientInfo */
+      0,               /* createNewPage */
+      0,               /* showPage */
+      0,               /* close */
+      0,               /* takeFocus */
+      0,               /* focus */
+      0,               /* unfocus */
+      0,               /* runJavaScriptAlert */
+      0,               /* runJavaScriptConfirm */
+      0,               /* runJavaScriptPrompt */
       qt_wk_setStatusText,
       0, /* mouseDidMoveOverElement */
       0, /* missingPluginButtonClicked */
@@ -380,10 +379,6 @@ void QtWebPageProxy::didChangeTitle(const QString& newTitle) {
   m_viewInterface->didChangeTitle(newTitle);
 }
 
-void QtWebPageProxy::didChangeStatusText(const QString& text) {
-  m_viewInterface->didChangeStatusText(text);
-}
-
 void QtWebPageProxy::loadDidBegin() {
   m_viewInterface->loadDidBegin();
 }
@@ -474,10 +469,6 @@ QWKPreferences* QtWebPageProxy::preferences() const {
   }
 
   return m_preferences;
-}
-
-void QtWebPageProxy::setCreateNewPageFunction(CreateNewPageFn function) {
-  m_createNewPageFn = function;
 }
 
 void QtWebPageProxy::setCustomUserAgent(const QString& userAgent) {
