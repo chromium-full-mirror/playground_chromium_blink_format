@@ -83,6 +83,7 @@ static EncodedJSValue JSC_HOST_CALL functionRun(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionLoad(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionCheckSyntax(ExecState*);
 static EncodedJSValue JSC_HOST_CALL functionReadline(ExecState*);
+static EncodedJSValue JSC_HOST_CALL functionPreciseTime(ExecState*);
 static NO_RETURN_WITH_VALUE EncodedJSValue JSC_HOST_CALL
 functionQuit(ExecState*);
 
@@ -198,6 +199,11 @@ GlobalObject::GlobalObject(JSGlobalData& globalData,
                     JSFunction::create(globalExec(), this, functionStructure(),
                                        0, Identifier(globalExec(), "readline"),
                                        functionReadline));
+  putDirectFunction(
+      globalExec(),
+      JSFunction::create(globalExec(), this, functionStructure(), 0,
+                         Identifier(globalExec(), "preciseTime"),
+                         functionPreciseTime));
 
 #if ENABLE(SAMPLING_FLAGS)
   putDirectFunction(
@@ -346,6 +352,10 @@ EncodedJSValue JSC_HOST_CALL functionReadline(ExecState* exec) {
   }
   line.append('\0');
   return JSValue::encode(jsString(exec, line.data()));
+}
+
+EncodedJSValue JSC_HOST_CALL functionPreciseTime(ExecState*) {
+  return JSValue::encode(jsNumber(currentTime()));
 }
 
 EncodedJSValue JSC_HOST_CALL functionQuit(ExecState* exec) {
