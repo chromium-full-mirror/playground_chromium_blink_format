@@ -464,6 +464,7 @@ CSSStyleSelector::CSSStyleSelector(
     CSSStyleSheet* mappedElementSheet,
     CSSStyleSheet* pageUserSheet,
     const Vector<RefPtr<CSSStyleSheet>>* pageGroupUserSheets,
+    const Vector<RefPtr<CSSStyleSheet>>* documentUserSheets,
     bool strictParsing,
     bool matchAuthorAndUserStyles)
     : m_backgroundData(BackgroundFillLayer),
@@ -523,6 +524,17 @@ CSSStyleSelector::CSSStyleSelector(
                                          *m_medium, this);
       else
         m_authorStyle->addRulesFromSheet(pageGroupUserSheets->at(i).get(),
+                                         *m_medium, this);
+    }
+  }
+  if (documentUserSheets) {
+    unsigned length = documentUserSheets->size();
+    for (unsigned i = 0; i < length; i++) {
+      if (documentUserSheets->at(i)->isUserStyleSheet())
+        tempUserStyle->addRulesFromSheet(documentUserSheets->at(i).get(),
+                                         *m_medium, this);
+      else
+        m_authorStyle->addRulesFromSheet(documentUserSheets->at(i).get(),
                                          *m_medium, this);
     }
   }

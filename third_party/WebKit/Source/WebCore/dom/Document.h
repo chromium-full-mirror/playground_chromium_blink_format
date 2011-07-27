@@ -690,6 +690,8 @@ class Document : public TreeScope, public ScriptExecutionContext {
   void clearPageGroupUserSheets();
   void updatePageGroupUserSheets();
 
+  void addUserSheet(PassRefPtr<CSSStyleSheet> userSheet);
+
   CSSStyleSheet* elementSheet();
   CSSStyleSheet* mappedElementSheet();
 
@@ -1372,6 +1374,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   RefPtr<CSSStyleSheet> m_mappedElementSheet;
   RefPtr<CSSStyleSheet> m_pageUserSheet;
   mutable OwnPtr<Vector<RefPtr<CSSStyleSheet>>> m_pageGroupUserSheets;
+  OwnPtr<Vector<RefPtr<CSSStyleSheet>>> m_userSheets;
   mutable bool m_pageGroupUserSheetCacheValid;
 
   bool m_printing;

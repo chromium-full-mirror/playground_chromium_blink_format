@@ -100,6 +100,7 @@ class CSSStyleSelector {
                    CSSStyleSheet* mappedElementSheet,
                    CSSStyleSheet* pageUserSheet,
                    const Vector<RefPtr<CSSStyleSheet>>* pageGroupUserSheets,
+                   const Vector<RefPtr<CSSStyleSheet>>* documentUserSheets,
                    bool strictParsing,
                    bool matchAuthorAndUserStyles);
   ~CSSStyleSelector();
