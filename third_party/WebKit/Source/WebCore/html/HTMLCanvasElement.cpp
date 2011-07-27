@@ -299,7 +299,7 @@ void HTMLCanvasElement::paint(GraphicsContext* context,
     return;
 
   if (m_context) {
-    if (!m_context->paintsIntoCanvasBuffer())
+    if (!m_context->paintsIntoCanvasBuffer() && !document()->printing())
       return;
     m_context->paintRenderingResultsToCanvas();
   }
