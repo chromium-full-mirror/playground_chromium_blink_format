@@ -519,9 +519,7 @@ void JSGlobalData::releaseExecutableMemory() {
             static_cast<FunctionExecutable*>(executable));
     }
     heap.forEachCell<StackPreservingRecompiler>(recompiler);
-  } else
-    recompileAllJSFunctions();
-
+  }
   m_regExpCache->invalidateCode();
   heap.collectAllGarbage();
 }

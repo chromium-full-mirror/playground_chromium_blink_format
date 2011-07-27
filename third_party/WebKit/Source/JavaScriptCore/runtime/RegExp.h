@@ -85,13 +85,7 @@ class RegExp : public JSCell {
                                       const UString&,
                                       RegExpFlags);
 
-  enum RegExpState {
-    ParseError,
-    JITCode,
-    ByteCode,
-    NotCompiled,
-    Compiling
-  } m_state;
+  enum RegExpState { ParseError, JITCode, ByteCode, NotCompiled } m_state;
 
   void compile(JSGlobalData*);
   void compileIfNecessary(JSGlobalData& globalData) {
