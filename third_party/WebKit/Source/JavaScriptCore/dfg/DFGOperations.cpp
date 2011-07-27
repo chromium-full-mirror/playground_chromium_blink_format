@@ -645,10 +645,11 @@ inline void* linkFor(ExecState* execCallee,
   if (executable->isHostFunction())
     codePtr = executable->generatedJITCodeFor(kind).addressForCall();
   else {
+    execCallee->setScopeChain(callee->scope());
     FunctionExecutable* functionExecutable =
         static_cast<FunctionExecutable*>(executable);
     JSObject* error =
-        functionExecutable->compileFor(exec, callee->scope(), kind);
+        functionExecutable->compileFor(execCallee, callee->scope(), kind);
     if (error) {
       globalData->exception = createStackOverflowError(exec);
       return 0;
@@ -659,7 +660,6 @@ inline void* linkFor(ExecState* execCallee,
       codePtr = functionExecutable->generatedJITCodeFor(kind).addressForCall();
     else
       codePtr = functionExecutable->generatedJITCodeWithArityCheckFor(kind);
-    execCallee->setScopeChain(callee->scope());
   }
   CallLinkInfo& callLinkInfo =
       exec->codeBlock()->getCallLinkInfo(returnAddress);
@@ -693,18 +693,18 @@ inline void* virtualFor(ExecState* execCallee, CodeSpecializationKind kind) {
     return handleHostCall(execCallee, calleeAsValue, kind);
 
   JSFunction* function = asFunction(calleeAsFunctionCell);
+  execCallee->setScopeChain(function->scopeUnchecked());
   ExecutableBase* executable = function->executable();
   if (UNLIKELY(!executable->hasJITCodeFor(kind))) {
     FunctionExecutable* functionExecutable =
         static_cast<FunctionExecutable*>(executable);
     JSObject* error =
-        functionExecutable->compileFor(exec, function->scope(), kind);
+        functionExecutable->compileFor(execCallee, function->scope(), kind);
     if (error) {
       exec->globalData().exception = error;
       return 0;
     }
   }
-  execCallee->setScopeChain(function->scopeUnchecked());
   return executable->generatedJITCodeWithArityCheckFor(kind)
       .executableAddress();
 }

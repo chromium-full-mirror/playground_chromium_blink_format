@@ -59,8 +59,6 @@ static bool tryDFGCompile(ExecState* exec,
   if (!parse(dfg, globalData, codeBlock))
     return false;
 
-  dfg.predictArgumentTypes(exec);
-
   DFG::JITCompiler dataFlowJIT(globalData, dfg, codeBlock);
   dataFlowJIT.compile(jitCode);
   return true;
@@ -68,6 +66,7 @@ static bool tryDFGCompile(ExecState* exec,
 
 static bool tryDFGCompileFunction(
     ExecState* exec,
+    ExecState* calleeArgsExec,
     CodeBlock* codeBlock,
     JITCode& jitCode,
     MacroAssemblerCodePtr& jitCodeWithArityCheck) {
@@ -83,7 +82,8 @@ static bool tryDFGCompileFunction(
   if (!parse(dfg, globalData, codeBlock))
     return false;
 
-  dfg.predictArgumentTypes(exec);
+  if (calleeArgsExec)
+    dfg.predictArgumentTypes(calleeArgsExec);
 
   DFG::JITCompiler dataFlowJIT(globalData, dfg, codeBlock);
   dataFlowJIT.compileFunction(jitCode, jitCodeWithArityCheck);
@@ -94,6 +94,7 @@ static bool tryDFGCompile(ExecState*, CodeBlock*, JITCode&) {
   return false;
 }
 static bool tryDFGCompileFunction(ExecState*,
+                                  ExecState*,
                                   CodeBlock*,
                                   JITCode&,
                                   MacroAssemblerCodePtr&) {
@@ -367,7 +368,8 @@ void ProgramExecutable::visitChildren(SlotVisitor& visitor) {
 
 JSObject* FunctionExecutable::compileForCallInternal(
     ExecState* exec,
-    ScopeChainNode* scopeChainNode) {
+    ScopeChainNode* scopeChainNode,
+    ExecState* calleeArgsExec) {
   JSObject* exception = 0;
   JSGlobalData* globalData = scopeChainNode->globalData;
   RefPtr<FunctionBodyNode> body = globalData->parser->parse<FunctionBodyNode>(
@@ -408,8 +410,8 @@ JSObject* FunctionExecutable::compileForCallInternal(
 #if ENABLE(JIT)
   if (exec->globalData().canUseJIT()) {
     bool dfgCompiled =
-        tryDFGCompileFunction(exec, m_codeBlockForCall.get(), m_jitCodeForCall,
-                              m_jitCodeForCallWithArityCheck);
+        tryDFGCompileFunction(exec, calleeArgsExec, m_codeBlockForCall.get(),
+                              m_jitCodeForCall, m_jitCodeForCallWithArityCheck);
     if (!dfgCompiled)
       m_jitCodeForCall =
           JIT::compile(scopeChainNode->globalData, m_codeBlockForCall.get(),
