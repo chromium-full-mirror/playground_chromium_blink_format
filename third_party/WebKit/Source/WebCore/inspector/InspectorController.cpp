@@ -72,15 +72,29 @@ namespace {
 
 class PageRuntimeAgent : public InspectorRuntimeAgent {
  public:
-  PageRuntimeAgent(InjectedScriptManager* injectedScriptManager, Page* page)
-      : InspectorRuntimeAgent(injectedScriptManager), m_inspectedPage(page) {}
+  PageRuntimeAgent(InjectedScriptManager* injectedScriptManager,
+                   Page* page,
+                   InspectorPageAgent* pageAgent)
+      : InspectorRuntimeAgent(injectedScriptManager),
+        m_inspectedPage(page),
+        m_pageAgent(pageAgent) {}
   virtual ~PageRuntimeAgent() {}
 
  private:
+  virtual ScriptState* scriptStateForFrameId(ErrorString* errorString,
+                                             const String& frameId) {
+    Frame* frame = m_pageAgent->frameForId(frameId);
+    if (!frame) {
+      *errorString = "Frame not found";
+      return 0;
+    }
+    return mainWorldScriptState(frame);
+  }
   virtual ScriptState* getDefaultInspectedState() {
     return mainWorldScriptState(m_inspectedPage->mainFrame());
   }
   Page* m_inspectedPage;
+  InspectorPageAgent* m_pageAgent;
 };
 }
 
@@ -132,7 +146,9 @@ InspectorController::InspectorController(Page* page,
                                          inspectorClient,
                                          m_state.get())),
       m_runtimeAgent(
-          adoptPtr(new PageRuntimeAgent(m_injectedScriptManager.get(), page))),
+          adoptPtr(new PageRuntimeAgent(m_injectedScriptManager.get(),
+                                        page,
+                                        m_pageAgent.get()))),
       m_consoleAgent(
           adoptPtr(new InspectorConsoleAgent(m_instrumentingAgents.get(),
                                              m_inspectorAgent.get(),

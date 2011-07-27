@@ -61,10 +61,16 @@ void InspectorRuntimeAgent::evaluate(ErrorString* errorString,
                                      const String* const objectGroup,
                                      const bool* const includeCommandLineAPI,
                                      const bool* const doNotPauseOnExceptions,
+                                     const String* const frameId,
                                      RefPtr<InspectorObject>* result,
                                      bool* wasThrown) {
+  ScriptState* scriptState = 0;
+  if (frameId)
+    scriptState = scriptStateForFrameId(errorString, *frameId);
+  else
+    scriptState = getDefaultInspectedState();
   InjectedScript injectedScript =
-      m_injectedScriptManager->injectedScriptFor(getDefaultInspectedState());
+      m_injectedScriptManager->injectedScriptFor(scriptState);
   if (injectedScript.hasNoValue()) {
     *errorString = "Inspected frame has gone";
     return;

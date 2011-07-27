@@ -59,6 +59,7 @@ class InspectorRuntimeAgent {
                 const String* const objectGroup,
                 const bool* const includeCommandLineAPI,
                 const bool* const doNotPauseOnExceptions,
+                const String* const frameId,
                 RefPtr<InspectorObject>* result,
                 bool* wasThrown);
   void callFunctionOn(ErrorString*,
@@ -80,6 +81,8 @@ class InspectorRuntimeAgent {
 
  protected:
   explicit InspectorRuntimeAgent(InjectedScriptManager*);
+  virtual ScriptState* scriptStateForFrameId(ErrorString*,
+                                             const String& frameId) = 0;
   virtual ScriptState* getDefaultInspectedState() = 0;
 
  private:
