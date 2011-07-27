@@ -40,7 +40,7 @@ PassRefPtr<TransformOperation> Matrix3DTransformOperation::blend(
     return this;
 
   // Convert the TransformOperations into matrices
-  IntSize size;
+  FloatSize size;
   TransformationMatrix fromT;
   TransformationMatrix toT;
   if (from)

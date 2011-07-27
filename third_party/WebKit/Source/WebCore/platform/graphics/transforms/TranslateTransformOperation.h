@@ -46,13 +46,13 @@ class TranslateTransformOperation : public TransformOperation {
     return adoptRef(new TranslateTransformOperation(tx, ty, tz, type));
   }
 
-  double x(const IntSize& borderBoxSize) const {
+  double x(const FloatSize& borderBoxSize) const {
     return m_x.calcFloatValue(borderBoxSize.width());
   }
-  double y(const IntSize& borderBoxSize) const {
+  double y(const FloatSize& borderBoxSize) const {
     return m_y.calcFloatValue(borderBoxSize.height());
   }
-  double z(const IntSize&) const { return m_z.calcFloatValue(1); }
+  double z(const FloatSize&) const { return m_z.calcFloatValue(1); }
 
   Length x() const { return m_x; }
   Length y() const { return m_y; }
@@ -78,7 +78,7 @@ class TranslateTransformOperation : public TransformOperation {
   }
 
   virtual bool apply(TransformationMatrix& transform,
-                     const IntSize& borderBoxSize) const {
+                     const FloatSize& borderBoxSize) const {
     transform.translate3d(x(borderBoxSize), y(borderBoxSize), z(borderBoxSize));
     return m_x.type() == Percent || m_y.type() == Percent;
   }

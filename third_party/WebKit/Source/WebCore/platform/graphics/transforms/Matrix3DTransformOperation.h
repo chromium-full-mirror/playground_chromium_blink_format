@@ -55,7 +55,7 @@ class Matrix3DTransformOperation : public TransformOperation {
     return m_matrix == m->m_matrix;
   }
 
-  virtual bool apply(TransformationMatrix& transform, const IntSize&) const {
+  virtual bool apply(TransformationMatrix& transform, const FloatSize&) const {
     transform.multiply(TransformationMatrix(m_matrix));
     return false;
   }

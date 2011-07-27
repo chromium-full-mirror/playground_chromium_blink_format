@@ -67,7 +67,7 @@ class RotateTransformOperation : public TransformOperation {
   }
 
   virtual bool apply(TransformationMatrix& transform,
-                     const IntSize& /*borderBoxSize*/) const {
+                     const FloatSize& /*borderBoxSize*/) const {
     transform.rotate3d(m_x, m_y, m_z, m_angle);
     return false;
   }
