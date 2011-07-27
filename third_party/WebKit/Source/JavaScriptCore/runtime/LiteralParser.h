@@ -68,7 +68,8 @@ class LiteralParser {
   enum JSONPPathEntryType {
     JSONPPathEntryTypeDeclare,  // var pathEntryName = JSON
     JSONPPathEntryTypeDot,      // <prior entries>.pathEntryName = JSON
-    JSONPPathEntryTypeLookup    // <prior entries>[pathIndex] = JSON
+    JSONPPathEntryTypeLookup,   // <prior entries>[pathIndex] = JSON
+    JSONPPathEntryTypeCall      // <prior entries>(JSON)
   };
 
   struct JSONPPathEntry {
@@ -82,7 +83,7 @@ class LiteralParser {
     Strong<Unknown> m_value;
   };
 
-  bool tryJSONPParse(Vector<JSONPData>&);
+  bool tryJSONPParse(Vector<JSONPData>&, bool needsFullSourceInfo);
 
  private:
   enum ParserState {
