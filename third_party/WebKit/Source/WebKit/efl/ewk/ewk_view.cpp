@@ -251,7 +251,7 @@ static void _ewk_view_repaint_add(Ewk_View_Private_Data* priv,
   r->w = w;
   r->h = h;
 
-  DBG("add repaint %d,%d+%dx%d", x, y, w, h);
+  DBG("add repaint %d, %d+%dx%d", x, y, w, h);
 }
 
 static void _ewk_view_repaints_flush(Ewk_View_Private_Data* priv) {
@@ -327,7 +327,7 @@ static void _ewk_view_scroll_add(Ewk_View_Private_Data* priv,
   r->dx = dx;
   r->dy = dy;
   r->main_scroll = main_scroll;
-  DBG("add scroll in region: %d,%d+%dx%d %+03d,%+03d", x, y, w, h, dx, dy);
+  DBG("add scroll in region: %d, %d+%dx%d %+03d, %+03d", x, y, w, h, dx, dy);
 
   Eina_Rectangle* pr;
   Eina_Rectangle* pr_end;
@@ -1650,6 +1650,8 @@ Eina_Bool ewk_view_execute_editor_command(Evas_Object* o,
   }
 }
 
+#if ENABLE(CONTEXT_MENUS)
+
 /**
  * Forwards a request of new Context Menu to WebCore.
  *
@@ -1660,7 +1662,6 @@ Eina_Bool ewk_view_execute_editor_command(Evas_Object* o,
  */
 Eina_Bool ewk_view_context_menu_forward_event(Evas_Object* o,
                                               const Evas_Event_Mouse_Down* ev) {
-#if ENABLE(CONTEXT_MENUS)
   EWK_VIEW_SD_GET_OR_RETURN(o, sd, EINA_FALSE);
   EWK_VIEW_PRIV_GET_OR_RETURN(sd, priv, EINA_FALSE);
   Eina_Bool mouse_press_handled = EINA_FALSE;
@@ -1689,10 +1690,9 @@ Eina_Bool ewk_view_context_menu_forward_event(Evas_Object* o,
   }
 
   return EINA_TRUE;
-#else
-  return EINA_FALSE;
-#endif
 }
+
+#endif
 
 /**
  * Get current load progress estimate from 0.0 to 1.0.
