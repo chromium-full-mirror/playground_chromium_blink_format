@@ -134,6 +134,7 @@ class InspectorInstrumentation {
   static void didPaint(const InspectorInstrumentationCookie&);
   static InspectorInstrumentationCookie willRecalculateStyle(Document*);
   static void didRecalculateStyle(const InspectorInstrumentationCookie&);
+  static void didScheduleStyleRecalculation(Document*);
 
   static void applyUserAgentOverride(Frame*, String*);
   static void willSendRequest(Frame*,
@@ -387,6 +388,8 @@ class InspectorInstrumentation {
   static InspectorInstrumentationCookie willRecalculateStyleImpl(
       InstrumentingAgents*);
   static void didRecalculateStyleImpl(const InspectorInstrumentationCookie&);
+  static void didScheduleStyleRecalculationImpl(InstrumentingAgents*,
+                                                Document*);
 
   static void applyUserAgentOverrideImpl(InstrumentingAgents*, String*);
   static void willSendRequestImpl(InstrumentingAgents*,
@@ -970,6 +973,16 @@ inline void InspectorInstrumentation::didRecalculateStyle(
   FAST_RETURN_IF_NO_FRONTENDS(void());
   if (cookie.first)
     didRecalculateStyleImpl(cookie);
+#endif
+}
+
+inline void InspectorInstrumentation::didScheduleStyleRecalculation(
+    Document* document) {
+#if ENABLE(INSPECTOR)
+  FAST_RETURN_IF_NO_FRONTENDS(void());
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForDocument(document))
+    didScheduleStyleRecalculationImpl(instrumentingAgents, document);
 #endif
 }
 

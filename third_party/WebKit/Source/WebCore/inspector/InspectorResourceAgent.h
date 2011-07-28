@@ -124,6 +124,13 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
 
   void applyUserAgentOverride(String* userAgent);
 
+  // FIXME: InspectorResourceAgent should now be aware of style recalculation.
+  void willRecalculateStyle();
+  void didRecalculateStyle();
+  void didScheduleStyleRecalculation(Document*);
+
+  PassRefPtr<InspectorObject> buildInitiatorObject(Document*);
+
 #if ENABLE(WEB_SOCKETS)
   void didCreateWebSocket(unsigned long identifier, const KURL& requestURL);
   void willSendWebSocketHandshakeRequest(unsigned long identifier,
@@ -177,6 +184,10 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   String m_userAgentOverride;
   OwnPtr<NetworkResourcesData> m_resourcesData;
   bool m_loadingXHRSynchronously;
+
+  // FIXME: InspectorResourceAgent should now be aware of style recalculation.
+  RefPtr<InspectorObject> m_styleRecalculationInitiator;
+  bool m_isRecalculatingStyle;
 };
 
 }  // namespace WebCore
