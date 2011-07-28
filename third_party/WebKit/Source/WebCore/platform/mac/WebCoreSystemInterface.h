@@ -46,6 +46,7 @@ typedef struct __CFRunLoop* CFRunLoopRef;
 typedef struct __CFHTTPMessage* CFHTTPMessageRef;
 typedef struct _CFURLResponse* CFURLResponseRef;
 typedef const struct _CFURLRequest* CFURLRequestRef;
+typedef const struct __CTFont* CTFontRef;
 typedef const struct __CTLine* CTLineRef;
 typedef const struct __CTTypesetter* CTTypesetterRef;
 typedef const struct __AXUIElement* AXUIElementRef;
@@ -269,6 +270,10 @@ extern void (*wkGetGlyphsForCharacters)(CGFontRef,
                                         const UniChar[],
                                         CGGlyph[],
                                         size_t);
+extern bool (*wkGetVerticalGlyphsForCharacters)(CTFontRef,
+                                                const UniChar[],
+                                                CGGlyph[],
+                                                size_t);
 
 extern BOOL (*wkUseSharedMediaUI)();
 

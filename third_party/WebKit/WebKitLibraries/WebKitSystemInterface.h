@@ -177,6 +177,10 @@ void WKSetPatternPhaseInUserSpace(CGContextRef, CGPoint);
 CGAffineTransform WKGetUserToBaseCTM(CGContextRef);
 
 void WKGetGlyphsForCharacters(CGFontRef, const UniChar[], CGGlyph[], size_t);
+bool WKGetVerticalGlyphsForCharacters(CTFontRef,
+                                      const UniChar[],
+                                      CGGlyph[],
+                                      size_t);
 
 CTLineRef WKCreateCTLineWithUniCharProvider(
     const UniChar* (*provide)(CFIndex stringIndex,
