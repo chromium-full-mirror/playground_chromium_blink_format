@@ -572,7 +572,7 @@ void SpeculativeJIT::compile(Node& node) {
     case GetLocal: {
       GPRTemporary result(this);
       PredictedType prediction = m_jit.graph().getPrediction(node.local());
-      if (prediction == PredictInt32) {
+      if (isInt32Prediction(prediction)) {
         m_jit.load32(JITCompiler::payloadFor(node.local()), result.gpr());
 
         // Like integerResult, but don't useChildren - our children are phi
@@ -594,36 +594,29 @@ void SpeculativeJIT::compile(Node& node) {
         m_gprs.retain(result.gpr(), virtualRegister, SpillOrderJS);
         m_generationInfo[virtualRegister].initJSValue(
             m_compileIndex, node.refCount(), result.gpr(),
-            (prediction == PredictArray) ? DataFormatJSCell : DataFormatJS);
+            isArrayPrediction(prediction) ? DataFormatJSCell : DataFormatJS);
       }
       break;
     }
 
     case SetLocal: {
-      switch (m_jit.graph().getPrediction(node.local())) {
-        case PredictInt32: {
-          SpeculateIntegerOperand value(this, node.child1());
-          m_jit.store32(value.gpr(), JITCompiler::payloadFor(node.local()));
-          noResult(m_compileIndex);
-          break;
-        }
-        case PredictArray: {
-          SpeculateCellOperand cell(this, node.child1());
-          GPRReg cellGPR = cell.gpr();
-          speculationCheck(m_jit.branchPtr(
-              MacroAssembler::NotEqual, MacroAssembler::Address(cellGPR),
-              MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
-          m_jit.storePtr(cellGPR, JITCompiler::addressFor(node.local()));
-          noResult(m_compileIndex);
-          break;
-        }
-
-        default: {
-          JSValueOperand value(this, node.child1());
-          m_jit.storePtr(value.gpr(), JITCompiler::addressFor(node.local()));
-          noResult(m_compileIndex);
-          break;
-        }
+      PredictedType predictedType = m_jit.graph().getPrediction(node.local());
+      if (isInt32Prediction(predictedType)) {
+        SpeculateIntegerOperand value(this, node.child1());
+        m_jit.store32(value.gpr(), JITCompiler::payloadFor(node.local()));
+        noResult(m_compileIndex);
+      } else if (isArrayPrediction(predictedType)) {
+        SpeculateCellOperand cell(this, node.child1());
+        GPRReg cellGPR = cell.gpr();
+        speculationCheck(m_jit.branchPtr(
+            MacroAssembler::NotEqual, MacroAssembler::Address(cellGPR),
+            MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
+        m_jit.storePtr(cellGPR, JITCompiler::addressFor(node.local()));
+        noResult(m_compileIndex);
+      } else {
+        JSValueOperand value(this, node.child1());
+        m_jit.storePtr(value.gpr(), JITCompiler::addressFor(node.local()));
+        noResult(m_compileIndex);
       }
       break;
     }
@@ -993,7 +986,7 @@ void SpeculativeJIT::compile(Node& node) {
       // If we have predicted the base to be type array, we can skip the check.
       Node& baseNode = m_jit.graph()[node.child1()];
       if (baseNode.op != GetLocal ||
-          m_jit.graph().getPrediction(baseNode.local()) != PredictArray)
+          !isArrayPrediction(m_jit.graph().getPrediction(baseNode.local())))
         speculationCheck(m_jit.branchPtr(
             MacroAssembler::NotEqual, MacroAssembler::Address(baseReg),
             MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
@@ -1039,7 +1032,7 @@ void SpeculativeJIT::compile(Node& node) {
       // If we have predicted the base to be type array, we can skip the check.
       Node& baseNode = m_jit.graph()[node.child1()];
       if (baseNode.op != GetLocal ||
-          m_jit.graph().getPrediction(baseNode.local()) != PredictArray)
+          isArrayPrediction(m_jit.graph().getPrediction(baseNode.local())))
         speculationCheck(m_jit.branchPtr(
             MacroAssembler::NotEqual, MacroAssembler::Address(baseReg),
             MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
@@ -1458,26 +1451,19 @@ void SpeculativeJIT::checkArgumentTypes() {
   for (int i = 0; i < m_jit.codeBlock()->m_numParameters; ++i) {
     VirtualRegister virtualRegister =
         (VirtualRegister)(m_jit.codeBlock()->thisRegister() + i);
-    switch (m_jit.graph().getPrediction(virtualRegister)) {
-      case PredictInt32:
-        speculationCheck(m_jit.branchPtr(
-            MacroAssembler::Below, JITCompiler::addressFor(virtualRegister),
-            GPRInfo::tagTypeNumberRegister));
-        break;
-
-      case PredictArray: {
-        GPRTemporary temp(this);
-        m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
-        speculationCheck(m_jit.branchTestPtr(
-            MacroAssembler::NonZero, temp.gpr(), GPRInfo::tagMaskRegister));
-        speculationCheck(m_jit.branchPtr(
-            MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
-            MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
-        break;
-      }
-
-      default:
-        break;
+    PredictedType predictedType = m_jit.graph().getPrediction(virtualRegister);
+    if (isInt32Prediction(predictedType))
+      speculationCheck(m_jit.branchPtr(MacroAssembler::Below,
+                                       JITCompiler::addressFor(virtualRegister),
+                                       GPRInfo::tagTypeNumberRegister));
+    else if (isArrayPrediction(predictedType)) {
+      GPRTemporary temp(this);
+      m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), temp.gpr());
+      speculationCheck(m_jit.branchTestPtr(MacroAssembler::NonZero, temp.gpr(),
+                                           GPRInfo::tagMaskRegister));
+      speculationCheck(m_jit.branchPtr(
+          MacroAssembler::NotEqual, MacroAssembler::Address(temp.gpr()),
+          MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
     }
   }
 }
@@ -1489,7 +1475,7 @@ void SpeculativeJIT::checkArgumentTypes() {
 void SpeculativeJIT::initializeVariableTypes() {
   ASSERT(!m_compileIndex);
   for (int var = 0; var < m_jit.codeBlock()->m_numVars; ++var) {
-    if (m_jit.graph().getPrediction(var) == PredictInt32)
+    if (isInt32Prediction(m_jit.graph().getPrediction(var)))
       m_jit.storePtr(GPRInfo::tagTypeNumberRegister,
                      JITCompiler::addressFor((VirtualRegister)var));
   }
