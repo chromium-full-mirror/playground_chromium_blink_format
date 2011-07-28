@@ -77,6 +77,7 @@ class SVGUseElement : public SVGStyledTransformableElement,
   void setUpdatesBlocked(bool blocked) { m_updatesBlocked = blocked; }
 
   friend class RenderSVGShadowTreeRootContainer;
+  friend class SVGElement;
   void buildShadowAndInstanceTree(SVGShadowTreeRootElement*);
   void detachInstance();
 
