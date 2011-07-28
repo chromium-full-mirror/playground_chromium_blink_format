@@ -48,15 +48,13 @@ namespace JSC {
 // Anyway, this seems like the best
 // solution for now - will need to something smarter if/when we actually want
 // mixed-mode operation.
-#if ENABLE(JIT)
-typedef CodeLocationLabel PolymorphicAccessStructureListStubRoutineType;
-#else
-typedef void* PolymorphicAccessStructureListStubRoutineType;
-#endif
 
 class JSCell;
 class Structure;
 class StructureChain;
+
+#if ENABLE(JIT)
+typedef CodeLocationLabel PolymorphicAccessStructureListStubRoutineType;
 
 // Structure used by op_get_by_id_self_list and op_get_by_id_proto_list
 // instruction to hold data off the main opcode stream.
@@ -152,6 +150,8 @@ struct PolymorphicAccessStructureList {
   }
 };
 
+#endif
+
 struct Instruction {
   Instruction(Opcode opcode) {
 #if !ENABLE(COMPUTED_GOTO_INTERPRETER)
@@ -183,9 +183,7 @@ struct Instruction {
     u.jsCell.clear();
     u.jsCell.set(globalData, owner, jsCell);
   }
-  Instruction(PolymorphicAccessStructureList* polymorphicStructures) {
-    u.polymorphicStructures = polymorphicStructures;
-  }
+
   Instruction(PropertySlot::GetValueFunc getterFunc) {
     u.getterFunc = getterFunc;
   }
@@ -196,7 +194,6 @@ struct Instruction {
     WriteBarrierBase<Structure> structure;
     WriteBarrierBase<StructureChain> structureChain;
     WriteBarrierBase<JSCell> jsCell;
-    PolymorphicAccessStructureList* polymorphicStructures;
     PropertySlot::GetValueFunc getterFunc;
   } u;
 
