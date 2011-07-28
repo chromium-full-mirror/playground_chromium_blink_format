@@ -99,7 +99,7 @@ JSGlobalContextRef JSGlobalContextCreateInGroup(JSContextGroupRef group,
 #endif
 
   if (!globalObjectClass) {
-    JSGlobalObject* globalObject = new (globalData.get()) JSGlobalObject(
+    JSGlobalObject* globalObject = JSGlobalObject::create(
         *globalData, JSGlobalObject::createStructure(*globalData, jsNull()));
     return JSGlobalContextRetain(toGlobalRef(globalObject->globalExec()));
   }

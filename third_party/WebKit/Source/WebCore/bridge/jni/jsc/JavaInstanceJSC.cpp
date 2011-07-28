@@ -60,7 +60,7 @@ JavaInstance::~JavaInstance() {
 }
 
 RuntimeObject* JavaInstance::newRuntimeObject(ExecState* exec) {
-  return new (exec) JavaRuntimeObject(exec, exec->lexicalGlobalObject(), this);
+  return JavaRuntimeObject::create(exec, exec->lexicalGlobalObject(), this);
 }
 
 #define NUM_LOCAL_REFS 64
@@ -111,6 +111,24 @@ JSValue JavaInstance::booleanValue() const {
 
 class JavaRuntimeMethod : public RuntimeMethod {
  public:
+  static JavaRuntimeMethod* create(ExecState* exec,
+                                   JSGlobalObject* globalObject,
+                                   const Identifier& name,
+                                   Bindings::MethodList& list) {
+    return new (allocateCell<JavaRuntimeMethod>(*exec->heap()))
+        JavaRuntimeMethod(exec, globalObject, name, list);
+  }
+
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSValue prototype) {
+    return Structure::create(globalData, prototype,
+                             TypeInfo(ObjectType, StructureFlags),
+                             AnonymousSlotCount, &s_info);
+  }
+
+  static const ClassInfo s_info;
+
+ private:
   JavaRuntimeMethod(ExecState* exec,
                     JSGlobalObject* globalObject,
                     const Identifier& name,
@@ -126,15 +144,6 @@ class JavaRuntimeMethod : public RuntimeMethod {
             list) {
     ASSERT(inherits(&s_info));
   }
-
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
-    return Structure::create(globalData, prototype,
-                             TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
-  }
-
-  static const ClassInfo s_info;
 };
 
 const ClassInfo JavaRuntimeMethod::s_info = {"JavaRuntimeMethod",
@@ -143,8 +152,8 @@ const ClassInfo JavaRuntimeMethod::s_info = {"JavaRuntimeMethod",
 JSValue JavaInstance::getMethod(ExecState* exec,
                                 const Identifier& propertyName) {
   MethodList methodList = getClass()->methodsNamed(propertyName, this);
-  return new (exec) JavaRuntimeMethod(exec, exec->lexicalGlobalObject(),
-                                      propertyName, methodList);
+  return JavaRuntimeMethod::create(exec, exec->lexicalGlobalObject(),
+                                   propertyName, methodList);
 }
 
 JSValue JavaInstance::invokeMethod(ExecState* exec,

@@ -491,8 +491,8 @@ JSValue JSNPObject::methodGetter(ExecState* exec,
     return throwInvalidAccessError(exec);
 
   NPIdentifier npIdentifier = npIdentifierFromIdentifier(methodName);
-  return new (exec)
-      JSNPMethod(exec, thisObj->globalObject(), methodName, npIdentifier);
+  return JSNPMethod::create(exec, thisObj->globalObject(), methodName,
+                            npIdentifier);
 }
 
 JSObject* JSNPObject::throwInvalidAccessError(ExecState* exec) {

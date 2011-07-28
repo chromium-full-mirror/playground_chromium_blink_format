@@ -88,7 +88,7 @@ CInstance::~CInstance() {
 }
 
 RuntimeObject* CInstance::newRuntimeObject(ExecState* exec) {
-  return new (exec) CRuntimeObject(exec, exec->lexicalGlobalObject(), this);
+  return CRuntimeObject::create(exec, exec->lexicalGlobalObject(), this);
 }
 
 Class* CInstance::getClass() const {
@@ -103,6 +103,24 @@ bool CInstance::supportsInvokeDefaultMethod() const {
 
 class CRuntimeMethod : public RuntimeMethod {
  public:
+  static CRuntimeMethod* create(ExecState* exec,
+                                JSGlobalObject* globalObject,
+                                const Identifier& name,
+                                Bindings::MethodList& list) {
+    return new (allocateCell<CRuntimeMethod>(*exec->heap()))
+        CRuntimeMethod(exec, globalObject, name, list);
+  }
+
+  static Structure* createStructure(JSGlobalData& globalData,
+                                    JSValue prototype) {
+    return Structure::create(globalData, prototype,
+                             TypeInfo(ObjectType, StructureFlags),
+                             AnonymousSlotCount, &s_info);
+  }
+
+  static const ClassInfo s_info;
+
+ private:
   CRuntimeMethod(ExecState* exec,
                  JSGlobalObject* globalObject,
                  const Identifier& name,
@@ -117,15 +135,6 @@ class CRuntimeMethod : public RuntimeMethod {
                       list) {
     ASSERT(inherits(&s_info));
   }
-
-  static Structure* createStructure(JSGlobalData& globalData,
-                                    JSValue prototype) {
-    return Structure::create(globalData, prototype,
-                             TypeInfo(ObjectType, StructureFlags),
-                             AnonymousSlotCount, &s_info);
-  }
-
-  static const ClassInfo s_info;
 };
 
 const ClassInfo CRuntimeMethod::s_info = {"CRuntimeMethod",
@@ -133,8 +142,8 @@ const ClassInfo CRuntimeMethod::s_info = {"CRuntimeMethod",
 
 JSValue CInstance::getMethod(ExecState* exec, const Identifier& propertyName) {
   MethodList methodList = getClass()->methodsNamed(propertyName, this);
-  return new (exec) CRuntimeMethod(exec, exec->lexicalGlobalObject(),
-                                   propertyName, methodList);
+  return CRuntimeMethod::create(exec, exec->lexicalGlobalObject(), propertyName,
+                                methodList);
 }
 
 JSValue CInstance::invokeMethod(ExecState* exec, RuntimeMethod* runtimeMethod) {

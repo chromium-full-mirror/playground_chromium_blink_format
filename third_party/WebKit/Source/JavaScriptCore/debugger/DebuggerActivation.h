@@ -34,7 +34,11 @@ class JSActivation;
 
 class DebuggerActivation : public JSNonFinalObject {
  public:
-  DebuggerActivation(JSGlobalData&, JSObject*);
+  static DebuggerActivation* create(JSGlobalData& globalData,
+                                    JSObject* object) {
+    return new (allocateCell<DebuggerActivation>(globalData.heap))
+        DebuggerActivation(globalData, object);
+  }
 
   virtual void visitChildren(SlotVisitor&);
   virtual UString className() const;
@@ -81,6 +85,7 @@ class DebuggerActivation : public JSNonFinalObject {
                                          JSObject::StructureFlags;
 
  private:
+  DebuggerActivation(JSGlobalData&, JSObject*);
   WriteBarrier<JSActivation> m_activation;
 };
 

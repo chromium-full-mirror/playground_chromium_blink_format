@@ -98,10 +98,13 @@ class ObjcArray : public Array {
 
 class ObjcFallbackObjectImp : public JSObjectWithGlobalObject {
  public:
-  ObjcFallbackObjectImp(ExecState*,
-                        JSGlobalObject*,
-                        ObjcInstance*,
-                        const Identifier& propertyName);
+  static ObjcFallbackObjectImp* create(ExecState* exec,
+                                       JSGlobalObject* globalObject,
+                                       ObjcInstance* instance,
+                                       const Identifier& propertyName) {
+    return new (allocateCell<ObjcFallbackObjectImp>(*exec->heap()))
+        ObjcFallbackObjectImp(exec, globalObject, instance, propertyName);
+  }
 
   static const ClassInfo s_info;
 
@@ -120,6 +123,10 @@ class ObjcFallbackObjectImp : public JSObjectWithGlobalObject {
   }
 
  private:
+  ObjcFallbackObjectImp(ExecState*,
+                        JSGlobalObject*,
+                        ObjcInstance*,
+                        const Identifier& propertyName);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | JSObject::StructureFlags;
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);

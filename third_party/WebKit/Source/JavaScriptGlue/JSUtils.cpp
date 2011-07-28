@@ -164,9 +164,9 @@ JSValue JSObjectKJSValue(JSUserObject* ptr) {
     }
     if (!handled) {
       ExecState* exec = getThreadGlobalExecState();
-      result = new (exec)
-          UserObjectImp(exec->globalData(),
-                        getThreadGlobalObject()->userObjectStructure(), ptr);
+      result = UserObjectImp::create(
+          exec->globalData(), getThreadGlobalObject()->userObjectStructure(),
+          ptr);
     }
   }
   return result;
@@ -375,7 +375,7 @@ static JSGlueGlobalObject* getThreadGlobalObject() {
   JSGlueGlobalObject* globalObject =
       static_cast<JSGlueGlobalObject*>(pthread_getspecific(globalObjectKey));
   if (!globalObject) {
-    globalObject = new (getThreadGlobalData()) JSGlueGlobalObject(
+    globalObject = JSGlueGlobalObject::create(
         *getThreadGlobalData(),
         JSGlueGlobalObject::createStructure(*getThreadGlobalData(), jsNull()));
     gcProtect(globalObject);
