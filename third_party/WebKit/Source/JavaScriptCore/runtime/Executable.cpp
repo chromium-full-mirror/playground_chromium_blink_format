@@ -422,6 +422,8 @@ JSObject* FunctionExecutable::compileForCallInternal(
       m_codeBlockForCall->discardBytecode();
 #endif
   }
+#else
+  UNUSED_PARAM(calleeArgsExec);
 #endif
 
 #if ENABLE(JIT)
