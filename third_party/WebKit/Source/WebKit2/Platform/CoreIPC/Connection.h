@@ -62,6 +62,12 @@ enum MessageSendFlags {
   DispatchMessageEvenWhenWaitingForSyncReply = 1 << 0,
 };
 
+enum SyncMessageSendFlags {
+  // Will allow events to continue being handled while waiting for the synch
+  // reply.
+  SpinRunLoopWhileWaitingForReply = 1 << 0,
+};
+
 #define MESSAGE_CHECK_BASE(assertion, connection)              \
   do                                                           \
     if (!(assertion)) {                                        \
@@ -181,7 +187,8 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   bool sendSync(const T& message,
                 const typename T::Reply& reply,
                 uint64_t destinationID,
-                double timeout = DefaultTimeout);
+                double timeout = DefaultTimeout,
+                unsigned syncSendFlags = 0);
   template <typename T>
   bool waitForAndDispatchImmediately(uint64_t destinationID, double timeout);
 
@@ -252,9 +259,11 @@ class Connection : public ThreadSafeRefCounted<Connection> {
   PassOwnPtr<ArgumentDecoder> sendSyncMessage(MessageID,
                                               uint64_t syncRequestID,
                                               PassOwnPtr<ArgumentEncoder>,
-                                              double timeout);
+                                              double timeout,
+                                              unsigned syncSendFlags = 0);
   PassOwnPtr<ArgumentDecoder> waitForSyncReply(uint64_t syncRequestID,
-                                               double timeout);
+                                               double timeout,
+                                               unsigned syncSendFlags);
 
   // Called on the connection work queue.
   void processIncomingMessage(MessageID, PassOwnPtr<ArgumentDecoder>);
@@ -404,7 +413,8 @@ template <typename T>
 bool Connection::sendSync(const T& message,
                           const typename T::Reply& reply,
                           uint64_t destinationID,
-                          double timeout) {
+                          double timeout,
+                          unsigned syncSendFlags) {
   uint64_t syncRequestID = 0;
   OwnPtr<ArgumentEncoder> argumentEncoder =
       createSyncMessageArgumentEncoder(destinationID, syncRequestID);
@@ -415,7 +425,7 @@ bool Connection::sendSync(const T& message,
   // Now send the message and wait for a reply.
   OwnPtr<ArgumentDecoder> replyDecoder =
       sendSyncMessage(MessageID(T::messageID), syncRequestID,
-                      argumentEncoder.release(), timeout);
+                      argumentEncoder.release(), timeout, syncSendFlags);
   if (!replyDecoder)
     return false;
 
