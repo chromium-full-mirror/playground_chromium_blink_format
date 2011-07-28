@@ -82,6 +82,10 @@ class ShadowBlur {
 
   ShadowType type() const { return m_type; }
 
+#if PLATFORM(QT) || USE(CAIRO)
+  bool mustUseShadowBlur(GraphicsContext*) const;
+#endif
+
  private:
   void updateShadowBlurValues();
 
