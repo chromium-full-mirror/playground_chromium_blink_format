@@ -57,7 +57,6 @@ V8AbstractEventListener::V8AbstractEventListener(
     bool isAttribute,
     const WorldContextHandle& worldContext)
     : EventListener(JSEventListenerType),
-      m_isWeak(true),
       m_isAttribute(isAttribute),
       m_worldContext(worldContext) {}
 
@@ -116,8 +115,7 @@ void V8AbstractEventListener::setListenerObject(
 #ifndef NDEBUG
   V8GCController::registerGlobalHandle(EVENT_LISTENER, this, m_listener);
 #endif
-  if (m_isWeak)
-    m_listener.MakeWeak(this, &weakEventListenerCallback);
+  m_listener.MakeWeak(this, &weakEventListenerCallback);
 }
 
 void V8AbstractEventListener::invokeEventHandler(
