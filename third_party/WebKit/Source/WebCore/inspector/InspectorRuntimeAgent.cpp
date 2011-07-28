@@ -65,9 +65,13 @@ void InspectorRuntimeAgent::evaluate(ErrorString* errorString,
                                      RefPtr<InspectorObject>* result,
                                      bool* wasThrown) {
   ScriptState* scriptState = 0;
-  if (frameId)
-    scriptState = scriptStateForFrameId(errorString, *frameId);
-  else
+  if (frameId) {
+    scriptState = scriptStateForFrameId(*frameId);
+    if (!scriptState) {
+      *errorString = "Frame with given id not found.";
+      return;
+    }
+  } else
     scriptState = getDefaultInspectedState();
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptFor(scriptState);

@@ -62,9 +62,7 @@ class WorkerRuntimeAgent : public InspectorRuntimeAgent {
   virtual ~WorkerRuntimeAgent() {}
 
  private:
-  virtual ScriptState* scriptStateForFrameId(ErrorString*, const String&) {
-    return 0;
-  }
+  virtual ScriptState* scriptStateForFrameId(const String&) { return 0; }
 
   virtual ScriptState* getDefaultInspectedState() {
     return scriptStateFromWorkerContext(m_workerContext);
