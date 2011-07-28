@@ -198,7 +198,7 @@ void WebProcess::initializeWebProcess(
 #endif
 
 #if ENABLE(DOM_STORAGE)
-  StorageTracker::initializeTracker(parameters.localStorageDirectory);
+  StorageTracker::initializeTracker(parameters.localStorageDirectory, 0);
   m_localStorageDirectory = parameters.localStorageDirectory;
 #endif
 

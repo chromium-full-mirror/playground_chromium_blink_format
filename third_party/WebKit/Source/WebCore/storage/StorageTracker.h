@@ -47,11 +47,10 @@ class StorageTracker {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  static void initializeTracker(const String& storagePath);
+  static void initializeTracker(const String& storagePath,
+                                StorageTrackerClient*);
   static StorageTracker& tracker();
-  static void scheduleTask(void*);
 
-  void importOriginIdentifiers();
   void setOriginDetails(const String& originIdentifier,
                         const String& databaseFile);
 
@@ -79,11 +78,14 @@ class StorageTracker {
 
  private:
   StorageTracker(const String& storagePath);
+  static void scheduleTask(void*);
+
+  void internalInitialize();
 
   String trackerDatabasePath();
   void openTrackerDatabase(bool createIfDoesNotExist);
 
-  void setStorageDirectoryPath(const String&);
+  void importOriginIdentifiers();
 
   void deleteTrackerFiles();
   String databasePathForOrigin(const String& originIdentifier);
@@ -115,6 +117,7 @@ class StorageTracker {
   OwnPtr<LocalStorageThread> m_thread;
 
   bool m_isActive;
+  bool m_isInitialized;
 };
 
 }  // namespace WebCore
