@@ -972,6 +972,12 @@ void PluginView::loadURL(uint64_t requestID,
       FormData::create(httpBody.data(), httpBody.size()));
   frameLoadRequest.setFrameName(target);
 
+  if (!SecurityOrigin::shouldHideReferrer(
+          frameLoadRequest.resourceRequest().url(),
+          frame()->loader()->outgoingReferrer()))
+    frameLoadRequest.resourceRequest().setHTTPReferrer(
+        frame()->loader()->outgoingReferrer());
+
   m_pendingURLRequests.append(
       URLRequest::create(requestID, frameLoadRequest, allowPopups));
   m_pendingURLRequestsTimer.startOneShot(0);
