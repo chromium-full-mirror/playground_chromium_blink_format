@@ -70,6 +70,7 @@ class TiledDrawingAreaTile : public RefCounted<TiledDrawingAreaTile> {
   void resize(const WebCore::IntSize&);
 
   void incorporateUpdate(const UpdateInfo&, float scale);
+  void disableUpdates();
 
   int ID() const { return m_ID; }
 
