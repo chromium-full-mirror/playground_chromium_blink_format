@@ -51,6 +51,7 @@ class QWEBKIT_EXPORT QDesktopWebView : public QSGPaintedItem {
   Q_OBJECT
   Q_PROPERTY(QString title READ title NOTIFY titleChanged)
   Q_PROPERTY(QUrl url READ url NOTIFY urlChanged)
+  Q_PROPERTY(int loadProgress READ loadProgress NOTIFY loadProgressChanged)
 
   Q_ENUMS(NavigationAction)
 
@@ -60,6 +61,7 @@ class QWEBKIT_EXPORT QDesktopWebView : public QSGPaintedItem {
 
   QUrl url() const;
   QString title() const;
+  int loadProgress() const;
 
   Q_INVOKABLE QAction* navigationAction(QtWebKit::NavigationAction which) const;
 
@@ -72,7 +74,7 @@ class QWEBKIT_EXPORT QDesktopWebView : public QSGPaintedItem {
   void loadStarted();
   void loadSucceeded();
   void loadFailed(const QWebError&);
-  void loadProgress(int progress);
+  void loadProgressChanged(int progress);
   void urlChanged(const QUrl&);
 
  protected:
