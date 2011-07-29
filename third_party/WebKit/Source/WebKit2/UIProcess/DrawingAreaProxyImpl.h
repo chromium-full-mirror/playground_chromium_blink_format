@@ -33,9 +33,11 @@
 #include <wtf/OwnPtr.h>
 #include <wtf/PassOwnPtr.h>
 
-namespace WebKit {
-
+namespace WebCore {
 class Region;
+}
+
+namespace WebKit {
 
 class DrawingAreaProxyImpl : public DrawingAreaProxy {
  public:
@@ -44,7 +46,7 @@ class DrawingAreaProxyImpl : public DrawingAreaProxy {
 
   void paint(BackingStore::PlatformGraphicsContext,
              const WebCore::IntRect&,
-             Region& unpaintedRegion);
+             WebCore::Region& unpaintedRegion);
 
  private:
   explicit DrawingAreaProxyImpl(WebPageProxy*);
