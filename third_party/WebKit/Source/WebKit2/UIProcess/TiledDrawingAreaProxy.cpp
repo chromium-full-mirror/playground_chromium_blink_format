@@ -179,10 +179,9 @@ void TiledDrawingAreaProxy::allTileUpdatesProcessed() {
   tileBufferUpdateComplete();
 }
 
-void TiledDrawingAreaProxy::registerTile(
-    int tileID,
-    PassRefPtr<TiledDrawingAreaTile> tile) {
-  m_tilesByID.set(tileID, tile.get());
+void TiledDrawingAreaProxy::registerTile(int tileID,
+                                         TiledDrawingAreaTile* tile) {
+  m_tilesByID.set(tileID, tile);
 }
 
 void TiledDrawingAreaProxy::unregisterTile(int tileID) {

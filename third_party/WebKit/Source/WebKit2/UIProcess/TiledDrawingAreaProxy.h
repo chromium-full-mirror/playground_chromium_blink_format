@@ -119,7 +119,7 @@ class TiledDrawingAreaProxy : public DrawingAreaProxy {
                            unsigned pendingUpdateCount);
   virtual void allTileUpdatesProcessed();
 
-  void registerTile(int tileID, PassRefPtr<TiledDrawingAreaTile>);
+  void registerTile(int tileID, TiledDrawingAreaTile*);
   void unregisterTile(int tileID);
   void requestTileUpdate(int tileID, const WebCore::IntRect& dirtyRect);
   void cancelTileUpdate(int tileID);
