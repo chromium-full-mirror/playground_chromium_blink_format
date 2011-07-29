@@ -2398,7 +2398,8 @@ void RenderLayer::updateScrollInfoAfterLayout() {
                                        haveHorizontalBar != horizontalOverflow,
                                    box->hasAutoVerticalScrollbar() &&
                                        haveVerticalBar != verticalOverflow);
-          block->layoutBlock(true);
+          block->layoutBlock(true);  // FIXME: Need to handle positioned floats
+                                     // triggering extra relayouts.
         } else
           renderer()->layout();
         m_inOverflowRelayout = false;
