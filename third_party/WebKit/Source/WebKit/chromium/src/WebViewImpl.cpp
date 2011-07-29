@@ -130,14 +130,6 @@
 #include <wtf/CurrentTime.h>
 #include <wtf/RefPtr.h>
 
-#if ENABLE(GESTURE_EVENTS)
-#include "PlatformGestureEvent.h"
-#endif
-
-#if ENABLE(GESTURE_RECOGNIZER)
-#include "PlatformGestureRecognizer.h"
-#endif
-
 #if USE(CG)
 #include <CoreGraphics/CGBitmapContext.h>
 #include <CoreGraphics/CGContext.h>
@@ -345,13 +337,8 @@ WebViewImpl::WebViewImpl(WebViewClient* client)
       ,
       m_deviceOrientationClientProxy(adoptPtr(new DeviceOrientationClientProxy(
           client ? client->deviceOrientationClient() : 0))),
-      m_geolocationClientProxy(adoptPtr(
-          new GeolocationClientProxy(client ? client->geolocationClient() : 0)))
-#if ENABLE(GESTURE_RECOGNIZER)
-      ,
-      m_gestureRecognizer(WebCore::PlatformGestureRecognizer::create())
-#endif
-{
+      m_geolocationClientProxy(adoptPtr(new GeolocationClientProxy(
+          client ? client->geolocationClient() : 0))) {
   // WebKit/win/WebView.cpp does the same thing, except they call the
   // KJS specific wrapper around this method. We need to have threading
   // initialized because CollatorICU requires it.
@@ -766,20 +753,8 @@ bool WebViewImpl::touchEvent(const WebTouchEvent& event) {
 
   PlatformTouchEventBuilder touchEventBuilder(mainFrameImpl()->frameView(),
                                               event);
-  bool defaultPrevented =
-      mainFrameImpl()->frame()->eventHandler()->handleTouchEvent(
-          touchEventBuilder);
-
-#if ENABLE(GESTURE_RECOGNIZER)
-  OwnPtr<Vector<WebCore::PlatformGestureEvent>> gestureEvents(
-      m_gestureRecognizer->processTouchEventForGestures(touchEventBuilder,
-                                                        defaultPrevented));
-  for (unsigned int i = 0; i < gestureEvents->size(); i++)
-    mainFrameImpl()->frame()->eventHandler()->handleGestureEvent(
-        gestureEvents->at(i));
-#endif
-
-  return defaultPrevented;
+  return mainFrameImpl()->frame()->eventHandler()->handleTouchEvent(
+      touchEventBuilder);
 }
 #endif
 
@@ -2649,11 +2624,5 @@ void WebViewImpl::setVisibilityState(WebPageVisibilityState visibilityState,
     m_layerRenderer->releaseTextures();
 #endif
 }
-
-#if ENABLE(GESTURE_RECOGNIZER)
-void WebViewImpl::resetGestureRecognizer() {
-  m_gestureRecognizer->reset();
-}
-#endif
 
 }  // namespace WebKit
