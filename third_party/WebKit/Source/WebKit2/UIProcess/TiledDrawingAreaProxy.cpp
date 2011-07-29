@@ -108,7 +108,13 @@ TiledDrawingAreaProxy::TiledDrawingAreaProxy(PlatformWebView* webView,
       m_keepAreaMultiplier(2.5, 4.5),
       m_coverAreaMultiplier(2, 3) {}
 
-TiledDrawingAreaProxy::~TiledDrawingAreaProxy() {}
+TiledDrawingAreaProxy::~TiledDrawingAreaProxy() {
+  // Disable updates on tiles to detach them from the proxy and cut the circular
+  // dependency.
+  if (m_previousTileSet)
+    disableTileSetUpdates(m_previousTileSet.get());
+  disableTileSetUpdates(m_currentTileSet.get());
+}
 
 void TiledDrawingAreaProxy::sizeDidChange() {
   WebPageProxy* page = this->page();
