@@ -1032,7 +1032,7 @@ void SpeculativeJIT::compile(Node& node) {
       // If we have predicted the base to be type array, we can skip the check.
       Node& baseNode = m_jit.graph()[node.child1()];
       if (baseNode.op != GetLocal ||
-          isArrayPrediction(m_jit.graph().getPrediction(baseNode.local())))
+          !isArrayPrediction(m_jit.graph().getPrediction(baseNode.local())))
         speculationCheck(m_jit.branchPtr(
             MacroAssembler::NotEqual, MacroAssembler::Address(baseReg),
             MacroAssembler::TrustedImmPtr(m_jit.globalData()->jsArrayVPtr)));
