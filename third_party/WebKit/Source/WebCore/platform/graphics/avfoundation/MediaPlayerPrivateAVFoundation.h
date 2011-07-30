@@ -203,7 +203,7 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
   void setHasVideo(bool);
   void setHasAudio(bool);
   void setHasClosedCaptions(bool);
-  void setDelayCallbacks(bool);
+  void setDelayCallbacks(bool) const;
   void setIgnoreLoadStateChanges(bool delay) {
     m_ignoreLoadStateChanges = delay;
   }
@@ -239,7 +239,7 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
   MediaPlayer* m_player;
 
   Vector<Notification> m_queuedNotifications;
-  Mutex m_queueMutex;
+  mutable Mutex m_queueMutex;
 
   mutable RefPtr<TimeRanges> m_cachedLoadedTimeRanges;
 
@@ -258,7 +258,7 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
 
   float m_seekTo;
   float m_requestedRate;
-  int m_delayCallbacks;
+  mutable int m_delayCallbacks;
   bool m_mainThreadCallPending;
   bool m_assetIsPlayable;
   bool m_visible;
