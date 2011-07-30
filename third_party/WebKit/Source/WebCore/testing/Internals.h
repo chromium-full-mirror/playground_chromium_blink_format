@@ -34,6 +34,7 @@
 
 namespace WebCore {
 
+class ClientRect;
 class Document;
 class Element;
 class Node;
@@ -65,6 +66,8 @@ class Internals : public RefCounted<Internals> {
                                            int maximumSingleResourceContentSize,
                                            ExceptionCode&) {}
 #endif
+
+  PassRefPtr<ClientRect> boundingBox(Element*, ExceptionCode&);
 
  private:
   Internals();
