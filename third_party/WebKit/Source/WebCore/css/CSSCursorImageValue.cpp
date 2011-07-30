@@ -43,10 +43,9 @@ static inline bool isSVGCursorIdentifier(const String& url) {
 }
 
 static inline SVGCursorElement* resourceReferencedByCursorElement(
-    const String& fragmentId,
-    TreeScope* scope) {
-  Element* element =
-      scope->getElementById(SVGURIReference::getTarget(fragmentId));
+    const String& url,
+    Document* document) {
+  Element* element = SVGURIReference::targetElementFromIRIString(url, document);
   if (element && element->hasTagName(SVGNames::cursorTag))
     return static_cast<SVGCursorElement*>(element);
 
@@ -71,7 +70,7 @@ CSSCursorImageValue::~CSSCursorImageValue() {
     SVGElement* referencedElement = *it;
     referencedElement->cursorImageValueRemoved();
     if (SVGCursorElement* cursorElement = resourceReferencedByCursorElement(
-            url, referencedElement->treeScope()))
+            url, referencedElement->document()))
       cursorElement->removeClient(referencedElement);
   }
 #endif
@@ -89,7 +88,7 @@ bool CSSCursorImageValue::updateIfSVGCursorIsUsed(Element* element) {
     return false;
 
   if (SVGCursorElement* cursorElement =
-          resourceReferencedByCursorElement(url, element->treeScope())) {
+          resourceReferencedByCursorElement(url, element->document())) {
     // FIXME: This will override hot spot specified in CSS, which is probably
     // incorrect.
     float x = roundf(cursorElement->x().value(0));

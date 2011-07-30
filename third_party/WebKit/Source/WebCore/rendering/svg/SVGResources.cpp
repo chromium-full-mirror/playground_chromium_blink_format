@@ -150,7 +150,8 @@ static inline String targetReferenceFromResource(SVGElement* element) {
   else
     ASSERT_NOT_REACHED();
 
-  return SVGURIReference::getTarget(target);
+  return SVGURIReference::fragmentIdentifierFromIRIString(target,
+                                                          element->document());
 }
 
 static inline RenderSVGResourceContainer* paintingResourceFromSVGPaint(
@@ -163,7 +164,7 @@ static inline RenderSVGResourceContainer* paintingResourceFromSVGPaint(
       paintType != SVGPaint::SVG_PAINTTYPE_URI_RGBCOLOR)
     return 0;
 
-  id = SVGURIReference::getTarget(paintUri);
+  id = SVGURIReference::fragmentIdentifierFromIRIString(paintUri, document);
   RenderSVGResourceContainer* container =
       getRenderSVGResourceContainerById(document, id);
   if (!container) {

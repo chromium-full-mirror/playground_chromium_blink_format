@@ -502,7 +502,7 @@ SVGElement* SVGSMILElement::targetElement() {
   ContainerNode* target =
       href.isEmpty()
           ? parentNode()
-          : treeScope()->getElementById(SVGURIReference::getTarget(href));
+          : SVGURIReference::targetElementFromIRIString(href, document());
   if (!target || !target->isSVGElement())
     return 0;
 

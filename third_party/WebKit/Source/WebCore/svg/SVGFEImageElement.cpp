@@ -82,7 +82,7 @@ void SVGFEImageElement::requestImageResource() {
   }
 
   Element* hrefElement =
-      treeScope()->getElementById(SVGURIReference::getTarget(href()));
+      SVGURIReference::targetElementFromIRIString(href(), document());
   if (hrefElement && hrefElement->isSVGElement() && hrefElement->renderer())
     return;
 
@@ -171,7 +171,7 @@ PassRefPtr<FilterEffect> SVGFEImageElement::build(SVGFilterBuilder*,
                                                   Filter* filter) {
   if (!m_cachedImage && !m_targetImage) {
     Element* hrefElement =
-        treeScope()->getElementById(SVGURIReference::getTarget(href()));
+        SVGURIReference::targetElementFromIRIString(href(), document());
     if (!hrefElement || !hrefElement->isSVGElement())
       return 0;
 

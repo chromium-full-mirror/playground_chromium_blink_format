@@ -157,8 +157,9 @@ bool SVGTextPathElement::rendererIsNeeded(const NodeRenderingContext& context) {
 void SVGTextPathElement::insertedIntoDocument() {
   SVGTextContentElement::insertedIntoDocument();
 
-  String id = SVGURIReference::getTarget(href());
-  Element* targetElement = treeScope()->getElementById(id);
+  String id;
+  Element* targetElement =
+      SVGURIReference::targetElementFromIRIString(href(), document(), &id);
   if (!targetElement) {
     document()->accessSVGExtensions()->addPendingResource(id, this);
     return;
