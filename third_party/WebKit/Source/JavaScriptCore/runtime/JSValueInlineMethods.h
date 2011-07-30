@@ -200,9 +200,6 @@ inline JSValue::JSValue(JSCell* ptr) {
   else
     u.asBits.tag = EmptyValueTag;
   u.asBits.payload = reinterpret_cast<int32_t>(ptr);
-#if ENABLE(JSC_ZOMBIES)
-  ASSERT(!isZombie());
-#endif
 }
 
 inline JSValue::JSValue(const JSCell* ptr) {
@@ -211,9 +208,6 @@ inline JSValue::JSValue(const JSCell* ptr) {
   else
     u.asBits.tag = EmptyValueTag;
   u.asBits.payload = reinterpret_cast<int32_t>(const_cast<JSCell*>(ptr));
-#if ENABLE(JSC_ZOMBIES)
-  ASSERT(!isZombie());
-#endif
 }
 
 inline JSValue::operator bool() const {
@@ -331,16 +325,10 @@ inline JSValue::JSValue(HashTableDeletedValueTag) {
 
 inline JSValue::JSValue(JSCell* ptr) {
   u.ptr = ptr;
-#if ENABLE(JSC_ZOMBIES)
-  ASSERT(!isZombie());
-#endif
 }
 
 inline JSValue::JSValue(const JSCell* ptr) {
   u.ptr = const_cast<JSCell*>(ptr);
-#if ENABLE(JSC_ZOMBIES)
-  ASSERT(!isZombie());
-#endif
 }
 
 inline JSValue::operator bool() const {

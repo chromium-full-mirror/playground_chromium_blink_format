@@ -185,11 +185,9 @@ inline bool MarkedBlock::isEmpty() {
   return m_marks.isEmpty();
 }
 
-#if !ENABLE(JSC_ZOMBIES)
 inline void MarkedBlock::clearMarks() {
   m_marks.clearAll();
 }
-#endif
 
 inline size_t MarkedBlock::markCount() {
   return m_marks.count();

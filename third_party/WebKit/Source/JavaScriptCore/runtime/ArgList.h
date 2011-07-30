@@ -106,10 +106,6 @@ class MarkedArgumentBuffer {
   void append(JSValue v) {
     ASSERT(!m_isReadOnly);
 
-#if ENABLE(JSC_ZOMBIES)
-    ASSERT(!v.isZombie());
-#endif
-
     if (m_isUsingInlineBuffer && m_size < inlineCapacity) {
       m_vector.uncheckedAppend(v);
       ++m_size;
@@ -182,12 +178,7 @@ class ArgList {
         m_argCount(exec->argumentCount()) {}
 
   ArgList(JSValue* args, unsigned argCount)
-      : m_args(args), m_argCount(argCount) {
-#if ENABLE(JSC_ZOMBIES)
-    for (size_t i = 0; i < argCount; i++)
-      ASSERT(!m_args[i].isZombie());
-#endif
-  }
+      : m_args(args), m_argCount(argCount) {}
 
   ArgList(Register* args, int argCount)
       : m_args(reinterpret_cast<JSValue*>(args)), m_argCount(argCount) {

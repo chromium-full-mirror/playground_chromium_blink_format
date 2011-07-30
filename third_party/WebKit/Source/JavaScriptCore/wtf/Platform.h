@@ -1163,8 +1163,6 @@
  * thus the space after Error. */
 #define WTF_PLATFORM_CFNETWORK Error USE_macro_should_be_used_with_CFNETWORK
 
-#define ENABLE_JSC_ZOMBIES 0
-
 /* FIXME: Eventually we should enable this for all platforms and get rid of the
  * define. */
 #if PLATFORM(MAC) || PLATFORM(WIN) || PLATFORM(QT)
