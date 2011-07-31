@@ -4,6 +4,7 @@
  *           (C) 2000 Dirk Mueller (mueller@kde.org)
  * Copyright (C) 2004, 2005, 2006, 2007, 2008, 2009, 2010 Apple Inc. All rights
  * reserved.
+ * Copyright (C) 2009, 2010, 2011 Google Inc. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
@@ -33,6 +34,12 @@ class Position;
 class RenderTextControl;
 class VisiblePosition;
 
+enum TextFieldSelectionDirection {
+  SelectionHasNoDirection,
+  SelectionHasForwardDirection,
+  SelectionHasBackwardDirection
+};
+
 class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
  public:
   // Common flag for HTMLInputElement::tooLong() and
@@ -55,10 +62,15 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   int indexForVisiblePosition(const VisiblePosition&) const;
   int selectionStart() const;
   int selectionEnd() const;
+  const AtomicString& selectionDirection() const;
   void setSelectionStart(int);
   void setSelectionEnd(int);
+  void setSelectionDirection(const String&);
   void select();
-  void setSelectionRange(int start, int end);
+  void setSelectionRange(int start, int end, const String& direction);
+  void setSelectionRange(int start,
+                         int end,
+                         TextFieldSelectionDirection = SelectionHasNoDirection);
   PassRefPtr<Range> selection() const;
   String selectedText() const;
 
@@ -68,11 +80,6 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
   virtual String value() const = 0;
 
   virtual HTMLElement* innerTextElement() const = 0;
-
-  void cacheSelection(int start, int end) {
-    m_cachedSelectionStart = start;
-    m_cachedSelectionEnd = end;
-  }
 
   void selectionChanged(bool userTriggered);
 
@@ -86,9 +93,16 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
     m_textAsOfLastFormControlChangeEvent = text;
   }
 
+  void cacheSelection(int start,
+                      int end,
+                      TextFieldSelectionDirection direction) {
+    m_cachedSelectionStart = start;
+    m_cachedSelectionEnd = end;
+    m_cachedSelectionDirection = direction;
+  }
+
   void restoreCachedSelection();
-  bool hasCachedSelectionStart() const { return m_cachedSelectionStart >= 0; }
-  bool hasCachedSelectionEnd() const { return m_cachedSelectionEnd >= 0; }
+  bool hasCachedSelection() const { return m_cachedSelectionStart >= 0; }
 
   virtual void defaultEventHandler(Event*);
   virtual void subtreeHasChanged();
@@ -96,6 +110,7 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
  private:
   int computeSelectionStart() const;
   int computeSelectionEnd() const;
+  TextFieldSelectionDirection computeSelectionDirection() const;
 
   virtual void dispatchFocusEvent();
   virtual void dispatchBlurEvent();
@@ -121,6 +136,7 @@ class HTMLTextFormControlElement : public HTMLFormControlElementWithState {
 
   int m_cachedSelectionStart;
   int m_cachedSelectionEnd;
+  TextFieldSelectionDirection m_cachedSelectionDirection;
 };
 
 // This function returns 0 when node is an input element and not a text field.
