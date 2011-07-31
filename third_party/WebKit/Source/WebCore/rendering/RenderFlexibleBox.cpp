@@ -46,7 +46,8 @@ const char* RenderFlexibleBox::renderName() const {
 }
 
 void RenderFlexibleBox::layoutBlock(bool relayoutChildren,
-                                    int pageLogicalHeight) {
+                                    int pageLogicalHeight,
+                                    BlockLayoutPass layoutPass) {
   notImplemented();
 }
 }
