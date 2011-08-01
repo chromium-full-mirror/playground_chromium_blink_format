@@ -57,6 +57,8 @@ class InjectedBundleController {
   InjectedBundleController();
   ~InjectedBundleController();
 
+  void platformInitialize();
+
   static void didCreatePage(WKBundleRef,
                             WKBundlePageRef,
                             const void* clientInfo);

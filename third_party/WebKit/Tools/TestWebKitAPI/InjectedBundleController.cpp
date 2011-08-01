@@ -43,7 +43,12 @@ InjectedBundleController::InjectedBundleController()
 
 void InjectedBundleController::initialize(WKBundleRef bundle,
                                           WKTypeRef initializationUserData) {
+  platformInitialize();
+
   m_bundle = bundle;
+
+  if (!initializationUserData)
+    return;
 
   WKBundleClient client = {0,
                            this,
@@ -61,9 +66,9 @@ void InjectedBundleController::initialize(WKBundleRef bundle,
 
   WKStringRef testName = static_cast<WKStringRef>(WKDictionaryGetItemForKey(
       initializationDictionary, WKStringCreateWithUTF8CString("TestName")));
+
   WKTypeRef userData = WKDictionaryGetItemForKey(
       initializationDictionary, WKStringCreateWithUTF8CString("UserData"));
-
   initializeTestNamed(bundle, Util::toSTD(testName), userData);
 }
 
