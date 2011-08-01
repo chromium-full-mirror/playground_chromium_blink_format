@@ -44,6 +44,10 @@
 
 namespace WebCore {
 
+static bool asBool(const bool* const b) {
+  return b ? *b : false;
+}
+
 InspectorRuntimeAgent::InspectorRuntimeAgent(
     InjectedScriptManager* injectedScriptManager)
     : m_injectedScriptManager(injectedScriptManager)
@@ -62,6 +66,7 @@ void InspectorRuntimeAgent::evaluate(ErrorString* errorString,
                                      const bool* const includeCommandLineAPI,
                                      const bool* const doNotPauseOnExceptions,
                                      const String* const frameId,
+                                     const bool* const sendResultByValue,
                                      RefPtr<InspectorObject>* result,
                                      bool* wasThrown) {
   ScriptState* scriptState = 0;
@@ -84,7 +89,7 @@ void InspectorRuntimeAgent::evaluate(ErrorString* errorString,
   bool pauseStateChanged = false;
   ScriptDebugServer::PauseOnExceptionsState presentState =
       m_scriptDebugServer->pauseOnExceptionsState();
-  if (doNotPauseOnExceptions && *doNotPauseOnExceptions &&
+  if (asBool(doNotPauseOnExceptions) &&
       presentState != ScriptDebugServer::DontPauseOnExceptions) {
     m_scriptDebugServer->setPauseOnExceptionsState(
         ScriptDebugServer::DontPauseOnExceptions);
@@ -92,10 +97,10 @@ void InspectorRuntimeAgent::evaluate(ErrorString* errorString,
   }
 #endif
 
-  injectedScript.evaluate(
-      errorString, expression, objectGroup ? *objectGroup : "",
-      includeCommandLineAPI ? *includeCommandLineAPI : false, result,
-      wasThrown);
+  injectedScript.evaluate(errorString, expression,
+                          objectGroup ? *objectGroup : "",
+                          asBool(includeCommandLineAPI),
+                          asBool(sendResultByValue), result, wasThrown);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (pauseStateChanged)
@@ -108,6 +113,7 @@ void InspectorRuntimeAgent::callFunctionOn(
     const String& objectId,
     const String& expression,
     const RefPtr<InspectorArray>* const optionalArguments,
+    const bool* const sendResultByValue,
     RefPtr<InspectorObject>* result,
     bool* wasThrown) {
   InjectedScript injectedScript =
@@ -120,7 +126,7 @@ void InspectorRuntimeAgent::callFunctionOn(
   if (optionalArguments)
     arguments = (*optionalArguments)->toJSONString();
   injectedScript.callFunctionOn(errorString, objectId, expression, arguments,
-                                result, wasThrown);
+                                asBool(sendResultByValue), result, wasThrown);
 }
 
 void InspectorRuntimeAgent::getProperties(ErrorString* errorString,

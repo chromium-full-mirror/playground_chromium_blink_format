@@ -59,12 +59,14 @@ class InjectedScript {
                 const String& expression,
                 const String& objectGroup,
                 bool includeCommandLineAPI,
+                bool sendResultByValue,
                 RefPtr<InspectorObject>* result,
                 bool* wasThrown);
   void callFunctionOn(ErrorString*,
                       const String& objectId,
                       const String& expression,
                       const String& arguments,
+                      bool sendResultByValue,
                       RefPtr<InspectorObject>* result,
                       bool* wasThrown);
   void evaluateOnCallFrame(ErrorString*,
