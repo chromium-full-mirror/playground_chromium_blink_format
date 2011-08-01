@@ -356,9 +356,8 @@ class FrameLoader {
   void setFirstPartyForCookies(const KURL&);
 
   void addExtraFieldsToRequest(ResourceRequest&,
-                               FrameLoadType loadType,
-                               bool isMainResource,
-                               bool cookiePolicyURLFromRequest);
+                               FrameLoadType,
+                               bool isMainResource);
 
   void clearProvisionalLoad();
   void transitionToCommitted(PassRefPtr<CachedPage>);
