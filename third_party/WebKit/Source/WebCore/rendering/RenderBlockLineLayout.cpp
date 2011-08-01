@@ -2245,7 +2245,7 @@ void TrailingObjects::updateMidpointsForTrailingBoxes(
   if (lineMidpointState.numMidpoints % 2) {
     // Find the trailing space object's midpoint.
     int trailingSpaceMidpoint = lineMidpointState.numMidpoints - 1;
-    for (; trailingSpaceMidpoint >= 0 &&
+    for (; trailingSpaceMidpoint > 0 &&
            lineMidpointState.midpoints[trailingSpaceMidpoint].m_obj !=
                m_whitespace;
          --trailingSpaceMidpoint) {
