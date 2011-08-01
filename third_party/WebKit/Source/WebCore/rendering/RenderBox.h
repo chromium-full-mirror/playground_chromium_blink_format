@@ -186,7 +186,7 @@ class RenderBox : public RenderBoxModelObject {
                                               : maxYLayoutOverflow();
   }
 
-  LayoutRect visualOverflowRect() const {
+  virtual LayoutRect visualOverflowRect() const {
     return m_overflow ? m_overflow->visualOverflowRect() : borderBoxRect();
   }
   LayoutUnit minYVisualOverflow() const {
