@@ -157,6 +157,7 @@ SpeculationCheck::SpeculationCheck(MacroAssembler::Jump check,
       GenerationInfo& info = jit->m_generationInfo[iter.name()];
       m_gprInfo[iter.index()].nodeIndex = info.nodeIndex();
       m_gprInfo[iter.index()].format = info.registerFormat();
+      ASSERT(m_gprInfo[iter.index()].format != DataFormatNone);
       m_gprInfo[iter.index()].isSpilled = info.spillFormat() != DataFormatNone;
     } else
       m_gprInfo[iter.index()].nodeIndex = NoNode;
@@ -330,6 +331,7 @@ GPRReg SpeculativeJIT::fillSpeculateCell(NodeIndex nodeIndex) {
       m_gprs.retain(gpr, virtualRegister, SpillOrderSpilled);
       m_jit.loadPtr(JITCompiler::addressFor(virtualRegister), gpr);
 
+      info.fillJSValue(gpr, DataFormatJS);
       if (info.spillFormat() != DataFormatJSCell)
         speculationCheck(m_jit.branchTestPtr(MacroAssembler::NonZero, gpr,
                                              GPRInfo::tagMaskRegister));
@@ -973,6 +975,9 @@ void SpeculativeJIT::compile(Node& node) {
       GPRReg baseReg = base.gpr();
       GPRReg propertyReg = property.gpr();
       GPRReg storageReg = storage.gpr();
+
+      if (!m_compileOkay)
+        return;
 
       // Get the array storage. We haven't yet checked this is a JSArray, so
       // this is only safe if
