@@ -57,6 +57,7 @@ class Internals : public RefCounted<Internals> {
   Element* getElementByIdInShadowRoot(Node* shadowRoot,
                                       const String& id,
                                       ExceptionCode&);
+  void disableMemoryCache(bool disabled);
 
 #if ENABLE(INSPECTOR)
   void setInspectorResourcesDataSizeLimits(Document*,
