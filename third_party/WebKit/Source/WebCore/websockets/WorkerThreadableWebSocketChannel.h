@@ -60,16 +60,14 @@ class WorkerThreadableWebSocketChannel
   static PassRefPtr<ThreadableWebSocketChannel> create(
       WorkerContext* workerContext,
       WebSocketChannelClient* client,
-      const String& taskMode,
-      const KURL& url,
-      const String& protocol) {
-    return adoptRef(new WorkerThreadableWebSocketChannel(
-        workerContext, client, taskMode, url, protocol));
+      const String& taskMode) {
+    return adoptRef(
+        new WorkerThreadableWebSocketChannel(workerContext, client, taskMode));
   }
   virtual ~WorkerThreadableWebSocketChannel();
 
   virtual bool useHixie76Protocol();
-  virtual void connect();
+  virtual void connect(const KURL&, const String& protocol);
   virtual bool send(const String& message);
   virtual unsigned long bufferedAmount() const;
   virtual void close();
@@ -97,16 +95,13 @@ class WorkerThreadableWebSocketChannel
         PassRefPtr<ThreadableWebSocketChannelClientWrapper> clientWrapper,
         WorkerLoaderProxy& loaderProxy,
         ScriptExecutionContext* context,
-        const String& taskMode,
-        const KURL& url,
-        const String& protocol) {
-      return new Peer(clientWrapper, loaderProxy, context, taskMode, url,
-                      protocol);
+        const String& taskMode) {
+      return new Peer(clientWrapper, loaderProxy, context, taskMode);
     }
     ~Peer();
 
     bool useHixie76Protocol();
-    void connect();
+    void connect(const KURL&, const String& protocol);
     void send(const String& message);
     void bufferedAmount();
     void close();
@@ -125,9 +120,7 @@ class WorkerThreadableWebSocketChannel
     Peer(PassRefPtr<ThreadableWebSocketChannelClientWrapper>,
          WorkerLoaderProxy&,
          ScriptExecutionContext*,
-         const String& taskMode,
-         const KURL&,
-         const String& protocol);
+         const String& taskMode);
 
     RefPtr<ThreadableWebSocketChannelClientWrapper> m_workerClientWrapper;
     WorkerLoaderProxy& m_loaderProxy;
@@ -141,14 +134,11 @@ class WorkerThreadableWebSocketChannel
     static PassRefPtr<Bridge> create(
         PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
         PassRefPtr<WorkerContext> workerContext,
-        const String& taskMode,
-        const KURL& url,
-        const String& protocol) {
-      return adoptRef(new Bridge(workerClientWrapper, workerContext, taskMode,
-                                 url, protocol));
+        const String& taskMode) {
+      return adoptRef(new Bridge(workerClientWrapper, workerContext, taskMode));
     }
     ~Bridge();
-    void connect();
+    void connect(const KURL&, const String& protocol);
     bool send(const String& message);
     unsigned long bufferedAmount();
     void close();
@@ -163,9 +153,7 @@ class WorkerThreadableWebSocketChannel
    private:
     Bridge(PassRefPtr<ThreadableWebSocketChannelClientWrapper>,
            PassRefPtr<WorkerContext>,
-           const String& taskMode,
-           const KURL&,
-           const String& protocol);
+           const String& taskMode);
 
     static void setWebSocketChannel(
         ScriptExecutionContext*,
@@ -179,9 +167,7 @@ class WorkerThreadableWebSocketChannel
         ScriptExecutionContext*,
         Bridge* thisPtr,
         PassRefPtr<ThreadableWebSocketChannelClientWrapper>,
-        const String& taskMode,
-        const KURL&,
-        const String& protocol);
+        const String& taskMode);
 
     // Executed on the worker context's thread.
     void clearClientWrapper();
@@ -198,11 +184,12 @@ class WorkerThreadableWebSocketChannel
 
   WorkerThreadableWebSocketChannel(WorkerContext*,
                                    WebSocketChannelClient*,
-                                   const String& taskMode,
-                                   const KURL&,
-                                   const String& protocol);
+                                   const String& taskMode);
 
-  static void mainThreadConnect(ScriptExecutionContext*, Peer*);
+  static void mainThreadConnect(ScriptExecutionContext*,
+                                Peer*,
+                                const KURL&,
+                                const String& protocol);
   static void mainThreadSend(ScriptExecutionContext*,
                              Peer*,
                              const String& message);
