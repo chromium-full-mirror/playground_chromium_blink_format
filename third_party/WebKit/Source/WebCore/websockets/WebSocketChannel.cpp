@@ -199,8 +199,8 @@ void WebSocketChannel::resume() {
     m_resumeTimer.startOneShot(0);
 }
 
-void WebSocketChannel::didOpen(SocketStreamHandle* handle) {
-  LOG(Network, "WebSocketChannel %p didOpen", this);
+void WebSocketChannel::didOpenSocketStream(SocketStreamHandle* handle) {
+  LOG(Network, "WebSocketChannel %p didOpenSocketStream", this);
   ASSERT(handle == m_handle);
   if (!m_context)
     return;
@@ -212,8 +212,8 @@ void WebSocketChannel::didOpen(SocketStreamHandle* handle) {
     fail("Failed to send WebSocket handshake.");
 }
 
-void WebSocketChannel::didClose(SocketStreamHandle* handle) {
-  LOG(Network, "WebSocketChannel %p didClose", this);
+void WebSocketChannel::didCloseSocketStream(SocketStreamHandle* handle) {
+  LOG(Network, "WebSocketChannel %p didCloseSocketStream", this);
   if (m_identifier && m_context)
     InspectorInstrumentation::didCloseWebSocket(m_context, m_identifier);
   ASSERT_UNUSED(handle, handle == m_handle || !m_handle);
@@ -238,10 +238,10 @@ void WebSocketChannel::didClose(SocketStreamHandle* handle) {
   deref();
 }
 
-void WebSocketChannel::didReceiveData(SocketStreamHandle* handle,
-                                      const char* data,
-                                      int len) {
-  LOG(Network, "WebSocketChannel %p didReceiveData %d", this, len);
+void WebSocketChannel::didReceiveSocketStreamData(SocketStreamHandle* handle,
+                                                  const char* data,
+                                                  int len) {
+  LOG(Network, "WebSocketChannel %p didReceiveSocketStreamData %d", this, len);
   RefPtr<WebSocketChannel> protect(this);  // The client can close the channel,
                                            // potentially removing the last
                                            // reference.
@@ -270,9 +270,9 @@ void WebSocketChannel::didReceiveData(SocketStreamHandle* handle,
       break;
 }
 
-void WebSocketChannel::didFail(SocketStreamHandle* handle,
-                               const SocketStreamError& error) {
-  LOG(Network, "WebSocketChannel %p didFail", this);
+void WebSocketChannel::didFailSocketStream(SocketStreamHandle* handle,
+                                           const SocketStreamError& error) {
+  LOG(Network, "WebSocketChannel %p didFailSocketStream", this);
   ASSERT(handle == m_handle || !m_handle);
   if (m_context) {
     String message;
@@ -404,7 +404,7 @@ void WebSocketChannel::resumeTimerFired(Timer<WebSocketChannel>* timer) {
     if (!processBuffer())
       break;
   if (!m_suspended && m_client && m_closed && m_handle)
-    didClose(m_handle.get());
+    didCloseSocketStream(m_handle.get());
 }
 
 void WebSocketChannel::startClosingHandshake() {
