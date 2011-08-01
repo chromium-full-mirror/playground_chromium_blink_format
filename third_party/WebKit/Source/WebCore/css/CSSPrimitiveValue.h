@@ -128,6 +128,8 @@ class CSSPrimitiveValue : public CSSValue {
            type == CSSPrimitiveValue::CSS_REMS;
   }
 
+  bool isLength() const { return isUnitTypeLength(m_type); }
+
   static PassRefPtr<CSSPrimitiveValue> createIdentifier(int identifier) {
     return adoptRef(new CSSPrimitiveValue(identifier));
   }
