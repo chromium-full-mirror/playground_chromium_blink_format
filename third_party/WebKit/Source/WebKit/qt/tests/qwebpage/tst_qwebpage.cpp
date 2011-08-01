@@ -476,6 +476,7 @@ void tst_QWebPage::loadHtml5Video() {
   QTest::qWait(2000);
   QUrl mUrl = DumpRenderTreeSupportQt::mediaContentUrlByElementId(
       m_page->mainFrame(), "video");
+  QEXPECT_FAIL("", "https://bugs.webkit.org/show_bug.cgi?id=65452", Continue);
   QCOMPARE(mUrl.toEncoded(), url);
 #else
   QSKIP("This test requires Qt Multimedia", SkipAll);
