@@ -52,6 +52,13 @@ void ScriptRunner::queueScriptForExecution(
     ExecutionType executionType) {
   ASSERT(scriptElement);
 
+  // Temporary: intended to help debug how null CachedScript objects can even
+  // get queued for execution, which
+  // seems to sometimes happen (see
+  // http://code.google.com/p/chromium/issues/detail?id=75604 )
+  if (!cachedScript.get())
+    CRASH();
+
   Element* element = scriptElement->element();
   ASSERT(element);
   ASSERT(element->inDocument());
