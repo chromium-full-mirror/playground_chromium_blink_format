@@ -22,6 +22,7 @@
 #include <qtouchwebpage.h>
 #include <qtouchwebview.h>
 #include "../testwindow.h"
+#include "../util.h"
 
 Q_DECLARE_METATYPE(QTouchWebPage*);
 
@@ -42,6 +43,7 @@ class tst_QTouchWebView : public QObject {
 };
 
 tst_QTouchWebView::tst_QTouchWebView() {
+  addQtWebProcessToPath();
   qRegisterMetaType<QTouchWebPage*>("QTouchWebPage*");
 }
 
