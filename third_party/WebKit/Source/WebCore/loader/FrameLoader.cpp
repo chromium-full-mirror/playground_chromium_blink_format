@@ -2851,7 +2851,6 @@ unsigned long FrameLoader::loadResourceSynchronously(
   if (Page* page = m_frame->page())
     initialRequest.setFirstPartyForCookies(
         page->mainFrame()->loader()->documentLoader()->request().url());
-  initialRequest.setHTTPUserAgent(client()->userAgent(request.url()));
 
   addExtraFieldsToSubresourceRequest(initialRequest);
 
