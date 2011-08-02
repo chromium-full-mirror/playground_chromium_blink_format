@@ -77,8 +77,6 @@ PassRefPtr<CCLayerImpl> TreeSynchronizer::synchronizeTreeRecursive(
   else
     ccLayerImpl->setReplicaLayer(0);
 
-  layer->setCCLayerImpl(ccLayerImpl.get());
-
   layer->pushPropertiesTo(ccLayerImpl.get());
   return ccLayerImpl.release();
 }

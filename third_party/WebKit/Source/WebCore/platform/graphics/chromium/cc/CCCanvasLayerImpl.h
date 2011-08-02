@@ -34,8 +34,8 @@ namespace WebCore {
 
 class CCCanvasLayerImpl : public CCLayerImpl {
  public:
-  static PassRefPtr<CCCanvasLayerImpl> create(LayerChromium* owner, int id) {
-    return adoptRef(new CCCanvasLayerImpl(owner, id));
+  static PassRefPtr<CCCanvasLayerImpl> create(int id) {
+    return adoptRef(new CCCanvasLayerImpl(id));
   }
   virtual ~CCCanvasLayerImpl();
 
@@ -53,7 +53,7 @@ class CCCanvasLayerImpl : public CCLayerImpl {
   }
 
  private:
-  CCCanvasLayerImpl(LayerChromium*, int);
+  explicit CCCanvasLayerImpl(int);
 
   unsigned m_textureId;
   bool m_hasAlpha;

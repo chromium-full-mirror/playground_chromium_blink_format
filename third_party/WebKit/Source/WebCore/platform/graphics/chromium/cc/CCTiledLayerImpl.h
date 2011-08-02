@@ -33,8 +33,8 @@ namespace WebCore {
 
 class CCTiledLayerImpl : public CCLayerImpl {
  public:
-  static PassRefPtr<CCTiledLayerImpl> create(LayerChromium* owner, int id) {
-    return adoptRef(new CCTiledLayerImpl(owner, id));
+  static PassRefPtr<CCTiledLayerImpl> create(int id) {
+    return adoptRef(new CCTiledLayerImpl(id));
   }
   virtual ~CCTiledLayerImpl();
 
@@ -49,7 +49,7 @@ class CCTiledLayerImpl : public CCLayerImpl {
   void setTiler(LayerTilerChromium* tiler) { m_tiler = tiler; }
 
  private:
-  CCTiledLayerImpl(LayerChromium*, int id);
+  explicit CCTiledLayerImpl(int id);
 
   TransformationMatrix m_tilingTransform;
   LayerTilerChromium* m_tiler;

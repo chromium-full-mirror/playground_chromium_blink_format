@@ -39,8 +39,8 @@ namespace {
 
 class MockCCLayerImpl : public CCLayerImpl {
  public:
-  static PassRefPtr<MockCCLayerImpl> create(LayerChromium* owner, int layerId) {
-    return adoptRef(new MockCCLayerImpl(owner, layerId));
+  static PassRefPtr<MockCCLayerImpl> create(int layerId) {
+    return adoptRef(new MockCCLayerImpl(layerId));
   }
   virtual ~MockCCLayerImpl() {
     if (m_ccLayerDestructionList)
@@ -52,8 +52,8 @@ class MockCCLayerImpl : public CCLayerImpl {
   }
 
  private:
-  MockCCLayerImpl(LayerChromium* owner, int layerId)
-      : CCLayerImpl(owner, layerId), m_ccLayerDestructionList(0) {}
+  MockCCLayerImpl(int layerId)
+      : CCLayerImpl(layerId), m_ccLayerDestructionList(0) {}
 
   Vector<int>* m_ccLayerDestructionList;
 };
@@ -68,7 +68,7 @@ class MockLayerChromium : public LayerChromium {
   virtual ~MockLayerChromium() {}
 
   virtual PassRefPtr<CCLayerImpl> createCCLayerImpl() {
-    return MockCCLayerImpl::create(this, m_layerId);
+    return MockCCLayerImpl::create(m_layerId);
   }
 
   virtual void pushPropertiesTo(CCLayerImpl* ccLayer) {

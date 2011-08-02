@@ -29,16 +29,13 @@
 
 #include "cc/CCTiledLayerImpl.h"
 
-#include "ContentLayerChromium.h"
-
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
 class LayerTexture;
 
-CCTiledLayerImpl::CCTiledLayerImpl(LayerChromium* owner, int id)
-    : CCLayerImpl(owner, id), m_tiler(0) {}
+CCTiledLayerImpl::CCTiledLayerImpl(int id) : CCLayerImpl(id), m_tiler(0) {}
 
 CCTiledLayerImpl::~CCTiledLayerImpl() {}
 
