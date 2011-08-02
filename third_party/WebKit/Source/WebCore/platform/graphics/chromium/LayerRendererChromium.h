@@ -150,8 +150,6 @@ class LayerRendererChromium : public CCLayerTreeHost {
   const CCVideoLayerImpl::RGBAProgram* videoLayerRGBAProgram();
   const CCVideoLayerImpl::YUVProgram* videoLayerYUVProgram();
 
-  void resizeOnscreenContent(const IntSize&);
-
   void getFramebufferPixels(void* pixels, const IntRect& rect);
 
   TextureManager* contentsTextureManager() const {
