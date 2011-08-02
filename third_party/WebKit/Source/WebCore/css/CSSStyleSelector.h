@@ -141,6 +141,10 @@ class CSSStyleSelector {
   void setFontDescription(FontDescription fontDescription) {
     m_fontDirty |= style()->setFontDescription(fontDescription);
   }
+  void setZoom(float f) { m_fontDirty |= style()->setZoom(f); }
+  void setEffectiveZoom(float f) {
+    m_fontDirty |= style()->setEffectiveZoom(f);
+  }
 
  private:
   void initForStyleResolve(Element*,
