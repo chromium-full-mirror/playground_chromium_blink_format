@@ -219,3 +219,8 @@ typedef float CGFloat;
 /* protect ourselves from evil X11 defines */
 #include <bridge/npruntime_internal.h>
 #endif
+
+#if PLATFORM(MAC) && !defined(BUILDING_ON_LEOPARD) && \
+    !defined(BUILDING_ON_SNOW_LEOPARD)
+#define WTF_USE_AVFOUNDATION 1
+#endif
