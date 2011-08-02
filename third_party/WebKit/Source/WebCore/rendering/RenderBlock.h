@@ -70,6 +70,7 @@ typedef unsigned TextRunFlags;
 
 class RenderBlock : public RenderBox {
  public:
+  friend class LineLayoutState;
   RenderBlock(Node*);
   virtual ~RenderBlock();
 
@@ -759,23 +760,15 @@ class RenderBlock : public RenderBox {
                               size_t& floatIndex,
                               bool& encounteredNewFloat,
                               bool& dirtiedByFloat);
-  RootInlineBox* determineStartPosition(LineLayoutState&,
-                                        LineInfo&,
-                                        InlineBidiResolver&,
-                                        Vector<FloatWithRect>&,
-                                        unsigned& numCleanFloats);
-  RootInlineBox* determineEndPosition(RootInlineBox* startBox,
-                                      Vector<FloatWithRect>&,
-                                      size_t floatIndex,
-                                      InlineIterator& cleanLineStart,
-                                      BidiStatus& cleanLineBidiStatus,
-                                      int& yPos);
+  RootInlineBox* determineStartPosition(LineLayoutState&, InlineBidiResolver&);
+  void determineEndPosition(LineLayoutState&,
+                            RootInlineBox* startBox,
+                            InlineIterator& cleanLineStart,
+                            BidiStatus& cleanLineBidiStatus);
   bool matchedEndLine(LineLayoutState&,
                       const InlineBidiResolver&,
                       const InlineIterator& endLineStart,
-                      const BidiStatus& endLineStatus,
-                      RootInlineBox*& endLine,
-                      int& endYPos);
+                      const BidiStatus& endLineStatus);
 
   RootInlineBox* constructLine(BidiRunList<BidiRun>&, const LineInfo&);
   InlineFlowBox* createLineBoxes(RenderObject*,
@@ -1112,9 +1105,13 @@ class RenderBlock : public RenderBox {
                                              LineInfo&,
                                              VerticalPositionCache&,
                                              BidiRun* trailingSpaceRun);
-  void layoutRunsAndFloats(LineLayoutState&,
-                           bool hasInlineChild,
-                           Vector<FloatWithRect>&);
+  void layoutRunsAndFloats(LineLayoutState&, bool hasInlineChild);
+  void layoutRunsAndFloatsInRange(LineLayoutState&,
+                                  InlineBidiResolver&,
+                                  const InlineIterator& cleanLineStart,
+                                  const BidiStatus& cleanLineBidiStatus);
+  void linkToEndLineIfNeeded(LineLayoutState&);
+  static void repaintDirtyFloats(Vector<FloatWithRect>& floats);
 
   // Pagination routines.
 
