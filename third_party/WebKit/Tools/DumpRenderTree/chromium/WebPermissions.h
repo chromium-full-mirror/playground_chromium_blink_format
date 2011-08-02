@@ -41,6 +41,7 @@ class WebPermissions : public WebKit::WebPermissionClient {
   // Override WebPermissionClient methods.
   virtual bool allowImages(WebKit::WebFrame*, bool enabledPerSettings);
   virtual bool allowStorage(WebKit::WebFrame*, bool local);
+  virtual bool allowPlugins(WebKit::WebFrame*, bool enabledPerSettings);
   virtual bool allowDisplayingInsecureContent(WebKit::WebFrame*,
                                               bool enabledPerSettings,
                                               const WebKit::WebSecurityOrigin&,
@@ -53,6 +54,7 @@ class WebPermissions : public WebKit::WebPermissionClient {
   // Hooks to set the different policies.
   void setImagesAllowed(bool);
   void setStorageAllowed(bool);
+  void setPluginsAllowed(bool);
   void setDisplayingInsecureContentAllowed(bool);
   void setRunningInsecureContentAllowed(bool);
 
@@ -63,6 +65,7 @@ class WebPermissions : public WebKit::WebPermissionClient {
  private:
   bool m_imagesAllowed;
   bool m_storageAllowed;
+  bool m_pluginsAllowed;
   bool m_displayingInsecureContentAllowed;
   bool m_runningInsecureContentAllowed;
 };
