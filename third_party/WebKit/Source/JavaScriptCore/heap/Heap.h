@@ -55,6 +55,9 @@ typedef HashCountedSet<const char*> TypeCountSet;
 
 enum OperationInProgress { NoOperation, Allocation, Collection };
 
+// Heap size hint.
+enum HeapSize { SmallHeap, LargeHeap };
+
 class Heap {
   WTF_MAKE_NONCOPYABLE(Heap);
 
@@ -70,7 +73,7 @@ class Heap {
   static void writeBarrier(const JSCell*, JSValue);
   static void writeBarrier(const JSCell*, JSCell*);
 
-  Heap(JSGlobalData*);
+  Heap(JSGlobalData*, HeapSize);
   ~Heap();
   void destroy();  // JSGlobalData must call destroy() before ~Heap().
 
@@ -172,6 +175,9 @@ class Heap {
   void blockFreeingThreadMain();
   static void* blockFreeingThreadStartFunc(void* heap);
 #endif
+
+  const HeapSize m_heapSize;
+  const size_t m_minBytesPerCycle;
 
   OperationInProgress m_operationInProgress;
   NewSpace m_newSpace;

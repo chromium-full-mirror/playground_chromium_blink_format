@@ -116,9 +116,11 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   static bool sharedInstanceExists();
   static JSGlobalData& sharedInstance();
 
-  static PassRefPtr<JSGlobalData> create(ThreadStackType);
-  static PassRefPtr<JSGlobalData> createLeaked(ThreadStackType);
-  static PassRefPtr<JSGlobalData> createContextGroup(ThreadStackType);
+  static PassRefPtr<JSGlobalData> create(ThreadStackType, HeapSize = SmallHeap);
+  static PassRefPtr<JSGlobalData> createLeaked(ThreadStackType,
+                                               HeapSize = SmallHeap);
+  static PassRefPtr<JSGlobalData> createContextGroup(ThreadStackType,
+                                                     HeapSize = SmallHeap);
   ~JSGlobalData();
 
 #if ENABLE(JSC_MULTIPLE_THREADS)
@@ -276,7 +278,7 @@ class JSGlobalData : public RefCounted<JSGlobalData> {
   void releaseExecutableMemory();
 
  private:
-  JSGlobalData(GlobalDataType, ThreadStackType);
+  JSGlobalData(GlobalDataType, ThreadStackType, HeapSize);
   static JSGlobalData*& sharedInstanceInternal();
   void createNativeThunk();
 #if ENABLE(JIT) && ENABLE(INTERPRETER)

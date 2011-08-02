@@ -167,7 +167,8 @@ void JSGlobalData::storeVPtrs() {
 }
 
 JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
-                           ThreadStackType threadStackType)
+                           ThreadStackType threadStackType,
+                           HeapSize heapSize)
     : globalDataType(globalDataType),
       clientData(0),
       arrayConstructorTable(fastNew<HashTable>(JSC::arrayConstructorTable)),
@@ -202,7 +203,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       lexer(new Lexer(this)),
       parser(new Parser),
       interpreter(0),
-      heap(this),
+      heap(this, heapSize),
       dynamicGlobalObject(0),
       cachedUTCOffset(std::numeric_limits<double>::quiet_NaN()),
       maxReentryDepth(threadStackType == ThreadStackTypeSmall
@@ -393,17 +394,19 @@ JSGlobalData::~JSGlobalData() {
 #endif
 }
 
-PassRefPtr<JSGlobalData> JSGlobalData::createContextGroup(
-    ThreadStackType type) {
-  return adoptRef(new JSGlobalData(APIContextGroup, type));
+PassRefPtr<JSGlobalData> JSGlobalData::createContextGroup(ThreadStackType type,
+                                                          HeapSize heapSize) {
+  return adoptRef(new JSGlobalData(APIContextGroup, type, heapSize));
 }
 
-PassRefPtr<JSGlobalData> JSGlobalData::create(ThreadStackType type) {
-  return adoptRef(new JSGlobalData(Default, type));
+PassRefPtr<JSGlobalData> JSGlobalData::create(ThreadStackType type,
+                                              HeapSize heapSize) {
+  return adoptRef(new JSGlobalData(Default, type, heapSize));
 }
 
-PassRefPtr<JSGlobalData> JSGlobalData::createLeaked(ThreadStackType type) {
-  return create(type);
+PassRefPtr<JSGlobalData> JSGlobalData::createLeaked(ThreadStackType type,
+                                                    HeapSize heapSize) {
+  return create(type, heapSize);
 }
 
 bool JSGlobalData::sharedInstanceExists() {
@@ -414,7 +417,8 @@ JSGlobalData& JSGlobalData::sharedInstance() {
   JSGlobalData*& instance = sharedInstanceInternal();
   if (!instance) {
     instance =
-        adoptRef(new JSGlobalData(APIShared, ThreadStackTypeSmall)).leakRef();
+        adoptRef(new JSGlobalData(APIShared, ThreadStackTypeSmall, SmallHeap))
+            .leakRef();
 #if ENABLE(JSC_MULTIPLE_THREADS)
     instance->makeUsableFromMultipleThreads();
 #endif
