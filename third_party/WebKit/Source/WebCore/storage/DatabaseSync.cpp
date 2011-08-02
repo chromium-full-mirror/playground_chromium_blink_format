@@ -80,7 +80,6 @@ PassRefPtr<DatabaseSync> DatabaseSync::openDatabaseSync(
                                                 displayName, estimatedSize);
 
   if (database->isNew() && creationCallback.get()) {
-    database->m_expectedVersion = "";
     LOG(StorageAPI, "Invoking the creation callback for database %p\n",
         database.get());
     creationCallback->handleEvent(database.get());
@@ -145,8 +144,10 @@ void DatabaseSync::changeVersion(
     return;
   }
 
-  if ((ec = transaction->commit()))
+  if ((ec = transaction->commit())) {
+    setCachedVersion(oldVersion);
     return;
+  }
 
   setExpectedVersion(newVersion);
 }
