@@ -286,9 +286,15 @@ void FrameLoaderClientEfl::dispatchDidReceiveResponse(
 void FrameLoaderClientEfl::dispatchDecidePolicyForResponse(
     FramePolicyFunction function,
     const ResourceResponse& response,
-    const ResourceRequest&) {
+    const ResourceRequest& resourceRequest) {
   // we need to call directly here (currently callPolicyFunction does that!)
   ASSERT(function);
+
+  if (resourceRequest.isNull()) {
+    callPolicyFunction(function, PolicyIgnore);
+    return;
+  }
+
   if (canShowMIMEType(response.mimeType()))
     callPolicyFunction(function, PolicyUse);
   else
@@ -298,11 +304,17 @@ void FrameLoaderClientEfl::dispatchDecidePolicyForResponse(
 void FrameLoaderClientEfl::dispatchDecidePolicyForNewWindowAction(
     FramePolicyFunction function,
     const NavigationAction& action,
-    const ResourceRequest&,
+    const ResourceRequest& resourceRequest,
     PassRefPtr<FormState>,
     const String&) {
   ASSERT(function);
   ASSERT(m_frame);
+
+  if (resourceRequest.isNull()) {
+    callPolicyFunction(function, PolicyIgnore);
+    return;
+  }
+
   // if not acceptNavigationRequest - look at Qt -> PolicyIgnore;
   // FIXME: do proper check and only reset forms when on PolicyIgnore
   Frame* f = ewk_frame_core_get(m_frame);
@@ -317,6 +329,12 @@ void FrameLoaderClientEfl::dispatchDecidePolicyForNavigationAction(
     PassRefPtr<FormState>) {
   ASSERT(function);
   ASSERT(m_frame);
+
+  if (resourceRequest.isNull()) {
+    callPolicyFunction(function, PolicyIgnore);
+    return;
+  }
+
   // if not acceptNavigationRequest - look at Qt -> PolicyIgnore;
   // FIXME: do proper check and only reset forms when on PolicyIgnore
   char* url = strdup(resourceRequest.url().string().utf8().data());
