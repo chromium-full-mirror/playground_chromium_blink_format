@@ -68,9 +68,6 @@ class WebInspectorClient : public WebCore::InspectorClient {
 
   void releaseFrontendPage();
 
-  void saveSessionSetting(const String& key, const String& value);
-  void loadSessionSetting(const String& key, String* value);
-
  private:
   WTF::PassOwnPtr<WebCore::InspectorFrontendClientLocal::Settings>
   createFrontendSettings();
@@ -78,8 +75,6 @@ class WebInspectorClient : public WebCore::InspectorClient {
   WebView* m_webView;
   RetainPtr<WebNodeHighlighter> m_highlighter;
   WebCore::Page* m_frontendPage;
-
-  WTF::HashMap<WTF::String, WTF::String> m_sessionSettings;
 };
 
 class WebInspectorFrontendClient
@@ -105,9 +100,6 @@ class WebInspectorFrontendClient
 
   virtual void setAttachedWindowHeight(unsigned height);
   virtual void inspectedURLChanged(const WTF::String& newURL);
-
-  virtual void saveSessionSetting(const String& key, const String& value);
-  virtual void loadSessionSetting(const String& key, String* value);
 
  private:
   void updateWindowTitle() const;
