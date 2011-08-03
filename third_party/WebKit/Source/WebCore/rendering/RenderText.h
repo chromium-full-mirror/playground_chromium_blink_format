@@ -138,7 +138,7 @@ class RenderText : public RenderObject {
   }
 
   virtual IntRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer);
+      RenderBoxModelObject* repaintContainer) const;
 
   InlineTextBox* firstTextBox() const { return m_firstTextBox; }
   InlineTextBox* lastTextBox() const { return m_lastTextBox; }

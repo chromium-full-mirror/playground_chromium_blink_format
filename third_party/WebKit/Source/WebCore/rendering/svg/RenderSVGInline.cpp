@@ -65,7 +65,7 @@ FloatRect RenderSVGInline::repaintRectInLocalCoordinates() const {
 }
 
 IntRect RenderSVGInline::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) {
+    RenderBoxModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
 }
@@ -73,7 +73,7 @@ IntRect RenderSVGInline::clippedOverflowRectForRepaint(
 void RenderSVGInline::computeRectForRepaint(
     RenderBoxModelObject* repaintContainer,
     IntRect& repaintRect,
-    bool fixed) {
+    bool fixed) const {
   SVGRenderSupport::computeRectForRepaint(this, repaintContainer, repaintRect,
                                           fixed);
 }

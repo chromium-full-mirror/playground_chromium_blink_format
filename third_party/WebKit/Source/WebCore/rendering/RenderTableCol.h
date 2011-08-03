@@ -59,7 +59,7 @@ class RenderTableCol : public RenderBox {
   virtual bool requiresLayer() const { return false; }
 
   virtual IntRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer);
+      RenderBoxModelObject* repaintContainer) const;
   virtual void imageChanged(WrappedImagePtr, const IntRect* = 0);
 
   RenderTable* table() const;

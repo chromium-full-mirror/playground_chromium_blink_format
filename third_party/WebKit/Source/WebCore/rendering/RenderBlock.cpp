@@ -6898,7 +6898,7 @@ void RenderBlock::absoluteQuads(Vector<FloatQuad>& quads) {
 
 IntRect RenderBlock::rectWithOutlineForRepaint(
     RenderBoxModelObject* repaintContainer,
-    int outlineWidth) {
+    int outlineWidth) const {
   IntRect r(
       RenderBox::rectWithOutlineForRepaint(repaintContainer, outlineWidth));
   if (isAnonymousBlockContinuation())

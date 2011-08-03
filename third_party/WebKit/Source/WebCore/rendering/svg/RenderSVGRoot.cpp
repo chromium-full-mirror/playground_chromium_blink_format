@@ -458,7 +458,7 @@ const AffineTransform& RenderSVGRoot::localToParentTransform() const {
 }
 
 IntRect RenderSVGRoot::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) {
+    RenderBoxModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
 }
@@ -466,7 +466,7 @@ IntRect RenderSVGRoot::clippedOverflowRectForRepaint(
 void RenderSVGRoot::computeRectForRepaint(
     RenderBoxModelObject* repaintContainer,
     IntRect& repaintRect,
-    bool fixed) {
+    bool fixed) const {
   // Apply our local transforms (except for x/y translation), then our shadow,
   // and then call RenderBox's method to handle all the normal CSS Box model
   // bits

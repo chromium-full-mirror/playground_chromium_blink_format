@@ -622,7 +622,7 @@ void RenderReplaced::setIntrinsicSize(const IntSize& size) {
 }
 
 IntRect RenderReplaced::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) {
+    RenderBoxModelObject* repaintContainer) const {
   if (style()->visibility() != VISIBLE &&
       !enclosingLayer()->hasVisibleContent())
     return IntRect();

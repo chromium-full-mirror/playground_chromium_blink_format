@@ -882,7 +882,7 @@ class RenderBlock : public RenderBox {
 
   virtual IntRect rectWithOutlineForRepaint(
       RenderBoxModelObject* repaintContainer,
-      int outlineWidth);
+      int outlineWidth) const;
   virtual RenderStyle* outlineStyleForRepaint() const;
 
   virtual RenderObject* hoverAncestor() const;

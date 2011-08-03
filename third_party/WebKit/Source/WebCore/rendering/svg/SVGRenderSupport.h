@@ -75,9 +75,9 @@ class SVGRenderSupport {
   // Important functions used by nearly all SVG renderers centralizing
   // coordinate transformations / repaint rect calculations
   static IntRect clippedOverflowRectForRepaint(
-      RenderObject*,
+      const RenderObject*,
       RenderBoxModelObject* repaintContainer);
-  static void computeRectForRepaint(RenderObject*,
+  static void computeRectForRepaint(const RenderObject*,
                                     RenderBoxModelObject* repaintContainer,
                                     IntRect&,
                                     bool fixed);

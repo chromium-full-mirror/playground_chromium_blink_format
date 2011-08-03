@@ -42,7 +42,7 @@ RenderSVGModelObject::RenderSVGModelObject(SVGStyledElement* node)
     : RenderObject(node) {}
 
 IntRect RenderSVGModelObject::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) {
+    RenderBoxModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
 }
@@ -50,7 +50,7 @@ IntRect RenderSVGModelObject::clippedOverflowRectForRepaint(
 void RenderSVGModelObject::computeRectForRepaint(
     RenderBoxModelObject* repaintContainer,
     IntRect& repaintRect,
-    bool fixed) {
+    bool fixed) const {
   SVGRenderSupport::computeRectForRepaint(this, repaintContainer, repaintRect,
                                           fixed);
 }

@@ -1499,20 +1499,21 @@ bool RenderObject::checkForRepaintDuringLayout() const {
 
 IntRect RenderObject::rectWithOutlineForRepaint(
     RenderBoxModelObject* repaintContainer,
-    int outlineWidth) {
+    int outlineWidth) const {
   IntRect r(clippedOverflowRectForRepaint(repaintContainer));
   r.inflate(outlineWidth);
   return r;
 }
 
-IntRect RenderObject::clippedOverflowRectForRepaint(RenderBoxModelObject*) {
+IntRect RenderObject::clippedOverflowRectForRepaint(
+    RenderBoxModelObject*) const {
   ASSERT_NOT_REACHED();
   return IntRect();
 }
 
 void RenderObject::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                          IntRect& rect,
-                                         bool fixed) {
+                                         bool fixed) const {
   if (repaintContainer == this)
     return;
 

@@ -52,10 +52,10 @@ class RenderSVGModelObject : public RenderObject {
   virtual bool requiresLayer() const { return false; }
 
   virtual IntRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer);
+      RenderBoxModelObject* repaintContainer) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                      IntRect&,
-                                     bool fixed = false);
+                                     bool fixed = false) const;
   virtual IntRect outlineBoundsForRepaint(
       RenderBoxModelObject* repaintContainer,
       IntPoint*) const;

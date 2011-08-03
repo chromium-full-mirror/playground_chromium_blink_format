@@ -96,10 +96,10 @@ class RenderSVGRoot : public RenderBox {
                            HitTestAction);
 
   virtual IntRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer);
+      RenderBoxModelObject* repaintContainer) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                      IntRect& repaintRect,
-                                     bool fixed);
+                                     bool fixed) const;
 
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool useTransforms,

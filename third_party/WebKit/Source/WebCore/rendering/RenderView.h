@@ -74,7 +74,7 @@ class RenderView : public RenderBlock {
 
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                      IntRect&,
-                                     bool fixed = false);
+                                     bool fixed = false) const;
   virtual void repaintViewRectangle(const IntRect&, bool immediate = false);
   // Repaint the view, and all composited layers that intersect the given
   // absolute rectangle.

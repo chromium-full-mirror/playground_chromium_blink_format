@@ -61,7 +61,7 @@ void RenderSVGForeignObject::paint(PaintInfo& paintInfo, const IntPoint&) {
 }
 
 IntRect RenderSVGForeignObject::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) {
+    RenderBoxModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
 }
@@ -69,7 +69,7 @@ IntRect RenderSVGForeignObject::clippedOverflowRectForRepaint(
 void RenderSVGForeignObject::computeRectForRepaint(
     RenderBoxModelObject* repaintContainer,
     IntRect& repaintRect,
-    bool fixed) {
+    bool fixed) const {
   SVGRenderSupport::computeRectForRepaint(this, repaintContainer, repaintRect,
                                           fixed);
 }

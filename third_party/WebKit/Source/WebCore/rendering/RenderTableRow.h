@@ -58,7 +58,7 @@ class RenderTableRow : public RenderBox {
   virtual void addChild(RenderObject* child, RenderObject* beforeChild = 0);
   virtual void layout();
   virtual IntRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer);
+      RenderBoxModelObject* repaintContainer) const;
   virtual bool nodeAtPoint(const HitTestRequest&,
                            HitTestResult&,
                            const LayoutPoint& pointInContainer,

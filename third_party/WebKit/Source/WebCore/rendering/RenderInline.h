@@ -157,13 +157,13 @@ class RenderInline : public RenderBoxModelObject {
   }
 
   virtual IntRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer);
+      RenderBoxModelObject* repaintContainer) const;
   virtual IntRect rectWithOutlineForRepaint(
       RenderBoxModelObject* repaintContainer,
-      int outlineWidth);
+      int outlineWidth) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                     IntRect& rect,
-                                     bool fixed);
+                                     IntRect&,
+                                     bool fixed) const;
 
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool fixed,

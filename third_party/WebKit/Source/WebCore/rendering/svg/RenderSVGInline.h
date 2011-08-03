@@ -46,10 +46,10 @@ class RenderSVGInline : public RenderInline {
   virtual FloatRect repaintRectInLocalCoordinates() const;
 
   virtual IntRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer);
+      RenderBoxModelObject* repaintContainer) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                      IntRect&,
-                                     bool fixed = false);
+                                     bool fixed = false) const;
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool useTransforms,
                                    bool fixed,

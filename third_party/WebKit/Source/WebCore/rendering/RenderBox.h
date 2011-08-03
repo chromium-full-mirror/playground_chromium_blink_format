@@ -376,10 +376,10 @@ class RenderBox : public RenderBoxModelObject {
   void deleteLineBoxWrapper();
 
   virtual IntRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer);
+      RenderBoxModelObject* repaintContainer) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                      IntRect&,
-                                     bool fixed = false);
+                                     bool fixed = false) const;
 
   virtual void repaintDuringLayoutIfMoved(const LayoutRect&);
 

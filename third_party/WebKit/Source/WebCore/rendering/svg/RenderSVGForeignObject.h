@@ -40,10 +40,10 @@ class RenderSVGForeignObject : public RenderSVGBlock {
   virtual void paint(PaintInfo&, const LayoutPoint&);
 
   virtual IntRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer);
+      RenderBoxModelObject* repaintContainer) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                      IntRect&,
-                                     bool fixed = false);
+                                     bool fixed = false) const;
 
   virtual bool requiresLayer() const { return false; }
   virtual void layout();

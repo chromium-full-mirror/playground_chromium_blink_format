@@ -65,7 +65,7 @@ bool RenderTableCol::canHaveChildren() const {
 }
 
 IntRect RenderTableCol::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) {
+    RenderBoxModelObject* repaintContainer) const {
   // For now, just repaint the whole table.
   // FIXME: Find a better way to do this, e.g., need to repaint all the cells
   // that we

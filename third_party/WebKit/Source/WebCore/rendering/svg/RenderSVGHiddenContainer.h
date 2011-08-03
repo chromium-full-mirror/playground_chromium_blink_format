@@ -44,7 +44,7 @@ class RenderSVGHiddenContainer : public RenderSVGContainer {
 
   virtual void paint(PaintInfo&, const LayoutPoint&);
 
-  virtual IntRect clippedOverflowRectForRepaint(RenderBoxModelObject*) {
+  virtual IntRect clippedOverflowRectForRepaint(RenderBoxModelObject*) const {
     return IntRect();
   }
   virtual void absoluteQuads(Vector<FloatQuad>&);

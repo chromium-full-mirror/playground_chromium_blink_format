@@ -1515,7 +1515,7 @@ void RenderBox::deleteLineBoxWrapper() {
 }
 
 IntRect RenderBox::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) {
+    RenderBoxModelObject* repaintContainer) const {
   if (style()->visibility() != VISIBLE &&
       !enclosingLayer()->hasVisibleContent())
     return IntRect();
@@ -1549,7 +1549,7 @@ IntRect RenderBox::clippedOverflowRectForRepaint(
 
 void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                       IntRect& rect,
-                                      bool fixed) {
+                                      bool fixed) const {
   // The rect we compute at each step is shifted by our x/y offset in the parent
   // container's coordinate space.
   // Only when we cross a writing mode boundary will we have to possibly

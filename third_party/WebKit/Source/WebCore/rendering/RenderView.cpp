@@ -320,7 +320,7 @@ void RenderView::repaintRectangleInViewAndCompositedLayers(const IntRect& ur,
 
 void RenderView::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                        IntRect& rect,
-                                       bool fixed) {
+                                       bool fixed) const {
   // If a container was specified, and was not 0 or the RenderView,
   // then we should have found it by now.
   ASSERT_ARG(repaintContainer, !repaintContainer || repaintContainer == this);

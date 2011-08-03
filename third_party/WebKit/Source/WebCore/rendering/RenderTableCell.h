@@ -167,10 +167,10 @@ class RenderTableCell : public RenderBlock {
   virtual LayoutSize offsetFromContainer(RenderObject*,
                                          const LayoutPoint&) const;
   virtual IntRect clippedOverflowRectForRepaint(
-      RenderBoxModelObject* repaintContainer);
+      RenderBoxModelObject* repaintContainer) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                      IntRect&,
-                                     bool fixed = false);
+                                     bool fixed = false) const;
 
   void paintCollapsedBorder(GraphicsContext*, const LayoutRect&);
 

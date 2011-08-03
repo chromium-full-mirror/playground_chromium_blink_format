@@ -1171,7 +1171,7 @@ IntRect RenderInline::linesVisualOverflowBoundingBox() const {
 }
 
 IntRect RenderInline::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) {
+    RenderBoxModelObject* repaintContainer) const {
   // Only run-ins are allowed in here during layout.
   ASSERT(!view() || !view()->layoutStateEnabled() || isRunIn());
 
@@ -1190,7 +1190,7 @@ IntRect RenderInline::clippedOverflowRectForRepaint(
   // us) up to our
   // containing block.
   RenderBlock* cb = containingBlock();
-  for (RenderObject* inlineFlow = this;
+  for (const RenderObject* inlineFlow = this;
        inlineFlow && inlineFlow->isRenderInline() && inlineFlow != cb;
        inlineFlow = inlineFlow->parent()) {
     if (inlineFlow->style()->position() == RelativePosition &&
@@ -1246,7 +1246,7 @@ IntRect RenderInline::clippedOverflowRectForRepaint(
 
 IntRect RenderInline::rectWithOutlineForRepaint(
     RenderBoxModelObject* repaintContainer,
-    int outlineWidth) {
+    int outlineWidth) const {
   IntRect r(RenderBoxModelObject::rectWithOutlineForRepaint(repaintContainer,
                                                             outlineWidth));
   for (RenderObject* curr = firstChild(); curr; curr = curr->nextSibling()) {
@@ -1258,7 +1258,7 @@ IntRect RenderInline::rectWithOutlineForRepaint(
 
 void RenderInline::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
                                          IntRect& rect,
-                                         bool fixed) {
+                                         bool fixed) const {
   if (RenderView* v = view()) {
     // LayoutState is only valid for root-relative repainting
     if (v->layoutStateEnabled() && !repaintContainer) {

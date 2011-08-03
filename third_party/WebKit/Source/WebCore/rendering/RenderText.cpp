@@ -1457,7 +1457,7 @@ IntRect RenderText::linesVisualOverflowBoundingBox() const {
 }
 
 IntRect RenderText::clippedOverflowRectForRepaint(
-    RenderBoxModelObject* repaintContainer) {
+    RenderBoxModelObject* repaintContainer) const {
   RenderObject* rendererToRepaint = containingBlock();
 
   // Do not cross self-painting layer boundaries.

@@ -46,7 +46,7 @@
 namespace WebCore {
 
 IntRect SVGRenderSupport::clippedOverflowRectForRepaint(
-    RenderObject* object,
+    const RenderObject* object,
     RenderBoxModelObject* repaintContainer) {
   // Return early for any cases where we don't actually paint
   if (object->style()->visibility() != VISIBLE &&
@@ -62,7 +62,7 @@ IntRect SVGRenderSupport::clippedOverflowRectForRepaint(
 }
 
 void SVGRenderSupport::computeRectForRepaint(
-    RenderObject* object,
+    const RenderObject* object,
     RenderBoxModelObject* repaintContainer,
     IntRect& repaintRect,
     bool fixed) {
