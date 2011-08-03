@@ -123,6 +123,8 @@ class ResourceHandleInternal {
 #if USE(SOUP)
         ,
         m_cancelled(false),
+        m_finished(false),
+        m_finishedHandler(0),
         m_buffer(0),
         m_bodySize(0),
         m_bodyDataSent(0),
@@ -203,6 +205,8 @@ class ResourceHandleInternal {
   GRefPtr<SoupMessage> m_soupMessage;
   ResourceResponse m_response;
   bool m_cancelled;
+  bool m_finished;
+  gulong m_finishedHandler;
   GRefPtr<SoupRequest> m_soupRequest;
   GRefPtr<GInputStream> m_inputStream;
   GRefPtr<GCancellable> m_cancellable;
