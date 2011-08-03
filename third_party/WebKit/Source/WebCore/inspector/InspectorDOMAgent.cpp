@@ -67,6 +67,7 @@
 #include "InspectorPageAgent.h"
 #include "InspectorState.h"
 #include "InstrumentingAgents.h"
+#include "IntRect.h"
 #include "MutationEvent.h"
 #include "Node.h"
 #include "NodeList.h"
@@ -1056,6 +1057,15 @@ void InspectorDOMAgent::highlight(ErrorString*,
   m_client->highlight();
 }
 
+void InspectorDOMAgent::highlightRect(ErrorString*,
+                                      int x,
+                                      int y,
+                                      int width,
+                                      int height) {
+  m_highlightedRect = adoptPtr(new IntRect(x, y, width, height));
+  m_client->highlight();
+}
+
 void InspectorDOMAgent::highlightNode(ErrorString* error,
                                       int nodeId,
                                       String* mode) {
@@ -1072,6 +1082,7 @@ void InspectorDOMAgent::highlightFrame(ErrorString* error,
 
 void InspectorDOMAgent::hideHighlight(ErrorString*) {
   m_highlightedNode = 0;
+  m_highlightedRect.clear();
   m_client->hideHighlight();
 }
 
@@ -1572,7 +1583,13 @@ PassRefPtr<InspectorObject> InspectorDOMAgent::resolveNode(
   return injectedScript.wrapNode(node, objectGroup);
 }
 
-void InspectorDOMAgent::drawNodeHighlight(GraphicsContext& context) const {
+void InspectorDOMAgent::drawHighlight(GraphicsContext& context) const {
+  if (m_highlightedRect) {
+    DOMNodeHighlighter::drawRectHighlight(context, m_document.get(),
+                                          m_highlightedRect.get());
+    return;
+  }
+
   if (!m_highlightedNode)
     return;
 

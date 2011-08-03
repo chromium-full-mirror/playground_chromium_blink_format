@@ -419,8 +419,8 @@ void InspectorController::evaluateForTestInFrontend(long callId,
   m_inspectorAgent->evaluateForTestInFrontend(callId, script);
 }
 
-void InspectorController::drawNodeHighlight(GraphicsContext& context) const {
-  m_domAgent->drawNodeHighlight(context);
+void InspectorController::drawHighlight(GraphicsContext& context) const {
+  m_domAgent->drawHighlight(context);
 }
 
 void InspectorController::showConsole() {
