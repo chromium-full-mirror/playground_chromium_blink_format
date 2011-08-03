@@ -53,7 +53,7 @@ void WebInspectorClient::openInspectorFrontend(InspectorController*) {
       adoptPtr(new WebInspectorFrontendClient(m_page, inspectorPage)));
 }
 
-void WebInspectorClient::highlight(Node*) {
+void WebInspectorClient::highlight() {
   if (!m_highlightOverlay) {
     RefPtr<PageOverlay> highlightOverlay = PageOverlay::create(this);
     m_highlightOverlay = highlightOverlay.get();

@@ -65,9 +65,9 @@ void InspectorClientImpl::openInspectorFrontend(
     agent->openInspectorFrontend(controller);
 }
 
-void InspectorClientImpl::highlight(Node* node) {
+void InspectorClientImpl::highlight() {
   if (WebDevToolsAgentImpl* agent = devToolsAgent())
-    agent->highlight(node);
+    agent->highlight();
 }
 
 void InspectorClientImpl::hideHighlight() {

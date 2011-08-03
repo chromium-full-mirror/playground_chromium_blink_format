@@ -37,7 +37,6 @@
 #include <wtf/Forward.h>
 
 namespace WebCore {
-class Node;
 class Page;
 }
 
@@ -56,7 +55,7 @@ class InspectorClient : public WebCore::InspectorClient {
 
   virtual void openInspectorFrontend(WebCore::InspectorController*);
 
-  virtual void highlight(WebCore::Node*);
+  virtual void highlight();
   virtual void hideHighlight();
 
   virtual bool sendMessageToFrontend(const WTF::String&);

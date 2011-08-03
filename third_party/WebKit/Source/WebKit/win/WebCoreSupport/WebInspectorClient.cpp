@@ -183,7 +183,7 @@ void WebInspectorClient::openInspectorFrontend(
   m_frontendHwnd = frontendHwnd;
 }
 
-void WebInspectorClient::highlight(Node*) {
+void WebInspectorClient::highlight() {
   bool creatingHighlight = !m_highlight;
 
   if (creatingHighlight)

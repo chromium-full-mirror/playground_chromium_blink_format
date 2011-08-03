@@ -58,7 +58,7 @@ class WebInspectorClient : public WebCore::InspectorClient {
 
   virtual void openInspectorFrontend(WebCore::InspectorController*);
 
-  virtual void highlight(WebCore::Node*);
+  virtual void highlight();
   virtual void hideHighlight();
 
   virtual bool sendMessageToFrontend(const WTF::String&);
