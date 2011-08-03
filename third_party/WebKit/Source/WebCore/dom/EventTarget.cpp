@@ -184,6 +184,10 @@ MediaStream* EventTarget::toMediaStream() {
 LocalMediaStream* EventTarget::toLocalMediaStream() {
   return 0;
 }
+
+PeerConnection* EventTarget::toPeerConnection() {
+  return 0;
+}
 #endif
 
 bool EventTarget::addEventListener(const AtomicString& eventType,
