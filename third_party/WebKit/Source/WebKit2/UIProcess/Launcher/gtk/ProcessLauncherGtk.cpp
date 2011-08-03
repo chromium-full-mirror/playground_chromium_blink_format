@@ -73,8 +73,9 @@ void ProcessLauncher::launchProcess() {
     return;
   }
 
+  const gchar* execDirectory = g_getenv("WEBKIT_EXEC_PATH");
   GOwnPtr<gchar> binaryPath(g_build_filename(
-      applicationDirectoryPath().data(),
+      execDirectory ? execDirectory : LIBEXECDIR,
       m_launchOptions.processType == ProcessLauncher::WebProcess
           ? gWebKitWebProcessName
           : gWebKitPluginProcessName,
