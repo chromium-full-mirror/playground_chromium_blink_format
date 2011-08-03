@@ -46,7 +46,7 @@ class QWEBKIT_EXPORT QTouchWebPage : public QSGPaintedItem {
 
   virtual ~QTouchWebPage();
 
-  void load(const QUrl&);
+  Q_INVOKABLE void load(const QUrl&);
   Q_INVOKABLE QUrl url() const;
 
   Q_INVOKABLE QString title() const;
