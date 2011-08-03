@@ -73,7 +73,6 @@ class TiledLayerChromium : public LayerChromium {
   TransformationMatrix tilingTransform() const;
 
   TilingOption m_tilingOption;
-  bool m_borderTexels;
 };
 }
 #endif  // USE(ACCELERATED_COMPOSITING)
