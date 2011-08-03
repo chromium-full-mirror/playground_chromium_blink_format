@@ -5029,7 +5029,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         return;  // Error case.
       // Clamp opacity to the range 0-1
       m_style->setOpacity(
-          min(1.0f, max(0.0f, primitiveValue->getFloatValue())));
+          clampTo<float>(primitiveValue->getDoubleValue(), 0, 1));
       return;
     case CSSPropertyWebkitBoxAlign:
       HANDLE_INHERIT_AND_INITIAL_AND_PRIMITIVE(boxAlign, BoxAlign)
@@ -5324,8 +5324,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         m_style->setHyphenationLimitAfter(-1);
       else
         m_style->setHyphenationLimitAfter(
-            min(primitiveValue->getIntValue(CSSPrimitiveValue::CSS_NUMBER),
-                static_cast<int>(numeric_limits<short>::max())));
+            primitiveValue->getValue<short>(CSSPrimitiveValue::CSS_NUMBER));
       return;
     }
     case CSSPropertyWebkitHyphenateLimitBefore: {
@@ -5335,8 +5334,7 @@ void CSSStyleSelector::applyProperty(int id, CSSValue* value) {
         m_style->setHyphenationLimitBefore(-1);
       else
         m_style->setHyphenationLimitBefore(
-            min(primitiveValue->getIntValue(CSSPrimitiveValue::CSS_NUMBER),
-                static_cast<int>(numeric_limits<short>::max())));
+            primitiveValue->getValue<short>(CSSPrimitiveValue::CSS_NUMBER));
       return;
     }
     case CSSPropertyWebkitLocale: {

@@ -184,20 +184,33 @@ class CSSPrimitiveValue : public CSSValue {
                      double floatValue,
                      ExceptionCode&);
   float getFloatValue(unsigned short unitType, ExceptionCode& ec) const {
-    return clampToFloat(getDoubleValue(unitType, ec));
+    return getValue<float>(unitType, ec);
   }
   float getFloatValue(unsigned short unitType) const {
-    return clampToFloat(getDoubleValue(unitType));
+    return getValue<float>(unitType);
   }
-  float getFloatValue() const { return clampToFloat(m_value.num); }
+  float getFloatValue() const { return getValue<float>(); }
 
   int getIntValue(unsigned short unitType, ExceptionCode& ec) const {
-    return clampToInteger(getDoubleValue(unitType, ec));
+    return getValue<int>(unitType, ec);
   }
   int getIntValue(unsigned short unitType) const {
-    return clampToInteger(getDoubleValue(unitType));
+    return getValue<int>(unitType);
   }
-  int getIntValue() const { return clampToInteger(m_value.num); }
+  int getIntValue() const { return getValue<int>(); }
+
+  template <typename T>
+  inline T getValue(unsigned short unitType, ExceptionCode& ec) const {
+    return clampTo<T>(getDoubleValue(unitType, ec));
+  }
+  template <typename T>
+  inline T getValue(unsigned short unitType) const {
+    return clampTo<T>(getDoubleValue(unitType));
+  }
+  template <typename T>
+  inline T getValue() const {
+    return clampTo<T>(m_value.num);
+  }
 
   void setStringValue(unsigned short stringType,
                       const String& stringValue,
