@@ -2730,7 +2730,8 @@ void Node::dispatchScopedEvent(PassRefPtr<Event> event) {
 }
 
 bool Node::dispatchEvent(PassRefPtr<Event> event) {
-  return EventDispatcher::dispatchEvent(this, EventDispatchMediator(event));
+  return EventDispatcher::dispatchEvent(this,
+                                        EventDispatchMediator::create(event));
 }
 
 void Node::dispatchSubtreeModifiedEvent() {
@@ -2769,7 +2770,7 @@ void Node::dispatchUIEvent(const AtomicString& eventType,
 
 bool Node::dispatchKeyEvent(const PlatformKeyboardEvent& event) {
   return EventDispatcher::dispatchEvent(
-      this, KeyboardEventDispatchMediator(
+      this, KeyboardEventDispatchMediator::create(
                 KeyboardEvent::create(event, document()->defaultView())));
 }
 
@@ -2779,7 +2780,7 @@ bool Node::dispatchMouseEvent(const PlatformMouseEvent& event,
                               Node* relatedTarget) {
   return EventDispatcher::dispatchEvent(
       this,
-      MouseEventDispatchMediator(MouseEvent::create(
+      MouseEventDispatchMediator::create(MouseEvent::create(
           eventType, document()->defaultView(), event, detail, relatedTarget)));
 }
 
@@ -2792,7 +2793,8 @@ void Node::dispatchSimulatedClick(PassRefPtr<Event> event,
 
 bool Node::dispatchWheelEvent(const PlatformWheelEvent& event) {
   return EventDispatcher::dispatchEvent(
-      this, WheelEventDispatchMediator(event, document()->defaultView()));
+      this,
+      WheelEventDispatchMediator::create(event, document()->defaultView()));
 }
 
 void Node::dispatchFocusEvent() {
