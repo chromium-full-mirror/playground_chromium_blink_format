@@ -340,6 +340,7 @@ inline ExecutablePool::ExecutablePool(JSGlobalData& globalData, size_t n) {
   if (!m_freePtr)
     CRASH();  // Failed to allocate
   m_end = m_freePtr + allocSize;
+  deprecatedTurnOffVerifier();
 }
 
 inline void* ExecutablePool::poolAllocate(JSGlobalData& globalData, size_t n) {
