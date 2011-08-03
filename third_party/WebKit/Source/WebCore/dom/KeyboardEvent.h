@@ -151,11 +151,9 @@ KeyboardEvent* findKeyboardEvent(Event*);
 
 class KeyboardEventDispatchMediator : public EventDispatchMediator {
  public:
-  static PassRefPtr<KeyboardEventDispatchMediator> create(
-      PassRefPtr<KeyboardEvent>);
+  explicit KeyboardEventDispatchMediator(PassRefPtr<KeyboardEvent>);
 
  private:
-  explicit KeyboardEventDispatchMediator(PassRefPtr<KeyboardEvent>);
   virtual bool dispatchEvent(EventDispatcher*) const;
 };
 
