@@ -206,6 +206,12 @@ void JSGlobalObject::reset(JSValue prototype) {
   m_functionStructure.set(exec->globalData(), this,
                           JSFunction::createStructure(
                               exec->globalData(), m_functionPrototype.get()));
+  m_namedFunctionStructure.set(
+      exec->globalData(), this,
+      Structure::addPropertyTransition(
+          exec->globalData(), m_functionStructure.get(),
+          exec->globalData().propertyNames->name,
+          DontDelete | ReadOnly | DontEnum, 0, m_functionNameOffset));
   m_internalFunctionStructure.set(
       exec->globalData(), this,
       InternalFunction::createStructure(exec->globalData(),

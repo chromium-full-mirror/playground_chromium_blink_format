@@ -169,6 +169,7 @@ FunctionExecutable::FunctionExecutable(JSGlobalData& globalData,
       m_symbolTable(0) {
   m_firstLine = firstLine;
   m_lastLine = lastLine;
+  m_nameValue.set(globalData, this, jsString(&globalData, name.ustring()));
 }
 
 FunctionExecutable::FunctionExecutable(ExecState* exec,
@@ -190,6 +191,8 @@ FunctionExecutable::FunctionExecutable(ExecState* exec,
       m_symbolTable(0) {
   m_firstLine = firstLine;
   m_lastLine = lastLine;
+  m_nameValue.set(exec->globalData(), this,
+                  jsString(&exec->globalData(), name.ustring()));
 }
 
 JSObject* EvalExecutable::compileInternal(ExecState* exec,
@@ -514,6 +517,8 @@ void FunctionExecutable::visitChildren(SlotVisitor& visitor) {
                  OverridesVisitChildrenWithoutSettingFlag);
   ASSERT(structure()->typeInfo().overridesVisitChildren());
   ScriptExecutable::visitChildren(visitor);
+  if (m_nameValue)
+    visitor.append(&m_nameValue);
   if (m_codeBlockForCall)
     m_codeBlockForCall->visitAggregate(visitor);
   if (m_codeBlockForConstruct)

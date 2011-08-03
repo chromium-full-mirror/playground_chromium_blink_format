@@ -247,7 +247,7 @@ class ScriptExecutable : public ExecutableBase {
         m_features(isInStrictContext ? StrictModeFeature : 0) {
 #if ENABLE(CODEBLOCK_SAMPLING)
     if (SamplingTool* sampler = globalData.interpreter->sampler())
-      sampler->notifyOfScope(*globalData, this);
+      sampler->notifyOfScope(globalData, this);
 #else
     UNUSED_PARAM(globalData);
 #endif
@@ -513,6 +513,7 @@ class FunctionExecutable : public ScriptExecutable {
   }
 
   const Identifier& name() { return m_name; }
+  JSString* nameValue() const { return m_nameValue.get(); }
   size_t parameterCount() const { return m_parameters->size(); }
   unsigned capturedVariableCount() const { return m_numCapturedVariables; }
   UString paramString() const;
@@ -566,6 +567,7 @@ class FunctionExecutable : public ScriptExecutable {
   OwnPtr<FunctionCodeBlock> m_codeBlockForCall;
   OwnPtr<FunctionCodeBlock> m_codeBlockForConstruct;
   Identifier m_name;
+  WriteBarrier<JSString> m_nameValue;
   SharedSymbolTable* m_symbolTable;
 };
 
