@@ -41,7 +41,7 @@ class WebDeviceOrientationController {
   WebDeviceOrientationController(WebCore::DeviceOrientationController* c)
       : m_controller(c) {}
 
-  WEBKIT_API void didChangeDeviceOrientation(const WebDeviceOrientation&);
+  WEBKIT_EXPORT void didChangeDeviceOrientation(const WebDeviceOrientation&);
 
 #if WEBKIT_IMPLEMENTATION
   WebCore::DeviceOrientationController* controller() const;

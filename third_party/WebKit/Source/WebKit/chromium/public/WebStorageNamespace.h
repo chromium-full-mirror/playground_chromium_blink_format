@@ -52,10 +52,10 @@ class WebStorageNamespace {
   // If path is empty, data will not persist. You should call delete on the
   // returned
   // object when you're finished.
-  WEBKIT_API static WebStorageNamespace* createLocalStorageNamespace(
+  WEBKIT_EXPORT static WebStorageNamespace* createLocalStorageNamespace(
       const WebString& backingDirectoryPath,
       unsigned quota);
-  WEBKIT_API static WebStorageNamespace* createSessionStorageNamespace(
+  WEBKIT_EXPORT static WebStorageNamespace* createSessionStorageNamespace(
       unsigned quota);
 
   // The quota for each storage area.  Suggested by the spec.

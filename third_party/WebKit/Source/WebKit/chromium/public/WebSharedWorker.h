@@ -51,7 +51,7 @@ class WebSharedWorker {
  public:
   // Invoked from the worker thread to instantiate a WebSharedWorker that
   // interacts with the WebKit worker components.
-  WEBKIT_API static WebSharedWorker* create(WebCommonWorkerClient*);
+  WEBKIT_EXPORT static WebSharedWorker* create(WebCommonWorkerClient*);
 
   virtual ~WebSharedWorker(){};
 
