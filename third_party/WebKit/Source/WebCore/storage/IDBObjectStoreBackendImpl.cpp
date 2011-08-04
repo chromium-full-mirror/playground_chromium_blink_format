@@ -295,7 +295,7 @@ void IDBObjectStoreBackendImpl::putInternal(
     }
     if (!it->second->addingKeyAllowed(key.get())) {
       callbacks->onError(IDBDatabaseError::create(
-          IDBDatabaseException::UNKNOWN_ERR,
+          IDBDatabaseException::CONSTRAINT_ERR,
           "One of the derived (from a keyPath) keys for an index does not "
           "satisfy its uniqueness requirements."));
       return;
