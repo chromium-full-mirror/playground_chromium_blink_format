@@ -493,7 +493,7 @@ class InspectorInstrumentation {
                                       MessageLevel,
                                       const String& message,
                                       unsigned lineNumber,
-                                      const String& sourceId);
+                                      const String& scriptId);
   static void consoleCountImpl(InstrumentingAgents*,
                                PassRefPtr<ScriptArguments>,
                                PassRefPtr<ScriptCallStack>);

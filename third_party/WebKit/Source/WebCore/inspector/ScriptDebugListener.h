@@ -62,7 +62,7 @@ class ScriptDebugListener {
 
   virtual ~ScriptDebugListener() {}
 
-  virtual void didParseSource(const String& sourceId, const Script&) = 0;
+  virtual void didParseSource(const String& scriptId, const Script&) = 0;
   virtual void failedToParseSource(const String& url,
                                    const String& data,
                                    int firstLine,
