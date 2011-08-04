@@ -3344,9 +3344,15 @@ bool AccessibilityRenderObject::canSetValueAttribute() const {
   if (equalIgnoringCase(getAttribute(aria_readonlyAttr), "true"))
     return false;
 
+  if (isProgressIndicator() || isSlider())
+    return true;
+
+  if (isTextControl() && !isNativeTextControl())
+    return true;
+
   // Any node could be contenteditable, so isReadOnly should be relied upon
   // for this information for all elements.
-  return isProgressIndicator() || isSlider() || !isReadOnly();
+  return !isReadOnly();
 }
 
 bool AccessibilityRenderObject::canSetTextRangeAttributes() const {
