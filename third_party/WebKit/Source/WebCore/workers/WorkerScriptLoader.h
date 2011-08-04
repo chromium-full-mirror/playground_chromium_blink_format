@@ -31,7 +31,7 @@
 #if ENABLE(WORKERS)
 
 #include "KURL.h"
-#include "ResourceRequestBase.h"
+#include "ResourceRequest.h"
 #include "ThreadableLoader.h"
 #include "ThreadableLoaderClient.h"
 
@@ -52,9 +52,8 @@ class WorkerScriptLoader : public RefCounted<WorkerScriptLoader>,
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  static PassRefPtr<WorkerScriptLoader> create(
-      ResourceRequestBase::TargetType targetType) {
-    return adoptRef(new WorkerScriptLoader(targetType));
+  static PassRefPtr<WorkerScriptLoader> create() {
+    return adoptRef(new WorkerScriptLoader());
   }
 
   void loadSynchronously(ScriptExecutionContext*,
@@ -83,10 +82,16 @@ class WorkerScriptLoader : public RefCounted<WorkerScriptLoader>,
       unsigned long /*identifier*/,
       const ResourceResponse&);
 
+#if PLATFORM(CHROMIUM)
+  void setTargetType(ResourceRequest::TargetType targetType) {
+    m_targetType = targetType;
+  }
+#endif
+
  private:
   friend class WTF::RefCounted<WorkerScriptLoader>;
 
-  explicit WorkerScriptLoader(ResourceRequestBase::TargetType);
+  WorkerScriptLoader();
   ~WorkerScriptLoader();
 
   PassOwnPtr<ResourceRequest> createResourceRequest();
@@ -101,8 +106,10 @@ class WorkerScriptLoader : public RefCounted<WorkerScriptLoader>,
   KURL m_responseURL;
   bool m_failed;
   unsigned long m_identifier;
-  ResourceRequestBase::TargetType m_targetType;
   bool m_finishing;
+#if PLATFORM(CHROMIUM)
+  ResourceRequest::TargetType m_targetType;
+#endif
 };
 
 }  // namespace WebCore

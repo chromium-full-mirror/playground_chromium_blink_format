@@ -54,25 +54,6 @@ class ResourceRequestBase {
   WTF_MAKE_FAST_ALLOCATED;
 
  public:
-  // The type of this ResourceRequest, based on how the resource will be used.
-  enum TargetType {
-    TargetIsMainFrame,
-    TargetIsSubframe,
-    TargetIsSubresource,  // Resource is a generic subresource.  (Generally a
-                          // specific type should be specified)
-    TargetIsStyleSheet,
-    TargetIsScript,
-    TargetIsFontResource,
-    TargetIsImage,
-    TargetIsObject,
-    TargetIsMedia,
-    TargetIsWorker,
-    TargetIsSharedWorker,
-    TargetIsPrefetch,
-    TargetIsPrerender,
-    TargetIsFavicon,
-  };
-
   static PassOwnPtr<ResourceRequest> adopt(
       PassOwnPtr<CrossThreadResourceRequestData>);
 
@@ -172,12 +153,6 @@ class ResourceRequestBase {
     m_reportRawHeaders = reportRawHeaders;
   }
 
-  // What this request is for.
-  // FIXME: This should be moved out of ResourceRequestBase,
-  // <https://bugs.webkit.org/show_bug.cgi?id=48483>.
-  TargetType targetType() const { return m_targetType; }
-  void setTargetType(TargetType type) { m_targetType = type; }
-
   static double
   defaultTimeoutInterval();  // May return 0 when using platform default.
   static void setDefaultTimeoutInterval(double);
@@ -193,8 +168,7 @@ class ResourceRequestBase {
         m_reportUploadProgress(false),
         m_reportLoadTiming(false),
         m_reportRawHeaders(false),
-        m_priority(ResourceLoadPriorityLow),
-        m_targetType(TargetIsSubresource) {}
+        m_priority(ResourceLoadPriorityLow) {}
 
   ResourceRequestBase(const KURL& url, ResourceRequestCachePolicy policy)
       : m_url(url),
@@ -207,8 +181,7 @@ class ResourceRequestBase {
         m_reportUploadProgress(false),
         m_reportLoadTiming(false),
         m_reportRawHeaders(false),
-        m_priority(ResourceLoadPriorityLow),
-        m_targetType(TargetIsSubresource) {}
+        m_priority(ResourceLoadPriorityLow) {}
 
   void updatePlatformRequest() const;
   void updateResourceRequest() const;
@@ -236,7 +209,6 @@ class ResourceRequestBase {
   bool m_reportLoadTiming;
   bool m_reportRawHeaders;
   ResourceLoadPriority m_priority;
-  TargetType m_targetType;
 
  private:
   const ResourceRequest& asResourceRequest() const;
@@ -272,7 +244,6 @@ struct CrossThreadResourceRequestDataBase {
   RefPtr<FormData> m_httpBody;
   bool m_allowCookies;
   ResourceLoadPriority m_priority;
-  ResourceRequestBase::TargetType m_targetType;
 };
 
 unsigned initializeMaximumHTTPConnectionCountPerHost();

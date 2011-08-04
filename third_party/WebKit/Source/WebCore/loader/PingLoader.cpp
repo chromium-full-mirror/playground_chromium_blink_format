@@ -54,7 +54,9 @@ void PingLoader::loadImage(Frame* frame, const KURL& url) {
   }
 
   ResourceRequest request(url);
+#if PLATFORM(CHROMIUM)
   request.setTargetType(ResourceRequest::TargetIsImage);
+#endif
   request.setHTTPHeaderField("Cache-Control", "max-age=0");
   if (!SecurityOrigin::shouldHideReferrer(request.url(),
                                           frame->loader()->outgoingReferrer()))
@@ -73,7 +75,9 @@ void PingLoader::sendPing(Frame* frame,
                           const KURL& pingURL,
                           const KURL& destinationURL) {
   ResourceRequest request(pingURL);
+#if PLATFORM(CHROMIUM)
   request.setTargetType(ResourceRequest::TargetIsSubresource);
+#endif
   request.setHTTPMethod("POST");
   request.setHTTPContentType("text/ping");
   request.setHTTPBody(FormData::create("PING"));
@@ -103,7 +107,9 @@ void PingLoader::reportContentSecurityPolicyViolation(
     const KURL& reportURL,
     PassRefPtr<FormData> report) {
   ResourceRequest request(reportURL);
+#if PLATFORM(CHROMIUM)
   request.setTargetType(ResourceRequest::TargetIsSubresource);
+#endif
   request.setHTTPMethod("POST");
   request.setHTTPContentType("application/x-www-form-urlencoded");
   request.setHTTPBody(report);

@@ -39,6 +39,25 @@ class Frame;
 
 class ResourceRequest : public ResourceRequestBase {
  public:
+  // The type of this ResourceRequest, based on how the resource will be used.
+  enum TargetType {
+    TargetIsMainFrame,
+    TargetIsSubframe,
+    TargetIsSubresource,  // Resource is a generic subresource. (Generally a
+                          // specific type should be specified)
+    TargetIsStyleSheet,
+    TargetIsScript,
+    TargetIsFontResource,
+    TargetIsImage,
+    TargetIsObject,
+    TargetIsMedia,
+    TargetIsWorker,
+    TargetIsSharedWorker,
+    TargetIsPrefetch,
+    TargetIsPrerender,
+    TargetIsFavicon,
+  };
+
   class ExtraData : public RefCounted<ExtraData> {
    public:
     virtual ~ExtraData() {}
@@ -50,7 +69,8 @@ class ResourceRequest : public ResourceRequestBase {
         m_requestorProcessID(0),
         m_appCacheHostID(0),
         m_hasUserGesture(false),
-        m_downloadToFile(false) {}
+        m_downloadToFile(false),
+        m_targetType(TargetIsSubresource) {}
 
   ResourceRequest(const KURL& url)
       : ResourceRequestBase(url, UseProtocolCachePolicy),
@@ -58,7 +78,8 @@ class ResourceRequest : public ResourceRequestBase {
         m_requestorProcessID(0),
         m_appCacheHostID(0),
         m_hasUserGesture(false),
-        m_downloadToFile(false) {}
+        m_downloadToFile(false),
+        m_targetType(TargetIsSubresource) {}
 
   ResourceRequest(const KURL& url,
                   const String& referrer,
@@ -68,7 +89,8 @@ class ResourceRequest : public ResourceRequestBase {
         m_requestorProcessID(0),
         m_appCacheHostID(0),
         m_hasUserGesture(false),
-        m_downloadToFile(false) {
+        m_downloadToFile(false),
+        m_targetType(TargetIsSubresource) {
     setHTTPReferrer(referrer);
   }
 
@@ -78,7 +100,8 @@ class ResourceRequest : public ResourceRequestBase {
         m_requestorProcessID(0),
         m_appCacheHostID(0),
         m_hasUserGesture(false),
-        m_downloadToFile(false) {}
+        m_downloadToFile(false),
+        m_targetType(TargetIsSubresource) {}
 
   // Allows the request to be matched up with its requestor.
   int requestorID() const { return m_requestorID; }
@@ -115,6 +138,10 @@ class ResourceRequest : public ResourceRequestBase {
     m_extraData = extraData;
   }
 
+  // What this request is for.
+  TargetType targetType() const { return m_targetType; }
+  void setTargetType(TargetType type) { m_targetType = type; }
+
  private:
   friend class ResourceRequestBase;
 
@@ -131,6 +158,7 @@ class ResourceRequest : public ResourceRequestBase {
   bool m_hasUserGesture;
   bool m_downloadToFile;
   RefPtr<ExtraData> m_extraData;
+  TargetType m_targetType;
 };
 
 struct CrossThreadResourceRequestData
@@ -140,6 +168,7 @@ struct CrossThreadResourceRequestData
   int m_appCacheHostID;
   bool m_hasUserGesture;
   bool m_downloadToFile;
+  ResourceRequest::TargetType m_targetType;
 };
 
 }  // namespace WebCore
