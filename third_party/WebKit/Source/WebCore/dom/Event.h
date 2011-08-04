@@ -149,7 +149,7 @@ class Event : public RefCounted<Event> {
   virtual bool isCloseEvent() const;
 #endif
 #if ENABLE(MEDIA_STREAM)
-  virtual bool isStreamEvent() const;
+  virtual bool isMediaStreamEvent() const;
 #endif
   bool propagationStopped() const {
     return m_propagationStopped || m_immediatePropagationStopped;

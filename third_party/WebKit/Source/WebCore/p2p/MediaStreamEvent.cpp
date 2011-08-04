@@ -26,7 +26,7 @@
  */
 
 #include "config.h"
-#include "StreamEvent.h"
+#include "MediaStreamEvent.h"
 
 #if ENABLE(MEDIA_STREAM)
 
@@ -35,31 +35,32 @@
 
 namespace WebCore {
 
-PassRefPtr<StreamEvent> StreamEvent::create() {
-  return adoptRef(new StreamEvent);
+PassRefPtr<MediaStreamEvent> MediaStreamEvent::create() {
+  return adoptRef(new MediaStreamEvent);
 }
 
-PassRefPtr<StreamEvent> StreamEvent::create(const AtomicString& type,
+PassRefPtr<MediaStreamEvent> MediaStreamEvent::create(
+    const AtomicString& type,
+    bool canBubble,
+    bool cancelable,
+    PassRefPtr<MediaStream> stream) {
+  return adoptRef(new MediaStreamEvent(type, canBubble, cancelable, stream));
+}
+
+MediaStreamEvent::MediaStreamEvent() {}
+
+MediaStreamEvent::MediaStreamEvent(const AtomicString& type,
+                                   bool canBubble,
+                                   bool cancelable,
+                                   PassRefPtr<MediaStream> stream)
+    : Event(type, canBubble, cancelable), m_stream(stream) {}
+
+MediaStreamEvent::~MediaStreamEvent() {}
+
+void MediaStreamEvent::initMediaStreamEvent(const AtomicString& type,
                                             bool canBubble,
                                             bool cancelable,
                                             PassRefPtr<MediaStream> stream) {
-  return adoptRef(new StreamEvent(type, canBubble, cancelable, stream));
-}
-
-StreamEvent::StreamEvent() {}
-
-StreamEvent::StreamEvent(const AtomicString& type,
-                         bool canBubble,
-                         bool cancelable,
-                         PassRefPtr<MediaStream> stream)
-    : Event(type, canBubble, cancelable), m_stream(stream) {}
-
-StreamEvent::~StreamEvent() {}
-
-void StreamEvent::initStreamEvent(const AtomicString& type,
-                                  bool canBubble,
-                                  bool cancelable,
-                                  PassRefPtr<MediaStream> stream) {
   if (dispatched())
     return;
 
@@ -68,7 +69,7 @@ void StreamEvent::initStreamEvent(const AtomicString& type,
   m_stream = stream;
 }
 
-PassRefPtr<MediaStream> StreamEvent::stream() const {
+PassRefPtr<MediaStream> MediaStreamEvent::stream() const {
   return m_stream;
 }
 

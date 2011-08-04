@@ -25,8 +25,8 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef StreamEvent_h
-#define StreamEvent_h
+#ifndef MediaStreamEvent_h
+#define MediaStreamEvent_h
 
 #if ENABLE(MEDIA_STREAM)
 
@@ -37,20 +37,20 @@ namespace WebCore {
 
 class Stream;
 
-class StreamEvent : public Event {
+class MediaStreamEvent : public Event {
  public:
-  virtual ~StreamEvent();
+  virtual ~MediaStreamEvent();
 
-  static PassRefPtr<StreamEvent> create();
-  static PassRefPtr<StreamEvent> create(const AtomicString& type,
-                                        bool canBubble,
-                                        bool cancelable,
-                                        PassRefPtr<MediaStream>);
+  static PassRefPtr<MediaStreamEvent> create();
+  static PassRefPtr<MediaStreamEvent> create(const AtomicString& type,
+                                             bool canBubble,
+                                             bool cancelable,
+                                             PassRefPtr<MediaStream>);
 
-  void initStreamEvent(const AtomicString& type,
-                       bool canBubble,
-                       bool cancelable,
-                       PassRefPtr<MediaStream>);
+  void initMediaStreamEvent(const AtomicString& type,
+                            bool canBubble,
+                            bool cancelable,
+                            PassRefPtr<MediaStream>);
 
   // From EventTarget.
   virtual bool isMediaStreamEvent() const { return true; }
@@ -58,11 +58,11 @@ class StreamEvent : public Event {
   PassRefPtr<MediaStream> stream() const;
 
  private:
-  StreamEvent();
-  StreamEvent(const AtomicString& type,
-              bool canBubble,
-              bool cancelable,
-              PassRefPtr<MediaStream>);
+  MediaStreamEvent();
+  MediaStreamEvent(const AtomicString& type,
+                   bool canBubble,
+                   bool cancelable,
+                   PassRefPtr<MediaStream>);
 
   RefPtr<MediaStream> m_stream;
 };
@@ -71,4 +71,4 @@ class StreamEvent : public Event {
 
 #endif  // ENABLE(MEDIA_STREAM)
 
-#endif  // StreamEvent_h
+#endif  // MediaStreamEvent_h
