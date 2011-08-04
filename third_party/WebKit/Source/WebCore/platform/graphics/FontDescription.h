@@ -85,7 +85,8 @@ class FontDescription {
         m_keywordSize(0),
         m_fontSmoothing(AutoSmoothing),
         m_textRendering(AutoTextRendering),
-        m_isSpecifiedFont(false) {}
+        m_isSpecifiedFont(false),
+        m_script(USCRIPT_COMMON) {}
 
   bool operator==(const FontDescription&) const;
   bool operator!=(const FontDescription& other) const {
@@ -125,6 +126,7 @@ class FontDescription {
   TextRenderingMode textRenderingMode() const {
     return static_cast<TextRenderingMode>(m_textRendering);
   }
+  UScriptCode script() const { return m_script; }
 
   FontTraitsMask traitsMask() const;
   bool isSpecifiedFont() const { return m_isSpecifiedFont; }
@@ -177,6 +179,7 @@ class FontDescription {
   void setWidthVariant(FontWidthVariant widthVariant) {
     m_widthVariant = widthVariant;
   }
+  void setScript(UScriptCode s) { m_script = s; }
 
  private:
   FontFamily m_familyList;  // The list of font families to be used.
@@ -218,6 +221,8 @@ class FontDescription {
   unsigned m_textRendering : 2;  // TextRenderingMode
   bool m_isSpecifiedFont : 1;    // True if a web page specifies a non-generic
                                  // font family as the first font family.
+  UScriptCode m_script;  // Used to help choose an appropriate font for generic
+                         // font families.
 };
 
 inline bool FontDescription::operator==(const FontDescription& other) const {
@@ -236,7 +241,7 @@ inline bool FontDescription::operator==(const FontDescription& other) const {
          m_isSpecifiedFont == other.m_isSpecifiedFont &&
          m_orientation == other.m_orientation &&
          m_textOrientation == other.m_textOrientation &&
-         m_widthVariant == other.m_widthVariant;
+         m_widthVariant == other.m_widthVariant && m_script == other.m_script;
 }
 }
 
