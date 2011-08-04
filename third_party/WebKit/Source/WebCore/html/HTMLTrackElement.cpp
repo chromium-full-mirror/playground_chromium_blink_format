@@ -55,16 +55,16 @@ PassRefPtr<HTMLTrackElement> HTMLTrackElement::create(
 
 void HTMLTrackElement::insertedIntoTree(bool deep) {
   HTMLElement::insertedIntoTree(deep);
-  if (parentNode() && (parentNode()->hasTagName(audioTag) ||
-                       parentNode()->hasTagName(videoTag))) {
+  Element* parent = parentElement();
+  if (parent && parent->isMediaElement()) {
     // TODO(annacc):
     // static_cast<HTMLMediaElement*>(parentNode())->trackWasAdded(this);
   }
 }
 
 void HTMLTrackElement::willRemove() {
-  if (parentNode() && (parentNode()->hasTagName(audioTag) ||
-                       parentNode()->hasTagName(videoTag))) {
+  Element* parent = parentElement();
+  if (parent && parent->isMediaElement()) {
     // TODO(annacc):
     // static_cast<HTMLMediaElement*>(parentNode())->trackWillBeRemoved(this);
   }
