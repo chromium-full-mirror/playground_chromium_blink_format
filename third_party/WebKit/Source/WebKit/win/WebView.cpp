@@ -4797,6 +4797,13 @@ HRESULT WebView::notifyPreferencesChanged(IWebNotification* notification) {
                                      ? NormalRenderingMode
                                      : AlternateRenderingMode);
 
+#if USE(AVFOUNDATION)
+  hr = preferences->avFoundationEnabled(&enabled);
+  if (FAILED(hr))
+    return hr;
+  settings->setAVFoundationEnabled(enabled);
+#endif
+
   COMPtr<IWebPreferencesPrivate> prefsPrivate(Query, preferences);
   if (prefsPrivate) {
     hr = prefsPrivate->authorAndUserStylesEnabled(&enabled);
