@@ -29,6 +29,8 @@ class QTouchWebView;
 
 namespace WebKit {
 
+class SGAgent;
+
 class TouchViewInterface : public ViewInterface {
  public:
   TouchViewInterface(QTouchWebView* viewportView, QTouchWebPage* pageView);
@@ -41,6 +43,8 @@ class TouchViewInterface : public ViewInterface {
   void pinchGestureStarted();
   void pinchGestureRequestUpdate(const QPointF&, qreal);
   void pinchGestureEnded();
+
+  SGAgent* sceneGraphAgent() const;
 
  private:
   /* Implementation of ViewInterface */

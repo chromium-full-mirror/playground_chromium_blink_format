@@ -98,9 +98,11 @@ void TouchViewInterface::pinchGestureEnded() {
   m_viewportView->d->viewportRectUpdated();
 }
 
-void TouchViewInterface::setViewNeedsDisplay(const QRect& invalidatedRect) {
-  m_pageView->update(invalidatedRect);
+SGAgent* TouchViewInterface::sceneGraphAgent() const {
+  return &m_pageView->d->sgAgent;
 }
+
+void TouchViewInterface::setViewNeedsDisplay(const QRect&) {}
 
 QSize TouchViewInterface::drawingAreaSize() {
   return QSize(m_pageView->width(), m_pageView->height());
