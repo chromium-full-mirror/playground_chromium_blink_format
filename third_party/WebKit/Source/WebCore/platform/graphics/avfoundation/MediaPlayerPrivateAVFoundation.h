@@ -46,6 +46,7 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
   virtual void timeChanged(double);
   virtual void seekCompleted(bool);
   virtual void didEnd();
+  virtual void contentsNeedsDisplay() {}
 
   class Notification {
    public:
@@ -66,6 +67,7 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
       PlayerTimeChanged,
       SeekCompleted,
       DurationChanged,
+      ContentsNeedsDisplay,
     };
 
     Notification() : m_type(None), m_time(0), m_finished(false) {}
@@ -271,7 +273,9 @@ class MediaPlayerPrivateAVFoundation : public MediaPlayerPrivateInterface {
   bool m_haveReportedFirstVideoFrame;
   bool m_playWhenFramesAvailable;
 };
-}
 
-#endif
-#endif
+}  // namespace WebCore
+
+#endif  // ENABLE(VIDEO) && USE(AVFOUNDATION)
+
+#endif  // MediaPlayerPrivateAVFoundation_h
