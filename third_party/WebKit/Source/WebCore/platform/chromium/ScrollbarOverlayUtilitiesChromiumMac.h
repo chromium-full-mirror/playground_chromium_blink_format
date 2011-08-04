@@ -32,8 +32,13 @@
 // Public APIs not available on versions of Mac on which we build
 #if (defined(BUILDING_ON_LEOPARD) || defined(BUILDING_ON_SNOW_LEOPARD))
 enum { NSScrollerStyleLegacy = 0, NSScrollerStyleOverlay = 1 };
+
+#ifdef __OBJC__
 typedef NSInteger NSScrollerStyle;
 #endif
+#endif
+
+typedef uint32 wkScrollerStyle;
 
 #ifdef __OBJC__
 @class NSScrollerImp;
@@ -108,7 +113,7 @@ void wkDidBeginScrollGesture(WKScrollbarPainterControllerRef);
 void wkDidEndScrollGesture(WKScrollbarPainterControllerRef);
 void wkScrollbarPainterForceFlashScrollers(WKScrollbarPainterControllerRef);
 void wkSetScrollbarPainterControllerStyle(WKScrollbarPainterControllerRef,
-                                          int newStyle);
+                                          wkScrollerStyle newStyle);
 void wkSetPainterForPainterController(WKScrollbarPainterControllerRef,
                                       WKScrollbarPainterRef,
                                       bool isHorizontal);
@@ -116,7 +121,7 @@ WKScrollbarPainterRef wkVerticalScrollbarPainterForController(
     WKScrollbarPainterControllerRef);
 WKScrollbarPainterRef wkHorizontalScrollbarPainterForController(
     WKScrollbarPainterControllerRef);
-NSScrollerStyle wkScrollbarPainterControllerStyle(
+wkScrollerStyle wkScrollbarPainterControllerStyle(
     WKScrollbarPainterControllerRef);
 
 #endif  // USE(WK_SCROLLBAR_PAINTER)
