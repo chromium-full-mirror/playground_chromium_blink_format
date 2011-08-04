@@ -22,6 +22,7 @@
 #define qdesktopwebview_p_h
 
 #include "qdesktopwebpageproxy.h"
+#include "qwebnavigationcontroller.h"
 #include "ViewInterface.h"
 
 class QDesktopWebView;
@@ -38,6 +39,7 @@ class QDesktopWebViewPrivate : public WebKit::ViewInterface {
   QDesktopWebPageProxy page;
 
   bool isCrashed;
+  QWebNavigationController* navigationController;
 
  private:
   /* Implementation of ViewInterface */

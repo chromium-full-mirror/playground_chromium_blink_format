@@ -44,7 +44,8 @@ QDesktopWebViewPrivate::QDesktopWebViewPrivate(QDesktopWebView* q,
       page(this,
            contextRef ? new QWKContext(contextRef) : defaultWKContext(),
            pageGroupRef),
-      isCrashed(false) {}
+      isCrashed(false),
+      navigationController(0) {}
 
 void QDesktopWebViewPrivate::setViewNeedsDisplay(const QRect& invalidatedArea) {
   q->update(invalidatedArea);
@@ -191,9 +192,10 @@ QString QDesktopWebView::title() const {
   return d->page.title();
 }
 
-QAction* QDesktopWebView::navigationAction(
-    QtWebKit::NavigationAction which) const {
-  return d->page.navigationAction(which);
+QWebNavigationController* QDesktopWebView::navigationController() const {
+  if (!d->navigationController)
+    d->navigationController = new QWebNavigationController(&d->page);
+  return d->navigationController;
 }
 
 static void paintCrashedPage(QPainter* painter, const QRectF& rect) {

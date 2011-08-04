@@ -106,12 +106,14 @@ void QTouchWebPage::geometryChanged(const QRectF& newGeometry,
     d->page->setDrawingAreaSize(newGeometry.size().toSize());
 }
 
-QAction* QTouchWebPage::navigationAction(QtWebKit::NavigationAction which) {
-  return d->page->navigationAction(which);
+QWebNavigationController* QTouchWebPage::navigationController() const {
+  if (!d->navigationController)
+    d->navigationController = new QWebNavigationController(d->page);
+  return d->navigationController;
 }
 
 QTouchWebPagePrivate::QTouchWebPagePrivate(QTouchWebPage* view)
-    : q(view), page(0) {}
+    : q(view), page(0), navigationController(0) {}
 
 void QTouchWebPagePrivate::commitScaleChange() {
   page->setContentsScale(q->scale());
