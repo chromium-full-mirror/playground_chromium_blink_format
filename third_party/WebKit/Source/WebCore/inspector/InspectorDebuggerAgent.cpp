@@ -180,17 +180,23 @@ static bool matches(const String& url, const String& pattern, bool isRegex) {
 }
 
 void InspectorDebuggerAgent::setBreakpointByUrl(
-    ErrorString*,
-    const String& url,
+    ErrorString* errorString,
+    const String* const optionalURL,
+    const String* const optionalURLRegex,
     int lineNumber,
     const int* const optionalColumnNumber,
     const String* const optionalCondition,
-    const bool* const optionalIsRegex,
     String* outBreakpointId,
     RefPtr<InspectorArray>* locations) {
+  if (!optionalURL == !optionalURLRegex) {
+    *errorString = "Either url or urlRegex must be specified.";
+    return;
+  }
+
+  String url = optionalURL ? *optionalURL : *optionalURLRegex;
   int columnNumber = optionalColumnNumber ? *optionalColumnNumber : 0;
   String condition = optionalCondition ? *optionalCondition : "";
-  bool isRegex = optionalIsRegex ? *optionalIsRegex : false;
+  bool isRegex = optionalURLRegex;
 
   String breakpointId = (isRegex ? "/" + url + "/" : url) + ':' +
                         String::number(lineNumber) + ':' +
