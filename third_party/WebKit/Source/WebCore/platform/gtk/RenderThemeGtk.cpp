@@ -512,6 +512,13 @@ String RenderThemeGtk::extraMediaControlsStyleSheet() {
                 sizeof(mediaControlsGtkUserAgentStyleSheet));
 }
 
+#if ENABLE(FULLSCREEN_API)
+String RenderThemeGtk::extraFullScreenStyleSheet() {
+  return String(fullscreenQuickTimeUserAgentStyleSheet,
+                sizeof(fullscreenQuickTimeUserAgentStyleSheet));
+}
+#endif
+
 void RenderThemeGtk::adjustMediaSliderThumbSize(RenderStyle* style) const {
   ASSERT(style->appearance() == MediaSliderThumbPart);
   style->setWidth(Length(m_mediaSliderThumbWidth, Fixed));
