@@ -166,7 +166,7 @@ class RenderBoxModelObject : public RenderObject {
                            const RenderStyle*,
                            const NinePieceImage&,
                            CompositeOperator = CompositeSourceOver);
-  void paintBoxShadow(GraphicsContext*,
+  void paintBoxShadow(const PaintInfo&,
                       const LayoutRect&,
                       const RenderStyle*,
                       ShadowStyle,

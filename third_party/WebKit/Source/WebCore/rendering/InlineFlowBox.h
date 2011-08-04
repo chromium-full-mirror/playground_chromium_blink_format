@@ -138,7 +138,7 @@ class InlineFlowBox : public InlineBox {
                       const FillLayer*,
                       const LayoutRect&,
                       CompositeOperator = CompositeSourceOver);
-  void paintBoxShadow(GraphicsContext*,
+  void paintBoxShadow(const PaintInfo&,
                       RenderStyle*,
                       ShadowStyle,
                       const LayoutRect&);
