@@ -66,7 +66,7 @@ void InspectorRuntimeAgent::evaluate(ErrorString* errorString,
                                      const bool* const includeCommandLineAPI,
                                      const bool* const doNotPauseOnExceptions,
                                      const String* const frameId,
-                                     const bool* const sendResultByValue,
+                                     const bool* const returnByValue,
                                      RefPtr<InspectorObject>* result,
                                      bool* wasThrown) {
   ScriptState* scriptState = 0;
@@ -97,10 +97,9 @@ void InspectorRuntimeAgent::evaluate(ErrorString* errorString,
   }
 #endif
 
-  injectedScript.evaluate(errorString, expression,
-                          objectGroup ? *objectGroup : "",
-                          asBool(includeCommandLineAPI),
-                          asBool(sendResultByValue), result, wasThrown);
+  injectedScript.evaluate(
+      errorString, expression, objectGroup ? *objectGroup : "",
+      asBool(includeCommandLineAPI), asBool(returnByValue), result, wasThrown);
 
 #if ENABLE(JAVASCRIPT_DEBUGGER)
   if (pauseStateChanged)
@@ -113,7 +112,7 @@ void InspectorRuntimeAgent::callFunctionOn(
     const String& objectId,
     const String& expression,
     const RefPtr<InspectorArray>* const optionalArguments,
-    const bool* const sendResultByValue,
+    const bool* const returnByValue,
     RefPtr<InspectorObject>* result,
     bool* wasThrown) {
   InjectedScript injectedScript =
@@ -126,7 +125,7 @@ void InspectorRuntimeAgent::callFunctionOn(
   if (optionalArguments)
     arguments = (*optionalArguments)->toJSONString();
   injectedScript.callFunctionOn(errorString, objectId, expression, arguments,
-                                asBool(sendResultByValue), result, wasThrown);
+                                asBool(returnByValue), result, wasThrown);
 }
 
 void InspectorRuntimeAgent::getProperties(ErrorString* errorString,
