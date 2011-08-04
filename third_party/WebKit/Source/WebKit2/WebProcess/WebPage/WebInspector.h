@@ -62,6 +62,9 @@ class WebInspector : public APIObject {
   void startPageProfiling();
   void stopPageProfiling();
 
+  bool canAttachWindow() const;
+  void requestAttachWindow();
+
  private:
   friend class WebInspectorClient;
   friend class WebInspectorFrontendClient;

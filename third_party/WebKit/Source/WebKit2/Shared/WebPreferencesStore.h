@@ -155,7 +155,13 @@ namespace WebKit {
                                                                   MediaPlaybackAllowsInline,    \
                                                                   mediaPlaybackAllowsInline,    \
                                                                   Bool, bool,                   \
-                                                                  true)
+                                                                  true)                         \
+                                                                  macro(                        \
+                                                                      InspectorStartsAttached,  \
+                                                                      inspectorStartsAttached,  \
+                                                                      Bool,                     \
+                                                                      bool,                     \
+                                                                      true)
 
 #define FOR_EACH_WEBKIT_DOUBLE_PREFERENCE(macro) \
   macro(PDFScaleFactor, pdfScaleFactor, Double, double, 0)
