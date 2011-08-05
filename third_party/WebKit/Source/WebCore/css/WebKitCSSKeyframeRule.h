@@ -47,11 +47,6 @@ class WebKitCSSKeyframeRule : public CSSRule {
 
   virtual ~WebKitCSSKeyframeRule();
 
-  virtual bool isKeyframeRule() { return true; }
-
-  // Inherited from CSSRule
-  virtual unsigned short type() const { return WEBKIT_KEYFRAME_RULE; }
-
   String keyText() const { return m_key; }
   void setKeyText(const String& s) { m_key = s; }
 
@@ -72,6 +67,10 @@ class WebKitCSSKeyframeRule : public CSSRule {
   }
 
  private:
+  virtual bool isKeyframeRule() const { return true; }
+  // Inherited from CSSRule
+  virtual CSSRuleType type() const { return WEBKIT_KEYFRAME_RULE; }
+
   static void parseKeyString(const String& s, Vector<float>& keys);
 
   WebKitCSSKeyframeRule(CSSStyleSheet* parent);

@@ -46,8 +46,7 @@ class CSSRule : public StyleBase {
     WEBKIT_KEYFRAME_RULE
   };
 
-  // FIXME: Change to return CSSRuleType.
-  virtual unsigned short type() const = 0;
+  virtual CSSRuleType type() const = 0;
 
   CSSStyleSheet* parentStyleSheet() const;
   CSSRule* parentRule() const;
@@ -61,7 +60,7 @@ class CSSRule : public StyleBase {
   CSSRule(CSSStyleSheet* parent) : StyleBase(parent) {}
 
  private:
-  virtual bool isRule() { return true; }
+  virtual bool isRule() const { return true; }
 };
 
 }  // namespace WebCore
