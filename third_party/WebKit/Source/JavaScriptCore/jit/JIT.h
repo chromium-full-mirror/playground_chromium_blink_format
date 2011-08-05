@@ -58,6 +58,7 @@
 namespace JSC {
 
 class CodeBlock;
+class FunctionExecutable;
 class JIT;
 class JSPropertyNameIterator;
 class Interpreter;
@@ -447,10 +448,19 @@ class JIT : private JSInterfaceJIT {
 
   void emitWriteBarrier(RegisterID owner, RegisterID scratch);
 
+  template <typename ClassType, typename StructureType>
+  void emitAllocateBasicJSObject(StructureType,
+                                 void* vtable,
+                                 RegisterID result,
+                                 RegisterID storagePtr);
   template <typename T>
   void emitAllocateJSFinalObject(T structure,
                                  RegisterID result,
-                                 RegisterID scratch);
+                                 RegisterID storagePtr);
+  void emitAllocateJSFunction(FunctionExecutable*,
+                              RegisterID scopeChain,
+                              RegisterID result,
+                              RegisterID storagePtr);
 
 #if USE(JSVALUE32_64)
   bool getOperandConstantImmediateInt(unsigned op1,
@@ -749,6 +759,11 @@ class JIT : private JSInterfaceJIT {
                                int src2,
                                RegisterID dst2);
   void emitPutVirtualRegister(unsigned dst, RegisterID from = regT0);
+  void emitStoreCell(unsigned dst,
+                     RegisterID payload,
+                     bool /* only used in JSValue32_64 */ = false) {
+    emitPutVirtualRegister(dst, payload);
+  }
 
   int32_t getConstantOperandImmediateInt(unsigned src);
 
@@ -1202,6 +1217,8 @@ class JIT : private JSInterfaceJIT {
   void emitSlow_op_to_jsnumber(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_to_primitive(Instruction*, Vector<SlowCaseEntry>::iterator&);
   void emitSlow_op_urshift(Instruction*, Vector<SlowCaseEntry>::iterator&);
+  void emitSlow_op_new_func(Instruction*, Vector<SlowCaseEntry>::iterator&);
+  void emitSlow_op_new_func_exp(Instruction*, Vector<SlowCaseEntry>::iterator&);
 
   void emitRightShift(Instruction*, bool isUnsigned);
   void emitRightShiftSlowCase(Instruction*,
