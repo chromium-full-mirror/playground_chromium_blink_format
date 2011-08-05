@@ -66,7 +66,8 @@ class RenderSVGForeignObject : public RenderSVGBlock {
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool fixed,
                                    bool useTransforms,
-                                   TransformState&) const;
+                                   TransformState&,
+                                   bool* wasFixed = 0) const;
   virtual void setNeedsTransformUpdate() { m_needsTransformUpdate = true; }
 
  private:

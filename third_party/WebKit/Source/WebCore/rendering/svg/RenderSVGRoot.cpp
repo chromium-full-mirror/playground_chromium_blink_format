@@ -486,7 +486,8 @@ void RenderSVGRoot::computeRectForRepaint(
 void RenderSVGRoot::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                         bool fixed,
                                         bool useTransforms,
-                                        TransformState& transformState) const {
+                                        TransformState& transformState,
+                                        bool* wasFixed) const {
   ASSERT(!fixed);  // We should have no fixed content in the SVG rendering tree.
   ASSERT(useTransforms);  // mapping a point through SVG w/o respecting
                           // trasnforms is useless.
@@ -495,7 +496,7 @@ void RenderSVGRoot::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
   // way.
   transformState.applyTransform(localToBorderBoxTransform());
   RenderBox::mapLocalToContainer(repaintContainer, fixed, useTransforms,
-                                 transformState);
+                                 transformState, wasFixed);
 }
 
 void RenderSVGRoot::updateCachedBoundaries() {

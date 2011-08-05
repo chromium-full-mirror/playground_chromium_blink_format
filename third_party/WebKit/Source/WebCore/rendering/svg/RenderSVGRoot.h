@@ -104,7 +104,8 @@ class RenderSVGRoot : public RenderBox {
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool useTransforms,
                                    bool fixed,
-                                   TransformState&) const;
+                                   TransformState&,
+                                   bool* wasFixed = 0) const;
 
   void calcViewport();
 
