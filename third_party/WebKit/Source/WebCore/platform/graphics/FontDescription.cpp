@@ -95,4 +95,10 @@ FontTraitsMask FontDescription::traitsMask() const {
       (FontWeight100Mask << (m_weight - FontWeight100)));
 }
 
+FontDescription FontDescription::makeNormalFeatureSettings() const {
+  FontDescription normalDescription(*this);
+  normalDescription.setFeatureSettings(0);
+  return normalDescription;
+}
+
 }  // namespace WebCore
