@@ -831,10 +831,8 @@ class WebView : public IWebView,
   virtual HRESULT STDMETHODCALLTYPE
   removeAllUserContentFromGroup(BSTR groupName);
 
-  virtual HRESULT STDMETHODCALLTYPE
-  setPluginHalterDelegate(IWebPluginHalterDelegate*);
-  virtual HRESULT STDMETHODCALLTYPE
-  pluginHalterDelegate(IWebPluginHalterDelegate**);
+  virtual HRESULT STDMETHODCALLTYPE unused1();
+  virtual HRESULT STDMETHODCALLTYPE unused2();
 
   virtual HRESULT STDMETHODCALLTYPE invalidateBackingStore(const RECT*);
 
@@ -857,10 +855,9 @@ class WebView : public IWebView,
   virtual HRESULT STDMETHODCALLTYPE addVisitedLinks(BSTR* visitedURLs,
                                                     unsigned visitedURLCount);
 
-  virtual HRESULT STDMETHODCALLTYPE isNodeHaltedPlugin(IDOMNode*, BOOL*);
-  virtual HRESULT STDMETHODCALLTYPE restartHaltedPluginForNode(IDOMNode*);
-  virtual HRESULT STDMETHODCALLTYPE hasPluginForNodeBeenHalted(IDOMNode*,
-                                                               BOOL*);
+  virtual HRESULT STDMETHODCALLTYPE unused3();
+  virtual HRESULT STDMETHODCALLTYPE unused4();
+  virtual HRESULT STDMETHODCALLTYPE unused5();
 
   virtual HRESULT STDMETHODCALLTYPE
   setGeolocationProvider(IWebGeolocationProvider* locationProvider);
@@ -1139,7 +1136,6 @@ class WebView : public IWebView,
   COMPtr<IWebHistoryDelegate> m_historyDelegate;
   COMPtr<WebPreferences> m_preferences;
   COMPtr<WebInspector> m_webInspector;
-  COMPtr<IWebPluginHalterDelegate> m_pluginHalterDelegate;
   COMPtr<IWebGeolocationProvider> m_geolocationProvider;
 
   bool m_userAgentOverridden;

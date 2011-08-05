@@ -75,8 +75,6 @@ class MediaStreamController;
 class Node;
 class PageGroup;
 class PluginData;
-class PluginHalter;
-class PluginHalterClient;
 class ProgressTracker;
 class RenderTheme;
 class VisibleSelection;
@@ -118,7 +116,6 @@ class Page {
     EditorClient* editorClient;
     DragClient* dragClient;
     InspectorClient* inspectorClient;
-    OwnPtr<PluginHalterClient> pluginHalterClient;
     GeolocationClient* geolocationClient;
     DeviceMotionClient* deviceMotionClient;
     DeviceOrientationClient* deviceOrientationClient;
@@ -300,10 +297,6 @@ class Page {
   void dnsPrefetchingStateChanged();
   void privateBrowsingStateChanged();
 
-  void didStartPlugin(HaltablePlugin*);
-  void didStopPlugin(HaltablePlugin*);
-  void pluginAllowedRunTimeChanged();
-
   static void setDebuggerForAllPages(JSC::Debugger*);
   void setDebugger(JSC::Debugger*);
   JSC::Debugger* debugger() const { return m_debugger; }
@@ -453,8 +446,6 @@ class Page {
   int m_customHTMLTokenizerChunkSize;
 
   bool m_canStartMedia;
-
-  OwnPtr<PluginHalter> m_pluginHalter;
 
 #if ENABLE(DOM_STORAGE)
   RefPtr<StorageNamespace> m_sessionStorage;
