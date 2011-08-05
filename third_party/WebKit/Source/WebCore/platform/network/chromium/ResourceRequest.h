@@ -56,6 +56,7 @@ class ResourceRequest : public ResourceRequestBase {
     TargetIsPrefetch,
     TargetIsPrerender,
     TargetIsFavicon,
+    TargetIsXHR,
   };
 
   class ExtraData : public RefCounted<ExtraData> {
