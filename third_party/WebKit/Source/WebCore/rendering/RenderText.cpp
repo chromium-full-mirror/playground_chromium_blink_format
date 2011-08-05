@@ -300,7 +300,8 @@ static FloatRect absoluteQuadForTextBox(InlineTextBox* box,
 void RenderText::absoluteRectsForRange(Vector<IntRect>& rects,
                                        unsigned start,
                                        unsigned end,
-                                       bool useSelectionHeight) {
+                                       bool useSelectionHeight,
+                                       bool* wasFixed) {
   // Work around signed/unsigned issues. This function takes unsigneds, and is
   // often passed UINT_MAX
   // to mean "all the way to the end". InlineTextBox coordinates are unsigneds,
@@ -331,12 +332,16 @@ void RenderText::absoluteRectsForRange(Vector<IntRect>& rects,
           r.setX(selectionRect.x());
         }
       }
-      rects.append(localToAbsoluteQuad(FloatQuad(r)).enclosingBoundingBox());
+      rects.append(localToAbsoluteQuad(FloatQuad(r), false, wasFixed)
+                       .enclosingBoundingBox());
     } else {
+      // FIXME: This code is wrong. It's converting local to absolute twice.
+      // http://webkit.org/b/65722
       FloatRect rect =
           absoluteQuadForTextBox(box, start, end, useSelectionHeight);
       if (!rect.isZero())
-        rects.append(localToAbsoluteQuad(rect).enclosingBoundingBox());
+        rects.append(
+            localToAbsoluteQuad(rect, false, wasFixed).enclosingBoundingBox());
     }
   }
 }
@@ -369,6 +374,7 @@ static IntRect ellipsisRectForBox(InlineTextBox* box,
 }
 
 void RenderText::absoluteQuads(Vector<FloatQuad>& quads,
+                               bool* wasFixed,
                                ClippingOption option) {
   for (InlineTextBox* box = firstTextBox(); box; box = box->nextTextBox()) {
     IntRect boundaries = box->calculateBoundaries();
@@ -383,18 +389,19 @@ void RenderText::absoluteQuads(Vector<FloatQuad>& quads,
       else
         boundaries.setHeight(ellipsisRect.maxY() - boundaries.y());
     }
-    quads.append(localToAbsoluteQuad(FloatRect(boundaries)));
+    quads.append(localToAbsoluteQuad(FloatRect(boundaries), false, wasFixed));
   }
 }
 
-void RenderText::absoluteQuads(Vector<FloatQuad>& quads) {
-  absoluteQuads(quads, NoClipping);
+void RenderText::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) {
+  absoluteQuads(quads, wasFixed, NoClipping);
 }
 
 void RenderText::absoluteQuadsForRange(Vector<FloatQuad>& quads,
                                        unsigned start,
                                        unsigned end,
-                                       bool useSelectionHeight) {
+                                       bool useSelectionHeight,
+                                       bool* wasFixed) {
   // Work around signed/unsigned issues. This function takes unsigneds, and is
   // often passed UINT_MAX
   // to mean "all the way to the end". InlineTextBox coordinates are unsigneds,
@@ -425,12 +432,12 @@ void RenderText::absoluteQuadsForRange(Vector<FloatQuad>& quads,
           r.setX(selectionRect.x());
         }
       }
-      quads.append(localToAbsoluteQuad(FloatRect(r)));
+      quads.append(localToAbsoluteQuad(FloatRect(r), false, wasFixed));
     } else {
       FloatRect rect =
           absoluteQuadForTextBox(box, start, end, useSelectionHeight);
       if (!rect.isZero())
-        quads.append(localToAbsoluteQuad(rect));
+        quads.append(localToAbsoluteQuad(rect, false, wasFixed));
     }
   }
 }

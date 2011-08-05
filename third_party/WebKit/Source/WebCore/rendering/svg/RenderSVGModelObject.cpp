@@ -89,8 +89,9 @@ void RenderSVGModelObject::absoluteRects(Vector<LayoutRect>&,
   ASSERT_NOT_REACHED();
 }
 
-void RenderSVGModelObject::absoluteQuads(Vector<FloatQuad>& quads) {
-  quads.append(localToAbsoluteQuad(strokeBoundingBox()));
+void RenderSVGModelObject::absoluteQuads(Vector<FloatQuad>& quads,
+                                         bool* wasFixed) {
+  quads.append(localToAbsoluteQuad(strokeBoundingBox(), false, wasFixed));
 }
 
 void RenderSVGModelObject::willBeDestroyed() {

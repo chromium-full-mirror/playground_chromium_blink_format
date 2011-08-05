@@ -1418,7 +1418,7 @@ IntRect AccessibilityRenderObject::boundingBoxRect() const {
   // absoluteQuads should be used.
   Vector<FloatQuad> quads;
   if (obj->isText())
-    toRenderText(obj)->absoluteQuads(quads, RenderText::ClipToEllipsis);
+    toRenderText(obj)->absoluteQuads(quads, 0, RenderText::ClipToEllipsis);
   else if (isWebArea())
     obj->absoluteQuads(quads);
   else

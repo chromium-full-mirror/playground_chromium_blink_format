@@ -62,7 +62,7 @@ class RenderSVGModelObject : public RenderObject {
 
   virtual void absoluteRects(Vector<LayoutRect>&,
                              const LayoutPoint& accumulatedOffset);
-  virtual void absoluteQuads(Vector<FloatQuad>&);
+  virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed);
 
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool useTransforms,

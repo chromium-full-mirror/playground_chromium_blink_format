@@ -245,8 +245,8 @@ VisiblePosition RenderSVGText::positionForPoint(
       LayoutPoint(pointInContents.x(), closestBox->y()));
 }
 
-void RenderSVGText::absoluteQuads(Vector<FloatQuad>& quads) {
-  quads.append(localToAbsoluteQuad(strokeBoundingBox()));
+void RenderSVGText::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) {
+  quads.append(localToAbsoluteQuad(strokeBoundingBox(), false, wasFixed));
 }
 
 void RenderSVGText::paint(PaintInfo& paintInfo, const IntPoint&) {

@@ -88,16 +88,18 @@ void RenderSVGInline::mapLocalToContainer(
                                         fixed, transformState, wasFixed);
 }
 
-void RenderSVGInline::absoluteQuads(Vector<FloatQuad>& quads) {
+void RenderSVGInline::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) {
   RenderObject* object = RenderSVGText::locateRenderSVGTextAncestor(this);
   if (!object)
     return;
 
   FloatRect textBoundingBox = object->strokeBoundingBox();
   for (InlineFlowBox* box = firstLineBox(); box; box = box->nextLineBox())
-    quads.append(localToAbsoluteQuad(FloatRect(
-        textBoundingBox.x() + box->x(), textBoundingBox.y() + box->y(),
-        box->logicalWidth(), box->logicalHeight())));
+    quads.append(localToAbsoluteQuad(
+        FloatRect(textBoundingBox.x() + box->x(),
+                  textBoundingBox.y() + box->y(), box->logicalWidth(),
+                  box->logicalHeight()),
+        false, wasFixed));
 }
 
 void RenderSVGInline::willBeDestroyed() {

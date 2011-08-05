@@ -60,16 +60,20 @@ class RenderText : public RenderObject {
   void absoluteRectsForRange(Vector<IntRect>&,
                              unsigned startOffset = 0,
                              unsigned endOffset = UINT_MAX,
-                             bool useSelectionHeight = false);
+                             bool useSelectionHeight = false,
+                             bool* wasFixed = 0);
 
-  virtual void absoluteQuads(Vector<FloatQuad>&);
+  virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed);
   void absoluteQuadsForRange(Vector<FloatQuad>&,
                              unsigned startOffset = 0,
                              unsigned endOffset = UINT_MAX,
-                             bool useSelectionHeight = false);
+                             bool useSelectionHeight = false,
+                             bool* wasFixed = 0);
 
   enum ClippingOption { NoClipping, ClipToEllipsis };
-  void absoluteQuads(Vector<FloatQuad>&, ClippingOption option = NoClipping);
+  void absoluteQuads(Vector<FloatQuad>&,
+                     bool* wasFixed = 0,
+                     ClippingOption = NoClipping);
 
   virtual VisiblePosition positionForPoint(const LayoutPoint&);
 
