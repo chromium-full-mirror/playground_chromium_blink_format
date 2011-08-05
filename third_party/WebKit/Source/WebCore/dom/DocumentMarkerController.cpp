@@ -709,7 +709,7 @@ void DocumentMarkerController::clearDescriptionOnMarkersIntersectingRange(
         continue;
       }
 
-      marker.clearDescription();
+      marker.clearDetails();
     }
   }
 }
