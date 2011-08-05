@@ -922,13 +922,6 @@ DELEGATE_TO_IMPL_9R(mapTexSubImage2DCHROMIUM,
                     void*)
 DELEGATE_TO_IMPL_1(unmapTexSubImage2DCHROMIUM, const void*)
 
-void GraphicsContext3DInternal::copyTextureToParentTextureCHROMIUM(
-    Platform3DObject texture,
-    Platform3DObject parentTexture) {
-  m_impl->setParentContext(m_webViewImpl->graphicsContext3D());
-  m_impl->copyTextureToParentTextureCHROMIUM(texture, parentTexture);
-}
-
 DELEGATE_TO_IMPL_10(blitFramebufferCHROMIUM,
                     GC3Dint,
                     GC3Dint,

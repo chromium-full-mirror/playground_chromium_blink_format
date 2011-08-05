@@ -80,7 +80,6 @@ class RenderTheme;
 class VisibleSelection;
 class ScrollableArea;
 class Settings;
-class GraphicsContext3D;
 class SpeechInput;
 class SpeechInputClient;
 #if ENABLE(DOM_STORAGE)
@@ -306,8 +305,6 @@ class Page {
   static void allVisitedStateChanged(PageGroup*);
   static void visitedStateChanged(PageGroup*, LinkHash visitedHash);
 
-  GraphicsContext3D* sharedGraphicsContext3D();
-
 #if ENABLE(DOM_STORAGE)
   StorageNamespace* sessionStorage(bool optionalCreate = true);
   void setSessionStorage(PassRefPtr<StorageNamespace>);
@@ -377,10 +374,6 @@ class Page {
 
   OwnPtr<Chrome> m_chrome;
   OwnPtr<DragCaretController> m_dragCaretController;
-
-#if ENABLE(ACCELERATED_2D_CANVAS)
-  RefPtr<GraphicsContext3D> m_sharedGraphicsContext3D;
-#endif
 
 #if ENABLE(DRAG_SUPPORT)
   OwnPtr<DragController> m_dragController;

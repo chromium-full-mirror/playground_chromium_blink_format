@@ -42,7 +42,6 @@ class Extensions3DChromium : public Extensions3D {
   //   GL_CHROMIUM_strict_attribs : indicating a GL error is generated for
   //   out-of-bounds buffer accesses.
   //   GL_CHROMIUM_map_sub
-  //   GL_CHROMIUM_copy_texture_to_parent_texture
   //   GL_CHROMIUM_swapbuffers_complete_callback
   //   GL_CHROMIUM_rate_limit_offscreen_context
 
@@ -93,10 +92,6 @@ class Extensions3DChromium : public Extensions3D {
                                  unsigned type,
                                  unsigned access);
   void unmapTexSubImage2DCHROMIUM(const void*);
-
-  // GL_CHROMIUM_copy_texture_to_parent_texture
-  void copyTextureToParentTextureCHROMIUM(unsigned texture,
-                                          unsigned parentTexture);
 
   // GL_CHROMIUM_swapbuffers_complete_callback
   class SwapBuffersCompleteCallbackCHROMIUM {

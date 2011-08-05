@@ -41,11 +41,7 @@
 namespace WebCore {
 
 CanvasLayerChromium::CanvasLayerChromium(GraphicsLayerChromium* owner)
-    : LayerChromium(owner),
-      m_textureChanged(true),
-      m_textureId(0),
-      m_hasAlpha(true),
-      m_premultipliedAlpha(true) {}
+    : LayerChromium(owner), m_hasAlpha(true), m_premultipliedAlpha(true) {}
 
 CanvasLayerChromium::~CanvasLayerChromium() {}
 
@@ -57,7 +53,7 @@ void CanvasLayerChromium::pushPropertiesTo(CCLayerImpl* layer) {
   LayerChromium::pushPropertiesTo(layer);
 
   CCCanvasLayerImpl* canvasLayer = static_cast<CCCanvasLayerImpl*>(layer);
-  canvasLayer->setTextureId(m_textureId);
+  canvasLayer->setTextureId(textureId());
   canvasLayer->setHasAlpha(m_hasAlpha);
   canvasLayer->setPremultipliedAlpha(m_premultipliedAlpha);
 }

@@ -391,11 +391,6 @@ class GraphicsContext3DInternal {
                                  GC3Denum access);
   void unmapTexSubImage2DCHROMIUM(const void*);
 
-  // GL_CHROMIUM_copy_texture_to_parent_texture
-  bool supportsCopyTextureToParentTextureCHROMIUM();
-  void copyTextureToParentTextureCHROMIUM(Platform3DObject texture,
-                                          Platform3DObject parentTexture);
-
   // GL_CHROMIUM_framebuffer_multisample
   void blitFramebufferCHROMIUM(GC3Dint srcX0,
                                GC3Dint srcY0,

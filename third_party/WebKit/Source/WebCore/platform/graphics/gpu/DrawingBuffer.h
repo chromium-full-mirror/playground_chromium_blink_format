@@ -96,22 +96,6 @@ class DrawingBuffer : public RefCounted<DrawingBuffer> {
   void publishToPlatformLayer();
 #endif
 
-#if PLATFORM(CHROMIUM)
-  class WillPublishCallback {
-    WTF_MAKE_NONCOPYABLE(WillPublishCallback);
-
-   public:
-    WillPublishCallback() {}
-    virtual ~WillPublishCallback() {}
-
-    virtual void willPublish() = 0;
-  };
-
-  void setWillPublishCallback(PassOwnPtr<WillPublishCallback> callback) {
-    m_callback = callback;
-  }
-#endif
-
 #if USE(SKIA)
   void setGrContext(GrContext* ctx);
   void getGrPlatformSurfaceDesc(GrPlatformSurfaceDesc*);
@@ -126,10 +110,6 @@ class DrawingBuffer : public RefCounted<DrawingBuffer> {
                 const IntSize&,
                 bool multisampleExtensionSupported,
                 bool packedDepthStencilExtensionSupported);
-
-  // Platform specific function called after reset() so each platform can do
-  // extra work if needed
-  void didReset();
 
   RefPtr<GraphicsContext3D> m_context;
   IntSize m_size;
@@ -150,7 +130,6 @@ class DrawingBuffer : public RefCounted<DrawingBuffer> {
   Platform3DObject m_multisampleColorBuffer;
 
 #if PLATFORM(CHROMIUM)
-  OwnPtr<WillPublishCallback> m_callback;
 #if USE(ACCELERATED_COMPOSITING)
   RefPtr<Canvas2DLayerChromium> m_platformLayer;
 #endif
