@@ -36,7 +36,6 @@ namespace WebCore {
 class Document;
 class DocumentFragment;
 class Element;
-class HTMLElement;
 class KURL;
 class Node;
 class Range;
@@ -54,7 +53,7 @@ PassRefPtr<DocumentFragment> createFragmentFromMarkup(
 PassRefPtr<DocumentFragment> createFragmentFromNodes(Document*,
                                                      const Vector<Node*>&);
 
-bool isPlainTextMarkup(Node*);
+bool isPlainTextMarkup(Node* node);
 
 String createMarkup(const Range*,
                     Vector<Node*>* = 0,
@@ -71,14 +70,6 @@ String createFullMarkup(const Range*);
 
 String urlToMarkup(const KURL&, const String& title);
 String imageToMarkup(const KURL&, Element*);
-
-enum ShouldIncludeParagraphSeparators {
-  DoNotIncludeParagraphSeparators,
-  IncludeParagraphSeparators
-};
-HTMLElement* ancestorToRetainStructureAndAppearance(
-    Node*,
-    ShouldIncludeParagraphSeparators = DoNotIncludeParagraphSeparators);
 }
 
 #endif  // markup_h

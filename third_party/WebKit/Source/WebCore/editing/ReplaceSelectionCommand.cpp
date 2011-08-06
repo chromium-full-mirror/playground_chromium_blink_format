@@ -864,12 +864,6 @@ static Node* enclosingInline(Node* node) {
   return node;
 }
 
-static bool nodeHasAttributesToPreserve(const HTMLElement* element) {
-  const NamedNodeMap* attributeMap = element->attributeMap();
-  return attributeMap && !attributeMap->isEmpty() &&
-         (attributeMap->length() > 1 || !element->hasAttribute(styleAttr));
-}
-
 static bool isInlineNodeWithStyle(const Node* node) {
   // We don't want to skip over any block elements.
   if (!node->renderer() || !node->renderer()->isInline())
@@ -890,7 +884,12 @@ static bool isInlineNodeWithStyle(const Node* node) {
 
   // We can skip inline elements that don't have attributes or whose only
   // attribute is the style attribute.
-  return !nodeHasAttributesToPreserve(static_cast<const HTMLElement*>(node));
+  const NamedNodeMap* attributeMap = element->attributeMap();
+  if (!attributeMap || attributeMap->isEmpty() ||
+      (attributeMap->length() == 1 && element->hasAttribute(styleAttr)))
+    return true;
+
+  return false;
 }
 
 void ReplaceSelectionCommand::doApply() {
@@ -1082,9 +1081,7 @@ void ReplaceSelectionCommand::doApply() {
   // our style spans and for positions inside list items
   // since insertAsListItems already does the right thing.
   if (!m_matchStyle && !enclosingList(insertionPos.containerNode()) &&
-      isStyleSpan(fragment.firstChild()) &&
-      VisiblePosition(firstPositionInNode(insertionPos.containerNode())) ==
-          VisiblePosition(lastPositionInNode(insertionPos.containerNode()))) {
+      isStyleSpan(fragment.firstChild())) {
     if (insertionPos.containerNode()->isTextNode() &&
         insertionPos.offsetInContainerNode() &&
         !insertionPos.atLastEditingPositionForNode()) {
@@ -1093,21 +1090,12 @@ void ReplaceSelectionCommand::doApply() {
       insertionPos = firstPositionInNode(insertionPos.containerNode());
     }
 
-    RefPtr<Node> nodeToSplitTo =
-        highestEnclosingNodeOfType(insertionPos, isInlineNodeWithStyle);
-    if (HTMLElement* ancestor = ancestorToRetainStructureAndAppearance(
-            nodeToSplitTo ? nodeToSplitTo.get() : insertionPos.containerNode(),
-            IncludeParagraphSeparators)) {
-      if (ancestor->parentNode() &&
-          unsplittableElementForPosition(insertionPos)
-              ->contains(ancestor->parentNode()) &&
-          !nodeHasAttributesToPreserve(ancestor))
-        nodeToSplitTo = ancestor;
-    }
-    if (nodeToSplitTo) {
-      if (insertionPos.containerNode() != nodeToSplitTo->parentNode()) {
+    // FIXME: isInlineNodeWithStyle does not check editability.
+    if (RefPtr<Node> nodeToSplitTo =
+            highestEnclosingNodeOfType(insertionPos, isInlineNodeWithStyle)) {
+      if (insertionPos.containerNode() != nodeToSplitTo) {
         nodeToSplitTo = splitTreeToNode(insertionPos.anchorNode(),
-                                        nodeToSplitTo->parentNode())
+                                        nodeToSplitTo.get(), true)
                             .get();
         insertionPos = positionInParentBeforeNode(nodeToSplitTo.get());
       }
