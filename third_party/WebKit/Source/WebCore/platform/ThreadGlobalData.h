@@ -42,7 +42,6 @@ using WTF::ThreadSpecific;
 namespace WebCore {
 
 class EventNames;
-class LineBreakIteratorPool;
 class ThreadTimers;
 
 struct ICUConverterWrapper;
@@ -62,7 +61,6 @@ class ThreadGlobalData {
 
 #if USE(ICU_UNICODE)
   ICUConverterWrapper& cachedConverterICU() { return *m_cachedConverterICU; }
-  LineBreakIteratorPool& lineBreakIteratorPool();
 #endif
 
 #if PLATFORM(MAC)
@@ -79,7 +77,6 @@ class ThreadGlobalData {
 
 #if USE(ICU_UNICODE)
   ICUConverterWrapper* m_cachedConverterICU;
-  OwnPtr<LineBreakIteratorPool> m_lineBreakIteratorPool;
 #endif
 
 #if PLATFORM(MAC)
