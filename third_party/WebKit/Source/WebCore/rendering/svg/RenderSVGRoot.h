@@ -45,6 +45,15 @@ class RenderSVGRoot : public RenderBox {
   const RenderObjectChildList* children() const { return &m_children; }
   RenderObjectChildList* children() { return &m_children; }
 
+  bool needsSizeNegotiationWithHostDocument() const {
+    return m_needsSizeNegotiationWithHostDocument;
+  }
+
+  void scheduledSizeNegotiationWithHostDocument() {
+    ASSERT(m_needsSizeNegotiationWithHostDocument);
+    m_needsSizeNegotiationWithHostDocument = false;
+  }
+
   bool isLayoutSizeChanged() const { return m_isLayoutSizeChanged; }
   virtual void setNeedsBoundariesUpdate() {
     m_needsBoundariesOrTransformUpdate = true;
@@ -56,7 +65,6 @@ class RenderSVGRoot : public RenderBox {
  private:
   LayoutUnit computeIntrinsicWidth(LayoutUnit replacedWidth) const;
   LayoutUnit computeIntrinsicHeight(LayoutUnit replacedHeight) const;
-  void negotiateSizeWithHostDocumentIfNeeded();
 
   virtual RenderObjectChildList* virtualChildren() { return children(); }
   virtual const RenderObjectChildList* virtualChildren() const {
@@ -126,7 +134,7 @@ class RenderSVGRoot : public RenderBox {
   mutable AffineTransform m_localToParentTransform;
   bool m_isLayoutSizeChanged : 1;
   bool m_needsBoundariesOrTransformUpdate : 1;
-  bool m_didNegotiateSize : 1;
+  bool m_needsSizeNegotiationWithHostDocument : 1;
 };
 
 inline RenderSVGRoot* toRenderSVGRoot(RenderObject* object) {

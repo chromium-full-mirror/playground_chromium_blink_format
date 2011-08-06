@@ -45,6 +45,7 @@ class IntRect;
 class KURL;
 class Node;
 class Page;
+class RenderBox;
 class RenderEmbeddedObject;
 class RenderLayer;
 class RenderObject;
@@ -323,6 +324,8 @@ class FrameView : public ScrollView {
 
   void setAnimatorsAreActive();
 
+  RenderBox* embeddedContentBox() const;
+
  protected:
   virtual bool scrollContentsFastPath(const IntSize& scrollDelta,
                                       const IntRect& rectToScroll,
@@ -353,6 +356,7 @@ class FrameView : public ScrollView {
 
   void updateOverflowStatus(bool horizontalOverflow, bool verticalOverflow);
 
+  void forceLayoutParentViewIfNeeded();
   void performPostLayoutTasks();
 
   virtual void repaintContentRectangle(const IntRect&, bool immediate);
