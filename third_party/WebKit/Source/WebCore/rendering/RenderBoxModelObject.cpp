@@ -1533,6 +1533,24 @@ void RenderBoxModelObject::paintOneBorderSide(
   }
 }
 
+static LayoutRect calculateSideRect(const RoundedRect& outerBorder,
+                                    const BorderEdge edges[],
+                                    int side) {
+  LayoutRect sideRect = outerBorder.rect();
+  int width = edges[side].width;
+
+  if (side == BSTop)
+    sideRect.setHeight(width);
+  else if (side == BSBottom)
+    sideRect.shiftYEdgeTo(sideRect.maxY() - width);
+  else if (side == BSLeft)
+    sideRect.setWidth(width);
+  else
+    sideRect.shiftXEdgeTo(sideRect.maxX() - width);
+
+  return sideRect;
+}
+
 void RenderBoxModelObject::paintBorderSides(
     GraphicsContext* graphicsContext,
     const RenderStyle* style,
@@ -1552,8 +1570,7 @@ void RenderBoxModelObject::paintBorderSides(
     roundedPath.addRoundedRect(outerBorder);
 
   if (edges[BSTop].shouldRender() && includesEdge(edgeSet, BSTop)) {
-    LayoutRect sideRect = outerBorder.rect();
-    sideRect.setHeight(edges[BSTop].width);
+    LayoutRect sideRect = calculateSideRect(outerBorder, edges, BSTop);
 
     bool usePath =
         renderRadii && (borderStyleHasInnerDetail(edges[BSTop].style) ||
@@ -1567,8 +1584,7 @@ void RenderBoxModelObject::paintBorderSides(
   }
 
   if (edges[BSBottom].shouldRender() && includesEdge(edgeSet, BSBottom)) {
-    LayoutRect sideRect = outerBorder.rect();
-    sideRect.shiftYEdgeTo(sideRect.maxY() - edges[BSBottom].width);
+    LayoutRect sideRect = calculateSideRect(outerBorder, edges, BSBottom);
 
     bool usePath = renderRadii &&
                    (borderStyleHasInnerDetail(edges[BSBottom].style) ||
@@ -1582,8 +1598,7 @@ void RenderBoxModelObject::paintBorderSides(
   }
 
   if (edges[BSLeft].shouldRender() && includesEdge(edgeSet, BSLeft)) {
-    LayoutRect sideRect = outerBorder.rect();
-    sideRect.setWidth(edges[BSLeft].width);
+    LayoutRect sideRect = calculateSideRect(outerBorder, edges, BSLeft);
 
     bool usePath =
         renderRadii && (borderStyleHasInnerDetail(edges[BSLeft].style) ||
@@ -1597,8 +1612,7 @@ void RenderBoxModelObject::paintBorderSides(
   }
 
   if (edges[BSRight].shouldRender() && includesEdge(edgeSet, BSRight)) {
-    LayoutRect sideRect = outerBorder.rect();
-    sideRect.shiftXEdgeTo(sideRect.maxX() - edges[BSRight].width);
+    LayoutRect sideRect = calculateSideRect(outerBorder, edges, BSRight);
 
     bool usePath = renderRadii &&
                    (borderStyleHasInnerDetail(edges[BSRight].style) ||
@@ -1700,6 +1714,7 @@ void RenderBoxModelObject::paintBorder(const PaintInfo& info,
     const BorderEdge& currEdge = edges[i];
     if (currEdge.presentButInvisible()) {
       allEdgesVisible = false;
+      allEdgesShareColor = false;
       continue;
     }
 
@@ -1728,10 +1743,9 @@ void RenderBoxModelObject::paintBorder(const PaintInfo& info,
 
   // isRenderable() check avoids issue described in
   // https://bugs.webkit.org/show_bug.cgi?id=38787
-  if (haveAllSolidEdges && allEdgesVisible && allEdgesShareColor &&
-      innerBorder.isRenderable()) {
+  if (haveAllSolidEdges && allEdgesShareColor && innerBorder.isRenderable()) {
     // Fast path for drawing all solid edges.
-    if (outerBorder.isRounded() || haveAlphaColor) {
+    if (allEdgesVisible && (outerBorder.isRounded() || haveAlphaColor)) {
       Path path;
 
       if (outerBorder.isRounded() &&
@@ -1749,12 +1763,26 @@ void RenderBoxModelObject::paintBorder(const PaintInfo& info,
       graphicsContext->setFillColor(edges[firstVisibleEdge].color,
                                     style->colorSpace());
       graphicsContext->fillPath(path);
-    } else
-      paintBorderSides(graphicsContext, style, outerBorder, innerBorder, edges,
-                       AllBorderEdges, bleedAvoidance, includeLogicalLeftEdge,
-                       includeLogicalRightEdge, antialias);
+      return;
+    }
+    // Avoid creating transparent layers
+    if (!allEdgesVisible && !outerBorder.isRounded() && haveAlphaColor) {
+      Path path;
 
-    return;
+      for (int i = BSTop; i <= BSLeft; ++i) {
+        const BorderEdge& currEdge = edges[i];
+        if (currEdge.shouldRender()) {
+          LayoutRect sideRect = calculateSideRect(outerBorder, edges, i);
+          path.addRect(sideRect);
+        }
+      }
+
+      graphicsContext->setFillRule(RULE_NONZERO);
+      graphicsContext->setFillColor(edges[firstVisibleEdge].color,
+                                    style->colorSpace());
+      graphicsContext->fillPath(path);
+      return;
+    }
   }
 
   bool clipToOuterBorder = outerBorder.isRounded();
