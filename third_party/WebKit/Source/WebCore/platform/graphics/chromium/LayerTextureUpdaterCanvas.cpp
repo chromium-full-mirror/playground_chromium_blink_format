@@ -250,8 +250,10 @@ bool LayerTextureUpdaterSkPicture::createFrameBuffer() {
                                  Extensions3D::DEPTH24_STENCIL8,
                                  m_bufferSize.width(), m_bufferSize.height());
   context()->framebufferRenderbuffer(
-      GraphicsContext3D::FRAMEBUFFER,
-      GraphicsContext3D::DEPTH_STENCIL_ATTACHMENT,
+      GraphicsContext3D::FRAMEBUFFER, GraphicsContext3D::DEPTH_ATTACHMENT,
+      GraphicsContext3D::RENDERBUFFER, m_depthStencilBuffer);
+  context()->framebufferRenderbuffer(
+      GraphicsContext3D::FRAMEBUFFER, GraphicsContext3D::STENCIL_ATTACHMENT,
       GraphicsContext3D::RENDERBUFFER, m_depthStencilBuffer);
 
   // Create a skia gpu canvas.
