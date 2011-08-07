@@ -429,6 +429,14 @@ bool AccessibilityUIElement::attributedStringRangeIsMisspelled(unsigned,
   return false;
 }
 
+AccessibilityUIElement AccessibilityUIElement::uiElementForSearchPredicate(
+    AccessibilityUIElement* startElement,
+    bool isDirectionNext,
+    JSStringRef searchKey,
+    JSStringRef searchText) {
+  return 0;
+}
+
 AccessibilityUIElement AccessibilityUIElement::cellForColumnAndRow(
     unsigned column,
     unsigned row) {
