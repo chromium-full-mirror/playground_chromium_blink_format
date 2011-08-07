@@ -147,6 +147,7 @@ class JSCell {
   bool fastGetOwnPropertySlot(ExecState*,
                               const Identifier& propertyName,
                               PropertySlot&);
+  JSValue fastGetOwnProperty(ExecState*, const UString&);
 
   static ptrdiff_t structureOffset() {
     return OBJECT_OFFSETOF(JSCell, m_structure);

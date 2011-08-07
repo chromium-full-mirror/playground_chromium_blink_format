@@ -267,6 +267,7 @@ class StringImpl : public StringImplBase {
     ASSERT(m_hash);
     return m_hash;
   }
+  bool hasHash() const { return m_hash; }
 
   ALWAYS_INLINE void deref() {
     m_refCountAndFlags -= s_refCountIncrement;
