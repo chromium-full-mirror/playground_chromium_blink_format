@@ -49,6 +49,17 @@ class RenderFlexibleBox : public RenderBlock {
   virtual void layoutBlock(bool relayoutChildren,
                            int pageLogicalHeight = 0,
                            BlockLayoutPass = NormalLayoutPass);
+
+ private:
+  class FlexibleBoxIterator;
+
+  void layoutHorizontalBlock(bool relayoutChildren);
+
+  void computePreferredSize(bool relayoutChildren,
+                            FlexibleBoxIterator&,
+                            LayoutUnit&,
+                            float& totalPositiveFlexibility,
+                            float& totalNegativeFlexibility);
 };
 
 }  // namespace WebCore
