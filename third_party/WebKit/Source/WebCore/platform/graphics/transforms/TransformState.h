@@ -36,8 +36,6 @@
 namespace WebCore {
 
 class TransformState {
-  WTF_MAKE_NONCOPYABLE(TransformState);
-
  public:
   enum TransformDirection {
     ApplyTransformDirection,
@@ -68,6 +66,10 @@ class TransformState {
         m_mapPoint(false),
         m_mapQuad(true),
         m_direction(mappingDirection) {}
+
+  TransformState(const TransformState& other) { *this = other; }
+
+  TransformState& operator=(const TransformState&);
 
   void setQuad(const FloatQuad& quad) { m_lastPlanarQuad = quad; }
 

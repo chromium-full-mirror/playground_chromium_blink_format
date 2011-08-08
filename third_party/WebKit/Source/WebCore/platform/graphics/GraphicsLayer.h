@@ -424,7 +424,7 @@ class GraphicsLayer {
   // with updates drawn into the window. These methods flush internal batched
   // state on this layer
   // and descendant layers, and this layer only.
-  virtual void syncCompositingState() {}
+  virtual void syncCompositingState(const FloatRect& /* clipRect */) {}
   virtual void syncCompositingStateForThisLayerOnly() {}
 
   // Return a string with a human readable form of the layer tree, If debug is

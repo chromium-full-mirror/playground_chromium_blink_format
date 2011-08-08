@@ -37,9 +37,15 @@
 #include <wtf/RetainPtr.h>
 #include <wtf/text/StringHash.h>
 
+// Enable this to add a light red wash over the visible portion of Tiled Layers,
+// as computed
+// by syncCompositingState().
+// #define VISIBLE_TILE_WASH
+
 namespace WebCore {
 
 class PlatformCALayer;
+class TransformState;
 
 class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
  public:
@@ -126,11 +132,12 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   virtual void pageScaleFactorChanged();
 
   void recursiveCommitChanges(
+      const TransformState&,
       float pageScaleFactor = 1,
       const FloatPoint& positionRelativeToBase = FloatPoint(),
       bool affectedByPageScale = false);
 
-  virtual void syncCompositingState();
+  virtual void syncCompositingState(const FloatRect&);
   virtual void syncCompositingStateForThisLayerOnly();
 
   bool allowTiledLayer() const { return m_allowTiledLayer; }
@@ -149,10 +156,8 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
       const {
     return contentsOrientation();
   }
-  virtual void platformCALayerPaintContents(GraphicsContext& context,
-                                            const IntRect& clip) {
-    paintGraphicsLayerContents(context, clip);
-  }
+  virtual void platformCALayerPaintContents(GraphicsContext&,
+                                            const IntRect& clip);
   virtual bool platformCALayerShowDebugBorders() const {
     return showDebugBorders();
   }
@@ -447,6 +452,10 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   OwnPtr<LayerMap> m_layerClones;
   OwnPtr<LayerMap> m_structuralLayerClones;
   OwnPtr<LayerMap> m_contentsLayerClones;
+
+#ifdef VISIBLE_TILE_WASH
+  RefPtr<PlatformCALayer> m_visibleTileWashLayer;
+#endif
 
   enum ContentsLayerPurpose {
     NoContentsLayer = 0,
