@@ -88,7 +88,9 @@ String RenderThemeChromiumSkia::extraDefaultStyleSheet() {
   return String(themeWinUserAgentStyleSheet,
                 sizeof(themeWinUserAgentStyleSheet)) +
          String(themeChromiumSkiaUserAgentStyleSheet,
-                sizeof(themeChromiumSkiaUserAgentStyleSheet));
+                sizeof(themeChromiumSkiaUserAgentStyleSheet)) +
+         String(themeChromiumUserAgentStyleSheet,
+                sizeof(themeChromiumUserAgentStyleSheet));
 }
 
 String RenderThemeChromiumSkia::extraQuirksStyleSheet() {

@@ -80,6 +80,7 @@ class RenderThemeChromiumMac : public RenderThemeMac {
 
  private:
   virtual void updateActiveState(NSCell*, const RenderObject*);
+  virtual String extraDefaultStyleSheet();
 };
 
 }  // namespace WebCore
