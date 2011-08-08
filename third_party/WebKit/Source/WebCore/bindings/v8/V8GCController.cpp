@@ -81,17 +81,18 @@ namespace WebCore {
 //    V8GCController::unregisterGlobalHandle(type, host, handle);
 // #endif
 //
+typedef HashMap<v8::Value*, GlobalHandleInfo*> GlobalHandleMap;
 
-static GlobalHandleMap& currentGlobalHandleMap() {
-  return V8BindingPerIsolateData::current()->globalHandleMap();
+static GlobalHandleMap& globalHandleMap() {
+  DEFINE_STATIC_LOCAL(GlobalHandleMap, staticGlobalHandleMap, ());
+  return staticGlobalHandleMap;
 }
 
 // The function is the place to set the break point to inspect
 // live global handles. Leaks are often come from leaked global handles.
 static void enumerateGlobalHandles() {
-  GlobalHandleMap& globalHandleMap = currentGlobalHandleMap();
-  for (GlobalHandleMap::iterator it = globalHandleMap.begin(),
-                                 end = globalHandleMap.end();
+  for (GlobalHandleMap::iterator it = globalHandleMap().begin(),
+                                 end = globalHandleMap().end();
        it != end; ++it) {
     GlobalHandleInfo* info = it->second;
     UNUSED_PARAM(info);
@@ -103,16 +104,14 @@ static void enumerateGlobalHandles() {
 void V8GCController::registerGlobalHandle(GlobalHandleType type,
                                           void* host,
                                           v8::Persistent<v8::Value> handle) {
-  GlobalHandleMap& globalHandleMap = currentGlobalHandleMap();
-  ASSERT(!globalHandleMap.contains(*handle));
-  globalHandleMap.set(*handle, new GlobalHandleInfo(host, type));
+  ASSERT(!globalHandleMap().contains(*handle));
+  globalHandleMap().set(*handle, new GlobalHandleInfo(host, type));
 }
 
 void V8GCController::unregisterGlobalHandle(void* host,
                                             v8::Persistent<v8::Value> handle) {
-  GlobalHandleMap& globalHandleMap = currentGlobalHandleMap();
-  ASSERT(globalHandleMap.contains(*handle));
-  GlobalHandleInfo* info = globalHandleMap.take(*handle);
+  ASSERT(globalHandleMap().contains(*handle));
+  GlobalHandleInfo* info = globalHandleMap().take(*handle);
   ASSERT(info->m_host == host);
   delete info;
 }

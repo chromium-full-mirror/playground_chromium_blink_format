@@ -82,7 +82,7 @@ static void v8MessageHandler(v8::Handle<v8::Message> message,
 WorkerContextExecutionProxy::WorkerContextExecutionProxy(
     WorkerContext* workerContext)
     : m_workerContext(workerContext), m_recursion(0) {
-  initIsolate();
+  initV8();
 }
 
 WorkerContextExecutionProxy::~WorkerContextExecutionProxy() {
@@ -105,13 +105,10 @@ void WorkerContextExecutionProxy::dispose() {
   }
 }
 
-void WorkerContextExecutionProxy::initIsolate() {
+void WorkerContextExecutionProxy::initV8() {
   // Tell V8 not to call the default OOM handler, binding code will handle it.
   v8::V8::IgnoreOutOfMemoryException();
   v8::V8::SetFatalErrorHandler(reportFatalErrorInV8);
-
-  v8::V8::SetGlobalGCPrologueCallback(&V8GCController::gcPrologue);
-  v8::V8::SetGlobalGCEpilogueCallback(&V8GCController::gcEpilogue);
 
   v8::ResourceConstraints resource_constraints;
   uint32_t here;

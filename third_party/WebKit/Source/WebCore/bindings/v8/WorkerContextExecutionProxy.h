@@ -77,7 +77,7 @@ class WorkerContextExecutionProxy {
   }
 
  private:
-  void initIsolate();
+  void initV8();
   bool initContextIfNeeded();
   void dispose();
 
