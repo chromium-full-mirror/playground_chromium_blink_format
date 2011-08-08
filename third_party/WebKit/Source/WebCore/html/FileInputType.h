@@ -39,7 +39,6 @@
 
 namespace WebCore {
 
-class Chrome;
 class FileList;
 
 class FileInputType : public BaseButtonInputType,
@@ -81,7 +80,6 @@ class FileInputType : public BaseButtonInputType,
   void receiveDropForDirectoryUpload(const Vector<String>&);
 #endif
   void requestIcon(const Vector<String>&);
-  Chrome* chrome() const;
 
   RefPtr<FileList> m_fileList;
   RefPtr<Icon> m_icon;

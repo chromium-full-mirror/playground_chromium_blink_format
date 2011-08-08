@@ -41,6 +41,8 @@
 namespace WebCore {
 
 class BeforeTextInsertedEvent;
+class Chrome;
+class Color;
 class DateComponents;
 class Event;
 class FileList;
@@ -94,7 +96,7 @@ class InputType {
 
 #if ENABLE(INPUT_COLOR)
   virtual bool isColorControl() const;
-#endif  // ENABLE(INPUT_COLOR)
+#endif
   virtual bool isCheckbox() const;
   virtual bool isEmailField() const;
   virtual bool isFileUpload() const;
@@ -213,6 +215,7 @@ class InputType {
   virtual bool rendererIsNeeded();
   virtual RenderObject* createRenderer(RenderArena*, RenderStyle*) const;
   virtual void attach();
+  virtual void detach();
   virtual void minOrMaxAttributeChanged();
   virtual void stepAttributeChanged();
   virtual void altAttributeChanged();
@@ -272,6 +275,7 @@ class InputType {
   void dispatchSimulatedClickIfActive(KeyboardEvent*) const;
   // We can't make this a static const data member because VC++ doesn't like it.
   static double defaultStepBase() { return 0.0; }
+  Chrome* chrome() const;
 
  private:
   // Raw pointer because the HTMLInputElement object owns this InputType object.
