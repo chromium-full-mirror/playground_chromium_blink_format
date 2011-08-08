@@ -151,7 +151,7 @@ class EditingStyle : public RefCounted<EditingStyle> {
   void mergeInlineStyleOfElement(StyledElement*);
   void mergeStyleFromRules(StyledElement*);
   void mergeStyleFromRulesForSerialization(StyledElement*);
-  void removeStyleFromRules(StyledElement*);
+  void removeStyleFromRulesAndContext(StyledElement*, Node* context);
 
   float fontSizeDelta() const { return m_fontSizeDelta; }
   bool hasFontSizeDelta() const { return m_fontSizeDelta != NoFontDelta; }
@@ -176,6 +176,7 @@ class EditingStyle : public RefCounted<EditingStyle> {
       EditingStyle* extractedStyle,
       Vector<CSSPropertyID>* conflictingProperties) const;
   void mergeStyle(CSSMutableStyleDeclaration*);
+  void removePropertiesInElementDefaultStyle(StyledElement*);
 
   RefPtr<CSSMutableStyleDeclaration> m_mutableStyle;
   bool m_shouldUseFixedDefaultFontSize;
