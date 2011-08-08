@@ -1057,6 +1057,11 @@ void WebView::updateBackingStore(FrameView* frameView,
 }
 
 void WebView::performLayeredWindowUpdate() {
+  // The backing store may have been destroyed if the window rect was set to
+  // zero height or zero width.
+  if (!m_backingStoreBitmap)
+    return;
+
   HDC hdcScreen = ::GetDC(m_viewWindow);
   OwnPtr<HDC> hdcMem = adoptPtr(::CreateCompatibleDC(hdcScreen));
   HBITMAP hbmOld = static_cast<HBITMAP>(
