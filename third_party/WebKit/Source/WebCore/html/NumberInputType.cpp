@@ -147,7 +147,7 @@ bool NumberInputType::sizeShouldIncludeDecoration(int defaultSize,
 
   if (maxValueDouble < minValueDouble) {
     maxValueDouble = minValueDouble;
-    maxValueDecimalPlaces = maxValueDecimalPlaces;
+    maxValueDecimalPlaces = minValueDecimalPlaces;
   }
 
   unsigned stepValueDecimalPlaces;
