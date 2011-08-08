@@ -1103,7 +1103,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
 
   enum ApplyTransformOrigin { IncludeTransformOrigin, ExcludeTransformOrigin };
   void applyTransform(TransformationMatrix&,
-                      const IntSize& borderBoxSize,
+                      const LayoutSize& borderBoxSize,
                       ApplyTransformOrigin = IncludeTransformOrigin) const;
   void setPageScaleTransform(float);
 
@@ -1353,19 +1353,19 @@ class RenderStyle : public RefCounted<RenderStyle> {
         LengthSize(Length(s.width(), Fixed), Length(s.height(), Fixed)));
   }
 
-  RoundedRect getRoundedBorderFor(const IntRect& borderRect,
+  RoundedRect getRoundedBorderFor(const LayoutRect& borderRect,
                                   bool includeLogicalLeftEdge = true,
                                   bool includeLogicalRightEdge = true) const;
   RoundedRect getRoundedInnerBorderFor(
-      const IntRect& borderRect,
+      const LayoutRect& borderRect,
       bool includeLogicalLeftEdge = true,
       bool includeLogicalRightEdge = true) const;
 
-  RoundedRect getRoundedInnerBorderFor(const IntRect& borderRect,
-                                       int topWidth,
-                                       int bottomWidth,
-                                       int leftWidth,
-                                       int rightWidth,
+  RoundedRect getRoundedInnerBorderFor(const LayoutRect& borderRect,
+                                       LayoutUnit topWidth,
+                                       LayoutUnit bottomWidth,
+                                       LayoutUnit leftWidth,
+                                       LayoutUnit rightWidth,
                                        bool includeLogicalLeftEdge,
                                        bool includeLogicalRightEdge) const;
 
