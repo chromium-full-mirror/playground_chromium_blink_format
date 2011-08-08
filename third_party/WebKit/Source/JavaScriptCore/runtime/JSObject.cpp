@@ -119,6 +119,13 @@ void JSObject::put(ExecState* exec,
     // match Mozilla.
     if (!value.isObject() && !value.isNull())
       return;
+
+    if (!isExtensible()) {
+      if (slot.isStrictMode())
+        throwTypeError(exec, StrictModeReadonlyPropertyWriteError);
+      return;
+    }
+
     if (!setPrototypeWithCycleCheck(exec->globalData(), value))
       throwError(exec, createError(exec, "cyclic __proto__ value"));
     return;
