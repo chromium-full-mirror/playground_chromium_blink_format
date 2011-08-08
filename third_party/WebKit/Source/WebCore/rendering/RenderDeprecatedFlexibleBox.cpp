@@ -132,7 +132,7 @@ void RenderDeprecatedFlexibleBox::calcHorizontalPrefWidths() {
     if (child->isPositioned() || child->style()->visibility() == COLLAPSE)
       continue;
 
-    int margin = marginWidthForChild(child);
+    LayoutUnit margin = marginWidthForChild(child);
     m_minPreferredLogicalWidth += child->minPreferredLogicalWidth() + margin;
     m_maxPreferredLogicalWidth += child->maxPreferredLogicalWidth() + margin;
   }
@@ -146,8 +146,8 @@ void RenderDeprecatedFlexibleBox::calcVerticalPrefWidths() {
     if (child->isPositioned() || child->style()->visibility() == COLLAPSE)
       continue;
 
-    int margin = marginWidthForChild(child);
-    int width = child->minPreferredLogicalWidth() + margin;
+    LayoutUnit margin = marginWidthForChild(child);
+    LayoutUnit width = child->minPreferredLogicalWidth() + margin;
     m_minPreferredLogicalWidth = max(width, m_minPreferredLogicalWidth);
 
     width = child->maxPreferredLogicalWidth() + margin;
@@ -199,7 +199,7 @@ void RenderDeprecatedFlexibleBox::computePreferredLogicalWidths() {
             computeContentBoxLogicalWidth(style()->maxWidth().value()));
   }
 
-  int borderAndPadding = borderAndPaddingLogicalWidth();
+  LayoutUnit borderAndPadding = borderAndPaddingLogicalWidth();
   m_minPreferredLogicalWidth += borderAndPadding;
   m_maxPreferredLogicalWidth += borderAndPadding;
 
@@ -219,7 +219,7 @@ void RenderDeprecatedFlexibleBox::layoutBlock(bool relayoutChildren,
                                     hasTransform() || hasReflection() ||
                                         style()->isFlippedBlocksWritingMode());
 
-  IntSize previousSize = size();
+  LayoutSize previousSize = size();
 
   computeLogicalWidth();
   computeLogicalHeight();
@@ -250,7 +250,7 @@ void RenderDeprecatedFlexibleBox::layoutBlock(bool relayoutChildren,
   else
     layoutVerticalBox(relayoutChildren);
 
-  int oldClientAfterEdge = clientLogicalBottom();
+  LayoutUnit oldClientAfterEdge = clientLogicalBottom();
   computeLogicalHeight();
 
   if (previousSize.height() != height())
@@ -332,13 +332,14 @@ static void gatherFlexChildrenInfo(FlexBoxIterator& iterator,
 }
 
 void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
-  int toAdd = borderBottom() + paddingBottom() + horizontalScrollbarHeight();
-  int yPos = borderTop() + paddingTop();
-  int xPos = borderLeft() + paddingLeft();
+  LayoutUnit toAdd =
+      borderBottom() + paddingBottom() + horizontalScrollbarHeight();
+  LayoutUnit yPos = borderTop() + paddingTop();
+  LayoutUnit xPos = borderLeft() + paddingLeft();
   bool heightSpecified = false;
-  int oldHeight = 0;
+  LayoutUnit oldHeight = 0;
 
-  int remainingSpace = 0;
+  LayoutUnit remainingSpace = 0;
 
   FlexBoxIterator iterator(this);
   unsigned int highestFlexGroup = 0;
@@ -360,7 +361,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
     // Our first pass is done without flexing.  We simply lay the children
     // out within the box.  We have to do a layout first in order to determine
     // our box's intrinsic height.
-    int maxAscent = 0, maxDescent = 0;
+    LayoutUnit maxAscent = 0, maxDescent = 0;
     for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
       // make sure we relayout children if we need it.
       if (relayoutChildren ||
@@ -382,11 +383,11 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
 
       // Update our height and overflow height.
       if (style()->boxAlign() == BBASELINE) {
-        int ascent = child->firstLineBoxBaseline();
+        LayoutUnit ascent = child->firstLineBoxBaseline();
         if (ascent == -1)
           ascent = child->height() + child->marginBottom();
         ascent += child->marginTop();
-        int descent =
+        LayoutUnit descent =
             (child->marginTop() + child->height() + child->marginBottom()) -
             ascent;
 
@@ -438,7 +439,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
       // elements
       // fill the height of a containing box by default.
       // Now do a layout.
-      int oldChildHeight = child->height();
+      LayoutUnit oldChildHeight = child->height();
       child->computeLogicalHeight();
       if (oldChildHeight != child->height())
         child->setChildNeedsLayout(true, false);
@@ -450,14 +451,14 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
 
       // We can place the child now, using our value of box-align.
       xPos += child->marginLeft();
-      int childY = yPos;
+      LayoutUnit childY = yPos;
       switch (style()->boxAlign()) {
         case BCENTER:
-          childY +=
-              child->marginTop() +
-              max(0, (contentHeight() - (child->height() + child->marginTop() +
+          childY += child->marginTop() +
+                    max<LayoutUnit>(0, (contentHeight() -
+                                        (child->height() + child->marginTop() +
                                          child->marginBottom())) /
-                         2);
+                                           2);
           break;
         case BBASELINE: {
           int ascent = child->firstLineBoxBaseline();
@@ -502,7 +503,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
       for (unsigned int i = start; i <= end && remainingSpace; i++) {
         // Always start off by assuming the group can get all the remaining
         // space.
-        int groupRemainingSpace = remainingSpace;
+        LayoutUnit groupRemainingSpace = remainingSpace;
         do {
           // Flexing consists of multiple passes, since we have to change ratios
           // every time an object hits its max/min-width
@@ -511,23 +512,24 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
           // computing the allowed growth before an object hits its min/max
           // width (and thus
           // forces a totalFlex recomputation).
-          int groupRemainingSpaceAtBeginning = groupRemainingSpace;
+          LayoutUnit groupRemainingSpaceAtBeginning = groupRemainingSpace;
           float totalFlex = 0.0f;
           for (RenderBox* child = iterator.first(); child;
                child = iterator.next()) {
             if (allowedChildFlex(child, expanding, i))
               totalFlex += child->style()->boxFlex();
           }
-          int spaceAvailableThisPass = groupRemainingSpace;
+          LayoutUnit spaceAvailableThisPass = groupRemainingSpace;
           for (RenderBox* child = iterator.first(); child;
                child = iterator.next()) {
-            int allowedFlex = allowedChildFlex(child, expanding, i);
+            LayoutUnit allowedFlex = allowedChildFlex(child, expanding, i);
             if (allowedFlex) {
-              int projectedFlex =
-                  (allowedFlex == INT_MAX)
+              LayoutUnit projectedFlex =
+                  (allowedFlex == numeric_limits<LayoutUnit>::max())
                       ? allowedFlex
-                      : (int)(allowedFlex *
-                              (totalFlex / child->style()->boxFlex()));
+                      : static_cast<LayoutUnit>(
+                            allowedFlex *
+                            (totalFlex / child->style()->boxFlex()));
               spaceAvailableThisPass =
                   expanding ? min(spaceAvailableThisPass, projectedFlex)
                             : max(spaceAvailableThisPass, projectedFlex);
@@ -547,8 +549,9 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
                child && spaceAvailableThisPass && totalFlex;
                child = iterator.next()) {
             if (allowedChildFlex(child, expanding, i)) {
-              int spaceAdd = (int)(spaceAvailableThisPass *
-                                   (child->style()->boxFlex() / totalFlex));
+              LayoutUnit spaceAdd = static_cast<LayoutUnit>(
+                  spaceAvailableThisPass *
+                  (child->style()->boxFlex() / totalFlex));
               if (spaceAdd) {
                 child->setOverrideSize(
                     LayoutSize(child->overrideWidth() + spaceAdd, 0));
@@ -566,7 +569,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
           if (groupRemainingSpace == groupRemainingSpaceAtBeginning) {
             // This is not advancing, avoid getting stuck by distributing the
             // remaining pixels.
-            int spaceAdd = groupRemainingSpace > 0 ? 1 : -1;
+            LayoutUnit spaceAdd = groupRemainingSpace > 0 ? 1 : -1;
             for (RenderBox* child = iterator.first();
                  child && groupRemainingSpace; child = iterator.next()) {
               if (allowedChildFlex(child, expanding, i)) {
@@ -596,7 +599,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
       ((style()->isLeftToRightDirection() && style()->boxPack() != BSTART) ||
        (!style()->isLeftToRightDirection() && style()->boxPack() != BEND))) {
     // Children must be repositioned.
-    int offset = 0;
+    LayoutUnit offset = 0;
     if (style()->boxPack() == BJUSTIFY) {
       // Determine the total number of children.
       int totalChildren = 0;
@@ -626,7 +629,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
           remainingSpace -= (remainingSpace / totalChildren);
           --totalChildren;
 
-          placeChild(child, child->location() + IntSize(offset, 0));
+          placeChild(child, child->location() + LayoutSize(offset, 0));
         }
       }
     } else {
@@ -639,7 +642,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
         if (child->isPositioned())
           continue;
 
-        placeChild(child, child->location() + IntSize(offset, 0));
+        placeChild(child, child->location() + LayoutSize(offset, 0));
       }
     }
   }
@@ -653,12 +656,13 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren) {
 }
 
 void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
-  int yPos = borderTop() + paddingTop();
-  int toAdd = borderBottom() + paddingBottom() + horizontalScrollbarHeight();
+  LayoutUnit yPos = borderTop() + paddingTop();
+  LayoutUnit toAdd =
+      borderBottom() + paddingBottom() + horizontalScrollbarHeight();
   bool heightSpecified = false;
-  int oldHeight = 0;
+  LayoutUnit oldHeight = 0;
 
-  int remainingSpace = 0;
+  LayoutUnit remainingSpace = 0;
 
   FlexBoxIterator iterator(this);
   unsigned int highestFlexGroup = 0;
@@ -682,7 +686,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
   // out within the box.
   do {
     setHeight(borderTop() + paddingTop());
-    int minHeight = height() + toAdd;
+    LayoutUnit minHeight = height() + toAdd;
 
     for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
       // Make sure we relayout children if we need it.
@@ -718,15 +722,15 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
       child->layoutIfNeeded();
 
       // We can place the child now, using our value of box-align.
-      int childX = borderLeft() + paddingLeft();
+      LayoutUnit childX = borderLeft() + paddingLeft();
       switch (style()->boxAlign()) {
         case BCENTER:
         case BBASELINE:  // Baseline just maps to center for vertical boxes
-          childX +=
-              child->marginLeft() +
-              max(0, (contentWidth() - (child->width() + child->marginLeft() +
-                                        child->marginRight())) /
-                         2);
+          childX += child->marginLeft() +
+                    max<LayoutUnit>(0, (contentWidth() -
+                                        (child->width() + child->marginLeft() +
+                                         child->marginRight())) /
+                                           2);
           break;
         case BEND:
           if (!style()->isLeftToRightDirection())
@@ -743,7 +747,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
       }
 
       // Place the child.
-      placeChild(child, IntPoint(childX, height()));
+      placeChild(child, LayoutPoint(childX, height()));
       setHeight(height() + child->height() + child->marginBottom());
     }
 
@@ -792,7 +796,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
       for (unsigned int i = start; i <= end && remainingSpace; i++) {
         // Always start off by assuming the group can get all the remaining
         // space.
-        int groupRemainingSpace = remainingSpace;
+        LayoutUnit groupRemainingSpace = remainingSpace;
         do {
           // Flexing consists of multiple passes, since we have to change ratios
           // every time an object hits its max/min-width
@@ -801,23 +805,24 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
           // computing the allowed growth before an object hits its min/max
           // width (and thus
           // forces a totalFlex recomputation).
-          int groupRemainingSpaceAtBeginning = groupRemainingSpace;
+          LayoutUnit groupRemainingSpaceAtBeginning = groupRemainingSpace;
           float totalFlex = 0.0f;
           for (RenderBox* child = iterator.first(); child;
                child = iterator.next()) {
             if (allowedChildFlex(child, expanding, i))
               totalFlex += child->style()->boxFlex();
           }
-          int spaceAvailableThisPass = groupRemainingSpace;
+          LayoutUnit spaceAvailableThisPass = groupRemainingSpace;
           for (RenderBox* child = iterator.first(); child;
                child = iterator.next()) {
-            int allowedFlex = allowedChildFlex(child, expanding, i);
+            LayoutUnit allowedFlex = allowedChildFlex(child, expanding, i);
             if (allowedFlex) {
-              int projectedFlex =
-                  (allowedFlex == INT_MAX)
+              LayoutUnit projectedFlex =
+                  (allowedFlex == numeric_limits<LayoutUnit>::max())
                       ? allowedFlex
-                      : (int)(allowedFlex *
-                              (totalFlex / child->style()->boxFlex()));
+                      : static_cast<LayoutUnit>(
+                            allowedFlex *
+                            (totalFlex / child->style()->boxFlex()));
               spaceAvailableThisPass =
                   expanding ? min(spaceAvailableThisPass, projectedFlex)
                             : max(spaceAvailableThisPass, projectedFlex);
@@ -837,8 +842,9 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
                child && spaceAvailableThisPass && totalFlex;
                child = iterator.next()) {
             if (allowedChildFlex(child, expanding, i)) {
-              int spaceAdd = (int)(spaceAvailableThisPass *
-                                   (child->style()->boxFlex() / totalFlex));
+              LayoutUnit spaceAdd = static_cast<LayoutUnit>(
+                  spaceAvailableThisPass *
+                  (child->style()->boxFlex() / totalFlex));
               if (spaceAdd) {
                 child->setOverrideSize(
                     LayoutSize(0, child->overrideHeight() + spaceAdd));
@@ -856,7 +862,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
           if (groupRemainingSpace == groupRemainingSpaceAtBeginning) {
             // This is not advancing, avoid getting stuck by distributing the
             // remaining pixels.
-            int spaceAdd = groupRemainingSpace > 0 ? 1 : -1;
+            LayoutUnit spaceAdd = groupRemainingSpace > 0 ? 1 : -1;
             for (RenderBox* child = iterator.first();
                  child && groupRemainingSpace; child = iterator.next()) {
               if (allowedChildFlex(child, expanding, i)) {
@@ -882,7 +888,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
 
   if (style()->boxPack() != BSTART && remainingSpace > 0) {
     // Children must be repositioned.
-    int offset = 0;
+    LayoutUnit offset = 0;
     if (style()->boxPack() == BJUSTIFY) {
       // Determine the total number of children.
       int totalChildren = 0;
@@ -912,7 +918,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
           offset += remainingSpace / totalChildren;
           remainingSpace -= (remainingSpace / totalChildren);
           --totalChildren;
-          placeChild(child, child->location() + IntSize(0, offset));
+          placeChild(child, child->location() + LayoutSize(0, offset));
         }
       }
     } else {
@@ -924,7 +930,7 @@ void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren) {
            child = iterator.next()) {
         if (child->isPositioned())
           continue;
-        placeChild(child, child->location() + IntSize(0, offset));
+        placeChild(child, child->location() + LayoutSize(0, offset));
       }
     }
   }
@@ -1060,8 +1066,8 @@ void RenderDeprecatedFlexibleBox::applyLineClamp(FlexBoxIterator& iterator,
 }
 
 void RenderDeprecatedFlexibleBox::placeChild(RenderBox* child,
-                                             const IntPoint& location) {
-  IntRect oldRect = child->frameRect();
+                                             const LayoutPoint& location) {
+  LayoutRect oldRect = child->frameRect();
 
   // Place the child.
   child->setLocation(location);
@@ -1075,9 +1081,9 @@ void RenderDeprecatedFlexibleBox::placeChild(RenderBox* child,
     child->repaintDuringLayoutIfMoved(oldRect);
 }
 
-int RenderDeprecatedFlexibleBox::allowedChildFlex(RenderBox* child,
-                                                  bool expanding,
-                                                  unsigned int group) {
+LayoutUnit RenderDeprecatedFlexibleBox::allowedChildFlex(RenderBox* child,
+                                                         bool expanding,
+                                                         unsigned int group) {
   if (child->isPositioned() || child->style()->boxFlex() == 0.0f ||
       child->style()->boxFlexGroup() != group)
     return 0;
@@ -1085,8 +1091,9 @@ int RenderDeprecatedFlexibleBox::allowedChildFlex(RenderBox* child,
   if (expanding) {
     if (isHorizontal()) {
       // FIXME: For now just handle fixed values.
-      int maxWidth = INT_MAX;
-      int width = child->overrideWidth() - child->borderAndPaddingWidth();
+      LayoutUnit maxWidth = numeric_limits<LayoutUnit>::max();
+      LayoutUnit width =
+          child->overrideWidth() - child->borderAndPaddingWidth();
       if (!child->style()->maxWidth().isUndefined() &&
           child->style()->maxWidth().isFixed())
         maxWidth = child->style()->maxWidth().value();
@@ -1094,26 +1101,27 @@ int RenderDeprecatedFlexibleBox::allowedChildFlex(RenderBox* child,
         maxWidth = child->maxPreferredLogicalWidth();
       else if (child->style()->maxWidth().type() == MinIntrinsic)
         maxWidth = child->minPreferredLogicalWidth();
-      if (maxWidth == INT_MAX)
+      if (maxWidth == numeric_limits<LayoutUnit>::max())
         return maxWidth;
-      return max(0, maxWidth - width);
+      return max<LayoutUnit>(0, maxWidth - width);
     } else {
       // FIXME: For now just handle fixed values.
-      int maxHeight = INT_MAX;
-      int height = child->overrideHeight() - child->borderAndPaddingHeight();
+      LayoutUnit maxHeight = numeric_limits<LayoutUnit>::max();
+      LayoutUnit height =
+          child->overrideHeight() - child->borderAndPaddingHeight();
       if (!child->style()->maxHeight().isUndefined() &&
           child->style()->maxHeight().isFixed())
         maxHeight = child->style()->maxHeight().value();
-      if (maxHeight == INT_MAX)
+      if (maxHeight == numeric_limits<LayoutUnit>::max())
         return maxHeight;
-      return max(0, maxHeight - height);
+      return max<LayoutUnit>(0, maxHeight - height);
     }
   }
 
   // FIXME: For now just handle fixed values.
   if (isHorizontal()) {
-    int minWidth = child->minPreferredLogicalWidth();
-    int width = child->overrideWidth() - child->borderAndPaddingWidth();
+    LayoutUnit minWidth = child->minPreferredLogicalWidth();
+    LayoutUnit width = child->overrideWidth() - child->borderAndPaddingWidth();
     if (child->style()->minWidth().isFixed())
       minWidth = child->style()->minWidth().value();
     else if (child->style()->minWidth().type() == Intrinsic)
@@ -1121,13 +1129,14 @@ int RenderDeprecatedFlexibleBox::allowedChildFlex(RenderBox* child,
     else if (child->style()->minWidth().type() == MinIntrinsic)
       minWidth = child->minPreferredLogicalWidth();
 
-    int allowedShrinkage = min(0, minWidth - width);
+    LayoutUnit allowedShrinkage = min<LayoutUnit>(0, minWidth - width);
     return allowedShrinkage;
   } else {
     if (child->style()->minHeight().isFixed()) {
-      int minHeight = child->style()->minHeight().value();
-      int height = child->overrideHeight() - child->borderAndPaddingHeight();
-      int allowedShrinkage = min(0, minHeight - height);
+      LayoutUnit minHeight = child->style()->minHeight().value();
+      LayoutUnit height =
+          child->overrideHeight() - child->borderAndPaddingHeight();
+      LayoutUnit allowedShrinkage = min<LayoutUnit>(0, minHeight - height);
       return allowedShrinkage;
     }
   }
