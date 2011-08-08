@@ -437,10 +437,7 @@ class ByteCodeParser {
   }
 
   void predictArray(NodeIndex nodeIndex) {
-    Node* nodePtr = &m_graph[nodeIndex];
-
-    if (nodePtr->op == GetLocal)
-      m_graph.predict(nodePtr->local(), PredictArray);
+    m_graph.predict(m_graph[nodeIndex], PredictArray);
   }
 
   void predictInt32(NodeIndex nodeIndex) {
@@ -452,8 +449,7 @@ class ByteCodeParser {
     if (nodePtr->op == ValueToInt32)
       nodePtr = &m_graph[nodePtr->child1()];
 
-    if (nodePtr->op == GetLocal)
-      m_graph.predict(nodePtr->local(), PredictInt32);
+    m_graph.predict(*nodePtr, PredictInt32);
   }
 
   JSGlobalData* m_globalData;
@@ -709,15 +705,14 @@ bool ByteCodeParser::parseBlock(unsigned limit) {
         // this is an arithmetic add.
         // Otherwise, we must assume this may be performing a concatenation to a
         // string.
-        if (m_graph[op1].hasNumericResult() &&
-            m_graph[op2].hasNumericResult()) {
-          if (isSmallInt32Constant(op1) || isSmallInt32Constant(op2)) {
-            predictInt32(op1);
-            predictInt32(op2);
-          }
+        if (isSmallInt32Constant(op1) || isSmallInt32Constant(op2)) {
+          predictInt32(op1);
+          predictInt32(op2);
+        }
+        if (m_graph[op1].hasNumericResult() && m_graph[op2].hasNumericResult())
           set(currentInstruction[1].u.operand,
               addToGraph(ArithAdd, toNumber(op1), toNumber(op2)));
-        } else
+        else
           set(currentInstruction[1].u.operand, addToGraph(ValueAdd, op1, op2));
         NEXT_OPCODE(op_add);
       }

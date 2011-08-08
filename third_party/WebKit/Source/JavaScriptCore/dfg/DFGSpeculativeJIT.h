@@ -146,7 +146,18 @@ class SpeculativeJIT : public JITCodeGenerator {
            (info.spillFormat() | DataFormatJS) == DataFormatJSInteger;
   }
 
-  bool isRegisterDataFormatDouble(NodeIndex nodeIndex) {
+  bool shouldSpeculateInteger(NodeIndex nodeIndex) {
+    if (isInteger(nodeIndex))
+      return true;
+
+    if (isInt32Prediction(
+            m_jit.graph().getPrediction(m_jit.graph()[nodeIndex])))
+      return true;
+
+    return false;
+  }
+
+  bool shouldSpeculateDouble(NodeIndex nodeIndex) {
     Node& node = m_jit.graph()[nodeIndex];
     VirtualRegister virtualRegister = node.virtualRegister();
     GenerationInfo& info = m_generationInfo[virtualRegister];
@@ -155,17 +166,15 @@ class SpeculativeJIT : public JITCodeGenerator {
         (info.spillFormat() | DataFormatJS) == DataFormatJSDouble)
       return true;
 
-    if (node.op == GetLocal &&
-        isDoublePrediction(m_jit.graph().getPrediction(node.local())))
+    if (isDoublePrediction(m_jit.graph().getPrediction(node)))
       return true;
 
     return false;
   }
 
   bool shouldSpeculateInteger(NodeIndex op1, NodeIndex op2) {
-    return !(isRegisterDataFormatDouble(op1) ||
-             isRegisterDataFormatDouble(op2)) &&
-           (isInteger(op1) || isInteger(op2));
+    return !(shouldSpeculateDouble(op1) || shouldSpeculateDouble(op2)) &&
+           (shouldSpeculateInteger(op1) || shouldSpeculateInteger(op2));
   }
 
   bool compare(Node&,
