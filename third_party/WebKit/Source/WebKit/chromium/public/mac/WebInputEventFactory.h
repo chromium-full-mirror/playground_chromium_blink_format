@@ -46,6 +46,7 @@ namespace WebKit {
 class WebKeyboardEvent;
 class WebMouseEvent;
 class WebMouseWheelEvent;
+class WebGestureEvent;
 
 class WebInputEventFactory {
  public:
@@ -55,6 +56,7 @@ class WebInputEventFactory {
                                                       double timeStampSeconds);
   WEBKIT_EXPORT static WebMouseEvent mouseEvent(NSEvent*, NSView*);
   WEBKIT_EXPORT static WebMouseWheelEvent mouseWheelEvent(NSEvent*, NSView*);
+  WEBKIT_EXPORT static WebGestureEvent gestureEvent(NSEvent*, NSView*);
 };
 
 }  // namespace WebKit
