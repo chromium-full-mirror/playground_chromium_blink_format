@@ -72,7 +72,7 @@ class NavigationScheduler {
   bool locationChangePending();
 
   void scheduleRedirect(double delay, const String& url);
-  void scheduleLocationChange(PassRefPtr<SecurityOrigin>,
+  void scheduleLocationChange(SecurityOrigin*,
                               const String& url,
                               const String& referrer,
                               bool lockHistory = true,

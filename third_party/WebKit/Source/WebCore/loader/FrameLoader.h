@@ -127,7 +127,7 @@ class FrameLoader {
                                           ResourceResponse&,
                                           Vector<char>& data);
 
-  void changeLocation(PassRefPtr<SecurityOrigin>,
+  void changeLocation(SecurityOrigin*,
                       const KURL&,
                       const String& referrer,
                       bool lockHistory = true,

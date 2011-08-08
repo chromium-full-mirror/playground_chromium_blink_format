@@ -100,7 +100,7 @@ class ScheduledNavigation {
 class ScheduledURLNavigation : public ScheduledNavigation {
  protected:
   ScheduledURLNavigation(double delay,
-                         PassRefPtr<SecurityOrigin> securityOrigin,
+                         SecurityOrigin* securityOrigin,
                          const String& url,
                          const String& referrer,
                          bool lockHistory,
@@ -122,7 +122,7 @@ class ScheduledURLNavigation : public ScheduledNavigation {
         wasUserGesture() ? DefinitelyProcessingUserGesture
                          : DefinitelyNotProcessingUserGesture);
     frame->loader()->changeLocation(
-        m_securityOrigin, KURL(ParsedURLString, m_url), m_referrer,
+        m_securityOrigin.get(), KURL(ParsedURLString, m_url), m_referrer,
         lockHistory(), lockBackForwardList(), false);
   }
 
@@ -166,7 +166,7 @@ class ScheduledURLNavigation : public ScheduledNavigation {
 class ScheduledRedirect : public ScheduledURLNavigation {
  public:
   ScheduledRedirect(double delay,
-                    PassRefPtr<SecurityOrigin> securityOrigin,
+                    SecurityOrigin* securityOrigin,
                     const String& url,
                     bool lockHistory,
                     bool lockBackForwardList)
@@ -199,7 +199,7 @@ class ScheduledRedirect : public ScheduledURLNavigation {
 
 class ScheduledLocationChange : public ScheduledURLNavigation {
  public:
-  ScheduledLocationChange(PassRefPtr<SecurityOrigin> securityOrigin,
+  ScheduledLocationChange(SecurityOrigin* securityOrigin,
                           const String& url,
                           const String& referrer,
                           bool lockHistory,
@@ -217,7 +217,7 @@ class ScheduledLocationChange : public ScheduledURLNavigation {
 
 class ScheduledRefresh : public ScheduledURLNavigation {
  public:
-  ScheduledRefresh(PassRefPtr<SecurityOrigin> securityOrigin,
+  ScheduledRefresh(SecurityOrigin* securityOrigin,
                    const String& url,
                    const String& referrer)
       : ScheduledURLNavigation(0.0,
@@ -406,12 +406,11 @@ bool NavigationScheduler::mustLockBackForwardList(Frame* targetFrame) {
   return false;
 }
 
-void NavigationScheduler::scheduleLocationChange(
-    PassRefPtr<SecurityOrigin> securityOrigin,
-    const String& url,
-    const String& referrer,
-    bool lockHistory,
-    bool lockBackForwardList) {
+void NavigationScheduler::scheduleLocationChange(SecurityOrigin* securityOrigin,
+                                                 const String& url,
+                                                 const String& referrer,
+                                                 bool lockHistory,
+                                                 bool lockBackForwardList) {
   if (!shouldScheduleNavigation(url))
     return;
   if (url.isEmpty())

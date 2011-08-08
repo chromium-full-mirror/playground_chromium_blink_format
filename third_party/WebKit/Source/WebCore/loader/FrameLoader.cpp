@@ -268,7 +268,7 @@ void FrameLoader::setDefersLoading(bool defers) {
   }
 }
 
-void FrameLoader::changeLocation(PassRefPtr<SecurityOrigin> securityOrigin,
+void FrameLoader::changeLocation(SecurityOrigin* securityOrigin,
                                  const KURL& url,
                                  const String& referrer,
                                  bool lockHistory,
