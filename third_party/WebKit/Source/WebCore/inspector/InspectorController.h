@@ -125,9 +125,6 @@ class InspectorController {
       int maximumResourcesContentSize,
       int maximumSingleResourceContentSize);
 
-  void requestAttachWindow();
-  bool canAttachWindow();
-
  private:
   friend class PostWorkerNotificationToFrontendTask;
 
