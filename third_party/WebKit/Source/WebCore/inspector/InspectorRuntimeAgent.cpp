@@ -130,7 +130,7 @@ void InspectorRuntimeAgent::callFunctionOn(
 
 void InspectorRuntimeAgent::getProperties(ErrorString* errorString,
                                           const String& objectId,
-                                          bool ignoreHasOwnProperty,
+                                          const bool* const ownProperties,
                                           RefPtr<InspectorArray>* result) {
   InjectedScript injectedScript =
       m_injectedScriptManager->injectedScriptForObjectId(objectId);
@@ -138,8 +138,8 @@ void InspectorRuntimeAgent::getProperties(ErrorString* errorString,
     *errorString = "Inspected frame has gone";
     return;
   }
-  injectedScript.getProperties(errorString, objectId, ignoreHasOwnProperty,
-                               result);
+  injectedScript.getProperties(errorString, objectId,
+                               ownProperties ? *ownProperties : false, result);
 }
 
 void InspectorRuntimeAgent::releaseObject(ErrorString*,
