@@ -852,7 +852,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
 #if PLATFORM(QT)
   void didChangeContentsSize(const WebCore::IntSize&);
-  void didFindZoomableArea(const WebCore::IntRect&);
+  void didFindZoomableArea(const WebCore::IntPoint&, const WebCore::IntRect&);
 #endif
 #if ENABLE(TOUCH_EVENTS)
   void needTouchEvents(bool);
