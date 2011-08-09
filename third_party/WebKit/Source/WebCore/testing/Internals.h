@@ -73,6 +73,8 @@ class Internals : public RefCounted<Internals> {
 
   PassRefPtr<ClientRect> boundingBox(Element*, ExceptionCode&);
 
+  void setForceCompositingMode(Document*, bool enabled, ExceptionCode&);
+
  private:
   Internals();
 };
