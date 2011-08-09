@@ -41,6 +41,7 @@
 #include <wtf/PassRefPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
+#include <wtf/ThreadSafeRefCounted.h>
 #include <wtf/Threading.h>
 #include <wtf/Vector.h>
 #include <wtf/text/AtomicStringHash.h>
@@ -73,7 +74,7 @@ class JavaScriptAudioNode;
 // rendering graph locking mechanism.
 
 class AudioContext : public ActiveDOMObject,
-                     public RefCounted<AudioContext>,
+                     public ThreadSafeRefCounted<AudioContext>,
                      public EventTarget {
  public:
   // Create an AudioContext for rendering to the audio hardware.
@@ -159,8 +160,8 @@ class AudioContext : public ActiveDOMObject,
   // finished source nodes.
   void derefFinishedSourceNodes();
 
-  // We reap all marked nodes at the end of each realtime render quantum in
-  // deleteMarkedNodes().
+  // We schedule deletion of all marked nodes at the end of each realtime render
+  // quantum.
   void markForDeletion(AudioNode*);
   void deleteMarkedNodes();
 
@@ -239,9 +240,10 @@ class AudioContext : public ActiveDOMObject,
 
   DEFINE_ATTRIBUTE_EVENT_LISTENER(complete);
 
-  // Reconcile ref/deref which are defined both in AudioNode and EventTarget.
-  using RefCounted<AudioContext>::ref;
-  using RefCounted<AudioContext>::deref;
+  // Reconcile ref/deref which are defined both in ThreadSafeRefCounted and
+  // EventTarget.
+  using ThreadSafeRefCounted<AudioContext>::ref;
+  using ThreadSafeRefCounted<AudioContext>::deref;
 
   void startRendering();
   void fireCompletionEvent();
@@ -258,6 +260,9 @@ class AudioContext : public ActiveDOMObject,
 
   void lazyInitialize();
   void uninitialize();
+
+  void scheduleNodeDeletion();
+  static void deleteMarkedNodesDispatch(void* userData);
 
   bool m_isInitialized;
   bool m_isAudioThreadFinished;
@@ -298,9 +303,11 @@ class AudioContext : public ActiveDOMObject,
   // audio thread has finished.
   Vector<AudioNode*> m_referencedNodes;
 
-  // Accumulate nodes which need to be deleted at the end of a render cycle (in
-  // realtime thread) here.
+  // Accumulate nodes which need to be deleted here.
+  // They will be scheduled for deletion (on the main thread) at the end of a
+  // render cycle (in realtime thread).
   Vector<AudioNode*> m_nodesToDelete;
+  bool m_isDeletionScheduled;
 
   // Only accessed when the graph lock is held.
   HashSet<AudioNodeInput*> m_dirtyAudioNodeInputs;
