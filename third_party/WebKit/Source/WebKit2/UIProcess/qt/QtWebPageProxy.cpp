@@ -372,6 +372,11 @@ WKPageRef QtWebPageProxy::pageRef() const {
   ;
 }
 
+void QtWebPageProxy::didFindZoomableArea(const IntPoint& target,
+                                         const IntRect& area) {
+  m_viewInterface->didFindZoomableArea(QPoint(target), QRect(area));
+}
+
 void QtWebPageProxy::didChangeUrl(const QUrl& url) {
   m_viewInterface->didChangeUrl(url);
 }

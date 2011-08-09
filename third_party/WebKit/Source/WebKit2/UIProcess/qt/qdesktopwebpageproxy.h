@@ -48,8 +48,6 @@ class QDesktopWebPageProxy : public QtWebPageProxy {
   virtual void doneWithTouchEvent(const NativeWebTouchEvent&,
                                   bool wasEventHandled);
 #endif
-  virtual void didFindZoomableArea(const WebCore::IntPoint&,
-                                   const WebCore::IntRect&);
 
   virtual void timerEvent(QTimerEvent*);
 

@@ -145,6 +145,9 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
       unsigned maxMatchCount) {}
   virtual float userSpaceScaleFactor() const { return 1; }
 
+  virtual void didFindZoomableArea(const WebCore::IntPoint&,
+                                   const WebCore::IntRect&);
+
   void didChangeUrl(const QUrl&);
   void didChangeTitle(const QString&);
 

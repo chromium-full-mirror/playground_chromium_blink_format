@@ -89,6 +89,10 @@ void QDesktopWebViewPrivate::startDrag(Qt::DropActions supportedDropActions,
   *clientPosition = widget->mapFromGlobal(*globalPosition);
 }
 
+void QDesktopWebViewPrivate::didFindZoomableArea(const QPoint&, const QRect&) {
+  // This feature is only used by QTouchWebView.
+}
+
 void QDesktopWebViewPrivate::didChangeUrl(const QUrl& url) {
   emit q->urlChanged(url);
 }

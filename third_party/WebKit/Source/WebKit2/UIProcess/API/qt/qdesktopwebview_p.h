@@ -58,6 +58,7 @@ class QDesktopWebViewPrivate : public WebKit::ViewInterface {
                          QPoint* clientPosition,
                          QPoint* globalPosition,
                          Qt::DropAction* dropAction);
+  virtual void didFindZoomableArea(const QPoint&, const QRect&);
 
   virtual void didChangeUrl(const QUrl&);
   virtual void didChangeTitle(const QString&);
