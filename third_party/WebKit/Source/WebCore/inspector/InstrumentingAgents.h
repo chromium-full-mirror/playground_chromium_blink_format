@@ -51,6 +51,8 @@ class InspectorResourceAgent;
 class InspectorRuntimeAgent;
 class InspectorTimelineAgent;
 class InspectorWorkerAgent;
+class Page;
+class WorkerContext;
 
 class InstrumentingAgents {
   WTF_MAKE_NONCOPYABLE(InstrumentingAgents);
@@ -223,6 +225,11 @@ class InstrumentingAgents {
   InspectorWorkerAgent* m_inspectorWorkerAgent;
 #endif
 };
+
+InstrumentingAgents* instrumentationForPage(Page*);
+#if ENABLE(WORKERS)
+InstrumentingAgents* instrumentationForWorkerContext(WorkerContext*);
+#endif
 }
 
 #endif  // !defined(InstrumentingAgents_h)
