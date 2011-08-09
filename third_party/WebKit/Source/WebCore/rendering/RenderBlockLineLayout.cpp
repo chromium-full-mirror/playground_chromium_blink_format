@@ -1340,7 +1340,7 @@ void RenderBlock::layoutRunsAndFloatsInRange(
     }
 
     if (m_floatingObjects && lastRootBox()) {
-      FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+      const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
       FloatingObjectSetIterator it = floatingObjectSet.begin();
       FloatingObjectSetIterator end = floatingObjectSet.end();
       if (layoutState.lastFloat()) {
@@ -1441,7 +1441,7 @@ void RenderBlock::linkToEndLineIfNeeded(LineLayoutState& layoutState) {
       trailingFloatsLineBox->setBlockLogicalHeight(logicalHeight());
     }
 
-    FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+    const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
     FloatingObjectSetIterator it = floatingObjectSet.begin();
     FloatingObjectSetIterator end = floatingObjectSet.end();
     if (layoutState.lastFloat()) {
@@ -1822,7 +1822,7 @@ bool RenderBlock::matchedEndLine(LineLayoutState& layoutState,
 
     int logicalBottom = lastLine->blockLogicalHeight() + abs(delta);
 
-    FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+    const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
     FloatingObjectSetIterator end = floatingObjectSet.end();
     for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
          ++it) {
@@ -1864,7 +1864,7 @@ bool RenderBlock::matchedEndLine(LineLayoutState& layoutState,
 
         int logicalBottom = lastLine->blockLogicalHeight() + abs(delta);
 
-        FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+        const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
         FloatingObjectSetIterator end = floatingObjectSet.end();
         for (FloatingObjectSetIterator it = floatingObjectSet.begin();
              it != end; ++it) {
@@ -3129,7 +3129,7 @@ bool RenderBlock::positionNewFloatOnLine(
   if (!newFloat->m_paginationStrut)
     return true;
 
-  FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+  const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   ASSERT(floatingObjectSet.last() == newFloat);
 
   int floatLogicalTop = logicalTopForFloat(newFloat);
@@ -3155,7 +3155,14 @@ bool RenderBlock::positionNewFloatOnLine(
       if (o->isRenderBlock())
         toRenderBlock(o)->setChildNeedsLayout(true, false);
       o->layoutIfNeeded();
-      setLogicalTopForFloat(f, logicalTopForFloat(f) + f->m_paginationStrut);
+      // Save the old logical top before calling removePlacedObject which will
+      // set
+      // isPlaced to false. Otherwise it will trigger an assert in
+      // logicalTopForFloat.
+      LayoutUnit oldLogicalTop = logicalTopForFloat(f);
+      m_floatingObjects->removePlacedObject(f);
+      setLogicalTopForFloat(f, oldLogicalTop + f->m_paginationStrut);
+      m_floatingObjects->addPlacedObject(f);
     }
   }
 

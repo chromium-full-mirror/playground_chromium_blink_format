@@ -320,7 +320,7 @@ void RenderBlock::styleDidChange(StyleDifference diff,
   if (diff == StyleDifferenceLayout && s_canPropagateFloatIntoSibling &&
       !canPropagateFloatIntoSibling && hasOverhangingFloats()) {
     RenderBlock* parentBlock = this;
-    FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+    const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
     FloatingObjectSetIterator end = floatingObjectSet.end();
 
     for (RenderObject* curr = parent(); curr && !curr->isRenderView();
@@ -1670,7 +1670,7 @@ void RenderBlock::addOverflowFromFloats() {
   if (!m_floatingObjects)
     return;
 
-  FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+  const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   FloatingObjectSetIterator end = floatingObjectSet.end();
   for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
        ++it) {
@@ -2691,7 +2691,7 @@ void RenderBlock::repaintOverhangingFloats(bool paintAllDescendants) {
   // in this block. Better yet would be to push extra state for the containers
   // of other floats.
   LayoutStateDisabler layoutStateDisabler(view());
-  FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+  const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   FloatingObjectSetIterator end = floatingObjectSet.end();
   for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
        ++it) {
@@ -3110,7 +3110,7 @@ void RenderBlock::paintFloats(PaintInfo& paintInfo,
   if (!m_floatingObjects)
     return;
 
-  FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+  const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   FloatingObjectSetIterator end = floatingObjectSet.end();
   for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
        ++it) {
@@ -3405,7 +3405,7 @@ GapRects RenderBlock::selectionGaps(
             cb->m_positionedObjects
                 .get());  // FIXME: Not right for flipped writing modes.
     if (m_floatingObjects) {
-      FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+      const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
       FloatingObjectSetIterator end = floatingObjectSet.end();
       for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
            ++it) {
@@ -3842,10 +3842,11 @@ RenderBlock::FloatingObject* RenderBlock::insertFloatingObject(RenderBox* o) {
 
   // Create the list of special objects if we don't aleady have one
   if (!m_floatingObjects)
-    m_floatingObjects = adoptPtr(new FloatingObjects);
+    m_floatingObjects =
+        adoptPtr(new FloatingObjects(isHorizontalWritingMode()));
   else {
     // Don't insert the object again if it's already in the list
-    FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+    const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
     FloatingObjectSetIterator it =
         floatingObjectSet.find<RenderBox*, FloatingObjectHashTranslator>(o);
     if (it != floatingObjectSet.end())
@@ -3885,16 +3886,15 @@ RenderBlock::FloatingObject* RenderBlock::insertFloatingObject(RenderBox* o) {
   newObj->m_isDescendant = true;
   newObj->m_renderer = o;
 
-  m_floatingObjects->increaseObjectsCount(newObj->type());
-  m_floatingObjects->set().add(newObj);
+  m_floatingObjects->add(newObj);
 
   return newObj;
 }
 
 void RenderBlock::removeFloatingObject(RenderBox* o) {
   if (m_floatingObjects) {
-    FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
-    FloatingObjectSet::iterator it =
+    const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+    FloatingObjectSetIterator it =
         floatingObjectSet.find<RenderBox*, FloatingObjectHashTranslator>(o);
     if (it != floatingObjectSet.end()) {
       FloatingObject* r = *it;
@@ -3922,8 +3922,7 @@ void RenderBlock::removeFloatingObject(RenderBox* o) {
         }
         markLinesDirtyInBlockRange(0, logicalBottom);
       }
-      m_floatingObjects->decreaseObjectsCount(r->type());
-      floatingObjectSet.remove(it);
+      m_floatingObjects->remove(r);
       ASSERT(!r->m_originatingLine);
       delete r;
     }
@@ -3935,12 +3934,11 @@ void RenderBlock::removeFloatingObjectsBelow(FloatingObject* lastFloat,
   if (!m_floatingObjects)
     return;
 
-  FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+  const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   FloatingObject* curr = floatingObjectSet.last();
   while (curr != lastFloat &&
          (!curr->isPlaced() || logicalTopForFloat(curr) >= logicalOffset)) {
-    m_floatingObjects->decreaseObjectsCount(curr->type());
-    floatingObjectSet.removeLast();
+    m_floatingObjects->remove(curr);
     ASSERT(!curr->m_originatingLine);
     delete curr;
     curr = floatingObjectSet.last();
@@ -3951,7 +3949,7 @@ bool RenderBlock::positionNewFloats() {
   if (!m_floatingObjects)
     return false;
 
-  FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+  const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   if (floatingObjectSet.isEmpty())
     return false;
 
@@ -4103,7 +4101,7 @@ bool RenderBlock::positionNewFloats() {
                                  marginBeforeForChild(childBox) +
                                  marginAfterForChild(childBox));
 
-    floatingObject->setIsPlaced();
+    m_floatingObjects->addPlacedObject(floatingObject);
 
     // If the child moved, we have to repaint it.
     if (childBox->checkForRepaintDuringLayout())
@@ -4205,15 +4203,32 @@ bool RenderBlock::hasPercentHeightDescendant(RenderBox* descendant) {
 }
 #endif
 
-// FIXME: The logicalLeftOffsetForLine/logicalRightOffsetForLine functions are
-// very slow if there are many floats
-// present. We need to add a structure to floating objects to represent "lines"
-// of floats.  Then instead of checking
-// each float individually, we'd just walk backwards through the "lines" and
-// stop when we hit a line that is fully above
-// the vertical offset that we'd like to check.  Computing the "lines" would be
-// rather complicated, but could replace the left
-// objects and right objects count hack that is currently used here.
+template <RenderBlock::FloatingObject::Type FloatTypeValue>
+inline void RenderBlock::FloatIntervalSearchAdapter<
+    FloatTypeValue>::collectIfNeeded(const IntervalType& interval) const {
+  const FloatingObject* r = interval.data();
+  if (r->type() == FloatTypeValue && interval.low() <= m_value &&
+      m_value < interval.high()) {
+    // All the objects returned from the tree should be already placed.
+    ASSERT(r->isPlaced() && m_renderer->logicalTopForFloat(r) <= m_value &&
+           m_renderer->logicalBottomForFloat(r) > m_value);
+
+    if (FloatTypeValue == FloatingObject::FloatLeft &&
+        m_renderer->logicalRightForFloat(r) > m_offset) {
+      m_offset = m_renderer->logicalRightForFloat(r);
+      if (m_heightRemaining)
+        *m_heightRemaining = m_renderer->logicalBottomForFloat(r) - m_value;
+    }
+
+    if (FloatTypeValue == FloatingObject::FloatRight &&
+        m_renderer->logicalLeftForFloat(r) < m_offset) {
+      m_offset = m_renderer->logicalLeftForFloat(r);
+      if (m_heightRemaining)
+        *m_heightRemaining = m_renderer->logicalBottomForFloat(r) - m_value;
+    }
+  }
+}
+
 LayoutUnit RenderBlock::logicalLeftOffsetForLine(
     LayoutUnit logicalTop,
     LayoutUnit fixedOffset,
@@ -4224,26 +4239,9 @@ LayoutUnit RenderBlock::logicalLeftOffsetForLine(
     if (heightRemaining)
       *heightRemaining = 1;
 
-    // We know the list is non-empty, since we have "left" objects to search
-    // for.
-    // Therefore we can assume that begin != end, and that we can do at least
-    // one
-    // decrement.
-    FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
-    FloatingObjectSetIterator begin = floatingObjectSet.begin();
-    FloatingObjectSetIterator it = floatingObjectSet.end();
-    do {
-      --it;
-      FloatingObject* r = *it;
-      if (r->isPlaced() && logicalTopForFloat(r) <= logicalTop &&
-          logicalBottomForFloat(r) > logicalTop &&
-          r->type() == FloatingObject::FloatLeft &&
-          logicalRightForFloat(r) > left) {
-        left = max(left, logicalRightForFloat(r));
-        if (heightRemaining)
-          *heightRemaining = logicalBottomForFloat(r) - logicalTop;
-      }
-    } while (it != begin);
+    FloatIntervalSearchAdapter<FloatingObject::FloatLeft> adapter(
+        this, logicalTop, left, heightRemaining);
+    m_floatingObjects->placedFloatsTree().allOverlapsWithAdapter(adapter);
   }
 
   if (applyTextIndent && style()->isLeftToRightDirection()) {
@@ -4267,26 +4265,9 @@ LayoutUnit RenderBlock::logicalRightOffsetForLine(
     if (heightRemaining)
       *heightRemaining = 1;
 
-    // We know the list is non-empty, since we have "right" objects to search
-    // for.
-    // Therefore we can assume that begin != end, and that we can do at least
-    // one
-    // decrement.
-    FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
-    FloatingObjectSetIterator begin = floatingObjectSet.begin();
-    FloatingObjectSetIterator it = floatingObjectSet.end();
-    do {
-      --it;
-      FloatingObject* r = *it;
-      if (r->isPlaced() && logicalTopForFloat(r) <= logicalTop &&
-          logicalBottomForFloat(r) > logicalTop &&
-          r->type() == FloatingObject::FloatRight &&
-          logicalLeftForFloat(r) < right) {
-        right = min(right, logicalLeftForFloat(r));
-        if (heightRemaining)
-          *heightRemaining = logicalBottomForFloat(r) - logicalTop;
-      }
-    } while (it != begin);
+    FloatIntervalSearchAdapter<FloatingObject::FloatRight> adapter(
+        this, logicalTop, right, heightRemaining);
+    m_floatingObjects->placedFloatsTree().allOverlapsWithAdapter(adapter);
   }
 
   if (applyTextIndent && !style()->isLeftToRightDirection()) {
@@ -4311,7 +4292,7 @@ int RenderBlock::nextFloatLogicalBottomBelow(int logicalHeight) const {
     return 0;
 
   int bottom = INT_MAX;
-  FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+  const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   FloatingObjectSetIterator end = floatingObjectSet.end();
   for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
        ++it) {
@@ -4329,7 +4310,7 @@ int RenderBlock::lowestFloatLogicalBottom(
   if (!m_floatingObjects)
     return 0;
   int lowestFloatBottom = 0;
-  FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+  const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   FloatingObjectSetIterator end = floatingObjectSet.end();
   for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
        ++it) {
@@ -4391,13 +4372,17 @@ void RenderBlock::addPositionedFloats() {
                              logicalHeightForChild(positionedObject) +
                                  marginBeforeForChild(positionedObject) +
                                  marginAfterForChild(positionedObject));
-    floatingObject->setIsPlaced(true);
+
+    m_floatingObjects->addPlacedObject(floatingObject);
 
     m_hasPositionedFloats = true;
   }
 }
 
 void RenderBlock::clearFloats(BlockLayoutPass layoutPass) {
+  if (m_floatingObjects)
+    m_floatingObjects->setHorizontalWritingMode(isHorizontalWritingMode());
+
   // Clear our positioned floats boolean.
   m_hasPositionedFloats = false;
 
@@ -4418,11 +4403,11 @@ void RenderBlock::clearFloats(BlockLayoutPass layoutPass) {
   RendererToFloatInfoMap floatMap;
 
   if (m_floatingObjects) {
-    FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+    const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
     if (childrenInline()) {
-      FloatingObjectSet::iterator end = floatingObjectSet.end();
-      for (FloatingObjectSet::iterator it = floatingObjectSet.begin();
-           it != end; ++it) {
+      FloatingObjectSetIterator end = floatingObjectSet.end();
+      for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
+           ++it) {
         FloatingObject* f = *it;
         floatMap.add(f->m_renderer, f);
       }
@@ -4485,7 +4470,7 @@ void RenderBlock::clearFloats(BlockLayoutPass layoutPass) {
     int changeLogicalTop = numeric_limits<int>::max();
     int changeLogicalBottom = numeric_limits<int>::min();
     if (m_floatingObjects) {
-      FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+      const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
       FloatingObjectSetIterator end = floatingObjectSet.end();
       for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
            ++it) {
@@ -4593,10 +4578,10 @@ int RenderBlock::addOverhangingFloats(RenderBlock* child,
 
         // We create the floating object list lazily.
         if (!m_floatingObjects)
-          m_floatingObjects = adoptPtr(new FloatingObjects);
+          m_floatingObjects =
+              adoptPtr(new FloatingObjects(isHorizontalWritingMode()));
 
-        m_floatingObjects->increaseObjectsCount(floatingObj->type());
-        m_floatingObjects->set().add(floatingObj);
+        m_floatingObjects->add(floatingObj);
       }
     } else {
       if (makeChildPaintOtherFloats && !r->m_shouldPaint &&
@@ -4631,7 +4616,7 @@ bool RenderBlock::hasOverhangingFloat(RenderBox* renderer) {
   if (!m_floatingObjects || hasColumns() || !parent())
     return false;
 
-  FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+  const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   FloatingObjectSetIterator it =
       floatingObjectSet.find<RenderBox*, FloatingObjectHashTranslator>(
           renderer);
@@ -4651,7 +4636,7 @@ void RenderBlock::addIntrudingFloats(RenderBlock* prev,
 
   logicalLeftOffset += (isHorizontalWritingMode() ? marginLeft() : marginTop());
 
-  FloatingObjectSet& prevSet = prev->m_floatingObjects->set();
+  const FloatingObjectSet& prevSet = prev->m_floatingObjects->set();
   FloatingObjectSetIterator prevEnd = prevSet.end();
   for (FloatingObjectSetIterator prevIt = prevSet.begin(); prevIt != prevEnd;
        ++prevIt) {
@@ -4690,9 +4675,9 @@ void RenderBlock::addIntrudingFloats(RenderBlock* prev,
 
         // We create the floating object list lazily.
         if (!m_floatingObjects)
-          m_floatingObjects = adoptPtr(new FloatingObjects);
-        m_floatingObjects->increaseObjectsCount(floatingObj->type());
-        m_floatingObjects->set().add(floatingObj);
+          m_floatingObjects =
+              adoptPtr(new FloatingObjects(isHorizontalWritingMode()));
+        m_floatingObjects->add(floatingObj);
       }
     }
   }
@@ -4740,7 +4725,7 @@ void RenderBlock::markAllDescendantsWithFloatsForLayout(
 }
 
 void RenderBlock::markSiblingsWithFloatsForLayout() {
-  FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+  const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   FloatingObjectSetIterator end = floatingObjectSet.end();
   for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
        ++it) {
@@ -4919,7 +4904,7 @@ bool RenderBlock::hitTestFloats(const HitTestRequest& request,
         toSize(toRenderView(this)->frameView()->scrollPosition());
   }
 
-  FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+  const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
   FloatingObjectSetIterator begin = floatingObjectSet.begin();
   for (FloatingObjectSetIterator it = floatingObjectSet.end(); it != begin;) {
     --it;
@@ -6760,7 +6745,7 @@ void RenderBlock::adjustForBorderFit(int x, int& left, int& right) const {
     }
 
     if (m_floatingObjects) {
-      FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
+      const FloatingObjectSet& floatingObjectSet = m_floatingObjects->set();
       FloatingObjectSetIterator end = floatingObjectSet.end();
       for (FloatingObjectSetIterator it = floatingObjectSet.begin(); it != end;
            ++it) {
@@ -7585,6 +7570,7 @@ const char* RenderBlock::renderName() const {
 
 inline void RenderBlock::FloatingObjects::clear() {
   m_set.clear();
+  m_placedFloatsTree.clear();
   m_leftObjectsCount = 0;
   m_rightObjectsCount = 0;
   m_positionedObjectsCount = 0;
@@ -7608,6 +7594,75 @@ inline void RenderBlock::FloatingObjects::decreaseObjectsCount(
     m_rightObjectsCount--;
   else
     m_positionedObjectsCount--;
+}
+
+inline RenderBlock::FloatingObjectInterval
+RenderBlock::FloatingObjects::intervalForFloatingObject(
+    FloatingObject* floatingObject) {
+  if (m_horizontalWritingMode)
+    return RenderBlock::FloatingObjectInterval(
+        floatingObject->y(), floatingObject->maxY(), floatingObject);
+  return RenderBlock::FloatingObjectInterval(
+      floatingObject->x(), floatingObject->maxX(), floatingObject);
+}
+
+void RenderBlock::FloatingObjects::addPlacedObject(
+    FloatingObject* floatingObject) {
+  ASSERT(!floatingObject->isInPlacedTree());
+
+  floatingObject->setIsPlaced(true);
+  if (m_placedFloatsTree.isInitialized())
+    m_placedFloatsTree.add(intervalForFloatingObject(floatingObject));
+
+#ifndef NDEBUG
+  floatingObject->setIsInPlacedTree(true);
+#endif
+}
+
+void RenderBlock::FloatingObjects::removePlacedObject(
+    FloatingObject* floatingObject) {
+  ASSERT(floatingObject->isPlaced() && floatingObject->isInPlacedTree());
+
+  if (m_placedFloatsTree.isInitialized()) {
+    bool removed =
+        m_placedFloatsTree.remove(intervalForFloatingObject(floatingObject));
+    ASSERT_UNUSED(removed, removed);
+  }
+
+  floatingObject->setIsPlaced(false);
+#ifndef NDEBUG
+  floatingObject->setIsInPlacedTree(false);
+#endif
+}
+
+inline void RenderBlock::FloatingObjects::add(FloatingObject* floatingObject) {
+  increaseObjectsCount(floatingObject->type());
+  m_set.add(floatingObject);
+  if (floatingObject->isPlaced())
+    addPlacedObject(floatingObject);
+}
+
+inline void RenderBlock::FloatingObjects::remove(
+    FloatingObject* floatingObject) {
+  decreaseObjectsCount(floatingObject->type());
+  m_set.remove(floatingObject);
+  ASSERT(floatingObject->isPlaced() || !floatingObject->isInPlacedTree());
+  if (floatingObject->isPlaced())
+    removePlacedObject(floatingObject);
+}
+
+void RenderBlock::FloatingObjects::computePlacedFloatsTree() {
+  ASSERT(!m_placedFloatsTree.isInitialized());
+  if (m_set.isEmpty())
+    return;
+  m_placedFloatsTree.initIfNeeded();
+  FloatingObjectSetIterator it = m_set.begin();
+  FloatingObjectSetIterator end = m_set.end();
+  for (; it != end; ++it) {
+    FloatingObject* floatingObject = *it;
+    if (floatingObject->isPlaced())
+      m_placedFloatsTree.add(intervalForFloatingObject(floatingObject));
+  }
 }
 
 TextRun RenderBlock::constructTextRun(RenderObject* context,
@@ -7658,6 +7713,18 @@ void RenderBlock::showLineTreeAndMark(const InlineBox* markedBox1,
        root = root->nextRootBox())
     root->showLineTreeAndMark(markedBox1, markedLabel1, markedBox2,
                               markedLabel2, obj, 1);
+}
+
+// These helpers are only used by the PODIntervalTree for debugging purposes.
+String ValueToString<int>::string(const int value) {
+  return String::number(value);
+}
+
+String ValueToString<RenderBlock::FloatingObject*>::string(
+    const RenderBlock::FloatingObject* floatingObject) {
+  return String::format("%p (%dx%d %dx%d)", floatingObject, floatingObject->x(),
+                        floatingObject->y(), floatingObject->maxX(),
+                        floatingObject->maxY());
 }
 
 #endif
