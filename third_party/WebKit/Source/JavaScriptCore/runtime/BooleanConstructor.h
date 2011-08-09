@@ -29,13 +29,9 @@ namespace JSC {
 class BooleanPrototype;
 
 class BooleanConstructor : public InternalFunction {
- private:
-  BooleanConstructor(ExecState*,
-                     JSGlobalObject*,
-                     Structure*,
-                     BooleanPrototype*);
-
  public:
+  typedef InternalFunction Base;
+
   static BooleanConstructor* create(ExecState* exec,
                                     JSGlobalObject* globalObject,
                                     Structure* structure,
@@ -45,6 +41,10 @@ class BooleanConstructor : public InternalFunction {
   }
 
  private:
+  BooleanConstructor(ExecState*,
+                     JSGlobalObject*,
+                     Structure*,
+                     BooleanPrototype*);
   virtual ConstructType getConstructData(ConstructData&);
   virtual CallType getCallData(CallData&);
 };

@@ -74,6 +74,8 @@ using namespace JSC::Bindings;
 
 class Global : public JSNonFinalObject {
  public:
+  typedef JSNonFinalObject Base;
+
   virtual UString className() const { return "global"; }
 };
 

@@ -31,6 +31,8 @@ class MathObject : public JSObjectWithGlobalObject {
   MathObject(ExecState*, JSGlobalObject*, Structure*);
 
  public:
+  typedef JSObjectWithGlobalObject Base;
+
   static MathObject* create(ExecState* exec,
                             JSGlobalObject* globalObject,
                             Structure* structure) {

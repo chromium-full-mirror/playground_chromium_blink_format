@@ -29,10 +29,9 @@ namespace JSC {
 class ArrayPrototype;
 
 class ArrayConstructor : public InternalFunction {
- private:
-  ArrayConstructor(ExecState*, JSGlobalObject*, Structure*, ArrayPrototype*);
-
  public:
+  typedef InternalFunction Base;
+
   static ArrayConstructor* create(ExecState* exec,
                                   JSGlobalObject* globalObject,
                                   Structure* structure,
@@ -55,6 +54,7 @@ class ArrayConstructor : public InternalFunction {
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
 
  private:
+  ArrayConstructor(ExecState*, JSGlobalObject*, Structure*, ArrayPrototype*);
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,

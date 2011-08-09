@@ -27,10 +27,9 @@
 namespace JSC {
 
 class FunctionPrototype : public InternalFunction {
- private:
-  FunctionPrototype(ExecState*, JSGlobalObject*, Structure*);
-
  public:
+  typedef InternalFunction Base;
+
   static FunctionPrototype* create(ExecState* exec,
                                    JSGlobalObject* globalObject,
                                    Structure* structure) {
@@ -51,6 +50,7 @@ class FunctionPrototype : public InternalFunction {
   }
 
  private:
+  FunctionPrototype(ExecState*, JSGlobalObject*, Structure*);
   virtual CallType getCallData(CallData&);
 };
 

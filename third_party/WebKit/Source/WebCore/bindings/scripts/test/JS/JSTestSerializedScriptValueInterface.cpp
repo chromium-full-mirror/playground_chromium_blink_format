@@ -78,6 +78,7 @@ class JSTestSerializedScriptValueInterfaceConstructor
                                                   JSDOMGlobalObject*);
 
  public:
+  typedef DOMConstructorObject Base;
   static JSTestSerializedScriptValueInterfaceConstructor* create(
       JSC::ExecState* exec,
       JSC::Structure* structure,

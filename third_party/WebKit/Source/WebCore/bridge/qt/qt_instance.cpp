@@ -51,6 +51,8 @@ Q_GLOBAL_STATIC(QtInstance::QtSenderStack, senderStack)
 // Derived RuntimeObject
 class QtRuntimeObject : public RuntimeObject {
  public:
+  typedef RuntimeObject Base;
+
   static QtRuntimeObject* create(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  PassRefPtr<Instance> instance) {

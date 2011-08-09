@@ -73,6 +73,7 @@ class JSTestMediaQueryListListenerConstructor : public DOMConstructorObject {
                                           JSDOMGlobalObject*);
 
  public:
+  typedef DOMConstructorObject Base;
   static JSTestMediaQueryListListenerConstructor* create(
       JSC::ExecState* exec,
       JSC::Structure* structure,

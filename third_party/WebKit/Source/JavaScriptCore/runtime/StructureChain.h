@@ -42,6 +42,8 @@ class StructureChain : public JSCell {
   friend class JIT;
 
  public:
+  typedef JSCell Base;
+
   static StructureChain* create(JSGlobalData& globalData, Structure* head) {
     return new (allocateCell<StructureChain>(globalData.heap)) StructureChain(
         globalData, globalData.structureChainStructure.get(), head);

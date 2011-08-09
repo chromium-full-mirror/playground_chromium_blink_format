@@ -30,9 +30,8 @@
 namespace WebCore {
 
 class JSTestMediaQueryListListener : public JSDOMWrapper {
-  typedef JSDOMWrapper Base;
-
  public:
+  typedef JSDOMWrapper Base;
   static JSTestMediaQueryListListener* create(
       JSC::Structure* structure,
       JSDOMGlobalObject* globalObject,
@@ -79,9 +78,8 @@ TestMediaQueryListListener* toTestMediaQueryListListener(JSC::JSValue);
 
 class JSTestMediaQueryListListenerPrototype
     : public JSC::JSObjectWithGlobalObject {
-  typedef JSC::JSObjectWithGlobalObject Base;
-
  public:
+  typedef JSC::JSObjectWithGlobalObject Base;
   static JSC::JSObject* self(JSC::ExecState*, JSC::JSGlobalObject*);
   static JSTestMediaQueryListListenerPrototype* create(
       JSC::JSGlobalData& globalData,

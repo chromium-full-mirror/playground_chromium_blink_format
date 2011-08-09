@@ -43,6 +43,8 @@ class JSPropertyNameIterator : public JSCell {
   friend class JIT;
 
  public:
+  typedef JSCell Base;
+
   static JSPropertyNameIterator* create(ExecState*, JSObject*);
   static JSPropertyNameIterator* create(
       ExecState* exec,

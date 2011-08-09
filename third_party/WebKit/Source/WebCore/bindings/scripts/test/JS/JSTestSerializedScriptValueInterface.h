@@ -32,9 +32,8 @@
 namespace WebCore {
 
 class JSTestSerializedScriptValueInterface : public JSDOMWrapper {
-  typedef JSDOMWrapper Base;
-
  public:
+  typedef JSDOMWrapper Base;
   static JSTestSerializedScriptValueInterface* create(
       JSC::Structure* structure,
       JSDOMGlobalObject* globalObject,
@@ -83,9 +82,8 @@ TestSerializedScriptValueInterface* toTestSerializedScriptValueInterface(
 
 class JSTestSerializedScriptValueInterfacePrototype
     : public JSC::JSObjectWithGlobalObject {
-  typedef JSC::JSObjectWithGlobalObject Base;
-
  public:
+  typedef JSC::JSObjectWithGlobalObject Base;
   static JSC::JSObject* self(JSC::ExecState*, JSC::JSGlobalObject*);
   static JSTestSerializedScriptValueInterfacePrototype* create(
       JSC::JSGlobalData& globalData,

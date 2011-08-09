@@ -27,10 +27,9 @@
 namespace JSC {
 
 class NumberPrototype : public NumberObject {
- private:
-  NumberPrototype(ExecState*, JSGlobalObject*, Structure*);
-
  public:
+  typedef NumberObject Base;
+
   static NumberPrototype* create(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  Structure* structure) {
@@ -54,6 +53,7 @@ class NumberPrototype : public NumberObject {
       NumberObject::AnonymousSlotCount + 1;
 
  private:
+  NumberPrototype(ExecState*, JSGlobalObject*, Structure*);
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,

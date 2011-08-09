@@ -51,6 +51,8 @@ class ScopeChainNode : public JSCell {
   }
 
  public:
+  typedef JSCell Base;
+
   static ScopeChainNode* create(ExecState* exec,
                                 ScopeChainNode* next,
                                 JSObject* object,

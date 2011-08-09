@@ -39,6 +39,8 @@ class JSCallbackFunction : public InternalFunction {
                      const Identifier& name);
 
  public:
+  typedef InternalFunction Base;
+
   static JSCallbackFunction* create(ExecState* exec,
                                     JSGlobalObject* globalObject,
                                     JSObjectCallAsFunctionCallback callback,

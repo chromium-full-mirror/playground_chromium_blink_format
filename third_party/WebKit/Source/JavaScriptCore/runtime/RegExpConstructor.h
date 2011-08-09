@@ -56,10 +56,9 @@ struct RegExpConstructorPrivate {
 };
 
 class RegExpConstructor : public InternalFunction {
- private:
-  RegExpConstructor(ExecState*, JSGlobalObject*, Structure*, RegExpPrototype*);
-
  public:
+  typedef InternalFunction Base;
+
   static RegExpConstructor* create(ExecState* exec,
                                    JSGlobalObject* globalObject,
                                    Structure* structure,
@@ -114,6 +113,7 @@ class RegExpConstructor : public InternalFunction {
                                          InternalFunction::StructureFlags;
 
  private:
+  RegExpConstructor(ExecState*, JSGlobalObject*, Structure*, RegExpPrototype*);
   virtual ConstructType getConstructData(ConstructData&);
   virtual CallType getCallData(CallData&);
 

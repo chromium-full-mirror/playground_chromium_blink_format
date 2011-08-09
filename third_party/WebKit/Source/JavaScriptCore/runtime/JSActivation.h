@@ -41,10 +41,11 @@ class Register;
 
 class JSActivation : public JSVariableObject {
  private:
-  typedef JSVariableObject Base;
   JSActivation(CallFrame*, FunctionExecutable*);
 
  public:
+  typedef JSVariableObject Base;
+
   static JSActivation* create(JSGlobalData& globalData,
                               CallFrame* callFrame,
                               FunctionExecutable* funcExec) {

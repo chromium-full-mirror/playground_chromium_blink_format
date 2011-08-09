@@ -29,10 +29,9 @@ namespace JSC {
 class DatePrototype;
 
 class DateConstructor : public InternalFunction {
- private:
-  DateConstructor(ExecState*, JSGlobalObject*, Structure*, DatePrototype*);
-
  public:
+  typedef InternalFunction Base;
+
   static DateConstructor* create(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  Structure* structure,
@@ -55,6 +54,7 @@ class DateConstructor : public InternalFunction {
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
 
  private:
+  DateConstructor(ExecState*, JSGlobalObject*, Structure*, DatePrototype*);
   virtual ConstructType getConstructData(ConstructData&);
   virtual CallType getCallData(CallData&);
 

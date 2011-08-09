@@ -33,6 +33,8 @@ class StringPrototype : public StringObject {
   StringPrototype(ExecState*, JSGlobalObject*, Structure*);
 
  public:
+  typedef StringObject Base;
+
   static StringPrototype* create(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  Structure* structure) {

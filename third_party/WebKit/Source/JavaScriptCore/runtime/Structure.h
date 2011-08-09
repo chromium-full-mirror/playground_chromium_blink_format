@@ -55,6 +55,9 @@ enum EnumerationMode { ExcludeDontEnumProperties, IncludeDontEnumProperties };
 class Structure : public JSCell {
  public:
   friend class StructureTransitionTable;
+
+  typedef JSCell Base;
+
   static Structure* create(JSGlobalData& globalData,
                            JSValue prototype,
                            const TypeInfo& typeInfo,

@@ -279,6 +279,7 @@ class JSTestObjConstructor : public DOMConstructorObject {
   JSTestObjConstructor(JSC::ExecState*, JSC::Structure*, JSDOMGlobalObject*);
 
  public:
+  typedef DOMConstructorObject Base;
   static JSTestObjConstructor* create(JSC::ExecState* exec,
                                       JSC::Structure* structure,
                                       JSDOMGlobalObject* globalObject) {

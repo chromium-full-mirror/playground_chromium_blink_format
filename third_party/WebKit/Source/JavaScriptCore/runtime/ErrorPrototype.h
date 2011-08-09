@@ -29,10 +29,9 @@ namespace JSC {
 class ObjectPrototype;
 
 class ErrorPrototype : public ErrorInstance {
- protected:
-  ErrorPrototype(ExecState*, JSGlobalObject*, Structure*);
-
  public:
+  typedef ErrorInstance Base;
+
   static ErrorPrototype* create(ExecState* exec,
                                 JSGlobalObject* globalObject,
                                 Structure* structure) {
@@ -50,6 +49,7 @@ class ErrorPrototype : public ErrorInstance {
   }
 
  protected:
+  ErrorPrototype(ExecState*, JSGlobalObject*, Structure*);
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | ErrorInstance::StructureFlags;
   static const unsigned AnonymousSlotCount =

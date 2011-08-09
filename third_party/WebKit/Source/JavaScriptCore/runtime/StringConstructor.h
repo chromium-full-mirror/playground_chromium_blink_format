@@ -29,10 +29,9 @@ namespace JSC {
 class StringPrototype;
 
 class StringConstructor : public InternalFunction {
- private:
-  StringConstructor(ExecState*, JSGlobalObject*, Structure*, StringPrototype*);
-
  public:
+  typedef InternalFunction Base;
+
   static StringConstructor* create(ExecState* exec,
                                    JSGlobalObject* globalObject,
                                    Structure* structure,
@@ -55,6 +54,7 @@ class StringConstructor : public InternalFunction {
       OverridesGetOwnPropertySlot | InternalFunction::StructureFlags;
 
  private:
+  StringConstructor(ExecState*, JSGlobalObject*, Structure*, StringPrototype*);
   virtual ConstructType getConstructData(ConstructData&);
   virtual CallType getCallData(CallData&);
 

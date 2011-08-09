@@ -44,6 +44,8 @@ class GetterSetter : public JSCell {
                exec->globalData().getterSetterStructure.get()) {}
 
  public:
+  typedef JSCell Base;
+
   static GetterSetter* create(ExecState* exec) {
     return new (allocateCell<GetterSetter>(*exec->heap())) GetterSetter(exec);
   }

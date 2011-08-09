@@ -120,6 +120,8 @@ class QtRuntimeConnectionMethodData : public QtRuntimeMethodData {
 // Common base class (doesn't really do anything interesting)
 class QtRuntimeMethod : public InternalFunction {
  public:
+  typedef InternalFunction Base;
+
   virtual ~QtRuntimeMethod();
 
   static const ClassInfo s_info;
@@ -151,6 +153,8 @@ class QtRuntimeMethod : public InternalFunction {
 
 class QtRuntimeMetaMethod : public QtRuntimeMethod {
  public:
+  typedef QtRuntimeMethod Base;
+
   static QtRuntimeMetaMethod* create(ExecState* exec,
                                      const Identifier& n,
                                      PassRefPtr<QtInstance> inst,
@@ -195,6 +199,8 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
 class QtConnectionObject;
 class QtRuntimeConnectionMethod : public QtRuntimeMethod {
  public:
+  typedef QtRuntimeMethod Base;
+
   static QtRuntimeConnectionMethod* create(ExecState* exec,
                                            const Identifier& n,
                                            bool isConnect,

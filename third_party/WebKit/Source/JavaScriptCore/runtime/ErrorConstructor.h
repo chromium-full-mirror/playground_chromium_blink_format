@@ -30,10 +30,9 @@ namespace JSC {
 class ErrorPrototype;
 
 class ErrorConstructor : public InternalFunction {
- private:
-  ErrorConstructor(ExecState*, JSGlobalObject*, Structure*, ErrorPrototype*);
-
  public:
+  typedef InternalFunction Base;
+
   static ErrorConstructor* create(ExecState* exec,
                                   JSGlobalObject* globalObject,
                                   Structure* structure,
@@ -43,6 +42,7 @@ class ErrorConstructor : public InternalFunction {
   }
 
  private:
+  ErrorConstructor(ExecState*, JSGlobalObject*, Structure*, ErrorPrototype*);
   virtual ConstructType getConstructData(ConstructData&);
   virtual CallType getCallData(CallData&);
 };

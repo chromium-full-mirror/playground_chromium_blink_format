@@ -27,10 +27,9 @@
 namespace JSC {
 
 class ObjectPrototype : public JSNonFinalObject {
- private:
-  ObjectPrototype(ExecState*, JSGlobalObject*, Structure*);
-
  public:
+  typedef JSNonFinalObject Base;
+
   static ObjectPrototype* create(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  Structure* structure) {
@@ -54,6 +53,7 @@ class ObjectPrototype : public JSNonFinalObject {
       JSNonFinalObject::AnonymousSlotCount + 1;
 
  private:
+  ObjectPrototype(ExecState*, JSGlobalObject*, Structure*);
   virtual void put(ExecState*, const Identifier&, JSValue, PutPropertySlot&);
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual bool getOwnPropertySlot(ExecState*,

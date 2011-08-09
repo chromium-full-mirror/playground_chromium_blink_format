@@ -27,10 +27,9 @@
 namespace JSC {
 
 class BooleanPrototype : public BooleanObject {
- private:
-  BooleanPrototype(ExecState*, JSGlobalObject*, Structure*);
-
  public:
+  typedef BooleanObject Base;
+
   static BooleanPrototype* create(ExecState* exec,
                                   JSGlobalObject* globalObject,
                                   Structure* structure) {
@@ -54,6 +53,7 @@ class BooleanPrototype : public BooleanObject {
       BooleanObject::AnonymousSlotCount + 1;
 
  private:
+  BooleanPrototype(ExecState*, JSGlobalObject*, Structure*);
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
   virtual bool getOwnPropertyDescriptor(ExecState*,
                                         const Identifier&,

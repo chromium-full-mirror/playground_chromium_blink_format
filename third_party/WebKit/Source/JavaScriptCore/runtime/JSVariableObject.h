@@ -44,6 +44,8 @@ class JSVariableObject : public JSNonFinalObject {
   friend class JIT;
 
  public:
+  typedef JSNonFinalObject Base;
+
   SymbolTable& symbolTable() const { return *m_symbolTable; }
 
   virtual void putWithAttributes(ExecState*,

@@ -36,6 +36,8 @@ class NativeErrorPrototype : public ErrorPrototype {
                        NativeErrorConstructor*);
 
  public:
+  typedef ErrorPrototype Base;
+
   static NativeErrorPrototype* create(ExecState* exec,
                                       JSGlobalObject* globalObject,
                                       Structure* structure,

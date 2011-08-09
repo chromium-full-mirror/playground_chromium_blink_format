@@ -31,14 +31,9 @@ class FunctionPrototype;
 class NativeErrorPrototype;
 
 class NativeErrorConstructor : public InternalFunction {
- private:
-  NativeErrorConstructor(ExecState*,
-                         JSGlobalObject*,
-                         Structure*,
-                         Structure* prototypeStructure,
-                         const UString&);
-
  public:
+  typedef InternalFunction Base;
+
   static NativeErrorConstructor* create(ExecState* exec,
                                         JSGlobalObject* globalObject,
                                         Structure* structure,
@@ -61,6 +56,11 @@ class NativeErrorConstructor : public InternalFunction {
   Structure* errorStructure() { return m_errorStructure.get(); }
 
  private:
+  NativeErrorConstructor(ExecState*,
+                         JSGlobalObject*,
+                         Structure*,
+                         Structure* prototypeStructure,
+                         const UString&);
   static const unsigned StructureFlags =
       OverridesVisitChildren | InternalFunction::StructureFlags;
   virtual ConstructType getConstructData(ConstructData&);

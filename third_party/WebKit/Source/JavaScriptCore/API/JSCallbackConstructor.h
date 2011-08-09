@@ -32,13 +32,9 @@
 namespace JSC {
 
 class JSCallbackConstructor : public JSObjectWithGlobalObject {
- protected:
-  JSCallbackConstructor(JSGlobalObject*,
-                        Structure*,
-                        JSClassRef,
-                        JSObjectCallAsConstructorCallback);
-
  public:
+  typedef JSObjectWithGlobalObject Base;
+
   static JSCallbackConstructor* create(
       ExecState* exec,
       JSGlobalObject* globalObject,
@@ -61,6 +57,10 @@ class JSCallbackConstructor : public JSObjectWithGlobalObject {
   }
 
  protected:
+  JSCallbackConstructor(JSGlobalObject*,
+                        Structure*,
+                        JSClassRef,
+                        JSObjectCallAsConstructorCallback);
   static const unsigned StructureFlags =
       ImplementsHasInstance | JSObject::StructureFlags;
 

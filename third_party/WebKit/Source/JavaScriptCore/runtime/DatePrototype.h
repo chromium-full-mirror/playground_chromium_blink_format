@@ -33,6 +33,8 @@ class DatePrototype : public DateInstance {
   DatePrototype(ExecState*, JSGlobalObject*, Structure*);
 
  public:
+  typedef DateInstance Base;
+
   static DatePrototype* create(ExecState* exec,
                                JSGlobalObject* globalObject,
                                Structure* structure) {

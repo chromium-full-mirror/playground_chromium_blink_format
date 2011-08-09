@@ -35,6 +35,8 @@ namespace JSC {
 
 class RuntimeMethod : public InternalFunction {
  public:
+  typedef InternalFunction Base;
+
   static RuntimeMethod* create(ExecState* exec,
                                JSGlobalObject* globalObject,
                                Structure* structure,

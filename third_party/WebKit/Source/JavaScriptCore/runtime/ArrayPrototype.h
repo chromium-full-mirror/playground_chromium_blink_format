@@ -32,6 +32,8 @@ class ArrayPrototype : public JSArray {
   ArrayPrototype(JSGlobalObject*, Structure*);
 
  public:
+  typedef JSArray Base;
+
   static ArrayPrototype* create(ExecState* exec,
                                 JSGlobalObject* globalObject,
                                 Structure* structure) {

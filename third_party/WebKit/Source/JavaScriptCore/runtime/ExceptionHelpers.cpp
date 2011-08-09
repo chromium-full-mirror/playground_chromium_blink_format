@@ -48,6 +48,8 @@ class InterruptedExecutionError : public JSNonFinalObject {
                          globalData.interruptedExecutionErrorStructure.get()) {}
 
  public:
+  typedef JSNonFinalObject Base;
+
   static InterruptedExecutionError* create(JSGlobalData& globalData) {
     return new (allocateCell<InterruptedExecutionError>(globalData.heap))
         InterruptedExecutionError(globalData);
@@ -71,6 +73,8 @@ class TerminatedExecutionError : public JSNonFinalObject {
                          globalData.terminatedExecutionErrorStructure.get()) {}
 
  public:
+  typedef JSNonFinalObject Base;
+
   static TerminatedExecutionError* create(JSGlobalData& globalData) {
     return new (allocateCell<TerminatedExecutionError>(globalData.heap))
         TerminatedExecutionError(globalData);

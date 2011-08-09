@@ -113,8 +113,8 @@ struct JSCallbackObjectData : WeakHandleOwner {
   virtual void finalize(Handle<Unknown>, void*);
 };
 
-template <class Base>
-class JSCallbackObject : public Base {
+template <class Parent>
+class JSCallbackObject : public Parent {
  protected:
   JSCallbackObject(ExecState*,
                    JSGlobalObject*,
@@ -124,11 +124,14 @@ class JSCallbackObject : public Base {
   JSCallbackObject(JSGlobalData&, JSClassRef, Structure*);
   // We'd like to use the placement version of operator new defined in JSCell,
   // but
-  // we can't because Base is a template argument, so we just duplicate the same
+  // we can't because Parent is a template argument, so we just duplicate the
+  // same
   // functionality here.
   void* operator new(size_t, void* ptr) { return ptr; }
 
  public:
+  typedef Parent Base;
+
   static JSCallbackObject* create(ExecState* exec,
                                   JSGlobalObject* globalObject,
                                   Structure* structure,
@@ -155,7 +158,7 @@ class JSCallbackObject : public Base {
   static Structure* createStructure(JSGlobalData& globalData, JSValue proto) {
     return Structure::create(globalData, proto,
                              TypeInfo(ObjectType, StructureFlags),
-                             Base::AnonymousSlotCount, &s_info);
+                             Parent::AnonymousSlotCount, &s_info);
   }
 
   JSValue getPrivateProperty(const Identifier& propertyName) const {
@@ -177,7 +180,7 @@ class JSCallbackObject : public Base {
   static const unsigned StructureFlags =
       ProhibitsPropertyCaching | OverridesGetOwnPropertySlot |
       ImplementsHasInstance | OverridesHasInstance | OverridesVisitChildren |
-      OverridesGetPropertyNames | Base::StructureFlags;
+      OverridesGetPropertyNames | Parent::StructureFlags;
 
  private:
   virtual UString className() const;
@@ -206,12 +209,12 @@ class JSCallbackObject : public Base {
   virtual CallType getCallData(CallData&);
 
   virtual void visitChildren(SlotVisitor& visitor) {
-    ASSERT_GC_OBJECT_INHERITS((static_cast<Base*>(this)),
-                              &JSCallbackObject<Base>::s_info);
+    ASSERT_GC_OBJECT_INHERITS((static_cast<Parent*>(this)),
+                              &JSCallbackObject<Parent>::s_info);
     COMPILE_ASSERT(StructureFlags & OverridesVisitChildren,
                    OverridesVisitChildrenWithoutSettingFlag);
-    ASSERT(Base::structure()->typeInfo().overridesVisitChildren());
-    Base::visitChildren(visitor);
+    ASSERT(Parent::structure()->typeInfo().overridesVisitChildren());
+    Parent::visitChildren(visitor);
     m_callbackObjectData->visitChildren(visitor);
   }
 

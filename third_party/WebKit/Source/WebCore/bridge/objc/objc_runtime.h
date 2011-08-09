@@ -98,6 +98,8 @@ class ObjcArray : public Array {
 
 class ObjcFallbackObjectImp : public JSObjectWithGlobalObject {
  public:
+  typedef JSObjectWithGlobalObject Base;
+
   static ObjcFallbackObjectImp* create(ExecState* exec,
                                        JSGlobalObject* globalObject,
                                        ObjcInstance* instance,

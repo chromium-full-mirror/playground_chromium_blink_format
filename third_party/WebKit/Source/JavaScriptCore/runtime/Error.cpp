@@ -187,6 +187,8 @@ class StrictModeTypeErrorFunction : public InternalFunction {
         m_message(message) {}
 
  public:
+  typedef InternalFunction Base;
+
   static StrictModeTypeErrorFunction* create(ExecState* exec,
                                              JSGlobalObject* globalObject,
                                              Structure* structure,

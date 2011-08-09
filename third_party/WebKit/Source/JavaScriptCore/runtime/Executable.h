@@ -53,7 +53,6 @@ class ExecutableBase : public JSCell {
   static const int NUM_PARAMETERS_IS_HOST = 0;
   static const int NUM_PARAMETERS_NOT_COMPILED = -1;
 
- protected:
   ExecutableBase(JSGlobalData& globalData,
                  Structure* structure,
                  int numParameters)
@@ -67,6 +66,8 @@ class ExecutableBase : public JSCell {
   }
 
  public:
+  typedef JSCell Base;
+
   static ExecutableBase* create(JSGlobalData& globalData,
                                 Structure* structure,
                                 int numParameters) {
@@ -165,6 +166,8 @@ class NativeExecutable : public ExecutableBase {
   friend class JIT;
 
  public:
+  typedef ExecutableBase Base;
+
 #if ENABLE(JIT)
   static NativeExecutable* create(JSGlobalData& globalData,
                                   MacroAssemblerCodePtr callThunk,
@@ -238,6 +241,8 @@ class NativeExecutable : public ExecutableBase {
 
 class ScriptExecutable : public ExecutableBase {
  public:
+  typedef ExecutableBase Base;
+
   ScriptExecutable(Structure* structure,
                    JSGlobalData& globalData,
                    const SourceCode& source,
@@ -308,6 +313,8 @@ class ScriptExecutable : public ExecutableBase {
 
 class EvalExecutable : public ScriptExecutable {
  public:
+  typedef ScriptExecutable Base;
+
   ~EvalExecutable();
 
   JSObject* compile(ExecState* exec, ScopeChainNode* scopeChainNode) {
@@ -356,6 +363,8 @@ class EvalExecutable : public ScriptExecutable {
 
 class ProgramExecutable : public ScriptExecutable {
  public:
+  typedef ScriptExecutable Base;
+
   static ProgramExecutable* create(ExecState* exec, const SourceCode& source) {
     return new (allocateCell<ProgramExecutable>(*exec->heap()))
         ProgramExecutable(exec, source);
@@ -407,6 +416,8 @@ class FunctionExecutable : public ScriptExecutable {
   friend class JIT;
 
  public:
+  typedef ScriptExecutable Base;
+
   static FunctionExecutable* create(ExecState* exec,
                                     const Identifier& name,
                                     const SourceCode& source,

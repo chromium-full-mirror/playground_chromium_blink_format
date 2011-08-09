@@ -111,6 +111,8 @@ JSValue JavaInstance::booleanValue() const {
 
 class JavaRuntimeMethod : public RuntimeMethod {
  public:
+  typedef RuntimeMethod Base;
+
   static JavaRuntimeMethod* create(ExecState* exec,
                                    JSGlobalObject* globalObject,
                                    const Identifier& name,

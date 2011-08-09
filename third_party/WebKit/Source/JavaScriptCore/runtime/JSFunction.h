@@ -46,8 +46,6 @@ class JSFunction : public JSObjectWithGlobalObject {
   friend class DFG::JITCodeGenerator;
   friend class JSGlobalData;
 
-  typedef JSObjectWithGlobalObject Base;
-
   JSFunction(ExecState*,
              JSGlobalObject*,
              Structure*,
@@ -63,6 +61,8 @@ class JSFunction : public JSObjectWithGlobalObject {
   JSFunction(ExecState*, FunctionExecutable*, ScopeChainNode*);
 
  public:
+  typedef JSObjectWithGlobalObject Base;
+
   static JSFunction* create(ExecState* exec,
                             JSGlobalObject* globalObject,
                             Structure* structure,

@@ -35,6 +35,8 @@ namespace Bindings {
 
 class RuntimeObject : public JSObjectWithGlobalObject {
  public:
+  typedef JSObjectWithGlobalObject Base;
+
   static RuntimeObject* create(ExecState* exec,
                                JSGlobalObject* globalObject,
                                Structure* structure,

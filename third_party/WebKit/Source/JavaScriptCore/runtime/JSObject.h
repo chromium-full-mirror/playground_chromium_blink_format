@@ -84,6 +84,8 @@ class JSObject : public JSCell {
                                       PropertySlot& slot);
 
  public:
+  typedef JSCell Base;
+
   virtual void visitChildren(SlotVisitor&);
   ALWAYS_INLINE void visitChildrenDirect(SlotVisitor&);
 
@@ -451,6 +453,8 @@ class JSNonFinalObject : public JSObject {
   friend class JSObject;
 
  public:
+  typedef JSObject Base;
+
   static Structure* createStructure(JSGlobalData& globalData,
                                     JSValue prototype) {
     return Structure::create(globalData, prototype,
@@ -480,6 +484,8 @@ class JSFinalObject : public JSObject {
   friend class JSObject;
 
  public:
+  typedef JSObject Base;
+
   explicit JSFinalObject(VPtrStealingHackType)
       : JSObject(VPtrStealingHack, m_inlineStorage) {}
 

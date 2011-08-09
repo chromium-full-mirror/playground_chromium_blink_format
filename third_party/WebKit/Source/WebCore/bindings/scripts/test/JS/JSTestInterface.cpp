@@ -70,6 +70,7 @@ class JSTestInterfaceConstructor : public DOMConstructorObject {
                              JSDOMGlobalObject*);
 
  public:
+  typedef DOMConstructorObject Base;
   static JSTestInterfaceConstructor* create(JSC::ExecState* exec,
                                             JSC::Structure* structure,
                                             JSDOMGlobalObject* globalObject) {
