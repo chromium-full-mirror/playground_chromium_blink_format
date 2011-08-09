@@ -57,7 +57,8 @@ Node* highestEditableRoot(const Position&);
 Node* highestEnclosingNodeOfType(
     const Position&,
     bool (*nodeIsOfType)(const Node*),
-    EditingBoundaryCrossingRule = CannotCrossEditingBoundary);
+    EditingBoundaryCrossingRule = CannotCrossEditingBoundary,
+    Node* stayWithin = 0);
 Node* lowestEditableAncestor(Node*);
 
 Node* enclosingBlock(Node*,

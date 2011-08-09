@@ -144,6 +144,9 @@ class EditingStyle : public RefCounted<EditingStyle> {
       Vector<QualifiedName>& conflictingAttributes,
       ShouldExtractMatchingStyle) const;
   bool styleIsPresentInComputedStyleOfNode(Node*) const;
+
+  static bool elementIsStyledSpanOrHTMLEquivalent(const HTMLElement*);
+
   void prepareToApplyAt(
       const Position&,
       ShouldPreserveWritingDirection = DoNotPreserveWritingDirection);
