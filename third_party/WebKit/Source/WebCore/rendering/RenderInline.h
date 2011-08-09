@@ -91,7 +91,7 @@ class RenderInline : public RenderBoxModelObject {
 
   bool alwaysCreateLineBoxes() const { return m_alwaysCreateLineBoxes; }
   void setAlwaysCreateLineBoxes() { m_alwaysCreateLineBoxes = true; }
-  void updateAlwaysCreateLineBoxes();
+  void updateAlwaysCreateLineBoxes(bool fullLayout);
 
  protected:
   virtual void willBeDestroyed();
