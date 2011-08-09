@@ -138,6 +138,9 @@ class WebProcess : public ChildProcess,
   PluginProcessConnectionManager& pluginProcessConnectionManager() {
     return m_pluginProcessConnectionManager;
   }
+  bool disablePluginProcessMessageTimeout() const {
+    return m_disablePluginProcessMessageTimeout;
+  }
 #endif
 
  private:
@@ -282,6 +285,7 @@ class WebProcess : public ChildProcess,
 
 #if ENABLE(PLUGIN_PROCESS)
   PluginProcessConnectionManager m_pluginProcessConnectionManager;
+  bool m_disablePluginProcessMessageTimeout;
 #endif
 };
 
