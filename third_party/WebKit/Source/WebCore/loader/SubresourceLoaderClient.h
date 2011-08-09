@@ -68,8 +68,6 @@ class SubresourceLoaderClient {
   virtual void didReceiveAuthenticationChallenge(
       SubresourceLoader*,
       const AuthenticationChallenge&) {}
-  virtual void receivedCancellation(SubresourceLoader*,
-                                    const AuthenticationChallenge&) {}
 };
 
 }  // namespace WebCore

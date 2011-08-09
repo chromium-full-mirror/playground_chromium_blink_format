@@ -74,7 +74,6 @@ class SubresourceLoader : public ResourceLoader {
   virtual bool shouldUseCredentialStorage();
   virtual void didReceiveAuthenticationChallenge(
       const AuthenticationChallenge&);
-  virtual void receivedCancellation(const AuthenticationChallenge&);
   virtual void willCancel(const ResourceError&);
   virtual void didCancel(const ResourceError&);
 
