@@ -73,7 +73,7 @@ class InspectorRuntimeAgent {
   void releaseObject(ErrorString*, const String& objectId);
   void getProperties(ErrorString*,
                      const String& objectId,
-                     const bool* const ownProperties,
+                     bool ignoreHasOwnProperty,
                      RefPtr<InspectorArray>* result);
   void releaseObjectGroup(ErrorString*, const String& objectGroup);
 

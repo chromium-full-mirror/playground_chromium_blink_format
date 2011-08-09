@@ -99,11 +99,11 @@ void InjectedScript::evaluateOnCallFrame(ErrorString* errorString,
 
 void InjectedScript::getProperties(ErrorString* errorString,
                                    const String& objectId,
-                                   bool ownProperties,
+                                   bool ignoreHasOwnProperty,
                                    RefPtr<InspectorArray>* properties) {
   ScriptFunctionCall function(m_injectedScriptObject, "getProperties");
   function.appendArgument(objectId);
-  function.appendArgument(ownProperties);
+  function.appendArgument(ignoreHasOwnProperty);
 
   RefPtr<InspectorValue> result;
   makeCall(function, &result);

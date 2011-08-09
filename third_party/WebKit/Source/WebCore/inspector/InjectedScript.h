@@ -79,7 +79,7 @@ class InjectedScript {
                            bool* wasThrown);
   void getProperties(ErrorString*,
                      const String& objectId,
-                     bool ownProperties,
+                     bool ignoreHasOwnProperty,
                      RefPtr<InspectorArray>* result);
   Node* nodeForObjectId(const String& objectId);
   void releaseObject(const String& objectId);
