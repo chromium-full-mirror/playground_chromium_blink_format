@@ -452,6 +452,7 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
     const String& expression,
     const String* const objectGroup,
     const bool* const includeCommandLineAPI,
+    const bool* const returnByValue,
     RefPtr<InspectorObject>* result,
     bool* wasThrown) {
   InjectedScript injectedScript =
@@ -463,8 +464,8 @@ void InspectorDebuggerAgent::evaluateOnCallFrame(
   injectedScript.evaluateOnCallFrame(
       errorString, m_currentCallStack, callFrameId, expression,
       objectGroup ? *objectGroup : "",
-      includeCommandLineAPI ? *includeCommandLineAPI : false, result,
-      wasThrown);
+      includeCommandLineAPI ? *includeCommandLineAPI : false,
+      returnByValue ? *returnByValue : false, result, wasThrown);
 }
 
 PassRefPtr<InspectorArray> InspectorDebuggerAgent::currentCallFrames() {

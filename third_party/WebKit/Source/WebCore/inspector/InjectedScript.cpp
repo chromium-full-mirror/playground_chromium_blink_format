@@ -86,6 +86,7 @@ void InjectedScript::evaluateOnCallFrame(ErrorString* errorString,
                                          const String& expression,
                                          const String& objectGroup,
                                          bool includeCommandLineAPI,
+                                         bool returnByValue,
                                          RefPtr<InspectorObject>* result,
                                          bool* wasThrown) {
   ScriptFunctionCall function(m_injectedScriptObject, "evaluateOnCallFrame");
@@ -94,6 +95,7 @@ void InjectedScript::evaluateOnCallFrame(ErrorString* errorString,
   function.appendArgument(expression);
   function.appendArgument(objectGroup);
   function.appendArgument(includeCommandLineAPI);
+  function.appendArgument(returnByValue);
   makeEvalCall(errorString, function, result, wasThrown);
 }
 

@@ -124,6 +124,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                            const String& expression,
                            const String* const objectGroup,
                            const bool* const includeCommandLineAPI,
+                           const bool* const returnByValue,
                            RefPtr<InspectorObject>* result,
                            bool* wasThrown);
 

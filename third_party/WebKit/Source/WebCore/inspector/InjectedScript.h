@@ -75,6 +75,7 @@ class InjectedScript {
                            const String& expression,
                            const String& objectGroup,
                            bool includeCommandLineAPI,
+                           bool returnByValue,
                            RefPtr<InspectorObject>* result,
                            bool* wasThrown);
   void getProperties(ErrorString*,
