@@ -445,15 +445,32 @@ class ByteCodeParser {
   }
 
   void predictInt32(NodeIndex nodeIndex) {
-    Node* nodePtr = &m_graph[nodeIndex];
+    ASSERT(m_reusableNodeStack.isEmpty());
+    m_reusableNodeStack.append(&m_graph[nodeIndex]);
 
-    if (nodePtr->op == ValueToNumber)
-      nodePtr = &m_graph[nodePtr->child1()];
+    do {
+      Node* nodePtr = m_reusableNodeStack.last();
+      m_reusableNodeStack.removeLast();
 
-    if (nodePtr->op == ValueToInt32)
-      nodePtr = &m_graph[nodePtr->child1()];
+      if (nodePtr->op == ValueToNumber)
+        nodePtr = &m_graph[nodePtr->child1()];
 
-    m_graph.predict(*nodePtr, PredictInt32);
+      if (nodePtr->op == ValueToInt32)
+        nodePtr = &m_graph[nodePtr->child1()];
+
+      switch (nodePtr->op) {
+        case ArithAdd:
+        case ArithSub:
+        case ArithMul:
+        case ValueAdd:
+          m_reusableNodeStack.append(&m_graph[nodePtr->child1()]);
+          m_reusableNodeStack.append(&m_graph[nodePtr->child2()]);
+          break;
+        default:
+          m_graph.predict(*nodePtr, PredictInt32);
+          break;
+      }
+    } while (!m_reusableNodeStack.isEmpty());
   }
 
   JSGlobalData* m_globalData;
@@ -517,6 +534,8 @@ class ByteCodeParser {
   };
   Vector<PhiStackEntry, 16> m_argumentPhiStack;
   Vector<PhiStackEntry, 16> m_localPhiStack;
+
+  Vector<Node*, 16> m_reusableNodeStack;
 };
 
 #define NEXT_OPCODE(name)                \
