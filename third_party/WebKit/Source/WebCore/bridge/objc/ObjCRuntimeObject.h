@@ -40,8 +40,10 @@ class ObjCRuntimeObject : public RuntimeObject {
   static ObjCRuntimeObject* create(ExecState* exec,
                                    JSGlobalObject* globalObject,
                                    PassRefPtr<ObjcInstance> inst) {
+    Structure* structure =
+        WebCore::deprecatedGetDOMStructure<ObjCRuntimeObject>(exec);
     return new (allocateCell<ObjCRuntimeObject>(*exec->heap()))
-        ObjCRuntimeObject(exec, globalObject, inst);
+        ObjCRuntimeObject(exec, globalObject, inst, structure);
   }
 
   virtual ~ObjCRuntimeObject();
@@ -58,7 +60,10 @@ class ObjCRuntimeObject : public RuntimeObject {
   }
 
  private:
-  ObjCRuntimeObject(ExecState*, JSGlobalObject*, PassRefPtr<ObjcInstance>);
+  ObjCRuntimeObject(ExecState*,
+                    JSGlobalObject*,
+                    PassRefPtr<ObjcInstance>,
+                    Structure*);
 };
 }
 }

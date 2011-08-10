@@ -45,10 +45,9 @@ const ClassInfo JSDOMWindowShell::s_info = {"JSDOMWindowShell", &Base::s_info,
                                             0, 0};
 
 JSDOMWindowShell::JSDOMWindowShell(PassRefPtr<DOMWindow> window,
+                                   Structure* structure,
                                    DOMWrapperWorld* world)
-    : Base(*world->globalData(),
-           JSDOMWindowShell::createStructure(*world->globalData(), jsNull())),
-      m_world(world) {
+    : Base(*world->globalData(), structure), m_world(world) {
   ASSERT(inherits(&s_info));
   setWindow(window);
 }
