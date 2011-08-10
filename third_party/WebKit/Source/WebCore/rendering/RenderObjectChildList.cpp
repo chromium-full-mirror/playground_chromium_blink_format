@@ -288,7 +288,7 @@ static RenderObject* findBeforeAfterParent(RenderObject* object) {
   while (beforeAfterParent &&
          !(beforeAfterParent->isText() || beforeAfterParent->isImage()))
     beforeAfterParent = beforeAfterParent->firstChild();
-  return beforeAfterParent;
+  return beforeAfterParent ? beforeAfterParent->parent() : 0;
 }
 
 RenderObject* RenderObjectChildList::beforePseudoElementRenderer(
