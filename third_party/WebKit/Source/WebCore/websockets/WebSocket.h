@@ -64,6 +64,9 @@ class WebSocket : public RefCounted<WebSocket>,
 
   void connect(const String& url, ExceptionCode&);
   void connect(const String& url, const String& protocol, ExceptionCode&);
+  void connect(const String& url,
+               const Vector<String>& protocols,
+               ExceptionCode&);
 
   bool send(const String& message, ExceptionCode&);
 
@@ -111,7 +114,6 @@ class WebSocket : public RefCounted<WebSocket>,
 
   State m_state;
   KURL m_url;
-  String m_protocol;
   EventTargetData m_eventTargetData;
   unsigned long m_bufferedAmountAfterClose;
 };
