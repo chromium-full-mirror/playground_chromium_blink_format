@@ -48,6 +48,8 @@ void V8_USE(T) {}
 static v8::Persistent<v8::FunctionTemplate>
 ConfigureV8TestSerializedScriptValueInterfaceTemplate(
     v8::Persistent<v8::FunctionTemplate> desc) {
+  desc->ReadOnlyPrototype();
+
   v8::Local<v8::Signature> defaultSignature = configureTemplate(
       desc, "TestSerializedScriptValueInterface",
       v8::Persistent<v8::FunctionTemplate>(),
