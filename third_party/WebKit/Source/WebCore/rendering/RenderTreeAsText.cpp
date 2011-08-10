@@ -759,7 +759,6 @@ static void writeLayers(TextStream& ts,
                   behavior);
   }
 
-#if ENABLE(CSS_REGIONS)
   // Altough the RenderFlowThread requires a layer, it is not collected by its
   // parent,
   // so we have to treat it as a special case.
@@ -780,7 +779,6 @@ static void writeLayers(TextStream& ts,
       writeLayers(ts, rootLayer, layer, paintDirtyRect, indent + 2, behavior);
     }
   }
-#endif
 }
 
 static String nodePosition(Node* node) {

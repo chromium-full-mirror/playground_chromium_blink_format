@@ -340,11 +340,10 @@ StyleDifference RenderStyle::diff(
             other->rareNonInheritedData->textOverflow)
       return StyleDifferenceLayout;
 
-#if ENABLE(CSS_REGIONS)
     if (rareNonInheritedData->m_regionOverflow !=
         other->rareNonInheritedData->m_regionOverflow)
       return StyleDifferenceLayout;
-#endif
+
     if (rareNonInheritedData->m_deprecatedFlexibleBox.get() !=
             other->rareNonInheritedData->m_deprecatedFlexibleBox.get() &&
         *rareNonInheritedData->m_deprecatedFlexibleBox.get() !=
@@ -644,7 +643,6 @@ StyleDifference RenderStyle::diff(
           other->rareInheritedData->m_imageRendering)
     return StyleDifferenceRepaint;
 
-#if ENABLE(CSS_EXCLUSIONS)
   // FIXME: The current spec is being reworked to remove dependencies between
   // exclusions and affected
   // content. There's a proposal to use floats instead. In that case, wrap-shape
@@ -657,7 +655,6 @@ StyleDifference RenderStyle::diff(
   if (rareNonInheritedData->m_wrapShape !=
       other->rareNonInheritedData->m_wrapShape)
     return StyleDifferenceRepaint;
-#endif
 
 #if USE(ACCELERATED_COMPOSITING)
   if (rareNonInheritedData.get() != other->rareNonInheritedData.get()) {

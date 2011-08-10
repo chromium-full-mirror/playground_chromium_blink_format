@@ -1116,9 +1116,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<TextCombine>(rareNonInheritedData->m_textCombine);
   }
   bool hasTextCombine() const { return textCombine() != TextCombineNone; }
-// End CSS3 Getters
+  // End CSS3 Getters
 
-#if ENABLE(CSS_REGIONS)
   const AtomicString& flowThread() const {
     return rareNonInheritedData->m_flowThread;
   }
@@ -1129,7 +1128,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   RegionOverflow regionOverflow() const {
     return rareNonInheritedData->m_regionOverflow;
   }
-#endif
 
   // Apple-specific property getter methods
   EPointerEvents pointerEvents() const {
@@ -1825,9 +1823,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setTextEmphasisPosition(TextEmphasisPosition position) {
     SET_VAR(rareInheritedData, textEmphasisPosition, position);
   }
-// End CSS3 Setters
+  // End CSS3 Setters
 
-#if ENABLE(CSS_REGIONS)
   void setFlowThread(const AtomicString& flowThread) {
     SET_VAR(rareNonInheritedData, m_flowThread, flowThread);
   }
@@ -1840,7 +1837,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setRegionOverflow(RegionOverflow regionOverflow) {
     SET_VAR(rareNonInheritedData, m_regionOverflow, regionOverflow);
   }
-#endif
 
   // Apple-specific property setters
   void setPointerEvents(EPointerEvents p) {
@@ -1924,7 +1920,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFloodOpacity(float f) { accessSVGStyle()->setFloodOpacity(f); }
 #endif
 
-#if ENABLE(CSS_EXCLUSIONS)
   void setWrapShape(PassRefPtr<CSSWrapShape> shape) {
     if (rareNonInheritedData->m_wrapShape != shape)
       rareNonInheritedData.access()->m_wrapShape = shape;
@@ -1933,7 +1928,6 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return rareNonInheritedData->m_wrapShape.get();
   }
   static CSSWrapShape* initialWrapShape() { return 0; }
-#endif
 
   bool hasContent() const { return contentData(); }
   const ContentData* contentData() const {
@@ -2189,12 +2183,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   static EImageRendering initialImageRendering() { return ImageRenderingAuto; }
 
-#if ENABLE(CSS_REGIONS)
   static const AtomicString& initialFlowThread() { return nullAtom; }
   static const AtomicString& initialRegionThread() { return nullAtom; }
   static int initialRegionIndex() { return 0; }
   static RegionOverflow initialRegionOverflow() { return AutoRegionOverflow; }
-#endif
 
   // Keep these at the end.
   static LineClampValue initialLineClamp() { return LineClampValue(); }

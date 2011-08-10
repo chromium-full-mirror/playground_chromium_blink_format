@@ -57,19 +57,12 @@ StyleRareNonInheritedData::StyleRareNonInheritedData()
       m_perspectiveOriginX(RenderStyle::initialPerspectiveOriginX()),
       m_perspectiveOriginY(RenderStyle::initialPerspectiveOriginY()),
       m_pageSize(),
-      m_pageSizeType(PAGE_SIZE_AUTO)
-#if ENABLE(CSS_REGIONS)
-      ,
+      m_pageSizeType(PAGE_SIZE_AUTO),
       m_flowThread(RenderStyle::initialFlowThread()),
       m_regionThread(RenderStyle::initialRegionThread()),
       m_regionIndex(RenderStyle::initialRegionIndex()),
-      m_regionOverflow(RenderStyle::initialRegionOverflow())
-#endif
-#if ENABLE(CSS_EXCLUSIONS)
-      ,
-      m_wrapShape(RenderStyle::initialWrapShape())
-#endif
-{
+      m_regionOverflow(RenderStyle::initialRegionOverflow()),
+      m_wrapShape(RenderStyle::initialWrapShape()) {
 }
 
 StyleRareNonInheritedData::StyleRareNonInheritedData(
@@ -120,19 +113,12 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
       m_perspectiveOriginX(o.m_perspectiveOriginX),
       m_perspectiveOriginY(o.m_perspectiveOriginY),
       m_pageSize(o.m_pageSize),
-      m_pageSizeType(o.m_pageSizeType)
-#if ENABLE(CSS_REGIONS)
-      ,
+      m_pageSizeType(o.m_pageSizeType),
       m_flowThread(o.m_flowThread),
       m_regionThread(o.m_regionThread),
       m_regionIndex(o.m_regionIndex),
-      m_regionOverflow(o.m_regionOverflow)
-#endif
-#if ENABLE(CSS_EXCLUSIONS)
-      ,
-      m_wrapShape(o.m_wrapShape)
-#endif
-{
+      m_regionOverflow(o.m_regionOverflow),
+      m_wrapShape(o.m_wrapShape) {
 }
 
 StyleRareNonInheritedData::~StyleRareNonInheritedData() {}
@@ -170,17 +156,12 @@ bool StyleRareNonInheritedData::operator==(
          (m_perspective == o.m_perspective) &&
          (m_perspectiveOriginX == o.m_perspectiveOriginX) &&
          (m_perspectiveOriginY == o.m_perspectiveOriginY) &&
-         (m_pageSize == o.m_pageSize) && (m_pageSizeType == o.m_pageSizeType)
-#if ENABLE(CSS_REGIONS)
-         && (m_flowThread == o.m_flowThread) &&
+         (m_pageSize == o.m_pageSize) && (m_pageSizeType == o.m_pageSizeType) &&
+         (m_flowThread == o.m_flowThread) &&
          (m_regionThread == o.m_regionThread) &&
          (m_regionIndex == o.m_regionIndex) &&
-         (m_regionOverflow == o.m_regionOverflow)
-#endif
-#if ENABLE(CSS_EXCLUSIONS)
-         && (m_wrapShape == o.m_wrapShape)
-#endif
-      ;
+         (m_regionOverflow == o.m_regionOverflow) &&
+         (m_wrapShape == o.m_wrapShape);
 }
 
 bool StyleRareNonInheritedData::contentDataEquivalent(
