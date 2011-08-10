@@ -259,6 +259,7 @@ void PlatformContextSkia::beginLayerClippedToImage(
 }
 
 void PlatformContextSkia::clipPathAntiAliased(const SkPath& clipPath) {
+  makeGrContextCurrent();
   if (m_canvas->getTopDevice()->getDeviceCapabilities() &
       SkDevice::kVector_Capability) {
     // When the output is a vector device, like PDF, we don't need antialiased
