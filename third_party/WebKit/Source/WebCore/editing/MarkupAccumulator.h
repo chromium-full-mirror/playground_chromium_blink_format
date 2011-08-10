@@ -89,8 +89,6 @@ class MarkupAccumulator {
                             const String& attribute,
                             bool documentIsHTML);
   virtual void appendCustomAttributes(Vector<UChar>&, Element*, Namespaces*);
-  void appendQuotedURLAttributeValue(Vector<UChar>& result,
-                                     const String& urlString);
   void appendNodeValue(Vector<UChar>& out,
                        const Node*,
                        const Range*,
@@ -126,6 +124,9 @@ class MarkupAccumulator {
 
  private:
   String resolveURLIfNeeded(const Element*, const String& urlString) const;
+  void appendQuotedURLAttributeValue(Vector<UChar>& result,
+                                     const Element*,
+                                     const Attribute&);
   void serializeNodesWithNamespaces(Node*,
                                     Node* nodeToSkip,
                                     EChildrenOnly,
