@@ -4948,7 +4948,7 @@ void webkit_web_view_set_tooltip_text(WebKitWebView* webView,
  * Does a 'hit test' in the coordinates specified by @event to figure
  * out context information about that position in the @webView.
  *
- * Returns: (transfer none): a newly created #WebKitHitTestResult with the
+ * Returns: (transfer full): a newly created #WebKitHitTestResult with the
  *context of the
  * specified position.
  *
