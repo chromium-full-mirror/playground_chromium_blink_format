@@ -159,13 +159,6 @@ class Graph : public Vector<Node, 64> {
       case GetGlobalVar:
         predictGlobalVar(node.varNumber(), prediction);
         break;
-      case GetById:
-      case GetMethod:
-      case GetByVal:
-      case Call:
-      case Construct:
-        node.predict(prediction);
-        break;
       default:
         break;
     }
