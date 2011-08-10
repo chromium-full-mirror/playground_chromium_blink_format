@@ -43,6 +43,10 @@
 #include <wtf/PassRefPtr.h>
 #include <wtf/Threading.h>
 
+namespace WebCore {
+class WorkerLoaderProxy;
+}
+
 namespace WebKit {
 
 class AsyncFileSystem;
@@ -50,7 +54,6 @@ class MainThreadFileSystemCallbacks;
 class ThreadableCallbacksBridgeWrapper;
 class WebCommonWorkerClient;
 class WebFileSystemCallbacks;
-class WebWorkerBase;
 struct WebFileInfo;
 struct WebFileSystemEntry;
 
@@ -80,11 +83,11 @@ class WorkerFileSystemCallbacksBridge
   void stop();
 
   static PassRefPtr<WorkerFileSystemCallbacksBridge> create(
-      WebWorkerBase* worker,
+      WebCore::WorkerLoaderProxy* workerLoaderProxy,
       WebCore::ScriptExecutionContext* workerContext,
       WebFileSystemCallbacks* callbacks) {
-    return adoptRef(
-        new WorkerFileSystemCallbacksBridge(worker, workerContext, callbacks));
+    return adoptRef(new WorkerFileSystemCallbacksBridge(
+        workerLoaderProxy, workerContext, callbacks));
   }
 
   // Methods that create an instance and post an initial request task to the
@@ -141,7 +144,7 @@ class WorkerFileSystemCallbacksBridge
                                     const String& mode);
 
  private:
-  WorkerFileSystemCallbacksBridge(WebWorkerBase*,
+  WorkerFileSystemCallbacksBridge(WebCore::WorkerLoaderProxy*,
                                   WebCore::ScriptExecutionContext*,
                                   WebFileSystemCallbacks*);
 
@@ -244,7 +247,7 @@ class WorkerFileSystemCallbacksBridge
                            const String& mode);
 
   Mutex m_mutex;
-  WebWorkerBase* m_worker;
+  WebCore::WorkerLoaderProxy* m_workerLoaderProxy;
   WebCore::ScriptExecutionContext* m_workerContext;
 
   // This is self-destructed and must be fired on the worker thread.
