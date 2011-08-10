@@ -1078,6 +1078,9 @@ void WebPageProxy::receivedPolicyDecision(PolicyAction action,
   if (!isValid())
     return;
 
+  if (action == PolicyIgnore)
+    clearPendingAPIRequestURL();
+
   uint64_t downloadID = 0;
   if (action == PolicyDownload) {
     // Create a download proxy.
