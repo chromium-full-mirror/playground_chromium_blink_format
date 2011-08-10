@@ -116,6 +116,7 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   void mainFrameNavigated(DocumentLoader*);
   void setInitialScriptContent(unsigned long identifier,
                                const String& sourceString);
+  void didReceiveScriptResponse(unsigned long identifier);
   void setInitialXHRContent(unsigned long identifier,
                             const String& sourceString);
   void didReceiveXHRResponse(unsigned long identifier);

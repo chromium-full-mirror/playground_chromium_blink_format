@@ -78,6 +78,9 @@ class Worker : public AbstractWorker, private WorkerScriptLoaderClient {
  private:
   Worker(ScriptExecutionContext*);
 
+  // WorkerScriptLoaderClient callbacks
+  virtual void didReceiveResponse(unsigned long identifier,
+                                  const ResourceResponse&);
   virtual void notifyFinished();
 
   virtual void refEventTarget() { ref(); }

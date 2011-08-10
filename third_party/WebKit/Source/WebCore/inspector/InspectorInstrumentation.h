@@ -200,6 +200,8 @@ class InspectorInstrumentation {
   static void scriptImported(ScriptExecutionContext*,
                              unsigned long identifier,
                              const String& sourceString);
+  static void didReceiveScriptResponse(ScriptExecutionContext*,
+                                       unsigned long identifier);
   static void domContentLoadedEventFired(Frame*, const KURL&);
   static void loadEventFired(Frame*, const KURL&);
   static void frameDetachedFromParent(Frame*);
@@ -456,6 +458,8 @@ class InspectorInstrumentation {
   static void scriptImportedImpl(InstrumentingAgents*,
                                  unsigned long identifier,
                                  const String& sourceString);
+  static void didReceiveScriptResponseImpl(InstrumentingAgents*,
+                                           unsigned long identifier);
   static void domContentLoadedEventFiredImpl(InstrumentingAgents*,
                                              Frame*,
                                              const KURL&);
@@ -1208,6 +1212,16 @@ inline void InspectorInstrumentation::scriptImported(
   if (InstrumentingAgents* instrumentingAgents =
           instrumentingAgentsForContext(context))
     scriptImportedImpl(instrumentingAgents, identifier, sourceString);
+#endif
+}
+
+inline void InspectorInstrumentation::didReceiveScriptResponse(
+    ScriptExecutionContext* context,
+    unsigned long identifier) {
+#if ENABLE(INSPECTOR)
+  if (InstrumentingAgents* instrumentingAgents =
+          instrumentingAgentsForContext(context))
+    didReceiveScriptResponseImpl(instrumentingAgents, identifier);
 #endif
 }
 
