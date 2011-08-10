@@ -4666,7 +4666,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       uint32_t argCount = 0;
       if (!arguments) {
         argCount = (uint32_t)(callFrame->argumentCount());
-        argCount = min<uint32_t>(argCount, Arguments::MaxArguments);
+        if (argCount > Arguments::MaxArguments) {
+          exceptionValue = createStackOverflowError(callFrame);
+          goto vm_throw;
+        }
         int32_t sizeDelta =
             argsOffset + argCount + RegisterFile::CallFrameHeaderSize;
         Register* newEnd = callFrame->registers() + sizeDelta;
@@ -4705,7 +4708,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         if (asObject(arguments)->classInfo() == &Arguments::s_info) {
           Arguments* args = asArguments(arguments);
           argCount = args->numProvidedArguments(callFrame);
-          argCount = min<uint32_t>(argCount, Arguments::MaxArguments);
+          if (argCount > Arguments::MaxArguments) {
+            exceptionValue = createStackOverflowError(callFrame);
+            goto vm_throw;
+          }
           int32_t sizeDelta =
               argsOffset + argCount + RegisterFile::CallFrameHeaderSize;
           Register* newEnd = callFrame->registers() + sizeDelta;
@@ -4719,7 +4725,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
         } else if (isJSArray(&callFrame->globalData(), arguments)) {
           JSArray* array = asArray(arguments);
           argCount = array->length();
-          argCount = min<uint32_t>(argCount, Arguments::MaxArguments);
+          if (argCount > Arguments::MaxArguments) {
+            exceptionValue = createStackOverflowError(callFrame);
+            goto vm_throw;
+          }
           int32_t sizeDelta =
               argsOffset + argCount + RegisterFile::CallFrameHeaderSize;
           Register* newEnd = callFrame->registers() + sizeDelta;
@@ -4735,7 +4744,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
           argCount =
               argObject->get(callFrame, callFrame->propertyNames().length)
                   .toUInt32(callFrame);
-          argCount = min<uint32_t>(argCount, Arguments::MaxArguments);
+          if (argCount > Arguments::MaxArguments) {
+            exceptionValue = createStackOverflowError(callFrame);
+            goto vm_throw;
+          }
           int32_t sizeDelta =
               argsOffset + argCount + RegisterFile::CallFrameHeaderSize;
           Register* newEnd = callFrame->registers() + sizeDelta;
