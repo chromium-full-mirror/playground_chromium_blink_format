@@ -41,7 +41,7 @@ class Node;
 class Range;
 
 enum EChildrenOnly { IncludeNode, ChildrenOnly };
-enum EAbsoluteURLs { DoNotResolveURLs, AbsoluteURLs };
+enum EAbsoluteURLs { DoNotResolveURLs, ResolveAllURLs, ResolveNonLocalURLs };
 
 PassRefPtr<DocumentFragment> createFragmentFromText(Range* context,
                                                     const String& text);
@@ -69,7 +69,6 @@ String createFullMarkup(const Node*);
 String createFullMarkup(const Range*);
 
 String urlToMarkup(const KURL&, const String& title);
-String imageToMarkup(const KURL&, Element*);
 }
 
 #endif  // markup_h

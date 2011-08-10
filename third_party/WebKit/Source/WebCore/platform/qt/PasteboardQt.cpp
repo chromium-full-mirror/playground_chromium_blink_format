@@ -62,7 +62,7 @@ void Pasteboard::writeSelection(Range* selectedRange,
   md->setText(text);
 
   QString markup = createMarkup(selectedRange, 0, AnnotateForInterchange, false,
-                                AbsoluteURLs);
+                                ResolveNonLocalURLs);
 #ifdef Q_OS_MAC
   markup.prepend(
       QLatin1String("<html><head><meta http-equiv=\"Content-Type\" "

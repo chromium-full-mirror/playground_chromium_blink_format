@@ -77,7 +77,7 @@ void Pasteboard::writeSelection(Range* selectedRange,
                                 bool canSmartCopyOrDelete,
                                 Frame* frame) {
   String html = createMarkup(selectedRange, 0, AnnotateForInterchange, false,
-                             AbsoluteURLs);
+                             ResolveNonLocalURLs);
   ExceptionCode ec = 0;
   KURL url = selectedRange->startContainer(ec)->document()->url();
   String plainText = frame->editor()->selectedText();
