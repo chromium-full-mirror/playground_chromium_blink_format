@@ -49,7 +49,7 @@ BackingStore::BackingStore(const IntSize& size,
 BackingStore::~BackingStore() {}
 
 void BackingStore::incorporateUpdate(const UpdateInfo& updateInfo) {
-  //    ASSERT(m_size == updateInfo.viewSize);
+  ASSERT(m_size == updateInfo.viewSize);
 
   RefPtr<ShareableBitmap> bitmap =
       ShareableBitmap::create(updateInfo.bitmapHandle);
