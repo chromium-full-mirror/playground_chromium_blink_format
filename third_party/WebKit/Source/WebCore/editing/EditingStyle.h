@@ -47,6 +47,7 @@ class CSSMutableStyleDeclaration;
 class CSSPrimitiveValue;
 class CSSValue;
 class Document;
+class Element;
 class HTMLElement;
 class Node;
 class Position;
@@ -155,6 +156,8 @@ class EditingStyle : public RefCounted<EditingStyle> {
   void mergeStyleFromRules(StyledElement*);
   void mergeStyleFromRulesForSerialization(StyledElement*);
   void removeStyleFromRulesAndContext(StyledElement*, Node* context);
+  void removePropertiesInElementDefaultStyle(Element*);
+  void forceInline();
 
   float fontSizeDelta() const { return m_fontSizeDelta; }
   bool hasFontSizeDelta() const { return m_fontSizeDelta != NoFontDelta; }
@@ -179,7 +182,6 @@ class EditingStyle : public RefCounted<EditingStyle> {
       EditingStyle* extractedStyle,
       Vector<CSSPropertyID>* conflictingProperties) const;
   void mergeStyle(CSSMutableStyleDeclaration*);
-  void removePropertiesInElementDefaultStyle(StyledElement*);
 
   RefPtr<CSSMutableStyleDeclaration> m_mutableStyle;
   bool m_shouldUseFixedDefaultFontSize;
