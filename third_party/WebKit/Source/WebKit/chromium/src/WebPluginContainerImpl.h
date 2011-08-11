@@ -35,6 +35,7 @@
 #include "WebPluginContainer.h"
 #include "Widget.h"
 
+#include <wtf/OwnPtr.h>
 #include <wtf/PassRefPtr.h>
 #include <wtf/Vector.h>
 
@@ -54,6 +55,7 @@ class WheelEvent;
 
 namespace WebKit {
 
+class ScrollbarGroup;
 class WebPlugin;
 class WebPluginLoadObserver;
 
@@ -133,6 +135,11 @@ class WebPluginContainerImpl : public WebCore::PluginViewBase,
   virtual WebCore::LayerChromium* platformLayer() const;
 #endif
 
+  ScrollbarGroup* scrollbarGroup();
+
+  void willStartLiveResize();
+  void willEndLiveResize();
+
  private:
   WebPluginContainerImpl(WebCore::HTMLPlugInElement* element,
                          WebPlugin* webPlugin);
@@ -157,6 +164,10 @@ class WebPluginContainerImpl : public WebCore::PluginViewBase,
 #if USE(ACCELERATED_COMPOSITING)
   RefPtr<WebCore::PluginLayerChromium> m_platformLayer;
 #endif
+
+  // The associated scrollbar group object, created lazily. Used for Pepper
+  // scrollbars.
+  OwnPtr<ScrollbarGroup> m_scrollbarGroup;
 };
 
 }  // namespace WebKit
