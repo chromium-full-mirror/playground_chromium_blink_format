@@ -35,8 +35,8 @@ class QuotesData : public RefCounted<QuotesData> {
     return reinterpret_cast<const String*>(this + 1);
   }
   int length;
-  bool operator==(const QuotesData&) const;
   void operator delete(void* p) { delete[] static_cast<char*>(p); }
+  static bool equal(const QuotesData*, const QuotesData*);
 
  private:
   QuotesData(int stringCount) : length(stringCount) {}

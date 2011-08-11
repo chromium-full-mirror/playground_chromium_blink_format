@@ -127,7 +127,8 @@ bool StyleRareInheritedData::operator==(const StyleRareInheritedData& o) const {
          m_lineBoxContain == o.m_lineBoxContain &&
          hyphenationString == o.hyphenationString && locale == o.locale &&
          textEmphasisCustomMark == o.textEmphasisCustomMark &&
-         *quotes == *o.quotes && m_imageRendering == o.m_imageRendering;
+         QuotesData::equal(quotes.get(), o.quotes.get()) &&
+         m_imageRendering == o.m_imageRendering;
 }
 
 bool StyleRareInheritedData::shadowDataEquivalent(
