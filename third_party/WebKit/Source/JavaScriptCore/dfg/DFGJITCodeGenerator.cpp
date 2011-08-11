@@ -1142,6 +1142,9 @@ void JITCodeGenerator::emitCall(Node& node) {
   m_jit.storePtr(GPRInfo::callFrameRegister,
                  addressOfCallData(RegisterFile::CallerFrame));
 
+  if (node.op == Construct)
+    use(m_jit.graph().m_varArgChildren[node.firstChild() + 1]);
+
   for (int argIdx = (node.op == Call ? 0 : 1); argIdx < numArgs; argIdx++) {
     NodeIndex argNodeIndex =
         m_jit.graph().m_varArgChildren[node.firstChild() + 1 + argIdx];
