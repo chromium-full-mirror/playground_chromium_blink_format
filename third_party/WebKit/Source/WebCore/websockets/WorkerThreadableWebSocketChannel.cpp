@@ -148,7 +148,7 @@ void WorkerThreadableWebSocketChannel::Peer::connect(const KURL& url,
 
 static void workerContextDidSend(
     ScriptExecutionContext* context,
-    RefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
     bool sent) {
   ASSERT_UNUSED(context, context->isWorkerContext());
   workerClientWrapper->setSent(sent);
@@ -166,7 +166,7 @@ void WorkerThreadableWebSocketChannel::Peer::send(const String& message) {
 
 static void workerContextDidGetBufferedAmount(
     ScriptExecutionContext* context,
-    RefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
     unsigned long bufferedAmount) {
   ASSERT_UNUSED(context, context->isWorkerContext());
   workerClientWrapper->setBufferedAmount(bufferedAmount);
@@ -221,7 +221,7 @@ void WorkerThreadableWebSocketChannel::Peer::resume() {
 
 static void workerContextDidConnect(
     ScriptExecutionContext* context,
-    RefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper) {
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper) {
   ASSERT_UNUSED(context, context->isWorkerContext());
   workerClientWrapper->didConnect();
 }
@@ -235,7 +235,7 @@ void WorkerThreadableWebSocketChannel::Peer::didConnect() {
 
 static void workerContextDidReceiveMessage(
     ScriptExecutionContext* context,
-    RefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
     const String& message) {
   ASSERT_UNUSED(context, context->isWorkerContext());
   workerClientWrapper->didReceiveMessage(message);
@@ -252,7 +252,7 @@ void WorkerThreadableWebSocketChannel::Peer::didReceiveMessage(
 
 static void workerContextDidStartClosingHandshake(
     ScriptExecutionContext* context,
-    RefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper) {
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper) {
   ASSERT_UNUSED(context, context->isWorkerContext());
   workerClientWrapper->didStartClosingHandshake();
 }
@@ -267,7 +267,7 @@ void WorkerThreadableWebSocketChannel::Peer::didStartClosingHandshake() {
 
 static void workerContextDidClose(
     ScriptExecutionContext* context,
-    RefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
     unsigned long unhandledBufferedAmount,
     WebSocketChannelClient::ClosingHandshakeCompletionStatus
         closingHandshakeCompletion) {
