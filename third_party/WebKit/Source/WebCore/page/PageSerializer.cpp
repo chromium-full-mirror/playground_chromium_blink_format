@@ -112,12 +112,11 @@ class SerializerMarkupAccumulator : public WebCore::MarkupAccumulator {
   Document* m_document;
 };
 
-// FIXME: should that really use ResolveNonLocalURLs?
 SerializerMarkupAccumulator::SerializerMarkupAccumulator(
     PageSerializer* serializer,
     Document* document,
     Vector<Node*>* nodes)
-    : MarkupAccumulator(nodes, ResolveNonLocalURLs),
+    : MarkupAccumulator(nodes, ResolveAllURLs),
       m_serializer(serializer),
       m_document(document) {
   // MarkupAccumulator does not serialize the <?xml ... line, so we add it
