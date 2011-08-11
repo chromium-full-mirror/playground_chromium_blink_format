@@ -972,16 +972,6 @@ void RenderObject::drawLineForBoxSide(GraphicsContext* graphicsContext,
   }
 }
 
-IntRect RenderObject::borderInnerRect(const IntRect& borderRect,
-                                      unsigned short topWidth,
-                                      unsigned short bottomWidth,
-                                      unsigned short leftWidth,
-                                      unsigned short rightWidth) const {
-  return IntRect(borderRect.x() + leftWidth, borderRect.y() + topWidth,
-                 borderRect.width() - leftWidth - rightWidth,
-                 borderRect.height() - topWidth - bottomWidth);
-}
-
 #if !HAVE(PATH_BASED_BORDER_RADIUS_DRAWING)
 void RenderObject::drawArcForBoxSide(GraphicsContext* graphicsContext,
                                      int x,
