@@ -61,6 +61,7 @@ class LayoutTestController : public JSWrappable {
 
   // The basics.
   void dumpAsText(bool dumpPixels);
+  void waitForPolicyDelegate();
   void dumpChildFramesAsText() { m_whatToDump = AllFramesText; }
   void waitUntilDone();
   void notifyDone();
@@ -93,6 +94,7 @@ class LayoutTestController : public JSWrappable {
   void setJavaScriptCanAccessClipboard(bool);
   void setPrivateBrowsingEnabled(bool);
   void setAuthorAndUserStylesEnabled(bool);
+  void setCustomPolicyDelegate(bool enabled, bool permissive = false);
   void addOriginAccessWhitelistEntry(JSStringRef sourceOrigin,
                                      JSStringRef destinationProtocol,
                                      JSStringRef destinationHost,
@@ -175,6 +177,8 @@ class LayoutTestController : public JSWrappable {
   bool shouldDumpFullScreenCallbacks() const {
     return m_dumpFullScreenCallbacks;
   }
+  bool isPolicyDelegateEnabled() const { return m_policyDelegateEnabled; }
+  bool isPolicyDelegatePermissive() const { return m_policyDelegatePermissive; }
 
   bool waitToDump() const { return m_waitToDump; }
   void waitToDumpWatchdogTimerFired();
@@ -231,6 +235,9 @@ class LayoutTestController : public JSWrappable {
   bool m_testRepaintSweepHorizontally;
 
   bool m_willSendRequestReturnsNull;
+
+  bool m_policyDelegateEnabled;
+  bool m_policyDelegatePermissive;
 
   PlatformTimerRef m_waitToDumpWatchdogTimer;
 };
