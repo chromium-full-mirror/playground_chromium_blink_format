@@ -169,7 +169,7 @@ void SVGAElement::defaultEventHandler(Event* event) {
           return;
         }
         // Only allow navigation to internal <view> anchors.
-        if (!targetElement->hasTagName(SVGNames::viewTag))
+        if (targetElement && !targetElement->hasTagName(SVGNames::viewTag))
           return;
       }
 #endif
