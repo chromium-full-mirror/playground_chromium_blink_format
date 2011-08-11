@@ -145,6 +145,11 @@ void TouchViewInterface::startDrag(Qt::DropActions supportedDropActions,
   Q_ASSERT(false);
 }
 
+void TouchViewInterface::didReceiveViewportArguments(
+    const WebCore::ViewportArguments& args) {
+  m_viewportView->d->setViewportArguments(args);
+}
+
 void TouchViewInterface::didChangeUrl(const QUrl& url) {
   emit m_pageView->urlChanged(url);
 }
