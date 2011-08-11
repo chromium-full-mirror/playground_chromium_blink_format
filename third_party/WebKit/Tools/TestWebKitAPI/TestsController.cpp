@@ -26,6 +26,7 @@
 #include "TestsController.h"
 
 #include <gtest/gtest.h>
+#include <wtf/Threading.h>
 
 namespace TestWebKitAPI {
 
@@ -34,7 +35,9 @@ TestsController& TestsController::shared() {
   return shared;
 }
 
-TestsController::TestsController() {}
+TestsController::TestsController() {
+  WTF::initializeThreading();
+}
 
 bool TestsController::run(int argc, char** argv) {
   ::testing::InitGoogleTest(&argc, argv);
