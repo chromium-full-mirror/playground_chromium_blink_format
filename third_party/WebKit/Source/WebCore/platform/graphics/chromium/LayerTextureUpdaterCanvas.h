@@ -84,7 +84,7 @@ class LayerTextureUpdaterBitmap : public LayerTextureUpdaterCanvas {
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
                                int borderTexels);
-  virtual void updateTextureRect(LayerTexture*,
+  virtual void updateTextureRect(ManagedTexture*,
                                  const IntRect& sourceRect,
                                  const IntRect& destRect);
 
@@ -112,7 +112,7 @@ class LayerTextureUpdaterSkPicture : public LayerTextureUpdaterCanvas {
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
                                int borderTexels);
-  virtual void updateTextureRect(LayerTexture*,
+  virtual void updateTextureRect(ManagedTexture*,
                                  const IntRect& sourceRect,
                                  const IntRect& destRect);
 

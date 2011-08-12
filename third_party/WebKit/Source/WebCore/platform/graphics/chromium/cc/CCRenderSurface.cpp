@@ -32,7 +32,7 @@
 #include "GraphicsContext3D.h"
 #include "LayerChromium.h"
 #include "LayerRendererChromium.h"
-#include "LayerTexture.h"
+#include "ManagedTexture.h"
 #include "TextStream.h"
 #include "cc/CCLayerImpl.h"
 #include <wtf/text/CString.h>
@@ -80,8 +80,7 @@ bool CCRenderSurface::prepareContentsTexture() {
       layerRenderer()->renderSurfaceTextureManager();
 
   if (!m_contentsTexture)
-    m_contentsTexture =
-        LayerTexture::create(layerRenderer()->context(), textureManager);
+    m_contentsTexture = ManagedTexture::create(textureManager);
 
   if (m_contentsTexture->isReserved())
     return true;
@@ -120,7 +119,7 @@ void CCRenderSurface::drawSurface(CCLayerImpl* maskLayer,
       GLC(context3D, context3D->activeTexture(GraphicsContext3D::TEXTURE0));
       GLC(context3D, context3D->uniform1i(
                          maskProgram->fragmentShader().samplerLocation(), 0));
-      m_contentsTexture->bindTexture();
+      m_contentsTexture->bindTexture(context3D);
       GLC(context3D, context3D->activeTexture(GraphicsContext3D::TEXTURE1));
       GLC(context3D,
           context3D->uniform1i(
@@ -135,7 +134,7 @@ void CCRenderSurface::drawSurface(CCLayerImpl* maskLayer,
 
   if (!useMask) {
     GLC(context3D, context3D->useProgram(program->program()));
-    m_contentsTexture->bindTexture();
+    m_contentsTexture->bindTexture(context3D);
     GLC(context3D,
         context3D->uniform1i(program->fragmentShader().samplerLocation(), 0));
     shaderMatrixLocation = program->vertexShader().matrixLocation();

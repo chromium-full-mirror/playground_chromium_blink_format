@@ -35,7 +35,7 @@ namespace WebCore {
 class GraphicsContext3D;
 class IntRect;
 class IntSize;
-class LayerTexture;
+class ManagedTexture;
 
 class LayerTextureUpdater {
   WTF_MAKE_NONCOPYABLE(LayerTextureUpdater);
@@ -63,7 +63,7 @@ class LayerTextureUpdater {
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
                                int borderTexels) = 0;
-  virtual void updateTextureRect(LayerTexture*,
+  virtual void updateTextureRect(ManagedTexture*,
                                  const IntRect& sourceRect,
                                  const IntRect& destRect) = 0;
 
