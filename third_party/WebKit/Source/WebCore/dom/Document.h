@@ -1250,8 +1250,6 @@ class Document : public TreeScope, public ScriptExecutionContext {
     return m_contentSecurityPolicy.get();
   }
 
-  // Used to keep track of horizontal scrollbars and onmousewheel event handlers
-  // only.
   unsigned wheelEventHandlerCount() const { return m_wheelEventHandlerCount; }
   void didAddWheelEventHandler();
   void didRemoveWheelEventHandler();
