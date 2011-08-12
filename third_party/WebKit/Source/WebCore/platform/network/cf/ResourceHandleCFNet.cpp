@@ -389,14 +389,15 @@ static CFCachedURLResponseRef willCacheResponse(
     handle->client()->willCacheResponse(handle, policy);
 
   if (static_cast<CFURLCacheStoragePolicy>(policy) !=
-      CFCachedURLResponseGetStoragePolicy(cachedResponse))
+      CFCachedURLResponseGetStoragePolicy(cachedResponse)) {
     cachedResponse = CFCachedURLResponseCreateWithUserInfo(
         kCFAllocatorDefault,
         CFCachedURLResponseGetWrappedResponse(cachedResponse),
         CFCachedURLResponseGetReceiverData(cachedResponse),
         CFCachedURLResponseGetUserInfo(cachedResponse),
         static_cast<CFURLCacheStoragePolicy>(policy));
-  CFRetain(cachedResponse);
+  } else
+    CFRetain(cachedResponse);
 
   return cachedResponse;
 }
