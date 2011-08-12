@@ -227,7 +227,7 @@ class ChromeClientImpl : public WebCore::ChromeClientChromium {
   virtual bool shouldRubberBandInDirection(WebCore::ScrollDirection) const {
     return true;
   }
-  virtual void numWheelEventHandlersChanged(unsigned) {}
+  virtual void numWheelEventHandlersChanged(unsigned);
 
  private:
   void getPopupMenuInfo(WebCore::PopupContainer*, WebPopupMenuInfo*);

@@ -149,6 +149,10 @@ class WebFrame {
   virtual WebSize scrollOffset() const = 0;
   virtual void setScrollOffset(const WebSize&) = 0;
 
+  // The minimum and maxium scroll positions in pixels.
+  virtual WebSize minimumScrollOffset() const = 0;
+  virtual WebSize maximumScrollOffset() const = 0;
+
   // The size of the contents area.
   virtual WebSize contentsSize() const = 0;
 
@@ -163,6 +167,9 @@ class WebFrame {
 
   // Returns true if the contents (minus scrollbars) has non-zero area.
   virtual bool hasVisibleContent() const = 0;
+
+  virtual bool hasHorizontalScrollbar() const = 0;
+  virtual bool hasVerticalScrollbar() const = 0;
 
   // Hierarchy ----------------------------------------------------------
 
