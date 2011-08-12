@@ -60,7 +60,7 @@ static String& styleSpanClassString() {
   return styleSpanClassString;
 }
 
-bool isStyleSpan(const Node* node) {
+bool isLegacyAppleStyleSpan(const Node* node) {
   if (!node || !node->isHTMLElement())
     return false;
 
@@ -100,13 +100,8 @@ bool isStyleSpanOrSpanWithOnlyStyleAttribute(const Element* element) {
                                             AllowNonEmptyStyleAttribute);
 }
 
-static inline bool isUnstyledStyleSpan(const Node* node) {
-  return isStyleSpan(node) &&
-         hasNoAttributeOrOnlyStyleAttribute(toHTMLElement(node),
-                                            StyleAttributeShouldBeEmpty);
-}
-
-static inline bool isSpanWithoutAttributesOrUnstyleStyleSpan(const Node* node) {
+static inline bool isSpanWithoutAttributesOrUnstyledStyleSpan(
+    const Node* node) {
   if (!node || !node->isHTMLElement() || !node->hasTagName(spanTag))
     return false;
   return hasNoAttributeOrOnlyStyleAttribute(toHTMLElement(node),
@@ -128,13 +123,11 @@ static bool isEmptyFontTag(const Node* node) {
 
 static PassRefPtr<Element> createFontElement(Document* document) {
   RefPtr<Element> fontNode = createHTMLElement(document, fontTag);
-  fontNode->setAttribute(classAttr, styleSpanClassString());
   return fontNode.release();
 }
 
 PassRefPtr<HTMLElement> createStyleSpanElement(Document* document) {
   RefPtr<HTMLElement> styleElement = createHTMLElement(document, spanTag);
-  styleElement->setAttribute(classAttr, styleSpanClassString());
   return styleElement.release();
 }
 
@@ -440,9 +433,7 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style) {
     }
     if (inlineStyleDecl->isEmpty()) {
       removeNodeAttribute(element.get(), styleAttr);
-      // FIXME: should this be isSpanWithoutAttributesOrUnstyleStyleSpan?  Need
-      // a test.
-      if (isUnstyledStyleSpan(element.get()))
+      if (isSpanWithoutAttributesOrUnstyledStyleSpan(element.get()))
         unstyledSpans.append(element.release());
     }
   }
@@ -453,7 +444,8 @@ void ApplyStyleCommand::applyRelativeFontStyleChange(EditingStyle* style) {
 }
 
 static Node* dummySpanAncestorForNode(const Node* node) {
-  while (node && !isStyleSpan(node))
+  while (node && (!node->isElementNode() ||
+                  !isStyleSpanOrSpanWithOnlyStyleAttribute(toElement(node))))
     node = node->parentNode();
 
   return node ? node->parentNode() : 0;
@@ -471,7 +463,7 @@ void ApplyStyleCommand::cleanupUnstyledAppleStyleSpans(
   Node* next;
   for (Node* node = dummySpanAncestor->firstChild(); node; node = next) {
     next = node->nextSibling();
-    if (isUnstyledStyleSpan(node))
+    if (isSpanWithoutAttributesOrUnstyledStyleSpan(node))
       removeNodePreservingChildren(node);
     node = next;
   }
@@ -572,9 +564,7 @@ void ApplyStyleCommand::removeEmbeddingUpToEnclosingBlock(
       inlineStyle->setProperty(CSSPropertyUnicodeBidi, CSSValueNormal);
       inlineStyle->removeProperty(CSSPropertyDirection);
       setNodeAttribute(element, styleAttr, inlineStyle->cssText());
-      // FIXME: should this be isSpanWithoutAttributesOrUnstyleStyleSpan?  Need
-      // a test.
-      if (isUnstyledStyleSpan(element))
+      if (isSpanWithoutAttributesOrUnstyledStyleSpan(element))
         removeNodePreservingChildren(element);
     }
   }
@@ -995,7 +985,7 @@ bool ApplyStyleCommand::removeImplicitlyStyledElement(
     removeNodeAttribute(element, attributes[i]);
 
   if (isEmptyFontTag(element) ||
-      isSpanWithoutAttributesOrUnstyleStyleSpan(element))
+      isSpanWithoutAttributesOrUnstyledStyleSpan(element))
     removeNodePreservingChildren(element);
 
   return true;
@@ -1028,7 +1018,7 @@ bool ApplyStyleCommand::removeCSSStyle(EditingStyle* style,
   if (inlineStyle->isEmpty())
     removeNodeAttribute(element, styleAttr);
 
-  if (isSpanWithoutAttributesOrUnstyleStyleSpan(element))
+  if (isSpanWithoutAttributesOrUnstyledStyleSpan(element))
     removeNodePreservingChildren(element);
 
   return true;

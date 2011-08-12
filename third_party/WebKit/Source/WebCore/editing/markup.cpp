@@ -214,8 +214,7 @@ void StyledMarkupAccumulator::appendStyleNodeOpenTag(Vector<UChar>& out,
          propertyMissingOrEqualToNone(
              style, CSSPropertyWebkitTextDecorationsInEffect));
   DEFINE_STATIC_LOCAL(const String, divStyle, ("<div style=\""));
-  DEFINE_STATIC_LOCAL(const String, styleSpanOpen,
-                      ("<span class=\"" AppleStyleSpanClass "\" style=\""));
+  DEFINE_STATIC_LOCAL(const String, styleSpanOpen, ("<span style=\""));
   append(out, isBlock ? divStyle : styleSpanOpen);
   appendAttributeValue(out, style->cssText(), document->isHTMLDocument());
   out.append('\"');
