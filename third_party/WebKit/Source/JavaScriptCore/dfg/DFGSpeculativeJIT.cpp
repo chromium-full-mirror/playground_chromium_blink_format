@@ -1435,7 +1435,7 @@ void SpeculativeJIT::compile(BasicBlock& block) {
       continue;
 
 #if DFG_DEBUG_VERBOSE
-    fprintf(stderr, "SpeculativeJIT generating Node @%d at JIT offset 0x%x\n",
+    fprintf(stderr, "SpeculativeJIT generating Node @%d at JIT offset 0x%x   ",
             (int)m_compileIndex, m_jit.debugOffset());
 #endif
 #if DFG_JIT_BREAK_ON_EVERY_NODE
@@ -1445,6 +1445,14 @@ void SpeculativeJIT::compile(BasicBlock& block) {
     compile(node);
     if (!m_compileOkay)
       return;
+#if DFG_DEBUG_VERBOSE
+    if (node.hasResult())
+      fprintf(stderr, "-> %s\n",
+              dataFormatToString(
+                  m_generationInfo[node.virtualRegister()].registerFormat()));
+    else
+      fprintf(stderr, "\n");
+#endif
     checkConsistency();
   }
 }

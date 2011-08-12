@@ -1314,7 +1314,7 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
 
 #if DFG_DEBUG_VERBOSE
     fprintf(stderr,
-            "NonSpeculativeJIT generating Node @%d at code offset 0x%x\n",
+            "NonSpeculativeJIT generating Node @%d at code offset 0x%x   ",
             (int)m_compileIndex, m_jit.debugOffset());
 #endif
 #if DFG_JIT_BREAK_ON_EVERY_NODE
@@ -1323,6 +1323,14 @@ void NonSpeculativeJIT::compile(SpeculationCheckIndexIterator& checkIterator,
 
     checkConsistency();
     compile(checkIterator, node);
+#if DFG_DEBUG_VERBOSE
+    if (node.hasResult())
+      fprintf(stderr, "-> %s\n",
+              dataFormatToString(
+                  m_generationInfo[node.virtualRegister()].registerFormat()));
+    else
+      fprintf(stderr, "\n");
+#endif
     checkConsistency();
   }
 }
