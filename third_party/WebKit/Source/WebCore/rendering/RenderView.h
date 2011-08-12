@@ -190,6 +190,8 @@ class RenderView : public RenderBlock {
 
   RenderFlowThread* renderFlowThreadWithName(const AtomicString& flowThread);
 
+  void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
+
  protected:
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
                                    bool useTransforms,
