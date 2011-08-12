@@ -124,6 +124,9 @@ PlatformGestureEventBuilder::PlatformGestureEventBuilder(
     case WebInputEvent::GestureScrollEnd:
       m_type = PlatformGestureEvent::ScrollEndType;
       break;
+    case WebInputEvent::GestureTap:
+      m_type = PlatformGestureEvent::TapType;
+      break;
     default:
       ASSERT_NOT_REACHED();
   }
