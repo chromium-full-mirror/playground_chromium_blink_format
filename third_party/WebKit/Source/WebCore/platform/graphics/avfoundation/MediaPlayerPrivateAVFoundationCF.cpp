@@ -45,6 +45,7 @@
 
 #include <delayimp.h>
 #include <dispatch/dispatch.h>
+#include <wtf/HashMap.h>
 #include <wtf/Threading.h>
 #include <wtf/UnusedParam.h>
 
@@ -140,8 +141,20 @@ class AVFWrapper {
   inline dispatch_queue_t dispatchQueue() const { return m_notificationQueue; }
 
  private:
+  inline void* callbackContext() const {
+    return reinterpret_cast<void*>(m_objectID);
+  }
+
+  static Mutex& mapLock();
+  static HashMap<uintptr_t, AVFWrapper*>& map();
+  static AVFWrapper* avfWrapperForCallbackContext(void*);
+  void addToMap();
+  void removeFromMap() const;
+
   static void disconnectAndDeleteAVFWrapper(void*);
-  static void deleteAVFWrapper(void*);
+
+  static uintptr_t s_nextAVFWrapperObjectID;
+  uintptr_t m_objectID;
 
   MediaPlayerPrivateAVFoundationCF* m_owner;
 
@@ -158,6 +171,8 @@ class AVFWrapper {
 
   OwnPtr<LayerClient> m_layerClient;
 };
+
+uintptr_t AVFWrapper::s_nextAVFWrapperObjectID;
 
 class LayerClient : public PlatformCALayerClient {
  public:
@@ -905,16 +920,16 @@ void MediaPlayerPrivateAVFoundationCF::contentsNeedsDisplay() {
 }
 
 AVFWrapper::AVFWrapper(MediaPlayerPrivateAVFoundationCF* owner)
-    : m_owner(owner) {
+    : m_owner(owner), m_objectID(s_nextAVFWrapperObjectID++) {
   LOG(Media, "AVFWrapper::AVFWrapper(%p)", this);
 
   m_notificationQueue = dispatch_queue_create(
       "MediaPlayerPrivateAVFoundationCF.notificationQueue", 0);
+  addToMap();
 }
 
 AVFWrapper::~AVFWrapper() {
-  LOG(Media, "AVFWrapper::~AVFWrapper(%p)", this);
-  ASSERT(!m_owner);
+  LOG(Media, "AVFWrapper::~AVFWrapper(%p %d)", this, m_objectID);
 
   destroyVideoLayer();
   destroyImageGenerator();
@@ -932,10 +947,52 @@ AVFWrapper::~AVFWrapper() {
   m_avPlayer = 0;
 }
 
+Mutex& AVFWrapper::mapLock() {
+  static Mutex mapLock;
+  return mapLock;
+}
+
+HashMap<uintptr_t, AVFWrapper*>& AVFWrapper::map() {
+  static HashMap<uintptr_t, AVFWrapper*>& map =
+      *new HashMap<uintptr_t, AVFWrapper*>;
+  return map;
+}
+
+void AVFWrapper::addToMap() {
+  MutexLocker locker(mapLock());
+
+  // HashMap doesn't like a key of 0, and also make sure we aren't
+  // using an object ID that's already in use.
+  while (!m_objectID || (map().find(m_objectID) != map().end()))
+    m_objectID = s_nextAVFWrapperObjectID++;
+
+  LOG(Media, "AVFWrapper::addToMap(%p %d)", this, m_objectID);
+
+  map().add(m_objectID, this);
+}
+
+void AVFWrapper::removeFromMap() const {
+  LOG(Media, "AVFWrapper::removeFromMap(%p %d)", this, m_objectID);
+
+  MutexLocker locker(mapLock());
+  map().remove(m_objectID);
+}
+
+AVFWrapper* AVFWrapper::avfWrapperForCallbackContext(void* context) {
+  // Assumes caller has locked mapLock().
+  HashMap<uintptr_t, AVFWrapper*>::iterator it =
+      map().find(reinterpret_cast<uintptr_t>(context));
+  if (it == map().end())
+    return 0;
+
+  return it->second;
+}
+
 void AVFWrapper::scheduleDisconnectAndDelete() {
   // Ignore any subsequent notifications we might receive in
   // notificationCallback().
-  m_owner = 0;
+  removeFromMap();
+
   dispatch_async_f(dispatchQueue(), this, disconnectAndDeleteAVFWrapper);
 }
 
@@ -947,33 +1004,35 @@ void AVFWrapper::disconnectAndDeleteAVFWrapper(void* context) {
   if (avfWrapper->avPlayerItem()) {
     CFNotificationCenterRef center = CFNotificationCenterGetLocalCenter();
     CFNotificationCenterRemoveObserver(
-        center, avfWrapper, AVCFPlayerItemDidPlayToEndTimeNotification,
-        avfWrapper->avPlayerItem());
-    CFNotificationCenterRemoveObserver(center, avfWrapper,
+        center, avfWrapper->callbackContext(),
+        AVCFPlayerItemDidPlayToEndTimeNotification, avfWrapper->avPlayerItem());
+    CFNotificationCenterRemoveObserver(center, avfWrapper->callbackContext(),
                                        AVCFPlayerItemStatusChangedNotification,
                                        avfWrapper->avPlayerItem());
-    CFNotificationCenterRemoveObserver(center, avfWrapper,
+    CFNotificationCenterRemoveObserver(center, avfWrapper->callbackContext(),
                                        AVCFPlayerItemTracksChangedNotification,
                                        avfWrapper->avPlayerItem());
     CFNotificationCenterRemoveObserver(
-        center, avfWrapper, AVCFPlayerItemSeekableTimeRangesChangedNotification,
+        center, avfWrapper->callbackContext(),
+        AVCFPlayerItemSeekableTimeRangesChangedNotification,
         avfWrapper->avPlayerItem());
     CFNotificationCenterRemoveObserver(
-        center, avfWrapper, AVCFPlayerItemLoadedTimeRangesChangedNotification,
+        center, avfWrapper->callbackContext(),
+        AVCFPlayerItemLoadedTimeRangesChangedNotification,
         avfWrapper->avPlayerItem());
     CFNotificationCenterRemoveObserver(
-        center, avfWrapper,
+        center, avfWrapper->callbackContext(),
         AVCFPlayerItemIsPlaybackLikelyToKeepUpChangedNotification,
         avfWrapper->avPlayerItem());
     CFNotificationCenterRemoveObserver(
-        center, avfWrapper,
+        center, avfWrapper->callbackContext(),
         AVCFPlayerItemIsPlaybackBufferEmptyChangedNotification,
         avfWrapper->avPlayerItem());
     CFNotificationCenterRemoveObserver(
-        center, avfWrapper,
+        center, avfWrapper->callbackContext(),
         AVCFPlayerItemIsPlaybackBufferFullChangedNotification,
         avfWrapper->avPlayerItem());
-    CFNotificationCenterRemoveObserver(center, avfWrapper,
+    CFNotificationCenterRemoveObserver(center, avfWrapper->callbackContext(),
                                        CACFContextNeedsFlushNotification(), 0);
   }
 
@@ -983,36 +1042,11 @@ void AVFWrapper::disconnectAndDeleteAVFWrapper(void* context) {
                                avfWrapper->timeObserver());
 
     CFNotificationCenterRemoveObserver(
-        CFNotificationCenterGetLocalCenter(), avfWrapper,
+        CFNotificationCenterGetLocalCenter(), avfWrapper->callbackContext(),
         AVCFPlayerRateChangedNotification, avfWrapper->avPlayer());
   }
 
-  dispatch_async_f(avfWrapper->dispatchQueue(), avfWrapper, deleteAVFWrapper);
-}
-
-void AVFWrapper::deleteAVFWrapper(void* context) {
-  AVFWrapper* avfWrapper = static_cast<AVFWrapper*>(context);
-  LOG(Media, "AVFWrapper::deleteAVFWrapper(%p)", avfWrapper);
-
-  // FIXME: Leak AVFWrapper until <rdar://problem/9885505> is fixed, but clean
-  // up its ivars.
-  // delete avfWrapper;
-  avfWrapper->destroyVideoLayer();
-  avfWrapper->destroyImageGenerator();
-
-  if (avfWrapper->m_notificationQueue) {
-    dispatch_release(avfWrapper->m_notificationQueue);
-    avfWrapper->m_notificationQueue = 0;
-  }
-
-  if (avfWrapper->avAsset()) {
-    AVCFAssetCancelLoading(avfWrapper->avAsset());
-    avfWrapper->m_avAsset = 0;
-  }
-
-  avfWrapper->m_avPlayerItem = 0;
-  avfWrapper->m_timeObserver = 0;
-  avfWrapper->m_avPlayer = 0;
+  delete avfWrapper;
 }
 
 void AVFWrapper::createAssetForURL(const String& url) {
@@ -1037,8 +1071,9 @@ void AVFWrapper::createPlayer() {
   ASSERT(center);
 
   CFNotificationCenterAddObserver(
-      center, this, notificationCallback, AVCFPlayerRateChangedNotification,
-      playerRef, CFNotificationSuspensionBehaviorDeliverImmediately);
+      center, callbackContext(), notificationCallback,
+      AVCFPlayerRateChangedNotification, playerRef,
+      CFNotificationSuspensionBehaviorDeliverImmediately);
 
   // Add a time observer, ask to be called infrequently because we don't really
   // want periodic callbacks but
@@ -1046,7 +1081,7 @@ void AVFWrapper::createPlayer() {
   const double veryLongInterval = 60 * 60 * 60 * 24 * 30;
   m_timeObserver.adoptCF(AVCFPlayerCreatePeriodicTimeObserverForInterval(
       playerRef, CMTimeMake(veryLongInterval, 10), m_notificationQueue,
-      &periodicTimeObserverCallback, this));
+      &periodicTimeObserverCallback, callbackContext()));
 }
 
 void AVFWrapper::createPlayerItem() {
@@ -1061,49 +1096,56 @@ void AVFWrapper::createPlayerItem() {
   ASSERT(center);
 
   CFNotificationCenterAddObserver(
-      center, this, notificationCallback,
+      center, callbackContext(), notificationCallback,
       AVCFPlayerItemDidPlayToEndTimeNotification, itemRef,
       CFNotificationSuspensionBehaviorDeliverImmediately);
   CFNotificationCenterAddObserver(
-      center, this, notificationCallback,
+      center, callbackContext(), notificationCallback,
       AVCFPlayerItemStatusChangedNotification, itemRef,
       CFNotificationSuspensionBehaviorDeliverImmediately);
   CFNotificationCenterAddObserver(
-      center, this, notificationCallback,
+      center, callbackContext(), notificationCallback,
       AVCFPlayerItemTracksChangedNotification, itemRef,
       CFNotificationSuspensionBehaviorDeliverImmediately);
   CFNotificationCenterAddObserver(
-      center, this, notificationCallback,
+      center, callbackContext(), notificationCallback,
       AVCFPlayerItemSeekableTimeRangesChangedNotification, itemRef,
       CFNotificationSuspensionBehaviorDeliverImmediately);
   CFNotificationCenterAddObserver(
-      center, this, notificationCallback,
+      center, callbackContext(), notificationCallback,
       AVCFPlayerItemLoadedTimeRangesChangedNotification, itemRef,
       CFNotificationSuspensionBehaviorDeliverImmediately);
   CFNotificationCenterAddObserver(
-      center, this, notificationCallback,
+      center, callbackContext(), notificationCallback,
       AVCFPlayerItemIsPlaybackLikelyToKeepUpChangedNotification, itemRef,
       CFNotificationSuspensionBehaviorDeliverImmediately);
   CFNotificationCenterAddObserver(
-      center, this, notificationCallback,
+      center, callbackContext(), notificationCallback,
       AVCFPlayerItemIsPlaybackBufferEmptyChangedNotification, itemRef,
       CFNotificationSuspensionBehaviorDeliverImmediately);
   CFNotificationCenterAddObserver(
-      center, this, notificationCallback,
+      center, callbackContext(), notificationCallback,
       AVCFPlayerItemIsPlaybackBufferFullChangedNotification, itemRef,
       CFNotificationSuspensionBehaviorDeliverImmediately);
 
   CFNotificationCenterAddObserver(
-      center, this, notificationCallback, CACFContextNeedsFlushNotification(),
-      0, CFNotificationSuspensionBehaviorDeliverImmediately);
+      center, callbackContext(), notificationCallback,
+      CACFContextNeedsFlushNotification(), 0,
+      CFNotificationSuspensionBehaviorDeliverImmediately);
 }
 
 void AVFWrapper::periodicTimeObserverCallback(AVCFPlayerRef,
                                               CMTime cmTime,
                                               void* context) {
-  AVFWrapper* self = static_cast<AVFWrapper*>(context);
-  if (!self->m_owner)
+  MutexLocker locker(mapLock());
+  AVFWrapper* self = avfWrapperForCallbackContext(context);
+  if (!self) {
+    LOG(Media,
+        "AVFWrapper::periodicTimeObserverCallback invoked for deleted "
+        "AVFWrapper %d",
+        reinterpret_cast<uintptr_t>(context));
     return;
+  }
 
   double time = std::max(
       0.0,
@@ -1118,10 +1160,15 @@ void AVFWrapper::notificationCallback(CFNotificationCenterRef,
                                       CFStringRef propertyName,
                                       const void* object,
                                       CFDictionaryRef) {
-  AVFWrapper* self = static_cast<AVFWrapper*>(observer);
+  MutexLocker locker(mapLock());
+  AVFWrapper* self = avfWrapperForCallbackContext(observer);
 
-  if (!self->m_owner)
+  if (!self) {
+    LOG(Media,
+        "AVFWrapper::notificationCallback invoked for deleted AVFWrapper %d",
+        reinterpret_cast<uintptr_t>(observer));
     return;
+  }
 
   LOG(Media, "AVFWrapper::notificationCallback(%p)", self);
 
@@ -1178,10 +1225,17 @@ void AVFWrapper::notificationCallback(CFNotificationCenterRef,
 }
 
 void AVFWrapper::loadPlayableCompletionCallback(AVCFAssetRef, void* context) {
-  AVFWrapper* self = static_cast<AVFWrapper*>(context);
-
-  if (!self->m_owner)
+  MutexLocker locker(mapLock());
+  AVFWrapper* self = avfWrapperForCallbackContext(context);
+  if (!self) {
+    LOG(Media,
+        "AVFWrapper::loadPlayableCompletionCallback invoked for deleted "
+        "AVFWrapper %d",
+        reinterpret_cast<uintptr_t>(context));
     return;
+  }
+
+  LOG(Media, "AVFWrapper::loadPlayableCompletionCallback(%p)", self);
   self->m_owner->scheduleMainThreadNotification(
       MediaPlayerPrivateAVFoundation::Notification::AssetPlayabilityKnown);
 }
@@ -1197,16 +1251,23 @@ void AVFWrapper::checkPlayability() {
                                     &kCFTypeArrayCallBacks);
   }
 
-  AVCFAssetLoadValuesAsynchronouslyForProperties(
-      avAsset(), propertyKeyName, loadPlayableCompletionCallback, this);
+  AVCFAssetLoadValuesAsynchronouslyForProperties(avAsset(), propertyKeyName,
+                                                 loadPlayableCompletionCallback,
+                                                 callbackContext());
 }
 
 void AVFWrapper::loadMetadataCompletionCallback(AVCFAssetRef, void* context) {
-  LOG(Media, "AVFWrapper::loadMetadataCompletionCallback(%p)", context);
-  AVFWrapper* self = static_cast<AVFWrapper*>(context);
-
-  if (!self->m_owner)
+  MutexLocker locker(mapLock());
+  AVFWrapper* self = avfWrapperForCallbackContext(context);
+  if (!self) {
+    LOG(Media,
+        "AVFWrapper::loadMetadataCompletionCallback invoked for deleted "
+        "AVFWrapper %d",
+        reinterpret_cast<uintptr_t>(context));
     return;
+  }
+
+  LOG(Media, "AVFWrapper::loadMetadataCompletionCallback(%p)", self);
   self->m_owner->scheduleMainThreadNotification(
       MediaPlayerPrivateAVFoundation::Notification::AssetMetadataLoaded);
 }
@@ -1216,17 +1277,24 @@ void AVFWrapper::beginLoadingMetadata() {
   LOG(Media,
       "AVFWrapper::beginLoadingMetadata(%p) - requesting metadata loading",
       this);
-  AVCFAssetLoadValuesAsynchronouslyForProperties(
-      avAsset(), metadataKeyNames(), loadMetadataCompletionCallback, this);
+  AVCFAssetLoadValuesAsynchronouslyForProperties(avAsset(), metadataKeyNames(),
+                                                 loadMetadataCompletionCallback,
+                                                 callbackContext());
 }
 
 void AVFWrapper::seekCompletedCallback(AVCFPlayerItemRef,
                                        Boolean finished,
                                        void* context) {
-  AVFWrapper* self = static_cast<AVFWrapper*>(context);
-  if (!self->m_owner)
+  MutexLocker locker(mapLock());
+  AVFWrapper* self = avfWrapperForCallbackContext(context);
+  if (!self) {
+    LOG(Media,
+        "AVFWrapper::seekCompletedCallback invoked for deleted AVFWrapper %d",
+        reinterpret_cast<uintptr_t>(context));
     return;
+  }
 
+  LOG(Media, "AVFWrapper::seekCompletedCallback(%p)", self);
   self->m_owner->scheduleMainThreadNotification(
       MediaPlayerPrivateAVFoundation::Notification::SeekCompleted,
       static_cast<bool>(finished));
@@ -1236,7 +1304,7 @@ void AVFWrapper::seekToTime(float time) {
   ASSERT(avPlayerItem());
   AVCFPlayerItemSeekToTimeWithToleranceAndCompletionCallback(
       avPlayerItem(), CMTimeMakeWithSeconds(time, 600), kCMTimeZero,
-      kCMTimeZero, &seekCompletedCallback, this);
+      kCMTimeZero, &seekCompletedCallback, callbackContext());
 }
 
 void AVFWrapper::setAsset(AVCFURLAssetRef asset) {
@@ -1248,8 +1316,6 @@ void AVFWrapper::setAsset(AVCFURLAssetRef asset) {
 }
 
 PlatformLayer* AVFWrapper::platformLayer() {
-  LOG(Media, "AVFWrapper::platformLayer(%p)", this);
-
   if (m_videoLayerWrapper)
     return m_videoLayerWrapper->platformLayer();
 
