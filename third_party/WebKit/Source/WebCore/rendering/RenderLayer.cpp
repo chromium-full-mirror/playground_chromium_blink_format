@@ -4323,17 +4323,11 @@ void RenderLayer::collectLayers(Vector<RenderLayer*>*& posBuffer,
                                 Vector<RenderLayer*>*& negBuffer) {
   updateVisibilityStatus();
 
-  // Do not let the RenderFlowThread to render directly to screen. It will only
-  // render
-  // inside the RenderRegion objects, so avoid collecting it.
-  if (renderer()->isRenderFlowThread())
-    return;
-
   // Overflow layers are just painted by their enclosing layers, so they don't
   // get put in zorder lists.
   if ((m_hasVisibleContent ||
        (m_hasVisibleDescendant && isStackingContext())) &&
-      !isNormalFlowOnly()) {
+      !isNormalFlowOnly() && !renderer()->isRenderFlowThread()) {
     // Determine which buffer the child should be in.
     Vector<RenderLayer*>*& buffer = (zIndex() >= 0) ? posBuffer : negBuffer;
 
