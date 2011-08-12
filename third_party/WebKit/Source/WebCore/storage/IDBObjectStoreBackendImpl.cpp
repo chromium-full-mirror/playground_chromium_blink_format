@@ -284,10 +284,8 @@ void IDBObjectStoreBackendImpl::putInternal(
     RefPtr<IDBKey> indexKey =
         fetchKeyFromKeyPath(value.get(), index->keyPath());
     if (!indexKey) {
-      callbacks->onError(IDBDatabaseError::create(
-          IDBDatabaseException::UNKNOWN_ERR,
-          "The key could not be fetched from an index's keyPath."));
-      return;
+      indexKeys.append(indexKey.release());
+      continue;
     }
     if (indexKey->type() == IDBKey::NullType) {
       callbacks->onError(IDBDatabaseError::create(
@@ -356,6 +354,8 @@ void IDBObjectStoreBackendImpl::putInternal(
       return;
     }
 
+    if (!indexKeys[i])
+      continue;
     if (!objectStore->m_backingStore->putIndexDataForRecord(
             objectStore->m_databaseId, objectStore->id(), it->second->id(),
             *indexKeys[i], recordIdentifier.get())) {
