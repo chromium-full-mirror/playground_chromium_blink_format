@@ -942,15 +942,18 @@ PassRefPtr<IDBKey> IDBLevelDBBackingStore::getPrimaryKeyViaIndex(
 bool IDBLevelDBBackingStore::keyExistsInIndex(int64_t databaseId,
                                               int64_t objectStoreId,
                                               int64_t indexId,
-                                              const IDBKey& key) {
+                                              const IDBKey& indexKey,
+                                              RefPtr<IDBKey>& foundPrimaryKey) {
   ASSERT(m_currentTransaction);
 
   Vector<char> foundEncodedPrimaryKey;
-  if (findKeyInIndex(m_currentTransaction.get(), databaseId, objectStoreId,
-                     indexId, key, foundEncodedPrimaryKey))
-    return true;
+  if (!findKeyInIndex(m_currentTransaction.get(), databaseId, objectStoreId,
+                      indexId, indexKey, foundEncodedPrimaryKey))
+    return false;
 
-  return false;
+  decodeIDBKey(foundEncodedPrimaryKey.begin(), foundEncodedPrimaryKey.end(),
+               foundPrimaryKey);
+  return true;
 }
 
 namespace {

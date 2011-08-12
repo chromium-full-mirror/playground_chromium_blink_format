@@ -128,7 +128,8 @@ class IDBLevelDBBackingStore : public IDBBackingStore {
   virtual bool keyExistsInIndex(int64_t databaseId,
                                 int64_t objectStoreId,
                                 int64_t indexId,
-                                const IDBKey&);
+                                const IDBKey& indexKey,
+                                RefPtr<IDBKey>& foundPrimaryKey);
 
   virtual PassRefPtr<Cursor> openObjectStoreCursor(int64_t databaseId,
                                                    int64_t objectStoreId,

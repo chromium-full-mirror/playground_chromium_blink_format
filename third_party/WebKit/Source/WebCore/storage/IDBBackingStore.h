@@ -140,7 +140,8 @@ class IDBBackingStore : public RefCounted<IDBBackingStore> {
   virtual bool keyExistsInIndex(int64_t databaseid,
                                 int64_t objectStoreId,
                                 int64_t indexId,
-                                const IDBKey&) = 0;
+                                const IDBKey& indexKey,
+                                RefPtr<IDBKey>& foundPrimaryKey) = 0;
 
   class Cursor : public RefCounted<Cursor> {
    public:
