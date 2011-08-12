@@ -258,7 +258,7 @@ void RenderTableSection::addCell(RenderTableCell* cell, RenderTableRow* row) {
 }
 
 void RenderTableSection::setCellLogicalWidths() {
-  Vector<int>& columnPos = table()->columnPositions();
+  Vector<LayoutUnit>& columnPos = table()->columnPositions();
 
   LayoutStateMaintainer statePusher(view());
 
@@ -298,7 +298,7 @@ void RenderTableSection::setCellLogicalWidths() {
   statePusher.pop();  // only pops if we pushed
 }
 
-int RenderTableSection::calcRowLogicalHeight() {
+LayoutUnit RenderTableSection::calcRowLogicalHeight() {
 #ifndef NDEBUG
   setNeedsLayoutIsForbidden(true);
 #endif
@@ -307,7 +307,7 @@ int RenderTableSection::calcRowLogicalHeight() {
 
   RenderTableCell* cell;
 
-  int spacing = table()->vBorderSpacing();
+  LayoutUnit spacing = table()->vBorderSpacing();
 
   LayoutStateMaintainer statePusher(view());
 
@@ -317,10 +317,10 @@ int RenderTableSection::calcRowLogicalHeight() {
   for (int r = 0; r < m_gridRows; r++) {
     m_rowPos[r + 1] = 0;
     m_grid[r].baseline = 0;
-    int baseline = 0;
-    int bdesc = 0;
-    int ch = m_grid[r].logicalHeight.calcMinValue(0);
-    int pos = m_rowPos[r] + ch + (m_grid[r].rowRenderer ? spacing : 0);
+    LayoutUnit baseline = 0;
+    LayoutUnit bdesc = 0;
+    LayoutUnit ch = m_grid[r].logicalHeight.calcMinValue(0);
+    LayoutUnit pos = m_rowPos[r] + ch + (m_grid[r].rowRenderer ? spacing : 0);
 
     m_rowPos[r + 1] = max(m_rowPos[r + 1], pos);
 
@@ -343,7 +343,7 @@ int RenderTableSection::calcRowLogicalHeight() {
         if (!statePusher.didPush()) {
           // Technically, we should also push state for the row, but since
           // rows don't push a coordinate transform, that's not necessary.
-          statePusher.push(this, IntSize(x(), y()));
+          statePusher.push(this, locationOffset());
         }
         cell->clearIntrinsicPadding();
         cell->clearOverrideSize();
@@ -351,11 +351,11 @@ int RenderTableSection::calcRowLogicalHeight() {
         cell->layoutIfNeeded();
       }
 
-      int adjustedPaddingBefore =
+      LayoutUnit adjustedPaddingBefore =
           cell->paddingBefore() - cell->intrinsicPaddingBefore();
-      int adjustedPaddingAfter =
+      LayoutUnit adjustedPaddingAfter =
           cell->paddingAfter() - cell->intrinsicPaddingAfter();
-      int adjustedLogicalHeight =
+      LayoutUnit adjustedLogicalHeight =
           cell->logicalHeight() -
           (cell->intrinsicPaddingBefore() + cell->intrinsicPaddingAfter());
 
@@ -377,7 +377,7 @@ int RenderTableSection::calcRowLogicalHeight() {
       EVerticalAlign va = cell->style()->verticalAlign();
       if (va == BASELINE || va == TEXT_BOTTOM || va == TEXT_TOP ||
           va == SUPER || va == SUB) {
-        int b = cell->cellBaselinePosition();
+        LayoutUnit b = cell->cellBaselinePosition();
         if (b > cell->borderBefore() + cell->paddingBefore()) {
           baseline = max(baseline, b - cell->intrinsicPaddingBefore());
           bdesc = max(bdesc, m_rowPos[indx] + ch -
@@ -425,14 +425,14 @@ void RenderTableSection::layout() {
   setNeedsLayout(false);
 }
 
-int RenderTableSection::layoutRows(int toAdd) {
+LayoutUnit RenderTableSection::layoutRows(LayoutUnit toAdd) {
 #ifndef NDEBUG
   setNeedsLayoutIsForbidden(true);
 #endif
 
   ASSERT(!needsLayout());
 
-  int rHeight;
+  LayoutUnit rHeight;
   int rindx;
   int totalRows = m_gridRows;
 
@@ -442,9 +442,9 @@ int RenderTableSection::layoutRows(int toAdd) {
   m_hasOverflowingCell = false;
 
   if (toAdd && totalRows && (m_rowPos[totalRows] || !nextSibling())) {
-    int totalHeight = m_rowPos[totalRows] + toAdd;
+    LayoutUnit totalHeight = m_rowPos[totalRows] + toAdd;
 
-    int dh = toAdd;
+    LayoutUnit dh = toAdd;
     int totalPercent = 0;
     int numAuto = 0;
     for (int r = 0; r < totalRows; r++) {
@@ -455,19 +455,19 @@ int RenderTableSection::layoutRows(int toAdd) {
     }
     if (totalPercent) {
       // try to satisfy percent
-      int add = 0;
+      LayoutUnit add = 0;
       totalPercent = min(totalPercent, 100);
       int rh = m_rowPos[1] - m_rowPos[0];
       for (int r = 0; r < totalRows; r++) {
         if (totalPercent > 0 && m_grid[r].logicalHeight.isPercent()) {
-          int toAdd = min(
-              dh, static_cast<int>(
+          LayoutUnit toAdd = min(
+              dh, static_cast<LayoutUnit>(
                       (totalHeight * m_grid[r].logicalHeight.percent() / 100) -
                       rh));
           // If toAdd is negative, then we don't want to shrink the row (this
           // bug
           // affected Outlook Web Access).
-          toAdd = max(0, toAdd);
+          toAdd = max<LayoutUnit>(0, toAdd);
           add += toAdd;
           dh -= toAdd;
           totalPercent -= m_grid[r].logicalHeight.percent();
@@ -479,10 +479,10 @@ int RenderTableSection::layoutRows(int toAdd) {
     }
     if (numAuto) {
       // distribute over variable cols
-      int add = 0;
+      LayoutUnit add = 0;
       for (int r = 0; r < totalRows; r++) {
         if (numAuto > 0 && m_grid[r].logicalHeight.isAuto()) {
-          int toAdd = dh / numAuto;
+          LayoutUnit toAdd = dh / numAuto;
           add += toAdd;
           dh -= toAdd;
           numAuto--;
@@ -492,9 +492,9 @@ int RenderTableSection::layoutRows(int toAdd) {
     }
     if (dh > 0 && m_rowPos[totalRows]) {
       // if some left overs, distribute equally.
-      int tot = m_rowPos[totalRows];
-      int add = 0;
-      int prev = m_rowPos[0];
+      LayoutUnit tot = m_rowPos[totalRows];
+      LayoutUnit add = 0;
+      LayoutUnit prev = m_rowPos[0];
       for (int r = 0; r < totalRows; r++) {
         // weight with the original height
         add += dh * (m_rowPos[r + 1] - prev) / tot;
@@ -504,17 +504,17 @@ int RenderTableSection::layoutRows(int toAdd) {
     }
   }
 
-  int hspacing = table()->hBorderSpacing();
-  int vspacing = table()->vBorderSpacing();
-  int nEffCols = table()->numEffCols();
+  LayoutUnit hspacing = table()->hBorderSpacing();
+  LayoutUnit vspacing = table()->vBorderSpacing();
+  LayoutUnit nEffCols = table()->numEffCols();
 
-  LayoutStateMaintainer statePusher(view(), this, IntSize(x(), y()),
+  LayoutStateMaintainer statePusher(view(), this, LayoutSize(x(), y()),
                                     style()->isFlippedBlocksWritingMode());
 
   for (int r = 0; r < totalRows; r++) {
     // Set the row's x/y position and width/height.
     if (RenderTableRow* rowRenderer = m_grid[r].rowRenderer) {
-      rowRenderer->setLocation(IntPoint(0, m_rowPos[r]));
+      rowRenderer->setLocation(LayoutPoint(0, m_rowPos[r]));
       rowRenderer->setLogicalWidth(logicalWidth());
       rowRenderer->setLogicalHeight(m_rowPos[r + 1] - m_rowPos[r] - vspacing);
       rowRenderer->updateLayerTransform();
@@ -599,26 +599,26 @@ int RenderTableSection::layoutRows(int toAdd) {
         EVerticalAlign va = cell->style()->verticalAlign();
         if (va == BASELINE || va == TEXT_BOTTOM || va == TEXT_TOP ||
             va == SUPER || va == SUB) {
-          int b = cell->cellBaselinePosition();
-          if (b > cell->borderBefore() + cell->paddingBefore())
-            m_grid[r].baseline = max(m_grid[r].baseline, b);
+          LayoutUnit baseline = cell->cellBaselinePosition();
+          if (baseline > cell->borderBefore() + cell->paddingBefore())
+            m_grid[r].baseline = max(m_grid[r].baseline, baseline);
         }
       }
 
-      int oldIntrinsicPaddingBefore = cell->intrinsicPaddingBefore();
-      int oldIntrinsicPaddingAfter = cell->intrinsicPaddingAfter();
-      int logicalHeightWithoutIntrinsicPadding = cell->logicalHeight() -
-                                                 oldIntrinsicPaddingBefore -
-                                                 oldIntrinsicPaddingAfter;
+      LayoutUnit oldIntrinsicPaddingBefore = cell->intrinsicPaddingBefore();
+      LayoutUnit oldIntrinsicPaddingAfter = cell->intrinsicPaddingAfter();
+      LayoutUnit logicalHeightWithoutIntrinsicPadding =
+          cell->logicalHeight() - oldIntrinsicPaddingBefore -
+          oldIntrinsicPaddingAfter;
 
-      int intrinsicPaddingBefore = 0;
+      LayoutUnit intrinsicPaddingBefore = 0;
       switch (cell->style()->verticalAlign()) {
         case SUB:
         case SUPER:
         case TEXT_TOP:
         case TEXT_BOTTOM:
         case BASELINE: {
-          int b = cell->cellBaselinePosition();
+          LayoutUnit b = cell->cellBaselinePosition();
           if (b > cell->borderBefore() + cell->paddingBefore())
             intrinsicPaddingBefore =
                 getBaseline(r) - (b - oldIntrinsicPaddingBefore);
@@ -638,15 +638,16 @@ int RenderTableSection::layoutRows(int toAdd) {
           break;
       }
 
-      int intrinsicPaddingAfter = rHeight -
-                                  logicalHeightWithoutIntrinsicPadding -
-                                  intrinsicPaddingBefore;
+      LayoutUnit intrinsicPaddingAfter = rHeight -
+                                         logicalHeightWithoutIntrinsicPadding -
+                                         intrinsicPaddingBefore;
       cell->setIntrinsicPaddingBefore(intrinsicPaddingBefore);
       cell->setIntrinsicPaddingAfter(intrinsicPaddingAfter);
 
-      IntRect oldCellRect(cell->x(), cell->y(), cell->width(), cell->height());
+      LayoutRect oldCellRect(cell->x(), cell->y(), cell->width(),
+                             cell->height());
 
-      IntPoint cellLocation(0, m_rowPos[rindx]);
+      LayoutPoint cellLocation(0, m_rowPos[rindx]);
       if (!style()->isLeftToRightDirection())
         cellLocation.setX(table()->columnPositions()[nEffCols] -
                           table()->columnPositions()[table()->colToEffCol(
@@ -655,8 +656,7 @@ int RenderTableSection::layoutRows(int toAdd) {
       else
         cellLocation.setX(table()->columnPositions()[c] + hspacing);
       cell->setLogicalLocation(cellLocation);
-      view()->addLayoutDelta(
-          IntSize(oldCellRect.x() - cell->x(), oldCellRect.y() - cell->y()));
+      view()->addLayoutDelta(oldCellRect.location() - cell->location());
 
       if (intrinsicPaddingBefore != oldIntrinsicPaddingBefore ||
           intrinsicPaddingAfter != oldIntrinsicPaddingAfter)
@@ -677,8 +677,7 @@ int RenderTableSection::layoutRows(int toAdd) {
                                    // change size.  For now just shrink or grow
                                    // the cell to fit without doing a relayout.
 
-      IntSize childOffset(cell->x() - oldCellRect.x(),
-                          cell->y() - oldCellRect.y());
+      LayoutSize childOffset(cell->location() - oldCellRect.location());
       if (childOffset.width() || childOffset.height()) {
         view()->addLayoutDelta(childOffset);
 
@@ -719,7 +718,7 @@ int RenderTableSection::layoutRows(int toAdd) {
   return height();
 }
 
-int RenderTableSection::calcOuterBorderBefore() const {
+LayoutUnit RenderTableSection::calcOuterBorderBefore() const {
   int totalCols = table()->numEffCols();
   if (!m_gridRows || !totalCols)
     return 0;
@@ -773,7 +772,7 @@ int RenderTableSection::calcOuterBorderBefore() const {
   return borderWidth / 2;
 }
 
-int RenderTableSection::calcOuterBorderAfter() const {
+LayoutUnit RenderTableSection::calcOuterBorderAfter() const {
   int totalCols = table()->numEffCols();
   if (!m_gridRows || !totalCols)
     return 0;
@@ -826,7 +825,7 @@ int RenderTableSection::calcOuterBorderAfter() const {
   return (borderWidth + 1) / 2;
 }
 
-int RenderTableSection::calcOuterBorderStart() const {
+LayoutUnit RenderTableSection::calcOuterBorderStart() const {
   int totalCols = table()->numEffCols();
   if (!m_gridRows || !totalCols)
     return 0;
@@ -874,7 +873,7 @@ int RenderTableSection::calcOuterBorderStart() const {
          2;
 }
 
-int RenderTableSection::calcOuterBorderEnd() const {
+LayoutUnit RenderTableSection::calcOuterBorderEnd() const {
   int totalCols = table()->numEffCols();
   if (!m_gridRows || !totalCols)
     return 0;
@@ -929,11 +928,11 @@ void RenderTableSection::recalcOuterBorder() {
   m_outerBorderEnd = calcOuterBorderEnd();
 }
 
-int RenderTableSection::firstLineBoxBaseline() const {
+LayoutUnit RenderTableSection::firstLineBoxBaseline() const {
   if (!m_gridRows)
     return -1;
 
-  int firstLineBaseline = m_grid[0].baseline;
+  LayoutUnit firstLineBaseline = m_grid[0].baseline;
   if (firstLineBaseline)
     return firstLineBaseline + m_rowPos[0];
 
@@ -1083,7 +1082,7 @@ void RenderTableSection::paintObject(PaintInfo& paintInfo,
         (style()->isHorizontalWritingMode() ? localRepaintRect.x()
                                             : localRepaintRect.y()) -
         os;
-    Vector<int>& columnPos = table()->columnPositions();
+    Vector<LayoutUnit>& columnPos = table()->columnPositions();
     startcol = std::lower_bound(columnPos.begin(), columnPos.end(), start) -
                columnPos.begin();
     if ((startcol == columnPos.size()) ||
@@ -1294,7 +1293,7 @@ bool RenderTableSection::nodeAtPoint(const HitTestRequest& request,
   unsigned hitRow = nextRow > 0 ? nextRow - 1 : 0;
 
   Vector<LayoutUnit>& columnPos = table()->columnPositions();
-  int offsetInRowDirection =
+  LayoutUnit offsetInRowDirection =
       style()->isHorizontalWritingMode() ? location.x() : location.y();
   if (!style()->isLeftToRightDirection())
     offsetInRowDirection =

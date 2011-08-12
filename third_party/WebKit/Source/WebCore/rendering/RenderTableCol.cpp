@@ -74,7 +74,7 @@ IntRect RenderTableCol::clippedOverflowRectForRepaint(
 
   RenderTable* parentTable = table();
   if (!parentTable)
-    return IntRect();
+    return LayoutRect();
   return parentTable->clippedOverflowRectForRepaint(repaintContainer);
 }
 

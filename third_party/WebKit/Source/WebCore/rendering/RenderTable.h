@@ -140,7 +140,7 @@ class RenderTable : public RenderBlock {
   };
 
   Vector<ColumnStruct>& columns() { return m_columns; }
-  Vector<int>& columnPositions() { return m_columnPos; }
+  Vector<LayoutUnit>& columnPositions() { return m_columnPos; }
   RenderTableSection* header() const { return m_head; }
   RenderTableSection* footer() const { return m_foot; }
   RenderTableSection* firstBody() const { return m_firstBody; }
@@ -229,7 +229,7 @@ class RenderTable : public RenderBlock {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
-  virtual int firstLineBoxBaseline() const;
+  virtual LayoutUnit firstLineBoxBaseline() const;
 
   virtual RenderBlock* firstLineBlock() const;
   virtual void updateFirstLetter();
@@ -238,8 +238,8 @@ class RenderTable : public RenderBlock {
 
   virtual void computeLogicalWidth();
 
-  virtual IntRect overflowClipRect(
-      const IntPoint& location,
+  virtual LayoutRect overflowClipRect(
+      const LayoutPoint& location,
       OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize);
 
   virtual void addOverflowFromChildren();
@@ -250,7 +250,7 @@ class RenderTable : public RenderBlock {
   void recalcSections() const;
   void adjustLogicalHeightForCaption();
 
-  mutable Vector<int> m_columnPos;
+  mutable Vector<LayoutUnit> m_columnPos;
   mutable Vector<ColumnStruct> m_columns;
 
   mutable RenderBlock* m_caption;
