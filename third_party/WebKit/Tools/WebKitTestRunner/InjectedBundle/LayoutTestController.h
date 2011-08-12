@@ -209,6 +209,8 @@ class LayoutTestController : public JSWrappable {
 
   void setTextDirection(JSStringRef);
 
+  void setShouldStayOnPageAfterHandlingBeforeUnload(bool);
+
  private:
   static const double waitToDumpWatchdogTimerInterval;
 

@@ -57,6 +57,11 @@ class TestController {
   void runUntil(bool& done, TimeoutDuration);
   void notifyDone();
 
+  bool beforeUnloadReturnValue() const { return m_beforeUnloadReturnValue; }
+  void setBeforeUnloadReturnValue(bool value) {
+    m_beforeUnloadReturnValue = value;
+  }
+
  private:
   void initialize(int argc, const char* argv[]);
   void run();
@@ -135,6 +140,8 @@ class TestController {
 
   bool m_didPrintWebProcessCrashedMessage;
   bool m_shouldExitWhenWebProcessCrashes;
+
+  bool m_beforeUnloadReturnValue;
 };
 
 }  // namespace WTR

@@ -76,6 +76,8 @@ class InjectedBundle {
 
   bool shouldDumpPixels() const { return m_dumpPixels; }
 
+  void postNewBeforeUnloadReturnValue(bool);
+
  private:
   InjectedBundle();
   ~InjectedBundle();

@@ -480,8 +480,10 @@ bool WebViewHost::runModalPromptDialog(WebFrame* frame,
   return true;
 }
 
-bool WebViewHost::runModalBeforeUnloadDialog(WebFrame*, const WebString&) {
-  return true;  // Allow window closure.
+bool WebViewHost::runModalBeforeUnloadDialog(WebFrame*,
+                                             const WebString& message) {
+  printf("CONFIRM NAVIGATION: %s\n", message.utf8().data());
+  return !layoutTestController()->shouldStayOnPageAfterHandlingBeforeUnload();
 }
 
 void WebViewHost::showContextMenu(WebFrame*,

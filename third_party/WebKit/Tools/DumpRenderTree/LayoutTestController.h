@@ -459,6 +459,15 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
                                      JSStringRef script);
   void allowRoundingHacks();
 
+  bool shouldStayOnPageAfterHandlingBeforeUnload() const {
+    return m_shouldStayOnPageAfterHandlingBeforeUnload;
+  }
+  void setShouldStayOnPageAfterHandlingBeforeUnload(
+      bool shouldStayOnPageAfterHandlingBeforeUnload) {
+    m_shouldStayOnPageAfterHandlingBeforeUnload =
+        shouldStayOnPageAfterHandlingBeforeUnload;
+  }
+
   void setPOSIXLocale(JSStringRef locale);
 
   void setWebViewEditable(bool);
@@ -562,6 +571,7 @@ class LayoutTestController : public RefCounted<LayoutTestController> {
   bool m_isPrinting;
   bool m_deferMainResourceDataLoad;
   bool m_shouldPaintBrokenImage;
+  bool m_shouldStayOnPageAfterHandlingBeforeUnload;
 
   std::string m_authenticationUsername;
   std::string m_authenticationPassword;

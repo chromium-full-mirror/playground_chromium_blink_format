@@ -65,7 +65,8 @@ TestController::TestController(int argc, const char* argv[])
       m_longTimeout(defaultLongTimeout),
       m_shortTimeout(defaultShortTimeout),
       m_didPrintWebProcessCrashedMessage(false),
-      m_shouldExitWhenWebProcessCrashes(true) {
+      m_shouldExitWhenWebProcessCrashes(true),
+      m_beforeUnloadReturnValue(true) {
   initialize(argc, argv);
   controller = this;
   run();
@@ -108,8 +109,10 @@ static bool runBeforeUnloadConfirmPanel(WKPageRef page,
                                         WKStringRef message,
                                         WKFrameRef frame,
                                         const void* clientInfo) {
-  printf("%s\n", toSTD(message).c_str());
-  return true;
+  TestController* testController =
+      static_cast<TestController*>(const_cast<void*>(clientInfo));
+  printf("CONFIRM NAVIGATION: %s\n", toSTD(message).c_str());
+  return testController->beforeUnloadReturnValue();
 }
 
 static unsigned long long exceededDatabaseQuota(WKPageRef,
@@ -370,6 +373,8 @@ void TestController::initialize(int argc, const char* argv[]) {
 
 bool TestController::resetStateToConsistentValues() {
   m_state = Resetting;
+
+  m_beforeUnloadReturnValue = true;
 
   WKRetainPtr<WKStringRef> messageName =
       adoptWK(WKStringCreateWithUTF8CString("Reset"));

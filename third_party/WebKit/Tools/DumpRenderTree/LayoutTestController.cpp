@@ -88,6 +88,7 @@ LayoutTestController::LayoutTestController(const std::string& testPathOrURL,
       m_isPrinting(false),
       m_deferMainResourceDataLoad(true),
       m_shouldPaintBrokenImage(true),
+      m_shouldStayOnPageAfterHandlingBeforeUnload(false),
       m_testPathOrURL(testPathOrURL),
       m_expectedPixelHash(expectedPixelHash) {}
 
@@ -3170,6 +3171,23 @@ static JSValueRef allowRoundingHacksCallback(JSContextRef context,
   return JSValueMakeUndefined(context);
 }
 
+static JSValueRef setShouldStayOnPageAfterHandlingBeforeUnloadCallback(
+    JSContextRef context,
+    JSObjectRef,
+    JSObjectRef thisObject,
+    size_t argumentCount,
+    const JSValueRef arguments[],
+    JSValueRef* exception) {
+  LayoutTestController* controller =
+      static_cast<LayoutTestController*>(JSObjectGetPrivate(thisObject));
+
+  if (argumentCount == 1)
+    controller->setShouldStayOnPageAfterHandlingBeforeUnload(
+        JSValueToBoolean(context, arguments[0]));
+
+  return JSValueMakeUndefined(context);
+}
+
 // Static Values
 
 static JSValueRef getGlobalFlagCallback(JSContextRef context,
@@ -3679,6 +3697,9 @@ JSStaticFunction* LayoutTestController::staticFunctions() {
       {"setTextDirection", setTextDirectionCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {"allowRoundingHacks", allowRoundingHacksCallback,
+       kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
+      {"setShouldStayOnPageAfterHandlingBeforeUnload",
+       setShouldStayOnPageAfterHandlingBeforeUnloadCallback,
        kJSPropertyAttributeReadOnly | kJSPropertyAttributeDontDelete},
       {0, 0, 0}};
 

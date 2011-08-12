@@ -565,4 +565,9 @@ void LayoutTestController::setTextDirection(JSStringRef direction) {
   return WKBundleFrameSetTextDirection(mainFrame, toWK(direction).get());
 }
 
+void LayoutTestController::setShouldStayOnPageAfterHandlingBeforeUnload(
+    bool shouldStayOnPage) {
+  InjectedBundle::shared().postNewBeforeUnloadReturnValue(!shouldStayOnPage);
+}
+
 }  // namespace WTR
