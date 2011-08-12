@@ -864,7 +864,7 @@ void SelectElement::listBoxDefaultEventHandler(SelectElementData& data,
     IntPoint localOffset = roundedIntPoint(element->renderer()->absoluteToLocal(
         mouseEvent->absoluteLocation(), false, true));
     int listIndex = toRenderListBox(element->renderer())
-                        ->listIndexAtOffset(localOffset.x(), localOffset.y());
+                        ->listIndexAtOffset(toSize(localOffset));
     if (listIndex >= 0) {
 #if PLATFORM(MAC) || (PLATFORM(CHROMIUM) && OS(DARWIN))
       updateSelectedState(data, element, listIndex, mouseEvent->metaKey(),
