@@ -57,9 +57,7 @@ void JITCompiler::fillNumericToDouble(NodeIndex nodeIndex,
     loadPtr(addressFor(node.virtualRegister()), temporary);
     Jump isInteger = branchPtr(MacroAssembler::AboveOrEqual, temporary,
                                GPRInfo::tagTypeNumberRegister);
-    jitAssertIsJSDouble(temporary);
-    addPtr(GPRInfo::tagTypeNumberRegister, temporary);
-    movePtrToDouble(temporary, fpr);
+    unboxDouble(temporary, fpr);
     Jump hasUnboxedDouble = jump();
     isInteger.link(this);
     convertInt32ToDouble(temporary, fpr);
@@ -199,8 +197,7 @@ class GeneralizedRegister {
         notInt.link(&jit);
       }
 
-      jit.moveDoubleToPtr(fpr(), other.gpr());
-      jit.subPtr(GPRInfo::tagTypeNumberRegister, other.gpr());
+      jit.boxDouble(fpr(), other.gpr());
 
       if (done.isSet())
         done.link(&jit);
@@ -208,8 +205,7 @@ class GeneralizedRegister {
     }
 
     if (UNLIKELY(other.isFPR())) {
-      jit.addPtr(GPRInfo::tagTypeNumberRegister, gpr());
-      jit.movePtrToDouble(gpr(), other.fpr());
+      jit.unboxDouble(gpr(), other.fpr());
       return;
     }
 
@@ -261,14 +257,12 @@ class GeneralizedRegister {
         notInt.link(&jit);
       }
 
-      jit.moveDoubleToPtr(fpr(), other.gpr());
-      jit.subPtr(GPRInfo::tagTypeNumberRegister, other.gpr());
+      jit.boxDouble(fpr(), other.gpr());
 
       if (done.isSet())
         done.link(&jit);
 
-      jit.addPtr(GPRInfo::tagTypeNumberRegister, scratchGPR);
-      jit.movePtrToDouble(scratchGPR, fpr());
+      jit.unboxDouble(scratchGPR, fpr());
       return;
     }
 
