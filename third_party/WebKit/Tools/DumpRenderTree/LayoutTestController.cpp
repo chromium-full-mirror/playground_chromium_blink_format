@@ -3159,8 +3159,8 @@ static JSValueRef setSerializeHTTPLoadsCallback(JSContextRef context,
 }
 
 static JSValueRef allowRoundingHacksCallback(JSContextRef context,
-                                             JSObjectRef thisObject,
                                              JSObjectRef,
+                                             JSObjectRef thisObject,
                                              size_t argumentCount,
                                              const JSValueRef arguments[],
                                              JSValueRef* exception) {
