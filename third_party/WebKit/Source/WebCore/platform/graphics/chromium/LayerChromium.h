@@ -197,6 +197,7 @@ class LayerChromium : public RefCounted<LayerChromium> {
 
   // Derived types must override this method if they need to react to a change
   // in the LayerRendererChromium.
+  // FIXME, replace with CCLayerTreeHost.
   virtual void setLayerRenderer(LayerRendererChromium*);
 
   void setOwner(GraphicsLayerChromium* owner) { m_owner = owner; }
