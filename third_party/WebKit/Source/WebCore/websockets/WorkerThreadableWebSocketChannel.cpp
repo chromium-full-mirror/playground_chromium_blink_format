@@ -75,6 +75,11 @@ void WorkerThreadableWebSocketChannel::connect(const KURL& url,
     m_bridge->connect(url, protocol);
 }
 
+String WorkerThreadableWebSocketChannel::subprotocol() {
+  ASSERT(m_workerClientWrapper);
+  return m_workerClientWrapper->subprotocol();
+}
+
 bool WorkerThreadableWebSocketChannel::send(const String& message) {
   if (!m_bridge)
     return false;
@@ -221,15 +226,18 @@ void WorkerThreadableWebSocketChannel::Peer::resume() {
 
 static void workerContextDidConnect(
     ScriptExecutionContext* context,
-    PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper) {
+    PassRefPtr<ThreadableWebSocketChannelClientWrapper> workerClientWrapper,
+    const String& subprotocol) {
   ASSERT_UNUSED(context, context->isWorkerContext());
+  workerClientWrapper->setSubprotocol(subprotocol);
   workerClientWrapper->didConnect();
 }
 
 void WorkerThreadableWebSocketChannel::Peer::didConnect() {
   ASSERT(isMainThread());
   m_loaderProxy.postTaskForModeToWorkerContext(
-      createCallbackTask(&workerContextDidConnect, m_workerClientWrapper),
+      createCallbackTask(&workerContextDidConnect, m_workerClientWrapper,
+                         m_mainWebSocketChannel->subprotocol()),
       m_taskMode);
 }
 
