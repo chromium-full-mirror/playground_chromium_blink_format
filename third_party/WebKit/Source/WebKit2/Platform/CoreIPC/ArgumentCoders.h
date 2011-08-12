@@ -108,8 +108,8 @@ struct VectorArgumentCoder<true, T> {
   static void encode(ArgumentEncoder* encoder, const Vector<T>& vector) {
     encoder->encodeUInt64(vector.size());
     encoder->encodeFixedLengthData(
-        reinterpret_cast<const uint8_t*>(vector.data()), vector.size(),
-        __alignof(T));
+        reinterpret_cast<const uint8_t*>(vector.data()),
+        vector.size() * sizeof(T), __alignof(T));
   }
 
   static bool decode(ArgumentDecoder* decoder, Vector<T>& vector) {
@@ -131,7 +131,7 @@ struct VectorArgumentCoder<true, T> {
     temp.resize(size);
 
     decoder->decodeFixedLengthData(reinterpret_cast<uint8_t*>(temp.data()),
-                                   size, __alignof(T));
+                                   size * sizeof(T), __alignof(T));
 
     vector.swap(temp);
     return true;
