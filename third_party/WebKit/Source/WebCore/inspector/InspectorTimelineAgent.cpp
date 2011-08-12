@@ -288,20 +288,19 @@ void InspectorTimelineAgent::willSendResourceRequest(
   pushGCEventRecords();
   RefPtr<InspectorObject> record = TimelineRecordFactory::createGenericRecord(
       WTF::currentTimeMS(), m_maxCallStackDepth);
-  String resourceId = IdentifiersFactory::resourceId(identifier);
+  String requestId = IdentifiersFactory::requestId(identifier);
   record->setObject(
-      "data", TimelineRecordFactory::createResourceSendRequestData(resourceId,
-                                                                   request));
+      "data",
+      TimelineRecordFactory::createResourceSendRequestData(requestId, request));
   record->setString("type", TimelineRecordType::ResourceSendRequest);
   setHeapSizeStatistic(record.get());
   m_frontend->eventRecorded(record.release());
 }
 
 void InspectorTimelineAgent::willReceiveResourceData(unsigned long identifier) {
-  String resourceId = IdentifiersFactory::resourceId(identifier);
-  pushCurrentRecord(
-      TimelineRecordFactory::createReceiveResourceData(resourceId),
-      TimelineRecordType::ResourceReceivedData);
+  String requestId = IdentifiersFactory::requestId(identifier);
+  pushCurrentRecord(TimelineRecordFactory::createReceiveResourceData(requestId),
+                    TimelineRecordType::ResourceReceivedData);
 }
 
 void InspectorTimelineAgent::didReceiveResourceData() {
@@ -311,9 +310,9 @@ void InspectorTimelineAgent::didReceiveResourceData() {
 void InspectorTimelineAgent::willReceiveResourceResponse(
     unsigned long identifier,
     const ResourceResponse& response) {
-  String resourceId = IdentifiersFactory::resourceId(identifier);
+  String requestId = IdentifiersFactory::requestId(identifier);
   pushCurrentRecord(TimelineRecordFactory::createResourceReceiveResponseData(
-                        resourceId, response),
+                        requestId, response),
                     TimelineRecordType::ResourceReceiveResponse);
 }
 
@@ -325,7 +324,7 @@ void InspectorTimelineAgent::didFinishLoadingResource(unsigned long identifier,
                                                       bool didFail,
                                                       double finishTime) {
   appendRecord(TimelineRecordFactory::createResourceFinishData(
-                   IdentifiersFactory::resourceId(identifier), didFail,
+                   IdentifiersFactory::requestId(identifier), didFail,
                    finishTime * 1000),
                TimelineRecordType::ResourceFinish);
 }

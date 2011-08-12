@@ -246,10 +246,10 @@ void InspectorConsoleAgent::didReceiveResponse(
         "Failed to load resource: the server responded with a status of " +
         String::number(response.httpStatusCode()) + " (" +
         response.httpStatusText() + ')';
-    String resourceId = IdentifiersFactory::resourceId(identifier);
+    String requestId = IdentifiersFactory::requestId(identifier);
     addConsoleMessage(adoptPtr(new ConsoleMessage(
         OtherMessageSource, NetworkErrorMessageType, ErrorMessageLevel, message,
-        response.url().string(), resourceId)));
+        response.url().string(), requestId)));
   }
 }
 
@@ -262,10 +262,10 @@ void InspectorConsoleAgent::didFailLoading(unsigned long identifier,
   String message = "Failed to load resource";
   if (!error.localizedDescription().isEmpty())
     message += ": " + error.localizedDescription();
-  String resourceId = IdentifiersFactory::resourceId(identifier);
+  String requestId = IdentifiersFactory::requestId(identifier);
   addConsoleMessage(adoptPtr(new ConsoleMessage(
       OtherMessageSource, NetworkErrorMessageType, ErrorMessageLevel, message,
-      error.failingURL(), resourceId)));
+      error.failingURL(), requestId)));
 }
 
 void InspectorConsoleAgent::setMonitoringXHREnabled(ErrorString*,

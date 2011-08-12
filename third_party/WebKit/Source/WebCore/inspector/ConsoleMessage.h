@@ -70,7 +70,7 @@ class ConsoleMessage {
                  MessageLevel,
                  const String& m,
                  const String& responseUrl,
-                 const String& resourceId);
+                 const String& requestId);
   ~ConsoleMessage();
 
   void addToFrontend(InspectorFrontend::Console*, InjectedScriptManager*);

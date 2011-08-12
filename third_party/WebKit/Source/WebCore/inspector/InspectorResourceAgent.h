@@ -155,7 +155,7 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   void setUserAgentOverride(ErrorString*, const String& userAgent);
   void setExtraHeaders(ErrorString*, PassRefPtr<InspectorObject>);
   void getResourceContent(ErrorString*,
-                          const String& resourceId,
+                          const String& requestId,
                           String* content,
                           bool* base64Encoded);
   void clearCache(ErrorString*, const String* const optionalPreservedLoaderId);

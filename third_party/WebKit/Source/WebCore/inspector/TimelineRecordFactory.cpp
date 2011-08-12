@@ -138,10 +138,10 @@ TimelineRecordFactory::createScheduleResourceRequestData(const String& url) {
 
 PassRefPtr<InspectorObject>
 TimelineRecordFactory::createResourceSendRequestData(
-    const String& resourceId,
+    const String& requestId,
     const ResourceRequest& request) {
   RefPtr<InspectorObject> data = InspectorObject::create();
-  data->setString("identifier", resourceId);
+  data->setString("requestId", requestId);
   data->setString("url", request.url().string());
   data->setString("requestMethod", request.httpMethod());
   return data.release();
@@ -149,21 +149,21 @@ TimelineRecordFactory::createResourceSendRequestData(
 
 PassRefPtr<InspectorObject>
 TimelineRecordFactory::createResourceReceiveResponseData(
-    const String& resourceId,
+    const String& requestId,
     const ResourceResponse& response) {
   RefPtr<InspectorObject> data = InspectorObject::create();
-  data->setString("identifier", resourceId);
+  data->setString("requestId", requestId);
   data->setNumber("statusCode", response.httpStatusCode());
   data->setString("mimeType", response.mimeType());
   return data.release();
 }
 
 PassRefPtr<InspectorObject> TimelineRecordFactory::createResourceFinishData(
-    const String& resourceId,
+    const String& requestId,
     bool didFail,
     double finishTime) {
   RefPtr<InspectorObject> data = InspectorObject::create();
-  data->setString("identifier", resourceId);
+  data->setString("requestId", requestId);
   data->setBoolean("didFail", didFail);
   if (finishTime)
     data->setNumber("networkTime", finishTime);
@@ -171,9 +171,9 @@ PassRefPtr<InspectorObject> TimelineRecordFactory::createResourceFinishData(
 }
 
 PassRefPtr<InspectorObject> TimelineRecordFactory::createReceiveResourceData(
-    const String& resourceId) {
+    const String& requestId) {
   RefPtr<InspectorObject> data = InspectorObject::create();
-  data->setString("identifier", resourceId);
+  data->setString("requestId", requestId);
   return data.release();
 }
 
