@@ -153,10 +153,10 @@ class WebViewImpl : public WebView,
   virtual void setInitialFocus(bool reverse);
   virtual void clearFocusedNode();
   virtual void scrollFocusedNodeIntoView();
-  virtual float zoomLevel() const;
-  virtual float setZoomLevel(bool textOnly, float zoomLevel);
-  virtual void zoomLimitsChanged(float minimumZoomLevel,
-                                 float maximumZoomLevel);
+  virtual double zoomLevel();
+  virtual double setZoomLevel(bool textOnly, double zoomLevel);
+  virtual void zoomLimitsChanged(double minimumZoomLevel,
+                                 double maximumZoomLevel);
   virtual void scalePage(float scaleFactor, WebPoint origin);
   virtual void performMediaPlayerAction(const WebMediaPlayerAction& action,
                                         const WebPoint& location);
@@ -366,7 +366,7 @@ class WebViewImpl : public WebView,
   // zoom level has been updated.  The plugin should only call this function
   // if the zoom change was triggered by the browser, it's only needed in case
   // a plugin can update its own zoom, say because of its own UI.
-  void fullFramePluginZoomLevelChanged(float zoomLevel);
+  void fullFramePluginZoomLevelChanged(double zoomLevel);
 
 #if ENABLE(GESTURE_RECOGNIZER)
   void resetGestureRecognizer();
@@ -462,11 +462,11 @@ class WebViewImpl : public WebView,
 
   // Keeps track of the current zoom level. 0 means no zoom, positive numbers
   // mean zoom in, negative numbers mean zoom out.
-  float m_zoomLevel;
+  double m_zoomLevel;
 
-  float m_minimumZoomLevel;
+  double m_minimumZoomLevel;
 
-  float m_maximumZoomLevel;
+  double m_maximumZoomLevel;
 
   bool m_contextMenuAllowed;
 
