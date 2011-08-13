@@ -200,6 +200,7 @@ class CloneBase {
                createInterruptedExecutionException(&m_exec->globalData()));
   }
 
+  NO_RETURN_DUE_TO_ASSERT
   void fail() {
     ASSERT_NOT_REACHED();
     m_failed = true;

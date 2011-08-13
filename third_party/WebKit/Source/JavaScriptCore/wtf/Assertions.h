@@ -216,6 +216,12 @@ WTF_EXPORT_PRIVATE void WTFLogVerbose(const char* file,
     *(int*)(uintptr_t)0xbbadbeef = 0;                                     \
     ((void (*)())0)(); /* More reliable, but doesn't say BBADBEEF */      \
   } while (false)
+#elif COMPILER(CLANG)
+#define CRASH()           \
+  do {                    \
+    WTFReportBacktrace(); \
+    __builtin_trap();     \
+  } while (false)
 #else
 #define CRASH()                                                      \
   do {                                                               \
@@ -224,6 +230,12 @@ WTF_EXPORT_PRIVATE void WTFLogVerbose(const char* file,
     ((void (*)())0)(); /* More reliable, but doesn't say BBADBEEF */ \
   } while (false)
 #endif
+#endif
+
+#if COMPILER(CLANG)
+#define NO_RETURN_DUE_TO_CRASH NO_RETURN
+#else
+#define NO_RETURN_DUE_TO_CRASH
 #endif
 
 /* BACKTRACE
@@ -280,6 +292,7 @@ WTF_EXPORT_PRIVATE void WTFLogVerbose(const char* file,
 #define ASSERT(assertion) ((void)0)
 #define ASSERT_AT(assertion, file, line, function) ((void)0)
 #define ASSERT_NOT_REACHED() ((void)0)
+#define NO_RETURN_DUE_TO_ASSERT
 
 #if COMPILER(INTEL) && !OS(WINDOWS) || COMPILER(RVCT)
 template <typename T>
@@ -317,6 +330,8 @@ inline void assertUnused(T& x) {
   } while (0)
 
 #define ASSERT_UNUSED(variable, assertion) ASSERT(assertion)
+
+#define NO_RETURN_DUE_TO_ASSERT NO_RETURN_DUE_TO_CRASH
 
 #endif
 
