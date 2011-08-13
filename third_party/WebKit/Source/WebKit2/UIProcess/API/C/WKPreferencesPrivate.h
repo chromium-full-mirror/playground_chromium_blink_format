@@ -186,6 +186,13 @@ WK_EXPORT void WKPreferencesSetMediaPlaybackAllowsInline(
 WK_EXPORT bool WKPreferencesGetMediaPlaybackAllowsInline(
     WKPreferencesRef preferencesRef);
 
+// Defaults to false.
+WK_EXPORT void WKPreferencesSetShowsToolTipOverTruncatedText(
+    WKPreferencesRef preferencesRef,
+    bool flag);
+WK_EXPORT bool WKPreferencesGetShowsToolTipOverTruncatedText(
+    WKPreferencesRef preferencesRef);
+
 #ifdef __cplusplus
 }
 #endif

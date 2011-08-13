@@ -454,6 +454,9 @@ class WebPreferences : public IWebPreferences, public IWebPreferencesPrivate {
   virtual HRESULT STDMETHODCALLTYPE mediaPlaybackAllowsInline(BOOL*);
   virtual HRESULT STDMETHODCALLTYPE setMediaPlaybackAllowsInline(BOOL);
 
+  virtual HRESULT STDMETHODCALLTYPE showsToolTipOverTruncatedText(BOOL*);
+  virtual HRESULT STDMETHODCALLTYPE setShowsToolTipOverTruncatedText(BOOL);
+
   // WebPreferences
 
   // This method accesses a different preference key than

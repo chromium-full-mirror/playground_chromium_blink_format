@@ -1661,6 +1661,8 @@ void WebPage::updatePreferences(const WebPreferencesStore& store) {
   settings->setEditableLinkBehavior(
       static_cast<WebCore::EditableLinkBehavior>(store.getUInt32ValueForKey(
           WebPreferencesKey::editableLinkBehaviorKey())));
+  settings->setShowsToolTipOverTruncatedText(store.getBoolValueForKey(
+      WebPreferencesKey::showsToolTipOverTruncatedTextKey()));
 
   settings->setAcceleratedCompositingEnabled(
       store.getBoolValueForKey(

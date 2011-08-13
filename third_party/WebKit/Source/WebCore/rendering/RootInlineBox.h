@@ -108,6 +108,7 @@ class RootInlineBox : public InlineFlowBox {
                                  float ellipsisWidth,
                                  bool& foundBox);
 
+  bool hasEllipsisBox() const { return m_hasEllipsisBoxOrHyphen; }
   EllipsisBox* ellipsisBox() const;
 
   void paintEllipsisBox(PaintInfo&,
@@ -231,7 +232,6 @@ class RootInlineBox : public InlineFlowBox {
   virtual const char* boxName() const;
 #endif
  private:
-  bool hasEllipsisBox() const { return m_hasEllipsisBoxOrHyphen; }
   void setHasEllipsisBox(bool hasEllipsisBox) {
     m_hasEllipsisBoxOrHyphen = hasEllipsisBox;
   }
