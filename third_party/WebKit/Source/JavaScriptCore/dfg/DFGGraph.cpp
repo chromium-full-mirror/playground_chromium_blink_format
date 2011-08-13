@@ -84,7 +84,7 @@ void Graph::dump(NodeIndex nodeIndex, CodeBlock* codeBlock) {
   else
     printf("-");
   printf(">\t%s(", opName(op));
-  bool hasPrinted;
+  bool hasPrinted = false;
   if (op & NodeHasVarArgs) {
     for (unsigned childIdx = node.firstChild();
          childIdx < node.firstChild() + node.numChildren(); childIdx++) {
@@ -142,6 +142,7 @@ void Graph::dump(NodeIndex nodeIndex, CodeBlock* codeBlock) {
            blockIndexForBytecodeOffset(node.notTakenBytecodeOffset()));
     hasPrinted = true;
   }
+  (void)hasPrinted;
 
   printf(")");
 
