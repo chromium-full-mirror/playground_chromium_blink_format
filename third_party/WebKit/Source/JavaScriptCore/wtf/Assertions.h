@@ -217,10 +217,11 @@ WTF_EXPORT_PRIVATE void WTFLogVerbose(const char* file,
     ((void (*)())0)(); /* More reliable, but doesn't say BBADBEEF */      \
   } while (false)
 #elif COMPILER(CLANG)
-#define CRASH()           \
-  do {                    \
-    WTFReportBacktrace(); \
-    __builtin_trap();     \
+#define CRASH()                       \
+  do {                                \
+    WTFReportBacktrace();             \
+    *(int*)(uintptr_t)0xbbadbeef = 0; \
+    __builtin_trap();                 \
   } while (false)
 #else
 #define CRASH()                                                      \
