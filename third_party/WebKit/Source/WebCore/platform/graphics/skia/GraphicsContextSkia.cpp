@@ -1166,9 +1166,17 @@ void GraphicsContext::translate(float w, float h) {
 }
 
 void GraphicsContext::setGraphicsContext3D(GraphicsContext3D* context,
-                                           DrawingBuffer* framebuffer,
+                                           DrawingBuffer* drawingBuffer,
                                            const IntSize& size) {
-  platformContext()->setGraphicsContext3D(context, framebuffer, size);
+  platformContext()->setGraphicsContext3D(context, drawingBuffer, size);
+}
+
+bool GraphicsContext::isAcceleratedContext() const {
+  return platformContext()->isAccelerated();
+}
+
+bool GraphicsContext::paintsIntoImageBuffer() const {
+  return platformContext()->paintsIntoImageBuffer();
 }
 
 #if PLATFORM(CHROMIUM) && OS(DARWIN)
