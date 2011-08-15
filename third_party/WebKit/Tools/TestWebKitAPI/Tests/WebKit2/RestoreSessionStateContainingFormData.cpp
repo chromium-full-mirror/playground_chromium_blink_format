@@ -60,7 +60,7 @@ static WKRetainPtr<WKDataRef> createSessionStateContainingFormData(
   Util::run(&didFinishLoad);
   didFinishLoad = false;
 
-  TEST_ASSERT_RETURN(runJSTest(webView.page(), "submitForm()", "undefined"), 0);
+  EXPECT_JS_EQ(webView.page(), "submitForm()", "undefined");
   Util::run(&didFinishLoad);
   didFinishLoad = false;
 

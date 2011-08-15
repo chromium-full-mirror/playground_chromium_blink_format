@@ -87,14 +87,14 @@ TEST(WebKit2, MouseMoveAfterCrash) {
   // processDidCrash).
   Util::run(&didFinishLoad);
 
-  EXPECT_TRUE(runJSTest(webView.page(), "didMoveMouse()", "false"));
+  EXPECT_JS_FALSE(webView.page(), "didMoveMouse()");
 
   // Once the page has reloaded, try moving the mouse to verify that we get
   // mouse move events.
   webView.simulateMouseMove(10, 10);
   webView.simulateMouseMove(20, 20);
 
-  EXPECT_TRUE(runJSTest(webView.page(), "didMoveMouse()", "true"));
+  EXPECT_JS_TRUE(webView.page(), "didMoveMouse()");
 }
 
 }  // namespace TestWebKitAPI
