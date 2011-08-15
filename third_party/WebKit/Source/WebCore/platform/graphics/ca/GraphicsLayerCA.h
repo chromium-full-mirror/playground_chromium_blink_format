@@ -129,7 +129,7 @@ class GraphicsLayerCA : public GraphicsLayer, public PlatformCALayerClient {
   virtual void layerDidDisplay(PlatformLayer*);
 
   virtual void setMaintainsPixelAlignment(bool);
-  virtual void pageScaleFactorChanged();
+  virtual void deviceOrPageScaleFactorChanged();
 
   void recursiveCommitChanges(
       const TransformState&,
