@@ -262,7 +262,7 @@ void V8Proxy::evaluateInIsolatedWorld(int worldID,
     if (iter != m_isolatedWorlds.end()) {
       isolatedContext = iter->second;
     } else {
-      isolatedContext = new V8IsolatedContext(this, extensionGroup);
+      isolatedContext = new V8IsolatedContext(this, extensionGroup, worldID);
       if (isolatedContext->context().IsEmpty()) {
         delete isolatedContext;
         return;
@@ -284,7 +284,7 @@ void V8Proxy::evaluateInIsolatedWorld(int worldID,
     if (securityOriginIter != m_isolatedWorldSecurityOrigins.end())
       isolatedContext->setSecurityOrigin(securityOriginIter->second);
   } else {
-    isolatedContext = new V8IsolatedContext(this, extensionGroup);
+    isolatedContext = new V8IsolatedContext(this, extensionGroup, worldID);
     if (isolatedContext->context().IsEmpty()) {
       delete isolatedContext;
       return;
