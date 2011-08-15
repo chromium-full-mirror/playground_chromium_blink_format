@@ -167,6 +167,7 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
                                                 const String& scriptId,
                                                 const ScriptBreakpoint&);
   void clear();
+  bool assertPaused(ErrorString*);
 
   typedef HashMap<String, Script> ScriptsMap;
   typedef HashMap<String, Vector<String>>
