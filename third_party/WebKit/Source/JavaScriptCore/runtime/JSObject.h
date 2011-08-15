@@ -775,7 +775,7 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
       return true;
     }
 
-    if (!isExtensible())
+    if (checkReadOnly && !isExtensible())
       return false;
 
     size_t currentCapacity = m_structure->propertyStorageCapacity();
@@ -854,7 +854,7 @@ inline bool JSObject::putDirectInternal(JSGlobalData& globalData,
     return true;
   }
 
-  if (!isExtensible())
+  if (checkReadOnly && !isExtensible())
     return false;
 
   Structure* structure = Structure::addPropertyTransition(
