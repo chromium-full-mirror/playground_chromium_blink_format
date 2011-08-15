@@ -2753,20 +2753,32 @@ void Node::dispatchSubtreeModifiedEvent() {
       MutationEvent::create(eventNames().DOMSubtreeModifiedEvent, true));
 }
 
-void Node::dispatchUIEvent(const AtomicString& eventType,
-                           int detail,
-                           PassRefPtr<Event> underlyingEvent) {
+void Node::dispatchFocusInEvent(const AtomicString& eventType,
+                                PassRefPtr<Node> oldFocusedNode) {
   ASSERT(!eventDispatchForbidden());
   ASSERT(eventType == eventNames().focusinEvent ||
-         eventType == eventNames().focusoutEvent ||
-         eventType == eventNames().DOMFocusInEvent ||
-         eventType == eventNames().DOMFocusOutEvent ||
-         eventType == eventNames().DOMActivateEvent);
+         eventType == eventNames().DOMFocusInEvent);
+  dispatchScopedEventDispatchMediator(FocusInEventDispatchMediator::create(
+      UIEvent::create(eventType, true, false, document()->defaultView(), 0),
+      oldFocusedNode));
+}
 
-  bool cancelable = eventType == eventNames().DOMActivateEvent;
+void Node::dispatchFocusOutEvent(const AtomicString& eventType,
+                                 PassRefPtr<Node> newFocusedNode) {
+  ASSERT(!eventDispatchForbidden());
+  ASSERT(eventType == eventNames().focusoutEvent ||
+         eventType == eventNames().DOMFocusOutEvent);
+  dispatchScopedEventDispatchMediator(FocusOutEventDispatchMediator::create(
+      UIEvent::create(eventType, true, false, document()->defaultView(), 0),
+      newFocusedNode));
+}
 
-  RefPtr<UIEvent> event = UIEvent::create(eventType, true, cancelable,
-                                          document()->defaultView(), detail);
+void Node::dispatchDOMActivateEvent(int detail,
+                                    PassRefPtr<Event> underlyingEvent) {
+  ASSERT(!eventDispatchForbidden());
+  RefPtr<UIEvent> event =
+      UIEvent::create(eventNames().DOMActivateEvent, true, true,
+                      document()->defaultView(), detail);
   event->setUnderlyingEvent(underlyingEvent);
   dispatchScopedEvent(event.release());
 }
@@ -2841,7 +2853,7 @@ void Node::defaultEventHandler(Event* event) {
   } else if (eventType == eventNames().clickEvent) {
     int detail =
         event->isUIEvent() ? static_cast<UIEvent*>(event)->detail() : 0;
-    dispatchUIEvent(eventNames().DOMActivateEvent, detail, event);
+    dispatchDOMActivateEvent(detail, event);
 #if ENABLE(CONTEXT_MENUS)
   } else if (eventType == eventNames().contextmenuEvent) {
     if (Frame* frame = document()->frame())
