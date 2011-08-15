@@ -495,8 +495,7 @@ class EmptyFrameLoaderClient : public FrameLoaderClient {
     return 0;
   }
   virtual void didTransferChildFrameToNewDocument(Page*) {}
-  virtual void transferLoadingResourceFromPage(unsigned long,
-                                               DocumentLoader*,
+  virtual void transferLoadingResourceFromPage(ResourceLoader*,
                                                const ResourceRequest&,
                                                Page*) {}
   virtual PassRefPtr<Widget> createPlugin(const IntSize&,

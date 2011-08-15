@@ -84,8 +84,7 @@ class ResourceLoadNotifier {
   void dispatchDidFinishLoading(DocumentLoader*,
                                 unsigned long identifier,
                                 double finishTime);
-  void dispatchTransferLoadingResourceFromPage(unsigned long,
-                                               DocumentLoader*,
+  void dispatchTransferLoadingResourceFromPage(ResourceLoader*,
                                                const ResourceRequest&,
                                                Page*);
 

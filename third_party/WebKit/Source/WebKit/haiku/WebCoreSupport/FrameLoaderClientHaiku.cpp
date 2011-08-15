@@ -706,8 +706,7 @@ PassRefPtr<Frame> FrameLoaderClientHaiku::createFrame(
 void FrameLoaderClientHaiku::didTransferChildFrameToNewDocument(Page*) {}
 
 void FrameLoaderClientHaiku::transferLoadingResourceFromPage(
-    unsigned long,
-    DocumentLoader*,
+    ResourceLoader*,
     const ResourceRequest&,
     Page*) {}
 

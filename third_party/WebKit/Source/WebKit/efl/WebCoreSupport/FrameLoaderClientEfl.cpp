@@ -390,8 +390,7 @@ PassRefPtr<Frame> FrameLoaderClientEfl::createFrame(
 void FrameLoaderClientEfl::didTransferChildFrameToNewDocument(Page*) {}
 
 void FrameLoaderClientEfl::transferLoadingResourceFromPage(
-    unsigned long,
-    DocumentLoader*,
+    ResourceLoader*,
     const ResourceRequest&,
     Page*) {}
 

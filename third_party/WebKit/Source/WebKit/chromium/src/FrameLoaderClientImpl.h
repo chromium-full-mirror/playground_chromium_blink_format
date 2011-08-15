@@ -244,8 +244,7 @@ class FrameLoaderClientImpl : public WebCore::FrameLoaderClient {
       int marginWidth,
       int marginHeight);
   virtual void didTransferChildFrameToNewDocument(WebCore::Page*);
-  virtual void transferLoadingResourceFromPage(unsigned long,
-                                               WebCore::DocumentLoader*,
+  virtual void transferLoadingResourceFromPage(WebCore::ResourceLoader*,
                                                const WebCore::ResourceRequest&,
                                                WebCore::Page*);
   virtual PassRefPtr<WebCore::Widget> createPlugin(const WebCore::IntSize&,

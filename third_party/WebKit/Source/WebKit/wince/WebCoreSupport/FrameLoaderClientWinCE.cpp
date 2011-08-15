@@ -203,8 +203,7 @@ PassRefPtr<Frame> FrameLoaderClientWinCE::createFrame(
 void FrameLoaderClientWinCE::didTransferChildFrameToNewDocument(Page*) {}
 
 void FrameLoaderClientWinCE::transferLoadingResourceFromPage(
-    unsigned long,
-    DocumentLoader*,
+    ResourceLoader*,
     const WebCore::ResourceRequest&,
     Page*) {}
 

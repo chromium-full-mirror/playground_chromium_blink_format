@@ -164,8 +164,7 @@ class FrameLoader {
   bool isLoading() const;
   bool frameHasLoaded() const;
   void transferLoadingResourcesFromPage(Page*);
-  void dispatchTransferLoadingResourceFromPage(unsigned long,
-                                               DocumentLoader*,
+  void dispatchTransferLoadingResourceFromPage(ResourceLoader*,
                                                const ResourceRequest&,
                                                Page*);
 

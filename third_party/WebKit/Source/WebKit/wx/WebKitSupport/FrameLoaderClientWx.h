@@ -261,8 +261,7 @@ class FrameLoaderClientWx : public FrameLoaderClient {
                                         int marginWidth,
                                         int marginHeight);
   virtual void didTransferChildFrameToNewDocument(Page*);
-  virtual void transferLoadingResourceFromPage(unsigned long,
-                                               DocumentLoader*,
+  virtual void transferLoadingResourceFromPage(ResourceLoader*,
                                                const ResourceRequest&,
                                                Page*);
   virtual PassRefPtr<Widget> createPlugin(const IntSize&,

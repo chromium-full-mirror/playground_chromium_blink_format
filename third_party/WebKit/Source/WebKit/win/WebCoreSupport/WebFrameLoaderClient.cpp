@@ -68,6 +68,7 @@
 #include <WebCore/PluginView.h>
 #include <WebCore/RenderPart.h>
 #include <WebCore/ResourceHandle.h>
+#include <WebCore/ResourceLoader.h>
 #include <WebCore/Settings.h>
 
 using namespace WebCore;
@@ -843,11 +844,11 @@ void WebFrameLoaderClient::didTransferChildFrameToNewDocument(Page*) {
 }
 
 void WebFrameLoaderClient::transferLoadingResourceFromPage(
-    unsigned long identifier,
-    DocumentLoader* loader,
+    ResourceLoader* loader,
     const ResourceRequest& request,
     Page* oldPage) {
-  assignIdentifierToInitialRequest(identifier, loader, request);
+  assignIdentifierToInitialRequest(loader->identifier(),
+                                   loader->documentLoader(), request);
 
   WebView* oldWebView = kit(oldPage);
   if (!oldWebView)
@@ -861,8 +862,8 @@ void WebFrameLoaderClient::transferLoadingResourceFromPage(
       Query, oldResourceLoadDelegate);
   if (!oldResourceLoadDelegatePrivate2)
     return;
-  oldResourceLoadDelegatePrivate2->removeIdentifierForRequest(oldWebView,
-                                                              identifier);
+  oldResourceLoadDelegatePrivate2->removeIdentifierForRequest(
+      oldWebView, loader->identifier());
 }
 
 PassRefPtr<Frame> WebFrameLoaderClient::createFrame(

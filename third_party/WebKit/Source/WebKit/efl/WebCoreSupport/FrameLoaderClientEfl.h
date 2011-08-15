@@ -178,8 +178,7 @@ class FrameLoaderClientEfl : public FrameLoaderClient {
                                         int marginWidth,
                                         int marginHeight);
   virtual void didTransferChildFrameToNewDocument(Page*);
-  virtual void transferLoadingResourceFromPage(unsigned long,
-                                               WebCore::DocumentLoader*,
+  virtual void transferLoadingResourceFromPage(WebCore::ResourceLoader*,
                                                const ResourceRequest&,
                                                WebCore::Page*);
 

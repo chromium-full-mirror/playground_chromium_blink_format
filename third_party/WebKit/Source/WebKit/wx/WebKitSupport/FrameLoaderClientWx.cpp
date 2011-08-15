@@ -799,8 +799,7 @@ PassRefPtr<Frame> FrameLoaderClientWx::createFrame(
 void FrameLoaderClientWx::didTransferChildFrameToNewDocument(Page*) {}
 
 void FrameLoaderClientWx::transferLoadingResourceFromPage(
-    unsigned long,
-    DocumentLoader*,
+    ResourceLoader*,
     const ResourceRequest&,
     Page*) {}
 

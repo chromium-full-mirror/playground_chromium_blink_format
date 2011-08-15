@@ -1382,8 +1382,7 @@ void WebFrameLoaderClient::didTransferChildFrameToNewDocument(Page*) {
 }
 
 void WebFrameLoaderClient::transferLoadingResourceFromPage(
-    unsigned long,
-    DocumentLoader*,
+    ResourceLoader*,
     const ResourceRequest&,
     Page*) {
   notImplemented();

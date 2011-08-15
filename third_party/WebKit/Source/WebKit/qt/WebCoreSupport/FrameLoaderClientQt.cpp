@@ -1393,8 +1393,7 @@ void FrameLoaderClientQt::didTransferChildFrameToNewDocument(Page*) {
 }
 
 void FrameLoaderClientQt::transferLoadingResourceFromPage(
-    unsigned long,
-    DocumentLoader*,
+    ResourceLoader*,
     const ResourceRequest&,
     Page*) {}
 
