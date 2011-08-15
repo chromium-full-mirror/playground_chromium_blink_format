@@ -71,10 +71,10 @@ void RenderSVGModelObject::mapLocalToContainer(
 // version depends
 // on borderBoundingBox() which SVG RenderBox subclases (like SVGRenderBlock) do
 // not implement.
-IntRect RenderSVGModelObject::outlineBoundsForRepaint(
+LayoutRect RenderSVGModelObject::outlineBoundsForRepaint(
     RenderBoxModelObject* repaintContainer,
-    IntPoint*) const {
-  IntRect box = enclosingIntRect(repaintRectInLocalCoordinates());
+    LayoutPoint*) const {
+  LayoutRect box = enclosingLayoutRect(repaintRectInLocalCoordinates());
   adjustRectForOutlineAndShadow(box);
 
   FloatQuad containerRelativeQuad =

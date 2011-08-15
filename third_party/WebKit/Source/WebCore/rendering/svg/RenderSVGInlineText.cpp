@@ -133,8 +133,8 @@ IntRect RenderSVGInlineText::localCaretRect(InlineBox* box,
   return IntRect(x, rect.y(), caretWidth, rect.height());
 }
 
-IntRect RenderSVGInlineText::linesBoundingBox() const {
-  IntRect boundingBox;
+LayoutRect RenderSVGInlineText::linesBoundingBox() const {
+  LayoutRect boundingBox;
   for (InlineTextBox* box = firstTextBox(); box; box = box->nextTextBox())
     boundingBox.unite(box->calculateBoundaries());
   return boundingBox;

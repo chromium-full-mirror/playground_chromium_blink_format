@@ -403,7 +403,7 @@ void RenderSVGRoot::calcViewport() {
 // RenderBox methods will expect coordinates w/o any transforms in coordinates
 // relative to our borderBox origin.  This method gives us exactly that.
 AffineTransform RenderSVGRoot::localToBorderBoxTransform() const {
-  IntSize borderAndPadding = borderOriginToContentBox();
+  LayoutSize borderAndPadding = borderOriginToContentBox();
   SVGSVGElement* svg = static_cast<SVGSVGElement*>(node());
   float scale = style()->effectiveZoom();
   FloatPoint translate = svg->currentTranslate();
@@ -413,23 +413,23 @@ AffineTransform RenderSVGRoot::localToBorderBoxTransform() const {
   return ctm * svg->viewBoxToViewTransform(width() / scale, height() / scale);
 }
 
-IntSize RenderSVGRoot::parentOriginToBorderBox() const {
-  return IntSize(x(), y());
+LayoutSize RenderSVGRoot::parentOriginToBorderBox() const {
+  return locationOffset();
 }
 
-IntSize RenderSVGRoot::borderOriginToContentBox() const {
-  return IntSize(borderLeft() + paddingLeft(), borderTop() + paddingTop());
+LayoutSize RenderSVGRoot::borderOriginToContentBox() const {
+  return LayoutSize(borderLeft() + paddingLeft(), borderTop() + paddingTop());
 }
 
 AffineTransform RenderSVGRoot::localToRepaintContainerTransform(
-    const IntPoint& parentOriginInContainer) const {
+    const LayoutPoint& parentOriginInContainer) const {
   return AffineTransform::translation(parentOriginInContainer.x(),
                                       parentOriginInContainer.y()) *
          localToParentTransform();
 }
 
 const AffineTransform& RenderSVGRoot::localToParentTransform() const {
-  IntSize parentToBorderBoxOffset = parentOriginToBorderBox();
+  LayoutSize parentToBorderBoxOffset = parentOriginToBorderBox();
 
   m_localToParentTransform =
       AffineTransform::translation(parentToBorderBoxOffset.width(),
@@ -439,7 +439,7 @@ const AffineTransform& RenderSVGRoot::localToParentTransform() const {
   return m_localToParentTransform;
 }
 
-IntRect RenderSVGRoot::clippedOverflowRectForRepaint(
+LayoutRect RenderSVGRoot::clippedOverflowRectForRepaint(
     RenderBoxModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
@@ -447,7 +447,7 @@ IntRect RenderSVGRoot::clippedOverflowRectForRepaint(
 
 void RenderSVGRoot::computeRectForRepaint(
     RenderBoxModelObject* repaintContainer,
-    IntRect& repaintRect,
+    LayoutRect& repaintRect,
     bool fixed) const {
   // Apply our local transforms (except for x/y translation), then our shadow,
   // and then call RenderBox's method to handle all the normal CSS Box model
@@ -456,7 +456,7 @@ void RenderSVGRoot::computeRectForRepaint(
 
   // Apply initial viewport clip - not affected by overflow settings
   repaintRect.intersect(
-      enclosingIntRect(FloatRect(FloatPoint(), m_viewportSize)));
+      enclosingLayoutRect(FloatRect(FloatPoint(), m_viewportSize)));
 
   const SVGRenderStyle* svgStyle = style()->svgStyle();
   if (const ShadowData* shadow = svgStyle->shadow())

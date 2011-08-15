@@ -39,7 +39,7 @@ RenderSVGForeignObject::RenderSVGForeignObject(SVGForeignObjectElement* node)
 
 RenderSVGForeignObject::~RenderSVGForeignObject() {}
 
-void RenderSVGForeignObject::paint(PaintInfo& paintInfo, const IntPoint&) {
+void RenderSVGForeignObject::paint(PaintInfo& paintInfo, const LayoutPoint&) {
   if (paintInfo.context->paintingDisabled())
     return;
 
@@ -60,7 +60,7 @@ void RenderSVGForeignObject::paint(PaintInfo& paintInfo, const IntPoint&) {
     childPaintInfo.context->endTransparencyLayer();
 }
 
-IntRect RenderSVGForeignObject::clippedOverflowRectForRepaint(
+LayoutRect RenderSVGForeignObject::clippedOverflowRectForRepaint(
     RenderBoxModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
@@ -68,7 +68,7 @@ IntRect RenderSVGForeignObject::clippedOverflowRectForRepaint(
 
 void RenderSVGForeignObject::computeRectForRepaint(
     RenderBoxModelObject* repaintContainer,
-    IntRect& repaintRect,
+    LayoutRect& repaintRect,
     bool fixed) const {
   SVGRenderSupport::computeRectForRepaint(this, repaintContainer, repaintRect,
                                           fixed);

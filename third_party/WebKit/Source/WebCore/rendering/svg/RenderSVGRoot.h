@@ -103,10 +103,10 @@ class RenderSVGRoot : public RenderBox {
                            const LayoutPoint& accumulatedOffset,
                            HitTestAction);
 
-  virtual IntRect clippedOverflowRectForRepaint(
+  virtual LayoutRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                     IntRect& repaintRect,
+                                     LayoutRect& repaintRect,
                                      bool fixed) const;
 
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
@@ -120,10 +120,10 @@ class RenderSVGRoot : public RenderBox {
   bool selfWillPaint();
   void updateCachedBoundaries();
 
-  IntSize parentOriginToBorderBox() const;
-  IntSize borderOriginToContentBox() const;
+  LayoutSize parentOriginToBorderBox() const;
+  LayoutSize borderOriginToContentBox() const;
   AffineTransform localToRepaintContainerTransform(
-      const IntPoint& parentOriginInContainer) const;
+      const LayoutPoint& parentOriginInContainer) const;
   AffineTransform localToBorderBoxTransform() const;
 
   RenderObjectChildList m_children;

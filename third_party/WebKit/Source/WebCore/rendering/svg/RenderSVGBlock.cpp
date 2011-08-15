@@ -31,7 +31,7 @@ namespace WebCore {
 
 RenderSVGBlock::RenderSVGBlock(SVGElement* node) : RenderBlock(node) {}
 
-IntRect RenderSVGBlock::visualOverflowRect() const {
+LayoutRect RenderSVGBlock::visualOverflowRect() const {
   LayoutRect borderRect = borderBoxRect();
 
   if (const ShadowData* textShadow = style()->textShadow())
