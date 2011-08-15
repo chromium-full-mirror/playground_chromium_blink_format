@@ -40,7 +40,6 @@ class ApplyBlockElementCommand : public CompositeEditCommand {
  protected:
   ApplyBlockElementCommand(Document*,
                            const QualifiedName& tagName,
-                           const AtomicString& className,
                            const AtomicString& inlineStyle);
   ApplyBlockElementCommand(Document*, const QualifiedName& tagName);
 
@@ -63,7 +62,6 @@ class ApplyBlockElementCommand : public CompositeEditCommand {
                                                               Position&);
 
   QualifiedName m_tagName;
-  AtomicString m_className;
   AtomicString m_inlineStyle;
   Position m_endOfLastParagraph;
 };
