@@ -35,6 +35,8 @@ namespace DFG {
 
 enum PutKind { Direct, NotDirect };
 
+typedef intptr_t RegisterSizedBoolean;
+
 extern "C" {
 
 // These typedefs provide typechecking when generating calls out to helper
@@ -50,8 +52,10 @@ typedef EncodedJSValue (*J_DFGOperation_EJI)(ExecState*,
                                              Identifier*);
 typedef EncodedJSValue (*J_DFGOperation_EP)(ExecState*, void*);
 typedef EncodedJSValue (*J_DFGOperation_EI)(ExecState*, Identifier*);
-typedef bool (*Z_DFGOperation_EJ)(ExecState*, EncodedJSValue);
-typedef bool (*Z_DFGOperation_EJJ)(ExecState*, EncodedJSValue, EncodedJSValue);
+typedef RegisterSizedBoolean (*Z_DFGOperation_EJ)(ExecState*, EncodedJSValue);
+typedef RegisterSizedBoolean (*Z_DFGOperation_EJJ)(ExecState*,
+                                                   EncodedJSValue,
+                                                   EncodedJSValue);
 typedef void (*V_DFGOperation_EJJJ)(ExecState*,
                                     EncodedJSValue,
                                     EncodedJSValue,
@@ -153,27 +157,27 @@ void operationPutByIdDirectNonStrictOptimize(ExecState*,
                                              EncodedJSValue encodedValue,
                                              EncodedJSValue encodedBase,
                                              Identifier*);
-bool operationCompareLess(ExecState*,
-                          EncodedJSValue encodedOp1,
-                          EncodedJSValue encodedOp2);
-bool operationCompareLessEq(ExecState*,
-                            EncodedJSValue encodedOp1,
-                            EncodedJSValue encodedOp2);
-bool operationCompareGreater(ExecState*,
-                             EncodedJSValue encodedOp1,
-                             EncodedJSValue encodedOp2);
-bool operationCompareGreaterEq(ExecState*,
-                               EncodedJSValue encodedOp1,
-                               EncodedJSValue encodedOp2);
-bool operationCompareEq(ExecState*,
-                        EncodedJSValue encodedOp1,
-                        EncodedJSValue encodedOp2);
-bool operationCompareStrictEqCell(ExecState*,
-                                  EncodedJSValue encodedOp1,
-                                  EncodedJSValue encodedOp2);
-bool operationCompareStrictEq(ExecState*,
-                              EncodedJSValue encodedOp1,
-                              EncodedJSValue encodedOp2);
+RegisterSizedBoolean operationCompareLess(ExecState*,
+                                          EncodedJSValue encodedOp1,
+                                          EncodedJSValue encodedOp2);
+RegisterSizedBoolean operationCompareLessEq(ExecState*,
+                                            EncodedJSValue encodedOp1,
+                                            EncodedJSValue encodedOp2);
+RegisterSizedBoolean operationCompareGreater(ExecState*,
+                                             EncodedJSValue encodedOp1,
+                                             EncodedJSValue encodedOp2);
+RegisterSizedBoolean operationCompareGreaterEq(ExecState*,
+                                               EncodedJSValue encodedOp1,
+                                               EncodedJSValue encodedOp2);
+RegisterSizedBoolean operationCompareEq(ExecState*,
+                                        EncodedJSValue encodedOp1,
+                                        EncodedJSValue encodedOp2);
+RegisterSizedBoolean operationCompareStrictEqCell(ExecState*,
+                                                  EncodedJSValue encodedOp1,
+                                                  EncodedJSValue encodedOp2);
+RegisterSizedBoolean operationCompareStrictEq(ExecState*,
+                                              EncodedJSValue encodedOp1,
+                                              EncodedJSValue encodedOp2);
 void* operationVirtualCall(ExecState*);
 void* operationLinkCall(ExecState*);
 void* operationVirtualConstruct(ExecState*);
@@ -195,7 +199,7 @@ DFGHandler lookupExceptionHandler(ExecState*, ReturnAddressPtr faultLocation);
 // ToBoolean conversions from ES5.
 double dfgConvertJSValueToNumber(ExecState*, EncodedJSValue);
 int32_t dfgConvertJSValueToInt32(ExecState*, EncodedJSValue);
-bool dfgConvertJSValueToBoolean(ExecState*, EncodedJSValue);
+RegisterSizedBoolean dfgConvertJSValueToBoolean(ExecState*, EncodedJSValue);
 
 }  // extern "C"
 }
