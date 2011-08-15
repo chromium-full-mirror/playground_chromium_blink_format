@@ -24,6 +24,7 @@
 #include "HTMLImageElement.h"
 #include "ImageData.h"
 #include "IntSize.h"
+#include "JSDOMBinding.h"
 #include "JSGlobalObject.h"
 #include "JSHTMLImageElement.h"
 #include "JSImageData.h"
@@ -207,8 +208,10 @@ class QtPixmapRuntimeObject : public RuntimeObject {
   static QtPixmapRuntimeObject* create(ExecState* exec,
                                        JSGlobalObject* globalObject,
                                        PassRefPtr<Instance> instance) {
+    Structure* domStructure =
+        WebCore::deprecatedGetDOMStructure<QtPixmapRuntimeObject>(exec);
     return new (allocateCell<QtPixmapRuntimeObject>(*exec->heap()))
-        QtPixmapRuntimeObject(exec, globalObject, instance);
+        QtPixmapRuntimeObject(exec, globalObject, domStructure, instance);
   }
 
   static const ClassInfo s_info;
@@ -225,17 +228,17 @@ class QtPixmapRuntimeObject : public RuntimeObject {
       RuntimeObject::StructureFlags | OverridesVisitChildren;
 
  private:
-  QtPixmapRuntimeObject(ExecState*, JSGlobalObject*, PassRefPtr<Instance>);
+  QtPixmapRuntimeObject(ExecState*,
+                        JSGlobalObject*,
+                        Structure*,
+                        PassRefPtr<Instance>);
 };
 
 QtPixmapRuntimeObject::QtPixmapRuntimeObject(ExecState* exec,
                                              JSGlobalObject* globalObject,
+                                             Structure* structure,
                                              PassRefPtr<Instance> instance)
-    : RuntimeObject(
-          exec,
-          globalObject,
-          WebCore::deprecatedGetDOMStructure<QtPixmapRuntimeObject>(exec),
-          instance) {}
+    : RuntimeObject(exec, globalObject, structure, instance) {}
 
 const ClassInfo QtPixmapRuntimeObject::s_info = {"QtPixmapRuntimeObject",
                                                  &RuntimeObject::s_info, 0, 0};

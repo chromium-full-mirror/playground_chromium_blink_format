@@ -1077,11 +1077,12 @@ const ClassInfo QtRuntimeMethod::s_info = {"QtRuntimeMethod",
 
 QtRuntimeMethod::QtRuntimeMethod(QtRuntimeMethodData* dd,
                                  ExecState* exec,
+                                 Structure* structure,
                                  const Identifier& ident,
                                  PassRefPtr<QtInstance> inst)
     : InternalFunction(&exec->globalData(),
                        exec->lexicalGlobalObject(),
-                       deprecatedGetDOMStructure<QtRuntimeMethod>(exec),
+                       structure,
                        ident),
       d_ptr(dd) {
   QW_D(QtRuntimeMethod);
@@ -1496,12 +1497,17 @@ static int findSignalIndex(const QMetaObject* meta,
 }
 
 QtRuntimeMetaMethod::QtRuntimeMetaMethod(ExecState* exec,
+                                         Structure* structure,
                                          const Identifier& ident,
                                          PassRefPtr<QtInstance> inst,
                                          int index,
                                          const QByteArray& signature,
                                          bool allowPrivate)
-    : QtRuntimeMethod(new QtRuntimeMetaMethodData(), exec, ident, inst) {
+    : QtRuntimeMethod(new QtRuntimeMetaMethodData(),
+                      exec,
+                      structure,
+                      ident,
+                      inst) {
   QW_D(QtRuntimeMetaMethod);
   d->m_signature = signature;
   d->m_index = index;
@@ -1667,12 +1673,17 @@ QMultiMap<QObject*, QtConnectionObject*> QtRuntimeConnectionMethod::connections;
 
 QtRuntimeConnectionMethod::QtRuntimeConnectionMethod(
     ExecState* exec,
+    Structure* structure,
     const Identifier& ident,
     bool isConnect,
     PassRefPtr<QtInstance> inst,
     int index,
     const QByteArray& signature)
-    : QtRuntimeMethod(new QtRuntimeConnectionMethodData(), exec, ident, inst) {
+    : QtRuntimeMethod(new QtRuntimeConnectionMethodData(),
+                      exec,
+                      structure,
+                      ident,
+                      inst) {
   QW_D(QtRuntimeConnectionMethod);
 
   d->m_signature = signature;

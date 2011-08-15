@@ -27,6 +27,7 @@
 #define RUNTIME_ARRAY_H_
 
 #include "BridgeJSC.h"
+#include "JSDOMBinding.h"
 #include <runtime/ArrayPrototype.h>
 
 namespace JSC {
@@ -36,8 +37,10 @@ class RuntimeArray : public JSArray {
   typedef JSArray Base;
 
   static RuntimeArray* create(ExecState* exec, Bindings::Array* array) {
+    Structure* domStructure =
+        WebCore::deprecatedGetDOMStructure<RuntimeArray>(exec);
     return new (allocateCell<RuntimeArray>(*exec->heap()))
-        RuntimeArray(exec, array);
+        RuntimeArray(exec, domStructure, array);
   }
 
   typedef Bindings::Array BindingsArray;
@@ -87,7 +90,7 @@ class RuntimeArray : public JSArray {
                                          JSArray::StructureFlags;
 
  private:
-  RuntimeArray(ExecState*, Bindings::Array*);
+  RuntimeArray(ExecState*, Structure*, Bindings::Array*);
   static JSValue lengthGetter(ExecState*, JSValue, const Identifier&);
   static JSValue indexGetter(ExecState*, JSValue, unsigned);
 };

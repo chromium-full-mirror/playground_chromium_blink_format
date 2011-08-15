@@ -27,6 +27,7 @@
 #define KJS_BINDINGS_OBJC_RUNTIME_H
 
 #include "BridgeJSC.h"
+#include "JSDOMBinding.h"
 #include "objc_header.h"
 #include <runtime/JSGlobalObject.h>
 #include <runtime/JSObjectWithGlobalObject.h>
@@ -104,8 +105,13 @@ class ObjcFallbackObjectImp : public JSObjectWithGlobalObject {
                                        JSGlobalObject* globalObject,
                                        ObjcInstance* instance,
                                        const Identifier& propertyName) {
+    // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong
+    // global object
+    Structure* domStructure =
+        WebCore::deprecatedGetDOMStructure<ObjcFallbackObjectImp>(exec);
     return new (allocateCell<ObjcFallbackObjectImp>(*exec->heap()))
-        ObjcFallbackObjectImp(exec, globalObject, instance, propertyName);
+        ObjcFallbackObjectImp(globalObject, domStructure, instance,
+                              propertyName);
   }
 
   static const ClassInfo s_info;
@@ -125,8 +131,8 @@ class ObjcFallbackObjectImp : public JSObjectWithGlobalObject {
   }
 
  private:
-  ObjcFallbackObjectImp(ExecState*,
-                        JSGlobalObject*,
+  ObjcFallbackObjectImp(JSGlobalObject*,
+                        Structure*,
                         ObjcInstance*,
                         const Identifier& propertyName);
   static const unsigned StructureFlags =

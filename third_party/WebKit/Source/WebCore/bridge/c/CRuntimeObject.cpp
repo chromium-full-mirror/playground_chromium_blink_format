@@ -40,14 +40,9 @@ const ClassInfo CRuntimeObject::s_info = {"CRuntimeObject",
 
 CRuntimeObject::CRuntimeObject(ExecState* exec,
                                JSGlobalObject* globalObject,
+                               Structure* structure,
                                PassRefPtr<CInstance> instance)
-    // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong
-    // global object
-    // We need to pass in the right global object for "i".
-    : RuntimeObject(exec,
-                    globalObject,
-                    WebCore::deprecatedGetDOMStructure<CRuntimeObject>(exec),
-                    instance) {
+    : RuntimeObject(exec, globalObject, structure, instance) {
   ASSERT(inherits(&s_info));
 }
 

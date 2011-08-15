@@ -22,6 +22,7 @@
 #define BINDINGS_QT_RUNTIME_H_
 
 #include "BridgeJSC.h"
+#include "JSDOMBinding.h"
 #include "JavaScript.h"
 #include "Weak.h"
 #include "qt_instance.h"
@@ -145,9 +146,10 @@ class QtRuntimeMethod : public InternalFunction {
 
   QtRuntimeMethodData* d_func() const { return d_ptr; }
   QtRuntimeMethod(QtRuntimeMethodData* dd,
-                  ExecState* exec,
-                  const Identifier& n,
-                  PassRefPtr<QtInstance> inst);
+                  ExecState*,
+                  Structure*,
+                  const Identifier& name,
+                  PassRefPtr<QtInstance>);
   QtRuntimeMethodData* d_ptr;
 };
 
@@ -161,8 +163,11 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
                                      int index,
                                      const QByteArray& signature,
                                      bool allowPrivate) {
+    Structure* domStructure =
+        WebCore::deprecatedGetDOMStructure<QtRuntimeMethod>(exec);
     return new (allocateCell<QtRuntimeMetaMethod>(*exec->heap()))
-        QtRuntimeMetaMethod(exec, n, inst, index, signature, allowPrivate);
+        QtRuntimeMetaMethod(exec, domStructure, n, inst, index, signature,
+                            allowPrivate);
   }
 
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
@@ -183,6 +188,7 @@ class QtRuntimeMetaMethod : public QtRuntimeMethod {
 
  private:
   QtRuntimeMetaMethod(ExecState*,
+                      Structure*,
                       const Identifier&,
                       PassRefPtr<QtInstance>,
                       int index,
@@ -207,8 +213,11 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
                                            PassRefPtr<QtInstance> inst,
                                            int index,
                                            const QByteArray& signature) {
+    Structure* domStructure =
+        WebCore::deprecatedGetDOMStructure<QtRuntimeMethod>(exec);
     return new (allocateCell<QtRuntimeConnectionMethod>(*exec->heap()))
-        QtRuntimeConnectionMethod(exec, n, isConnect, inst, index, signature);
+        QtRuntimeConnectionMethod(exec, domStructure, n, isConnect, inst, index,
+                                  signature);
   }
 
   virtual bool getOwnPropertySlot(ExecState*, const Identifier&, PropertySlot&);
@@ -227,6 +236,7 @@ class QtRuntimeConnectionMethod : public QtRuntimeMethod {
 
  private:
   QtRuntimeConnectionMethod(ExecState*,
+                            Structure*,
                             const Identifier&,
                             bool isConnect,
                             PassRefPtr<QtInstance>,

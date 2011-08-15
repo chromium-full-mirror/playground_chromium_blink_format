@@ -117,8 +117,13 @@ class JavaRuntimeMethod : public RuntimeMethod {
                                    JSGlobalObject* globalObject,
                                    const Identifier& name,
                                    Bindings::MethodList& list) {
+    // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong
+    // global object
+    // We need to pass in the right global object for "i".
+    Structure* domStructure =
+        WebCore::deprecatedGetDOMStructure<JavaRuntimeMethod>(exec);
     return new (allocateCell<JavaRuntimeMethod>(*exec->heap()))
-        JavaRuntimeMethod(exec, globalObject, name, list);
+        JavaRuntimeMethod(exec, globalObject, domStructure, name, list);
   }
 
   static Structure* createStructure(JSGlobalData& globalData,
@@ -133,17 +138,10 @@ class JavaRuntimeMethod : public RuntimeMethod {
  private:
   JavaRuntimeMethod(ExecState* exec,
                     JSGlobalObject* globalObject,
+                    Structure* structure,
                     const Identifier& name,
                     Bindings::MethodList& list)
-      // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong
-      // global object
-      // We need to pass in the right global object for "i".
-      : RuntimeMethod(
-            exec,
-            globalObject,
-            WebCore::deprecatedGetDOMStructure<JavaRuntimeMethod>(exec),
-            name,
-            list) {
+      : RuntimeMethod(exec, globalObject, structure, name, list) {
     ASSERT(inherits(&s_info));
   }
 };

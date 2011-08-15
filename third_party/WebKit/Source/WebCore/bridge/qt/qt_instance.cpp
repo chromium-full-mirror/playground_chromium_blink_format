@@ -56,8 +56,10 @@ class QtRuntimeObject : public RuntimeObject {
   static QtRuntimeObject* create(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  PassRefPtr<Instance> instance) {
+    Structure* domStructure =
+        WebCore::deprecatedGetDOMStructure<QtRuntimeObject>(exec);
     return new (allocateCell<QtRuntimeObject>(*exec->heap()))
-        QtRuntimeObject(exec, globalObject, instance);
+        QtRuntimeObject(exec, globalObject, domStructure, instance);
   }
 
   static const ClassInfo s_info;
@@ -81,7 +83,10 @@ class QtRuntimeObject : public RuntimeObject {
       RuntimeObject::StructureFlags | OverridesVisitChildren;
 
  private:
-  QtRuntimeObject(ExecState*, JSGlobalObject*, PassRefPtr<Instance>);
+  QtRuntimeObject(ExecState*,
+                  JSGlobalObject*,
+                  Structure*,
+                  PassRefPtr<Instance>);
 };
 
 const ClassInfo QtRuntimeObject::s_info = {"QtRuntimeObject",
@@ -89,11 +94,9 @@ const ClassInfo QtRuntimeObject::s_info = {"QtRuntimeObject",
 
 QtRuntimeObject::QtRuntimeObject(ExecState* exec,
                                  JSGlobalObject* globalObject,
+                                 Structure* structure,
                                  PassRefPtr<Instance> instance)
-    : RuntimeObject(exec,
-                    globalObject,
-                    WebCore::deprecatedGetDOMStructure<QtRuntimeObject>(exec),
-                    instance) {}
+    : RuntimeObject(exec, globalObject, structure, instance) {}
 
 // QtInstance
 QtInstance::QtInstance(QObject* o,

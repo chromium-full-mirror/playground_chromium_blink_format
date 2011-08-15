@@ -38,14 +38,9 @@ const ClassInfo JavaRuntimeObject::s_info = {"JavaRuntimeObject",
 
 JavaRuntimeObject::JavaRuntimeObject(ExecState* exec,
                                      JSGlobalObject* globalObject,
+                                     Structure* structure,
                                      PassRefPtr<JavaInstance> instance)
-    // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong
-    // global object
-    // We need to pass in the right global object for "i".
-    : RuntimeObject(exec,
-                    globalObject,
-                    WebCore::deprecatedGetDOMStructure<JavaRuntimeObject>(exec),
-                    instance) {
+    : RuntimeObject(exec, globalObject, structure, instance) {
   ASSERT(inherits(&s_info));
 }
 
