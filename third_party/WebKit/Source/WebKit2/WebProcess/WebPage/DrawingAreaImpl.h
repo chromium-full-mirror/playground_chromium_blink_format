@@ -76,6 +76,7 @@ class DrawingAreaImpl : public DrawingArea {
   // CoreIPC message handlers.
   virtual void updateBackingStoreState(uint64_t backingStoreStateID,
                                        bool respondImmediately,
+                                       float deviceScaleFactor,
                                        const WebCore::IntSize&,
                                        const WebCore::IntSize& scrollOffset);
   virtual void didUpdate();
