@@ -65,6 +65,7 @@ class AudioNode {
     NodeTypeUnknown,
     NodeTypeDestination,
     NodeTypeAudioBufferSource,
+    NodeTypeMediaElementAudioSource,
     NodeTypeJavaScript,
     NodeTypeBiquadFilter,
     NodeTypeLowPass2Filter,

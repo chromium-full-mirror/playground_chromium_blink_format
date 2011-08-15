@@ -52,6 +52,8 @@ class ArrayBuffer;
 class AudioBuffer;
 class AudioBufferCallback;
 class AudioBufferSourceNode;
+class MediaElementAudioSourceNode;
+class HTMLMediaElement;
 class AudioChannelMerger;
 class AudioChannelSplitter;
 class AudioGainNode;
@@ -129,6 +131,8 @@ class AudioContext : public ActiveDOMObject,
   // The AudioNode create methods are called on the main thread (from
   // JavaScript).
   PassRefPtr<AudioBufferSourceNode> createBufferSource();
+  PassRefPtr<MediaElementAudioSourceNode> createMediaElementSource(
+      HTMLMediaElement*);
   PassRefPtr<AudioGainNode> createGainNode();
   PassRefPtr<BiquadFilterNode> createBiquadFilter();
   PassRefPtr<WaveShaperNode> createWaveShaper();
