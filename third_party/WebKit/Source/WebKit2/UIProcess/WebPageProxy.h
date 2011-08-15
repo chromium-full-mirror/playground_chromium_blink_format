@@ -416,8 +416,8 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void setPageZoomFactor(double);
   void setPageAndTextZoomFactors(double pageZoomFactor, double textZoomFactor);
 
-  void scaleWebView(double scale, const WebCore::IntPoint& origin);
-  double viewScaleFactor() const { return m_viewScaleFactor; }
+  void scalePage(double scale, const WebCore::IntPoint& origin);
+  double pageScaleFactor() const { return m_pageScaleFactor; }
 
   void setUseFixedLayout(bool);
   void setFixedLayoutSize(const WebCore::IntSize&);
@@ -446,7 +446,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
   void makeFirstResponder();
 #endif
 
-  void viewScaleFactorDidChange(double);
+  void pageScaleFactorDidChange(double);
 
   void setMemoryCacheClientCallsEnabled(bool);
 
@@ -1097,7 +1097,7 @@ class WebPageProxy : public APIObject, public WebPopupMenuProxy::Client {
 
   double m_textZoomFactor;
   double m_pageZoomFactor;
-  double m_viewScaleFactor;
+  double m_pageScaleFactor;
 
   bool m_drawsBackground;
   bool m_drawsTransparentBackground;

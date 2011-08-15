@@ -2303,7 +2303,7 @@ void GraphicsLayerCA::updateContentsScale(
                            positionRelativeToBase);
 
   float contentsScale =
-      clampedContentsScaleForScale(pageScaleFactor * backingScaleFactor());
+      clampedContentsScaleForScale(pageScaleFactor * deviceScaleFactor());
 
   m_layer->setContentsScale(contentsScale);
   if (drawsContent())
@@ -2354,7 +2354,7 @@ bool GraphicsLayerCA::requiresTiledLayer(float pageScaleFactor) const {
   if (!m_drawsContent || !m_allowTiledLayer)
     return false;
 
-  float contentsScale = pageScaleFactor * backingScaleFactor();
+  float contentsScale = pageScaleFactor * deviceScaleFactor();
 
   // FIXME: catch zero-size height or width here (or earlier)?
   return m_size.width() * contentsScale > cMaxPixelDimension ||

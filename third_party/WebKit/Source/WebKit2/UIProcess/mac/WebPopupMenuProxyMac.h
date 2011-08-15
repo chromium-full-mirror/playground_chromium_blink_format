@@ -47,7 +47,7 @@ class WebPopupMenuProxyMac : public WebPopupMenuProxy {
 
   virtual void showPopupMenu(const WebCore::IntRect&,
                              WebCore::TextDirection,
-                             double scaleFactor,
+                             double pageScaleFactor,
                              const Vector<WebPopupItem>&,
                              const PlatformPopupMenuData&,
                              int32_t selectedIndex);

@@ -506,7 +506,7 @@ void WebFrameLoaderClient::dispatchDidCommitLoad() {
   if (m_frame->isMainFrame() &&
       m_frame->coreFrame()->loader()->loadType() == FrameLoadTypeStandard) {
     if (m_frame->coreFrame()->pageScaleFactor() != 1)
-      webPage->scaleWebView(1, IntPoint());
+      webPage->scalePage(1, IntPoint());
   }
 }
 
@@ -1188,7 +1188,7 @@ void WebFrameLoaderClient::restoreViewState() {
                            ->currentItem()
                            ->pageScaleFactor();
   m_frame->page()->send(
-      Messages::WebPageProxy::ViewScaleFactorDidChange(scaleFactor));
+      Messages::WebPageProxy::PageScaleFactorDidChange(scaleFactor));
 
   // FIXME: This should not be necessary. WebCore should be correctly
   // invalidating

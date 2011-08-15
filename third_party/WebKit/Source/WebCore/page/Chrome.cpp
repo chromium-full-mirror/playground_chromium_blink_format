@@ -138,8 +138,8 @@ FloatRect Chrome::pageRect() const {
   return m_client->pageRect();
 }
 
-float Chrome::scaleFactor() {
-  return m_client->scaleFactor();
+float Chrome::deviceScaleFactor() {
+  return m_client->deviceScaleFactor();
 }
 
 void Chrome::focus() const {

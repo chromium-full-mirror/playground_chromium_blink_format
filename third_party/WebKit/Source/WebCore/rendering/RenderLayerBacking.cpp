@@ -1347,8 +1347,8 @@ float RenderLayerBacking::pageScaleFactor() const {
   return compositor()->pageScaleFactor();
 }
 
-float RenderLayerBacking::backingScaleFactor() const {
-  return compositor()->backingScaleFactor();
+float RenderLayerBacking::deviceScaleFactor() const {
+  return compositor()->deviceScaleFactor();
 }
 
 void RenderLayerBacking::didCommitChangesForLayer(const GraphicsLayer*) const {

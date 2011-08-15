@@ -412,12 +412,12 @@ class GraphicsLayer {
   float pageScaleFactor() const {
     return m_client ? m_client->pageScaleFactor() : 1;
   }
-  float backingScaleFactor() const {
-    return m_client ? m_client->backingScaleFactor() : 1;
+  float deviceScaleFactor() const {
+    return m_client ? m_client->deviceScaleFactor() : 1;
   }
 
-  virtual void pageScaleFactorChanged() {}
-  void notePageScaleFactorChangedIncludingDescendants();
+  virtual void deviceOrPageScaleFactorChanged() {}
+  void noteDeviceOrPageScaleFactorChangedIncludingDescendants();
 
   // Some compositing systems may do internal batching to synchronize
   // compositing updates

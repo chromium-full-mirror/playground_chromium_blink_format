@@ -149,7 +149,7 @@ class PageClientImpl : public PageClient {
       const String& replacedString,
       const String& replacementString);
 
-  virtual float userSpaceScaleFactor() const;
+  virtual float deviceScaleFactor() const;
 
   virtual WKView* wkView() const { return m_wkView; }
 

@@ -158,7 +158,7 @@ WebPageProxy::WebPageProxy(PageClient* pageClient,
       m_backForwardList(WebBackForwardList::create(this)),
       m_textZoomFactor(1),
       m_pageZoomFactor(1),
-      m_viewScaleFactor(1),
+      m_pageScaleFactor(1),
       m_drawsBackground(true),
       m_drawsTransparentBackground(false),
       m_areMemoryCacheClientCallsEnabled(true),
@@ -1266,11 +1266,11 @@ void WebPageProxy::setPageAndTextZoomFactors(double pageZoomFactor,
                   m_pageID);
 }
 
-void WebPageProxy::scaleWebView(double scale, const IntPoint& origin) {
+void WebPageProxy::scalePage(double scale, const IntPoint& origin) {
   if (!isValid())
     return;
 
-  process()->send(Messages::WebPage::ScaleWebView(scale, origin), m_pageID);
+  process()->send(Messages::WebPage::ScalePage(scale, origin), m_pageID);
 }
 
 void WebPageProxy::setUseFixedLayout(bool fixed) {
@@ -1297,8 +1297,8 @@ void WebPageProxy::setFixedLayoutSize(const IntSize& size) {
   process()->send(Messages::WebPage::SetFixedLayoutSize(size), m_pageID);
 }
 
-void WebPageProxy::viewScaleFactorDidChange(double scaleFactor) {
-  m_viewScaleFactor = scaleFactor;
+void WebPageProxy::pageScaleFactorDidChange(double scaleFactor) {
+  m_pageScaleFactor = scaleFactor;
 }
 
 void WebPageProxy::setMemoryCacheClientCallsEnabled(
@@ -2571,7 +2571,7 @@ void WebPageProxy::showPopupMenu(const IntRect& rect,
   RefPtr<WebPopupMenuProxy> protectedActivePopupMenu = m_activePopupMenu;
 
   protectedActivePopupMenu->showPopupMenu(
-      rect, static_cast<TextDirection>(textDirection), m_viewScaleFactor, items,
+      rect, static_cast<TextDirection>(textDirection), m_pageScaleFactor, items,
       data, selectedIndex);
   protectedActivePopupMenu->invalidate();
   protectedActivePopupMenu = 0;
@@ -3311,7 +3311,7 @@ WebPageCreationParameters WebPageProxy::creationParameters() const {
   parameters.canRunBeforeUnloadConfirmPanel =
       m_uiClient.canRunBeforeUnloadConfirmPanel();
   parameters.canRunModal = m_uiClient.canRunModal();
-  parameters.userSpaceScaleFactor = m_pageClient->userSpaceScaleFactor();
+  parameters.deviceScaleFactor = m_pageClient->deviceScaleFactor();
 
 #if PLATFORM(MAC)
   parameters.isSmartInsertDeleteEnabled = m_isSmartInsertDeleteEnabled;

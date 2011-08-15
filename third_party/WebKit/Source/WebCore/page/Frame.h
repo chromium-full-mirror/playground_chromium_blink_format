@@ -251,7 +251,7 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   void lifeSupportTimerFired(Timer<Frame>*);
 
 #if USE(ACCELERATED_COMPOSITING)
-  void pageScaleFactorChanged(float);
+  void deviceOrPageScaleFactorChanged();
 #endif
 
   HashSet<FrameDestructionObserver*> m_destructionObservers;

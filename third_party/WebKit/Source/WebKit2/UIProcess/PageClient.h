@@ -223,7 +223,7 @@ class PageClient {
       FindOptions,
       unsigned maxMatchCount) = 0;
 
-  virtual float userSpaceScaleFactor() const = 0;
+  virtual float deviceScaleFactor() const = 0;
 };
 
 }  // namespace WebKit

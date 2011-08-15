@@ -183,7 +183,7 @@ bool FindController::updateFindIndicator(Frame* selectedFrame,
   selectedFrame->selection()->getClippedVisibleTextRectangles(textRects);
 
   IntSize backingStoreSize = selectionRect.size();
-  backingStoreSize.scale(m_webPage->userSpaceScaleFactor());
+  backingStoreSize.scale(m_webPage->deviceScaleFactor());
 
   // Create a backing store and paint the find indicator text into it.
   RefPtr<ShareableBitmap> findIndicatorTextBackingStore =
@@ -194,8 +194,8 @@ bool FindController::updateFindIndicator(Frame* selectedFrame,
 
   OwnPtr<GraphicsContext> graphicsContext =
       findIndicatorTextBackingStore->createGraphicsContext();
-  graphicsContext->scale(FloatSize(m_webPage->userSpaceScaleFactor(),
-                                   m_webPage->userSpaceScaleFactor()));
+  graphicsContext->scale(FloatSize(m_webPage->deviceScaleFactor(),
+                                   m_webPage->deviceScaleFactor()));
 
   IntRect paintRect = selectionRect;
   paintRect.move(selectedFrame->view()->frameRect().x(),
@@ -231,7 +231,7 @@ bool FindController::updateFindIndicator(Frame* selectedFrame,
 
   m_webPage->send(Messages::WebPageProxy::SetFindIndicator(
       selectionRectInWindowCoordinates, textRectsInSelectionRectCoordinates,
-      m_webPage->userSpaceScaleFactor(), handle, !isShowingOverlay));
+      m_webPage->deviceScaleFactor(), handle, !isShowingOverlay));
   m_isShowingFindIndicator = true;
 
   return true;
@@ -243,8 +243,8 @@ void FindController::hideFindIndicator() {
 
   ShareableBitmap::Handle handle;
   m_webPage->send(Messages::WebPageProxy::SetFindIndicator(
-      FloatRect(), Vector<FloatRect>(), m_webPage->userSpaceScaleFactor(),
-      handle, false));
+      FloatRect(), Vector<FloatRect>(), m_webPage->deviceScaleFactor(), handle,
+      false));
   m_isShowingFindIndicator = false;
 }
 

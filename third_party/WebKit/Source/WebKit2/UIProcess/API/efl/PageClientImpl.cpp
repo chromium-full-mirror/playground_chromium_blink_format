@@ -227,7 +227,7 @@ void PageClientImpl::countStringMatchesInCustomRepresentation(const String&,
   notImplemented();
 }
 
-float PageClientImpl::userSpaceScaleFactor() const {
+float PageClientImpl::deviceScaleFactor() const {
   return 0.0;
 }
 

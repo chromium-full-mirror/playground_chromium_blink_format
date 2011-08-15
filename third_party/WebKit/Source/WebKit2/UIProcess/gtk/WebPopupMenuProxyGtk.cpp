@@ -69,7 +69,7 @@ GtkAction* WebPopupMenuProxyGtk::createGtkActionForMenuItem(
 
 void WebPopupMenuProxyGtk::showPopupMenu(const IntRect& rect,
                                          TextDirection textDirection,
-                                         double scaleFactor,
+                                         double pageScaleFactor,
                                          const Vector<WebPopupItem>& items,
                                          const PlatformPopupMenuData& data,
                                          int32_t selectedIndex) {

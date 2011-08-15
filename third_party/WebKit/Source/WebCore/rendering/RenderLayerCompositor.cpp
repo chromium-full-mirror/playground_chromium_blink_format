@@ -1706,14 +1706,14 @@ void RenderLayerCompositor::paintContents(const GraphicsLayer* graphicsLayer,
   }
 }
 
-float RenderLayerCompositor::backingScaleFactor() const {
+float RenderLayerCompositor::deviceScaleFactor() const {
   Frame* frame = m_renderView->frameView()->frame();
   if (!frame)
     return 1;
   Page* page = frame->page();
   if (!page)
     return 1;
-  return page->chrome()->scaleFactor();
+  return page->chrome()->deviceScaleFactor();
 }
 
 float RenderLayerCompositor::pageScaleFactor() const {
@@ -2060,14 +2060,14 @@ bool RenderLayerCompositor::layerHas3DContent(const RenderLayer* layer) const {
   return false;
 }
 
-void RenderLayerCompositor::pageScaleFactorChanged() {
+void RenderLayerCompositor::deviceOrPageScaleFactorChanged() {
   // Start at the RenderView's layer, since that's where the scale is applied.
   RenderLayer* viewLayer = m_renderView->layer();
   if (!viewLayer->isComposited())
     return;
 
   if (GraphicsLayer* rootLayer = viewLayer->backing()->graphicsLayer())
-    rootLayer->notePageScaleFactorChangedIncludingDescendants();
+    rootLayer->noteDeviceOrPageScaleFactorChangedIncludingDescendants();
 }
 
 }  // namespace WebCore
