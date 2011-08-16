@@ -25,6 +25,7 @@
 
 #include "Document.h"
 #include "HTMLDocumentParser.h"
+#include "NewXMLDocumentParser.h"
 #include "Page.h"
 #include "Settings.h"
 #include "XMLDocumentParser.h"
@@ -81,7 +82,12 @@ bool DocumentFragment::parseXML(
     const String& source,
     Element* contextElement,
     FragmentScriptingPermission scriptingPermission) {
+#if ENABLE(NEW_XML)
+  return NewXMLDocumentParser::parseDocumentFragment(
+      source, this, contextElement, scriptingPermission);
+#else
   return XMLDocumentParser::parseDocumentFragment(source, this, contextElement,
                                                   scriptingPermission);
+#endif
 }
 }
