@@ -441,7 +441,7 @@ static int CALLBACK traitsInFamilyEnumProc(CONST LOGFONT* logFont,
 struct GetLastResortFallbackFontProcData {
   GetLastResortFallbackFontProcData(FontCache* fontCache,
                                     const FontDescription* fontDescription,
-                                    ShouldRetain shouldRetain,
+                                    FontCache::ShouldRetain shouldRetain,
                                     wchar_t* fontName)
       : m_fontCache(fontCache),
         m_fontDescription(fontDescription),
@@ -451,7 +451,7 @@ struct GetLastResortFallbackFontProcData {
 
   FontCache* m_fontCache;
   const FontDescription* m_fontDescription;
-  ShouldRetain m_shouldRetain;
+  FontCache::ShouldRetain m_shouldRetain;
   wchar_t* m_fontName;
   SimpleFontData* m_fontData;
 };
