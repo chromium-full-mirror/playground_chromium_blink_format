@@ -209,10 +209,12 @@ SimpleFontData* CSSFontFaceSource::getFontData(
     if (!m_loadStartTimer.isActive())
       m_loadStartTimer.startOneShot(0);
 
-    SimpleFontData* tempData =
+    // This temporary font is not retained and should not be returned.
+    FontCachePurgePreventer fontCachePurgePreventer;
+    SimpleFontData* temporaryFont =
         fontCache()->getNonRetainedLastResortFallbackFont(fontDescription);
     fontData =
-        adoptPtr(new SimpleFontData(tempData->platformData(), true, true));
+        adoptPtr(new SimpleFontData(temporaryFont->platformData(), true, true));
   }
 
   SimpleFontData* fontDataRawPtr = fontData.leakPtr();
