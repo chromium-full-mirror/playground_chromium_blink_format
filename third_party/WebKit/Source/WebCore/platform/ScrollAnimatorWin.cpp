@@ -197,7 +197,7 @@ void ScrollAnimatorWin::scrollToOffsetWithoutAnimation(
   m_verticalData.m_currentVelocity = 0;
   m_verticalData.m_desiredVelocity = 0;
 
-  notityPositionChanged();
+  notifyPositionChanged();
 }
 
 double ScrollAnimatorWin::accelerationTime() {
@@ -312,7 +312,7 @@ void ScrollAnimatorWin::animateScroll(PerAxisData* data) {
     data->m_lastAnimationTime = WTF::currentTime();
   }
 
-  notityPositionChanged();
+  notifyPositionChanged();
 }
 
 }  // namespace WebCore
