@@ -199,6 +199,8 @@ class RenderThemeSafari : public RenderTheme {
                                      const IntRect&);
 #endif
 
+  virtual bool shouldShowPlaceholderWhenFocused() const { return true; }
+
  private:
   RenderThemeSafari();
   virtual ~RenderThemeSafari();

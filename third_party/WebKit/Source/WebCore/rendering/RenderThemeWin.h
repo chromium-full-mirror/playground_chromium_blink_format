@@ -221,6 +221,8 @@ class RenderThemeWin : public RenderTheme {
                                                     const IntSize&) const;
 #endif
 
+  virtual bool shouldShowPlaceholderWhenFocused() const { return true; }
+
  private:
   enum ControlSubPart {
     None,
