@@ -123,7 +123,8 @@ void InsertListCommand::doApply() {
   if (visibleEnd != visibleStart &&
       isStartOfParagraph(visibleEnd, CanSkipOverEditingBoundary))
     setEndingSelection(VisibleSelection(
-        visibleStart, visibleEnd.previous(CannotCrossEditingBoundary)));
+        visibleStart, visibleEnd.previous(CannotCrossEditingBoundary),
+        endingSelection().isDirectional()));
 
   const QualifiedName& listTag = (m_type == OrderedList) ? olTag : ulTag;
   if (endingSelection().isRange()) {
@@ -200,7 +201,8 @@ void InsertListCommand::doApply() {
                                 currentSelection.get());
       // Fetch the end of the selection, for the reason mentioned above.
       endOfSelection = endingSelection().visibleEnd();
-      setEndingSelection(VisibleSelection(startOfSelection, endOfSelection));
+      setEndingSelection(VisibleSelection(startOfSelection, endOfSelection,
+                                          endingSelection().isDirectional()));
       return;
     }
   }

@@ -86,6 +86,11 @@ bool DragCaretController::isContentRichlyEditable() const {
   return isRichlyEditablePosition(m_position.deepEquivalent());
 }
 
+static inline bool shouldAlwaysUseDirectionalSelection(Frame* frame) {
+  return !frame ||
+         frame->editor()->behavior().shouldConsiderSelectionAsDirectional();
+}
+
 FrameSelection::FrameSelection(Frame* frame)
     : m_frame(frame),
       m_xPosForVerticalArrowNavigation(NoXPosForVerticalArrowNavigation()),
@@ -95,23 +100,27 @@ FrameSelection::FrameSelection(Frame* frame)
       m_caretPaint(true),
       m_isCaretBlinkingSuspended(false),
       m_focused(frame && frame->page() &&
-                frame->page()->focusController()->focusedFrame() == frame) {}
+                frame->page()->focusController()->focusedFrame() == frame) {
+  if (shouldAlwaysUseDirectionalSelection(m_frame))
+    m_selection.setIsDirectional(true);
+}
 
 void FrameSelection::moveTo(const VisiblePosition& pos,
                             EUserTriggered userTriggered,
                             CursorAlignOnScroll align) {
   SetSelectionOptions options = CloseTyping | ClearTypingStyle | userTriggered;
   setSelection(VisibleSelection(pos.deepEquivalent(), pos.deepEquivalent(),
-                                pos.affinity()),
+                                pos.affinity(), m_selection.isDirectional()),
                options, align);
 }
 
 void FrameSelection::moveTo(const VisiblePosition& base,
                             const VisiblePosition& extent,
                             EUserTriggered userTriggered) {
+  const bool selectionHasDirection = true;
   SetSelectionOptions options = CloseTyping | ClearTypingStyle | userTriggered;
   setSelection(VisibleSelection(base.deepEquivalent(), extent.deepEquivalent(),
-                                base.affinity()),
+                                base.affinity(), selectionHasDirection),
                options);
 }
 
@@ -119,7 +128,8 @@ void FrameSelection::moveTo(const Position& pos,
                             EAffinity affinity,
                             EUserTriggered userTriggered) {
   SetSelectionOptions options = CloseTyping | ClearTypingStyle | userTriggered;
-  setSelection(VisibleSelection(pos, affinity), options);
+  setSelection(VisibleSelection(pos, affinity, m_selection.isDirectional()),
+               options);
 }
 
 void FrameSelection::moveTo(const Range* r,
@@ -136,8 +146,10 @@ void FrameSelection::moveTo(const Position& base,
                             const Position& extent,
                             EAffinity affinity,
                             EUserTriggered userTriggered) {
+  const bool selectionHasDirection = true;
   SetSelectionOptions options = CloseTyping | ClearTypingStyle | userTriggered;
-  setSelection(VisibleSelection(base, extent, affinity), options);
+  setSelection(VisibleSelection(base, extent, affinity, selectionHasDirection),
+               options);
 }
 
 void DragCaretController::setCaretPosition(const VisiblePosition& position) {
@@ -156,9 +168,21 @@ void DragCaretController::setCaretPosition(const VisiblePosition& position) {
     updateCaretRect(document, m_position);
 }
 
-static inline bool shouldAlwaysUseDirectionalSelection(Frame* frame) {
-  return !frame ||
-         frame->editor()->behavior().shouldConsiderSelectionAsDirectional();
+void FrameSelection::setNonDirectionalSelectionIfNeeded(
+    FrameSelection* selection,
+    const VisibleSelection& passedNewSelection,
+    TextGranularity granularity) {
+  ASSERT(selection);
+  VisibleSelection newSelection = passedNewSelection;
+
+  if (shouldAlwaysUseDirectionalSelection(m_frame))
+    newSelection.setIsDirectional(true);
+
+  if (selection->selection() == newSelection ||
+      !selection->shouldChangeSelection(newSelection))
+    return;
+
+  setSelection(newSelection, granularity);
 }
 
 void FrameSelection::setSelection(const VisibleSelection& newSelection,
@@ -919,6 +943,8 @@ bool FrameSelection::modify(EAlteration alter,
   // the requested position type if there were no xPosForVerticalArrowNavigation
   // set.
   LayoutUnit x = lineDirectionPointForBlockDirectionNavigation(START);
+  m_selection.setIsDirectional(shouldAlwaysUseDirectionalSelection(m_frame) ||
+                               alter == AlterationExtend);
 
   switch (alter) {
     case AlterationMove:
@@ -953,9 +979,6 @@ bool FrameSelection::modify(EAlteration alter,
     m_granularity = CharacterGranularity;
 
   setCaretRectNeedsUpdate();
-
-  m_selection.setIsDirectional(shouldAlwaysUseDirectionalSelection(m_frame) ||
-                               alter == AlterationExtend);
 
   return true;
 }
@@ -1122,29 +1145,35 @@ void FrameSelection::setEnd(const VisiblePosition& pos,
 
 void FrameSelection::setBase(const VisiblePosition& pos,
                              EUserTriggered userTriggered) {
+  const bool selectionHasDirection = true;
   setSelection(VisibleSelection(pos.deepEquivalent(), m_selection.extent(),
-                                pos.affinity()),
+                                pos.affinity(), selectionHasDirection),
                CloseTyping | ClearTypingStyle | userTriggered);
 }
 
 void FrameSelection::setExtent(const VisiblePosition& pos,
                                EUserTriggered userTriggered) {
+  const bool selectionHasDirection = true;
   setSelection(VisibleSelection(m_selection.base(), pos.deepEquivalent(),
-                                pos.affinity()),
+                                pos.affinity(), selectionHasDirection),
                CloseTyping | ClearTypingStyle | userTriggered);
 }
 
 void FrameSelection::setBase(const Position& pos,
                              EAffinity affinity,
                              EUserTriggered userTriggered) {
-  setSelection(VisibleSelection(pos, m_selection.extent(), affinity),
+  const bool selectionHasDirection = true;
+  setSelection(VisibleSelection(pos, m_selection.extent(), affinity,
+                                selectionHasDirection),
                CloseTyping | ClearTypingStyle | userTriggered);
 }
 
 void FrameSelection::setExtent(const Position& pos,
                                EAffinity affinity,
                                EUserTriggered userTriggered) {
-  setSelection(VisibleSelection(m_selection.base(), pos, affinity),
+  const bool selectionHasDirection = true;
+  setSelection(VisibleSelection(m_selection.base(), pos, affinity,
+                                selectionHasDirection),
                CloseTyping | ClearTypingStyle | userTriggered);
 }
 

@@ -284,21 +284,6 @@ static void setSelectionIfNeeded(FrameSelection* selection,
     selection->setSelection(newSelection);
 }
 
-static void setNonDirectionalSelectionIfNeeded(
-    FrameSelection* selection,
-    const VisibleSelection& newSelection,
-    TextGranularity granularity) {
-  ASSERT(selection);
-  if (selection->selection() == newSelection ||
-      !selection->shouldChangeSelection(newSelection))
-    return;
-
-  VisibleSelection newNonDirectionalSelection = newSelection;
-  newNonDirectionalSelection.setIsDirectional(false);
-
-  selection->setSelection(newNonDirectionalSelection, granularity);
-}
-
 static inline bool dispatchSelectStart(Node* node) {
   if (!node || !node->renderer())
     return true;
@@ -321,8 +306,8 @@ bool EventHandler::updateSelectionForMouseDownDispatchingSelectStart(
     m_selectionInitiationState = PlacedCaret;
   }
 
-  setNonDirectionalSelectionIfNeeded(m_frame->selection(), newSelection,
-                                     granularity);
+  m_frame->selection()->setNonDirectionalSelectionIfNeeded(
+      m_frame->selection(), newSelection, granularity);
 
   return true;
 }
@@ -750,8 +735,8 @@ void EventHandler::updateSelectionForMouseDrag(
   if (m_frame->selection()->granularity() != CharacterGranularity)
     newSelection.expandUsingGranularity(m_frame->selection()->granularity());
 
-  setNonDirectionalSelectionIfNeeded(m_frame->selection(), newSelection,
-                                     m_frame->selection()->granularity());
+  m_frame->selection()->setNonDirectionalSelectionIfNeeded(
+      m_frame->selection(), newSelection, m_frame->selection()->granularity());
 }
 #endif  // ENABLE(DRAG_SUPPORT)
 

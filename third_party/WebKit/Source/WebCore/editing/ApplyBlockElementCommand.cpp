@@ -73,7 +73,8 @@ void ApplyBlockElementCommand::doApply() {
   // then use a left margin/padding rule here.
   if (visibleEnd != visibleStart && isStartOfParagraph(visibleEnd))
     setEndingSelection(VisibleSelection(
-        visibleStart, visibleEnd.previous(CannotCrossEditingBoundary)));
+        visibleStart, visibleEnd.previous(CannotCrossEditingBoundary),
+        endingSelection().isDirectional()));
 
   VisibleSelection selection =
       selectionForParagraphIteration(endingSelection());
@@ -97,7 +98,8 @@ void ApplyBlockElementCommand::doApply() {
     VisiblePosition start(visiblePositionForIndex(startIndex, startScope));
     VisiblePosition end(visiblePositionForIndex(endIndex, endScope));
     if (start.isNotNull() && end.isNotNull())
-      setEndingSelection(VisibleSelection(start, end));
+      setEndingSelection(
+          VisibleSelection(start, end, endingSelection().isDirectional()));
   }
 }
 
@@ -112,8 +114,9 @@ void ApplyBlockElementCommand::formatSelection(
     insertNodeAt(blockquote, start);
     RefPtr<Element> placeholder = createBreakElement(document());
     appendNode(placeholder, blockquote);
-    setEndingSelection(
-        VisibleSelection(positionBeforeNode(placeholder.get()), DOWNSTREAM));
+    setEndingSelection(VisibleSelection(positionBeforeNode(placeholder.get()),
+                                        DOWNSTREAM,
+                                        endingSelection().isDirectional()));
     return;
   }
 

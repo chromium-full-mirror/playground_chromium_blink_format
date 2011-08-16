@@ -200,7 +200,8 @@ void ApplyStyleCommand::updateStartEnd(const Position& newStart,
   if (!m_useEndingSelection && (newStart != m_start || newEnd != m_end))
     m_useEndingSelection = true;
 
-  setEndingSelection(VisibleSelection(newStart, newEnd, VP_DEFAULT_AFFINITY));
+  setEndingSelection(VisibleSelection(newStart, newEnd, VP_DEFAULT_AFFINITY,
+                                      endingSelection().isDirectional()));
   m_start = newStart;
   m_end = newEnd;
 }

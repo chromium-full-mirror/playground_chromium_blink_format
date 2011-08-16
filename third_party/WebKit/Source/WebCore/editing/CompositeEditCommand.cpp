@@ -1058,6 +1058,7 @@ void CompositeEditCommand::moveParagraphs(
   int startIndex = -1;
   int endIndex = -1;
   int destinationIndex = -1;
+  bool originalIsDirectional = endingSelection().isDirectional();
   if (preserveSelection && !endingSelection().isNone()) {
     VisiblePosition visibleStart = endingSelection().visibleStart();
     VisiblePosition visibleEnd = endingSelection().visibleEnd();
@@ -1181,7 +1182,7 @@ void CompositeEditCommand::moveParagraphs(
   destinationIndex =
       TextIterator::rangeLength(startToDestinationRange.get(), true);
 
-  setEndingSelection(destination);
+  setEndingSelection(VisibleSelection(destination, originalIsDirectional));
   ASSERT(endingSelection().isCaretOrRange());
   ReplaceSelectionCommand::CommandOptions options =
       ReplaceSelectionCommand::SelectReplacement |
@@ -1215,7 +1216,8 @@ void CompositeEditCommand::moveParagraphs(
         document()->documentElement(), destinationIndex + endIndex, 0, true);
     if (start && end)
       setEndingSelection(VisibleSelection(start->startPosition(),
-                                          end->startPosition(), DOWNSTREAM));
+                                          end->startPosition(), DOWNSTREAM,
+                                          originalIsDirectional));
   }
 }
 
@@ -1288,8 +1290,9 @@ bool CompositeEditCommand::breakOutOfEmptyListItem() {
   }
 
   appendBlockPlaceholder(newBlock);
-  setEndingSelection(
-      VisibleSelection(firstPositionInNode(newBlock.get()), DOWNSTREAM));
+  setEndingSelection(VisibleSelection(firstPositionInNode(newBlock.get()),
+                                      DOWNSTREAM,
+                                      endingSelection().isDirectional()));
 
   style->prepareToApplyAt(endingSelection().start());
   if (!style->isEmpty())
@@ -1332,7 +1335,7 @@ bool CompositeEditCommand::breakOutOfEmptyMailBlockquotedParagraph() {
   // a second one.
   if (!isStartOfParagraph(atBR))
     insertNodeBefore(createBreakElement(document()), br);
-  setEndingSelection(VisibleSelection(atBR));
+  setEndingSelection(VisibleSelection(atBR, endingSelection().isDirectional()));
 
   // If this is an empty paragraph there must be a line break here.
   if (!lineBreakExistsAtVisiblePosition(caret))

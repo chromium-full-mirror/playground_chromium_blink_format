@@ -82,8 +82,9 @@ void BreakBlockquoteCommand::doApply() {
   if (isFirstVisiblePositionInNode(visiblePos, topBlockquote) &&
       !isLastVisPosInNode) {
     insertNodeBefore(breakNode.get(), topBlockquote);
-    setEndingSelection(
-        VisibleSelection(positionBeforeNode(breakNode.get()), DOWNSTREAM));
+    setEndingSelection(VisibleSelection(positionBeforeNode(breakNode.get()),
+                                        DOWNSTREAM,
+                                        endingSelection().isDirectional()));
     rebalanceWhitespace();
     return;
   }
@@ -94,8 +95,9 @@ void BreakBlockquoteCommand::doApply() {
   // If we're inserting the break at the end of the quoted content, we don't
   // need to break the quote.
   if (isLastVisPosInNode) {
-    setEndingSelection(
-        VisibleSelection(positionBeforeNode(breakNode.get()), DOWNSTREAM));
+    setEndingSelection(VisibleSelection(positionBeforeNode(breakNode.get()),
+                                        DOWNSTREAM,
+                                        endingSelection().isDirectional()));
     rebalanceWhitespace();
     return;
   }
@@ -131,7 +133,8 @@ void BreakBlockquoteCommand::doApply() {
   // If there's nothing inside topBlockquote to move, we're finished.
   if (!startNode->isDescendantOf(topBlockquote)) {
     setEndingSelection(VisibleSelection(
-        VisiblePosition(firstPositionInOrBeforeNode(startNode))));
+        VisiblePosition(firstPositionInOrBeforeNode(startNode)),
+        endingSelection().isDirectional()));
     return;
   }
 
@@ -214,8 +217,9 @@ void BreakBlockquoteCommand::doApply() {
   addBlockPlaceholderIfNeeded(clonedBlockquote.get());
 
   // Put the selection right before the break.
-  setEndingSelection(
-      VisibleSelection(positionBeforeNode(breakNode.get()), DOWNSTREAM));
+  setEndingSelection(VisibleSelection(positionBeforeNode(breakNode.get()),
+                                      DOWNSTREAM,
+                                      endingSelection().isDirectional()));
   rebalanceWhitespace();
 }
 
