@@ -90,7 +90,9 @@ class FontCache {
                                     const AtomicString&,
                                     bool checkingAlternateName = false,
                                     ShouldRetain = Retain);
-  SimpleFontData* getLastResortFallbackFont(const FontDescription&);
+  SimpleFontData* getLastResortFallbackFont(const FontDescription&,
+                                            ShouldRetain = Retain);
+  SimpleFontData* getNonRetainedLastResortFallbackFont(const FontDescription&);
 
   void addClient(FontSelector*);
   void removeClient(FontSelector*);

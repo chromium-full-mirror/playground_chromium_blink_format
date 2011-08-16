@@ -210,7 +210,7 @@ SimpleFontData* CSSFontFaceSource::getFontData(
       m_loadStartTimer.startOneShot(0);
 
     SimpleFontData* tempData =
-        fontCache()->getLastResortFallbackFont(fontDescription);
+        fontCache()->getNonRetainedLastResortFallbackFont(fontDescription);
     fontData =
         adoptPtr(new SimpleFontData(tempData->platformData(), true, true));
   }

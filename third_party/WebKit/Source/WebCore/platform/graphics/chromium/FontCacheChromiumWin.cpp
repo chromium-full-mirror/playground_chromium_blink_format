@@ -352,10 +352,11 @@ static bool fontContainsCharacter(const FontPlatformData* fontData,
 static SimpleFontData* fontDataFromDescriptionAndLogFont(
     FontCache* fontCache,
     const FontDescription& fontDescription,
+    ShouldRetain shouldRetain,
     const LOGFONT& font,
     wchar_t* outFontFamilyName) {
-  SimpleFontData* fontData =
-      fontCache->getCachedFontData(fontDescription, font.lfFaceName);
+  SimpleFontData* fontData = fontCache->getCachedFontData(
+      fontDescription, font.lfFaceName, false, shouldRetain);
   if (fontData)
     memcpy(outFontFamilyName, font.lfFaceName, sizeof(font.lfFaceName));
   return fontData;
@@ -441,14 +442,17 @@ static int CALLBACK traitsInFamilyEnumProc(CONST LOGFONT* logFont,
 struct GetLastResortFallbackFontProcData {
   GetLastResortFallbackFontProcData(FontCache* fontCache,
                                     const FontDescription* fontDescription,
+                                    ShouldRetain shouldRetain,
                                     wchar_t* fontName)
       : m_fontCache(fontCache),
         m_fontDescription(fontDescription),
+        m_shouldRetain(shouldRetain),
         m_fontName(fontName),
         m_fontData(0) {}
 
   FontCache* m_fontCache;
   const FontDescription* m_fontDescription;
+  ShouldRetain m_shouldRetain;
   wchar_t* m_fontName;
   SimpleFontData* m_fontData;
 };
@@ -460,8 +464,8 @@ static int CALLBACK getLastResortFallbackFontProc(const LOGFONT* logFont,
   GetLastResortFallbackFontProcData* procData =
       reinterpret_cast<GetLastResortFallbackFontProcData*>(lParam);
   procData->m_fontData = fontDataFromDescriptionAndLogFont(
-      procData->m_fontCache, *procData->m_fontDescription, *logFont,
-      procData->m_fontName);
+      procData->m_fontCache, *procData->m_fontDescription,
+      procData->m_shouldRetain, *logFont, procData->m_fontName);
   return !procData->m_fontData;
 }
 
@@ -550,7 +554,8 @@ SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
 }
 
 SimpleFontData* FontCache::getLastResortFallbackFont(
-    const FontDescription& description) {
+    const FontDescription& description,
+    ShouldRetain shouldRetain) {
   FontDescription::GenericFamilyType generic = description.genericFamily();
 
   // FIXME: Would be even better to somehow get the user's default font here.
@@ -566,7 +571,8 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
   else if (generic == FontDescription::MonospaceFamily)
     fontStr = courierStr;
 
-  SimpleFontData* simpleFont = getCachedFontData(description, fontStr);
+  SimpleFontData* simpleFont =
+      getCachedFontData(description, fontStr, false, shouldRetain);
   if (simpleFont)
     return simpleFont;
 
@@ -575,7 +581,8 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
   // to a static variable and use it to prevent trying system fonts again.
   static wchar_t fallbackFontName[LF_FACESIZE] = {0};
   if (fallbackFontName[0])
-    return getCachedFontData(description, fallbackFontName);
+    return getCachedFontData(description, fallbackFontName, false,
+                             shouldRetain);
 
   // Fall back to the DEFAULT_GUI_FONT if no known Unicode fonts are available.
   if (HFONT defaultGUIFont =
@@ -583,7 +590,8 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
     LOGFONT defaultGUILogFont;
     GetObject(defaultGUIFont, sizeof(defaultGUILogFont), &defaultGUILogFont);
     if (simpleFont = fontDataFromDescriptionAndLogFont(
-            this, description, defaultGUILogFont, fallbackFontName))
+            this, description, shouldRetain, defaultGUILogFont,
+            fallbackFontName))
       return simpleFont;
   }
 
@@ -593,21 +601,23 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
   if (SystemParametersInfo(SPI_GETNONCLIENTMETRICS, sizeof(nonClientMetrics),
                            &nonClientMetrics, 0)) {
     if (simpleFont = fontDataFromDescriptionAndLogFont(
-            this, description, nonClientMetrics.lfMessageFont,
+            this, description, shouldRetain, nonClientMetrics.lfMessageFont,
             fallbackFontName))
       return simpleFont;
     if (simpleFont = fontDataFromDescriptionAndLogFont(
-            this, description, nonClientMetrics.lfMenuFont, fallbackFontName))
-      return simpleFont;
-    if (simpleFont = fontDataFromDescriptionAndLogFont(
-            this, description, nonClientMetrics.lfStatusFont, fallbackFontName))
-      return simpleFont;
-    if (simpleFont = fontDataFromDescriptionAndLogFont(
-            this, description, nonClientMetrics.lfCaptionFont,
+            this, description, shouldRetain, nonClientMetrics.lfMenuFont,
             fallbackFontName))
       return simpleFont;
     if (simpleFont = fontDataFromDescriptionAndLogFont(
-            this, description, nonClientMetrics.lfSmCaptionFont,
+            this, description, shouldRetain, nonClientMetrics.lfStatusFont,
+            fallbackFontName))
+      return simpleFont;
+    if (simpleFont = fontDataFromDescriptionAndLogFont(
+            this, description, shouldRetain, nonClientMetrics.lfCaptionFont,
+            fallbackFontName))
+      return simpleFont;
+    if (simpleFont = fontDataFromDescriptionAndLogFont(
+            this, description, shouldRetain, nonClientMetrics.lfSmCaptionFont,
             fallbackFontName))
       return simpleFont;
   }
@@ -619,7 +629,7 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
   // returned by this EnumFontFamilies() call.
   HDC dc = GetDC(0);
   if (dc) {
-    GetLastResortFallbackFontProcData procData(this, &description,
+    GetLastResortFallbackFontProcData procData(this, &description, shouldRetain,
                                                fallbackFontName);
     EnumFontFamilies(dc, 0, getLastResortFallbackFontProc,
                      reinterpret_cast<LPARAM>(&procData));

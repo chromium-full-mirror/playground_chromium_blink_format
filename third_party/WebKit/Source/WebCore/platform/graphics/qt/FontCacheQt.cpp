@@ -96,11 +96,12 @@ SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
 }
 
 SimpleFontData* FontCache::getLastResortFallbackFont(
-    const FontDescription& fontDescription) {
+    const FontDescription& fontDescription,
+    ShouldRetain shouldRetain) {
   const AtomicString fallbackFamily =
       QFont(fontDescription.family().family()).lastResortFamily();
   return getCachedFontData(
-      new FontPlatformData(fontDescription, fallbackFamily));
+      new FontPlatformData(fontDescription, fallbackFamily), shouldRetain);
 }
 
 void FontCache::getTraitsInFamily(const AtomicString&, Vector<unsigned>&) {}

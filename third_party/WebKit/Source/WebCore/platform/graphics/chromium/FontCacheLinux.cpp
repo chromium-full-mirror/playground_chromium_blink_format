@@ -72,7 +72,8 @@ SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
 }
 
 SimpleFontData* FontCache::getLastResortFallbackFont(
-    const FontDescription& description) {
+    const FontDescription& description,
+    ShouldRetain shouldRetain) {
   static const AtomicString sansStr("Sans");
   static const AtomicString serifStr("Serif");
   static const AtomicString monospaceStr("Monospace");
@@ -92,7 +93,7 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
   }
 
   ASSERT(fontPlatformData);
-  return getCachedFontData(fontPlatformData);
+  return getCachedFontData(fontPlatformData, shouldRetain);
 }
 
 void FontCache::getTraitsInFamily(const AtomicString& familyName,

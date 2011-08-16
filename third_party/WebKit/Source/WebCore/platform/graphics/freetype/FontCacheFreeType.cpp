@@ -114,12 +114,13 @@ SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
 }
 
 SimpleFontData* FontCache::getLastResortFallbackFont(
-    const FontDescription& fontDescription) {
+    const FontDescription& fontDescription,
+    ShouldRetain shouldRetain) {
   // We want to return a fallback font here, otherwise the logic preventing
   // FontConfig
   // matches for non-fallback fonts might return 0. See isFallbackFontAllowed.
   static AtomicString timesStr("serif");
-  return getCachedFontData(fontDescription, timesStr);
+  return getCachedFontData(fontDescription, timesStr, false, shouldRetain);
 }
 
 void FontCache::getTraitsInFamily(const AtomicString& familyName,
