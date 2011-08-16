@@ -234,16 +234,7 @@ void HTMLMediaElement::attributeChanged(Attribute* attr, bool preserveDecls) {
       scheduleLoad();
   } else if (attrName == controlsAttr) {
 #if !ENABLE(PLUGIN_PROXY_FOR_VIDEO)
-    if (controls()) {
-      if (!hasMediaControls()) {
-        if (!createMediaControls())
-          return;
-
-        mediaControls()->reset();
-      }
-      mediaControls()->show();
-    } else if (hasMediaControls())
-      mediaControls()->hide();
+    configureMediaControls();
 #else
     if (m_player)
       m_player->setControls(controls());
@@ -610,6 +601,8 @@ void HTMLMediaElement::prepareForLoad() {
   // fires and the
   // event may have already fired by then.
   setShouldDelayLoadEvent(true);
+
+  configureMediaControls();
 }
 
 void HTMLMediaElement::loadInternal() {
@@ -2847,19 +2840,25 @@ bool HTMLMediaElement::createMediaControls() {
   return true;
 }
 
-void* HTMLMediaElement::preDispatchEventHandler(Event* event) {
-  if (event && event->type() == eventNames().webkitfullscreenchangeEvent) {
-    if (controls()) {
-      if (!hasMediaControls()) {
-        if (!createMediaControls())
-          return 0;
-
-        mediaControls()->reset();
-      }
-      mediaControls()->show();
-    } else if (hasMediaControls())
+void HTMLMediaElement::configureMediaControls() {
+  if (!controls()) {
+    if (hasMediaControls())
       mediaControls()->hide();
+    return;
   }
+
+  if (!hasMediaControls()) {
+    if (!createMediaControls())
+      return;
+    mediaControls()->reset();
+  }
+  mediaControls()->show();
+}
+
+void* HTMLMediaElement::preDispatchEventHandler(Event* event) {
+  if (event && event->type() == eventNames().webkitfullscreenchangeEvent)
+    configureMediaControls();
+
   return 0;
 }
 }
