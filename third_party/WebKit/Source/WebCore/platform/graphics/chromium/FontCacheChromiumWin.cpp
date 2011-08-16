@@ -349,14 +349,13 @@ static bool fontContainsCharacter(const FontPlatformData* fontData,
 }
 
 // Tries the given font and save it |outFontFamilyName| if it succeeds.
-static SimpleFontData* fontDataFromDescriptionAndLogFont(
-    FontCache* fontCache,
+SimpleFontData* FontCache::fontDataFromDescriptionAndLogFont(
     const FontDescription& fontDescription,
     ShouldRetain shouldRetain,
     const LOGFONT& font,
     wchar_t* outFontFamilyName) {
-  SimpleFontData* fontData = fontCache->getCachedFontData(
-      fontDescription, font.lfFaceName, false, shouldRetain);
+  SimpleFontData* fontData =
+      getCachedFontData(fontDescription, font.lfFaceName, false, shouldRetain);
   if (fontData)
     memcpy(outFontFamilyName, font.lfFaceName, sizeof(font.lfFaceName));
   return fontData;
@@ -463,9 +462,10 @@ static int CALLBACK getLastResortFallbackFontProc(const LOGFONT* logFont,
                                                   LPARAM lParam) {
   GetLastResortFallbackFontProcData* procData =
       reinterpret_cast<GetLastResortFallbackFontProcData*>(lParam);
-  procData->m_fontData = fontDataFromDescriptionAndLogFont(
-      procData->m_fontCache, *procData->m_fontDescription,
-      procData->m_shouldRetain, *logFont, procData->m_fontName);
+  procData->m_fontData =
+      procData->m_fontCache->fontDataFromDescriptionAndLogFont(
+          *procData->m_fontDescription, procData->m_shouldRetain, *logFont,
+          procData->m_fontName);
   return !procData->m_fontData;
 }
 
@@ -590,8 +590,7 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
     LOGFONT defaultGUILogFont;
     GetObject(defaultGUIFont, sizeof(defaultGUILogFont), &defaultGUILogFont);
     if (simpleFont = fontDataFromDescriptionAndLogFont(
-            this, description, shouldRetain, defaultGUILogFont,
-            fallbackFontName))
+            description, shouldRetain, defaultGUILogFont, fallbackFontName))
       return simpleFont;
   }
 
@@ -601,23 +600,23 @@ SimpleFontData* FontCache::getLastResortFallbackFont(
   if (SystemParametersInfo(SPI_GETNONCLIENTMETRICS, sizeof(nonClientMetrics),
                            &nonClientMetrics, 0)) {
     if (simpleFont = fontDataFromDescriptionAndLogFont(
-            this, description, shouldRetain, nonClientMetrics.lfMessageFont,
+            description, shouldRetain, nonClientMetrics.lfMessageFont,
             fallbackFontName))
       return simpleFont;
     if (simpleFont = fontDataFromDescriptionAndLogFont(
-            this, description, shouldRetain, nonClientMetrics.lfMenuFont,
+            description, shouldRetain, nonClientMetrics.lfMenuFont,
             fallbackFontName))
       return simpleFont;
     if (simpleFont = fontDataFromDescriptionAndLogFont(
-            this, description, shouldRetain, nonClientMetrics.lfStatusFont,
+            description, shouldRetain, nonClientMetrics.lfStatusFont,
             fallbackFontName))
       return simpleFont;
     if (simpleFont = fontDataFromDescriptionAndLogFont(
-            this, description, shouldRetain, nonClientMetrics.lfCaptionFont,
+            description, shouldRetain, nonClientMetrics.lfCaptionFont,
             fallbackFontName))
       return simpleFont;
     if (simpleFont = fontDataFromDescriptionAndLogFont(
-            this, description, shouldRetain, nonClientMetrics.lfSmCaptionFont,
+            description, shouldRetain, nonClientMetrics.lfSmCaptionFont,
             fallbackFontName))
       return simpleFont;
   }
