@@ -28,6 +28,7 @@
 #ifndef InspectorCSSAgent_h
 #define InspectorCSSAgent_h
 
+#include "CSSSelector.h"
 #include "InspectorDOMAgent.h"
 #include "InspectorStyleSheet.h"
 #include "InspectorValues.h"
@@ -64,7 +65,10 @@ class InspectorCSSAgent : public InspectorDOMAgent::DOMListener {
   InspectorCSSAgent(InstrumentingAgents*, InspectorDOMAgent*);
   ~InspectorCSSAgent();
 
+  bool forcePseudoState(Element*, CSSSelector::PseudoType);
+  void clearFrontend();
   void reset();
+
   void getStylesForNode(ErrorString*,
                         int nodeId,
                         const RefPtr<InspectorArray>* forcedPseudoClasses,
@@ -135,8 +139,12 @@ class InspectorCSSAgent : public InspectorDOMAgent::DOMListener {
   virtual void didRemoveDOMNode(Node*);
   virtual void didModifyDOMAttr(Element*);
 
+  void clearPseudoState(bool recalcStyles);
+
   InstrumentingAgents* m_instrumentingAgents;
   InspectorDOMAgent* m_domAgent;
+  RefPtr<Element> m_lastElementWithPseudoState;
+  unsigned m_lastPseudoState;
 
   IdToInspectorStyleSheet m_idToInspectorStyleSheet;
   CSSStyleSheetToInspectorStyleSheet m_cssStyleSheetToInspectorStyleSheet;
