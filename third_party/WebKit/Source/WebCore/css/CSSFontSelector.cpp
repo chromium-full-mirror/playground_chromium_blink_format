@@ -47,6 +47,7 @@
 #include "RenderObject.h"
 #include "Settings.h"
 #include "SimpleFontData.h"
+#include "WebKitFontFamilyNames.h"
 #include <wtf/text/AtomicString.h>
 
 #if ENABLE(SVG)
@@ -316,22 +317,22 @@ void CSSFontSelector::addFontFaceRule(const CSSFontFaceRule* fontFaceRule) {
       String familyName;
       switch (item->getIdent()) {
         case CSSValueSerif:
-          familyName = "-webkit-serif";
+          familyName = serifFamily;
           break;
         case CSSValueSansSerif:
-          familyName = "-webkit-sans-serif";
+          familyName = sansSerifFamily;
           break;
         case CSSValueCursive:
-          familyName = "-webkit-cursive";
+          familyName = cursiveFamily;
           break;
         case CSSValueFantasy:
-          familyName = "-webkit-fantasy";
+          familyName = fantasyFamily;
           break;
         case CSSValueMonospace:
-          familyName = "-webkit-monospace";
+          familyName = monospaceFamily;
           break;
         case CSSValueWebkitPictograph:
-          familyName = "-webkit-pictograph";
+          familyName = pictographFamily;
           break;
         default:
           break;
@@ -419,19 +420,20 @@ static FontData* fontDataForGenericFamily(
 
   AtomicString genericFamily;
   UScriptCode script = fontDescription.script();
-  if (familyName == "-webkit-serif")
+
+  if (familyName == serifFamily)
     genericFamily = settings->serifFontFamily(script);
-  else if (familyName == "-webkit-sans-serif")
+  else if (familyName == sansSerifFamily)
     genericFamily = settings->sansSerifFontFamily(script);
-  else if (familyName == "-webkit-cursive")
+  else if (familyName == cursiveFamily)
     genericFamily = settings->cursiveFontFamily(script);
-  else if (familyName == "-webkit-fantasy")
+  else if (familyName == fantasyFamily)
     genericFamily = settings->fantasyFontFamily(script);
-  else if (familyName == "-webkit-monospace")
+  else if (familyName == monospaceFamily)
     genericFamily = settings->fixedFontFamily(script);
-  else if (familyName == "-webkit-pictograph")
+  else if (familyName == pictographFamily)
     genericFamily = settings->pictographFontFamily(script);
-  else if (familyName == "-webkit-standard")
+  else if (familyName == standardFamily)
     genericFamily = settings->standardFontFamily(script);
 
   if (!genericFamily.isEmpty())

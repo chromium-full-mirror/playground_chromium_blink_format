@@ -35,11 +35,14 @@
 #include "FontWidthVariant.h"
 #include "TextOrientation.h"
 #include "TextRenderingMode.h"
+#include "WebKitFontFamilyNames.h"
 #include <wtf/MathExtras.h>
 
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
+
+using namespace WebKitFontFamilyNames;
 
 enum FontWeight {
   FontWeight100,
@@ -117,7 +120,7 @@ class FontDescription {
   // family is "monospace"
   bool useFixedDefaultSize() const {
     return genericFamily() == MonospaceFamily && !family().next() &&
-           family().family() == "-webkit-monospace";
+           family().family() == monospaceFamily;
   }
   FontRenderingMode renderingMode() const {
     return static_cast<FontRenderingMode>(m_renderingMode);
