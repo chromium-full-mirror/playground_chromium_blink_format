@@ -39,6 +39,8 @@ class ScrollbarThemeMac : public ScrollbarThemeComposite {
   ScrollbarThemeMac();
   virtual ~ScrollbarThemeMac();
 
+  void preferencesChanged();
+
   virtual void updateEnabledState(Scrollbar*);
 
   virtual bool paint(Scrollbar*,
@@ -83,9 +85,6 @@ class ScrollbarThemeMac : public ScrollbarThemeComposite {
   virtual bool shouldCenterOnThumb(Scrollbar*, const PlatformMouseEvent&);
   virtual bool shouldDragDocumentInsteadOfThumb(Scrollbar*,
                                                 const PlatformMouseEvent&);
-
- public:
-  void preferencesChanged();
 };
 }
 

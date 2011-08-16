@@ -100,6 +100,12 @@ class ScrollbarTheme {
     context->fillRect(cornerRect, Color::white, ColorSpaceDeviceRGB);
   }
 
+  virtual void paintOverhangAreas(ScrollView*,
+                                  GraphicsContext*,
+                                  const IntRect&,
+                                  const IntRect&,
+                                  const IntRect&) {}
+
   virtual bool shouldCenterOnThumb(Scrollbar*, const PlatformMouseEvent&) {
     return false;
   }
