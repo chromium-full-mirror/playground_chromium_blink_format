@@ -48,12 +48,10 @@ namespace WebCore {
 class CachedResource;
 class Document;
 class DocumentLoader;
-class EventsCollector;
 class Frame;
 class InspectorArray;
 class InspectorClient;
 class InspectorFrontend;
-class InspectorFrontendProxy;
 class InspectorObject;
 class InspectorPageAgent;
 class InspectorState;
@@ -141,9 +139,6 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
   void didCloseWebSocket(unsigned long identifier);
 #endif
 
-  void isBackgroundEventsCollectionEnabled(ErrorString*, bool* enabled);
-  void setBackgroundEventsCollectionEnabled(ErrorString*, bool enabled);
-
   // called from Internals for layout test purposes.
   void setResourcesDataSizeLimitsFromInternals(
       int maximumResourcesContentSize,
@@ -170,18 +165,13 @@ class InspectorResourceAgent : public RefCounted<InspectorResourceAgent> {
                          InspectorClient*,
                          InspectorState*);
 
-  bool isBackgroundEventsCollectionEnabled();
   void enable();
-  void initializeBackgroundCollection();
 
   InstrumentingAgents* m_instrumentingAgents;
   InspectorPageAgent* m_pageAgent;
   InspectorClient* m_client;
   InspectorState* m_state;
   InspectorFrontend::Network* m_frontend;
-  OwnPtr<EventsCollector> m_eventsCollector;
-  OwnPtr<InspectorFrontendProxy> m_inspectorFrontendProxy;
-  OwnPtr<InspectorFrontend::Network> m_mockFrontend;
   String m_userAgentOverride;
   OwnPtr<NetworkResourcesData> m_resourcesData;
   bool m_loadingXHRSynchronously;
