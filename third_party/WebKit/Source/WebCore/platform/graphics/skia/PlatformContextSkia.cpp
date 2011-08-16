@@ -59,8 +59,6 @@
 
 namespace WebCore {
 
-extern bool isPathSkiaSafe(const SkMatrix& transform, const SkPath& path);
-
 // State -----------------------------------------------------------------------
 
 // Encapsulates the additional painting state information we store for each
@@ -635,8 +633,7 @@ void PlatformContextSkia::applyAntiAliasedClipPaths(
 }
 
 void PlatformContextSkia::setGraphicsContext3D(GraphicsContext3D* context,
-                                               DrawingBuffer* drawingBuffer,
-                                               const WebCore::IntSize& size) {
+                                               DrawingBuffer* drawingBuffer) {
   m_gpuContext = context;
 #if ENABLE(ACCELERATED_2D_CANVAS)
   if (context && drawingBuffer) {
@@ -663,10 +660,6 @@ void PlatformContextSkia::setGraphicsContext3D(GraphicsContext3D* context,
 void PlatformContextSkia::makeGrContextCurrent() {
   if (m_gpuContext)
     m_gpuContext->makeContextCurrent();
-}
-
-bool PlatformContextSkia::paintsIntoImageBuffer() const {
-  return m_gpuContext ? m_gpuContext->paintsIntoCanvasBuffer() : true;
 }
 
 }  // namespace WebCore
