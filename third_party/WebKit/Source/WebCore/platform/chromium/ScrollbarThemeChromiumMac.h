@@ -40,8 +40,6 @@ class ScrollbarThemeChromiumMac : public ScrollbarThemeComposite {
   ScrollbarThemeChromiumMac();
   virtual ~ScrollbarThemeChromiumMac();
 
-  void preferencesChanged();
-
   virtual bool paint(Scrollbar*,
                      GraphicsContext* context,
                      const IntRect& damageRect);
@@ -61,12 +59,6 @@ class ScrollbarThemeChromiumMac : public ScrollbarThemeComposite {
 
   void setNewPainterForScrollbar(Scrollbar*, WKScrollbarPainterRef);
   WKScrollbarPainterRef painterForScrollbar(Scrollbar*);
-
-  virtual void paintOverhangAreas(ScrollView*,
-                                  GraphicsContext*,
-                                  const IntRect& horizontalOverhangArea,
-                                  const IntRect& verticalOverhangArea,
-                                  const IntRect& dirtyRect);
 
  protected:
   virtual bool hasButtons(Scrollbar*);
@@ -88,8 +80,8 @@ class ScrollbarThemeChromiumMac : public ScrollbarThemeComposite {
 
   virtual void paintTickmarks(GraphicsContext*, Scrollbar*, const IntRect&);
 
- private:
-  RefPtr<Pattern> m_overhangPattern;
+ public:
+  void preferencesChanged();
 };
 }
 
