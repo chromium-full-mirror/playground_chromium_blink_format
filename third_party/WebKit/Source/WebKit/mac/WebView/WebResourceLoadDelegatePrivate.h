@@ -26,12 +26,6 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#if MAC_OS_X_VERSION_MAX_ALLOWED <= MAC_OS_X_VERSION_10_4
-#define WebNSInteger int
-#else
-#define WebNSInteger NSInteger
-#endif
-
 @class WebView;
 @class WebDataSource;
 @class NSURLAuthenticationChallenge;
@@ -43,7 +37,7 @@
 - (void)webView:(WebView*)webView
     didLoadResourceFromMemoryCache:(NSURLRequest*)request
                           response:(NSURLResponse*)response
-                            length:(WebNSInteger)length
+                            length:(NSInteger)length
                     fromDataSource:(WebDataSource*)dataSource;
 - (BOOL)webView:(WebView*)webView
                                    resource:(id)identifier
@@ -73,5 +67,3 @@
  */
 - (BOOL)webView:(WebView*)sender shouldPaintBrokenImageForURL:(NSURL*)imageURL;
 @end
-
-#undef WebNSInteger

@@ -31,12 +31,6 @@
 #import <Foundation/NSURLRequest.h>
 #import <JavaScriptCore/WebKitAvailability.h>
 
-#if MAC_OS_X_VERSION_MAX_ALLOWED <= MAC_OS_X_VERSION_10_4
-#define WebNSUInteger unsigned int
-#else
-#define WebNSUInteger NSUInteger
-#endif
-
 /*!
     @enum WebMenuItemTag
     @discussion Each menu item in the default menu items array passed in
@@ -471,7 +465,7 @@ typedef enum {
 */
 - (void)webView:(WebView*)sender
     mouseDidMoveOverElement:(NSDictionary*)elementInformation
-              modifierFlags:(WebNSUInteger)modifierFlags;
+              modifierFlags:(NSUInteger)modifierFlags;
 
 /*!
     @method webView:contextMenuItemsForElement:defaultMenuItems:
@@ -532,7 +526,7 @@ typedef enum {
    WebDragDestinationActionAny to allow any kind of action or
     WebDragDestinationActionNone to not accept the drag.
 */
-- (WebNSUInteger)webView:(WebView*)webView
+- (NSUInteger)webView:(WebView*)webView
     dragDestinationActionMaskForDraggingInfo:(id<NSDraggingInfo>)draggingInfo;
 
 /*!
@@ -562,7 +556,7 @@ typedef enum {
     which drag source actions can occur, WebDragSourceActionAny to allow any
    kind of action or WebDragSourceActionNone to not begin a drag.
 */
-- (WebNSUInteger)webView:(WebView*)webView
+- (NSUInteger)webView:(WebView*)webView
     dragSourceActionMaskForPoint:(NSPoint)point;
 
 /*!
@@ -674,5 +668,3 @@ typedef enum {
         AVAILABLE_WEBKIT_VERSION_1_0_AND_LATER_BUT_DEPRECATED_IN_WEBKIT_VERSION_3_0);
 
 @end
-
-#undef WebNSUInteger

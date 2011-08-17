@@ -26,12 +26,6 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#if MAC_OS_X_VERSION_MAX_ALLOWED <= MAC_OS_X_VERSION_10_4
-#define WebNSInteger int
-#else
-#define WebNSInteger NSInteger
-#endif
-
 @class WebView;
 @class WebDataSource;
 @class NSURLAuthenticationChallenge;
@@ -167,7 +161,7 @@
 */
 - (void)webView:(WebView*)sender
                    resource:(id)identifier
-    didReceiveContentLength:(WebNSInteger)length
+    didReceiveContentLength:(NSInteger)length
              fromDataSource:(WebDataSource*)dataSource;
 
 /*!
@@ -222,5 +216,3 @@
                dataSource:(WebDataSource*)dataSource;
 
 @end
-
-#undef WebNSInteger
