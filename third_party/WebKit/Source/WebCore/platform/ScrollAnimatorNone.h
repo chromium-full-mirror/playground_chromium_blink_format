@@ -87,8 +87,7 @@ class ScrollAnimatorNone : public ScrollAnimator {
   struct PerAxisData {
     PerAxisData(ScrollAnimatorNone* parent, float* currentPos);
     void reset();
-    bool updateDataFromParameters(ScrollbarOrientation,
-                                  float step,
+    bool updateDataFromParameters(float step,
                                   float multiplier,
                                   float scrollableSize,
                                   double currentTime,
@@ -129,8 +128,6 @@ class ScrollAnimatorNone : public ScrollAnimator {
     double m_releasePosition;
     double m_releaseTime;
     Curve m_releaseCurve;
-
-    ScrollbarOrientation m_orientation;
   };
 
   void animationTimerFired(Timer<ScrollAnimatorNone>*);
