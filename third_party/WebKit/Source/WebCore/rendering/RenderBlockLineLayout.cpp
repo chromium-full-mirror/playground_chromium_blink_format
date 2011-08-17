@@ -2655,10 +2655,9 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
         currentCharacterIsWS =
             currentCharacterIsSpace || (breakNBSP && c == noBreakSpace);
 
-        bool midWordBreakIsBeforeSurrogatePair = false;
         if ((breakAll || breakWords) && !midWordBreak) {
           wrapW += charWidth;
-          midWordBreakIsBeforeSurrogatePair =
+          bool midWordBreakIsBeforeSurrogatePair =
               U16_IS_LEAD(c) && current.m_pos + 1 < t->textLength() &&
               U16_IS_TRAIL(t->characters()[current.m_pos + 1]);
           charWidth = textWidth(
@@ -2824,14 +2823,12 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
             breakWords = false;
           }
 
-          if (midWordBreak) {
+          if (midWordBreak && !U16_IS_TRAIL(c)) {
             // Remember this as a breakable position in case
             // adding the end width forces a break.
             lBreak.moveTo(current.m_obj, current.m_pos,
                           current.m_nextBreakablePosition);
             midWordBreak &= (breakWords || breakAll);
-            if (midWordBreakIsBeforeSurrogatePair)
-              current.fastIncrementInTextNode();
           }
 
           if (betweenWords) {
