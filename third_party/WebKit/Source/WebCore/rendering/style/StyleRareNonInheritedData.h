@@ -112,9 +112,9 @@ class StyleRareNonInheritedData : public RefCounted<StyleRareNonInheritedData> {
   OwnPtr<ContentData> m_content;
   OwnPtr<CounterDirectiveMap> m_counterDirectives;
 
-  unsigned userDrag : 2;  // EUserDrag
-  bool textOverflow : 1;  // Whether or not lines that spill out should be
-                          // truncated with "..."
+  unsigned userDrag : 2;      // EUserDrag
+  unsigned textOverflow : 1;  // Whether or not lines that spill out should be
+                              // truncated with "..."
   unsigned marginBeforeCollapse : 2;  // EMarginCollapse
   unsigned marginAfterCollapse : 2;   // EMarginCollapse
   unsigned

@@ -976,7 +976,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   EUserSelect userSelect() const {
     return static_cast<EUserSelect>(rareInheritedData->userSelect);
   }
-  bool textOverflow() const { return rareNonInheritedData->textOverflow; }
+  TextOverflow textOverflow() const {
+    return static_cast<TextOverflow>(rareNonInheritedData->textOverflow);
+  }
   EMarginCollapse marginBeforeCollapse() const {
     return static_cast<EMarginCollapse>(
         rareNonInheritedData->marginBeforeCollapse);
@@ -1699,8 +1701,8 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setUserSelect(EUserSelect s) {
     SET_VAR(rareInheritedData, userSelect, s);
   }
-  void setTextOverflow(bool b) {
-    SET_VAR(rareNonInheritedData, textOverflow, b);
+  void setTextOverflow(TextOverflow overflow) {
+    SET_VAR(rareNonInheritedData, textOverflow, overflow);
   }
   void setMarginBeforeCollapse(EMarginCollapse c) {
     SET_VAR(rareNonInheritedData, marginBeforeCollapse, c);
@@ -2122,7 +2124,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static EUserModify initialUserModify() { return READ_ONLY; }
   static EUserDrag initialUserDrag() { return DRAG_AUTO; }
   static EUserSelect initialUserSelect() { return SELECT_TEXT; }
-  static bool initialTextOverflow() { return false; }
+  static TextOverflow initialTextOverflow() { return TextOverflowClip; }
   static EMarginCollapse initialMarginBeforeCollapse() { return MCOLLAPSE; }
   static EMarginCollapse initialMarginAfterCollapse() { return MCOLLAPSE; }
   static EWordBreak initialWordBreak() { return NormalWordBreak; }

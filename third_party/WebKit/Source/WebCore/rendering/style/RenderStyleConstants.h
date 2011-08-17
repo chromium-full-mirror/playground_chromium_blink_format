@@ -514,6 +514,8 @@ enum TextEmphasisPosition {
   TextEmphasisPositionUnder
 };
 
+enum TextOverflow { TextOverflowClip = 0, TextOverflowEllipsis };
+
 enum EImageRendering {
   ImageRenderingAuto,
   ImageRenderingOptimizeSpeed,
