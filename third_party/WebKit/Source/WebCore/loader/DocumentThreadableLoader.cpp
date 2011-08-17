@@ -119,9 +119,11 @@ DocumentThreadableLoader::DocumentThreadableLoader(
   updateRequestForAccessControl(*crossOriginRequest, securityOrigin(),
                                 m_options.allowCredentials);
 
-  if (!m_options.forcePreflight &&
-      isSimpleCrossOriginAccessRequest(crossOriginRequest->httpMethod(),
-                                       crossOriginRequest->httpHeaderFields()))
+  if ((m_options.preflightPolicy == ConsiderPreflight &&
+       isSimpleCrossOriginAccessRequest(
+           crossOriginRequest->httpMethod(),
+           crossOriginRequest->httpHeaderFields())) ||
+      m_options.preflightPolicy == PreventPreflight)
     makeSimpleCrossOriginAccessRequest(*crossOriginRequest);
   else {
     m_actualRequest = crossOriginRequest.release();
@@ -138,7 +140,9 @@ DocumentThreadableLoader::DocumentThreadableLoader(
 
 void DocumentThreadableLoader::makeSimpleCrossOriginAccessRequest(
     const ResourceRequest& request) {
-  ASSERT(isSimpleCrossOriginAccessRequest(request.httpMethod(),
+  ASSERT(m_options.preflightPolicy != ForcePreflight);
+  ASSERT(m_options.preflightPolicy == PreventPreflight ||
+         isSimpleCrossOriginAccessRequest(request.httpMethod(),
                                           request.httpHeaderFields()));
 
   // Cross-origin requests are only defined for HTTP. We would catch this when
