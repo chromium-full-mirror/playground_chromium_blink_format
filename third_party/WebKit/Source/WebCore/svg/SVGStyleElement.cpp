@@ -42,8 +42,7 @@ inline SVGStyleElement::SVGStyleElement(const QualifiedName& tagName,
 }
 
 SVGStyleElement::~SVGStyleElement() {
-  if (m_sheet)
-    m_sheet->clearOwnerNode();
+  StyleElement::clearDocumentData(document(), this);
 }
 
 PassRefPtr<SVGStyleElement> SVGStyleElement::create(

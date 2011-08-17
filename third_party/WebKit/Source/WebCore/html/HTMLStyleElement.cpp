@@ -42,8 +42,7 @@ inline HTMLStyleElement::HTMLStyleElement(const QualifiedName& tagName,
 }
 
 HTMLStyleElement::~HTMLStyleElement() {
-  if (m_sheet)
-    m_sheet->clearOwnerNode();
+  StyleElement::clearDocumentData(document(), this);
 }
 
 PassRefPtr<HTMLStyleElement> HTMLStyleElement::create(
