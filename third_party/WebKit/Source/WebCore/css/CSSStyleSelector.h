@@ -145,6 +145,9 @@ class CSSStyleSelector {
   void setEffectiveZoom(float f) {
     m_fontDirty |= style()->setEffectiveZoom(f);
   }
+  void setTextSizeAdjust(bool b) {
+    m_fontDirty |= style()->setTextSizeAdjust(b);
+  }
 
  private:
   void initForStyleResolve(Element*,
