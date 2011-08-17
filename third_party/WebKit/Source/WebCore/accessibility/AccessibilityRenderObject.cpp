@@ -3041,8 +3041,8 @@ AccessibilityRole AccessibilityRenderObject::remapAriaRoleDueToParent(
   if (role != ListBoxOptionRole && role != MenuItemRole)
     return role;
 
-  AccessibilityObject* parent;
-  for (parent = parentObject(); parent && !parent->accessibilityIsIgnored();
+  for (AccessibilityObject* parent = parentObject();
+       parent && !parent->accessibilityIsIgnored();
        parent = parent->parentObject()) {
     AccessibilityRole parentAriaRole = parent->ariaRoleAttribute();
 
@@ -3052,7 +3052,7 @@ AccessibilityRole AccessibilityRenderObject::remapAriaRoleDueToParent(
       return MenuItemRole;
     // An aria "menuitem" may map to MenuButton or MenuItem depending on its
     // parent.
-    else if (role == MenuItemRole && parentAriaRole == GroupRole)
+    if (role == MenuItemRole && parentAriaRole == GroupRole)
       return MenuButtonRole;
 
     // If the parent had a different role, then we don't need to continue
