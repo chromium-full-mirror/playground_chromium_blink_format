@@ -36,4 +36,9 @@ void WebTestingSupport::injectInternalsObject(WebFrame* frame) {
   v8::HandleScope handleScope;
   WebCoreTestSupport::injectInternalsObject(frame->mainWorldScriptContext());
 }
+
+void WebTestingSupport::resetInternalsObject(WebFrame* frame) {
+  v8::HandleScope handleScope;
+  WebCoreTestSupport::resetInternalsObject(frame->mainWorldScriptContext());
+}
 }

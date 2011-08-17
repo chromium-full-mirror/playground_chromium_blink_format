@@ -44,6 +44,8 @@ class Internals : public RefCounted<Internals> {
   static PassRefPtr<Internals> create();
   virtual ~Internals();
 
+  void reset(Document*);
+
   String elementRenderTreeAsText(Element*, ExceptionCode&);
 
   bool isPreloaded(Document*, const String& url);
@@ -74,6 +76,8 @@ class Internals : public RefCounted<Internals> {
   PassRefPtr<ClientRect> boundingBox(Element*, ExceptionCode&);
 
   void setForceCompositingMode(Document*, bool enabled, ExceptionCode&);
+
+  static const char* internalsId;
 
  private:
   Internals();
