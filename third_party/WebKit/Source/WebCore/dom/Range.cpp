@@ -275,6 +275,18 @@ void Range::setEnd(PassRefPtr<Node> refNode, int offset, ExceptionCode& ec) {
   }
 }
 
+void Range::setStart(const Position& start, ExceptionCode& ec) {
+  Position parentAnchored = start.parentAnchoredEquivalent();
+  setStart(parentAnchored.containerNode(),
+           parentAnchored.offsetInContainerNode(), ec);
+}
+
+void Range::setEnd(const Position& end, ExceptionCode& ec) {
+  Position parentAnchored = end.parentAnchoredEquivalent();
+  setStart(parentAnchored.containerNode(),
+           parentAnchored.offsetInContainerNode(), ec);
+}
+
 void Range::collapse(bool toStart, ExceptionCode& ec) {
   if (!m_start.container()) {
     ec = INVALID_STATE_ERR;

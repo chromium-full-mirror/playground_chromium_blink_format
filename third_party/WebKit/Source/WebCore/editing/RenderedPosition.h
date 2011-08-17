@@ -65,6 +65,8 @@ class RenderedPosition {
 
 inline RenderedPosition::RenderedPosition()
     : m_renderer(0), m_inlineBox(0), m_offset(0) {}
+
+bool renderObjectContainsPosition(RenderObject*, const Position&);
 };
 
 #endif  // RenderedPosition_h
