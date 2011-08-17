@@ -321,6 +321,7 @@ class FrameSelection : private CaretBase {
                                  bool startRemoved,
                                  bool endRemoved);
   TextDirection directionOfEnclosingBlock();
+  TextDirection directionOfSelection();
 
   VisiblePosition positionForPlatform(bool isGetStart) const;
   VisiblePosition startForPlatform() const;
