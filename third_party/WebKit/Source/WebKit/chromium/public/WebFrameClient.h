@@ -339,10 +339,8 @@ class WebFrameClient {
   // Notifies that this frame's script context has been destroyed.
   virtual void didDestroyScriptContext(WebFrame*) {}
 
-  // Notifies that a garbage-collected context was created - content
-  // scripts.
-  // FIXME: Remove this first overload when Chromium switches to the second.
-  virtual void didCreateIsolatedScriptContext(WebFrame*) {}
+// Notifies that a garbage-collected context was created - content
+// scripts.
 #if WEBKIT_USING_V8
   virtual void didCreateIsolatedScriptContext(WebFrame*,
                                               int worldID,
