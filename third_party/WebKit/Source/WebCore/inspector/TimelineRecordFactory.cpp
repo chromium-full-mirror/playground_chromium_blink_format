@@ -178,7 +178,7 @@ PassRefPtr<InspectorObject> TimelineRecordFactory::createReceiveResourceData(
 }
 
 PassRefPtr<InspectorObject> TimelineRecordFactory::createPaintData(
-    const IntRect& rect) {
+    const LayoutRect& rect) {
   RefPtr<InspectorObject> data = InspectorObject::create();
   data->setNumber("x", rect.x());
   data->setNumber("y", rect.y());

@@ -139,17 +139,17 @@ void drawHighlightForLineBoxesOrSVGRenderer(
     drawOutlinedQuad(context, lineBoxQuads[i], lineBoxColor);
 }
 
-inline IntSize frameToMainFrameOffset(Frame* frame) {
-  IntPoint mainFramePoint =
+inline LayoutSize frameToMainFrameOffset(Frame* frame) {
+  LayoutPoint mainFramePoint =
       frame->page()->mainFrame()->view()->windowToContents(
-          frame->view()->contentsToWindow(IntPoint()));
-  return mainFramePoint - IntPoint();
+          frame->view()->contentsToWindow(LayoutPoint()));
+  return toLayoutSize(mainFramePoint);
 }
 
 void drawElementTitle(GraphicsContext& context,
                       Node* node,
-                      const IntRect& boundingBox,
-                      const IntRect& anchorBox,
+                      const LayoutRect& boundingBox,
+                      const LayoutRect& anchorBox,
                       const FloatRect& overlayRect,
                       WebCore::Settings* settings) {
   static const int rectInflatePx = 4;
@@ -201,16 +201,16 @@ void drawElementTitle(GraphicsContext& context,
   font.update(0);
 
   TextRun nodeTitleRun(nodeTitle);
-  IntPoint titleBasePoint = IntPoint(anchorBox.x(), anchorBox.maxY() - 1);
+  LayoutPoint titleBasePoint = LayoutPoint(anchorBox.x(), anchorBox.maxY() - 1);
   titleBasePoint.move(rectInflatePx, rectInflatePx);
-  IntRect titleRect = enclosingIntRect(
+  LayoutRect titleRect = enclosingIntRect(
       font.selectionRectForText(nodeTitleRun, titleBasePoint, fontHeightPx));
   titleRect.inflate(rectInflatePx);
 
   // The initial offsets needed to compensate for a 1px-thick border stroke
   // (which is not a part of the rectangle).
-  int dx = -borderWidthPx;
-  int dy = borderWidthPx;
+  LayoutUnit dx = -borderWidthPx;
+  LayoutUnit dy = borderWidthPx;
 
   // If the tip sticks beyond the right of overlayRect, right-align the tip with
   // the said boundary.
@@ -244,8 +244,8 @@ void drawElementTitle(GraphicsContext& context,
   context.drawRect(titleRect);
   context.setFillColor(tooltipFontColor, ColorSpaceDeviceRGB);
   context.drawText(font, nodeTitleRun,
-                   IntPoint(titleRect.x() + rectInflatePx,
-                            titleRect.y() + font.fontMetrics().height()));
+                   LayoutPoint(titleRect.x() + rectInflatePx,
+                               titleRect.y() + font.fontMetrics().height()));
 }
 
 }  // anonymous namespace
@@ -266,7 +266,7 @@ void drawNodeHighlight(GraphicsContext& context,
 
   boundingBox.move(mainFrameOffset);
 
-  IntRect titleAnchorBox = boundingBox;
+  LayoutRect titleAnchorBox = boundingBox;
 
   FrameView* view = containingFrame->page()->mainFrame()->view();
   FloatRect overlayRect = view->visibleContentRect();

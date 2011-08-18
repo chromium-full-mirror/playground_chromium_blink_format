@@ -35,6 +35,7 @@
 
 #include "InspectorFrontend.h"
 #include "InspectorValues.h"
+#include "LayoutTypes.h"
 #include "ScriptGCEvent.h"
 #include "ScriptGCEventListener.h"
 #include <wtf/PassOwnPtr.h>
@@ -88,7 +89,7 @@ class InspectorTimelineAgent : ScriptGCEventListener {
   void willRecalculateStyle();
   void didRecalculateStyle();
 
-  void willPaint(const IntRect&);
+  void willPaint(const LayoutRect&);
   void didPaint();
 
   // FIXME: |length| should be passed in didWrite instead willWrite
