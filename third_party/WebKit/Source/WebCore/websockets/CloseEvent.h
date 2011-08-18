@@ -40,9 +40,7 @@ class CloseEvent : public Event {
  public:
   virtual bool isCloseEvent() const { return true; }
 
-  static PassRefPtr<CloseEvent> create(bool wasClean) {
-    return adoptRef(new CloseEvent(wasClean));
-  }
+  static PassRefPtr<CloseEvent> create() { return adoptRef(new CloseEvent()); }
 
   void initCloseEvent(const AtomicString& type,
                       bool canBubble,
@@ -59,8 +57,8 @@ class CloseEvent : public Event {
   bool wasClean() const { return m_wasClean; }
 
  private:
-  CloseEvent(bool wasClean)
-      : Event(eventNames().closeEvent, false, false), m_wasClean(wasClean) {}
+  CloseEvent()
+      : Event(eventNames().closeEvent, false, false), m_wasClean(false) {}
 
   bool m_wasClean;
 };
