@@ -1778,7 +1778,7 @@ static bool positionIsInBoxButNotOnBoundary(const VisiblePosition& wordBreak,
          offsetOfWordBreak != box->caretMinOffset();
 }
 
-static VisiblePosition leftWordPositionAcrossBoundary(
+static VisiblePosition leftWordPositionIgnoringEditingBoundary(
     const VisiblePosition& visiblePosition) {
   InlineBox* box;
   int offset;
@@ -1828,7 +1828,7 @@ static VisiblePosition leftWordPositionAcrossBoundary(
                           blockDirection);
 }
 
-static VisiblePosition rightWordPositionAcrossBoundary(
+static VisiblePosition rightWordPositionIgnoringEditingBoundary(
     const VisiblePosition& visiblePosition) {
   InlineBox* box;
   int offset;
@@ -1877,7 +1877,7 @@ VisiblePosition leftWordPosition(const VisiblePosition& visiblePosition) {
     return VisiblePosition();
 
   VisiblePosition leftWordBreak =
-      leftWordPositionAcrossBoundary(visiblePosition);
+      leftWordPositionIgnoringEditingBoundary(visiblePosition);
   return visiblePosition.honorEditableBoundaryAtOrBefore(leftWordBreak);
 }
 
@@ -1886,7 +1886,7 @@ VisiblePosition rightWordPosition(const VisiblePosition& visiblePosition) {
     return VisiblePosition();
 
   VisiblePosition rightWordBreak =
-      rightWordPositionAcrossBoundary(visiblePosition);
+      rightWordPositionIgnoringEditingBoundary(visiblePosition);
   return visiblePosition.honorEditableBoundaryAtOrBefore(rightWordBreak);
 }
 }
