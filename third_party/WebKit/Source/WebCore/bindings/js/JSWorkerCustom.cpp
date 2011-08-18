@@ -49,7 +49,7 @@ JSWorkerConstructor::constructJSWorker(ExecState* exec) {
       static_cast<JSWorkerConstructor*>(exec->callee());
 
   if (!exec->argumentCount())
-    return throwVMError(exec, createSyntaxError(exec, "Not enough arguments"));
+    return throwVMError(exec, createTypeError(exec, "Not enough arguments"));
 
   UString scriptURL = exec->argument(0).toString(exec);
   if (exec->hadException())
