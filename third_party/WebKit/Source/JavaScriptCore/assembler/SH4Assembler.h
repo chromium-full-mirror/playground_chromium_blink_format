@@ -33,6 +33,7 @@
 #include "AssemblerBufferWithConstantPool.h"
 #include <stdarg.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <wtf/Assertions.h>
 #include <wtf/Vector.h>
 
@@ -948,6 +949,10 @@ class SH4Assembler {
     oneShortOp(getOpcodeGroup4(MOVL_READ_OFFRM_OPCODE, dst, base, offset));
   }
 
+  void movlMemRegCompact(int offset, RegisterID base, RegisterID dst) {
+    oneShortOp(getOpcodeGroup4(MOVL_READ_OFFRM_OPCODE, dst, base, offset));
+  }
+
   void movbMemReg(int offset, RegisterID base, RegisterID dst) {
     ASSERT(dst == SH4Registers::r0);
 
@@ -1224,7 +1229,7 @@ class SH4Assembler {
   }
 
   static void* readPointer(void* code) {
-    return static_cast<void*>(readInt32(code));
+    return reinterpret_cast<void*>(readInt32(code));
   }
 
   static void repatchInt32(void* where, int32_t value) {
@@ -1233,7 +1238,12 @@ class SH4Assembler {
   }
 
   static void repatchCompact(void* where, int32_t value) {
-    repatchInt32(where, value);
+    ASSERT(value >= 0);
+    ASSERT(value <= 60);
+    *reinterpret_cast<uint16_t*>(where) =
+        ((*reinterpret_cast<uint16_t*>(where) & 0xfff0) | (value >> 2));
+    ExecutableAllocator::cacheFlush(reinterpret_cast<uint16_t*>(where),
+                                    sizeof(uint16_t));
   }
 
   static void relinkCall(void* from, void* to) {
