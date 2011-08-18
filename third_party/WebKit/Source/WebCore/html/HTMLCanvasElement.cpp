@@ -282,7 +282,7 @@ void HTMLCanvasElement::reset() {
 }
 
 void HTMLCanvasElement::paint(GraphicsContext* context,
-                              const IntRect& r,
+                              const LayoutRect& r,
                               bool useLowQualityScale) {
   // Clear the dirty rect
   m_dirtyRect = FloatRect();

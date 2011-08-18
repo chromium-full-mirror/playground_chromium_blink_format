@@ -152,7 +152,7 @@ void ImageDocumentParser::finish() {
 
     // Report the natural image size in the page title, regardless of zoom
     // level.
-    IntSize size = cachedImage->imageSize(1.0f);
+    LayoutSize size = cachedImage->imageSize(1.0f);
     if (size.width()) {
       // Compute the title, we use the decoded filename of the resource, falling
       // back on the (decoded) hostname if there is no path.
@@ -230,9 +230,9 @@ float ImageDocument::scale() const {
   if (!view)
     return 1;
 
-  IntSize imageSize =
+  LayoutSize imageSize =
       m_imageElement->cachedImage()->imageSize(pageZoomFactor(this));
-  IntSize windowSize = IntSize(view->width(), view->height());
+  LayoutSize windowSize = IntSize(view->width(), view->height());
 
   float widthScale = (float)windowSize.width() / imageSize.width();
   float heightScale = (float)windowSize.height() / imageSize.height();
@@ -244,7 +244,7 @@ void ImageDocument::resizeImageToFit() {
   if (!m_imageElement)
     return;
 
-  IntSize imageSize =
+  LayoutSize imageSize =
       m_imageElement->cachedImage()->imageSize(pageZoomFactor(this));
 
   float scale = this->scale();
@@ -322,9 +322,9 @@ bool ImageDocument::imageFitsInWindow() const {
   if (!view)
     return true;
 
-  IntSize imageSize =
+  LayoutSize imageSize =
       m_imageElement->cachedImage()->imageSize(pageZoomFactor(this));
-  IntSize windowSize = IntSize(view->width(), view->height());
+  LayoutSize windowSize = LayoutSize(view->width(), view->height());
 
   return imageSize.width() <= windowSize.width() &&
          imageSize.height() <= windowSize.height();
