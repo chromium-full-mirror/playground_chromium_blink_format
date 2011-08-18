@@ -31,6 +31,7 @@
 
 #include "GraphicsContext3D.h"
 #include "LayerRendererChromium.h"
+#include "cc/CCLayerTreeHostImplProxy.h"
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
@@ -44,6 +45,7 @@ CCCanvasLayerImpl::CCCanvasLayerImpl(int id)
 CCCanvasLayerImpl::~CCCanvasLayerImpl() {}
 
 void CCCanvasLayerImpl::draw() {
+  ASSERT(CCLayerTreeHostImplProxy::isImplThread());
   ASSERT(layerRenderer());
   const CCCanvasLayerImpl::Program* program =
       layerRenderer()->canvasLayerProgram();
