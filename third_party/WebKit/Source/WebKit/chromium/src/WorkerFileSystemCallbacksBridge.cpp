@@ -155,7 +155,7 @@ void WorkerFileSystemCallbacksBridge::stop() {
 }
 
 void WorkerFileSystemCallbacksBridge::postOpenFileSystemToMainThread(
-    WebCommonWorkerClient* commonClient,
+    NewWebCommonWorkerClient* commonClient,
     WebFileSystem::Type type,
     long long size,
     bool create,
@@ -268,7 +268,7 @@ void WorkerFileSystemCallbacksBridge::postReadDirectoryToMainThread(
 
 void WorkerFileSystemCallbacksBridge::openFileSystemOnMainThread(
     ScriptExecutionContext*,
-    WebCommonWorkerClient* commonClient,
+    NewWebCommonWorkerClient* commonClient,
     WebFileSystem::Type type,
     long long size,
     bool create,

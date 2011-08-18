@@ -67,6 +67,10 @@ WebWorkerImpl::WebWorkerImpl(WebWorkerClient* client) : m_client(client) {}
 
 WebWorkerImpl::~WebWorkerImpl() {}
 
+NewWebCommonWorkerClient* WebWorkerImpl::newCommonClient() {
+  return m_client;
+}
+
 WebCommonWorkerClient* WebWorkerImpl::commonClient() {
   return m_client;
 }

@@ -46,7 +46,7 @@
 #include "WebPermissionClient.h"
 #include "WebSecurityOrigin.h"
 #include "WebViewImpl.h"
-#include "WebWorkerImpl.h"
+#include "WebWorkerBase.h"
 #include "WorkerContext.h"
 #include "WorkerLoaderProxy.h"
 #include "WorkerScriptController.h"
@@ -68,7 +68,7 @@ class AllowDatabaseMainThreadBridge
   static PassRefPtr<AllowDatabaseMainThreadBridge> create(
       WebCore::WorkerLoaderProxy* workerLoaderProxy,
       const WTF::String& mode,
-      WebCommonWorkerClient* commonClient,
+      NewWebCommonWorkerClient* commonClient,
       WebFrame* frame,
       const WTF::String& name,
       const WTF::String& displayName,
@@ -99,7 +99,7 @@ class AllowDatabaseMainThreadBridge
  private:
   AllowDatabaseMainThreadBridge(WebCore::WorkerLoaderProxy* workerLoaderProxy,
                                 const WTF::String& mode,
-                                WebCommonWorkerClient* commonClient,
+                                NewWebCommonWorkerClient* commonClient,
                                 WebFrame* frame,
                                 const WTF::String& name,
                                 const WTF::String& displayName,
@@ -114,7 +114,7 @@ class AllowDatabaseMainThreadBridge
 
   static void allowDatabaseTask(
       WebCore::ScriptExecutionContext* context,
-      WebCommonWorkerClient* commonClient,
+      NewWebCommonWorkerClient* commonClient,
       WebFrame* frame,
       const WTF::String name,
       const WTF::String displayName,
@@ -139,7 +139,7 @@ class AllowDatabaseMainThreadBridge
   WTF::String m_mode;
 };
 
-bool allowDatabaseForWorker(WebCommonWorkerClient* commonClient,
+bool allowDatabaseForWorker(NewWebCommonWorkerClient* commonClient,
                             WebFrame* frame,
                             const WebString& name,
                             const WebString& displayName,
@@ -196,9 +196,10 @@ bool DatabaseObserver::canEstablishDatabase(
         static_cast<WorkerContext*>(scriptExecutionContext);
     WorkerLoaderProxy* workerLoaderProxy =
         &workerContext->thread()->workerLoaderProxy();
-    WebWorkerBase* webWorker = static_cast<WebWorkerBase*>(workerLoaderProxy);
-    return allowDatabaseForWorker(webWorker->commonClient(),
-                                  webWorker->webView()->mainFrame(), name,
+    NewWebWorkerBase* webWorker =
+        static_cast<NewWebWorkerBase*>(workerLoaderProxy);
+    return allowDatabaseForWorker(webWorker->newCommonClient(),
+                                  webWorker->view()->mainFrame(), name,
                                   displayName, estimatedSize);
 #else
     ASSERT_NOT_REACHED();
