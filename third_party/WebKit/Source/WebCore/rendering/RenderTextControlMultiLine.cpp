@@ -67,9 +67,11 @@ float RenderTextControlMultiLine::getAvgCharWidth(AtomicString family) {
   return RenderTextControl::getAvgCharWidth(family);
 }
 
-int RenderTextControlMultiLine::preferredContentWidth(float charWidth) const {
+LayoutUnit RenderTextControlMultiLine::preferredContentWidth(
+    float charWidth) const {
   int factor = static_cast<HTMLTextAreaElement*>(node())->cols();
-  return static_cast<int>(ceilf(charWidth * factor)) + scrollbarThickness();
+  return static_cast<LayoutUnit>(ceilf(charWidth * factor)) +
+         scrollbarThickness();
 }
 
 void RenderTextControlMultiLine::adjustControlHeightBasedOnLineHeight(
@@ -78,7 +80,7 @@ void RenderTextControlMultiLine::adjustControlHeightBasedOnLineHeight(
             lineHeight * static_cast<HTMLTextAreaElement*>(node())->rows());
 }
 
-int RenderTextControlMultiLine::baselinePosition(
+LayoutUnit RenderTextControlMultiLine::baselinePosition(
     FontBaseline baselineType,
     bool firstLine,
     LineDirectionMode direction,

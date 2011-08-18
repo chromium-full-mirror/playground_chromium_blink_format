@@ -69,7 +69,7 @@ class RenderTextControl : public RenderBlock {
 
   static bool hasValidAvgCharWidth(AtomicString family);
   virtual float getAvgCharWidth(AtomicString family);
-  virtual int preferredContentWidth(float charWidth) const = 0;
+  virtual LayoutUnit preferredContentWidth(float charWidth) const = 0;
   virtual void adjustControlHeightBasedOnLineHeight(LayoutUnit lineHeight) = 0;
   virtual RenderStyle* textBaseStyle() const = 0;
 

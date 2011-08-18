@@ -42,9 +42,9 @@ class RenderTextControlMultiLine : public RenderTextControl {
                            HitTestAction);
 
   virtual float getAvgCharWidth(AtomicString family);
-  virtual int preferredContentWidth(float charWidth) const;
-  virtual void adjustControlHeightBasedOnLineHeight(int lineHeight);
-  virtual int baselinePosition(
+  virtual LayoutUnit preferredContentWidth(float charWidth) const;
+  virtual void adjustControlHeightBasedOnLineHeight(LayoutUnit lineHeight);
+  virtual LayoutUnit baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,
