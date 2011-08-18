@@ -31,6 +31,7 @@
 #define AccessibilityRenderObject_h
 
 #include "AccessibilityObject.h"
+#include "LayoutTypes.h"
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -164,10 +165,10 @@ class AccessibilityRenderObject : public AccessibilityObject {
   AccessibilityObject* menuForMenuButton() const;
   AccessibilityObject* menuButtonForMenu() const;
 
-  virtual IntRect boundingBoxRect() const;
-  virtual IntRect elementRect() const;
-  virtual IntSize size() const;
-  virtual IntPoint clickPoint() const;
+  virtual LayoutRect boundingBoxRect() const;
+  virtual LayoutRect elementRect() const;
+  virtual LayoutSize size() const;
+  virtual LayoutPoint clickPoint() const;
 
   void setRenderer(RenderObject* renderer) { m_renderer = renderer; }
   virtual RenderObject* renderer() const { return m_renderer; }
@@ -230,7 +231,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
 
   virtual VisiblePositionRange visiblePositionRange() const;
   virtual VisiblePositionRange visiblePositionRangeForLine(unsigned) const;
-  virtual IntRect boundsForVisiblePositionRange(
+  virtual LayoutRect boundsForVisiblePositionRange(
       const VisiblePositionRange&) const;
   virtual void setSelectedVisiblePositionRange(
       const VisiblePositionRange&) const;
@@ -243,7 +244,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   virtual bool isARIAGrabbed();
   virtual void determineARIADropEffects(Vector<String>&);
 
-  virtual VisiblePosition visiblePositionForPoint(const IntPoint&) const;
+  virtual VisiblePosition visiblePositionForPoint(const LayoutPoint&) const;
   virtual VisiblePosition visiblePositionForIndex(unsigned indexValue,
                                                   bool lastIndexOK) const;
   virtual int index(const VisiblePosition&) const;
@@ -255,7 +256,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   virtual PlainTextRange doAXRangeForIndex(unsigned) const;
 
   virtual String doAXStringForRange(const PlainTextRange&) const;
-  virtual IntRect doAXBoundsForRange(const PlainTextRange&) const;
+  virtual LayoutRect doAXBoundsForRange(const PlainTextRange&) const;
 
   virtual String stringValueForMSAA() const;
   virtual String stringRoleForMSAA() const;
@@ -294,7 +295,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   void alterSliderValue(bool increase);
   void changeValueByStep(bool increase);
   bool isNativeCheckboxOrRadio() const;
-  IntRect checkboxOrRadioRect() const;
+  LayoutRect checkboxOrRadioRect() const;
   void addRadioButtonGroupMembers(
       AccessibilityChildrenVector& linkedUIElements) const;
   AccessibilityObject* internalLinkElement() const;

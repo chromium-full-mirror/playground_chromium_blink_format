@@ -401,9 +401,9 @@ bool AccessibilityObject::isARIAControl(AccessibilityRole ariaRole) {
          ariaRole == SliderRole;
 }
 
-IntPoint AccessibilityObject::clickPoint() const {
-  IntRect rect = elementRect();
-  return IntPoint(rect.x() + rect.width() / 2, rect.y() + rect.height() / 2);
+LayoutPoint AccessibilityObject::clickPoint() const {
+  LayoutRect rect = elementRect();
+  return LayoutPoint(rect.x() + rect.width() / 2, rect.y() + rect.height() / 2);
 }
 
 bool AccessibilityObject::press() const {
@@ -1193,7 +1193,7 @@ const AtomicString& AccessibilityObject::getAttribute(
 // Lacking concrete evidence of orientation, horizontal means width > height.
 // vertical is height > width;
 AccessibilityOrientation AccessibilityObject::orientation() const {
-  IntRect bounds = elementRect();
+  LayoutRect bounds = elementRect();
   if (bounds.size().width() > bounds.size().height())
     return AccessibilityOrientationHorizontal;
   if (bounds.size().height() > bounds.size().width())
@@ -1335,14 +1335,14 @@ bool AccessibilityObject::supportsARIALiveRegion() const {
 }
 
 AccessibilityObject* AccessibilityObject::elementAccessibilityHitTest(
-    const IntPoint& point) const {
+    const LayoutPoint& point) const {
   // Send the hit test back into the sub-frame if necessary.
   if (isAttachment()) {
     Widget* widget = widgetForAttachmentView();
     // Normalize the point for the widget's bounds.
     if (widget && widget->isFrameView())
       return axObjectCache()->getOrCreate(widget)->accessibilityHitTest(
-          IntPoint(point - widget->frameRect().location()));
+          toPoint(point - widget->frameRect().location()));
   }
 
   return const_cast<AccessibilityObject*>(this);

@@ -138,7 +138,7 @@ AccessibilityObject* AccessibilityScrollView::webAreaObject() const {
 }
 
 AccessibilityObject* AccessibilityScrollView::accessibilityHitTest(
-    const IntPoint& point) const {
+    const LayoutPoint& point) const {
   AccessibilityObject* webArea = webAreaObject();
   if (!webArea)
     return 0;
@@ -152,7 +152,7 @@ AccessibilityObject* AccessibilityScrollView::accessibilityHitTest(
   return webArea->accessibilityHitTest(point);
 }
 
-IntRect AccessibilityScrollView::elementRect() const {
+LayoutRect AccessibilityScrollView::elementRect() const {
   return m_scrollView->frameRect();
 }
 
