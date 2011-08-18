@@ -46,6 +46,9 @@ static bool isClickOrScroll(InnerGestureRecognizer*,
 static bool inScroll(InnerGestureRecognizer*,
                      const PlatformTouchPoint&,
                      InnerGestureRecognizer::Gestures);
+static bool scrollEnd(InnerGestureRecognizer*,
+                      const PlatformTouchPoint&,
+                      InnerGestureRecognizer::Gestures);
 static bool noGesture(InnerGestureRecognizer*,
                       const PlatformTouchPoint&,
                       InnerGestureRecognizer::Gestures);
@@ -84,8 +87,8 @@ InnerGestureRecognizer::InnerGestureRecognizer()
   addEdgeFunction(PendingSyntheticClick, FirstFinger, Stationary, false,
                   isClickOrScroll);
   addEdgeFunction(Scroll, FirstFinger, Moved, false, inScroll);
-  addEdgeFunction(Scroll, FirstFinger, Released, false, noGesture);
-  addEdgeFunction(Scroll, FirstFinger, Cancelled, false, noGesture);
+  addEdgeFunction(Scroll, FirstFinger, Released, false, scrollEnd);
+  addEdgeFunction(Scroll, FirstFinger, Cancelled, false, scrollEnd);
 }
 
 void InnerGestureRecognizer::reset() {
@@ -151,17 +154,35 @@ InnerGestureRecognizer::processTouchEventForGestures(
   return gestures.release();
 }
 
-void InnerGestureRecognizer::appendScrollGesture(
-    const PlatformTouchPoint& touchPoint,
+void InnerGestureRecognizer::appendScrollGestureBegin(
+    const IntPoint& touchPoint,
     Gestures gestures) {
-  float deltaX(touchPoint.pos().x() - m_firstTouchPosition.x());
-  float deltaY(touchPoint.pos().y() - m_firstTouchPosition.y());
+  gestures->append(PlatformGestureEvent(
+      PlatformGestureEvent::ScrollBeginType, touchPoint, touchPoint,
+      m_lastTouchTime, 0.0f, 0.0f, m_shiftKey, m_ctrlKey, m_altKey, m_metaKey));
+  m_firstTouchPosition = touchPoint;
+  m_lastTouchPosition = m_firstTouchPosition;
+}
+
+void InnerGestureRecognizer::appendScrollGestureEnd(const IntPoint& touchPoint,
+                                                    Gestures gestures) {
+  gestures->append(PlatformGestureEvent(
+      PlatformGestureEvent::ScrollEndType, m_firstTouchPosition,
+      m_firstTouchPosition, m_lastTouchTime, 0.0f, 0.0f, m_shiftKey, m_ctrlKey,
+      m_altKey, m_metaKey));
+}
+
+void InnerGestureRecognizer::appendScrollGestureUpdate(
+    const IntPoint& touchPoint,
+    Gestures gestures) {
+  float deltaX(touchPoint.x() - m_lastTouchPosition.x());
+  float deltaY(touchPoint.y() - m_lastTouchPosition.y());
 
   gestures->append(PlatformGestureEvent(
-      PlatformGestureEvent::ScrollUpdateType, touchPoint.pos(),
-      touchPoint.screenPos(), m_lastTouchTime, deltaX, deltaY, m_shiftKey,
+      PlatformGestureEvent::ScrollUpdateType, m_firstTouchPosition,
+      m_firstTouchPosition, m_lastTouchTime, deltaX, deltaY, m_shiftKey,
       m_ctrlKey, m_altKey, m_metaKey));
-  m_firstTouchPosition = touchPoint.pos();
+  m_lastTouchPosition = touchPoint;
 }
 
 void InnerGestureRecognizer::updateValues(
@@ -198,6 +219,14 @@ static bool touchDown(InnerGestureRecognizer* gestureRecognizer,
   return false;
 }
 
+static bool scrollEnd(InnerGestureRecognizer* gestureRecognizer,
+                      const PlatformTouchPoint& point,
+                      InnerGestureRecognizer::Gestures gestures) {
+  gestureRecognizer->appendScrollGestureEnd(point.pos(), gestures);
+  gestureRecognizer->setState(InnerGestureRecognizer::NoGesture);
+  return false;
+}
+
 static bool noGesture(InnerGestureRecognizer* gestureRecognizer,
                       const PlatformTouchPoint&,
                       InnerGestureRecognizer::Gestures gestures) {
@@ -228,7 +257,9 @@ static bool isClickOrScroll(InnerGestureRecognizer* gestureRecognizer,
 
   if (point.state() == PlatformTouchPoint::TouchMoved &&
       !gestureRecognizer->isInsideManhattanSquare(point)) {
-    gestureRecognizer->appendScrollGesture(point, gestures);
+    gestureRecognizer->appendScrollGestureBegin(
+        gestureRecognizer->firstTouchPosition(), gestures);
+    gestureRecognizer->appendScrollGestureUpdate(point.pos(), gestures);
     gestureRecognizer->setState(InnerGestureRecognizer::Scroll);
     return true;
   }
@@ -238,7 +269,7 @@ static bool isClickOrScroll(InnerGestureRecognizer* gestureRecognizer,
 static bool inScroll(InnerGestureRecognizer* gestureRecognizer,
                      const PlatformTouchPoint& point,
                      InnerGestureRecognizer::Gestures gestures) {
-  gestureRecognizer->appendScrollGesture(point, gestures);
+  gestureRecognizer->appendScrollGestureUpdate(point.pos(), gestures);
   return true;
 }
 

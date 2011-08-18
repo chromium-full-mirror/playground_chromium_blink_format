@@ -59,9 +59,13 @@ class InnerGestureRecognizer {
   virtual PlatformGestureRecognizer::PassGestures processTouchEventForGestures(
       const PlatformTouchEvent&,
       bool defaultPrevented);
-  void appendScrollGesture(const PlatformTouchPoint&, Gestures);
+  void appendScrollGestureBegin(const IntPoint&, Gestures);
+  void appendScrollGestureEnd(const IntPoint&, Gestures);
+  void appendScrollGestureUpdate(const IntPoint&, Gestures);
   void setState(State value) { m_state = value; }
   State state() { return m_state; }
+
+  IntPoint firstTouchPosition() { return m_firstTouchPosition; }
 
  protected:
   InnerGestureRecognizer();
@@ -82,6 +86,7 @@ class InnerGestureRecognizer {
   IntPoint m_firstTouchPosition;
   double m_firstTouchTime;
   State m_state;
+  IntPoint m_lastTouchPosition;
   double m_lastTouchTime;
 
   bool m_ctrlKey;
