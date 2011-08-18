@@ -54,7 +54,7 @@ using namespace std;
 
 namespace WebCore {
 
-typedef WTF::HashMap<const InlineTextBox*, IntRect> InlineTextBoxOverflowMap;
+typedef WTF::HashMap<const InlineTextBox*, LayoutRect> InlineTextBoxOverflowMap;
 static InlineTextBoxOverflowMap* gTextBoxesWithOverflow;
 
 void InlineTextBox::destroy(RenderArena* arena) {
@@ -63,20 +63,20 @@ void InlineTextBox::destroy(RenderArena* arena) {
   InlineBox::destroy(arena);
 }
 
-IntRect InlineTextBox::logicalOverflowRect() const {
+LayoutRect InlineTextBox::logicalOverflowRect() const {
   if (m_knownToHaveNoOverflow || !gTextBoxesWithOverflow)
     return enclosingIntRect(logicalFrameRect());
   return gTextBoxesWithOverflow->get(this);
 }
 
-void InlineTextBox::setLogicalOverflowRect(const IntRect& rect) {
+void InlineTextBox::setLogicalOverflowRect(const LayoutRect& rect) {
   ASSERT(!m_knownToHaveNoOverflow);
   if (!gTextBoxesWithOverflow)
     gTextBoxesWithOverflow = new InlineTextBoxOverflowMap;
   gTextBoxesWithOverflow->add(this, rect);
 }
 
-int InlineTextBox::baselinePosition(FontBaseline baselineType) const {
+LayoutUnit InlineTextBox::baselinePosition(FontBaseline baselineType) const {
   if (!isText() || !parent())
     return 0;
   if (parent()->renderer() == renderer()->parent())
@@ -87,7 +87,7 @@ int InlineTextBox::baselinePosition(FontBaseline baselineType) const {
                          PositionOnContainingLine);
 }
 
-int InlineTextBox::lineHeight() const {
+LayoutUnit InlineTextBox::lineHeight() const {
   if (!isText() || !renderer()->parent())
     return 0;
   if (m_renderer->isBR())

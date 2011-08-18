@@ -305,19 +305,19 @@ class InlineBox {
   LayoutUnit logicalHeight() const;
 
   FloatRect logicalFrameRect() const {
-    return isHorizontal() ? IntRect(m_topLeft.x(), m_topLeft.y(),
-                                    m_logicalWidth, logicalHeight())
-                          : IntRect(m_topLeft.y(), m_topLeft.x(),
-                                    m_logicalWidth, logicalHeight());
+    return isHorizontal() ? FloatRect(m_topLeft.x(), m_topLeft.y(),
+                                      m_logicalWidth, logicalHeight())
+                          : FloatRect(m_topLeft.y(), m_topLeft.x(),
+                                      m_logicalWidth, logicalHeight());
   }
 
-  virtual int baselinePosition(FontBaseline baselineType) const {
+  virtual LayoutUnit baselinePosition(FontBaseline baselineType) const {
     return boxModelObject()->baselinePosition(
         baselineType, m_firstLine,
         isHorizontal() ? HorizontalLine : VerticalLine,
         PositionOnContainingLine);
   }
-  virtual int lineHeight() const {
+  virtual LayoutUnit lineHeight() const {
     return boxModelObject()->lineHeight(
         m_firstLine, isHorizontal() ? HorizontalLine : VerticalLine,
         PositionOnContainingLine);

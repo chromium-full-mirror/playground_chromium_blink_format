@@ -55,7 +55,7 @@ class RenderInline : public RenderBoxModelObject {
                                          const LayoutPoint&) const;
 
   LayoutRect linesBoundingBox() const;
-  IntRect linesVisualOverflowBoundingBox() const;
+  LayoutRect linesVisualOverflowBoundingBox() const;
 
   InlineFlowBox* createAndAppendInlineFlowBox();
 
@@ -111,12 +111,12 @@ class RenderInline : public RenderBoxModelObject {
   virtual bool isRenderInline() const { return true; }
 
   FloatRect culledInlineBoundingBox(const RenderInline* container) const;
-  IntRect culledInlineVisualOverflowBoundingBox() const;
+  LayoutRect culledInlineVisualOverflowBoundingBox() const;
   InlineBox* culledInlineFirstLineBox() const;
   InlineBox* culledInlineLastLineBox() const;
   void culledInlineAbsoluteRects(const RenderInline* container,
-                                 Vector<IntRect>&,
-                                 const IntSize&);
+                                 Vector<LayoutRect>&,
+                                 const LayoutSize&);
   void culledInlineAbsoluteQuads(const RenderInline* container,
                                  Vector<FloatQuad>&);
 
@@ -156,13 +156,13 @@ class RenderInline : public RenderBoxModelObject {
     return linesBoundingBox().height();
   }
 
-  virtual IntRect clippedOverflowRectForRepaint(
+  virtual LayoutRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer) const;
-  virtual IntRect rectWithOutlineForRepaint(
+  virtual LayoutRect rectWithOutlineForRepaint(
       RenderBoxModelObject* repaintContainer,
-      int outlineWidth) const;
+      LayoutUnit outlineWidth) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                     IntRect&,
+                                     LayoutRect&,
                                      bool fixed) const;
 
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,
@@ -187,10 +187,11 @@ class RenderInline : public RenderBoxModelObject {
     m_lineBoxes.dirtyLinesFromChangedChild(this, child);
   }
 
-  virtual int lineHeight(bool firstLine,
-                         LineDirectionMode,
-                         LinePositionMode = PositionOnContainingLine) const;
-  virtual int baselinePosition(
+  virtual LayoutUnit lineHeight(
+      bool firstLine,
+      LineDirectionMode,
+      LinePositionMode = PositionOnContainingLine) const;
+  virtual LayoutUnit baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,
@@ -224,7 +225,7 @@ class RenderInline : public RenderBoxModelObject {
                                   // <i>Hello<br>world.</i> will have two <i>
                                   // line boxes.
 
-  mutable int m_lineHeight : 31;
+  mutable LayoutUnit m_lineHeight;
   bool m_alwaysCreateLineBoxes : 1;
 };
 

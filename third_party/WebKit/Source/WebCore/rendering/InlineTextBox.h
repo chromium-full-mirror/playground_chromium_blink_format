@@ -88,19 +88,23 @@ class InlineTextBox : public InlineBox {
     return first->start() < second->start();
   }
 
-  virtual int baselinePosition(FontBaseline) const;
-  virtual int lineHeight() const;
+  virtual LayoutUnit baselinePosition(FontBaseline) const;
+  virtual LayoutUnit lineHeight() const;
 
   bool getEmphasisMarkPosition(RenderStyle*, TextEmphasisPosition&) const;
 
-  IntRect logicalOverflowRect() const;
-  void setLogicalOverflowRect(const IntRect&);
-  int logicalTopVisualOverflow() const { return logicalOverflowRect().y(); }
-  int logicalBottomVisualOverflow() const {
+  LayoutRect logicalOverflowRect() const;
+  void setLogicalOverflowRect(const LayoutRect&);
+  LayoutUnit logicalTopVisualOverflow() const {
+    return logicalOverflowRect().y();
+  }
+  LayoutUnit logicalBottomVisualOverflow() const {
     return logicalOverflowRect().maxY();
   }
-  int logicalLeftVisualOverflow() const { return logicalOverflowRect().x(); }
-  int logicalRightVisualOverflow() const {
+  LayoutUnit logicalLeftVisualOverflow() const {
+    return logicalOverflowRect().x();
+  }
+  LayoutUnit logicalRightVisualOverflow() const {
     return logicalOverflowRect().maxX();
   }
 

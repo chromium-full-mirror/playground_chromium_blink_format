@@ -534,8 +534,8 @@ void RenderInline::absoluteRects(Vector<LayoutRect>& rects,
 }
 
 void RenderInline::culledInlineAbsoluteRects(const RenderInline* container,
-                                             Vector<IntRect>& rects,
-                                             const IntSize& offset) {
+                                             Vector<LayoutRect>& rects,
+                                             const LayoutSize& offset) {
   if (!culledInlineFirstLineBox()) {
     rects.append(IntRect(offset.width(), offset.height(), 0, 0));
     return;
@@ -815,8 +815,8 @@ static LayoutUnit computeMargin(const RenderInline* renderer,
   if (margin.isFixed())
     return margin.value();
   if (margin.isPercent())
-    return margin.calcMinValue(
-        max(0, renderer->containingBlock()->availableLogicalWidth()));
+    return margin.calcMinValue(max<LayoutUnit>(
+        0, renderer->containingBlock()->availableLogicalWidth()));
   return 0;
 }
 
@@ -1048,7 +1048,7 @@ FloatRect RenderInline::culledInlineBoundingBox(
       }
     }
   }
-  return enclosingIntRect(result);
+  return enclosingLayoutRect(result);
 }
 
 InlineBox* RenderInline::culledInlineFirstLineBox() const {
@@ -1099,8 +1099,8 @@ InlineBox* RenderInline::culledInlineLastLineBox() const {
   return 0;
 }
 
-IntRect RenderInline::culledInlineVisualOverflowBoundingBox() const {
-  IntRect result(culledInlineBoundingBox(this));
+LayoutRect RenderInline::culledInlineVisualOverflowBoundingBox() const {
+  LayoutRect result(culledInlineBoundingBox(this));
   bool isHorizontal = style()->isHorizontalWritingMode();
   for (RenderObject* curr = firstChild(); curr; curr = curr->nextSibling()) {
     if (curr->isFloatingOrPositioned())
@@ -1110,7 +1110,7 @@ IntRect RenderInline::culledInlineVisualOverflowBoundingBox() const {
     if (curr->isBox()) {
       RenderBox* currBox = toRenderBox(curr);
       if (!currBox->hasSelfPaintingLayer() && currBox->inlineBoxWrapper()) {
-        IntRect logicalRect =
+        LayoutRect logicalRect =
             currBox->logicalVisualOverflowRectForPropagation(style());
         if (isHorizontal) {
           logicalRect.moveBy(currBox->location());
@@ -1139,16 +1139,16 @@ IntRect RenderInline::culledInlineVisualOverflowBoundingBox() const {
   return result;
 }
 
-IntRect RenderInline::linesVisualOverflowBoundingBox() const {
+LayoutRect RenderInline::linesVisualOverflowBoundingBox() const {
   if (!alwaysCreateLineBoxes())
     return culledInlineVisualOverflowBoundingBox();
 
   if (!firstLineBox() || !lastLineBox())
-    return IntRect();
+    return LayoutRect();
 
   // Return the width of the minimal left side and the maximal right side.
-  int logicalLeftSide = numeric_limits<int>::max();
-  int logicalRightSide = numeric_limits<int>::min();
+  LayoutUnit logicalLeftSide = numeric_limits<LayoutUnit>::max();
+  LayoutUnit logicalRightSide = numeric_limits<LayoutUnit>::min();
   for (InlineFlowBox* curr = firstLineBox(); curr; curr = curr->nextLineBox()) {
     logicalLeftSide = min(logicalLeftSide, curr->logicalLeftVisualOverflow());
     logicalRightSide =
@@ -1158,34 +1158,34 @@ IntRect RenderInline::linesVisualOverflowBoundingBox() const {
   RootInlineBox* firstRootBox = firstLineBox()->root();
   RootInlineBox* lastRootBox = lastLineBox()->root();
 
-  int logicalTop =
+  LayoutUnit logicalTop =
       firstLineBox()->logicalTopVisualOverflow(firstRootBox->lineTop());
-  int logicalWidth = logicalRightSide - logicalLeftSide;
-  int logicalHeight =
+  LayoutUnit logicalWidth = logicalRightSide - logicalLeftSide;
+  LayoutUnit logicalHeight =
       lastLineBox()->logicalBottomVisualOverflow(lastRootBox->lineBottom()) -
       logicalTop;
 
-  IntRect rect(logicalLeftSide, logicalTop, logicalWidth, logicalHeight);
+  LayoutRect rect(logicalLeftSide, logicalTop, logicalWidth, logicalHeight);
   if (!style()->isHorizontalWritingMode())
     rect = rect.transposedRect();
   return rect;
 }
 
-IntRect RenderInline::clippedOverflowRectForRepaint(
+LayoutRect RenderInline::clippedOverflowRectForRepaint(
     RenderBoxModelObject* repaintContainer) const {
   // Only run-ins are allowed in here during layout.
   ASSERT(!view() || !view()->layoutStateEnabled() || isRunIn());
 
   if (!firstLineBoxIncludingCulling() && !continuation())
-    return IntRect();
+    return LayoutRect();
 
   // Find our leftmost position.
-  IntRect boundingBox(linesVisualOverflowBoundingBox());
-  int left = boundingBox.x();
-  int top = boundingBox.y();
+  LayoutRect boundingBox(linesVisualOverflowBoundingBox());
+  LayoutUnit left = boundingBox.x();
+  LayoutUnit top = boundingBox.y();
 
   // Now invalidate a rectangle.
-  int ow = style() ? style()->outlineSize() : 0;
+  LayoutUnit ow = style() ? style()->outlineSize() : 0;
 
   // We need to add in the relative position offsets of any inlines (including
   // us) up to our
@@ -1199,8 +1199,8 @@ IntRect RenderInline::clippedOverflowRectForRepaint(
       toRenderInline(inlineFlow)->layer()->relativePositionOffset(left, top);
   }
 
-  IntRect r(-ow + left, -ow + top, boundingBox.width() + ow * 2,
-            boundingBox.height() + ow * 2);
+  LayoutRect r(-ow + left, -ow + top, boundingBox.width() + ow * 2,
+               boundingBox.height() + ow * 2);
 
   if (cb->hasColumns())
     cb->adjustRectForColumns(r);
@@ -1211,12 +1211,12 @@ IntRect RenderInline::clippedOverflowRectForRepaint(
     // layer's size instead.  Even if the layer's size is wrong, the layer
     // itself will repaint
     // anyway if its size does change.
-    IntRect repaintRect(r);
+    LayoutRect repaintRect(r);
     repaintRect.move(
         -cb->layer()
              ->scrolledContentOffset());  // For overflow:auto/scroll/hidden.
 
-    IntRect boxRect(IntPoint(), cb->layer()->size());
+    LayoutRect boxRect(LayoutPoint(), cb->layer()->size());
     r = intersection(repaintRect, boxRect);
   }
 
@@ -1229,14 +1229,14 @@ IntRect RenderInline::clippedOverflowRectForRepaint(
   if (ow) {
     for (RenderObject* curr = firstChild(); curr; curr = curr->nextSibling()) {
       if (!curr->isText()) {
-        IntRect childRect =
+        LayoutRect childRect =
             curr->rectWithOutlineForRepaint(repaintContainer, ow);
         r.unite(childRect);
       }
     }
 
     if (continuation() && !continuation()->isInline()) {
-      IntRect contRect =
+      LayoutRect contRect =
           continuation()->rectWithOutlineForRepaint(repaintContainer, ow);
       r.unite(contRect);
     }
@@ -1245,11 +1245,11 @@ IntRect RenderInline::clippedOverflowRectForRepaint(
   return r;
 }
 
-IntRect RenderInline::rectWithOutlineForRepaint(
+LayoutRect RenderInline::rectWithOutlineForRepaint(
     RenderBoxModelObject* repaintContainer,
-    int outlineWidth) const {
-  IntRect r(RenderBoxModelObject::rectWithOutlineForRepaint(repaintContainer,
-                                                            outlineWidth));
+    LayoutUnit outlineWidth) const {
+  LayoutRect r(RenderBoxModelObject::rectWithOutlineForRepaint(repaintContainer,
+                                                               outlineWidth));
   for (RenderObject* curr = firstChild(); curr; curr = curr->nextSibling()) {
     if (!curr->isText())
       r.unite(curr->rectWithOutlineForRepaint(repaintContainer, outlineWidth));
@@ -1258,7 +1258,7 @@ IntRect RenderInline::rectWithOutlineForRepaint(
 }
 
 void RenderInline::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                         IntRect& rect,
+                                         LayoutRect& rect,
                                          bool fixed) const {
   if (RenderView* v = view()) {
     // LayoutState is only valid for root-relative repainting
@@ -1281,13 +1281,13 @@ void RenderInline::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
   if (!o)
     return;
 
-  IntPoint topLeft = rect.location();
+  LayoutPoint topLeft = rect.location();
 
   if (o->isBlockFlow() && style()->position() != AbsolutePosition &&
       style()->position() != FixedPosition) {
     RenderBlock* cb = toRenderBlock(o);
     if (cb->hasColumns()) {
-      IntRect repaintRect(topLeft, rect.size());
+      LayoutRect repaintRect(topLeft, rect.size());
       cb->adjustRectForColumns(repaintRect);
       topLeft = repaintRect.location();
       rect = repaintRect;
@@ -1320,8 +1320,8 @@ void RenderInline::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
         containerBox->layer()
             ->scrolledContentOffset();  // For overflow:auto/scroll/hidden.
 
-    IntRect repaintRect(topLeft, rect.size());
-    IntRect boxRect(IntPoint(), containerBox->layer()->size());
+    LayoutRect repaintRect(topLeft, rect.size());
+    LayoutRect boxRect(LayoutPoint(), containerBox->layer()->size());
     rect = intersection(repaintRect, boxRect);
     if (rect.isEmpty())
       return;
@@ -1331,7 +1331,8 @@ void RenderInline::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
   if (containerSkipped) {
     // If the repaintContainer is below o, then we need to map the rect into
     // repaintContainer's coordinates.
-    IntSize containerOffset = repaintContainer->offsetFromAncestorContainer(o);
+    LayoutSize containerOffset =
+        repaintContainer->offsetFromAncestorContainer(o);
     rect.move(-containerOffset);
     return;
   }
@@ -1405,7 +1406,8 @@ void RenderInline::mapLocalToContainer(RenderBoxModelObject* repaintContainer,
     // There can't be a transform between repaintContainer and o, because
     // transforms create containers, so it should be safe
     // to just subtract the delta between the repaintContainer and o.
-    IntSize containerOffset = repaintContainer->offsetFromAncestorContainer(o);
+    LayoutSize containerOffset =
+        repaintContainer->offsetFromAncestorContainer(o);
     transformState.move(-containerOffset.width(), -containerOffset.height(),
                         preserve3D ? TransformState::AccumulateTransform
                                    : TransformState::FlattenTransform);
@@ -1534,9 +1536,10 @@ InlineFlowBox* RenderInline::createAndAppendInlineFlowBox() {
   return flowBox;
 }
 
-int RenderInline::lineHeight(bool firstLine,
-                             LineDirectionMode /*direction*/,
-                             LinePositionMode /*linePositionMode*/) const {
+LayoutUnit RenderInline::lineHeight(
+    bool firstLine,
+    LineDirectionMode /*direction*/,
+    LinePositionMode /*linePositionMode*/) const {
   if (firstLine && document()->usesFirstLineRules()) {
     RenderStyle* s = style(firstLine);
     if (s != style())
@@ -1549,10 +1552,11 @@ int RenderInline::lineHeight(bool firstLine,
   return m_lineHeight;
 }
 
-int RenderInline::baselinePosition(FontBaseline baselineType,
-                                   bool firstLine,
-                                   LineDirectionMode direction,
-                                   LinePositionMode linePositionMode) const {
+LayoutUnit RenderInline::baselinePosition(
+    FontBaseline baselineType,
+    bool firstLine,
+    LineDirectionMode direction,
+    LinePositionMode linePositionMode) const {
   const FontMetrics& fontMetrics = style(firstLine)->fontMetrics();
   return fontMetrics.ascent(baselineType) +
          (lineHeight(firstLine, direction, linePositionMode) -
@@ -1836,19 +1840,19 @@ void RenderInline::addDashboardRegions(Vector<DashboardRegionValue>& regions) {
   for (i = 0; i < count; i++) {
     StyleDashboardRegion styleRegion = styleRegions[i];
 
-    IntRect linesBoundingBox = this->linesBoundingBox();
-    int w = linesBoundingBox.width();
-    int h = linesBoundingBox.height();
+    LayoutRect linesBoundingBox = this->linesBoundingBox();
+    LayoutUnit w = linesBoundingBox.width();
+    LayoutUnit h = linesBoundingBox.height();
 
     DashboardRegionValue region;
     region.label = styleRegion.label;
     region.bounds =
-        IntRect(linesBoundingBox.x() + styleRegion.offset.left().value(),
-                linesBoundingBox.y() + styleRegion.offset.top().value(),
-                w - styleRegion.offset.left().value() -
-                    styleRegion.offset.right().value(),
-                h - styleRegion.offset.top().value() -
-                    styleRegion.offset.bottom().value());
+        LayoutRect(linesBoundingBox.x() + styleRegion.offset.left().value(),
+                   linesBoundingBox.y() + styleRegion.offset.top().value(),
+                   w - styleRegion.offset.left().value() -
+                       styleRegion.offset.right().value(),
+                   h - styleRegion.offset.top().value() -
+                       styleRegion.offset.bottom().value());
     region.type = styleRegion.type;
 
     RenderObject* container = containingBlock();

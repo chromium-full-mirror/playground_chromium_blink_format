@@ -351,7 +351,7 @@ class InlineFlowBox : public InlineBox {
   }
 
   void setOverflowFromLogicalRects(const LayoutRect& logicalLayoutOverflow,
-                                   const IntRect& logicalVisualOverflow,
+                                   const LayoutRect& logicalVisualOverflow,
                                    LayoutUnit lineTop,
                                    LayoutUnit lineBottom);
   void setLayoutOverflow(const LayoutRect&,
