@@ -191,6 +191,7 @@ void XMLTreeBuilder::processDOCTYPE(const AtomicXMLToken& token) {
   RefPtr<DocumentType> doctype = DocumentType::create(
       m_document, token.name(), publicIdentifier, systemIdentifier);
   m_document->setDocType(doctype);
+  m_document->parserAddChild(doctype);
 
   if ((publicIdentifier == xhtmlTransitional) ||
       (publicIdentifier == xhtml11) || (publicIdentifier == xhtmlStrict) ||
