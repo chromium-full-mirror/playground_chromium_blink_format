@@ -87,7 +87,6 @@ class PageClientImpl : public PageClient {
   virtual void didChangeScrollbarsForMainFrame() const;
   virtual void flashBackingStoreUpdates(
       const Vector<WebCore::IntRect>& updateRects);
-  virtual float deviceScaleFactor() const { return 1; }
   virtual void getEditorCommandsForKeyEvent(const NativeWebKeyboardEvent&,
                                             const AtomicString&,
                                             Vector<WTF::String>&);

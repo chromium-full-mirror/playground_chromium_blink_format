@@ -227,8 +227,4 @@ void PageClientImpl::countStringMatchesInCustomRepresentation(const String&,
   notImplemented();
 }
 
-float PageClientImpl::deviceScaleFactor() const {
-  return 0.0;
-}
-
 }  // namespace WebKit

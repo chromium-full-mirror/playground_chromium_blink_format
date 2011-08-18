@@ -222,8 +222,6 @@ class PageClient {
       const String&,
       FindOptions,
       unsigned maxMatchCount) = 0;
-
-  virtual float deviceScaleFactor() const = 0;
 };
 
 }  // namespace WebKit

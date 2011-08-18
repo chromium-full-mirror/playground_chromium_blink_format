@@ -106,8 +106,6 @@ class PageClientImpl : public PageClient {
                                                         FindOptions,
                                                         unsigned);
 
-  virtual float deviceScaleFactor() const;
-
  private:
   RefPtr<WebPageProxy> m_page;
   Evas_Object* m_viewObject;
