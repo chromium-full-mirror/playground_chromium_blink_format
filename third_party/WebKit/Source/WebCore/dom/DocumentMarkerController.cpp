@@ -324,7 +324,7 @@ void DocumentMarkerController::removeMarkers(
 }
 
 DocumentMarker* DocumentMarkerController::markerContainingPoint(
-    const IntPoint& point,
+    const LayoutPoint& point,
     DocumentMarker::MarkerType markerType) {
   if (!possiblyHasMarkers(markerType))
     return 0;
@@ -412,9 +412,9 @@ Vector<DocumentMarker*> DocumentMarkerController::markersInRange(
   return foundMarkers;
 }
 
-Vector<IntRect> DocumentMarkerController::renderedRectsForMarkers(
+Vector<LayoutRect> DocumentMarkerController::renderedRectsForMarkers(
     DocumentMarker::MarkerType markerType) {
-  Vector<IntRect> result;
+  Vector<LayoutRect> result;
 
   if (!possiblyHasMarkers(markerType))
     return result;
@@ -550,7 +550,7 @@ void DocumentMarkerController::repaintMarkers(
 }
 
 void DocumentMarkerController::invalidateRenderedRectsForMarkersInRect(
-    const IntRect& r) {
+    const LayoutRect& r) {
   // outer loop: process each markered node in the document
   MarkerMap::iterator end = m_markers.end();
   for (MarkerMap::iterator i = m_markers.begin(); i != end; ++i) {

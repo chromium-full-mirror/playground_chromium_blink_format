@@ -1150,9 +1150,9 @@ PassRefPtr<NodeList> Document::nodesFromRect(int centerX,
     return 0;
 
   float zoomFactor = frame->pageZoomFactor();
-  IntPoint point =
-      roundedIntPoint(FloatPoint(centerX * zoomFactor + view()->scrollX(),
-                                 centerY * zoomFactor + view()->scrollY()));
+  LayoutPoint point =
+      roundedLayoutPoint(FloatPoint(centerX * zoomFactor + view()->scrollX(),
+                                    centerY * zoomFactor + view()->scrollY()));
 
   int type = HitTestRequest::ReadOnly | HitTestRequest::Active;
 
@@ -1200,7 +1200,7 @@ static Node* nodeFromPoint(Frame* frame,
                            RenderView* renderView,
                            int x,
                            int y,
-                           IntPoint* localPoint = 0) {
+                           LayoutPoint* localPoint = 0) {
   if (!frame)
     return 0;
   FrameView* frameView = frame->view();
@@ -1239,7 +1239,7 @@ Element* Document::elementFromPoint(int x, int y) const {
 PassRefPtr<Range> Document::caretRangeFromPoint(int x, int y) {
   if (!renderer())
     return 0;
-  IntPoint localPoint;
+  LayoutPoint localPoint;
   Node* node = nodeFromPoint(frame(), renderView(), x, y, &localPoint);
   if (!node)
     return 0;
@@ -2697,12 +2697,12 @@ void Document::processViewport(const String& features) {
 
 MouseEventWithHitTestResults Document::prepareMouseEvent(
     const HitTestRequest& request,
-    const IntPoint& documentPoint,
+    const LayoutPoint& documentPoint,
     const PlatformMouseEvent& event) {
   ASSERT(!renderer() || renderer()->isRenderView());
 
   if (!renderer())
-    return MouseEventWithHitTestResults(event, HitTestResult(IntPoint()));
+    return MouseEventWithHitTestResults(event, HitTestResult(LayoutPoint()));
 
   HitTestResult result(documentPoint);
   renderView()->layer()->hitTest(request, result);

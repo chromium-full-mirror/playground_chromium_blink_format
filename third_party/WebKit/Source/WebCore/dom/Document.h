@@ -749,7 +749,7 @@ class Document : public TreeScope, public ScriptExecutionContext {
   void resetActiveLinkColor();
 
   MouseEventWithHitTestResults prepareMouseEvent(const HitTestRequest&,
-                                                 const IntPoint&,
+                                                 const LayoutPoint&,
                                                  const PlatformMouseEvent&);
 
   StyleSheetList* styleSheets();
