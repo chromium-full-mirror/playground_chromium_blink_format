@@ -2674,7 +2674,7 @@ void Editor::deletedAutocorrectionAtPosition(const Position& position,
                                                        originalString);
 }
 
-PassRefPtr<Range> Editor::rangeForPoint(const IntPoint& windowPoint) {
+PassRefPtr<Range> Editor::rangeForPoint(const LayoutPoint& windowPoint) {
   Document* document = m_frame->documentAtPoint(windowPoint);
   if (!document)
     return 0;
@@ -2684,7 +2684,7 @@ PassRefPtr<Range> Editor::rangeForPoint(const IntPoint& windowPoint) {
   FrameView* frameView = frame->view();
   if (!frameView)
     return 0;
-  IntPoint framePoint = frameView->windowToContents(windowPoint);
+  LayoutPoint framePoint = frameView->windowToContents(windowPoint);
   VisibleSelection selection(frame->visiblePositionForPoint(framePoint));
   return avoidIntersectionWithNode(
       selection.toNormalizedRange().get(),
@@ -2807,7 +2807,7 @@ void Editor::dismissCorrectionPanelAsIgnored() {
   m_spellingCorrector->dismiss(ReasonForDismissingCorrectionPanelIgnored);
 }
 
-bool Editor::insideVisibleArea(const IntPoint& point) const {
+bool Editor::insideVisibleArea(const LayoutPoint& point) const {
   if (m_frame->excludeFromTextSearch())
     return false;
 
@@ -2828,10 +2828,10 @@ bool Editor::insideVisibleArea(const IntPoint& point) const {
         container->style()->overflowY() == OHIDDEN))
     return true;
 
-  IntRect rectInPageCoords = container->overflowClipRect(IntPoint());
-  IntRect rectInFrameCoords =
-      IntRect(renderer->x() * -1, renderer->y() * -1, rectInPageCoords.width(),
-              rectInPageCoords.height());
+  LayoutRect rectInPageCoords = container->overflowClipRect(IntPoint());
+  LayoutRect rectInFrameCoords =
+      LayoutRect(renderer->x() * -1, renderer->y() * -1,
+                 rectInPageCoords.width(), rectInPageCoords.height());
 
   return rectInFrameCoords.contains(point);
 }
@@ -2860,11 +2860,11 @@ bool Editor::insideVisibleArea(Range* range) const {
         container->style()->overflowY() == OHIDDEN))
     return true;
 
-  IntRect rectInPageCoords = container->overflowClipRect(IntPoint());
-  IntRect rectInFrameCoords =
-      IntRect(renderer->x() * -1, renderer->y() * -1, rectInPageCoords.width(),
-              rectInPageCoords.height());
-  IntRect resultRect = range->boundingBox();
+  LayoutRect rectInPageCoords = container->overflowClipRect(LayoutPoint());
+  LayoutRect rectInFrameCoords =
+      LayoutRect(renderer->x() * -1, renderer->y() * -1,
+                 rectInPageCoords.width(), rectInPageCoords.height());
+  LayoutRect resultRect = range->boundingBox();
 
   return rectInFrameCoords.contains(resultRect);
 }
@@ -3414,7 +3414,7 @@ unsigned Editor::countMatchesForText(const String& target,
     // rect for each text match.
     if (m_frame->view() && m_frame->contentRenderer()) {
       m_frame->document()->updateLayout();  // Ensure layout is up to date.
-      IntRect visibleRect = m_frame->view()->visibleContentRect();
+      LayoutRect visibleRect = m_frame->view()->visibleContentRect();
       if (!visibleRect.isEmpty()) {
         GraphicsContext context((PlatformGraphicsContext*)0);
         context.setPaintingDisabled(true);
