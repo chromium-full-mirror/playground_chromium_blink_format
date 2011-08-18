@@ -309,8 +309,7 @@ QWebPagePrivate::QWebPagePrivate(QWebPage* qq)
       smartInsertDeleteEnabled(true),
       selectTrailingWhitespaceEnabled(false),
       linkPolicy(QWebPage::DontDelegateLinks),
-      viewportSize(QSize(0, 0)),
-      pixelRatio(1)
+      viewportSize(QSize(0, 0))
 #ifndef QT_NO_CONTEXTMENU
       ,
       currentContextMenu(0)
@@ -2751,7 +2750,7 @@ QWebPage::ViewportAttributes QWebPage::viewportAttributesForSize(
   result.m_devicePixelRatio = conf.devicePixelRatio;
   result.m_isUserScalable = static_cast<bool>(conf.userScalable);
 
-  d->pixelRatio = conf.devicePixelRatio;
+  d->page->setDeviceScaleFactor(conf.devicePixelRatio);
 
   return result;
 }

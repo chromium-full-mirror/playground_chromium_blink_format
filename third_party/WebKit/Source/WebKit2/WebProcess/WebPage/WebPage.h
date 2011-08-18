@@ -524,7 +524,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
   void runModal();
 
   void setDeviceScaleFactor(float);
-  float deviceScaleFactor() const { return m_deviceScaleFactor; }
 
   void setMemoryCacheMessagesEnabled(bool);
 
@@ -820,8 +819,6 @@ class WebPage : public APIObject, public CoreIPC::MessageSender<WebPage> {
 
   bool m_canRunModal;
   bool m_isRunningModal;
-
-  float m_deviceScaleFactor;
 
   bool m_cachedMainFrameIsPinnedToLeftSide;
   bool m_cachedMainFrameIsPinnedToRightSide;

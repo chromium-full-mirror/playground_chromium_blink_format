@@ -100,8 +100,6 @@ class EmptyChromeClient : public ChromeClient {
 
   virtual FloatRect pageRect() { return FloatRect(); }
 
-  virtual float deviceScaleFactor() { return 1.f; }
-
   virtual void focus() {}
   virtual void unfocus() {}
 

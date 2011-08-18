@@ -309,11 +309,11 @@ static bool device_pixel_ratioMediaFeatureEval(CSSValue* value,
                                                MediaFeaturePrefix op) {
   if (value)
     return value->isPrimitiveValue() &&
-           compareValue(frame->page()->chrome()->deviceScaleFactor(),
+           compareValue(frame->page()->deviceScaleFactor(),
                         static_cast<CSSPrimitiveValue*>(value)->getFloatValue(),
                         op);
 
-  return frame->page()->chrome()->deviceScaleFactor() != 0;
+  return frame->page()->deviceScaleFactor() != 0;
 }
 
 static bool gridMediaFeatureEval(CSSValue* value,

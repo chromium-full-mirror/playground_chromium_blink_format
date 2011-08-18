@@ -97,8 +97,6 @@ class Chrome : public HostWindow {
 
   FloatRect pageRect() const;
 
-  float deviceScaleFactor();
-
   void focus() const;
   void unfocus() const;
 

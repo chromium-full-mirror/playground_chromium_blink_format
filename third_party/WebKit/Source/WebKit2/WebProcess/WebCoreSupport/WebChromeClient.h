@@ -55,8 +55,6 @@ class WebChromeClient : public WebCore::ChromeClient {
 
   virtual WebCore::FloatRect pageRect();
 
-  virtual float deviceScaleFactor();
-
   virtual void focus();
   virtual void unfocus();
 
