@@ -1336,11 +1336,12 @@ void CanvasRenderingContext2D::drawImage(HTMLImageElement* image,
   FloatRect normalizedDstRect = normalizeRect(dstRect);
 
   FloatRect imageRect = FloatRect(FloatPoint(), size(image));
-  if (!imageRect.contains(normalizedSrcRect) || !srcRect.width() ||
-      !srcRect.height()) {
+  if (!srcRect.width() || !srcRect.height()) {
     ec = INDEX_SIZE_ERR;
     return;
   }
+  if (!imageRect.intersects(normalizedSrcRect))
+    return;
 
   GraphicsContext* c = drawingContext();
   if (!c)
@@ -1413,15 +1414,16 @@ void CanvasRenderingContext2D::drawImage(HTMLCanvasElement* sourceCanvas,
     return;
   }
 
-  if (!srcCanvasRect.contains(normalizeRect(srcRect)) || !srcRect.width() ||
-      !srcRect.height()) {
+  if (!srcRect.width() || !srcRect.height()) {
     ec = INDEX_SIZE_ERR;
     return;
   }
 
   ec = 0;
 
-  if (!dstRect.width() || !dstRect.height())
+  FloatRect normalizedSrcRect = normalizeRect(srcRect);
+  if (!srcCanvasRect.intersects(normalizedSrcRect) || !dstRect.width() ||
+      !dstRect.height())
     return;
 
   GraphicsContext* c = drawingContext();
@@ -1451,8 +1453,8 @@ void CanvasRenderingContext2D::drawImage(HTMLCanvasElement* sourceCanvas,
   sourceCanvas->makeRenderingResultsAvailable();
 #endif
 
-  c->drawImageBuffer(buffer, ColorSpaceDeviceRGB, dstRect, srcRect,
-                     state().m_globalComposite);
+  c->drawImageBuffer(buffer, ColorSpaceDeviceRGB, normalizeRect(dstRect),
+                     normalizedSrcRect, state().m_globalComposite);
   didDraw(dstRect);
 }
 
@@ -1513,13 +1515,15 @@ void CanvasRenderingContext2D::drawImage(HTMLVideoElement* video,
     return;
 
   FloatRect videoRect = FloatRect(FloatPoint(), size(video));
-  if (!videoRect.contains(normalizeRect(srcRect)) || !srcRect.width() ||
-      !srcRect.height()) {
+  if (!srcRect.width() || !srcRect.height()) {
     ec = INDEX_SIZE_ERR;
     return;
   }
 
-  if (!dstRect.width() || !dstRect.height())
+  FloatRect normalizedSrcRect = normalizeRect(srcRect);
+  FloatRect normalizedDstRect = normalizeRect(dstRect);
+  if (!videoRect.intersects(normalizedSrcRect) || !dstRect.width() ||
+      !dstRect.height())
     return;
 
   GraphicsContext* c = drawingContext();
@@ -1531,14 +1535,14 @@ void CanvasRenderingContext2D::drawImage(HTMLVideoElement* video,
   checkOrigin(video);
 
   GraphicsContextStateSaver stateSaver(*c);
-  c->clip(dstRect);
-  c->translate(dstRect.x(), dstRect.y());
-  c->scale(FloatSize(dstRect.width() / srcRect.width(),
-                     dstRect.height() / srcRect.height()));
-  c->translate(-srcRect.x(), -srcRect.y());
+  c->clip(normalizedDstRect);
+  c->translate(normalizedDstRect.x(), normalizedDstRect.y());
+  c->scale(FloatSize(normalizedDstRect.width() / normalizedSrcRect.width(),
+                     normalizedDstRect.height() / normalizedSrcRect.height()));
+  c->translate(-normalizedSrcRect.x(), -normalizedSrcRect.y());
   video->paintCurrentFrameInContext(c, IntRect(IntPoint(), size(video)));
   stateSaver.restore();
-  didDraw(dstRect);
+  didDraw(normalizedDstRect);
 }
 #endif
 
