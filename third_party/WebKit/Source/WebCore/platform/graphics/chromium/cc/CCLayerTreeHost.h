@@ -44,6 +44,8 @@ class GraphicsContext3D;
 class LayerChromium;
 class LayerPainterChromium;
 class LayerRendererChromium;
+class GraphicsLayer;
+class NonCompositedContentHost;
 
 class CCLayerTreeHostClient {
  public:
@@ -94,8 +96,6 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 
   void compositeAndReadback(void* pixels, const IntRect&);
 
-  PassOwnPtr<LayerPainterChromium> createRootLayerPainter();
-
   void finishAllRendering();
 
   int frameNumber() const { return m_frameNumber; }
@@ -105,21 +105,17 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
   void setNeedsCommitAndRedraw();
   void setNeedsRedraw();
 
-  void setRootLayer(LayerChromium*);
-  LayerChromium* rootLayer() { return m_rootLayer.get(); }
-  const LayerChromium* rootLayer() const { return m_rootLayer.get(); }
+  void setRootLayer(GraphicsLayer*);
+  GraphicsLayer* rootLayer() { return m_rootLayer.get(); }
+  const GraphicsLayer* rootLayer() const { return m_rootLayer.get(); }
 
   const CCSettings& settings() const { return m_settings; }
 
-  void setViewport(const IntRect& visibleRect,
-                   const IntRect& contentRect,
+  void setViewport(const IntSize& viewportSize,
+                   const IntSize& contentsSize,
                    const IntPoint& scrollPosition);
 
-  const IntRect& viewportContentRect() const { return m_viewportContentRect; }
-  const IntPoint& viewportScrollPosition() const {
-    return m_viewportScrollPosition;
-  }
-  const IntRect& viewportVisibleRect() const { return m_viewportVisibleRect; }
+  const IntSize& viewportSize() const { return m_viewportSize; }
 
   void setVisible(bool);
 
@@ -127,6 +123,10 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 #if !USE(THREADED_COMPOSITING)
   void composite(bool finish);
 #endif
+
+  NonCompositedContentHost* nonCompositedContentHost() const {
+    return m_nonCompositedContentHost.get();
+  }
 
  protected:
   CCLayerTreeHost(CCLayerTreeHostClient*, const CCSettings&);
@@ -153,12 +153,12 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
 
   OwnPtr<CCLayerTreeHostImplProxy> m_proxy;
 
-  RefPtr<LayerChromium> m_rootLayer;
+  OwnPtr<GraphicsLayer> m_rootLayer;
+  OwnPtr<NonCompositedContentHost> m_nonCompositedContentHost;
+
   CCSettings m_settings;
 
-  IntRect m_viewportVisibleRect;
-  IntRect m_viewportContentRect;
-  IntPoint m_viewportScrollPosition;
+  IntSize m_viewportSize;
 };
 }
 
