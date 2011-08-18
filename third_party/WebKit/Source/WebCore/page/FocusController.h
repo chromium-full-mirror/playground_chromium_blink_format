@@ -27,6 +27,7 @@
 #define FocusController_h
 
 #include "FocusDirection.h"
+#include "LayoutTypes.h"
 #include <wtf/Forward.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/RefPtr.h>
@@ -104,11 +105,11 @@ class FocusController {
   Node* previousFocusableNode(TreeScope*, Node* start, KeyboardEvent*);
 
   bool advanceFocusDirectionallyInContainer(Node* container,
-                                            const IntRect& startingRect,
+                                            const LayoutRect& startingRect,
                                             FocusDirection,
                                             KeyboardEvent*);
   void findFocusCandidateInContainer(Node* container,
-                                     const IntRect& startingRect,
+                                     const LayoutRect& startingRect,
                                      FocusDirection,
                                      KeyboardEvent*,
                                      FocusCandidate& closest);
