@@ -397,8 +397,9 @@ void HTMLFormControlElement::setCustomValidity(const String& error) {
   validity()->setCustomErrorMessage(error);
 }
 
-void HTMLFormControlElement::dispatchBlurEvent() {
-  HTMLElement::dispatchBlurEvent();
+void HTMLFormControlElement::dispatchBlurEvent(
+    PassRefPtr<Node> newFocusedNode) {
+  HTMLElement::dispatchBlurEvent(newFocusedNode);
   hideVisibleValidationMessage();
 }
 
