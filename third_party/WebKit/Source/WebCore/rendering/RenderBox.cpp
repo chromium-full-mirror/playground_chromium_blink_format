@@ -433,17 +433,18 @@ LayoutUnit RenderBox::clientHeight() const {
   return height() - borderTop() - borderBottom() - horizontalScrollbarHeight();
 }
 
-int RenderBox::scrollWidth() const {
+LayoutUnit RenderBox::scrollWidth() const {
   if (hasOverflowClip())
     return layer()->scrollWidth();
   // For objects with visible overflow, this matches IE.
   // FIXME: Need to work right with writing modes.
   if (style()->isLeftToRightDirection())
     return max(clientWidth(), maxXLayoutOverflow() - borderLeft());
-  return clientWidth() - min(0, minXLayoutOverflow() - borderLeft());
+  return clientWidth() -
+         min<LayoutUnit>(0, minXLayoutOverflow() - borderLeft());
 }
 
-int RenderBox::scrollHeight() const {
+LayoutUnit RenderBox::scrollHeight() const {
   if (hasOverflowClip())
     return layer()->scrollHeight();
   // For objects with visible overflow, this matches IE.
@@ -451,25 +452,25 @@ int RenderBox::scrollHeight() const {
   return max(clientHeight(), maxYLayoutOverflow() - borderTop());
 }
 
-int RenderBox::scrollLeft() const {
+LayoutUnit RenderBox::scrollLeft() const {
   return hasOverflowClip() ? layer()->scrollXOffset() : 0;
 }
 
-int RenderBox::scrollTop() const {
+LayoutUnit RenderBox::scrollTop() const {
   return hasOverflowClip() ? layer()->scrollYOffset() : 0;
 }
 
-void RenderBox::setScrollLeft(int newLeft) {
+void RenderBox::setScrollLeft(LayoutUnit newLeft) {
   if (hasOverflowClip())
     layer()->scrollToXOffset(newLeft, RenderLayer::ScrollOffsetClamped);
 }
 
-void RenderBox::setScrollTop(int newTop) {
+void RenderBox::setScrollTop(LayoutUnit newTop) {
   if (hasOverflowClip())
     layer()->scrollToYOffset(newTop, RenderLayer::ScrollOffsetClamped);
 }
 
-void RenderBox::absoluteRects(Vector<LayoutRect>& rects,
+void RenderBox::absoluteRects(Vector<IntRect>& rects,
                               const LayoutPoint& accumulatedOffset) {
   rects.append(LayoutRect(accumulatedOffset, size()));
 }
@@ -486,22 +487,22 @@ void RenderBox::updateLayerTransform() {
     layer()->updateTransform();
 }
 
-IntRect RenderBox::absoluteContentBox() const {
-  IntRect rect = contentBoxRect();
+LayoutRect RenderBox::absoluteContentBox() const {
+  LayoutRect rect = contentBoxRect();
   FloatPoint absPos = localToAbsolute(FloatPoint());
   rect.move(absPos.x(), absPos.y());
   return rect;
 }
 
 FloatQuad RenderBox::absoluteContentQuad() const {
-  IntRect rect = contentBoxRect();
+  LayoutRect rect = contentBoxRect();
   return localToAbsoluteQuad(FloatRect(rect));
 }
 
-IntRect RenderBox::outlineBoundsForRepaint(
+LayoutRect RenderBox::outlineBoundsForRepaint(
     RenderBoxModelObject* repaintContainer,
-    IntPoint* cachedOffsetToRepaintContainer) const {
-  IntRect box = borderBoundingBox();
+    LayoutPoint* cachedOffsetToRepaintContainer) const {
+  LayoutRect box = borderBoundingBox();
   adjustRectForOutlineAndShadow(box);
 
   FloatQuad containerRelativeQuad = FloatRect(box);
@@ -527,11 +528,11 @@ void RenderBox::addFocusRingRects(Vector<LayoutRect>& rects,
     rects.append(LayoutRect(additionalOffset, size()));
 }
 
-IntRect RenderBox::reflectionBox() const {
-  IntRect result;
+LayoutRect RenderBox::reflectionBox() const {
+  LayoutRect result;
   if (!style()->boxReflect())
     return result;
-  IntRect box = borderBoxRect();
+  LayoutRect box = borderBoxRect();
   result = box;
   switch (style()->boxReflect()->direction()) {
     case ReflectionBelow:
@@ -559,12 +560,12 @@ int RenderBox::reflectionOffset() const {
   return style()->boxReflect()->offset().calcValue(borderBoxRect().height());
 }
 
-IntRect RenderBox::reflectedRect(const IntRect& r) const {
+LayoutRect RenderBox::reflectedRect(const LayoutRect& r) const {
   if (!style()->boxReflect())
-    return IntRect();
+    return LayoutRect();
 
-  IntRect box = borderBoxRect();
-  IntRect result = r;
+  LayoutRect box = borderBoxRect();
+  LayoutRect result = r;
   switch (style()->boxReflect()->direction()) {
     case ReflectionBelow:
       result.setY(box.maxY() + reflectionOffset() + (box.maxY() - r.maxY()));
@@ -594,11 +595,11 @@ bool RenderBox::includeHorizontalScrollbarSize() const {
          (style()->overflowX() == OSCROLL || style()->overflowX() == OAUTO);
 }
 
-int RenderBox::verticalScrollbarWidth() const {
+LayoutUnit RenderBox::verticalScrollbarWidth() const {
   return includeVerticalScrollbarSize() ? layer()->verticalScrollbarWidth() : 0;
 }
 
-int RenderBox::horizontalScrollbarHeight() const {
+LayoutUnit RenderBox::horizontalScrollbarHeight() const {
   return includeHorizontalScrollbarSize() ? layer()->horizontalScrollbarHeight()
                                           : 0;
 }
@@ -747,13 +748,13 @@ LayoutUnit RenderBox::computeBorderBoxLogicalHeight(LayoutUnit height) const {
 LayoutUnit RenderBox::computeContentBoxLogicalWidth(LayoutUnit width) const {
   if (style()->boxSizing() == BORDER_BOX)
     width -= borderAndPaddingLogicalWidth();
-  return max(0, width);
+  return max<LayoutUnit>(0, width);
 }
 
 LayoutUnit RenderBox::computeContentBoxLogicalHeight(LayoutUnit height) const {
   if (style()->boxSizing() == BORDER_BOX)
     height -= borderAndPaddingLogicalHeight();
-  return max(0, height);
+  return max<LayoutUnit>(0, height);
 }
 
 // Hit Testing
@@ -1025,12 +1026,12 @@ void RenderBox::paintMaskImages(const PaintInfo& paintInfo,
     paintInfo.context->endTransparencyLayer();
 }
 
-IntRect RenderBox::maskClipRect() {
-  IntRect bbox = borderBoxRect();
+LayoutRect RenderBox::maskClipRect() {
+  LayoutRect bbox = borderBoxRect();
   if (style()->maskBoxImage().image())
     return bbox;
 
-  IntRect result;
+  LayoutRect result;
   for (const FillLayer* maskLayer = style()->maskLayers(); maskLayer;
        maskLayer = maskLayer->next()) {
     if (maskLayer->image()) {
@@ -1108,7 +1109,7 @@ void RenderBox::imageChanged(WrappedImagePtr image, const IntRect*) {
 bool RenderBox::repaintLayerRectsForImage(WrappedImagePtr image,
                                           const FillLayer* layers,
                                           bool drawingBackground) {
-  IntRect rendererRect;
+  LayoutRect rendererRect;
   RenderBox* layerRenderer = 0;
 
   for (const FillLayer* curLayer = layers; curLayer;
@@ -1127,8 +1128,8 @@ bool RenderBox::repaintLayerRectsForImage(WrappedImagePtr image,
         if (drawingRootBackground) {
           layerRenderer = view();
 
-          int rw;
-          int rh;
+          LayoutUnit rw;
+          LayoutUnit rh;
 
           if (FrameView* frameView = toRenderView(layerRenderer)->frameView()) {
             rw = frameView->contentsWidth();
@@ -1137,18 +1138,18 @@ bool RenderBox::repaintLayerRectsForImage(WrappedImagePtr image,
             rw = layerRenderer->width();
             rh = layerRenderer->height();
           }
-          rendererRect =
-              IntRect(-layerRenderer->marginLeft(), -layerRenderer->marginTop(),
-                      max(layerRenderer->width() + layerRenderer->marginLeft() +
-                              layerRenderer->marginRight() +
-                              layerRenderer->borderLeft() +
-                              layerRenderer->borderRight(),
-                          rw),
-                      max(layerRenderer->height() + layerRenderer->marginTop() +
-                              layerRenderer->marginBottom() +
-                              layerRenderer->borderTop() +
-                              layerRenderer->borderBottom(),
-                          rh));
+          rendererRect = LayoutRect(
+              -layerRenderer->marginLeft(), -layerRenderer->marginTop(),
+              max(layerRenderer->width() + layerRenderer->marginLeft() +
+                      layerRenderer->marginRight() +
+                      layerRenderer->borderLeft() +
+                      layerRenderer->borderRight(),
+                  rw),
+              max(layerRenderer->height() + layerRenderer->marginTop() +
+                      layerRenderer->marginBottom() +
+                      layerRenderer->borderTop() +
+                      layerRenderer->borderBottom(),
+                  rh));
         } else {
           layerRenderer = this;
           rendererRect = borderBoxRect();
@@ -1223,7 +1224,7 @@ bool RenderBox::pushContentsClip(PaintInfo& paintInfo,
   paintInfo.context->save();
   if (style()->hasBorderRadius())
     paintInfo.context->addRoundedRectClip(
-        style()->getRoundedBorderFor(IntRect(accumulatedOffset, size())));
+        style()->getRoundedBorderFor(LayoutRect(accumulatedOffset, size())));
   paintInfo.context->clip(clipRect);
   return true;
 }
@@ -1243,13 +1244,14 @@ void RenderBox::popContentsClip(PaintInfo& paintInfo,
     paintInfo.phase = originalPhase;
 }
 
-IntRect RenderBox::overflowClipRect(const IntPoint& location,
-                                    OverlayScrollbarSizeRelevancy relevancy) {
+LayoutRect RenderBox::overflowClipRect(
+    const LayoutPoint& location,
+    OverlayScrollbarSizeRelevancy relevancy) {
   // FIXME: When overflow-clip (CSS3) is implemented, we'll obtain the property
   // here.
-  IntRect clipRect(location + IntSize(borderLeft(), borderTop()),
-                   size() - IntSize(borderLeft() + borderRight(),
-                                    borderTop() + borderBottom()));
+  LayoutRect clipRect(location + LayoutSize(borderLeft(), borderTop()),
+                      size() - LayoutSize(borderLeft() + borderRight(),
+                                          borderTop() + borderBottom()));
 
   // Subtract out scrollbars if we have them.
   if (layer())
@@ -1259,10 +1261,10 @@ IntRect RenderBox::overflowClipRect(const IntPoint& location,
   return clipRect;
 }
 
-IntRect RenderBox::clipRect(const IntPoint& location) {
-  IntRect clipRect(location, size());
+LayoutRect RenderBox::clipRect(const LayoutPoint& location) {
+  LayoutRect clipRect(location, size());
   if (!style()->clipLeft().isAuto()) {
-    int c = style()->clipLeft().calcValue(width());
+    LayoutUnit c = style()->clipLeft().calcValue(width());
     clipRect.move(c, 0);
     clipRect.contract(c, 0);
   }
@@ -1271,7 +1273,7 @@ IntRect RenderBox::clipRect(const IntPoint& location) {
     clipRect.contract(width() - style()->clipRight().calcValue(width()), 0);
 
   if (!style()->clipTop().isAuto()) {
-    int c = style()->clipTop().calcValue(height());
+    LayoutUnit c = style()->clipTop().calcValue(height());
     clipRect.move(0, c);
     clipRect.contract(0, c);
   }
@@ -1282,14 +1284,14 @@ IntRect RenderBox::clipRect(const IntPoint& location) {
   return clipRect;
 }
 
-int RenderBox::containingBlockLogicalWidthForContent() const {
+LayoutUnit RenderBox::containingBlockLogicalWidthForContent() const {
   RenderBlock* cb = containingBlock();
   if (shrinkToAvoidFloats())
     return cb->availableLogicalWidthForLine(y(), false);
   return cb->availableLogicalWidth();
 }
 
-int RenderBox::perpendicularContainingBlockLogicalHeight() const {
+LayoutUnit RenderBox::perpendicularContainingBlockLogicalHeight() const {
   RenderBlock* cb = containingBlock();
   RenderStyle* containingBlockStyle = cb->style();
   Length logicalHeightLength = containingBlockStyle->logicalHeight();
@@ -1504,7 +1506,7 @@ void RenderBox::positionLineBox(InlineBox* box) {
     box->remove();
     box->destroy(renderArena());
   } else if (isReplaced()) {
-    setLocation(roundedIntPoint(FloatPoint(box->x(), box->y())));
+    setLocation(roundedLayoutPoint(FloatPoint(box->x(), box->y())));
     m_inlineBoxWrapper = box;
   }
 }
@@ -1518,13 +1520,13 @@ void RenderBox::deleteLineBoxWrapper() {
   }
 }
 
-IntRect RenderBox::clippedOverflowRectForRepaint(
+LayoutRect RenderBox::clippedOverflowRectForRepaint(
     RenderBoxModelObject* repaintContainer) const {
   if (style()->visibility() != VISIBLE &&
       !enclosingLayer()->hasVisibleContent())
-    return IntRect();
+    return LayoutRect();
 
-  IntRect r = visualOverflowRect();
+  LayoutRect r = visualOverflowRect();
 
   RenderView* v = view();
   if (v) {
@@ -1552,7 +1554,7 @@ IntRect RenderBox::clippedOverflowRectForRepaint(
 }
 
 void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                      IntRect& rect,
+                                      LayoutRect& rect,
                                       bool fixed) const {
   // The rect we compute at each step is shifted by our x/y offset in the parent
   // container's coordinate space.
@@ -1605,7 +1607,7 @@ void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
 
   if (isWritingModeRoot() && !isPositioned())
     flipForWritingMode(rect);
-  IntPoint topLeft = rect.location();
+  LayoutPoint topLeft = rect.location();
   topLeft.move(x(), y());
 
   EPosition position = style()->position();
@@ -1638,7 +1640,7 @@ void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
       position != FixedPosition) {
     RenderBlock* cb = toRenderBlock(o);
     if (cb->hasColumns()) {
-      IntRect repaintRect(topLeft, rect.size());
+      LayoutRect repaintRect(topLeft, rect.size());
       cb->adjustRectForColumns(repaintRect);
       topLeft = repaintRect.location();
       rect = repaintRect;
@@ -1661,8 +1663,8 @@ void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
         containerBox->layer()
             ->scrolledContentOffset();  // For overflow:auto/scroll/hidden.
 
-    IntRect repaintRect(topLeft, rect.size());
-    IntRect boxRect(IntPoint(), containerBox->layer()->size());
+    LayoutRect repaintRect(topLeft, rect.size());
+    LayoutRect boxRect(LayoutPoint(), containerBox->layer()->size());
     rect = intersection(repaintRect, boxRect);
     if (rect.isEmpty())
       return;
@@ -1672,7 +1674,8 @@ void RenderBox::computeRectForRepaint(RenderBoxModelObject* repaintContainer,
   if (containerSkipped) {
     // If the repaintContainer is below o, then we need to map the rect into
     // repaintContainer's coordinates.
-    IntSize containerOffset = repaintContainer->offsetFromAncestorContainer(o);
+    LayoutSize containerOffset =
+        repaintContainer->offsetFromAncestorContainer(o);
     rect.move(-containerOffset);
     return;
   }
@@ -1742,10 +1745,11 @@ void RenderBox::computeLogicalWidth() {
                                   : style()->logicalWidth();
 
   RenderBlock* cb = containingBlock();
-  int containerLogicalWidth = max(0, containingBlockLogicalWidthForContent());
+  LayoutUnit containerLogicalWidth =
+      max<LayoutUnit>(0, containingBlockLogicalWidthForContent());
   bool hasPerpendicularContainingBlock =
       cb->isHorizontalWritingMode() != isHorizontalWritingMode();
-  int containerWidthInInlineDirection = containerLogicalWidth;
+  LayoutUnit containerWidthInInlineDirection = containerLogicalWidth;
   if (hasPerpendicularContainingBlock)
     containerWidthInInlineDirection =
         perpendicularContainingBlockLogicalHeight();
@@ -1755,9 +1759,9 @@ void RenderBox::computeLogicalWidth() {
     setMarginStart(style()->marginStart().calcMinValue(containerLogicalWidth));
     setMarginEnd(style()->marginEnd().calcMinValue(containerLogicalWidth));
     if (treatAsReplaced)
-      setLogicalWidth(
-          max(logicalWidthLength.value() + borderAndPaddingLogicalWidth(),
-              minPreferredLogicalWidth()));
+      setLogicalWidth(max<LayoutUnit>(
+          logicalWidthLength.calcFloatValue(0) + borderAndPaddingLogicalWidth(),
+          minPreferredLogicalWidth()));
     return;
   }
 
@@ -1772,7 +1776,7 @@ void RenderBox::computeLogicalWidth() {
 
     // Calculate MaxLogicalWidth
     if (!style()->logicalMaxWidth().isUndefined()) {
-      int maxLogicalWidth = computeLogicalWidthUsing(
+      LayoutUnit maxLogicalWidth = computeLogicalWidthUsing(
           MaxLogicalWidth, containerWidthInInlineDirection);
       if (logicalWidth() > maxLogicalWidth) {
         setLogicalWidth(maxLogicalWidth);
@@ -1781,7 +1785,7 @@ void RenderBox::computeLogicalWidth() {
     }
 
     // Calculate MinLogicalWidth
-    int minLogicalWidth = computeLogicalWidthUsing(
+    LayoutUnit minLogicalWidth = computeLogicalWidthUsing(
         MinLogicalWidth, containerWidthInInlineDirection);
     if (logicalWidth() < minLogicalWidth) {
       setLogicalWidth(minLogicalWidth);
@@ -1923,7 +1927,7 @@ void RenderBox::computeInlineDirectionMargins(RenderBlock* containingBlock,
       (!marginStartLength.isAuto() && !marginEndLength.isAuto() &&
        containingBlock->style()->textAlign() == WEBKIT_CENTER)) {
     containingBlock->setMarginStartForChild(
-        this, max(0, (containerWidth - childWidth) / 2));
+        this, max<LayoutUnit>(0, (containerWidth - childWidth) / 2));
     containingBlock->setMarginEndForChild(
         this, containerWidth - childWidth -
                   containingBlock->marginStartForChild(this));
@@ -2035,6 +2039,8 @@ void RenderBox::computeLogicalHeight() {
     LayoutUnit heightResult;
     if (checkMinMaxHeight) {
       heightResult = computeLogicalHeightUsing(style()->logicalHeight());
+      // FIXME: Use < 0 or roughlyEquals when we move to float, see
+      // https://bugs.webkit.org/show_bug.cgi?id=66148
       if (heightResult == -1)
         heightResult = logicalHeight();
       LayoutUnit minH = computeLogicalHeightUsing(
@@ -2113,6 +2119,8 @@ LayoutUnit RenderBox::computeLogicalHeightUsing(const Length& h) {
       logicalHeight = h.value();
     else if (h.isPercent())
       logicalHeight = computePercentageLogicalHeight(h);
+    // FIXME: Use < 0 or roughlyEquals when we move to float, see
+    // https://bugs.webkit.org/show_bug.cgi?id=66148
     if (logicalHeight != -1) {
       logicalHeight = computeBorderBoxLogicalHeight(logicalHeight);
       return logicalHeight;
@@ -2200,6 +2208,8 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(const Length& height) {
     // We need to recur and compute the percentage height for our containing
     // block.
     result = cb->computePercentageLogicalHeight(cb->style()->logicalHeight());
+    // FIXME: Use < 0 or roughlyEquals when we move to float, see
+    // https://bugs.webkit.org/show_bug.cgi?id=66148
     if (result != -1)
       result = cb->computeContentBoxLogicalHeight(result);
   } else if (cb->isRenderView() ||
@@ -2219,6 +2229,8 @@ LayoutUnit RenderBox::computePercentageLogicalHeight(const Length& height) {
     // computePercentageLogicalHeight on a positioned containing block.
     result = cb->computeContentBoxLogicalHeight(cb->availableLogicalHeight());
 
+  // FIXME: Use < 0 or roughlyEquals when we move to float, see
+  // https://bugs.webkit.org/show_bug.cgi?id=66148
   if (result != -1) {
     result = height.calcValue(result);
     if (includeBorderPadding) {
@@ -2418,7 +2430,7 @@ void RenderBox::computeBlockDirectionMargins(RenderBlock* containingBlock) {
 
   // Margins are calculated with respect to the logical width of
   // the containing block (8.3)
-  int cw = containingBlockLogicalWidthForContent();
+  LayoutUnit cw = containingBlockLogicalWidthForContent();
 
   RenderStyle* containingBlockStyle = containingBlock->style();
   containingBlock->setMarginBeforeForChild(
@@ -2448,8 +2460,8 @@ int RenderBox::containingBlockLogicalWidthForPositioned(
   if (!first || !last)
     return 0;
 
-  int fromLeft;
-  int fromRight;
+  LayoutUnit fromLeft;
+  LayoutUnit fromRight;
   if (containingBlock->style()->isLeftToRightDirection()) {
     fromLeft = first->logicalLeft() + first->borderLogicalLeft();
     fromRight =
@@ -2460,7 +2472,7 @@ int RenderBox::containingBlockLogicalWidthForPositioned(
     fromLeft = last->logicalLeft() + last->borderLogicalLeft();
   }
 
-  return max(0, (fromRight - fromLeft));
+  return max<LayoutUnit>(0, fromRight - fromLeft);
 }
 
 int RenderBox::containingBlockLogicalHeightForPositioned(
@@ -2484,8 +2496,8 @@ int RenderBox::containingBlockLogicalHeightForPositioned(
   if (!first || !last)
     return 0;
 
-  int heightResult;
-  IntRect boundingBox = flow->linesBoundingBox();
+  LayoutUnit heightResult;
+  LayoutRect boundingBox = flow->linesBoundingBox();
   if (containingBlock->isHorizontalWritingMode())
     heightResult = boundingBox.height();
   else
@@ -2508,8 +2520,8 @@ static void computeInlineStaticDistance(
   // FIXME: The static distance computation has not been patched for mixed
   // writing modes yet.
   if (containerDirection == LTR) {
-    int staticPosition = child->layer()->staticInlinePosition() -
-                         containerBlock->borderLogicalLeft();
+    LayoutUnit staticPosition = child->layer()->staticInlinePosition() -
+                                containerBlock->borderLogicalLeft();
     for (RenderObject* curr = child->parent(); curr && curr != containerBlock;
          curr = curr->container()) {
       if (curr->isBox())
@@ -2518,9 +2530,9 @@ static void computeInlineStaticDistance(
     logicalLeft.setValue(Fixed, staticPosition);
   } else {
     RenderBox* enclosingBox = child->parent()->enclosingBox();
-    int staticPosition = child->layer()->staticInlinePosition() +
-                         containerLogicalWidth +
-                         containerBlock->borderLogicalRight();
+    LayoutUnit staticPosition = child->layer()->staticInlinePosition() +
+                                containerLogicalWidth +
+                                containerBlock->borderLogicalRight();
     staticPosition -= enclosingBox->logicalWidth();
     for (RenderObject* curr = enclosingBox; curr && curr != containerBlock;
          curr = curr->container()) {
@@ -2571,7 +2583,7 @@ void RenderBox::computePositionedLogicalWidth() {
   const RenderBoxModelObject* containerBlock =
       toRenderBoxModelObject(container());
 
-  const int containerLogicalWidth =
+  const LayoutUnit containerLogicalWidth =
       containingBlockLogicalWidthForPositioned(containerBlock);
 
   // To match WinIE, in quirks mode use the parent's 'direction' property
@@ -2581,13 +2593,15 @@ void RenderBox::computePositionedLogicalWidth() {
                                          : containerBlock->style()->direction();
 
   bool isHorizontal = isHorizontalWritingMode();
-  const int bordersPlusPadding = borderAndPaddingLogicalWidth();
+  const LayoutUnit bordersPlusPadding = borderAndPaddingLogicalWidth();
   const Length marginLogicalLeft =
       isHorizontal ? style()->marginLeft() : style()->marginTop();
   const Length marginLogicalRight =
       isHorizontal ? style()->marginRight() : style()->marginBottom();
-  int& marginLogicalLeftAlias = isHorizontal ? m_marginLeft : m_marginTop;
-  int& marginLogicalRightAlias = isHorizontal ? m_marginRight : m_marginBottom;
+  LayoutUnit& marginLogicalLeftAlias =
+      isHorizontal ? m_marginLeft : m_marginTop;
+  LayoutUnit& marginLogicalRightAlias =
+      isHorizontal ? m_marginRight : m_marginBottom;
 
   Length logicalLeft = style()->logicalLeft();
   Length logicalRight = style()->logicalRight();
@@ -2627,8 +2641,8 @@ void RenderBox::computePositionedLogicalWidth() {
                               containerLogicalWidth, containerDirection);
 
   // Calculate constraint equation values for 'width' case.
-  int logicalWidthResult;
-  int logicalLeftResult;
+  LayoutUnit logicalWidthResult;
+  LayoutUnit logicalLeftResult;
   computePositionedLogicalWidthUsing(
       style()->logicalWidth(), containerBlock, containerDirection,
       containerLogicalWidth, bordersPlusPadding, logicalLeft, logicalRight,
@@ -2639,10 +2653,10 @@ void RenderBox::computePositionedLogicalWidth() {
 
   // Calculate constraint equation values for 'max-width' case.
   if (!style()->logicalMaxWidth().isUndefined()) {
-    int maxLogicalWidth;
-    int maxMarginLogicalLeft;
-    int maxMarginLogicalRight;
-    int maxLogicalLeftPos;
+    LayoutUnit maxLogicalWidth;
+    LayoutUnit maxMarginLogicalLeft;
+    LayoutUnit maxMarginLogicalRight;
+    LayoutUnit maxLogicalLeftPos;
 
     computePositionedLogicalWidthUsing(
         style()->logicalMaxWidth(), containerBlock, containerDirection,
@@ -2660,10 +2674,10 @@ void RenderBox::computePositionedLogicalWidth() {
 
   // Calculate constraint equation values for 'min-width' case.
   if (!style()->logicalMinWidth().isZero()) {
-    int minLogicalWidth;
-    int minMarginLogicalLeft;
-    int minMarginLogicalRight;
-    int minLogicalLeftPos;
+    LayoutUnit minLogicalWidth;
+    LayoutUnit minMarginLogicalLeft;
+    LayoutUnit minMarginLogicalRight;
+    LayoutUnit minLogicalLeftPos;
 
     computePositionedLogicalWidthUsing(
         style()->logicalMinWidth(), containerBlock, containerDirection,
@@ -2696,11 +2710,11 @@ void RenderBox::computePositionedLogicalWidth() {
 }
 
 static void computeLogicalLeftPositionedOffset(
-    int& logicalLeftPos,
+    LayoutUnit& logicalLeftPos,
     const RenderBox* child,
-    int logicalWidthValue,
+    LayoutUnit logicalWidthValue,
     const RenderBoxModelObject* containerBlock,
-    int containerLogicalWidth) {
+    LayoutUnit containerLogicalWidth) {
   // Deal with differing writing modes here.  Our offset needs to be in the
   // containing block's coordinate space. If the containing block is flipped
   // along this axis, then we need to flip the coordinate.  This can only happen
@@ -2722,21 +2736,21 @@ void RenderBox::computePositionedLogicalWidthUsing(
     Length logicalWidth,
     const RenderBoxModelObject* containerBlock,
     TextDirection containerDirection,
-    int containerLogicalWidth,
-    int bordersPlusPadding,
+    LayoutUnit containerLogicalWidth,
+    LayoutUnit bordersPlusPadding,
     Length logicalLeft,
     Length logicalRight,
     Length marginLogicalLeft,
     Length marginLogicalRight,
-    int& logicalWidthValue,
-    int& marginLogicalLeftValue,
-    int& marginLogicalRightValue,
-    int& logicalLeftPos) {
+    LayoutUnit& logicalWidthValue,
+    LayoutUnit& marginLogicalLeftValue,
+    LayoutUnit& marginLogicalRightValue,
+    LayoutUnit& logicalLeftPos) {
   // 'left' and 'right' cannot both be 'auto' because one would of been
   // converted to the static position already
   ASSERT(!(logicalLeft.isAuto() && logicalRight.isAuto()));
 
-  int logicalLeftValue = 0;
+  LayoutUnit logicalLeftValue = 0;
 
   bool logicalWidthIsAuto = logicalWidth.isIntrinsicOrAuto();
   bool logicalLeftIsAuto = logicalLeft.isAuto();
@@ -2762,7 +2776,7 @@ void RenderBox::computePositionedLogicalWidthUsing(
     logicalWidthValue = computeContentBoxLogicalWidth(
         logicalWidth.calcValue(containerLogicalWidth));
 
-    const int availableSpace =
+    const LayoutUnit availableSpace =
         containerLogicalWidth -
         (logicalLeftValue + logicalWidthValue +
          logicalRight.calcValue(containerLogicalWidth) + bordersPlusPadding);
@@ -2855,7 +2869,7 @@ void RenderBox::computePositionedLogicalWidthUsing(
     marginLogicalRightValue =
         marginLogicalRight.calcMinValue(containerLogicalWidth);
 
-    const int availableSpace =
+    const LayoutUnit availableSpace =
         containerLogicalWidth -
         (marginLogicalLeftValue + marginLogicalRightValue + bordersPlusPadding);
 
@@ -2863,12 +2877,15 @@ void RenderBox::computePositionedLogicalWidthUsing(
     // Use rule/case that applies.
     if (logicalLeftIsAuto && logicalWidthIsAuto && !logicalRightIsAuto) {
       // RULE 1: (use shrink-to-fit for width, and solve of left)
-      int logicalRightValue = logicalRight.calcValue(containerLogicalWidth);
+      LayoutUnit logicalRightValue =
+          logicalRight.calcValue(containerLogicalWidth);
 
       // FIXME: would it be better to have shrink-to-fit in one step?
-      int preferredWidth = maxPreferredLogicalWidth() - bordersPlusPadding;
-      int preferredMinWidth = minPreferredLogicalWidth() - bordersPlusPadding;
-      int availableWidth = availableSpace - logicalRightValue;
+      LayoutUnit preferredWidth =
+          maxPreferredLogicalWidth() - bordersPlusPadding;
+      LayoutUnit preferredMinWidth =
+          minPreferredLogicalWidth() - bordersPlusPadding;
+      LayoutUnit availableWidth = availableSpace - logicalRightValue;
       logicalWidthValue =
           min(max(preferredMinWidth, availableWidth), preferredWidth);
       logicalLeftValue =
@@ -2878,9 +2895,11 @@ void RenderBox::computePositionedLogicalWidthUsing(
       logicalLeftValue = logicalLeft.calcValue(containerLogicalWidth);
 
       // FIXME: would it be better to have shrink-to-fit in one step?
-      int preferredWidth = maxPreferredLogicalWidth() - bordersPlusPadding;
-      int preferredMinWidth = minPreferredLogicalWidth() - bordersPlusPadding;
-      int availableWidth = availableSpace - logicalLeftValue;
+      LayoutUnit preferredWidth =
+          maxPreferredLogicalWidth() - bordersPlusPadding;
+      LayoutUnit preferredMinWidth =
+          minPreferredLogicalWidth() - bordersPlusPadding;
+      LayoutUnit availableWidth = availableSpace - logicalLeftValue;
       logicalWidthValue =
           min(max(preferredMinWidth, availableWidth), preferredWidth);
     } else if (logicalLeftIsAuto && !logicalWidthIsAuto &&
@@ -2942,7 +2961,7 @@ static void computeBlockStaticDistance(
 
   // FIXME: The static distance computation has not been patched for mixed
   // writing modes.
-  int staticLogicalTop =
+  LayoutUnit staticLogicalTop =
       child->layer()->staticBlockPosition() - containerBlock->borderBefore();
   for (RenderObject* curr = child->parent(); curr && curr != containerBlock;
        curr = curr->container()) {
@@ -2970,20 +2989,20 @@ void RenderBox::computePositionedLogicalHeight() {
   const RenderBoxModelObject* containerBlock =
       toRenderBoxModelObject(container());
 
-  const int containerLogicalHeight =
+  const LayoutUnit containerLogicalHeight =
       containingBlockLogicalHeightForPositioned(containerBlock);
 
   bool isHorizontal = isHorizontalWritingMode();
   bool isFlipped = style()->isFlippedBlocksWritingMode();
-  const int bordersPlusPadding = borderAndPaddingLogicalHeight();
+  const LayoutUnit bordersPlusPadding = borderAndPaddingLogicalHeight();
   const Length marginBefore = style()->marginBefore();
   const Length marginAfter = style()->marginAfter();
-  int& marginBeforeAlias = isHorizontal
-                               ? (isFlipped ? m_marginBottom : m_marginTop)
-                               : (isFlipped ? m_marginRight : m_marginLeft);
-  int& marginAfterAlias = isHorizontal
-                              ? (isFlipped ? m_marginTop : m_marginBottom)
-                              : (isFlipped ? m_marginLeft : m_marginRight);
+  LayoutUnit& marginBeforeAlias =
+      isHorizontal ? (isFlipped ? m_marginBottom : m_marginTop)
+                   : (isFlipped ? m_marginRight : m_marginLeft);
+  LayoutUnit& marginAfterAlias =
+      isHorizontal ? (isFlipped ? m_marginTop : m_marginBottom)
+                   : (isFlipped ? m_marginLeft : m_marginRight);
 
   Length logicalTop = style()->logicalTop();
   Length logicalBottom = style()->logicalBottom();
@@ -3009,8 +3028,8 @@ void RenderBox::computePositionedLogicalHeight() {
   // Calculate the static distance if needed.
   computeBlockStaticDistance(logicalTop, logicalBottom, this, containerBlock);
 
-  int logicalHeightResult;  // Needed to compute overflow.
-  int logicalTopPos;
+  LayoutUnit logicalHeightResult;  // Needed to compute overflow.
+  LayoutUnit logicalTopPos;
 
   // Calculate constraint equation values for 'height' case.
   computePositionedLogicalHeightUsing(
@@ -3025,10 +3044,10 @@ void RenderBox::computePositionedLogicalHeight() {
 
   // Calculate constraint equation values for 'max-height' case.
   if (!style()->logicalMaxHeight().isUndefined()) {
-    int maxLogicalHeight;
-    int maxMarginBefore;
-    int maxMarginAfter;
-    int maxLogicalTopPos;
+    LayoutUnit maxLogicalHeight;
+    LayoutUnit maxMarginBefore;
+    LayoutUnit maxMarginAfter;
+    LayoutUnit maxLogicalTopPos;
 
     computePositionedLogicalHeightUsing(
         style()->logicalMaxHeight(), containerBlock, containerLogicalHeight,
@@ -3046,10 +3065,10 @@ void RenderBox::computePositionedLogicalHeight() {
 
   // Calculate constraint equation values for 'min-height' case.
   if (!style()->logicalMinHeight().isZero()) {
-    int minLogicalHeight;
-    int minMarginBefore;
-    int minMarginAfter;
-    int minLogicalTopPos;
+    LayoutUnit minLogicalHeight;
+    LayoutUnit minMarginBefore;
+    LayoutUnit minMarginAfter;
+    LayoutUnit minLogicalTopPos;
 
     computePositionedLogicalHeightUsing(
         style()->logicalMinHeight(), containerBlock, containerLogicalHeight,
@@ -3070,11 +3089,11 @@ void RenderBox::computePositionedLogicalHeight() {
 }
 
 static void computeLogicalTopPositionedOffset(
-    int& logicalTopPos,
+    LayoutUnit& logicalTopPos,
     const RenderBox* child,
-    int logicalHeightValue,
+    LayoutUnit logicalHeightValue,
     const RenderBoxModelObject* containerBlock,
-    int containerLogicalHeight) {
+    LayoutUnit containerLogicalHeight) {
   // Deal with differing writing modes here.  Our offset needs to be in the
   // containing block's coordinate space. If the containing block is flipped
   // along this axis, then we need to flip the coordinate.  This can only happen
@@ -3108,23 +3127,23 @@ static void computeLogicalTopPositionedOffset(
 void RenderBox::computePositionedLogicalHeightUsing(
     Length logicalHeightLength,
     const RenderBoxModelObject* containerBlock,
-    int containerLogicalHeight,
-    int bordersPlusPadding,
+    LayoutUnit containerLogicalHeight,
+    LayoutUnit bordersPlusPadding,
     Length logicalTop,
     Length logicalBottom,
     Length marginBefore,
     Length marginAfter,
-    int& logicalHeightValue,
-    int& marginBeforeValue,
-    int& marginAfterValue,
-    int& logicalTopPos) {
+    LayoutUnit& logicalHeightValue,
+    LayoutUnit& marginBeforeValue,
+    LayoutUnit& marginAfterValue,
+    LayoutUnit& logicalTopPos) {
   // 'top' and 'bottom' cannot both be 'auto' because 'top would of been
   // converted to the static position in computePositionedLogicalHeight()
   ASSERT(!(logicalTop.isAuto() && logicalBottom.isAuto()));
 
-  int contentLogicalHeight = logicalHeight() - bordersPlusPadding;
+  LayoutUnit contentLogicalHeight = logicalHeight() - bordersPlusPadding;
 
-  int logicalTopValue = 0;
+  LayoutUnit logicalTopValue = 0;
 
   bool logicalHeightIsAuto = logicalHeightLength.isAuto();
   bool logicalTopIsAuto = logicalTop.isAuto();
@@ -3152,7 +3171,7 @@ void RenderBox::computePositionedLogicalHeightUsing(
         logicalHeightLength.calcValue(containerLogicalHeight));
     logicalTopValue = logicalTop.calcValue(containerLogicalHeight);
 
-    const int availableSpace =
+    const LayoutUnit availableSpace =
         containerLogicalHeight -
         (logicalTopValue + logicalHeightValue +
          logicalBottom.calcValue(containerLogicalHeight) + bordersPlusPadding);
@@ -3208,7 +3227,7 @@ void RenderBox::computePositionedLogicalHeightUsing(
     marginBeforeValue = marginBefore.calcMinValue(containerLogicalHeight);
     marginAfterValue = marginAfter.calcMinValue(containerLogicalHeight);
 
-    const int availableSpace =
+    const LayoutUnit availableSpace =
         containerLogicalHeight -
         (marginBeforeValue + marginAfterValue + bordersPlusPadding);
 
@@ -3236,10 +3255,10 @@ void RenderBox::computePositionedLogicalHeightUsing(
                !logicalBottomIsAuto) {
       // RULE 5: (solve of height)
       logicalTopValue = logicalTop.calcValue(containerLogicalHeight);
-      logicalHeightValue =
-          max(0, availableSpace -
-                     (logicalTopValue +
-                      logicalBottom.calcValue(containerLogicalHeight)));
+      logicalHeightValue = max<LayoutUnit>(
+          0,
+          availableSpace - (logicalTopValue +
+                            logicalBottom.calcValue(containerLogicalHeight)));
     } else if (!logicalTopIsAuto && !logicalHeightIsAuto &&
                logicalBottomIsAuto) {
       // RULE 6: (no need solve of bottom)
@@ -3267,7 +3286,7 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
   const RenderBoxModelObject* containerBlock =
       toRenderBoxModelObject(container());
 
-  const int containerLogicalWidth =
+  const LayoutUnit containerLogicalWidth =
       containingBlockLogicalWidthForPositioned(containerBlock);
 
   // To match WinIE, in quirks mode use the parent's 'direction' property
@@ -3284,8 +3303,10 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
       isHorizontal ? style()->marginLeft() : style()->marginTop();
   Length marginLogicalRight =
       isHorizontal ? style()->marginRight() : style()->marginBottom();
-  int& marginLogicalLeftAlias = isHorizontal ? m_marginLeft : m_marginTop;
-  int& marginLogicalRightAlias = isHorizontal ? m_marginRight : m_marginBottom;
+  LayoutUnit& marginLogicalLeftAlias =
+      isHorizontal ? m_marginLeft : m_marginTop;
+  LayoutUnit& marginLogicalRightAlias =
+      isHorizontal ? m_marginRight : m_marginBottom;
 
   /*-----------------------------------------------------------------------*\
    * 1. The used value of 'width' is determined as for inline replaced
@@ -3297,7 +3318,7 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
   // correct max/min in the non-replaced version, are not necessary.
   setLogicalWidth(computeReplacedLogicalWidth() +
                   borderAndPaddingLogicalWidth());
-  const int availableSpace = containerLogicalWidth - logicalWidth();
+  const LayoutUnit availableSpace = containerLogicalWidth - logicalWidth();
 
   /*-----------------------------------------------------------------------*\
    * 2. If both 'left' and 'right' have the value 'auto', then if 'direction'
@@ -3327,8 +3348,8 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
    *    ('rtl'), set 'margin-left' ('margin-right') to zero and solve for
    *    'margin-right' ('margin-left').
   \*-----------------------------------------------------------------------*/
-  int logicalLeftValue = 0;
-  int logicalRightValue = 0;
+  LayoutUnit logicalLeftValue = 0;
+  LayoutUnit logicalRightValue = 0;
 
   if (marginLogicalLeft.isAuto() && marginLogicalRight.isAuto()) {
     // 'left' and 'right' cannot be 'auto' due to step 3
@@ -3337,7 +3358,8 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
     logicalLeftValue = logicalLeft.calcValue(containerLogicalWidth);
     logicalRightValue = logicalRight.calcValue(containerLogicalWidth);
 
-    int difference = availableSpace - (logicalLeftValue + logicalRightValue);
+    LayoutUnit difference =
+        availableSpace - (logicalLeftValue + logicalRightValue);
     if (difference > 0) {
       marginLogicalLeftAlias = difference / 2;  // split the difference
       marginLogicalRightAlias =
@@ -3414,9 +3436,9 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
   \*-----------------------------------------------------------------------*/
   // NOTE:  It is not necessary to solve for 'right' when the direction is
   // LTR because the value is not used.
-  int totalLogicalWidth = logicalWidth() + logicalLeftValue +
-                          logicalRightValue + marginLogicalLeftAlias +
-                          marginLogicalRightAlias;
+  LayoutUnit totalLogicalWidth = logicalWidth() + logicalLeftValue +
+                                 logicalRightValue + marginLogicalLeftAlias +
+                                 marginLogicalRightAlias;
   if (totalLogicalWidth > containerLogicalWidth && (containerDirection == RTL))
     logicalLeftValue =
         containerLogicalWidth - (totalLogicalWidth - logicalLeftValue);
@@ -3446,7 +3468,7 @@ void RenderBox::computePositionedLogicalWidthReplaced() {
     }
   }
 
-  int logicalLeftPos = logicalLeftValue + marginLogicalLeftAlias;
+  LayoutUnit logicalLeftPos = logicalLeftValue + marginLogicalLeftAlias;
   computeLogicalLeftPositionedOffset(logicalLeftPos, this, logicalWidth(),
                                      containerBlock, containerLogicalWidth);
   setLogicalLeft(logicalLeftPos);
@@ -3464,7 +3486,7 @@ void RenderBox::computePositionedLogicalHeightReplaced() {
   const RenderBoxModelObject* containerBlock =
       toRenderBoxModelObject(container());
 
-  const int containerLogicalHeight =
+  const LayoutUnit containerLogicalHeight =
       containingBlockLogicalHeightForPositioned(containerBlock);
 
   // Variables to solve.
@@ -3472,12 +3494,12 @@ void RenderBox::computePositionedLogicalHeightReplaced() {
   bool isFlipped = style()->isFlippedBlocksWritingMode();
   Length marginBefore = style()->marginBefore();
   Length marginAfter = style()->marginAfter();
-  int& marginBeforeAlias = isHorizontal
-                               ? (isFlipped ? m_marginBottom : m_marginTop)
-                               : (isFlipped ? m_marginRight : m_marginLeft);
-  int& marginAfterAlias = isHorizontal
-                              ? (isFlipped ? m_marginTop : m_marginBottom)
-                              : (isFlipped ? m_marginLeft : m_marginRight);
+  LayoutUnit& marginBeforeAlias =
+      isHorizontal ? (isFlipped ? m_marginBottom : m_marginTop)
+                   : (isFlipped ? m_marginRight : m_marginLeft);
+  LayoutUnit& marginAfterAlias =
+      isHorizontal ? (isFlipped ? m_marginTop : m_marginBottom)
+                   : (isFlipped ? m_marginLeft : m_marginRight);
 
   Length logicalTop = style()->logicalTop();
   Length logicalBottom = style()->logicalBottom();
@@ -3492,7 +3514,7 @@ void RenderBox::computePositionedLogicalHeightReplaced() {
   // correct max/min in the non-replaced version, are not necessary.
   setLogicalHeight(computeReplacedLogicalHeight() +
                    borderAndPaddingLogicalHeight());
-  const int availableSpace = containerLogicalHeight - logicalHeight();
+  const LayoutUnit availableSpace = containerLogicalHeight - logicalHeight();
 
   /*-----------------------------------------------------------------------*\
    * 2. If both 'top' and 'bottom' have the value 'auto', replace 'top'
@@ -3519,8 +3541,8 @@ void RenderBox::computePositionedLogicalHeightReplaced() {
    *    'auto', solve the equation under the extra constraint that the two
    *    margins must get equal values.
   \*-----------------------------------------------------------------------*/
-  int logicalTopValue = 0;
-  int logicalBottomValue = 0;
+  LayoutUnit logicalTopValue = 0;
+  LayoutUnit logicalBottomValue = 0;
 
   if (marginBefore.isAuto() && marginAfter.isAuto()) {
     // 'top' and 'bottom' cannot be 'auto' due to step 2 and 3 combined.
@@ -3529,7 +3551,8 @@ void RenderBox::computePositionedLogicalHeightReplaced() {
     logicalTopValue = logicalTop.calcValue(containerLogicalHeight);
     logicalBottomValue = logicalBottom.calcValue(containerLogicalHeight);
 
-    int difference = availableSpace - (logicalTopValue + logicalBottomValue);
+    LayoutUnit difference =
+        availableSpace - (logicalTopValue + logicalBottomValue);
     // NOTE: This may result in negative values.
     marginBeforeAlias = difference / 2;  // split the difference
     marginAfterAlias =
@@ -3589,15 +3612,15 @@ void RenderBox::computePositionedLogicalHeightReplaced() {
   // or not.
 
   // Use computed values to calculate the vertical position.
-  int logicalTopPos = logicalTopValue + marginBeforeAlias;
+  LayoutUnit logicalTopPos = logicalTopValue + marginBeforeAlias;
   computeLogicalTopPositionedOffset(logicalTopPos, this, logicalHeight(),
                                     containerBlock, containerLogicalHeight);
   setLogicalTop(logicalTopPos);
 }
 
-IntRect RenderBox::localCaretRect(InlineBox* box,
-                                  int caretOffset,
-                                  int* extraWidthToEndOfLine) {
+LayoutRect RenderBox::localCaretRect(InlineBox* box,
+                                     int caretOffset,
+                                     LayoutUnit* extraWidthToEndOfLine) {
   // VisiblePositions at offsets inside containers either a) refer to the
   // positions before/after
   // those containers (tables and select elements) or b) refer to the position
@@ -3607,16 +3630,16 @@ IntRect RenderBox::localCaretRect(InlineBox* box,
   // before/after elements.
 
   // FIXME: What about border and padding?
-  IntRect rect(x(), y(), caretWidth, height());
+  LayoutRect rect(x(), y(), caretWidth, height());
   bool ltr =
       box ? box->isLeftToRightDirection() : style()->isLeftToRightDirection();
 
   if ((!caretOffset) ^ ltr)
-    rect.move(IntSize(width() - caretWidth, 0));
+    rect.move(LayoutSize(width() - caretWidth, 0));
 
   if (box) {
     RootInlineBox* rootBox = box->root();
-    int top = rootBox->lineTop();
+    LayoutUnit top = rootBox->lineTop();
     rect.setY(top);
     rect.setHeight(rootBox->lineBottom() - top);
   }
@@ -3630,7 +3653,7 @@ IntRect RenderBox::localCaretRect(InlineBox* box,
   // giant tall-as-window insertion point
   //
   // FIXME: ignoring :first-line, missing good reason to take care of
-  int fontHeight = style()->fontMetrics().height();
+  LayoutUnit fontHeight = style()->fontMetrics().height();
   if (fontHeight > rect.height() || (!isReplaced() && !isTable()))
     rect.setHeight(fontHeight);
 
@@ -3857,23 +3880,24 @@ void RenderBox::clearLayoutOverflow() {
   m_overflow->resetLayoutOverflow(borderBoxRect());
 }
 
-int RenderBox::lineHeight(bool /*firstLine*/,
-                          LineDirectionMode direction,
-                          LinePositionMode /*linePositionMode*/) const {
+LayoutUnit RenderBox::lineHeight(bool /*firstLine*/,
+                                 LineDirectionMode direction,
+                                 LinePositionMode /*linePositionMode*/) const {
   if (isReplaced())
     return direction == HorizontalLine ? m_marginTop + height() + m_marginBottom
                                        : m_marginRight + width() + m_marginLeft;
   return 0;
 }
 
-int RenderBox::baselinePosition(FontBaseline baselineType,
-                                bool /*firstLine*/,
-                                LineDirectionMode direction,
-                                LinePositionMode /*linePositionMode*/) const {
+LayoutUnit RenderBox::baselinePosition(
+    FontBaseline baselineType,
+    bool /*firstLine*/,
+    LineDirectionMode direction,
+    LinePositionMode /*linePositionMode*/) const {
   if (isReplaced()) {
-    int result = direction == HorizontalLine
-                     ? m_marginTop + height() + m_marginBottom
-                     : m_marginRight + width() + m_marginLeft;
+    LayoutUnit result = direction == HorizontalLine
+                            ? m_marginTop + height() + m_marginBottom
+                            : m_marginRight + width() + m_marginLeft;
     if (baselineType == AlphabeticBaseline)
       return result;
     return result - result / 2;
@@ -3894,19 +3918,19 @@ RenderLayer* RenderBox::enclosingFloatPaintingLayer() const {
   return 0;
 }
 
-IntRect RenderBox::logicalVisualOverflowRectForPropagation(
+LayoutRect RenderBox::logicalVisualOverflowRectForPropagation(
     RenderStyle* parentStyle) const {
-  IntRect rect = visualOverflowRectForPropagation(parentStyle);
+  LayoutRect rect = visualOverflowRectForPropagation(parentStyle);
   if (!parentStyle->isHorizontalWritingMode())
     return rect.transposedRect();
   return rect;
 }
 
-IntRect RenderBox::visualOverflowRectForPropagation(
+LayoutRect RenderBox::visualOverflowRectForPropagation(
     RenderStyle* parentStyle) const {
   // If the writing modes of the child and parent match, then we don't have to
   // do anything fancy. Just return the result.
-  IntRect rect = visualOverflowRect();
+  LayoutRect rect = visualOverflowRect();
   if (parentStyle->writingMode() == style()->writingMode())
     return rect;
 
@@ -3923,18 +3947,18 @@ IntRect RenderBox::visualOverflowRectForPropagation(
   return rect;
 }
 
-IntRect RenderBox::logicalLayoutOverflowRectForPropagation(
+LayoutRect RenderBox::logicalLayoutOverflowRectForPropagation(
     RenderStyle* parentStyle) const {
-  IntRect rect = layoutOverflowRectForPropagation(parentStyle);
+  LayoutRect rect = layoutOverflowRectForPropagation(parentStyle);
   if (!parentStyle->isHorizontalWritingMode())
     return rect.transposedRect();
   return rect;
 }
 
-IntRect RenderBox::layoutOverflowRectForPropagation(
+LayoutRect RenderBox::layoutOverflowRectForPropagation(
     RenderStyle* parentStyle) const {
   // Only propagate interior layout overflow if we don't clip it.
-  IntRect rect = borderBoxRect();
+  LayoutRect rect = borderBoxRect();
   if (!hasOverflowClip())
     rect.unite(layoutOverflowRect());
 
@@ -4052,17 +4076,17 @@ void RenderBox::flipForWritingMode(FloatRect& rect) const {
     rect.setX(width() - rect.maxX());
 }
 
-IntSize RenderBox::locationOffsetIncludingFlipping() const {
+LayoutSize RenderBox::locationOffsetIncludingFlipping() const {
   RenderBlock* containerBlock = containingBlock();
   if (!containerBlock || containerBlock == this)
     return locationOffset();
 
-  IntRect rect(frameRect());
+  LayoutRect rect(frameRect());
   containerBlock->flipForWritingMode(rect);  // FIXME: This is wrong if we are
                                              // an absolutely positioned object
                                              // enclosed by a
                                              // relative-positioned inline.
-  return IntSize(rect.x(), rect.y());
+  return LayoutSize(rect.x(), rect.y());
 }
 
 }  // namespace WebCore
