@@ -62,7 +62,6 @@ class ContentLayerChromium : public TiledLayerChromium {
   virtual LayerTextureUpdater* textureUpdater() const {
     return m_textureUpdater.get();
   }
-  virtual void protectVisibleTileTextures();
 
   OwnPtr<LayerTextureUpdater> m_textureUpdater;
 };

@@ -175,11 +175,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
     m_visibleLayerRect = visibleLayerRect;
   }
 
-  const IntPoint& scrollPosition() const { return m_scrollPosition; }
-  void setScrollPosition(const IntPoint& scrollPosition) {
-    m_scrollPosition = scrollPosition;
-  }
-
   bool doubleSided() const { return m_doubleSided; }
   void setDoubleSided(bool doubleSided) {
     m_doubleSided = doubleSided;
@@ -200,9 +195,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
   }
   bool usesLayerScissor() const { return m_usesLayerScissor; }
 
-  void setIsRootLayer(bool isRootLayer) { m_isRootLayer = isRootLayer; }
-  bool isRootLayer() const { return m_isRootLayer; }
-
   // Derived types must override this method if they need to react to a change
   // in the LayerRendererChromium.
   // FIXME, replace with CCLayerTreeHost.
@@ -220,7 +212,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
   virtual void setIsMask(bool) {}
   virtual void unreserveContentsTexture() {}
   virtual void bindContentsTexture() {}
-  virtual void protectVisibleTileTextures() {}
 
   // These exists just for debugging (via drawDebugBorder()).
   void setBorderColor(const Color&);
@@ -326,7 +317,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
   // Layer properties.
   IntSize m_bounds;
   IntRect m_visibleLayerRect;
-  IntPoint m_scrollPosition;
   FloatPoint m_position;
   FloatPoint m_anchorPoint;
   Color m_backgroundColor;
@@ -343,7 +333,6 @@ class LayerChromium : public RefCounted<LayerChromium> {
   bool m_needsDisplayOnBoundsChange;
   bool m_doubleSided;
   bool m_usesLayerScissor;
-  bool m_isRootLayer;
 
   TransformationMatrix m_transform;
   TransformationMatrix m_sublayerTransform;
