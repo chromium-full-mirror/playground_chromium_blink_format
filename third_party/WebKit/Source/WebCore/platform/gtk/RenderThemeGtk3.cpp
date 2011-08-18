@@ -150,9 +150,7 @@ void RenderThemeGtk::adjustRepaintRect(const RenderObject* renderObject,
       return;
     case SliderVerticalPart:
     case SliderHorizontalPart:
-      context =
-          getStyleContext(part == SliderThumbHorizontalPart ? GTK_TYPE_HSCALE
-                                                            : GTK_TYPE_VSCALE);
+      context = getStyleContext(GTK_TYPE_SCALE);
       break;
     case ButtonPart:
     case MenulistButtonPart:
@@ -640,8 +638,7 @@ bool RenderThemeGtk::paintSliderTrack(RenderObject* renderObject,
   ASSERT(part == SliderHorizontalPart || part == SliderVerticalPart ||
          part == MediaVolumeSliderPart);
 
-  GtkStyleContext* context = getStyleContext(
-      part == SliderThumbHorizontalPart ? GTK_TYPE_HSCALE : GTK_TYPE_VSCALE);
+  GtkStyleContext* context = getStyleContext(GTK_TYPE_SCALE);
   gtk_style_context_save(context);
 
   gtk_style_context_set_direction(
@@ -679,8 +676,7 @@ bool RenderThemeGtk::paintSliderThumb(RenderObject* renderObject,
   ASSERT(part == SliderThumbHorizontalPart || part == SliderThumbVerticalPart ||
          part == MediaVolumeSliderThumbPart);
 
-  GtkStyleContext* context = getStyleContext(
-      part == SliderThumbHorizontalPart ? GTK_TYPE_HSCALE : GTK_TYPE_VSCALE);
+  GtkStyleContext* context = getStyleContext(GTK_TYPE_SCALE);
   gtk_style_context_save(context);
 
   gtk_style_context_set_direction(
@@ -724,10 +720,9 @@ void RenderThemeGtk::adjustSliderThumbSize(RenderStyle* style) const {
 #endif
 
   gint sliderWidth, sliderLength;
-  gtk_style_context_get_style(
-      getStyleContext(part == SliderThumbHorizontalPart ? GTK_TYPE_HSCALE
-                                                        : GTK_TYPE_VSCALE),
-      "slider-width", &sliderWidth, "slider-length", &sliderLength, NULL);
+  gtk_style_context_get_style(getStyleContext(GTK_TYPE_SCALE), "slider-width",
+                              &sliderWidth, "slider-length", &sliderLength,
+                              NULL);
   if (part == SliderThumbHorizontalPart) {
     style->setWidth(Length(sliderLength, Fixed));
     style->setHeight(Length(sliderWidth, Fixed));
