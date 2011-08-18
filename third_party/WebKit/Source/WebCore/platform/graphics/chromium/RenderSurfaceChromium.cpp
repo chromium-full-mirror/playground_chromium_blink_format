@@ -76,7 +76,10 @@ void RenderSurfaceChromium::dumpSurface(TextStream& ts, int indent) const {
 
   writeIndent(ts, indent + 1);
   ts << "contentRect: (" << m_contentRect.x() << ", " << m_contentRect.y()
-     << ", " << m_contentRect.width() << ", " << m_contentRect.height() << "\n";
+     << ", " << m_contentRect.width() << ", " << m_contentRect.height()
+     << " scissorRect: (" << m_scissorRect.x() << ", " << m_scissorRect.y()
+     << ", " << m_scissorRect.width() << ", " << m_scissorRect.height() << ")"
+     << "\n";
 }
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

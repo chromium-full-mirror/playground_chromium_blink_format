@@ -67,7 +67,7 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
 
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
-                               int borderTexels) {
+                               int /* borderTexels */) {
     m_texSubImage.setSubImageSize(tileSize);
   }
 

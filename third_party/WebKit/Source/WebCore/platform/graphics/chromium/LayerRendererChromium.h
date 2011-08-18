@@ -67,6 +67,7 @@ class CCLayerTreeHostCommitter;
 class CCLayerTreeHostImpl;
 class GeometryBinding;
 class GraphicsContext3D;
+class NonCompositedContentHost;
 
 // Class that handles drawing of composited render layers using GL.
 class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
@@ -82,8 +83,8 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   CCLayerTreeHost* owner() { return m_owner; }
   const CCLayerTreeHost* owner() const { return m_owner; }
 
-  LayerChromium* rootLayer() { return m_owner->rootLayer(); }
-  const LayerChromium* rootLayer() const { return m_owner->rootLayer(); }
+  GraphicsLayer* rootLayer() { return m_owner->rootLayer(); }
+  const GraphicsLayer* rootLayer() const { return m_owner->rootLayer(); }
 
   GraphicsContext3D* context();
   bool contextSupportsMapSub() const { return m_contextSupportsMapSub; }
@@ -92,9 +93,10 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   GrContext* skiaContext() { return m_skiaContext.get(); }
 #endif
 
-  void invalidateRootLayerRect(const IntRect& dirtyRect);
+  const IntSize& viewportSize() { return m_owner->viewportSize(); }
+  int viewportWidth() { return viewportSize().width(); }
+  int viewportHeight() { return viewportSize().height(); }
 
-  void rootLayerChanged();
   void viewportChanged();
 
   // updates and draws the current layers onto the backbuffer
@@ -190,7 +192,6 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   void drawLayersInternal();
   void drawLayer(CCLayerImpl*, CCRenderSurface*);
 
-  void drawRootLayer();
   ManagedTexture* getOffscreenLayerTexture();
   void copyOffscreenTextureToDisplay();
 
@@ -217,11 +218,6 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
 
   TransformationMatrix m_projectionMatrix;
   TransformationMatrix m_windowMatrix;
-
-  // FIXME: split the texture updater and tiler into two parts. Then, keep the
-  // impl here and put the painting-side on the LayerTreeHost.
-  OwnPtr<LayerTextureUpdater> m_rootLayerTextureUpdater;
-  OwnPtr<LayerTilerChromium> m_rootLayerContentTiler;
 
   OwnPtr<LayerList> m_computedRenderSurfaceLayerList;
 
