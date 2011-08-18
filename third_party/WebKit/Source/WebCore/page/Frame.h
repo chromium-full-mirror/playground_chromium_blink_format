@@ -184,7 +184,7 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   void setPageAndTextZoomFactors(float pageZoomFactor, float textZoomFactor);
 
   // FIXME: These functions should move to Page.
-  void scalePage(float scale, const IntPoint& origin);
+  void scalePage(float scale, const LayoutPoint& origin);
   float pageScaleFactor() const { return m_pageScaleFactor; }
   void deviceScaleFactorChanged();
 
@@ -206,9 +206,9 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   DragImageRef nodeImage(Node*);
   DragImageRef dragImageForSelection();
 
-  VisiblePosition visiblePositionForPoint(const IntPoint& framePoint);
-  Document* documentAtPoint(const IntPoint& windowPoint);
-  PassRefPtr<Range> rangeForPoint(const IntPoint& framePoint);
+  VisiblePosition visiblePositionForPoint(const LayoutPoint& framePoint);
+  Document* documentAtPoint(const LayoutPoint& windowPoint);
+  PassRefPtr<Range> rangeForPoint(const LayoutPoint& framePoint);
 
   String searchForLabelsAboveCell(RegularExpression*,
                                   HTMLTableCellElement*,

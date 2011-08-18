@@ -41,7 +41,6 @@ class Event;
 class FloatSize;
 class Frame;
 class FrameActionScheduler;
-class IntRect;
 class KURL;
 class Node;
 class Page;
@@ -64,8 +63,8 @@ class FrameView : public ScrollView {
 
   virtual HostWindow* hostWindow() const;
 
-  virtual void invalidateRect(const IntRect&);
-  virtual void setFrameRect(const IntRect&);
+  virtual void invalidateRect(const LayoutRect&);
+  virtual void setFrameRect(const LayoutRect&);
 #if ENABLE(REQUEST_ANIMATION_FRAME)
   void scheduleAnimation();
 #endif
@@ -73,10 +72,14 @@ class FrameView : public ScrollView {
   Frame* frame() const { return m_frame.get(); }
   void clearFrame();
 
-  int marginWidth() const { return m_margins.width(); }    // -1 means default
-  int marginHeight() const { return m_margins.height(); }  // -1 means default
-  void setMarginWidth(int);
-  void setMarginHeight(int);
+  LayoutUnit marginWidth() const {
+    return m_margins.width();
+  }  // -1 means default
+  LayoutUnit marginHeight() const {
+    return m_margins.height();
+  }  // -1 means default
+  void setMarginWidth(LayoutUnit);
+  void setMarginHeight(LayoutUnit);
 
   virtual void setCanHaveScrollbars(bool);
   void updateCanHaveScrollbars();
@@ -87,7 +90,7 @@ class FrameView : public ScrollView {
   virtual void didAddHorizontalScrollbar(Scrollbar*);
   virtual void willRemoveHorizontalScrollbar(Scrollbar*);
 
-  virtual void setContentsSize(const IntSize&);
+  virtual void setContentsSize(const LayoutSize&);
 
   void layout(bool allowSubtree = true);
   bool didFirstLayout() const;
@@ -162,13 +165,13 @@ class FrameView : public ScrollView {
 
   void adjustViewSize();
 
-  virtual IntRect windowClipRect(bool clipToContents = true) const;
-  IntRect windowClipRectForLayer(const RenderLayer*,
-                                 bool clipToLayerContents) const;
+  virtual LayoutRect windowClipRect(bool clipToContents = true) const;
+  LayoutRect windowClipRectForLayer(const RenderLayer*,
+                                    bool clipToLayerContents) const;
 
-  virtual IntRect windowResizerRect() const;
+  virtual LayoutRect windowResizerRect() const;
 
-  void setScrollPosition(const IntPoint&);
+  void setScrollPosition(const LayoutPoint&);
   void scrollPositionChangedViaPlatformWidget();
   virtual void repaintFixedElementsAfterScrolling();
   virtual bool shouldRubberBandInDirection(ScrollDirection) const;
@@ -192,9 +195,9 @@ class FrameView : public ScrollView {
   // Functions for querying the current scrolled position, negating the effects
   // of overhang
   // and adjusting for page scale.
-  int scrollXForFixedPosition() const;
-  int scrollYForFixedPosition() const;
-  IntSize scrollOffsetForFixedPosition() const;
+  LayoutUnit scrollXForFixedPosition() const;
+  LayoutUnit scrollYForFixedPosition() const;
+  LayoutSize scrollOffsetForFixedPosition() const;
 
   void beginDeferredRepaints();
   void endDeferredRepaints();
@@ -219,7 +222,7 @@ class FrameView : public ScrollView {
   void addWidgetToUpdate(RenderEmbeddedObject*);
   void removeWidgetToUpdate(RenderEmbeddedObject*);
 
-  virtual void paintContents(GraphicsContext*, const IntRect& damageRect);
+  virtual void paintContents(GraphicsContext*, const LayoutRect& damageRect);
   void setPaintBehavior(PaintBehavior);
   PaintBehavior paintBehavior() const;
   bool isPainting() const;
@@ -227,10 +230,11 @@ class FrameView : public ScrollView {
   void setNodeToDraw(Node*);
 
   virtual void paintOverhangAreas(GraphicsContext*,
-                                  const IntRect& horizontalOverhangArea,
-                                  const IntRect& verticalOverhangArea,
-                                  const IntRect& dirtyRect);
-  virtual void paintScrollCorner(GraphicsContext*, const IntRect& cornerRect);
+                                  const LayoutRect& horizontalOverhangArea,
+                                  const LayoutRect& verticalOverhangArea,
+                                  const LayoutRect& dirtyRect);
+  virtual void paintScrollCorner(GraphicsContext*,
+                                 const LayoutRect& cornerRect);
 
   Color documentBackgroundColor() const;
 
@@ -288,13 +292,14 @@ class FrameView : public ScrollView {
 
   // Methods to convert points and rects between the coordinate space of the
   // renderer, and this view.
-  virtual IntRect convertFromRenderer(const RenderObject*,
-                                      const IntRect&) const;
-  virtual IntRect convertToRenderer(const RenderObject*, const IntRect&) const;
-  virtual IntPoint convertFromRenderer(const RenderObject*,
-                                       const IntPoint&) const;
-  virtual IntPoint convertToRenderer(const RenderObject*,
-                                     const IntPoint&) const;
+  virtual LayoutRect convertFromRenderer(const RenderObject*,
+                                         const LayoutRect&) const;
+  virtual LayoutRect convertToRenderer(const RenderObject*,
+                                       const LayoutRect&) const;
+  virtual LayoutPoint convertFromRenderer(const RenderObject*,
+                                          const LayoutPoint&) const;
+  virtual LayoutPoint convertToRenderer(const RenderObject*,
+                                        const LayoutPoint&) const;
 
   bool isFrameViewScrollCorner(RenderScrollbarPart* scrollCorner) const {
     return m_scrollCorner == scrollCorner;
@@ -315,7 +320,7 @@ class FrameView : public ScrollView {
   static void setRepaintThrottlingDeferredRepaintDelayIncrementDuringLoading(
       double p);
 
-  virtual IntPoint currentMousePosition() const;
+  virtual LayoutPoint currentMousePosition() const;
 
   // FIXME: Remove this method once plugin loading is decoupled from layout.
   void flushAnyPendingPostLayoutTasks();
@@ -328,9 +333,9 @@ class FrameView : public ScrollView {
 
  protected:
   virtual bool scrollContentsFastPath(const IntSize& scrollDelta,
-                                      const IntRect& rectToScroll,
-                                      const IntRect& clipRect);
-  virtual void scrollContentsSlowPath(const IntRect& updateRect);
+                                      const LayoutRect& rectToScroll,
+                                      const LayoutRect& clipRect);
+  virtual void scrollContentsSlowPath(const LayoutRect& updateRect);
 
   virtual bool isVerticalDocument() const;
   virtual bool isFlippedDocument() const;
@@ -360,28 +365,28 @@ class FrameView : public ScrollView {
   void forceLayoutParentViewIfNeeded();
   void performPostLayoutTasks();
 
-  virtual void repaintContentRectangle(const IntRect&, bool immediate);
+  virtual void repaintContentRectangle(const LayoutRect&, bool immediate);
   virtual void contentsResized();
   virtual void visibleContentsResized();
 
   // Override ScrollView methods to do point conversion via renderers, in order
   // to
   // take transforms into account.
-  virtual IntRect convertToContainingView(const IntRect&) const;
-  virtual IntRect convertFromContainingView(const IntRect&) const;
-  virtual IntPoint convertToContainingView(const IntPoint&) const;
-  virtual IntPoint convertFromContainingView(const IntPoint&) const;
+  virtual LayoutRect convertToContainingView(const LayoutRect&) const;
+  virtual LayoutRect convertFromContainingView(const LayoutRect&) const;
+  virtual LayoutPoint convertToContainingView(const LayoutPoint&) const;
+  virtual LayoutPoint convertFromContainingView(const LayoutPoint&) const;
 
   // ScrollableArea interface
-  virtual void invalidateScrollbarRect(Scrollbar*, const IntRect&);
+  virtual void invalidateScrollbarRect(Scrollbar*, const LayoutRect&);
   virtual bool isActive() const;
-  virtual void getTickmarks(Vector<IntRect>&) const;
-  virtual void scrollTo(const IntSize&);
+  virtual void getTickmarks(Vector<LayoutRect>&) const;
+  virtual void scrollTo(const LayoutSize&);
   virtual void didStartRubberBand(const IntSize&) const;
   virtual void didCompleteRubberBand(const IntSize&) const;
   virtual void didStartAnimatedScroll() const;
   virtual void didCompleteAnimatedScroll() const;
-  virtual void setVisibleScrollerThumbRect(const IntRect&);
+  virtual void setVisibleScrollerThumbRect(const LayoutRect&);
   virtual bool isOnActivePage() const;
   virtual ScrollableArea* enclosingScrollableArea() const;
 
@@ -418,8 +423,8 @@ class FrameView : public ScrollView {
   static double sCurrentPaintTimeStamp;  // used for detecting decoded resource
                                          // thrash in the cache
 
-  IntSize m_size;
-  IntSize m_margins;
+  LayoutSize m_size;
+  LayoutSize m_margins;
 
   typedef HashSet<RenderEmbeddedObject*> RenderEmbeddedObjectSet;
   OwnPtr<RenderEmbeddedObjectSet> m_widgetUpdateSet;
@@ -453,7 +458,7 @@ class FrameView : public ScrollView {
   bool m_firstLayout;
   bool m_isTransparent;
   Color m_baseBackgroundColor;
-  IntSize m_lastLayoutSize;
+  LayoutSize m_lastLayoutSize;
   float m_lastZoomFactor;
 
   String m_mediaType;
@@ -471,7 +476,7 @@ class FrameView : public ScrollView {
 
   unsigned m_deferringRepaints;
   unsigned m_repaintCount;
-  Vector<IntRect> m_repaintRects;
+  Vector<LayoutRect> m_repaintRects;
   Timer<FrameView> m_deferredRepaintTimer;
   double m_deferredRepaintDelay;
   double m_lastPaintTime;
