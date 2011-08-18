@@ -178,6 +178,7 @@ TextBreakIterator* cursorMovementIterator(const UChar* string, int length) {
   // languages except Tamil (Bug 15790), and;
   // * Added rules that prevent a cursor from moving before Japanese half-width
   // katakara voiced marks.
+  // * Added rules for regional indicator symbols.
   static const char* kRules =
       "$CR      = [\\p{Grapheme_Cluster_Break = CR}];"
       "$LF      = [\\p{Grapheme_Cluster_Break = LF}];"
@@ -192,30 +193,31 @@ TextBreakIterator* cursorMovementIterator(const UChar* string, int length) {
       "$T       = [\\p{Grapheme_Cluster_Break = T}];"
       "$LV      = [\\p{Grapheme_Cluster_Break = LV}];"
       "$LVT     = [\\p{Grapheme_Cluster_Break = LVT}];"
-      "$Hin0    = [\\u0905-\\u0939];"  // Devanagari Letter A,...,Ha
-      "$HinV    = \\u094D;"            // Devanagari Sign Virama
-      "$Hin1    = [\\u0915-\\u0939];"  // Devanagari Letter Ka,...,Ha
-      "$Ben0    = [\\u0985-\\u09B9];"  // Bengali Letter A,...,Ha
-      "$BenV    = \\u09CD;"            // Bengali Sign Virama
-      "$Ben1    = [\\u0995-\\u09B9];"  // Bengali Letter Ka,...,Ha
-      "$Pan0    = [\\u0A05-\\u0A39];"  // Gurmukhi Letter A,...,Ha
-      "$PanV    = \\u0A4D;"            // Gurmukhi Sign Virama
-      "$Pan1    = [\\u0A15-\\u0A39];"  // Gurmukhi Letter Ka,...,Ha
-      "$Guj0    = [\\u0A85-\\u0AB9];"  // Gujarati Letter A,...,Ha
-      "$GujV    = \\u0ACD;"            // Gujarati Sign Virama
-      "$Guj1    = [\\u0A95-\\u0AB9];"  // Gujarati Letter Ka,...,Ha
-      "$Ori0    = [\\u0B05-\\u0B39];"  // Oriya Letter A,...,Ha
-      "$OriV    = \\u0B4D;"            // Oriya Sign Virama
-      "$Ori1    = [\\u0B15-\\u0B39];"  // Oriya Letter Ka,...,Ha
-      "$Tel0    = [\\u0C05-\\u0C39];"  // Telugu Letter A,...,Ha
-      "$TelV    = \\u0C4D;"            // Telugu Sign Virama
-      "$Tel1    = [\\u0C14-\\u0C39];"  // Telugu Letter Ka,...,Ha
-      "$Kan0    = [\\u0C85-\\u0CB9];"  // Kannada Letter A,...,Ha
-      "$KanV    = \\u0CCD;"            // Kannada Sign Virama
-      "$Kan1    = [\\u0C95-\\u0CB9];"  // Kannada Letter A,...,Ha
-      "$Mal0    = [\\u0D05-\\u0D39];"  // Malayalam Letter A,...,Ha
-      "$MalV    = \\u0D4D;"            // Malayalam Sign Virama
-      "$Mal1    = [\\u0D15-\\u0D39];"  // Malayalam Letter A,...,Ha
+      "$Hin0    = [\\u0905-\\u0939];"          // Devanagari Letter A,...,Ha
+      "$HinV    = \\u094D;"                    // Devanagari Sign Virama
+      "$Hin1    = [\\u0915-\\u0939];"          // Devanagari Letter Ka,...,Ha
+      "$Ben0    = [\\u0985-\\u09B9];"          // Bengali Letter A,...,Ha
+      "$BenV    = \\u09CD;"                    // Bengali Sign Virama
+      "$Ben1    = [\\u0995-\\u09B9];"          // Bengali Letter Ka,...,Ha
+      "$Pan0    = [\\u0A05-\\u0A39];"          // Gurmukhi Letter A,...,Ha
+      "$PanV    = \\u0A4D;"                    // Gurmukhi Sign Virama
+      "$Pan1    = [\\u0A15-\\u0A39];"          // Gurmukhi Letter Ka,...,Ha
+      "$Guj0    = [\\u0A85-\\u0AB9];"          // Gujarati Letter A,...,Ha
+      "$GujV    = \\u0ACD;"                    // Gujarati Sign Virama
+      "$Guj1    = [\\u0A95-\\u0AB9];"          // Gujarati Letter Ka,...,Ha
+      "$Ori0    = [\\u0B05-\\u0B39];"          // Oriya Letter A,...,Ha
+      "$OriV    = \\u0B4D;"                    // Oriya Sign Virama
+      "$Ori1    = [\\u0B15-\\u0B39];"          // Oriya Letter Ka,...,Ha
+      "$Tel0    = [\\u0C05-\\u0C39];"          // Telugu Letter A,...,Ha
+      "$TelV    = \\u0C4D;"                    // Telugu Sign Virama
+      "$Tel1    = [\\u0C14-\\u0C39];"          // Telugu Letter Ka,...,Ha
+      "$Kan0    = [\\u0C85-\\u0CB9];"          // Kannada Letter A,...,Ha
+      "$KanV    = \\u0CCD;"                    // Kannada Sign Virama
+      "$Kan1    = [\\u0C95-\\u0CB9];"          // Kannada Letter A,...,Ha
+      "$Mal0    = [\\u0D05-\\u0D39];"          // Malayalam Letter A,...,Ha
+      "$MalV    = \\u0D4D;"                    // Malayalam Sign Virama
+      "$Mal1    = [\\u0D15-\\u0D39];"          // Malayalam Letter A,...,Ha
+      "$RI      = [\\U0001F1E6-\\U0001F1FF];"  // Emoji regional indicators
       "!!chain;"
       "!!forward;"
       "$CR $LF;"
@@ -224,6 +226,8 @@ TextBreakIterator* cursorMovementIterator(const UChar* string, int length) {
       "($LVT | $T) $T;"
       "[^$Control $CR $LF] $Extend;"
       "[^$Control $CR $LF] $SpacingMark;"
+      "$RI $RI / $RI;"
+      "$RI $RI;"
       "$Hin0 $HinV $Hin1;"  // Devanagari Virama (forward)
       "$Ben0 $BenV $Ben1;"  // Bengali Virama (forward)
       "$Pan0 $PanV $Pan1;"  // Gurmukhi Virama (forward)
@@ -239,6 +243,8 @@ TextBreakIterator* cursorMovementIterator(const UChar* string, int length) {
       "$T ($LVT | $T);"
       "$Extend      [^$Control $CR $LF];"
       "$SpacingMark [^$Control $CR $LF];"
+      "$RI $RI / $RI $RI;"
+      "$RI $RI;"
       "$Hin1 $HinV $Hin0;"  // Devanagari Virama (backward)
       "$Ben1 $BenV $Ben0;"  // Bengali Virama (backward)
       "$Pan1 $PanV $Pan0;"  // Gurmukhi Virama (backward)
