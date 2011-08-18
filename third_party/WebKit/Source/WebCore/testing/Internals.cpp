@@ -51,7 +51,9 @@ PassRefPtr<Internals> Internals::create() {
 
 Internals::~Internals() {}
 
-Internals::Internals() {}
+Internals::Internals()
+    : passwordEchoDurationInSecondsBackedUp(false),
+      passwordEchoEnabledBackedUp(false) {}
 
 bool Internals::isPreloaded(Document* document, const String& url) {
   if (!document)
@@ -187,7 +189,46 @@ void Internals::setForceCompositingMode(Document* document,
   document->settings()->setForceCompositingMode(enabled);
 }
 
-void Internals::reset(Document*) {
-  // FIXME: Implement
+void Internals::setPasswordEchoEnabled(Document* document,
+                                       bool enabled,
+                                       ExceptionCode& ec) {
+  if (!document || !document->settings()) {
+    ec = INVALID_ACCESS_ERR;
+    return;
+  }
+
+  if (!passwordEchoEnabledBackedUp) {
+    passwordEchoEnabledBackup = enabled;
+    passwordEchoEnabledBackedUp = true;
+  }
+  document->settings()->setPasswordEchoEnabled(enabled);
+}
+
+void Internals::setPasswordEchoDurationInSeconds(Document* document,
+                                                 double durationInSeconds,
+                                                 ExceptionCode& ec) {
+  if (!document || !document->settings()) {
+    ec = INVALID_ACCESS_ERR;
+    return;
+  }
+
+  if (!passwordEchoDurationInSecondsBackedUp) {
+    passwordEchoDurationInSecondsBackup = durationInSeconds;
+    passwordEchoDurationInSecondsBackedUp = true;
+  }
+  document->settings()->setPasswordEchoDurationInSeconds(durationInSeconds);
+}
+
+void Internals::reset(Document* document) {
+  if (!document || !document->settings())
+    return;
+
+  if (passwordEchoDurationInSecondsBackedUp)
+    document->settings()->setPasswordEchoDurationInSeconds(
+        passwordEchoDurationInSecondsBackup);
+
+  if (passwordEchoEnabledBackedUp)
+    document->settings()->setPasswordEchoDurationInSeconds(
+        passwordEchoEnabledBackup);
 }
 }

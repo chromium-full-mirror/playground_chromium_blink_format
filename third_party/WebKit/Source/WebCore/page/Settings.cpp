@@ -116,6 +116,7 @@ Settings::Settings(Page* page)
       m_editableLinkBehavior(EditableLinkDefaultBehavior),
       m_textDirectionSubmenuInclusionBehavior(
           TextDirectionSubmenuAutomaticallyIncluded),
+      m_passwordEchoDurationInSeconds(1),
       m_minimumFontSize(0),
       m_minimumLogicalFontSize(0),
       m_defaultFontSize(0),
@@ -233,6 +234,7 @@ Settings::Settings(Page* page)
       ,
       m_mediaPlaybackRequiresUserGesture(false),
       m_mediaPlaybackAllowsInline(true),
+      m_passwordEchoEnabled(false),
       m_loadsImagesAutomaticallyTimer(
           this,
           &Settings::loadsImagesAutomaticallyTimerFired) {
