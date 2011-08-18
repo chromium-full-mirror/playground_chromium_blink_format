@@ -50,7 +50,7 @@ bool SVGFitToViewBox::parseViewBox(Document* doc,
                                    bool validate) {
   String str(c, end - c);
 
-  skipOptionalSpaces(c, end);
+  skipOptionalSVGSpaces(c, end);
 
   float x = 0.0f;
   float y = 0.0f;
@@ -78,7 +78,7 @@ bool SVGFitToViewBox::parseViewBox(Document* doc,
         "A negative value for ViewBox height is not allowed");
     return false;
   }
-  skipOptionalSpaces(c, end);
+  skipOptionalSVGSpaces(c, end);
   if (c < end) {  // nothing should come after the last, fourth number
     doc->accessSVGExtensions()->reportWarning("Problem parsing viewBox=\"" +
                                               str + "\"");

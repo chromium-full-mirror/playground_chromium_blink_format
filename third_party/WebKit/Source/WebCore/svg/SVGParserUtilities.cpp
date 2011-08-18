@@ -144,7 +144,7 @@ static bool genericParseNumber(const UChar*& ptr,
     return false;
 
   if (skip)
-    skipOptionalSpacesOrDelimiter(ptr, end);
+    skipOptionalSVGSpacesOrDelimiter(ptr, end);
 
   return true;
 }
@@ -173,7 +173,7 @@ bool parseArcFlag(const UChar*& ptr, const UChar* end, bool& flag) {
   else
     return false;
 
-  skipOptionalSpacesOrDelimiter(ptr, end);
+  skipOptionalSVGSpacesOrDelimiter(ptr, end);
 
   return true;
 }
@@ -198,7 +198,7 @@ bool parseNumberOptionalNumber(const String& s, float& x, float& y) {
 bool parseRect(const String& string, FloatRect& rect) {
   const UChar* ptr = string.characters();
   const UChar* end = ptr + string.length();
-  skipOptionalSpaces(ptr, end);
+  skipOptionalSVGSpaces(ptr, end);
 
   float x = 0;
   float y = 0;
@@ -217,7 +217,7 @@ bool pointsListFromSVGData(SVGPointList& pointsList, const String& points) {
   const UChar* cur = points.characters();
   const UChar* end = cur + points.length();
 
-  skipOptionalSpaces(cur, end);
+  skipOptionalSVGSpaces(cur, end);
 
   bool delimParsed = false;
   while (cur < end) {
@@ -230,13 +230,13 @@ bool pointsListFromSVGData(SVGPointList& pointsList, const String& points) {
     if (!parseNumber(cur, end, yPos, false))
       return false;
 
-    skipOptionalSpaces(cur, end);
+    skipOptionalSVGSpaces(cur, end);
 
     if (cur < end && *cur == ',') {
       delimParsed = true;
       cur++;
     }
-    skipOptionalSpaces(cur, end);
+    skipOptionalSVGSpaces(cur, end);
 
     pointsList.append(FloatPoint(xPos, yPos));
   }
@@ -249,7 +249,7 @@ bool parseGlyphName(const String& input, HashSet<String>& values) {
 
   const UChar* ptr = input.characters();
   const UChar* end = ptr + input.length();
-  skipOptionalSpaces(ptr, end);
+  skipOptionalSVGSpaces(ptr, end);
 
   while (ptr < end) {
     // Leading and trailing white space, and white space before and after
@@ -263,11 +263,11 @@ bool parseGlyphName(const String& input, HashSet<String>& values) {
 
     // walk backwards from the ; to ignore any whitespace
     const UChar* inputEnd = ptr - 1;
-    while (inputStart < inputEnd && isWhitespace(*inputEnd))
+    while (inputStart < inputEnd && isSVGSpace(*inputEnd))
       --inputEnd;
 
     values.add(String(inputStart, inputEnd - inputStart + 1));
-    skipOptionalSpacesOrDelimiter(ptr, end, ',');
+    skipOptionalSVGSpacesOrDelimiter(ptr, end, ',');
   }
 
   return true;
@@ -375,7 +375,7 @@ Vector<String> parseDelimitedString(const String& input, const char seperator) {
 
   const UChar* ptr = input.characters();
   const UChar* end = ptr + input.length();
-  skipOptionalSpaces(ptr, end);
+  skipOptionalSVGSpaces(ptr, end);
 
   while (ptr < end) {
     // Leading and trailing white space, and white space before and after
@@ -390,11 +390,11 @@ Vector<String> parseDelimitedString(const String& input, const char seperator) {
 
     // walk backwards from the ; to ignore any whitespace
     const UChar* inputEnd = ptr - 1;
-    while (inputStart < inputEnd && isWhitespace(*inputEnd))
+    while (inputStart < inputEnd && isSVGSpace(*inputEnd))
       inputEnd--;
 
     values.append(String(inputStart, inputEnd - inputStart + 1));
-    skipOptionalSpacesOrDelimiter(ptr, end, seperator);
+    skipOptionalSVGSpacesOrDelimiter(ptr, end, seperator);
   }
 
   return values;
