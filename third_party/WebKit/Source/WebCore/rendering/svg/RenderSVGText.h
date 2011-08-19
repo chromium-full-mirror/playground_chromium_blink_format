@@ -73,10 +73,10 @@ class RenderSVGText : public RenderSVGBlock {
 
   virtual void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed);
 
-  virtual IntRect clippedOverflowRectForRepaint(
+  virtual LayoutRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                     IntRect&,
+                                     LayoutRect&,
                                      bool fixed = false) const;
 
   virtual void mapLocalToContainer(RenderBoxModelObject* repaintContainer,

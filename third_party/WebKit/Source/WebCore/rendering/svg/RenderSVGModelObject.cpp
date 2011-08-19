@@ -41,7 +41,7 @@ namespace WebCore {
 RenderSVGModelObject::RenderSVGModelObject(SVGStyledElement* node)
     : RenderObject(node) {}
 
-IntRect RenderSVGModelObject::clippedOverflowRectForRepaint(
+LayoutRect RenderSVGModelObject::clippedOverflowRectForRepaint(
     RenderBoxModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
@@ -49,7 +49,7 @@ IntRect RenderSVGModelObject::clippedOverflowRectForRepaint(
 
 void RenderSVGModelObject::computeRectForRepaint(
     RenderBoxModelObject* repaintContainer,
-    IntRect& repaintRect,
+    LayoutRect& repaintRect,
     bool fixed) const {
   SVGRenderSupport::computeRectForRepaint(this, repaintContainer, repaintRect,
                                           fixed);

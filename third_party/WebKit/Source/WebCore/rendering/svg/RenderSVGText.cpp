@@ -78,7 +78,7 @@ const RenderSVGText* RenderSVGText::locateRenderSVGTextAncestor(
   return toRenderSVGText(start);
 }
 
-IntRect RenderSVGText::clippedOverflowRectForRepaint(
+LayoutRect RenderSVGText::clippedOverflowRectForRepaint(
     RenderBoxModelObject* repaintContainer) const {
   return SVGRenderSupport::clippedOverflowRectForRepaint(this,
                                                          repaintContainer);
@@ -86,7 +86,7 @@ IntRect RenderSVGText::clippedOverflowRectForRepaint(
 
 void RenderSVGText::computeRectForRepaint(
     RenderBoxModelObject* repaintContainer,
-    IntRect& repaintRect,
+    LayoutRect& repaintRect,
     bool fixed) const {
   SVGRenderSupport::computeRectForRepaint(this, repaintContainer, repaintRect,
                                           fixed);

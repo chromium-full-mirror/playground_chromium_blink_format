@@ -51,14 +51,14 @@ class RenderSVGModelObject : public RenderObject {
 
   virtual bool requiresLayer() const { return false; }
 
-  virtual IntRect clippedOverflowRectForRepaint(
+  virtual LayoutRect clippedOverflowRectForRepaint(
       RenderBoxModelObject* repaintContainer) const;
   virtual void computeRectForRepaint(RenderBoxModelObject* repaintContainer,
-                                     IntRect&,
+                                     LayoutRect&,
                                      bool fixed = false) const;
-  virtual IntRect outlineBoundsForRepaint(
+  virtual LayoutRect outlineBoundsForRepaint(
       RenderBoxModelObject* repaintContainer,
-      IntPoint*) const;
+      LayoutPoint*) const;
 
   virtual void absoluteRects(Vector<LayoutRect>&,
                              const LayoutPoint& accumulatedOffset);
