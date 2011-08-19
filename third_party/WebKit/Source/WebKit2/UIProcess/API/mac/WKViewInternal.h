@@ -23,6 +23,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#import "PluginComplexTextInputState.h"
 #import "WKView.h"
 #import "WebFindOptions.h"
 #import <wtf/Forward.h>
@@ -70,8 +71,10 @@ struct EditorState;
 - (void)_exitAcceleratedCompositingMode;
 
 - (void)_setAccessibilityWebProcessToken:(NSData*)data;
-- (void)_setComplexTextInputEnabled:(BOOL)complexTextInputEnabled
-    pluginComplexTextInputIdentifier:(uint64_t)pluginComplexTextInputIdentifier;
+- (void)_setPluginComplexTextInputState:
+            (WebKit::PluginComplexTextInputState)pluginComplexTextInputState
+       pluginComplexTextInputIdentifier:
+           (uint64_t)pluginComplexTextInputIdentifier;
 
 - (void)_setPageHasCustomRepresentation:(BOOL)pageHasCustomRepresentation;
 - (void)

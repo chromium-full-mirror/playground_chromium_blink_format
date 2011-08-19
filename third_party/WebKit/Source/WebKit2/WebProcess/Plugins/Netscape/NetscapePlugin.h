@@ -234,6 +234,8 @@ class NetscapePlugin : public Plugin {
 
   virtual uint64_t pluginComplexTextInputIdentifier() const;
   virtual void sendComplexTextInput(const String& textInput);
+
+  void setComplexTextInputEnabled(bool);
 #endif
 
   virtual void privateBrowsingStateChanged(bool);
@@ -288,6 +290,9 @@ class NetscapePlugin : public Plugin {
 
   bool m_pluginHasFocus;
   bool m_windowHasFocus;
+
+  // Whether complex text input is enabled.
+  bool m_isComplexTextInputEnabled;
 
   WebCore::IntRect m_windowFrameInScreenCoordinates;
   WebCore::IntRect m_viewFrameInWindowCoordinates;

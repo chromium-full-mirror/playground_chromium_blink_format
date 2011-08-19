@@ -102,9 +102,9 @@ class PageClientImpl : public PageClient {
 
   virtual void accessibilityWebProcessTokenReceived(
       const CoreIPC::DataReference&);
-  virtual void setComplexTextInputEnabled(
+  virtual void setPluginComplexTextInputState(
       uint64_t pluginComplexTextInputIdentifier,
-      bool complexTextInputEnabled);
+      PluginComplexTextInputState);
 
   virtual void makeFirstResponder();
 
