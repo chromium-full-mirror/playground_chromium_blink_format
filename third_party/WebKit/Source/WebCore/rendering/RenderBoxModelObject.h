@@ -151,18 +151,18 @@ class RenderBoxModelObject : public RenderObject {
     return borderStart() || borderEnd() || paddingStart() || paddingEnd();
   }
 
-  virtual int containingBlockLogicalWidthForContent() const;
+  virtual LayoutUnit containingBlockLogicalWidthForContent() const;
 
   virtual void childBecameNonInline(RenderObject* /*child*/) {}
 
   void paintBorder(const PaintInfo&,
-                   const IntRect&,
+                   const LayoutRect&,
                    const RenderStyle*,
                    BackgroundBleedAvoidance = BackgroundBleedNone,
                    bool includeLogicalLeftEdge = true,
                    bool includeLogicalRightEdge = true);
   bool paintNinePieceImage(GraphicsContext*,
-                           const IntRect&,
+                           const LayoutRect&,
                            const RenderStyle*,
                            const NinePieceImage&,
                            CompositeOperator = CompositeSourceOver);
@@ -183,10 +183,11 @@ class RenderBoxModelObject : public RenderObject {
                               RenderObject* backgroundObject = 0);
 
   // Overridden by subclasses to determine line height and baseline position.
-  virtual int lineHeight(bool firstLine,
-                         LineDirectionMode,
-                         LinePositionMode = PositionOnContainingLine) const = 0;
-  virtual int baselinePosition(
+  virtual LayoutUnit lineHeight(
+      bool firstLine,
+      LineDirectionMode,
+      LinePositionMode = PositionOnContainingLine) const = 0;
+  virtual LayoutUnit baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,
@@ -240,7 +241,7 @@ class RenderBoxModelObject : public RenderObject {
   };
 
   void calculateBackgroundImageGeometry(const FillLayer*,
-                                        const IntRect& paintRect,
+                                        const LayoutRect& paintRect,
                                         BackgroundImageGeometry&);
   void getBorderEdgeInfo(class BorderEdge[],
                          bool includeLogicalLeftEdge = true,
@@ -251,7 +252,7 @@ class RenderBoxModelObject : public RenderObject {
   bool shouldPaintAtLowQuality(GraphicsContext*,
                                Image*,
                                const void*,
-                               const IntSize&);
+                               const LayoutSize&);
 
   RenderBoxModelObject* continuation() const;
   void setContinuation(RenderBoxModelObject*);
@@ -259,7 +260,8 @@ class RenderBoxModelObject : public RenderObject {
  private:
   virtual bool isBoxModelObject() const { return true; }
 
-  IntSize calculateFillTileSize(const FillLayer*, IntSize scaledSize) const;
+  LayoutSize calculateFillTileSize(const FillLayer*,
+                                   LayoutSize scaledSize) const;
 
   RoundedRect getBackgroundRoundedRect(const LayoutRect&,
                                        InlineFlowBox*,
@@ -278,7 +280,7 @@ class RenderBoxModelObject : public RenderObject {
                           const RenderStyle*,
                           const RoundedRect& outerBorder,
                           const RoundedRect& innerBorder,
-                          const IntRect& sideRect,
+                          const LayoutRect& sideRect,
                           BoxSide,
                           BoxSide adjacentSide1,
                           BoxSide adjacentSide2,
@@ -310,7 +312,7 @@ class RenderBoxModelObject : public RenderObject {
                         bool antialias = false,
                         const Color* overrideColor = 0);
   void drawBoxSideFromPath(GraphicsContext*,
-                           const IntRect&,
+                           const LayoutRect&,
                            const Path&,
                            const class BorderEdge[],
                            float thickness,
