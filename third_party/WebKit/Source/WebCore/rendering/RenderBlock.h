@@ -87,10 +87,11 @@ class RenderBlock : public RenderBox {
   bool beingDestroyed() const { return m_beingDestroyed; }
 
   // These two functions are overridden for inline-block.
-  virtual int lineHeight(bool firstLine,
-                         LineDirectionMode,
-                         LinePositionMode = PositionOnContainingLine) const;
-  virtual int baselinePosition(
+  virtual LayoutUnit lineHeight(
+      bool firstLine,
+      LineDirectionMode,
+      LinePositionMode = PositionOnContainingLine) const;
+  virtual LayoutUnit baselinePosition(
       FontBaseline,
       bool firstLine,
       LineDirectionMode,
@@ -285,16 +286,16 @@ class RenderBlock : public RenderBox {
   // Accessors for logical width/height and margins in the containing block's
   // block-flow direction.
   enum ApplyLayoutDeltaMode { ApplyLayoutDelta, DoNotApplyLayoutDelta };
-  int logicalWidthForChild(RenderBox* child) {
+  LayoutUnit logicalWidthForChild(RenderBox* child) {
     return isHorizontalWritingMode() ? child->width() : child->height();
   }
-  int logicalHeightForChild(RenderBox* child) {
+  LayoutUnit logicalHeightForChild(RenderBox* child) {
     return isHorizontalWritingMode() ? child->height() : child->width();
   }
-  int logicalTopForChild(RenderBox* child) {
+  LayoutUnit logicalTopForChild(RenderBox* child) {
     return isHorizontalWritingMode() ? child->y() : child->x();
   }
-  int logicalLeftForChild(RenderBox* child) {
+  LayoutUnit logicalLeftForChild(RenderBox* child) {
     return isHorizontalWritingMode() ? child->x() : child->y();
   }
   void setLogicalLeftForChild(RenderBox* child,
@@ -313,34 +314,41 @@ class RenderBlock : public RenderBox {
   void setMarginEndForChild(RenderBox* child, LayoutUnit);
   void setMarginBeforeForChild(RenderBox* child, LayoutUnit);
   void setMarginAfterForChild(RenderBox* child, LayoutUnit);
-  int collapsedMarginBeforeForChild(RenderBox* child) const;
-  int collapsedMarginAfterForChild(RenderBox* child) const;
+  LayoutUnit collapsedMarginBeforeForChild(RenderBox* child) const;
+  LayoutUnit collapsedMarginAfterForChild(RenderBox* child) const;
 
   virtual void updateFirstLetter();
 
   class MarginValues {
    public:
-    MarginValues(int beforePos, int beforeNeg, int afterPos, int afterNeg)
+    MarginValues(LayoutUnit beforePos,
+                 LayoutUnit beforeNeg,
+                 LayoutUnit afterPos,
+                 LayoutUnit afterNeg)
         : m_positiveMarginBefore(beforePos),
           m_negativeMarginBefore(beforeNeg),
           m_positiveMarginAfter(afterPos),
           m_negativeMarginAfter(afterNeg) {}
 
-    int positiveMarginBefore() const { return m_positiveMarginBefore; }
-    int negativeMarginBefore() const { return m_negativeMarginBefore; }
-    int positiveMarginAfter() const { return m_positiveMarginAfter; }
-    int negativeMarginAfter() const { return m_negativeMarginAfter; }
+    LayoutUnit positiveMarginBefore() const { return m_positiveMarginBefore; }
+    LayoutUnit negativeMarginBefore() const { return m_negativeMarginBefore; }
+    LayoutUnit positiveMarginAfter() const { return m_positiveMarginAfter; }
+    LayoutUnit negativeMarginAfter() const { return m_negativeMarginAfter; }
 
-    void setPositiveMarginBefore(int pos) { m_positiveMarginBefore = pos; }
-    void setNegativeMarginBefore(int neg) { m_negativeMarginBefore = neg; }
-    void setPositiveMarginAfter(int pos) { m_positiveMarginAfter = pos; }
-    void setNegativeMarginAfter(int neg) { m_negativeMarginAfter = neg; }
+    void setPositiveMarginBefore(LayoutUnit pos) {
+      m_positiveMarginBefore = pos;
+    }
+    void setNegativeMarginBefore(LayoutUnit neg) {
+      m_negativeMarginBefore = neg;
+    }
+    void setPositiveMarginAfter(LayoutUnit pos) { m_positiveMarginAfter = pos; }
+    void setNegativeMarginAfter(LayoutUnit neg) { m_negativeMarginAfter = neg; }
 
    private:
-    int m_positiveMarginBefore;
-    int m_negativeMarginBefore;
-    int m_positiveMarginAfter;
-    int m_negativeMarginAfter;
+    LayoutUnit m_positiveMarginBefore;
+    LayoutUnit m_negativeMarginBefore;
+    LayoutUnit m_positiveMarginAfter;
+    LayoutUnit m_negativeMarginAfter;
   };
   MarginValues marginValuesForChild(RenderBox* child);
 
@@ -406,25 +414,25 @@ class RenderBlock : public RenderBox {
                       RenderObject* beforeChild,
                       bool fullRemoveInsert = false);
 
-  int maxPositiveMarginBefore() const {
+  LayoutUnit maxPositiveMarginBefore() const {
     return m_rareData ? m_rareData->m_margins.positiveMarginBefore()
                       : RenderBlockRareData::positiveMarginBeforeDefault(this);
   }
-  int maxNegativeMarginBefore() const {
+  LayoutUnit maxNegativeMarginBefore() const {
     return m_rareData ? m_rareData->m_margins.negativeMarginBefore()
                       : RenderBlockRareData::negativeMarginBeforeDefault(this);
   }
-  int maxPositiveMarginAfter() const {
+  LayoutUnit maxPositiveMarginAfter() const {
     return m_rareData ? m_rareData->m_margins.positiveMarginAfter()
                       : RenderBlockRareData::positiveMarginAfterDefault(this);
   }
-  int maxNegativeMarginAfter() const {
+  LayoutUnit maxNegativeMarginAfter() const {
     return m_rareData ? m_rareData->m_margins.negativeMarginAfter()
                       : RenderBlockRareData::negativeMarginAfterDefault(this);
   }
 
-  void setMaxMarginBeforeValues(int pos, int neg);
-  void setMaxMarginAfterValues(int pos, int neg);
+  void setMaxMarginBeforeValues(LayoutUnit pos, LayoutUnit neg);
+  void setMaxMarginAfterValues(LayoutUnit pos, LayoutUnit neg);
 
   void initMaxMarginValues() {
     if (m_rareData) {
@@ -444,14 +452,16 @@ class RenderBlock : public RenderBox {
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual void paintObject(PaintInfo&, const LayoutPoint&);
 
-  LayoutUnit logicalRightOffsetForLine(LayoutUnit position,
-                                       LayoutUnit fixedOffset,
-                                       bool applyTextIndent = true,
-                                       int* logicalHeightRemaining = 0) const;
-  LayoutUnit logicalLeftOffsetForLine(LayoutUnit position,
-                                      LayoutUnit fixedOffset,
-                                      bool applyTextIndent = true,
-                                      int* logicalHeightRemaining = 0) const;
+  LayoutUnit logicalRightOffsetForLine(
+      LayoutUnit position,
+      LayoutUnit fixedOffset,
+      bool applyTextIndent = true,
+      LayoutUnit* logicalHeightRemaining = 0) const;
+  LayoutUnit logicalLeftOffsetForLine(
+      LayoutUnit position,
+      LayoutUnit fixedOffset,
+      bool applyTextIndent = true,
+      LayoutUnit* logicalHeightRemaining = 0) const;
 
   virtual ETextAlign textAlignmentForLine(bool endsWithSoftBreak) const;
   virtual void adjustInlineDirectionLineBounds(
@@ -467,8 +477,8 @@ class RenderBlock : public RenderBox {
 
   virtual void computePreferredLogicalWidths();
 
-  virtual int firstLineBoxBaseline() const;
-  virtual int lastLineBoxBaseline() const;
+  virtual LayoutUnit firstLineBoxBaseline() const;
+  virtual LayoutUnit lastLineBoxBaseline() const;
 
   virtual void updateHitTestResult(HitTestResult&, const LayoutPoint&);
 
@@ -502,8 +512,8 @@ class RenderBlock : public RenderBox {
   // Only used by RenderSVGText, which explicitely overrides
   // RenderBlock::layoutBlock(), do NOT use for anything else.
   void forceLayoutInlineChildren() {
-    int repaintLogicalTop = 0;
-    int repaintLogicalBottom = 0;
+    LayoutUnit repaintLogicalTop = 0;
+    LayoutUnit repaintLogicalBottom = 0;
     layoutInlineChildren(true, repaintLogicalTop, repaintLogicalBottom);
   }
 #endif
@@ -555,11 +565,11 @@ class RenderBlock : public RenderBox {
   void layoutBlockChildren(bool relayoutChildren,
                            LayoutUnit& maxFloatLogicalBottom);
   void layoutInlineChildren(bool relayoutChildren,
-                            int& repaintLogicalTop,
-                            int& repaintLogicalBottom);
+                            LayoutUnit& repaintLogicalTop,
+                            LayoutUnit& repaintLogicalBottom);
   BidiRun* handleTrailingSpaces(BidiRunList<BidiRun>&, BidiContext*);
 
-  virtual void borderFitAdjust(IntRect&)
+  virtual void borderFitAdjust(LayoutRect&)
       const;  // Shrink the box in which the border paints if border-fit is set.
 
   virtual void updateBeforeAfterContent(PseudoId);
@@ -622,7 +632,7 @@ class RenderBlock : public RenderBox {
         m_type = FloatPositioned;
     }
 
-    FloatingObject(Type type, const IntRect& frameRect)
+    FloatingObject(Type type, const LayoutRect& frameRect)
         : m_renderer(0),
           m_originatingLine(0),
           m_frameRect(frameRect),
@@ -644,47 +654,47 @@ class RenderBlock : public RenderBox {
     bool isPlaced() const { return m_isPlaced; }
     void setIsPlaced(bool placed = true) { m_isPlaced = placed; }
 
-    int x() const {
+    LayoutUnit x() const {
       ASSERT(isPlaced());
       return m_frameRect.x();
     }
-    int maxX() const {
+    LayoutUnit maxX() const {
       ASSERT(isPlaced());
       return m_frameRect.maxX();
     }
-    int y() const {
+    LayoutUnit y() const {
       ASSERT(isPlaced());
       return m_frameRect.y();
     }
-    int maxY() const {
+    LayoutUnit maxY() const {
       ASSERT(isPlaced());
       return m_frameRect.maxY();
     }
-    int width() const { return m_frameRect.width(); }
-    int height() const { return m_frameRect.height(); }
+    LayoutUnit width() const { return m_frameRect.width(); }
+    LayoutUnit height() const { return m_frameRect.height(); }
 
-    void setX(int x) {
+    void setX(LayoutUnit x) {
       ASSERT(!isInPlacedTree());
       m_frameRect.setX(x);
     }
-    void setY(int y) {
+    void setY(LayoutUnit y) {
       ASSERT(!isInPlacedTree());
       m_frameRect.setY(y);
     }
-    void setWidth(int width) {
+    void setWidth(LayoutUnit width) {
       ASSERT(!isInPlacedTree());
       m_frameRect.setWidth(width);
     }
-    void setHeight(int height) {
+    void setHeight(LayoutUnit height) {
       ASSERT(!isInPlacedTree());
       m_frameRect.setHeight(height);
     }
 
-    const IntRect& frameRect() const {
+    const LayoutRect& frameRect() const {
       ASSERT(isPlaced());
       return m_frameRect;
     }
-    void setFrameRect(const IntRect& frameRect) {
+    void setFrameRect(const LayoutRect& frameRect) {
       ASSERT(!isInPlacedTree());
       m_frameRect = frameRect;
     }
@@ -696,7 +706,7 @@ class RenderBlock : public RenderBox {
 
     RenderBox* m_renderer;
     RootInlineBox* m_originatingLine;
-    IntRect m_frameRect;
+    LayoutRect m_frameRect;
     int m_paginationStrut;
     unsigned m_type : 3;  // Type (left/right aligned or positioned)
     bool m_shouldPaint : 1;
@@ -872,7 +882,7 @@ class RenderBlock : public RenderBox {
   bool positionedFloatsNeedRelayout();
 
   void clearFloats(BlockLayoutPass);
-  int getClearDelta(RenderBox* child, int yPos);
+  LayoutUnit getClearDelta(RenderBox* child, LayoutUnit yPos);
 
   virtual bool avoidsFloats() const;
 
@@ -882,20 +892,22 @@ class RenderBlock : public RenderBox {
                logicalHeight();
   }
   bool hasOverhangingFloat(RenderBox*);
-  void addIntrudingFloats(RenderBlock* prev, int xoffset, int yoffset);
-  int addOverhangingFloats(RenderBlock* child,
-                           int xoffset,
-                           int yoffset,
-                           bool makeChildPaintOtherFloats);
+  void addIntrudingFloats(RenderBlock* prev,
+                          LayoutUnit xoffset,
+                          LayoutUnit yoffset);
+  LayoutUnit addOverhangingFloats(RenderBlock* child,
+                                  LayoutUnit xoffset,
+                                  LayoutUnit yoffset,
+                                  bool makeChildPaintOtherFloats);
 
-  int lowestFloatLogicalBottom() const {
+  LayoutUnit lowestFloatLogicalBottom() const {
     return lowestFloatLogicalBottom(FloatingObject::FloatLeftRight);
   }
-  int lowestFloatLogicalBottomIncludingPositionedFloats() const {
+  LayoutUnit lowestFloatLogicalBottomIncludingPositionedFloats() const {
     return lowestFloatLogicalBottom(FloatingObject::FloatAll);
   }
-  int lowestFloatLogicalBottom(FloatingObject::Type) const;
-  int nextFloatLogicalBottomBelow(int) const;
+  LayoutUnit lowestFloatLogicalBottom(FloatingObject::Type) const;
+  LayoutUnit nextFloatLogicalBottomBelow(LayoutUnit) const;
 
   virtual bool hitTestColumns(const HitTestRequest&,
                               HitTestResult&,
@@ -924,9 +936,9 @@ class RenderBlock : public RenderBox {
   // children.
   virtual RenderBlock* firstLineBlock() const;
 
-  virtual IntRect rectWithOutlineForRepaint(
+  virtual LayoutRect rectWithOutlineForRepaint(
       RenderBoxModelObject* repaintContainer,
-      int outlineWidth) const;
+      LayoutUnit outlineWidth) const;
   virtual RenderStyle* outlineStyleForRepaint() const;
 
   virtual RenderObject* hoverAncestor() const;
@@ -980,20 +992,20 @@ class RenderBlock : public RenderBox {
 
   LayoutUnit desiredColumnWidth() const;
   unsigned desiredColumnCount() const;
-  void setDesiredColumnCountAndWidth(int count, int width);
+  void setDesiredColumnCountAndWidth(int count, LayoutUnit width);
 
-  void paintContinuationOutlines(PaintInfo&, const IntPoint&);
+  void paintContinuationOutlines(PaintInfo&, const LayoutPoint&);
 
-  virtual IntRect localCaretRect(InlineBox*,
-                                 int caretOffset,
-                                 int* extraWidthToEndOfLine = 0);
+  virtual LayoutRect localCaretRect(InlineBox*,
+                                    int caretOffset,
+                                    LayoutUnit* extraWidthToEndOfLine = 0);
 
-  void adjustPointToColumnContents(IntPoint&) const;
-  void adjustForBorderFit(int x, int& left, int& right)
+  void adjustPointToColumnContents(LayoutPoint&) const;
+  void adjustForBorderFit(LayoutUnit x, LayoutUnit& left, LayoutUnit& right)
       const;  // Helper function for borderFitAdjust
 
-  void markLinesDirtyInBlockRange(int logicalTop,
-                                  int logicalBottom,
+  void markLinesDirtyInBlockRange(LayoutUnit logicalTop,
+                                  LayoutUnit logicalBottom,
                                   RootInlineBox* highest = 0);
 
   void newLine(EClear);
@@ -1002,7 +1014,7 @@ class RenderBlock : public RenderBox {
   VisiblePosition positionForPointWithInlineChildren(const LayoutPoint&);
 
   // Adjust from painting offsets to the local coords of this renderer
-  void offsetForContents(IntPoint&) const;
+  void offsetForContents(LayoutPoint&) const;
 
   void calcColumnWidth();
   bool layoutColumns(bool hasSpecifiedPageLogicalHeight,
@@ -1067,8 +1079,8 @@ class RenderBlock : public RenderBox {
     bool m_determinedMarginBeforeQuirk : 1;
 
     // These flags track the previous maximal positive and negative margins.
-    int m_positiveMargin;
-    int m_negativeMargin;
+    LayoutUnit m_positiveMargin;
+    LayoutUnit m_negativeMargin;
 
    public:
     MarginInfo(RenderBlock*,
@@ -1118,9 +1130,9 @@ class RenderBlock : public RenderBox {
     }
     bool marginBeforeQuirk() const { return m_marginBeforeQuirk; }
     bool marginAfterQuirk() const { return m_marginAfterQuirk; }
-    int positiveMargin() const { return m_positiveMargin; }
-    int negativeMargin() const { return m_negativeMargin; }
-    int margin() const { return m_positiveMargin - m_negativeMargin; }
+    LayoutUnit positiveMargin() const { return m_positiveMargin; }
+    LayoutUnit negativeMargin() const { return m_negativeMargin; }
+    LayoutUnit margin() const { return m_positiveMargin - m_negativeMargin; }
   };
 
   void layoutBlockChild(RenderBox* child,
@@ -1141,7 +1153,7 @@ class RenderBlock : public RenderBox {
                                  int yPos);
   LayoutUnit estimateLogicalTopPosition(RenderBox* child, const MarginInfo&);
   void determineLogicalLeftPositionForChild(RenderBox* child);
-  void handleAfterSideOfBlock(int top, int bottom, MarginInfo&);
+  void handleAfterSideOfBlock(LayoutUnit top, LayoutUnit bottom, MarginInfo&);
   void setCollapsedBottomMargin(const MarginInfo&);
   // End helper functions and structs used by layoutBlockChildren.
 
@@ -1169,8 +1181,10 @@ class RenderBlock : public RenderBox {
   //
   // For a page height of 800px, the first function will return 800 if the value
   // passed in is 0. The second function will simply return 0.
-  int nextPageLogicalTopExcludingBoundaryPoint(int logicalOffset) const;
-  int nextPageLogicalTopIncludingBoundaryPoint(int logicalOffset) const;
+  LayoutUnit nextPageLogicalTopExcludingBoundaryPoint(
+      LayoutUnit logicalOffset) const;
+  LayoutUnit nextPageLogicalTopIncludingBoundaryPoint(
+      LayoutUnit logicalOffset) const;
 
   int applyBeforeBreak(RenderBox* child,
                        int logicalOffset);  // If the child has a before break,
@@ -1183,26 +1197,17 @@ class RenderBlock : public RenderBox {
                                                 // break, then return a new
                                                 // offset that shifts to the top
                                                 // of the next page/column.
-  int adjustForUnsplittableChild(RenderBox* child,
-                                 int logicalOffset,
-                                 bool includeMargins = false);  // If the child
-                                                                // is
-                                                                // unsplittable
-                                                                // and can't fit
-                                                                // on the
-                                                                // current page,
-                                                                // return the
-                                                                // top of the
-                                                                // next
-                                                                // page/column.
-  void adjustLinePositionForPagination(RootInlineBox*,
-                                       int& deltaOffset);  // Computes a
-                                                           // deltaOffset value
-                                                           // that put a line at
-                                                           // the top of the
-                                                           // next page if it
-                                                           // doesn't fit on the
-                                                           // current page.
+  LayoutUnit adjustForUnsplittableChild(
+      RenderBox* child,
+      LayoutUnit logicalOffset,
+      bool includeMargins = false);  // If the child is unsplittable and can't
+                                     // fit on the current page, return the top
+                                     // of the next page/column.
+  void adjustLinePositionForPagination(
+      RootInlineBox*,
+      LayoutUnit& deltaOffset);  // Computes a deltaOffset value that put a line
+                                 // at the top of the next page if it doesn't
+                                 // fit on the current page.
 
   struct FloatingObjectHashFunctions {
     static unsigned hash(FloatingObject* key) {
