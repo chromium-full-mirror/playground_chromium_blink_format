@@ -125,7 +125,7 @@ class InspectorDOMAgent {
                         const String& selectors,
                         RefPtr<InspectorArray>* result);
   void getDocument(ErrorString*, RefPtr<InspectorObject>* root);
-  void getChildNodes(ErrorString*, int nodeId);
+  void requestChildNodes(ErrorString*, int nodeId);
   void setAttributeValue(ErrorString*,
                          int elementId,
                          const String& name,
@@ -158,7 +158,7 @@ class InspectorDOMAgent {
                      const RefPtr<InspectorArray>& nodeIds,
                      RefPtr<InspectorArray>* result);
   void setInspectModeEnabled(ErrorString*, bool enabled);
-  void pushNodeToFrontend(ErrorString*, const String& objectId, int* nodeId);
+  void requestNode(ErrorString*, const String& objectId, int* nodeId);
   void pushNodeByPathToFrontend(ErrorString*, const String& path, int* nodeId);
   void hideHighlight(ErrorString*);
   void highlightRect(ErrorString*, int x, int y, int width, int height);
