@@ -159,6 +159,10 @@ class WebViewImpl : public WebView,
                                  double maximumZoomLevel);
   virtual float pageScaleFactor() const;
   virtual void scalePage(float scaleFactor, WebPoint origin);
+  virtual bool isFixedLayoutModeEnabled() const;
+  virtual void enableFixedLayoutMode(bool enable);
+  virtual WebSize fixedLayoutSize() const;
+  virtual void setFixedLayoutSize(const WebSize&);
   virtual void performMediaPlayerAction(const WebMediaPlayerAction& action,
                                         const WebPoint& location);
   virtual void copyImageAt(const WebPoint& point);
