@@ -40,8 +40,6 @@ class IntRect;
 class IntPoint;
 
 class TilingData {
-  WTF_MAKE_NONCOPYABLE(TilingData);
-
  public:
   TilingData(int maxTextureSize,
              int totalSizeX,

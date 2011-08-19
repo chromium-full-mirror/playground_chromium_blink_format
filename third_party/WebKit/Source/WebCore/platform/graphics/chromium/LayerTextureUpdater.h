@@ -29,6 +29,7 @@
 #if USE(ACCELERATED_COMPOSITING)
 
 #include "GraphicsTypes3D.h"
+#include <wtf/Noncopyable.h>
 
 namespace WebCore {
 
