@@ -242,6 +242,8 @@ class WebViewClient : virtual public WebWidgetClient {
   virtual bool supportsFullscreen() { return false; }
   virtual void enterFullscreenForNode(const WebNode&) {}
   virtual void exitFullscreenForNode(const WebNode&) {}
+  virtual void enterFullscreen() {}
+  virtual void exitFullscreen() {}
 
   // UI ------------------------------------------------------------------
 
