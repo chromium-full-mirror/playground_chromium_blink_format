@@ -47,8 +47,8 @@ class ScrollbarPainterControllerDelegate;
 class ScrollbarPainterDelegate;
 #endif
 
-#if USE(WK_SCROLLBAR_PAINTER)
-typedef id WKScrollbarPainterControllerRef;
+#if USE(SCROLLBAR_PAINTER)
+typedef id ScrollbarPainterController;
 #endif
 
 namespace WebCore {
@@ -88,7 +88,7 @@ class ScrollAnimatorMac : public ScrollAnimator {
 
   virtual void setIsActive();
 
-#if USE(WK_SCROLLBAR_PAINTER)
+#if USE(SCROLLBAR_PAINTER)
   void updateScrollerStyle();
 
   bool scrollbarPaintTimerIsActive() const;
@@ -102,8 +102,8 @@ class ScrollAnimatorMac : public ScrollAnimator {
   RetainPtr<id> m_scrollAnimationHelper;
   RetainPtr<ScrollAnimationHelperDelegate> m_scrollAnimationHelperDelegate;
 
-#if USE(WK_SCROLLBAR_PAINTER)
-  RetainPtr<WKScrollbarPainterControllerRef> m_scrollbarPainterController;
+#if USE(SCROLLBAR_PAINTER)
+  RetainPtr<ScrollbarPainterController> m_scrollbarPainterController;
   RetainPtr<ScrollbarPainterControllerDelegate>
       m_scrollbarPainterControllerDelegate;
   RetainPtr<id> m_scrollbarPainterDelegate;
