@@ -89,6 +89,7 @@ class Image : public RefCounted<Image> {
   static bool supportsType(const String&);
 
   virtual bool isBitmapImage() const { return false; }
+  virtual bool currentFrameHasAlpha() { return false; }
 
   // Derived classes should override this if they can assure that
   // the image contains only resources from its own security origin.
@@ -167,6 +168,10 @@ class Image : public RefCounted<Image> {
                            ColorSpace styleColorSpace,
                            CompositeOperator,
                            const FloatRect& destRect);
+
+#if !ASSERT_DISABLED
+  virtual bool notSolidColor() { return true; }
+#endif
 
  protected:
   Image(ImageObserver* = 0);

@@ -54,6 +54,8 @@ class BitmapImageSingleFrameSkia : public Image {
 
   virtual bool isBitmapImage() const { return true; }
 
+  virtual bool currentFrameHasAlpha() { return !m_nativeImage.isOpaque(); }
+
   virtual IntSize size() const {
     return IntSize(m_nativeImage.width(), m_nativeImage.height());
   }
@@ -65,6 +67,12 @@ class BitmapImageSingleFrameSkia : public Image {
 
   // We only have a single frame.
   virtual NativeImagePtr nativeImageForCurrentFrame() { return &m_nativeImage; }
+
+#if !ASSERT_DISABLED
+  virtual bool notSolidColor() {
+    return m_nativeImage.width() != 1 || m_nativeImage.height() != 1;
+  }
+#endif
 
  protected:
   virtual void draw(GraphicsContext*,
