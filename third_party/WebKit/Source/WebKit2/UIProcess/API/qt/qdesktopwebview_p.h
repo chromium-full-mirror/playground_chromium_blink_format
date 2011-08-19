@@ -27,7 +27,8 @@
 
 class QDesktopWebView;
 
-class QDesktopWebViewPrivate : public WebKit::ViewInterface {
+class QDesktopWebViewPrivate : public WebKit::ViewInterface,
+                               public WebKit::PolicyInterface {
  public:
   QDesktopWebViewPrivate(QDesktopWebView*,
                          WKContextRef = 0,
@@ -77,6 +78,10 @@ class QDesktopWebViewPrivate : public WebKit::ViewInterface {
 
   virtual void processDidCrash();
   virtual void didRelaunchProcess();
+
+  // PolicyInterface.
+  virtual PolicyInterface::PolicyAction
+  navigationPolicyForURL(const QUrl&, Qt::MouseButton, Qt::KeyboardModifiers);
 
   QSharedPointer<QMenu> activeMenu;
 };

@@ -47,10 +47,10 @@ static inline Qt::DropAction dragOperationToDropAction(unsigned dragOperation) {
 }
 
 QDesktopWebPageProxy::QDesktopWebPageProxy(
-    QDesktopWebViewPrivate* viewInterface,
+    QDesktopWebViewPrivate* desktopWebView,
     QWKContext* context,
     WKPageGroupRef pageGroup)
-    : QtWebPageProxy(viewInterface, context, pageGroup) {
+    : QtWebPageProxy(desktopWebView, desktopWebView, context, pageGroup) {
   init();
 }
 

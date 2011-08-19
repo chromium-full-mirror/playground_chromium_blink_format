@@ -74,6 +74,17 @@ void qt_wk_didChangeIconForPageURL(WKIconDatabaseRef,
                                    const void* clientInfo);
 void qt_wk_didRemoveAllIcons(WKIconDatabaseRef, const void* clientInfo);
 
+// Policy client.
+void qt_wk_decidePolicyForNavigationAction(WKPageRef,
+                                           WKFrameRef,
+                                           WKFrameNavigationType,
+                                           WKEventModifiers,
+                                           WKEventMouseButton,
+                                           WKURLRequestRef,
+                                           WKFramePolicyListenerRef,
+                                           WKTypeRef userData,
+                                           const void* clientInfo);
+
 #ifdef __cplusplus
 }
 #endif
