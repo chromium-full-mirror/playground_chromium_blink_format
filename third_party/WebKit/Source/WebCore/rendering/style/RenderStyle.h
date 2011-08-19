@@ -1066,6 +1066,15 @@ class RenderStyle : public RefCounted<RenderStyle> {
     return static_cast<EPageBreak>(
         rareNonInheritedData->m_multiCol->m_breakAfter);
   }
+  EPageBreak regionBreakBefore() const {
+    return static_cast<EPageBreak>(rareNonInheritedData->m_regionBreakBefore);
+  }
+  EPageBreak regionBreakInside() const {
+    return static_cast<EPageBreak>(rareNonInheritedData->m_regionBreakInside);
+  }
+  EPageBreak regionBreakAfter() const {
+    return static_cast<EPageBreak>(rareNonInheritedData->m_regionBreakAfter);
+  }
   const TransformOperations& transform() const {
     return rareNonInheritedData->m_transform->m_operations;
   }
@@ -1789,6 +1798,16 @@ class RenderStyle : public RefCounted<RenderStyle> {
   }
   void setColumnBreakAfter(EPageBreak p) {
     SET_VAR(rareNonInheritedData.access()->m_multiCol, m_breakAfter, p);
+  }
+  void setRegionBreakBefore(EPageBreak p) {
+    SET_VAR(rareNonInheritedData, m_regionBreakBefore, p);
+  }
+  void setRegionBreakInside(EPageBreak p) {
+    ASSERT(p == PBAUTO || p == PBAVOID);
+    SET_VAR(rareNonInheritedData, m_regionBreakInside, p);
+  }
+  void setRegionBreakAfter(EPageBreak p) {
+    SET_VAR(rareNonInheritedData, m_regionBreakAfter, p);
   }
   void inheritColumnPropertiesFrom(RenderStyle* parent) {
     rareNonInheritedData.access()->m_multiCol =

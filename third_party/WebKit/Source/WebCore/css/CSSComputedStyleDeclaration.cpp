@@ -150,7 +150,9 @@ static const int computedProperties[] = {
     CSSPropertyWebkitTransitionTimingFunction, CSSPropertyWebkitUserDrag,
     CSSPropertyWebkitUserModify, CSSPropertyWebkitUserSelect,
     CSSPropertyWebkitWritingMode, CSSPropertyWebkitFlow,
-    CSSPropertyWebkitContentOrder, CSSPropertyWebkitRegionOverflow
+    CSSPropertyWebkitContentOrder, CSSPropertyWebkitRegionOverflow,
+    CSSPropertyWebkitRegionBreakAfter, CSSPropertyWebkitRegionBreakBefore,
+    CSSPropertyWebkitRegionBreakInside
 #if ENABLE(SVG)
     ,
     CSSPropertyClipPath, CSSPropertyClipRule, CSSPropertyMask,
@@ -1163,6 +1165,12 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
         return primitiveValueCache->createIdentifierValue(CSSValueAuto);
       return zoomAdjustedPixelValue(style->columnWidth(), style.get(),
                                     primitiveValueCache);
+    case CSSPropertyWebkitRegionBreakAfter:
+      return primitiveValueCache->createValue(style->regionBreakAfter());
+    case CSSPropertyWebkitRegionBreakBefore:
+      return primitiveValueCache->createValue(style->regionBreakBefore());
+    case CSSPropertyWebkitRegionBreakInside:
+      return primitiveValueCache->createValue(style->regionBreakInside());
     case CSSPropertyCursor: {
       RefPtr<CSSValueList> list;
       CursorList* cursors = style->cursors();

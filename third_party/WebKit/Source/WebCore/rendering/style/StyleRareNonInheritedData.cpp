@@ -62,7 +62,10 @@ StyleRareNonInheritedData::StyleRareNonInheritedData()
       m_regionThread(RenderStyle::initialRegionThread()),
       m_regionIndex(RenderStyle::initialRegionIndex()),
       m_regionOverflow(RenderStyle::initialRegionOverflow()),
-      m_wrapShape(RenderStyle::initialWrapShape()) {
+      m_wrapShape(RenderStyle::initialWrapShape()),
+      m_regionBreakAfter(RenderStyle::initialPageBreak()),
+      m_regionBreakBefore(RenderStyle::initialPageBreak()),
+      m_regionBreakInside(RenderStyle::initialPageBreak()) {
 }
 
 StyleRareNonInheritedData::StyleRareNonInheritedData(
@@ -118,7 +121,10 @@ StyleRareNonInheritedData::StyleRareNonInheritedData(
       m_regionThread(o.m_regionThread),
       m_regionIndex(o.m_regionIndex),
       m_regionOverflow(o.m_regionOverflow),
-      m_wrapShape(o.m_wrapShape) {
+      m_wrapShape(o.m_wrapShape),
+      m_regionBreakAfter(o.m_regionBreakAfter),
+      m_regionBreakBefore(o.m_regionBreakBefore),
+      m_regionBreakInside(o.m_regionBreakInside) {
 }
 
 StyleRareNonInheritedData::~StyleRareNonInheritedData() {}
@@ -161,7 +167,10 @@ bool StyleRareNonInheritedData::operator==(
          (m_regionThread == o.m_regionThread) &&
          (m_regionIndex == o.m_regionIndex) &&
          (m_regionOverflow == o.m_regionOverflow) &&
-         (m_wrapShape == o.m_wrapShape);
+         (m_wrapShape == o.m_wrapShape) &&
+         (m_regionBreakAfter == o.m_regionBreakAfter) &&
+         (m_regionBreakBefore == o.m_regionBreakBefore) &&
+         (m_regionBreakInside == o.m_regionBreakInside);
 }
 
 bool StyleRareNonInheritedData::contentDataEquivalent(
