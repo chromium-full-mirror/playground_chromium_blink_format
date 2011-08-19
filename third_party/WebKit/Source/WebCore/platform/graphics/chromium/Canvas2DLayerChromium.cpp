@@ -65,7 +65,7 @@ bool Canvas2DLayerChromium::drawsContent() const {
            GraphicsContext3D::NO_ERROR));
 }
 
-void Canvas2DLayerChromium::updateCompositorResources() {
+void Canvas2DLayerChromium::updateCompositorResources(GraphicsContext3D*) {
   if (!m_contentsDirty || !drawsContent())
     return;
   // Update the contents of the texture used by the compositor.
