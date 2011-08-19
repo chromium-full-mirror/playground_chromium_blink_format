@@ -97,8 +97,8 @@ RenderObject* RenderObjectChildList::removeChildNode(RenderObject* owner,
     RenderLayer* layer = 0;
     if (owner->style()->visibility() != VISIBLE &&
         oldChild->style()->visibility() == VISIBLE && !oldChild->hasLayer()) {
-      layer = owner->enclosingLayer();
-      layer->dirtyVisibleContentStatus();
+      if ((layer = owner->enclosingLayer()))
+        layer->dirtyVisibleContentStatus();
     }
 
     // Keep our layer hierarchy updated.
