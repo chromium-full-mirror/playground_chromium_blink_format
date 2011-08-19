@@ -32,14 +32,16 @@ class StringObject : public JSWrapperObject {
   typedef JSWrapperObject Base;
 
   static StringObject* create(ExecState* exec, Structure* structure) {
+    JSString* string = jsEmptyString(exec);
     return new (allocateCell<StringObject>(*exec->heap()))
-        StringObject(exec, structure);
+        StringObject(exec->globalData(), structure, string);
   }
   static StringObject* create(ExecState* exec,
                               Structure* structure,
                               const UString& str) {
+    JSString* string = jsString(exec, str);
     return new (allocateCell<StringObject>(*exec->heap()))
-        StringObject(exec, structure, str);
+        StringObject(exec->globalData(), structure, string);
   }
   static StringObject* create(ExecState*, JSGlobalObject*, JSString*);
 
@@ -77,8 +79,6 @@ class StringObject : public JSWrapperObject {
   }
 
  protected:
-  StringObject(ExecState*, Structure*);
-  StringObject(ExecState*, Structure*, const UString&);
   static const unsigned StructureFlags = OverridesGetOwnPropertySlot |
                                          OverridesGetPropertyNames |
                                          JSWrapperObject::StructureFlags;

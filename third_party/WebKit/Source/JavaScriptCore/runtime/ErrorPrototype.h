@@ -50,6 +50,8 @@ class ErrorPrototype : public ErrorInstance {
 
  protected:
   ErrorPrototype(ExecState*, JSGlobalObject*, Structure*);
+  void constructorBody(ExecState*, JSGlobalObject*);
+
   static const unsigned StructureFlags =
       OverridesGetOwnPropertySlot | ErrorInstance::StructureFlags;
   static const unsigned AnonymousSlotCount =

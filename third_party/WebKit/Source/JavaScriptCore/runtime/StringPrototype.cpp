@@ -135,8 +135,9 @@ toLowerCase and toUpperCase
 // ECMA 15.5.4
 StringPrototype::StringPrototype(ExecState* exec,
                                  JSGlobalObject* globalObject,
-                                 Structure* structure)
-    : StringObject(exec, structure) {
+                                 Structure* structure,
+                                 JSString* nameAndMessage)
+    : StringObject(exec->globalData(), structure, nameAndMessage) {
   ASSERT(inherits(&s_info));
 
   putAnonymousValue(exec->globalData(), 0, globalObject);

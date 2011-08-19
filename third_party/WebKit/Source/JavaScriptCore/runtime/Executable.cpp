@@ -167,9 +167,7 @@ FunctionExecutable::FunctionExecutable(JSGlobalData& globalData,
       m_parameters(parameters),
       m_name(name),
       m_symbolTable(0) {
-  m_firstLine = firstLine;
-  m_lastLine = lastLine;
-  m_nameValue.set(globalData, this, jsString(&globalData, name.ustring()));
+  constructorBody(globalData, name, firstLine, lastLine);
 }
 
 FunctionExecutable::FunctionExecutable(ExecState* exec,
@@ -191,8 +189,7 @@ FunctionExecutable::FunctionExecutable(ExecState* exec,
       m_symbolTable(0) {
   m_firstLine = firstLine;
   m_lastLine = lastLine;
-  m_nameValue.set(exec->globalData(), this,
-                  jsString(&exec->globalData(), name.ustring()));
+  constructorBody(exec->globalData(), name, firstLine, lastLine);
 }
 
 JSObject* EvalExecutable::compileInternal(ExecState* exec,

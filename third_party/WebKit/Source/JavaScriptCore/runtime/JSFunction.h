@@ -143,6 +143,11 @@ class JSFunction : public JSObjectWithGlobalObject {
       OverridesVisitChildren | OverridesGetPropertyNames |
       JSObject::StructureFlags;
 
+  void constructorBody(ExecState*,
+                       int length,
+                       const Identifier& name,
+                       ExecutableBase*);
+
  private:
   explicit JSFunction(VPtrStealingHackType);
 
