@@ -252,11 +252,11 @@ bool RenderLayer::canRender3DTransforms() const {
 }
 
 void RenderLayer::updateLayerPositions(UpdateLayerPositionsFlags flags,
-                                       IntPoint* cachedOffset) {
+                                       LayoutPoint* cachedOffset) {
   updateLayerPosition();  // For relpositioned layers or non-positioned layers,
   // we need to keep in sync, since we may have shifted relative
   // to our parent layer.
-  IntPoint oldCachedOffset;
+  LayoutPoint oldCachedOffset;
   if (cachedOffset) {
     // We can't cache our offset to the repaint container if the mapping is
     // anything more complex than a simple translation
@@ -278,18 +278,18 @@ void RenderLayer::updateLayerPositions(UpdateLayerPositionsFlags flags,
       if (!m_parent || m_parent->renderer() == renderer()->containingBlock())
         cachedOffset->move(m_topLeft.x(), m_topLeft.y());  // Fast case
       else {
-        IntPoint offset;
+        LayoutPoint offset;
         convertToLayerCoords(root(), offset);
         *cachedOffset = offset;
       }
     }
   }
 
-  IntPoint offset;
+  LayoutPoint offset;
   if (cachedOffset) {
     offset = *cachedOffset;
 #ifndef NDEBUG
-    IntPoint nonCachedOffset;
+    LayoutPoint nonCachedOffset;
     convertToLayerCoords(root(), nonCachedOffset);
     ASSERT(offset == nonCachedOffset);
 #endif
@@ -313,9 +313,9 @@ void RenderLayer::updateLayerPositions(UpdateLayerPositionsFlags flags,
     ASSERT(!view->layoutStateEnabled());
 
     RenderBoxModelObject* repaintContainer = renderer()->containerForRepaint();
-    IntRect newRect =
+    LayoutRect newRect =
         renderer()->clippedOverflowRectForRepaint(repaintContainer);
-    IntRect newOutlineBox =
+    LayoutRect newOutlineBox =
         renderer()->outlineBoundsForRepaint(repaintContainer, cachedOffset);
     // FIXME: Should ASSERT that value calculated for newOutlineBox using the
     // cached offset is the same
@@ -336,8 +336,8 @@ void RenderLayer::updateLayerPositions(UpdateLayerPositionsFlags flags,
     m_repaintRect = newRect;
     m_outlineBox = newOutlineBox;
   } else {
-    m_repaintRect = IntRect();
-    m_outlineBox = IntRect();
+    m_repaintRect = LayoutRect();
+    m_outlineBox = LayoutRect();
   }
 
   m_needsFullRepaint = false;
@@ -374,8 +374,8 @@ void RenderLayer::updateLayerPositions(UpdateLayerPositionsFlags flags,
     *cachedOffset = oldCachedOffset;
 }
 
-IntRect RenderLayer::repaintRectIncludingDescendants() const {
-  IntRect repaintRect = m_repaintRect;
+LayoutRect RenderLayer::repaintRectIncludingDescendants() const {
+  LayoutRect repaintRect = m_repaintRect;
   for (RenderLayer* child = firstChild(); child; child = child->nextSibling())
     repaintRect.unite(child->repaintRectIncludingDescendants());
   return repaintRect;
@@ -661,13 +661,13 @@ bool RenderLayer::update3DTransformedDescendantStatus() {
 }
 
 void RenderLayer::updateLayerPosition() {
-  IntPoint localPoint;
-  IntSize inlineBoundingBoxOffset;  // We don't put this into the RenderLayer
-                                    // x/y for inlines, so we need to subtract
-                                    // it out when done.
+  LayoutPoint localPoint;
+  LayoutSize inlineBoundingBoxOffset;  // We don't put this into the RenderLayer
+                                       // x/y for inlines, so we need to
+                                       // subtract it out when done.
   if (renderer()->isRenderInline()) {
     RenderInline* inlineFlow = toRenderInline(renderer());
-    IntRect lineBox = inlineFlow->linesBoundingBox();
+    LayoutRect lineBox = inlineFlow->linesBoundingBox();
     setSize(lineBox.size());
     inlineBoundingBoxOffset = toSize(lineBox.location());
     localPoint += inlineBoundingBoxOffset;
@@ -703,13 +703,13 @@ void RenderLayer::updateLayerPosition() {
 
     // For positioned layers, we subtract out the enclosing positioned layer's
     // scroll offset.
-    IntSize offset = positionedParent->scrolledContentOffset();
+    LayoutSize offset = positionedParent->scrolledContentOffset();
     localPoint -= offset;
 
     if (renderer()->isPositioned() &&
         positionedParent->renderer()->isRelPositioned() &&
         positionedParent->renderer()->isRenderInline()) {
-      IntSize offset =
+      LayoutSize offset =
           toRenderInline(positionedParent->renderer())
               ->relativePositionedInlineOffset(toRenderBox(renderer()));
       localPoint += offset;
@@ -719,12 +719,12 @@ void RenderLayer::updateLayerPosition() {
       // FIXME: Composited layers ignore pagination, so about the best we can do
       // is make sure they're offset into the appropriate column.
       // They won't split across columns properly.
-      IntSize columnOffset;
+      LayoutSize columnOffset;
       parent()->renderer()->adjustForColumns(columnOffset, localPoint);
       localPoint += columnOffset;
     }
 
-    IntSize scrollOffset = parent()->scrolledContentOffset();
+    LayoutSize scrollOffset = parent()->scrolledContentOffset();
     localPoint -= scrollOffset;
   }
 
@@ -732,7 +732,7 @@ void RenderLayer::updateLayerPosition() {
     m_relativeOffset = renderer()->relativePositionOffset();
     localPoint.move(m_relativeOffset);
   } else {
-    m_relativeOffset = IntSize();
+    m_relativeOffset = LayoutSize();
   }
 
   // FIXME: We'd really like to just get rid of the concept of a layer rectangle
@@ -750,7 +750,7 @@ TransformationMatrix RenderLayer::perspectiveTransform() const {
     return TransformationMatrix();
 
   // Maybe fetch the perspective from the backing?
-  const IntRect borderBox = toRenderBox(renderer())->borderBoxRect();
+  const LayoutRect borderBox = toRenderBox(renderer())->borderBoxRect();
   const float boxWidth = borderBox.width();
   const float boxHeight = borderBox.height();
 
@@ -777,7 +777,7 @@ FloatPoint RenderLayer::perspectiveOrigin() const {
   if (!renderer()->hasTransform())
     return FloatPoint();
 
-  const IntRect borderBox = toRenderBox(renderer())->borderBoxRect();
+  const LayoutRect borderBox = toRenderBox(renderer())->borderBoxRect();
   RenderStyle* style = renderer()->style();
 
   return FloatPoint(
@@ -877,9 +877,10 @@ RenderLayer* RenderLayer::clippingRoot() const {
   return 0;
 }
 
-IntPoint RenderLayer::absoluteToContents(const IntPoint& absolutePoint) const {
+LayoutPoint RenderLayer::absoluteToContents(
+    const LayoutPoint& absolutePoint) const {
   // We don't use convertToLayerCoords because it doesn't know about transforms
-  return roundedIntPoint(
+  return roundedLayoutPoint(
       renderer()->absoluteToLocal(absolutePoint, false, true));
 }
 
@@ -913,25 +914,25 @@ RenderLayer* RenderLayer::transparentPaintingAncestor() {
   return 0;
 }
 
-static IntRect transparencyClipBox(const RenderLayer* l,
-                                   const RenderLayer* rootLayer,
-                                   PaintBehavior paintBehavior);
+static LayoutRect transparencyClipBox(const RenderLayer*,
+                                      const RenderLayer* rootLayer,
+                                      PaintBehavior);
 
 static void expandClipRectForDescendantsAndReflection(
-    IntRect& clipRect,
-    const RenderLayer* l,
+    LayoutRect& clipRect,
+    const RenderLayer* layer,
     const RenderLayer* rootLayer,
     PaintBehavior paintBehavior) {
   // If we have a mask, then the clip is limited to the border box area (and
   // there is
   // no need to examine child layers).
-  if (!l->renderer()->hasMask()) {
+  if (!layer->renderer()->hasMask()) {
     // Note: we don't have to walk z-order lists since transparent elements
     // always establish
     // a stacking context.  This means we can just walk the layer tree directly.
-    for (RenderLayer* curr = l->firstChild(); curr;
+    for (RenderLayer* curr = layer->firstChild(); curr;
          curr = curr->nextSibling()) {
-      if (!l->reflection() || l->reflectionLayer() != curr)
+      if (!layer->reflection() || layer->reflectionLayer() != curr)
         clipRect.unite(transparencyClipBox(curr, rootLayer, paintBehavior));
     }
   }
@@ -942,42 +943,43 @@ static void expandClipRectForDescendantsAndReflection(
   // FIXME: Accelerated compositing will eventually want to do something smart
   // here to avoid incorporating this
   // size into the parent layer.
-  if (l->renderer()->hasReflection()) {
-    IntPoint delta;
-    l->convertToLayerCoords(rootLayer, delta);
+  if (layer->renderer()->hasReflection()) {
+    LayoutPoint delta;
+    layer->convertToLayerCoords(rootLayer, delta);
     clipRect.move(-delta.x(), -delta.y());
-    clipRect.unite(l->renderBox()->reflectedRect(clipRect));
+    clipRect.unite(layer->renderBox()->reflectedRect(clipRect));
     clipRect.moveBy(delta);
   }
 }
 
-static IntRect transparencyClipBox(const RenderLayer* l,
-                                   const RenderLayer* rootLayer,
-                                   PaintBehavior paintBehavior) {
+static LayoutRect transparencyClipBox(const RenderLayer* layer,
+                                      const RenderLayer* rootLayer,
+                                      PaintBehavior paintBehavior) {
   // FIXME: Although this function completely ignores CSS-imposed clipping, we
   // did already intersect with the
   // paintDirtyRect, and that should cut down on the amount we have to paint.
   // Still it
   // would be better to respect clips.
 
-  if (rootLayer != l && l->paintsWithTransform(paintBehavior)) {
+  if (rootLayer != layer && layer->paintsWithTransform(paintBehavior)) {
     // The best we can do here is to use enclosed bounding boxes to establish a
     // "fuzzy" enough clip to encompass
     // the transformed layer and all of its children.
-    IntPoint delta;
-    l->convertToLayerCoords(rootLayer, delta);
+    LayoutPoint delta;
+    layer->convertToLayerCoords(rootLayer, delta);
 
     TransformationMatrix transform;
     transform.translate(delta.x(), delta.y());
-    transform = transform * *l->transform();
+    transform = transform * *layer->transform();
 
-    IntRect clipRect = l->boundingBox(l);
-    expandClipRectForDescendantsAndReflection(clipRect, l, l, paintBehavior);
+    LayoutRect clipRect = layer->boundingBox(layer);
+    expandClipRectForDescendantsAndReflection(clipRect, layer, layer,
+                                              paintBehavior);
     return transform.mapRect(clipRect);
   }
 
-  IntRect clipRect = l->boundingBox(rootLayer);
-  expandClipRectForDescendantsAndReflection(clipRect, l, rootLayer,
+  LayoutRect clipRect = layer->boundingBox(rootLayer);
+  expandClipRectForDescendantsAndReflection(clipRect, layer, rootLayer,
                                             paintBehavior);
   return clipRect;
 }
@@ -996,7 +998,7 @@ void RenderLayer::beginTransparencyLayers(GraphicsContext* p,
   if (paintsWithTransparency(paintBehavior)) {
     m_usedTransparency = true;
     p->save();
-    IntRect clipRect = transparencyClipBox(this, rootLayer, paintBehavior);
+    LayoutRect clipRect = transparencyClipBox(this, rootLayer, paintBehavior);
     p->clip(clipRect);
     p->beginTransparencyLayer(renderer()->opacity());
 #ifdef REVEAL_TRANSPARENCY_LAYERS
@@ -1163,7 +1165,7 @@ void RenderLayer::insertOnlyThisLayer() {
 }
 
 void RenderLayer::convertToLayerCoords(const RenderLayer* ancestorLayer,
-                                       IntPoint& location) const {
+                                       LayoutPoint& location) const {
   if (ancestorLayer == this)
     return;
 
@@ -1174,7 +1176,7 @@ void RenderLayer::convertToLayerCoords(const RenderLayer* ancestorLayer,
     // view. We can obtain this by calling
     // localToAbsolute() on the RenderView.
     FloatPoint absPos = renderer()->localToAbsolute(FloatPoint(), true);
-    location += flooredIntSize(absPos);
+    location += flooredLayoutSize(absPos);
     return;
   }
 
@@ -1203,10 +1205,10 @@ void RenderLayer::convertToLayerCoords(const RenderLayer* ancestorLayer,
                                           // layer at least.
 
     if (fixedPositionContainerLayer != ancestorLayer) {
-      IntPoint fixedContainerCoords;
+      LayoutPoint fixedContainerCoords;
       convertToLayerCoords(fixedPositionContainerLayer, fixedContainerCoords);
 
-      IntPoint ancestorCoords;
+      LayoutPoint ancestorCoords;
       ancestorLayer->convertToLayerCoords(fixedPositionContainerLayer,
                                           ancestorCoords);
 
@@ -1240,10 +1242,10 @@ void RenderLayer::convertToLayerCoords(const RenderLayer* ancestorLayer,
       RenderLayer* positionedAncestor =
           parentLayer->enclosingPositionedAncestor();
 
-      IntPoint thisCoords;
+      LayoutPoint thisCoords;
       convertToLayerCoords(positionedAncestor, thisCoords);
 
-      IntPoint ancestorCoords;
+      LayoutPoint ancestorCoords;
       ancestorLayer->convertToLayerCoords(positionedAncestor, ancestorCoords);
 
       location += (thisCoords - ancestorCoords);
@@ -1261,8 +1263,8 @@ void RenderLayer::convertToLayerCoords(const RenderLayer* ancestorLayer,
 }
 
 void RenderLayer::convertToLayerCoords(const RenderLayer* ancestorLayer,
-                                       IntRect& rect) const {
-  IntPoint delta;
+                                       LayoutRect& rect) const {
+  LayoutPoint delta;
   convertToLayerCoords(ancestorLayer, delta);
   rect.move(-delta.x(), -delta.y());
 }
@@ -1286,23 +1288,24 @@ static inline int adjustedScrollDelta(int beginningDelta) {
   return adjustedDelta;
 }
 
-void RenderLayer::panScrollFromPoint(const IntPoint& sourcePoint) {
+void RenderLayer::panScrollFromPoint(const LayoutPoint& sourcePoint) {
   Frame* frame = renderer()->frame();
   if (!frame)
     return;
 
-  IntPoint currentMousePosition = frame->eventHandler()->currentMousePosition();
+  LayoutPoint currentMousePosition =
+      frame->eventHandler()->currentMousePosition();
 
   // We need to check if the current mouse position is out of the window. When
   // the mouse is out of the window, the position is incoherent
-  static IntPoint previousMousePosition;
+  static LayoutPoint previousMousePosition;
   if (currentMousePosition.x() < 0 || currentMousePosition.y() < 0)
     currentMousePosition = previousMousePosition;
   else
     previousMousePosition = currentMousePosition;
 
-  int xDelta = currentMousePosition.x() - sourcePoint.x();
-  int yDelta = currentMousePosition.y() - sourcePoint.y();
+  LayoutUnit xDelta = currentMousePosition.x() - sourcePoint.x();
+  LayoutUnit yDelta = currentMousePosition.y() - sourcePoint.y();
 
   if (abs(xDelta) <= ScrollView::noPanScrollRadius)  // at the center we let the
                                                      // space for the icon
@@ -1313,7 +1316,7 @@ void RenderLayer::panScrollFromPoint(const IntPoint& sourcePoint) {
   scrollByRecursively(adjustedScrollDelta(xDelta), adjustedScrollDelta(yDelta));
 }
 
-void RenderLayer::scrollByRecursively(int xDelta, int yDelta) {
+void RenderLayer::scrollByRecursively(LayoutUnit xDelta, LayoutUnit yDelta) {
   if (!xDelta && !yDelta)
     return;
 
@@ -1323,14 +1326,14 @@ void RenderLayer::scrollByRecursively(int xDelta, int yDelta) {
         !renderer()->parent()->style()->lineClamp().isNone();
 
   if (renderer()->hasOverflowClip() && !restrictedByLineClamp) {
-    int newOffsetX = scrollXOffset() + xDelta;
-    int newOffsetY = scrollYOffset() + yDelta;
+    LayoutUnit newOffsetX = scrollXOffset() + xDelta;
+    LayoutUnit newOffsetY = scrollYOffset() + yDelta;
     scrollToOffset(newOffsetX, newOffsetY);
 
     // If this layer can't do the scroll we ask the next layer up that can
     // scroll to try
-    int leftToScrollX = newOffsetX - scrollXOffset();
-    int leftToScrollY = newOffsetY - scrollYOffset();
+    LayoutUnit leftToScrollX = newOffsetX - scrollXOffset();
+    LayoutUnit leftToScrollY = newOffsetY - scrollYOffset();
     if ((leftToScrollX || leftToScrollY) && renderer()->parent()) {
       if (RenderLayer* scrollableLayer = enclosingScrollableLayer())
         scrollableLayer->scrollByRecursively(leftToScrollX, leftToScrollY);
@@ -1344,30 +1347,32 @@ void RenderLayer::scrollByRecursively(int xDelta, int yDelta) {
     // scrolled, but doesn't
     // have an overflow clip. Which means that it is a document node that can be
     // scrolled.
-    renderer()->view()->frameView()->scrollBy(IntSize(xDelta, yDelta));
+    renderer()->view()->frameView()->scrollBy(LayoutSize(xDelta, yDelta));
     // FIXME: If we didn't scroll the whole way, do we want to try looking at
     // the frames ownerElement?
     // https://bugs.webkit.org/show_bug.cgi?id=28237
   }
 }
 
-void RenderLayer::scrollToOffset(int x, int y, ScrollOffsetClamping clamp) {
+void RenderLayer::scrollToOffset(LayoutUnit x,
+                                 LayoutUnit y,
+                                 ScrollOffsetClamping clamp) {
   if (clamp == ScrollOffsetClamped) {
     RenderBox* box = renderBox();
     if (!box)
       return;
 
-    int maxX = scrollWidth() - box->clientWidth();
-    int maxY = scrollHeight() - box->clientHeight();
+    LayoutUnit maxX = scrollWidth() - box->clientWidth();
+    LayoutUnit maxY = scrollHeight() - box->clientHeight();
 
-    x = min(max(x, 0), maxX);
-    y = min(max(y, 0), maxY);
+    x = min(max<LayoutUnit>(x, 0), maxX);
+    y = min(max<LayoutUnit>(y, 0), maxY);
   }
 
-  ScrollableArea::scrollToOffsetWithoutAnimation(IntPoint(x, y));
+  ScrollableArea::scrollToOffsetWithoutAnimation(LayoutPoint(x, y));
 }
 
-void RenderLayer::scrollTo(int x, int y) {
+void RenderLayer::scrollTo(LayoutUnit x, LayoutUnit y) {
   RenderBox* box = renderBox();
   if (!box)
     return;
@@ -1384,8 +1389,8 @@ void RenderLayer::scrollTo(int x, int y) {
   // complicated (since it will involve testing whether our layer
   // is either occluded by another layer or clipped by an enclosing
   // layer or contains fixed backgrounds, etc.).
-  IntSize newScrollOffset =
-      IntSize(x - m_scrollOrigin.x(), y - m_scrollOrigin.y());
+  LayoutSize newScrollOffset =
+      LayoutSize(x - m_scrollOrigin.x(), y - m_scrollOrigin.y());
   if (m_scrollOffset == newScrollOffset)
     return;
   m_scrollOffset = newScrollOffset;
@@ -1431,7 +1436,7 @@ void RenderLayer::scrollTo(int x, int y) {
 #endif
 
   RenderBoxModelObject* repaintContainer = renderer()->containerForRepaint();
-  IntRect rectForRepaint =
+  LayoutRect rectForRepaint =
       renderer()->clippedOverflowRectForRepaint(repaintContainer);
 
   Frame* frame = renderer()->frame();
@@ -1457,11 +1462,11 @@ void RenderLayer::scrollTo(int x, int y) {
         renderer()->node(), EventQueue::ScrollEventElementTarget);
 }
 
-void RenderLayer::scrollRectToVisible(const IntRect& rect,
+void RenderLayer::scrollRectToVisible(const LayoutRect& rect,
                                       const ScrollAlignment& alignX,
                                       const ScrollAlignment& alignY) {
   RenderLayer* parentLayer = 0;
-  IntRect newRect = rect;
+  LayoutRect newRect = rect;
 
   // We may end up propagating a scroll event. It is important that we suspend
   // events until
@@ -1488,23 +1493,25 @@ void RenderLayer::scrollRectToVisible(const IntRect& rect,
     FloatPoint absPos = box->localToAbsolute();
     absPos.move(box->borderLeft(), box->borderTop());
 
-    IntRect layerBounds =
-        IntRect(absPos.x() + scrollXOffset(), absPos.y() + scrollYOffset(),
-                box->clientWidth(), box->clientHeight());
-    IntRect exposeRect =
-        IntRect(rect.x() + scrollXOffset(), rect.y() + scrollYOffset(),
-                rect.width(), rect.height());
-    IntRect r = getRectToExpose(layerBounds, exposeRect, alignX, alignY);
+    LayoutRect layerBounds =
+        LayoutRect(absPos.x() + scrollXOffset(), absPos.y() + scrollYOffset(),
+                   box->clientWidth(), box->clientHeight());
+    LayoutRect exposeRect =
+        LayoutRect(rect.x() + scrollXOffset(), rect.y() + scrollYOffset(),
+                   rect.width(), rect.height());
+    LayoutRect r = getRectToExpose(layerBounds, exposeRect, alignX, alignY);
 
-    int xOffset = r.x() - absPos.x();
-    int yOffset = r.y() - absPos.y();
+    LayoutUnit xOffset = r.x() - absPos.x();
+    LayoutUnit yOffset = r.y() - absPos.y();
     // Adjust offsets if they're outside of the allowable range.
-    xOffset = max(0, min(scrollWidth() - layerBounds.width(), xOffset));
-    yOffset = max(0, min(scrollHeight() - layerBounds.height(), yOffset));
+    xOffset =
+        max<LayoutUnit>(0, min(scrollWidth() - layerBounds.width(), xOffset));
+    yOffset =
+        max<LayoutUnit>(0, min(scrollHeight() - layerBounds.height(), yOffset));
 
     if (xOffset != scrollXOffset() || yOffset != scrollYOffset()) {
-      int diffX = scrollXOffset();
-      int diffY = scrollYOffset();
+      LayoutUnit diffX = scrollXOffset();
+      LayoutUnit diffY = scrollYOffset();
       scrollToOffset(xOffset, yOffset);
       diffX = scrollXOffset() - diffX;
       diffY = scrollYOffset() - diffY;
@@ -1516,16 +1523,16 @@ void RenderLayer::scrollRectToVisible(const IntRect& rect,
     if (frameView) {
       if (renderer()->document() && renderer()->document()->ownerElement() &&
           renderer()->document()->ownerElement()->renderer()) {
-        IntRect viewRect = frameView->visibleContentRect();
-        IntRect r = getRectToExpose(viewRect, rect, alignX, alignY);
+        LayoutRect viewRect = frameView->visibleContentRect();
+        LayoutRect r = getRectToExpose(viewRect, rect, alignX, alignY);
 
-        int xOffset = r.x();
-        int yOffset = r.y();
+        LayoutUnit xOffset = r.x();
+        LayoutUnit yOffset = r.y();
         // Adjust offsets if they're outside of the allowable range.
-        xOffset = max(0, min(frameView->contentsWidth(), xOffset));
-        yOffset = max(0, min(frameView->contentsHeight(), yOffset));
+        xOffset = max<LayoutUnit>(0, min(frameView->contentsWidth(), xOffset));
+        yOffset = max<LayoutUnit>(0, min(frameView->contentsHeight(), yOffset));
 
-        frameView->setScrollPosition(IntPoint(xOffset, yOffset));
+        frameView->setScrollPosition(LayoutPoint(xOffset, yOffset));
         parentLayer = renderer()
                           ->document()
                           ->ownerElement()
@@ -1534,8 +1541,8 @@ void RenderLayer::scrollRectToVisible(const IntRect& rect,
         newRect.setX(rect.x() - frameView->scrollX() + frameView->x());
         newRect.setY(rect.y() - frameView->scrollY() + frameView->y());
       } else {
-        IntRect viewRect = frameView->visibleContentRect();
-        IntRect r = getRectToExpose(viewRect, rect, alignX, alignY);
+        LayoutRect viewRect = frameView->visibleContentRect();
+        LayoutRect r = getRectToExpose(viewRect, rect, alignX, alignY);
 
         frameView->setScrollPosition(r.location());
 
@@ -1560,15 +1567,15 @@ void RenderLayer::scrollRectToVisible(const IntRect& rect,
     frameView->resumeScheduledEvents();
 }
 
-IntRect RenderLayer::getRectToExpose(const IntRect& visibleRect,
-                                     const IntRect& exposeRect,
-                                     const ScrollAlignment& alignX,
-                                     const ScrollAlignment& alignY) {
+LayoutRect RenderLayer::getRectToExpose(const LayoutRect& visibleRect,
+                                        const LayoutRect& exposeRect,
+                                        const ScrollAlignment& alignX,
+                                        const ScrollAlignment& alignY) {
   // Determine the appropriate X behavior.
   ScrollBehavior scrollX;
-  IntRect exposeRectX(exposeRect.x(), visibleRect.y(), exposeRect.width(),
-                      visibleRect.height());
-  int intersectWidth = intersection(visibleRect, exposeRectX).width();
+  LayoutRect exposeRectX(exposeRect.x(), visibleRect.y(), exposeRect.width(),
+                         visibleRect.height());
+  LayoutUnit intersectWidth = intersection(visibleRect, exposeRectX).width();
   if (intersectWidth == exposeRect.width() ||
       intersectWidth >= MIN_INTERSECT_FOR_REVEAL)
     // If the rectangle is fully visible, use the specified visible behavior.
@@ -1596,7 +1603,7 @@ IntRect RenderLayer::getRectToExpose(const IntRect& visibleRect,
     scrollX = alignRight;
 
   // Given the X behavior, compute the X coordinate.
-  int x;
+  LayoutUnit x;
   if (scrollX == noScroll)
     x = visibleRect.x();
   else if (scrollX == alignRight)
@@ -1608,9 +1615,9 @@ IntRect RenderLayer::getRectToExpose(const IntRect& visibleRect,
 
   // Determine the appropriate Y behavior.
   ScrollBehavior scrollY;
-  IntRect exposeRectY(visibleRect.x(), exposeRect.y(), visibleRect.width(),
-                      exposeRect.height());
-  int intersectHeight = intersection(visibleRect, exposeRectY).height();
+  LayoutRect exposeRectY(visibleRect.x(), exposeRect.y(), visibleRect.width(),
+                         exposeRect.height());
+  LayoutUnit intersectHeight = intersection(visibleRect, exposeRectY).height();
   if (intersectHeight == exposeRect.height())
     // If the rectangle is fully visible, use the specified visible behavior.
     scrollY = ScrollAlignment::getVisibleBehavior(alignY);
@@ -1634,7 +1641,7 @@ IntRect RenderLayer::getRectToExpose(const IntRect& visibleRect,
     scrollY = alignBottom;
 
   // Given the Y behavior, compute the Y coordinate.
-  int y;
+  LayoutUnit y;
   if (scrollY == noScroll)
     y = visibleRect.y();
   else if (scrollY == alignBottom)
@@ -1644,7 +1651,7 @@ IntRect RenderLayer::getRectToExpose(const IntRect& visibleRect,
   else
     y = exposeRect.y();
 
-  return IntRect(IntPoint(x, y), visibleRect.size());
+  return LayoutRect(LayoutPoint(x, y), visibleRect.size());
 }
 
 void RenderLayer::autoscroll() {
@@ -1660,9 +1667,9 @@ void RenderLayer::autoscroll() {
   frame->eventHandler()->updateSelectionForMouseDrag();
 #endif
 
-  IntPoint currentDocumentPosition = frameView->windowToContents(
+  LayoutPoint currentDocumentPosition = frameView->windowToContents(
       frame->eventHandler()->currentMousePosition());
-  scrollRectToVisible(IntRect(currentDocumentPosition, IntSize(1, 1)),
+  scrollRectToVisible(LayoutRect(currentDocumentPosition, LayoutSize(1, 1)),
                       ScrollAlignment::alignToEdgeIfNeeded,
                       ScrollAlignment::alignToEdgeIfNeeded);
 }
@@ -1762,17 +1769,17 @@ void RenderLayer::resize(const PlatformMouseEvent& evt,
   // keep the point under the cursor in view.
 }
 
-int RenderLayer::scrollSize(ScrollbarOrientation orientation) const {
+LayoutUnit RenderLayer::scrollSize(ScrollbarOrientation orientation) const {
   Scrollbar* scrollbar =
       ((orientation == HorizontalScrollbar) ? m_hBar : m_vBar).get();
   return scrollbar ? (scrollbar->totalSize() - scrollbar->visibleSize()) : 0;
 }
 
-void RenderLayer::setScrollOffset(const IntPoint& offset) {
+void RenderLayer::setScrollOffset(const LayoutPoint& offset) {
   scrollTo(offset.x(), offset.y());
 }
 
-int RenderLayer::scrollPosition(Scrollbar* scrollbar) const {
+LayoutUnit RenderLayer::scrollPosition(Scrollbar* scrollbar) const {
   if (scrollbar->orientation() == HorizontalScrollbar)
     return scrollXOffset();
   if (scrollbar->orientation() == VerticalScrollbar)
@@ -1780,23 +1787,23 @@ int RenderLayer::scrollPosition(Scrollbar* scrollbar) const {
   return 0;
 }
 
-IntPoint RenderLayer::scrollPosition() const {
+LayoutPoint RenderLayer::scrollPosition() const {
   return m_scrollOrigin + m_scrollOffset;
 }
 
-IntPoint RenderLayer::minimumScrollPosition() const {
+LayoutPoint RenderLayer::minimumScrollPosition() const {
   return m_scrollOrigin;
 }
 
-IntPoint RenderLayer::maximumScrollPosition() const {
+LayoutPoint RenderLayer::maximumScrollPosition() const {
   // FIXME: m_scrollSize may not be up-to-date if m_scrollDimensionsDirty is
   // true.
   return m_scrollOrigin + m_scrollSize - visibleContentRect(true).size();
 }
 
-IntRect RenderLayer::visibleContentRect(bool includeScrollbars) const {
-  int verticalScrollbarWidth = 0;
-  int horizontalScrollbarHeight = 0;
+LayoutRect RenderLayer::visibleContentRect(bool includeScrollbars) const {
+  LayoutUnit verticalScrollbarWidth = 0;
+  LayoutUnit horizontalScrollbarHeight = 0;
   if (includeScrollbars) {
     verticalScrollbarWidth =
         (verticalScrollbar() && !verticalScrollbar()->isOverlayScrollbar())
@@ -1808,24 +1815,27 @@ IntRect RenderLayer::visibleContentRect(bool includeScrollbars) const {
             : 0;
   }
 
-  return IntRect(
-      IntPoint(scrollXOffset(), scrollYOffset()),
-      IntSize(max(0, m_layerSize.width() - verticalScrollbarWidth),
-              max(0, m_layerSize.height() - horizontalScrollbarHeight)));
+  return LayoutRect(
+      LayoutPoint(scrollXOffset(), scrollYOffset()),
+      LayoutSize(
+          max<LayoutUnit>(0, m_layerSize.width() - verticalScrollbarWidth),
+          max<LayoutUnit>(0,
+                          m_layerSize.height() - horizontalScrollbarHeight)));
 }
 
-IntSize RenderLayer::overhangAmount() const {
-  return IntSize();
+LayoutSize RenderLayer::overhangAmount() const {
+  return LayoutSize();
 }
 
-void RenderLayer::didCompleteRubberBand(const IntSize&) const {}
+void RenderLayer::didCompleteRubberBand(const LayoutSize&) const {}
 
 bool RenderLayer::isActive() const {
   Page* page = renderer()->frame()->page();
   return page && page->focusController()->isActive();
 }
 
-static IntRect cornerRect(const RenderLayer* layer, const IntRect& bounds) {
+static LayoutRect cornerRect(const RenderLayer* layer,
+                             const LayoutRect& bounds) {
   int horizontalThickness;
   int verticalThickness;
   if (!layer->verticalScrollbar() && !layer->horizontalScrollbar()) {
@@ -1845,14 +1855,14 @@ static IntRect cornerRect(const RenderLayer* layer, const IntRect& bounds) {
     horizontalThickness = layer->verticalScrollbar()->width();
     verticalThickness = layer->horizontalScrollbar()->height();
   }
-  return IntRect(bounds.maxX() - horizontalThickness -
-                     layer->renderer()->style()->borderRightWidth(),
-                 bounds.maxY() - verticalThickness -
-                     layer->renderer()->style()->borderBottomWidth(),
-                 horizontalThickness, verticalThickness);
+  return LayoutRect(bounds.maxX() - horizontalThickness -
+                        layer->renderer()->style()->borderRightWidth(),
+                    bounds.maxY() - verticalThickness -
+                        layer->renderer()->style()->borderBottomWidth(),
+                    horizontalThickness, verticalThickness);
 }
 
-IntRect RenderLayer::scrollCornerRect() const {
+LayoutRect RenderLayer::scrollCornerRect() const {
   // We have a scrollbar corner when a scrollbar is visible and not filling the
   // entire length of the box.
   // This happens when:
@@ -1864,22 +1874,22 @@ IntRect RenderLayer::scrollCornerRect() const {
   if ((hasHorizontalBar && hasVerticalBar) ||
       (hasResizer && (hasHorizontalBar || hasVerticalBar)))
     return cornerRect(this, renderBox()->borderBoxRect());
-  return IntRect();
+  return LayoutRect();
 }
 
-static IntRect resizerCornerRect(const RenderLayer* layer,
-                                 const IntRect& bounds) {
+static LayoutRect resizerCornerRect(const RenderLayer* layer,
+                                    const LayoutRect& bounds) {
   ASSERT(layer->renderer()->isBox());
   if (layer->renderer()->style()->resize() == RESIZE_NONE)
-    return IntRect();
+    return LayoutRect();
   return cornerRect(layer, bounds);
 }
 
-IntRect RenderLayer::scrollCornerAndResizerRect() const {
+LayoutRect RenderLayer::scrollCornerAndResizerRect() const {
   RenderBox* box = renderBox();
   if (!box)
-    return IntRect();
-  IntRect scrollCornerAndResizer = scrollCornerRect();
+    return LayoutRect();
+  LayoutRect scrollCornerAndResizer = scrollCornerRect();
   if (scrollCornerAndResizer.isEmpty())
     scrollCornerAndResizer = resizerCornerRect(this, box->borderBoxRect());
   return scrollCornerAndResizer;
@@ -1890,60 +1900,61 @@ bool RenderLayer::isScrollCornerVisible() const {
   return !scrollCornerRect().isEmpty();
 }
 
-IntRect RenderLayer::convertFromScrollbarToContainingView(
+LayoutRect RenderLayer::convertFromScrollbarToContainingView(
     const Scrollbar* scrollbar,
-    const IntRect& scrollbarRect) const {
+    const LayoutRect& scrollbarRect) const {
   RenderView* view = renderer()->view();
   if (!view)
     return scrollbarRect;
 
-  IntRect rect = scrollbarRect;
+  LayoutRect rect = scrollbarRect;
   rect.move(scrollbarOffset(scrollbar));
 
   return view->frameView()->convertFromRenderer(renderer(), rect);
 }
 
-IntRect RenderLayer::convertFromContainingViewToScrollbar(
+LayoutRect RenderLayer::convertFromContainingViewToScrollbar(
     const Scrollbar* scrollbar,
-    const IntRect& parentRect) const {
+    const LayoutRect& parentRect) const {
   RenderView* view = renderer()->view();
   if (!view)
     return parentRect;
 
-  IntRect rect = view->frameView()->convertToRenderer(renderer(), parentRect);
+  LayoutRect rect =
+      view->frameView()->convertToRenderer(renderer(), parentRect);
   rect.move(-scrollbarOffset(scrollbar));
   return rect;
 }
 
-IntPoint RenderLayer::convertFromScrollbarToContainingView(
+LayoutPoint RenderLayer::convertFromScrollbarToContainingView(
     const Scrollbar* scrollbar,
-    const IntPoint& scrollbarPoint) const {
+    const LayoutPoint& scrollbarPoint) const {
   RenderView* view = renderer()->view();
   if (!view)
     return scrollbarPoint;
 
-  IntPoint point = scrollbarPoint;
+  LayoutPoint point = scrollbarPoint;
   point.move(scrollbarOffset(scrollbar));
   return view->frameView()->convertFromRenderer(renderer(), point);
 }
 
-IntPoint RenderLayer::convertFromContainingViewToScrollbar(
+LayoutPoint RenderLayer::convertFromContainingViewToScrollbar(
     const Scrollbar* scrollbar,
-    const IntPoint& parentPoint) const {
+    const LayoutPoint& parentPoint) const {
   RenderView* view = renderer()->view();
   if (!view)
     return parentPoint;
 
-  IntPoint point =
+  LayoutPoint point =
       view->frameView()->convertToRenderer(renderer(), parentPoint);
 
   point.move(-scrollbarOffset(scrollbar));
   return point;
 }
 
-IntSize RenderLayer::contentsSize() const {
-  return IntSize(const_cast<RenderLayer*>(this)->scrollWidth(),
-                 const_cast<RenderLayer*>(this)->scrollHeight());
+LayoutSize RenderLayer::contentsSize() const {
+  return LayoutSize(const_cast<RenderLayer*>(this)->scrollWidth(),
+                    const_cast<RenderLayer*>(this)->scrollHeight());
 }
 
 LayoutUnit RenderLayer::visibleHeight() const {
@@ -1965,29 +1976,29 @@ bool RenderLayer::isOnActivePage() const {
   return !m_renderer->document()->inPageCache();
 }
 
-IntPoint RenderLayer::currentMousePosition() const {
+LayoutPoint RenderLayer::currentMousePosition() const {
   return renderer()->frame()
              ? renderer()->frame()->eventHandler()->currentMousePosition()
-             : IntPoint();
+             : LayoutPoint();
 }
 
-IntSize RenderLayer::scrollbarOffset(const Scrollbar* scrollbar) const {
+LayoutSize RenderLayer::scrollbarOffset(const Scrollbar* scrollbar) const {
   RenderBox* box = renderBox();
 
   if (scrollbar == m_vBar.get())
-    return IntSize(box->width() - box->borderRight() - scrollbar->width(),
-                   box->borderTop());
+    return LayoutSize(box->width() - box->borderRight() - scrollbar->width(),
+                      box->borderTop());
 
   if (scrollbar == m_hBar.get())
-    return IntSize(box->borderLeft(),
-                   box->height() - box->borderBottom() - scrollbar->height());
+    return LayoutSize(box->borderLeft(), box->height() - box->borderBottom() -
+                                             scrollbar->height());
 
   ASSERT_NOT_REACHED();
-  return IntSize();
+  return LayoutSize();
 }
 
 void RenderLayer::invalidateScrollbarRect(Scrollbar* scrollbar,
-                                          const IntRect& rect) {
+                                          const LayoutRect& rect) {
 #if USE(ACCELERATED_COMPOSITING)
   if (scrollbar == m_vBar.get()) {
     if (GraphicsLayer* layer = layerForVerticalScrollbar()) {
@@ -2001,7 +2012,7 @@ void RenderLayer::invalidateScrollbarRect(Scrollbar* scrollbar,
     }
   }
 #endif
-  IntRect scrollRect = rect;
+  LayoutRect scrollRect = rect;
   RenderBox* box = renderBox();
   ASSERT(box);
   if (scrollbar == m_vBar.get())
@@ -2013,7 +2024,7 @@ void RenderLayer::invalidateScrollbarRect(Scrollbar* scrollbar,
   renderer()->repaintRectangle(scrollRect);
 }
 
-void RenderLayer::invalidateScrollCornerRect(const IntRect& rect) {
+void RenderLayer::invalidateScrollCornerRect(const LayoutRect& rect) {
 #if USE(ACCELERATED_COMPOSITING)
   if (GraphicsLayer* layer = layerForScrollCorner()) {
     layer->setNeedsDisplayInRect(rect);
@@ -2179,7 +2190,7 @@ bool RenderLayer::hasOverflowControls() const {
          renderer()->style()->resize() != RESIZE_NONE;
 }
 
-void RenderLayer::positionOverflowControls(const IntSize& offsetFromLayer) {
+void RenderLayer::positionOverflowControls(const LayoutSize& offsetFromLayer) {
   if (!m_hBar && !m_vBar && (!renderer()->hasOverflowClip() ||
                              renderer()->style()->resize() == RESIZE_NONE))
     return;
@@ -2188,23 +2199,24 @@ void RenderLayer::positionOverflowControls(const IntSize& offsetFromLayer) {
   if (!box)
     return;
 
-  const IntRect& borderBox = box->borderBoxRect();
-  const IntRect& scrollCorner = scrollCornerRect();
-  IntRect absBounds(borderBox.location() + offsetFromLayer, borderBox.size());
+  const LayoutRect& borderBox = box->borderBoxRect();
+  const LayoutRect& scrollCorner = scrollCornerRect();
+  LayoutRect absBounds(borderBox.location() + offsetFromLayer,
+                       borderBox.size());
   if (m_vBar)
-    m_vBar->setFrameRect(
-        IntRect(absBounds.maxX() - box->borderRight() - m_vBar->width(),
-                absBounds.y() + box->borderTop(), m_vBar->width(),
-                absBounds.height() - (box->borderTop() + box->borderBottom()) -
-                    scrollCorner.height()));
+    m_vBar->setFrameRect(LayoutRect(
+        absBounds.maxX() - box->borderRight() - m_vBar->width(),
+        absBounds.y() + box->borderTop(), m_vBar->width(),
+        absBounds.height() - (box->borderTop() + box->borderBottom()) -
+            scrollCorner.height()));
 
   if (m_hBar)
-    m_hBar->setFrameRect(
-        IntRect(absBounds.x() + box->borderLeft(),
-                absBounds.maxY() - box->borderBottom() - m_hBar->height(),
-                absBounds.width() - (box->borderLeft() + box->borderRight()) -
-                    scrollCorner.width(),
-                m_hBar->height()));
+    m_hBar->setFrameRect(LayoutRect(
+        absBounds.x() + box->borderLeft(),
+        absBounds.maxY() - box->borderBottom() - m_hBar->height(),
+        absBounds.width() - (box->borderLeft() + box->borderRight()) -
+            scrollCorner.width(),
+        m_hBar->height()));
 
 #if USE(ACCELERATED_COMPOSITING)
   if (GraphicsLayer* layer = layerForHorizontalScrollbar()) {
@@ -2223,7 +2235,7 @@ void RenderLayer::positionOverflowControls(const IntSize& offsetFromLayer) {
   }
 
   if (GraphicsLayer* layer = layerForScrollCorner()) {
-    const IntRect& scrollCornerAndResizer = scrollCornerAndResizerRect();
+    const LayoutRect& scrollCornerAndResizer = scrollCornerAndResizerRect();
     layer->setPosition(scrollCornerAndResizer.location());
     layer->setSize(scrollCornerAndResizer.size());
     layer->setDrawsContent(!scrollCornerAndResizer.isEmpty());
@@ -2236,42 +2248,42 @@ void RenderLayer::positionOverflowControls(const IntSize& offsetFromLayer) {
     m_resizer->setFrameRect(resizerCornerRect(this, borderBox));
 }
 
-int RenderLayer::scrollWidth() {
+LayoutUnit RenderLayer::scrollWidth() {
   if (m_scrollDimensionsDirty)
     computeScrollDimensions();
   return m_scrollSize.width();
 }
 
-int RenderLayer::scrollHeight() {
+LayoutUnit RenderLayer::scrollHeight() {
   if (m_scrollDimensionsDirty)
     computeScrollDimensions();
   return m_scrollSize.height();
 }
 
-int RenderLayer::overflowTop() const {
+LayoutUnit RenderLayer::overflowTop() const {
   RenderBox* box = renderBox();
-  IntRect overflowRect(box->layoutOverflowRect());
+  LayoutRect overflowRect(box->layoutOverflowRect());
   box->flipForWritingMode(overflowRect);
   return overflowRect.y();
 }
 
-int RenderLayer::overflowBottom() const {
+LayoutUnit RenderLayer::overflowBottom() const {
   RenderBox* box = renderBox();
-  IntRect overflowRect(box->layoutOverflowRect());
+  LayoutRect overflowRect(box->layoutOverflowRect());
   box->flipForWritingMode(overflowRect);
   return overflowRect.maxY();
 }
 
-int RenderLayer::overflowLeft() const {
+LayoutUnit RenderLayer::overflowLeft() const {
   RenderBox* box = renderBox();
-  IntRect overflowRect(box->layoutOverflowRect());
+  LayoutRect overflowRect(box->layoutOverflowRect());
   box->flipForWritingMode(overflowRect);
   return overflowRect.x();
 }
 
-int RenderLayer::overflowRight() const {
+LayoutUnit RenderLayer::overflowRight() const {
   RenderBox* box = renderBox();
-  IntRect overflowRect(box->layoutOverflowRect());
+  LayoutRect overflowRect(box->layoutOverflowRect());
   box->flipForWritingMode(overflowRect);
   return overflowRect.maxX();
 }
@@ -2289,7 +2301,7 @@ void RenderLayer::computeScrollDimensions(bool* needHBar, bool* needVBar) {
   m_scrollSize.setHeight(overflowBottom() - overflowTop());
 
   m_scrollOrigin =
-      IntPoint(-m_scrollOverflow.width(), -m_scrollOverflow.height());
+      LayoutPoint(-m_scrollOverflow.width(), -m_scrollOverflow.height());
 
   if (needHBar)
     *needHBar = m_scrollSize.width() > box->clientWidth();
@@ -2336,9 +2348,10 @@ void RenderLayer::updateScrollInfoAfterLayout() {
     // Layout may cause us to be in an invalid scroll position.  In this case we
     // need
     // to pull our scroll offsets back to the max (or push them up to the min).
-    int newX = max(0, min(scrollXOffset(), scrollWidth() - box->clientWidth()));
-    int newY =
-        max(0, min(scrollYOffset(), scrollHeight() - box->clientHeight()));
+    LayoutUnit newX = max<LayoutUnit>(
+        0, min(scrollXOffset(), scrollWidth() - box->clientWidth()));
+    LayoutUnit newY = max<LayoutUnit>(
+        0, min(scrollYOffset(), scrollHeight() - box->clientHeight()));
     if (newX != scrollXOffset() || newY != scrollYOffset()) {
       RenderView* view = renderer()->view();
       ASSERT(view);
@@ -2417,20 +2430,20 @@ void RenderLayer::updateScrollInfoAfterLayout() {
 
   // Set up the range (and page step/line step).
   if (m_hBar) {
-    int clientWidth = box->clientWidth();
-    int pageStep =
-        max(max<int>(clientWidth * Scrollbar::minFractionToStepWhenPaging(),
-                     clientWidth - Scrollbar::maxOverlapBetweenPages()),
-            1);
+    LayoutUnit clientWidth = box->clientWidth();
+    LayoutUnit pageStep = max<LayoutUnit>(
+        max<LayoutUnit>(clientWidth * Scrollbar::minFractionToStepWhenPaging(),
+                        clientWidth - Scrollbar::maxOverlapBetweenPages()),
+        1);
     m_hBar->setSteps(Scrollbar::pixelsPerLineStep(), pageStep);
     m_hBar->setProportion(clientWidth, m_scrollSize.width());
   }
   if (m_vBar) {
-    int clientHeight = box->clientHeight();
-    int pageStep =
-        max(max<int>(clientHeight * Scrollbar::minFractionToStepWhenPaging(),
-                     clientHeight - Scrollbar::maxOverlapBetweenPages()),
-            1);
+    LayoutUnit clientHeight = box->clientHeight();
+    LayoutUnit pageStep = max<LayoutUnit>(
+        max<LayoutUnit>(clientHeight * Scrollbar::minFractionToStepWhenPaging(),
+                        clientHeight - Scrollbar::maxOverlapBetweenPages()),
+        1);
     m_vBar->setSteps(Scrollbar::pixelsPerLineStep(), pageStep);
     m_vBar->setProportion(clientHeight, m_scrollSize.height());
   }
@@ -2449,7 +2462,7 @@ void RenderLayer::updateScrollInfoAfterLayout() {
 
 void RenderLayer::paintOverflowControls(GraphicsContext* context,
                                         const LayoutPoint& paintOffset,
-                                        const IntRect& damageRect,
+                                        const LayoutRect& damageRect,
                                         bool paintingOverlayControls) {
   // Don't do anything if we have no overflow.
   if (!renderer()->hasOverflowClip())
@@ -2593,7 +2606,8 @@ void RenderLayer::paintResizer(GraphicsContext* context,
   }
 }
 
-bool RenderLayer::isPointInResizeControl(const IntPoint& absolutePoint) const {
+bool RenderLayer::isPointInResizeControl(
+    const LayoutPoint& absolutePoint) const {
   if (!renderer()->hasOverflowClip() ||
       renderer()->style()->resize() == RESIZE_NONE)
     return false;
@@ -2601,14 +2615,14 @@ bool RenderLayer::isPointInResizeControl(const IntPoint& absolutePoint) const {
   RenderBox* box = renderBox();
   ASSERT(box);
 
-  IntPoint localPoint = absoluteToContents(absolutePoint);
+  LayoutPoint localPoint = absoluteToContents(absolutePoint);
 
-  IntRect localBounds(0, 0, box->width(), box->height());
+  LayoutRect localBounds(0, 0, box->width(), box->height());
   return resizerCornerRect(this, localBounds).contains(localPoint);
 }
 
 bool RenderLayer::hitTestOverflowControls(HitTestResult& result,
-                                          const IntPoint& localPoint) {
+                                          const LayoutPoint& localPoint) {
   if (!m_hBar && !m_vBar && (!renderer()->hasOverflowClip() ||
                              renderer()->style()->resize() == RESIZE_NONE))
     return false;
@@ -2616,33 +2630,35 @@ bool RenderLayer::hitTestOverflowControls(HitTestResult& result,
   RenderBox* box = renderBox();
   ASSERT(box);
 
-  IntRect resizeControlRect;
+  LayoutRect resizeControlRect;
   if (renderer()->style()->resize() != RESIZE_NONE) {
     resizeControlRect = resizerCornerRect(this, box->borderBoxRect());
     if (resizeControlRect.contains(localPoint))
       return true;
   }
 
-  int resizeControlSize = max(resizeControlRect.height(), 0);
+  LayoutUnit resizeControlSize = max<LayoutUnit>(resizeControlRect.height(), 0);
 
   if (m_vBar) {
-    IntRect vBarRect(box->width() - box->borderRight() - m_vBar->width(),
-                     box->borderTop(), m_vBar->width(),
-                     box->height() - (box->borderTop() + box->borderBottom()) -
-                         (m_hBar ? m_hBar->height() : resizeControlSize));
+    LayoutRect vBarRect(box->width() - box->borderRight() - m_vBar->width(),
+                        box->borderTop(), m_vBar->width(),
+                        box->height() -
+                            (box->borderTop() + box->borderBottom()) -
+                            (m_hBar ? m_hBar->height() : resizeControlSize));
     if (vBarRect.contains(localPoint)) {
       result.setScrollbar(m_vBar.get());
       return true;
     }
   }
 
-  resizeControlSize = max(resizeControlRect.width(), 0);
+  resizeControlSize = max<LayoutUnit>(resizeControlRect.width(), 0);
   if (m_hBar) {
-    IntRect hBarRect(box->borderLeft(),
-                     box->height() - box->borderBottom() - m_hBar->height(),
-                     box->width() - (box->borderLeft() + box->borderRight()) -
-                         (m_vBar ? m_vBar->width() : resizeControlSize),
-                     m_hBar->height());
+    LayoutRect hBarRect(box->borderLeft(),
+                        box->height() - box->borderBottom() - m_hBar->height(),
+                        box->width() -
+                            (box->borderLeft() + box->borderRight()) -
+                            (m_vBar ? m_vBar->width() : resizeControlSize),
+                        m_hBar->height());
     if (hBarRect.contains(localPoint)) {
       result.setScrollbar(m_hBar.get());
       return true;
@@ -2659,7 +2675,7 @@ bool RenderLayer::scroll(ScrollDirection direction,
 }
 
 void RenderLayer::paint(GraphicsContext* p,
-                        const IntRect& damageRect,
+                        const LayoutRect& damageRect,
                         PaintBehavior paintBehavior,
                         RenderObject* paintingRoot) {
   OverlapTestRequestMap overlapTestRequests;
@@ -2672,7 +2688,7 @@ void RenderLayer::paint(GraphicsContext* p,
 }
 
 void RenderLayer::paintOverlayScrollbars(GraphicsContext* p,
-                                         const IntRect& damageRect,
+                                         const LayoutRect& damageRect,
                                          PaintBehavior paintBehavior,
                                          RenderObject* paintingRoot) {
   if (!m_containsDirtyOverlayScrollbars)
@@ -2684,8 +2700,8 @@ void RenderLayer::paintOverlayScrollbars(GraphicsContext* p,
 }
 
 static void setClip(GraphicsContext* p,
-                    const IntRect& paintDirtyRect,
-                    const IntRect& clipRect) {
+                    const LayoutRect& paintDirtyRect,
+                    const LayoutRect& clipRect) {
   if (paintDirtyRect == clipRect)
     return;
   p->save();
@@ -2693,8 +2709,8 @@ static void setClip(GraphicsContext* p,
 }
 
 static void restoreClip(GraphicsContext* p,
-                        const IntRect& paintDirtyRect,
-                        const IntRect& clipRect) {
+                        const LayoutRect& paintDirtyRect,
+                        const LayoutRect& clipRect) {
   if (paintDirtyRect == clipRect)
     return;
   p->restore();
@@ -2705,7 +2721,7 @@ static void performOverlapTests(OverlapTestRequestMap& overlapTestRequests,
                                 const RenderLayer* layer) {
   Vector<OverlapTestRequestClient*> overlappedRequestClients;
   OverlapTestRequestMap::iterator end = overlapTestRequests.end();
-  IntRect boundingBox = layer->boundingBox(rootLayer);
+  LayoutRect boundingBox = layer->boundingBox(rootLayer);
   for (OverlapTestRequestMap::iterator it = overlapTestRequests.begin();
        it != end; ++it) {
     if (!boundingBox.intersects(it->second))
@@ -2727,7 +2743,7 @@ static bool shouldDoSoftwarePaint(const RenderLayer* layer,
 
 void RenderLayer::paintLayer(RenderLayer* rootLayer,
                              GraphicsContext* p,
-                             const IntRect& paintDirtyRect,
+                             const LayoutRect& paintDirtyRect,
                              PaintBehavior paintBehavior,
                              RenderObject* paintingRoot,
                              OverlapTestRequestMap* overlapTestRequests,
@@ -2786,7 +2802,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
     }
 
     // Make sure the parent's clip rects have been calculated.
-    IntRect clipRect = paintDirtyRect;
+    LayoutRect clipRect = paintDirtyRect;
     if (parent()) {
       clipRect = backgroundClipRect(rootLayer,
                                     paintFlags & PaintLayerTemporaryClipRects);
@@ -2800,7 +2816,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
     // paint at (0,0) in user space.
     // This involves subtracting out the position of the layer in our current
     // coordinate space.
-    IntPoint delta;
+    LayoutPoint delta;
     convertToLayerCoords(rootLayer, delta);
     TransformationMatrix transform(layerTransform);
     transform.translateRight(delta.x(), delta.y());
@@ -2836,11 +2852,12 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
   }
 
   // Calculate the clip rects we should use.
-  IntRect layerBounds, damageRect, clipRectToApply, outlineRect;
+  LayoutRect layerBounds, damageRect, clipRectToApply, outlineRect;
   calculateRects(rootLayer, paintDirtyRect, layerBounds, damageRect,
                  clipRectToApply, outlineRect,
                  localPaintFlags & PaintLayerTemporaryClipRects);
-  IntPoint paintOffset = toPoint(layerBounds.location() - renderBoxLocation());
+  LayoutPoint paintOffset =
+      toPoint(layerBounds.location() - renderBoxLocation());
 
   // Ensure our lists are up-to-date.
   updateCompositingAndLayerListsIfNeeded();
@@ -2968,7 +2985,7 @@ void RenderLayer::paintLayer(RenderLayer* rootLayer,
 void RenderLayer::paintList(Vector<RenderLayer*>* list,
                             RenderLayer* rootLayer,
                             GraphicsContext* p,
-                            const IntRect& paintDirtyRect,
+                            const LayoutRect& paintDirtyRect,
                             PaintBehavior paintBehavior,
                             RenderObject* paintingRoot,
                             OverlapTestRequestMap* overlapTestRequests,
@@ -2992,7 +3009,7 @@ void RenderLayer::paintPaginatedChildLayer(
     RenderLayer* childLayer,
     RenderLayer* rootLayer,
     GraphicsContext* context,
-    const IntRect& paintDirtyRect,
+    const LayoutRect& paintDirtyRect,
     PaintBehavior paintBehavior,
     RenderObject* paintingRoot,
     OverlapTestRequestMap* overlapTestRequests,
@@ -3021,7 +3038,7 @@ void RenderLayer::paintChildLayerIntoColumns(
     RenderLayer* childLayer,
     RenderLayer* rootLayer,
     GraphicsContext* context,
-    const IntRect& paintDirtyRect,
+    const LayoutRect& paintDirtyRect,
     PaintBehavior paintBehavior,
     RenderObject* paintingRoot,
     OverlapTestRequestMap* overlapTestRequests,
@@ -3034,7 +3051,7 @@ void RenderLayer::paintChildLayerIntoColumns(
   if (!columnBlock || !columnBlock->hasColumns())
     return;
 
-  IntPoint layerOffset;
+  LayoutPoint layerOffset;
   columnBlock->layer()->convertToLayerCoords(rootLayer, layerOffset);
 
   bool isHorizontal = columnBlock->style()->isHorizontalWritingMode();
@@ -3044,17 +3061,17 @@ void RenderLayer::paintChildLayerIntoColumns(
   int currLogicalTopOffset = 0;
   for (unsigned i = 0; i < colCount; i++) {
     // For each rect, we clip to the rect, and then we adjust our coords.
-    IntRect colRect = columnBlock->columnRectAt(colInfo, i);
+    LayoutRect colRect = columnBlock->columnRectAt(colInfo, i);
     columnBlock->flipForWritingMode(colRect);
     int logicalLeftOffset = (isHorizontal ? colRect.x() : colRect.y()) -
                             columnBlock->logicalLeftOffsetForContent();
-    IntSize offset = isHorizontal
-                         ? IntSize(logicalLeftOffset, currLogicalTopOffset)
-                         : IntSize(currLogicalTopOffset, logicalLeftOffset);
+    LayoutSize offset =
+        isHorizontal ? LayoutSize(logicalLeftOffset, currLogicalTopOffset)
+                     : LayoutSize(currLogicalTopOffset, logicalLeftOffset);
 
     colRect.moveBy(layerOffset);
 
-    IntRect localDirtyRect(paintDirtyRect);
+    LayoutRect localDirtyRect(paintDirtyRect);
     localDirtyRect.intersect(colRect);
 
     if (!localDirtyRect.isEmpty()) {
@@ -3088,7 +3105,7 @@ void RenderLayer::paintChildLayerIntoColumns(
         // paint at (0,0) in user space.
         // This involves subtracting out the position of the layer in our
         // current coordinate space.
-        IntPoint childOffset;
+        LayoutPoint childOffset;
         columnLayers[colIndex - 1]->convertToLayerCoords(rootLayer,
                                                          childOffset);
         TransformationMatrix transform;
@@ -3117,10 +3134,10 @@ void RenderLayer::paintChildLayerIntoColumns(
   }
 }
 
-static inline IntRect frameVisibleRect(RenderObject* renderer) {
+static inline LayoutRect frameVisibleRect(RenderObject* renderer) {
   FrameView* frameView = renderer->document()->view();
   if (!frameView)
-    return IntRect();
+    return LayoutRect();
 
   return frameView->visibleContentRect();
 }
@@ -3129,7 +3146,7 @@ bool RenderLayer::hitTest(const HitTestRequest& request,
                           HitTestResult& result) {
   renderer()->document()->updateLayout();
 
-  IntRect hitTestArea = renderer()->view()->documentRect();
+  LayoutRect hitTestArea = renderer()->view()->documentRect();
   if (!request.ignoreClipping())
     hitTestArea.intersect(frameVisibleRect(renderer()));
 
@@ -3298,8 +3315,8 @@ RenderLayer* RenderLayer::hitTestLayer(
   if (transform() && !appliedTransform) {
     // Make sure the parent's clip rects have been calculated.
     if (parent()) {
-      IntRect clipRect = backgroundClipRect(rootLayer, useTemporaryClipRects,
-                                            IncludeOverlayScrollbarSize);
+      LayoutRect clipRect = backgroundClipRect(rootLayer, useTemporaryClipRects,
+                                               IncludeOverlayScrollbarSize);
       // Go ahead and test the enclosing clip now.
       if (!clipRect.intersects(hitTestArea))
         return 0;
@@ -3793,7 +3810,7 @@ void RenderLayer::calculateClipRects(
   // Update the clip rects that will be passed to child layers.
   if (renderer()->hasOverflowClip() || renderer()->hasClip()) {
     // This layer establishes a clip of some kind.
-    IntPoint offset;
+    LayoutPoint offset;
     convertToLayerCoords(rootLayer, offset);
     RenderView* view = renderer()->view();
     ASSERT(view);
@@ -3802,7 +3819,7 @@ void RenderLayer::calculateClipRects(
     }
 
     if (renderer()->hasOverflowClip()) {
-      IntRect newOverflowClip =
+      LayoutRect newOverflowClip =
           toRenderBox(renderer())->overflowClipRect(offset, relevancy);
       clipRects.setOverflowClipRect(
           intersection(newOverflowClip, clipRects.overflowClipRect()));
@@ -3811,7 +3828,7 @@ void RenderLayer::calculateClipRects(
             intersection(newOverflowClip, clipRects.posClipRect()));
     }
     if (renderer()->hasClip()) {
-      IntRect newPosClip = toRenderBox(renderer())->clipRect(offset);
+      LayoutRect newPosClip = toRenderBox(renderer())->clipRect(offset);
       clipRects.setPosClipRect(
           intersection(newPosClip, clipRects.posClipRect()));
       clipRects.setOverflowClipRect(
@@ -3837,11 +3854,11 @@ void RenderLayer::parentClipRects(
   clipRects = *parent()->clipRects();
 }
 
-IntRect RenderLayer::backgroundClipRect(
+LayoutRect RenderLayer::backgroundClipRect(
     const RenderLayer* rootLayer,
     bool temporaryClipRects,
     OverlayScrollbarSizeRelevancy relevancy) const {
-  IntRect backgroundRect;
+  LayoutRect backgroundRect;
   if (parent()) {
     ClipRects parentRects;
     parentClipRects(rootLayer, parentRects, temporaryClipRects, relevancy);
@@ -3904,7 +3921,7 @@ void RenderLayer::calculateRects(
       LayoutRect overflow = layerBounds;
       do {
         if (boxShadow->style() == Normal) {
-          IntRect shadowRect = layerBounds;
+          LayoutRect shadowRect = layerBounds;
           shadowRect.move(boxShadow->x(), boxShadow->y());
           shadowRect.inflate(boxShadow->blur() + boxShadow->spread());
           overflow.unite(shadowRect);
@@ -3918,10 +3935,10 @@ void RenderLayer::calculateRects(
   }
 }
 
-IntRect RenderLayer::childrenClipRect() const {
+LayoutRect RenderLayer::childrenClipRect() const {
   RenderView* renderView = renderer()->view();
   RenderLayer* clippingRootLayer = clippingRoot();
-  IntRect layerBounds, backgroundRect, foregroundRect, outlineRect;
+  LayoutRect layerBounds, backgroundRect, foregroundRect, outlineRect;
   calculateRects(clippingRootLayer, renderView->unscaledDocumentRect(),
                  layerBounds, backgroundRect, foregroundRect, outlineRect);
   return clippingRootLayer->renderer()
@@ -3929,10 +3946,10 @@ IntRect RenderLayer::childrenClipRect() const {
       .enclosingBoundingBox();
 }
 
-IntRect RenderLayer::selfClipRect() const {
+LayoutRect RenderLayer::selfClipRect() const {
   RenderView* renderView = renderer()->view();
   RenderLayer* clippingRootLayer = clippingRoot();
-  IntRect layerBounds, backgroundRect, foregroundRect, outlineRect;
+  LayoutRect layerBounds, backgroundRect, foregroundRect, outlineRect;
   calculateRects(clippingRootLayer, renderView->documentRect(), layerBounds,
                  backgroundRect, foregroundRect, outlineRect);
   return clippingRootLayer->renderer()
@@ -3940,12 +3957,12 @@ IntRect RenderLayer::selfClipRect() const {
       .enclosingBoundingBox();
 }
 
-void RenderLayer::addBlockSelectionGapsBounds(const IntRect& bounds) {
+void RenderLayer::addBlockSelectionGapsBounds(const LayoutRect& bounds) {
   m_blockSelectionGapsBounds.unite(bounds);
 }
 
 void RenderLayer::clearBlockSelectionGapsBounds() {
-  m_blockSelectionGapsBounds = IntRect();
+  m_blockSelectionGapsBounds = LayoutRect();
   for (RenderLayer* child = firstChild(); child; child = child->nextSibling())
     child->clearBlockSelectionGapsBounds();
 }
@@ -3957,18 +3974,18 @@ void RenderLayer::repaintBlockSelectionGaps() {
   if (m_blockSelectionGapsBounds.isEmpty())
     return;
 
-  IntRect rect = m_blockSelectionGapsBounds;
+  LayoutRect rect = m_blockSelectionGapsBounds;
   rect.move(-scrolledContentOffset());
   if (renderer()->hasOverflowClip())
-    rect.intersect(toRenderBox(renderer())->overflowClipRect(IntPoint()));
+    rect.intersect(toRenderBox(renderer())->overflowClipRect(LayoutPoint()));
   if (renderer()->hasClip())
-    rect.intersect(toRenderBox(renderer())->clipRect(IntPoint()));
+    rect.intersect(toRenderBox(renderer())->clipRect(LayoutPoint()));
   if (!rect.isEmpty())
     renderer()->repaintRectangle(rect);
 }
 
-bool RenderLayer::intersectsDamageRect(const IntRect& layerBounds,
-                                       const IntRect& damageRect,
+bool RenderLayer::intersectsDamageRect(const LayoutRect& layerBounds,
+                                       const LayoutRect& damageRect,
                                        const RenderLayer* rootLayer) const {
   // Always examine the canvas and the root.
   // FIXME: Could eliminate the isRoot() check if we fix background painting so
@@ -3983,7 +4000,7 @@ bool RenderLayer::intersectsDamageRect(const IntRect& layerBounds,
   RenderView* view = renderer()->view();
   ASSERT(view);
   if (view && !renderer()->isRenderInline()) {
-    IntRect b = layerBounds;
+    LayoutRect b = layerBounds;
     b.inflate(view->maximalOutlineSize());
     if (b.intersects(damageRect))
       return true;
@@ -3995,7 +4012,7 @@ bool RenderLayer::intersectsDamageRect(const IntRect& layerBounds,
   return boundingBox(rootLayer).intersects(damageRect);
 }
 
-IntRect RenderLayer::localBoundingBox() const {
+LayoutRect RenderLayer::localBoundingBox() const {
   // There are three special cases we need to consider.
   // (1) Inline Flows.  For inline flows we will create a bounding box that
   // fully encompasses all of the lines occupied by the
@@ -4011,7 +4028,7 @@ IntRect RenderLayer::localBoundingBox() const {
   // as part of our bounding box.  We do this because we are the responsible
   // layer for both hit testing and painting those
   // floats.
-  IntRect result;
+  LayoutRect result;
   if (renderer()->isRenderInline())
     result = toRenderInline(renderer())->linesVisualOverflowBoundingBox();
   else if (renderer()->isTableRow()) {
@@ -4020,9 +4037,9 @@ IntRect RenderLayer::localBoundingBox() const {
     for (RenderObject* child = renderer()->firstChild(); child;
          child = child->nextSibling()) {
       if (child->isTableCell()) {
-        IntRect bbox = toRenderBox(child)->borderBoxRect();
+        LayoutRect bbox = toRenderBox(child)->borderBoxRect();
         result.unite(bbox);
-        IntRect overflowRect = renderBox()->visualOverflowRect();
+        LayoutRect overflowRect = renderBox()->visualOverflowRect();
         if (bbox != overflowRect)
           result.unite(overflowRect);
       }
@@ -4033,9 +4050,9 @@ IntRect RenderLayer::localBoundingBox() const {
     if (box->hasMask())
       result = box->maskClipRect();
     else {
-      IntRect bbox = box->borderBoxRect();
+      LayoutRect bbox = box->borderBoxRect();
       result = bbox;
-      IntRect overflowRect = box->visualOverflowRect();
+      LayoutRect overflowRect = box->visualOverflowRect();
       if (bbox != overflowRect)
         result.unite(overflowRect);
     }
@@ -4051,19 +4068,19 @@ IntRect RenderLayer::localBoundingBox() const {
   return result;
 }
 
-IntRect RenderLayer::boundingBox(const RenderLayer* ancestorLayer) const {
-  IntRect result = localBoundingBox();
+LayoutRect RenderLayer::boundingBox(const RenderLayer* ancestorLayer) const {
+  LayoutRect result = localBoundingBox();
   if (renderer()->isBox())
     renderBox()->flipForWritingMode(result);
   else
     renderer()->containingBlock()->flipForWritingMode(result);
-  IntPoint delta;
+  LayoutPoint delta;
   convertToLayerCoords(ancestorLayer, delta);
   result.moveBy(delta);
   return result;
 }
 
-IntRect RenderLayer::absoluteBoundingBox() const {
+LayoutRect RenderLayer::absoluteBoundingBox() const {
   return boundingBox(root());
 }
 
@@ -4388,7 +4405,7 @@ void RenderLayer::setBackingNeedsRepaint() {
     backing()->setContentsNeedDisplay();
 }
 
-void RenderLayer::setBackingNeedsRepaintInRect(const IntRect& r) {
+void RenderLayer::setBackingNeedsRepaintInRect(const LayoutRect& r) {
   // https://bugs.webkit.org/show_bug.cgi?id=61159 describes an unreproducible
   // crash here,
   // so assert but check that the layer is composited.
@@ -4396,8 +4413,8 @@ void RenderLayer::setBackingNeedsRepaintInRect(const IntRect& r) {
   if (!isComposited() || backing()->paintingGoesToWindow()) {
     // If we're trying to repaint the placeholder document layer, propagate the
     // repaint to the native view system.
-    IntRect absRect(r);
-    IntPoint delta;
+    LayoutRect absRect(r);
+    LayoutPoint delta;
     convertToLayerCoords(root(), delta);
     absRect.moveBy(delta);
 
