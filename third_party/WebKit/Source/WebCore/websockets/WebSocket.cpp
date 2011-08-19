@@ -397,7 +397,8 @@ void WebSocket::stop() {
 void WebSocket::didConnect() {
   LOG(Network, "WebSocket %p didConnect", this);
   if (m_state != CONNECTING) {
-    didClose(0, ClosingHandshakeIncomplete);
+    didClose(0, ClosingHandshakeIncomplete,
+             WebSocketChannel::CloseEventCodeAbnormalClosure, "");
     return;
   }
   ASSERT(scriptExecutionContext());
@@ -432,7 +433,9 @@ void WebSocket::didStartClosingHandshake() {
 
 void WebSocket::didClose(
     unsigned long unhandledBufferedAmount,
-    ClosingHandshakeCompletionStatus closingHandshakeCompletion) {
+    ClosingHandshakeCompletionStatus closingHandshakeCompletion,
+    unsigned short code,
+    const String& reason) {
   LOG(Network, "WebSocket %p didClose", this);
   if (!m_channel)
     return;
@@ -442,7 +445,8 @@ void WebSocket::didClose(
   m_bufferedAmountAfterClose += unhandledBufferedAmount;
   ASSERT(scriptExecutionContext());
   RefPtr<CloseEvent> event = CloseEvent::create();
-  event->initCloseEvent(eventNames().closeEvent, false, false, wasClean);
+  event->initCloseEvent(eventNames().closeEvent, false, false, wasClean, code,
+                        reason);
   dispatchEvent(event);
   if (m_channel) {
     m_channel->disconnect();

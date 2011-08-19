@@ -78,7 +78,9 @@ class ThreadableWebSocketChannelClientWrapper
   void didReceiveMessage(const String& message);
   void didStartClosingHandshake();
   void didClose(unsigned long unhandledBufferedAmount,
-                WebSocketChannelClient::ClosingHandshakeCompletionStatus);
+                WebSocketChannelClient::ClosingHandshakeCompletionStatus,
+                unsigned short code,
+                const String& reason);
 
   void suspend();
   void resume();
@@ -100,7 +102,9 @@ class ThreadableWebSocketChannelClientWrapper
       ScriptExecutionContext*,
       ThreadableWebSocketChannelClientWrapper*,
       unsigned long unhandledBufferedAmount,
-      WebSocketChannelClient::ClosingHandshakeCompletionStatus);
+      WebSocketChannelClient::ClosingHandshakeCompletionStatus,
+      unsigned short code,
+      const String& reason);
 
   WebSocketChannelClient* m_client;
   bool m_syncMethodDone;

@@ -138,11 +138,13 @@ void ThreadableWebSocketChannelClientWrapper::didStartClosingHandshake() {
 void ThreadableWebSocketChannelClientWrapper::didClose(
     unsigned long unhandledBufferedAmount,
     WebSocketChannelClient::ClosingHandshakeCompletionStatus
-        closingHandshakeCompletion) {
+        closingHandshakeCompletion,
+    unsigned short code,
+    const String& reason) {
   m_pendingTasks.append(createCallbackTask(
       &ThreadableWebSocketChannelClientWrapper::didCloseCallback,
       AllowCrossThreadAccess(this), unhandledBufferedAmount,
-      closingHandshakeCompletion));
+      closingHandshakeCompletion, code, reason));
   if (!m_suspended)
     processPendingTasks();
 }
@@ -196,11 +198,13 @@ void ThreadableWebSocketChannelClientWrapper::didCloseCallback(
     ThreadableWebSocketChannelClientWrapper* wrapper,
     unsigned long unhandledBufferedAmount,
     WebSocketChannelClient::ClosingHandshakeCompletionStatus
-        closingHandshakeCompletion) {
+        closingHandshakeCompletion,
+    unsigned short code,
+    const String& reason) {
   ASSERT_UNUSED(context, !context);
   if (wrapper->m_client)
     wrapper->m_client->didClose(unhandledBufferedAmount,
-                                closingHandshakeCompletion);
+                                closingHandshakeCompletion, code, reason);
 }
 
 }  // namespace WebCore
