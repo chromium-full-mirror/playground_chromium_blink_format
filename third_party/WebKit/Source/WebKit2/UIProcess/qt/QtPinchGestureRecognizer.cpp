@@ -26,7 +26,7 @@
 #include "config.h"
 #include "QtPinchGestureRecognizer.h"
 
-#include "TouchViewInterface.h"
+#include "ViewportInteractionEngine.h"
 #include <QtCore/QLineF>
 
 namespace WebKit {
@@ -52,8 +52,8 @@ static inline QPointF computeTouchCenter(
 }
 
 QtPinchGestureRecognizer::QtPinchGestureRecognizer(
-    TouchViewInterface* touchViewInterface)
-    : QtGestureRecognizer(touchViewInterface) {
+    ViewportInteractionEngine* interactionEngine)
+    : QtGestureRecognizer(interactionEngine) {
   reset();
 }
 
@@ -61,7 +61,7 @@ bool QtPinchGestureRecognizer::recognize(const QTouchEvent* event) {
   const QList<QTouchEvent::TouchPoint>& touchPoints = event->touchPoints();
   if (touchPoints.size() < 2) {
     if (m_state == GestureRecognized)
-      m_touchViewInterface->pinchGestureEnded();
+      m_viewportInteractionEngine->pinchGestureEnded();
     reset();
     return false;
   }
@@ -102,7 +102,7 @@ bool QtPinchGestureRecognizer::recognize(const QTouchEvent* event) {
             if (pinchDistance < pinchInitialTriggerDistanceThreshold)
               return false;
             m_state = GestureRecognized;
-            m_touchViewInterface->pinchGestureStarted();
+            m_viewportInteractionEngine->pinchGestureStarted();
 
             // We reset the initial position to the previous position in order
             // to avoid the jump caused
@@ -124,7 +124,7 @@ bool QtPinchGestureRecognizer::recognize(const QTouchEvent* event) {
               currentSpanDistance / initialSpanDistance;
           const QPointF touchCenterInPageViewCoordinate =
               computeTouchCenter(point1, point2);
-          m_touchViewInterface->pinchGestureRequestUpdate(
+          m_viewportInteractionEngine->pinchGestureRequestUpdate(
               touchCenterInPageViewCoordinate, totalScaleFactor);
           return true;
           break;
@@ -132,7 +132,7 @@ bool QtPinchGestureRecognizer::recognize(const QTouchEvent* event) {
       break;
     case QEvent::TouchEnd:
       if (m_state == GestureRecognized) {
-        m_touchViewInterface->pinchGestureEnded();
+        m_viewportInteractionEngine->pinchGestureEnded();
         reset();
         return true;
       }
