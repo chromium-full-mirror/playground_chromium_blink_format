@@ -496,11 +496,9 @@ AnimationControllerPrivate::animationsForRenderer(
 }
 
 AnimationController::AnimationController(Frame* frame)
-    : m_data(new AnimationControllerPrivate(frame)) {}
+    : m_data(adoptPtr(new AnimationControllerPrivate(frame))) {}
 
-AnimationController::~AnimationController() {
-  delete m_data;
-}
+AnimationController::~AnimationController() {}
 
 void AnimationController::cancelAnimations(RenderObject* renderer) {
   if (!m_data->hasAnimations())

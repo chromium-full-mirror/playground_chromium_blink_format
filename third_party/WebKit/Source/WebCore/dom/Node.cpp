@@ -545,14 +545,14 @@ NodeRareData* Node::ensureRareData() {
     return rareData();
 
   ASSERT(!NodeRareData::rareDataMap().contains(this));
-  NodeRareData* data = createRareData();
+  NodeRareData* data = createRareData().leakPtr();
   NodeRareData::rareDataMap().set(this, data);
   setFlag(HasRareDataFlag);
   return data;
 }
 
-NodeRareData* Node::createRareData() {
-  return new NodeRareData;
+OwnPtr<NodeRareData> Node::createRareData() {
+  return adoptPtr(new NodeRareData);
 }
 
 void Node::clearRareData() {
