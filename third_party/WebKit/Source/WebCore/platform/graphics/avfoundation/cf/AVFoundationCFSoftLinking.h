@@ -456,6 +456,15 @@ SOFT_LINK_DLL_IMPORT(AVFoundationCF,
 #define AVCFPlayerSetVolume softLink_AVCFPlayerSetVolume
 
 SOFT_LINK_DLL_IMPORT(AVFoundationCF,
+                     AVCFURLAssetCopyAudiovisualMIMETypes,
+                     CFArrayRef,
+                     __cdecl,
+                     (),
+                     ())
+#define AVCFURLAssetCopyAudiovisualMIMETypes \
+  softLink_AVCFURLAssetCopyAudiovisualMIMETypes
+
+SOFT_LINK_DLL_IMPORT(AVFoundationCF,
                      AVCFURLAssetCreateWithURLAndOptions,
                      AVCFURLAssetRef,
                      __cdecl,
