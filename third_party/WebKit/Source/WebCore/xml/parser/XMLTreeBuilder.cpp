@@ -44,14 +44,20 @@
 namespace WebCore {
 
 XMLTreeBuilder::XMLTreeBuilder(NewXMLDocumentParser* parser, Document* document)
-    : m_document(document), m_parser(parser), m_isXHTML(false) {
+    : m_document(document),
+      m_parser(parser),
+      m_isXHTML(false),
+      m_sawFirstElement(false) {
   m_currentNodeStack.append(NodeStackItem(document));
 }
 
 XMLTreeBuilder::XMLTreeBuilder(NewXMLDocumentParser* parser,
                                DocumentFragment* fragment,
                                Element* parent)
-    : m_document(fragment->document()), m_parser(parser), m_isXHTML(false) {
+    : m_document(fragment->document()),
+      m_parser(parser),
+      m_isXHTML(false),
+      m_sawFirstElement(true) {
   NodeStackItem stackItem(fragment);
 
   // Figure out namespaces
@@ -124,8 +130,13 @@ void XMLTreeBuilder::processToken(const AtomicXMLToken& token) {
       processEntity(token);
       break;
     case XMLTokenTypes::EndOfFile:
+      exitText();
       return;
   }
+}
+
+void XMLTreeBuilder::finish() {
+  exitText();
 }
 
 void XMLTreeBuilder::pushCurrentNode(const NodeStackItem& stackItem) {
