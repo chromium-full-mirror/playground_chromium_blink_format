@@ -98,6 +98,10 @@ bool RuntimeEnabledFeatures::htmlVideoElementEnabled() {
   return MediaPlayer::isAvailable();
 }
 
+bool RuntimeEnabledFeatures::htmlSourceElementEnabled() {
+  return MediaPlayer::isAvailable();
+}
+
 bool RuntimeEnabledFeatures::mediaErrorEnabled() {
   return MediaPlayer::isAvailable();
 }
