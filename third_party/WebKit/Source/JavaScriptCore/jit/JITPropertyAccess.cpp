@@ -120,6 +120,7 @@ void JIT::emit_op_get_by_val(Instruction* currentInstruction) {
           regT0);
   addSlowCase(branchTestPtr(Zero, regT0));
 
+  emitValueProfilingSite(FirstProfilingSite);
   emitPutVirtualRegister(dst);
 }
 
@@ -150,6 +151,8 @@ void JIT::emitSlow_op_get_by_val(Instruction* currentInstruction,
   stubCall.addArgument(base, regT2);
   stubCall.addArgument(property, regT2);
   stubCall.call(dst);
+
+  emitValueProfilingSite(SubsequentProfilingSite);
 }
 
 void JIT::compileGetDirectOffset(RegisterID base,
@@ -360,6 +363,7 @@ void JIT::emit_op_method_check(Instruction* currentInstruction) {
   compileGetByIdHotPath(baseVReg, ident);
 
   match.link(this);
+  emitValueProfilingSite(FirstProfilingSite);
   emitPutVirtualRegister(resultVReg);
 
   // We've already generated the following get_by_id, so make sure it's skipped
@@ -390,6 +394,7 @@ void JIT::emit_op_get_by_id(Instruction* currentInstruction) {
 
   emitGetVirtualRegister(baseVReg, regT0);
   compileGetByIdHotPath(baseVReg, ident);
+  emitValueProfilingSite(FirstProfilingSite);
   emitPutVirtualRegister(resultVReg);
 }
 
@@ -443,6 +448,7 @@ void JIT::emitSlow_op_get_by_id(Instruction* currentInstruction,
       &(m_codeBlock->identifier(currentInstruction[3].u.operand));
 
   compileGetByIdSlowCase(resultVReg, baseVReg, ident, iter, false);
+  emitValueProfilingSite(SubsequentProfilingSite);
 }
 
 void JIT::compileGetByIdSlowCase(int resultVReg,
