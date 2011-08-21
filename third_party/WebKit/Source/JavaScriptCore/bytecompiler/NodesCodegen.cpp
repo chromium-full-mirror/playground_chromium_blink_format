@@ -1593,7 +1593,7 @@ RegisterID* ConstDeclNode::emitCodeSingle(BytecodeGenerator& generator) {
       continue;
 
     return generator.emitPutScopedVar(
-        depth, entry.getIndex(), value.get(),
+        generator.scopeDepth() + depth, entry.getIndex(), value.get(),
         currentVariableObject->isGlobalObject() ? currentVariableObject : 0);
   }
 
