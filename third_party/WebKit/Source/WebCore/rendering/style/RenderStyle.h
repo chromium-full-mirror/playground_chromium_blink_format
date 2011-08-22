@@ -925,6 +925,10 @@ class RenderStyle : public RefCounted<RenderStyle> {
   int flexOrder() const {
     return rareNonInheritedData->m_flexibleBox->m_flexOrder;
   }
+  EFlexPack flexPack() const {
+    return static_cast<EFlexPack>(
+        rareNonInheritedData->m_flexibleBox->m_flexPack);
+  }
 #endif
 
   const ShadowData* boxShadow() const {
@@ -1693,6 +1697,9 @@ class RenderStyle : public RefCounted<RenderStyle> {
   void setFlexOrder(int o) {
     SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexOrder, o);
   }
+  void setFlexPack(EFlexPack p) {
+    SET_VAR(rareNonInheritedData.access()->m_flexibleBox, m_flexPack, p);
+  }
 #endif
   void setMarqueeIncrement(const Length& f) {
     SET_VAR(rareNonInheritedData.access()->m_marquee, increment, f);
@@ -2140,6 +2147,7 @@ class RenderStyle : public RefCounted<RenderStyle> {
   static float initialFlexboxHeightPositiveFlex() { return 0; }
   static float initialFlexboxHeightNegativeFlex() { return 0; }
   static int initialFlexOrder() { return 1; }
+  static EFlexPack initialFlexPack() { return PackStart; }
   static int initialMarqueeLoopCount() { return -1; }
   static int initialMarqueeSpeed() { return 85; }
   static Length initialMarqueeIncrement() { return Length(6, Fixed); }

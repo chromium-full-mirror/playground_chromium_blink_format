@@ -213,12 +213,16 @@ enum EMarqueeDirection {
   MBACKWARD = -3
 };
 
-// CSS3 Flexible Box Properties
+// Deprecated Flexible Box Properties
 
 enum EBoxAlignment { BSTRETCH, BSTART, BCENTER, BEND, BJUSTIFY, BBASELINE };
 enum EBoxOrient { HORIZONTAL, VERTICAL };
 enum EBoxLines { SINGLE, MULTIPLE };
 enum EBoxDirection { BNORMAL, BREVERSE };
+
+// CSS3 Flexbox Properties
+
+enum EFlexPack { PackStart, PackEnd, PackCenter, PackJustify };
 
 enum ETextSecurity { TSNONE, TSDISC, TSCIRCLE, TSSQUARE };
 

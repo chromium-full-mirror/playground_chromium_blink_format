@@ -1219,6 +1219,10 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                      new ApplyPropertyDefault<int>(
                          &RenderStyle::flexOrder, &RenderStyle::setFlexOrder,
                          &RenderStyle::initialFlexOrder));
+  setPropertyHandler(CSSPropertyWebkitFlexPack,
+                     new ApplyPropertyDefault<EFlexPack>(
+                         &RenderStyle::flexPack, &RenderStyle::setFlexPack,
+                         &RenderStyle::initialFlexPack));
 #endif
 
   setPropertyHandler(CSSPropertyFontStyle,
