@@ -261,7 +261,7 @@ bool FocusController::advanceFocusInDocumentOrder(FocusDirection direction,
 
   document->updateLayoutIgnorePendingStylesheets();
 
-  Node* node = findFocusableNodeAcrossTreeScope(
+  RefPtr<Node> node = findFocusableNodeAcrossTreeScope(
       direction, currentNode ? currentNode->treeScope() : document, currentNode,
       event);
 
@@ -278,7 +278,7 @@ bool FocusController::advanceFocusInDocumentOrder(FocusDirection direction,
     node =
         findFocusableNode(direction, m_page->mainFrame()->document(), 0, event);
     node = findFocusableNodeDecendingDownIntoFrameDocumentOrShadowRoot(
-        direction, node, event);
+        direction, node.get(), event);
 
     if (!node)
       return false;
@@ -298,7 +298,8 @@ bool FocusController::advanceFocusInDocumentOrder(FocusDirection direction,
     // We focus frames rather than frame owners.
     // FIXME: We should not focus frames that have no scrollbars, as focusing
     // them isn't useful to the user.
-    HTMLFrameOwnerElement* owner = static_cast<HTMLFrameOwnerElement*>(node);
+    HTMLFrameOwnerElement* owner =
+        static_cast<HTMLFrameOwnerElement*>(node.get());
     if (!owner->contentFrame())
       return false;
 
@@ -323,13 +324,13 @@ bool FocusController::advanceFocusInDocumentOrder(FocusDirection direction,
     setFocusedFrame(newDocument->frame());
 
   if (caretBrowsing) {
-    Position position = firstPositionInOrBeforeNode(node);
+    Position position = firstPositionInOrBeforeNode(node.get());
     VisibleSelection newSelection(position, position, DOWNSTREAM);
     if (frame->selection()->shouldChangeSelection(newSelection))
       frame->selection()->setSelection(newSelection);
   }
 
-  static_cast<Element*>(node)->focus(false);
+  static_cast<Element*>(node.get())->focus(false);
   return true;
 }
 
