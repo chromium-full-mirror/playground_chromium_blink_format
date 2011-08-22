@@ -163,7 +163,7 @@ bool Connection::sendOutgoingMessage(MessageID messageID,
     messageBodyIsOOL = true;
 
     attachments.append(Attachment(arguments->buffer(), arguments->bufferSize(),
-                                  MACH_MSG_PHYSICAL_COPY, false));
+                                  MACH_MSG_VIRTUAL_COPY, false));
     numberOfOOLMemoryDescriptors++;
     messageSize = machMessageSize(0, numberOfPortDescriptors,
                                   numberOfOOLMemoryDescriptors);
