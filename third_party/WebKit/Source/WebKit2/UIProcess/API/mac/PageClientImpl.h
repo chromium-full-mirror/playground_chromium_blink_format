@@ -102,6 +102,10 @@ class PageClientImpl : public PageClient {
 
   virtual void accessibilityWebProcessTokenReceived(
       const CoreIPC::DataReference&);
+
+  virtual void pluginFocusOrWindowFocusChanged(
+      uint64_t pluginComplexTextInputIdentifier,
+      bool pluginHasFocusAndWindowHasFocus);
   virtual void setPluginComplexTextInputState(
       uint64_t pluginComplexTextInputIdentifier,
       PluginComplexTextInputState);

@@ -118,6 +118,7 @@ class PluginControllerProxy : PluginController {
   virtual void willSendEventToPlugin();
 
 #if PLATFORM(MAC)
+  virtual void pluginFocusOrWindowFocusChanged(bool);
   virtual void setComplexTextInputState(PluginComplexTextInputState);
   virtual mach_port_t compositingRenderServerPort();
 #endif

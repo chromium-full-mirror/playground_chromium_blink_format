@@ -1120,6 +1120,13 @@ void PluginView::scheduleWindowedPluginGeometryUpdate(
 #endif
 
 #if PLATFORM(MAC)
+void PluginView::pluginFocusOrWindowFocusChanged(
+    bool pluginHasFocusAndWindowHasFocus) {
+  m_webPage->send(Messages::WebPageProxy::PluginFocusOrWindowFocusChanged(
+      m_plugin->pluginComplexTextInputIdentifier(),
+      pluginHasFocusAndWindowHasFocus));
+}
+
 void PluginView::setComplexTextInputState(
     PluginComplexTextInputState pluginComplexTextInputState) {
   m_webPage->send(Messages::WebPageProxy::SetPluginComplexTextInputState(

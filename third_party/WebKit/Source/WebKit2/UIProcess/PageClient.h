@@ -175,6 +175,9 @@ class PageClient {
 #endif
 
 #if PLATFORM(MAC)
+  virtual void pluginFocusOrWindowFocusChanged(
+      uint64_t pluginComplexTextInputIdentifier,
+      bool pluginHasFocusAndWindowHasFocus) = 0;
   virtual void setPluginComplexTextInputState(
       uint64_t pluginComplexTextInputIdentifier,
       PluginComplexTextInputState) = 0;
