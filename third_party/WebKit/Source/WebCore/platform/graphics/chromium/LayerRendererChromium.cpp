@@ -545,9 +545,9 @@ LayerRendererChromium::LayerRendererChromium(
       m_defaultRenderSurface(0) {}
 
 bool LayerRendererChromium::initialize() {
+  m_context->makeContextCurrent();
 #if USE(SKIA)
   if (settings().acceleratePainting) {
-    m_context->makeContextCurrent();
     m_skiaContext = adoptPtr(GrContext::CreateGLShaderContext());
     // Limit the number of textures we hold in the bitmap->texture cache.
     static const int maxTextureCacheCount = 512;
