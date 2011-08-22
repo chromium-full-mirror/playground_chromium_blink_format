@@ -452,6 +452,9 @@ class RenderBlock : public RenderBox {
   virtual void paint(PaintInfo&, const LayoutPoint&);
   virtual void paintObject(PaintInfo&, const LayoutPoint&);
 
+  void adjustForRegionFittingIfNeeded(LayoutUnit logicalTop,
+                                      LayoutUnit& rightOffset) const;
+
   LayoutUnit logicalRightOffsetForLine(
       LayoutUnit position,
       LayoutUnit fixedOffset,

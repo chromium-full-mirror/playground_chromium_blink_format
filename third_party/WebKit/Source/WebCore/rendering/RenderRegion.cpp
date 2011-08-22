@@ -92,6 +92,12 @@ bool RenderRegion::nodeAtPoint(const HitTestRequest& request,
   return false;
 }
 
+void RenderRegion::layout() {
+  RenderReplaced::layout();
+  if (m_flowThread && isValid())
+    m_flowThread->invalidateRegions();
+}
+
 void RenderRegion::attachRegion() {
   if (!m_flowThread)
     return;

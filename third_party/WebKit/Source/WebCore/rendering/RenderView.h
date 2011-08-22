@@ -208,6 +208,14 @@ class RenderView : public RenderBlock {
     return m_renderFlowThreadList.get();
   }
 
+  bool hasRenderFlowThread() const { return m_currentRenderFlowThread; }
+  RenderFlowThread* currentRenderFlowThread() const {
+    return m_currentRenderFlowThread;
+  }
+  void setCurrentRenderFlowThread(RenderFlowThread* flowThread) {
+    m_currentRenderFlowThread = flowThread;
+  }
+
   void styleDidChange(StyleDifference, const RenderStyle* oldStyle);
 
  protected:
@@ -234,7 +242,7 @@ class RenderView : public RenderBlock {
     // We push LayoutState even if layoutState is disabled because it stores
     // layoutDelta too.
     if (!doingFullRepaint() || renderer->hasColumns() ||
-        m_layoutState->isPaginated()) {
+        m_layoutState->isPaginated() || hasRenderFlowThread()) {
       m_layoutState = new (renderArena())
           LayoutState(m_layoutState, renderer, offset, pageHeight,
                       pageHeightChanged, colInfo);
@@ -313,6 +321,7 @@ class RenderView : public RenderBlock {
   OwnPtr<RenderLayerCompositor> m_compositor;
 #endif
   OwnPtr<RenderFlowThreadList> m_renderFlowThreadList;
+  RenderFlowThread* m_currentRenderFlowThread;
 };
 
 inline RenderView* toRenderView(RenderObject* object) {
