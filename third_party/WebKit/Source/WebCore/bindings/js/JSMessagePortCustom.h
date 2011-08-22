@@ -50,7 +50,7 @@ void fillMessagePortArray(JSC::ExecState*, JSC::JSValue, MessagePortArray&);
 // postMessage arguments.
 template <typename T>
 inline JSC::JSValue handlePostMessage(JSC::ExecState* exec, T* impl) {
-  PassRefPtr<SerializedScriptValue> message =
+  RefPtr<SerializedScriptValue> message =
       SerializedScriptValue::create(exec, exec->argument(0));
   MessagePortArray portArray;
   fillMessagePortArray(exec, exec->argument(1), portArray);
@@ -58,7 +58,7 @@ inline JSC::JSValue handlePostMessage(JSC::ExecState* exec, T* impl) {
     return JSC::jsUndefined();
 
   ExceptionCode ec = 0;
-  impl->postMessage(message, &portArray, ec);
+  impl->postMessage(message.release(), &portArray, ec);
   setDOMException(exec, ec);
   return JSC::jsUndefined();
 }

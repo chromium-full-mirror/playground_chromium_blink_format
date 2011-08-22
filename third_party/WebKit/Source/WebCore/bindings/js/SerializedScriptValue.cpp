@@ -1335,7 +1335,7 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
   ExecState* exec = toJS(originContext);
   APIEntryShim entryShim(exec);
   JSValue value = toJS(exec, apiValue);
-  PassRefPtr<SerializedScriptValue> serializedValue =
+  RefPtr<SerializedScriptValue> serializedValue =
       SerializedScriptValue::create(exec, value);
   if (exec->hadException()) {
     if (exception)
@@ -1344,7 +1344,7 @@ PassRefPtr<SerializedScriptValue> SerializedScriptValue::create(
     return 0;
   }
   ASSERT(serializedValue);
-  return serializedValue;
+  return serializedValue.release();
 }
 
 String SerializedScriptValue::toString() {

@@ -757,7 +757,7 @@ JSValue JSDOMWindow::showModalDialog(ExecState* exec) {
 }
 
 JSValue JSDOMWindow::postMessage(ExecState* exec) {
-  PassRefPtr<SerializedScriptValue> message =
+  RefPtr<SerializedScriptValue> message =
       SerializedScriptValue::create(exec, exec->argument(0));
 
   if (exec->hadException())
@@ -775,7 +775,7 @@ JSValue JSDOMWindow::postMessage(ExecState* exec) {
     return jsUndefined();
 
   ExceptionCode ec = 0;
-  impl()->postMessage(message, &messagePorts, targetOrigin,
+  impl()->postMessage(message.release(), &messagePorts, targetOrigin,
                       activeDOMWindow(exec), ec);
   setDOMException(exec, ec);
 
