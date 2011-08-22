@@ -1214,6 +1214,13 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
   setPropertyHandler(CSSPropertyCounterReset,
                      new ApplyPropertyCounter<Reset>());
 
+#if ENABLE(CSS3_FLEXBOX)
+  setPropertyHandler(CSSPropertyWebkitFlexOrder,
+                     new ApplyPropertyDefault<int>(
+                         &RenderStyle::flexOrder, &RenderStyle::setFlexOrder,
+                         &RenderStyle::initialFlexOrder));
+#endif
+
   setPropertyHandler(CSSPropertyFontStyle,
                      new ApplyPropertyFont<FontItalic>(
                          &FontDescription::italic, &FontDescription::setItalic,
