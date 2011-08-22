@@ -67,7 +67,7 @@ ImageBuffer::ImageBuffer(const IntSize& size,
                          bool& success)
     : m_data(size), m_size(size), m_accelerateRendering(false) {
   OwnPtr<SkCanvas> canvas =
-      adoptPtr(skia::CreateBitmapCanvas(size.width(), size.height(), false));
+      adoptPtr(skia::TryCreateBitmapCanvas(size.width(), size.height(), false));
   if (!canvas) {
     success = false;
     return;
