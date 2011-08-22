@@ -1744,14 +1744,18 @@ RootInlineBox* RenderBlock::determineStartPosition(
     resolver.setStatus(last->lineBreakBidiStatus());
   } else {
     TextDirection direction = style()->direction();
-    if (style()->unicodeBidi() == Plaintext)
+    if (style()->unicodeBidi() == Plaintext) {
+      // FIXME: Why does "unicode-bidi: plaintext"
+      // bidiFirstIncludingEmptyInlines when all other line layout code uses
+      // bidiFirstSkippingEmptyInlines?
       determineParagraphDirection(
           direction,
-          InlineIterator(this, bidiFirstNotSkippingInlines(this), 0));
+          InlineIterator(this, bidiFirstIncludingEmptyInlines(this), 0));
+    }
     resolver.setStatus(
         BidiStatus(direction, style()->unicodeBidi() == Override));
-    resolver.setPosition(
-        InlineIterator(this, bidiFirstSkippingInlines(this, &resolver), 0));
+    resolver.setPosition(InlineIterator(
+        this, bidiFirstSkippingEmptyInlines(this, &resolver), 0));
   }
   return curr;
 }
@@ -2014,7 +2018,7 @@ static bool shouldSkipWhitespaceAfterStartObject(
     RenderBlock* block,
     RenderObject* o,
     LineMidpointState& lineMidpointState) {
-  RenderObject* next = bidiNext(block, o);
+  RenderObject* next = bidiNextSkippingEmptyInlines(block, o);
   if (next && !next->isBR() && next->isText() &&
       toRenderText(next)->textLength() > 0) {
     RenderText* nextText = toRenderText(next);
@@ -2413,7 +2417,7 @@ InlineIterator RenderBlock::LineBreaker::nextLineBreak(
   EWhiteSpace currWS = m_block->style()->whiteSpace();
   EWhiteSpace lastWS = currWS;
   while (current.m_obj) {
-    RenderObject* next = bidiNext(m_block, current.m_obj);
+    RenderObject* next = bidiNextSkippingEmptyInlines(m_block, current.m_obj);
     if (next && next->parent() &&
         !next->parent()->isDescendantOf(current.m_obj->parent()))
       includeEndWidth = true;
