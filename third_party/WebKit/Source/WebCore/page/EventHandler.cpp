@@ -306,8 +306,8 @@ bool EventHandler::updateSelectionForMouseDownDispatchingSelectStart(
     m_selectionInitiationState = PlacedCaret;
   }
 
-  m_frame->selection()->setNonDirectionalSelectionIfNeeded(
-      m_frame->selection(), newSelection, granularity);
+  m_frame->selection()->setNonDirectionalSelectionIfNeeded(newSelection,
+                                                           granularity);
 
   return true;
 }
@@ -736,7 +736,7 @@ void EventHandler::updateSelectionForMouseDrag(
     newSelection.expandUsingGranularity(m_frame->selection()->granularity());
 
   m_frame->selection()->setNonDirectionalSelectionIfNeeded(
-      m_frame->selection(), newSelection, m_frame->selection()->granularity());
+      newSelection, m_frame->selection()->granularity());
 }
 #endif  // ENABLE(DRAG_SUPPORT)
 
