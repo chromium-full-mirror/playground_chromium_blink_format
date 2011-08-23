@@ -280,6 +280,9 @@ void ResourceRequest::setStorageSession(CFURLStorageSessionRef storageSession) {
       CFURLRequestCreateMutableCopy(0, m_cfRequest.get());
   wkSetRequestStorageSession(storageSession, cfRequest);
   m_cfRequest.adoptCF(cfRequest);
+#if PLATFORM(MAC)
+  updateNSURLRequest();
+#endif
 }
 
 #endif
