@@ -71,7 +71,7 @@ bool GraphicsContext3D::texImage2DResourceSafe(GC3Denum target,
   ASSERT(unpackAlignment == 1 || unpackAlignment == 2 || unpackAlignment == 4 ||
          unpackAlignment == 8);
   OwnArrayPtr<unsigned char> zero;
-  if (!m_isResourceSafe && width > 0 && height > 0) {
+  if (!isResourceSafe() && width > 0 && height > 0) {
     unsigned int size;
     GC3Denum error = computeImageSizeInBytes(format, type, width, height,
                                              unpackAlignment, &size, 0);

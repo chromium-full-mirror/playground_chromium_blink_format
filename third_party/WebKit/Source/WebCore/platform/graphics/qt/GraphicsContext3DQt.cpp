@@ -316,7 +316,6 @@ GraphicsContext3D::GraphicsContext3D(GraphicsContext3D::Attributes attrs,
                                      bool)
     : m_currentWidth(0),
       m_currentHeight(0),
-      m_isResourceSafe(false),
       m_attrs(attrs),
       m_texture(0),
       m_compositorTexture(0),
