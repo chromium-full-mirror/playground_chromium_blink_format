@@ -155,9 +155,6 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
 
   String layerTreeAsText() const;
 
-  void addChildContext(GraphicsContext3D*);
-  void removeChildContext(GraphicsContext3D*);
-
   // Return true if the compositor context has an error.
   bool isCompositorContextLost();
 
@@ -171,8 +168,6 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   typedef Vector<RefPtr<CCLayerImpl>> CCLayerList;
 
  private:
-  typedef HashMap<GraphicsContext3D*, int> ChildContextMap;
-
   // FIXME: This needs to be moved to the CCLayerTreeHostImpl when that class
   // exists.
   RefPtr<CCLayerImpl> m_rootCCLayerImpl;
@@ -252,8 +247,6 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
 #if USE(SKIA)
   OwnPtr<GrContext> m_skiaContext;
 #endif
-
-  ChildContextMap m_childContexts;
 
   bool m_contextSupportsMapSub;
 

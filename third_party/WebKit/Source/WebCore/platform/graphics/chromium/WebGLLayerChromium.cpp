@@ -55,10 +55,7 @@ WebGLLayerChromium::WebGLLayerChromium(GraphicsLayerChromium* owner)
       m_rateLimitingTimer(this, &WebGLLayerChromium::rateLimitContext),
       m_textureUpdated(false) {}
 
-WebGLLayerChromium::~WebGLLayerChromium() {
-  if (m_context && layerRenderer())
-    layerRenderer()->removeChildContext(m_context);
-}
+WebGLLayerChromium::~WebGLLayerChromium() {}
 
 bool WebGLLayerChromium::drawsContent() const {
   return (m_context &&
@@ -143,12 +140,6 @@ void WebGLLayerChromium::setTextureUpdated() {
 
 void WebGLLayerChromium::setContext(const GraphicsContext3D* context) {
   bool contextChanged = (m_context != context);
-  if (contextChanged && layerRenderer()) {
-    if (m_context)
-      layerRenderer()->removeChildContext(m_context);
-    if (context)
-      layerRenderer()->addChildContext(const_cast<GraphicsContext3D*>(context));
-  }
 
   m_context = const_cast<GraphicsContext3D*>(context);
 
@@ -166,20 +157,6 @@ void WebGLLayerChromium::setContext(const GraphicsContext3D* context) {
   m_premultipliedAlpha = attributes.premultipliedAlpha;
   m_contextSupportsRateLimitingExtension = m_context->getExtensions()->supports(
       "GL_CHROMIUM_rate_limit_offscreen_context");
-}
-
-void WebGLLayerChromium::setLayerRenderer(
-    LayerRendererChromium* newLayerRenderer) {
-  if (layerRenderer() != newLayerRenderer) {
-    if (m_context) {
-      if (layerRenderer())
-        layerRenderer()->removeChildContext(m_context);
-      if (newLayerRenderer)
-        newLayerRenderer->addChildContext(m_context);
-    }
-
-    LayerChromium::setLayerRenderer(newLayerRenderer);
-  }
 }
 
 void WebGLLayerChromium::rateLimitContext(Timer<WebGLLayerChromium>*) {
