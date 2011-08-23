@@ -95,7 +95,7 @@ LayoutState::LayoutState(LayoutState* prev,
   // first page.
   // We can compare this later on to figure out what part of the page we're
   // actually on,
-  if (pageLogicalHeight || m_columnInfo) {
+  if (pageLogicalHeight || m_columnInfo || renderer->isRenderFlowThread()) {
     m_pageLogicalHeight = pageLogicalHeight;
     m_pageOffset = LayoutSize(m_layoutOffset.width() + renderer->borderLeft() +
                                   renderer->paddingLeft(),
