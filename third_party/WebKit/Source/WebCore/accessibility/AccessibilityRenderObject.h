@@ -186,7 +186,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   virtual PlainTextRange selectedTextRange() const;
   virtual VisibleSelection selection() const;
   virtual String stringValue() const;
-  virtual String ariaLabeledByAttribute() const;
+  virtual String ariaLabelledByAttribute() const;
   virtual String title() const;
   virtual String ariaDescribedByAttribute() const;
   virtual String accessibilityDescription() const;
@@ -270,7 +270,7 @@ class AccessibilityRenderObject : public AccessibilityObject {
   mutable bool m_childrenDirty;
 
   void setRenderObject(RenderObject* renderer) { m_renderer = renderer; }
-  void ariaLabeledByElements(Vector<Element*>& elements) const;
+  void ariaLabelledByElements(Vector<Element*>& elements) const;
   bool needsToUpdateChildren() const { return m_childrenDirty; }
 
   virtual bool isDetached() const { return !m_renderer; }
