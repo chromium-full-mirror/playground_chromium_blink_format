@@ -63,9 +63,8 @@ const SimpleFontData* FontCache::getFontDataForCharacters(
     return 0;
 
   AtomicString atomicFamily(family);
-  return getCachedFontData(getCachedFontPlatformData(font.fontDescription(),
-                                                     atomicFamily, DoNotRetain),
-                           DoNotRetain);
+  return getCachedFontData(getCachedFontPlatformData(
+      font.fontDescription(), atomicFamily, DoNotRetain));
 }
 
 SimpleFontData* FontCache::getSimilarFontPlatformData(const Font& font) {
