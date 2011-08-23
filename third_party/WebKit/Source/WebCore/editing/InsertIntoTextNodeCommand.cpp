@@ -28,6 +28,8 @@
 
 #include "AXObjectCache.h"
 #include "Document.h"
+#include "RenderText.h"
+#include "Settings.h"
 #include "Text.h"
 
 namespace WebCore {
@@ -47,6 +49,13 @@ InsertIntoTextNodeCommand::InsertIntoTextNodeCommand(PassRefPtr<Text> node,
 void InsertIntoTextNodeCommand::doApply() {
   if (!m_node->rendererIsEditable())
     return;
+
+  if (document()->settings() && document()->settings()->passwordEchoEnabled()) {
+    RenderText* renderText = toRenderText(m_node->renderer());
+    if (renderText && renderText->isSecure())
+      renderText->momentarilyRevealLastTypedCharacter(m_offset +
+                                                      m_text.length() - 1);
+  }
 
   ExceptionCode ec;
   m_node->insertData(m_offset, m_text, ec);
