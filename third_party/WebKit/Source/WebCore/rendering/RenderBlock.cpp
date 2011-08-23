@@ -1719,8 +1719,7 @@ void RenderBlock::adjustPositionedBlock(RenderBox* child,
       child->style()->hasStaticBlockPosition(isHorizontal);
   RenderLayer* childLayer = child->layer();
 
-  childLayer->setStaticInlinePosition(
-      startAlignedOffsetForBlock(logicalHeight(), false));
+  childLayer->setStaticInlinePosition(borderAndPaddingStart());
 
   LayoutUnit logicalTop = logicalHeight();
   if (!marginInfo.canCollapseWithMarginBefore()) {
