@@ -1235,16 +1235,16 @@ void AccessibilityRenderObject::elementsFromAttribute(
   }
 }
 
-void AccessibilityRenderObject::ariaLabelledByElements(
+void AccessibilityRenderObject::ariaLabeledByElements(
     Vector<Element*>& elements) const {
-  elementsFromAttribute(elements, aria_labelledbyAttr);
+  elementsFromAttribute(elements, aria_labeledbyAttr);
   if (!elements.size())
-    elementsFromAttribute(elements, aria_labeledbyAttr);
+    elementsFromAttribute(elements, aria_labelledbyAttr);
 }
 
-String AccessibilityRenderObject::ariaLabelledByAttribute() const {
+String AccessibilityRenderObject::ariaLabeledByAttribute() const {
   Vector<Element*> elements;
-  ariaLabelledByElements(elements);
+  ariaLabeledByElements(elements);
 
   return accessibilityDescriptionForElements(elements);
 }
@@ -1584,10 +1584,10 @@ void AccessibilityRenderObject::linkedUIElements(
 }
 
 bool AccessibilityRenderObject::hasTextAlternative() const {
-  // ARIA: section 2A, bullet #3 says if aria-labelledby or aria-label appears,
+  // ARIA: section 2A, bullet #3 says if aria-labeledby or aria-label appears,
   // it should
   // override the "label" element association.
-  if (!ariaLabelledByAttribute().isEmpty() ||
+  if (!ariaLabeledByAttribute().isEmpty() ||
       !getAttribute(aria_labelAttr).isEmpty())
     return true;
 
