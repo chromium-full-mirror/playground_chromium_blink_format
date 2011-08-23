@@ -34,13 +34,13 @@
 
 #include "ImageLayerChromium.h"
 
-#include "cc/CCLayerImpl.h"
 #include "Image.h"
-#include "LayerRendererChromium.h"
-#include "ManagedTexture.h"
 #include "LayerTextureSubImage.h"
 #include "LayerTextureUpdater.h"
+#include "ManagedTexture.h"
 #include "PlatformColor.h"
+#include "cc/CCLayerImpl.h"
+#include "cc/CCLayerTreeHost.h"
 
 namespace WebCore {
 
@@ -48,9 +48,8 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
   WTF_MAKE_NONCOPYABLE(ImageLayerTextureUpdater);
 
  public:
-  static PassOwnPtr<ImageLayerTextureUpdater> create(GraphicsContext3D* context,
-                                                     bool useMapTexSubImage) {
-    return adoptPtr(new ImageLayerTextureUpdater(context, useMapTexSubImage));
+  static PassOwnPtr<ImageLayerTextureUpdater> create(bool useMapTexSubImage) {
+    return adoptPtr(new ImageLayerTextureUpdater(useMapTexSubImage));
   }
 
   virtual ~ImageLayerTextureUpdater() {}
@@ -71,10 +70,11 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
     m_texSubImage.setSubImageSize(tileSize);
   }
 
-  virtual void updateTextureRect(ManagedTexture* texture,
+  virtual void updateTextureRect(GraphicsContext3D* context,
+                                 ManagedTexture* texture,
                                  const IntRect& sourceRect,
                                  const IntRect& destRect) {
-    texture->bindTexture(context());
+    texture->bindTexture(context);
 
     // Source rect should never go outside the image pixels, even if this
     // is requested because the texture extends outside the image.
@@ -86,7 +86,7 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
     clippedDestRect.setSize(clippedSourceRect.size());
 
     m_texSubImage.upload(m_image.pixels(), imageRect(), clippedSourceRect,
-                         clippedDestRect, texture->format(), context());
+                         clippedDestRect, texture->format(), context);
   }
 
   void updateFromImage(NativeImagePtr nativeImage) {
@@ -96,8 +96,8 @@ class ImageLayerTextureUpdater : public LayerTextureUpdater {
   IntSize imageSize() const { return m_image.size(); }
 
  private:
-  ImageLayerTextureUpdater(GraphicsContext3D* context, bool useMapTexSubImage)
-      : LayerTextureUpdater(context), m_texSubImage(useMapTexSubImage) {}
+  explicit ImageLayerTextureUpdater(bool useMapTexSubImage)
+      : m_texSubImage(useMapTexSubImage) {}
 
   IntRect imageRect() const {
     return IntRect(IntPoint::zero(), m_image.size());
@@ -138,8 +138,6 @@ void ImageLayerChromium::setContents(Image* contents) {
 }
 
 void ImageLayerChromium::paintContentsIfDirty() {
-  ASSERT(layerRenderer());
-
   if (!m_dirtyRect.isEmpty()) {
     m_textureUpdater->updateFromImage(m_contents->nativeImageForCurrentFrame());
     updateTileSizeAndTilingOption();
@@ -170,10 +168,9 @@ bool ImageLayerChromium::drawsContent() const {
   return m_contents && TiledLayerChromium::drawsContent();
 }
 
-void ImageLayerChromium::createTextureUpdaterIfNeeded() {
-  if (!m_textureUpdater)
-    m_textureUpdater = ImageLayerTextureUpdater::create(
-        layerRendererContext(), layerRenderer()->contextSupportsMapSub());
+void ImageLayerChromium::createTextureUpdater(const CCLayerTreeHost* host) {
+  m_textureUpdater =
+      ImageLayerTextureUpdater::create(host->contextSupportsMapSub());
 }
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

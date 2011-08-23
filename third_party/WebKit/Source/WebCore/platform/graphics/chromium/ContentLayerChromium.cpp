@@ -38,6 +38,7 @@
 #include "LayerRendererChromium.h"
 #include "LayerTextureUpdaterCanvas.h"
 #include "PlatformBridge.h"
+#include "cc/CCLayerTreeHost.h"
 #include <wtf/CurrentTime.h>
 
 namespace WebCore {
@@ -91,7 +92,6 @@ void ContentLayerChromium::cleanupResources() {
 
 void ContentLayerChromium::paintContentsIfDirty() {
   ASSERT(drawsContent());
-  ASSERT(layerRenderer());
 
   updateTileSizeAndTilingOption();
 
@@ -115,21 +115,20 @@ bool ContentLayerChromium::drawsContent() const {
          TiledLayerChromium::drawsContent();
 }
 
-void ContentLayerChromium::createTextureUpdaterIfNeeded() {
-  if (m_textureUpdater)
-    return;
-
+void ContentLayerChromium::createTextureUpdater(const CCLayerTreeHost* host) {
+#if !USE(THREADED_COMPOSITING)
 #if USE(SKIA)
-  if (layerRenderer()->settings().acceleratePainting) {
+  if (host->settings().acceleratePainting) {
     m_textureUpdater = LayerTextureUpdaterSkPicture::create(
-        layerRendererContext(), ContentLayerPainter::create(m_owner),
-        layerRenderer()->skiaContext());
+        ContentLayerPainter::create(m_owner),
+        host->layerRenderer()->skiaContext());
     return;
   }
-#endif
+#endif  // SKIA
+#endif  // !THREADED_COMPOSITING
+
   m_textureUpdater = LayerTextureUpdaterBitmap::create(
-      layerRendererContext(), ContentLayerPainter::create(m_owner),
-      layerRenderer()->contextSupportsMapSub());
+      ContentLayerPainter::create(m_owner), host->contextSupportsMapSub());
 }
 }
 #endif  // USE(ACCELERATED_COMPOSITING)

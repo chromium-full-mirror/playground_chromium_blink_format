@@ -46,9 +46,8 @@
 namespace WebCore {
 
 LayerTextureUpdaterCanvas::LayerTextureUpdaterCanvas(
-    GraphicsContext3D* context,
     PassOwnPtr<LayerPainterChromium> painter)
-    : LayerTextureUpdater(context), m_painter(painter) {}
+    : m_painter(painter) {}
 
 void LayerTextureUpdaterCanvas::paintContents(GraphicsContext& context,
                                               const IntRect& contentRect) {
@@ -61,19 +60,15 @@ void LayerTextureUpdaterCanvas::paintContents(GraphicsContext& context,
 }
 
 PassOwnPtr<LayerTextureUpdaterBitmap> LayerTextureUpdaterBitmap::create(
-    GraphicsContext3D* context,
     PassOwnPtr<LayerPainterChromium> painter,
     bool useMapTexSubImage) {
-  return adoptPtr(
-      new LayerTextureUpdaterBitmap(context, painter, useMapTexSubImage));
+  return adoptPtr(new LayerTextureUpdaterBitmap(painter, useMapTexSubImage));
 }
 
 LayerTextureUpdaterBitmap::LayerTextureUpdaterBitmap(
-    GraphicsContext3D* context,
     PassOwnPtr<LayerPainterChromium> painter,
     bool useMapTexSubImage)
-    : LayerTextureUpdaterCanvas(context, painter),
-      m_texSubImage(useMapTexSubImage) {}
+    : LayerTextureUpdaterCanvas(painter), m_texSubImage(useMapTexSubImage) {}
 
 LayerTextureUpdater::SampledTexelFormat
 LayerTextureUpdaterBitmap::sampledTexelFormat(GC3Denum textureFormat) {
@@ -100,31 +95,31 @@ void LayerTextureUpdaterBitmap::prepareToUpdate(const IntRect& contentRect,
   paintContents(*canvasPainter.context(), contentRect);
 }
 
-void LayerTextureUpdaterBitmap::updateTextureRect(ManagedTexture* texture,
+void LayerTextureUpdaterBitmap::updateTextureRect(GraphicsContext3D* context,
+                                                  ManagedTexture* texture,
                                                   const IntRect& sourceRect,
                                                   const IntRect& destRect) {
   PlatformCanvas::AutoLocker locker(&m_canvas);
 
-  texture->bindTexture(context());
+  texture->bindTexture(context);
   m_texSubImage.upload(locker.pixels(), contentRect(), sourceRect, destRect,
-                       texture->format(), context());
+                       texture->format(), context);
 }
 
+#if !USE(THREADED_COMPOSITING)
 #if USE(SKIA)
 PassOwnPtr<LayerTextureUpdaterSkPicture> LayerTextureUpdaterSkPicture::create(
-    GraphicsContext3D* context,
     PassOwnPtr<LayerPainterChromium> painter,
     GrContext* skiaContext) {
-  return adoptPtr(
-      new LayerTextureUpdaterSkPicture(context, painter, skiaContext));
+  return adoptPtr(new LayerTextureUpdaterSkPicture(painter, skiaContext));
 }
 
 LayerTextureUpdaterSkPicture::LayerTextureUpdaterSkPicture(
-    GraphicsContext3D* context,
     PassOwnPtr<LayerPainterChromium> painter,
     GrContext* skiaContext)
-    : LayerTextureUpdaterCanvas(context, painter),
+    : LayerTextureUpdaterCanvas(painter),
       m_skiaContext(skiaContext),
+      m_context(0),
       m_createFrameBuffer(false),
       m_fbo(0),
       m_depthStencilBuffer(0) {}
@@ -160,9 +155,14 @@ void LayerTextureUpdaterSkPicture::prepareToUpdate(const IntRect& contentRect,
   m_picture.endRecording();
 }
 
-void LayerTextureUpdaterSkPicture::updateTextureRect(ManagedTexture* texture,
-                                                     const IntRect& sourceRect,
-                                                     const IntRect& destRect) {
+void LayerTextureUpdaterSkPicture::updateTextureRect(
+    GraphicsContext3D* compositorContext,
+    ManagedTexture* texture,
+    const IntRect& sourceRect,
+    const IntRect& destRect) {
+  ASSERT(!m_context || m_context == compositorContext);
+  m_context = compositorContext;
+
   if (m_createFrameBuffer) {
     deleteFrameBuffer();
     createFrameBuffer();
@@ -275,6 +275,7 @@ bool LayerTextureUpdaterSkPicture::createFrameBuffer() {
   return true;
 }
 #endif  // SKIA
+#endif  // !THREADED_COMPOSITING
 
 }  // namespace WebCore
 #endif  // USE(ACCELERATED_COMPOSITING)

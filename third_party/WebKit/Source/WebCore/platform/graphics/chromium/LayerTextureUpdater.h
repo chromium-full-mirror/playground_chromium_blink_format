@@ -42,6 +42,7 @@ class LayerTextureUpdater {
   WTF_MAKE_NONCOPYABLE(LayerTextureUpdater);
 
  public:
+  LayerTextureUpdater() {}
   virtual ~LayerTextureUpdater() {}
 
   enum Orientation {
@@ -64,21 +65,10 @@ class LayerTextureUpdater {
   virtual void prepareToUpdate(const IntRect& contentRect,
                                const IntSize& tileSize,
                                int borderTexels) = 0;
-  virtual void updateTextureRect(ManagedTexture*,
+  virtual void updateTextureRect(GraphicsContext3D*,
+                                 ManagedTexture*,
                                  const IntRect& sourceRect,
                                  const IntRect& destRect) = 0;
-
- protected:
-  explicit LayerTextureUpdater(GraphicsContext3D* context)
-      : m_context(context) {}
-
-  GraphicsContext3D* context() const { return m_context; }
-
- private:
-  // The graphics context with which to update textures.
-  // It is assumed that the textures are either created in the same context
-  // or shared with this context.
-  GraphicsContext3D* m_context;
 };
 
 }  // namespace WebCore
