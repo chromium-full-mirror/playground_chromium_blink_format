@@ -161,6 +161,7 @@ class RenderBlock : public RenderBox {
                ? logicalLeftOffsetForLine(position, firstLine)
                : logicalRightOffsetForLine(position, firstLine);
   }
+  LayoutUnit textIndentOffset() const;
 
   virtual VisiblePosition positionForPoint(const LayoutPoint&);
 
