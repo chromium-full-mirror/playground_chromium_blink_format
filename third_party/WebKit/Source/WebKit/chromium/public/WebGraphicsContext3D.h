@@ -85,7 +85,8 @@ class WebGraphicsContext3D : public WebNonCopyable {
           antialias(true),
           premultipliedAlpha(true),
           canRecoverFromContextLoss(true),
-          noExtensions(false) {}
+          noExtensions(false),
+          shareResources(true) {}
 
     bool alpha;
     bool depth;
@@ -94,6 +95,7 @@ class WebGraphicsContext3D : public WebNonCopyable {
     bool premultipliedAlpha;
     bool canRecoverFromContextLoss;
     bool noExtensions;
+    bool shareResources;
   };
 
   class WebGraphicsContextLostCallback {
