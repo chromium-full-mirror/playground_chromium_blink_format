@@ -89,7 +89,7 @@ DrawableTile* CCTiledLayerImpl::createTile(int i, int j) {
 void CCTiledLayerImpl::draw() {
   const IntRect& layerRect = visibleLayerRect();
 
-  if (m_skipsDraw || m_tiler->isEmpty() || layerRect.isEmpty() ||
+  if (m_skipsDraw || !m_tiler || m_tiler->isEmpty() || layerRect.isEmpty() ||
       !layerRenderer())
     return;
 
