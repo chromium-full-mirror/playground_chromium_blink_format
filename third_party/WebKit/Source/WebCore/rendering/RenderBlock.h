@@ -161,6 +161,8 @@ class RenderBlock : public RenderBox {
                ? logicalLeftOffsetForLine(position, firstLine)
                : logicalRightOffsetForLine(position, firstLine);
   }
+  LayoutUnit startAlignedOffsetForLine(LayoutUnit position, bool firstLine);
+  LayoutUnit startAlignedOffsetForBlock(LayoutUnit position, bool firstLine);
 
   virtual VisiblePosition positionForPoint(const LayoutPoint&);
 
@@ -316,6 +318,13 @@ class RenderBlock : public RenderBox {
   void setMarginAfterForChild(RenderBox* child, LayoutUnit);
   LayoutUnit collapsedMarginBeforeForChild(RenderBox* child) const;
   LayoutUnit collapsedMarginAfterForChild(RenderBox* child) const;
+
+  void updateLogicalWidthForAlignment(const ETextAlign&,
+                                      BidiRun* trailingSpaceRun,
+                                      float& logicalLeft,
+                                      float& totalLogicalWidth,
+                                      float& availableLogicalWidth,
+                                      int expansionOpportunityCount);
 
   virtual void updateFirstLetter();
 
