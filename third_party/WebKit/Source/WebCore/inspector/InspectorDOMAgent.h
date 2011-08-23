@@ -132,8 +132,8 @@ class InspectorDOMAgent {
                          const String& value);
   void setAttributesText(ErrorString*,
                          int elementId,
-                         const String* const name,
-                         const String& text);
+                         const String& text,
+                         const String* const name);
   void removeAttribute(ErrorString*, int elementId, const String& name);
   void removeNode(ErrorString*, int nodeId);
   void setNodeName(ErrorString*, int nodeId, const String& name, int* newId);

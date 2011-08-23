@@ -181,9 +181,9 @@ static bool matches(const String& url, const String& pattern, bool isRegex) {
 
 void InspectorDebuggerAgent::setBreakpointByUrl(
     ErrorString* errorString,
+    int lineNumber,
     const String* const optionalURL,
     const String* const optionalURLRegex,
-    int lineNumber,
     const int* const optionalColumnNumber,
     const String* const optionalCondition,
     String* outBreakpointId,

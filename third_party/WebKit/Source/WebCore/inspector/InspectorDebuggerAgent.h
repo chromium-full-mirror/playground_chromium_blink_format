@@ -85,9 +85,9 @@ class InspectorDebuggerAgent : public ScriptDebugListener {
   void setBreakpointsActive(ErrorString*, bool active);
 
   void setBreakpointByUrl(ErrorString*,
+                          int lineNumber,
                           const String* const optionalURL,
                           const String* const optionalURLRegex,
-                          int lineNumber,
                           const int* const optionalColumnNumber,
                           const String* const optionalCondition,
                           String* breakpointId,

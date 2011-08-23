@@ -586,8 +586,8 @@ void InspectorDOMAgent::setAttributeValue(ErrorString* errorString,
 
 void InspectorDOMAgent::setAttributesText(ErrorString* errorString,
                                           int elementId,
-                                          const String* const name,
-                                          const String& text) {
+                                          const String& text,
+                                          const String* const name) {
   Element* element = assertElement(errorString, elementId);
   if (!element)
     return;
