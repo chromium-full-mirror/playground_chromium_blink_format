@@ -63,6 +63,7 @@ class SGAgent {
 struct NodeUpdate {
   enum Type { CreateTile, CreateScale, Remove, SetTexture };
   NodeUpdate(Type type) : type(type) {}
+  virtual ~NodeUpdate() {}
   Type type;
 };
 }
