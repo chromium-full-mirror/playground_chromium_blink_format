@@ -38,9 +38,8 @@ class StringPrototype : public StringObject {
   static StringPrototype* create(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  Structure* structure) {
-    JSString* nameAndMessage = jsEmptyString(exec);
     return new (allocateCell<StringPrototype>(*exec->heap()))
-        StringPrototype(exec, globalObject, structure, nameAndMessage);
+        StringPrototype(exec, globalObject, structure, jsEmptyString(exec));
   }
 
   virtual bool getOwnPropertySlot(ExecState*,

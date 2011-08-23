@@ -39,10 +39,10 @@ class NativeErrorConstructor : public InternalFunction {
                                         JSGlobalObject* globalObject,
                                         Structure* structure,
                                         Structure* prototypeStructure,
-                                        const UString& nameAndMessage) {
+                                        const UString& name) {
     return new (allocateCell<NativeErrorConstructor>(*exec->heap()))
         NativeErrorConstructor(exec, globalObject, structure,
-                               prototypeStructure, nameAndMessage);
+                               prototypeStructure, name);
   }
 
   static const ClassInfo s_info;
@@ -60,11 +60,11 @@ class NativeErrorConstructor : public InternalFunction {
   void constructorBody(ExecState* exec,
                        JSGlobalObject* globalObject,
                        Structure* prototypeStructure,
-                       const UString& nameAndMessage) {
+                       const UString& name) {
     ASSERT(inherits(&s_info));
 
     NativeErrorPrototype* prototype = NativeErrorPrototype::create(
-        exec, globalObject, prototypeStructure, nameAndMessage, this);
+        exec, globalObject, prototypeStructure, name, this);
 
     putDirect(exec->globalData(), exec->propertyNames().length, jsNumber(1),
               DontDelete | ReadOnly | DontEnum);  // ECMA 15.11.7.5

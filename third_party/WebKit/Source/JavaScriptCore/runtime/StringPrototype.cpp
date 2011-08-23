@@ -136,8 +136,8 @@ toLowerCase and toUpperCase
 StringPrototype::StringPrototype(ExecState* exec,
                                  JSGlobalObject* globalObject,
                                  Structure* structure,
-                                 JSString* nameAndMessage)
-    : StringObject(exec->globalData(), structure, nameAndMessage) {
+                                 JSString* string)
+    : StringObject(exec->globalData(), structure, string) {
   ASSERT(inherits(&s_info));
 
   putAnonymousValue(exec->globalData(), 0, globalObject);

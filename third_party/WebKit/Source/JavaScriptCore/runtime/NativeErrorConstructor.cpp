@@ -38,12 +38,12 @@ NativeErrorConstructor::NativeErrorConstructor(ExecState* exec,
                                                JSGlobalObject* globalObject,
                                                Structure* structure,
                                                Structure* prototypeStructure,
-                                               const UString& nameAndMessage)
+                                               const UString& name)
     : InternalFunction(&exec->globalData(),
                        globalObject,
                        structure,
-                       Identifier(exec, nameAndMessage)) {
-  constructorBody(exec, globalObject, prototypeStructure, nameAndMessage);
+                       Identifier(exec, name)) {
+  constructorBody(exec, globalObject, prototypeStructure, name);
 }
 
 void NativeErrorConstructor::visitChildren(SlotVisitor& visitor) {

@@ -41,16 +41,15 @@ class NativeErrorPrototype : public ErrorPrototype {
   static NativeErrorPrototype* create(ExecState* exec,
                                       JSGlobalObject* globalObject,
                                       Structure* structure,
-                                      const UString& nameAndMessage,
+                                      const UString& name,
                                       NativeErrorConstructor* constructor) {
     return new (allocateCell<NativeErrorPrototype>(*exec->heap()))
-        NativeErrorPrototype(exec, globalObject, structure, nameAndMessage,
-                             constructor);
+        NativeErrorPrototype(exec, globalObject, structure, name, constructor);
   }
 
  protected:
   void constructorBody(ExecState*,
-                       const UString& nameAndMessage,
+                       const UString& name,
                        NativeErrorConstructor*);
 };
 
