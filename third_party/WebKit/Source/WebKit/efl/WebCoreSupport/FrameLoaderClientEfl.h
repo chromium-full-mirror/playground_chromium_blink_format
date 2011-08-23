@@ -197,7 +197,6 @@ class FrameLoaderClientEfl : public FrameLoaderClient {
       const WTF::Vector<String>& paramNames,
       const WTF::Vector<String>& paramValues);
   virtual String overrideMediaType() const;
-  virtual void windowObjectCleared();
   virtual void documentElementAvailable();
 
   virtual void didPerformFirstNavigation() const;
