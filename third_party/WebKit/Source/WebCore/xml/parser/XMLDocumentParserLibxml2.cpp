@@ -600,8 +600,8 @@ XMLDocumentParser::XMLDocumentParser(
   if (elemStack.isEmpty())
     return;
 
-  for (; !elemStack.isEmpty(); elemStack.removeLast()) {
-    Element* element = elemStack.last();
+  for (Element* element = elemStack.last(); !elemStack.isEmpty();
+       elemStack.removeLast()) {
     if (NamedNodeMap* attrs = element->attributes()) {
       for (unsigned i = 0; i < attrs->length(); i++) {
         Attribute* attr = attrs->attributeItem(i);
