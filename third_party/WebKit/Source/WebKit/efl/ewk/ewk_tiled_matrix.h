@@ -44,20 +44,20 @@ Ewk_Tile_Unused_Cache* ewk_tile_matrix_unused_cache_get(
 
 Ewk_Tile* ewk_tile_matrix_tile_exact_get(Ewk_Tile_Matrix* tm,
                                          unsigned long col,
-                                         unsigned int row,
+                                         unsigned long row,
                                          float zoom);
 Eina_Bool ewk_tile_matrix_tile_exact_exists(Ewk_Tile_Matrix* tm,
                                             unsigned long col,
-                                            unsigned int row,
+                                            unsigned long row,
                                             float zoom);
 Ewk_Tile* ewk_tile_matrix_tile_nearest_get(Ewk_Tile_Matrix* tm,
                                            unsigned long col,
-                                           unsigned int row,
+                                           unsigned long row,
                                            float zoom);
 Ewk_Tile* ewk_tile_matrix_tile_new(Ewk_Tile_Matrix* tm,
                                    Evas* evas,
                                    unsigned long col,
-                                   unsigned int row,
+                                   unsigned long row,
                                    float zoom);
 Eina_Bool ewk_tile_matrix_tile_put(Ewk_Tile_Matrix* tm,
                                    Ewk_Tile* t,
@@ -65,11 +65,11 @@ Eina_Bool ewk_tile_matrix_tile_put(Ewk_Tile_Matrix* tm,
 
 Eina_Bool ewk_tile_matrix_tile_update(Ewk_Tile_Matrix* tm,
                                       unsigned long col,
-                                      unsigned int row,
+                                      unsigned long row,
                                       const Eina_Rectangle* update);
 Eina_Bool ewk_tile_matrix_tile_update_full(Ewk_Tile_Matrix* tm,
                                            unsigned long col,
-                                           unsigned int row);
+                                           unsigned long row);
 void ewk_tile_matrix_tile_updates_clear(Ewk_Tile_Matrix* tm, Ewk_Tile* t);
 
 Eina_Bool ewk_tile_matrix_update(Ewk_Tile_Matrix* tm,
