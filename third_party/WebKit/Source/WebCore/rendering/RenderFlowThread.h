@@ -121,6 +121,8 @@ class RenderFlowThread : public RenderBlock {
     m_regionFittingDisableCount--;
   }
 
+  RenderRegion* mapFromFlowToRegion(TransformState&) const;
+
  private:
   virtual const char* renderName() const { return "RenderFlowThread"; }
 
