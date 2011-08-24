@@ -51,7 +51,7 @@ CCLayerTreeHostImplProxy::CCLayerTreeHostImplProxy(
   ASSERT(isMainThread());
   numProxies++;
   if (!ccThread)
-    ccThread = CCThread::create().leakPtr();
+    ccThread = layerTreeHost->client()->createCompositorThread().leakPtr();
 }
 
 void CCLayerTreeHostImplProxy::start() {
