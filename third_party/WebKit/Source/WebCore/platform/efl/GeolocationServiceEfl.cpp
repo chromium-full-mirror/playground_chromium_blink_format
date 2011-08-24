@@ -33,7 +33,7 @@ GeolocationService::FactoryFunction* GeolocationService::s_factoryFunction =
 
 PassOwnPtr<GeolocationService> GeolocationServiceEfl::create(
     GeolocationServiceClient* client) {
-  return new GeolocationServiceEfl(client);
+  return adoptPtr(new GeolocationServiceEfl(client));
 }
 
 GeolocationServiceEfl::GeolocationServiceEfl(GeolocationServiceClient* client)
