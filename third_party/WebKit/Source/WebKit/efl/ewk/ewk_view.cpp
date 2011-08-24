@@ -679,7 +679,7 @@ static Ewk_View_Private_Data* _ewk_view_priv_new(Ewk_View_Smart_Data* sd) {
   priv->settings.enable_frame_flattening =
       priv->page_settings->frameFlatteningEnabled();
   priv->settings.scripts_window_open =
-      priv->page_settings->allowScriptsToCloseWindows();
+      priv->page_settings->javaScriptCanOpenWindowsAutomatically();
   priv->settings.resizable_textareas =
       priv->page_settings->textAreasAreResizable();
   priv->settings.private_browsing =
