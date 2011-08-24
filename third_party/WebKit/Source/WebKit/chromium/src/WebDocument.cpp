@@ -170,6 +170,12 @@ void WebDocument::insertUserStyleSheet(const WebString& sourceCode,
   document->addUserSheet(parsedSheet.release());
 }
 
+void WebDocument::cancelFullScreen() {
+#if ENABLE(FULLSCREEN_API)
+  unwrap<Document>()->webkitCancelFullScreen();
+#endif
+}
+
 WebDocument::WebDocument(const PassRefPtr<Document>& elem) : WebNode(elem) {}
 
 WebDocument& WebDocument::operator=(const PassRefPtr<Document>& elem) {
