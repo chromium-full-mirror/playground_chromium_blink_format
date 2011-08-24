@@ -55,6 +55,7 @@ class CachedPage : public RefCounted<CachedPage> {
   void markForVistedLinkStyleRecalc() {
     m_needStyleRecalcForVisitedLinks = true;
   }
+  void markForFullStyleRecalc() { m_needsFullStyleRecalc = true; }
 
  private:
   CachedPage(Page*);
@@ -62,6 +63,7 @@ class CachedPage : public RefCounted<CachedPage> {
   double m_timeStamp;
   RefPtr<CachedFrame> m_cachedMainFrame;
   bool m_needStyleRecalcForVisitedLinks;
+  bool m_needsFullStyleRecalc;
 };
 
 }  // namespace WebCore
