@@ -145,7 +145,6 @@
 #include "WebIconURL.h"
 #include "WebInputElement.h"
 #include "WebNode.h"
-#include "WebPasswordAutocompleteListener.h"
 #include "WebPerformance.h"
 #include "WebPlugin.h"
 #include "WebPluginContainerImpl.h"
@@ -1774,7 +1773,6 @@ WebFrameImpl::~WebFrameImpl() {
   frameCount--;
 
   cancelPendingScopingEffort();
-  clearPasswordListeners();
 }
 
 void WebFrameImpl::initializeAsMainFrame(WebViewImpl* webViewImpl) {
@@ -2007,34 +2005,6 @@ void WebFrameImpl::setCanHaveScrollbars(bool canHaveScrollbars) {
   m_frame->view()->setCanHaveScrollbars(canHaveScrollbars);
 }
 
-bool WebFrameImpl::registerPasswordListener(
-    WebInputElement inputElement,
-    WebPasswordAutocompleteListener* listener) {
-  RefPtr<HTMLInputElement> element(inputElement.unwrap<HTMLInputElement>());
-  if (!m_passwordListeners.add(element, listener).second) {
-    delete listener;
-    return false;
-  }
-  return true;
-}
-
-void WebFrameImpl::notifiyPasswordListenerOfAutocomplete(
-    const WebInputElement& inputElement) {
-  const HTMLInputElement* element =
-      inputElement.constUnwrap<HTMLInputElement>();
-  WebPasswordAutocompleteListener* listener = getPasswordListener(element);
-  // Password listeners need to autocomplete other fields that depend on the
-  // input element with autofill suggestions.
-  if (listener)
-    listener->performInlineAutocomplete(element->value(), false, false);
-}
-
-WebPasswordAutocompleteListener* WebFrameImpl::getPasswordListener(
-    const HTMLInputElement* inputElement) {
-  return m_passwordListeners.get(
-      RefPtr<HTMLInputElement>(const_cast<HTMLInputElement*>(inputElement)));
-}
-
 // WebFrameImpl private --------------------------------------------------------
 
 void WebFrameImpl::closing() {
@@ -2151,11 +2121,6 @@ void WebFrameImpl::invalidateIfNecessary() {
 
     invalidateArea(InvalidateScrollbar);
   }
-}
-
-void WebFrameImpl::clearPasswordListeners() {
-  deleteAllValues(m_passwordListeners);
-  m_passwordListeners.clear();
 }
 
 void WebFrameImpl::loadJavaScriptURL(const KURL& url) {
