@@ -54,7 +54,8 @@ class DrawableTile : public CCLayerTilingData::Tile {
   Platform3DObject m_textureId;
 };
 
-CCTiledLayerImpl::CCTiledLayerImpl(int id) : CCLayerImpl(id) {}
+CCTiledLayerImpl::CCTiledLayerImpl(int id)
+    : CCLayerImpl(id), m_skipsDraw(true) {}
 
 CCTiledLayerImpl::~CCTiledLayerImpl() {}
 
