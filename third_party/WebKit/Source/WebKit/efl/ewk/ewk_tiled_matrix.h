@@ -32,7 +32,7 @@ Ewk_Tile_Matrix* ewk_tile_matrix_new(
     unsigned long rows,
     Evas_Colorspace cspace,
     void (*render_cb)(void* data, Ewk_Tile* t, const Eina_Rectangle* update),
-    const void* data);
+    const void* render_data);
 void ewk_tile_matrix_free(Ewk_Tile_Matrix* tm);
 
 void ewk_tile_matrix_resize(Ewk_Tile_Matrix* tm,
