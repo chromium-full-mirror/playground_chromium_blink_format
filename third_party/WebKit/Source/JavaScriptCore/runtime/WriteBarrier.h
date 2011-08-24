@@ -28,6 +28,7 @@
 
 #include "HandleTypes.h"
 #include "Heap.h"
+#include "SamplingCounter.h"
 #include "TypeTraits.h"
 
 namespace JSC {
@@ -117,6 +118,9 @@ class WriteBarrierBase {
   bool operator!() const { return !m_cell; }
 
   void setWithoutWriteBarrier(T* value) {
+#if ENABLE(WRITE_BARRIER_PROFILING)
+    WriteBarrierCounters::usesWithoutBarrierFromCpp.count();
+#endif
     this->m_cell = reinterpret_cast<JSCell*>(value);
   }
 

@@ -493,12 +493,19 @@ JITCompiler::Call JITCodeGenerator::cachedGetById(
   return functionCall;
 }
 
-void JITCodeGenerator::writeBarrier(MacroAssembler&,
+void JITCodeGenerator::writeBarrier(MacroAssembler& jit,
                                     GPRReg owner,
-                                    GPRReg scratch) {
+                                    GPRReg scratch,
+                                    WriteBarrierUseKind useKind) {
+  UNUSED_PARAM(jit);
   UNUSED_PARAM(owner);
   UNUSED_PARAM(scratch);
+  UNUSED_PARAM(useKind);
   ASSERT(owner != scratch);
+
+#if ENABLE(WRITE_BARRIER_PROFILING)
+  JITCompiler::emitCount(jit, WriteBarrierCounters::jitCounterFor(useKind));
+#endif
 }
 
 void JITCodeGenerator::cachedPutById(GPRReg baseGPR,
@@ -514,7 +521,7 @@ void JITCodeGenerator::cachedPutById(GPRReg baseGPR,
       structureToCompare,
       JITCompiler::TrustedImmPtr(reinterpret_cast<void*>(-1)));
 
-  writeBarrier(m_jit, baseGPR, scratchGPR);
+  writeBarrier(m_jit, baseGPR, scratchGPR, WriteBarrierForPropertyAccess);
 
   m_jit.loadPtr(
       JITCompiler::Address(baseGPR, JSObject::offsetOfPropertyStorage()),

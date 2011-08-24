@@ -30,6 +30,7 @@
 #include "MarkedBlockSet.h"
 #include "NewSpace.h"
 #include "SlotVisitor.h"
+#include "WriteBarrierSupport.h"
 #include <wtf/Forward.h>
 #include <wtf/HashCountedSet.h>
 #include <wtf/HashSet.h>
@@ -143,6 +144,10 @@ class Heap {
 
   enum AllocationEffort { AllocationMustSucceed, AllocationCanFail };
 
+#if ENABLE(GGC)
+  static void writeBarrierFastCase(const JSCell* owner, JSCell*);
+#endif
+
   bool isValidAllocation(size_t);
   void reportExtraMemoryCostSlowCase(size_t);
   void canonicalizeBlocks();
@@ -242,25 +247,34 @@ inline void Heap::setMarked(const void* cell) {
 }
 
 #if ENABLE(GGC)
-inline void Heap::writeBarrier(const JSCell* owner, JSCell* cell) {
+inline void Heap::writeBarrierFastCase(const JSCell* owner, JSCell* cell) {
   if (MarkedBlock::blockFor(owner)->inNewSpace())
     return;
   writeBarrierSlowCase(owner, cell);
 }
 
+inline void Heap::writeBarrier(const JSCell* owner, JSCell* cell) {
+  WriteBarrierCounters::countWriteBarrier();
+  writeBarrierFastCase(owner, cell);
+}
+
 inline void Heap::writeBarrier(const JSCell* owner, JSValue value) {
+  WriteBarrierCounters::countWriteBarrier();
   if (!value)
     return;
   if (!value.isCell())
     return;
-  writeBarrier(owner, value.asCell());
+  writeBarrierFastCase(owner, value.asCell());
 }
-
 #else
 
-inline void Heap::writeBarrier(const JSCell*, JSCell*) {}
+inline void Heap::writeBarrier(const JSCell*, JSCell*) {
+  WriteBarrierCounters::countWriteBarrier();
+}
 
-inline void Heap::writeBarrier(const JSCell*, JSValue) {}
+inline void Heap::writeBarrier(const JSCell*, JSValue) {
+  WriteBarrierCounters::countWriteBarrier();
+}
 #endif
 
 inline void Heap::reportExtraMemoryCost(size_t cost) {

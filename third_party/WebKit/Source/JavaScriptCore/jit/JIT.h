@@ -446,7 +446,9 @@ class JIT : private JSInterfaceJIT {
 
   void testPrototype(JSValue, JumpList& failureCases);
 
-  void emitWriteBarrier(RegisterID owner, RegisterID scratch);
+  void emitWriteBarrier(RegisterID owner,
+                        RegisterID scratch,
+                        WriteBarrierUseKind);
 
   template <typename ClassType, typename StructureType>
   void emitAllocateBasicJSObject(StructureType,
