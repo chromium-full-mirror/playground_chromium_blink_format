@@ -218,6 +218,10 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
       ,
       exclusiveThread(0)
 #endif
+#if ENABLE(GC_VALIDATION)
+      ,
+      m_isInitializingObject(false)
+#endif
 {
   interpreter = new Interpreter;
   if (globalDataType == Default)

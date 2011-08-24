@@ -28,6 +28,7 @@
 #ifndef ProxyRuntimeObject_h
 #define ProxyRuntimeObject_h
 
+#include <WebCore/JSDOMBinding.h>
 #include <WebCore/runtime_object.h>
 
 namespace WebKit {
@@ -41,8 +42,13 @@ class ProxyRuntimeObject : public JSC::Bindings::RuntimeObject {
   static ProxyRuntimeObject* create(JSC::ExecState* exec,
                                     JSC::JSGlobalObject* globalObject,
                                     PassRefPtr<ProxyInstance> instance) {
+    // FIXME: deprecatedGetDOMStructure uses the prototype off of the wrong
+    // global object.
+    // exec->globalData() is also likely wrong.
+    JSC::Structure* structure =
+        WebCore::deprecatedGetDOMStructure<ProxyRuntimeObject>(exec);
     return new (JSC::allocateCell<ProxyRuntimeObject>(*exec->heap()))
-        ProxyRuntimeObject(exec, globalObject, instance);
+        ProxyRuntimeObject(exec, globalObject, structure, instance);
   }
 
   virtual ~ProxyRuntimeObject();
@@ -61,6 +67,7 @@ class ProxyRuntimeObject : public JSC::Bindings::RuntimeObject {
  private:
   ProxyRuntimeObject(JSC::ExecState*,
                      JSC::JSGlobalObject*,
+                     JSC::Structure*,
                      PassRefPtr<ProxyInstance>);
 };
 }
