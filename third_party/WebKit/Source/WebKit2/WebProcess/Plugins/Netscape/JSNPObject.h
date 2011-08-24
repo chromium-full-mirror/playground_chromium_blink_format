@@ -41,13 +41,9 @@ class JSNPObject : public JSC::JSObjectWithGlobalObject {
  public:
   typedef JSC::JSObjectWithGlobalObject Base;
 
-  static JSNPObject* create(JSC::JSGlobalObject* globalObject,
-                            NPRuntimeObjectMap* objectMap,
-                            NPObject* npObject) {
-    return new (JSC::allocateCell<JSNPObject>(globalObject->globalData().heap))
-        JSNPObject(globalObject, objectMap, npObject);
-  }
-
+  static JSNPObject* create(JSC::JSGlobalObject*,
+                            NPRuntimeObjectMap*,
+                            NPObject*);
   ~JSNPObject();
 
   void invalidate();
@@ -64,7 +60,10 @@ class JSNPObject : public JSC::JSObjectWithGlobalObject {
   NPObject* npObject() const { return m_npObject; }
 
  private:
-  JSNPObject(JSC::JSGlobalObject*, NPRuntimeObjectMap*, NPObject*);
+  JSNPObject(JSC::JSGlobalObject*,
+             NPRuntimeObjectMap*,
+             NPObject*,
+             JSC::Structure*);
 
   static const unsigned StructureFlags = JSC::OverridesGetOwnPropertySlot |
                                          JSC::OverridesGetPropertyNames |

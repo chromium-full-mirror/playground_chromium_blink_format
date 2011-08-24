@@ -53,11 +53,9 @@ const ClassInfo JSNPObject::s_info = {"NPObject",
 
 JSNPObject::JSNPObject(JSGlobalObject* globalObject,
                        NPRuntimeObjectMap* objectMap,
-                       NPObject* npObject)
-    : JSObjectWithGlobalObject(
-          globalObject,
-          createStructure(globalObject->globalData(),
-                          globalObject->objectPrototype())),
+                       NPObject* npObject,
+                       Structure* structure)
+    : JSObjectWithGlobalObject(globalObject, structure),
       m_objectMap(objectMap),
       m_npObject(npObject) {
   ASSERT(inherits(&s_info));
@@ -66,6 +64,15 @@ JSNPObject::JSNPObject(JSGlobalObject* globalObject,
   ASSERT(!NPJSObject::isNPJSObject(m_npObject));
 
   retainNPObject(m_npObject);
+}
+
+JSNPObject* JSNPObject::create(JSC::JSGlobalObject* globalObject,
+                               NPRuntimeObjectMap* objectMap,
+                               NPObject* npObject) {
+  Structure* structure = createStructure(globalObject->globalData(),
+                                         globalObject->objectPrototype());
+  return new (JSC::allocateCell<JSNPObject>(globalObject->globalData().heap))
+      JSNPObject(globalObject, objectMap, npObject, structure);
 }
 
 JSNPObject::~JSNPObject() {

@@ -37,13 +37,10 @@ class JSNPMethod : public JSC::InternalFunction {
  public:
   typedef JSC::InternalFunction Base;
 
-  static JSNPMethod* create(JSC::ExecState* exec,
-                            JSC::JSGlobalObject* globalObject,
-                            const JSC::Identifier& ident,
-                            NPIdentifier npIdent) {
-    return new (JSC::allocateCell<JSNPMethod>(*exec->heap()))
-        JSNPMethod(exec, globalObject, ident, npIdent);
-  }
+  static JSNPMethod* create(JSC::ExecState*,
+                            JSC::JSGlobalObject*,
+                            const JSC::Identifier&,
+                            NPIdentifier);
 
   static const JSC::ClassInfo s_info;
 
@@ -53,7 +50,8 @@ class JSNPMethod : public JSC::InternalFunction {
   JSNPMethod(JSC::ExecState*,
              JSC::JSGlobalObject*,
              const JSC::Identifier&,
-             NPIdentifier);
+             NPIdentifier,
+             JSC::Structure*);
 
   static JSC::Structure* createStructure(JSC::JSGlobalData& globalData,
                                          JSC::JSValue prototype) {
