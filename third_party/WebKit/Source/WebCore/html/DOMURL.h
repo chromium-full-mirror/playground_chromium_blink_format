@@ -35,6 +35,7 @@
 namespace WebCore {
 
 class Blob;
+class MediaStream;
 class ScriptExecutionContext;
 
 class DOMURL : public RefCounted<DOMURL> {
@@ -45,6 +46,9 @@ class DOMURL : public RefCounted<DOMURL> {
   }
   ~DOMURL();
 
+#if ENABLE(MEDIA_STREAM)
+  String createObjectURL(MediaStream*);
+#endif
   String createObjectURL(Blob*);
   void revokeObjectURL(const String&);
 

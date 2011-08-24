@@ -66,6 +66,10 @@ class DatabaseThread;
 class FileThread;
 #endif
 
+#if ENABLE(MEDIA_STREAM)
+class MediaStream;
+#endif
+
 class ScriptExecutionContext {
  public:
   ScriptExecutionContext();
@@ -163,9 +167,12 @@ class ScriptExecutionContext {
   DOMTimer* findTimeout(int timeoutId);
 
 #if ENABLE(BLOB)
+#if ENABLE(MEDIA_STREAM)
+  KURL createPublicBlobURL(MediaStream*);
+#endif  // ENABLE(MEDIA_STREAM)
   KURL createPublicBlobURL(Blob*);
   void revokePublicBlobURL(const KURL&);
-#endif
+#endif  // ENABLE(BLOB)
 
 #if USE(JSC)
   JSC::JSGlobalData* globalData();
@@ -214,6 +221,7 @@ class ScriptExecutionContext {
 
 #if ENABLE(BLOB)
   HashSet<String> m_publicBlobURLs;
+  HashSet<String> m_publicStreamURLs;
   HashSet<DOMURL*> m_domUrls;
 #endif
 
