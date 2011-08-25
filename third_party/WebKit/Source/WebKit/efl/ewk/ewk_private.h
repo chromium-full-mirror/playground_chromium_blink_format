@@ -254,6 +254,7 @@ Eina_Bool ewk_frame_child_add(Evas_Object* o,
                               const WTF::String& name,
                               const WebCore::KURL& url,
                               const WTF::String& referrer);
+void ewk_frame_view_set(Evas_Object* o, Evas_Object* newParent);
 
 WebCore::Frame* ewk_frame_core_get(const Evas_Object* o);
 void ewk_frame_core_gone(Evas_Object* o);
