@@ -117,7 +117,6 @@ class RenderLayerCompositor : public GraphicsLayerClient {
   // or layout to happen soon (e.g. when
   // we discover that an iframe is overlapped during painting).
   void scheduleCompositingLayerUpdate();
-  bool compositingLayerUpdatePending() const;
 
   // Update the compositing state of the given layer. Returns true if that state
   // changed.
