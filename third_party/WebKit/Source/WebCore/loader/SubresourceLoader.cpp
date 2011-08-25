@@ -46,9 +46,8 @@ static WTF::RefCountedLeakCounter subresourceLoaderCounter("SubresourceLoader");
 
 SubresourceLoader::SubresourceLoader(Frame* frame,
                                      SubresourceLoaderClient* client,
-                                     bool sendResourceLoadCallbacks,
-                                     bool shouldContentSniff)
-    : ResourceLoader(frame, sendResourceLoadCallbacks, shouldContentSniff),
+                                     const ResourceLoaderOptions& options)
+    : ResourceLoader(frame, options),
       m_client(client),
       m_loadingMultipartContent(false) {
 #ifndef NDEBUG
@@ -67,9 +66,7 @@ PassRefPtr<SubresourceLoader> SubresourceLoader::create(
     SubresourceLoaderClient* client,
     const ResourceRequest& request,
     SecurityCheckPolicy securityCheck,
-    bool sendResourceLoadCallbacks,
-    bool shouldContentSniff,
-    bool shouldBufferData) {
+    const ResourceLoaderOptions& options) {
   if (!frame)
     return 0;
 
@@ -110,9 +107,8 @@ PassRefPtr<SubresourceLoader> SubresourceLoader::create(
 
   fl->addExtraFieldsToSubresourceRequest(newRequest);
 
-  RefPtr<SubresourceLoader> subloader(adoptRef(new SubresourceLoader(
-      frame, client, sendResourceLoadCallbacks, shouldContentSniff)));
-  subloader->setShouldBufferData(shouldBufferData);
+  RefPtr<SubresourceLoader> subloader(
+      adoptRef(new SubresourceLoader(frame, client, options)));
   subloader->documentLoader()->addSubresourceLoader(subloader.get());
   if (!subloader->init(newRequest))
     return 0;

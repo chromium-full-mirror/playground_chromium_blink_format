@@ -92,12 +92,9 @@ PassRefPtr<SubresourceLoader> ResourceLoadScheduler::scheduleSubresourceLoad(
     const ResourceRequest& request,
     ResourceLoadPriority priority,
     SecurityCheckPolicy securityCheck,
-    bool sendResourceLoadCallbacks,
-    bool shouldContentSniff,
-    bool shouldBufferData) {
-  RefPtr<SubresourceLoader> loader = SubresourceLoader::create(
-      frame, client, request, securityCheck, sendResourceLoadCallbacks,
-      shouldContentSniff, shouldBufferData);
+    const ResourceLoaderOptions& options) {
+  RefPtr<SubresourceLoader> loader =
+      SubresourceLoader::create(frame, client, request, securityCheck, options);
   if (loader)
     scheduleLoad(loader.get(), priority);
   return loader.release();

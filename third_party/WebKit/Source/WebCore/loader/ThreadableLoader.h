@@ -31,6 +31,7 @@
 #ifndef ThreadableLoader_h
 #define ThreadableLoader_h
 
+#include "ResourceLoaderOptions.h"
 #include "SecurityOrigin.h"
 #include <wtf/Noncopyable.h>
 #include <wtf/PassRefPtr.h>
@@ -55,22 +56,16 @@ enum CrossOriginRequestPolicy {
 
 enum PreflightPolicy { ConsiderPreflight, ForcePreflight, PreventPreflight };
 
-struct ThreadableLoaderOptions {
+struct ThreadableLoaderOptions : public ResourceLoaderOptions {
   ThreadableLoaderOptions()
-      : sendLoadCallbacks(false),
-        sniffContent(false),
-        allowCredentials(false),
+      : allowCredentials(false),
         preflightPolicy(ConsiderPreflight),
-        crossOriginRequestPolicy(DenyCrossOriginRequests),
-        shouldBufferData(true) {}
-  bool sendLoadCallbacks;
-  bool sniffContent;
+        crossOriginRequestPolicy(DenyCrossOriginRequests) {}
   bool allowCredentials;  // Whether HTTP credentials and cookies are sent with
                           // the request.
   PreflightPolicy preflightPolicy;  // If AccessControl is used, how to
                                     // determine if a preflight is needed.
   CrossOriginRequestPolicy crossOriginRequestPolicy;
-  bool shouldBufferData;
   RefPtr<SecurityOrigin> securityOrigin;
 };
 
