@@ -1243,6 +1243,7 @@ VisiblePosition rightBoundaryOfLine(const VisiblePosition& c,
 }
 
 static const int invalidOffset = -1;
+static const int offsetNotFound = -1;
 
 static bool isBoxVisuallyLastInLine(const InlineBox* box,
                                     TextDirection blockDirection) {
@@ -1595,20 +1596,20 @@ static int greatestOffsetUnder(
     bool boxAndBlockAreInSameDirection,
     const WordBoundaryVector& orderedWordBoundaries) {
   if (!orderedWordBoundaries.size())
-    return -1;
+    return offsetNotFound;
   // FIXME: binary search.
   if (boxAndBlockAreInSameDirection) {
     for (unsigned i = 0; i < orderedWordBoundaries.size(); ++i) {
       if (orderedWordBoundaries[i].offsetInInlineBox < offset)
         return i;
     }
-    return -1;
+    return offsetNotFound;
   }
   for (int i = orderedWordBoundaries.size() - 1; i >= 0; --i) {
     if (orderedWordBoundaries[i].offsetInInlineBox < offset)
       return i;
   }
-  return -1;
+  return offsetNotFound;
 }
 
 static int smallestOffsetAbove(
@@ -1616,20 +1617,20 @@ static int smallestOffsetAbove(
     bool boxAndBlockAreInSameDirection,
     const WordBoundaryVector& orderedWordBoundaries) {
   if (!orderedWordBoundaries.size())
-    return -1;
+    return offsetNotFound;
   // FIXME: binary search.
   if (boxAndBlockAreInSameDirection) {
     for (int i = orderedWordBoundaries.size() - 1; i >= 0; --i) {
       if (orderedWordBoundaries[i].offsetInInlineBox > offset)
         return i;
     }
-    return -1;
+    return offsetNotFound;
   }
   for (unsigned i = 0; i < orderedWordBoundaries.size(); ++i) {
     if (orderedWordBoundaries[i].offsetInInlineBox > offset)
       return i;
   }
-  return -1;
+  return offsetNotFound;
 }
 
 static const RenderBlock* blockWithPreviousLineBox(
