@@ -48,9 +48,9 @@ class TestImage : public Image {
 
   explicit TestImage(const IntSize& size) : Image(0), m_size(size) {
     m_nativeImage = new NativeImageSkia();
-    m_nativeImage->setConfig(SkBitmap::kARGB_8888_Config, size.width(),
-                             size.height(), 0);
-    m_nativeImage->allocPixels();
+    m_nativeImage->bitmap().setConfig(SkBitmap::kARGB_8888_Config, size.width(),
+                                      size.height(), 0);
+    m_nativeImage->bitmap().allocPixels();
   }
 
   virtual ~TestImage() { delete m_nativeImage; }
@@ -123,9 +123,9 @@ TEST(DragImageTest, CreateDragImage) {
     DragImageRef dragImage = createDragImageFromImage(testImage.get());
     ASSERT_TRUE(dragImage);
     SkAutoLockPixels lock1(*dragImage),
-        lock2(*(testImage->nativeImageForCurrentFrame()));
+        lock2(testImage->nativeImageForCurrentFrame()->bitmap());
     EXPECT_NE(dragImage->getPixels(),
-              testImage->nativeImageForCurrentFrame()->getPixels());
+              testImage->nativeImageForCurrentFrame()->bitmap().getPixels());
   }
 }
 
