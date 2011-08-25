@@ -111,3 +111,7 @@ void QTouchWebPageProxy::findZoomableAreaForPoint(const QPoint& point) {
 void QTouchWebPageProxy::setContentsScale(qreal scale) {
   drawingArea()->setContentsScale(scale);
 }
+
+void QTouchWebPageProxy::renderNextFrame() {
+  drawingArea()->renderNextFrame();
+}
