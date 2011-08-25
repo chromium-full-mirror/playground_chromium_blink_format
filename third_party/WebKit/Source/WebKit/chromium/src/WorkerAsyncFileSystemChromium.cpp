@@ -281,7 +281,8 @@ KURL WorkerAsyncFileSystemChromium::virtualPathToFileSystemURL(
   ASSERT(!m_filesystemRootURL.isEmpty());
   KURL url = m_filesystemRootURL;
   // Remove the extra leading slash.
-  url.setPath(url.path() + virtualPath.substring(1));
+  url.setPath(url.path() +
+              encodeWithURLEscapeSequences(virtualPath.substring(1)));
   return url;
 }
 

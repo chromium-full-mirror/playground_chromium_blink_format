@@ -90,7 +90,7 @@ SecurityOrigin::SecurityOrigin(const KURL& url, SandboxFlags sandboxFlags)
     isBlobOrFileSystemProtocol = true;
 #endif
   if (isBlobOrFileSystemProtocol) {
-    KURL originURL(ParsedURLString, url.path());
+    KURL originURL(ParsedURLString, decodeURLEscapeSequences(url.path()));
     if (originURL.isValid()) {
       m_protocol = originURL.protocol().lower();
       m_host = originURL.host().lower();
