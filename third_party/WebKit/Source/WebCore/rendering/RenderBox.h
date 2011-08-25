@@ -496,10 +496,10 @@ class RenderBox : public RenderBoxModelObject {
       const LayoutPoint& location,
       OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize);
   LayoutRect clipRect(const LayoutPoint& location);
-  virtual bool hasControlClip() const {
-    return isAnonymousBlock() && parentBox() && parentBox()->hasControlClip();
+  virtual bool hasControlClip() const { return false; }
+  virtual LayoutRect controlClipRect(const LayoutPoint&) const {
+    return LayoutRect();
   }
-  virtual LayoutRect controlClipRect(const LayoutPoint&) const;
   bool pushContentsClip(PaintInfo&, const LayoutPoint& accumulatedOffset);
   void popContentsClip(PaintInfo&,
                        PaintPhase originalPhase,
