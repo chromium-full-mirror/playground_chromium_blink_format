@@ -171,6 +171,7 @@ JSGlobalData::JSGlobalData(GlobalDataType globalDataType,
                            HeapSize heapSize)
     : globalDataType(globalDataType),
       clientData(0),
+      topCallFrame(CallFrame::noCaller()),
       arrayConstructorTable(fastNew<HashTable>(JSC::arrayConstructorTable)),
       arrayPrototypeTable(fastNew<HashTable>(JSC::arrayPrototypeTable)),
       booleanPrototypeTable(fastNew<HashTable>(JSC::booleanPrototypeTable)),

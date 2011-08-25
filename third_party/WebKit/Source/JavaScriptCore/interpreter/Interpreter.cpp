@@ -696,6 +696,7 @@ NEVER_INLINE bool Interpreter::unwindCallFrame(CallFrame*& callFrame,
   }
 
   CallFrame* callerFrame = callFrame->callerFrame();
+  callFrame->globalData().topCallFrame = callerFrame;
   if (callerFrame->hasHostCallFrameFlag())
     return false;
 
@@ -1017,6 +1018,7 @@ failedJSONP:
   newCallFrame->init(codeBlock, 0, scopeChain, CallFrame::noCaller(),
                      codeBlock->m_numParameters, 0);
   newCallFrame->uncheckedR(newCallFrame->hostThisRegister()) = JSValue(thisObj);
+  TopCallFrameSetter topCallFrame(callFrame->globalData(), newCallFrame);
 
   Profiler** profiler = Profiler::enabledProfilerReference();
   if (*profiler)
@@ -1103,6 +1105,8 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
     newCallFrame->init(newCodeBlock, 0, callDataScopeChain,
                        callFrame->addHostCallFrameFlag(), argCount, function);
 
+    TopCallFrameSetter topCallFrame(callFrame->globalData(), newCallFrame);
+
     Profiler** profiler = Profiler::enabledProfilerReference();
     if (*profiler)
       (*profiler)->willExecute(callFrame, function);
@@ -1135,6 +1139,8 @@ JSValue Interpreter::executeCall(CallFrame* callFrame,
   newCallFrame = CallFrame::create(newCallFrame->registers() + registerOffset);
   newCallFrame->init(0, 0, scopeChain, callFrame->addHostCallFrameFlag(),
                      argCount, function);
+
+  TopCallFrameSetter topCallFrame(callFrame->globalData(), newCallFrame);
 
   DynamicGlobalObjectScope globalObjectScope(*scopeChain->globalData,
                                              scopeChain->globalObject.get());
@@ -1213,6 +1219,8 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
                        callFrame->addHostCallFrameFlag(), argCount,
                        constructor);
 
+    TopCallFrameSetter topCallFrame(callFrame->globalData(), newCallFrame);
+
     Profiler** profiler = Profiler::enabledProfilerReference();
     if (*profiler)
       (*profiler)->willExecute(callFrame, constructor);
@@ -1249,6 +1257,8 @@ JSObject* Interpreter::executeConstruct(CallFrame* callFrame,
   newCallFrame = CallFrame::create(newCallFrame->registers() + registerOffset);
   newCallFrame->init(0, 0, scopeChain, callFrame->addHostCallFrameFlag(),
                      argCount, constructor);
+
+  TopCallFrameSetter topCallFrame(callFrame->globalData(), newCallFrame);
 
   DynamicGlobalObjectScope globalObjectScope(*scopeChain->globalData,
                                              scopeChain->globalObject.get());
@@ -1320,6 +1330,7 @@ CallFrameClosure Interpreter::prepareForRepeatCall(
   }
   newCallFrame->init(codeBlock, 0, scopeChain,
                      callFrame->addHostCallFrameFlag(), argc, function);
+  scopeChain->globalData->topCallFrame = newCallFrame;
   CallFrameClosure result = {callFrame,
                              newCallFrame,
                              function,
@@ -1340,6 +1351,8 @@ JSValue Interpreter::execute(CallFrameClosure& closure) {
   Profiler** profiler = Profiler::enabledProfilerReference();
   if (*profiler)
     (*profiler)->willExecute(closure.oldCallFrame, closure.function);
+
+  TopCallFrameSetter topCallFrame(*closure.globalData, closure.newCallFrame);
 
   JSValue result;
   {
@@ -1368,6 +1381,7 @@ JSValue Interpreter::execute(CallFrameClosure& closure) {
 }
 
 void Interpreter::endRepeatCall(CallFrameClosure& closure) {
+  closure.globalData->topCallFrame = closure.oldCallFrame;
   m_registerFile.shrink(closure.oldEnd);
 }
 
@@ -1463,6 +1477,8 @@ JSValue Interpreter::execute(EvalExecutable* eval,
                      callFrame->addHostCallFrameFlag(),
                      codeBlock->m_numParameters, 0);
   newCallFrame->uncheckedR(newCallFrame->hostThisRegister()) = thisValue;
+
+  TopCallFrameSetter topCallFrame(callFrame->globalData(), newCallFrame);
 
   Profiler** profiler = Profiler::enabledProfilerReference();
   if (*profiler)
@@ -1827,9 +1843,12 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
   return JSValue();
 #else
 
+  ASSERT(callFrame->globalData().topCallFrame == callFrame);
+
   JSGlobalData* globalData = &callFrame->globalData();
   JSValue exceptionValue;
   HandlerInfo* handler = 0;
+  CallFrame** topCallFrameSlot = &globalData->topCallFrame;
 
   CodeBlock* codeBlock = callFrame->codeBlock();
   Instruction* vPC = codeBlock->instructions().begin();
@@ -4619,6 +4638,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
                         asFunction(v));
         codeBlock = newCodeBlock;
         ASSERT(codeBlock == callFrame->codeBlock());
+        *topCallFrameSlot = callFrame;
         vPC = newCodeBlock->instructions().begin();
 
 #if ENABLE(OPCODE_STATS)
@@ -4639,11 +4659,12 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
         newCallFrame->init(0, vPC + OPCODE_LENGTH(op_call), scopeChain,
                            callFrame, argCount, asObject(v));
-
         JSValue returnValue;
         {
+          *topCallFrameSlot = newCallFrame;
           SamplingTool::HostCallRecord callRecord(m_sampler.get());
           returnValue = JSValue::decode(callData.native.function(newCallFrame));
+          *topCallFrameSlot = callFrame;
         }
         CHECK_FOR_EXCEPTION();
 
@@ -4816,6 +4837,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
                         asFunction(v));
         codeBlock = newCodeBlock;
         ASSERT(codeBlock == callFrame->codeBlock());
+        *topCallFrameSlot = callFrame;
         vPC = newCodeBlock->instructions().begin();
 
 #if ENABLE(OPCODE_STATS)
@@ -4838,8 +4860,10 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
         JSValue returnValue;
         {
+          *topCallFrameSlot = newCallFrame;
           SamplingTool::HostCallRecord callRecord(m_sampler.get());
           returnValue = JSValue::decode(callData.native.function(newCallFrame));
+          *topCallFrameSlot = callFrame;
         }
         CHECK_FOR_EXCEPTION();
 
@@ -4933,6 +4957,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       if (callFrame->hasHostCallFrameFlag())
         return returnValue;
 
+      *topCallFrameSlot = callFrame;
       functionReturnValue = returnValue;
       codeBlock = callFrame->codeBlock();
       ASSERT(codeBlock == callFrame->codeBlock());
@@ -4974,6 +4999,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
       if (callFrame->hasHostCallFrameFlag())
         return returnValue;
 
+      *topCallFrameSlot = callFrame;
       functionReturnValue = returnValue;
       codeBlock = callFrame->codeBlock();
       ASSERT(codeBlock == callFrame->codeBlock());
@@ -5159,6 +5185,7 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
                         callDataScopeChain, previousCallFrame, argCount,
                         asFunction(v));
         codeBlock = newCodeBlock;
+        *topCallFrameSlot = callFrame;
         vPC = newCodeBlock->instructions().begin();
 #if ENABLE(OPCODE_STATS)
         OpcodeStats::resetLastInstruction();
@@ -5180,9 +5207,11 @@ JSValue Interpreter::privateExecute(ExecutionFlag flag,
 
         JSValue returnValue;
         {
+          *topCallFrameSlot = newCallFrame;
           SamplingTool::HostCallRecord callRecord(m_sampler.get());
           returnValue =
               JSValue::decode(constructData.native.function(newCallFrame));
+          *topCallFrameSlot = callFrame;
         }
         CHECK_FOR_EXCEPTION();
         functionReturnValue = returnValue;

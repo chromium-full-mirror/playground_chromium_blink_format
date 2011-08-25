@@ -265,6 +265,10 @@ ALWAYS_INLINE void JIT::restoreArgumentReference() {
        OBJECT_OFFSETOF(struct JITStackFrame, callFrame) / sizeof(void*));
 }
 
+ALWAYS_INLINE void JIT::updateTopCallFrame() {
+  storePtr(callFrameRegister, &m_globalData->topCallFrame);
+}
+
 ALWAYS_INLINE void JIT::restoreArgumentReferenceForTrampoline() {
 #if CPU(X86)
   // Within a trampoline the return address will be on the stack at this point.
