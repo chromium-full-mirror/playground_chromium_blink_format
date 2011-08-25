@@ -47,7 +47,7 @@ inline JSPropertyNameIterator::JSPropertyNameIterator(
       m_numCacheableSlots(numCacheableSlots),
       m_jsStringsSize(propertyNameArrayData->propertyNameVector().size()),
       m_jsStrings(adoptArrayPtr(new WriteBarrier<Unknown>[m_jsStringsSize])) {
-  constructorBody(exec, propertyNameArrayData);
+  finishCreation(exec, propertyNameArrayData);
 }
 
 JSPropertyNameIterator* JSPropertyNameIterator::create(ExecState* exec,

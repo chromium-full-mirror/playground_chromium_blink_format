@@ -81,7 +81,7 @@ class JSCell {
  private:
   explicit JSCell(VPtrStealingHackType) {}
   JSCell(JSGlobalData&, Structure*);
-  JSCell(JSGlobalData&, Structure*, CreatingEarlyCellTag);
+  JSCell(CreatingEarlyCellTag);
   virtual ~JSCell();
 
  public:
@@ -160,8 +160,8 @@ class JSCell {
  protected:
   static const unsigned AnonymousSlotCount = 0;
 
-  void constructorBody(JSGlobalData&);
-  void constructorBody(JSGlobalData&, Structure*, CreatingEarlyCellTag);
+  void finishCreation(JSGlobalData&);
+  void finishCreation(JSGlobalData&, Structure*, CreatingEarlyCellTag);
 
  private:
   // Base implementation; for non-object classes implements getPropertySlot.
@@ -182,17 +182,11 @@ class JSCell {
 };
 
 inline JSCell::JSCell(JSGlobalData& globalData, Structure* structure)
-    : m_structure(globalData, this, structure) {
-  constructorBody(globalData);
-}
+    : m_structure(globalData, this, structure) {}
 
-inline JSCell::JSCell(JSGlobalData& globalData,
-                      Structure* structure,
-                      CreatingEarlyCellTag) {
-  constructorBody(globalData, structure, CreatingEarlyCell);
-}
+inline JSCell::JSCell(CreatingEarlyCellTag) {}
 
-inline void JSCell::constructorBody(JSGlobalData& globalData) {
+inline void JSCell::finishCreation(JSGlobalData& globalData) {
 #if ENABLE(GC_VALIDATION)
   ASSERT(globalData.isInitializingObject());
   globalData.setInitializingObject(false);
@@ -202,10 +196,11 @@ inline void JSCell::constructorBody(JSGlobalData& globalData) {
   ASSERT(m_structure);
 }
 
-inline void JSCell::constructorBody(JSGlobalData& globalData,
-                                    Structure* structure,
-                                    CreatingEarlyCellTag) {
+inline void JSCell::finishCreation(JSGlobalData& globalData,
+                                   Structure* structure,
+                                   CreatingEarlyCellTag) {
 #if ENABLE(GC_VALIDATION)
+  ASSERT(globalData.isInitializingObject());
   globalData.setInitializingObject(false);
   if (structure)
 #endif

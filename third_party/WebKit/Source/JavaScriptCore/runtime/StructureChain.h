@@ -27,6 +27,7 @@
 #define StructureChain_h
 
 #include "JSCell.h"
+#include "JSObject.h"
 #include "Structure.h"
 
 #include <wtf/OwnArrayPtr.h>
@@ -59,6 +60,26 @@ class StructureChain : public JSCell {
   }
 
   static ClassInfo s_info;
+
+ protected:
+  void finishCreation(JSGlobalData& globalData, Structure* head) {
+    Base::finishCreation(globalData);
+    size_t size = 0;
+    for (Structure* current = head; current;
+         current = current->storedPrototype().isNull()
+                       ? 0
+                       : asObject(current->storedPrototype())->structure())
+      ++size;
+
+    m_vector = adoptArrayPtr(new WriteBarrier<Structure>[size + 1]);
+
+    size_t i = 0;
+    for (Structure* current = head; current;
+         current = current->storedPrototype().isNull()
+                       ? 0
+                       : asObject(current->storedPrototype())->structure())
+      m_vector[i++].set(globalData, this, current);
+  }
 
  private:
   StructureChain(JSGlobalData&, Structure*, Structure* head);

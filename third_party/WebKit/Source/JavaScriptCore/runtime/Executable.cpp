@@ -167,7 +167,7 @@ FunctionExecutable::FunctionExecutable(JSGlobalData& globalData,
       m_parameters(parameters),
       m_name(name),
       m_symbolTable(0) {
-  constructorBody(globalData, name, firstLine, lastLine);
+  finishCreation(globalData, name, firstLine, lastLine);
 }
 
 FunctionExecutable::FunctionExecutable(ExecState* exec,
@@ -189,7 +189,7 @@ FunctionExecutable::FunctionExecutable(ExecState* exec,
       m_symbolTable(0) {
   m_firstLine = firstLine;
   m_lastLine = lastLine;
-  constructorBody(exec->globalData(), name, firstLine, lastLine);
+  finishCreation(exec->globalData(), name, firstLine, lastLine);
 }
 
 JSObject* EvalExecutable::compileInternal(ExecState* exec,
