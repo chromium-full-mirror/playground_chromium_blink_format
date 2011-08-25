@@ -30,6 +30,7 @@
 #include "ShareableBitmap.h"
 #include "ViewportArguments.h"
 #include "ViewInterface.h"
+#include "WebContext.h"
 #include "WebPageProxy.h"
 #include <wtf/RefPtr.h>
 #include <QBasicTimer>
@@ -42,13 +43,10 @@ QT_BEGIN_NAMESPACE
 class QUndoStack;
 QT_END_NAMESPACE
 
-class QWKContext;
 class QWKHistory;
 class QWKPreferences;
 
 using namespace WebKit;
-
-QWKContext* defaultWKContext();
 
 WebCore::DragOperation dropActionToDragOperation(Qt::DropActions actions);
 
@@ -73,8 +71,8 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   };
 
   QtWebPageProxy(WebKit::ViewInterface*,
-                 WebKit::PolicyInterface*,
-                 QWKContext*,
+                 WebKit::PolicyInterface* = 0,
+                 WKContextRef = 0,
                  WKPageGroupRef = 0);
   ~QtWebPageProxy();
 
@@ -216,7 +214,11 @@ class QtWebPageProxy : public QObject, WebKit::PageClient {
   bool handleFocusInEvent(QFocusEvent*);
   bool handleFocusOutEvent(QFocusEvent*);
 
-  QWKContext* m_context;
+  static PassRefPtr<WebContext> defaultWKContext();
+  static RefPtr<WebContext> s_defaultContext;
+  static unsigned s_defaultPageProxyCount;
+
+  RefPtr<WebContext> m_context;
   QWKHistory* m_history;
 
   mutable QAction* m_actions[QtWebPageProxy::WebActionCount];

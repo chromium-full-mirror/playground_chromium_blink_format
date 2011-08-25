@@ -32,7 +32,7 @@ using namespace WebKit;
 class QDesktopWebPageProxy : public QtWebPageProxy {
  public:
   QDesktopWebPageProxy(QDesktopWebViewPrivate*,
-                       QWKContext*,
+                       WKContextRef,
                        WKPageGroupRef = 0);
 
   virtual bool handleEvent(QEvent*);
