@@ -48,6 +48,7 @@ class LayerPainterChromium;
 class LayerRendererChromium;
 class GraphicsLayer;
 class NonCompositedContentHost;
+class TextureManager;
 
 class CCLayerTreeHostClient {
  public:
@@ -121,6 +122,7 @@ class CCLayerTreeHost : public RefCounted<CCLayerTreeHost> {
                    const IntPoint& scrollPosition);
 
   const IntSize& viewportSize() const { return m_viewportSize; }
+  TextureManager* contentsTextureManager() const;
 
   void setVisible(bool);
 

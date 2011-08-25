@@ -121,7 +121,6 @@ class LayerRendererChromium : public RefCounted<LayerRendererChromium> {
   }
   const TransformationMatrix& windowMatrix() const { return m_windowMatrix; }
 
-  bool checkTextureSize(const IntSize&);
   int maxTextureSize() const { return m_maxTextureSize; }
 
   const GeometryBinding* sharedGeometry() const {
