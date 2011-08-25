@@ -1498,7 +1498,8 @@ void RenderBlock::layoutInlineChildren(bool relayoutChildren,
   // difficult to figure out (especially in the middle of doing layout), and is
   // really an esoteric pile of nonsense
   // anyway, so we won't worry about following the draft here.
-  bool hasTextOverflow = style()->textOverflow() && hasOverflowClip();
+  bool hasTextOverflow =
+      style()->textOverflow() && (hasOverflowClip() || hasControlClip());
 
   // Walk all the lines and delete our ellipsis line boxes if they exist.
   if (hasTextOverflow)
