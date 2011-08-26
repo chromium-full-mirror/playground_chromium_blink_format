@@ -1009,17 +1009,20 @@ static NPError NPN_GetAuthenticationInfo(NPP npp,
   return NPERR_NO_ERROR;
 }
 
-static uint32_t NPN_ScheduleTimer(NPP instance,
+static uint32_t NPN_ScheduleTimer(NPP npp,
                                   uint32_t interval,
                                   NPBool repeat,
                                   void (*timerFunc)(NPP npp,
                                                     uint32_t timerID)) {
-  notImplemented();
-  return NPERR_GENERIC_ERROR;
+  RefPtr<NetscapePlugin> plugin = NetscapePlugin::fromNPP(npp);
+
+  return plugin->scheduleTimer(interval, repeat, timerFunc);
 }
 
-static void NPN_UnscheduleTimer(NPP instance, uint32_t timerID) {
-  notImplemented();
+static void NPN_UnscheduleTimer(NPP npp, uint32_t timerID) {
+  RefPtr<NetscapePlugin> plugin = NetscapePlugin::fromNPP(npp);
+
+  plugin->unscheduleTimer(timerID);
 }
 
 #if PLATFORM(MAC)
