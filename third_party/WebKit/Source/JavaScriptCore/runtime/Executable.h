@@ -58,9 +58,7 @@ class ExecutableBase : public JSCell {
                  int numParameters)
       : JSCell(globalData, structure),
         m_numParametersForCall(numParameters),
-        m_numParametersForConstruct(numParameters) {
-    finishCreation(globalData);
-  }
+        m_numParametersForConstruct(numParameters) {}
 
   void finishCreation(JSGlobalData& globalData) {
     Base::finishCreation(globalData);
@@ -76,8 +74,11 @@ class ExecutableBase : public JSCell {
   static ExecutableBase* create(JSGlobalData& globalData,
                                 Structure* structure,
                                 int numParameters) {
-    return new (allocateCell<ExecutableBase>(globalData.heap))
-        ExecutableBase(globalData, structure, numParameters);
+    ExecutableBase* executable =
+        new (allocateCell<ExecutableBase>(globalData.heap))
+            ExecutableBase(globalData, structure, numParameters);
+    executable->finishCreation(globalData);
+    return executable;
   }
 
   bool isHostFunction() const {
@@ -179,13 +180,17 @@ class NativeExecutable : public ExecutableBase {
                                   NativeFunction function,
                                   MacroAssemblerCodePtr constructThunk,
                                   NativeFunction constructor) {
+    NativeExecutable* executable;
     if (!callThunk)
-      return new (allocateCell<NativeExecutable>(globalData.heap))
+      executable = new (allocateCell<NativeExecutable>(globalData.heap))
           NativeExecutable(globalData, JITCode(), function, JITCode(),
                            constructor);
-    return new (allocateCell<NativeExecutable>(globalData.heap))
-        NativeExecutable(globalData, JITCode::HostFunction(callThunk), function,
-                         JITCode::HostFunction(constructThunk), constructor);
+    else
+      executable = new (allocateCell<NativeExecutable>(globalData.heap))
+          NativeExecutable(globalData, JITCode::HostFunction(callThunk),
+                           function, JITCode::HostFunction(constructThunk),
+                           constructor);
+    return executable;
   }
 #else
   static NativeExecutable* create(JSGlobalData& globalData,
@@ -208,6 +213,19 @@ class NativeExecutable : public ExecutableBase {
 
   static const ClassInfo s_info;
 
+ protected:
+#if ENABLE(JIT)
+  void finishCreation(JSGlobalData& globalData,
+                      JITCode callThunk,
+                      JITCode constructThunk) {
+    Base::finishCreation(globalData);
+    m_jitCodeForCall = callThunk;
+    m_jitCodeForConstruct = constructThunk;
+    m_jitCodeForCallWithArityCheck = callThunk.addressForCall();
+    m_jitCodeForConstructWithArityCheck = constructThunk.addressForCall();
+  }
+#endif
+
  private:
 #if ENABLE(JIT)
   NativeExecutable(JSGlobalData& globalData,
@@ -220,10 +238,7 @@ class NativeExecutable : public ExecutableBase {
                        NUM_PARAMETERS_IS_HOST),
         m_function(function),
         m_constructor(constructor) {
-    m_jitCodeForCall = callThunk;
-    m_jitCodeForConstruct = constructThunk;
-    m_jitCodeForCallWithArityCheck = callThunk.addressForCall();
-    m_jitCodeForConstructWithArityCheck = constructThunk.addressForCall();
+    finishCreation(globalData, callThunk, constructThunk);
   }
 #else
   NativeExecutable(JSGlobalData& globalData,
@@ -233,7 +248,9 @@ class NativeExecutable : public ExecutableBase {
                        globalData.nativeExecutableStructure.get(),
                        NUM_PARAMETERS_IS_HOST),
         m_function(function),
-        m_constructor(constructor) {}
+        m_constructor(constructor) {
+    finishCreation(globalData);
+  }
 #endif
 
   NativeFunction m_function;
@@ -255,12 +272,7 @@ class ScriptExecutable : public ExecutableBase {
       : ExecutableBase(globalData, structure, NUM_PARAMETERS_NOT_COMPILED),
         m_source(source),
         m_features(isInStrictContext ? StrictModeFeature : 0) {
-#if ENABLE(CODEBLOCK_SAMPLING)
-    if (SamplingTool* sampler = globalData.interpreter->sampler())
-      sampler->notifyOfScope(globalData, this);
-#else
-    UNUSED_PARAM(globalData);
-#endif
+    finishCreation(globalData);
   }
 
   ScriptExecutable(Structure* structure,
@@ -272,12 +284,7 @@ class ScriptExecutable : public ExecutableBase {
                        NUM_PARAMETERS_NOT_COMPILED),
         m_source(source),
         m_features(isInStrictContext ? StrictModeFeature : 0) {
-#if ENABLE(CODEBLOCK_SAMPLING)
-    if (SamplingTool* sampler = exec->globalData().interpreter->sampler())
-      sampler->notifyOfScope(exec->globalData(), this);
-#else
-    UNUSED_PARAM(exec);
-#endif
+    finishCreation(exec->globalData());
   }
 
   const SourceCode& source() { return m_source; }
@@ -299,6 +306,14 @@ class ScriptExecutable : public ExecutableBase {
   static const ClassInfo s_info;
 
  protected:
+  void finishCreation(JSGlobalData& globalData) {
+    Base::finishCreation(globalData);
+#if ENABLE(CODEBLOCK_SAMPLING)
+    if (SamplingTool* sampler = globalData.interpreter->sampler())
+      sampler->notifyOfScope(globalData, this);
+#endif
+  }
+
   void recordParse(CodeFeatures features,
                    bool hasCapturedVariables,
                    int firstLine,

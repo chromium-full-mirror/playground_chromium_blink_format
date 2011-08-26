@@ -197,11 +197,7 @@ Structure::Structure(JSGlobalData& globalData,
       m_specificFunctionThrashCount(0),
       m_anonymousSlotCount(anonymousSlotCount),
       m_preventExtensions(false),
-      m_didTransition(false) {
-  finishCreation(globalData);
-  ASSERT(m_prototype);
-  ASSERT(m_prototype.isObject() || m_prototype.isNull());
-}
+      m_didTransition(false) {}
 
 const ClassInfo Structure::s_info = {"Structure", 0, 0, 0};
 
@@ -220,12 +216,7 @@ Structure::Structure(JSGlobalData& globalData)
       m_specificFunctionThrashCount(0),
       m_anonymousSlotCount(0),
       m_preventExtensions(false),
-      m_didTransition(false) {
-  finishCreation(globalData, this, CreatingEarlyCell);
-  ASSERT(m_prototype);
-  ASSERT(m_prototype.isNull());
-  ASSERT(!globalData.structureStructure);
-}
+      m_didTransition(false) {}
 
 Structure::Structure(JSGlobalData& globalData, const Structure* previous)
     : JSCell(globalData, globalData.structureStructure.get()),
@@ -242,11 +233,7 @@ Structure::Structure(JSGlobalData& globalData, const Structure* previous)
       m_specificFunctionThrashCount(previous->m_specificFunctionThrashCount),
       m_anonymousSlotCount(previous->anonymousSlotCount()),
       m_preventExtensions(previous->m_preventExtensions),
-      m_didTransition(true) {
-  finishCreation(globalData);
-  ASSERT(m_prototype);
-  ASSERT(m_prototype.isObject() || m_prototype.isNull());
-}
+      m_didTransition(true) {}
 
 Structure::~Structure() {}
 

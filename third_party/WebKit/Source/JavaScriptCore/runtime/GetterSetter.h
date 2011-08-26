@@ -41,15 +41,16 @@ class GetterSetter : public JSCell {
  private:
   GetterSetter(ExecState* exec)
       : JSCell(exec->globalData(),
-               exec->globalData().getterSetterStructure.get()) {
-    finishCreation(exec->globalData());
-  }
+               exec->globalData().getterSetterStructure.get()) {}
 
  public:
   typedef JSCell Base;
 
   static GetterSetter* create(ExecState* exec) {
-    return new (allocateCell<GetterSetter>(*exec->heap())) GetterSetter(exec);
+    GetterSetter* getterSetter =
+        new (allocateCell<GetterSetter>(*exec->heap())) GetterSetter(exec);
+    getterSetter->finishCreation(exec->globalData());
+    return getterSetter;
   }
 
   virtual void visitChildren(SlotVisitor&);

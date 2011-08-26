@@ -45,9 +45,7 @@ class ScopeChainNode : public JSCell {
         next(*globalData, this, next, WriteBarrier<ScopeChainNode>::MayBeNull),
         object(*globalData, this, object),
         globalObject(*globalData, this, globalObject),
-        globalThis(*globalData, this, globalThis) {
-    finishCreation(globalData, globalObject);
-  }
+        globalThis(*globalData, this, globalThis) {}
 
  protected:
   void finishCreation(JSGlobalData* globalData, JSGlobalObject* globalObject) {
@@ -64,16 +62,20 @@ class ScopeChainNode : public JSCell {
                                 JSGlobalData* globalData,
                                 JSGlobalObject* globalObject,
                                 JSObject* globalThis) {
-    return new (allocateCell<ScopeChainNode>(*exec->heap()))
+    ScopeChainNode* node = new (allocateCell<ScopeChainNode>(*exec->heap()))
         ScopeChainNode(next, object, globalData, globalObject, globalThis);
+    node->finishCreation(globalData, globalObject);
+    return node;
   }
   static ScopeChainNode* create(ScopeChainNode* next,
                                 JSObject* object,
                                 JSGlobalData* globalData,
                                 JSGlobalObject* globalObject,
                                 JSObject* globalThis) {
-    return new (allocateCell<ScopeChainNode>(globalData->heap))
+    ScopeChainNode* node = new (allocateCell<ScopeChainNode>(globalData->heap))
         ScopeChainNode(next, object, globalData, globalObject, globalThis);
+    node->finishCreation(globalData, globalObject);
+    return node;
   }
 
   JSGlobalData* globalData;

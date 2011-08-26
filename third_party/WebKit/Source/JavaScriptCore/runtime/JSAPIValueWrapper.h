@@ -52,8 +52,11 @@ class JSAPIValueWrapper : public JSCell {
   static const ClassInfo s_info;
 
   static JSAPIValueWrapper* create(ExecState* exec, JSValue value) {
-    return new (allocateCell<JSAPIValueWrapper>(*exec->heap()))
-        JSAPIValueWrapper(exec, value);
+    JSAPIValueWrapper* wrapper =
+        new (allocateCell<JSAPIValueWrapper>(*exec->heap()))
+            JSAPIValueWrapper(exec);
+    wrapper->finishCreation(exec, value);
+    return wrapper;
   }
 
  protected:
@@ -64,11 +67,9 @@ class JSAPIValueWrapper : public JSCell {
   }
 
  private:
-  JSAPIValueWrapper(ExecState* exec, JSValue value)
+  JSAPIValueWrapper(ExecState* exec)
       : JSCell(exec->globalData(),
-               exec->globalData().apiWrapperStructure.get()) {
-    finishCreation(exec, value);
-  }
+               exec->globalData().apiWrapperStructure.get()) {}
 
   WriteBarrier<Unknown> m_value;
 };

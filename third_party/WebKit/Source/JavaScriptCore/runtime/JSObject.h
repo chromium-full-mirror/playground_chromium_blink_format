@@ -480,6 +480,11 @@ class JSNonFinalObject : public JSObject {
 
   explicit JSNonFinalObject(JSGlobalData& globalData, Structure* structure)
       : JSObject(globalData, structure, m_inlineStorage) {
+    finishCreation(globalData);
+  }
+
+  void finishCreation(JSGlobalData& globalData) {
+    Base::finishCreation(globalData, m_inlineStorage);
     ASSERT(
         !(OBJECT_OFFSETOF(JSNonFinalObject, m_inlineStorage) % sizeof(double)));
     ASSERT(this->structure()->propertyStorageCapacity() ==
@@ -502,8 +507,11 @@ class JSFinalObject : public JSObject {
       : JSObject(VPtrStealingHack, m_inlineStorage) {}
 
   static JSFinalObject* create(ExecState* exec, Structure* structure) {
-    return new (allocateCell<JSFinalObject>(*exec->heap()))
-        JSFinalObject(exec->globalData(), structure);
+    JSFinalObject* finalObject =
+        new (allocateCell<JSFinalObject>(*exec->heap()))
+            JSFinalObject(exec->globalData(), structure);
+    finalObject->finishCreation(exec->globalData());
+    return finalObject;
   }
 
   static Structure* createStructure(JSGlobalData& globalData,
@@ -513,14 +521,17 @@ class JSFinalObject : public JSObject {
                              AnonymousSlotCount, &s_info);
   }
 
- private:
-  explicit JSFinalObject(JSGlobalData& globalData, Structure* structure)
-      : JSObject(globalData, structure, m_inlineStorage) {
-    ASSERT(OBJECT_OFFSETOF(JSFinalObject, m_inlineStorage) % sizeof(double) ==
-           0);
+ protected:
+  void finishCreation(JSGlobalData& globalData) {
+    Base::finishCreation(globalData, m_inlineStorage);
+    ASSERT(!(OBJECT_OFFSETOF(JSFinalObject, m_inlineStorage) % sizeof(double)));
     ASSERT(this->structure()->propertyStorageCapacity() ==
            JSFinalObject_inlineStorageCapacity);
   }
+
+ private:
+  explicit JSFinalObject(JSGlobalData& globalData, Structure* structure)
+      : JSObject(globalData, structure, m_inlineStorage) {}
 
   static const unsigned StructureFlags =
       JSObject::StructureFlags | IsJSFinalObject;
@@ -564,9 +575,7 @@ inline JSObject* asObject(JSValue value) {
 inline JSObject::JSObject(JSGlobalData& globalData,
                           Structure* structure,
                           PropertyStorage inlineStorage)
-    : JSCell(globalData, structure), m_propertyStorage(inlineStorage) {
-  finishCreation(globalData, inlineStorage);
-}
+    : JSCell(globalData, structure), m_propertyStorage(inlineStorage) {}
 
 inline JSObject::~JSObject() {
   if (!isUsingInlineStorage())
