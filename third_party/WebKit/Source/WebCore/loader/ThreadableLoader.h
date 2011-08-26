@@ -57,13 +57,10 @@ enum PreflightPolicy { ConsiderPreflight, ForcePreflight, PreventPreflight };
 
 struct ThreadableLoaderOptions : public ResourceLoaderOptions {
   ThreadableLoaderOptions()
-      : allowCredentials(DoNotAllowStoredCredentials),
-        preflightPolicy(ConsiderPreflight),
+      : preflightPolicy(ConsiderPreflight),
         crossOriginRequestPolicy(DenyCrossOriginRequests) {}
-  StoredCredentials allowCredentials;  // Whether HTTP credentials and cookies
-                                       // are sent with the request.
-  PreflightPolicy preflightPolicy;     // If AccessControl is used, how to
-                                       // determine if a preflight is needed.
+  PreflightPolicy preflightPolicy;  // If AccessControl is used, how to
+                                    // determine if a preflight is needed.
   CrossOriginRequestPolicy crossOriginRequestPolicy;
   RefPtr<SecurityOrigin> securityOrigin;
 };

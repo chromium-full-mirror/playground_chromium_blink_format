@@ -99,8 +99,6 @@ class DocumentThreadableLoader : public RefCounted<DocumentThreadableLoader>,
   virtual void didFinishLoading(SubresourceLoader*, double);
   virtual void didFail(SubresourceLoader*, const ResourceError&);
 
-  virtual bool getShouldUseCredentialStorage(SubresourceLoader*,
-                                             bool& shouldUseCredentialStorage);
   virtual void didReceiveAuthenticationChallenge(
       SubresourceLoader*,
       const AuthenticationChallenge&);

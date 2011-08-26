@@ -139,7 +139,7 @@ PassOwnPtr<CachedResourceRequest> CachedResourceRequest::load(
           resourceRequest, priority, securityCheck,
           ResourceLoaderOptions(
               sendResourceLoadCallbacks ? SendCallbacks : DoNotSendCallbacks,
-              SniffContent, BufferData));
+              SniffContent, BufferData, AllowStoredCredentials));
   if (!loader || loader->reachedTerminalState()) {
     // FIXME: What if resources in other frames were waiting for this
     // revalidation?

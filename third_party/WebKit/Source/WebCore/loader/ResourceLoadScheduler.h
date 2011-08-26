@@ -58,9 +58,11 @@ class ResourceLoadScheduler {
       const ResourceRequest&,
       ResourceLoadPriority = ResourceLoadPriorityLow,
       SecurityCheckPolicy = DoSecurityCheck,
-      const ResourceLoaderOptions& = ResourceLoaderOptions(SendCallbacks,
-                                                           SniffContent,
-                                                           BufferData));
+      const ResourceLoaderOptions& =
+          ResourceLoaderOptions(SendCallbacks,
+                                SniffContent,
+                                BufferData,
+                                AllowStoredCredentials));
   PassRefPtr<NetscapePlugInStreamLoader> schedulePluginStreamLoad(
       Frame*,
       NetscapePlugInStreamLoaderClient*,

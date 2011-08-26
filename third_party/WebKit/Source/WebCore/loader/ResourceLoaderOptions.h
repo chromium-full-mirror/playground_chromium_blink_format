@@ -31,6 +31,8 @@
 #ifndef ResourceLoaderOptions_h
 #define ResourceLoaderOptions_h
 
+#include "ResourceHandle.h"
+
 namespace WebCore {
 
 enum SendCallbackPolicy { SendCallbacks, DoNotSendCallbacks };
@@ -43,16 +45,21 @@ struct ResourceLoaderOptions {
   ResourceLoaderOptions()
       : sendLoadCallbacks(DoNotSendCallbacks),
         sniffContent(DoNotSniffContent),
-        shouldBufferData(BufferData) {}
+        shouldBufferData(BufferData),
+        allowCredentials(DoNotAllowStoredCredentials) {}
   ResourceLoaderOptions(SendCallbackPolicy sendLoadCallbacksArg,
                         ContentSniffingPolicy sniffContentArg,
-                        DataBufferingPolicy shouldBufferDataArg)
+                        DataBufferingPolicy shouldBufferDataArg,
+                        StoredCredentials allowCredentialsArg)
       : sendLoadCallbacks(sendLoadCallbacksArg),
         sniffContent(sniffContentArg),
-        shouldBufferData(shouldBufferDataArg) {}
+        shouldBufferData(shouldBufferDataArg),
+        allowCredentials(allowCredentialsArg) {}
   SendCallbackPolicy sendLoadCallbacks;
   ContentSniffingPolicy sniffContent;
   DataBufferingPolicy shouldBufferData;
+  StoredCredentials allowCredentials;  // Whether HTTP credentials and cookies
+                                       // are sent with the request.
 };
 
 }  // namespace WebCore
