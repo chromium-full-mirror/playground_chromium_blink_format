@@ -58,7 +58,7 @@ class WebSocketHandshake {
   const String host() const;
 
   const String& clientProtocol() const;
-  void setClientProtocol(const String& protocol);
+  void setClientProtocol(const String&);
 
   bool secure() const;
 

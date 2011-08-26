@@ -111,7 +111,7 @@ class WebSocketChannel : public RefCounted<WebSocketChannel>,
   bool appendToBuffer(const char* data, size_t len);
   void skipBuffer(size_t len);
   bool processBuffer();
-  void resumeTimerFired(Timer<WebSocketChannel>* timer);
+  void resumeTimerFired(Timer<WebSocketChannel>*);
   void startClosingHandshake();
   void closingTimerFired(Timer<WebSocketChannel>*);
 
