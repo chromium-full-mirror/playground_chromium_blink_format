@@ -63,7 +63,6 @@ class JSDOMWindowBase : public JSDOMGlobalObject {
         AnonymousSlotCount, &s_info);
   }
 
-  virtual JSC::ExecState* globalExec();
   virtual bool supportsProfiling() const;
   virtual bool supportsRichSourceInfo() const;
   virtual bool shouldInterruptScript() const;

@@ -440,14 +440,14 @@ v8::Local<v8::Value> V8Proxy::runScript(v8::Handle<v8::Script> script,
   bool previousInlineCode = inlineCode();
   setInlineCode(isInlineCode);
 
+  // Keep Frame (and therefore ScriptController and V8Proxy) alive.
+  RefPtr<Frame> protect(frame());
+
   // Run the script and keep track of the current recursion depth.
   v8::Local<v8::Value> result;
   v8::TryCatch tryCatch;
   tryCatch.SetVerbose(true);
   {
-    // See comment in V8Proxy::callFunction.
-    m_frame->keepAlive();
-
     m_recursion++;
     result = script->Run();
     m_recursion--;
@@ -482,6 +482,10 @@ v8::Local<v8::Value> V8Proxy::callFunction(v8::Handle<v8::Function> function,
                                            int argc,
                                            v8::Handle<v8::Value> args[]) {
   V8GCController::checkMemoryUsage();
+
+  // Keep Frame (and therefore ScriptController and V8Proxy) alive.
+  RefPtr<Frame> protect(frame());
+
   v8::Local<v8::Value> result;
   {
     if (m_recursion >= kMaxRecursionDepth) {
@@ -495,13 +499,6 @@ v8::Local<v8::Value> V8Proxy::callFunction(v8::Handle<v8::Function> function,
       script->Run();
       return result;
     }
-
-    // Evaluating the JavaScript could cause the frame to be deallocated,
-    // so we start the keep alive timer here.
-    // Frame::keepAlive method adds the ref count of the frame and sets a
-    // timer to decrease the ref count. It assumes that the current JavaScript
-    // execution finishs before firing the timer.
-    m_frame->keepAlive();
 
     InspectorInstrumentationCookie cookie;
     if (InspectorInstrumentation::hasFrontends()) {
@@ -552,12 +549,7 @@ v8::Local<v8::Value> V8Proxy::newInstance(v8::Handle<v8::Function> constructor,
   // No artificial limitations on the depth of recursion, see comment in
   // V8Proxy::callFunction.
   v8::Local<v8::Value> result;
-  {
-    // See comment in V8Proxy::callFunction.
-    m_frame->keepAlive();
-
-    result = constructor->NewInstance(argc, args);
-  }
+  { result = constructor->NewInstance(argc, args); }
 
   if (v8::V8::IsDead())
     handleFatalErrorInV8();

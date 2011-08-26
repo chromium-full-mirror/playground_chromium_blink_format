@@ -110,7 +110,7 @@ void JSEventListener::handleEvent(
   }
 
   if (callType != CallTypeNone) {
-    ref();
+    RefPtr<JSEventListener> protect(this);
 
     MarkedArgumentBuffer args;
     args.append(toJS(exec, globalObject, event));
@@ -169,8 +169,6 @@ void JSEventListener::handleEvent(
           event->preventDefault();
       }
     }
-
-    deref();
   }
 }
 

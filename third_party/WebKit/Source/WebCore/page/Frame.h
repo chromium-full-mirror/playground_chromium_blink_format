@@ -171,10 +171,6 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   bool inViewSourceMode() const;
   void setInViewSourceMode(bool = true);
 
-  void keepAlive();  // Used to keep the frame alive when running a script that
-                     // might destroy it.
-  static void cancelAllKeepAlive();
-
   void setDocument(PassRefPtr<Document>);
 
   void setPageZoomFactor(float factor);
@@ -252,7 +248,6 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   void injectUserScriptsForWorld(DOMWrapperWorld*,
                                  const UserScriptVector&,
                                  UserScriptInjectionTime);
-  void lifeSupportTimerFired(Timer<Frame>*);
 
   HashSet<FrameDestructionObserver*> m_destructionObservers;
 
@@ -274,8 +269,6 @@ class Frame : public RefCounted<Frame>, public TiledBackingStoreClient {
   mutable FrameSelection m_selection;
   mutable EventHandler m_eventHandler;
   mutable AnimationController m_animationController;
-
-  Timer<Frame> m_lifeSupportTimer;
 
   float m_pageZoomFactor;
   float m_textZoomFactor;
