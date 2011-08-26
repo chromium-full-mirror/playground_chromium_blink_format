@@ -132,7 +132,8 @@ class AudioContext : public ActiveDOMObject,
   // JavaScript).
   PassRefPtr<AudioBufferSourceNode> createBufferSource();
   PassRefPtr<MediaElementAudioSourceNode> createMediaElementSource(
-      HTMLMediaElement*);
+      HTMLMediaElement*,
+      ExceptionCode&);
   PassRefPtr<AudioGainNode> createGainNode();
   PassRefPtr<BiquadFilterNode> createBiquadFilter();
   PassRefPtr<WaveShaperNode> createWaveShaper();

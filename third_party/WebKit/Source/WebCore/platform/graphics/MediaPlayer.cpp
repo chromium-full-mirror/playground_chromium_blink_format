@@ -832,6 +832,12 @@ void MediaPlayer::characteristicChanged() {
   if (m_mediaPlayerClient)
     m_mediaPlayerClient->mediaPlayerCharacteristicChanged(this);
 }
+
+#if ENABLE(WEB_AUDIO)
+AudioSourceProvider* MediaPlayer::audioSourceProvider() {
+  return m_private->audioSourceProvider();
+}
+#endif  // WEB_AUDIO
 }
 
 #endif
