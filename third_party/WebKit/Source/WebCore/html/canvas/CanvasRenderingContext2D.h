@@ -416,6 +416,8 @@ class CanvasRenderingContext2D : public CanvasRenderingContext {
 
   GraphicsContext* drawingContext() const;
 
+  void unwindStateStack();
+
   void applyStrokePattern();
   void applyFillPattern();
 
