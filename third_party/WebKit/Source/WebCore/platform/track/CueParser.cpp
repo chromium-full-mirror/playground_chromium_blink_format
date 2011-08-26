@@ -56,7 +56,7 @@ void CueParser::load(const String& url,
   ResourceRequest request(url);
 
   ThreadableLoaderOptions options;
-  options.sendLoadCallbacks = true;
+  options.sendLoadCallbacks = SendCallbacks;
   options.crossOriginRequestPolicy = AllowCrossOriginRequests;
 
   m_client = client;
