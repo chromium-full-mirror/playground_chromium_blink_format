@@ -1330,6 +1330,10 @@ CSSStyleApplyProperty::CSSStyleApplyProperty() {
                      new ApplyPropertyDefault<EFlexPack>(
                          &RenderStyle::flexPack, &RenderStyle::setFlexPack,
                          &RenderStyle::initialFlexPack));
+  setPropertyHandler(CSSPropertyWebkitFlexAlign,
+                     new ApplyPropertyDefault<EFlexAlign>(
+                         &RenderStyle::flexAlign, &RenderStyle::setFlexAlign,
+                         &RenderStyle::initialFlexAlign));
 #endif
 
   setPropertyHandler(CSSPropertyFontStyle,

@@ -126,6 +126,7 @@ static const int computedProperties[] = {
 #endif
 #if ENABLE(CSS3_FLEXBOX)
     CSSPropertyWebkitFlexOrder, CSSPropertyWebkitFlexPack,
+    CSSPropertyWebkitFlexAlign,
 #endif
     CSSPropertyWebkitFontSmoothing, CSSPropertyWebkitHighlight,
     CSSPropertyWebkitHyphenateCharacter, CSSPropertyWebkitHyphenateLimitAfter,
@@ -1203,6 +1204,8 @@ PassRefPtr<CSSValue> CSSComputedStyleDeclaration::getPropertyCSSValue(
                                               CSSPrimitiveValue::CSS_NUMBER);
     case CSSPropertyWebkitFlexPack:
       return primitiveValueCache->createValue(style->flexPack());
+    case CSSPropertyWebkitFlexAlign:
+      return primitiveValueCache->createValue(style->flexAlign());
 #endif
     case CSSPropertyFloat:
       return primitiveValueCache->createValue(style->floating());
