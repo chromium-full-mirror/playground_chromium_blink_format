@@ -29,6 +29,8 @@
 #include "HandleTypes.h"
 #include "JSValue.h"
 #include "Register.h"
+#include "VTableSpectrum.h"
+#include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/Vector.h>
 #include <wtf/Noncopyable.h>
@@ -102,6 +104,10 @@ class MarkStack {
   int opaqueRootCount();
 
   void reset();
+
+#if ENABLE(SIMPLE_HEAP_PROFILING)
+  VTableSpectrum m_visitedTypeCounts;
+#endif
 
  protected:
 #if ENABLE(GC_VALIDATION)
